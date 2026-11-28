@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-28T23:50Z",
+ "mis_a_jour": "2026-11-29T00:20Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -23,10 +23,10 @@
    "zone": "doc",
    "modele": "fable",
    "depend_de": [],
-   "statut": "en_cours",
+   "statut": "prouvee",
    "branche": "claude/student-management-redesign-c8uhaq-arch-contrat",
    "pr": null,
-   "preuve": null
+   "preuve": "CONTRAT-V1.md (1396 lignes, Fable) : conventions, 9 rubriques de capacités, socle, 6 lots serveur, Dart, ordre de fusion"
   },
   {
    "id": "V0-DIAG-EQUIPE",
@@ -81,6 +81,21 @@
    "preuve": "rapports/V0-INVENTAIRE-PAGES.md (grep, 28/11 23:55)"
   },
   {
+   "id": "V1-SOCLE",
+   "vague": 1,
+   "lot": "SOCLE",
+   "titre": "Socle commun : migration 20261210115000_ge_socle.sql (CONTRAT §1.10, catalogue §2.2) et socle Dart (§4.2)",
+   "zone": "serveur+ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-socle",
+   "pr": null,
+   "preuve": null
+  },
+  {
    "id": "V1-S-COMPTES",
    "vague": 1,
    "lot": "COMPTES",
@@ -91,8 +106,8 @@
     "V0-ARCH-CONTRAT",
     "V0-DIAG-COMPTES"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
    "pr": null,
    "preuve": null
   },
@@ -106,8 +121,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
    "pr": null,
    "preuve": null
   },
@@ -121,8 +136,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-placement",
    "pr": null,
    "preuve": null
   },
@@ -137,8 +152,8 @@
     "V0-ARCH-MOTEURS",
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
    "pr": null,
    "preuve": null
   },
@@ -153,8 +168,8 @@
     "V0-ARCH-CONTRAT",
     "V0-DIAG-EQUIPE"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
    "pr": null,
    "preuve": null
   },
@@ -168,8 +183,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
    "pr": null,
    "preuve": null
   },
@@ -228,8 +243,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
    "pr": null,
    "preuve": null
   },
@@ -243,8 +258,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
    "pr": null,
    "preuve": null
   },
@@ -258,8 +273,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
    "pr": null,
    "preuve": null
   },
