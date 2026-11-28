@@ -75,10 +75,10 @@
    "zone": "lecture",
    "modele": "haiku",
    "depend_de": [],
-   "statut": "en_cours",
+   "statut": "prouvee",
    "branche": null,
    "pr": null,
-   "preuve": null
+   "preuve": "rapports/V0-INVENTAIRE-PAGES.md (grep, 28/11 23:55)"
   },
   {
    "id": "V1-S-COMPTES",
