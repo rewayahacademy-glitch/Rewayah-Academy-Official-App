@@ -10,10 +10,10 @@
    "zone": "doc",
    "modele": "fable",
    "depend_de": [],
-   "statut": "en_cours",
+   "statut": "prouvee",
    "branche": "claude/student-management-redesign-c8uhaq-arch-moteurs",
    "pr": null,
-   "preuve": null
+   "preuve": "MOTEURS.md (994 lignes, Fable, commit 571d42b1) : 4 fonctions, 3 bandes, 31 réglages, 44 cas de référence"
   },
   {
    "id": "V0-ARCH-CONTRAT",

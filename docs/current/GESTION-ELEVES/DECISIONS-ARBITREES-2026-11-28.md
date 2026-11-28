@@ -101,6 +101,13 @@ V1 à V8 du §11 retenus, avec :
 - M2. Regroupement des profils qui se ressemblent pour agir en groupe (message, placer dans une classe, évaluer) :
   même moteur de similarité, sélection groupée côté serveur.
 
+- **M3. Questions ouvertes de `MOTEURS.md` §0, arbitrées le 29/11 à 0 h 10 UTC** : la plage de nuit, le blocage à partir
+  de deux tranches d'âge d'écart et la langue de cours en « réserve » (choisissable mais jamais « conseillée ») plutôt
+  qu'en blocage sont retenus comme valeurs de départ, toutes réglables dans `app_config`. « Connaît déjà la classe »
+  en remplacement reste à poids 0. Les portes d'écriture (`ajouter_eleve_groupe` : genre et public d'un compte élève,
+  photo, mixité ; transfert et fusion : fratrie) sont alignées sur les contraintes dures du moteur par le lot
+  V1-S-PLACEMENT.
+
 ## Ce qui ne change pas
 
 Le plan Boucle 1 n'est pas clos ; la demande du directeur du 28/11 prévaut sur sa règle « aucune nouvelle règle ».
