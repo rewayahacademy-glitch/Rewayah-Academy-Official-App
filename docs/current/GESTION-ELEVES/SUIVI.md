@@ -1,0 +1,49 @@
+# GESTION DES ÉLÈVES : suivi lot par lot
+
+Le pilote met ce fichier à jour le jour même de chaque changement. Une case cochée porte sa preuve.
+Les huit cases d'un lot : **S** serveur (migration + scénarios SQL) · **É** écran · **5** cinq états
+(chargement, contenu, vide, erreur, hors ligne) · **M** mesures (1280/1366/1440 + 390, arabe RTL, clair et
+sombre) · **C** captures dans `docs/current/captures/E2E/GE-n/` · **P** PR ouverte, CI verte · **F** fusionnée,
+migration installée et vérifiée en production · **D** essayée par le directeur en production.
+Une case sans objet s'écrit « — » avec sa raison.
+
+## Décisions qui attendent le directeur (GE-0)
+
+| # | Question | Réponse datée |
+| :--- | :--- | :--- |
+| Q1 | Maquette A, B, C ou mélange ? (proposition du pilote : B + placement de C) | |
+| Q2 | Si A : exception datée à `DECISION-DEFILEMENT` pour le volet du dossier ? | |
+| Q3 | Une famille : ligne de liste, ou partie du dossier de chaque enfant + « Ouvrir la famille » ? | |
+| Q4 | Accepter avant le premier paiement : oui ou non ? | |
+
+## Lots
+
+| Lot | Contenu | Zone | S | É | 5 | M | C | P | F | D |
+| :--- | :--- | :--- | :- | :- | :- | :- | :- | :- | :- | :- |
+| GE-0 | Choix de maquette et réponses Q1 à Q4, écrites ci-dessus | directeur | — | — | — | — | — | — | — | ☐ |
+| GE-1 | Phase unique de l'élève ; `lister_arrivees`, `lister_eleves` à curseur avec recherche et filtres serveur ; `compteurs_gestion_eleves` | serveur | ☐ | — | — | — | — | ☐ | ☐ | ☐ |
+| GE-2 | `classes_conseillees`, « Accepter et placer », notes internes, trace des contacts (WhatsApp, courriel), relance d'invitation, redemander une pièce | serveur | ☐ | — | — | — | — | ☐ | ☐ | ☐ |
+| GE-3 | Écran Arrivées : liste, dossier, gestes | écran 1 | — | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| GE-4 | Écran Élèves : effectif, dossier, affecter à une classe, ouvrir la classe | écran 2 | — | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| GE-5 | Barre de la direction : Arrivées, Élèves, Classes en un clic (barre réduite comprise), redirections | écran 1 | — | ☐ | — | ☐ | ☐ | ☐ | ☐ | ☐ |
+| GE-6 | Ménage des doublons (liste précise validée par le directeur avant toute suppression) | pilote | — | ☐ | — | — | — | ☐ | ☐ | ☐ |
+| GE-7 | Mesures et captures de chaque lot (rejouées par le pilote lui-même) | pilote | — | — | — | ☐ | ☐ | — | — | — |
+| GE-8 | Essai du directeur en production, 10 gestes (ci-dessous) | directeur | — | — | — | — | — | — | — | ☐ |
+
+## Les 10 gestes de l'essai GE-8
+
+1. Inviter une famille, la voir dans Arrivées · Invités. 2. La voir passer dans Demandes reçues après son
+inscription. 3. Demander une précision ; la demande passe dans À compléter. 4. Ouvrir WhatsApp depuis le
+dossier ; le contact est noté au journal. 5. Accepter ; l'élève quitte les Arrivées et entre dans Élèves ·
+Sans classe. 6. Le placer depuis son dossier dans une classe conseillée. 7. Ouvrir la classe depuis le
+dossier. 8. Retrouver l'élève par son nom ou son matricule. 9. Le mettre en pause, puis le faire reprendre.
+10. Refuser une autre demande, puis annuler le refus.
+
+## Ensuite (pas avant GE-8)
+
+Même modèle pour l'équipe : Candidats et Équipe séparés, mêmes composants, même suivi.
+
+## Journal
+
+- 28/11/2026 : étude (vidéo du directeur, code, serveur, règles), trois maquettes publiées, plan écrit.
+  Aucun code de construction.

@@ -1,0 +1,537 @@
+<title>Gestion des élèves</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Mise en page : en-tête de choix (maquette, appareil), puis la maquette en grand, puis le modèle, les lots et la méthode. Jetons repris de lib/core/theme. */
+:root{
+  --bg:#F1EFF4; --raised:#FFFFFF; --sunken:#E9E5EF; --ink:#110E20; --muted:#655E70; --faint:#8A8296;
+  --line:#E3DEE9; --accent:#6538E4; --accent-ink:#FFFFFF; --wash:#EEE6FA; --wash-ink:#4E2983;
+  --ok:#175D3A; --ok-bg:#E4F4EB; --warn:#755200; --warn-bg:#FEF5E4; --alert:#921734; --alert-bg:#FCE8ED;
+  --wa:#1D7A48; --sel:#F7F5FE; --shadow:0 1px 2px rgba(17,14,32,.06),0 4px 16px rgba(17,14,32,.06);
+  --f-titre:"DM Sans",system-ui,sans-serif; --f-texte:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15131B; --raised:#211E28; --sunken:#1B1922; --ink:#F5F2FA; --muted:#B3ABC0; --faint:#8C849A;
+  --line:#34303D; --accent:#8652E6; --accent-ink:#FFFFFF; --wash:#2C2442; --wash-ink:#DCCAFD;
+  --ok:#70EE9C; --ok-bg:#16301F; --warn:#FFB703; --warn-bg:#332710; --alert:#FF8FA6; --alert-bg:#3A1621;
+  --wa:#5BD48F; --sel:#2A2534; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15131B; --raised:#211E28; --sunken:#1B1922; --ink:#F5F2FA; --muted:#B3ABC0; --faint:#8C849A;
+  --line:#34303D; --accent:#8652E6; --accent-ink:#FFFFFF; --wash:#2C2442; --wash-ink:#DCCAFD;
+  --ok:#70EE9C; --ok-bg:#16301F; --warn:#FFB703; --warn-bg:#332710; --alert:#FF8FA6; --alert-bg:#3A1621;
+  --wa:#5BD48F; --sel:#2A2534; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-texte);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{font-family:var(--f-titre);text-wrap:balance;margin:0}
+h1{font-size:28px;letter-spacing:-.01em} h2{font-size:21px} h3{font-size:15px}
+p{margin:0} .wrap{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer} button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.intro{grid-template-columns:1fr}}
+.vu{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.vu ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.lead{font-size:16px;max-width:68ch;margin-top:8px}
+/* sélecteurs */
+.choix{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.seg{display:inline-flex;background:var(--sunken);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--ink);box-shadow:var(--shadow)}
+.seg button small{display:block;font-weight:500;font-size:11.5px;color:var(--faint)}
+.pitch{background:var(--wash);color:var(--wash-ink);border-radius:12px;padding:12px 16px;max-width:110ch}
+.pitch b{color:var(--ink)}
+/* écran */
+.ecran{background:var(--raised);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.barre-app{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:600}
+.barre-app .logo{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-family:var(--f-titre);font-size:13px}
+.barre-app .esp{flex:1}
+.barre-app .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.corps{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:640px}
+.corps.trois{grid-template-columns:232px minmax(0,380px) minmax(0,1fr)}
+.nav{border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:14px;background:var(--sunken)}
+.nav .grp{display:flex;flex-direction:column;gap:2px}
+.nav .grp-t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:4px 10px;font-weight:700;display:flex;justify-content:space-between}
+.nav .grp-t span{letter-spacing:0;text-transform:none;font-weight:600}
+.nav button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink)}
+.nav button:hover{background:var(--raised)}
+.nav button[aria-current="true"]{background:var(--wash);color:var(--wash-ink);font-weight:700}
+.nav .cpt{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:22px;text-align:right}
+.nav .cpt.chaud{background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;font-weight:700}
+.nav .sep{height:1px;background:var(--line);margin:2px 8px}
+.nav .note{font-size:12px;color:var(--faint);padding:0 10px}
+/* liste */
+.zone{display:flex;flex-direction:column;min-width:0}
+.tete{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tete h3{font-size:17px;margin-right:4px}
+.tete .compte{color:var(--muted);font-size:13px;margin-right:auto}
+.rech{display:flex;align-items:center;gap:6px;background:var(--sunken);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:36px;min-width:0;flex:0 1 220px}
+.rech input{border:0;background:transparent;outline:none;font:inherit;color:inherit;width:100%;min-width:0}
+.dd{height:36px;border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:0 10px;font:inherit;color:inherit}
+.colonnes,.ligne{display:grid;align-items:center;gap:12px;padding:0 16px}
+.colonnes{font-size:11.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:700;height:34px;border-bottom:1px solid var(--line);position:sticky;top:0}
+.ligne{min-height:52px;border-bottom:1px solid var(--line);cursor:pointer;background:transparent;border-left:0;border-right:0;border-top:0;text-align:left;width:100%;color:inherit}
+.ligne:hover{background:var(--sel)} .ligne[aria-selected="true"]{background:var(--wash)}
+.qui{display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--wash);color:var(--wash-ink)}
+.av.g{width:56px;height:56px;font-size:19px}
+.qui b{display:block;font-weight:600} .qui small{color:var(--muted);font-size:12px;display:block}
+.pil{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pil::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)} .p-alert{background:var(--alert-bg);color:var(--alert)} .p-acc{background:var(--wash);color:var(--wash-ink)} .p-neu{background:var(--sunken);color:var(--muted)}
+.vide{padding:40px 16px;text-align:center;color:var(--muted)}
+/* dossier */
+.dossier{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line)}
+.dossier.colle{position:sticky;top:0;max-height:760px;overflow:auto}
+.d-tete{display:flex;gap:14px;align-items:center;padding:16px 18px 12px}
+.d-tete h3{font-size:19px}
+.d-actions{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px;border-bottom:1px solid var(--line)}
+.btn{height:36px;border-radius:10px;border:1px solid var(--line);background:var(--raised);padding:0 12px;font-weight:600;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{background:var(--sel)}
+.btn.prim{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.wa{color:var(--wa)} .btn.dang{color:var(--alert)}
+.btn svg{width:16px;height:16px}
+.d-corps{padding:14px 18px 20px;display:flex;flex-direction:column;gap:16px}
+.bloc{display:flex;flex-direction:column;gap:8px}
+.bloc>h4{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700;display:flex;justify-content:space-between}
+.kv{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:6px 12px;font-size:13.5px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.manque{display:flex;flex-direction:column;gap:6px}
+.manque div{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 10px;font-weight:600;font-size:13px}
+.manque div button{border:0;background:transparent;color:inherit;text-decoration:underline;font-weight:700}
+.complet{background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:10px 12px;font-weight:700;display:flex;gap:8px;align-items:center}
+.sugg{display:flex;flex-direction:column;gap:8px}
+.cl{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.cl b{font-weight:700} .cl small{color:var(--muted);font-size:12.5px} .cl .pourquoi{grid-column:1/-1;font-size:12px;color:var(--ok)}
+.cl.non{opacity:.55} .cl.non .pourquoi{color:var(--alert)}
+.places{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted)}
+.journal{display:flex;flex-direction:column;gap:0;font-size:13px}
+.journal div{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.journal time{color:var(--faint);font-variant-numeric:tabular-nums}
+.noter{display:flex;gap:8px} .noter input{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--sunken);padding:0 10px;font:inherit;color:inherit}
+.fil-ar{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);font-size:13px}
+.fil-ar .esp{flex:1}
+.d2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0}
+.d2 .cote{border-left:1px solid var(--line);padding:16px 18px;display:flex;flex-direction:column;gap:16px;align-self:start;position:sticky;top:0}
+/* bureau de tri */
+.tri{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:640px}
+.file{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.file .ligne{grid-template-columns:1fr auto}
+.carte-tri{padding:20px 24px;display:flex;flex-direction:column;gap:16px;max-width:860px}
+.raccourcis{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--muted)}
+kbd{font-family:var(--f-texte);font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--sunken);color:var(--ink)}
+.placement{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:640px}
+.grille-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;padding:16px;align-content:start}
+.carte-cl{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--raised)}
+.carte-cl.ok{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.carte-cl.non{opacity:.45}
+.jauge{height:6px;border-radius:999px;background:var(--sunken);overflow:hidden}.jauge i{display:block;height:100%;background:var(--accent)}
+.mini-av{display:flex}.mini-av span{width:22px;height:22px;border-radius:50%;background:var(--wash);color:var(--wash-ink);font-size:9.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--raised);margin-left:-6px}.mini-av span:first-child{margin-left:0}
+/* téléphone */
+.tel-zone{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;padding:20px 0}
+.tel{width:390px;max-width:100%;height:780px;border:1px solid var(--line);border-radius:36px;background:var(--raised);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.tel .tb{padding:14px 16px 8px;display:flex;align-items:center;gap:10px}
+.tel .tb h3{font-size:19px;flex:1}
+.tel .defile{flex:1;overflow:auto}
+.tel .bas{border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;background:var(--raised)}
+.tel .bas .btn{flex:1;justify-content:center}
+.tel .puces{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}
+.tel .puces button{border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:6px 12px;font-weight:600;white-space:nowrap;font-size:13px}
+.tel .puces button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tel .ligne{grid-template-columns:minmax(0,1fr) auto}
+.legende{max-width:320px;align-self:center;display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;box-shadow:var(--shadow)}
+/* sections plan */
+.sect{display:flex;flex-direction:column;gap:14px}
+.flux{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.etape{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:150px;flex:1;display:flex;flex-direction:column;gap:4px}
+.etape b{font-family:var(--f-titre)} .etape small{color:var(--muted);font-size:12.5px}
+.etape.off{background:var(--sunken)} .etape.on{border-color:var(--accent)}
+.fl{align-self:center;color:var(--faint);font-weight:700}
+.porte{align-self:center;background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--raised)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+tr:last-child td{border-bottom:0}
+td code{font-size:12.5px;background:var(--sunken);border-radius:6px;padding:1px 5px}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.carte{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.carte ol,.carte ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.q{border-left:0;background:var(--warn-bg);color:var(--ink);border-radius:12px;padding:12px 14px}
+.q b{color:var(--warn)}
+@media (max-width:1100px){.corps.trois{grid-template-columns:200px minmax(0,1fr)}.corps.trois .dossier{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.d2{grid-template-columns:1fr}.d2 .cote{position:static;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:760px){.corps,.corps.trois,.tri,.placement{grid-template-columns:1fr}.nav{border-right:0;border-bottom:1px solid var(--line)}.colonnes{display:none}.ligne{grid-template-columns:minmax(0,1fr) auto!important}.ligne .c-x{display:none}}
+@media (prefers-reduced-motion:no-preference){.ligne,.btn,.nav button{transition:background .12s}}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <div>
+      <p class="faint" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px">Rewayah Academy · bureau de la direction · proposition du 28/11/2026</p>
+      <h1 style="margin-top:6px">Gestion des élèves : trois maquettes à comparer</h1>
+      <p class="lead muted">Une idée commune aux trois : les personnes pas encore acceptées vivent dans <b style="color:var(--ink)">« Arrivées »</b>. L'effectif officiel vit dans <b style="color:var(--ink)">« Élèves »</b>, et on ne passe de l'un à l'autre que par « Accepter ». Les classes sont à un clic. Les trois maquettes diffèrent par la façon de travailler. Tout est cliquable : acceptez quelqu'un et vous le verrez partir dans « Élèves · Sans classe ». Placez-le ensuite dans une classe.</p>
+      <p class="faint" style="margin-top:8px;font-size:12.5px">Noms et chiffres inventés. L'application sera en arabe, de droite à gauche ; ici, en français pour la lecture.</p>
+    </div>
+    <div class="vu">
+      <h3>Ce que montre votre vidéo</h3>
+      <ul class="muted">
+        <li>Une seule page « Personnes » mélange élèves, familles, 701 candidats enseignants et l'équipe ; seules des pilules de couleur les distinguent.</li>
+        <li>La boucle : ligne, puis feuille du bas, puis « Ouvrir la fiche », puis page entière, puis retour à la liste, puis on recommence.</li>
+        <li>Aucun élève n'a de classe (« Sans classe ») et rien ne permet d'en affecter une depuis le dossier.</li>
+        <li>Une adresse technique (<span class="num">eleve-f6c8…@eleves…</span>) affichée comme un courriel.</li>
+        <li>« Actif » à côté de « Paiement dû » et « Pas encore payé » : on ne sait pas qui est vraiment un élève de l'académie.</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="choix" role="toolbar" aria-label="Choisir la maquette">
+    <div class="seg" id="segM">
+      <button data-m="A" aria-pressed="true">A · Trois volets<small>comme la messagerie</small></button>
+      <button data-m="B" aria-pressed="false">B · Liste puis dossier<small>une page, rien par-dessus</small></button>
+      <button data-m="C" aria-pressed="false">C · Bureau de tri<small>un dossier à la fois, puis placement</small></button>
+    </div>
+    <div class="seg" id="segA">
+      <button data-a="pc" aria-pressed="true">Ordinateur</button>
+      <button data-a="tel" aria-pressed="false">Téléphone</button>
+    </div>
+    <button class="btn" id="reinit" title="Remettre les exemples de départ">Recommencer</button>
+  </div>
+
+  <p class="pitch" id="pitch"></p>
+  <div id="scene"></div>
+
+  <section class="sect">
+    <h2>Le parcours d'un élève, côté serveur</h2>
+    <p class="muted" style="max-width:80ch">Une seule « phase » calculée par le serveur pour chaque personne, comme celle qui existe déjà pour les enseignants. L'écran ne devine plus rien. Les listes, les compteurs et les filtres lisent cette phase.</p>
+    <div class="flux">
+      <div class="etape off"><b>Invité</b><small>invitation envoyée, compte pas encore créé</small></div><span class="fl">›</span>
+      <div class="etape off"><b>Inscription interrompue</b><small>compte créé, demande pas finie</small></div><span class="fl">›</span>
+      <div class="etape off"><b>Demande reçue</b><small>à décider</small></div><span class="fl">›</span>
+      <div class="etape off"><b>À compléter</b><small>précisions demandées</small></div>
+      <span class="porte">Accepter</span>
+      <div class="etape on"><b>Sans classe</b><small>élève de l'académie, matricule actif</small></div><span class="fl">›</span>
+      <div class="etape on"><b>En classe</b><small>une classe, un enseignant</small></div><span class="fl">›</span>
+      <div class="etape on"><b>En pause · Parti</b><small>arrêt temporaire, départ</small></div>
+    </div>
+    <p class="faint" style="font-size:13px">En gris : « Arrivées », hors de la liste officielle. En violet : « Élèves ». Un refus va dans « Arrivées · Refusés » (annulable 7 jours, rien n'est supprimé, nouvelle demande possible après 30 jours, déjà écrit le 27/10).</p>
+  </section>
+
+  <section class="sect">
+    <h2>Ce qui existe déjà, ce qui manque</h2>
+    <div class="deux">
+      <div class="carte"><h3>Déjà dans le serveur (on le réutilise)</h3>
+        <ul class="muted">
+          <li>Accepter, refuser, annuler un refus, demander des précisions, écrire un courriel : actions journalisées, en production.</li>
+          <li>Ouvrir WhatsApp avec le numéro du tuteur, lecture tracée.</li>
+          <li>Ajouter un élève dans une classe, transférer, fusionner ; règle des frères et sœurs.</li>
+          <li>« Créer la classe » à partir des demandes regroupées par horaire.</li>
+          <li>Fiche élève de la direction (identité, paiement, prix spécial, exonération, réponses).</li>
+        </ul></div>
+      <div class="carte"><h3>Manque (à construire)</h3>
+        <ul class="muted">
+          <li>La phase unique de l'élève et les listes par phase, en pages et avec compteurs (aujourd'hui, environ 700 lignes recalculées à chaque appel, filtrées dans le navigateur).</li>
+          <li>« Classes conseillées » pour un élève : horaire, âge, genre, langue, places libres, frères et sœurs.</li>
+          <li>« Accepter et placer » en un geste.</li>
+          <li>Notes internes sur un dossier, et la trace « contacté par WhatsApp le… ».</li>
+          <li>Les invités et les inscriptions interrompues, aujourd'hui dans d'autres tables, invisibles.</li>
+          <li>Relancer une invitation, redemander une pièce depuis le dossier.</li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <h2>La liste à faire</h2>
+    <p class="muted" style="max-width:80ch">Une ligne par pull request. Aucune ligne n'est « faite » avant votre essai en production. Pour chacune, j'écris un cahier dans le dépôt (<code>docs/current/GESTION-ELEVES/</code>) : l'objectif, les fichiers, la check-liste et ce qui prouve que c'est fini.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Lot</th><th>Ce qu'il livre</th><th>Zone</th><th>Dépend de</th></tr></thead>
+      <tbody>
+        <tr><td><b>GE-0</b></td><td>Votre choix de maquette (A, B, C ou un mélange) et vos réponses aux questions ci-dessous, écrites et datées dans le dépôt.</td><td>Vous</td><td>rien</td></tr>
+        <tr><td><b>GE-1</b></td><td>Serveur : la phase unique ; <code>lister_arrivees</code> et <code>lister_eleves</code> en pages, avec recherche et filtres côté serveur ; un appel qui rend tous les compteurs.</td><td>Serveur</td><td>GE-0</td></tr>
+        <tr><td><b>GE-2</b></td><td>Serveur : <code>classes_conseillees</code>, « Accepter et placer », notes internes, trace des contacts, relance d'invitation.</td><td>Serveur</td><td>GE-1</td></tr>
+        <tr><td><b>GE-3</b></td><td>Écran « Arrivées » : liste, dossier, actions (accepter, WhatsApp, courriel, précisions, refuser, note).</td><td>Écran 1</td><td>GE-1</td></tr>
+        <tr><td><b>GE-4</b></td><td>Écran « Élèves » : effectif, dossier complet, affectation à une classe, ouvrir la classe.</td><td>Écran 2</td><td>GE-1, GE-2</td></tr>
+        <tr><td><b>GE-5</b></td><td>Barre de la direction : Arrivées, Élèves, Classes ouvrent chacune leur page en un clic, barre réduite comprise. Les anciennes adresses mènent aux nouvelles pages.</td><td>Écran 1</td><td>GE-3</td></tr>
+        <tr><td><b>GE-6</b></td><td>Ménage : une seule version par page. Je vous donne la liste précise des anciennes pages (Comptes, Demandes, onglets Élèves et Familles de Personnes) ; on ne supprime qu'après votre accord.</td><td>Pilote</td><td>GE-3, GE-4, GE-5</td></tr>
+        <tr><td><b>GE-7</b></td><td>Mesures et preuves : lignes visibles à 1280, 1366 et 1440, téléphone 390, les cinq états, arabe de droite à gauche, clair et sombre ; captures dans la PR.</td><td>Pilote</td><td>chaque lot</td></tr>
+        <tr><td><b>GE-8</b></td><td>Votre essai en production, sur une liste de 10 gestes : inviter, voir l'arrivée, demander une précision, contacter par WhatsApp, accepter, placer, ouvrir la classe, retrouver l'élève, mettre en pause, annuler un refus.</td><td>Vous</td><td>tout</td></tr>
+        <tr><td class="faint">ensuite</td><td class="faint">Même modèle pour l'équipe : Candidats et Équipe séparés, mêmes composants.</td><td class="faint">—</td><td class="faint">GE-8</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sect">
+    <h2>Comment cette liste ne se perd pas</h2>
+    <div class="deux">
+      <div class="carte"><h3>Écrit là où tout agent le voit</h3>
+        <ol class="muted">
+          <li>Une ligne d'alerte en tête de <code>CLAUDE.md</code>, qui renvoie vers <code>docs/current/GESTION-ELEVES/</code>.</li>
+          <li>Une ligne par lot dans <code>REGISTRE-LOTS.md</code>, le jour même.</li>
+          <li><code>SUIVI.md</code> : pour chaque lot, huit cases. Serveur, écran, cinq états, mesures, captures, PR, fusion et migration installée, votre essai. Un lot à 7 cases sur 8 n'est pas fini et reste en haut.</li>
+        </ol></div>
+      <div class="carte"><h3>Des agents qui vont jusqu'au bout</h3>
+        <ol class="muted">
+          <li>Je pilote depuis cette seule session. Chaque agent reçoit son cahier écrit, sa zone et une seule condition d'arrêt : ses cases cochées, ou un blocage nommé.</li>
+          <li>Je vérifie moi-même chaque case : je rejoue les tests et je refais les captures à 1280, 1440 et 390 avant de vous montrer quoi que ce soit.</li>
+          <li>Une page nouvelle ne s'ouvre jamais par-dessus une ancienne. Le lot qui la livre redirige l'ancienne adresse, et un test vérifie qu'une fonction n'a qu'une page.</li>
+        </ol></div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <h2>Avant de construire : vos décisions</h2>
+    <div class="deux">
+      <p class="q"><b>1. Quelle maquette ?</b> A, B, C, ou un mélange : par exemple B pour les listes et la partie « placement » de C pour remplir les classes. Mon avis : <b>B + placement de C</b>. B respecte la règle « une seule barre de défilement ». A ne la respecte pas, voir 2.</p>
+      <p class="q"><b>2. Le dossier qui défile dans son volet (maquette A).</b> Votre règle du 01/11 interdit un contenu qui défile dans un cadre fixe. La messagerie en trois volets fonctionne justement comme ça. Si vous choisissez A, il faut écrire une exception datée pour le volet du dossier.</p>
+      <p class="q"><b>3. Une famille.</b> Est-elle une ligne de la liste, ou seulement une partie du dossier de chaque enfant, avec ses frères et sœurs et un bouton « Ouvrir la famille » ? Je propose la seconde, plus un filtre « par famille ».</p>
+      <p class="q"><b>4. Le paiement à l'acceptation.</b> Peut-on accepter quelqu'un qui n'a pas encore payé ? Aujourd'hui, l'acceptation automatique après le premier paiement existe mais elle est éteinte.</p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const I={
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-1 1.7c-3.3.3-7.5-3.9-7.2-7.2l1.7-1 1 2z" stroke-width="1.4"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  q:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  cl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 15c2.5-.3 4.5.9 5.5 3.5"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 6l-6 6 6 6"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6v12M15 6v12"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  srch:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>'
+};
+const CLASSES0=[
+ {id:'c1',nom:'Classe Al-Fajr',horaire:'Sam. et dim. · 10 h 00',cat:'Enfants 6-9 ans · garçons',langue:'Français',ens:'Ustadh Idrissa',places:8,genre:'G',age:[6,9]},
+ {id:'c2',nom:'Classe An-Nour',horaire:'Sam. et dim. · 10 h 00',cat:'Enfants 6-9 ans · filles',langue:'Français',ens:'Oustadha Rokia',places:8,genre:'F',age:[6,9]},
+ {id:'c3',nom:'Classe Ar-Rahma',horaire:'Mer. et ven. · 18 h 30',cat:'Enfants 10-13 ans · garçons',langue:'Français',ens:'Ustadh Moussa',places:8,genre:'G',age:[10,13]},
+ {id:'c4',nom:'Classe As-Sabr',horaire:'Mar. et jeu. · 20 h 00',cat:'Adultes · femmes',langue:'Français',ens:'Oustadha Hawa',places:10,genre:'F',age:[18,99]},
+ {id:'c5',nom:'Classe Al-Huda',horaire:'Sam. et dim. · 15 h 00',cat:'Enfants 6-9 ans · garçons',langue:'Anglais',ens:'Ustadh Karim',places:8,genre:'G',age:[6,9]}
+];
+const ARR0=[
+ {id:'a1',nom:'Youssouf Kanté',age:7,genre:'G',tuteur:'Mariam Kanté',phase:'recue',depuis:'il y a 2 j',source:'Lien public',ref:'CAND-01482',horaire:'Sam. et dim. · 10 h',langue:'Français',niveau:'Débute par les lettres',but:'Apprendre à lire',manque:[],tel:'+33 6 •• •• 41 07',mail:'m.kante@exemple.fr',freres:'Sira Kanté (9 ans, demande reçue)'},
+ {id:'a2',nom:'Sira Kanté',age:9,genre:'F',tuteur:'Mariam Kanté',phase:'recue',depuis:'il y a 2 j',source:'Lien public',ref:'CAND-01483',horaire:'Sam. et dim. · 10 h',langue:'Français',niveau:'Lit lentement',but:'Mémoriser Juz Amma',manque:['Photo de l\'élève'],tel:'+33 6 •• •• 41 07',mail:'m.kante@exemple.fr',freres:'Youssouf Kanté (7 ans, demande reçue)'},
+ {id:'a3',nom:'Amina Ouédraogo',age:31,genre:'F',tuteur:'— (adulte)',phase:'recue',depuis:'il y a 5 h',source:'Invitation',ref:'CAND-01490',horaire:'Mar. et jeu. · 20 h',langue:'Français',niveau:'Lit couramment',but:'Tajwid',manque:[],tel:'+225 07 •• •• 18',mail:'amina.o@exemple.com',freres:'—'},
+ {id:'a4',nom:'Bilal Haddad',age:8,genre:'G',tuteur:'Samir Haddad',phase:'completer',depuis:'il y a 6 j',source:'Lien public',ref:'CAND-01455',horaire:'Sam. et dim. · 15 h',langue:'Anglais',niveau:'Débute par les lettres',but:'Apprendre à lire',manque:['Date de naissance','Numéro WhatsApp'],tel:'non donné',mail:'s.haddad@exemple.co.uk',freres:'—'},
+ {id:'a5',nom:'Khadija Sangaré',age:11,genre:'F',tuteur:'Awa Sangaré',phase:'completer',depuis:'il y a 9 j',source:'Import',ref:'CAND-01431',horaire:'Mer. et ven. · 18 h 30',langue:'Français',niveau:'Lit lentement',but:'Lire sans fautes',manque:['Pièce d\'identité du tuteur'],tel:'+224 62 •• •• 90',mail:'awa.s@exemple.com',freres:'—'},
+ {id:'a6',nom:'Famille Traoré',age:null,genre:'',tuteur:'Ibrahima Traoré',phase:'invite',depuis:'invité il y a 3 j',source:'Invitation',ref:'—',horaire:'—',langue:'Français',niveau:'—',but:'—',manque:['Compte pas encore créé'],tel:'+223 76 •• •• 12',mail:'i.traore@exemple.com',freres:'—'},
+ {id:'a7',nom:'Famille Benali',age:null,genre:'',tuteur:'Nadia Benali',phase:'invite',depuis:'invité il y a 12 j',source:'Invitation',ref:'—',horaire:'—',langue:'Français',niveau:'—',but:'—',manque:['Compte pas encore créé','Invitation jamais ouverte'],tel:'+32 4 •• •• 55',mail:'n.benali@exemple.be',freres:'—'},
+ {id:'a8',nom:'Ismaïl Coulibaly',age:10,genre:'G',tuteur:'Fanta Coulibaly',phase:'interrompue',depuis:'il y a 4 j',source:'Lien public',ref:'—',horaire:'—',langue:'Français',niveau:'—',but:'—',manque:['Demande commencée, pas envoyée'],tel:'+221 77 •• •• 03',mail:'fanta.c@exemple.sn',freres:'—'},
+ {id:'a9',nom:'Hamza Diop',age:12,genre:'G',tuteur:'Ousmane Diop',phase:'refusee',depuis:'refusé il y a 3 j',source:'Lien public',ref:'CAND-01402',horaire:'Lun. · 23 h',langue:'Français',niveau:'—',but:'—',manque:[],tel:'+221 70 •• •• 66',mail:'o.diop@exemple.sn',freres:'—',motif:'Horaire demandé hors des heures de l\'académie'}
+];
+const EL0=[
+ {id:'e1',nom:'Zakaria Mbaye',age:7,genre:'G',tuteur:'Aminata Mbaye',mat:'RA-26-4817',classe:'c1',phase:'classe',paie:'ok',pres:'94 %',depuis:'mars 2026'},
+ {id:'e2',nom:'Fatou Ndiaye',age:8,genre:'F',tuteur:'Coumba Ndiaye',mat:'RA-26-2290',classe:'c2',phase:'classe',paie:'du',pres:'88 %',depuis:'mai 2026'},
+ {id:'e3',nom:'Adam Cissé',age:6,genre:'G',tuteur:'Lamine Cissé',mat:'RA-26-7351',classe:'c1',phase:'classe',paie:'ok',pres:'100 %',depuis:'sept. 2026'},
+ {id:'e4',nom:'Maryam Sow-Keïta',age:9,genre:'F',tuteur:'Hadja Keïta',mat:'RA-26-1186',classe:null,phase:'sans',paie:'du',pres:'—',depuis:'il y a 4 j',horaire:'Sam. et dim. · 10 h',langue:'Français'},
+ {id:'e5',nom:'Moussa Konaté',age:12,genre:'G',tuteur:'Seydou Konaté',mat:'RA-26-6604',classe:null,phase:'sans',paie:'ok',pres:'—',depuis:'il y a 1 j',horaire:'Mer. et ven. · 18 h 30',langue:'Français'},
+ {id:'e6',nom:'Salma El Amrani',age:34,genre:'F',tuteur:'— (adulte)',mat:'RA-26-3092',classe:'c4',phase:'classe',paie:'ok',pres:'91 %',depuis:'janv. 2026'},
+ {id:'e7',nom:'Ilyas Fofana',age:11,genre:'G',tuteur:'Mamadou Fofana',mat:'RA-26-5530',classe:'c3',phase:'classe',paie:'retard',pres:'72 %',depuis:'avril 2026'},
+ {id:'e8',nom:'Hawa Dembélé',age:7,genre:'F',tuteur:'Kadiatou Dembélé',mat:'RA-26-8841',classe:'c2',phase:'pause',paie:'exo',pres:'80 %',depuis:'févr. 2026'},
+ {id:'e9',nom:'Noah Mensah',age:8,genre:'G',tuteur:'Esther Mensah',mat:'RA-26-9015',classe:'c5',phase:'classe',paie:'ok',pres:'97 %',depuis:'juin 2026'},
+ {id:'e10',nom:'Aïssatou Bah-Camara',age:28,genre:'F',tuteur:'— (adulte)',mat:'RA-26-1408',classe:null,phase:'parti',paie:'ok',pres:'—',depuis:'parti en oct.'}
+];
+let S;
+function reset(){S={m:S?S.m:'A',a:S?S.a:'pc',arr:JSON.parse(JSON.stringify(ARR0)),el:JSON.parse(JSON.stringify(EL0)),cls:JSON.parse(JSON.stringify(CLASSES0)),vue:'recue',sel:'a1',q:'',mode:'liste',journal:{},triMode:'tri',placeSel:'e4',telVue:'recue',telSel:null}}
+reset();
+const VUES={
+ invite:{t:'Invités',g:'arr'},interrompue:{t:'Inscriptions interrompues',g:'arr'},recue:{t:'Demandes reçues',g:'arr'},completer:{t:'À compléter',g:'arr'},refusee:{t:'Refusés',g:'arr'},
+ sans:{t:'Sans classe',g:'el'},classe:{t:'En classe',g:'el'},pause:{t:'En pause',g:'el'},parti:{t:'Partis',g:'el'},classes:{t:'Classes',g:'cl'}
+};
+const PAIE={ok:['À jour','p-ok'],du:['À payer','p-warn'],retard:['En retard','p-alert'],exo:['Exonéré','p-neu']};
+const PH_ARR={invite:['Invité','p-neu'],interrompue:['Interrompue','p-warn'],recue:['À décider','p-acc'],completer:['À compléter','p-warn'],refusee:['Refusé','p-alert']};
+const ini=n=>n.replace('Famille ','').split(/[\s-]+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cls=id=>S.cls.find(c=>c.id===id);
+const inscrits=id=>S.el.filter(e=>e.classe===id&&(e.phase==='classe'||e.phase==='pause')).length;
+const items=v=>{const q=S.q.toLowerCase();const g=VUES[v].g;
+  let l=g==='arr'?S.arr.filter(a=>a.phase===v):g==='el'?S.el.filter(e=>e.phase===v):[];
+  return q?l.filter(x=>x.nom.toLowerCase().includes(q)||(x.tuteur||'').toLowerCase().includes(q)||(x.mat||x.ref||'').toLowerCase().includes(q)):l};
+const nb=v=>VUES[v].g==='cl'?S.cls.length:(VUES[v].g==='arr'?S.arr:S.el).filter(x=>x.phase===v).length;
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+function log(id,t){(S.journal[id]=S.journal[id]||[]).unshift({h:'à l\'instant',t})}
+
+function conseil(e){ // classes compatibles pour un élève
+  return S.cls.map(c=>{const r=[];let ok=true;const libres=c.places-inscrits(c.id);
+    if(e.age!=null){if(e.age<c.age[0]||e.age>c.age[1]){ok=false;r.push('âge hors tranche')}else r.push('âge')}
+    if(e.genre&&c.genre!==e.genre){ok=false;r.push('genre')} else if(e.genre) r.push(e.genre==='G'?'garçons':'filles');
+    if(e.langue&&c.langue!==e.langue){ok=false;r.push('langue '+c.langue)} else r.push(c.langue);
+    if(e.horaire&&c.horaire.startsWith(e.horaire.split(' · ')[0])&&c.horaire.includes(e.horaire.split(' · ')[1].replace(' h',''))) r.unshift('horaire souhaité');
+    if(libres<=0){ok=false;r.push('complète')}
+    return {c,ok,libres,r}}).sort((a,b)=>(b.ok-a.ok)||(b.r[0]==='horaire souhaité')-(a.r[0]==='horaire souhaité'))}
+
+/* ---------- actions ---------- */
+function accepter(id,placer){const a=S.arr.find(x=>x.id===id);if(!a)return;
+  const e={id:'e'+Date.now(),nom:a.nom,age:a.age,genre:a.genre,tuteur:a.tuteur,mat:'RA-26-'+(1000+Math.floor(Math.random()*8999)),classe:null,phase:'sans',paie:'du',pres:'—',depuis:'à l\'instant',horaire:a.horaire,langue:a.langue};
+  S.arr=S.arr.filter(x=>x.id!==id);S.el.unshift(e);S.journal[e.id]=[{h:'à l\'instant',t:'Accepté par la direction. Courriel de bienvenue envoyé à la famille.'}];
+  if(placer){const s=conseil(e).find(x=>x.ok);if(s){placerEl(e.id,s.c.id,true);toast(a.nom+' accepté et placé dans '+s.c.nom);return e.id}}
+  toast(a.nom+' accepté : il passe dans Élèves · Sans classe');return e.id}
+function placerEl(eid,cid,silence){const e=S.el.find(x=>x.id===eid);const c=cls(cid);e.classe=cid;e.phase='classe';log(eid,'Placé dans '+c.nom+'. La famille est prévenue.');if(!silence)toast(e.nom+' placé dans '+c.nom)}
+function actionArr(id,k){const a=S.arr.find(x=>x.id===id);if(!a)return;
+  if(k==='wa'){log(id,'WhatsApp ouvert avec '+a.tuteur+'.');toast('WhatsApp s\'ouvre avec '+a.tuteur+' ; le contact est noté au journal')}
+  if(k==='mail'){log(id,'Courriel écrit à '+a.mail+'.');toast('Courriel envoyé à '+a.mail)}
+  if(k==='prec'){a.phase='completer';if(!a.manque.length)a.manque=['Précision demandée : niveau de lecture'];log(id,'Précisions demandées.');toast('Précisions demandées : la demande passe dans À compléter')}
+  if(k==='refus'){a.phase='refusee';a.motif='Motif écrit par la direction';log(id,'Refusé. Annulable 7 jours.');toast('Refusé. Vous pouvez annuler pendant 7 jours.')}
+  if(k==='annul'){a.phase='recue';log(id,'Refus annulé.');toast('Refus annulé : la demande revient dans Demandes reçues')}
+  if(k==='relance'){log(id,'Invitation relancée.');toast('Invitation relancée par courriel')}
+  render()}
+function actionEl(id,k){const e=S.el.find(x=>x.id===id);if(k==='pause'){e.phase='pause';log(id,'Mis en pause.');toast(e.nom+' est en pause')}
+  if(k==='reprendre'){e.phase=e.classe?'classe':'sans';log(id,'Reprise.');toast(e.nom+' reprend')}
+  if(k==='wa'){log(id,'WhatsApp ouvert avec '+e.tuteur+'.');toast('WhatsApp s\'ouvre avec '+e.tuteur)}
+  if(k==='mail'){log(id,'Courriel écrit.');toast('Courriel envoyé à la famille')}
+  if(k==='retirer'){const c=cls(e.classe);e.classe=null;e.phase='sans';log(id,'Retiré de '+c.nom+'.');toast(e.nom+' retiré de '+c.nom)}
+  render()}
+
+/* ---------- morceaux ---------- */
+function nav(sel){const g=(t,arr,total)=>`<div class="grp"><div class="grp-t">${t}<span>${total}</span></div>${arr.map(v=>`<button data-vue="${v}" aria-current="${S.vue===v}">${VUES[v].t}<span class="cpt ${(v==='recue'||v==='sans')&&nb(v)?'chaud':''}">${nb(v)}</span></button>`).join('')}</div>`;
+  return `<nav class="nav" aria-label="Élèves">${g('Arrivées',['recue','completer','invite','interrompue','refusee'],S.arr.filter(a=>a.phase!=='refusee').length)}
+  <p class="note">Hors de l'effectif officiel.</p><div class="sep"></div>
+  ${g('Élèves',['sans','classe','pause','parti'],S.el.filter(e=>e.phase!=='parti').length)}
+  <div class="sep"></div>${g('Classes',['classes'],S.cls.length)}</nav>`}
+function tete(v,extra){const l=items(v);return `<div class="tete"><h3>${VUES[v].t}</h3><span class="compte num">${l.length} ${l.length>1?'personnes':'personne'}</span>
+  <label class="rech">${I.srch}<input id="q" placeholder="Nom, tuteur, matricule" value="${esc(S.q)}" aria-label="Rechercher"></label>
+  ${VUES[v].g==='el'?`<select class="dd" aria-label="Classe"><option>Toutes les classes</option>${S.cls.map(c=>`<option>${c.nom}</option>`).join('')}</select><select class="dd" aria-label="Paiement"><option>Paiement : tous</option><option>À payer</option><option>En retard</option></select>`:`<select class="dd" aria-label="Type"><option>Enfants et adultes</option><option>Enfants</option><option>Adultes</option></select><select class="dd" aria-label="Langue"><option>Toutes langues</option><option>Français</option><option>Anglais</option></select>`}
+  ${extra||''}</div>`}
+function ligneArr(a,cols){const [t,c]=PH_ARR[a.phase];return `<button class="ligne" role="option" data-sel="${a.id}" aria-selected="${S.sel===a.id}" style="grid-template-columns:${cols}">
+  <span class="qui"><span class="av">${ini(a.nom)}</span><span style="min-width:0"><b>${esc(a.nom)}</b><small>${a.age!=null?(a.age>=18?'Adulte':'Enfant, '+a.age+' ans')+' · ':''}${esc(a.tuteur)}</small></span></span>
+  ${cols.split(' ').length>2?`<span class="c-x muted">${esc(a.horaire)}</span><span class="c-x">${a.manque.length?`<span class="pil p-warn">${a.manque.length} manque${a.manque.length>1?'nt':''}</span>`:'<span class="pil p-ok">Complet</span>'}</span><span class="c-x faint">${a.depuis}</span>`:''}
+  <span><span class="pil ${c}">${t}</span></span></button>`}
+function ligneEl(e,cols){const c=e.classe?cls(e.classe):null;const [pt,pc]=PAIE[e.paie];return `<button class="ligne" role="option" data-sel="${e.id}" aria-selected="${S.sel===e.id}" style="grid-template-columns:${cols}">
+  <span class="qui"><span class="av">${ini(e.nom)}</span><span style="min-width:0"><b>${esc(e.nom)}</b><small class="num">${e.mat} · ${e.age>=18?'Adulte':e.age+' ans'}</small></span></span>
+  ${cols.split(' ').length>2?`<span class="c-x">${c?esc(c.nom)+'<br><small class="muted">'+c.horaire+'</small>':'<span class="pil p-acc">Sans classe</span>'}</span><span class="c-x"><span class="pil ${pc}">${pt}</span></span><span class="c-x num muted">${e.pres}</span>`:''}
+  <span>${cols.split(' ').length>2?'':c?`<small class="muted">${esc(c.nom)}</small>`:'<span class="pil p-acc">Sans classe</span>'}</span></button>`}
+function listeClasses(){return `<div class="tete"><h3>Classes</h3><span class="compte">${S.cls.length} classes</span></div><div class="grille-cl">${S.cls.map(c=>carteCl(c)).join('')}</div>`}
+function carteCl(c,etat,eid){const n=inscrits(c.id);const membres=S.el.filter(e=>e.classe===c.id&&e.phase!=='parti');
+  return `<div class="carte-cl ${etat||''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${c.nom}</b><span class="places">${n}/${c.places}</span></div>
+  <small class="muted">${c.horaire}<br>${c.cat} · ${c.langue}<br>${c.ens}</small>
+  <div class="jauge"><i style="width:${Math.min(100,n/c.places*100)}%"></i></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mini-av">${membres.slice(0,5).map(m=>`<span>${ini(m.nom)}</span>`).join('')}</span>
+  ${eid&&etat==='ok'?`<button class="btn prim" data-placer="${eid}" data-cl="${c.id}">Placer ici</button>`:`<button class="btn" data-ouvrircl="${c.id}">Ouvrir la classe</button>`}</div></div>`}
+function journalH(id,base){const j=(S.journal[id]||[]).concat(base||[]);return `<div class="bloc"><h4>Journal et notes</h4><div class="noter"><input id="note-${id}" placeholder="Ajouter une note interne (la famille ne la voit pas)"><button class="btn" data-noter="${id}">Noter</button></div>
+  <div class="journal">${j.map(x=>`<div><time>${x.h}</time><span>${esc(x.t)}</span></div>`).join('')}</div></div>`}
+
+function dossierArr(a,compact){if(!a)return `<div class="vide">Choisissez une personne dans la liste.</div>`;
+  const prim=a.phase==='invite'?`<button class="btn prim" data-act="relance" data-id="${a.id}">Relancer l'invitation</button>`:a.phase==='refusee'?`<button class="btn prim" data-act="annul" data-id="${a.id}">Annuler le refus</button>`:
+   `<button class="btn prim" data-accept="${a.id}">${I.ok}Accepter</button><button class="btn" data-acceptplacer="${a.id}">Accepter et placer</button>`;
+  return `<div class="d-tete"><span class="av g">${ini(a.nom)}</span><div style="min-width:0"><h3>${esc(a.nom)}</h3><p class="muted">${a.age!=null?(a.age>=18?'Adulte':'Enfant, '+a.age+' ans')+' · ':''}${a.ref} · ${a.source}</p><p style="margin-top:4px"><span class="pil ${PH_ARR[a.phase][1]}">${PH_ARR[a.phase][0]}</span> <span class="faint" style="font-size:12.5px">${a.depuis}</span></p></div></div>
+  <div class="d-actions">${prim}<button class="btn wa" data-act="wa" data-id="${a.id}">${I.wa}WhatsApp</button><button class="btn" data-act="mail" data-id="${a.id}">${I.mail}Courriel</button>
+  ${a.phase==='recue'||a.phase==='completer'?`<button class="btn" data-act="prec" data-id="${a.id}">${I.q}Demander des précisions</button><button class="btn dang" data-act="refus" data-id="${a.id}">${I.x}Refuser</button>`:''}</div>
+  <div class="d-corps">
+   ${a.motif?`<div class="manque"><div>Refus : ${esc(a.motif)}</div></div>`:a.manque.length?`<div class="bloc"><h4>Ce qui manque</h4><div class="manque">${a.manque.map(m=>`<div>${esc(m)}<button data-act="prec" data-id="${a.id}">Redemander</button></div>`).join('')}</div></div>`:`<div class="complet">${I.ok.replace('<svg','<svg width="18" height="18"')}Dossier complet : vous pouvez décider</div>`}
+   <div class="bloc"><h4>Demande</h4><dl class="kv"><dt>Horaire souhaité</dt><dd>${a.horaire}</dd><dt>Langue de cours</dt><dd>${a.langue}</dd><dt>Niveau déclaré</dt><dd>${a.niveau}</dd><dt>Objectif</dt><dd>${a.but}</dd></dl></div>
+   <div class="bloc"><h4>Famille</h4><dl class="kv"><dt>Tuteur</dt><dd>${esc(a.tuteur)}</dd><dt>WhatsApp</dt><dd class="num">${a.tel}</dd><dt>Courriel</dt><dd>${a.mail}</dd><dt>Frères et sœurs</dt><dd>${esc(a.freres)}</dd></dl></div>
+   ${a.phase==='recue'&&a.age!=null?`<div class="bloc"><h4>Classes possibles après acceptation</h4><div class="sugg">${conseil(a).slice(0,compact?2:3).map(s=>sugg(s)).join('')}</div></div>`:''}
+   ${journalH(a.id,[{h:a.depuis.replace('il y a ','').replace('invité ',''),t:a.phase==='invite'?'Invitation envoyée.':'Demande envoyée par la famille.'}])}
+  </div>`}
+function sugg(s,eid){return `<div class="cl ${s.ok?'':'non'}"><span><b>${s.c.nom}</b><br><small>${s.c.horaire} · ${s.c.ens}</small></span>
+  ${eid&&s.ok?`<button class="btn prim" data-placer="${eid}" data-cl="${s.c.id}">Placer ici</button>`:`<span class="places">${s.libres} place${s.libres>1?'s':''}</span>`}
+  <span class="pourquoi">${s.ok?'Convient : ':'Ne convient pas : '}${s.r.join(' · ')}</span></div>`}
+function dossierEl(e,compact){if(!e)return `<div class="vide">Choisissez un élève dans la liste.</div>`;const c=e.classe?cls(e.classe):null;const [pt,pc]=PAIE[e.paie];
+  return `<div class="d-tete"><span class="av g">${ini(e.nom)}</span><div style="min-width:0"><h3>${esc(e.nom)}</h3><p class="muted num">${e.mat} · ${e.age>=18?'Adulte':'Enfant, '+e.age+' ans'} · depuis ${e.depuis}</p>
+  <p style="margin-top:4px">${c?`<span class="pil p-ok">${esc(c.nom)}</span>`:'<span class="pil p-acc">Sans classe</span>'} <span class="pil ${pc}">${pt}</span>${e.phase==='pause'?' <span class="pil p-neu">En pause</span>':''}</p></div></div>
+  <div class="d-actions">${c?`<button class="btn prim" data-ouvrircl="${c.id}">${I.cl}Ouvrir ${esc(c.nom)}</button>`:''}<button class="btn wa" data-acte="wa" data-id="${e.id}">${I.wa}WhatsApp</button><button class="btn" data-acte="mail" data-id="${e.id}">${I.mail}Courriel</button>
+  ${e.phase==='pause'?`<button class="btn" data-acte="reprendre" data-id="${e.id}">Reprendre</button>`:e.phase!=='parti'?`<button class="btn" data-acte="pause" data-id="${e.id}">${I.pause}Mettre en pause</button>`:''}${c?`<button class="btn dang" data-acte="retirer" data-id="${e.id}">Retirer de la classe</button>`:''}</div>
+  <div class="d-corps">
+   ${c?`<div class="bloc"><h4>Classe</h4><dl class="kv"><dt>Classe</dt><dd>${c.nom}</dd><dt>Horaire</dt><dd>${c.horaire}</dd><dt>Enseignant</dt><dd>${c.ens}</dd><dt>Présences</dt><dd class="num">${e.pres} sur les 8 dernières séances</dd><dt>Étape</dt><dd>Étape 2, lecture des lettres liées</dd></dl></div>`:
+   e.phase!=='parti'?`<div class="bloc"><h4>Affecter à une classe <span style="text-transform:none;letter-spacing:0;font-weight:600">souhaité : ${e.horaire||'—'}</span></h4><div class="sugg">${conseil(e).slice(0,compact?3:4).map(s=>sugg(s,e.id)).join('')}</div>
+   <button class="btn" style="align-self:flex-start">Aucune ne convient : créer une classe pour cet horaire</button></div>`:''}
+   <div class="bloc"><h4>Paiement</h4><dl class="kv"><dt>État</dt><dd><span class="pil ${pc}">${pt}</span></dd><dt>Formule</dt><dd>${e.age>=18?'Adulte':'Enfant'}, mensuelle</dd><dt>Gestes</dt><dd><button class="btn" style="height:30px">Prix spécial</button> <button class="btn" style="height:30px">Exonérer</button></dd></dl></div>
+   <div class="bloc"><h4>Famille</h4><dl class="kv"><dt>Tuteur</dt><dd>${esc(e.tuteur)}</dd><dt>Frères et sœurs</dt><dd>—</dd></dl><button class="btn" style="align-self:flex-start">Ouvrir la famille</button></div>
+   ${journalH(e.id)}
+  </div>`}
+const estArr=v=>VUES[v].g==='arr';
+function selObj(){return S.arr.find(x=>x.id===S.sel)||S.el.find(x=>x.id===S.sel)}
+function premier(v){const l=items(v);return l[0]?l[0].id:null}
+
+/* ---------- maquettes ---------- */
+function barre(t){return `<div class="barre-app"><span class="logo">R</span><span>${t}</span><span class="esp"></span><span class="ic">${I.srch}</span><span class="ic">${I.bell}</span><span class="av" style="width:28px;height:28px;font-size:11px">DA</span></div>`}
+function mA(){const v=S.vue;let mil,dos;
+  if(v==='classes'){return barre('Élèves')+`<div class="corps">${nav()}<div class="zone">${listeClasses()}</div></div>`}
+  const l=items(v);const ok=l.some(x=>x.id===S.sel);if(!ok)S.sel=l[0]?l[0].id:null;
+  mil=`<div class="zone">${tete(v)}<div role="listbox">${l.map(x=>estArr(v)?ligneArr(x,'minmax(0,1fr) auto'):ligneEl(x,'minmax(0,1fr) auto')).join('')||'<div class="vide">Personne ici. Tout est traité.</div>'}</div></div>`;
+  dos=`<aside class="dossier colle">${estArr(v)?dossierArr(S.arr.find(x=>x.id===S.sel)):dossierEl(S.el.find(x=>x.id===S.sel))}</aside>`;
+  return barre('Élèves')+`<div class="corps trois">${nav()}${mil}${dos}</div>`}
+function mB(){const v=S.vue;
+  if(v==='classes')return barre('Élèves')+`<div class="corps">${nav()}<div class="zone">${listeClasses()}</div></div>`;
+  const l=items(v);
+  if(S.mode==='dossier'&&l.some(x=>x.id===S.sel)){const i=l.findIndex(x=>x.id===S.sel);const o=l[i];
+    const main=estArr(v)?dossierArr(o):dossierEl(o);
+    return barre('Élèves')+`<div class="corps">${nav()}<div class="zone"><div class="fil-ar"><button class="btn" data-retour>${I.back}${VUES[v].t}</button><span class="faint">La liste garde votre position</span><span class="esp"></span>
+    <span class="num muted">${i+1} sur ${l.length}</span><button class="btn" data-nav="-1" ${i?'':'disabled'}>‹ Précédent</button><button class="btn" data-nav="1" ${i<l.length-1?'':'disabled'}>Suivant ›</button></div>${main}</div></div>`}
+  S.mode='liste';
+  const cols=estArr(v)?'minmax(0,1.4fr) minmax(0,1fr) 120px 110px 110px':'minmax(0,1.4fr) minmax(0,1.2fr) 110px 90px 40px';
+  const ent=estArr(v)?'<span>Personne</span><span class="c-x">Horaire souhaité</span><span class="c-x">Dossier</span><span class="c-x">Depuis</span><span>État</span>':'<span>Élève</span><span class="c-x">Classe</span><span class="c-x">Paiement</span><span class="c-x">Présence</span><span></span>';
+  return barre('Élèves')+`<div class="corps">${nav()}<div class="zone">${tete(v)}<div class="colonnes" style="grid-template-columns:${cols}">${ent}</div><div role="listbox">${l.map(x=>estArr(v)?ligneArr(x,cols):ligneEl(x,cols)).join('')||'<div class="vide">Personne ici. Tout est traité.</div>'}</div>
+  <p class="faint" style="padding:12px 16px;font-size:12.5px">Toucher une ligne ouvre le dossier à la place de la liste, dans la même page. Rien ne s'ouvre par-dessus.</p></div></div>`}
+function mC(){const seg=`<div class="seg" style="margin:12px 16px 0"><button data-tri="tri" aria-pressed="${S.triMode==='tri'}">Trier les arrivées<small>${S.arr.filter(a=>a.phase==='recue'||a.phase==='completer').length} à décider</small></button><button data-tri="place" aria-pressed="${S.triMode==='place'}">Placer dans les classes<small>${nb('sans')} sans classe</small></button></div>`;
+  if(S.triMode==='tri'){const file=S.arr.filter(a=>a.phase==='recue'||a.phase==='completer');if(!file.some(a=>a.id===S.sel))S.sel=file[0]?file[0].id:null;const a=file.find(x=>x.id===S.sel);const i=file.indexOf(a);
+    return barre('Élèves · bureau de tri')+seg+`<div class="tri" style="margin-top:12px;border-top:1px solid var(--line)"><div class="file"><div class="tete"><h3>À décider</h3><span class="compte num">${file.length}</span></div>${file.map(x=>`<button class="ligne" data-sel="${x.id}" aria-selected="${x.id===S.sel}"><span class="qui"><span class="av">${ini(x.nom)}</span><span style="min-width:0"><b>${esc(x.nom)}</b><small>${x.depuis}</small></span></span><span class="pil ${PH_ARR[x.phase][1]}">${x.manque.length?x.manque.length:'✓'}</span></button>`).join('')}
+    <p class="note faint" style="padding:12px 16px;font-size:12.5px">Invités, interrompues et refusés restent dans la liste « Arrivées ».</p></div>
+    <div>${a?`<div class="carte-tri"><div class="raccourcis"><span class="num">${i+1} sur ${file.length}</span><span><kbd>A</kbd> accepter</span><span><kbd>P</kbd> accepter et placer</span><span><kbd>W</kbd> WhatsApp</span><span><kbd>D</kbd> précisions</span><span><kbd>J</kbd> suivant</span></div>${dossierArr(a)}</div>`:'<div class="vide" style="padding:80px">Plus rien à décider. Passez au placement.</div>'}</div></div>`}
+  const sans=S.el.filter(e=>e.phase==='sans');if(!sans.some(e=>e.id===S.placeSel))S.placeSel=sans[0]?sans[0].id:null;const e=sans.find(x=>x.id===S.placeSel);const cons=e?conseil(e):[];
+  return barre('Élèves · bureau de tri')+seg+`<div class="placement" style="margin-top:12px;border-top:1px solid var(--line)"><div class="file" style="border-right:1px solid var(--line)"><div class="tete"><h3>Sans classe</h3><span class="compte num">${sans.length}</span></div>
+   ${sans.map(x=>`<button class="ligne" data-psel="${x.id}" aria-selected="${x.id===S.placeSel}" style="grid-template-columns:1fr auto"><span class="qui"><span class="av">${ini(x.nom)}</span><span style="min-width:0"><b>${esc(x.nom)}</b><small>${x.age>=18?'Adulte':x.age+' ans'} · ${x.horaire||'—'}</small></span></span><span class="pil ${PAIE[x.paie][1]}">${PAIE[x.paie][0]}</span></button>`).join('')||'<div class="vide">Tous les élèves ont une classe.</div>'}</div>
+   <div><div class="tete"><h3>${e?'Classes pour '+esc(e.nom):'Classes'}</h3><span class="compte">${e?'En violet : celles qui conviennent (âge, genre, langue, places, horaire)':''}</span><button class="btn">Créer une classe</button></div>
+   <div class="grille-cl">${(e?cons:S.cls.map(c=>({c,ok:false}))).map(s=>carteCl(s.c,e?(s.ok?'ok':'non'):'',e&&e.id)).join('')}</div></div></div>`}
+
+/* ---------- téléphone ---------- */
+function tel(){const v=S.telVue;const sel=S.telSel;
+  const ecranListe=()=>{const l=items(v);const puces=['recue','completer','invite','sans','classe','pause'];
+    return `<div class="tb"><h3>${VUES[v].g==='arr'?'Arrivées':'Élèves'}</h3><span class="ic">${I.srch}</span></div>
+    <div class="puces">${puces.map(p=>`<button data-tvue="${p}" aria-pressed="${p===v}">${VUES[p].t} ${nb(p)}</button>`).join('')}</div>
+    <div class="defile">${l.map(x=>estArr(v)?ligneArr(x,'minmax(0,1fr) auto').replace('data-sel','data-tsel'):ligneEl(x,'minmax(0,1fr) auto').replace('data-sel','data-tsel')).join('')||'<div class="vide">Personne ici.</div>'}</div>`};
+  const ecranDossier=()=>{const o=S.arr.find(x=>x.id===sel)||S.el.find(x=>x.id===sel);if(!o){S.telSel=null;return ecranListe()}const arr=!!S.arr.find(x=>x.id===sel);
+    let h=arr?dossierArr(o,true):dossierEl(o,true);h=h.replace(/<div class="d-actions">[\s\S]*?<\/div>\s*<div class="d-corps">/,'<div class="d-corps">');
+    const bas=arr?(o.phase==='recue'||o.phase==='completer'?`<button class="btn prim" data-accept="${o.id}">Accepter</button><button class="btn wa" data-act="wa" data-id="${o.id}">${I.wa}WhatsApp</button><button class="btn" data-act="prec" data-id="${o.id}">Précisions</button>`:`<button class="btn wa" data-act="wa" data-id="${o.id}">${I.wa}WhatsApp</button><button class="btn" data-act="${o.phase==='invite'?'relance':'annul'}" data-id="${o.id}">${o.phase==='invite'?'Relancer':'Annuler le refus'}</button>`)
+      :`${o.classe?`<button class="btn prim" data-ouvrircl="${o.classe}">Ouvrir la classe</button>`:''}<button class="btn wa" data-acte="wa" data-id="${o.id}">${I.wa}WhatsApp</button><button class="btn" data-acte="mail" data-id="${o.id}">${I.mail}Courriel</button>`;
+    return `<div class="tb"><button class="btn" data-tretour aria-label="Retour">${I.back}</button><h3 style="font-size:16px">${esc(o.nom)}</h3></div><div class="defile">${h}</div><div class="bas">${bas}</div>`};
+  return `<div class="tel-zone"><div class="tel" id="telA">${sel?ecranDossier():ecranListe()}</div>
+   <div class="legende"><h3>Au téléphone, les trois maquettes se rejoignent</h3><p class="muted">Une liste par phase avec des puces en haut. Toucher une ligne ouvre le dossier en page entière, avec une flèche de retour qui ramène au même endroit de la liste. Les trois actions principales restent en bas, à portée du pouce. Pas de feuille du bas pour lire un dossier, donc plus de boucle.</p><p class="faint" style="font-size:12.5px">Essayez : acceptez Youssouf, puis touchez la puce « Sans classe » et placez-le depuis son dossier.</p></div></div>`}
+
+const PITCH={
+ A:'<b>A · Trois volets.</b> À gauche, les files (Arrivées, Élèves, Classes) avec leurs nombres. Au centre, la liste. À droite, le dossier entier et ses actions, sans rien ouvrir. C\'est la plus proche de la messagerie. Limite : le volet du dossier défile seul, ce que la règle du 01/11 interdit, et la liste est plus étroite (moins de colonnes).',
+ B:'<b>B · Liste en pleine page, puis dossier à sa place.</b> La liste prend toute la largeur avec ses colonnes (classe, paiement, présence, ce qui manque). Toucher une ligne remplace la liste par le dossier, dans la même page, avec Précédent et Suivant pour enchaîner sans revenir. Une seule barre de défilement. C\'est le fonctionnement de Gmail ou Linear.',
+ C:'<b>C · Bureau de tri.</b> Deux postes de travail plutôt qu\'une liste. « Trier les arrivées » : un dossier à la fois, des touches clavier, on décide et on passe au suivant. « Placer dans les classes » : à gauche les élèves sans classe, à droite les classes avec leurs places ; celles qui conviennent s\'allument. Les listes complètes restent celles de B.'
+};
+function render(){
+  document.querySelectorAll('#segM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
+  document.querySelectorAll('#segA button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===S.a));
+  document.getElementById('pitch').innerHTML=PITCH[S.m];
+  const f=document.activeElement&&document.activeElement.id==='q';
+  document.getElementById('scene').innerHTML=S.a==='tel'?tel():`<div class="ecran">${S.m==='A'?mA():S.m==='B'?mB():mC()}</div>`;
+  if(f){const q=document.getElementById('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.m){S.m=d.m;S.mode='liste';render();return}
+  if(d.a){S.a=d.a;render();return}
+  if(t.id==='reinit'){reset();render();toast('Exemples remis à zéro');return}
+  if(d.vue){S.vue=d.vue;S.q='';S.mode='liste';S.sel=d.vue==='classes'?null:premier(d.vue);render();return}
+  if(d.sel){S.sel=d.sel;if(S.m==='B')S.mode='dossier';render();return}
+  if(d.retour!==undefined){S.mode='liste';render();return}
+  if(d.nav){const l=items(S.vue);const i=l.findIndex(x=>x.id===S.sel)+ +d.nav;if(l[i]){S.sel=l[i].id;render()}return}
+  if(d.accept||d.acceptplacer){const id=d.accept||d.acceptplacer;const v0=S.vue;const l=items(v0);const i=l.findIndex(x=>x.id===id);const nid=accepter(id,!!d.acceptplacer);
+    if(S.a==='tel'){S.telSel=nid;S.telVue=d.acceptplacer?'classe':'sans'}else{const l2=items(v0);S.sel=l2[Math.min(i,l2.length-1)]?l2[Math.min(i,l2.length-1)].id:null;if(!S.sel&&S.m==='B')S.mode='liste'}
+    render();return}
+  if(d.act){actionArr(d.id,d.act);return}
+  if(d.acte){actionEl(d.id,d.acte);return}
+  if(d.placer){placerEl(d.placer,d.cl);if(S.m!=='C'&&S.a!=='tel'){S.vue='classe';S.sel=d.placer;if(S.m==='B')S.mode='dossier'}if(S.a==='tel')S.telVue='classe';render();return}
+  if(d.ouvrircl){const c=cls(d.ouvrircl);toast('Ouverture de '+c.nom+' : élèves, séances, enseignant');return}
+  if(d.noter){const i=document.getElementById('note-'+d.noter);if(i&&i.value.trim()){log(d.noter,'Note : '+i.value.trim());render();toast('Note ajoutée au journal')}return}
+  if(d.tri){S.triMode=d.tri;render();return}
+  if(d.psel){S.placeSel=d.psel;render();return}
+  if(d.tvue){S.telVue=d.tvue;S.q='';render();return}
+  if(d.tsel){S.telSel=d.tsel;render();return}
+  if(d.tretour!==undefined){S.telSel=null;render();return}
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='q'){S.q=ev.target.value;render()}});
+document.addEventListener('keydown',ev=>{if(S.m!=='C'||S.triMode!=='tri'||S.a!=='pc'||/input|select|textarea/i.test(ev.target.tagName))return;const k=ev.key.toLowerCase();const id=S.sel;if(!id)return;
+  const file=S.arr.filter(a=>a.phase==='recue'||a.phase==='completer');const i=file.findIndex(a=>a.id===id);
+  if(k==='a'||k==='p'){accepter(id,k==='p');const f2=S.arr.filter(a=>a.phase==='recue'||a.phase==='completer');S.sel=f2[Math.min(i,f2.length-1)]?f2[Math.min(i,f2.length-1)].id:null;render()}
+  else if(k==='w')actionArr(id,'wa'); else if(k==='d')actionArr(id,'prec'); else if(k==='j'&&file[i+1]){S.sel=file[i+1].id;render()}});
+render();
+})();
+</script>
