@@ -15,6 +15,31 @@ Une case sans objet s'écrit « — » avec sa raison.
 | Q2 | Si A : exception datée à `DECISION-DEFILEMENT` pour le volet du dossier ? | |
 | Q3 | Une famille : ligne de liste, ou partie du dossier de chaque enfant + « Ouvrir la famille » ? | |
 | Q4 | Accepter avant le premier paiement : oui ou non ? | |
+| Q5 | Équipe : qui reçoit quel droit (voir, contacter, décider, placer, voir le paiement) ? | |
+
+## Ce qui manque aux listes et aux dossiers (relevé du 28/11/2026, demande du directeur : « pour que je puisse gérer, moi ou mon équipe »)
+
+**Listes.** Séparation par phase calculée par le serveur ; pages de 50, recherche et filtres côté serveur
+(aujourd'hui plafond de 1 000 lignes, filtres dans le navigateur) ; compteurs par file ; filtres (type, langue,
+horaire souhaité, âge, genre, attente depuis, ce qui manque, responsable, classe, paiement, présence) ;
+colonnes utiles ; « Qui s'en occupe » et « Mes dossiers » ; gestes sur la ligne sans ouvrir le dossier ;
+gestes groupés seulement avec une opération serveur (relancer, prévenir, placer plusieurs) ; vues enregistrées
+(attente de plus de 3 jours, sans classe, paiement en retard, absences répétées) ; invités et inscriptions
+interrompues visibles ; au moins 10 lignes à 1440.
+
+**Dossier d'une arrivée.** Ce qui manque en mots, redemander une pièce ; badge « Dossier complet » ; vrai
+contact (jamais l'adresse technique) et correction d'une adresse mal tapée ; fratrie ; doublons possibles
+(même courriel, même téléphone) ; classes possibles ; journal unique (qui a fait quoi) ; notes internes ;
+trace des contacts ; décision avec motif et auteur.
+
+**Dossier d'un élève.** Classe et ouvrir la classe ; affecter, transférer, retirer avec classes conseillées ;
+enseignant, présences, étape ; paiement (existant) ; pause, reprise, départ datés ; page famille et fratrie ;
+pièces ; journal, notes, contact.
+
+**Équipe.** Les gestes d'admission ne sont ouverts qu'au rôle direction, sans capacité : un membre de l'équipe
+ne peut rien faire. Il faut une capacité par geste, l'attribution d'un dossier à un membre, sa file
+« Mes dossiers », sa notification, le nom de l'auteur dans le journal, et le refus d'une décision déjà prise
+par un autre.
 
 ## Lots
 
@@ -23,6 +48,7 @@ Une case sans objet s'écrit « — » avec sa raison.
 | GE-0 | Choix de maquette et réponses Q1 à Q4, écrites ci-dessus | directeur | — | — | — | — | — | — | — | ☐ |
 | GE-1 | Phase unique de l'élève ; `lister_arrivees`, `lister_eleves` à curseur avec recherche et filtres serveur ; `compteurs_gestion_eleves` | serveur | ☐ | — | — | — | — | ☐ | ☐ | ☐ |
 | GE-2 | `classes_conseillees`, « Accepter et placer », notes internes, trace des contacts (WhatsApp, courriel), relance d'invitation, redemander une pièce | serveur | ☐ | — | — | — | — | ☐ | ☐ | ☐ |
+| GE-2b | Droits de l'équipe : capacités par geste, attribution d'un dossier, « Mes dossiers », notification | serveur | ☐ | — | — | — | — | ☐ | ☐ | ☐ |
 | GE-3 | Écran Arrivées : liste, dossier, gestes | écran 1 | — | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | GE-4 | Écran Élèves : effectif, dossier, affecter à une classe, ouvrir la classe | écran 2 | — | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | GE-5 | Barre de la direction : Arrivées, Élèves, Classes en un clic (barre réduite comprise), redirections | écran 1 | — | ☐ | — | ☐ | ☐ | ☐ | ☐ | ☐ |
