@@ -1,5 +1,9 @@
 # GESTION DES ÉLÈVES : suivi lot par lot
 
+**28/11 (soir) : l'ordre et le contenu des chantiers sont désormais ceux de `ETUDE-DOMAINE.md` §10 (0 à 11), et les
+décisions celles du §11 (F1 à C6). Le tableau GE-0 à GE-8 ci-dessous est l'ancien découpage, gardé pour mémoire ;
+la prochaine mise à jour le remplace par les chantiers 0 à 11 avec leurs huit cases.**
+
 Le pilote met ce fichier à jour le jour même de chaque changement. Une case cochée porte sa preuve.
 Les huit cases d'un lot : **S** serveur (migration + scénarios SQL) · **É** écran · **5** cinq états
 (chargement, contenu, vide, erreur, hors ligne) · **M** mesures (1280/1366/1440 + 390, arabe RTL, clair et
@@ -70,6 +74,10 @@ dossier. 8. Retrouver l'élève par son nom ou son matricule. 9. Le mettre en pa
 Même modèle pour l'équipe : Candidats et Équipe séparés, mêmes composants, même suivi.
 
 ## Journal
+
+- 28/11/2026 (soir) : le directeur demande l'étude en amont (famille, paiement, vie de classe, barre latérale,
+  enseignant). Quatre relevés en lecture seule, vérification en production, `ETUDE-DOMAINE.md`, relecture Fable
+  (corrections intégrées, §12), page publiée pour le directeur. Aucun code.
 
 - 28/11/2026 : étude (vidéo du directeur, code, serveur, règles), trois maquettes publiées, plan écrit.
   Aucun code de construction.

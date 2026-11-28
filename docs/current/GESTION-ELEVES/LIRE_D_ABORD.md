@@ -1,7 +1,9 @@
 # GESTION DES ÉLÈVES : refonte (directeur, 28/11/2026) — LIRE D'ABORD
 
-**Statut au 28/11/2026 : maquettes proposées, aucune validée. Aucun lot de construction ne démarre avant
-la ligne GE-0 de `SUIVI.md` (choix du directeur, daté).**
+**Statut au 28/11/2026 (soir) : le directeur a demandé l'étude en amont avant toute maquette. Lire d'abord
+`ETUDE-DOMAINE.md` (famille, états, 33 situations, paiement, barre latérale, ordre des chantiers, 28 décisions
+avec recommandation), relue par Fable. Les maquettes du 28/11 sont suspendues. Aucun chantier ne démarre avant
+les réponses datées du directeur au §11 de l'étude, sauf CORRECTIF-FRATRIE sur son feu vert.**
 
 ## La demande (directeur, 28/11/2026, vidéo en production, téléphone, arabe)
 

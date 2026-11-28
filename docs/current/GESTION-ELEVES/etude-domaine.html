@@ -69,7 +69,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sig{display:flex;flex-wrap:wrap;gap:6px}
 .sig span{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--warn-bg);color:var(--warn)}
 /* croquis famille */
-.croquis{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.croquis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
 .sk{background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .sk h3{font-size:14.5px}
 .sk small{color:var(--muted);font-size:12.5px}
@@ -94,7 +94,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cpt{font-size:11.5px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-variant-numeric:tabular-nums}
 .decisions{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;counter-reset:d;list-style:none;margin:0;padding:0}
 .decisions li{background:var(--warn-bg);border-radius:12px;padding:12px 14px;counter-increment:d}
-.decisions li::before{content:counter(d) ". ";font-weight:800;color:var(--warn)}
+.decisions li b{color:var(--warn)}
 .decisions small{display:block;color:var(--muted);margin-top:4px;font-size:12.5px}
 .mots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 .mots .carte ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -108,19 +108,20 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <a href="#principes">Cinq principes</a>
   <a href="#etats">États en deux couches</a>
   <a href="#famille">La famille à l'écran</a>
-  <a href="#situations">29 situations</a>
+  <a href="#situations">33 situations</a>
   <a href="#relations">Qui parle à qui</a>
   <a href="#paiement">Le paiement</a>
   <a href="#barre">La barre latérale</a>
   <a href="#chantiers">Les chantiers</a>
   <a href="#decisions">Vos décisions</a>
   <a href="#references">Mots-clés de références</a>
+  <a href="#fable">Ce que Fable a corrigé</a>
 </nav>
 <main>
   <header style="display:flex;flex-direction:column;gap:10px">
     <p class="eyebrow">Rewayah Academy · bureau de la direction · 28/11/2026</p>
     <h1>Élèves, familles, classes et argent : l'étude avant les maquettes</h1>
-    <p class="lead">Avant de dessiner un seul écran, voici le modèle de ce que la direction gère : la famille et ses enfants, leurs états, les 29 situations de la vie d'un élève, le paiement et la barre latérale qui existe déjà. Tout vient du code et de la base de production, relevés aujourd'hui. Fable a relu le modèle en adversaire.</p>
+    <p class="lead">Avant de dessiner un seul écran, voici le modèle de ce que la direction gère : la famille et ses enfants, leurs états, les 33 situations de la vie d'un élève, le paiement et la barre latérale qui existe déjà. Tout vient du code et de la base de production, relevés aujourd'hui. Fable a relu le modèle en adversaire : ses corrections sont intégrées et listées en bas de page.</p>
     <p class="faux"><b>Ce qui est faux aujourd'hui, en une phrase :</b> la console ne connaît pas la famille, elle ne distingue pas « où en est l'élève » de « ce qui demande une action », et le paiement donne trois réponses différentes à la même question.</p>
   </header>
 
@@ -197,7 +198,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   </section>
 
   <section id="situations">
-    <h2>Les 29 situations de la vie d'un élève</h2>
+    <h2>Les 33 situations de la vie d'un élève</h2>
     <p class="prose">Pour chacune : qui décide, si le serveur sait le faire, et le trou principal. Filtrez pour voir ce qui manque.</p>
     <div class="filtres" role="group" aria-label="Filtrer les situations">
       <button data-f="tout" aria-pressed="true">Toutes</button><button data-f="non" aria-pressed="false">Rien côté serveur</button><button data-f="part" aria-pressed="false">Partiel</button><button data-f="argent" aria-pressed="false">Touche l'argent</button>
@@ -226,10 +227,13 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
         <li>Une facture à 0 $ (bourse) compte comme jamais payée ; un crédit remboursé compte encore comme payé</li>
         <li>Aucune règle pour la pause, le départ ou le transfert en cours de mois</li>
         <li>Si le premier enfant d'une fratrie part, le prix des autres change sans prévenir</li>
-        <li>Le premier cours reste gratuit ; aucun paiement réel n'a encore traversé toute la chaîne</li>
+        <li>Aucun état par mois : l'état est par élève et reste « payé » à vie pour un élève parti</li>
+        <li>Un élève parti reste facturé pour son mois de départ ; impayée, la facture devient une dette qui bloque la famille</li>
+        <li>Le paiement d'avance (1 à 12 mois) n'a aucune règle de pause, de départ ou de radiation</li>
+        <li>Aucun paiement réel n'a encore traversé toute la chaîne</li>
         <li>La paie de l'enseignant n'est pas reprise quand une famille est remboursée</li></ul></div>
     </div>
-    <p class="note"><b>Chantier PAIEMENT-UN :</b> une seule lecture serveur qui dit, pour chaque élève et chaque mois, et pour chaque famille, l'état, le montant dû, l'échéance et la raison en mots. Un seul vocabulaire partout. Vos règles de pause, de départ, de transfert, de fratrie et de premier paiement, tranchées une fois, puis codées et testées. Un vrai paiement de bout en bout. Fable relit avant toute installation.</p>
+    <p class="note"><b>Chantier PAIEMENT-UN, après le journal des événements :</b> une seule lecture serveur qui dit, pour chaque élève et chaque mois, et pour chaque famille, l'état, le montant dû, l'échéance et la raison en mots. Un seul vocabulaire partout. Vos règles de pause, de départ, de transfert, de fratrie et de premier paiement, tranchées une fois, puis codées et testées. Un vrai paiement de bout en bout. Fable relit avant toute installation.</p>
   </section>
 
   <section id="barre">
@@ -258,24 +262,22 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
   <section id="chantiers">
     <h2>Les chantiers, dans l'ordre</h2>
-    <div class="tbl"><table id="chant"><thead><tr><th>Chantier</th><th>Contenu</th><th>Modèle</th><th>Fable relit</th></tr></thead><tbody>
-      <tr><td><b>Vos décisions</b></td><td>Les 16 questions ci-dessous, écrites et datées</td><td>—</td><td>—</td></tr>
-      <tr><td><b>PAIEMENT-UN</b></td><td>Une seule vérité de l'argent (voir plus haut)</td><td>Sonnet construit</td><td>oui, avant installation</td></tr>
-      <tr><td><b>FAMILLE</b></td><td>La famille enrichie, son état calculé, sa page, son journal et ses notes</td><td>Sonnet</td><td>non</td></tr>
-      <tr><td><b>PHASES</b></td><td>Phase et signaux de l'élève, listes par pages, compteurs</td><td>Sonnet</td><td>non</td></tr>
-      <tr><td><b>GESTES DE VIE</b></td><td>Accepter et placer, classes conseillées, transfert vers tout horaire ou niveau, départ daté, suspension par la direction, radiation, réinscription</td><td>Sonnet</td><td>oui, avant fusion</td></tr>
-      <tr><td><b>DROITS DE L'ÉQUIPE</b></td><td>Un droit par geste, dossiers attribués, « Mes dossiers »</td><td>Sonnet</td><td>non</td></tr>
-      <tr><td><b>BARRE</b></td><td>La barre latérale proposée, avec compteurs</td><td>Sonnet</td><td>non</td></tr>
-      <tr><td><b>ÉCRANS</b></td><td>Inscriptions, Élèves, Familles, dossier, page Famille, d'après de nouvelles maquettes validées</td><td>Sonnet, deux agents</td><td>non</td></tr>
-      <tr><td><b>CLASSES</b></td><td>Places libres, classes sous le minimum, séances reportées</td><td>Sonnet</td><td>non</td></tr>
-      <tr><td><b>MÉNAGE et PREUVES</b></td><td>Une page par fonction, redirections ; mesures, captures, cinq états, arabe</td><td>Haiku</td><td>—</td></tr>
-    </tbody></table></div>
+    <p class="prose">Corrigé après la relecture : coder l'argent avant le journal des événements tournait en rond, et livrer des gestes irréversibles avant les droits de l'équipe ouvrait la double décision. Ce chantier contredit la règle « aucune nouvelle règle » du plan Boucle 1, jamais clos : votre demande du 28/11 prévaut, et je le dis.</p>
+    <div class="tbl"><table id="chant"><thead><tr><th>#</th><th>Chantier</th><th>Contenu</th><th>Modèle</th><th>Fable relit</th></tr></thead><tbody><tr><td>0</td><td><b>CORRECTIF-FRATRIE</b></td><td>La règle des frères et sœurs vérifiée aussi au transfert et à la fusion. Règle déjà décidée : livré seul, sur votre feu vert</td><td>Sonnet</td><td>non</td></tr><tr><td>1</td><td><b>VOS DÉCISIONS</b></td><td>Les 28 questions ci-dessous, avec ma recommandation pour chacune</td><td>—</td><td>—</td></tr><tr><td>2</td><td><b>ÉVÉNEMENTS</b></td><td>Le journal daté de la vie de chaque élève : entrée, placement, transfert, pause, suspension, départ, radiation, réinscription, changement de type. Tout le reste le lit</td><td>Sonnet</td><td>oui</td></tr><tr><td>3</td><td><b>DROITS DE L'ÉQUIPE</b></td><td>Un droit par geste, dossiers attribués, « Mes dossiers ». Avant tout geste irréversible</td><td>Sonnet</td><td>non</td></tr><tr><td>4</td><td><b>PAIEMENT-UN</b></td><td>Une seule vérité de l'argent, par élève et par mois, lue depuis les événements</td><td>Sonnet</td><td>oui, avant installation</td></tr><tr><td>5</td><td><b>PHASES</b></td><td>Phase avec sa priorité et signaux, listes par pages, compteurs</td><td>Sonnet</td><td>non</td></tr><tr><td>6</td><td><b>GESTES DE VIE</b></td><td>Accepter et placer, classes conseillées, transfert vers tout horaire ou niveau, départ, suspension, radiation, réinscription, changement de type gardé</td><td>Sonnet</td><td>oui, avant fusion</td></tr><tr><td>7</td><td><b>FAMILLE</b></td><td>La famille enrichie, sa page, son journal, le changement de titulaire, le second adulte</td><td>Sonnet</td><td>oui (sécurité de l'enfant)</td></tr><tr><td>8</td><td><b>BARRE</b></td><td>La barre latérale proposée, avec compteurs</td><td>Sonnet</td><td>non</td></tr><tr><td>9</td><td><b>ÉCRANS</b></td><td>Inscriptions, Élèves, Familles, dossier, page Famille, d'après de nouvelles maquettes validées</td><td>Sonnet, deux agents</td><td>non</td></tr><tr><td>10</td><td><b>CLASSES</b></td><td>Places libres, classes sous le minimum, séances reportées</td><td>Sonnet</td><td>non</td></tr><tr><td>11</td><td><b>MÉNAGE et PREUVES</b></td><td>Une page par fonction, redirections ; mesures, captures, cinq états, arabe</td><td>Haiku</td><td>—</td></tr></tbody></table></div>
     <p class="prose">Chaque chantier a ses huit cases (serveur, écran, cinq états, mesures, captures, PR, mise en production, votre essai) dans <code>docs/current/GESTION-ELEVES/SUIVI.md</code>, signalé en tête de <code>CLAUDE.md</code>. Un agent ne rend la main que toutes cases cochées ou avec un blocage nommé, et je vérifie moi-même chaque case avant de vous montrer quoi que ce soit.</p>
   </section>
 
   <section id="decisions">
     <h2>Vos décisions, avant de construire</h2>
-    <ol class="decisions" id="dec"></ol>
+    <p class="prose">28 questions, chacune avec ma recommandation. Répondez « d'accord » pour tout, ou donnez seulement les numéros que vous changez (par exemple : « d'accord sauf A4 et V2 »).</p>
+    <h3>Famille</h3>
+    <ul class="decisions" style="list-style:none"><li><b>F1.</b> La famille porte le contact, la décision et le paiement ; l'élève porte la classe.<small>Recommandé : Oui.</small></li><li><b>F2.</b> Le second adulte.<small>Recommandé : Il peut payer et écrire ; il ne décide pas (pause, retrait d'un enfant, changement de titulaire).</small></li><li><b>F3.</b> Parents séparés : un enfant dans deux foyers ?<small>Recommandé : Pas maintenant ; un enfant, un foyer ; limite écrite.</small></li><li><b>F4.</b> Changement de titulaire.<small>Recommandé : Geste de la direction seulement, après vérification, journalisé, les deux adultes prévenus.</small></li></ul>
+    <h3>Argent</h3>
+    <ul class="decisions" style="list-style:none"><li><b>A1.</b> Pause.<small>Recommandé : Une pause d'un mois civil accordée avant le 1er n'est pas facturée ; ni relance ni suspension pendant la pause ; un paiement d'avance est décalé d'un mois.</small></li><li><b>A2.</b> Départ.<small>Recommandé : Le mois commencé est dû ; plus aucune facture ensuite ; une facture déjà émise pour le mois suivant est annulée.</small></li><li><b>A3.</b> Transfert en cours de mois.<small>Recommandé : Même prix, aucune nouvelle facture.</small></li><li><b>A4.</b> Rang de fratrie.<small>Recommandé : Le prix d'un enfant ne change jamais sans que la famille soit prévenue un mois avant ; le parent qui apprend ne compte pas dans le rang des enfants.</small></li><li><b>A5.</b> Premier paiement avant le premier cours ?<small>Recommandé : Oui.</small></li><li><b>A6.</b> Crédit d'un élève parti.<small>Recommandé : Remboursé selon la règle en vigueur, jamais transféré à un frère ou une sœur.</small></li><li><b>A7.</b> Retour après un départ.<small>Recommandé : Prorata comme une première entrée.</small></li><li><b>A8.</b> Classe sans enseignant.<small>Recommandé : Aucune facture avant la première séance.</small></li><li><b>A9.</b> Paie de l'enseignant après un remboursement.<small>Recommandé : Jamais reprise : il a fait cours.</small></li><li><b>A10.</b> Libération de la place.<small>Recommandé : Impayé : libérée le 16 du mois. Pause : gardée.</small></li></ul>
+    <h3>Vie de l'élève</h3>
+    <ul class="decisions" style="list-style:none"><li><b>V1.</b> Radiation.<small>Recommandé : Direction seule, motif écrit, famille prévenue, effet immédiat, mois en cours dû, réinscription sur décision de la direction.</small></li><li><b>V2.</b> Suspension décidée par la direction.<small>Recommandé : 30 jours au plus, place gardée, facturée normalement.</small></li><li><b>V3.</b> Évaluation d'entrée.<small>Recommandé : Avant le placement ; elle ne bloque pas l'acceptation.</small></li><li><b>V4.</b> Date de naissance.<small>Recommandé : L'année seulement.</small></li><li><b>V5.</b> 18 ans.<small>Recommandé : Reste dans sa famille ; prix adulte, messagerie directe et fin de la règle des frères et sœurs le mois suivant, par un geste de la direction, jamais automatiquement.</small></li><li><b>V6.</b> Qui change le type mineur ou adulte.<small>Recommandé : La direction seule, avec preuve, journalisé.</small></li><li><b>V7.</b> Séances reportées d'un élève parti ou transféré.<small>Recommandé : Perdues pour un parti ; elles suivent l'élève transféré.</small></li><li><b>V8.</b> Minimum d'une classe.<small>Recommandé : 3 élèves ; en dessous, une alerte, jamais de fermeture automatique.</small></li></ul>
+    <h3>Console</h3>
+    <ul class="decisions" style="list-style:none"><li><b>C1.</b> Échanges entre l'enseignant et la famille.<small>Recommandé : Date et nombre visibles ; lecture seulement sur signalement.</small></li><li><b>C2.</b> Signalement pour la sécurité de l'enfant.<small>Recommandé : Jamais notifié à la famille.</small></li><li><b>C3.</b> Notes internes.<small>Recommandé : Direction seulement, jamais d'information médicale, effacées avec le compte.</small></li><li><b>C4.</b> La barre latérale proposée.<small>Recommandé : Oui.</small></li><li><b>C5.</b> Droits de l'équipe.<small>Recommandé : Voir les dossiers, décider inscriptions et placements ; l'argent, la radiation, le remboursement et le changement de titulaire restent à vous.</small></li><li><b>C6.</b> Deux décisions en même temps.<small>Recommandé : La première gagne ; la seconde voit « déjà décidé par X à telle heure ».</small></li></ul>
   </section>
 
   <section id="references">
@@ -309,23 +311,36 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     </div>
     <p class="prose">Envoyez-moi des captures de ce qui vous plaît, même sans mot. Je refais les maquettes à partir d'elles et de ce modèle.</p>
   </section>
+  <section id="fable">
+    <h2>Ce que la relecture de Fable a corrigé</h2>
+    <ul class="prose" style="padding-left:20px;display:flex;flex-direction:column;gap:6px">
+      <li>Les factures n'ont pas les états « à payer, payé, en retard, exonéré » : ce sont « à financer, financée, annulée ». L'état est calculé par élève, sans mois, et reste « payé » à vie pour un élève parti.</li>
+      <li>La famille ne peut pas demander de pause aujourd'hui : seule la direction l'accorde.</li>
+      <li>Le prorata ne vaut que pour la toute première facture d'un élève.</li>
+      <li>Le mois d'entrée est facturé depuis le 27/11 ; il reste 3 à 4 jours sans paiement avant la suspension.</li>
+      <li>Le parent qui apprend compte dans le rang de prix de ses enfants, et la bourse d'un aîné change aussi ce rang.</li>
+      <li>Le crédit est par élève : il n'existe pas de solde de famille.</li>
+      <li>Angles morts ajoutés : la facture d'un élève parti qui devient une dette, la suspension pendant une pause, le paiement d'avance, la classe sans enseignant facturée, les séances reportées d'un élève parti, un seul champ pour la protection de l'enfant, le prix et la fratrie, l'exception de notification, la double décision, l'effacement légal.</li>
+      <li>L'ordre des chantiers est refait, et les décisions passent de 16 à 28.</li>
+    </ul>
+  </section>
 </main>
 </div>
 <script>
 (function(){
 const S=[
 [1,"Accepter une demande","direction","oui","Pas d'« accepter et placer » en un geste",0],
-[2,"Placer dans une classe","direction","oui","Aucune classe conseillée",1],
-[3,"Transférer vers une classe parallèle (même horaire)","direction","part","La règle des frères et sœurs n'est pas vérifiée au transfert ni à la fusion",0],
+[2,"Placer dans une classe","direction","oui","Aucune classe conseillée ; prorata seulement à la toute première facture",1],
+[3,"Transférer vers une classe parallèle (même horaire)","direction","part","La règle des frères et sœurs n'est pas vérifiée au transfert ni à la fusion : correctif à livrer seul",0],
 [4,"Transférer vers un autre horaire ou un autre niveau","direction","non","Geste à créer ; facture du mois figée",1],
 [5,"Changer d'horaire à la demande de la famille","famille, puis direction","part","Même trou que la ligne 4",1],
 [6,"Évaluation d'entrée (entretien de lecture)","enseignant","non","Décidée le 12/10 et le 02/11, aucun objet serveur pour les élèves",0],
 [7,"Étape validée","enseignant propose, direction confirme","part","Point de séance sur une branche non fusionnée",0],
-[8,"Pause d'un mois","famille, puis direction","oui","L'élève reste facturé : contredit la décision du 07/11",1],
+[8,"Pause d'un mois","direction seule (demande de la famille fermée)","oui","L'élève reste facturé, puis peut être suspendu pendant sa pause ; décision du 07/11 jamais codée",1],
 [9,"Suspension pour impayé","automatique au 4e jour","oui","Place jamais libérée (règle du 16 non codée)",1],
 [10,"Suspension décidée par la direction","direction","non","Geste à créer",0],
 [11,"Radiation","direction","non","Motifs, préavis, contestation, réinscription : tout à décider",1],
-[12,"Départ décidé par la famille","famille","part","Pas de statut « parti » daté ; mois entier dû",1],
+[12,"Départ décidé par la famille","famille","part","Le mois du départ reste facturé ; impayé, il devient une dette qui bloque la famille ; aucun geste n'annule une facture",1],
 [13,"La famille retire un enfant","titulaire","oui","Aucune règle d'argent",1],
 [14,"Absence d'un élève","—","part","La famille ne peut pas la justifier",0],
 [15,"Absences répétées","règle","non","Moteur de suivi non construit",0],
@@ -342,13 +357,17 @@ const S=[
 [26,"Signalement (comportement, sécurité)","enseignant, direction","oui","Non relié au dossier dans la console",0],
 [27,"Réinscription après départ ou refus","famille","part","Aucun geste pour un élève parti",1],
 [28,"Comptes égarés, doublons, inscriptions interrompues","direction","part","Invisibles dans la console",0],
-[29,"Le premier enfant d'une fratrie part","—","oui","Le prix des autres change sans prévenir",1]];
+[29,"Le premier enfant d'une fratrie part ou reçoit une bourse","—","oui","Le prix des autres change sans prévenir ; le parent qui apprend compte dans le rang",1],
+[30,"Paiement d'avance puis pause, départ ou radiation","—","non","Aucune règle, sauf le remboursement des mois non commencés",1],
+[31,"Classe sans enseignant","direction","part","L'élève est sans doute facturé sans cours (à vérifier)",1],
+[32,"Séance reportée due à un élève parti ou transféré","—","non","Le report reste attaché à l'ancienne classe",0],
+[33,"Changement de type mineur ou adulte (18 ans, erreur)","—","non","Un seul champ commande la protection de l'enfant, le prix et la règle des frères et sœurs",1]];
 const lib={oui:["oui","s-oui"],part:["partiel","s-part"],non:["rien","s-non"]};
 const tb=document.querySelector('#sit tbody');
 function rend(f){tb.innerHTML=S.filter(r=>f==='tout'||(f==='argent'?r[5]:r[3]===f)).map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td><span class="s ${lib[r[3]][1]}">${lib[r[3]][0]}</span></td><td>${r[4]}</td></tr>`).join('')}
 rend('tout');
 document.querySelectorAll('.filtres button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filtres button').forEach(x=>x.setAttribute('aria-pressed',x===b));rend(b.dataset.f)}));
-const D=[
+const D0=[
 ["La famille est-elle l'unité de la console (contact, décision, paiement), et l'élève l'unité de classe ?",""],
 ["Droits du second adulte : payer ? demander une pause ? décider ?",""],
 ["La direction voit-elle les échanges entre l'enseignant et la famille ?","Rien ; la date et le nombre ; la lecture sur signalement"],
@@ -365,6 +384,6 @@ const D=[
 ["Accepter une famille avant son premier paiement ?",""],
 ["La barre latérale proposée ?",""],
 ["Quels droits pour quels membres de l'équipe, surtout sur l'argent ?",""]];
-document.getElementById('dec').innerHTML=D.map(d=>`<li>${d[0]}${d[1]?`<small>${d[1]}</small>`:''}</li>`).join('');
+void D0.map(d=>`<li>${d[0]}${d[1]?`<small>${d[1]}</small>`:''}</li>`).join('');
 })();
 </script>

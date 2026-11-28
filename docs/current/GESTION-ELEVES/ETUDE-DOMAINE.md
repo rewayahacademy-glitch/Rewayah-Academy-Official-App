@@ -7,7 +7,7 @@ des problèmes » ; « quelles actions backend pour la famille, quelles interact
 bricolé plusieurs fois par morceaux […] l'interaction enseignant-élève dans la console, et à quelle mesure » ;
 « tu t'es directement mis sur les maquettes alors que tu n'as rien pensé en amont ».
 
-**Statut : proposition du pilote, relue par Fable, non validée par le directeur.** Les maquettes du 28/11
+**Statut : proposition du pilote, relue par Fable le 28/11 (corrections intégrées, §12), non validée par le directeur.** Les maquettes du 28/11
 (`maquettes/gestion-eleves.html`) sont suspendues : elles ne montraient ni la famille, ni l'argent, ni la vie
 de classe. On redessine après validation de ce modèle.
 
@@ -26,13 +26,18 @@ le modèle, il y a très peu de données à reprendre.
 
 1. **On gère des familles, on suit des élèves.** La famille est l'unité de contact, de décision et de
    paiement (le titulaire paie et décide). L'élève est l'unité de classe, de présence, de progression. Un adulte
-   autonome est sa propre famille d'une personne.
-2. **Une seule vérité serveur par question** : la phase d'un élève, l'état de paiement d'un élève pour un mois,
-   l'état d'une famille. L'écran ne calcule rien, ne reconstitue rien.
+   seul est une famille d'une personne ; un parent qui apprend reste dans sa famille (et compte aujourd'hui dans
+   le rang de prix de ses enfants).
+2. **Une seule vérité serveur par question** : la phase d'un élève, l'état de paiement d'un élève pour un mois
+   (n'existe pas aujourd'hui : l'état actuel est par élève, sans mois), l'état d'une famille. L'écran ne calcule
+   rien, ne reconstitue rien.
 3. **Chaque événement de vie est un geste serveur nommé** : motif, auteur, date d'effet, journal, notification
    de la famille, et ses conséquences sur la classe, l'argent et la pédagogie décidées à l'avance, pas au cas
-   par cas.
-4. **Rien ne se supprime, tout se date** : entrée, pause, suspension, départ, radiation, réinscription.
+   par cas. Exception écrite : un signalement pour la sécurité de l'enfant n'est jamais notifié à la famille.
+   Chaque geste irréversible est protégé contre la double décision (le premier gagne, le second voit qui a
+   décidé et quand).
+4. **Rien ne se supprime, tout se date** : entrée, pause, suspension, départ, radiation, réinscription. Seule
+   exception : l'effacement légal d'un compte, déjà en place, encadré par sa propre règle.
 5. **Un objet, une page** : Famille, Élève, Classe ont chacun une seule page dans la console, la même d'où
    qu'on l'ouvre, toujours en lien, jamais recopiée.
 
@@ -48,7 +53,8 @@ le modèle, il y a très peu de données à reprendre.
 | **Classe** (`groupes`) | Création, enseignant, capacité au plus 6, créneaux, fusion, clôture ; « en attente d'enseignant » | Aucun minimum surveillé, aucune vue des places libres |
 | **Appartenance à une classe** (`groupe_membres`) | Ligne avec `left_at`, `left_reason` ; au plus une classe active par élève | Aucun statut : « en classe » se déduit de `left_at IS NULL` |
 | **Séance** (`sessions`) | 9 états (prévue, en cours, terminée, enseignant absent, élève absent, panne, annulée…) ; report automatique si l'enseignant ne vient pas, nouvelle date fixée par la direction | Aucun geste « annuler cette séance » ; aucun état « reportée » (c'est une table à part) ; `student_absent` jamais posé |
-| **Facture d'un élève pour un mois** | Une par élève et par mois ; états `a_payer`, `paye`, `en_retard`, `exonere` ; relances J-7, J-3, J-1 ; accès coupé au 4e jour | Voir §6 : trois vocabulaires, règles de pause, de départ et de transfert absentes |
+| **Facture d'un élève pour un mois** | Une par élève et par mois ; statuts `a_financer`, `financee`, `annulee` ; l'état « à payer, payé, en retard, exonéré » est calculé **par élève, sans mois** (`fac_etat_paiement`) et reste « payé » à vie pour un élève parti ; relances J-7, J-3, J-1 ; accès coupé au 4e jour | Voir §6 : trois vocabulaires, aucun état par mois, règles de pause, de départ et de transfert absentes |
+| **Crédit** | Par élève, jamais par famille ; aucun transfert entre frères et sœurs (décision du 23/11) | Sort du crédit d'un élève parti |
 | **Dette de la famille** | Frais de litige ; bloque l'ajout d'un enfant et toute demande de classe | Rien |
 
 ## 3. Les états, en deux couches
@@ -69,6 +75,10 @@ demande une action ». On sépare :
 | En classe | Une classe active | placer, transférer | pause, suspension, départ, radiation |
 | En pause | Mois de pause ou exception accordée ; garde sa place | pause accordée | fin de pause |
 | Suspendu | Accès coupé, place gardée : paiement (automatique) ou décision de la direction | relance non payée, décision | paiement, levée |
+
+Priorité quand deux faits se superposent : Parti, puis Suspendu, puis En pause, puis En classe, puis Accepté sans
+classe. « Payé » n'est jamais une phase : l'argent est un signal. Une pause doit suspendre relances et
+suspension (aujourd'hui aucune fonction d'argent ne lit la pause : l'élève en pause est facturé puis suspendu).
 | Parti | Sorti de l'effectif avec une date et un motif : départ de la famille, radiation, fin de parcours, majorité | geste daté | réinscription |
 
 ### 3.2 Signaux d'un élève (plusieurs à la fois)
@@ -112,17 +122,17 @@ Légende de la colonne « Serveur » : **oui** = geste en production ; **partiel
 | # | Situation | Qui décide | Serveur | Classe | Argent | Famille prévenue | Trou principal |
 | :- | :--- | :--- | :- | :--- | :--- | :- | :--- |
 | 1 | Accepter une demande | direction | oui | — | facturation au premier jour de classe | oui | pas d'« accepter et placer » |
-| 2 | Placer dans une classe | direction | oui | place prise | facture du mois au prorata | oui | aucune classe conseillée |
-| 3 | Transférer (même horaire, classe parallèle) | direction | oui | | | | **la règle des frères et sœurs n'est pas vérifiée au transfert ni à la fusion** |
+| 2 | Placer dans une classe | direction | oui | place prise | prorata **seulement à la toute première facture** ; un retour paie le mois plein | oui | aucune classe conseillée |
+| 3 | Transférer (même horaire, classe parallèle) | direction | oui | | | oui | **la règle des frères et sœurs n'est pas vérifiée au transfert ni à la fusion** (correctif à livrer seul) |
 | 4 | Transférer vers un autre horaire ou un autre niveau | direction, ou demande de la famille | **non** | | facture du mois figée, pas de prorata | | geste à créer |
 | 5 | Changer d'horaire à la demande de la famille | famille demande, direction décide | partiel | | | oui | même trou que 4 |
 | 6 | Évaluation d'entrée (entretien de lecture) | enseignant | **non** pour les élèves (décidé le 12/10 et le 02/11) | fixe l'étape d'entrée | — | | objet serveur à créer |
 | 7 | Étape validée | enseignant propose, direction confirme | partiel (table des évaluations vide, point de séance sur une branche non fusionnée) | | | | voir `REPRISE-PROGRAMME-PEDAGOGIQUE.md` |
-| 8 | Pause d'un mois | famille demande, direction ou règle accepte | oui | place gardée | **l'élève reste facturé** | oui | contredit « arrêt temporaire effectif le mois suivant » (décision du 07/11, jamais codée) |
+| 8 | Pause d'un mois | **direction seule** (la demande de la famille est fermée par un réglage tant que la règle d'argent n'est pas décidée) | oui | place gardée | **l'élève reste facturé, puis peut être suspendu pendant sa pause** | oui | décision du 07/11 (« effectif le mois suivant ») jamais codée |
 | 9 | Suspension pour impayé | automatique au 4e jour | oui | accès coupé, place gardée | relances | oui | aucune date de libération de la place (« place libérée le 16 » non codée) |
 | 10 | Suspension décidée par la direction (comportement) | direction | **non** | | | | geste à créer |
 | 11 | Radiation | direction | **non** | | | | geste, motifs, préavis, contestation, réinscription : tout à décider |
-| 12 | Départ décidé par la famille | famille, direction enregistre | partiel (retrait de la classe) | place libérée | mois entier dû, remboursement seulement dans les 14 jours du premier paiement | | aucun statut « parti » daté avec motif |
+| 12 | Départ décidé par la famille | famille, direction enregistre | partiel (retrait de la classe) | place libérée | le mois du départ reste facturé (même parti le jour de l'entrée) ; impayée, cette facture devient une **dette qui bloque la famille** ; aucun geste n'annule une facture | | aucun statut « parti » daté avec motif |
 | 13 | La famille retire un enfant | titulaire | oui | sort de la classe | **aucune règle d'argent** | | règle 3 de `A-HARMONISER` ouverte |
 | 14 | Absence d'un élève | — | présence calculée par la connexion | | — | | aucune justification par la famille ; seule la direction excuse |
 | 15 | Absences répétées | règle | **non** (seulement dans la charte) | | | | moteur de suivi non construit |
@@ -139,13 +149,18 @@ Légende de la colonne « Serveur » : **oui** = geste en production ; **partiel
 | 26 | Signalement (comportement, sécurité de l'enfant) | enseignant dépose, direction traite | oui | | | selon le cas | non relié au dossier dans la console |
 | 27 | Réinscription après départ ou refus | famille | partiel (refus : 30 jours) | | rang de fratrie | | aucun geste pour un parti |
 | 28 | Comptes égarés, doublons, inscriptions interrompues | direction | partiel | | | | invisibles dans la console |
-| 29 | Le premier enfant d'une fratrie part | — | **automatique et silencieux** | | **le prix des autres change** (rang recalculé chaque mois) | **non** | décision |
+| 29 | Le premier enfant d'une fratrie part, ou reçoit une bourse | — | **automatique et silencieux** | | **le prix des autres change** (rang recalculé chaque mois ; le parent qui apprend compte dans le rang) | **non** | décision |
+| 30 | Paiement d'avance (1 à 12 mois) puis pause, départ, transfert ou radiation | — | **non** | | le remboursement compte les mois commencés ; rien d'autre | | règles à décider |
+| 31 | Classe sans enseignant | direction | partiel | | **l'élève est sans doute facturé sans cours** (la facturation ignore l'état de la classe ; à vérifier) | | décision |
+| 32 | Séance reportée due à un élève parti ou transféré | — | **non** | le report reste attaché à l'ancienne classe | | | décision |
+| 33 | Changement de type mineur ou adulte (18 ans, erreur de saisie) | — | **non** | **un seul champ commande à la fois la protection de l'enfant, le prix et la règle des frères et sœurs** | prix | | geste gardé, preuve, journal |
 
 ## 6. Le paiement : verdict et chantier à part
 
 Ce qui est solide : un prix par élève et par mois, une seule fonction de montant (`fac_mensualite`), une seule
 porte d'accès (`acces_paye`), un seul calcul de remboursement, Stripe en mode intégré, aucun calcul d'argent
-côté écran.
+côté écran. Le mois d'entrée est facturé depuis le 27/11 ; il reste 3 à 4 jours sans paiement avant la
+suspension.
 
 Ce qui est bricolé, et pourquoi la console ne peut pas afficher l'argent tel quel :
 
@@ -159,7 +174,11 @@ Ce qui est bricolé, et pourquoi la console ne peut pas afficher l'argent tel qu
 4. **Aucune règle pour la pause, le départ en cours de mois, le transfert en cours de mois.**
 5. **Le rang de fratrie** suit la date de création du profil, recalculé chaque mois : si le premier enfant
    part, les autres changent de prix sans prévenir.
-6. **Le premier cours est gratuit** tant qu'aucune facture n'est en retard (`premier_avant_cours` éteint).
+6. **Pas d'état par mois** : l'état actuel est par élève ; il reste « payé » à vie pour un élève parti qui a payé
+   une fois. Le remboursement recalcule le rang d'aujourd'hui, pas celui de la facture remboursée.
+10. **Un élève parti reste facturé pour son mois de départ** ; impayée, la facture devient une dette qui bloque la
+   famille. Aucun geste n'annule une facture, hors effacement de compte.
+11. **Le paiement d'avance** (1 à 12 mois) n'a aucune règle pour la pause, le départ, le transfert ou la radiation.
 7. **Promis, absent ou de démonstration** : crédit de parrainage, encaissements du comptable, vue globale de la
    finance, reçus, libération de la place.
 8. **Aucun paiement réel n'a encore traversé toute la chaîne** en production.
@@ -177,7 +196,7 @@ Problème : l'enfant est géré seul, la famille n'apparaît qu'en morceaux (un 
 dans un onglet). Proposition, sans maquette :
 
 1. **Une page Famille**, la seule : en-tête (nom de famille, titulaire, second adulte, langue, contact,
-   état global, argent dû) ; une carte par membre (phase, classe, signaux) ; un journal unique ; les gestes de
+   état global, argent dû = somme de ce que doivent ses membres et sa dette ; il n'existe pas de solde de famille) ; une carte par membre (phase, classe, signaux) ; un journal unique ; les gestes de
    famille (contacter, payer ou régler la dette, demander une pause, ajouter un enfant, changer de titulaire).
 2. **Une marque de famille** sur chaque ligne d'élève : nom court et nombre de membres (« Famille X · 3 ») ;
    un clic ouvre la page Famille. Rien d'autre de la famille sur la ligne.
@@ -218,46 +237,84 @@ Le domaine mélangé « Personnes » disparaît ; Importer et Suppressions vont 
 concernées. Toucher un domaine ouvre toujours sa page, barre réduite comprise. Cette proposition remplace, si le
 directeur la valide, l'idée non validée du 19/11 « Accueil, Personnes, Messages, le reste dans Plus » (PE-C8).
 
-## 10. Les chantiers, dans l'ordre
+## 10. Les chantiers, dans l'ordre (corrigé après la relecture de Fable)
 
-| Chantier | Contenu | Zone | Modèle | Relecture Fable |
-| :--- | :--- | :--- | :--- | :--- |
-| D | Décisions du directeur (§11), écrites et datées | directeur | — | — |
-| PAIEMENT-UN | §6 | serveur | Sonnet construit | **oui, avant installation** |
-| FAMILLE-OBJET | Famille enrichie, état calculé, lecture de la page Famille, journal et notes de famille | serveur | Sonnet | non |
-| PHASES | Phase et signaux de l'élève, listes à curseur, compteurs (ex GE-1) | serveur | Sonnet | non |
-| GESTES-VIE | Accepter et placer, classes conseillées, transfert vers tout horaire ou niveau (fratrie et argent compris), départ daté, suspension par la direction, radiation, réinscription (ex GE-2) | serveur | Sonnet | **oui, avant fusion** |
-| DROITS | Capacités par geste, attribution d'un dossier, « Mes dossiers » (ex GE-2b) | serveur | Sonnet | non |
-| BARRE | §9 | écran | Sonnet | non |
-| ÉCRANS | Inscriptions, Élèves, Familles, dossier de l'élève, page Famille, après nouvelles maquettes validées | écran | Sonnet, deux agents | non |
-| CLASSES | Places libres, sous le minimum, séances reportées dans la page Classes | écran et serveur | Sonnet | non |
-| MÉNAGE | Une page par fonction, redirections, suppression sur liste validée | pilote | Haiku pour l'inventaire | non |
-| PREUVES | Mesures, captures, cinq états, arabe, clair et sombre | pilote | Haiku pour les captures | — |
+L'ordre du premier jet était dangereux : coder l'argent avant les événements datés est circulaire, et livrer
+des gestes irréversibles avant les droits ouvre la double décision. Ordre retenu :
 
-Hors de ce chantier, sans ordre du directeur : le moteur de suivi (absences répétées, rattrapage, évaluation
-d'entrée) dépend de `REPRISE-PROGRAMME-PEDAGOGIQUE.md`, qui interdit de relancer sans ordre. Les signaux
-« absences répétées » et « séance à rattraper » attendront ce moteur.
+| # | Chantier | Contenu | Zone | Modèle | Relecture Fable |
+| :- | :--- | :--- | :--- | :--- | :--- |
+| 0 | CORRECTIF-FRATRIE | Règle des frères et sœurs vérifiée aussi au transfert et à la fusion, avec verrou sur le foyer. Règle déjà décidée : livré seul, sur feu vert du directeur | serveur | Sonnet | non |
+| 1 | DÉCISIONS | §11, écrites et datées ; réunit le lot HARMONISER-ARGENT ; la question sur la paie de l'enseignant passe d'abord par l'alerte `REGLES-NOUVELLES.md` | directeur | — | — |
+| 2 | ÉVÉNEMENTS | Le journal daté de la vie de chaque élève (entrée, placement, transfert, pause, suspension, départ, radiation, réinscription, changement de type) avec date d'effet, motif, auteur et règle de concurrence. Tout le reste lit ce journal | serveur | Sonnet | **oui** |
+| 3 | DROITS | Un droit par geste, attribution d'un dossier, « Mes dossiers ». Avant tout geste irréversible | serveur | Sonnet | non |
+| 4 | PAIEMENT-UN | État par élève **et par mois**, lu depuis les événements ; un seul vocabulaire ; départ, pause, transfert, paiement d'avance, rang de fratrie, crédit d'un parti, classe sans enseignant ; un paiement réel de bout en bout | serveur | Sonnet | **oui, avant installation** |
+| 5 | PHASES | Phase (avec sa priorité) et signaux, listes à curseur, compteurs | serveur | Sonnet | non |
+| 6 | GESTES-VIE | Accepter et placer, classes conseillées, transfert vers tout horaire ou niveau, départ, suspension par la direction, radiation, réinscription, changement de type gardé | serveur | Sonnet | **oui, avant fusion** |
+| 7 | FAMILLE | Famille enrichie, état calculé, page, journal et notes ; changement de titulaire et droits du second adulte | serveur | Sonnet | **oui** (sécurité de l'enfant) |
+| 8 | BARRE | §9 | écran | Sonnet | non |
+| 9 | ÉCRANS | Inscriptions, Élèves, Familles, dossier, page Famille, d'après de nouvelles maquettes validées | écran | Sonnet, deux agents | non |
+| 10 | CLASSES | Places libres, sous le minimum, séances reportées | écran et serveur | Sonnet | non |
+| 11 | MÉNAGE et PREUVES | Une page par fonction, redirections, mesures, captures, cinq états, arabe | pilote | Haiku | — |
 
-Répartition des modèles : Haiku pour les inventaires, les redirections, les clés de traduction et les captures ;
-Sonnet pour les agents de construction ; le pilote pour l'orchestration, les contrats entre serveur et écrans et
-la vérification finale ; Fable seulement pour relire ce modèle, PAIEMENT-UN et GESTES-VIE.
+Articulation avec l'existant : ce chantier contredit la règle « aucune nouvelle règle » du plan Boucle 1, jamais
+clos ; la demande du directeur du 28/11 prévaut, et c'est dit ici. Le moteur de suivi (absences répétées,
+rattrapage, évaluation d'entrée) dépend de `REPRISE-PROGRAMME-PEDAGOGIQUE.md` et ne se relance pas sans ordre.
 
-## 11. Décisions qui attendent le directeur
+Répartition des modèles : Haiku pour les inventaires, redirections, clés de traduction et captures ; Sonnet pour
+la construction ; le pilote pour l'orchestration, les contrats entre serveur et écrans et la vérification finale ;
+Fable seulement pour ÉVÉNEMENTS, PAIEMENT-UN, GESTES-VIE et la partie sécurité de FAMILLE.
 
-1. La famille est-elle l'unité de la console (contact, décision, paiement) et l'élève l'unité de classe ?
-2. Droits du second adulte : payer ? demander une pause ? décider ?
-3. La direction voit-elle les échanges entre l'enseignant et la famille ? (jamais ; date et nombre seulement ;
-   lecture sur signalement)
-4. Pause : l'élève est-il facturé pendant sa pause ?
-5. Départ en cours de mois : le mois est-il dû en entier ?
-6. Radiation : qui décide, quels motifs, préavis, contestation, réinscription ?
-7. Suspension décidée par la direction (comportement) : existe-t-elle, pour combien de temps ?
-8. Transfert en cours de mois vers un autre horaire : que devient la facture ?
-9. Si le premier enfant d'une fratrie part, le prix des autres change-t-il ?
-10. Premier paiement avant le premier cours ?
-11. Évaluation d'entrée obligatoire avant de placer un élève ?
-12. Un enfant qui atteint 18 ans reste-t-il dans la famille, comme adulte ?
-13. Parents séparés : deux foyers pour un enfant ?
-14. Accepter une famille avant son premier paiement ?
-15. La barre latérale du §9 ?
-16. Quels droits pour quels membres de l'équipe, en particulier sur l'argent ?
+## 11. Décisions qui attendent le directeur (avec la recommandation du pilote)
+
+Le directeur peut répondre « d'accord » ou changer une ligne. Rien n'est codé avant sa réponse datée.
+
+**Famille**
+- F1. La famille est l'unité de contact, de décision et de paiement ; l'élève, l'unité de classe. *Recommandé : oui.*
+- F2. Second adulte. *Recommandé : il peut payer et écrire ; il ne décide pas (pause, retrait d'un enfant, changement de titulaire restent au titulaire).*
+- F3. Parents séparés, un enfant dans deux foyers. *Recommandé : pas maintenant ; un enfant, un foyer ; limite écrite.*
+- F4. Changement de titulaire. *Recommandé : geste de la direction seulement, après vérification, journalisé, les deux adultes prévenus.*
+
+**Argent**
+- A1. Pause. *Recommandé : une pause d'un mois civil accordée avant le 1er n'est pas facturée ; pendant la pause, ni relance ni suspension ; pendant un paiement d'avance, l'engagement est décalé d'un mois.*
+- A2. Départ. *Recommandé : le mois commencé est dû ; aucune facture pour les mois suivants ; une facture déjà émise pour le mois suivant est annulée.*
+- A3. Transfert en cours de mois. *Recommandé : même prix, aucune nouvelle facture, le mois en cours n'est pas recalculé.*
+- A4. Rang de fratrie (départ ou bourse d'un aîné, parent qui apprend). *Recommandé : le prix d'un enfant ne change jamais sans que la famille soit prévenue un mois avant ; le parent qui apprend ne compte pas dans le rang des enfants.*
+- A5. Premier paiement avant le premier cours. *Recommandé : oui.*
+- A6. Crédit d'un élève parti. *Recommandé : remboursé selon la règle en vigueur, jamais transféré à un frère ou une sœur (décision du 23/11).*
+- A7. Retour après un départ. *Recommandé : prorata comme une première entrée.*
+- A8. Classe sans enseignant. *Recommandé : aucune facture tant que la classe n'a pas eu sa première séance.*
+- A9. Paie de l'enseignant après un remboursement. *Recommandé : jamais reprise : l'enseignant a fait cours. (Question posée d'abord selon `REGLES-NOUVELLES.md`.)*
+- A10. Libération de la place. *Recommandé : impayé, place libérée le 16 du mois ; pause, place gardée.*
+
+**Vie de l'élève**
+- V1. Radiation. *Recommandé : direction seule, motif écrit, famille prévenue, effet immédiat, mois en cours dû, réinscription seulement sur décision de la direction.*
+- V2. Suspension décidée par la direction. *Recommandé : durée fixée, 30 jours au plus, place gardée, facturée normalement.*
+- V3. Évaluation d'entrée. *Recommandée avant le placement ; elle ne bloque pas l'acceptation.*
+- V4. Date de naissance. *Recommandé : l'année de naissance seulement (le choix de ne pas garder la date est écrit dans `0043`).*
+- V5. 18 ans. *Recommandé : l'élève reste dans sa famille ; prix adulte, messagerie directe et fin de la règle des frères et sœurs le mois suivant, toujours par un geste de la direction, jamais automatiquement.*
+- V6. Qui change le type mineur ou adulte. *Recommandé : la direction seule, avec preuve, journalisé ; jamais une saisie de la famille.*
+- V7. Séances reportées dues à un élève parti ou transféré. *Recommandé : perdues pour un parti ; elles suivent l'élève transféré.*
+- V8. Minimum d'une classe. *Recommandé : 3 élèves ; en dessous, une alerte, jamais de fermeture automatique.*
+
+**Console**
+- C1. Échanges entre l'enseignant et la famille. *Recommandé : la direction voit la date et le nombre des échanges, et lit seulement sur signalement.*
+- C2. Exception à la notification. *Recommandé : un signalement pour la sécurité de l'enfant n'est jamais notifié à la famille.*
+- C3. Notes internes. *Recommandé : visibles de la direction seulement, jamais d'information médicale, effacées avec le compte.*
+- C4. Barre latérale du §9. *Recommandé : oui.*
+- C5. Droits de l'équipe. *Recommandé : l'équipe voit les dossiers et décide les inscriptions et les placements ; l'argent, la radiation, le remboursement et le changement de titulaire restent au directeur.*
+- C6. Deux décisions en même temps. *Recommandé : la première gagne ; la seconde voit « déjà décidé par X à telle heure ».*
+
+## 12. Ce que la relecture de Fable a corrigé (28/11/2026)
+
+- La facture n'a pas les états « à payer, payé, en retard, exonéré » : ses statuts sont « à financer, financée,
+  annulée » ; l'état est calculé par élève, sans mois, et reste « payé » à vie pour un parti.
+- La famille ne peut pas demander de pause aujourd'hui (réglage fermé) ; seule la direction accorde.
+- Le prorata ne vaut que pour la première facture d'un élève.
+- Le mois d'entrée est facturé depuis le 27/11 ; il reste 3 à 4 jours sans paiement avant la suspension.
+- Le parent qui apprend compte dans le rang de prix de ses enfants ; une bourse d'un aîné change aussi le rang.
+- Le crédit est par élève ; il n'existe pas de solde de famille.
+- Angles morts ajoutés : facture d'un élève parti qui devient dette, pause suivie d'une suspension, paiement
+  d'avance, classe sans enseignant facturée, séances reportées d'un parti, un seul champ pour la protection de
+  l'enfant, le prix et la fratrie, exception de notification, concurrence, effacement légal.
+- L'ordre des chantiers est refait (§10) ; les décisions sont complétées (§11).
