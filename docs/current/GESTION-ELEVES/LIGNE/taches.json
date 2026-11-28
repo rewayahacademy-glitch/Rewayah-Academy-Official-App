@@ -62,10 +62,10 @@
    "zone": "lecture",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "en_cours",
+   "statut": "prouvee",
    "branche": null,
    "pr": null,
-   "preuve": null
+   "preuve": "rapports/V0-DIAG-COMPTES.md (lecture code + prod, 28/11 23:58)"
   },
   {
    "id": "V0-INVENTAIRE-PAGES",
