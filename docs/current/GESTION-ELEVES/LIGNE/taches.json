@@ -1,0 +1,468 @@
+{
+ "mis_a_jour": "2026-11-28T23:40Z",
+ "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
+ "taches": [
+  {
+   "id": "V0-ARCH-MOTEURS",
+   "vague": 0,
+   "lot": "ARCH",
+   "titre": "Concevoir les moteurs de suggestion et de regroupement (MOTEURS.md)",
+   "zone": "doc",
+   "modele": "fable",
+   "depend_de": [],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V0-ARCH-CONTRAT",
+   "vague": 0,
+   "lot": "ARCH",
+   "titre": "Écrire le contrat serveur-écrans de la vague 1 (CONTRAT-V1.md) : fonctions, réponses, capacités par rubrique, catalogue des gestes pour l'IA, notifications, plages de migrations",
+   "zone": "doc",
+   "modele": "fable",
+   "depend_de": [],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V0-DIAG-EQUIPE",
+   "vague": 0,
+   "lot": "EQUIPE",
+   "titre": "Trouver pourquoi l'invitation d'un collaborateur ne marche pas, corriger, PR",
+   "zone": "serveur+ecran",
+   "modele": "sonnet",
+   "depend_de": [],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V0-DIAG-PAIEMENT",
+   "vague": 0,
+   "lot": "PAIEMENT",
+   "titre": "Trouver pourquoi une famille ne peut pas payer plusieurs mois (dette), corriger, PR, relecture Fable",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V0-DIAG-COMPTES",
+   "vague": 0,
+   "lot": "COMPTES",
+   "titre": "Relever en lecture seule les comptes mal créés en production (motifs, tables touchées), rapport anonyme",
+   "zone": "lecture",
+   "modele": "sonnet",
+   "depend_de": [],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V0-INVENTAIRE-PAGES",
+   "vague": 0,
+   "lot": "MENAGE",
+   "titre": "Inventaire des pages en double à supprimer (routes, fichiers, références, tests)",
+   "zone": "lecture",
+   "modele": "haiku",
+   "depend_de": [],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-S-COMPTES",
+   "vague": 1,
+   "lot": "COMPTES",
+   "titre": "K1 à K5 : corrections de comptes côté serveur, journal, notification, idempotence",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT",
+    "V0-DIAG-COMPTES"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-S-PERSONNES",
+   "vague": 1,
+   "lot": "PERSONNES",
+   "titre": "Phase et signaux, listes Arrivées, Élèves, Familles à curseur, arbre d'une famille, compteurs",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-S-PLACEMENT",
+   "vague": 1,
+   "lot": "PLACEMENT",
+   "titre": "Accepter et placer, placer plusieurs, fratrie au transfert et à la fusion, mixité des enfants (réglage), photo obligatoire, départ daté",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-S-MOTEURS",
+   "vague": 1,
+   "lot": "MOTEURS",
+   "titre": "Implémenter MOTEURS.md : classes conseillées, enseignants conseillés, profils semblables",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-MOTEURS",
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-S-EQUIPE",
+   "vague": 1,
+   "lot": "EQUIPE",
+   "titre": "Catalogue des capacités par rubrique, donner et retirer, gestes ouverts par capacité, routage des notifications, attribution d'un dossier",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT",
+    "V0-DIAG-EQUIPE"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-S-ANTIFUITE",
+   "vague": 1,
+   "lot": "ANTIFUITE",
+   "titre": "Masquer numéros, e-mails et liens externes dans les messages enseignant ou collaborateur vers famille ou élève ; signaler ; archives lisibles sur litige",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-REVUE-FABLE-COMPTES",
+   "vague": 1,
+   "lot": "COMPTES",
+   "titre": "Relecture Fable des corrections de comptes avant fusion",
+   "zone": "revue",
+   "modele": "fable",
+   "depend_de": [
+    "V1-S-COMPTES"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-REVUE-FABLE-PLACEMENT",
+   "vague": 1,
+   "lot": "PLACEMENT",
+   "titre": "Relecture Fable des gestes de placement avant fusion",
+   "zone": "revue",
+   "modele": "fable",
+   "depend_de": [
+    "V1-S-PLACEMENT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-REVUE-FABLE-PAIEMENT",
+   "vague": 1,
+   "lot": "PAIEMENT",
+   "titre": "Relecture Fable du correctif de paiement avant installation",
+   "zone": "revue",
+   "modele": "fable",
+   "depend_de": [
+    "V0-DIAG-PAIEMENT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-E-BARRE-INSCRIPTIONS",
+   "vague": 1,
+   "lot": "ECRANS",
+   "titre": "Barre latérale (Inscriptions, Élèves et familles, Classes, compteurs, un clic ouvre la page) et page Inscriptions avec gestes et sélection groupée",
+   "zone": "ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-E-ELEVES-FAMILLES",
+   "vague": 1,
+   "lot": "ECRANS",
+   "titre": "Pages Élèves et Familles (arbre), dossier de l'élève avec placement conseillé, corrections de comptes, signalements, e-mail nommé",
+   "zone": "ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-E-EQUIPE",
+   "vague": 1,
+   "lot": "ECRANS",
+   "titre": "Page Équipe : inviter, capacités par rubrique pour chaque collaborateur, notifications",
+   "zone": "ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-MENAGE",
+   "vague": 1,
+   "lot": "MENAGE",
+   "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses",
+   "zone": "ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-E-BARRE-INSCRIPTIONS",
+    "V1-E-ELEVES-FAMILLES",
+    "V0-INVENTAIRE-PAGES"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-PILOTE-FUSIONS",
+   "vague": 1,
+   "lot": "PILOTE",
+   "titre": "Revue, fusion dans l'ordre, installation des migrations en production, vérification",
+   "zone": "pilote",
+   "modele": "opus",
+   "depend_de": [
+    "V1-S-COMPTES",
+    "V1-S-PERSONNES",
+    "V1-S-PLACEMENT",
+    "V1-S-MOTEURS",
+    "V1-S-EQUIPE"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-PREUVES",
+   "vague": 1,
+   "lot": "PREUVES",
+   "titre": "Mesures 1280, 1366, 1440 et 390, cinq états, arabe, clair et sombre, captures E2E",
+   "zone": "ecran",
+   "modele": "haiku",
+   "depend_de": [
+    "V1-PILOTE-FUSIONS"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-ESSAI-DIRECTEUR",
+   "vague": 1,
+   "lot": "PREUVES",
+   "titre": "Essai du directeur en production (liste de gestes)",
+   "zone": "directeur",
+   "modele": "—",
+   "depend_de": [
+    "V1-PREUVES"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-S-EVALUATION",
+   "vague": 2,
+   "lot": "EVALUATION",
+   "titre": "Groupes d'évaluation (classe de type évaluation, évaluateurs délégués), résultats, orientation vers une classe",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-PILOTE-FUSIONS"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-E-EVALUATION",
+   "vague": 2,
+   "lot": "EVALUATION",
+   "titre": "Écrans de l'évaluation et des résultats, côté direction, enseignant et famille",
+   "zone": "ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V2-S-EVALUATION"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-SIGNALEMENTS-FAMILLE",
+   "vague": 2,
+   "lot": "SIGNALEMENTS",
+   "titre": "Signalements déposés par la famille et l'élève adulte, visibles sur les deux dossiers",
+   "zone": "serveur+ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-PILOTE-FUSIONS"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-EVENEMENTS",
+   "vague": 2,
+   "lot": "EVENEMENTS",
+   "titre": "Journal daté complet de la vie de l'élève (Fable relit)",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-PILOTE-FUSIONS"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-PAIEMENT-UN",
+   "vague": 2,
+   "lot": "PAIEMENT",
+   "titre": "Une seule vérité de l'argent par élève et par mois (Fable relit)",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V2-EVENEMENTS"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-CERTIFICATS",
+   "vague": 2,
+   "lot": "EVALUATION",
+   "titre": "Attestations, certificats, livret de l'élève",
+   "zone": "serveur+ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V2-S-EVALUATION"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-FUSION-DOUBLONS",
+   "vague": 2,
+   "lot": "COMPTES",
+   "titre": "K6 : fusionner deux comptes en double (Fable relit)",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-PILOTE-FUSIONS"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-MCP",
+   "vague": 2,
+   "lot": "EQUIPE",
+   "titre": "Exposer le catalogue des gestes à un serveur MCP pour l'agent IA",
+   "zone": "serveur",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-S-EQUIPE"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V3-EQUIPE-ENSEIGNANTS",
+   "vague": 3,
+   "lot": "EQUIPE",
+   "titre": "Même modèle pour les candidats enseignants et l'équipe",
+   "zone": "tout",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-ESSAI-DIRECTEUR"
+   ],
+   "statut": "a_faire",
+   "branche": null,
+   "pr": null,
+   "preuve": null
+  }
+ ]
+}

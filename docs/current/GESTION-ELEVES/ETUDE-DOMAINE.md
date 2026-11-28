@@ -18,7 +18,8 @@ garde les conclusions.
 ## 0. Volumes réels en production (28/11/2026, comptages anonymes)
 
 11 tuteurs, 13 comptes élèves, 25 profils d'apprenant autonome (adultes, dont des tuteurs qui apprennent),
-23 classes créées, **5 élèves dans une classe**, 8 demandes famille ou adulte en cours, 11 factures, 1 foyer à
+23 classes créées, **5 élèves dans une classe**, 8 demandes famille ou adulte marquées « en cours » (correction du
+28/11 : 7 sont déjà acceptées, le serveur n'ayant pas d'état « acceptée » ; **une seule attend une décision**), 11 factures, 1 foyer à
 deux tuteurs, 0 paiement Stripe réel constaté (document du 23/11). Conséquence : c'est le bon moment pour poser
 le modèle, il y a très peu de données à reprendre.
 
