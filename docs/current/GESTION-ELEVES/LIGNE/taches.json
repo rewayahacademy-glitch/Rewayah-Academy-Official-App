@@ -228,10 +228,10 @@
    "depend_de": [
     "V0-DIAG-PAIEMENT"
    ],
-   "statut": "en_cours",
+   "statut": "prouvee",
    "branche": null,
    "pr": null,
-   "preuve": null
+   "preuve": "rapports/V1-REVUE-FABLE-PAIEMENT.md : installer après corrections (4 importants, 5 mineurs) ; renvoyé à l'agent"
   },
   {
    "id": "V1-E-BARRE-INSCRIPTIONS",
