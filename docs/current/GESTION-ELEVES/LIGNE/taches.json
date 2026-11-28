@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-28T23:40Z",
+ "mis_a_jour": "2026-11-28T23:50Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -10,8 +10,8 @@
    "zone": "doc",
    "modele": "fable",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-arch-moteurs",
    "pr": null,
    "preuve": null
   },
@@ -23,8 +23,8 @@
    "zone": "doc",
    "modele": "fable",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-arch-contrat",
    "pr": null,
    "preuve": null
   },
@@ -36,8 +36,8 @@
    "zone": "serveur+ecran",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
    "pr": null,
    "preuve": null
   },
@@ -49,8 +49,8 @@
    "zone": "serveur",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-paiement-correctif",
    "pr": null,
    "preuve": null
   },
@@ -62,7 +62,7 @@
    "zone": "lecture",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "a_faire",
+   "statut": "en_cours",
    "branche": null,
    "pr": null,
    "preuve": null
@@ -75,7 +75,7 @@
    "zone": "lecture",
    "modele": "haiku",
    "depend_de": [],
-   "statut": "a_faire",
+   "statut": "en_cours",
    "branche": null,
    "pr": null,
    "preuve": null
