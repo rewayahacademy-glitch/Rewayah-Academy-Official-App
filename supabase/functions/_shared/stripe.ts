@@ -135,6 +135,9 @@ export function nomLigne(l: LignePaiement, langue = 'fr'): string {
       if (l.formule === 'trimestriel') return ar ? 'ثلاثة أشهر مدفوعة مسبقًا' : 'Trois mois payés d’avance'
       return ar ? 'رسوم الدروس' : 'Paiement des cours'
     }
+    case 'dette_famille':
+      // PAIEMENT-CORRECTIF (28/11/2026) : la dette de la famille payee avec les mois d'avance.
+      return ar ? 'رسوم مستحقة على الأسرة' : 'Frais dus par la famille'
     default:
       return ar ? 'رسوم الدروس' : 'Paiement des cours'
   }

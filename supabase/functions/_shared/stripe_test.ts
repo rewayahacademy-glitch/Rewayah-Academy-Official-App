@@ -197,6 +197,8 @@ Deno.test('PAY-UX : le nom d une ligne dit ce qu on paie, jamais un prenom', () 
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'avance', nbMois: 1 }), 'Un mois payé d’avance')
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'annuel', nbMois: 12 }), 'Une année payée d’avance')
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'libre' }), 'Paiement des cours')
+  assertEquals(nomLigne({ prenom: '', mineur: 1500, formule: 'dette_famille' }), 'Frais dus par la famille')
+  assertEquals(nomLigne({ prenom: '', mineur: 1500, formule: 'dette_famille' }, 'ar'), 'رسوم مستحقة على الأسرة')
   // Une base d'avant le lot (sans formule ni mois) : un nom sans prenom.
   assertEquals(nomLigne({ prenom: 'Yasmine', mineur: 1 }), 'Paiement des cours')
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'mois', mois: 'n importe' }), 'Mensualité')

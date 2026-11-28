@@ -406,6 +406,13 @@ RecapitulatifRecharge recapitulatifRechargeJson(Object? brut) {
       for (final Object? l in listeJson(j['lignes'], 'lignes'))
         _ligne(objetJson(l, 'ligne')),
     ],
+    detteFamille: switch (montantNullableJson(
+      j['detteFamille'],
+      'detteFamille',
+    )) {
+      final Montant m => formaterMontant(m),
+      null => null,
+    },
   );
 }
 

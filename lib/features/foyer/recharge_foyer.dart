@@ -115,6 +115,9 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   /// La carte du total rendu.
   static const Key totalKey = Key('recharge.total');
 
+  /// La ligne « frais dus par la famille » du recapitulatif.
+  static const Key detteFamilleKey = Key('recharge.detteFamille');
+
   /// Le moyen de paiement.
   static const Key moyenKey = Key('recharge.moyen');
 
@@ -1158,6 +1161,18 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                     if (i > 0) Ecart.vMd,
                     _ligneRecapitulatif(context, l),
                   ],
+                  // PAIEMENT-CORRECTIF : la dette de la famille se paie avec
+                  // les mois d'avance, dite a part, comprise dans le total.
+                  if (recapitulatif.detteFamille case final String dette)
+                    ...<Widget>[
+                      Ecart.vMd,
+                      LigneCleValeur(
+                        key: RechargeFoyerPage.detteFamilleKey,
+                        cle: t.adulte.recharge.detteFamilleLigne,
+                        valeur: dette,
+                        chiffres: true,
+                      ),
+                    ],
                 ],
               ),
               Ecart.vMd,

@@ -13334,6 +13334,7 @@
         "trimestriel": "⁨{montant}⁩ مقابل 3 أشهر، تُدفع مقدّمًا",
         "annuel": "⁨{montant}⁩ مقابل 12 شهرًا، تُدفع مقدّمًا"
       },
+      "detteFamilleLigne": "رسوم مستحقة على الأسرة",
       "montantChangeTitre": "تغيّر المبلغ",
       "montantChangePhrase": "تغيّرت فاتورة أو شهر منذ تحقّقكم. لم يُدفع أي مبلغ. تحقّقوا من جديد قبل الدفع.",
       "montantChangeAction": "تحقّق من جديد",

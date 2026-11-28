@@ -455,7 +455,13 @@ class RecapitulatifRecharge {
     required this.id,
     required this.lignes,
     required this.total,
+    this.detteFamille,
   });
+
+  /// La dette de la famille payee dans ce recapitulatif (PAIEMENT-CORRECTIF,
+  /// 28/11/2026), deja redigee, ou `null` : rien n'est ajoute. Comprise dans
+  /// [total], jamais additionnee dans Flutter.
+  final String? detteFamille;
 
   /// L'identifiant du recapitulatif, que le paiement reprend.
   final String id;
