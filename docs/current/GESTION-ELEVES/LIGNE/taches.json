@@ -36,10 +36,10 @@
    "zone": "serveur+ecran",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
-   "pr": null,
-   "preuve": null
+   "pr": 727,
+   "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation)"
   },
   {
    "id": "V0-DIAG-PAIEMENT",
