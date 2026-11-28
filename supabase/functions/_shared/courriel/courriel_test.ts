@@ -44,7 +44,7 @@ Deno.test('paiement recu : le montant est ecrit dans la devise de la commande, o
 Deno.test('chaque evenement de notification a son modele', () => {
   for (const e of [...EVENEMENTS, 'invitation_foyer', 'lien_inscription', 'attente_candidat', 'admission_recue',
     'admission_acceptee', 'admission_refusee', 'admission_precisions', 'compte_enseignant_valide', 'retenu_entretien',
-    'invitation_enseignant', 'invitation_famille_importee', 'invitation_candidat_importe', 'message_libre', 'nouvelles',
+    'invitation_enseignant', 'invitation_famille_importee', 'invitation_candidat_importe', 'invitation_associe', 'message_libre', 'nouvelles',
     'message_candidat_recu', 'admission_reprise', 'horaire_ouvert']) {
     assert(modelesConnus.includes(e), e)
   }
@@ -484,6 +484,19 @@ Deno.test('invitation_enseignant : code, lien qui garde invitation=1 et le code,
     donnees: { code: '"><script>' } }))
   assert(!mauvais.html.includes('<script>') && !mauvais.html.includes('code=%22'), mauvais.html)
   assert(mauvais.html.includes('invitation=1'), mauvais.html)
+})
+
+Deno.test('invitation_associe : code, lien qui garde invitation=1 et le code, echeance, code mal forme ecarte', () => {
+  const c = contenuPour({ modele: 'invitation_associe', categorie: 'compte', essentielle: true,
+    donnees: { code: 'ABCD-EFGH-JKMN', expire_le: '2026-12-10T10:00:00Z' } })
+  const { html, texte } = composer(c)
+  assert(texte.includes('ABCD-EFGH-JKMN') && texte.includes('rejoindre l’équipe'), texte)
+  assert(html.includes('mode=creer&amp;invitation=1&amp;code=ABCD-EFGH-JKMN')
+    || html.includes('mode=creer&invitation=1&code=ABCD-EFGH-JKMN'), html)
+  assert(texte.includes('10 décembre 2026') && texte.includes('ne sert qu’une fois'), texte)
+  const mauvais = composer(contenuPour({ modele: 'invitation_associe', categorie: 'compte', essentielle: true,
+    donnees: { code: '"><script>' } }))
+  assert(!mauvais.html.includes('<script>') && !mauvais.html.includes('code=%22'), mauvais.html)
 })
 
 Deno.test('invitation_famille_importee : connexion avec la meme adresse, aucune donnee de la famille', () => {
