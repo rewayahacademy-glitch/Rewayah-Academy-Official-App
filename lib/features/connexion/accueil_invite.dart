@@ -55,7 +55,11 @@ enum RoleInvite {
   comptable('comptable'),
 
   /// Le candidat d'un formulaire importe.
-  candidat('candidat');
+  candidat('candidat'),
+
+  /// Un collaborateur de la direction (role `associe`, V0-DIAG-EQUIPE,
+  /// 28/11/2026) : son code mene a `/inscription/associe`.
+  associe('associe');
 
   const RoleInvite(this.valeur);
 
@@ -196,6 +200,22 @@ class _PorteAccueilInviteState extends ConsumerState<PorteAccueilInvite> {
           if (invitation.role == RoleInvite.enseignant &&
               invitation.code != null) {
             retenirInvitationEnCours(code: invitation.code);
+          }
+          // Un collaborateur de la direction n'a pas le questionnaire des
+          // familles : son inscription est `/inscription/associe`, qui
+          // verifie le code retrouve par le serveur.
+          if (invitation.role == RoleInvite.associe) {
+            context.go(
+              invitation.code == null
+                  ? Routes.inscriptionAssocie
+                  : Uri(
+                      path: Routes.inscriptionAssocie,
+                      queryParameters: <String, String>{
+                        'code': invitation.code!,
+                      },
+                    ).toString(),
+            );
+            return;
           }
           setState(() => _passee = true);
         },
@@ -368,6 +388,7 @@ class _AccueilInvitePageState extends ConsumerState<AccueilInvitePage> {
     RoleInvite.enseignant => t.accueilInvite.roles.enseignant,
     RoleInvite.comptable => t.accueilInvite.roles.comptable,
     RoleInvite.candidat => t.accueilInvite.roles.candidat,
+    RoleInvite.associe => t.accueilInvite.roles.associe,
   };
 
   @override
