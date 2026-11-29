@@ -21916,13 +21916,13 @@ class Traductions$adulte$recharge$fr {
 	String get detteFamilleLigne => 'Frais dus par la famille';
 
 	/// fr: 'Votre famille doit {montant}. Aucun mois d'avance n'est possible pour le moment : vous pouvez régler seulement ces frais.'
-	String fraisDusPhrase({required Object montant}) => 'Votre famille doit ${montant}. Aucun mois d\'avance n\'est possible pour le moment : vous pouvez régler seulement ces frais.';
+	String fraisDusPhrase({required Object montant}) => 'Votre famille doit ${montant}. Aucun mois d\'avance n\'est possible pour le moment : vous pouvez régler seulement ces frais.';
 
 	/// fr: 'Régler les frais dus ({montant})'
 	String fraisDusRegler({required Object montant}) => 'Régler les frais dus (${montant})';
 
 	/// fr: 'Frais dus retenus : {montant}'
-	String fraisDusRetenus({required Object montant}) => 'Frais dus retenus : ${montant}';
+	String fraisDusRetenus({required Object montant}) => 'Frais dus retenus : ${montant}';
 
 	/// fr: 'Ne pas régler les frais dus'
 	String get fraisDusAnnuler => 'Ne pas régler les frais dus';
@@ -70876,9 +70876,9 @@ extension on Traductions {
 			'adulte.recharge.formules.trimestriel' => ({required Object montant}) => '${montant} pour 3 mois, payés d\'avance',
 			'adulte.recharge.formules.annuel' => ({required Object montant}) => '${montant} pour 12 mois, payés d\'avance',
 			'adulte.recharge.detteFamilleLigne' => 'Frais dus par la famille',
-			'adulte.recharge.fraisDusPhrase' => ({required Object montant}) => 'Votre famille doit ${montant}. Aucun mois d\'avance n\'est possible pour le moment : vous pouvez régler seulement ces frais.',
+			'adulte.recharge.fraisDusPhrase' => ({required Object montant}) => 'Votre famille doit ${montant}. Aucun mois d\'avance n\'est possible pour le moment : vous pouvez régler seulement ces frais.',
 			'adulte.recharge.fraisDusRegler' => ({required Object montant}) => 'Régler les frais dus (${montant})',
-			'adulte.recharge.fraisDusRetenus' => ({required Object montant}) => 'Frais dus retenus : ${montant}',
+			'adulte.recharge.fraisDusRetenus' => ({required Object montant}) => 'Frais dus retenus : ${montant}',
 			'adulte.recharge.fraisDusAnnuler' => 'Ne pas régler les frais dus',
 			'adulte.recharge.montantChangeTitre' => 'Le montant a changé',
 			'adulte.recharge.montantChangePhrase' => 'Une facture ou un mois a changé depuis votre vérification. Rien n\'a été payé. Vérifiez à nouveau avant de payer.',

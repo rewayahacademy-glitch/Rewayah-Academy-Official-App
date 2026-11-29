@@ -3,7 +3,10 @@
 --   2. une dette n'est rouverte qu'a hauteur de la part dette reellement remboursee (105 USD sur 100 + 15) ; un
 --      remboursement cible sur un profil ne rouvre rien ;
 --   3. contestation gagnee : seules les dettes rouvertes par CE litige sont resoldees ; deja repayee : trop-percu ;
---   4. la direction lit le trop-percu a rendre dans la fiche de paiement (`paiement.trop_percu`).
+--   4. la direction lit le trop-percu a rendre dans la fiche de paiement (`paiement.trop_percu`) ;
+--   5. (relecture Fable n° 2) remboursement cible : le trop-percu reste ; contestation : imputee d'abord sur le trop-percu
+--      (perdue : reste rendu ; gagnee : redevient a rendre) ; un ecart d'arrondi ne rouvre jamais une dette ; contestation
+--      gagnee sur une dette soldee par virement : entree de journal pour la direction.
 -- Les mois sont relatifs a l'horloge de la base. A rejouer sur une base NEUVE : fixtures inserees puis annulees.
 \o /dev/null
 BEGIN;
@@ -156,9 +159,10 @@ GRANT EXECUTE ON FUNCTION pg_temp.recap(text, text, jsonb), pg_temp.commande(tex
 -- ------------------------------------------------------------------
 INSERT INTO auth.users(id, email)
 SELECT pg_temp.id(x), 'fc-' || x || '@test.invalid'
-  FROM unnest(ARRAY['a1','b1','b2','b3','b4','b5','d1','d2','d3','d4','d5','11','12','13','14','15']) AS x;
+  FROM unnest(ARRAY['a1','b1','b2','b3','b4','b5','d1','d2','d3','d4','d5','11','12','13','14','15',
+                                   'b6','b7','b8','b9','ba','d6','d7','d8','d9','da','16','17','18','19','1a','1b','1c','1d']) AS x;
 INSERT INTO public.households(id, timezone)
-SELECT pg_temp.id(x), 'Europe/Paris' FROM unnest(ARRAY['f1','f2','f3','f4','f5']) AS x;
+SELECT pg_temp.id(x), 'Europe/Paris' FROM unnest(ARRAY['f1','f2','f3','f4','f5','f6','f7','f8','f9','fa']) AS x;
 INSERT INTO public.profiles(id, immutable_id, role, household_id, first_name, last_name, account_status, gender, created_at)
 SELECT pg_temp.id(x.id), x.mat, x.role::public.app_role,
        CASE WHEN x.foyer IS NULL THEN NULL ELSE pg_temp.id(x.foyer) END,
@@ -180,28 +184,53 @@ SELECT pg_temp.id(x.id), x.mat, x.role::public.app_role,
    ('12','FC-ELV-0012','student','f2','Bilal','male',50),
    ('13','FC-ELV-0013','student','f3','Nour','female',50),
    ('14','FC-ELV-0014','student','f4','Omar','male',50),
-   ('15','FC-ELV-0015','student','f5','Issa','male',50)) AS x(id, mat, role, foyer, prenom, genre, age);
+   ('15','FC-ELV-0015','student','f5','Issa','male',50),
+   ('b6','FC-ENS-0006','teacher',NULL,'Leila','female',100),
+   ('b7','FC-ENS-0007','teacher',NULL,'Zaynab','female',100),
+   ('b8','FC-ENS-0008','teacher',NULL,'Asma','female',100),
+   ('b9','FC-ENS-0009','teacher',NULL,'Khadija','female',100),
+   ('ba','FC-ENS-0010','teacher',NULL,'Ruqayya','female',100),
+   ('d6','FC-TUT-0006','guardian','f6','Aicha','female',90),
+   ('d7','FC-TUT-0007','guardian','f7','Rokia','female',90),
+   ('d8','FC-TUT-0008','guardian','f8','Salimata','female',90),
+   ('d9','FC-TUT-0009','guardian','f9','Djénaba','female',90),
+   ('da','FC-TUT-0010','guardian','fa','Kadiatou','female',90),
+   ('16','FC-ELV-0016','student','f6','Sara','female',50),
+   ('17','FC-ELV-0017','student','f7','Ilyes','male',50),
+   ('18','FC-ELV-0018','student','f8','Lina','female',50),
+   ('19','FC-ELV-0019','student','f9','Adam','male',50),
+   ('1a','FC-ELV-0020','student','fa','Yanis','male',50),
+   ('1b','FC-ELV-0021','student','fa','Inès','female',50),
+   ('1c','FC-ELV-0022','student','fa','Samy','male',50),
+   ('1d','FC-ELV-0023','student','fa','Maya','female',50)) AS x(id, mat, role, foyer, prenom, genre, age);
 UPDATE public.households h SET primary_guardian_id = pg_temp.id('d' || right(h.id::text, 1))
- WHERE h.id IN (SELECT pg_temp.id(n) FROM unnest(ARRAY['f1','f2','f3','f4','f5']) n);
+ WHERE h.id IN (SELECT pg_temp.id(n) FROM unnest(ARRAY['f1','f2','f3','f4','f5','f6','f7','f8','f9','fa']) n);
 INSERT INTO public.student_profiles(profile_id, student_type, interface_mode)
 SELECT pg_temp.id(x), 'minor'::public.student_type, 'standard'::public.interface_mode
-  FROM unnest(ARRAY['11','12','13','14','15']) AS x;
+  FROM unnest(ARRAY['11','12','13','14','15','16','17','18','19','1a','1b','1c','1d']) AS x;
 INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
  (pg_temp.id('c1'), pg_temp.id('b1'), 'enfant', 5, 'An-Nour FC', 1, 9, 'Europe/Paris'),
  (pg_temp.id('c2'), pg_temp.id('b2'), 'enfant', 5, 'Al-Fajr FC', 2, 9, 'Europe/Paris'),
  (pg_temp.id('c3'), pg_temp.id('b3'), 'enfant', 5, 'Al-Huda FC', 3, 9, 'Europe/Paris'),
  (pg_temp.id('c4'), pg_temp.id('b4'), 'enfant', 5, 'Ar-Rahma FC', 4, 9, 'Europe/Paris'),
- (pg_temp.id('c5'), pg_temp.id('b5'), 'enfant', 5, 'Az-Zahra FC', 5, 9, 'Europe/Paris');
+ (pg_temp.id('c5'), pg_temp.id('b5'), 'enfant', 5, 'Az-Zahra FC', 5, 9, 'Europe/Paris'),
+ (pg_temp.id('c6'), pg_temp.id('b6'), 'enfant', 5, 'Al-Amal FC', 1, 10, 'Europe/Paris'),
+ (pg_temp.id('c7'), pg_temp.id('b7'), 'enfant', 5, 'Al-Iman FC', 2, 10, 'Europe/Paris'),
+ (pg_temp.id('c8'), pg_temp.id('b8'), 'enfant', 5, 'An-Nasr FC', 3, 10, 'Europe/Paris'),
+ (pg_temp.id('c9'), pg_temp.id('b9'), 'enfant', 5, 'Al-Wafa FC', 4, 10, 'Europe/Paris'),
+ (pg_temp.id('ca'), pg_temp.id('ba'), 'enfant', 5, 'Al-Hikma FC', 5, 10, 'Europe/Paris');
 INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at)
 SELECT pg_temp.id(x.g), pg_temp.id(x.e), pg_temp.mois() - interval '20 days'
-  FROM (VALUES ('c1','11'),('c2','12'),('c3','13'),('c4','14'),('c5','15')) AS x(g, e);
+  FROM (VALUES ('c1','11'),('c2','12'),('c3','13'),('c4','14'),('c5','15'),('c6','16'),('c7','17'),('c8','18'),('c9','19'),
+             ('ca','1a'),('ca','1b'),('ca','1c'),('ca','1d')) AS x(g, e);
 INSERT INTO public.factures_mensuelles(profile_id, household_id, mois, politique_version, devise, rang_familial,
                                        lignes, total_mineur, statut, financee_le)
 SELECT pg_temp.id(x.e), pg_temp.id(x.f), pg_temp.mois(), (private.fac_politique_au(pg_temp.mois())).version, 'USD', 1,
        '[]'::jsonb, 0, 'financee', now()
-  FROM (VALUES ('11','f1'),('12','f2'),('13','f3'),('14','f4'),('15','f5')) AS x(e, f);
+  FROM (VALUES ('11','f1'),('12','f2'),('13','f3'),('14','f4'),('15','f5'),('16','f6'),('17','f7'),('18','f8'),('19','f9'),
+               ('1a','fa'),('1b','fa'),('1c','fa'),('1d','fa')) AS x(e, f);
 INSERT INTO public.dettes_famille(household_id, montant_mineur, devise, motif)
-SELECT pg_temp.id(f), 1000, 'USD', 'frais_contestation_perdue' FROM unnest(ARRAY['f1','f2','f3','f4','f5']) f;
+SELECT pg_temp.id(f), 1000, 'USD', 'frais_contestation_perdue' FROM unnest(ARRAY['f1','f2','f3','f4','f5','f9','fa']) f;
 
 CREATE FUNCTION pg_temp.un_mois(p_profil text) RETURNS jsonb LANGUAGE sql AS
   $$ SELECT jsonb_build_array(jsonb_build_object('profilId', pg_temp.id(p_profil), 'mineur', 5500, 'devise', 'USD', 'nbMois', 1)) $$;
@@ -329,6 +358,122 @@ SELECT pg_temp.vrai(current_setting('test.e4b') = 'litige_gagne'
   '3 : contestation gagnee apres un nouveau paiement : 10 USD de trop-percu sur la seconde commande, au journal, dette soldee une fois');
 
 -- ------------------------------------------------------------------
+-- 5. Relecture Fable n° 2
+-- ------------------------------------------------------------------
+CREATE FUNCTION pg_temp.tp(p_commande text) RETURNS bigint LANGUAGE sql AS
+  $$ SELECT dette_famille_trop_percu_mineur - dette_famille_trop_percu_rendu_mineur FROM public.commandes_recharge
+      WHERE id = p_commande::uuid $$;
+CREATE FUNCTION pg_temp.debit(p_profil text) RETURNS bigint LANGUAGE sql AS
+  $$ SELECT coalesce(sum(w.amount_minor), 0) FROM public.wallet_entries w
+      WHERE w.beneficiaire_id = pg_temp.id(p_profil) AND w.reference_type = 'refund' $$;
+GRANT EXECUTE ON FUNCTION pg_temp.tp(text), pg_temp.debit(text) TO authenticated, service_role;
+
+-- 5.1 Remboursement cible de 55 USD sur un enfant, commande qui porte 15 USD de trop-percu : le trop-percu reste.
+SELECT set_config('test.c6', pg_temp.payer('d6', 'f6', pg_temp.un_mois('16'), '00c601', 'pi_fc_6')::text, true);
+UPDATE public.commandes_recharge SET dette_famille_trop_percu_mineur = 1500 WHERE id = current_setting('test.c6')::uuid;
+SELECT set_config('test.e6', pg_temp.evtp('evt_fc_11', 'charge.refunded', 'pi_fc_6', 5500, '16'), true);
+SELECT pg_temp.vrai(current_setting('test.e6') = 'rembourse'
+  AND pg_temp.debit('16') = 5500
+  AND pg_temp.tp(current_setting('test.c6')) = 1500
+  AND (SELECT dette_famille_trop_percu_rendu_mineur = 0 FROM public.commandes_recharge WHERE id = current_setting('test.c6')::uuid),
+  '5 : remboursement cible de 55 USD sur un enfant : l''enfant est debite de 55, le trop-percu reste 15 USD a rendre');
+
+-- 5.2 Contestation sur une commande avec trop-percu : imputee d'abord sur le trop-percu ; perdue : reste rendu.
+SELECT set_config('test.c7', pg_temp.payer('d7', 'f7', pg_temp.un_mois('17'), '00c701', 'pi_fc_7')::text, true);
+UPDATE public.commandes_recharge SET dette_famille_trop_percu_mineur = 1500 WHERE id = current_setting('test.c7')::uuid;
+SELECT set_config('test.e7a', pg_temp.evt('evt_fc_12', 'charge.dispute.created', 'pi_fc_7', 5500, 'du_fc_7', 'needs_response'), true);
+SELECT pg_temp.vrai(current_setting('test.e7a') = 'litige_ouvert'
+  AND pg_temp.tp(current_setting('test.c7')) = 0
+  AND (SELECT trop_percu_mineur = 1500 FROM public.litiges_paiement WHERE id = 'du_fc_7')
+  AND pg_temp.debit('17') = 4000 AND pg_temp.ouvert('f7') = 0,
+  '5 : contestation de 55 USD, 15 USD de trop-percu : 15 imputes sur le trop-percu (memorises sur le litige), 40 sur l''enfant');
+SELECT set_config('test.e7b', pg_temp.evt('evt_fc_13', 'charge.dispute.closed', 'pi_fc_7', 5500, 'du_fc_7', 'lost'), true);
+SELECT pg_temp.vrai(current_setting('test.e7b') = 'litige_perdu' AND pg_temp.tp(current_setting('test.c7')) = 0
+  AND pg_temp.ouvert('f7') = 0,
+  '5 : contestation perdue : la part de trop-percu reste rendue, aucune dette rouverte');
+
+-- 5.3 Autre commande avec trop-percu, contestation gagnee : le trop-percu redevient a rendre.
+SELECT set_config('test.c8', pg_temp.payer('d8', 'f8', pg_temp.un_mois('18'), '00c801', 'pi_fc_8')::text, true);
+UPDATE public.commandes_recharge SET dette_famille_trop_percu_mineur = 1500 WHERE id = current_setting('test.c8')::uuid;
+SELECT set_config('test.e8a', pg_temp.evt('evt_fc_14', 'charge.dispute.created', 'pi_fc_8', 5500, 'du_fc_8', 'needs_response'), true);
+SELECT pg_temp.vrai(pg_temp.tp(current_setting('test.c8')) = 0 AND pg_temp.debit('18') = 4000,
+  '5 : F8, contestation ouverte : 15 sur le trop-percu, 40 sur l''enfant');
+SELECT set_config('test.e8b', pg_temp.evt('evt_fc_15', 'charge.dispute.closed', 'pi_fc_8', 5500, 'du_fc_8', 'won'), true);
+SELECT pg_temp.vrai(current_setting('test.e8b') = 'litige_gagne' AND pg_temp.tp(current_setting('test.c8')) = 1500
+  AND pg_temp.credits(current_setting('test.c8')) = 5500 + 4000 AND pg_temp.ouvert('f8') = 0,
+  '5 : contestation gagnee : le trop-percu (15 USD) redevient a rendre, les 40 USD rendus a l''enfant lui reviennent');
+
+-- 5.4 Quatre allocations dont les arrondis laissent des cents : jamais de dette rouverte pour un ecart d'arrondi.
+SELECT pg_temp.qui(pg_temp.id('da'), 'guardian', pg_temp.id('fa'));
+SELECT set_config('test.lignes_fa', jsonb_build_array(pg_temp.choix('1a', 1), pg_temp.choix('1b', 1), pg_temp.choix('1c', 1), pg_temp.choix('1d', 1))::text, true);
+SELECT set_config('test.cfa', pg_temp.payer('da', 'fa', current_setting('test.lignes_fa')::jsonb, '00ca01', 'pi_fc_a')::text, true);
+SELECT set_config('test.alloc_fa', (SELECT sum(montant_mineur) FROM public.commandes_recharge_allocations
+                                     WHERE commande_id = current_setting('test.cfa')::uuid)::text, true);
+SELECT pg_temp.vrai((SELECT dette_famille_mineur = 1000 FROM public.commandes_recharge WHERE id = current_setting('test.cfa')::uuid)
+  AND pg_temp.ouvert('fa') = 0 AND current_setting('test.alloc_fa')::bigint > 0,
+  '5 : quatre allocations et 10 USD de dette soldee par la meme commande');
+-- Un remboursement cible a deja vide le dernier enfant (le dernier cap de l'arrondi) ; on cherche (par essais annules un
+-- a un) le reste du dernier enfant et l'ecart au total pour lesquels l'arrondi perd des cents.
+CREATE FUNCTION pg_temp.cherche_arrondi(p_commande uuid) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE
+  v_total bigint; v_dernier bigint; v_reste bigint; k int; v text; v_rendu bigint;
+BEGIN
+  SELECT sum(montant_mineur) INTO v_total FROM public.commandes_recharge_allocations WHERE commande_id = p_commande;
+  SELECT montant_mineur INTO v_dernier FROM public.commandes_recharge_allocations
+   WHERE commande_id = p_commande ORDER BY rang DESC LIMIT 1;
+  FOR v_reste IN 100..3000 BY 50 LOOP
+    FOR k IN 1..6 LOOP
+      BEGIN
+        v := pg_temp.evtp('evt_fc_essai_a', 'charge.refunded', 'pi_fc_a', v_dernier - v_reste, '1d');
+        v := pg_temp.evt('evt_fc_essai_b', 'charge.refunded', 'pi_fc_a', v_total - k, NULL, NULL);
+        SELECT coalesce(sum(w.amount_minor), 0) INTO v_rendu FROM public.wallet_entries w
+         WHERE w.reference_id = p_commande AND w.reference_type = 'refund';
+        IF v_rendu < v_total - k THEN
+          RAISE EXCEPTION 'trouve' USING ERRCODE = 'XX777';
+        END IF;
+        RAISE EXCEPTION 'suivant' USING ERRCODE = 'XX778';
+      EXCEPTION WHEN SQLSTATE 'XX777' THEN
+        RETURN (v_dernier - v_reste) || ',' || (v_total - k);
+      WHEN SQLSTATE 'XX778' THEN
+        NULL;
+      END;
+    END LOOP;
+  END LOOP;
+  RETURN NULL;
+END $$;
+GRANT EXECUTE ON FUNCTION pg_temp.cherche_arrondi(uuid) TO authenticated, service_role;
+SELECT set_config('test.essai_fa', coalesce(pg_temp.cherche_arrondi(current_setting('test.cfa')::uuid), ''), true);
+SELECT pg_temp.vrai(current_setting('test.essai_fa') <> '', '5 : un couple (remboursement cible, cumul) existe dont les arrondis perdent des cents');
+SELECT set_config('test.cumul_fa', split_part(current_setting('test.essai_fa'), ',', 2), true);
+SELECT set_config('test.efa0', pg_temp.evtp('evt_fc_15b', 'charge.refunded', 'pi_fc_a', split_part(current_setting('test.essai_fa'), ',', 1)::bigint, '1d'), true);
+SELECT pg_temp.vrai(current_setting('test.efa0') = 'rembourse' AND pg_temp.debit('1d') > 0,
+  '5 : un remboursement cible a deja vide en grande partie le dernier enfant');
+SELECT set_config('test.efa', pg_temp.evt('evt_fc_16', 'charge.refunded', 'pi_fc_a', current_setting('test.cumul_fa')::bigint, NULL, NULL), true);
+SELECT pg_temp.vrai(pg_temp.rendus(current_setting('test.cfa')) > 0
+  AND pg_temp.rendus(current_setting('test.cfa')) < current_setting('test.cumul_fa')::bigint
+  AND private.fac_reste_remboursable(current_setting('test.cfa')::uuid) > 0
+  AND pg_temp.ouvert('fa') = 0
+  AND (SELECT count(*) = 0 FROM public.dettes_famille WHERE household_id = pg_temp.id('fa') AND rouvre_commande IS NOT NULL),
+  '5 : remboursement dont les arrondis perdent des cents : il reste des cents remboursables, aucune dette rouverte');
+
+-- 5.5 Contestation gagnee alors que la dette rouverte a ete soldee par la direction (virement) : journal dedie.
+SELECT set_config('test.c9', pg_temp.payer('d9', 'f9', pg_temp.un_mois('19'), '00c901', 'pi_fc_9')::text, true);
+SELECT set_config('test.e9a', pg_temp.evt('evt_fc_17', 'charge.dispute.created', 'pi_fc_9', 6500, 'du_fc_9', 'needs_response'), true);
+SELECT pg_temp.vrai(pg_temp.ouvert('f9') = 1000, '5 : F9, contestation de 65 USD : 10 USD de dette rouverts');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.qui(pg_temp.id('a1'), 'admin', NULL);
+SELECT public.regler_dette_famille((SELECT id FROM public.dettes_famille WHERE household_id = pg_temp.id('f9') AND reglee_le IS NULL),
+                                   'virement recu de la famille');
+RESET ROLE;
+SELECT pg_temp.vrai(pg_temp.ouvert('f9') = 0, '5 : la direction solde la dette rouverte (virement)');
+SELECT set_config('test.e9b', pg_temp.evt('evt_fc_18', 'charge.dispute.closed', 'pi_fc_9', 6500, 'du_fc_9', 'won'), true);
+SELECT pg_temp.vrai(current_setting('test.e9b') = 'litige_gagne' AND pg_temp.ouvert('f9') = 0
+  AND (SELECT count(*) = 1 FROM public.audit_logs a WHERE a.action = 'dette_famille_virement_a_rembourser'
+         AND a.row_id = current_setting('test.c9')
+         AND (a.payload ->> 'a_rembourser_mineur')::bigint = 1000),
+  '5 : contestation gagnee sur une dette soldee par virement : entree de journal « dette_famille_virement_a_rembourser » (10 USD)');
+
+-- ------------------------------------------------------------------
 -- 4. Les droits
 -- ------------------------------------------------------------------
 SELECT pg_temp.vrai(NOT has_function_privilege('authenticated', 'private.dette_famille_rouvrir_part(uuid, bigint, text, text)', 'EXECUTE')
@@ -341,8 +486,8 @@ SELECT pg_temp.qui(pg_temp.id('d1'), 'guardian', pg_temp.id('f1'));
 SELECT pg_temp.refus($q$SELECT public.fiche_eleve_direction(pg_temp.id('11'))$q$, '42501', '4 : un tuteur ne lit pas la fiche de la direction');
 RESET ROLE;
 
-SELECT pg_temp.vrai(coalesce(nullif(current_setting('test.n', true), ''), '0')::int >= 20,
-  'au moins 20 controles ont passe (21 avec celui-ci)');
+SELECT pg_temp.vrai(coalesce(nullif(current_setting('test.n', true), ''), '0')::int >= 30,
+  'au moins 30 controles ont passe');
 \o
 SELECT 'PAIEMENT-SUITE : scenarios verts' AS resultat;
 ROLLBACK;

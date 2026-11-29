@@ -12476,9 +12476,9 @@
         "annuel": "{montant} pour 12 mois, payés d'avance"
       },
       "detteFamilleLigne": "Frais dus par la famille",
-      "fraisDusPhrase": "Votre famille doit {montant}. Aucun mois d'avance n'est possible pour le moment : vous pouvez régler seulement ces frais.",
+      "fraisDusPhrase": "Votre famille doit {montant}. Aucun mois d'avance n'est possible pour le moment : vous pouvez régler seulement ces frais.",
       "fraisDusRegler": "Régler les frais dus ({montant})",
-      "fraisDusRetenus": "Frais dus retenus : {montant}",
+      "fraisDusRetenus": "Frais dus retenus : {montant}",
       "fraisDusAnnuler": "Ne pas régler les frais dus",
       "montantChangeTitre": "Le montant a changé",
       "montantChangePhrase": "Une facture ou un mois a changé depuis votre vérification. Rien n'a été payé. Vérifiez à nouveau avant de payer.",

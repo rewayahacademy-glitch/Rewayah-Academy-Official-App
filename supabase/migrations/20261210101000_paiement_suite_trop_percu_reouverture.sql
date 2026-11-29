@@ -12,7 +12,12 @@
 -- 3. Contestation gagnee : seules les dettes rouvertes par CE litige sont resoldees ; si la famille a deja repaye la
 --    dette entre-temps (autre commande), le montant devient un trop-percu de cette autre commande, jamais perdu.
 -- 4. La direction voit le trop-percu a rendre : `fiche_eleve_direction` rend `paiement.trop_percu` (somme, pour le foyer,
---    de ce qui reste a rendre).
+--    de ce qui reste a rendre, dans la devise qui en porte le plus).
+-- 5. (Relecture Fable n° 2, 29/11) Un remboursement CIBLE sur un profil ne consomme jamais le trop-percu. Une contestation
+--    s'impute d'abord sur le trop-percu (meme ordre que le remboursement) et memorise cette part sur le litige ; gagnee, la
+--    part redevient a rendre. La dette n'est rouverte que si plus rien n'est remboursable sur les allocations (jamais
+--    par soustraction : un ecart d'un ou deux cents d'arrondi ne rouvre rien). Contestation gagnee alors que la dette
+--    rouverte a ete soldee par la direction (virement) : une entree de journal dediee pour la direction.
 --
 -- Remplace, sans les supprimer, `dette_famille_rouvrir(uuid,text)` et `dette_famille_resolder(uuid)` de 20261210100000
 -- (plus appelees ; aucune suppression de fonction).
@@ -64,6 +69,10 @@ ALTER TABLE public.commandes_recharge
     CHECK (dette_famille_trop_percu_rendu_mineur >= 0),
   ADD COLUMN IF NOT EXISTS dette_famille_rembourse_mineur bigint NOT NULL DEFAULT 0
     CHECK (dette_famille_rembourse_mineur >= 0);
+ALTER TABLE public.litiges_paiement
+  ADD COLUMN IF NOT EXISTS trop_percu_mineur bigint NOT NULL DEFAULT 0 CHECK (trop_percu_mineur >= 0);
+COMMENT ON COLUMN public.litiges_paiement.trop_percu_mineur IS
+  'PAIEMENT-SUITE : la part de la contestation imputee sur le trop-percu de la commande (redevient a rendre si le litige est gagne).';
 ALTER TABLE public.dettes_famille
   ADD COLUMN IF NOT EXISTS rouvre_commande uuid REFERENCES public.commandes_recharge(id),
   ADD COLUMN IF NOT EXISTS rouvre_motif text,
@@ -96,6 +105,25 @@ $check$;
 -- ---------------------------------------------------------------------------
 -- 2. Rouvrir a hauteur de la part dette remboursee ; resolder les seules dettes de CE litige.
 -- ---------------------------------------------------------------------------
+-- Ce qui reste remboursable sur les allocations de la commande (meme calcul que `fac_rendre_commande`).
+CREATE OR REPLACE FUNCTION private.fac_reste_remboursable(p_commande uuid)
+RETURNS bigint
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT coalesce(sum(x.reste), 0)::bigint
+    FROM (SELECT a.montant_mineur - coalesce((SELECT sum(w.amount_minor) FROM public.wallet_entries w
+                                               WHERE w.refund_of_entry_id = a.entry_id
+                                                 AND w.reference_type = 'refund'), 0) AS reste
+            FROM public.commandes_recharge_allocations a
+           WHERE a.commande_id = p_commande AND a.entry_id IS NOT NULL) x
+   WHERE x.reste > 0;
+$function$;
+ALTER FUNCTION private.fac_reste_remboursable(uuid) OWNER TO postgres;
+REVOKE ALL ON FUNCTION private.fac_reste_remboursable(uuid) FROM PUBLIC, anon, authenticated, service_role, agent_ro;
+
 CREATE OR REPLACE FUNCTION private.dette_famille_rouvrir_part(
   p_commande uuid, p_montant bigint, p_motif text, p_litige text)
 RETURNS bigint
@@ -157,7 +185,14 @@ BEGIN
     ELSE
       -- La famille a deja repaye entre-temps : ce qu'elle a paye en double est un trop-percu de l'autre commande.
       UPDATE public.dettes_famille SET rouvre_annulee = true WHERE id = r.id;
-      IF r.reglee_par_commande IS NOT NULL AND r.reglee_par_commande <> p_commande THEN
+      IF r.reglee_par_commande IS NULL THEN
+        -- Soldee par la direction (virement, `regler_dette_famille`) : la famille a paye pour rien, la direction le lit.
+        PERFORM public.log_sensitive_access('dette_famille_virement_a_rembourser', 'commandes_recharge', p_commande::text,
+          pg_catalog.jsonb_build_object('household_id', r.household_id, 'dette_id', r.id,
+                                        'a_rembourser_mineur', r.montant_mineur, 'devise', r.devise,
+                                        'cause', 'contestation_gagnee', 'litige', p_litige,
+                                        'reglee_par', r.reglee_par, 'regle_motif', r.regle_motif));
+      ELSIF r.reglee_par_commande <> p_commande THEN
         UPDATE public.commandes_recharge
            SET dette_famille_trop_percu_mineur = dette_famille_trop_percu_mineur + r.montant_mineur
          WHERE id = r.reglee_par_commande;
@@ -205,7 +240,10 @@ $b$    -- PAIEMENT-SUITE : le cumul deja impute compte aussi le trop-percu rendu
     ELSE
       v_delta := p_montant - v_deja;
       -- 1. le trop-percu d'abord (il ne debite jamais les enfants) ; 2. les allocations ; 3. la dette.
-      v_tp := LEAST(v_delta, GREATEST(v_c.dette_famille_trop_percu_mineur - v_c.dette_famille_trop_percu_rendu_mineur, 0));
+      -- Un remboursement cible sur un profil ne consomme jamais le trop-percu (il rend ce qui a ete verse a cet enfant).
+      IF p_profil IS NULL THEN
+        v_tp := LEAST(v_delta, GREATEST(v_c.dette_famille_trop_percu_mineur - v_c.dette_famille_trop_percu_rendu_mineur, 0));
+      END IF;
       IF v_tp > 0 THEN
         UPDATE public.commandes_recharge
            SET dette_famille_trop_percu_rendu_mineur = dette_famille_trop_percu_rendu_mineur + v_tp
@@ -216,8 +254,9 @@ $b$    -- PAIEMENT-SUITE : le cumul deja impute compte aussi le trop-percu rendu
       v_rendu := private.fac_rendre_commande(v_c.id, v_delta - v_tp, 'remboursement', NULL,
                                              p_evenement, p_profil);
       v_exces := v_delta - v_tp - v_rendu;
-      -- Seul ce qui depasse les allocations touche la dette ; un remboursement cible sur un profil n'y touche pas.
-      IF v_exces > 0 AND p_profil IS NULL THEN
+      -- Seul ce qui depasse les allocations touche la dette : elle n'est rouverte que si plus rien n'est remboursable
+      -- sur les allocations (jamais pour un ecart d'arrondi) ; un remboursement cible sur un profil n'y touche pas.
+      IF v_exces > 0 AND p_profil IS NULL AND private.fac_reste_remboursable(v_c.id) = 0 THEN
         v_dr := private.dette_famille_rouvrir_part(v_c.id, v_exces, 'remboursement', NULL);
         IF v_dr > 0 THEN
           UPDATE public.commandes_recharge
@@ -236,15 +275,33 @@ SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,t
 $a$v_issue := CASE WHEN v_rendu < p_montant - v_deja THEN 'rembourse_plafonne' ELSE 'rembourse' END;$a$,
 $b$v_issue := CASE WHEN v_rendu + v_tp + v_dr < v_delta THEN 'rembourse_plafonne' ELSE 'rembourse' END;$b$);
 SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)'::regprocedure,
+$a$      v_rendu := private.fac_rendre_commande(v_c.id, coalesce(p_montant, 0), 'litige', p_litige,
+                                             p_evenement, NULL);
+$a$,
+$b$      -- PAIEMENT-SUITE : la contestation s'impute d'abord sur le trop-percu (comme un remboursement), puis sur les
+      -- allocations ; la part de trop-percu est memorisee sur le litige (gagne : elle redevient a rendre).
+      v_tp := LEAST(coalesce(p_montant, 0),
+                    GREATEST(v_c.dette_famille_trop_percu_mineur - v_c.dette_famille_trop_percu_rendu_mineur, 0));
+      IF v_tp > 0 THEN
+        UPDATE public.commandes_recharge
+           SET dette_famille_trop_percu_rendu_mineur = dette_famille_trop_percu_rendu_mineur + v_tp
+         WHERE id = v_c.id;
+        UPDATE public.litiges_paiement SET trop_percu_mineur = v_tp WHERE id = p_litige;
+        PERFORM public.log_sensitive_access('dette_famille_trop_percu_rendu', 'commandes_recharge', v_c.id::text,
+          pg_catalog.jsonb_build_object('montant_mineur', v_tp, 'litige', p_litige));
+      END IF;
+      v_rendu := private.fac_rendre_commande(v_c.id, coalesce(p_montant, 0) - v_tp, 'litige', p_litige,
+                                             p_evenement, NULL);
+$b$);
+SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)'::regprocedure,
 $a$      IF coalesce(p_montant, 0) > v_rendu THEN
         PERFORM private.dette_famille_rouvrir(v_c.id, 'litige');
       END IF;
 $a$,
 $b$      -- PAIEMENT-SUITE : seule la part qui depasse les allocations et le trop-percu est une dette perdue ; elle est
       -- rouverte avec le litige en memoire.
-      v_exces := coalesce(p_montant, 0) - v_rendu
-                 - GREATEST(v_c.dette_famille_trop_percu_mineur - v_c.dette_famille_trop_percu_rendu_mineur, 0);
-      IF v_exces > 0 THEN
+      v_exces := coalesce(p_montant, 0) - v_tp - v_rendu;
+      IF v_exces > 0 AND private.fac_reste_remboursable(v_c.id) = 0 THEN
         PERFORM private.dette_famille_rouvrir_part(v_c.id, v_exces, 'litige', p_litige);
       END IF;
 $b$);
@@ -252,6 +309,14 @@ SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,t
 $a$      PERFORM private.dette_famille_resolder(v_c.id);
 $a$,
 $b$      PERFORM private.dette_famille_resolder_litige(v_c.id, v_l.id);
+      -- La part de la contestation imputee sur le trop-percu redevient a rendre.
+      IF v_l.trop_percu_mineur > 0 THEN
+        UPDATE public.commandes_recharge
+           SET dette_famille_trop_percu_rendu_mineur = GREATEST(dette_famille_trop_percu_rendu_mineur - v_l.trop_percu_mineur, 0)
+         WHERE id = v_c.id;
+        PERFORM public.log_sensitive_access('dette_famille_trop_percu_rouvert', 'commandes_recharge', v_c.id::text,
+          pg_catalog.jsonb_build_object('montant_mineur', v_l.trop_percu_mineur, 'litige', v_l.id));
+      END IF;
 $b$);
 
 -- ---------------------------------------------------------------------------
@@ -259,13 +324,15 @@ $b$);
 -- ---------------------------------------------------------------------------
 SELECT pg_temp.remplacer('public.fiche_eleve_direction(uuid)'::regprocedure,
 $a$      'remise', (SELECT pg_catalog.jsonb_build_object($a$,
-$b$      'trop_percu', (SELECT pg_catalog.jsonb_build_object(
-                        'mineur', sum(c.dette_famille_trop_percu_mineur - c.dette_famille_trop_percu_rendu_mineur),
-                        'devise', min(c.devise))
-                       FROM public.commandes_recharge c
-                      WHERE c.household_id = v_p.household_id AND c.etat = 'completed'
-                        AND c.dette_famille_trop_percu_mineur > c.dette_famille_trop_percu_rendu_mineur
-                      HAVING sum(c.dette_famille_trop_percu_mineur - c.dette_famille_trop_percu_rendu_mineur) > 0),
+$b$      'trop_percu', (SELECT pg_catalog.jsonb_build_object('mineur', t.mineur, 'devise', t.devise)
+                       FROM (SELECT c.devise,
+                                    sum(c.dette_famille_trop_percu_mineur - c.dette_famille_trop_percu_rendu_mineur) AS mineur
+                               FROM public.commandes_recharge c
+                              WHERE c.household_id = v_p.household_id AND c.etat = 'completed'
+                                AND c.dette_famille_trop_percu_mineur > c.dette_famille_trop_percu_rendu_mineur
+                              GROUP BY c.devise
+                             HAVING sum(c.dette_famille_trop_percu_mineur - c.dette_famille_trop_percu_rendu_mineur) > 0
+                              ORDER BY 2 DESC, c.devise LIMIT 1) t),
       'remise', (SELECT pg_catalog.jsonb_build_object($b$);
 
 -- ---------------------------------------------------------------------------
@@ -282,12 +349,19 @@ BEGIN
      OR pg_catalog.strpos(pg_catalog.pg_get_functiondef(
        'public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)'::regprocedure),
        'dette_famille_rouvrir(') > 0
+     OR pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)'::regprocedure),
+       'fac_reste_remboursable') = 0
+     OR pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)'::regprocedure),
+       'dette_famille_trop_percu_rouvert') = 0
      OR pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.fiche_eleve_direction(uuid)'::regprocedure),
        'trop_percu') = 0 THEN
     RAISE EXCEPTION 'PAIEMENT-SUITE : un remplacement de texte manque';
   END IF;
   IF pg_catalog.has_function_privilege('authenticated', 'private.dette_famille_rouvrir_part(uuid,bigint,text,text)'::regprocedure, 'EXECUTE')
      OR pg_catalog.has_function_privilege('authenticated', 'private.dette_famille_resolder_litige(uuid,text)'::regprocedure, 'EXECUTE')
+     OR pg_catalog.has_function_privilege('authenticated', 'private.fac_reste_remboursable(uuid)'::regprocedure, 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'private.dette_famille_rouvrir_part(uuid,bigint,text,text)'::regprocedure, 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'public.fiche_eleve_direction(uuid)'::regprocedure, 'EXECUTE')
      OR pg_catalog.has_function_privilege('authenticated', 'public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)'::regprocedure, 'EXECUTE') THEN
