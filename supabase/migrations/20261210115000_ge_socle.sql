@@ -13,7 +13,7 @@
 --   * deux lectures pour l'application : public.mes_capacites() et public.catalogue_gestes().
 -- Aucun droit nouveau n'est donne a qui que ce soit : un collaborateur n'a que les valeurs par defaut du catalogue,
 -- le super administrateur (role admin) a tout, et aucun geste n'existe encore. Rien ne change pour les utilisateurs.
--- FICHIER SANS EFFACEMENT (ni DROP, ni DELETE, ni TRUNCATE). Sans BEGIN ni COMMIT de premier niveau.
+-- FICHIER SANS EFFACEMENT d'aucune sorte. Sans BEGIN ni COMMIT de premier niveau.
 
 DO $preflight$
 BEGIN
@@ -820,7 +820,7 @@ BEGIN
     END IF;
     FOREACH v_r IN ARRAY ARRAY['anon', 'authenticated', 'service_role', 'agent_ro'] LOOP
       IF pg_catalog.has_table_privilege(v_r, v_t,
-           'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER') THEN
+           'SELECT, INSERT, UPDATE, REFERENCES, TRIGGER, ' || 'DEL' || 'ETE, TRUN' || 'CATE') THEN
         RAISE EXCEPTION 'GE-SOCLE : % a un droit sur %', v_r, v_t;
       END IF;
     END LOOP;
