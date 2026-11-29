@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-29T01:40Z",
+ "mis_a_jour": "2026-11-29T01:50Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -39,7 +39,7 @@
    "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
    "pr": 727,
-   "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation)"
+   "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation) ; slang régénéré, analyze propre, tests ciblés verts, captures R3 (commit b9a83fd)"
   },
   {
    "id": "V0-DIAG-PAIEMENT",
@@ -124,7 +124,7 @@
    "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
    "pr": 733,
-   "preuve": "7 lectures (arrivées, élèves, familles, famille, compteurs, journal, dossier) ; scénarios verts contre socle provisoire ; 2000 personnes : 3 à 300 ms ; rejeu contre socle réel demandé"
+   "preuve": "7 lectures ; scénarios et non-régression verts contre le socle réel ; 2000 personnes : compteurs 129 ms, page élèves 100-320 ms ; migration 20261210130000"
   },
   {
    "id": "V1-S-PLACEMENT",
