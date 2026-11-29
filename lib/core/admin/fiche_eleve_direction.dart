@@ -12,6 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../finance/montant.dart';
+
 /// Le tuteur dont depend un eleve.
 @immutable
 class TuteurFiche {
@@ -370,6 +372,7 @@ class PaiementFiche {
     required this.dejaPaye,
     this.facture,
     this.remise,
+    this.tropPercu,
   });
 
   /// Lit le bloc `paiement` ; nul quand le serveur ne le rend pas (serveur
@@ -405,8 +408,20 @@ class PaiementFiche {
       dejaPaye: json['deja_paye'] == true,
       facture: facture,
       remise: remise,
+      tropPercu: _tropPercu(json['trop_percu']),
     );
   }
+
+  /// Le trop-percu a rendre a la famille (somme lue du serveur), ou `null`.
+  static Montant? _tropPercu(Object? v) {
+    if (v is! Map || v['mineur'] is! num) return null;
+    final int mineur = (v['mineur'] as num).toInt();
+    final String? devise = _texte(v['devise']);
+    return mineur > 0 && devise != null ? Montant(mineur, devise) : null;
+  }
+
+  /// Ce que la famille a paye en trop et qu'il reste a lui rendre, ou `null`.
+  final Montant? tropPercu;
 
   /// L'etat, deduit par le serveur.
   final EtatPaiementEleve etat;

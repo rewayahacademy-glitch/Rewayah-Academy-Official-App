@@ -2062,14 +2062,15 @@
     "dette": {
       "titre": "Household debt: {montant}",
       "ligne": "{montant}: {motif}, on {date}.",
-      "blocage": "Until it is settled, you cannot add a student profile, request a new class or pay in advance. Classes already paid for are not affected. Contact the management to settle it.",
+      "blocage": "Until it is settled, you cannot add a student profile or request a new class. You settle it from the payment page, on its own or with your next months. Classes already paid for are not affected.",
       "motifs": {
         "fraisContestation": "fees from a lost bank dispute",
+        "paiementRembourse": "a payment that was refunded or disputed, to be paid again",
         "autre": "household debt"
       },
       "sansDonnees": "The debt of your household could not be loaded",
       "indisponibleTitre": "The household debt could not be loaded",
-      "achatBloque": "Purchase blocked: a household debt is still to be settled (it is detailed in the Household). Until it is settled, you cannot add a student profile, request a new class or pay in advance. Contact the management."
+      "achatBloque": "Purchase blocked: a household debt is still to be settled (it is detailed in the Household). Until it is settled, you cannot add a student profile, request a new class. Settle it from the payment page, on its own or with your next months."
     },
     "titre": "Household",
     "ajouterProfil": "Add a student profile",
@@ -7205,6 +7206,7 @@
         "premierPasEncore": "Not yet",
         "facture": "Latest invoice",
         "facAPayer": "{montant} for {mois}, to pay",
+        "tropPercu": "Overpayment to return",
         "facPayee": "{montant} for {mois}, paid",
         "remise": "Discount in force",
         "prixSpecial": "Special price",
@@ -12486,6 +12488,10 @@
         "annuel": "{montant} for 12 months, paid in advance"
       },
       "detteFamilleLigne": "Fees owed by the family",
+      "fraisDusPhrase": "Your family owes {montant}. No month can be paid in advance for now: you can settle only these fees.",
+      "fraisDusRegler": "Settle the fees owed ({montant})",
+      "fraisDusRetenus": "Fees owed selected: {montant}",
+      "fraisDusAnnuler": "Do not settle the fees owed",
       "montantChangeTitre": "The amount has changed",
       "montantChangePhrase": "An invoice or a month changed since you checked. Nothing was paid. Check again before paying.",
       "montantChangeAction": "Check again",
