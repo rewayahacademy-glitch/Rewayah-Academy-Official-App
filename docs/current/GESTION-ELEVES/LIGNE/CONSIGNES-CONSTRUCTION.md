@@ -52,4 +52,6 @@
     ligne » (le hors-ligne a son bandeau) ; écrire « … n’a pas pu être lu. Réessayez. » Et `test/core/i18n/elision_test.dart` :
     jamais « de » ou « que » devant un paramètre de nom ({nom}, {prenom}). Paramètres arabes cernés par U+2068 et U+2069.
     Et `test/features/tb_recette/synchronisation_test.dart` : un succès ne dit jamais « enregistré », « sauvegardé », « حُفظ » ; il
-    dit le résultat. Et `test/accessibilite/admin_ad11_test.dart` : aucun libellé coupé à 200 %.
+    dit le résultat. Et `test/accessibilite/admin_ad11_test.dart` : aucun libellé coupé à 200 %. Et
+    `test/tool/garde_fous_test.dart` : `dart run tool/verifier_revue.dart --detail` sur TOUTES les règles (pas seulement les cinq
+    de la CI) ne doit rien ajouter au-dessus du socle (ex. `plein-multiple` : un seul bouton plein par écran ou feuille).
