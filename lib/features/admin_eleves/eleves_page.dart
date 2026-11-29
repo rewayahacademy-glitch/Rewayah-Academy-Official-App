@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/service_groupes.dart';
 import '../../core/domain/enums.dart';
+import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
@@ -209,6 +210,14 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   );
   Timer? _attente;
 
+  /// La derniere liste lue : elle reste affichee pendant qu'une recherche ou un
+  /// filtre recharge (le champ de recherche n'est jamais detruit).
+  final DerniereLecture<PageCurseur<LigneEleve>> _lecture =
+      DerniereLecture<PageCurseur<LigneEleve>>();
+
+  /// Le champ de recherche garde son etat et son focus, ou qu'il soit pose.
+  final GlobalKey _cleChampRecherche = GlobalKey();
+
   // La suite par curseur de la requete en cours.
   RequeteEleves? _suiteDe;
   List<LigneEleve> _suite = <LigneEleve>[];
@@ -234,7 +243,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
 
   void _chercher(String texte) {
     _attente?.cancel();
-    _attente = Timer(AppMouvement.delaiFrappe, () {
+    _attente = Timer(AppMouvement.delaiRecherche, () {
       final String q = texte.trim();
       final String applique = q.length >= 2 ? q : '';
       if (mounted && applique != _recherche) {
@@ -380,9 +389,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       _suiteEnCours = false;
       _suiteEchec = false;
     }
-    final AsyncValue<PageCurseur<LigneEleve>> premiere = ref.watch(
-      elevesPremierePageProvider(requete),
+    final AsyncValue<PageCurseur<LigneEleve>> premiere = _lecture.lire(
+      ref.watch(elevesPremierePageProvider(requete)),
     );
+    final Widget barre = BarreRechargement(actif: _lecture.recharge);
     final bool bureau = DataCollection.enTableau(context);
     final Widget menus = _menus();
     final Widget bloc = BlocAsynchrone<PageCurseur<LigneEleve>>(
@@ -416,8 +426,16 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       // barre de defilement par ecran.
       defilante: _parFamille,
       child: _parFamille
-          ? bloc
-          : ColonneCorps(children: <Widget>[Expanded(child: bloc)]),
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[barre, bloc],
+            )
+          : ColonneCorps(
+              children: <Widget>[
+                barre,
+                Expanded(child: bloc),
+              ],
+            ),
     );
   }
 
@@ -513,18 +531,21 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     onPress: () => setState(() => _parFamille = !_parFamille),
   );
 
-  Widget _champRecherche() => ChampRecherche(
-    cleChamp: const ValueKey<String>('eleves-recherche'),
-    cleEffacer: const ValueKey<String>('eleves-recherche-effacer'),
-    controleur: _saisie,
-    libelle: t.ge.eleves.recherche,
-    aide: t.ge.eleves.rechercheAide,
-    onChange: _chercher,
-    onValider: (String s) {
-      _attente?.cancel();
-      final String q = s.trim();
-      setState(() => _recherche = q.length >= 2 ? q : '');
-    },
+  Widget _champRecherche() => KeyedSubtree(
+    key: _cleChampRecherche,
+    child: ChampRecherche(
+      cleChamp: const ValueKey<String>('eleves-recherche'),
+      cleEffacer: const ValueKey<String>('eleves-recherche-effacer'),
+      controleur: _saisie,
+      libelle: t.ge.eleves.recherche,
+      aide: t.ge.eleves.rechercheAide,
+      onChange: _chercher,
+      onValider: (String s) {
+        _attente?.cancel();
+        final String q = s.trim();
+        setState(() => _recherche = q.length >= 2 ? q : '');
+      },
+    ),
   );
 
   Widget _commandes(RequeteEleves requete, bool bureau, Widget menus) {
@@ -590,7 +611,11 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     bool bureau,
     Widget menus,
   ) {
-    _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
+    // Pendant le rechargement, la page affichee est celle d'avant : son curseur
+    // n'est pas celui de la nouvelle requete.
+    if (!_lecture.recharge) {
+      _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
+    }
     final List<LigneEleve> lignes = <LigneEleve>[...page.lignes, ..._suite];
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -803,12 +828,12 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       role: RoleColonne.aPart,
       flex: 3,
       texte: (LigneEleve e) => <String>[
-        libellePhase(e.phase),
+        if (_EtatLigne.direPhase(e, classeColonne: true)) libellePhase(e.phase),
         ...e.signaux.map(libelleSignal),
         if (noms.containsKey(e.id)) t.nomsDoubles.verif.pastille,
       ].join(', '),
       rendu: (BuildContext _, LigneEleve e) =>
-          _EtatLigne(eleve: e, nom: noms[e.id]),
+          _EtatLigne(eleve: e, nom: noms[e.id], classeColonne: true),
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.entree,
@@ -899,7 +924,23 @@ class _GrilleFamilles extends StatelessWidget {
 /// la phase « En classe » ; sinon la phase est dite, une seule fois. Un
 /// signal qui reprend le mot de la phase n'est pas redit.
 class _EtatLigne extends StatelessWidget {
-  const _EtatLigne({required this.eleve, this.nom, this.avecClasse = false});
+  const _EtatLigne({
+    required this.eleve,
+    this.nom,
+    this.avecClasse = false,
+    this.classeColonne = false,
+  });
+
+  /// Vrai quand la phase est a dire : une phase que la classe dit deja (la
+  /// classe de la ligne, ou « Sans classe » de la colonne Classe) n'est pas
+  /// redite.
+  static bool direPhase(LigneEleve e, {bool classeColonne = false}) {
+    if (classeColonne) {
+      return e.phase != PhaseEleve.enClasse &&
+          e.phase != PhaseEleve.accepteSansClasse;
+    }
+    return e.classe == null || e.phase != PhaseEleve.enClasse;
+  }
 
   final LigneEleve eleve;
 
@@ -909,11 +950,18 @@ class _EtatLigne extends StatelessWidget {
   /// Vrai : la classe est dite dans la ligne (la carte d'une famille).
   final bool avecClasse;
 
+  /// Vrai : la classe a sa propre colonne (le tableau et la liste du
+  /// telephone), la phase « En classe » ou « Sans classe » n'est pas redite.
+  final bool classeColonne;
+
   @override
   Widget build(BuildContext context) {
     final String? classe = avecClasse ? eleve.classe?.libelle : null;
     final String phase = libellePhase(eleve.phase);
-    final bool direPhase = classe == null || eleve.phase != PhaseEleve.enClasse;
+    final bool direPhase = _EtatLigne.direPhase(
+      eleve,
+      classeColonne: classeColonne,
+    );
     final List<SignalEleve> signaux = eleve.signaux
         .where((SignalEleve s) => libelleSignal(s) != phase)
         .toList();
