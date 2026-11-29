@@ -53,6 +53,7 @@ import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/signal_row.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../admin_equipe_direction/bandeau_invitation_equipe.dart';
 import '../graphiques/blocs_graphiques.dart';
 import 'file_attention.dart';
 import 'zones_aujourdhui.dart';
@@ -101,18 +102,28 @@ class AujourdhuiComptablePage extends ConsumerWidget {
       sousTitre: fileComplete ? a.attentionSousTitre : a.sousTitre,
       onRetour: fileComplete ? () => context.go(Routes.comptable) : null,
       actionsEntete: const <Widget>[BasculeMontants(avecEtat: true)],
-      child: echecHorsLigne
-          ? EtatSysteme.sansDonnees(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // EQUIPE-INVITER-EXISTANT (29/11/2026) : la direction peut inviter un
+          // comptable deja inscrit ; la ligne n'existe que s'il y a une
+          // invitation en attente pour cette personne.
+          const BandeauInvitationEquipe(),
+          if (echecHorsLigne)
+            EtatSysteme.sansDonnees(
               quoi: t.sansDonnees.aujourdhui,
               onAction: relire,
             )
-          : BlocAsynchrone<AujourdhuiComptable>(
+          else
+            BlocAsynchrone<AujourdhuiComptable>(
               valeur: jour,
               squelette: const Skeleton.liste(lignes: 6),
               onReessayer: relire,
               construire: (AujourdhuiComptable j) =>
                   fileComplete ? _FileComplete(jour: j) : _Corps(jour: j),
             ),
+        ],
+      ),
     );
   }
 }

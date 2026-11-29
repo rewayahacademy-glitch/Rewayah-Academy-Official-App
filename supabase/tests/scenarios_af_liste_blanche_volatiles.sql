@@ -58,6 +58,16 @@ declare
     -- ecrit : par corriger_identite le nom du profil ; seule, le nom de la ligne de la demande (colonne nom, quand elle est
     -- vide) ; private.ge_journal. Elle ne touche ni le matricule ni aucune suppression. Relue par l'agent du lot.
     'corriger_nom(uuid,text,text,text,uuid)',
+    -- V1-FAMILLE-GESTES (29/11/2026, 20261210198000 et 20261210198100). Qui peut appeler : la personne qui a la capacite
+    -- comptes.corriger (private.ge_ouvrir), cle d'idempotence, motif de 3 a 500 signes. ajouter_profil_eleve_adulte (K7)
+    -- ecrit une ligne de student_profiles (profil d'eleve adulte d'un tuteur qui n'en a jamais eu), private.corrections_comptes,
+    -- private.ge_journal, audit_logs et une notification. retirer_profil_double annule (statut) les factures a_financer du
+    -- double, le sort de ses classes (private.ge_comptes_sortir), date son profil et son profil d'eleve, desactive et bannit
+    -- son compte ; retablir_profil_double remet ce que la correction avait garde. Ce qu'elles n'ecrivent jamais : le
+    -- matricule, une suppression, private.retraits_comptes (pas d'anonymisation), la paie. Relue par l'agent du lot.
+    'ajouter_profil_eleve_adulte(uuid,text,text,text,uuid)',
+    'retirer_profil_double(uuid,uuid,text,uuid)',
+    'retablir_profil_double(uuid,text,uuid)',
     'abandonner_reprise_tresorerie(bigint,text)',
     'accepter_demande_presentation(uuid)',
     -- FAC-E-01 (18/10) : la direction accorde et retire les bourses, note les parrainages.
@@ -818,7 +828,17 @@ declare
     'retirer_capacite(uuid,text,text,uuid)',
     'regler_capacites(uuid,text[],text[],text,uuid)',
     'attribuer_dossier(uuid,uuid,text,uuid)',
-    'regler_routage_notification(text,text,boolean,text,uuid)'
+    'regler_routage_notification(text,text,boolean,text,uuid)',
+    -- V1-EQUIPE-INVITER-EXISTANT (29/11/2026) : inviter dans l'equipe une personne deja inscrite (enseignant, comptable).
+    -- inviter_collaborateur_inscrit et revoquer_invitation_equipe_compte : garde de capacite `equipe.inviter`
+    -- (private.ge_ouvrir -> exiger_capacite), double verification, cle d'idempotence, motif de 3 a 500 signes ; ecrivent
+    -- private.invitations_equipe_compte, private.ge_idempotence / ge_journal, audit_logs et une notification ; elles ne
+    -- posent AUCUNE capacite. repondre_invitation_equipe : la personne invitee elle-meme (garde positive : role teacher ou
+    -- accountant, app_account_valid(), invitation rattachee a auth.uid()) ; elle ne pose que les capacites prevues par
+    -- l'invitation, jamais une non delegable, et ne touche ni le role ni le compte. Relues par l'agent du lot le 29/11/2026.
+    'inviter_collaborateur_inscrit(uuid,text[],text,uuid)',
+    'revoquer_invitation_equipe_compte(uuid,text,uuid)',
+    'repondre_invitation_equipe(uuid,boolean,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

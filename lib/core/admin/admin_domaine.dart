@@ -1,5 +1,6 @@
 import '../gestion_eleves/capacites_direction.dart';
 import '../gestion_eleves/capacites_effectives.dart' show capacitesToutes;
+import '../gestion_eleves/porte_bureau.dart' show pageBureauPermise;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../router/routes.dart';
@@ -208,6 +209,39 @@ Map<AdminDomaine, List<SousLien>> sousLiensDeLAssocie(
         ],
   };
 }
+
+/// Les domaines montres a un enseignant ou a un comptable qui porte des
+/// capacites d'equipe (V1-EQUIPE-INVITER-EXISTANT) : seulement les rubriques
+/// que ses capacites ouvrent, jamais l'Accueil ni un domaine du super
+/// administrateur. Vide tant que ses capacites ne se lisent pas.
+List<AdminDomaine> domainesDuBureau(CapacitesDirection? capacites) {
+  if (capacites == null || capacites.vide) return const <AdminDomaine>[];
+  return <AdminDomaine>[
+    for (final AdminDomaine d in domainesAdmin(
+      voitDirection: false,
+      capacites: capacites,
+    ))
+      if (d == AdminDomaine.inscriptions ||
+          d == AdminDomaine.elevesFamilles ||
+          d == AdminDomaine.classes ||
+          d == AdminDomaine.equipe)
+        d,
+  ];
+}
+
+/// Les pages montrees a cette personne : celles de [tous] que ses capacites
+/// ouvrent, domaine par domaine (la meme regle que le routeur).
+Map<AdminDomaine, List<SousLien>> sousLiensDuBureau(
+  CapacitesDirection capacites,
+  Map<AdminDomaine, List<SousLien>> tous,
+) => <AdminDomaine, List<SousLien>>{
+  for (final AdminDomaine d in domainesDuBureau(capacites))
+    if (tous[d] != null)
+      d: <SousLien>[
+        for (final SousLien l in tous[d]!)
+          if (pageBureauPermise(capacites, l.chemin)) l,
+      ],
+};
 
 /// Les cibles de la recherche rapide de la barre superieure admin : les
 /// domaines qui ont une route reelle.

@@ -9885,7 +9885,13 @@
         "accuseEnregistrement": "Class recording acknowledgement",
         "textes": "Terms and privacy"
       }
-    }
+    },
+    "espaceBureau": "Management office",
+    "espaceBureauDetail": "The management pages your rights open.",
+    "monEspaceEnseignant": "My teacher space",
+    "monEspaceComptable": "My accountant space",
+    "bureauRestreintTitre": "This page is not within your rights",
+    "bureauRestreint": "Here is the first page you can open. The management can give you other rights."
   },
   "historique": {
     "titre": "History",
@@ -10179,7 +10185,10 @@
       "seanceTermineeCahierAttend": "The handover notebook is waiting for your information.",
       "seanceTermineeCahierDepose": "Notebook submitted, thank you.",
       "seanceTermineePhrases": "{premiere} {suite}",
-      "inconnu": "This notification needs a more recent version of the app. Reload the page to read it."
+      "inconnu": "This notification needs a more recent version of the app. Reload the page to read it.",
+      "invitationEquipe": "The management invites you to join its team.",
+      "invitationEquipeAcceptee": "A person accepted your invitation to the team.",
+      "invitationEquipeRefusee": "A person declined your invitation to the team."
     },
     "filtres": {
       "libelle": "Filter notifications",
@@ -18442,7 +18451,7 @@
       "titre": "Here is your family",
       "suivant": "Add the next child",
       "ajouter": "Add another student",
-      "aussi": "I will attend classes too"
+      "aussi": "I am also enrolling as a student"
     },
     "niveau": {
       "dit": "Answer as accurately as you can: a teacher will check during the first session.",
@@ -18716,6 +18725,8 @@
       "direction": "The administration reads every request before forming the class.",
       "rembourse": "If the student is not satisfied, they are refunded within 14 days, minus the sessions already attended.",
       "corriger": "You can correct these answers after acceptance.",
+      "vousAussi": "You will also be a student: a student profile will be created for you, with your answers.",
+      "nePasEtre": "I will not be a student",
       "cta": "That's right, create my account"
     },
     "acces": {
@@ -18839,7 +18850,7 @@
     "equipe": {
       "titre": "The direction's team",
       "sousTitre": "The collaborators who help you run the academy, and what each can do.",
-      "inviter": "Invite a collaborator",
+      "inviter": "Invite a person",
       "roles": {
         "associe": "Collaborator",
         "teacher": "Teacher",
@@ -18862,7 +18873,11 @@
         "expire": "Expires on {date}",
         "capacitesPrevues": "Planned capabilities: {n}",
         "revoquer": "Revoke the invitation",
-        "menu": "More actions for the invitation of {nom}"
+        "menu": "More actions for the invitation of {nom}",
+        "attendSaReponse": "Awaiting their answer",
+        "aRefuse": "Declined on {date}",
+        "revoquerConsequence": "{nom} will no longer be able to accept this invitation. Nothing was given to them, nothing will be taken away.",
+        "revoquee": "Invitation of {nom} withdrawn."
       },
       "alertes": {
         "titre": "Who receives which alerts",
@@ -18926,7 +18941,7 @@
         "phrase": "This page cannot read the team on this server yet. Try again later."
       },
       "invitation": {
-        "titre": "Invite a collaborator",
+        "titre": "Invite a person",
         "consequence": "The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.",
         "courriel": "E-mail address",
         "courrielManquant": "Write the person's e-mail address.",
@@ -18942,7 +18957,30 @@
         "choisirAide": "Choose this for tailor-made help: you tick each capability, by section.",
         "envoyer": "Send the invitation",
         "ok": "Invitation sent to {courriel}.",
-        "okSansCourriel": "Invitation created for {courriel}. The e-mail has not left yet: try again in a moment to check."
+        "okSansCourriel": "Invitation created for {courriel}. The e-mail has not left yet: try again in a moment to check.",
+        "inviterUnePersonne": "Invite a person",
+        "ajouterALEquipe": "Add to the team",
+        "consequenceInscrite": "The person sees the invitation in their app, with a notification. The capabilities ticked below are only given if they accept. They keep their role and their space.",
+        "chemin": "Who do you want to invite?",
+        "cheminInscrite": "A person who is already registered",
+        "cheminInscriteAide": "Choose this for a teacher or an accountant who already has an account: search by name, registration number or e-mail address.",
+        "cheminNouvelle": "A new person",
+        "cheminNouvelleAide": "Choose this for someone with no account: write their e-mail address and they receive a link to create one.",
+        "rechercher": "Search for a person",
+        "rechercheAide": "Their name, registration number or full e-mail address.",
+        "rechercheVide": "No registered person matches. Check the spelling, or invite them by e-mail in \"A new person\".",
+        "rechercheErreur": "The search could not be done. Try again in a moment.",
+        "personneManquante": "Choose the person to invite.",
+        "capacitesAideInscrite": "The boxes are ticked from the default values. They are only given to the person if they accept the invitation.",
+        "okInscrit": "Invitation sent to {nom}. They see it in their app and must accept it.",
+        "okBascule": "{courriel} already has an account: the invitation is in the person's app, not by e-mail. They must accept it.",
+        "raisons": {
+          "candidat_pas_admis": "applicant: their account is not open yet. Invite them once they are accepted.",
+          "compte_pas_actif": "their account is not open. Invite them once it is.",
+          "deja_invite": "an invitation already awaits their answer.",
+          "soi_meme": "you cannot invite yourself.",
+          "autre": "they cannot be invited right now."
+        }
       },
       "collaborateur": {
         "titre": "Collaborator",
@@ -19040,7 +19078,13 @@
         "etat_incompatible": "This action is not possible in the current state.",
         "parametre_invalide": "A value is not accepted. Check what you wrote.",
         "double_verification_requise": "Confirm your two-step verification code first.",
-        "autre": "The server refused the action. Nothing was changed."
+        "autre": "The server refused the action. Nothing was changed.",
+        "compte_famille": "This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.",
+        "candidat_pas_admis": "This person is still an applicant: their account is not open. Invite them once they are accepted.",
+        "compte_pas_actif": "This person's account is not open. Invite them once it is.",
+        "capacite_non_detenue": "You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.",
+        "invitation_close": "This invitation is no longer pending. Reload the page to see what happened.",
+        "invitation_expiree": "This invitation has expired. Ask the management to invite you again."
       },
       "capacites": {
         "rubriques": {
@@ -19247,6 +19291,18 @@
           "titre": "Another capability",
           "aide": "This version of the app cannot describe it yet."
         }
+      },
+      "monInvitation": {
+        "titre": "You are invited to join the management team",
+        "phrase": "{par} invites you to help the management. You keep your role and your space.",
+        "phraseSansNom": "The management invites you to help. You keep your role and your space.",
+        "capacites": "If you accept, you will be able to: {liste}.",
+        "etAutres": "and {n} more",
+        "consequence": "Nothing changes until you accept. You can decline, and the management can withdraw these rights later.",
+        "accepter": "Accept the invitation",
+        "refuser": "Decline the invitation",
+        "accepte": "You accepted: the management gave you the planned rights.",
+        "refuse": "Invitation declined. Nothing changed for you."
       }
     },
     "antifuite": {
@@ -19373,13 +19429,24 @@
       "mixite_enfants_fermee": "This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class.",
       "demande_deja_traitee": "This request is already handled: reload the list to see its state.",
       "non_branche": "Direct placement by the family is not connected to the server yet: the switch stays off.",
+      "compte_famille": "This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.",
+      "candidat_pas_admis": "This person is still an applicant: their account is not open. Invite them once they are accepted.",
+      "compte_pas_actif": "This person's account is not open. Invite them once it is.",
+      "capacite_non_detenue": "You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.",
+      "invitation_close": "This invitation is no longer pending. Reload the page to see what happened.",
+      "invitation_expiree": "This invitation has expired. Ask the management to invite you again.",
       "nom_parametre_invalide": "First name and family name are required: fill in both fields, then try again.",
       "nom_introuvable": "This person no longer exists or is no longer active: reopen the list of names to check.",
       "nom_etat_incompatible": "Only the name of a student or an account holder can be corrected here: open the file to see its state.",
       "nom_rien_a_changer": "The name is already this one: choose \"Confirm the name\".",
       "nom_motif_requis": "Write a reason of 3 to 500 characters, then try again.",
       "nom_cle_deja_utilisee": "This correction has already been used for something else: close the sheet, reopen the file, then start again.",
-      "nom_doublon_probable": "A person with this name already exists. Check that it is not a duplicate, then try again with another name."
+      "nom_doublon_probable": "A person with this name already exists. Check that it is not a duplicate, then try again with another name.",
+      "a_retablir": "This person already had a student profile, which was removed: choose Restore the student profile.",
+      "double_titulaire": "The family's account holder is never removed as a duplicate profile: choose the other profile.",
+      "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
+      "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
+      "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19650,11 +19717,16 @@
       "ouvrir": "Open the file of {nom}",
       "marque": "Family {nom} · {n}",
       "marqueLue": "Open the family {nom}, {n} members",
-      "replier": "Collapse the family {nom}",
-      "deplier": "Expand the family {nom}",
-      "ouvrirFamille": "See the {nom} family",
-      "groupeNombre": "{n} students",
-      "position": "{n} students shown out of {total}",
+      "familleNom": "{nom} family",
+      "ouvrirFamille": "Open the {nom} family",
+      "groupeNombre(plural)": {
+        "one": "{n} student",
+        "other": "{n} students"
+      },
+      "position(plural)": {
+        "one": "{n} student shown out of {total}",
+        "other": "{n} students shown out of {total}"
+      },
       "suite": "Show more",
       "suiteErreur": "The next students could not be read. Try again in a moment.",
       "vide": "No student in this view.",
@@ -19867,6 +19939,7 @@
     },
     "comptes": {
       "menu": "Correct the account",
+      "menuDe": "Correct the account: {nom}",
       "gestes": {
         "k1": {
           "titre": "Change this student into a guardian",
@@ -19897,6 +19970,32 @@
           "titre": "Change the type: child or adult",
           "phrase": "The price changes on the next invoice; this month's invoice is not recalculated.",
           "cote": "The person or their guardians are notified in the app. The price changes on the next invoice."
+        },
+        "k2Tuteur": {
+          "titre": "Takes no classes (guardian only)",
+          "phrase": "The person stays their family's guardian, and account holder if they are; only their student profile is removed. Nothing is deleted: it can be restored.",
+          "cote": "The person keeps their guardian account and no longer has a student profile. They are notified in the app."
+        },
+        "retablir": {
+          "titre": "Restore the student profile",
+          "phrase": "Reopens the student profile that was removed. Classes left and cancelled invoices do not come back: place the person again if needed.",
+          "cote": "The person gets their student profile back. They are notified in the app."
+        },
+        "k7": {
+          "titre": "Also takes classes",
+          "phrase": "For a guardian who also wants to learn: an adult student profile is created. The person stays a guardian; they appear in Students, without a class, until they are placed.",
+          "cote": "The person keeps their guardian account and now has a student profile. They are notified in the app."
+        },
+        "double": {
+          "titre": "Duplicate profile",
+          "menu": "Duplicate profile…",
+          "phrase": "For the same person registered twice in the family: choose the profile to keep. The other is removed, its unpaid invoices are cancelled, and its history is kept.",
+          "cote": "The family's account holder is notified in the app. The removed profile can be restored."
+        },
+        "retablirDouble": {
+          "titre": "Restore the removed profile",
+          "phrase": "Reopens the profile removed as a duplicate. Its cancelled invoices stay cancelled and its classes do not come back: the management takes them up again if needed.",
+          "cote": "The family's account holder is notified in the app."
         }
       },
       "champs": {
@@ -19920,7 +20019,12 @@
         "aucuneFamille": "No family found.",
         "familleErreur": "The search could not complete. Nothing was changed.",
         "choisir": "Choose this family",
-        "choisie": "Chosen family: {nom}"
+        "choisie": "Chosen family: {nom}",
+        "langueCours": "Course language",
+        "langueAide": "The languages offered at sign-up.",
+        "languesErreur": "The list of languages could not be read. Try again.",
+        "garder": "The profile to keep",
+        "garderAide": "The profile of the same person that stays. The other is removed."
       },
       "etapes": {
         "continuer": "See what will change",
@@ -19946,7 +20050,33 @@
         "nonConfirme": "The correction is not confirmed. Reload the file to see the real state before trying again.",
         "seancesQuittees": "Upcoming sessions left: {n}",
         "pausesAnnulees": "Pauses cancelled: {n}",
-        "facturesFinancees": "Upcoming invoices already funded: {n}"
+        "facturesFinancees": "Upcoming invoices already funded: {n}",
+        "factureDetail": "{mois} invoice cancelled: {montant}",
+        "seancesConservees": "Sessions kept on the removed profile: {n}",
+        "facturesRestentAnnulees": "Cancelled invoices that stay cancelled: {n}",
+        "classesNonRetablies": "Classes to take up again: {n}",
+        "langueManque": "Choose the course language, then continue.",
+        "gardeManque": "Choose the profile to keep, then continue.",
+        "factureSansEquivalent": "{mois} invoice: it exists only on this profile",
+        "rangARevoir": "The sibling discount of the kept profile is still to be reviewed for {mois}.",
+        "seancesHorsClasse": "Places in upcoming sessions outside a class, left untouched: {n}",
+        "pausesNonRetablies": "Cancelled pauses that do not come back: {n}",
+        "historique": {
+          "titre": "What this profile carries",
+          "facturesFinancees": "Paid invoices: {n}",
+          "paiements": "Payments: {n}",
+          "portefeuille": "Wallet lines: {n}",
+          "bourses": "Grants or special prices: {n}",
+          "evaluations": "Assessments: {n}",
+          "souratesValidees": "Validated surahs: {n}",
+          "resumes": "Session summaries: {n}",
+          "observations": "Teacher observations: {n}",
+          "devoirs": "Work to prepare: {n}",
+          "notes": "Internal notes: {n}",
+          "progression": "Progress lines: {n}",
+          "messages": "Written messages: {n}",
+          "paiementsEnCours": "Payments in progress: {n}"
+        }
       }
     },
     "familles": {
@@ -20006,7 +20136,7 @@
       "page": {
         "titre": "The {nom} family",
         "arbre": "How the family is linked",
-        "arbreAide": "Each card opens the person.",
+        "arbreAide": "The card of a person who learns opens their file.",
         "roleTitulaire": "Account holder",
         "roleSecondAdulte": "Second adult",
         "roleEnfant": "Child",
@@ -20032,7 +20162,10 @@
         "journalAgent": "Praxis",
         "introuvable": "This family does not exist or is no longer visible.",
         "erreur": "The family could not be read. Try again.",
-        "retour": "Back to families"
+        "retour": "Back to families",
+        "profilRetire": "Student profile removed",
+        "doublesTitre": "Duplicate profiles removed",
+        "doubleLigne": "Duplicate profile removed: {nom} (kept: {garde})"
       }
     },
     "personnes": {

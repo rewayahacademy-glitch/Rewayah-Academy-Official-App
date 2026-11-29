@@ -14,6 +14,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/admin/fiche_eleve_direction.dart';
 import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../../core/gestion_eleves/modeles_personnes.dart';
+import '../../../core/gestion_eleves/port_corrections_comptes.dart'
+    show PersonneFamille, elevesDeFamille;
 import '../../../core/gestion_eleves/port_noms.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
@@ -190,14 +192,13 @@ class _Famille extends ConsumerWidget {
       familleDossierProvider(marque.id),
     );
     final Famille? famille = arbre.value;
-    final List<NoeudEnfant> autres = <NoeudEnfant>[
-      if (famille != null) ...<NoeudEnfant>[
-        for (final NoeudEnfant e in famille.enfants)
-          if (e.id != eleveId) e,
-        if (famille.titulaire.eleve case final NoeudEnfant e
-            when e.id != eleveId)
-          e,
-      ],
+    // Les autres eleves de la famille, nommes (V1-FAMILLE-GESTES : le profil
+    // d'eleve d'un adulte porte le nom de son noeud ; il n'apparait plus en
+    // lien sans nom, et le second adulte qui apprend n'est plus oublie).
+    final List<PersonneFamille> autres = <PersonneFamille>[
+      if (famille != null)
+        for (final PersonneFamille p in elevesDeFamille(famille))
+          if (p.id != eleveId) p,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +253,7 @@ class _Famille extends ConsumerWidget {
                     textes.bodyMedium ?? const TextStyle(),
                   ),
                 ),
-                for (final NoeudEnfant e in autres)
+                for (final PersonneFamille e in autres)
                   LienFleche(
                     libelle: e.prenom.isEmpty
                         ? isolerSens(e.matricule ?? '')

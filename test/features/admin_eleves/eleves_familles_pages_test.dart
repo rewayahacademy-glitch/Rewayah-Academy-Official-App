@@ -24,6 +24,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -33,6 +34,7 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_comptes/gestes_compte.dart'
     show cleBilanSuppression;
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
@@ -343,6 +345,75 @@ List<Override> _surcharges({
   ),
 ];
 
+/// Un faux des familles dont la recherche attend `bloc`.
+class _FauxFamillesLent extends FauxFamilles {
+  _FauxFamillesLent({super.familles});
+
+  /// Retient toute lecture qui porte une recherche.
+  Completer<void>? bloc;
+
+  /// Les recherches recues, dans l'ordre.
+  final List<String> recherches = <String>[];
+
+  @override
+  Future<PageCurseur<LigneFamille>> lister(
+    VueFamilles vue, {
+    String? recherche,
+    bool mesDossiers = false,
+    SignalEleve? signal,
+    String? curseur,
+    int taille = 50,
+  }) async {
+    if (recherche != null && recherche.isNotEmpty) {
+      recherches.add(recherche);
+      await bloc?.future;
+    }
+    return super.lister(
+      vue,
+      recherche: recherche,
+      mesDossiers: mesDossiers,
+      signal: signal,
+      curseur: curseur,
+      taille: taille,
+    );
+  }
+}
+
+/// Un faux dont la recherche attend `bloc` : la liste d'avant doit rester
+/// visible pendant ce temps. `recherches` garde les textes cherches.
+class _FauxElevesLent extends FauxEleves {
+  _FauxElevesLent({super.eleves});
+
+  /// Retient toute lecture qui porte une recherche.
+  Completer<void>? bloc;
+
+  /// Les recherches recues, dans l'ordre.
+  final List<String> recherches = <String>[];
+
+  @override
+  Future<PageCurseur<LigneEleve>> lister(
+    VueEleves vue, {
+    String? recherche,
+    FiltreEleves filtre = const FiltreEleves(),
+    TriEleves tri = TriEleves.nom,
+    String? curseur,
+    int taille = 50,
+  }) async {
+    if (recherche != null && recherche.isNotEmpty) {
+      recherches.add(recherche);
+      await bloc?.future;
+    }
+    return super.lister(
+      vue,
+      recherche: recherche,
+      filtre: filtre,
+      tri: tri,
+      curseur: curseur,
+      taille: taille,
+    );
+  }
+}
+
 Future<void> _monterEleves(
   WidgetTester tester, {
   FauxEleves? eleves,
@@ -454,22 +525,248 @@ void main() {
       expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
     });
 
-    testWidgets('par famille : une carte par famille, repliable', (
-      tester,
-    ) async {
-      await _monterEleves(tester, largeur: 1440, hauteur: 2000);
-      await tester.tap(find.byKey(ElevesPage.cleParFamille));
-      await laisser(tester);
-      expect(find.byKey(ElevesPage.cleGroupe('f0')), findsOneWidget);
-      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(ElevesPage.cleGroupe('f0')),
-          matching: find.text(e.groupeNombre(n: '3')),
-        ),
+    group('par famille : une carte par famille', () {
+      /// Les quatorze eleves, plus une famille d'un seul eleve (f9) et un
+      /// eleve sans famille.
+      List<LigneEleve> avecCasLimites() {
+        final LigneEleve modele = _eleves().first;
+        return <LigneEleve>[
+          ..._eleves(),
+          LigneEleve(
+            id: 'e20',
+            matricule: modele.matricule,
+            prenom: 'Samir',
+            nom: 'Seul',
+            genre: 'male',
+            mineur: true,
+            photo: true,
+            phase: PhaseEleve.enClasse,
+            signaux: const <SignalEleve>[],
+            classe: _eleves()[1].classe,
+            famille: const MarqueFamille(
+              id: 'f9',
+              nom: 'Seul',
+              membres: 1,
+              couleur: 2,
+            ),
+            entreLe: DateTime(2026, 9, 20),
+          ),
+          LigneEleve(
+            id: 'e21',
+            matricule: modele.matricule,
+            prenom: 'Orphe',
+            nom: 'Isole',
+            genre: 'male',
+            mineur: false,
+            photo: true,
+            phase: PhaseEleve.accepteSansClasse,
+            signaux: const <SignalEleve>[],
+            classe: null,
+            famille: null,
+            entreLe: DateTime(2026, 9, 21),
+          ),
+        ];
+      }
+
+      Future<void> monterParFamille(
+        WidgetTester tester, {
+        double largeur = 1440,
+        double hauteur = 2400,
+        TextDirection? direction,
+        double echelle = 1,
+      }) async {
+        await _monterEleves(
+          tester,
+          eleves: FauxEleves(eleves: avecCasLimites()),
+          largeur: largeur,
+          hauteur: hauteur,
+          direction: direction,
+          echelle: echelle,
+        );
+        await tester.tap(find.byKey(ElevesPage.cleParFamille));
+        await laisser(tester);
+      }
+
+      for (final (int n, String attendu) in <(int, String)>[
+        (1, '1 élève affiché sur 1'),
+        (3, '3 élèves affichés sur 3'),
+      ]) {
+        testWidgets('pied de liste : pluriel juste pour $n', (tester) async {
+          await _monterEleves(
+            tester,
+            eleves: FauxEleves(eleves: _eleves().take(n).toList()),
+            largeur: 1440,
+            hauteur: 1200,
+          );
+          await tester.tap(find.byKey(ElevesPage.cleParFamille));
+          await laisser(tester);
+          expect(find.text(attendu), findsOneWidget);
+          expect(find.textContaining('1 élèves'), findsNothing);
+        });
+      }
+
+      testWidgets('une carte par famille, une famille absente a la sienne', (
+        tester,
+      ) async {
+        await monterParFamille(tester);
+        for (final String id in <String>['f0', 'f1', 'f2', 'f3', 'f4', 'f9']) {
+          expect(find.byKey(ElevesPage.cleGroupe(id)), findsOneWidget);
+        }
+        final Finder sans = find.byKey(ElevesPage.cleGroupe('sans'));
+        expect(sans, findsOneWidget);
+        expect(
+          find.descendant(of: sans, matching: find.text(e.sansFamille)),
+          findsOneWidget,
+        );
+        expect(find.byKey(ElevesPage.cleLigne('e21')), findsOneWidget);
+      });
+
+      testWidgets('plus de « Voir la famille » ni de pli, un pluriel juste', (
+        tester,
+      ) async {
+        await monterParFamille(tester);
+        expect(find.textContaining('Voir la famille'), findsNothing);
+        expect(find.textContaining(' · '), findsNothing);
+        final Finder f0 = find.byKey(ElevesPage.cleGroupe('f0'));
+        expect(
+          find.descendant(
+            of: f0,
+            matching: find.text(e.familleNom(nom: 'Diop')),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: f0, matching: find.text('3 élèves')),
+          findsOneWidget,
+        );
+        final Finder f9 = find.byKey(ElevesPage.cleGroupe('f9'));
+        expect(
+          find.descendant(of: f9, matching: find.text('1 élève')),
+          findsOneWidget,
+        );
+        expect(find.text('1 élèves'), findsNothing);
+      });
+
+      testWidgets('l’en-tete ouvre la famille', (tester) async {
+        await monterParFamille(tester);
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(ElevesPage.cleGroupe('f0')),
+            matching: find.text(e.familleNom(nom: 'Diop')),
+          ),
+        );
+        await laisser(tester);
+        expect(find.text('temoin:/admin/familles/:foyerId'), findsOneWidget);
+      });
+
+      testWidgets('une ligne ouvre le dossier de l’eleve', (tester) async {
+        await monterParFamille(tester);
+        await tester.tap(find.byKey(ElevesPage.cleLigne('e1')));
+        await laisser(tester);
+        expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
+      });
+
+      testWidgets('l’en-tete de « Sans famille » n’ouvre rien', (tester) async {
+        await monterParFamille(tester);
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(ElevesPage.cleGroupe('sans')),
+            matching: find.text(e.sansFamille),
+          ),
+        );
+        await laisser(tester);
+        expect(find.textContaining('temoin:'), findsNothing);
+        expect(find.byKey(ElevesPage.cleGroupe('sans')), findsOneWidget);
+      });
+
+      testWidgets('« Sans classe » une seule fois, la classe quand il y en a '
+          'une', (tester) async {
+        await monterParFamille(tester);
+        final Finder ligne0 = find.byKey(ElevesPage.cleLigne('e0'));
+        expect(
+          find.descendant(of: ligne0, matching: find.text(e.sansClasse)),
+          findsOneWidget,
+        );
+        final Finder ligne1 = find.byKey(ElevesPage.cleLigne('e1'));
+        expect(
+          find.descendant(
+            of: ligne1,
+            matching: find.text('Lettres, samedi 10 h'),
+          ),
+          findsOneWidget,
+        );
+        // La classe porte « En classe » : la phase n'est pas redite.
+        expect(
+          find.descendant(of: ligne1, matching: find.text(e.phase.enClasse)),
+          findsNothing,
+        );
+      });
+
+      /// Le nombre de rangees distinctes des sept cartes.
+      int rangees(WidgetTester tester) =>
+          <String>['f0', 'f1', 'f2', 'f3', 'f4', 'f9', 'sans']
+              .map(
+                (String id) =>
+                    tester.getTopLeft(find.byKey(ElevesPage.cleGroupe(id))).dy,
+              )
+              .toSet()
+              .length;
+
+      testWidgets(
+        'grille : trois colonnes a 1440 (sept cartes, trois rangees)',
+        (tester) async {
+          await monterParFamille(tester);
+          expect(rangees(tester), 3);
+        },
       );
-      await laisser(tester);
-      expect(find.byKey(ElevesPage.cleLigne('e0')), findsNothing);
+
+      testWidgets('grille : deux colonnes a 1280 (quatre rangees)', (
+        tester,
+      ) async {
+        await monterParFamille(tester, largeur: 1280);
+        expect(rangees(tester), 4);
+      });
+
+      testWidgets('une colonne a 390, la carte prend la largeur', (
+        tester,
+      ) async {
+        await monterParFamille(tester, largeur: 390, hauteur: 6000);
+        expect(rangees(tester), 7);
+        expect(
+          tester.getSize(find.byKey(ElevesPage.cleGroupe('f0'))).width,
+          greaterThan(300),
+        );
+      });
+
+      for (final double largeur in <double>[390, 1280, 1440]) {
+        testWidgets('aucun debordement a $largeur', (tester) async {
+          await monterParFamille(tester, largeur: largeur, hauteur: 6000);
+          expect(tester.takeException(), isNull);
+        });
+      }
+
+      testWidgets('320 px, texte x2 : aucun debordement', (tester) async {
+        await monterParFamille(tester, largeur: 320, hauteur: 8000, echelle: 2);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('arabe : aucun debordement, de droite a gauche', (
+        tester,
+      ) async {
+        _enArabe();
+        await monterParFamille(
+          tester,
+          direction: TextDirection.rtl,
+          hauteur: 6000,
+        );
+        expect(tester.takeException(), isNull);
+        await monterParFamille(
+          tester,
+          largeur: 1440,
+          direction: TextDirection.rtl,
+        );
+        expect(tester.takeException(), isNull);
+      });
     });
 
     testWidgets('« Supprimer ce compte » : le geste de l\u2019ancienne page '
@@ -767,6 +1064,165 @@ void main() {
     });
   });
 
+  group('recherche : le champ reste, la liste d’avant reste', () {
+    final Finder champ = find.byKey(const ValueKey<String>('eleves-recherche'));
+
+    Future<_FauxElevesLent> monter(
+      WidgetTester tester, {
+      double largeur = 390,
+      double hauteur = 1400,
+      bool retenir = false,
+    }) async {
+      final _FauxElevesLent faux = _FauxElevesLent(eleves: _eleves());
+      if (retenir) faux.bloc = Completer<void>();
+      await _monterEleves(
+        tester,
+        eleves: faux,
+        largeur: largeur,
+        hauteur: hauteur,
+      );
+      return faux;
+    }
+
+    Future<void> taper(WidgetTester tester, String texte) async {
+      await tester.enterText(champ, texte);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('trois lettres : le champ n’est pas detruit, le focus reste', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = await monter(tester, retenir: true);
+      await tester.showKeyboard(champ);
+      final Element avant = tester.element(champ);
+      final FocusNode? noeud = FocusManager.instance.primaryFocus;
+      expect(noeud, isNotNull);
+      await taper(tester, 'c');
+      await taper(tester, 'ca');
+      await taper(tester, 'cam');
+      // La recherche part (500 ms), reste en attente : la page ne passe pas
+      // par le squelette, le champ est le meme et garde le focus.
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(Skeleton), findsNothing);
+      expect(faux.recherches, <String>['cam']);
+      expect(tester.element(champ), same(avant));
+      expect(FocusManager.instance.primaryFocus, same(noeud));
+      expect(noeud!.hasFocus, isTrue);
+      faux.bloc!.complete();
+      await laisser(tester);
+      expect(tester.element(champ), same(avant));
+      expect(FocusManager.instance.primaryFocus, same(noeud));
+      expect(noeud.hasFocus, isTrue);
+    });
+
+    testWidgets('la liste d’avant reste visible pendant le chargement', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = await monter(tester, retenir: true);
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsNothing,
+      );
+      await taper(tester, 'cam');
+      await tester.pump(const Duration(milliseconds: 600));
+      // En attente de la reponse : la liste d'avant, une barre fine, aucun
+      // squelette.
+      expect(faux.recherches, <String>['cam']);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
+      expect(find.byType(Skeleton), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsOneWidget,
+      );
+      faux.bloc!.complete();
+      await laisser(tester);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsNothing,
+      );
+      // Seuls les Camara restent.
+      expect(find.byKey(ElevesPage.cleLigne('e2')), findsOneWidget);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsNothing);
+    });
+
+    testWidgets('une seule requete apres la pause de frappe', (tester) async {
+      final _FauxElevesLent faux = await monter(tester);
+      for (final String s in <String>['c', 'ca', 'cam', 'cama']) {
+        await taper(tester, s);
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(faux.recherches, isEmpty);
+      await tester.pump(const Duration(milliseconds: 200));
+      await laisser(tester);
+      expect(faux.recherches, <String>['cama']);
+    });
+
+    testWidgets('en dessous de deux lettres, rien ne part', (tester) async {
+      final _FauxElevesLent faux = await monter(tester);
+      await taper(tester, 'c');
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(faux.recherches, isEmpty);
+    });
+
+    testWidgets('la touche « Rechercher » du clavier envoie tout de suite', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = await monter(tester);
+      await taper(tester, 'cam');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(faux.recherches, <String>['cam']);
+    });
+
+    testWidgets('« Safi1 » : le texte reste tel quel, l’etat vide habituel', (
+      tester,
+    ) async {
+      await monter(tester);
+      await taper(tester, 'Safi1');
+      await tester.pump(const Duration(milliseconds: 600));
+      await laisser(tester);
+      expect(find.text('Safi1'), findsOneWidget);
+      expect(find.text(e.videRecherche), findsOneWidget);
+    });
+
+    for (final (double l, double h) in <(double, double)>[
+      (390, 1400),
+      (1280, 900),
+      (1440, 900),
+    ]) {
+      testWidgets('recherche en cours a $l : aucun debordement', (
+        tester,
+      ) async {
+        final _FauxElevesLent faux = await monter(
+          tester,
+          largeur: l,
+          hauteur: h,
+          retenir: true,
+        );
+        await taper(tester, 'cam');
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(tester.takeException(), isNull);
+        faux.bloc!.complete();
+        await laisser(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('vue en liste : « Sans classe » une seule fois par ligne', (
+      tester,
+    ) async {
+      await monter(tester);
+      await laisser(tester);
+      final Finder ligne = find.byKey(ElevesPage.cleLigne('e0'));
+      expect(
+        find.descendant(of: ligne, matching: find.text(e.sansClasse)),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('page Familles', () {
     Future<void> monter(
       WidgetTester tester, {
@@ -782,6 +1238,37 @@ void main() {
       largeur: largeur,
       hauteur: hauteur,
     );
+
+    testWidgets('recherche : la liste d\u2019avant reste, le champ aussi', (
+      tester,
+    ) async {
+      final _FauxFamillesLent faux = _FauxFamillesLent(familles: _familles());
+      await monter(tester, faux: faux, largeur: 390, hauteur: 1400);
+      await laisser(tester);
+      final Finder champ = find.byKey(
+        const ValueKey<String>('familles-recherche'),
+      );
+      await tester.showKeyboard(champ);
+      final Element avant = tester.element(champ);
+      final FocusNode? noeud = FocusManager.instance.primaryFocus;
+      faux.bloc = Completer<void>();
+      await tester.enterText(champ, 'ben');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(faux.recherches, isEmpty);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(faux.recherches, <String>['ben']);
+      expect(find.byType(Skeleton), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsOneWidget,
+      );
+      expect(tester.element(champ), same(avant));
+      expect(FocusManager.instance.primaryFocus, same(noeud));
+      faux.bloc!.complete();
+      await laisser(tester);
+      expect(tester.takeException(), isNull);
+      expect(tester.element(champ), same(avant));
+    });
 
     testWidgets('contenu : famille, titulaire, etat, responsable', (
       tester,
@@ -953,8 +1440,12 @@ void main() {
       expect(find.byKey(ArbreFamille.cleNoeud('e1')), findsOneWidget);
       expect(find.byKey(ArbreFamille.cleNoeud('e2')), findsOneWidget);
       expect(find.byKey(ArbreFamille.cleNoeud('a3')), findsOneWidget);
-      // La fiche d'eleve d'un adulte qui apprend est sous sa carte.
-      expect(find.byKey(ArbreFamille.cleNoeud('e3')), findsOneWidget);
+      // V1-FAMILLE-GESTES (directeur, 29/11/2026) : une personne, une carte.
+      // Le profil d'eleve d'un adulte qui apprend se lit DANS sa carte ; plus
+      // aucune seconde carte sans nom sous la sienne.
+      expect(find.byKey(ArbreFamille.cleNoeud('e3')), findsNothing);
+      expect(find.byKey(ArbreFamille.cleNoeud('e100')), findsNothing);
+      expect(find.text(f.page.apprend), findsOneWidget);
       expect(find.textContaining(f.page.roleTitulaire), findsOneWidget);
       expect(find.textContaining(f.page.roleSecondAdulte), findsOneWidget);
       expect(find.textContaining(f.page.roleEnfant), findsNWidgets(2));
@@ -1173,12 +1664,40 @@ void main() {
       });
     }
 
-    testWidgets('eleves par famille fr 1440', (tester) async {
-      await _monterEleves(tester, largeur: 1440, hauteur: 900);
-      await tester.tap(find.byKey(ElevesPage.cleParFamille));
+    testWidgets('recherche en cours 390 : liste d’avant, barre, clavier', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = _FauxElevesLent(eleves: _eleves())
+        ..bloc = Completer<void>();
+      await _monterEleves(tester, eleves: faux, largeur: 390, hauteur: 844);
       await laisser(tester);
-      await prendre(tester, 'eleves_par_famille_fr_1440');
+      await prendre(tester, 'eleves_liste_fr_390');
+      await tester.showKeyboard(
+        find.byKey(const ValueKey<String>('eleves-recherche')),
+      );
+      // Le clavier est simule par sa hauteur seulement (pas d'image de touches).
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('eleves-recherche')),
+        'cam',
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await prendre(tester, 'eleves_recherche_en_cours_fr_390');
     });
+
+    for (final (String nom, double l, double h) in <(String, double, double)>[
+      ('fr_1440', 1440, 1000),
+      ('fr_1280', 1280, 1000),
+      ('fr_390', 390, 2600),
+    ]) {
+      testWidgets('eleves par famille $nom', (tester) async {
+        await _monterEleves(tester, largeur: l, hauteur: h);
+        await tester.tap(find.byKey(ElevesPage.cleParFamille));
+        await laisser(tester);
+        await prendre(tester, 'eleves_par_famille_$nom');
+      });
+    }
 
     testWidgets('eleves ar 390', (tester) async {
       _enArabe();

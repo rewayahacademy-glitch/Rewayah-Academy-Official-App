@@ -14,6 +14,7 @@ import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/domain/enums.dart';
+import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
@@ -142,6 +143,13 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   bool _nomsVue = false;
   final TextEditingController _saisie = TextEditingController();
   Timer? _attente;
+
+  /// La derniere liste lue : elle reste affichee pendant le rechargement.
+  final DerniereLecture<PageCurseur<LigneFamille>> _lecture =
+      DerniereLecture<PageCurseur<LigneFamille>>();
+
+  /// Le champ de recherche garde son etat et son focus, ou qu'il soit pose.
+  final GlobalKey _cleChampRecherche = GlobalKey();
 
   /// Les familles cochees (le compte du titulaire se supprime ; la case
   /// n'existe que parce que l'operation est reelle : LISTES-1).
@@ -302,8 +310,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       // Une autre liste : la selection ne suit pas.
       _choisies.clear();
     }
-    final AsyncValue<PageCurseur<LigneFamille>> premiere = ref.watch(
-      famillesPremierePageProvider(requete),
+    final AsyncValue<PageCurseur<LigneFamille>> premiere = _lecture.lire(
+      ref.watch(famillesPremierePageProvider(requete)),
     );
     return PageShell(
       entete: const SousNavigationDuDomaine(
@@ -317,6 +325,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       defilante: false,
       child: ColonneCorps(
         children: <Widget>[
+          BarreRechargement(actif: _lecture.recharge),
           Expanded(
             child: BlocAsynchrone<PageCurseur<LigneFamille>>(
               valeur: premiere,
@@ -353,20 +362,23 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           Segment<VueFamilles>(valeur: v, libelle: _libelleVue(v)),
       ],
     );
-    final Widget recherche = ChampRecherche(
-      cleChamp: const ValueKey<String>('familles-recherche'),
-      cleEffacer: const ValueKey<String>('familles-recherche-effacer'),
-      controleur: _saisie,
-      libelle: t.ge.familles.recherche,
-      aide: t.ge.familles.rechercheAide,
-      onChange: (String s) {
-        _attente?.cancel();
-        _attente = Timer(AppMouvement.delaiFrappe, () => _appliquer(s));
-      },
-      onValider: (String s) {
-        _attente?.cancel();
-        _appliquer(s);
-      },
+    final Widget recherche = KeyedSubtree(
+      key: _cleChampRecherche,
+      child: ChampRecherche(
+        cleChamp: const ValueKey<String>('familles-recherche'),
+        cleEffacer: const ValueKey<String>('familles-recherche-effacer'),
+        controleur: _saisie,
+        libelle: t.ge.familles.recherche,
+        aide: t.ge.familles.rechercheAide,
+        onChange: (String s) {
+          _attente?.cancel();
+          _attente = Timer(AppMouvement.delaiRecherche, () => _appliquer(s));
+        },
+        onValider: (String s) {
+          _attente?.cancel();
+          _appliquer(s);
+        },
+      ),
     );
     final Widget accesEchus = Align(
       alignment: AlignmentDirectional.centerStart,
@@ -406,7 +418,11 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   }
 
   Widget _corps(PageCurseur<LigneFamille> page, RequeteFamilles requete) {
-    _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
+    // Pendant le rechargement, la page affichee est celle d'avant : son curseur
+    // n'est pas celui de la nouvelle requete.
+    if (!_lecture.recharge) {
+      _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
+    }
     final List<LigneFamille> lignes = <LigneFamille>[...page.lignes, ..._suite];
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
