@@ -1,0 +1,7 @@
+V1-CORRECTIFS-FAMILLE (29/11/2026, pilote), PR #750.
+Captures produites par test/capture/fiche_eleve_direction_capture_test.dart (CAPTURE_DIR), données synthétiques.
+Ce qu'elles montrent : la fiche de l'élève et sa section Famille, avec « Ouvrir la famille » rendu dès que la fiche porte
+l'identifiant de la famille (foyerId). Le bouton ouvre maintenant /admin/familles/<foyerId> (la famille elle-même) au lieu de
+l'ancienne adresse Personnes que la refonte redirigeait vers la liste des familles.
+Non montré par une capture : la page de la famille qui s'ouvre en production (lire_famille, HTTP 405 avant le correctif) ;
+la preuve est la visite du directeur après installation de 20261210196000.

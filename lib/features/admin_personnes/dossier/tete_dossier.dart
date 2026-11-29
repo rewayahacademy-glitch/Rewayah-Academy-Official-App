@@ -16,7 +16,6 @@ import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../../core/gestion_eleves/modeles_personnes.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
-import '../../../core/router/routes.dart';
 import '../../../core/router/routes_gestion_eleves.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -151,7 +150,7 @@ class _Famille extends ConsumerWidget {
   final MarqueFamille marque;
   final String eleveId;
 
-  /// Le matricule du tuteur : la page « Personnes » ouvre la famille par lui.
+  /// Le matricule du tuteur (affiche ailleurs ; la famille s'ouvre par son identifiant).
   final String? matricule;
 
   @override
@@ -193,19 +192,15 @@ class _Famille extends ConsumerWidget {
                 textes.bodyMedium ?? const TextStyle(),
               ),
             ),
-            if (matricule != null)
-              LienFleche(
-                libelle: k.ouvrir,
-                onPress: () => context.go(
-                  Uri(
-                    path: Routes.adminPersonnes,
-                    queryParameters: <String, String>{
-                      'onglet': 'familles',
-                      'element': matricule!,
-                    },
-                  ).toString(),
-                ),
-              ),
+            // La famille elle-meme, par son identifiant (directeur, 29/11/2026 : « quand je clique sur ouvrir la
+            // famille, ça doit ouvrir la famille, pas la liste des autres familles »). L'ancienne adresse
+            // (/admin/personnes?onglet=familles&element=<matricule>) est redirigee vers la liste par la refonte et
+            // perdait la famille.
+            LienFleche(
+              libelle: k.ouvrir,
+              onPress: () =>
+                  context.push(RoutesGestionEleves.famillePour(marque.id)),
+            ),
           ],
         ),
         if (famille != null) ...<Widget>[
