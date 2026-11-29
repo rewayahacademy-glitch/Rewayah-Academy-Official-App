@@ -29417,8 +29417,8 @@ class Traductions$ge$equipe$fr {
 	late final Traductions$ge$equipe$mesDossiers$fr mesDossiers = Traductions$ge$equipe$mesDossiers$fr.internal(_root);
 	late final Traductions$ge$equipe$liens$fr liens = Traductions$ge$equipe$liens$fr.internal(_root);
 
-	/// fr: 'Une mission donne à une personne de l'équipe un droit sur les candidatures des enseignants : ce qu'elle peut lire et décider, pour quelles langues et jusqu'à quand.'
-	String get missionsPhrase => 'Une mission donne à une personne de l\'équipe un droit sur les candidatures des enseignants : ce qu\'elle peut lire et décider, pour quelles langues et jusqu\'à quand.';
+	/// fr: 'Un droit sur les candidatures des enseignants, donné à une personne.'
+	String get missionsPhrase => 'Un droit sur les candidatures des enseignants, donné à une personne.';
 
 	late final Traductions$ge$equipe$droits$fr droits = Traductions$ge$equipe$droits$fr.internal(_root);
 	late final Traductions$ge$equipe$indisponible$fr indisponible = Traductions$ge$equipe$indisponible$fr.internal(_root);
@@ -78511,7 +78511,7 @@ extension on Traductions {
 			'ge.equipe.mesDossiers.suite' => 'Afficher la suite',
 			'ge.equipe.mesDossiers.sansNom' => 'Dossier d\'une famille',
 			'ge.equipe.liens.missions' => 'Missions de recrutement',
-			'ge.equipe.missionsPhrase' => 'Une mission donne à une personne de l\'équipe un droit sur les candidatures des enseignants : ce qu\'elle peut lire et décider, pour quelles langues et jusqu\'à quand.',
+			'ge.equipe.missionsPhrase' => 'Un droit sur les candidatures des enseignants, donné à une personne.',
 			'ge.equipe.droits.titre' => 'Cette page est réservée',
 			'ge.equipe.droits.phrase' => 'Votre compte n\'a pas la capacité de voir l\'équipe. Demandez au super administrateur de vous la donner.',
 			'ge.equipe.indisponible.titre' => 'L\'équipe n\'est pas disponible',

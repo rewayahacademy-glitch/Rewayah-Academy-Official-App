@@ -14646,7 +14646,7 @@ class _Traductions$ge$equipe$ar extends Traductions$ge$equipe$fr {
 	@override late final _Traductions$ge$equipe$alertes$ar alertes = _Traductions$ge$equipe$alertes$ar._(_root);
 	@override late final _Traductions$ge$equipe$mesDossiers$ar mesDossiers = _Traductions$ge$equipe$mesDossiers$ar._(_root);
 	@override late final _Traductions$ge$equipe$liens$ar liens = _Traductions$ge$equipe$liens$ar._(_root);
-	@override String get missionsPhrase => 'تمنح المهمة عضوًا في الفريق حقًا على طلبات المعلّمين: ما يستطيع قراءته والبتّ فيه، ولأي لغات وإلى متى.';
+	@override String get missionsPhrase => 'حق على طلبات المعلّمين يُمنح لشخص.';
 	@override late final _Traductions$ge$equipe$droits$ar droits = _Traductions$ge$equipe$droits$ar._(_root);
 	@override late final _Traductions$ge$equipe$indisponible$ar indisponible = _Traductions$ge$equipe$indisponible$ar._(_root);
 	@override late final _Traductions$ge$equipe$invitation$ar invitation = _Traductions$ge$equipe$invitation$ar._(_root);
@@ -48414,7 +48414,7 @@ extension on TraductionsAr {
 			'ge.equipe.mesDossiers.suite' => 'عرض المزيد',
 			'ge.equipe.mesDossiers.sansNom' => 'ملف أسرة',
 			'ge.equipe.liens.missions' => 'مهام التوظيف',
-			'ge.equipe.missionsPhrase' => 'تمنح المهمة عضوًا في الفريق حقًا على طلبات المعلّمين: ما يستطيع قراءته والبتّ فيه، ولأي لغات وإلى متى.',
+			'ge.equipe.missionsPhrase' => 'حق على طلبات المعلّمين يُمنح لشخص.',
 			'ge.equipe.droits.titre' => 'هذه الصفحة محجوزة',
 			'ge.equipe.droits.phrase' => 'ليست لحسابك صلاحية الاطلاع على الفريق. اطلب من المشرف الأعلى منحك إياها.',
 			'ge.equipe.indisponible.titre' => 'الفريق غير متاح',

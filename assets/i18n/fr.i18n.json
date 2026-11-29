@@ -18846,7 +18846,7 @@
       "liens": {
         "missions": "Missions de recrutement"
       },
-      "missionsPhrase": "Une mission donne à une personne de l'équipe un droit sur les candidatures des enseignants\u00a0: ce qu'elle peut lire et décider, pour quelles langues et jusqu'à quand.",
+      "missionsPhrase": "Un droit sur les candidatures des enseignants, donné à une personne.",
       "droits": {
         "titre": "Cette page est réservée",
         "phrase": "Votre compte n'a pas la capacité de voir l'équipe. Demandez au super administrateur de vous la donner."
