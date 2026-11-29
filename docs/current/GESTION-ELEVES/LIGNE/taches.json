@@ -152,10 +152,10 @@
         "V0-ARCH-MOTEURS",
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
-      "pr": null,
-      "preuve": null
+      "pr": 737,
+      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue)."
     },
     {
       "id": "V1-S-EQUIPE",
@@ -288,10 +288,10 @@
       "depend_de": [
         "V1-SOCLE"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
-      "pr": null,
-      "preuve": null
+      "pr": 736,
+      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES-B",

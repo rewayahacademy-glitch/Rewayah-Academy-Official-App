@@ -949,9 +949,9 @@ Plage : `20261210150000` à `20261210159999`. L'algorithme, les scores et les ra
 
 | Lecture | Signature |
 | :--- | :--- |
-| Classes conseillées | `public.classes_conseillees(p_eleve uuid DEFAULT NULL, p_apprenant uuid DEFAULT NULL, p_curseur text DEFAULT NULL, p_taille integer DEFAULT 20) -> jsonb` (exactement un des deux premiers ; `p_apprenant` = une ligne `candidature_apprenants` pas encore acceptée) |
-| Enseignants conseillés | `public.enseignants_conseilles(p_groupe uuid, p_curseur text DEFAULT NULL, p_taille integer DEFAULT 20) -> jsonb` |
-| Profils semblables | `public.profils_semblables(p_eleve uuid DEFAULT NULL, p_apprenant uuid DEFAULT NULL, p_filtre jsonb DEFAULT '{}', p_curseur text DEFAULT NULL, p_taille integer DEFAULT 50) -> jsonb` |
+| Classes conseillées | **Signatures réelles = `MOTEURS.md` §7.1 (pilote, 29/11 : PR #737 les implémente ; ce tableau est caduc sur les noms)** : `public.classes_conseillees(p_eleve_id uuid DEFAULT NULL, p_apprenant_id uuid DEFAULT NULL, p_mode text DEFAULT 'placement', p_options jsonb DEFAULT '{}', p_curseur text DEFAULT NULL, p_taille integer DEFAULT 20) -> jsonb` (exactement un des deux premiers ; `p_apprenant_id` = une ligne `candidature_apprenants` pas encore acceptée) ; capacité `classes.voir` |
+| Enseignants conseillés | `public.enseignants_conseilles(p_classe_id uuid DEFAULT NULL, p_session_id uuid DEFAULT NULL, p_projet jsonb DEFAULT NULL, p_mode text DEFAULT NULL, p_exiger_disponibilites boolean DEFAULT NULL, p_options jsonb DEFAULT '{}', p_curseur text DEFAULT NULL, p_taille integer DEFAULT 20) -> jsonb` ; capacité `classes.voir` |
+| Profils semblables | `public.profils_semblables(p_eleve_id uuid DEFAULT NULL, p_apprenant_id uuid DEFAULT NULL, p_action text DEFAULT NULL, p_univers text DEFAULT 'sans_classe', p_options jsonb DEFAULT '{}', p_curseur text DEFAULT NULL, p_taille integer DEFAULT 50) -> jsonb` ; capacités `classes.voir`, `eleves.voir` et celle de l'action (`messages.ecrire_familles`, `classes.placer`, `evaluation.organiser`) ; `public.regroupements_conseilles(p_filtres jsonb DEFAULT '{}', p_curseur text DEFAULT NULL, p_taille integer DEFAULT 20) -> jsonb`, capacité `classes.gerer` |
 
 Forme commune :
 
