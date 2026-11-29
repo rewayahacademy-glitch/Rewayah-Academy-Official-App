@@ -33,7 +33,7 @@ BEGIN
 END
 $preflight$;
 
-CREATE FUNCTION pg_temp.remplacer(p_def text, p_avant text, p_apres text, p_n integer, p_nom text)
+CREATE OR REPLACE FUNCTION pg_temp.remplacer(p_def text, p_avant text, p_apres text, p_n integer, p_nom text)
 RETURNS text
 LANGUAGE plpgsql
 AS $f$
@@ -50,7 +50,7 @@ END;
 $f$;
 
 -- Remplace, de la premiere ancre a la seconde (comprise), un bloc ; chacune doit etre trouvee une seule fois.
-CREATE FUNCTION pg_temp.remplacer_entre(p_def text, p_debut text, p_fin text, p_apres text, p_nom text)
+CREATE OR REPLACE FUNCTION pg_temp.remplacer_entre(p_def text, p_debut text, p_fin text, p_apres text, p_nom text)
 RETURNS text
 LANGUAGE plpgsql
 AS $f$
@@ -71,7 +71,7 @@ BEGIN
 END;
 $f$;
 
-CREATE FUNCTION pg_temp.empreinte(p_f regprocedure, p_garde text)
+CREATE OR REPLACE FUNCTION pg_temp.empreinte(p_f regprocedure, p_garde text)
 RETURNS void
 LANGUAGE plpgsql
 AS $f$
@@ -102,6 +102,14 @@ BEGIN
     $b$  -- V1-S-PLACEMENT : une seule source de regles. Les liens historiques que les ecrans savent traduire sont gardes
   -- (eleve invalide, deja en classe, classe cloturee, deux enfants du meme foyer) ; l'ancien appel direct a
   -- private.fratrie_verifier est desormais fait par private.ge_placement_refus.
+  -- Verrous, dans le meme ordre que public.placer_eleve : foyer, puis eleve, puis classe (reentrants dans la
+  -- transaction : placer_eleve les a deja pris). Sans eux, deux freres ajoutes en meme temps par cette porte
+  -- contournaient la fratrie (chacun ne voyait pas l'autre).
+  if p_student_profile_id is not null and p_groupe_id is not null then
+    perform private.ge_verrouiller('foyer', coalesce(private.ge_foyer_de(p_student_profile_id), p_student_profile_id));
+    perform private.ge_verrouiller('eleve', p_student_profile_id);
+    perform private.ge_verrouiller('classe', p_groupe_id);
+  end if;
   v_raisons := private.ge_placement_refus(p_student_profile_id, p_groupe_id);
   if coalesce(pg_catalog.cardinality(v_raisons), 0) > 0 then
     -- Pour un adulte, le refus de type ou de genre garde son message historique (D5 : l'adulte n'est jamais dans une
@@ -133,7 +141,12 @@ BEGIN
 END
 $ajouter$;
 COMMENT ON FUNCTION public.ajouter_eleve_groupe(uuid, uuid, text) IS
-  'V1-S-PLACEMENT: guard_type=CAPACITE:classes.placer; regles dures par private.ge_placement_refus (photo, mixite, type, fratrie, horaire); date=2026-11-29.';
+  'V1-S-PLACEMENT: guard_type=CAPACITE:classes.placer; verrous foyer, eleve, classe ; regles dures par private.ge_placement_refus (photo, genre, mixite, type, fratrie, horaire); date=2026-11-29.';
+
+-- Aucun agent (service_role) par l'ancienne porte : ces deux fonctions ne sont appelees que par des utilisateurs
+-- (capacite) ou par les gestes de ce lot (SECURITY DEFINER). Verifie : aucune fonction Edge ne les appelle.
+REVOKE EXECUTE ON FUNCTION public.ajouter_eleve_groupe(uuid, uuid, text), public.retirer_eleve_groupe(uuid, uuid, text)
+  FROM service_role;
 
 -- 2. retirer_eleve_groupe
 DO $retirer$
@@ -240,6 +253,33 @@ BEGIN
 END
 $fusionner$;
 
+-- 5. creer_classe_depuis_regroupement (« Creer la classe ») : ses insertions de membres passaient SOUS la porte (fratrie
+--    seulement) : un enfant sans photo y entrait, F1 contournee. Chaque membre passe maintenant par
+--    private.ge_placement_refus. Seule exception : `eleve_non_officiel` (le regroupement part de demandes d'horaires deja
+--    envoyees : sa population n'est pas jugee ici, c'est une autre decision). Au premier refus, la creation entiere est
+--    refusee, rien n'est cree (meme comportement que la fratrie). Corps releve en production le 29/11/2026.
+DO $regroupement$
+DECLARE
+  v_def text := pg_catalog.pg_get_functiondef('public.creer_classe_depuis_regroupement(uuid,uuid,text)'::regprocedure);
+BEGIN
+  v_def := pg_temp.remplacer(v_def,
+    E'    PERFORM private.fratrie_verifier(v_groupe, v_student);\n',
+    E'    PERFORM private.fratrie_verifier(v_groupe, v_student);\n' ||
+    E'    IF EXISTS (SELECT 1 FROM pg_catalog.unnest(private.ge_placement_refus(v_student, v_groupe)) AS r\n' ||
+    E'                WHERE r <> ''eleve_non_officiel'') THEN\n' ||
+    E'      RAISE EXCEPTION ''placement refuse : %'', (SELECT r FROM pg_catalog.unnest(private.ge_placement_refus(v_student, v_groupe)) AS r\n' ||
+    E'                                                WHERE r <> ''eleve_non_officiel'' LIMIT 1)\n' ||
+    E'        USING ERRCODE = ''P0001'';\n' ||
+    E'    END IF;\n',
+    1, 'regroupement:regles');
+  EXECUTE v_def;
+  PERFORM pg_temp.empreinte('public.creer_classe_depuis_regroupement(uuid,uuid,text)'::regprocedure,
+    coalesce((SELECT substring(pg_catalog.obj_description(p.oid, 'pg_proc') FROM 'guard_type=([A-Za-z0-9_:.]+)')
+                FROM pg_catalog.pg_proc p
+               WHERE p.oid = 'public.creer_classe_depuis_regroupement(uuid,uuid,text)'::regprocedure), 'ADMIN'));
+END
+$regroupement$;
+
 DO $postflight$
 DECLARE
   v_f regprocedure;
@@ -255,6 +295,11 @@ BEGIN
     END IF;
     IF pg_catalog.has_function_privilege('anon', v_f, 'EXECUTE') THEN
       RAISE EXCEPTION 'PL portes postflight : % executable par anon', v_f;
+    END IF;
+    IF v_f IN ('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure,
+               'public.retirer_eleve_groupe(uuid,uuid,text)'::regprocedure)
+       AND pg_catalog.has_function_privilege('service_role', v_f, 'EXECUTE') THEN
+      RAISE EXCEPTION 'PL portes postflight : % executable par service_role', v_f;
     END IF;
     IF pg_catalog.pg_get_functiondef(v_f) LIKE '%app_role() = ''admin''%' THEN
       RAISE EXCEPTION 'PL portes postflight : % garde encore par le role', v_f;

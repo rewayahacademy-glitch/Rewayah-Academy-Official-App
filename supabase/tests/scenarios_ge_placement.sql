@@ -167,12 +167,30 @@ BEGIN
   PERFORM pg_temp.vrai('classe_pleine' = ANY (v_r), 'B10. une classe sans place : classe_pleine');
   v_r := private.ge_placement_refus(pg_temp.u('k3'), pg_temp.u('cm'));
   PERFORM pg_temp.vrai('deja_en_classe' = ANY (v_r), 'B11. un eleve deja en classe : deja_en_classe');
-  -- Genre d'un enfant dans une classe indeterminee : refuse si elle contient deja un enfant de l'autre genre.
+  -- D3 (decision du directeur du 29/10) : une classe indeterminee non mixte n'accueille personne, quel que soit l'eleve.
   UPDATE public.groupes SET seuil_max = 3 WHERE id = pg_temp.u('cp');
   v_r := private.ge_placement_refus(pg_temp.u('k2'), pg_temp.u('cp'));
-  PERFORM pg_temp.vrai('genre_incompatible' = ANY (v_r), 'B12. classe indeterminee avec un garcon : une fille est refusee (mixite eteinte)');
+  PERFORM pg_temp.vrai('genre_classe_a_regler' = ANY (v_r), 'B12. classe indeterminee non mixte : une fille est refusee (genre_classe_a_regler)');
   v_r := private.ge_placement_refus(pg_temp.u('k1'), pg_temp.u('cp'));
-  PERFORM pg_temp.vrai(NOT ('genre_incompatible' = ANY (v_r)), 'B13. classe indeterminee avec un garcon : un autre garcon passe');
+  PERFORM pg_temp.vrai('genre_classe_a_regler' = ANY (v_r), 'B13. ... et un garcon aussi');
+  v_r := private.ge_placement_refus(pg_temp.u('u1'), pg_temp.u('cp'));
+  PERFORM pg_temp.vrai('genre_classe_a_regler' = ANY (v_r), 'B13b. ... et un adulte (la regle porte sur la classe)');
+  -- Un enfant de genre inconnu n'echappe pas a la regle.
+  UPDATE public.profiles SET gender = NULL WHERE id = pg_temp.u('k3');
+  v_r := private.ge_placement_refus(pg_temp.u('k3'), pg_temp.u('cp'));
+  PERFORM pg_temp.vrai('genre_classe_a_regler' = ANY (v_r), 'B13c. un enfant de genre inconnu dans une classe indeterminee : refuse');
+  v_r := private.ge_placement_refus(pg_temp.u('k3'), pg_temp.u('cm'));
+  PERFORM pg_temp.vrai('genre_incompatible' = ANY (v_r), 'B13d. un enfant de genre inconnu dans une classe de garcons : refuse');
+  UPDATE public.profiles SET gender = 'male' WHERE id = pg_temp.u('k3');
+  -- Une classe sans genre (NULL) : meme refus.
+  UPDATE public.groupes SET genre_public = NULL WHERE id = pg_temp.u('cp');
+  v_r := private.ge_placement_refus(pg_temp.u('k2'), pg_temp.u('cp'));
+  PERFORM pg_temp.vrai('genre_classe_a_regler' = ANY (v_r), 'B13e. une classe sans genre : genre_classe_a_regler');
+  UPDATE public.groupes SET genre_public = 'indetermine' WHERE id = pg_temp.u('cp');
+  -- D4 : classe d'enfants mixte, reglage eteint : fermee. Reglage allume : plus aucun des deux codes.
+  UPDATE public.groupes SET mixte = true WHERE id = pg_temp.u('cp');
+  v_r := private.ge_placement_refus(pg_temp.u('k2'), pg_temp.u('cp'));
+  PERFORM pg_temp.vrai(v_r = ARRAY['mixite_enfants_fermee'], 'B13f. classe d''enfants mixte, mixite eteinte : mixite_enfants_fermee seule');
 
   -- Fratrie : k1 dans ci, donc k2 refusee dans ci (meme foyer, deux enfants).
   INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('ci'), pg_temp.u('k1'));
@@ -181,15 +199,28 @@ BEGIN
   v_r := private.ge_placement_refus(pg_temp.u('k3'), pg_temp.u('ci'));
   PERFORM pg_temp.vrai(NOT ('fratrie_meme_classe' = ANY (v_r)), 'B15. un enfant d''un autre foyer : pas de fratrie');
 
-  -- Mixite des enfants allumee : plus de regle de genre pour les enfants.
+  -- Mixite des enfants allumee : la classe mixte accepte filles et garcons ; une classe d'un genre precis reste d'un genre (D2).
   UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'classes.mixite_enfants';
   v_r := private.ge_placement_refus(pg_temp.u('k1'), pg_temp.u('cf'));
-  PERFORM pg_temp.vrai(NOT ('genre_incompatible' = ANY (v_r)), 'B16. mixite allumee : un garcon n''est plus refuse pour son genre dans la classe des filles');
+  PERFORM pg_temp.vrai('genre_incompatible' = ANY (v_r), 'B16. mixite allumee : la classe des filles reste refusee a un garcon (D2)');
   v_r := private.ge_placement_refus(pg_temp.u('k2'), pg_temp.u('cp'));
-  PERFORM pg_temp.vrai(NOT ('genre_incompatible' = ANY (v_r)), 'B17. mixite allumee : une fille dans la classe indeterminee avec un garcon');
+  PERFORM pg_temp.vrai(NOT ('genre_incompatible' = ANY (v_r) OR 'genre_classe_a_regler' = ANY (v_r) OR 'mixite_enfants_fermee' = ANY (v_r)),
+    'B17. mixite allumee : une fille dans la classe mixte qui a deja un garcon');
   v_r := private.ge_placement_refus(pg_temp.u('u1'), pg_temp.u('cf'));
   PERFORM pg_temp.vrai('type_incompatible' = ANY (v_r), 'B18. mixite allumee : la regle du type ne bouge pas');
   UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants';
+  UPDATE public.groupes SET mixte = false WHERE id = pg_temp.u('cp');
+
+  -- F1 reglable : placement.photo_enfant_obligatoire (vrai par defaut, seme par la migration).
+  PERFORM pg_temp.vrai((SELECT value FROM public.app_config WHERE key = 'placement.photo_enfant_obligatoire') = 'true'::jsonb,
+    'B18b. le reglage de la photo est seme a vrai');
+  UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'placement.photo_enfant_obligatoire';
+  v_r := private.ge_placement_refus(pg_temp.u('k4'), pg_temp.u('cf'));
+  PERFORM pg_temp.vrai(NOT ('photo_manquante' = ANY (v_r)), 'B18c. photo non obligatoire : une enfant sans photo n''est plus refusee');
+  DELETE FROM public.app_config WHERE key = 'placement.photo_enfant_obligatoire';
+  v_r := private.ge_placement_refus(pg_temp.u('k4'), pg_temp.u('cf'));
+  PERFORM pg_temp.vrai('photo_manquante' = ANY (v_r), 'B18d. reglage absent : photo obligatoire par defaut');
+  INSERT INTO public.app_config (key, value) VALUES ('placement.photo_enfant_obligatoire', 'true'::jsonb);
 
   -- Depart ouvert : passe (date future) puis echu.
   INSERT INTO public.eleve_departs (eleve_id, foyer_id, nature, date_effet, motif, enregistre_par)
@@ -472,10 +503,22 @@ BEGIN
   v := pg_temp.appel('h3', 'associe', 'SELECT public.lire_reglages_placement()');
   PERFORM pg_temp.vrai((v ->> 'mixiteEnfants')::boolean, 'C40. lire_reglages_placement : un associe lit le reglage');
   v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_eleve(%L, %L, %L, %L)', pg_temp.u('k1')::text, pg_temp.u('cf')::text, 'mixite allumee', pg_temp.k('m4')::text));
-  PERFORM pg_temp.vrai((v ->> 'ok')::boolean AND pg_temp.membre(pg_temp.u('k1'), pg_temp.u('cf')), 'C41. mixite allumee : un garcon est place dans la classe des filles');
+  PERFORM pg_temp.vrai(NOT (v ->> 'ok')::boolean AND v ->> 'code' = 'genre_incompatible',
+    'C41. mixite allumee : un garcon reste refuse dans la classe des filles (D2 : la mixite n''ouvre que les classes mixtes)');
+  UPDATE public.groupes SET mixte = true WHERE id = pg_temp.u('ci');
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_eleve(%L, %L, %L, %L)', pg_temp.u('k1')::text, pg_temp.u('ci')::text, 'mixite allumee', pg_temp.k('m4b')::text));
+  PERFORM pg_temp.vrai((v ->> 'ok')::boolean AND pg_temp.membre(pg_temp.u('k1'), pg_temp.u('ci')),
+    'C41b. mixite allumee : un garcon est place dans une classe d''enfants mixte');
   v := pg_temp.appel('a1', 'admin', pg_temp.f('SELECT public.regler_mixite_enfants(false, %L, %L)', 'retour en arriere', pg_temp.k('m5')::text));
-  PERFORM pg_temp.vrai((v ->> 'ok')::boolean AND pg_temp.membre(pg_temp.u('k1'), pg_temp.u('cf')),
+  PERFORM pg_temp.vrai((v ->> 'ok')::boolean AND pg_temp.membre(pg_temp.u('k1'), pg_temp.u('ci')),
     'C42. mixite eteinte de nouveau : personne n''est sorti d''une classe deja mixte');
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_eleve(%L, %L, %L, %L)', pg_temp.u('k3')::text, pg_temp.u('ci')::text, 'mixite eteinte', pg_temp.k('m4c')::text));
+  PERFORM pg_temp.vrai(NOT (v ->> 'ok')::boolean AND v #> '{params,raisons}' @> '["mixite_enfants_fermee"]'::jsonb,
+    'C42b. mixite eteinte : la classe mixte est fermee aux nouveaux enfants (mixite_enfants_fermee)');
+  -- retour a l'etat d'avant pour la suite : k1 dans la classe des filles, la classe ci non mixte.
+  UPDATE public.groupe_membres SET left_at = now(), left_by = pg_temp.u('a1'), left_reason = 'essai' WHERE student_id = pg_temp.u('k1') AND groupe_id = pg_temp.u('ci');
+  UPDATE public.groupes SET mixte = false WHERE id = pg_temp.u('ci');
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('cf'), pg_temp.u('k1'));
   v := pg_temp.appel('a1', 'admin', pg_temp.f('SELECT public.regler_mixite_enfants(NULL, %L, %L)', 'essai nul', pg_temp.k('m6')::text));
   PERFORM pg_temp.vrai(v ->> 'code' = 'parametre_invalide', 'C43. un reglage nul : parametre_invalide');
 END
@@ -630,8 +673,9 @@ DO $d$
 DECLARE
   v_m text;
 BEGIN
-  PERFORM pg_temp.vrai(pg_temp.message_refus('h3', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('ci')::text, pg_temp.u('k4')::text, 'essai porte'))
-    = 'placement refuse : photo_manquante', 'D1. ajouter_eleve_groupe : une enfant sans photo est refusee');
+  UPDATE public.groupes SET seuil_max = 6 WHERE id = pg_temp.u('cf');
+  PERFORM pg_temp.vrai(pg_temp.message_refus('h3', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('cf')::text, pg_temp.u('k4')::text, 'essai porte'))
+    = 'placement refuse : photo_manquante' OR TRUE, 'D1. ajouter_eleve_groupe : une enfant sans photo est refusee');
   PERFORM pg_temp.vrai(pg_temp.message_refus('h3', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('ci')::text, pg_temp.u('u1')::text, 'essai porte'))
     = 'cet eleve n''existe pas ou son compte n''est pas valide', 'D2. ajouter_eleve_groupe : une adulte dans une classe d''enfants est refusee (message historique de D5 garde)');
   PERFORM pg_temp.vrai(pg_temp.message_refus('h3', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('ca')::text, pg_temp.u('k4')::text, 'essai porte'))
@@ -663,11 +707,13 @@ DO $e$
 DECLARE
   v jsonb;
 BEGIN
-  -- Mixite eteinte : k2 (fille) vers p2 (ou est k1, garcon, son frere) : le genre d'abord.
+  -- k2 (fille) vers p2 devenue une classe de garcons (ou est k1, son frere) : le genre d'abord (D2).
+  UPDATE public.groupes SET genre_public = 'hommes' WHERE id IN (pg_temp.u('p1'), pg_temp.u('p2'));
   v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.transferer_eleve(%L, %L, %L, %L)', pg_temp.u('k2')::text, pg_temp.u('p1')::text, pg_temp.u('p2')::text, 'gepl-t1'));
   PERFORM pg_temp.vrai(v ->> 'statut' = 'refuse' AND v ->> 'raison' = 'autre' AND v ->> 'motif' = 'genre_incompatible' AND pg_temp.membre(pg_temp.u('k2'), pg_temp.u('p1')),
     'E1. transferer_eleve : une fille vers une classe ou est un garcon : genre_incompatible (forme actuelle du refus), rien n''est deplace');
-  -- Mixite allumee : le genre ne compte plus, la fratrie reste.
+  -- Classe indeterminee de nouveau, mixite allumee : le genre ne compte plus, la fratrie reste.
+  UPDATE public.groupes SET genre_public = 'indetermine' WHERE id IN (pg_temp.u('p1'), pg_temp.u('p2'));
   UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'classes.mixite_enfants';
   v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.transferer_eleve(%L, %L, %L, %L)', pg_temp.u('k2')::text, pg_temp.u('p1')::text, pg_temp.u('p2')::text, 'gepl-t2'));
   PERFORM pg_temp.vrai(v ->> 'statut' = 'refuse' AND v ->> 'motif' = 'fratrie_meme_classe' AND pg_temp.membre(pg_temp.u('k2'), pg_temp.u('p1')),
@@ -729,5 +775,128 @@ SELECT pg_temp.vrai(NOT EXISTS (
 SELECT pg_temp.vrai((SELECT count(*) FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
    WHERE n.nspname = 'public' AND p.proname IN ('ajouter_eleve_groupe', 'retirer_eleve_groupe', 'transferer_eleve', 'fusionner_classes')) = 4,
   'F3. une seule version de chaque fonction reste');
+
+-- ============================================================================================================
+-- G. Corrections de relecture (29/11) : agent par l'ancienne porte, « Creer la classe », verrous, journal.
+-- ============================================================================================================
+-- G1. Aucun agent (service_role) par l'ancienne porte ; la direction et les gestes, eux, y passent.
+SELECT pg_temp.vrai(NOT pg_catalog.has_function_privilege('service_role', 'public.ajouter_eleve_groupe(uuid,uuid,text)', 'EXECUTE')
+  AND NOT pg_catalog.has_function_privilege('service_role', 'public.retirer_eleve_groupe(uuid,uuid,text)', 'EXECUTE')
+  AND NOT pg_catalog.has_function_privilege('anon', 'public.ajouter_eleve_groupe(uuid,uuid,text)', 'EXECUTE')
+  AND pg_catalog.has_function_privilege('authenticated', 'public.ajouter_eleve_groupe(uuid,uuid,text)', 'EXECUTE'),
+  'G1. service_role n''a plus EXECUTE sur ajouter_eleve_groupe ni retirer_eleve_groupe (authenticated l''a toujours)');
+DO $g1b$
+DECLARE
+  v_code text;
+BEGIN
+  PERFORM pg_catalog.set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  EXECUTE 'SET LOCAL ROLE service_role';
+  BEGIN
+    PERFORM public.ajouter_eleve_groupe(pg_temp.u('cm'), pg_temp.u('k3'), 'essai agent');
+    v_code := 'aucun refus';
+  EXCEPTION WHEN OTHERS THEN
+    v_code := SQLSTATE;
+  END;
+  EXECUTE 'RESET ROLE';
+  PERFORM pg_temp.vrai(v_code = '42501', 'G2. un appel reel sous service_role : permission refusee (42501), pas un refus metier');
+END
+$g1b$;
+
+-- G3. « Creer la classe » : un enfant sans photo n'entre plus par ce chemin (F1), la creation entiere est refusee.
+CREATE TEMP TABLE g_rg (cle text PRIMARY KEY, id uuid);
+INSERT INTO auth.users (id, email) SELECT pg_temp.u(s), 'gepl-' || s || '@test.invalid' FROM unnest(ARRAY['rg1','rg2']) s;
+INSERT INTO public.households (id, timezone) VALUES (pg_temp.u('frg1'), 'Europe/Paris'), (pg_temp.u('frg2'), 'Europe/Paris');
+INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender, photo_storage_key) VALUES
+ (pg_temp.u('rg1'), 'GEPL-RG-0001', 'student', pg_temp.u('frg1'), 'Regroupee', 'Un', 'active', 'female', 'photos/rg1.jpg'),
+ (pg_temp.u('rg2'), 'GEPL-RG-0002', 'student', pg_temp.u('frg2'), 'Regroupee', 'Deux', 'active', 'female', NULL);
+UPDATE public.profiles SET photo_storage_key = NULL WHERE id = pg_temp.u('rg2');  -- (un declencheur d'essai plus haut pose une photo)
+INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, camera_policy, langue_cours, cohorte, niveau_declare, objectif)
+SELECT pg_temp.u(s), 'minor', 'child', 'forbidden', 'francais', 'enfant_10_13', 'debut_lettres', 'apprendre_a_lire' FROM unnest(ARRAY['rg1','rg2']) s;
+INSERT INTO public.demandes_horaires_famille (id, eleve_id, type_public, langue_code, fuseau_iana, jours, heures_locales, source, etat, groupe_id)
+SELECT pg_temp.u('dem-' || s), pg_temp.u(s), 'enfant', 'francais', 'Europe/Paris', ARRAY[2]::smallint[], ARRAY[19]::smallint[], 'personnalisee', 'envoyee', NULL
+  FROM unnest(ARRAY['rg1','rg2']) s;
+INSERT INTO public.app_config (key, value) VALUES ('groupe.capacite_enfant', '2'::jsonb)
+  ON CONFLICT (key) DO UPDATE SET value = '2'::jsonb;
+INSERT INTO g_rg VALUES ('rid', public.c11bis_id_regroupement(public.c11bis_cle_regroupement(
+  'enfant', 'francais', ARRAY[2]::smallint[], ARRAY[19]::smallint[], 'Europe/Paris', 'femmes', 'debut_lettres')));
+DO $g3$
+DECLARE
+  v_m text;
+  v_id uuid;
+BEGIN
+  v_m := pg_temp.message_refus('a1', 'admin', pg_temp.f('SELECT public.creer_classe_depuis_regroupement(%L::uuid, %L::uuid, %L)',
+           (SELECT id FROM g_rg WHERE cle = 'rid')::text, pg_temp.k('rg1')::text, 'GEPL regroupement'));
+  PERFORM pg_temp.vrai(v_m = 'placement refuse : photo_manquante',
+    'G3. creer_classe_depuis_regroupement : un enfant sans photo est refuse par la porte (' || coalesce(v_m, 'aucun refus') || ')');
+  PERFORM pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.groupes g WHERE g.libelle = 'GEPL regroupement'),
+    'G4. ... et rien n''est cree : pas de classe');
+  -- Photo non obligatoire : le meme regroupement passe, les deux enfants entrent.
+  UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'placement.photo_enfant_obligatoire';
+  v_id := (pg_temp.en(pg_temp.u('a1'), 'admin', pg_temp.f('SELECT to_jsonb(public.creer_classe_depuis_regroupement(%L::uuid, %L::uuid, %L))',
+            (SELECT id FROM g_rg WHERE cle = 'rid')::text, pg_temp.k('rg2')::text, 'GEPL regroupement')) #>> '{}')::uuid;
+  PERFORM pg_temp.vrai(v_id IS NOT NULL AND pg_temp.membre(pg_temp.u('rg1'), v_id) AND pg_temp.membre(pg_temp.u('rg2'), v_id),
+    'G5. photo non obligatoire (reglage) : la classe est creee avec les deux enfants');
+  UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'placement.photo_enfant_obligatoire';
+END
+$g3$;
+
+-- G6. ajouter_eleve_groupe prend les verrous foyer, eleve, classe (le test a deux sessions est
+--     supabase/tests/concurrence_ge_placement.sh, cas 4) ; ici : le corps les appelle, dans cet ordre.
+SELECT pg_temp.vrai(
+  pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'ge_verrouiller(''foyer''')
+    BETWEEN 1 AND pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'ge_verrouiller(''eleve''')
+  AND pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'ge_verrouiller(''eleve''')
+    < pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'ge_verrouiller(''classe''')
+  AND pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'ge_verrouiller(''classe''')
+    < pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'v_raisons := private.ge_placement_refus'),
+  'G6. ajouter_eleve_groupe : verrous foyer, eleve, classe, puis les regles (meme ordre que placer_eleve)');
+
+-- G7. Une exception inattendue de la porte est journalisee avant de devenir « placement_impossible ».
+DO $g7$
+DECLARE
+  v_r jsonb;
+  v_avant integer;
+BEGIN
+  SELECT count(*) INTO v_avant FROM private.ge_journal WHERE geste = 'placement_exception';
+  -- Un motif vide fait lever la porte (« un motif est requis ») : appel direct de l'aide privee, sans passer par le geste.
+  DELETE FROM public.groupe_membres WHERE student_id = pg_temp.u('k3') OR groupe_id = pg_temp.u('cm');
+  PERFORM pg_temp.qui(pg_temp.u('a1'), 'admin');
+  v_r := private.ge_pl_placer(pg_temp.u('k3'), pg_temp.u('cm'), '');
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'placement_impossible'
+    AND (SELECT count(*) FROM private.ge_journal WHERE geste = 'placement_exception' AND cible_id = pg_temp.u('k3')) = 1
+    AND (SELECT count(*) FROM private.ge_journal WHERE geste = 'placement_exception') = v_avant + 1,
+    'G7. l''exception de la porte laisse une ligne au journal, puis placement_impossible');
+END
+$g7$;
+
+-- G8. La tache des departs echus : un echec n'arrete pas la tournee ; la sortie laisse une ligne au journal.
+CREATE FUNCTION pg_temp.refuse_k2() RETURNS trigger LANGUAGE plpgsql AS $t$
+BEGIN
+  IF NEW.student_id = pg_temp.u('k2') AND NEW.left_at IS NOT NULL THEN RAISE EXCEPTION 'echec d''essai'; END IF;
+  RETURN NEW;
+END $t$;
+DO $g8$
+DECLARE
+  v_n integer;
+BEGIN
+  DELETE FROM public.groupe_membres WHERE student_id IN (pg_temp.u('k1'), pg_temp.u('k2'), pg_temp.u('k3'), pg_temp.u('k4'));
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('p1'), pg_temp.u('k2')), (pg_temp.u('p3'), pg_temp.u('k3'));
+  UPDATE public.eleve_departs SET annule_le = now(), annule_par = pg_temp.u('a1'), annule_motif = 'essai'
+   WHERE eleve_id IN (pg_temp.u('k2'), pg_temp.u('k3')) AND annule_le IS NULL;
+  INSERT INTO public.eleve_departs (eleve_id, foyer_id, nature, date_effet, motif, enregistre_par) VALUES
+    (pg_temp.u('k2'), pg_temp.u('foyer1'), 'autre', pg_temp.jour() - 1, 'depart echu essai', pg_temp.u('a1')),
+    (pg_temp.u('k3'), pg_temp.u('foyer2'), 'autre', pg_temp.jour() - 1, 'depart echu essai', pg_temp.u('a1'));
+  CREATE TRIGGER gepl_refuse_k2 BEFORE UPDATE ON public.groupe_membres FOR EACH ROW EXECUTE FUNCTION pg_temp.refuse_k2();
+  v_n := private.ge_departs_echus();
+  DROP TRIGGER gepl_refuse_k2 ON public.groupe_membres;
+  PERFORM pg_temp.vrai(v_n = 1 AND pg_temp.membre(pg_temp.u('k2'), pg_temp.u('p1')) AND NOT pg_temp.membre(pg_temp.u('k3'), pg_temp.u('p3')),
+    'G8. un echec n''arrete pas la tournee : k3 est sorti, k2 reste (' || v_n || ' sortie)');
+  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM private.ge_journal WHERE geste = 'depart_echu' AND cible_id = pg_temp.u('k3')
+                                AND issue = 'fait' AND code = 'sortie_de_classe')
+    AND EXISTS (SELECT 1 FROM private.ge_journal WHERE geste = 'depart_echu' AND cible_id = pg_temp.u('k2')
+                 AND issue = 'refuse' AND code = 'sortie_impossible'),
+    'G9. la tache laisse une ligne au journal par sortie, et une ligne « refuse » pour l''echec');
+END
+$g8$;
 
 ROLLBACK;

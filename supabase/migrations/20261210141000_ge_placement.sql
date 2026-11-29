@@ -74,8 +74,9 @@ AS $function$
 $function$;
 
 -- Un placement : les regles dures, puis l'unique ecriture, celle de ajouter_eleve_groupe.
--- Rend {"ok": bool, "code": ..., "raisons": [...]}. Une exception inattendue de la porte devient `placement_impossible`
--- (la capacite manquante, 42501, est relancee).
+-- Rend {"ok": bool, "code": ..., "raisons": [...]}. Une exception inattendue de la porte est journalisee
+-- (private.ge_journal, geste `placement_exception`) puis devient `placement_impossible` (la capacite manquante, 42501,
+-- est relancee).
 CREATE FUNCTION private.ge_pl_placer(p_eleve uuid, p_classe uuid, p_motif text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -95,6 +96,12 @@ BEGIN
     IF SQLSTATE = '42501' THEN
       RAISE;
     END IF;
+    -- L'exception ne se perd pas : une ligne au journal (refus, avec l'etat SQL et le message), puis la reponse.
+    INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, issue, code, details)
+    VALUES ('placement_exception', (SELECT a.profile_id FROM private.ge_acteur() a LIMIT 1), 'eleve', p_eleve,
+            'refuse', 'placement_impossible',
+            pg_catalog.jsonb_build_object('classe', p_classe, 'sqlstate', SQLSTATE,
+                                          'message', pg_catalog.left(SQLERRM, 300)));
     RETURN pg_catalog.jsonb_build_object('ok', false, 'code', 'placement_impossible',
                                          'raisons', pg_catalog.jsonb_build_array('placement_impossible'));
   END;
@@ -241,6 +248,8 @@ DECLARE
   v_refuses integer := 0;
   v_foyer uuid;
   v_dernier jsonb;
+  v_ev jsonb;
+  v_id uuid;
 BEGIN
   v_o := private.ge_ouvrir('accepter_et_placer', p_cle,
            pg_catalog.jsonb_build_object('demande', p_demande, 'version', p_version_attendue, 'placements', v_plac),
@@ -276,7 +285,26 @@ BEGIN
   v_r := public.accepter_admission(p_demande, p_version_attendue, p_cle::text);
   IF v_r ? 'erreur' THEN
     IF v_r ->> 'erreur' = 'conflit_candidature' THEN
-      v_dernier := private.ge_dernier_decideur('demande', p_demande, ARRAY['accepter_et_placer']);
+      v_dernier := private.ge_dernier_decideur('demande', p_demande,
+        ARRAY['accepter_et_placer', 'accepter_admission', 'refuser_admission', 'annuler_admission',
+              'annuler_refus_admission']);
+      -- Decision prise hors de ce geste (l'ancienne porte ne journalise pas dans ge_journal) : l'auteur de la
+      -- derniere transition de la demande, s'il est connu.
+      IF v_dernier ->> 'par' IS NULL THEN
+        SELECT pg_catalog.jsonb_build_object(
+                 'par', pg_catalog.btrim(coalesce(pr.first_name, '') || ' '
+                          || coalesce(pg_catalog.left(pg_catalog.btrim(pr.last_name), 1) || '.', '')),
+                 'le', pg_catalog.to_char(ev.cree_le AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+          INTO v_ev
+          FROM public.candidature_evenements ev
+          JOIN public.profiles pr ON pr.id = ev.auteur_id
+         WHERE ev.candidature_id = p_demande AND ev.type = 'transition' AND ev.auteur_id IS NOT NULL
+         ORDER BY ev.id DESC
+         LIMIT 1;
+        IF v_ev IS NOT NULL THEN
+          v_dernier := v_ev;
+        END IF;
+      END IF;
       RETURN private.ge_refuser('accepter_et_placer', v_o, 'deja_decide',
                coalesce(v_dernier, '{}'::jsonb) || pg_catalog.jsonb_build_object('versionCourante', v_r -> 'versionCourante'),
                'demande', p_demande);
@@ -289,7 +317,25 @@ BEGIN
     END IF;
   END IF;
 
-  -- (2) Les placements, chacun dans son bloc : un refus n'annule ni l'acceptation ni les autres.
+  -- (2) Verrous : tous les eleves (identifiants croissants), puis toutes les classes (identifiants croissants),
+  --     comme placer_plusieurs ; le foyer est deja verrouille. Les fiches des eleves viennent de naitre en (1).
+  FOR v_id IN
+    SELECT DISTINCT a.profil_eleve_id
+      FROM pg_catalog.jsonb_array_elements(v_plac) e
+      JOIN public.candidature_apprenants a ON a.id = (e ->> 'apprenant')::uuid
+                                          AND a.candidature_id = p_demande AND a.retire_le IS NULL
+     WHERE a.profil_eleve_id IS NOT NULL
+     ORDER BY a.profil_eleve_id
+  LOOP
+    PERFORM private.ge_verrouiller('eleve', v_id);
+  END LOOP;
+  FOR v_id IN
+    SELECT DISTINCT (e ->> 'classe')::uuid AS id FROM pg_catalog.jsonb_array_elements(v_plac) e ORDER BY 1
+  LOOP
+    PERFORM private.ge_verrouiller('classe', v_id);
+  END LOOP;
+
+  -- (3) Les placements, chacun dans son bloc : un refus n'annule ni l'acceptation ni les autres.
   FOR v_l IN
     SELECT (e.v ->> 'apprenant')::uuid AS apprenant, (e.v ->> 'classe')::uuid AS classe, e.n AS rang
       FROM pg_catalog.jsonb_array_elements(v_plac) WITH ORDINALITY AS e(v, n)
@@ -304,8 +350,6 @@ BEGIN
       v_res := pg_catalog.jsonb_build_object('ok', false, 'code', 'fiche_non_creee', 'raisons', '["fiche_non_creee"]'::jsonb);
     ELSE
       v_eleve := v_apprenant.profil_eleve_id;
-      PERFORM private.ge_verrouiller('eleve', v_eleve);
-      PERFORM private.ge_verrouiller('classe', v_l.classe);
       v_res := private.ge_pl_placer(v_eleve, v_l.classe, p_motif);
     END IF;
     IF (v_res ->> 'ok')::boolean THEN
@@ -476,6 +520,7 @@ DECLARE
                    (SELECT c.value #>> '{}' FROM public.app_config c WHERE c.key = 'fuseau_academie'), 'UTC'))::date;
   v_d record;
   v_n integer := 0;
+  v_foyer uuid;
 BEGIN
   FOR v_d IN
     SELECT d.eleve_id, d.motif, d.enregistre_par FROM public.eleve_departs d
@@ -483,8 +528,22 @@ BEGIN
        AND EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = d.eleve_id AND m.left_at IS NULL)
      ORDER BY d.eleve_id
   LOOP
-    PERFORM private.ge_sortir_de_classe(v_d.eleve_id, v_d.motif, v_d.enregistre_par);
-    v_n := v_n + 1;
+    -- Un bloc par ligne : un echec n'arrete pas la tournee ; il laisse une ligne `refuse` au journal.
+    BEGIN
+      v_foyer := private.ge_foyer_de(v_d.eleve_id);
+      PERFORM private.ge_verrouiller('foyer', coalesce(v_foyer, v_d.eleve_id));
+      PERFORM private.ge_verrouiller('eleve', v_d.eleve_id);
+      PERFORM private.ge_sortir_de_classe(v_d.eleve_id, v_d.motif, v_d.enregistre_par);
+      INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, foyer_id, issue, code, motif, details)
+      VALUES ('depart_echu', v_d.enregistre_par, 'eleve', v_d.eleve_id, v_foyer, 'fait', 'sortie_de_classe',
+              v_d.motif, pg_catalog.jsonb_build_object('par', 'tache'));
+      v_n := v_n + 1;
+    EXCEPTION WHEN OTHERS THEN
+      INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, issue, code, motif, details)
+      VALUES ('depart_echu', v_d.enregistre_par, 'eleve', v_d.eleve_id, 'refuse', 'sortie_impossible', v_d.motif,
+              pg_catalog.jsonb_build_object('par', 'tache', 'sqlstate', SQLSTATE,
+                                            'message', pg_catalog.left(SQLERRM, 300)));
+    END;
   END LOOP;
   RETURN v_n;
 END;
