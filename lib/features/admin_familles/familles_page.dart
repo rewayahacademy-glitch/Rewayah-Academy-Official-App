@@ -10,7 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
@@ -265,6 +267,10 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   Widget build(BuildContext context) {
     if (_nomsVue) {
       return PageShell(
+        entete: const SousNavigationDuDomaine(
+          domaine: AdminDomaine.elevesFamilles,
+          chemin: RoutesGestionEleves.familles,
+        ),
         key: FamillesPage.clePage,
         titre: t.ge.familles.titre,
         teteAvecLaListe: true,
@@ -300,6 +306,10 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       famillesPremierePageProvider(requete),
     );
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.elevesFamilles,
+        chemin: RoutesGestionEleves.familles,
+      ),
       key: FamillesPage.clePage,
       titre: t.ge.familles.titre,
       teteAvecLaListe: true,

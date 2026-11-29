@@ -14812,6 +14812,7 @@ class _Traductions$ge$barre$ar extends Traductions$ge$barre$fr {
 	@override String get enPause => 'في إيقاف مؤقت';
 	@override String get partis => 'المغادرون';
 	@override String get seancesReportees => 'حصص مؤجلة';
+	@override String get demandesFamilles => 'طلبات العائلات';
 	@override String get equipeDirection => 'فريق الإدارة';
 	@override String get contactsMasques => 'جهات اتصال مخفية';
 }
@@ -49789,6 +49790,7 @@ extension on TraductionsAr {
 			'ge.barre.enPause' => 'في إيقاف مؤقت',
 			'ge.barre.partis' => 'المغادرون',
 			'ge.barre.seancesReportees' => 'حصص مؤجلة',
+			'ge.barre.demandesFamilles' => 'طلبات العائلات',
 			'ge.barre.equipeDirection' => 'فريق الإدارة',
 			'ge.barre.contactsMasques' => 'جهات اتصال مخفية',
 			'ge.inscriptions.titre' => 'التسجيلات',
@@ -50216,9 +50218,9 @@ extension on TraductionsAr {
 			'ge.comptes.champs.niveau' => 'المستوى المصرَّح به (اختياري)',
 			'ge.comptes.champs.type' => 'النوع',
 			'ge.comptes.champs.enfant' => 'طفل',
-			'ge.comptes.champs.adulte' => 'بالغ',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.champs.adulte' => 'بالغ',
 			'ge.comptes.champs.preuve' => 'ما تحقّقتم منه',
 			'ge.comptes.champs.preuveAide' => 'اكتبوا ما تحقّقتم منه، وليس رقم وثيقة.',
 			'ge.comptes.champs.laisserVide' => 'اتركوا فارغًا ما لا يتغيّر.',

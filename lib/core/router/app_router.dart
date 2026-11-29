@@ -108,8 +108,6 @@ import '../../features/admin_pedagogie_qualite/qualite_page.dart'
     deferred as d_qualite_page;
 import '../../features/admin_personnes/fiche_eleve_direction_page.dart'
     deferred as d_fiche_eleve_direction_page;
-import '../../features/admin_personnes/personnes_page.dart'
-    deferred as d_personnes_page;
 import '../../features/admin_pilotage/pilotage_page.dart'
     deferred as d_pilotage_page;
 import '../../features/admin_planning/planning_page.dart'
@@ -377,7 +375,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_candidatures_page', d_candidatures_page.loadLibrary),
   ('d_travail_praxis_page', d_travail_praxis_page.loadLibrary),
   ('d_enseignants_page', d_enseignants_page.loadLibrary),
-  ('d_personnes_page', d_personnes_page.loadLibrary),
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
   ('d_eleves_page', d_eleves_page.loadLibrary),
   ('d_familles_page', d_familles_page.loadLibrary),
@@ -2082,7 +2079,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsDemandes,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
+          domaine: AdminDomaine.classes,
           child: PageDifferee(
             cle: 'd_demandes_page',
             charger: d_demandes_page.loadLibrary,
@@ -2622,31 +2619,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // BE-LISTE : « Personnes » ouvre Candidatures (la file de la direction) ;
-      // « Dossiers a valider » reste atteignable par le selecteur de section.
-      // PERSONNES-UNE-PAGE (b) : la racine de la rubrique est la page unique
-      // (onglets a icones, liste et apercu). Les anciennes pages gardent leur
-      // adresse jusqu'a l'etape (e).
+      // V1-MENAGE (29/11/2026) : la page « Personnes » doublait Candidatures et
+      // Enseignants ; elle est supprimee, son adresse ouvre l'Equipe (les
+      // anciens onglets Eleves et Familles, leurs pages).
       GoRouteSure(
         path: Routes.adminPersonnes,
-        // G3 bis (29/11/2026) : les onglets Eleves et Familles n'existent plus
-        // ici, leurs anciennes adresses ouvrent les nouvelles pages.
         redirect: (BuildContext _, GoRouterState etat) =>
             switch (etat.uri.queryParameters['onglet']) {
               'eleves' => RoutesGestionEleves.eleves,
               'familles' => RoutesGestionEleves.familles,
-              _ => null,
+              _ => RoutesGestionEleves.equipe,
             },
-        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.equipe,
-          child: PageDifferee(
-            cle: 'd_personnes_page',
-            charger: d_personnes_page.loadLibrary,
-            construire: () => d_personnes_page.PersonnesPage(
-              requete: etat.uri.queryParameters,
-            ),
-          ),
-        ),
       ),
       GoRouteSure(
         path: Routes.adminPersonnesDossiers,
@@ -2661,13 +2644,6 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             construire: () => d_dossiers_page.DossiersPage(
               profilId: switch (etat.extra) {
                 final String id => id,
-                (profilId: final String id, retour: String _) => id,
-                _ => null,
-              },
-              // PERSONNES-UNE-PAGE (f3) : la piece ouverte depuis la page
-              // « Personnes » ; fermer y ramene, pas a la file des dossiers.
-              retour: switch (etat.extra) {
-                (profilId: String _, retour: final String retour) => retour,
                 _ => null,
               },
             ),

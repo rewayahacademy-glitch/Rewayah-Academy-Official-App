@@ -25,6 +25,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_courriels.dart';
@@ -35,6 +37,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -435,6 +438,10 @@ class _CourrielsAdminPageState extends ConsumerState<CourrielsAdminPage> {
     // Suit le reseau pour que l'etat « sans donnees » se redessine.
     ref.watch(horsLigneProvider);
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.operations,
+        chemin: Routes.adminOperationsCourriels,
+      ),
       titre: a.titre,
       sousTitre: a.sousTitre,
       child: Align(

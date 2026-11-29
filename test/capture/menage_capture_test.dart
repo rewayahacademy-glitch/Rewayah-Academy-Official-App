@@ -56,6 +56,10 @@ void main() {
     ('operations-offres', Routes.adminOperations),
     ('dossiers-a-valider', Routes.adminPersonnesDossiers),
     ('inscriptions', RoutesGestionEleves.inscriptions),
+    ('demandes-des-familles', Routes.adminOperationsDemandes),
+    ('securite', Routes.adminSecuriteAudit),
+    ('finance', Routes.adminFinance),
+    ('personnes-redirige', Routes.adminPersonnes),
   ];
 
   group('V1-MENAGE', skip: sautSansCapture, () {

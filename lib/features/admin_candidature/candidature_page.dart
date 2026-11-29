@@ -322,22 +322,6 @@ class _EtatCandidatureDirectionPage
       context.go(
         file == null
             ? Routes.adminPersonnesCandidatures
-            : file.vuePersonnes != null
-            // Ouvert depuis la page « Personnes » : sa vue et ses filtres.
-            ? Uri(
-                path: Routes.adminPersonnes,
-                queryParameters: <String, String>{
-                  'onglet': 'enseignants',
-                  for (final MapEntry<String, String> e in file.adresse.entries)
-                    if (!const <String>{
-                      'file',
-                      'partis',
-                      'phase_file',
-                    }.contains(e.key))
-                      e.key: e.value,
-                  'element': widget.reference,
-                },
-              ).toString()
             : Uri(
                 path: Routes.adminPersonnesCandidatures,
                 queryParameters: file.adresse.isEmpty ? null : file.adresse,

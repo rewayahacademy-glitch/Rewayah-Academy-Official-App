@@ -404,6 +404,10 @@ ongletsSecurite() => <({String libelle, String chemin})>[
   // ECHELLE-CTRL-DIRECT-1 : le tirage des controles (regles et
   // historique), la direction seule.
   (libelle: t.admin.tirage.titre, chemin: Routes.adminSecuriteAuditTirages),
+  (
+    libelle: t.admin.tableau.outilsAccesAgents,
+    chemin: Routes.adminSecuriteAuditAccesAgents,
+  ),
 ];
 
 /// Les trois onglets pairs de l'Administration des communications, sous
@@ -555,6 +559,10 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
         libelle: t.ge.barre.seancesReportees,
         chemin: '${Routes.adminOperationsPlanning}?section=reportees',
       ),
+      (
+        libelle: t.ge.barre.demandesFamilles,
+        chemin: Routes.adminOperationsDemandes,
+      ),
     ],
     AdminDomaine.equipe: <SousLien>[
       (libelle: t.ge.barre.equipeDirection, chemin: RoutesGestionEleves.equipe),
@@ -608,13 +616,7 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
     AdminDomaine.configuration: ongletsConfiguration(
       politiqueRevueKyc: politiqueRevueKyc,
     ),
-    AdminDomaine.securite: <SousLien>[
-      ...ongletsSecurite(),
-      (
-        libelle: t.admin.tableau.outilsAccesAgents,
-        chemin: Routes.adminSecuriteAuditAccesAgents,
-      ),
-    ],
+    AdminDomaine.securite: ongletsSecurite(),
   };
 }
 

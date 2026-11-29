@@ -14279,6 +14279,7 @@ class _Traductions$ge$barre$en extends Traductions$ge$barre$fr {
 	@override String get enPause => 'On pause';
 	@override String get partis => 'Left';
 	@override String get seancesReportees => 'Postponed sessions';
+	@override String get demandesFamilles => 'Family requests';
 	@override String get equipeDirection => 'Management team';
 	@override String get contactsMasques => 'Masked contacts';
 }
@@ -48738,6 +48739,7 @@ extension on TraductionsEn {
 			'ge.barre.enPause' => 'On pause',
 			'ge.barre.partis' => 'Left',
 			'ge.barre.seancesReportees' => 'Postponed sessions',
+			'ge.barre.demandesFamilles' => 'Family requests',
 			'ge.barre.equipeDirection' => 'Management team',
 			'ge.barre.contactsMasques' => 'Masked contacts',
 			'ge.inscriptions.titre' => 'Enrolments',
@@ -49165,9 +49167,9 @@ extension on TraductionsEn {
 			'ge.comptes.champs.niveau' => 'Declared level (optional)',
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Child',
-			'ge.comptes.champs.adulte' => 'Adult',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.champs.adulte' => 'Adult',
 			'ge.comptes.champs.preuve' => 'What you checked',
 			'ge.comptes.champs.preuveAide' => 'Write what you checked, never a document number.',
 			'ge.comptes.champs.laisserVide' => 'Leave blank what does not change.',

@@ -29802,6 +29802,9 @@ class Traductions$ge$barre$fr {
 	/// fr: 'Séances reportées'
 	String get seancesReportees => 'Séances reportées';
 
+	/// fr: 'Demandes des familles'
+	String get demandesFamilles => 'Demandes des familles';
+
 	/// fr: 'Équipe de la direction'
 	String get equipeDirection => 'Équipe de la direction';
 
@@ -80918,6 +80921,7 @@ extension on Traductions {
 			'ge.barre.enPause' => 'En pause',
 			'ge.barre.partis' => 'Partis',
 			'ge.barre.seancesReportees' => 'Séances reportées',
+			'ge.barre.demandesFamilles' => 'Demandes des familles',
 			'ge.barre.equipeDirection' => 'Équipe de la direction',
 			'ge.barre.contactsMasques' => 'Contacts masqués',
 			'ge.inscriptions.titre' => 'Inscriptions',
@@ -81345,9 +81349,9 @@ extension on Traductions {
 			'ge.comptes.champs.niveau' => 'Niveau déclaré (facultatif)',
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Enfant',
-			'ge.comptes.champs.adulte' => 'Adulte',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.champs.adulte' => 'Adulte',
 			'ge.comptes.champs.preuve' => 'Ce que vous avez vérifié',
 			'ge.comptes.champs.preuveAide' => 'Écrivez ce que vous avez vérifié, jamais un numéro de document.',
 			'ge.comptes.champs.laisserVide' => 'Laissez vide ce qui ne change pas.',

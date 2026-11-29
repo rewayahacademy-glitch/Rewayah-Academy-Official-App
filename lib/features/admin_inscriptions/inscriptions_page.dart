@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/capacites_effectives.dart';
@@ -218,6 +220,10 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       pageArriveesProvider(_cle),
     );
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.inscriptions,
+        chemin: RoutesGestionEleves.inscriptions,
+      ),
       titre: t.ge.inscriptions.titre,
       // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui la prend ;
       // pleine largeur au bureau, sans retour (la barre laterale navigue),

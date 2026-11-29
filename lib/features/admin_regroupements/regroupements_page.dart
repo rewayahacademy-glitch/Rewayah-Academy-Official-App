@@ -32,7 +32,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_classes_admin.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/classes/nom_classe_distinct.dart';
@@ -383,6 +385,10 @@ class _RegroupementsPageEtat extends ConsumerState<RegroupementsPage> {
     );
 
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.classes,
+        chemin: Routes.adminOperationsRegroupements,
+      ),
       titre: r.titre,
       // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui prend toute
       // la largeur au bureau, sans retour (la barre laterale navigue).
