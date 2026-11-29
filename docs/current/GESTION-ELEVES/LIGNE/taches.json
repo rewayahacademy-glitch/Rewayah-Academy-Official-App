@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-29T00:35Z",
+ "mis_a_jour": "2026-11-29T00:50Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -260,6 +260,36 @@
    ],
    "statut": "en_cours",
    "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
+   "pr": null,
+   "preuve": "1re session : couche données seulement (ports, adaptateurs, faux, 2 tests) ; reprise en deux agents A (pages, arbre) et B (dossier)"
+  },
+  {
+   "id": "V1-E-ELEVES-FAMILLES-A",
+   "vague": 1,
+   "lot": "ECRANS",
+   "titre": "Pages Élèves, Familles, arbre de la famille, routes, captures",
+   "zone": "ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-SOCLE"
+   ],
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V1-E-ELEVES-FAMILLES-B",
+   "vague": 1,
+   "lot": "ECRANS",
+   "titre": "Dossier de l'élève fusionné dans la fiche : placement conseillé, corrections K1-K5, signalements, journal, session rafraîchie",
+   "zone": "ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V1-SOCLE"
+   ],
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-dossier-eleve",
    "pr": null,
    "preuve": null
   },
