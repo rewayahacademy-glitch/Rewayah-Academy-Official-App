@@ -17,10 +17,12 @@ import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/candidature/port_prevenir_candidats.dart';
 import '../../core/capacites/revue_dossiers_depuis_validation.dart';
 import '../../core/dossier/service_validation.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -57,10 +59,21 @@ class TableauDeBordPage extends ConsumerWidget {
   /// Le lien « Les chiffres de l'academie », sous la grille (21/11/2026).
   static const Key cleChiffres = ValueKey<String>('tableau-chiffres');
 
+  /// Le lien « Inviter une personne », sous la grille (29/11/2026).
+  static const Key cleInviter = ValueKey<String>('tableau-inviter');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
+
+    final CapacitesDirection? capacites = ref
+        .watch(capacitesDirectionProvider)
+        .value;
+    final bool peutInviter =
+        capacites != null &&
+        capacites.a(CapaciteDirection.equipeVoir) &&
+        capacites.a(CapaciteDirection.equipeInviter);
 
     final AsyncValue<IndicateursAdmin> indicateurs = ref.watch(
       indicateursProvider,
@@ -384,6 +397,26 @@ class TableauDeBordPage extends ConsumerWidget {
               ),
             ),
           ),
+          // EQUIPE-INVITER (29/11/2026) : le directeur ne retrouvait plus
+          // « Inviter ». Une entree ici, pour qui peut voir l'equipe ET inviter :
+          // elle ouvre la feuille de la page Equipe, il n'y en a qu'une.
+          if (peutInviter) ...<Widget>[
+            Ecart.vSm,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: TableauDeBordPage.cleInviter,
+                alignerEnDebut: true,
+                icone: AppIcons.profil,
+                libelle: t.ge.equipe.invitation.inviterUnePersonne,
+                onPress: () => unawaited(
+                  GoRouter.of(context).push<void>(
+                    RoutesGestionEleves.equipeInviter(),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

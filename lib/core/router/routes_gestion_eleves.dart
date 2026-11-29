@@ -76,6 +76,22 @@ abstract final class RoutesGestionEleves {
   static String famillePour(String foyerId) =>
       '$familles/${Uri.encodeComponent(foyerId)}';
 
+  /// Le parametre qui ouvre la feuille « Inviter une personne » en arrivant
+  /// sur la page Equipe (une seule feuille, une seule page).
+  static const String parametreInviter = 'inviter';
+
+  /// L'adresse de la page Equipe ouverte sur la feuille « Inviter une
+  /// personne ». [recherche] : le nom deja cherche (« Ajouter a l'equipe » depuis
+  /// la liste des enseignants).
+  static String equipeInviter({String? recherche}) => Uri(
+    path: equipe,
+    queryParameters: <String, String>{
+      parametreInviter: '1',
+      if (recherche != null && recherche.trim().isNotEmpty)
+        'q': recherche.trim(),
+    },
+  ).toString();
+
   /// L'adresse d'un collaborateur.
   static String collaborateurPour(String profilId) =>
       '$equipe/collaborateurs/${Uri.encodeComponent(profilId)}';

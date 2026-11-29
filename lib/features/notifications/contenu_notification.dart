@@ -382,7 +382,18 @@ NotificationContenu contenuNotificationPour(
     'enfant_ajoute' => evenements.enfantAjoute,
     'eleve_depart_enregistre' => evenements.eleveDepartEnregistre,
     'dossier_attribue' => evenements.dossierAttribue,
-    'capacites_changees' => evenements.capacitesChangees,
+    // V1-EQUIPE-INVITER-EXISTANT (29/11/2026) : le meme evenement porte aussi
+    // l'invitation d'une personne deja inscrite et la reponse de la personne ;
+    // un parametre le dit (aucun evenement neuf : le CHECK des notifications
+    // reste tel qu'installe).
+    'capacites_changees' =>
+      params['invitation'] == true
+          ? evenements.invitationEquipe
+          : params['invitation_acceptee'] == true
+          ? evenements.invitationEquipeAcceptee
+          : params['invitation_refusee'] == true
+          ? evenements.invitationEquipeRefusee
+          : evenements.capacitesChangees,
     'contact_masque' => evenements.contactMasque,
     'fuite_signalee' => evenements.fuiteSignalee,
     // Un evenement que cette version ne connait pas : dit, jamais perdu, et

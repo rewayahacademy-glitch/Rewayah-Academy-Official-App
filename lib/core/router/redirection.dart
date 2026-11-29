@@ -2,6 +2,8 @@ import '../../features/demo/mode_demonstration.dart';
 import '../apprendre/documents_apprendre.dart';
 import '../config/env.dart';
 import '../domain/enums.dart';
+import '../gestion_eleves/capacites_direction.dart';
+import '../gestion_eleves/porte_bureau.dart';
 import '../session/session_state.dart';
 import 'billet_salle.dart';
 import 'chemin_retour.dart';
@@ -49,6 +51,8 @@ String? deciderRedirection({
   bool atterrissageAdulte = false,
   bool accueilInscrits = false,
   bool villeAFournir = false,
+  CapacitesDirection? capacitesBureau,
+  bool capacitesBureauEnLecture = false,
 }) {
   // La salle de demonstration passe sans session hors production : donnees
   // fictives, aucun appel serveur (K-28). En production, la route n'existe
@@ -435,6 +439,27 @@ String? deciderRedirection({
       if (role == AppRole.associe &&
           RoutesGestionEleves.estPageGestion(cheminDemande)) {
         return null;
+      }
+      // V1-EQUIPE-INVITER-EXISTANT : un enseignant ou un comptable qui porte des
+      // capacites d'equipe accordees par le serveur (`mes_capacites`) ouvre les
+      // pages de la direction que ces capacites couvrent, sans changer de role.
+      // On lit la capacite, jamais le role pour decider : le role ne sert qu'a
+      // dire qui est concerne, la direction et les associes gardent leur regle.
+      // Une page que les capacites ne couvrent pas renvoie a la premiere page
+      // permise ; tant que les capacites se lisent, on ne decide rien. La
+      // barriere reste le serveur : chaque fonction exige sa capacite.
+      if ((role == AppRole.teacher || role == AppRole.accountant) &&
+          _dansLeSousArbre(cheminDemande, Routes.admin)) {
+        if (capacitesBureauEnLecture) {
+          return null;
+        }
+        if (capacitesBureau != null && !capacitesBureau.vide) {
+          return redirectionBureau(
+            capacitesBureau,
+            cheminDemande,
+            racine: racine,
+          );
+        }
       }
       // EA-ROLE-1 : l'adulte inscrit est un compte tuteur ; la capacite
       // « eleve autonome » servie (C-24) lui ouvre son espace d'eleve

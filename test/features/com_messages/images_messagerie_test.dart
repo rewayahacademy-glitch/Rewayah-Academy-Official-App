@@ -297,13 +297,17 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pump();
       await tester.tap(find.byType(ImageDeBulle));
-      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      // Des pas fixes, comme le test voisin : le decodage reel de l'image se
+      // fait hors du temps simule ; « pumpAndSettle » attendait un calme qui
+      // depend de la charge de la machine (CI #752 : delai depasse).
+      await _pas(tester);
+      expect(find.byType(ApercuImage), findsOneWidget);
       await tester.fling(
         find.byType(InteractiveViewer),
         const Offset(0, 400),
         1500,
       );
-      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      await _pas(tester);
       expect(find.byType(ApercuImage), findsNothing);
     });
   });
