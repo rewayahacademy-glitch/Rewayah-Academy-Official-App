@@ -80,7 +80,7 @@ const String cibleEleves = '${Routes.adminPersonnesComptes}?vue=eleves';
 const String cibleFamilles = '${Routes.adminPersonnesComptes}?vue=familles';
 
 /// Voir [cibleEleves].
-const String cibleEquipe = Routes.adminPersonnesCandidatures;
+const String cibleEquipe = Routes.adminPersonnes;
 
 /// La page de l'equipe de la direction (missions, invitations d'associes).
 const String cibleEquipeDirection = Routes.adminPersonnesEquipe;
@@ -204,7 +204,8 @@ AdminDomaine? domaineAffiche(AdminDomaine? domaine, String? chemin) {
         sous(Routes.adminPersonnesImport)) {
       return AdminDomaine.inscriptions;
     }
-    if (sous(Routes.adminPersonnesCandidatures) ||
+    if (chemin == Routes.adminPersonnes ||
+        sous(Routes.adminPersonnesCandidatures) ||
         sous(Routes.adminPersonnesEnseignants) ||
         sous(Routes.adminPersonnesEquipe) ||
         sous(Routes.adminPersonnesDossiers)) {
