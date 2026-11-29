@@ -1,5 +1,6 @@
 // V1-E-ELEVES-FAMILLES : adaptateur Supabase des corrections de comptes
-// (CONTRAT-V1 §3.1). Les noms de parametres sont ceux du contrat.
+// (CONTRAT-V1 §3.1). Les noms de parametres sont ceux du contrat, et ceux des
+// migrations 20261210198000 et 20261210198100 (V1-FAMILLE-GESTES).
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -131,6 +132,45 @@ class CorrectionsComptesSupabase implements PortCorrectionsComptes {
     'p_type': type.valeurSql,
     'p_annee_naissance': anneeNaissance,
     'p_preuve': preuve,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> ajouterProfilEleveAdulte(
+    String profil, {
+    required String langueCours,
+    String? niveau,
+    required String motif,
+    required String cle,
+  }) => _geste(GesteCorrection.ajouterProfilEleveAdulte, <String, Object?>{
+    'p_profil': profil,
+    'p_langue_cours': langueCours,
+    'p_niveau': niveau,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retirerProfilDouble(
+    String double,
+    String garde, {
+    required String motif,
+    required String cle,
+  }) => _geste(GesteCorrection.retirerProfilDouble, <String, Object?>{
+    'p_double': double,
+    'p_garde': garde,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retablirProfilDouble(
+    String double, {
+    required String motif,
+    required String cle,
+  }) => _geste(GesteCorrection.retablirProfilDouble, <String, Object?>{
+    'p_double': double,
     'p_motif': motif,
     'p_cle': cle,
   });

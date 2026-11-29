@@ -19430,7 +19430,12 @@
       "nom_rien_a_changer": "Le nom est déjà celui-là : choisissez « Confirmer le nom ».",
       "nom_motif_requis": "Écrivez un motif de 3 à 500 signes, puis réessayez.",
       "nom_cle_deja_utilisee": "Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.",
-      "nom_doublon_probable": "Une personne portant ce nom existe déjà. Vérifiez qu'il ne s'agit pas d'un doublon, puis réessayez avec un autre nom."
+      "nom_doublon_probable": "Une personne portant ce nom existe déjà. Vérifiez qu'il ne s'agit pas d'un doublon, puis réessayez avec un autre nom.",
+      "a_retablir": "Cette personne a déjà eu un profil d'élève, qui a été retiré : choisissez « Rétablir le profil d'élève ».",
+      "double_titulaire": "Le titulaire de la famille n'est jamais retiré comme profil en double : choisissez l'autre profil.",
+      "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
+      "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
+      "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19917,6 +19922,7 @@
     },
     "comptes": {
       "menu": "Corriger le compte",
+      "menuDe": "Corriger le compte : {nom}",
       "gestes": {
         "k1": {
           "titre": "Changer cet élève en tuteur",
@@ -19947,6 +19953,32 @@
           "titre": "Changer le type : enfant ou adulte",
           "phrase": "Le prix change à la prochaine facture ; la facture du mois n'est pas recalculée.",
           "cote": "La personne ou ses tuteurs sont prévenus dans l'application. Le prix change à la prochaine facture."
+        },
+        "k2Tuteur": {
+          "titre": "Ne suit pas de cours (tuteur seulement)",
+          "phrase": "La personne reste tuteur de sa famille, et titulaire si elle l'est ; seul son profil d'élève est retiré. Rien n'est supprimé : il peut être rétabli.",
+          "cote": "La personne garde son compte de tuteur et n'a plus de profil d'élève. Elle est prévenue dans l'application."
+        },
+        "retablir": {
+          "titre": "Rétablir le profil d'élève",
+          "phrase": "Rouvre le profil d'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.",
+          "cote": "La personne retrouve son profil d'élève. Elle est prévenue dans l'application."
+        },
+        "k7": {
+          "titre": "Suit aussi des cours",
+          "phrase": "Pour un tuteur qui veut aussi apprendre : un profil d'élève adulte est créé. La personne reste tuteur ; elle apparaît dans Élèves, sans classe, jusqu'à son placement.",
+          "cote": "La personne garde son compte de tuteur et a désormais un profil d'élève. Elle est prévenue dans l'application."
+        },
+        "double": {
+          "titre": "Profil en double",
+          "menu": "Profil en double…",
+          "phrase": "Pour une même personne inscrite deux fois dans la famille : choisissez le profil à garder. L'autre est retiré, ses factures non payées sont annulées, et son historique est gardé.",
+          "cote": "Le titulaire de la famille est prévenu dans l'application. Le profil retiré peut être rétabli."
+        },
+        "retablirDouble": {
+          "titre": "Rétablir le profil retiré",
+          "phrase": "Rouvre le profil retiré comme profil en double. Ses factures annulées restent annulées et ses classes ne reviennent pas : la direction les reprend si besoin.",
+          "cote": "Le titulaire de la famille est prévenu dans l'application."
         }
       },
       "champs": {
@@ -19970,7 +20002,12 @@
         "aucuneFamille": "Aucune famille trouvée.",
         "familleErreur": "La recherche n'a pas pu aboutir. Rien n'est changé.",
         "choisir": "Choisir cette famille",
-        "choisie": "Famille choisie : {nom}"
+        "choisie": "Famille choisie : {nom}",
+        "langueCours": "Langue du cours",
+        "langueAide": "Les langues que l'inscription propose.",
+        "languesErreur": "La liste des langues n'a pas pu être lue. Réessayez.",
+        "garder": "Le profil à garder",
+        "garderAide": "Le profil de la même personne qui reste. L'autre est retiré."
       },
       "etapes": {
         "continuer": "Voir ce qui va changer",
@@ -19996,7 +20033,33 @@
         "nonConfirme": "La correction n'est pas confirmée. Rechargez le dossier pour voir l'état réel avant de recommencer.",
         "seancesQuittees": "Séances à venir quittées : {n}",
         "pausesAnnulees": "Pauses annulées : {n}",
-        "facturesFinancees": "Factures à venir déjà financées : {n}"
+        "facturesFinancees": "Factures à venir déjà financées : {n}",
+        "factureDetail": "Facture de {mois} annulée : {montant}",
+        "seancesConservees": "Séances gardées sur le profil retiré : {n}",
+        "facturesRestentAnnulees": "Factures annulées qui le restent : {n}",
+        "classesNonRetablies": "Classes à reprendre : {n}",
+        "langueManque": "Choisissez la langue du cours, puis continuez.",
+        "gardeManque": "Choisissez le profil à garder, puis continuez.",
+        "factureSansEquivalent": "Facture de {mois} : elle n'existe que sur ce profil",
+        "rangARevoir": "La remise de fratrie du profil gardé reste à revoir pour {mois}.",
+        "seancesHorsClasse": "Places dans des séances à venir hors classe, non touchées : {n}",
+        "pausesNonRetablies": "Pauses annulées qui ne reviennent pas : {n}",
+        "historique": {
+          "titre": "Ce que porte ce profil",
+          "facturesFinancees": "Factures payées : {n}",
+          "paiements": "Paiements : {n}",
+          "portefeuille": "Lignes de portefeuille : {n}",
+          "bourses": "Bourses ou tarifs particuliers : {n}",
+          "evaluations": "Évaluations : {n}",
+          "souratesValidees": "Sourates validées : {n}",
+          "resumes": "Résumés de séance : {n}",
+          "observations": "Observations de l'enseignant : {n}",
+          "devoirs": "Travaux à préparer : {n}",
+          "notes": "Notes internes : {n}",
+          "progression": "Lignes de progression : {n}",
+          "messages": "Messages écrits : {n}",
+          "paiementsEnCours": "Paiements en cours : {n}"
+        }
       }
     },
     "familles": {
@@ -20056,7 +20119,7 @@
       "page": {
         "titre": "Famille {nom}",
         "arbre": "Les liens de la famille",
-        "arbreAide": "Chaque carte ouvre la personne.",
+        "arbreAide": "La carte d’une personne qui apprend ouvre son dossier.",
         "roleTitulaire": "Titulaire du compte",
         "roleSecondAdulte": "Second adulte",
         "roleEnfant": "Enfant",
@@ -20082,7 +20145,10 @@
         "journalAgent": "Praxis",
         "introuvable": "Cette famille n’existe pas ou n’est plus visible.",
         "erreur": "La famille n’a pas pu être lue. Réessayez.",
-        "retour": "Retour aux familles"
+        "retour": "Retour aux familles",
+        "profilRetire": "Profil d'élève retiré",
+        "doublesTitre": "Profils en double retirés",
+        "doubleLigne": "Profil en double retiré : {nom} (gardé : {garde})"
       }
     },
     "personnes": {

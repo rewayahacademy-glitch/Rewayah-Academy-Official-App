@@ -29817,6 +29817,21 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Une personne portant ce nom existe déjà. Vérifiez qu'il ne s'agit pas d'un doublon, puis réessayez avec un autre nom.'
 	String get nom_doublon_probable => 'Une personne portant ce nom existe déjà. Vérifiez qu\'il ne s\'agit pas d\'un doublon, puis réessayez avec un autre nom.';
+
+	/// fr: 'Cette personne a déjà eu un profil d'élève, qui a été retiré : choisissez « Rétablir le profil d'élève ».'
+	String get a_retablir => 'Cette personne a déjà eu un profil d\'élève, qui a été retiré : choisissez « Rétablir le profil d\'élève ».';
+
+	/// fr: 'Le titulaire de la famille n'est jamais retiré comme profil en double : choisissez l'autre profil.'
+	String get double_titulaire => 'Le titulaire de la famille n\'est jamais retiré comme profil en double : choisissez l\'autre profil.';
+
+	/// fr: 'Le profil à garder n'est pas élève : choisissez un autre profil de la famille.'
+	String get garde_pas_eleve => 'Le profil à garder n\'est pas élève : choisissez un autre profil de la famille.';
+
+	/// fr: 'Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.'
+	String get historique_a_fusionner => 'Ce profil porte de l\'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n\'existe pas encore.';
+
+	/// fr: 'Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.'
+	String get facture_sans_equivalent => 'Une facture d\'un mois passé ou du mois en cours n\'existe que sur ce profil : c\'est une vraie dette, elle ne disparaît pas. Elle doit d\'abord être réglée ; recommencez ensuite.';
 }
 
 // Path: ge.barre
@@ -30139,6 +30154,9 @@ class Traductions$ge$comptes$fr {
 
 	/// fr: 'Corriger le compte'
 	String get menu => 'Corriger le compte';
+
+	/// fr: 'Corriger le compte : {nom}'
+	String menuDe({required Object nom}) => 'Corriger le compte : ${nom}';
 
 	late final Traductions$ge$comptes$gestes$fr gestes = Traductions$ge$comptes$gestes$fr.internal(_root);
 	late final Traductions$ge$comptes$champs$fr champs = Traductions$ge$comptes$champs$fr.internal(_root);
@@ -54356,6 +54374,11 @@ class Traductions$ge$comptes$gestes$fr {
 	late final Traductions$ge$comptes$gestes$k4a$fr k4a = Traductions$ge$comptes$gestes$k4a$fr.internal(_root);
 	late final Traductions$ge$comptes$gestes$k4b$fr k4b = Traductions$ge$comptes$gestes$k4b$fr.internal(_root);
 	late final Traductions$ge$comptes$gestes$k5$fr k5 = Traductions$ge$comptes$gestes$k5$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$k2Tuteur$fr k2Tuteur = Traductions$ge$comptes$gestes$k2Tuteur$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$retablir$fr retablir = Traductions$ge$comptes$gestes$retablir$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$k7$fr k7 = Traductions$ge$comptes$gestes$k7$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$double$fr double = Traductions$ge$comptes$gestes$double$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$retablirDouble$fr retablirDouble = Traductions$ge$comptes$gestes$retablirDouble$fr.internal(_root);
 }
 
 // Path: ge.comptes.champs
@@ -54428,6 +54451,21 @@ class Traductions$ge$comptes$champs$fr {
 
 	/// fr: 'Famille choisie : {nom}'
 	String choisie({required Object nom}) => 'Famille choisie : ${nom}';
+
+	/// fr: 'Langue du cours'
+	String get langueCours => 'Langue du cours';
+
+	/// fr: 'Les langues que l'inscription propose.'
+	String get langueAide => 'Les langues que l\'inscription propose.';
+
+	/// fr: 'La liste des langues n'a pas pu être lue. Réessayez.'
+	String get languesErreur => 'La liste des langues n\'a pas pu être lue. Réessayez.';
+
+	/// fr: 'Le profil à garder'
+	String get garder => 'Le profil à garder';
+
+	/// fr: 'Le profil de la même personne qui reste. L'autre est retiré.'
+	String get garderAide => 'Le profil de la même personne qui reste. L\'autre est retiré.';
 }
 
 // Path: ge.comptes.etapes
@@ -54509,6 +54547,38 @@ class Traductions$ge$comptes$etapes$fr {
 
 	/// fr: 'Factures à venir déjà financées : {n}'
 	String facturesFinancees({required Object n}) => 'Factures à venir déjà financées : ${n}';
+
+	/// fr: 'Facture de {mois} annulée : {montant}'
+	String factureDetail({required Object mois, required Object montant}) => 'Facture de ${mois} annulée : ${montant}';
+
+	/// fr: 'Séances gardées sur le profil retiré : {n}'
+	String seancesConservees({required Object n}) => 'Séances gardées sur le profil retiré : ${n}';
+
+	/// fr: 'Factures annulées qui le restent : {n}'
+	String facturesRestentAnnulees({required Object n}) => 'Factures annulées qui le restent : ${n}';
+
+	/// fr: 'Classes à reprendre : {n}'
+	String classesNonRetablies({required Object n}) => 'Classes à reprendre : ${n}';
+
+	/// fr: 'Choisissez la langue du cours, puis continuez.'
+	String get langueManque => 'Choisissez la langue du cours, puis continuez.';
+
+	/// fr: 'Choisissez le profil à garder, puis continuez.'
+	String get gardeManque => 'Choisissez le profil à garder, puis continuez.';
+
+	/// fr: 'Facture de {mois} : elle n'existe que sur ce profil'
+	String factureSansEquivalent({required Object mois}) => 'Facture de ${mois} : elle n\'existe que sur ce profil';
+
+	/// fr: 'La remise de fratrie du profil gardé reste à revoir pour {mois}.'
+	String rangARevoir({required Object mois}) => 'La remise de fratrie du profil gardé reste à revoir pour ${mois}.';
+
+	/// fr: 'Places dans des séances à venir hors classe, non touchées : {n}'
+	String seancesHorsClasse({required Object n}) => 'Places dans des séances à venir hors classe, non touchées : ${n}';
+
+	/// fr: 'Pauses annulées qui ne reviennent pas : {n}'
+	String pausesNonRetablies({required Object n}) => 'Pauses annulées qui ne reviennent pas : ${n}';
+
+	late final Traductions$ge$comptes$etapes$historique$fr historique = Traductions$ge$comptes$etapes$historique$fr.internal(_root);
 }
 
 // Path: ge.familles.vue
@@ -54648,8 +54718,8 @@ class Traductions$ge$familles$page$fr {
 	/// fr: 'Les liens de la famille'
 	String get arbre => 'Les liens de la famille';
 
-	/// fr: 'Chaque carte ouvre la personne.'
-	String get arbreAide => 'Chaque carte ouvre la personne.';
+	/// fr: 'La carte d’une personne qui apprend ouvre son dossier.'
+	String get arbreAide => 'La carte d’une personne qui apprend ouvre son dossier.';
 
 	/// fr: 'Titulaire du compte'
 	String get roleTitulaire => 'Titulaire du compte';
@@ -54728,6 +54798,15 @@ class Traductions$ge$familles$page$fr {
 
 	/// fr: 'Retour aux familles'
 	String get retour => 'Retour aux familles';
+
+	/// fr: 'Profil d'élève retiré'
+	String get profilRetire => 'Profil d\'élève retiré';
+
+	/// fr: 'Profils en double retirés'
+	String get doublesTitre => 'Profils en double retirés';
+
+	/// fr: 'Profil en double retiré : {nom} (gardé : {garde})'
+	String doubleLigne({required Object nom, required Object garde}) => 'Profil en double retiré : ${nom} (gardé : ${garde})';
 }
 
 // Path: nomsDoubles.verif.motif
@@ -63031,6 +63110,150 @@ class Traductions$ge$comptes$gestes$k5$fr {
 
 	/// fr: 'La personne ou ses tuteurs sont prévenus dans l'application. Le prix change à la prochaine facture.'
 	String get cote => 'La personne ou ses tuteurs sont prévenus dans l\'application. Le prix change à la prochaine facture.';
+}
+
+// Path: ge.comptes.gestes.k2Tuteur
+class Traductions$ge$comptes$gestes$k2Tuteur$fr {
+	Traductions$ge$comptes$gestes$k2Tuteur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ne suit pas de cours (tuteur seulement)'
+	String get titre => 'Ne suit pas de cours (tuteur seulement)';
+
+	/// fr: 'La personne reste tuteur de sa famille, et titulaire si elle l'est ; seul son profil d'élève est retiré. Rien n'est supprimé : il peut être rétabli.'
+	String get phrase => 'La personne reste tuteur de sa famille, et titulaire si elle l\'est ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.';
+
+	/// fr: 'La personne garde son compte de tuteur et n'a plus de profil d'élève. Elle est prévenue dans l'application.'
+	String get cote => 'La personne garde son compte de tuteur et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.';
+}
+
+// Path: ge.comptes.gestes.retablir
+class Traductions$ge$comptes$gestes$retablir$fr {
+	Traductions$ge$comptes$gestes$retablir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rétablir le profil d'élève'
+	String get titre => 'Rétablir le profil d\'élève';
+
+	/// fr: 'Rouvre le profil d'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.'
+	String get phrase => 'Rouvre le profil d\'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.';
+
+	/// fr: 'La personne retrouve son profil d'élève. Elle est prévenue dans l'application.'
+	String get cote => 'La personne retrouve son profil d\'élève. Elle est prévenue dans l\'application.';
+}
+
+// Path: ge.comptes.gestes.k7
+class Traductions$ge$comptes$gestes$k7$fr {
+	Traductions$ge$comptes$gestes$k7$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Suit aussi des cours'
+	String get titre => 'Suit aussi des cours';
+
+	/// fr: 'Pour un tuteur qui veut aussi apprendre : un profil d'élève adulte est créé. La personne reste tuteur ; elle apparaît dans Élèves, sans classe, jusqu'à son placement.'
+	String get phrase => 'Pour un tuteur qui veut aussi apprendre : un profil d\'élève adulte est créé. La personne reste tuteur ; elle apparaît dans Élèves, sans classe, jusqu\'à son placement.';
+
+	/// fr: 'La personne garde son compte de tuteur et a désormais un profil d'élève. Elle est prévenue dans l'application.'
+	String get cote => 'La personne garde son compte de tuteur et a désormais un profil d\'élève. Elle est prévenue dans l\'application.';
+}
+
+// Path: ge.comptes.gestes.double
+class Traductions$ge$comptes$gestes$double$fr {
+	Traductions$ge$comptes$gestes$double$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Profil en double'
+	String get titre => 'Profil en double';
+
+	/// fr: 'Profil en double…'
+	String get menu => 'Profil en double…';
+
+	/// fr: 'Pour une même personne inscrite deux fois dans la famille : choisissez le profil à garder. L'autre est retiré, ses factures non payées sont annulées, et son historique est gardé.'
+	String get phrase => 'Pour une même personne inscrite deux fois dans la famille : choisissez le profil à garder. L\'autre est retiré, ses factures non payées sont annulées, et son historique est gardé.';
+
+	/// fr: 'Le titulaire de la famille est prévenu dans l'application. Le profil retiré peut être rétabli.'
+	String get cote => 'Le titulaire de la famille est prévenu dans l\'application. Le profil retiré peut être rétabli.';
+}
+
+// Path: ge.comptes.gestes.retablirDouble
+class Traductions$ge$comptes$gestes$retablirDouble$fr {
+	Traductions$ge$comptes$gestes$retablirDouble$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rétablir le profil retiré'
+	String get titre => 'Rétablir le profil retiré';
+
+	/// fr: 'Rouvre le profil retiré comme profil en double. Ses factures annulées restent annulées et ses classes ne reviennent pas : la direction les reprend si besoin.'
+	String get phrase => 'Rouvre le profil retiré comme profil en double. Ses factures annulées restent annulées et ses classes ne reviennent pas : la direction les reprend si besoin.';
+
+	/// fr: 'Le titulaire de la famille est prévenu dans l'application.'
+	String get cote => 'Le titulaire de la famille est prévenu dans l\'application.';
+}
+
+// Path: ge.comptes.etapes.historique
+class Traductions$ge$comptes$etapes$historique$fr {
+	Traductions$ge$comptes$etapes$historique$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce que porte ce profil'
+	String get titre => 'Ce que porte ce profil';
+
+	/// fr: 'Factures payées : {n}'
+	String facturesFinancees({required Object n}) => 'Factures payées : ${n}';
+
+	/// fr: 'Paiements : {n}'
+	String paiements({required Object n}) => 'Paiements : ${n}';
+
+	/// fr: 'Lignes de portefeuille : {n}'
+	String portefeuille({required Object n}) => 'Lignes de portefeuille : ${n}';
+
+	/// fr: 'Bourses ou tarifs particuliers : {n}'
+	String bourses({required Object n}) => 'Bourses ou tarifs particuliers : ${n}';
+
+	/// fr: 'Évaluations : {n}'
+	String evaluations({required Object n}) => 'Évaluations : ${n}';
+
+	/// fr: 'Sourates validées : {n}'
+	String souratesValidees({required Object n}) => 'Sourates validées : ${n}';
+
+	/// fr: 'Résumés de séance : {n}'
+	String resumes({required Object n}) => 'Résumés de séance : ${n}';
+
+	/// fr: 'Observations de l'enseignant : {n}'
+	String observations({required Object n}) => 'Observations de l\'enseignant : ${n}';
+
+	/// fr: 'Travaux à préparer : {n}'
+	String devoirs({required Object n}) => 'Travaux à préparer : ${n}';
+
+	/// fr: 'Notes internes : {n}'
+	String notes({required Object n}) => 'Notes internes : ${n}';
+
+	/// fr: 'Lignes de progression : {n}'
+	String progression({required Object n}) => 'Lignes de progression : ${n}';
+
+	/// fr: 'Messages écrits : {n}'
+	String messages({required Object n}) => 'Messages écrits : ${n}';
+
+	/// fr: 'Paiements en cours : {n}'
+	String paiementsEnCours({required Object n}) => 'Paiements en cours : ${n}';
 }
 
 // Path: recrutement.parcours.presentation.p1.academie
@@ -81165,6 +81388,11 @@ extension on Traductions {
 			'ge.codes.nom_motif_requis' => 'Écrivez un motif de 3 à 500 signes, puis réessayez.',
 			'ge.codes.nom_cle_deja_utilisee' => 'Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.',
 			'ge.codes.nom_doublon_probable' => 'Une personne portant ce nom existe déjà. Vérifiez qu\'il ne s\'agit pas d\'un doublon, puis réessayez avec un autre nom.',
+			'ge.codes.a_retablir' => 'Cette personne a déjà eu un profil d\'élève, qui a été retiré : choisissez « Rétablir le profil d\'élève ».',
+			'ge.codes.double_titulaire' => 'Le titulaire de la famille n\'est jamais retiré comme profil en double : choisissez l\'autre profil.',
+			'ge.codes.garde_pas_eleve' => 'Le profil à garder n\'est pas élève : choisissez un autre profil de la famille.',
+			'ge.codes.historique_a_fusionner' => 'Ce profil porte de l\'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n\'existe pas encore.',
+			'ge.codes.facture_sans_equivalent' => 'Une facture d\'un mois passé ou du mois en cours n\'existe que sur ce profil : c\'est une vraie dette, elle ne disparaît pas. Elle doit d\'abord être réglée ; recommencez ensuite.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -81539,13 +81767,13 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.classeVide' => 'Classe vide',
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Langue inconnue',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Enseignant déjà en place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'En attente d\'enseignant',
 			'ge.eleves.dossier.raisons.enseignantDifferentDeLaFratrie' => 'Enseignant différent de celui de la fratrie',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.memeEnseignantQueLaFratrie' => 'Même enseignant que la fratrie',
 			'ge.eleves.dossier.raisons.publicDifferent' => 'Enfants et adultes ne se mélangent pas',
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'Classe réservée à l\'autre genre',
@@ -81575,6 +81803,7 @@ extension on Traductions {
 			'ge.eleves.dossier.notes.erreur' => 'Les notes n\'ont pas pu être lues. Rechargez la page, puis réessayez.',
 			'ge.eleves.dossier.notes.erreurPlus' => 'La suite des notes n\'a pas pu être lue. Réessayez.',
 			'ge.comptes.menu' => 'Corriger le compte',
+			'ge.comptes.menuDe' => ({required Object nom}) => 'Corriger le compte : ${nom}',
 			'ge.comptes.gestes.k1.titre' => 'Changer cet élève en tuteur',
 			'ge.comptes.gestes.k1.phrase' => 'Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d\'élève est retiré.',
 			'ge.comptes.gestes.k1.cote' => 'À sa prochaine ouverture de session, la personne voit l\'accueil d\'un tuteur. Elle est prévenue dans l\'application.',
@@ -81593,6 +81822,22 @@ extension on Traductions {
 			'ge.comptes.gestes.k5.titre' => 'Changer le type : enfant ou adulte',
 			'ge.comptes.gestes.k5.phrase' => 'Le prix change à la prochaine facture ; la facture du mois n\'est pas recalculée.',
 			'ge.comptes.gestes.k5.cote' => 'La personne ou ses tuteurs sont prévenus dans l\'application. Le prix change à la prochaine facture.',
+			'ge.comptes.gestes.k2Tuteur.titre' => 'Ne suit pas de cours (tuteur seulement)',
+			'ge.comptes.gestes.k2Tuteur.phrase' => 'La personne reste tuteur de sa famille, et titulaire si elle l\'est ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.',
+			'ge.comptes.gestes.k2Tuteur.cote' => 'La personne garde son compte de tuteur et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.',
+			'ge.comptes.gestes.retablir.titre' => 'Rétablir le profil d\'élève',
+			'ge.comptes.gestes.retablir.phrase' => 'Rouvre le profil d\'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.',
+			'ge.comptes.gestes.retablir.cote' => 'La personne retrouve son profil d\'élève. Elle est prévenue dans l\'application.',
+			'ge.comptes.gestes.k7.titre' => 'Suit aussi des cours',
+			'ge.comptes.gestes.k7.phrase' => 'Pour un tuteur qui veut aussi apprendre : un profil d\'élève adulte est créé. La personne reste tuteur ; elle apparaît dans Élèves, sans classe, jusqu\'à son placement.',
+			'ge.comptes.gestes.k7.cote' => 'La personne garde son compte de tuteur et a désormais un profil d\'élève. Elle est prévenue dans l\'application.',
+			'ge.comptes.gestes.double.titre' => 'Profil en double',
+			'ge.comptes.gestes.double.menu' => 'Profil en double…',
+			'ge.comptes.gestes.double.phrase' => 'Pour une même personne inscrite deux fois dans la famille : choisissez le profil à garder. L\'autre est retiré, ses factures non payées sont annulées, et son historique est gardé.',
+			'ge.comptes.gestes.double.cote' => 'Le titulaire de la famille est prévenu dans l\'application. Le profil retiré peut être rétabli.',
+			'ge.comptes.gestes.retablirDouble.titre' => 'Rétablir le profil retiré',
+			'ge.comptes.gestes.retablirDouble.phrase' => 'Rouvre le profil retiré comme profil en double. Ses factures annulées restent annulées et ses classes ne reviennent pas : la direction les reprend si besoin.',
+			'ge.comptes.gestes.retablirDouble.cote' => 'Le titulaire de la famille est prévenu dans l\'application.',
 			'ge.comptes.champs.prenom' => 'Prénom',
 			'ge.comptes.champs.nom' => 'Nom',
 			'ge.comptes.champs.genre' => 'Genre',
@@ -81614,6 +81859,11 @@ extension on Traductions {
 			'ge.comptes.champs.familleErreur' => 'La recherche n\'a pas pu aboutir. Rien n\'est changé.',
 			'ge.comptes.champs.choisir' => 'Choisir cette famille',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'Famille choisie : ${nom}',
+			'ge.comptes.champs.langueCours' => 'Langue du cours',
+			'ge.comptes.champs.langueAide' => 'Les langues que l\'inscription propose.',
+			'ge.comptes.champs.languesErreur' => 'La liste des langues n\'a pas pu être lue. Réessayez.',
+			'ge.comptes.champs.garder' => 'Le profil à garder',
+			'ge.comptes.champs.garderAide' => 'Le profil de la même personne qui reste. L\'autre est retiré.',
 			'ge.comptes.etapes.continuer' => 'Voir ce qui va changer',
 			'ge.comptes.etapes.apercuTitre' => 'Ce qui va changer',
 			'ge.comptes.etapes.apercuChargement' => 'Calcul de ce qui va changer…',
@@ -81638,6 +81888,30 @@ extension on Traductions {
 			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'Séances à venir quittées : ${n}',
 			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'Pauses annulées : ${n}',
 			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'Factures à venir déjà financées : ${n}',
+			'ge.comptes.etapes.factureDetail' => ({required Object mois, required Object montant}) => 'Facture de ${mois} annulée : ${montant}',
+			'ge.comptes.etapes.seancesConservees' => ({required Object n}) => 'Séances gardées sur le profil retiré : ${n}',
+			'ge.comptes.etapes.facturesRestentAnnulees' => ({required Object n}) => 'Factures annulées qui le restent : ${n}',
+			'ge.comptes.etapes.classesNonRetablies' => ({required Object n}) => 'Classes à reprendre : ${n}',
+			'ge.comptes.etapes.langueManque' => 'Choisissez la langue du cours, puis continuez.',
+			'ge.comptes.etapes.gardeManque' => 'Choisissez le profil à garder, puis continuez.',
+			'ge.comptes.etapes.factureSansEquivalent' => ({required Object mois}) => 'Facture de ${mois} : elle n\'existe que sur ce profil',
+			'ge.comptes.etapes.rangARevoir' => ({required Object mois}) => 'La remise de fratrie du profil gardé reste à revoir pour ${mois}.',
+			'ge.comptes.etapes.seancesHorsClasse' => ({required Object n}) => 'Places dans des séances à venir hors classe, non touchées : ${n}',
+			'ge.comptes.etapes.pausesNonRetablies' => ({required Object n}) => 'Pauses annulées qui ne reviennent pas : ${n}',
+			'ge.comptes.etapes.historique.titre' => 'Ce que porte ce profil',
+			'ge.comptes.etapes.historique.facturesFinancees' => ({required Object n}) => 'Factures payées : ${n}',
+			'ge.comptes.etapes.historique.paiements' => ({required Object n}) => 'Paiements : ${n}',
+			'ge.comptes.etapes.historique.portefeuille' => ({required Object n}) => 'Lignes de portefeuille : ${n}',
+			'ge.comptes.etapes.historique.bourses' => ({required Object n}) => 'Bourses ou tarifs particuliers : ${n}',
+			'ge.comptes.etapes.historique.evaluations' => ({required Object n}) => 'Évaluations : ${n}',
+			'ge.comptes.etapes.historique.souratesValidees' => ({required Object n}) => 'Sourates validées : ${n}',
+			'ge.comptes.etapes.historique.resumes' => ({required Object n}) => 'Résumés de séance : ${n}',
+			'ge.comptes.etapes.historique.observations' => ({required Object n}) => 'Observations de l\'enseignant : ${n}',
+			'ge.comptes.etapes.historique.devoirs' => ({required Object n}) => 'Travaux à préparer : ${n}',
+			'ge.comptes.etapes.historique.notes' => ({required Object n}) => 'Notes internes : ${n}',
+			'ge.comptes.etapes.historique.progression' => ({required Object n}) => 'Lignes de progression : ${n}',
+			'ge.comptes.etapes.historique.messages' => ({required Object n}) => 'Messages écrits : ${n}',
+			'ge.comptes.etapes.historique.paiementsEnCours' => ({required Object n}) => 'Paiements en cours : ${n}',
 			'ge.familles.titre' => 'Familles',
 			'ge.familles.filtreAccesEchu' => 'Accès échus',
 			'ge.familles.vues' => 'Vues de la liste des familles',
@@ -81685,7 +81959,7 @@ extension on Traductions {
 			'ge.familles.ecrire.nonConfirme' => 'L’envoi n’est pas confirmé. Réessayez : l’e-mail ne partira pas deux fois.',
 			'ge.familles.page.titre' => ({required Object nom}) => 'Famille ${nom}',
 			'ge.familles.page.arbre' => 'Les liens de la famille',
-			'ge.familles.page.arbreAide' => 'Chaque carte ouvre la personne.',
+			'ge.familles.page.arbreAide' => 'La carte d’une personne qui apprend ouvre son dossier.',
 			'ge.familles.page.roleTitulaire' => 'Titulaire du compte',
 			'ge.familles.page.roleSecondAdulte' => 'Second adulte',
 			'ge.familles.page.roleEnfant' => 'Enfant',
@@ -81712,6 +81986,9 @@ extension on Traductions {
 			'ge.familles.page.introuvable' => 'Cette famille n’existe pas ou n’est plus visible.',
 			'ge.familles.page.erreur' => 'La famille n’a pas pu être lue. Réessayez.',
 			'ge.familles.page.retour' => 'Retour aux familles',
+			'ge.familles.page.profilRetire' => 'Profil d\'élève retiré',
+			'ge.familles.page.doublesTitre' => 'Profils en double retirés',
+			'ge.familles.page.doubleLigne' => ({required Object nom, required Object garde}) => 'Profil en double retiré : ${nom} (gardé : ${garde})',
 			'ge.personnes.precedent' => 'Précédent',
 			'ge.personnes.suivant' => 'Suivant',
 			'ge.personnes.retourListe' => 'Retour à la liste',

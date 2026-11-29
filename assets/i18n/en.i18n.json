@@ -19442,7 +19442,12 @@
       "nom_rien_a_changer": "The name is already this one: choose \"Confirm the name\".",
       "nom_motif_requis": "Write a reason of 3 to 500 characters, then try again.",
       "nom_cle_deja_utilisee": "This correction has already been used for something else: close the sheet, reopen the file, then start again.",
-      "nom_doublon_probable": "A person with this name already exists. Check that it is not a duplicate, then try again with another name."
+      "nom_doublon_probable": "A person with this name already exists. Check that it is not a duplicate, then try again with another name.",
+      "a_retablir": "This person already had a student profile, which was removed: choose Restore the student profile.",
+      "double_titulaire": "The family's account holder is never removed as a duplicate profile: choose the other profile.",
+      "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
+      "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
+      "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19929,6 +19934,7 @@
     },
     "comptes": {
       "menu": "Correct the account",
+      "menuDe": "Correct the account: {nom}",
       "gestes": {
         "k1": {
           "titre": "Change this student into a guardian",
@@ -19959,6 +19965,32 @@
           "titre": "Change the type: child or adult",
           "phrase": "The price changes on the next invoice; this month's invoice is not recalculated.",
           "cote": "The person or their guardians are notified in the app. The price changes on the next invoice."
+        },
+        "k2Tuteur": {
+          "titre": "Takes no classes (guardian only)",
+          "phrase": "The person stays their family's guardian, and account holder if they are; only their student profile is removed. Nothing is deleted: it can be restored.",
+          "cote": "The person keeps their guardian account and no longer has a student profile. They are notified in the app."
+        },
+        "retablir": {
+          "titre": "Restore the student profile",
+          "phrase": "Reopens the student profile that was removed. Classes left and cancelled invoices do not come back: place the person again if needed.",
+          "cote": "The person gets their student profile back. They are notified in the app."
+        },
+        "k7": {
+          "titre": "Also takes classes",
+          "phrase": "For a guardian who also wants to learn: an adult student profile is created. The person stays a guardian; they appear in Students, without a class, until they are placed.",
+          "cote": "The person keeps their guardian account and now has a student profile. They are notified in the app."
+        },
+        "double": {
+          "titre": "Duplicate profile",
+          "menu": "Duplicate profile…",
+          "phrase": "For the same person registered twice in the family: choose the profile to keep. The other is removed, its unpaid invoices are cancelled, and its history is kept.",
+          "cote": "The family's account holder is notified in the app. The removed profile can be restored."
+        },
+        "retablirDouble": {
+          "titre": "Restore the removed profile",
+          "phrase": "Reopens the profile removed as a duplicate. Its cancelled invoices stay cancelled and its classes do not come back: the management takes them up again if needed.",
+          "cote": "The family's account holder is notified in the app."
         }
       },
       "champs": {
@@ -19982,7 +20014,12 @@
         "aucuneFamille": "No family found.",
         "familleErreur": "The search could not complete. Nothing was changed.",
         "choisir": "Choose this family",
-        "choisie": "Chosen family: {nom}"
+        "choisie": "Chosen family: {nom}",
+        "langueCours": "Course language",
+        "langueAide": "The languages offered at sign-up.",
+        "languesErreur": "The list of languages could not be read. Try again.",
+        "garder": "The profile to keep",
+        "garderAide": "The profile of the same person that stays. The other is removed."
       },
       "etapes": {
         "continuer": "See what will change",
@@ -20008,7 +20045,33 @@
         "nonConfirme": "The correction is not confirmed. Reload the file to see the real state before trying again.",
         "seancesQuittees": "Upcoming sessions left: {n}",
         "pausesAnnulees": "Pauses cancelled: {n}",
-        "facturesFinancees": "Upcoming invoices already funded: {n}"
+        "facturesFinancees": "Upcoming invoices already funded: {n}",
+        "factureDetail": "{mois} invoice cancelled: {montant}",
+        "seancesConservees": "Sessions kept on the removed profile: {n}",
+        "facturesRestentAnnulees": "Cancelled invoices that stay cancelled: {n}",
+        "classesNonRetablies": "Classes to take up again: {n}",
+        "langueManque": "Choose the course language, then continue.",
+        "gardeManque": "Choose the profile to keep, then continue.",
+        "factureSansEquivalent": "{mois} invoice: it exists only on this profile",
+        "rangARevoir": "The sibling discount of the kept profile is still to be reviewed for {mois}.",
+        "seancesHorsClasse": "Places in upcoming sessions outside a class, left untouched: {n}",
+        "pausesNonRetablies": "Cancelled pauses that do not come back: {n}",
+        "historique": {
+          "titre": "What this profile carries",
+          "facturesFinancees": "Paid invoices: {n}",
+          "paiements": "Payments: {n}",
+          "portefeuille": "Wallet lines: {n}",
+          "bourses": "Grants or special prices: {n}",
+          "evaluations": "Assessments: {n}",
+          "souratesValidees": "Validated surahs: {n}",
+          "resumes": "Session summaries: {n}",
+          "observations": "Teacher observations: {n}",
+          "devoirs": "Work to prepare: {n}",
+          "notes": "Internal notes: {n}",
+          "progression": "Progress lines: {n}",
+          "messages": "Written messages: {n}",
+          "paiementsEnCours": "Payments in progress: {n}"
+        }
       }
     },
     "familles": {
@@ -20068,7 +20131,7 @@
       "page": {
         "titre": "The {nom} family",
         "arbre": "How the family is linked",
-        "arbreAide": "Each card opens the person.",
+        "arbreAide": "The card of a person who learns opens their file.",
         "roleTitulaire": "Account holder",
         "roleSecondAdulte": "Second adult",
         "roleEnfant": "Child",
@@ -20094,7 +20157,10 @@
         "journalAgent": "Praxis",
         "introuvable": "This family does not exist or is no longer visible.",
         "erreur": "The family could not be read. Try again.",
-        "retour": "Back to families"
+        "retour": "Back to families",
+        "profilRetire": "Student profile removed",
+        "doublesTitre": "Duplicate profiles removed",
+        "doubleLigne": "Duplicate profile removed: {nom} (kept: {garde})"
       }
     },
     "personnes": {
