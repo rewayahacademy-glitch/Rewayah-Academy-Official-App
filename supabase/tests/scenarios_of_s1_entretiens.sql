@@ -12,7 +12,9 @@
 --  H. la pagination par curseur et la limite serveur.
 --  I. la liste vide, dans ses trois etats.
 --  J. l'en-tete de totaux (dont le compteur "aucun entretien planifie") et ce que la planification existante recoit.
---  K. la mesure : 400 candidats, 50 eleves sans classe.
+--  K. la mesure : 400 candidats, 50 eleves sans classe (un appel par page).
+--  O. le nombre de personnes debloquees ; P. un recrute au plafond de classes ne couvre plus ;
+--  Q. la porte d'un porteur de mission (lire ET planifier_entretien).
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Doit TOMBER sans la migration 20261210198600.
 \set ON_ERROR_STOP on
 \ir _moteurs_fixtures.sql
@@ -133,8 +135,8 @@ BEGIN
   m2 := pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 20);
 
   v_res := public.entretiens_a_faire(50);
-  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = ARRAY[f4, f2, f1, f5, f3, m2, m1],
-    'A1 : ordre attendu f4, f2, f1, f5, f3, m2, m1 ; obtenu ' || pg_temp.ids(v_res)::text);
+  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = ARRAY[f2, f1, f4, f5, f3, m2, m1],
+    'A1 : ordre attendu f2, f1, f4, f5, f3, m2, m1 ; obtenu ' || pg_temp.ids(v_res)::text);
   -- (a) m1 est dans un segment qui a un recrute : apres m2 (segment sans recrute), malgre son anciennete.
   PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, m1) -> 'principal' ->> 'recrutes')::integer = 1
     AND (pg_temp.ligne_de(v_res, m2) -> 'principal' ->> 'recrutes')::integer = 0, 'A2 : le compte de recrutes du segment');
@@ -146,6 +148,9 @@ BEGIN
     AND pg_temp.ligne_de(v_res, f5) -> 'principal' ->> 'couvertureHeures' = 'aucune'
     AND pg_temp.ligne_de(v_res, f1) -> 'principal' ->> 'couvertureHeures' = 'non_donnees',
     'A4 : couverture ' || (pg_temp.ligne_de(v_res, f4) -> 'principal')::text || (pg_temp.ligne_de(v_res, f5) -> 'principal')::text);
+  -- Le nombre de personnes debloquees (2 contre 1) passe avant la couverture des heures : f1 et f2 avant f4.
+  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, f1) ->> 'personnesDebloquees')::integer = 2
+    AND (pg_temp.ligne_de(v_res, f4) ->> 'personnesDebloquees')::integer = 1, 'A4b : personnes debloquees');
   -- (d) l'anciennete : f2 (50 jours) avant f1 (10 jours), a tout le reste egal ; et elle est rendue.
   PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, f2) ->> 'ancienneteJours')::integer = 50, 'A5 : anciennete en jours');
   -- Un segment est rendu en codes, pas en phrases.
@@ -226,7 +231,7 @@ BEGIN
   PERFORM set_config('session_replication_role', 'origin', true);
   v_res := public.entretiens_a_faire(50);
   PERFORM pg_temp.verifier(pg_temp.ids(v_res) = ARRAY[ok], 'D1 : seul le candidat pret ; obtenu ' || pg_temp.ids(v_res)::text);
-  PERFORM pg_temp.verifier((v_res -> 'totaux' ->> 'enAttenteEntretien')::integer = 1, 'D2 : le total ne compte que les prets');
+  PERFORM pg_temp.verifier((v_res -> 'totaux' ->> 'prets')::integer = 1, 'D2 : le total ne compte que les prets');
   PERFORM pg_temp.verifier((v_res -> 'totaux' ->> 'entretiensPlanifies')::integer = 1, 'D3 : le compteur des entretiens planifies');
   RAISE NOTICE 'D (non prets) : ok';
 END $d$;
@@ -297,8 +302,7 @@ BEGIN
     AND NOT has_function_privilege('agent_ro', 'public.entretiens_a_faire(integer,uuid)', 'EXECUTE')
     AND NOT has_function_privilege('service_role', 'public.entretiens_a_faire(integer,uuid)', 'EXECUTE')
     AND has_function_privilege('authenticated', 'public.entretiens_a_faire(integer,uuid)', 'EXECUTE'), 'G1 : droits d''execution');
-  PERFORM pg_temp.verifier(NOT has_function_privilege('authenticated', 'private.of_couverture(jsonb,text,jsonb)', 'EXECUTE')
-    AND NOT has_function_privilege('authenticated', 'private.of_cote(text,text)', 'EXECUTE'), 'G2 : les aides privees');
+  PERFORM pg_temp.verifier(NOT has_function_privilege('authenticated', 'private.of_cote(text,text)', 'EXECUTE'), 'G2 : l''aide privee');
   PERFORM pg_temp.verifier((SELECT p.prosecdef AND p.provolatile = 's' AND p.proconfig = ARRAY['search_path=""']
     FROM pg_proc p WHERE p.oid = 'public.entretiens_a_faire(integer,uuid)'::regprocedure), 'G3 : SECURITY DEFINER, STABLE, search_path vide');
   -- Anonyme : refuse.
@@ -383,7 +387,7 @@ BEGIN
   PERFORM pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 3);
   v_res := public.entretiens_a_faire(10);
   PERFORM pg_temp.verifier((v_res ->> 'vide')::boolean AND v_res ->> 'raisonVide' = 'aucun_candidat_ne_couvre_la_demande'
-    AND (v_res -> 'totaux' ->> 'enAttenteEntretien')::integer = 1 AND (v_res -> 'totaux' ->> 'candidatsUtiles')::integer = 0,
+    AND (v_res -> 'totaux' ->> 'prets')::integer = 1 AND (v_res -> 'totaux' ->> 'candidatsUtiles')::integer = 0,
     'I3 : aucun candidat pret ne couvre la demande ; obtenu ' || v_res::text);
   RAISE NOTICE 'I (vide) : ok';
 END $i$;
@@ -400,7 +404,7 @@ BEGIN
   PERFORM pg_temp.cand('female', ARRAY['english'], ARRAY['10_13'], 3);
   PERFORM pg_temp.cand('male', ARRAY['english'], ARRAY['10_13'], 3);
   v_res := public.entretiens_a_faire(10);
-  PERFORM pg_temp.verifier((v_res -> 'totaux' ->> 'enAttenteEntretien')::integer = 3 AND (v_res -> 'totaux' ->> 'femmes')::integer = 2
+  PERFORM pg_temp.verifier((v_res -> 'totaux' ->> 'prets')::integer = 3 AND (v_res -> 'totaux' ->> 'femmes')::integer = 2
     AND (v_res -> 'totaux' ->> 'hommes')::integer = 1 AND (v_res -> 'totaux' ->> 'entretiensPlanifies')::integer = 0
     AND (v_res -> 'totaux' ->> 'entretiensDejaPlanifies')::integer = 0 AND (v_res -> 'totaux' ->> 'creneauxLibres')::integer = 0
     AND (v_res -> 'totaux' ->> 'candidatsUtiles')::integer = 1 AND (v_res -> 'totaux' ->> 'elevesEnAttente')::integer = 1,
@@ -427,7 +431,7 @@ ROLLBACK;
 BEGIN;
 DO $k$
 DECLARE
-  v_t0 timestamptz; v_ms numeric; v_res jsonb; i integer; v_genre text; v_langs text[]; v_pub text[]; v_nb integer;
+  v_t0 timestamptz; v_ms numeric; v_res jsonb; v_cur uuid; i integer; v_genre text; v_langs text[]; v_pub text[]; v_nb integer;
   v_coh text[] := ARRAY['enfant_6_9', 'enfant_10_13', 'ado_14_17', 'adulte_18_plus'];
   v_lg text[] := ARRAY['francais', 'poular', 'english', 'francais'];
 BEGIN
@@ -446,19 +450,111 @@ BEGIN
     PERFORM pg_temp.cand(v_genre, ARRAY[v_lg[1 + i % 4], v_lg[1 + (i + 1) % 4]], ARRAY[(ARRAY['6_9', '10_13', '14_17', 'adultes'])[1 + i % 4], '10_13'],
       i % 120, p_disp => '[{"jour":1,"debut":"17:00","fin":"22:00"},{"jour":3,"debut":"17:00","fin":"22:00"},{"jour":5,"debut":"17:00","fin":"22:00"},{"jour":6,"debut":"17:00","fin":"22:00"}]'::jsonb);
   END LOOP;
+  -- Les statistiques, comme l'autovacuum les aurait posees en production.
+  ANALYZE;
   v_t0 := clock_timestamp();
   v_res := public.entretiens_a_faire(10);
   v_ms := extract(epoch FROM clock_timestamp() - v_t0) * 1000;
-  v_nb := (v_res -> 'totaux' ->> 'enAttenteEntretien')::integer;
+  v_nb := (v_res -> 'totaux' ->> 'prets')::integer;
   RAISE NOTICE 'K : % candidats prets, % utiles, 1re page de 10 en % ms', v_nb, v_res -> 'totaux' ->> 'candidatsUtiles', round(v_ms);
   PERFORM pg_temp.verifier(v_nb = 400 AND jsonb_array_length(v_res -> 'lignes') = 10, 'K1 : 400 candidats, 10 lignes');
-  PERFORM pg_temp.verifier(v_ms < 2000, 'K2 : 400 candidats, 50 eleves : ' || round(v_ms) || ' ms (budget CI 2000 ms)');
+  PERFORM pg_temp.verifier(v_ms < 1000, 'K2 : 400 candidats, 50 eleves : ' || round(v_ms) || ' ms (budget CI 1000 ms)');
+  -- Page 2 : un seul appel, avec le curseur de la page 1 (rendu par le premier appel).
+  v_cur := (v_res ->> 'suivant')::uuid;
   v_t0 := clock_timestamp();
-  v_res := public.entretiens_a_faire(50, (public.entretiens_a_faire(10) ->> 'suivant')::uuid);
+  v_res := public.entretiens_a_faire(10, v_cur);
   v_ms := extract(epoch FROM clock_timestamp() - v_t0) * 1000;
-  RAISE NOTICE 'K : page suivante (appel avec curseur, deux calculs) en % ms', round(v_ms);
+  RAISE NOTICE 'K : page 2 (un appel) en % ms', round(v_ms);
+  v_t0 := clock_timestamp();
+  v_res := public.entretiens_a_faire(50);
+  v_ms := extract(epoch FROM clock_timestamp() - v_t0) * 1000;
+  RAISE NOTICE 'K : limite 50 (un appel) en % ms', round(v_ms);
   RAISE NOTICE 'K (mesure) : ok';
 END $k$;
+ROLLBACK;
+
+-- ===== O. Le nombre de personnes debloquees (cas O1 du relecteur) : 6 garcons qui attendent, 5 jours d'anciennete,
+--        passent avant 1 garcon, 60 jours d'anciennete.
+BEGIN;
+DO $o$
+DECLARE v_res jsonb; x uuid; y uuid; i integer;
+BEGIN
+  PERFORM pg_temp.super();
+  FOR i IN 1 .. 6 LOOP
+    PERFORM pg_temp.mk_eleve('Garcon ' || i, 'male', 'minor', 'enfant_6_9', 'francais', 'lecture_lente');
+  END LOOP;
+  PERFORM pg_temp.mk_eleve('Garcon Z', 'male', 'minor', 'enfant_10_13', 'francais', 'lecture_lente');
+  x := pg_temp.cand('male', ARRAY['francais'], ARRAY['6_9'], 5);
+  y := pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 60);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = ARRAY[x, y], 'O1 : les 6 d''abord ; obtenu ' || pg_temp.ids(v_res)::text);
+  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, x) ->> 'personnesDebloquees')::integer = 6, 'O2 : six personnes debloquees');
+  RAISE NOTICE 'O (personnes debloquees) : ok';
+END $o$;
+ROLLBACK;
+
+-- ===== P. Un recrute au plafond de classes ne couvre plus le segment
+BEGIN;
+DO $p$
+DECLARE v_res jsonb; r uuid; c1 uuid; v_cl uuid;
+BEGIN
+  PERFORM pg_temp.super();
+  PERFORM pg_temp.mk_eleve('Garcon A', 'male', 'minor', 'enfant_10_13', 'francais', 'lecture_lente');
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'enseignant.classes_max';
+  IF NOT FOUND THEN INSERT INTO public.app_config (key, value) VALUES ('enseignant.classes_max', '1'::jsonb); END IF;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  r := pg_temp.recrute('male', ARRAY['francais'], NULL, false);
+  c1 := pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 3);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, c1) -> 'principal' ->> 'recrutes')::integer = 1
+    AND (v_res -> 'totaux' ->> 'recrutesAuPlafond')::integer = 0, 'P1 : un recrute avec de la place couvre : ' || (v_res -> 'totaux')::text);
+  -- Il prend sa premiere classe : il est au plafond (1), il ne couvre plus.
+  v_cl := pg_temp.mk_classe('OF P', 'enfant', 'hommes', 'francais', 'lecture_lente', ARRAY[2, 4, 6], ARRAY[10, 10, 10], 'Europe/Paris', 5, r);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, c1) -> 'principal' ->> 'recrutes')::integer = 0
+    AND (v_res -> 'totaux' ->> 'recrutesAuPlafond')::integer = 1 AND (v_res -> 'totaux' ->> 'recrutes')::integer = 1,
+    'P2 : au plafond, il ne couvre plus : ' || (v_res -> 'totaux')::text);
+  RAISE NOTICE 'P (plafond) : ok';
+END $p$;
+ROLLBACK;
+
+-- ===== Q. La porte d'un porteur de mission : il faut `lire` ET `planifier_entretien`
+BEGIN;
+DO $q$
+DECLARE v_adm uuid; v_p uuid; v_m uuid; f1 uuid; v_res jsonb;
+BEGIN
+  v_adm := pg_temp.admin();
+  PERFORM pg_temp.mk_eleve('Fille A', 'female', 'minor', 'enfant_10_13', 'francais', 'lecture_lente');
+  f1 := pg_temp.cand('female', ARRAY['francais'], ARRAY['10_13'], 3);
+  v_p := pg_temp.mk_ens('female', ARRAY['francais'], 'Porteuse');
+  v_m := gen_random_uuid();
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO private.missions (id, nom, gestes, cree_par, cle_creation)
+  VALUES (v_m, 'Mission fixture', ARRAY['planifier_entretien'], v_adm, gen_random_uuid());
+  INSERT INTO private.mission_attributions (mission_id, profile_id, accorde_par, debut, perimetre, cle_accord)
+  VALUES (v_m, v_p, v_adm, pg_catalog.clock_timestamp() - interval '1 hour', '{"cote":"female"}'::jsonb, gen_random_uuid());
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.agir_comme(v_p, 'teacher');
+  -- Seulement planifier_entretien : aucune ligne, aucun total.
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = '{}'::uuid[] AND (v_res -> 'totaux' ->> 'prets')::integer = 0,
+    'Q1 : un porteur sans `lire` ne voit rien ; obtenu ' || v_res::text);
+  -- Avec `lire` en plus : la ligne apparait, et il peut planifier.
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE private.missions SET gestes = ARRAY['lire', 'planifier_entretien'] WHERE id = v_m;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = ARRAY[f1]
+    AND (pg_temp.ligne_de(v_res, f1) -> 'planification' ->> 'peutPlanifier')::boolean, 'Q2 : lire + planifier ; obtenu ' || v_res::text);
+  -- Seulement `lire` : il voit la ligne, mais ne peut pas planifier (la liste est pour planifier : aucune ligne).
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE private.missions SET gestes = ARRAY['lire'] WHERE id = v_m;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier(pg_temp.ids(v_res) = '{}'::uuid[], 'Q3 : lire seul ne suffit pas ; obtenu ' || v_res::text);
+  RAISE NOTICE 'Q (missions) : ok';
+END $q$;
 ROLLBACK;
 
 SELECT 'OF-S1 : tous les scenarios sont verts' AS verdict;
