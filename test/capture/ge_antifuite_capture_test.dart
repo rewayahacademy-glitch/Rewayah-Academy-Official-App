@@ -35,7 +35,8 @@ const List<MessageFil> _fr = <MessageFil>[
   MessageFil(
     id: '2',
     auteur: 'Maryam',
-    texte: 'Appelez-moi au ⟦contact masqué⟧ ou écrivez à ⟦contact masqué⟧, merci.',
+    texte:
+        'Appelez-moi au ⟦contact masqué⟧ ou écrivez à ⟦contact masqué⟧, merci.',
     horodatage: '09:31',
     deSoi: false,
   ),
@@ -99,43 +100,47 @@ Future<void> _capturer(
 }
 
 void main() {
-  group('Capture : GE-ANTIFUITE pastille de contact masque', skip: sautSansCapture, () {
-    setUpAll(chargerPolicesDuDepot);
+  group(
+    'Capture : GE-ANTIFUITE pastille de contact masque',
+    skip: sautSansCapture,
+    () {
+      setUpAll(chargerPolicesDuDepot);
 
-    testWidgets('fil_masque_fr_390_clair', (WidgetTester tester) async {
-      await _capturer(
-        tester,
-        nom: 'fil_masque_fr_390_clair',
-        taille: const Size(390, 700),
-        messages: _fr,
-      );
-    });
-    testWidgets('fil_masque_fr_390_sombre', (WidgetTester tester) async {
-      await _capturer(
-        tester,
-        nom: 'fil_masque_fr_390_sombre',
-        taille: const Size(390, 700),
-        messages: _fr,
-        mode: ThemeMode.dark,
-      );
-    });
-    testWidgets('fil_masque_fr_1440_clair', (WidgetTester tester) async {
-      await _capturer(
-        tester,
-        nom: 'fil_masque_fr_1440_clair',
-        taille: const Size(1440, 900),
-        messages: _fr,
-      );
-    });
-    testWidgets('fil_masque_ar_390_clair', (WidgetTester tester) async {
-      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
-      addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
-      await _capturer(
-        tester,
-        nom: 'fil_masque_ar_390_clair',
-        taille: const Size(390, 700),
-        messages: _ar,
-      );
-    });
-  });
+      testWidgets('fil_masque_fr_390_clair', (WidgetTester tester) async {
+        await _capturer(
+          tester,
+          nom: 'fil_masque_fr_390_clair',
+          taille: const Size(390, 700),
+          messages: _fr,
+        );
+      });
+      testWidgets('fil_masque_fr_390_sombre', (WidgetTester tester) async {
+        await _capturer(
+          tester,
+          nom: 'fil_masque_fr_390_sombre',
+          taille: const Size(390, 700),
+          messages: _fr,
+          mode: ThemeMode.dark,
+        );
+      });
+      testWidgets('fil_masque_fr_1440_clair', (WidgetTester tester) async {
+        await _capturer(
+          tester,
+          nom: 'fil_masque_fr_1440_clair',
+          taille: const Size(1440, 900),
+          messages: _fr,
+        );
+      });
+      testWidgets('fil_masque_ar_390_clair', (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+        await _capturer(
+          tester,
+          nom: 'fil_masque_ar_390_clair',
+          taille: const Size(390, 700),
+          messages: _ar,
+        );
+      });
+    },
+  );
 }

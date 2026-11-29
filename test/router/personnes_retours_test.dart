@@ -151,7 +151,7 @@ void main() {
 
     testWidgets('$largeur : chaque entree du menu « Outils » s\'ouvre, et son '
         'retour ramene a Personnes, meme onglet', (WidgetTester tester) async {
-      const String depart = '/admin/personnes?onglet=familles';
+      const String depart = '/admin/personnes?onglet=enseignants';
       await _monter(tester, depart, taille);
       expect(_surPersonnes, isTrue);
       final List<String> entrees = <String>[

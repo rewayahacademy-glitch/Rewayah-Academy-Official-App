@@ -1,7 +1,7 @@
 V1-NOMS-DOUBLES, captures R3 (29/11/2026)
 
 Ordres du directeur (29/11/2026) : « doter le système des filtres qui détectent les noms de famille en double
-comme actuellement "bah bah" » ; « Assumer automatiquement que les enfants sont les fils du tuteur est une erreur ».
+comme actuellement "X X" » ; « Assumer automatiquement que les enfants sont les fils du tuteur est une erreur ».
 
 Rendu : tests de widgets, polices du dépôt, densité 1. Données de test seulement (« Karim », « Bah », « Yasmine »,
 « Diop »). Commande :

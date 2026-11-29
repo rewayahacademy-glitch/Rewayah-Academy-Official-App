@@ -19,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_vitrine_direction.dart'
+    show portVitrineDirectionProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/port_regroupements_admin.dart';
@@ -31,6 +33,7 @@ import 'package:rewayah_academy/features/admin_regroupements/regroupements_libel
 import 'package:rewayah_academy/features/admin_regroupements/regroupements_page.dart';
 
 import '../../support/demo/regroupements_demo.dart';
+import '../../support/demo/vitrine_direction_demo.dart';
 
 /// Un UUID de version 4, variante RFC 4122.
 final RegExp _uuidV4 = RegExp(
@@ -78,6 +81,9 @@ Future<void> _monter(
     ProviderScope(
       overrides: <Override>[
         portRegroupementsAdminProvider.overrideWithValue(port),
+        portVitrineDirectionProvider.overrideWithValue(
+          VitrineDirectionFausse(),
+        ),
         portEnseignantsClasseProvider.overrideWithValue(_SansEnseignants()),
         horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
       ],

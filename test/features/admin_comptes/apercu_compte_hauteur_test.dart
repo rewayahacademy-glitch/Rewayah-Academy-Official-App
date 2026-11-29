@@ -105,7 +105,7 @@ Future<void> _ouvrir(
                         profilId: c.profilId,
                         informations: informationsDuCompte(
                           c,
-                          VueComptes.familles,
+                          VueComptes.direction,
                         ),
                         gestes: <EntreeAction>[
                           EntreeAction(libelle: 'Geste un', onChoix: () {}),
@@ -145,7 +145,7 @@ void main() {
         final CompteAdmin c = _famille();
         final List<InformationCompte> infos = informationsDuCompte(
           c,
-          VueComptes.familles,
+          VueComptes.direction,
         ).where((InformationCompte i) => i.valeur.trim().isNotEmpty).toList();
         expect(infos.length, greaterThanOrEqualTo(4));
         final Rect ecran = Offset.zero & const Size(390, 844);

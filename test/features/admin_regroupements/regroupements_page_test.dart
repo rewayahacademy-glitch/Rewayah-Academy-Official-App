@@ -39,6 +39,8 @@ import 'package:rewayah_academy/core/admin/enseignants_classe.dart'
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_vitrine_direction.dart'
+    show portVitrineDirectionProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
@@ -60,6 +62,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/regroupements_demo.dart';
+import '../../support/demo/vitrine_direction_demo.dart';
 import '../../support/garde_interface.dart';
 import '../../support/hors_ligne_une_fois.dart';
 
@@ -266,6 +269,9 @@ Future<void> _monter(
     ProviderScope(
       overrides: <Override>[
         portRegroupementsAdminProvider.overrideWithValue(port),
+        portVitrineDirectionProvider.overrideWithValue(
+          VitrineDirectionFausse(),
+        ),
         portEnseignantsClasseProvider.overrideWithValue(_Enseignants()),
         horsLigneProvider.overrideWith(
           (Ref _) => Stream<bool>.value(horsLigne),

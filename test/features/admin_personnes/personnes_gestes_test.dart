@@ -15,8 +15,6 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_comptes/apercu_compte.dart';
-import 'package:rewayah_academy/features/admin_comptes/gestes_compte.dart';
-import 'package:rewayah_academy/features/admin_personnes/barre_filtres_personnes.dart';
 import 'package:rewayah_academy/features/admin_personnes/personnes_page.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
@@ -104,7 +102,7 @@ final List<CompteAdmin> _comptes = <CompteAdmin>[
     etat: AccountStatus.provisionalActive,
     accesJusquAu: DateTime.now().subtract(const Duration(days: 2)),
   ),
-  _compte('4', 'Driss', AppRole.guardian, demande: true),
+  _compte('4', 'Driss', AppRole.associe, demande: true),
   _compte('5', 'Esma', AppRole.admin),
 ];
 
@@ -195,12 +193,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('familles, ordinateur : l\'apercu offre « Voir la demande » '
+  testWidgets('equipe, ordinateur : l\'apercu offre « Voir la demande » '
       '(le nom en `extra`, jamais dans l\'adresse) ; le geste qui efface '
       'n\'est pas dans l\'apercu', (WidgetTester tester) async {
     await _monter(
       tester,
-      adresse: '/admin/personnes?onglet=familles&element=RA-26-414',
+      adresse: '/admin/personnes?onglet=equipe&element=RA-26-414',
     );
     final Finder apercu = find.byKey(PersonnesPage.cleApercu);
     expect(
@@ -223,35 +221,8 @@ void main() {
     // Le retour rend la page, la personne choisie comprise.
     _routeur.pop();
     await tester.pumpAndSettle();
-    expect(_adresse, contains('onglet=familles'));
+    expect(_adresse, contains('onglet=equipe'));
     expect(_adresse, contains('element=RA-26-414'));
-  });
-
-  testWidgets('la ligne garde son menu d\'actions : « Supprimer ce compte » '
-      'y est, avec sa confirmation ; le serveur recoit le compte, la page '
-      'dit le bilan', (WidgetTester tester) async {
-    await _monter(tester, adresse: '/admin/personnes?onglet=eleves');
-    final Finder menus = find.byType(MenuActions);
-    // Un menu par eleve (le menu « Outils » de l'en-tete n'en est pas un de
-    // ligne : il porte une cle).
-    final Finder deLigne = find.descendant(
-      of: find.byKey(PersonnesPage.cleListe),
-      matching: menus,
-    );
-    expect(deLigne, findsNWidgets(2));
-    await tester.tap(deLigne.first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(t.admin.comptes.retrait.actionLigne).last);
-    await tester.pumpAndSettle();
-    // Rien n'est parti avant la confirmation.
-    expect(_retraits.envois, isEmpty);
-    await tester.tap(find.text(t.admin.comptes.retrait.confirmerUn).last);
-    await tester.pumpAndSettle();
-    expect(_retraits.envois, hasLength(1));
-    expect(_retraits.envois.single, hasLength(1));
-    expect(find.byKey(cleBilanSuppression), findsOneWidget);
-    expect(find.text(t.admin.comptes.retrait.supprimes(n: 1)), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('telephone : la ligne ouvre l\'apercu en feuille, avec le '
@@ -260,7 +231,7 @@ void main() {
   ) async {
     await _monter(
       tester,
-      adresse: '/admin/personnes?onglet=familles',
+      adresse: '/admin/personnes?onglet=equipe',
       taille: const Size(390, 844),
     );
     expect(
@@ -270,7 +241,7 @@ void main() {
           (Widget w) => w is MenuActions && w.points,
         ),
       ),
-      findsOneWidget,
+      findsNWidgets(2),
     );
     await tester.tap(find.text('Driss Essai').first);
     await tester.pumpAndSettle();
@@ -280,24 +251,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('demandes'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('« Acces echus » est un filtre : une puce, la liste et le '
-      'compteur reduits', (WidgetTester tester) async {
-    await _monter(tester, adresse: '/admin/personnes?onglet=eleves');
-    String compteur() => tester
-        .widget<Text>(find.byKey(BarreFiltresPersonnes.cleCompteur))
-        .data!;
-    expect(compteur(), '2 sur 2');
-    await tester.tap(find.byKey(BarreFiltresPersonnes.cleFiltrer));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(t.admin.personnesPage.typeAcces).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining(t.admin.tableau.comptes).last);
-    await tester.pumpAndSettle();
-    expect(_adresse, contains('acces=echus'));
-    expect(compteur(), '1 sur 2');
-    expect(find.text('Bilal Essai'), findsWidgets);
-    expect(find.text('Amina Essai'), findsNothing);
   });
 }

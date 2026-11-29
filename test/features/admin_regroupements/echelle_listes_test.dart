@@ -21,6 +21,8 @@ import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_vitrine_direction.dart'
+    show portVitrineDirectionProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/page_regroupements.dart';
@@ -35,6 +37,7 @@ import 'package:rewayah_academy/features/admin_regroupements/regroupements_page.
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/regroupements_demo.dart';
+import '../../support/demo/vitrine_direction_demo.dart';
 import '../../support/rangee_plus.dart';
 
 class _SansEnseignants implements PortEnseignantsClasse {
@@ -82,6 +85,9 @@ Future<void> _monter(
     ProviderScope(
       overrides: <Override>[
         portRegroupementsAdminProvider.overrideWithValue(port),
+        portVitrineDirectionProvider.overrideWithValue(
+          VitrineDirectionFausse(),
+        ),
         if (pages) portRegroupementsPagesProvider.overrideWithValue(port),
         portEnseignantsClasseProvider.overrideWithValue(_SansEnseignants()),
         horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),

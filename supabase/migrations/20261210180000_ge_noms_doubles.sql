@@ -1,7 +1,7 @@
 -- GE NOMS DOUBLES (V1-NOMS-DOUBLES, 29/11/2026) : detecter les noms en double (« X X », « Amina X » + X).
 --
 -- Directeur, 29/11/2026 : « doter le systeme des filtres qui detectent les noms de famille en double
--- comme actuellement "bah bah" : sur l'inscription le parent avait deja choisi le nom de famille de l'enfant
+-- comme actuellement "X X" : sur l'inscription le parent avait deja choisi le nom de famille de l'enfant
 -- quelque part, et le systeme a aussi ajoute apres le nom de famille du tuteur, et on se retrouve avec un
 -- enfant avec deux noms. »
 --

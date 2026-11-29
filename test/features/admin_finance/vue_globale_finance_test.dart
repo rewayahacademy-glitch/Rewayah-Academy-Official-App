@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/bandeau_attention.dart';
@@ -657,7 +658,7 @@ void main() {
 
     for (final (CibleAlerteFinance cible, String route, int index)
         in <(CibleAlerteFinance, String, int)>[
-          (CibleAlerteFinance.comptes, Routes.adminPersonnesComptes, 0),
+          (CibleAlerteFinance.comptes, RoutesGestionEleves.familles, 0),
           (CibleAlerteFinance.classes, Routes.adminOperationsGroupes, 2),
         ]) {
       testWidgets('R6-04 : chaque alerte a un seul lien, qui ouvre sa cible '
@@ -672,7 +673,7 @@ void main() {
               ),
             ),
             for (final String r in <String>[
-              Routes.adminPersonnesComptes,
+              RoutesGestionEleves.familles,
               Routes.adminOperationsGroupes,
             ])
               GoRoute(
