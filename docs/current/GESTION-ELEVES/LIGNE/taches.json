@@ -588,6 +588,22 @@
       "pr": null,
       "preuve": null,
       "decision": "Directeur 29/11 : filtres de noms en double ; « assumer que les enfants sont les fils du tuteur est une erreur ». Arbitrage pilote 4 h 30 UTC : nom et lien demandés pour chaque enfant (ChoiceCardGroup, rien de précoché), motif nom_suppose pour les demandes anciennes, aucune correction automatique, 3 profils corrigés par le geste sur décision du directeur. Branchement du signal dans Élèves et le dossier après #736 et #742."
+    },
+    {
+      "id": "V2-BADGE-EQUIPE",
+      "vague": 2,
+      "lot": "BADGE-EQUIPE",
+      "titre": "Signer les comptes qui représentent l'académie : badge d'équipe calculé par le serveur, noms réservés, explication du badge, annonces par le compte officiel",
+      "zone": "serveur+messagerie",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-E-EQUIPE"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null,
+      "decision": "Directeur 29/11 : « comment on fait pour signer tous les comptes qui représentent l'académie ? » Arbitrage pilote 29/11 5 h 05 UTC : (1) chaque membre de l'équipe écrit sous son nom avec un badge « Équipe Rewayah » (icône et mot, jamais la couleur seule) rendu par l'application à partir d'un indicateur serveur = membre actif de l'équipe (private.comptes_officiels et private.com_participant existent déjà pour Praxis), retiré à la seconde où la personne quitte l'équipe ; posé une fois dans l'en-tête partagé des conversations et la bulle (MESSAGERIE-MATRICE) ; (2) noms réservés vérifiés par le serveur à chaque saisie ou changement de nom : Rewayah, Direction, Administration, Praxis, Staff, Officiel, « # » et les imitations du badge (coches, emoji), en fr, ar et en ; (3) toucher le badge explique : membre de l'équipe depuis telle date, et l'académie ne demande jamais un paiement hors de l'application ni un mot de passe ; (4) les annonces au nom de l'académie partent du compte officiel #Ra_Staff (peu de messages), l'auteur réel gardé au journal ; les conversations restent nominatives ; (5) communautés plus tard : au premier message d'une personne hors équipe, la mention « ne fait pas partie de l'équipe ». Constat : aucun filtre de noms réservés n'existe aujourd'hui."
     }
   ]
 }
