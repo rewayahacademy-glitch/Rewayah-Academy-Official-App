@@ -29,4 +29,8 @@ l'admissibilité du profil avant son verrou de facturation et ne la relisait pas
 - `supabase/tests/concurrence_fac_emettre_apres_verrou.sh` : avant la migration, cas 1 et 2 ROUGES (« COURSE : le
   profil daté reçoit une facture ») ; après, 3 cas VERTS, trois passages.
 - Rejeu de la migration une seconde fois : arrêtée par le préflight (attendu).
-- Rejeu des scénarios de `ci.yml` et des scénarios de facturation et de paiement hors CI : voir la PR.
+- Rejeu avec la migration : les 202 scénarios de `ci.yml`, dans leur ordre, sur une seule base : 202 verts, 0 rouge.
+  Hors CI, chacun sur sa base neuve : `fac_e_tarifs_v2`, `ge_comptes`, `ge_famille_gestes`, `paiement_famille`,
+  `paiement_famille_acces`, `paiement_plusieurs_mois`, `paiement_suite`, `paiement_unifie`, `rattrapage_paiement` :
+  9 verts. `concurrence_ge_double_verrous.sh` : 4 cas verts. Bases de test supprimées.
+- PR #759 (brouillon).
