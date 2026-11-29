@@ -153,10 +153,16 @@ Source : `EVALUATION.md` §6 (Fable, 893 lignes). Le pilote retient les recomman
   `placement.photo_enfant_obligatoire`, **allumé par défaut**. Raison, dite au directeur : le 29/11, 13 enfants sur 13
   n'ont pas de photo, dont 10 acceptés qui attendent une classe, et seul le tuteur peut la déposer ; la règle bloque
   donc tout placement d'enfant tant que les familles n'ont pas déposé la photo. Le réglage permet au super
-  administrateur de la suspendre sans nouveau code. L'écran dit pourquoi (refus `photo_manquante`).
+  administrateur de la suspendre sans nouveau code (interrupteur ajouté à côté de la mixité des enfants : la première
+  version ne l'avait pas, corrigé après la seconde relecture). L'écran dit pourquoi (refus `photo_manquante`).
 - **M4.** Les portes d'écriture suivent le moteur (`MOTEURS.md` D3, D4) là où le contrat §3.3 l'oubliait : on ne
   place personne dans une classe dont le genre n'est pas réglé (décision du directeur du 29/10, Q1) ; une classe
-  d'enfants mixte refuse tant que `classes.mixite_enfants` est éteint. Aucune classe de production n'est dans ce cas
-  le 29/11.
+  d'enfants mixte refuse tant que `classes.mixite_enfants` est éteint. **Correction du 29/11, 1 h 35 UTC : la phrase
+  « aucune classe de production n'est dans ce cas » était fausse** (seconde relecture Fable, lecture de la production) :
+  sur 23 classes actives, 15 ont un genre « à régler » (8 d'adultes, 7 d'enfants, toutes avec enseignant, aucun
+  membre) et 1 classe d'enfants est mixte. À l'installation, ces 16 classes refusent tout nouvel élève tant que la
+  direction n'a pas réglé leur genre (réglages de la classe, `regler_genre_classe_admin`, déjà en place) ; il reste
+  ouvertes 5 classes d'adultes mixtes et 2 classes de garçons. Dit au directeur, qui peut choisir de limiter la règle
+  aux enfants.
 - **M5.** Les anciennes portes `ajouter_eleve_groupe` et `retirer_eleve_groupe` ne sont plus appelables par
   `service_role` (un agent IA passe par les gestes du catalogue) et prennent leurs verrous (fratrie).
