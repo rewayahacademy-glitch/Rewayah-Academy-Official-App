@@ -29762,7 +29762,11 @@ class _Traductions$ge$eleves$dossier$placement$en extends Traductions$ge$eleves$
 	@override String get bandePossible => 'Also possible';
 	@override String get bandeNeConvientPas => 'Do not fit';
 	@override String get conseille => 'Recommended';
-	@override String places({required Object n}) => '${n} places available';
+	@override String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No place available',
+		one: '${n} place available',
+		other: '${n} places available',
+	);
 	@override String get sansEnseignant => 'Waiting for a teacher';
 	@override String enseignant({required Object nom}) => 'With ${nom}';
 	@override String get pourquoi => 'Why?';
@@ -29898,6 +29902,8 @@ class _Traductions$ge$eleves$dossier$raisons$en extends Traductions$ge$eleves$do
 	@override String get horaireDeNuit => 'Night-time schedule for the student';
 	@override String get chevaucheUneAutreSeance => 'Overlaps another of the student\'s sessions';
 	@override String get autre => 'Other criterion';
+	@override String get horaireSansRapport => 'Schedule very different from the one requested';
+	@override String get fratrieEnseignantInconnu => 'Siblings\' teacher unknown';
 }
 
 // Path: ge.comptes.gestes.k1
@@ -46275,7 +46281,7 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.placement.bandePossible' => 'Also possible',
 			'ge.eleves.dossier.placement.bandeNeConvientPas' => 'Do not fit',
 			'ge.eleves.dossier.placement.conseille' => 'Recommended',
-			'ge.eleves.dossier.placement.places' => ({required Object n}) => '${n} places available',
+			'ge.eleves.dossier.placement.places' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No place available', one: '${n} place available', other: '${n} places available', ), 
 			'ge.eleves.dossier.placement.sansEnseignant' => 'Waiting for a teacher',
 			'ge.eleves.dossier.placement.enseignant' => ({required Object nom}) => 'With ${nom}',
 			'ge.eleves.dossier.placement.pourquoi' => 'Why?',
@@ -46386,6 +46392,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.horaireDeNuit' => 'Night-time schedule for the student',
 			'ge.eleves.dossier.raisons.chevaucheUneAutreSeance' => 'Overlaps another of the student\'s sessions',
 			'ge.eleves.dossier.raisons.autre' => 'Other criterion',
+			'ge.eleves.dossier.raisons.horaireSansRapport' => 'Schedule very different from the one requested',
+			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Siblings\' teacher unknown',
 			'ge.comptes.menu' => 'Correct the account',
 			'ge.comptes.gestes.k1.titre' => 'Change this student into a guardian',
 			'ge.comptes.gestes.k1.phrase' => 'For an adult registered as a student by mistake: they become their family\'s guardian and their student profile is removed.',

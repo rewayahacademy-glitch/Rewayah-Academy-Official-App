@@ -59454,8 +59454,12 @@ class Traductions$ge$eleves$dossier$placement$fr {
 	/// fr: 'Conseillée'
 	String get conseille => 'Conseillée';
 
-	/// fr: '{n} places libres'
-	String places({required Object n}) => '${n} places libres';
+	/// fr: '(zero) {Aucune place libre} (one) {{n} place libre} (other) {{n} places libres}'
+	String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucune place libre',
+		one: '${n} place libre',
+		other: '${n} places libres',
+	);
 
 	/// fr: 'En attente d'enseignant'
 	String get sansEnseignant => 'En attente d\'enseignant';
@@ -59788,6 +59792,12 @@ class Traductions$ge$eleves$dossier$raisons$fr {
 
 	/// fr: 'Autre critère'
 	String get autre => 'Autre critère';
+
+	/// fr: 'Horaire très différent de celui souhaité'
+	String get horaireSansRapport => 'Horaire très différent de celui souhaité';
+
+	/// fr: 'Enseignant de la fratrie inconnu'
+	String get fratrieEnseignantInconnu => 'Enseignant de la fratrie inconnu';
 }
 
 // Path: ge.comptes.gestes.k1
@@ -76800,7 +76810,7 @@ extension on Traductions {
 			'ge.eleves.dossier.placement.bandePossible' => 'Aussi possibles',
 			'ge.eleves.dossier.placement.bandeNeConvientPas' => 'Ne conviennent pas',
 			'ge.eleves.dossier.placement.conseille' => 'Conseillée',
-			'ge.eleves.dossier.placement.places' => ({required Object n}) => '${n} places libres',
+			'ge.eleves.dossier.placement.places' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucune place libre', one: '${n} place libre', other: '${n} places libres', ), 
 			'ge.eleves.dossier.placement.sansEnseignant' => 'En attente d\'enseignant',
 			'ge.eleves.dossier.placement.enseignant' => ({required Object nom}) => 'Avec ${nom}',
 			'ge.eleves.dossier.placement.pourquoi' => 'Pourquoi ?',
@@ -76911,6 +76921,8 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.horaireDeNuit' => 'Horaire de nuit pour l\'élève',
 			'ge.eleves.dossier.raisons.chevaucheUneAutreSeance' => 'Chevauche une autre séance de l\'élève',
 			'ge.eleves.dossier.raisons.autre' => 'Autre critère',
+			'ge.eleves.dossier.raisons.horaireSansRapport' => 'Horaire très différent de celui souhaité',
+			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Enseignant de la fratrie inconnu',
 			'ge.comptes.menu' => 'Corriger le compte',
 			'ge.comptes.gestes.k1.titre' => 'Changer cet élève en tuteur',
 			'ge.comptes.gestes.k1.phrase' => 'Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d\'élève est retiré.',

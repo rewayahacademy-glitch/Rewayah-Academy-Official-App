@@ -999,6 +999,53 @@ void main() {
     });
   });
 
+  group('lecture de la reponse des moteurs (MOTEURS.md §7)', () {
+    test('bande, classe, enseignant, places, blocages et reserves', () {
+      final Conseil? c = Conseil.depuisJson(<String, dynamic>{
+        'rang': 3,
+        'classe_id': 'c9',
+        'libelle': 'Classe du soir',
+        'numero': 2,
+        'bande': 'ne_convient_pas',
+        'score': 0.42,
+        'classe': <String, dynamic>{
+          'places': 0,
+          'enseignant': <String, dynamic>{
+            'id': 'p1',
+            'prenom': 'Salma',
+            'nom': 'Idrissi',
+          },
+        },
+        'raisons': <Map<String, dynamic>>[
+          <String, dynamic>{'code': 'HORAIRE_IDENTIQUE', 'sens': 'plus'},
+        ],
+        'blocages': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'code': 'CLASSE_PLEINE',
+            'valeurs': <String, dynamic>{},
+          },
+        ],
+        'reserves': <Map<String, dynamic>>[
+          <String, dynamic>{'code': 'LANGUE_DIFFERENTE'},
+        ],
+      });
+      expect(c, isNotNull);
+      expect(c!.bande, BandeConseil.neConvientPas);
+      expect(c.cible.id, 'c9');
+      expect(c.cible.numero, 2);
+      expect(c.cible.places, 0);
+      expect(c.cible.enseignant, 'Salma Idrissi');
+      expect(
+        c.raisons.map((RaisonConseil r) => '${r.code}:${r.sens}'),
+        <String>[
+          'HORAIRE_IDENTIQUE:plus',
+          'CLASSE_PLEINE:bloque',
+          'LANGUE_DIFFERENTE:moins',
+        ],
+      );
+    });
+  });
+
   group('rafraichissement de session (CONTRAT-V1 §4.6)', () {
     NotificationTuteur notif(String id, String evenement, {bool lue = false}) =>
         NotificationTuteur(

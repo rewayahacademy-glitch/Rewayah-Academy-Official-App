@@ -18837,7 +18837,11 @@
           "bandePossible": "Aussi possibles",
           "bandeNeConvientPas": "Ne conviennent pas",
           "conseille": "Conseillée",
-          "places": "{n} places libres",
+          "places(param=n)": {
+          "zero": "Aucune place libre",
+          "one": "{n} place libre",
+          "other": "{n} places libres"
+        },
           "sansEnseignant": "En attente d'enseignant",
           "enseignant": "Avec {nom}",
           "pourquoi": "Pourquoi ?",
@@ -18957,7 +18961,9 @@
           "trancheAgeTropEloignee": "Âges trop éloignés",
           "horaireDeNuit": "Horaire de nuit pour l'élève",
           "chevaucheUneAutreSeance": "Chevauche une autre séance de l'élève",
-          "autre": "Autre critère"
+          "autre": "Autre critère",
+          "horaireSansRapport": "Horaire très différent de celui souhaité",
+          "fratrieEnseignantInconnu": "Enseignant de la fratrie inconnu"
         }
       }
     },

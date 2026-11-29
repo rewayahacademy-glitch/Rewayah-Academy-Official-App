@@ -2,11 +2,13 @@
 // §3.4 et §4.3, limite aux classes conseillees d'un eleve. A la fusion du
 // socle de `V1-E-BARRE-INSCRIPTIONS`, garder SA version.
 //
-// Ecart a relever (rapport) : le contrat §3.4 ne porte ni `bande` ni
-// `blocages`, MOTEURS.md §3.6 et §7.4 si. La lecture est tolerante : `bande`
-// quand le serveur la rend ; sinon `conforme` vrai = « possible » et faux =
-// « ne convient pas ». Le client n'invente jamais « conseille » : l'ordre et
-// la bande sont ceux du serveur (MOTEURS P8).
+// Forme de la reponse : `MOTEURS.md` §7 et la migration
+// `20261210152000_ge_moteurs_classes.sql` (PR #737). Les noms de parametres
+// sont ceux de MOTEURS §7.1 (`p_eleve_id`, `p_apprenant_id`, `p_mode`), pas
+// ceux de l'ancien CONTRAT §3.4. L'ordre et la bande sont ceux du serveur :
+// le client n'ordonne, ne filtre et ne recalcule rien (MOTEURS P8). Une
+// ligne sans `bande` (ancienne forme) se lit « possible » ou « ne convient
+// pas » d'apres `conforme`, jamais « conseillee ».
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -96,14 +98,17 @@ class Conseil {
     this.score,
   });
 
-  /// Lit une ligne ; nulle si la cible n'a pas d'identifiant.
+  /// Lit une ligne ; nulle si la classe n'a pas d'identifiant.
   static Conseil? depuisJson(Map<String, dynamic> j) {
     final Map<String, dynamic> c =
         ((j['cible'] as Map?) ?? const <String, dynamic>{})
             .cast<String, dynamic>();
-    final String? id = (c['id'] ?? j['classe_id']) as String?;
+    final Map<String, dynamic> classe =
+        ((j['classe'] as Map?) ?? const <String, dynamic>{})
+            .cast<String, dynamic>();
+    final String? id = (j['classe_id'] ?? c['id']) as String?;
     if (id == null) return null;
-    final Object? e = c['enseignant'];
+    final Object? e = classe['enseignant'] ?? c['enseignant'];
     final String? ens = e is String
         ? e
         : e is Map
@@ -118,22 +123,39 @@ class Conseil {
             ? BandeConseil.neConvientPas
             : BandeConseil.possible,
     };
-    final Object? r = j['raisons'];
+    List<RaisonConseil> liste(Object? v, String? sens) => v is List
+        ? <RaisonConseil>[
+            for (final Object? m in v)
+              if (m is Map)
+                RaisonConseil.depuisJson(<String, dynamic>{
+                  ...m.cast<String, dynamic>(),
+                  'sens': ?sens,
+                }),
+          ]
+        : const <RaisonConseil>[];
+    final List<RaisonConseil> raisons = liste(j['raisons'], null);
+    final Set<String> deja = <String>{
+      for (final RaisonConseil r in raisons)
+        if (r.sens == 'moins' || r.sens == 'bloque') r.code,
+    };
+    // Les blocages et les reserves sont rendus a part par le serveur : ils
+    // sont montres avec les raisons, jamais caches.
     return Conseil(
       rang: (j['rang'] as num?)?.toInt() ?? 0,
       score: (j['score'] as num?)?.toDouble(),
       bande: bande,
-      raisons: r is List
-          ? r
-                .whereType<Map<dynamic, dynamic>>()
-                .map((m) => RaisonConseil.depuisJson(m.cast<String, dynamic>()))
-                .toList()
-          : const <RaisonConseil>[],
+      raisons: <RaisonConseil>[
+        ...raisons,
+        for (final RaisonConseil r in liste(j['blocages'], 'bloque'))
+          if (!deja.contains(r.code)) r,
+        for (final RaisonConseil r in liste(j['reserves'], 'moins'))
+          if (!deja.contains(r.code)) r,
+      ],
       cible: CibleClasseConseil(
         id: id,
-        libelle: (c['libelle'] ?? j['libelle']) as String? ?? '',
-        numero: ((c['numero'] ?? j['numero']) as num?)?.toInt(),
-        places: (c['places'] as num?)?.toInt(),
+        libelle: (j['libelle'] ?? c['libelle']) as String? ?? '',
+        numero: ((j['numero'] ?? c['numero']) as num?)?.toInt(),
+        places: ((classe['places'] ?? c['places']) as num?)?.toInt(),
         enseignant: ens == null || ens.isEmpty ? null : ens,
       ),
     );
@@ -183,8 +205,9 @@ class ConseilsSupabase implements PortConseils {
     final Object? r = await _client.rpc<Object?>(
       'classes_conseillees',
       params: <String, dynamic>{
-        'p_eleve': eleve,
-        'p_apprenant': apprenant,
+        'p_eleve_id': eleve,
+        'p_apprenant_id': apprenant,
+        'p_mode': 'placement',
         'p_curseur': curseur,
         'p_taille': taille,
       },
@@ -196,11 +219,17 @@ class ConseilsSupabase implements PortConseils {
       for (final Object? e in l)
         if (e is Map) ?Conseil.depuisJson(e.cast<String, dynamic>()),
     ];
+    final Map<String, dynamic> page =
+        ((m['page'] as Map?) ?? const <String, dynamic>{})
+            .cast<String, dynamic>();
+    final Object? compte = ((m['meta'] as Map?)?['compte'] as Map?)?['total'];
     return PageCurseur<Conseil>(
       lignes: lignes,
-      total: (m['total'] as num?)?.toInt() ?? lignes.length,
-      suivant: m['suivant'] as String?,
-      taille: (m['taille'] as num?)?.toInt() ?? taille,
+      total: (compte as num?)?.toInt() ?? lignes.length,
+      suivant: page['fin'] == true
+          ? null
+          : (page['curseur_suivant'] as String?) ?? m['suivant'] as String?,
+      taille: (page['taille'] as num?)?.toInt() ?? taille,
     );
   }
 }

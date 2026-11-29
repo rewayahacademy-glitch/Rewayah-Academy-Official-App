@@ -18849,7 +18849,11 @@
           "bandePossible": "Also possible",
           "bandeNeConvientPas": "Do not fit",
           "conseille": "Recommended",
-          "places": "{n} places available",
+          "places(param=n)": {
+          "zero": "No place available",
+          "one": "{n} place available",
+          "other": "{n} places available"
+        },
           "sansEnseignant": "Waiting for a teacher",
           "enseignant": "With {nom}",
           "pourquoi": "Why?",
@@ -18969,7 +18973,9 @@
           "trancheAgeTropEloignee": "Ages too far apart",
           "horaireDeNuit": "Night-time schedule for the student",
           "chevaucheUneAutreSeance": "Overlaps another of the student's sessions",
-          "autre": "Other criterion"
+          "autre": "Other criterion",
+          "horaireSansRapport": "Schedule very different from the one requested",
+          "fratrieEnseignantInconnu": "Siblings' teacher unknown"
         }
       }
     },
