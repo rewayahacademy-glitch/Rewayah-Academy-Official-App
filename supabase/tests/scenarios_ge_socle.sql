@@ -48,13 +48,13 @@ CREATE FUNCTION pg_temp.associe() RETURNS void LANGUAGE sql AS $$ SELECT pg_temp
 CREATE FUNCTION pg_temp.prof() RETURNS void LANGUAGE sql AS $$ SELECT pg_temp.moi('9e000000-0000-0000-0000-000000000003', 'accountant') $$;
 CREATE FUNCTION pg_temp.tuteur() RETURNS void LANGUAGE sql AS $$ SELECT pg_temp.moi('9e000000-0000-0000-0000-000000000004', 'guardian') $$;
 
--- 1. Le catalogue : 42 capacites, 4 non delegables, le reglage de mixite est faux ---------------------------------
+-- 1. Le catalogue : 43 capacites (42 du socle + evaluation.attester, EV-S1), 5 non delegables, le reglage de mixite est faux ---------------------------------
 DO $s1$
 BEGIN
-  IF (SELECT count(*) FROM private.capacites_catalogue) <> 42 THEN RAISE EXCEPTION 'S1 : 42 capacites attendues'; END IF;
+  IF (SELECT count(*) FROM private.capacites_catalogue) <> 43 THEN RAISE EXCEPTION 'S1 : 43 capacites attendues'; END IF;
   IF (SELECT array_agg(code ORDER BY code) FROM private.capacites_catalogue WHERE NOT delegable)
-     IS DISTINCT FROM ARRAY['equipe.capacites', 'equipe.notifications', 'messages.lire_litige', 'reglages.mixite_enfants'] THEN
-    RAISE EXCEPTION 'S1 : les quatre capacites non delegables sont fausses';
+     IS DISTINCT FROM ARRAY['equipe.capacites', 'equipe.notifications', 'evaluation.attester', 'messages.lire_litige', 'reglages.mixite_enfants'] THEN
+    RAISE EXCEPTION 'S1 : les cinq capacites non delegables sont fausses';
   END IF;
   IF (SELECT count(*) FROM private.capacites_catalogue WHERE defaut_collaborateur) <> 14 THEN
     RAISE EXCEPTION 'S1 : 14 valeurs par defaut attendues';
@@ -74,7 +74,7 @@ DECLARE
 BEGIN
   v := public.mes_capacites();
   IF NOT (v ->> 'superAdministrateur')::boolean OR v ->> 'role' <> 'admin' THEN RAISE EXCEPTION 'S2 : admin pas super administrateur'; END IF;
-  IF jsonb_array_length(v -> 'capacites') <> 42 THEN RAISE EXCEPTION 'S2 : l''admin doit avoir les 42 capacites (%)', v; END IF;
+  IF jsonb_array_length(v -> 'capacites') <> 43 THEN RAISE EXCEPTION 'S2 : l''admin doit avoir les 43 capacites (%)', v; END IF;
   IF NOT private.a_capacite('equipe.capacites') OR NOT private.a_capacite('argent.rembourser') THEN RAISE EXCEPTION 'S2 : a_capacite faux pour l''admin'; END IF;
   IF private.a_capacite('capacite.inconnue') OR private.a_capacite(NULL) THEN RAISE EXCEPTION 'S2 : capacite inconnue ou NULL doit valoir faux'; END IF;
   RAISE NOTICE 'S2 ok : super administrateur';
@@ -484,7 +484,7 @@ SELECT pg_temp.admin();
 SET LOCAL ROLE authenticated;
 DO $s13b$
 BEGIN
-  IF jsonb_array_length(public.mes_capacites() -> 'capacites') <> 42 THEN RAISE EXCEPTION 'S13 : authenticated appelle mes_capacites'; END IF;
+  IF jsonb_array_length(public.mes_capacites() -> 'capacites') <> 43 THEN RAISE EXCEPTION 'S13 : authenticated appelle mes_capacites'; END IF;
   PERFORM public.catalogue_gestes();
   BEGIN
     PERFORM private.a_capacite('eleves.voir');
