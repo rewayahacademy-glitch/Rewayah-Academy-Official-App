@@ -141,7 +141,7 @@ Exemple complet et rendu : `exemples/pilote-hier-al-khwarizmi.json`.
 | `sources` | **Obligatoire.** La liste qui alimente le générique du dernier écran (§6 bis) : `type`, `titre`, puis `auteur` ou `recueil`, `reference` (précise : numéro du hadith, sourate et verset, page, date de consultation), `url` facultative, `ar: true` si le titre est en arabe. |
 | `mention_ia` | Texte de la mention permanente. Défaut : « Praxis · voix générée par IA ». On ne la retire pas. |
 | `voix` | Facultatif : `{ "voix", "modele", "consigne", "silence_max" }`. Défaut : coral, gpt-4o-mini-tts, la consigne validée, 0,40 s. |
-| `son` | Facultatif : `{ "voix_lufs": -14, "ambiance": "ambiance", "ambiance_lufs": -46, "effets_db": -27 }`. `"ambiance": ""` la retire. |
+| `son` | Facultatif, tout a une valeur par défaut : `{ "voix_lufs": -14, "ambiance": "ambiance", "ambiance_lufs": -36, "effets_db": -27, "duck_db": -10, "duck_attaque_ms": 80, "duck_relache_ms": 400, "duck_garde_ms": 250, "duck_seuil_db": -45, "effets_duck_db": (= duck_db), "effets_sous_voix_db": 12, "crete_dbtp": -1 }`. `"ambiance": ""` la retire. Un **plan** peut avoir sa propre ambiance : `"ambiance": "ambiance_bagdad"` (fondu enchaîné de 1,2 s d'une ambiance à l'autre ; `""` = silence sur ce plan). Voir §10. |
 
 **Une réplique.** `id` (deux chiffres, c'est aussi le nom du fichier de voix) ; `texte` (français,
 affiché dans le SRT) ; `en` (anglais, mot à mot à l'écran ; `|` force une coupure de ligne : `"From a Muslim scholar | in
@@ -403,8 +403,19 @@ Prévoir dans le tableau **2 s de plus que le script** pour chaque geste : on co
   `ambiance` (fond de pièce, en continu, très bas), `souffle` (entrée de Praxis), `papier` (arrivée d'une
   carte). Pas de son synthétisé avec une hauteur. Les ambiances de lieu du §10 bis sont les seules exceptions
   à « pas de son importé d'une banque » : de vrais enregistrements CC0, retéléchargés par `sons.sh`.
-- Niveaux : mixage à **-14 LUFS** intégrés (la voix), crêtes sous -1,5 dB, ambiance vers **-46 LUFS**,
-  effets à -27 dB. Jamais de coupure sèche : l'ambiance entre en 1,2 s et sort en 1,5 s.
+- **Règle : le son ne déborde jamais sur la voix** (directeur, 29/11/2026 : « tu doses bien pour que les sons ne débordent pas sur la voix »). Le mixage est fait ainsi, et se règle dans `son` :
+  - **Voix** : -14 LUFS intégrés (`voix_lufs`) ; crêtes vraies <= -1 dBTP (`crete_dbtp`, le limiteur est resserré tant qu'il le faut).
+  - **Ducking** : dès que Praxis parle, l'ambiance et les effets baissent de **-10 dB** (`duck_db`, `effets_duck_db`). Attaque **80 ms**
+    (`duck_attaque_ms`, la baisse commence juste avant la voix), relâche **400 ms** (`duck_relache_ms`) ; un silence de moins de 250 ms
+    entre deux mots ne fait pas remonter le son (`duck_garde_ms`) : retour doux entre les répliques, jamais de pompage. Voix détectée
+    au-dessus de -45 dBFS (`duck_seuil_db`).
+  - **Ambiance** à -36 LUFS quand elle est seule (`ambiance_lufs`), donc vers 20 dB sous la voix entre les répliques et près de 30 dB sous elle pendant la parole.
+    Une ambiance par plan possible (`"ambiance"` sur le plan, §5).
+  - **Effets** (souffle, papier) : jamais au-dessus de la voix, **au moins 12 dB en dessous au même instant** (`effets_sous_voix_db`) ;
+    le gabarit les mesure, les baisse au besoin et écrit une alerte.
+  - Jamais de coupure sèche : l'ambiance entre en 1,2 s et sort en 1,5 s.
+  - `chronologie.txt` donne les mesures (LUFS, crête vraie, écart voix/ambiance pendant la parole et entre les répliques, effets) ;
+    les trois pistes séparées restent dans `travail/stem_*.wav` pour les re-mesurer.
 - Un nashid sans instrument n'est admis que sur ordre du directeur, avec le fichier qu'il fournit.
 - **Un agent n'entend pas le son.** Il mesure (LUFS, crêtes, « entendu par whisper ») et il écrit dans
   son compte rendu : « je n'ai pas écouté ». Le directeur écoute avant publication.
@@ -426,8 +437,8 @@ Sans réseau, les trois sons de base sont écrits quand même et un avertissemen
 | `marche` | « ramallah_Market », nicotep, freesound.org/people/nicotep/sounds/559874/ | CC0 | deux moments de la prise sommés, 140 Hz à 2,4 kHz : foule lointaine, voix indistinctes ; raies fixes encochées |
 | `ambiance_bagdad` | mélange des trois ci-dessus | CC0 | marché 0 dB, eau -5 dB, oiseaux -6 dB |
 
-**Licences et générique.** Les quatre sources sont CC0 : aucune attribution n'est exigée, donc rien d'obligatoire au
-générique des sources. Une ligne de courtoisie est permise (« Sons : Freesound, CC0 »). **Règle pour la suite : toute
+**Licences et générique.** Les quatre sources sont CC0 : aucune attribution n'est exigée. Par courtoisie, **toute vidéo qui emploie
+une ambiance de lieu porte au générique** : `{ "type": "Sons", "titre": "Freesound (CC0)", "auteur": "cybergrrl, felix.blume, nickmaysoundmusic, nicotep", "reference": "ambiances de lieu, domaine public" }`. **Règle pour la suite : toute
 nouvelle source sonore est CC0 ou domaine public ; si un jour une source exige une attribution (CC BY), on l'ajoute à
 `sources` du scénario (type « Sons », auteur, titre, licence, URL) pour qu'elle figure au générique ; on refuse tout fichier
 non commercial.** Vérifier la licence sur la page de chaque fichier, jamais sur la foi d'un titre. Le détail de ce qui est

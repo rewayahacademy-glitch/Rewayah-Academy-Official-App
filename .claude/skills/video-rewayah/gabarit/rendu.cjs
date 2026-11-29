@@ -196,9 +196,20 @@ fs.writeFileSync(path.join(sortie, nom + '_fr.srt'), srt(srtFr));
 fs.writeFileSync(path.join(sortie, nom + '_en.srt'), srt(srtEn));
 fs.writeFileSync(path.join(sortie, nom + '_ar.srt'), srt(srtAr));
 
-// ───────── 4. Le son : voix à -14 LUFS, ambiance très en dessous, effets fondus ─────────
-const SON = Object.assign({ voix_lufs: -14, ambiance: 'ambiance', ambiance_lufs: -46, effets_db: -27 }, sc.son || {});
+// ───────── 4. Le son : la voix commande, le reste passe dessous (règle : le son ne déborde jamais sur la voix) ─────────
+// Voix à -14 LUFS intégrés. L'ambiance et les effets baissent de `duck_db` (-10 dB) pendant que Praxis parle :
+// attaque 80 ms (la baisse commence même un peu AVANT la voix, on connaît tout le fichier), relâche 400 ms,
+// les trous plus courts que `duck_garde_ms` entre deux mots ne font pas remonter le son (pas de pompage).
+// Les effets ponctuels restent au moins `effets_sous_voix_db` (12 dB) sous la voix au même instant : sinon le gabarit les
+// baisse et le dit. Crêtes vraies <= `crete_dbtp` (-1 dBTP). Tout est réglable dans "son" du scénario.
+const SON = Object.assign({
+  voix_lufs: -14, ambiance: 'ambiance', ambiance_lufs: -36, effets_db: -27,
+  duck_db: -10, duck_attaque_ms: 80, duck_relache_ms: 400, duck_garde_ms: 250, duck_seuil_db: -45,
+  effets_duck_db: null, effets_sous_voix_db: 12, crete_dbtp: -1,
+}, sc.son || {});
+if (SON.effets_duck_db === null || SON.effets_duck_db === undefined) SON.effets_duck_db = SON.duck_db;
 const voixBrute = path.join(travail, 'voix_brute.wav'), voixBus = path.join(travail, 'voix_bus.wav'), mixe = path.join(travail, 'mixe.wav');
+let mesuresSon = '';
 {
   const places = Object.values(rep).filter((r) => r.debut !== undefined);
   const entrees = places.flatMap((r) => ['-i', r.fichier]);
@@ -207,26 +218,115 @@ const voixBrute = path.join(travail, 'voix_brute.wav'), voixBus = path.join(trav
   const gain = SON.voix_lufs - lufs(voixBrute);
   ff(['-i', voixBrute, '-af', `volume=${gain.toFixed(2)}dB`, '-ar', '48000', '-c:a', 'pcm_f32le', voixBus]);
   const dsons = path.join(projet, 'elements', 'sons');
-  const ent = ['-i', voixBus], fl = ['[0]pan=stereo|c0=0.707*c0|c1=0.707*c0[v]'], noms = ['[v]'];
-  let k = 1;
-  const amb = path.join(dsons, SON.ambiance + '.wav');
-  if (SON.ambiance && fs.existsSync(amb)) {
-    const g = SON.ambiance_lufs - lufs(amb);
-    ent.push('-stream_loop', '-1', '-i', amb);
-    fl.push(`[${k}]atrim=0:${total},volume=${g.toFixed(2)}dB,afade=t=in:d=1.2,afade=t=out:st=${(total - 1.5).toFixed(2)}:d=1.5[a${k}]`);
-    noms.push(`[a${k}]`); k++;
-  } else if (SON.ambiance) alerte(`ambiance « ${SON.ambiance} » absente de elements/sons : lancer sons.sh`);
+  const NECH = Math.round(total * 48000);
+  const brut = (f, ac = 2) => { const b = ff(['-i', f, '-f', 'f32le', '-ac', String(ac), '-ar', '48000', '-']); return new Float32Array(b.buffer, b.byteOffset, Math.floor(b.length / 4)); };
+
+  // 4a. Quand la voix parle : fenêtres de 10 ms au-dessus du seuil, trous courts comblés, début avancé de l'attaque.
+  const vmono = brut(voixBus, 1);
+  const FEN = 480, nf = Math.ceil(NECH / FEN), parle = new Uint8Array(nf);
+  const seuil = Math.pow(10, SON.duck_seuil_db / 20);
+  for (let i = 0; i < nf; i++) { let s = 0, n = 0; for (let j = i * FEN; j < Math.min(vmono.length, (i + 1) * FEN); j++) { s += vmono[j] * vmono[j]; n++; } parle[i] = n && Math.sqrt(s / n) > seuil ? 1 : 0; }
+  const garde = Math.round(SON.duck_garde_ms / 10);
+  for (let i = 0; i < nf;) { if (parle[i]) { i++; continue; } let j = i; while (j < nf && !parle[j]) j++; if (i > 0 && j < nf && j - i <= garde) for (let k = i; k < j; k++) parle[k] = 1; i = j; }
+  const avance = Math.round(SON.duck_attaque_ms / 10);
+  const cible = new Uint8Array(nf);
+  for (let i = 0; i < nf; i++) if (parle[i]) for (let k = Math.max(0, i - avance); k <= i; k++) cible[k] = 1;
+  // 4b. Le gain de baisse, échantillon par échantillon : attaque et relâche en lissage exponentiel (temps pour faire ~90 % du chemin).
+  const ecrireCtrl = (nomf, profondeurDb) => {
+    const bas = Math.pow(10, profondeurDb / 20), aA = Math.exp(-2.2 / (SON.duck_attaque_ms / 1000 * 48000)), aR = Math.exp(-2.2 / (SON.duck_relache_ms / 1000 * 48000));
+    const o = new Float32Array(NECH * 2); let g = 1;
+    for (let i = 0; i < NECH; i++) { const c = cible[Math.min(nf - 1, Math.floor(i / FEN))] ? bas : 1; const a = c < g ? aA : aR; g = c + (g - c) * a; o[2 * i] = g; o[2 * i + 1] = g; }
+    const f = path.join(travail, nomf); fs.writeFileSync(f, Buffer.from(o.buffer, o.byteOffset, o.byteLength)); return f;
+  };
+  const ctrlAmb = ecrireCtrl('duck_ambiance.f32', SON.duck_db), ctrlFx = ecrireCtrl('duck_effets.f32', SON.effets_duck_db);
+  const entCtrl = (f) => ['-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', f];
+
+  // 4c. La voix, en stéréo.
+  const stemVoix = path.join(travail, 'stem_voix.wav'), stemAmb = path.join(travail, 'stem_ambiance.wav'), stemFx = path.join(travail, 'stem_effets.wav');
+  ff(['-i', voixBus, '-af', 'pan=stereo|c0=0.707*c0|c1=0.707*c0', '-ar', '48000', '-c:a', 'pcm_f32le', stemVoix]);
+
+  // 4d. L'ambiance : un plan peut avoir la sienne ("ambiance": "marche") ; deux plans de suite qui la partagent n'en font qu'une ;
+  // d'une ambiance à l'autre, fondu enchaîné de 1,2 s à puissance égale. "" = silence sur ce plan.
+  const nomAmb = (p) => (p.ambiance !== undefined ? p.ambiance : SON.ambiance);
+  const runs = [];
+  for (const p of plans) { const a = nomAmb(p); const d = runs[runs.length - 1]; if (d && d.nom === a) d.fin = p.fin; else runs.push({ nom: a, debut: p.debut, fin: p.fin }); }
+  {
+    const ent = [], fl = [], noms = []; let k = 0;
+    for (const [i, r] of runs.entries()) {
+      if (!r.nom) continue;
+      const amb = path.join(dsons, r.nom + '.wav');
+      if (!fs.existsSync(amb)) { alerte(`ambiance « ${r.nom} » absente de elements/sons : lancer sons.sh`); continue; }
+      const a = i === 0 ? 0 : Math.max(0, r.debut - 0.6), b = i === runs.length - 1 ? total : Math.min(total, r.fin + 0.6);
+      const dOut = i === runs.length - 1 ? 1.5 : 1.2, g = SON.ambiance_lufs - lufs(amb);
+      ent.push('-stream_loop', '-1', '-i', amb);
+      fl.push(`[${k}]atrim=0:${(b - a).toFixed(3)},asetpts=PTS-STARTPTS,volume=${g.toFixed(2)}dB,afade=t=in:d=1.2:curve=qsin,afade=t=out:st=${(b - a - dOut).toFixed(3)}:d=${dOut}:curve=qsin,adelay=${Math.round(a * 1000)}:all=1[a${k}]`);
+      noms.push(`[a${k}]`); k++;
+    }
+    if (noms.length) {
+      ff([...ent, ...entCtrl(ctrlAmb), '-filter_complex', `${fl.join(';')};${noms.join('')}amix=inputs=${noms.length}:normalize=0,apad=whole_dur=${total},atrim=0:${total}[m];[m][${k}:a]amultiply[o]`, '-map', '[o]', '-t', String(total), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', stemAmb]);
+    } else ff(['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', String(total), '-c:a', 'pcm_f32le', stemAmb]);
+  }
+  // 4e. Les effets ponctuels, baissés eux aussi pendant la voix.
+  const ents = [], fls = [], nomsFx = []; let kf = 0;
   for (const s of sons) {
     const f = path.join(dsons, s.son + '.wav');
     if (!fs.existsSync(f)) { alerte(`son « ${s.son} » absent de elements/sons`); continue; }
-    ent.push('-i', f);
-    fl.push(`[${k}]volume=${(s.volume ?? SON.effets_db)}dB,adelay=${Math.max(0, Math.round(s.t * 1000))}:all=1[a${k}]`);
-    noms.push(`[a${k}]`); k++;
+    ents.push('-i', f);
+    fls.push(`[${kf}]volume=${(s.volume ?? SON.effets_db)}dB,adelay=${Math.max(0, Math.round(s.t * 1000))}:all=1[a${kf}]`);
+    nomsFx.push(`[a${kf}]`); kf++;
   }
+  const faireFx = (extraDb) => {
+    if (!nomsFx.length) { ff(['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', String(total), '-c:a', 'pcm_f32le', stemFx]); return; }
+    ff([...ents, ...entCtrl(ctrlFx), '-filter_complex', `${fls.join(';')};${nomsFx.join('')}amix=inputs=${nomsFx.length}:normalize=0,apad=whole_dur=${total},atrim=0:${total},volume=${extraDb.toFixed(2)}dB[m];[m][${kf}:a]amultiply[o]`, '-map', '[o]', '-t', String(total), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', stemFx]);
+  };
+
+  // 4f. Mesure sur fenêtres de 400 ms (pas de 100 ms), RMS non pondéré, en dB : écart voix / ambiance / effets.
+  const mesure = () => {
+    const V = brut(stemVoix), A = brut(stemAmb), E = brut(stemFx), W = 19200, H = 4800, db = (s, n) => 10 * Math.log10(Math.max(1e-14, s / n));
+    const pw = (X, a) => { let s = 0; const b = Math.min(NECH, a + W); for (let i = a; i < b; i++) s += X[2 * i] * X[2 * i] + X[2 * i + 1] * X[2 * i + 1]; return db(s, 2 * (b - a)); };
+    const vp = [], ap = [], ep = [];
+    for (let a = 0; a + W <= NECH; a += H) { vp.push(pw(V, a)); ap.push(pw(A, a)); ep.push(pw(E, a)); }
+    const moy = (xs) => (xs.length ? 10 * Math.log10(xs.reduce((s, x) => s + Math.pow(10, x / 10), 0) / xs.length) : NaN);
+    const iP = [], iS = [];
+    vp.forEach((v, i) => { if (v > -30) iP.push(i); else if (v < -40) iS.push(i); }); // -30 dB : vraie parole ; sous -40 dB : entre les répliques ; entre les deux, queues de mots, ignorées
+    const refVoix = moy(iP.map((i) => vp[i]));
+    let ecartFx = Infinity, quand = 0, fxMax = -Infinity;
+    ep.forEach((e, i) => { if (e < -100) return; const ref = vp[i] > -30 ? vp[i] : refVoix; fxMax = Math.max(fxMax, e); if (ref - e < ecartFx) { ecartFx = ref - e; quand = i * H / 48000; } });
+    return { parole: { voix: refVoix, amb: moy(iP.map((i) => ap[i])) }, pause: { amb: moy(iS.map((i) => ap[i])) }, ecartFx, fxMax, quandFx: quand, nParole: iP.length, nPause: iS.length };
+  };
+  faireFx(0);
+  let m = mesure();
+  if (nomsFx.length && m.ecartFx < SON.effets_sous_voix_db) {
+    const manque = SON.effets_sous_voix_db - m.ecartFx;
+    alerte(`effets à ${m.ecartFx.toFixed(1)} dB sous la voix vers ${m.quandFx.toFixed(1)} s (minimum ${SON.effets_sous_voix_db} dB) : baissés de ${manque.toFixed(1)} dB`);
+    faireFx(-manque); m = mesure();
+  }
+
+  // 4g. Somme, un seul gain pour atteindre -14 LUFS intégrés, limiteur de crêtes, puis contrôle des crêtes vraies.
+  const somme = (f) => ff(['-i', stemVoix, '-i', stemAmb, '-i', stemFx, '-filter_complex', '[0][1][2]amix=inputs=3:normalize=0[o]', '-map', '[o]', '-t', String(total), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', f]);
   const brutMixe = path.join(travail, 'mixe_brut.wav');
-  ff([...ent, '-filter_complex', `${fl.join(';')};${noms.join('')}amix=inputs=${noms.length}:normalize=0[o]`, '-map', '[o]', '-t', String(total), '-ar', '48000', '-ac', '2', '-c:a', 'pcm_f32le', brutMixe]);
-  // Dernier réglage sur le mixage entier (la voix y domine) : exactement la cible, crêtes tenues sous -1,5 dB.
-  ff(['-i', brutMixe, '-af', `volume=${(SON.voix_lufs - lufs(brutMixe)).toFixed(2)}dB,alimiter=limit=0.84:level=false:attack=3:release=60`, '-ar', '48000', '-ac', '2', mixe]);
+  somme(brutMixe);
+  const G = SON.voix_lufs - lufs(brutMixe);
+  for (const f of [stemVoix, stemAmb, stemFx]) { const t = f + '.g.wav'; ff(['-i', f, '-af', `volume=${G.toFixed(3)}dB`, '-c:a', 'pcm_f32le', t]); fs.renameSync(t, f); }
+  somme(brutMixe);
+  const crete = (f) => { const t = ffTexte(['-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-']); const x = [...t.matchAll(/Peak:\s+(-?[\d.]+) dBFS/g)]; return x.length ? Number(x[x.length - 1][1]) : NaN; };
+  let lim = Math.pow(10, (SON.crete_dbtp - 0.5) / 20), tp = NaN;
+  for (let essai = 0; essai < 6; essai++) {
+    ff(['-i', brutMixe, '-af', `alimiter=limit=${lim.toFixed(4)}:level=false:attack=3:release=60`, '-ar', '48000', '-ac', '2', mixe]);
+    tp = crete(mixe);
+    if (tp <= SON.crete_dbtp) break;
+    lim *= Math.pow(10, -(tp - SON.crete_dbtp + 0.2) / 20);
+  }
+  if (!(tp <= SON.crete_dbtp)) alerte(`crête vraie ${tp} dBTP au-dessus de ${SON.crete_dbtp}`);
+  const Lmix = lufs(mixe);
+  if (Math.abs(Lmix - SON.voix_lufs) > 0.5) alerte(`volume intégré ${Lmix} LUFS, cible ${SON.voix_lufs}`);
+  m = mesure();
+  mesuresSon = `\nSon (mesuré sur les trois pistes séparées, fenêtres de 400 ms, RMS non pondéré) :\n` +
+    `  mixage final : ${Lmix} LUFS intégrés, crête vraie ${tp} dBTP\n` +
+    `  pendant la parole (${m.nParole} fenêtres) : voix ${m.parole.voix.toFixed(1)} dB, ambiance ${m.parole.amb.toFixed(1)} dB, écart ${(m.parole.voix - m.parole.amb).toFixed(1)} dB\n` +
+    `  entre les répliques (${m.nPause} fenêtres) : ambiance ${m.pause.amb.toFixed(1)} dB, soit ${(m.parole.voix - m.pause.amb).toFixed(1)} dB sous la voix ; remontée entre parole et pause : ${(m.pause.amb - m.parole.amb).toFixed(1)} dB\n` +
+    (nomsFx.length ? `  effets : au pire ${m.ecartFx.toFixed(1)} dB sous la voix au même instant (niveau le plus haut ${m.fxMax.toFixed(1)} dB RMS) (vers ${m.quandFx.toFixed(1)} s ; minimum ${SON.effets_sous_voix_db})\n` : '') +
+    `  ambiances : ${runs.map((r) => `${r.nom || '(aucune)'} ${r.debut.toFixed(1)}-${r.fin.toFixed(1)} s`).join(' ; ')}\n`;
 }
 // Enveloppe de la voix, une valeur par image, pour la bouche de Praxis (0 fermée à 8 grande ouverte).
 const pcm = ff(['-i', voixBus, '-f', 'f32le', '-ac', '1', '-ar', '48000', '-']);
@@ -435,7 +535,7 @@ function performance(cibles) {
   const bandes = arg('bandes', null);
   if (bandes) for (const t of String(bandes).split(',').map(Number)) ff(['-ss', t.toFixed(3), '-t', '2', '-i', mp4, '-vf', 'fps=10,scale=270:480,tile=10x2', '-frames:v', '1', '-q:v', '3', path.join(sortie, `bande_${nom}_${t.toFixed(1)}.jpg`)]);
   const L = lufs(mp4);
-  const bilan = `\nFichier : ${mp4}\nDurée ${duree(mp4).toFixed(2)} s ; volume intégré du mixage ${L} LUFS (cible voix ${SON.voix_lufs}) ; ambiance réglée à ${SON.ambiance_lufs} LUFS.\nPlanche : instants ${huit.map((t) => t.toFixed(1)).join(', ')} s\n`;
+  const bilan = `\nFichier : ${mp4}\nDurée ${duree(mp4).toFixed(2)} s ; volume intégré du mixage ${L} LUFS (cible voix ${SON.voix_lufs}) ; ambiance réglée à ${SON.ambiance_lufs} LUFS.${mesuresSon}\nPlanche : instants ${huit.map((t) => t.toFixed(1)).join(', ')} s\n`;
   fs.appendFileSync(path.join(sortie, 'chronologie.txt'), bilan + (alertes.length ? 'Alertes (complètes) :\n' + alertes.map((a) => ' - ' + a).join('\n') + '\n' : ''));
   console.log(bilan);
 })().catch((e) => { console.error(e); process.exit(1); });
