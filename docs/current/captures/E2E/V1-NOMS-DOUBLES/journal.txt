@@ -1,0 +1,27 @@
+V1-NOMS-DOUBLES, captures R3 (29/11/2026)
+
+Ordres du directeur (29/11/2026) : « doter le système des filtres qui détectent les noms de famille en double
+comme actuellement "X X" » ; « Assumer automatiquement que les enfants sont les fils du tuteur est une erreur ».
+
+Rendu : tests de widgets, polices du dépôt, densité 1. Données de test seulement (« Karim », « Bah », « Yasmine »,
+« Diop »). Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/V1-NOMS-DOUBLES \
+    flutter test test/features/inscription_test.dart --plain-name "V1-NOMS-DOUBLES"
+
+Ce que chaque image montre, et ce qu'elle ne prouve pas :
+
+  nom_lien_enfant_fr_390.png, nom_lien_enfant_fr_1280.png
+      L'écran du titulaire après la connexion, avec, pour chaque enfant, « Quel nom de famille pour Yasmine ? »
+      (« Le même nom que vous : Bah » ou « Un autre nom », aucune carte choisie d'avance) et « Votre lien avec
+      Yasmine » (parent, grand-parent, oncle ou tante, frère ou sœur, « Autre » avec son champ).
+  nom_lien_enfant_autre_nom_fr_*.png
+      Le même écran après « Un autre nom » (champ du nom, « Diop ») et « Oncle ou tante ».
+  question_nom_double_fr_390.png, question_nom_double_fr_1280.png
+      Le nom « Bah Bah » à l'envoi : la phrase « Votre nom est écrit « Bah Bah », avec le même mot deux fois.
+      Est-ce voulu ? », « Oui, c'est mon nom », « Corriger en « Bah » » et la carte « Autre ». Rien n'a été
+      corrigé ni envoyé.
+
+NE MONTRE PAS : l'ajout d'un enfant depuis Ma famille (couvert par test/features/foyer/formulaire_profil_eleve_test.dart,
+sans capture) ; l'arabe ; le texte agrandi ; la question « nom déjà dans le prénom » (test/core/identite/question_nom_test.dart).
+La page est longue à 390 : la capture est prise sur une vue haute pour tout montrer, l'écran défile en réel.
+Le directeur doit le voir en production après installation de la migration 20261210180000 et fusion.

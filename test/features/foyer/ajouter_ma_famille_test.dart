@@ -166,6 +166,11 @@ void main() {
       find.byKey(FormulaireProfilEleve.prenomKey),
       'Yusuf',
     );
+    // V1-NOMS-DOUBLES : le nom de famille est demande ; ici, un autre nom.
+    if (find.byKey(FormulaireProfilEleve.nomChoixKey).evaluate().isNotEmpty) {
+      await tester.tap(find.text(t.nomsDoubles.autreNom));
+      await tester.pumpAndSettle();
+    }
     await tester.enterText(find.byKey(FormulaireProfilEleve.nomKey), 'Diallo');
     await taper(tester, find.byKey(FormulaireProfilEleve.ageChoixKey(8)));
     await taper(

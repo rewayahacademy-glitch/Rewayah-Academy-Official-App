@@ -72,6 +72,8 @@ const Map<String, int> _domaines = <String, int>{
   'inscription': 30,
   'consentement': 30,
   'foyer': 50,
+  // V1-NOMS-DOUBLES (29/11/2026) : la question des noms en double, le nom et le lien de chaque enfant.
+  'nomsDoubles': 30,
   // AR-ADULTE-1.
   'adulte': 300,
   'dossiers': 110,

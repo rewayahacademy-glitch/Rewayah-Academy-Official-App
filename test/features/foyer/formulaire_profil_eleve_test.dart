@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/capacites/port_profil_eleve_titulaire.dart'
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/foyer/port_creation_profil_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/identite/question_nom.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -165,6 +166,23 @@ Future<void> _choisirEnfantPuisSuivant(WidgetTester tester) async {
   await _toucher(tester, find.text(t.foyer.ajout.pourQui.enfantTitre));
   await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
 }
+
+/// V1-NOMS-DOUBLES : le nom de famille est demande, jamais suppose.
+Future<void> _choisirMemeNom(WidgetTester tester) => _toucher(
+  tester,
+  find.descendant(
+    of: find.byKey(FormulaireProfilEleve.nomChoixKey),
+    matching: find.textContaining('Le même nom que vous'),
+  ),
+);
+
+Future<void> _choisirAutreNom(WidgetTester tester) => _toucher(
+  tester,
+  find.descendant(
+    of: find.byKey(FormulaireProfilEleve.nomChoixKey),
+    matching: find.text(t.nomsDoubles.autreNom),
+  ),
+);
 
 Future<void> _remplir(
   WidgetTester tester, {
@@ -427,8 +445,8 @@ void main() {
       },
     );
 
-    testWidgets('FORM-L6 : le nom de famille est prerempli avec celui du '
-        'titulaire, reste modifiable et part tel que modifie', (
+    testWidgets('V1-NOMS-DOUBLES : le nom de famille est demande, jamais '
+        'prerempli : aucune carte choisie, le nom ne part pas sans choix', (
       WidgetTester tester,
     ) async {
       final _AppairageCreant service = _AppairageCreant();
@@ -448,12 +466,58 @@ void main() {
       await _ouvrirAjout(tester);
       await _choisirEnfantPuisSuivant(tester);
 
-      TextField nom() =>
-          tester.widget<TextField>(find.byKey(FormulaireProfilEleve.nomKey));
-      expect(nom().controller!.text, 'Diallo');
-      expect(find.text(t.foyer.ajout.identite.nomAidePrerempli), findsOne);
+      // Aucune carte n'est choisie d'avance et aucun champ de nom n'est
+      // prerempli : le nom du titulaire est PROPOSE.
+      expect(find.byKey(FormulaireProfilEleve.nomChoixKey), findsOneWidget);
+      expect(find.byKey(FormulaireProfilEleve.nomKey), findsNothing);
+      expect(find.textContaining('Le même nom que vous'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(FormulaireProfilEleve.prenomKey),
+        'Aya',
+      );
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.ageChoixKey(7)));
+      await _toucher(
+        tester,
+        find.byKey(FormulaireProfilEleve.genreChoixKey(Genre.homme)),
+      );
+      // Sans choix du nom, rien ne part.
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
+      expect(service.enfantsCrees, isEmpty);
+      expect(find.text(t.foyer.ajout.erreurs.nomRequis), findsWidgets);
+      // « Le meme nom que vous » : le nom du titulaire, retire de ses espaces.
+      await _choisirMemeNom(tester);
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
+      expect(service.enfantsCrees.single.nom, 'Diallo');
+      expect(service.enfantsCrees.single.age, 7);
+    });
 
-      // Modifiable : une autre saisie remplace le prerempli.
+    testWidgets('V1-NOMS-DOUBLES : « un autre nom » ouvre le champ, et le nom '
+        'ecrit part tel quel', (WidgetTester tester) async {
+      final _AppairageCreant service = _AppairageCreant();
+      await _monter(
+        tester,
+        appairage: service,
+        autres: <Override>[
+          identiteTitulaireProvider.overrideWith(
+            (Ref _) async => const IdentiteTitulaire(
+              prenom: 'Awa',
+              nom: 'Diallo',
+              methodeConnexion: MethodeConnexion.lienCourriel,
+            ),
+          ),
+        ],
+      );
+      await _ouvrirAjout(tester);
+      await _choisirEnfantPuisSuivant(tester);
+      await _choisirAutreNom(tester);
+      expect(find.byKey(FormulaireProfilEleve.nomKey), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(FormulaireProfilEleve.nomKey))
+            .controller!
+            .text,
+        isEmpty,
+      );
       await tester.enterText(
         find.byKey(FormulaireProfilEleve.nomKey),
         'Ndiaye',
@@ -469,7 +533,69 @@ void main() {
       );
       await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
       expect(service.enfantsCrees.single.nom, 'Ndiaye');
-      expect(service.enfantsCrees.single.age, 7);
+    });
+
+    testWidgets('V1-NOMS-DOUBLES : le nom de famille deja dans le prenom est '
+        'signale avant l\'envoi, jamais corrige seul', (
+      WidgetTester tester,
+    ) async {
+      final _AppairageCreant service = _AppairageCreant();
+      await _monter(
+        tester,
+        appairage: service,
+        autres: <Override>[
+          identiteTitulaireProvider.overrideWith(
+            (Ref _) async => const IdentiteTitulaire(
+              prenom: 'Awa',
+              nom: 'Diallo',
+              methodeConnexion: MethodeConnexion.lienCourriel,
+            ),
+          ),
+        ],
+      );
+      await _ouvrirAjout(tester);
+      await _choisirEnfantPuisSuivant(tester);
+      await _choisirMemeNom(tester);
+      await tester.enterText(
+        find.byKey(FormulaireProfilEleve.prenomKey),
+        'Aya Diallo',
+      );
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.ageChoixKey(7)));
+      await _toucher(
+        tester,
+        find.byKey(FormulaireProfilEleve.genreChoixKey(Genre.homme)),
+      );
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
+      // La question est posee, rien n'est parti, rien n'est change.
+      expect(service.enfantsCrees, isEmpty);
+      expect(find.byKey(QuestionNom.cleQuestion), findsOneWidget);
+      expect(find.text('Oui, prénom seul'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(FormulaireProfilEleve.prenomKey))
+            .controller!
+            .text,
+        'Aya Diallo',
+      );
+      // « Oui, prenom seul » : le prenom est corrige, le nom reste celui du titulaire.
+      await _toucher(tester, find.text('Oui, prénom seul'));
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
+      expect(service.enfantsCrees.single.prenom, 'Aya');
+      expect(service.enfantsCrees.single.nom, 'Diallo');
+    });
+
+    testWidgets('V1-NOMS-DOUBLES : « non, c\'est son prenom complet » garde le '
+        'prenom tel qu\'ecrit', (WidgetTester tester) async {
+      final _AppairageCreant service = _AppairageCreant();
+      await _monter(tester, appairage: service);
+      await _ouvrirAjout(tester);
+      await _choisirEnfantPuisSuivant(tester);
+      await _remplir(tester, prenom: 'Aya Ba', nom: 'Ba');
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
+      expect(service.enfantsCrees, isEmpty);
+      await _toucher(tester, find.text('Non, c\'est son prénom complet'));
+      await _toucher(tester, find.byKey(FormulaireProfilEleve.actionKey));
+      expect(service.enfantsCrees.single.prenom, 'Aya Ba');
     });
 
     testWidgets('FORM-L6 : compte illisible, le nom reste vide et le serveur '
@@ -513,10 +639,7 @@ void main() {
         find.byKey(FormulaireProfilEleve.prenomKey),
         '  AMÎNA ',
       );
-      await tester.enterText(
-        find.byKey(FormulaireProfilEleve.nomKey),
-        'diallo',
-      );
+      await _choisirMemeNom(tester);
       await _toucher(tester, find.byKey(FormulaireProfilEleve.ageChoixKey(9)));
       await _toucher(
         tester,
@@ -549,6 +672,7 @@ void main() {
       );
       await _ouvrirAjout(tester);
       await _choisirEnfantPuisSuivant(tester);
+      await _choisirMemeNom(tester);
       await tester.enterText(
         find.byKey(FormulaireProfilEleve.prenomKey),
         'Yanis',

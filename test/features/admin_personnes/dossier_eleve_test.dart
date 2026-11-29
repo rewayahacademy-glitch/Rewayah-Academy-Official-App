@@ -29,11 +29,14 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_noms.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/rafraichir_session.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/gestion_eleves/signalements_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/identite/lien_titulaire.dart';
+import 'package:rewayah_academy/core/identite/nom_a_verifier.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
@@ -41,6 +44,7 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
+import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/menu_corrections_dossier.dart';
@@ -57,6 +61,7 @@ import '../../capture/outil_capture.dart'
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
+import '../../support/gestion_eleves/faux_noms.dart';
 import '../../support/gestion_eleves/faux_placement.dart';
 import '../../support/harnais.dart';
 
@@ -320,7 +325,9 @@ DossierEleve _dossier({
   PhaseEleve phase = PhaseEleve.accepteSansClasse,
   List<SignalEleve> signaux = const <SignalEleve>[],
   List<LigneJournal> journal = const <LigneJournal>[],
+  LienEnfant? lien,
 }) => DossierEleve(
+  lien: lien,
   phase: phase,
   signaux: signaux,
   journal: journal,
@@ -391,6 +398,7 @@ Future<_Monte> _monter(
   Size taille = const Size(1440, 900),
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
+  FauxNomsAVerifier? noms,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = taille;
@@ -451,6 +459,9 @@ Future<_Monte> _monter(
         ),
         portConseilsProvider.overrideWithValue(
           _FauxConseils(conseils, erreur: erreurConseils),
+        ),
+        portNomsAVerifierProvider.overrideWithValue(
+          noms ?? FauxNomsAVerifier(),
         ),
         portPlacementProvider.overrideWithValue(placement),
         portCorrectionsComptesProvider.overrideWithValue(corrections),
@@ -1448,6 +1459,284 @@ void main() {
       }
     },
   );
+
+  group('V1-BRANCHER-NOMS : nom a verifier et lien de l\'enfant', () {
+    const LigneNomAVerifier doublon = LigneNomAVerifier(
+      id: 'e1',
+      role: 'student',
+      prenom: 'Yasmine Benali',
+      nom: 'Benali',
+      motifs: <MotifNom>[MotifNom.nomDansPrenom],
+    );
+
+    TextField champ(WidgetTester tester, Key k) =>
+        tester.widget<TextField>(find.byKey(k));
+
+    testWidgets('sans nom a verifier : ni ligne ni lien suppose', (
+      tester,
+    ) async {
+      await _monter(tester, dossier: _dossier());
+      expect(find.byKey(BlocNomAVerifier.cle), findsNothing);
+      expect(find.byKey(TeteDossier.cleLien), findsNothing);
+      expect(find.textContaining('Lien avec le titulaire'), findsNothing);
+    });
+
+    testWidgets('le lien de l\'enfant : ce que la famille a ecrit', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        dossier: _dossier(
+          lien: const LienEnfant(lien: LienTitulaire.autre, precision: 'nièce'),
+        ),
+      );
+      expect(find.text('Lien avec le titulaire : nièce'), findsOneWidget);
+    });
+
+    testWidgets('le lien de l\'enfant : le mot du lien choisi', (tester) async {
+      await _monter(
+        tester,
+        dossier: _dossier(
+          lien: const LienEnfant(lien: LienTitulaire.oncleTante),
+        ),
+      );
+      expect(
+        find.text('Lien avec le titulaire : oncle ou tante'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'la ligne dit le motif en mots et propose « Corriger le nom »',
+      (tester) async {
+        await _monter(
+          tester,
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        expect(find.byKey(BlocNomAVerifier.cle), findsOneWidget);
+        expect(find.text('Nom à vérifier'), findsOneWidget);
+        expect(
+          find.text('Le nom de famille est déjà écrit dans le prénom.'),
+          findsOneWidget,
+        );
+        expect(find.byKey(BlocNomAVerifier.cleCorriger), findsOneWidget);
+      },
+    );
+
+    testWidgets('sans la capacite de corriger : le motif, pas le geste', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        capacites: FauxCapacites.aucune(),
+        noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+      );
+      expect(find.byKey(BlocNomAVerifier.cle), findsOneWidget);
+      expect(find.byKey(BlocNomAVerifier.cleCorriger), findsNothing);
+    });
+
+    testWidgets(
+      'les champs partent de la proposition, le motif est obligatoire',
+      (tester) async {
+        final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+          doublon,
+        ]);
+        await _monter(tester, noms: faux);
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        expect(
+          champ(tester, FeuilleCorrigerNom.clePrenom).controller!.text,
+          'Yasmine',
+        );
+        expect(
+          champ(tester, FeuilleCorrigerNom.cleNom).controller!.text,
+          'Benali',
+        );
+        // Sans motif : refuse, rien ne part.
+        await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+        expect(faux.corrections, isEmpty);
+        expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
+        await tester.enterText(
+          _champsFeuille().last,
+          'Saisie en double confirmee avec la famille',
+        );
+        await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+        expect(faux.corrections.single['profil'], 'e1');
+        expect(faux.corrections.single['prenom'], 'Yasmine');
+        expect(faux.corrections.single['nom'], 'Benali');
+        expect(faux.corrections.single['motif'], isNotEmpty);
+        expect(faux.corrections.single['cle'], isNotEmpty);
+        expect(find.text('Nom corrigé : Yasmine Benali.'), findsOneWidget);
+      },
+    );
+
+    testWidgets('les memes valeurs : « Confirmer le nom », rien ne change', (
+      tester,
+    ) async {
+      const LigneNomAVerifier mot = LigneNomAVerifier(
+        id: 'e1',
+        role: 'student',
+        prenom: 'Mohamed',
+        nom: 'Mohamed Mohamed',
+        motifs: <MotifNom>[MotifNom.motRepeteDansNom],
+      );
+      final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+        mot,
+      ]);
+      await _monter(tester, noms: faux);
+      await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+      // La proposition retire le mot en double.
+      expect(
+        champ(tester, FeuilleCorrigerNom.cleNom).controller!.text,
+        'Mohamed',
+      );
+      expect(find.text('Corriger le nom'), findsWidgets);
+      // Le nom est voulu : la direction le remet tel quel.
+      await tester.enterText(
+        find.byKey(FeuilleCorrigerNom.cleNom),
+        'Mohamed Mohamed',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Confirmer le nom'), findsOneWidget);
+      await tester.enterText(
+        _champsFeuille().last,
+        'Le nom est bien celui de la famille',
+      );
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(faux.corrections.single['nom'], 'Mohamed Mohamed');
+      expect(
+        find.text('Nom confirmé : Mohamed Mohamed Mohamed.'),
+        findsOneWidget,
+      );
+    });
+
+    for (final (String code, String phrase) in <(String, String)>[
+      (
+        'parametre_invalide',
+        'Le prénom et le nom de famille sont obligatoires : remplissez les deux champs, puis réessayez.',
+      ),
+      (
+        'introuvable',
+        'Cette personne n\'existe plus ou n\'est plus active : rouvrez la liste des noms à vérifier.',
+      ),
+      (
+        'etat_incompatible',
+        'Seul le nom d\'un élève ou d\'un titulaire se corrige ici : ouvrez son dossier pour voir son état.',
+      ),
+      (
+        'rien_a_changer',
+        'Le nom est déjà celui-là : choisissez « Confirmer le nom ».',
+      ),
+      ('motif_requis', 'Écrivez un motif de 3 à 500 signes, puis réessayez.'),
+      (
+        'cle_deja_utilisee',
+        'Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.',
+      ),
+      (
+        'doublon_probable',
+        'Une personne portant ce nom existe déjà. Vérifiez qu\'il ne s\'agit pas d\'un doublon, puis réessayez avec un autre nom.',
+      ),
+    ]) {
+      testWidgets('refus $code : sa phrase, qui dit quoi faire', (
+        tester,
+      ) async {
+        final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+          doublon,
+        ])..refus = GesteRefuse(code);
+        await _monter(tester, noms: faux);
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        await tester.enterText(
+          _champsFeuille().last,
+          'Verifie avec la famille',
+        );
+        await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+        expect(find.text(phrase), findsOneWidget);
+        expect(find.textContaining('connexion'), findsNothing);
+      });
+    }
+
+    testWidgets('un refus de droit : la phrase du droit, pas « connexion »', (
+      tester,
+    ) async {
+      final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+        doublon,
+      ])..refus = const CapaciteManquante();
+      await _monter(tester, noms: faux);
+      await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+      await tester.enterText(_champsFeuille().last, 'Verifie avec la famille');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(find.textContaining('connexion'), findsNothing);
+      expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
+    });
+  });
+
+  group('captures R3 V1-BRANCHER-NOMS', skip: sautSansCapture, () {
+    const LigneNomAVerifier doublon = LigneNomAVerifier(
+      id: 'e1',
+      role: 'student',
+      prenom: 'Yasmine Benali',
+      nom: 'Benali',
+      motifs: <MotifNom>[MotifNom.nomDansPrenom],
+    );
+
+    Future<void> prendre(WidgetTester tester, String nom) async =>
+        debugPrint('PNG ${await capturerVue(tester, nom)}');
+
+    for (final (String nom, Size taille) in <(String, Size)>[
+      ('fr_1440', const Size(1440, 1300)),
+      ('fr_1280', const Size(1280, 1300)),
+      ('fr_390', const Size(390, 2400)),
+    ]) {
+      testWidgets('dossier $nom', (tester) async {
+        await _monter(
+          tester,
+          taille: taille,
+          dossier: _dossier(
+            lien: const LienEnfant(
+              lien: LienTitulaire.autre,
+              precision: 'nièce',
+            ),
+          ),
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        await prendre(tester, 'dossier_nom_a_verifier_$nom');
+      });
+      testWidgets('feuille $nom', (tester) async {
+        await _monter(
+          tester,
+          taille: taille,
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        await prendre(tester, 'feuille_corriger_nom_$nom');
+      });
+    }
+
+    testWidgets('feuille, refus, 1440', (tester) async {
+      final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+        doublon,
+      ])..refus = const GesteRefuse('doublon_probable');
+      await _monter(tester, taille: const Size(1440, 1300), noms: faux);
+      await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+      await tester.enterText(_champsFeuille().last, 'Verifie avec la famille');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      await prendre(tester, 'feuille_corriger_nom_refus_fr_1440');
+    });
+
+    group('arabe', () {
+      setUp(() => LocaleSettings.setLocale(AppLocale.ar));
+      tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+      testWidgets('feuille, arabe, 1440', (tester) async {
+        await _monter(
+          tester,
+          taille: const Size(1440, 1300),
+          direction: TextDirection.rtl,
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        await prendre(tester, 'feuille_corriger_nom_ar_1440');
+      });
+    });
+  });
 
   group('rafraichissement de session (CONTRAT-V1 §4.6)', () {
     NotificationTuteur notif(String id, String evenement, {bool lue = false}) =>

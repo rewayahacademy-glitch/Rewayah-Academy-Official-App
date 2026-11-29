@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
+import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/identifiant_insecable.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -22,6 +23,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_eleves/libelles_eleves.dart';
+import '../admin_eleves/noms_a_verifier_ui.dart';
 import '../foyer/photo_eleve.dart';
 
 /// Un noeud a dessiner, deja prepare.
@@ -36,6 +38,8 @@ class _Noeud {
     this.phase,
     this.signaux = const <SignalEleve>[],
     this.etiquette,
+    this.lien,
+    this.aVerifier,
     this.ouvrir,
     this.enfants = const <_Noeud>[],
   });
@@ -49,6 +53,12 @@ class _Noeud {
   final PhaseEleve? phase;
   final List<SignalEleve> signaux;
   final String? etiquette;
+
+  /// « Lien avec le titulaire : niece » ; nul sans lien donne par la famille.
+  final String? lien;
+
+  /// Ce que `noms_a_verifier` dit de cette personne, quand son nom est a verifier.
+  final LigneNomAVerifier? aVerifier;
   final VoidCallback? ouvrir;
   final List<_Noeud> enfants;
 }
@@ -59,6 +69,7 @@ class ArbreFamille extends StatelessWidget {
   const ArbreFamille({
     required this.famille,
     required this.onOuvrirEleve,
+    this.noms = const <String, LigneNomAVerifier>{},
     super.key,
   });
 
@@ -67,6 +78,9 @@ class ArbreFamille extends StatelessWidget {
 
   /// Ouvre le dossier d'un eleve.
   final void Function(String eleveId) onOuvrirEleve;
+
+  /// Les noms a verifier, par profil : la pastille de la personne concernee.
+  final Map<String, LigneNomAVerifier> noms;
 
   /// La plus grande largeur d'une carte : au-dela, un grand ecran laisserait
   /// une carte de telephone etiree.
@@ -85,6 +99,8 @@ class ArbreFamille extends StatelessWidget {
     detail: _detailEleve(e),
     phase: e.phase,
     signaux: e.signaux,
+    lien: phraseLien(e.lien),
+    aVerifier: noms[e.id],
     ouvrir: () => onOuvrirEleve(e.id),
   );
 
@@ -107,6 +123,7 @@ class ArbreFamille extends StatelessWidget {
       nom: a.nom,
       personneId: a.id,
       detail: a.matricule,
+      aVerifier: noms[a.id],
       etiquette: a.invitationStatut == null
           ? (a.apprend ? t.ge.familles.page.apprend : null)
           : t.ge.familles.page.invitation(statut: a.invitationStatut!),
@@ -125,6 +142,7 @@ class ArbreFamille extends StatelessWidget {
       nom: famille.titulaire.nom,
       personneId: famille.titulaire.id,
       detail: famille.titulaire.matricule,
+      aVerifier: noms[famille.titulaire.id],
       etiquette: famille.titulaire.apprend ? t.ge.familles.page.apprend : null,
       enfants: <_Noeud>[
         if (famille.titulaire.eleve != null)
@@ -274,8 +292,15 @@ class _CarteNoeud extends StatelessWidget {
               style: AppPalette.of(context).inkMuted
                   .applyTo(Theme.of(context).textTheme.bodyMedium!),
             ),
+            if (noeud.lien != null)
+              Text(
+                noeud.lien!,
+                style: AppPalette.of(context).inkMuted
+                    .applyTo(Theme.of(context).textTheme.bodyMedium!),
+              ),
             if (noeud.phase != null ||
                 noeud.signaux.isNotEmpty ||
+                noeud.aVerifier != null ||
                 noeud.etiquette != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -288,6 +313,8 @@ class _CarteNoeud extends StatelessWidget {
                         libelle: libellePhase(noeud.phase!),
                         ton: tonPhase(noeud.phase!),
                       ),
+                    if (noeud.aVerifier != null)
+                      PastilleNomAVerifier(ligne: noeud.aVerifier!),
                     for (final SignalEleve s in noeud.signaux)
                       StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
                     if (noeud.etiquette != null)

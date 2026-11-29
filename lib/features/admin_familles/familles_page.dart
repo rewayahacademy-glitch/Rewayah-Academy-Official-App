@@ -16,6 +16,7 @@ import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_eleves.dart';
+import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -32,6 +33,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
@@ -44,6 +46,7 @@ import '../admin_comptes/gestes_compte.dart'
         plafondSuppressionComptes,
         supprimerComptes;
 import '../admin_eleves/libelles_eleves.dart';
+import '../admin_eleves/noms_a_verifier_ui.dart';
 import '../admin_eleves/suppression_compte.dart';
 import '../foyer/photo_eleve.dart';
 
@@ -131,6 +134,10 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       : VueFamilles.actives;
   late bool _accesEchus = widget.signalInitial == 'acces_echu';
   String _recherche = '';
+
+  /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
+  /// `noms_a_verifier` pour les titulaires, a la place de la liste.
+  bool _nomsVue = false;
   final TextEditingController _saisie = TextEditingController();
   Timer? _attente;
 
@@ -248,8 +255,33 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     VueFamilles.toutes => t.ge.familles.vue.toutes,
   };
 
+  Widget _filtreNoms() => FiltreNomsAVerifier(
+    role: roleNomTitulaire,
+    retenu: _nomsVue,
+    onPress: () => setState(() => _nomsVue = !_nomsVue),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (_nomsVue) {
+      return PageShell(
+        key: FamillesPage.clePage,
+        titre: t.ge.familles.titre,
+        teteAvecLaListe: true,
+        listeBureau: true,
+        defilante: false,
+        child: ColonneCorps(
+          children: <Widget>[
+            Expanded(
+              child: VueNomsAVerifier(
+                role: roleNomTitulaire,
+                tete: _filtreNoms(),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final RequeteFamilles requete = RequeteFamilles(
       vue: _vue,
       recherche: _recherche,
@@ -335,6 +367,10 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         onPress: () => setState(() => _accesEchus = !_accesEchus),
       ),
     );
+    final Widget noms = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: _filtreNoms(),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -346,9 +382,14 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
             children: <Widget>[
               SizedBox(width: AppPage.largeurVolet, child: recherche),
               accesEchus,
+              noms,
             ],
           )
-        else ...<Widget>[recherche, Ecart.vMd, accesEchus],
+        else ...<Widget>[
+          recherche,
+          Ecart.vMd,
+          RangeeFiltres(replier: false, filtres: <Widget>[accesEchus, noms]),
+        ],
         Ecart.vMd,
       ],
     );
@@ -416,6 +457,9 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       );
     }
     final String? curseur = _curseur;
+    final Map<String, LigneNomAVerifier> noms =
+        ref.watch(nomsAVerifierParIdProvider).value ??
+        const <String, LigneNomAVerifier>{};
     final Widget pied = Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Column(
@@ -528,6 +572,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
             libelleEtatFamille(f.etat),
             ...f.signaux.map(libelleSignal),
             if (f.dette) t.ge.familles.dette,
+            if (noms.containsKey(f.titulaireId)) t.nomsDoubles.verif.pastille,
           ].join(', '),
           rendu: (BuildContext _, LigneFamille f) => Wrap(
             spacing: AppSpacing.sm,
@@ -538,6 +583,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
                 libelle: libelleEtatFamille(f.etat),
                 ton: tonEtatFamille(f.etat),
               ),
+              if (noms[f.titulaireId] case final LigneNomAVerifier n)
+                PastilleNomAVerifier(ligne: n),
               if (f.dette)
                 StatusPill(libelle: t.ge.familles.dette, ton: TonEtat.alerte),
               for (final SignalEleve s in f.signaux.take(1))

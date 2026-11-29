@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
@@ -127,10 +128,11 @@ Future<void> _monter(
             eleveId: e.pathParameters['eleveId'] ?? '',
           ),
         ),
+        // La liste des eleves (la page Personnes n'a plus d'onglet Eleves depuis la refonte, 29/11/2026).
         GoRoute(
-          path: Routes.adminPersonnes,
+          path: RoutesGestionEleves.eleves,
           builder: (BuildContext _, GoRouterState _) =>
-              const Scaffold(body: Text('liste-personnes')),
+              const Scaffold(body: Text('liste-eleves')),
         ),
       ],
       surcharges: <Override>[
@@ -312,7 +314,7 @@ void main() {
     expect(find.text(t.admin.ficheEleve.introuvable.titre), findsOneWidget);
     await tester.tap(find.text(t.admin.ficheEleve.introuvable.retour));
     await tester.pumpAndSettle();
-    expect(find.text('liste-personnes'), findsOneWidget);
+    expect(find.text('liste-eleves'), findsOneWidget);
   });
 
   testWidgets('erreur : on peut reessayer', (WidgetTester tester) async {
