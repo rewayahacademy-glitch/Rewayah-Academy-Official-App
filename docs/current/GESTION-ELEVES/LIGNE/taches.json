@@ -243,10 +243,10 @@
       "depend_de": [
         "V0-DIAG-PAIEMENT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-paiement-suite",
       "pr": 735,
-      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée. | 2e relecture Fable : installer. 3 mineurs à faire en suite (remboursement après contestation ignoré à hauteur du trop-perçu pris ; notification montant 0 si imputé au seul trop-perçu ; garde d'arrondi contestation sans scénario)."
+      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée. | 2e relecture Fable : installer. 3 mineurs à faire en suite (remboursement après contestation ignoré à hauteur du trop-perçu pris ; notification montant 0 si imputé au seul trop-perçu ; garde d'arrondi contestation sans scénario). | FUSIONNÉE (#735, 3ab171f5fa) et INSTALLÉE le 29/11 (version 20261129020358) ; CHECK sur-ensemble validé, colonne trop_percu_mineur, fac_reste_remboursable sans droit API ; aucune donnée modifiée ; Deploy Supabase 693 OK. Reste : aucun vrai remboursement ni contestation n'a traversé ; 3 mineurs Fable en suite."
     },
     {
       "id": "V1-E-BARRE-INSCRIPTIONS",
