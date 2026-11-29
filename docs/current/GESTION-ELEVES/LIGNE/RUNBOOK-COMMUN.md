@@ -49,3 +49,8 @@ finir, tu dis exactement où tu t'arrêtes et pourquoi.
 Fusionner une PR ; installer une migration en production ; écrire en production (lecture seule seulement) ;
 toucher `.github/`, `pubspec.yaml`, `vercel.json`, `.claude/settings*.json`, `.claude/hooks/` ; toucher la paie des
 enseignants ; supprimer une donnée existante.
+
+## Dettes connues de la ligne (pilote, 29/11)
+- `.github/workflows/ci.yml` ne rejoue pas les scénarios des lots GE (`scenarios_ge_*.sql`, `scenarios_equipe_invitation.sql`,
+  `scenarios_paiement_plusieurs_mois.sql`) : `.github/` est hors de portée des agents. Le pilote les rejoue sur Postgres nu
+  avant chaque installation ; l'ajout à `ci.yml` est à faire par le directeur ou sur son ordre.

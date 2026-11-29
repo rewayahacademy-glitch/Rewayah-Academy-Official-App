@@ -18772,8 +18772,483 @@
     "absent": "Aucun numéro WhatsApp donné."
   },
   "ge": {
+    "equipe": {
+      "titre": "Équipe de la direction",
+      "sousTitre": "Les collaborateurs qui vous aident à tenir l'académie, et ce que chacun peut faire.",
+      "inviter": "Inviter un collaborateur",
+      "roles": {
+        "associe": "Collaborateur",
+        "teacher": "Enseignant",
+        "accountant": "Comptable"
+      },
+      "collaborateurs": {
+        "titre": "Collaborateurs",
+        "videTitre": "Aucun collaborateur pour l'instant",
+        "videPhrase": "Invitez une personne\u00a0: elle recevra un e-mail, créera son compte, et vous choisissez ce qu'elle peut faire.",
+        "capacites": "Capacités\u00a0: {n}",
+        "dossiers": "Dossiers\u00a0: {n}",
+        "missions": "Missions\u00a0: {n}",
+        "depuis": "Depuis le {date}",
+        "compteInactif": "Compte inactif",
+        "menu": "Autres actions pour {nom}"
+      },
+      "invitations": {
+        "titre": "Invitations en cours",
+        "aucune": "Aucune invitation en cours.",
+        "expire": "Expire le {date}",
+        "capacitesPrevues": "Capacités prévues\u00a0: {n}",
+        "revoquer": "Révoquer l'invitation",
+        "menu": "Autres actions\u00a0: {nom}"
+      },
+      "alertes": {
+        "titre": "Qui reçoit quelles alertes",
+        "phrase": "Pour chaque événement, vous décidez qui est prévenu\u00a0: le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.",
+        "note": "Aujourd'hui, seules les alertes nouvelles suivent ce réglage\u00a0; les autres alertes existantes le suivront quand elles seront branchées.",
+        "aucune": "Aucun réglage d'alerte n'est enregistré.",
+        "reserve": "Le réglage des alertes est réservé aux personnes qui ont la capacité «\u00a0Régler les alertes\u00a0». Demandez-le au super administrateur.",
+        "copie": "Le super administrateur en copie",
+        "sansCopie": "Sans copie au super administrateur",
+        "inactif": "Sans effet pour l'instant\u00a0: cette alerte suivra le réglage quand elle sera branchée.",
+        "modifier": "Régler cette alerte",
+        "modes": {
+          "responsable_puis_capacite": "Le responsable du dossier, sinon toutes les personnes qui ont la capacité",
+          "tous_capacite": "Toutes les personnes qui ont la capacité",
+          "super_admin_seul": "Le super administrateur seul"
+        },
+        "modesAide": {
+          "responsable_puis_capacite": "À choisir quand chaque dossier a une personne attitrée\u00a0: elle seule est prévenue, les autres ne sont pas dérangées.",
+          "tous_capacite": "À choisir quand l'alerte doit être vue vite par quelqu'un, peu importe qui\u00a0: toutes les personnes concernées la reçoivent.",
+          "super_admin_seul": "À choisir pour ce qui touche à l'argent\u00a0: personne d'autre n'est prévenu."
+        },
+        "evenements": {
+          "admission_recue": "Une demande d'inscription arrive",
+          "fuite_signalee": "Un contact a été masqué dans un message",
+          "signalement_depose": "Un signalement est déposé",
+          "paiement_en_retard": "Un paiement est en retard",
+          "remboursement_demande": "Un remboursement est demandé",
+          "depart_enregistre_equipe": "Un départ est enregistré",
+          "autre": "Une autre alerte"
+        },
+        "feuille": {
+          "titre": "Régler l'alerte",
+          "mode": "Qui est prévenu",
+          "copie": "Mettre le super administrateur en copie",
+          "copieAide": "Il reçoit la même alerte, en plus des personnes choisies.",
+          "motif": "Pourquoi ce réglage",
+          "motifAide": "Une phrase courte, gardée dans le journal.",
+          "enregistrer": "Enregistrer le réglage",
+          "ok": "Alerte réglée."
+        }
+      },
+      "mesDossiers": {
+        "titre": "Mes dossiers",
+        "phrase": "Les familles dont vous êtes responsable.",
+        "aucun": "Vous n'avez aucun dossier pour l'instant.",
+        "eleves": "Élèves\u00a0: {n}",
+        "depuis": "Attribué le {date}",
+        "suite": "Afficher la suite",
+        "sansNom": "Dossier d'une famille"
+      },
+      "liens": {
+        "missions": "Missions de recrutement"
+      },
+      "missionsPhrase": "Un droit sur les candidatures des enseignants, donné à une personne.",
+      "droits": {
+        "titre": "Cette page est réservée",
+        "phrase": "Votre compte n'a pas la capacité de voir l'équipe. Demandez au super administrateur de vous la donner."
+      },
+      "indisponible": {
+        "titre": "L'équipe n'est pas disponible",
+        "phrase": "Cette page ne peut pas encore lire l'équipe sur ce serveur. Rechargez plus tard."
+      },
+      "invitation": {
+        "titre": "Inviter un collaborateur",
+        "consequence": "La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus\u00a0; vous pourrez les changer à tout moment.",
+        "courriel": "Adresse e-mail",
+        "courrielManquant": "Écrivez l'adresse e-mail de la personne.",
+        "nom": "Nom de la personne",
+        "nomManquant": "Écrivez le nom de la personne.",
+        "capacites": "Ce qu'elle pourra faire",
+        "capacitesAide": "Les cases sont cochées selon les valeurs par défaut. Décochez ce que vous gardez pour vous.",
+        "motif": "Pourquoi cette invitation",
+        "motifDefaut": "Invitation d'un collaborateur",
+        "defauts": "Les valeurs par défaut",
+        "defautsAide": "À choisir pour une personne de confiance qui aide aux inscriptions\u00a0: elle voit et décide les inscriptions et les placements, rien de plus.",
+        "choisir": "Choisir ligne par ligne",
+        "choisirAide": "À choisir pour une aide sur mesure\u00a0: vous cochez chaque capacité, par rubrique.",
+        "envoyer": "Envoyer l'invitation",
+        "ok": "Invitation envoyée à {courriel}.",
+        "okSansCourriel": "Invitation créée pour {courriel}. Le courriel n'est pas encore parti\u00a0: recommencez dans un instant pour le vérifier."
+      },
+      "collaborateur": {
+        "titre": "Collaborateur",
+        "retour": "Retour à l'équipe",
+        "introuvableTitre": "Cette personne n'est plus dans l'équipe",
+        "introuvablePhrase": "Elle a peut-être été retirée. Revenez à la liste.",
+        "resume": "{role} · {capacites} capacités · {dossiers} dossiers",
+        "capacites": {
+          "titre": "Ce que cette personne peut faire",
+          "phrase": "Cochez ce qu'elle peut faire. Chaque ligne dit sa valeur par défaut et qui a décidé autrement.",
+          "defautOui": "Par défaut\u00a0: oui",
+          "defautNon": "Par défaut\u00a0: non",
+          "sourceDefaut": "Valeur par défaut",
+          "sourceDonnee": "Donnée par {par}, le {date}",
+          "sourceRetiree": "Retirée par {par}, le {date}",
+          "sourceDonneeSansDate": "Donnée par la direction",
+          "sourceRetireeSansDate": "Retirée par la direction",
+          "bientot": "Bientôt",
+          "bientotAide": "Prévue, pas encore ouverte\u00a0: elle n'ouvre rien aujourd'hui.",
+          "reservee": "Réservée au super administrateur",
+          "modifiee": "Modifiée",
+          "nonModifiable": "Vous pouvez voir ces valeurs, pas les changer.",
+          "oui": "Oui",
+          "non": "Non"
+        },
+        "changements": "Changements non enregistrés\u00a0: {n}",
+        "enregistrer": "Enregistrer les changements",
+        "annuler": "Annuler les changements",
+        "garde": {
+          "titre": "Ce que le super administrateur garde",
+          "phrase": "Tout ce qui n'est pas coché reste au super administrateur. Il peut le donner ligne par ligne, sauf ce qui est réservé.",
+          "aucune": "Cette personne a toutes les capacités ouvertes."
+        },
+        "dossiers": {
+          "titre": "Dossiers attribués",
+          "aucun": "Aucun dossier attribué.",
+          "depuis": "Attribué le {date}",
+          "liberer": "Libérer le dossier",
+          "menu": "Autres actions pour {nom}",
+          "sansNom": "Dossier d'une famille"
+        },
+        "alertes": {
+          "titre": "Alertes reçues",
+          "phrase": "Les alertes que cette personne reçoit, d'après ses capacités.",
+          "aucune": "Cette personne ne reçoit aucune alerte.",
+          "responsable": "Pour ses dossiers",
+          "toutes": "Toutes"
+        },
+        "historique": {
+          "titre": "Décisions récentes",
+          "aucune": "Aucune décision pour l'instant.",
+          "donnee": "Donnée",
+          "retiree": "Retirée",
+          "par": "par {par}, le {date}"
+        },
+        "feuille": {
+          "titre": "Enregistrer les changements",
+          "donner": "Capacités données",
+          "retirer": "Capacités retirées",
+          "motif": "Pourquoi ces changements",
+          "motifAide": "Une phrase courte, gardée dans le journal.",
+          "envoyer": "Enregistrer",
+          "ok": "Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action."
+        },
+        "liberer": {
+          "titre": "Libérer le dossier",
+          "consequence": "Famille\u00a0: {nom}. Le dossier n'aura plus de responsable\u00a0: les alertes iront à toutes les personnes qui ont la capacité.",
+          "motif": "Pourquoi",
+          "envoyer": "Libérer le dossier",
+          "ok": "Dossier libéré."
+        }
+      },
+      "motifManquant": "Écrivez un motif d'au moins 3 signes.",
+      "refus": {
+        "echecTitre": "Le geste n'a pas été fait",
+        "nonConfirmeTitre": "Nous n'avons pas pu confirmer",
+        "nonConfirme": "Nous n'avons pas pu confirmer l'enregistrement. Rechargez la page pour voir si le changement a eu lieu, puis recommencez si besoin.",
+        "permission": "Vous n'avez pas le droit de faire ceci. Demandez au super administrateur.",
+        "indisponible": "Cette fonction n'est pas encore installée sur le serveur. Rien n'a été changé.",
+        "deja_invite": "Cette adresse est déjà invitée. Révoquez l'invitation en cours pour en envoyer une autre.",
+        "compte_existant": "Un compte existe déjà avec cette adresse\u00a0: il ne peut pas être invité.",
+        "courriel_invalide": "Cette adresse e-mail n'est pas valide. Vérifiez-la.",
+        "capacite_inconnue": "Une capacité demandée n'existe pas. Rechargez la page et recommencez.",
+        "capacite_non_delegable": "Cette capacité ne se donne pas\u00a0: elle reste au super administrateur.",
+        "capacite_indisponible": "Cette capacité n'est pas encore ouverte.",
+        "soi_meme": "Personne ne change ses propres capacités. Demandez à un autre super administrateur.",
+        "pas_collaborateur": "Cette personne n'est pas un collaborateur actif.",
+        "deja_fait": "C'était déjà ainsi\u00a0: rien n'a changé.",
+        "responsable_invalide": "Ce collaborateur ne peut pas voir les élèves\u00a0: il ne peut pas recevoir de dossier.",
+        "deja_decide": "Une autre personne vient de décider. Rechargez la page pour voir qui.",
+        "deja_decide_par": "{par} vient de décider. Rechargez la page pour voir le résultat.",
+        "motif_requis": "Écrivez un motif d'au moins 3 signes.",
+        "cle_deja_utilisee": "Cette demande a déjà servi pour autre chose. Recommencez.",
+        "introuvable": "Cette personne ou ce dossier n'existe plus.",
+        "etat_incompatible": "Ce geste n'est pas possible dans l'état actuel.",
+        "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez écrit.",
+        "double_verification_requise": "Confirmez d'abord votre code de double vérification.",
+        "autre": "Le serveur a refusé le geste. Rien n'a été changé."
+      },
+      "capacites": {
+        "rubriques": {
+          "inscriptions": {
+            "titre": "Inscriptions",
+            "voir": {
+              "titre": "Voir les demandes",
+              "aide": "Lire les demandes d'inscription, les inscriptions interrompues et les refus."
+            },
+            "decider": {
+              "titre": "Décider une inscription",
+              "aide": "Accepter, refuser, annuler une décision, ou accepter et placer dans une classe."
+            },
+            "contacter": {
+              "titre": "Écrire aux familles en demande",
+              "aide": "Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d'une famille."
+            },
+            "inviter": {
+              "titre": "Inviter une famille",
+              "aide": "Envoyer ou relancer une invitation à s'inscrire."
+            }
+          },
+          "eleves": {
+            "titre": "Élèves et familles",
+            "voir": {
+              "titre": "Voir les élèves et les familles",
+              "aide": "Listes, dossiers, arbre de la famille, compteurs et journal des gestes."
+            },
+            "voir_contact": {
+              "titre": "Voir les contacts d'une famille",
+              "aide": "E-mail, téléphone et WhatsApp. Chaque lecture est tracée."
+            },
+            "enregistrer_depart": {
+              "titre": "Enregistrer un départ",
+              "aide": "Noter le départ daté d'un élève décidé par sa famille, ou l'annuler."
+            },
+            "signalements": {
+              "titre": "Voir les signalements d'un élève",
+              "aide": "Lire ceux de l'enseignant, de la famille et de l'élève adulte."
+            },
+            "traiter_signalements": {
+              "titre": "Traiter un signalement",
+              "aide": "Le clore ou le transmettre."
+            },
+            "noter": {
+              "titre": "Écrire une note interne",
+              "aide": "Visible de la direction seulement, jamais d'information médicale."
+            },
+            "pause": {
+              "titre": "Accorder une pause",
+              "aide": "Accorder ou terminer la pause d'un élève."
+            },
+            "suspendre": {
+              "titre": "Suspendre un élève",
+              "aide": "Suspendre par décision de la direction."
+            },
+            "radier": {
+              "titre": "Radier un élève",
+              "aide": "Radier un élève, ou le réinscrire."
+            },
+            "changer_titulaire": {
+              "titre": "Changer le titulaire d'une famille",
+              "aide": "Désigner un autre adulte comme titulaire du compte de la famille."
+            }
+          },
+          "classes": {
+            "titre": "Classes",
+            "voir": {
+              "titre": "Voir les classes",
+              "aide": "Places, classes et enseignants conseillés, profils semblables."
+            },
+            "placer": {
+              "titre": "Placer un élève",
+              "aide": "Placer un ou plusieurs élèves dans une classe, ou en retirer un sans départ."
+            },
+            "transferer": {
+              "titre": "Transférer un élève",
+              "aide": "Le faire passer dans une classe parallèle."
+            },
+            "gerer": {
+              "titre": "Gérer les classes",
+              "aide": "Créer, clore ou fusionner une classe, changer d'enseignant ou de créneau."
+            }
+          },
+          "evaluation": {
+            "titre": "Évaluation",
+            "organiser": {
+              "titre": "Organiser une évaluation",
+              "aide": "Créer une classe d'évaluation, y placer des élèves, désigner les évaluateurs."
+            },
+            "evaluer": {
+              "titre": "Évaluer un élève",
+              "aide": "Écrire le résultat d'une évaluation."
+            },
+            "publier": {
+              "titre": "Publier un résultat",
+              "aide": "Le rendre visible de la famille."
+            }
+          },
+          "argent": {
+            "titre": "Argent",
+            "voir": {
+              "titre": "Voir ce que doit une famille",
+              "aide": "Ce que doit un élève ou une famille."
+            },
+            "encaisser": {
+              "titre": "Noter un paiement reçu",
+              "aide": "Consigner un paiement reçu."
+            },
+            "rembourser": {
+              "titre": "Décider un remboursement",
+              "aide": "Accepter ou refuser un remboursement."
+            },
+            "tarifs": {
+              "titre": "Accorder une bourse ou un tarif particulier",
+              "aide": "Changer ce que paie une famille."
+            },
+            "annuler_facture": {
+              "titre": "Annuler une facture",
+              "aide": "Annuler une facture ou régler une dette."
+            }
+          },
+          "messages": {
+            "titre": "Messages",
+            "ecrire_familles": {
+              "titre": "Écrire aux familles",
+              "aide": "Dans l'application, au nom de l'équipe."
+            },
+            "annoncer": {
+              "titre": "Publier une annonce",
+              "aide": "Écrire à tous, ou à certaines personnes."
+            },
+            "signalements_contact": {
+              "titre": "Voir les contacts masqués",
+              "aide": "Les messages où un numéro, une adresse ou un lien a été masqué."
+            },
+            "lire_litige": {
+              "titre": "Lire un échange sur litige",
+              "aide": "Lire un échange entre un enseignant et une famille après un litige ou un signalement. Chaque lecture est tracée."
+            }
+          },
+          "equipe": {
+            "titre": "Équipe",
+            "voir": {
+              "titre": "Voir l'équipe",
+              "aide": "Les collaborateurs et leurs capacités."
+            },
+            "inviter": {
+              "titre": "Inviter un collaborateur",
+              "aide": "Inviter une personne, ou révoquer une invitation."
+            },
+            "capacites": {
+              "titre": "Donner et retirer des capacités",
+              "aide": "Décider ce que chaque collaborateur peut faire."
+            },
+            "attribuer_dossiers": {
+              "titre": "Attribuer un dossier",
+              "aide": "Confier une famille à un collaborateur."
+            },
+            "prendre_dossier": {
+              "titre": "Prendre un dossier libre",
+              "aide": "Se déclarer responsable d'une famille qui n'en a pas."
+            },
+            "notifications": {
+              "titre": "Régler les alertes",
+              "aide": "Décider qui reçoit quelle alerte."
+            }
+          },
+          "comptes": {
+            "titre": "Comptes",
+            "corriger": {
+              "titre": "Corriger un compte",
+              "aide": "Changer un élève en tuteur, retirer ou rétablir un profil élève, corriger une identité, ajouter ou rattacher un profil élève."
+            },
+            "fusionner": {
+              "titre": "Fusionner deux comptes",
+              "aide": "Réunir deux comptes qui désignent la même personne."
+            },
+            "supprimer": {
+              "titre": "Supprimer des comptes",
+              "aide": "Retirer des comptes de l'application."
+            },
+            "importer": {
+              "titre": "Importer des inscrits",
+              "aide": "Ajouter des inscrits depuis un fichier."
+            }
+          },
+          "reglages": {
+            "titre": "Réglages",
+            "mixite_enfants": {
+              "titre": "Activer les classes mixtes pour les enfants",
+              "aide": "Un réglage qui change la composition des classes d'enfants."
+            },
+            "generaux": {
+              "titre": "Les autres réglages",
+              "aide": "Les réglages généraux de l'académie."
+            }
+          },
+          "autre": {
+            "titre": "Autres"
+          }
+        },
+        "inconnue": {
+          "titre": "Une autre capacité",
+          "aide": "Cette version de l'application ne sait pas encore la décrire."
+        }
+      }
+    },
     "antifuite": {
-      "masque": "Coordonnées masquées"
+      "masque": "Coordonnées masquées",
+      "masqueAide": "Un numéro, une adresse ou un lien a été masqué dans ce message.",
+      "titre": "Contacts masqués",
+      "droits": "Votre compte n'a pas la capacité de voir les contacts masqués. Demandez au super administrateur de vous la donner.",
+      "sousTitre": "Les messages où un numéro, une adresse ou un lien a été masqué avant d'arriver à une famille.",
+      "vues": {
+        "libelle": "Afficher les signalements",
+        "ouverts": "À examiner",
+        "traites": "Traités",
+        "tous": "Tous"
+      },
+      "vide": {
+        "ouverts": "Aucun contact masqué n'attend d'examen.",
+        "traites": "Aucun signalement traité pour l'instant.",
+        "tous": "Aucun contact n'a encore été masqué."
+      },
+      "ligne": {
+        "auteurInconnu": "Un membre de l'équipe",
+        "nombre": "Passages masqués\u00a0: {n}",
+        "le": "Le {date}",
+        "nonTraite": "Pas encore examiné",
+        "menu": "Autres actions\u00a0: {nom}",
+        "types": {
+          "telephone": "Numéro de téléphone",
+          "courriel": "Adresse e-mail",
+          "lien": "Lien",
+          "pseudo": "Identifiant de messagerie",
+          "autre": "Autre contact"
+        }
+      },
+      "decisions": {
+        "sans_suite": "Sans suite",
+        "rappel_fait": "Rappel fait",
+        "a_suivre": "À suivre"
+      },
+      "suite": "Afficher la suite",
+      "lire": {
+        "action": "Lire le message",
+        "titre": "Lire le message",
+        "consequence": "Vous allez lire le message tel qu'il a été écrit, contact compris. Chaque lecture est notée dans le journal.",
+        "motif": "Pourquoi le lire",
+        "motifAide": "Une phrase courte, gardée dans le journal.",
+        "envoyer": "Lire le message",
+        "recu": "Ce que la famille a reçu",
+        "original": "Ce que la personne avait écrit",
+        "envoyeLe": "Envoyé le {date}",
+        "aucunOriginal": "L'original n'est pas gardé pour ce message.",
+        "fermer": "Fermer"
+      },
+      "traiter": {
+        "action": "Traiter",
+        "titre": "Traiter le signalement",
+        "consequence": "Votre décision est gardée avec la date. Elle ne change rien pour la famille.",
+        "decision": "Votre décision",
+        "sans_suiteAide": "À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.",
+        "rappel_faitAide": "À choisir après avoir rappelé la règle à la personne.",
+        "a_suivreAide": "À choisir quand il faut surveiller\u00a0: le signalement reste dans «\u00a0À examiner\u00a0».",
+        "note": "Note (facultative)",
+        "noteAide": "De 3 à 500 signes, gardée avec la décision.",
+        "envoyer": "Enregistrer la décision",
+        "ok": "Décision prise.",
+        "choixManquant": "Choisissez une décision."
+      }
     },
     "codes": {
       "fait": "C'est fait.",

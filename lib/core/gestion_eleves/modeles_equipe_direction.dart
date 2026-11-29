@@ -1,0 +1,502 @@
+// GESTION-ELEVES, V1-E-EQUIPE : les modeles de la page « Equipe de la
+// direction » (contrat §3.5). Immuables, sans generation de code ; chaque
+// fabrique `depuisJson` rend `null` pour une ligne illisible (jamais une valeur
+// devinee). Les libelles ne viennent jamais du serveur : un code est une cle de
+// traduction cote ecran.
+library;
+
+/// Une capacite du catalogue, telle que le serveur la decrit.
+class CapaciteCatalogue {
+  /// Cree la capacite.
+  const CapaciteCatalogue({
+    required this.code,
+    required this.defaut,
+    required this.delegable,
+    required this.copieSuperAdmin,
+    required this.disponible,
+    this.gestes = const <String>[],
+  });
+
+  /// `inscriptions.voir`, `argent.encaisser`...
+  final String code;
+
+  /// Valeur pour un collaborateur sans decision particuliere.
+  final bool defaut;
+
+  /// Faux : seul le super administrateur la porte, elle ne se donne pas.
+  final bool delegable;
+
+  /// Le super administrateur est en copie des alertes de cette capacite.
+  final bool copieSuperAdmin;
+
+  /// Faux : prevue au catalogue, pas encore branchee (« bientot »).
+  final bool disponible;
+
+  /// Les fonctions serveur que cette capacite ouvre (jamais montrees).
+  final List<String> gestes;
+
+  /// Le verbe : `voir` pour `inscriptions.voir`.
+  String get verbe => code.contains('.') ? code.split('.').last : code;
+
+  /// Lit une capacite, ou `null`.
+  static CapaciteCatalogue? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? code = json['code'];
+    if (code is! String || code.isEmpty) return null;
+    return CapaciteCatalogue(
+      code: code,
+      defaut: json['defaut'] == true,
+      delegable: json['delegable'] != false,
+      copieSuperAdmin: json['copieSuperAdmin'] == true,
+      disponible: json['disponible'] != false,
+      gestes: <String>[
+        if (json['gestes'] is List)
+          for (final Object? g in json['gestes'] as List)
+            if (g is String) g,
+      ],
+    );
+  }
+}
+
+/// Une rubrique du catalogue : un titre et ses capacites.
+class RubriqueCapacites {
+  /// Cree la rubrique.
+  const RubriqueCapacites({
+    required this.rubrique,
+    required this.ordre,
+    required this.capacites,
+  });
+
+  /// `inscriptions`, `eleves`, `classes`, `argent`...
+  final String rubrique;
+
+  /// Rang d'affichage.
+  final int ordre;
+
+  /// Les capacites de la rubrique.
+  final List<CapaciteCatalogue> capacites;
+
+  /// Lit une rubrique, ou `null`.
+  static RubriqueCapacites? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? r = json['rubrique'];
+    if (r is! String || r.isEmpty) return null;
+    return RubriqueCapacites(
+      rubrique: r,
+      ordre: (json['ordre'] as num?)?.toInt() ?? 0,
+      capacites: <CapaciteCatalogue>[
+        if (json['capacites'] is List)
+          for (final Object? c in json['capacites'] as List)
+            if (CapaciteCatalogue.depuisJson(c) case final CapaciteCatalogue v)
+              v,
+      ],
+    );
+  }
+}
+
+DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v) : null;
+
+/// Une ligne de la liste des collaborateurs.
+class LigneCollaborateur {
+  /// Cree la ligne.
+  const LigneCollaborateur({
+    required this.id,
+    required this.prenom,
+    required this.nom,
+    required this.role,
+    required this.genre,
+    required this.compte,
+    required this.capacites,
+    required this.dossiers,
+    required this.missions,
+    this.depuisLe,
+  });
+
+  /// L'identifiant du profil.
+  final String id;
+
+  /// Prenom.
+  final String prenom;
+
+  /// Nom.
+  final String nom;
+
+  /// `associe`, `teacher` ou `accountant`.
+  final String role;
+
+  /// `male`, `female` ou vide.
+  final String genre;
+
+  /// `active` ou un autre etat de compte.
+  final String compte;
+
+  /// Nombre de capacites effectives.
+  final int capacites;
+
+  /// Nombre de dossiers de famille attribues.
+  final int dossiers;
+
+  /// Nombre de missions de recrutement portees.
+  final int missions;
+
+  /// Depuis quand la personne est dans l'equipe.
+  final DateTime? depuisLe;
+
+  /// Le nom complet, ou vide.
+  String get nomComplet => '$prenom $nom'.trim();
+
+  /// Lit une ligne, ou `null`.
+  static LigneCollaborateur? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['id'];
+    if (id is! String || id.isEmpty) return null;
+    return LigneCollaborateur(
+      id: id,
+      prenom: (json['prenom'] as String?) ?? '',
+      nom: (json['nom'] as String?) ?? '',
+      role: (json['role'] as String?) ?? '',
+      genre: (json['genre'] as String?) ?? '',
+      compte: (json['compte'] as String?) ?? '',
+      capacites: (json['capacites'] as num?)?.toInt() ?? 0,
+      dossiers: (json['dossiers'] as num?)?.toInt() ?? 0,
+      missions: (json['missions'] as num?)?.toInt() ?? 0,
+      depuisLe: _date(json['depuisLe']),
+    );
+  }
+}
+
+/// Une invitation de collaborateur en cours.
+class InvitationCollaborateur {
+  /// Cree l'invitation.
+  const InvitationCollaborateur({
+    required this.id,
+    required this.nom,
+    required this.courriel,
+    required this.expireLe,
+    this.capacitesPrevues = const <String>[],
+  });
+
+  /// L'identifiant de l'invitation.
+  final String id;
+
+  /// Le nom donne a l'invitation, ou vide.
+  final String nom;
+
+  /// L'adresse invitee.
+  final String courriel;
+
+  /// Fin de validite.
+  final DateTime? expireLe;
+
+  /// Les capacites prevues a l'inscription.
+  final List<String> capacitesPrevues;
+
+  /// Lit une invitation, ou `null`.
+  static InvitationCollaborateur? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['id'];
+    if (id is! String || id.isEmpty) return null;
+    return InvitationCollaborateur(
+      id: id,
+      nom: (json['nom'] as String?) ?? '',
+      courriel: (json['courriel'] as String?) ?? '',
+      expireLe: _date(json['expireLe']),
+      capacitesPrevues: <String>[
+        if (json['capacitesPrevues'] is List)
+          for (final Object? c in json['capacitesPrevues'] as List)
+            if (c is String) c,
+      ],
+    );
+  }
+}
+
+/// Ce que rend `lister_collaborateurs`.
+class EquipeDirection {
+  /// Cree la lecture.
+  const EquipeDirection({
+    this.collaborateurs = const <LigneCollaborateur>[],
+    this.invitations = const <InvitationCollaborateur>[],
+  });
+
+  /// Les collaborateurs.
+  final List<LigneCollaborateur> collaborateurs;
+
+  /// Les invitations en cours.
+  final List<InvitationCollaborateur> invitations;
+
+  /// Lit la reponse du serveur.
+  static EquipeDirection depuisJson(Object? json) {
+    if (json is! Map) return const EquipeDirection();
+    return EquipeDirection(
+      collaborateurs: <LigneCollaborateur>[
+        if (json['collaborateurs'] is List)
+          for (final Object? l in json['collaborateurs'] as List)
+            if (LigneCollaborateur.depuisJson(l)
+                case final LigneCollaborateur v)
+              v,
+      ],
+      invitations: <InvitationCollaborateur>[
+        if (json['invitations'] is List)
+          for (final Object? l in json['invitations'] as List)
+            if (InvitationCollaborateur.depuisJson(l)
+                case final InvitationCollaborateur v)
+              v,
+      ],
+    );
+  }
+}
+
+/// D'ou vient la valeur d'une capacite pour un collaborateur.
+enum SourceCapacite {
+  /// Valeur par defaut du catalogue : personne n'a decide.
+  defaut,
+
+  /// Le super administrateur l'a donnee.
+  accordee,
+
+  /// Le super administrateur l'a retiree.
+  retiree;
+
+  /// Lit la source ; une valeur inconnue vaut `defaut`.
+  static SourceCapacite depuisCode(Object? v) => switch (v) {
+    'accordee' => SourceCapacite.accordee,
+    'retiree' => SourceCapacite.retiree,
+    _ => SourceCapacite.defaut,
+  };
+}
+
+/// La valeur d'une capacite pour un collaborateur.
+class CapaciteEffective {
+  /// Cree la valeur.
+  const CapaciteEffective({
+    required this.code,
+    required this.effective,
+    required this.source,
+    this.decidePar = '',
+    this.le,
+    this.motif = '',
+  });
+
+  /// Le code de la capacite.
+  final String code;
+
+  /// Vrai : la personne peut.
+  final bool effective;
+
+  /// D'ou vient la valeur.
+  final SourceCapacite source;
+
+  /// Qui a decide (vide pour une valeur par defaut).
+  final String decidePar;
+
+  /// Quand.
+  final DateTime? le;
+
+  /// Pourquoi.
+  final String motif;
+
+  /// Lit une valeur, ou `null`.
+  static CapaciteEffective? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? code = json['code'];
+    if (code is! String || code.isEmpty) return null;
+    return CapaciteEffective(
+      code: code,
+      effective: json['effective'] == true,
+      source: SourceCapacite.depuisCode(json['source']),
+      decidePar: (json['decidePar'] as String?) ?? '',
+      le: _date(json['le']),
+      motif: (json['motif'] as String?) ?? '',
+    );
+  }
+}
+
+/// Un dossier de famille attribue a un collaborateur.
+class DossierAttribue {
+  /// Cree le dossier.
+  const DossierAttribue({required this.id, this.nom = '', this.attribueLe});
+
+  /// L'identifiant du foyer.
+  final String id;
+
+  /// Le nom de la famille : `lire_collaborateur` ne le rend pas (vide).
+  final String nom;
+
+  /// Depuis quand.
+  final DateTime? attribueLe;
+
+  /// Lit un dossier, ou `null`.
+  static DossierAttribue? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['foyer'];
+    if (id is! String || id.isEmpty) return null;
+    return DossierAttribue(id: id, attribueLe: _date(json['attribueLe']));
+  }
+}
+
+/// Une decision passee sur les capacites d'un collaborateur.
+class DecisionCapacite {
+  /// Cree la decision.
+  const DecisionCapacite({
+    required this.capacite,
+    required this.donnee,
+    this.par = '',
+    this.le,
+    this.motif = '',
+  });
+
+  /// Le code de la capacite.
+  final String capacite;
+
+  /// Vrai : donnee ; faux : retiree.
+  final bool donnee;
+
+  /// Qui a decide.
+  final String par;
+
+  /// Quand.
+  final DateTime? le;
+
+  /// Pourquoi.
+  final String motif;
+
+  /// Lit une decision, ou `null`.
+  static DecisionCapacite? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? code = json['code'];
+    if (code is! String || code.isEmpty) return null;
+    return DecisionCapacite(
+      capacite: code,
+      donnee: json['effet'] == 'accordee',
+      par: (json['decidePar'] as String?) ?? '',
+      le: _date(json['le']),
+      motif: (json['motif'] as String?) ?? '',
+    );
+  }
+}
+
+/// Un collaborateur en detail (`lire_collaborateur`).
+class Collaborateur {
+  /// Cree le detail.
+  const Collaborateur({
+    required this.ligne,
+    this.capacites = const <CapaciteEffective>[],
+    this.dossiers = const <DossierAttribue>[],
+    this.historique = const <DecisionCapacite>[],
+  });
+
+  /// L'en-tete (meme forme que la liste).
+  final LigneCollaborateur ligne;
+
+  /// Une valeur pour **toutes** les capacites du catalogue.
+  final List<CapaciteEffective> capacites;
+
+  /// Les 20 premiers dossiers.
+  final List<DossierAttribue> dossiers;
+
+  /// Les 20 dernieres decisions de capacite.
+  final List<DecisionCapacite> historique;
+
+  /// La valeur d'une capacite, ou `null`.
+  CapaciteEffective? valeur(String code) {
+    for (final CapaciteEffective c in capacites) {
+      if (c.code == code) return c;
+    }
+    return null;
+  }
+
+  /// Lit le detail, ou `null`.
+  static Collaborateur? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    // L'en-tete peut etre a plat ou dans `collaborateur`.
+    final Object? tete = json['collaborateur'] ?? json;
+    final LigneCollaborateur? ligne = LigneCollaborateur.depuisJson(tete);
+    if (ligne == null) return null;
+    return Collaborateur(
+      ligne: ligne,
+      capacites: <CapaciteEffective>[
+        if (json['capacites'] is List)
+          for (final Object? c in json['capacites'] as List)
+            if (CapaciteEffective.depuisJson(c) case final CapaciteEffective v)
+              v,
+      ],
+      dossiers: <DossierAttribue>[
+        if (json['dossiers'] is List)
+          for (final Object? c in json['dossiers'] as List)
+            if (DossierAttribue.depuisJson(c) case final DossierAttribue v) v,
+      ],
+      historique: <DecisionCapacite>[
+        if (json['historique'] is List)
+          for (final Object? c in json['historique'] as List)
+            if (DecisionCapacite.depuisJson(c) case final DecisionCapacite v) v,
+      ],
+    );
+  }
+}
+
+/// A qui va l'alerte d'un evenement (C8).
+enum ModeRoutage {
+  /// Le responsable du dossier, sinon toutes les personnes qui ont la capacite.
+  responsablePuisCapacite('responsable_puis_capacite'),
+
+  /// Toutes les personnes qui ont la capacite.
+  tousCapacite('tous_capacite'),
+
+  /// Le super administrateur seul.
+  superAdminSeul('super_admin_seul');
+
+  const ModeRoutage(this.code);
+
+  /// La valeur serveur.
+  final String code;
+
+  /// Lit le mode ; une valeur inconnue vaut le mode par defaut.
+  static ModeRoutage depuisCode(Object? v) {
+    for (final ModeRoutage m in ModeRoutage.values) {
+      if (m.code == v) return m;
+    }
+    return ModeRoutage.responsablePuisCapacite;
+  }
+}
+
+/// Le reglage d'un evenement de notification.
+class RoutageNotification {
+  /// Cree le reglage.
+  const RoutageNotification({
+    required this.evenement,
+    required this.capacite,
+    required this.mode,
+    required this.copieSuperAdmin,
+    this.actif = true,
+  });
+
+  /// `admission_recue`, `fuite_signalee`...
+  final String evenement;
+
+  /// La capacite qui ouvre l'alerte.
+  final String capacite;
+
+  /// A qui elle va.
+  final ModeRoutage mode;
+
+  /// Le super administrateur en copie.
+  final bool copieSuperAdmin;
+
+  /// Faux : l'emetteur de cet evenement ne suit pas encore le reglage (il le
+  /// suivra en vague 2) ; l'ecran le dit.
+  final bool actif;
+
+  /// Lit un reglage, ou `null`.
+  static RoutageNotification? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? e = json['evenement'];
+    if (e is! String || e.isEmpty) return null;
+    return RoutageNotification(
+      evenement: e,
+      capacite: (json['capacite'] as String?) ?? '',
+      mode: ModeRoutage.depuisCode(json['mode']),
+      copieSuperAdmin: json['copieSuperAdmin'] == true,
+      actif: json['actif'] != false,
+    );
+  }
+}
