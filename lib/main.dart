@@ -172,6 +172,8 @@ import 'core/equipe/inscription_associe_supabase.dart';
 import 'core/equipe/port_equipe.dart';
 import 'core/equipe/port_inscription_associe.dart';
 import 'core/finance/page_paiement.dart';
+import 'core/gestion_eleves/capacites_direction.dart';
+import 'core/gestion_eleves/capacites_direction_supabase.dart';
 import 'core/foyer/port_reprises_admin.dart';
 import 'core/foyer/reprises_admin_supabase.dart';
 import 'core/fraicheur/port_veille.dart';
@@ -850,6 +852,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portPaiementsSaisisProvider.overrideWithValue(
     PaiementsSaisisSupabase(Supabase.instance.client),
+  ),
+  // GESTION-ELEVES, socle Dart : les capacites de la direction lues sur
+  // `public.mes_capacites()` (aucun ecran ne les lit encore).
+  portCapacitesDirectionProvider.overrideWithValue(
+    CapacitesDirectionSupabase(Supabase.instance.client),
   ),
   // FINANCE-ENSEIGNANT (06/11/2026, migration 20261110700000) : paie par
   // fichier Wise ; l'enseignant saisit ses coordonnees, la direction exporte.

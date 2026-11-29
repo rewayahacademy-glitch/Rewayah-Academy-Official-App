@@ -4,7 +4,11 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 3
+<<<<<<< HEAD
 /// Strings: 47243 (15747 per locale)
+=======
+/// Strings: 46865 (15621 per locale)
+>>>>>>> origin/claude/student-management-redesign-c8uhaq-dart-socle
 
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
