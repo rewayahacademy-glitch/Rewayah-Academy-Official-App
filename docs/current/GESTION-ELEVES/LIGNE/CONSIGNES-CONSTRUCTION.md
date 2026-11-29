@@ -55,3 +55,17 @@
     dit le résultat. Et `test/accessibilite/admin_ad11_test.dart` : aucun libellé coupé à 200 %. Et
     `test/tool/garde_fous_test.dart` : `dart run tool/verifier_revue.dart --detail` sur TOUTES les règles (pas seulement les cinq
     de la CI) ne doit rien ajouter au-dessus du socle (ex. `plein-multiple` : un seul bouton plein par écran ou feuille).
+13. **Trois défauts vus en production le 29/11, à ne plus refaire** (pilote, après la vidéo du directeur).
+    - **Une fonction qui écrit n'est jamais STABLE ni IMMUTABLE**, même pour une seule ligne de journal
+      (`log_sensitive_access`, `ge_journal`, INSERT, UPDATE). PostgREST exécute une fonction STABLE en lecture seule :
+      l'écriture lève 25006 et l'écran reçoit HTTP 405, en boucle. Nos scénarios ne le voient pas : ils appellent la fonction
+      dans une transaction ordinaire. Le scénario de la liste blanche des volatiles (rejoué par la CI) le refuse désormais.
+      Cas réel : `lire_famille`, la page d'une famille ne s'est jamais ouverte (correctif `20261210196000`).
+    - **Aucun caractère non ASCII dans le code SQL exécutable d'une migration** (classes de caractères arabes, lettres
+      accentuées dans un `translate`) : écrire `pg_catalog.chr(1611)` ou `\u064B` dans une expression régulière. Les commentaires
+      restent libres. Cause : à l'installation, la recopie d'une classe arabe s'est inversée à l'affichage (`private.nom_mots`).
+      L'installateur compare toujours le md5 de chaque fonction créée au fichier, et signale tout écart.
+    - **Un lien vers une famille, un élève ou un dossier vise sa page, par son identifiant** (`RoutesGestionEleves.famillePour(id)`,
+      `elevePour(id)`), jamais une ancienne adresse à paramètres (`/admin/personnes?onglet=…&element=…`) : la refonte redirige
+      ces adresses vers la liste et perd l'élément. Avant de rendre, cherche dans tout `lib/` les anciennes adresses du domaine
+      que tu remplaces.
