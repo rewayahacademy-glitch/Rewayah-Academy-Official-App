@@ -21,6 +21,12 @@
 --   3 bis. V1-DOUBLE-VERROUS (20261210198200) : l'ordre des verrous du geste lu dans son code (verrou consultatif du
 --      foyer, commandes en cours, facturation, puis lignes du foyer et des profils ; preuve a deux sessions dans
 --      concurrence_ge_double_verrous.sh) ; rangARevoir et rangARevoirProfils avec trois enfants et deux mois.
+--   3 ter. V1-GESTES-SUITE (20261210198400) : la bourse du double. Une bourse retiree ne compte pas ; une bourse active
+--      sans equivalent chez le garde refuse (bourse_a_reporter : aucune bourse, autre nature, mois non couverts, bourse
+--      retiree du garde, pour mille plus petit, autre montant ou autre devise), ou reste dans historique_a_fusionner
+--      avec un autre historique ; une bourse equivalente (meme nature, mois couverts, remise au moins egale, ou meme
+--      montant) est fermee par le geste (retiree_le, retiree_par, gardee dans avant.annule.bourses), rouverte par
+--      l'inverse, sauf si le profil porte entre-temps une autre bourse active ; verrou des bourses apres les profils.
 --   4. Rien n'est supprime : les comptes de lignes des tables touchees ne baissent jamais.
 -- Rejoue sur une base neuve, apres stub_auth.sql, toutes les migrations et les migrations du lot. Tout est annule a
 -- la fin. Un echec leve 'GE-FAMILLE ROUGE : ...'. Donnees de test seulement, aucun nom reel.
@@ -587,7 +593,7 @@ END
 $double_a$;
 
 -- Refus pour chaque historique (famille C) : une ligne de chaque sorte, posee puis annulee ; l'apercu et le geste
--- refusent avec le nombre en parametre.
+-- refusent avec le nombre en parametre. La bourse a ses propres regles depuis 20261210198400 (section 3 ter).
 DO $historique$
 DECLARE
   v_cas record;
@@ -605,8 +611,6 @@ BEGIN
                    VALUES (gen_random_uuid(), gen_random_uuid(), pg_temp.p(63), 100, 'USD', pg_temp.p(61))$$, 1),
     ('portefeuille', $$INSERT INTO public.wallet_entries (wallet_id, amount_minor, currency, reference_type, beneficiaire_id)
                       VALUES ('fa0000aa-0000-4000-8000-00000000000a', 100, 'USD', 'credit', pg_temp.p(63))$$, 1),
-    ('bourses', $$INSERT INTO public.bourses_eleves (profile_id, pour_mille, mois_debut, mois_fin, motif, accordee_par)
-                 VALUES (pg_temp.p(63), 500, private.fac_mois_courant(), private.fac_mois_courant(), 'Fixture', pg_temp.p(1))$$, 1),
     ('evaluations', $$INSERT INTO public.evaluations (student_id, niveau_id, type, date_prevue)
                      VALUES (pg_temp.p(63), gen_random_uuid(), 'initiale', current_date)$$, 1),
     ('souratesValidees', $$INSERT INTO public.sourates_validees (student_id, sourate_numero, session_id, lesson_report_id, validee_par)
@@ -795,6 +799,191 @@ BEGIN
     'double E : rien n''est recalcule, les factures et les rangs des autres enfants sont intacts');
 END
 $rang_famille$;
+
+-- ---------------------------------------------------------------------------
+-- 3 ter. V1-GESTES-SUITE (20261210198400) : la bourse du double
+-- ---------------------------------------------------------------------------
+-- Famille F : la titulaire (91), le profil garde (92) et son double (93), sans facture. Le double porte une bourse
+-- retiree (ancienne), puis une bourse active (acces offert, 100 %, trois mois) ; le garde recoit enfin la meme,
+-- accordee la meme minute (la forme du cas releve en production le 29/11, aucune donnee reelle).
+DO $bourse$
+DECLARE
+  v_r jsonb;
+  v_m0 date := private.fac_mois_courant();
+  v_m1 date := (private.fac_mois_courant() + interval '1 month')::date;
+  v_m2 date := (private.fac_mois_courant() + interval '2 months')::date;
+  v_bd uuid := 'fa0000b0-0000-4000-8000-000000000093';
+  v_bdr uuid := 'fa0000b0-0000-4000-8000-000000000193';
+  v_bg uuid := 'fa0000b0-0000-4000-8000-000000000092';
+  v_accordee timestamptz := date_trunc('minute', now()) - interval '1 day';
+  v_ancienne timestamptz;
+  v_cle uuid := gen_random_uuid();
+  v_n bigint;
+  v_cas record;
+BEGIN
+  INSERT INTO auth.users (id, email) SELECT pg_temp.p(n), 'ge-famille-' || n || '@example.test'
+    FROM unnest(ARRAY[91, 92, 93]) AS n;
+  INSERT INTO public.households (id, timezone, usage_inscription) VALUES (pg_temp.f('0f'), 'Europe/Paris', 'famille');
+  INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender, created_at) VALUES
+    (pg_temp.p(91), 'GEFA00000091', 'guardian', pg_temp.f('0f'), 'Zineb', 'Testf', 'active', 'female', now() - interval '9 days'),
+    (pg_temp.p(92), 'GEFA00000092', 'student', pg_temp.f('0f'), 'Adam', 'Testf', 'active', 'male', now() - interval '8 days'),
+    (pg_temp.p(93), 'GEFA00000093', 'student', pg_temp.f('0f'), 'Adam', 'Testf', 'active', 'male', now() - interval '7 days');
+  UPDATE public.households SET primary_guardian_id = pg_temp.p(91) WHERE id = pg_temp.f('0f');
+  INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, camera_policy)
+  SELECT pg_temp.p(n), 'minor', 'child', 'forbidden' FROM unnest(ARRAY[92, 93]) AS n;
+  INSERT INTO public.bourses_eleves (id, profile_id, nature, pour_mille, mois_debut, mois_fin, motif, accordee_par,
+                                     accordee_le, retiree_par, retiree_le)
+  VALUES (v_bdr, pg_temp.p(93), 'bourse', 500, (v_m0 - interval '3 months')::date, (v_m0 - interval '1 month')::date,
+          'Fixture ancienne', pg_temp.p(1), now() - interval '100 days', pg_temp.p(1), now() - interval '40 days');
+  v_ancienne := (SELECT retiree_le FROM public.bourses_eleves WHERE id = v_bdr);
+  PERFORM pg_temp.moi(pg_temp.p(1), 'admin');
+
+  -- Une bourse retiree du double ne compte pas.
+  v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(93), jsonb_build_object('garde', pg_temp.p(92)));
+  PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean AND (v_r #>> '{effets,boursesFermees}')::int = 0,
+    'bourse : une bourse retiree du double ne compte pas (le retrait est possible, rien a fermer)');
+
+  -- Une bourse active du double, sans bourse chez le garde : refus bourse_a_reporter, rien d'ecrit.
+  INSERT INTO public.bourses_eleves (id, profile_id, nature, pour_mille, mois_debut, mois_fin, motif, accordee_par, accordee_le)
+  VALUES (v_bd, pg_temp.p(93), 'acces_offert', 1000, v_m0, v_m2, 'Fixture', pg_temp.p(1), v_accordee);
+  v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(93), jsonb_build_object('garde', pg_temp.p(92)));
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'possible')::boolean AND v_r #>> '{blocage,code}' = 'bourse_a_reporter'
+    AND (v_r #>> '{blocage,params,bourses}')::int = 1 AND (v_r #>> '{effets,boursesFermees}')::int = 0,
+    'bourse (apercu) : une bourse active du double sans bourse chez le garde refuse (bourse_a_reporter)');
+  v_n := pg_temp.n_journal('retirer_profil_double');
+  v_r := public.retirer_profil_double(pg_temp.p(93), pg_temp.p(92), 'Meme enfant inscrit deux fois', gen_random_uuid());
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'bourse_a_reporter'
+    AND (SELECT deleted_at IS NULL FROM public.profiles WHERE id = pg_temp.p(93))
+    AND (SELECT retiree_le IS NULL FROM public.bourses_eleves WHERE id = v_bd)
+    AND pg_temp.n_journal('retirer_profil_double') = v_n,
+    'bourse (geste) : refus bourse_a_reporter, le profil et sa bourse intacts');
+
+  -- Avec un autre historique, la fusion reste le refus, et la bourse a reporter est dans ses parametres.
+  BEGIN
+    INSERT INTO private.notes_eleve (eleve_id, auteur_id, texte) VALUES (pg_temp.p(93), pg_temp.p(1), 'Fixture');
+    v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(93), jsonb_build_object('garde', pg_temp.p(92)));
+    PERFORM pg_temp.vrai(NOT (v_r ->> 'possible')::boolean AND v_r #>> '{blocage,code}' = 'historique_a_fusionner'
+      AND (v_r #>> '{blocage,params,notes}')::int = 1 AND (v_r #>> '{blocage,params,bourses}')::int = 1,
+      'bourse : avec un autre historique, refus historique_a_fusionner (bourses = 1 dans les parametres)');
+    RAISE EXCEPTION 'retour' USING ERRCODE = 'GEF01';
+  EXCEPTION WHEN SQLSTATE 'GEF01' THEN
+    NULL;
+  END;
+
+  -- Ce que le garde porte : chaque cas pose (et la bourse du double ajustee) puis annule ; l'apercu seul.
+  FOR v_cas IN SELECT * FROM (VALUES
+    ('autre nature', 'acces_offert', 1000, NULL::bigint, NULL::text, v_m0, v_m2,
+     'prix_special', 1000, NULL::bigint, NULL::text, v_m0, v_m2, false, false),
+    ('mois de fin non couvert', 'acces_offert', 1000, NULL, NULL, v_m0, v_m2,
+     'acces_offert', 1000, NULL, NULL, v_m0, v_m1, false, false),
+    ('mois de debut non couvert', 'acces_offert', 1000, NULL, NULL, v_m0, v_m2,
+     'acces_offert', 1000, NULL, NULL, v_m1, v_m2, false, false),
+    ('bourse retiree du garde', 'acces_offert', 1000, NULL, NULL, v_m0, v_m2,
+     'acces_offert', 1000, NULL, NULL, v_m0, v_m2, true, false),
+    ('pour mille plus petit', 'prix_special', 500, NULL, NULL, v_m0, v_m2,
+     'prix_special', 400, NULL, NULL, v_m0, v_m2, false, false),
+    ('pour mille plus grand, mois plus larges', 'prix_special', 500, NULL, NULL, v_m0, v_m1,
+     'prix_special', 600, NULL, NULL, (v_m0 - interval '1 month')::date, v_m2, false, true),
+    ('montant dans une autre devise', 'prix_special', NULL, 4000::bigint, 'USD', v_m0, v_m2,
+     'prix_special', NULL, 4000::bigint, 'EUR', v_m0, v_m2, false, false),
+    ('autre montant', 'prix_special', NULL, 4000::bigint, 'USD', v_m0, v_m2,
+     'prix_special', NULL, 3500::bigint, 'USD', v_m0, v_m2, false, false),
+    ('pour mille face a un montant', 'prix_special', NULL, 4000::bigint, 'USD', v_m0, v_m2,
+     'prix_special', 1000, NULL, NULL, v_m0, v_m2, false, false),
+    ('meme montant, meme devise', 'prix_special', NULL, 4000::bigint, 'USD', v_m0, v_m2,
+     'prix_special', NULL, 4000::bigint, 'USD', v_m0, v_m2, false, true)
+  ) AS x(label, d_nature, d_pm, d_montant, d_devise, d_debut, d_fin,
+         g_nature, g_pm, g_montant, g_devise, g_debut, g_fin, g_retiree, equivalente) LOOP
+    BEGIN
+      UPDATE public.bourses_eleves
+         SET nature = v_cas.d_nature, pour_mille = v_cas.d_pm, montant_mineur = v_cas.d_montant, devise = v_cas.d_devise,
+             mois_debut = v_cas.d_debut, mois_fin = v_cas.d_fin
+       WHERE id = v_bd;
+      INSERT INTO public.bourses_eleves (profile_id, nature, pour_mille, montant_mineur, devise, mois_debut, mois_fin,
+                                         motif, accordee_par, retiree_par, retiree_le)
+      VALUES (pg_temp.p(92), v_cas.g_nature, v_cas.g_pm, v_cas.g_montant, v_cas.g_devise, v_cas.g_debut, v_cas.g_fin,
+              'Fixture', pg_temp.p(1), CASE WHEN v_cas.g_retiree THEN pg_temp.p(1) END,
+              CASE WHEN v_cas.g_retiree THEN now() END);
+      v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(93), jsonb_build_object('garde', pg_temp.p(92)));
+      IF v_cas.equivalente THEN
+        PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean AND (v_r #>> '{effets,boursesFermees}')::int = 1,
+          'bourse equivalente (apercu possible, bourse fermee) : ' || v_cas.label);
+      ELSE
+        PERFORM pg_temp.vrai(NOT (v_r ->> 'possible')::boolean AND v_r #>> '{blocage,code}' = 'bourse_a_reporter'
+          AND (v_r #>> '{effets,boursesFermees}')::int = 0,
+          'bourse a reporter (apercu refuse) : ' || v_cas.label);
+      END IF;
+      RAISE EXCEPTION 'retour' USING ERRCODE = 'GEF01';
+    EXCEPTION WHEN SQLSTATE 'GEF01' THEN
+      NULL;
+    END;
+  END LOOP;
+
+  -- Le garde porte la meme bourse, accordee la meme minute : le retrait la ferme sur le double, jamais chez le garde.
+  INSERT INTO public.bourses_eleves (id, profile_id, nature, pour_mille, mois_debut, mois_fin, motif, accordee_par, accordee_le)
+  VALUES (v_bg, pg_temp.p(92), 'acces_offert', 1000, v_m0, v_m2, 'Fixture', pg_temp.p(1), v_accordee);
+  v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(93), jsonb_build_object('garde', pg_temp.p(92)));
+  PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean AND (v_r #>> '{effets,boursesFermees}')::int = 1
+    AND (SELECT retiree_le IS NULL FROM public.bourses_eleves WHERE id = v_bd),
+    'bourse (apercu) : la meme bourse chez le garde, le retrait est possible et fermerait celle du double ; rien d''ecrit');
+  v_r := public.retirer_profil_double(pg_temp.p(93), pg_temp.p(92), 'Meme enfant inscrit deux fois', v_cle);
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,boursesFermees}')::int = 1
+    AND (SELECT retiree_le IS NOT NULL AND retiree_par = pg_temp.p(1) FROM public.bourses_eleves WHERE id = v_bd)
+    AND (SELECT retiree_le IS NULL FROM public.bourses_eleves WHERE id = v_bg)
+    AND (SELECT retiree_le = v_ancienne FROM public.bourses_eleves WHERE id = v_bdr)
+    AND (SELECT deleted_at IS NOT NULL FROM public.profiles WHERE id = pg_temp.p(93)),
+    'bourse (geste) : la bourse du double fermee (retiree_le, retiree_par), celle du garde active, l''ancienne intacte');
+  PERFORM pg_temp.vrai(
+    (SELECT c.avant #> '{annule,bourses}' FROM private.corrections_comptes c
+      WHERE c.profile_id = pg_temp.p(93) AND c.geste = 'retirer_profil_double') = jsonb_build_array(v_bd),
+    'bourse : l''identifiant de la bourse fermee est garde pour l''inverse (avant.annule.bourses)');
+  v_n := pg_temp.n_journal('retirer_profil_double');
+  v_r := public.retirer_profil_double(pg_temp.p(93), pg_temp.p(92), 'Meme enfant inscrit deux fois', v_cle);
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r ->> 'rejoue')::boolean AND (v_r #>> '{donnees,boursesFermees}')::int = 1
+    AND pg_temp.n_journal('retirer_profil_double') = v_n,
+    'bourse : rejeu (meme cle), meme reponse, rien de plus');
+
+  -- L'inverse ne rouvre pas la bourse si le profil en porte entre-temps une autre active (une seule par profil).
+  BEGIN
+    INSERT INTO public.bourses_eleves (profile_id, nature, pour_mille, mois_debut, mois_fin, motif, accordee_par)
+    VALUES (pg_temp.p(93), 'bourse', 250, v_m1, v_m2, 'Fixture', pg_temp.p(1));
+    v_r := public.retablir_profil_double(pg_temp.p(93), 'Retrait fait par erreur', gen_random_uuid());
+    PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,boursesRouvertes}')::int = 0
+      AND (SELECT retiree_le IS NOT NULL FROM public.bourses_eleves WHERE id = v_bd),
+      'bourse : l''inverse ne rouvre pas la bourse quand une autre est active sur le profil');
+    RAISE EXCEPTION 'retour' USING ERRCODE = 'GEF01';
+  EXCEPTION WHEN SQLSTATE 'GEF01' THEN
+    NULL;
+  END;
+
+  -- L'inverse rouvre la bourse fermee par le retrait, et elle seule.
+  v_r := public.retablir_profil_double(pg_temp.p(93), 'Retrait fait par erreur', gen_random_uuid());
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,boursesRouvertes}')::int = 1
+    AND (SELECT retiree_le IS NULL AND retiree_par IS NULL FROM public.bourses_eleves WHERE id = v_bd)
+    AND (SELECT retiree_le IS NULL FROM public.bourses_eleves WHERE id = v_bg)
+    AND (SELECT retiree_le = v_ancienne FROM public.bourses_eleves WHERE id = v_bdr)
+    AND (SELECT deleted_at IS NULL FROM public.profiles WHERE id = pg_temp.p(93)),
+    'bourse (inverse) : la bourse du double rouverte, celle du garde et l''ancienne inchangees');
+END
+$bourse$;
+
+-- Le verrou des bourses, lu dans le code : apres les profils et avant la relecture de l'etat (retrait), apres le profil
+-- (inverse) ; l'ordre de 20261210198200 est garde.
+DO $verrou_bourses$
+DECLARE
+  v_src text := (SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.retirer_profil_double(uuid,uuid,text,uuid)'::regprocedure);
+  v_inv text := (SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.retablir_profil_double(uuid,text,uuid)'::regprocedure);
+  v_gev integer := strpos(v_src, 'private.ge_verrouiller(''eleve'', p_garde); END IF;');
+  v_bou integer := strpos(v_src, 'WHERE b.profile_id IN (p_double, p_garde) AND b.retiree_le IS NULL');
+  v_relu integer := strpos(v_src, '-- L''etat relu apres tous les verrous');
+  v_inv_bou integer := strpos(v_inv, 'FROM public.bourses_eleves b WHERE b.profile_id = p_double ORDER BY b.id FOR UPDATE');
+BEGIN
+  PERFORM pg_temp.vrai(0 < v_gev AND v_gev < v_bou AND v_bou < v_relu
+    AND 0 < strpos(v_inv, 'private.ge_verrouiller(''eleve'', p_double)')
+    AND strpos(v_inv, 'private.ge_verrouiller(''eleve'', p_double)') < v_inv_bou,
+    'bourse : les bourses sont verrouillees apres les profils (retrait et inverse)');
+END
+$verrou_bourses$;
 
 -- ---------------------------------------------------------------------------
 -- 4. Rien n'est supprime

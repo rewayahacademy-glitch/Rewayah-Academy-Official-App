@@ -46,6 +46,7 @@ import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
+import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/menu_corrections_dossier.dart';
@@ -401,6 +402,55 @@ final Famille _familleAdulte = Famille.depuisJson(<String, dynamic>{
   'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
 })!;
 
+/// La meme famille apres K2 sur Yasmine (V1-GESTES-SUITE) : son profil
+/// d'eleve est retire, ce que `lire_famille` rend ensuite.
+final Famille _familleAdulteApresK2 = Famille.depuisJson(<String, dynamic>{
+  'id': 'f1',
+  'nom': 'Benali',
+  'etat': 'active',
+  'couleur': 4,
+  'titulaire': <String, dynamic>{
+    'id': 't1',
+    'prenom': 'Amina',
+    'nom': 'Benali',
+    'role': 'guardian',
+  },
+  'enfants': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e2',
+      'matricule': 'RA-26-4818',
+      'prenom': 'Idriss',
+      'nom': 'Benali',
+      'phase': 'en_classe',
+    },
+  ],
+  'autresAdultes': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e1',
+      'matricule': 'RA-26-4817',
+      'prenom': 'Yasmine',
+      'nom': 'Benali',
+      'role': 'student',
+      'apprend': false,
+      'profilRetire': true,
+    },
+  ],
+  'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
+})!;
+
+/// Les familles, et combien de fois elles ont ete lues.
+class _FamillesComptees extends FauxFamilles {
+  _FamillesComptees(Famille f) : super(arbres: <String, Famille>{'f1': f});
+
+  int lectures = 0;
+
+  @override
+  Future<Famille?> lire(String foyerId) {
+    lectures++;
+    return super.lire(foyerId);
+  }
+}
+
 class _Monte {
   _Monte({
     required this.placement,
@@ -408,8 +458,10 @@ class _Monte {
     required this.email,
     required this.notes,
     required this.retraits,
+    required this.familles,
   });
 
+  final _FamillesComptees familles;
   final _FauxNotes notes;
   final _FauxRetraits retraits;
 
@@ -456,6 +508,9 @@ Future<_Monte> _monter(
     notes,
     refusRetrait: refusRetraitNote,
   );
+  final _FamillesComptees familles = _FamillesComptees(
+    famille ?? (enfant ? _famille : _familleAdulte),
+  );
   await tester.pumpWidget(
     hoteRoutant(
       depart: Routes.adminPersonnesElevePour('e1'),
@@ -478,6 +533,12 @@ Future<_Monte> _monter(
           builder: (BuildContext _, GoRouterState _) =>
               const Scaffold(body: Text('liste-personnes')),
         ),
+        // V1-GESTES-SUITE : un geste qui retire le profil d'eleve mene ici.
+        GoRoute(
+          path: RoutesGestionEleves.famille,
+          builder: (BuildContext _, GoRouterState e) =>
+              FamillePage(foyerId: e.pathParameters['foyerId'] ?? ''),
+        ),
       ],
       surcharges: <Override>[
         portFicheEleveDirectionProvider.overrideWithValue(
@@ -494,13 +555,7 @@ Future<_Monte> _monter(
                   dossiers: <String, DossierEleve>{'e1': dossier ?? _dossier()},
                 ),
         ),
-        portFamillesProvider.overrideWithValue(
-          FauxFamilles(
-            arbres: <String, Famille>{
-              'f1': famille ?? (enfant ? _famille : _familleAdulte),
-            },
-          ),
-        ),
+        portFamillesProvider.overrideWithValue(familles),
         portConseilsProvider.overrideWithValue(
           _FauxConseils(conseils, erreur: erreurConseils),
         ),
@@ -532,6 +587,7 @@ Future<_Monte> _monter(
     email: email,
     notes: faussesNotes,
     retraits: retraits,
+    familles: familles,
   );
 }
 
@@ -963,6 +1019,65 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(FeuilleCorrection.cleFait), findsNothing);
+    });
+
+    testWidgets('V1-GESTES-SUITE : K2 reussi depuis le dossier mene a la '
+        'famille, qui dit la phrase de confirmation et se relit', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(tester, enfant: false);
+      final int lues = m.familles.lectures;
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Retirer le profil d\'élève').last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(_champsFeuille(), 'Inscrite par erreur');
+      // Ce que le serveur rendra ensuite : le profil d'eleve est retire.
+      m.familles.arbres['f1'] = _familleAdulteApresK2;
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(m.corrections.gestes.single.nom, 'retirer_profil_eleve');
+      // Jamais un dossier mort : la feuille est fermee, l'ecran est sur la
+      // famille, qui dit la phrase de confirmation et a ete relue.
+      expect(find.byType(FeuilleCorrection), findsNothing);
+      expect(find.byType(FicheEleveDirectionPage), findsNothing);
+      expect(find.text(t.admin.ficheEleve.introuvable.titre), findsNothing);
+      expect(find.byKey(FamillePage.clePage), findsOneWidget);
+      expect(
+        find.text(
+          '${t.ge.comptes.etapes.faitTitre}. '
+          '${phraseDuCode(t, 'fait', const <String, Object?>{})}',
+        ),
+        findsOneWidget,
+      );
+      expect(m.familles.lectures, greaterThan(lues));
+      // La famille relue : la carte de Yasmine dit que son profil est retire.
+      expect(find.text(t.ge.familles.page.profilRetire), findsOneWidget);
+    });
+
+    testWidgets('V1-GESTES-SUITE : K1 reussi depuis le dossier mene aussi a '
+        'la famille', (tester) async {
+      final _Monte m = await _monter(tester, enfant: false);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Changer cet élève en tuteur').last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(_champsFeuille(), 'Tuteur seulement');
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(m.corrections.gestes.single.nom, 'changer_eleve_en_tuteur');
+      expect(find.byType(FicheEleveDirectionPage), findsNothing);
+      expect(find.byKey(FamillePage.clePage), findsOneWidget);
+    });
+
+    testWidgets('V1-GESTES-SUITE : un geste qui garde le dossier y reste', (
+      tester,
+    ) async {
+      await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Corriger l\'identité').last);
+      await tester.enterText(_champsFeuille().at(0), 'Yasmina');
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(_champsFeuille(), 'Faute de frappe');
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(find.byKey(FeuilleCorrection.cleFait), findsOneWidget);
+      expect(find.byKey(FamillePage.clePage), findsNothing);
     });
 
     testWidgets('K5 sans preuve : refuse avant l\'apercu', (tester) async {
@@ -1936,6 +2051,30 @@ void main() {
         expect(source.rafraichissements, 1);
       },
     );
+  });
+
+  group('captures R3 V1-GESTES-SUITE', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
+
+    Future<void> prendre(WidgetTester tester, String nom) async =>
+        debugPrint('PNG ${await capturerVue(tester, 'v1_gestes_suite_$nom')}');
+
+    for (final (String nom, Size taille) in <(String, Size)>[
+      ('390', const Size(390, 1800)),
+      ('1280', const Size(1280, 1100)),
+    ]) {
+      testWidgets('la famille apres K2 depuis le dossier $nom', (tester) async {
+        final _Monte m = await _monter(tester, enfant: false, taille: taille);
+        await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+        await _toucher(tester, find.text('Retirer le profil d\'élève').last);
+        await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+        await tester.enterText(_champsFeuille(), 'Inscrite par erreur');
+        m.familles.arbres['f1'] = _familleAdulteApresK2;
+        await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+        expect(find.byKey(FamillePage.clePage), findsOneWidget);
+        await prendre(tester, 'famille_apres_k2_dossier_$nom');
+      });
+    }
   });
 }
 
