@@ -5488,7 +5488,7 @@
         },
         "inviter": {
           "titre": "Inviter une personne",
-          "consequence": "La personne reçoit un code pour créer son compte d'associé. Elle ne voit rien tant qu'une mission ne lui est pas accordée.",
+          "consequence": "La personne reçoit un e-mail avec un code pour créer son compte d'associé. Elle ne voit rien tant qu'une mission ne lui est pas accordée.",
           "courriel": "Adresse e-mail",
           "courrielManquant": "Saisissez l'adresse e-mail.",
           "nom": "Nom (facultatif)",
