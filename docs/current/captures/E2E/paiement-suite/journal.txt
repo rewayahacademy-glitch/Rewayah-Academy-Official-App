@@ -1,0 +1,38 @@
+PAIEMENT-SUITE, journal de verification (29/11/2026, R3). Rien ici n'est une preuve en production.
+
+CE QUI A ETE EXECUTE (poste de l'agent, Postgres 16 local ; la CI utilise Postgres 17) :
+- stub_auth.sql, toutes les migrations du depot, dont 20261210100000 puis 20261210101000_paiement_suite_trop_percu_reouverture.sql,
+  sans erreur ; la migration rejouee DEUX fois de plus : empreintes md5 de remboursement_evenement_stripe et de
+  fiche_eleve_direction identiques apres chaque rejeu.
+- supabase/tests/scenarios_paiement_suite.sql : 21 controles verts. Les trois cas de la relecture :
+    rendre 10 USD de trop-percu sur une commande mixte : imputes sur le trop-percu, aucun enfant debite (solde et
+    remboursements des profils inchanges), dette inchangee ; un autre evenement au meme cumul ne rend rien de plus ;
+    105 USD (ici 60 sur 55 + 10) : les allocations d'abord, seul l'exces (5 USD) rouvre la dette, un reliquat du montant
+    exact ; le remboursement complet rouvre 10 USD au total, jamais plus ;
+    remboursement cible sur un profil : rien n'est rouvert.
+  Contestation gagnee : seule la dette rouverte par CE litige est resoldee ; si la famille a repaye entre-temps, 10 USD
+  de trop-percu sur la seconde commande (journal). La fiche de la direction rend `paiement.trop_percu` (10 USD), qui
+  disparait une fois rendu.
+- Scenarios rejoues sur la base migree, tous verts : paiement_famille, paiement_famille_acces, paiement_unifie,
+  paiement_plusieurs_mois, fi_br06_recharge_stripe, fac_a a fac_f, fn115b, fn115c, remb14_delai, pay_ux_session_neuve,
+  cand_l6_referentiel_paiement. Seule exception, identique AVANT la migration : scenarios_rattrapage_paiement.sql
+  (appel \i vers un chemin /migrations/ absent du poste).
+- Flutter : dart analyze --fatal-infos propre sur les dossiers touches ; recharge_frais_dus_test (nouveau : la carte, le
+  geste, le recapitulatif des frais seuls, la carte absente avec une avance possible ou sans dette) vert ; verifier_jetons,
+  verifier_branchement, verifier_conversations (voir le rapport) ; tests ciblés foyer, admin_personnes, finance (voir le rapport).
+
+CAPTURES (390 de large, vrai routeur, fixtures de test, aucun nom reel) :
+- frais_dus_fr_390_1_carte.png, frais_dus_fr_390_2_retenus.png, frais_dus_ar_390_1_carte.png, frais_dus_ar_390_2_retenus.png :
+  la carte « Votre famille doit 15 $ », « Regler les frais dus (15 $) », puis « Frais dus retenus », le recapitulatif
+  « Frais dus par la famille 15 $ », le total 15 $ et « Payer 15 $ ».
+
+CHOIX DE CONCEPTION A RELIRE :
+- Une dette « rouverte » n'est pas remise en etat sur sa ligne d'origine : un reliquat de dette (motif `paiement_rembourse`,
+  lie a la commande par `rouvre_commande`) du montant exact est ajoute ; la ligne payee reste payee. C'est ce qui permet
+  d'ouvrir 5 USD d'une dette de 10 USD. Le CHECK du motif est elargi (reecriture de CHECK).
+- Le champ « trop-percu » de la fiche est la somme du foyer (la fiche est celle d'un eleve, la dette est celle de la famille).
+
+NON FAIT / NON PROUVE :
+- Aucun vrai paiement Stripe ; Deno absent ; build_runner non rejoue (fichiers generes par `dart run slang` commites).
+- Aucune alerte de notification a la direction (liste d'evenements fermee) : le trop-percu est dans la fiche de paiement.
+- L'arabe est verifie par la capture et les cles, pas par un arabophone.

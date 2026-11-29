@@ -245,7 +245,7 @@ void main() {
     }) => _monter(
       tester,
       port,
-      RoutesGestionEleves.collaborateurDe('p-sara'),
+      RoutesGestionEleves.collaborateurPour('p-sara'),
       taille: taille,
       capacites: capacites,
     );
@@ -359,7 +359,7 @@ void main() {
       await _monter(
         tester,
         FauxEquipeDirection(),
-        RoutesGestionEleves.collaborateurDe('inconnu'),
+        RoutesGestionEleves.collaborateurPour('inconnu'),
       );
       expect(
         find.byKey(const ValueKey<String>('collaborateur-introuvable')),
@@ -422,7 +422,7 @@ void main() {
         await _monter(
           tester,
           FauxEquipeDirection(),
-          RoutesGestionEleves.collaborateurDe('p-sara'),
+          RoutesGestionEleves.collaborateurPour('p-sara'),
           taille: v.$2,
           arabe: v.$3 == AppLocale.ar,
           theme: v.$4,
@@ -437,7 +437,7 @@ void main() {
       await _monter(
         tester,
         FauxEquipeDirection(),
-        RoutesGestionEleves.collaborateurDe('p-sara'),
+        RoutesGestionEleves.collaborateurPour('p-sara'),
         taille: const Size(1440, 3200),
       );
       await capturerVue(tester, 'collaborateur-fr-1440-liste-entiere');

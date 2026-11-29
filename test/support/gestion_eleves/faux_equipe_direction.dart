@@ -370,7 +370,7 @@ Set<String> codesParDefaut() => <String>{
 };
 
 /// Un collaborateur de test, valeurs par defaut sauf [accordees] et [retirees].
-Collaborateur collaborateurDeTest(
+Collaborateur collaborateurPourTest(
   String id,
   String prenom,
   String nom, {
@@ -421,7 +421,7 @@ Collaborateur collaborateurDeTest(
 }
 
 /// Un collaborateur aux decisions particulieres (captures).
-final Collaborateur sara = collaborateurDeTest(
+final Collaborateur sara = collaborateurPourTest(
   'p-sara',
   'Sara',
   'Test',
@@ -451,7 +451,7 @@ final Collaborateur sara = collaborateurDeTest(
 );
 
 /// Un second collaborateur, sans decision particuliere.
-final Collaborateur omar = collaborateurDeTest('p-omar', 'Omar', 'Test');
+final Collaborateur omar = collaborateurPourTest('p-omar', 'Omar', 'Test');
 
 /// Une invitation en cours.
 final InvitationCollaborateur invitationDeTest = InvitationCollaborateur(

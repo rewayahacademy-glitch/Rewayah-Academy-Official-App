@@ -363,7 +363,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
             ].join(' · '),
             lien: true,
             onPress: () =>
-                context.go(RoutesGestionEleves.collaborateurDe(p.id)),
+                context.go(RoutesGestionEleves.collaborateurPour(p.id)),
           ),
       ],
     );

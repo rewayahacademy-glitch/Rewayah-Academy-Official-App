@@ -214,7 +214,7 @@ Future<void> _ouvrirDossierOmar(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
       of: mobile ? find.byKey(AdminShell.tiroirKey) : barre,
-      matching: find.text(AdminDomaine.personnes.libelle),
+      matching: find.text(AdminDomaine.equipe.libelle),
     ),
   );
   await _stabiliser(tester);
