@@ -1372,10 +1372,6 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
                 chemin: Routes.adminPersonnesReprises,
               ),
               (
-                libelle: t.admin.equipe.titre,
-                chemin: Routes.adminPersonnesEquipe,
-              ),
-              (
                 libelle: t.admin.praxis.travail.lien,
                 chemin: Routes.adminPersonnesTravailPraxis,
               ),

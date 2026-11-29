@@ -9,6 +9,7 @@ import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 
@@ -211,4 +212,155 @@ class FauxContactFamille implements PortContactFamille {
     }
     return const ReponseGeste(ok: true, code: 'fait');
   }
+}
+
+/// Un geste recu par le faux des corrections.
+typedef GesteRecu = ({String nom, Map<String, Object?> params});
+
+/// Faux des corrections de comptes.
+class FauxCorrectionsComptes implements PortCorrectionsComptes {
+  /// Cree le faux.
+  FauxCorrectionsComptes({
+    this.apercuRendu = const ApercuCorrection(effets: <String, Object?>{}),
+    this.erreurGeste,
+    this.codeRefus,
+  });
+
+  /// L'apercu rendu.
+  final ApercuCorrection apercuRendu;
+
+  /// Exception levee par tout geste (ex. `CapaciteManquante`).
+  final Object? erreurGeste;
+
+  /// Si non nul, tout geste est refuse avec ce code.
+  final String? codeRefus;
+
+  /// Les gestes recus, dans l'ordre.
+  final List<GesteRecu> gestes = <GesteRecu>[];
+
+  /// Les apercus demandes : geste, profil, parametres.
+  final List<({String geste, String profil, Map<String, Object?> params})>
+  apercus = <({String geste, String profil, Map<String, Object?> params})>[];
+
+  Future<ReponseGeste> _g(String nom, Map<String, Object?> p) async {
+    gestes.add((nom: nom, params: p));
+    if (erreurGeste != null) {
+      Error.throwWithStackTrace(erreurGeste!, StackTrace.current);
+    }
+    if (codeRefus != null) throw GesteRefuse(codeRefus!);
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  @override
+  Future<ApercuCorrection> apercu(
+    GesteCorrection geste,
+    String profil,
+    Map<String, Object?> parametres,
+  ) async {
+    apercus.add((geste: geste.nomSql, profil: profil, params: parametres));
+    return apercuRendu;
+  }
+
+  @override
+  Future<ReponseGeste> changerEleveEnTuteur(
+    String profil, {
+    required String motif,
+    required String cle,
+  }) => _g('changer_eleve_en_tuteur', <String, Object?>{
+    'profil': profil,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retirerProfilEleve(
+    String profil, {
+    required String motif,
+    required String cle,
+  }) => _g('retirer_profil_eleve', <String, Object?>{
+    'profil': profil,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retablirProfilEleve(
+    String profil, {
+    required String motif,
+    required String cle,
+  }) => _g('retablir_profil_eleve', <String, Object?>{
+    'profil': profil,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> corrigerIdentite(
+    String profil, {
+    String? prenom,
+    String? nom,
+    String? genre,
+    int? anneeNaissance,
+    required String motif,
+    required String cle,
+  }) => _g('corriger_identite', <String, Object?>{
+    'profil': profil,
+    'prenom': prenom,
+    'nom': nom,
+    'genre': genre,
+    'anneeNaissance': anneeNaissance,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> ajouterEnfant(
+    String foyer, {
+    required String prenom,
+    String? nom,
+    required String genre,
+    required int anneeNaissance,
+    String? niveau,
+    required String motif,
+    required String cle,
+  }) => _g('ajouter_enfant_famille', <String, Object?>{
+    'foyer': foyer,
+    'prenom': prenom,
+    'nom': nom,
+    'genre': genre,
+    'anneeNaissance': anneeNaissance,
+    'niveau': niveau,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> rattacherEnfant(
+    String eleve,
+    String foyer, {
+    required String motif,
+    required String cle,
+  }) => _g('rattacher_enfant_famille', <String, Object?>{
+    'eleve': eleve,
+    'foyer': foyer,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> changerType(
+    String eleve,
+    TypeEleve type, {
+    int? anneeNaissance,
+    required String preuve,
+    required String motif,
+    required String cle,
+  }) => _g('changer_type_eleve', <String, Object?>{
+    'eleve': eleve,
+    'type': type.valeurSql,
+    'anneeNaissance': anneeNaissance,
+    'preuve': preuve,
+    'motif': motif,
+    'cle': cle,
+  });
 }

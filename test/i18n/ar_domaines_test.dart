@@ -168,7 +168,8 @@ const Map<String, int> _domaines = <String, int>{
   'onboarding': 300,
   // WHATSAPP-FAMILLE (directeur, 23/11/2026) : le numero WhatsApp de la famille.
   'whatsapp': 10,
-  // GESTION-ELEVES (V1-E-BARRE-INSCRIPTIONS) : codes, barre, inscriptions, placement.
+  // GESTION-ELEVES : codes, barre, inscriptions, placement, equipe, contacts masques,
+  // dossier de l'eleve, corrections de comptes.
   'ge': 200,
 };
 

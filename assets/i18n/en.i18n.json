@@ -18770,8 +18770,483 @@
     "absent": "No WhatsApp number given."
   },
   "ge": {
+    "equipe": {
+      "titre": "The direction's team",
+      "sousTitre": "The collaborators who help you run the academy, and what each can do.",
+      "inviter": "Invite a collaborator",
+      "roles": {
+        "associe": "Collaborator",
+        "teacher": "Teacher",
+        "accountant": "Accountant"
+      },
+      "collaborateurs": {
+        "titre": "Collaborators",
+        "videTitre": "No collaborator yet",
+        "videPhrase": "Invite someone: they get an e-mail, create their account, and you choose what they can do.",
+        "capacites": "Capabilities: {n}",
+        "dossiers": "Files: {n}",
+        "missions": "Missions: {n}",
+        "depuis": "Since {date}",
+        "compteInactif": "Inactive account",
+        "menu": "More actions for {nom}"
+      },
+      "invitations": {
+        "titre": "Invitations in progress",
+        "aucune": "No invitation in progress.",
+        "expire": "Expires on {date}",
+        "capacitesPrevues": "Planned capabilities: {n}",
+        "revoquer": "Revoke the invitation",
+        "menu": "More actions for the invitation of {nom}"
+      },
+      "alertes": {
+        "titre": "Who receives which alerts",
+        "phrase": "For each event, you decide who is told: the person in charge of the file, everyone who has the capability, or you alone.",
+        "note": "Today only the new alerts follow this setting; the existing alerts will follow it once they are connected.",
+        "aucune": "No alert setting is saved.",
+        "reserve": "Setting the alerts is reserved to people who have the capability \"Set the alerts\". Ask the super administrator.",
+        "copie": "The super administrator in copy",
+        "sansCopie": "No copy to the super administrator",
+        "inactif": "No effect yet: this alert will follow the setting once it is connected.",
+        "modifier": "Set this alert",
+        "modes": {
+          "responsable_puis_capacite": "The person in charge of the file, otherwise everyone who has the capability",
+          "tous_capacite": "Everyone who has the capability",
+          "super_admin_seul": "The super administrator alone"
+        },
+        "modesAide": {
+          "responsable_puis_capacite": "Choose this when each file has an assigned person: only they are told, the others are not disturbed.",
+          "tous_capacite": "Choose this when someone must see the alert quickly, whoever it is: everyone concerned receives it.",
+          "super_admin_seul": "Choose this for anything about money: nobody else is told."
+        },
+        "evenements": {
+          "admission_recue": "A registration request arrives",
+          "fuite_signalee": "A contact was masked in a message",
+          "signalement_depose": "A report is filed",
+          "paiement_en_retard": "A payment is late",
+          "remboursement_demande": "A refund is requested",
+          "depart_enregistre_equipe": "A departure is recorded",
+          "autre": "Another alert"
+        },
+        "feuille": {
+          "titre": "Set the alert",
+          "mode": "Who is told",
+          "copie": "Put the super administrator in copy",
+          "copieAide": "They receive the same alert, on top of the people chosen.",
+          "motif": "Why this setting",
+          "motifAide": "A short sentence, kept in the log.",
+          "enregistrer": "Save the setting",
+          "ok": "Alert set."
+        }
+      },
+      "mesDossiers": {
+        "titre": "My files",
+        "phrase": "The families you are in charge of.",
+        "aucun": "You have no file for now.",
+        "eleves": "Students: {n}",
+        "depuis": "Assigned on {date}",
+        "suite": "Show more",
+        "sansNom": "A family's file"
+      },
+      "liens": {
+        "missions": "Recruitment missions"
+      },
+      "missionsPhrase": "A right over teacher applications, given to a person.",
+      "droits": {
+        "titre": "This page is restricted",
+        "phrase": "Your account is not allowed to see the team. Ask the super administrator to give you that capability."
+      },
+      "indisponible": {
+        "titre": "The team is not available",
+        "phrase": "This page cannot read the team on this server yet. Try again later."
+      },
+      "invitation": {
+        "titre": "Invite a collaborator",
+        "consequence": "The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.",
+        "courriel": "E-mail address",
+        "courrielManquant": "Write the person's e-mail address.",
+        "nom": "The person's name",
+        "nomManquant": "Write the person's name.",
+        "capacites": "What they will be able to do",
+        "capacitesAide": "The boxes are ticked from the default values. Untick what you keep for yourself.",
+        "motif": "Why this invitation",
+        "motifDefaut": "Invitation of a collaborator",
+        "defauts": "The default values",
+        "defautsAide": "Choose this for a trusted person who helps with registrations: they see and decide registrations and placements, nothing more.",
+        "choisir": "Choose line by line",
+        "choisirAide": "Choose this for tailor-made help: you tick each capability, by section.",
+        "envoyer": "Send the invitation",
+        "ok": "Invitation sent to {courriel}.",
+        "okSansCourriel": "Invitation created for {courriel}. The e-mail has not left yet: try again in a moment to check."
+      },
+      "collaborateur": {
+        "titre": "Collaborator",
+        "retour": "Back to the team",
+        "introuvableTitre": "This person is no longer in the team",
+        "introuvablePhrase": "They may have been removed. Go back to the list.",
+        "resume": "{role} · {capacites} capabilities · {dossiers} files",
+        "capacites": {
+          "titre": "What this person can do",
+          "phrase": "Tick what they can do. Each line shows its default value and who decided otherwise.",
+          "defautOui": "Default: yes",
+          "defautNon": "Default: no",
+          "sourceDefaut": "Default value",
+          "sourceDonnee": "Given by {par}, on {date}",
+          "sourceRetiree": "Taken away by {par}, on {date}",
+          "sourceDonneeSansDate": "Given by the direction",
+          "sourceRetireeSansDate": "Taken away by the direction",
+          "bientot": "Soon",
+          "bientotAide": "Planned, not open yet: it opens nothing today.",
+          "reservee": "Reserved to the super administrator",
+          "modifiee": "Changed",
+          "nonModifiable": "You can see these values, not change them.",
+          "oui": "Yes",
+          "non": "No"
+        },
+        "changements": "Unsaved changes: {n}",
+        "enregistrer": "Save the changes",
+        "annuler": "Cancel the changes",
+        "garde": {
+          "titre": "What the super administrator keeps",
+          "phrase": "Whatever is not ticked stays with the super administrator. They can give it line by line, except what is reserved.",
+          "aucune": "This person has every capability open."
+        },
+        "dossiers": {
+          "titre": "Assigned files",
+          "aucun": "No file assigned.",
+          "depuis": "Assigned on {date}",
+          "liberer": "Free the file",
+          "menu": "More actions for {nom}",
+          "sansNom": "A family's file"
+        },
+        "alertes": {
+          "titre": "Alerts received",
+          "phrase": "The alerts this person receives, from their capabilities.",
+          "aucune": "This person receives no alert.",
+          "responsable": "For their files",
+          "toutes": "All"
+        },
+        "historique": {
+          "titre": "Recent decisions",
+          "aucune": "No decision yet.",
+          "donnee": "Given",
+          "retiree": "Taken away",
+          "par": "by {par}, on {date}"
+        },
+        "feuille": {
+          "titre": "Save the changes",
+          "donner": "Capabilities given",
+          "retirer": "Capabilities taken away",
+          "motif": "Why these changes",
+          "motifAide": "A short sentence, kept in the log.",
+          "envoyer": "Save",
+          "ok": "This person's capabilities are up to date. They apply from their next action."
+        },
+        "liberer": {
+          "titre": "Free the file",
+          "consequence": "The file of {nom} will have no one in charge: alerts will go to everyone who has the capability.",
+          "motif": "Why",
+          "envoyer": "Free the file",
+          "ok": "File freed."
+        }
+      },
+      "motifManquant": "Write a reason of at least 3 characters.",
+      "refus": {
+        "echecTitre": "The action was not done",
+        "nonConfirmeTitre": "We could not confirm",
+        "nonConfirme": "We could not confirm the saving. Reload the page to see whether the change happened, then try again if needed.",
+        "permission": "You are not allowed to do this. Ask the super administrator.",
+        "indisponible": "This function is not installed on the server yet. Nothing was changed.",
+        "deja_invite": "This address is already invited. Revoke the current invitation to send another.",
+        "compte_existant": "An account already exists with this address: it cannot be invited.",
+        "courriel_invalide": "This e-mail address is not valid. Check it.",
+        "capacite_inconnue": "A requested capability does not exist. Reload the page and try again.",
+        "capacite_non_delegable": "This capability cannot be given: it stays with the super administrator.",
+        "capacite_indisponible": "This capability is not open yet.",
+        "soi_meme": "Nobody changes their own capabilities. Ask another super administrator.",
+        "pas_collaborateur": "This person is not an active collaborator.",
+        "deja_fait": "It was already so: nothing changed.",
+        "responsable_invalide": "This collaborator cannot see students: they cannot be given a file.",
+        "deja_decide": "Someone else has just decided. Reload the page to see who.",
+        "deja_decide_par": "{par} has just decided. Reload the page to see the result.",
+        "motif_requis": "Write a reason of at least 3 characters.",
+        "cle_deja_utilisee": "This request was already used for something else. Try again.",
+        "introuvable": "This person or file no longer exists.",
+        "etat_incompatible": "This action is not possible in the current state.",
+        "parametre_invalide": "A value is not accepted. Check what you wrote.",
+        "double_verification_requise": "Confirm your two-step verification code first.",
+        "autre": "The server refused the action. Nothing was changed."
+      },
+      "capacites": {
+        "rubriques": {
+          "inscriptions": {
+            "titre": "Registrations",
+            "voir": {
+              "titre": "See the requests",
+              "aide": "Read registration requests, interrupted registrations and refusals."
+            },
+            "decider": {
+              "titre": "Decide a registration",
+              "aide": "Accept, refuse, undo a decision, or accept and place in a class."
+            },
+            "contacter": {
+              "titre": "Write to families who applied",
+              "aide": "Send an e-mail, ask for details, open a family's WhatsApp."
+            },
+            "inviter": {
+              "titre": "Invite a family",
+              "aide": "Send or resend an invitation to register."
+            }
+          },
+          "eleves": {
+            "titre": "Students and families",
+            "voir": {
+              "titre": "See students and families",
+              "aide": "Lists, files, the family tree, counters and the log of actions."
+            },
+            "voir_contact": {
+              "titre": "See a family's contact details",
+              "aide": "E-mail, phone and WhatsApp. Every reading is logged."
+            },
+            "enregistrer_depart": {
+              "titre": "Record a departure",
+              "aide": "Record a student's dated departure decided by the family, or cancel it."
+            },
+            "signalements": {
+              "titre": "See a student's reports",
+              "aide": "Read those from the teacher, the family and the adult student."
+            },
+            "traiter_signalements": {
+              "titre": "Handle a report",
+              "aide": "Close it or pass it on."
+            },
+            "noter": {
+              "titre": "Write an internal note",
+              "aide": "Visible to the direction only, never any medical information."
+            },
+            "pause": {
+              "titre": "Grant a pause",
+              "aide": "Grant or end a student's pause."
+            },
+            "suspendre": {
+              "titre": "Suspend a student",
+              "aide": "Suspend by decision of the direction."
+            },
+            "radier": {
+              "titre": "Remove a student",
+              "aide": "Remove a student, or re-enrol them."
+            },
+            "changer_titulaire": {
+              "titre": "Change a family's account holder",
+              "aide": "Name another adult as the holder of the family's account."
+            }
+          },
+          "classes": {
+            "titre": "Classes",
+            "voir": {
+              "titre": "See the classes",
+              "aide": "Places, advised classes and teachers, similar profiles."
+            },
+            "placer": {
+              "titre": "Place a student",
+              "aide": "Place one or several students in a class, or take one out without a departure."
+            },
+            "transferer": {
+              "titre": "Transfer a student",
+              "aide": "Move them to a parallel class."
+            },
+            "gerer": {
+              "titre": "Manage the classes",
+              "aide": "Create, close or merge a class, change the teacher or the time slot."
+            }
+          },
+          "evaluation": {
+            "titre": "Assessment",
+            "organiser": {
+              "titre": "Organise an assessment",
+              "aide": "Create an assessment class, place students in it, name the assessors."
+            },
+            "evaluer": {
+              "titre": "Assess a student",
+              "aide": "Write the result of an assessment."
+            },
+            "publier": {
+              "titre": "Publish a result",
+              "aide": "Make it visible to the family."
+            }
+          },
+          "argent": {
+            "titre": "Money",
+            "voir": {
+              "titre": "See what a family owes",
+              "aide": "What a student or a family owes."
+            },
+            "encaisser": {
+              "titre": "Record a payment received",
+              "aide": "Record a payment that came in."
+            },
+            "rembourser": {
+              "titre": "Decide a refund",
+              "aide": "Accept or refuse a refund."
+            },
+            "tarifs": {
+              "titre": "Grant a bursary or a special rate",
+              "aide": "Change what a family pays."
+            },
+            "annuler_facture": {
+              "titre": "Cancel an invoice",
+              "aide": "Cancel an invoice or settle a debt."
+            }
+          },
+          "messages": {
+            "titre": "Messages",
+            "ecrire_familles": {
+              "titre": "Write to families",
+              "aide": "In the app, on behalf of the team."
+            },
+            "annoncer": {
+              "titre": "Publish an announcement",
+              "aide": "Write to everyone, or to a group."
+            },
+            "signalements_contact": {
+              "titre": "See masked contacts",
+              "aide": "Messages where a number, an address or a link was masked."
+            },
+            "lire_litige": {
+              "titre": "Read an exchange in a dispute",
+              "aide": "Read an exchange between a teacher and a family after a dispute or a report. Every reading is logged."
+            }
+          },
+          "equipe": {
+            "titre": "Team",
+            "voir": {
+              "titre": "See the team",
+              "aide": "The collaborators and their capabilities."
+            },
+            "inviter": {
+              "titre": "Invite a collaborator",
+              "aide": "Invite someone, or revoke an invitation."
+            },
+            "capacites": {
+              "titre": "Give and take away capabilities",
+              "aide": "Decide what each collaborator can do."
+            },
+            "attribuer_dossiers": {
+              "titre": "Assign a file",
+              "aide": "Entrust a family to a collaborator."
+            },
+            "prendre_dossier": {
+              "titre": "Take a free file",
+              "aide": "Declare yourself responsible for a family that has no one."
+            },
+            "notifications": {
+              "titre": "Set the alerts",
+              "aide": "Decide who receives which alert."
+            }
+          },
+          "comptes": {
+            "titre": "Accounts",
+            "corriger": {
+              "titre": "Correct an account",
+              "aide": "Turn a student into a guardian, remove or restore a student profile, correct an identity, add or attach a student profile."
+            },
+            "fusionner": {
+              "titre": "Merge two accounts",
+              "aide": "Join two accounts that stand for the same person."
+            },
+            "supprimer": {
+              "titre": "Delete accounts",
+              "aide": "Remove accounts from the app."
+            },
+            "importer": {
+              "titre": "Import enrolled students",
+              "aide": "Add enrolled students from a file."
+            }
+          },
+          "reglages": {
+            "titre": "Settings",
+            "mixite_enfants": {
+              "titre": "Turn on mixed classes for children",
+              "aide": "A setting that changes how children's classes are made up."
+            },
+            "generaux": {
+              "titre": "The other settings",
+              "aide": "The academy's general settings."
+            }
+          },
+          "autre": {
+            "titre": "Others"
+          }
+        },
+        "inconnue": {
+          "titre": "Another capability",
+          "aide": "This version of the app cannot describe it yet."
+        }
+      }
+    },
     "antifuite": {
-      "masque": "Contact details hidden"
+      "masque": "Contact details hidden",
+      "masqueAide": "A number, an address or a link was masked in this message.",
+      "titre": "Masked contacts",
+      "droits": "Your account is not allowed to see masked contacts. Ask the super administrator to give you that capability.",
+      "sousTitre": "The messages where a number, an address or a link was masked before reaching a family.",
+      "vues": {
+        "libelle": "Show the reports",
+        "ouverts": "To review",
+        "traites": "Handled",
+        "tous": "All"
+      },
+      "vide": {
+        "ouverts": "No masked contact is waiting for review.",
+        "traites": "No handled report yet.",
+        "tous": "No contact has been masked yet."
+      },
+      "ligne": {
+        "auteurInconnu": "A team member",
+        "nombre": "Masked passages: {n}",
+        "le": "On {date}",
+        "nonTraite": "Not reviewed yet",
+        "menu": "More actions for the report of {nom}",
+        "types": {
+          "telephone": "Phone number",
+          "courriel": "E-mail address",
+          "lien": "Link",
+          "pseudo": "Messaging handle",
+          "autre": "Other contact"
+        }
+      },
+      "decisions": {
+        "sans_suite": "No action",
+        "rappel_fait": "Reminder given",
+        "a_suivre": "To follow"
+      },
+      "suite": "Show more",
+      "lire": {
+        "action": "Read the message",
+        "titre": "Read the message",
+        "consequence": "You are about to read the message as it was written, contact included. Every reading is noted in the log.",
+        "motif": "Why read it",
+        "motifAide": "A short sentence, kept in the log.",
+        "envoyer": "Read the message",
+        "recu": "What the family received",
+        "original": "What the person had written",
+        "envoyeLe": "Sent on {date}",
+        "aucunOriginal": "The original is not kept for this message.",
+        "fermer": "Close"
+      },
+      "traiter": {
+        "action": "Handle",
+        "titre": "Handle the report",
+        "consequence": "Your decision is kept with the date. It changes nothing for the family.",
+        "decision": "Your decision",
+        "sans_suiteAide": "Choose this when the contact is harmless, for example a page number taken for a phone number.",
+        "rappel_faitAide": "Choose this after reminding the person of the rule.",
+        "a_suivreAide": "Choose this when it needs watching: the report stays in \"To review\".",
+        "note": "Note (optional)",
+        "noteAide": "From 3 to 500 characters, kept with the decision.",
+        "envoyer": "Save the decision",
+        "ok": "Decision made.",
+        "choixManquant": "Choose a decision."
+      }
     },
     "codes": {
       "fait": "Done.",
@@ -18784,15 +19259,15 @@
       "parametre_invalide": "A value is not accepted. Check what you entered.",
       "fait_partiel": "The request is accepted. Placed: {places}. Refused: {refuses}. The others are waiting for a class.",
       "aucun_place": "Nobody could be placed. Read the reason on each line.",
-      "eleve_non_officiel": "This student is not on the official roll, or has left.",
-      "classe_fermee": "This class is closed.",
-      "classe_pleine": "This class is full.",
-      "deja_en_classe": "This student is already in a class.",
-      "type_incompatible": "This class is not meant for this audience (child or adult).",
-      "genre_incompatible": "This class's gender does not match the student's.",
-      "fratrie_meme_classe": "Two children of the same family do not go in the same class.",
-      "photo_manquante": "The child's photo is missing: the family must upload it before placement.",
-      "horaire_impossible": "This class overlaps a session already planned for this student.",
+      "eleve_non_officiel": "This student is not in the official roll, or has left: accept their registration first.",
+      "classe_fermee": "This class is closed: choose another class.",
+      "classe_pleine": "This class is full: choose another class, or free a place.",
+      "deja_en_classe": "This student is already in a class: remove them from it first, or transfer them.",
+      "type_incompatible": "This class is not made for this audience: choose a class of children or of adults, to match the student.",
+      "genre_incompatible": "This class's gender does not match the student's: choose a class of their gender.",
+      "fratrie_meme_classe": "Two children of the same family do not go in the same class: choose another class.",
+      "photo_manquante": "The child's photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.",
+      "horaire_impossible": "This class overlaps a session already planned for this student: choose another time.",
       "fiche_non_creee": "The student's profile could not be created: try again from their file.",
       "pas_dans_cette_classe": "This student is not in this class.",
       "deja_parti": "This student has already left.",
@@ -18816,7 +19291,19 @@
       "responsable_invalide": "This person cannot be responsible for a file.",
       "double_verification_requise": "This action requires your account's two-step check.",
       "compte_existant": "An account already exists for this address.",
-      "autre": "This version of the app cannot read the server's answer. Reload the page, then check the file before trying again."
+      "autre": "This version of the app cannot read the server's answer. Reload the page, then check the file before trying again.",
+      "prenom_du_titulaire": "The child's first name cannot be the account holder's.",
+      "dette_famille": "The family has an overdue payment: adding is blocked.",
+      "meme_foyer": "The child is already in this family.",
+      "est_titulaire": "A family account holder cannot become a child.",
+      "adresse_inconnue": "No e-mail address is on file for this family.",
+      "seance_en_cours": "A session of this person is in progress: wait until it ends, then try again.",
+      "est_tuteur": "This person is already their family's guardian.",
+      "titulaire_sans_adresse": "This family's account holder has no e-mail address on file.",
+      "non_auteur": "Only the author of a note can remove it.",
+      "genre_classe_a_regler": "This class's gender is not set yet: set it in the class record, then try again.",
+      "genre_eleve_inconnu": "The student's gender is not known: correct it with “Correct the account”, then try again.",
+      "mixite_enfants_fermee": "This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19098,7 +19585,292 @@
       "videRecherche": "No student matches.",
       "videRechercheDetail": "Try another name, or remove a filter.",
       "erreur": "The student list could not be read. Try again.",
-      "effacerFiltres": "Clear the filters"
+      "effacerFiltres": "Clear the filters",
+      "phases": {
+        "accepteSansClasse": "No class",
+        "enClasse": "In a class",
+        "enPause": "On pause",
+        "suspendu": "Access suspended",
+        "parti": "Left"
+      },
+      "signaux": {
+        "paiementRetard": "Payment overdue",
+        "photoManquante": "Photo missing",
+        "dossierIncomplet": "File incomplete",
+        "signalementOuvert": "Open report",
+        "demandeFamille": "Family request",
+        "departPrevu": "Departure planned",
+        "inconnu": "To check"
+      },
+      "dossier": {
+        "indisponible": {
+          "titre": "Phase and placement unavailable",
+          "phrase": "The file could not be read in full: phase, placement and journal are missing. The record below is still accurate. Reload to try again.",
+          "action": "Reload"
+        },
+        "famille": {
+          "fait": "Part of the {nom} family",
+          "membres": "{n} members",
+          "ouvrir": "Open the family",
+          "fratrie": "Brothers and sisters",
+          "aucunAutre": "No other child in this family.",
+          "ouvrirEleve": "Open {prenom}'s file"
+        },
+        "manque": {
+          "titre": "What is missing",
+          "photo": "The child's photo is missing.",
+          "dossier": "The registration file is not finished.",
+          "rien": "Nothing is missing."
+        },
+        "depart": {
+          "parti": "Left on {date}",
+          "prevu": "Departure planned on {date}"
+        },
+        "placement": {
+          "titre": "Placement",
+          "parti": "This student has left: they are no longer placed in a class.",
+          "ouvrirClasse": "Open the class",
+          "transferer": "Transfer to a parallel class",
+          "retirer": "Remove from the class",
+          "photoTitre": "The child's photo is missing",
+          "photoPhrase": "The child's photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.",
+          "intro": "The server orders the classes. Nothing is hidden: classes that do not fit are at the bottom, with the reason.",
+          "aucunConseil": "No class is recommended at the moment.",
+          "aucuneClasse": "No class to offer at the moment.",
+          "conseilErreur": "The recommended classes could not be read. Nothing is placed. Reload to try again.",
+          "bandeConseille": "Recommended",
+          "bandePossible": "Also possible",
+          "bandeNeConvientPas": "Do not fit",
+          "conseille": "Recommended",
+          "places(param=n)": {
+            "zero": "No place available",
+            "one": "{n} place available",
+            "other": "{n} places available"
+          },
+          "sansEnseignant": "Waiting for a teacher",
+          "enseignant": "With {nom}",
+          "pourquoi": "Why?",
+          "reduire": "Collapse",
+          "placer": "Place here",
+          "confirmer": "Place in this class",
+          "reserveTitre": "Worth knowing before placing",
+          "reservePhrase": "This class has reservations: {liste}. Place {prenom} in {classe} anyway?",
+          "motifLibelle": "Reason (kept in the journal)",
+          "motifPlacer": "Placement from the student's file",
+          "motifRetirer": "Removal from the student's file",
+          "retirerTitre": "Remove {prenom} from their class?",
+          "retirerPhrase": "{prenom} goes back to « No class » and leaves this class's upcoming sessions.",
+          "retirerAction": "Remove from the class",
+          "transfertTitre": "Transfer {prenom}",
+          "transfertIntro": "Only parallel classes with room are offered.",
+          "transfertAucune": "No parallel class has room.",
+          "transfertErreur": "Parallel classes could not be read. Nothing was changed.",
+          "transfertAction": "Transfer here",
+          "transfertPlein": "This class has no room left.",
+          "transfertChevauche": "A session of the student overlaps this class.",
+          "transfertAutre": "The transfer is refused: {motif}",
+          "transfertFait": "{prenom} is transferred to {classe}.",
+          "placeFait": "{prenom} is placed in {classe}.",
+          "retraitFait": "{prenom} is removed from their class.",
+          "nonConfirme": "The action is not confirmed. Reload the file to see the real state before trying again.",
+          "droitManquant": "You do not have the right to do this. Ask the super administrator.",
+          "annuler": "Cancel",
+          "fermer": "Close"
+        },
+        "signalements": {
+          "titre": "Reports",
+          "aucun": "No open report for this student.",
+          "portee": "Only reports filed by teachers are shown here for now.",
+          "indisponible": "Reports cannot be read with your rights.",
+          "erreur": "Reports could not be read. Reload to try again.",
+          "note": "Teacher's note",
+          "prioritaire": "Priority",
+          "ouvert": "Open",
+          "enExamen": "Under review",
+          "transmis": "Passed on",
+          "clos": "Closed",
+          "traiter": "A report is handled from the management alerts."
+        },
+        "journal": {
+          "titre": "Action log",
+          "aucun": "No action recorded for this student.",
+          "par": "by {nom}",
+          "parAgent": "by the AI assistant",
+          "refus": "refused: {phrase}",
+          "voirPlus": "See more",
+          "erreurPlus": "The rest of the log could not be read. Try again.",
+          "gestes": {
+            "placerEleve": "Placed in a class",
+            "retirerDeClasse": "Removed from a class",
+            "enregistrerDepart": "Departure recorded",
+            "annulerDepart": "Departure cancelled",
+            "changerEleveEnTuteur": "Student changed to guardian",
+            "retirerProfilEleve": "Student profile removed",
+            "retablirProfilEleve": "Student profile restored",
+            "corrigerIdentite": "Identity corrected",
+            "ajouterEnfantFamille": "Child added to the family",
+            "rattacherEnfantFamille": "Child attached to a family",
+            "changerTypeEleve": "Type changed: child or adult",
+            "autre": "Other action"
+          }
+        },
+        "ecrire": {
+          "action": "Write an e-mail",
+          "titre": "Write an e-mail to {nom}",
+          "contexte": "A free-form e-mail, sent to the family's address. Nothing else changes.",
+          "sujet": "Subject",
+          "message": "Message",
+          "envoyer": "Send the e-mail",
+          "manque": "Write a subject and a message.",
+          "fait": "The e-mail to {nom} is on its way.",
+          "erreur": "The e-mail is not confirmed. Nothing is certain: check before writing again."
+        },
+        "raisons": {
+          "horaireIdentique": "Same schedule",
+          "horaireProche": "Close schedule",
+          "horaireEloigne": "Distant schedule",
+          "horaireInconnu": "Preferred schedule unknown",
+          "horaireParMoments": "Schedule estimated from the chosen times of day",
+          "horaireParDisponibilites": "Schedule estimated from availability",
+          "horaireDecaleSelonSaison": "The schedule shifts with the season",
+          "fuseauInconnu": "Time zone unknown",
+          "niveauIdentique": "Same level",
+          "niveauVoisin": "Neighbouring level",
+          "niveauEloigne": "Distant level",
+          "niveauInconnu": "Level unknown",
+          "etapeIdentique": "Same stage",
+          "etapeVoisine": "Neighbouring stage",
+          "etapeEloignee": "Distant stage",
+          "ageMemeTranche": "Same age group",
+          "ageTrancheVoisine": "Neighbouring age group",
+          "ageClasseVide": "Class still empty",
+          "ageInconnu": "Age unknown",
+          "placeDerniere": "Last place",
+          "placesLibres": "Places available",
+          "classeVide": "Empty class",
+          "sousLeMinimum": "Class below its minimum size",
+          "langueIdentique": "Same course language",
+          "langueDifferente": "Different course language",
+          "langueInconnue": "Language unknown",
+          "enseignantEnPlace": "Teacher already in place",
+          "enAttenteEnseignant": "Waiting for a teacher",
+          "enseignantDifferentDeLaFratrie": "Different teacher from the siblings'",
+          "memeEnseignantQueLaFratrie": "Same teacher as the siblings",
+          "publicDifferent": "Children and adults are not mixed",
+          "genreIncompatible": "Class reserved for the other gender",
+          "genreClasseARegler": "The class gender is not set yet",
+          "mixiteEnfantsFermee": "Mixed class of children: the setting is off",
+          "classePleine": "Class full",
+          "fratrieMemeClasse": "A brother or sister is already in this class",
+          "trancheAgeTropEloignee": "Ages too far apart",
+          "horaireDeNuit": "Night-time schedule for the student",
+          "chevaucheUneAutreSeance": "Overlaps another of the student's sessions",
+          "autre": "Other criterion",
+          "horaireSansRapport": "Schedule very different from the one requested",
+          "fratrieEnseignantInconnu": "Siblings' teacher unknown"
+        },
+        "notes": {
+          "titre": "Internal notes",
+          "intro": "Read by the management only, erased with the account.",
+          "consigne": "Never any medical information.",
+          "aucune": "No note for this student.",
+          "champ": "New note",
+          "ajouter": "Add the note",
+          "manque": "Write a note of 1 to 2000 characters.",
+          "ajoutee": "The note is added.",
+          "par": "by {nom}",
+          "retirer": "Remove the note",
+          "retirerTitre": "Remove this note?",
+          "retirerPhrase": "The note will no longer appear in the list. It stays in the action log.",
+          "retiree": "The note is removed.",
+          "erreur": "The notes could not be read. Reload the page, then try again.",
+          "erreurPlus": "The rest of the notes could not be read. Try again."
+        }
+      }
+    },
+    "comptes": {
+      "menu": "Correct the account",
+      "gestes": {
+        "k1": {
+          "titre": "Change this student into a guardian",
+          "phrase": "For an adult registered as a student by mistake: they become their family's guardian and their student profile is removed.",
+          "cote": "The next time they sign in, the person sees a guardian's home. They are notified in the app."
+        },
+        "k2": {
+          "titre": "Remove the student profile",
+          "phrase": "The person's account stays; only the student profile is removed. Nothing is deleted: it can be restored.",
+          "cote": "The person keeps their account and no longer has a student profile. They are notified in the app."
+        },
+        "k3": {
+          "titre": "Correct the identity",
+          "phrase": "First name, last name, gender or birth year. The ID number never changes.",
+          "cote": "The person (or their guardians, for a child) is notified in the app. Their ID number does not change."
+        },
+        "k4a": {
+          "titre": "Add a child to this family",
+          "phrase": "Creates the profile of a child aged 6 to 17 in the account holder's family.",
+          "cote": "The guardians are told a child was added to their family."
+        },
+        "k4b": {
+          "titre": "Attach to another family",
+          "phrase": "For a child registered in the wrong family. Past invoices, messages and the original request do not move.",
+          "cote": "The guardians of both families are notified in the app."
+        },
+        "k5": {
+          "titre": "Change the type: child or adult",
+          "phrase": "The price changes on the next invoice; this month's invoice is not recalculated.",
+          "cote": "The person or their guardians are notified in the app. The price changes on the next invoice."
+        }
+      },
+      "champs": {
+        "prenom": "First name",
+        "nom": "Last name",
+        "genre": "Gender",
+        "femme": "Female",
+        "homme": "Male",
+        "inchange": "Gender unchanged",
+        "anneeNaissance": "Birth year",
+        "anneeAide": "Four digits, for example 2016.",
+        "niveau": "Declared level (optional)",
+        "type": "Type",
+        "enfant": "Child",
+        "adulte": "Adult",
+        "preuve": "What you checked",
+        "preuveAide": "Write what you checked, never a document number.",
+        "laisserVide": "Leave blank what does not change.",
+        "rechercher": "Search for a family",
+        "rechercherAide": "A family name or first name, at least two characters.",
+        "aucuneFamille": "No family found.",
+        "familleErreur": "The search could not complete. Nothing was changed.",
+        "choisir": "Choose this family",
+        "choisie": "Chosen family: {nom}"
+      },
+      "etapes": {
+        "continuer": "See what will change",
+        "apercuTitre": "What will change",
+        "apercuChargement": "Working out what will change…",
+        "apercuErreur": "The preview could not be worked out. Nothing was changed. Try again in a moment.",
+        "blocageTitre": "This action is not possible right now",
+        "aucunEffet": "No other effect on classes, invoices or conversations.",
+        "classesQuittees": "Classes left: {n}",
+        "facturesAnnulees": "Upcoming invoices cancelled: {n}",
+        "factureMois": "This month's invoice is not touched.",
+        "coteTitre": "On their side",
+        "motifTitre": "Why this correction?",
+        "motifLibelle": "Reason for the correction",
+        "motifAide": "It stays in the journal, with your name.",
+        "motifManque": "Write a reason of at least 3 characters.",
+        "confirmer": "Confirm the correction",
+        "retour": "Back",
+        "annuler": "Cancel",
+        "fermer": "Close",
+        "faitTitre": "Correction done",
+        "droitManquant": "You do not have the right to make this correction. Ask the super administrator.",
+        "nonConfirme": "The correction is not confirmed. Reload the file to see the real state before trying again.",
+        "seancesQuittees": "Upcoming sessions left: {n}",
+        "pausesAnnulees": "Pauses cancelled: {n}",
+        "facturesFinancees": "Upcoming invoices already funded: {n}"
+      }
     },
     "familles": {
       "titre": "Families",

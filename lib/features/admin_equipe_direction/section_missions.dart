@@ -1,30 +1,24 @@
-// BE-2b (pilote, 17/11/2026) : l'ecran « Equipe », sous Personnes. Cahier :
-// docs/current/BUREAU-EQUIPE/CAHIER-BE-2B-EQUIPE.md.
+// GESTION-ELEVES, V1-E-EQUIPE (regle G3 bis du 29/11/2026 : plus de page morte) :
+// la section « Missions de recrutement » de la page Equipe de la direction.
+// Elle reprend, sans les reecrire, ce que l'ancienne page `/admin/personnes/equipe`
+// etait seule a faire : les personnes qui portent une mission (une ligne par
+// mission accordee, avec « Voir le detail » et « Retirer la mission »), les
+// missions (repliees par defaut, « Archiver »), « Accorder une mission » et
+// « Nouvelle mission ». Les feuilles et le port sont ceux de BE-2b
+// (`feuilles_equipe.dart`, `PortEquipe`) : une mission est le seul droit sur les
+// candidatures des enseignants (CONTRAT-V1 §2.3).
 //
-// Une seule page qui defile : en tete « Inviter une personne » et « Nouvelle
-// mission » ; les personnes qui portent une mission (une ligne par mission
-// accordee, avec son menu « Voir le detail », « Retirer la mission ») ; les
-// missions, repliees par defaut ; les invitations en attente. Trois feuilles
-// pour agir (nouvelle mission, accorder, retirer), plus archiver, inviter,
-// revoquer. Accorder et retirer sont des actions sensibles : on les attend, le
-// bouton dit l'attente ; le serveur decide, l'ecran ne calcule aucun droit.
-//
-// L'ecran lit une capacite, jamais un role : sans port, la page dit que l'equipe
-// n'est pas disponible. Etats de chaque liste : chargement (`Skeleton`), contenu,
-// vide (une phrase qui dit quoi faire), erreur (`EtatSysteme`, « Reessayer »),
-// hors ligne (bandeau de `PageShell`).
+// Accorder, retirer, creer et archiver sont des actions sensibles : attendues,
+// avec la double verification. Hors ligne, aucune commande.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/admin/admin_domaine.dart';
 import '../../core/equipe/modeles_equipe.dart';
 import '../../core/equipe/port_equipe.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/reseau/service_reseau.dart';
-import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -32,67 +26,41 @@ import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/empty_state.dart';
-import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/menu_actions.dart';
-import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
-import '../../core/widgets/status_pill.dart';
-import 'feuilles_equipe.dart';
-import 'libelles_equipe.dart';
+import '../../core/widgets/status_pill.dart' show TonEtat;
+import '../admin_equipe/feuilles_equipe.dart';
+import '../admin_equipe/libelles_equipe.dart';
 
-/// Le ton de la pastille d'une invitation (le mot porte l'etat, jamais la
-/// couleur seule).
-TonEtat tonInvitationAssocie(EtatInvitationAssocie e) => switch (e) {
-  EtatInvitationAssocie.active => TonEtat.accent,
-  EtatInvitationAssocie.utilisee => TonEtat.succes,
-  EtatInvitationAssocie.expiree => TonEtat.avertissement,
-  EtatInvitationAssocie.revoquee => TonEtat.neutre,
-};
+/// La section des missions de recrutement.
+class SectionMissionsRecrutement extends ConsumerStatefulWidget {
+  /// Cree la section ; [horsLigne] retire les commandes.
+  const SectionMissionsRecrutement({this.horsLigne = false, super.key});
 
-/// Le mot de l'etat d'une invitation.
-String libelleEtatInvitationAssocie(EtatInvitationAssocie e) {
-  final r = t.admin.equipe.invitation.etat;
-  return switch (e) {
-    EtatInvitationAssocie.active => r.active,
-    EtatInvitationAssocie.utilisee => r.utilisee,
-    EtatInvitationAssocie.expiree => r.expiree,
-    EtatInvitationAssocie.revoquee => r.revoquee,
-  };
-}
+  /// Vrai : aucune commande (un geste qui ne peut pas aboutir n'est pas rendu).
+  final bool horsLigne;
 
-/// L'ecran « Equipe ».
-class EquipePage extends ConsumerStatefulWidget {
-  /// Cree l'ecran.
-  const EquipePage({super.key});
-
-  /// La cle de la page.
-  static const Key clePage = ValueKey<String>('equipe-page');
-
-  /// La cle de « Inviter une personne ».
-  static const Key cleInviter = ValueKey<String>('equipe-inviter');
-
-  /// La cle de « Nouvelle mission ».
-  static const Key cleNouvelleMission = ValueKey<String>(
-    'equipe-nouvelle-mission',
+  /// La cle de la section.
+  static const Key cle = ValueKey<String>(
+    'equipe-section-missions-recrutement',
   );
-
-  /// La cle du menu des autres commandes.
-  static const Key cleMenuCommandes = ValueKey<String>('equipe-menu-commandes');
 
   /// La cle de « Accorder une mission ».
   static const Key cleAccorder = ValueKey<String>('equipe-accorder');
 
-  /// La cle de la section des missions.
+  /// La cle du menu des autres commandes.
+  static const Key cleMenuCommandes = ValueKey<String>('equipe-menu-commandes');
+
+  /// La cle de la liste des missions, repliee par defaut.
   static const Key cleMissions = ValueKey<String>('equipe-section-missions');
 
   @override
-  ConsumerState<EquipePage> createState() => _EtatEquipe();
+  ConsumerState<SectionMissionsRecrutement> createState() => _EtatMissions();
 }
 
-class _EtatEquipe extends ConsumerState<EquipePage> {
+class _EtatMissions extends ConsumerState<SectionMissionsRecrutement> {
   bool _missionsOuvertes = false;
   String? _message;
 
@@ -114,7 +82,6 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
     ref
       ..invalidate(attributionsProvider)
       ..invalidate(missionsProvider)
-      ..invalidate(invitationsAssocieProvider)
       ..invalidate(personnesMissionProvider);
     setState(() => _message = m);
   }
@@ -129,12 +96,6 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
     t.admin.equipe.feuille.accorder.titre,
     (VoidCallback fermer, ValueChanged<String> fini) =>
         FeuilleAccorderMission(onFini: fini, onAnnuler: fermer),
-  );
-
-  void _inviter() => _ouvrir(
-    t.admin.equipe.feuille.inviter.titre,
-    (VoidCallback fermer, ValueChanged<String> fini) =>
-        FeuilleInviter(onFini: fini, onAnnuler: fermer),
   );
 
   void _retirer(Attribution a) => _ouvrir(
@@ -159,17 +120,6 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
     ),
   );
 
-  void _revoquer(InvitationAssocie i) => _ouvrir(
-    t.admin.equipe.feuille.revoquer.titre,
-    (VoidCallback fermer, ValueChanged<String> fini) => FeuilleAMotif(
-      geste: GesteAMotif.revoquer,
-      cible: i.id,
-      nom: i.courriel,
-      onFini: fini,
-      onAnnuler: fermer,
-    ),
-  );
-
   Future<void> _detail(Attribution a) async {
     await AppBottomSheet.ouvrir<void>(
       context,
@@ -182,60 +132,25 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
   @override
   Widget build(BuildContext context) {
     final e = t.admin.equipe;
-    final PortEquipe? port = ref.watch(portEquipeProvider);
-    final int index = ongletsPersonnes().indexWhere(
-      (({String libelle, String chemin}) o) =>
-          o.chemin == Routes.adminPersonnesEquipe,
-    );
-    return PageShell(
-      key: EquipePage.clePage,
-      titre: e.titre,
-      entete: SousNavigationDomaine(
-        onglets: ongletsPersonnes(),
-        indexActif: index,
-      ),
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
-          child: port == null
-              ? EtatSysteme(
-                  key: const ValueKey<String>('equipe-indisponible'),
-                  nature: NatureEtat.indisponible,
-                  titre: e.indisponibleTitre,
-                  phrase: e.indisponiblePhrase,
-                  dependance: dependanceEquipe,
-                )
-              : _corps(),
-        ),
-      ),
-    );
-  }
-
-  Widget _corps() {
-    final e = t.admin.equipe;
     final AsyncValue<List<Attribution>> attributions = ref.watch(
       attributionsProvider,
     );
     final AsyncValue<List<Mission>> missions = ref.watch(missionsProvider);
-    final AsyncValue<List<InvitationAssocie>> invitations = ref.watch(
-      invitationsAssocieProvider,
-    );
-    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-
+    final bool horsLigne = widget.horsLigne;
     return Column(
+      key: SectionMissionsRecrutement.cle,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // En tete, une seule rangee (mesure du premier nom : 360 x 800, moins de
-        // 300 points) : le geste courant, et un menu pour les deux autres. Hors
-        // ligne, aucune commande : un geste qui ne peut pas aboutir n'est pas
-        // rendu (K-56).
+        SectionHeader(titre: t.ge.equipe.liens.missions),
+        Ecart.vSm,
+        Text(t.ge.equipe.missionsPhrase),
+        Ecart.vMd,
         if (!horsLigne)
           Row(
             children: <Widget>[
               Flexible(
                 child: ActionPrincipale(
-                  key: EquipePage.cleAccorder,
+                  key: SectionMissionsRecrutement.cleAccorder,
                   libelle: e.accorder,
                   niveau: NiveauAction.tertiaire,
                   pleineLargeur: false,
@@ -245,11 +160,10 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
               ),
               Ecart.hSm,
               MenuActions(
-                key: EquipePage.cleMenuCommandes,
+                key: SectionMissionsRecrutement.cleMenuCommandes,
                 points: true,
                 libelle: e.plusActions,
                 actions: <EntreeAction>[
-                  EntreeAction(libelle: e.inviter, onChoix: _inviter),
                   EntreeAction(
                     libelle: e.nouvelleMission,
                     onChoix: _nouvelleMission,
@@ -286,7 +200,7 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
         ),
         Ecart.vXl,
         SectionHeader(
-          key: EquipePage.cleMissions,
+          key: SectionMissionsRecrutement.cleMissions,
           titre: e.missions,
           compteur: missions.value?.where((Mission m) => !m.archivee).length,
           libelleAction: _missionsOuvertes
@@ -309,29 +223,6 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
             construire: (List<Mission> l) => _listeMissions(l, horsLigne),
           ),
         ],
-        Ecart.vXl,
-        SectionHeader(titre: e.invitations),
-        Ecart.vMd,
-        BlocAsynchrone<List<InvitationAssocie>>(
-          valeur: invitations,
-          squelette: const Skeleton.texte(lignes: 2),
-          onReessayer: () => ref.invalidate(invitationsAssocieProvider),
-          estVide: (List<InvitationAssocie> l) => l
-              .where(
-                (InvitationAssocie i) => i.etat == EtatInvitationAssocie.active,
-              )
-              .isEmpty,
-          vide: EmptyState(message: e.aucuneInvitation, icone: AppIcons.profil),
-          construire: (List<InvitationAssocie> l) => _listeInvitations(
-            l
-                .where(
-                  (InvitationAssocie i) =>
-                      i.etat == EtatInvitationAssocie.active,
-                )
-                .toList(),
-            horsLigne,
-          ),
-        ),
       ],
     );
   }
@@ -398,40 +289,4 @@ class _EtatEquipe extends ConsumerState<EquipePage> {
         ),
     ],
   );
-
-  Widget _listeInvitations(List<InvitationAssocie> l, bool horsLigne) =>
-      CarteLignes(
-        lignes: <Widget>[
-          for (final InvitationAssocie i in l)
-            SettingRow(
-              key: ValueKey<String>('equipe-invitation-${i.id}'),
-              title: i.nom == null || i.nom!.isEmpty
-                  ? i.courriel
-                  : '${i.nom} · ${i.courriel}',
-              description: <String>[
-                libelleEtatInvitationAssocie(i.etat),
-                t.admin.equipe.invitation.code(code: i.code),
-                t.admin.equipe.invitation.expire(date: _date(i.expireLe)),
-              ].join(' · '),
-              controle: horsLigne
-                  ? null
-                  : MenuActions(
-                      points: true,
-                      libelle: t.admin.equipe.menu.plus(nom: i.courriel),
-                      actions: <EntreeAction>[
-                        EntreeAction(
-                          libelle: t.admin.equipe.menu.revoquer,
-                          destructif: true,
-                          onChoix: () => _revoquer(i),
-                        ),
-                      ],
-                    ),
-            ),
-        ],
-      );
-
-  String _date(DateTime d) {
-    final DateTime l = d.toLocal();
-    return '${l.day.toString().padLeft(2, '0')}/${l.month.toString().padLeft(2, '0')}/${l.year}';
-  }
 }

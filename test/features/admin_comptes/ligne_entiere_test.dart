@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_candidature/references_dossiers.dart';
 import 'package:rewayah_academy/features/admin_comptes/apercu_compte.dart';
@@ -66,6 +67,7 @@ CompteAdmin _compte(
 );
 
 const String _dossier = '/dossier';
+const String _fiche = '/fiche-eleve';
 const String _demandes = '/admin/personnes/demandes';
 
 Future<List<String>> _monter(
@@ -98,6 +100,10 @@ Future<List<String>> _monter(
           builder: (BuildContext _, GoRouterState e) => temoin(_dossier, e),
         ),
         GoRoute(
+          path: Routes.adminPersonnesEleve,
+          builder: (BuildContext _, GoRouterState e) => temoin(_fiche, e),
+        ),
+        GoRoute(
           path: _demandes,
           builder: (BuildContext _, GoRouterState e) => temoin(_demandes, e),
         ),
@@ -127,7 +133,7 @@ void main() {
   ) async {
     final List<String> ouverts = await _monter(
       tester,
-      vue: 'eleves',
+      vue: 'familles',
       comptes: <CompteAdmin>[
         _compte('a', 'Amina', role: AppRole.teacher, admission: true),
       ],

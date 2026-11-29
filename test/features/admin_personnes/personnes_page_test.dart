@@ -253,6 +253,12 @@ Future<void> _monter(
       depart: adresse,
       routes: <RouteBase>[
         GoRoute(
+          path: Routes.adminPersonnesEleve,
+          builder: (BuildContext _, GoRouterState e) => Scaffold(
+            body: Text('dossier-eleve-${e.pathParameters['eleveId']}'),
+          ),
+        ),
+        GoRoute(
           path: Routes.adminPersonnes,
           builder: (BuildContext contexte, GoRouterState e) {
             _routeur = GoRouter.of(contexte);
@@ -472,9 +478,11 @@ void main() {
     );
     await tester.tap(find.text('Amina Essai').first);
     await tester.pumpAndSettle();
-    expect(find.byKey(cleApercuCompte), findsOneWidget);
+    // G3 bis : l'eleve n'a plus de feuille d'apercu.
+    expect(find.byKey(cleApercuCompte), findsNothing);
     expect(find.byKey(PersonnesPage.cleApercu), findsNothing);
-    await tester.tapAt(const Offset(10, 10));
+    expect(find.textContaining('dossier-eleve-'), findsOneWidget);
+    _routeur.go('/admin/personnes?onglet=eleves');
     await tester.pumpAndSettle();
 
     _routeur.go('/admin/personnes?onglet=enseignants');

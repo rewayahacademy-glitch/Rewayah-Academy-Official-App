@@ -82,8 +82,8 @@ const String cibleFamilles = RoutesGestionEleves.familles;
 /// Voir [cibleEleves].
 const String cibleEquipe = Routes.adminPersonnes;
 
-/// La page de l'equipe de la direction (missions, invitations d'associes).
-const String cibleEquipeDirection = Routes.adminPersonnesEquipe;
+/// La page de l'equipe de la direction (collaborateurs, capacites, alertes).
+const String cibleEquipeDirection = RoutesGestionEleves.equipe;
 
 /// Ce qu'un domaine porte pour se rendre dans la sidebar et le routeur.
 extension AdminDomaineX on AdminDomaine {
@@ -207,7 +207,6 @@ AdminDomaine? domaineAffiche(AdminDomaine? domaine, String? chemin) {
     if (chemin == Routes.adminPersonnes ||
         sous(Routes.adminPersonnesCandidatures) ||
         sous(Routes.adminPersonnesEnseignants) ||
-        sous(Routes.adminPersonnesEquipe) ||
         sous(Routes.adminPersonnesDossiers)) {
       return AdminDomaine.equipe;
     }
@@ -258,7 +257,13 @@ Map<AdminDomaine, List<SousLien>> sousLiensDeLAssocie(
           ),
         ]
       else if (tous[d] != null)
-        d: tous[d]!,
+        d: <SousLien>[
+          for (final SousLien l in tous[d]!)
+            // Contacts masques : seulement avec sa capacite.
+            if (l.chemin != RoutesGestionEleves.contactsMasques ||
+                capacites.a(CapaciteDirection.messagesSignalementsContact))
+              l,
+        ],
   };
 }
 
@@ -485,9 +490,6 @@ ongletsPersonnes() => <({String libelle, String chemin})>[
     libelle: t.recrutement.invitations.onglet,
     chemin: Routes.adminPersonnesInvitations,
   ),
-  // BE-2b (17/11/2026) : l'equipe (missions, invitations d'associes), avant
-  // les admissions, qui restent les dernieres.
-  (libelle: t.admin.equipe.titre, chemin: Routes.adminPersonnesEquipe),
   // Admission, lot C : les demandes d'admission, en dernier pour ne pas
   // decaler les index des autres onglets.
   // NAV-SOUS-LIENS (point 3) : « Demandes » seul se confondait avec les
@@ -669,6 +671,10 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
     ],
     AdminDomaine.equipe: <SousLien>[
       (libelle: t.ge.barre.equipeDirection, chemin: cibleEquipeDirection),
+      (
+        libelle: t.ge.antifuite.titre,
+        chemin: RoutesGestionEleves.contactsMasques,
+      ),
       (
         libelle: t.admin.candidatures.titre,
         chemin: Routes.adminPersonnesCandidatures,
