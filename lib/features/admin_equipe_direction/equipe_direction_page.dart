@@ -1,0 +1,378 @@
+// GESTION-ELEVES, V1-E-EQUIPE : la page « Equipe de la direction » (contrat
+// §3.5, §4.4). Les collaborateurs qui aident le super administrateur : une
+// ligne par personne (capacites, dossiers), les invitations en cours, et le
+// reglage de qui recoit quelle alerte (C8). Cliquer une personne ouvre sa page,
+// ou se decident ses capacites une par une, par rubrique.
+//
+// L'ecran lit une capacite, jamais un role : `equipe.voir` ouvre la page,
+// `equipe.inviter` montre « Inviter un collaborateur », `equipe.notifications`
+// rend les alertes reglables. Une commande que la personne ne peut pas
+// utiliser n'est pas rendue. Sur ordinateur : deux colonnes bornees (les
+// collaborateurs a gauche, les alertes a droite), jamais une carte de
+// telephone etiree. Etats : chargement (`Skeleton`), contenu, vide, erreur
+// (« Reessayer »), hors ligne (bandeau de `PageShell`).
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/gestion_eleves/modeles_equipe_direction.dart';
+import '../../core/gestion_eleves/port_equipe_direction.dart';
+import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
+import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/bandeau_attention.dart';
+import '../../core/widgets/bloc_asynchrone.dart';
+import '../../core/widgets/carte_lignes.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/menu_actions.dart';
+import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/section_header.dart';
+import '../../core/widgets/setting_row.dart';
+import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart' show TonEtat;
+import '../admin_equipe/feuilles_equipe.dart' show FeuilleAMotif, GesteAMotif;
+import 'feuilles_equipe_direction.dart';
+import 'libelles_equipe_direction.dart';
+
+/// La page « Equipe de la direction ».
+class EquipeDirectionPage extends ConsumerStatefulWidget {
+  /// Cree la page.
+  const EquipeDirectionPage({super.key});
+
+  /// La cle de la page.
+  static const Key clePage = ValueKey<String>('equipe-direction-page');
+
+  /// La cle de « Inviter un collaborateur ».
+  static const Key cleInviter = ValueKey<String>('equipe-direction-inviter');
+
+  /// La cle de la section des collaborateurs.
+  static const Key cleCollaborateurs = ValueKey<String>(
+    'equipe-direction-collaborateurs',
+  );
+
+  /// La cle de la section des alertes.
+  static const Key cleAlertes = ValueKey<String>('equipe-direction-alertes');
+
+  /// La largeur a partir de laquelle la page prend deux colonnes.
+  static const double largeurDeuxColonnes = 900;
+
+  @override
+  ConsumerState<EquipeDirectionPage> createState() => _EtatEquipeDirection();
+}
+
+class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
+  String? _message;
+
+  Future<void> _ouvrir(
+    String titre,
+    Widget Function(VoidCallback fermer, ValueChanged<String> fini) corps,
+  ) async {
+    final String? m = await AppBottomSheet.ouvrir<String>(
+      context,
+      titre: titre,
+      constructeur: (BuildContext contexte) => corps(
+        () => Navigator.of(contexte).pop(),
+        (String m) => Navigator.of(contexte).pop(m),
+      ),
+    );
+    if (m == null || !mounted) return;
+    // Dans tous les cas la lecture est relue : un geste dont la reponse s'est
+    // perdue doit s'y voir (D5 : « non confirme », pas « non envoye »).
+    ref
+      ..invalidate(equipeDirectionProvider)
+      ..invalidate(routageNotificationsProvider);
+    setState(() => _message = m);
+  }
+
+  void _inviter() => _ouvrir(
+    t.ge.equipe.invitation.titre,
+    (VoidCallback fermer, ValueChanged<String> fini) =>
+        FeuilleInviterCollaborateur(onFini: fini, onAnnuler: fermer),
+  );
+
+  void _revoquer(InvitationCollaborateur i) => _ouvrir(
+    t.admin.equipe.feuille.revoquer.titre,
+    (VoidCallback fermer, ValueChanged<String> fini) => FeuilleAMotif(
+      geste: GesteAMotif.revoquer,
+      cible: i.id,
+      nom: i.courriel,
+      onFini: fini,
+      onAnnuler: fermer,
+    ),
+  );
+
+  void _regler(RoutageNotification r) => _ouvrir(
+    t.ge.equipe.alertes.feuille.titre,
+    (VoidCallback fermer, ValueChanged<String> fini) =>
+        FeuilleRoutage(routage: r, onFini: fini, onAnnuler: fermer),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final AsyncValue<CapacitesEquipe> capacites = ref.watch(
+      capacitesEquipeProvider,
+    );
+    return PageShell(
+      key: EquipeDirectionPage.clePage,
+      titre: t.ge.equipe.titre,
+      sousTitre: t.ge.equipe.sousTitre,
+      listeBureau: true,
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: BlocAsynchrone<CapacitesEquipe>(
+          valeur: capacites,
+          squelette: const Skeleton.texte(lignes: 4),
+          onReessayer: () => ref.invalidate(capacitesEquipeProvider),
+          construire: (CapacitesEquipe c) => c.a('equipe.voir')
+              ? _contenu(c)
+              : EtatSysteme(
+                  key: const ValueKey<String>('equipe-direction-droits'),
+                  nature: NatureEtat.indisponible,
+                  titre: t.ge.equipe.droits.titre,
+                  phrase: t.ge.equipe.droits.phrase,
+                  libelleAction: t.commun.retour,
+                  onAction: () => context.go(Routes.admin),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _contenu(CapacitesEquipe c) {
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints contraintes) {
+        final bool large =
+            contraintes.maxWidth >= EquipeDirectionPage.largeurDeuxColonnes;
+        final Widget gauche = _colonneEquipe(c, horsLigne);
+        final Widget droite = _colonneAlertes(c, horsLigne);
+        if (!large) {
+          return ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppPage.largeurLecture),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[gauche, Ecart.vXl, droite],
+            ),
+          );
+        }
+        return ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1200),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(flex: 3, child: gauche),
+              Ecart.hXl,
+              Expanded(flex: 2, child: droite),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _colonneEquipe(CapacitesEquipe c, bool horsLigne) {
+    final AsyncValue<EquipeDirection> equipe = ref.watch(
+      equipeDirectionProvider,
+    );
+    return Column(
+      key: EquipeDirectionPage.cleCollaborateurs,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // Hors ligne, aucune commande : un geste qui ne peut pas aboutir n'est
+        // pas rendu (K-56).
+        if (c.a('equipe.inviter') && !horsLigne)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              key: EquipeDirectionPage.cleInviter,
+              libelle: t.ge.equipe.inviter,
+              pleineLargeur: false,
+              compacte: true,
+              onPress: _inviter,
+            ),
+          ),
+        if (_message != null) ...<Widget>[
+          Ecart.vLg,
+          BandeauAttention(
+            key: const ValueKey<String>('equipe-direction-message'),
+            titre: _message!,
+            message: '',
+            ton: TonEtat.succes,
+          ),
+        ],
+        Ecart.vLg,
+        SectionHeader(
+          titre: t.ge.equipe.collaborateurs.titre,
+          compteur: equipe.value?.collaborateurs.length,
+        ),
+        Ecart.vMd,
+        BlocAsynchrone<EquipeDirection>(
+          valeur: equipe,
+          squelette: const Skeleton.texte(lignes: 3),
+          onReessayer: () => ref.invalidate(equipeDirectionProvider),
+          construire: (EquipeDirection e) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (e.collaborateurs.isEmpty)
+                EmptyState(
+                  message: t.ge.equipe.collaborateurs.videTitre,
+                  invitation: t.ge.equipe.collaborateurs.videPhrase,
+                  icone: AppIcons.profil,
+                )
+              else
+                _listeCollaborateurs(e.collaborateurs),
+              Ecart.vXl,
+              SectionHeader(
+                titre: t.ge.equipe.invitations.titre,
+                compteur: e.invitations.length,
+              ),
+              Ecart.vMd,
+              if (e.invitations.isEmpty)
+                EmptyState(
+                  message: t.ge.equipe.invitations.aucune,
+                  icone: AppIcons.profil,
+                )
+              else
+                _listeInvitations(e.invitations, c, horsLigne),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _listeCollaborateurs(List<LigneCollaborateur> l) {
+    final r = t.ge.equipe.collaborateurs;
+    return CarteLignes(
+      lignes: <Widget>[
+        for (final LigneCollaborateur p in l)
+          SettingRow(
+            key: ValueKey<String>('equipe-collaborateur-${p.id}'),
+            title: nomAffiche(p),
+            description: <String>[
+              libelleRoleCollaborateur(p.role),
+              r.capacites(n: p.capacites),
+              r.dossiers(n: p.dossiers),
+              if (p.missions > 0) r.missions(n: p.missions),
+              if (p.compte.isNotEmpty && p.compte != 'active') r.compteInactif,
+              if (p.depuisLe != null) r.depuis(date: dateCourte(p.depuisLe!)),
+            ].join(' · '),
+            lien: true,
+            onPress: () =>
+                context.go(RoutesGestionEleves.collaborateurDe(p.id)),
+          ),
+      ],
+    );
+  }
+
+  Widget _listeInvitations(
+    List<InvitationCollaborateur> l,
+    CapacitesEquipe c,
+    bool horsLigne,
+  ) {
+    final r = t.ge.equipe.invitations;
+    return CarteLignes(
+      lignes: <Widget>[
+        for (final InvitationCollaborateur i in l)
+          SettingRow(
+            key: ValueKey<String>('equipe-invitation-${i.id}'),
+            title: i.nom.isEmpty ? i.courriel : '${i.nom} · ${i.courriel}',
+            description: <String>[
+              if (i.expireLe != null) r.expire(date: dateCourte(i.expireLe!)),
+              r.capacitesPrevues(n: i.capacitesPrevues.length),
+            ].join(' · '),
+            controle: horsLigne || !c.a('equipe.inviter')
+                ? null
+                : MenuActions(
+                    points: true,
+                    libelle: r.menu(nom: i.nom.isEmpty ? i.courriel : i.nom),
+                    actions: <EntreeAction>[
+                      EntreeAction(
+                        libelle: r.revoquer,
+                        destructif: true,
+                        onChoix: () => _revoquer(i),
+                      ),
+                    ],
+                  ),
+          ),
+      ],
+    );
+  }
+
+  String _phraseAlerte(RoutageNotification n) => <String>[
+    libelleModeRoutage(n.mode),
+    n.copieSuperAdmin
+        ? t.ge.equipe.alertes.copie
+        : t.ge.equipe.alertes.sansCopie,
+  ].join(' · ');
+
+  Widget _colonneAlertes(CapacitesEquipe c, bool horsLigne) {
+    final AsyncValue<List<RoutageNotification>> routage = ref.watch(
+      routageNotificationsProvider,
+    );
+    final r = t.ge.equipe.alertes;
+    final bool reglable = c.a('equipe.notifications') && !horsLigne;
+    return Column(
+      key: EquipeDirectionPage.cleAlertes,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SectionHeader(titre: r.titre),
+        Ecart.vSm,
+        Text(r.phrase),
+        Ecart.vSm,
+        Text(r.note, style: Theme.of(context).textTheme.bodySmall),
+        Ecart.vMd,
+        if (c.a('equipe.notifications'))
+          BlocAsynchrone<List<RoutageNotification>>(
+            valeur: routage,
+            squelette: const Skeleton.texte(lignes: 3),
+            onReessayer: () => ref.invalidate(routageNotificationsProvider),
+            estVide: (List<RoutageNotification> l) => l.isEmpty,
+            vide: EmptyState(message: r.aucune, icone: AppIcons.dossiers),
+            construire: (List<RoutageNotification> l) => CarteLignes(
+              lignes: <Widget>[
+                for (final RoutageNotification n in l)
+                  if (reglable)
+                    SettingRow(
+                      key: ValueKey<String>('equipe-alerte-${n.evenement}'),
+                      title: libelleEvenement(n.evenement),
+                      description: _phraseAlerte(n),
+                      lien: true,
+                      libelleSemantique: r.modifier,
+                      onPress: () => _regler(n),
+                    )
+                  else
+                    SettingRow(
+                      key: ValueKey<String>('equipe-alerte-${n.evenement}'),
+                      title: libelleEvenement(n.evenement),
+                      description: _phraseAlerte(n),
+                    ),
+              ],
+            ),
+          )
+        else
+          // Sans `equipe.notifications`, la personne ne lit pas le reglage :
+          // la phrase le dit, aucune ligne n'est devinee.
+          Text(r.reserve),
+        Ecart.vXl,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LienFleche(
+            key: const ValueKey<String>('equipe-direction-missions'),
+            libelle: t.ge.equipe.liens.missions,
+            onPress: () => context.go(Routes.adminPersonnesEquipe),
+          ),
+        ),
+      ],
+    );
+  }
+}
