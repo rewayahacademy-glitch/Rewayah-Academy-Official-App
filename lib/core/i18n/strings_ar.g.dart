@@ -2754,6 +2754,7 @@ class _Traductions$nomsDoubles$ar extends Traductions$nomsDoubles$fr {
 	@override String get lienFrereSoeur => 'أخ أو أخت';
 	@override String nomAChoisir({required Object prenom}) => 'اختر اسم عائلة ⁨${prenom}⁩.';
 	@override String lienAChoisir({required Object prenom}) => 'اختر صلتك بـ ⁨${prenom}⁩.';
+	@override late final _Traductions$nomsDoubles$verif$ar verif = _Traductions$nomsDoubles$verif$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -14788,6 +14789,13 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get mixite_enfants_fermee => 'هذه الحلقة المختلطة للأطفال غير مسموحة: فعّلوا الحلقات المختلطة في الإعدادات، أو اختاروا حلقة أخرى.';
 	@override String get demande_deja_traitee => 'تمت معالجة هذا الطلب بالفعل: أعيدوا تحميل القائمة لرؤية حالته.';
 	@override String get non_branche => 'التعيين المباشر من العائلة غير موصول بالخادم بعد: يبقى المفتاح مطفأً.';
+	@override String get nom_parametre_invalide => 'الاسم الأول واسم العائلة إلزاميان: املؤوا الحقلين ثم أعيدوا المحاولة.';
+	@override String get nom_introuvable => 'هذا الشخص لم يعد موجودًا أو لم يعد نشطًا: أعيدوا فتح قائمة الأسماء التي تحتاج إلى مراجعة.';
+	@override String get nom_etat_incompatible => 'لا يُصحَّح هنا إلا اسم طالب أو صاحب حساب: افتحوا ملفه لرؤية حالته.';
+	@override String get nom_rien_a_changer => 'الاسم هو نفسه: اختاروا «تأكيد الاسم».';
+	@override String get nom_motif_requis => 'اكتبوا سببًا من 3 إلى 500 حرف ثم أعيدوا المحاولة.';
+	@override String get nom_cle_deja_utilisee => 'استُعمل هذا التصحيح من قبل في أمر آخر: أغلقوا الورقة وأعيدوا فتح الملف ثم ابدؤوا من جديد.';
+	@override String get nom_doublon_probable => 'يوجد شخص يحمل هذا الاسم. تحققوا من أنه ليس مكررًا ثم أعيدوا المحاولة باسم آخر.';
 }
 
 // Path: ge.barre
@@ -14990,6 +14998,22 @@ class _Traductions$ge$personnes$ar extends Traductions$ge$personnes$fr {
 	@override String get reessayer => 'أعد المحاولة';
 	@override String ouvrirPersonne({required Object nom}) => 'فتح ⁨${nom}⁩';
 	@override String ageAnnee({required Object annee}) => 'مولود سنة ⁨${annee}⁩';
+}
+
+// Path: nomsDoubles.verif
+class _Traductions$nomsDoubles$verif$ar extends Traductions$nomsDoubles$verif$fr {
+	_Traductions$nomsDoubles$verif$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pastille => 'اسم يحتاج إلى مراجعة';
+	@override String get filtre => 'أسماء تحتاج إلى مراجعة';
+	@override late final _Traductions$nomsDoubles$verif$motif$ar motif = _Traductions$nomsDoubles$verif$motif$ar._(_root);
+	@override late final _Traductions$nomsDoubles$verif$role$ar role = _Traductions$nomsDoubles$verif$role$ar._(_root);
+	@override late final _Traductions$nomsDoubles$verif$vue$ar vue = _Traductions$nomsDoubles$verif$vue$ar._(_root);
+	@override late final _Traductions$nomsDoubles$verif$dossier$ar dossier = _Traductions$nomsDoubles$verif$dossier$ar._(_root);
+	@override late final _Traductions$nomsDoubles$verif$lien$ar lien = _Traductions$nomsDoubles$verif$lien$ar._(_root);
 }
 
 // Path: commun.etats.recharge1
@@ -27944,6 +27968,81 @@ class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	@override String get introuvable => 'هذه العائلة غير موجودة أو لم تعد ظاهرة.';
 	@override String get erreur => 'تعذرت قراءة العائلة. أعد المحاولة.';
 	@override String get retour => 'العودة إلى العائلات';
+}
+
+// Path: nomsDoubles.verif.motif
+class _Traductions$nomsDoubles$verif$motif$ar extends Traductions$nomsDoubles$verif$motif$fr {
+	_Traductions$nomsDoubles$verif$motif$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get motRepeteDansNom => 'الكلمة نفسها مكتوبة مرتين في اسم العائلة.';
+	@override String get nomDansPrenom => 'اسم العائلة مكتوب أصلًا في الاسم الأول.';
+	@override String get motRepeteDansPrenom => 'الكلمة نفسها مكتوبة مرتين في الاسم الأول.';
+	@override String get nomSuppose => 'أُخذ اسم عائلة الطفل من صاحب الحساب دون أن تؤكده العائلة.';
+	@override String get autre => 'هذا الاسم يحتاج إلى نظر من الإدارة.';
+}
+
+// Path: nomsDoubles.verif.role
+class _Traductions$nomsDoubles$verif$role$ar extends Traductions$nomsDoubles$verif$role$fr {
+	_Traductions$nomsDoubles$verif$role$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get student => 'طالب';
+	@override String get guardian => 'صاحب الحساب';
+}
+
+// Path: nomsDoubles.verif.vue
+class _Traductions$nomsDoubles$verif$vue$ar extends Traductions$nomsDoubles$verif$vue$fr {
+	_Traductions$nomsDoubles$verif$vue$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'أسماء تحتاج إلى مراجعة';
+	@override String get intro => 'في هذه الأسماء كلمة مكررة أو لم تؤكدها العائلة. افتحوا الملف ثم أكدوا الاسم أو صححوه: لا يُصحَّح شيء من تلقاء نفسه.';
+	@override String get vide => 'لا اسم يحتاج إلى مراجعة.';
+	@override String get videDetail => 'روجعت كل الأسماء. ستظهر هنا الأسماء القادمة.';
+	@override String get erreur => 'تعذّرت قراءة قائمة الأسماء التي تحتاج إلى مراجعة. أعيدوا المحاولة.';
+	@override String get colPersonne => 'الشخص';
+	@override String get colRole => 'الصفة';
+	@override String get colMotif => 'السبب';
+	@override String get identiteMasquee => 'الهوية مخفية';
+}
+
+// Path: nomsDoubles.verif.dossier
+class _Traductions$nomsDoubles$verif$dossier$ar extends Traductions$nomsDoubles$verif$dossier$fr {
+	_Traductions$nomsDoubles$verif$dossier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'اسم يحتاج إلى مراجعة';
+	@override String get corriger => 'تصحيح الاسم';
+	@override String get confirmer => 'تأكيد الاسم';
+	@override String get titreFeuille => 'تصحيح الاسم';
+	@override String get phrase => 'تحققوا من الكتابة مع العائلة. أبقوا الاسم كما هو لتأكيده، أو غيّروه. لا يُصحَّح شيء دون سبب منكم.';
+	@override String get prenom => 'الاسم الأول';
+	@override String get nom => 'اسم العائلة';
+	@override String confirme({required Object nom}) => 'تم تأكيد الاسم: ⁨${nom}⁩.';
+	@override String corrige({required Object nom}) => 'تم تصحيح الاسم: ⁨${nom}⁩.';
+}
+
+// Path: nomsDoubles.verif.lien
+class _Traductions$nomsDoubles$verif$lien$ar extends Traductions$nomsDoubles$verif$lien$fr {
+	_Traductions$nomsDoubles$verif$lien$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object lien}) => 'الصلة بصاحب الحساب: ⁨${lien}⁩';
+	@override String get parent => 'والد أو والدة';
+	@override String get grandParent => 'جد أو جدة';
+	@override String get oncleTante => 'عم أو عمة أو خال أو خالة';
+	@override String get frereSoeur => 'أخ أو أخت';
 }
 
 // Path: classe.entree.demo.roles
@@ -49679,6 +49778,13 @@ extension on TraductionsAr {
 			'ge.codes.mixite_enfants_fermee' => 'هذه الحلقة المختلطة للأطفال غير مسموحة: فعّلوا الحلقات المختلطة في الإعدادات، أو اختاروا حلقة أخرى.',
 			'ge.codes.demande_deja_traitee' => 'تمت معالجة هذا الطلب بالفعل: أعيدوا تحميل القائمة لرؤية حالته.',
 			'ge.codes.non_branche' => 'التعيين المباشر من العائلة غير موصول بالخادم بعد: يبقى المفتاح مطفأً.',
+			'ge.codes.nom_parametre_invalide' => 'الاسم الأول واسم العائلة إلزاميان: املؤوا الحقلين ثم أعيدوا المحاولة.',
+			'ge.codes.nom_introuvable' => 'هذا الشخص لم يعد موجودًا أو لم يعد نشطًا: أعيدوا فتح قائمة الأسماء التي تحتاج إلى مراجعة.',
+			'ge.codes.nom_etat_incompatible' => 'لا يُصحَّح هنا إلا اسم طالب أو صاحب حساب: افتحوا ملفه لرؤية حالته.',
+			'ge.codes.nom_rien_a_changer' => 'الاسم هو نفسه: اختاروا «تأكيد الاسم».',
+			'ge.codes.nom_motif_requis' => 'اكتبوا سببًا من 3 إلى 500 حرف ثم أعيدوا المحاولة.',
+			'ge.codes.nom_cle_deja_utilisee' => 'استُعمل هذا التصحيح من قبل في أمر آخر: أغلقوا الورقة وأعيدوا فتح الملف ثم ابدؤوا من جديد.',
+			'ge.codes.nom_doublon_probable' => 'يوجد شخص يحمل هذا الاسم. تحققوا من أنه ليس مكررًا ثم أعيدوا المحاولة باسم آخر.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
 			'ge.barre.interrompues' => 'تسجيلات متوقفة',
@@ -50114,6 +50220,8 @@ extension on TraductionsAr {
 			'ge.comptes.champs.anneeNaissance' => 'سنة الميلاد',
 			'ge.comptes.champs.anneeAide' => 'أربعة أرقام، مثل 2016.',
 			'ge.comptes.champs.niveau' => 'المستوى المصرَّح به (اختياري)',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.type' => 'النوع',
 			'ge.comptes.champs.enfant' => 'طفل',
 			'ge.comptes.champs.adulte' => 'بالغ',
@@ -50121,8 +50229,6 @@ extension on TraductionsAr {
 			'ge.comptes.champs.preuveAide' => 'اكتبوا ما تحقّقتم منه، وليس رقم وثيقة.',
 			'ge.comptes.champs.laisserVide' => 'اتركوا فارغًا ما لا يتغيّر.',
 			'ge.comptes.champs.rechercher' => 'البحث عن عائلة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.rechercherAide' => 'اسم عائلة أو اسم أول، حرفان على الأقل.',
 			'ge.comptes.champs.aucuneFamille' => 'لم تُعثر على عائلة.',
 			'ge.comptes.champs.familleErreur' => 'تعذّر إتمام البحث. لم يتغيّر شيء.',
@@ -50266,6 +50372,38 @@ extension on TraductionsAr {
 			'nomsDoubles.lienFrereSoeur' => 'أخ أو أخت',
 			'nomsDoubles.nomAChoisir' => ({required Object prenom}) => 'اختر اسم عائلة ⁨${prenom}⁩.',
 			'nomsDoubles.lienAChoisir' => ({required Object prenom}) => 'اختر صلتك بـ ⁨${prenom}⁩.',
+			'nomsDoubles.verif.pastille' => 'اسم يحتاج إلى مراجعة',
+			'nomsDoubles.verif.filtre' => 'أسماء تحتاج إلى مراجعة',
+			'nomsDoubles.verif.motif.motRepeteDansNom' => 'الكلمة نفسها مكتوبة مرتين في اسم العائلة.',
+			'nomsDoubles.verif.motif.nomDansPrenom' => 'اسم العائلة مكتوب أصلًا في الاسم الأول.',
+			'nomsDoubles.verif.motif.motRepeteDansPrenom' => 'الكلمة نفسها مكتوبة مرتين في الاسم الأول.',
+			'nomsDoubles.verif.motif.nomSuppose' => 'أُخذ اسم عائلة الطفل من صاحب الحساب دون أن تؤكده العائلة.',
+			'nomsDoubles.verif.motif.autre' => 'هذا الاسم يحتاج إلى نظر من الإدارة.',
+			'nomsDoubles.verif.role.student' => 'طالب',
+			'nomsDoubles.verif.role.guardian' => 'صاحب الحساب',
+			'nomsDoubles.verif.vue.titre' => 'أسماء تحتاج إلى مراجعة',
+			'nomsDoubles.verif.vue.intro' => 'في هذه الأسماء كلمة مكررة أو لم تؤكدها العائلة. افتحوا الملف ثم أكدوا الاسم أو صححوه: لا يُصحَّح شيء من تلقاء نفسه.',
+			'nomsDoubles.verif.vue.vide' => 'لا اسم يحتاج إلى مراجعة.',
+			'nomsDoubles.verif.vue.videDetail' => 'روجعت كل الأسماء. ستظهر هنا الأسماء القادمة.',
+			'nomsDoubles.verif.vue.erreur' => 'تعذّرت قراءة قائمة الأسماء التي تحتاج إلى مراجعة. أعيدوا المحاولة.',
+			'nomsDoubles.verif.vue.colPersonne' => 'الشخص',
+			'nomsDoubles.verif.vue.colRole' => 'الصفة',
+			'nomsDoubles.verif.vue.colMotif' => 'السبب',
+			'nomsDoubles.verif.vue.identiteMasquee' => 'الهوية مخفية',
+			'nomsDoubles.verif.dossier.titre' => 'اسم يحتاج إلى مراجعة',
+			'nomsDoubles.verif.dossier.corriger' => 'تصحيح الاسم',
+			'nomsDoubles.verif.dossier.confirmer' => 'تأكيد الاسم',
+			'nomsDoubles.verif.dossier.titreFeuille' => 'تصحيح الاسم',
+			'nomsDoubles.verif.dossier.phrase' => 'تحققوا من الكتابة مع العائلة. أبقوا الاسم كما هو لتأكيده، أو غيّروه. لا يُصحَّح شيء دون سبب منكم.',
+			'nomsDoubles.verif.dossier.prenom' => 'الاسم الأول',
+			'nomsDoubles.verif.dossier.nom' => 'اسم العائلة',
+			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'تم تأكيد الاسم: ⁨${nom}⁩.',
+			'nomsDoubles.verif.dossier.corrige' => ({required Object nom}) => 'تم تصحيح الاسم: ⁨${nom}⁩.',
+			'nomsDoubles.verif.lien.titre' => ({required Object lien}) => 'الصلة بصاحب الحساب: ⁨${lien}⁩',
+			'nomsDoubles.verif.lien.parent' => 'والد أو والدة',
+			'nomsDoubles.verif.lien.grandParent' => 'جد أو جدة',
+			'nomsDoubles.verif.lien.oncleTante' => 'عم أو عمة أو خال أو خالة',
+			'nomsDoubles.verif.lien.frereSoeur' => 'أخ أو أخت',
 			_ => null,
 		};
 	}
