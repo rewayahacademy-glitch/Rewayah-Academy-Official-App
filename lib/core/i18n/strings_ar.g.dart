@@ -28633,7 +28633,7 @@ class _Traductions$admin$equipe$feuille$inviter$ar extends Traductions$admin$equ
 
 	// Translations
 	@override String get titre => 'دعوة شخص';
-	@override String get consequence => 'يتلقى الشخص رمزًا لإنشاء حساب الشريك. لا يرى شيئًا حتى تُمنح له مهمة.';
+	@override String get consequence => 'يتلقى الشخص بريدًا إلكترونيًا يحمل رمزًا لإنشاء حساب الشريك. لا يرى شيئًا حتى تُمنح له مهمة.';
 	@override String get courriel => 'البريد الإلكتروني';
 	@override String get courrielManquant => 'اكتبوا البريد الإلكتروني.';
 	@override String get nom => 'الاسم (اختياري)';
@@ -37898,7 +37898,7 @@ extension on TraductionsAr {
 			'admin.equipe.feuille.archiver.archiver' => 'أرشفة',
 			'admin.equipe.feuille.archiver.archivee' => 'أُرشفت المهمة.',
 			'admin.equipe.feuille.inviter.titre' => 'دعوة شخص',
-			'admin.equipe.feuille.inviter.consequence' => 'يتلقى الشخص رمزًا لإنشاء حساب الشريك. لا يرى شيئًا حتى تُمنح له مهمة.',
+			'admin.equipe.feuille.inviter.consequence' => 'يتلقى الشخص بريدًا إلكترونيًا يحمل رمزًا لإنشاء حساب الشريك. لا يرى شيئًا حتى تُمنح له مهمة.',
 			'admin.equipe.feuille.inviter.courriel' => 'البريد الإلكتروني',
 			'admin.equipe.feuille.inviter.courrielManquant' => 'اكتبوا البريد الإلكتروني.',
 			'admin.equipe.feuille.inviter.nom' => 'الاسم (اختياري)',

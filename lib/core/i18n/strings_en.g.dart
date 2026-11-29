@@ -27595,7 +27595,7 @@ class _Traductions$admin$equipe$feuille$inviter$en extends Traductions$admin$equ
 
 	// Translations
 	@override String get titre => 'Invite a person';
-	@override String get consequence => 'The person receives a code to create their associate account. They see nothing until a mission is granted.';
+	@override String get consequence => 'The person receives an e-mail with a code to create their associate account. They see nothing until a mission is granted.';
 	@override String get courriel => 'E-mail address';
 	@override String get courrielManquant => 'Enter the e-mail address.';
 	@override String get nom => 'Name (optional)';
@@ -36147,7 +36147,7 @@ extension on TraductionsEn {
 			'admin.equipe.feuille.archiver.archiver' => 'Archive',
 			'admin.equipe.feuille.archiver.archivee' => 'Mission archived.',
 			'admin.equipe.feuille.inviter.titre' => 'Invite a person',
-			'admin.equipe.feuille.inviter.consequence' => 'The person receives a code to create their associate account. They see nothing until a mission is granted.',
+			'admin.equipe.feuille.inviter.consequence' => 'The person receives an e-mail with a code to create their associate account. They see nothing until a mission is granted.',
 			'admin.equipe.feuille.inviter.courriel' => 'E-mail address',
 			'admin.equipe.feuille.inviter.courrielManquant' => 'Enter the e-mail address.',
 			'admin.equipe.feuille.inviter.nom' => 'Name (optional)',

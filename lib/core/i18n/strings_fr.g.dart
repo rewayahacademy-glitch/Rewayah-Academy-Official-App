@@ -55254,8 +55254,8 @@ class Traductions$admin$equipe$feuille$inviter$fr {
 	/// fr: 'Inviter une personne'
 	String get titre => 'Inviter une personne';
 
-	/// fr: 'La personne reçoit un code pour créer son compte d'associé. Elle ne voit rien tant qu'une mission ne lui est pas accordée.'
-	String get consequence => 'La personne reçoit un code pour créer son compte d\'associé. Elle ne voit rien tant qu\'une mission ne lui est pas accordée.';
+	/// fr: 'La personne reçoit un e-mail avec un code pour créer son compte d'associé. Elle ne voit rien tant qu'une mission ne lui est pas accordée.'
+	String get consequence => 'La personne reçoit un e-mail avec un code pour créer son compte d\'associé. Elle ne voit rien tant qu\'une mission ne lui est pas accordée.';
 
 	/// fr: 'Adresse e-mail'
 	String get courriel => 'Adresse e-mail';
@@ -66811,7 +66811,7 @@ extension on Traductions {
 			'admin.equipe.feuille.archiver.archiver' => 'Archiver',
 			'admin.equipe.feuille.archiver.archivee' => 'Mission archivée.',
 			'admin.equipe.feuille.inviter.titre' => 'Inviter une personne',
-			'admin.equipe.feuille.inviter.consequence' => 'La personne reçoit un code pour créer son compte d\'associé. Elle ne voit rien tant qu\'une mission ne lui est pas accordée.',
+			'admin.equipe.feuille.inviter.consequence' => 'La personne reçoit un e-mail avec un code pour créer son compte d\'associé. Elle ne voit rien tant qu\'une mission ne lui est pas accordée.',
 			'admin.equipe.feuille.inviter.courriel' => 'Adresse e-mail',
 			'admin.equipe.feuille.inviter.courrielManquant' => 'Saisissez l\'adresse e-mail.',
 			'admin.equipe.feuille.inviter.nom' => 'Nom (facultatif)',
