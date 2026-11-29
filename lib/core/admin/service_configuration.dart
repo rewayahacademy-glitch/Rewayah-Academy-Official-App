@@ -314,8 +314,6 @@ const String cleRemplacementSeanceNonTenue =
 const List<String> clesFonctionnalites = <String>[
   'allow_multi_participant_sessions',
   'max_participants_per_session',
-  // GE V1-S-PLACEMENT (29/11/2026) : photo obligatoire pour placer un enfant (vrai par defaut, seme par la migration).
-  'placement.photo_enfant_obligatoire',
 ];
 
 /// Les defauts d'Academie de l'observation par les tuteurs.
