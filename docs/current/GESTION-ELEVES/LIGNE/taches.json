@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-29T00:50Z",
+ "mis_a_jour": "2026-11-29T01:05Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -90,10 +90,10 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-socle",
-   "pr": null,
-   "preuve": null
+   "pr": 729,
+   "preuve": "socle SQL (7 tables, 42 capacités, 17 fonctions) : S1-S14 verts sur Postgres nu ; socle Dart sur …-dart-socle (16 tests) ; ajout en cours de 20261210115500 (CHECK des notifications)"
   },
   {
    "id": "V1-S-COMPTES",
@@ -183,10 +183,10 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
-   "pr": null,
-   "preuve": null
+   "pr": 730,
+   "preuve": "105 contrôles verts contre un faux socle ; rejeu demandé contre le vrai socle ; migration 20261210160000 à installer en dernier côté serveur"
   },
   {
    "id": "V1-REVUE-FABLE-COMPTES",
