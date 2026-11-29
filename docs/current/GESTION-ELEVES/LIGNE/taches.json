@@ -540,9 +540,9 @@
     {
       "id": "V1-S-CONTACT-FAMILLE",
       "titre": "contacter_famille : e-mail à une famille hors demande (C9)",
-      "statut": "fusionnee",
+      "statut": "en_prod",
       "pr": 741,
-      "preuve": "7 contrôles verts sur Postgres nu ; migration 20261210131000 ; capacité messages.ecrire_familles ; agent jamais. | FUSIONNÉE (#741, 2cc5ee95f1) ; installation en cours."
+      "preuve": "7 contrôles verts sur Postgres nu ; migration 20261210131000 ; capacité messages.ecrire_familles ; agent jamais. | FUSIONNÉE (#741, 2cc5ee95f1) ; installation en cours. | INSTALLÉE le 29/11 (ge_contacter_famille), authenticated seul, agent jamais ; aucune donnée modifiée. Envoi réel non prouvé."
     },
     {
       "id": "V1-S-NOTES-INTERNES",
