@@ -254,3 +254,11 @@ Sept titulaires ont un profil d'élève (cinq avec des enfants, deux dans une cl
 - **K10. L'inscription dit sans ambiguïté qu'un adulte qui s'ajoute devient lui-même élève**, et le lui redit avant
   l'envoi, avec un retour en arrière.
 - Restent hors de ces lots, déjà décidés : F4 (changer de titulaire) et K6 (fusionner deux comptes, vague 2).
+- **K11. Profil en double** (directeur, 29/11 : « je dois pouvoir supprimer l'un de ses profils […] garder un seul
+  profil pour l'enfant »), arbitré le 29/11 à 14 h 30 UTC. Un profil en double n'est pas une personne : le geste
+  « Profil en double » retire le double au profit d'un profil gardé de la même famille ; le double quitte ses classes,
+  ses factures non financées sont annulées, **celle du mois courant comprise** (motif `profil_double`), son historique
+  de séances reste où il est (rien sur la paie), rien n'est anonymisé, et le geste se défait. S'il porte de l'argent
+  (facture financée, paiement, portefeuille, bourse) ou un historique pédagogique, le geste est refusé : ce cas attend
+  la vraie fusion (K6, vague 2). « Supprimer ce compte » n'est pas le bon geste pour un double : il n'annule aucune
+  facture et anonymise après 30 jours.

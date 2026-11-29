@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T14:05Z",
+  "mis_a_jour": "2026-11-29T14:35Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -711,14 +711,14 @@
       "id": "V1-FAMILLE-GESTES",
       "vague": 1,
       "lot": "FAMILLE-GESTES",
-      "titre": "Page Famille : une personne, une carte ; gestes de comptes sur chaque carte (K2 tuteur seulement, rétablir, K3, K4, K5) ; geste serveur « devient élève » (K9) ; lire_famille expose rôle et profil retiré",
+      "titre": "Page Famille : une personne, une carte ; gestes de comptes sur chaque carte (K2 tuteur seulement, rétablir, K3, K4, K5) ; geste serveur « devient élève » (K9) ; lire_famille expose rôle et profil retiré ; geste « Profil en double » (K11, migration 20261210198100) et son inverse",
       "zone": "serveur+ecran",
       "modele": "opus",
       "depend_de": [],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-famille-gestes",
       "pr": null,
-      "preuve": "Demande du directeur 29/11 (titulaire tutrice seulement). Causes prouvées en lecture seule : profil d'élève créé à l'inscription par « Je suivrai aussi des cours » ; K2 accepte le cas ; gestes seulement dans le dossier ; carte « Adulte qui apprend » sans nom ; « Rétablir » proposé nulle part. Migration prévue 20261210198000."
+      "preuve": "Demande du directeur 29/11 (titulaire tutrice seulement). Causes prouvées en lecture seule : profil d'élève créé à l'inscription par « Je suivrai aussi des cours » ; K2 accepte le cas ; gestes seulement dans le dossier ; carte « Adulte qui apprend » sans nom ; « Rétablir » proposé nulle part. Migration prévue 20261210198000. Ajout 14 h 30 UTC (directeur : trois familles réelles) : une adulte en double avec un profil enfant à son nom, facturée deux fois en novembre (65 $ + 50,60 $, rien de financé) ; un enfant en double sans historique ; « Supprimer ce compte » n'annule aucune facture."
     },
     {
       "id": "V1-INSCRIPTION-APPREND-AUSSI",
