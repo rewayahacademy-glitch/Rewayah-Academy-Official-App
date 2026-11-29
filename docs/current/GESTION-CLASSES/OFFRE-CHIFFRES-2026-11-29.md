@@ -39,13 +39,18 @@ Calcul du pilote, en lecture seule sur la production (SELECT seulement), le 29/1
 3. **Combien de classes ? Jusqu'à 680 en même temps côté enseignants** (somme des classes que chacun souhaite tenir :
    594 pour les hommes, 86 pour les femmes), soit de l'ordre de 3 400 à 4 000 élèves à 5 ou 6 par classe. En français :
    122 classes (113 hommes, 9 femmes) ; en peul : 12 (hommes) ; en anglais : 493.
-4. **Aujourd'hui, la limite est la demande, pas l'offre.** 11 élèves attendent une classe : 3 garçons en peul (dont un
-   avec le français en seconde langue), 1 garçon en français avec le peul en seconde langue, 2 filles en français avec
-   le peul en seconde langue, et 5 sans langue ni genre connus dans leur dossier. Aucune année de naissance n'est
-   remplie (l'âge est dans la demande d'inscription). Avec le seuil d'ouverture à 2 (D13) et l'écart d'âge de 2 ans au
-   plus (D14), deux classes sont possibles tout de suite si les âges le permettent : garçons en peul (jusqu'à 4 avec le
-   garçon francophone qui accepte le peul) et filles en français (2, avec une des 4 enseignantes francophones, sur 28
-   créneaux).
+4. **Aujourd'hui, la limite est la demande, pas l'offre.** 11 élèves attendent une classe, âges lus dans la demande
+   d'inscription (aucune année de naissance n'est remplie dans le profil) :
+   - garçons en peul : 6 ans (français en seconde langue), 9 ans, 12 ans ;
+   - garçon en français avec le peul en seconde langue : 13 ans ;
+   - garçon de 12 ans, langue inconnue ;
+   - filles en français avec le peul en seconde langue : 7 ans et 12 ans ;
+   - 4 sans âge, genre ni langue connus (2 enfants, 2 adultes, dont un homme).
+
+   Avec le seuil d'ouverture à 2 (D13) et l'écart d'âge de 2 ans au plus (D14), **une seule classe est possible tout de
+   suite** : les garçons de 12 et 13 ans en peul (2 ; 3 si le garçon de 12 ans sans langue connue parle peul). Les deux
+   filles (7 et 12 ans) ne peuvent pas être réunies ; les garçons de 6 et 9 ans non plus. Correction du pilote le même
+   soir : un premier relevé, sans les âges, annonçait à tort une classe de deux filles.
 
 ## Ce qui n'est pas prouvé
 
