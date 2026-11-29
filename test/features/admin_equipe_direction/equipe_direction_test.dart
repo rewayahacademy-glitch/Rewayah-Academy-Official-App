@@ -91,6 +91,18 @@ void main() {
       expect(find.textContaining('yasmine@example.test'), findsOneWidget);
       expect(find.text('Une demande d\'inscription arrive'), findsOneWidget);
       expect(find.byKey(EquipeDirectionPage.cleInviter), findsOneWidget);
+      // « Mes dossiers » : les familles de la personne connectee.
+      expect(
+        find.byKey(const ValueKey<String>('equipe-mon-dossier-f-1')),
+        findsOneWidget,
+      );
+      // Une alerte que le serveur dit inactive le dit a l'ecran.
+      expect(find.textContaining('Sans effet pour l'), findsOneWidget);
+      // Le lien vers les contacts masques, pour qui a la capacite.
+      expect(
+        find.byKey(const ValueKey<String>('equipe-direction-contacts-masques')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -261,8 +273,8 @@ void main() {
         find.textContaining('Donnée par Direction D., le 20/11/2026'),
         findsNWidgets(2),
       );
-      expect(find.textContaining('Par défaut : non'), findsWidgets);
-      expect(find.textContaining('Par défaut : oui'), findsWidgets);
+      expect(find.textContaining('Par défaut\u00a0: non'), findsWidgets);
+      expect(find.textContaining('Par défaut\u00a0: oui'), findsWidgets);
       // Chaque capacite du catalogue a sa ligne.
       for (final RubriqueCapacites r in catalogueDeTest) {
         for (final CapaciteCatalogue c in r.capacites) {
@@ -299,7 +311,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(CollaborateurPage.cleEnregistrer), findsOneWidget);
       expect(
-        find.textContaining('Changements non enregistrés : 1'),
+        find.textContaining('Changements non enregistrés\u00a0: 1'),
         findsOneWidget,
       );
       await tester.ensureVisible(find.byKey(CollaborateurPage.cleEnregistrer));

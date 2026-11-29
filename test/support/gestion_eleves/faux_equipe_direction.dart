@@ -487,6 +487,7 @@ const List<RoutageNotification> routageDeTest = <RoutageNotification>[
     capacite: 'argent.voir',
     mode: ModeRoutage.superAdminSeul,
     copieSuperAdmin: false,
+    actif: false,
   ),
 ];
 

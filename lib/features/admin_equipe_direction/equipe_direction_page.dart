@@ -461,6 +461,17 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
           // la phrase le dit, aucune ligne n'est devinee.
           Text(r.reserve),
         Ecart.vXl,
+        if (c.a(CapaciteDirection.messagesSignalementsContact)) ...<Widget>[
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: const ValueKey<String>('equipe-direction-contacts-masques'),
+              libelle: t.ge.antifuite.titre,
+              onPress: () => context.go(RoutesGestionEleves.contactsMasques),
+            ),
+          ),
+          Ecart.vMd,
+        ],
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: LienFleche(

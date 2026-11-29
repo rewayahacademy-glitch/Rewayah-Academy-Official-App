@@ -330,10 +330,7 @@ class DossierAttribue {
     if (json is! Map) return null;
     final Object? id = json['foyer'];
     if (id is! String || id.isEmpty) return null;
-    return DossierAttribue(
-      id: id,
-      attribueLe: _date(json['attribueLe']),
-    );
+    return DossierAttribue(id: id, attribueLe: _date(json['attribueLe']));
   }
 }
 

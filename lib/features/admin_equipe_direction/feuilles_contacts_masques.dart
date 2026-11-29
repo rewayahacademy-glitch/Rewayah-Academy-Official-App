@@ -64,10 +64,8 @@ class _EtatLire extends ConsumerState<FeuilleLireSignalement>
       return;
     }
     await envoyerSans((String _) async {
-      _lu = await _port(ref).lire(
-        widget.signalement.id,
-        motif: _motif.text.trim(),
-      );
+      _lu = await _port(ref)
+          .lire(widget.signalement.id, motif: _motif.text.trim());
       return '';
     }, (String _) => setState(() => enCours = false));
   }
@@ -222,7 +220,9 @@ class _EtatTraiter extends ConsumerState<FeuilleTraiterSignalement>
           ],
           onChange: (ReponseChoix r) {
             if (r.valeurs.isEmpty) return;
-            modifie(() => _decision = DecisionContact.depuisCode(r.valeurs.first));
+            modifie(
+              () => _decision = DecisionContact.depuisCode(r.valeurs.first),
+            );
           },
         ),
         if (tente && _decision == null) ...<Widget>[

@@ -263,9 +263,8 @@ class _EtatContactsMasques extends ConsumerState<ContactsMasquesPage> {
       key: ValueKey<String>('contact-masque-${s.id}'),
       title: nom,
       description: <String>[
-        <String>[for (final String t in s.types) libelleTypeContact(t)].join(
-          ', ',
-        ),
+        <String>[for (final String t in s.types) libelleTypeContact(t)]
+            .join(', '),
         r.nombre(n: s.nombre),
         if (s.creeLe != null) r.le(date: dateCourte(s.creeLe!)),
         etat,

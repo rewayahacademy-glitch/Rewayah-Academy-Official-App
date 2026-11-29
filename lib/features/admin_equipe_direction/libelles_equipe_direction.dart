@@ -7,7 +7,8 @@ library;
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
-import '../../core/gestion_eleves/port_contacts_masques.dart' show DecisionContact;
+import '../../core/gestion_eleves/port_contacts_masques.dart'
+    show DecisionContact;
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 
@@ -89,8 +90,7 @@ bool refusNomme(Object e) =>
 
 /// Ce qui a ete masque (« Numero de telephone »), jamais le code du serveur.
 String libelleTypeContact(String type) =>
-    _cle('ge.antifuite.ligne.types.$type') ??
-    t.ge.antifuite.ligne.types.autre;
+    _cle('ge.antifuite.ligne.types.$type') ?? t.ge.antifuite.ligne.types.autre;
 
 /// La decision de la direction sur un signalement, en mots.
 String libelleDecisionContact(DecisionContact d) =>

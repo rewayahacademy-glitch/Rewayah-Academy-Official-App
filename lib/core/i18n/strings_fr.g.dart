@@ -51933,16 +51933,16 @@ class Traductions$ge$equipe$collaborateurs$fr {
 	String get videTitre => 'Aucun collaborateur pour l\'instant';
 
 	/// fr: 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu'elle peut faire.'
-	String get videPhrase => 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu\'elle peut faire.';
+	String get videPhrase => 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu\'elle peut faire.';
 
 	/// fr: 'Capacités : {n}'
-	String capacites({required Object n}) => 'Capacités : ${n}';
+	String capacites({required Object n}) => 'Capacités : ${n}';
 
 	/// fr: 'Dossiers : {n}'
-	String dossiers({required Object n}) => 'Dossiers : ${n}';
+	String dossiers({required Object n}) => 'Dossiers : ${n}';
 
 	/// fr: 'Missions : {n}'
-	String missions({required Object n}) => 'Missions : ${n}';
+	String missions({required Object n}) => 'Missions : ${n}';
 
 	/// fr: 'Depuis le {date}'
 	String depuis({required Object date}) => 'Depuis le ${date}';
@@ -51972,13 +51972,13 @@ class Traductions$ge$equipe$invitations$fr {
 	String expire({required Object date}) => 'Expire le ${date}';
 
 	/// fr: 'Capacités prévues : {n}'
-	String capacitesPrevues({required Object n}) => 'Capacités prévues : ${n}';
+	String capacitesPrevues({required Object n}) => 'Capacités prévues : ${n}';
 
 	/// fr: 'Révoquer l'invitation'
 	String get revoquer => 'Révoquer l\'invitation';
 
-	/// fr: 'Autres actions pour l'invitation de {nom}'
-	String menu({required Object nom}) => 'Autres actions pour l\'invitation de ${nom}';
+	/// fr: 'Autres actions : {nom}'
+	String menu({required Object nom}) => 'Autres actions : ${nom}';
 }
 
 // Path: ge.equipe.alertes
@@ -51993,16 +51993,16 @@ class Traductions$ge$equipe$alertes$fr {
 	String get titre => 'Qui reçoit quelles alertes';
 
 	/// fr: 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.'
-	String get phrase => 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.';
+	String get phrase => 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.';
 
 	/// fr: 'Aujourd'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.'
-	String get note => 'Aujourd\'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.';
+	String get note => 'Aujourd\'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.';
 
 	/// fr: 'Aucun réglage d'alerte n'est enregistré.'
 	String get aucune => 'Aucun réglage d\'alerte n\'est enregistré.';
 
 	/// fr: 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.'
-	String get reserve => 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.';
+	String get reserve => 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.';
 
 	/// fr: 'Le super administrateur en copie'
 	String get copie => 'Le super administrateur en copie';
@@ -52011,7 +52011,7 @@ class Traductions$ge$equipe$alertes$fr {
 	String get sansCopie => 'Sans copie au super administrateur';
 
 	/// fr: 'Sans effet pour l'instant : cette alerte suivra le réglage quand elle sera branchée.'
-	String get inactif => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.';
+	String get inactif => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.';
 
 	/// fr: 'Régler cette alerte'
 	String get modifier => 'Régler cette alerte';
@@ -52040,7 +52040,7 @@ class Traductions$ge$equipe$mesDossiers$fr {
 	String get aucun => 'Vous n\'avez aucun dossier pour l\'instant.';
 
 	/// fr: 'Élèves : {n}'
-	String eleves({required Object n}) => 'Élèves : ${n}';
+	String eleves({required Object n}) => 'Élèves : ${n}';
 
 	/// fr: 'Attribué le {date}'
 	String depuis({required Object date}) => 'Attribué le ${date}';
@@ -52106,7 +52106,7 @@ class Traductions$ge$equipe$invitation$fr {
 	String get titre => 'Inviter un collaborateur';
 
 	/// fr: 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.'
-	String get consequence => 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.';
+	String get consequence => 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.';
 
 	/// fr: 'Adresse e-mail'
 	String get courriel => 'Adresse e-mail';
@@ -52136,13 +52136,13 @@ class Traductions$ge$equipe$invitation$fr {
 	String get defauts => 'Les valeurs par défaut';
 
 	/// fr: 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.'
-	String get defautsAide => 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.';
+	String get defautsAide => 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.';
 
 	/// fr: 'Choisir ligne par ligne'
 	String get choisir => 'Choisir ligne par ligne';
 
 	/// fr: 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.'
-	String get choisirAide => 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.';
+	String get choisirAide => 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.';
 
 	/// fr: 'Envoyer l'invitation'
 	String get envoyer => 'Envoyer l\'invitation';
@@ -52151,7 +52151,7 @@ class Traductions$ge$equipe$invitation$fr {
 	String ok({required Object courriel}) => 'Invitation envoyée à ${courriel}.';
 
 	/// fr: 'Invitation créée pour {courriel}. Le courriel n'est pas encore parti : recommencez dans un instant pour le vérifier.'
-	String okSansCourriel({required Object courriel}) => 'Invitation créée pour ${courriel}. Le courriel n\'est pas encore parti : recommencez dans un instant pour le vérifier.';
+	String okSansCourriel({required Object courriel}) => 'Invitation créée pour ${courriel}. Le courriel n\'est pas encore parti : recommencez dans un instant pour le vérifier.';
 }
 
 // Path: ge.equipe.collaborateur
@@ -52180,7 +52180,7 @@ class Traductions$ge$equipe$collaborateur$fr {
 	late final Traductions$ge$equipe$collaborateur$capacites$fr capacites = Traductions$ge$equipe$collaborateur$capacites$fr.internal(_root);
 
 	/// fr: 'Changements non enregistrés : {n}'
-	String changements({required Object n}) => 'Changements non enregistrés : ${n}';
+	String changements({required Object n}) => 'Changements non enregistrés : ${n}';
 
 	/// fr: 'Enregistrer les changements'
 	String get enregistrer => 'Enregistrer les changements';
@@ -52223,7 +52223,7 @@ class Traductions$ge$equipe$refus$fr {
 	String get deja_invite => 'Cette adresse est déjà invitée. Révoquez l\'invitation en cours pour en envoyer une autre.';
 
 	/// fr: 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.'
-	String get compte_existant => 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.';
+	String get compte_existant => 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.';
 
 	/// fr: 'Cette adresse e-mail n'est pas valide. Vérifiez-la.'
 	String get courriel_invalide => 'Cette adresse e-mail n\'est pas valide. Vérifiez-la.';
@@ -52232,7 +52232,7 @@ class Traductions$ge$equipe$refus$fr {
 	String get capacite_inconnue => 'Une capacité demandée n\'existe pas. Rechargez la page et recommencez.';
 
 	/// fr: 'Cette capacité ne se donne pas : elle reste au super administrateur.'
-	String get capacite_non_delegable => 'Cette capacité ne se donne pas : elle reste au super administrateur.';
+	String get capacite_non_delegable => 'Cette capacité ne se donne pas : elle reste au super administrateur.';
 
 	/// fr: 'Cette capacité n'est pas encore ouverte.'
 	String get capacite_indisponible => 'Cette capacité n\'est pas encore ouverte.';
@@ -52244,10 +52244,10 @@ class Traductions$ge$equipe$refus$fr {
 	String get pas_collaborateur => 'Cette personne n\'est pas un collaborateur actif.';
 
 	/// fr: 'C'était déjà ainsi : rien n'a changé.'
-	String get deja_fait => 'C\'était déjà ainsi : rien n\'a changé.';
+	String get deja_fait => 'C\'était déjà ainsi : rien n\'a changé.';
 
 	/// fr: 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.'
-	String get responsable_invalide => 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.';
+	String get responsable_invalide => 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.';
 
 	/// fr: 'Une autre personne vient de décider. Rechargez la page pour voir qui.'
 	String get deja_decide => 'Une autre personne vient de décider. Rechargez la page pour voir qui.';
@@ -52339,7 +52339,7 @@ class Traductions$ge$antifuite$ligne$fr {
 	String get auteurInconnu => 'Un membre de l\'équipe';
 
 	/// fr: 'Passages masqués : {n}'
-	String nombre({required Object n}) => 'Passages masqués : ${n}';
+	String nombre({required Object n}) => 'Passages masqués : ${n}';
 
 	/// fr: 'Le {date}'
 	String le({required Object date}) => 'Le ${date}';
@@ -52347,8 +52347,8 @@ class Traductions$ge$antifuite$ligne$fr {
 	/// fr: 'Pas encore examiné'
 	String get nonTraite => 'Pas encore examiné';
 
-	/// fr: 'Autres actions pour le signalement de {nom}'
-	String menu({required Object nom}) => 'Autres actions pour le signalement de ${nom}';
+	/// fr: 'Autres actions : {nom}'
+	String menu({required Object nom}) => 'Autres actions : ${nom}';
 
 	late final Traductions$ge$antifuite$ligne$types$fr types = Traductions$ge$antifuite$ligne$types$fr.internal(_root);
 }
@@ -52440,7 +52440,7 @@ class Traductions$ge$antifuite$traiter$fr {
 	String get rappel_faitAide => 'À choisir après avoir rappelé la règle à la personne.';
 
 	/// fr: 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».'
-	String get a_suivreAide => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».';
+	String get a_suivreAide => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».';
 
 	/// fr: 'Note (facultative)'
 	String get note => 'Note (facultative)';
@@ -59629,13 +59629,13 @@ class Traductions$ge$equipe$alertes$modesAide$fr {
 	// Translations
 
 	/// fr: 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.'
-	String get responsable_puis_capacite => 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.';
+	String get responsable_puis_capacite => 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.';
 
 	/// fr: 'À choisir quand l'alerte doit être vue vite par quelqu'un, peu importe qui : toutes les personnes concernées la reçoivent.'
-	String get tous_capacite => 'À choisir quand l\'alerte doit être vue vite par quelqu\'un, peu importe qui : toutes les personnes concernées la reçoivent.';
+	String get tous_capacite => 'À choisir quand l\'alerte doit être vue vite par quelqu\'un, peu importe qui : toutes les personnes concernées la reçoivent.';
 
 	/// fr: 'À choisir pour ce qui touche à l'argent : personne d'autre n'est prévenu.'
-	String get super_admin_seul => 'À choisir pour ce qui touche à l\'argent : personne d\'autre n\'est prévenu.';
+	String get super_admin_seul => 'À choisir pour ce qui touche à l\'argent : personne d\'autre n\'est prévenu.';
 }
 
 // Path: ge.equipe.alertes.evenements
@@ -59716,10 +59716,10 @@ class Traductions$ge$equipe$collaborateur$capacites$fr {
 	String get phrase => 'Cochez ce qu\'elle peut faire. Chaque ligne dit sa valeur par défaut et qui a décidé autrement.';
 
 	/// fr: 'Par défaut : oui'
-	String get defautOui => 'Par défaut : oui';
+	String get defautOui => 'Par défaut : oui';
 
 	/// fr: 'Par défaut : non'
-	String get defautNon => 'Par défaut : non';
+	String get defautNon => 'Par défaut : non';
 
 	/// fr: 'Valeur par défaut'
 	String get sourceDefaut => 'Valeur par défaut';
@@ -59740,7 +59740,7 @@ class Traductions$ge$equipe$collaborateur$capacites$fr {
 	String get bientot => 'Bientôt';
 
 	/// fr: 'Prévue, pas encore ouverte : elle n'ouvre rien aujourd'hui.'
-	String get bientotAide => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.';
+	String get bientotAide => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.';
 
 	/// fr: 'Réservée au super administrateur'
 	String get reservee => 'Réservée au super administrateur';
@@ -59892,8 +59892,8 @@ class Traductions$ge$equipe$collaborateur$liberer$fr {
 	/// fr: 'Libérer le dossier'
 	String get titre => 'Libérer le dossier';
 
-	/// fr: 'Le dossier de {nom} n'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.'
-	String consequence({required Object nom}) => 'Le dossier de ${nom} n\'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.';
+	/// fr: 'Famille : {nom}. Le dossier n'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.'
+	String consequence({required Object nom}) => 'Famille : ${nom}. Le dossier n\'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.';
 
 	/// fr: 'Pourquoi'
 	String get motif => 'Pourquoi';
@@ -62275,8 +62275,8 @@ class Traductions$ge$equipe$capacites$rubriques$messages$annoncer$fr {
 	/// fr: 'Publier une annonce'
 	String get titre => 'Publier une annonce';
 
-	/// fr: 'Écrire à tous, ou à un groupe.'
-	String get aide => 'Écrire à tous, ou à un groupe.';
+	/// fr: 'Écrire à tous, ou à certaines personnes.'
+	String get aide => 'Écrire à tous, ou à certaines personnes.';
 }
 
 // Path: ge.equipe.capacites.rubriques.messages.signalements_contact
@@ -77558,34 +77558,34 @@ extension on Traductions {
 			'ge.equipe.roles.accountant' => 'Comptable',
 			'ge.equipe.collaborateurs.titre' => 'Collaborateurs',
 			'ge.equipe.collaborateurs.videTitre' => 'Aucun collaborateur pour l\'instant',
-			'ge.equipe.collaborateurs.videPhrase' => 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu\'elle peut faire.',
-			'ge.equipe.collaborateurs.capacites' => ({required Object n}) => 'Capacités : ${n}',
-			'ge.equipe.collaborateurs.dossiers' => ({required Object n}) => 'Dossiers : ${n}',
-			'ge.equipe.collaborateurs.missions' => ({required Object n}) => 'Missions : ${n}',
+			'ge.equipe.collaborateurs.videPhrase' => 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu\'elle peut faire.',
+			'ge.equipe.collaborateurs.capacites' => ({required Object n}) => 'Capacités : ${n}',
+			'ge.equipe.collaborateurs.dossiers' => ({required Object n}) => 'Dossiers : ${n}',
+			'ge.equipe.collaborateurs.missions' => ({required Object n}) => 'Missions : ${n}',
 			'ge.equipe.collaborateurs.depuis' => ({required Object date}) => 'Depuis le ${date}',
 			'ge.equipe.collaborateurs.compteInactif' => 'Compte inactif',
 			'ge.equipe.collaborateurs.menu' => ({required Object nom}) => 'Autres actions pour ${nom}',
 			'ge.equipe.invitations.titre' => 'Invitations en cours',
 			'ge.equipe.invitations.aucune' => 'Aucune invitation en cours.',
 			'ge.equipe.invitations.expire' => ({required Object date}) => 'Expire le ${date}',
-			'ge.equipe.invitations.capacitesPrevues' => ({required Object n}) => 'Capacités prévues : ${n}',
+			'ge.equipe.invitations.capacitesPrevues' => ({required Object n}) => 'Capacités prévues : ${n}',
 			'ge.equipe.invitations.revoquer' => 'Révoquer l\'invitation',
-			'ge.equipe.invitations.menu' => ({required Object nom}) => 'Autres actions pour l\'invitation de ${nom}',
+			'ge.equipe.invitations.menu' => ({required Object nom}) => 'Autres actions : ${nom}',
 			'ge.equipe.alertes.titre' => 'Qui reçoit quelles alertes',
-			'ge.equipe.alertes.phrase' => 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.',
-			'ge.equipe.alertes.note' => 'Aujourd\'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.',
+			'ge.equipe.alertes.phrase' => 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.',
+			'ge.equipe.alertes.note' => 'Aujourd\'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.',
 			'ge.equipe.alertes.aucune' => 'Aucun réglage d\'alerte n\'est enregistré.',
-			'ge.equipe.alertes.reserve' => 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.',
+			'ge.equipe.alertes.reserve' => 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.',
 			'ge.equipe.alertes.copie' => 'Le super administrateur en copie',
 			'ge.equipe.alertes.sansCopie' => 'Sans copie au super administrateur',
-			'ge.equipe.alertes.inactif' => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.',
+			'ge.equipe.alertes.inactif' => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.',
 			'ge.equipe.alertes.modifier' => 'Régler cette alerte',
 			'ge.equipe.alertes.modes.responsable_puis_capacite' => 'Le responsable du dossier, sinon toutes les personnes qui ont la capacité',
 			'ge.equipe.alertes.modes.tous_capacite' => 'Toutes les personnes qui ont la capacité',
 			'ge.equipe.alertes.modes.super_admin_seul' => 'Le super administrateur seul',
-			'ge.equipe.alertes.modesAide.responsable_puis_capacite' => 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.',
-			'ge.equipe.alertes.modesAide.tous_capacite' => 'À choisir quand l\'alerte doit être vue vite par quelqu\'un, peu importe qui : toutes les personnes concernées la reçoivent.',
-			'ge.equipe.alertes.modesAide.super_admin_seul' => 'À choisir pour ce qui touche à l\'argent : personne d\'autre n\'est prévenu.',
+			'ge.equipe.alertes.modesAide.responsable_puis_capacite' => 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.',
+			'ge.equipe.alertes.modesAide.tous_capacite' => 'À choisir quand l\'alerte doit être vue vite par quelqu\'un, peu importe qui : toutes les personnes concernées la reçoivent.',
+			'ge.equipe.alertes.modesAide.super_admin_seul' => 'À choisir pour ce qui touche à l\'argent : personne d\'autre n\'est prévenu.',
 			'ge.equipe.alertes.evenements.admission_recue' => 'Une demande d\'inscription arrive',
 			'ge.equipe.alertes.evenements.fuite_signalee' => 'Un contact a été masqué dans un message',
 			'ge.equipe.alertes.evenements.signalement_depose' => 'Un signalement est déposé',
@@ -77604,7 +77604,7 @@ extension on Traductions {
 			'ge.equipe.mesDossiers.titre' => 'Mes dossiers',
 			'ge.equipe.mesDossiers.phrase' => 'Les familles dont vous êtes responsable.',
 			'ge.equipe.mesDossiers.aucun' => 'Vous n\'avez aucun dossier pour l\'instant.',
-			'ge.equipe.mesDossiers.eleves' => ({required Object n}) => 'Élèves : ${n}',
+			'ge.equipe.mesDossiers.eleves' => ({required Object n}) => 'Élèves : ${n}',
 			'ge.equipe.mesDossiers.depuis' => ({required Object date}) => 'Attribué le ${date}',
 			'ge.equipe.mesDossiers.suite' => 'Afficher la suite',
 			'ge.equipe.mesDossiers.sansNom' => 'Dossier d\'une famille',
@@ -77614,7 +77614,7 @@ extension on Traductions {
 			'ge.equipe.indisponible.titre' => 'L\'équipe n\'est pas disponible',
 			'ge.equipe.indisponible.phrase' => 'Cette page ne peut pas encore lire l\'équipe sur ce serveur. Rechargez plus tard.',
 			'ge.equipe.invitation.titre' => 'Inviter un collaborateur',
-			'ge.equipe.invitation.consequence' => 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.',
+			'ge.equipe.invitation.consequence' => 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.',
 			'ge.equipe.invitation.courriel' => 'Adresse e-mail',
 			'ge.equipe.invitation.courrielManquant' => 'Écrivez l\'adresse e-mail de la personne.',
 			'ge.equipe.invitation.nom' => 'Nom de la personne',
@@ -77624,12 +77624,12 @@ extension on Traductions {
 			'ge.equipe.invitation.motif' => 'Pourquoi cette invitation',
 			'ge.equipe.invitation.motifDefaut' => 'Invitation d\'un collaborateur',
 			'ge.equipe.invitation.defauts' => 'Les valeurs par défaut',
-			'ge.equipe.invitation.defautsAide' => 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.',
+			'ge.equipe.invitation.defautsAide' => 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.',
 			'ge.equipe.invitation.choisir' => 'Choisir ligne par ligne',
-			'ge.equipe.invitation.choisirAide' => 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.',
+			'ge.equipe.invitation.choisirAide' => 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.',
 			'ge.equipe.invitation.envoyer' => 'Envoyer l\'invitation',
 			'ge.equipe.invitation.ok' => ({required Object courriel}) => 'Invitation envoyée à ${courriel}.',
-			'ge.equipe.invitation.okSansCourriel' => ({required Object courriel}) => 'Invitation créée pour ${courriel}. Le courriel n\'est pas encore parti : recommencez dans un instant pour le vérifier.',
+			'ge.equipe.invitation.okSansCourriel' => ({required Object courriel}) => 'Invitation créée pour ${courriel}. Le courriel n\'est pas encore parti : recommencez dans un instant pour le vérifier.',
 			'ge.equipe.collaborateur.titre' => 'Collaborateur',
 			'ge.equipe.collaborateur.retour' => 'Retour à l\'équipe',
 			'ge.equipe.collaborateur.introuvableTitre' => 'Cette personne n\'est plus dans l\'équipe',
@@ -77637,21 +77637,21 @@ extension on Traductions {
 			'ge.equipe.collaborateur.resume' => ({required Object role, required Object capacites, required Object dossiers}) => '${role} · ${capacites} capacités · ${dossiers} dossiers',
 			'ge.equipe.collaborateur.capacites.titre' => 'Ce que cette personne peut faire',
 			'ge.equipe.collaborateur.capacites.phrase' => 'Cochez ce qu\'elle peut faire. Chaque ligne dit sa valeur par défaut et qui a décidé autrement.',
-			'ge.equipe.collaborateur.capacites.defautOui' => 'Par défaut : oui',
-			'ge.equipe.collaborateur.capacites.defautNon' => 'Par défaut : non',
+			'ge.equipe.collaborateur.capacites.defautOui' => 'Par défaut : oui',
+			'ge.equipe.collaborateur.capacites.defautNon' => 'Par défaut : non',
 			'ge.equipe.collaborateur.capacites.sourceDefaut' => 'Valeur par défaut',
 			'ge.equipe.collaborateur.capacites.sourceDonnee' => ({required Object par, required Object date}) => 'Donnée par ${par}, le ${date}',
 			'ge.equipe.collaborateur.capacites.sourceRetiree' => ({required Object par, required Object date}) => 'Retirée par ${par}, le ${date}',
 			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'Donnée par la direction',
 			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'Retirée par la direction',
 			'ge.equipe.collaborateur.capacites.bientot' => 'Bientôt',
-			'ge.equipe.collaborateur.capacites.bientotAide' => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.',
+			'ge.equipe.collaborateur.capacites.bientotAide' => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.',
 			'ge.equipe.collaborateur.capacites.reservee' => 'Réservée au super administrateur',
 			'ge.equipe.collaborateur.capacites.modifiee' => 'Modifiée',
 			'ge.equipe.collaborateur.capacites.nonModifiable' => 'Vous pouvez voir ces valeurs, pas les changer.',
 			'ge.equipe.collaborateur.capacites.oui' => 'Oui',
 			'ge.equipe.collaborateur.capacites.non' => 'Non',
-			'ge.equipe.collaborateur.changements' => ({required Object n}) => 'Changements non enregistrés : ${n}',
+			'ge.equipe.collaborateur.changements' => ({required Object n}) => 'Changements non enregistrés : ${n}',
 			'ge.equipe.collaborateur.enregistrer' => 'Enregistrer les changements',
 			'ge.equipe.collaborateur.annuler' => 'Annuler les changements',
 			'ge.equipe.collaborateur.garde.titre' => 'Ce que le super administrateur garde',
@@ -77681,7 +77681,7 @@ extension on Traductions {
 			'ge.equipe.collaborateur.feuille.envoyer' => 'Enregistrer',
 			'ge.equipe.collaborateur.feuille.ok' => 'Capacités enregistrées. Elles valent dès le prochain appel de cette personne.',
 			'ge.equipe.collaborateur.liberer.titre' => 'Libérer le dossier',
-			'ge.equipe.collaborateur.liberer.consequence' => ({required Object nom}) => 'Le dossier de ${nom} n\'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.',
+			'ge.equipe.collaborateur.liberer.consequence' => ({required Object nom}) => 'Famille : ${nom}. Le dossier n\'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.',
 			'ge.equipe.collaborateur.liberer.motif' => 'Pourquoi',
 			'ge.equipe.collaborateur.liberer.envoyer' => 'Libérer le dossier',
 			'ge.equipe.collaborateur.liberer.ok' => 'Dossier libéré.',
@@ -77692,15 +77692,15 @@ extension on Traductions {
 			'ge.equipe.refus.permission' => 'Vous n\'avez pas le droit de faire ceci. Demandez au super administrateur.',
 			'ge.equipe.refus.indisponible' => 'Cette fonction n\'est pas encore installée sur le serveur. Rien n\'a été changé.',
 			'ge.equipe.refus.deja_invite' => 'Cette adresse est déjà invitée. Révoquez l\'invitation en cours pour en envoyer une autre.',
-			'ge.equipe.refus.compte_existant' => 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.',
+			'ge.equipe.refus.compte_existant' => 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.',
 			'ge.equipe.refus.courriel_invalide' => 'Cette adresse e-mail n\'est pas valide. Vérifiez-la.',
 			'ge.equipe.refus.capacite_inconnue' => 'Une capacité demandée n\'existe pas. Rechargez la page et recommencez.',
-			'ge.equipe.refus.capacite_non_delegable' => 'Cette capacité ne se donne pas : elle reste au super administrateur.',
+			'ge.equipe.refus.capacite_non_delegable' => 'Cette capacité ne se donne pas : elle reste au super administrateur.',
 			'ge.equipe.refus.capacite_indisponible' => 'Cette capacité n\'est pas encore ouverte.',
 			'ge.equipe.refus.soi_meme' => 'Personne ne change ses propres capacités. Demandez à un autre super administrateur.',
 			'ge.equipe.refus.pas_collaborateur' => 'Cette personne n\'est pas un collaborateur actif.',
-			'ge.equipe.refus.deja_fait' => 'C\'était déjà ainsi : rien n\'a changé.',
-			'ge.equipe.refus.responsable_invalide' => 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.',
+			'ge.equipe.refus.deja_fait' => 'C\'était déjà ainsi : rien n\'a changé.',
+			'ge.equipe.refus.responsable_invalide' => 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.',
 			'ge.equipe.refus.deja_decide' => 'Une autre personne vient de décider. Rechargez la page pour voir qui.',
 			'ge.equipe.refus.deja_decide_par' => ({required Object par}) => '${par} vient de décider. Rechargez la page pour voir le résultat.',
 			'ge.equipe.refus.motif_requis' => 'Écrivez un motif d\'au moins 3 signes.',
@@ -77771,7 +77771,7 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.messages.ecrire_familles.titre' => 'Écrire aux familles',
 			'ge.equipe.capacites.rubriques.messages.ecrire_familles.aide' => 'Dans l\'application, au nom de l\'équipe.',
 			'ge.equipe.capacites.rubriques.messages.annoncer.titre' => 'Publier une annonce',
-			'ge.equipe.capacites.rubriques.messages.annoncer.aide' => 'Écrire à tous, ou à un groupe.',
+			'ge.equipe.capacites.rubriques.messages.annoncer.aide' => 'Écrire à tous, ou à certaines personnes.',
 			'ge.equipe.capacites.rubriques.messages.signalements_contact.titre' => 'Voir les contacts masqués',
 			'ge.equipe.capacites.rubriques.messages.signalements_contact.aide' => 'Les messages où un numéro, une adresse ou un lien a été masqué.',
 			'ge.equipe.capacites.rubriques.messages.lire_litige.titre' => 'Lire un échange sur litige',
@@ -77819,10 +77819,10 @@ extension on Traductions {
 			'ge.antifuite.vide.traites' => 'Aucun signalement traité pour l\'instant.',
 			'ge.antifuite.vide.tous' => 'Aucun contact n\'a encore été masqué.',
 			'ge.antifuite.ligne.auteurInconnu' => 'Un membre de l\'équipe',
-			'ge.antifuite.ligne.nombre' => ({required Object n}) => 'Passages masqués : ${n}',
+			'ge.antifuite.ligne.nombre' => ({required Object n}) => 'Passages masqués : ${n}',
 			'ge.antifuite.ligne.le' => ({required Object date}) => 'Le ${date}',
 			'ge.antifuite.ligne.nonTraite' => 'Pas encore examiné',
-			'ge.antifuite.ligne.menu' => ({required Object nom}) => 'Autres actions pour le signalement de ${nom}',
+			'ge.antifuite.ligne.menu' => ({required Object nom}) => 'Autres actions : ${nom}',
 			'ge.antifuite.ligne.types.telephone' => 'Numéro de téléphone',
 			'ge.antifuite.ligne.types.courriel' => 'Adresse e-mail',
 			'ge.antifuite.ligne.types.lien' => 'Lien',
@@ -77849,7 +77849,7 @@ extension on Traductions {
 			'ge.antifuite.traiter.decision' => 'Votre décision',
 			'ge.antifuite.traiter.sans_suiteAide' => 'À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.',
 			'ge.antifuite.traiter.rappel_faitAide' => 'À choisir après avoir rappelé la règle à la personne.',
-			'ge.antifuite.traiter.a_suivreAide' => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».',
+			'ge.antifuite.traiter.a_suivreAide' => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».',
 			'ge.antifuite.traiter.note' => 'Note (facultative)',
 			'ge.antifuite.traiter.noteAide' => 'De 3 à 500 signes, gardée avec la décision.',
 			'ge.antifuite.traiter.envoyer' => 'Enregistrer la décision',
