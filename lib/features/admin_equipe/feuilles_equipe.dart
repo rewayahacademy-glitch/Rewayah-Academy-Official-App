@@ -786,7 +786,9 @@ class _EtatInviter extends ConsumerState<FeuilleInviter>
       final String code = r.invitation?.code ?? '';
       switch (r.statut) {
         case StatutInvitation.creee:
-          return f.creee(code: code);
+          return r.courrielEnFile
+              ? f.creeeCourriel(code: code)
+              : f.creee(code: code);
         case StatutInvitation.dejaInvite:
           return f.dejaInvite(code: code);
         case StatutInvitation.emailInvalide:

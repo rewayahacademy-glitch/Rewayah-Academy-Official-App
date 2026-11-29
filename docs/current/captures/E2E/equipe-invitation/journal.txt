@@ -1,0 +1,28 @@
+V0-DIAG-EQUIPE, captures R3 (29/11/2026)
+
+Contexte (directeur, 28/11/2026) : « l'invitation d'un collaborateur ne marche pas ». Cause et correctif : PR #727,
+migration 20261210110000_equipe_invitation_associe.sql.
+
+Rendu : tests de widgets, polices du dépôt, densité 1, faux port (aucun serveur). Données de test seulement
+(collaborateur@example.org, code K5T2-C8AW-9PQR).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/equipe-invitation \
+    flutter test test/features/equipe_invitation_test.dart
+
+Ce que chaque image montre, et ce qu'elle ne prouve pas :
+
+  feuille_inviter_fr_390.png : la page Équipe, menu « ... » puis « Inviter une personne » : la feuille avec
+      « La personne reçoit un e-mail avec un code... », l'adresse saisie, « Créer l'invitation ».
+  equipe_courriel_en_file_fr_390.png, equipe_courriel_en_file_fr_1440.png, equipe_courriel_en_file_ar_390.png :
+      la page Équipe après l'envoi, quand le serveur (ici un faux) répond `courriel_en_file: true` : « Invitation
+      créée. Un e-mail part à cette adresse avec le code : ... ». Sur 1440, l'écran de bureau de la page Équipe
+      (le message est dans la colonne de la page).
+  accueil_associe_fr_390.png, accueil_associe_ar_390.png : l'accueil de l'invité de rôle `associe` (« Rewayah
+      Academy vous invite à rejoindre l'équipe », « Continuer »).
+
+NE MONTRE PAS : un e-mail réellement envoyé ni son rendu ; la réponse d'un vrai serveur ; la feuille ouverte en
+arabe ni en 1440 ; l'écran `/inscription/associe` (déjà couvert par BE-2a-2) ; la création du compte par la fonction
+Edge. Le directeur doit refaire une invitation en production après installation de la migration.
+Preuves non visuelles : le test `equipe_invitation_test.dart` vérifie le message selon `courriel_en_file`, la lecture
+de la réponse serveur et que « Continuer » mène à /inscription/associe ; scenarios_equipe_invitation.sql (24 contrôles)
+prouve le serveur sur Postgres nu.
