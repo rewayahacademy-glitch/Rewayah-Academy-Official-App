@@ -144,6 +144,27 @@ Future<void> choisirSection(WidgetTester tester, String libelle) async {
     return;
   }
   final Finder segment = _dansSelecteur(libelle);
+  // Un segment visible d'un controle segmente (et non le libelle courant d'un
+  // menu ferme) se touche directement : la sous-navigation du domaine peut
+  // etre un menu a cote.
+  final Finder segmentDirect = find.byElementPredicate((Element e) {
+    final Widget w = e.widget;
+    if (w is! Text || w.data != libelle) return false;
+    bool dansSelecteur = false;
+    bool dansMenu = false;
+    e.visitAncestorElements((Element a) {
+      if (a.widget is SelecteurSection) dansSelecteur = true;
+      if (a.widget is MenuFiltre) dansMenu = true;
+      return true;
+    });
+    return dansSelecteur && !dansMenu;
+  });
+  if (segmentDirect.evaluate().isNotEmpty) {
+    await tester.ensureVisible(segmentDirect.first);
+    await tester.tap(segmentDirect.first);
+    await tester.pump();
+    return;
+  }
   final Finder menu = find.descendant(
     of: selecteurSection,
     matching: find.byWidgetPredicate((Widget w) => w is MenuFiltre),
@@ -154,9 +175,23 @@ Future<void> choisirSection(WidgetTester tester, String libelle) async {
     await tester.pump();
     return;
   }
-  await tester.ensureVisible(menu);
-  await tester.tap(menu);
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(libelle).last);
-  await tester.pumpAndSettle();
+  // Plusieurs menus (la sous-navigation du domaine, puis les sections de la
+  // page) : on ouvre chacun jusqu'a trouver l'entree.
+  for (int i = 0; i < menu.evaluate().length; i++) {
+    final Finder ce = menu.at(i);
+    await tester.ensureVisible(ce);
+    await tester.tap(ce);
+    await tester.pumpAndSettle();
+    final Finder entree = find.descendant(
+      of: find.byType(PopupMenuItem<int>),
+      matching: find.text(libelle),
+    );
+    if (entree.evaluate().isNotEmpty || menu.evaluate().length == 1) {
+      await tester.tap(find.text(libelle).last);
+      await tester.pumpAndSettle();
+      return;
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+  }
 }

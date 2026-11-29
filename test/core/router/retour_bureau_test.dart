@@ -50,22 +50,24 @@ void main() {
       );
     });
 
-    test('une page secondaire d\'un ancien « Personnes » rechargee : l\'Accueil',
-        () {
-      for (final String page in <String>[
-        Routes.adminPersonnesDossiers,
-        Routes.adminPersonnesComptes,
-        Routes.adminPersonnesReprises,
-        Routes.adminPersonnesImport,
-        Routes.adminPersonnesSuppressions,
-      ]) {
-        expect(
-          retourLogiqueBureau(adresse: Uri.parse(page), plan: plan),
-          Routes.admin,
-          reason: page,
-        );
-      }
-    });
+    test(
+      'une page secondaire d\'un ancien « Personnes » rechargee : l\'Accueil',
+      () {
+        for (final String page in <String>[
+          Routes.adminPersonnesDossiers,
+          Routes.adminPersonnesComptes,
+          Routes.adminPersonnesReprises,
+          Routes.adminPersonnesImport,
+          Routes.adminPersonnesSuppressions,
+        ]) {
+          expect(
+            retourLogiqueBureau(adresse: Uri.parse(page), plan: plan),
+            Routes.admin,
+            reason: page,
+          );
+        }
+      },
+    );
 
     test('un onglet de rubrique ou une rubrique : l Accueil', () {
       for (final String page in <String>[
@@ -98,10 +100,11 @@ void main() {
         chemin: dossier,
       );
       expect(ancetres.last.chemin, listeFiltree);
-      expect(
-        ancetres.map((SegmentFil s) => s.chemin),
-        isNot(contains(Routes.admin)),
-      );
+      // Sans « Personnes », le fil va de l'Accueil a la liste.
+      expect(ancetres.map((SegmentFil s) => s.chemin).toList(), <String?>[
+        Routes.admin,
+        listeFiltree,
+      ]);
     });
 
     test('sans file, le maillon reste la liste nue', () {

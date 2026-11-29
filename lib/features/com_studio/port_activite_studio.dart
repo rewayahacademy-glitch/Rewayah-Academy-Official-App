@@ -96,7 +96,7 @@ enum ModuleCanonique {
     ModuleCanonique.studio => Routes.adminStudio,
     ModuleCanonique.finance => AdminDomaine.finance.chemin,
     ModuleCanonique.planning => null,
-    ModuleCanonique.dossiers => Routes.adminPersonnesCandidatures,
+    ModuleCanonique.dossiers => Routes.adminPersonnes,
     ModuleCanonique.classes => Routes.adminOperationsGroupes,
     ModuleCanonique.admissions => Routes.adminPersonnesDossiers,
     ModuleCanonique.demandes => Routes.adminOperationsDemandes,
