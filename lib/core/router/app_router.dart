@@ -2602,12 +2602,18 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // « Equipe » de la barre.
       GoRouteSure(
         path: RoutesGestionEleves.equipe,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.equipe,
           child: PageDifferee(
             cle: 'd_equipe_direction_page',
             charger: d_equipe_direction_page.loadLibrary,
-            construire: () => d_equipe_direction_page.EquipeDirectionPage(),
+            construire: () => d_equipe_direction_page.EquipeDirectionPage(
+              inviterAuDepart:
+                  etat.uri.queryParameters[RoutesGestionEleves
+                      .parametreInviter] ==
+                  '1',
+              rechercheInitiale: etat.uri.queryParameters['q'],
+            ),
           ),
         ),
       ),

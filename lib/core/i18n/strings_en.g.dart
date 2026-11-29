@@ -8586,6 +8586,9 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get seanceTermineeCahierDepose => 'Notebook submitted, thank you.';
 	@override String seanceTermineePhrases({required Object premiere, required Object suite}) => '${premiere} ${suite}';
 	@override String get inconnu => 'This notification needs a more recent version of the app. Reload the page to read it.';
+	@override String get invitationEquipe => 'The management invites you to join its team.';
+	@override String get invitationEquipeAcceptee => 'A person accepted your invitation to the team.';
+	@override String get invitationEquipeRefusee => 'A person declined your invitation to the team.';
 }
 
 // Path: notifications.filtres
@@ -14152,7 +14155,7 @@ class _Traductions$ge$equipe$en extends Traductions$ge$equipe$fr {
 	// Translations
 	@override String get titre => 'The direction\'s team';
 	@override String get sousTitre => 'The collaborators who help you run the academy, and what each can do.';
-	@override String get inviter => 'Invite a collaborator';
+	@override String get inviter => 'Invite a person';
 	@override late final _Traductions$ge$equipe$roles$en roles = _Traductions$ge$equipe$roles$en._(_root);
 	@override late final _Traductions$ge$equipe$collaborateurs$en collaborateurs = _Traductions$ge$equipe$collaborateurs$en._(_root);
 	@override late final _Traductions$ge$equipe$invitations$en invitations = _Traductions$ge$equipe$invitations$en._(_root);
@@ -14167,6 +14170,7 @@ class _Traductions$ge$equipe$en extends Traductions$ge$equipe$fr {
 	@override String get motifManquant => 'Write a reason of at least 3 characters.';
 	@override late final _Traductions$ge$equipe$refus$en refus = _Traductions$ge$equipe$refus$en._(_root);
 	@override late final _Traductions$ge$equipe$capacites$en capacites = _Traductions$ge$equipe$capacites$en._(_root);
+	@override late final _Traductions$ge$equipe$monInvitation$en monInvitation = _Traductions$ge$equipe$monInvitation$en._(_root);
 }
 
 // Path: ge.antifuite
@@ -14255,6 +14259,12 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get mixite_enfants_fermee => 'This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class.';
 	@override String get demande_deja_traitee => 'This request is already handled: reload the list to see its state.';
 	@override String get non_branche => 'Direct placement by the family is not connected to the server yet: the switch stays off.';
+	@override String get compte_famille => 'This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.';
+	@override String get candidat_pas_admis => 'This person is still an applicant: their account is not open. Invite them once they are accepted.';
+	@override String get compte_pas_actif => 'This person\'s account is not open. Invite them once it is.';
+	@override String get capacite_non_detenue => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.';
+	@override String get invitation_close => 'This invitation is no longer pending. Reload the page to see what happened.';
+	@override String get invitation_expiree => 'This invitation has expired. Ask the management to invite you again.';
 }
 
 // Path: ge.barre
@@ -26153,6 +26163,10 @@ class _Traductions$ge$equipe$invitations$en extends Traductions$ge$equipe$invita
 	@override String capacitesPrevues({required Object n}) => 'Planned capabilities: ${n}';
 	@override String get revoquer => 'Revoke the invitation';
 	@override String menu({required Object nom}) => 'More actions for the invitation of ${nom}';
+	@override String get attendSaReponse => 'Awaiting their answer';
+	@override String aRefuse({required Object date}) => 'Declined on ${date}';
+	@override String revoquerConsequence({required Object nom}) => '${nom} will no longer be able to accept this invitation. Nothing was given to them, nothing will be taken away.';
+	@override String revoquee({required Object nom}) => 'Invitation of ${nom} withdrawn.';
 }
 
 // Path: ge.equipe.alertes
@@ -26232,7 +26246,7 @@ class _Traductions$ge$equipe$invitation$en extends Traductions$ge$equipe$invitat
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Invite a collaborator';
+	@override String get titre => 'Invite a person';
 	@override String get consequence => 'The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.';
 	@override String get courriel => 'E-mail address';
 	@override String get courrielManquant => 'Write the person\'s e-mail address.';
@@ -26249,6 +26263,23 @@ class _Traductions$ge$equipe$invitation$en extends Traductions$ge$equipe$invitat
 	@override String get envoyer => 'Send the invitation';
 	@override String ok({required Object courriel}) => 'Invitation sent to ${courriel}.';
 	@override String okSansCourriel({required Object courriel}) => 'Invitation created for ${courriel}. The e-mail has not left yet: try again in a moment to check.';
+	@override String get inviterUnePersonne => 'Invite a person';
+	@override String get ajouterALEquipe => 'Add to the team';
+	@override String get consequenceInscrite => 'The person sees the invitation in their app, with a notification. The capabilities ticked below are only given if they accept. They keep their role and their space.';
+	@override String get chemin => 'Who do you want to invite?';
+	@override String get cheminInscrite => 'A person who is already registered';
+	@override String get cheminInscriteAide => 'Choose this for a teacher or an accountant who already has an account: search by name, registration number or e-mail address.';
+	@override String get cheminNouvelle => 'A new person';
+	@override String get cheminNouvelleAide => 'Choose this for someone with no account: write their e-mail address and they receive a link to create one.';
+	@override String get rechercher => 'Search for a person';
+	@override String get rechercheAide => 'Their name, registration number or full e-mail address.';
+	@override String get rechercheVide => 'No registered person matches. Check the spelling, or invite them by e-mail in "A new person".';
+	@override String get rechercheErreur => 'The search could not be done. Try again in a moment.';
+	@override String get personneManquante => 'Choose the person to invite.';
+	@override String get capacitesAideInscrite => 'The boxes are ticked from the default values. They are only given to the person if they accept the invitation.';
+	@override String okInscrit({required Object nom}) => 'Invitation sent to ${nom}. They see it in their app and must accept it.';
+	@override String okBascule({required Object courriel}) => '${courriel} already has an account: the invitation is in the person\'s app, not by e-mail. They must accept it.';
+	@override late final _Traductions$ge$equipe$invitation$raisons$en raisons = _Traductions$ge$equipe$invitation$raisons$en._(_root);
 }
 
 // Path: ge.equipe.collaborateur
@@ -26306,6 +26337,12 @@ class _Traductions$ge$equipe$refus$en extends Traductions$ge$equipe$refus$fr {
 	@override String get parametre_invalide => 'A value is not accepted. Check what you wrote.';
 	@override String get double_verification_requise => 'Confirm your two-step verification code first.';
 	@override String get autre => 'The server refused the action. Nothing was changed.';
+	@override String get compte_famille => 'This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.';
+	@override String get candidat_pas_admis => 'This person is still an applicant: their account is not open. Invite them once they are accepted.';
+	@override String get compte_pas_actif => 'This person\'s account is not open. Invite them once it is.';
+	@override String get capacite_non_detenue => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.';
+	@override String get invitation_close => 'This invitation is no longer pending. Reload the page to see what happened.';
+	@override String get invitation_expiree => 'This invitation has expired. Ask the management to invite you again.';
 }
 
 // Path: ge.equipe.capacites
@@ -26317,6 +26354,25 @@ class _Traductions$ge$equipe$capacites$en extends Traductions$ge$equipe$capacite
 	// Translations
 	@override late final _Traductions$ge$equipe$capacites$rubriques$en rubriques = _Traductions$ge$equipe$capacites$rubriques$en._(_root);
 	@override late final _Traductions$ge$equipe$capacites$inconnue$en inconnue = _Traductions$ge$equipe$capacites$inconnue$en._(_root);
+}
+
+// Path: ge.equipe.monInvitation
+class _Traductions$ge$equipe$monInvitation$en extends Traductions$ge$equipe$monInvitation$fr {
+	_Traductions$ge$equipe$monInvitation$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'You are invited to join the management team';
+	@override String phrase({required Object par}) => '${par} invites you to help the management. You keep your role and your space.';
+	@override String get phraseSansNom => 'The management invites you to help. You keep your role and your space.';
+	@override String capacites({required Object liste}) => 'If you accept, you will be able to: ${liste}.';
+	@override String etAutres({required Object n}) => 'and ${n} more';
+	@override String get consequence => 'Nothing changes until you accept. You can decline, and the management can withdraw these rights later.';
+	@override String get accepter => 'Accept the invitation';
+	@override String get refuser => 'Decline the invitation';
+	@override String get accepte => 'You accepted: the management gave you the planned rights.';
+	@override String get refuse => 'Invitation declined. Nothing changed for you.';
 }
 
 // Path: ge.antifuite.vues
@@ -30887,6 +30943,20 @@ class _Traductions$ge$equipe$alertes$feuille$en extends Traductions$ge$equipe$al
 	@override String get motifAide => 'A short sentence, kept in the log.';
 	@override String get enregistrer => 'Save the setting';
 	@override String get ok => 'Alert set.';
+}
+
+// Path: ge.equipe.invitation.raisons
+class _Traductions$ge$equipe$invitation$raisons$en extends Traductions$ge$equipe$invitation$raisons$fr {
+	_Traductions$ge$equipe$invitation$raisons$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get candidat_pas_admis => 'applicant: their account is not open yet. Invite them once they are accepted.';
+	@override String get compte_pas_actif => 'their account is not open. Invite them once it is.';
+	@override String get deja_invite => 'an invitation already awaits their answer.';
+	@override String get soi_meme => 'you cannot invite yourself.';
+	@override String get autre => 'they cannot be invited right now.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -41432,6 +41502,9 @@ extension on TraductionsEn {
 			'notifications.evenements.seanceTermineeCahierDepose' => 'Notebook submitted, thank you.',
 			'notifications.evenements.seanceTermineePhrases' => ({required Object premiere, required Object suite}) => '${premiere} ${suite}',
 			'notifications.evenements.inconnu' => 'This notification needs a more recent version of the app. Reload the page to read it.',
+			'notifications.evenements.invitationEquipe' => 'The management invites you to join its team.',
+			'notifications.evenements.invitationEquipeAcceptee' => 'A person accepted your invitation to the team.',
+			'notifications.evenements.invitationEquipeRefusee' => 'A person declined your invitation to the team.',
 			'notifications.filtres.libelle' => 'Filter notifications',
 			'notifications.filtres.toutes' => 'All',
 			'notifications.filtres.nonLues' => 'Unread',
@@ -41871,11 +41944,11 @@ extension on TraductionsEn {
 			'enseignant.eleve.identifiant' => ({required Object id}) => 'Academy ID: ${id}',
 			'enseignant.eleve.photo' => ({required Object dePrenom}) => '${dePrenom}\'s photo',
 			'enseignant.eleve.niveau' => 'Level',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.eleve.objectif' => 'Goal',
 			'enseignant.eleve.presence' => 'Recent attendance',
 			'enseignant.eleve.travail' => 'Work',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.eleve.travailReprise' => ({required Object page}) => 'Resume at ${page}',
 			'enseignant.eleve.derniereSeance' => 'Last session',
 			'enseignant.eleve.nonRenseigne' => 'Not provided',
@@ -42385,11 +42458,11 @@ extension on TraductionsEn {
 			'enseignant.ficheGroupe.aucunMembreDetail' => 'The administration forms the classes: this one has no student yet.',
 			'enseignant.ficheGroupe.erreur' => 'This class could not be loaded. Try again in a moment.',
 			'enseignant.ficheGroupe.introuvable' => 'This class is not one of yours',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.ficheGroupe.introuvableDetail' => 'It may have been closed, or it belongs to another teacher.',
 			'enseignant.ficheGroupe.revue' => 'Open the class review',
 			'enseignant.ficheGroupe.elevesTitre' => 'Students',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.ficheGroupe.preparationTitre' => 'To prepare',
 			'enseignant.ficheGroupe.supportPrevu' => 'Planned material',
 			'enseignant.ficheGroupe.positionReprise' => 'Resume position',
@@ -42899,11 +42972,11 @@ extension on TraductionsEn {
 			'tc.coran.modes.verset' => 'Enlarged reading',
 			'tc.coran.modes.focus' => 'Focus',
 			'tc.coran.modes.choisir' => 'Reading mode',
+			_ => null,
+		} ?? switch (path) {
 			'tc.coran.modes.versets' => ({required Object debut, required Object fin}) => 'v. ${debut} to ${fin}',
 			'tc.coran.modes.versetsEntre' => ({required Object debut, required Object fin}) => '${debut} to ${fin}',
 			'tc.coran.mushaf.coteDroite' => 'Right-hand page',
-			_ => null,
-		} ?? switch (path) {
 			'tc.coran.mushaf.coteGauche' => 'Left-hand page',
 			'tc.coran.mushaf.ouverture' => ({required Object droite, required Object gauche}) => 'Opening, pages ${droite} and ${gauche}',
 			'tc.coran.mushaf.page15.creditMiseEnPage' => 'Layout: KFGQPC, quran.ws (CC BY 4.0)',
@@ -43413,11 +43486,11 @@ extension on TraductionsEn {
 			'adulte.recharge.resultat.attentePhrase' => 'The payment provider has not confirmed yet. Balances only change after its confirmation.',
 			'adulte.recharge.resultat.attenteBandeauTitre' => 'Do not pay a second time.',
 			'adulte.recharge.resultat.attenteBandeauPhrase' => 'This payment may have already gone through. Reload in a few moments to see its status.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.recharge.resultat.confirmeTitre' => 'Payment confirmed',
 			'adulte.recharge.resultat.confirmePhrase' => 'The payment is confirmed. Balances are about to be updated.',
 			'adulte.recharge.resultat.allocationPhrase' => 'Updating balances...',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.recharge.resultat.terminePhrase' => ({required Object montant}) => 'Your payment of ${montant} was made and split between the selected profiles.',
 			'adulte.recharge.resultat.details' => 'Payment details',
 			'adulte.recharge.resultat.reference' => 'Reference',
@@ -43927,11 +44000,11 @@ extension on TraductionsEn {
 			'suiviDemandes.notification.listeAttente' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: your request is on the waiting list',
 			'suiviDemandes.notification.eleveIntegre' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: student placed in the class',
 			'suiviDemandes.notification.coursCommences' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: classes have started',
+			_ => null,
+		} ?? switch (path) {
 			'suiviDemandes.notification.dejaEnClasse' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: student already in a class, request filed',
 			'suiviDemandes.notification.changementFusion' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: your class was merged with another, see the new class',
 			'suiviDemandes.notification.changementTransfert' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: new class, see the details',
-			_ => null,
-		} ?? switch (path) {
 			'suiviDemandes.jalon.apres' => ({required Object date, required Object heure, required Object duree}) => '${date} at ${heure}, ${duree}',
 			'suiviDemandes.jalon.aussitot' => 'immediately',
 			'suiviDemandes.jalon.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute later', other: '${n} minutes later', ), 
@@ -44441,11 +44514,11 @@ extension on TraductionsEn {
 			'com.vocal.composer.confirmerTitre' => 'Delete this voice message?',
 			'com.vocal.composer.confirmerPhrase' => 'It will be erased from this device. This action is final.',
 			'com.vocal.composer.garder' => 'Keep',
+			_ => null,
+		} ?? switch (path) {
 			'com.vocal.composer.envoi' => 'Sending the voice message',
 			'com.vocal.composer.nonConfirme' => 'This voice message has not been confirmed yet.',
 			'com.vocal.composer.nonConfirmeAide' => 'It may not have reached Rewayah. The voice message is kept here; try again in a moment.',
-			_ => null,
-		} ?? switch (path) {
 			'com.vocal.composer.reessayer' => 'Try again',
 			'com.vocal.composer.envoye' => 'Voice message sent.',
 			'com.vocal.composer.horsLigne' => 'The voice message is kept here: send it as soon as sending is possible again.',
@@ -44955,11 +45028,11 @@ extension on TraductionsEn {
 			'com.annonces.administration.publiees.mesure' => ({required Object vues, required Object n}) => 'Seen by ${vues} of ${n}',
 			'com.annonces.administration.publiees.mesureSansTotal' => ({required Object vues}) => 'Seen by ${vues}',
 			'com.annonces.administration.publiees.titre' => 'Announcements published',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.administration.publiees.vide' => 'No announcement published in the period.',
 			'com.annonces.administration.publiees.pastille' => 'Published',
 			'com.annonces.administration.publiees.legende' => ({required Object cible, required Object date, required Object heure}) => '${cible} · on ${date} at ${heure}',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.administration.planifiees.titre' => 'Announcements scheduled',
 			'com.annonces.administration.planifiees.vide' => 'No announcement scheduled.',
 			'com.annonces.administration.planifiees.pastille' => 'Scheduled',
@@ -45469,11 +45542,11 @@ extension on TraductionsEn {
 			'comptable.tresorerie.descriptions.reserveStrategique' => 'Continuity and security vault.',
 			'comptable.tresorerie.descriptions.enTransit' => 'Money committed to an operation not yet confirmed.',
 			'comptable.tresorerie.descriptions.tresorerieLibre' => 'What is really still available after the protected allocations.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.tresorerie.politiqueTitre' => 'Strategic reserve policy',
 			'comptable.tresorerie.politiquePhrase' => 'Set by the management. You apply it, you do not change it.',
 			'comptable.tresorerie.alimentationAuto' => 'Automatic funding',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.tresorerie.regle.desactivee' => 'Off',
 			'comptable.tresorerie.regle.montantFixe' => 'Fixed amount at each due date',
 			'comptable.tresorerie.regle.pourcentage' => ({required Object pourcent}) => '${pourcent}% of each consolidated collection',
@@ -45983,11 +46056,11 @@ extension on TraductionsEn {
 			'comptable.direction.reservePanneau.regle.desactiveeDetail' => 'No automatic funding.',
 			'comptable.direction.reservePanneau.regle.montantFixe' => 'Fixed sum',
 			'comptable.direction.reservePanneau.regle.montantFixeDetail' => 'The same sum at each due date.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.direction.reservePanneau.regle.pourcentage' => 'Percentage',
 			'comptable.direction.reservePanneau.regle.pourcentageDetail' => 'A share of the consolidated collection.',
 			'comptable.direction.reservePanneau.regle.jusquAObjectif' => 'Up to the target',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.direction.reservePanneau.regle.jusquAObjectifDetail' => 'Make up what is missing to reach the target.',
 			'comptable.direction.reservePanneau.regle.proposee' => 'Proposed',
 			'comptable.direction.reservePanneau.regle.proposeeDetail' => 'A proposal that the Accountant confirms.',
@@ -46497,11 +46570,11 @@ extension on TraductionsEn {
 			'avis.form.regles.doublon' => 'a duplicate of a review already received',
 			'avis.form.regles.donnees' => 'Do not give the name of a child, nor email, nor phone number.',
 			'avis.form.regles.publie' => 'A respectful review is published, even a critical one. The management only refuses an insult, a third party\'s data, advertising, an off-topic remark or a duplicate.',
+			_ => null,
+		} ?? switch (path) {
 			'avis.form.envoyer' => 'Send my feedback',
 			'avis.form.aCorriger' => 'A few fields need to be corrected before sending.',
 			'avis.form.erreurChamp' => 'A field is not accepted. Read the form again, then send again.',
-			_ => null,
-		} ?? switch (path) {
 			'avis.form.echec' => 'Your feedback could not be confirmed. The connection may have dropped. Check it, then tap "Send my feedback" again.',
 			'avis.form.horsLigne' => 'Nothing was sent, your entry stays on this screen. Send your feedback as soon as the network is back.',
 			'avis.form.ferme.titre' => 'This link no longer accepts feedback',
@@ -47011,11 +47084,11 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.pas.enCours' => 'In progress',
 			'candidatsFlux.importFormulaires.pas.aVenir' => 'Upcoming',
 			'candidatsFlux.importFormulaires.depot.question' => 'Which file do you want to import?',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.depot.explication' => 'Choose the CSV export of the forms sheet (in Google Sheets: File, Download, Comma-separated values). Nothing is sent before "Analyze the file".',
 			'candidatsFlux.importFormulaires.depot.carteTitre' => 'Choose a CSV file',
 			'candidatsFlux.importFormulaires.depot.carteDescription' => 'The file is read on this device. It goes to Rewayah only when you tap "Analyze the file". Maximum size: 5 MB.',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.depot.carteChoisi' => ({required Object nom}) => 'File chosen: ${nom}',
 			'candidatsFlux.importFormulaires.depot.lignesLues' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} row of answers in this file', other: '${n} rows of answers in this file', ), 
 			'candidatsFlux.importFormulaires.depot.autreFichier' => 'Choose another file',
@@ -47525,11 +47598,11 @@ extension on TraductionsEn {
 			'suiviAttente.tu.sansDonnees' => 'Your request could not be loaded',
 			'suiviAttente.tu.introuvable' => 'This request no longer exists.',
 			'suiviAttente.contexte' => 'The academy confirms each step. You are notified at each stage.',
+			_ => null,
+		} ?? switch (path) {
 			'suiviAttente.contexteSimple' => 'Here is where your request stands. The academy lets you know at each step.',
 			'suiviAttente.pour' => ({required Object prenom}) => 'For ${prenom}',
 			'suiviAttente.etapeSurTotal' => ({required Object n, required Object total, required Object etape}) => 'Step ${n} of ${total}: ${etape}',
-			_ => null,
-		} ?? switch (path) {
 			'suiviAttente.etapes.recue' => 'Request received',
 			'suiviAttente.etapes.formation' => 'Class being formed',
 			'suiviAttente.etapes.confirmee' => 'Class confirmed',
@@ -48039,11 +48112,11 @@ extension on TraductionsEn {
 			'onboarding.depart.titrePlusieurs' => 'Each one\'s starting point',
 			'onboarding.depart.pourVous' => 'For you',
 			'onboarding.depart.probable' => 'likely start',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.depart.etapes.lettres' => 'The letters',
 			'onboarding.depart.etapes.lettresDetail' => 'The 28 letters',
 			'onboarding.depart.etapes.voyelles' => 'Reading with vowels',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.depart.etapes.voyellesDetail' => 'Up to the shadda',
 			'onboarding.depart.etapes.coran' => 'Reading in the Quran',
 			'onboarding.depart.etapes.coranDetail' => 'End of the book, then the Mushaf',
@@ -48264,7 +48337,7 @@ extension on TraductionsEn {
 			'ge.vitrine.publier.nonConfirme' => 'The publication is not confirmed. Open Offers to see the real state before trying again.',
 			'ge.equipe.titre' => 'The direction\'s team',
 			'ge.equipe.sousTitre' => 'The collaborators who help you run the academy, and what each can do.',
-			'ge.equipe.inviter' => 'Invite a collaborator',
+			'ge.equipe.inviter' => 'Invite a person',
 			'ge.equipe.roles.associe' => 'Collaborator',
 			'ge.equipe.roles.teacher' => 'Teacher',
 			'ge.equipe.roles.accountant' => 'Accountant',
@@ -48283,6 +48356,10 @@ extension on TraductionsEn {
 			'ge.equipe.invitations.capacitesPrevues' => ({required Object n}) => 'Planned capabilities: ${n}',
 			'ge.equipe.invitations.revoquer' => 'Revoke the invitation',
 			'ge.equipe.invitations.menu' => ({required Object nom}) => 'More actions for the invitation of ${nom}',
+			'ge.equipe.invitations.attendSaReponse' => 'Awaiting their answer',
+			'ge.equipe.invitations.aRefuse' => ({required Object date}) => 'Declined on ${date}',
+			'ge.equipe.invitations.revoquerConsequence' => ({required Object nom}) => '${nom} will no longer be able to accept this invitation. Nothing was given to them, nothing will be taken away.',
+			'ge.equipe.invitations.revoquee' => ({required Object nom}) => 'Invitation of ${nom} withdrawn.',
 			'ge.equipe.alertes.titre' => 'Who receives which alerts',
 			'ge.equipe.alertes.phrase' => 'For each event, you decide who is told: the person in charge of the file, everyone who has the capability, or you alone.',
 			'ge.equipe.alertes.note' => 'Today only the new alerts follow this setting; the existing alerts will follow it once they are connected.',
@@ -48326,7 +48403,7 @@ extension on TraductionsEn {
 			'ge.equipe.droits.phrase' => 'Your account is not allowed to see the team. Ask the super administrator to give you that capability.',
 			'ge.equipe.indisponible.titre' => 'The team is not available',
 			'ge.equipe.indisponible.phrase' => 'This page cannot read the team on this server yet. Try again later.',
-			'ge.equipe.invitation.titre' => 'Invite a collaborator',
+			'ge.equipe.invitation.titre' => 'Invite a person',
 			'ge.equipe.invitation.consequence' => 'The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.',
 			'ge.equipe.invitation.courriel' => 'E-mail address',
 			'ge.equipe.invitation.courrielManquant' => 'Write the person\'s e-mail address.',
@@ -48343,6 +48420,27 @@ extension on TraductionsEn {
 			'ge.equipe.invitation.envoyer' => 'Send the invitation',
 			'ge.equipe.invitation.ok' => ({required Object courriel}) => 'Invitation sent to ${courriel}.',
 			'ge.equipe.invitation.okSansCourriel' => ({required Object courriel}) => 'Invitation created for ${courriel}. The e-mail has not left yet: try again in a moment to check.',
+			'ge.equipe.invitation.inviterUnePersonne' => 'Invite a person',
+			'ge.equipe.invitation.ajouterALEquipe' => 'Add to the team',
+			'ge.equipe.invitation.consequenceInscrite' => 'The person sees the invitation in their app, with a notification. The capabilities ticked below are only given if they accept. They keep their role and their space.',
+			'ge.equipe.invitation.chemin' => 'Who do you want to invite?',
+			'ge.equipe.invitation.cheminInscrite' => 'A person who is already registered',
+			'ge.equipe.invitation.cheminInscriteAide' => 'Choose this for a teacher or an accountant who already has an account: search by name, registration number or e-mail address.',
+			'ge.equipe.invitation.cheminNouvelle' => 'A new person',
+			'ge.equipe.invitation.cheminNouvelleAide' => 'Choose this for someone with no account: write their e-mail address and they receive a link to create one.',
+			'ge.equipe.invitation.rechercher' => 'Search for a person',
+			'ge.equipe.invitation.rechercheAide' => 'Their name, registration number or full e-mail address.',
+			'ge.equipe.invitation.rechercheVide' => 'No registered person matches. Check the spelling, or invite them by e-mail in "A new person".',
+			'ge.equipe.invitation.rechercheErreur' => 'The search could not be done. Try again in a moment.',
+			'ge.equipe.invitation.personneManquante' => 'Choose the person to invite.',
+			'ge.equipe.invitation.capacitesAideInscrite' => 'The boxes are ticked from the default values. They are only given to the person if they accept the invitation.',
+			'ge.equipe.invitation.okInscrit' => ({required Object nom}) => 'Invitation sent to ${nom}. They see it in their app and must accept it.',
+			'ge.equipe.invitation.okBascule' => ({required Object courriel}) => '${courriel} already has an account: the invitation is in the person\'s app, not by e-mail. They must accept it.',
+			'ge.equipe.invitation.raisons.candidat_pas_admis' => 'applicant: their account is not open yet. Invite them once they are accepted.',
+			'ge.equipe.invitation.raisons.compte_pas_actif' => 'their account is not open. Invite them once it is.',
+			'ge.equipe.invitation.raisons.deja_invite' => 'an invitation already awaits their answer.',
+			'ge.equipe.invitation.raisons.soi_meme' => 'you cannot invite yourself.',
+			'ge.equipe.invitation.raisons.autre' => 'they cannot be invited right now.',
 			'ge.equipe.collaborateur.titre' => 'Collaborator',
 			'ge.equipe.collaborateur.retour' => 'Back to the team',
 			'ge.equipe.collaborateur.introuvableTitre' => 'This person is no longer in the team',
@@ -48423,6 +48521,12 @@ extension on TraductionsEn {
 			'ge.equipe.refus.parametre_invalide' => 'A value is not accepted. Check what you wrote.',
 			'ge.equipe.refus.double_verification_requise' => 'Confirm your two-step verification code first.',
 			'ge.equipe.refus.autre' => 'The server refused the action. Nothing was changed.',
+			'ge.equipe.refus.compte_famille' => 'This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.',
+			'ge.equipe.refus.candidat_pas_admis' => 'This person is still an applicant: their account is not open. Invite them once they are accepted.',
+			'ge.equipe.refus.compte_pas_actif' => 'This person\'s account is not open. Invite them once it is.',
+			'ge.equipe.refus.capacite_non_detenue' => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.',
+			'ge.equipe.refus.invitation_close' => 'This invitation is no longer pending. Reload the page to see what happened.',
+			'ge.equipe.refus.invitation_expiree' => 'This invitation has expired. Ask the management to invite you again.',
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Registrations',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'See the requests',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Read registration requests, interrupted registrations and refusals.',
@@ -48519,6 +48623,18 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.autre.titre' => 'Others',
 			'ge.equipe.capacites.inconnue.titre' => 'Another capability',
 			'ge.equipe.capacites.inconnue.aide' => 'This version of the app cannot describe it yet.',
+			'ge.equipe.monInvitation.titre' => 'You are invited to join the management team',
+			'ge.equipe.monInvitation.phrase' => ({required Object par}) => '${par} invites you to help the management. You keep your role and your space.',
+			'ge.equipe.monInvitation.phraseSansNom' => 'The management invites you to help. You keep your role and your space.',
+			_ => null,
+		} ?? switch (path) {
+			'ge.equipe.monInvitation.capacites' => ({required Object liste}) => 'If you accept, you will be able to: ${liste}.',
+			'ge.equipe.monInvitation.etAutres' => ({required Object n}) => 'and ${n} more',
+			'ge.equipe.monInvitation.consequence' => 'Nothing changes until you accept. You can decline, and the management can withdraw these rights later.',
+			'ge.equipe.monInvitation.accepter' => 'Accept the invitation',
+			'ge.equipe.monInvitation.refuser' => 'Decline the invitation',
+			'ge.equipe.monInvitation.accepte' => 'You accepted: the management gave you the planned rights.',
+			'ge.equipe.monInvitation.refuse' => 'Invitation declined. Nothing changed for you.',
 			'ge.antifuite.masque' => 'Contact details hidden',
 			'ge.antifuite.masqueAide' => 'A number, an address or a link was masked in this message.',
 			'ge.antifuite.titre' => 'Masked contacts',
@@ -48556,8 +48672,6 @@ extension on TraductionsEn {
 			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Sent on ${date}',
 			'ge.antifuite.lire.aucunOriginal' => 'The original is not kept for this message.',
 			'ge.antifuite.lire.fermer' => 'Close',
-			_ => null,
-		} ?? switch (path) {
 			'ge.antifuite.traiter.action' => 'Handle',
 			'ge.antifuite.traiter.titre' => 'Handle the report',
 			'ge.antifuite.traiter.consequence' => 'Your decision is kept with the date. It changes nothing for the family.',
@@ -48628,6 +48742,12 @@ extension on TraductionsEn {
 			'ge.codes.mixite_enfants_fermee' => 'This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class.',
 			'ge.codes.demande_deja_traitee' => 'This request is already handled: reload the list to see its state.',
 			'ge.codes.non_branche' => 'Direct placement by the family is not connected to the server yet: the switch stays off.',
+			'ge.codes.compte_famille' => 'This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.',
+			'ge.codes.candidat_pas_admis' => 'This person is still an applicant: their account is not open. Invite them once they are accepted.',
+			'ge.codes.compte_pas_actif' => 'This person\'s account is not open. Invite them once it is.',
+			'ge.codes.capacite_non_detenue' => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.',
+			'ge.codes.invitation_close' => 'This invitation is no longer pending. Reload the page to see what happened.',
+			'ge.codes.invitation_expiree' => 'This invitation has expired. Ask the management to invite you again.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',
@@ -49020,6 +49140,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.autre' => 'Other criterion',
 			'ge.eleves.dossier.raisons.horaireSansRapport' => 'Schedule very different from the one requested',
 			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Siblings\' teacher unknown',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.notes.titre' => 'Internal notes',
 			'ge.eleves.dossier.notes.intro' => 'Read by the management only, erased with the account.',
 			'ge.eleves.dossier.notes.consigne' => 'Never any medical information.',
@@ -49070,8 +49192,6 @@ extension on TraductionsEn {
 			'ge.comptes.champs.preuveAide' => 'Write what you checked, never a document number.',
 			'ge.comptes.champs.laisserVide' => 'Leave blank what does not change.',
 			'ge.comptes.champs.rechercher' => 'Search for a family',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.rechercherAide' => 'A family name or first name, at least two characters.',
 			'ge.comptes.champs.aucuneFamille' => 'No family found.',
 			'ge.comptes.champs.familleErreur' => 'The search could not complete. Nothing was changed.',

@@ -165,7 +165,8 @@ class LigneCollaborateur {
   }
 }
 
-/// Une invitation de collaborateur en cours.
+/// Une invitation de collaborateur en cours : par adresse (une personne sans
+/// compte) ou rattachee au profil d'une personne deja inscrite ([profil]).
 class InvitationCollaborateur {
   /// Cree l'invitation.
   const InvitationCollaborateur({
@@ -174,6 +175,10 @@ class InvitationCollaborateur {
     required this.courriel,
     required this.expireLe,
     this.capacitesPrevues = const <String>[],
+    this.profil,
+    this.role = '',
+    this.etat = 'en_attente',
+    this.resolueLe,
   });
 
   /// L'identifiant de l'invitation.
@@ -182,16 +187,34 @@ class InvitationCollaborateur {
   /// Le nom donne a l'invitation, ou vide.
   final String nom;
 
-  /// L'adresse invitee.
+  /// L'adresse invitee ; vide pour une personne deja inscrite (jamais rendue).
   final String courriel;
 
   /// Fin de validite.
   final DateTime? expireLe;
 
-  /// Les capacites prevues a l'inscription.
+  /// Les capacites prevues a l'inscription ou a l'acceptation.
   final List<String> capacitesPrevues;
 
-  /// Lit une invitation, ou `null`.
+  /// Le profil de la personne deja inscrite, ou `null` (invitation par adresse).
+  final String? profil;
+
+  /// Le role de la personne deja inscrite (`teacher`, `accountant`), ou vide.
+  final String role;
+
+  /// `en_attente`, ou `refusee` (lue pendant 14 jours).
+  final String etat;
+
+  /// Quand la personne a repondu, ou `null`.
+  final DateTime? resolueLe;
+
+  /// Vrai si l'invitation est rattachee a une personne deja inscrite.
+  bool get compteExistant => profil != null;
+
+  /// Vrai si la personne a refuse.
+  bool get refusee => etat == 'refusee';
+
+  /// Lit une invitation par adresse, ou `null`.
   static InvitationCollaborateur? depuisJson(Object? json) {
     if (json is! Map) return null;
     final Object? id = json['id'];
@@ -201,11 +224,129 @@ class InvitationCollaborateur {
       nom: (json['nom'] as String?) ?? '',
       courriel: (json['courriel'] as String?) ?? '',
       expireLe: _date(json['expireLe']),
-      capacitesPrevues: <String>[
-        if (json['capacitesPrevues'] is List)
-          for (final Object? c in json['capacitesPrevues'] as List)
-            if (c is String) c,
-      ],
+      capacitesPrevues: _textes(json['capacitesPrevues']),
+    );
+  }
+
+  /// Lit une invitation d'une personne deja inscrite
+  /// (`lister_invitations_comptes_existants`), ou `null`.
+  static InvitationCollaborateur? depuisJsonCompte(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['id'];
+    final Object? profil = json['profil'];
+    if (id is! String || id.isEmpty || profil is! String || profil.isEmpty) {
+      return null;
+    }
+    final String prenom = (json['prenom'] as String?) ?? '';
+    final String nom = (json['nom'] as String?) ?? '';
+    return InvitationCollaborateur(
+      id: id,
+      nom: '$prenom $nom'.trim(),
+      courriel: '',
+      expireLe: _date(json['expireLe']),
+      capacitesPrevues: _textes(json['capacitesPrevues']),
+      profil: profil,
+      role: (json['role'] as String?) ?? '',
+      etat: (json['etat'] as String?) ?? 'en_attente',
+      resolueLe: _date(json['resolueLe']),
+    );
+  }
+}
+
+List<String> _textes(Object? v) => <String>[
+  if (v is List)
+    for (final Object? c in v)
+      if (c is String) c,
+];
+
+/// Une personne deja inscrite, trouvee par la recherche de l'invitation
+/// (`chercher_invitables_equipe`). Jamais d'adresse.
+class PersonneInvitable {
+  /// Cree la personne.
+  const PersonneInvitable({
+    required this.id,
+    required this.prenom,
+    required this.nom,
+    required this.role,
+    required this.matricule,
+    required this.invitable,
+    this.raison,
+  });
+
+  /// Le profil.
+  final String id;
+
+  /// Le prenom.
+  final String prenom;
+
+  /// Le nom.
+  final String nom;
+
+  /// `teacher` ou `accountant`.
+  final String role;
+
+  /// Le matricule.
+  final String matricule;
+
+  /// Vrai si on peut l'inviter maintenant.
+  final bool invitable;
+
+  /// Pourquoi pas (`candidat_pas_admis`, `compte_pas_actif`, `deja_invite`,
+  /// `soi_meme`), ou `null`.
+  final String? raison;
+
+  /// Le nom complet.
+  String get nomComplet => '$prenom $nom'.trim();
+
+  /// Lit une ligne, ou `null`.
+  static PersonneInvitable? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['id'];
+    if (id is! String || id.isEmpty) return null;
+    return PersonneInvitable(
+      id: id,
+      prenom: (json['prenom'] as String?) ?? '',
+      nom: (json['nom'] as String?) ?? '',
+      role: (json['role'] as String?) ?? '',
+      matricule: (json['matricule'] as String?) ?? '',
+      invitable: json['invitable'] == true,
+      raison: json['raison'] as String?,
+    );
+  }
+}
+
+/// L'invitation en attente de la personne connectee (`mon_invitation_equipe`).
+class MonInvitationEquipe {
+  /// Cree l'invitation.
+  const MonInvitationEquipe({
+    required this.id,
+    required this.expireLe,
+    required this.capacites,
+    required this.invitePar,
+  });
+
+  /// L'identifiant.
+  final String id;
+
+  /// Fin de validite.
+  final DateTime? expireLe;
+
+  /// Les capacites que l'acceptation donnerait.
+  final List<String> capacites;
+
+  /// « Prenom N. » de la personne qui invite, ou vide.
+  final String invitePar;
+
+  /// Lit l'invitation, ou `null` (aucune en attente, ou illisible).
+  static MonInvitationEquipe? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['id'];
+    if (id is! String || id.isEmpty) return null;
+    return MonInvitationEquipe(
+      id: id,
+      expireLe: _date(json['expireLe']),
+      capacites: _textes(json['capacites']),
+      invitePar: (json['invitePar'] as String?) ?? '',
     );
   }
 }

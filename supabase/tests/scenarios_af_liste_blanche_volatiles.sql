@@ -814,7 +814,17 @@ declare
     'retirer_capacite(uuid,text,text,uuid)',
     'regler_capacites(uuid,text[],text[],text,uuid)',
     'attribuer_dossier(uuid,uuid,text,uuid)',
-    'regler_routage_notification(text,text,boolean,text,uuid)'
+    'regler_routage_notification(text,text,boolean,text,uuid)',
+    -- V1-EQUIPE-INVITER-EXISTANT (29/11/2026) : inviter dans l'equipe une personne deja inscrite (enseignant, comptable).
+    -- inviter_collaborateur_inscrit et revoquer_invitation_equipe_compte : garde de capacite `equipe.inviter`
+    -- (private.ge_ouvrir -> exiger_capacite), double verification, cle d'idempotence, motif de 3 a 500 signes ; ecrivent
+    -- private.invitations_equipe_compte, private.ge_idempotence / ge_journal, audit_logs et une notification ; elles ne
+    -- posent AUCUNE capacite. repondre_invitation_equipe : la personne invitee elle-meme (garde positive : role teacher ou
+    -- accountant, app_account_valid(), invitation rattachee a auth.uid()) ; elle ne pose que les capacites prevues par
+    -- l'invitation, jamais une non delegable, et ne touche ni le role ni le compte. Relues par l'agent du lot le 29/11/2026.
+    'inviter_collaborateur_inscrit(uuid,text[],text,uuid)',
+    'revoquer_invitation_equipe_compte(uuid,text,uuid)',
+    'repondre_invitation_equipe(uuid,boolean,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

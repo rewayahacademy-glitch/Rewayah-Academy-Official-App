@@ -50,8 +50,20 @@ import 'section_missions.dart';
 
 /// La page « Equipe de la direction ».
 class EquipeDirectionPage extends ConsumerStatefulWidget {
-  /// Cree la page.
-  const EquipeDirectionPage({super.key});
+  /// Cree la page. [inviterAuDepart] : la feuille « Inviter une personne »
+  /// s'ouvre des que les droits sont lus (tableau de bord, liste des
+  /// enseignants) ; [rechercheInitiale] : le nom deja cherche.
+  const EquipeDirectionPage({
+    super.key,
+    this.inviterAuDepart = false,
+    this.rechercheInitiale,
+  });
+
+  /// Ouvre la feuille d'invitation en arrivant.
+  final bool inviterAuDepart;
+
+  /// Le nom deja cherche dans la feuille, ou `null`.
+  final String? rechercheInitiale;
 
   /// La cle de la page.
   static const Key clePage = ValueKey<String>('equipe-direction-page');
@@ -80,6 +92,9 @@ class EquipeDirectionPage extends ConsumerStatefulWidget {
 class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
   String? _message;
 
+  /// Vrai quand la feuille ouverte a l'arrivee l'a ete (une seule fois).
+  bool _departFait = false;
+
   /// Les dossiers des pages suivantes de « Mes dossiers » et le curseur de la
   /// prochaine (vide : plus de suite).
   List<MarqueFamille> _suiteDossiers = <MarqueFamille>[];
@@ -107,21 +122,31 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
     setState(() => _message = m);
   }
 
-  void _inviter() => _ouvrir(
+  void _inviter({String? recherche}) => _ouvrir(
     t.ge.equipe.invitation.titre,
     (VoidCallback fermer, ValueChanged<String> fini) =>
-        FeuilleInviterCollaborateur(onFini: fini, onAnnuler: fermer),
+        FeuilleInviterCollaborateur(
+          onFini: fini,
+          onAnnuler: fermer,
+          rechercheInitiale: recherche,
+        ),
   );
 
   void _revoquer(InvitationCollaborateur i) => _ouvrir(
     t.admin.equipe.feuille.revoquer.titre,
-    (VoidCallback fermer, ValueChanged<String> fini) => FeuilleAMotif(
-      geste: GesteAMotif.revoquer,
-      cible: i.id,
-      nom: i.courriel,
-      onFini: fini,
-      onAnnuler: fermer,
-    ),
+    (VoidCallback fermer, ValueChanged<String> fini) => i.compteExistant
+        ? FeuilleRevoquerInvitationCompte(
+            invitation: i,
+            onFini: fini,
+            onAnnuler: fermer,
+          )
+        : FeuilleAMotif(
+            geste: GesteAMotif.revoquer,
+            cible: i.id,
+            nom: i.courriel,
+            onFini: fini,
+            onAnnuler: fermer,
+          ),
   );
 
   void _regler(RoutageNotification r) => _ouvrir(
@@ -164,6 +189,17 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
 
   Widget _contenu(CapacitesDirection c) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    // Arrive depuis le tableau de bord ou la liste des enseignants : la feuille
+    // s'ouvre une fois, si la personne peut inviter et si le reseau est la.
+    if (widget.inviterAuDepart &&
+        !_departFait &&
+        c.a(CapaciteDirection.equipeInviter) &&
+        !horsLigne) {
+      _departFait = true;
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) _inviter(recherche: widget.rechercheInitiale);
+      });
+    }
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
         final bool large =
@@ -382,12 +418,26 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
         for (final InvitationCollaborateur i in l)
           SettingRow(
             key: ValueKey<String>('equipe-invitation-${i.id}'),
-            title: i.nom.isEmpty ? i.courriel : '${i.nom} · ${i.courriel}',
+            title: i.compteExistant
+                ? i.nom
+                : (i.nom.isEmpty ? i.courriel : '${i.nom} · ${i.courriel}'),
             description: <String>[
-              if (i.expireLe != null) r.expire(date: dateCourte(i.expireLe!)),
+              if (i.compteExistant) libelleRoleCollaborateur(i.role),
+              if (i.compteExistant)
+                i.refusee
+                    ? r.aRefuse(
+                        date: i.resolueLe == null
+                            ? ''
+                            : dateCourte(i.resolueLe!),
+                      )
+                    : r.attendSaReponse,
+              if (i.expireLe != null && !i.refusee)
+                r.expire(date: dateCourte(i.expireLe!)),
               r.capacitesPrevues(n: i.capacitesPrevues.length),
             ].join(' · '),
-            controle: horsLigne || !c.a(CapaciteDirection.equipeInviter)
+            controle: horsLigne ||
+                    i.refusee ||
+                    !c.a(CapaciteDirection.equipeInviter)
                 ? null
                 : MenuActions(
                     points: true,

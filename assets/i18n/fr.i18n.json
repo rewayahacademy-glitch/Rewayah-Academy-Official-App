@@ -10179,7 +10179,10 @@
       "seanceTermineeCahierAttend": "Le cahier de transmission attend vos informations.",
       "seanceTermineeCahierDepose": "Cahier déposé, merci.",
       "seanceTermineePhrases": "{premiere} {suite}",
-      "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire."
+      "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire.",
+      "invitationEquipe": "La direction vous invite à rejoindre son équipe.",
+      "invitationEquipeAcceptee": "Une personne a accepté votre invitation à l'équipe.",
+      "invitationEquipeRefusee": "Une personne a refusé votre invitation à l'équipe."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",
@@ -18830,7 +18833,7 @@
     "equipe": {
       "titre": "Équipe de la direction",
       "sousTitre": "Les collaborateurs qui vous aident à tenir l'académie, et ce que chacun peut faire.",
-      "inviter": "Inviter un collaborateur",
+      "inviter": "Inviter une personne",
       "roles": {
         "associe": "Collaborateur",
         "teacher": "Enseignant",
@@ -18853,7 +18856,11 @@
         "expire": "Expire le {date}",
         "capacitesPrevues": "Capacités prévues\u00a0: {n}",
         "revoquer": "Révoquer l'invitation",
-        "menu": "Autres actions\u00a0: {nom}"
+        "menu": "Autres actions\u00a0: {nom}",
+        "attendSaReponse": "Attend sa réponse",
+        "aRefuse": "A refusé le {date}",
+        "revoquerConsequence": "{nom} ne pourra plus accepter cette invitation. Rien ne lui a été donné, rien ne lui sera retiré.",
+        "revoquee": "Invitation retirée pour {nom}."
       },
       "alertes": {
         "titre": "Qui reçoit quelles alertes",
@@ -18917,7 +18924,7 @@
         "phrase": "Cette page ne peut pas encore lire l'équipe sur ce serveur. Rechargez plus tard."
       },
       "invitation": {
-        "titre": "Inviter un collaborateur",
+        "titre": "Inviter une personne",
         "consequence": "La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus\u00a0; vous pourrez les changer à tout moment.",
         "courriel": "Adresse e-mail",
         "courrielManquant": "Écrivez l'adresse e-mail de la personne.",
@@ -18933,7 +18940,30 @@
         "choisirAide": "À choisir pour une aide sur mesure\u00a0: vous cochez chaque capacité, par rubrique.",
         "envoyer": "Envoyer l'invitation",
         "ok": "Invitation envoyée à {courriel}.",
-        "okSansCourriel": "Invitation créée pour {courriel}. Le courriel n'est pas encore parti\u00a0: recommencez dans un instant pour le vérifier."
+        "okSansCourriel": "Invitation créée pour {courriel}. Le courriel n'est pas encore parti\u00a0: recommencez dans un instant pour le vérifier.",
+        "inviterUnePersonne": "Inviter une personne",
+        "ajouterALEquipe": "Ajouter à l'équipe",
+        "consequenceInscrite": "La personne voit l'invitation dans son application, avec une notification. Les capacités cochées plus bas ne lui sont données que si elle accepte. Elle garde son rôle et son espace.",
+        "chemin": "Qui voulez-vous inviter\u00a0?",
+        "cheminInscrite": "Une personne déjà inscrite",
+        "cheminInscriteAide": "À choisir pour un enseignant, une enseignante ou un comptable qui a déjà un compte\u00a0: on la cherche par son nom, son matricule ou son adresse e-mail.",
+        "cheminNouvelle": "Une nouvelle personne",
+        "cheminNouvelleAide": "À choisir pour quelqu'un qui n'a pas de compte\u00a0: on écrit son adresse e-mail et elle reçoit un lien pour en créer un.",
+        "rechercher": "Chercher une personne",
+        "rechercheAide": "Son nom, son matricule ou son adresse e-mail complète.",
+        "rechercheVide": "Aucune personne inscrite ne correspond. Vérifiez l'écriture, ou invitez-la par son adresse e-mail dans «\u00a0Une nouvelle personne\u00a0».",
+        "rechercheErreur": "La recherche n'a pas pu être faite. Réessayez dans un instant.",
+        "personneManquante": "Choisissez la personne à inviter.",
+        "capacitesAideInscrite": "Les cases sont cochées selon les valeurs par défaut. Elles ne sont données à la personne que si elle accepte l'invitation.",
+        "okInscrit": "Invitation envoyée à {nom}. Elle la voit dans son application et doit l'accepter.",
+        "okBascule": "{courriel} a déjà un compte\u00a0: l'invitation est dans l'application de la personne, et non par e-mail. Elle doit l'accepter.",
+        "raisons": {
+          "candidat_pas_admis": "candidate\u00a0: son compte n'est pas encore ouvert. Invitez-la quand elle sera acceptée.",
+          "compte_pas_actif": "son compte n'est pas ouvert. Invitez-la quand il le sera.",
+          "deja_invite": "une invitation attend déjà sa réponse.",
+          "soi_meme": "vous ne vous invitez pas vous-même.",
+          "autre": "elle ne peut pas être invitée maintenant."
+        }
       },
       "collaborateur": {
         "titre": "Collaborateur",
@@ -19031,7 +19061,13 @@
         "etat_incompatible": "Ce geste n'est pas possible dans l'état actuel.",
         "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez écrit.",
         "double_verification_requise": "Confirmez d'abord votre code de double vérification.",
-        "autre": "Le serveur a refusé le geste. Rien n'a été changé."
+        "autre": "Le serveur a refusé le geste. Rien n'a été changé.",
+        "compte_famille": "Cette adresse est celle d'un compte de famille (tuteur ou élève)\u00a0: il ne peut pas rejoindre l'équipe. Invitez une autre adresse e-mail.",
+        "candidat_pas_admis": "Cette personne est encore candidate\u00a0: son compte n'est pas ouvert. Invitez-la quand elle sera acceptée.",
+        "compte_pas_actif": "Le compte de cette personne n'est pas ouvert. Invitez-la quand il le sera.",
+        "capacite_non_detenue": "Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d'abord à la direction.",
+        "invitation_close": "Cette invitation n'est plus en attente. Rechargez la page pour voir ce qui s'est passé.",
+        "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau."
       },
       "capacites": {
         "rubriques": {
@@ -19238,6 +19274,18 @@
           "titre": "Une autre capacité",
           "aide": "Cette version de l'application ne sait pas encore la décrire."
         }
+      },
+      "monInvitation": {
+        "titre": "Vous êtes invité à rejoindre l'équipe de la direction",
+        "phrase": "{par} vous invite à aider la direction. Vous gardez votre rôle et votre espace.",
+        "phraseSansNom": "La direction vous invite à l'aider. Vous gardez votre rôle et votre espace.",
+        "capacites": "Si vous acceptez, vous pourrez\u00a0: {liste}.",
+        "etAutres": "et {n} autres",
+        "consequence": "Rien ne change tant que vous n'avez pas accepté. Vous pouvez refuser, et la direction peut retirer ces droits plus tard.",
+        "accepter": "Accepter l'invitation",
+        "refuser": "Refuser l'invitation",
+        "accepte": "Vous avez accepté\u00a0: la direction vous a donné les droits prévus.",
+        "refuse": "Invitation refusée. Rien n'a changé pour vous."
       }
     },
     "antifuite": {
@@ -19363,7 +19411,13 @@
       "genre_eleve_inconnu": "Le genre de l'élève n'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.",
       "mixite_enfants_fermee": "Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.",
       "demande_deja_traitee": "Cette demande est déjà traitée : rechargez la liste pour voir son état.",
-      "non_branche": "Le placement direct par la famille n'est pas encore branché sur le serveur : l'interrupteur reste éteint."
+      "non_branche": "Le placement direct par la famille n'est pas encore branché sur le serveur : l'interrupteur reste éteint.",
+      "compte_famille": "Cette adresse est celle d'un compte de famille (tuteur ou élève)\u00a0: il ne peut pas rejoindre l'équipe. Invitez une autre adresse e-mail.",
+      "candidat_pas_admis": "Cette personne est encore candidate\u00a0: son compte n'est pas ouvert. Invitez-la quand elle sera acceptée.",
+      "compte_pas_actif": "Le compte de cette personne n'est pas ouvert. Invitez-la quand il le sera.",
+      "capacite_non_detenue": "Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d'abord à la direction.",
+      "invitation_close": "Cette invitation n'est plus en attente. Rechargez la page pour voir ce qui s'est passé.",
+      "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau."
     },
     "barre": {
       "aDecider": "À décider",

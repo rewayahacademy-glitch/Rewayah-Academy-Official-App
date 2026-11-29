@@ -10182,7 +10182,10 @@
       "seanceTermineeCahierAttend": "The handover notebook is waiting for your information.",
       "seanceTermineeCahierDepose": "Notebook submitted, thank you.",
       "seanceTermineePhrases": "{premiere} {suite}",
-      "inconnu": "This notification needs a more recent version of the app. Reload the page to read it."
+      "inconnu": "This notification needs a more recent version of the app. Reload the page to read it.",
+      "invitationEquipe": "The management invites you to join its team.",
+      "invitationEquipeAcceptee": "A person accepted your invitation to the team.",
+      "invitationEquipeRefusee": "A person declined your invitation to the team."
     },
     "filtres": {
       "libelle": "Filter notifications",
@@ -18842,7 +18845,7 @@
     "equipe": {
       "titre": "The direction's team",
       "sousTitre": "The collaborators who help you run the academy, and what each can do.",
-      "inviter": "Invite a collaborator",
+      "inviter": "Invite a person",
       "roles": {
         "associe": "Collaborator",
         "teacher": "Teacher",
@@ -18865,7 +18868,11 @@
         "expire": "Expires on {date}",
         "capacitesPrevues": "Planned capabilities: {n}",
         "revoquer": "Revoke the invitation",
-        "menu": "More actions for the invitation of {nom}"
+        "menu": "More actions for the invitation of {nom}",
+        "attendSaReponse": "Awaiting their answer",
+        "aRefuse": "Declined on {date}",
+        "revoquerConsequence": "{nom} will no longer be able to accept this invitation. Nothing was given to them, nothing will be taken away.",
+        "revoquee": "Invitation of {nom} withdrawn."
       },
       "alertes": {
         "titre": "Who receives which alerts",
@@ -18929,7 +18936,7 @@
         "phrase": "This page cannot read the team on this server yet. Try again later."
       },
       "invitation": {
-        "titre": "Invite a collaborator",
+        "titre": "Invite a person",
         "consequence": "The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.",
         "courriel": "E-mail address",
         "courrielManquant": "Write the person's e-mail address.",
@@ -18945,7 +18952,30 @@
         "choisirAide": "Choose this for tailor-made help: you tick each capability, by section.",
         "envoyer": "Send the invitation",
         "ok": "Invitation sent to {courriel}.",
-        "okSansCourriel": "Invitation created for {courriel}. The e-mail has not left yet: try again in a moment to check."
+        "okSansCourriel": "Invitation created for {courriel}. The e-mail has not left yet: try again in a moment to check.",
+        "inviterUnePersonne": "Invite a person",
+        "ajouterALEquipe": "Add to the team",
+        "consequenceInscrite": "The person sees the invitation in their app, with a notification. The capabilities ticked below are only given if they accept. They keep their role and their space.",
+        "chemin": "Who do you want to invite?",
+        "cheminInscrite": "A person who is already registered",
+        "cheminInscriteAide": "Choose this for a teacher or an accountant who already has an account: search by name, registration number or e-mail address.",
+        "cheminNouvelle": "A new person",
+        "cheminNouvelleAide": "Choose this for someone with no account: write their e-mail address and they receive a link to create one.",
+        "rechercher": "Search for a person",
+        "rechercheAide": "Their name, registration number or full e-mail address.",
+        "rechercheVide": "No registered person matches. Check the spelling, or invite them by e-mail in \"A new person\".",
+        "rechercheErreur": "The search could not be done. Try again in a moment.",
+        "personneManquante": "Choose the person to invite.",
+        "capacitesAideInscrite": "The boxes are ticked from the default values. They are only given to the person if they accept the invitation.",
+        "okInscrit": "Invitation sent to {nom}. They see it in their app and must accept it.",
+        "okBascule": "{courriel} already has an account: the invitation is in the person's app, not by e-mail. They must accept it.",
+        "raisons": {
+          "candidat_pas_admis": "applicant: their account is not open yet. Invite them once they are accepted.",
+          "compte_pas_actif": "their account is not open. Invite them once it is.",
+          "deja_invite": "an invitation already awaits their answer.",
+          "soi_meme": "you cannot invite yourself.",
+          "autre": "they cannot be invited right now."
+        }
       },
       "collaborateur": {
         "titre": "Collaborator",
@@ -19043,7 +19073,13 @@
         "etat_incompatible": "This action is not possible in the current state.",
         "parametre_invalide": "A value is not accepted. Check what you wrote.",
         "double_verification_requise": "Confirm your two-step verification code first.",
-        "autre": "The server refused the action. Nothing was changed."
+        "autre": "The server refused the action. Nothing was changed.",
+        "compte_famille": "This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.",
+        "candidat_pas_admis": "This person is still an applicant: their account is not open. Invite them once they are accepted.",
+        "compte_pas_actif": "This person's account is not open. Invite them once it is.",
+        "capacite_non_detenue": "You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.",
+        "invitation_close": "This invitation is no longer pending. Reload the page to see what happened.",
+        "invitation_expiree": "This invitation has expired. Ask the management to invite you again."
       },
       "capacites": {
         "rubriques": {
@@ -19250,6 +19286,18 @@
           "titre": "Another capability",
           "aide": "This version of the app cannot describe it yet."
         }
+      },
+      "monInvitation": {
+        "titre": "You are invited to join the management team",
+        "phrase": "{par} invites you to help the management. You keep your role and your space.",
+        "phraseSansNom": "The management invites you to help. You keep your role and your space.",
+        "capacites": "If you accept, you will be able to: {liste}.",
+        "etAutres": "and {n} more",
+        "consequence": "Nothing changes until you accept. You can decline, and the management can withdraw these rights later.",
+        "accepter": "Accept the invitation",
+        "refuser": "Decline the invitation",
+        "accepte": "You accepted: the management gave you the planned rights.",
+        "refuse": "Invitation declined. Nothing changed for you."
       }
     },
     "antifuite": {
@@ -19375,7 +19423,13 @@
       "genre_eleve_inconnu": "The student's gender is not known: correct it with “Correct the account”, then try again.",
       "mixite_enfants_fermee": "This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class.",
       "demande_deja_traitee": "This request is already handled: reload the list to see its state.",
-      "non_branche": "Direct placement by the family is not connected to the server yet: the switch stays off."
+      "non_branche": "Direct placement by the family is not connected to the server yet: the switch stays off.",
+      "compte_famille": "This address belongs to a family account (guardian or student): it cannot join the team. Invite another e-mail address.",
+      "candidat_pas_admis": "This person is still an applicant: their account is not open. Invite them once they are accepted.",
+      "compte_pas_actif": "This person's account is not open. Invite them once it is.",
+      "capacite_non_detenue": "You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.",
+      "invitation_close": "This invitation is no longer pending. Reload the page to see what happened.",
+      "invitation_expiree": "This invitation has expired. Ask the management to invite you again."
     },
     "barre": {
       "aDecider": "To decide",
