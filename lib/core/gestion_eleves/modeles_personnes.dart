@@ -64,6 +64,10 @@ enum SignalEleve {
   /// Un depart prevu a une date future.
   departPrevu('depart_prevu'),
 
+  /// Le compte provisoire du titulaire a un acces echu (migration
+  /// `20261210133000`).
+  accesEchu('acces_echu'),
+
   /// Reserve a la vague 2.
   absencesRepetees('absences_repetees'),
 

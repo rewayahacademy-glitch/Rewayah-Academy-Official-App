@@ -74,10 +74,10 @@ enum AdminDomaine {
 /// 29/11/2026 : aucun lien mort). Les lots ELEVES-FAMILLES et EQUIPE
 /// remplacent ces trois cibles par `RoutesGestionEleves.eleves`, `.familles` et
 /// `.equipe` en enregistrant leurs routes.
-const String cibleEleves = '${Routes.adminPersonnesComptes}?vue=eleves';
+const String cibleEleves = RoutesGestionEleves.eleves;
 
 /// Voir [cibleEleves].
-const String cibleFamilles = '${Routes.adminPersonnesComptes}?vue=familles';
+const String cibleFamilles = RoutesGestionEleves.familles;
 
 /// Voir [cibleEleves].
 const String cibleEquipe = Routes.adminPersonnes;

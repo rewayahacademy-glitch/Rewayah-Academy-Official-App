@@ -64,6 +64,7 @@ class SelecteurSection<T> extends StatelessWidget {
     required this.onChange,
     this.menuAuContenu = false,
     this.iconesEnRepli = false,
+    this.epouseSegments = false,
     super.key,
   });
 
@@ -73,6 +74,11 @@ class SelecteurSection<T> extends StatelessWidget {
   /// deroulant ; ailleurs, les libelles seuls. Faux par defaut : rien ne
   /// change ailleurs.
   final bool iconesEnRepli;
+
+  /// Option (Personnes, 29/11/2026) : en mode segmente naturel, sous une
+  /// contrainte lache, le selecteur et sa cle epousent leurs segments au lieu
+  /// de s'etirer. Faux par defaut : aucun autre ecran ne change.
+  final bool epouseSegments;
 
   /// Mode opt-in (pilote, 01/11/2026, relecture de la PR 126) : en menu, le
   /// declencheur prend la largeur de son plus long libelle, et non toute la
@@ -259,8 +265,12 @@ class SelecteurSection<T> extends StatelessWidget {
               ),
             ),
             ModeSelecteurSection.segmenteComplet => _segmente(visibles),
+            // `epouseSegments` : sous une contrainte lache, le selecteur (et
+            // sa cle) epouse ses segments au lieu de s'etirer ; sous une
+            // contrainte serree (une colonne etiree), rien ne change.
             ModeSelecteurSection.segmenteNaturel => Align(
               alignment: AlignmentDirectional.centerStart,
+              widthFactor: epouseSegments ? 1 : null,
               child: SizedBox(
                 width: sections.length * (libelleMax + _margeSegment),
                 child: _segmente(visibles),

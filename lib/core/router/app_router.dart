@@ -49,6 +49,7 @@ import '../../features/admin_demandes/demandes_page.dart'
     deferred as d_demandes_page;
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
+import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
 import '../../features/admin_enseignants/enseignants_page.dart'
     deferred as d_enseignants_page;
 import '../../features/admin_equipe_direction/collaborateur_page.dart'
@@ -57,6 +58,10 @@ import '../../features/admin_equipe_direction/contacts_masques_page.dart'
     deferred as d_contacts_masques_page;
 import '../../features/admin_equipe_direction/equipe_direction_page.dart'
     deferred as d_equipe_direction_page;
+import '../../features/admin_familles/famille_page.dart'
+    deferred as d_famille_page;
+import '../../features/admin_familles/familles_page.dart'
+    deferred as d_familles_page;
 import '../../features/admin_finance/finance_page.dart'
     deferred as d_finance_page;
 import '../../features/admin_groupes/groupes_page.dart'
@@ -379,6 +384,9 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_enseignants_page', d_enseignants_page.loadLibrary),
   ('d_personnes_page', d_personnes_page.loadLibrary),
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
+  ('d_eleves_page', d_eleves_page.loadLibrary),
+  ('d_familles_page', d_familles_page.loadLibrary),
+  ('d_famille_page', d_famille_page.loadLibrary),
   ('d_catalogue_page', d_catalogue_page.loadLibrary),
   ('d_chiffres_page', d_chiffres_page.loadLibrary),
   ('d_communaute_page', d_communaute_page.loadLibrary),
@@ -2504,17 +2512,81 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // FICHE-ELEVE-DIRECTION (22/11/2026) : la fiche d'un eleve, lue par la
       // direction. Chemin distinct de `candidatures/:reference` (aucune
       // collision) ; l'identifiant est une demande, le serveur decide.
+      // GESTION-ELEVES (V1-E-ELEVES-FAMILLES) : l'ancienne adresse de la
+      // fiche renvoie vers la nouvelle (CONTRAT-V1 §4.4, G3).
       GoRouteSure(
         path: Routes.adminPersonnesEleve,
+        redirect: (BuildContext _, GoRouterState etat) =>
+            RoutesGestionEleves.elevePour(etat.pathParameters['eleveId'] ?? ''),
+      ),
+      // Le dossier d'un eleve, lu par la direction : la page existante.
+      GoRouteSure(
+        path: RoutesGestionEleves.eleve,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_fiche_eleve_direction_page',
-            charger: d_fiche_eleve_direction_page.loadLibrary,
-            construire: () =>
-                d_fiche_eleve_direction_page.FicheEleveDirectionPage(
-                  eleveId: etat.pathParameters['eleveId'] ?? '',
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_fiche_eleve_direction_page',
+              charger: d_fiche_eleve_direction_page.loadLibrary,
+              construire: () =>
+                  d_fiche_eleve_direction_page.FicheEleveDirectionPage(
+                    eleveId: etat.pathParameters['eleveId'] ?? '',
+                  ),
+            ),
+          ),
+        ),
+      ),
+      // La liste des eleves : `?vue=sans_classe`, `en_pause`, `partis`...
+      GoRouteSure(
+        path: RoutesGestionEleves.eleves,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_eleves_page',
+              charger: d_eleves_page.loadLibrary,
+              construire: () => d_eleves_page.ElevesPage(
+                vueInitiale: d_eleves_page.ElevesPage.vueDeAdresse(
+                  etat.uri.queryParameters['vue'],
                 ),
+                rechercheInitiale: etat.uri.queryParameters['q'] ?? '',
+              ),
+            ),
+          ),
+        ),
+      ),
+      // La liste des familles, et la page d'une famille (l'arbre, F5).
+      GoRouteSure(
+        path: RoutesGestionEleves.familles,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_familles_page',
+              charger: d_familles_page.loadLibrary,
+              construire: () => d_familles_page.FamillesPage(
+                signalInitial: etat.uri.queryParameters['signal'],
+              ),
+            ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.famille,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_famille_page',
+              charger: d_famille_page.loadLibrary,
+              construire: () => d_famille_page.FamillePage(
+                foyerId: etat.pathParameters['foyerId'] ?? '',
+              ),
+            ),
           ),
         ),
       ),
@@ -2581,6 +2653,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // adresse jusqu'a l'etape (e).
       GoRouteSure(
         path: Routes.adminPersonnes,
+        // G3 bis (29/11/2026) : les onglets Eleves et Familles n'existent plus
+        // ici, leurs anciennes adresses ouvrent les nouvelles pages.
+        redirect: (BuildContext _, GoRouterState etat) =>
+            switch (etat.uri.queryParameters['onglet']) {
+              'eleves' => RoutesGestionEleves.eleves,
+              'familles' => RoutesGestionEleves.familles,
+              _ => null,
+            },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
           child: PageDifferee(
@@ -2625,6 +2705,19 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // defaut mesure le 18 septembre 2026.
       GoRouteSure(
         path: Routes.adminPersonnesComptes,
+        // G3 bis : les vues Eleves et Familles de Comptes ne sont plus ; les
+        // anciennes adresses (`?vue=` et l'ancien `?role=`) ouvrent les pages
+        // qui les remplacent.
+        redirect: (BuildContext _, GoRouterState etat) {
+          final Map<String, String> q = etat.uri.queryParameters;
+          if (q['vue'] == 'eleves' || q['role'] == 'student') {
+            return RoutesGestionEleves.eleves;
+          }
+          if (q['vue'] == 'familles' || q['role'] == 'guardian') {
+            return RoutesGestionEleves.familles;
+          }
+          return null;
+        },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
           // DASH-ADM-ECHUS : `?filtre=echus` ouvre la page sur les acces echus.

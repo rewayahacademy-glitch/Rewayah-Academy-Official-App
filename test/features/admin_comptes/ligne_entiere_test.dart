@@ -62,7 +62,7 @@ CompteAdmin _compte(
   aEnseignant: false,
   enfantsDuFoyer: 0,
   detailsServis: true,
-  tranche: role == AppRole.student ? TrancheAge.enfant : null,
+  tranche: role == AppRole.teacher ? TrancheAge.enfant : null,
   admissionATraiter: admission,
 );
 
@@ -128,31 +128,6 @@ Finder _menuDe(String nom) => find.byWidgetPredicate(
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  for (final (String nom, Size taille) in <(String, Size)>[
-    ('ordinateur', const Size(1440, 900)),
-    ('telephone', const Size(390, 844)),
-  ]) {
-    testWidgets('$nom : la ligne d\'un eleve ouvre son dossier en pleine '
-        'page, sans apercu', (WidgetTester tester) async {
-      final List<String> ouverts = await _monter(
-        tester,
-        vue: 'eleves',
-        taille: taille,
-        comptes: <CompteAdmin>[
-          _compte('a', 'Amina', role: AppRole.student, admission: true),
-          _compte('b', 'Bilal', role: AppRole.student),
-        ],
-      );
-      await tester.tap(find.text('Amina Essai').first);
-      await tester.pumpAndSettle();
-
-      // G3 bis (29/11/2026) : plus d'apercu en feuille pour un eleve.
-      expect(find.byKey(cleApercuCompte), findsNothing);
-      expect(ouverts, <String>['/admin/personnes/eleves/a']);
-      expect(tester.takeException(), isNull);
-    });
-  }
-
   testWidgets('un geste de l\'apercu le ferme, puis se lance', (
     WidgetTester tester,
   ) async {
@@ -160,7 +135,7 @@ void main() {
       tester,
       vue: 'familles',
       comptes: <CompteAdmin>[
-        _compte('a', 'Amina', role: AppRole.guardian, admission: true),
+        _compte('a', 'Amina', role: AppRole.teacher, admission: true),
       ],
     );
     await tester.tap(find.text('Amina Essai').first);
@@ -179,7 +154,7 @@ void main() {
         tester,
         vue: 'eleves',
         comptes: <CompteAdmin>[
-          _compte('a', 'Amina', role: AppRole.student, admission: true),
+          _compte('a', 'Amina', role: AppRole.teacher, admission: true),
         ],
       );
       expect(_menuDe('Amina'), findsOneWidget);

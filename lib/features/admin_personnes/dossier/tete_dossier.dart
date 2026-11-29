@@ -17,6 +17,7 @@ import '../../../core/gestion_eleves/modeles_personnes.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/router/routes_gestion_eleves.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/bandeau_attention.dart';
@@ -237,7 +238,7 @@ class _Famille extends ConsumerWidget {
                       prenom: e.prenom.isEmpty ? (e.matricule ?? '') : e.prenom,
                     ),
                     onPress: () =>
-                        context.go(Routes.adminPersonnesElevePour(e.id)),
+                        context.go(RoutesGestionEleves.elevePour(e.id)),
                   ),
               ],
             ),

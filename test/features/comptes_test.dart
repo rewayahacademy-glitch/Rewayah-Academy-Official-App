@@ -176,7 +176,7 @@ void main() {
         _compte(
           identifiant: 'GUARDIAN-SR-000002',
           etat: AccountStatus.active,
-          role: AppRole.guardian,
+          role: AppRole.associe,
           piece: EtatPiece.aucune,
         ),
       ]),
@@ -198,7 +198,7 @@ void main() {
           _compte(
             identifiant: 'GUARDIAN-SR-000003',
             etat: AccountStatus.pendingKyc,
-            role: AppRole.guardian,
+            role: AppRole.associe,
             prenom: 'Mariam',
           ),
           _compte(
@@ -216,8 +216,8 @@ void main() {
       // La vue Enseignants s'ouvre : deux enseignants attendent.
       expect(_attente(tester), 2);
       expect(find.textContaining('Aucune pièce déposée'), findsWidgets);
-      // Le tuteur est dans Familles, sans phrase d'attente ni piece.
-      await _choisirVue(tester, 'Familles (1)');
+      // Le compte sans decision est dans Direction, sans phrase d'attente ni piece.
+      await _choisirVue(tester, 'Direction (1)');
       expect(
         find.textContaining(identifiantInsecable('GUARDIAN-SR-000003')),
         findsWidgets,
@@ -229,7 +229,7 @@ void main() {
       final CompteAdmin tuteur = _compte(
         identifiant: 'GUARDIAN-SR-000003',
         etat: AccountStatus.pendingKyc,
-        role: AppRole.guardian,
+        role: AppRole.associe,
       );
       final CompteAdmin enseignant = _compte(
         identifiant: 'TEACHER-AS-000001',
@@ -249,7 +249,7 @@ void main() {
         _compte(
           identifiant: 'GUARDIAN-SR-000003',
           etat: AccountStatus.pendingKyc,
-          role: AppRole.guardian,
+          role: AppRole.associe,
           joursDepuisInscription: 3,
         ),
       ]),
@@ -318,7 +318,7 @@ void main() {
         _compte(
           identifiant: 'STUDENT-LI-000001',
           etat: AccountStatus.active,
-          role: AppRole.student,
+          role: AppRole.associe,
           prenom: 'Lina',
         ),
         _compte(
@@ -423,7 +423,7 @@ void main() {
         _compte(
           identifiant: 'GUARDIAN-MS-000003',
           etat: AccountStatus.pendingKyc,
-          role: AppRole.guardian,
+          role: AppRole.associe,
         ),
         _compte(
           identifiant: 'UNKNOWN-XX-000001',
@@ -510,20 +510,20 @@ void main() {
         _compte(
           identifiant: 'GUARDIAN-MS-000003',
           etat: AccountStatus.pendingKyc,
-          role: AppRole.guardian,
+          role: AppRole.associe,
         ),
         _compte(
           identifiant: 'GUARDIAN-YB-000004',
           etat: AccountStatus.pendingKyc,
-          role: AppRole.guardian,
+          role: AppRole.associe,
         ),
         _compte(
           identifiant: 'GUARDIAN-LS-000001',
           etat: AccountStatus.active,
-          role: AppRole.guardian,
+          role: AppRole.associe,
         ),
       ]),
-      requete: const <String, String>{'vue': 'familles'},
+      requete: const <String, String>{'vue': 'direction'},
     );
 
     expect(tester.takeException(), isNull);
@@ -577,15 +577,15 @@ void main() {
         _compte(
           identifiant: 'GUARDIAN-MS-000003',
           etat: AccountStatus.pendingKyc,
-          role: AppRole.guardian,
+          role: AppRole.associe,
         ),
         _compte(
           identifiant: 'GUARDIAN-LS-000001',
           etat: AccountStatus.active,
-          role: AppRole.guardian,
+          role: AppRole.associe,
         ),
       ]),
-      requete: const <String, String>{'vue': 'familles'},
+      requete: const <String, String>{'vue': 'direction'},
     );
 
     expect(tester.takeException(), isNull);
@@ -604,11 +604,11 @@ void main() {
         _compte(
           identifiant: 'GUARDIAN-SR-000002',
           etat: AccountStatus.active,
-          role: AppRole.guardian,
+          role: AppRole.associe,
           piece: EtatPiece.aucune,
         ),
       ]),
-      requete: const <String, String>{'vue': 'familles'},
+      requete: const <String, String>{'vue': 'direction'},
     );
 
     expect(tester.takeException(), isNull);
@@ -677,21 +677,21 @@ void main() {
       _compte(
         identifiant: 'TUTOR-EC-000001',
         prenom: 'Echue',
-        role: AppRole.student,
+        role: AppRole.associe,
         etat: AccountStatus.provisionalActive,
         accesJusquAu: hier,
       ),
       _compte(
         identifiant: 'TUTOR-EC-000002',
         prenom: 'Encore',
-        role: AppRole.student,
+        role: AppRole.associe,
         etat: AccountStatus.provisionalActive,
         accesJusquAu: demain,
       ),
       _compte(
         identifiant: 'TUTOR-EC-000003',
         prenom: 'Active',
-        role: AppRole.student,
+        role: AppRole.associe,
         etat: AccountStatus.active,
         accesJusquAu: hier,
       ),
@@ -798,14 +798,14 @@ void main() {
         const ValueKey<String>('comptes-filtre-echus'),
       );
       await toucherFiltre(tester, filtre);
-      expect(adresse(), '/c?vue=eleves');
+      expect(adresse(), '/c?vue=direction');
       expect(find.textContaining('Encore'), findsWidgets);
       await toucherFiltre(tester, filtre);
-      expect(adresse(), '/c?vue=eleves&filtre=echus');
+      expect(adresse(), '/c?vue=direction&filtre=echus');
       expect(find.textContaining('Encore'), findsNothing);
       await tester.tap(find.byKey(FiltresActifs.cleToutEffacer));
       await tester.pumpAndSettle();
-      expect(adresse(), '/c?vue=eleves');
+      expect(adresse(), '/c?vue=direction');
     });
 
     // Revue DASH-ADM-ECHUS, defaut 3 : le cablage reel de `?filtre=echus`
@@ -815,46 +815,20 @@ void main() {
     ) async {
       final GoRouter routeur = await monterRouteur(
         tester,
-        Routes.adminPersonnesComptesEchus,
+        '${Routes.adminPersonnesComptes}?filtre=echus',
         source: FausseSourceSession(sessionActive(AppRole.admin)),
         taille: const Size(1440, 900),
         surcharges: <Override>[
           serviceComptesProvider.overrideWithValue(_FauxServiceComptes(jeu())),
         ],
       );
-      expect(lieu(routeur), Routes.adminPersonnesComptesEchus);
+      expect(lieu(routeur), '${Routes.adminPersonnesComptes}?filtre=echus');
       expect(find.byType(ComptesPage), findsOneWidget);
       expect(find.textContaining('Echue'), findsWidgets);
       expect(find.textContaining('Encore'), findsNothing);
       routeur.go(Routes.adminPersonnesComptes);
       await stabiliser(tester);
       expect(find.textContaining('Encore'), findsWidgets);
-    });
-
-    testWidgets('des acces echus chez les tuteurs ouvrent Familles', (
-      WidgetTester tester,
-    ) async {
-      await monter(
-        tester,
-        _FauxServiceComptes(<CompteAdmin>[
-          _compte(
-            identifiant: 'STUDENT-LI-000001',
-            prenom: 'Lina',
-            role: AppRole.student,
-            etat: AccountStatus.active,
-          ),
-          _compte(
-            identifiant: 'GUARDIAN-EC-000001',
-            prenom: 'Echue',
-            role: AppRole.guardian,
-            etat: AccountStatus.provisionalActive,
-            accesJusquAu: hier,
-          ),
-        ]),
-        echusSeulement: true,
-      );
-      expect(find.textContaining('Echue'), findsWidgets);
-      expect(find.textContaining('Lina'), findsNothing);
     });
 
     testWidgets('sans echu, pas de filtre a vide', (WidgetTester tester) async {

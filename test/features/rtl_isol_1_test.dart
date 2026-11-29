@@ -28,17 +28,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_horloge/emplacement_entree.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
-import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
 import 'package:rewayah_academy/features/controleur/compte_rendu_controle.dart';
 import 'package:rewayah_academy/features/controleur/observation_controle.dart';
 import 'package:rewayah_academy/features/controleur/observation_controle_page.dart';
@@ -47,64 +44,9 @@ import '../capture/outil_capture.dart';
 import '../support/demo/classe_demo.dart';
 import '../support/demo/demo_adulte_page.dart';
 import '../support/demo/demo_classe_page.dart';
-import '../support/harnais.dart';
 
 const String _fsi = '\u2068';
 const String _pdi = '\u2069';
-
-class _Comptes implements ServiceComptes {
-  @override
-  Future<List<CompteAdmin>> comptes() async => <CompteAdmin>[
-    // Un eleve lu sans la lecture par role : la vue Eleves dit, par un
-    // bandeau, ce qui manque (LISTES, 30/10/2026).
-    CompteAdmin(
-      profilId: 'STUDENT-LS-000004',
-      identifiant: 'STUDENT-LS-000004',
-      prenom: 'Lina',
-      nom: 'Sow',
-      role: AppRole.student,
-      etat: AccountStatus.active,
-      inscritLe: DateTime(2026, 9, 1),
-      accesJusquAu: null,
-      foyerId: null,
-      piece: EtatPiece.aucune,
-      contrats: 0,
-      aEnseignant: false,
-      enfantsDuFoyer: 0,
-    ),
-    CompteAdmin(
-      profilId: 'GUARDIAN-FB-000003',
-      identifiant: 'GUARDIAN-FB-000003',
-      prenom: 'Fatoumata',
-      nom: 'Diallo',
-      role: AppRole.guardian,
-      etat: AccountStatus.active,
-      inscritLe: DateTime(2026, 9, 1),
-      accesJusquAu: null,
-      foyerId: null,
-      piece: EtatPiece.validee,
-      contrats: 1,
-      aEnseignant: true,
-      enfantsDuFoyer: 2,
-    ),
-    // Un enseignant en attente depuis cinq jours : la synthese l'annonce.
-    CompteAdmin(
-      profilId: 'TEACHER-AS-000001',
-      identifiant: 'TEACHER-AS-000001',
-      prenom: 'Aicha',
-      nom: 'Sow',
-      role: AppRole.teacher,
-      etat: AccountStatus.pendingKyc,
-      inscritLe: DateTime.now().subtract(const Duration(days: 5)),
-      accesJusquAu: null,
-      foyerId: null,
-      piece: EtatPiece.aucune,
-      contrats: 0,
-      aEnseignant: false,
-      enfantsDuFoyer: 0,
-    ),
-  ];
-}
 
 /// Monte [routes] a [adresse], a 320 px et texte x2, dans la locale
 /// [langue] (l'arabe donne le sens RTL).
@@ -515,38 +457,6 @@ void main() {
     // LISTES-2 (30/10/2026) : plus de phrase de synthese au-dessus de la
     // liste (une puce « En attente » la remplace) ; la garde porte sur la
     // phrase qui reste, celle du bandeau de la vue Eleves.
-    testWidgets('Comptes : la phrase du bandeau garde son point ($cas)', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        langue,
-        () => ProviderScope(
-          overrides: <Override>[
-            serviceComptesProvider.overrideWithValue(_Comptes()),
-            // La lecture elle-meme dans la portee imbriquee : sinon elle vit
-            // dans la racine, avec le vrai service.
-            comptesProvider.overrideWith(
-              (Ref ref) => ref.watch(serviceComptesProvider).comptes(),
-            ),
-            serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-          ],
-          child: const ComptesPage(requete: <String, String>{'vue': 'eleves'}),
-        ),
-      );
-      final String phrase = t.admin.comptes.detailsAbsentsMessage;
-      expect(phrase, endsWith('.'));
-      final String dernier = phrase
-          .substring(0, phrase.length - 1)
-          .split(' ')
-          .last;
-      _suit(
-        _paragraphe(tester, phrase.split(' ').take(3).join(' ')),
-        precedent: dernier,
-        suivant: '.',
-        sens: sensDuTexte(phrase) ?? TextDirection.ltr,
-      );
-    });
 
     testWidgets('Observation : l explication garde son point ($cas)', (
       WidgetTester tester,
