@@ -182,7 +182,9 @@ export function parametresSession(p: {
       price_data: {
         currency: p.devise.toLowerCase(),
         unit_amount: l.mineur,
-        product_data: { name: p.libelle(l) },
+        // PAIEMENT-CORRECTIF : des frais de contestation ne sont jamais taxables, meme avec Stripe Tax allume
+        // (code de taxe « non imposable » de Stripe).
+        product_data: { name: p.libelle(l), ...(l.formule === 'dette_famille' ? { tax_code: 'txcd_00000000' } : {}) },
         ...(p.taxe ? { tax_behavior: 'exclusive' as const } : {}),
       },
     })),

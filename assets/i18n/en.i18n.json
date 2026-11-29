@@ -12512,7 +12512,9 @@
           },
           "moisSansDate": "You pay one month, {montant}. It counts from the start of your classes.",
           "aucunCreneau": "No payment is possible yet. Choose a time slot first, then you can pay.",
-          "avantPremierMois": "Before classes start, only one month can be paid."
+          "avantPremierMois": "Before classes start, only one month can be paid.",
+          "limiteBourse": "Your special rate ends in {mois}: you can pay up to {mois}, but not beyond.",
+          "limiteAccesOffert": "Your access is free until {mois}: there is nothing to pay until then."
         },
         "mois": {
           "separateur": ", ",

@@ -286,3 +286,14 @@ Deno.test('P2 : sans reglage, aucune taxe ; avec le reglage, Stripe Tax et des p
   // Le prix reste celui du serveur : la taxe s'ajoute, elle ne le change pas.
   assertEquals(avec.line_items?.[0].price_data?.unit_amount, 5500)
 })
+
+Deno.test('PAIEMENT-CORRECTIF : la ligne de dette de famille n\'est jamais taxable, meme avec Stripe Tax', () => {
+  const p = parametresSession({
+    commandeId: 'c1', reference: 'R', devise: 'USD',
+    lignes: [{ prenom: 'H', mineur: 5500, formule: 'mois' }, { prenom: '', mineur: 1500, formule: 'dette_famille' }],
+    retour: 'https://app.test/', libelle: (l: { prenom: string }) => l.prenom || 'x', expireA: 1, taxe: true,
+  })
+  assertEquals(p.line_items?.[0].price_data?.product_data?.tax_code, undefined)
+  assertEquals(p.line_items?.[1].price_data?.product_data?.tax_code, 'txcd_00000000')
+  assertEquals(p.line_items?.[1].price_data?.unit_amount, 1500)
+})

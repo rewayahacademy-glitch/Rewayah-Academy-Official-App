@@ -12500,7 +12500,9 @@
           },
           "moisSansDate": "Vous payez un mois, {montant}. Il sera compté dès le début de vos cours.",
           "aucunCreneau": "Aucun paiement n'est possible pour le moment. Choisissez d'abord un créneau\u00a0: vous pourrez payer ensuite.",
-          "avantPremierMois": "Avant le début des cours, un seul mois peut être payé."
+          "avantPremierMois": "Avant le début des cours, un seul mois peut être payé.",
+          "limiteBourse": "Votre tarif particulier s'arrête en {mois}\u00a0: vous pouvez payer jusqu'en {mois}, pas au-delà.",
+          "limiteAccesOffert": "Votre accès est offert jusqu'en {mois}\u00a0: rien à payer d'ici là."
         },
         "mois": {
           "separateur": ", ",

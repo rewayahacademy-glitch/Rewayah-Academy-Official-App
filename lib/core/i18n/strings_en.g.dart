@@ -28182,6 +28182,8 @@ class _Traductions$adulte$recharge$explication$synthese$en extends Traductions$a
 	@override String moisSansDate({required Object montant}) => 'You pay one month, ${montant}. It counts from the start of your classes.';
 	@override String get aucunCreneau => 'No payment is possible yet. Choose a time slot first, then you can pay.';
 	@override String get avantPremierMois => 'Before classes start, only one month can be paid.';
+	@override String limiteBourse({required Object mois}) => 'Your special rate ends in ${mois}: you can pay up to ${mois}, but not beyond.';
+	@override String limiteAccesOffert({required Object mois}) => 'Your access is free until ${mois}: there is nothing to pay until then.';
 }
 
 // Path: adulte.recharge.explication.mois
@@ -40836,6 +40838,8 @@ extension on TraductionsEn {
 			'adulte.recharge.explication.synthese.moisSansDate' => ({required Object montant}) => 'You pay one month, ${montant}. It counts from the start of your classes.',
 			'adulte.recharge.explication.synthese.aucunCreneau' => 'No payment is possible yet. Choose a time slot first, then you can pay.',
 			'adulte.recharge.explication.synthese.avantPremierMois' => 'Before classes start, only one month can be paid.',
+			'adulte.recharge.explication.synthese.limiteBourse' => ({required Object mois}) => 'Your special rate ends in ${mois}: you can pay up to ${mois}, but not beyond.',
+			'adulte.recharge.explication.synthese.limiteAccesOffert' => ({required Object mois}) => 'Your access is free until ${mois}: there is nothing to pay until then.',
 			'adulte.recharge.explication.mois.separateur' => ', ',
 			'adulte.recharge.explication.mois.et' => ({required Object liste, required Object dernier}) => '${liste} and ${dernier}',
 			'adulte.recharge.explication.mois.plage' => ({required Object debut, required Object fin}) => '${debut} to ${fin}',
@@ -40919,10 +40923,10 @@ extension on TraductionsEn {
 			'adulte.recharge.resultat.retourSoldes' => 'Back to balances',
 			'adulte.recharge.resultat.echecTitre' => 'The payment failed',
 			'adulte.recharge.resultat.echecPhrase' => 'No balance was credited. Your selection is kept: you can try again or change payment method.',
-			'adulte.recharge.resultat.echecMotif' => 'Reason',
-			'adulte.recharge.resultat.reessayer' => 'Try again',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.resultat.echecMotif' => 'Reason',
+			'adulte.recharge.resultat.reessayer' => 'Try again',
 			'adulte.recharge.resultat.changerMoyen' => 'Change payment method',
 			'adulte.recharge.resultat.annuleTitre' => 'Payment cancelled',
 			'adulte.recharge.resultat.annulePhrase' => 'The payment was cancelled before its confirmation. No balance was credited. You can start again with the same selection.',
@@ -41433,10 +41437,10 @@ extension on TraductionsEn {
 			'suiviDemandes.changement.enseignant' => 'Teacher',
 			'suiviDemandes.changement.sansEnseignant' => 'Their teacher will be announced as soon as one is appointed.',
 			'suiviDemandes.changement.date' => 'Change made on',
-			'suiviDemandes.changement.lien' => 'See the new class',
-			'suiviDemandes.changement.lienPour' => ({required Object dePrenom}) => 'See ${dePrenom}\'s new class',
 			_ => null,
 		} ?? switch (path) {
+			'suiviDemandes.changement.lien' => 'See the new class',
+			'suiviDemandes.changement.lienPour' => ({required Object dePrenom}) => 'See ${dePrenom}\'s new class',
 			'suiviDemandes.changement.retour' => 'Back to the tracking of requests',
 			'suiviDemandes.changement.introuvable' => 'This class change no longer needs to be shown',
 			'suiviDemandes.changement.introuvableDetail' => 'Go back to the tracking to see where your requests stand.',
@@ -41947,10 +41951,10 @@ extension on TraductionsEn {
 			'com.vocal.lecteur.lecture' => 'Playing',
 			'com.vocal.lecteur.enPause' => 'Playback paused',
 			'com.vocal.lecteur.fin' => 'Listened to in full',
-			'com.vocal.lecteur.position' => ({required Object position, required Object duree}) => '${position} of ${duree}',
-			'com.vocal.lecteur.indisponible' => 'Playback is not available here yet. The message stays in the conversation: come back later to listen to it.',
 			_ => null,
 		} ?? switch (path) {
+			'com.vocal.lecteur.position' => ({required Object position, required Object duree}) => '${position} of ${duree}',
+			'com.vocal.lecteur.indisponible' => 'Playback is not available here yet. The message stays in the conversation: come back later to listen to it.',
 			'com.vocal.lecteur.erreurLectureTitre' => 'This voice message could not be played.',
 			'com.vocal.lecteur.erreurLectureAction' => 'Try again',
 			'com.vocal.demo.contexte' => 'Voice message demo: no real microphone is used, the recording is simulated.',
@@ -42461,10 +42465,10 @@ extension on TraductionsEn {
 			'com.annonces.administration.matrice.oui' => 'Yes',
 			'com.annonces.administration.matrice.non' => 'No',
 			'com.annonces.administration.matrice.aucune' => 'None',
-			'com.annonces.administration.matrice.vide' => 'No publishing right is configured.',
-			'com.annonces.administration.moderation.titre' => 'Moderation queue',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.administration.matrice.vide' => 'No publishing right is configured.',
+			'com.annonces.administration.moderation.titre' => 'Moderation queue',
 			'com.annonces.administration.moderation.legende' => ({required Object date, required Object heure}) => 'Reported on ${date} at ${heure}',
 			'com.annonces.administration.moderation.motif' => ({required Object motif}) => 'Reason: ${motif}',
 			'com.annonces.administration.moderation.extraitTitre' => 'Reported content',
@@ -42975,10 +42979,10 @@ extension on TraductionsEn {
 			'comptable.tresorerie.cadences.manuelle' => 'Manual',
 			'comptable.tresorerie.seuilAlerte' => ({required Object pourcent}) => 'Alert below ${pourcent}% of the target amount',
 			'comptable.tresorerie.retraitValidation' => 'Any withdrawal requires additional validation.',
-			'comptable.tresorerie.retraitSansValidation' => 'The policy requires no validation for a withdrawal; it is still handled as a sensitive movement.',
-			'comptable.tresorerie.version' => ({required Object version}) => 'Version ${version}',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.tresorerie.retraitSansValidation' => 'The policy requires no validation for a withdrawal; it is still handled as a sensitive movement.',
+			'comptable.tresorerie.version' => ({required Object version}) => 'Version ${version}',
 			'comptable.tresorerie.versionDepuis' => ({required Object version, required Object date}) => 'Version ${version}, in force since ${date}',
 			'comptable.tresorerie.mouvementsTitre' => 'Movements between vaults',
 			'comptable.tresorerie.mouvementsPhrase' => 'Towards a protection: according to your delegation. Outflow from a protected vault: additional validation required.',
@@ -43489,10 +43493,10 @@ extension on TraductionsEn {
 			'comptable.direction.reservePanneau.cadence.hebdomadaire' => 'Every week',
 			'comptable.direction.reservePanneau.cadence.mensuelle' => 'Every month',
 			'comptable.direction.reservePanneau.cadence.apresEncaissementConsolide' => 'After each consolidated collection',
-			'comptable.direction.reservePanneau.cadence.manuelle' => 'Manual',
-			'comptable.direction.reservePanneau.seuilTitre' => 'Alert',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.direction.reservePanneau.cadence.manuelle' => 'Manual',
+			'comptable.direction.reservePanneau.seuilTitre' => 'Alert',
 			'comptable.direction.reservePanneau.seuil' => 'Alert threshold',
 			'comptable.direction.reservePanneau.seuilDetail' => 'Below this share of the target, the Reserve is flagged "below target". Leave empty to set no threshold.',
 			'comptable.direction.reservePanneau.seuilIndice' => 'No threshold',
@@ -44003,10 +44007,10 @@ extension on TraductionsEn {
 			'avis.admin.titre' => 'Reviews',
 			'avis.admin.sousTitre' => 'Reviews from families and students. The management reads them, publishes them or refuses them. It never edits a text.',
 			'avis.admin.outil' => 'Family reviews',
-			'avis.admin.outilDetail' => 'Create a collection link, read the reviews, publish or refuse them',
-			'avis.admin.sections.libelle' => 'Review sections',
 			_ => null,
 		} ?? switch (path) {
+			'avis.admin.outilDetail' => 'Create a collection link, read the reviews, publish or refuse them',
+			'avis.admin.sections.libelle' => 'Review sections',
 			'avis.admin.sections.avis' => 'Reviews',
 			'avis.admin.sections.liens' => 'Links',
 			'avis.admin.statut.tous' => 'All',
@@ -44517,10 +44521,10 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.depot.noms.invalide' => 'A name cannot be empty, exceed 200 characters or contain the vertical bar. Correct it to continue.',
 			'candidatsFlux.importFormulaires.depot.manqueFichier' => 'First choose a file so it can be analyzed.',
 			'candidatsFlux.importFormulaires.depot.analyser' => 'Analyze the file',
-			'candidatsFlux.importFormulaires.depot.analyseEnCours' => 'Rewayah is reading your file. Nothing is saved yet.',
-			'candidatsFlux.importFormulaires.depot.horsLigne' => 'The analysis can be done when the connection returns.',
 			_ => null,
 		} ?? switch (path) {
+			'candidatsFlux.importFormulaires.depot.analyseEnCours' => 'Rewayah is reading your file. Nothing is saved yet.',
+			'candidatsFlux.importFormulaires.depot.horsLigne' => 'The analysis can be done when the connection returns.',
 			'candidatsFlux.importFormulaires.depot.vide' => 'This file contains no row to import.',
 			'candidatsFlux.importFormulaires.depot.videAide' => 'Check that you exported the right sheet.',
 			'candidatsFlux.importFormulaires.fichier.titre' => 'Unreadable file',
@@ -45031,10 +45035,10 @@ extension on TraductionsEn {
 			'suiviAttente.dit.formationListeAttente' => 'All classes for this slot are full. Your request is waiting for a place to open.',
 			'suiviAttente.dit.formationFait' => 'The students of the class have been brought together.',
 			'suiviAttente.dit.formationAVenir' => 'The academy brings the class students together once the request is received.',
-			'suiviAttente.dit.confirmeeFait' => 'Your class is confirmed.',
-			'suiviAttente.dit.confirmeeFaitNom' => ({required Object classe}) => 'Your class "${classe}" is confirmed.',
 			_ => null,
 		} ?? switch (path) {
+			'suiviAttente.dit.confirmeeFait' => 'Your class is confirmed.',
+			'suiviAttente.dit.confirmeeFaitNom' => ({required Object classe}) => 'Your class "${classe}" is confirmed.',
 			'suiviAttente.dit.confirmeeAVenir' => 'The academy confirms the class when its students are brought together.',
 			'suiviAttente.dit.enseignantEnCours' => 'The academy is appointing the class teacher.',
 			'suiviAttente.dit.enseignantEnAttente' => 'Your class is waiting for its teacher. The academy appoints one and lets you know.',
@@ -45545,10 +45549,10 @@ extension on TraductionsEn {
 			'onboarding.depart.reco.aide' => 'Stage 1 · The letters, as a quick review',
 			'onboarding.depart.reco.aideSuite' => 'Then stage 2.',
 			'onboarding.depart.reco.lente' => 'Stage 2 or 3 · Reading with vowels',
-			'onboarding.depart.reco.lenteSuite' => 'Depending on the first session.',
-			'onboarding.depart.reco.courante' => 'Stage 3 or 4 · Reading in the Quran',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.depart.reco.lenteSuite' => 'Depending on the first session.',
+			'onboarding.depart.reco.courante' => 'Stage 3 or 4 · Reading in the Quran',
 			'onboarding.depart.reco.couranteSuite' => 'Then the end of basics exam.',
 			'onboarding.depart.reco.memo' => 'Stage 4 · The short surahs',
 			'onboarding.depart.reco.memoSuite' => 'Then the end of basics exam: memorisation starts afterwards.',

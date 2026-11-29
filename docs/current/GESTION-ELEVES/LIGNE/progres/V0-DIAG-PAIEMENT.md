@@ -31,16 +31,33 @@ plusieurs mois y compris sa dette » (DECISIONS-ARBITREES A11).
 - **Non prouvé** : pourquoi la session de 734,90 $ du 27/11 a expiré (pas de journal Stripe lu ; le directeur n'a peut-être
   simplement pas payé). Rien dans la chaîne serveur ne l'explique.
 
-## Correctif
+## Correctif (relecture Fable du 28/11 comprise)
 
-Migration `20261210100000_paiement_dette_famille_avec_mois.sql` (additive, rejouable) : la dette de famille ouverte
-s'ajoute au même paiement dès qu'une ligne dépasse ce qui est dû ; le webhook signé la solde (jamais une dette née
-pendant le paiement) sans la créditer à un profil ni à un engagement ; `recharge_payer` refuse si la dette a changé.
-Edge `_shared/stripe.ts` : une ligne « Frais dus par la famille ». Écran : une ligne dans le récapitulatif.
-Scénarios : `supabase/tests/scenarios_paiement_plusieurs_mois.sql` (30 contrôles).
+Migration `20261210100000_paiement_dette_famille_avec_mois.sql` (additive, rejouable trois fois, aucune suppression).
+
+- La dette de famille ouverte (de la devise du foyer) s'ajoute au même paiement dès qu'une ligne dépasse ce qui est dû ;
+  `recharge_payer` refuse (« le montant a changé ») dès qu'une ligne dépasse le dû et que les dettes ouvertes ne sont plus
+  exactement celles du récapitulatif, même si le récapitulatif n'en avait aucune ; les identifiants des dettes sont figés
+  sur la commande (`dettes_famille_ids`).
+- Le webhook solde seulement ces dettes (`UPDATE ... RETURNING`) ; l'écart avec la dette payée est un **trop-perçu à
+  rendre** (`commandes_recharge.dette_famille_trop_percu_mineur` et ligne `dette_famille_trop_percu` du journal), jamais
+  crédité à un profil, jamais perdu. Pas d'alerte à la direction : aucun nouvel événement de notification (liste fermée).
+- Un remboursement qui dépasse les allocations, ou une contestation, **rouvre** les dettes soldées par la commande
+  (`reglee_par_commande`) ; une contestation gagnée les solde de nouveau. Aucun CHECK de motif n'a eu besoin d'être élargi.
+- **La part « dette » ne vit que dans `commandes_recharge.dette_famille_mineur`** (rapprochement Stripe : total de la
+  commande = somme des allocations + cette colonne ; elle n'est ni dans les allocations, ni au solde d'un profil, ni dans un
+  engagement).
+- Le webhook et le remplacement de texte sont rejouables (le nouveau texte est cherché avant de remplacer).
+- Edge `_shared/stripe.ts` : ligne « Frais dus par la famille », avec le code de taxe « non imposable » (jamais taxée,
+  même avec Stripe Tax). Écran : une ligne au récapitulatif ; une phrase serveur quand la bourse limite les mois ou que
+  l'accès est offert ; « un seul mois avant le début des cours » reste affichée quand l'offre est cochée.
+- Option « Régler les frais dus » : le serveur la sait (`{"detteFamille": true}`, scénario 8.9) ; **l'écran ne l'envoie pas
+  encore** : une famille endettée sans classe ne peut pas encore régler sa dette en ligne depuis l'application.
+- Scénarios : `supabase/tests/scenarios_paiement_plusieurs_mois.sql` (52 contrôles), captures
+  `docs/current/captures/E2E/paiement-correctif/` (fr et ar, 390) et `journal.txt`.
 
 ## Reste
 
-- Installer la migration PUIS déployer la fonction Edge `recharge-payer` (le nom de la ligne) ; relecture Fable avant.
-- Dire en mots, dans l'écran, pourquoi un profil sous bourse ou en accès offert n'a pas d'offre de plusieurs mois.
+- Installer la migration PUIS déployer la fonction Edge `recharge-payer` ; relecture Fable avant.
+- Écran « Régler les frais dus » (point 9) ; alerte à la direction pour un trop-perçu (nouvel événement de notification).
 - Un paiement réel de bout en bout n'a jamais eu lieu : « fait » = prouvé par le directeur en production.

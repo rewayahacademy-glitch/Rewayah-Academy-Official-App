@@ -98,6 +98,50 @@ BEGIN
   RETURN v_c;
 END $$;
 
+-- Pas a pas (deux commandes ouvertes, reglement direct pendant la session) : le recapitulatif, la commande, le webhook.
+CREATE FUNCTION pg_temp.recap(p_titulaire text, p_foyer text, p_lignes jsonb) RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE v_r jsonb;
+BEGIN
+  PERFORM pg_temp.qui(pg_temp.id(p_titulaire), 'guardian', pg_temp.id(p_foyer));
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_r := public.recharge_verifier_montants(p_lignes);
+  EXECUTE 'RESET ROLE';
+  RETURN (v_r ->> 'id')::uuid;
+END $$;
+CREATE FUNCTION pg_temp.commande(p_titulaire text, p_foyer text, p_recap uuid, p_cle text) RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE v_c uuid;
+BEGIN
+  PERFORM pg_temp.qui(pg_temp.id(p_titulaire), 'guardian', pg_temp.id(p_foyer));
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  v_c := (public.recharge_payer(p_recap, ('fb000000-0000-4000-8000-000000' || p_cle)::uuid) ->> 'commandeId')::uuid;
+  EXECUTE 'RESET ROLE';
+  RETURN v_c;
+END $$;
+CREATE FUNCTION pg_temp.webhook(p_titulaire text, p_commande uuid, p_pi text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_total bigint; v_r text;
+BEGIN
+  SELECT total_mineur INTO v_total FROM public.commandes_recharge WHERE id = p_commande;
+  EXECUTE 'SET LOCAL ROLE service_role';
+  PERFORM public.recharge_attacher_session(p_commande, pg_temp.id(p_titulaire), 'cs_' || p_pi,
+    'https://checkout.stripe.com/c/cs_' || p_pi, 'test');
+  v_r := public.recharge_evenement_stripe('evt_pay_' || p_pi, 'checkout.session.completed', 'test', p_commande,
+       'cs_' || p_pi, p_pi, 'paid', v_total, 'usd');
+  EXECUTE 'RESET ROLE';
+  RETURN v_r;
+END $$;
+-- Un evenement de remboursement ou de contestation sur le paiement `pi_fb_<p_pi>`.
+CREATE FUNCTION pg_temp.evt(p_id text, p_type text, p_pi text, p_montant bigint, p_litige text, p_statut text)
+RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v text;
+BEGIN
+  EXECUTE 'SET LOCAL ROLE service_role';
+  v := public.remboursement_evenement_stripe(p_id, p_type, 'test', p_pi, p_montant, 'usd', p_litige, p_statut, NULL, NULL);
+  EXECUTE 'RESET ROLE';
+  RETURN v;
+END $$;
+GRANT EXECUTE ON FUNCTION pg_temp.recap(text, text, jsonb), pg_temp.commande(text, text, uuid, text),
+  pg_temp.webhook(text, uuid, text), pg_temp.evt(text, text, text, bigint, text, text) TO authenticated, service_role;
+
 -- ------------------------------------------------------------------
 -- Fixtures
 --   F1 : 11 (rang 1, doit son mois), 12 (rang 2), 13 (rang 3)         classe C1
@@ -182,6 +226,62 @@ INSERT INTO public.dettes_famille(household_id, montant_mineur, devise, motif) V
  (pg_temp.id('f2'), 1500, 'USD', 'frais_contestation_perdue'),
  (pg_temp.id('f5'), 1000, 'USD', 'frais_contestation_perdue'),
  (pg_temp.id('f6'), 1000, 'USD', 'frais_contestation_perdue');
+
+-- Familles de la revue (28/11/2026) : F7 deux commandes ouvertes, F8 reglement direct pendant la session,
+-- F9 contestation, F10 dette nee apres le recapitulatif, F11 dette en euros, F12 dette sans classe ni mois d'avance.
+INSERT INTO auth.users(id, email)
+SELECT pg_temp.id(x), 'fb-' || x || '@test.invalid'
+  FROM unnest(ARRAY['b7','b8','b9','ba','bb','d7','d8','d9','da','db','dc','71','81','91','a3','b3','c3']) AS x;
+INSERT INTO public.households(id, timezone)
+SELECT pg_temp.id(x), 'Europe/Paris' FROM unnest(ARRAY['f7','f8','f9','fa','fb','fc']) AS x;
+INSERT INTO public.profiles(id, immutable_id, role, household_id, first_name, last_name, account_status, gender, created_at)
+SELECT pg_temp.id(x.id), x.mat, x.role::public.app_role,
+       CASE WHEN x.foyer IS NULL THEN NULL ELSE pg_temp.id(x.foyer) END,
+       x.prenom, 'FB', (CASE WHEN x.role = 'teacher' THEN 'provisional_active' ELSE 'active' END)::public.account_status,
+       x.genre::public.gender, now() - make_interval(days => x.age)
+  FROM (VALUES
+   ('b7','FB-ENS-0007','teacher',NULL,'Zahra','female',100),
+   ('b8','FB-ENS-0008','teacher',NULL,'Lina','female',100),
+   ('b9','FB-ENS-0009','teacher',NULL,'Asma','female',100),
+   ('ba','FB-ENS-0010','teacher',NULL,'Ines','female',100),
+   ('bb','FB-ENS-0011','teacher',NULL,'Samia','female',100),
+   ('d7','FB-TUT-0007','guardian','f7','Leila','female',90),
+   ('d8','FB-TUT-0008','guardian','f8','Hadja','female',90),
+   ('d9','FB-TUT-0009','guardian','f9','Binta','female',90),
+   ('da','FB-TUT-0010','guardian','fa','Kadi','female',90),
+   ('db','FB-TUT-0011','guardian','fb','Nana','female',90),
+   ('dc','FB-TUT-0012','guardian','fc','Oumou','female',90),
+   ('71','FB-ELV-0071','student','f7','Moussa','male',50),
+   ('81','FB-ELV-0081','student','f8','Seydou','male',50),
+   ('91','FB-ELV-0091','student','f9','Fanta','female',50),
+   ('a3','FB-ELV-0103','student','fa','Aliou','male',50),
+   ('b3','FB-ELV-0113','student','fb','Rama','female',50),
+   ('c3','FB-ELV-0123','student','fc','Souleymane','male',50)) AS x(id, mat, role, foyer, prenom, genre, age);
+UPDATE public.households h SET primary_guardian_id = pg_temp.id('d' || right(h.id::text, 1))
+ WHERE h.id IN (SELECT pg_temp.id(n) FROM unnest(ARRAY['f7','f8','f9','fa','fb','fc']) n);
+INSERT INTO public.student_profiles(profile_id, student_type, interface_mode)
+SELECT pg_temp.id(x), 'minor'::public.student_type, 'standard'::public.interface_mode
+  FROM unnest(ARRAY['71','81','91','a3','b3','c3']) AS x;
+INSERT INTO public.groupes(id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana) VALUES
+ (pg_temp.id('c7'), pg_temp.id('b7'), 'enfant', 5, 'Al-Amal FB', 1, 11, 'Europe/Paris'),
+ (pg_temp.id('c8'), pg_temp.id('b8'), 'enfant', 5, 'An-Najm FB', 2, 11, 'Europe/Paris'),
+ (pg_temp.id('c9'), pg_temp.id('b9'), 'enfant', 5, 'As-Salam FB', 3, 11, 'Europe/Paris'),
+ (pg_temp.id('ca'), pg_temp.id('ba'), 'enfant', 5, 'Al-Bayan FB', 4, 11, 'Europe/Paris'),
+ (pg_temp.id('cb'), pg_temp.id('bb'), 'enfant', 5, 'Al-Fath FB', 5, 11, 'Europe/Paris');
+INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at)
+SELECT pg_temp.id(x.g), pg_temp.id(x.e), pg_temp.mois() - interval '20 days'
+  FROM (VALUES ('c7','71'),('c8','81'),('c9','91'),('ca','a3'),('cb','b3')) AS x(g, e);
+INSERT INTO public.factures_mensuelles(profile_id, household_id, mois, politique_version, devise, rang_familial,
+                                       lignes, total_mineur, statut, financee_le)
+SELECT pg_temp.id(x.e), pg_temp.id(x.f), pg_temp.mois(), (private.fac_politique_au(pg_temp.mois())).version, 'USD', 1,
+       '[]'::jsonb, 0, 'financee', now()
+  FROM (VALUES ('71','f7'),('81','f8'),('91','f9'),('a3','fa'),('b3','fb')) AS x(e, f);
+INSERT INTO public.dettes_famille(household_id, montant_mineur, devise, motif) VALUES
+ (pg_temp.id('f7'), 1000, 'USD', 'frais_contestation_perdue'),
+ (pg_temp.id('f8'), 1000, 'USD', 'frais_contestation_perdue'),
+ (pg_temp.id('f9'), 1000, 'USD', 'frais_contestation_perdue'),
+ (pg_temp.id('fb'), 1000, 'EUR', 'frais_contestation_perdue'),
+ (pg_temp.id('fc'), 2000, 'USD', 'frais_contestation_perdue');
 
 -- ------------------------------------------------------------------
 -- 1. Sans dette de famille : la dette d'un mois, puis 1 a 12 mois d'avance, dans le meme paiement
@@ -355,10 +455,142 @@ SELECT pg_temp.vrai(pg_temp.nb_offres('41') = 2 AND pg_temp.avance('41', 1) = 38
   '7 : bourse de 30 % sur 2 mois a venir : 1 mois 38,50 USD, 2 mois 77 USD, jamais plus que la bourse (non cumulable avec le prepaiement)');
 SELECT pg_temp.vrai(pg_temp.nb_offres('42') = 0,
   '7 : acces offert : aucun montant a payer, aucune offre');
+-- Le serveur dit pourquoi (champ `limite`), sans changer aucun montant.
+SELECT pg_temp.vrai(pg_temp.profil('41') -> 'limite' ->> 'code' = 'bourse_fin'
+  AND (pg_temp.profil('41') -> 'limite' ->> 'maxMois')::int = 2
+  AND (pg_temp.profil('41') -> 'limite' ->> 'jusquA')::date = (pg_temp.mois() + interval '2 months')::date,
+  '7 : bourse : la limite dit « bourse_fin », 2 mois au plus, jusqu''au dernier mois de la bourse');
+SELECT pg_temp.vrai(pg_temp.profil('42') -> 'limite' ->> 'code' = 'acces_offert'
+  AND (pg_temp.profil('42') -> 'limite' ->> 'jusquA')::date = (pg_temp.mois() + interval '5 months')::date
+  AND (pg_temp.profil('42') -> 'limite' ->> 'maxMois')::int = 0,
+  '7 : acces offert : la limite dit « acces_offert » avec le dernier mois offert');
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.qui(pg_temp.id('d1'), 'guardian', pg_temp.id('f1'));
+SELECT pg_temp.vrai(pg_temp.profil('11') -> 'limite' = 'null'::jsonb
+  AND pg_temp.profil('12') -> 'limite' = 'null'::jsonb,
+  '7 : sans bourse, aucune limite : douze mois proposes, rien a dire');
 RESET ROLE;
 
-SELECT pg_temp.vrai(coalesce(nullif(current_setting('test.n', true), ''), '0')::int >= 30,
-  'au moins 30 controles ont passe (31 avec celui-ci)');
+-- ------------------------------------------------------------------
+-- 8. Revue Fable (28/11/2026) : la dette n'est jamais encaissee deux fois, jamais perdue, jamais soldee sans etre payee
+-- ------------------------------------------------------------------
+-- 8.1 Deux commandes ouvertes portent la meme dette : la seconde paie un TROP-PERCU, enregistre, jamais credite.
+SELECT set_config('test.r71a', pg_temp.recap('d7', 'f7', jsonb_build_array(
+  jsonb_build_object('profilId', pg_temp.id('71'), 'mineur', 15700, 'devise', 'USD', 'nbMois', 3)))::text, true);
+SELECT set_config('test.r71b', pg_temp.recap('d7', 'f7', jsonb_build_array(
+  jsonb_build_object('profilId', pg_temp.id('71'), 'mineur', 15700, 'devise', 'USD', 'nbMois', 3)))::text, true);
+SELECT set_config('test.c71a', pg_temp.commande('d7', 'f7', current_setting('test.r71a')::uuid, '00c071')::text, true);
+SELECT set_config('test.c71b', pg_temp.commande('d7', 'f7', current_setting('test.r71b')::uuid, '00c072')::text, true);
+SELECT pg_temp.vrai((SELECT bool_and(dette_famille_mineur = 1000 AND total_mineur = 16700 AND cardinality(dettes_famille_ids) = 1)
+                       FROM public.commandes_recharge WHERE household_id = pg_temp.id('f7')),
+  '8.1 : deux commandes ouvertes portent chacune la dette de 10 USD, figee par identifiant');
+SELECT pg_temp.vrai(pg_temp.webhook('d7', current_setting('test.c71a')::uuid, 'pi_fb_71a') = 'credite'
+  AND pg_temp.webhook('d7', current_setting('test.c71b')::uuid, 'pi_fb_71b') = 'credite',
+  '8.1 : les deux paiements sont credites');
+SELECT pg_temp.vrai((SELECT dette_famille_trop_percu_mineur FROM public.commandes_recharge WHERE id = current_setting('test.c71a')::uuid) = 0
+  AND (SELECT dette_famille_trop_percu_mineur FROM public.commandes_recharge WHERE id = current_setting('test.c71b')::uuid) = 1000
+  AND private.dette_famille_ouverte(pg_temp.id('f7')) = 0
+  AND (SELECT count(*) FROM public.audit_logs a WHERE a.action = 'dette_famille_trop_percu'
+         AND a.row_id = current_setting('test.c71b')) = 1,
+  '8.1 : la dette n''est soldee qu''une fois ; la seconde commande porte 10 USD de trop-percu a rendre, au journal');
+SELECT pg_temp.vrai((SELECT sum(w.amount_minor) FROM public.wallet_entries w
+                      WHERE w.reference_id = current_setting('test.c71b')::uuid AND w.reference_type = 'credit') = 15700,
+  '8.1 : le trop-percu n''est credite a aucun profil : les credits valent 157 USD');
+
+-- 8.2 La direction regle la dette pendant la session Stripe : le paiement est un trop-percu, pas une dette soldee deux fois.
+SELECT set_config('test.r81', pg_temp.recap('d8', 'f8', jsonb_build_array(
+  jsonb_build_object('profilId', pg_temp.id('81'), 'mineur', 5500, 'devise', 'USD', 'nbMois', 1)))::text, true);
+SELECT set_config('test.c81', pg_temp.commande('d8', 'f8', current_setting('test.r81')::uuid, '00c081')::text, true);
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.qui(pg_temp.id('a1'), 'admin', NULL);
+SELECT public.regler_dette_famille((SELECT id FROM public.dettes_famille WHERE household_id = pg_temp.id('f8')),
+  'Virement recu pendant la session');
+RESET ROLE;
+SELECT set_config('test.w81', pg_temp.webhook('d8', current_setting('test.c81')::uuid, 'pi_fb_81'), true);
+SELECT pg_temp.vrai(current_setting('test.w81') = 'credite'
+  AND (SELECT dette_famille_trop_percu_mineur FROM public.commandes_recharge WHERE id = current_setting('test.c81')::uuid) = 1000
+  AND (SELECT regle_motif = 'Virement recu pendant la session' FROM public.dettes_famille WHERE household_id = pg_temp.id('f8')),
+  '8.2 : reglee par la direction pendant la session : 10 USD de trop-percu enregistres, le motif de la direction reste');
+
+-- 8.3 Remboursement ou contestation d'un paiement qui contenait une dette : la dette est rouverte (et re-soldee si la
+-- contestation est gagnee).
+SELECT pg_temp.vrai(private.dette_famille_ouverte(pg_temp.id('f2')) = 0
+  AND (SELECT count(*) FROM public.dettes_famille WHERE household_id = pg_temp.id('f2') AND reglee_par_commande = current_setting('test.c3')::uuid) = 1,
+  '8.3 : la dette de F2 est soldee par la commande c3 (liee a elle)');
+SELECT set_config('test.e1', pg_temp.evt('evt_fb_rf1', 'charge.refunded', 'pi_fb_21', 5000, NULL, NULL), true);
+SELECT pg_temp.vrai(current_setting('test.e1') IN ('rembourse', 'rembourse_plafonne')
+  AND private.dette_famille_ouverte(pg_temp.id('f2')) = 0,
+  '8.3 : un remboursement partiel qui reste dans les allocations (50 USD) ne rouvre pas la dette');
+SELECT set_config('test.e2', pg_temp.evt('evt_fb_rf2', 'charge.refunded', 'pi_fb_21', 17200, NULL, NULL), true);
+SELECT pg_temp.vrai(current_setting('test.e2') IN ('rembourse', 'rembourse_plafonne')
+  AND private.dette_famille_ouverte(pg_temp.id('f2')) = 1500
+  AND (SELECT count(*) FROM public.audit_logs a WHERE a.action = 'dette_famille_rouverte'
+         AND a.row_id = current_setting('test.c3')) = 1,
+  '8.3 : le remboursement complet (172 USD, plus que les allocations) rouvre la dette de 15 USD, au journal');
+SELECT set_config('test.c91', pg_temp.payer('d9', 'f9', jsonb_build_array(
+  jsonb_build_object('profilId', pg_temp.id('91'), 'mineur', 5500, 'devise', 'USD', 'nbMois', 1)), '00c091', 'pi_fb_91')::text, true);
+SELECT pg_temp.vrai(private.dette_famille_ouverte(pg_temp.id('f9')) = 0, '8.3 : F9 a payé sa dette avec la commande');
+SELECT set_config('test.e3', pg_temp.evt('evt_fb_dp1', 'charge.dispute.created', 'pi_fb_91', 6500, 'du_fb_91', 'needs_response'), true);
+SELECT pg_temp.vrai(current_setting('test.e3') = 'litige_ouvert'
+  AND private.dette_famille_ouverte(pg_temp.id('f9')) = 1000,
+  '8.3 : une contestation de 65 USD (plus que les allocations) rouvre la dette de 10 USD');
+SELECT set_config('test.e4', pg_temp.evt('evt_fb_dp2', 'charge.dispute.closed', 'pi_fb_91', 6500, 'du_fb_91', 'won'), true);
+SELECT pg_temp.vrai(current_setting('test.e4') = 'litige_gagne'
+  AND private.dette_famille_ouverte(pg_temp.id('f9')) = 0,
+  '8.3 : la contestation gagnee solde de nouveau la dette');
+
+-- 8.4 Une dette nee apres le recapitulatif : meme sans dette au recapitulatif, un prepaiement est refuse.
+SELECT set_config('test.r10', pg_temp.recap('da', 'fa', jsonb_build_array(
+  jsonb_build_object('profilId', pg_temp.id('a3'), 'mineur', 5500, 'devise', 'USD', 'nbMois', 1)))::text, true);
+SELECT pg_temp.vrai((SELECT dette_famille_mineur = 0 AND cardinality(dettes_famille_ids) = 0 FROM public.recharges_recapitulatifs
+                      WHERE id = current_setting('test.r10')::uuid),
+  '8.4 : le recapitulatif de F10 est sans dette de famille (il n''en existe pas encore)');
+INSERT INTO public.dettes_famille(household_id, montant_mineur, devise, motif)
+VALUES (pg_temp.id('fa'), 900, 'USD', 'frais_contestation_perdue');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.qui(pg_temp.id('da'), 'guardian', pg_temp.id('fa'));
+SELECT pg_temp.refus(format($q$SELECT public.recharge_payer(%L::uuid, gen_random_uuid())$q$, current_setting('test.r10')), '22023',
+  '8.4 : une dette nee apres le recapitulatif bloque le paiement d''avance (le montant a change)');
+RESET ROLE;
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.commandes_recharge WHERE household_id = pg_temp.id('fa')),
+  '8.4 : aucune commande n''a ete creee');
+
+-- 8.6 Devises : une dette en euros ne se melange pas a un paiement en dollars.
+SELECT pg_temp.qui(pg_temp.id('db'), 'guardian', pg_temp.id('fb'));
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.refus(format($q$SELECT public.recharge_verifier_montants(jsonb_build_array(jsonb_build_object(
+  'profilId', %L, 'mineur', 5500, 'devise', 'USD', 'nbMois', 1)))$q$, pg_temp.id('b3')), 'P0001',
+  '8.6 : une dette de famille en euros avec un prepaiement en dollars : refus (le blocage de la dette), rien n''est additionne');
+RESET ROLE;
+
+-- 8.9 Regler les frais dus sans mois d'avance (famille sans classe ni creneau).
+SELECT set_config('test.r12', pg_temp.recap('dc', 'fc', jsonb_build_array(
+  jsonb_build_object('detteFamille', true, 'devise', 'USD')))::text, true);
+SELECT pg_temp.vrai((SELECT total_mineur = 2000 AND dette_famille_mineur = 2000 FROM public.recharges_recapitulatifs
+                      WHERE id = current_setting('test.r12')::uuid)
+  AND NOT EXISTS (SELECT 1 FROM public.recharges_recap_lignes WHERE recapitulatif_id = current_setting('test.r12')::uuid),
+  '8.9 : « regler les frais dus » : un recapitulatif de 20 USD, sans aucune ligne de mois');
+SELECT set_config('test.c12', pg_temp.commande('dc', 'fc', current_setting('test.r12')::uuid, '00c0c3')::text, true);
+SELECT set_config('test.w12', pg_temp.webhook('dc', current_setting('test.c12')::uuid, 'pi_fb_c3'), true);
+SELECT pg_temp.vrai(current_setting('test.w12') = 'credite'
+  AND private.dette_famille_ouverte(pg_temp.id('fc')) = 0
+  AND NOT EXISTS (SELECT 1 FROM public.commandes_recharge_allocations WHERE commande_id = current_setting('test.c12')::uuid)
+  AND (SELECT dette_famille_trop_percu_mineur = 0 AND total_mineur = 2000 FROM public.commandes_recharge
+        WHERE id = current_setting('test.c12')::uuid),
+  '8.9 : payee en ligne : la dette est soldee, aucun profil credite, aucun trop-percu');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.qui(pg_temp.id('d3'), 'guardian', pg_temp.id('f3'));
+SELECT pg_temp.refus($q$SELECT public.recharge_verifier_montants(jsonb_build_array(jsonb_build_object('detteFamille', true, 'devise', 'USD')))$q$,
+  '22023', '8.9 : sans dette de famille, « regler les frais dus » est refuse');
+SELECT pg_temp.qui(pg_temp.id('d9'), 'guardian', pg_temp.id('f9'));
+SELECT pg_temp.refus(format($q$SELECT public.recharge_verifier_montants(jsonb_build_array(jsonb_build_object('detteFamille', true, 'devise', 'USD'),
+  jsonb_build_object('profilId', %L, 'mineur', 5500, 'devise', 'USD', 'nbMois', 1)))$q$, pg_temp.id('91')),
+  '22023', '8.9 : « regler les frais dus » ne se melange pas a d''autres lignes');
+RESET ROLE;
+
+SELECT pg_temp.vrai(coalesce(nullif(current_setting('test.n', true), ''), '0')::int >= 52,
+  'au moins 52 controles ont passe (53 avec celui-ci)');
 \o
 SELECT 'PAIEMENT-PLUSIEURS-MOIS : scenarios verts' AS resultat;
 ROLLBACK;
