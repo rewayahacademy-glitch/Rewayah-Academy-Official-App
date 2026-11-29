@@ -22,6 +22,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_eleves/libelles_eleves.dart';
+import '../foyer/photo_eleve.dart';
 
 /// Un noeud a dessiner, deja prepare.
 class _Noeud {
@@ -30,6 +31,7 @@ class _Noeud {
     required this.role,
     required this.prenom,
     required this.nom,
+    required this.personneId,
     this.detail,
     this.phase,
     this.signaux = const <SignalEleve>[],
@@ -42,6 +44,7 @@ class _Noeud {
   final String role;
   final String prenom;
   final String nom;
+  final String personneId;
   final String? detail;
   final PhaseEleve? phase;
   final List<SignalEleve> signaux;
@@ -78,6 +81,7 @@ class ArbreFamille extends StatelessWidget {
     role: role,
     prenom: e.prenom,
     nom: e.nom,
+    personneId: e.id,
     detail: _detailEleve(e),
     phase: e.phase,
     signaux: e.signaux,
@@ -101,6 +105,7 @@ class ArbreFamille extends StatelessWidget {
       role: role,
       prenom: a.prenom,
       nom: a.nom,
+      personneId: a.id,
       detail: a.matricule,
       etiquette: a.invitationStatut == null
           ? (a.apprend ? t.ge.familles.page.apprend : null)
@@ -118,6 +123,7 @@ class ArbreFamille extends StatelessWidget {
       role: t.ge.familles.page.roleTitulaire,
       prenom: famille.titulaire.prenom,
       nom: famille.titulaire.nom,
+      personneId: famille.titulaire.id,
       detail: famille.titulaire.matricule,
       etiquette: famille.titulaire.apprend ? t.ge.familles.page.apprend : null,
       enfants: <_Noeud>[
@@ -249,6 +255,12 @@ class _CarteNoeud extends StatelessWidget {
           : t.ge.personnes.ouvrirPersonne(nom: nom),
       child: AvatarNom.enLigne(
         prenom: noeud.prenom,
+        avatar: PhotoEleve(
+          prenom: noeud.prenom,
+          cleAvatar: null,
+          personneId: noeud.personneId,
+          diametre: AppAvatar.petit,
+        ),
         nom: nom,
         roleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

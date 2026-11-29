@@ -30,7 +30,7 @@ import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/avatar_tile.dart';
+import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/champ_recherche.dart';
@@ -55,6 +55,7 @@ import '../admin_comptes/gestes_compte.dart'
         plafondSuppressionComptes,
         supprimerComptes;
 import '../admin_familles/familles_donnees.dart';
+import '../foyer/photo_eleve.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'libelles_eleves.dart';
 import 'suppression_compte.dart';
@@ -710,8 +711,28 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       role: RoleColonne.identifiante,
       flex: 3,
       texte: (LigneEleve e) => nomComplet(e.prenom, e.nom),
-      portrait: (BuildContext _, LigneEleve e) =>
-          AvatarTile(prenom: e.prenom, diametre: AppAvatar.petit),
+      // Au bureau : le cercle (la photo de la personne) puis le nom.
+      rendu: DataCollection.enTableau(context)
+          ? (BuildContext _, LigneEleve e) => AvatarNom.enLigne(
+              prenom: e.prenom,
+              avatar: PhotoEleve(
+                prenom: e.prenom,
+                cleAvatar: null,
+                personneId: e.id,
+                diametre: AppAvatar.petit,
+              ),
+              nom: nomComplet(e.prenom, e.nom),
+              diametre: AppAvatar.petit,
+            )
+          : null,
+      portrait: DataCollection.enTableau(context)
+          ? null
+          : (BuildContext _, LigneEleve e) => PhotoEleve(
+              prenom: e.prenom,
+              cleAvatar: null,
+              personneId: e.id,
+              diametre: AppAvatar.petit,
+            ),
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.famille,

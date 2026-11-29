@@ -23,7 +23,7 @@ import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/avatar_tile.dart';
+import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/controle_segmente.dart' show Segment;
@@ -35,6 +35,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_comptes/changements_heure.dart';
 import '../admin_comptes/gestes_compte.dart'
     show
         BarreSuppressionComptes,
@@ -44,6 +45,7 @@ import '../admin_comptes/gestes_compte.dart'
         supprimerComptes;
 import '../admin_eleves/libelles_eleves.dart';
 import '../admin_eleves/suppression_compte.dart';
+import '../foyer/photo_eleve.dart';
 
 /// Ce que la liste demande au serveur.
 @immutable
@@ -388,6 +390,9 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           ),
           Ecart.vMd,
         ],
+        // I7 : les changements d'heure a venir, par fuseau des familles (le
+        // bloc de l'ancienne vue Familles de Comptes, reporte ici).
+        const BlocChangementsHeure(),
         _commandes(),
       ],
     );
@@ -477,8 +482,29 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           role: RoleColonne.identifiante,
           flex: 3,
           texte: (LigneFamille f) => f.nom,
-          portrait: (BuildContext _, LigneFamille f) =>
-              AvatarTile(prenom: f.nom, diametre: AppAvatar.petit),
+          rendu: DataCollection.enTableau(context)
+              ? (BuildContext _, LigneFamille f) => AvatarNom.enLigne(
+                  prenom: f.titulairePrenom.isEmpty ? f.nom : f.titulairePrenom,
+                  avatar: PhotoEleve(
+                    prenom: f.titulairePrenom.isEmpty
+                        ? f.nom
+                        : f.titulairePrenom,
+                    cleAvatar: null,
+                    personneId: f.titulaireId,
+                    diametre: AppAvatar.petit,
+                  ),
+                  nom: f.nom,
+                  diametre: AppAvatar.petit,
+                )
+              : null,
+          portrait: DataCollection.enTableau(context)
+              ? null
+              : (BuildContext _, LigneFamille f) => PhotoEleve(
+                  prenom: f.titulairePrenom.isEmpty ? f.nom : f.titulairePrenom,
+                  cleAvatar: null,
+                  personneId: f.titulaireId,
+                  diametre: AppAvatar.petit,
+                ),
         ),
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.titulaire,

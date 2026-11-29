@@ -880,6 +880,7 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
         MediaQuery.sizeOf(context).width >= AppGabarit.seuilTablette;
     final Widget selecteur = SelecteurSection<OngletPersonnes>(
       key: PersonnesPage.cleOnglets,
+      epouseSegments: true,
       libelle: p.choix,
       menuAuContenu: true,
       valeur: onglet,

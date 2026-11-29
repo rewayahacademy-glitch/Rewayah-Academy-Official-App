@@ -6,13 +6,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/appairage/service_avatar.dart'
     show PhotoEnfant;
 import 'package:rewayah_academy/core/capacites/port_beneficiaires_paiement.dart';
 import 'package:rewayah_academy/core/comptable/modeles_comptable.dart';
 import 'package:rewayah_academy/core/comptable/statuts_comptable.dart';
-import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -20,9 +21,10 @@ import 'package:rewayah_academy/core/session/session_controleur.dart'
     show sourceSessionProvider;
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 import 'package:rewayah_academy/features/accueil_eleve/mon_espace_accessibilite.dart';
-import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
+import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/comptable/beneficiaires/carte_profil_paiement.dart';
 
+import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/harnais.dart';
 
 class _FauxPort implements PortPhotos {
@@ -74,31 +76,6 @@ Iterable<String?> _urls(WidgetTester tester) => tester
     .widgetList<AvatarTile>(find.byType(AvatarTile))
     .map((AvatarTile a) => a.urlSignee);
 
-class _Comptes implements ServiceComptes {
-  const _Comptes(this._liste);
-
-  final List<CompteAdmin> _liste;
-
-  @override
-  Future<List<CompteAdmin>> comptes() async => _liste;
-}
-
-CompteAdmin _hakim() => CompteAdmin(
-  profilId: 'hakim',
-  identifiant: 'RA-26-4817',
-  prenom: 'Hakim',
-  nom: 'Test',
-  role: AppRole.student,
-  etat: AccountStatus.active,
-  inscritLe: DateTime.now().subtract(const Duration(days: 30)),
-  accesJusquAu: null,
-  foyerId: null,
-  piece: EtatPiece.aucune,
-  contrats: 0,
-  aEnseignant: false,
-  enfantsDuFoyer: 0,
-);
-
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
@@ -107,6 +84,8 @@ void main() {
       (390, 'telephone'),
       (1440, 'bureau'),
     ]) {
+      // G3 bis : les eleves ont leur page (`/admin/eleves`) ; la ligne d'une
+      // personne y porte sa photo, comme dans l'ancienne vue de Comptes.
       testWidgets('au $nom : la ligne porte la photo de la personne', (
         WidgetTester tester,
       ) async {
@@ -115,10 +94,24 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           hote(
-            const ComptesPage(requete: <String, String>{'vue': 'eleves'}),
+            const ElevesPage(),
             surcharges: <Override>[
-              serviceComptesProvider.overrideWithValue(
-                _Comptes(<CompteAdmin>[_hakim()]),
+              portElevesProvider.overrideWithValue(
+                FauxEleves(
+                  eleves: <LigneEleve>[
+                    const LigneEleve(
+                      id: 'hakim',
+                      matricule: 'RA-26-4817',
+                      prenom: 'Hakim',
+                      nom: 'Test',
+                      genre: 'male',
+                      mineur: true,
+                      photo: true,
+                      phase: PhaseEleve.enClasse,
+                      signaux: <SignalEleve>[],
+                    ),
+                  ],
+                ),
               ),
               serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
               portPhotosProvider.overrideWithValue(_port),

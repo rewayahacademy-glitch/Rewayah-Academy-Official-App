@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
@@ -344,11 +345,18 @@ void main() {
               ),
             GoRoute(
               path: Routes.adminPersonnesComptes,
+              builder: (BuildContext _, GoRouterState _) =>
+                  const Scaffold(body: Text('ADM-08')),
+            ),
+            // G3 bis : la tuile « Acces echus » ouvre la liste des familles
+            // filtree sur le signal (la meme adresse que le serveur compte).
+            GoRoute(
+              path: RoutesGestionEleves.familles,
               builder: (BuildContext _, GoRouterState etat) => Scaffold(
                 body: Text(
-                  etat.uri.queryParameters['filtre'] == 'echus'
+                  etat.uri.queryParameters['signal'] == 'acces_echu'
                       ? 'ADM-08 echus'
-                      : 'ADM-08',
+                      : 'FAMILLES',
                 ),
               ),
             ),
