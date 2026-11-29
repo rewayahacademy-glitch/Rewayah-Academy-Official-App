@@ -35,3 +35,9 @@
 9. **Fichier de progrès** `docs/current/GESTION-ELEVES/LIGNE/progres/<ID>.md` dans ta branche, tenu à jour.
 10. **Rapport final au pilote** (moins de 500 mots) : chaque objectif de ton cahier coché ou bloqué (cause exacte),
     sorties clés des vérifications, PR, migrations à installer, ce que la CI doit encore dire.
+11. **Conflit avec `main` après une fusion d'un autre lot** (règle du pilote, 29/11) : `git fetch origin main
+    claude/student-management-redesign-c8uhaq && git merge origin/main`. Sous `docs/current/GESTION-ELEVES/` : prends la
+    version de la branche du pilote (`git checkout origin/claude/student-management-redesign-c8uhaq -- <fichier>`).
+    `assets/i18n/*.i18n.json` : garde les clés des deux côtés. Fichiers slang générés : ne pas résoudre à la main,
+    relancer `dart run slang` et commiter. `supabase/tests/scenarios_af_liste_blanche_volatiles.sql` : garde les lignes
+    des deux côtés dans `v_liste`. Tout autre conflit : garder les deux intentions et le dire au pilote.
