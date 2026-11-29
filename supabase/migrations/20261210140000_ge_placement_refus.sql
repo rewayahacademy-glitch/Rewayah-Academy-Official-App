@@ -107,30 +107,30 @@ BEGIN
                      WHERE d.eleve_id = p_eleve AND d.annule_le IS NULL AND d.reinscrit_le IS NULL
                        AND d.date_effet <= v_jour);
   IF NOT v_officiel THEN
-    v_r := v_r || 'eleve_non_officiel';
+    v_r := pg_catalog.array_append(v_r, 'eleve_non_officiel');
   END IF;
 
   IF v_g.ended_at IS NOT NULL THEN
-    v_r := v_r || 'classe_fermee';
+    v_r := pg_catalog.array_append(v_r, 'classe_fermee');
   END IF;
 
   IF (SELECT pg_catalog.count(*) FROM public.groupe_membres m
        WHERE m.groupe_id = p_classe AND m.left_at IS NULL AND m.student_id <> p_eleve) >= v_g.seuil_max THEN
-    v_r := v_r || 'classe_pleine';
+    v_r := pg_catalog.array_append(v_r, 'classe_pleine');
   END IF;
 
   IF EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = p_eleve AND m.left_at IS NULL) THEN
-    v_r := v_r || 'deja_en_classe';
+    v_r := pg_catalog.array_append(v_r, 'deja_en_classe');
   END IF;
 
   IF (v_type = 'minor' AND v_g.type_public = 'adulte') OR (v_type = 'autonomous' AND v_g.type_public = 'enfant') THEN
-    v_r := v_r || 'type_incompatible';
+    v_r := pg_catalog.array_append(v_r, 'type_incompatible');
   END IF;
 
   IF v_type = 'autonomous' THEN
     IF (v_g.genre_public = 'hommes' AND v_p.gender IS DISTINCT FROM 'male'::public.gender)
        OR (v_g.genre_public = 'femmes' AND v_p.gender IS DISTINCT FROM 'female'::public.gender) THEN
-      v_r := v_r || 'genre_incompatible';
+      v_r := pg_catalog.array_append(v_r, 'genre_incompatible');
     END IF;
   ELSIF v_type = 'minor' AND NOT v_mixite THEN
     IF (v_g.genre_public = 'hommes' AND v_p.gender IS DISTINCT FROM 'male'::public.gender)
@@ -141,7 +141,7 @@ BEGIN
                JOIN public.student_profiles sa ON sa.profile_id = a.id AND sa.deleted_at IS NULL
               WHERE m.groupe_id = p_classe AND m.left_at IS NULL AND m.student_id <> p_eleve
                 AND sa.student_type = 'minor' AND a.gender IS NOT NULL AND a.gender <> v_p.gender)) THEN
-      v_r := v_r || 'genre_incompatible';
+      v_r := pg_catalog.array_append(v_r, 'genre_incompatible');
     END IF;
   END IF;
 
@@ -149,12 +149,12 @@ BEGIN
     BEGIN
       PERFORM private.fratrie_verifier(p_classe, p_eleve);
     EXCEPTION WHEN OTHERS THEN
-      v_r := v_r || 'fratrie_meme_classe';
+      v_r := pg_catalog.array_append(v_r, 'fratrie_meme_classe');
     END;
   END IF;
 
   IF v_type = 'minor' AND coalesce(pg_catalog.btrim(v_p.photo_storage_key), '') = '' THEN
-    v_r := v_r || 'photo_manquante';
+    v_r := pg_catalog.array_append(v_r, 'photo_manquante');
   END IF;
 
   -- horaire_impossible : meme calcul que R5 de transferer_eleve (seances a venir de l'eleve, hors la classe).
@@ -172,7 +172,7 @@ BEGIN
          AND app_private.creneau_recurrent_chevauche_session(
                slot.jour, slot.heure, v_g.timezone_iana, slot.duree, s.started_at, s.ended_at)
     ) THEN
-      v_r := v_r || 'horaire_impossible';
+      v_r := pg_catalog.array_append(v_r, 'horaire_impossible');
     END IF;
   END IF;
 
