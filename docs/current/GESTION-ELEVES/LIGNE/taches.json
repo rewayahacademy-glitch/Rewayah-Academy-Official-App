@@ -106,10 +106,10 @@
         "V0-ARCH-CONTRAT",
         "V0-DIAG-COMPTES"
       ],
-      "statut": "fusionnee",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
       "pr": 731,
-      "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement | FUSIONNÉE (#731, 1baf8635f2) ; installation en cours après rejeu du script de concurrence."
+      "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement | FUSIONNÉE (#731, 1baf8635f2) ; installation en cours après rejeu du script de concurrence. | INSTALLÉE le 29/11 (ge_comptes) après rejeu nu : 210 OK + concurrence OK (fait puis deja_decide) ; 8 gestes, authenticated seul ; comptes.corriger non donnée par défaut, délégable un par un (conforme à C5) ; données de personnes inchangées (empreintes MD5) ; Deploy 695 OK."
     },
     {
       "id": "V1-S-PERSONNES",
