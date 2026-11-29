@@ -149,6 +149,12 @@ declare
     'regler_mixite_enfants(boolean,text,uuid)',
     'regler_photo_enfant_obligatoire(boolean,text,uuid)',
     'retirer_de_classe(uuid,uuid,text,uuid)',
+    -- GE-VITRINE (30/11/2026, VT-S1) : choisir une carte de la vitrine (la famille) et regler le placement direct (la direction).
+    -- Garde positive : app_account_valid() ET role guardian ou student ET peut_decrire_apprenant (choisir_carte_vitrine) ;
+    -- private.exiger_capacite via private.ge_ouvrir (regler_placement_direct_famille). Une demande horaire ecrite, jamais un
+    -- placement ; cle d'idempotence ; journal. Relues par l'agent du lot le 30/11/2026.
+    'choisir_carte_vitrine(uuid,text,text,uuid,jsonb)',
+    'regler_placement_direct_famille(boolean,text,uuid)',
     'ajouter_eleve_groupe(uuid,uuid,text)',
     'ajouter_niveau_programme(uuid,text,text,text,integer,text)',
     'annuler_evaluation(uuid,text)',
