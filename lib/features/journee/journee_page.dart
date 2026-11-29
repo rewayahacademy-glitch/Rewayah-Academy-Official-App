@@ -99,6 +99,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/timeline_row.dart';
 import '../admin_candidature/entretiens_du_jour.dart';
+import '../admin_equipe_direction/bandeau_invitation_equipe.dart';
 import '../bienvenue_enseignant/carte_bienvenue_equipe.dart';
 import '../com_communaute/entree_communaute.dart';
 import '../remplacements/remplacements_page.dart' show titreRemplacementUrgent;
@@ -220,6 +221,10 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
             // SALLE2-ENTRETIEN (14/11/2026) : l'entretien que mene cette
             // personne, et sa porte. Rien sans entretien du jour.
             const EntretiensDuJour(),
+            // EQUIPE-INVITER-EXISTANT (29/11/2026) : l'invitation de la direction
+            // a rejoindre l'equipe, avec « Accepter » et « Refuser ». Rien sans
+            // invitation en attente.
+            const BandeauInvitationEquipe(),
             _Corps(maintenant: maintenant),
           ],
         ),

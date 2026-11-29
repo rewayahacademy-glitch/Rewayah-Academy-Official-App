@@ -275,6 +275,13 @@ void main() {
       for (int i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
+      // Le chemin « Une nouvelle personne » : l'adresse, comme avant.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('equipe-direction-chemin-nouvelle')),
+      );
+      for (int i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       await tester.enterText(
         find.byKey(const ValueKey<String>('equipe-direction-courriel')),
         'nouvelle@example.test',

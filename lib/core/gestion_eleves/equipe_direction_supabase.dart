@@ -71,8 +71,30 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   }
 
   @override
-  Future<EquipeDirection> lister() async =>
-      EquipeDirection.depuisJson(await _rpc('lister_collaborateurs'));
+  Future<EquipeDirection> lister() async {
+    final EquipeDirection base = EquipeDirection.depuisJson(
+      await _rpc('lister_collaborateurs'),
+    );
+    // Les invitations des personnes deja inscrites : une lecture a part. Pas
+    // encore installee sur le serveur : la liste d'avant s'affiche.
+    List<InvitationCollaborateur> comptes = const <InvitationCollaborateur>[];
+    try {
+      final Object? brut = await _rpc('lister_invitations_comptes_existants');
+      comptes = <InvitationCollaborateur>[
+        if (brut is List)
+          for (final Object? l in brut)
+            if (InvitationCollaborateur.depuisJsonCompte(l)
+                case final InvitationCollaborateur v)
+              v,
+      ];
+    } on CapaciteIndisponible {
+      comptes = const <InvitationCollaborateur>[];
+    }
+    return EquipeDirection(
+      collaborateurs: base.collaborateurs,
+      invitations: <InvitationCollaborateur>[...comptes, ...base.invitations],
+    );
+  }
 
   @override
   Future<Collaborateur?> lire(String profil) async => Collaborateur.depuisJson(
@@ -91,6 +113,58 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
     'p_nom': nom,
     'p_capacites': capacites,
     'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<List<PersonneInvitable>> chercherInvitables(String recherche) async {
+    final Object? brut = await _rpc(
+      'chercher_invitables_equipe',
+      <String, dynamic>{'p_q': recherche},
+    );
+    return <PersonneInvitable>[
+      if (brut is List)
+        for (final Object? l in brut)
+          if (PersonneInvitable.depuisJson(l) case final PersonneInvitable v) v,
+    ];
+  }
+
+  @override
+  Future<ReponseGeste> inviterInscrit(
+    String profil, {
+    List<String>? capacites,
+    required String motif,
+    required String cle,
+  }) => _geste('inviter_collaborateur_inscrit', <String, dynamic>{
+    'p_profil': profil,
+    'p_capacites': capacites,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> revoquerInvitationCompte(
+    String invitation, {
+    required String motif,
+    required String cle,
+  }) => _geste('revoquer_invitation_equipe_compte', <String, dynamic>{
+    'p_invitation': invitation,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<MonInvitationEquipe?> monInvitation() async =>
+      MonInvitationEquipe.depuisJson(await _rpc('mon_invitation_equipe'));
+
+  @override
+  Future<ReponseGeste> repondreInvitation(
+    String invitation, {
+    required bool accepter,
+    required String cle,
+  }) => _geste('repondre_invitation_equipe', <String, dynamic>{
+    'p_invitation': invitation,
+    'p_accepter': accepter,
     'p_cle': cle,
   });
 
