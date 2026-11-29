@@ -106,10 +106,10 @@
     "V0-ARCH-CONTRAT",
     "V0-DIAG-COMPTES"
    ],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
    "pr": 731,
-   "preuve": "7 gestes K1-K5 + aperçu ; scénarios et concurrence verts sur socle réel ; 1 migration 20261210120000 sans DROP ; corrections Fable + liste blanche AF-LB en cours"
+   "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement"
   },
   {
    "id": "V1-S-PERSONNES",
