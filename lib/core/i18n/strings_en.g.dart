@@ -134,6 +134,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$onboarding$en onboarding = _Traductions$onboarding$en._(_root);
 	@override late final _Traductions$whatsapp$en whatsapp = _Traductions$whatsapp$en._(_root);
 	@override late final _Traductions$ge$en ge = _Traductions$ge$en._(_root);
+	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 }
 
 // Path: commun
@@ -2636,6 +2637,64 @@ class _Traductions$ge$en extends Traductions$ge$fr {
 	@override late final _Traductions$ge$moteurs$en moteurs = _Traductions$ge$moteurs$en._(_root);
 	@override late final _Traductions$ge$eleves$en eleves = _Traductions$ge$eleves$en._(_root);
 	@override late final _Traductions$ge$comptes$en comptes = _Traductions$ge$comptes$en._(_root);
+}
+
+// Path: vitrine
+class _Traductions$vitrine$en extends Traductions$vitrine$fr {
+	_Traductions$vitrine$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Choose the class';
+	@override String contexte({required Object prenom}) => 'Here are the slots that suit ${prenom}. Pick one: the administration then confirms the class.';
+	@override String get indisponible => 'Choosing a class is not open yet. There is nothing to do for now.';
+	@override String get erreur => 'The slots could not be read. Try again in a moment.';
+	@override String get sansDonnees => 'The slots could not be loaded';
+	@override String get reessayer => 'Try again';
+	@override String get retourAccueil => 'Back to home';
+	@override String get attenteReseau => 'Choosing will be possible as soon as the network is back. The slots shown were already read.';
+	@override String get etatPlace => 'A place is waiting for you';
+	@override String get etatOuvre => 'Opening soon';
+	@override String get etatFormation => 'Being formed';
+	@override String get conseillee => 'We recommend';
+	@override String get coteFilles => 'Girls\' class';
+	@override String get coteGarcons => 'Boys\' class';
+	@override String get coteFemmes => 'Women\'s class';
+	@override String get coteHommes => 'Men\'s class';
+	@override String avecEnseignant({required Object titre}) => 'With ${titre}';
+	@override String langue({required Object langue}) => 'Taught in ${langue}';
+	@override String duree({required Object duree}) => '${duree} min per session';
+	@override String get saison => 'The time changes with daylight saving time.';
+	@override String get heureChezVous => 'Time where you are';
+	@override String get raisonHoraireIdentique => 'The days and time you gave';
+	@override String get raisonHoraireProche => 'A time close to your request';
+	@override String get raisonHoraireMoments => 'The time of day you chose';
+	@override String get raisonHoraireDisponibilites => 'Your availability';
+	@override String get raisonNiveau => 'Suited to the level';
+	@override String get raisonEtape => 'Suited to the stage';
+	@override String get choisir => 'Choose this slot';
+	@override String get aucunNeConvient => 'None of these slots suits me';
+	@override String get voirPlus => 'See more slots';
+	@override String get voeuQuestion => 'Which days and at what time?';
+	@override String get voeuContexte => 'Pick the days and the time that suit you, in your own time. Nothing is saved: this only sorts the slots.';
+	@override String get voeuRappel => 'The days and time you gave';
+	@override String get voeuChanger => 'Change my days and time';
+	@override String get voeuAppliquer => 'See the slots';
+	@override String get voeuManque => 'Pick at least one day and one time.';
+	@override String get jours => 'Days';
+	@override String get heure => 'Time';
+	@override String get persoTitre => 'Another slot';
+	@override String get persoContexte => 'Tell us which days and at what time you are available. This slot only opens if other families choose it and fill the class.';
+	@override String get persoEnvoyer => 'Ask for this slot';
+	@override String get videTitre => 'Slots open soon';
+	@override String videDetail({required Object prenom}) => 'No slot is published yet. You can tell us when ${prenom} is available: we read it to decide which ones to open.';
+	@override String get envoyeeTitre => 'Request sent';
+	@override String get envoyeeDetail => 'We let you know at every step: class confirmed, teacher assigned, first lesson.';
+	@override String get envoyeeAction => 'Follow my request';
+	@override String get erreurEnvoi => 'Your choice was not confirmed. Try again in a moment.';
+	@override late final _Traductions$vitrine$prerequis$en prerequis = _Traductions$vitrine$prerequis$en._(_root);
+	@override late final _Traductions$vitrine$refus$en refus = _Traductions$vitrine$refus$en._(_root);
 }
 
 // Path: commun.langue
@@ -14331,6 +14390,42 @@ class _Traductions$ge$comptes$en extends Traductions$ge$comptes$fr {
 	@override late final _Traductions$ge$comptes$gestes$en gestes = _Traductions$ge$comptes$gestes$en._(_root);
 	@override late final _Traductions$ge$comptes$champs$en champs = _Traductions$ge$comptes$champs$en._(_root);
 	@override late final _Traductions$ge$comptes$etapes$en etapes = _Traductions$ge$comptes$etapes$en._(_root);
+}
+
+// Path: vitrine.prerequis
+class _Traductions$vitrine$prerequis$en extends Traductions$vitrine$prerequis$fr {
+	_Traductions$vitrine$prerequis$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String photo({required Object prenom}) => 'The photo for ${prenom} is missing. Add it, then pick a slot.';
+	@override String get photoAction => 'Add the photo';
+	@override String get dette => 'A payment from the family is pending. Settle it, then pick a slot.';
+	@override String get detteAction => 'See payments';
+	@override String get compte => 'The account is not validated yet. The administration lets you know as soon as it is.';
+	@override String fiche({required Object prenom}) => 'The profile for ${prenom} needs completing. Complete it to see the matching classes.';
+	@override String get ficheAction => 'Complete the profile';
+	@override String get dossier => 'The administration is checking the file. It will write to you if needed.';
+	@override String nonAccepte({required Object prenom}) => '${prenom} has not been accepted yet. Classes are chosen after acceptance.';
+	@override String dejaClasse({required Object prenom}) => '${prenom} already has a class. Find it on the home page.';
+	@override String get fuseau => 'The place is not known yet. Go back to the home page, then restart the steps.';
+	@override String get autre => 'Some information is missing to choose. Write to the administration.';
+}
+
+// Path: vitrine.refus
+class _Traductions$vitrine$refus$en extends Traductions$vitrine$refus$fr {
+	_Traductions$vitrine$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get cartePerimee => 'The slots have changed. Choose again among the up-to-date slots.';
+	@override String get placePrise => 'The last place was just taken. Choose another slot.';
+	@override String get demandeEnCours => 'A request is already confirmed by the administration. It cannot be replaced here: write to the administration to change it.';
+	@override String get cleDejaUtilisee => 'This submission was already used. Choose again.';
+	@override String get langueInconnue => 'The course language is not known. Edit your answers, then choose again.';
+	@override String get autre => 'This slot is no longer offered. Choose another slot.';
 }
 
 // Path: commun.etats.recharge1
@@ -48590,6 +48685,71 @@ extension on TraductionsEn {
 			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'Upcoming sessions left: ${n}',
 			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'Pauses cancelled: ${n}',
 			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'Upcoming invoices already funded: ${n}',
+			'vitrine.titre' => 'Choose the class',
+			'vitrine.contexte' => ({required Object prenom}) => 'Here are the slots that suit ${prenom}. Pick one: the administration then confirms the class.',
+			'vitrine.indisponible' => 'Choosing a class is not open yet. There is nothing to do for now.',
+			'vitrine.erreur' => 'The slots could not be read. Try again in a moment.',
+			'vitrine.sansDonnees' => 'The slots could not be loaded',
+			'vitrine.reessayer' => 'Try again',
+			'vitrine.retourAccueil' => 'Back to home',
+			'vitrine.attenteReseau' => 'Choosing will be possible as soon as the network is back. The slots shown were already read.',
+			'vitrine.etatPlace' => 'A place is waiting for you',
+			'vitrine.etatOuvre' => 'Opening soon',
+			'vitrine.etatFormation' => 'Being formed',
+			'vitrine.conseillee' => 'We recommend',
+			'vitrine.coteFilles' => 'Girls\' class',
+			'vitrine.coteGarcons' => 'Boys\' class',
+			'vitrine.coteFemmes' => 'Women\'s class',
+			'vitrine.coteHommes' => 'Men\'s class',
+			'vitrine.avecEnseignant' => ({required Object titre}) => 'With ${titre}',
+			'vitrine.langue' => ({required Object langue}) => 'Taught in ${langue}',
+			'vitrine.duree' => ({required Object duree}) => '${duree} min per session',
+			'vitrine.saison' => 'The time changes with daylight saving time.',
+			'vitrine.heureChezVous' => 'Time where you are',
+			'vitrine.raisonHoraireIdentique' => 'The days and time you gave',
+			'vitrine.raisonHoraireProche' => 'A time close to your request',
+			'vitrine.raisonHoraireMoments' => 'The time of day you chose',
+			'vitrine.raisonHoraireDisponibilites' => 'Your availability',
+			'vitrine.raisonNiveau' => 'Suited to the level',
+			'vitrine.raisonEtape' => 'Suited to the stage',
+			'vitrine.choisir' => 'Choose this slot',
+			'vitrine.aucunNeConvient' => 'None of these slots suits me',
+			'vitrine.voirPlus' => 'See more slots',
+			'vitrine.voeuQuestion' => 'Which days and at what time?',
+			'vitrine.voeuContexte' => 'Pick the days and the time that suit you, in your own time. Nothing is saved: this only sorts the slots.',
+			'vitrine.voeuRappel' => 'The days and time you gave',
+			'vitrine.voeuChanger' => 'Change my days and time',
+			'vitrine.voeuAppliquer' => 'See the slots',
+			'vitrine.voeuManque' => 'Pick at least one day and one time.',
+			'vitrine.jours' => 'Days',
+			'vitrine.heure' => 'Time',
+			'vitrine.persoTitre' => 'Another slot',
+			'vitrine.persoContexte' => 'Tell us which days and at what time you are available. This slot only opens if other families choose it and fill the class.',
+			'vitrine.persoEnvoyer' => 'Ask for this slot',
+			'vitrine.videTitre' => 'Slots open soon',
+			'vitrine.videDetail' => ({required Object prenom}) => 'No slot is published yet. You can tell us when ${prenom} is available: we read it to decide which ones to open.',
+			'vitrine.envoyeeTitre' => 'Request sent',
+			'vitrine.envoyeeDetail' => 'We let you know at every step: class confirmed, teacher assigned, first lesson.',
+			'vitrine.envoyeeAction' => 'Follow my request',
+			'vitrine.erreurEnvoi' => 'Your choice was not confirmed. Try again in a moment.',
+			'vitrine.prerequis.photo' => ({required Object prenom}) => 'The photo for ${prenom} is missing. Add it, then pick a slot.',
+			'vitrine.prerequis.photoAction' => 'Add the photo',
+			'vitrine.prerequis.dette' => 'A payment from the family is pending. Settle it, then pick a slot.',
+			'vitrine.prerequis.detteAction' => 'See payments',
+			'vitrine.prerequis.compte' => 'The account is not validated yet. The administration lets you know as soon as it is.',
+			'vitrine.prerequis.fiche' => ({required Object prenom}) => 'The profile for ${prenom} needs completing. Complete it to see the matching classes.',
+			'vitrine.prerequis.ficheAction' => 'Complete the profile',
+			'vitrine.prerequis.dossier' => 'The administration is checking the file. It will write to you if needed.',
+			'vitrine.prerequis.nonAccepte' => ({required Object prenom}) => '${prenom} has not been accepted yet. Classes are chosen after acceptance.',
+			'vitrine.prerequis.dejaClasse' => ({required Object prenom}) => '${prenom} already has a class. Find it on the home page.',
+			'vitrine.prerequis.fuseau' => 'The place is not known yet. Go back to the home page, then restart the steps.',
+			'vitrine.prerequis.autre' => 'Some information is missing to choose. Write to the administration.',
+			'vitrine.refus.cartePerimee' => 'The slots have changed. Choose again among the up-to-date slots.',
+			'vitrine.refus.placePrise' => 'The last place was just taken. Choose another slot.',
+			'vitrine.refus.demandeEnCours' => 'A request is already confirmed by the administration. It cannot be replaced here: write to the administration to change it.',
+			'vitrine.refus.cleDejaUtilisee' => 'This submission was already used. Choose again.',
+			'vitrine.refus.langueInconnue' => 'The course language is not known. Edit your answers, then choose again.',
+			'vitrine.refus.autre' => 'This slot is no longer offered. Choose another slot.',
 			_ => null,
 		};
 	}

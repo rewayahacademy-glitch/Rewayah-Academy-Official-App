@@ -134,6 +134,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$onboarding$ar onboarding = _Traductions$onboarding$ar._(_root);
 	@override late final _Traductions$whatsapp$ar whatsapp = _Traductions$whatsapp$ar._(_root);
 	@override late final _Traductions$ge$ar ge = _Traductions$ge$ar._(_root);
+	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
 }
 
 // Path: notifications
@@ -2707,6 +2708,64 @@ class _Traductions$ge$ar extends Traductions$ge$fr {
 	@override late final _Traductions$ge$moteurs$ar moteurs = _Traductions$ge$moteurs$ar._(_root);
 	@override late final _Traductions$ge$eleves$ar eleves = _Traductions$ge$eleves$ar._(_root);
 	@override late final _Traductions$ge$comptes$ar comptes = _Traductions$ge$comptes$ar._(_root);
+}
+
+// Path: vitrine
+class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
+	_Traductions$vitrine$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'اختيار الفصل';
+	@override String contexte({required Object prenom}) => 'هذه المواعيد المناسبة لـ⁨${prenom}⁩. اختر موعدًا، ثم تؤكّد الإدارة الفصل.';
+	@override String get indisponible => 'اختيار الفصل لم يُفتح بعد. لا شيء عليك فعله الآن.';
+	@override String get erreur => 'تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.';
+	@override String get sansDonnees => 'تعذّر تحميل المواعيد';
+	@override String get reessayer => 'أعد المحاولة';
+	@override String get retourAccueil => 'العودة إلى الرئيسية';
+	@override String get attenteReseau => 'سيصبح الاختيار ممكنًا عند عودة الشبكة. المواعيد المعروضة قُرئت من قبل.';
+	@override String get etatPlace => 'مقعد ينتظرك';
+	@override String get etatOuvre => 'يُفتح قريبًا';
+	@override String get etatFormation => 'قيد التكوين';
+	@override String get conseillee => 'نوصي بهذا الموعد';
+	@override String get coteFilles => 'فصل للبنات';
+	@override String get coteGarcons => 'فصل للأولاد';
+	@override String get coteFemmes => 'فصل للنساء';
+	@override String get coteHommes => 'فصل للرجال';
+	@override String avecEnseignant({required Object titre}) => 'مع ⁨${titre}⁩';
+	@override String langue({required Object langue}) => 'الدرس بـ⁨${langue}⁩';
+	@override String duree({required Object duree}) => 'مدة الحصة: ⁨${duree}⁩ د';
+	@override String get saison => 'يتغيّر الوقت مع التوقيت الصيفي والشتوي.';
+	@override String get heureChezVous => 'الوقت عندك';
+	@override String get raisonHoraireIdentique => 'الأيام والساعة التي حدّدتها';
+	@override String get raisonHoraireProche => 'ساعة قريبة من طلبك';
+	@override String get raisonHoraireMoments => 'فترة اليوم التي اخترتها';
+	@override String get raisonHoraireDisponibilites => 'أوقات تفرّغك';
+	@override String get raisonNiveau => 'مناسب للمستوى';
+	@override String get raisonEtape => 'مناسب للمرحلة';
+	@override String get choisir => 'اختيار هذا الموعد';
+	@override String get aucunNeConvient => 'لا يناسبني أيٌّ من هذه المواعيد';
+	@override String get voirPlus => 'عرض مزيد من المواعيد';
+	@override String get voeuQuestion => 'في أي أيام وفي أي ساعة؟';
+	@override String get voeuContexte => 'اختر الأيام والساعة المناسبة لك بتوقيتك. لا يُحفظ شيء: هذا يفيد في ترتيب المواعيد فقط.';
+	@override String get voeuRappel => 'الأيام والساعة التي حدّدتها';
+	@override String get voeuChanger => 'تغيير الأيام والساعة';
+	@override String get voeuAppliquer => 'عرض المواعيد';
+	@override String get voeuManque => 'اختر يومًا واحدًا وساعة واحدة على الأقل.';
+	@override String get jours => 'الأيام';
+	@override String get heure => 'الساعة';
+	@override String get persoTitre => 'موعد آخر';
+	@override String get persoContexte => 'أخبرنا في أي أيام وفي أي ساعة أنت متاح. لا يُفتح هذا الموعد إلا إذا اختارته أسر أخرى وامتلأ الفصل.';
+	@override String get persoEnvoyer => 'طلب هذا الموعد';
+	@override String get videTitre => 'تُفتح المواعيد قريبًا';
+	@override String videDetail({required Object prenom}) => 'لم يُنشر أي موعد بعد. يمكنك إخبارنا متى يكون ⁨${prenom}⁩ متاحًا: نقرأ ذلك لنقرّر أي المواعيد نفتح.';
+	@override String get envoyeeTitre => 'أُرسل الطلب';
+	@override String get envoyeeDetail => 'نعلمك عند كل مرحلة: تأكيد الفصل، تعيين المعلم، بدء الدروس.';
+	@override String get envoyeeAction => 'متابعة طلبي';
+	@override String get erreurEnvoi => 'لم يُؤكَّد اختيارك. أعد المحاولة بعد قليل.';
+	@override late final _Traductions$vitrine$prerequis$ar prerequis = _Traductions$vitrine$prerequis$ar._(_root);
+	@override late final _Traductions$vitrine$refus$ar refus = _Traductions$vitrine$refus$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -14868,6 +14927,42 @@ class _Traductions$ge$comptes$ar extends Traductions$ge$comptes$fr {
 	@override late final _Traductions$ge$comptes$gestes$ar gestes = _Traductions$ge$comptes$gestes$ar._(_root);
 	@override late final _Traductions$ge$comptes$champs$ar champs = _Traductions$ge$comptes$champs$ar._(_root);
 	@override late final _Traductions$ge$comptes$etapes$ar etapes = _Traductions$ge$comptes$etapes$ar._(_root);
+}
+
+// Path: vitrine.prerequis
+class _Traductions$vitrine$prerequis$ar extends Traductions$vitrine$prerequis$fr {
+	_Traductions$vitrine$prerequis$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String photo({required Object prenom}) => 'صورة ⁨${prenom}⁩ ناقصة. أضفها ثم اختر موعدًا.';
+	@override String get photoAction => 'إضافة الصورة';
+	@override String get dette => 'هناك دفعة مستحقة على الأسرة. سدّدها ثم اختر موعدًا.';
+	@override String get detteAction => 'عرض المدفوعات';
+	@override String get compte => 'الحساب لم يُفعَّل بعد. تُعلمك الإدارة فور تفعيله.';
+	@override String fiche({required Object prenom}) => 'بطاقة ⁨${prenom}⁩ تحتاج إلى استكمال. استكملها لترى الفصول المناسبة.';
+	@override String get ficheAction => 'استكمال البطاقة';
+	@override String get dossier => 'الإدارة تراجع الملف. ستكتب إليك عند الحاجة.';
+	@override String nonAccepte({required Object prenom}) => '⁨${prenom}⁩ لم يُقبل بعد. تُختار الفصول بعد القبول.';
+	@override String dejaClasse({required Object prenom}) => 'لدى ⁨${prenom}⁩ فصل بالفعل. ستجده في الرئيسية.';
+	@override String get fuseau => 'المكان غير معروف بعد. ارجع إلى الرئيسية ثم أعد بدء الخطوات.';
+	@override String get autre => 'تنقص معلومة للاختيار. اكتب إلى الإدارة.';
+}
+
+// Path: vitrine.refus
+class _Traductions$vitrine$refus$ar extends Traductions$vitrine$refus$fr {
+	_Traductions$vitrine$refus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get cartePerimee => 'تغيّرت المواعيد. اختر من جديد من المواعيد المحدّثة.';
+	@override String get placePrise => 'أُخذ آخر مقعد للتو. اختر موعدًا آخر.';
+	@override String get demandeEnCours => 'هناك طلب أكّدته الإدارة بالفعل. لا يُستبدل هنا: اكتب إلى الإدارة لتغييره.';
+	@override String get cleDejaUtilisee => 'استُخدم هذا الإرسال من قبل. اختر من جديد.';
+	@override String get langueInconnue => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.';
+	@override String get autre => 'هذا الموعد لم يعد متاحًا. اختر موعدًا آخر.';
 }
 
 // Path: commun.etats.recharge1
@@ -49645,6 +49740,71 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'حصص قادمة يغادرها: ⁨${n}⁩',
 			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'استراحات تُلغى: ⁨${n}⁩',
 			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'فواتير قادمة ممولة بالفعل: ⁨${n}⁩',
+			'vitrine.titre' => 'اختيار الفصل',
+			'vitrine.contexte' => ({required Object prenom}) => 'هذه المواعيد المناسبة لـ⁨${prenom}⁩. اختر موعدًا، ثم تؤكّد الإدارة الفصل.',
+			'vitrine.indisponible' => 'اختيار الفصل لم يُفتح بعد. لا شيء عليك فعله الآن.',
+			'vitrine.erreur' => 'تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.',
+			'vitrine.sansDonnees' => 'تعذّر تحميل المواعيد',
+			'vitrine.reessayer' => 'أعد المحاولة',
+			'vitrine.retourAccueil' => 'العودة إلى الرئيسية',
+			'vitrine.attenteReseau' => 'سيصبح الاختيار ممكنًا عند عودة الشبكة. المواعيد المعروضة قُرئت من قبل.',
+			'vitrine.etatPlace' => 'مقعد ينتظرك',
+			'vitrine.etatOuvre' => 'يُفتح قريبًا',
+			'vitrine.etatFormation' => 'قيد التكوين',
+			'vitrine.conseillee' => 'نوصي بهذا الموعد',
+			'vitrine.coteFilles' => 'فصل للبنات',
+			'vitrine.coteGarcons' => 'فصل للأولاد',
+			'vitrine.coteFemmes' => 'فصل للنساء',
+			'vitrine.coteHommes' => 'فصل للرجال',
+			'vitrine.avecEnseignant' => ({required Object titre}) => 'مع ⁨${titre}⁩',
+			'vitrine.langue' => ({required Object langue}) => 'الدرس بـ⁨${langue}⁩',
+			'vitrine.duree' => ({required Object duree}) => 'مدة الحصة: ⁨${duree}⁩ د',
+			'vitrine.saison' => 'يتغيّر الوقت مع التوقيت الصيفي والشتوي.',
+			'vitrine.heureChezVous' => 'الوقت عندك',
+			'vitrine.raisonHoraireIdentique' => 'الأيام والساعة التي حدّدتها',
+			'vitrine.raisonHoraireProche' => 'ساعة قريبة من طلبك',
+			'vitrine.raisonHoraireMoments' => 'فترة اليوم التي اخترتها',
+			'vitrine.raisonHoraireDisponibilites' => 'أوقات تفرّغك',
+			'vitrine.raisonNiveau' => 'مناسب للمستوى',
+			'vitrine.raisonEtape' => 'مناسب للمرحلة',
+			'vitrine.choisir' => 'اختيار هذا الموعد',
+			'vitrine.aucunNeConvient' => 'لا يناسبني أيٌّ من هذه المواعيد',
+			'vitrine.voirPlus' => 'عرض مزيد من المواعيد',
+			'vitrine.voeuQuestion' => 'في أي أيام وفي أي ساعة؟',
+			'vitrine.voeuContexte' => 'اختر الأيام والساعة المناسبة لك بتوقيتك. لا يُحفظ شيء: هذا يفيد في ترتيب المواعيد فقط.',
+			'vitrine.voeuRappel' => 'الأيام والساعة التي حدّدتها',
+			'vitrine.voeuChanger' => 'تغيير الأيام والساعة',
+			'vitrine.voeuAppliquer' => 'عرض المواعيد',
+			'vitrine.voeuManque' => 'اختر يومًا واحدًا وساعة واحدة على الأقل.',
+			'vitrine.jours' => 'الأيام',
+			'vitrine.heure' => 'الساعة',
+			'vitrine.persoTitre' => 'موعد آخر',
+			'vitrine.persoContexte' => 'أخبرنا في أي أيام وفي أي ساعة أنت متاح. لا يُفتح هذا الموعد إلا إذا اختارته أسر أخرى وامتلأ الفصل.',
+			'vitrine.persoEnvoyer' => 'طلب هذا الموعد',
+			'vitrine.videTitre' => 'تُفتح المواعيد قريبًا',
+			'vitrine.videDetail' => ({required Object prenom}) => 'لم يُنشر أي موعد بعد. يمكنك إخبارنا متى يكون ⁨${prenom}⁩ متاحًا: نقرأ ذلك لنقرّر أي المواعيد نفتح.',
+			'vitrine.envoyeeTitre' => 'أُرسل الطلب',
+			'vitrine.envoyeeDetail' => 'نعلمك عند كل مرحلة: تأكيد الفصل، تعيين المعلم، بدء الدروس.',
+			'vitrine.envoyeeAction' => 'متابعة طلبي',
+			'vitrine.erreurEnvoi' => 'لم يُؤكَّد اختيارك. أعد المحاولة بعد قليل.',
+			'vitrine.prerequis.photo' => ({required Object prenom}) => 'صورة ⁨${prenom}⁩ ناقصة. أضفها ثم اختر موعدًا.',
+			'vitrine.prerequis.photoAction' => 'إضافة الصورة',
+			'vitrine.prerequis.dette' => 'هناك دفعة مستحقة على الأسرة. سدّدها ثم اختر موعدًا.',
+			'vitrine.prerequis.detteAction' => 'عرض المدفوعات',
+			'vitrine.prerequis.compte' => 'الحساب لم يُفعَّل بعد. تُعلمك الإدارة فور تفعيله.',
+			'vitrine.prerequis.fiche' => ({required Object prenom}) => 'بطاقة ⁨${prenom}⁩ تحتاج إلى استكمال. استكملها لترى الفصول المناسبة.',
+			'vitrine.prerequis.ficheAction' => 'استكمال البطاقة',
+			'vitrine.prerequis.dossier' => 'الإدارة تراجع الملف. ستكتب إليك عند الحاجة.',
+			'vitrine.prerequis.nonAccepte' => ({required Object prenom}) => '⁨${prenom}⁩ لم يُقبل بعد. تُختار الفصول بعد القبول.',
+			'vitrine.prerequis.dejaClasse' => ({required Object prenom}) => 'لدى ⁨${prenom}⁩ فصل بالفعل. ستجده في الرئيسية.',
+			'vitrine.prerequis.fuseau' => 'المكان غير معروف بعد. ارجع إلى الرئيسية ثم أعد بدء الخطوات.',
+			'vitrine.prerequis.autre' => 'تنقص معلومة للاختيار. اكتب إلى الإدارة.',
+			'vitrine.refus.cartePerimee' => 'تغيّرت المواعيد. اختر من جديد من المواعيد المحدّثة.',
+			'vitrine.refus.placePrise' => 'أُخذ آخر مقعد للتو. اختر موعدًا آخر.',
+			'vitrine.refus.demandeEnCours' => 'هناك طلب أكّدته الإدارة بالفعل. لا يُستبدل هنا: اكتب إلى الإدارة لتغييره.',
+			'vitrine.refus.cleDejaUtilisee' => 'استُخدم هذا الإرسال من قبل. اختر من جديد.',
+			'vitrine.refus.langueInconnue' => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.',
+			'vitrine.refus.autre' => 'هذا الموعد لم يعد متاحًا. اختر موعدًا آخر.',
 			_ => null,
 		};
 	}

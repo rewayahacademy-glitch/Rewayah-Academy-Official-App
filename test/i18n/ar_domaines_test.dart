@@ -171,6 +171,8 @@ const Map<String, int> _domaines = <String, int>{
   // GESTION-ELEVES : codes, barre, inscriptions, placement, equipe, contacts masques,
   // dossier de l'eleve, corrections de comptes.
   'ge': 200,
+  // VT-F (30/11/2026) : « Choisir la classe », la vitrine de la famille.
+  'vitrine': 60,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;
