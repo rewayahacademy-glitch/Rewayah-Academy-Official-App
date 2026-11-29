@@ -111,13 +111,14 @@ RETURNS jsonb
 LANGUAGE plpgsql IMMUTABLE SET search_path = ''
 AS $f$
 DECLARE
-  i integer; r integer; v integer;
+  i integer; r integer; v integer; v_dans boolean;
 BEGIN
   IF p_off IS NULL OR p_plage[1] = p_plage[2] THEN RETURN NULL; END IF;
   FOR i IN 1 .. coalesce(pg_catalog.cardinality(p_jours), 0) LOOP
     FOR r IN 1 .. 4 LOOP
       v := (((p_m[(i - 1) * 4 + r] + p_off[r]) % 1440) + 1440) % 1440;
-      IF private.moteur_dans_plage((v / 60)::numeric, p_plage[1], p_plage[2]) THEN
+      v_dans := CASE WHEN p_plage[1] < p_plage[2] THEN v / 60 >= p_plage[1] AND v / 60 < p_plage[2] ELSE v / 60 >= p_plage[1] OR v / 60 < p_plage[2] END;
+      IF v_dans THEN
         RETURN pg_catalog.jsonb_build_object('jour', p_jours[i], 'heure', p_heures[i],
           'heure_locale', v / 60, 'minute_locale', v % 60, 'saison', r);
       END IF;

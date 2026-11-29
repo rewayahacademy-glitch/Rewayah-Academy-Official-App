@@ -55,6 +55,26 @@ AS $f$
     FROM pg_catalog.jsonb_array_elements(p_creneaux) WITH ORDINALITY c(x, o);
 $f$;
 
+-- Le score et la completude seuls (sans les raisons) : la meme arithmetique que moteur_noter, pour classer tout l'univers ;
+-- les raisons ne se construisent que pour les lignes rendues.
+CREATE FUNCTION private.moteur_score(p_crit jsonb, p_neutre numeric)
+RETURNS jsonb
+LANGUAGE plpgsql IMMUTABLE SET search_path = ''
+AS $f$
+DECLARE
+  e jsonb; w numeric; n numeric; sw numeric := 0; num numeric := 0; sc numeric := 0;
+BEGIN
+  FOR e IN SELECT x FROM pg_catalog.jsonb_array_elements(p_crit) x LOOP
+    w := (e ->> 'poids')::numeric;
+    sw := sw + w;
+    IF e ->> 'etat' = 'connu' THEN n := (e ->> 'note')::numeric; sc := sc + w; ELSE n := p_neutre; END IF;
+    num := num + w * n;
+  END LOOP;
+  IF sw = 0 THEN RETURN pg_catalog.jsonb_build_object('score', p_neutre, 'completude', 0); END IF;
+  RETURN pg_catalog.jsonb_build_object('score', pg_catalog.round(num / sw, 4), 'completude', pg_catalog.round(sc / sw, 4));
+END;
+$f$;
+
 CREATE FUNCTION public.classes_conseillees(
   p_eleve_id uuid DEFAULT NULL,
   p_apprenant_id uuid DEFAULT NULL,
@@ -306,7 +326,7 @@ BEGIN
       END IF;
     END IF;
 
-    v_res := private.moteur_noter(v_crit, v_neutre);
+    v_res := private.moteur_score(v_crit, v_neutre);
     v_na := v_na + 1;
     v_arr[v_na] := pg_catalog.jsonb_build_object(
       'classe_id', v_c.id, 'libelle', v_c.libelle, 'numero', v_c.numero,
@@ -322,7 +342,7 @@ BEGIN
         'creneaux', (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', v_c.jours[i], 'heure', v_c.heures[i],
                        'duree', v_c.durees[i], 'fuseau', v_c.timezone_iana) ORDER BY i), '[]'::jsonb)
                        FROM pg_catalog.generate_series(1, coalesce(pg_catalog.cardinality(v_c.jours), 0)) i)),
-      'blocages', v_bloc, 'reserves', v_resv, 'raisons', v_res -> 'raisons',
+      'blocages', v_bloc, 'reserves', v_resv, '_crit', v_crit,
       '_eligible', pg_catalog.jsonb_array_length(v_bloc) = 0 AND (v_res ->> 'score')::numeric >= v_seuil
                    AND (v_res ->> 'completude')::numeric >= v_cmin AND pg_catalog.jsonb_array_length(v_resv) = 0,
       '_nb', pg_catalog.jsonb_array_length(v_bloc), '_r', 0,
@@ -382,7 +402,8 @@ BEGIN
      ORDER BY (x ->> 'rang')::integer LIMIT p_taille + 1) q;
   v_lignes := '[]'::jsonb;
   SELECT coalesce(pg_catalog.jsonb_agg(
-           private.moteur_nettoyer(q.x) || pg_catalog.jsonb_build_object('classe',
+           private.moteur_nettoyer(q.x) || pg_catalog.jsonb_build_object(
+             'raisons', private.moteur_noter(q.x -> '_crit', v_neutre) -> 'raisons', 'classe',
              (q.x -> 'classe') || pg_catalog.jsonb_build_object('creneaux',
                private.moteur_creneaux_chez(q.x -> 'classe' -> 'creneaux', v_s.fuseau))) ORDER BY q.o), '[]'::jsonb)
     INTO v_lignes FROM pg_catalog.jsonb_array_elements(v_page) WITH ORDINALITY q(x, o) WHERE q.o <= p_taille;
@@ -414,7 +435,7 @@ DECLARE
   v_f regprocedure;
   v_role text;
 BEGIN
-  FOREACH v_f IN ARRAY ARRAY['private.moteur_communs(integer[],integer[])', 'private.moteur_creneaux_chez(jsonb,text)']::regprocedure[] LOOP
+  FOREACH v_f IN ARRAY ARRAY['private.moteur_communs(integer[],integer[])', 'private.moteur_creneaux_chez(jsonb,text)', 'private.moteur_score(jsonb,numeric)']::regprocedure[] LOOP
     EXECUTE pg_catalog.format('ALTER FUNCTION %s OWNER TO postgres', v_f);
     EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_f);
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'agent_ro') THEN
