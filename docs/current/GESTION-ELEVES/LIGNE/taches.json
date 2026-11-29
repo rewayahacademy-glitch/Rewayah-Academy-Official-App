@@ -327,18 +327,21 @@
       "id": "V1-MENAGE",
       "vague": 1,
       "lot": "MENAGE",
-      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses",
+      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses, et ajouter le détecteur de pages mortes",
       "zone": "ecran",
       "modele": "sonnet",
       "depend_de": [
+        "V0-INVENTAIRE-PAGES",
         "V1-E-BARRE-INSCRIPTIONS",
         "V1-E-ELEVES-FAMILLES",
-        "V0-INVENTAIRE-PAGES"
+        "V1-E-ELEVES-FAMILLES-B",
+        "V1-E-EQUIPE"
       ],
       "statut": "a_faire",
       "branche": null,
       "pr": null,
-      "preuve": null
+      "preuve": null,
+      "detecteur": "tool/verifier_pages.dart (zone tool/, lancé par la CI comme verifier_branchement) : chaque route /admin du routeur est soit atteinte par un lien de la barre, d'un écran ou d'un dossier, soit une redirection déclarée ; une route sans lien ni redirection fait échouer la vérification. Liste de tolérance qui ne fait que rétrécir. Décidé par le pilote le 29/11 à 4 h 15 UTC (le directeur : « as-tu pris des mesures ? » ; réponse : aucun outil ne détectait une page morte)."
     },
     {
       "id": "V1-PILOTE-FUSIONS",
