@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
+import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -36,6 +37,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_comptes/gestes_compte.dart'
     show BilanSuppression, VueBilanSuppression;
+import '../admin_eleves/bloc_nom_a_verifier.dart';
 import '../admin_eleves/libelles_eleves.dart';
 import '../admin_eleves/suppression_compte.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte, heureMinute;
@@ -56,6 +58,9 @@ class FamillePage extends ConsumerStatefulWidget {
 
   /// La cle de la carte de l'etat.
   static const Key cleEtat = ValueKey<String>('famille-etat');
+
+  /// La cle de la carte « Nom a verifier » du titulaire.
+  static const Key cleNomTitulaire = ValueKey<String>('famille-nom-a-verifier');
 
   /// La cle de la carte du contact.
   static const Key cleContact = ValueKey<String>('famille-contact');
@@ -184,6 +189,10 @@ class _FamillePageState extends ConsumerState<FamillePage> {
             ?.a(CapaciteDirection.messagesEcrireFamilles) ??
         false;
     final List<String> contacts = <String>[?tit.courriel, ?tit.whatsapp];
+    final Map<String, LigneNomAVerifier> noms =
+        ref.watch(nomsAVerifierParIdProvider).value ??
+        const <String, LigneNomAVerifier>{};
+    final LigneNomAVerifier? nomTitulaire = noms[tit.id];
     // L'arbre n'est pas dans une carte : chaque personne a la sienne, et la
     // place compte sur un petit ecran.
     final Widget arbre = Column(
@@ -198,6 +207,7 @@ class _FamillePageState extends ConsumerState<FamillePage> {
         Ecart.vMd,
         ArbreFamille(
           famille: f,
+          noms: noms,
           onOuvrirEleve: (String id) =>
               context.push(RoutesGestionEleves.elevePour(id)),
         ),
@@ -210,6 +220,14 @@ class _FamillePageState extends ConsumerState<FamillePage> {
           VueBilanSuppression(
             bilan: bilan,
             onFermer: () => setState(() => _bilan = null),
+          ),
+        if (nomTitulaire != null)
+          AppCard(
+            key: FamillePage.cleNomTitulaire,
+            child: BlocNomAVerifier(
+              ligne: nomTitulaire,
+              surFait: () => ref.invalidate(familleProvider(widget.foyerId)),
+            ),
           ),
         AppCard(
           key: FamillePage.cleEtat,

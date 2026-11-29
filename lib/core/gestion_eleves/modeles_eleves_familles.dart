@@ -3,6 +3,7 @@
 // exemples JSON du contrat. Aucune valeur n'est devinee : un champ absent
 // reste nul.
 
+import '../identite/lien_titulaire.dart';
 import 'modeles_personnes.dart';
 
 String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
@@ -13,6 +14,30 @@ List<Map<String, dynamic>> _liste(Object? v) => v is List
           .map((m) => m.cast<String, dynamic>())
           .toList()
     : const <Map<String, dynamic>>[];
+
+/// Le lien d'un enfant avec le titulaire, tel que la famille l'a donne a
+/// l'inscription (`{"lien": "autre", "precision": "nièce", "nomConfirme": true}`).
+/// Une demande ancienne n'a pas de lien : [LienEnfant.depuisJson] rend alors
+/// nul, rien n'est suppose.
+class LienEnfant {
+  /// Cree un lien.
+  const LienEnfant({required this.lien, this.precision});
+
+  /// Lit le lien d'une reponse (`lien` de `dossier_eleve`, `lire_famille`) ;
+  /// nul sans lien lisible.
+  static LienEnfant? depuisJson(Object? v) {
+    if (v is! Map) return null;
+    final LienTitulaire? l = LienTitulaire.depuisSql(v['lien']);
+    if (l == null) return null;
+    return LienEnfant(lien: l, precision: _s(v['precision']));
+  }
+
+  /// Le lien choisi.
+  final LienTitulaire lien;
+
+  /// Ce que la famille a ecrit quand le lien est `autre`.
+  final String? precision;
+}
 
 /// La phase serveur (`en_classe`...) vers l'enum.
 PhaseEleve phaseDepuisSql(String? v) => switch (v) {
@@ -393,10 +418,12 @@ class NoeudEnfant {
     this.photo = false,
     this.classe,
     this.depart,
+    this.lien,
   });
 
   /// Lit un noeud.
   factory NoeudEnfant.depuisJson(Map<String, dynamic> j) => NoeudEnfant(
+    lien: LienEnfant.depuisJson(j['lien']),
     id: _s(j['id']) ?? '',
     matricule: _s(j['matricule']),
     prenom: _s(j['prenom']) ?? '',
@@ -442,6 +469,9 @@ class NoeudEnfant {
 
   /// Depart.
   final DepartEleve? depart;
+
+  /// Le lien avec le titulaire, quand la famille l'a donne.
+  final LienEnfant? lien;
 }
 
 /// Ce que les enseignants ont echange : nombre et date, jamais le texte (C1).
@@ -567,6 +597,7 @@ class DossierEleve {
     this.anneeNaissance,
     this.famille,
     this.depart,
+    this.lien,
   });
 
   /// Lit les champs ajoutes par `dossier_eleve` (la fiche existante est lue
@@ -574,6 +605,7 @@ class DossierEleve {
   factory DossierEleve.depuisJson(Map<String, dynamic> j) {
     final Object? f = j['famille'];
     return DossierEleve(
+      lien: LienEnfant.depuisJson(j['lien']),
       phase: phaseDepuisSql(_s(j['phase'])),
       signaux: _signaux(j['signaux']),
       anneeNaissance: (j['anneeNaissance'] as num?)?.toInt(),
@@ -607,4 +639,7 @@ class DossierEleve {
 
   /// Journal.
   final List<LigneJournal> journal;
+
+  /// Le lien avec le titulaire, quand la famille l'a donne.
+  final LienEnfant? lien;
 }

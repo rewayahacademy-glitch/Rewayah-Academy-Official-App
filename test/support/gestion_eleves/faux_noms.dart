@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_noms.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
@@ -9,6 +11,9 @@ class FauxNomsAVerifier implements PortNomsAVerifier {
 
   /// Les lignes servies.
   List<LigneNomAVerifier> lignes;
+
+  /// Fige la lecture tant qu'elle n'est pas completee.
+  Completer<void>? retenue;
 
   /// Une erreur a lever a la lecture.
   Exception? erreurLecture;
@@ -24,6 +29,7 @@ class FauxNomsAVerifier implements PortNomsAVerifier {
     String? curseur,
     int taille = 50,
   }) async {
+    await retenue?.future;
     if (erreurLecture != null) throw erreurLecture!;
     final int debut = int.tryParse(curseur ?? '') ?? 0;
     final List<LigneNomAVerifier> page = lignes

@@ -128,3 +128,36 @@ final Provider<PortNomsAVerifier> portNomsAVerifierProvider =
     Provider<PortNomsAVerifier>(
       (Ref ref) => NomsAVerifierSupabase(Supabase.instance.client),
     );
+
+/// Les pages lues au plus pour la liste complete : 20 pages de 100.
+const int _pagesMaxNoms = 20;
+
+/// Toutes les personnes dont le nom est a verifier, par identifiant de profil
+/// (V1-BRANCHER-NOMS, 29/11/2026). Elle sert a trois choses : la pastille
+/// « Nom a verifier » des listes Eleves et Familles, la vue « Noms a verifier »
+/// et la ligne du dossier. Le chiffre de la vue est le nombre de ses lignes :
+/// les deux viennent de cette seule lecture.
+///
+/// En erreur quand la lecture echoue ou que la capacite `eleves.voir` manque :
+/// les pastilles se taisent (`.value` nul), la vue dit l'echec avec
+/// « Reessayer ». Relue a chaque ouverture, et apres chaque correction
+/// (`ref.invalidate`).
+final FutureProvider<Map<String, LigneNomAVerifier>>
+nomsAVerifierParIdProvider =
+    FutureProvider.autoDispose<Map<String, LigneNomAVerifier>>((Ref ref) async {
+      final PortNomsAVerifier port = ref.watch(portNomsAVerifierProvider);
+      final Map<String, LigneNomAVerifier> lues = <String, LigneNomAVerifier>{};
+      String? curseur;
+      for (int i = 0; i < _pagesMaxNoms; i++) {
+        final PageCurseur<LigneNomAVerifier> page = await port.lister(
+          curseur: curseur,
+          taille: 100,
+        );
+        for (final LigneNomAVerifier l in page.lignes) {
+          lues[l.id] = l;
+        }
+        curseur = page.suivant;
+        if (curseur == null) break;
+      }
+      return lues;
+    }, retry: (int _, Object _) => null);
