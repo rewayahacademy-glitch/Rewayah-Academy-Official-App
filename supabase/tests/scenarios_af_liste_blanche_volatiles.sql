@@ -38,6 +38,21 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- GE-COMPTES (29/11/2026, V1-S-COMPTES) : les sept gestes de correction de compte. Qui peut appeler : la
+    -- personne qui a la capacite comptes.corriger (private.exiger_capacite, via private.ge_ouvrir : compte valide,
+    -- rôle admin, associe, teacher ou accountant, jamais un tuteur ni un eleve), cle d'idempotence obligatoire, motif
+    -- de 3 a 500 signes. Ce qu'elles ecrivent : le profil (role, foyer, nom, genre), student_profiles (retrait par
+    -- deleted_at, type, annee), les classes quittees, les pauses et factures a venir annulees (statut, jamais
+    -- supprimees), un depart, la ligne retiree de la demande, private.corrections_comptes, private.ge_journal,
+    -- audit_logs et des notifications. Ce qu'elles n'ecrivent jamais : le matricule, une suppression, la paie.
+    -- Relue par l'agent du lot le 29/11/2026.
+    'changer_eleve_en_tuteur(uuid,text,uuid)',
+    'retirer_profil_eleve(uuid,text,uuid)',
+    'retablir_profil_eleve(uuid,text,uuid)',
+    'corriger_identite(uuid,text,text,text,integer,text,uuid)',
+    'ajouter_enfant_famille(uuid,text,text,text,integer,text,text,uuid)',
+    'rattacher_enfant_famille(uuid,uuid,text,uuid)',
+    'changer_type_eleve(uuid,text,integer,text,text,uuid)',
     'abandonner_reprise_tresorerie(bigint,text)',
     'accepter_demande_presentation(uuid)',
     -- FAC-E-01 (18/10) : la direction accorde et retire les bourses, note les parrainages.

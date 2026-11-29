@@ -16,7 +16,8 @@
 --      rien_a_changer, parametres invalides, titulaire au prenom d'un enfant.
 --   7. K4 a (ajouter un enfant) : profil, matricule, compte d'identite, notification aux tuteurs seulement ; refus.
 --   8. K4 b (rattacher) : foyer, jeton de l'enfant, factures a venir annulees, notifications des deux foyers ; refus.
---   9. K5 (mineur ou adulte) : type, annee, effet sur le prix, refus.
+--   9. K5 (mineur ou adulte) : adulte vers mineur seulement (le sens inverse est refuse en vague 1 : majorite_vague_2),
+--      refus tuteur/titulaire/classe, la direction est prevenue.
 --  10. apercu_correction : meme verdict que le geste, rien d'ecrit.
 --  11. Rien n'est supprime : les comptes de lignes des tables touchees ne baissent jamais.
 -- Rejoue sur une base neuve, apres stub_auth.sql, toutes les migrations (socle compris) et le lot.
@@ -415,6 +416,16 @@ BEGIN
                                AND journal_id IS NOT NULL FROM private.corrections_comptes WHERE cle = v_c.cle_k2),
     'K2 : l''avant et l''apres sont gardes, reliés au journal');
 
+  -- De quoi tout defaire a la main : appartenances, statut des pauses, factures annulees, depart, lignes de la demande.
+  PERFORM pg_temp.vrai((SELECT jsonb_array_length(avant #> '{annule,appartenances}') = 1
+                               AND avant #>> '{annule,pauses,0,statut}' = 'acceptee'
+                               AND avant #>> '{annule,factures,0}' = 'ce0000f1-0000-4000-8000-000000000002'
+                               AND (avant #>> '{annule,depart}') IS NOT NULL
+                               AND jsonb_array_length(avant -> 'annule' -> 'apprenants') = 1
+                               AND avant ->> 'usage_inscription' = 'famille'
+                          FROM private.corrections_comptes WHERE cle = v_c.cle_k2),
+    'K2 : l''avant garde appartenances, statut des pauses, factures annulees, depart, lignes de la demande, usage');
+
   -- Idempotence : meme cle, memes parametres = meme reponse, rien de refait.
   SELECT count(*) INTO v_n_journal FROM private.ge_journal;
   SELECT count(*) INTO v_n_notifs FROM public.notifications;
@@ -504,6 +515,10 @@ BEGIN
     'K1 : titulaire du foyer, usage famille');
   PERFORM pg_temp.vrai((SELECT to_jsonb(r) FROM private.person_registrations r WHERE r.profile_id = 'ce000000-0000-4000-8000-000000000041')
                        IS NOT DISTINCT FROM v_c.mat_sx, 'K1 : le registre des matricules est intact');
+  PERFORM pg_temp.vrai((SELECT avant ->> 'usage_inscription' = 'moi' AND avant ->> 'role' = 'student'
+                               AND avant ->> 'titulaire_du_foyer' IS NULL AND apres ->> 'usage_inscription' = 'famille'
+                          FROM private.corrections_comptes WHERE profile_id = 'ce000000-0000-4000-8000-000000000041'),
+    'K1 : l''avant garde l''ancien usage, l''ancien role et l''absence de titulaire');
   PERFORM pg_temp.vrai((SELECT deleted_at IS NOT NULL FROM public.student_profiles WHERE profile_id = 'ce000000-0000-4000-8000-000000000041')
     AND EXISTS (SELECT 1 FROM public.groupe_membres WHERE student_id = 'ce000000-0000-4000-8000-000000000041' AND left_at IS NOT NULL),
     'K1 : profil retire, classe quittee');
@@ -553,12 +568,20 @@ DECLARE
   v_r jsonb;
 BEGIN
   PERFORM pg_temp.moi('ce000000-0000-4000-8000-000000000001', 'admin');
+  -- Une ligne retiree par un autre geste (celle d'Amina) ne doit pas etre rouverte par retablir.
+  UPDATE public.candidature_apprenants SET retire_le = now(), retire_motif = 'autre geste'
+   WHERE profil_eleve_id = 'ce000000-0000-4000-8000-000000000012';
   v_r := public.retablir_profil_eleve('ce000000-0000-4000-8000-000000000011', 'Retire par erreur', gen_random_uuid());
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'fait', 'retablir : fait');
   PERFORM pg_temp.vrai((SELECT deleted_at IS NULL FROM public.student_profiles WHERE profile_id = 'ce000000-0000-4000-8000-000000000011')
     AND (SELECT annule_le IS NOT NULL FROM public.eleve_departs WHERE eleve_id = 'ce000000-0000-4000-8000-000000000011')
     AND (SELECT retire_le IS NULL FROM public.candidature_apprenants WHERE profil_eleve_id = 'ce000000-0000-4000-8000-000000000011'),
     'retablir : profil rouvert, depart de correction annule, ligne de la demande rouverte');
+  PERFORM pg_temp.vrai((SELECT retire_le IS NOT NULL AND retire_motif = 'autre geste' FROM public.candidature_apprenants
+                         WHERE profil_eleve_id = 'ce000000-0000-4000-8000-000000000012')
+    AND (SELECT retire_motif LIKE 'Tutrice inscrite%' FROM public.candidature_apprenants
+          WHERE profil_eleve_id = 'ce000000-0000-4000-8000-000000000011'),
+    'retablir : seules les lignes retirees par la correction sont rouvertes, et leur motif reste');
   PERFORM pg_temp.vrai((SELECT statut = 'annulee' FROM public.factures_mensuelles WHERE id = 'ce0000f1-0000-4000-8000-000000000002'),
     'retablir ne ressuscite pas les factures annulees (geste ordinaire de la direction)');
   v_r := public.retablir_profil_eleve('ce000000-0000-4000-8000-000000000011', 'Encore', gen_random_uuid());
@@ -617,6 +640,12 @@ BEGIN
   v_r := public.corriger_identite('ce000000-0000-4000-8000-000000000031', NULL, NULL, NULL, 1980, 'Annee sans fiche', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'annee_naissance',
     'K3 : une annee sans profil d''eleve est refusee (aucune valeur devinee)');
+  v_r := public.corriger_identite('ce000000-0000-4000-8000-000000000052', NULL, NULL, NULL, 1990, 'Annee d''adulte pour un enfant', gen_random_uuid());
+  PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'annee_naissance',
+    'K3 : une annee d''adulte est refusee pour un mineur');
+  v_r := public.corriger_identite('ce000000-0000-4000-8000-000000000043', NULL, NULL, NULL, date_part('year', now())::int - 9, 'Annee d''enfant pour un adulte', gen_random_uuid());
+  PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'annee_naissance',
+    'K3 : une annee d''enfant est refusee pour un adulte');
   v_r := public.corriger_identite('ce000000-0000-4000-8000-000000000005', 'Prof', NULL, NULL, NULL, 'Un enseignant', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'etat_incompatible', 'K3 : un enseignant n''est pas concerne');
   -- Notification a l'adulte lui-meme ; aux tuteurs pour un enfant.
@@ -698,6 +727,17 @@ BEGIN
   PERFORM pg_temp.vrai((SELECT count(*) FROM auth.users WHERE email LIKE 'eleve-%@%') = 2,
     'K4a : aucun compte d''identite orphelin apres les refus (Aicha et Hana seulement)');
   UPDATE public.dettes_famille SET reglee_le = now(), regle_motif = 'Fixture' WHERE household_id = 'ce0000ff-0000-4000-8000-000000000001';
+  -- Une erreur imprevue de la fonction existante : code nomme a l'ecran, message au journal, aucun compte orphelin.
+  CREATE FUNCTION pg_temp.explose() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'explosion de test'; END $f$;
+  CREATE TRIGGER zz_explose BEFORE INSERT ON public.student_profiles FOR EACH ROW EXECUTE FUNCTION pg_temp.explose();
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', NULL, 'male', v_annee - 8, NULL, 'Erreur imprevue', gen_random_uuid());
+  DROP TRIGGER zz_explose ON public.student_profiles;
+  PERFORM pg_temp.vrai(v_r ->> 'code' = 'etat_incompatible' AND v_r #>> '{params,etat}' = 'creation_refusee'
+    AND NOT (v_r ->> 'ok')::boolean AND v_r::text NOT LIKE '%explosion%'
+    AND EXISTS (SELECT 1 FROM private.ge_journal j WHERE j.geste = 'ajouter_enfant_famille' AND j.issue = 'refuse'
+                  AND j.details ->> 'erreur' LIKE '%explosion de test%')
+    AND (SELECT count(*) FROM auth.users WHERE email LIKE 'eleve-%@%') = 2,
+    'K4a : le message de l''erreur va au journal, pas a l''ecran, et aucun compte d''identite n''est laisse');
 END
 $k4a$;
 
@@ -712,6 +752,7 @@ DO $k4b$
 DECLARE
   v_c ctx4;
   v_r jsonb;
+  v_a jsonb;
   v_jeton_ancien jsonb;
   v_jeton jsonb;
 BEGIN
@@ -728,6 +769,15 @@ BEGIN
   v_r := public.rattacher_enfant_famille('ce000000-0000-4000-8000-000000000051', 'ce0000ff-0000-4000-8000-000000000005', 'Sans titulaire', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'foyer_sans_titulaire', 'K4b : refus foyer_sans_titulaire');
   UPDATE public.households SET primary_guardian_id = 'ce000000-0000-4000-8000-000000000061' WHERE id = 'ce0000ff-0000-4000-8000-000000000005';
+  -- Une seance en cours de l'enfant : refus.
+  INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type)
+  VALUES ('ce0000e1-0000-4000-8000-000000000009', 'ce000000-0000-4000-8000-000000000006',
+          now() - interval '5 minutes', now() + interval '55 minutes', 'in_progress', 'standard');
+  INSERT INTO public.session_participants (session_id, profile_id, role)
+  VALUES ('ce0000e1-0000-4000-8000-000000000009', 'ce000000-0000-4000-8000-000000000051', 'student');
+  v_r := public.rattacher_enfant_famille('ce000000-0000-4000-8000-000000000051', 'ce0000ff-0000-4000-8000-000000000002', 'Pendant la seance', gen_random_uuid());
+  PERFORM pg_temp.vrai(v_r ->> 'code' = 'seance_en_cours', 'K4b : refus seance_en_cours');
+  UPDATE public.sessions SET status = 'ended' WHERE id = 'ce0000e1-0000-4000-8000-000000000009';
   -- Frere et soeur dans la meme classe : refus.
   INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES ('ce0000c1-0000-4000-8000-000000000005', 'ce000000-0000-4000-8000-000000000052');
   v_r := public.rattacher_enfant_famille('ce000000-0000-4000-8000-000000000051', 'ce0000ff-0000-4000-8000-000000000002', 'Meme classe', gen_random_uuid());
@@ -743,7 +793,14 @@ BEGIN
   PERFORM pg_temp.vrai((SELECT household_id = 'ce0000ff-0000-4000-8000-000000000003' FROM public.profiles WHERE id = 'ce000000-0000-4000-8000-000000000051'),
     'K4b : les refus n''ont rien ecrit');
 
-  -- Le geste.
+  -- Le geste. La tablette de l'ancienne famille est appairee a l'enfant.
+  INSERT INTO public.devices (profile_id, device_fingerprint, platform, token_hash)
+  VALUES ('ce000000-0000-4000-8000-000000000051', 'ge-comptes-tablette', 'web', 'hash-de-test');
+  v_a := public.apercu_correction('rattacher_enfant_famille', 'ce000000-0000-4000-8000-000000000051',
+    jsonb_build_object('foyer', 'ce0000ff-0000-4000-8000-000000000002'));
+  PERFORM pg_temp.vrai((v_a ->> 'possible')::boolean AND (v_a #>> '{effets,facturesAnnulees}')::int = 1
+    AND v_a #>> '{effets,factureMoisCourant,statut}' = 'a_financer'
+    AND (v_a #>> '{effets,facturesFuturesFinancees}')::int = 0, 'K4b : l''apercu rend la facture du mois et les factures financees restees a l''ancien foyer');
   v_jeton_ancien := public.custom_access_token_hook(jsonb_build_object('user_id', 'ce000000-0000-4000-8000-000000000051',
     'claims', jsonb_build_object('sub', 'ce000000-0000-4000-8000-000000000051'))) -> 'claims';
   v_r := public.rattacher_enfant_famille('ce000000-0000-4000-8000-000000000051', 'ce0000ff-0000-4000-8000-000000000002',
@@ -772,6 +829,20 @@ BEGIN
     AND (SELECT statut = 'a_financer' AND household_id = 'ce0000ff-0000-4000-8000-000000000003'
            FROM public.factures_mensuelles WHERE id = 'ce0000f1-0000-4000-8000-000000000004'),
     'K4b : facture a venir annulee (sera emise de nouveau au bon foyer), facture du mois courant intacte');
+  -- Les appareils appaires de l'ancienne famille sont revoques (mise a jour : la ligne reste).
+  PERFORM pg_temp.vrai((SELECT revoked_at IS NOT NULL AND token_hash IS NULL FROM public.devices WHERE device_fingerprint = 'ge-comptes-tablette')
+    AND (v_r #>> '{donnees,appareilsRevoques}')::int = 1, 'K4b : la tablette de l''ancienne famille est revoquee, la ligne reste');
+  PERFORM pg_temp.vrai(v_r #>> '{donnees,factureMoisCourant,statut}' = 'a_financer'
+    AND (v_r #>> '{donnees,facturesFuturesFinancees}')::int = 0, 'K4b : la reponse rend la facture du mois restee a l''ancien foyer');
+  PERFORM pg_temp.vrai((SELECT avant #>> '{annule,factures,0}' = 'ce0000f1-0000-4000-8000-000000000005'
+                               AND (avant #>> '{annule,appareils_revoques}')::int = 1
+                               AND avant #>> '{annule,ancien_foyer}' = 'ce0000ff-0000-4000-8000-000000000003'
+                          FROM private.corrections_comptes WHERE profile_id = 'ce000000-0000-4000-8000-000000000051'
+                            AND geste = 'rattacher_enfant_famille'), 'K4b : l''avant garde les factures annulees, les appareils et l''ancien foyer');
+  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM public.notifications WHERE evenement = 'compte_corrige' AND params ->> 'nature' = 'famille'
+                                 AND destinataire = 'ce000000-0000-4000-8000-000000000001'
+                                 AND destination = '/admin/eleves/ce000000-0000-4000-8000-000000000051'),
+    'K4b : la direction est prevenue qu''un enfant a ete deplace');
   -- Notifications.
   PERFORM pg_temp.vrai((SELECT foyer_id = 'ce0000ff-0000-4000-8000-000000000002' FROM public.notifications
                          WHERE destinataire = 'ce000000-0000-4000-8000-000000000051' AND evenement = 'seance_annulee'),
@@ -803,51 +874,59 @@ DECLARE
   v_k uuid := gen_random_uuid();
 BEGIN
   PERFORM pg_temp.moi('ce000000-0000-4000-8000-000000000001', 'admin');
-  -- Refus.
+  -- Vague 1 : un mineur ne devient pas adulte (la vraie bascule est un lot de la vague 2).
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', v_annee - 20, 'Piece vue', 'Majeur', gen_random_uuid());
+  PERFORM pg_temp.vrai(v_r ->> 'code' = 'majorite_vague_2' AND NOT (v_r ->> 'ok')::boolean, 'K5 : mineur vers adulte refuse en vague 1 (majorite_vague_2)');
+  PERFORM pg_temp.vrai((SELECT student_type = 'minor' AND annee_naissance IS NULL FROM public.student_profiles WHERE profile_id = 'ce000000-0000-4000-8000-000000000013'),
+    'K5 : le refus n''ecrit rien');
+  PERFORM pg_temp.vrai((public.apercu_correction('changer_type_eleve', 'ce000000-0000-4000-8000-000000000013',
+    jsonb_build_object('type', 'autonomous', 'annee_naissance', v_annee - 20)) #>> '{blocage,code}') = 'majorite_vague_2', 'K5 : l''apercu dit la meme chose');
+  -- Parametres.
   v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', v_annee - 12, 'Piece vue', 'Majeur', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'annee_naissance', 'K5 : une annee d''enfant ne fait pas un adulte');
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', NULL, 'Piece vue', 'Majeur', gen_random_uuid());
-  PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide', 'K5 : un adulte exige son annee de naissance');
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', v_annee - 20, 'x', 'Majeur', gen_random_uuid());
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000043', 'minor', v_annee - 12, 'x', 'Mineur', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'preuve', 'K5 : la preuve est obligatoire');
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autre', v_annee - 20, 'Piece vue', 'Majeur', gen_random_uuid());
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000043', 'autre', v_annee - 20, 'Piece vue', 'Majeur', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'type', 'K5 : type invalide');
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', v_annee - 20, 'Piece vue', 'Majeur', gen_random_uuid());
-  PERFORM pg_temp.vrai(v_r ->> 'code' = 'classe_incompatible', 'K5 : refus classe_incompatible (classe d''enfants)');
-  PERFORM pg_temp.vrai((SELECT student_type = 'minor' FROM public.student_profiles WHERE profile_id = 'ce000000-0000-4000-8000-000000000013'),
-    'K5 : un refus n''ecrit rien');
+  -- Adulte vers mineur : refus.
   UPDATE public.households SET primary_guardian_id = NULL WHERE id = 'ce0000ff-0000-4000-8000-000000000006';
   v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000062', 'minor', v_annee - 10, 'Piece vue', 'Mineur', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'tuteur_requis', 'K5 : refus tuteur_requis (aucun tuteur dans son foyer)');
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000061', 'minor', NULL, 'Piece vue', 'Mineur', gen_random_uuid());
-  PERFORM pg_temp.vrai(v_r ->> 'code' IN ('pas_eleve', 'est_titulaire'), 'K5 : un tuteur sans fiche d''eleve est refuse');
   INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, camera_policy)
-  VALUES ('ce000000-0000-4000-8000-000000000061', 'autonomous', 'standard', 'allowed');
+  VALUES ('ce000000-0000-4000-8000-000000000061', 'autonomous', 'standard', 'allowed'),
+         ('ce000000-0000-4000-8000-000000000022', 'autonomous', 'standard', 'allowed');
   v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000061', 'minor', NULL, 'Piece vue', 'Mineur', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'est_titulaire', 'K5 : refus est_titulaire (un titulaire ne devient pas mineur)');
-  -- Le geste : Yusuf quitte sa classe d'enfants (hors du geste), puis devient adulte.
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000022', 'minor', NULL, 'Piece vue', 'Mineur', gen_random_uuid());
+  PERFORM pg_temp.vrai(v_r ->> 'code' = 'est_tuteur', 'K5 : refus est_tuteur (un compte tuteur ne devient pas mineur)');
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES ('ce0000c1-0000-4000-8000-000000000004', 'ce000000-0000-4000-8000-000000000043');
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000043', 'minor', v_annee - 12, 'Piece vue', 'Mineur', gen_random_uuid());
+  PERFORM pg_temp.vrai(v_r ->> 'code' = 'classe_incompatible', 'K5 : refus classe_incompatible (classe d''adultes)');
+  PERFORM pg_temp.vrai((SELECT student_type = 'autonomous' FROM public.student_profiles WHERE profile_id = 'ce000000-0000-4000-8000-000000000043'),
+    'K5 : un refus n''ecrit rien');
   UPDATE public.groupe_membres SET left_at = now(), left_by = 'ce000000-0000-4000-8000-000000000001', left_reason = 'Fixture'
-   WHERE student_id = 'ce000000-0000-4000-8000-000000000013' AND left_at IS NULL;
-  SELECT immutable_id INTO v_mat FROM public.profiles WHERE id = 'ce000000-0000-4000-8000-000000000013';
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', v_annee - 20, 'Carte d''identite vue par la direction', 'Majeur', v_k);
+   WHERE student_id = 'ce000000-0000-4000-8000-000000000043' AND left_at IS NULL;
+  -- Le geste : un adulte inscrit comme eleve est en fait un enfant, avec un tuteur dans son foyer.
+  SELECT immutable_id INTO v_mat FROM public.profiles WHERE id = 'ce000000-0000-4000-8000-000000000043';
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000043', 'minor', v_annee - 12, 'Piece d''identite vue par la direction', 'Saisi adulte par erreur', v_k);
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'fait' AND v_r #>> '{donnees,effetPrix}' = 'prochaine_facture', 'K5 : fait, effet sur le prix a la prochaine facture');
-  PERFORM pg_temp.vrai((SELECT student_type = 'autonomous' AND annee_naissance = v_annee - 20 FROM public.student_profiles
-                         WHERE profile_id = 'ce000000-0000-4000-8000-000000000013')
-    AND (SELECT immutable_id = v_mat FROM public.profiles WHERE id = 'ce000000-0000-4000-8000-000000000013')
-    AND (SELECT preuve = 'Carte d''identite vue par la direction' FROM private.corrections_comptes WHERE cle = v_k)
-    AND NOT private.com_est_mineur('ce000000-0000-4000-8000-000000000013'), 'K5 : type, annee, preuve gardee, matricule inchange, messagerie des adultes');
+  PERFORM pg_temp.vrai((SELECT student_type = 'minor' AND annee_naissance = v_annee - 12 FROM public.student_profiles
+                         WHERE profile_id = 'ce000000-0000-4000-8000-000000000043')
+    AND (SELECT immutable_id = v_mat FROM public.profiles WHERE id = 'ce000000-0000-4000-8000-000000000043')
+    AND (SELECT preuve = 'Piece d''identite vue par la direction' FROM private.corrections_comptes WHERE cle = v_k)
+    AND private.com_est_mineur('ce000000-0000-4000-8000-000000000043'), 'K5 : type, annee, preuve gardee, matricule inchange, messagerie des mineurs');
   PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM public.notifications WHERE evenement = 'compte_corrige' AND params ->> 'nature' = 'type'
-                                 AND destinataire = 'ce000000-0000-4000-8000-000000000011'), 'K5 : les tuteurs sont prevenus');
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', v_annee - 20, 'Encore', 'Majeur', gen_random_uuid());
+                                 AND destinataire = 'ce000000-0000-4000-8000-000000000021'), 'K5 : les tuteurs sont prevenus');
+  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM public.notifications WHERE evenement = 'compte_corrige' AND params ->> 'nature' = 'type'
+                                 AND destinataire = 'ce000000-0000-4000-8000-000000000001'
+                                 AND destination = '/admin/eleves/ce000000-0000-4000-8000-000000000043'),
+    'K5 : la direction est prevenue qu''un eleve a ete reclasse');
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000043', 'minor', v_annee - 12, 'Encore', 'Majeur', gen_random_uuid());
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'deja_fait', 'K5 : deja_fait');
   PERFORM pg_temp.moi('ce000000-0000-4000-8000-000000000002', 'admin');
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'autonomous', v_annee - 20, 'Encore', 'Majeur', gen_random_uuid());
+  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000043', 'minor', v_annee - 12, 'Encore', 'Majeur', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'deja_decide', 'K5 : une autre personne : deja_decide');
   PERFORM pg_temp.moi('ce000000-0000-4000-8000-000000000001', 'admin');
-  -- Retour a mineur avec un tuteur.
-  v_r := public.changer_type_eleve('ce000000-0000-4000-8000-000000000013', 'minor', v_annee - 12, 'Erreur de saisie', 'Mineur', gen_random_uuid());
-  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (SELECT student_type = 'minor' FROM public.student_profiles WHERE profile_id = 'ce000000-0000-4000-8000-000000000013'),
-    'K5 : retour a mineur avec un tuteur actif');
 END
 $k5$;
 
@@ -865,7 +944,7 @@ BEGIN
   v_a := public.apercu_correction('changer_eleve_en_tuteur', 'ce000000-0000-4000-8000-000000000013');
   PERFORM pg_temp.vrai(NOT (v_a ->> 'possible')::boolean AND v_a #>> '{blocage,code}' = 'pas_adulte', 'apercu : meme blocage que le geste (pas_adulte)');
   v_a := public.apercu_correction('corriger_identite', 'ce000000-0000-4000-8000-000000000013', '{"genre": "female"}'::jsonb);
-  PERFORM pg_temp.vrai((v_a ->> 'possible')::boolean AND v_a -> 'blocage' = 'null'::jsonb, 'apercu : identite possible (Yusuf a quitte sa classe de garcons)');
+  PERFORM pg_temp.vrai(NOT (v_a ->> 'possible')::boolean AND v_a #>> '{blocage,code}' = 'classe_incompatible', 'apercu : identite, meme blocage que le geste (classe de garcons)');
   v_a := public.apercu_correction('ajouter_enfant_famille', 'ce0000ff-0000-4000-8000-000000000001',
     jsonb_build_object('prenom', 'Yusuf', 'genre', 'male', 'annee_naissance', v_annee - 9));
   PERFORM pg_temp.vrai(NOT (v_a ->> 'possible')::boolean AND v_a #>> '{blocage,code}' = 'doublon_probable', 'apercu : ajout d''un doublon');

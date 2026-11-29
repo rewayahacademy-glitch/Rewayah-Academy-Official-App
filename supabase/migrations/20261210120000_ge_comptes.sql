@@ -10,7 +10,7 @@
 --   * private.corrections_comptes : l'etat d'avant et d'apres de chaque correction (pour la defaire a la main) ;
 --   * sept lignes de private.gestes_catalogue (capacite comptes.corriger) ;
 --   * des aides privees (verifications, effets), sans aucun droit pour les roles de l'API ;
---   * sept fonctions publiques :
+--   * huit fonctions publiques (sept gestes et une lecture) :
 --       K1  changer_eleve_en_tuteur(p_profil, p_motif, p_cle)
 --       K2  retirer_profil_eleve(p_profil, p_motif, p_cle)   et   retablir_profil_eleve(p_profil, p_motif, p_cle)
 --       K3  corriger_identite(p_profil, p_prenom, p_nom, p_genre, p_annee_naissance, p_motif, p_cle)
@@ -31,7 +31,7 @@
 -- Aucune n'est reecrite. Le changement de role ou de foyer fait monter authorization_version (declencheur
 -- existant) : l'ancien jeton est refuse par rech_session_autorisee, la personne se reconnecte et voit son
 -- nouvel espace. Fichier sans aucun mot d'effacement, sans transaction de premier niveau.
--- La contrainte des evenements de notification est elargie dans le fichier suivant (20261210120100).
+-- Les evenements compte_corrige et enfant_ajoute sont admis par le CHECK des notifications du socle (20261210115500).
 
 -- ---------------------------------------------------------------------------
 -- 0. Preflight : le socle est la, ce lot n'est pas deja installe
@@ -72,6 +72,17 @@ BEGIN
                      WHERE a.attrelid = 'public.candidature_apprenants'::pg_catalog.regclass AND a.attname = 'retire_le'
                        AND NOT a.attisdropped) THEN
     RAISE EXCEPTION 'GE-COMPTES : les colonnes du socle (annee_naissance, retire_le) manquent';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint c
+                  WHERE c.conrelid = 'public.notifications'::pg_catalog.regclass
+                    AND c.conname = 'notifications_evenement_check'
+                    AND pg_catalog.pg_get_constraintdef(c.oid) LIKE '%compte_corrige%'
+                    AND pg_catalog.pg_get_constraintdef(c.oid) LIKE '%enfant_ajoute%')
+     OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint c
+                     WHERE c.conrelid = 'public.notifications'::pg_catalog.regclass
+                       AND c.conname = 'notifications_destination_check'
+                       AND pg_catalog.pg_get_constraintdef(c.oid) LIKE '%admin/eleves%') THEN
+    RAISE EXCEPTION 'GE-COMPTES : installer d''abord 20261210115500 (evenements compte_corrige, enfant_ajoute et adresses /admin/eleves)';
   END IF;
   IF pg_catalog.to_regprocedure('public.changer_eleve_en_tuteur(uuid,text,uuid)') IS NOT NULL
      OR pg_catalog.to_regclass('private.corrections_comptes') IS NOT NULL THEN
@@ -311,6 +322,11 @@ BEGIN
     -- Aucune valeur n'est devinee : sans profil d'eleve actif, il n'y a nulle part ou ranger l'annee.
     RETURN pg_catalog.jsonb_build_object('code', 'parametre_invalide', 'params', pg_catalog.jsonb_build_object('champ', 'annee_naissance'));
   END IF;
+  IF p_annee IS NOT NULL AND ((v_sp.student_type = 'minor' AND (v_annee_courante - p_annee) NOT BETWEEN 3 AND 17)
+                              OR (v_sp.student_type = 'autonomous' AND (v_annee_courante - p_annee) < 18)) THEN
+    -- L'annee doit rester celle d'un enfant pour un mineur, d'un adulte pour un adulte (le type se change par K5).
+    RETURN pg_catalog.jsonb_build_object('code', 'parametre_invalide', 'params', pg_catalog.jsonb_build_object('champ', 'annee_naissance'));
+  END IF;
   IF v_prenom IS NOT DISTINCT FROM NULL AND v_nom IS NULL AND v_genre IS NULL AND p_annee IS NULL THEN
     RETURN pg_catalog.jsonb_build_object('code', 'rien_a_changer', 'params', '{}'::jsonb);
   END IF;
@@ -434,6 +450,12 @@ BEGIN
   IF v_e.household_id IS NOT DISTINCT FROM p_foyer THEN
     RETURN pg_catalog.jsonb_build_object('code', 'deja_fait', 'params', '{}'::jsonb);
   END IF;
+  IF EXISTS (SELECT 1 FROM public.session_participants sp
+               JOIN public.sessions s ON s.id = sp.session_id
+              WHERE sp.profile_id = p_eleve AND sp.deleted_at IS NULL AND s.deleted_at IS NULL
+                AND s.status IN ('preflight', 'in_progress')) THEN
+    RETURN pg_catalog.jsonb_build_object('code', 'seance_en_cours', 'params', '{}'::jsonb);
+  END IF;
   SELECT t.* INTO v_t FROM public.profiles t WHERE t.id = v_h.primary_guardian_id;
   IF v_h.primary_guardian_id IS NULL OR NOT FOUND OR v_t.deleted_at IS NOT NULL OR v_t.role <> 'guardian'
      OR v_t.household_id IS DISTINCT FROM p_foyer
@@ -500,9 +522,17 @@ BEGIN
   IF v_sp.student_type::text = p_type AND (p_annee IS NULL OR p_annee IS NOT DISTINCT FROM v_sp.annee_naissance) THEN
     RETURN pg_catalog.jsonb_build_object('code', 'deja_fait', 'params', '{}'::jsonb);
   END IF;
+  IF p_type = 'autonomous' AND v_sp.student_type::text = 'minor' THEN
+    -- Vague 1 : un mineur ne devient pas adulte ici. La vraie bascule (identite de connexion propre, titulaire,
+    -- interface, appareils, messagerie) est un lot de la vague 2 ; l'ecrire a moitie creerait un compte qui n'existe pas.
+    RETURN pg_catalog.jsonb_build_object('code', 'majorite_vague_2', 'params', '{}'::jsonb);
+  END IF;
   IF p_type = 'minor' AND v_sp.student_type::text <> 'minor' THEN
     IF EXISTS (SELECT 1 FROM public.households h WHERE h.primary_guardian_id = p_eleve AND h.deleted_at IS NULL) THEN
       RETURN pg_catalog.jsonb_build_object('code', 'est_titulaire', 'params', '{}'::jsonb);
+    END IF;
+    IF v_e.role = 'guardian' THEN
+      RETURN pg_catalog.jsonb_build_object('code', 'est_tuteur', 'params', '{}'::jsonb);
     END IF;
     SELECT h.* INTO v_h FROM public.households h WHERE h.id = v_e.household_id AND h.deleted_at IS NULL;
     SELECT t.* INTO v_t FROM public.profiles t WHERE t.id = v_h.primary_guardian_id;
@@ -549,7 +579,8 @@ END;
 $function$;
 
 -- Annule les pauses, les factures a venir et ferme les classes d'un compte qui n'est plus eleve ; ecrit une ligne
--- de depart. Rend les comptes. Aucune ligne n'est supprimee.
+-- de depart. Rend les comptes ET de quoi tout defaire a la main (identifiants et statuts d'avant). Aucune ligne
+-- n'est supprimee.
 CREATE FUNCTION private.ge_comptes_sortir(p_profil uuid, p_foyer uuid, p_acteur uuid, p_motif text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -557,35 +588,58 @@ SECURITY DEFINER
 SET search_path = ''
 AS $function$
 DECLARE
+  v_membres uuid[];
   v_classes integer;
-  v_pauses integer;
-  v_factures integer;
+  v_pauses jsonb;
+  v_n_pauses integer;
+  v_factures uuid[];
   v_financees integer;
+  v_depart uuid;
+  v_apprenants uuid[];
 BEGIN
+  SELECT pg_catalog.array_agg(m.id) INTO v_membres
+    FROM public.groupe_membres m WHERE m.student_id = p_profil AND m.left_at IS NULL;
   v_classes := private.ge_sortir_de_classe(p_profil, 'correction_compte', p_acteur);
+  SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', x.id, 'statut', x.statut)), '[]'::jsonb)
+    INTO v_pauses
+    FROM public.pauses_eleve x
+   WHERE x.student_id = p_profil AND x.statut IN ('demandee', 'acceptee') AND x.fin >= private.jour_academie();
   UPDATE public.pauses_eleve x
      SET statut = 'annulee'
    WHERE x.student_id = p_profil AND x.statut IN ('demandee', 'acceptee') AND x.fin >= private.jour_academie();
-  GET DIAGNOSTICS v_pauses = ROW_COUNT;
+  GET DIAGNOSTICS v_n_pauses = ROW_COUNT;
   -- Les factures a venir, pas encore financees : annulees, jamais supprimees. Celle du mois courant et celles deja
   -- financees ne sont pas touchees (aucune regle d'argent nouvelle) : la direction les voit dans la reponse.
-  UPDATE public.factures_mensuelles f
-     SET statut = 'annulee', annulee_le = pg_catalog.clock_timestamp(), annulee_par = p_acteur,
-         motif_annulation = 'correction_compte'
-   WHERE f.profile_id = p_profil AND f.statut = 'a_financer' AND f.mois > private.fac_mois_courant();
-  GET DIAGNOSTICS v_factures = ROW_COUNT;
+  WITH u AS (
+    UPDATE public.factures_mensuelles f
+       SET statut = 'annulee', annulee_le = pg_catalog.clock_timestamp(), annulee_par = p_acteur,
+           motif_annulation = 'correction_compte'
+     WHERE f.profile_id = p_profil AND f.statut = 'a_financer' AND f.mois > private.fac_mois_courant()
+    RETURNING f.id)
+  SELECT pg_catalog.array_agg(u.id) INTO v_factures FROM u;
   SELECT pg_catalog.count(*) INTO v_financees
     FROM public.factures_mensuelles f
    WHERE f.profile_id = p_profil AND f.statut = 'financee' AND f.mois > private.fac_mois_courant();
   INSERT INTO public.eleve_departs (eleve_id, foyer_id, nature, date_effet, motif, enregistre_par)
   VALUES (p_profil, p_foyer, 'correction_compte', private.jour_academie(), p_motif, p_acteur)
-  ON CONFLICT (eleve_id) WHERE annule_le IS NULL AND reinscrit_le IS NULL DO NOTHING;
-  UPDATE public.candidature_apprenants a
-     SET retire_le = pg_catalog.clock_timestamp(), retire_motif = p_motif
-   WHERE a.profil_eleve_id = p_profil AND a.retire_le IS NULL;
+  ON CONFLICT (eleve_id) WHERE annule_le IS NULL AND reinscrit_le IS NULL DO NOTHING
+  RETURNING id INTO v_depart;
+  WITH u AS (
+    UPDATE public.candidature_apprenants a
+       SET retire_le = pg_catalog.clock_timestamp(), retire_motif = p_motif
+     WHERE a.profil_eleve_id = p_profil AND a.retire_le IS NULL
+    RETURNING a.id)
+  SELECT pg_catalog.array_agg(u.id) INTO v_apprenants FROM u;
   RETURN pg_catalog.jsonb_build_object(
-    'classesQuittees', v_classes, 'pausesAnnulees', v_pauses, 'facturesAnnulees', v_factures,
-    'facturesFuturesFinancees', v_financees);
+    'classesQuittees', v_classes, 'pausesAnnulees', v_n_pauses,
+    'facturesAnnulees', coalesce(pg_catalog.cardinality(v_factures), 0),
+    'facturesFuturesFinancees', v_financees,
+    'defaire', pg_catalog.jsonb_build_object(
+      'appartenances', coalesce(pg_catalog.to_jsonb(v_membres), '[]'::jsonb),
+      'pauses', v_pauses,
+      'factures', coalesce(pg_catalog.to_jsonb(v_factures), '[]'::jsonb),
+      'depart', pg_catalog.to_jsonb(v_depart),
+      'apprenants', coalesce(pg_catalog.to_jsonb(v_apprenants), '[]'::jsonb)));
 END;
 $function$;
 
@@ -603,6 +657,7 @@ AS $function$
     'authorization_version', p.authorization_version,
     'matricule', p.immutable_id,
     'titulaire_du_foyer', (SELECT h.primary_guardian_id FROM public.households h WHERE h.id = p.household_id),
+    'usage_inscription', (SELECT h.usage_inscription FROM public.households h WHERE h.id = p.household_id),
     'profil_eleve', (SELECT pg_catalog.jsonb_build_object(
                               'type', s.student_type, 'annee_naissance', s.annee_naissance,
                               'niveau_declare', s.niveau_declare, 'retire_le', s.deleted_at)
@@ -685,7 +740,8 @@ BEGIN
     'facturesFuturesFinancees', v_sortie -> 'facturesFuturesFinancees');
 
   INSERT INTO private.corrections_comptes (id, geste, profile_id, foyer_id, acteur_id, cle, avant, apres)
-  VALUES (v_id, 'changer_eleve_en_tuteur', p_profil, v_foyer, v_acteur, p_cle, v_avant, private.ge_comptes_etat(p_profil));
+  VALUES (v_id, 'changer_eleve_en_tuteur', p_profil, v_foyer, v_acteur, p_cle,
+          v_avant || pg_catalog.jsonb_build_object('annule', v_sortie -> 'defaire'), private.ge_comptes_etat(p_profil));
 
   PERFORM private.ge_notifier_personne(p_profil, 'compte_corrige',
     pg_catalog.jsonb_build_object('nature', 'eleve_en_tuteur'), '/tuteur', 'compte_corrige:' || v_id::text);
@@ -752,7 +808,8 @@ BEGIN
     'facturesFuturesFinancees', v_sortie -> 'facturesFuturesFinancees');
 
   INSERT INTO private.corrections_comptes (id, geste, profile_id, foyer_id, acteur_id, cle, avant, apres)
-  VALUES (v_id, 'retirer_profil_eleve', p_profil, v_foyer, v_acteur, p_cle, v_avant, private.ge_comptes_etat(p_profil));
+  VALUES (v_id, 'retirer_profil_eleve', p_profil, v_foyer, v_acteur, p_cle,
+          v_avant || pg_catalog.jsonb_build_object('annule', v_sortie -> 'defaire'), private.ge_comptes_etat(p_profil));
 
   PERFORM private.ge_notifier_personne(p_profil, 'compte_corrige',
     pg_catalog.jsonb_build_object('nature', 'profil_eleve_retire'), '/tuteur', 'compte_corrige:' || v_id::text);
@@ -775,6 +832,7 @@ DECLARE
   v_foyer uuid;
   v_v jsonb;
   v_avant jsonb;
+  v_annule jsonb;
   v_id uuid := pg_catalog.gen_random_uuid();
 BEGIN
   v_o := private.ge_ouvrir('retablir_profil_eleve', p_cle, pg_catalog.jsonb_build_object('profil', p_profil), p_motif);
@@ -797,13 +855,21 @@ BEGIN
 
   v_avant := private.ge_comptes_etat(p_profil);
   UPDATE public.student_profiles s SET deleted_at = NULL WHERE s.profile_id = p_profil AND s.deleted_at IS NOT NULL;
+  -- Ce que la derniere correction de retrait avait ecrit (private.corrections_comptes.avant.annule) : seulement
+  -- ces lignes sont rouvertes, jamais celles retirees par un autre geste. Leur motif reste lu.
+  SELECT c.avant -> 'annule' INTO v_annule
+    FROM private.corrections_comptes c
+   WHERE c.profile_id = p_profil AND c.geste IN ('changer_eleve_en_tuteur', 'retirer_profil_eleve')
+   ORDER BY c.cree_le DESC LIMIT 1;
   -- Le depart de correction est annule (la personne reparait dans les listes) ; les classes quittees et les
   -- factures annulees ne reviennent pas toutes seules : ce sont les gestes ordinaires de la direction.
   UPDATE public.eleve_departs d
      SET annule_le = pg_catalog.clock_timestamp(), annule_par = v_acteur, annule_motif = v_motif
-   WHERE d.eleve_id = p_profil AND d.nature = 'correction_compte' AND d.annule_le IS NULL AND d.reinscrit_le IS NULL;
-  UPDATE public.candidature_apprenants a SET retire_le = NULL, retire_motif = NULL
-   WHERE a.profil_eleve_id = p_profil AND a.retire_le IS NOT NULL;
+   WHERE d.eleve_id = p_profil AND d.nature = 'correction_compte' AND d.annule_le IS NULL AND d.reinscrit_le IS NULL
+     AND (v_annule ->> 'depart') IS NOT NULL AND d.id = (v_annule ->> 'depart')::uuid;
+  UPDATE public.candidature_apprenants a SET retire_le = NULL
+   WHERE a.profil_eleve_id = p_profil AND a.retire_le IS NOT NULL
+     AND a.id IN (SELECT pg_catalog.jsonb_array_elements_text(coalesce(v_annule -> 'apprenants', '[]'::jsonb))::uuid);
 
   INSERT INTO private.corrections_comptes (id, geste, profile_id, foyer_id, acteur_id, cle, avant, apres)
   VALUES (v_id, 'retablir_profil_eleve', p_profil, v_foyer, v_acteur, p_cle, v_avant, private.ge_comptes_etat(p_profil));
@@ -1014,11 +1080,14 @@ BEGIN
       WHEN v_erreur LIKE 'profil du titulaire%' THEN 'prenom_du_titulaire'
       WHEN v_erreur LIKE 'age%' OR v_erreur LIKE '%ge minimum%' THEN 'age_hors_bornes'
       ELSE NULL END;
+    -- Le message de la fonction existante va au journal (jamais a l'ecran) ; l'ecran recoit un code nomme.
+    INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, foyer_id, issue, code, details)
+    VALUES ('ajouter_enfant_famille', v_acteur, 'foyer', p_foyer, p_foyer, 'refuse',
+            coalesce(v_code, 'creation_refusee'), pg_catalog.jsonb_build_object('erreur', v_erreur));
     IF v_code IS NULL THEN
-      RETURN private.ge_refuser('ajouter_enfant_famille', v_o, 'etat_incompatible',
-        pg_catalog.jsonb_build_object('etat', 'creation_refusee'), 'foyer', p_foyer);
+      RETURN private.ge_reponse(false, 'etat_incompatible', pg_catalog.jsonb_build_object('etat', 'creation_refusee'), '{}'::jsonb);
     END IF;
-    RETURN private.ge_refuser('ajouter_enfant_famille', v_o, v_code, '{}'::jsonb, 'foyer', p_foyer);
+    RETURN private.ge_reponse(false, v_code, '{}'::jsonb, '{}'::jsonb);
   END IF;
 
   UPDATE public.student_profiles s
@@ -1058,6 +1127,9 @@ DECLARE
   v_id uuid := pg_catalog.gen_random_uuid();
   v_lien uuid;
   v_ancien_titulaire uuid;
+  v_effets jsonb;
+  v_annulees uuid[];
+  v_appareils integer;
 BEGIN
   v_o := private.ge_ouvrir('rattacher_enfant_famille', p_cle,
     pg_catalog.jsonb_build_object('eleve', p_eleve, 'foyer', p_foyer), p_motif);
@@ -1088,6 +1160,7 @@ BEGIN
   END IF;
 
   v_avant := private.ge_comptes_etat(p_eleve);
+  v_effets := private.ge_comptes_effets(p_eleve);
   SELECT e.* INTO v_e FROM public.profiles e WHERE e.id = p_eleve;
   v_ancien := v_e.household_id;
   SELECT h.primary_guardian_id INTO v_titulaire FROM public.households h WHERE h.id = p_foyer;
@@ -1101,11 +1174,19 @@ BEGIN
    WHERE u.id = p_eleve AND coalesce(u.raw_app_meta_data, '{}'::jsonb) ? 'child_of';
   -- 3. Les factures a venir, pas encore financees, sont annulees : elles sont figees a leur foyer et seront
   --    emises de nouveau, au foyer d'accueil, a la prochaine emission. Celle du mois courant ne bouge pas.
-  UPDATE public.factures_mensuelles f
-     SET statut = 'annulee', annulee_le = pg_catalog.clock_timestamp(), annulee_par = v_acteur,
-         motif_annulation = 'correction_compte'
-   WHERE f.profile_id = p_eleve AND f.statut = 'a_financer' AND f.mois > private.fac_mois_courant();
-  GET DIAGNOSTICS v_factures = ROW_COUNT;
+  WITH u AS (
+    UPDATE public.factures_mensuelles f
+       SET statut = 'annulee', annulee_le = pg_catalog.clock_timestamp(), annulee_par = v_acteur,
+           motif_annulation = 'correction_compte'
+     WHERE f.profile_id = p_eleve AND f.statut = 'a_financer' AND f.mois > private.fac_mois_courant()
+    RETURNING f.id)
+  SELECT pg_catalog.array_agg(u.id) INTO v_annulees FROM u;
+  v_factures := coalesce(pg_catalog.cardinality(v_annulees), 0);
+  -- Les appareils appaires de l'enfant (la tablette de l'ancienne famille) ne rouvrent plus sa session : revoques
+  -- (mise a jour, rien n'est supprime) ; la nouvelle famille en appaire un autre.
+  UPDATE public.devices d SET revoked_at = pg_catalog.now(), token_hash = NULL
+   WHERE d.profile_id = p_eleve AND d.revoked_at IS NULL AND d.deleted_at IS NULL;
+  GET DIAGNOSTICS v_appareils = ROW_COUNT;
   -- 4. Les notifications non lues de l'enfant suivent sa famille.
   UPDATE public.notifications n SET foyer_id = p_foyer
    WHERE n.destinataire = p_eleve AND n.foyer_id IS NOT DISTINCT FROM v_ancien AND n.lu_le IS NULL;
@@ -1122,12 +1203,20 @@ BEGIN
   END IF;
 
   INSERT INTO private.corrections_comptes (id, geste, profile_id, foyer_id, acteur_id, cle, avant, apres)
-  VALUES (v_id, 'rattacher_enfant_famille', p_eleve, p_foyer, v_acteur, p_cle, v_avant, private.ge_comptes_etat(p_eleve));
+  VALUES (v_id, 'rattacher_enfant_famille', p_eleve, p_foyer, v_acteur, p_cle,
+          v_avant || pg_catalog.jsonb_build_object('annule', pg_catalog.jsonb_build_object(
+            'factures', coalesce(pg_catalog.to_jsonb(v_annulees), '[]'::jsonb), 'appareils_revoques', v_appareils,
+            'ancien_foyer', v_ancien)),
+          private.ge_comptes_etat(p_eleve));
 
   -- Les tuteurs des deux foyers sont prevenus ; jamais un mineur.
   PERFORM private.ge_notifier_famille(p_eleve, 'compte_corrige',
     pg_catalog.jsonb_build_object('nature', 'famille', 'prenom', v_e.first_name), '/tuteur',
     'compte_corrige:' || v_id::text);
+  -- La direction voit qu'un enfant a ete deplace.
+  PERFORM private.ge_notifier_responsables('compte_corrige', p_foyer,
+    pg_catalog.jsonb_build_object('nature', 'famille', 'prenom', v_e.first_name), '/admin/eleves/' || p_eleve::text,
+    'compte_corrige_direction:' || v_id::text);
   IF v_ancien IS NOT NULL THEN
     FOR v_ancien_titulaire IN
       SELECT t.id FROM public.profiles t
@@ -1142,7 +1231,10 @@ BEGIN
 
   RETURN private.ge_comptes_conclure('rattacher_enfant_famille', p_cle, v_o, v_id, p_eleve, p_foyer, v_motif,
     pg_catalog.jsonb_build_object('eleve', p_eleve, 'ancienFoyer', v_ancien, 'foyer', p_foyer,
-                                  'facturesAnnulees', v_factures, 'apprenantLie', v_lien IS NOT NULL));
+                                  'facturesAnnulees', v_factures, 'appareilsRevoques', v_appareils,
+                                  'apprenantLie', v_lien IS NOT NULL,
+                                  'factureMoisCourant', v_effets -> 'factureMoisCourant',
+                                  'facturesFuturesFinancees', v_effets -> 'facturesFuturesFinancees'));
 END;
 $function$;
 
@@ -1214,6 +1306,10 @@ BEGIN
       'compte_corrige:' || v_id::text);
   END IF;
 
+  PERFORM private.ge_notifier_responsables('compte_corrige', v_foyer,
+    pg_catalog.jsonb_build_object('nature', 'type', 'prenom', v_e.first_name), '/admin/eleves/' || p_eleve::text,
+    'compte_corrige_direction:' || v_id::text);
+
   RETURN private.ge_comptes_conclure('changer_type_eleve', p_cle, v_o, v_id, p_eleve, v_foyer, v_motif,
     pg_catalog.jsonb_build_object('eleve', p_eleve, 'type', p_type, 'effetPrix', 'prochaine_facture'));
 END;
@@ -1252,8 +1348,10 @@ BEGIN
                                             nullif(v_par ->> 'annee_naissance', '')::integer, v_par ->> 'niveau');
     WHEN 'rattacher_enfant_famille' THEN
       v_v := private.ge_comptes_verif_rattachement(p_profil, nullif(v_par ->> 'foyer', '')::uuid);
-      v_effets := pg_catalog.jsonb_build_object('facturesAnnulees',
-        (private.ge_comptes_effets(p_profil) -> 'facturesAnnulees'));
+      v_effets := pg_catalog.jsonb_build_object(
+        'facturesAnnulees', (private.ge_comptes_effets(p_profil) -> 'facturesAnnulees'),
+        'factureMoisCourant', (private.ge_comptes_effets(p_profil) -> 'factureMoisCourant'),
+        'facturesFuturesFinancees', (private.ge_comptes_effets(p_profil) -> 'facturesFuturesFinancees'));
     WHEN 'changer_type_eleve' THEN
       v_v := private.ge_comptes_verif_type(p_profil, v_par ->> 'type', nullif(v_par ->> 'annee_naissance', '')::integer);
     ELSE
