@@ -514,9 +514,9 @@ void main() {
       expect(find.byKey(ArbreFamille.cleNoeud('a3')), findsOneWidget);
       // La fiche d'eleve d'un adulte qui apprend est sous sa carte.
       expect(find.byKey(ArbreFamille.cleNoeud('e3')), findsOneWidget);
-      expect(find.text(f.page.roleTitulaire), findsOneWidget);
-      expect(find.text(f.page.roleSecondAdulte), findsOneWidget);
-      expect(find.text(f.page.roleEnfant), findsNWidgets(2));
+      expect(find.textContaining(f.page.roleTitulaire), findsOneWidget);
+      expect(find.textContaining(f.page.roleSecondAdulte), findsOneWidget);
+      expect(find.textContaining(f.page.roleEnfant), findsNWidgets(2));
     });
 
     testWidgets('un enfant ouvre son dossier', (tester) async {

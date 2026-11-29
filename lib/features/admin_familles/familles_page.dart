@@ -286,14 +286,12 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
                   .applyTo(Theme.of(context).textTheme.bodyMedium!),
             ),
           ],
-          if (curseur != null) ...<Widget>[
+          if (curseur != null && !_suiteEnCours) ...<Widget>[
             Ecart.vSm,
             LienFleche(
               key: FamillesPage.cleSuite,
               libelle: t.ge.familles.suite,
-              onPress: _suiteEnCours
-                  ? null
-                  : () => _chargerSuite(requete, curseur),
+              onPress: () => _chargerSuite(requete, curseur),
             ),
           ],
         ],
@@ -314,7 +312,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           flex: 3,
           texte: (LigneFamille f) => f.nom,
           portrait: (BuildContext _, LigneFamille f) =>
-              AvatarTile(prenom: f.nom, diametre: AppSpacing.xxxl),
+              AvatarTile(prenom: f.nom, diametre: AppAvatar.petit),
         ),
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.titulaire,

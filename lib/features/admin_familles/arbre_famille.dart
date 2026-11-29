@@ -19,7 +19,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/avatar_tile.dart';
+import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_eleves/libelles_eleves.dart';
 
@@ -240,8 +240,6 @@ class _CarteNoeud extends StatelessWidget {
   }
 
   Widget _carte(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
     final String nom = nomComplet(noeud.prenom, noeud.nom);
     return AppCard(
       key: noeud.cle,
@@ -249,59 +247,47 @@ class _CarteNoeud extends StatelessWidget {
       libelleSemantique: noeud.ouvrir == null
           ? null
           : t.ge.personnes.ouvrirPersonne(nom: nom),
-      child: Row(
-        children: <Widget>[
-          AvatarTile(
-            prenom: noeud.prenom,
-            diametre: MediaQuery.sizeOf(context).width < 600
-                ? AppSpacing.xxxl
-                : AppSpacing.xxxl + AppSpacing.lg,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  noeud.role,
-                  style: palette.inkMuted.applyTo(textes.labelMedium!),
-                ),
-                Text(nom, style: textes.titleSmall),
+      child: AvatarNom.enLigne(
+        prenom: noeud.prenom,
+        nom: nom,
+        roleWidget: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              <String>[
+                noeud.role,
                 if (noeud.detail != null)
-                  Text(
-                    enTeteArabe(identifiantInsecable(noeud.detail!)),
-                    style: palette.inkMuted.applyTo(textes.bodyMedium!),
-                  ),
-                if (noeud.phase != null ||
-                    noeud.signaux.isNotEmpty ||
-                    noeud.etiquette != null) ...<Widget>[
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.xs,
-                    children: <Widget>[
-                      if (noeud.phase != null)
-                        StatusPill(
-                          libelle: libellePhase(noeud.phase!),
-                          ton: tonPhase(noeud.phase!),
-                        ),
-                      for (final SignalEleve s in noeud.signaux)
-                        StatusPill(
-                          libelle: libelleSignal(s),
-                          ton: tonSignal(s),
-                        ),
-                      if (noeud.etiquette != null)
-                        StatusPill(
-                          libelle: noeud.etiquette!,
-                          ton: TonEtat.accent,
-                        ),
-                    ],
-                  ),
-                ],
-              ],
+                  enTeteArabe(identifiantInsecable(noeud.detail!)),
+              ].join(' \u00b7 '),
+              style: AppPalette.of(context).inkMuted
+                  .applyTo(Theme.of(context).textTheme.bodyMedium!),
             ),
-          ),
-        ],
+            if (noeud.phase != null ||
+                noeud.signaux.isNotEmpty ||
+                noeud.etiquette != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: <Widget>[
+                    if (noeud.phase != null)
+                      StatusPill(
+                        libelle: libellePhase(noeud.phase!),
+                        ton: tonPhase(noeud.phase!),
+                      ),
+                    for (final SignalEleve s in noeud.signaux)
+                      StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
+                    if (noeud.etiquette != null)
+                      StatusPill(
+                        libelle: noeud.etiquette!,
+                        ton: TonEtat.accent,
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

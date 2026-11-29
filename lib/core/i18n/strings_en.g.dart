@@ -14105,13 +14105,14 @@ class _Traductions$ge$eleves$en extends Traductions$ge$eleves$fr {
 	@override String get adulte => 'Adult';
 	@override late final _Traductions$ge$eleves$phase$en phase = _Traductions$ge$eleves$phase$en._(_root);
 	@override late final _Traductions$ge$eleves$signal$en signal = _Traductions$ge$eleves$signal$en._(_root);
-	@override String plusSignaux({required Object n}) => '+${n}';
+	@override String plusSignaux({required Object n}) => '${n} more';
 	@override String depart({required Object date}) => 'Leaves on ${date}';
 	@override String ouvrir({required Object nom}) => 'Open the file of ${nom}';
 	@override String marque({required Object nom, required Object n}) => 'Family ${nom} · ${n}';
 	@override String marqueLue({required Object nom, required Object n}) => 'Open the family ${nom}, ${n} members';
 	@override String replier({required Object nom}) => 'Collapse the family ${nom}';
 	@override String deplier({required Object nom}) => 'Expand the family ${nom}';
+	@override String ouvrirFamille({required Object nom}) => 'See the ${nom} family';
 	@override String groupeNombre({required Object n}) => '${n} students';
 	@override String position({required Object n, required Object total}) => '${n} students shown out of ${total}';
 	@override String get suite => 'Show more';
@@ -46002,13 +46003,14 @@ extension on TraductionsEn {
 			'ge.eleves.signal.demandeFamille' => 'Family request',
 			'ge.eleves.signal.departPrevu' => 'Leaving soon',
 			'ge.eleves.signal.inconnu' => 'To check',
-			'ge.eleves.plusSignaux' => ({required Object n}) => '+${n}',
+			'ge.eleves.plusSignaux' => ({required Object n}) => '${n} more',
 			'ge.eleves.depart' => ({required Object date}) => 'Leaves on ${date}',
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'Open the file of ${nom}',
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Family ${nom} · ${n}',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Open the family ${nom}, ${n} members',
 			'ge.eleves.replier' => ({required Object nom}) => 'Collapse the family ${nom}',
 			'ge.eleves.deplier' => ({required Object nom}) => 'Expand the family ${nom}',
+			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'See the ${nom} family',
 			'ge.eleves.groupeNombre' => ({required Object n}) => '${n} students',
 			'ge.eleves.position' => ({required Object n, required Object total}) => '${n} students shown out of ${total}',
 			'ge.eleves.suite' => 'Show more',

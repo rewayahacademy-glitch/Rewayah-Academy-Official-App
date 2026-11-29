@@ -14642,15 +14642,16 @@ class _Traductions$ge$eleves$ar extends Traductions$ge$eleves$fr {
 	@override String get adulte => 'بالغ';
 	@override late final _Traductions$ge$eleves$phase$ar phase = _Traductions$ge$eleves$phase$ar._(_root);
 	@override late final _Traductions$ge$eleves$signal$ar signal = _Traductions$ge$eleves$signal$ar._(_root);
-	@override String plusSignaux({required Object n}) => '+${n}';
-	@override String depart({required Object date}) => 'المغادرة في ${date}';
-	@override String ouvrir({required Object nom}) => 'فتح ملف ${nom}';
-	@override String marque({required Object nom, required Object n}) => 'عائلة ${nom} · ${n}';
-	@override String marqueLue({required Object nom, required Object n}) => 'فتح عائلة ${nom}، ${n} أفراد';
-	@override String replier({required Object nom}) => 'طي عائلة ${nom}';
-	@override String deplier({required Object nom}) => 'فتح عائلة ${nom}';
-	@override String groupeNombre({required Object n}) => '${n} طلاب';
-	@override String position({required Object n, required Object total}) => 'عرض ${n} طلاب من أصل ${total}';
+	@override String plusSignaux({required Object n}) => '⁨${n}⁩ أخرى';
+	@override String depart({required Object date}) => 'المغادرة في ⁨${date}⁩';
+	@override String ouvrir({required Object nom}) => 'فتح ملف ⁨${nom}⁩';
+	@override String marque({required Object nom, required Object n}) => 'عائلة ⁨${nom}⁩ · ⁨${n}⁩';
+	@override String marqueLue({required Object nom, required Object n}) => 'فتح عائلة ⁨${nom}⁩، عدد الأفراد: ⁨${n}⁩';
+	@override String replier({required Object nom}) => 'طي عائلة ⁨${nom}⁩';
+	@override String deplier({required Object nom}) => 'فتح عائلة ⁨${nom}⁩';
+	@override String ouvrirFamille({required Object nom}) => 'عرض عائلة ⁨${nom}⁩';
+	@override String groupeNombre({required Object n}) => 'عدد الطلاب: ⁨${n}⁩';
+	@override String position({required Object n, required Object total}) => 'عدد الطلاب المعروضين: ⁨${n}⁩ من ⁨${total}⁩';
 	@override String get suite => 'عرض المزيد';
 	@override String get suiteErreur => 'تعذرت قراءة الباقي. أعد المحاولة بعد قليل.';
 	@override String get vide => 'لا طلاب في هذا العرض.';
@@ -14675,12 +14676,12 @@ class _Traductions$ge$familles$ar extends Traductions$ge$familles$fr {
 	@override String get rechercheAide => 'اسم العائلة أو صاحب الحساب';
 	@override late final _Traductions$ge$familles$col$ar col = _Traductions$ge$familles$col$ar._(_root);
 	@override late final _Traductions$ge$familles$etat$ar etat = _Traductions$ge$familles$etat$ar._(_root);
-	@override String elevesNombre({required Object n, required Object actifs}) => '${n} طلاب، ${actifs} في فصل';
+	@override String elevesNombre({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩';
 	@override String get secondAdulte => 'بالغ ثان';
 	@override String get dette => 'دين';
 	@override String get sansResponsable => 'بلا مسؤول';
 	@override String get suite => 'عرض المزيد';
-	@override String position({required Object n, required Object total}) => 'عرض ${n} عائلات من أصل ${total}';
+	@override String position({required Object n, required Object total}) => 'عدد العائلات المعروضة: ⁨${n}⁩ من ⁨${total}⁩';
 	@override String get vide => 'لا عائلات في هذا العرض.';
 	@override String get videDetail => 'تظهر العائلات هنا بمجرد بدء التسجيل.';
 	@override String get videRecherche => 'لا عائلة تطابق البحث.';
@@ -14700,8 +14701,8 @@ class _Traductions$ge$personnes$ar extends Traductions$ge$personnes$fr {
 	@override String get suivant => 'التالي';
 	@override String get retourListe => 'العودة إلى القائمة';
 	@override String get reessayer => 'أعد المحاولة';
-	@override String ouvrirPersonne({required Object nom}) => 'فتح ${nom}';
-	@override String ageAnnee({required Object annee}) => 'مولود سنة ${annee}';
+	@override String ouvrirPersonne({required Object nom}) => 'فتح ⁨${nom}⁩';
+	@override String ageAnnee({required Object annee}) => 'مولود سنة ⁨${annee}⁩';
 }
 
 // Path: commun.etats.recharge1
@@ -26841,7 +26842,7 @@ class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object nom}) => 'عائلة ${nom}';
+	@override String titre({required Object nom}) => 'عائلة ⁨${nom}⁩';
 	@override String get arbre => 'الروابط داخل العائلة';
 	@override String get arbreAide => 'كل بطاقة تفتح صاحبها.';
 	@override String get roleTitulaire => 'صاحب الحساب';
@@ -26849,7 +26850,7 @@ class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	@override String get roleEnfant => 'طفل';
 	@override String get roleAutreAdulte => 'بالغ يتعلّم';
 	@override String get apprend => 'يتعلّم أيضا';
-	@override String invitation({required Object statut}) => 'الدعوة: ${statut}';
+	@override String invitation({required Object statut}) => 'الدعوة: ⁨${statut}⁩';
 	@override String get contact => 'التواصل';
 	@override String get courriel => 'البريد الإلكتروني';
 	@override String get whatsapp => 'واتساب';
@@ -26861,11 +26862,11 @@ class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	@override String get responsable => 'المسؤول عن الملف';
 	@override String get demandeCle => 'طلب التسجيل';
 	@override String get echanges => 'المراسلات مع المعلم';
-	@override String echangesNombre({required Object n, required Object date}) => '${n} رسائل، آخرها في ${date}';
+	@override String echangesNombre({required Object n, required Object date}) => 'عدد الرسائل: ⁨${n}⁩، آخرها في ⁨${date}⁩';
 	@override String get echangesAucun => 'لا مراسلات. يظهر العدد والتاريخ فقط، ولا يظهر النص أبدا.';
 	@override String get journal => 'سجل العائلة';
 	@override String get journalVide => 'لم يُجرَ شيء على هذه العائلة بعد.';
-	@override String journalLigne({required Object geste, required Object par}) => '${geste}، بواسطة ${par}';
+	@override String journalLigne({required Object geste, required Object par}) => '⁨${geste}⁩، بواسطة ⁨${par}⁩';
 	@override String get journalAgent => 'براكسيس';
 	@override String get introuvable => 'هذه العائلة غير موجودة أو لم تعد ظاهرة.';
 	@override String get erreur => 'تعذرت قراءة العائلة. تحقق من اتصالك ثم أعد المحاولة.';
@@ -47054,15 +47055,16 @@ extension on TraductionsAr {
 			'ge.eleves.signal.demandeFamille' => 'طلب من العائلة',
 			'ge.eleves.signal.departPrevu' => 'مغادرة مقررة',
 			'ge.eleves.signal.inconnu' => 'للتحقق',
-			'ge.eleves.plusSignaux' => ({required Object n}) => '+${n}',
-			'ge.eleves.depart' => ({required Object date}) => 'المغادرة في ${date}',
-			'ge.eleves.ouvrir' => ({required Object nom}) => 'فتح ملف ${nom}',
-			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'عائلة ${nom} · ${n}',
-			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'فتح عائلة ${nom}، ${n} أفراد',
-			'ge.eleves.replier' => ({required Object nom}) => 'طي عائلة ${nom}',
-			'ge.eleves.deplier' => ({required Object nom}) => 'فتح عائلة ${nom}',
-			'ge.eleves.groupeNombre' => ({required Object n}) => '${n} طلاب',
-			'ge.eleves.position' => ({required Object n, required Object total}) => 'عرض ${n} طلاب من أصل ${total}',
+			'ge.eleves.plusSignaux' => ({required Object n}) => '⁨${n}⁩ أخرى',
+			'ge.eleves.depart' => ({required Object date}) => 'المغادرة في ⁨${date}⁩',
+			'ge.eleves.ouvrir' => ({required Object nom}) => 'فتح ملف ⁨${nom}⁩',
+			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'عائلة ⁨${nom}⁩ · ⁨${n}⁩',
+			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'فتح عائلة ⁨${nom}⁩، عدد الأفراد: ⁨${n}⁩',
+			'ge.eleves.replier' => ({required Object nom}) => 'طي عائلة ⁨${nom}⁩',
+			'ge.eleves.deplier' => ({required Object nom}) => 'فتح عائلة ⁨${nom}⁩',
+			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'عرض عائلة ⁨${nom}⁩',
+			'ge.eleves.groupeNombre' => ({required Object n}) => 'عدد الطلاب: ⁨${n}⁩',
+			'ge.eleves.position' => ({required Object n, required Object total}) => 'عدد الطلاب المعروضين: ⁨${n}⁩ من ⁨${total}⁩',
 			'ge.eleves.suite' => 'عرض المزيد',
 			'ge.eleves.suiteErreur' => 'تعذرت قراءة الباقي. أعد المحاولة بعد قليل.',
 			'ge.eleves.vide' => 'لا طلاب في هذا العرض.',
@@ -47094,18 +47096,18 @@ extension on TraductionsAr {
 			'ge.familles.etat.partie' => 'غادرت',
 			'ge.familles.etat.refusee' => 'مرفوضة',
 			'ge.familles.etat.inscriptionInterrompue' => 'تسجيل متوقف',
-			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} طلاب، ${actifs} في فصل',
+			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩',
 			'ge.familles.secondAdulte' => 'بالغ ثان',
 			'ge.familles.dette' => 'دين',
 			'ge.familles.sansResponsable' => 'بلا مسؤول',
 			'ge.familles.suite' => 'عرض المزيد',
-			'ge.familles.position' => ({required Object n, required Object total}) => 'عرض ${n} عائلات من أصل ${total}',
+			'ge.familles.position' => ({required Object n, required Object total}) => 'عدد العائلات المعروضة: ⁨${n}⁩ من ⁨${total}⁩',
 			'ge.familles.vide' => 'لا عائلات في هذا العرض.',
 			'ge.familles.videDetail' => 'تظهر العائلات هنا بمجرد بدء التسجيل.',
 			'ge.familles.videRecherche' => 'لا عائلة تطابق البحث.',
 			'ge.familles.videRechercheDetail' => 'جرّب اسما آخر.',
 			'ge.familles.erreur' => 'تعذرت قراءة قائمة العائلات. تحقق من اتصالك ثم أعد المحاولة.',
-			'ge.familles.page.titre' => ({required Object nom}) => 'عائلة ${nom}',
+			'ge.familles.page.titre' => ({required Object nom}) => 'عائلة ⁨${nom}⁩',
 			'ge.familles.page.arbre' => 'الروابط داخل العائلة',
 			'ge.familles.page.arbreAide' => 'كل بطاقة تفتح صاحبها.',
 			'ge.familles.page.roleTitulaire' => 'صاحب الحساب',
@@ -47113,7 +47115,7 @@ extension on TraductionsAr {
 			'ge.familles.page.roleEnfant' => 'طفل',
 			'ge.familles.page.roleAutreAdulte' => 'بالغ يتعلّم',
 			'ge.familles.page.apprend' => 'يتعلّم أيضا',
-			'ge.familles.page.invitation' => ({required Object statut}) => 'الدعوة: ${statut}',
+			'ge.familles.page.invitation' => ({required Object statut}) => 'الدعوة: ⁨${statut}⁩',
 			'ge.familles.page.contact' => 'التواصل',
 			'ge.familles.page.courriel' => 'البريد الإلكتروني',
 			'ge.familles.page.whatsapp' => 'واتساب',
@@ -47125,11 +47127,11 @@ extension on TraductionsAr {
 			'ge.familles.page.responsable' => 'المسؤول عن الملف',
 			'ge.familles.page.demandeCle' => 'طلب التسجيل',
 			'ge.familles.page.echanges' => 'المراسلات مع المعلم',
-			'ge.familles.page.echangesNombre' => ({required Object n, required Object date}) => '${n} رسائل، آخرها في ${date}',
+			'ge.familles.page.echangesNombre' => ({required Object n, required Object date}) => 'عدد الرسائل: ⁨${n}⁩، آخرها في ⁨${date}⁩',
 			'ge.familles.page.echangesAucun' => 'لا مراسلات. يظهر العدد والتاريخ فقط، ولا يظهر النص أبدا.',
 			'ge.familles.page.journal' => 'سجل العائلة',
 			'ge.familles.page.journalVide' => 'لم يُجرَ شيء على هذه العائلة بعد.',
-			'ge.familles.page.journalLigne' => ({required Object geste, required Object par}) => '${geste}، بواسطة ${par}',
+			'ge.familles.page.journalLigne' => ({required Object geste, required Object par}) => '⁨${geste}⁩، بواسطة ⁨${par}⁩',
 			'ge.familles.page.journalAgent' => 'براكسيس',
 			'ge.familles.page.introuvable' => 'هذه العائلة غير موجودة أو لم تعد ظاهرة.',
 			'ge.familles.page.erreur' => 'تعذرت قراءة العائلة. تحقق من اتصالك ثم أعد المحاولة.',
@@ -47138,8 +47140,8 @@ extension on TraductionsAr {
 			'ge.personnes.suivant' => 'التالي',
 			'ge.personnes.retourListe' => 'العودة إلى القائمة',
 			'ge.personnes.reessayer' => 'أعد المحاولة',
-			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'فتح ${nom}',
-			'ge.personnes.ageAnnee' => ({required Object annee}) => 'مولود سنة ${annee}',
+			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'فتح ⁨${nom}⁩',
+			'ge.personnes.ageAnnee' => ({required Object annee}) => 'مولود سنة ⁨${annee}⁩',
 			_ => null,
 		};
 	}

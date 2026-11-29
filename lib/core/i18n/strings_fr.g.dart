@@ -29397,8 +29397,8 @@ class Traductions$ge$eleves$fr {
 	late final Traductions$ge$eleves$phase$fr phase = Traductions$ge$eleves$phase$fr.internal(_root);
 	late final Traductions$ge$eleves$signal$fr signal = Traductions$ge$eleves$signal$fr.internal(_root);
 
-	/// fr: '+{n}'
-	String plusSignaux({required Object n}) => '+${n}';
+	/// fr: '{n} de plus'
+	String plusSignaux({required Object n}) => '${n} de plus';
 
 	/// fr: 'Départ le {date}'
 	String depart({required Object date}) => 'Départ le ${date}';
@@ -29417,6 +29417,9 @@ class Traductions$ge$eleves$fr {
 
 	/// fr: 'Déplier la famille {nom}'
 	String deplier({required Object nom}) => 'Déplier la famille ${nom}';
+
+	/// fr: 'Voir la famille {nom}'
+	String ouvrirFamille({required Object nom}) => 'Voir la famille ${nom}';
 
 	/// fr: '{n} élèves'
 	String groupeNombre({required Object n}) => '${n} élèves';
@@ -76291,13 +76294,14 @@ extension on Traductions {
 			'ge.eleves.signal.demandeFamille' => 'Demande de la famille',
 			'ge.eleves.signal.departPrevu' => 'Départ prévu',
 			'ge.eleves.signal.inconnu' => 'À vérifier',
-			'ge.eleves.plusSignaux' => ({required Object n}) => '+${n}',
+			'ge.eleves.plusSignaux' => ({required Object n}) => '${n} de plus',
 			'ge.eleves.depart' => ({required Object date}) => 'Départ le ${date}',
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'Ouvrir le dossier de ${nom}',
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Famille ${nom} · ${n}',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Ouvrir la famille ${nom}, ${n} membres',
 			'ge.eleves.replier' => ({required Object nom}) => 'Replier la famille ${nom}',
 			'ge.eleves.deplier' => ({required Object nom}) => 'Déplier la famille ${nom}',
+			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'Voir la famille ${nom}',
 			'ge.eleves.groupeNombre' => ({required Object n}) => '${n} élèves',
 			'ge.eleves.position' => ({required Object n, required Object total}) => '${n} élèves affichés sur ${total}',
 			'ge.eleves.suite' => 'Voir la suite',

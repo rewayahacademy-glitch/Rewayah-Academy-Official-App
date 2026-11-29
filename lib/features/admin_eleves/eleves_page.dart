@@ -28,9 +28,9 @@ import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_tile.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
+import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/controle_segmente.dart' show Segment;
 import '../../core/widgets/data_collection.dart';
@@ -39,9 +39,9 @@ import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
-import '../../core/widgets/pressable.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
+import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_familles/familles_donnees.dart';
@@ -511,14 +511,12 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
                   .applyTo(Theme.of(context).textTheme.bodyMedium!),
             ),
           ],
-          if (curseur != null) ...<Widget>[
+          if (curseur != null && !_suiteEnCours) ...<Widget>[
             Ecart.vSm,
             LienFleche(
               key: ElevesPage.cleSuite,
               libelle: t.ge.eleves.suite,
-              onPress: _suiteEnCours
-                  ? null
-                  : () => _chargerSuite(requete, curseur),
+              onPress: () => _chargerSuite(requete, curseur),
             ),
           ],
         ],
@@ -536,7 +534,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       flex: 3,
       texte: (LigneEleve e) => nomComplet(e.prenom, e.nom),
       portrait: (BuildContext _, LigneEleve e) =>
-          AvatarTile(prenom: e.prenom, diametre: AppSpacing.xxxl),
+          AvatarTile(prenom: e.prenom, diametre: AppAvatar.petit),
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.famille,
@@ -666,99 +664,44 @@ class _CarteFamille extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
     final MarqueFamille? m = marque;
     final String nom = m?.nom ?? t.ge.eleves.sansFamille;
-    return AppCard(
-      marge: 0,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Pressable(
-            onPress: onBasculer,
-            libelleSemantique: repliee
-                ? t.ge.eleves.deplier(nom: nom)
-                : t.ge.eleves.replier(nom: nom),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
-              ),
-              child: Row(
-                children: <Widget>[
-                  if (m != null)
-                    MarqueFamilleChip(
-                      marque: m,
-                      onOuvrir: () => onOuvrirFamille(m),
-                    )
-                  else
-                    Text(nom, style: textes.titleSmall),
-                  Ecart.hMd,
-                  Expanded(
-                    child: Text(
-                      t.ge.eleves.groupeNombre(n: '${eleves.length}'),
-                      style: palette.inkMuted.applyTo(textes.bodyMedium!),
-                    ),
-                  ),
-                  Icon(
-                    repliee
-                        ? AppIcons.chevron.repos
-                        : AppIcons.menuDeroulant.repos,
-                    size: AppSpacing.xl,
-                  ),
-                ],
-              ),
+    return CarteLignes(
+      lignes: <Widget>[
+        SettingRow(
+          title: m == null
+              ? nom
+              : t.ge.eleves.marque(nom: nom, n: '${m.membres}'),
+          description: t.ge.eleves.groupeNombre(n: '${eleves.length}'),
+          libelleSemantique: repliee
+              ? t.ge.eleves.deplier(nom: nom)
+              : t.ge.eleves.replier(nom: nom),
+          onPress: onBasculer,
+        ),
+        if (!repliee) ...<Widget>[
+          if (m != null)
+            SettingRow(
+              title: t.ge.eleves.ouvrirFamille(nom: nom),
+              lien: true,
+              onPress: () => onOuvrirFamille(m),
             ),
-          ),
-          if (!repliee)
-            for (final LigneEleve e in eleves)
-              Pressable(
-                key: ElevesPage.cleLigne(e.id),
-                onPress: () => onOuvrir(e),
-                libelleSemantique: t.ge.eleves.ouvrir(
-                  nom: nomComplet(e.prenom, e.nom),
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(top: palette.borderHairline.asBorderSide()),
-                    borderRadius: BorderRadius.zero,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: <Widget>[
-                        AvatarTile(prenom: e.prenom, diametre: AppSpacing.xxxl),
-                        Ecart.hMd,
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            nomComplet(e.prenom, e.nom),
-                            style: textes.titleSmall,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Text(
-                            e.classe?.libelle ?? t.ge.eleves.sansClasse,
-                            style: palette.inkMuted.applyTo(textes.bodyMedium!),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Expanded(flex: 3, child: _EtatLigne(eleve: e)),
-                      ],
-                    ),
-                  ),
-                ),
+          for (final LigneEleve e in eleves)
+            SettingRow(
+              key: ElevesPage.cleLigne(e.id),
+              title: nomComplet(e.prenom, e.nom),
+              description: <String>[
+                e.classe?.libelle ?? t.ge.eleves.sansClasse,
+                libellePhase(e.phase),
+                ...e.signaux.map(libelleSignal),
+              ].join(' · '),
+              libelleSemantique: t.ge.eleves.ouvrir(
+                nom: nomComplet(e.prenom, e.nom),
               ),
+              lien: true,
+              onPress: () => onOuvrir(e),
+            ),
         ],
-      ),
+      ],
     );
   }
 }
