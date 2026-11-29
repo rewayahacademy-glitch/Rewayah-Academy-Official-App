@@ -212,12 +212,6 @@ DECLARE
 BEGIN
   PERFORM private.moteur_garde('classes.voir');
   PERFORM private.moteur_garde('eleves.voir');
-  -- la capacite de l'action demandee (CONTRAT-V1 §2.2) : ecrire aux familles, placer, organiser une evaluation
-  IF p_action IS NOT NULL THEN
-    PERFORM private.moteur_garde(CASE p_action WHEN 'message' THEN 'messages.ecrire_familles'
-                                                WHEN 'placer' THEN 'classes.placer'
-                                                WHEN 'evaluer' THEN 'evaluation.organiser' END);
-  END IF;
   v_univ := coalesce(p_univers, 'sans_classe');
   IF p_taille IS NULL OR p_taille NOT BETWEEN 1 AND 100
      OR (p_action IS NOT NULL AND p_action NOT IN ('message', 'placer', 'evaluer'))
@@ -225,6 +219,12 @@ BEGIN
      OR ((p_eleve_id IS NOT NULL) AND (p_apprenant_id IS NOT NULL))
      OR (p_eleve_id IS NULL AND p_apprenant_id IS NULL AND v_univ NOT LIKE 'groupe:%') THEN
     RAISE EXCEPTION 'MoteurParametresInvalides' USING ERRCODE = '22023';
+  END IF;
+  -- la capacite de l'action demandee (CONTRAT-V1 §2.2) : ecrire aux familles, placer, organiser une evaluation
+  IF p_action IS NOT NULL THEN
+    PERFORM private.moteur_garde(CASE p_action WHEN 'message' THEN 'messages.ecrire_familles'
+                                                WHEN 'placer' THEN 'classes.placer'
+                                                WHEN 'evaluer' THEN 'evaluation.organiser' END);
   END IF;
   v_cur := private.moteur_curseur_lire(p_curseur);
   v_cur_rang := coalesce((v_cur ->> 'r')::integer, 0);

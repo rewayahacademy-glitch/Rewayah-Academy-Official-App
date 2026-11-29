@@ -27,3 +27,22 @@ Aucun fichier Dart. Aucune donnée supprimée. Les quatre fonctions publiques so
 5. `minimum_lancement` : la base le sème à 4 ; `MOTEURS.md` suppose 3. Les cas 35 à 39 et 44 le fixent à 3 dans leur transaction.
 6. Tranches d'âge : la base a `enfant_6_9`, `enfant_10_13`, `ado_14_17` (ordres 1, 2, 3), pas les tranches « 5-7, 8-10, 11-14 » de la table des cas ; les cas 13 et 14 utilisent 6-9, 10-13 et 14-17 (écarts 0, 1, 2 inchangés).
 7. Langues : la base a `english`, pas `anglais`.
+
+## Preuves (Postgres 16 nu : stub_auth, toutes les migrations de la branche fusionnée avec socle, PERSONNES, PLACEMENT et `main`)
+
+- `scenarios_moteurs_reference.sql` : 44 cas verts sur 44 (rang 1 attendu, raison, présence de toutes les lignes valides, blocages nommés).
+- `scenarios_moteurs_droits.sql` : D1 à D6 verts (EXECUTE, 42501 / 22023 / P0002 / P0001, validation des réglages, aucune écriture).
+- `scenarios_moteurs_parite.sql` : 100 paires enseignant x classe sans divergence ; 35 paires élève x classe, **1 divergence connue** (classe d'enfants mixte vide, réglage de mixité éteint : moteur « ne convient pas », porte `ge_placement_refus` « passe »), montrée et à fermer par PLACEMENT.
+- `scenarios_af_liste_blanche_volatiles.sql` : passe (les quatre fonctions publiques sont STABLE, hors de la liste des volatiles).
+
+## Temps mesurés (`mesure_moteurs.sql`, temps CPU du processus, minimum de 5 appels ; machine partagée, charge 20 sur 4 cœurs)
+
+| Moteur | CPU | Budget | Verdict |
+| :--- | :-: | :-: | :--- |
+| `classes_conseillees` (500 classes) | 410 ms | 150 ms | **hors budget** |
+| `enseignants_conseilles` (200 enseignants) | 300 ms | 400 ms | dans le budget |
+| `profils_semblables` (3 500 sans classe) | 470 ms | 500 ms | dans le budget |
+| `regroupements_conseilles` (3 500 sans classe) | 550 ms | 800 ms | dans le budget |
+
+`classes_conseillees` : environ 100 ms sont `app_private.classes_numerotees` (fonction existante, réutilisée) et `moteur_classes` ; le reste est la boucle par classe.
+Piste si le budget doit être tenu : une fonction de ligne par classe agrégée en SQL (au lieu de la boucle) et le numéro de classe calculé pour la page seulement.

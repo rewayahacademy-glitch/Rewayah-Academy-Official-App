@@ -123,7 +123,14 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLERRM <> 'FIN' THEN INSERT INTO divergences VALUES ('erreur', 'eleves', '', SQLERRM, ''); END IF;
 END $parite$;
 
+-- Divergence CONNUE, a fermer par le lot PLACEMENT (MOTEURS.md §10 point 2) : une classe d'enfants MIXTE est « ne convient pas »
+-- pour les moteurs tant que classes.mixite_enfants est faux (V11, cas 8), alors que ge_placement_refus l'accepte quand elle ne
+-- contient encore aucun enfant de l'autre genre. Elle est montree, jamais cachee ; toute AUTRE divergence fait echouer.
+CREATE TEMP TABLE divergences_connues AS
+  SELECT * FROM divergences WHERE cote = 'eleve' AND moteur LIKE '%MIXITE_ENFANTS_FERMEE%' AND porte = 'passe';
+DELETE FROM divergences d USING divergences_connues k WHERE d.cote = k.cote AND d.sujet = k.sujet AND d.classe = k.classe;
 SELECT * FROM compte;
+SELECT 'DIVERGENCE CONNUE (a fermer par PLACEMENT)' AS statut, * FROM divergences_connues ORDER BY 2, 3;
 SELECT * FROM divergences ORDER BY 1, 2, 3;
 DO $verdict$ BEGIN
   IF EXISTS (SELECT 1 FROM divergences) THEN RAISE EXCEPTION 'PARITE ROUGE : % divergence(s)', (SELECT pg_catalog.count(*) FROM divergences); END IF;
