@@ -89,6 +89,7 @@ import '../communications/pastille_coeur.dart';
 import '../communications/persistance_brouillon.dart';
 import '../communications/phrases_images.dart';
 import '../communications/port_brouillons.dart';
+import '../communications/texte_contact_masque.dart';
 import '../fichiers/compression_image.dart';
 import '../fichiers/selecteur_image.dart';
 import '../fluidite/action_anticipee.dart';
@@ -1893,7 +1894,13 @@ class _FilDiscussionState extends State<FilDiscussion> {
         // bulle locale : il ne l'est pas une seconde fois.
         annonce: _presentsALOuverture.contains(m.id) || m.deSoi
             ? null
-            : x.annonce(m.auteur, m.annonceTexte ?? m.texte),
+            : x.annonce(
+                m.auteur,
+                texteSansSigneMasque(
+                  m.annonceTexte ?? m.texte,
+                  t.ge.antifuite.masque,
+                ),
+              ),
       );
     }
     final _MessageLocal local = l.local!;
@@ -2733,10 +2740,14 @@ class _Bulle extends StatelessWidget {
                               ),
                             if (texte.isNotEmpty) ...<Widget>[
                               if (afficherNom) Ecart.vXs,
-                              Text(
-                                texte,
-                                textDirection: sens,
+                              // GE V1-S-ANTIFUITE : un contact masque par le
+                              // serveur devient une pastille (un seul
+                              // endroit : texte_contact_masque.dart).
+                              TexteDeMessage(
+                                texte: texte,
+                                sens: sens,
                                 style: styleTexte,
+                                libelleMasque: t.ge.antifuite.masque,
                               ),
                             ],
                           ],

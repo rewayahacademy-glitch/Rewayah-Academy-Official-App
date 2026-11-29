@@ -2698,6 +2698,7 @@ class _Traductions$ge$ar extends Traductions$ge$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$antifuite$ar antifuite = _Traductions$ge$antifuite$ar._(_root);
 	@override late final _Traductions$ge$codes$ar codes = _Traductions$ge$codes$ar._(_root);
 	@override late final _Traductions$ge$barre$ar barre = _Traductions$ge$barre$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$ar inscriptions = _Traductions$ge$inscriptions$ar._(_root);
@@ -14628,6 +14629,16 @@ class _Traductions$onboarding$fin$ar extends Traductions$onboarding$fin$fr {
 	@override String get trois => '3. لا يبقى إلا أيامك وأوقاتك. كل ما عدا ذلك مسجّل.';
 	@override String get fratrie => 'لكل طفل فصله الخاص ومعلّمه الخاص: إن غاب معلّم، يكمل الآخرون، ويكفي جهاز لوحي واحد بالتناوب.';
 	@override String get suivre => 'تابع طلبي';
+}
+
+// Path: ge.antifuite
+class _Traductions$ge$antifuite$ar extends Traductions$ge$antifuite$fr {
+	_Traductions$ge$antifuite$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get masque => 'تم إخفاء بيانات الاتصال';
 }
 
 // Path: ge.codes
@@ -47201,6 +47212,7 @@ extension on TraductionsAr {
 			'whatsapp.ouvrir' => 'فتح واتساب',
 			'whatsapp.illisible' => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.',
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
+			'ge.antifuite.masque' => 'تم إخفاء بيانات الاتصال',
 			'ge.codes.fait' => 'تم.',
 			'ge.codes.deja_fait' => 'تم ذلك سابقًا ولم يتغيّر شيء.',
 			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ⁨${par}⁩، في ⁨${le}⁩.',

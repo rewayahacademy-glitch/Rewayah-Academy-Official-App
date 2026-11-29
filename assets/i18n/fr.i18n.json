@@ -18772,6 +18772,9 @@
     "absent": "Aucun numéro WhatsApp donné."
   },
   "ge": {
+    "antifuite": {
+      "masque": "Coordonnées masquées"
+    },
     "codes": {
       "fait": "C'est fait.",
       "deja_fait": "C'était déjà fait : rien n'a été changé.",

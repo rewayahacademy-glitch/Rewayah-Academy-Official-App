@@ -18784,6 +18784,9 @@
     "absent": "No WhatsApp number given."
   },
   "ge": {
+    "antifuite": {
+      "masque": "Contact details hidden"
+    },
     "codes": {
       "fait": "Done.",
       "deja_fait": "This was already done: nothing was changed.",
