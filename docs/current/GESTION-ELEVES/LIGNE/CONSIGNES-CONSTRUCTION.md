@@ -47,4 +47,6 @@
     française a sa traduction arabe), `test/features/com_annonces/com_rc7_lot_l_arabe_test.dart` (« رد » sans chadda),
     `test/core/communications/socle_communications_test.dart` (ne rien ajouter sous `com.socle.*` qui n'y appartient
     pas). Et la revue de la CI : `dart run tool/verifier_revue.dart --detail --regle=cartes-collees,bouton-recompose,libelle-ambigu,mot-interne,erreur-sans-action`
-    (0 violation ; un message d'erreur nomme toujours une action, par exemple « Réessayez »).
+    (0 violation ; un message d’erreur nomme toujours une action, par exemple « Réessayez »). Et
+    `test/core/reseau/etat_sans_donnees_test.dart` : un message d’erreur ne parle jamais de « connexion » ni de « hors
+    ligne » (le hors-ligne a son bandeau) ; écrire « … n’a pas pu être lu. Réessayez. »
