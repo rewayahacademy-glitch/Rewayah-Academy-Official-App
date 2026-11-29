@@ -36,10 +36,10 @@
       "zone": "serveur+ecran",
       "modele": "sonnet",
       "depend_de": [],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
       "pr": 727,
-      "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation) ; slang régénéré, analyze propre, tests ciblés verts, captures R3 (commit b9a83fd)"
+      "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation) ; slang régénéré, analyze propre, tests ciblés verts, captures R3 (commit b9a83fd) | FUSIONNÉE (#727, 29f7935413) et INSTALLÉE le 29/11 (version 20261129011854) ; vérifiée en lecture seule ; Edge courriels-envoi : run Deploy 691 en cours. Reste : essai du directeur (une nouvelle invitation)."
     },
     {
       "id": "V0-DIAG-PAIEMENT",
@@ -121,10 +121,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
       "pr": 733,
-      "preuve": "7 lectures ; scénarios et non-régression verts contre le socle réel ; 2000 personnes : compteurs 129 ms, page élèves 100-320 ms ; migration 20261210130000"
+      "preuve": "7 lectures ; scénarios et non-régression verts contre le socle réel ; 2000 personnes : compteurs 129 ms, page élèves 100-320 ms ; migration 20261210130000 | FUSIONNÉE (#733, 6df473687d) ; installation 130000 en cours."
     },
     {
       "id": "V1-S-PLACEMENT",
@@ -246,7 +246,7 @@
       "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-paiement-suite",
       "pr": 735,
-      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée."
+      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée. | 2e relecture Fable : installer. 3 mineurs à faire en suite (remboursement après contestation ignoré à hauteur du trop-perçu pris ; notification montant 0 si imputé au seul trop-perçu ; garde d'arrondi contestation sans scénario)."
     },
     {
       "id": "V1-E-BARRE-INSCRIPTIONS",
@@ -415,7 +415,7 @@
       "statut": "pr_ouverte",
       "branche": null,
       "pr": 739,
-      "preuve": "EV-S0 inventaire (67 fonctions session_participants, 130 sessions, 11 à retoucher, 4 inconnus) ; EV-S1 : 2 migrations 170000/171000, 3 DROP CONSTRAINT (CHECK), argent 0 écart sur 17 tables avec témoin positif et contre-épreuve ; 50 scénarios verts sur Postgres nu. Reste ev_inscription_refus (EV-S2, après PERSONNES/PLACEMENT). Relecture Fable en cours (paie/facturation retouchées par exclusion)."
+      "preuve": "EV-S0 inventaire (67 fonctions session_participants, 130 sessions, 11 à retoucher, 4 inconnus) ; EV-S1 : 2 migrations 170000/171000, 3 DROP CONSTRAINT (CHECK), argent 0 écart sur 17 tables avec témoin positif et contre-épreuve ; 50 scénarios verts sur Postgres nu. Reste ev_inscription_refus (EV-S2, après PERSONNES/PLACEMENT). Relecture Fable en cours (paie/facturation retouchées par exclusion). | Fable : installer (aucun défaut sur l'argent). Moyens : scénarios EV hors ci.yml ; index unique change planifier_evaluation (23505 au 2e périodique ouvert) ; 5 lectures sans filtre de type à corriger en EV-S2 (mes_rapports_en_attente, anomalies_qualite, indicateurs_admin, fiche_eleve_direction assiduité, lister_incidents_seances)."
     },
     {
       "id": "V2-E-EVALUATION",
