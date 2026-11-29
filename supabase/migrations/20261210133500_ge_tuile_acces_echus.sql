@@ -51,6 +51,21 @@ BEGIN
 END
 $tuile$;
 
+-- L'empreinte F86 du commentaire (md5_functiondef=...) suit la nouvelle definition (meme geste que
+-- 20261125950000) : le scenario CAND-L1B la verifie.
+DO $empreinte$
+DECLARE
+  f pg_catalog.regprocedure := 'public.indicateurs_admin()'::pg_catalog.regprocedure;
+  v_com text := coalesce(pg_catalog.obj_description(f, 'pg_proc'), '');
+BEGIN
+  IF v_com LIKE '%md5_functiondef=%' THEN
+    v_com := pg_catalog.regexp_replace(v_com, 'md5_functiondef=[0-9A-Za-z_]+',
+      'md5_functiondef=' || pg_catalog.md5(pg_catalog.pg_get_functiondef(f)));
+    EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', f, v_com);
+  END IF;
+END
+$empreinte$;
+
 DO $postflight$
 BEGIN
   IF pg_catalog.has_function_privilege('anon', 'public.indicateurs_admin()'::pg_catalog.regprocedure, 'EXECUTE')
