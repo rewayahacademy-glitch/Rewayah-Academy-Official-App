@@ -1,0 +1,1261 @@
+{
+ "serie": "Nos héros",
+ "titre": "Pourquoi le mushaf de votre enfant porte « Hafs, d'après 'Âsim »",
+ "numero": "Épisode 2",
+ "_a_caler": "Tous les « quand » sont ESTIMÉS à 2,6 mots par seconde, sans voix générée. Après voix.cjs, lire chronologie.txt et recaler chaque « quand » sur le mot dit (video-rewayah §3, étapes 6 et 7). Le champ directeur_etat est lu par la bibliothèque d'états du directeur (autre équipe) ; il n'y a aucune fenêtre de prise.",
+ "sources": [
+  {
+   "type": "Ouvrage",
+   "titre": "معرفة القرّاء الكبار على الطبقات والأعصار",
+   "ar": true,
+   "auteur": "adh-Dhahabî (m. 1348)",
+   "reference": "notices de 'Âsim, de Hafs (fils de la femme de 'Âsim, 90-180 H) et d'Abû Bakr ibn 'Ayyâsh, dit Shu'ba (« cinq par cinq », « près de trois ans ») ; texte lu le 29/11/2026",
+   "url": "arabic-keyboard.info/books/ar/read-book/معرفة-القراء-الكبار-على-الطبقات-والأعصار"
+  },
+  {
+   "type": "Ouvrage",
+   "titre": "إرشاد المبتدي وتذكرة المنتهي في القراءات العشر",
+   "ar": true,
+   "auteur": "al-Qalânisî, note de l'éditeur",
+   "reference": "Hafs, « ربيبه ابن زوجته », mort en 180 H ; consulté le 29/11/2026",
+   "url": "shamela.ws/book/1283/84"
+  },
+  {
+   "type": "Encyclopédie",
+   "titre": "« Hafs »",
+   "auteur": "Wikipédia (en anglais)",
+   "reference": "lecture la plus répandue aujourd'hui ; Warsh en Afrique du Nord et de l'Ouest ; consulté le 29/11/2026",
+   "url": "en.wikipedia.org/wiki/Hafs"
+  },
+  {
+   "type": "Sons",
+   "titre": "Freesound (CC0)",
+   "auteur": "cybergrrl, felix.blume, nickmaysoundmusic, nicotep",
+   "reference": "ambiances de lieu, domaine public"
+  }
+ ],
+ "repliques": [
+  {
+   "id": "01",
+   "texte": "Ouvrez son mushaf…",
+   "en": "Open your child's mushaf…",
+   "ar": "افتحوا مصحفَ ولدكم…"
+  },
+  {
+   "id": "02",
+   "texte": "…à la toute dernière page. Presque personne ne la lit. On y trouve un mot, riwâya, et deux noms : Hafs, 'Âsim.",
+   "prononce": "…à la toute dernière page. Presque personne ne la lit. On y trouve un mot, riwaya, et deux noms : Hafss, Assim.",
+   "en": "…at the very last page. | Hardly anyone reads it. | It carries one word, riwaya, | and two names: Hafs, Asim.",
+   "ar": [
+    "…على صفحته الأخيرة.",
+    {
+     "texte": "قلّ من يقرؤها.",
+     "quand": "02+1.9"
+    },
+    {
+     "texte": "فيها كلمة «رواية»",
+     "quand": "02+3.9"
+    },
+    {
+     "texte": "واسمان: حفص، وعاصم.",
+     "quand": "02+6.1"
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "texte": "Koufa, en Irak, il y a près de treize siècles. 'Âsim enseigne le Coran comme il l'a reçu : de vive voix, par une chaîne de maîtres qui remonte au Prophète ﷺ.",
+   "prononce": "Koufa, en Irak, il y a près de treize siècles. Assim enseigne le Coran comme il l'a reçu : de vive voix, par une chaîne de maîtres qui remonte au Prophète, paix et salut sur lui.",
+   "en": "Kufa, Iraq, | nearly thirteen centuries ago. | Asim teaches the Quran | as he received it: aloud, | through a chain of teachers | going back to the Prophet ﷺ.",
+   "ar": [
+    "الكوفة، قبل نحو ثلاثة عشر قرنًا.",
+    {
+     "texte": "عاصمٌ يُقرئ الناسَ القرآن",
+     "quand": "03+3.5"
+    },
+    {
+     "texte": "كما تلقّاه عن شيوخه،",
+     "quand": "03+6.2"
+    },
+    {
+     "texte": "مشافهةً، بسندٍ متّصل",
+     "quand": "03+8.6"
+    },
+    {
+     "texte": "إلى النبيّ ﷺ.",
+     "quand": "03+11.3"
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "texte": "De ses élèves, deux noms sont restés. Hafs, le fils de sa femme : il lui récite le Coran, encore et encore.",
+   "prononce": "De ses élèves, deux noms sont restés. Hafss, le fils de sa femme : il lui récite le Coran, encore et encore.",
+   "en": "Of his students, | two names lived on. | Hafs, his wife's son: | He recites the Quran to him, | again and again.",
+   "ar": [
+    "من تلاميذه اسمان بقيا.",
+    {
+     "texte": "حفص، ابنُ زوجته،",
+     "quand": "04+2.4"
+    },
+    {
+     "texte": "قرأ عليه القرآن مرارًا.",
+     "quand": "04+5.3"
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "texte": "Et Shu'ba, qui raconte : « J'ai appris de 'Âsim cinq versets à la fois. Près de trois ans. Dans la chaleur, le froid et la pluie. »",
+   "prononce": "Et Chou'ba, qui raconte : « J'ai appris de Assim cinq versets à la fois. Près de trois ans. Dans la chaleur, le froid et la pluie. »",
+   "en": "And Shu'ba, who says: | “I learned from Asim | five verses at a time. | Close to three years. | In heat, cold and rain.”",
+   "ar": [
+    "وشعبة، وهو القائل:",
+    {
+     "texte": "«تعلّمتُ من عاصم خمسًا خمسًا،",
+     "quand": "05+2.9"
+    },
+    {
+     "texte": "نحوًا من ثلاث سنين،",
+     "quand": "05+5.8"
+    },
+    {
+     "texte": "في الحرّ والشتاء والأمطار».",
+     "quand": "05+7.5"
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "texte": "De 'Âsim partent ainsi deux riwâyas. Le même Coran ; quelques centaines de mots s'y prononcent autrement.",
+   "prononce": "De Assim partent ainsi deux riwayas. Le même Coran ; quelques centaines de mots s'y prononcent autrement.",
+   "en": "So two riwayas | flow from Asim. | The same Quran; | a few hundred words | are voiced differently.",
+   "ar": [
+    "فخرجت عن عاصم روايتان.",
+    {
+     "texte": "القرآن واحد،",
+     "quand": "06+2.6"
+    },
+    {
+     "texte": "وبضع مئاتٍ من الكلمات",
+     "quand": "06+3.8"
+    },
+    {
+     "texte": "يختلف أداؤها بينهما.",
+     "quand": "06+5.0"
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "texte": "Celle de Hafs est aujourd'hui la plus répandue. Au Maghreb et en Afrique de l'Ouest, on lit souvent celle de Warsh.",
+   "prononce": "Celle de Hafss est aujourd'hui la plus répandue. Au Maghreb et en Afrique de l'Ouest, on lit souvent celle de Warch.",
+   "en": "Hafs is the most widespread | today. Across North | and West Africa, | many read Warsh instead.",
+   "ar": [
+    "رواية حفص اليوم أوسعُ انتشارًا.",
+    {
+     "texte": "وفي المغرب العربي وغرب إفريقيا",
+     "quand": "07+2.9"
+    },
+    {
+     "texte": "تشيع رواية ورش عن نافع.",
+     "quand": "07+5.5"
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "texte": "Alors ce soir, trois vérifications. Une : la dernière page de son mushaf. Quelle riwâya ?",
+   "prononce": "Alors ce soir, trois vérifications. Une : la dernière page de son mushaf. Quelle riwaya ?",
+   "en": "So tonight, three checks. | One: the last page | of their mushaf. Which riwaya?",
+   "ar": [
+    "فالليلةَ تحقّقوا من ثلاثة أمور.",
+    {
+     "texte": "الأوّل: آخرُ صفحةٍ في مصحفه.",
+     "quand": "08+2.2"
+    },
+    {
+     "texte": "بأيّ روايةٍ هو؟",
+     "quand": "08+4.3"
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "texte": "Deux : son enseignant. Demandez-lui : « Quelle riwâya enseignez-vous ? »",
+   "prononce": "Deux : son enseignant. Demandez-lui : « Quelle riwaya enseignez-vous ? »",
+   "en": "Two: their teacher. Ask: | “Which riwaya do you teach?”",
+   "ar": [
+    "الثاني: معلّمه. اسألوه:",
+    {
+     "texte": "«بأيّ روايةٍ تُقرئ؟»",
+     "quand": "09+1.7"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "texte": "Trois : le récitateur qu'il écoute à la maison. Est-ce la même ?",
+   "en": "Three: the reciter | they listen to at home. | Is it the same one?",
+   "ar": [
+    "الثالث: القارئ الذي يسمعه",
+    {
+     "texte": "في البيت. أهي الرواية نفسها؟",
+     "quand": "10+2.3"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "texte": "Si les trois ne s'accordent pas, votre enfant entend un mot d'une façon, le lit d'une autre, et croit se tromper. Laquelle suivre ? Son enseignant vous le dira.",
+   "en": "If the three don't match, | your child hears a word | one way, | reads it another, | and thinks they got it wrong. | Which one to follow? | Their teacher will tell you.",
+   "ar": [
+    "فإن اختلفت الثلاثة،",
+    {
+     "texte": "سمع ولدكم الكلمة على وجه،",
+     "quand": "11+1.7"
+    },
+    {
+     "texte": "وقرأها على وجهٍ آخر،",
+     "quand": "11+3.7"
+    },
+    {
+     "texte": "فظنّ أنّه أخطأ.",
+     "quand": "11+5.4"
+    },
+    {
+     "texte": "فأيَّها يتّبع؟",
+     "quand": "11+7.1"
+    },
+    {
+     "texte": "معلّمه هو من يدلّكم.",
+     "quand": "11+8.6"
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "texte": "Un mushaf, un enseignant, une écoute : la même riwâya. Et le rythme de Shu'ba : peu de versets, mais à chaque fois.",
+   "prononce": "Un mushaf, un enseignant, une écoute : la même riwaya. Et le rythme de Chou'ba : peu de versets, mais à chaque fois.",
+   "en": "One mushaf, one teacher, | one reciter: the same riwaya. | And Shu'ba's pace: | a few verses, every time.",
+   "ar": [
+    "مصحفٌ ومعلّمٌ وسماع:",
+    {
+     "texte": "روايةٌ واحدة.",
+     "quand": "12+2.4"
+    },
+    {
+     "texte": "وعلى طريقة شعبة:",
+     "quand": "12+4.0"
+    },
+    {
+     "texte": "آياتٌ قليلة، في كلّ مرّة.",
+     "quand": "12+5.8"
+    }
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "decor": "duo",
+   "repliques": [
+    "01",
+    "02"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "01+0.0",
+     "etat": "ecoute"
+    },
+    {
+     "quand": "02+2.4",
+     "etat": "reflechit"
+    },
+    {
+     "quand": "02+6.1",
+     "etat": "regarde_praxis"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "feuillets",
+     "n": 3,
+     "zone": [
+      60,
+      560,
+      460,
+      900
+     ],
+     "echelle": 0.5
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    }
+   ],
+   "titre": {
+    "fin": "La dernière page du mushaf :",
+    "fort": "Hafs, 'Âsim",
+    "petit": true,
+    "quand": "02+0.3"
+   },
+   "praxis": {
+    "entree": true,
+    "actions": [
+     {
+      "quand": "01+0.1",
+      "action": "geste",
+      "geste": "porte",
+      "duree": 1.2
+     },
+     {
+      "quand": "02+0.0",
+      "action": "geste",
+      "geste": "cherche",
+      "duree": 1.3
+     },
+     {
+      "quand": "02+2.1",
+      "action": "geste",
+      "geste": "non",
+      "duree": 1.0
+     },
+     {
+      "quand": "02+4.0",
+      "action": "geste",
+      "geste": "un",
+      "duree": 1.0
+     },
+     {
+      "quand": "02+6.0",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.5
+     },
+     {
+      "quand": "02+7.4",
+      "action": "regarder",
+      "x": 748,
+      "y": 790,
+      "duree": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "decor": "visuel",
+   "repliques": [
+    "03"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "03+0.0",
+     "etat": "ecoute"
+    },
+    {
+     "quand": "03+10.8",
+     "etat": "hoche"
+    }
+   ],
+   "ambiance": "ambiance_bagdad",
+   "visuel": {
+    "type": "ville",
+    "etiquette": "Koufa, Irak",
+    "sous_etiquette": "VIIIᵉ siècle",
+    "nom": "'Âsim",
+    "nom_ar": "عاصم",
+    "quand_etiquette": "03+0.1",
+    "quand_sous": "03+1.6",
+    "quand_nom": "03+3.8"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "03+0.0",
+      "action": "regarder",
+      "cible": "ville",
+      "duree": 1.2
+     },
+     {
+      "quand": "03+1.3",
+      "action": "pointer",
+      "cible": "etiquette",
+      "duree": 1.4
+     },
+     {
+      "quand": "03+4.0",
+      "action": "pointer",
+      "cible": "nom",
+      "duree": 1.4
+     },
+     {
+      "quand": "03+6.7",
+      "action": "geste",
+      "geste": "suivre",
+      "duree": 1.4
+     },
+     {
+      "quand": "03+9.2",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.2
+     },
+     {
+      "quand": "03+11.3",
+      "action": "geste",
+      "geste": "coeur",
+      "duree": 1.6
+     },
+     {
+      "quand": "03+11.3",
+      "action": "expression",
+      "expression": "paisible",
+      "duree": 1.6
+     },
+     {
+      "quand": "03+11.6",
+      "action": "incliner",
+      "angle": 0.0,
+      "avant": 0.8,
+      "duree": 1.4
+     }
+    ]
+   }
+  },
+  {
+   "decor": "visuel",
+   "repliques": [
+    "04"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "04+0.0",
+     "etat": "ecoute"
+    },
+    {
+     "quand": "04+3.6",
+     "etat": "sourire"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "lanterne",
+     "x": 860,
+     "y": 330,
+     "l": 150
+    }
+   ],
+   "visuel": {
+    "type": "chaine_mots",
+    "etapes": [
+     {
+      "mot": "عاصم",
+      "ar": true,
+      "note": "'Âsim, le maître",
+      "quand": "04+0.2"
+     },
+     {
+      "mot": "حفص",
+      "ar": true,
+      "note": "Hafs, le fils de sa femme",
+      "quand": "04+2.6",
+      "fort": true
+     }
+    ],
+    "pas": 300
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "04+0.0",
+      "action": "pointer",
+      "cible": "etape1",
+      "duree": 1.3
+     },
+     {
+      "quand": "04+1.6",
+      "action": "geste",
+      "geste": "compte",
+      "duree": 1.2
+     },
+     {
+      "quand": "04+2.9",
+      "action": "pointer",
+      "cible": "etape2",
+      "duree": 1.5
+     },
+     {
+      "quand": "04+4.8",
+      "action": "expression",
+      "expression": "paisible",
+      "duree": 1.1
+     },
+     {
+      "quand": "04+5.8",
+      "action": "geste",
+      "geste": "suivre",
+      "duree": 1.3
+     },
+     {
+      "quand": "04+7.3",
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "decor": "visuel",
+   "repliques": [
+    "05"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "05+0.0",
+     "etat": "regarde_praxis"
+    },
+    {
+     "quand": "05+3.8",
+     "etat": "surprise"
+    },
+    {
+     "quand": "05+7.2",
+     "etat": "hoche"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs",
+     "n": 8
+    },
+    {
+     "type": "feuilles",
+     "n": 6,
+     "zone": [
+      60,
+      420,
+      520,
+      900
+     ]
+    },
+    {
+     "type": "nuages",
+     "y": 480,
+     "n": 3,
+     "opacite": 0.14,
+     "etendue": 600
+    },
+    {
+     "type": "passant",
+     "x": 980,
+     "y": 1310,
+     "h": 200,
+     "sens": -1,
+     "vitesse": 26,
+     "porte": "baton"
+    }
+   ],
+   "visuel": {
+    "type": "chiffre",
+    "valeur": 5,
+    "unite": "versets",
+    "legende": "à la fois, pendant près de trois ans : Shu'ba, élève de 'Âsim",
+    "quand": "05+3.8",
+    "quand_legende": "05+0.2"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "05+0.0",
+      "action": "geste",
+      "geste": "un",
+      "duree": 1.1
+     },
+     {
+      "quand": "05+1.7",
+      "action": "regarder",
+      "cible": "legende",
+      "duree": 1.1
+     },
+     {
+      "quand": "05+3.7",
+      "action": "pointer",
+      "cible": "chiffre",
+      "duree": 1.6
+     },
+     {
+      "quand": "05+5.4",
+      "action": "expression",
+      "expression": "etonne",
+      "duree": 1.0
+     },
+     {
+      "quand": "05+6.3",
+      "action": "geste",
+      "geste": "montre",
+      "duree": 1.2
+     },
+     {
+      "quand": "05+7.9",
+      "action": "geste",
+      "geste": "etire",
+      "duree": 1.3
+     },
+     {
+      "quand": "05+9.1",
+      "action": "expression",
+      "expression": "paisible",
+      "duree": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "06"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "06+0.0",
+     "etat": "ecoute"
+    },
+    {
+     "quand": "06+2.8",
+     "etat": "hoche"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "feuillets",
+     "n": 5,
+     "zone": [
+      60,
+      560,
+      1020,
+      940
+     ],
+     "echelle": 0.6
+    },
+    {
+     "type": "nuages",
+     "y": 540,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    }
+   ],
+   "titre": {
+    "fin": "Un maître, deux riwâyas :",
+    "fort": "Hafs · Shu'ba",
+    "quand": "06+0.4"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "06+0.0",
+      "action": "bras_ouverts",
+      "duree": 1.3
+     },
+     {
+      "quand": "06+1.2",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
+     },
+     {
+      "quand": "06+2.7",
+      "action": "geste",
+      "geste": "coeur",
+      "duree": 1.2
+     },
+     {
+      "quand": "06+4.1",
+      "action": "geste",
+      "geste": "presque",
+      "duree": 1.3
+     },
+     {
+      "quand": "06+5.4",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "07"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "07+0.0",
+     "etat": "reflechit"
+    },
+    {
+     "quand": "07+4.8",
+     "etat": "regarde_praxis"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 820,
+     "vitesse": 60
+    },
+    {
+     "type": "nuages",
+     "y": 840,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "voiture",
+     "x": -200,
+     "y": 1318,
+     "l": 190,
+     "sens": 1,
+     "vitesse": 120
+    },
+    {
+     "type": "passant",
+     "x": 960,
+     "y": 1312,
+     "h": 200,
+     "sens": -1,
+     "vitesse": 28
+    }
+   ],
+   "cartes": [
+    {
+     "type": "fait",
+     "sur": "Aujourd'hui",
+     "texte": "*Hafs* : la plus répandue. *Warsh* : souvent au Maghreb et en Afrique de l'Ouest.",
+     "quand": "07+0.3",
+     "haut": 430
+    }
+   ],
+   "praxis": {
+    "largeur": 560,
+    "actions": [
+     {
+      "quand": "07+0.0",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.4
+     },
+     {
+      "quand": "07+1.8",
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 1.0
+     },
+     {
+      "quand": "07+3.2",
+      "action": "tourner",
+      "vers": "gauche",
+      "angle": 0.4,
+      "duree": 1.3
+     },
+     {
+      "quand": "07+4.8",
+      "action": "geste",
+      "geste": "envoie",
+      "duree": 1.3
+     },
+     {
+      "quand": "07+6.6",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "08"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "08+0.0",
+     "etat": "regarde_praxis"
+    },
+    {
+     "quand": "08+2.7",
+     "etat": "hoche"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "feuillets",
+     "n": 5,
+     "zone": [
+      60,
+      560,
+      1020,
+      940
+     ],
+     "echelle": 0.6
+    },
+    {
+     "type": "nuages",
+     "y": 540,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    }
+   ],
+   "cartes": [
+    {
+     "type": "citation",
+     "sur": "Ce soir · 1 sur 3",
+     "ar": "رواية حفص عن عاصم",
+     "texte": "La dernière page de son mushaf : quelle *riwâya* ?",
+     "source": "le mot à chercher : رواية (riwâya)",
+     "quand": "08+1.6",
+     "haut": 380
+    }
+   ],
+   "praxis": {
+    "largeur": 560,
+    "actions": [
+     {
+      "quand": "08+0.0",
+      "action": "geste",
+      "geste": "compte",
+      "duree": 1.2
+     },
+     {
+      "quand": "08+1.6",
+      "action": "geste",
+      "geste": "un",
+      "duree": 1.0
+     },
+     {
+      "quand": "08+2.7",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.5
+     },
+     {
+      "quand": "08+4.6",
+      "action": "expression",
+      "expression": "reflexion",
+      "duree": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "decor": "duo",
+   "repliques": [
+    "09"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "09+0.0",
+     "etat": "ecoute"
+    },
+    {
+     "quand": "09+1.7",
+     "etat": "sourire"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
+    }
+   ],
+   "titre": {
+    "fin": "2 sur 3 · Son enseignant :",
+    "fort": "« Quelle riwâya ? »",
+    "petit": true,
+    "quand": "09+0.3"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "09+0.0",
+      "action": "regarder",
+      "x": 748,
+      "y": 790,
+      "duree": 1.2
+     },
+     {
+      "quand": "09+0.0",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.1
+     },
+     {
+      "quand": "09+1.4",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.5
+     },
+     {
+      "quand": "09+2.8",
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "10"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "10+0.0",
+     "etat": "reflechit"
+    },
+    {
+     "quand": "10+3.2",
+     "etat": "ecoute"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "ondes",
+     "x": 880,
+     "y": 900,
+     "r": 300,
+     "n": 3
+    },
+    {
+     "type": "symboles",
+     "signes": [
+      "?"
+     ],
+     "n": 4,
+     "zone": [
+      60,
+      760,
+      420,
+      1000
+     ],
+     "taille": 80,
+     "opacite": 0.28
+    }
+   ],
+   "cartes": [
+    {
+     "type": "fait",
+     "sur": "3 sur 3 · Ce qu'il écoute",
+     "texte": "Le récitateur de la maison : *la même riwâya* ?",
+     "quand": "10+0.3",
+     "haut": 430
+    }
+   ],
+   "praxis": {
+    "largeur": 560,
+    "actions": [
+     {
+      "quand": "10+0.0",
+      "action": "geste",
+      "geste": "cherche",
+      "duree": 1.2
+     },
+     {
+      "quand": "10+1.8",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.4
+     },
+     {
+      "quand": "10+3.7",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "11"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "11+0.0",
+     "etat": "reflechit"
+    },
+    {
+     "quand": "11+6.5",
+     "etat": "hoche"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "symboles",
+     "signes": [
+      "?"
+     ],
+     "n": 6,
+     "zone": [
+      60,
+      760,
+      1020,
+      1000
+     ],
+     "taille": 90,
+     "opacite": 0.28
+    },
+    {
+     "type": "feuilles",
+     "n": 5,
+     "zone": [
+      60,
+      700,
+      1020,
+      1100
+     ]
+    }
+   ],
+   "cartes": [
+    {
+     "type": "fait",
+     "sur": "Le choix",
+     "texte": "Laquelle suivre ? *Son enseignant* vous le dira.",
+     "quand": "11+8.2",
+     "haut": 430
+    }
+   ],
+   "praxis": {
+    "largeur": 560,
+    "actions": [
+     {
+      "quand": "11+0.0",
+      "action": "geste",
+      "geste": "non",
+      "duree": 1.1
+     },
+     {
+      "quand": "11+1.7",
+      "action": "geste",
+      "geste": "suivre",
+      "duree": 1.2
+     },
+     {
+      "quand": "11+3.4",
+      "action": "geste",
+      "geste": "cherche",
+      "duree": 1.2
+     },
+     {
+      "quand": "11+5.2",
+      "action": "expression",
+      "expression": "gene",
+      "duree": 1.2
+     },
+     {
+      "quand": "11+5.4",
+      "action": "geste",
+      "geste": "gene",
+      "duree": 1.2
+     },
+     {
+      "quand": "11+7.1",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.1
+     },
+     {
+      "quand": "11+8.4",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.6
+     },
+     {
+      "quand": "11+10.1",
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "decor": "duo",
+   "repliques": [
+    "12"
+   ],
+   "directeur_etat": [
+    {
+     "quand": "12+0.0",
+     "etat": "sourire"
+    },
+    {
+     "quand": "12+4.4",
+     "etat": "hoche"
+    }
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
+    }
+   ],
+   "titre": {
+    "fin": "Mushaf, enseignant, écoute :",
+    "fort": "la même riwâya",
+    "petit": true,
+    "quand": "12+0.2"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "12+0.0",
+      "action": "geste",
+      "geste": "compte",
+      "duree": 1.4
+     },
+     {
+      "quand": "12+2.4",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
+     },
+     {
+      "quand": "12+4.2",
+      "action": "regarder",
+      "x": 748,
+      "y": 790,
+      "duree": 1.1
+     },
+     {
+      "quand": "12+4.2",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.0
+     },
+     {
+      "quand": "12+6.0",
+      "action": "geste",
+      "geste": "presque",
+      "duree": 1.1
+     },
+     {
+      "quand": "12+7.3",
+      "action": "geste",
+      "geste": "coeur",
+      "duree": 1.1
+     },
+     {
+      "quand": "12+7.3",
+      "action": "expression",
+      "expression": "paisible",
+      "duree": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "decor": "fin",
+   "duree_min": 6.0,
+   "fin_video": {
+    "appel": "Une riwâya, c'est une chaîne."
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": 0.05,
+      "action": "geste",
+      "geste": "salut",
+      "duree": 1.2
+     },
+     {
+      "quand": 0.05,
+      "action": "expression",
+      "expression": "sourire",
+      "duree": 1.2
+     },
+     {
+      "quand": 1.5,
+      "action": "regarder",
+      "cible": "sources",
+      "duree": 1.2
+     },
+     {
+      "quand": 2.8,
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 1.0
+     },
+     {
+      "quand": 3.9,
+      "action": "geste",
+      "geste": "coeur",
+      "duree": 1.0
+     },
+     {
+      "quand": 5.0,
+      "action": "geste",
+      "geste": "chapeau",
+      "duree": 0.9
+     }
+    ]
+   }
+  }
+ ]
+}
