@@ -677,6 +677,35 @@
       "branche": null,
       "pr": null,
       "preuve": null
+    },
+    {
+      "id": "V1-CORRECTIFS-FAMILLE",
+      "vague": 1,
+      "lot": "CORRECTIFS-FAMILLE",
+      "titre": "Page d'une famille (lire_famille STABLE → 405), « Ouvrir la famille » vers la liste, nom_mots non conforme",
+      "zone": "serveur+ecran",
+      "modele": "pilote",
+      "depend_de": [],
+      "statut": "en_revue",
+      "branche": "claude/student-management-redesign-c8uhaq-correctifs-famille",
+      "pr": 750,
+      "preuve": "Causes prouvées : journaux API 29/11 10 h 26-10 h 29 UTC (lire_famille 405 en boucle), code des liens (ancienne adresse Personnes redirigée vers la liste), md5 de nom_mots (9a1eb43b… contre 330ac76a…). Signalé par le directeur en vidéo le 29/11 à 10 h 30 UTC."
+    },
+    {
+      "id": "V1-EQUIPE-INVITER-EXISTANT",
+      "vague": 1,
+      "lot": "EQUIPE-INVITER-EXISTANT",
+      "titre": "Inviter dans l'équipe une personne déjà inscrite (enseignant, candidat, comptable), avec consentement ; retrouver « Inviter »",
+      "zone": "serveur+admin_equipe_direction",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-E-EQUIPE"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-inviter-existant",
+      "pr": null,
+      "preuve": null,
+      "decision": "Directeur 29/11 : « Inviter un membre de l'équipe, je ne vois plus cela. En plus il faut que le backend permette d'inviter quelqu'un qui est déjà inscrit comme un enseignant ou candidat. » Arbitrage pilote 11 h UTC : rôle conservé, capacités ajoutées au compte existant après acceptation par la personne ; compte de famille refusé ; deux chemins dans la feuille d'invitation ; bouton aussi depuis la liste des enseignants."
     }
   ]
 }
