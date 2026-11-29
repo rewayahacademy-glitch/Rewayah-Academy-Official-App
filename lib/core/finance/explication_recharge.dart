@@ -145,6 +145,19 @@ String? phraseAvantPremierMois(BeneficiaireRecharge b) =>
     ? t.adulte.recharge.explication.synthese.avantPremierMois
     : null;
 
+/// La phrase qui dit pourquoi les mois d'avance s'arretent (bourse qui se
+/// termine) ou n'existent pas (acces offert), ou `null`.
+String? phraseLimite(BeneficiaireRecharge b) {
+  final LimiteRecharge? l = b.limite;
+  if (l == null) return null;
+  final String mois = nomDuMois(l.jusquA);
+  final e = t.adulte.recharge.explication.synthese;
+  return switch (l.nature) {
+    NatureLimiteRecharge.bourseFin => e.limiteBourse(mois: mois),
+    NatureLimiteRecharge.accesOffert => e.limiteAccesOffert(mois: mois),
+  };
+}
+
 /// Le detail, ligne par ligne : ce qui est du d'abord, puis les mois d'avance
 /// avec leurs remises, puis ce qui n'a pas ete accorde et pourquoi.
 List<LigneExplication> detailOption(BeneficiaireRecharge b, OptionPaiement o) {

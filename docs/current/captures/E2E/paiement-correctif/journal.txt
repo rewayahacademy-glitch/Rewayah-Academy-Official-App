@@ -1,0 +1,31 @@
+PAIEMENT-CORRECTIF, journal de verification (29/11/2026, R3). Rien ici n'est une preuve en production.
+
+CE QUI A ETE EXECUTE (poste de l'agent, Postgres 16 local ; la CI utilise Postgres 17) :
+- stub_auth.sql, puis toutes les migrations du depot sauf 20261210100000, puis 20261210100000_paiement_dette_famille_avec_mois.sql
+  sans erreur ; la migration rejouee DEUX fois de plus sur la meme base sans erreur ; empreintes md5 de
+  recharge_evenement_stripe, recharge_payer, remboursement_evenement_stripe et rch_explication IDENTIQUES apres chaque
+  rejeu (le nouveau texte du webhook contient son ancre : le remplacement teste d'abord la presence du nouveau texte).
+- supabase/tests/scenarios_paiement_plusieurs_mois.sql : 52 controles verts (sans dette, avec dette de famille, sans
+  classe, bourse, acces offert, prepaiement 3, 6, 12 mois, plafond, et les points de la relecture Fable : 8.1 a 8.9).
+- Anciens scenarios rejoues sur la base migree, tous verts : paiement_famille, paiement_famille_acces, paiement_unifie,
+  fi_br06_recharge_stripe, fac_c_paiements, fac_d_validation_paiements, fac_e_paie_par_eleve, fac_e_tarifs_v2,
+  fac_f_relances_suspension, cand_l6_referentiel_paiement, remboursements et contestations (fn115b, fn115c, remb14).
+  Seule exception : scenarios_rattrapage_paiement.sql echoue de la meme facon AVANT la migration (il appelle \i sur un chemin
+  /migrations/ absent du poste) : sans lien avec ce lot.
+- Flutter : dart analyze --fatal-infos propre ; recharge_explication_test (existant) et recharge_limite_capture_test (nouveau,
+  francais et arabe) verts ; verifier_jetons, verifier_branchement, verifier_conversations verts.
+
+CAPTURES (390 de large, vrai routeur, fixtures de test, aucun nom reel) :
+- paiement_limites_fr_390.png et paiement_limites_ar_390.png : bourse qui se termine en mars, acces offert jusqu'en mars,
+  creneau choisi sans classe (« un seul mois avant le debut des cours »), ni classe ni creneau (« choisissez d'abord
+  un creneau »). Les quatre phrases sont celles du serveur (`limite`, `etat`).
+  Constat : les deux phrases « sans classe » existaient et s'affichaient deja (aucun_creneau : toujours ; avant_premier_mois :
+  quand le profil n'est pas coche) ; elle manquait quand l'offre etait COCHEE : corrige (elle reste affichee).
+
+NON FAIT / NON PROUVE :
+- Aucun vrai paiement Stripe ; Deno absent du poste (stripe.ts et stripe_test.ts modifies, non executes) ; build_runner non rejoue.
+- L'arabe est verifie par test de phrases et par la capture, pas par un arabophone.
+- Point 9 de la relecture : le serveur sait regler la dette seule (`{"detteFamille": true}`), prouve par scenario ; AUCUN ecran
+  n'envoie encore ce choix : la famille endettee sans classe ne peut pas encore la regler en ligne depuis l'application.
+- Alerte a la direction pour un trop-percu : aucun nouvel evenement de notification (la liste est fermee, il faudrait une
+  migration et du texte dans trois langues) ; le trop-percu est enregistre sur la commande et au journal d'audit seulement.
