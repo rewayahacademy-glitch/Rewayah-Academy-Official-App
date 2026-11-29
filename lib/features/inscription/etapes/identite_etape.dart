@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/accessibilite/texte_sans_coupure.dart';
 import '../../../core/candidature/nom_latin.dart';
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/identite/nom_a_verifier.dart';
 import '../../../core/identite/nom_propre.dart';
+import '../../../core/identite/question_nom.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -43,6 +45,15 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
   /// La personne a ecrit dans le champ latin : la proposition ne le remplace
   /// plus.
   bool _latinModifie = false;
+
+  /// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question en attente (un nom
+  /// ecrit deux fois, le nom dans le prenom), la reponse en cours et les motifs
+  /// auxquels la personne a repondu « c'est voulu ». Jamais de correction sans
+  /// reponse.
+  ConstatNom? _constat;
+  ReponseNom? _reponseNom;
+  bool _reponseDemandee = false;
+  Set<MotifNom> _acceptes = <MotifNom>{};
 
   @override
   void initState() {
@@ -111,7 +122,11 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
       _nomLatin.text = proposerNomLatin('${_prenom.text} ${_nom.text}');
     }
     _garderBrouillon();
-    setState(() {});
+    setState(() {
+      _constat = null;
+      _reponseNom = null;
+      _reponseDemandee = false;
+    });
   }
 
   /// NOM-PROPRE (INCIDENT-CANDIDATS, 14/11/2026) : vide, la reponse est
@@ -129,9 +144,39 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
 
   void _continuer() {
     _attenteBrouillon?.cancel();
-    if (!nomPropreValide(_prenom.text) ||
-        !nomPropreValide(_nom.text) ||
-        (_demande && !nomEstLatin(_nomLatin.text))) {
+    if (!nomPropreValide(_prenom.text) || !nomPropreValide(_nom.text)) {
+      setState(() => _tente = true);
+      return;
+    }
+    // V1-NOMS-DOUBLES : une question avant d'envoyer, jamais une correction
+    // seule. La reponse a la question en attente est appliquee ici.
+    final VerificationNom verif = verifierNom(
+      _prenom.text,
+      _nom.text,
+      acceptes: _acceptes,
+      reponse: _reponseNom,
+    );
+    final bool sansReponse = _constat != null && _reponseNom == null;
+    _acceptes = verif.acceptes;
+    _reponseNom = null;
+    if (verif.prenom != _prenom.text.trim() || verif.nom != _nom.text.trim()) {
+      _prenom.text = verif.prenom;
+      _nom.text = verif.nom;
+      if (_enseignant && !_latinModifie) {
+        _nomLatin.text = proposerNomLatin('${verif.prenom} ${verif.nom}');
+      }
+    }
+    if (!verif.termine) {
+      setState(() {
+        _constat = verif.constat;
+        _reponseDemandee = sansReponse;
+      });
+      return;
+    }
+    if (_constat != null) {
+      setState(() => _constat = null);
+    }
+    if (_demande && !nomEstLatin(_nomLatin.text)) {
       setState(() => _tente = true);
       return;
     }
@@ -221,6 +266,16 @@ class _IdentiteEtapeState extends ConsumerState<IdentiteEtape> {
               // d'identite ; la famille n'en entend pas parler (K-47).
               aide: _enseignant ? t.inscription.commeSurLaPiece : null,
             ),
+            if (_constat != null) ...<Widget>[
+              Ecart.vXl,
+              QuestionNom(
+                key: ValueKey<MotifNom>(_constat!.motif),
+                constat: _constat!,
+                sujet: SujetNom.soi,
+                reponseManquante: _reponseDemandee,
+                onReponse: (ReponseNom? r) => _reponseNom = r,
+              ),
+            ],
             if (_demande) ...<Widget>[
               Ecart.vXl,
               // Pourquoi on le demande, avant le champ (K-58).

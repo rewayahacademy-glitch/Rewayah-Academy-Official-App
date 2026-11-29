@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'compteurs_supabase.dart';
+import 'page_curseur.dart';
+import 'port_noms.dart';
 
 /// Les compteurs de la gestion des eleves.
 class CompteursGestion {
@@ -110,4 +112,21 @@ compteursGestionProvider = FutureProvider<CompteursGestion>((Ref ref) async {
   final Timer minuteur = Timer(const Duration(seconds: 60), ref.invalidateSelf);
   ref.onDispose(minuteur.cancel);
   return lus;
+});
+
+/// V1-NOMS-DOUBLES (29/11/2026) : le nombre de personnes dont le nom est a
+/// verifier, pour la pastille de la barre ; `null` quand la personne n'a pas la
+/// capacite `eleves.voir` ou que la lecture echoue (la barre n'affiche alors
+/// rien). Une seule ligne demandee : seul le total sert.
+final FutureProvider<int?> nombreNomsAVerifierProvider = FutureProvider<int?>((
+  Ref ref,
+) async {
+  try {
+    final PageCurseur<LigneNomAVerifier> page = await ref
+        .watch(portNomsAVerifierProvider)
+        .lister(taille: 1);
+    return page.total;
+  } on Object {
+    return null;
+  }
 });

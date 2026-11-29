@@ -134,6 +134,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$onboarding$en onboarding = _Traductions$onboarding$en._(_root);
 	@override late final _Traductions$whatsapp$en whatsapp = _Traductions$whatsapp$en._(_root);
 	@override late final _Traductions$ge$en ge = _Traductions$ge$en._(_root);
+	@override late final _Traductions$nomsDoubles$en nomsDoubles = _Traductions$nomsDoubles$en._(_root);
 }
 
 // Path: commun
@@ -2639,6 +2640,49 @@ class _Traductions$ge$en extends Traductions$ge$fr {
 	@override late final _Traductions$ge$comptes$en comptes = _Traductions$ge$comptes$en._(_root);
 	@override late final _Traductions$ge$familles$en familles = _Traductions$ge$familles$en._(_root);
 	@override late final _Traductions$ge$personnes$en personnes = _Traductions$ge$personnes$en._(_root);
+}
+
+// Path: nomsDoubles
+class _Traductions$nomsDoubles$en extends Traductions$nomsDoubles$fr {
+	_Traductions$nomsDoubles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String nomRepeteSoi({required Object nom}) => 'Your family name is written "${nom}", with the same word twice. Is that intended?';
+	@override String nomRepeteEnfant({required Object nom}) => 'The family name is written "${nom}", with the same word twice. Is that intended?';
+	@override String nomDansPrenomSoi({required Object nom, required Object prenom}) => 'The name ${nom} is already in your first name. Keep only "${prenom}" as your first name?';
+	@override String nomDansPrenomEnfant({required Object nom, required Object prenom}) => 'The name ${nom} is already in the first name. Keep only "${prenom}" as the first name?';
+	@override String prenomRepeteSoi({required Object prenom}) => 'Your first name is written "${prenom}", with the same word twice. Is that intended?';
+	@override String prenomRepeteEnfant({required Object prenom}) => 'The first name is written "${prenom}", with the same word twice. Is that intended?';
+	@override String get ouiNomSoi => 'Yes, that is my name';
+	@override String get ouiNomEnfant => 'Yes, that is their name';
+	@override String get ouiPrenomSoi => 'Yes, that is my first name';
+	@override String get ouiPrenomEnfant => 'Yes, that is their first name';
+	@override String get rienNeChange => 'Nothing changes.';
+	@override String corrigerNom({required Object propose}) => 'Correct to "${propose}"';
+	@override String corrigerNomDetail({required Object propose}) => 'The family name becomes "${propose}".';
+	@override String corrigerPrenom({required Object propose}) => 'Correct to "${propose}"';
+	@override String corrigerPrenomDetail({required Object propose}) => 'The first name becomes "${propose}".';
+	@override String get ouiPrenomSeul => 'Yes, first name only';
+	@override String ouiPrenomSeulDetail({required Object propose, required Object nom}) => 'The first name becomes "${propose}" and the family name stays "${nom}".';
+	@override String get nonPrenomCompletSoi => 'No, that is my full first name';
+	@override String get nonPrenomCompletEnfant => 'No, that is their full first name';
+	@override String get reponseManquante => 'Choose an answer to continue.';
+	@override String questionNom({required Object prenom}) => 'What is ${prenom}\'s family name?';
+	@override String memeNom({required Object nom}) => 'The same name as yours: ${nom}';
+	@override String get memeNomDetail => 'For your child, or a relative who has your name.';
+	@override String get autreNom => 'A different name';
+	@override String get autreNomDetail => 'For a relative who does not have your family name.';
+	@override String champNom({required Object prenom}) => '${prenom}\'s family name';
+	@override String questionLien({required Object prenom}) => 'Your relationship with ${prenom}';
+	@override String get lienAide => 'For another relative in your care, choose "Other" and specify the relationship. It appears in the family\'s file.';
+	@override String get lienParent => 'Parent';
+	@override String get lienGrandParent => 'Grandparent';
+	@override String get lienOncleTante => 'Uncle or aunt';
+	@override String get lienFrereSoeur => 'Brother or sister';
+	@override String nomAChoisir({required Object prenom}) => 'Choose ${prenom}\'s family name.';
+	@override String lienAChoisir({required Object prenom}) => 'Choose your relationship with ${prenom}.';
 }
 
 // Path: commun.langue
@@ -14161,6 +14205,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get introuvable => 'This item no longer exists or is not the right kind.';
 	@override String get etat_incompatible => 'This action does not apply in the current state. Reopen the page to see it.';
 	@override String get parametre_invalide => 'A value is not accepted. Check what you entered.';
+	@override String get nom_enfant_requis => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.';
 	@override String fait_partiel({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.';
 	@override String get aucun_place => 'Nobody could be placed. Read the reason on each line.';
 	@override String get eleve_non_officiel => 'This student is not in the official roll, or has left: accept their registration first.';
@@ -48533,6 +48578,7 @@ extension on TraductionsEn {
 			'ge.codes.introuvable' => 'This item no longer exists or is not the right kind.',
 			'ge.codes.etat_incompatible' => 'This action does not apply in the current state. Reopen the page to see it.',
 			'ge.codes.parametre_invalide' => 'A value is not accepted. Check what you entered.',
+			'ge.codes.nom_enfant_requis' => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.',
 			'ge.codes.aucun_place' => 'Nobody could be placed. Read the reason on each line.',
 			'ge.codes.eleve_non_officiel' => 'This student is not in the official roll, or has left: accept their registration first.',
@@ -49024,9 +49070,9 @@ extension on TraductionsEn {
 			'ge.comptes.champs.preuveAide' => 'Write what you checked, never a document number.',
 			'ge.comptes.champs.laisserVide' => 'Leave blank what does not change.',
 			'ge.comptes.champs.rechercher' => 'Search for a family',
-			'ge.comptes.champs.rechercherAide' => 'A family name or first name, at least two characters.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.champs.rechercherAide' => 'A family name or first name, at least two characters.',
 			'ge.comptes.champs.aucuneFamille' => 'No family found.',
 			'ge.comptes.champs.familleErreur' => 'The search could not complete. Nothing was changed.',
 			'ge.comptes.champs.choisir' => 'Choose this family',
@@ -49135,6 +49181,40 @@ extension on TraductionsEn {
 			'ge.personnes.reessayer' => 'Try again',
 			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'Open ${nom}',
 			'ge.personnes.ageAnnee' => ({required Object annee}) => 'born in ${annee}',
+			'nomsDoubles.nomRepeteSoi' => ({required Object nom}) => 'Your family name is written "${nom}", with the same word twice. Is that intended?',
+			'nomsDoubles.nomRepeteEnfant' => ({required Object nom}) => 'The family name is written "${nom}", with the same word twice. Is that intended?',
+			'nomsDoubles.nomDansPrenomSoi' => ({required Object nom, required Object prenom}) => 'The name ${nom} is already in your first name. Keep only "${prenom}" as your first name?',
+			'nomsDoubles.nomDansPrenomEnfant' => ({required Object nom, required Object prenom}) => 'The name ${nom} is already in the first name. Keep only "${prenom}" as the first name?',
+			'nomsDoubles.prenomRepeteSoi' => ({required Object prenom}) => 'Your first name is written "${prenom}", with the same word twice. Is that intended?',
+			'nomsDoubles.prenomRepeteEnfant' => ({required Object prenom}) => 'The first name is written "${prenom}", with the same word twice. Is that intended?',
+			'nomsDoubles.ouiNomSoi' => 'Yes, that is my name',
+			'nomsDoubles.ouiNomEnfant' => 'Yes, that is their name',
+			'nomsDoubles.ouiPrenomSoi' => 'Yes, that is my first name',
+			'nomsDoubles.ouiPrenomEnfant' => 'Yes, that is their first name',
+			'nomsDoubles.rienNeChange' => 'Nothing changes.',
+			'nomsDoubles.corrigerNom' => ({required Object propose}) => 'Correct to "${propose}"',
+			'nomsDoubles.corrigerNomDetail' => ({required Object propose}) => 'The family name becomes "${propose}".',
+			'nomsDoubles.corrigerPrenom' => ({required Object propose}) => 'Correct to "${propose}"',
+			'nomsDoubles.corrigerPrenomDetail' => ({required Object propose}) => 'The first name becomes "${propose}".',
+			'nomsDoubles.ouiPrenomSeul' => 'Yes, first name only',
+			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'The first name becomes "${propose}" and the family name stays "${nom}".',
+			'nomsDoubles.nonPrenomCompletSoi' => 'No, that is my full first name',
+			'nomsDoubles.nonPrenomCompletEnfant' => 'No, that is their full first name',
+			'nomsDoubles.reponseManquante' => 'Choose an answer to continue.',
+			'nomsDoubles.questionNom' => ({required Object prenom}) => 'What is ${prenom}\'s family name?',
+			'nomsDoubles.memeNom' => ({required Object nom}) => 'The same name as yours: ${nom}',
+			'nomsDoubles.memeNomDetail' => 'For your child, or a relative who has your name.',
+			'nomsDoubles.autreNom' => 'A different name',
+			'nomsDoubles.autreNomDetail' => 'For a relative who does not have your family name.',
+			'nomsDoubles.champNom' => ({required Object prenom}) => '${prenom}\'s family name',
+			'nomsDoubles.questionLien' => ({required Object prenom}) => 'Your relationship with ${prenom}',
+			'nomsDoubles.lienAide' => 'For another relative in your care, choose "Other" and specify the relationship. It appears in the family\'s file.',
+			'nomsDoubles.lienParent' => 'Parent',
+			'nomsDoubles.lienGrandParent' => 'Grandparent',
+			'nomsDoubles.lienOncleTante' => 'Uncle or aunt',
+			'nomsDoubles.lienFrereSoeur' => 'Brother or sister',
+			'nomsDoubles.nomAChoisir' => ({required Object prenom}) => 'Choose ${prenom}\'s family name.',
+			'nomsDoubles.lienAChoisir' => ({required Object prenom}) => 'Choose your relationship with ${prenom}.',
 			_ => null,
 		};
 	}

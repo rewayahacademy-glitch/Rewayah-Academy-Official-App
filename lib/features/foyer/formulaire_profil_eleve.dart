@@ -5,13 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
+import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/domain/enums.dart' show Genre;
 import '../../core/foyer/port_creation_profil_eleve.dart';
 import '../../core/foyer/profil_eleve_brouillon.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/identite/lien_titulaire.dart' show ChoixNomEnfant;
+import '../../core/identite/nom_a_verifier.dart';
+import '../../core/identite/question_nom.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
@@ -120,6 +125,9 @@ class FormulaireProfilEleve extends ConsumerStatefulWidget {
   /// Le champ nom.
   static const Key nomKey = Key('profilEleve.nom');
 
+  /// Le choix « le meme nom que vous » / « un autre nom ».
+  static const Key nomChoixKey = Key('profilEleve.nomChoix');
+
   /// Le choix de l'age (puces bornees).
   static const Key ageKey = Key('profilEleve.age');
 
@@ -168,11 +176,29 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
   MotifRefusCreation? _refus;
   bool _incertaine = false;
 
-  /// Le nom a ete touche par la personne : le prerempli ne le reecrit plus.
-  bool _nomModifie = false;
+  /// V1-NOMS-DOUBLES (directeur, 29/11/2026) : le nom du titulaire est PROPOSE
+  /// (« le meme nom que vous »), jamais suppose : un tuteur peut inscrire un
+  /// proche qui ne porte pas son nom. Aucune carte n'est choisie d'avance, et le
+  /// nom ne part pas tant que la personne n'a pas choisi.
+  String _nomTitulaireLu = '';
+  ChoixNomEnfant? _choixNomEnfant;
 
-  /// Le nom affiche vient du compte du titulaire (modifiable).
-  bool _nomPrerempli = false;
+  /// Le nom de famille retenu pour l'enfant ; vide tant que la personne n'a
+  /// pas choisi.
+  String get _nomRetenu => switch (_choixNomEnfant) {
+    ChoixNomEnfant.meme => _nomTitulaireLu,
+    ChoixNomEnfant.autre => _nom.text,
+    null => '',
+  };
+
+  /// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question en attente (un nom
+  /// ecrit deux fois, le nom de famille deja dans le prenom), la reponse en
+  /// cours et les motifs auxquels la personne a repondu « c'est voulu ».
+  /// Jamais de correction sans reponse ; le nom propose reste celui du tuteur.
+  ConstatNom? _constatNom;
+  ReponseNom? _reponseNom;
+  bool _reponseDemandee = false;
+  Set<MotifNom> _acceptesNoms = <MotifNom>{};
 
   /// Le nom complet du titulaire, comparable ([nomCompare]), quand il est lu.
   /// MINEUR-FANTOME (06/11/2026) : un profil a son nom ne part pas.
@@ -200,13 +226,10 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
         _titulaire = nomCompare(lue.prenom, lue.nom);
       }
       final String nom = lue?.nom.trim() ?? '';
-      if (nom.isEmpty || _nomModifie || _nom.text.isNotEmpty) {
+      if (nom.isEmpty || nom == _nomTitulaireLu) {
         return;
       }
-      setState(() {
-        _nom.text = nom;
-        _nomPrerempli = true;
-      });
+      setState(() => _nomTitulaireLu = nom);
     }, fireImmediately: true);
   }
 
@@ -223,7 +246,7 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
     final BrouillonProfilEleve base = BrouillonProfilEleve(
       pourQui: _pourQui ?? PourQui.enfantOuMineur,
       prenom: _prenom.text,
-      nom: _nom.text,
+      nom: _nomRetenu,
       genre: _genre,
     );
     final int? age = int.tryParse(_age.text.trim());
@@ -310,15 +333,13 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
     if (_envoi) {
       return;
     }
-    final BrouillonProfilEleve brouillon = _brouillon;
+    final BrouillonProfilEleve saisi = _brouillon;
     setState(() {
       _montrerErreurs = true;
       _refus = null;
       _incertaine = false;
     });
-    final Map<ChampProfilEleve, ErreurChamp> manques = brouillon.valider(
-      _bornes,
-    );
+    final Map<ChampProfilEleve, ErreurChamp> manques = saisi.valider(_bornes);
     if (manques.isNotEmpty) {
       // Le genre manque seul : le focus y va (les champs texte disent deja
       // leur erreur sous eux).
@@ -329,6 +350,40 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
       }
       return;
     }
+    // V1-NOMS-DOUBLES : une question avant l'envoi, jamais une correction
+    // seule. La reponse en cours est appliquee ici.
+    final bool attendait = _constatNom != null;
+    final VerificationNom verif = verifierNom(
+      _prenom.text,
+      _nomRetenu,
+      acceptes: _acceptesNoms,
+      reponse: attendait ? _reponseNom : null,
+    );
+    _acceptesNoms = verif.acceptes;
+    if (verif.prenom != _prenom.text.trim() || verif.nom != _nomRetenu.trim()) {
+      _prenom.text = verif.prenom;
+      if (verif.nom != _nomRetenu.trim()) {
+        // Un nom corrige n'est plus celui du titulaire.
+        _choixNomEnfant = ChoixNomEnfant.autre;
+        _nom.text = verif.nom;
+      }
+    }
+    if (!verif.termine) {
+      setState(() {
+        _constatNom = verif.constat;
+        _reponseDemandee = attendait && _reponseNom == null;
+        _reponseNom = null;
+      });
+      return;
+    }
+    if (_constatNom != null) {
+      setState(() {
+        _constatNom = null;
+        _reponseNom = null;
+      });
+    }
+    // Le brouillon relu : la reponse a la question a pu corriger le prenom.
+    final BrouillonProfilEleve brouillon = _brouillon;
     // MINEUR-FANTOME (06/11/2026) : le titulaire ne s'ajoute pas en mineur ;
     // le serveur refait le controle (`creer_profil_enfant`).
     if (_titulaire != null &&
@@ -600,6 +655,9 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
     }
 
     void changer(String _) => setState(() {
+      _constatNom = null;
+      _reponseNom = null;
+      _reponseDemandee = false;
       if (_refus != MotifRefusCreation.compteNonValide) {
         _refus = null;
       }
@@ -648,26 +706,93 @@ class _FormulaireProfilEleveState extends ConsumerState<FormulaireProfilEleve> {
               : t.foyer.ajout.erreurs.prenomRequis,
         ),
         Ecart.vMd,
-        ChampEtiquete(
-          libelle: t.foyer.ajout.identite.nom,
-          obligatoire: true,
-          cleChamp: FormulaireProfilEleve.nomKey,
-          controller: _nom,
-          lectureSeule: _envoi,
-          onChanged: (String valeur) {
-            _nomModifie = true;
-            changer(valeur);
-          },
-          textCapitalization: TextCapitalization.words,
-          actionClavier: TextInputAction.done,
-          remplissage: const <String>[AutofillHints.familyName],
-          aide: _nomPrerempli
-              ? t.foyer.ajout.identite.nomAidePrerempli
-              : t.foyer.ajout.identite.nomAide,
-          erreur: erreurs[ChampProfilEleve.nom] == null
-              ? null
-              : t.foyer.ajout.erreurs.nomRequis,
-        ),
+        // Le nom de famille est demande, jamais suppose.
+        if (_nomTitulaireLu.isNotEmpty) ...<Widget>[
+          TexteSansCoupure(
+            t.nomsDoubles.questionNom(
+              prenom: isolerSens(
+                _prenom.text.trim().isEmpty
+                    ? t.foyer.ajout.identite.prenom
+                    : _prenom.text.trim(),
+              ),
+            ),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Ecart.vMd,
+          ChoiceCardGroup(
+            key: FormulaireProfilEleve.nomChoixKey,
+            autoriserSaisieLibre: false,
+            valeurInitiale: _choixNomEnfant == null
+                ? null
+                : ReponseChoix(valeurs: <String>{_choixNomEnfant!.name}),
+            options: <OptionChoix>[
+              OptionChoix(
+                valeur: ChoixNomEnfant.meme.name,
+                libelle: t.nomsDoubles.memeNom(
+                  nom: isolerSens(_nomTitulaireLu),
+                ),
+                description: t.nomsDoubles.memeNomDetail,
+              ),
+              OptionChoix(
+                valeur: ChoixNomEnfant.autre.name,
+                libelle: t.nomsDoubles.autreNom,
+                description: t.nomsDoubles.autreNomDetail,
+              ),
+            ],
+            onChange: (ReponseChoix r) {
+              for (final ChoixNomEnfant c in ChoixNomEnfant.values) {
+                if (r.valeurs.contains(c.name)) {
+                  setState(() {
+                    _choixNomEnfant = c;
+                    _constatNom = null;
+                    _reponseNom = null;
+                    _reponseDemandee = false;
+                  });
+                  return;
+                }
+              }
+            },
+          ),
+          if (_montrerErreurs && _choixNomEnfant == null) ...<Widget>[
+            Ecart.vSm,
+            TexteSansCoupure(
+              t.foyer.ajout.erreurs.nomRequis,
+              style: AppPalette.of(context).inkAlert.applyTo(
+                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
+          Ecart.vMd,
+        ],
+        if (_nomTitulaireLu.isEmpty || _choixNomEnfant == ChoixNomEnfant.autre)
+          ChampEtiquete(
+            libelle: t.foyer.ajout.identite.nom,
+            obligatoire: true,
+            cleChamp: FormulaireProfilEleve.nomKey,
+            controller: _nom,
+            lectureSeule: _envoi,
+            onChanged: (String valeur) {
+              _choixNomEnfant = ChoixNomEnfant.autre;
+              changer(valeur);
+            },
+            textCapitalization: TextCapitalization.words,
+            actionClavier: TextInputAction.done,
+            remplissage: const <String>[AutofillHints.familyName],
+            aide: t.foyer.ajout.identite.nomAide,
+            erreur: erreurs[ChampProfilEleve.nom] == null
+                ? null
+                : t.foyer.ajout.erreurs.nomRequis,
+          ),
+        if (_constatNom != null) ...<Widget>[
+          Ecart.vMd,
+          QuestionNom(
+            key: ValueKey<MotifNom>(_constatNom!.motif),
+            constat: _constatNom!,
+            sujet: SujetNom.enfant,
+            reponseManquante: _reponseDemandee,
+            onReponse: (ReponseNom? r) => _reponseNom = r,
+          ),
+        ],
         Ecart.vMd,
         ChoixAge(
           key: FormulaireProfilEleve.ageKey,
