@@ -262,3 +262,8 @@ Sept titulaires ont un profil d'élève (cinq avec des enfants, deux dans une cl
   (facture financée, paiement, portefeuille, bourse) ou un historique pédagogique, le geste est refusé : ce cas attend
   la vraie fusion (K6, vague 2). « Supprimer ce compte » n'est pas le bon geste pour un double : il n'annule aucune
   facture et anonymise après 30 jours.
+  **Précisé le 29/11 à 15 h UTC après relecture :** une facture non financée du double pour un mois M n'est annulée
+  que si le profil gardé a une facture non annulée pour ce même mois (double facturation), ou si M est un mois à venir ;
+  sinon le geste est refusé (une vraie dette ne disparaît jamais). Le double est toujours un profil de rôle élève, jamais
+  un compte de la direction, un tuteur ou l'auteur du geste ; un paiement en cours sur lui bloque le geste. La remise
+  de fratrie n'est pas recalculée : l'aperçu le dit.
