@@ -123,7 +123,8 @@ void main() {
       'existantes tant que les lots ne les enregistrent pas', () {
     expect(cibleEleves, startsWith(Routes.adminPersonnesComptes));
     expect(cibleFamilles, startsWith(Routes.adminPersonnesComptes));
-    expect(cibleEquipe, Routes.adminPersonnesEquipe);
+    expect(cibleEquipe, Routes.adminPersonnesCandidatures);
+    expect(cibleEquipeDirection, Routes.adminPersonnesEquipe);
     final List<SousLien> liens = sousLiensAdmin()[AdminDomaine.elevesFamilles]!;
     expect(liens.map((SousLien l) => l.chemin), <String>[
       cibleEleves,

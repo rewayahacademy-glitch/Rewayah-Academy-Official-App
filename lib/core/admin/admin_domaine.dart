@@ -80,7 +80,10 @@ const String cibleEleves = '${Routes.adminPersonnesComptes}?vue=eleves';
 const String cibleFamilles = '${Routes.adminPersonnesComptes}?vue=familles';
 
 /// Voir [cibleEleves].
-const String cibleEquipe = Routes.adminPersonnesEquipe;
+const String cibleEquipe = Routes.adminPersonnesCandidatures;
+
+/// La page de l'equipe de la direction (missions, invitations d'associes).
+const String cibleEquipeDirection = Routes.adminPersonnesEquipe;
 
 /// Ce qu'un domaine porte pour se rendre dans la sidebar et le routeur.
 extension AdminDomaineX on AdminDomaine {
@@ -663,7 +666,7 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
       ),
     ],
     AdminDomaine.equipe: <SousLien>[
-      (libelle: t.ge.barre.equipeDirection, chemin: cibleEquipe),
+      (libelle: t.ge.barre.equipeDirection, chemin: cibleEquipeDirection),
       (
         libelle: t.admin.candidatures.titre,
         chemin: Routes.adminPersonnesCandidatures,

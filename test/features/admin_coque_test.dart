@@ -126,7 +126,7 @@ void main() {
     // NAV-SOUS-LIENS : Personnes ouvre le menu de ses pages. PERSONNES-UNE-
     // PAGE (e) : il n'y reste qu'Importer et Suppressions.
     await tester.tap(
-      _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.personnes.libelle)),
+      _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
     );
     await _stabiliser(tester);
     await tester.tap(find.text(t.admin.importInscriptions.onglet).last);
@@ -156,7 +156,7 @@ void main() {
     expect(find.byKey(AdminShell.tiroirKey), findsOneWidget);
 
     await tester.tap(
-      _dans(AdminShell.tiroirKey, find.text(AdminDomaine.personnes.libelle)),
+      _dans(AdminShell.tiroirKey, find.text(AdminDomaine.equipe.libelle)),
     );
     await _stabiliser(tester);
     expect(find.byKey(AdminShell.tiroirKey), findsNothing);
@@ -248,7 +248,7 @@ void main() {
     await tester.tap(
       _dans(
         AdminShell.barreLateraleKey,
-        find.text(AdminDomaine.personnes.libelle),
+        find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -286,7 +286,7 @@ void main() {
     await tester.tap(
       _dans(
         AdminShell.barreLateraleKey,
-        find.text(AdminDomaine.personnes.libelle),
+        find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -297,7 +297,7 @@ void main() {
     final NavigationDrawer tiroir = tester.widget<NavigationDrawer>(
       _dans(AdminShell.barreLateraleKey, find.byType(NavigationDrawer)),
     );
-    expect(tiroir.selectedIndex, domaines.indexOf(AdminDomaine.personnes));
+    expect(tiroir.selectedIndex, domaines.indexOf(AdminDomaine.equipe));
   });
 
   testWidgets('Accueil : la 2e ligne de dossier ouvre ce dossier-la', (
