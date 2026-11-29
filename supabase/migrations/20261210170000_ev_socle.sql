@@ -10,7 +10,7 @@
 --   * les colonnes, index et deux CHECK de public.evaluations (0 ligne en production le 29/11/2026) ;
 --   * les capacites : evaluation.{organiser,evaluer,publier} deviennent disponibles, evaluation.attester est ajoutee ;
 --   * 13 reglages app_config (ON CONFLICT DO NOTHING) ;
---   * cinq fonctions privees : ev_peut_evaluer, ev_ouvrir, ev_evaluateur_refus, ev_calculer_resultat,
+--   * six fonctions privees : ev_personne_evaluatrice, ev_peut_evaluer, ev_ouvrir, ev_evaluateur_refus, ev_calculer_resultat,
 --     ev_eleve_a_evaluer. AUCUN EXECUTE pour les roles de l'API, AUCUNE fonction publique : aucun geste n'existe
 --     encore (lots EV-S2 et suivants).
 -- Hors de ce fichier, volontairement : ev_inscription_refus (elle lit private.ge_eleves_base et
