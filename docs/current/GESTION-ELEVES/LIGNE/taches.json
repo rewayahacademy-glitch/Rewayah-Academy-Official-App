@@ -155,7 +155,7 @@
       "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
       "pr": 737,
-      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue)."
+      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue). | M4 bis appliqué (16e7c5d16d) : classe vide non réglée = possible avec réserve ; 44/44 ; parité : 4 divergences connues jusqu'à M4 bis de PLACEMENT."
     },
     {
       "id": "V1-S-EQUIPE",
@@ -186,7 +186,7 @@
       "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
       "pr": 730,
-      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages). | Fable : installer après corrections (faux positifs téléphone/années/versets, anglais « at … . », domaines .me/.co, pseudos ; écran ne rend pas le masque). NON INSTALLÉE. Correctif lancé (C1 ter, C1 quater : deux sens)."
+      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages). | Fable : installer après corrections (faux positifs téléphone/années/versets, anglais « at … . », domaines .me/.co, pseudos ; écran ne rend pas le masque). NON INSTALLÉE. Correctif lancé (C1 ter, C1 quater : deux sens). | Correctif #744 (2ff8838290) : 26 phrases normales intactes, 15 coordonnées masquées, deux sens, pastille « Coordonnées masquées » ; 165 OK. À installer après CI (migration 160000 corrigée sur place)."
     },
     {
       "id": "V1-REVUE-FABLE-COMPTES",
@@ -561,9 +561,9 @@
     {
       "id": "V1-MENAGE-INVENTAIRE",
       "titre": "Inventaire de toutes les pages en double ou en surcouche de la console (G3 bis)",
-      "statut": "en_cours",
+      "statut": "prouvee",
       "pr": null,
-      "preuve": null
+      "preuve": "rapports/V1-INVENTAIRE-SURCOUCHES.md (22b3b91a01) : ~62 écrans /admin, 2 pages mortes, 7 doublons actifs, 6 surcouches, 1 lien en double (Pilotage), 7 anciennes adresses. Pris en charge dans leurs PR : comptes (vues élèves/familles) par #736, apercu_compte et dossier par #742, equipe_page par #740. Reste pour V1-MENAGE après ces trois fusions : AdmissionsPage (builder mort, garder la redirection), lien Pilotage en double, personnes_page « listes d'avant », dossiers_page, traitement_page (→ /admin/inscriptions), reprises_page (→ Famille), cibles provisoires et domaine fantôme personnes. À trancher : /admin/operations/demandes."
     },
     {
       "id": "V2-VITRINE",
