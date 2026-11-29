@@ -49,4 +49,5 @@
     pas). Et la revue de la CI : `dart run tool/verifier_revue.dart --detail --regle=cartes-collees,bouton-recompose,libelle-ambigu,mot-interne,erreur-sans-action`
     (0 violation ; un message d’erreur nomme toujours une action, par exemple « Réessayez »). Et
     `test/core/reseau/etat_sans_donnees_test.dart` : un message d’erreur ne parle jamais de « connexion » ni de « hors
-    ligne » (le hors-ligne a son bandeau) ; écrire « … n’a pas pu être lu. Réessayez. »
+    ligne » (le hors-ligne a son bandeau) ; écrire « … n’a pas pu être lu. Réessayez. » Et `test/core/i18n/elision_test.dart` :
+    jamais « de » ou « que » devant un paramètre de nom ({nom}, {prenom}). Paramètres arabes cernés par U+2068 et U+2069.
