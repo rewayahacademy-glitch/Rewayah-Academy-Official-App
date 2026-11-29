@@ -28,6 +28,7 @@ import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_noms.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
@@ -547,6 +548,57 @@ void main() {
       expect(m.corrections.gestes, isEmpty);
     });
 
+    testWidgets('V1-GESTES-SUITE : la meme bourse chez le profil garde, la '
+        'bourse du double fermee se lit a l\'apercu', (tester) async {
+      final _Monte m = await _monter(
+        tester,
+        apercu: const ApercuCorrection(
+          effets: <String, Object?>{'boursesFermees': 1},
+        ),
+      );
+      await _ouvrirMenu(tester, 'e2');
+      await _toucher(tester, find.text(g.double.menu).last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleGarde('e1')));
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      expect(
+        find.text('Bourse du profil retiré fermée (le profil gardé a la même)'),
+        findsOneWidget,
+      );
+      expect(find.byKey(FeuilleCorrection.cleConfirmer), findsOneWidget);
+      expect(m.corrections.gestes, isEmpty);
+    });
+
+    testWidgets('V1-GESTES-SUITE : une bourse a reporter, la phrase dit quoi '
+        'faire, et pas de confirmation', (tester) async {
+      final _Monte m = await _monter(
+        tester,
+        apercu: const ApercuCorrection(
+          effets: <String, Object?>{'boursesFermees': 0},
+          blocage: BlocageCorrection(
+            code: 'bourse_a_reporter',
+            params: <String, Object?>{'bourses': 1},
+          ),
+        ),
+      );
+      await _ouvrirMenu(tester, 'e2');
+      await _toucher(tester, find.text(g.double.menu).last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleGarde('e1')));
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      final String phrase = phraseDuCode(
+        t,
+        'bourse_a_reporter',
+        const <String, Object?>{'bourses': 1},
+      );
+      expect(
+        phrase,
+        contains('Reportez d\'abord la bourse sur le profil gardé'),
+      );
+      expect(find.text(phrase), findsOneWidget);
+      expect(find.text(t.ge.comptes.etapes.boursesFermees), findsNothing);
+      expect(find.byKey(FeuilleCorrection.cleConfirmer), findsNothing);
+      expect(m.corrections.gestes, isEmpty);
+    });
+
     testWidgets('une vraie dette d\'un mois passe : le mois, et pas de '
         'confirmation', (tester) async {
       final _Monte m = await _monter(
@@ -750,6 +802,46 @@ void main() {
         await _toucher(tester, find.byKey(FeuilleCorrection.cleGarde('e1')));
         await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
         await prendre(tester, 'feuille_apercu_$nom');
+      });
+    }
+  });
+
+  group('captures R3 V1-GESTES-SUITE', skip: dossierCapture == null, () {
+    Future<void> prendre(WidgetTester tester, String nom) async {
+      // ignore: avoid_print
+      print('PNG ${await capturerVue(tester, 'v1_gestes_suite_$nom')}');
+    }
+
+    for (final (String nom, ApercuCorrection apercu)
+        in <(String, ApercuCorrection)>[
+          (
+            'bourse_fermee_390',
+            const ApercuCorrection(
+              effets: <String, Object?>{
+                'classesQuittees': 1,
+                'boursesFermees': 1,
+                'seancesConservees': 1,
+              },
+            ),
+          ),
+          (
+            'bourse_a_reporter_390',
+            const ApercuCorrection(
+              effets: <String, Object?>{'boursesFermees': 0},
+              blocage: BlocageCorrection(
+                code: 'bourse_a_reporter',
+                params: <String, Object?>{'bourses': 1},
+              ),
+            ),
+          ),
+        ]) {
+      testWidgets('profil en double, $nom', (tester) async {
+        await _monter(tester, largeur: 390, hauteur: 2000, apercu: apercu);
+        await _ouvrirMenu(tester, 'e2');
+        await _toucher(tester, find.text(t.ge.comptes.gestes.double.menu).last);
+        await _toucher(tester, find.byKey(FeuilleCorrection.cleGarde('e1')));
+        await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+        await prendre(tester, 'feuille_$nom');
       });
     }
   });

@@ -13,6 +13,10 @@
 // telephone etiree) ; la page defile en entier, une seule barre de
 // defilement. Etats : chargement, contenu, vide (sections sans donnee),
 // erreur, hors ligne, introuvable.
+//
+// V1-GESTES-SUITE (29/11/2026) : tant que la fiche n'est pas lue, ou si elle est
+// introuvable, la page s'appelle « Dossier de l'eleve » (jamais « Identite ») ;
+// l'etat introuvable ramene a la page Eleves (la page Personnes s'en va).
 library;
 
 import 'package:flutter/material.dart';
@@ -103,7 +107,7 @@ class FicheEleveDirectionPage extends ConsumerWidget {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final FicheEleveDirection? fiche = lecture.value;
     final String titre = fiche == null
-        ? t.admin.ficheEleve.identite.titre
+        ? t.admin.ficheEleve.titre
         : (fiche.libelle.isEmpty ? isolerSens(fiche.matricule) : fiche.libelle);
 
     final Widget corps = sansDonneesHorsLigne(lecture, horsLigne: horsLigne)
@@ -122,7 +126,7 @@ class FicheEleveDirectionPage extends ConsumerWidget {
                     titre: t.admin.ficheEleve.introuvable.titre,
                     phrase: t.admin.ficheEleve.introuvable.phrase,
                     libelleAction: t.admin.ficheEleve.introuvable.retour,
-                    onAction: () => _retour(context),
+                    onAction: () => context.go(RoutesGestionEleves.eleves),
                   )
                 : _Corps(fiche: f),
           );

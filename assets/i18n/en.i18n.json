@@ -7123,10 +7123,11 @@
     },
     "ficheEleve": {
       "fil": "People",
+      "titre": "Student file",
       "introuvable": {
         "titre": "This record can't be found",
         "phrase": "No student has this identifier, or the person was removed. Go back to the list to look for them.",
-        "retour": "Back to People"
+        "retour": "Back to students"
       },
       "sansDonnees": "This student's record could not be loaded",
       "ouvrir": "Open the record",
@@ -19446,7 +19447,8 @@
       "double_titulaire": "The family's account holder is never removed as a duplicate profile: choose the other profile.",
       "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
       "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
-      "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again."
+      "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.",
+      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again."
     },
     "barre": {
       "aDecider": "To decide",
@@ -20058,6 +20060,7 @@
         "langueManque": "Choose the course language, then continue.",
         "gardeManque": "Choose the profile to keep, then continue.",
         "factureSansEquivalent": "{mois} invoice: it exists only on this profile",
+        "boursesFermees": "Grant of the removed profile closed (the kept profile has the same one)",
         "rangARevoir": "The sibling discount of the kept profile is still to be reviewed for {mois}.",
         "seancesHorsClasse": "Places in upcoming sessions outside a class, left untouched: {n}",
         "pausesNonRetablies": "Cancelled pauses that do not come back: {n}",

@@ -9,6 +9,10 @@
 // retires comme doubles se lisent sous l'arbre, avec « Retablir le profil
 // retire ». Une seule feuille pour tous ces gestes (`FeuilleCorrection`).
 //
+// V1-GESTES-SUITE (29/11/2026) : apres un geste qui retire le profil d'eleve,
+// fait depuis le dossier de l'eleve, l'ecran arrive ici ; la page dit la phrase
+// de confirmation laissee par le geste (`retourGesteProvider`) et se relit.
+//
 // Rien n'est calcule ici : le serveur rend l'etat, l'arbre et le journal. Les
 // contacts arrivent vides pour une personne qui n'a pas le droit de les voir ;
 // la page le dit au lieu de les inventer.
@@ -25,6 +29,7 @@ import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/port_corrections_comptes.dart';
 import '../../core/gestion_eleves/port_noms.dart';
+import '../../core/gestion_eleves/retour_geste.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -105,6 +110,28 @@ class _FamillePageState extends ConsumerState<FamillePage> {
   bool _suppressionEnCours = false;
   BilanSuppression? _bilan;
 
+  @override
+  void initState() {
+    super.initState();
+    // Une phrase laissee par un geste fait ailleurs (le dossier d'un eleve
+    // dont le profil vient d'etre retire) : dite ici, une fois.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (Duration _) => _prendreRetour(),
+    );
+  }
+
+  /// Prend la phrase de confirmation qui attend cette page : la page la dit
+  /// et relit la famille (l'arbre et le journal ont change).
+  void _prendreRetour() {
+    if (!mounted) return;
+    final String? phrase = ref
+        .read(retourGesteProvider.notifier)
+        .prendre(RoutesGestionEleves.famillePour(widget.foyerId));
+    if (phrase == null) return;
+    ref.invalidate(familleProvider(widget.foyerId));
+    setState(() => _retour = phrase);
+  }
+
   void _retourListe() {
     if (context.canPop()) {
       context.pop();
@@ -184,6 +211,18 @@ class _FamillePageState extends ConsumerState<FamillePage> {
 
   @override
   Widget build(BuildContext context) {
+    // La page deja ouverte sous le dossier (le meme ecran garde) : la phrase
+    // arrive pendant qu'elle vit.
+    ref.listen<RetourGeste?>(retourGesteProvider, (
+      RetourGeste? _,
+      RetourGeste? r,
+    ) {
+      if (r != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (Duration _) => _prendreRetour(),
+        );
+      }
+    });
     final AsyncValue<Famille?> lue = ref.watch(familleProvider(widget.foyerId));
     final Famille? famille = lue.value;
     final bool corriger = peutCorriger(ref);
@@ -302,9 +341,11 @@ class _FamillePageState extends ConsumerState<FamillePage> {
         ],
       ],
     );
+    // Le retour d'un geste (courriel copie, message envoye, correction faite
+    // depuis le dossier d'un eleve) : en tete de ce qu'on voit en arrivant.
+    final Widget retour = LocalFeedback(message: _retour);
     final Widget fiches = PileCartes(
       children: <Widget>[
-        LocalFeedback(message: _retour),
         if (_bilan case final BilanSuppression bilan)
           VueBilanSuppression(
             bilan: bilan,
@@ -447,14 +488,21 @@ class _FamillePageState extends ConsumerState<FamillePage> {
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints c) {
         if (c.maxWidth < _largeurDeuxColonnes) {
-          return PileCartes(children: <Widget>[arbre, fiches]);
+          return PileCartes(
+            children: <Widget>[if (_retour != null) retour, arbre, fiches],
+          );
         }
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Expanded(child: arbre),
             Ecart.hXl,
-            SizedBox(width: AppPage.largeurVolet, child: fiches),
+            SizedBox(
+              width: AppPage.largeurVolet,
+              child: PileCartes(
+                children: <Widget>[if (_retour != null) retour, fiches],
+              ),
+            ),
           ],
         );
       },
