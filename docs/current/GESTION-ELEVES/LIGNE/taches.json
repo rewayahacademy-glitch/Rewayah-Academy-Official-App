@@ -337,10 +337,10 @@
         "V1-E-ELEVES-FAMILLES-B",
         "V1-E-EQUIPE"
       ],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": null,
       "pr": 753,
-      "preuve": null,
+      "preuve": " Fusionnée le 29/11 (c8c980fc60) après CI complète verte (11 travaux, suite Flutter entière en 6 lots) : personnes_page et ses filtres supprimés (/admin/personnes redirige vers /admin/equipe), admissions_page et traitement_page supprimées, sous-navigation des cinq domaines en portrait (dont l'Équipe de la direction), « Demandes des familles » sous Classes, détecteur de pages mortes (plafond 0). Reste : preuve du directeur sur téléphone en portrait.",
       "detecteur": "tool/verifier_pages.dart (zone tool/, lancé par la CI comme verifier_branchement) : chaque route /admin du routeur est soit atteinte par un lien de la barre, d'un écran ou d'un dossier, soit une redirection déclarée ; une route sans lien ni redirection fait échouer la vérification. Liste de tolérance qui ne fait que rétrécir. Décidé par le pilote le 29/11 à 4 h 15 UTC (le directeur : « as-tu pris des mesures ? » ; réponse : aucun outil ne détectait une page morte)."
     },
     {
