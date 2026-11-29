@@ -18,8 +18,11 @@
 --      capacite ; factures (K11 precise) : mois passe sans facture du garde refuse (facture_sans_equivalent), annule
 --      des que le garde y est facture, mois a venir annule seul, remise de fratrie a revoir ; rejeu ; deja_fait avec un
 --      autre profil garde ; inverse (factures et pauses restent annulees) ; lire_famille doublesRetires.
+--   3 bis. V1-DOUBLE-VERROUS (20261210198200) : l'ordre des verrous du geste lu dans son code (verrou consultatif du
+--      foyer, commandes en cours, facturation, puis lignes du foyer et des profils ; preuve a deux sessions dans
+--      concurrence_ge_double_verrous.sh) ; rangARevoir et rangARevoirProfils avec trois enfants et deux mois.
 --   4. Rien n'est supprime : les comptes de lignes des tables touchees ne baissent jamais.
--- Rejoue sur une base neuve, apres stub_auth.sql, toutes les migrations et les deux migrations du lot. Tout est annule a
+-- Rejoue sur une base neuve, apres stub_auth.sql, toutes les migrations et les migrations du lot. Tout est annule a
 -- la fin. Un echec leve 'GE-FAMILLE ROUGE : ...'. Donnees de test seulement, aucun nom reel.
 BEGIN;
 
@@ -702,6 +705,96 @@ BEGIN
     'double C : double facturation annulee, mois a venir annule ; la facture du garde et son rang intacts (rien recalcule)');
 END
 $factures$;
+
+-- ---------------------------------------------------------------------------
+-- 3 bis. V1-DOUBLE-VERROUS (20261210198200) : ordre des verrous, rang de fratrie a revoir sur toute la famille
+-- ---------------------------------------------------------------------------
+-- L'ordre des verrous du geste, lu dans son code : le verrou consultatif du foyer, les commandes de recharge en cours
+-- (FOR UPDATE), la facturation des mois, puis seulement private.ge_verrouiller (les lignes du foyer et des profils).
+-- La preuve avec deux sessions reelles (webhook, facturation, placement, autre commande de la famille) est dans
+-- supabase/tests/concurrence_ge_double_verrous.sh : une seule session ne peut pas attendre une autre.
+DO $verrous$
+DECLARE
+  v_src text := (SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.retirer_profil_double(uuid,uuid,text,uuid)'::regprocedure);
+  v_adv integer := strpos(v_src, 'hashtextextended(''ge:foyer:'' || v_foyer::text, 0)');
+  v_cmd integer := strpos(v_src, 'FROM public.commandes_recharge c');
+  v_fac integer := strpos(v_src, '''facturation:'' || v_foyer::text');
+  v_gev integer := strpos(v_src, 'private.ge_verrouiller(');
+BEGIN
+  PERFORM pg_temp.vrai(0 < v_adv AND v_adv < v_cmd AND v_cmd < v_fac AND v_fac < v_gev,
+    'double : verrou consultatif du foyer, puis commandes en cours, puis facturation, puis lignes du foyer et des profils');
+  PERFORM pg_temp.vrai(strpos(v_src, 'FOR UPDATE OF c') > 0 AND strpos(v_src, 'c.household_id = v_foyer') > 0
+    AND strpos(v_src, 'a.profile_id IN (p_double, p_garde)') > 0,
+    'double : les commandes verrouillees sont celles en cours de la famille, du double et du garde');
+  PERFORM pg_temp.vrai(strpos(v_src, '''etat'', ''etat_change''') > 0
+    AND strpos(v_src, 'une commande qui change d''etat attend la fin du geste, et inversement') = 0,
+    'double : l''etat relu apres les verrous (refus etat_change), l''ancien commentaire faux est retire');
+END
+$verrous$;
+
+-- Famille E : le double (rang 2 le mois courant, rang 1 le mois suivant), le profil garde (rang 3 le mois courant, pas
+-- facture le mois suivant), un troisieme enfant (rang 4 le mois courant, rang 2 le mois suivant), un enfant de rang 1
+-- (non concerne) et une facture annulee de rang 5 (non concernee). Avant 20261210198200, seul le mois courant et
+-- seulement le garde etaient signales ; le troisieme enfant perd lui aussi un rang les deux mois.
+DO $rang_famille$
+DECLARE
+  v_r jsonb;
+  v_m0 date := private.fac_mois_courant();
+  v_m1 date := (private.fac_mois_courant() + interval '1 month')::date;
+  v_attendu jsonb;
+BEGIN
+  INSERT INTO auth.users (id, email) SELECT pg_temp.p(n), 'ge-famille-' || n || '@example.test'
+    FROM unnest(ARRAY[81, 82, 83, 84, 85, 86]) AS n;
+  INSERT INTO public.households (id, timezone, usage_inscription) VALUES (pg_temp.f('0e'), 'Europe/Paris', 'famille');
+  INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender, created_at) VALUES
+    (pg_temp.p(81), 'GEFA00000081', 'guardian', pg_temp.f('0e'), 'Nadia', 'Teste', 'active', 'female', now() - interval '9 days'),
+    (pg_temp.p(82), 'GEFA00000082', 'student', pg_temp.f('0e'), 'Omar', 'Teste', 'active', 'male', now() - interval '8 days'),
+    (pg_temp.p(83), 'GEFA00000083', 'student', pg_temp.f('0e'), 'Rayan', 'Teste', 'active', 'male', now() - interval '7 days'),
+    (pg_temp.p(84), 'GEFA00000084', 'student', pg_temp.f('0e'), 'Rayan', 'Teste', 'active', 'male', now() - interval '6 days'),
+    (pg_temp.p(85), 'GEFA00000085', 'student', pg_temp.f('0e'), 'Salma', 'Teste', 'active', 'female', now() - interval '5 days'),
+    (pg_temp.p(86), 'GEFA00000086', 'student', pg_temp.f('0e'), 'Yasmine', 'Teste', 'active', 'female', now() - interval '4 days');
+  UPDATE public.households SET primary_guardian_id = pg_temp.p(81) WHERE id = pg_temp.f('0e');
+  INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, camera_policy)
+  SELECT pg_temp.p(n), 'minor', 'child', 'forbidden' FROM unnest(ARRAY[82, 83, 84, 85, 86]) AS n;
+  INSERT INTO public.factures_mensuelles (id, profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut, annulee_le)
+  VALUES
+    ('fa0000f1-0000-4000-8000-0000000000e1', pg_temp.p(82), pg_temp.f('0e'), v_m0, 'v2.2.0', 'USD', 1, '[]'::jsonb, 5500, 'a_financer', NULL),
+    ('fa0000f1-0000-4000-8000-0000000000e2', pg_temp.p(83), pg_temp.f('0e'), v_m0, 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'a_financer', NULL),
+    ('fa0000f1-0000-4000-8000-0000000000e3', pg_temp.p(84), pg_temp.f('0e'), v_m0, 'v2.2.0', 'USD', 3, '[]'::jsonb, 4620, 'a_financer', NULL),
+    ('fa0000f1-0000-4000-8000-0000000000e4', pg_temp.p(85), pg_temp.f('0e'), v_m0, 'v2.2.0', 'USD', 4, '[]'::jsonb, 4620, 'a_financer', NULL),
+    ('fa0000f1-0000-4000-8000-0000000000e5', pg_temp.p(86), pg_temp.f('0e'), v_m0, 'v2.2.0', 'USD', 5, '[]'::jsonb, 4620, 'annulee', now()),
+    ('fa0000f1-0000-4000-8000-0000000000e6', pg_temp.p(83), pg_temp.f('0e'), v_m1, 'v2.2.0', 'USD', 1, '[]'::jsonb, 5500, 'a_financer', NULL),
+    ('fa0000f1-0000-4000-8000-0000000000e7', pg_temp.p(85), pg_temp.f('0e'), v_m1, 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'a_financer', NULL),
+    -- Une autre famille, le mois suivant, de rang plus grand : jamais comptee.
+    ('fa0000f1-0000-4000-8000-0000000000e8', pg_temp.p(52), pg_temp.f('0b'), v_m1, 'v2.2.0', 'USD', 9, '[]'::jsonb, 4620, 'a_financer', NULL);
+
+  v_attendu := jsonb_build_array(
+    jsonb_build_object('mois', v_m0, 'profils', jsonb_build_array(pg_temp.p(84), pg_temp.p(85))),
+    jsonb_build_object('mois', v_m1, 'profils', jsonb_build_array(pg_temp.p(85))));
+  PERFORM pg_temp.moi(pg_temp.p(1), 'admin');
+  v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(83), jsonb_build_object('garde', pg_temp.p(84)));
+  PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean
+    AND v_r #> '{effets,rangARevoir}' = jsonb_build_array(v_m0, v_m1)
+    AND v_r #> '{effets,rangARevoirProfils}' = v_attendu,
+    'apercu du double : rang a revoir les deux mois, pour le garde et le troisieme enfant (pas l''enfant de rang 1, ni '
+    || 'la facture annulee, ni une autre famille)');
+  v_r := public.retirer_profil_double(pg_temp.p(83), pg_temp.p(84), 'Meme enfant inscrit deux fois', gen_random_uuid());
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,facturesAnnulees}')::int = 2
+    AND v_r #> '{donnees,rangARevoir}' = jsonb_build_array(v_m0, v_m1)
+    AND v_r #> '{donnees,rangARevoirProfils}' = v_attendu,
+    'double E : la reponse dit les mois et, pour chaque mois, les profils dont la remise reste a revoir');
+  PERFORM pg_temp.vrai(
+    (SELECT array_agg(rang_familial ORDER BY id) FROM public.factures_mensuelles
+      WHERE id IN ('fa0000f1-0000-4000-8000-0000000000e1', 'fa0000f1-0000-4000-8000-0000000000e3',
+                   'fa0000f1-0000-4000-8000-0000000000e4', 'fa0000f1-0000-4000-8000-0000000000e7')) = ARRAY[1, 3, 4, 2]
+    AND (SELECT bool_and(statut = 'a_financer') FROM public.factures_mensuelles
+          WHERE id IN ('fa0000f1-0000-4000-8000-0000000000e1', 'fa0000f1-0000-4000-8000-0000000000e3',
+                       'fa0000f1-0000-4000-8000-0000000000e4', 'fa0000f1-0000-4000-8000-0000000000e7'))
+    AND (SELECT bool_and(statut = 'annulee' AND motif_annulation = 'profil_double') FROM public.factures_mensuelles
+          WHERE id IN ('fa0000f1-0000-4000-8000-0000000000e2', 'fa0000f1-0000-4000-8000-0000000000e6')),
+    'double E : rien n''est recalcule, les factures et les rangs des autres enfants sont intacts');
+END
+$rang_famille$;
 
 -- ---------------------------------------------------------------------------
 -- 4. Rien n'est supprime
