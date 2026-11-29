@@ -18744,6 +18744,9 @@
     "absent": "Aucun numéro WhatsApp donné."
   },
   "ge": {
+    "codes": {
+      "autre": "Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer."
+    },
     "eleves": {
       "titre": "Élèves",
       "vues": "Vues de la liste des élèves",

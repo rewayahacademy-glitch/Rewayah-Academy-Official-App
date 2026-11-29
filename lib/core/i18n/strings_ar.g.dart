@@ -2698,6 +2698,7 @@ class _Traductions$ge$ar extends Traductions$ge$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$codes$ar codes = _Traductions$ge$codes$ar._(_root);
 	@override late final _Traductions$ge$eleves$ar eleves = _Traductions$ge$eleves$ar._(_root);
 	@override late final _Traductions$ge$familles$ar familles = _Traductions$ge$familles$ar._(_root);
 	@override late final _Traductions$ge$personnes$ar personnes = _Traductions$ge$personnes$ar._(_root);
@@ -14607,6 +14608,16 @@ class _Traductions$onboarding$fin$ar extends Traductions$onboarding$fin$fr {
 	@override String get trois => '3. لا يبقى إلا أيامك وأوقاتك. كل ما عدا ذلك مسجّل.';
 	@override String get fratrie => 'لكل طفل فصله الخاص ومعلّمه الخاص: إن غاب معلّم، يكمل الآخرون، ويكفي جهاز لوحي واحد بالتناوب.';
 	@override String get suivre => 'تابع طلبي';
+}
+
+// Path: ge.codes
+class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
+	_Traductions$ge$codes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get autre => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.';
 }
 
 // Path: ge.eleves
@@ -46997,6 +47008,7 @@ extension on TraductionsAr {
 			'whatsapp.ouvrir' => 'فتح واتساب',
 			'whatsapp.illisible' => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.',
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
+			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			'ge.eleves.titre' => 'الطلاب',
 			'ge.eleves.vues' => 'عروض قائمة الطلاب',
 			'ge.eleves.vue.tous' => 'الكل',

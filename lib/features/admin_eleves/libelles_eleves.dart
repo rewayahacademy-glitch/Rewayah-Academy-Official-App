@@ -22,6 +22,7 @@ String libellePhase(PhaseEleve p) => switch (p) {
   PhaseEleve.enPause => t.ge.eleves.phase.enPause,
   PhaseEleve.suspendu => t.ge.eleves.phase.suspendu,
   PhaseEleve.parti => t.ge.eleves.phase.parti,
+  PhaseEleve.inconnue => t.ge.eleves.signal.inconnu,
 };
 
 /// Le ton d'une phase.
@@ -30,7 +31,7 @@ TonEtat tonPhase(PhaseEleve p) => switch (p) {
   PhaseEleve.enClasse => TonEtat.succes,
   PhaseEleve.enPause => TonEtat.neutre,
   PhaseEleve.suspendu => TonEtat.alerte,
-  PhaseEleve.parti => TonEtat.neutre,
+  PhaseEleve.parti || PhaseEleve.inconnue => TonEtat.neutre,
 };
 
 /// Le mot d'un signal.
@@ -41,7 +42,7 @@ String libelleSignal(SignalEleve s) => switch (s) {
   SignalEleve.signalementOuvert => t.ge.eleves.signal.signalementOuvert,
   SignalEleve.demandeFamille => t.ge.eleves.signal.demandeFamille,
   SignalEleve.departPrevu => t.ge.eleves.signal.departPrevu,
-  SignalEleve.inconnu => t.ge.eleves.signal.inconnu,
+  _ => t.ge.eleves.signal.inconnu,
 };
 
 /// Le ton d'un signal : jamais le vert (un signal demande un regard).
@@ -60,6 +61,7 @@ String libelleEtatFamille(EtatFamille e) => switch (e) {
   EtatFamille.refusee => t.ge.familles.etat.refusee,
   EtatFamille.inscriptionInterrompue =>
     t.ge.familles.etat.inscriptionInterrompue,
+  EtatFamille.inconnu => t.ge.eleves.signal.inconnu,
 };
 
 /// Le ton de l'etat d'une famille.
@@ -67,7 +69,9 @@ TonEtat tonEtatFamille(EtatFamille e) => switch (e) {
   EtatFamille.active => TonEtat.succes,
   EtatFamille.activeSignal || EtatFamille.aCompleter => TonEtat.avertissement,
   EtatFamille.demandeEnvoyee => TonEtat.accent,
-  EtatFamille.partie || EtatFamille.refusee => TonEtat.neutre,
+  EtatFamille.partie ||
+  EtatFamille.refusee ||
+  EtatFamille.inconnu => TonEtat.neutre,
   EtatFamille.inscriptionInterrompue => TonEtat.avertissement,
 };
 

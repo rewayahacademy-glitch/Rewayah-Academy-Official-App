@@ -49,8 +49,7 @@ import '../../features/admin_demandes/demandes_page.dart'
     deferred as d_demandes_page;
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
-import '../../features/admin_eleves/eleves_page.dart'
-    deferred as d_eleves_page;
+import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
 import '../../features/admin_enseignants/enseignants_page.dart'
     deferred as d_enseignants_page;
 import '../../features/admin_equipe/equipe_page.dart' deferred as d_equipe_page;
@@ -315,6 +314,7 @@ import '../domain/enums.dart';
 import '../dossier/resignature_contrat.dart';
 import '../finance/montant.dart';
 import '../fraicheur/relecture_page.dart';
+import '../gestion_eleves/capacites_direction.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../import_inscriptions/accueil_inscrits.dart';
@@ -2443,13 +2443,15 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: RoutesGestionEleves.eleve,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_fiche_eleve_direction_page',
-            charger: d_fiche_eleve_direction_page.loadLibrary,
-            construire: () =>
-                d_fiche_eleve_direction_page.FicheEleveDirectionPage(
-                  eleveId: etat.pathParameters['eleveId'] ?? '',
-                ),
+          child: _GardeElevesVoir(
+            child: PageDifferee(
+              cle: 'd_fiche_eleve_direction_page',
+              charger: d_fiche_eleve_direction_page.loadLibrary,
+              construire: () =>
+                  d_fiche_eleve_direction_page.FicheEleveDirectionPage(
+                    eleveId: etat.pathParameters['eleveId'] ?? '',
+                  ),
+            ),
           ),
         ),
       ),
@@ -2458,12 +2460,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: RoutesGestionEleves.eleves,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_eleves_page',
-            charger: d_eleves_page.loadLibrary,
-            construire: () => d_eleves_page.ElevesPage(
-              vueInitiale: d_eleves_page.ElevesPage.vueDeAdresse(
-                etat.uri.queryParameters['vue'],
+          child: _GardeElevesVoir(
+            child: PageDifferee(
+              cle: 'd_eleves_page',
+              charger: d_eleves_page.loadLibrary,
+              construire: () => d_eleves_page.ElevesPage(
+                vueInitiale: d_eleves_page.ElevesPage.vueDeAdresse(
+                  etat.uri.queryParameters['vue'],
+                ),
               ),
             ),
           ),
@@ -2474,10 +2478,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: RoutesGestionEleves.familles,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_familles_page',
-            charger: d_familles_page.loadLibrary,
-            construire: () => d_familles_page.FamillesPage(),
+          child: _GardeElevesVoir(
+            child: PageDifferee(
+              cle: 'd_familles_page',
+              charger: d_familles_page.loadLibrary,
+              construire: () => d_familles_page.FamillesPage(),
+            ),
           ),
         ),
       ),
@@ -2485,11 +2491,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: RoutesGestionEleves.famille,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_famille_page',
-            charger: d_famille_page.loadLibrary,
-            construire: () => d_famille_page.FamillePage(
-              foyerId: etat.pathParameters['foyerId'] ?? '',
+          child: _GardeElevesVoir(
+            child: PageDifferee(
+              cle: 'd_famille_page',
+              charger: d_famille_page.loadLibrary,
+              construire: () => d_famille_page.FamillePage(
+                foyerId: etat.pathParameters['foyerId'] ?? '',
+              ),
             ),
           ),
         ),
@@ -4243,4 +4251,31 @@ class _CompteSelonMode extends ConsumerWidget {
           ref.watch(sessionProvider).peutDemanderPresentationStandard
       ? const MonEspaceAccessibiliteBranche()
       : const ComptePage();
+}
+
+/// Ce qui s'ouvre pour les personnes qui peuvent voir les eleves : sans la
+/// capacite `eleves.voir` (lue du serveur), retour a `/admin` (CONTRAT-V1
+/// §4.4). Tant que la capacite n'est pas lue, la page se montre : le serveur
+/// refuse de toute facon ce que la personne n'a pas le droit de lire.
+class _GardeElevesVoir extends ConsumerWidget {
+  const _GardeElevesVoir({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<CapacitesDirection> capacites = ref.watch(
+      capacitesDirectionProvider,
+    );
+    if (capacites.hasValue &&
+        !capacites.requireValue.a(CapaciteDirection.elevesVoir)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          GoRouter.of(context).go(Routes.admin);
+        }
+      });
+      return const SizedBox.shrink();
+    }
+    return child;
+  }
 }

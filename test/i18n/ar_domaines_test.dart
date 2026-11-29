@@ -145,6 +145,9 @@ const Map<String, int> _domaines = <String, int>{
   // CORRIGER-SOURATE-DIRECTION (12/11/2026) : les sourates retirables d'une
   // Classe.
   'souratesRetirables': 7,
+  // GESTION-ELEVES (29/11/2026) : pages Eleves, Familles, Famille (ge.eleves,
+  // ge.familles, ge.personnes), traduites en arabe.
+  'ge': 100,
   // SUIVI-ATTENTE (12/11/2026) : le suivi de l'attente de la classe.
   'suiviAttente': 100,
   // PARCOURS-BOUT-EN-BOUT (22/11/2026) : la frise de l'inscription et

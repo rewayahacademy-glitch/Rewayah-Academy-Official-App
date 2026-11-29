@@ -57,22 +57,39 @@ class FauxEleves implements PortEleves {
   }) async {
     appels.add((vue, recherche));
     await retenue?.future;
-    if (erreurLecture != null) Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    if (erreurLecture != null) {
+      Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    }
     final String q = (recherche ?? '').toLowerCase();
     final List<LigneEleve> l = eleves
         .where((e) => _dans(vue, e))
-        .where((e) => q.length < 2 || '${e.prenom} ${e.nom} ${e.matricule}'.toLowerCase().contains(q))
+        .where(
+          (e) =>
+              q.length < 2 ||
+              '${e.prenom} ${e.nom} ${e.matricule}'.toLowerCase().contains(q),
+        )
         .toList();
     if (tri == TriEleves.famille) {
-      l.sort((a, b) => '${a.famille?.nom}${a.famille?.id}${a.nom}'.compareTo('${b.famille?.nom}${b.famille?.id}${b.nom}'));
+      l.sort(
+        (a, b) => '${a.famille?.nom}${a.famille?.id}${a.nom}'.compareTo(
+          '${b.famille?.nom}${b.famille?.id}${b.nom}',
+        ),
+      );
     }
-    return PageCurseur<LigneEleve>(lignes: l, total: l.length, taille: taille);
+    return PageCurseur<LigneEleve>(
+      lignes: l,
+      total: l.length,
+      suivant: null,
+      taille: taille,
+    );
   }
 
   @override
   Future<DossierEleve?> dossier(String eleveId) async {
     await retenue?.future;
-    if (erreurLecture != null) Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    if (erreurLecture != null) {
+      Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    }
     return dossiers[eleveId];
   }
 
@@ -83,9 +100,17 @@ class FauxEleves implements PortEleves {
     String? curseur,
   }) async {
     await retenue?.future;
-    if (erreurLecture != null) Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
-    final List<LigneJournal> l = dossiers[id]?.journal ?? const <LigneJournal>[];
-    return PageCurseur<LigneJournal>(lignes: l, total: l.length);
+    if (erreurLecture != null) {
+      Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    }
+    final List<LigneJournal> l =
+        dossiers[id]?.journal ?? const <LigneJournal>[];
+    return PageCurseur<LigneJournal>(
+      lignes: l,
+      total: l.length,
+      suivant: null,
+      taille: 50,
+    );
   }
 }
 
@@ -120,18 +145,27 @@ class FauxFamilles implements PortFamilles {
     int taille = 50,
   }) async {
     await retenue?.future;
-    if (erreurLecture != null) Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    if (erreurLecture != null) {
+      Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    }
     final String q = (recherche ?? '').toLowerCase();
     final List<LigneFamille> l = familles
         .where((f) => q.length < 2 || f.nom.toLowerCase().contains(q))
         .toList();
-    return PageCurseur<LigneFamille>(lignes: l, total: l.length, taille: taille);
+    return PageCurseur<LigneFamille>(
+      lignes: l,
+      total: l.length,
+      suivant: null,
+      taille: taille,
+    );
   }
 
   @override
   Future<Famille?> lire(String foyerId) async {
     await retenue?.future;
-    if (erreurLecture != null) Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    if (erreurLecture != null) {
+      Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
+    }
     return arbres[foyerId];
   }
 }
@@ -165,7 +199,9 @@ class FauxCorrectionsComptes implements PortCorrectionsComptes {
 
   Future<ReponseGeste> _g(String nom, Map<String, Object?> p) async {
     gestes.add((nom: nom, params: p));
-    if (erreurGeste != null) Error.throwWithStackTrace(erreurGeste!, StackTrace.current);
+    if (erreurGeste != null) {
+      Error.throwWithStackTrace(erreurGeste!, StackTrace.current);
+    }
     if (codeRefus != null) throw GesteRefuse(codeRefus!);
     return const ReponseGeste(ok: true, code: 'fait');
   }
@@ -178,30 +214,105 @@ class FauxCorrectionsComptes implements PortCorrectionsComptes {
   ) async => apercuRendu;
 
   @override
-  Future<ReponseGeste> changerEleveEnTuteur(String profil, {required String motif, required String cle}) =>
-      _g('changer_eleve_en_tuteur', <String, Object?>{'profil': profil, 'motif': motif, 'cle': cle});
+  Future<ReponseGeste> changerEleveEnTuteur(
+    String profil, {
+    required String motif,
+    required String cle,
+  }) => _g('changer_eleve_en_tuteur', <String, Object?>{
+    'profil': profil,
+    'motif': motif,
+    'cle': cle,
+  });
 
   @override
-  Future<ReponseGeste> retirerProfilEleve(String profil, {required String motif, required String cle}) =>
-      _g('retirer_profil_eleve', <String, Object?>{'profil': profil, 'motif': motif, 'cle': cle});
+  Future<ReponseGeste> retirerProfilEleve(
+    String profil, {
+    required String motif,
+    required String cle,
+  }) => _g('retirer_profil_eleve', <String, Object?>{
+    'profil': profil,
+    'motif': motif,
+    'cle': cle,
+  });
 
   @override
-  Future<ReponseGeste> retablirProfilEleve(String profil, {required String motif, required String cle}) =>
-      _g('retablir_profil_eleve', <String, Object?>{'profil': profil, 'motif': motif, 'cle': cle});
+  Future<ReponseGeste> retablirProfilEleve(
+    String profil, {
+    required String motif,
+    required String cle,
+  }) => _g('retablir_profil_eleve', <String, Object?>{
+    'profil': profil,
+    'motif': motif,
+    'cle': cle,
+  });
 
   @override
-  Future<ReponseGeste> corrigerIdentite(String profil, {String? prenom, String? nom, String? genre, int? anneeNaissance, required String motif, required String cle}) =>
-      _g('corriger_identite', <String, Object?>{'profil': profil, 'prenom': prenom, 'nom': nom, 'genre': genre, 'anneeNaissance': anneeNaissance, 'motif': motif, 'cle': cle});
+  Future<ReponseGeste> corrigerIdentite(
+    String profil, {
+    String? prenom,
+    String? nom,
+    String? genre,
+    int? anneeNaissance,
+    required String motif,
+    required String cle,
+  }) => _g('corriger_identite', <String, Object?>{
+    'profil': profil,
+    'prenom': prenom,
+    'nom': nom,
+    'genre': genre,
+    'anneeNaissance': anneeNaissance,
+    'motif': motif,
+    'cle': cle,
+  });
 
   @override
-  Future<ReponseGeste> ajouterEnfant(String foyer, {required String prenom, required String nom, required String genre, required int anneeNaissance, String? niveau, required String motif, required String cle}) =>
-      _g('ajouter_enfant_famille', <String, Object?>{'foyer': foyer, 'prenom': prenom, 'nom': nom, 'genre': genre, 'anneeNaissance': anneeNaissance, 'niveau': niveau, 'motif': motif, 'cle': cle});
+  Future<ReponseGeste> ajouterEnfant(
+    String foyer, {
+    required String prenom,
+    required String nom,
+    required String genre,
+    required int anneeNaissance,
+    String? niveau,
+    required String motif,
+    required String cle,
+  }) => _g('ajouter_enfant_famille', <String, Object?>{
+    'foyer': foyer,
+    'prenom': prenom,
+    'nom': nom,
+    'genre': genre,
+    'anneeNaissance': anneeNaissance,
+    'niveau': niveau,
+    'motif': motif,
+    'cle': cle,
+  });
 
   @override
-  Future<ReponseGeste> rattacherEnfant(String eleve, String foyer, {required String motif, required String cle}) =>
-      _g('rattacher_enfant_famille', <String, Object?>{'eleve': eleve, 'foyer': foyer, 'motif': motif, 'cle': cle});
+  Future<ReponseGeste> rattacherEnfant(
+    String eleve,
+    String foyer, {
+    required String motif,
+    required String cle,
+  }) => _g('rattacher_enfant_famille', <String, Object?>{
+    'eleve': eleve,
+    'foyer': foyer,
+    'motif': motif,
+    'cle': cle,
+  });
 
   @override
-  Future<ReponseGeste> changerType(String eleve, TypeEleve type, {int? anneeNaissance, required String preuve, required String motif, required String cle}) =>
-      _g('changer_type_eleve', <String, Object?>{'eleve': eleve, 'type': type.valeurSql, 'anneeNaissance': anneeNaissance, 'preuve': preuve, 'motif': motif, 'cle': cle});
+  Future<ReponseGeste> changerType(
+    String eleve,
+    TypeEleve type, {
+    int? anneeNaissance,
+    required String preuve,
+    required String motif,
+    required String cle,
+  }) => _g('changer_type_eleve', <String, Object?>{
+    'eleve': eleve,
+    'type': type.valeurSql,
+    'anneeNaissance': anneeNaissance,
+    'preuve': preuve,
+    'motif': motif,
+    'cle': cle,
+  });
 }

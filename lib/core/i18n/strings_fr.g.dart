@@ -4898,6 +4898,7 @@ class Traductions$ge$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$ge$codes$fr codes = Traductions$ge$codes$fr.internal(_root);
 	late final Traductions$ge$eleves$fr eleves = Traductions$ge$eleves$fr.internal(_root);
 	late final Traductions$ge$familles$fr familles = Traductions$ge$familles$fr.internal(_root);
 	late final Traductions$ge$personnes$fr personnes = Traductions$ge$personnes$fr.internal(_root);
@@ -29336,6 +29337,18 @@ class Traductions$onboarding$fin$fr {
 
 	/// fr: 'Suivre ma demande'
 	String get suivre => 'Suivre ma demande';
+}
+
+// Path: ge.codes
+class Traductions$ge$codes$fr {
+	Traductions$ge$codes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.'
+	String get autre => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.';
 }
 
 // Path: ge.eleves
@@ -76226,6 +76239,7 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			'ge.eleves.titre' => 'Élèves',
 			'ge.eleves.vues' => 'Vues de la liste des élèves',
 			'ge.eleves.vue.tous' => 'Tous',
