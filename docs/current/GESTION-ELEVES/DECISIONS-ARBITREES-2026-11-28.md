@@ -208,3 +208,27 @@ existante du parcours des offres est remplacée, pas recouverte ; le rang de la 
 mesurer la pertinence. Précision : un candidat pas encore accepté continue de choisir un créneau dans sa demande
 (offres compatibles) ; la vitrine rangée par le moteur s'ouvre à l'élève accepté sans classe. Lots VT-S1, VT-F, VT-D,
 après l'installation des moteurs et du placement.
+
+## Noms (N), arbitrés le 29/11 à 4 h 30 UTC
+
+Le directeur, le 29/11 : « doter le système des filtres qui détectent les noms de famille en double ». Puis :
+« Assumer automatiquement que les enfants sont les fils du tuteur est une erreur […]. Un tuteur peut inscrire des
+proches, des nièces, des cousins qui sont sous sa responsabilité mais pas forcément le même nom de famille. » Et :
+« à toi de tout faire pour ne pas que je sois obligé d'intervenir. »
+
+Constat en production (lecture seule) : le nom répété (« X X ») est déjà dans le compte du titulaire et dans sa
+demande ; ses enfants en héritent parce que le système leur donne le nom du titulaire (`mes_apprenants_demande`,
+`creerProfilsDemande`). Cause exacte du doublement chez le titulaire : à prouver par le lot V1-NOMS-DOUBLES.
+
+- **N1. Le nom de l'enfant n'est jamais supposé.** Pour chaque enfant, l'inscription demande son nom de famille
+  (« Le même nom que vous : X » ou « Un autre nom », rien de précoché) et le lien avec le titulaire (parent,
+  grand-parent, oncle ou tante, frère ou sœur, autre proche dont il a la charge, « Autre »). Le lien sert à l'arbre
+  de la famille et au dossier.
+- **N2. Aucune correction automatique d'un nom.** Des noms répétés sont réels (« Mohamed Mohamed »). Le système
+  détecte (mot répété dans le nom, nom dans le prénom, mot répété dans le prénom, nom supposé), pose la question à
+  la saisie, et liste pour la direction les noms à vérifier ; la correction passe par un geste avec motif,
+  journalisé.
+- **N3. Demandes anciennes.** Un enfant créé avec le nom du titulaire sans confirmation porte le motif « nom
+  supposé » jusqu'à ce que la direction le confirme ou le corrige. La migration ne modifie aucune donnée existante.
+- **N4. Les trois profils de production au nom répété** sont corrigés par le geste, par la direction, une fois le
+  lot installé. Le pilote prépare la correction, le directeur la valide d'un geste.
