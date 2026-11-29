@@ -69,6 +69,19 @@ enum AdminDomaine {
   direction,
 }
 
+/// Les pages que la barre ouvre pour Eleves, Familles et Equipe **tant que les
+/// pages de GESTION-ELEVES ne sont pas enregistrees** (decision du pilote,
+/// 29/11/2026 : aucun lien mort). Les lots ELEVES-FAMILLES et EQUIPE
+/// remplacent ces trois cibles par `RoutesGestionEleves.eleves`, `.familles` et
+/// `.equipe` en enregistrant leurs routes.
+const String cibleEleves = '${Routes.adminPersonnesComptes}?vue=eleves';
+
+/// Voir [cibleEleves].
+const String cibleFamilles = '${Routes.adminPersonnesComptes}?vue=familles';
+
+/// Voir [cibleEleves].
+const String cibleEquipe = Routes.adminPersonnesEquipe;
+
 /// Ce qu'un domaine porte pour se rendre dans la sidebar et le routeur.
 extension AdminDomaineX on AdminDomaine {
   /// Le libelle affiche.
@@ -121,10 +134,10 @@ extension AdminDomaineX on AdminDomaine {
   String? get chemin => switch (this) {
     AdminDomaine.accueil => Routes.admin,
     AdminDomaine.inscriptions => RoutesGestionEleves.inscriptions,
-    AdminDomaine.elevesFamilles => RoutesGestionEleves.eleves,
+    AdminDomaine.elevesFamilles => cibleEleves,
     // Les classes gardent leurs adresses en vague 1 (CONTRAT-V1 §4.4).
     AdminDomaine.classes => Routes.adminOperationsGroupes,
-    AdminDomaine.equipe => RoutesGestionEleves.equipe,
+    AdminDomaine.equipe => cibleEquipe,
     AdminDomaine.operations => Routes.adminOperations,
     AdminDomaine.personnes => Routes.adminPersonnes,
     AdminDomaine.pedagogie => Routes.adminPedagogie,
@@ -203,6 +216,45 @@ AdminDomaine? domaineAffiche(AdminDomaine? domaine, String? chemin) {
     return AdminDomaine.classes;
   }
   return domaine;
+}
+
+/// Les domaines d'un associe (collaborateur) calcules par ses capacites
+/// (decision du pilote, 29/11/2026), ou `null` : sans capacites lues (la lecture
+/// echoue, ou elle ne rend rien), l'associe garde l'ancienne coquille, une seule
+/// page, jamais enferme et jamais avec plus de droits. Equipe est toujours
+/// montre, pour que les candidatures restent atteignables s'il les avait.
+List<AdminDomaine>? domainesDeLAssocie(CapacitesDirection? capacites) {
+  if (capacites == null || capacites.vide) return null;
+  final List<AdminDomaine> permis = domainesAdmin(
+    voitDirection: false,
+    capacites: capacites,
+  );
+  return <AdminDomaine>[
+    for (final AdminDomaine d in domainesAdmin(voitDirection: false))
+      if (permis.contains(d) || d == AdminDomaine.equipe) d,
+  ];
+}
+
+/// Les pages montrees a un associe, domaine par domaine : celles de [tous]
+/// pour ses domaines, sauf Equipe, ou seules les candidatures restent quand il
+/// n'a pas `equipe.voir`.
+Map<AdminDomaine, List<SousLien>> sousLiensDeLAssocie(
+  CapacitesDirection capacites,
+  Map<AdminDomaine, List<SousLien>> tous,
+) {
+  final List<AdminDomaine> domaines = domainesDeLAssocie(capacites) ?? const [];
+  return <AdminDomaine, List<SousLien>>{
+    for (final AdminDomaine d in domaines)
+      if (d == AdminDomaine.equipe && !capacites.a(CapaciteDirection.equipeVoir))
+        d: <SousLien>[
+          (
+            libelle: t.admin.candidatures.titre,
+            chemin: Routes.adminPersonnesCandidatures,
+          ),
+        ]
+      else if (tous[d] != null)
+        d: tous[d]!,
+  };
 }
 
 /// Les cibles de la recherche rapide de la barre superieure admin : les
@@ -589,21 +641,11 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
         chemin: RoutesGestionEleves.inscriptionsVue('refusees'),
       ),
     ],
+    // Sans lien mort : tant que les pages Eleves et Familles ne sont pas
+    // enregistrees, les liens menent a la page Comptes actuelle.
     AdminDomaine.elevesFamilles: <SousLien>[
-      (libelle: t.ge.barre.eleves, chemin: RoutesGestionEleves.eleves),
-      (libelle: t.ge.barre.familles, chemin: RoutesGestionEleves.familles),
-      (
-        libelle: t.ge.barre.sansClasse,
-        chemin: RoutesGestionEleves.elevesVue('sans_classe'),
-      ),
-      (
-        libelle: t.ge.barre.enPause,
-        chemin: RoutesGestionEleves.elevesVue('en_pause'),
-      ),
-      (
-        libelle: t.ge.barre.partis,
-        chemin: RoutesGestionEleves.elevesVue('partis'),
-      ),
+      (libelle: t.ge.barre.eleves, chemin: cibleEleves),
+      (libelle: t.ge.barre.familles, chemin: cibleFamilles),
     ],
     AdminDomaine.classes: <SousLien>[
       (libelle: t.admin.groupes.titre, chemin: Routes.adminOperationsGroupes),
@@ -621,11 +663,7 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
       ),
     ],
     AdminDomaine.equipe: <SousLien>[
-      (libelle: t.ge.barre.equipeDirection, chemin: RoutesGestionEleves.equipe),
-      (
-        libelle: t.ge.barre.contactsMasques,
-        chemin: RoutesGestionEleves.contactsMasques,
-      ),
+      (libelle: t.ge.barre.equipeDirection, chemin: cibleEquipe),
       (
         libelle: t.admin.candidatures.titre,
         chemin: Routes.adminPersonnesCandidatures,
@@ -740,8 +778,6 @@ Map<String, String> compteurDuSousLien() => <String, String>{
   RoutesGestionEleves.inscriptionsVue('a_completer'): 'inscriptions.aCompleter',
   RoutesGestionEleves.inscriptionsVue('interrompues'):
       'inscriptions.interrompues',
-  RoutesGestionEleves.elevesVue('sans_classe'): 'eleves.sansClasse',
-  RoutesGestionEleves.elevesVue('en_pause'): 'eleves.enPause',
   Routes.adminOperationsRegroupements: 'classes.aOuvrir',
   '${Routes.adminOperationsPlanning}?section=reportees':
       'classes.seancesReportees',

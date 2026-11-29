@@ -18951,7 +18951,7 @@
       "conforme": "Placement allowed",
       "aucuneClasse": "No class suits for now.",
       "aucuneClasseDetail": "Accept anyway: suggestions come back as soon as a class opens.",
-      "erreurLecture": "Recommended classes cannot be read right now. You can accept without placing.",
+      "erreurLecture": "Recommended classes cannot be read right now. Try again, or accept without placing.",
       "photoManquante": "{prenom}'s photo is missing: the family must upload it before placement.",
       "confirmer": "Accept and place",
       "confirmerPlacer": "Place",

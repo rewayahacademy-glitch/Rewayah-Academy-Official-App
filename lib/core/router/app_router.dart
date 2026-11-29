@@ -3601,22 +3601,32 @@ class _CoquilleSecondaire extends ConsumerWidget {
     // 2026 sur ce meme ecran.
     if (effectif == AppRole.associe) {
       // BE-2b : le compte de l'associe garde le meme chrome restreint : un seul
-      // domaine, une seule page, la sortie par le menu du compte.
+      // domaine, une seule page, la sortie par le menu du compte. GESTION-ELEVES
+      // (29/11/2026) : ses domaines se calculent par ses capacites ; sans elles
+      // (lecture en echec ou vide), la coquille d'avant.
+      final CapacitesDirection? capsAssocie = ref
+          .watch(capacitesEffectivesProvider)
+          .value;
+      final List<AdminDomaine>? domainesAssocie = domainesDeLAssocie(
+        capsAssocie,
+      );
       return AdminShell(
-        domaines: const <AdminDomaine>[AdminDomaine.personnes],
+        domaines: domainesAssocie ?? const <AdminDomaine>[AdminDomaine.personnes],
         domaineActif: null,
         onAller: aller,
         onCompte: () => aller(Routes.compte),
         onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
         onRetour: () => aller(Routes.racinePour(AppRole.associe)),
-        sousLiens: <AdminDomaine, List<SousLien>>{
-          AdminDomaine.personnes: <SousLien>[
-            (
-              libelle: t.admin.candidatures.titre,
-              chemin: Routes.adminPersonnesCandidatures,
-            ),
-          ],
-        },
+        sousLiens: domainesAssocie != null
+            ? sousLiensDeLAssocie(capsAssocie!, sousLiensAdmin())
+            : <AdminDomaine, List<SousLien>>{
+                AdminDomaine.personnes: <SousLien>[
+                  (
+                    libelle: t.admin.candidatures.titre,
+                    chemin: Routes.adminPersonnesCandidatures,
+                  ),
+                ],
+              },
         child: child,
       );
     }
@@ -4060,6 +4070,12 @@ class _CoquilleAdmin extends ConsumerWidget {
     final bool associe = ref.watch(
       sessionProvider.select((SessionState s) => s.role == AppRole.associe),
     );
+    // Un associe dont les capacites se lisent a ses domaines ; sinon la coquille
+    // d'avant (une page, les candidatures).
+    final List<AdminDomaine>? domainesAssocie = associe
+        ? domainesDeLAssocie(capacites)
+        : null;
+    final bool ancienneCoquille = associe && domainesAssocie == null;
 
     // ALERTE-1 : la cloche n'existe que si la capacite « alertes » rend
     // quelque chose (jamais en production avant DASH-BR-03, Q5) ; son point
@@ -4106,9 +4122,10 @@ class _CoquilleAdmin extends ConsumerWidget {
           onRechercheMetier: rechercheServie && !associe
               ? () => aller(Routes.recherche)
               : null,
-          domaines: associe
+          domaines: ancienneCoquille
               ? const <AdminDomaine>[AdminDomaine.personnes]
-              : domainesAdmin(
+              : domainesAssocie ??
+                domainesAdmin(
                   voitDirection: voitDirection,
                   capacites: capacites,
                 ),
@@ -4207,7 +4224,9 @@ class _CoquilleAdmin extends ConsumerWidget {
           // lit rien de plus sur chaque page ; quand elle s'ouvre a quelqu'un,
           // les pages de Configuration gardent leur selecteur (le panneau ne
           // porte pas toutes leurs sections).
-          sousLiens: associe
+          sousLiens: domainesAssocie != null
+              ? sousLiensDeLAssocie(capacites!, sousLiensAdmin())
+              : ancienneCoquille
               ? <AdminDomaine, List<SousLien>>{
                   AdminDomaine.personnes: <SousLien>[
                     (
@@ -4238,7 +4257,9 @@ class _CoquilleAdmin extends ConsumerWidget {
           child: associe
               ? PagesOuvertesCoquille(
                   chemins: const <String>{Routes.adminPersonnesCandidatures},
-                  child: child,
+                  child: ancienneCoquille
+                      ? child
+                      : _SectionsPersonnesCouvertes(child: child),
                 )
               // PERSONNES-UNE-PAGE (e) : la barre laterale ne montre plus que
               // deux outils sous « Personnes » ; les pages secondaires ne

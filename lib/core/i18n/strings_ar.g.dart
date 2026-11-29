@@ -14750,7 +14750,7 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	@override String get conforme => 'الوضع مسموح';
 	@override String get aucuneClasse => 'لا صف مناسبًا حاليًا.';
 	@override String get aucuneClasseDetail => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.';
-	@override String get erreurLecture => 'تعذّرت قراءة الصفوف المقترحة الآن. يمكنك القبول دون وضع في صف.';
+	@override String get erreurLecture => 'تعذّرت قراءة الصفوف المقترحة الآن. أعد المحاولة، أو اقبل الطلب دون وضع في صف.';
 	@override String photoManquante({required Object prenom}) => 'صورة ${prenom} ناقصة: على العائلة رفعها قبل الوضع في صف.';
 	@override String get confirmer => 'قبول ووضع في صف';
 	@override String get confirmerPlacer => 'وضع في صف';
@@ -47327,7 +47327,7 @@ extension on TraductionsAr {
 			'ge.placement.conforme' => 'الوضع مسموح',
 			'ge.placement.aucuneClasse' => 'لا صف مناسبًا حاليًا.',
 			'ge.placement.aucuneClasseDetail' => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.',
-			'ge.placement.erreurLecture' => 'تعذّرت قراءة الصفوف المقترحة الآن. يمكنك القبول دون وضع في صف.',
+			'ge.placement.erreurLecture' => 'تعذّرت قراءة الصفوف المقترحة الآن. أعد المحاولة، أو اقبل الطلب دون وضع في صف.',
 			'ge.placement.photoManquante' => ({required Object prenom}) => 'صورة ${prenom} ناقصة: على العائلة رفعها قبل الوضع في صف.',
 			'ge.placement.confirmer' => 'قبول ووضع في صف',
 			'ge.placement.confirmerPlacer' => 'وضع في صف',

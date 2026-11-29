@@ -38,6 +38,14 @@ abstract final class RoutesGestionEleves {
   /// `messages.signalements_contact`.
   static const String contactsMasques = '/admin/equipe/signalements-contact';
 
+  /// Vrai pour une adresse d'une page de la gestion des eleves : un associe y
+  /// entre (la capacite et le serveur decident), au lieu d'etre renvoye a ses
+  /// seules candidatures.
+  static bool estPageGestion(String chemin) {
+    bool sous(String base) => chemin == base || chemin.startsWith('$base/');
+    return sous(inscriptions) || sous(eleves) || sous(familles) || sous(equipe);
+  }
+
   /// L'adresse de la page Inscriptions ouverte sur une file.
   static String inscriptionsVue(String vue) =>
       '$inscriptions?vue=${Uri.encodeQueryComponent(vue)}';

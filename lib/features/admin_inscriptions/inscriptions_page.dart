@@ -46,6 +46,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import 'etat_inscriptions.dart';
 import 'libelles_inscriptions.dart';
+import 'panneau_ecrire_groupe.dart';
 import 'panneaux_groupes.dart';
 
 enum _Mode { liste, placer, ecrire }
@@ -562,6 +563,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         ),
       ColonneDonnees<LigneArrivee>(
         titre: c.recueLe,
+        // Assez large pour « Vendredi 27 novembre » sur une ligne.
+        flex: bureau ? 2 : 1,
         ligneDense: false,
         tabulaire: true,
         texte: (LigneArrivee l) => dateEnMots(l.recueLe),
@@ -587,7 +590,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       if (bureau)
         ColonneDonnees<LigneArrivee>(
           titre: c.responsable,
-          texte: (LigneArrivee l) => l.responsable ?? '',
+          texte: (LigneArrivee l) =>
+              l.responsable ?? t.ge.inscriptions.dossier.aucunResponsable,
         ),
     ];
   }

@@ -79,6 +79,58 @@ void main() {
     });
   });
 
+  group('l associe : domaines par capacites, repli sur l ancienne coquille', () {
+    test('sans capacites lues (echec ou vide) : l ancienne coquille', () {
+      expect(domainesDeLAssocie(null), isNull);
+      expect(domainesDeLAssocie(CapacitesDirection.aucune), isNull);
+    });
+
+    test(
+      'avec capacites : ses domaines, plus Equipe pour les candidatures',
+      () {
+        final CapacitesDirection caps = _donnees(<CapaciteDirection>[
+          CapaciteDirection.inscriptionsVoir,
+        ]);
+        expect(domainesDeLAssocie(caps), <AdminDomaine>[
+          AdminDomaine.accueil,
+          AdminDomaine.inscriptions,
+          AdminDomaine.equipe,
+        ]);
+        // Sans equipe.voir, Equipe ne porte que les candidatures : jamais plus
+        // de droits qu'avant.
+        final Map<AdminDomaine, List<SousLien>> liens = sousLiensDeLAssocie(
+          caps,
+          sousLiensAdmin(),
+        );
+        expect(
+          liens[AdminDomaine.equipe]!.map((SousLien l) => l.chemin),
+          <String>[Routes.adminPersonnesCandidatures],
+        );
+        expect(liens.containsKey(AdminDomaine.finance), isFalse);
+      },
+    );
+
+    test('un associe entre dans les pages de la gestion des eleves', () {
+      expect(
+        RoutesGestionEleves.estPageGestion('/admin/inscriptions/CAND-1'),
+        isTrue,
+      );
+      expect(RoutesGestionEleves.estPageGestion(Routes.adminFinance), isFalse);
+    });
+  });
+
+  test('aucun lien mort : Eleves, Familles et Equipe pointent vers des pages '
+      'existantes tant que les lots ne les enregistrent pas', () {
+    expect(cibleEleves, startsWith(Routes.adminPersonnesComptes));
+    expect(cibleFamilles, startsWith(Routes.adminPersonnesComptes));
+    expect(cibleEquipe, Routes.adminPersonnesEquipe);
+    final List<SousLien> liens = sousLiensAdmin()[AdminDomaine.elevesFamilles]!;
+    expect(liens.map((SousLien l) => l.chemin), <String>[
+      cibleEleves,
+      cibleFamilles,
+    ]);
+  });
+
   group('le domaine allume et le sous-lien courant', () {
     test('les pages de l ancien Personnes ont change de domaine', () {
       expect(
@@ -112,29 +164,32 @@ void main() {
       );
     });
 
-    test('la file ouverte allume son sous-lien, la file par defaut sans requete', () {
-      final List<SousLien> liens =
-          sousLiensAdmin()[AdminDomaine.inscriptions]!;
-      expect(
-        sousLienCourant(liens, RoutesGestionEleves.inscriptions)?.chemin,
-        RoutesGestionEleves.inscriptionsVue('a_decider'),
-      );
-      expect(
-        sousLienCourant(
-          liens,
+    test(
+      'la file ouverte allume son sous-lien, la file par defaut sans requete',
+      () {
+        final List<SousLien> liens =
+            sousLiensAdmin()[AdminDomaine.inscriptions]!;
+        expect(
+          sousLienCourant(liens, RoutesGestionEleves.inscriptions)?.chemin,
+          RoutesGestionEleves.inscriptionsVue('a_decider'),
+        );
+        expect(
+          sousLienCourant(
+            liens,
+            RoutesGestionEleves.inscriptionsVue('a_completer'),
+          )?.chemin,
           RoutesGestionEleves.inscriptionsVue('a_completer'),
-        )?.chemin,
-        RoutesGestionEleves.inscriptionsVue('a_completer'),
-      );
-      // Le dossier d'une demande reste sous Inscriptions.
-      expect(
-        sousLienCourant(
-          liens,
-          '${RoutesGestionEleves.inscriptions}/CAND-00001',
-        ),
-        isNotNull,
-      );
-    });
+        );
+        // Le dossier d'une demande reste sous Inscriptions.
+        expect(
+          sousLienCourant(
+            liens,
+            '${RoutesGestionEleves.inscriptions}/CAND-00001',
+          ),
+          isNotNull,
+        );
+      },
+    );
   });
 
   test('chaque page de la gestion des eleves a sa capacite', () {
@@ -213,11 +268,9 @@ void main() {
       await tester.pumpWidget(hote(barre(allees.add)));
       await tester.pump();
       // Le domaine a des sous-liens ; son toucher ouvre quand meme sa page.
-      await tester.tap(
-        find.byTooltip(AdminDomaine.elevesFamilles.libelle),
-      );
+      await tester.tap(find.byTooltip(AdminDomaine.elevesFamilles.libelle));
       await tester.pump();
-      expect(allees, <String>[RoutesGestionEleves.eleves]);
+      expect(allees, <String>[cibleEleves]);
     });
   });
 }

@@ -14213,7 +14213,7 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 	@override String get conforme => 'Placement allowed';
 	@override String get aucuneClasse => 'No class suits for now.';
 	@override String get aucuneClasseDetail => 'Accept anyway: suggestions come back as soon as a class opens.';
-	@override String get erreurLecture => 'Recommended classes cannot be read right now. You can accept without placing.';
+	@override String get erreurLecture => 'Recommended classes cannot be read right now. Try again, or accept without placing.';
 	@override String photoManquante({required Object prenom}) => '${prenom}\'s photo is missing: the family must upload it before placement.';
 	@override String get confirmer => 'Accept and place';
 	@override String get confirmerPlacer => 'Place';
@@ -46275,7 +46275,7 @@ extension on TraductionsEn {
 			'ge.placement.conforme' => 'Placement allowed',
 			'ge.placement.aucuneClasse' => 'No class suits for now.',
 			'ge.placement.aucuneClasseDetail' => 'Accept anyway: suggestions come back as soon as a class opens.',
-			'ge.placement.erreurLecture' => 'Recommended classes cannot be read right now. You can accept without placing.',
+			'ge.placement.erreurLecture' => 'Recommended classes cannot be read right now. Try again, or accept without placing.',
 			'ge.placement.photoManquante' => ({required Object prenom}) => '${prenom}\'s photo is missing: the family must upload it before placement.',
 			'ge.placement.confirmer' => 'Accept and place',
 			'ge.placement.confirmerPlacer' => 'Place',

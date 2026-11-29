@@ -18939,7 +18939,7 @@
       "conforme": "Placement permis",
       "aucuneClasse": "Aucune classe ne convient pour le moment.",
       "aucuneClasseDetail": "Acceptez quand même : le moteur propose de nouveau dès qu'une classe s'ouvre.",
-      "erreurLecture": "Les classes conseillées ne se lisent pas pour le moment. Vous pouvez accepter sans placer.",
+      "erreurLecture": "Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.",
       "photoManquante": "La photo de {prenom} manque : la famille doit la déposer avant le placement.",
       "confirmer": "Accepter et placer",
       "confirmerPlacer": "Placer",

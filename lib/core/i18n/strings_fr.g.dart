@@ -29674,8 +29674,8 @@ class Traductions$ge$placement$fr {
 	/// fr: 'Acceptez quand même : le moteur propose de nouveau dès qu'une classe s'ouvre.'
 	String get aucuneClasseDetail => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.';
 
-	/// fr: 'Les classes conseillées ne se lisent pas pour le moment. Vous pouvez accepter sans placer.'
-	String get erreurLecture => 'Les classes conseillées ne se lisent pas pour le moment. Vous pouvez accepter sans placer.';
+	/// fr: 'Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.'
+	String get erreurLecture => 'Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.';
 
 	/// fr: 'La photo de {prenom} manque : la famille doit la déposer avant le placement.'
 	String photoManquante({required Object prenom}) => 'La photo de ${prenom} manque : la famille doit la déposer avant le placement.';
@@ -76778,7 +76778,7 @@ extension on Traductions {
 			'ge.placement.conforme' => 'Placement permis',
 			'ge.placement.aucuneClasse' => 'Aucune classe ne convient pour le moment.',
 			'ge.placement.aucuneClasseDetail' => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.',
-			'ge.placement.erreurLecture' => 'Les classes conseillées ne se lisent pas pour le moment. Vous pouvez accepter sans placer.',
+			'ge.placement.erreurLecture' => 'Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.',
 			'ge.placement.photoManquante' => ({required Object prenom}) => 'La photo de ${prenom} manque : la famille doit la déposer avant le placement.',
 			'ge.placement.confirmer' => 'Accepter et placer',
 			'ge.placement.confirmerPlacer' => 'Placer',
