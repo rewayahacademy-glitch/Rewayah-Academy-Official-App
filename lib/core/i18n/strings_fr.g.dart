@@ -29362,6 +29362,7 @@ class Traductions$ge$equipe$fr {
 	late final Traductions$ge$equipe$collaborateurs$fr collaborateurs = Traductions$ge$equipe$collaborateurs$fr.internal(_root);
 	late final Traductions$ge$equipe$invitations$fr invitations = Traductions$ge$equipe$invitations$fr.internal(_root);
 	late final Traductions$ge$equipe$alertes$fr alertes = Traductions$ge$equipe$alertes$fr.internal(_root);
+	late final Traductions$ge$equipe$mesDossiers$fr mesDossiers = Traductions$ge$equipe$mesDossiers$fr.internal(_root);
 	late final Traductions$ge$equipe$liens$fr liens = Traductions$ge$equipe$liens$fr.internal(_root);
 	late final Traductions$ge$equipe$droits$fr droits = Traductions$ge$equipe$droits$fr.internal(_root);
 	late final Traductions$ge$equipe$indisponible$fr indisponible = Traductions$ge$equipe$indisponible$fr.internal(_root);
@@ -29388,6 +29389,23 @@ class Traductions$ge$antifuite$fr {
 
 	/// fr: 'Un numéro, une adresse ou un lien a été masqué dans ce message.'
 	String get masqueAide => 'Un numéro, une adresse ou un lien a été masqué dans ce message.';
+
+	/// fr: 'Contacts masqués'
+	String get titre => 'Contacts masqués';
+
+	/// fr: 'Les messages où un numéro, une adresse ou un lien a été masqué avant d'arriver à une famille.'
+	String get sousTitre => 'Les messages où un numéro, une adresse ou un lien a été masqué avant d\'arriver à une famille.';
+
+	late final Traductions$ge$antifuite$vues$fr vues = Traductions$ge$antifuite$vues$fr.internal(_root);
+	late final Traductions$ge$antifuite$vide$fr vide = Traductions$ge$antifuite$vide$fr.internal(_root);
+	late final Traductions$ge$antifuite$ligne$fr ligne = Traductions$ge$antifuite$ligne$fr.internal(_root);
+	late final Traductions$ge$antifuite$decisions$fr decisions = Traductions$ge$antifuite$decisions$fr.internal(_root);
+
+	/// fr: 'Afficher la suite'
+	String get suite => 'Afficher la suite';
+
+	late final Traductions$ge$antifuite$lire$fr lire = Traductions$ge$antifuite$lire$fr.internal(_root);
+	late final Traductions$ge$antifuite$traiter$fr traiter = Traductions$ge$antifuite$traiter$fr.internal(_root);
 }
 
 // Path: ge.codes
@@ -51986,6 +52004,9 @@ class Traductions$ge$equipe$alertes$fr {
 	/// fr: 'Sans copie au super administrateur'
 	String get sansCopie => 'Sans copie au super administrateur';
 
+	/// fr: 'Sans effet pour l'instant : cette alerte suivra le réglage quand elle sera branchée.'
+	String get inactif => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.';
+
 	/// fr: 'Régler cette alerte'
 	String get modifier => 'Régler cette alerte';
 
@@ -51993,6 +52014,36 @@ class Traductions$ge$equipe$alertes$fr {
 	late final Traductions$ge$equipe$alertes$modesAide$fr modesAide = Traductions$ge$equipe$alertes$modesAide$fr.internal(_root);
 	late final Traductions$ge$equipe$alertes$evenements$fr evenements = Traductions$ge$equipe$alertes$evenements$fr.internal(_root);
 	late final Traductions$ge$equipe$alertes$feuille$fr feuille = Traductions$ge$equipe$alertes$feuille$fr.internal(_root);
+}
+
+// Path: ge.equipe.mesDossiers
+class Traductions$ge$equipe$mesDossiers$fr {
+	Traductions$ge$equipe$mesDossiers$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mes dossiers'
+	String get titre => 'Mes dossiers';
+
+	/// fr: 'Les familles dont vous êtes responsable.'
+	String get phrase => 'Les familles dont vous êtes responsable.';
+
+	/// fr: 'Vous n'avez aucun dossier pour l'instant.'
+	String get aucun => 'Vous n\'avez aucun dossier pour l\'instant.';
+
+	/// fr: 'Élèves : {n}'
+	String eleves({required Object n}) => 'Élèves : ${n}';
+
+	/// fr: 'Attribué le {date}'
+	String depuis({required Object date}) => 'Attribué le ${date}';
+
+	/// fr: 'Afficher la suite'
+	String get suite => 'Afficher la suite';
+
+	/// fr: 'Dossier d'une famille'
+	String get sansNom => 'Dossier d\'une famille';
 }
 
 // Path: ge.equipe.liens
@@ -52229,6 +52280,176 @@ class Traductions$ge$equipe$capacites$fr {
 	// Translations
 	late final Traductions$ge$equipe$capacites$rubriques$fr rubriques = Traductions$ge$equipe$capacites$rubriques$fr.internal(_root);
 	late final Traductions$ge$equipe$capacites$inconnue$fr inconnue = Traductions$ge$equipe$capacites$inconnue$fr.internal(_root);
+}
+
+// Path: ge.antifuite.vues
+class Traductions$ge$antifuite$vues$fr {
+	Traductions$ge$antifuite$vues$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Afficher les signalements'
+	String get libelle => 'Afficher les signalements';
+
+	/// fr: 'À examiner'
+	String get ouverts => 'À examiner';
+
+	/// fr: 'Traités'
+	String get traites => 'Traités';
+
+	/// fr: 'Tous'
+	String get tous => 'Tous';
+}
+
+// Path: ge.antifuite.vide
+class Traductions$ge$antifuite$vide$fr {
+	Traductions$ge$antifuite$vide$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Aucun contact masqué n'attend d'examen.'
+	String get ouverts => 'Aucun contact masqué n\'attend d\'examen.';
+
+	/// fr: 'Aucun signalement traité pour l'instant.'
+	String get traites => 'Aucun signalement traité pour l\'instant.';
+
+	/// fr: 'Aucun contact n'a encore été masqué.'
+	String get tous => 'Aucun contact n\'a encore été masqué.';
+}
+
+// Path: ge.antifuite.ligne
+class Traductions$ge$antifuite$ligne$fr {
+	Traductions$ge$antifuite$ligne$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un membre de l'équipe'
+	String get auteurInconnu => 'Un membre de l\'équipe';
+
+	/// fr: 'Passages masqués : {n}'
+	String nombre({required Object n}) => 'Passages masqués : ${n}';
+
+	/// fr: 'Le {date}'
+	String le({required Object date}) => 'Le ${date}';
+
+	/// fr: 'Pas encore examiné'
+	String get nonTraite => 'Pas encore examiné';
+
+	/// fr: 'Autres actions pour le signalement de {nom}'
+	String menu({required Object nom}) => 'Autres actions pour le signalement de ${nom}';
+
+	late final Traductions$ge$antifuite$ligne$types$fr types = Traductions$ge$antifuite$ligne$types$fr.internal(_root);
+}
+
+// Path: ge.antifuite.decisions
+class Traductions$ge$antifuite$decisions$fr {
+	Traductions$ge$antifuite$decisions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sans suite'
+	String get sans_suite => 'Sans suite';
+
+	/// fr: 'Rappel fait'
+	String get rappel_fait => 'Rappel fait';
+
+	/// fr: 'À suivre'
+	String get a_suivre => 'À suivre';
+}
+
+// Path: ge.antifuite.lire
+class Traductions$ge$antifuite$lire$fr {
+	Traductions$ge$antifuite$lire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire le message'
+	String get action => 'Lire le message';
+
+	/// fr: 'Lire le message'
+	String get titre => 'Lire le message';
+
+	/// fr: 'Vous allez lire le message tel qu'il a été écrit, contact compris. Chaque lecture est notée dans le journal.'
+	String get consequence => 'Vous allez lire le message tel qu\'il a été écrit, contact compris. Chaque lecture est notée dans le journal.';
+
+	/// fr: 'Pourquoi le lire'
+	String get motif => 'Pourquoi le lire';
+
+	/// fr: 'Une phrase courte, gardée dans le journal.'
+	String get motifAide => 'Une phrase courte, gardée dans le journal.';
+
+	/// fr: 'Lire le message'
+	String get envoyer => 'Lire le message';
+
+	/// fr: 'Ce que la famille a reçu'
+	String get recu => 'Ce que la famille a reçu';
+
+	/// fr: 'Ce que la personne avait écrit'
+	String get original => 'Ce que la personne avait écrit';
+
+	/// fr: 'Envoyé le {date}'
+	String envoyeLe({required Object date}) => 'Envoyé le ${date}';
+
+	/// fr: 'L'original n'est pas gardé pour ce message.'
+	String get aucunOriginal => 'L\'original n\'est pas gardé pour ce message.';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+}
+
+// Path: ge.antifuite.traiter
+class Traductions$ge$antifuite$traiter$fr {
+	Traductions$ge$antifuite$traiter$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Traiter'
+	String get action => 'Traiter';
+
+	/// fr: 'Traiter le signalement'
+	String get titre => 'Traiter le signalement';
+
+	/// fr: 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.'
+	String get consequence => 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.';
+
+	/// fr: 'Votre décision'
+	String get decision => 'Votre décision';
+
+	/// fr: 'À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.'
+	String get sans_suiteAide => 'À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.';
+
+	/// fr: 'À choisir après avoir rappelé la règle à la personne.'
+	String get rappel_faitAide => 'À choisir après avoir rappelé la règle à la personne.';
+
+	/// fr: 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».'
+	String get a_suivreAide => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».';
+
+	/// fr: 'Note (facultative)'
+	String get note => 'Note (facultative)';
+
+	/// fr: 'De 3 à 500 signes, gardée avec la décision.'
+	String get noteAide => 'De 3 à 500 signes, gardée avec la décision.';
+
+	/// fr: 'Enregistrer la décision'
+	String get envoyer => 'Enregistrer la décision';
+
+	/// fr: 'Décision enregistrée.'
+	String get ok => 'Décision enregistrée.';
+
+	/// fr: 'Choisissez une décision.'
+	String get choixManquant => 'Choisissez une décision.';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -59566,8 +59787,8 @@ class Traductions$ge$equipe$collaborateur$dossiers$fr {
 	/// fr: 'Autres actions pour {nom}'
 	String menu({required Object nom}) => 'Autres actions pour ${nom}';
 
-	/// fr: 'Famille sans nom'
-	String get sansNom => 'Famille sans nom';
+	/// fr: 'Dossier d'une famille'
+	String get sansNom => 'Dossier d\'une famille';
 }
 
 // Path: ge.equipe.collaborateur.alertes
@@ -59704,6 +59925,30 @@ class Traductions$ge$equipe$capacites$inconnue$fr {
 
 	/// fr: 'Cette version de l'application ne sait pas encore la décrire.'
 	String get aide => 'Cette version de l\'application ne sait pas encore la décrire.';
+}
+
+// Path: ge.antifuite.ligne.types
+class Traductions$ge$antifuite$ligne$types$fr {
+	Traductions$ge$antifuite$ligne$types$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Numéro de téléphone'
+	String get telephone => 'Numéro de téléphone';
+
+	/// fr: 'Adresse e-mail'
+	String get courriel => 'Adresse e-mail';
+
+	/// fr: 'Lien'
+	String get lien => 'Lien';
+
+	/// fr: 'Identifiant de messagerie'
+	String get pseudo => 'Identifiant de messagerie';
+
+	/// fr: 'Autre contact'
+	String get autre => 'Autre contact';
 }
 
 // Path: recrutement.parcours.presentation.p1.academie
@@ -77318,6 +77563,7 @@ extension on Traductions {
 			'ge.equipe.alertes.reserve' => 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.',
 			'ge.equipe.alertes.copie' => 'Le super administrateur en copie',
 			'ge.equipe.alertes.sansCopie' => 'Sans copie au super administrateur',
+			'ge.equipe.alertes.inactif' => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.',
 			'ge.equipe.alertes.modifier' => 'Régler cette alerte',
 			'ge.equipe.alertes.modes.responsable_puis_capacite' => 'Le responsable du dossier, sinon toutes les personnes qui ont la capacité',
 			'ge.equipe.alertes.modes.tous_capacite' => 'Toutes les personnes qui ont la capacité',
@@ -77340,6 +77586,13 @@ extension on Traductions {
 			'ge.equipe.alertes.feuille.motifAide' => 'Une phrase courte, gardée dans le journal.',
 			'ge.equipe.alertes.feuille.enregistrer' => 'Enregistrer le réglage',
 			'ge.equipe.alertes.feuille.ok' => 'Réglage enregistré.',
+			'ge.equipe.mesDossiers.titre' => 'Mes dossiers',
+			'ge.equipe.mesDossiers.phrase' => 'Les familles dont vous êtes responsable.',
+			'ge.equipe.mesDossiers.aucun' => 'Vous n\'avez aucun dossier pour l\'instant.',
+			'ge.equipe.mesDossiers.eleves' => ({required Object n}) => 'Élèves : ${n}',
+			'ge.equipe.mesDossiers.depuis' => ({required Object date}) => 'Attribué le ${date}',
+			'ge.equipe.mesDossiers.suite' => 'Afficher la suite',
+			'ge.equipe.mesDossiers.sansNom' => 'Dossier d\'une famille',
 			'ge.equipe.liens.missions' => 'Missions de recrutement',
 			'ge.equipe.droits.titre' => 'Cette page est réservée',
 			'ge.equipe.droits.phrase' => 'Votre compte n\'a pas la capacité de voir l\'équipe. Demandez au super administrateur de vous la donner.',
@@ -77394,7 +77647,7 @@ extension on Traductions {
 			'ge.equipe.collaborateur.dossiers.depuis' => ({required Object date}) => 'Attribué le ${date}',
 			'ge.equipe.collaborateur.dossiers.liberer' => 'Libérer le dossier',
 			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'Autres actions pour ${nom}',
-			'ge.equipe.collaborateur.dossiers.sansNom' => 'Famille sans nom',
+			'ge.equipe.collaborateur.dossiers.sansNom' => 'Dossier d\'une famille',
 			'ge.equipe.collaborateur.alertes.titre' => 'Alertes reçues',
 			'ge.equipe.collaborateur.alertes.phrase' => 'Les alertes que cette personne reçoit, d\'après ses capacités.',
 			'ge.equipe.collaborateur.alertes.aucune' => 'Cette personne ne reçoit aucune alerte.',
@@ -77540,6 +77793,52 @@ extension on Traductions {
 			'ge.equipe.capacites.inconnue.aide' => 'Cette version de l\'application ne sait pas encore la décrire.',
 			'ge.antifuite.masque' => 'Contact masqué',
 			'ge.antifuite.masqueAide' => 'Un numéro, une adresse ou un lien a été masqué dans ce message.',
+			'ge.antifuite.titre' => 'Contacts masqués',
+			'ge.antifuite.sousTitre' => 'Les messages où un numéro, une adresse ou un lien a été masqué avant d\'arriver à une famille.',
+			'ge.antifuite.vues.libelle' => 'Afficher les signalements',
+			'ge.antifuite.vues.ouverts' => 'À examiner',
+			'ge.antifuite.vues.traites' => 'Traités',
+			'ge.antifuite.vues.tous' => 'Tous',
+			'ge.antifuite.vide.ouverts' => 'Aucun contact masqué n\'attend d\'examen.',
+			'ge.antifuite.vide.traites' => 'Aucun signalement traité pour l\'instant.',
+			'ge.antifuite.vide.tous' => 'Aucun contact n\'a encore été masqué.',
+			'ge.antifuite.ligne.auteurInconnu' => 'Un membre de l\'équipe',
+			'ge.antifuite.ligne.nombre' => ({required Object n}) => 'Passages masqués : ${n}',
+			'ge.antifuite.ligne.le' => ({required Object date}) => 'Le ${date}',
+			'ge.antifuite.ligne.nonTraite' => 'Pas encore examiné',
+			'ge.antifuite.ligne.menu' => ({required Object nom}) => 'Autres actions pour le signalement de ${nom}',
+			'ge.antifuite.ligne.types.telephone' => 'Numéro de téléphone',
+			'ge.antifuite.ligne.types.courriel' => 'Adresse e-mail',
+			'ge.antifuite.ligne.types.lien' => 'Lien',
+			'ge.antifuite.ligne.types.pseudo' => 'Identifiant de messagerie',
+			'ge.antifuite.ligne.types.autre' => 'Autre contact',
+			'ge.antifuite.decisions.sans_suite' => 'Sans suite',
+			'ge.antifuite.decisions.rappel_fait' => 'Rappel fait',
+			'ge.antifuite.decisions.a_suivre' => 'À suivre',
+			'ge.antifuite.suite' => 'Afficher la suite',
+			'ge.antifuite.lire.action' => 'Lire le message',
+			'ge.antifuite.lire.titre' => 'Lire le message',
+			'ge.antifuite.lire.consequence' => 'Vous allez lire le message tel qu\'il a été écrit, contact compris. Chaque lecture est notée dans le journal.',
+			'ge.antifuite.lire.motif' => 'Pourquoi le lire',
+			'ge.antifuite.lire.motifAide' => 'Une phrase courte, gardée dans le journal.',
+			'ge.antifuite.lire.envoyer' => 'Lire le message',
+			'ge.antifuite.lire.recu' => 'Ce que la famille a reçu',
+			'ge.antifuite.lire.original' => 'Ce que la personne avait écrit',
+			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Envoyé le ${date}',
+			'ge.antifuite.lire.aucunOriginal' => 'L\'original n\'est pas gardé pour ce message.',
+			'ge.antifuite.lire.fermer' => 'Fermer',
+			'ge.antifuite.traiter.action' => 'Traiter',
+			'ge.antifuite.traiter.titre' => 'Traiter le signalement',
+			'ge.antifuite.traiter.consequence' => 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.',
+			'ge.antifuite.traiter.decision' => 'Votre décision',
+			'ge.antifuite.traiter.sans_suiteAide' => 'À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.',
+			'ge.antifuite.traiter.rappel_faitAide' => 'À choisir après avoir rappelé la règle à la personne.',
+			'ge.antifuite.traiter.a_suivreAide' => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».',
+			'ge.antifuite.traiter.note' => 'Note (facultative)',
+			'ge.antifuite.traiter.noteAide' => 'De 3 à 500 signes, gardée avec la décision.',
+			'ge.antifuite.traiter.envoyer' => 'Enregistrer la décision',
+			'ge.antifuite.traiter.ok' => 'Décision enregistrée.',
+			'ge.antifuite.traiter.choixManquant' => 'Choisissez une décision.',
 			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			_ => null,
 		};

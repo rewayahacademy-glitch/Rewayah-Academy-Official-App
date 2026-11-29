@@ -314,12 +314,12 @@ class CapaciteEffective {
 /// Un dossier de famille attribue a un collaborateur.
 class DossierAttribue {
   /// Cree le dossier.
-  const DossierAttribue({required this.id, required this.nom, this.attribueLe});
+  const DossierAttribue({required this.id, this.nom = '', this.attribueLe});
 
   /// L'identifiant du foyer.
   final String id;
 
-  /// Le nom de la famille.
+  /// Le nom de la famille : `lire_collaborateur` ne le rend pas (vide).
   final String nom;
 
   /// Depuis quand.
@@ -328,12 +328,11 @@ class DossierAttribue {
   /// Lit un dossier, ou `null`.
   static DossierAttribue? depuisJson(Object? json) {
     if (json is! Map) return null;
-    final Object? id = json['id'] ?? json['foyer'] ?? json['foyerId'];
+    final Object? id = json['foyer'];
     if (id is! String || id.isEmpty) return null;
     return DossierAttribue(
       id: id,
-      nom: (json['nom'] as String?) ?? '',
-      attribueLe: _date(json['attribueLe'] ?? json['le']),
+      attribueLe: _date(json['attribueLe']),
     );
   }
 }
@@ -367,17 +366,12 @@ class DecisionCapacite {
   /// Lit une decision, ou `null`.
   static DecisionCapacite? depuisJson(Object? json) {
     if (json is! Map) return null;
-    final Object? code = json['capacite'] ?? json['code'];
+    final Object? code = json['code'];
     if (code is! String || code.isEmpty) return null;
-    final Object? sens = json['sens'] ?? json['action'] ?? json['source'];
     return DecisionCapacite(
       capacite: code,
-      donnee:
-          json['effective'] == true ||
-          sens == 'accordee' ||
-          sens == 'donnee' ||
-          sens == 'donner',
-      par: (json['decidePar'] as String?) ?? (json['par'] as String?) ?? '',
+      donnee: json['effet'] == 'accordee',
+      par: (json['decidePar'] as String?) ?? '',
       le: _date(json['le']),
       motif: (json['motif'] as String?) ?? '',
     );
@@ -476,6 +470,7 @@ class RoutageNotification {
     required this.capacite,
     required this.mode,
     required this.copieSuperAdmin,
+    this.actif = true,
   });
 
   /// `admission_recue`, `fuite_signalee`...
@@ -490,6 +485,10 @@ class RoutageNotification {
   /// Le super administrateur en copie.
   final bool copieSuperAdmin;
 
+  /// Faux : l'emetteur de cet evenement ne suit pas encore le reglage (il le
+  /// suivra en vague 2) ; l'ecran le dit.
+  final bool actif;
+
   /// Lit un reglage, ou `null`.
   static RoutageNotification? depuisJson(Object? json) {
     if (json is! Map) return null;
@@ -499,8 +498,8 @@ class RoutageNotification {
       evenement: e,
       capacite: (json['capacite'] as String?) ?? '',
       mode: ModeRoutage.depuisCode(json['mode']),
-      copieSuperAdmin:
-          json['copie_super_admin'] == true || json['copieSuperAdmin'] == true,
+      copieSuperAdmin: json['copieSuperAdmin'] == true,
+      actif: json['actif'] != false,
     );
   }
 }

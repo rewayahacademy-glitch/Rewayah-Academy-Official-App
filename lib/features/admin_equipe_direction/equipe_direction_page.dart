@@ -19,6 +19,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
+import '../../core/gestion_eleves/modeles_personnes.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -60,6 +62,9 @@ class EquipeDirectionPage extends ConsumerStatefulWidget {
     'equipe-direction-collaborateurs',
   );
 
+  /// La cle de la section « Mes dossiers ».
+  static const Key cleMesDossiers = ValueKey<String>('equipe-mes-dossiers');
+
   /// La cle de la section des alertes.
   static const Key cleAlertes = ValueKey<String>('equipe-direction-alertes');
 
@@ -72,6 +77,11 @@ class EquipeDirectionPage extends ConsumerStatefulWidget {
 
 class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
   String? _message;
+
+  /// Les dossiers des pages suivantes de « Mes dossiers » et le curseur de la
+  /// prochaine (vide : plus de suite).
+  List<MarqueFamille> _suiteDossiers = <MarqueFamille>[];
+  String? _curseurSuite;
 
   Future<void> _ouvrir(
     String titre,
@@ -90,6 +100,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
     // perdue doit s'y voir (D5 : « non confirme », pas « non envoye »).
     ref
       ..invalidate(equipeDirectionProvider)
+      ..invalidate(mesDossiersProvider)
       ..invalidate(routageNotificationsProvider);
     setState(() => _message = m);
   }
@@ -248,8 +259,90 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
             ],
           ),
         ),
+        if (c.a(CapaciteDirection.elevesVoir)) ...<Widget>[
+          Ecart.vXl,
+          _mesDossiers(),
+        ],
       ],
     );
+  }
+
+  /// Les familles dont la personne connectee est responsable.
+  Widget _mesDossiers() {
+    final AsyncValue<PageCurseur<MarqueFamille>> premiere = ref.watch(
+      mesDossiersProvider,
+    );
+    final r = t.ge.equipe.mesDossiers;
+    return Column(
+      key: EquipeDirectionPage.cleMesDossiers,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SectionHeader(titre: r.titre, compteur: premiere.value?.total),
+        Ecart.vSm,
+        Text(r.phrase),
+        Ecart.vMd,
+        BlocAsynchrone<PageCurseur<MarqueFamille>>(
+          valeur: premiere,
+          squelette: const Skeleton.texte(lignes: 2),
+          onReessayer: () => ref.invalidate(mesDossiersProvider),
+          estVide: (PageCurseur<MarqueFamille> p) =>
+              p.lignes.isEmpty && _suiteDossiers.isEmpty,
+          vide: EmptyState(message: r.aucun, icone: AppIcons.dossiers),
+          construire: (PageCurseur<MarqueFamille> p) {
+            final List<MarqueFamille> toutes = <MarqueFamille>[
+              ...p.lignes,
+              ..._suiteDossiers,
+            ];
+            final String? suivant = _curseurSuite ?? p.suivant;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                CarteLignes(
+                  lignes: <Widget>[
+                    for (final MarqueFamille f in toutes)
+                      SettingRow(
+                        key: ValueKey<String>('equipe-mon-dossier-${f.id}'),
+                        title: f.nom.isEmpty ? r.sansNom : f.nom,
+                        description: r.eleves(n: f.membres),
+                      ),
+                  ],
+                ),
+                if (suivant != null && _curseurSuite != '') ...<Widget>[
+                  Ecart.vMd,
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LienFleche(
+                      key: const ValueKey<String>('equipe-mes-dossiers-suite'),
+                      libelle: r.suite,
+                      fleche: false,
+                      onPress: () => _chargerSuite(suivant),
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Future<void> _chargerSuite(String curseur) async {
+    final PortEquipeDirection? port = ref.read(portEquipeDirectionProvider);
+    if (port == null) return;
+    try {
+      final PageCurseur<MarqueFamille> p = await port.mesDossiers(
+        curseur: curseur,
+      );
+      if (!mounted) return;
+      setState(() {
+        _suiteDossiers = <MarqueFamille>[..._suiteDossiers, ...p.lignes];
+        // Vide : plus de suite.
+        _curseurSuite = p.suivant ?? '';
+      });
+    } on Object {
+      // La lecture reste affichee ; « Afficher la suite » reste disponible.
+    }
   }
 
   Widget _listeCollaborateurs(List<LigneCollaborateur> l) {
@@ -315,6 +408,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
     n.copieSuperAdmin
         ? t.ge.equipe.alertes.copie
         : t.ge.equipe.alertes.sansCopie,
+    if (!n.actif) t.ge.equipe.alertes.inactif,
   ].join(' · ');
 
   Widget _colonneAlertes(CapacitesDirection c, bool horsLigne) {

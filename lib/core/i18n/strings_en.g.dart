@@ -14087,6 +14087,7 @@ class _Traductions$ge$equipe$en extends Traductions$ge$equipe$fr {
 	@override late final _Traductions$ge$equipe$collaborateurs$en collaborateurs = _Traductions$ge$equipe$collaborateurs$en._(_root);
 	@override late final _Traductions$ge$equipe$invitations$en invitations = _Traductions$ge$equipe$invitations$en._(_root);
 	@override late final _Traductions$ge$equipe$alertes$en alertes = _Traductions$ge$equipe$alertes$en._(_root);
+	@override late final _Traductions$ge$equipe$mesDossiers$en mesDossiers = _Traductions$ge$equipe$mesDossiers$en._(_root);
 	@override late final _Traductions$ge$equipe$liens$en liens = _Traductions$ge$equipe$liens$en._(_root);
 	@override late final _Traductions$ge$equipe$droits$en droits = _Traductions$ge$equipe$droits$en._(_root);
 	@override late final _Traductions$ge$equipe$indisponible$en indisponible = _Traductions$ge$equipe$indisponible$en._(_root);
@@ -14106,6 +14107,15 @@ class _Traductions$ge$antifuite$en extends Traductions$ge$antifuite$fr {
 	// Translations
 	@override String get masque => 'Contact masked';
 	@override String get masqueAide => 'A number, an address or a link was masked in this message.';
+	@override String get titre => 'Masked contacts';
+	@override String get sousTitre => 'The messages where a number, an address or a link was masked before reaching a family.';
+	@override late final _Traductions$ge$antifuite$vues$en vues = _Traductions$ge$antifuite$vues$en._(_root);
+	@override late final _Traductions$ge$antifuite$vide$en vide = _Traductions$ge$antifuite$vide$en._(_root);
+	@override late final _Traductions$ge$antifuite$ligne$en ligne = _Traductions$ge$antifuite$ligne$en._(_root);
+	@override late final _Traductions$ge$antifuite$decisions$en decisions = _Traductions$ge$antifuite$decisions$en._(_root);
+	@override String get suite => 'Show more';
+	@override late final _Traductions$ge$antifuite$lire$en lire = _Traductions$ge$antifuite$lire$en._(_root);
+	@override late final _Traductions$ge$antifuite$traiter$en traiter = _Traductions$ge$antifuite$traiter$en._(_root);
 }
 
 // Path: ge.codes
@@ -25727,11 +25737,28 @@ class _Traductions$ge$equipe$alertes$en extends Traductions$ge$equipe$alertes$fr
 	@override String get reserve => 'Setting the alerts is reserved to people who have the capability "Set the alerts". Ask the super administrator.';
 	@override String get copie => 'The super administrator in copy';
 	@override String get sansCopie => 'No copy to the super administrator';
+	@override String get inactif => 'No effect yet: this alert will follow the setting once it is connected.';
 	@override String get modifier => 'Set this alert';
 	@override late final _Traductions$ge$equipe$alertes$modes$en modes = _Traductions$ge$equipe$alertes$modes$en._(_root);
 	@override late final _Traductions$ge$equipe$alertes$modesAide$en modesAide = _Traductions$ge$equipe$alertes$modesAide$en._(_root);
 	@override late final _Traductions$ge$equipe$alertes$evenements$en evenements = _Traductions$ge$equipe$alertes$evenements$en._(_root);
 	@override late final _Traductions$ge$equipe$alertes$feuille$en feuille = _Traductions$ge$equipe$alertes$feuille$en._(_root);
+}
+
+// Path: ge.equipe.mesDossiers
+class _Traductions$ge$equipe$mesDossiers$en extends Traductions$ge$equipe$mesDossiers$fr {
+	_Traductions$ge$equipe$mesDossiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'My files';
+	@override String get phrase => 'The families you are in charge of.';
+	@override String get aucun => 'You have no file for now.';
+	@override String eleves({required Object n}) => 'Students: ${n}';
+	@override String depuis({required Object date}) => 'Assigned on ${date}';
+	@override String get suite => 'Show more';
+	@override String get sansNom => 'A family\'s file';
 }
 
 // Path: ge.equipe.liens
@@ -25858,6 +25885,99 @@ class _Traductions$ge$equipe$capacites$en extends Traductions$ge$equipe$capacite
 	// Translations
 	@override late final _Traductions$ge$equipe$capacites$rubriques$en rubriques = _Traductions$ge$equipe$capacites$rubriques$en._(_root);
 	@override late final _Traductions$ge$equipe$capacites$inconnue$en inconnue = _Traductions$ge$equipe$capacites$inconnue$en._(_root);
+}
+
+// Path: ge.antifuite.vues
+class _Traductions$ge$antifuite$vues$en extends Traductions$ge$antifuite$vues$fr {
+	_Traductions$ge$antifuite$vues$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get libelle => 'Show the reports';
+	@override String get ouverts => 'To review';
+	@override String get traites => 'Handled';
+	@override String get tous => 'All';
+}
+
+// Path: ge.antifuite.vide
+class _Traductions$ge$antifuite$vide$en extends Traductions$ge$antifuite$vide$fr {
+	_Traductions$ge$antifuite$vide$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouverts => 'No masked contact is waiting for review.';
+	@override String get traites => 'No handled report yet.';
+	@override String get tous => 'No contact has been masked yet.';
+}
+
+// Path: ge.antifuite.ligne
+class _Traductions$ge$antifuite$ligne$en extends Traductions$ge$antifuite$ligne$fr {
+	_Traductions$ge$antifuite$ligne$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get auteurInconnu => 'A team member';
+	@override String nombre({required Object n}) => 'Masked passages: ${n}';
+	@override String le({required Object date}) => 'On ${date}';
+	@override String get nonTraite => 'Not reviewed yet';
+	@override String menu({required Object nom}) => 'More actions for the report of ${nom}';
+	@override late final _Traductions$ge$antifuite$ligne$types$en types = _Traductions$ge$antifuite$ligne$types$en._(_root);
+}
+
+// Path: ge.antifuite.decisions
+class _Traductions$ge$antifuite$decisions$en extends Traductions$ge$antifuite$decisions$fr {
+	_Traductions$ge$antifuite$decisions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sans_suite => 'No action';
+	@override String get rappel_fait => 'Reminder given';
+	@override String get a_suivre => 'To follow';
+}
+
+// Path: ge.antifuite.lire
+class _Traductions$ge$antifuite$lire$en extends Traductions$ge$antifuite$lire$fr {
+	_Traductions$ge$antifuite$lire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Read the message';
+	@override String get titre => 'Read the message';
+	@override String get consequence => 'You are about to read the message as it was written, contact included. Every reading is noted in the log.';
+	@override String get motif => 'Why read it';
+	@override String get motifAide => 'A short sentence, kept in the log.';
+	@override String get envoyer => 'Read the message';
+	@override String get recu => 'What the family received';
+	@override String get original => 'What the person had written';
+	@override String envoyeLe({required Object date}) => 'Sent on ${date}';
+	@override String get aucunOriginal => 'The original is not kept for this message.';
+	@override String get fermer => 'Close';
+}
+
+// Path: ge.antifuite.traiter
+class _Traductions$ge$antifuite$traiter$en extends Traductions$ge$antifuite$traiter$fr {
+	_Traductions$ge$antifuite$traiter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Handle';
+	@override String get titre => 'Handle the report';
+	@override String get consequence => 'Your decision is kept with the date. It changes nothing for the family.';
+	@override String get decision => 'Your decision';
+	@override String get sans_suiteAide => 'Choose this when the contact is harmless, for example a page number taken for a phone number.';
+	@override String get rappel_faitAide => 'Choose this after reminding the person of the rule.';
+	@override String get a_suivreAide => 'Choose this when it needs watching: the report stays in "To review".';
+	@override String get note => 'Note (optional)';
+	@override String get noteAide => 'From 3 to 500 characters, kept with the decision.';
+	@override String get envoyer => 'Save the decision';
+	@override String get ok => 'Decision saved.';
+	@override String get choixManquant => 'Choose a decision.';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -29842,7 +29962,7 @@ class _Traductions$ge$equipe$collaborateur$dossiers$en extends Traductions$ge$eq
 	@override String depuis({required Object date}) => 'Assigned on ${date}';
 	@override String get liberer => 'Free the file';
 	@override String menu({required Object nom}) => 'More actions for ${nom}';
-	@override String get sansNom => 'Family without a name';
+	@override String get sansNom => 'A family\'s file';
 }
 
 // Path: ge.equipe.collaborateur.alertes
@@ -29931,6 +30051,20 @@ class _Traductions$ge$equipe$capacites$inconnue$en extends Traductions$ge$equipe
 	// Translations
 	@override String get titre => 'Another capability';
 	@override String get aide => 'This version of the app cannot describe it yet.';
+}
+
+// Path: ge.antifuite.ligne.types
+class _Traductions$ge$antifuite$ligne$types$en extends Traductions$ge$antifuite$ligne$types$fr {
+	_Traductions$ge$antifuite$ligne$types$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get telephone => 'Phone number';
+	@override String get courriel => 'E-mail address';
+	@override String get lien => 'Link';
+	@override String get pseudo => 'Messaging handle';
+	@override String get autre => 'Other contact';
 }
 
 // Path: recrutement.parcours.presentation.p1.academie
@@ -46773,6 +46907,7 @@ extension on TraductionsEn {
 			'ge.equipe.alertes.reserve' => 'Setting the alerts is reserved to people who have the capability "Set the alerts". Ask the super administrator.',
 			'ge.equipe.alertes.copie' => 'The super administrator in copy',
 			'ge.equipe.alertes.sansCopie' => 'No copy to the super administrator',
+			'ge.equipe.alertes.inactif' => 'No effect yet: this alert will follow the setting once it is connected.',
 			'ge.equipe.alertes.modifier' => 'Set this alert',
 			'ge.equipe.alertes.modes.responsable_puis_capacite' => 'The person in charge of the file, otherwise everyone who has the capability',
 			'ge.equipe.alertes.modes.tous_capacite' => 'Everyone who has the capability',
@@ -46795,6 +46930,13 @@ extension on TraductionsEn {
 			'ge.equipe.alertes.feuille.motifAide' => 'A short sentence, kept in the log.',
 			'ge.equipe.alertes.feuille.enregistrer' => 'Save the setting',
 			'ge.equipe.alertes.feuille.ok' => 'Setting saved.',
+			'ge.equipe.mesDossiers.titre' => 'My files',
+			'ge.equipe.mesDossiers.phrase' => 'The families you are in charge of.',
+			'ge.equipe.mesDossiers.aucun' => 'You have no file for now.',
+			'ge.equipe.mesDossiers.eleves' => ({required Object n}) => 'Students: ${n}',
+			'ge.equipe.mesDossiers.depuis' => ({required Object date}) => 'Assigned on ${date}',
+			'ge.equipe.mesDossiers.suite' => 'Show more',
+			'ge.equipe.mesDossiers.sansNom' => 'A family\'s file',
 			'ge.equipe.liens.missions' => 'Recruitment missions',
 			'ge.equipe.droits.titre' => 'This page is restricted',
 			'ge.equipe.droits.phrase' => 'Your account is not allowed to see the team. Ask the super administrator to give you that capability.',
@@ -46849,7 +46991,7 @@ extension on TraductionsEn {
 			'ge.equipe.collaborateur.dossiers.depuis' => ({required Object date}) => 'Assigned on ${date}',
 			'ge.equipe.collaborateur.dossiers.liberer' => 'Free the file',
 			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'More actions for ${nom}',
-			'ge.equipe.collaborateur.dossiers.sansNom' => 'Family without a name',
+			'ge.equipe.collaborateur.dossiers.sansNom' => 'A family\'s file',
 			'ge.equipe.collaborateur.alertes.titre' => 'Alerts received',
 			'ge.equipe.collaborateur.alertes.phrase' => 'The alerts this person receives, from their capabilities.',
 			'ge.equipe.collaborateur.alertes.aucune' => 'This person receives no alert.',
@@ -46995,6 +47137,52 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.inconnue.aide' => 'This version of the app cannot describe it yet.',
 			'ge.antifuite.masque' => 'Contact masked',
 			'ge.antifuite.masqueAide' => 'A number, an address or a link was masked in this message.',
+			'ge.antifuite.titre' => 'Masked contacts',
+			'ge.antifuite.sousTitre' => 'The messages where a number, an address or a link was masked before reaching a family.',
+			'ge.antifuite.vues.libelle' => 'Show the reports',
+			'ge.antifuite.vues.ouverts' => 'To review',
+			'ge.antifuite.vues.traites' => 'Handled',
+			'ge.antifuite.vues.tous' => 'All',
+			'ge.antifuite.vide.ouverts' => 'No masked contact is waiting for review.',
+			'ge.antifuite.vide.traites' => 'No handled report yet.',
+			'ge.antifuite.vide.tous' => 'No contact has been masked yet.',
+			'ge.antifuite.ligne.auteurInconnu' => 'A team member',
+			'ge.antifuite.ligne.nombre' => ({required Object n}) => 'Masked passages: ${n}',
+			'ge.antifuite.ligne.le' => ({required Object date}) => 'On ${date}',
+			'ge.antifuite.ligne.nonTraite' => 'Not reviewed yet',
+			'ge.antifuite.ligne.menu' => ({required Object nom}) => 'More actions for the report of ${nom}',
+			'ge.antifuite.ligne.types.telephone' => 'Phone number',
+			'ge.antifuite.ligne.types.courriel' => 'E-mail address',
+			'ge.antifuite.ligne.types.lien' => 'Link',
+			'ge.antifuite.ligne.types.pseudo' => 'Messaging handle',
+			'ge.antifuite.ligne.types.autre' => 'Other contact',
+			'ge.antifuite.decisions.sans_suite' => 'No action',
+			'ge.antifuite.decisions.rappel_fait' => 'Reminder given',
+			'ge.antifuite.decisions.a_suivre' => 'To follow',
+			'ge.antifuite.suite' => 'Show more',
+			'ge.antifuite.lire.action' => 'Read the message',
+			'ge.antifuite.lire.titre' => 'Read the message',
+			'ge.antifuite.lire.consequence' => 'You are about to read the message as it was written, contact included. Every reading is noted in the log.',
+			'ge.antifuite.lire.motif' => 'Why read it',
+			'ge.antifuite.lire.motifAide' => 'A short sentence, kept in the log.',
+			'ge.antifuite.lire.envoyer' => 'Read the message',
+			'ge.antifuite.lire.recu' => 'What the family received',
+			'ge.antifuite.lire.original' => 'What the person had written',
+			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Sent on ${date}',
+			'ge.antifuite.lire.aucunOriginal' => 'The original is not kept for this message.',
+			'ge.antifuite.lire.fermer' => 'Close',
+			'ge.antifuite.traiter.action' => 'Handle',
+			'ge.antifuite.traiter.titre' => 'Handle the report',
+			'ge.antifuite.traiter.consequence' => 'Your decision is kept with the date. It changes nothing for the family.',
+			'ge.antifuite.traiter.decision' => 'Your decision',
+			'ge.antifuite.traiter.sans_suiteAide' => 'Choose this when the contact is harmless, for example a page number taken for a phone number.',
+			'ge.antifuite.traiter.rappel_faitAide' => 'Choose this after reminding the person of the rule.',
+			'ge.antifuite.traiter.a_suivreAide' => 'Choose this when it needs watching: the report stays in "To review".',
+			'ge.antifuite.traiter.note' => 'Note (optional)',
+			'ge.antifuite.traiter.noteAide' => 'From 3 to 500 characters, kept with the decision.',
+			'ge.antifuite.traiter.envoyer' => 'Save the decision',
+			'ge.antifuite.traiter.ok' => 'Decision saved.',
+			'ge.antifuite.traiter.choixManquant' => 'Choose a decision.',
 			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			_ => null,
 		};

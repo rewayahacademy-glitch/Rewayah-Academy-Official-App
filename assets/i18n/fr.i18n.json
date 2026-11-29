@@ -18782,6 +18782,7 @@
         "reserve": "Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.",
         "copie": "Le super administrateur en copie",
         "sansCopie": "Sans copie au super administrateur",
+        "inactif": "Sans effet pour l'instant : cette alerte suivra le réglage quand elle sera branchée.",
         "modifier": "Régler cette alerte",
         "modes": {
           "responsable_puis_capacite": "Le responsable du dossier, sinon toutes les personnes qui ont la capacité",
@@ -18812,6 +18813,15 @@
           "enregistrer": "Enregistrer le réglage",
           "ok": "Réglage enregistré."
         }
+      },
+      "mesDossiers": {
+        "titre": "Mes dossiers",
+        "phrase": "Les familles dont vous êtes responsable.",
+        "aucun": "Vous n'avez aucun dossier pour l'instant.",
+        "eleves": "Élèves : {n}",
+        "depuis": "Attribué le {date}",
+        "suite": "Afficher la suite",
+        "sansNom": "Dossier d'une famille"
       },
       "liens": {
         "missions": "Missions de recrutement"
@@ -18881,7 +18891,7 @@
           "depuis": "Attribué le {date}",
           "liberer": "Libérer le dossier",
           "menu": "Autres actions pour {nom}",
-          "sansNom": "Famille sans nom"
+          "sansNom": "Dossier d'une famille"
         },
         "alertes": {
           "titre": "Alertes reçues",
@@ -19150,7 +19160,68 @@
     },
     "antifuite": {
       "masque": "Contact masqué",
-      "masqueAide": "Un numéro, une adresse ou un lien a été masqué dans ce message."
+      "masqueAide": "Un numéro, une adresse ou un lien a été masqué dans ce message.",
+      "titre": "Contacts masqués",
+      "droits": "Votre compte n'a pas la capacité de voir les contacts masqués. Demandez au super administrateur de vous la donner.",
+      "sousTitre": "Les messages où un numéro, une adresse ou un lien a été masqué avant d'arriver à une famille.",
+      "vues": {
+        "libelle": "Afficher les signalements",
+        "ouverts": "À examiner",
+        "traites": "Traités",
+        "tous": "Tous"
+      },
+      "vide": {
+        "ouverts": "Aucun contact masqué n'attend d'examen.",
+        "traites": "Aucun signalement traité pour l'instant.",
+        "tous": "Aucun contact n'a encore été masqué."
+      },
+      "ligne": {
+        "auteurInconnu": "Un membre de l'équipe",
+        "nombre": "Passages masqués : {n}",
+        "le": "Le {date}",
+        "nonTraite": "Pas encore examiné",
+        "menu": "Autres actions pour le signalement de {nom}",
+        "types": {
+          "telephone": "Numéro de téléphone",
+          "courriel": "Adresse e-mail",
+          "lien": "Lien",
+          "pseudo": "Identifiant de messagerie",
+          "autre": "Autre contact"
+        }
+      },
+      "decisions": {
+        "sans_suite": "Sans suite",
+        "rappel_fait": "Rappel fait",
+        "a_suivre": "À suivre"
+      },
+      "suite": "Afficher la suite",
+      "lire": {
+        "action": "Lire le message",
+        "titre": "Lire le message",
+        "consequence": "Vous allez lire le message tel qu'il a été écrit, contact compris. Chaque lecture est notée dans le journal.",
+        "motif": "Pourquoi le lire",
+        "motifAide": "Une phrase courte, gardée dans le journal.",
+        "envoyer": "Lire le message",
+        "recu": "Ce que la famille a reçu",
+        "original": "Ce que la personne avait écrit",
+        "envoyeLe": "Envoyé le {date}",
+        "aucunOriginal": "L'original n'est pas gardé pour ce message.",
+        "fermer": "Fermer"
+      },
+      "traiter": {
+        "action": "Traiter",
+        "titre": "Traiter le signalement",
+        "consequence": "Votre décision est gardée avec la date. Elle ne change rien pour la famille.",
+        "decision": "Votre décision",
+        "sans_suiteAide": "À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.",
+        "rappel_faitAide": "À choisir après avoir rappelé la règle à la personne.",
+        "a_suivreAide": "À choisir quand il faut surveiller : le signalement reste dans « À examiner ».",
+        "note": "Note (facultative)",
+        "noteAide": "De 3 à 500 signes, gardée avec la décision.",
+        "envoyer": "Enregistrer la décision",
+        "ok": "Décision enregistrée.",
+        "choixManquant": "Choisissez une décision."
+      }
     },
     "codes": {
       "autre": "Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer."

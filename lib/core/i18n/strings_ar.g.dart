@@ -14624,6 +14624,7 @@ class _Traductions$ge$equipe$ar extends Traductions$ge$equipe$fr {
 	@override late final _Traductions$ge$equipe$collaborateurs$ar collaborateurs = _Traductions$ge$equipe$collaborateurs$ar._(_root);
 	@override late final _Traductions$ge$equipe$invitations$ar invitations = _Traductions$ge$equipe$invitations$ar._(_root);
 	@override late final _Traductions$ge$equipe$alertes$ar alertes = _Traductions$ge$equipe$alertes$ar._(_root);
+	@override late final _Traductions$ge$equipe$mesDossiers$ar mesDossiers = _Traductions$ge$equipe$mesDossiers$ar._(_root);
 	@override late final _Traductions$ge$equipe$liens$ar liens = _Traductions$ge$equipe$liens$ar._(_root);
 	@override late final _Traductions$ge$equipe$droits$ar droits = _Traductions$ge$equipe$droits$ar._(_root);
 	@override late final _Traductions$ge$equipe$indisponible$ar indisponible = _Traductions$ge$equipe$indisponible$ar._(_root);
@@ -14643,6 +14644,15 @@ class _Traductions$ge$antifuite$ar extends Traductions$ge$antifuite$fr {
 	// Translations
 	@override String get masque => 'بيانات تواصل محجوبة';
 	@override String get masqueAide => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.';
+	@override String get titre => 'بيانات التواصل المحجوبة';
+	@override String get sousTitre => 'الرسائل التي حُجب فيها رقم أو عنوان أو رابط قبل وصولها إلى أسرة.';
+	@override late final _Traductions$ge$antifuite$vues$ar vues = _Traductions$ge$antifuite$vues$ar._(_root);
+	@override late final _Traductions$ge$antifuite$vide$ar vide = _Traductions$ge$antifuite$vide$ar._(_root);
+	@override late final _Traductions$ge$antifuite$ligne$ar ligne = _Traductions$ge$antifuite$ligne$ar._(_root);
+	@override late final _Traductions$ge$antifuite$decisions$ar decisions = _Traductions$ge$antifuite$decisions$ar._(_root);
+	@override String get suite => 'عرض المزيد';
+	@override late final _Traductions$ge$antifuite$lire$ar lire = _Traductions$ge$antifuite$lire$ar._(_root);
+	@override late final _Traductions$ge$antifuite$traiter$ar traiter = _Traductions$ge$antifuite$traiter$ar._(_root);
 }
 
 // Path: ge.codes
@@ -26723,11 +26733,28 @@ class _Traductions$ge$equipe$alertes$ar extends Traductions$ge$equipe$alertes$fr
 	@override String get reserve => 'ضبط التنبيهات محجوز لمن يملك صلاحية «ضبط التنبيهات». اطلبه من المشرف الأعلى.';
 	@override String get copie => 'مع نسخة للمشرف الأعلى';
 	@override String get sansCopie => 'دون نسخة للمشرف الأعلى';
+	@override String get inactif => 'لا أثر له الآن: سيتبع هذا التنبيه الضبط حين يتم ربطه.';
 	@override String get modifier => 'ضبط هذا التنبيه';
 	@override late final _Traductions$ge$equipe$alertes$modes$ar modes = _Traductions$ge$equipe$alertes$modes$ar._(_root);
 	@override late final _Traductions$ge$equipe$alertes$modesAide$ar modesAide = _Traductions$ge$equipe$alertes$modesAide$ar._(_root);
 	@override late final _Traductions$ge$equipe$alertes$evenements$ar evenements = _Traductions$ge$equipe$alertes$evenements$ar._(_root);
 	@override late final _Traductions$ge$equipe$alertes$feuille$ar feuille = _Traductions$ge$equipe$alertes$feuille$ar._(_root);
+}
+
+// Path: ge.equipe.mesDossiers
+class _Traductions$ge$equipe$mesDossiers$ar extends Traductions$ge$equipe$mesDossiers$fr {
+	_Traductions$ge$equipe$mesDossiers$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ملفاتي';
+	@override String get phrase => 'الأسر التي أنت مسؤول عنها.';
+	@override String get aucun => 'ليس لديك أي ملف حاليًا.';
+	@override String eleves({required Object n}) => 'الطلاب: ⁨${n}⁩';
+	@override String depuis({required Object date}) => 'أُسند في ⁨${date}⁩';
+	@override String get suite => 'عرض المزيد';
+	@override String get sansNom => 'ملف أسرة';
 }
 
 // Path: ge.equipe.liens
@@ -26854,6 +26881,99 @@ class _Traductions$ge$equipe$capacites$ar extends Traductions$ge$equipe$capacite
 	// Translations
 	@override late final _Traductions$ge$equipe$capacites$rubriques$ar rubriques = _Traductions$ge$equipe$capacites$rubriques$ar._(_root);
 	@override late final _Traductions$ge$equipe$capacites$inconnue$ar inconnue = _Traductions$ge$equipe$capacites$inconnue$ar._(_root);
+}
+
+// Path: ge.antifuite.vues
+class _Traductions$ge$antifuite$vues$ar extends Traductions$ge$antifuite$vues$fr {
+	_Traductions$ge$antifuite$vues$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get libelle => 'عرض البلاغات';
+	@override String get ouverts => 'للمراجعة';
+	@override String get traites => 'المعالَجة';
+	@override String get tous => 'الكل';
+}
+
+// Path: ge.antifuite.vide
+class _Traductions$ge$antifuite$vide$ar extends Traductions$ge$antifuite$vide$fr {
+	_Traductions$ge$antifuite$vide$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouverts => 'لا توجد بيانات تواصل محجوبة تنتظر المراجعة.';
+	@override String get traites => 'لا يوجد بلاغ معالَج بعد.';
+	@override String get tous => 'لم تُحجب أي بيانات تواصل بعد.';
+}
+
+// Path: ge.antifuite.ligne
+class _Traductions$ge$antifuite$ligne$ar extends Traductions$ge$antifuite$ligne$fr {
+	_Traductions$ge$antifuite$ligne$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get auteurInconnu => 'أحد أعضاء الفريق';
+	@override String nombre({required Object n}) => 'المواضع المحجوبة: ⁨${n}⁩';
+	@override String le({required Object date}) => 'في ⁨${date}⁩';
+	@override String get nonTraite => 'لم تتم مراجعته بعد';
+	@override String menu({required Object nom}) => 'إجراءات أخرى لبلاغ ⁨${nom}⁩';
+	@override late final _Traductions$ge$antifuite$ligne$types$ar types = _Traductions$ge$antifuite$ligne$types$ar._(_root);
+}
+
+// Path: ge.antifuite.decisions
+class _Traductions$ge$antifuite$decisions$ar extends Traductions$ge$antifuite$decisions$fr {
+	_Traductions$ge$antifuite$decisions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sans_suite => 'دون إجراء';
+	@override String get rappel_fait => 'تم التذكير';
+	@override String get a_suivre => 'للمتابعة';
+}
+
+// Path: ge.antifuite.lire
+class _Traductions$ge$antifuite$lire$ar extends Traductions$ge$antifuite$lire$fr {
+	_Traductions$ge$antifuite$lire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'قراءة الرسالة';
+	@override String get titre => 'قراءة الرسالة';
+	@override String get consequence => 'ستقرأ الرسالة كما كُتبت، مع بيانات التواصل. كل قراءة تُدوَّن في السجل.';
+	@override String get motif => 'سبب القراءة';
+	@override String get motifAide => 'جملة قصيرة تُحفظ في السجل.';
+	@override String get envoyer => 'قراءة الرسالة';
+	@override String get recu => 'ما وصل إلى الأسرة';
+	@override String get original => 'ما كتبه الشخص';
+	@override String envoyeLe({required Object date}) => 'أُرسلت في ⁨${date}⁩';
+	@override String get aucunOriginal => 'الأصل غير محفوظ لهذه الرسالة.';
+	@override String get fermer => 'إغلاق';
+}
+
+// Path: ge.antifuite.traiter
+class _Traductions$ge$antifuite$traiter$ar extends Traductions$ge$antifuite$traiter$fr {
+	_Traductions$ge$antifuite$traiter$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'معالجة';
+	@override String get titre => 'معالجة البلاغ';
+	@override String get consequence => 'يُحفظ قرارك مع التاريخ. ولا يغيّر شيئًا بالنسبة إلى الأسرة.';
+	@override String get decision => 'قرارك';
+	@override String get sans_suiteAide => 'اختره حين تكون بيانات التواصل غير مؤذية، كرقم صفحة اعتُبر رقم هاتف.';
+	@override String get rappel_faitAide => 'اختره بعد تذكير الشخص بالقاعدة.';
+	@override String get a_suivreAide => 'اختره حين يلزم الانتباه: يبقى البلاغ في «للمراجعة».';
+	@override String get note => 'ملاحظة (اختيارية)';
+	@override String get noteAide => 'من 3 إلى 500 حرف، تُحفظ مع القرار.';
+	@override String get envoyer => 'حفظ القرار';
+	@override String get ok => 'حُفظ القرار.';
+	@override String get choixManquant => 'اختر قرارًا.';
 }
 
 // Path: classe.entree.demo.roles
@@ -30882,7 +31002,7 @@ class _Traductions$ge$equipe$collaborateur$dossiers$ar extends Traductions$ge$eq
 	@override String depuis({required Object date}) => 'أُسند في ⁨${date}⁩';
 	@override String get liberer => 'تحرير الملف';
 	@override String menu({required Object nom}) => 'إجراءات أخرى لـ ⁨${nom}⁩';
-	@override String get sansNom => 'أسرة بلا اسم';
+	@override String get sansNom => 'ملف أسرة';
 }
 
 // Path: ge.equipe.collaborateur.alertes
@@ -30971,6 +31091,20 @@ class _Traductions$ge$equipe$capacites$inconnue$ar extends Traductions$ge$equipe
 	// Translations
 	@override String get titre => 'صلاحية أخرى';
 	@override String get aide => 'لا تعرف هذه النسخة من التطبيق وصفها بعد.';
+}
+
+// Path: ge.antifuite.ligne.types
+class _Traductions$ge$antifuite$ligne$types$ar extends Traductions$ge$antifuite$ligne$types$fr {
+	_Traductions$ge$antifuite$ligne$types$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get telephone => 'رقم هاتف';
+	@override String get courriel => 'بريد إلكتروني';
+	@override String get lien => 'رابط';
+	@override String get pseudo => 'معرّف في تطبيق مراسلة';
+	@override String get autre => 'بيانات تواصل أخرى';
 }
 
 // Path: com.annonces.administration.moderation.regleMotif
@@ -47825,6 +47959,7 @@ extension on TraductionsAr {
 			'ge.equipe.alertes.reserve' => 'ضبط التنبيهات محجوز لمن يملك صلاحية «ضبط التنبيهات». اطلبه من المشرف الأعلى.',
 			'ge.equipe.alertes.copie' => 'مع نسخة للمشرف الأعلى',
 			'ge.equipe.alertes.sansCopie' => 'دون نسخة للمشرف الأعلى',
+			'ge.equipe.alertes.inactif' => 'لا أثر له الآن: سيتبع هذا التنبيه الضبط حين يتم ربطه.',
 			'ge.equipe.alertes.modifier' => 'ضبط هذا التنبيه',
 			'ge.equipe.alertes.modes.responsable_puis_capacite' => 'المسؤول عن الملف، وإلا فكل من يملك الصلاحية',
 			'ge.equipe.alertes.modes.tous_capacite' => 'كل من يملك الصلاحية',
@@ -47847,6 +47982,13 @@ extension on TraductionsAr {
 			'ge.equipe.alertes.feuille.motifAide' => 'جملة قصيرة تُحفظ في السجل.',
 			'ge.equipe.alertes.feuille.enregistrer' => 'حفظ الضبط',
 			'ge.equipe.alertes.feuille.ok' => 'حُفظ الضبط.',
+			'ge.equipe.mesDossiers.titre' => 'ملفاتي',
+			'ge.equipe.mesDossiers.phrase' => 'الأسر التي أنت مسؤول عنها.',
+			'ge.equipe.mesDossiers.aucun' => 'ليس لديك أي ملف حاليًا.',
+			'ge.equipe.mesDossiers.eleves' => ({required Object n}) => 'الطلاب: ⁨${n}⁩',
+			'ge.equipe.mesDossiers.depuis' => ({required Object date}) => 'أُسند في ⁨${date}⁩',
+			'ge.equipe.mesDossiers.suite' => 'عرض المزيد',
+			'ge.equipe.mesDossiers.sansNom' => 'ملف أسرة',
 			'ge.equipe.liens.missions' => 'مهام التوظيف',
 			'ge.equipe.droits.titre' => 'هذه الصفحة محجوزة',
 			'ge.equipe.droits.phrase' => 'ليست لحسابك صلاحية الاطلاع على الفريق. اطلب من المشرف الأعلى منحك إياها.',
@@ -47901,7 +48043,7 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.dossiers.depuis' => ({required Object date}) => 'أُسند في ⁨${date}⁩',
 			'ge.equipe.collaborateur.dossiers.liberer' => 'تحرير الملف',
 			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'إجراءات أخرى لـ ⁨${nom}⁩',
-			'ge.equipe.collaborateur.dossiers.sansNom' => 'أسرة بلا اسم',
+			'ge.equipe.collaborateur.dossiers.sansNom' => 'ملف أسرة',
 			'ge.equipe.collaborateur.alertes.titre' => 'التنبيهات الواصلة',
 			'ge.equipe.collaborateur.alertes.phrase' => 'التنبيهات التي يتلقاها هذا الشخص بحسب صلاحياته.',
 			'ge.equipe.collaborateur.alertes.aucune' => 'لا يتلقى هذا الشخص أي تنبيه.',
@@ -48047,6 +48189,52 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.inconnue.aide' => 'لا تعرف هذه النسخة من التطبيق وصفها بعد.',
 			'ge.antifuite.masque' => 'بيانات تواصل محجوبة',
 			'ge.antifuite.masqueAide' => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.',
+			'ge.antifuite.titre' => 'بيانات التواصل المحجوبة',
+			'ge.antifuite.sousTitre' => 'الرسائل التي حُجب فيها رقم أو عنوان أو رابط قبل وصولها إلى أسرة.',
+			'ge.antifuite.vues.libelle' => 'عرض البلاغات',
+			'ge.antifuite.vues.ouverts' => 'للمراجعة',
+			'ge.antifuite.vues.traites' => 'المعالَجة',
+			'ge.antifuite.vues.tous' => 'الكل',
+			'ge.antifuite.vide.ouverts' => 'لا توجد بيانات تواصل محجوبة تنتظر المراجعة.',
+			'ge.antifuite.vide.traites' => 'لا يوجد بلاغ معالَج بعد.',
+			'ge.antifuite.vide.tous' => 'لم تُحجب أي بيانات تواصل بعد.',
+			'ge.antifuite.ligne.auteurInconnu' => 'أحد أعضاء الفريق',
+			'ge.antifuite.ligne.nombre' => ({required Object n}) => 'المواضع المحجوبة: ⁨${n}⁩',
+			'ge.antifuite.ligne.le' => ({required Object date}) => 'في ⁨${date}⁩',
+			'ge.antifuite.ligne.nonTraite' => 'لم تتم مراجعته بعد',
+			'ge.antifuite.ligne.menu' => ({required Object nom}) => 'إجراءات أخرى لبلاغ ⁨${nom}⁩',
+			'ge.antifuite.ligne.types.telephone' => 'رقم هاتف',
+			'ge.antifuite.ligne.types.courriel' => 'بريد إلكتروني',
+			'ge.antifuite.ligne.types.lien' => 'رابط',
+			'ge.antifuite.ligne.types.pseudo' => 'معرّف في تطبيق مراسلة',
+			'ge.antifuite.ligne.types.autre' => 'بيانات تواصل أخرى',
+			'ge.antifuite.decisions.sans_suite' => 'دون إجراء',
+			'ge.antifuite.decisions.rappel_fait' => 'تم التذكير',
+			'ge.antifuite.decisions.a_suivre' => 'للمتابعة',
+			'ge.antifuite.suite' => 'عرض المزيد',
+			'ge.antifuite.lire.action' => 'قراءة الرسالة',
+			'ge.antifuite.lire.titre' => 'قراءة الرسالة',
+			'ge.antifuite.lire.consequence' => 'ستقرأ الرسالة كما كُتبت، مع بيانات التواصل. كل قراءة تُدوَّن في السجل.',
+			'ge.antifuite.lire.motif' => 'سبب القراءة',
+			'ge.antifuite.lire.motifAide' => 'جملة قصيرة تُحفظ في السجل.',
+			'ge.antifuite.lire.envoyer' => 'قراءة الرسالة',
+			'ge.antifuite.lire.recu' => 'ما وصل إلى الأسرة',
+			'ge.antifuite.lire.original' => 'ما كتبه الشخص',
+			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'أُرسلت في ⁨${date}⁩',
+			'ge.antifuite.lire.aucunOriginal' => 'الأصل غير محفوظ لهذه الرسالة.',
+			'ge.antifuite.lire.fermer' => 'إغلاق',
+			'ge.antifuite.traiter.action' => 'معالجة',
+			'ge.antifuite.traiter.titre' => 'معالجة البلاغ',
+			'ge.antifuite.traiter.consequence' => 'يُحفظ قرارك مع التاريخ. ولا يغيّر شيئًا بالنسبة إلى الأسرة.',
+			'ge.antifuite.traiter.decision' => 'قرارك',
+			'ge.antifuite.traiter.sans_suiteAide' => 'اختره حين تكون بيانات التواصل غير مؤذية، كرقم صفحة اعتُبر رقم هاتف.',
+			'ge.antifuite.traiter.rappel_faitAide' => 'اختره بعد تذكير الشخص بالقاعدة.',
+			'ge.antifuite.traiter.a_suivreAide' => 'اختره حين يلزم الانتباه: يبقى البلاغ في «للمراجعة».',
+			'ge.antifuite.traiter.note' => 'ملاحظة (اختيارية)',
+			'ge.antifuite.traiter.noteAide' => 'من 3 إلى 500 حرف، تُحفظ مع القرار.',
+			'ge.antifuite.traiter.envoyer' => 'حفظ القرار',
+			'ge.antifuite.traiter.ok' => 'حُفظ القرار.',
+			'ge.antifuite.traiter.choixManquant' => 'اختر قرارًا.',
 			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			_ => null,
 		};

@@ -179,7 +179,9 @@ import 'core/fraicheur/veille_supabase.dart';
 import 'core/gestion_eleves/capacites_direction.dart'
     show portCapacitesDirectionProvider;
 import 'core/gestion_eleves/capacites_direction_supabase.dart';
+import 'core/gestion_eleves/contacts_masques_supabase.dart';
 import 'core/gestion_eleves/equipe_direction_supabase.dart';
+import 'core/gestion_eleves/port_contacts_masques.dart';
 import 'core/gestion_eleves/port_equipe_direction.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/identite/matricule_supabase.dart';
@@ -361,6 +363,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portCapacitesDirectionProvider.overrideWithValue(
     CapacitesDirectionSupabase(Supabase.instance.client),
+  ),
+  portContactsMasquesProvider.overrideWithValue(
+    ContactsMasquesSupabase(Supabase.instance.client),
   ),
   portEquipeDirectionProvider.overrideWithValue(
     EquipeDirectionSupabase(Supabase.instance.client),

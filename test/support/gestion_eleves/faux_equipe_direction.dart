@@ -5,6 +5,8 @@
 import 'dart:async';
 
 import 'package:rewayah_academy/core/gestion_eleves/modeles_equipe_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_equipe_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 
@@ -507,6 +509,9 @@ class FauxEquipeDirection implements PortEquipeDirection {
     List<Collaborateur>? collaborateurs,
     this.invitations = const <InvitationCollaborateur>[],
     this.routages = routageDeTest,
+    this.mesFamilles = const <MarqueFamille>[
+      MarqueFamille(id: 'f-1', nom: 'Famille Exemple', membres: 2, couleur: 0),
+    ],
     this.retenue,
     this.erreurLecture,
     this.erreurGeste,
@@ -520,6 +525,9 @@ class FauxEquipeDirection implements PortEquipeDirection {
 
   /// Les reglages de notification.
   final List<RoutageNotification> routages;
+
+  /// Les dossiers de la personne connectee.
+  final List<MarqueFamille> mesFamilles;
 
   /// Tant qu'il n'est pas complete, toute lecture attend.
   final Completer<void>? retenue;
@@ -634,6 +642,16 @@ class FauxEquipeDirection implements PortEquipeDirection {
     'motif': motif,
     'cle': cle,
   });
+
+  @override
+  Future<PageCurseur<MarqueFamille>> mesDossiers({String? curseur}) => _lire(
+    () => PageCurseur<MarqueFamille>(
+      lignes: mesFamilles,
+      total: mesFamilles.length,
+      suivant: null,
+      taille: mesFamilles.length,
+    ),
+  );
 
   @override
   Future<List<RoutageNotification>> routage() => _lire(() => routages);

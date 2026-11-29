@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
 import 'modeles_equipe_direction.dart';
+import 'modeles_personnes.dart';
+import 'page_curseur.dart';
 import 'reponse_geste.dart';
 
 /// La dependance serveur de la page, pour la trace : jamais affichee.
@@ -69,6 +71,9 @@ abstract interface class PortEquipeDirection {
     required String cle,
   });
 
+  /// Les familles dont la personne connectee est responsable (`mes_dossiers`).
+  Future<PageCurseur<MarqueFamille>> mesDossiers({String? curseur});
+
   /// Qui recoit quelle alerte.
   Future<List<RoutageNotification>> routage();
 
@@ -118,6 +123,11 @@ final collaborateurProvider = FutureProvider.autoDispose
       }
       return port.lire(profil);
     }, retry: (int _, Object _) => null);
+
+/// Les premiers dossiers de la personne connectee.
+final FutureProvider<PageCurseur<MarqueFamille>> mesDossiersProvider = _lecture(
+  (PortEquipeDirection p) => p.mesDossiers(),
+);
 
 /// Les reglages de notification.
 final FutureProvider<List<RoutageNotification>> routageNotificationsProvider =

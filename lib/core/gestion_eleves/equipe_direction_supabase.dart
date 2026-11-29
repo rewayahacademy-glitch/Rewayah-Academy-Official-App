@@ -13,6 +13,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../capacites/capacite_indisponible.dart';
 import 'modeles_equipe_direction.dart';
+import 'modeles_personnes.dart';
+import 'page_curseur.dart';
 import 'port_equipe_direction.dart';
 import 'reponse_geste.dart';
 
@@ -53,7 +55,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   @override
   Future<List<RubriqueCapacites>> catalogue() async {
     final Object? brut = await _rpc('catalogue_capacites');
-    final Object? liste = brut is Map ? brut['rubriques'] : brut;
+    final Object? liste = brut;
     final List<RubriqueCapacites> r =
         <RubriqueCapacites>[
           if (liste is List)
@@ -147,11 +149,35 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   });
 
   @override
+  Future<PageCurseur<MarqueFamille>> mesDossiers({String? curseur}) async {
+    final Object? brut = await _rpc('mes_dossiers', <String, dynamic>{
+      'p_curseur': curseur,
+    });
+    if (brut is! Map) throw const FormatException('Page illisible');
+    final Object? liste = brut['familles'];
+    final List<MarqueFamille> lignes = <MarqueFamille>[
+      if (liste is List)
+        for (final Object? l in liste)
+          if (l is Map && l['id'] is String)
+            MarqueFamille(
+              id: l['id'] as String,
+              nom: (l['nom'] as String?) ?? '',
+              membres: (l['eleves'] as num?)?.toInt() ?? 0,
+              couleur: 0,
+            ),
+    ];
+    return PageCurseur<MarqueFamille>(
+      lignes: lignes,
+      total: (brut['total'] as num?)?.toInt() ?? lignes.length,
+      suivant: brut['suivant'] as String?,
+      taille: lignes.length,
+    );
+  }
+
+  @override
   Future<List<RoutageNotification>> routage() async {
     final Object? brut = await _rpc('lire_routage_notifications');
-    final Object? liste = brut is Map
-        ? (brut['routage'] ?? brut['evenements'])
-        : brut;
+    final Object? liste = brut is Map ? brut['routes'] : null;
     return <RoutageNotification>[
       if (liste is List)
         for (final Object? l in liste)

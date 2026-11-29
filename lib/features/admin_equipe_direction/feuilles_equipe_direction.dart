@@ -65,22 +65,33 @@ mixin EnvoiEquipeDirection<W extends ConsumerStatefulWidget>
   Future<void> envoyer(
     Future<String> Function(PortEquipeDirection port, String cle) geste,
     ValueChanged<String> fini,
+  ) {
+    final PortEquipeDirection? port = ref.read(portEquipeDirectionProvider);
+    return envoyerSans((String c) {
+      if (port == null) {
+        throw const CapaciteIndisponible(dependanceEquipeDirection);
+      }
+      return geste(port, c);
+    }, fini);
+  }
+
+  /// Comme [envoyer], pour un geste qui ne passe pas par le port de l'equipe
+  /// (les contacts masques).
+  Future<void> envoyerSans(
+    Future<String> Function(String cle) geste,
+    ValueChanged<String> fini,
   ) async {
     if (enCours) return;
-    final PortEquipeDirection? port = ref.read(portEquipeDirectionProvider);
     setState(() {
       enCours = true;
       refus = null;
     });
     try {
-      if (port == null) {
-        throw const CapaciteIndisponible(dependanceEquipeDirection);
-      }
       final String c = cle ??= nouvelleCleEquipe();
       final String m = await avecDoubleVerification<String>(
         context,
         ref,
-        () => geste(port, c),
+        () => geste(c),
         refus: (Object e) => e is CapaciteManquante || estRefusDeDroit(e),
       );
       if (!mounted) return;

@@ -54,6 +54,8 @@ import '../../features/admin_enseignants/enseignants_page.dart'
 import '../../features/admin_equipe/equipe_page.dart' deferred as d_equipe_page;
 import '../../features/admin_equipe_direction/collaborateur_page.dart'
     deferred as d_collaborateur_page;
+import '../../features/admin_equipe_direction/contacts_masques_page.dart'
+    deferred as d_contacts_masques_page;
 import '../../features/admin_equipe_direction/equipe_direction_page.dart'
     deferred as d_equipe_direction_page;
 import '../../features/admin_finance/finance_page.dart'
@@ -383,6 +385,7 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_equipe_page', d_equipe_page.loadLibrary),
   ('d_equipe_direction_page', d_equipe_direction_page.loadLibrary),
   ('d_collaborateur_page', d_collaborateur_page.loadLibrary),
+  ('d_contacts_masques_page', d_contacts_masques_page.loadLibrary),
   ('d_evaluations_page', d_evaluations_page.loadLibrary),
   ('d_fiche_page', d_fiche_page.loadLibrary),
   ('d_fil_profil_paiement_page', d_fil_profil_paiement_page.loadLibrary),
@@ -2478,6 +2481,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             construire: () => d_collaborateur_page.CollaborateurPage(
               profilId: etat.pathParameters['profilId'] ?? '',
             ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.contactsMasques,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.personnes,
+          child: PageDifferee(
+            cle: 'd_contacts_masques_page',
+            charger: d_contacts_masques_page.loadLibrary,
+            construire: () => d_contacts_masques_page.ContactsMasquesPage(),
           ),
         ),
       ),

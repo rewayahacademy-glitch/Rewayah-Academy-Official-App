@@ -333,9 +333,12 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
     final AsyncValue<List<RubriqueCapacites>> catalogue = ref.watch(
       catalogueCapacitesProvider,
     );
-    final AsyncValue<List<RoutageNotification>> routage = ref.watch(
-      routageNotificationsProvider,
-    );
+    // Sans `equipe.notifications`, le serveur refuse la lecture : on ne la
+    // demande pas.
+    final AsyncValue<List<RoutageNotification>> routage =
+        caps.a(CapaciteDirection.equipeNotifications)
+        ? ref.watch(routageNotificationsProvider)
+        : const AsyncData<List<RoutageNotification>>(<RoutageNotification>[]);
     final r = t.ge.equipe.collaborateur;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -358,13 +361,15 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
             caps.a(CapaciteDirection.equipeAttribuerDossiers) && modifiable,
           ),
         Ecart.vXl,
-        // Les alertes recues.
-        SectionHeader(titre: r.alertes.titre),
-        Ecart.vSm,
-        Text(r.alertes.phrase),
-        Ecart.vMd,
-        _alertes(c, routage),
-        Ecart.vXl,
+        // Les alertes recues : la lecture du reglage exige `equipe.notifications`.
+        if (caps.a(CapaciteDirection.equipeNotifications)) ...<Widget>[
+          SectionHeader(titre: r.alertes.titre),
+          Ecart.vSm,
+          Text(r.alertes.phrase),
+          Ecart.vMd,
+          _alertes(c, routage),
+          Ecart.vXl,
+        ],
         // Les dernieres decisions.
         SectionHeader(titre: r.historique.titre, compteur: c.historique.length),
         Ecart.vMd,

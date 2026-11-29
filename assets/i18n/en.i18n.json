@@ -18794,6 +18794,7 @@
         "reserve": "Setting the alerts is reserved to people who have the capability \"Set the alerts\". Ask the super administrator.",
         "copie": "The super administrator in copy",
         "sansCopie": "No copy to the super administrator",
+        "inactif": "No effect yet: this alert will follow the setting once it is connected.",
         "modifier": "Set this alert",
         "modes": {
           "responsable_puis_capacite": "The person in charge of the file, otherwise everyone who has the capability",
@@ -18824,6 +18825,15 @@
           "enregistrer": "Save the setting",
           "ok": "Setting saved."
         }
+      },
+      "mesDossiers": {
+        "titre": "My files",
+        "phrase": "The families you are in charge of.",
+        "aucun": "You have no file for now.",
+        "eleves": "Students: {n}",
+        "depuis": "Assigned on {date}",
+        "suite": "Show more",
+        "sansNom": "A family's file"
       },
       "liens": {
         "missions": "Recruitment missions"
@@ -18893,7 +18903,7 @@
           "depuis": "Assigned on {date}",
           "liberer": "Free the file",
           "menu": "More actions for {nom}",
-          "sansNom": "Family without a name"
+          "sansNom": "A family's file"
         },
         "alertes": {
           "titre": "Alerts received",
@@ -19162,7 +19172,68 @@
     },
     "antifuite": {
       "masque": "Contact masked",
-      "masqueAide": "A number, an address or a link was masked in this message."
+      "masqueAide": "A number, an address or a link was masked in this message.",
+      "titre": "Masked contacts",
+      "droits": "Your account is not allowed to see masked contacts. Ask the super administrator to give you that capability.",
+      "sousTitre": "The messages where a number, an address or a link was masked before reaching a family.",
+      "vues": {
+        "libelle": "Show the reports",
+        "ouverts": "To review",
+        "traites": "Handled",
+        "tous": "All"
+      },
+      "vide": {
+        "ouverts": "No masked contact is waiting for review.",
+        "traites": "No handled report yet.",
+        "tous": "No contact has been masked yet."
+      },
+      "ligne": {
+        "auteurInconnu": "A team member",
+        "nombre": "Masked passages: {n}",
+        "le": "On {date}",
+        "nonTraite": "Not reviewed yet",
+        "menu": "More actions for the report of {nom}",
+        "types": {
+          "telephone": "Phone number",
+          "courriel": "E-mail address",
+          "lien": "Link",
+          "pseudo": "Messaging handle",
+          "autre": "Other contact"
+        }
+      },
+      "decisions": {
+        "sans_suite": "No action",
+        "rappel_fait": "Reminder given",
+        "a_suivre": "To follow"
+      },
+      "suite": "Show more",
+      "lire": {
+        "action": "Read the message",
+        "titre": "Read the message",
+        "consequence": "You are about to read the message as it was written, contact included. Every reading is noted in the log.",
+        "motif": "Why read it",
+        "motifAide": "A short sentence, kept in the log.",
+        "envoyer": "Read the message",
+        "recu": "What the family received",
+        "original": "What the person had written",
+        "envoyeLe": "Sent on {date}",
+        "aucunOriginal": "The original is not kept for this message.",
+        "fermer": "Close"
+      },
+      "traiter": {
+        "action": "Handle",
+        "titre": "Handle the report",
+        "consequence": "Your decision is kept with the date. It changes nothing for the family.",
+        "decision": "Your decision",
+        "sans_suiteAide": "Choose this when the contact is harmless, for example a page number taken for a phone number.",
+        "rappel_faitAide": "Choose this after reminding the person of the rule.",
+        "a_suivreAide": "Choose this when it needs watching: the report stays in \"To review\".",
+        "note": "Note (optional)",
+        "noteAide": "From 3 to 500 characters, kept with the decision.",
+        "envoyer": "Save the decision",
+        "ok": "Decision saved.",
+        "choixManquant": "Choose a decision."
+      }
     },
     "codes": {
       "autre": "This version of the app cannot read the server's answer. Reload the page, then check the file before trying again."

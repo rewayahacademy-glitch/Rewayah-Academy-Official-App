@@ -7,6 +7,7 @@ library;
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
+import '../../core/gestion_eleves/port_contacts_masques.dart' show DecisionContact;
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 
@@ -85,3 +86,16 @@ String messageErreurEquipeDirection(Object e) {
 /// dont l'issue est inconnue.
 bool refusNomme(Object e) =>
     e is GesteRefuse || e is CapaciteManquante || e is CapaciteIndisponible;
+
+/// Ce qui a ete masque (« Numero de telephone »), jamais le code du serveur.
+String libelleTypeContact(String type) =>
+    _cle('ge.antifuite.ligne.types.$type') ??
+    t.ge.antifuite.ligne.types.autre;
+
+/// La decision de la direction sur un signalement, en mots.
+String libelleDecisionContact(DecisionContact d) =>
+    _cle('ge.antifuite.decisions.${d.code}') ?? '';
+
+/// Quand choisir cette decision, avant le choix.
+String aideDecisionContact(DecisionContact d) =>
+    _cle('ge.antifuite.traiter.${d.code}Aide') ?? '';
