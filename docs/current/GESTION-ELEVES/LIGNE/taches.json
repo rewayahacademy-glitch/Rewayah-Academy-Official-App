@@ -547,9 +547,9 @@
     {
       "id": "V1-S-NOTES-INTERNES",
       "titre": "Notes internes sur le dossier d'un élève (C3)",
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "pr": 743,
-      "preuve": "ajouter/lister/retirer, effacement du compte vide les textes (cpt_anonymiser par ancre) ; migration 20261210132000 ; eleves.noter rendue disponible ; rejeu vert + scénarios d'effacement."
+      "preuve": "ajouter/lister/retirer, effacement du compte vide les textes (cpt_anonymiser par ancre) ; migration 20261210132000 ; eleves.noter rendue disponible ; rejeu vert + scénarios d'effacement. | FUSIONNÉE (#743, d17e0c54a2) et INSTALLÉE le 29/11 (ge_notes_internes) ; cpt_anonymiser vide les textes ; eleves.noter disponible ; données inchangées (hash). Non testé : effacement réel d'un compte, appel authentifié."
     }
   ]
 }
