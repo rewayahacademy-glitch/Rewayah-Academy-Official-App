@@ -24,9 +24,7 @@ const CapacitesDirection capacitesToutes = CapacitesDirection(
 /// Les capacites de la personne connectee, avec le repli du compte `admin`.
 final FutureProvider<CapacitesDirection> capacitesEffectivesProvider =
     FutureProvider<CapacitesDirection>((Ref ref) async {
-      final bool admin = ref.watch(
-        sessionProvider.select((SessionState s) => s.role == AppRole.admin),
-      );
+      final bool admin = _estAdmin(ref);
       try {
         final CapacitesDirection lues = await ref.watch(
           capacitesDirectionProvider.future,
@@ -37,3 +35,14 @@ final FutureProvider<CapacitesDirection> capacitesEffectivesProvider =
         rethrow;
       }
     });
+
+/// Vrai pour un compte `admin` ; faux si la session ne se lit pas.
+bool _estAdmin(Ref ref) {
+  try {
+    return ref.watch(
+      sessionProvider.select((SessionState s) => s.role == AppRole.admin),
+    );
+  } on Object {
+    return false;
+  }
+}
