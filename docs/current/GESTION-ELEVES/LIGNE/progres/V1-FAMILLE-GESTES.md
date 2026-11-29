@@ -74,6 +74,9 @@ Branche `claude/student-management-redesign-c8uhaq-famille-gestes`, sur `main` 5
   mineur, rôle, apprend, profil retiré, titulaire, foyer, autres élèves). Le dossier (`MenuCorrectionsDossier`) appelle
   le même menu et la même feuille : plus de K1 pour un tuteur, plus de K2 pour un mineur, pas de « Rétablir ».
 - En-tête de la famille : « Ajouter un enfant à cette famille » à côté de « Supprimer ce compte ».
+- Trouvé en cherchant « ce qui manque » : la tête du dossier (`tete_dossier.dart`) listait le profil d'élève de la
+  titulaire parmi les autres élèves **sans nom** (lien vide : la même personne fantôme) et oubliait le second adulte
+  qui apprend. Elle lit désormais la même liste nommée que la feuille (`elevesDeFamille`).
 - Sous l'arbre : « Profil en double retiré : X (gardé : Y) » et « Rétablir le profil retiré ».
 - Rien sans `comptes.corriger`, rien hors ligne. Après un geste : la famille et le dossier sont relus.
 - Textes fr, en, ar (mots-rewayah relue), déclarés dans `tool/libelles_sources.json`. « Chaque carte ouvre la
@@ -95,8 +98,8 @@ compact (langues, niveaux, profil gardé), `languesCoursProvider` (les langues d
 - `test/features/admin_familles/famille_gestes_test.dart` : 21 tests (une carte par personne ; menus selon le rôle ;
   rien sans capacité ; rien hors ligne ; la feuille depuis la famille ; K7 ; double ; historique ; double retiré ;
   en-tête ; 320 x2, 390, 1280, 1440, arabe) et 8 captures.
-- `dossier_eleve_test.dart` : deux tests ajoutés (règle du dossier, hors ligne) ; la navigation de « un refus du
-  serveur est traduit » passe par un adulte (K2 n'est plus proposé à un mineur).
+- `dossier_eleve_test.dart` : trois tests ajoutés (règle du dossier, autres élèves nommés, hors ligne) ; la navigation
+  de « un refus du serveur est traduit » passe par un adulte (K2 n'est plus proposé à un mineur).
 - `eleves_familles_pages_test.dart` : l'attente « la fiche d'élève d'un adulte est sous sa carte » est **inversée** sur
   ordre du directeur (une personne, une carte).
 
