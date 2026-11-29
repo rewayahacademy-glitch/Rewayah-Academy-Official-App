@@ -4905,6 +4905,8 @@ class Traductions$ge$fr {
 	late final Traductions$ge$inscriptions$fr inscriptions = Traductions$ge$inscriptions$fr.internal(_root);
 	late final Traductions$ge$placement$fr placement = Traductions$ge$placement$fr.internal(_root);
 	late final Traductions$ge$moteurs$fr moteurs = Traductions$ge$moteurs$fr.internal(_root);
+	late final Traductions$ge$eleves$fr eleves = Traductions$ge$eleves$fr.internal(_root);
+	late final Traductions$ge$comptes$fr comptes = Traductions$ge$comptes$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -29511,32 +29513,32 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Personne n'a pu être placé. Lisez la raison de chaque ligne.'
 	String get aucun_place => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.';
 
-	/// fr: 'Cet élève n'est pas dans l'effectif officiel, ou il est parti.'
-	String get eleve_non_officiel => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti.';
+	/// fr: 'Cet élève n'est pas dans l'effectif officiel, ou il est parti : acceptez d'abord son inscription.'
+	String get eleve_non_officiel => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti : acceptez d\'abord son inscription.';
 
-	/// fr: 'Cette classe est fermée.'
-	String get classe_fermee => 'Cette classe est fermée.';
+	/// fr: 'Cette classe est fermée : choisissez une autre classe.'
+	String get classe_fermee => 'Cette classe est fermée : choisissez une autre classe.';
 
-	/// fr: 'Cette classe est pleine.'
-	String get classe_pleine => 'Cette classe est pleine.';
+	/// fr: 'Cette classe est pleine : choisissez une autre classe, ou libérez une place.'
+	String get classe_pleine => 'Cette classe est pleine : choisissez une autre classe, ou libérez une place.';
 
-	/// fr: 'Cet élève est déjà dans une classe.'
-	String get deja_en_classe => 'Cet élève est déjà dans une classe.';
+	/// fr: 'Cet élève est déjà dans une classe : retirez-le d'abord de sa classe, ou transférez-le.'
+	String get deja_en_classe => 'Cet élève est déjà dans une classe : retirez-le d\'abord de sa classe, ou transférez-le.';
 
-	/// fr: 'Cette classe n'est pas faite pour ce public (enfant ou adulte).'
-	String get type_incompatible => 'Cette classe n\'est pas faite pour ce public (enfant ou adulte).';
+	/// fr: 'Cette classe n'est pas faite pour ce public : choisissez une classe d'enfants ou d'adultes, selon l'élève.'
+	String get type_incompatible => 'Cette classe n\'est pas faite pour ce public : choisissez une classe d\'enfants ou d\'adultes, selon l\'élève.';
 
-	/// fr: 'Le genre de cette classe ne correspond pas à celui de l'élève.'
-	String get genre_incompatible => 'Le genre de cette classe ne correspond pas à celui de l\'élève.';
+	/// fr: 'Le genre de cette classe ne correspond pas à celui de l'élève : choisissez une classe de son genre.'
+	String get genre_incompatible => 'Le genre de cette classe ne correspond pas à celui de l\'élève : choisissez une classe de son genre.';
 
-	/// fr: 'Deux enfants d'une même famille ne vont pas dans la même classe.'
-	String get fratrie_meme_classe => 'Deux enfants d\'une même famille ne vont pas dans la même classe.';
+	/// fr: 'Deux enfants d'une même famille ne vont pas dans la même classe : choisissez une autre classe.'
+	String get fratrie_meme_classe => 'Deux enfants d\'une même famille ne vont pas dans la même classe : choisissez une autre classe.';
 
-	/// fr: 'La photo de l'enfant manque : la famille doit la déposer avant le placement.'
-	String get photo_manquante => 'La photo de l\'enfant manque : la famille doit la déposer avant le placement.';
+	/// fr: 'La photo de l'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.'
+	String get photo_manquante => 'La photo de l\'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.';
 
-	/// fr: 'Cette classe tombe en même temps qu'une séance déjà prévue pour cet élève.'
-	String get horaire_impossible => 'Cette classe tombe en même temps qu\'une séance déjà prévue pour cet élève.';
+	/// fr: 'Cette classe tombe en même temps qu'une séance déjà prévue pour cet élève : choisissez un autre horaire.'
+	String get horaire_impossible => 'Cette classe tombe en même temps qu\'une séance déjà prévue pour cet élève : choisissez un autre horaire.';
 
 	/// fr: 'Le profil de l'élève n'a pas pu être créé : réessayez depuis son dossier.'
 	String get fiche_non_creee => 'Le profil de l\'élève n\'a pas pu être créé : réessayez depuis son dossier.';
@@ -29609,6 +29611,42 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.'
 	String get autre => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.';
+
+	/// fr: 'Le prénom de l'enfant ne peut pas être celui du titulaire.'
+	String get prenom_du_titulaire => 'Le prénom de l\'enfant ne peut pas être celui du titulaire.';
+
+	/// fr: 'La famille a un paiement en retard : l'ajout est bloqué.'
+	String get dette_famille => 'La famille a un paiement en retard : l\'ajout est bloqué.';
+
+	/// fr: 'L'enfant est déjà dans cette famille.'
+	String get meme_foyer => 'L\'enfant est déjà dans cette famille.';
+
+	/// fr: 'Un titulaire de famille ne peut pas devenir un enfant.'
+	String get est_titulaire => 'Un titulaire de famille ne peut pas devenir un enfant.';
+
+	/// fr: 'Aucune adresse e-mail n'est enregistrée pour cette famille.'
+	String get adresse_inconnue => 'Aucune adresse e-mail n\'est enregistrée pour cette famille.';
+
+	/// fr: 'Une séance de cette personne est en cours : attendez qu'elle soit terminée, puis réessayez.'
+	String get seance_en_cours => 'Une séance de cette personne est en cours : attendez qu\'elle soit terminée, puis réessayez.';
+
+	/// fr: 'Cette personne est déjà tuteur de sa famille.'
+	String get est_tuteur => 'Cette personne est déjà tuteur de sa famille.';
+
+	/// fr: 'Le titulaire de cette famille n'a pas d'adresse e-mail enregistrée.'
+	String get titulaire_sans_adresse => 'Le titulaire de cette famille n\'a pas d\'adresse e-mail enregistrée.';
+
+	/// fr: 'Seul l'auteur d'une note peut la retirer.'
+	String get non_auteur => 'Seul l\'auteur d\'une note peut la retirer.';
+
+	/// fr: 'Le genre de cette classe n'est pas encore réglé : réglez-le dans la fiche de la classe, puis réessayez.'
+	String get genre_classe_a_regler => 'Le genre de cette classe n\'est pas encore réglé : réglez-le dans la fiche de la classe, puis réessayez.';
+
+	/// fr: 'Le genre de l'élève n'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.'
+	String get genre_eleve_inconnu => 'Le genre de l\'élève n\'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.';
+
+	/// fr: 'Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.'
+	String get mixite_enfants_fermee => 'Cette classe mixte d\'enfants n\'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.';
 }
 
 // Path: ge.barre
@@ -29817,6 +29855,34 @@ class Traductions$ge$moteurs$fr {
 	// Translations
 	late final Traductions$ge$moteurs$raisonInconnue$fr raisonInconnue = Traductions$ge$moteurs$raisonInconnue$fr.internal(_root);
 	late final Traductions$ge$moteurs$raisons$fr raisons = Traductions$ge$moteurs$raisons$fr.internal(_root);
+}
+
+// Path: ge.eleves
+class Traductions$ge$eleves$fr {
+	Traductions$ge$eleves$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$eleves$phases$fr phases = Traductions$ge$eleves$phases$fr.internal(_root);
+	late final Traductions$ge$eleves$signaux$fr signaux = Traductions$ge$eleves$signaux$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$fr dossier = Traductions$ge$eleves$dossier$fr.internal(_root);
+}
+
+// Path: ge.comptes
+class Traductions$ge$comptes$fr {
+	Traductions$ge$comptes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Corriger le compte'
+	String get menu => 'Corriger le compte';
+
+	late final Traductions$ge$comptes$gestes$fr gestes = Traductions$ge$comptes$gestes$fr.internal(_root);
+	late final Traductions$ge$comptes$champs$fr champs = Traductions$ge$comptes$champs$fr.internal(_root);
+	late final Traductions$ge$comptes$etapes$fr etapes = Traductions$ge$comptes$etapes$fr.internal(_root);
 }
 
 // Path: commun.etats.recharge1
@@ -53361,6 +53427,247 @@ class Traductions$ge$moteurs$raisons$fr {
 	String get fratrie_enseignant_inconnu => 'L\'enseignant de la fratrie n\'est pas connu';
 }
 
+// Path: ge.eleves.phases
+class Traductions$ge$eleves$phases$fr {
+	Traductions$ge$eleves$phases$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sans classe'
+	String get accepteSansClasse => 'Sans classe';
+
+	/// fr: 'En classe'
+	String get enClasse => 'En classe';
+
+	/// fr: 'En pause'
+	String get enPause => 'En pause';
+
+	/// fr: 'Accès suspendu'
+	String get suspendu => 'Accès suspendu';
+
+	/// fr: 'Parti'
+	String get parti => 'Parti';
+}
+
+// Path: ge.eleves.signaux
+class Traductions$ge$eleves$signaux$fr {
+	Traductions$ge$eleves$signaux$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Paiement en retard'
+	String get paiementRetard => 'Paiement en retard';
+
+	/// fr: 'Photo manquante'
+	String get photoManquante => 'Photo manquante';
+
+	/// fr: 'Dossier incomplet'
+	String get dossierIncomplet => 'Dossier incomplet';
+
+	/// fr: 'Signalement ouvert'
+	String get signalementOuvert => 'Signalement ouvert';
+
+	/// fr: 'Demande de la famille'
+	String get demandeFamille => 'Demande de la famille';
+
+	/// fr: 'Départ prévu'
+	String get departPrevu => 'Départ prévu';
+
+	/// fr: 'À vérifier'
+	String get inconnu => 'À vérifier';
+}
+
+// Path: ge.eleves.dossier
+class Traductions$ge$eleves$dossier$fr {
+	Traductions$ge$eleves$dossier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$eleves$dossier$indisponible$fr indisponible = Traductions$ge$eleves$dossier$indisponible$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$famille$fr famille = Traductions$ge$eleves$dossier$famille$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$manque$fr manque = Traductions$ge$eleves$dossier$manque$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$depart$fr depart = Traductions$ge$eleves$dossier$depart$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$placement$fr placement = Traductions$ge$eleves$dossier$placement$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$signalements$fr signalements = Traductions$ge$eleves$dossier$signalements$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$journal$fr journal = Traductions$ge$eleves$dossier$journal$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$ecrire$fr ecrire = Traductions$ge$eleves$dossier$ecrire$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$raisons$fr raisons = Traductions$ge$eleves$dossier$raisons$fr.internal(_root);
+	late final Traductions$ge$eleves$dossier$notes$fr notes = Traductions$ge$eleves$dossier$notes$fr.internal(_root);
+}
+
+// Path: ge.comptes.gestes
+class Traductions$ge$comptes$gestes$fr {
+	Traductions$ge$comptes$gestes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$comptes$gestes$k1$fr k1 = Traductions$ge$comptes$gestes$k1$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$k2$fr k2 = Traductions$ge$comptes$gestes$k2$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$k3$fr k3 = Traductions$ge$comptes$gestes$k3$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$k4a$fr k4a = Traductions$ge$comptes$gestes$k4a$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$k4b$fr k4b = Traductions$ge$comptes$gestes$k4b$fr.internal(_root);
+	late final Traductions$ge$comptes$gestes$k5$fr k5 = Traductions$ge$comptes$gestes$k5$fr.internal(_root);
+}
+
+// Path: ge.comptes.champs
+class Traductions$ge$comptes$champs$fr {
+	Traductions$ge$comptes$champs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Prénom'
+	String get prenom => 'Prénom';
+
+	/// fr: 'Nom'
+	String get nom => 'Nom';
+
+	/// fr: 'Genre'
+	String get genre => 'Genre';
+
+	/// fr: 'Féminin'
+	String get femme => 'Féminin';
+
+	/// fr: 'Masculin'
+	String get homme => 'Masculin';
+
+	/// fr: 'Genre inchangé'
+	String get inchange => 'Genre inchangé';
+
+	/// fr: 'Année de naissance'
+	String get anneeNaissance => 'Année de naissance';
+
+	/// fr: 'Quatre chiffres, par exemple 2016.'
+	String get anneeAide => 'Quatre chiffres, par exemple 2016.';
+
+	/// fr: 'Niveau déclaré (facultatif)'
+	String get niveau => 'Niveau déclaré (facultatif)';
+
+	/// fr: 'Type'
+	String get type => 'Type';
+
+	/// fr: 'Enfant'
+	String get enfant => 'Enfant';
+
+	/// fr: 'Adulte'
+	String get adulte => 'Adulte';
+
+	/// fr: 'Ce que vous avez vérifié'
+	String get preuve => 'Ce que vous avez vérifié';
+
+	/// fr: 'Écrivez ce que vous avez vérifié, jamais un numéro de document.'
+	String get preuveAide => 'Écrivez ce que vous avez vérifié, jamais un numéro de document.';
+
+	/// fr: 'Laissez vide ce qui ne change pas.'
+	String get laisserVide => 'Laissez vide ce qui ne change pas.';
+
+	/// fr: 'Chercher une famille'
+	String get rechercher => 'Chercher une famille';
+
+	/// fr: 'Un nom de famille ou un prénom, deux signes au moins.'
+	String get rechercherAide => 'Un nom de famille ou un prénom, deux signes au moins.';
+
+	/// fr: 'Aucune famille trouvée.'
+	String get aucuneFamille => 'Aucune famille trouvée.';
+
+	/// fr: 'La recherche n'a pas pu aboutir. Rien n'est changé.'
+	String get familleErreur => 'La recherche n\'a pas pu aboutir. Rien n\'est changé.';
+
+	/// fr: 'Choisir cette famille'
+	String get choisir => 'Choisir cette famille';
+
+	/// fr: 'Famille choisie : {nom}'
+	String choisie({required Object nom}) => 'Famille choisie : ${nom}';
+}
+
+// Path: ge.comptes.etapes
+class Traductions$ge$comptes$etapes$fr {
+	Traductions$ge$comptes$etapes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir ce qui va changer'
+	String get continuer => 'Voir ce qui va changer';
+
+	/// fr: 'Ce qui va changer'
+	String get apercuTitre => 'Ce qui va changer';
+
+	/// fr: 'Calcul de ce qui va changer…'
+	String get apercuChargement => 'Calcul de ce qui va changer…';
+
+	/// fr: 'L'aperçu n'a pas pu être calculé. Rien n'a été changé. Réessayez dans un instant.'
+	String get apercuErreur => 'L\'aperçu n\'a pas pu être calculé. Rien n\'a été changé. Réessayez dans un instant.';
+
+	/// fr: 'Ce geste est impossible pour le moment'
+	String get blocageTitre => 'Ce geste est impossible pour le moment';
+
+	/// fr: 'Aucun autre effet sur les classes, les factures ou les conversations.'
+	String get aucunEffet => 'Aucun autre effet sur les classes, les factures ou les conversations.';
+
+	/// fr: 'Classes quittées : {n}'
+	String classesQuittees({required Object n}) => 'Classes quittées : ${n}';
+
+	/// fr: 'Factures à venir annulées : {n}'
+	String facturesAnnulees({required Object n}) => 'Factures à venir annulées : ${n}';
+
+	/// fr: 'La facture du mois en cours n'est pas touchée.'
+	String get factureMois => 'La facture du mois en cours n\'est pas touchée.';
+
+	/// fr: 'De son côté'
+	String get coteTitre => 'De son côté';
+
+	/// fr: 'Pourquoi cette correction ?'
+	String get motifTitre => 'Pourquoi cette correction ?';
+
+	/// fr: 'Motif de la correction'
+	String get motifLibelle => 'Motif de la correction';
+
+	/// fr: 'Il reste dans le journal, avec votre nom.'
+	String get motifAide => 'Il reste dans le journal, avec votre nom.';
+
+	/// fr: 'Écrivez un motif de 3 signes au moins.'
+	String get motifManque => 'Écrivez un motif de 3 signes au moins.';
+
+	/// fr: 'Confirmer la correction'
+	String get confirmer => 'Confirmer la correction';
+
+	/// fr: 'Retour'
+	String get retour => 'Retour';
+
+	/// fr: 'Annuler'
+	String get annuler => 'Annuler';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+
+	/// fr: 'Correction faite'
+	String get faitTitre => 'Correction faite';
+
+	/// fr: 'Vous n'avez pas le droit de faire cette correction. Demandez-le au super administrateur.'
+	String get droitManquant => 'Vous n\'avez pas le droit de faire cette correction. Demandez-le au super administrateur.';
+
+	/// fr: 'La correction n'est pas confirmée. Rechargez le dossier pour voir l'état réel avant de recommencer.'
+	String get nonConfirme => 'La correction n\'est pas confirmée. Rechargez le dossier pour voir l\'état réel avant de recommencer.';
+
+	/// fr: 'Séances à venir quittées : {n}'
+	String seancesQuittees({required Object n}) => 'Séances à venir quittées : ${n}';
+
+	/// fr: 'Pauses annulées : {n}'
+	String pausesAnnulees({required Object n}) => 'Pauses annulées : ${n}';
+
+	/// fr: 'Factures à venir déjà financées : {n}'
+	String facturesFinancees({required Object n}) => 'Factures à venir déjà financées : ${n}';
+}
+
 // Path: salle.preparation.eleve.guidee
 class Traductions$salle$preparation$eleve$guidee$fr {
 	Traductions$salle$preparation$eleve$guidee$fr.internal(this._root);
@@ -60866,6 +61173,645 @@ class Traductions$ge$antifuite$ligne$types$fr {
 	String get autre => 'Autre contact';
 }
 
+// Path: ge.eleves.dossier.indisponible
+class Traductions$ge$eleves$dossier$indisponible$fr {
+	Traductions$ge$eleves$dossier$indisponible$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Phase et placement non disponibles'
+	String get titre => 'Phase et placement non disponibles';
+
+	/// fr: 'Le dossier n'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.'
+	String get phrase => 'Le dossier n\'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.';
+
+	/// fr: 'Recharger'
+	String get action => 'Recharger';
+}
+
+// Path: ge.eleves.dossier.famille
+class Traductions$ge$eleves$dossier$famille$fr {
+	Traductions$ge$eleves$dossier$famille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fait partie de la famille {nom}'
+	String fait({required Object nom}) => 'Fait partie de la famille ${nom}';
+
+	/// fr: '{n} membres'
+	String membres({required Object n}) => '${n} membres';
+
+	/// fr: 'Ouvrir la famille'
+	String get ouvrir => 'Ouvrir la famille';
+
+	/// fr: 'Frères et sœurs'
+	String get fratrie => 'Frères et sœurs';
+
+	/// fr: 'Pas d'autre enfant dans cette famille.'
+	String get aucunAutre => 'Pas d\'autre enfant dans cette famille.';
+
+	/// fr: 'Ouvrir le dossier de l'élève {prenom}'
+	String ouvrirEleve({required Object prenom}) => 'Ouvrir le dossier de l\'élève ${prenom}';
+}
+
+// Path: ge.eleves.dossier.manque
+class Traductions$ge$eleves$dossier$manque$fr {
+	Traductions$ge$eleves$dossier$manque$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce qui manque'
+	String get titre => 'Ce qui manque';
+
+	/// fr: 'La photo de l'enfant manque.'
+	String get photo => 'La photo de l\'enfant manque.';
+
+	/// fr: 'Le dossier d'inscription n'est pas terminé.'
+	String get dossier => 'Le dossier d\'inscription n\'est pas terminé.';
+
+	/// fr: 'Rien ne manque.'
+	String get rien => 'Rien ne manque.';
+}
+
+// Path: ge.eleves.dossier.depart
+class Traductions$ge$eleves$dossier$depart$fr {
+	Traductions$ge$eleves$dossier$depart$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Parti le {date}'
+	String parti({required Object date}) => 'Parti le ${date}';
+
+	/// fr: 'Départ prévu le {date}'
+	String prevu({required Object date}) => 'Départ prévu le ${date}';
+}
+
+// Path: ge.eleves.dossier.placement
+class Traductions$ge$eleves$dossier$placement$fr {
+	Traductions$ge$eleves$dossier$placement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Placement'
+	String get titre => 'Placement';
+
+	/// fr: 'Cet élève est parti : il n'est plus placé dans une classe.'
+	String get parti => 'Cet élève est parti : il n\'est plus placé dans une classe.';
+
+	/// fr: 'Ouvrir la classe'
+	String get ouvrirClasse => 'Ouvrir la classe';
+
+	/// fr: 'Transférer vers une classe parallèle'
+	String get transferer => 'Transférer vers une classe parallèle';
+
+	/// fr: 'Retirer de la classe'
+	String get retirer => 'Retirer de la classe';
+
+	/// fr: 'La photo de l'enfant manque'
+	String get photoTitre => 'La photo de l\'enfant manque';
+
+	/// fr: 'La photo de l'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.'
+	String get photoPhrase => 'La photo de l\'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.';
+
+	/// fr: 'Les classes sont rangées par le serveur. Rien n'est caché : celles qui ne conviennent pas sont en bas, avec la raison.'
+	String get intro => 'Les classes sont rangées par le serveur. Rien n\'est caché : celles qui ne conviennent pas sont en bas, avec la raison.';
+
+	/// fr: 'Aucune classe n'est conseillée pour le moment.'
+	String get aucunConseil => 'Aucune classe n\'est conseillée pour le moment.';
+
+	/// fr: 'Aucune classe à proposer pour le moment.'
+	String get aucuneClasse => 'Aucune classe à proposer pour le moment.';
+
+	/// fr: 'Les classes conseillées n'ont pas pu être lues. Rien n'est placé. Rechargez pour réessayer.'
+	String get conseilErreur => 'Les classes conseillées n\'ont pas pu être lues. Rien n\'est placé. Rechargez pour réessayer.';
+
+	/// fr: 'Conseillées'
+	String get bandeConseille => 'Conseillées';
+
+	/// fr: 'Aussi possibles'
+	String get bandePossible => 'Aussi possibles';
+
+	/// fr: 'Ne conviennent pas'
+	String get bandeNeConvientPas => 'Ne conviennent pas';
+
+	/// fr: 'Conseillée'
+	String get conseille => 'Conseillée';
+
+	/// fr: '(zero) {Aucune place libre} (one) {{n} place libre} (other) {{n} places libres}'
+	String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucune place libre',
+		one: '${n} place libre',
+		other: '${n} places libres',
+	);
+
+	/// fr: 'En attente d'enseignant'
+	String get sansEnseignant => 'En attente d\'enseignant';
+
+	/// fr: 'Avec {nom}'
+	String enseignant({required Object nom}) => 'Avec ${nom}';
+
+	/// fr: 'Pourquoi ?'
+	String get pourquoi => 'Pourquoi ?';
+
+	/// fr: 'Réduire'
+	String get reduire => 'Réduire';
+
+	/// fr: 'Placer ici'
+	String get placer => 'Placer ici';
+
+	/// fr: 'Placer dans cette classe'
+	String get confirmer => 'Placer dans cette classe';
+
+	/// fr: 'À savoir avant de placer'
+	String get reserveTitre => 'À savoir avant de placer';
+
+	/// fr: 'Cette classe a des réserves : {liste}. Placer quand même {prenom} dans {classe} ?'
+	String reservePhrase({required Object liste, required Object prenom, required Object classe}) => 'Cette classe a des réserves : ${liste}. Placer quand même ${prenom} dans ${classe} ?';
+
+	/// fr: 'Motif (gardé dans le journal)'
+	String get motifLibelle => 'Motif (gardé dans le journal)';
+
+	/// fr: 'Placement depuis le dossier de l'élève'
+	String get motifPlacer => 'Placement depuis le dossier de l\'élève';
+
+	/// fr: 'Retrait depuis le dossier de l'élève'
+	String get motifRetirer => 'Retrait depuis le dossier de l\'élève';
+
+	/// fr: 'Retirer {prenom} de sa classe ?'
+	String retirerTitre({required Object prenom}) => 'Retirer ${prenom} de sa classe ?';
+
+	/// fr: '{prenom} redevient « Sans classe » et quitte les séances à venir de cette classe.'
+	String retirerPhrase({required Object prenom}) => '${prenom} redevient « Sans classe » et quitte les séances à venir de cette classe.';
+
+	/// fr: 'Retirer de la classe'
+	String get retirerAction => 'Retirer de la classe';
+
+	/// fr: 'Transférer {prenom}'
+	String transfertTitre({required Object prenom}) => 'Transférer ${prenom}';
+
+	/// fr: 'Seules les classes parallèles qui ont de la place sont proposées.'
+	String get transfertIntro => 'Seules les classes parallèles qui ont de la place sont proposées.';
+
+	/// fr: 'Aucune classe parallèle n'a de place.'
+	String get transfertAucune => 'Aucune classe parallèle n\'a de place.';
+
+	/// fr: 'Les classes parallèles n'ont pas pu être lues. Rien n'est changé.'
+	String get transfertErreur => 'Les classes parallèles n\'ont pas pu être lues. Rien n\'est changé.';
+
+	/// fr: 'Transférer ici'
+	String get transfertAction => 'Transférer ici';
+
+	/// fr: 'Cette classe n'a plus de place.'
+	String get transfertPlein => 'Cette classe n\'a plus de place.';
+
+	/// fr: 'Une séance de l'élève chevauche cette classe.'
+	String get transfertChevauche => 'Une séance de l\'élève chevauche cette classe.';
+
+	/// fr: 'Le transfert est refusé : {motif}'
+	String transfertAutre({required Object motif}) => 'Le transfert est refusé : ${motif}';
+
+	/// fr: '{prenom} est transféré dans {classe}.'
+	String transfertFait({required Object prenom, required Object classe}) => '${prenom} est transféré dans ${classe}.';
+
+	/// fr: '{prenom} est placé dans {classe}.'
+	String placeFait({required Object prenom, required Object classe}) => '${prenom} est placé dans ${classe}.';
+
+	/// fr: '{prenom} est retiré de sa classe.'
+	String retraitFait({required Object prenom}) => '${prenom} est retiré de sa classe.';
+
+	/// fr: 'Le geste n'est pas confirmé. Rechargez le dossier pour voir l'état réel avant de recommencer.'
+	String get nonConfirme => 'Le geste n\'est pas confirmé. Rechargez le dossier pour voir l\'état réel avant de recommencer.';
+
+	/// fr: 'Vous n'avez pas le droit de faire ce geste. Demandez-le au super administrateur.'
+	String get droitManquant => 'Vous n\'avez pas le droit de faire ce geste. Demandez-le au super administrateur.';
+
+	/// fr: 'Annuler'
+	String get annuler => 'Annuler';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+}
+
+// Path: ge.eleves.dossier.signalements
+class Traductions$ge$eleves$dossier$signalements$fr {
+	Traductions$ge$eleves$dossier$signalements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Signalements'
+	String get titre => 'Signalements';
+
+	/// fr: 'Aucun signalement ouvert pour cet élève.'
+	String get aucun => 'Aucun signalement ouvert pour cet élève.';
+
+	/// fr: 'Seuls les signalements déposés par les enseignants sont affichés ici pour le moment.'
+	String get portee => 'Seuls les signalements déposés par les enseignants sont affichés ici pour le moment.';
+
+	/// fr: 'Les signalements ne sont pas lisibles avec vos droits.'
+	String get indisponible => 'Les signalements ne sont pas lisibles avec vos droits.';
+
+	/// fr: 'Les signalements n'ont pas pu être lus. Rechargez pour réessayer.'
+	String get erreur => 'Les signalements n\'ont pas pu être lus. Rechargez pour réessayer.';
+
+	/// fr: 'Note de l'enseignant'
+	String get note => 'Note de l\'enseignant';
+
+	/// fr: 'Prioritaire'
+	String get prioritaire => 'Prioritaire';
+
+	/// fr: 'Ouvert'
+	String get ouvert => 'Ouvert';
+
+	/// fr: 'En examen'
+	String get enExamen => 'En examen';
+
+	/// fr: 'Transmis'
+	String get transmis => 'Transmis';
+
+	/// fr: 'Clos'
+	String get clos => 'Clos';
+
+	/// fr: 'Un signalement se traite depuis les alertes de la direction.'
+	String get traiter => 'Un signalement se traite depuis les alertes de la direction.';
+}
+
+// Path: ge.eleves.dossier.journal
+class Traductions$ge$eleves$dossier$journal$fr {
+	Traductions$ge$eleves$dossier$journal$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Journal des gestes'
+	String get titre => 'Journal des gestes';
+
+	/// fr: 'Aucun geste enregistré pour cet élève.'
+	String get aucun => 'Aucun geste enregistré pour cet élève.';
+
+	/// fr: 'par {nom}'
+	String par({required Object nom}) => 'par ${nom}';
+
+	/// fr: 'par l'assistant IA'
+	String get parAgent => 'par l\'assistant IA';
+
+	/// fr: 'refusé : {phrase}'
+	String refus({required Object phrase}) => 'refusé : ${phrase}';
+
+	/// fr: 'Voir plus'
+	String get voirPlus => 'Voir plus';
+
+	/// fr: 'La suite du journal n'a pas pu être lue. Réessayez.'
+	String get erreurPlus => 'La suite du journal n\'a pas pu être lue. Réessayez.';
+
+	late final Traductions$ge$eleves$dossier$journal$gestes$fr gestes = Traductions$ge$eleves$dossier$journal$gestes$fr.internal(_root);
+}
+
+// Path: ge.eleves.dossier.ecrire
+class Traductions$ge$eleves$dossier$ecrire$fr {
+	Traductions$ge$eleves$dossier$ecrire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire un e-mail'
+	String get action => 'Écrire un e-mail';
+
+	/// fr: 'Écrire un e-mail à {nom}'
+	String titre({required Object nom}) => 'Écrire un e-mail à ${nom}';
+
+	/// fr: 'Un e-mail libre, envoyé à l'adresse de la famille. Rien d'autre ne change.'
+	String get contexte => 'Un e-mail libre, envoyé à l\'adresse de la famille. Rien d\'autre ne change.';
+
+	/// fr: 'Objet'
+	String get sujet => 'Objet';
+
+	/// fr: 'Message'
+	String get message => 'Message';
+
+	/// fr: 'Envoyer l'e-mail'
+	String get envoyer => 'Envoyer l\'e-mail';
+
+	/// fr: 'Écrivez un objet et un message.'
+	String get manque => 'Écrivez un objet et un message.';
+
+	/// fr: 'L'e-mail à {nom} est en route.'
+	String fait({required Object nom}) => 'L\'e-mail à ${nom} est en route.';
+
+	/// fr: 'L'e-mail n'est pas confirmé. Rien n'est sûr : vérifiez avant de réécrire.'
+	String get erreur => 'L\'e-mail n\'est pas confirmé. Rien n\'est sûr : vérifiez avant de réécrire.';
+}
+
+// Path: ge.eleves.dossier.raisons
+class Traductions$ge$eleves$dossier$raisons$fr {
+	Traductions$ge$eleves$dossier$raisons$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Même horaire'
+	String get horaireIdentique => 'Même horaire';
+
+	/// fr: 'Horaire proche'
+	String get horaireProche => 'Horaire proche';
+
+	/// fr: 'Horaire éloigné'
+	String get horaireEloigne => 'Horaire éloigné';
+
+	/// fr: 'Horaire souhaité inconnu'
+	String get horaireInconnu => 'Horaire souhaité inconnu';
+
+	/// fr: 'Horaire estimé d'après les moments choisis'
+	String get horaireParMoments => 'Horaire estimé d\'après les moments choisis';
+
+	/// fr: 'Horaire estimé d'après les disponibilités'
+	String get horaireParDisponibilites => 'Horaire estimé d\'après les disponibilités';
+
+	/// fr: 'L'horaire se décale selon la saison'
+	String get horaireDecaleSelonSaison => 'L\'horaire se décale selon la saison';
+
+	/// fr: 'Fuseau horaire inconnu'
+	String get fuseauInconnu => 'Fuseau horaire inconnu';
+
+	/// fr: 'Même niveau'
+	String get niveauIdentique => 'Même niveau';
+
+	/// fr: 'Niveau voisin'
+	String get niveauVoisin => 'Niveau voisin';
+
+	/// fr: 'Niveau éloigné'
+	String get niveauEloigne => 'Niveau éloigné';
+
+	/// fr: 'Niveau inconnu'
+	String get niveauInconnu => 'Niveau inconnu';
+
+	/// fr: 'Même étape'
+	String get etapeIdentique => 'Même étape';
+
+	/// fr: 'Étape voisine'
+	String get etapeVoisine => 'Étape voisine';
+
+	/// fr: 'Étape éloignée'
+	String get etapeEloignee => 'Étape éloignée';
+
+	/// fr: 'Même tranche d'âge'
+	String get ageMemeTranche => 'Même tranche d\'âge';
+
+	/// fr: 'Tranche d'âge voisine'
+	String get ageTrancheVoisine => 'Tranche d\'âge voisine';
+
+	/// fr: 'Classe encore vide'
+	String get ageClasseVide => 'Classe encore vide';
+
+	/// fr: 'Âge inconnu'
+	String get ageInconnu => 'Âge inconnu';
+
+	/// fr: 'Dernière place'
+	String get placeDerniere => 'Dernière place';
+
+	/// fr: 'Places libres'
+	String get placesLibres => 'Places libres';
+
+	/// fr: 'Classe vide'
+	String get classeVide => 'Classe vide';
+
+	/// fr: 'Classe sous son minimum d'élèves'
+	String get sousLeMinimum => 'Classe sous son minimum d\'élèves';
+
+	/// fr: 'Même langue de cours'
+	String get langueIdentique => 'Même langue de cours';
+
+	/// fr: 'Langue de cours différente'
+	String get langueDifferente => 'Langue de cours différente';
+
+	/// fr: 'Langue inconnue'
+	String get langueInconnue => 'Langue inconnue';
+
+	/// fr: 'Enseignant déjà en place'
+	String get enseignantEnPlace => 'Enseignant déjà en place';
+
+	/// fr: 'En attente d'enseignant'
+	String get enAttenteEnseignant => 'En attente d\'enseignant';
+
+	/// fr: 'Enseignant différent de celui de la fratrie'
+	String get enseignantDifferentDeLaFratrie => 'Enseignant différent de celui de la fratrie';
+
+	/// fr: 'Même enseignant que la fratrie'
+	String get memeEnseignantQueLaFratrie => 'Même enseignant que la fratrie';
+
+	/// fr: 'Enfants et adultes ne se mélangent pas'
+	String get publicDifferent => 'Enfants et adultes ne se mélangent pas';
+
+	/// fr: 'Classe réservée à l'autre genre'
+	String get genreIncompatible => 'Classe réservée à l\'autre genre';
+
+	/// fr: 'Le genre de la classe n'est pas encore réglé'
+	String get genreClasseARegler => 'Le genre de la classe n\'est pas encore réglé';
+
+	/// fr: 'Classe mixte d'enfants : le réglage est fermé'
+	String get mixiteEnfantsFermee => 'Classe mixte d\'enfants : le réglage est fermé';
+
+	/// fr: 'Classe pleine'
+	String get classePleine => 'Classe pleine';
+
+	/// fr: 'Un frère ou une sœur est déjà dans cette classe'
+	String get fratrieMemeClasse => 'Un frère ou une sœur est déjà dans cette classe';
+
+	/// fr: 'Âges trop éloignés'
+	String get trancheAgeTropEloignee => 'Âges trop éloignés';
+
+	/// fr: 'Horaire de nuit pour l'élève'
+	String get horaireDeNuit => 'Horaire de nuit pour l\'élève';
+
+	/// fr: 'Chevauche une autre séance de l'élève'
+	String get chevaucheUneAutreSeance => 'Chevauche une autre séance de l\'élève';
+
+	/// fr: 'Autre critère'
+	String get autre => 'Autre critère';
+
+	/// fr: 'Horaire très différent de celui souhaité'
+	String get horaireSansRapport => 'Horaire très différent de celui souhaité';
+
+	/// fr: 'Enseignant de la fratrie inconnu'
+	String get fratrieEnseignantInconnu => 'Enseignant de la fratrie inconnu';
+}
+
+// Path: ge.eleves.dossier.notes
+class Traductions$ge$eleves$dossier$notes$fr {
+	Traductions$ge$eleves$dossier$notes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Notes internes'
+	String get titre => 'Notes internes';
+
+	/// fr: 'Lues par la direction seulement, effacées avec le compte.'
+	String get intro => 'Lues par la direction seulement, effacées avec le compte.';
+
+	/// fr: 'Jamais d'information médicale.'
+	String get consigne => 'Jamais d\'information médicale.';
+
+	/// fr: 'Aucune note pour cet élève.'
+	String get aucune => 'Aucune note pour cet élève.';
+
+	/// fr: 'Nouvelle note'
+	String get champ => 'Nouvelle note';
+
+	/// fr: 'Ajouter la note'
+	String get ajouter => 'Ajouter la note';
+
+	/// fr: 'Écrivez une note de 1 à 2000 signes.'
+	String get manque => 'Écrivez une note de 1 à 2000 signes.';
+
+	/// fr: 'La note est ajoutée.'
+	String get ajoutee => 'La note est ajoutée.';
+
+	/// fr: 'par {nom}'
+	String par({required Object nom}) => 'par ${nom}';
+
+	/// fr: 'Retirer la note'
+	String get retirer => 'Retirer la note';
+
+	/// fr: 'Retirer cette note ?'
+	String get retirerTitre => 'Retirer cette note ?';
+
+	/// fr: 'La note n'apparaîtra plus dans la liste. Elle reste dans le journal des gestes.'
+	String get retirerPhrase => 'La note n\'apparaîtra plus dans la liste. Elle reste dans le journal des gestes.';
+
+	/// fr: 'La note est retirée.'
+	String get retiree => 'La note est retirée.';
+
+	/// fr: 'Les notes n'ont pas pu être lues. Rechargez la page, puis réessayez.'
+	String get erreur => 'Les notes n\'ont pas pu être lues. Rechargez la page, puis réessayez.';
+
+	/// fr: 'La suite des notes n'a pas pu être lue. Réessayez.'
+	String get erreurPlus => 'La suite des notes n\'a pas pu être lue. Réessayez.';
+}
+
+// Path: ge.comptes.gestes.k1
+class Traductions$ge$comptes$gestes$k1$fr {
+	Traductions$ge$comptes$gestes$k1$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Changer cet élève en tuteur'
+	String get titre => 'Changer cet élève en tuteur';
+
+	/// fr: 'Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d'élève est retiré.'
+	String get phrase => 'Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d\'élève est retiré.';
+
+	/// fr: 'À sa prochaine ouverture de session, la personne voit l'accueil d'un tuteur. Elle est prévenue dans l'application.'
+	String get cote => 'À sa prochaine ouverture de session, la personne voit l\'accueil d\'un tuteur. Elle est prévenue dans l\'application.';
+}
+
+// Path: ge.comptes.gestes.k2
+class Traductions$ge$comptes$gestes$k2$fr {
+	Traductions$ge$comptes$gestes$k2$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Retirer le profil d'élève'
+	String get titre => 'Retirer le profil d\'élève';
+
+	/// fr: 'Le compte de la personne reste ; seul son profil d'élève est retiré. Rien n'est supprimé : il peut être rétabli.'
+	String get phrase => 'Le compte de la personne reste ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.';
+
+	/// fr: 'La personne garde son compte et n'a plus de profil d'élève. Elle est prévenue dans l'application.'
+	String get cote => 'La personne garde son compte et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.';
+}
+
+// Path: ge.comptes.gestes.k3
+class Traductions$ge$comptes$gestes$k3$fr {
+	Traductions$ge$comptes$gestes$k3$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Corriger l'identité'
+	String get titre => 'Corriger l\'identité';
+
+	/// fr: 'Prénom, nom, genre ou année de naissance. Le matricule ne change jamais.'
+	String get phrase => 'Prénom, nom, genre ou année de naissance. Le matricule ne change jamais.';
+
+	/// fr: 'La personne (ou ses tuteurs, pour un enfant) est prévenue dans l'application. Son matricule ne change pas.'
+	String get cote => 'La personne (ou ses tuteurs, pour un enfant) est prévenue dans l\'application. Son matricule ne change pas.';
+}
+
+// Path: ge.comptes.gestes.k4a
+class Traductions$ge$comptes$gestes$k4a$fr {
+	Traductions$ge$comptes$gestes$k4a$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ajouter un enfant à cette famille'
+	String get titre => 'Ajouter un enfant à cette famille';
+
+	/// fr: 'Crée le profil d'un enfant de 6 à 17 ans dans la famille du titulaire.'
+	String get phrase => 'Crée le profil d\'un enfant de 6 à 17 ans dans la famille du titulaire.';
+
+	/// fr: 'Les tuteurs sont prévenus qu'un enfant est ajouté à leur famille.'
+	String get cote => 'Les tuteurs sont prévenus qu\'un enfant est ajouté à leur famille.';
+}
+
+// Path: ge.comptes.gestes.k4b
+class Traductions$ge$comptes$gestes$k4b$fr {
+	Traductions$ge$comptes$gestes$k4b$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rattacher à une autre famille'
+	String get titre => 'Rattacher à une autre famille';
+
+	/// fr: 'Pour un enfant inscrit dans la mauvaise famille. Les factures passées, les messages et la demande d'origine ne bougent pas.'
+	String get phrase => 'Pour un enfant inscrit dans la mauvaise famille. Les factures passées, les messages et la demande d\'origine ne bougent pas.';
+
+	/// fr: 'Les tuteurs des deux familles sont prévenus dans l'application.'
+	String get cote => 'Les tuteurs des deux familles sont prévenus dans l\'application.';
+}
+
+// Path: ge.comptes.gestes.k5
+class Traductions$ge$comptes$gestes$k5$fr {
+	Traductions$ge$comptes$gestes$k5$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Changer le type : enfant ou adulte'
+	String get titre => 'Changer le type : enfant ou adulte';
+
+	/// fr: 'Le prix change à la prochaine facture ; la facture du mois n'est pas recalculée.'
+	String get phrase => 'Le prix change à la prochaine facture ; la facture du mois n\'est pas recalculée.';
+
+	/// fr: 'La personne ou ses tuteurs sont prévenus dans l'application. Le prix change à la prochaine facture.'
+	String get cote => 'La personne ou ses tuteurs sont prévenus dans l\'application. Le prix change à la prochaine facture.';
+}
+
 // Path: recrutement.parcours.presentation.p1.academie
 class Traductions$recrutement$parcours$presentation$p1$academie$fr {
 	Traductions$recrutement$parcours$presentation$p1$academie$fr.internal(this._root);
@@ -61965,6 +62911,51 @@ class Traductions$ge$equipe$capacites$rubriques$autre$fr {
 
 	/// fr: 'Autres'
 	String get titre => 'Autres';
+}
+
+// Path: ge.eleves.dossier.journal.gestes
+class Traductions$ge$eleves$dossier$journal$gestes$fr {
+	Traductions$ge$eleves$dossier$journal$gestes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Placement dans une classe'
+	String get placerEleve => 'Placement dans une classe';
+
+	/// fr: 'Retrait d'une classe'
+	String get retirerDeClasse => 'Retrait d\'une classe';
+
+	/// fr: 'Départ enregistré'
+	String get enregistrerDepart => 'Départ enregistré';
+
+	/// fr: 'Départ annulé'
+	String get annulerDepart => 'Départ annulé';
+
+	/// fr: 'Élève changé en tuteur'
+	String get changerEleveEnTuteur => 'Élève changé en tuteur';
+
+	/// fr: 'Profil d'élève retiré'
+	String get retirerProfilEleve => 'Profil d\'élève retiré';
+
+	/// fr: 'Profil d'élève rétabli'
+	String get retablirProfilEleve => 'Profil d\'élève rétabli';
+
+	/// fr: 'Identité corrigée'
+	String get corrigerIdentite => 'Identité corrigée';
+
+	/// fr: 'Enfant ajouté à la famille'
+	String get ajouterEnfantFamille => 'Enfant ajouté à la famille';
+
+	/// fr: 'Enfant rattaché à une famille'
+	String get rattacherEnfantFamille => 'Enfant rattaché à une famille';
+
+	/// fr: 'Type changé : enfant ou adulte'
+	String get changerTypeEleve => 'Type changé : enfant ou adulte';
+
+	/// fr: 'Autre geste'
+	String get autre => 'Autre geste';
 }
 
 // Path: recrutement.parcours.q.niveauMemorisationDeclare.options.aucune
@@ -78792,15 +79783,15 @@ extension on Traductions {
 			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
 			'ge.codes.aucun_place' => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.',
-			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti.',
-			'ge.codes.classe_fermee' => 'Cette classe est fermée.',
-			'ge.codes.classe_pleine' => 'Cette classe est pleine.',
-			'ge.codes.deja_en_classe' => 'Cet élève est déjà dans une classe.',
-			'ge.codes.type_incompatible' => 'Cette classe n\'est pas faite pour ce public (enfant ou adulte).',
-			'ge.codes.genre_incompatible' => 'Le genre de cette classe ne correspond pas à celui de l\'élève.',
-			'ge.codes.fratrie_meme_classe' => 'Deux enfants d\'une même famille ne vont pas dans la même classe.',
-			'ge.codes.photo_manquante' => 'La photo de l\'enfant manque : la famille doit la déposer avant le placement.',
-			'ge.codes.horaire_impossible' => 'Cette classe tombe en même temps qu\'une séance déjà prévue pour cet élève.',
+			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti : acceptez d\'abord son inscription.',
+			'ge.codes.classe_fermee' => 'Cette classe est fermée : choisissez une autre classe.',
+			'ge.codes.classe_pleine' => 'Cette classe est pleine : choisissez une autre classe, ou libérez une place.',
+			'ge.codes.deja_en_classe' => 'Cet élève est déjà dans une classe : retirez-le d\'abord de sa classe, ou transférez-le.',
+			'ge.codes.type_incompatible' => 'Cette classe n\'est pas faite pour ce public : choisissez une classe d\'enfants ou d\'adultes, selon l\'élève.',
+			'ge.codes.genre_incompatible' => 'Le genre de cette classe ne correspond pas à celui de l\'élève : choisissez une classe de son genre.',
+			'ge.codes.fratrie_meme_classe' => 'Deux enfants d\'une même famille ne vont pas dans la même classe : choisissez une autre classe.',
+			'ge.codes.photo_manquante' => 'La photo de l\'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.',
+			'ge.codes.horaire_impossible' => 'Cette classe tombe en même temps qu\'une séance déjà prévue pour cet élève : choisissez un autre horaire.',
 			'ge.codes.fiche_non_creee' => 'Le profil de l\'élève n\'a pas pu être créé : réessayez depuis son dossier.',
 			'ge.codes.pas_dans_cette_classe' => 'Cet élève n\'est pas dans cette classe.',
 			'ge.codes.deja_parti' => 'Cet élève est déjà parti.',
@@ -78827,6 +79818,18 @@ extension on Traductions {
 			'ge.codes.double_verification_requise' => 'Ce geste demande la double vérification de votre compte.',
 			'ge.codes.compte_existant' => 'Un compte existe déjà pour cette adresse.',
 			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
+			'ge.codes.prenom_du_titulaire' => 'Le prénom de l\'enfant ne peut pas être celui du titulaire.',
+			'ge.codes.dette_famille' => 'La famille a un paiement en retard : l\'ajout est bloqué.',
+			'ge.codes.meme_foyer' => 'L\'enfant est déjà dans cette famille.',
+			'ge.codes.est_titulaire' => 'Un titulaire de famille ne peut pas devenir un enfant.',
+			'ge.codes.adresse_inconnue' => 'Aucune adresse e-mail n\'est enregistrée pour cette famille.',
+			'ge.codes.seance_en_cours' => 'Une séance de cette personne est en cours : attendez qu\'elle soit terminée, puis réessayez.',
+			'ge.codes.est_tuteur' => 'Cette personne est déjà tuteur de sa famille.',
+			'ge.codes.titulaire_sans_adresse' => 'Le titulaire de cette famille n\'a pas d\'adresse e-mail enregistrée.',
+			'ge.codes.non_auteur' => 'Seul l\'auteur d\'une note peut la retirer.',
+			'ge.codes.genre_classe_a_regler' => 'Le genre de cette classe n\'est pas encore réglé : réglez-le dans la fiche de la classe, puis réessayez.',
+			'ge.codes.genre_eleve_inconnu' => 'Le genre de l\'élève n\'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.',
+			'ge.codes.mixite_enfants_fermee' => 'Cette classe mixte d\'enfants n\'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -79007,6 +80010,239 @@ extension on Traductions {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'Le même enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'Un autre enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'L\'enseignant de la fratrie n\'est pas connu',
+			'ge.eleves.phases.accepteSansClasse' => 'Sans classe',
+			'ge.eleves.phases.enClasse' => 'En classe',
+			'ge.eleves.phases.enPause' => 'En pause',
+			'ge.eleves.phases.suspendu' => 'Accès suspendu',
+			'ge.eleves.phases.parti' => 'Parti',
+			'ge.eleves.signaux.paiementRetard' => 'Paiement en retard',
+			'ge.eleves.signaux.photoManquante' => 'Photo manquante',
+			'ge.eleves.signaux.dossierIncomplet' => 'Dossier incomplet',
+			'ge.eleves.signaux.signalementOuvert' => 'Signalement ouvert',
+			'ge.eleves.signaux.demandeFamille' => 'Demande de la famille',
+			'ge.eleves.signaux.departPrevu' => 'Départ prévu',
+			'ge.eleves.signaux.inconnu' => 'À vérifier',
+			'ge.eleves.dossier.indisponible.titre' => 'Phase et placement non disponibles',
+			'ge.eleves.dossier.indisponible.phrase' => 'Le dossier n\'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.',
+			'ge.eleves.dossier.indisponible.action' => 'Recharger',
+			'ge.eleves.dossier.famille.fait' => ({required Object nom}) => 'Fait partie de la famille ${nom}',
+			'ge.eleves.dossier.famille.membres' => ({required Object n}) => '${n} membres',
+			'ge.eleves.dossier.famille.ouvrir' => 'Ouvrir la famille',
+			'ge.eleves.dossier.famille.fratrie' => 'Frères et sœurs',
+			'ge.eleves.dossier.famille.aucunAutre' => 'Pas d\'autre enfant dans cette famille.',
+			'ge.eleves.dossier.famille.ouvrirEleve' => ({required Object prenom}) => 'Ouvrir le dossier de l\'élève ${prenom}',
+			'ge.eleves.dossier.manque.titre' => 'Ce qui manque',
+			'ge.eleves.dossier.manque.photo' => 'La photo de l\'enfant manque.',
+			'ge.eleves.dossier.manque.dossier' => 'Le dossier d\'inscription n\'est pas terminé.',
+			'ge.eleves.dossier.manque.rien' => 'Rien ne manque.',
+			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Parti le ${date}',
+			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Départ prévu le ${date}',
+			'ge.eleves.dossier.placement.titre' => 'Placement',
+			'ge.eleves.dossier.placement.parti' => 'Cet élève est parti : il n\'est plus placé dans une classe.',
+			'ge.eleves.dossier.placement.ouvrirClasse' => 'Ouvrir la classe',
+			'ge.eleves.dossier.placement.transferer' => 'Transférer vers une classe parallèle',
+			'ge.eleves.dossier.placement.retirer' => 'Retirer de la classe',
+			'ge.eleves.dossier.placement.photoTitre' => 'La photo de l\'enfant manque',
+			'ge.eleves.dossier.placement.photoPhrase' => 'La photo de l\'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.',
+			'ge.eleves.dossier.placement.intro' => 'Les classes sont rangées par le serveur. Rien n\'est caché : celles qui ne conviennent pas sont en bas, avec la raison.',
+			'ge.eleves.dossier.placement.aucunConseil' => 'Aucune classe n\'est conseillée pour le moment.',
+			'ge.eleves.dossier.placement.aucuneClasse' => 'Aucune classe à proposer pour le moment.',
+			'ge.eleves.dossier.placement.conseilErreur' => 'Les classes conseillées n\'ont pas pu être lues. Rien n\'est placé. Rechargez pour réessayer.',
+			'ge.eleves.dossier.placement.bandeConseille' => 'Conseillées',
+			'ge.eleves.dossier.placement.bandePossible' => 'Aussi possibles',
+			'ge.eleves.dossier.placement.bandeNeConvientPas' => 'Ne conviennent pas',
+			'ge.eleves.dossier.placement.conseille' => 'Conseillée',
+			'ge.eleves.dossier.placement.places' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucune place libre', one: '${n} place libre', other: '${n} places libres', ), 
+			'ge.eleves.dossier.placement.sansEnseignant' => 'En attente d\'enseignant',
+			'ge.eleves.dossier.placement.enseignant' => ({required Object nom}) => 'Avec ${nom}',
+			'ge.eleves.dossier.placement.pourquoi' => 'Pourquoi ?',
+			'ge.eleves.dossier.placement.reduire' => 'Réduire',
+			'ge.eleves.dossier.placement.placer' => 'Placer ici',
+			'ge.eleves.dossier.placement.confirmer' => 'Placer dans cette classe',
+			'ge.eleves.dossier.placement.reserveTitre' => 'À savoir avant de placer',
+			'ge.eleves.dossier.placement.reservePhrase' => ({required Object liste, required Object prenom, required Object classe}) => 'Cette classe a des réserves : ${liste}. Placer quand même ${prenom} dans ${classe} ?',
+			'ge.eleves.dossier.placement.motifLibelle' => 'Motif (gardé dans le journal)',
+			'ge.eleves.dossier.placement.motifPlacer' => 'Placement depuis le dossier de l\'élève',
+			'ge.eleves.dossier.placement.motifRetirer' => 'Retrait depuis le dossier de l\'élève',
+			'ge.eleves.dossier.placement.retirerTitre' => ({required Object prenom}) => 'Retirer ${prenom} de sa classe ?',
+			'ge.eleves.dossier.placement.retirerPhrase' => ({required Object prenom}) => '${prenom} redevient « Sans classe » et quitte les séances à venir de cette classe.',
+			'ge.eleves.dossier.placement.retirerAction' => 'Retirer de la classe',
+			'ge.eleves.dossier.placement.transfertTitre' => ({required Object prenom}) => 'Transférer ${prenom}',
+			'ge.eleves.dossier.placement.transfertIntro' => 'Seules les classes parallèles qui ont de la place sont proposées.',
+			'ge.eleves.dossier.placement.transfertAucune' => 'Aucune classe parallèle n\'a de place.',
+			'ge.eleves.dossier.placement.transfertErreur' => 'Les classes parallèles n\'ont pas pu être lues. Rien n\'est changé.',
+			'ge.eleves.dossier.placement.transfertAction' => 'Transférer ici',
+			'ge.eleves.dossier.placement.transfertPlein' => 'Cette classe n\'a plus de place.',
+			'ge.eleves.dossier.placement.transfertChevauche' => 'Une séance de l\'élève chevauche cette classe.',
+			'ge.eleves.dossier.placement.transfertAutre' => ({required Object motif}) => 'Le transfert est refusé : ${motif}',
+			'ge.eleves.dossier.placement.transfertFait' => ({required Object prenom, required Object classe}) => '${prenom} est transféré dans ${classe}.',
+			'ge.eleves.dossier.placement.placeFait' => ({required Object prenom, required Object classe}) => '${prenom} est placé dans ${classe}.',
+			'ge.eleves.dossier.placement.retraitFait' => ({required Object prenom}) => '${prenom} est retiré de sa classe.',
+			'ge.eleves.dossier.placement.nonConfirme' => 'Le geste n\'est pas confirmé. Rechargez le dossier pour voir l\'état réel avant de recommencer.',
+			'ge.eleves.dossier.placement.droitManquant' => 'Vous n\'avez pas le droit de faire ce geste. Demandez-le au super administrateur.',
+			'ge.eleves.dossier.placement.annuler' => 'Annuler',
+			'ge.eleves.dossier.placement.fermer' => 'Fermer',
+			'ge.eleves.dossier.signalements.titre' => 'Signalements',
+			'ge.eleves.dossier.signalements.aucun' => 'Aucun signalement ouvert pour cet élève.',
+			'ge.eleves.dossier.signalements.portee' => 'Seuls les signalements déposés par les enseignants sont affichés ici pour le moment.',
+			'ge.eleves.dossier.signalements.indisponible' => 'Les signalements ne sont pas lisibles avec vos droits.',
+			'ge.eleves.dossier.signalements.erreur' => 'Les signalements n\'ont pas pu être lus. Rechargez pour réessayer.',
+			'ge.eleves.dossier.signalements.note' => 'Note de l\'enseignant',
+			'ge.eleves.dossier.signalements.prioritaire' => 'Prioritaire',
+			'ge.eleves.dossier.signalements.ouvert' => 'Ouvert',
+			'ge.eleves.dossier.signalements.enExamen' => 'En examen',
+			'ge.eleves.dossier.signalements.transmis' => 'Transmis',
+			'ge.eleves.dossier.signalements.clos' => 'Clos',
+			'ge.eleves.dossier.signalements.traiter' => 'Un signalement se traite depuis les alertes de la direction.',
+			'ge.eleves.dossier.journal.titre' => 'Journal des gestes',
+			'ge.eleves.dossier.journal.aucun' => 'Aucun geste enregistré pour cet élève.',
+			'ge.eleves.dossier.journal.par' => ({required Object nom}) => 'par ${nom}',
+			'ge.eleves.dossier.journal.parAgent' => 'par l\'assistant IA',
+			'ge.eleves.dossier.journal.refus' => ({required Object phrase}) => 'refusé : ${phrase}',
+			'ge.eleves.dossier.journal.voirPlus' => 'Voir plus',
+			'ge.eleves.dossier.journal.erreurPlus' => 'La suite du journal n\'a pas pu être lue. Réessayez.',
+			'ge.eleves.dossier.journal.gestes.placerEleve' => 'Placement dans une classe',
+			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'Retrait d\'une classe',
+			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'Départ enregistré',
+			'ge.eleves.dossier.journal.gestes.annulerDepart' => 'Départ annulé',
+			'ge.eleves.dossier.journal.gestes.changerEleveEnTuteur' => 'Élève changé en tuteur',
+			'ge.eleves.dossier.journal.gestes.retirerProfilEleve' => 'Profil d\'élève retiré',
+			'ge.eleves.dossier.journal.gestes.retablirProfilEleve' => 'Profil d\'élève rétabli',
+			'ge.eleves.dossier.journal.gestes.corrigerIdentite' => 'Identité corrigée',
+			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'Enfant ajouté à la famille',
+			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'Enfant rattaché à une famille',
+			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'Type changé : enfant ou adulte',
+			'ge.eleves.dossier.journal.gestes.autre' => 'Autre geste',
+			'ge.eleves.dossier.ecrire.action' => 'Écrire un e-mail',
+			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'Écrire un e-mail à ${nom}',
+			'ge.eleves.dossier.ecrire.contexte' => 'Un e-mail libre, envoyé à l\'adresse de la famille. Rien d\'autre ne change.',
+			'ge.eleves.dossier.ecrire.sujet' => 'Objet',
+			'ge.eleves.dossier.ecrire.message' => 'Message',
+			'ge.eleves.dossier.ecrire.envoyer' => 'Envoyer l\'e-mail',
+			'ge.eleves.dossier.ecrire.manque' => 'Écrivez un objet et un message.',
+			'ge.eleves.dossier.ecrire.fait' => ({required Object nom}) => 'L\'e-mail à ${nom} est en route.',
+			'ge.eleves.dossier.ecrire.erreur' => 'L\'e-mail n\'est pas confirmé. Rien n\'est sûr : vérifiez avant de réécrire.',
+			'ge.eleves.dossier.raisons.horaireIdentique' => 'Même horaire',
+			'ge.eleves.dossier.raisons.horaireProche' => 'Horaire proche',
+			'ge.eleves.dossier.raisons.horaireEloigne' => 'Horaire éloigné',
+			'ge.eleves.dossier.raisons.horaireInconnu' => 'Horaire souhaité inconnu',
+			'ge.eleves.dossier.raisons.horaireParMoments' => 'Horaire estimé d\'après les moments choisis',
+			'ge.eleves.dossier.raisons.horaireParDisponibilites' => 'Horaire estimé d\'après les disponibilités',
+			'ge.eleves.dossier.raisons.horaireDecaleSelonSaison' => 'L\'horaire se décale selon la saison',
+			'ge.eleves.dossier.raisons.fuseauInconnu' => 'Fuseau horaire inconnu',
+			'ge.eleves.dossier.raisons.niveauIdentique' => 'Même niveau',
+			'ge.eleves.dossier.raisons.niveauVoisin' => 'Niveau voisin',
+			'ge.eleves.dossier.raisons.niveauEloigne' => 'Niveau éloigné',
+			'ge.eleves.dossier.raisons.niveauInconnu' => 'Niveau inconnu',
+			'ge.eleves.dossier.raisons.etapeIdentique' => 'Même étape',
+			'ge.eleves.dossier.raisons.etapeVoisine' => 'Étape voisine',
+			'ge.eleves.dossier.raisons.etapeEloignee' => 'Étape éloignée',
+			'ge.eleves.dossier.raisons.ageMemeTranche' => 'Même tranche d\'âge',
+			'ge.eleves.dossier.raisons.ageTrancheVoisine' => 'Tranche d\'âge voisine',
+			'ge.eleves.dossier.raisons.ageClasseVide' => 'Classe encore vide',
+			'ge.eleves.dossier.raisons.ageInconnu' => 'Âge inconnu',
+			'ge.eleves.dossier.raisons.placeDerniere' => 'Dernière place',
+			'ge.eleves.dossier.raisons.placesLibres' => 'Places libres',
+			'ge.eleves.dossier.raisons.classeVide' => 'Classe vide',
+			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
+			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
+			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
+			'ge.eleves.dossier.raisons.langueInconnue' => 'Langue inconnue',
+			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Enseignant déjà en place',
+			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'En attente d\'enseignant',
+			'ge.eleves.dossier.raisons.enseignantDifferentDeLaFratrie' => 'Enseignant différent de celui de la fratrie',
+			'ge.eleves.dossier.raisons.memeEnseignantQueLaFratrie' => 'Même enseignant que la fratrie',
+			'ge.eleves.dossier.raisons.publicDifferent' => 'Enfants et adultes ne se mélangent pas',
+			'ge.eleves.dossier.raisons.genreIncompatible' => 'Classe réservée à l\'autre genre',
+			'ge.eleves.dossier.raisons.genreClasseARegler' => 'Le genre de la classe n\'est pas encore réglé',
+			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'Classe mixte d\'enfants : le réglage est fermé',
+			'ge.eleves.dossier.raisons.classePleine' => 'Classe pleine',
+			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'Un frère ou une sœur est déjà dans cette classe',
+			'ge.eleves.dossier.raisons.trancheAgeTropEloignee' => 'Âges trop éloignés',
+			'ge.eleves.dossier.raisons.horaireDeNuit' => 'Horaire de nuit pour l\'élève',
+			'ge.eleves.dossier.raisons.chevaucheUneAutreSeance' => 'Chevauche une autre séance de l\'élève',
+			'ge.eleves.dossier.raisons.autre' => 'Autre critère',
+			'ge.eleves.dossier.raisons.horaireSansRapport' => 'Horaire très différent de celui souhaité',
+			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Enseignant de la fratrie inconnu',
+			'ge.eleves.dossier.notes.titre' => 'Notes internes',
+			'ge.eleves.dossier.notes.intro' => 'Lues par la direction seulement, effacées avec le compte.',
+			'ge.eleves.dossier.notes.consigne' => 'Jamais d\'information médicale.',
+			'ge.eleves.dossier.notes.aucune' => 'Aucune note pour cet élève.',
+			'ge.eleves.dossier.notes.champ' => 'Nouvelle note',
+			'ge.eleves.dossier.notes.ajouter' => 'Ajouter la note',
+			'ge.eleves.dossier.notes.manque' => 'Écrivez une note de 1 à 2000 signes.',
+			'ge.eleves.dossier.notes.ajoutee' => 'La note est ajoutée.',
+			'ge.eleves.dossier.notes.par' => ({required Object nom}) => 'par ${nom}',
+			'ge.eleves.dossier.notes.retirer' => 'Retirer la note',
+			'ge.eleves.dossier.notes.retirerTitre' => 'Retirer cette note ?',
+			'ge.eleves.dossier.notes.retirerPhrase' => 'La note n\'apparaîtra plus dans la liste. Elle reste dans le journal des gestes.',
+			'ge.eleves.dossier.notes.retiree' => 'La note est retirée.',
+			'ge.eleves.dossier.notes.erreur' => 'Les notes n\'ont pas pu être lues. Rechargez la page, puis réessayez.',
+			'ge.eleves.dossier.notes.erreurPlus' => 'La suite des notes n\'a pas pu être lue. Réessayez.',
+			'ge.comptes.menu' => 'Corriger le compte',
+			'ge.comptes.gestes.k1.titre' => 'Changer cet élève en tuteur',
+			'ge.comptes.gestes.k1.phrase' => 'Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d\'élève est retiré.',
+			'ge.comptes.gestes.k1.cote' => 'À sa prochaine ouverture de session, la personne voit l\'accueil d\'un tuteur. Elle est prévenue dans l\'application.',
+			'ge.comptes.gestes.k2.titre' => 'Retirer le profil d\'élève',
+			'ge.comptes.gestes.k2.phrase' => 'Le compte de la personne reste ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.',
+			'ge.comptes.gestes.k2.cote' => 'La personne garde son compte et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.',
+			'ge.comptes.gestes.k3.titre' => 'Corriger l\'identité',
+			'ge.comptes.gestes.k3.phrase' => 'Prénom, nom, genre ou année de naissance. Le matricule ne change jamais.',
+			'ge.comptes.gestes.k3.cote' => 'La personne (ou ses tuteurs, pour un enfant) est prévenue dans l\'application. Son matricule ne change pas.',
+			'ge.comptes.gestes.k4a.titre' => 'Ajouter un enfant à cette famille',
+			'ge.comptes.gestes.k4a.phrase' => 'Crée le profil d\'un enfant de 6 à 17 ans dans la famille du titulaire.',
+			'ge.comptes.gestes.k4a.cote' => 'Les tuteurs sont prévenus qu\'un enfant est ajouté à leur famille.',
+			'ge.comptes.gestes.k4b.titre' => 'Rattacher à une autre famille',
+			'ge.comptes.gestes.k4b.phrase' => 'Pour un enfant inscrit dans la mauvaise famille. Les factures passées, les messages et la demande d\'origine ne bougent pas.',
+			'ge.comptes.gestes.k4b.cote' => 'Les tuteurs des deux familles sont prévenus dans l\'application.',
+			'ge.comptes.gestes.k5.titre' => 'Changer le type : enfant ou adulte',
+			'ge.comptes.gestes.k5.phrase' => 'Le prix change à la prochaine facture ; la facture du mois n\'est pas recalculée.',
+			'ge.comptes.gestes.k5.cote' => 'La personne ou ses tuteurs sont prévenus dans l\'application. Le prix change à la prochaine facture.',
+			'ge.comptes.champs.prenom' => 'Prénom',
+			'ge.comptes.champs.nom' => 'Nom',
+			'ge.comptes.champs.genre' => 'Genre',
+			'ge.comptes.champs.femme' => 'Féminin',
+			'ge.comptes.champs.homme' => 'Masculin',
+			'ge.comptes.champs.inchange' => 'Genre inchangé',
+			'ge.comptes.champs.anneeNaissance' => 'Année de naissance',
+			'ge.comptes.champs.anneeAide' => 'Quatre chiffres, par exemple 2016.',
+			'ge.comptes.champs.niveau' => 'Niveau déclaré (facultatif)',
+			'ge.comptes.champs.type' => 'Type',
+			'ge.comptes.champs.enfant' => 'Enfant',
+			'ge.comptes.champs.adulte' => 'Adulte',
+			'ge.comptes.champs.preuve' => 'Ce que vous avez vérifié',
+			'ge.comptes.champs.preuveAide' => 'Écrivez ce que vous avez vérifié, jamais un numéro de document.',
+			'ge.comptes.champs.laisserVide' => 'Laissez vide ce qui ne change pas.',
+			'ge.comptes.champs.rechercher' => 'Chercher une famille',
+			'ge.comptes.champs.rechercherAide' => 'Un nom de famille ou un prénom, deux signes au moins.',
+			'ge.comptes.champs.aucuneFamille' => 'Aucune famille trouvée.',
+			'ge.comptes.champs.familleErreur' => 'La recherche n\'a pas pu aboutir. Rien n\'est changé.',
+			'ge.comptes.champs.choisir' => 'Choisir cette famille',
+			'ge.comptes.champs.choisie' => ({required Object nom}) => 'Famille choisie : ${nom}',
+			'ge.comptes.etapes.continuer' => 'Voir ce qui va changer',
+			'ge.comptes.etapes.apercuTitre' => 'Ce qui va changer',
+			'ge.comptes.etapes.apercuChargement' => 'Calcul de ce qui va changer…',
+			'ge.comptes.etapes.apercuErreur' => 'L\'aperçu n\'a pas pu être calculé. Rien n\'a été changé. Réessayez dans un instant.',
+			'ge.comptes.etapes.blocageTitre' => 'Ce geste est impossible pour le moment',
+			'ge.comptes.etapes.aucunEffet' => 'Aucun autre effet sur les classes, les factures ou les conversations.',
+			'ge.comptes.etapes.classesQuittees' => ({required Object n}) => 'Classes quittées : ${n}',
+			'ge.comptes.etapes.facturesAnnulees' => ({required Object n}) => 'Factures à venir annulées : ${n}',
+			'ge.comptes.etapes.factureMois' => 'La facture du mois en cours n\'est pas touchée.',
+			'ge.comptes.etapes.coteTitre' => 'De son côté',
+			'ge.comptes.etapes.motifTitre' => 'Pourquoi cette correction ?',
+			'ge.comptes.etapes.motifLibelle' => 'Motif de la correction',
+			'ge.comptes.etapes.motifAide' => 'Il reste dans le journal, avec votre nom.',
+			'ge.comptes.etapes.motifManque' => 'Écrivez un motif de 3 signes au moins.',
+			'ge.comptes.etapes.confirmer' => 'Confirmer la correction',
+			'ge.comptes.etapes.retour' => 'Retour',
+			'ge.comptes.etapes.annuler' => 'Annuler',
+			'ge.comptes.etapes.fermer' => 'Fermer',
+			'ge.comptes.etapes.faitTitre' => 'Correction faite',
+			'ge.comptes.etapes.droitManquant' => 'Vous n\'avez pas le droit de faire cette correction. Demandez-le au super administrateur.',
+			'ge.comptes.etapes.nonConfirme' => 'La correction n\'est pas confirmée. Rechargez le dossier pour voir l\'état réel avant de recommencer.',
+			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'Séances à venir quittées : ${n}',
+			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'Pauses annulées : ${n}',
+			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'Factures à venir déjà financées : ${n}',
 			_ => null,
 		};
 	}

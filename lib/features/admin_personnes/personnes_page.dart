@@ -1600,6 +1600,9 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
         _ouvrirPiece(context, d);
       } else if (l.dossier case final LigneCandidature d) {
         _ouvrirDossier(context, d, phase: l.enseignant?.phase);
+      } else if (l.compte case final CompteAdmin c
+          when ouvreLeDossierEleve(c)) {
+        ouvrirDossierEleve(context, c);
       } else if (l.compte case final CompteAdmin c) {
         unawaited(
           ouvrirApercuCompte(

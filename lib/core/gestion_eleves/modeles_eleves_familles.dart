@@ -1,0 +1,604 @@
+// V1-E-ELEVES-FAMILLES : modeles immuables des listes Eleves et Familles, de
+// l'arbre d'une famille et du journal (CONTRAT-V1 §3.2). Format exact : les
+// exemples JSON du contrat. Aucune valeur n'est devinee : un champ absent
+// reste nul.
+
+import 'modeles_personnes.dart';
+
+String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
+int _i(Object? v) => v is num ? v.toInt() : 0;
+List<Map<String, dynamic>> _liste(Object? v) => v is List
+    ? v
+          .whereType<Map<dynamic, dynamic>>()
+          .map((m) => m.cast<String, dynamic>())
+          .toList()
+    : const <Map<String, dynamic>>[];
+
+/// La phase serveur (`en_classe`...) vers l'enum.
+PhaseEleve phaseDepuisSql(String? v) => switch (v) {
+  'en_classe' => PhaseEleve.enClasse,
+  'en_pause' => PhaseEleve.enPause,
+  'suspendu' => PhaseEleve.suspendu,
+  'parti' => PhaseEleve.parti,
+  _ => PhaseEleve.accepteSansClasse,
+};
+
+/// Un signal serveur vers l'enum (`inconnu` pour un mot reserve).
+SignalEleve signalDepuisSql(String? v) => switch (v) {
+  'paiement_retard' => SignalEleve.paiementRetard,
+  'photo_manquante' => SignalEleve.photoManquante,
+  'dossier_incomplet' => SignalEleve.dossierIncomplet,
+  'signalement_ouvert' => SignalEleve.signalementOuvert,
+  'demande_famille' => SignalEleve.demandeFamille,
+  'depart_prevu' => SignalEleve.departPrevu,
+  _ => SignalEleve.inconnu,
+};
+
+/// L'etat d'une famille serveur vers l'enum.
+EtatFamille etatFamilleDepuisSql(String? v) => switch (v) {
+  'demande_envoyee' => EtatFamille.demandeEnvoyee,
+  'a_completer' => EtatFamille.aCompleter,
+  'active' => EtatFamille.active,
+  'active_signal' => EtatFamille.activeSignal,
+  'partie' => EtatFamille.partie,
+  'refusee' => EtatFamille.refusee,
+  _ => EtatFamille.inscriptionInterrompue,
+};
+
+List<SignalEleve> _signaux(Object? v) => v is List
+    ? v.map((e) => signalDepuisSql(e as String?)).toList()
+    : const <SignalEleve>[];
+
+ClasseCourte? _classe(Object? v) {
+  if (v is! Map) return null;
+  final Map<String, dynamic> m = v.cast<String, dynamic>();
+  return ClasseCourte(
+    id: _s(m['id']) ?? '',
+    libelle: _s(m['libelle']) ?? '',
+    numero: (m['numero'] as num?)?.toInt(),
+    enseignant: _s(m['enseignant']),
+  );
+}
+
+/// Un depart date, ou prevu.
+class DepartEleve {
+  /// Cree un depart.
+  const DepartEleve({required this.le, required this.nature});
+
+  /// Lit `{"le": "2026-12-01", "nature": "depart_famille"}`.
+  static DepartEleve? depuisJson(Object? v) {
+    if (v is! Map) return null;
+    return DepartEleve(
+      le: _s(v['le']) ?? '',
+      nature: _s(v['nature']) ?? 'autre',
+    );
+  }
+
+  /// La date d'effet (AAAA-MM-JJ).
+  final String le;
+
+  /// La nature serveur.
+  final String nature;
+}
+
+/// Une ligne de la liste Eleves.
+class LigneEleve {
+  /// Cree une ligne.
+  const LigneEleve({
+    required this.id,
+    required this.matricule,
+    required this.prenom,
+    required this.nom,
+    required this.genre,
+    required this.mineur,
+    required this.photo,
+    required this.phase,
+    required this.signaux,
+    this.anneeNaissance,
+    this.classe,
+    this.famille,
+    this.entreLe,
+    this.depart,
+  });
+
+  /// Lit une ligne du serveur.
+  factory LigneEleve.depuisJson(Map<String, dynamic> j) {
+    final Object? f = j['famille'];
+    return LigneEleve(
+      id: _s(j['id']) ?? '',
+      matricule: _s(j['matricule']) ?? '',
+      prenom: _s(j['prenom']) ?? '',
+      nom: _s(j['nom']) ?? '',
+      genre: _s(j['genre']),
+      mineur: j['type'] == 'minor',
+      anneeNaissance: (j['anneeNaissance'] as num?)?.toInt(),
+      photo: j['photo'] == true,
+      phase: phaseDepuisSql(_s(j['phase'])),
+      signaux: _signaux(j['signaux']),
+      classe: _classe(j['classe']),
+      famille: f is Map
+          ? MarqueFamille(
+              id: _s(f['id']) ?? '',
+              nom: _s(f['nom']) ?? '',
+              membres: _i(f['membres']),
+              couleur: _i(f['couleur']),
+            )
+          : null,
+      entreLe: DateTime.tryParse(_s(j['entreLe']) ?? ''),
+      depart: DepartEleve.depuisJson(j['depart']),
+    );
+  }
+
+  /// L'identifiant du profil d'eleve.
+  final String id;
+
+  /// Le matricule `RA-26-0000`.
+  final String matricule;
+
+  /// Le prenom.
+  final String prenom;
+
+  /// Le nom.
+  final String nom;
+
+  /// `female`, `male` ou nul.
+  final String? genre;
+
+  /// Vrai pour un enfant (type `minor`).
+  final bool mineur;
+
+  /// L'annee de naissance, souvent nulle.
+  final int? anneeNaissance;
+
+  /// Vrai si une photo existe.
+  final bool photo;
+
+  /// La phase.
+  final PhaseEleve phase;
+
+  /// Les signaux, plusieurs a la fois.
+  final List<SignalEleve> signaux;
+
+  /// La classe active.
+  final ClasseCourte? classe;
+
+  /// La marque de famille.
+  final MarqueFamille? famille;
+
+  /// Date d'entree dans l'effectif.
+  final DateTime? entreLe;
+
+  /// Depart date ou prevu.
+  final DepartEleve? depart;
+}
+
+/// Une ligne du journal des gestes.
+class LigneJournal {
+  /// Cree une ligne.
+  const LigneJournal({
+    required this.le,
+    required this.geste,
+    required this.par,
+    required this.parAgent,
+    required this.code,
+    this.cible,
+  });
+
+  /// Lit une ligne du serveur.
+  factory LigneJournal.depuisJson(Map<String, dynamic> j) => LigneJournal(
+    le: DateTime.tryParse(_s(j['le']) ?? ''),
+    geste: _s(j['geste']) ?? '',
+    par: _s(j['par']) ?? '',
+    parAgent: j['parAgent'] == true,
+    cible: _s(j['cible']),
+    code: _s(j['code']) ?? '',
+  );
+
+  /// Quand.
+  final DateTime? le;
+
+  /// Le nom du geste.
+  final String geste;
+
+  /// Par qui.
+  final String par;
+
+  /// Vrai si l'agent IA a agi.
+  final bool parAgent;
+
+  /// Sur quoi.
+  final String? cible;
+
+  /// Le code de l'issue.
+  final String code;
+}
+
+/// Une ligne de la liste Familles.
+class LigneFamille {
+  /// Cree une ligne.
+  const LigneFamille({
+    required this.id,
+    required this.nom,
+    required this.etat,
+    required this.titulairePrenom,
+    required this.titulaireNom,
+    required this.secondAdulte,
+    required this.eleves,
+    required this.elevesActifs,
+    required this.signaux,
+    required this.dette,
+    required this.couleur,
+    this.langue,
+    this.fuseau,
+    this.responsable,
+  });
+
+  /// Lit une ligne du serveur.
+  factory LigneFamille.depuisJson(Map<String, dynamic> j) {
+    final Map<String, dynamic> t =
+        ((j['titulaire'] as Map?) ?? const <String, dynamic>{})
+            .cast<String, dynamic>();
+    final Object? r = j['responsable'];
+    return LigneFamille(
+      id: _s(j['id']) ?? '',
+      nom: _s(j['nom']) ?? '',
+      etat: etatFamilleDepuisSql(_s(j['etat'])),
+      titulairePrenom: _s(t['prenom']) ?? '',
+      titulaireNom: _s(t['nom']) ?? '',
+      secondAdulte: j['secondAdulte'] == true,
+      eleves: _i(j['eleves']),
+      elevesActifs: _i(j['elevesActifs']),
+      signaux: _signaux(j['signaux']),
+      dette: j['dette'] == true,
+      couleur: _i(j['couleur']),
+      langue: _s(j['langue']),
+      fuseau: _s(j['fuseau']),
+      responsable: r is Map ? _s(r['nom']) : null,
+    );
+  }
+
+  /// L'identifiant du foyer.
+  final String id;
+
+  /// Le nom de famille.
+  final String nom;
+
+  /// L'etat calcule.
+  final EtatFamille etat;
+
+  /// Prenom du titulaire.
+  final String titulairePrenom;
+
+  /// Nom du titulaire.
+  final String titulaireNom;
+
+  /// Un second adulte existe.
+  final bool secondAdulte;
+
+  /// Nombre d'eleves.
+  final int eleves;
+
+  /// Nombre d'eleves actifs.
+  final int elevesActifs;
+
+  /// Signaux presents dans la famille.
+  final List<SignalEleve> signaux;
+
+  /// Une dette non reglee.
+  final bool dette;
+
+  /// Couleur stable 0 a 11.
+  final int couleur;
+
+  /// Langue.
+  final String? langue;
+
+  /// Fuseau.
+  final String? fuseau;
+
+  /// Nom du collaborateur responsable du dossier.
+  final String? responsable;
+}
+
+/// Un adulte de l'arbre (titulaire, second adulte, autre adulte).
+class NoeudAdulte {
+  /// Cree un noeud.
+  const NoeudAdulte({
+    required this.id,
+    required this.prenom,
+    required this.nom,
+    this.matricule,
+    this.genre,
+    this.courriel,
+    this.whatsapp,
+    this.compte,
+    this.apprend = false,
+    this.eleve,
+    this.invitationStatut,
+  });
+
+  /// Lit un adulte.
+  factory NoeudAdulte.depuisJson(Map<String, dynamic> j) {
+    final Object? e = j['eleve'];
+    final Object? inv = j['invitation'];
+    return NoeudAdulte(
+      id: _s(j['id']) ?? '',
+      matricule: _s(j['matricule']),
+      prenom: _s(j['prenom']) ?? '',
+      nom: _s(j['nom']) ?? '',
+      genre: _s(j['genre']),
+      courriel: _s(j['courriel']),
+      whatsapp: _s(j['whatsapp']),
+      compte: _s(j['compte']),
+      apprend: j['apprend'] == true,
+      eleve: e is Map
+          ? NoeudEnfant.depuisJson(e.cast<String, dynamic>())
+          : null,
+      invitationStatut: inv is Map ? _s(inv['statut']) : null,
+    );
+  }
+
+  /// Le profil.
+  final String id;
+
+  /// Le matricule.
+  final String? matricule;
+
+  /// Le prenom.
+  final String prenom;
+
+  /// Le nom.
+  final String nom;
+
+  /// Le genre.
+  final String? genre;
+
+  /// Courriel (nul sans la capacite de voir les contacts).
+  final String? courriel;
+
+  /// WhatsApp (idem).
+  final String? whatsapp;
+
+  /// Etat du compte.
+  final String? compte;
+
+  /// L'adulte apprend lui-meme : sa fiche d'eleve est dans ce noeud.
+  final bool apprend;
+
+  /// Sa fiche d'eleve, s'il apprend.
+  final NoeudEnfant? eleve;
+
+  /// Statut d'une invitation en cours (second adulte).
+  final String? invitationStatut;
+}
+
+/// Un enfant (ou la fiche d'eleve d'un adulte) dans l'arbre.
+class NoeudEnfant {
+  /// Cree un noeud.
+  const NoeudEnfant({
+    required this.id,
+    required this.phase,
+    required this.signaux,
+    this.matricule,
+    this.prenom = '',
+    this.nom = '',
+    this.genre,
+    this.anneeNaissance,
+    this.photo = false,
+    this.classe,
+    this.depart,
+  });
+
+  /// Lit un noeud.
+  factory NoeudEnfant.depuisJson(Map<String, dynamic> j) => NoeudEnfant(
+    id: _s(j['id']) ?? '',
+    matricule: _s(j['matricule']),
+    prenom: _s(j['prenom']) ?? '',
+    nom: _s(j['nom']) ?? '',
+    genre: _s(j['genre']),
+    anneeNaissance: (j['anneeNaissance'] as num?)?.toInt(),
+    photo: j['photo'] == true,
+    phase: phaseDepuisSql(_s(j['phase'])),
+    signaux: _signaux(j['signaux']),
+    classe: _classe(j['classe']),
+    depart: DepartEleve.depuisJson(j['depart']),
+  );
+
+  /// Le profil d'eleve.
+  final String id;
+
+  /// Le matricule.
+  final String? matricule;
+
+  /// Le prenom.
+  final String prenom;
+
+  /// Le nom.
+  final String nom;
+
+  /// Le genre.
+  final String? genre;
+
+  /// L'annee de naissance.
+  final int? anneeNaissance;
+
+  /// Une photo existe.
+  final bool photo;
+
+  /// La phase.
+  final PhaseEleve phase;
+
+  /// Les signaux.
+  final List<SignalEleve> signaux;
+
+  /// La classe active.
+  final ClasseCourte? classe;
+
+  /// Depart.
+  final DepartEleve? depart;
+}
+
+/// Ce que les enseignants ont echange : nombre et date, jamais le texte (C1).
+class EchangesEnseignant {
+  /// Cree.
+  const EchangesEnseignant({required this.nombre, this.dernierLe});
+
+  /// Nombre de messages.
+  final int nombre;
+
+  /// Dernier message.
+  final DateTime? dernierLe;
+}
+
+/// La page Famille : l'arbre (F5).
+class Famille {
+  /// Cree.
+  const Famille({
+    required this.id,
+    required this.nom,
+    required this.etat,
+    required this.couleur,
+    required this.titulaire,
+    required this.enfants,
+    required this.autresAdultes,
+    required this.journal,
+    required this.echanges,
+    this.langue,
+    this.fuseau,
+    this.responsable,
+    this.secondAdulte,
+    this.demandeReference,
+  });
+
+  /// Lit la reponse de `lire_famille` ; nul si le foyer n'existe pas.
+  static Famille? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Map<String, dynamic> j = json.cast<String, dynamic>();
+    final Object? r = j['responsable'];
+    final Object? sa = j['secondAdulte'];
+    final Object? d = j['demande'];
+    final Object? ec = j['echangesEnseignant'];
+    return Famille(
+      id: _s(j['id']) ?? '',
+      nom: _s(j['nom']) ?? '',
+      etat: etatFamilleDepuisSql(_s(j['etat'])),
+      langue: _s(j['langue']),
+      fuseau: _s(j['fuseau']),
+      couleur: _i(j['couleur']),
+      responsable: r is Map ? _s(r['nom']) : null,
+      titulaire: NoeudAdulte.depuisJson(
+        ((j['titulaire'] as Map?) ?? const <String, dynamic>{})
+            .cast<String, dynamic>(),
+      ),
+      secondAdulte: sa is Map
+          ? NoeudAdulte.depuisJson(sa.cast<String, dynamic>())
+          : null,
+      enfants: _liste(j['enfants']).map(NoeudEnfant.depuisJson).toList(),
+      autresAdultes: _liste(j['autresAdultes'])
+          .map(NoeudAdulte.depuisJson)
+          .toList(),
+      demandeReference: d is Map ? _s(d['reference']) : null,
+      echanges: EchangesEnseignant(
+        nombre: ec is Map ? _i(ec['nombre']) : 0,
+        dernierLe: ec is Map
+            ? DateTime.tryParse(_s(ec['dernierLe']) ?? '')
+            : null,
+      ),
+      journal: _liste(j['journal']).map(LigneJournal.depuisJson).toList(),
+    );
+  }
+
+  /// Le foyer.
+  final String id;
+
+  /// Le nom de famille.
+  final String nom;
+
+  /// L'etat.
+  final EtatFamille etat;
+
+  /// Langue.
+  final String? langue;
+
+  /// Fuseau.
+  final String? fuseau;
+
+  /// Couleur 0 a 11.
+  final int couleur;
+
+  /// Collaborateur responsable.
+  final String? responsable;
+
+  /// Le titulaire.
+  final NoeudAdulte titulaire;
+
+  /// Le second adulte.
+  final NoeudAdulte? secondAdulte;
+
+  /// Les enfants.
+  final List<NoeudEnfant> enfants;
+
+  /// Adultes qui apprennent sans etre titulaire ni second adulte.
+  final List<NoeudAdulte> autresAdultes;
+
+  /// Reference `CAND-...` de la demande.
+  final String? demandeReference;
+
+  /// Echanges enseignant-famille (compte et date seulement).
+  final EchangesEnseignant echanges;
+
+  /// Les 20 dernieres lignes du journal.
+  final List<LigneJournal> journal;
+}
+
+/// Le dossier d'un eleve : l'enveloppe `dossier_eleve` ajoute a la fiche.
+class DossierEleve {
+  /// Cree.
+  const DossierEleve({
+    required this.phase,
+    required this.signaux,
+    required this.journal,
+    this.anneeNaissance,
+    this.famille,
+    this.depart,
+  });
+
+  /// Lit les champs ajoutes par `dossier_eleve` (la fiche existante est lue
+  /// a part par `FicheEleveDirection.depuisJson`).
+  factory DossierEleve.depuisJson(Map<String, dynamic> j) {
+    final Object? f = j['famille'];
+    return DossierEleve(
+      phase: phaseDepuisSql(_s(j['phase'])),
+      signaux: _signaux(j['signaux']),
+      anneeNaissance: (j['anneeNaissance'] as num?)?.toInt(),
+      famille: f is Map
+          ? MarqueFamille(
+              id: _s(f['id']) ?? '',
+              nom: _s(f['nom']) ?? '',
+              membres: _i(f['membres']),
+              couleur: _i(f['couleur']),
+            )
+          : null,
+      depart: DepartEleve.depuisJson(j['depart']),
+      journal: _liste(j['journal']).map(LigneJournal.depuisJson).toList(),
+    );
+  }
+
+  /// La phase.
+  final PhaseEleve phase;
+
+  /// Les signaux.
+  final List<SignalEleve> signaux;
+
+  /// Annee de naissance.
+  final int? anneeNaissance;
+
+  /// Marque de la famille.
+  final MarqueFamille? famille;
+
+  /// Depart.
+  final DepartEleve? depart;
+
+  /// Journal.
+  final List<LigneJournal> journal;
+}

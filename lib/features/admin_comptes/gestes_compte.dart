@@ -82,6 +82,17 @@ void ouvrirDossierDuCompte(
   );
 }
 
+/// G3 bis (directeur, 29/11/2026 : plus aucune surcouche) : un eleve n'a plus
+/// d'apercu en feuille, la ligne ouvre son dossier en pleine page.
+bool ouvreLeDossierEleve(CompteAdmin c) =>
+    VueComptes.de(c).contains(VueComptes.eleves);
+
+/// Ouvre le dossier de l'eleve [c] (`FicheEleveDirectionPage`). L'ancienne
+/// adresse est redirigee vers `/admin/eleves/:eleveId` par le routeur.
+void ouvrirDossierEleve(BuildContext context, CompteAdmin c) => unawaited(
+  GoRouter.of(context).push<void>(Routes.adminPersonnesElevePour(c.profilId)),
+);
+
 /// Vrai quand la ville d'un enseignant attend la verification de la direction.
 bool villeAVerifier(
   CompteAdmin c,

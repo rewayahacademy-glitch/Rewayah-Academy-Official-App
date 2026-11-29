@@ -1,0 +1,181 @@
+// V1-E-ELEVES-FAMILLES : ports de lecture Eleves et Familles (CONTRAT-V1 §4.3).
+// Les ecrans codent contre ces interfaces ; le provider rend l'adaptateur
+// Supabase ; les tests le remplacent par le faux (test/support).
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'eleves_supabase.dart';
+import 'familles_supabase.dart';
+import 'modeles_eleves_familles.dart';
+import 'page_curseur.dart';
+
+/// Les vues de la liste Eleves (`lister_eleves.p_vue`).
+enum VueEleves {
+  /// Toutes les phases sauf parti.
+  tous('tous'),
+
+  /// Acceptes sans classe.
+  sansClasse('sans_classe'),
+
+  /// En classe.
+  enClasse('en_classe'),
+
+  /// En pause.
+  enPause('en_pause'),
+
+  /// Suspendus.
+  suspendus('suspendus'),
+
+  /// Partis.
+  partis('partis');
+
+  const VueEleves(this.valeurSql);
+
+  /// La valeur serveur.
+  final String valeurSql;
+}
+
+/// Le tri de la liste Eleves.
+enum TriEleves {
+  /// Nom puis prenom.
+  nom('nom'),
+
+  /// Entree la plus recente d'abord.
+  entree('entree'),
+
+  /// Nom du titulaire : regroupement par famille.
+  famille('famille');
+
+  const TriEleves(this.valeurSql);
+
+  /// La valeur serveur.
+  final String valeurSql;
+}
+
+/// Les filtres de la liste Eleves.
+class FiltreEleves {
+  /// Cree un filtre.
+  const FiltreEleves({
+    this.mineur,
+    this.genre,
+    this.signal,
+    this.classe,
+    this.foyer,
+    this.mesDossiers = false,
+  });
+
+  /// Vrai : enfants ; faux : adultes ; nul : tous.
+  final bool? mineur;
+
+  /// `female` ou `male`.
+  final String? genre;
+
+  /// Code d'un signal.
+  final String? signal;
+
+  /// Identifiant d'une classe.
+  final String? classe;
+
+  /// Identifiant d'un foyer.
+  final String? foyer;
+
+  /// Seulement mes dossiers.
+  final bool mesDossiers;
+
+  /// Aucun filtre actif.
+  bool get vide =>
+      mineur == null &&
+      genre == null &&
+      signal == null &&
+      classe == null &&
+      foyer == null &&
+      !mesDossiers;
+
+  /// Le JSON du parametre `p_filtre`.
+  Map<String, Object?> versJson() => <String, Object?>{
+    if (mineur != null) 'type': mineur! ? 'minor' : 'autonomous',
+    if (genre != null) 'genre': genre,
+    if (signal != null) 'signal': signal,
+    if (classe != null) 'classe': classe,
+    if (foyer != null) 'foyer': foyer,
+    if (mesDossiers) 'mesDossiers': true,
+  };
+}
+
+/// Les vues de la liste Familles.
+enum VueFamilles {
+  /// Actives et actives avec signal.
+  actives('actives'),
+
+  /// A suivre.
+  aSuivre('a_suivre'),
+
+  /// En demande.
+  enDemande('en_demande'),
+
+  /// Parties.
+  parties('parties'),
+
+  /// Refusees.
+  refusees('refusees'),
+
+  /// Inscriptions interrompues.
+  interrompues('interrompues'),
+
+  /// Toutes.
+  toutes('toutes');
+
+  const VueFamilles(this.valeurSql);
+
+  /// La valeur serveur.
+  final String valeurSql;
+}
+
+/// Lecture des eleves.
+abstract interface class PortEleves {
+  /// Une page d'eleves (`lister_eleves`).
+  Future<PageCurseur<LigneEleve>> lister(
+    VueEleves vue, {
+    String? recherche,
+    FiltreEleves filtre = const FiltreEleves(),
+    TriEleves tri = TriEleves.nom,
+    String? curseur,
+    int taille = 50,
+  });
+
+  /// Le dossier d'un eleve (`dossier_eleve`) ; nul s'il n'existe pas.
+  Future<DossierEleve?> dossier(String eleveId);
+
+  /// Une page du journal d'une cible (`journal_gestes`).
+  Future<PageCurseur<LigneJournal>> journal(
+    String type,
+    String id, {
+    String? curseur,
+  });
+}
+
+/// Lecture des familles.
+abstract interface class PortFamilles {
+  /// Une page de familles (`lister_familles`).
+  Future<PageCurseur<LigneFamille>> lister(
+    VueFamilles vue, {
+    String? recherche,
+    bool mesDossiers = false,
+    String? curseur,
+    int taille = 50,
+  });
+
+  /// L'arbre d'une famille (`lire_famille`) ; nul si le foyer n'existe pas.
+  Future<Famille?> lire(String foyerId);
+}
+
+/// Le port des eleves : l'adaptateur Supabase en production.
+final Provider<PortEleves> portElevesProvider = Provider<PortEleves>(
+  (Ref ref) => ElevesSupabase(Supabase.instance.client),
+);
+
+/// Le port des familles.
+final Provider<PortFamilles> portFamillesProvider = Provider<PortFamilles>(
+  (Ref ref) => FamillesSupabase(Supabase.instance.client),
+);
