@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 
 import '../support/demo/mode_demonstration.dart';
+import '../support/selecteur_section.dart';
 import 'outil_capture.dart';
 
 Future<GoRouter> _monter(WidgetTester tester, String adresse) async {
@@ -70,5 +71,23 @@ void main() {
         });
       }
     }
+
+    // Directeur, 29/11/2026 : en portrait, l'Equipe de la direction s'atteint
+    // par la sous-navigation des Candidatures (meme liste que le panneau).
+    testWidgets('equipe par la sous-navigation 390', (
+      WidgetTester tester,
+    ) async {
+      LocaleSettings.setLocaleSync(AppLocale.fr);
+      fixerVueCapture(tester, const Size(390, 844), 1);
+      await _monter(tester, Routes.adminPersonnesCandidatures);
+      debugPrint(
+        'PNG ${await capturerVue(tester, 'equipe_depuis_candidatures_390_avant')}',
+      );
+      await choisirSection(tester, t.ge.barre.equipeDirection);
+      await stabiliser(tester);
+      debugPrint(
+        'PNG ${await capturerVue(tester, 'equipe_depuis_candidatures_390')}',
+      );
+    });
   });
 }

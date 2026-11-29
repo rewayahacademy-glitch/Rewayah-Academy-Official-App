@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
@@ -50,6 +52,20 @@ Finder _dansSelecteur(String libelle) =>
 /// direction ne montre plus son selecteur quand le panneau porte deja ses
 /// sections ; la section se choisit alors par son sous-lien du panneau.
 Future<void> choisirSection(WidgetTester tester, String libelle) async {
+  // V1-MENAGE (29/11/2026) : « Dossiers a valider » et « Comptes » ne sont plus
+  // des sections d'un selecteur (les listes d'avant ont quitte le menu de
+  // Personnes) : ces pages s'ouvrent par leur adresse, comme un lien de
+  // l'Accueil ou d'une notification.
+  final String? adresse = libelle == t.dossiers.titre
+      ? Routes.adminPersonnesDossiers
+      : libelle == t.admin.comptes.titre
+      ? Routes.adminPersonnesComptes
+      : null;
+  if (adresse != null && _dansSelecteur(libelle).evaluate().isEmpty) {
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go(adresse);
+    await tester.pumpAndSettle();
+    return;
+  }
   if (_dansSelecteur(libelle).evaluate().isEmpty) {
     final Finder barre = find.byKey(AdminShell.barreLateraleKey);
     final Finder sousLien = find.descendant(
@@ -119,14 +135,7 @@ Future<void> choisirSection(WidgetTester tester, String libelle) async {
     await tester.ensureVisible(autresPages);
     await tester.tap(autresPages);
     await tester.pumpAndSettle();
-    // PERSONNES-UNE-PAGE (e) : les anciennes listes s'y nomment
-    // « Liste d'avant : … ».
-    final Finder avant = find.text(
-      t.admin.personnesPage.listeDAvant(nom: libelle),
-    );
-    final Finder entree = avant.evaluate().isNotEmpty
-        ? avant.last
-        : find.text(libelle).last;
+    final Finder entree = find.text(libelle).last;
     // Texte agrandi : le menu defile, l'entree se fait d'abord voir.
     await tester.ensureVisible(entree);
     await tester.pumpAndSettle();

@@ -17,6 +17,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
@@ -139,6 +141,10 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
       key: EquipeDirectionPage.clePage,
       titre: t.ge.equipe.titre,
       sousTitre: t.ge.equipe.sousTitre,
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.equipe,
+        chemin: RoutesGestionEleves.equipe,
+      ),
       listeBureau: true,
       child: Align(
         alignment: AlignmentDirectional.topStart,

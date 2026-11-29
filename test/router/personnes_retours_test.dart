@@ -161,7 +161,10 @@ void main() {
                 .actions)
           e.libelle,
       ];
-      expect(entrees.length, greaterThanOrEqualTo(10));
+      // Les quatre « listes d'avant » ont ete retirees du menu (V1-MENAGE) :
+      // il reste l'import, les suppressions, les outils du recrutement, les
+      // demandes de reprise et le travail de Praxis.
+      expect(entrees.length, greaterThanOrEqualTo(6));
       final List<String> tableau = <String>[];
       // Deux fois chaque page : le retour du systeme, puis la fleche a
       // l'ecran.

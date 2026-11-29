@@ -68,13 +68,13 @@ void main() {
         _page(
           ouvertes: <String>{
             Routes.adminPersonnesCandidatures,
-            Routes.adminPersonnesComptes,
+            Routes.adminPersonnesEnseignants,
           },
         ),
       );
-      expect(find.text(t.admin.comptes.titre), findsWidgets);
+      expect(find.text(t.admin.listeEnseignants.titre), findsWidgets);
       expect(find.text(t.admin.candidatures.titre), findsWidgets);
-      expect(find.text(t.dossiers.titre), findsNothing);
+      expect(find.text(t.admin.comptes.titre), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

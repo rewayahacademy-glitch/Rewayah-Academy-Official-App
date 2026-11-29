@@ -42,6 +42,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_fondateurs.dart';
 import '../../core/admin/service_comptes.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/candidature/gestes_candidature.dart';
 import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/candidature/modeles_lot_candidatures.dart';
@@ -1345,6 +1346,10 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
 
     return PageShell(
       titre: t.nav.admin.personnes,
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.equipe,
+        chemin: Routes.adminPersonnes,
+      ),
       listeBureau: true,
       // Etape (e) : le menu « Outils », chaque entree nommee par ce qu'elle
       // fait. Les pages s'empilent sur celle-ci : leur retour y ramene, avec

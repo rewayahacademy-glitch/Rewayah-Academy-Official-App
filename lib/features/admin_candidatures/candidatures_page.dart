@@ -36,6 +36,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/candidature/attentes_recrutement.dart';
 import '../../core/candidature/gestes_candidature.dart';
 import '../../core/candidature/modeles_candidatures_direction.dart';
@@ -67,7 +68,6 @@ import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/entretiens_du_jour.dart';
 import 'adresse_candidatures.dart';
@@ -876,12 +876,9 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
               final Widget titre = Semantics(
                 header: true,
                 label: r.titre,
-                child: SousNavigationDomaine(
-                  onglets: ongletsDuDomaine(AdminDomaine.equipe),
-                  indexActif: indexDuDomaine(
-                    AdminDomaine.equipe,
-                    Routes.adminPersonnesCandidatures,
-                  ),
+                child: const SousNavigationDuDomaine(
+                  domaine: AdminDomaine.equipe,
+                  chemin: Routes.adminPersonnesCandidatures,
                 ),
               );
               final List<Widget> icones = <Widget>[

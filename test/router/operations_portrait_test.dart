@@ -1,7 +1,7 @@
 // CHIFFRES-ACADEMIE (directeur, 21/11/2026) : au telephone en portrait, le
 // panneau de la direction ne s'affiche pas ; les pages d'Operations doivent
-// s'atteindre par le selecteur de pages de l'Espace de traitement et des
-// Classes, pas seulement en paysage.
+// s'atteindre par le selecteur de pages des Classes,
+// pas seulement en paysage.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -69,10 +69,7 @@ void main() {
     expect(chemins.length, greaterThan(ongletsOperations().length));
   });
 
-  for (final String depart in <String>[
-    Routes.adminOperationsOffres,
-    Routes.adminOperationsGroupes,
-  ]) {
+  for (final String depart in <String>[Routes.adminOperationsGroupes]) {
     testWidgets('390 portrait, depuis $depart : « Les chiffres de '
         'l\'academie » s\'ouvre par le selecteur de pages', (
       WidgetTester tester,

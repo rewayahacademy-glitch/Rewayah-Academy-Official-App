@@ -318,10 +318,33 @@ PlanFil? planFilPour(SessionState session) {
         voitDirection: session.peutVoirDirection,
       ))
         if (d.chemin case final String chemin) chemin: d.libelle,
+      // La page « Personnes » (enseignants et candidats) n'a plus de domaine
+      // dans la barre, mais ses pages s'ouvrent depuis elle et leur fil s'y
+      // arrete (V1-MENAGE).
+      Routes.adminPersonnes: t.nav.admin.personnes,
     };
     final Map<String, String> libelles = <String, String>{
       for (final ({String libelle, String chemin}) o
           in <({String libelle, String chemin})>[
+            for (final List<SousLien> liens in sousLiensAdmin().values)
+              ...liens,
+            (libelle: t.dossiers.titre, chemin: Routes.adminPersonnesDossiers),
+            (
+              libelle: t.admin.comptes.titre,
+              chemin: Routes.adminPersonnesComptes,
+            ),
+            (
+              libelle: t.admin.importInscriptions.onglet,
+              chemin: Routes.adminPersonnesImport,
+            ),
+            (
+              libelle: t.admin.suppressions.onglet,
+              chemin: Routes.adminPersonnesSuppressions,
+            ),
+            (
+              libelle: t.nav.admin.sousLiens.admissions,
+              chemin: Routes.adminPersonnesAdmissions,
+            ),
             ...ongletsOperations(),
             ...ongletsPedagogie(),
             ...ongletsFinance(),

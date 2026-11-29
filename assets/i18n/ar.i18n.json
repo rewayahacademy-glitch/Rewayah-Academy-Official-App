@@ -5372,7 +5372,6 @@
   "admin": {
     "personnesPage": {
       "compteFamille": "لهذا الشخص حساب عائلة: يُحذف من تبويب العائلات.",
-      "listeDAvant": "القائمة السابقة: ⁨{nom}⁩",
       "triInverse": "⁨{colonne}⁩، بترتيب معكوس",
       "typeAcces": "الوصول",
       "vueCandidats": "المترشحون",
@@ -7358,8 +7357,6 @@
         "erreur": "تعذّرت قراءة النشاط الأخير: ربما لم يصل الطلب إلى Rewayah. أعد المحاولة بعد لحظات؛ العدّادات صحيحة.",
         "ligne": "\u2068{qui}\u2069 · \u2068{quand}\u2069"
       },
-      "outilsTraitement": "مساحة المعالجة",
-      "outilsTraitementDetail": "ملفات الهوية والطلبات المعلّقة، في قائمة واحدة.",
       "outilsRegroupements": "فصول تنتظر الفتح",
       "outilsRegroupementsDetail": "طلبات الأسر مجمّعة عندما تتشابه، وإنشاء فصلها."
     },

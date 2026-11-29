@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/admin_domaine.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
+import 'package:rewayah_academy/core/admin/sous_liens_coquille.dart';
 import 'package:rewayah_academy/core/candidature/gestes_candidature.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidature_detail.dart'
     show DetailCandidature;
@@ -245,12 +247,20 @@ Future<void> _monter(
           path: Routes.adminPersonnes,
           builder: (BuildContext contexte, GoRouterState e) {
             _routeur = GoRouter.of(contexte);
-            return PersonnesPage(
-              requete: e.uri.queryParameters,
-              ouvrirDossier: (String chemin, String _) {
-                _dossiers.add(chemin);
-                if (_empiler) unawaited(_routeur.push<Object?>(chemin));
+            // Sur ordinateur, le panneau porte deja les pages du domaine : la
+            // page ne repete pas sa sous-navigation (comme dans la coquille).
+            return SousLiensCoquille(
+              chemins: <String>{
+                for (final SousLien l in ongletsDuDomaine(AdminDomaine.equipe))
+                  l.chemin,
               },
+              child: PersonnesPage(
+                requete: e.uri.queryParameters,
+                ouvrirDossier: (String chemin, String _) {
+                  _dossiers.add(chemin);
+                  if (_empiler) unawaited(_routeur.push<Object?>(chemin));
+                },
+              ),
             );
           },
           routes: <RouteBase>[
