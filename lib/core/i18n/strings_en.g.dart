@@ -14109,6 +14109,7 @@ class _Traductions$ge$equipe$en extends Traductions$ge$equipe$fr {
 	@override late final _Traductions$ge$equipe$alertes$en alertes = _Traductions$ge$equipe$alertes$en._(_root);
 	@override late final _Traductions$ge$equipe$mesDossiers$en mesDossiers = _Traductions$ge$equipe$mesDossiers$en._(_root);
 	@override late final _Traductions$ge$equipe$liens$en liens = _Traductions$ge$equipe$liens$en._(_root);
+	@override String get missionsPhrase => 'A mission gives a team member a right over teacher applications: what they can read and decide, for which languages and until when.';
 	@override late final _Traductions$ge$equipe$droits$en droits = _Traductions$ge$equipe$droits$en._(_root);
 	@override late final _Traductions$ge$equipe$indisponible$en indisponible = _Traductions$ge$equipe$indisponible$en._(_root);
 	@override late final _Traductions$ge$equipe$invitation$en invitation = _Traductions$ge$equipe$invitation$en._(_root);
@@ -47361,6 +47362,7 @@ extension on TraductionsEn {
 			'ge.equipe.mesDossiers.suite' => 'Show more',
 			'ge.equipe.mesDossiers.sansNom' => 'A family\'s file',
 			'ge.equipe.liens.missions' => 'Recruitment missions',
+			'ge.equipe.missionsPhrase' => 'A mission gives a team member a right over teacher applications: what they can read and decide, for which languages and until when.',
 			'ge.equipe.droits.titre' => 'This page is restricted',
 			'ge.equipe.droits.phrase' => 'Your account is not allowed to see the team. Ask the super administrator to give you that capability.',
 			'ge.equipe.indisponible.titre' => 'The team is not available',
@@ -47649,9 +47651,9 @@ extension on TraductionsEn {
 			'ge.codes.responsable_invalide' => 'This person cannot be responsible for a file.',
 			'ge.codes.double_verification_requise' => 'This action requires your account\'s two-step check.',
 			'ge.codes.compte_existant' => 'An account already exists for this address.',
-			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',

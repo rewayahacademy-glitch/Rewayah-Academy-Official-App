@@ -51,7 +51,6 @@ import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
 import '../../features/admin_enseignants/enseignants_page.dart'
     deferred as d_enseignants_page;
-import '../../features/admin_equipe/equipe_page.dart' deferred as d_equipe_page;
 import '../../features/admin_equipe_direction/collaborateur_page.dart'
     deferred as d_collaborateur_page;
 import '../../features/admin_equipe_direction/contacts_masques_page.dart'
@@ -393,7 +392,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_diagnostics_page', d_diagnostics_page.loadLibrary),
   ('d_dossiers_page', d_dossiers_page.loadLibrary),
   ('d_encaissements_page', d_encaissements_page.loadLibrary),
-  ('d_equipe_page', d_equipe_page.loadLibrary),
   ('d_equipe_direction_page', d_equipe_direction_page.loadLibrary),
   ('d_collaborateur_page', d_collaborateur_page.loadLibrary),
   ('d_contacts_masques_page', d_contacts_masques_page.loadLibrary),
@@ -2520,17 +2518,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // BE-2b : l'ecran « Equipe » (missions et invitations d'associes).
+      // G3 bis (29/11/2026) : l'ancienne page Equipe est fondue dans l'Equipe de
+      // la direction (missions de recrutement comprises) ; son adresse y mene.
       GoRouteSure(
         path: Routes.adminPersonnesEquipe,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_equipe_page',
-            charger: d_equipe_page.loadLibrary,
-            construire: () => d_equipe_page.EquipePage(),
-          ),
-        ),
+        redirect: (BuildContext _, GoRouterState _) =>
+            RoutesGestionEleves.equipe,
       ),
       // GESTION-ELEVES, V1-E-EQUIPE (contrat §4.4) : l'equipe de la direction et
       // la page d'un collaborateur et les contacts masques, sous le domaine

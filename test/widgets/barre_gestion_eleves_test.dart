@@ -124,7 +124,7 @@ void main() {
     expect(cibleEleves, startsWith(Routes.adminPersonnesComptes));
     expect(cibleFamilles, startsWith(Routes.adminPersonnesComptes));
     expect(cibleEquipe, Routes.adminPersonnes);
-    expect(cibleEquipeDirection, Routes.adminPersonnesEquipe);
+    expect(cibleEquipeDirection, RoutesGestionEleves.equipe);
     final List<SousLien> liens = sousLiensAdmin()[AdminDomaine.elevesFamilles]!;
     expect(liens.map((SousLien l) => l.chemin), <String>[
       cibleEleves,

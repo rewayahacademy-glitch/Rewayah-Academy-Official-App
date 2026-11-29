@@ -12,11 +12,14 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/equipe/modeles_equipe.dart';
+import 'package:rewayah_academy/core/equipe/port_equipe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_equipe_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_equipe_direction.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_equipe_direction/collaborateur_page.dart';
@@ -27,6 +30,7 @@ import '../../router/support_routeur.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_equipe_direction.dart';
 import '../../support/harnais.dart' show FausseSourceSession;
+import '../admin_equipe/faux_equipe.dart';
 
 /// Un collaborateur qui voit l'equipe, sans plus.
 FauxCapacites _voirSeulement() =>
@@ -37,6 +41,7 @@ Future<void> _monter(
   FauxEquipeDirection port,
   String chemin, {
   FauxCapacites? capacites,
+  PortEquipe? equipe,
   Size taille = const Size(1440, 900),
   bool arabe = false,
   ThemeMode theme = ThemeMode.light,
@@ -51,6 +56,7 @@ Future<void> _monter(
     direction: arabe ? TextDirection.rtl : null,
     surcharges: <Override>[
       portEquipeDirectionProvider.overrideWithValue(port),
+      if (equipe != null) portEquipeProvider.overrideWithValue(equipe),
       portCapacitesDirectionProvider.overrideWithValue(
         capacites ?? FauxCapacites.toutes(),
       ),
@@ -104,6 +110,59 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('missions de recrutement : l\'ancienne page y est fondue', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        FauxEquipeDirection(),
+        RoutesGestionEleves.equipe,
+        equipe: FauxEquipe(
+          attributionsRendues: <Attribution>[attributionKarim],
+          missionsRendues: const <Mission>[missionLecture],
+        ),
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>('equipe-section-missions-recrutement'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('equipe-accorder')),
+        findsOneWidget,
+      );
+      expect(find.text('Karim'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sans etre super administrateur, pas de section missions', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        FauxEquipeDirection(),
+        RoutesGestionEleves.equipe,
+        capacites: _voirSeulement(),
+        equipe: FauxEquipe(
+          attributionsRendues: <Attribution>[attributionKarim],
+        ),
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>('equipe-section-missions-recrutement'),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('l\'ancienne adresse redirige vers /admin/equipe', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, FauxEquipeDirection(), Routes.adminPersonnesEquipe);
+      expect(find.byType(EquipeDirectionPage), findsOneWidget);
     });
 
     testWidgets('un clic sur un collaborateur ouvre sa page', (

@@ -114,7 +114,6 @@ void main() {
         Routes.adminPersonnesImport,
         Routes.adminPersonnesSuppressions,
         Routes.adminPersonnesInvitations,
-        Routes.adminPersonnesEquipe,
         Routes.adminPersonnesAdmissions,
       ]) {
         expect(

@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
@@ -45,6 +46,7 @@ import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../admin_equipe/feuilles_equipe.dart' show FeuilleAMotif, GesteAMotif;
 import 'feuilles_equipe_direction.dart';
 import 'libelles_equipe_direction.dart';
+import 'section_missions.dart';
 
 /// La page « Equipe de la direction ».
 class EquipeDirectionPage extends ConsumerStatefulWidget {
@@ -472,14 +474,13 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
           ),
           Ecart.vMd,
         ],
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: LienFleche(
-            key: const ValueKey<String>('equipe-direction-missions'),
-            libelle: t.ge.equipe.liens.missions,
-            onPress: () => context.go(Routes.adminPersonnesEquipe),
-          ),
-        ),
+        // Les missions de recrutement : l'ancienne page Equipe y est fondue
+        // (G3 bis). Lecture et gestes du seul super administrateur.
+        if (c.superAdministrateur &&
+            ref.watch(portEquipeProvider) != null) ...<Widget>[
+          Ecart.vXl,
+          SectionMissionsRecrutement(horsLigne: horsLigne),
+        ],
       ],
     );
   }
