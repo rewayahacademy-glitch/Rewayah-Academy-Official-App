@@ -29391,10 +29391,10 @@ class Traductions$ge$codes$fr {
 	String get fait => 'C\'est fait.';
 
 	/// fr: 'C'était déjà fait : rien n'a été changé.'
-	String get deja_fait => 'C\'était déjà fait : rien n\'a été changé.';
+	String get deja_fait => 'C\'était déjà fait : rien n\'a été changé.';
 
 	/// fr: 'Une autre personne a déjà décidé : {par}, le {le}.'
-	String deja_decide({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.';
+	String deja_decide({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.';
 
 	/// fr: 'Un motif de 3 à 500 signes est nécessaire.'
 	String get motif_requis => 'Un motif de 3 à 500 signes est nécessaire.';
@@ -29412,7 +29412,7 @@ class Traductions$ge$codes$fr {
 	String get parametre_invalide => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.';
 
 	/// fr: 'La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.'
-	String fait_partiel({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.';
+	String fait_partiel({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.';
 
 	/// fr: 'Personne n'a pu être placé. Lisez la raison de chaque ligne.'
 	String get aucun_place => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.';
@@ -29439,13 +29439,13 @@ class Traductions$ge$codes$fr {
 	String get fratrie_meme_classe => 'Deux enfants d\'une même famille ne vont pas dans la même classe.';
 
 	/// fr: 'La photo de l'enfant manque : la famille doit la déposer avant le placement.'
-	String get photo_manquante => 'La photo de l\'enfant manque : la famille doit la déposer avant le placement.';
+	String get photo_manquante => 'La photo de l\'enfant manque : la famille doit la déposer avant le placement.';
 
 	/// fr: 'Cette classe tombe en même temps qu'une séance déjà prévue pour cet élève.'
 	String get horaire_impossible => 'Cette classe tombe en même temps qu\'une séance déjà prévue pour cet élève.';
 
 	/// fr: 'Le profil de l'élève n'a pas pu être créé : réessayez depuis son dossier.'
-	String get fiche_non_creee => 'Le profil de l\'élève n\'a pas pu être créé : réessayez depuis son dossier.';
+	String get fiche_non_creee => 'Le profil de l\'élève n\'a pas pu être créé : réessayez depuis son dossier.';
 
 	/// fr: 'Cet élève n'est pas dans cette classe.'
 	String get pas_dans_cette_classe => 'Cet élève n\'est pas dans cette classe.';
@@ -29604,7 +29604,7 @@ class Traductions$ge$inscriptions$fr {
 	String get videDetail => 'Les nouvelles demandes apparaissent ici dès qu\'une famille s\'inscrit.';
 
 	/// fr: 'Les inscriptions ne se lisent pas pour le moment. Rien n'est perdu : réessayez dans un instant.'
-	String get erreurLecture => 'Les inscriptions ne se lisent pas pour le moment. Rien n\'est perdu : réessayez dans un instant.';
+	String get erreurLecture => 'Les inscriptions ne se lisent pas pour le moment. Rien n\'est perdu : réessayez dans un instant.';
 
 	/// fr: '{n} par page'
 	String taillePage({required Object n}) => '${n} par page';
@@ -29639,7 +29639,7 @@ class Traductions$ge$placement$fr {
 	String get contexte => 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l\'apprenant est accepté et attend une classe.';
 
 	/// fr: 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.'
-	String get contexteGroupe => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.';
+	String get contexteGroupe => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.';
 
 	/// fr: 'Pas de classe maintenant'
 	String get pasMaintenant => 'Pas de classe maintenant';
@@ -29675,13 +29675,13 @@ class Traductions$ge$placement$fr {
 	String get aucuneClasse => 'Aucune classe ne convient pour le moment.';
 
 	/// fr: 'Acceptez quand même : le moteur propose de nouveau dès qu'une classe s'ouvre.'
-	String get aucuneClasseDetail => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.';
+	String get aucuneClasseDetail => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.';
 
 	/// fr: 'Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.'
 	String get erreurLecture => 'Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.';
 
-	/// fr: 'La photo de {prenom} manque : la famille doit la déposer avant le placement.'
-	String photoManquante({required Object prenom}) => 'La photo de ${prenom} manque : la famille doit la déposer avant le placement.';
+	/// fr: '{prenom} n'a pas de photo : la famille doit la déposer avant le placement.'
+	String photoManquante({required Object prenom}) => '${prenom} n\'a pas de photo : la famille doit la déposer avant le placement.';
 
 	/// fr: 'Accepter et placer'
 	String get confirmer => 'Accepter et placer';
@@ -29693,7 +29693,7 @@ class Traductions$ge$placement$fr {
 	String resultatOk({required Object classe}) => 'Placé dans ${classe}';
 
 	/// fr: 'Pas placé : {phrase}'
-	String resultatRefus({required Object phrase}) => 'Pas placé : ${phrase}';
+	String resultatRefus({required Object phrase}) => 'Pas placé : ${phrase}';
 
 	/// fr: 'La demande est acceptée.'
 	String get resultatAccepte => 'La demande est acceptée.';
@@ -52376,7 +52376,7 @@ class Traductions$ge$inscriptions$selection$fr {
 	String get ecrire => 'Écrire un e‑mail';
 
 	/// fr: 'La sélection est retirée : la recherche ou le filtre a changé.'
-	String get retiree => 'La sélection est retirée : la recherche ou le filtre a changé.';
+	String get retiree => 'La sélection est retirée : la recherche ou le filtre a changé.';
 
 	/// fr: 'Choisir la demande {nom}'
 	String cocher({required Object nom}) => 'Choisir la demande ${nom}';
@@ -52433,7 +52433,7 @@ class Traductions$ge$inscriptions$dossier$fr {
 	String get aPlacer => 'À placer dans une classe';
 
 	/// fr: '{prenom} : {phase}'
-	String eleveLigne({required Object prenom, required Object phase}) => '${prenom} : ${phase}';
+	String eleveLigne({required Object prenom, required Object phase}) => '${prenom} : ${phase}';
 }
 
 // Path: ge.inscriptions.gestes
@@ -52454,10 +52454,10 @@ class Traductions$ge$inscriptions$gestes$fr {
 	String get placer => 'Placer dans une classe';
 
 	/// fr: 'Le compte s'ouvre et l'e‑mail « Votre demande est acceptée » part tout de suite. Chaque élève peut être placé dans une classe maintenant ou plus tard.'
-	String get accepterConsequence => 'Le compte s\'ouvre et l\'e‑mail « Votre demande est acceptée » part tout de suite. Chaque élève peut être placé dans une classe maintenant ou plus tard.';
+	String get accepterConsequence => 'Le compte s\'ouvre et l\'e‑mail « Votre demande est acceptée » part tout de suite. Chaque élève peut être placé dans une classe maintenant ou plus tard.';
 
-	/// fr: 'La demande de {nom} est acceptée ; l'e‑mail est en route.'
-	String fait({required Object nom}) => 'La demande de ${nom} est acceptée ; l\'e‑mail est en route.';
+	/// fr: 'La demande est acceptée pour {nom} ; l'e‑mail est en route.'
+	String fait({required Object nom}) => 'La demande est acceptée pour ${nom} ; l\'e‑mail est en route.';
 
 	/// fr: 'Acceptation et placement depuis la page Inscriptions'
 	String get motifAccepterPlacer => 'Acceptation et placement depuis la page Inscriptions';
@@ -52658,7 +52658,7 @@ class Traductions$ge$moteurs$raisons$fr {
 	String get age_tranche_voisine => 'Tranche d\'âge voisine';
 
 	/// fr: 'La classe est vide : l'âge ne compte pas'
-	String get age_classe_vide => 'La classe est vide : l\'âge ne compte pas';
+	String get age_classe_vide => 'La classe est vide : l\'âge ne compte pas';
 
 	/// fr: 'L'âge n'est pas connu'
 	String get age_inconnu => 'L\'âge n\'est pas connu';
@@ -76633,14 +76633,14 @@ extension on Traductions {
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
 			'ge.codes.fait' => 'C\'est fait.',
-			'ge.codes.deja_fait' => 'C\'était déjà fait : rien n\'a été changé.',
-			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.',
+			'ge.codes.deja_fait' => 'C\'était déjà fait : rien n\'a été changé.',
+			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.',
 			'ge.codes.motif_requis' => 'Un motif de 3 à 500 signes est nécessaire.',
 			'ge.codes.cle_deja_utilisee' => 'Ce geste a déjà servi pour autre chose. Rouvrez la page et recommencez.',
 			'ge.codes.introuvable' => 'Cet élément n\'existe plus ou n\'est pas du bon type.',
 			'ge.codes.etat_incompatible' => 'Ce geste ne vaut pas dans l\'état actuel. Rouvrez la page pour voir l\'état.',
 			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
-			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
+			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
 			'ge.codes.aucun_place' => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.',
 			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti.',
 			'ge.codes.classe_fermee' => 'Cette classe est fermée.',
@@ -76649,9 +76649,9 @@ extension on Traductions {
 			'ge.codes.type_incompatible' => 'Cette classe n\'est pas faite pour ce public (enfant ou adulte).',
 			'ge.codes.genre_incompatible' => 'Le genre de cette classe ne correspond pas à celui de l\'élève.',
 			'ge.codes.fratrie_meme_classe' => 'Deux enfants d\'une même famille ne vont pas dans la même classe.',
-			'ge.codes.photo_manquante' => 'La photo de l\'enfant manque : la famille doit la déposer avant le placement.',
+			'ge.codes.photo_manquante' => 'La photo de l\'enfant manque : la famille doit la déposer avant le placement.',
 			'ge.codes.horaire_impossible' => 'Cette classe tombe en même temps qu\'une séance déjà prévue pour cet élève.',
-			'ge.codes.fiche_non_creee' => 'Le profil de l\'élève n\'a pas pu être créé : réessayez depuis son dossier.',
+			'ge.codes.fiche_non_creee' => 'Le profil de l\'élève n\'a pas pu être créé : réessayez depuis son dossier.',
 			'ge.codes.pas_dans_cette_classe' => 'Cet élève n\'est pas dans cette classe.',
 			'ge.codes.deja_parti' => 'Cet élève est déjà parti.',
 			'ge.codes.capacite_manquante' => 'Vous n\'avez pas le droit de faire ce geste. Demandez-le à la direction.',
@@ -76729,13 +76729,13 @@ extension on Traductions {
 			'ge.inscriptions.vide.toutes' => 'Aucune demande pour le moment.',
 			'ge.inscriptions.videRecherche' => 'Aucune demande ne correspond à cette recherche.',
 			'ge.inscriptions.videDetail' => 'Les nouvelles demandes apparaissent ici dès qu\'une famille s\'inscrit.',
-			'ge.inscriptions.erreurLecture' => 'Les inscriptions ne se lisent pas pour le moment. Rien n\'est perdu : réessayez dans un instant.',
+			'ge.inscriptions.erreurLecture' => 'Les inscriptions ne se lisent pas pour le moment. Rien n\'est perdu : réessayez dans un instant.',
 			'ge.inscriptions.taillePage' => ({required Object n}) => '${n} par page',
 			'ge.inscriptions.selection.titre' => ({required Object n}) => '${n} demandes choisies',
 			'ge.inscriptions.selection.relacher' => 'Tout désélectionner',
 			'ge.inscriptions.selection.placer' => ({required Object n}) => 'Placer ${n} élèves',
 			'ge.inscriptions.selection.ecrire' => 'Écrire un e‑mail',
-			'ge.inscriptions.selection.retiree' => 'La sélection est retirée : la recherche ou le filtre a changé.',
+			'ge.inscriptions.selection.retiree' => 'La sélection est retirée : la recherche ou le filtre a changé.',
 			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'Choisir la demande ${nom}',
 			'ge.inscriptions.selection.rien' => 'Aucun élève de cette sélection n\'attend une classe.',
 			'ge.inscriptions.dossier.retour' => 'Retour aux inscriptions',
@@ -76751,12 +76751,12 @@ extension on Traductions {
 			'ge.inscriptions.dossier.aucunResponsable' => 'Aucun responsable',
 			'ge.inscriptions.dossier.decidePar' => ({required Object par, required Object le}) => 'Décidée par ${par}, le ${le}',
 			'ge.inscriptions.dossier.aPlacer' => 'À placer dans une classe',
-			'ge.inscriptions.dossier.eleveLigne' => ({required Object prenom, required Object phase}) => '${prenom} : ${phase}',
+			'ge.inscriptions.dossier.eleveLigne' => ({required Object prenom, required Object phase}) => '${prenom} : ${phase}',
 			'ge.inscriptions.gestes.accepter' => 'Accepter',
 			'ge.inscriptions.gestes.accepterEtPlacer' => 'Accepter et placer',
 			'ge.inscriptions.gestes.placer' => 'Placer dans une classe',
-			'ge.inscriptions.gestes.accepterConsequence' => 'Le compte s\'ouvre et l\'e‑mail « Votre demande est acceptée » part tout de suite. Chaque élève peut être placé dans une classe maintenant ou plus tard.',
-			'ge.inscriptions.gestes.fait' => ({required Object nom}) => 'La demande de ${nom} est acceptée ; l\'e‑mail est en route.',
+			'ge.inscriptions.gestes.accepterConsequence' => 'Le compte s\'ouvre et l\'e‑mail « Votre demande est acceptée » part tout de suite. Chaque élève peut être placé dans une classe maintenant ou plus tard.',
+			'ge.inscriptions.gestes.fait' => ({required Object nom}) => 'La demande est acceptée pour ${nom} ; l\'e‑mail est en route.',
 			'ge.inscriptions.gestes.motifAccepterPlacer' => 'Acceptation et placement depuis la page Inscriptions',
 			'ge.inscriptions.gestes.motifPlacer' => 'Placement depuis la page Inscriptions',
 			'ge.inscriptions.ecrire.titre' => ({required Object nom}) => 'Écrire un e‑mail à ${nom}',
@@ -76773,7 +76773,7 @@ extension on Traductions {
 			'ge.placement.titreAcceptation' => 'Accepter et placer',
 			'ge.placement.titreGroupe' => ({required Object n}) => 'Placer ${n} élèves',
 			'ge.placement.contexte' => 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l\'apprenant est accepté et attend une classe.',
-			'ge.placement.contexteGroupe' => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.',
+			'ge.placement.contexteGroupe' => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.',
 			'ge.placement.pasMaintenant' => 'Pas de classe maintenant',
 			'ge.placement.conseillees' => 'Classes conseillées',
 			'ge.placement.scoreLigne' => ({required Object n}) => 'Score ${n} sur 100',
@@ -76785,13 +76785,13 @@ extension on Traductions {
 			'ge.placement.bloque' => 'Placement impossible',
 			'ge.placement.conforme' => 'Placement permis',
 			'ge.placement.aucuneClasse' => 'Aucune classe ne convient pour le moment.',
-			'ge.placement.aucuneClasseDetail' => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.',
+			'ge.placement.aucuneClasseDetail' => 'Acceptez quand même : le moteur propose de nouveau dès qu\'une classe s\'ouvre.',
 			'ge.placement.erreurLecture' => 'Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.',
-			'ge.placement.photoManquante' => ({required Object prenom}) => 'La photo de ${prenom} manque : la famille doit la déposer avant le placement.',
+			'ge.placement.photoManquante' => ({required Object prenom}) => '${prenom} n\'a pas de photo : la famille doit la déposer avant le placement.',
 			'ge.placement.confirmer' => 'Accepter et placer',
 			'ge.placement.confirmerPlacer' => 'Placer',
 			'ge.placement.resultatOk' => ({required Object classe}) => 'Placé dans ${classe}',
-			'ge.placement.resultatRefus' => ({required Object phrase}) => 'Pas placé : ${phrase}',
+			'ge.placement.resultatRefus' => ({required Object phrase}) => 'Pas placé : ${phrase}',
 			'ge.placement.resultatAccepte' => 'La demande est acceptée.',
 			'ge.placement.fermer' => 'Fermer',
 			'ge.placement.pour' => 'Pour',
@@ -76844,7 +76844,7 @@ extension on Traductions {
 			'ge.moteurs.raisons.niveau_eloigne' => 'Niveau éloigné',
 			'ge.moteurs.raisons.age_meme_tranche' => 'Même tranche d\'âge',
 			'ge.moteurs.raisons.age_tranche_voisine' => 'Tranche d\'âge voisine',
-			'ge.moteurs.raisons.age_classe_vide' => 'La classe est vide : l\'âge ne compte pas',
+			'ge.moteurs.raisons.age_classe_vide' => 'La classe est vide : l\'âge ne compte pas',
 			'ge.moteurs.raisons.age_inconnu' => 'L\'âge n\'est pas connu',
 			'ge.moteurs.raisons.place_derniere' => 'Dernière place de la classe',
 			'ge.moteurs.raisons.classe_vide' => 'Classe encore vide',
