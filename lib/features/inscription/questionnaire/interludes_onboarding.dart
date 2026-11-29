@@ -746,6 +746,25 @@ CoquilleOnboarding interludeRecap(
         children: <Widget>[
           for (final ApprenantQuestionnaire a in q.apprenants)
             _FicheRecap(apprenant: a),
+          // V1-INSCRIPTION-APPREND-AUSSI : un parent qui s'est ajoute comme
+          // eleve le lit ici, avant l'envoi, et peut y renoncer.
+          if (q.titulaireApprend && q.pourQui != PourQui.moi)
+            AppCard(
+              key: const Key('questionnaire-recap-vous-aussi'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(r.vousAussi, style: textes.bodyMedium),
+                  Ecart.vSm,
+                  LienFleche(
+                    key: const Key('questionnaire-recap-ne-pas-etre'),
+                    libelle: r.nePasEtre,
+                    fleche: false,
+                    onPress: c.retirerTitulaire,
+                  ),
+                ],
+              ),
+            ),
           const CarteFuseau(),
           AppCard(
             child: Column(

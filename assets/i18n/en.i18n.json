@@ -18445,7 +18445,7 @@
       "titre": "Here is your family",
       "suivant": "Add the next child",
       "ajouter": "Add another student",
-      "aussi": "I will attend classes too"
+      "aussi": "I am also enrolling as a student"
     },
     "niveau": {
       "dit": "Answer as accurately as you can: a teacher will check during the first session.",
@@ -18719,6 +18719,8 @@
       "direction": "The administration reads every request before forming the class.",
       "rembourse": "If the student is not satisfied, they are refunded within 14 days, minus the sessions already attended.",
       "corriger": "You can correct these answers after acceptance.",
+      "vousAussi": "You will also be a student: a student profile will be created for you, with your answers.",
+      "nePasEtre": "I will not be a student",
       "cta": "That's right, create my account"
     },
     "acces": {

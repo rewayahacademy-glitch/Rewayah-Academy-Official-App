@@ -843,6 +843,20 @@ class QuestionnaireControleur extends Notifier<QuestionnaireInscription> {
     );
   }
 
+  /// V1-INSCRIPTION-APPREND-AUSSI (29/11/2026) : le parent qui s'etait ajoute
+  /// comme eleve (« Je m'inscris aussi comme eleve ») y renonce : sa fiche
+  /// d'apprenant sort du questionnaire. Sans effet pour « Pour moi », ou il
+  /// est le seul apprenant.
+  void retirerTitulaire() {
+    if (state.pourQui == PourQui.moi) return;
+    final List<ApprenantQuestionnaire> reste = <ApprenantQuestionnaire>[
+      for (final ApprenantQuestionnaire a in state.apprenants)
+        if (!a.titulaire) a,
+    ];
+    if (reste.isEmpty || reste.length == state.apprenants.length) return;
+    _poser(state.copier(apprenants: reste));
+  }
+
   /// Retient la langue des explications ; la langue de secours ne peut pas
   /// etre la meme.
   void choisirLangue(String code) => _poser(

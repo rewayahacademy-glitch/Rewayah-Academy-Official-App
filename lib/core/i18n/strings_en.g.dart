@@ -13784,7 +13784,7 @@ class _Traductions$onboarding$famille$en extends Traductions$onboarding$famille$
 	@override String get titre => 'Here is your family';
 	@override String get suivant => 'Add the next child';
 	@override String get ajouter => 'Add another student';
-	@override String get aussi => 'I will attend classes too';
+	@override String get aussi => 'I am also enrolling as a student';
 }
 
 // Path: onboarding.niveau
@@ -14066,6 +14066,8 @@ class _Traductions$onboarding$recap$en extends Traductions$onboarding$recap$fr {
 	@override String get direction => 'The administration reads every request before forming the class.';
 	@override String get rembourse => 'If the student is not satisfied, they are refunded within 14 days, minus the sessions already attended.';
 	@override String get corriger => 'You can correct these answers after acceptance.';
+	@override String get vousAussi => 'You will also be a student: a student profile will be created for you, with your answers.';
+	@override String get nePasEtre => 'I will not be a student';
 	@override String get cta => 'That\'s right, create my account';
 }
 
@@ -48036,7 +48038,7 @@ extension on TraductionsEn {
 			'onboarding.famille.titre' => 'Here is your family',
 			'onboarding.famille.suivant' => 'Add the next child',
 			'onboarding.famille.ajouter' => 'Add another student',
-			'onboarding.famille.aussi' => 'I will attend classes too',
+			'onboarding.famille.aussi' => 'I am also enrolling as a student',
 			'onboarding.niveau.dit' => 'Answer as accurately as you can: a teacher will check during the first session.',
 			'onboarding.niveau.titreMoi' => 'Where are you today?',
 			'onboarding.niveau.titre' => ({required Object prenom}) => 'Where is ${prenom} today?',
@@ -48264,6 +48266,8 @@ extension on TraductionsEn {
 			'onboarding.recap.direction' => 'The administration reads every request before forming the class.',
 			'onboarding.recap.rembourse' => 'If the student is not satisfied, they are refunded within 14 days, minus the sessions already attended.',
 			'onboarding.recap.corriger' => 'You can correct these answers after acceptance.',
+			'onboarding.recap.vousAussi' => 'You will also be a student: a student profile will be created for you, with your answers.',
+			'onboarding.recap.nePasEtre' => 'I will not be a student',
 			'onboarding.recap.cta' => 'That\'s right, create my account',
 			'onboarding.acces.dit' => 'Last step: where can I send your sign-in link?',
 			'onboarding.acces.titre' => 'Your email address',
@@ -48653,10 +48657,10 @@ extension on TraductionsEn {
 			'ge.antifuite.lire.recu' => 'What the family received',
 			'ge.antifuite.lire.original' => 'What the person had written',
 			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Sent on ${date}',
-			'ge.antifuite.lire.aucunOriginal' => 'The original is not kept for this message.',
-			'ge.antifuite.lire.fermer' => 'Close',
 			_ => null,
 		} ?? switch (path) {
+			'ge.antifuite.lire.aucunOriginal' => 'The original is not kept for this message.',
+			'ge.antifuite.lire.fermer' => 'Close',
 			'ge.antifuite.traiter.action' => 'Handle',
 			'ge.antifuite.traiter.titre' => 'Handle the report',
 			'ge.antifuite.traiter.consequence' => 'Your decision is kept with the date. It changes nothing for the family.',
@@ -49167,10 +49171,10 @@ extension on TraductionsEn {
 			'ge.comptes.champs.homme' => 'Male',
 			'ge.comptes.champs.inchange' => 'Gender unchanged',
 			'ge.comptes.champs.anneeNaissance' => 'Birth year',
-			'ge.comptes.champs.anneeAide' => 'Four digits, for example 2016.',
-			'ge.comptes.champs.niveau' => 'Declared level (optional)',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.champs.anneeAide' => 'Four digits, for example 2016.',
+			'ge.comptes.champs.niveau' => 'Declared level (optional)',
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Child',
 			'ge.comptes.champs.adulte' => 'Adult',

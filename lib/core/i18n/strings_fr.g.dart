@@ -28752,8 +28752,8 @@ class Traductions$onboarding$famille$fr {
 	/// fr: 'Ajouter un autre élève'
 	String get ajouter => 'Ajouter un autre élève';
 
-	/// fr: 'Je suivrai aussi des cours'
-	String get aussi => 'Je suivrai aussi des cours';
+	/// fr: 'Je m’inscris aussi comme élève'
+	String get aussi => 'Je m’inscris aussi comme élève';
 }
 
 // Path: onboarding.niveau
@@ -29363,6 +29363,12 @@ class Traductions$onboarding$recap$fr {
 
 	/// fr: 'Vous pourrez corriger ces réponses après l'acceptation.'
 	String get corriger => 'Vous pourrez corriger ces réponses après l\'acceptation.';
+
+	/// fr: 'Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.'
+	String get vousAussi => 'Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.';
+
+	/// fr: 'Je ne serai pas élève'
+	String get nePasEtre => 'Je ne serai pas élève';
 
 	/// fr: 'C'est exact, créer mon compte'
 	String get cta => 'C\'est exact, créer mon compte';
@@ -80222,7 +80228,7 @@ extension on Traductions {
 			'onboarding.famille.titre' => 'Voici votre famille',
 			'onboarding.famille.suivant' => 'Ajouter l’enfant suivant',
 			'onboarding.famille.ajouter' => 'Ajouter un autre élève',
-			'onboarding.famille.aussi' => 'Je suivrai aussi des cours',
+			'onboarding.famille.aussi' => 'Je m’inscris aussi comme élève',
 			'onboarding.niveau.dit' => 'Répondez au plus juste : un enseignant vérifiera lors de la première séance.',
 			'onboarding.niveau.titreMoi' => 'Où en êtes-vous aujourd\'hui ?',
 			'onboarding.niveau.titre' => ({required Object prenom}) => 'Où en est ${prenom} aujourd\'hui ?',
@@ -80450,6 +80456,8 @@ extension on Traductions {
 			'onboarding.recap.direction' => 'La direction lit chaque demande avant de former la classe.',
 			'onboarding.recap.rembourse' => 'Si l\'élève n\'est pas satisfait, il est remboursé dans les 14 jours, moins les séances déjà suivies.',
 			'onboarding.recap.corriger' => 'Vous pourrez corriger ces réponses après l\'acceptation.',
+			'onboarding.recap.vousAussi' => 'Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.',
+			'onboarding.recap.nePasEtre' => 'Je ne serai pas élève',
 			'onboarding.recap.cta' => 'C\'est exact, créer mon compte',
 			'onboarding.acces.dit' => 'Dernière étape : où puis-je envoyer votre lien de connexion ?',
 			'onboarding.acces.titre' => 'Votre adresse e-mail',
@@ -80839,10 +80847,10 @@ extension on Traductions {
 			'ge.antifuite.lire.recu' => 'Ce que la famille a reçu',
 			'ge.antifuite.lire.original' => 'Ce que la personne avait écrit',
 			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Envoyé le ${date}',
-			'ge.antifuite.lire.aucunOriginal' => 'L\'original n\'est pas gardé pour ce message.',
-			'ge.antifuite.lire.fermer' => 'Fermer',
 			_ => null,
 		} ?? switch (path) {
+			'ge.antifuite.lire.aucunOriginal' => 'L\'original n\'est pas gardé pour ce message.',
+			'ge.antifuite.lire.fermer' => 'Fermer',
 			'ge.antifuite.traiter.action' => 'Traiter',
 			'ge.antifuite.traiter.titre' => 'Traiter le signalement',
 			'ge.antifuite.traiter.consequence' => 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.',
@@ -81353,10 +81361,10 @@ extension on Traductions {
 			'ge.comptes.champs.homme' => 'Masculin',
 			'ge.comptes.champs.inchange' => 'Genre inchangé',
 			'ge.comptes.champs.anneeNaissance' => 'Année de naissance',
-			'ge.comptes.champs.anneeAide' => 'Quatre chiffres, par exemple 2016.',
-			'ge.comptes.champs.niveau' => 'Niveau déclaré (facultatif)',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.champs.anneeAide' => 'Quatre chiffres, par exemple 2016.',
+			'ge.comptes.champs.niveau' => 'Niveau déclaré (facultatif)',
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Enfant',
 			'ge.comptes.champs.adulte' => 'Adulte',

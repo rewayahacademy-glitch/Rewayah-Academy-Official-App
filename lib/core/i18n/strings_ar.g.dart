@@ -14317,7 +14317,7 @@ class _Traductions$onboarding$famille$ar extends Traductions$onboarding$famille$
 	@override String get titre => 'هذه عائلتك';
 	@override String get suivant => 'أضف الطفل التالي';
 	@override String get ajouter => 'أضف طالبًا آخر';
-	@override String get aussi => 'سأحضر الدروس أنا أيضًا';
+	@override String get aussi => 'أسجّل نفسي طالبًا أيضًا';
 }
 
 // Path: onboarding.niveau
@@ -14599,6 +14599,8 @@ class _Traductions$onboarding$recap$ar extends Traductions$onboarding$recap$fr {
 	@override String get direction => 'تقرأ الإدارة كل طلب قبل تكوين الفصل.';
 	@override String get rembourse => 'إن لم يكن الطالب راضيًا، يُعاد إليه المبلغ خلال 14 يومًا، بعد خصم الحصص التي حضرها.';
 	@override String get corriger => 'يمكنك تصحيح هذه الإجابات بعد القبول.';
+	@override String get vousAussi => 'ستكون طالبًا أيضًا: سيُنشأ لك ملف طالب بإجاباتك.';
+	@override String get nePasEtre => 'لن أكون طالبًا';
 	@override String get cta => 'صحيح، أنشئ حسابي';
 }
 
@@ -49087,7 +49089,7 @@ extension on TraductionsAr {
 			'onboarding.famille.titre' => 'هذه عائلتك',
 			'onboarding.famille.suivant' => 'أضف الطفل التالي',
 			'onboarding.famille.ajouter' => 'أضف طالبًا آخر',
-			'onboarding.famille.aussi' => 'سأحضر الدروس أنا أيضًا',
+			'onboarding.famille.aussi' => 'أسجّل نفسي طالبًا أيضًا',
 			'onboarding.niveau.dit' => 'أجب بأدقّ ما يمكن: سيتحقّق المعلّم في الحصة الأولى.',
 			'onboarding.niveau.titreMoi' => 'أين أنت اليوم؟',
 			'onboarding.niveau.titre' => ({required Object prenom}) => 'أين ⁨${prenom}⁩ اليوم؟',
@@ -49315,6 +49317,8 @@ extension on TraductionsAr {
 			'onboarding.recap.direction' => 'تقرأ الإدارة كل طلب قبل تكوين الفصل.',
 			'onboarding.recap.rembourse' => 'إن لم يكن الطالب راضيًا، يُعاد إليه المبلغ خلال 14 يومًا، بعد خصم الحصص التي حضرها.',
 			'onboarding.recap.corriger' => 'يمكنك تصحيح هذه الإجابات بعد القبول.',
+			'onboarding.recap.vousAussi' => 'ستكون طالبًا أيضًا: سيُنشأ لك ملف طالب بإجاباتك.',
+			'onboarding.recap.nePasEtre' => 'لن أكون طالبًا',
 			'onboarding.recap.cta' => 'صحيح، أنشئ حسابي',
 			'onboarding.acces.dit' => 'الخطوة الأخيرة: إلى أين أرسل رابط الدخول؟',
 			'onboarding.acces.titre' => 'بريدك الإلكتروني',
@@ -49704,10 +49708,10 @@ extension on TraductionsAr {
 			'ge.antifuite.lire.recu' => 'ما وصل إلى الأسرة',
 			'ge.antifuite.lire.original' => 'ما كتبه الشخص',
 			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'أُرسلت في ⁨${date}⁩',
-			'ge.antifuite.lire.aucunOriginal' => 'الأصل غير محفوظ لهذه الرسالة.',
-			'ge.antifuite.lire.fermer' => 'إغلاق',
 			_ => null,
 		} ?? switch (path) {
+			'ge.antifuite.lire.aucunOriginal' => 'الأصل غير محفوظ لهذه الرسالة.',
+			'ge.antifuite.lire.fermer' => 'إغلاق',
 			'ge.antifuite.traiter.action' => 'معالجة',
 			'ge.antifuite.traiter.titre' => 'معالجة البلاغ',
 			'ge.antifuite.traiter.consequence' => 'يُحفظ قرارك مع التاريخ. ولا يغيّر شيئًا بالنسبة إلى الأسرة.',
@@ -50218,10 +50222,10 @@ extension on TraductionsAr {
 			'ge.comptes.champs.homme' => 'ذكر',
 			'ge.comptes.champs.inchange' => 'الجنس دون تغيير',
 			'ge.comptes.champs.anneeNaissance' => 'سنة الميلاد',
-			'ge.comptes.champs.anneeAide' => 'أربعة أرقام، مثل 2016.',
-			'ge.comptes.champs.niveau' => 'المستوى المصرَّح به (اختياري)',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.champs.anneeAide' => 'أربعة أرقام، مثل 2016.',
+			'ge.comptes.champs.niveau' => 'المستوى المصرَّح به (اختياري)',
 			'ge.comptes.champs.type' => 'النوع',
 			'ge.comptes.champs.enfant' => 'طفل',
 			'ge.comptes.champs.adulte' => 'بالغ',

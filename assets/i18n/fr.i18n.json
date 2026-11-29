@@ -18433,7 +18433,7 @@
       "titre": "Voici votre famille",
       "suivant": "Ajouter l’enfant suivant",
       "ajouter": "Ajouter un autre élève",
-      "aussi": "Je suivrai aussi des cours"
+      "aussi": "Je m’inscris aussi comme élève"
     },
     "niveau": {
       "dit": "Répondez au plus juste\u00a0: un enseignant vérifiera lors de la première séance.",
@@ -18707,6 +18707,8 @@
       "direction": "La direction lit chaque demande avant de former la classe.",
       "rembourse": "Si l'élève n'est pas satisfait, il est remboursé dans les 14 jours, moins les séances déjà suivies.",
       "corriger": "Vous pourrez corriger ces réponses après l'acceptation.",
+      "vousAussi": "Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.",
+      "nePasEtre": "Je ne serai pas élève",
       "cta": "C'est exact, créer mon compte"
     },
     "acces": {
