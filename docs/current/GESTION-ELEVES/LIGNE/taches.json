@@ -577,7 +577,7 @@
       "vt_s1": {
         "pr": 748,
         "sha": "931ae5bcf5",
-        "etat": "en_revue",
+        "etat": "en_prod",
         "migrations": [
           "20261210190000",
           "20261210190100 (réécriture de 2 CHECK, seule exception admise)",
@@ -585,7 +585,16 @@
           "20261210190300"
         ],
         "limites": "Critère 9 non tenu : 290 ms à 500 classes et 200 créneaux (40 ms à 60 classes, 20 ms à l'échelle de la production). Placement direct par la famille non branché (réglage éteint, répond non_branche). Enveloppe de choisir_offre_horaire et groupes.offre_id non faits. Scénarios vitrine hors ci.yml.",
-        "relecture_pilote": "Gardes positives par app_account_valid + peut_decrire_apprenant (fonction existante) sur les deux portes publiques ; CHECK réécrits avec préambule exact et postflight ; lignes existantes compatibles (groupe_souhaite_id nouvelle, NULL)."
+        "relecture_pilote": "Gardes positives par app_account_valid + peut_decrire_apprenant (fonction existante) sur les deux portes publiques ; CHECK réécrits avec préambule exact et postflight ; lignes existantes compatibles (groupe_souhaite_id nouvelle, NULL).",
+        "preuve": "Fusionnée 92ea90bfa3 (CI verte). Installées le 29/11 : ge_vitrine_reglages 20261129062822, ge_vitrine_source_classe 062833 (réécriture de 2 CHECK, table vide, aucune seconde confirmation), ge_vitrine_coeur 063017, ge_vitrine_portes 063147. 16 fonctions, md5 16/16 égaux ; portes publiques authenticated seul ; app_config 148 → 150 ; gestes 48 → 50. Nouveau md5 de classes_conseillees : c1570d52… Reste : preuve du directeur (avec VT-F et VT-D)."
+      },
+      "vt_f": {
+        "etat": "en_cours",
+        "branche": "claude/student-management-redesign-c8uhaq-vt-f"
+      },
+      "vt_d": {
+        "etat": "en_cours",
+        "branche": "claude/student-management-redesign-c8uhaq-vt-d"
       }
     },
     {
