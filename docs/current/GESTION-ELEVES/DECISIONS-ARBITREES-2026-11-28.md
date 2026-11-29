@@ -271,3 +271,15 @@ Sept titulaires ont un profil d'élève (cinq avec des enfants, deux dans une cl
   double ne bloque pas le geste si le profil gardé porte une bourse active de même nature, couvrant au moins les mêmes
   mois, d'un taux au moins égal (ou du même montant) ; le geste ferme alors la bourse du double, l'inverse la rouvre.
   Sinon, refus « bourse à reporter » : la direction reporte d'abord la bourse sur le profil gardé.
+
+## Garde-fou et vitrine, 29/11 à 19 h UTC
+
+- **Directeur : « oui, retire parcours_offres du garde-fou. »** Le garde-fou principal (`garde.py`) ne protège déjà plus
+  `lib/features/parcours_offres` ; seuls `zones_apres.sh` (qui bloque après chaque commande) et le rappel de
+  `demarrage.sh` le citent encore. Le pilote a tenté la modification : le garde-fou la refuse, il refuse toute écriture
+  dans `.claude/hooks`, quel que soit l'ordre. Le pilote ne le contourne pas ; le directeur fait la modification d'une
+  ligne lui-même (instructions données dans la conversation), puis VT-F reprend.
+- **Classes et vitrine** : le directeur demande une étude « optimale », qui peut contredire son idée des classes
+  vitrines « échantillons » ; un moteur d'offre (toutes les combinaisons possibles à partir des enseignants et des
+  candidats prêts : créneau, langue, genre, tranche d'âge), le choix entre les deux langues de la famille, des cartes
+  qui vendent sans tromper. Étude en cours : `docs/current/GESTION-CLASSES/`.
