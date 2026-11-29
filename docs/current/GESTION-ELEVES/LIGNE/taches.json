@@ -183,10 +183,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "fusionnee",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
       "pr": 730,
-      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages). | Fable : installer après corrections (faux positifs téléphone/années/versets, anglais « at … . », domaines .me/.co, pseudos ; écran ne rend pas le masque). NON INSTALLÉE. Correctif lancé (C1 ter, C1 quater : deux sens). | Correctif #744 (2ff8838290) : 26 phrases normales intactes, 15 coordonnées masquées, deux sens, pastille « Coordonnées masquées » ; 165 OK. À installer après CI (migration 160000 corrigée sur place)."
+      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages). | Fable : installer après corrections (faux positifs téléphone/années/versets, anglais « at … . », domaines .me/.co, pseudos ; écran ne rend pas le masque). NON INSTALLÉE. Correctif lancé (C1 ter, C1 quater : deux sens). | Correctif #744 (2ff8838290) : 26 phrases normales intactes, 15 coordonnées masquées, deux sens, pastille « Coordonnées masquées » ; 165 OK. À installer après CI (migration 160000 corrigée sur place). | Correctif #744 FUSIONNÉ (7f6651598e) et INSTALLÉ le 29/11 (20261129035938 ge_antifuite) ; md5 des 17 fonctions installées = md5 du fichier testé (165 OK, 26 phrases intactes, 15 masquées) ; aucune donnée modifiée (com_messages 1514, notifications 2269). Reste : essai d'un vrai message enseignant→famille avec un numéro."
     },
     {
       "id": "V1-REVUE-FABLE-COMPTES",
