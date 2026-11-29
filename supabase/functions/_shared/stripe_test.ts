@@ -197,6 +197,8 @@ Deno.test('PAY-UX : le nom d une ligne dit ce qu on paie, jamais un prenom', () 
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'avance', nbMois: 1 }), 'Un mois payé d’avance')
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'annuel', nbMois: 12 }), 'Une année payée d’avance')
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'libre' }), 'Paiement des cours')
+  assertEquals(nomLigne({ prenom: '', mineur: 1500, formule: 'dette_famille' }), 'Frais dus par la famille')
+  assertEquals(nomLigne({ prenom: '', mineur: 1500, formule: 'dette_famille' }, 'ar'), 'رسوم مستحقة على الأسرة')
   // Une base d'avant le lot (sans formule ni mois) : un nom sans prenom.
   assertEquals(nomLigne({ prenom: 'Yasmine', mineur: 1 }), 'Paiement des cours')
   assertEquals(nomLigne({ prenom: 'H', mineur: 1, formule: 'mois', mois: 'n importe' }), 'Mensualité')
@@ -283,4 +285,15 @@ Deno.test('P2 : sans reglage, aucune taxe ; avec le reglage, Stripe Tax et des p
   assertEquals(avec.line_items?.[0].price_data?.tax_behavior, 'exclusive')
   // Le prix reste celui du serveur : la taxe s'ajoute, elle ne le change pas.
   assertEquals(avec.line_items?.[0].price_data?.unit_amount, 5500)
+})
+
+Deno.test('PAIEMENT-CORRECTIF : la ligne de dette de famille n\'est jamais taxable, meme avec Stripe Tax', () => {
+  const p = parametresSession({
+    commandeId: 'c1', reference: 'R', devise: 'USD',
+    lignes: [{ prenom: 'H', mineur: 5500, formule: 'mois' }, { prenom: '', mineur: 1500, formule: 'dette_famille' }],
+    retour: 'https://app.test/', libelle: (l: { prenom: string }) => l.prenom || 'x', expireA: 1, taxe: true,
+  })
+  assertEquals(p.line_items?.[0].price_data?.product_data?.tax_code, undefined)
+  assertEquals(p.line_items?.[1].price_data?.product_data?.tax_code, 'txcd_00000000')
+  assertEquals(p.line_items?.[1].price_data?.unit_amount, 1500)
 })

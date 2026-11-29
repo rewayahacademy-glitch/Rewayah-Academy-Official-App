@@ -115,6 +115,16 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   /// La carte du total rendu.
   static const Key totalKey = Key('recharge.total');
 
+  /// La phrase « pourquoi les mois s'arretent » d'un profil.
+  static Key limiteDe(String profilId) => Key('recharge.limite.$profilId');
+
+  /// La phrase « un seul mois avant le debut des cours » d'un profil.
+  static Key avantPremierMoisDe(String profilId) =>
+      Key('recharge.avantPremierMois.$profilId');
+
+  /// La ligne « frais dus par la famille » du recapitulatif.
+  static const Key detteFamilleKey = Key('recharge.detteFamille');
+
   /// Le moyen de paiement.
   static const Key moyenKey = Key('recharge.moyen');
 
@@ -916,6 +926,41 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// raison pour laquelle rien n'est propose. `null` quand la source ne
   /// l'explique pas (demonstration d'avant).
   Widget? _explication(BeneficiaireRecharge b, {required bool coche}) {
+    final Widget? principale = _explicationPrincipale(b, coche: coche);
+    // PAIEMENT-CORRECTIF (28/11/2026) : pourquoi les mois d'avance s'arretent
+    // (bourse) ou n'existent pas (acces offert), et « un seul mois avant le
+    // debut des cours » meme quand l'offre est choisie. Phrases du serveur.
+    final String? limite = phraseLimite(b);
+    final String? avant = coche && b.options.isNotEmpty
+        ? phraseAvantPremierMois(b)
+        : null;
+    if (limite == null && avant == null) return principale;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ?principale,
+        if (avant != null && principale is! _Note) ...<Widget>[
+          if (principale != null) Ecart.vSm,
+          _Note(
+            key: RechargeFoyerPage.avantPremierMoisDe(b.id),
+            texte: avant,
+            attenuee: true,
+          ),
+        ],
+        if (limite != null) ...<Widget>[
+          if (principale != null || avant != null) Ecart.vSm,
+          _Note(
+            key: RechargeFoyerPage.limiteDe(b.id),
+            texte: limite,
+            attenuee: true,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget? _explicationPrincipale(BeneficiaireRecharge b, {required bool coche}) {
     final String? vide = phraseEtat(b);
     if (vide != null) {
       return _Note(
@@ -1158,6 +1203,18 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                     if (i > 0) Ecart.vMd,
                     _ligneRecapitulatif(context, l),
                   ],
+                  // PAIEMENT-CORRECTIF : la dette de la famille se paie avec
+                  // les mois d'avance, dite a part, comprise dans le total.
+                  if (recapitulatif.detteFamille case final String dette)
+                    ...<Widget>[
+                      Ecart.vMd,
+                      LigneCleValeur(
+                        key: RechargeFoyerPage.detteFamilleKey,
+                        cle: t.adulte.recharge.detteFamilleLigne,
+                        valeur: dette,
+                        chiffres: true,
+                      ),
+                    ],
                 ],
               ),
               Ecart.vMd,
