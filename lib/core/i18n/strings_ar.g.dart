@@ -14631,13 +14631,13 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	// Translations
 	@override String get fait => 'تم.';
 	@override String get deja_fait => 'تم ذلك سابقًا ولم يتغيّر شيء.';
-	@override String get deja_decide => 'قرّر شخص آخر من قبل: [par]، في [le].';
+	@override String deja_decide({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ${par}، في ${le}.';
 	@override String get motif_requis => 'السبب مطلوب، من 3 إلى 500 حرف.';
 	@override String get cle_deja_utilisee => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.';
 	@override String get introuvable => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.';
 	@override String get etat_incompatible => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.';
 	@override String get parametre_invalide => 'هناك قيمة غير مقبولة. راجع ما أدخلته.';
-	@override String get fait_partiel => 'تم قبول الطلب. تم وضع [places] وتعذّر وضع [refuses]. الباقون ينتظرون صفًا.';
+	@override String fait_partiel({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ${places} وتعذّر وضع ${refuses}. الباقون ينتظرون صفًا.';
 	@override String get aucun_place => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.';
 	@override String get eleve_non_officiel => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.';
 	@override String get classe_fermee => 'هذا الصف مغلق.';
@@ -14671,7 +14671,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get responsable_invalide => 'لا يمكن لهذا الشخص أن يكون مسؤولًا عن ملف.';
 	@override String get double_verification_requise => 'يتطلب هذا الإجراء التحقق بخطوتين لحسابك.';
 	@override String get compte_existant => 'يوجد حساب لهذا العنوان بالفعل.';
-	@override String get autre => 'رفض الخادم هذا الإجراء. أعد فتح الصفحة لترى الحالة.';
+	@override String get autre => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.';
 }
 
 // Path: ge.barre
@@ -26992,6 +26992,31 @@ class _Traductions$ge$moteurs$raisons$ar extends Traductions$ge$moteurs$raisons$
 	@override String get genre_incompatible => 'نوع الصف لا يناسب';
 	@override String get type_incompatible => 'فئة الصف لا تناسب';
 	@override String get horaire_impossible => 'يتزامن مع حصة مقرّرة';
+	@override String get horaire_eloigne => 'موعد بعيد عن المطلوب';
+	@override String get horaire_decale_selon_saison => 'فارق الموعد يتغير بحسب الموسم';
+	@override String get horaire_sans_rapport => 'لا موعد مشترك مع المطلوب';
+	@override String get horaire_par_disponibilites => 'بحسب الأوقات المعلنة';
+	@override String get public_different => 'فئة الصف مختلفة';
+	@override String get genre_classe_a_regler => 'نوع الصف يحتاج إلى ضبط';
+	@override String get mixite_enfants_fermee => 'الصفوف المختلطة للأطفال معطّلة';
+	@override String get tranche_age_trop_eloignee => 'الفئة العمرية بعيدة جدًا';
+	@override String get horaire_de_nuit => 'موعد ليلي لهذا الشخص';
+	@override String get etape_voisine => 'مرحلة مجاورة من البرنامج';
+	@override String get etape_eloignee => 'مرحلة بعيدة من البرنامج';
+	@override String get niveau_eloigne => 'مستوى بعيد';
+	@override String get age_meme_tranche => 'الفئة العمرية نفسها';
+	@override String get age_tranche_voisine => 'فئة عمرية مجاورة';
+	@override String get age_classe_vide => 'الصف فارغ: لا يُعتدّ بالعمر';
+	@override String get age_inconnu => 'العمر غير معروف';
+	@override String get place_derniere => 'آخر مكان في الصف';
+	@override String get classe_vide => 'صف لا يزال فارغًا';
+	@override String get langue_identique => 'لغة الدرس نفسها';
+	@override String get langue_inconnue => 'اللغة غير معروفة';
+	@override String get enseignant_en_place => 'المعلّم موجود';
+	@override String get en_attente_enseignant => 'صف بانتظار معلّم';
+	@override String get meme_enseignant_que_la_fratrie => 'المعلّم نفسه الذي يدرّس الأخ أو الأخت';
+	@override String get enseignant_different_de_la_fratrie => 'معلّم غير معلّم الأخ أو الأخت';
+	@override String get fratrie_enseignant_inconnu => 'معلّم الأخ أو الأخت غير معروف';
 }
 
 // Path: classe.entree.demo.roles
@@ -47144,13 +47169,13 @@ extension on TraductionsAr {
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
 			'ge.codes.fait' => 'تم.',
 			'ge.codes.deja_fait' => 'تم ذلك سابقًا ولم يتغيّر شيء.',
-			'ge.codes.deja_decide' => 'قرّر شخص آخر من قبل: [par]، في [le].',
+			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ${par}، في ${le}.',
 			'ge.codes.motif_requis' => 'السبب مطلوب، من 3 إلى 500 حرف.',
 			'ge.codes.cle_deja_utilisee' => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.',
 			'ge.codes.introuvable' => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.',
 			'ge.codes.etat_incompatible' => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.',
 			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
-			'ge.codes.fait_partiel' => 'تم قبول الطلب. تم وضع [places] وتعذّر وضع [refuses]. الباقون ينتظرون صفًا.',
+			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ${places} وتعذّر وضع ${refuses}. الباقون ينتظرون صفًا.',
 			'ge.codes.aucun_place' => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.',
 			'ge.codes.eleve_non_officiel' => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.',
 			'ge.codes.classe_fermee' => 'هذا الصف مغلق.',
@@ -47184,7 +47209,7 @@ extension on TraductionsAr {
 			'ge.codes.responsable_invalide' => 'لا يمكن لهذا الشخص أن يكون مسؤولًا عن ملف.',
 			'ge.codes.double_verification_requise' => 'يتطلب هذا الإجراء التحقق بخطوتين لحسابك.',
 			'ge.codes.compte_existant' => 'يوجد حساب لهذا العنوان بالفعل.',
-			'ge.codes.autre' => 'رفض الخادم هذا الإجراء. أعد فتح الصفحة لترى الحالة.',
+			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
 			'ge.barre.interrompues' => 'تسجيلات متوقفة',
@@ -47340,6 +47365,31 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.genre_incompatible' => 'نوع الصف لا يناسب',
 			'ge.moteurs.raisons.type_incompatible' => 'فئة الصف لا تناسب',
 			'ge.moteurs.raisons.horaire_impossible' => 'يتزامن مع حصة مقرّرة',
+			'ge.moteurs.raisons.horaire_eloigne' => 'موعد بعيد عن المطلوب',
+			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'فارق الموعد يتغير بحسب الموسم',
+			'ge.moteurs.raisons.horaire_sans_rapport' => 'لا موعد مشترك مع المطلوب',
+			'ge.moteurs.raisons.horaire_par_disponibilites' => 'بحسب الأوقات المعلنة',
+			'ge.moteurs.raisons.public_different' => 'فئة الصف مختلفة',
+			'ge.moteurs.raisons.genre_classe_a_regler' => 'نوع الصف يحتاج إلى ضبط',
+			'ge.moteurs.raisons.mixite_enfants_fermee' => 'الصفوف المختلطة للأطفال معطّلة',
+			'ge.moteurs.raisons.tranche_age_trop_eloignee' => 'الفئة العمرية بعيدة جدًا',
+			'ge.moteurs.raisons.horaire_de_nuit' => 'موعد ليلي لهذا الشخص',
+			'ge.moteurs.raisons.etape_voisine' => 'مرحلة مجاورة من البرنامج',
+			'ge.moteurs.raisons.etape_eloignee' => 'مرحلة بعيدة من البرنامج',
+			'ge.moteurs.raisons.niveau_eloigne' => 'مستوى بعيد',
+			'ge.moteurs.raisons.age_meme_tranche' => 'الفئة العمرية نفسها',
+			'ge.moteurs.raisons.age_tranche_voisine' => 'فئة عمرية مجاورة',
+			'ge.moteurs.raisons.age_classe_vide' => 'الصف فارغ: لا يُعتدّ بالعمر',
+			'ge.moteurs.raisons.age_inconnu' => 'العمر غير معروف',
+			'ge.moteurs.raisons.place_derniere' => 'آخر مكان في الصف',
+			'ge.moteurs.raisons.classe_vide' => 'صف لا يزال فارغًا',
+			'ge.moteurs.raisons.langue_identique' => 'لغة الدرس نفسها',
+			'ge.moteurs.raisons.langue_inconnue' => 'اللغة غير معروفة',
+			'ge.moteurs.raisons.enseignant_en_place' => 'المعلّم موجود',
+			'ge.moteurs.raisons.en_attente_enseignant' => 'صف بانتظار معلّم',
+			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'المعلّم نفسه الذي يدرّس الأخ أو الأخت',
+			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'معلّم غير معلّم الأخ أو الأخت',
+			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'معلّم الأخ أو الأخت غير معروف',
 			_ => null,
 		};
 	}

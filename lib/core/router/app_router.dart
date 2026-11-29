@@ -314,6 +314,7 @@ import '../dossier/resignature_contrat.dart';
 import '../finance/montant.dart';
 import '../fraicheur/relecture_page.dart';
 import '../gestion_eleves/capacites_direction.dart';
+import '../gestion_eleves/capacites_effectives.dart';
 import '../gestion_eleves/garde_capacite.dart';
 import '../gestion_eleves/port_arrivees.dart' show VueArrivees;
 import '../gestion_eleves/port_compteurs.dart';
@@ -4045,7 +4046,7 @@ class _CoquilleAdmin extends ConsumerWidget {
     // l'ancien « Personnes » et les classes d'« Operations » ont change de
     // domaine sans changer d'adresse) et montre les nombres « a faire ».
     final CapacitesDirection? capacites = ref
-        .watch(capacitesDirectionProvider)
+        .watch(capacitesEffectivesProvider)
         .value;
     final CompteursGestion? compteurs = ref
         .watch(compteursGestionProvider)

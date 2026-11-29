@@ -63,7 +63,7 @@ void main() {
       expect(
         domainesAdmin(
           voitDirection: false,
-          capacites: const CapacitesDirection.aucune(),
+          capacites: CapacitesDirection.aucune,
         ),
         <AdminDomaine>[AdminDomaine.accueil],
       );

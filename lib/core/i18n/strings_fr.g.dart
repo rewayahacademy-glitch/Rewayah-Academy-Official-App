@@ -29387,8 +29387,8 @@ class Traductions$ge$codes$fr {
 	/// fr: 'C'était déjà fait : rien n'a été changé.'
 	String get deja_fait => 'C\'était déjà fait : rien n\'a été changé.';
 
-	/// fr: 'Une autre personne a déjà décidé : [par], le [le].'
-	String get deja_decide => 'Une autre personne a déjà décidé : [par], le [le].';
+	/// fr: 'Une autre personne a déjà décidé : {par}, le {le}.'
+	String deja_decide({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.';
 
 	/// fr: 'Un motif de 3 à 500 signes est nécessaire.'
 	String get motif_requis => 'Un motif de 3 à 500 signes est nécessaire.';
@@ -29405,8 +29405,8 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.'
 	String get parametre_invalide => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.';
 
-	/// fr: 'La demande est acceptée. Placés : [places]. Refusés : [refuses]. Les autres attendent une classe.'
-	String get fait_partiel => 'La demande est acceptée. Placés : [places]. Refusés : [refuses]. Les autres attendent une classe.';
+	/// fr: 'La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.'
+	String fait_partiel({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.';
 
 	/// fr: 'Personne n'a pu être placé. Lisez la raison de chaque ligne.'
 	String get aucun_place => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.';
@@ -29507,8 +29507,8 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Un compte existe déjà pour cette adresse.'
 	String get compte_existant => 'Un compte existe déjà pour cette adresse.';
 
-	/// fr: 'Le serveur a refusé ce geste. Rouvrez la page pour voir l'état.'
-	String get autre => 'Le serveur a refusé ce geste. Rouvrez la page pour voir l\'état.';
+	/// fr: 'Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.'
+	String get autre => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.';
 }
 
 // Path: ge.barre
@@ -52608,6 +52608,81 @@ class Traductions$ge$moteurs$raisons$fr {
 
 	/// fr: 'Chevauche une séance déjà prévue'
 	String get horaire_impossible => 'Chevauche une séance déjà prévue';
+
+	/// fr: 'Horaire éloigné de la demande'
+	String get horaire_eloigne => 'Horaire éloigné de la demande';
+
+	/// fr: 'L'écart d'horaire change avec la saison'
+	String get horaire_decale_selon_saison => 'L\'écart d\'horaire change avec la saison';
+
+	/// fr: 'Aucun horaire en commun avec la demande'
+	String get horaire_sans_rapport => 'Aucun horaire en commun avec la demande';
+
+	/// fr: 'D'après les disponibilités déclarées'
+	String get horaire_par_disponibilites => 'D\'après les disponibilités déclarées';
+
+	/// fr: 'Le public de la classe est différent'
+	String get public_different => 'Le public de la classe est différent';
+
+	/// fr: 'Le genre de la classe est à régler'
+	String get genre_classe_a_regler => 'Le genre de la classe est à régler';
+
+	/// fr: 'Les classes mixtes pour les enfants sont éteintes'
+	String get mixite_enfants_fermee => 'Les classes mixtes pour les enfants sont éteintes';
+
+	/// fr: 'La tranche d'âge est trop éloignée'
+	String get tranche_age_trop_eloignee => 'La tranche d\'âge est trop éloignée';
+
+	/// fr: 'Horaire de nuit pour cette personne'
+	String get horaire_de_nuit => 'Horaire de nuit pour cette personne';
+
+	/// fr: 'Étape voisine du programme'
+	String get etape_voisine => 'Étape voisine du programme';
+
+	/// fr: 'Étape éloignée du programme'
+	String get etape_eloignee => 'Étape éloignée du programme';
+
+	/// fr: 'Niveau éloigné'
+	String get niveau_eloigne => 'Niveau éloigné';
+
+	/// fr: 'Même tranche d'âge'
+	String get age_meme_tranche => 'Même tranche d\'âge';
+
+	/// fr: 'Tranche d'âge voisine'
+	String get age_tranche_voisine => 'Tranche d\'âge voisine';
+
+	/// fr: 'La classe est vide : l'âge ne compte pas'
+	String get age_classe_vide => 'La classe est vide : l\'âge ne compte pas';
+
+	/// fr: 'L'âge n'est pas connu'
+	String get age_inconnu => 'L\'âge n\'est pas connu';
+
+	/// fr: 'Dernière place de la classe'
+	String get place_derniere => 'Dernière place de la classe';
+
+	/// fr: 'Classe encore vide'
+	String get classe_vide => 'Classe encore vide';
+
+	/// fr: 'Même langue de cours'
+	String get langue_identique => 'Même langue de cours';
+
+	/// fr: 'La langue n'est pas connue'
+	String get langue_inconnue => 'La langue n\'est pas connue';
+
+	/// fr: 'Un enseignant est en place'
+	String get enseignant_en_place => 'Un enseignant est en place';
+
+	/// fr: 'Classe en attente d'enseignant'
+	String get en_attente_enseignant => 'Classe en attente d\'enseignant';
+
+	/// fr: 'Le même enseignant que le frère ou la sœur'
+	String get meme_enseignant_que_la_fratrie => 'Le même enseignant que le frère ou la sœur';
+
+	/// fr: 'Un autre enseignant que le frère ou la sœur'
+	String get enseignant_different_de_la_fratrie => 'Un autre enseignant que le frère ou la sœur';
+
+	/// fr: 'L'enseignant de la fratrie n'est pas connu'
+	String get fratrie_enseignant_inconnu => 'L\'enseignant de la fratrie n\'est pas connu';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -76539,13 +76614,13 @@ extension on Traductions {
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
 			'ge.codes.fait' => 'C\'est fait.',
 			'ge.codes.deja_fait' => 'C\'était déjà fait : rien n\'a été changé.',
-			'ge.codes.deja_decide' => 'Une autre personne a déjà décidé : [par], le [le].',
+			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.',
 			'ge.codes.motif_requis' => 'Un motif de 3 à 500 signes est nécessaire.',
 			'ge.codes.cle_deja_utilisee' => 'Ce geste a déjà servi pour autre chose. Rouvrez la page et recommencez.',
 			'ge.codes.introuvable' => 'Cet élément n\'existe plus ou n\'est pas du bon type.',
 			'ge.codes.etat_incompatible' => 'Ce geste ne vaut pas dans l\'état actuel. Rouvrez la page pour voir l\'état.',
 			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
-			'ge.codes.fait_partiel' => 'La demande est acceptée. Placés : [places]. Refusés : [refuses]. Les autres attendent une classe.',
+			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
 			'ge.codes.aucun_place' => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.',
 			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti.',
 			'ge.codes.classe_fermee' => 'Cette classe est fermée.',
@@ -76579,7 +76654,7 @@ extension on Traductions {
 			'ge.codes.responsable_invalide' => 'Cette personne ne peut pas être responsable d\'un dossier.',
 			'ge.codes.double_verification_requise' => 'Ce geste demande la double vérification de votre compte.',
 			'ge.codes.compte_existant' => 'Un compte existe déjà pour cette adresse.',
-			'ge.codes.autre' => 'Le serveur a refusé ce geste. Rouvrez la page pour voir l\'état.',
+			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -76735,6 +76810,31 @@ extension on Traductions {
 			'ge.moteurs.raisons.genre_incompatible' => 'Le genre de la classe ne convient pas',
 			'ge.moteurs.raisons.type_incompatible' => 'Le public de la classe ne convient pas',
 			'ge.moteurs.raisons.horaire_impossible' => 'Chevauche une séance déjà prévue',
+			'ge.moteurs.raisons.horaire_eloigne' => 'Horaire éloigné de la demande',
+			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'L\'écart d\'horaire change avec la saison',
+			'ge.moteurs.raisons.horaire_sans_rapport' => 'Aucun horaire en commun avec la demande',
+			'ge.moteurs.raisons.horaire_par_disponibilites' => 'D\'après les disponibilités déclarées',
+			'ge.moteurs.raisons.public_different' => 'Le public de la classe est différent',
+			'ge.moteurs.raisons.genre_classe_a_regler' => 'Le genre de la classe est à régler',
+			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Les classes mixtes pour les enfants sont éteintes',
+			'ge.moteurs.raisons.tranche_age_trop_eloignee' => 'La tranche d\'âge est trop éloignée',
+			'ge.moteurs.raisons.horaire_de_nuit' => 'Horaire de nuit pour cette personne',
+			'ge.moteurs.raisons.etape_voisine' => 'Étape voisine du programme',
+			'ge.moteurs.raisons.etape_eloignee' => 'Étape éloignée du programme',
+			'ge.moteurs.raisons.niveau_eloigne' => 'Niveau éloigné',
+			'ge.moteurs.raisons.age_meme_tranche' => 'Même tranche d\'âge',
+			'ge.moteurs.raisons.age_tranche_voisine' => 'Tranche d\'âge voisine',
+			'ge.moteurs.raisons.age_classe_vide' => 'La classe est vide : l\'âge ne compte pas',
+			'ge.moteurs.raisons.age_inconnu' => 'L\'âge n\'est pas connu',
+			'ge.moteurs.raisons.place_derniere' => 'Dernière place de la classe',
+			'ge.moteurs.raisons.classe_vide' => 'Classe encore vide',
+			'ge.moteurs.raisons.langue_identique' => 'Même langue de cours',
+			'ge.moteurs.raisons.langue_inconnue' => 'La langue n\'est pas connue',
+			'ge.moteurs.raisons.enseignant_en_place' => 'Un enseignant est en place',
+			'ge.moteurs.raisons.en_attente_enseignant' => 'Classe en attente d\'enseignant',
+			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'Le même enseignant que le frère ou la sœur',
+			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'Un autre enseignant que le frère ou la sœur',
+			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'L\'enseignant de la fratrie n\'est pas connu',
 			_ => null,
 		};
 	}

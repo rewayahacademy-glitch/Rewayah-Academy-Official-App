@@ -1,22 +1,20 @@
+// L'adaptateur Supabase des capacites de la direction : `public.mes_capacites()`
+// (migration 20261210115000). La fonction ne leve jamais : un compte hors de
+// l'equipe recoit `capacites: []`.
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'capacites_direction.dart';
 
-/// L'adaptateur des capacites : `mes_capacites()` (CONTRAT-V1 §1.10).
+/// Les capacites servies par Supabase.
 class CapacitesDirectionSupabase implements PortCapacitesDirection {
-  /// Cree l'adaptateur.
+  /// Cree l'adaptateur sur le client de l'application.
   const CapacitesDirectionSupabase(this._client);
 
   final SupabaseClient _client;
 
   @override
-  Future<CapacitesDirection> lire() async {
-    final Object? brut = await _client.rpc<Object?>('mes_capacites');
-    // Une reponse illisible n'est pas « aucune capacite » : c'est un echec,
-    // que l'ecran dit (jamais un droit retire ou donne par erreur).
-    if (brut is! Map) {
-      throw StateError('mes_capacites : reponse illisible');
-    }
-    return CapacitesDirection.depuisJson(brut);
-  }
+  Future<CapacitesDirection> lire() async => CapacitesDirection.depuisJson(
+    await _client.rpc<Object?>('mes_capacites'),
+  );
 }

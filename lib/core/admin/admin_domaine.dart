@@ -1,4 +1,5 @@
 import '../gestion_eleves/capacites_direction.dart';
+import '../gestion_eleves/capacites_effectives.dart' show capacitesToutes;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../router/routes.dart';
@@ -151,7 +152,7 @@ List<AdminDomaine> domainesAdmin({
   required bool voitDirection,
   CapacitesDirection? capacites,
 }) {
-  final CapacitesDirection c = capacites ?? const CapacitesDirection.toutes();
+  final CapacitesDirection c = capacites ?? capacitesToutes;
   final bool tout = c.superAdministrateur;
   return <AdminDomaine>[
     AdminDomaine.accueil,

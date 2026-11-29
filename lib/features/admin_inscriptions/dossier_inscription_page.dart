@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/gestion_eleves/capacites_direction.dart';
+import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -96,8 +97,8 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
       dossierInscriptionProvider(_cle),
     );
     final CapacitesDirection cap =
-        ref.watch(capacitesDirectionProvider).value ??
-        const CapacitesDirection.aucune();
+        ref.watch(capacitesEffectivesProvider).value ??
+        CapacitesDirection.aucune;
     return PageShell(
       titre: lecture.value?.ligne.nom ?? widget.reference,
       onRetour: _revenir,

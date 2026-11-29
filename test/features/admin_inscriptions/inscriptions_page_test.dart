@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_effectives.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_arrivees.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
@@ -102,7 +103,7 @@ class _PortAdmissions implements PortAdmissionsDirection {
 class _Banc {
   _Banc({
     List<LigneArrivee>? lignes,
-    this.capacites = const CapacitesDirection.toutes(),
+    this.capacites = capacitesToutes,
     List<Conseil>? classes,
   }) : arrivees = FauxArrivees(lignes ?? <LigneArrivee>[ligneArriveeDeTest()]),
        placement = FauxPlacement(),
@@ -398,7 +399,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.textContaining(phraseDuCode(t, 'photo_manquante')),
+          find.textContaining(phraseDuCode(t, 'photo_manquante', const <String, Object?>{})),
           findsOneWidget,
         );
       },

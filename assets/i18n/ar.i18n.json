@@ -19774,13 +19774,13 @@
     "codes": {
       "fait": "تم.",
       "deja_fait": "تم ذلك سابقًا ولم يتغيّر شيء.",
-      "deja_decide": "قرّر شخص آخر من قبل: [par]، في [le].",
+      "deja_decide": "قرّر شخص آخر من قبل: {par}، في {le}.",
       "motif_requis": "السبب مطلوب، من 3 إلى 500 حرف.",
       "cle_deja_utilisee": "سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.",
       "introuvable": "هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.",
       "etat_incompatible": "هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.",
       "parametre_invalide": "هناك قيمة غير مقبولة. راجع ما أدخلته.",
-      "fait_partiel": "تم قبول الطلب. تم وضع [places] وتعذّر وضع [refuses]. الباقون ينتظرون صفًا.",
+      "fait_partiel": "تم قبول الطلب. تم وضع {places} وتعذّر وضع {refuses}. الباقون ينتظرون صفًا.",
       "aucun_place": "تعذّر وضع الجميع. اقرأ السبب في كل سطر.",
       "eleve_non_officiel": "هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.",
       "classe_fermee": "هذا الصف مغلق.",
@@ -19814,7 +19814,7 @@
       "responsable_invalide": "لا يمكن لهذا الشخص أن يكون مسؤولًا عن ملف.",
       "double_verification_requise": "يتطلب هذا الإجراء التحقق بخطوتين لحسابك.",
       "compte_existant": "يوجد حساب لهذا العنوان بالفعل.",
-      "autre": "رفض الخادم هذا الإجراء. أعد فتح الصفحة لترى الحالة."
+      "autre": "هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد."
     },
     "barre": {
       "aDecider": "للبتّ",
@@ -20000,7 +20000,32 @@
         "fratrie_meme_classe": "أخ أو أخت في هذا الصف بالفعل",
         "genre_incompatible": "نوع الصف لا يناسب",
         "type_incompatible": "فئة الصف لا تناسب",
-        "horaire_impossible": "يتزامن مع حصة مقرّرة"
+        "horaire_impossible": "يتزامن مع حصة مقرّرة",
+        "horaire_eloigne": "موعد بعيد عن المطلوب",
+        "horaire_decale_selon_saison": "فارق الموعد يتغير بحسب الموسم",
+        "horaire_sans_rapport": "لا موعد مشترك مع المطلوب",
+        "horaire_par_disponibilites": "بحسب الأوقات المعلنة",
+        "public_different": "فئة الصف مختلفة",
+        "genre_classe_a_regler": "نوع الصف يحتاج إلى ضبط",
+        "mixite_enfants_fermee": "الصفوف المختلطة للأطفال معطّلة",
+        "tranche_age_trop_eloignee": "الفئة العمرية بعيدة جدًا",
+        "horaire_de_nuit": "موعد ليلي لهذا الشخص",
+        "etape_voisine": "مرحلة مجاورة من البرنامج",
+        "etape_eloignee": "مرحلة بعيدة من البرنامج",
+        "niveau_eloigne": "مستوى بعيد",
+        "age_meme_tranche": "الفئة العمرية نفسها",
+        "age_tranche_voisine": "فئة عمرية مجاورة",
+        "age_classe_vide": "الصف فارغ: لا يُعتدّ بالعمر",
+        "age_inconnu": "العمر غير معروف",
+        "place_derniere": "آخر مكان في الصف",
+        "classe_vide": "صف لا يزال فارغًا",
+        "langue_identique": "لغة الدرس نفسها",
+        "langue_inconnue": "اللغة غير معروفة",
+        "enseignant_en_place": "المعلّم موجود",
+        "en_attente_enseignant": "صف بانتظار معلّم",
+        "meme_enseignant_que_la_fratrie": "المعلّم نفسه الذي يدرّس الأخ أو الأخت",
+        "enseignant_different_de_la_fratrie": "معلّم غير معلّم الأخ أو الأخت",
+        "fratrie_enseignant_inconnu": "معلّم الأخ أو الأخت غير معروف"
       }
     }
   }

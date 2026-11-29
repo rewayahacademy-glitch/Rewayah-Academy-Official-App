@@ -1,12 +1,20 @@
-// GESTION-ELEVES, socle Dart (CONTRAT-V1 §1.2 et §4.2) : la reponse unique
-// d'un geste et ce que l'ecran en fait. Le serveur n'ecrit aucune phrase : il
-// rend un code, l'ecran le traduit (`ge.codes.<code>`).
+/// La reponse uniforme d'un geste de la gestion des eleves (CONTRAT-V1
+/// section 1.2) et l'appel qui la lit.
+///
+/// Le serveur rend toujours la meme forme (`ok`, `code`, `message`, `params`,
+/// `donnees`, `rejoue`) et ne rend aucune phrase : `message` est une cle de
+/// traduction, `ge.codes.<code>`, que l'ecran traduit avec [phraseDuCode].
+/// Ce qui n'est pas une reponse (absence de capacite, 42501) devient
+/// [CapaciteManquante] ; un refus metier (`ok` faux) devient [GesteRefuse].
+library;
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n/strings.g.dart';
 
-/// La reponse d'un geste (forme unique du contrat §1.2).
+/// La reponse d'un geste qui a abouti, ou la lecture d'une reponse.
+@immutable
 class ReponseGeste {
   /// Cree une reponse.
   const ReponseGeste({
@@ -20,35 +28,35 @@ class ReponseGeste {
   /// Vrai si l'etat voulu est atteint (y compris `deja_fait`).
   final bool ok;
 
-  /// Le code stable, en `snake_case`.
+  /// Le mot stable du resultat (`fait`, `deja_fait`, `classe_pleine`...).
   final String code;
 
-  /// Les valeurs a glisser dans la phrase.
+  /// Les valeurs a glisser dans la phrase (`par`, `le`, `classe`...).
   final Map<String, Object?> params;
 
   /// Ce que l'ecran doit rafraichir.
   final Map<String, Object?> donnees;
 
-  /// Vrai quand la reponse vient de la cle d'idempotence.
+  /// Vrai si la reponse vient de la cle d'idempotence : rien n'a ete refait.
   final bool rejoue;
 }
 
-/// Un refus metier : le serveur a rendu `ok: false`.
+/// Le serveur a refuse le geste pour une raison metier (`ok` faux).
 class GesteRefuse implements Exception {
   /// Cree le refus.
   const GesteRefuse(this.code, [this.params = const <String, Object?>{}]);
 
-  /// Le code du refus.
+  /// Le code du refus (`motif_requis`, `deja_decide`, `classe_pleine`...).
   final String code;
 
-  /// Les valeurs de la phrase.
+  /// Les valeurs de la phrase du refus.
   final Map<String, Object?> params;
 
   @override
   String toString() => 'GesteRefuse($code)';
 }
 
-/// La personne n'a pas la capacite du geste (403, `42501`).
+/// La personne n'a pas la capacite du geste (le serveur a leve 42501).
 class CapaciteManquante implements Exception {
   /// Cree l'exception.
   const CapaciteManquante();
@@ -57,60 +65,119 @@ class CapaciteManquante implements Exception {
   String toString() => 'CapaciteManquante';
 }
 
-Map<String, Object?> _carte(Object? v) => v is Map
-    ? <String, Object?>{
-        for (final MapEntry<dynamic, dynamic> e in v.entries)
-          e.key.toString(): e.value,
-      }
-    : const <String, Object?>{};
+/// Le code rendu quand la reponse n'en porte pas, ou n'est pas lisible.
+const String codeAutre = 'autre';
 
-/// Lit la reponse JSON d'un geste. Un JSON qui n'a pas la forme du contrat
-/// rend un refus `autre`, jamais une reponse inventee.
+Map<String, Object?> _objet(Object? v) {
+  if (v is Map) {
+    return Map<String, Object?>.unmodifiable(<String, Object?>{
+      for (final MapEntry<Object?, Object?> e in v.entries)
+        if (e.key is String) e.key! as String: e.value,
+    });
+  }
+  return const <String, Object?>{};
+}
+
+/// Lit la reponse JSON d'un geste. Une reponse qui n'est pas un objet est une
+/// erreur de format ([FormatException]) : l'ecran ne suppose jamais un succes.
 ReponseGeste lireReponse(Object? json) {
   if (json is! Map) {
-    return const ReponseGeste(ok: false, code: 'autre');
+    throw const FormatException('Reponse de geste illisible');
   }
-  final Map<String, Object?> j = _carte(json);
+  final Object? code = json['code'];
   return ReponseGeste(
-    ok: j['ok'] == true,
-    code: j['code'] as String? ?? 'autre',
-    params: _carte(j['params']),
-    donnees: _carte(j['donnees']),
-    rejoue: j['rejoue'] == true,
+    ok: json['ok'] == true,
+    code: code is String && code.isNotEmpty ? code : codeAutre,
+    params: _objet(json['params']),
+    donnees: _objet(json['donnees']),
+    rejoue: json['rejoue'] == true,
   );
 }
 
-/// La phrase d'un code (`ge.codes.<code>`), repli `ge.codes.autre`. Les
-/// valeurs s'inserent la ou le texte porte `[nom]`.
-String phraseDuCode(
-  Traductions traductions,
-  String code, [
-  Map<String, Object?> params = const <String, Object?>{},
-]) {
-  Object? brut = traductions.$meta.getTranslation('ge.codes.$code');
-  brut ??= traductions.$meta.getTranslation('ge.codes.autre');
-  String phrase = brut is String ? brut : '';
-  params.forEach((String cle, Object? valeur) {
-    phrase = phrase.replaceAll('[$cle]', '${valeur ?? ''}');
-  });
-  return phrase;
+/// La phrase d'un code, dans la langue courante, ou la phrase neutre
+/// `ge.codes.autre` si le code n'a pas de texte. Jamais le code brut.
+///
+/// Une phrase qui porte des valeurs (`{par}`, `{le}`) est une fonction a
+/// parametres nommes obligatoires : on l'appelle avec les [params] du serveur,
+/// en retirant ceux qu'elle ne prend pas. Si une valeur qu'elle exige manque,
+/// repli sur la phrase neutre.
+String phraseDuCode(Traductions t, String code, Map<String, Object?> params) {
+  final String? phrase = phraseDeCle(t, 'ge.codes.$code', params);
+  if (phrase != null) {
+    return phrase;
+  }
+  return phraseDeCle(t, 'ge.codes.$codeAutre', const <String, Object?>{}) ?? '';
 }
 
-/// Appelle un geste du serveur. `42501` devient [CapaciteManquante] ; une
-/// reponse `ok: false` leve [GesteRefuse].
+/// Le texte d'une cle de traduction, avec ses valeurs, ou `null` s'il manque
+/// ou ne peut pas s'ecrire.
+String? phraseDeCle(Traductions t, String cle, Map<String, Object?> params) {
+  final Object? brut = t.$meta.getTranslation(cle);
+  if (brut is String) {
+    return brut.isEmpty ? null : brut;
+  }
+  if (brut is! Function) {
+    return null;
+  }
+  final List<MapEntry<String, Object?>> valeurs = <MapEntry<String, Object?>>[
+    for (final MapEntry<String, Object?> e in params.entries)
+      MapEntry<String, Object?>(e.key, e.value ?? ''),
+  ];
+  // Du plus grand sous-ensemble au plus petit : la phrase prend ce qu'elle
+  // connait, le serveur peut envoyer davantage.
+  final int n = valeurs.length > 8 ? 8 : valeurs.length;
+  final List<int> masques = <int>[for (int m = (1 << n) - 1; m >= 0; m--) m]
+    ..sort((int a, int b) => _bits(b).compareTo(_bits(a)));
+  for (final int m in masques) {
+    final Map<Symbol, Object?> nommes = <Symbol, Object?>{
+      for (int i = 0; i < n; i++)
+        if (m & (1 << i) != 0) Symbol(valeurs[i].key): valeurs[i].value,
+    };
+    try {
+      final Object? r = Function.apply(brut, const <Object?>[], nommes);
+      if (r is String && r.isNotEmpty) {
+        return r;
+      }
+    } on NoSuchMethodError {
+      continue;
+    } on TypeError {
+      continue;
+    }
+  }
+  return null;
+}
+
+int _bits(int v) {
+  int n = 0;
+  for (int x = v; x != 0; x &= x - 1) {
+    n++;
+  }
+  return n;
+}
+
+/// Appelle un geste du serveur et rend sa reponse.
+///
+/// - 42501 (capacite requise) : [CapaciteManquante] ;
+/// - `ok` faux : [GesteRefuse] (code et valeurs de la phrase) ;
+/// - toute autre erreur reseau ou serveur : relancee telle quelle, l'ecran
+///   dit alors « le geste n'est pas confirme » et rejoue avec la MEME cle.
 Future<ReponseGeste> appelerGeste(
-  SupabaseClient client,
+  SupabaseClient c,
   String nom,
   Map<String, Object?> params,
 ) async {
   final Object? brut;
   try {
-    brut = await client.rpc<Object?>(nom, params: params);
+    brut = await c.rpc<Object?>(nom, params: <String, dynamic>{...params});
   } on PostgrestException catch (e) {
-    if (e.code == '42501') throw const CapaciteManquante();
+    if (e.code == '42501') {
+      throw const CapaciteManquante();
+    }
     rethrow;
   }
-  final ReponseGeste r = lireReponse(brut);
-  if (!r.ok) throw GesteRefuse(r.code, r.params);
-  return r;
+  final ReponseGeste reponse = lireReponse(brut);
+  if (!reponse.ok) {
+    throw GesteRefuse(reponse.code, reponse.params);
+  }
+  return reponse;
 }

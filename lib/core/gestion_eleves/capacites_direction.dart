@@ -1,156 +1,221 @@
-// GESTION-ELEVES, socle Dart (CONTRAT-V1 §2.2 et §4.2) : ce que la personne de
-// la direction peut faire. Un widget lit une capacite, jamais un role : le
-// super administrateur a tout, un collaborateur a ce qu'on lui a donne. La
-// barriere reste au serveur ; l'ecran ne fait que montrer ou cacher.
+/// Les capacites de la personne connectee, pour la gestion des eleves
+/// (CONTRAT-V1 section 2.2).
+///
+/// Un widget lit une capacite, jamais un role : `capacitesDirectionProvider`,
+/// jamais `sessionProvider.role`. Le serveur decide (`public.mes_capacites()`),
+/// l'ecran n'en cache que ce que le serveur a deja refuse ; un retrait vaut a
+/// la lecture suivante (rien dans le jeton).
+library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../domain/enums.dart' show AppRole;
 import '../session/session_controleur.dart';
-import 'capacites_direction_supabase.dart';
+import '../session/session_state.dart';
 
-/// Les capacites du catalogue (§2.2), une valeur par code.
+/// Une valeur par code du catalogue des capacites (section 2.2).
 enum CapaciteDirection {
-  /// Voir les demandes.
+  /// Voir les demandes, les inscriptions interrompues, les refus.
   inscriptionsVoir('inscriptions.voir'),
 
-  /// Accepter, refuser, annuler, accepter et placer.
+  /// Accepter, refuser, annuler une decision, accepter et placer.
   inscriptionsDecider('inscriptions.decider'),
 
-  /// Ecrire a une famille en demande, demander des precisions, WhatsApp.
+  /// Ecrire a une famille en demande, demander des precisions.
   inscriptionsContacter('inscriptions.contacter'),
 
-  /// Inviter une famille.
+  /// Envoyer et relancer une invitation.
   inscriptionsInviter('inscriptions.inviter'),
 
-  /// Listes Eleves et Familles, dossier, journal.
+  /// Voir les listes Eleves et Familles, le dossier, le journal.
   elevesVoir('eleves.voir'),
 
-  /// Courriel, telephone et WhatsApp d'une famille.
+  /// Voir courriel, telephone et WhatsApp d'une famille.
   elevesVoirContact('eleves.voir_contact'),
 
-  /// Enregistrer un depart.
+  /// Enregistrer ou annuler le depart date d'un eleve.
   elevesEnregistrerDepart('eleves.enregistrer_depart'),
 
-  /// Voir les classes, les conseils.
+  /// Voir les signalements d'un eleve.
+  elevesSignalements('eleves.signalements'),
+
+  /// Clore ou transmettre un signalement.
+  elevesTraiterSignalements('eleves.traiter_signalements'),
+
+  /// Ecrire une note interne.
+  elevesNoter('eleves.noter'),
+
+  /// Accorder ou terminer une pause.
+  elevesPause('eleves.pause'),
+
+  /// Suspendre par decision de la direction.
+  elevesSuspendre('eleves.suspendre'),
+
+  /// Radier, reinscrire.
+  elevesRadier('eleves.radier'),
+
+  /// Changer le titulaire d'une famille.
+  elevesChangerTitulaire('eleves.changer_titulaire'),
+
+  /// Voir les classes, leurs places, les classes et enseignants conseilles.
   classesVoir('classes.voir'),
 
-  /// Placer, retirer d'une classe.
+  /// Placer un eleve, en placer plusieurs, le retirer d'une classe.
   classesPlacer('classes.placer'),
 
-  /// Transferer un eleve.
+  /// Transferer un eleve vers une classe parallele.
   classesTransferer('classes.transferer'),
 
-  /// Creer, clore, fusionner une classe.
+  /// Creer, clore, fusionner une classe, changer d'enseignant ou de creneau.
   classesGerer('classes.gerer'),
 
-  /// Voir les collaborateurs.
+  /// Organiser une classe d'evaluation.
+  evaluationOrganiser('evaluation.organiser'),
+
+  /// Evaluer un eleve.
+  evaluationEvaluer('evaluation.evaluer'),
+
+  /// Rendre un resultat visible de la famille.
+  evaluationPublier('evaluation.publier'),
+
+  /// Voir ce que doit un eleve, une famille.
+  argentVoir('argent.voir'),
+
+  /// Consigner un paiement recu.
+  argentEncaisser('argent.encaisser'),
+
+  /// Decider un remboursement.
+  argentRembourser('argent.rembourser'),
+
+  /// Accorder une bourse, un tarif particulier.
+  argentTarifs('argent.tarifs'),
+
+  /// Annuler une facture, regler une dette.
+  argentAnnulerFacture('argent.annuler_facture'),
+
+  /// Ecrire a une famille au nom de l'equipe.
+  messagesEcrireFamilles('messages.ecrire_familles'),
+
+  /// Publier une annonce.
+  messagesAnnoncer('messages.annoncer'),
+
+  /// Voir les messages ou un contact a ete masque.
+  messagesSignalementsContact('messages.signalements_contact'),
+
+  /// Lire un fil enseignant-famille sur litige (lecture tracee).
+  messagesLireLitige('messages.lire_litige'),
+
+  /// Voir les collaborateurs et leurs capacites.
   equipeVoir('equipe.voir'),
 
-  /// Inviter un collaborateur.
+  /// Inviter un collaborateur, revoquer une invitation.
   equipeInviter('equipe.inviter'),
 
   /// Donner et retirer une capacite.
   equipeCapacites('equipe.capacites'),
 
-  /// Attribuer un dossier.
+  /// Attribuer le dossier d'une famille a un collaborateur.
   equipeAttribuerDossiers('equipe.attribuer_dossiers'),
 
-  /// Prendre un dossier libre.
+  /// Se declarer responsable d'un dossier libre.
   equipePrendreDossier('equipe.prendre_dossier'),
 
-  /// Regler les alertes.
+  /// Regler qui recoit quelle alerte.
   equipeNotifications('equipe.notifications'),
 
-  /// Messages masques.
-  messagesSignalementsContact('messages.signalements_contact'),
-
-  /// Corriger les comptes.
+  /// Corriger un compte (K1 a K5).
   comptesCorriger('comptes.corriger'),
 
-  /// Activer les classes mixtes.
-  reglagesMixiteEnfants('reglages.mixite_enfants');
+  /// Fusionner deux comptes.
+  comptesFusionner('comptes.fusionner'),
+
+  /// Supprimer des comptes.
+  comptesSupprimer('comptes.supprimer'),
+
+  /// Importer des inscrits.
+  comptesImporter('comptes.importer'),
+
+  /// Activer les classes mixtes pour les enfants.
+  reglagesMixiteEnfants('reglages.mixite_enfants'),
+
+  /// Les autres reglages.
+  reglagesGeneraux('reglages.generaux');
 
   const CapaciteDirection(this.code);
 
-  /// Le code du catalogue.
+  /// Le code du catalogue serveur (`eleves.voir`).
   final String code;
 }
 
-/// Les capacites de la personne connectee.
+/// Ce que la personne connectee peut faire.
+@immutable
 class CapacitesDirection {
-  /// Cree les capacites.
+  /// Cree un ensemble de capacites.
   const CapacitesDirection({
     this.superAdministrateur = false,
     this.codes = const <String>{},
   });
 
-  /// Toutes les capacites (super administrateur, ou faux de test).
-  const CapacitesDirection.toutes() : this(superAdministrateur: true);
+  /// Aucune capacite : la valeur sure tant que rien n'est lu.
+  static const CapacitesDirection aucune = CapacitesDirection();
 
-  /// Aucune capacite.
-  const CapacitesDirection.aucune() : this();
-
-  /// Lit la reponse de `mes_capacites()`.
+  /// Lit la reponse de `mes_capacites()`. Une reponse illisible vaut aucune
+  /// capacite, jamais toutes.
   factory CapacitesDirection.depuisJson(Object? json) {
-    if (json is! Map) return const CapacitesDirection.aucune();
+    if (json is! Map) {
+      return aucune;
+    }
+    final Object? liste = json['capacites'];
     return CapacitesDirection(
       superAdministrateur: json['superAdministrateur'] == true,
-      codes: <String>{
-        if (json['capacites'] is List)
-          for (final Object? c in json['capacites'] as List<dynamic>)
+      codes: Set<String>.unmodifiable(<String>{
+        if (liste is List)
+          for (final Object? c in liste)
             if (c is String) c,
-      },
+      }),
     );
   }
 
-  /// Vrai pour tout compte `admin` valide.
+  /// Vrai pour un compte `admin` : toutes les capacites, toujours.
   final bool superAdministrateur;
 
-  /// Les codes accordes (un super administrateur les a tous).
+  /// Les codes que le serveur a rendus.
   final Set<String> codes;
 
-  /// Vrai si la personne a la capacite.
+  /// Vrai si la personne a cette capacite.
   bool a(CapaciteDirection c) => superAdministrateur || codes.contains(c.code);
 
-  /// Vrai si la personne a au moins une des capacites.
+  /// Vrai si la personne a au moins une de ces capacites.
   bool aUneDe(Iterable<CapaciteDirection> cs) => cs.any(a);
 
-  /// Vrai si la personne n'a aucune capacite de la direction.
+  /// Vrai si la personne n'a aucune capacite (ni super administrateur).
   bool get vide => !superAdministrateur && codes.isEmpty;
 }
 
-/// La lecture des capacites.
+/// La lecture des capacites : `public.mes_capacites()`.
 abstract interface class PortCapacitesDirection {
   /// Lit les capacites de la personne connectee.
   Future<CapacitesDirection> lire();
 }
 
-/// Le port employe par l'application.
-final Provider<PortCapacitesDirection> portCapacitesDirectionProvider =
-    Provider<PortCapacitesDirection>(
-      (Ref ref) => CapacitesDirectionSupabase(Supabase.instance.client),
-    );
+/// Le port par defaut : aucune capacite. `main.dart` le remplace par
+/// l'adaptateur Supabase ; sans surcharge, rien n'est ouvert.
+class _SansCapacites implements PortCapacitesDirection {
+  const _SansCapacites();
 
-/// Les capacites, relues a chaque reprise de session (le provider est
-/// invalide par la notification `capacites_changees`).
-///
-/// **Repli, dit** : tant que `mes_capacites()` n'est pas installee en base
-/// (migration du socle), un compte `admin` valide est le super administrateur
-/// (CONTRAT-V1 §2.1 : « tout compte de role `admin` ») et garde ses domaines.
-/// Ce repli ne donne rien de plus que ce que le serveur laisse faire : la
-/// barriere est la RLS et la garde de chaque fonction. Un autre role sans
-/// reponse n'a aucune capacite.
+  @override
+  Future<CapacitesDirection> lire() async => CapacitesDirection.aucune;
+}
+
+/// Le port des capacites (surcharge a la racine de l'application).
+final Provider<PortCapacitesDirection> portCapacitesDirectionProvider =
+    Provider<PortCapacitesDirection>((Ref ref) => const _SansCapacites());
+
+/// Les capacites de la personne connectee. Relues a chaque changement de
+/// session ; a invalider a la reception de la notification
+/// `capacites_changees`.
 final FutureProvider<CapacitesDirection> capacitesDirectionProvider =
-    FutureProvider<CapacitesDirection>((Ref ref) async {
-      final bool admin = ref.watch(
-        sessionProvider.select((s) => s.role == AppRole.admin),
-      );
-      try {
-        return await ref.watch(portCapacitesDirectionProvider).lire();
-      } on Object {
-        if (admin) return const CapacitesDirection.toutes();
-        rethrow;
-      }
+    FutureProvider<CapacitesDirection>((Ref ref) {
+      ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+      return ref.watch(portCapacitesDirectionProvider).lire();
     });

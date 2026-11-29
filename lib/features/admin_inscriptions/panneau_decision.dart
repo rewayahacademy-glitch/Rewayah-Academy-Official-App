@@ -444,7 +444,8 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
       children: <Widget>[
         if (_l.decision case final decision?) ...<Widget>[
           _texte(
-            d.dossier.decidePar(par: decision.par, le: dateEnMots(decision.le)),
+            d.dossier.decidePar(par: decision.par, le: decision.le == null ? '' : dateEnMots(decision.le!.toLocal()),
+            ),
           ),
           Ecart.vMd,
         ],

@@ -44,7 +44,12 @@ class FauxConseils implements PortConseils {
   Exception? erreurLecture;
 
   PageCurseur<Conseil> get _page =>
-      PageCurseur<Conseil>(lignes: classes, total: classes.length, taille: 20);
+      PageCurseur<Conseil>(
+        lignes: classes,
+        total: classes.length,
+        suivant: null,
+        taille: 20,
+      );
 
   @override
   Future<PageCurseur<Conseil>> classesConseillees({
@@ -64,7 +69,12 @@ class FauxConseils implements PortConseils {
     String? curseur,
     int taille = 20,
   }) async =>
-      const PageCurseur<Conseil>(lignes: <Conseil>[], total: 0, taille: 20);
+      const PageCurseur<Conseil>(
+        lignes: <Conseil>[],
+        total: 0,
+        suivant: null,
+        taille: 20,
+      );
 
   @override
   Future<PageCurseur<Conseil>> profilsSemblables({
@@ -74,5 +84,10 @@ class FauxConseils implements PortConseils {
     String? curseur,
     int taille = 50,
   }) async =>
-      const PageCurseur<Conseil>(lignes: <Conseil>[], total: 0, taille: 50);
+      const PageCurseur<Conseil>(
+        lignes: <Conseil>[],
+        total: 0,
+        suivant: null,
+        taille: 50,
+      );
 }

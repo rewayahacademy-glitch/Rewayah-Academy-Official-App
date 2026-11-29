@@ -17,6 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_effectives.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_arrivees.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
@@ -131,7 +132,7 @@ Future<void> _monter(
           ]),
         ),
         capacitesDirectionProvider.overrideWith(
-          (Ref _) async => const CapacitesDirection.toutes(),
+          (Ref _) async => capacitesToutes,
         ),
       ],
       child: TranslationProvider(

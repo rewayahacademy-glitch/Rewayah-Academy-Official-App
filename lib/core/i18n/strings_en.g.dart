@@ -14094,13 +14094,13 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	// Translations
 	@override String get fait => 'Done.';
 	@override String get deja_fait => 'This was already done: nothing was changed.';
-	@override String get deja_decide => 'Someone else has already decided: [par], on [le].';
+	@override String deja_decide({required Object par, required Object le}) => 'Someone else has already decided: ${par}, on ${le}.';
 	@override String get motif_requis => 'A reason of 3 to 500 characters is required.';
 	@override String get cle_deja_utilisee => 'This action was already used for something else. Reopen the page and start again.';
 	@override String get introuvable => 'This item no longer exists or is not the right kind.';
 	@override String get etat_incompatible => 'This action does not apply in the current state. Reopen the page to see it.';
 	@override String get parametre_invalide => 'A value is not accepted. Check what you entered.';
-	@override String get fait_partiel => 'The request is accepted. Placed: [places]. Refused: [refuses]. The others are waiting for a class.';
+	@override String fait_partiel({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.';
 	@override String get aucun_place => 'Nobody could be placed. Read the reason on each line.';
 	@override String get eleve_non_officiel => 'This student is not on the official roll, or has left.';
 	@override String get classe_fermee => 'This class is closed.';
@@ -14134,7 +14134,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get responsable_invalide => 'This person cannot be responsible for a file.';
 	@override String get double_verification_requise => 'This action requires your account\'s two-step check.';
 	@override String get compte_existant => 'An account already exists for this address.';
-	@override String get autre => 'The server refused this action. Reopen the page to see the state.';
+	@override String get autre => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.';
 }
 
 // Path: ge.barre
@@ -25996,6 +25996,31 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get genre_incompatible => 'The class\'s gender does not fit';
 	@override String get type_incompatible => 'The class\'s audience does not fit';
 	@override String get horaire_impossible => 'Overlaps an already planned session';
+	@override String get horaire_eloigne => 'Schedule far from the request';
+	@override String get horaire_decale_selon_saison => 'The schedule gap changes with the season';
+	@override String get horaire_sans_rapport => 'No schedule in common with the request';
+	@override String get horaire_par_disponibilites => 'Based on the declared availability';
+	@override String get public_different => 'The class\'s audience is different';
+	@override String get genre_classe_a_regler => 'The class\'s gender is to be set';
+	@override String get mixite_enfants_fermee => 'Mixed classes for children are switched off';
+	@override String get tranche_age_trop_eloignee => 'The age group is too far apart';
+	@override String get horaire_de_nuit => 'A night-time slot for this person';
+	@override String get etape_voisine => 'Neighbouring programme step';
+	@override String get etape_eloignee => 'Distant programme step';
+	@override String get niveau_eloigne => 'Distant level';
+	@override String get age_meme_tranche => 'Same age group';
+	@override String get age_tranche_voisine => 'Neighbouring age group';
+	@override String get age_classe_vide => 'The class is empty: age does not count';
+	@override String get age_inconnu => 'The age is unknown';
+	@override String get place_derniere => 'The class\'s last place';
+	@override String get classe_vide => 'Class still empty';
+	@override String get langue_identique => 'Same course language';
+	@override String get langue_inconnue => 'The language is unknown';
+	@override String get enseignant_en_place => 'A teacher is in place';
+	@override String get en_attente_enseignant => 'Class waiting for a teacher';
+	@override String get meme_enseignant_que_la_fratrie => 'The same teacher as the sibling';
+	@override String get enseignant_different_de_la_fratrie => 'A different teacher from the sibling';
+	@override String get fratrie_enseignant_inconnu => 'The sibling\'s teacher is unknown';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -46092,13 +46117,13 @@ extension on TraductionsEn {
 			'whatsapp.absent' => 'No WhatsApp number given.',
 			'ge.codes.fait' => 'Done.',
 			'ge.codes.deja_fait' => 'This was already done: nothing was changed.',
-			'ge.codes.deja_decide' => 'Someone else has already decided: [par], on [le].',
+			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Someone else has already decided: ${par}, on ${le}.',
 			'ge.codes.motif_requis' => 'A reason of 3 to 500 characters is required.',
 			'ge.codes.cle_deja_utilisee' => 'This action was already used for something else. Reopen the page and start again.',
 			'ge.codes.introuvable' => 'This item no longer exists or is not the right kind.',
 			'ge.codes.etat_incompatible' => 'This action does not apply in the current state. Reopen the page to see it.',
 			'ge.codes.parametre_invalide' => 'A value is not accepted. Check what you entered.',
-			'ge.codes.fait_partiel' => 'The request is accepted. Placed: [places]. Refused: [refuses]. The others are waiting for a class.',
+			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.',
 			'ge.codes.aucun_place' => 'Nobody could be placed. Read the reason on each line.',
 			'ge.codes.eleve_non_officiel' => 'This student is not on the official roll, or has left.',
 			'ge.codes.classe_fermee' => 'This class is closed.',
@@ -46132,7 +46157,7 @@ extension on TraductionsEn {
 			'ge.codes.responsable_invalide' => 'This person cannot be responsible for a file.',
 			'ge.codes.double_verification_requise' => 'This action requires your account\'s two-step check.',
 			'ge.codes.compte_existant' => 'An account already exists for this address.',
-			'ge.codes.autre' => 'The server refused this action. Reopen the page to see the state.',
+			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',
@@ -46288,6 +46313,31 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.genre_incompatible' => 'The class\'s gender does not fit',
 			'ge.moteurs.raisons.type_incompatible' => 'The class\'s audience does not fit',
 			'ge.moteurs.raisons.horaire_impossible' => 'Overlaps an already planned session',
+			'ge.moteurs.raisons.horaire_eloigne' => 'Schedule far from the request',
+			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'The schedule gap changes with the season',
+			'ge.moteurs.raisons.horaire_sans_rapport' => 'No schedule in common with the request',
+			'ge.moteurs.raisons.horaire_par_disponibilites' => 'Based on the declared availability',
+			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
+			'ge.moteurs.raisons.genre_classe_a_regler' => 'The class\'s gender is to be set',
+			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Mixed classes for children are switched off',
+			'ge.moteurs.raisons.tranche_age_trop_eloignee' => 'The age group is too far apart',
+			'ge.moteurs.raisons.horaire_de_nuit' => 'A night-time slot for this person',
+			'ge.moteurs.raisons.etape_voisine' => 'Neighbouring programme step',
+			'ge.moteurs.raisons.etape_eloignee' => 'Distant programme step',
+			'ge.moteurs.raisons.niveau_eloigne' => 'Distant level',
+			'ge.moteurs.raisons.age_meme_tranche' => 'Same age group',
+			'ge.moteurs.raisons.age_tranche_voisine' => 'Neighbouring age group',
+			'ge.moteurs.raisons.age_classe_vide' => 'The class is empty: age does not count',
+			'ge.moteurs.raisons.age_inconnu' => 'The age is unknown',
+			'ge.moteurs.raisons.place_derniere' => 'The class\'s last place',
+			'ge.moteurs.raisons.classe_vide' => 'Class still empty',
+			'ge.moteurs.raisons.langue_identique' => 'Same course language',
+			'ge.moteurs.raisons.langue_inconnue' => 'The language is unknown',
+			'ge.moteurs.raisons.enseignant_en_place' => 'A teacher is in place',
+			'ge.moteurs.raisons.en_attente_enseignant' => 'Class waiting for a teacher',
+			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'The same teacher as the sibling',
+			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'A different teacher from the sibling',
+			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'The sibling\'s teacher is unknown',
 			_ => null,
 		};
 	}

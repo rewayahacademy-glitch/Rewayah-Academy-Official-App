@@ -18770,13 +18770,13 @@
     "codes": {
       "fait": "Done.",
       "deja_fait": "This was already done: nothing was changed.",
-      "deja_decide": "Someone else has already decided: [par], on [le].",
+      "deja_decide": "Someone else has already decided: {par}, on {le}.",
       "motif_requis": "A reason of 3 to 500 characters is required.",
       "cle_deja_utilisee": "This action was already used for something else. Reopen the page and start again.",
       "introuvable": "This item no longer exists or is not the right kind.",
       "etat_incompatible": "This action does not apply in the current state. Reopen the page to see it.",
       "parametre_invalide": "A value is not accepted. Check what you entered.",
-      "fait_partiel": "The request is accepted. Placed: [places]. Refused: [refuses]. The others are waiting for a class.",
+      "fait_partiel": "The request is accepted. Placed: {places}. Refused: {refuses}. The others are waiting for a class.",
       "aucun_place": "Nobody could be placed. Read the reason on each line.",
       "eleve_non_officiel": "This student is not on the official roll, or has left.",
       "classe_fermee": "This class is closed.",
@@ -18810,7 +18810,7 @@
       "responsable_invalide": "This person cannot be responsible for a file.",
       "double_verification_requise": "This action requires your account's two-step check.",
       "compte_existant": "An account already exists for this address.",
-      "autre": "The server refused this action. Reopen the page to see the state."
+      "autre": "This version of the app cannot read the server's answer. Reload the page, then check the file before trying again."
     },
     "barre": {
       "aDecider": "To decide",
@@ -18996,7 +18996,32 @@
         "fratrie_meme_classe": "A sibling is already in this class",
         "genre_incompatible": "The class's gender does not fit",
         "type_incompatible": "The class's audience does not fit",
-        "horaire_impossible": "Overlaps an already planned session"
+        "horaire_impossible": "Overlaps an already planned session",
+        "horaire_eloigne": "Schedule far from the request",
+        "horaire_decale_selon_saison": "The schedule gap changes with the season",
+        "horaire_sans_rapport": "No schedule in common with the request",
+        "horaire_par_disponibilites": "Based on the declared availability",
+        "public_different": "The class's audience is different",
+        "genre_classe_a_regler": "The class's gender is to be set",
+        "mixite_enfants_fermee": "Mixed classes for children are switched off",
+        "tranche_age_trop_eloignee": "The age group is too far apart",
+        "horaire_de_nuit": "A night-time slot for this person",
+        "etape_voisine": "Neighbouring programme step",
+        "etape_eloignee": "Distant programme step",
+        "niveau_eloigne": "Distant level",
+        "age_meme_tranche": "Same age group",
+        "age_tranche_voisine": "Neighbouring age group",
+        "age_classe_vide": "The class is empty: age does not count",
+        "age_inconnu": "The age is unknown",
+        "place_derniere": "The class's last place",
+        "classe_vide": "Class still empty",
+        "langue_identique": "Same course language",
+        "langue_inconnue": "The language is unknown",
+        "enseignant_en_place": "A teacher is in place",
+        "en_attente_enseignant": "Class waiting for a teacher",
+        "meme_enseignant_que_la_fratrie": "The same teacher as the sibling",
+        "enseignant_different_de_la_fratrie": "A different teacher from the sibling",
+        "fratrie_enseignant_inconnu": "The sibling's teacher is unknown"
       }
     }
   }

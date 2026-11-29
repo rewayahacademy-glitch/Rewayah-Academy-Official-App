@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
+import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
@@ -207,8 +208,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   @override
   Widget build(BuildContext context) {
     final CapacitesDirection cap =
-        ref.watch(capacitesDirectionProvider).value ??
-        const CapacitesDirection.aucune();
+        ref.watch(capacitesEffectivesProvider).value ??
+        CapacitesDirection.aucune;
     if (_mode != _Mode.liste) {
       return _pageGroupe(cap);
     }

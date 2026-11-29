@@ -11,6 +11,7 @@ import '../router/routes.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/skeleton.dart';
 import 'capacites_direction.dart';
+import 'capacites_effectives.dart';
 
 /// Montre [child] a qui a [capacite], renvoie les autres a `/admin`.
 class GardeCapacite extends ConsumerStatefulWidget {
@@ -41,7 +42,7 @@ class _EtatGardeCapacite extends ConsumerState<GardeCapacite> {
   @override
   Widget build(BuildContext context) {
     final AsyncValue<CapacitesDirection> lecture = ref.watch(
-      capacitesDirectionProvider,
+      capacitesEffectivesProvider,
     );
     if (lecture.hasValue) {
       if (lecture.requireValue.a(widget.capacite)) return widget.child;

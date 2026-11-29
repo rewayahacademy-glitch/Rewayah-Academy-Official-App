@@ -156,7 +156,39 @@ class CibleEleve extends CibleConseil {
   final String? phase;
 }
 
-/// Un conseil.
+/// La bande d'un conseil (`MOTEURS.md` §7.4) : l'ordre est celui du serveur.
+enum BandeConseil {
+  /// Conseillee.
+  conseille('conseille'),
+
+  /// Aussi possible.
+  possible('possible'),
+
+  /// Ne convient pas : le placement est refuse, la raison est montree.
+  neConvientPas('ne_convient_pas');
+
+  const BandeConseil(this.code);
+
+  /// La valeur serveur.
+  final String code;
+
+  /// Lit une bande ; `possible` si elle est inconnue.
+  static BandeConseil depuis(Object? code) {
+    for (final BandeConseil b in BandeConseil.values) {
+      if (b.code == code) return b;
+    }
+    return BandeConseil.possible;
+  }
+}
+
+Map<String, Object?> _objet(Object? v) => v is Map
+    ? <String, Object?>{
+        for (final MapEntry<dynamic, dynamic> e in v.entries)
+          e.key.toString(): e.value,
+      }
+    : const <String, Object?>{};
+
+/// Un conseil : une classe, son rang, son score et ses raisons.
 class Conseil {
   /// Cree le conseil.
   const Conseil({
@@ -165,32 +197,79 @@ class Conseil {
     required this.conforme,
     required this.raisons,
     required this.cible,
+    this.bande,
   });
 
-  /// Lit une ligne.
-  factory Conseil.depuisJson(Map<String, Object?> j) => Conseil(
-    rang: (j['rang'] as num?)?.toInt() ?? 0,
-    score: (j['score'] as num?)?.toInt() ?? 0,
-    conforme: j['conforme'] == true,
-    raisons: <RaisonConseil>[
-      if (j['raisons'] is List)
-        for (final Object? r in j['raisons'] as List<dynamic>)
-          if (r is Map)
-            RaisonConseil.depuisJson(<String, Object?>{
-              for (final MapEntry<dynamic, dynamic> e in r.entries)
-                e.key.toString(): e.value,
-            }),
-    ],
-    cible: CibleConseil.depuisJson(
-      j['cible'] is Map
-          ? <String, Object?>{
-              for (final MapEntry<dynamic, dynamic> e
-                  in (j['cible'] as Map<dynamic, dynamic>).entries)
-                e.key.toString(): e.value,
-            }
-          : const <String, Object?>{},
-    ),
-  );
+  /// Lit une ligne de `classes_conseillees` (`MOTEURS.md` §7, migration
+  /// 20261210152000) : `classe_id`, `libelle`, `numero`, `score` (0 a 1),
+  /// `rang`, `bande`, `classe`, `blocages`, `reserves`, `raisons`.
+  factory Conseil.depuisJson(Map<String, Object?> j) {
+    final Map<String, Object?> classe = _objet(j['classe']);
+    final Object? ens = classe['enseignant'];
+    final Map<String, Object?> e = _objet(ens);
+    final String nomEnseignant = <String>[
+      if (e['prenom'] is String) e['prenom']! as String,
+      if (e['nom'] is String) e['nom']! as String,
+    ].join(' ');
+    List<RaisonConseil> lire(Object? brut, String sensParDefaut) =>
+        <RaisonConseil>[
+          if (brut is List)
+            for (final Object? r in brut)
+              if (r is Map)
+                RaisonConseil(
+                  code: (_objet(r)['code'] as String? ?? '').toLowerCase(),
+                  sens: _objet(r)['sens'] as String? ?? sensParDefaut,
+                  poids: (_objet(r)['poids'] as num?)?.round() ?? 0,
+                  params: _objet(_objet(r)['valeurs']),
+                ),
+        ];
+    final List<RaisonConseil> blocages = lire(j['blocages'], 'bloque');
+    final BandeConseil bande = BandeConseil.depuis(j['bande']);
+    return Conseil(
+      rang: (j['rang'] as num?)?.toInt() ?? 0,
+      score: (((j['score'] as num?) ?? 0) * 100).round().clamp(0, 100),
+      conforme: blocages.isEmpty && bande != BandeConseil.neConvientPas,
+      bande: bande,
+      raisons: <RaisonConseil>[
+        ...blocages.map(
+          (RaisonConseil r) => RaisonConseil(
+            code: r.code,
+            sens: 'bloque',
+            params: r.params,
+          ),
+        ),
+        // Une reserve ne bloque pas, mais elle pese contre.
+        ...lire(j['reserves'], 'moins').map(
+          (RaisonConseil r) => RaisonConseil(
+            code: r.code,
+            sens: 'moins',
+            params: r.params,
+          ),
+        ),
+        ...lire(j['raisons'], 'plus').where(
+          (RaisonConseil r) => r.sens == 'plus' || r.sens == 'moins',
+        ),
+      ],
+      cible: CibleClasse(
+        id: j['classe_id'] as String? ?? '',
+        libelle: j['libelle'] as String? ?? '',
+        numero: (j['numero'] as num?)?.toInt(),
+        places: (classe['places'] as num?)?.toInt() ?? 0,
+        enseignant: nomEnseignant.isNotEmpty
+            ? nomEnseignant
+            : e['titre_public'] as String?,
+        creneaux: <({int jour, int heure})>[
+          if (classe['creneaux'] is List)
+            for (final Object? c in classe['creneaux'] as List<dynamic>)
+              if (c is Map)
+                (
+                  jour: (_objet(c)['jour'] as num?)?.toInt() ?? 0,
+                  heure: (_objet(c)['heure'] as num?)?.toInt() ?? 0,
+                ),
+        ],
+      ),
+    );
+  }
 
   /// Le rang, a partir de 1.
   final int rang;
@@ -198,10 +277,13 @@ class Conseil {
   /// Le score, de 0 a 100.
   final int score;
 
-  /// Vrai quand le placement est permis.
+  /// Vrai quand le placement est permis (aucun blocage).
   final bool conforme;
 
-  /// Les raisons.
+  /// La bande rendue par le serveur.
+  final BandeConseil? bande;
+
+  /// Les raisons : blocages, reserves, puis criteres.
   final List<RaisonConseil> raisons;
 
   /// La cible.

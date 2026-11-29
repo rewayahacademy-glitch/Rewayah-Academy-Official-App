@@ -109,7 +109,7 @@ class ApprenantArrivee {
       eleveId: eleve is String
           ? eleve
           : (eleve is Map ? eleve['id'] as String? : null),
-      phase: PhaseEleve.depuis(
+      phase: PhaseEleve.depuisCode(
         j['phase'] as String? ??
             (eleve is Map ? eleve['phase'] as String? : null),
       ),

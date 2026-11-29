@@ -18758,13 +18758,13 @@
     "codes": {
       "fait": "C'est fait.",
       "deja_fait": "C'était déjà fait : rien n'a été changé.",
-      "deja_decide": "Une autre personne a déjà décidé : [par], le [le].",
+      "deja_decide": "Une autre personne a déjà décidé : {par}, le {le}.",
       "motif_requis": "Un motif de 3 à 500 signes est nécessaire.",
       "cle_deja_utilisee": "Ce geste a déjà servi pour autre chose. Rouvrez la page et recommencez.",
       "introuvable": "Cet élément n'existe plus ou n'est pas du bon type.",
       "etat_incompatible": "Ce geste ne vaut pas dans l'état actuel. Rouvrez la page pour voir l'état.",
       "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.",
-      "fait_partiel": "La demande est acceptée. Placés : [places]. Refusés : [refuses]. Les autres attendent une classe.",
+      "fait_partiel": "La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
       "aucun_place": "Personne n'a pu être placé. Lisez la raison de chaque ligne.",
       "eleve_non_officiel": "Cet élève n'est pas dans l'effectif officiel, ou il est parti.",
       "classe_fermee": "Cette classe est fermée.",
@@ -18798,7 +18798,7 @@
       "responsable_invalide": "Cette personne ne peut pas être responsable d'un dossier.",
       "double_verification_requise": "Ce geste demande la double vérification de votre compte.",
       "compte_existant": "Un compte existe déjà pour cette adresse.",
-      "autre": "Le serveur a refusé ce geste. Rouvrez la page pour voir l'état."
+      "autre": "Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer."
     },
     "barre": {
       "aDecider": "À décider",
@@ -18984,7 +18984,32 @@
         "fratrie_meme_classe": "Un frère ou une sœur est déjà dans cette classe",
         "genre_incompatible": "Le genre de la classe ne convient pas",
         "type_incompatible": "Le public de la classe ne convient pas",
-        "horaire_impossible": "Chevauche une séance déjà prévue"
+        "horaire_impossible": "Chevauche une séance déjà prévue",
+        "horaire_eloigne": "Horaire éloigné de la demande",
+        "horaire_decale_selon_saison": "L'écart d'horaire change avec la saison",
+        "horaire_sans_rapport": "Aucun horaire en commun avec la demande",
+        "horaire_par_disponibilites": "D'après les disponibilités déclarées",
+        "public_different": "Le public de la classe est différent",
+        "genre_classe_a_regler": "Le genre de la classe est à régler",
+        "mixite_enfants_fermee": "Les classes mixtes pour les enfants sont éteintes",
+        "tranche_age_trop_eloignee": "La tranche d'âge est trop éloignée",
+        "horaire_de_nuit": "Horaire de nuit pour cette personne",
+        "etape_voisine": "Étape voisine du programme",
+        "etape_eloignee": "Étape éloignée du programme",
+        "niveau_eloigne": "Niveau éloigné",
+        "age_meme_tranche": "Même tranche d'âge",
+        "age_tranche_voisine": "Tranche d'âge voisine",
+        "age_classe_vide": "La classe est vide : l'âge ne compte pas",
+        "age_inconnu": "L'âge n'est pas connu",
+        "place_derniere": "Dernière place de la classe",
+        "classe_vide": "Classe encore vide",
+        "langue_identique": "Même langue de cours",
+        "langue_inconnue": "La langue n'est pas connue",
+        "enseignant_en_place": "Un enseignant est en place",
+        "en_attente_enseignant": "Classe en attente d'enseignant",
+        "meme_enseignant_que_la_fratrie": "Le même enseignant que le frère ou la sœur",
+        "enseignant_different_de_la_fratrie": "Un autre enseignant que le frère ou la sœur",
+        "fratrie_enseignant_inconnu": "L'enseignant de la fratrie n'est pas connu"
       }
     }
   }
