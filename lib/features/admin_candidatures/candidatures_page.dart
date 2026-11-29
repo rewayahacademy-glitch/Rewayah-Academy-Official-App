@@ -39,6 +39,7 @@ import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/candidature/attentes_recrutement.dart';
 import '../../core/candidature/gestes_candidature.dart';
+import '../../core/candidature/modeles_candidature.dart';
 import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/candidature/modeles_lot_candidatures.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
@@ -71,6 +72,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/entretiens_du_jour.dart';
 import 'adresse_candidatures.dart';
+import 'entretiens_premier.dart';
 import 'feuille_filtres.dart';
 import 'files_candidatures.dart';
 import 'libelles_candidatures.dart';
@@ -155,6 +157,10 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
   /// Le filtre courant : recherche, etape, etat, issue, pause, versement, pays.
   late FiltreCandidatures _filtre;
 
+  /// OF-E0 : vrai, la page montre « Entretiens a faire en premier » a la place
+  /// de la liste (`vue=entretiens` dans l'adresse).
+  bool _vueEntretiens = false;
+
   /// Le tri, fait au serveur.
   late TriCandidatures _tri;
 
@@ -173,6 +179,9 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
   /// La place que veut le titre-selecteur pour se lire entier (« Candidatures »
   /// avec son menu).
   static const double _largeurTitre = 176;
+
+  /// La cle de l'entree « Entretiens en premier » du menu « File ».
+  static const String _cleVueEntretiens = 'entretiens-premier';
 
   late final TextEditingController _recherche;
 
@@ -208,6 +217,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     _filtre = r.filtre;
     _tri = r.tri;
     _page = r.page;
+    _vueEntretiens = widget.requete['vue'] == vueEntretiensPremier;
     _recherche = TextEditingController();
   }
 
@@ -219,6 +229,8 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
   void didUpdateWidget(CandidaturesPage ancien) {
     super.didUpdateWidget(ancien);
     if (mapEquals(ancien.requete, widget.requete)) return;
+    final bool vueLue = widget.requete['vue'] == vueEntretiensPremier;
+    if (vueLue != _vueEntretiens) setState(() => _vueEntretiens = vueLue);
     // Le texte cherche n'est pas dans l'adresse : il reste celui de la page.
     final RequeteCandidatures lue = requeteDepuisAdresse(widget.requete);
     final FiltreCandidatures filtreLu = lue.filtre.avec(
@@ -266,6 +278,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
       ...requeteEnAdresse(
         RequeteCandidatures(filtre: _filtre, tri: _tri, page: _page),
       ),
+      if (_vueEntretiens) 'vue': vueEntretiensPremier,
     };
     if (mapEquals(requete, actuelle.queryParameters)) return;
     unawaited(
@@ -276,6 +289,22 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         ).toString(),
       ),
     );
+  }
+
+  /// OF-E0 : ouvre ou ferme « Entretiens a faire en premier ».
+  void _poserVue({required bool entretiens}) {
+    if (_vueEntretiens == entretiens) return;
+    setState(() => _vueEntretiens = entretiens);
+    _ecrireAdresse();
+  }
+
+  /// OF-E0 : « Voir les N » : la liste complete des candidats qui attendent
+  /// l'entretien, la file qui existe deja.
+  void _voirTousLesEntretiens() {
+    _attenteSaisie?.cancel();
+    setState(() => _vueEntretiens = false);
+    _filtrer(filtreEntretienAPlanifier(_filtre));
+    _ecrireAdresse();
   }
 
   void _chercher(String texte) {
@@ -493,7 +522,10 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
   /// et s'ouvre sur toutes les files avec leurs nombres. Les alertes que le
   /// serveur compte sans savoir les filtrer restent des pastilles d'etat, sous
   /// le menu, seulement quand leur nombre n'est pas zero.
-  Widget _zoneFiles(List<FileCandidatures> files) {
+  Widget _zoneFiles(
+    List<FileCandidatures> files, {
+    required bool avecEntretiens,
+  }) {
     final List<FileCandidatures> choix = <FileCandidatures>[
       for (final FileCandidatures x in files)
         if (x.appliquer != null) x,
@@ -502,10 +534,16 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
       for (final FileCandidatures x in files)
         if (x.appliquer == null) x,
     ];
-    final FileCandidatures? courante = choix
-        .where((FileCandidatures x) => x.estChoisie(_filtre))
-        .firstOrNull;
-    final String texte = courante == null
+    final FileCandidatures? courante = _vueEntretiens
+        ? null
+        : choix
+              .where((FileCandidatures x) => x.estChoisie(_filtre))
+              .firstOrNull;
+    final String libelleEntretiens =
+        t.admin.candidatures.entretiensPremier.menu;
+    final String texte = _vueEntretiens
+        ? libelleEntretiens
+        : courante == null
         ? t.recrutement.file.fileMenu
         : '${courante.libelle} · ${courante.nombre ?? ''}'.trim();
     return Column(
@@ -514,8 +552,13 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         MenuFiltre<String>(
           key: const ValueKey<String>('candidatures-file-menu'),
           libelle: texte,
-          valeur: courante?.cle,
+          valeur: _vueEntretiens ? _cleVueEntretiens : courante?.cle,
           entrees: <EntreeFiltre<String>>[
+            if (avecEntretiens)
+              EntreeFiltre<String>(
+                valeur: _cleVueEntretiens,
+                libelle: libelleEntretiens,
+              ),
             for (final FileCandidatures x in choix)
               EntreeFiltre<String>(
                 valeur: x.cle,
@@ -524,11 +567,19 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
           ],
           onChoix: (String? cle) {
             if (cle == null) return;
+            if (cle == _cleVueEntretiens) {
+              _attenteSaisie?.cancel();
+              _poserVue(entretiens: true);
+              return;
+            }
             final FileCandidatures x = choix.firstWhere(
               (FileCandidatures f) => f.cle == cle,
             );
             _attenteSaisie?.cancel();
+            // Une file de la liste ferme la vue des entretiens.
+            if (_vueEntretiens) setState(() => _vueEntretiens = false);
             _filtrer(x.appliquer!(_filtre));
+            _ecrireAdresse();
           },
         ),
         if (alertes.isNotEmpty) ...<Widget>[
@@ -882,9 +933,10 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
                 ),
               );
               final List<Widget> icones = <Widget>[
-                if (commandes) _boutonRecherche(),
-                if (commandes) _boutonFiltres(() => files, caps),
-                if (commandes) _boutonTri(),
+                if (commandes && !_vueEntretiens) _boutonRecherche(),
+                if (commandes && !_vueEntretiens)
+                  _boutonFiltres(() => files, caps),
+                if (commandes && !_vueEntretiens) _boutonTri(),
               ];
               // Les icones de 48 et le titre entier ne tiennent sur une rangee
               // que si la place suffit (le mot « Candidatures » veut environ
@@ -929,7 +981,7 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
             },
           ),
           Ecart.vSm,
-          if (commandes && _rechercheVisible) ...<Widget>[
+          if (commandes && !_vueEntretiens && _rechercheVisible) ...<Widget>[
             Semantics(
               label: r.recherche,
               child: ChampRecherche(
@@ -1018,34 +1070,56 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
           ],
           if (commandes) ...<Widget>[
             // Rangee 2 : le menu « File ».
-            _zoneFiles(files),
+            _zoneFiles(
+              files,
+              avecEntretiens:
+                  (attentes?.etat(EtatCandidature.entretienAPlanifier).nombre ??
+                      0) >
+                  0,
+            ),
             Ecart.vMd,
-            _ligneNombre(reference, selectionPossible: selectionPossible),
-            Ecart.vMd,
-            if (gestes.enSelection) ...<Widget>[
-              _ligneSelectionTous(reference),
+            if (!_vueEntretiens) ...<Widget>[
+              _ligneNombre(reference, selectionPossible: selectionPossible),
               Ecart.vMd,
+              if (gestes.enSelection) ...<Widget>[
+                _ligneSelectionTous(reference),
+                Ecart.vMd,
+              ],
             ],
           ],
-          BlocAsynchrone<PageCandidatures>(
-            key: const ValueKey<String>('candidatures-bloc'),
-            valeur: valeur,
-            squelette: const Skeleton.liste(lignes: 4),
-            onReessayer: _relire,
-            estVide: (PageCandidatures p) => p.total == 0 && _filtre.estVide,
-            vide: EmptyState(
-              key: const ValueKey<String>('candidatures-vide'),
-              message: r.vide,
-              invitation: r.videDetail,
-              // Rien a faire pour la direction : le constat et la raison,
-              // sans bouton.
-              registre: RegistreVide.subi,
-              icone: AppIcons.dossiers,
+          // OF-E0 : la vue « Entretiens a faire en premier » prend la place de
+          // la liste ; elle se lit sur le serveur, jamais sur le role.
+          if (_vueEntretiens)
+            SectionEntretiensPremier(
+              nombreListe: switch (attentes
+                  ?.etat(EtatCandidature.entretienAPlanifier)
+                  .nombre) {
+                null || 0 => null,
+                final int n => n,
+              },
+              lecteurSuperAdmin: caps.peutLireHorsGenre,
+              voirTous: _voirTousLesEntretiens,
+            )
+          else
+            BlocAsynchrone<PageCandidatures>(
+              key: const ValueKey<String>('candidatures-bloc'),
+              valeur: valeur,
+              squelette: const Skeleton.liste(lignes: 4),
+              onReessayer: _relire,
+              estVide: (PageCandidatures p) => p.total == 0 && _filtre.estVide,
+              vide: EmptyState(
+                key: const ValueKey<String>('candidatures-vide'),
+                message: r.vide,
+                invitation: r.videDetail,
+                // Rien a faire pour la direction : le constat et la raison,
+                // sans bouton.
+                registre: RegistreVide.subi,
+                icone: AppIcons.dossiers,
+              ),
+              erreurVersEtat: (Object erreur, VoidCallback? reessayer) =>
+                  _etatErreur(erreur, reessayer, horsLigne),
+              construire: (PageCandidatures page) => _contenu(page, gestes),
             ),
-            erreurVersEtat: (Object erreur, VoidCallback? reessayer) =>
-                _etatErreur(erreur, reessayer, horsLigne),
-            construire: (PageCandidatures page) => _contenu(page, gestes),
-          ),
         ],
       ),
     );
