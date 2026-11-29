@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T17:20Z",
+  "mis_a_jour": "2026-11-29T17:50Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -288,10 +288,10 @@
       "depend_de": [
         "V1-SOCLE"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
       "pr": 736,
-      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher. | e-mail à une famille ajouté (contacter_famille), textes corrigés (6b891a5f9c). Reste : fusion de main après #738, remesure dans la coque."
+      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher. | e-mail à une famille ajouté (contacter_famille), textes corrigés (6b891a5f9c). Reste : fusion de main après #738, remesure dans la coque. Fusionnée par #736 (le 29/11)."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES-B",
@@ -756,10 +756,10 @@
       "zone": "ecran",
       "modele": "sonnet",
       "depend_de": [],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-eleves-par-famille",
       "pr": 756,
-      "preuve": "Directeur 29/11 (capture) : « pourquoi 3 liens […] on dirait un document PDF […] les cartes une par famille, c'est ça ? »"
+      "preuve": "Directeur 29/11 (capture) : « pourquoi 3 liens […] on dirait un document PDF […] les cartes une par famille, c'est ça ? » Fusionnée d10a1172e7 (CI verte) ; pied de liste au pluriel juste."
     },
     {
       "id": "V1-FACTURE-APRES-VERROU",
@@ -773,8 +773,38 @@
       ],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-facture-apres-verrou",
-      "pr": null,
+      "pr": 759,
       "preuve": "Relecture du 29/11 (vraies fonctions, deux sessions). Migration prévue 20261210198300. Aucune règle d'argent nouvelle."
+    },
+    {
+      "id": "V1-GESTES-SUITE",
+      "vague": 1,
+      "lot": "GESTES-SUITE",
+      "titre": "Essai du directeur 29/11 : bourse équivalente du double fermée par le geste (sinon « bourse à reporter ») ; après un geste qui retire le profil d'élève, retour à la famille (plus d'écran « introuvable ») ; état introuvable du dossier corrigé",
+      "zone": "serveur+ecran",
+      "modele": "opus",
+      "depend_de": [
+        "V1-DOUBLE-VERROUS"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-gestes-suite",
+      "pr": null,
+      "preuve": "Production 29/11 : refus historique_a_fusionner (bourses=1) pour la famille A, bourse identique sur le profil gardé ; K2 fait à 17 h 30 UTC puis écran « Cette fiche est introuvable ». Migration prévue 20261210198400."
+    },
+    {
+      "id": "V1-RECHERCHE-LISTES",
+      "vague": 1,
+      "lot": "RECHERCHE-LISTES",
+      "titre": "Recherche des listes GE : champ qui garde le focus, liste précédente gardée pendant le chargement, envoi 500 ms après la frappe ou à la touche Rechercher ; « Sans classe » en double sur téléphone",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-ELEVES-PAR-FAMILLE"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-recherche-listes",
+      "pr": null,
+      "preuve": "Vidéo du directeur 29/11 : la page entière se recharge à chaque lettre, le clavier se ferme, un toucher tombe sur un autre élève."
     }
   ]
 }

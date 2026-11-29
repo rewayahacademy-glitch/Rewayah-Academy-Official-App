@@ -267,3 +267,7 @@ Sept titulaires ont un profil d'élève (cinq avec des enfants, deux dans une cl
   sinon le geste est refusé (une vraie dette ne disparaît jamais). Le double est toujours un profil de rôle élève, jamais
   un compte de la direction, un tuteur ou l'auteur du geste ; un paiement en cours sur lui bloque le geste. La remise
   de fratrie n'est pas recalculée : l'aperçu le dit.
+  **Précisé le 29/11 à 17 h 45 UTC (essai du directeur, famille au profil enfant en double) :** une bourse active du
+  double ne bloque pas le geste si le profil gardé porte une bourse active de même nature, couvrant au moins les mêmes
+  mois, d'un taux au moins égal (ou du même montant) ; le geste ferme alors la bourse du double, l'inverse la rouvre.
+  Sinon, refus « bourse à reporter » : la direction reporte d'abord la bourse sur le profil gardé.
