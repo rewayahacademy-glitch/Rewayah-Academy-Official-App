@@ -158,7 +158,8 @@ function fin(plan, parent) {
   const c = plan.fin_video || {};
   const s = el('div', 'fin-serie', parent);
   el('div', 'de', s, c.sur ?? 'Une série de Rewayah Academy');
-  el('div', 'bande', s, M.serie);
+  const bandeSerie = el('div', 'bande', s, M.serie);
+  bandeSerie.style.fontSize = Math.min(104, Math.floor(860 / (String(M.serie).length * 0.56))) + 'px'; // un nom de série long ne touche jamais les bords (marge de 90 px au moins)
   if (c.appel) el('div', 'appel', s, c.appel);
   cible('serie', s);
   const logo = balise(parent, 'fin-logo'); cible('logo', logo); logo.src = '/marque/blanc/logo-vertical.svg'; // le logo ne bouge jamais : il apparaît avec le plan

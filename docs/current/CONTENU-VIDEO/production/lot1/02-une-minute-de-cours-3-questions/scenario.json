@@ -22,7 +22,13 @@
       "id": "02",
       "texte": "Trois questions à poser à un enseignant de Coran.",
       "en": "Three questions to ask | any Quran teacher.",
-      "ar": "ثلاثة أسئلةٍ تطرحها على معلّم القرآن."
+      "ar": [
+        "ثلاثة أسئلةٍ تطرحها",
+        {
+          "texte": "على معلّم القرآن.",
+          "quand": "02+1.4"
+        }
+      ]
     },
     {
       "id": "03",
@@ -53,13 +59,30 @@
       "id": "06",
       "texte": "Deuxième : puis-je faire un cours d'essai ?",
       "en": "Question two: | can we try one lesson first?",
-      "ar": "السؤال الثاني: هل يمكن حضور درسٍ تجريبي؟"
+      "ar": [
+        "السؤال الثاني:",
+        {
+          "texte": "هل يمكن حضور درسٍ تجريبي؟",
+          "quand": "06+1.3"
+        }
+      ]
     },
     {
       "id": "07",
       "texte": "Troisième : puis-je assister au cours, ou suivre les progrès ?",
       "en": "Question three: | can I sit in, or follow the progress?",
-      "ar": "السؤال الثالث: هل يمكنني حضور الدرس أو متابعة التقدّم؟"
+      "ar": [
+        "السؤال الثالث:",
+        {
+          "texte": "هل يمكنني حضور الدرس",
+          "quand": "07+1.2"
+        },
+        {
+          "texte": "أو متابعة التقدّم؟",
+          "quand": "07+2.3"
+        }
+      ],
+      "prononce": "Troisième : puis-je assister au cours, ou suivre ses progrès ?"
     },
     {
       "id": "08",
@@ -71,7 +94,8 @@
           "texte": "بل حُسنُ اختيار.",
           "quand": "08+2.2"
         }
-      ]
+      ],
+      "prononce": "Poser ces questions, ce n'est pas impoli. C'est bien choisir."
     }
   ],
   "plans": [
@@ -158,20 +182,20 @@
         {
           "type": "foule",
           "x": 0,
-          "y": 700,
+          "y": 840,
           "n": 6,
           "l": 1000,
-          "h": 120
+          "h": 200
         },
         {
           "type": "lanterne",
-          "x": 140,
+          "x": 640,
           "y": 190,
           "l": 70
         },
         {
           "type": "lanterne",
-          "x": 940,
+          "x": 960,
           "y": 190,
           "l": 70
         }
@@ -294,7 +318,7 @@
       }
     },
     {
-      "decor": "visuel",
+      "decor": "praxis",
       "repliques": [
         "07"
       ],
@@ -304,14 +328,14 @@
         },
         {
           "type": "feuillets",
-          "n": 3,
+          "n": 4,
           "zone": [
-            620,
-            560,
+            80,
+            520,
             1000,
-            1000
+            820
           ],
-          "echelle": 0.45
+          "echelle": 0.6
         },
         {
           "type": "nuages",
@@ -407,7 +431,7 @@
       },
       "directeur": {
         "de": 33.5,
-        "a": 37.7
+        "a": 38.2
       },
       "titre": {
         "fin": "Poser ces questions,",

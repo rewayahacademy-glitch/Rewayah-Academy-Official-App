@@ -16,7 +16,8 @@
       "id": "01",
       "texte": "Pas d'arabe chez vous ?",
       "en": "No Arabic at home?",
-      "ar": "العربيةُ غائبةٌ عن بيتكم؟"
+      "ar": "العربيةُ غائبةٌ عن بيتكم؟",
+      "prononce": "Pas d'arabe chez vous ?"
     },
     {
       "id": "02",
@@ -49,8 +50,16 @@
       "ar": [
         "الثانية: دعوه يلتقي بالعربية الحيّة،",
         {
-          "texte": "في أسرٍ أخرى، وبين الأقارب، وفي مكالمة فيديو.",
-          "quand": "04+2.2"
+          "texte": "في أسرٍ أخرى،",
+          "quand": "04+3.3"
+        },
+        {
+          "texte": "وبين الأقارب،",
+          "quand": "04+4.3"
+        },
+        {
+          "texte": "وفي مكالمة فيديو.",
+          "quand": "04+5.1"
         }
       ]
     },
@@ -68,7 +77,8 @@
           "texte": "ينفر من اللغة.",
           "quand": "05+4.5"
         }
-      ]
+      ],
+      "prononce": "Trois, félicitez ce qu'il sait dire. Un enfant critiqué ou moqué finit par éviter la langue."
     },
     {
       "id": "06",
@@ -77,12 +87,16 @@
       "ar": [
         "يقول المختصّون في اللغات:",
         {
-          "texte": "كلما سمعها الطفل واستعملها أكثر،",
-          "quand": "06+1.5"
+          "texte": "كلما سمعها الطفل",
+          "quand": "06+2.0"
+        },
+        {
+          "texte": "واستعملها أكثر،",
+          "quand": "06+3.3"
         },
         {
           "texte": "ازداد تقدّمه فيها.",
-          "quand": "06+3.5"
+          "quand": "06+4.4"
         }
       ]
     }
@@ -149,7 +163,7 @@
       },
       "directeur": {
         "de": 2.4,
-        "a": 8.3
+        "a": 10.1
       },
       "titre": {
         "fin": "Arabe à la maison :",
@@ -158,7 +172,7 @@
       }
     },
     {
-      "decor": "visuel",
+      "decor": "praxis",
       "repliques": [
         "03"
       ],
@@ -168,14 +182,21 @@
         },
         {
           "type": "feuillets",
-          "n": 4,
+          "n": 5,
           "zone": [
-            560,
-            560,
-            1000,
-            1050
+            60,
+            520,
+            1020,
+            860
           ],
-          "echelle": 0.5
+          "echelle": 0.6
+        },
+        {
+          "type": "nuages",
+          "y": 540,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
         }
       ],
       "praxis": {
@@ -224,16 +245,27 @@
         {
           "type": "ondes",
           "x": 800,
-          "y": 700,
-          "r": 300
+          "y": 640,
+          "r": 340
         },
         {
           "type": "foule",
-          "x": 520,
-          "y": 1000,
+          "x": 430,
+          "y": 1060,
           "n": 4,
-          "l": 460,
-          "h": 110
+          "l": 560,
+          "h": 190
+        },
+        {
+          "type": "passant",
+          "x": 160,
+          "y": 1060,
+          "h": 210,
+          "sens": 1,
+          "vitesse": 45,
+          "de": 120,
+          "a": 380,
+          "porte": "panier"
         }
       ],
       "praxis": {
@@ -331,7 +363,7 @@
       }
     },
     {
-      "decor": "visuel",
+      "decor": "praxis",
       "repliques": [
         "06"
       ],
@@ -340,15 +372,20 @@
           "type": "lueurs"
         },
         {
-          "type": "feuillets",
+          "type": "oiseaux",
           "n": 3,
+          "y": 560,
+          "vitesse": 55
+        },
+        {
+          "type": "feuilles",
+          "n": 6,
           "zone": [
-            620,
-            980,
-            1000,
-            1250
-          ],
-          "echelle": 0.4
+            60,
+            640,
+            1020,
+            1000
+          ]
         },
         {
           "type": "nuages",
@@ -386,7 +423,7 @@
           "texte": "Plus l'enfant *entend* et *emploie* sa langue, plus il progresse.",
           "source": "ACTFL, guide pour les parents",
           "quand": "06+0.4",
-          "position": "bas"
+          "position": "haut"
         }
       ]
     },

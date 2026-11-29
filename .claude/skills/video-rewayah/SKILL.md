@@ -27,10 +27,7 @@ IA, les sons, les titres et expressions en arabe glissés de temps en temps. Et 
 | **Chaque langue s'écrit de zéro, jamais traduite** : français parlé, anglais, arabe surtout. Aucune relecture du directeur n'est prévue : le texte est livré juste. | « pas de relecture, et on ne traduit pas ; on écrit chaque langue de zéro pour que ça sonne natif » |
 | **Aucune vidéo sans générique des sources** sur le dernier écran, « comme sur les films » : nom complet de l'académie, logo, réseaux, sources par type. Chaque fait, verset ou hadith cité y figure. | « comme sur les films » |
 
-**Proposé par ce gabarit, pas encore vu par le directeur** (à présenter comme des propositions) : les
-actions de Praxis marquées NOUVEAU au §5 bis (doigt orienté, « fier », bras ouverts, pirouette, mains
-qui accompagnent la parole) ; le dessin de chaque figurant ; l'avancée lente de la caméra ; la ligne du
-sol remontée à y 1344 pour loger deux lignes de sous-titres ; la mise en page du dernier écran.
+**Validé par le directeur le 29/11/2026** : les actions de Praxis `fier`, `bras_ouverts`, `pirouette` et `pointer` (§5 bis), avec les mains qui accompagnent la parole. **Encore une proposition, pas vue par le directeur** : le dessin de chaque figurant ; l'avancée lente de la caméra ; la ligne du sol remontée à y 1344 pour loger deux lignes de sous-titres ; la mise en page du dernier écran.
 
 ## 1. Le choix technique
 
@@ -141,7 +138,7 @@ Exemple complet et rendu : `exemples/pilote-hier-al-khwarizmi.json`.
 | `sources` | **Obligatoire.** La liste qui alimente le générique du dernier écran (§6 bis) : `type`, `titre`, puis `auteur` ou `recueil`, `reference` (précise : numéro du hadith, sourate et verset, page, date de consultation), `url` facultative, `ar: true` si le titre est en arabe. |
 | `mention_ia` | Texte de la mention permanente. Défaut : « Praxis · voix générée par IA ». On ne la retire pas. |
 | `voix` | Facultatif : `{ "voix", "modele", "consigne", "silence_max" }`. Défaut : coral, gpt-4o-mini-tts, la consigne validée, 0,40 s. |
-| `son` | Facultatif, tout a une valeur par défaut : `{ "voix_lufs": -14, "ambiance": "ambiance", "ambiance_lufs": -36, "effets_db": -27, "duck_db": -10, "duck_attaque_ms": 80, "duck_relache_ms": 400, "duck_garde_ms": 250, "duck_seuil_db": -45, "effets_duck_db": (= duck_db), "effets_sous_voix_db": 12, "crete_dbtp": -1 }`. `"ambiance": ""` la retire. Un **plan** peut avoir sa propre ambiance : `"ambiance": "ambiance_bagdad"` (fondu enchaîné de 1,2 s d'une ambiance à l'autre ; `""` = silence sur ce plan). Voir §10. |
+| `son` | Facultatif, tout a une valeur par défaut : `{ "voix_lufs": -14, "ambiance": "ambiance", "ambiance_lufs": -36, "effets_db": 12, "duck_db": -10, "duck_attaque_ms": 80, "duck_relache_ms": 400, "duck_garde_ms": 250, "duck_seuil_db": -45, "effets_duck_db": (= duck_db), "effets_sous_voix_db": 12, "crete_dbtp": -1 }`. `"ambiance": ""` la retire. Un **plan** peut avoir sa propre ambiance : `"ambiance": "ambiance_bagdad"` (fondu enchaîné de 1,2 s d'une ambiance à l'autre ; `""` = silence sur ce plan). Voir §10. |
 
 **Une réplique.** `id` (deux chiffres, c'est aussi le nom du fichier de voix) ; `texte` (français,
 affiché dans le SRT) ; `en` (anglais, mot à mot à l'écran ; `|` force une coupure de ligne : `"From a Muslim scholar | in
@@ -154,7 +151,7 @@ se lit mal), `silence_max` (silence interne le plus long, en secondes), `avant` 
 
 | Clé | Rôle |
 | :--- | :--- |
-| `decor` | `duo` (Praxis à gauche, directeur à droite), `praxis` (Praxis seul, grand), `visuel` (un visuel, Praxis petit en bas à gauche), `fin` (carte de fin). |
+| `decor` | `duo` (Praxis à gauche, directeur à droite), `praxis` (Praxis seul, grand), `visuel` (un visuel, Praxis petit en bas à gauche), `fin` (carte de fin). **`visuel` sans clé `visuel`** (seulement un titre, une carte, un décor de `fond`) laisse tout le milieu de l'image vide : choisir alors `praxis` (grand, avec la carte en `haut` ou `haut: 470` et des `feuillets`, `feuilles`, `symboles` autour), ou garnir le `fond` de figurants de grande taille (`foule` `h` 190, `passant` `h` 210, `ondes` `r` 340). Vu sur les aperçus du lot 1. |
 | `repliques` | Les `id` dites pendant ce plan, dans l'ordre. Une réplique n'appartient qu'à un plan. |
 | `duree_min` | Durée minimale en secondes (plan sans réplique, ou pour laisser respirer). |
 | `coupe_a` | Coupe le plan au milieu d'une réplique : `"05+3.2"`. Le plan suivant commence là pendant que la voix continue. |
@@ -207,7 +204,7 @@ que poser l'image de l'instant.
 | `sauter` | `force` (150 petit rebond, 320 saut de joie) | Saut avec écrasement à la retombée. |
 | `sursaut` | | Petit saut de surprise, la toque se soulève. |
 | `geste` | `geste`, `duree` | Un geste de la bibliothèque de référence (liste ci-dessous). |
-| `pointer` | `cible` (ou `x`, `y`), `main` (`auto`, `gauche`, `droite`), `duree` (1,6), `regard: false` | **NOUVEAU.** Il tend la main et le doigt vers la cible, et la regarde. Construit avec les mains et le doigt de référence. |
+| `pointer` | `cible` (ou `x`, `y` ; **jamais `camera`**, réservée à `regarder`), `main` (`auto`, `gauche`, `droite`), `duree` (1,6), `regard: false` | **NOUVEAU.** Il tend la main et le doigt vers la cible, et la regarde. Construit avec les mains et le doigt de référence. |
 | `regarder` | `cible` (ou `x`, `y`), ou `"cible": "camera"`, `duree` | Ses pupilles et sa tête suivent la cible. |
 | `expression` | `expression`, `duree`, ou `"tenir": true` | `neutre`, `sourire` (son repos), `joie`, `etonne`, `reflexion`, `desole`, `attente`, `paisible`, `gene`, `concentre`, `baille`. |
 | `fier` | `duree` | **NOUVEAU.** Mains sur les hanches, il se grandit, yeux fermés de contentement. Pour un petit gag, jamais sur un sujet grave. |
@@ -248,7 +245,7 @@ Elles sont marquées « vie » dans `chronologie.txt`. `"vie": false` les retire
 blanc, violet, encre, halo continu. `rendre_praxis.sh` copie le code de référence et n'y ajoute que quatre prises de
 pilotage (inclinaison tenue, hochement tenu, mains placées, doigt orienté) ; si le code de référence change, le
 script s'arrête au lieu de rendre un Praxis faux. Ajouter une action : un `case` dans
-`flutter_rendu/test/performance_praxis_test.dart`, une ligne dans ce tableau, la mention NOUVEAU, et la montrer au directeur.
+`flutter_rendu/test/performance_praxis_test.dart`, une ligne dans ce tableau, la mention NOUVEAU, et la montrer au directeur avant de l'employer.
 
 ## 6. Les cartes
 
@@ -292,7 +289,7 @@ et le plan s'allonge tout seul (4 s au moins). Le gabarit alerte si le défileme
 | `ville` | `etiquette`, `sous_etiquette`, `nom`, `nom_ar`, `quand_etiquette`, `quand_sous`, `quand_nom`, `figurants` (remplace ceux de la rive), `vie: false` | Une ville ancienne au bord d'un fleuve, vivante : palmiers qui se balancent, oiseaux, nuages, fumées, barques et reflets, marché, passants, chameau, lanternes, parallaxe. Un lieu et une époque, puis un nom. |
 | `chaine_mots` | `etapes: [ { "mot", "ar": true, "note", "quand", "fort": true } ]`, `feuille` (page de manuscrit qui flotte, défaut oui), `pas` | Un mot qui voyage d'une langue ou d'une époque à l'autre. Trois étapes au plus. |
 | `telephone` | `lignes: ["27 + 15 = 42", …]`, `mot`, `sous_mot`, `quand_mot` | Un téléphone qui flotte et calcule, puis montre un mot. Vérifier chaque calcul. Lui donner un `fond` avec `ondes` et `symboles`. |
-| `chiffre` | `valeur`, `unite`, `legende`, `decimales`, `quand` | Un grand chiffre qui monte (série « Les chiffres »). Sa source va au générique. |
+| `chiffre` | `valeur`, `unite`, `legende`, `decimales`, `quand`, `quand_legende`, `suspense` | Un grand chiffre qui monte (série « Les chiffres »). Sa source va au générique. Le plan n'est jamais vide avant le chiffre : la légende arrive dès le début du plan (`quand_legende`) et un « ? » pâle tient la place du chiffre (`suspense: false` le retire) ; `quand` = l'instant où la voix dit le chiffre. Un mot composé de la légende ne se coupe pas en fin de ligne. |
 
 Ajouter un visuel : une fonction dans `gabarit/page/visuels.js` (elle reçoit la zone de 1080 de large, de y 300
 au sol, les réglages, le plan, les outils, et rend la fonction de mise à jour), une ligne dans ce tableau. Il
@@ -340,7 +337,7 @@ lesquelles ils passent et repassent). `x` est la place **au début du plan**.
 | `ondes` | `r`, `n` | Cercles qui partent d'un point (téléphone, appel, notification). |
 | `feuillets` | `n`, `zone`, `echelle` | Pages de manuscrit qui flottent (des lignes, aucun texte). |
 
-Choisir les figurants du **lieu** du plan : une ville ancienne (`ville`), une rue d'aujourd'hui (`voiture`,
+Ne rien suspendre ni poser sous y 300 à gauche (la mention IA est à y 265) : une lanterne à x 140, y 190 la recouvre. Choisir les figurants du **lieu** du plan : une ville ancienne (`ville`), une rue d'aujourd'hui (`voiture`,
 `passant`, `feuilles`), un écran (`ondes`, `symboles`), une salle (`foule`, `lanterne`). Trois à six figurants
 suffisent ; ils restent derrière le sujet et ne passent pas sous un texte. Ajouter un figurant : une fonction dans
 `decors.js` (un groupe SVG, ses réglages, elle rend `(T) => …`), une ligne dans ce tableau.
@@ -356,6 +353,7 @@ suffisent ; ils restent derrière le sujet et ne passent pas sous un texte. Ajou
      entière**, de droite à gauche, un segment par ligne.
   Le français est la voix : il n'est pas sous-titré à l'écran (fichier `_fr.srt`). La « place en bas » visible
   sous y 1536 n'est pas utilisable : la plateforme la recouvre.
+- Une ligne arabe de plus de 850 px (environ 34 caractères, moins s'il y a des mots longs) sort de la zone sûre : **couper en segments de 15 à 30 caractères, chacun avec son `quand`** (une ligne plus longue se voit déjà coupée au bord de l'image). L'alerte « sous-titre arabe trop large » se traite toujours. Donner un `quand` à chaque segment après le premier.
 - Le gabarit signale une ligne trop large (anglais ou arabe : la couper avec `|` ou en segments), répartit les
   mots sur les passages parlés, et ne laisse aucune ligne finir sur un petit mot orphelin (« a », « the », « of »).
   Trois fichiers sortent : `_fr.srt`, `_en.srt`, `_ar.srt`.
@@ -412,7 +410,9 @@ Prévoir dans le tableau **2 s de plus que le script** pour chaque geste : on co
   - **Ambiance** à -36 LUFS quand elle est seule (`ambiance_lufs`), donc vers 20 dB sous la voix entre les répliques et près de 30 dB sous elle pendant la parole.
     Une ambiance par plan possible (`"ambiance"` sur le plan, §5).
   - **Effets** (souffle, papier) : jamais au-dessus de la voix, **au moins 12 dB en dessous au même instant** (`effets_sous_voix_db`) ;
-    le gabarit les mesure, les baisse au besoin et écrit une alerte.
+    le gabarit les mesure, les baisse au besoin et écrit une alerte. Réglage par défaut `effets_db: 12` (gain sur les fichiers de `sons.sh`), qui
+    donne environ **14 dB sous la voix au pire** : à -27 (valeur du pilote) ils étaient 53 dB sous la voix, donc inaudibles. Les mesures
+    s'écrivent dans `chronologie.txt` dès `--sans-video` : régler `effets_db` là, sans rendre la vidéo.
   - Jamais de coupure sèche : l'ambiance entre en 1,2 s et sort en 1,5 s.
   - `chronologie.txt` donne les mesures (LUFS, crête vraie, écart voix/ambiance pendant la parole et entre les répliques, effets) ;
     les trois pistes séparées restent dans `travail/stem_*.wav` pour les re-mesurer.
@@ -456,6 +456,8 @@ Sur `sortie/chronologie.txt` :
 
 Sur `voix/mots.json` : le texte « entendu » de chaque réplique dit bien les noms propres et les dates.
 
+**Plans vides** : sur un aperçu pris au début de chaque plan `visuel`, le milieu de l'image porte quelque chose (visuel, grand Praxis, figurants de grande taille). Un titre ou une carte qui n'arrive qu'à la fin de la réplique laisse un plan vide pendant 2 s : avancer son `quand` ou changer de décor.
+
 Sur les **bandes** (`--bandes`, les **regarder**) : une marche (les pieds se posent, il ne glisse pas), un geste qui
 pointe (le doigt va vers la cible), un décor (les figurants ont changé de place d'une image à l'autre). Un plan où
 dix images de suite sont identiques est un plan figé : y ajouter une action ou un figurant.
@@ -473,7 +475,7 @@ Sur `sortie/planche_<nom>.jpg` (la **regarder**), et sur des aperçus aux instan
 9. Fichier : H.264, 1080 x 1920, 30 i/s, AAC 48 kHz (`ffprobe`).
 
 Le compte rendu dit en premier ce qui n'a pas été vérifié (l'écoute, toujours ; le mouvement réel, que les bandes
-ne font qu'échantillonner) et ce qui est une proposition (toute action NOUVELLE de Praxis). « Prêt » veut dire « prêt à être regardé et écouté par le directeur », pas « publié ».
+ne font qu'échantillonner) et ce qui reste une proposition (figurants, caméra, mise en page du dernier écran). « Prêt » veut dire « prêt à être regardé et écouté par le directeur », pas « publié ».
 
 ## 12. Ce qu'on ne fait jamais
 

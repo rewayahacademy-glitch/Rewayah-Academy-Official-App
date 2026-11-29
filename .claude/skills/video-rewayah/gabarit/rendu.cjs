@@ -112,6 +112,9 @@ function resoudre(o, t0) {
 }
 for (const p of plans) {
   for (const k of ['titre', 'cartes', 'visuel', 'praxis', 'directeur', 'sons']) if (p[k] !== undefined) p[k] = resoudre(p[k], p.debut);
+  if (p.praxis && p.praxis.actions) for (const a of p.praxis.actions) { // une erreur de piste se voit au calage, pas après trois minutes de rendu
+    if (a.action === 'pointer' && (a.cible === 'camera' || (a.cible === undefined && a.x === undefined))) alerte(`plan ${p.n} : "pointer" ne vise pas la caméra : donner une "cible" du plan (titre, carte, chiffre...) ou "x", "y" (« camera » ne vaut que pour "regarder")`);
+  }
   for (const s of p.sons || []) sons.push({ son: s.son, t: s.quand ?? p.debut, volume: s.volume });
   for (const c of p.cartes || []) if (c.son !== false) sons.push({ son: c.son || 'papier', t: c.quand ?? p.debut });
   if (p.praxis && p.praxis.entree) sons.push({ son: 'souffle', t: p.debut });
@@ -203,7 +206,7 @@ fs.writeFileSync(path.join(sortie, nom + '_ar.srt'), srt(srtAr));
 // Les effets ponctuels restent au moins `effets_sous_voix_db` (12 dB) sous la voix au même instant : sinon le gabarit les
 // baisse et le dit. Crêtes vraies <= `crete_dbtp` (-1 dBTP). Tout est réglable dans "son" du scénario.
 const SON = Object.assign({
-  voix_lufs: -14, ambiance: 'ambiance', ambiance_lufs: -36, effets_db: -27,
+  voix_lufs: -14, ambiance: 'ambiance', ambiance_lufs: -36, effets_db: 12,
   duck_db: -10, duck_attaque_ms: 80, duck_relache_ms: 400, duck_garde_ms: 250, duck_seuil_db: -45,
   effets_duck_db: null, effets_sous_voix_db: 12, crete_dbtp: -1,
 }, sc.son || {});
@@ -361,6 +364,7 @@ for (const p of plans) {
   }
   if (p.directeur) chrono += `  directeur : images de ${p.directeur.de} à ${p.directeur.a} s de la prise\n`;
 }
+if (arg('sans-video', false)) chrono += mesuresSon; // le niveau des effets se règle sans rendre la vidéo
 chrono += `\nAlertes :\n${alertes.length ? alertes.map((a) => ' - ' + a).join('\n') : ' aucune'}\n`;
 fs.writeFileSync(path.join(sortie, 'chronologie.txt'), chrono);
 console.log(chrono);

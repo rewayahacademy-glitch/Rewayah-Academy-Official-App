@@ -1,11 +1,13 @@
 # Fiche de tournage · Lot 1 · quatre vidéos en une séance
 
+**Version du 29/11, recalée sur les voix réelles : remplace la précédente.**
+
 Script proposé le 29/11/2026, **à valider par le directeur avant tournage** (textes, ton, chiffres).
 Vous ne dites rien dans aucune des quatre vidéos : c'est Praxis qui parle. Vous réagissez, simplement.
 
 | | |
 | :--- | :--- |
-| Séance | **environ 45 minutes** (jusqu'à 1 h 15 avec reprises), dont environ **5 minutes de prises** : 4 vidéos, 2 prises chacune, de 39 à 42 secondes la prise |
+| Séance | **environ 45 minutes** (jusqu'à 1 h 15 avec reprises), dont environ **5 minutes de prises** : 4 vidéos, 2 prises chacune, de 31 à 41 secondes la prise (37,5 + 40,5 + 31,1 + 40,6 = 149,7 s, soit 2 min 30 s pour une prise de chaque, 5 min pour deux) |
 | Ordre | 1. Les chiffres, 2. Une minute de cours, 3. Parent 30 secondes, 4. Hier (du plus sérieux au plus léger, puis le plus long à la fin) |
 | Ne rien changer entre deux vidéos | tenue, cadrage, lumière, place du téléphone : on veut pouvoir monter les quatre prises ensemble |
 | Ce qu'on vous demande | des expressions et de petits gestes, à l'heure. Pas de rôle, pas de rire, pas de larmes, pas de mime, pas d'objet |
@@ -31,7 +33,7 @@ Vous ne dites rien dans aucune des quatre vidéos : c'est Praxis qui parle. Vous
 
 ## Vidéo 1 · « Les chiffres » · Les musulmans divorcent-ils plus que les autres ?
 
-Durée de la vidéo : environ 35 s (générique des sources compris). **Prise demandée : une seule prise continue de 38,5 s.**
+Durée de la vidéo : 35,8 s (générique des sources compris). **Prise demandée : une seule prise continue de 37,5 s.**
 
 ### Le script (voix de Praxis, pour savoir à quoi vous réagissez)
 
@@ -52,24 +54,22 @@ Durée de la vidéo : environ 35 s (générique des sources compris). **Prise de
 | De … à … s | Ce que vous faites | Praxis dit à ce moment |
 | :--- | :--- | :--- |
 | 0 à 2 | Face objectif, immobile, visage au repos. | (marge de coupe) |
-| 2 à 4,2 | Face objectif, sourcils levés, yeux bien ouverts : « tiens, bonne question ». | 01 « Vrai ou faux ? » |
-| 4,2 à 7 | Toujours face objectif, la tête à peine penchée sur le côté, l'air de dire « hum ? ». | 02 « On entend… » |
-| 7 à 9,8 | Vous tournez la tête vers Praxis et le regardez, attentif. | fin de 02 |
-| 9,8 à 14,5 | Face objectif, attentif, visage calme. | 03 le chiffre 6 % |
-| 14,5 à 19,5 | Regard Praxis, puis un hochement lent, une seule fois. | 04 le chiffre 11 % |
-| 19,5 à 24,7 | Face objectif ; sourcils légèrement levés, qui retombent doucement. | 05 « plus jeunes, plus célibataires » |
-| 24,7 à 28 | Regard Praxis, sérieux, attentif. | 06 « Les chercheurs… » |
-| 28 à 31,5 | Face objectif, un hochement lent, une seule fois. | 06 « …l'enquête ne le confirme pas » |
-| 31,5 à 34,5 | Regard Praxis, sourire fermé. | 07 « Un chiffre, une source… » |
-| 34,5 à 36,5 | Face objectif, sourire fermé, immobile. | (fin) |
-| 36,5 à 38,5 | Immobile, face objectif. | (marge de coupe) |
+| 2 à 4,4 | Face objectif, sourcils levés, yeux bien ouverts : « tiens, bonne question ». | 01 « Vrai ou faux ? » |
+| 4,4 à 7 | Toujours face objectif, la tête à peine penchée sur le côté, l'air de dire « hum ? ». | 02 « On entend… plus que les autres » |
+| 7 à 8,7 | Vous tournez la tête vers Praxis et le regardez, attentif. | fin de 02 |
+| 8,7 à 24,9 | Face objectif, attentif, visage calme ; un hochement lent possible (réserve, non montée). | 03 le chiffre 6 %, 04 le chiffre 11 %, 05 « plus jeunes » |
+| 24,9 à 28,6 | Regard Praxis, sérieux, attentif. | 06 « Les chercheurs : plus de divorces chez les musulmans ? » |
+| 28,6 à 31 | Face objectif, un hochement lent, une seule fois, vers 29,8 s. | 06 « …leur enquête ne le confirme pas » |
+| 31 à 33,2 | Regard Praxis, sourire fermé. | 07 « Un chiffre, une source. » |
+| 33,2 à 35,2 | Face objectif, sourire fermé, immobile. | 07 « On vérifie avant de répéter. » (fin) |
+| 35,2 à 37,5 | Immobile, face objectif. | (marge de coupe) |
 
 ### Ce que le montage en fera
 
 | Plan | Décor | Vos images |
 | :--- | :--- | :--- |
 | 1 (01, 02) | duo | 2,4 à 8,7 s (surprise, interrogation, regard vers Praxis) |
-| 2 à 4 (03 à 05) | grand chiffre, puis carte | aucune (9,8 à 24,7 s gardées en réserve) |
+| 2 à 4 (03 à 05) | grand chiffre, puis carte | aucune (8,7 à 24,9 s gardées en réserve) |
 | 5 (06, 07) | duo | 24,9 à 35,2 s (regard, hochement, sourire) |
 | 6 | dernier écran | aucune |
 
@@ -77,7 +77,7 @@ Durée de la vidéo : environ 35 s (générique des sources compris). **Prise de
 
 ## Vidéo 2 · « Une minute de cours » · 3 questions à poser à un enseignant de Coran avant le premier cours
 
-Durée de la vidéo : environ 34 s. **Prise demandée : une seule prise continue de 41 s.**
+Durée de la vidéo : 33,7 s. **Prise demandée : une seule prise continue de 40,5 s.**
 
 ### Le script
 
@@ -99,37 +99,34 @@ Durée de la vidéo : environ 34 s. **Prise demandée : une seule prise continue
 | De … à … s | Ce que vous faites | Praxis dit à ce moment |
 | :--- | :--- | :--- |
 | 0 à 2 | Face objectif, immobile, visage au repos. | (marge de coupe) |
-| 2 à 3,8 | Face objectif, sourire fermé, sourcils un peu levés. | 01 « Avant le premier cours… » |
-| 3,8 à 6,2 | Regard Praxis, un hochement lent. | 02 « Trois questions… » |
-| 6,2 à 9,4 | Retour face objectif, sourire fermé. **Entre 6,5 et 8 s : la main ouverte vers Praxis, lentement, puis vous la reposez** (seule fois de la prise). | fin de 02 |
-| 9,4 à 13,5 | Face objectif, attentif, calme. | 03 « …votre formation ? » |
-| 13,5 à 18 | Un hochement lent, une seule fois. | 04 « Une ijaza… » |
-| 18 à 22,3 | Face objectif, sérieux et bienveillant. | 05 « …un parcours qu'on peut vérifier » |
-| 22,3 à 24,5 | Regard Praxis, sourcils légèrement levés. | 06 « …un cours d'essai ? » |
-| 24,5 à 27,2 | Un petit hochement « oui », sourire fermé. | fin de 06 |
-| 27,2 à 30,5 | Face objectif, tête à peine inclinée, attentif. | 07 « …assister au cours… » |
-| 30,5 à 33,3 | Regard Praxis. | 07 « …suivre les progrès ? » |
-| 33,3 à 35,5 | Face objectif, sérieux et bienveillant. | 08 « Poser ces questions… » |
-| 35,5 à 37,5 | Deux hochements lents. | 08 « …ce n'est pas impoli. » |
-| 37,5 à 39 | Sourire fermé. | 08 « C'est bien choisir. » |
-| 39 à 41 | Immobile, face objectif. | (marge de coupe) |
+| 2 à 4,4 | Face objectif, sourire fermé, sourcils un peu levés. | 01 « Avant le premier cours… » |
+| 4,4 à 6,6 | Regard Praxis, un hochement lent. | 02 « Trois questions à poser à un enseignant de Coran. » |
+| 6,6 à 8,3 | Retour face objectif, sourire fermé. **Entre 6,8 et 7,8 s : la main ouverte vers Praxis, lentement, puis vous la reposez** (seule fois de la prise). | fin de 02 |
+| 8,3 à 22,5 | Face objectif, attentif, calme ; un hochement lent possible (réserve, non montée). | 03 « …votre formation ? », 04 « Une idjaza… », 05 « …un parcours » |
+| 22,5 à 23,9 | Regard Praxis, sourcils légèrement levés. | 06 « Deuxième… » |
+| 23,9 à 25,9 | Un petit hochement « oui », sourire fermé. | 06 « …puis-je faire un cours d'essai ? » |
+| 25,9 à 33,5 | Face objectif, tête à peine inclinée, attentif ; regard Praxis possible (réserve, non montée). | 07 « Troisième : puis-je assister au cours, ou suivre les progrès ? » |
+| 33,5 à 35 | Face objectif, sérieux et bienveillant. | 08 « Poser ces questions… » |
+| 35 à 36,6 | Deux hochements lents. | 08 « …ce n'est pas impoli. » |
+| 36,6 à 38,2 | Sourire fermé. | 08 « C'est bien choisir. » |
+| 38,2 à 40,5 | Immobile, face objectif. | (marge de coupe) |
 
 ### Ce que le montage en fera
 
 | Plan | Décor | Vos images |
 | :--- | :--- | :--- |
 | 1 (01, 02) | duo | 2,4 à 8,3 s |
-| 2 (03 à 05) | salle animée, titre et carte | aucune (9,4 à 22,3 s en réserve) |
+| 2 (03 à 05) | salle animée, titre et carte | aucune (8,3 à 22,5 s en réserve) |
 | 3 (06) | duo | 22,5 à 25,9 s |
-| 4 (07) | titre « Question 3 » | aucune (27,2 à 33,3 s en réserve) |
-| 5 (08) | duo | 33,5 à 37,7 s |
+| 4 (07) | grand Praxis, titre « Question 3 » | aucune (25,9 à 33,5 s en réserve) |
+| 5 (08) | duo | 33,5 à 38,2 s |
 | 6 | dernier écran | aucune |
 
 ---
 
 ## Vidéo 3 · « Parent, 30 secondes » · Transmettre l'arabe quand on ne le parle pas à la maison : 3 gestes simples
 
-Durée de la vidéo : environ 34 s. **Prise demandée : une seule prise continue de 39 s.**
+Durée de la vidéo : 37,1 s. **Prise demandée : une seule prise continue de 31,1 s.**
 
 ### Le script
 
@@ -149,33 +146,30 @@ Durée de la vidéo : environ 34 s. **Prise demandée : une seule prise continue
 | De … à … s | Ce que vous faites | Praxis dit à ce moment |
 | :--- | :--- | :--- |
 | 0 à 2 | Face objectif, immobile, visage au repos. | (marge de coupe) |
-| 2 à 3,8 | Face objectif, sourcils levés, l'air de dire « ça me parle ». | 01 « Pas d'arabe chez vous ? » |
-| 3,8 à 6,5 | Regard Praxis, un hochement lent. | 02 « Trois gestes simples… » |
-| 6,5 à 9,4 | Retour face objectif, sourire fermé. | fin de 02 |
-| 9,4 à 15,5 | Face objectif, attentif, calme. | 03 « …de l'arabe dans la maison » et début de 04 |
-| 15,5 à 22 | Regard Praxis, un hochement lent. | 04 « …l'arabe vivant » |
-| 22 à 24,5 | Face objectif, sourire fermé, chaleureux. | 05 « Trois : félicitez… » |
-| 24,5 à 27,5 | Regard Praxis, un hochement lent. | 05 « …ce qu'il sait dire » |
-| 27,5 à 30,4 | Retour face objectif. **La main ouverte vers Praxis, lentement, puis vous la reposez** (seule fois de la prise). Sourire fermé. | 05 « …finit par éviter la langue » |
-| 30,4 à 33 | Face objectif, sérieux et calme. | 06 « Les spécialistes le disent… » |
-| 33 à 37,2 | Un hochement lent, puis sourire fermé, immobile. | 06 « …plus il progresse » |
-| 37,2 à 39,2 | Immobile, face objectif. | (marge de coupe) |
+| 2 à 4,7 | Face objectif, sourcils levés, l'air de dire « ça me parle ». | 01 « Pas d'arabe chez vous ? » |
+| 4,7 à 7,2 | Regard Praxis, un hochement lent. | 02 « Voici trois gestes simples… » |
+| 7,2 à 10,1 | Retour face objectif, sourire fermé. | 02 « …même sans parler arabe. » |
+| 10,1 à 22,2 | Face objectif, attentif, calme ; un hochement lent possible (réserve, non montée). | 03 « Un : de l'arabe dans la maison », 04 « Deux : l'arabe vivant » |
+| 22,2 à 24,6 | Face objectif, sourire fermé, chaleureux. | 05 « Trois : félicitez ce qu'il sait dire. » |
+| 24,6 à 26,8 | Regard Praxis, un hochement lent. | 05 « Un enfant critiqué ou moqué… » |
+| 26,8 à 29,1 | Retour face objectif, sourire fermé. **Entre 27 et 28,5 s : la main ouverte vers Praxis, lentement, puis vous la reposez** (seule fois de la prise). | 05 « …finit par éviter la langue. » |
+| 29,1 à 31,1 | Immobile, face objectif. | 06 (non montée) / marge de coupe |
 
 ### Ce que le montage en fera
 
 | Plan | Décor | Vos images |
 | :--- | :--- | :--- |
-| 1 (01, 02) | duo | 2,4 à 8,3 s |
-| 2, 3 (03, 04) | pages qui flottent, puis un appel | aucune (9,4 à 22 s en réserve) |
+| 1 (01, 02) | duo | 2,4 à 10,1 s |
+| 2, 3 (03, 04) | grand Praxis et pages qui flottent, puis un appel | aucune (10,1 à 22,2 s en réserve) |
 | 4 (05) | duo | 22,2 à 29,1 s |
-| 5 (06) | carte des spécialistes | aucune (30,4 à 37,2 s en réserve) |
+| 5 (06) | grand Praxis et carte des spécialistes | aucune |
 | 6 | dernier écran | aucune |
 
 ---
 
 ## Vidéo 4 · « Hier », épisode 2 · Ibn al-Haytham et la lumière
 
-Durée de la vidéo : environ 38 s. **Prise demandée : une seule prise continue de 42 s.** Vous n'y apparaissez que deux fois, brièvement ; le reste de la prise est gardé en réserve.
+Durée de la vidéo : 43,9 s (générique compris ; plus de 35 s : accord du directeur). **Prise demandée : une seule prise continue de 40,6 s.** Vous n'y apparaissez que deux fois ; le reste de la prise est gardé en réserve.
 
 ### Le script
 
@@ -196,24 +190,21 @@ Durée de la vidéo : environ 38 s. **Prise demandée : une seule prise continue
 | De … à … s | Ce que vous faites | Praxis dit à ce moment |
 | :--- | :--- | :--- |
 | 0 à 2 | Face objectif, immobile, visage au repos. | (marge de coupe) |
-| 2 à 3,5 | Face objectif, sourcils levés, yeux grands ouverts, curieux. | 01 « Comment voit-on ? » |
-| 3,5 à 6 | Votre regard se perd au loin, l'air réfléchi. Bouche fermée. | 02 « Très ancienne croyance… » |
-| 6 à 9,8 | Regard Praxis, la tête à peine inclinée. | fin de 02 |
-| 9,8 à 15 | Face objectif, attentif, curieux. | 03 « Ibn al-Haytham… » |
-| 15 à 22 | Un hochement lent, une seule fois. | 04 « …la chambre noire » |
-| 22 à 28 | Sourcils légèrement levés, puis un léger sourire fermé. | 05 « …Trop simple. » |
-| 28 à 33,4 | Face objectif, calme ; **à 31 s**, regard Praxis. | 05 fin, puis 06 « …Roger Bacon et Kepler » |
-| 33,4 à 36 | Regard Praxis, attentif. | 07 « Quand vous ouvrez les yeux… » |
-| 36 à 38,5 | Face objectif, sourire fermé. | 07 « …il l'avait compris. » |
-| 38,5 à 39,9 | Sourire fermé, immobile. | (fin) |
-| 39,9 à 41,9 | Immobile, face objectif. | (marge de coupe) |
+| 2 à 4 | Face objectif, sourcils levés, yeux grands ouverts, curieux. | 01 « Comment voit-on ? » |
+| 4 à 6,5 | Votre regard se perd au loin, l'air réfléchi. Bouche fermée. | 02 « Très ancienne croyance… » |
+| 6,5 à 9,3 | Regard Praxis, la tête à peine inclinée. | 02 « …l'œil envoie des rayons vers les objets. » |
+| 9,3 à 33,6 | Face objectif, attentif, curieux ; un hochement lent possible (réserve, non montée). | 03 à 06 : Ibn al-Haytham, la chambre noire, la méthode, Bacon et Kepler |
+| 33,6 à 35,2 | Regard Praxis, attentif. | 07 « Quand vous ouvrez les yeux… » |
+| 35,2 à 37 | Face objectif, calme. | 07 « …la lumière entre. » |
+| 37 à 38,6 | Face objectif, sourire fermé. | 07 « Il l'avait compris. » |
+| 38,6 à 40,6 | Immobile, face objectif. | (marge de coupe) |
 
 ### Ce que le montage en fera
 
 | Plan | Décor | Vos images |
 | :--- | :--- | :--- |
-| 1 (01, 02) | duo | 2,3 à 8,6 s |
-| 2 à 5 (03 à 06) | Bassora, chambre noire, cartes | aucune (9,8 à 33,4 s en réserve) |
+| 1 (01, 02) | duo | 2,3 à 9,3 s |
+| 2 à 5 (03 à 06) | Bassora, chambre noire, cartes, grand Praxis | aucune (9,3 à 33,6 s en réserve) |
 | 6 (07) | duo | 33,6 à 38,6 s |
 | 7 | dernier écran | aucune |
 
@@ -221,6 +212,6 @@ Durée de la vidéo : environ 38 s. **Prise demandée : une seule prise continue
 
 ## Pour l'agent qui montera
 
-- Remplir `directeur.de` et `directeur.a` de chaque `scenario.json` d'après **les prises réelles** : les valeurs actuelles sont les secondes prévues par cette fiche, pas un relevé. Relire d'abord la planche de détourage ; vérifier de quel côté il regarde.
-- Les `quand` des répliques sont calés sur une estimation de 2,6 mots par seconde : les relire dans `chronologie.txt` après la voix.
-- Aucune voix ni rendu n'a été produit pour ce lot. Aperçus à regarder en premier : titre de la vidéo 1 (longueur), cartes de la vidéo 4 (plan 4), figurants `foule` de la vidéo 2 et de la vidéo 3.
+- Les fenêtres `directeur` des `scenario.json` (`de`, `a`) sont celles de ce tableau, calées sur les voix réelles du 29/11 ; après la prise, les corriger d'après le relevé réel (planche de détourage ; vérifier de quel côté il regarde).
+- Les `quand` sont calés sur les voix réelles (`chronologie.txt`) ; les relire si une réplique est régénérée.
+- Aperçus du lot : `apercus/` (avec l'image du pilote en bouche-trou).

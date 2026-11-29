@@ -126,18 +126,24 @@ window.VISUELS = {
     };
   },
 
-  // Un grand chiffre qui monte, pour la série « Les chiffres ». { valeur, unite, legende, quand, decimales }
+  // Un grand chiffre qui monte, pour la série « Les chiffres ». { valeur, unite, legende, quand, quand_legende, decimales, suspense }
+  // Avant `quand`, le plan n'est jamais vide : la légende arrive dès `quand_legende` (défaut : début du plan + 0,2 s) et un « ? » pâle
+  // tient la place du chiffre (`suspense: false` le retire). Un mot composé de la légende ne se coupe jamais (États-Unis).
   chiffre(z, v, plan, o) {
     const c = o.el('div', 'chiffre', z); c.style.top = '60px';
-    const n = o.el('span', '', c, '0'); if (v.unite) o.el('small', '', c, v.unite);
-    const l = o.el('div', 'legende', z, v.legende || ''); l.style.top = '400px';
+    const n = o.el('span', '', c, '?'); const u = v.unite ? o.el('small', '', c, v.unite) : null;
+    const l = o.el('div', 'legende', z, ''); l.style.top = '400px';
+    l.innerHTML = String(v.legende || '').replace(/[^\s]+-[^\s]+/g, (m) => `<span style="white-space:nowrap">${m}</span>`);
     o.cible('chiffre', c); o.cible('legende', l);
-    const q = v.quand ?? plan.debut + 0.3;
+    const q = v.quand ?? plan.debut + 0.3, ql = v.quand_legende ?? Math.min(q + 0.7, plan.debut + 0.2);
+    const fantome = v.suspense !== false;
     return (T) => {
       const p = o.douce(o.prog(T, q, 0.9));
-      n.textContent = (v.valeur * p).toFixed(v.decimales ?? 0).replace('.', ',');
-      c.style.opacity = o.prog(T, q, 0.2).toFixed(3);
-      const s = o.douce(o.prog(T, q + 0.7, 0.35));
+      const avant = T < q;
+      n.textContent = avant ? '?' : (v.valeur * p).toFixed(v.decimales ?? 0).replace('.', ',');
+      if (u) u.style.opacity = avant ? '0' : '1';
+      c.style.opacity = avant ? (fantome ? (0.28 * o.prog(T, plan.debut + 0.1, 0.3)).toFixed(3) : '0') : o.prog(T, q, 0.2).toFixed(3);
+      const s = o.douce(o.prog(T, ql, 0.35));
       l.style.opacity = s.toFixed(3); l.style.transform = `translateY(${((1 - s) * 22).toFixed(1)}px)`;
     };
   },

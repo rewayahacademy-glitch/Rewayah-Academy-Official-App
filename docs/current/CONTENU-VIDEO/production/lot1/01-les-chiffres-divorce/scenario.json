@@ -25,8 +25,12 @@
       "ar": [
         "كثيرًا ما نسمع:",
         {
-          "texte": "«المسلمون أكثر طلاقًا من غيرهم».",
+          "texte": "«المسلمون أكثر طلاقًا",
           "quand": "02+1.0"
+        },
+        {
+          "texte": "من غيرهم».",
+          "quand": "02+3.2"
         }
       ]
     },
@@ -38,8 +42,12 @@
       "ar": [
         "في الولايات المتحدة عام 2020،",
         {
-          "texte": "بلغت نسبة المطلَّقين من المسلمين 6%.",
+          "texte": "بلغت نسبة المطلَّقين",
           "quand": "03+2.3"
+        },
+        {
+          "texte": "من المسلمين 6%.",
+          "quand": "03+3.5"
         }
       ]
     },
@@ -55,10 +63,14 @@
       "texte": "Mais les musulmans sont plus jeunes, et plus souvent célibataires.",
       "en": "But Muslims are younger on average, | and more often single.",
       "ar": [
-        "لكنّ المسلمين أصغر سنًّا في المتوسط،",
+        "لكنّ المسلمين أصغر سنًّا",
+        {
+          "texte": "في المتوسط،",
+          "quand": "05+1.6"
+        },
         {
           "texte": "ونسبة من لم يتزوجوا بينهم أعلى.",
-          "quand": "05+2.3"
+          "quand": "05+2.6"
         }
       ]
     },
@@ -305,10 +317,16 @@
             "duree": 1.2
           },
           {
-            "quand": "05+1.9",
+            "quand": "05+1.7",
+            "action": "pointer",
+            "cible": "chiffre",
+            "duree": 1.3
+          },
+          {
+            "quand": "05+3.3",
             "action": "pointer",
             "cible": "carte",
-            "duree": 1.4
+            "duree": 1.2
           },
           {
             "quand": "05+3.4",
@@ -322,11 +340,18 @@
         {
           "type": "fait",
           "sur": "États-Unis, 2020",
-          "texte": "De 18 à 29 ans : *41 %* des musulmans, *21 %* du grand public. Jamais mariés : *35 %*, contre *22 %*.",
-          "quand": "05+1.9",
+          "texte": "Jamais mariés : *35 %*, contre *22 %*.",
+          "quand": "05+3.1",
           "position": "bas"
         }
-      ]
+      ],
+      "visuel": {
+        "type": "chiffre",
+        "valeur": 41,
+        "unite": "%",
+        "legende": "des musulmans américains ont entre 18 et 29 ans, contre 21 % du grand public · États-Unis, 2020",
+        "quand": "05+1.6"
+      }
     },
     {
       "decor": "duo",
