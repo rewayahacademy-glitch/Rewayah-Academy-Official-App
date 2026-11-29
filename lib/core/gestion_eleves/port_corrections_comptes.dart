@@ -54,10 +54,7 @@ enum TypeEleve {
 /// Ce qu'un geste ferait, sans rien ecrire (`apercu_correction`).
 class ApercuCorrection {
   /// Cree.
-  const ApercuCorrection({
-    required this.effets,
-    required this.blocages,
-  });
+  const ApercuCorrection({required this.effets, required this.blocages});
 
   /// Lit la reponse serveur : `{effets: {...}, blocages: [codes]}`. Le
   /// contrat ne fixe pas la forme exacte : tout ce qui n'est pas un code de

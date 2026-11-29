@@ -14,15 +14,17 @@ import '../../../core/gestion_eleves/signalements_eleve.dart';
 
 /// Le dossier d'un eleve (`dossier_eleve`) : phase, signaux, famille, depart,
 /// journal. Nul si l'eleve n'existe pas ; en erreur si la lecture echoue.
-final dossierEleveProvider =
-    FutureProvider.autoDispose.family<DossierEleve?, String>(
-      (Ref ref, String eleveId) => ref.watch(portElevesProvider).dossier(eleveId),
+final dossierEleveProvider = FutureProvider.autoDispose
+    .family<DossierEleve?, String>(
+      (Ref ref, String eleveId) =>
+          ref.watch(portElevesProvider).dossier(eleveId),
     );
 
 /// L'arbre de la famille (`lire_famille`) : les freres et soeurs, la demande.
-final familleDossierProvider =
-    FutureProvider.autoDispose.family<Famille?, String>(
-      (Ref ref, String foyerId) => ref.watch(portFamillesProvider).lire(foyerId),
+final familleDossierProvider = FutureProvider.autoDispose
+    .family<Famille?, String>(
+      (Ref ref, String foyerId) =>
+          ref.watch(portFamillesProvider).lire(foyerId),
     );
 
 /// La premiere page des classes conseillees pour un eleve, dans l'ordre du

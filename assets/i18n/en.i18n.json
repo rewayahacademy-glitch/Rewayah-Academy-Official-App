@@ -18834,7 +18834,7 @@
           "prevu": "Departure planned on {date}"
         },
         "placement": {
-          "titre": "Class",
+          "titre": "Placement",
           "parti": "This student has left: they are no longer placed in a class.",
           "ouvrirClasse": "Open the class",
           "transferer": "Transfer to a parallel class",

@@ -18822,7 +18822,7 @@
           "prevu": "Départ prévu le {date}"
         },
         "placement": {
-          "titre": "Classe",
+          "titre": "Placement",
           "parti": "Cet élève est parti : il n'est plus placé dans une classe.",
           "ouvrirClasse": "Ouvrir la classe",
           "transferer": "Transférer vers une classe parallèle",

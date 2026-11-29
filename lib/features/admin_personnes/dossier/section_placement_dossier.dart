@@ -214,7 +214,8 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
         .value;
     if (dossier == null) return const SizedBox.shrink();
     final CapacitesDirection caps =
-        ref.watch(capacitesDirectionProvider).value ?? CapacitesDirection.aucune;
+        ref.watch(capacitesDirectionProvider).value ??
+        CapacitesDirection.aucune;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle muet = palette.inkMuted.applyTo(
@@ -299,9 +300,8 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
                 children: <Widget>[
                   LienFleche(
                     libelle: k.ouvrirClasse,
-                    onPress: () => context.go(
-                      Routes.adminOperationsGroupePour(classe.id),
-                    ),
+                    onPress: () =>
+                        context.go(Routes.adminOperationsGroupePour(classe.id)),
                   ),
                   if (transfert)
                     LienFleche(
@@ -340,10 +340,7 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     final bool peutPlacer =
         caps.a(CapaciteDirection.classesPlacer) && !sansPhoto;
     final Widget? prerequis = sansPhoto
-        ? BandeauAttention(
-            titre: k.photoTitre,
-            message: k.photoPhrase,
-          )
+        ? BandeauAttention(titre: k.photoTitre, message: k.photoPhrase)
         : null;
     if (lecture.hasError) {
       return <Widget>[
@@ -409,6 +406,7 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
           Ecart.vLg,
           LienFleche(
             key: SectionPlacementDossier.cleBandeNeConvientPas,
+            alignerEnDebut: true,
             libelle:
                 '${k.bandeNeConvientPas}${compteur(nonConvenables.length)}',
             fleche: false,
@@ -486,12 +484,12 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     ];
     final List<RaisonConseil> visibles = ouverte
         ? toutes
-        : <RaisonConseil>[
-            if (!bloquee) ...plus.take(3),
-            ...contre,
-          ];
+        : <RaisonConseil>[if (!bloquee) ...plus.take(3), ...contre];
     final bool reserve = contre.any((RaisonConseil r) => r.sens == 'moins');
-    final String nom = nomClasseDistinct(c.cible.libelle, numero: c.cible.numero);
+    final String nom = nomClasseDistinct(
+      c.cible.libelle,
+      numero: c.cible.numero,
+    );
     return Padding(
       key: SectionPlacementDossier.cleClasse(c.cible.id),
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -533,8 +531,11 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(
                   '${_marque(r.sens)} ${libelleRaison(r.code)}',
-                  style: (r.sens == 'bloque' ? palette.inkAlert : palette.inkStrong)
-                      .applyTo(textes.bodyMedium ?? const TextStyle()),
+                  style:
+                      (r.sens == 'bloque'
+                              ? palette.inkAlert
+                              : palette.inkStrong)
+                          .applyTo(textes.bodyMedium ?? const TextStyle()),
                 ),
               ),
           ],
@@ -549,7 +550,9 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
                   libelle: ouverte ? k.reduire : k.pourquoi,
                   fleche: false,
                   onPress: () => setState(() {
-                    if (!_pourquoi.remove(c.cible.id)) _pourquoi.add(c.cible.id);
+                    if (!_pourquoi.remove(c.cible.id)) {
+                      _pourquoi.add(c.cible.id);
+                    }
                   }),
                 ),
               if (!bloquee && peutPlacer)
@@ -660,12 +663,17 @@ class _EtatTransfert extends ConsumerState<FeuilleTransfert> {
             );
             _erreur = false;
           });
-        case TransfertRefuse(:final RaisonRefusTransfert raison, :final String? motif):
+        case TransfertRefuse(
+          :final RaisonRefusTransfert raison,
+          :final String? motif,
+        ):
           setState(() {
             _resultat = switch (raison) {
               RaisonRefusTransfert.classePleine => k.transfertPlein,
               RaisonRefusTransfert.chevauchement => k.transfertChevauche,
-              RaisonRefusTransfert.autre => k.transfertAutre(motif: motif ?? ''),
+              RaisonRefusTransfert.autre => k.transfertAutre(
+                motif: motif ?? '',
+              ),
             };
             _erreur = true;
           });

@@ -30787,7 +30787,7 @@ class _Traductions$ge$eleves$dossier$placement$ar extends Traductions$ge$eleves$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الحلقة';
+	@override String get titre => 'الإدراج في حلقة';
 	@override String get parti => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.';
 	@override String get ouvrirClasse => 'فتح الحلقة';
 	@override String get transferer => 'النقل إلى حلقة موازية';
@@ -47312,7 +47312,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.manque.rien' => 'لا ينقص شيء.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'غادر في ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'مغادرة مقرّرة في ${date}',
-			'ge.eleves.dossier.placement.titre' => 'الحلقة',
+			'ge.eleves.dossier.placement.titre' => 'الإدراج في حلقة',
 			'ge.eleves.dossier.placement.parti' => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'فتح الحلقة',
 			'ge.eleves.dossier.placement.transferer' => 'النقل إلى حلقة موازية',

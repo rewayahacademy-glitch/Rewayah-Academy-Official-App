@@ -109,10 +109,7 @@ class SectionSignalementsDossier extends ConsumerWidget {
                         ),
                       ),
                       if (s.prioritaire)
-                        StatusPill(
-                          libelle: k.prioritaire,
-                          ton: TonEtat.alerte,
-                        ),
+                        StatusPill(libelle: k.prioritaire, ton: TonEtat.alerte),
                       StatusPill(
                         libelle: _statut(s.statut),
                         ton: TonEtat.neutre,

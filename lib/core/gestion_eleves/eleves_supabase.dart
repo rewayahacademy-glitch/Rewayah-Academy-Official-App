@@ -15,7 +15,10 @@ PageCurseur<T> lirePage<T>(
       .cast<String, dynamic>();
   final List<dynamic> l = (m['lignes'] as List?) ?? const <dynamic>[];
   return PageCurseur<T>(
-    lignes: l.whereType<Map<dynamic, dynamic>>().map((e) => ligne(e.cast<String, dynamic>())).toList(),
+    lignes: l
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => ligne(e.cast<String, dynamic>()))
+        .toList(),
     total: (m['total'] as num?)?.toInt() ?? l.length,
     suivant: m['suivant'] as String?,
     taille: (m['taille'] as num?)?.toInt() ?? 50,

@@ -13,10 +13,8 @@ class CorrectionsComptesSupabase implements PortCorrectionsComptes {
 
   final SupabaseClient _client;
 
-  Future<ReponseGeste> _geste(
-    GesteCorrection g,
-    Map<String, Object?> params,
-  ) => appelerGeste(_client, g.nomSql, params);
+  Future<ReponseGeste> _geste(GesteCorrection g, Map<String, Object?> params) =>
+      appelerGeste(_client, g.nomSql, params);
 
   @override
   Future<ApercuCorrection> apercu(

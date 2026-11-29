@@ -8,7 +8,10 @@ import 'modeles_personnes.dart';
 String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
 int _i(Object? v) => v is num ? v.toInt() : 0;
 List<Map<String, dynamic>> _liste(Object? v) => v is List
-    ? v.whereType<Map<dynamic, dynamic>>().map((m) => m.cast<String, dynamic>()).toList()
+    ? v
+          .whereType<Map<dynamic, dynamic>>()
+          .map((m) => m.cast<String, dynamic>())
+          .toList()
     : const <Map<String, dynamic>>[];
 
 /// La phase serveur (`en_classe`...) vers l'enum.
@@ -65,7 +68,10 @@ class DepartEleve {
   /// Lit `{"le": "2026-12-01", "nature": "depart_famille"}`.
   static DepartEleve? depuisJson(Object? v) {
     if (v is! Map) return null;
-    return DepartEleve(le: _s(v['le']) ?? '', nature: _s(v['nature']) ?? 'autre');
+    return DepartEleve(
+      le: _s(v['le']) ?? '',
+      nature: _s(v['nature']) ?? 'autre',
+    );
   }
 
   /// La date d'effet (AAAA-MM-JJ).
@@ -325,7 +331,9 @@ class NoeudAdulte {
       whatsapp: _s(j['whatsapp']),
       compte: _s(j['compte']),
       apprend: j['apprend'] == true,
-      eleve: e is Map ? NoeudEnfant.depuisJson(e.cast<String, dynamic>()) : null,
+      eleve: e is Map
+          ? NoeudEnfant.depuisJson(e.cast<String, dynamic>())
+          : null,
       invitationStatut: inv is Map ? _s(inv['statut']) : null,
     );
   }
@@ -483,14 +491,20 @@ class Famille {
         ((j['titulaire'] as Map?) ?? const <String, dynamic>{})
             .cast<String, dynamic>(),
       ),
-      secondAdulte: sa is Map ? NoeudAdulte.depuisJson(sa.cast<String, dynamic>()) : null,
+      secondAdulte: sa is Map
+          ? NoeudAdulte.depuisJson(sa.cast<String, dynamic>())
+          : null,
       enfants: _liste(j['enfants']).map(NoeudEnfant.depuisJson).toList(),
-      autresAdultes: _liste(j['autresAdultes']).map(NoeudAdulte.depuisJson).toList(),
+      autresAdultes: _liste(j['autresAdultes'])
+          .map(NoeudAdulte.depuisJson)
+          .toList(),
       demandeReference: d is Map ? _s(d['reference']) : null,
       demandeId: d is Map ? _s(d['id']) : null,
       echanges: EchangesEnseignant(
         nombre: ec is Map ? _i(ec['nombre']) : 0,
-        dernierLe: ec is Map ? DateTime.tryParse(_s(ec['dernierLe']) ?? '') : null,
+        dernierLe: ec is Map
+            ? DateTime.tryParse(_s(ec['dernierLe']) ?? '')
+            : null,
       ),
       journal: _liste(j['journal']).map(LigneJournal.depuisJson).toList(),
     );

@@ -29747,7 +29747,7 @@ class _Traductions$ge$eleves$dossier$placement$en extends Traductions$ge$eleves$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Class';
+	@override String get titre => 'Placement';
 	@override String get parti => 'This student has left: they are no longer placed in a class.';
 	@override String get ouvrirClasse => 'Open the class';
 	@override String get transferer => 'Transfer to a parallel class';
@@ -46260,7 +46260,7 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.manque.rien' => 'Nothing is missing.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Left on ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Departure planned on ${date}',
-			'ge.eleves.dossier.placement.titre' => 'Class',
+			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'This student has left: they are no longer placed in a class.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Open the class',
 			'ge.eleves.dossier.placement.transferer' => 'Transfer to a parallel class',

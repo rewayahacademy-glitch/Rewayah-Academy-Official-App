@@ -134,7 +134,9 @@ class _EtatJournal extends ConsumerState<SectionJournalDossier> {
                           ].join(' · '),
                           style: muet,
                         ),
-                        if (l.code != 'fait' && l.code != 'deja_fait' && l.code.isNotEmpty) ...<Widget>[
+                        if (l.code != 'fait' &&
+                            l.code != 'deja_fait' &&
+                            l.code.isNotEmpty) ...<Widget>[
                           Ecart.vXs,
                           Text(
                             k.refus(
@@ -154,10 +156,7 @@ class _EtatJournal extends ConsumerState<SectionJournalDossier> {
                   ),
               ],
             ),
-          if (_echec) ...<Widget>[
-            Ecart.vSm,
-            Text(k.erreurPlus, style: muet),
-          ],
+          if (_echec) ...<Widget>[Ecart.vSm, Text(k.erreurPlus, style: muet)],
           if (suiteProbable) ...<Widget>[
             Ecart.vMd,
             Align(

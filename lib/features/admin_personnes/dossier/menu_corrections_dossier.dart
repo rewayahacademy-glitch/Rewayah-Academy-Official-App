@@ -43,12 +43,8 @@ import 'fournisseurs_dossier.dart';
       phrase: k.k1.phrase,
       cote: k.k1.cote,
     ),
-    GesteCorrection.retirerProfilEleve ||
-    GesteCorrection.retablirProfilEleve => (
-      titre: k.k2.titre,
-      phrase: k.k2.phrase,
-      cote: k.k2.cote,
-    ),
+    GesteCorrection.retirerProfilEleve || GesteCorrection.retablirProfilEleve =>
+      (titre: k.k2.titre, phrase: k.k2.phrase, cote: k.k2.cote),
     GesteCorrection.corrigerIdentite => (
       titre: k.k3.titre,
       phrase: k.k3.phrase,
@@ -243,9 +239,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       'genre': _genre,
       'annee_naissance': _anneeSaisie,
     },
-    GesteCorrection.rattacherEnfant => <String, Object?>{
-      'foyer': _famille?.id,
-    },
+    GesteCorrection.rattacherEnfant => <String, Object?>{'foyer': _famille?.id},
     GesteCorrection.changerType => <String, Object?>{
       'type': _type.valeurSql,
       'annee_naissance': ?_anneeSaisie,
@@ -273,16 +267,26 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
             _nom.text.trim().isEmpty &&
             _genre == null &&
             _annee.text.trim().isEmpty;
-        if (rien) return phraseDuCode(t, 'rien_a_changer', const <String, Object?>{});
+        if (rien) {
+          return phraseDuCode(t, 'rien_a_changer', const <String, Object?>{});
+        }
         if (!_anneeValide(obligatoire: false)) {
-          return phraseDuCode(t, 'parametre_invalide', const <String, Object?>{});
+          return phraseDuCode(
+            t,
+            'parametre_invalide',
+            const <String, Object?>{},
+          );
         }
       case GesteCorrection.ajouterEnfant:
         if (_prenom.text.trim().isEmpty ||
             _nom.text.trim().isEmpty ||
             _genre == null ||
             !_anneeValide(obligatoire: true)) {
-          return phraseDuCode(t, 'parametre_invalide', const <String, Object?>{});
+          return phraseDuCode(
+            t,
+            'parametre_invalide',
+            const <String, Object?>{},
+          );
         }
         final int age = DateTime.now().year - _anneeSaisie!;
         if (age < 6 || age > 17) {
@@ -290,7 +294,11 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         }
       case GesteCorrection.rattacherEnfant:
         if (_famille == null) {
-          return phraseDuCode(t, 'parametre_invalide', const <String, Object?>{});
+          return phraseDuCode(
+            t,
+            'parametre_invalide',
+            const <String, Object?>{},
+          );
         }
       case GesteCorrection.changerType:
         if (_preuve.text.trim().length < 3 ||
@@ -467,7 +475,11 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       GesteCorrection.corrigerIdentite => <Widget>[
         Text(k.laisserVide, style: textes.bodyMedium),
         Ecart.vLg,
-        ChampEtiquete(libelle: k.prenom, controller: _prenom, onChanged: efface),
+        ChampEtiquete(
+          libelle: k.prenom,
+          controller: _prenom,
+          onChanged: efface,
+        ),
         Ecart.vMd,
         ChampEtiquete(libelle: k.nom, controller: _nom, onChanged: efface),
         Ecart.vMd,
@@ -476,7 +488,11 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         champAnnee,
       ],
       GesteCorrection.ajouterEnfant => <Widget>[
-        ChampEtiquete(libelle: k.prenom, controller: _prenom, onChanged: efface),
+        ChampEtiquete(
+          libelle: k.prenom,
+          controller: _prenom,
+          onChanged: efface,
+        ),
         Ecart.vMd,
         ChampEtiquete(libelle: k.nom, controller: _nom, onChanged: efface),
         Ecart.vMd,
@@ -628,7 +644,9 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
           BandeauAttention(
             titre: k.blocageTitre,
             message: a.blocages
-                .map((String c) => phraseDuCode(t, c, const <String, Object?>{}))
+                .map(
+                  (String c) => phraseDuCode(t, c, const <String, Object?>{}),
+                )
                 .join(' '),
             ton: TonEtat.alerte,
           ),

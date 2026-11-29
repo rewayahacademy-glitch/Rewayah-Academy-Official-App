@@ -59409,8 +59409,8 @@ class Traductions$ge$eleves$dossier$placement$fr {
 
 	// Translations
 
-	/// fr: 'Classe'
-	String get titre => 'Classe';
+	/// fr: 'Placement'
+	String get titre => 'Placement';
 
 	/// fr: 'Cet élève est parti : il n'est plus placé dans une classe.'
 	String get parti => 'Cet élève est parti : il n\'est plus placé dans une classe.';
@@ -76785,7 +76785,7 @@ extension on Traductions {
 			'ge.eleves.dossier.manque.rien' => 'Rien ne manque.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Parti le ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Départ prévu le ${date}',
-			'ge.eleves.dossier.placement.titre' => 'Classe',
+			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'Cet élève est parti : il n\'est plus placé dans une classe.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Ouvrir la classe',
 			'ge.eleves.dossier.placement.transferer' => 'Transférer vers une classe parallèle',

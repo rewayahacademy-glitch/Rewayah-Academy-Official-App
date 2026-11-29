@@ -40,7 +40,8 @@ class RaisonConseil {
     code: (j['code'] as String?) ?? '',
     sens: (j['sens'] as String?) ?? 'neutre',
     poids: (j['poids'] as num?)?.toInt() ?? 0,
-    params: ((j['params'] ?? j['valeurs']) as Map?)?.cast<String, Object?>() ??
+    params:
+        ((j['params'] ?? j['valeurs']) as Map?)?.cast<String, Object?>() ??
         const <String, Object?>{},
   );
 
@@ -112,9 +113,10 @@ class Conseil {
       'conseille' => BandeConseil.conseille,
       'possible' => BandeConseil.possible,
       'ne_convient_pas' => BandeConseil.neConvientPas,
-      _ => j['conforme'] == false
-          ? BandeConseil.neConvientPas
-          : BandeConseil.possible,
+      _ =>
+        j['conforme'] == false
+            ? BandeConseil.neConvientPas
+            : BandeConseil.possible,
     };
     final Object? r = j['raisons'];
     return Conseil(
@@ -192,8 +194,7 @@ class ConseilsSupabase implements PortConseils {
     final List<dynamic> l = (m['lignes'] as List?) ?? const <dynamic>[];
     final List<Conseil> lignes = <Conseil>[
       for (final Object? e in l)
-        if (e is Map)
-          ?Conseil.depuisJson(e.cast<String, dynamic>()),
+        if (e is Map) ?Conseil.depuisJson(e.cast<String, dynamic>()),
     ];
     return PageCurseur<Conseil>(
       lignes: lignes,

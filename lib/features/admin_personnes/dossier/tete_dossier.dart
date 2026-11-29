@@ -78,7 +78,11 @@ class TeteDossier extends ConsumerWidget {
             _Pastilles(dossier: d),
             if (d.famille case final MarqueFamille f) ...<Widget>[
               Ecart.vLg,
-              _Famille(marque: f, eleveId: fiche.id, matricule: fiche.tuteur?.matricule),
+              _Famille(
+                marque: f,
+                eleveId: fiche.id,
+                matricule: fiche.tuteur?.matricule,
+              ),
             ],
             Ecart.vLg,
             _Manque(dossier: d),
@@ -127,9 +131,8 @@ class _Pastilles extends StatelessWidget {
             dossier.phase == PhaseEleve.parti
                 ? k.parti(date: isolerSens(depart.le))
                 : k.prevu(date: isolerSens(depart.le)),
-            style: AppPalette.of(
-              context,
-            ).inkMuted.applyTo(textes.bodyMedium ?? const TextStyle()),
+            style: AppPalette.of(context).inkMuted
+                .applyTo(textes.bodyMedium ?? const TextStyle()),
           ),
         ],
       ],

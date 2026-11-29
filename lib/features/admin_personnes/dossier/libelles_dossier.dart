@@ -16,7 +16,10 @@ String cleCamel(String code) {
       .toList();
   if (mots.isEmpty) return '';
   return mots.first +
-      mots.skip(1).map((String m) => m[0].toUpperCase() + m.substring(1)).join();
+      mots
+          .skip(1)
+          .map((String m) => m[0].toUpperCase() + m.substring(1))
+          .join();
 }
 
 /// Le nom d'une phase.

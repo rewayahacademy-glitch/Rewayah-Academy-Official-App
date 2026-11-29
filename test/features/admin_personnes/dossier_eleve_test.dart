@@ -47,7 +47,8 @@ import 'package:rewayah_academy/features/admin_personnes/dossier/section_signale
 import 'package:rewayah_academy/features/admin_personnes/dossier/tete_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
 
-import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/harnais.dart';
@@ -580,10 +581,7 @@ void main() {
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
       expect(m.placement.gestes, isEmpty);
       expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
-      await tester.enterText(
-        find.byType(TextField),
-        'Demande de la famille',
-      );
+      await tester.enterText(find.byType(TextField), 'Demande de la famille');
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
       expect(m.placement.gestes.single['geste'], 'retirer');
       expect(m.placement.gestes.single['classe'], 'c1');
@@ -620,10 +618,7 @@ void main() {
       final _Monte m = await _monter(tester);
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text('Corriger l\'identité').last);
-      await tester.enterText(
-        find.byType(TextField).at(0),
-        'Yasmina',
-      );
+      await tester.enterText(find.byType(TextField).at(0), 'Yasmina');
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
       // L'apercu d'abord : rien n'est encore ecrit.
       expect(m.corrections.gestes, isEmpty);
@@ -674,10 +669,7 @@ void main() {
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text('Retirer le profil d\'élève').last);
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
-      await tester.enterText(
-        find.byType(TextField),
-        'Inscrit par erreur',
-      );
+      await tester.enterText(find.byType(TextField), 'Inscrit par erreur');
       await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
       expect(
         find.textContaining('La classe actuelle ne convient pas'),
@@ -884,6 +876,126 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       expect(find.byKey(SectionPlacementDossier.cle), findsOneWidget);
+    });
+  });
+
+  group('captures R3', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
+
+    final List<Conseil> conseils = <Conseil>[
+      _conseil(
+        'c1',
+        'Classe des lettres',
+        BandeConseil.conseille,
+        raisons: _raisonsBonnes,
+      ),
+      _conseil(
+        'c2',
+        'Classe du soir',
+        BandeConseil.possible,
+        raisons: const <RaisonConseil>[
+          RaisonConseil(code: 'HORAIRE_PROCHE', sens: 'plus'),
+          RaisonConseil(code: 'LANGUE_DIFFERENTE', sens: 'moins'),
+        ],
+        rang: 2,
+      ),
+      _conseil(
+        'c3',
+        'Classe pleine',
+        BandeConseil.neConvientPas,
+        raisons: const <RaisonConseil>[
+          RaisonConseil(code: 'CLASSE_PLEINE', sens: 'bloque'),
+        ],
+        rang: 3,
+      ),
+    ];
+    final DossierEleve dossier = _dossier(
+      signaux: const <SignalEleve>[SignalEleve.paiementRetard],
+      journal: <LigneJournal>[
+        LigneJournal(
+          le: DateTime(2026, 11, 25, 10),
+          geste: 'corriger_identite',
+          par: 'Sofia B.',
+          parAgent: false,
+          code: 'fait',
+        ),
+      ],
+    );
+    final List<SignalementEleve> signalements = <SignalementEleve>[
+      SignalementEleve(
+        id: 's1',
+        prioritaire: false,
+        categorie: CategorieSignalement.presence,
+        statut: StatutSignalement.ouvert,
+        creeLe: DateTime(2026, 11, 20),
+        note: 'Trois retards de suite',
+      ),
+    ];
+
+    Future<void> dossierComplet(
+      WidgetTester tester,
+      String nom,
+      Size taille, {
+      ThemeMode themeMode = ThemeMode.light,
+      TextDirection? direction,
+    }) async {
+      await _monter(
+        tester,
+        conseils: conseils,
+        dossier: dossier,
+        signalements: signalements,
+        taille: taille,
+        themeMode: themeMode,
+        direction: direction,
+      );
+      await _toucher(
+        tester,
+        find.byKey(SectionPlacementDossier.cleBandeNeConvientPas),
+      );
+      debugPrint('PNG ${await capturerVue(tester, nom)}');
+    }
+
+    testWidgets('fr 1440', (tester) async {
+      await dossierComplet(tester, 'dossier_fr_1440', const Size(1440, 2000));
+    });
+    testWidgets('fr 1280', (tester) async {
+      await dossierComplet(tester, 'dossier_fr_1280', const Size(1280, 2000));
+    });
+    testWidgets('fr 390', (tester) async {
+      await dossierComplet(tester, 'dossier_fr_390', const Size(390, 3600));
+    });
+    testWidgets('sombre 1440', (tester) async {
+      await dossierComplet(
+        tester,
+        'dossier_sombre_1440',
+        const Size(1440, 2000),
+        themeMode: ThemeMode.dark,
+      );
+    });
+    testWidgets("feuille d'apercu d'une correction (K3), 1440", (tester) async {
+      await _monter(tester, conseils: conseils, dossier: dossier);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text("Corriger l'identité").last);
+      await tester.enterText(find.byType(TextField).at(0), 'Yasmina');
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(find.byType(TextField), 'Faute de frappe');
+      await tester.pumpAndSettle();
+      debugPrint(
+        'PNG ${await capturerVue(tester, 'dossier_apercu_correction_fr_1440')}',
+      );
+    });
+
+    group('arabe', () {
+      setUp(() => LocaleSettings.setLocale(AppLocale.ar));
+      tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+      testWidgets('ar 390', (tester) async {
+        await dossierComplet(
+          tester,
+          'dossier_ar_390',
+          const Size(390, 3600),
+          direction: TextDirection.rtl,
+        );
+      });
     });
   });
 
