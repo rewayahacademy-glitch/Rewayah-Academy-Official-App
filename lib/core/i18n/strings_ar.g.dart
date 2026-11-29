@@ -14633,13 +14633,13 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	// Translations
 	@override String get fait => 'تم.';
 	@override String get deja_fait => 'تم ذلك سابقًا ولم يتغيّر شيء.';
-	@override String deja_decide({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ${par}، في ${le}.';
+	@override String deja_decide({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ⁨${par}⁩، في ⁨${le}⁩.';
 	@override String get motif_requis => 'السبب مطلوب، من 3 إلى 500 حرف.';
 	@override String get cle_deja_utilisee => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.';
 	@override String get introuvable => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.';
 	@override String get etat_incompatible => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.';
 	@override String get parametre_invalide => 'هناك قيمة غير مقبولة. راجع ما أدخلته.';
-	@override String fait_partiel({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ${places} وتعذّر وضع ${refuses}. الباقون ينتظرون صفًا.';
+	@override String fait_partiel({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.';
 	@override String get aucun_place => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.';
 	@override String get eleve_non_officiel => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.';
 	@override String get classe_fermee => 'هذا الصف مغلق.';
@@ -14707,19 +14707,19 @@ class _Traductions$ge$inscriptions$ar extends Traductions$ge$inscriptions$fr {
 	@override String get titre => 'التسجيلات';
 	@override String get vuesLibelle => 'قوائم التسجيل';
 	@override late final _Traductions$ge$inscriptions$vues$ar vues = _Traductions$ge$inscriptions$vues$ar._(_root);
-	@override String vueNombre({required Object vue, required Object n}) => '${vue} (${n})';
+	@override String vueNombre({required Object vue, required Object n}) => '⁨${vue}⁩ (⁨${n}⁩)';
 	@override String get rechercher => 'ابحث عن طلب';
 	@override String get rechercheAide => 'الاسم أو البريد أو الرقم التعريفي أو المرجع';
 	@override late final _Traductions$ge$inscriptions$filtres$ar filtres = _Traductions$ge$inscriptions$filtres$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$colonnes$ar colonnes = _Traductions$ge$inscriptions$colonnes$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$type$ar type = _Traductions$ge$inscriptions$type$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$etats$ar etats = _Traductions$ge$inscriptions$etats$ar._(_root);
-	@override String aPlacer({required Object n}) => '${n} بلا صف';
+	@override String aPlacer({required Object n}) => '⁨${n}⁩ بلا صف';
 	@override late final _Traductions$ge$inscriptions$vide$ar vide = _Traductions$ge$inscriptions$vide$ar._(_root);
 	@override String get videRecherche => 'لا طلب يطابق هذا البحث.';
 	@override String get videDetail => 'تظهر الطلبات الجديدة هنا حال تسجيل أي عائلة.';
 	@override String get erreurLecture => 'تعذّرت قراءة التسجيلات الآن. لم يضع شيء: أعد المحاولة بعد قليل.';
-	@override String taillePage({required Object n}) => '${n} في الصفحة';
+	@override String taillePage({required Object n}) => '⁨${n}⁩ في الصفحة';
 	@override late final _Traductions$ge$inscriptions$selection$ar selection = _Traductions$ge$inscriptions$selection$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$dossier$ar dossier = _Traductions$ge$inscriptions$dossier$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$gestes$ar gestes = _Traductions$ge$inscriptions$gestes$ar._(_root);
@@ -14734,29 +14734,29 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object prenom}) => 'وضع ${prenom} في صف';
+	@override String titre({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف';
 	@override String get titreAcceptation => 'قبول ووضع في صف';
-	@override String titreGroupe({required Object n}) => 'وضع ${n} طلاب في صفوف';
+	@override String titreGroupe({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف';
 	@override String get contexte => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.';
 	@override String get contexteGroupe => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.';
 	@override String get pasMaintenant => 'بلا صف الآن';
 	@override String get conseillees => 'الصفوف المقترحة';
-	@override String scoreLigne({required Object n}) => 'التقييم ${n} من 100';
-	@override String places({required Object n}) => '${n} أماكن شاغرة';
+	@override String scoreLigne({required Object n}) => 'التقييم ⁨${n}⁩ من 100';
+	@override String places({required Object n}) => '⁨${n}⁩ أماكن شاغرة';
 	@override String get placeUne => 'مكان شاغر واحد';
-	@override String avec({required Object nom}) => 'مع ${nom}';
+	@override String avec({required Object nom}) => 'مع ⁨${nom}⁩';
 	@override String get sansEnseignant => 'بانتظار معلّم';
-	@override String creneau({required Object jour, required Object heure}) => '${jour} الساعة ${heure}';
+	@override String creneau({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩';
 	@override String get bloque => 'الوضع غير ممكن';
 	@override String get conforme => 'الوضع مسموح';
 	@override String get aucuneClasse => 'لا صف مناسبًا حاليًا.';
 	@override String get aucuneClasseDetail => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.';
 	@override String get erreurLecture => 'تعذّرت قراءة الصفوف المقترحة الآن. أعد المحاولة، أو اقبل الطلب دون وضع في صف.';
-	@override String photoManquante({required Object prenom}) => 'صورة ${prenom} ناقصة: على العائلة رفعها قبل الوضع في صف.';
+	@override String photoManquante({required Object prenom}) => 'صورة ⁨${prenom}⁩ ناقصة: على العائلة رفعها قبل الوضع في صف.';
 	@override String get confirmer => 'قبول ووضع في صف';
 	@override String get confirmerPlacer => 'وضع في صف';
-	@override String resultatOk({required Object classe}) => 'وُضع في ${classe}';
-	@override String resultatRefus({required Object phrase}) => 'لم يوضع: ${phrase}';
+	@override String resultatOk({required Object classe}) => 'وُضع في ⁨${classe}⁩';
+	@override String resultatRefus({required Object phrase}) => 'لم يوضع: ⁨${phrase}⁩';
 	@override String get resultatAccepte => 'تم قبول الطلب.';
 	@override String get fermer => 'إغلاق';
 	@override String get pour => 'لصالحه';
@@ -26880,12 +26880,12 @@ class _Traductions$ge$inscriptions$selection$ar extends Traductions$ge$inscripti
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object n}) => 'تم اختيار ${n} من الطلبات';
+	@override String titre({required Object n}) => 'تم اختيار ⁨${n}⁩ من الطلبات';
 	@override String get relacher => 'إلغاء كل الاختيار';
-	@override String placer({required Object n}) => 'وضع ${n} طلاب في صفوف';
+	@override String placer({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف';
 	@override String get ecrire => 'كتابة بريد إلكتروني';
 	@override String get retiree => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.';
-	@override String cocher({required Object nom}) => 'اختيار طلب ${nom}';
+	@override String cocher({required Object nom}) => 'اختيار طلب ⁨${nom}⁩';
 	@override String get rien => 'لا طالب في هذا الاختيار ينتظر صفًا.';
 }
 
@@ -26897,7 +26897,7 @@ class _Traductions$ge$inscriptions$dossier$ar extends Traductions$ge$inscription
 
 	// Translations
 	@override String get retour => 'العودة إلى التسجيلات';
-	@override String position({required Object n, required Object total}) => '${n} من ${total}';
+	@override String position({required Object n, required Object total}) => '⁨${n}⁩ من ⁨${total}⁩';
 	@override String get precedent => 'الطلب السابق';
 	@override String get suivant => 'الطلب التالي';
 	@override String get introuvable => 'لم يعد هذا الطلب في هذه القائمة.';
@@ -26907,9 +26907,9 @@ class _Traductions$ge$inscriptions$dossier$ar extends Traductions$ge$inscription
 	@override String get lectureSeule => 'يمكنك قراءة هذا الطلب دون البتّ فيه.';
 	@override String get responsable => 'المسؤول عن الملف';
 	@override String get aucunResponsable => 'لا مسؤول';
-	@override String decidePar({required Object par, required Object le}) => 'بتّ فيها ${par}، في ${le}';
+	@override String decidePar({required Object par, required Object le}) => 'بتّ فيها ⁨${par}⁩، في ⁨${le}⁩';
 	@override String get aPlacer => 'للوضع في صف';
-	@override String eleveLigne({required Object prenom, required Object phase}) => '${prenom}: ${phase}';
+	@override String eleveLigne({required Object prenom, required Object phase}) => '⁨${prenom}⁩: ⁨${phase}⁩';
 }
 
 // Path: ge.inscriptions.gestes
@@ -26923,7 +26923,7 @@ class _Traductions$ge$inscriptions$gestes$ar extends Traductions$ge$inscriptions
 	@override String get accepterEtPlacer => 'قبول ووضع في صف';
 	@override String get placer => 'وضع في صف';
 	@override String get accepterConsequence => 'يُفتح الحساب ويُرسل فورًا بريد «تم قبول طلبكم». يمكن وضع كل طالب في صف الآن أو لاحقًا.';
-	@override String fait({required Object nom}) => 'تم قبول طلب ${nom}؛ البريد في الطريق.';
+	@override String fait({required Object nom}) => 'تم قبول طلب ⁨${nom}⁩؛ البريد في الطريق.';
 	@override String get motifAccepterPlacer => 'قبول ووضع في صف من صفحة التسجيلات';
 	@override String get motifPlacer => 'وضع في صف من صفحة التسجيلات';
 }
@@ -26935,15 +26935,15 @@ class _Traductions$ge$inscriptions$ecrire$ar extends Traductions$ge$inscriptions
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object nom}) => 'كتابة بريد إلكتروني إلى ${nom}';
+	@override String titre({required Object nom}) => 'كتابة بريد إلكتروني إلى ⁨${nom}⁩';
 	@override String get contexte => 'بريد إلكتروني حر يُرسل إلى عنوان العائلة. لا يتغيّر الطلب.';
 	@override String get sujet => 'عنوان البريد';
 	@override String get message => 'نص البريد';
 	@override String get envoyer => 'إرسال البريد';
-	@override String groupe({required Object n}) => 'بريد واحد إلى ${n} من الطلبات';
+	@override String groupe({required Object n}) => 'بريد واحد إلى ⁨${n}⁩ من الطلبات';
 	@override String get groupeContexte => 'يُرسل البريد نفسه إلى كل عائلة مختارة، واحدة تلو الأخرى. تُعرض النتيجة سطرًا بسطر.';
-	@override String groupeResultat({required Object ok, required Object ko}) => 'أُرسل ${ok} بريدًا وتعذّر ${ko}.';
-	@override String sansAdresse({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ${nom}.';
+	@override String groupeResultat({required Object ok, required Object ko}) => 'أُرسل ⁨${ok}⁩ بريدًا وتعذّر ⁨${ko}⁩.';
+	@override String sansAdresse({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ⁨${nom}⁩.';
 }
 
 // Path: ge.moteurs.raisonInconnue
@@ -47179,13 +47179,13 @@ extension on TraductionsAr {
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
 			'ge.codes.fait' => 'تم.',
 			'ge.codes.deja_fait' => 'تم ذلك سابقًا ولم يتغيّر شيء.',
-			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ${par}، في ${le}.',
+			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ⁨${par}⁩، في ⁨${le}⁩.',
 			'ge.codes.motif_requis' => 'السبب مطلوب، من 3 إلى 500 حرف.',
 			'ge.codes.cle_deja_utilisee' => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.',
 			'ge.codes.introuvable' => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.',
 			'ge.codes.etat_incompatible' => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.',
 			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
-			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ${places} وتعذّر وضع ${refuses}. الباقون ينتظرون صفًا.',
+			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.',
 			'ge.codes.aucun_place' => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.',
 			'ge.codes.eleve_non_officiel' => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.',
 			'ge.codes.classe_fermee' => 'هذا الصف مغلق.',
@@ -47241,7 +47241,7 @@ extension on TraductionsAr {
 			'ge.inscriptions.vues.retirees' => 'المسحوبة',
 			'ge.inscriptions.vues.interrompues' => 'المتوقفة',
 			'ge.inscriptions.vues.toutes' => 'الكل',
-			'ge.inscriptions.vueNombre' => ({required Object vue, required Object n}) => '${vue} (${n})',
+			'ge.inscriptions.vueNombre' => ({required Object vue, required Object n}) => '⁨${vue}⁩ (⁨${n}⁩)',
 			'ge.inscriptions.rechercher' => 'ابحث عن طلب',
 			'ge.inscriptions.rechercheAide' => 'الاسم أو البريد أو الرقم التعريفي أو المرجع',
 			'ge.inscriptions.filtres.type' => 'النوع',
@@ -47264,7 +47264,7 @@ extension on TraductionsAr {
 			'ge.inscriptions.etats.refusee' => 'مرفوضة',
 			'ge.inscriptions.etats.retiree' => 'مسحوبة',
 			'ge.inscriptions.etats.interrompue' => 'متوقفة',
-			'ge.inscriptions.aPlacer' => ({required Object n}) => '${n} بلا صف',
+			'ge.inscriptions.aPlacer' => ({required Object n}) => '⁨${n}⁩ بلا صف',
 			'ge.inscriptions.vide.aDecider' => 'لا طلب للبتّ فيه.',
 			'ge.inscriptions.vide.aCompleter' => 'لا طلب ينتظر توضيحات.',
 			'ge.inscriptions.vide.acceptees' => 'لا طلب مقبول فيه طالب بلا صف.',
@@ -47275,16 +47275,16 @@ extension on TraductionsAr {
 			'ge.inscriptions.videRecherche' => 'لا طلب يطابق هذا البحث.',
 			'ge.inscriptions.videDetail' => 'تظهر الطلبات الجديدة هنا حال تسجيل أي عائلة.',
 			'ge.inscriptions.erreurLecture' => 'تعذّرت قراءة التسجيلات الآن. لم يضع شيء: أعد المحاولة بعد قليل.',
-			'ge.inscriptions.taillePage' => ({required Object n}) => '${n} في الصفحة',
-			'ge.inscriptions.selection.titre' => ({required Object n}) => 'تم اختيار ${n} من الطلبات',
+			'ge.inscriptions.taillePage' => ({required Object n}) => '⁨${n}⁩ في الصفحة',
+			'ge.inscriptions.selection.titre' => ({required Object n}) => 'تم اختيار ⁨${n}⁩ من الطلبات',
 			'ge.inscriptions.selection.relacher' => 'إلغاء كل الاختيار',
-			'ge.inscriptions.selection.placer' => ({required Object n}) => 'وضع ${n} طلاب في صفوف',
+			'ge.inscriptions.selection.placer' => ({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف',
 			'ge.inscriptions.selection.ecrire' => 'كتابة بريد إلكتروني',
 			'ge.inscriptions.selection.retiree' => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.',
-			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'اختيار طلب ${nom}',
+			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'اختيار طلب ⁨${nom}⁩',
 			'ge.inscriptions.selection.rien' => 'لا طالب في هذا الاختيار ينتظر صفًا.',
 			'ge.inscriptions.dossier.retour' => 'العودة إلى التسجيلات',
-			'ge.inscriptions.dossier.position' => ({required Object n, required Object total}) => '${n} من ${total}',
+			'ge.inscriptions.dossier.position' => ({required Object n, required Object total}) => '⁨${n}⁩ من ⁨${total}⁩',
 			'ge.inscriptions.dossier.precedent' => 'الطلب السابق',
 			'ge.inscriptions.dossier.suivant' => 'الطلب التالي',
 			'ge.inscriptions.dossier.introuvable' => 'لم يعد هذا الطلب في هذه القائمة.',
@@ -47294,49 +47294,49 @@ extension on TraductionsAr {
 			'ge.inscriptions.dossier.lectureSeule' => 'يمكنك قراءة هذا الطلب دون البتّ فيه.',
 			'ge.inscriptions.dossier.responsable' => 'المسؤول عن الملف',
 			'ge.inscriptions.dossier.aucunResponsable' => 'لا مسؤول',
-			'ge.inscriptions.dossier.decidePar' => ({required Object par, required Object le}) => 'بتّ فيها ${par}، في ${le}',
+			'ge.inscriptions.dossier.decidePar' => ({required Object par, required Object le}) => 'بتّ فيها ⁨${par}⁩، في ⁨${le}⁩',
 			'ge.inscriptions.dossier.aPlacer' => 'للوضع في صف',
-			'ge.inscriptions.dossier.eleveLigne' => ({required Object prenom, required Object phase}) => '${prenom}: ${phase}',
+			'ge.inscriptions.dossier.eleveLigne' => ({required Object prenom, required Object phase}) => '⁨${prenom}⁩: ⁨${phase}⁩',
 			'ge.inscriptions.gestes.accepter' => 'قبول',
 			'ge.inscriptions.gestes.accepterEtPlacer' => 'قبول ووضع في صف',
 			'ge.inscriptions.gestes.placer' => 'وضع في صف',
 			'ge.inscriptions.gestes.accepterConsequence' => 'يُفتح الحساب ويُرسل فورًا بريد «تم قبول طلبكم». يمكن وضع كل طالب في صف الآن أو لاحقًا.',
-			'ge.inscriptions.gestes.fait' => ({required Object nom}) => 'تم قبول طلب ${nom}؛ البريد في الطريق.',
+			'ge.inscriptions.gestes.fait' => ({required Object nom}) => 'تم قبول طلب ⁨${nom}⁩؛ البريد في الطريق.',
 			'ge.inscriptions.gestes.motifAccepterPlacer' => 'قبول ووضع في صف من صفحة التسجيلات',
 			'ge.inscriptions.gestes.motifPlacer' => 'وضع في صف من صفحة التسجيلات',
-			'ge.inscriptions.ecrire.titre' => ({required Object nom}) => 'كتابة بريد إلكتروني إلى ${nom}',
+			'ge.inscriptions.ecrire.titre' => ({required Object nom}) => 'كتابة بريد إلكتروني إلى ⁨${nom}⁩',
 			'ge.inscriptions.ecrire.contexte' => 'بريد إلكتروني حر يُرسل إلى عنوان العائلة. لا يتغيّر الطلب.',
 			'ge.inscriptions.ecrire.sujet' => 'عنوان البريد',
 			'ge.inscriptions.ecrire.message' => 'نص البريد',
 			'ge.inscriptions.ecrire.envoyer' => 'إرسال البريد',
-			'ge.inscriptions.ecrire.groupe' => ({required Object n}) => 'بريد واحد إلى ${n} من الطلبات',
+			'ge.inscriptions.ecrire.groupe' => ({required Object n}) => 'بريد واحد إلى ⁨${n}⁩ من الطلبات',
 			'ge.inscriptions.ecrire.groupeContexte' => 'يُرسل البريد نفسه إلى كل عائلة مختارة، واحدة تلو الأخرى. تُعرض النتيجة سطرًا بسطر.',
-			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => 'أُرسل ${ok} بريدًا وتعذّر ${ko}.',
-			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ${nom}.',
+			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => 'أُرسل ⁨${ok}⁩ بريدًا وتعذّر ⁨${ko}⁩.',
+			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ⁨${nom}⁩.',
 			'ge.inscriptions.whatsapp' => 'واتساب العائلة',
-			'ge.placement.titre' => ({required Object prenom}) => 'وضع ${prenom} في صف',
+			'ge.placement.titre' => ({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف',
 			'ge.placement.titreAcceptation' => 'قبول ووضع في صف',
-			'ge.placement.titreGroupe' => ({required Object n}) => 'وضع ${n} طلاب في صفوف',
+			'ge.placement.titreGroupe' => ({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف',
 			'ge.placement.contexte' => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.',
 			'ge.placement.contexteGroupe' => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.',
 			'ge.placement.pasMaintenant' => 'بلا صف الآن',
 			'ge.placement.conseillees' => 'الصفوف المقترحة',
-			'ge.placement.scoreLigne' => ({required Object n}) => 'التقييم ${n} من 100',
-			'ge.placement.places' => ({required Object n}) => '${n} أماكن شاغرة',
+			'ge.placement.scoreLigne' => ({required Object n}) => 'التقييم ⁨${n}⁩ من 100',
+			'ge.placement.places' => ({required Object n}) => '⁨${n}⁩ أماكن شاغرة',
 			'ge.placement.placeUne' => 'مكان شاغر واحد',
-			'ge.placement.avec' => ({required Object nom}) => 'مع ${nom}',
+			'ge.placement.avec' => ({required Object nom}) => 'مع ⁨${nom}⁩',
 			'ge.placement.sansEnseignant' => 'بانتظار معلّم',
-			'ge.placement.creneau' => ({required Object jour, required Object heure}) => '${jour} الساعة ${heure}',
+			'ge.placement.creneau' => ({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩',
 			'ge.placement.bloque' => 'الوضع غير ممكن',
 			'ge.placement.conforme' => 'الوضع مسموح',
 			'ge.placement.aucuneClasse' => 'لا صف مناسبًا حاليًا.',
 			'ge.placement.aucuneClasseDetail' => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.',
 			'ge.placement.erreurLecture' => 'تعذّرت قراءة الصفوف المقترحة الآن. أعد المحاولة، أو اقبل الطلب دون وضع في صف.',
-			'ge.placement.photoManquante' => ({required Object prenom}) => 'صورة ${prenom} ناقصة: على العائلة رفعها قبل الوضع في صف.',
+			'ge.placement.photoManquante' => ({required Object prenom}) => 'صورة ⁨${prenom}⁩ ناقصة: على العائلة رفعها قبل الوضع في صف.',
 			'ge.placement.confirmer' => 'قبول ووضع في صف',
 			'ge.placement.confirmerPlacer' => 'وضع في صف',
-			'ge.placement.resultatOk' => ({required Object classe}) => 'وُضع في ${classe}',
-			'ge.placement.resultatRefus' => ({required Object phrase}) => 'لم يوضع: ${phrase}',
+			'ge.placement.resultatOk' => ({required Object classe}) => 'وُضع في ⁨${classe}⁩',
+			'ge.placement.resultatRefus' => ({required Object phrase}) => 'لم يوضع: ⁨${phrase}⁩',
 			'ge.placement.resultatAccepte' => 'تم قبول الطلب.',
 			'ge.placement.fermer' => 'إغلاق',
 			'ge.placement.pour' => 'لصالحه',
