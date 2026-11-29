@@ -24,6 +24,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -33,6 +34,7 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_comptes/gestes_compte.dart'
     show cleBilanSuppression;
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
@@ -342,6 +344,75 @@ List<Override> _surcharges({
     ],
   ),
 ];
+
+/// Un faux des familles dont la recherche attend `bloc`.
+class _FauxFamillesLent extends FauxFamilles {
+  _FauxFamillesLent({super.familles});
+
+  /// Retient toute lecture qui porte une recherche.
+  Completer<void>? bloc;
+
+  /// Les recherches recues, dans l'ordre.
+  final List<String> recherches = <String>[];
+
+  @override
+  Future<PageCurseur<LigneFamille>> lister(
+    VueFamilles vue, {
+    String? recherche,
+    bool mesDossiers = false,
+    SignalEleve? signal,
+    String? curseur,
+    int taille = 50,
+  }) async {
+    if (recherche != null && recherche.isNotEmpty) {
+      recherches.add(recherche);
+      await bloc?.future;
+    }
+    return super.lister(
+      vue,
+      recherche: recherche,
+      mesDossiers: mesDossiers,
+      signal: signal,
+      curseur: curseur,
+      taille: taille,
+    );
+  }
+}
+
+/// Un faux dont la recherche attend `bloc` : la liste d'avant doit rester
+/// visible pendant ce temps. `recherches` garde les textes cherches.
+class _FauxElevesLent extends FauxEleves {
+  _FauxElevesLent({super.eleves});
+
+  /// Retient toute lecture qui porte une recherche.
+  Completer<void>? bloc;
+
+  /// Les recherches recues, dans l'ordre.
+  final List<String> recherches = <String>[];
+
+  @override
+  Future<PageCurseur<LigneEleve>> lister(
+    VueEleves vue, {
+    String? recherche,
+    FiltreEleves filtre = const FiltreEleves(),
+    TriEleves tri = TriEleves.nom,
+    String? curseur,
+    int taille = 50,
+  }) async {
+    if (recherche != null && recherche.isNotEmpty) {
+      recherches.add(recherche);
+      await bloc?.future;
+    }
+    return super.lister(
+      vue,
+      recherche: recherche,
+      filtre: filtre,
+      tri: tri,
+      curseur: curseur,
+      taille: taille,
+    );
+  }
+}
 
 Future<void> _monterEleves(
   WidgetTester tester, {
@@ -993,6 +1064,165 @@ void main() {
     });
   });
 
+  group('recherche : le champ reste, la liste d’avant reste', () {
+    final Finder champ = find.byKey(const ValueKey<String>('eleves-recherche'));
+
+    Future<_FauxElevesLent> monter(
+      WidgetTester tester, {
+      double largeur = 390,
+      double hauteur = 1400,
+      bool retenir = false,
+    }) async {
+      final _FauxElevesLent faux = _FauxElevesLent(eleves: _eleves());
+      if (retenir) faux.bloc = Completer<void>();
+      await _monterEleves(
+        tester,
+        eleves: faux,
+        largeur: largeur,
+        hauteur: hauteur,
+      );
+      return faux;
+    }
+
+    Future<void> taper(WidgetTester tester, String texte) async {
+      await tester.enterText(champ, texte);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('trois lettres : le champ n’est pas detruit, le focus reste', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = await monter(tester, retenir: true);
+      await tester.showKeyboard(champ);
+      final Element avant = tester.element(champ);
+      final FocusNode? noeud = FocusManager.instance.primaryFocus;
+      expect(noeud, isNotNull);
+      await taper(tester, 'c');
+      await taper(tester, 'ca');
+      await taper(tester, 'cam');
+      // La recherche part (500 ms), reste en attente : la page ne passe pas
+      // par le squelette, le champ est le meme et garde le focus.
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(Skeleton), findsNothing);
+      expect(faux.recherches, <String>['cam']);
+      expect(tester.element(champ), same(avant));
+      expect(FocusManager.instance.primaryFocus, same(noeud));
+      expect(noeud!.hasFocus, isTrue);
+      faux.bloc!.complete();
+      await laisser(tester);
+      expect(tester.element(champ), same(avant));
+      expect(FocusManager.instance.primaryFocus, same(noeud));
+      expect(noeud.hasFocus, isTrue);
+    });
+
+    testWidgets('la liste d’avant reste visible pendant le chargement', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = await monter(tester, retenir: true);
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsNothing,
+      );
+      await taper(tester, 'cam');
+      await tester.pump(const Duration(milliseconds: 600));
+      // En attente de la reponse : la liste d'avant, une barre fine, aucun
+      // squelette.
+      expect(faux.recherches, <String>['cam']);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
+      expect(find.byType(Skeleton), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsOneWidget,
+      );
+      faux.bloc!.complete();
+      await laisser(tester);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsNothing,
+      );
+      // Seuls les Camara restent.
+      expect(find.byKey(ElevesPage.cleLigne('e2')), findsOneWidget);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsNothing);
+    });
+
+    testWidgets('une seule requete apres la pause de frappe', (tester) async {
+      final _FauxElevesLent faux = await monter(tester);
+      for (final String s in <String>['c', 'ca', 'cam', 'cama']) {
+        await taper(tester, s);
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(faux.recherches, isEmpty);
+      await tester.pump(const Duration(milliseconds: 200));
+      await laisser(tester);
+      expect(faux.recherches, <String>['cama']);
+    });
+
+    testWidgets('en dessous de deux lettres, rien ne part', (tester) async {
+      final _FauxElevesLent faux = await monter(tester);
+      await taper(tester, 'c');
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(faux.recherches, isEmpty);
+    });
+
+    testWidgets('la touche « Rechercher » du clavier envoie tout de suite', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = await monter(tester);
+      await taper(tester, 'cam');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(faux.recherches, <String>['cam']);
+    });
+
+    testWidgets('« Safi1 » : le texte reste tel quel, l’etat vide habituel', (
+      tester,
+    ) async {
+      await monter(tester);
+      await taper(tester, 'Safi1');
+      await tester.pump(const Duration(milliseconds: 600));
+      await laisser(tester);
+      expect(find.text('Safi1'), findsOneWidget);
+      expect(find.text(e.videRecherche), findsOneWidget);
+    });
+
+    for (final (double l, double h) in <(double, double)>[
+      (390, 1400),
+      (1280, 900),
+      (1440, 900),
+    ]) {
+      testWidgets('recherche en cours a $l : aucun debordement', (
+        tester,
+      ) async {
+        final _FauxElevesLent faux = await monter(
+          tester,
+          largeur: l,
+          hauteur: h,
+          retenir: true,
+        );
+        await taper(tester, 'cam');
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(tester.takeException(), isNull);
+        faux.bloc!.complete();
+        await laisser(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('vue en liste : « Sans classe » une seule fois par ligne', (
+      tester,
+    ) async {
+      await monter(tester);
+      await laisser(tester);
+      final Finder ligne = find.byKey(ElevesPage.cleLigne('e0'));
+      expect(
+        find.descendant(of: ligne, matching: find.text(e.sansClasse)),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('page Familles', () {
     Future<void> monter(
       WidgetTester tester, {
@@ -1008,6 +1238,37 @@ void main() {
       largeur: largeur,
       hauteur: hauteur,
     );
+
+    testWidgets('recherche : la liste d\u2019avant reste, le champ aussi', (
+      tester,
+    ) async {
+      final _FauxFamillesLent faux = _FauxFamillesLent(familles: _familles());
+      await monter(tester, faux: faux, largeur: 390, hauteur: 1400);
+      await laisser(tester);
+      final Finder champ = find.byKey(
+        const ValueKey<String>('familles-recherche'),
+      );
+      await tester.showKeyboard(champ);
+      final Element avant = tester.element(champ);
+      final FocusNode? noeud = FocusManager.instance.primaryFocus;
+      faux.bloc = Completer<void>();
+      await tester.enterText(champ, 'ben');
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(faux.recherches, isEmpty);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(faux.recherches, <String>['ben']);
+      expect(find.byType(Skeleton), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('barre-rechargement')),
+        findsOneWidget,
+      );
+      expect(tester.element(champ), same(avant));
+      expect(FocusManager.instance.primaryFocus, same(noeud));
+      faux.bloc!.complete();
+      await laisser(tester);
+      expect(tester.takeException(), isNull);
+      expect(tester.element(champ), same(avant));
+    });
 
     testWidgets('contenu : famille, titulaire, etat, responsable', (
       tester,
@@ -1402,6 +1663,28 @@ void main() {
         await prendre(tester, 'famille_arbre_$nom');
       });
     }
+
+    testWidgets('recherche en cours 390 : liste d’avant, barre, clavier', (
+      tester,
+    ) async {
+      final _FauxElevesLent faux = _FauxElevesLent(eleves: _eleves())
+        ..bloc = Completer<void>();
+      await _monterEleves(tester, eleves: faux, largeur: 390, hauteur: 844);
+      await laisser(tester);
+      await prendre(tester, 'eleves_liste_fr_390');
+      await tester.showKeyboard(
+        find.byKey(const ValueKey<String>('eleves-recherche')),
+      );
+      // Le clavier est simule par sa hauteur seulement (pas d'image de touches).
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('eleves-recherche')),
+        'cam',
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await prendre(tester, 'eleves_recherche_en_cours_fr_390');
+    });
 
     for (final (String nom, double l, double h) in <(String, double, double)>[
       ('fr_1440', 1440, 1000),
