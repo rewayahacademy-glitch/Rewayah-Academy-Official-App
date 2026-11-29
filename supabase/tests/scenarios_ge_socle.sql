@@ -535,5 +535,41 @@ BEGIN
 END
 $s14$;
 
+-- 15. Les notifications nouvelles : chaque evenement du contrat et chaque destination sont admis ; le reste, refuse --------------
+DO $s15$
+DECLARE
+  v_ev text;
+  v_de text;
+BEGIN
+  FOREACH v_ev IN ARRAY ARRAY['compte_corrige', 'enfant_ajoute', 'eleve_depart_enregistre', 'dossier_attribue',
+      'capacites_changees', 'contact_masque', 'fuite_signalee', 'depart_enregistre_equipe', 'paiement_en_retard',
+      'signalement_depose', 'eleve_inscrit'] LOOP
+    INSERT INTO public.notifications (destinataire, evenement, params, destination)
+    VALUES ('9e000000-0000-0000-0000-000000000001', v_ev, '{}'::jsonb, '/admin');
+  END LOOP;
+  FOREACH v_de IN ARRAY ARRAY['/admin', '/admin/inscriptions', '/admin/eleves', '/admin/familles', '/admin/equipe',
+      '/admin/equipe/signalements-contact', '/admin/inscriptions/CAND-00645',
+      '/admin/eleves/9e000000-0000-0000-0000-000000000005', '/admin/familles/9effffff-0000-0000-0000-00000000000a',
+      '/admin/equipe/collaborateurs/9e000000-0000-0000-0000-000000000002',
+      '/tuteur', '/admin/alertes', '/admin/operations/communications/messages'] LOOP
+    INSERT INTO public.notifications (destinataire, evenement, params, destination)
+    VALUES ('9e000000-0000-0000-0000-000000000001', 'dossier_attribue', '{}'::jsonb, v_de);
+  END LOOP;
+  BEGIN
+    INSERT INTO public.notifications (destinataire, evenement, params, destination)
+    VALUES ('9e000000-0000-0000-0000-000000000001', 'evenement_inconnu', '{}'::jsonb, '/admin');
+    RAISE EXCEPTION 'S15 : un evenement inconnu est accepte';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.notifications (destinataire, evenement, params, destination)
+    VALUES ('9e000000-0000-0000-0000-000000000001', 'dossier_attribue', '{}'::jsonb, '/admin/eleves/pas-un-uuid');
+    RAISE EXCEPTION 'S15 : une destination mal formee est acceptee';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  RAISE NOTICE 'S15 ok : evenements et destinations des notifications';
+END
+$s15$;
+
 ROLLBACK;
 SELECT 'GE-SOCLE : tous les scenarios sont passes' AS verdict;
