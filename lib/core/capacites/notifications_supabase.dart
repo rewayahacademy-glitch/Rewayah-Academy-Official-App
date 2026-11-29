@@ -631,5 +631,10 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'remplacement_personne_en_salle' => TypeNotification.remplacement,
   'signalement_eleve_recu' => TypeNotification.evenementOperationnel,
   'cahier_en_retard' => TypeNotification.changementSeance,
+  // GESTION-ELEVES (28/11/2026).
+  'dossier_attribue' ||
+  'capacites_changees' => TypeNotification.decisionDossier,
+  'contact_masque' => TypeNotification.messageMetier,
+  'fuite_signalee' => TypeNotification.evenementOperationnel,
   _ => TypeNotification.autre,
 };

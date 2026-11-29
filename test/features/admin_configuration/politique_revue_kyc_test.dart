@@ -213,7 +213,7 @@ void main() {
     await _monter(tester, etat: etat);
 
     // G3 : activee, la piece est hors de portee.
-    await _domaine(tester, AdminDomaine.personnes);
+    await _domaine(tester, AdminDomaine.equipe);
     // BE-LISTE : « Personnes » ouvre Candidatures.
     await choisirSection(tester, t.dossiers.titre);
     await _visible(tester, _ligne('Adam'));
@@ -223,7 +223,7 @@ void main() {
     await _ouvrirReglage(tester);
     await tester.tap(find.byType(Switch));
     await _stabiliser(tester);
-    await _domaine(tester, AdminDomaine.personnes);
+    await _domaine(tester, AdminDomaine.equipe);
     // BE-LISTE : « Personnes » ouvre Candidatures.
     await choisirSection(tester, t.dossiers.titre);
     await _visible(tester, _ligne('Adam'));
@@ -265,7 +265,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, etat: _etat(genreRelecteurRenseigne: false));
-    await _domaine(tester, AdminDomaine.personnes);
+    await _domaine(tester, AdminDomaine.equipe);
     // BE-LISTE : « Personnes » ouvre Candidatures.
     await choisirSection(tester, t.dossiers.titre);
     expect(find.text(t.dossiers.profilACompleter.titre), findsWidgets);
@@ -278,7 +278,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, etat: _etat(genreRelecteurRenseigne: false));
-    await _domaine(tester, AdminDomaine.personnes);
+    await _domaine(tester, AdminDomaine.equipe);
     // BE-LISTE : « Personnes » ouvre Candidatures.
     await choisirSection(tester, t.dossiers.titre);
     expect(find.text(t.dossiers.profilACompleter.titre), findsWidgets);
@@ -286,7 +286,7 @@ void main() {
     await _ouvrirReglage(tester);
     await tester.tap(find.byType(Switch));
     await _stabiliser(tester);
-    await _domaine(tester, AdminDomaine.personnes);
+    await _domaine(tester, AdminDomaine.equipe);
     // BE-LISTE : « Personnes » ouvre Candidatures.
     await choisirSection(tester, t.dossiers.titre);
     expect(find.text(t.dossiers.profilACompleter.titre), findsNothing);

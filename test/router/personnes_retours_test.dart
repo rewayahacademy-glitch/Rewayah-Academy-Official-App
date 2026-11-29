@@ -306,25 +306,21 @@ void main() {
     });
   }
 
-  testWidgets('1440 : la barre laterale ne montre plus, sous Personnes, que '
-      'Importer et Suppressions', (WidgetTester tester) async {
+  testWidgets('1440 : plus de domaine Personnes, ses pages sont rangees dans '
+      'Inscriptions, Eleves et familles, Classes et Equipe (directeur, '
+      '28/11/2026)', (WidgetTester tester) async {
     await _monter(tester, '/admin/personnes', const Size(1440, 900));
     final Finder barre = find.byKey(AdminShell.barreLateraleKey);
     Finder dans(String libelle) =>
         find.descendant(of: barre, matching: find.text(libelle));
-    expect(dans(t.admin.importInscriptions.onglet), findsOneWidget);
-    expect(dans(t.admin.suppressions.onglet), findsOneWidget);
-    for (final String retire in <String>[
-      t.dossiers.titre,
-      t.admin.comptes.titre,
-      t.admin.candidatures.titre,
-      t.reprisesAdmin.onglet,
-      t.admin.listeEnseignants.titre,
-      t.recrutement.invitations.onglet,
-      t.admin.equipe.titre,
-      t.nav.admin.sousLiens.admissions,
+    expect(dans(t.nav.admin.personnes), findsNothing);
+    for (final String domaine in <String>[
+      t.nav.admin.inscriptions,
+      t.nav.admin.elevesFamilles,
+      t.nav.admin.classes,
+      t.nav.admin.equipe,
     ]) {
-      expect(dans(retire), findsNothing, reason: retire);
+      expect(dans(domaine), findsOneWidget, reason: domaine);
     }
   });
 }

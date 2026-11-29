@@ -83,8 +83,14 @@ class MenuAncre<T> extends StatefulWidget {
     this.animation = animationMenu,
     this.arrondiFocus,
     this.controleur,
+    this.auToucher,
     super.key,
   });
+
+  /// GESTION-ELEVES (28/11/2026, « toucher un domaine ouvre toujours sa
+  /// page ») : ce que fait le toucher quand il ne doit pas ouvrir le menu ;
+  /// le menu s'ouvre alors a l'appui long. `null` : le toucher ouvre le menu.
+  final VoidCallback? auToucher;
 
   /// Ouvre le menu a la demande (appui long) ; `null` : le toucher seul.
   final MenuAncreControleur? controleur;
@@ -164,7 +170,11 @@ class _EtatMenuAncre<T> extends State<MenuAncre<T>> {
         onSelected: widget.onSelected,
         itemBuilder: widget.itemBuilder,
         child: Pressable.selon(
-          onPress: () => _cle.currentState?.showButtonMenu(),
+          onPress:
+              widget.auToucher ?? () => _cle.currentState?.showButtonMenu(),
+          onLongPress: widget.auToucher == null
+              ? null
+              : () => _cle.currentState?.showButtonMenu(),
           libelleSemantique: widget.libelle,
           arrondiFocus: widget.arrondiFocus,
           constructeur: widget.declencheur,

@@ -75,7 +75,7 @@ Future<void> _voirPiece(WidgetTester tester, String prenom) async {
           .descendant(
             of: rail,
             matching: find.bySemanticsLabel(
-              RegExp(AdminDomaine.personnes.libelle),
+              RegExp(AdminDomaine.equipe.libelle),
             ),
           )
           .first,
@@ -88,9 +88,8 @@ Future<void> _voirPiece(WidgetTester tester, String prenom) async {
     await _stabiliser(tester);
     ProviderScope.containerOf(tester.element(find.byType(RewayahApp)))
         .read(routeurProvider)
-        .go(Routes.adminPersonnes);
+        .go(Routes.adminPersonnesDossiers);
     await _stabiliser(tester);
-    await choisirSection(tester, t.dossiers.titre);
   } else if (mobile) {
     await tester.tap(find.bySemanticsLabel(t.nav.admin.menu));
     await _stabiliser(tester);
@@ -99,7 +98,7 @@ Future<void> _voirPiece(WidgetTester tester, String prenom) async {
     await tester.tap(
       find.descendant(
         of: mobile ? find.byKey(AdminShell.tiroirKey) : barre,
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);

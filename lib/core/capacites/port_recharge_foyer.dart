@@ -411,7 +411,13 @@ class MontantRecharge {
     required this.beneficiaireId,
     required this.montant,
     this.nbMois,
+    this.detteFamille = false,
   });
+
+  /// Vrai pour le choix « Regler les frais dus » (PAIEMENT-SUITE) : la dette
+  /// de la famille seule, sans mois d'avance ; [beneficiaireId] est alors
+  /// vide et [montant] celui que la famille lit.
+  final bool detteFamille;
 
   /// Le beneficiaire.
   final String beneficiaireId;

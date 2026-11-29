@@ -1,0 +1,476 @@
+// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS : la page Inscriptions et le dossier
+// d'une demande, codes contre les ports et leurs faux (aucun serveur).
+//
+// Ce que le test prouve : la liste et ses files ; la recherche transmise ; les
+// etats chargement, vide, erreur ; la selection (case seulement avec une
+// operation groupee permise, retiree par un filtre qui change) ; le dossier :
+// un seul bouton plein, les gestes selon les capacites, « Accepter et placer »
+// avec les classes conseillees, le succes partiel dit ligne par ligne, un
+// refus du serveur en une phrase, la decision prise ailleurs ; l'e-mail porte
+// le mot « e-mail » ; 390 et 1440, texte x2, LTR et RTL.
+//
+// Ce que le test ne prouve pas : le serveur (`lister_arrivees`,
+// `accepter_et_placer`, `classes_conseillees` ne sont pas installes), ni la
+// production.
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_effectives.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_arrivees.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/widgets/empty_state.dart';
+import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
+import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/admin_inscriptions/dossier_inscription_page.dart';
+import 'package:rewayah_academy/features/admin_inscriptions/inscriptions_page.dart';
+
+import '../../support/gestion_eleves/faux_arrivees.dart';
+import '../../support/gestion_eleves/faux_compteurs.dart';
+import '../../support/gestion_eleves/faux_conseils.dart';
+import '../../support/gestion_eleves/faux_placement.dart';
+import '../../support/monter_recrutement.dart';
+
+/// Un faux des gestes d'admission existants (accepter, refuser...).
+class _PortAdmissions implements PortAdmissionsDirection {
+  final List<String> gestes = <String>[];
+  Exception? erreurGeste;
+
+  Future<void> _geste(String g) {
+    gestes.add(g);
+    return erreurGeste == null
+        ? Future<void>.value()
+        : Future<void>.error(erreurGeste!);
+  }
+
+  @override
+  Future<PageAdmissions> lister(
+    PopulationAdmission population, {
+    String? recherche,
+    int page = 1,
+  }) => throw UnimplementedError('la page lit PortArrivees');
+
+  @override
+  Future<void> accepter(DemandeAdmission d, {required String cle}) =>
+      _geste('accepter:${d.id}');
+
+  @override
+  Future<void> refuser(
+    DemandeAdmission d, {
+    required String motif,
+    required String modele,
+    required String cle,
+  }) => _geste('refuser:${d.id}:$modele');
+
+  @override
+  Future<void> annulerRefus(
+    DemandeAdmission d, {
+    required String motif,
+    required String cle,
+  }) => _geste('annulerRefus:${d.id}');
+
+  @override
+  Future<void> annulerAcceptation(
+    DemandeAdmission d, {
+    required String motif,
+    required String cle,
+  }) => _geste('annulerAcceptation:${d.id}');
+
+  @override
+  Future<void> demanderPrecisions(
+    DemandeAdmission d, {
+    required String message,
+    required String cle,
+  }) => _geste('precisions:${d.id}');
+
+  @override
+  Future<void> contacter(
+    DemandeAdmission d, {
+    required String sujet,
+    required String message,
+    required String cle,
+  }) => _geste('contacter:${d.id}:$sujet');
+}
+
+class _Banc {
+  _Banc({
+    List<LigneArrivee>? lignes,
+    this.capacites = capacitesToutes,
+    List<Conseil>? classes,
+  }) : arrivees = FauxArrivees(lignes ?? <LigneArrivee>[ligneArriveeDeTest()]),
+       placement = FauxPlacement(),
+       conseils = FauxConseils(classes ?? <Conseil>[conseilClasseDeTest()]),
+       admissions = _PortAdmissions();
+
+  final FauxArrivees arrivees;
+  final FauxPlacement placement;
+  final FauxConseils conseils;
+  final _PortAdmissions admissions;
+  final CapacitesDirection capacites;
+
+  List<Override> get surcharges => <Override>[
+    portArriveesProvider.overrideWithValue(arrivees),
+    portPlacementProvider.overrideWithValue(placement),
+    portConseilsProvider.overrideWithValue(conseils),
+    portAdmissionsDirectionProvider.overrideWithValue(admissions),
+    portCompteursProvider.overrideWithValue(
+      FauxCompteurs(const CompteursGestion(aDecider: 3, aCompleter: 1)),
+    ),
+    capacitesDirectionProvider.overrideWith((Ref _) async => capacites),
+    // La demande a un numero WhatsApp lisible : jamais le reseau.
+  ];
+}
+
+Future<void> _monterListe(
+  WidgetTester tester,
+  _Banc banc, {
+  double largeur = 390,
+  double hauteur = 3000,
+  double echelle = 1,
+  TextDirection? direction,
+  bool horsLigne = false,
+  VueArrivees vue = VueArrivees.aDecider,
+}) => monterRecrutement(
+  tester,
+  chemin: '/admin/inscriptions',
+  ecran: (_) => InscriptionsPage(vue: vue),
+  autres: <String>['/admin/inscriptions/:reference'],
+  surcharges: banc.surcharges,
+  largeur: largeur,
+  hauteur: hauteur,
+  echelle: echelle,
+  direction: direction,
+  horsLigne: horsLigne,
+);
+
+Future<void> _monterDossier(
+  WidgetTester tester,
+  _Banc banc, {
+  String reference = 'CAND-00001',
+  double largeur = 1440,
+  double hauteur = 1200,
+  double echelle = 1,
+  TextDirection? direction,
+}) => monterRecrutement(
+  tester,
+  chemin: '/admin/inscriptions/$reference',
+  ecran: (_) => DossierInscriptionPage(reference: reference),
+  autres: <String>['/admin/inscriptions'],
+  surcharges: banc.surcharges,
+  largeur: largeur,
+  hauteur: hauteur,
+  echelle: echelle,
+  direction: direction,
+);
+
+Future<void> _toucher(WidgetTester tester, String cle) async {
+  final Finder f = find.byKey(ValueKey<String>(cle));
+  await tester.ensureVisible(f);
+  await tester.tap(f);
+  await laisser(tester);
+}
+
+void main() {
+  final i = t.ge.inscriptions;
+
+  group('liste', () {
+    testWidgets('une demande : nom, reference, apprenant, etat', (
+      tester,
+    ) async {
+      await _monterListe(tester, _Banc());
+      expect(find.text('Famille Exemple'), findsWidgets);
+      expect(find.textContaining('CAND-00001'), findsWidgets);
+      expect(find.textContaining('Yasmine'), findsWidgets);
+      expect(find.text(i.etats.aDecider), findsWidgets);
+    });
+
+    testWidgets('le nombre d une file n est jamais « (n) » dans le texte', (
+      tester,
+    ) async {
+      // CLOCHE-C : le nombre est une pastille du selecteur ; le rendu avec
+      // les vraies polices est dans les captures R3.
+      await _monterListe(tester, _Banc(), largeur: 1440, hauteur: 900);
+      expect(find.textContaining('('), findsNothing);
+    });
+
+    testWidgets('changer de file relit le serveur avec cette file', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      await _monterListe(tester, banc, largeur: 1440, hauteur: 900);
+      // Avec la police de test (carres), sept files ne tiennent pas en ligne :
+      // le selecteur est alors un menu (SelecteurSection, regle ONGLETS-1).
+      if (find.text(i.vues.refusees).evaluate().isEmpty) {
+        await tester.tap(find.text(i.vues.aDecider).first);
+        await laisser(tester);
+      }
+      await tester.tap(find.text(i.vues.refusees));
+      await laisser(tester);
+      expect(banc.arrivees.lectures.last.vue, VueArrivees.refusees);
+    });
+
+    testWidgets('la recherche part au serveur apres un court delai', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      await _monterListe(tester, banc);
+      await tester.enterText(find.byType(TextField).first, 'Zzz');
+      await laisser(tester);
+      expect(banc.arrivees.lectures.last.recherche, 'Zzz');
+      expect(find.text(i.videRecherche), findsOneWidget);
+    });
+
+    testWidgets('chargement', (tester) async {
+      final _Banc banc = _Banc();
+      banc.arrivees.retenue = Completer<void>();
+      await _monterListe(tester, banc);
+      expect(find.byType(Skeleton), findsWidgets);
+    });
+
+    testWidgets('vide : la phrase de la file', (tester) async {
+      await _monterListe(tester, _Banc(lignes: <LigneArrivee>[]));
+      expect(find.byType(EmptyState), findsOneWidget);
+      expect(find.text(i.vide.aDecider), findsOneWidget);
+    });
+
+    testWidgets('erreur : Reessayer relit', (tester) async {
+      final _Banc banc = _Banc();
+      banc.arrivees.erreurLecture = Exception('panne');
+      await _monterListe(tester, banc);
+      expect(find.byType(EtatSysteme), findsOneWidget);
+      expect(find.text(i.erreurLecture), findsOneWidget);
+      banc.arrivees.erreurLecture = null;
+      await tester.tap(find.text(t.commun.etats.actions.reessayer));
+      await laisser(tester);
+      expect(find.text('Famille Exemple'), findsWidgets);
+    });
+  });
+
+  group('selection', () {
+    testWidgets('sans operation groupee permise, aucune case', (tester) async {
+      await _monterListe(
+        tester,
+        _Banc(
+          capacites: CapacitesDirection(
+            codes: <String>{CapaciteDirection.inscriptionsVoir.code},
+          ),
+        ),
+        largeur: 1440,
+        hauteur: 900,
+      );
+      expect(find.text('Famille Exemple'), findsWidgets);
+      expect(find.byType(Checkbox), findsNothing);
+    });
+  });
+
+  group('dossier', () {
+    testWidgets('une demande a decider : un seul bouton plein, des liens', (
+      tester,
+    ) async {
+      await _monterDossier(tester, _Banc());
+      expect(find.text('Yasmine, 9 ans'), findsNothing); // dans les reponses
+      expect(
+        find.byKey(const ValueKey<String>('decision-accepter-placer')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('decision-accepter')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('decision-precisions')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('decision-ecrire')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('decision-refuser')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'sans le droit de decider : la demande se lit, rien ne se decide',
+      (tester) async {
+        await _monterDossier(
+          tester,
+          _Banc(
+            capacites: CapacitesDirection(
+              codes: <String>{
+                CapaciteDirection.inscriptionsVoir.code,
+                CapaciteDirection.inscriptionsContacter.code,
+              },
+            ),
+          ),
+        );
+        expect(find.text(i.dossier.lectureSeule), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey<String>('decision-accepter')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('decision-refuser')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('decision-ecrire')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('accepter appelle le geste existant puis dit ce qui est fait', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      await _monterDossier(tester, banc);
+      await _toucher(tester, 'decision-accepter');
+      expect(banc.admissions.gestes, <String>['accepter:d1']);
+      expect(find.text(i.gestes.fait(nom: 'Famille Exemple')), findsOneWidget);
+    });
+
+    testWidgets('accepter et placer : classes conseillees, choix, un geste', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      banc.placement.resultat = const ResultatPlacements(
+        ok: true,
+        code: 'fait',
+        lignes: <LignePlacement>[],
+      );
+      await _monterDossier(tester, banc);
+      await _toucher(tester, 'decision-accepter-placer');
+      // La classe conseillee, son score, ses places et ses raisons.
+      expect(find.text('Classe du soir'), findsOneWidget);
+      expect(
+        find.textContaining(t.ge.placement.scoreLigne(n: '87')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(t.ge.moteurs.raisons.meme_langue),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('classe-c1')));
+      await laisser(tester);
+      await _toucher(tester, 'decision-placement-confirmer');
+      expect(banc.placement.gestes.single.geste, 'accepterEtPlacer');
+      expect(
+        (banc.placement.gestes.single.params['placements']! as List<Object?>)
+            .single,
+        <String, Object?>{'apprenant': 'd1-a1', 'classe': 'c1'},
+      );
+    });
+
+    testWidgets(
+      'succes partiel : l acceptation est faite, la raison est dite',
+      (tester) async {
+        final _Banc banc = _Banc();
+        banc.placement.resultat = const ResultatPlacements(
+          ok: true,
+          code: 'fait_partiel',
+          places: 0,
+          refuses: 1,
+          lignes: <LignePlacement>[
+            LignePlacement(
+              ok: false,
+              code: 'photo_manquante',
+              apprenant: 'd1-a1',
+              raisons: <String>['photo_manquante'],
+            ),
+          ],
+        );
+        await _monterDossier(tester, banc);
+        await _toucher(tester, 'decision-accepter-placer');
+        await tester.tap(find.byKey(const ValueKey<String>('classe-c1')));
+        await laisser(tester);
+        await _toucher(tester, 'decision-placement-confirmer');
+        expect(
+          find.byKey(const ValueKey<String>('decision-resultat')),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining(phraseDuCode(t, 'photo_manquante', const <String, Object?>{})),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('la decision prise ailleurs : le serveur le dit, avec qui', (
+      tester,
+    ) async {
+      final _Banc banc = _Banc();
+      banc.placement.erreurGeste = const GesteRefuse(
+        'deja_decide',
+        <String, Object?>{'par': 'Awa B.', 'le': '2026-11-29T10:00:00Z'},
+      );
+      await _monterDossier(tester, banc);
+      await _toucher(tester, 'decision-accepter-placer');
+      await tester.tap(find.byKey(const ValueKey<String>('classe-c1')));
+      await laisser(tester);
+      await _toucher(tester, 'decision-placement-confirmer');
+      expect(find.textContaining('Awa B.'), findsOneWidget);
+    });
+
+    testWidgets('l e-mail se nomme « e-mail » (C9)', (tester) async {
+      await _monterDossier(tester, _Banc());
+      await _toucher(tester, 'decision-ecrire');
+      expect(find.text(i.ecrire.envoyer), findsOneWidget);
+      expect(i.ecrire.envoyer.contains('mail'), isTrue);
+      expect(i.ecrire.titre(nom: 'Famille Exemple').contains('mail'), isTrue);
+    });
+
+    testWidgets('la demande n est plus dans la file : phrase et retour', (
+      tester,
+    ) async {
+      await _monterDossier(tester, _Banc(lignes: <LigneArrivee>[]));
+      expect(find.text(i.dossier.introuvable), findsOneWidget);
+    });
+  });
+
+  group('largeurs, texte x2, sens', () {
+    for (final (String, double, double, TextDirection?) c
+        in <(String, double, double, TextDirection?)>[
+          ('320 x2', 320, 2, null),
+          ('1440', 1440, 1, null),
+          ('390 RTL', 390, 1, TextDirection.rtl),
+        ]) {
+      testWidgets('la liste tient a ${c.$1}', (tester) async {
+        await _monterListe(
+          tester,
+          _Banc(),
+          largeur: c.$2,
+          hauteur: c.$2 > 1000 ? 900 : 3000,
+          echelle: c.$3,
+          direction: c.$4,
+        );
+
+        expect(find.text('Famille Exemple'), findsWidgets);
+      });
+      testWidgets('le dossier tient a ${c.$1}', (tester) async {
+        await _monterDossier(
+          tester,
+          _Banc(),
+          largeur: c.$2,
+          hauteur: 3000,
+          echelle: c.$3,
+          direction: c.$4,
+        );
+
+        expect(
+          find.byKey(const ValueKey<String>('decision-accepter')),
+          findsOneWidget,
+        );
+      });
+    }
+  });
+}

@@ -1,53 +1,103 @@
-// Les adresses de la gestion des eleves (CONTRAT-V1 §4.4). Constantes et
-// fabriques ; `routes.dart` n'est pas alourdi. Les noms et adresses sont ceux
-// du contrat : le lot BARRE-INSCRIPTIONS cree le meme fichier, avec les memes
-// noms.
+// GESTION-ELEVES (CONTRAT-V1 §4.4) : les adresses des pages de la gestion des
+// eleves. Une classe a part pour ne pas alourdir `routes.dart`. Toutes sont
+// sous `/admin` : la direction y entre selon ses capacites, jamais selon un
+// role (`CapaciteDirection`), et le serveur reste la barriere.
+
+import '../gestion_eleves/capacites_direction.dart';
 
 /// Les adresses de la gestion des eleves.
 abstract final class RoutesGestionEleves {
-  /// La page Inscriptions.
+  /// La page Inscriptions (`?vue=a_decider|a_completer|acceptees|refusees|
+  /// retirees|interrompues|toutes`). Capacite : `inscriptions.voir`.
   static const String inscriptions = '/admin/inscriptions';
 
-  /// Une demande, en page.
+  /// Le motif de la route d'une demande, en page. Capacite :
+  /// `inscriptions.voir`.
   static const String inscription = '/admin/inscriptions/:reference';
 
-  /// La page Eleves.
+  /// La page Eleves (`?vue=...`). Capacite : `eleves.voir`.
   static const String eleves = '/admin/eleves';
 
-  /// Le dossier d'un eleve.
+  /// Le motif du dossier d'un eleve. Capacite : `eleves.voir`.
   static const String eleve = '/admin/eleves/:eleveId';
 
-  /// La page Familles.
+  /// La page Familles. Capacite : `eleves.voir`.
   static const String familles = '/admin/familles';
 
-  /// La page d'une famille (l'arbre).
+  /// Le motif de la page Famille (l'arbre). Capacite : `eleves.voir`.
   static const String famille = '/admin/familles/:foyerId';
 
-  /// La page Equipe de la direction.
+  /// La page Equipe de la direction. Capacite : `equipe.voir`.
   static const String equipe = '/admin/equipe';
 
-  /// Un collaborateur et ses capacites.
+  /// Le motif d'un collaborateur et de ses capacites. Capacite :
+  /// `equipe.voir`.
   static const String collaborateur = '/admin/equipe/collaborateurs/:profilId';
 
-  /// Les contacts masques.
+  /// Les messages ou un contact a ete masque. Capacite :
+  /// `messages.signalements_contact`.
   static const String contactsMasques = '/admin/equipe/signalements-contact';
 
-  /// L'adresse de la demande [reference].
-  static String inscriptionPour(String reference) =>
-      '$inscriptions/${Uri.encodeComponent(reference)}';
+  /// Vrai pour une adresse d'une page de la gestion des eleves : un associe y
+  /// entre (la capacite et le serveur decident), au lieu d'etre renvoye a ses
+  /// seules candidatures.
+  static bool estPageGestion(String chemin) {
+    bool sous(String base) => chemin == base || chemin.startsWith('$base/');
+    return sous(inscriptions) || sous(eleves) || sous(familles) || sous(equipe);
+  }
 
-  /// L'adresse de la liste des eleves, sur la vue [vue] (valeur serveur).
-  static String elevesVue(String vue) => '$eleves?vue=$vue';
+  /// L'adresse de la page Inscriptions ouverte sur une file.
+  static String inscriptionsVue(String vue) =>
+      '$inscriptions?vue=${Uri.encodeQueryComponent(vue)}';
 
-  /// L'adresse du dossier de l'eleve [eleveId].
+  /// L'adresse d'une demande, par sa reference `CAND-00000`. [vue] et
+  /// [recherche] gardent la file d'ou l'on vient (Precedent et Suivant, retour).
+  static String inscriptionPour(
+    String reference, {
+    String? vue,
+    String? recherche,
+  }) => Uri(
+    path: '$inscriptions/${Uri.encodeComponent(reference)}',
+    queryParameters: <String, String>{
+      'vue': ?vue,
+      if (recherche != null && recherche.isNotEmpty) 'q': recherche,
+    },
+  ).toString();
+
+  /// L'adresse de la page Eleves ouverte sur une vue.
+  static String elevesVue(String vue) =>
+      '$eleves?vue=${Uri.encodeQueryComponent(vue)}';
+
+  /// L'adresse du dossier d'un eleve.
   static String elevePour(String eleveId) =>
       '$eleves/${Uri.encodeComponent(eleveId)}';
 
-  /// L'adresse de la famille [foyerId].
+  /// L'adresse de la page d'une famille.
   static String famillePour(String foyerId) =>
       '$familles/${Uri.encodeComponent(foyerId)}';
 
-  /// L'adresse du collaborateur [profilId].
+  /// L'adresse d'un collaborateur.
   static String collaborateurPour(String profilId) =>
       '$equipe/collaborateurs/${Uri.encodeComponent(profilId)}';
+
+  /// La capacite exigee par une adresse de la gestion des eleves, ou `null`
+  /// quand l'adresse n'en est pas une. Sans elle : retour a `/admin`.
+  static CapaciteDirection? capacitePour(String chemin) {
+    if (chemin == contactsMasques) {
+      return CapaciteDirection.messagesSignalementsContact;
+    }
+    if (chemin == equipe || chemin.startsWith('$equipe/')) {
+      return CapaciteDirection.equipeVoir;
+    }
+    if (chemin == inscriptions || chemin.startsWith('$inscriptions/')) {
+      return CapaciteDirection.inscriptionsVoir;
+    }
+    if (chemin == eleves ||
+        chemin.startsWith('$eleves/') ||
+        chemin == familles ||
+        chemin.startsWith('$familles/')) {
+      return CapaciteDirection.elevesVoir;
+    }
+    return null;
+  }
 }

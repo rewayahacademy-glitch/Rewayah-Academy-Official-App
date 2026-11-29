@@ -145,9 +145,6 @@ const Map<String, int> _domaines = <String, int>{
   // CORRIGER-SOURATE-DIRECTION (12/11/2026) : les sourates retirables d'une
   // Classe.
   'souratesRetirables': 7,
-  // GESTION-ELEVES (29/11/2026) : pages Eleves, Familles, Famille (ge.eleves,
-  // ge.familles, ge.personnes), traduites en arabe.
-  'ge': 100,
   // SUIVI-ATTENTE (12/11/2026) : le suivi de l'attente de la classe.
   'suiviAttente': 100,
   // PARCOURS-BOUT-EN-BOUT (22/11/2026) : la frise de l'inscription et
@@ -171,6 +168,8 @@ const Map<String, int> _domaines = <String, int>{
   'onboarding': 300,
   // WHATSAPP-FAMILLE (directeur, 23/11/2026) : le numero WhatsApp de la famille.
   'whatsapp': 10,
+  // GESTION-ELEVES (V1-E-BARRE-INSCRIPTIONS) : codes, barre, inscriptions, placement.
+  'ge': 200,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;
