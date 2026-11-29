@@ -235,7 +235,7 @@ Future<FauxServiceValidation> _monterCoque(
     tester,
     find.descendant(
       of: find.byKey(AdminShell.barreLateraleKey),
-      matching: find.text(AdminDomaine.personnes.libelle),
+      matching: find.text(AdminDomaine.equipe.libelle),
     ),
   );
   // BE-LISTE : « Personnes » ouvre Candidatures ; « Dossiers a valider » se

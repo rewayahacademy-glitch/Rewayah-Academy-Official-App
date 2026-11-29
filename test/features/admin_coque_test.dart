@@ -81,9 +81,22 @@ void main() {
     for (int i = 0; i < domaines.length; i++) {
       final AdminDomaine domaine = domaines[i];
       final String avant = _chemin(routeur);
-      await tester.tap(
-        _dans(AdminShell.barreLateraleKey, find.text(domaine.libelle)),
+      final Finder entree = _dans(
+        AdminShell.barreLateraleKey,
+        find.text(domaine.libelle),
       );
+      // Le panneau defile et ne construit que ce qui est proche de l'ecran.
+      if (entree.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          entree,
+          200,
+          scrollable: _dans(
+            AdminShell.barreLateraleKey,
+            find.byType(Scrollable),
+          ).first,
+        );
+      }
+      await tester.tap(entree);
       await _stabiliser(tester);
       final String? cible = domaine.chemin;
       if (cible == null) {
@@ -91,7 +104,11 @@ void main() {
         expect(_chemin(routeur), avant, reason: domaine.name);
         continue;
       }
-      expect(_chemin(routeur), startsWith(cible), reason: domaine.name);
+      expect(
+        _chemin(routeur),
+        startsWith(Uri.parse(cible).path),
+        reason: domaine.name,
+      );
       final NavigationDrawer tiroir = tester.widget<NavigationDrawer>(
         _dans(AdminShell.barreLateraleKey, find.byType(NavigationDrawer)),
       );
@@ -123,15 +140,20 @@ void main() {
       findsOneWidget,
     );
 
-    // NAV-SOUS-LIENS : Personnes ouvre le menu de ses pages. PERSONNES-UNE-
-    // PAGE (e) : il n'y reste qu'Importer et Suppressions.
+    // Directeur, 28/11/2026 : toucher un domaine ouvre sa page ; ses pages
+    // s'ouvrent en menu a l'appui long.
     await tester.tap(
-      _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.personnes.libelle)),
+      _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
     );
     await _stabiliser(tester);
-    await tester.tap(find.text(t.admin.importInscriptions.onglet).last);
+    expect(_chemin(routeur), Routes.adminPersonnes);
+    await tester.longPress(
+      _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
+    );
     await _stabiliser(tester);
-    expect(_chemin(routeur), Routes.adminPersonnesImport);
+    await tester.tap(find.text(t.admin.listeEnseignants.titre).last);
+    await _stabiliser(tester);
+    expect(_chemin(routeur), Routes.adminPersonnesEnseignants);
 
     await tester.tap(
       _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.accueil.libelle)),
@@ -156,7 +178,7 @@ void main() {
     expect(find.byKey(AdminShell.tiroirKey), findsOneWidget);
 
     await tester.tap(
-      _dans(AdminShell.tiroirKey, find.text(AdminDomaine.personnes.libelle)),
+      _dans(AdminShell.tiroirKey, find.text(AdminDomaine.equipe.libelle)),
     );
     await _stabiliser(tester);
     expect(find.byKey(AdminShell.tiroirKey), findsNothing);
@@ -248,7 +270,7 @@ void main() {
     await tester.tap(
       _dans(
         AdminShell.barreLateraleKey,
-        find.text(AdminDomaine.personnes.libelle),
+        find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -286,7 +308,7 @@ void main() {
     await tester.tap(
       _dans(
         AdminShell.barreLateraleKey,
-        find.text(AdminDomaine.personnes.libelle),
+        find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -297,7 +319,11 @@ void main() {
     final NavigationDrawer tiroir = tester.widget<NavigationDrawer>(
       _dans(AdminShell.barreLateraleKey, find.byType(NavigationDrawer)),
     );
-    expect(tiroir.selectedIndex, domaines.indexOf(AdminDomaine.personnes));
+    // Les Comptes sont sous « Eleves et familles » dans la nouvelle barre.
+    expect(
+      tiroir.selectedIndex,
+      domaines.indexOf(AdminDomaine.elevesFamilles),
+    );
   });
 
   testWidgets('Accueil : la 2e ligne de dossier ouvre ce dossier-la', (
