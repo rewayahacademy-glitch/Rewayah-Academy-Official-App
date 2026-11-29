@@ -143,16 +143,23 @@ DO $cas$ DECLARE e uuid; c1 uuid; c2 uuid; r jsonb; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('9', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
--- ===== Cas 10 : genre de la classe a regler
-DO $cas$ DECLARE e uuid; c1 uuid; c2 uuid; r jsonb; BEGIN
+-- ===== Cas 10 : genre de la classe a regler (M4 bis du 29/11) : vide = possible avec reserve, non vide = bloquee
+DO $cas$ DECLARE e uuid; c1 uuid; c1b uuid; c2 uuid; r jsonb; BEGIN
   PERFORM pg_temp.admin();
   e := pg_temp.eleve_e();
-  c1 := pg_temp.mk_classe('Classe sans genre', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18],
+  c1 := pg_temp.mk_classe('Classe sans genre vide', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18],
           'Europe/Paris', 5, pg_temp.mk_ens('female', ARRAY['francais']), false);
+  c1b := pg_temp.mk_classe('Classe sans genre non vide', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18],
+          'Europe/Paris', 5, pg_temp.mk_ens('female', ARRAY['francais']), false, 2);
+  PERFORM pg_temp.remplir(c1b, 2);
   c2 := pg_temp.classe_c(19, 3, NULL, 'enfant_6_9', 1);
   r := public.classes_conseillees(p_eleve_id => e);
   PERFORM pg_temp.verifier(pg_temp.rang1(r) = c2::text, 'rang 1 attendu C2');
-  PERFORM pg_temp.verifier('GENRE_CLASSE_A_REGLER' = ANY (pg_temp.codes(pg_temp.ligne(r, c1), 'blocages')), 'GENRE_CLASSE_A_REGLER');
+  PERFORM pg_temp.verifier('GENRE_CLASSE_A_REGLER' = ANY (pg_temp.codes(pg_temp.ligne(r, c1b), 'blocages')), 'non vide : GENRE_CLASSE_A_REGLER');
+  PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(pg_temp.ligne(r, c1) -> 'blocages') = 0, 'vide : plus bloquee');
+  PERFORM pg_temp.verifier(pg_temp.ligne(r, c1) ->> 'bande' = 'possible', 'vide : possible, jamais conseillee');
+  PERFORM pg_temp.verifier('GENRE_FIXE_PAR_LE_PREMIER_ELEVE' = ANY (pg_temp.codes(pg_temp.ligne(r, c1), 'reserves'))
+    AND pg_temp.a_raison(pg_temp.ligne(r, c1), 'GENRE_FIXE_PAR_LE_PREMIER_ELEVE'), 'reserve et raison « le premier eleve fixe le genre »');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('10', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;

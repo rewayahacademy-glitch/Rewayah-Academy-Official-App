@@ -175,8 +175,16 @@ BEGIN
       v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'GENRE_INCOMPATIBLE',
         'valeurs', pg_catalog.jsonb_build_object('genre_classe', v_c.genre_public));
     END IF;
+    -- M4 bis (arbitrage du 29/11) : une classe VIDE dont le genre n'est pas regle n'est plus bloquee : le premier eleve place
+    -- fixe son genre ; elle est « possible » (reserve), jamais « conseillee ». Une classe NON vide non reglee reste fermee (D3).
     IF v_c.genre_public IS NULL OR (v_c.genre_public = 'indetermine' AND NOT v_c.mixte) THEN
-      v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'GENRE_CLASSE_A_REGLER', 'valeurs', '{}'::jsonb);
+      IF v_c.effectif = 0 THEN
+        v_resv := v_resv || pg_catalog.jsonb_build_object('code', 'GENRE_FIXE_PAR_LE_PREMIER_ELEVE');
+        v_crit := v_crit || pg_catalog.jsonb_build_object('critere', 'genre', 'etat', 'connu', 'note', 0.5, 'poids', 0,
+          'code', 'GENRE_FIXE_PAR_LE_PREMIER_ELEVE', 'sens', 'neutre', 'valeurs', '{}'::jsonb);
+      ELSE
+        v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'GENRE_CLASSE_A_REGLER', 'valeurs', '{}'::jsonb);
+      END IF;
     END IF;
     IF v_c.mixte AND v_c.type_public = 'enfant' AND NOT v_mixite THEN
       v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'MIXITE_ENFANTS_FERMEE', 'valeurs', '{}'::jsonb);

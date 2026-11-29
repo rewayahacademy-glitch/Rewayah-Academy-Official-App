@@ -92,6 +92,11 @@ BEGIN
   c[6] := pg_temp.mk_classe('Avec la soeur', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[6], ARRAY[18], 'Europe/Paris', 5, ens);
   PERFORM pg_temp.membre(c[6], pg_temp.mk_eleve('Autre soeur', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', f));
   PERFORM pg_temp.membre(c[1], s[6]);
+  -- M4 bis (29/11) : une classe VIDE sans genre regle accepte (le premier eleve fixe son genre) ; une classe NON vide sans genre regle refuse
+  c[7] := pg_temp.mk_classe('Vide sans genre', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[7], ARRAY[18], 'Europe/Paris', 5, ens);
+  c[8] := pg_temp.mk_classe('Non vide sans genre', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[2], ARRAY[10], 'Europe/Paris', 5, ens);
+  PERFORM pg_temp.remplir(c[8], 1);
+  c[9] := pg_temp.mk_classe('Adultes vide sans genre', 'adulte', 'indetermine', 'francais', 'lecture_lente', ARRAY[7], ARRAY[10], 'Europe/Paris', 6, ens);
   -- la photo : la porte de PLACEMENT lit profiles.photo_storage_key ; les moteurs lisent student_profiles.avatar_storage_key
   -- (PHOTOS-1, une seule source par personne). On pose les deux cles pour comparer les AUTRES regles ; l'ecart de source est
   -- compte a part (cas « Photo », s[5]).
@@ -102,7 +107,7 @@ BEGIN
   FOR i IN 1 .. 6 LOOP
     v_r := public.classes_conseillees(p_eleve_id => s[i], p_taille => 50);
     v_pre := v_r -> 'sujet' -> 'prerequis';
-    FOR j IN 1 .. 6 LOOP
+    FOR j IN 1 .. 9 LOOP
       v_ligne := pg_temp.ligne(v_r, c[j]);
       IF v_ligne IS NULL THEN CONTINUE; END IF;  -- la classe actuelle sort de l'univers
       v_moteur := pg_catalog.jsonb_array_length(v_ligne -> 'blocages') = 0 AND pg_catalog.jsonb_array_length(v_pre) = 0;
