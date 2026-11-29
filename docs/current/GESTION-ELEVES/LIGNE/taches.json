@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T17:00Z",
+  "mis_a_jour": "2026-11-29T17:20Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -743,10 +743,10 @@
       "depend_de": [
         "V1-FAMILLE-GESTES"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-double-verrous",
       "pr": 757,
-      "preuve": "Relecture du 29/11 : interblocage avec le webhook Stripe et avec fac_emettre_facture (transaction victime annulée, aucune donnée faussée). Migration prévue 20261210198200."
+      "preuve": "Relecture du 29/11 : interblocage avec le webhook Stripe et avec fac_emettre_facture (transaction victime annulée, aucune donnée faussée). Migration prévue 20261210198200. Ordre retenu par l'agent (l'ordre prescrit créait deux nouveaux interblocages, reproduits) : verrou consultatif du foyer, commandes en cours de la famille, facturation, puis foyer et profils ; état relu, refus etat_incompatible/etat_change. Relecture indépendante : rien de bloquant (4 cas à deux sessions verts). Fusionnée 937007024f. Installée : ge_double_verrous 20261129171558 ; retirer_profil_double 629eadad…, ge_double_effets 1f712581… (identiques agent et relecteur) ; factures annulées 0 et corrections 7 inchangées. Reste ouvert (mineur, connu) : interblocage possible avec enregistrer_paiement du gardé (paiement annulé en entier, à ressaisir)."
     },
     {
       "id": "V1-ELEVES-PAR-FAMILLE",
@@ -760,6 +760,21 @@
       "branche": "claude/student-management-redesign-c8uhaq-eleves-par-famille",
       "pr": 756,
       "preuve": "Directeur 29/11 (capture) : « pourquoi 3 liens […] on dirait un document PDF […] les cartes une par famille, c'est ça ? »"
+    },
+    {
+      "id": "V1-FACTURE-APRES-VERROU",
+      "vague": 1,
+      "lot": "FACTURE-APRES-VERROU",
+      "titre": "fac_emettre_facture : revérifier profil et profil d'élève non datés après le verrou de facturation (course reproduite : facture a_financer réémise pour un double tout juste retiré)",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [
+        "V1-DOUBLE-VERROUS"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-facture-apres-verrou",
+      "pr": null,
+      "preuve": "Relecture du 29/11 (vraies fonctions, deux sessions). Migration prévue 20261210198300. Aucune règle d'argent nouvelle."
     }
   ]
 }
