@@ -27,10 +27,15 @@ BEGIN
   t[9] := pg_temp.ens_dispo('female');                                   -- une classe a la meme heure
   v_autre := pg_temp.mk_classe('Classe de T9', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[1], ARRAY[18], 'Europe/Paris', 5, t[9]);
   t[10] := pg_temp.ens_dispo('female');                                  -- plafond horaire
+  t[11] := pg_temp.ens_dispo('female');                                  -- candidat en recrutement (CL-S1, AR2)
+  t[12] := pg_temp.ens_dispo('female');                                  -- candidat confirme (CL-S1, AR2)
   PERFORM set_config('session_replication_role', 'replica', true);
   UPDATE public.teacher_profiles SET kyc_status = 'pending' WHERE profile_id = t[4];
   UPDATE public.profiles SET access_until = now() - interval '1 day' WHERE id = t[5];
   UPDATE public.teacher_profiles SET weekly_hours_cap = 1 WHERE profile_id = t[10];
+  INSERT INTO public.candidatures (type_code, profile_id, genre, nom_complet, etape, etat, issue, source)
+  VALUES ('enseignant', t[11], 'female', 'Candidat Fixture', 'verifications', 'en_examen', 'en_cours', 'invitation'),
+         ('enseignant', t[12], 'female', 'Candidat Fixture', 'confirmee', NULL, 'en_cours', 'invitation');
   PERFORM set_config('session_replication_role', 'origin', true);
   c[1] := pg_temp.mk_classe('A femmes francais', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18], 'Europe/Paris', 5, NULL);
   c[2] := pg_temp.mk_classe('B hommes francais', 'enfant', 'hommes', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18], 'Europe/Paris', 5, NULL);
@@ -40,7 +45,7 @@ BEGIN
   FOR j IN 1 .. 5 LOOP
     FOREACH v_exp IN ARRAY ARRAY[true, false] LOOP
       v_r := public.enseignants_conseilles(p_classe_id => c[j], p_exiger_disponibilites => v_exp, p_taille => 50);
-      FOR i IN 1 .. 10 LOOP
+      FOR i IN 1 .. 12 LOOP
         v_ligne := pg_temp.ligne_ens(v_r, t[i]);
         v_moteur := pg_catalog.jsonb_array_length(v_ligne -> 'blocages') = 0;
         BEGIN
@@ -97,14 +102,16 @@ BEGIN
   c[8] := pg_temp.mk_classe('Non vide sans genre', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[2], ARRAY[10], 'Europe/Paris', 5, ens);
   PERFORM pg_temp.remplir(c[8], 1);
   c[9] := pg_temp.mk_classe('Adultes vide sans genre', 'adulte', 'indetermine', 'francais', 'lecture_lente', ARRAY[7], ARRAY[10], 'Europe/Paris', 6, ens);
-  -- la photo : la porte de PLACEMENT lit profiles.photo_storage_key ; les moteurs lisent student_profiles.avatar_storage_key
-  -- (PHOTOS-1, une seule source par personne). On pose les deux cles pour comparer les AUTRES regles ; l'ecart de source est
-  -- compte a part (cas « Photo », s[5]).
+  -- la photo (CL-S1, 29/11) : une seule regle, private.photo_eleve_cle (avatar de student_profiles, la ou l'application
+  -- l'ecrit par poser_photo_eleve, sinon la photo du profil), lue par les moteurs et par la porte de PLACEMENT.
+  -- s[1] a s[4] et s[6] ont l'avatar (mk_eleve) ; s[5] n'a aucune photo ; s[7] n'a que l'avatar ; s[8] n'a que la photo du
+  -- profil (repli) : la porte et le moteur acceptent les cas 1-4, 6, 7, 8 et refusent le cas 5.
+  s[7] := pg_temp.mk_eleve('Avatar seul', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente');
+  s[8] := pg_temp.mk_eleve('Photo de profil seule', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', NULL, false);
   PERFORM set_config('session_replication_role', 'replica', true);
-  UPDATE public.profiles p SET photo_storage_key = sp.avatar_storage_key FROM public.student_profiles sp
-   WHERE sp.profile_id = p.id AND sp.avatar_storage_key IS NOT NULL AND p.id = ANY (s);
+  UPDATE public.profiles p SET photo_storage_key = 'photos/' || p.id::text || '/p.jpg' WHERE p.id = s[8];
   PERFORM set_config('session_replication_role', 'origin', true);
-  FOR i IN 1 .. 6 LOOP
+  FOR i IN 1 .. 8 LOOP
     v_r := public.classes_conseillees(p_eleve_id => s[i], p_taille => 50);
     v_pre := v_r -> 'sujet' -> 'prerequis';
     FOR j IN 1 .. 9 LOOP

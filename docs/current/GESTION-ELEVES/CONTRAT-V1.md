@@ -655,7 +655,7 @@ des arrivées. `sousPhase` est réservé (`null` en vague 1 ; « en vacances »,
 | Signal | Prédicat |
 | :--- | :--- |
 | `paiement_retard` | `private.fac_etat_paiement(p_eleve) = 'en_retard'` |
-| `photo_manquante` | élève `minor` et `profiles.photo_storage_key IS NULL` (bloque le placement, F1) |
+| `photo_manquante` | élève `minor` sans photo au sens de `private.photo_eleve_cle(student_profiles.avatar_storage_key, profiles.photo_storage_key)` : l'avatar de `student_profiles` (écrit par `poser_photo_eleve` et `poser_ma_photo`), sinon la photo du profil, sinon rien ; une clé vide n'est pas une photo (bloque le placement, F1, corrigé le 29/11 par CL-S1 : la première rédaction citait `profiles.photo_storage_key`, que le client n'écrit jamais pour un mineur) |
 | `dossier_incomplet` | `student_profiles.onboarding_fait_le IS NULL` |
 | `signalement_ouvert` | une ligne `public.student_concern` de cet élève non close (**valeurs de `statut` à relever par l'agent**) |
 | `demande_famille` | une pause `demandee`, ou une demande d'horaire ouverte (**valeurs de `demandes_horaires_famille.etat` à relever**) |
@@ -861,7 +861,7 @@ vide si le placement est permis. C'est la seule source de ces règles : `ajouter
 | `type_incompatible` | `student_type = minor` et `type_public = 'adulte'`, ou l'inverse |
 | `genre_incompatible` | adulte : `genre_public` contredit son genre (règle existante D5). **Enfant : refusé seulement si le réglage `classes.mixite_enfants` est faux** et que la classe est d'un autre genre, ou qu'elle contient déjà un enfant de l'autre genre quand `genre_public` vaut `indetermine` (V11) |
 | `fratrie_meme_classe` | `private.fratrie_verifier` (deux enfants d'un même foyer) |
-| `photo_manquante` | élève `minor` sans `profiles.photo_storage_key` (F1) |
+| `photo_manquante` | élève `minor` sans photo : règle unique `private.photo_eleve_cle(student_profiles.avatar_storage_key, profiles.photo_storage_key)` (F1, corrigé le 29/11 par CL-S1) ; la porte, le moteur, les signaux, la vitrine et les pastilles « photo » des listes la lisent au même endroit |
 | `horaire_impossible` | une de ses séances à venir chevauche un créneau de la classe (même calcul que R5 de `transferer_eleve`) |
 
 `private.fratrie_verifier` n'est pas réécrite ; `ge_placement_refus` l'emploie dans un bloc qui attrape son
