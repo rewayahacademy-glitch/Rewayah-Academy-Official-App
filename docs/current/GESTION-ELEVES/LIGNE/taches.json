@@ -171,7 +171,7 @@
    "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
    "pr": 732,
-   "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000"
+   "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000 ; liste blanche AF-LB complétée (6 gestes)"
   },
   {
    "id": "V1-S-ANTIFUITE",
@@ -186,7 +186,7 @@
    "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
    "pr": 730,
-   "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier"
+   "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions)"
   },
   {
    "id": "V1-REVUE-FABLE-COMPTES",
@@ -386,6 +386,19 @@
    ],
    "statut": "a_faire",
    "branche": null,
+   "pr": null,
+   "preuve": null
+  },
+  {
+   "id": "V2-ARCH-EVALUATION",
+   "vague": 2,
+   "lot": "EVALUATION",
+   "titre": "Concevoir le modèle de l'évaluation (groupes d'évaluation, délégation, résultats, orientation, attestations) : EVALUATION.md",
+   "zone": "doc",
+   "modele": "fable",
+   "depend_de": [],
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-arch-evaluation",
    "pr": null,
    "preuve": null
   },
