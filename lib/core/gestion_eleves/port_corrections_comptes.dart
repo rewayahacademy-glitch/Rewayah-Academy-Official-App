@@ -226,6 +226,7 @@ class PersonneFamille {
     required this.id,
     required this.prenom,
     required this.nom,
+    this.matricule,
   });
 
   /// Le profil.
@@ -236,6 +237,9 @@ class PersonneFamille {
 
   /// Le nom.
   final String nom;
+
+  /// Le matricule, quand il est connu.
+  final String? matricule;
 }
 
 /// D'ou la feuille est ouverte : la page Famille ou le dossier de l'eleve.
@@ -346,22 +350,38 @@ class CibleCorrection {
   bool get tuteur => role == 'guardian';
 }
 
-/// Les eleves de la famille [f] (adultes qui apprennent et enfants), sauf
-/// [sauf].
-List<PersonneFamille> _autresEleves(
-  Famille f,
-  String sauf,
-) => <PersonneFamille>[
+/// Les eleves de la famille [f], nommes : les adultes qui apprennent (leur
+/// profil d'eleve porte leur identifiant, et leur nom est celui de leur noeud)
+/// puis les enfants. Une seule liste pour le choix du profil a garder et pour
+/// les freres et soeurs du dossier.
+List<PersonneFamille> elevesDeFamille(Famille f) => <PersonneFamille>[
   for (final NoeudAdulte a in <NoeudAdulte>[
     f.titulaire,
     ?f.secondAdulte,
     ...f.autresAdultes,
   ])
-    if (a.apprend && a.id != sauf)
-      PersonneFamille(id: a.id, prenom: a.prenom, nom: a.nom),
+    if (a.apprend && a.id.isNotEmpty)
+      PersonneFamille(
+        id: a.eleve?.id ?? a.id,
+        prenom: a.prenom,
+        nom: a.nom,
+        matricule: a.matricule,
+      ),
   for (final NoeudEnfant e in f.enfants)
-    if (e.id != sauf) PersonneFamille(id: e.id, prenom: e.prenom, nom: e.nom),
+    PersonneFamille(
+      id: e.id,
+      prenom: e.prenom,
+      nom: e.nom,
+      matricule: e.matricule,
+    ),
 ];
+
+/// Les eleves de la famille [f], sauf [sauf].
+List<PersonneFamille> _autresEleves(Famille f, String sauf) =>
+    <PersonneFamille>[
+      for (final PersonneFamille p in elevesDeFamille(f))
+        if (p.id != sauf) p,
+    ];
 
 /// Les gestes a proposer pour [c], dans l'ordre du menu (le destructif en
 /// dernier). Une seule regle pour la page Famille et le dossier ; seuls

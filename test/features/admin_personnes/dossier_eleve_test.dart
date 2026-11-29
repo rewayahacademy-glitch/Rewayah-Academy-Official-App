@@ -44,6 +44,7 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
@@ -846,6 +847,36 @@ void main() {
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       expect(find.text(t.ge.comptes.gestes.k2.titre), findsNothing);
       expect(find.text(t.ge.comptes.gestes.k5.titre), findsOneWidget);
+    });
+
+    testWidgets('V1-FAMILLE-GESTES : la titulaire qui apprend est nommee '
+        'parmi les autres eleves, jamais un lien sans nom', (tester) async {
+      final Famille avecTitulaireQuiApprend = Famille.depuisJson(
+        <String, dynamic>{
+          'id': 'f1',
+          'nom': 'Benali',
+          'etat': 'active',
+          'couleur': 4,
+          'titulaire': <String, dynamic>{
+            'id': 't1',
+            'prenom': 'Amina',
+            'nom': 'Benali',
+            'role': 'guardian',
+            'apprend': true,
+            // Le profil d'eleve d'un adulte ne porte pas de nom : c'est celui
+            // de son noeud.
+            'eleve': <String, dynamic>{'id': 't1', 'phase': 'en_classe'},
+          },
+          'enfants': <Map<String, dynamic>>[
+            <String, dynamic>{'id': 'e1', 'prenom': 'Yasmine', 'nom': 'Benali'},
+            <String, dynamic>{'id': 'e2', 'prenom': 'Idriss', 'nom': 'Benali'},
+          ],
+        },
+      )!;
+      await _monter(tester, famille: avecTitulaireQuiApprend);
+      expect(find.widgetWithText(LienFleche, 'Amina'), findsOneWidget);
+      expect(find.widgetWithText(LienFleche, 'Idriss'), findsOneWidget);
+      expect(find.widgetWithText(LienFleche, ''), findsNothing);
     });
 
     testWidgets('V1-FAMILLE-GESTES : hors ligne, aucune commande', (
