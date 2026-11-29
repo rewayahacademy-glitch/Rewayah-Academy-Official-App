@@ -805,6 +805,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         ActionPrincipale(
           key: FeuilleCorrection.cleContinuer,
           libelle: k.continuer,
+          niveau: NiveauAction.secondaire,
           onPress: _versApercu,
         ),
       ],
