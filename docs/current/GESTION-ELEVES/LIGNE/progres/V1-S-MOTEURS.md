@@ -32,7 +32,7 @@ Aucun fichier Dart. Aucune donnée supprimée. Les quatre fonctions publiques so
 
 - `scenarios_moteurs_reference.sql` : 44 cas verts sur 44 (rang 1 attendu, raison, présence de toutes les lignes valides, blocages nommés).
 - `scenarios_moteurs_droits.sql` : D1 à D6 verts (EXECUTE, 42501 / 22023 / P0002 / P0001, validation des réglages, aucune écriture).
-- `scenarios_moteurs_parite.sql` : 100 paires enseignant x classe sans divergence ; 35 paires élève x classe, **1 divergence connue** (classe d'enfants mixte vide, réglage de mixité éteint : moteur « ne convient pas », porte `ge_placement_refus` « passe »), montrée et à fermer par PLACEMENT.
+- `scenarios_moteurs_parite.sql` : **0 divergence** (30/11, après fusion de `main` avec PLACEMENT #734) : 100 paires enseignant x classe, 53 paires élève x classe, y compris la classe d'enfants mixte vide (porte D4, `mixite_enfants_fermee`) et les classes vides non réglées c7 et c9 (M4 bis). Le test ne tolère plus aucune divergence : la liste des « divergences connues » est supprimée.
 - `scenarios_af_liste_blanche_volatiles.sql` : passe (les quatre fonctions publiques sont STABLE, hors de la liste des volatiles).
 
 ## Temps mesurés (`mesure_moteurs.sql`, temps CPU du processus, minimum de 5 appels ; machine partagée, charge 20 sur 4 cœurs)
@@ -49,5 +49,7 @@ Piste si le budget doit être tenu : une fonction de ligne par classe agrégée 
 
 ## M4 bis (arbitrage du 29/11, 3 h 35 UTC)
 
-D3 (`GENRE_CLASSE_A_REGLER`) ne bloque plus une classe VIDE dont le genre n'est pas réglé : `classes_conseillees` la rend « possible » (réserve et raison `GENRE_FIXE_PAR_LE_PREMIER_ELEVE`, poids 0), jamais « conseillée ». Une classe non vide non réglée reste bloquée. `MOTEURS.md` §3.3 D3 mis à jour. Cas 10 étendu (classe vide possible, classe non vide bloquée). Parité : classes c7 (vide) et c9 (adultes vide) ajoutées ; 4 divergences connues tant que la porte de PLACEMENT (#734) refuse encore la classe vide (`genre_classe_a_regler`) ; tout autre écart fait échouer le test. `profils_semblables` et `regroupements_conseilles` ne lisent pas D3 (aucun changement).
-La divergence « classe d'enfants mixte » est fermée : la porte de PLACEMENT l'a alignée.
+D3 (`GENRE_CLASSE_A_REGLER`) ne bloque plus une classe VIDE dont le genre n'est pas réglé : `classes_conseillees` la rend « possible » (réserve et raison `GENRE_FIXE_PAR_LE_PREMIER_ELEVE`, poids 0), jamais « conseillée ». Une classe non vide non réglée reste bloquée. `MOTEURS.md` §3.3 D3 mis à jour. Cas 10 étendu (classe vide possible, classe non vide bloquée). Parité : classes c7 (vide) et c9 (adultes vide) ajoutées ; la porte de PLACEMENT (#734, sur `main`) applique M4 bis, donc aucune divergence ne subsiste et le test n'en tolère aucune. `profils_semblables` et `regroupements_conseilles` ne lisent pas D3 (aucun changement).
+La divergence « classe d'enfants mixte » est fermée : la porte de PLACEMENT l'a alignée (D4, `mixite_enfants_fermee`).
+
+Fusion du 30/11 : les copies des migrations PLACEMENT portées par la branche (`20261210140000`, `20261210140200`, `concurrence_ge_placement.sh`, `scenarios_ge_placement.sql`) sont remplacées par celles de `main`, qui font foi.

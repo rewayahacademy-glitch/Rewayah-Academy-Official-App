@@ -128,15 +128,7 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLERRM <> 'FIN' THEN INSERT INTO divergences VALUES ('erreur', 'eleves', '', SQLERRM, ''); END IF;
 END $parite$;
 
--- Divergence CONNUE tant que la porte de PLACEMENT (#734) n'applique pas M4 bis (arbitrage du 29/11) : une classe VIDE dont le genre
--- n'est pas regle est « possible » pour les moteurs (le premier eleve fixe son genre) ; la porte la refuse encore
--- (genre_classe_a_regler). Elle disparait d'elle-meme quand les deux branches sont reunies ; si elle subsiste, le test echoue
--- des que la porte aura ete alignee et qu'une AUTRE divergence apparait. Elle est montree, jamais cachee.
-CREATE TEMP TABLE divergences_connues AS
-  SELECT * FROM divergences WHERE cote = 'eleve' AND moteur = 'compatible' AND porte = 'refuse : genre_classe_a_regler' AND classe IN ('c7', 'c9');
-DELETE FROM divergences d USING divergences_connues k WHERE d.cote = k.cote AND d.sujet = k.sujet AND d.classe = k.classe;
 SELECT * FROM compte;
-SELECT 'DIVERGENCE CONNUE (a fermer par PLACEMENT)' AS statut, * FROM divergences_connues ORDER BY 2, 3;
 SELECT * FROM divergences ORDER BY 1, 2, 3;
 DO $verdict$ BEGIN
   IF EXISTS (SELECT 1 FROM divergences) THEN RAISE EXCEPTION 'PARITE ROUGE : % divergence(s)', (SELECT pg_catalog.count(*) FROM divergences); END IF;
