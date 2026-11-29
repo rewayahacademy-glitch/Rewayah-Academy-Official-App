@@ -250,6 +250,12 @@ Future<void> _monter(
       depart: adresse,
       routes: <RouteBase>[
         GoRoute(
+          path: Routes.adminPersonnesEleve,
+          builder: (BuildContext _, GoRouterState e) => Scaffold(
+            body: Text('dossier-eleve-${e.pathParameters['eleveId']}'),
+          ),
+        ),
+        GoRoute(
           path: Routes.adminPersonnes,
           builder: (BuildContext contexte, GoRouterState e) {
             _routeur = GoRouter.of(contexte);
@@ -462,8 +468,10 @@ void main() {
     expect(find.bySemanticsLabel(t.admin.personnesPage.suivante), findsNothing);
   });
 
-  testWidgets('telephone : la ligne d\'un eleve ouvre l\'apercu en feuille, '
-      'celle d\'un enseignant son dossier', (WidgetTester tester) async {
+  testWidgets('telephone : la ligne d\'un eleve ouvre son dossier en pleine '
+      'page (plus d\'apercu), celle d\'un enseignant son dossier', (
+    WidgetTester tester,
+  ) async {
     await _monter(
       tester,
       adresse: '/admin/personnes?onglet=eleves',
@@ -471,9 +479,11 @@ void main() {
     );
     await tester.tap(find.text('Amina Essai').first);
     await tester.pumpAndSettle();
-    expect(find.byKey(cleApercuCompte), findsOneWidget);
+    // G3 bis : l'eleve n'a plus de feuille d'apercu.
+    expect(find.byKey(cleApercuCompte), findsNothing);
     expect(find.byKey(PersonnesPage.cleApercu), findsNothing);
-    await tester.tapAt(const Offset(10, 10));
+    expect(find.textContaining('dossier-eleve-'), findsOneWidget);
+    _routeur.go('/admin/personnes?onglet=eleves');
     await tester.pumpAndSettle();
 
     _routeur.go('/admin/personnes?onglet=enseignants');

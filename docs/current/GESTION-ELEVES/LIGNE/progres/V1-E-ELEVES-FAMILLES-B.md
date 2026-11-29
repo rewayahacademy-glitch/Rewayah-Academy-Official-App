@@ -31,3 +31,15 @@
 - Fusion avec la branche `...-e-eleves-familles` (pages) NON faite : ses `libelles_eleves.dart` ne compilent pas contre
   les enums du socle (`PhaseEleve.inconnue`, `SignalEleve` reserves, `EtatFamille.inconnu`) ; a corriger dans cette PR-la.
 - Essai reel du renouvellement de session apres correction : non prouve.
+
+## G3 bis (directeur, 29/11/2026 : plus aucune surcouche), ajoute le 30/11
+- La ligne d'un eleve (page « Comptes » et page « Personnes », ordinateur et telephone) ouvre le dossier en pleine page :
+  `ouvreLeDossierEleve` et `ouvrirDossierEleve` dans `lib/features/admin_comptes/gestes_compte.dart`, branches dans
+  `comptes_page.dart` (`_ouvrirLigne`) et `personnes_page.dart` (`toucherLigne`). Plus de feuille d'apercu pour un eleve ;
+  `apercu_compte.dart` reste pour les familles et la direction.
+- Suppression d'un compte d'eleve : « ... » de l'en-tete du dossier (`suppression_compte_dossier.dart`), meme geste
+  `supprimerComptes` (confirmation et double verification), capacite `comptes.supprimer`.
+- Aucun fichier supprime. Anciennes adresses : `/admin/personnes/eleves/:eleveId` reste servie par le dossier dans cette
+  PR ; sa redirection vers `/admin/eleves/:eleveId` est dans `app_router.dart` de la PR #736, que je n'ai pas touche
+  (memes lignes). Les liens du dossier et des lignes utilisent encore `Routes.adminPersonnesElevePour`, redirige par #736.
+- Anciens menus de correction : aucun autre menu de correction d'eleve n'existait (la fiche d'avant n'avait que le paiement).

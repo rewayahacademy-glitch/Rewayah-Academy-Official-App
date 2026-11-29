@@ -1,35 +1,17 @@
-// SOCLE TEMPORAIRE (V1-E-ELEVES-FAMILLES-B, 29/11/2026) : suit CONTRAT-V1
-// §3.4 et §4.3, limite aux classes conseillees d'un eleve. A la fusion du
-// socle de `V1-E-BARRE-INSCRIPTIONS`, garder SA version.
-//
-// Forme de la reponse : `MOTEURS.md` §7 et la migration
-// `20261210152000_ge_moteurs_classes.sql` (PR #737). Les noms de parametres
-// sont ceux de MOTEURS §7.1 (`p_eleve_id`, `p_apprenant_id`, `p_mode`), pas
-// ceux de l'ancien CONTRAT §3.4. L'ordre et la bande sont ceux du serveur :
-// le client n'ordonne, ne filtre et ne recalcule rien (MOTEURS P8). Une
-// ligne sans `bande` (ancienne forme) se lit « possible » ou « ne convient
-// pas » d'apres `conforme`, jamais « conseillee ».
+// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (CONTRAT-V1 §3.4, `MOTEURS.md`) :
+// les classes conseillees pour un eleve ou un apprenant, les enseignants
+// conseilles pour une classe, les profils semblables. Un moteur a regles :
+// rien de valide n'est ecarte, rien d'invalide n'est cache (M1).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'conseils_supabase.dart';
 import 'page_curseur.dart';
 
-/// La bande d'une ligne de conseil.
-enum BandeConseil {
-  /// Conseillee par le serveur.
-  conseille,
-
-  /// Possible.
-  possible,
-
-  /// Ne convient pas.
-  neConvientPas,
-}
-
-/// Une raison, par son code.
+/// Une raison d'un conseil (`sens` : plus, moins, bloque).
 class RaisonConseil {
-  /// Cree une raison.
+  /// Cree la raison.
   const RaisonConseil({
     required this.code,
     required this.sens,
@@ -38,203 +20,304 @@ class RaisonConseil {
   });
 
   /// Lit une raison.
-  factory RaisonConseil.depuisJson(Map<String, dynamic> j) => RaisonConseil(
-    code: (j['code'] as String?) ?? '',
-    sens: (j['sens'] as String?) ?? 'neutre',
+  factory RaisonConseil.depuisJson(Map<String, Object?> j) => RaisonConseil(
+    code: j['code'] as String? ?? '',
+    sens: j['sens'] as String? ?? 'plus',
     poids: (j['poids'] as num?)?.toInt() ?? 0,
-    params:
-        ((j['params'] ?? j['valeurs']) as Map?)?.cast<String, Object?>() ??
-        const <String, Object?>{},
+    params: j['params'] is Map
+        ? <String, Object?>{
+            for (final MapEntry<dynamic, dynamic> e
+                in (j['params'] as Map<dynamic, dynamic>).entries)
+              e.key.toString(): e.value,
+          }
+        : const <String, Object?>{},
   );
 
-  /// Le code (`meme_langue`, `CLASSE_PLEINE`...).
+  /// Le code de `MOTEURS.md`.
   final String code;
 
-  /// `plus`, `moins`, `bloque` ou `neutre`.
+  /// `plus`, `moins` ou `bloque`.
   final String sens;
 
-  /// Le poids.
+  /// Le poids du score.
   final int poids;
 
-  /// Les valeurs.
+  /// Les valeurs de la phrase.
   final Map<String, Object?> params;
+
+  /// Vrai quand la raison empeche le placement.
+  bool get bloque => sens == 'bloque';
 }
 
-/// Une classe cible d'un conseil.
-class CibleClasseConseil {
+/// La cible d'un conseil.
+sealed class CibleConseil {
+  const CibleConseil({required this.id});
+
+  /// Lit une cible selon son `type`.
+  static CibleConseil depuisJson(Map<String, Object?> j) {
+    final String id = j['id'] as String? ?? '';
+    return switch (j['type']) {
+      'enseignant' => CibleEnseignant(
+        id: id,
+        prenom: j['prenom'] as String? ?? '',
+        nom: j['nom'] as String? ?? '',
+        classes: (j['classes'] as num?)?.toInt() ?? 0,
+      ),
+      'eleve' => CibleEleve(
+        id: id,
+        prenom: j['prenom'] as String? ?? '',
+        phase: j['phase'] as String?,
+      ),
+      _ => CibleClasse(
+        id: id,
+        libelle: j['libelle'] as String? ?? '',
+        numero: (j['numero'] as num?)?.toInt(),
+        places: (j['places'] as num?)?.toInt() ?? 0,
+        enseignant: j['enseignant'] as String?,
+        creneaux: <({int jour, int heure})>[
+          if (j['creneaux'] is List)
+            for (final Object? c in j['creneaux'] as List<dynamic>)
+              if (c is Map)
+                (
+                  jour: (c['jour'] as num?)?.toInt() ?? 0,
+                  heure: (c['heure'] as num?)?.toInt() ?? 0,
+                ),
+        ],
+        fuseau: j['fuseau'] as String?,
+      ),
+    };
+  }
+
+  /// L'identifiant.
+  final String id;
+}
+
+/// Une classe conseillee.
+class CibleClasse extends CibleConseil {
   /// Cree la cible.
-  const CibleClasseConseil({
-    required this.id,
+  const CibleClasse({
+    required super.id,
     required this.libelle,
     this.numero,
-    this.places,
+    this.places = 0,
     this.enseignant,
+    this.creneaux = const <({int jour, int heure})>[],
+    this.fuseau,
   });
 
-  /// La classe.
-  final String id;
-
-  /// Son nom.
+  /// Le libelle.
   final String libelle;
 
-  /// Son numero.
+  /// Le numero de la classe parallele.
   final int? numero;
 
   /// Les places libres.
-  final int? places;
+  final int places;
 
-  /// Son enseignant.
+  /// Le nom de l'enseignant.
   final String? enseignant;
+
+  /// Les creneaux (jour 1 a 7, heure de 0 a 23).
+  final List<({int jour, int heure})> creneaux;
+
+  /// Le fuseau des creneaux.
+  final String? fuseau;
 }
 
-/// Une ligne de conseil.
-class Conseil {
-  /// Cree un conseil.
-  const Conseil({
-    required this.rang,
-    required this.bande,
-    required this.raisons,
-    required this.cible,
-    this.score,
+/// Un enseignant conseille.
+class CibleEnseignant extends CibleConseil {
+  /// Cree la cible.
+  const CibleEnseignant({
+    required super.id,
+    required this.prenom,
+    required this.nom,
+    this.classes = 0,
   });
 
-  /// Lit une ligne ; nulle si la classe n'a pas d'identifiant.
-  static Conseil? depuisJson(Map<String, dynamic> j) {
-    final Map<String, dynamic> c =
-        ((j['cible'] as Map?) ?? const <String, dynamic>{})
-            .cast<String, dynamic>();
-    final Map<String, dynamic> classe =
-        ((j['classe'] as Map?) ?? const <String, dynamic>{})
-            .cast<String, dynamic>();
-    final String? id = (j['classe_id'] ?? c['id']) as String?;
-    if (id == null) return null;
-    final Object? e = classe['enseignant'] ?? c['enseignant'];
-    final String? ens = e is String
-        ? e
-        : e is Map
-        ? '${e['prenom'] ?? ''} ${e['nom'] ?? ''}'.trim()
-        : null;
-    final BandeConseil bande = switch (j['bande']) {
-      'conseille' => BandeConseil.conseille,
-      'possible' => BandeConseil.possible,
-      'ne_convient_pas' => BandeConseil.neConvientPas,
-      _ =>
-        j['conforme'] == false
-            ? BandeConseil.neConvientPas
-            : BandeConseil.possible,
-    };
-    List<RaisonConseil> liste(Object? v, String? sens) => v is List
-        ? <RaisonConseil>[
-            for (final Object? m in v)
-              if (m is Map)
-                RaisonConseil.depuisJson(<String, dynamic>{
-                  ...m.cast<String, dynamic>(),
-                  'sens': ?sens,
-                }),
-          ]
-        : const <RaisonConseil>[];
-    final List<RaisonConseil> raisons = liste(j['raisons'], null);
-    final Set<String> deja = <String>{
-      for (final RaisonConseil r in raisons)
-        if (r.sens == 'moins' || r.sens == 'bloque') r.code,
-    };
-    // Les blocages et les reserves sont rendus a part par le serveur : ils
-    // sont montres avec les raisons, jamais caches.
+  /// Le prenom.
+  final String prenom;
+
+  /// Le nom.
+  final String nom;
+
+  /// Le nombre de classes.
+  final int classes;
+}
+
+/// Un profil semblable.
+class CibleEleve extends CibleConseil {
+  /// Cree la cible.
+  const CibleEleve({required super.id, required this.prenom, this.phase});
+
+  /// Le prenom.
+  final String prenom;
+
+  /// La phase.
+  final String? phase;
+}
+
+/// La bande d'un conseil (`MOTEURS.md` §7.4) : l'ordre est celui du serveur.
+enum BandeConseil {
+  /// Conseillee.
+  conseille('conseille'),
+
+  /// Aussi possible.
+  possible('possible'),
+
+  /// Ne convient pas : le placement est refuse, la raison est montree.
+  neConvientPas('ne_convient_pas');
+
+  const BandeConseil(this.code);
+
+  /// La valeur serveur.
+  final String code;
+
+  /// Lit une bande ; `possible` si elle est inconnue.
+  static BandeConseil depuis(Object? code) {
+    for (final BandeConseil b in BandeConseil.values) {
+      if (b.code == code) return b;
+    }
+    return BandeConseil.possible;
+  }
+}
+
+Map<String, Object?> _objet(Object? v) => v is Map
+    ? <String, Object?>{
+        for (final MapEntry<dynamic, dynamic> e in v.entries)
+          e.key.toString(): e.value,
+      }
+    : const <String, Object?>{};
+
+/// Un conseil : une classe, son rang, son score et ses raisons.
+class Conseil {
+  /// Cree le conseil.
+  const Conseil({
+    required this.rang,
+    required this.score,
+    required this.conforme,
+    required this.raisons,
+    required this.cible,
+    this.bande,
+  });
+
+  /// Lit une ligne de `classes_conseillees` (`MOTEURS.md` §7, migration
+  /// 20261210152000) : `classe_id`, `libelle`, `numero`, `score` (0 a 1),
+  /// `rang`, `bande`, `classe`, `blocages`, `reserves`, `raisons`.
+  factory Conseil.depuisJson(Map<String, Object?> j) {
+    final Map<String, Object?> classe = _objet(j['classe']);
+    final Object? ens = classe['enseignant'];
+    final Map<String, Object?> e = _objet(ens);
+    final String nomEnseignant = <String>[
+      if (e['prenom'] is String) e['prenom']! as String,
+      if (e['nom'] is String) e['nom']! as String,
+    ].join(' ');
+    List<RaisonConseil> lire(Object? brut, String sensParDefaut) =>
+        <RaisonConseil>[
+          if (brut is List)
+            for (final Object? r in brut)
+              if (r is Map)
+                RaisonConseil(
+                  code: (_objet(r)['code'] as String? ?? '').toLowerCase(),
+                  sens: _objet(r)['sens'] as String? ?? sensParDefaut,
+                  poids: (_objet(r)['poids'] as num?)?.round() ?? 0,
+                  params: _objet(_objet(r)['valeurs']),
+                ),
+        ];
+    final List<RaisonConseil> blocages = lire(j['blocages'], 'bloque');
+    final BandeConseil bande = BandeConseil.depuis(j['bande']);
     return Conseil(
       rang: (j['rang'] as num?)?.toInt() ?? 0,
-      score: (j['score'] as num?)?.toDouble(),
+      score: (((j['score'] as num?) ?? 0) * 100).round().clamp(0, 100),
+      conforme: blocages.isEmpty && bande != BandeConseil.neConvientPas,
       bande: bande,
       raisons: <RaisonConseil>[
-        ...raisons,
-        for (final RaisonConseil r in liste(j['blocages'], 'bloque'))
-          if (!deja.contains(r.code)) r,
-        for (final RaisonConseil r in liste(j['reserves'], 'moins'))
-          if (!deja.contains(r.code)) r,
+        ...blocages.map(
+          (RaisonConseil r) => RaisonConseil(
+            code: r.code,
+            sens: 'bloque',
+            params: r.params,
+          ),
+        ),
+        // Une reserve ne bloque pas, mais elle pese contre.
+        ...lire(j['reserves'], 'moins').map(
+          (RaisonConseil r) => RaisonConseil(
+            code: r.code,
+            sens: 'moins',
+            params: r.params,
+          ),
+        ),
+        ...lire(j['raisons'], 'plus').where(
+          (RaisonConseil r) => r.sens == 'plus' || r.sens == 'moins',
+        ),
       ],
-      cible: CibleClasseConseil(
-        id: id,
-        libelle: (j['libelle'] ?? c['libelle']) as String? ?? '',
-        numero: ((j['numero'] ?? c['numero']) as num?)?.toInt(),
-        places: ((classe['places'] ?? c['places']) as num?)?.toInt(),
-        enseignant: ens == null || ens.isEmpty ? null : ens,
+      cible: CibleClasse(
+        id: j['classe_id'] as String? ?? '',
+        libelle: j['libelle'] as String? ?? '',
+        numero: (j['numero'] as num?)?.toInt(),
+        places: (classe['places'] as num?)?.toInt() ?? 0,
+        enseignant: nomEnseignant.isNotEmpty
+            ? nomEnseignant
+            : e['titre_public'] as String?,
+        creneaux: <({int jour, int heure})>[
+          if (classe['creneaux'] is List)
+            for (final Object? c in classe['creneaux'] as List<dynamic>)
+              if (c is Map)
+                (
+                  jour: (_objet(c)['jour'] as num?)?.toInt() ?? 0,
+                  heure: (_objet(c)['heure'] as num?)?.toInt() ?? 0,
+                ),
+        ],
       ),
     );
   }
 
-  /// Le rang rendu par le serveur.
+  /// Le rang, a partir de 1.
   final int rang;
 
-  /// La bande.
-  final BandeConseil bande;
+  /// Le score, de 0 a 100.
+  final int score;
 
-  /// Le score.
-  final double? score;
+  /// Vrai quand le placement est permis (aucun blocage).
+  final bool conforme;
 
-  /// Les raisons.
+  /// La bande rendue par le serveur.
+  final BandeConseil? bande;
+
+  /// Les raisons : blocages, reserves, puis criteres.
   final List<RaisonConseil> raisons;
 
-  /// La classe.
-  final CibleClasseConseil cible;
+  /// La cible.
+  final CibleConseil cible;
 }
 
-/// Lecture des conseils.
+/// Les conseils du moteur.
 abstract interface class PortConseils {
-  /// `classes_conseillees` pour un eleve, dans l'ordre du serveur.
+  /// Les classes conseillees pour [eleve] ou pour [apprenant] (exactement un).
   Future<PageCurseur<Conseil>> classesConseillees({
     String? eleve,
     String? apprenant,
     String? curseur,
     int taille = 20,
   });
-}
 
-/// L'adaptateur Supabase.
-class ConseilsSupabase implements PortConseils {
-  /// Cree l'adaptateur.
-  const ConseilsSupabase(this._client);
-
-  final SupabaseClient _client;
-
-  @override
-  Future<PageCurseur<Conseil>> classesConseillees({
-    String? eleve,
-    String? apprenant,
+  /// Les enseignants conseilles pour la classe [classe].
+  Future<PageCurseur<Conseil>> enseignantsConseilles(
+    String classe, {
     String? curseur,
     int taille = 20,
-  }) async {
-    final Object? r = await _client.rpc<Object?>(
-      'classes_conseillees',
-      params: <String, dynamic>{
-        'p_eleve_id': eleve,
-        'p_apprenant_id': apprenant,
-        'p_mode': 'placement',
-        'p_curseur': curseur,
-        'p_taille': taille,
-      },
-    );
-    final Map<String, dynamic> m = ((r as Map?) ?? const <String, dynamic>{})
-        .cast<String, dynamic>();
-    final List<dynamic> l = (m['lignes'] as List?) ?? const <dynamic>[];
-    final List<Conseil> lignes = <Conseil>[
-      for (final Object? e in l)
-        if (e is Map) ?Conseil.depuisJson(e.cast<String, dynamic>()),
-    ];
-    final Map<String, dynamic> page =
-        ((m['page'] as Map?) ?? const <String, dynamic>{})
-            .cast<String, dynamic>();
-    final Object? compte = ((m['meta'] as Map?)?['compte'] as Map?)?['total'];
-    return PageCurseur<Conseil>(
-      lignes: lignes,
-      total: (compte as num?)?.toInt() ?? lignes.length,
-      suivant: page['fin'] == true
-          ? null
-          : (page['curseur_suivant'] as String?) ?? m['suivant'] as String?,
-      taille: (page['taille'] as num?)?.toInt() ?? taille,
-    );
-  }
+  });
+
+  /// Les profils qui ressemblent a [eleve] ou [apprenant].
+  Future<PageCurseur<Conseil>> profilsSemblables({
+    String? eleve,
+    String? apprenant,
+    Map<String, Object?> filtre = const <String, Object?>{},
+    String? curseur,
+    int taille = 50,
+  });
 }
 
-/// Le port des conseils.
+/// Le port employe par l'application.
 final Provider<PortConseils> portConseilsProvider = Provider<PortConseils>(
   (Ref ref) => ConseilsSupabase(Supabase.instance.client),
 );

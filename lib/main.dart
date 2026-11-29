@@ -571,12 +571,6 @@ List<Override> _surchargesAppReelle() => <Override>[
   portFusionClassesProvider.overrideWithValue(
     FusionClassesSupabase(Supabase.instance.client),
   ),
-  // GESTION-ELEVES (CONTRAT-V1 §4.2) : les capacites de la direction, lues
-  // par `mes_capacites()`. Le dossier de l'eleve n'affiche un geste que si
-  // le serveur l'a accorde (le serveur reste la barriere).
-  portCapacitesDirectionProvider.overrideWithValue(
-    CapacitesDirectionSupabase(Supabase.instance.client),
-  ),
   portPilotageProvider.overrideWithValue(
     PilotageSupabase(Supabase.instance.client),
   ),
@@ -858,6 +852,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portPaiementsSaisisProvider.overrideWithValue(
     PaiementsSaisisSupabase(Supabase.instance.client),
+  ),
+  // GESTION-ELEVES, socle Dart : les capacites de la direction lues sur
+  // `public.mes_capacites()` (aucun ecran ne les lit encore).
+  portCapacitesDirectionProvider.overrideWithValue(
+    CapacitesDirectionSupabase(Supabase.instance.client),
   ),
   // FINANCE-ENSEIGNANT (06/11/2026, migration 20261110700000) : paie par
   // fichier Wise ; l'enseignant saisit ses coordonnees, la direction exporte.

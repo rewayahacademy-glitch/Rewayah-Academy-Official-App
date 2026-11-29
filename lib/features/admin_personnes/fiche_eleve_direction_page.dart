@@ -57,6 +57,7 @@ import 'dossier/section_journal_dossier.dart';
 import 'dossier/section_notes_dossier.dart';
 import 'dossier/section_placement_dossier.dart';
 import 'dossier/section_signalements_dossier.dart';
+import 'dossier/suppression_compte_dossier.dart';
 import 'dossier/tete_dossier.dart';
 import 'section_paiement_fiche.dart';
 
@@ -317,6 +318,7 @@ class _Entete extends StatelessWidget {
             ),
             StatusPill(libelle: etat.$1, ton: etat.$2),
             MenuCorrectionsDossier(fiche: f),
+            MenuSuppressionDossier(fiche: f),
           ],
         ),
       ),

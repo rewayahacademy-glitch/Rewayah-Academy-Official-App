@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
+import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/ecrire_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
@@ -35,6 +36,7 @@ import 'package:rewayah_academy/core/gestion_eleves/signalements_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
@@ -46,13 +48,16 @@ import 'package:rewayah_academy/features/admin_personnes/dossier/section_journal
 import 'package:rewayah_academy/features/admin_personnes/dossier/section_notes_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/section_placement_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/section_signalements_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/suppression_compte_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/tete_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/gestion_eleves/faux_capacites.dart';
+import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
+import '../../support/gestion_eleves/faux_placement.dart';
 import '../../support/harnais.dart';
 
 Map<String, dynamic> _json({bool enfant = true, bool dansUneClasse = false}) =>
@@ -112,10 +117,9 @@ class _PortFiche implements PortFicheEleveDirection {
       ResultatDemandePaiement.demandee;
 }
 
-class _FauxConseils implements PortConseils {
-  _FauxConseils(this.lignes, {this.erreur});
+class _FauxConseils extends FauxConseils {
+  _FauxConseils(super.classes, {this.erreur});
 
-  final List<Conseil> lignes;
   final Object? erreur;
 
   @override
@@ -126,23 +130,25 @@ class _FauxConseils implements PortConseils {
     int taille = 20,
   }) async {
     if (erreur != null) Error.throwWithStackTrace(erreur!, StackTrace.current);
-    return PageCurseur<Conseil>(
-      lignes: lignes,
-      total: lignes.length,
-      suivant: null,
+    return super.classesConseillees(
+      eleve: eleve,
+      apprenant: apprenant,
+      curseur: curseur,
       taille: taille,
     );
   }
 }
 
-class _FauxPlacement implements PortPlacement {
+/// Le faux de BARRE, avec le motif et le refus voulu pour `placer` et
+/// `retirerDeClasse`.
+class _FauxPlacement extends FauxPlacement {
   _FauxPlacement({this.refus});
 
   final String? refus;
-  final List<Map<String, Object?>> gestes = <Map<String, Object?>>[];
+  final List<Map<String, Object?>> envois = <Map<String, Object?>>[];
 
   Future<ReponseGeste> _g(String nom, Map<String, Object?> p) async {
-    gestes.add(<String, Object?>{'geste': nom, ...p});
+    envois.add(<String, Object?>{'geste': nom, ...p});
     if (refus != null) throw GesteRefuse(refus!);
     return const ReponseGeste(ok: true, code: 'fait');
   }
@@ -231,6 +237,41 @@ class _FauxNotes implements PortNotesEleve {
   }
 }
 
+class _FauxRetraits implements PortRetraitsComptes {
+  final List<List<String>> envois = <List<String>>[];
+
+  @override
+  Future<List<ResultatRetrait>> retirer(
+    List<String> ids, {
+    String? motif,
+    bool anonymiserMaintenant = false,
+  }) async {
+    envois.add(ids);
+    return <ResultatRetrait>[
+      for (final String id in ids)
+        ResultatRetrait(
+          id: id,
+          retire: true,
+          anonymiserLe: DateTime(2026, 12, 3),
+        ),
+    ];
+  }
+
+  @override
+  Future<PageRetraits> lister({
+    EtatRetraits etat = EtatRetraits.enCours,
+    CurseurRetraits? apres,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<List<ResultatRestauration>> restaurer(List<String> ids) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ResultatSuppressionEnfant> supprimerProfilEnfant(String eleveId) =>
+      throw UnimplementedError();
+}
+
 class _FauxEmail implements PortEcrireFamille {
   final List<Map<String, String>> envois = <Map<String, String>>[];
 
@@ -258,9 +299,11 @@ Conseil _conseil(
   int rang = 1,
 }) => Conseil(
   rang: rang,
+  score: 80,
+  conforme: bande != BandeConseil.neConvientPas,
   bande: bande,
   raisons: raisons,
-  cible: CibleClasseConseil(
+  cible: CibleClasse(
     id: id,
     libelle: libelle,
     places: 2,
@@ -319,9 +362,11 @@ class _Monte {
     required this.corrections,
     required this.email,
     required this.notes,
+    required this.retraits,
   });
 
   final _FauxNotes notes;
+  final _FauxRetraits retraits;
 
   final _FauxPlacement placement;
   final FauxCorrectionsComptes corrections;
@@ -358,6 +403,7 @@ Future<_Monte> _monter(
     codeRefus: refusCorrection,
   );
   final _FauxEmail email = _FauxEmail();
+  final _FauxRetraits retraits = _FauxRetraits();
   final _FauxNotes faussesNotes = _FauxNotes(
     notes,
     refusRetrait: refusRetraitNote,
@@ -373,6 +419,11 @@ Future<_Monte> _monter(
           builder: (BuildContext _, GoRouterState e) => FicheEleveDirectionPage(
             eleveId: e.pathParameters['eleveId'] ?? '',
           ),
+        ),
+        GoRoute(
+          path: RoutesGestionEleves.eleves,
+          builder: (BuildContext _, GoRouterState _) =>
+              const Scaffold(body: Text('liste-eleves')),
         ),
         GoRoute(
           path: Routes.adminPersonnes,
@@ -410,6 +461,7 @@ Future<_Monte> _monter(
           _FauxSignalements(signalements),
         ),
         portEcrireFamilleProvider.overrideWithValue(email),
+        portRetraitsComptesProvider.overrideWithValue(retraits),
         portNotesEleveProvider.overrideWithValue(faussesNotes),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
         sourceSessionProvider.overrideWithValue(_SourceCompteuse()),
@@ -422,6 +474,7 @@ Future<_Monte> _monter(
     corrections: corrections,
     email: email,
     notes: faussesNotes,
+    retraits: retraits,
   );
 }
 
@@ -552,10 +605,10 @@ void main() {
         tester,
         find.byKey(SectionPlacementDossier.clePlacer('c1')),
       );
-      expect(m.placement.gestes, hasLength(1));
-      expect(m.placement.gestes.single['classe'], 'c1');
-      expect(m.placement.gestes.single['motif'], isNotEmpty);
-      expect(m.placement.gestes.single['cle'], isNotEmpty);
+      expect(m.placement.envois, hasLength(1));
+      expect(m.placement.envois.single['classe'], 'c1');
+      expect(m.placement.envois.single['motif'], isNotEmpty);
+      expect(m.placement.envois.single['cle'], isNotEmpty);
       expect(
         find.text('Yasmine est placé dans Classe des lettres.'),
         findsOneWidget,
@@ -570,11 +623,11 @@ void main() {
         tester,
         find.byKey(SectionPlacementDossier.clePlacer('c2')),
       );
-      expect(m.placement.gestes, isEmpty);
+      expect(m.placement.envois, isEmpty);
       expect(find.textContaining('Langue de cours différente'), findsWidgets);
       expect(find.byKey(FeuilleConfirmation.cleConfirmer), findsOneWidget);
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
-      expect(m.placement.gestes.single['classe'], 'c2');
+      expect(m.placement.envois.single['classe'], 'c2');
       expect(find.byKey(FeuilleConfirmation.cleFait), findsOneWidget);
     });
 
@@ -633,7 +686,7 @@ void main() {
         find.textContaining('classes conseillées n\'ont pas pu être lues'),
         findsOneWidget,
       );
-      expect(m.placement.gestes, isEmpty);
+      expect(m.placement.envois, isEmpty);
     });
   });
 
@@ -650,12 +703,12 @@ void main() {
       await _toucher(tester, find.byKey(SectionPlacementDossier.cleRetirer));
       await tester.enterText(_champsFeuille(), '');
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
-      expect(m.placement.gestes, isEmpty);
+      expect(m.placement.envois, isEmpty);
       expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
       await tester.enterText(_champsFeuille(), 'Demande de la famille');
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
-      expect(m.placement.gestes.single['geste'], 'retirer');
-      expect(m.placement.gestes.single['classe'], 'c1');
+      expect(m.placement.envois.single['geste'], 'retirer');
+      expect(m.placement.envois.single['classe'], 'c1');
       expect(find.byKey(FeuilleConfirmation.cleFait), findsOneWidget);
     });
 
@@ -729,7 +782,12 @@ void main() {
           find.text('Ce geste est impossible pour le moment'),
           findsOneWidget,
         );
-        expect(find.textContaining('autre titulaire'), findsOneWidget);
+        expect(
+          find.text(
+            phraseDuCode(t, 'autre_titulaire', const <String, Object?>{}),
+          ),
+          findsOneWidget,
+        );
         expect(find.byKey(FeuilleCorrection.cleConfirmer), findsNothing);
         expect(m.corrections.gestes, isEmpty);
       },
@@ -743,7 +801,9 @@ void main() {
       await tester.enterText(_champsFeuille(), 'Inscrit par erreur');
       await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
       expect(
-        find.textContaining('La classe actuelle ne convient pas'),
+        find.text(
+          phraseDuCode(t, 'classe_incompatible', const <String, Object?>{}),
+        ),
         findsOneWidget,
       );
       expect(find.byKey(FeuilleCorrection.cleFait), findsNothing);
@@ -782,7 +842,9 @@ void main() {
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
       expect(find.byKey(FeuilleCorrection.cleApercu), findsNothing);
       expect(
-        find.text('L\'âge d\'un enfant doit être compris entre 6 et 17 ans.'),
+        find.text(
+          phraseDuCode(t, 'age_hors_bornes', const <String, Object?>{}),
+        ),
         findsOneWidget,
       );
     });
@@ -1129,46 +1191,47 @@ void main() {
 
   group('lecture de la reponse des moteurs (MOTEURS.md §7)', () {
     test('bande, classe, enseignant, places, blocages et reserves', () {
-      final Conseil? c = Conseil.depuisJson(<String, dynamic>{
+      final Conseil c = Conseil.depuisJson(<String, Object?>{
         'rang': 3,
         'classe_id': 'c9',
         'libelle': 'Classe du soir',
         'numero': 2,
         'bande': 'ne_convient_pas',
         'score': 0.42,
-        'classe': <String, dynamic>{
+        'classe': <String, Object?>{
           'places': 0,
-          'enseignant': <String, dynamic>{
+          'enseignant': <String, Object?>{
             'id': 'p1',
             'prenom': 'Salma',
             'nom': 'Idrissi',
           },
         },
-        'raisons': <Map<String, dynamic>>[
-          <String, dynamic>{'code': 'HORAIRE_IDENTIQUE', 'sens': 'plus'},
+        'raisons': <Map<String, Object?>>[
+          <String, Object?>{'code': 'HORAIRE_IDENTIQUE', 'sens': 'plus'},
         ],
-        'blocages': <Map<String, dynamic>>[
-          <String, dynamic>{
+        'blocages': <Map<String, Object?>>[
+          <String, Object?>{
             'code': 'CLASSE_PLEINE',
-            'valeurs': <String, dynamic>{},
+            'valeurs': <String, Object?>{},
           },
         ],
-        'reserves': <Map<String, dynamic>>[
-          <String, dynamic>{'code': 'LANGUE_DIFFERENTE'},
+        'reserves': <Map<String, Object?>>[
+          <String, Object?>{'code': 'LANGUE_DIFFERENTE'},
         ],
       });
-      expect(c, isNotNull);
-      expect(c!.bande, BandeConseil.neConvientPas);
-      expect(c.cible.id, 'c9');
-      expect(c.cible.numero, 2);
-      expect(c.cible.places, 0);
-      expect(c.cible.enseignant, 'Salma Idrissi');
+      expect(c.bande, BandeConseil.neConvientPas);
+      expect(c.conforme, isFalse);
+      final CibleClasse cible = c.cible as CibleClasse;
+      expect(cible.id, 'c9');
+      expect(cible.numero, 2);
+      expect(cible.places, 0);
+      expect(cible.enseignant, 'Salma Idrissi');
       expect(
         c.raisons.map((RaisonConseil r) => '${r.code}:${r.sens}'),
         <String>[
-          'HORAIRE_IDENTIQUE:plus',
-          'CLASSE_PLEINE:bloque',
-          'LANGUE_DIFFERENTE:moins',
+          'classe_pleine:bloque',
+          'langue_differente:moins',
+          'horaire_identique:plus',
         ],
       );
     });
@@ -1307,6 +1370,33 @@ void main() {
       );
       await _toucher(tester, plus);
       expect(find.textContaining('A besoin de calme'), findsOneWidget);
+    });
+  });
+
+  group('suppression du compte (G3 bis)', () {
+    testWidgets('le menu « ... » propose la suppression, avec sa confirmation', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(tester);
+      await _toucher(tester, find.byKey(MenuSuppressionDossier.cle));
+      await _toucher(tester, find.text('Supprimer ce compte'));
+      // La meme confirmation que dans « Comptes » : elle dit ce qui disparait.
+      expect(find.textContaining('Supprimer le compte de'), findsWidgets);
+      expect(m.retraits.envois, isEmpty);
+      await _toucher(tester, find.text('Supprimer le compte').last);
+      expect(m.retraits.envois.single, <String>['e1']);
+      // Le compte n'existe plus : retour a la liste des eleves.
+      expect(find.text('liste-eleves'), findsOneWidget);
+    });
+
+    testWidgets('sans la capacite comptes.supprimer : rien', (tester) async {
+      await _monter(
+        tester,
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.elevesVoir,
+        ]),
+      );
+      expect(find.byKey(MenuSuppressionDossier.cle), findsNothing);
     });
   });
 

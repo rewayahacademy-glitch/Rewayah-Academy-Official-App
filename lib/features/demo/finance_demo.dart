@@ -1053,6 +1053,16 @@ abstract final class DonneesFinanceDemo {
     List<BeneficiaireRecharge> liste,
     List<MontantRecharge> choix,
   ) {
+    // « Regler les frais dus » : la dette de la famille seule.
+    if (choix.length == 1 && choix.single.detteFamille) {
+      final String dette = formaterMontant(choix.single.montant);
+      return RecapitulatifRecharge(
+        id: 'demo-fi-recapitulatif-frais',
+        lignes: const <LigneRecapitulatif>[],
+        total: dette,
+        detteFamille: dette,
+      );
+    }
     final Map<String, Montant> montantDe = <String, Montant>{
       for (final MontantRecharge c in choix) c.beneficiaireId: c.montant,
     };

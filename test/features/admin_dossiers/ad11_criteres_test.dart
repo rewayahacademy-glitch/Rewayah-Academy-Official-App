@@ -176,7 +176,7 @@ Future<void> _barre(WidgetTester tester, AdminDomaine d) async {
   await _stab(tester);
   // BE-LISTE : « Personnes » ouvre Candidatures ; « Dossiers a valider » se
   // choisit dans le selecteur de section.
-  if (d == AdminDomaine.personnes) {
+  if (d == AdminDomaine.equipe) {
     await choisirSection(tester, t.dossiers.titre);
   }
 }
@@ -378,7 +378,7 @@ void main() {
       final EtatRevueDemo etat = EtatRevueDemo.initial();
       final _PortPilote port = _PortPilote(RevueDossiersDemo(etat));
       await _monter(tester, const Size(1440, 900), etat: etat, port: port);
-      await _barre(tester, AdminDomaine.personnes);
+      await _barre(tester, AdminDomaine.equipe);
       expect(_ligne('Omar'), findsOneWidget);
       port.retenue = Completer<void>();
       await tester.tap(
@@ -406,7 +406,7 @@ void main() {
       final _PortPilote port = _PortPilote(RevueDossiersDemo(etat))
         ..introuvables.add(DonneesDossiersDemo.enseignantNominal);
       await _monter(tester, const Size(1440, 900), etat: etat, port: port);
-      await _barre(tester, AdminDomaine.personnes);
+      await _barre(tester, AdminDomaine.equipe);
       // L5 : le dossier s'ouvre par sa ligne.
       await tester.tap(_ligne('Omar'));
       await _stab(tester);
@@ -431,7 +431,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(AdminShell.tiroirKey),
-          matching: find.text(AdminDomaine.personnes.libelle),
+          matching: find.text(AdminDomaine.equipe.libelle),
         ),
       );
       await _stab(tester);
@@ -496,7 +496,7 @@ Future<void> _corps22_7(
       final Offset domaine = tester.getCenter(
         find.descendant(
           of: find.byKey(AdminShell.barreLateraleKey),
-          matching: find.text(AdminDomaine.personnes.libelle),
+          matching: find.text(AdminDomaine.equipe.libelle),
         ),
       );
       await souris.moveTo(domaine);
@@ -574,7 +574,7 @@ void _suite() {
           const Size(1440, 900),
           etat: EtatRevueDemo.initial(),
         );
-        await _barre(tester, AdminDomaine.personnes);
+        await _barre(tester, AdminDomaine.equipe);
         final Finder pills = find.descendant(
           of: find.byKey(DossiersPage.cleFile),
           matching: find.byType(StatusPill),

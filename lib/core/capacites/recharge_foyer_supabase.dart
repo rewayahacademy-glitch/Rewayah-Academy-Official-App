@@ -165,12 +165,16 @@ class RechargeFoyerSupabase
       <String, dynamic>{
         'p_choix': <Map<String, Object>>[
           for (final MontantRecharge c in choix)
-            <String, Object>{
-              'profilId': c.beneficiaireId,
-              'mineur': c.montant.mineur,
-              'devise': c.montant.devise,
-              if (c.nbMois case final int n) 'nbMois': n,
-            },
+            if (c.detteFamille)
+              // « Regler les frais dus » : le serveur calcule la dette.
+              <String, Object>{'detteFamille': true, 'devise': c.montant.devise}
+            else
+              <String, Object>{
+                'profilId': c.beneficiaireId,
+                'mineur': c.montant.mineur,
+                'devise': c.montant.devise,
+                if (c.nbMois case final int n) 'nbMois': n,
+              },
         ],
       },
     ),

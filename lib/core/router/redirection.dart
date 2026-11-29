@@ -6,6 +6,7 @@ import '../session/session_state.dart';
 import 'billet_salle.dart';
 import 'chemin_retour.dart';
 import 'routes.dart';
+import 'routes_gestion_eleves.dart';
 
 /// Decide de la redirection a appliquer, ou `null` pour laisser passer.
 ///
@@ -427,6 +428,12 @@ String? deciderRedirection({
       // phase 0, routes D3).
       final String prefixe = Routes.prefixePour(role);
       if (_dansLeSousArbre(cheminDemande, prefixe)) {
+        return null;
+      }
+      // GESTION-ELEVES : un associe ouvre les pages de la gestion des eleves ;
+      // la garde de capacite de la page et le serveur decident.
+      if (role == AppRole.associe &&
+          RoutesGestionEleves.estPageGestion(cheminDemande)) {
         return null;
       }
       // EA-ROLE-1 : l'adulte inscrit est un compte tuteur ; la capacite

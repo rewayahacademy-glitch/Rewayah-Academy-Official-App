@@ -1454,6 +1454,10 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       _ouvrirDossier(context, c);
       return;
     }
+    if (ouvreLeDossierEleve(c)) {
+      ouvrirDossierEleve(context, c);
+      return;
+    }
     unawaited(
       ouvrirApercuCompte(
         context,

@@ -468,20 +468,20 @@ void main() {
       expect(find.text('fiche-1'), findsOneWidget);
     });
 
-    testWidgets('telephone : l\'apercu propose « Ouvrir la fiche »', (
-      WidgetTester tester,
-    ) async {
-      await monter(
-        tester,
-        '/admin/personnes?onglet=eleves',
-        const Size(390, 844),
-      );
-      await tester.tap(find.text('Amina Essai').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.admin.ficheEleve.ouvrir));
-      await tester.pumpAndSettle();
-      expect(find.text('fiche-1'), findsOneWidget);
-    });
+    testWidgets(
+      'telephone : la ligne d\'un eleve ouvre son dossier, sans apercu',
+      (WidgetTester tester) async {
+        await monter(
+          tester,
+          '/admin/personnes?onglet=eleves',
+          const Size(390, 844),
+        );
+        await tester.tap(find.text('Amina Essai').first);
+        await tester.pumpAndSettle();
+        // G3 bis : plus de feuille d'apercu pour un eleve.
+        expect(find.text('fiche-1'), findsOneWidget);
+      },
+    );
 
     testWidgets('famille : un geste par eleve du foyer', (
       WidgetTester tester,

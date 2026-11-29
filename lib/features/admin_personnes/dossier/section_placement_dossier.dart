@@ -41,6 +41,15 @@ import 'feuille_confirmation.dart';
 import 'fournisseurs_dossier.dart';
 import 'libelles_dossier.dart';
 
+/// La classe d'une ligne de conseil (`classes_conseillees` ne rend que des
+/// classes) et sa bande ; une ligne sans bande se lit d'apres `conforme`.
+extension on Conseil {
+  CibleClasse get classe => cible as CibleClasse;
+
+  BandeConseil get bandeEff =>
+      bande ?? (conforme ? BandeConseil.possible : BandeConseil.neConvientPas);
+}
+
 /// La section « Classe » du dossier.
 class SectionPlacementDossier extends ConsumerStatefulWidget {
   /// Cree la section.
@@ -128,13 +137,13 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
   Future<void> _placer(Conseil c, {required bool avecFeuille}) async {
     final k = t.ge.eleves.dossier.placement;
     final String classe = nomClasseDistinct(
-      c.cible.libelle,
-      numero: c.cible.numero,
+      c.classe.libelle,
+      numero: c.classe.numero,
     );
     Future<void> geste(String motif, String cle) async {
       await ref
           .read(portPlacementProvider)
-          .placer(_fiche.id, c.cible.id, motif: motif, cle: cle);
+          .placer(_fiche.id, c.classe.id, motif: motif, cle: cle);
       if (mounted) _relire();
     }
 
@@ -366,7 +375,7 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     // ordre.
     List<Conseil> bande(BandeConseil b) => <Conseil>[
       for (final Conseil c in toutes)
-        if (c.bande == b) c,
+        if (c.bandeEff == b) c,
     ];
     final List<Conseil> conseillees = bande(BandeConseil.conseille);
     final List<Conseil> possibles = bande(BandeConseil.possible);
@@ -469,8 +478,8 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     final k = t.ge.eleves.dossier.placement;
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    final bool bloquee = c.bande == BandeConseil.neConvientPas;
-    final bool ouverte = _pourquoi.contains(c.cible.id);
+    final bool bloquee = c.bandeEff == BandeConseil.neConvientPas;
+    final bool ouverte = _pourquoi.contains(c.classe.id);
     final List<RaisonConseil> toutes = c.raisons;
     // Deux ou trois premieres raisons favorables ; toute reserve et tout
     // blocage sont toujours montres (MOTEURS §7.4.3).
@@ -487,11 +496,11 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
         : <RaisonConseil>[if (!bloquee) ...plus.take(3), ...contre];
     final bool reserve = contre.any((RaisonConseil r) => r.sens == 'moins');
     final String nom = nomClasseDistinct(
-      c.cible.libelle,
-      numero: c.cible.numero,
+      c.classe.libelle,
+      numero: c.classe.numero,
     );
     return Padding(
-      key: SectionPlacementDossier.cleClasse(c.cible.id),
+      key: SectionPlacementDossier.cleClasse(c.classe.id),
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,17 +517,17 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
                   textes.titleSmall ?? const TextStyle(),
                 ),
               ),
-              if (c.bande == BandeConseil.conseille)
+              if (c.bandeEff == BandeConseil.conseille)
                 StatusPill(libelle: k.conseille, ton: TonEtat.succes),
             ],
           ),
           Ecart.vXs,
           Text(
             <String>[
-              c.cible.enseignant == null
+              c.classe.enseignant == null
                   ? k.sansEnseignant
-                  : k.enseignant(nom: isolerSens(c.cible.enseignant!)),
-              if (c.cible.places case final int p) k.places(n: p),
+                  : k.enseignant(nom: isolerSens(c.classe.enseignant!)),
+              k.places(n: c.classe.places),
             ].join(' · '),
             style: palette.inkMuted.applyTo(
               textes.bodyMedium ?? const TextStyle(),
@@ -550,14 +559,14 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
                   libelle: ouverte ? k.reduire : k.pourquoi,
                   fleche: false,
                   onPress: () => setState(() {
-                    if (!_pourquoi.remove(c.cible.id)) {
-                      _pourquoi.add(c.cible.id);
+                    if (!_pourquoi.remove(c.classe.id)) {
+                      _pourquoi.add(c.classe.id);
                     }
                   }),
                 ),
               if (!bloquee && peutPlacer)
                 ActionPrincipale(
-                  key: SectionPlacementDossier.clePlacer(c.cible.id),
+                  key: SectionPlacementDossier.clePlacer(c.classe.id),
                   libelle: k.placer,
                   niveau: NiveauAction.secondaire,
                   pleineLargeur: false,
