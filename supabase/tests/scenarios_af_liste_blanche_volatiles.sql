@@ -738,7 +738,23 @@ declare
     -- REF-SUIVI (22/11/2026) : note une seule fois, pour auth.uid() seulement,
     -- l'organisation qui a envoye la famille (private.sources_inscription) ;
     -- premiere pose gagnante, n'ecrit rien d'autre.
-    'noter_source_inscription(text)'
+    'noter_source_inscription(text)',
+    -- GE V1-S-ANTIFUITE (29/11/2026) : lecture tracee du message d'origine d'un
+    -- signalement de contact. Garde : private.exiger_capacite
+    -- ('messages.signalements_contact') puis motif de 3 a 500 signes. Ecrit une
+    -- ligne de journal (private.ge_journal) et une ligne d'audit
+    -- (log_sensitive_access), rien d'autre. Relue par l'agent du lot le 29/11/2026.
+    'lire_signalement_contact(uuid,text)',
+    -- GE V1-S-ANTIFUITE : traite un signalement de contact. Garde :
+    -- private.exiger_capacite('messages.signalements_contact') via ge_ouvrir ;
+    -- cle d'idempotence. Ecrit la decision sur private.af_signalements (verrou de
+    -- ligne), le journal et l'audit, rien d'autre. Relue par l'agent du lot le 29/11/2026.
+    'traiter_signalement_contact(uuid,text,text,uuid)',
+    -- GE V1-S-ANTIFUITE : lecture tracee d'un fil enseignant-famille sur litige.
+    -- Garde : private.exiger_capacite('messages.lire_litige') (non delegable), puis
+    -- motif de 3 a 500 signes. Ecrit une ligne de journal et une ligne d'audit a
+    -- chaque appel, rien d'autre. Relue par l'agent du lot le 29/11/2026.
+    'lire_fil_litige(uuid,text,text,integer)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
