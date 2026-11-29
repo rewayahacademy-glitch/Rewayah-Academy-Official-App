@@ -51,3 +51,5 @@
     `test/core/reseau/etat_sans_donnees_test.dart` : un message d’erreur ne parle jamais de « connexion » ni de « hors
     ligne » (le hors-ligne a son bandeau) ; écrire « … n’a pas pu être lu. Réessayez. » Et `test/core/i18n/elision_test.dart` :
     jamais « de » ou « que » devant un paramètre de nom ({nom}, {prenom}). Paramètres arabes cernés par U+2068 et U+2069.
+    Et `test/features/tb_recette/synchronisation_test.dart` : un succès ne dit jamais « enregistré », « sauvegardé », « حُفظ » ; il
+    dit le résultat. Et `test/accessibilite/admin_ad11_test.dart` : aucun libellé coupé à 200 %.

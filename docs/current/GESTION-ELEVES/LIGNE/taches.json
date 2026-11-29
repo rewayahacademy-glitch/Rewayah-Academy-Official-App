@@ -136,10 +136,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-s-placement",
       "pr": 734,
-      "preuve": "4 migrations (refus, PL-0, portes, gestes) ; 125 OK ; 202 scénarios CI rejoués rc=0 ; concurrence verte ; PL-0 corrigé hors contrat (candidature_geste_ouvrir) ; 3 enfants en classe sans photo ne pourront plus être transférés | Corrections Fable confiées (réglage photo, D3/D4, revoke service_role, verrous, F1 via regroupement, mineurs)."
+      "preuve": "4 migrations (refus, PL-0, portes, gestes) ; 125 OK ; 202 scénarios CI rejoués rc=0 ; concurrence verte ; PL-0 corrigé hors contrat (candidature_geste_ouvrir) ; 3 enfants en classe sans photo ne pourront plus être transférés | Corrections Fable confiées (réglage photo, D3/D4, revoke service_role, verrous, F1 via regroupement, mineurs). | 2e relecture Fable : installer après corrections ; faites (68f70a51bc) : geste regler_photo_enfant_obligatoire + interrupteur Configuration > Fonctionnalités, OR TRUE retiré, verrous retirer_eleve_groupe, D3/D4 au transfert et à la fusion, assertions deja_decide ; 160 OK, concurrence 4/4, 0 mot d'effacement. EN ATTENTE de la réponse du directeur sur D3 (16 classes fermées tant que leur genre n'est pas réglé)."
     },
     {
       "id": "V1-S-MOTEURS",
