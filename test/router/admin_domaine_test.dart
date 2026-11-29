@@ -50,7 +50,6 @@ void main() {
         AdminDomaine.classes,
         AdminDomaine.equipe,
         AdminDomaine.operations,
-        AdminDomaine.personnes,
         AdminDomaine.pedagogie,
         AdminDomaine.finance,
         AdminDomaine.configuration,
@@ -69,11 +68,8 @@ void main() {
 
     test('aucune route n est partagee entre deux domaines actifs', () {
       final List<String> chemins = <String>[
-        // `personnes` n'est plus un domaine de la barre (V1-MENAGE le retire) :
-        // Equipe ouvre sa page.
         for (final AdminDomaine domaine in AdminDomaine.values)
-          if (domaine != AdminDomaine.personnes)
-            if (domaine.chemin case final String chemin) chemin,
+          if (domaine.chemin case final String chemin) chemin,
       ];
       expect(chemins.toSet().length, chemins.length);
     });

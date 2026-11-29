@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rewayah_academy/core/admin/admin_domaine.dart';
 import 'package:rewayah_academy/core/candidature/modeles_candidatures_direction.dart';
 import 'package:rewayah_academy/core/candidature/modeles_lot_candidatures.dart';
 import 'package:rewayah_academy/core/candidature/port_candidatures_direction.dart';
@@ -190,19 +189,6 @@ void main() {
       expect(phraseManque(_lignes()[0]), isNull);
     });
 
-    test('la section « Enseignants » est avant Invitations, sans decaler les index', () {
-      final List<String> chemins = <String>[
-        for (final ({String libelle, String chemin}) o in ongletsPersonnes())
-          o.chemin,
-      ];
-      expect(chemins.indexOf(Routes.adminPersonnesEnseignants), 6);
-      expect(chemins.indexOf(Routes.adminPersonnesSuppressions), 5);
-      expect(chemins.last, Routes.adminPersonnesAdmissions);
-      expect(
-        chemins.indexOf(Routes.adminPersonnesInvitations),
-        chemins.indexOf(Routes.adminPersonnesEnseignants) + 1,
-      );
-    });
   });
 
   group('la liste', () {

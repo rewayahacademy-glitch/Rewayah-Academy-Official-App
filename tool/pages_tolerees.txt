@@ -1,0 +1,11 @@
+# Pages /admin que le routeur declare sans qu'aucun lien n'y mene et sans
+# redirection (decision du directeur du 29/11/2026 : « il y a toujours des pages
+# mortes. C'est tres grave ca. », lot V1-MENAGE).
+#
+# Verifie par : dart run tool/verifier_pages.dart (et test/tool/verifier_pages_test.dart)
+# Une ligne par page : adresse | raison (une ligne). Pas de « plus tard ».
+# Cette liste ne fait que retrecir : une ligne retiree ne revient jamais, une
+# ligne ajoutee fait echouer la verification, et le plafond baisse avec chaque
+# retrait.
+# plafond: 0
+

@@ -1355,7 +1355,16 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
           libelle: p.autresPages,
           icone: AppIcons.reglages,
           actions: <EntreeAction>[
-            for (final SousLien lien in outilsPersonnes())
+            for (final SousLien lien in <SousLien>[
+              (
+                libelle: t.admin.importInscriptions.onglet,
+                chemin: Routes.adminPersonnesImport,
+              ),
+              (
+                libelle: t.admin.suppressions.onglet,
+                chemin: Routes.adminPersonnesSuppressions,
+              ),
+            ])
               EntreeAction(
                 libelle: lien.libelle,
                 onChoix: () => _empiler(context, lien.chemin),
@@ -1379,32 +1388,6 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
             ])
               EntreeAction(
                 libelle: lien.libelle,
-                onChoix: () => _empiler(context, lien.chemin),
-              ),
-            // Les listes d'avant, tant que la page unique ne porte pas tout
-            // ce qu'elles font : nommees, a part, jamais dans la barre
-            // laterale.
-            for (final (int i, SousLien lien) in <SousLien>[
-              (
-                libelle: t.admin.candidatures.titre,
-                chemin: Routes.adminPersonnesCandidatures,
-              ),
-              (
-                libelle: t.admin.listeEnseignants.titre,
-                chemin: Routes.adminPersonnesEnseignants,
-              ),
-              (
-                libelle: t.admin.comptes.titre,
-                chemin: Routes.adminPersonnesComptes,
-              ),
-              (
-                libelle: t.dossiers.titre,
-                chemin: Routes.adminPersonnesDossiers,
-              ),
-            ].indexed)
-              EntreeAction(
-                libelle: p.listeDAvant(nom: lien.libelle),
-                separateurAvant: i == 0,
                 onChoix: () => _empiler(context, lien.chemin),
               ),
           ],

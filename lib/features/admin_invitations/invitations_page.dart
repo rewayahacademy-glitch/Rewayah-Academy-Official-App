@@ -249,13 +249,13 @@ class _InvitationsPageState extends ConsumerState<InvitationsPage> {
     return PageShell(
       titre: avecComptable ? r.comptable.titrePage : r.titre,
       sousTitre: avecComptable ? r.comptable.sousTitrePage : r.sousTitre,
-      // I1 (02/11/2026, UX-015) : la page reprend sa place dans les sections
-      // de Personnes (elle reste aussi atteignable depuis les Candidatures).
+      // La page est une des pages d'Inscriptions (elle reste aussi
+      // atteignable depuis les Candidatures).
       entete: SousNavigationDomaine(
-        onglets: ongletsPersonnes(),
-        indexActif: ongletsPersonnes().indexWhere(
-          (({String libelle, String chemin}) o) =>
-              o.chemin == Routes.adminPersonnesInvitations,
+        onglets: ongletsDuDomaine(AdminDomaine.inscriptions),
+        indexActif: indexDuDomaine(
+          AdminDomaine.inscriptions,
+          Routes.adminPersonnesInvitations,
         ),
       ),
       child: Align(

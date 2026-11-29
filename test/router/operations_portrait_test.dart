@@ -64,13 +64,13 @@ void main() {
       for (final SousLien o in pagesOperations()) o.chemin,
     ];
     expect(chemins, contains(Routes.adminOperationsChiffres));
-    expect(chemins, contains(Routes.adminOperationsTraitement));
+    expect(chemins, contains(Routes.adminOperationsOffres));
     expect(chemins, contains(Routes.adminOperationsGroupes));
     expect(chemins.length, greaterThan(ongletsOperations().length));
   });
 
   for (final String depart in <String>[
-    Routes.adminOperationsTraitement,
+    Routes.adminOperationsOffres,
     Routes.adminOperationsGroupes,
   ]) {
     testWidgets('390 portrait, depuis $depart : « Les chiffres de '

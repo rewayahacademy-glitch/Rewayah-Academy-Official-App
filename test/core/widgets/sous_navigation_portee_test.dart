@@ -15,7 +15,7 @@ import '../../support/harnais.dart';
 
 Widget _page({Set<String>? ouvertes}) {
   final Widget nav = SousNavigationDomaine(
-    onglets: ongletsPersonnes(),
+    onglets: ongletsDuDomaine(AdminDomaine.equipe),
     indexActif: 2,
   );
   return hote(
@@ -40,7 +40,7 @@ void main() {
     final SelecteurSection<int> sel = tester.widget(
       find.byType(SelecteurSection<int>),
     );
-    expect(sel.sections.length, ongletsPersonnes().length);
+    expect(sel.sections.length, ongletsDuDomaine(AdminDomaine.equipe).length);
   });
 
   testWidgets(

@@ -314,20 +314,15 @@ PlanFil? planFilPour(SessionState session) {
   }
   if (role == AppRole.admin) {
     final Map<String, String> racines = <String, String>{
-      // GESTION-ELEVES : « Personnes » a quitte la barre, mais ses pages
-      // gardent leurs adresses ; leur fil s'arrete encore a cette racine
-      // jusqu'a V1-MENAGE, qui range les adresses dans les nouveaux domaines.
-      for (final AdminDomaine d in <AdminDomaine>[
-        ...domainesAdmin(voitDirection: session.peutVoirDirection),
-        AdminDomaine.personnes,
-      ])
+      for (final AdminDomaine d in domainesAdmin(
+        voitDirection: session.peutVoirDirection,
+      ))
         if (d.chemin case final String chemin) chemin: d.libelle,
     };
     final Map<String, String> libelles = <String, String>{
       for (final ({String libelle, String chemin}) o
           in <({String libelle, String chemin})>[
             ...ongletsOperations(),
-            ...ongletsPersonnes(),
             ...ongletsPedagogie(),
             ...ongletsFinance(),
             ...ongletsConfiguration(politiqueRevueKyc: true),

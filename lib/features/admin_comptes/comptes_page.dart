@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_fondateurs.dart';
 import '../../core/admin/service_comptes.dart';
 import '../../core/domain/enums.dart';
@@ -38,7 +37,6 @@ import '../../core/widgets/puce_filtre_actif.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/references_dossiers.dart';
 import '../foyer/photo_eleve.dart';
@@ -421,13 +419,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     final bool barreCollee = _barreCollee(context);
     return PageShell(
       titre: t.admin.comptes.titre,
-      // §5 quater.10 bis : en menu, la sous-navigation prend la largeur de
-      // son contenu, pas toute la rangee (pilote, relecture de la PR 126).
-      entete: SousNavigationDomaine(
-        onglets: ongletsPersonnes(),
-        indexActif: 1,
-        menuAuContenu: true,
-      ),
       // LISTES-2 (directeur, 30/10/2026) : la tete de la page (retour,
       // « Comptes ▾ », actions) defile avec la liste, qui la prend
       // (`DataCollection.prendTeteDePage`). Rien de fixe au-dessus des

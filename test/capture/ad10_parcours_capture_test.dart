@@ -89,7 +89,7 @@ List<Override> _personne(EtatRevueDemo e, String id) =>
 Future<void> _personnes(WidgetTester tester) async {
   final Finder barre = find.byKey(AdminShell.barreLateraleKey);
   final Finder rail = find.byKey(AdminShell.railKey);
-  const AdminDomaine domaine = AdminDomaine.personnes;
+  const AdminDomaine domaine = AdminDomaine.equipe;
   if (rail.evaluate().isNotEmpty) {
     await tester.tap(
       find

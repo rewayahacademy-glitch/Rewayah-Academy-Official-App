@@ -35,11 +35,6 @@ enum AdminDomaine {
   /// (reaffectation, regles).
   operations,
 
-  /// Ancien domaine melange, retire de la barre (V1-MENAGE le supprimera) :
-  /// ses pages sont rangees dans les quatre domaines ci-dessus
-  /// ([domaineAffiche]).
-  personnes,
-
   /// Diagnostics de placement, progression, evaluations, programme
   /// pedagogique versionne et controle qualite -- cinq fonctions livrees le
   /// 19 septembre 2026. Les regles individuelles operationnelles (ADM-06)
@@ -69,22 +64,6 @@ enum AdminDomaine {
   direction,
 }
 
-/// Les pages que la barre ouvre pour Eleves, Familles et Equipe **tant que les
-/// pages de GESTION-ELEVES ne sont pas enregistrees** (decision du pilote,
-/// 29/11/2026 : aucun lien mort). Les lots ELEVES-FAMILLES et EQUIPE
-/// remplacent ces trois cibles par `RoutesGestionEleves.eleves`, `.familles` et
-/// `.equipe` en enregistrant leurs routes.
-const String cibleEleves = RoutesGestionEleves.eleves;
-
-/// Voir [cibleEleves].
-const String cibleFamilles = RoutesGestionEleves.familles;
-
-/// Voir [cibleEleves].
-const String cibleEquipe = Routes.adminPersonnes;
-
-/// La page de l'equipe de la direction (collaborateurs, capacites, alertes).
-const String cibleEquipeDirection = RoutesGestionEleves.equipe;
-
 /// Ce qu'un domaine porte pour se rendre dans la sidebar et le routeur.
 extension AdminDomaineX on AdminDomaine {
   /// Le libelle affiche.
@@ -95,7 +74,6 @@ extension AdminDomaineX on AdminDomaine {
     AdminDomaine.classes => t.nav.admin.classes,
     AdminDomaine.equipe => t.nav.admin.equipe,
     AdminDomaine.operations => t.nav.admin.operations,
-    AdminDomaine.personnes => t.nav.admin.personnes,
     AdminDomaine.pedagogie => t.nav.admin.pedagogie,
     AdminDomaine.finance => t.nav.admin.finance,
     AdminDomaine.configuration => t.nav.admin.configuration,
@@ -111,7 +89,6 @@ extension AdminDomaineX on AdminDomaine {
     AdminDomaine.classes => AppIcons.classes,
     AdminDomaine.equipe => AppIcons.profil,
     AdminDomaine.operations => AppIcons.attribution,
-    AdminDomaine.personnes => AppIcons.profil,
     AdminDomaine.pedagogie => AppIcons.pedagogie,
     AdminDomaine.finance => AppIcons.finance,
     AdminDomaine.configuration => AppIcons.reglages,
@@ -137,12 +114,11 @@ extension AdminDomaineX on AdminDomaine {
   String? get chemin => switch (this) {
     AdminDomaine.accueil => Routes.admin,
     AdminDomaine.inscriptions => RoutesGestionEleves.inscriptions,
-    AdminDomaine.elevesFamilles => cibleEleves,
+    AdminDomaine.elevesFamilles => RoutesGestionEleves.eleves,
     // Les classes gardent leurs adresses en vague 1 (CONTRAT-V1 §4.4).
     AdminDomaine.classes => Routes.adminOperationsGroupes,
-    AdminDomaine.equipe => cibleEquipe,
+    AdminDomaine.equipe => RoutesGestionEleves.equipe,
     AdminDomaine.operations => Routes.adminOperations,
-    AdminDomaine.personnes => Routes.adminPersonnes,
     AdminDomaine.pedagogie => Routes.adminPedagogie,
     AdminDomaine.configuration => Routes.adminConfiguration,
     AdminDomaine.securite => Routes.adminSecuriteAudit,
@@ -185,40 +161,6 @@ List<AdminDomaine> domainesAdmin({
     ],
     if (voitDirection) AdminDomaine.direction,
   ];
-}
-
-/// Le domaine que la barre allume pour [domaine] sur la page [chemin].
-///
-/// L'ancien domaine « Personnes » et les pages de classes d'« Operations »
-/// sont rangees dans les nouveaux domaines (CONTRAT-V1 §4.5) sans toucher aux
-/// routes : Comptes allume Eleves et familles, Candidatures, Enseignants et
-/// l'equipe de recrutement allument Equipe, Invitations et la liste des
-/// demandes allument Inscriptions ; Classes, Classes a ouvrir et Planning
-/// allument Classes.
-AdminDomaine? domaineAffiche(AdminDomaine? domaine, String? chemin) {
-  if (domaine == null || chemin == null) return domaine;
-  bool sous(String base) => chemin == base || chemin.startsWith('$base/');
-  if (domaine == AdminDomaine.personnes) {
-    if (sous(Routes.adminPersonnesInvitations) ||
-        sous(Routes.adminPersonnesAdmissions) ||
-        sous(Routes.adminPersonnesImport)) {
-      return AdminDomaine.inscriptions;
-    }
-    if (chemin == Routes.adminPersonnes ||
-        sous(Routes.adminPersonnesCandidatures) ||
-        sous(Routes.adminPersonnesEnseignants) ||
-        sous(Routes.adminPersonnesDossiers)) {
-      return AdminDomaine.equipe;
-    }
-    return AdminDomaine.elevesFamilles;
-  }
-  if (domaine == AdminDomaine.operations &&
-      (sous(Routes.adminOperationsGroupes) ||
-          sous(Routes.adminOperationsRegroupements) ||
-          sous(Routes.adminOperationsPlanning))) {
-    return AdminDomaine.classes;
-  }
-  return domaine;
 }
 
 /// Les domaines d'un associe (collaborateur) calcules par ses capacites
@@ -407,25 +349,10 @@ List<({String libelle, String chemin})> ongletsConfiguration({
 List<({String libelle, String chemin})> ongletsOperations() =>
     <({String libelle, String chemin})>[
       (
-        libelle: t.admin.traitement.titre,
-        chemin: Routes.adminOperationsTraitement,
+        libelle: t.admin.tableau.outilsOffres,
+        chemin: Routes.adminOperationsOffres,
       ),
       (libelle: t.admin.groupes.titre, chemin: Routes.adminOperationsGroupes),
-    ];
-
-/// PERSONNES-UNE-PAGE, etape (e) (pilote, 21/11/2026) : ce que la barre
-/// laterale montre sous « Personnes ». La page unique porte les listes de
-/// personnes ; il ne reste ici que les outils qui n'en sont pas une.
-List<({String libelle, String chemin})> outilsPersonnes() =>
-    <({String libelle, String chemin})>[
-      (
-        libelle: t.admin.importInscriptions.onglet,
-        chemin: Routes.adminPersonnesImport,
-      ),
-      (
-        libelle: t.admin.suppressions.onglet,
-        chemin: Routes.adminPersonnesSuppressions,
-      ),
     ];
 
 /// Toutes les pages d'Operations, celles du panneau de la direction
@@ -449,56 +376,15 @@ List<SousLien> pagesOperations() {
   ];
 }
 
-/// Les deux fonctions pairs du domaine Personnes : Dossiers a valider
-/// (`ADM-02`) et Comptes (`ADM-08`), modification UX n°1. Consommee par
-/// `SousNavigationDomaine` dans l'en-tete des deux ecrans.
-List<({String libelle, String chemin})>
-ongletsPersonnes() => <({String libelle, String chemin})>[
-  (libelle: t.dossiers.titre, chemin: Routes.adminPersonnesDossiers),
-  (libelle: t.admin.comptes.titre, chemin: Routes.adminPersonnesComptes),
-  // ADM-20 : la file des candidatures prend le rang de l'onglet Invitations
-  // (DEC:27, pas de septieme onglet). La page des invitations reste
-  // atteignable par un lien de la file (CAND-F01).
-  (
-    libelle: t.admin.candidatures.titre,
-    chemin: Routes.adminPersonnesCandidatures,
-  ),
-  // BACK-FRONT-REPRISE-1 : la file des reprises de foyer.
-  (libelle: t.reprisesAdmin.onglet, chemin: Routes.adminPersonnesReprises),
-  // IMM-ACCUEIL-FRONT : l'import des inscriptions actuelles.
-  (
-    libelle: t.admin.importInscriptions.onglet,
-    chemin: Routes.adminPersonnesImport,
-  ),
-  // CPT-SUPPR-EXPORT : les demandes de suppression de compte.
-  (
-    libelle: t.admin.suppressions.onglet,
-    chemin: Routes.adminPersonnesSuppressions,
-  ),
-  // LP-2 (16/11/2026) : la liste des enseignants, pour toute leur vie. Placee
-  // avant Invitations pour ne decaler aucun index code en dur (Suppressions
-  // = 5, Admissions = derniere).
-  (
-    libelle: t.admin.listeEnseignants.titre,
-    chemin: Routes.adminPersonnesEnseignants,
-  ),
-  // I1 (02/11/2026, UX-015) : la page des invitations revient dans les
-  // sections, juste avant les admissions (qui restent la derniere : leur
-  // index se lit `length - 1`), sans decaler les index des autres pages.
-  // Huitieme section : `SelecteurSection` passe en menu (ONGLETS-1).
-  (
-    libelle: t.recrutement.invitations.onglet,
-    chemin: Routes.adminPersonnesInvitations,
-  ),
-  // Admission, lot C : les demandes d'admission, en dernier pour ne pas
-  // decaler les index des autres onglets.
-  // NAV-SOUS-LIENS (point 3) : « Demandes » seul se confondait avec les
-  // demandes des familles d'Operations ; le libelle dit lesquelles.
-  (
-    libelle: t.nav.admin.sousLiens.admissions,
-    chemin: Routes.adminPersonnesAdmissions,
-  ),
-];
+/// Les pages soeurs d'un domaine (celles de la barre), pour le selecteur de
+/// pages des ecrans du domaine sur telephone.
+List<SousLien> ongletsDuDomaine(AdminDomaine domaine) =>
+    sousLiensAdmin()[domaine] ?? const <SousLien>[];
+
+/// L'index de la page [chemin] parmi les pages de [domaine] (celles de la
+/// barre), ou -1 quand la page n'y figure pas.
+int indexDuDomaine(AdminDomaine domaine, String chemin) =>
+    ongletsDuDomaine(domaine).indexWhere((SousLien o) => o.chemin == chemin);
 
 /// Les deux fonctions pairs du domaine Securite et audit : le Journal et
 /// l'historique des observations (complement observation du mandat Tuteur
@@ -597,8 +483,7 @@ SectionAdmin sectionDe(AdminDomaine domaine) => switch (domaine) {
   AdminDomaine.elevesFamilles ||
   AdminDomaine.classes ||
   AdminDomaine.equipe ||
-  AdminDomaine.operations ||
-  AdminDomaine.personnes => SectionAdmin.quotidien,
+  AdminDomaine.operations => SectionAdmin.quotidien,
   AdminDomaine.pedagogie || AdminDomaine.finance => SectionAdmin.academie,
   AdminDomaine.configuration ||
   AdminDomaine.securite ||
@@ -648,11 +533,13 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
         chemin: RoutesGestionEleves.inscriptionsVue('refusees'),
       ),
     ],
-    // Sans lien mort : tant que les pages Eleves et Familles ne sont pas
-    // enregistrees, les liens menent a la page Comptes actuelle.
     AdminDomaine.elevesFamilles: <SousLien>[
-      (libelle: t.ge.barre.eleves, chemin: cibleEleves),
-      (libelle: t.ge.barre.familles, chemin: cibleFamilles),
+      (libelle: t.ge.barre.eleves, chemin: RoutesGestionEleves.eleves),
+      (libelle: t.ge.barre.familles, chemin: RoutesGestionEleves.familles),
+      // Les demandes de reprise de foyer se decident dans leur file : aucune
+      // autre page ne les porte (la lecture ne rend pas l'identifiant du
+      // foyer).
+      (libelle: t.reprisesAdmin.onglet, chemin: Routes.adminPersonnesReprises),
     ],
     AdminDomaine.classes: <SousLien>[
       (libelle: t.admin.groupes.titre, chemin: Routes.adminOperationsGroupes),
@@ -670,7 +557,7 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
       ),
     ],
     AdminDomaine.equipe: <SousLien>[
-      (libelle: t.ge.barre.equipeDirection, chemin: cibleEquipeDirection),
+      (libelle: t.ge.barre.equipeDirection, chemin: RoutesGestionEleves.equipe),
       (
         libelle: t.ge.antifuite.titre,
         chemin: RoutesGestionEleves.contactsMasques,
@@ -686,16 +573,8 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
     ],
     AdminDomaine.operations: <SousLien>[
       (
-        libelle: t.admin.traitement.titre,
-        chemin: Routes.adminOperationsTraitement,
-      ),
-      (
         libelle: t.admin.tableau.outilsOffres,
         chemin: Routes.adminOperationsOffres,
-      ),
-      (
-        libelle: t.admin.tableau.outilsPilotage,
-        chemin: Routes.adminOperationsPilotage,
       ),
       (
         libelle: t.admin.tableau.outilsPilotage,
@@ -718,7 +597,6 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
         chemin: Routes.adminOperationsGuide,
       ),
     ],
-    AdminDomaine.personnes: outilsPersonnes(),
     AdminDomaine.pedagogie: ongletsPedagogie(),
     AdminDomaine.finance: <SousLien>[
       for (final SousLien lien in finance)

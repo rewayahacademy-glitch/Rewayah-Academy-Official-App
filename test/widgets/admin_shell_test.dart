@@ -266,7 +266,7 @@ void main() {
       hote(
         AdminShell(
           domaines: domainesAdmin(voitDirection: false),
-          domaineActif: AdminDomaine.personnes,
+          domaineActif: AdminDomaine.equipe,
           onAller: (_) {},
           onCompte: () {},
           onRetour: () => retours++,

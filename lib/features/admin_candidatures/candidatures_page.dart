@@ -47,6 +47,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -876,8 +877,11 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
                 header: true,
                 label: r.titre,
                 child: SousNavigationDomaine(
-                  onglets: ongletsPersonnes(),
-                  indexActif: 2,
+                  onglets: ongletsDuDomaine(AdminDomaine.equipe),
+                  indexActif: indexDuDomaine(
+                    AdminDomaine.equipe,
+                    Routes.adminPersonnesCandidatures,
+                  ),
                 ),
               );
               final List<Widget> icones = <Widget>[
