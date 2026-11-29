@@ -261,7 +261,7 @@
       "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
       "pr": 738,
-      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration."
+      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration. | CI tête 368b877822 : 23 échecs réels (parcours_ad10_test, file_dossiers_test) : tests et parcours des dossiers passent par « Personnes » retiré de la barre ; reprise demandée (parcours gardé entier sous le nouveau nom, assertions inchangées)."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES",
@@ -321,7 +321,7 @@
       "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
       "pr": 740,
-      "preuve": "Page Équipe + page collaborateur (42 capacités, 9 rubriques, motif), routage C8 ; 15 tests widgets, 1366 tests existants verts ; captures GE-E-EQUIPE. Reprise : formes JSON réelles depuis #732/#730, page Contacts masqués, mes_dossiers, conflits, verifier_revue. Aucune migration (dépend de V1-S-EQUIPE)."
+      "preuve": "Page Équipe + page collaborateur (42 capacités, 9 rubriques, motif), routage C8 ; 15 tests widgets, 1366 tests existants verts ; captures GE-E-EQUIPE. Reprise : formes JSON réelles depuis #732/#730, page Contacts masqués, mes_dossiers, conflits, verifier_revue. Aucune migration (dépend de V1-S-EQUIPE). | Reprise faite (1391bfd2ec) : formes JSON réelles de #732/#730, page Contacts masqués, Mes dossiers, conflits, verifier_revue 0 ; 41 tests + suites i18n/garde/router verts. Dépend de #732 et #730 (non installés). Reste : lire_collaborateur.dossiers sans nom de famille (à voir avec V1-S-EQUIPE) ; lire_fil_litige sans écran ; domaine Équipe après #738."
     },
     {
       "id": "V1-MENAGE",
