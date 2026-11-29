@@ -119,7 +119,7 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('D4', SQLERRM =
 END $cas$;
 
 -- ===== D5 : la validation des reglages
-DO $cas$ DECLARE v_code text; BEGIN
+DO $cas$ DECLARE v_code text; e uuid; v_avant jsonb; v_apres jsonb; v_nb integer; BEGIN
   PERFORM pg_temp.admin();
   -- cle inconnue
   BEGIN PERFORM pg_temp.regler('moteur.inconnue', '1'::jsonb); EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS v_code = RETURNED_SQLSTATE; END;
@@ -142,11 +142,19 @@ DO $cas$ DECLARE v_code text; BEGIN
   -- plage d'heures hors de 0 a 24
   BEGIN PERFORM pg_temp.regler('moteur.classes.nuit_enfant', '[22,30]'::jsonb); EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS v_code = RETURNED_SQLSTATE; END;
   PERFORM pg_temp.verifier(v_code = '22023', 'plage 22-30 refusee'); v_code := NULL;
-  -- ni effacement ni renommage
-  BEGIN DELETE FROM public.app_config WHERE key = 'moteur.note_neutre'; EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS v_code = RETURNED_SQLSTATE; END;
-  PERFORM pg_temp.verifier(v_code = '42501', 'effacement refuse'); v_code := NULL;
+  -- pas de renommage
   BEGIN UPDATE public.app_config SET key = 'moteur.autre' WHERE key = 'moteur.note_neutre'; EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS v_code = RETURNED_SQLSTATE; END;
   PERFORM pg_temp.verifier(v_code = '42501', 'renommage refuse');
+  -- Decision du pilote (30/11) : l'effacement n'est plus refuse. Une cle effacee revient a sa valeur par defaut
+  -- (private.moteur_defauts()) : le moteur lit le meme chiffre, le classement est identique a celui des defauts.
+  e := pg_temp.eleve_e(); PERFORM pg_temp.classe_c(18);
+  v_avant := public.classes_conseillees(p_eleve_id => e) #- '{moteur,calcule_le}';
+  DELETE FROM public.app_config WHERE key LIKE 'moteur.%';
+  v_nb := (SELECT pg_catalog.count(*) FROM public.app_config WHERE key LIKE 'moteur.%');
+  PERFORM pg_temp.verifier(v_nb = 0, 'cles moteur effacees');
+  PERFORM pg_temp.verifier(private.moteur_reglage('moteur.note_neutre') = (private.moteur_defauts() -> 'moteur.note_neutre'), 'cle effacee : le moteur lit le defaut');
+  v_apres := public.classes_conseillees(p_eleve_id => e) #- '{moteur,calcule_le}';
+  PERFORM pg_temp.verifier(v_avant = v_apres, 'cles effacees : classement et empreinte identiques a ceux des defauts');
   -- un reglage valide passe et change l'empreinte
   PERFORM pg_temp.verifier(private.moteur_reglages_empreinte() = private.moteur_reglages_empreinte(), 'empreinte stable');
   RAISE EXCEPTION 'CAS_OK';

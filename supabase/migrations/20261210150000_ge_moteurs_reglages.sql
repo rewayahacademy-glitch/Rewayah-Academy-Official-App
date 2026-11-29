@@ -97,12 +97,6 @@ DECLARE
   v_somme numeric;
   v_crit text;
 BEGIN
-  IF TG_OP = 'DELETE' THEN
-    IF OLD.key LIKE 'moteur.%' THEN
-      RAISE EXCEPTION 'le reglage % ne s''efface pas : il se change', OLD.key USING ERRCODE = '42501';
-    END IF;
-    RETURN OLD;
-  END IF;
   IF TG_OP = 'UPDATE' AND OLD.key LIKE 'moteur.%' AND NEW.key IS DISTINCT FROM OLD.key THEN
     RAISE EXCEPTION 'le reglage % ne se renomme pas', OLD.key USING ERRCODE = '42501';
   END IF;
@@ -198,8 +192,10 @@ BEGIN
 END;
 $f$;
 
+-- Une cle moteur effacee par la direction revient a sa valeur par defaut (private.moteur_defauts()) : aucun effacement
+-- n'est refuse, aucun n'est dangereux.
 CREATE TRIGGER app_config_moteur
-  BEFORE INSERT OR UPDATE OR DELETE ON public.app_config
+  BEFORE INSERT OR UPDATE ON public.app_config
   FOR EACH ROW EXECUTE FUNCTION private.moteur_reglages_valider();
 
 -- Semis : jamais ecrase (un choix de la direction reste).

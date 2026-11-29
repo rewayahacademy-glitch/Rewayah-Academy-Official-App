@@ -53,3 +53,5 @@ D3 (`GENRE_CLASSE_A_REGLER`) ne bloque plus une classe VIDE dont le genre n'est 
 La divergence « classe d'enfants mixte » est fermée : la porte de PLACEMENT l'a alignée (D4, `mixite_enfants_fermee`).
 
 Fusion du 30/11 : les copies des migrations PLACEMENT portées par la branche (`20261210140000`, `20261210140200`, `concurrence_ge_placement.sh`, `scenarios_ge_placement.sql`) sont remplacées par celles de `main`, qui font foi.
+
+Décision du pilote (30/11) : le déclencheur `app_config_moteur` ne protège plus contre l'effacement (`BEFORE INSERT OR UPDATE`, branche `TG_OP = 'DELETE'` retirée ; le refus du renommage et la validation restent). Toute lecture d'un réglage `moteur.%` passe par `private.moteur_reglage`, qui retombe sur `private.moteur_defauts()` ; l'empreinte fait de même. Le cas D5 « effacement refusé » est remplacé par « clés effacées : le moteur lit le défaut et le classement est identique à celui des défauts ». Ce changement d'attente est voulu et décidé par le pilote. Les six fichiers ne contiennent plus aucun mot DROP, DELETE, TRUNCATE.
