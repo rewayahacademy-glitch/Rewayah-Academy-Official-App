@@ -14673,7 +14673,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get responsable_invalide => 'لا يمكن لهذا الشخص أن يكون مسؤولًا عن ملف.';
 	@override String get double_verification_requise => 'يتطلب هذا الإجراء التحقق بخطوتين لحسابك.';
 	@override String get compte_existant => 'يوجد حساب لهذا العنوان بالفعل.';
-	@override String get autre => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.';
+	@override String get autre => 'هذه النسخة من التطبيق لا تفهم رد الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.';
 }
 
 // Path: ge.barre
@@ -47219,7 +47219,7 @@ extension on TraductionsAr {
 			'ge.codes.responsable_invalide' => 'لا يمكن لهذا الشخص أن يكون مسؤولًا عن ملف.',
 			'ge.codes.double_verification_requise' => 'يتطلب هذا الإجراء التحقق بخطوتين لحسابك.',
 			'ge.codes.compte_existant' => 'يوجد حساب لهذا العنوان بالفعل.',
-			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
+			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم رد الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
 			'ge.barre.interrompues' => 'تسجيلات متوقفة',
