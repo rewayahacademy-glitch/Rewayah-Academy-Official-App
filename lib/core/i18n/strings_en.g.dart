@@ -2627,6 +2627,7 @@ class _Traductions$ge$en extends Traductions$ge$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$antifuite$en antifuite = _Traductions$ge$antifuite$en._(_root);
 	@override late final _Traductions$ge$codes$en codes = _Traductions$ge$codes$en._(_root);
 	@override late final _Traductions$ge$barre$en barre = _Traductions$ge$barre$en._(_root);
 	@override late final _Traductions$ge$inscriptions$en inscriptions = _Traductions$ge$inscriptions$en._(_root);
@@ -14089,6 +14090,16 @@ class _Traductions$onboarding$fin$en extends Traductions$onboarding$fin$fr {
 	@override String get trois => '3. Only your days and times remain. Everything else is already noted.';
 	@override String get fratrie => 'Each child will have their own class and their own teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.';
 	@override String get suivre => 'Follow my request';
+}
+
+// Path: ge.antifuite
+class _Traductions$ge$antifuite$en extends Traductions$ge$antifuite$fr {
+	_Traductions$ge$antifuite$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get masque => 'Contact details hidden';
 }
 
 // Path: ge.codes
@@ -46137,6 +46148,7 @@ extension on TraductionsEn {
 			'whatsapp.ouvrir' => 'Open WhatsApp',
 			'whatsapp.illisible' => 'The number could not be read. Reload the page.',
 			'whatsapp.absent' => 'No WhatsApp number given.',
+			'ge.antifuite.masque' => 'Contact details hidden',
 			'ge.codes.fait' => 'Done.',
 			'ge.codes.deja_fait' => 'This was already done: nothing was changed.',
 			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Someone else has already decided: ${par}, on ${le}.',

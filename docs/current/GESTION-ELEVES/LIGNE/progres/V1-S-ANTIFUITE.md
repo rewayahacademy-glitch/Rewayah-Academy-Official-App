@@ -29,3 +29,14 @@ Branche `claude/student-management-redesign-c8uhaq-s-antifuite`. Migration `2026
   acceptés par la table des notifications et affichés (lot écrans BARRE-INSCRIPTIONS) ; destination `/admin/equipe/signalements-contact` non vérifiée.
 - Compromis : une suite de 8 chiffres séparés par espaces, hors forme de date reconnue, est masquée ; un prix sans devise aussi.
 - `lire_*` rendus `agent = jamais` (texte privé) ; décision du lot, à confirmer.
+
+## Correctif du 29/11/2026 (ANTIFUITE-CORRECTIF, migration corrigée sur place, rien d'installé en production)
+- Faux positifs de la relecture : années scolaires, listes de pages ou de versets, notes, `at school. Me`, `madame.me`, `Merci.co`,
+  `M.Dupont`, `@Yassine`, `v.10`, comptes de mots : chaque phrase est une ligne du scénario (faux positif intact, vrai positif masqué).
+- Deux sens : le filtre s'applique aussi à une famille qui écrit à son enseignant ou à un collaborateur (décision du pilote,
+  C1 bis, par délégation) ; admin, Praxis et les fils famille <-> direction restent non filtrés.
+- Plus de 200 occurrences : la suite est masquée d'un bloc. Texte masqué plus long que 5000 signes : signe court `⟦…⟧`, jamais de troncature.
+- Écran : `lib/core/communications/texte_contact_masque.dart` (pastille « Coordonnées masquées », `ge.antifuite.masque`), branché dans la bulle
+  de `FilDiscussion` et dans l'annonce du lecteur d'écran. Captures R3 : `docs/current/captures/E2E/ge-antifuite/`.
+- Non fait : le client ignore `masque: true` de la réponse d'envoi ; l'expéditeur est prévenu par la pastille dans son fil et par la
+  notification `contact_masque` (une fois), pas par une phrase dans le fil.

@@ -4898,6 +4898,7 @@ class Traductions$ge$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$ge$antifuite$fr antifuite = Traductions$ge$antifuite$fr.internal(_root);
 	late final Traductions$ge$codes$fr codes = Traductions$ge$codes$fr.internal(_root);
 	late final Traductions$ge$barre$fr barre = Traductions$ge$barre$fr.internal(_root);
 	late final Traductions$ge$inscriptions$fr inscriptions = Traductions$ge$inscriptions$fr.internal(_root);
@@ -29389,6 +29390,18 @@ class Traductions$onboarding$fin$fr {
 
 	/// fr: 'Suivre ma demande'
 	String get suivre => 'Suivre ma demande';
+}
+
+// Path: ge.antifuite
+class Traductions$ge$antifuite$fr {
+	Traductions$ge$antifuite$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Coordonnées masquées'
+	String get masque => 'Coordonnées masquées';
 }
 
 // Path: ge.codes
@@ -76656,6 +76669,7 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'ge.antifuite.masque' => 'Coordonnées masquées',
 			'ge.codes.fait' => 'C\'est fait.',
 			'ge.codes.deja_fait' => 'C\'était déjà fait : rien n\'a été changé.',
 			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.',
