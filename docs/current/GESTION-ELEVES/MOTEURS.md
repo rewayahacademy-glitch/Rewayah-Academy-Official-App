@@ -244,7 +244,7 @@ de ses membres ; sinon inconnu.
 | :- | :--- | :--- | :--- | :--- |
 | D1 | `PUBLIC_DIFFERENT` | `classe.type_public <> sujet.type_public` | les deux publics | 0017 ; décision du 30/10 (un adulte seulement en classe adulte) |
 | D2 | `GENRE_INCOMPATIBLE` | `genre_public = 'hommes'` et sujet non `male`, ou `'femmes'` et sujet non `female` | genre de la classe | Non-mixité, 10/10 et D1 du 29/10 |
-| D3 | `GENRE_CLASSE_A_REGLER` | `genre_public` nul, ou `'indetermine'` avec `mixte = false` | — | Q1 du 29/10 : tant que la direction n'a pas choisi, on n'y ajoute personne |
+| D3 | `GENRE_CLASSE_A_REGLER` | `genre_public` nul, ou `'indetermine'` avec `mixte = false`, **et la classe n'est pas vide** | — | Q1 du 29/10 : tant que la direction n'a pas choisi, on n'y ajoute personne. **Arbitrage M4 bis du 29/11 : une classe VIDE non réglée n'est plus bloquée** : elle est « possible » (réserve `GENRE_FIXE_PAR_LE_PREMIER_ELEVE`, raison de poids 0 « le premier élève fixe le genre »), jamais « conseillée » ; le placement du premier élève règle son genre. Une classe non vide non réglée reste fermée |
 | D4 | `MIXITE_ENFANTS_FERMEE` | `mixte = true`, `type_public = 'enfant'`, réglage `classes.mixite_enfants` faux | — | V11 du 28/11 (éteint par défaut) |
 | D5 | `CLASSE_PLEINE` | `effectif >= seuil_max` | effectif, capacité | Déclencheur `groupe_membres_cap` |
 | D6 | `FRATRIE_MEME_CLASSE` | sujet `enfant` et son foyer est dans `foyers_enfants` | — (jamais le nom du frère ou de la sœur dans la raison) | `private.fratrie_verifier`, 22/11 |

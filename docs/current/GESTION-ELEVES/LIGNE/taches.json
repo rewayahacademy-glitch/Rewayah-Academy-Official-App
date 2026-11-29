@@ -36,10 +36,10 @@
       "zone": "serveur+ecran",
       "modele": "sonnet",
       "depend_de": [],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
       "pr": 727,
-      "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation) ; slang régénéré, analyze propre, tests ciblés verts, captures R3 (commit b9a83fd)"
+      "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation) ; slang régénéré, analyze propre, tests ciblés verts, captures R3 (commit b9a83fd) | FUSIONNÉE (#727, 29f7935413) et INSTALLÉE le 29/11 (version 20261129011854) ; vérifiée en lecture seule ; Edge courriels-envoi : run Deploy 691 en cours. Reste : essai du directeur (une nouvelle invitation)."
     },
     {
       "id": "V0-DIAG-PAIEMENT",
@@ -106,10 +106,10 @@
         "V0-ARCH-CONTRAT",
         "V0-DIAG-COMPTES"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
       "pr": 731,
-      "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement"
+      "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement | FUSIONNÉE (#731, 1baf8635f2) ; installation en cours après rejeu du script de concurrence. | INSTALLÉE le 29/11 (ge_comptes) après rejeu nu : 210 OK + concurrence OK (fait puis deja_decide) ; 8 gestes, authenticated seul ; comptes.corriger non donnée par défaut, délégable un par un (conforme à C5) ; données de personnes inchangées (empreintes MD5) ; Deploy 695 OK."
     },
     {
       "id": "V1-S-PERSONNES",
@@ -121,10 +121,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
       "pr": 733,
-      "preuve": "7 lectures ; scénarios et non-régression verts contre le socle réel ; 2000 personnes : compteurs 129 ms, page élèves 100-320 ms ; migration 20261210130000"
+      "preuve": "7 lectures ; scénarios et non-régression verts contre le socle réel ; 2000 personnes : compteurs 129 ms, page élèves 100-320 ms ; migration 20261210130000 | FUSIONNÉE (#733, 6df473687d) ; installation 130000 en cours. | INSTALLÉE le 29/11 (version 20261129012257) : 7 lectures publiques (lister_arrivees, lister_eleves, lister_familles, lire_famille, compteurs_gestion_eleves, journal_gestes, dossier_eleve), 21 privées, anon sans droit ; fiche_eleve_direction gardée par eleves.voir ; ancre 'remise' de #735 intacte. Deploy Supabase 692 OK."
     },
     {
       "id": "V1-S-PLACEMENT",
@@ -136,10 +136,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-placement",
       "pr": 734,
-      "preuve": "4 migrations (refus, PL-0, portes, gestes) ; 125 OK ; 202 scénarios CI rejoués rc=0 ; concurrence verte ; PL-0 corrigé hors contrat (candidature_geste_ouvrir) ; 3 enfants en classe sans photo ne pourront plus être transférés | Corrections Fable confiées (réglage photo, D3/D4, revoke service_role, verrous, F1 via regroupement, mineurs)."
+      "preuve": "Fusionnée b4a820b20c (CI verte, 6 lots + migrations PG17). Installées le 29/11 : ge_placement_refus 20261129042356, ge_placement_pl0 20261129042427, ge_placement_portes 20261129042518, ge_placement 20261129042653. Contrôles : 16 fonctions, SECURITY DEFINER + search_path vide, droits (9 publiques authenticated seul ; private fermées ; ajouter/retirer_eleve_groupe fermées à service_role), photo_enfant_obligatoire=true, mixite_enfants=false, cron ge-departs-echus 17 2 * * *, 9 gestes au catalogue, md5 16/16 égaux au fichier, super administrateur garde classes.placer/voir. Reste : preuve du directeur en production."
     },
     {
       "id": "V1-S-MOTEURS",
@@ -155,7 +155,7 @@
       "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
       "pr": 737,
-      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue)."
+      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue). | M4 bis appliqué (16e7c5d16d) : classe vide non réglée = possible avec réserve ; 44/44 ; parité : 4 divergences connues jusqu'à M4 bis de PLACEMENT."
     },
     {
       "id": "V1-S-EQUIPE",
@@ -168,10 +168,10 @@
         "V0-ARCH-CONTRAT",
         "V0-DIAG-EQUIPE"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
       "pr": 732,
-      "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000 ; liste blanche AF-LB complétée (6 gestes)"
+      "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000 ; liste blanche AF-LB complétée (6 gestes) | FUSIONNÉE (#732, c871e96d86) et INSTALLÉE le 29/11 (20261129021056, 021131, 021202) ; postflights OK ; super administrateur garde tout (a_capacite vrai pour admin) ; 11 gestes au catalogue ; aucune donnée de personne modifiée ; Deploy 694 OK. Limites : inviter_collaborateur réservé à l'admin (inviter_associe) ; attribuer_dossier exige aussi equipe.prendre_dossier."
     },
     {
       "id": "V1-S-ANTIFUITE",
@@ -183,10 +183,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
       "pr": 730,
-      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions)"
+      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages). | Fable : installer après corrections (faux positifs téléphone/années/versets, anglais « at … . », domaines .me/.co, pseudos ; écran ne rend pas le masque). NON INSTALLÉE. Correctif lancé (C1 ter, C1 quater : deux sens). | Correctif #744 (2ff8838290) : 26 phrases normales intactes, 15 coordonnées masquées, deux sens, pastille « Coordonnées masquées » ; 165 OK. À installer après CI (migration 160000 corrigée sur place). | Correctif #744 FUSIONNÉ (7f6651598e) et INSTALLÉ le 29/11 (20261129035938 ge_antifuite) ; md5 des 17 fonctions installées = md5 du fichier testé (165 OK, 26 phrases intactes, 15 masquées) ; aucune donnée modifiée (com_messages 1514, notifications 2269). Reste : essai d'un vrai message enseignant→famille avec un numéro."
     },
     {
       "id": "V1-REVUE-FABLE-COMPTES",
@@ -243,10 +243,10 @@
       "depend_de": [
         "V0-DIAG-PAIEMENT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-paiement-suite",
       "pr": 735,
-      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée."
+      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée. | 2e relecture Fable : installer. 3 mineurs à faire en suite (remboursement après contestation ignoré à hauteur du trop-perçu pris ; notification montant 0 si imputé au seul trop-perçu ; garde d'arrondi contestation sans scénario). | FUSIONNÉE (#735, 3ab171f5fa) et INSTALLÉE le 29/11 (version 20261129020358) ; CHECK sur-ensemble validé, colonne trop_percu_mineur, fac_reste_remboursable sans droit API ; aucune donnée modifiée ; Deploy Supabase 693 OK. Reste : aucun vrai remboursement ni contestation n'a traversé ; 3 mineurs Fable en suite."
     },
     {
       "id": "V1-E-BARRE-INSCRIPTIONS",
@@ -258,10 +258,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
       "pr": 738,
-      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration."
+      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration. | CI tête 368b877822 : 23 échecs réels (parcours_ad10_test, file_dossiers_test) : tests et parcours des dossiers passent par « Personnes » retiré de la barre ; reprise demandée (parcours gardé entier sous le nouveau nom, assertions inchangées). | FUSIONNÉE (#738, cb3f96c306) après CI verte : barre par capacités, page Inscriptions, socle Dart dans main ; déploiement Vercel par main. Les gestes de placement (PLACEMENT) et classes_conseillees (MOTEURS) ne sont pas installés : « accepter et placer » et les classes conseillées ne marchent pas encore en production."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES",
@@ -291,7 +291,7 @@
       "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
       "pr": 736,
-      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher."
+      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher. | e-mail à une famille ajouté (contacter_famille), textes corrigés (6b891a5f9c). Reste : fusion de main après #738, remesure dans la coque."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES-B",
@@ -303,10 +303,10 @@
       "depend_de": [
         "V1-SOCLE"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-dossier-eleve",
-      "pr": null,
-      "preuve": null
+      "pr": 742,
+      "preuve": "Dossier : en-tête, placement conseillé (3 bandes), K1-K5 avec aperçu, journal, e-mail ; 31 tests ; captures ge-dossier-eleve. Reprise : apercu_correction aligné sur #731, e-mail via contacter_famille, notes internes (#743), ports de #738 après fusion."
     },
     {
       "id": "V1-E-EQUIPE",
@@ -318,27 +318,30 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
       "pr": 740,
-      "preuve": "Page Équipe + page collaborateur (42 capacités, 9 rubriques, motif), routage C8 ; 15 tests widgets, 1366 tests existants verts ; captures GE-E-EQUIPE. Reprise : formes JSON réelles depuis #732/#730, page Contacts masqués, mes_dossiers, conflits, verifier_revue. Aucune migration (dépend de V1-S-EQUIPE)."
+      "preuve": "Fusionnée eef6ed38fb (CI verte, 6 lots). Ancienne page Équipe supprimée, /admin/personnes/equipe redirige vers /admin/equipe, missions de recrutement déplacées (tests reportés : section_missions_test, 11 cas). Aucune migration. Reste : preuve du directeur en production."
     },
     {
       "id": "V1-MENAGE",
       "vague": 1,
       "lot": "MENAGE",
-      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses",
+      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses, et ajouter le détecteur de pages mortes",
       "zone": "ecran",
       "modele": "sonnet",
       "depend_de": [
+        "V0-INVENTAIRE-PAGES",
         "V1-E-BARRE-INSCRIPTIONS",
         "V1-E-ELEVES-FAMILLES",
-        "V0-INVENTAIRE-PAGES"
+        "V1-E-ELEVES-FAMILLES-B",
+        "V1-E-EQUIPE"
       ],
       "statut": "a_faire",
       "branche": null,
       "pr": null,
-      "preuve": null
+      "preuve": null,
+      "detecteur": "tool/verifier_pages.dart (zone tool/, lancé par la CI comme verifier_branchement) : chaque route /admin du routeur est soit atteinte par un lien de la barre, d'un écran ou d'un dossier, soit une redirection déclarée ; une route sans lien ni redirection fait échouer la vérification. Liste de tolérance qui ne fait que rétrécir. Décidé par le pilote le 29/11 à 4 h 15 UTC (le directeur : « as-tu pris des mesures ? » ; réponse : aucun outil ne détectait une page morte)."
     },
     {
       "id": "V1-PILOTE-FUSIONS",
@@ -415,7 +418,7 @@
       "statut": "pr_ouverte",
       "branche": null,
       "pr": 739,
-      "preuve": "EV-S0 inventaire (67 fonctions session_participants, 130 sessions, 11 à retoucher, 4 inconnus) ; EV-S1 : 2 migrations 170000/171000, 3 DROP CONSTRAINT (CHECK), argent 0 écart sur 17 tables avec témoin positif et contre-épreuve ; 50 scénarios verts sur Postgres nu. Reste ev_inscription_refus (EV-S2, après PERSONNES/PLACEMENT). Relecture Fable en cours (paie/facturation retouchées par exclusion)."
+      "preuve": "EV-S0 inventaire (67 fonctions session_participants, 130 sessions, 11 à retoucher, 4 inconnus) ; EV-S1 : 2 migrations 170000/171000, 3 DROP CONSTRAINT (CHECK), argent 0 écart sur 17 tables avec témoin positif et contre-épreuve ; 50 scénarios verts sur Postgres nu. Reste ev_inscription_refus (EV-S2, après PERSONNES/PLACEMENT). Relecture Fable en cours (paie/facturation retouchées par exclusion). | Fable : installer (aucun défaut sur l'argent). Moyens : scénarios EV hors ci.yml ; index unique change planifier_evaluation (23505 au 2e périodique ouvert) ; 5 lectures sans filtre de type à corriger en EV-S2 (mes_rapports_en_attente, anomalies_qualite, indicateurs_admin, fiche_eleve_direction assiduité, lister_incidents_seances)."
     },
     {
       "id": "V2-E-EVALUATION",
@@ -536,6 +539,55 @@
       "branche": null,
       "pr": null,
       "preuve": null
+    },
+    {
+      "id": "V1-S-CONTACT-FAMILLE",
+      "titre": "contacter_famille : e-mail à une famille hors demande (C9)",
+      "statut": "en_prod",
+      "pr": 741,
+      "preuve": "7 contrôles verts sur Postgres nu ; migration 20261210131000 ; capacité messages.ecrire_familles ; agent jamais. | FUSIONNÉE (#741, 2cc5ee95f1) ; installation en cours. | INSTALLÉE le 29/11 (ge_contacter_famille), authenticated seul, agent jamais ; aucune donnée modifiée. Envoi réel non prouvé."
+    },
+    {
+      "id": "V1-S-NOTES-INTERNES",
+      "titre": "Notes internes sur le dossier d'un élève (C3)",
+      "statut": "en_prod",
+      "pr": 743,
+      "preuve": "ajouter/lister/retirer, effacement du compte vide les textes (cpt_anonymiser par ancre) ; migration 20261210132000 ; eleves.noter rendue disponible ; rejeu vert + scénarios d'effacement. | FUSIONNÉE (#743, d17e0c54a2) et INSTALLÉE le 29/11 (ge_notes_internes) ; cpt_anonymiser vide les textes ; eleves.noter disponible ; données inchangées (hash). Non testé : effacement réel d'un compte, appel authentifié."
+    },
+    {
+      "id": "V1-RETOUR-DIRECTEUR-COMPTES",
+      "titre": "Retour du directeur 29/11 06:19 (heure locale) : page Comptes sur téléphone, feuille sans action, « supprimer » sans effet",
+      "statut": "en_cours",
+      "pr": null,
+      "preuve": "Cause prouvée : la feuille d'aperçu n'a aucune action pour un élève depuis #680 (21/11 : gestes destructifs exclus de l'aperçu ; un élève n'a que « supprimer »). Pas une régression de la nuit (#738 ne touche pas admin_comptes). « Supprimer » : aucun appel direction_supprimer_comptes dans les journaux du serveur 02:30-03:25 UTC (le geste n'atteint pas le serveur ; cause côté écran non trouvée : piste double vérification). Réponse : la nouvelle page Élèves (#736) et le dossier (#742) remplacent ce chemin ; la suppression d'un compte d'élève doit rester atteignable (à garder au ménage V1-MENAGE)."
+    },
+    {
+      "id": "V1-MENAGE-INVENTAIRE",
+      "titre": "Inventaire de toutes les pages en double ou en surcouche de la console (G3 bis)",
+      "statut": "prouvee",
+      "pr": null,
+      "preuve": "rapports/V1-INVENTAIRE-SURCOUCHES.md (22b3b91a01) : ~62 écrans /admin, 2 pages mortes, 7 doublons actifs, 6 surcouches, 1 lien en double (Pilotage), 7 anciennes adresses. Pris en charge dans leurs PR : comptes (vues élèves/familles) par #736, apercu_compte et dossier par #742, equipe_page par #740. Reste pour V1-MENAGE après ces trois fusions : AdmissionsPage (builder mort, garder la redirection), lien Pilotage en double, personnes_page « listes d'avant », dossiers_page, traitement_page (→ /admin/inscriptions), reprises_page (→ Famille), cibles provisoires et domaine fantôme personnes. À trancher : /admin/operations/demandes."
+    },
+    {
+      "id": "V2-VITRINE",
+      "titre": "Classes vitrines : la famille choisit sa classe par créneau, moteur réutilisé (V12)",
+      "statut": "a_faire",
+      "pr": null,
+      "preuve": "VITRINE.md (e3aaae40fb) : existant (offres, choisir_offre_horaire, regroupement, parcours_offres) jamais servi en production (0 offre publiée) ; cœur private.moteur_classer, portes classes_conseillees (direction) et vitrine_pour_eleve (famille, liste blanche de clés) ; VT-1..14 arbitrés. Lots VT-S1, VT-F, VT-D après installation MOTEURS + PLACEMENT."
+    },
+    {
+      "id": "V1-NOMS-DOUBLES",
+      "vague": 1,
+      "lot": "NOMS-DOUBLES",
+      "titre": "Noms répétés et nom de l'enfant jamais supposé : cause, saisie (nom et lien demandés par enfant), détection, geste de correction",
+      "zone": "serveur+inscription",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-noms-doubles",
+      "pr": null,
+      "preuve": null,
+      "decision": "Directeur 29/11 : filtres de noms en double ; « assumer que les enfants sont les fils du tuteur est une erreur ». Arbitrage pilote 4 h 30 UTC : nom et lien demandés pour chaque enfant (ChoiceCardGroup, rien de précoché), motif nom_suppose pour les demandes anciennes, aucune correction automatique, 3 profils corrigés par le geste sur décision du directeur. Branchement du signal dans Élèves et le dossier après #736 et #742."
     }
   ]
 }
