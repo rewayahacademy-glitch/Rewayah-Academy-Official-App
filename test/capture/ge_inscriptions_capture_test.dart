@@ -240,7 +240,11 @@ void main() {
       WidgetTester tester,
     ) async {
       fixerVueCapture(tester, b1440, 1);
-      await _monter(tester, mode: ThemeMode.light, route: '/admin/inscriptions');
+      await _monter(
+        tester,
+        mode: ThemeMode.light,
+        route: '/admin/inscriptions',
+      );
       await tester.tap(
         find.byKey(const ValueKey<String>('inscriptions-bascule-filtres')),
       );
