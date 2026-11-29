@@ -197,3 +197,58 @@ END $$;
 
 CREATE FUNCTION pg_temp.foyer_de(p_eleve uuid) RETURNS uuid LANGUAGE sql AS $$
   SELECT household_id FROM public.profiles WHERE id = p_eleve $$;
+
+-- Heures declarees d'un enseignant (une ligne par jour et heure).
+CREATE FUNCTION pg_temp.mk_dispo(p_ens uuid, p_jours integer[], p_heures integer[], p_fuseau text DEFAULT 'Europe/Paris') RETURNS void
+LANGUAGE plpgsql AS $$
+DECLARE i integer;
+BEGIN
+  PERFORM set_config('session_replication_role', 'replica', true);
+  FOR i IN 1 .. pg_catalog.cardinality(p_jours) LOOP
+    INSERT INTO public.weekly_availability (profile_id, weekday, hour_local, timezone_iana)
+    VALUES (p_ens, p_jours[i], p_heures[i], p_fuseau) ON CONFLICT DO NOTHING;
+  END LOOP;
+  PERFORM set_config('session_replication_role', 'origin', true);
+END $$;
+
+-- Un enseignant francophone disponible sur lundi-mercredi-vendredi 18 h Paris.
+CREATE FUNCTION pg_temp.ens_dispo(p_genre text, p_langues text[] DEFAULT ARRAY['francais'], p_age interval DEFAULT NULL) RETURNS uuid
+LANGUAGE plpgsql AS $$
+DECLARE v uuid := pg_temp.mk_ens(p_genre, p_langues, 'Enseignant', 'Europe/Paris', p_age);
+BEGIN
+  PERFORM pg_temp.mk_dispo(v, ARRAY[1, 3, 5], ARRAY[18, 18, 18]);
+  RETURN v;
+END $$;
+
+-- Donne p_n classes actives a un enseignant, a des heures qui ne chevauchent pas lundi-mercredi-vendredi 18 h.
+CREATE FUNCTION pg_temp.charger(p_ens uuid, p_n integer) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE i integer; v uuid;
+BEGIN
+  FOR i IN 1 .. p_n LOOP
+    v := pg_temp.mk_classe('Classe chargee', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[2], ARRAY[8 + i], 'Europe/Paris', 5, p_ens);
+  END LOOP;
+END $$;
+
+CREATE FUNCTION pg_temp.mk_session(p_classe uuid, p_ens uuid, p_debut timestamptz, p_minutes integer DEFAULT 60,
+  p_statut text DEFAULT 'planned') RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE v uuid := gen_random_uuid();
+BEGIN
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, groupe_id)
+  VALUES (v, p_ens, p_debut, p_debut + make_interval(mins => p_minutes), p_statut::public.session_status, p_classe);
+  PERFORM set_config('session_replication_role', 'origin', true);
+  RETURN v;
+END $$;
+
+CREATE FUNCTION pg_temp.mk_remplacement(p_session uuid, p_titulaire uuid, p_remplacant uuid) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.remplacements_seance (session_id, evenement, enseignant_titulaire_id, enseignant_remplacant_id, acteur_id, cle_idempotence)
+  VALUES (p_session, 'remplacement_pris', p_titulaire, p_remplacant, p_remplacant, gen_random_uuid());
+  PERFORM set_config('session_replication_role', 'origin', true);
+END $$;
+
+CREATE FUNCTION pg_temp.ligne_ens(p_res jsonb, p_ens uuid) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT x FROM pg_catalog.jsonb_array_elements(p_res -> 'lignes') x WHERE x ->> 'enseignant_id' = p_ens::text $$;
+CREATE FUNCTION pg_temp.rang1_ens(p_res jsonb) RETURNS text LANGUAGE sql AS $$
+  SELECT p_res -> 'lignes' -> 0 ->> 'enseignant_id' $$;

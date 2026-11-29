@@ -370,6 +370,7 @@ DO $cas$ DECLARE e uuid; i integer; r1 jsonb; r2 jsonb; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('24', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+\ir _moteurs_cas_enseignants.sql
 --@@CAS_SUIVANTS@@
 
 -- ===== Verdict

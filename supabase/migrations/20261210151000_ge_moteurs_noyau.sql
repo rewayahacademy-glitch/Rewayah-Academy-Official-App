@@ -169,13 +169,17 @@ $f$;
 
 -- Le sujet normalise (§3.1) : eleves et apprenants d'une demande, une seule forme.
 -- p_univers : 'ids' (les tableaux), 'sans_classe' (univers du moteur c) ou 'tous'.
-CREATE FUNCTION private.moteur_sujets(p_univers text, p_eleves uuid[] DEFAULT NULL, p_apprenants uuid[] DEFAULT NULL)
-RETURNS TABLE (
+CREATE TYPE private.moteur_sujet_t AS (
   sorte text, id uuid, foyer uuid, prenom text, nom text, matricule text,
   type_public text, genre text, cohorte text, cohorte_ordre integer, langue text,
   niveau_declare text, niveau_n integer, etape_niveau uuid, etape_version uuid, etape_rang integer,
   fuseau text, voeu_mode text, voeu_m integer[], voeu_creneaux jsonb, voeu_moments text[],
-  photo boolean, classe_actuelle uuid, demande_le timestamptz, compte_valide boolean, incoherent boolean)
+  photo boolean, classe_actuelle uuid, demande_le timestamptz, compte_valide boolean, incoherent boolean);
+ALTER TYPE private.moteur_sujet_t OWNER TO postgres;
+REVOKE ALL ON TYPE private.moteur_sujet_t FROM PUBLIC;
+
+CREATE FUNCTION private.moteur_sujets(p_univers text, p_eleves uuid[] DEFAULT NULL, p_apprenants uuid[] DEFAULT NULL)
+RETURNS SETOF private.moteur_sujet_t
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $f$
 DECLARE
