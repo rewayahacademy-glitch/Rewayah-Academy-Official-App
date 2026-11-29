@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-29T01:25Z",
+ "mis_a_jour": "2026-11-29T01:40Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -121,10 +121,10 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
-   "pr": null,
-   "preuve": null
+   "pr": 733,
+   "preuve": "7 lectures (arrivées, élèves, familles, famille, compteurs, journal, dossier) ; scénarios verts contre socle provisoire ; 2000 personnes : 3 à 300 ms ; rejeu contre socle réel demandé"
   },
   {
    "id": "V1-S-PLACEMENT",
@@ -171,7 +171,7 @@
    "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
    "pr": 732,
-   "preuve": "catalogue par rubrique, donner/retirer/régler, invitation avec capacités, dossiers, routage C8 ; scénarios verts ; retrait des réécritures de CHECK demandé"
+   "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000"
   },
   {
    "id": "V1-S-ANTIFUITE",
@@ -186,7 +186,7 @@
    "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
    "pr": 730,
-   "preuve": "105 contrôles verts contre un faux socle ; rejeu demandé contre le vrai socle ; migration 20261210160000 à installer en dernier côté serveur"
+   "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier"
   },
   {
    "id": "V1-REVUE-FABLE-COMPTES",
