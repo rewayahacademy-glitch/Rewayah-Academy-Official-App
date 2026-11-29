@@ -5962,9 +5962,6 @@
         "abandonContinuer": "Continuer la saisie",
         "eleveDejaEnClasse": "cet élève est déjà dans une classe active. Retirez-le d'abord de cette classe, ou transférez-le, puis pressez de nouveau.",
         "fratrieMemeClasse": "deux enfants d'un même foyer ne suivent jamais la même classe. Choisissez une autre classe pour cet enfant, puis pressez de nouveau.",
-        "photoManquante": "ajoutez d'abord la photo de l'enfant\u00a0: seul son tuteur peut la déposer depuis son espace.",
-        "genreClasseARegler": "cette classe n'a pas encore de public choisi (filles, garçons ou mixte). Choisissez-le dans les réglages de la classe, puis pressez de nouveau.",
-        "mixiteEnfantsFermee": "les classes mixtes d'enfants sont fermées pour l'instant. Choisissez une classe de filles ou de garçons, ou demandez à la direction d'ouvrir la mixité.",
         "eleveInvalide": "le compte de cet élève n'existe plus ou n'est pas actif. Choisissez un autre élève dans la liste.",
         "eleveNonMembre": "cet élève n'est déjà plus dans cette classe. Rechargez la liste pour voir ses membres.",
         "classeDejaClose": "cette classe est déjà clôturée. Rechargez la liste des classes.",
@@ -6726,8 +6723,6 @@
       "champValeur": "Valeur",
       "multiParticipants": "Séances multi-participants",
       "multiParticipantsDetail": "Autorise plusieurs élèves dans une même séance de visioconférence.",
-      "photoEnfant": "Photo obligatoire pour placer un enfant",
-      "photoEnfantDetail": "Allumé, un enfant sans photo ne peut pas être placé dans une classe\u00a0: seul son tuteur peut la déposer depuis son espace. Éteint, la photo n'est plus demandée pour placer.",
       "participantsMax": "Participants maximum",
       "participantsMaxDetail": "Le nombre de participants autorisés quand les séances multi-participants sont actives.",
       "uniteNombre": "{n}"
