@@ -5488,12 +5488,13 @@
         },
         "inviter": {
           "titre": "Invite a person",
-          "consequence": "The person receives a code to create their associate account. They see nothing until a mission is granted.",
+          "consequence": "The person receives an e-mail with a code to create their associate account. They see nothing until a mission is granted.",
           "courriel": "E-mail address",
           "courrielManquant": "Enter the e-mail address.",
           "nom": "Name (optional)",
           "envoyer": "Create the invitation",
           "creee": "Invitation created. Code to pass on: {code}.",
+          "creeeCourriel": "Invitation created. An e-mail is on its way to this address with the code: {code}.",
           "dejaInvite": "An invitation is already pending for this address. Code: {code}.",
           "emailInvalide": "This e-mail address is not readable.",
           "compteExistant": "An account already exists with this address."
@@ -16870,7 +16871,8 @@
       "foyer": "Rewayah Academy invites you as a guardian.",
       "enseignant": "Rewayah Academy invites you as a teacher.",
       "comptable": "Rewayah Academy invites you as an accountant.",
-      "candidat": "Rewayah Academy invites you as a teaching applicant."
+      "candidat": "Rewayah Academy invites you as a teaching applicant.",
+      "associe": "Rewayah Academy invites you to join the team."
     },
     "invitant": "Person inviting you to their household: {prenom}.",
     "foyerIdentite": "Tell us who you are, then answer the invitation. Your account is only created if you accept it.",

@@ -5488,12 +5488,13 @@
         },
         "inviter": {
           "titre": "Inviter une personne",
-          "consequence": "La personne reçoit un code pour créer son compte d'associé. Elle ne voit rien tant qu'une mission ne lui est pas accordée.",
+          "consequence": "La personne reçoit un e-mail avec un code pour créer son compte d'associé. Elle ne voit rien tant qu'une mission ne lui est pas accordée.",
           "courriel": "Adresse e-mail",
           "courrielManquant": "Saisissez l'adresse e-mail.",
           "nom": "Nom (facultatif)",
           "envoyer": "Créer l'invitation",
           "creee": "Invitation créée. Code à transmettre\u00a0: {code}.",
+          "creeeCourriel": "Invitation créée. Un e-mail part à cette adresse avec le code\u00a0: {code}.",
           "dejaInvite": "Une invitation est déjà en attente pour cette adresse. Code\u00a0: {code}.",
           "emailInvalide": "Cette adresse e-mail n'est pas lisible.",
           "compteExistant": "Un compte existe déjà avec cette adresse."
@@ -16858,7 +16859,8 @@
       "foyer": "Rewayah Academy vous invite en tant que tuteur.",
       "enseignant": "Rewayah Academy vous invite en tant qu'enseignant.",
       "comptable": "Rewayah Academy vous invite en tant que comptable.",
-      "candidat": "Rewayah Academy vous invite en tant que candidat à l'enseignement."
+      "candidat": "Rewayah Academy vous invite en tant que candidat à l'enseignement.",
+      "associe": "Rewayah Academy vous invite à rejoindre l'équipe."
     },
     "invitant": "Personne qui vous invite dans son foyer\u00a0: {prenom}.",
     "foyerIdentite": "Dites-nous qui vous êtes, puis répondez à l'invitation. Votre compte n'est créé que si vous l'acceptez.",
