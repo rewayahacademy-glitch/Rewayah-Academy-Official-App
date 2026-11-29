@@ -589,12 +589,14 @@
         "preuve": "Fusionnée 92ea90bfa3 (CI verte). Installées le 29/11 : ge_vitrine_reglages 20261129062822, ge_vitrine_source_classe 062833 (réécriture de 2 CHECK, table vide, aucune seconde confirmation), ge_vitrine_coeur 063017, ge_vitrine_portes 063147. 16 fonctions, md5 16/16 égaux ; portes publiques authenticated seul ; app_config 148 → 150 ; gestes 48 → 50. Nouveau md5 de classes_conseillees : c1570d52… Reste : preuve du directeur (avec VT-F et VT-D)."
       },
       "vt_f": {
-        "etat": "en_cours",
-        "branche": "claude/student-management-redesign-c8uhaq-vt-f"
+        "etat": "bloque",
+        "raison": "Garde-fou zones_apres.sh : lib/features/parcours_offres encore interdit (levée décidée le 17/10, jamais appliquée) ; ordre du directeur demandé le 29/11 à 9 h 35 UTC. Parties hors zone poussées sur la branche vt-f (1956a28522)."
       },
       "vt_d": {
-        "etat": "en_cours",
-        "branche": "claude/student-management-redesign-c8uhaq-vt-d"
+        "etat": "en_prod",
+        "pr": 749,
+        "preuve": "Fusionnée 8d47047920 (CI verte). Installée le 29/11 : ge_vitrine_direction 20261129092547 ; 3 fonctions (apercu_vitrine_eleve, choix_classe_vitrine, placer_choix_classe), md5 3/3 égaux, authenticated seul ; gestes 50 → 53 ; app_config 150 et demandes 0 inchangés.",
+        "limites": "regroupements_c11bis_admin non remplacé (aucune porte « créer la classe depuis une proposition de regroupements_conseilles ») ; une demande « classe » apparaît aussi comme regroupement d'un élève ; placer ailleurs ne ferme pas la demande ; « Publier ce créneau » sans champ source ; notification à classe_validee non vérifiée."
       }
     },
     {
@@ -660,6 +662,21 @@
       "pr": null,
       "preuve": null,
       "decision": "Section « Branchement à faire » de #747."
+    },
+    {
+      "id": "V2-VITRINE-SUITE",
+      "vague": 2,
+      "lot": "VITRINE-SUITE",
+      "titre": "Suites de la vitrine : créer une classe depuis une proposition du moteur, demande « classe » hors des regroupements c11bis, fermeture de la demande quand l'élève est placé ailleurs, champ source des regroupements, notification à classe_validee",
+      "zone": "serveur+admin_regroupements",
+      "modele": "sonnet",
+      "depend_de": [
+        "V2-VITRINE"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
     }
   ]
 }
