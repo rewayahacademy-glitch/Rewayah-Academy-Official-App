@@ -393,6 +393,13 @@ suit toujours ce plan. Modèle rempli : `exemples/fiche-tournage-praxis-demande-
 
 Prévoir dans le tableau **2 s de plus que le script** pour chaque geste : on coupe, on n'étire jamais.
 
+**Leçons du premier vrai tournage (directeur, 29/11/2026, lot 1)** : « pour les scènes j'étais obligé de regarder l'iPad entre chaque scène pour savoir quoi faire, je ne pouvais pas tout mémoriser ; les gestes de la main ne sont pas très réussis car la caméra était très rapprochée ». Constat sur les quatre prises (75 à 126 s pour 31 à 41 s demandées) : on y trouve des morceaux joués de 1 à 5 s, séparés par de longs moments tête baissée sur l'iPad ; les mains sont hors cadre ou maladroites. Donc :
+- **La fiche se découpe en courts morceaux de 5 à 10 s**, chacun avec un **repère** (un numéro et le premier mot de la phrase de Praxis, ou un mot-clé : « 3 · Regard Praxis »). Le directeur tourne **morceau par morceau**, en regardant l'iPad **entre deux**, jamais pendant. Une fiche d'une seule prise continue de 30 à 40 s dont il faut tout mémoriser ne marche pas : ne plus en écrire.
+- **Au montage, on coupe les regards vers l'iPad** (tête baissée, yeux fermés ou vers le bas) : on garde les morceaux joués, on ne fige jamais, on ne boucle pas, on ne montre jamais un regard sur l'écran. Une fenêtre `directeur` peut pointer n'importe où dans la prise et se composer de plusieurs morceaux (jonction fondue sur 4 à 5 images, `gabarit/monter_directeur.py`) ; une fenêtre qu'aucun morceau ne remplit se raccourcit (`coupe_a`) ou passe à un décor `praxis`.
+- **Cadrage serré : on demande des gestes du visage, du regard et de la tête** (sourcils, sourire fermé, hochement, regard de côté, tête penchée) **plutôt que des mains**. Des mains seulement si le cadre est plus large (buste entier). Dans l'arche, le bas du cadre est coupé : les mains n'y passent pas.
+- **Côté de Praxis** : « à votre gauche à l'écran » a été compris « à ma gauche » (côté droit de l'image). Écrire dans la fiche : « Praxis est à **gauche de l'image de la vidéo finale**, donc tournez-vous vers **votre droite** », ou décider d'avance du miroir (`"miroir": true`) et le dire. Au montage, vérifier le côté sur la prise (les regards « vers Praxis » de la prise, tête tournée vers le bord droit de l'image, demandent `"miroir": true`).
+- **Repères pour le montage** : demander 2 s d'arrêt face caméra avant chaque morceau (le directeur lève les yeux de l'iPad, se redresse), pour repérer les débuts sans ambiguïté ; l'AirPod laisse voir le côté (prise miroir : il passe à gauche, sans importance).
+
 ## 10. Le son (non négociable)
 
 - **Aucune musique, aucun instrument, aucune note, aucun rythme, aucun battement, aucun tapotement,
@@ -503,6 +510,7 @@ ne font qu'échantillonner) et ce qui reste une proposition (figurants, caméra,
 | `gabarit/voix.cjs` | Voix de Praxis (une réplique = un fichier), silences resserrés, mots horodatés. |
 | `gabarit/sons.sh` | Les trois sons de base (bruit filtré) et les quatre ambiances de lieu CC0 (§10 bis), retéléchargées. |
 | `gabarit/detourer_directeur.py` | Détourage de la prise du directeur (RobustVideoMatting). |
+| `gabarit/monter_directeur.py` | Détoure **seulement les morceaux retenus** de une ou plusieurs prises et les assemble par plan (jonctions fondues) : un JSON `{prises, plans:[{nom, morceaux:[[prise,de,a]]}]}` donne `elements/directeur_alpha/` et `elements/directeur_fenetres.json` (les `de`/`a` de chaque plan, à copier dans le scénario ; `vitesse` = durée de la fenêtre / durée du plan, entre 0,8 et 1,1). Remplace `detourer_directeur.py` quand la prise contient des regards vers l'iPad. |
 | `gabarit/page/gabarit.css` | Palette, polices, tailles, zones. |
 | `gabarit/page/gabarit.js` | Les composants : générique de série, Praxis (image de la performance), fond, caméra, directeur en arche, titre, cartes, sous-titres, dernier écran (réseaux, générique des sources), cibles. |
 | `gabarit/page/decors.js` | La bibliothèque de figurants et de décors animés. |
