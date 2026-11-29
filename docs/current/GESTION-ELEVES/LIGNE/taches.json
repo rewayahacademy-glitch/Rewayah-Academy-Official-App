@@ -571,9 +571,22 @@
     {
       "id": "V2-VITRINE",
       "titre": "Classes vitrines : la famille choisit sa classe par créneau, moteur réutilisé (V12)",
-      "statut": "a_faire",
+      "statut": "en_cours",
       "pr": null,
-      "preuve": "VITRINE.md (e3aaae40fb) : existant (offres, choisir_offre_horaire, regroupement, parcours_offres) jamais servi en production (0 offre publiée) ; cœur private.moteur_classer, portes classes_conseillees (direction) et vitrine_pour_eleve (famille, liste blanche de clés) ; VT-1..14 arbitrés. Lots VT-S1, VT-F, VT-D après installation MOTEURS + PLACEMENT."
+      "preuve": "VITRINE.md (e3aaae40fb) : existant (offres, choisir_offre_horaire, regroupement, parcours_offres) jamais servi en production (0 offre publiée) ; cœur private.moteur_classer, portes classes_conseillees (direction) et vitrine_pour_eleve (famille, liste blanche de clés) ; VT-1..14 arbitrés. Lots VT-S1, VT-F, VT-D après installation MOTEURS + PLACEMENT.",
+      "vt_s1": {
+        "pr": 748,
+        "sha": "931ae5bcf5",
+        "etat": "en_revue",
+        "migrations": [
+          "20261210190000",
+          "20261210190100 (réécriture de 2 CHECK, seule exception admise)",
+          "20261210190200 (empreintes classes_conseillees 8a382b15… et moteur_ordonner 3a0f7516…, égales à la production relevée le 29/11)",
+          "20261210190300"
+        ],
+        "limites": "Critère 9 non tenu : 290 ms à 500 classes et 200 créneaux (40 ms à 60 classes, 20 ms à l'échelle de la production). Placement direct par la famille non branché (réglage éteint, répond non_branche). Enveloppe de choisir_offre_horaire et groupes.offre_id non faits. Scénarios vitrine hors ci.yml.",
+        "relecture_pilote": "Gardes positives par app_account_valid + peut_decrire_apprenant (fonction existante) sur les deux portes publiques ; CHECK réécrits avec préambule exact et postflight ; lignes existantes compatibles (groupe_souhaite_id nouvelle, NULL)."
+      }
     },
     {
       "id": "V1-NOMS-DOUBLES",
