@@ -81,9 +81,22 @@ void main() {
     for (int i = 0; i < domaines.length; i++) {
       final AdminDomaine domaine = domaines[i];
       final String avant = _chemin(routeur);
-      await tester.tap(
-        _dans(AdminShell.barreLateraleKey, find.text(domaine.libelle)),
+      final Finder entree = _dans(
+        AdminShell.barreLateraleKey,
+        find.text(domaine.libelle),
       );
+      // Le panneau defile et ne construit que ce qui est proche de l'ecran.
+      if (entree.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          entree,
+          200,
+          scrollable: _dans(
+            AdminShell.barreLateraleKey,
+            find.byType(Scrollable),
+          ).first,
+        );
+      }
+      await tester.tap(entree);
       await _stabiliser(tester);
       final String? cible = domaine.chemin;
       if (cible == null) {

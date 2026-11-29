@@ -88,9 +88,8 @@ Future<void> _voirPiece(WidgetTester tester, String prenom) async {
     await _stabiliser(tester);
     ProviderScope.containerOf(tester.element(find.byType(RewayahApp)))
         .read(routeurProvider)
-        .go(Routes.adminPersonnes);
+        .go(Routes.adminPersonnesDossiers);
     await _stabiliser(tester);
-    await choisirSection(tester, t.dossiers.titre);
   } else if (mobile) {
     await tester.tap(find.bySemanticsLabel(t.nav.admin.menu));
     await _stabiliser(tester);

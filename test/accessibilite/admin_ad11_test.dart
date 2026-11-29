@@ -208,10 +208,22 @@ Future<void> _domaine(WidgetTester tester, AdminDomaine domaine) async {
   final Finder barre = find.byKey(AdminShell.barreLateraleKey);
   final Finder rail = find.byKey(AdminShell.railKey);
   if (barre.evaluate().isNotEmpty) {
-    await _toucher(
-      tester,
-      find.descendant(of: barre, matching: find.text(domaine.libelle)),
+    final Finder entree = find.descendant(
+      of: barre,
+      matching: find.text(domaine.libelle),
     );
+    // Le panneau defile et ne construit que ce qui est proche : a 200 %,
+    // les entrees plus hautes poussent celle-ci hors de la zone construite.
+    if (entree.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(
+        entree,
+        200,
+        scrollable: find
+            .descendant(of: barre, matching: find.byType(Scrollable))
+            .first,
+      );
+    }
+    await _toucher(tester, entree);
   } else if (rail.evaluate().isNotEmpty) {
     await _toucher(
       tester,

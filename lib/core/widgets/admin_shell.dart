@@ -774,7 +774,7 @@ class _LibelleEntree extends StatelessWidget {
         : CompteursBarre.of(context)?.domaines[domaine] ?? 0;
     final Widget texte = Text(
       domaine.libelle,
-      overflow: TextOverflow.ellipsis,
+      overflow: agrandi ? TextOverflow.clip : TextOverflow.ellipsis,
       // Texte agrandi : autant de lignes qu'il faut, jamais un mot coupe.
       maxLines: agrandi && lignes > 1 ? null : lignes,
       softWrap: lignes > 1,
@@ -1523,7 +1523,9 @@ class _LigneSousLien extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (nombre <= 0) return texte;
+    if (nombre <= 0 || MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return texte;
+    }
     return Row(
       children: <Widget>[
         Expanded(child: texte),
