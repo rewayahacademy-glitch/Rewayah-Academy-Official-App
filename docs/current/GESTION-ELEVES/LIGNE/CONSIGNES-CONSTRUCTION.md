@@ -41,3 +41,10 @@
     `assets/i18n/*.i18n.json` : garde les clés des deux côtés. Fichiers slang générés : ne pas résoudre à la main,
     relancer `dart run slang` et commiter. `supabase/tests/scenarios_af_liste_blanche_volatiles.sql` : garde les lignes
     des deux côtés dans `v_liste`. Tout autre conflit : garder les deux intentions et le dire au pilote.
+12. **Textes : les cinq tests qui ont fait échouer les lots du 29/11** (pilote). Avant chaque push qui touche
+    `assets/i18n/`, lance avec `-j 1` : `test/core/i18n/typographie_fr_test.dart` et `test/garde/ponctuation_fr_test.dart`
+    (espace insécable U+00A0 avant « : ; ? ! », jamais d'espace normale), `test/i18n/ar_domaines_test.dart` (chaque clé
+    française a sa traduction arabe), `test/features/com_annonces/com_rc7_lot_l_arabe_test.dart` (« رد » sans chadda),
+    `test/core/communications/socle_communications_test.dart` (ne rien ajouter sous `com.socle.*` qui n'y appartient
+    pas). Et la revue de la CI : `dart run tool/verifier_revue.dart --detail --regle=cartes-collees,bouton-recompose,libelle-ambigu,mot-interne,erreur-sans-action`
+    (0 violation ; un message d'erreur nomme toujours une action, par exemple « Réessayez »).
