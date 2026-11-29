@@ -1,7 +1,8 @@
 'use strict';
 // Gabarit vidéo Rewayah : la page reçoit sortie/montage.json (écrit par rendu.cjs) et sait dessiner
 // n'importe quelle image de la vidéo : window.image(n). Aucun minuteur, aucune animation CSS.
-const SOL = 1404; // ligne du sol (voir gabarit.css)
+// Praxis vient de flutter_rendu (une image par image de la vidéo) ; les décors animés de decors.js.
+const SOL = 1344; // ligne du sol (voir gabarit.css) : en dessous, la bande des sous-titres (anglais puis arabe)
 let M = null;
 const maj = []; // fonctions (T en secondes, numéro d'image) appelées à chaque image
 const aCharger = new Set();
@@ -29,59 +30,37 @@ function lignes(e, texte) {
 function balise(parent, cls) { const i = el('img', cls, parent); i.decoding = 'sync'; return i; }
 function source(i, url) { if (i.dataset.u !== url) { i.dataset.u = url; i.src = url; aCharger.add(i); } }
 const num = (n) => String(n).padStart(4, '0');
-const outils = { el, lignes, borne, prog, douce, ressort, image: balise, source, SOL };
+// Les cibles : ce que Praxis peut montrer du doigt ou regarder. Chaque composant déclare les siennes ;
+// rendu.cjs les mesure (window.cibles) et en donne les coordonnées à la performance de Praxis.
+const ciblesPlan = {};
+let planCourant = null;
+function cible(nom, element) { (ciblesPlan[planCourant.n] = ciblesPlan[planCourant.n] || {})[nom] = element; }
+const outils = { el, lignes, borne, prog, douce, ressort, image: balise, source, SOL, cible };
 
 // ───────── Praxis ─────────
-// conf : { x, largeur, entree, sortie, expressions: [{quand, expression}], halo }
+// Toute sa performance (marche, gestes, regard, bouche, vie au repos, halo, ombre) est rendue image par image
+// par flutter_rendu depuis le dessin de référence : la page ne fait que poser l'image de l'instant, plein cadre.
 function praxis(plan, parent) {
-  const defaut = { duo: { x: 250, largeur: 500 }, praxis: { x: 540, largeur: 760 }, visuel: { x: 196, largeur: 340 }, fin: { x: 540, largeur: 300 } }[plan.decor] || { x: 250, largeur: 500 };
-  const c = Object.assign({}, defaut, plan.praxis || {});
-  const l = c.largeur, sol = (c.sol ?? SOL + 16), h = l * 1028 / 1024, pied = l * 1002 / 1024;
-  if (c.halo !== false) { const ha = el('div', 'praxis-halo', parent); const d = l * 1.5; const haut = sol - l * 0.43 - d / 2; Object.assign(ha.style, { left: (c.x - d / 2) + 'px', top: haut + 'px', width: d + 'px', height: d + 'px', clipPath: `inset(0 0 ${Math.max(0, haut + d - SOL)}px 0)` }); } // la lumière s'arrête au sol
-  const om = el('div', 'praxis-ombre', parent);
-  Object.assign(om.style, { left: (c.x - l * 0.27) + 'px', top: (sol - l * 0.02) + 'px', width: l * 0.54 + 'px', height: l * 0.05 + 'px' });
-  const boite = el('div', 'praxis', parent);
-  Object.assign(boite.style, { left: (c.x - l / 2) + 'px', top: (sol - pied) + 'px', width: l + 'px', height: h + 'px' });
-  const im = balise(boite);
-  const evts = (c.expressions || []).slice().sort((a, b) => a.quand - b.quand);
+  const im = balise(parent, 'praxis-perf');
+  const f0 = Math.round(plan.debut * M.fps), f1 = Math.round(plan.fin * M.fps) - 1;
   maj.push((T, f) => {
-    if (T < plan.debut - 0.05 || T > plan.fin + 0.3) return;
-    const niveau = M.bouche[Math.min(f, M.bouche.length - 1)] || 0;
-    const parle = niveau > 0 && M.paroles.some(([a, b]) => T >= a - 0.05 && T <= b + 0.15);
-    // Expression en cours : la dernière commandée, tenue jusqu'à la prochaine prise de parole.
-    let ev = null;
-    for (const e of evts) if (e.quand <= T) ev = e;
-    if (ev && ev.expression !== 'neutre') {
-      const reprise = M.paroles.find(([a]) => a >= ev.quand + 0.15);
-      if (ev.jusqua === undefined && reprise && T >= reprise[0]) ev = null;
-      else if (ev.jusqua !== undefined && T >= ev.quand + ev.jusqua) ev = null;
-    } else ev = null;
-    let url;
-    if (ev && !parle) {
-      const n = M.clips[ev.expression] || 1;
-      url = `/elements/praxis/${ev.expression}/${num(Math.min(n, Math.floor((T - ev.quand) * M.fps) + 1))}.png`;
-    } else {
-      // Repos et parole partagent la même pose : la bouche suit la voix, les yeux clignent toutes les 3,1 s.
-      const ph = Math.floor((((T + 1.7) % 3.1) + 3.1) % 3.1 * M.fps);
-      const clin = ph < 4 ? [1, 2, 2, 1][ph] : 0;
-      url = `/elements/praxis/bouche/o${parle ? niveau : 0}_c${clin}.png`;
-    }
-    source(im, url);
-    const respire = 1 + 0.012 * Math.sin((T * 2 * Math.PI) / 3.2);
-    let ech = 1, op = 1;
-    if (c.entree) { const p = prog(T, plan.debut, 0.45); ech = 0.72 + 0.28 * ressort(p); op = prog(T, plan.debut, 0.18); }
-    if (c.sortie) { const p = prog(T, plan.fin - 0.3, 0.3); ech *= 1 - 0.25 * p * p; op *= 1 - p; }
-    const saut = parle ? -niveau * 0.7 : 0;
-    boite.style.transform = `translateY(${saut.toFixed(2)}px) scale(${ech.toFixed(4)}, ${(ech * respire).toFixed(4)})`;
-    boite.style.opacity = op.toFixed(3);
-    om.style.opacity = op.toFixed(3);
+    if (!M.perf || T < plan.debut - 0.05 || T > plan.fin + 0.001) return;
+    source(im, `/elements/performance/${M.perf}/${String(borne(f, f0, f1)).padStart(5, '0')}.png`);
   });
+}
+
+// ───────── Le fond animé d'un plan : des figurants de decors.js, derrière tout ─────────
+function fond(plan, parent) {
+  const liste = plan.fond ?? (plan.decor === 'fin' ? [{ type: 'lueurs', n: 14 }] : [{ type: 'lueurs' }, { type: 'nuages', y: 520, n: 2, opacite: 0.1, etendue: 500 }]);
+  if (!liste || !liste.length) return;
+  const c = window.DECORS.calque(parent, liste, 1080, SOL);
+  maj.push((T) => { if (T >= plan.debut - 0.05 && T <= plan.fin + 0.3) c.maj(T - plan.debut); }); // temps compté depuis le début du plan
 }
 
 // ───────── Le directeur, détouré, en noir et blanc dans une arche violet profond ─────────
 // conf : { de, a, vitesse, quand, miroir, cadre: { echelle, dx, dy } }
 function directeur(plan, parent) {
-  const d = plan.directeur, G = 488, T0 = 600, L = 520;
+  const d = plan.directeur, G = 488, T0 = 560, L = 520;
   const arc = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   arc.setAttribute('class', 'arc'); arc.setAttribute('width', 1080); arc.setAttribute('height', 1920);
   arc.style.left = '0'; arc.style.top = '0';
@@ -97,6 +76,7 @@ function directeur(plan, parent) {
     Object.assign(i.style, { width: w + 'px', height: hh + 'px', left: (L / 2 - w * 0.52 + cad.dx + dec) + 'px', top: (70 - 377 * cad.echelle + cad.dy + dec / 3) + 'px' });
     if (d.miroir) i.style.transform = 'scaleX(-1)';
   }
+  cible('directeur', photo);
   const trait = arc.firstChild, long = trait.getTotalLength();
   trait.style.strokeDasharray = long;
   maj.push((T) => {
@@ -118,6 +98,7 @@ function titre(plan, parent) {
   if (c.largeur) t.style.width = c.largeur + 'px';
   if (c.fin) el('div', 'fin', t, c.fin);
   let trait = null, long = 0;
+  cible('titre', t);
   if (c.fort) {
     const f = el('div', 'fort', t, c.fort);
     if (c.souligne !== false) {
@@ -136,8 +117,9 @@ function titre(plan, parent) {
 
 // ───────── Cartes : fait sourcé, citation ─────────
 // conf : { type: "fait" | "citation", quand, sur, texte, source, ar, position: "haut"|"milieu"|"bas", gauche, haut, largeur }
-function carte(plan, parent, c) {
+function carte(plan, parent, c, rang) {
   const k = el('div', 'carte' + (c.type === 'citation' ? ' citation' : ''), parent);
+  cible(rang ? 'carte' + (rang + 1) : 'carte', k);
   const avecPraxis = plan.decor === 'visuel' && plan.praxis !== false;
   const gauche = c.gauche ?? ((c.position ?? 'bas') === 'bas' && avecPraxis ? 384 : 96), largeur = c.largeur ?? (gauche === 384 ? 540 : 820);
   Object.assign(k.style, { left: gauche + 'px', width: largeur + 'px' });
@@ -156,19 +138,78 @@ function carte(plan, parent, c) {
   });
 }
 
-// ───────── Fin de vidéo : la série, la marque, la mention ─────────
+// ───────── Le dernier écran, « comme sur les films » (directeur, 29/11/2026) ─────────
+// La série, le logo officiel (nom complet, français et arabe), les réseaux sociaux tels que les affiches validées
+// les donnent (compétence affiches-rewayah : mêmes comptes, mêmes icônes, même ordre), puis le GÉNÉRIQUE DES SOURCES :
+// en colonnes, classées par type ; il défile vers le haut quand il ne tient pas, et reste fixe sinon.
+const RESEAUX = [
+  { icones: ['Facebook', 'Instagram'], compte: '@rewayahacademy' },
+  { icones: ['TikTok'], compte: '@rewayah.academy' },
+  { icones: ['X'], compte: '@rewayahA48452' },
+];
+const ICONES = {
+  Facebook: 'M232,128a104.16,104.16,0,0,1-91.55,103.26,4,4,0,0,1-4.45-4V152h24a8,8,0,0,0,8-8.53,8.17,8.17,0,0,0-8.25-7.47H136V112a16,16,0,0,1,16-16h16a8,8,0,0,0,8-8.53A8.17,8.17,0,0,0,167.73,80H152a32,32,0,0,0-32,32v24H96a8,8,0,0,0-8,8.53A8.17,8.17,0,0,0,96.27,152H120v75.28a4,4,0,0,1-4.44,4A104.15,104.15,0,0,1,24.07,124.09c2-54,45.74-97.9,99.78-100A104.12,104.12,0,0,1,232,128Z',
+  Instagram: 'M176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24ZM128,176a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176Zm60-96a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-28,48a32,32,0,1,1-32-32A32,32,0,0,1,160,128Z',
+  TikTok: 'M232,80v40a8,8,0,0,1-8,8,103.25,103.25,0,0,1-48-11.71V156a76,76,0,0,1-152,0c0-36.9,26.91-69.52,62.6-75.88A8,8,0,0,1,96,88v42.69a8,8,0,0,1-4.57,7.23A20,20,0,1,0,120,156V24a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8,48.05,48.05,0,0,0,48,48A8,8,0,0,1,232,80Z',
+  X: 'M215,219.85a8,8,0,0,1-7,4.15H160a8,8,0,0,1-6.75-3.71l-40.49-63.63L53.92,221.38a8,8,0,0,1-11.84-10.76l61.77-68L41.25,44.3A8,8,0,0,1,48,32H96a8,8,0,0,1,6.75,3.71l40.49,63.63,58.84-64.72a8,8,0,0,1,11.84,10.76l-61.77,67.95,62.6,98.38A8,8,0,0,1,215,219.85Z',
+};
+const ORDRE_SOURCES = ['Coran', 'Hadith', 'Ouvrage', 'Livre', 'Étude', 'Article', 'Encyclopédie', 'Site'];
 function fin(plan, parent) {
   const c = plan.fin_video || {};
-  const s = el('div', 'fin-serie', parent); s.style.top = '330px';
+  const s = el('div', 'fin-serie', parent);
   el('div', 'de', s, c.sur ?? 'Une série de Rewayah Academy');
   el('div', 'bande', s, M.serie);
   if (c.appel) el('div', 'appel', s, c.appel);
-  const logo = balise(parent, 'fin-logo'); logo.src = '/marque/blanc/logo-vertical.svg'; // le logo ne bouge jamais : il apparaît avec le plan
-  el('div', 'fin-mention', parent, c.mention ?? 'Praxis est une IA. Sa voix est générée par une IA.\nrewayahacademy.com');
+  cible('serie', s);
+  const logo = balise(parent, 'fin-logo'); cible('logo', logo); logo.src = '/marque/blanc/logo-vertical.svg'; // le logo ne bouge jamais : il apparaît avec le plan
+  // Les réseaux : pastille lavande, icône violet profond, le compte à côté. Toujours de gauche à droite.
+  const res = el('div', 'fin-reseaux', parent); res.dir = 'ltr';
+  const groupe = (r) => {
+    const g = el('span', 'reseau', res);
+    for (const n of r.icones || []) g.insertAdjacentHTML('beforeend', `<span class="pastille" role="img" aria-label="${n}"><svg width="26" height="26" viewBox="0 0 256 256"><path d="${ICONES[n]}" fill="#4E2983"/></svg></span>`);
+    el('span', 'compte', g, r.compte);
+  };
+  RESEAUX.forEach(groupe);
+  groupe({ compte: c.site ?? 'rewayahacademy.com/fr' });
+  cible('reseaux', res);
+  // Le générique des sources.
+  const sources = M.sources || [];
+  const gen = el('div', 'generique', parent);
+  el('div', 'tete', gen, c.titre_sources ?? 'Sources');
+  const cadre = el('div', 'cadre', gen), rouleau = el('div', 'rouleau', cadre);
+  const types = [...new Set(sources.map((x) => x.type || 'Source'))].sort((a, b) => ((ORDRE_SOURCES.indexOf(a) + 1) || 99) - ((ORDRE_SOURCES.indexOf(b) + 1) || 99));
+  for (const t of types) {
+    const rang = el('div', 'rang', rouleau);
+    el('div', 'g-type', rang, t);
+    const liste = el('div', 'liste', rang);
+    for (const x of sources.filter((y) => (y.type || 'Source') === t)) {
+      const e = el('div', 'g-source', liste);
+      const ti = el('div', 'g-titre', e, x.titre); if (x.ar) { ti.lang = 'ar'; }
+      const detail = [x.auteur, x.recueil, x.reference].filter(Boolean).join(' · ');
+      if (detail) el('div', 'g-detail', e, detail);
+      if (x.url) el('div', 'g-url', e, x.url);
+    }
+  }
+  cible('sources', gen);
   const bande = s.querySelector('.bande');
+  const duree = plan.fin - plan.debut;
+  let depassement = null;
   maj.push((T) => {
+    if (T < plan.debut - 0.05) return;
     const p = douce(prog(T, plan.debut + 0.1, 0.4));
     bande.style.clipPath = `inset(-20px ${((1 - p) * 100).toFixed(1)}% -20px -20px)`;
+    res.style.opacity = prog(T, plan.debut + 0.35, 0.3).toFixed(3);
+    gen.style.opacity = prog(T, plan.debut + 0.55, 0.3).toFixed(3);
+    if (depassement === null && T >= plan.debut && rouleau.scrollHeight > 0) {
+      depassement = Math.max(0, rouleau.scrollHeight - cadre.clientHeight);
+      cadre.classList.toggle('defile', depassement > 0);
+      if (depassement > 0) depassement = Math.max(0, rouleau.scrollHeight - cadre.clientHeight); // avec les marges du défilement
+      // Vitesse confortable : 1,2 s d'arrêt au début, 1 s à la fin, le reste pour défiler.
+      const v = depassement / Math.max(0.1, duree - 2.2);
+      if (depassement > 0 && v > 95) console.warn(`générique des sources trop rapide (${v.toFixed(0)} px/s) : allonger "duree_min" du plan de fin à ${(2.2 + depassement / 75).toFixed(1)} s`);
+    }
+    const k = prog(T, plan.debut + 1.2, Math.max(0.1, duree - 2.2));
+    rouleau.style.transform = `translateY(${(-(depassement || 0) * k).toFixed(1)}px)`;
   });
 }
 
@@ -178,21 +219,30 @@ window.preparer = async function () {
   const scene = document.getElementById('scene');
   el('div', '', scene).id = 'sol';
   const dernierFin = M.plans.find((p) => p.decor === 'fin');
+  const plansDom = {};
+  window.plansDom = plansDom;
   for (const p of M.plans) {
     const d = el('div', 'plan', scene);
+    planCourant = p;
+    plansDom[p.n] = d;
+    fond(p, d);
     if (p.decor === 'fin') { fin(p, d); if (p.praxis) praxis(p, d); } else {
       if (p.visuel) {
         const z = el('div', 'visuel', d);
         const fab = window.VISUELS[p.visuel.type];
         if (!fab) throw new Error('visuel inconnu : ' + p.visuel.type);
         const m = fab(z, p.visuel, p, outils);
-        if (m) maj.push(m);
+        if (m) maj.push((T) => { if (T >= p.debut - 0.05 && T <= p.fin + 0.3) m(T); });
       }
       if (p.directeur) directeur(p, d);
       if (p.praxis !== false) praxis(p, d);
       if (p.titre) titre(p, d);
-      for (const c of p.cartes || []) carte(p, d, c);
+      for (const [i, c] of (p.cartes || []).entries()) carte(p, d, c, i);
     }
+    // La caméra : une avancée lente (zoom) et un léger glissement, autour d'un point du sol pour que la ligne du
+    // sol ne bouge pas. Par défaut une avancée de 2,5 % ; "camera": false la retire ; jamais sur la carte de fin (le logo ne bouge pas).
+    const cam = p.decor === 'fin' || p.camera === false ? null : Object.assign({ zoom: p.n % 2 ? [1, 1.025] : [1.025, 1], dx: [0, 0] }, p.camera || {});
+    d.style.transformOrigin = `${cam && cam.centre !== undefined ? cam.centre : 540}px ${SOL}px`;
     maj.push((T) => {
       // Entre deux plans : le sortant s'efface juste avant la coupe, l'entrant monte juste après (jamais deux Praxis à la fois).
       const dernier = p.n === M.plans.length;
@@ -200,7 +250,9 @@ window.preparer = async function () {
       const o = Math.min(entre, sort);
       d.style.display = T < p.debut - 0.001 || (T >= p.fin - 0.001 && !dernier) ? 'none' : 'block';
       d.style.opacity = o.toFixed(3);
-      d.style.transform = `translateY(${((1 - douce(entre)) * 22).toFixed(1)}px)`;
+      let tr = `translateY(${((1 - douce(entre)) * 22).toFixed(1)}px)`;
+      if (cam) { const k = prog(T, p.debut, p.fin - p.debut), e = k * k * (3 - 2 * k); tr += ` translateX(${(cam.dx[0] + (cam.dx[1] - cam.dx[0]) * e).toFixed(2)}px) scale(${(cam.zoom[0] + (cam.zoom[1] - cam.zoom[0]) * e).toFixed(5)})`; }
+      d.style.transform = tr;
     });
   }
   // Générique d'une seconde : le symbole, la bande de la série, le numéro. Il se pose pendant l'accroche.
@@ -218,12 +270,14 @@ window.preparer = async function () {
     numero.style.opacity = prog(T, 0.6, 0.3).toFixed(3);
     mention.style.opacity = (prog(T, 0.7, 0.3) * part).toFixed(3);
   });
-  // Sous-titres anglais mot à mot.
+  // Sous-titres : l'anglais d'abord (piste principale, mot à mot), l'arabe en seconde ligne (phrase entière, de droite à gauche).
   const st = el('div', '', scene); st.id = 'st';
   const lignesSt = M.sousTitres.map((s) => {
     const l = el('div', 'ligne', st); l.style.display = 'none';
     return { s, l, mots: s.mots.map((w) => ({ w, e: el('span', 'mot', l, w.m) })) };
   });
+  const stAr = el('div', '', scene); stAr.id = 'st-ar'; stAr.lang = 'ar'; stAr.dir = 'rtl';
+  const lignesAr = (M.sousTitresAr || []).map((s) => { const l = el('div', 'ligne', stAr); l.textContent = s.texte; l.style.display = 'none'; return { s, l }; });
   maj.push((T) => {
     for (const { s, l, mots } of lignesSt) {
       const actif = T >= s.debut - 1e-6 && T < s.fin - 1e-6;
@@ -234,11 +288,17 @@ window.preparer = async function () {
         e.className = 'mot' + (T >= w.debut && (!suiv || T < suiv.w.debut) ? ' vif' : T >= w.debut ? ' dit' : '');
       }
     }
+    for (const { s, l } of lignesAr) {
+      const actif = T >= s.debut - 1e-6 && T < s.fin - 1e-6;
+      l.style.display = actif ? 'block' : 'none';
+      if (actif) l.style.opacity = Math.min(prog(T, s.debut, 0.15), 1).toFixed(3);
+    }
   });
   await document.fonts.ready;
   await Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode().catch(() => {})));
   // Une ligne de sous-titre trop large pour sa zone se voit ici, pas sur le téléphone du spectateur.
   for (const { l, s } of lignesSt) { l.style.display = 'block'; if (l.scrollWidth > 850) console.warn('sous-titre trop large : ' + s.mots.map((w) => w.m).join(' ')); l.style.display = 'none'; }
+  for (const { l, s } of lignesAr) { l.style.display = 'block'; if (l.scrollWidth > 850) console.warn('sous-titre arabe trop large (le couper en deux segments) : ' + s.texte); l.style.display = 'none'; }
   await window.image(0);
 };
 
@@ -250,3 +310,22 @@ window.image = async function (f) {
   await Promise.all(att);
   await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
 };
+
+// Où sont les cibles de chaque plan (centre, en pixels de l'image), mesurées quand tout est en place.
+window.cibles = async function () {
+  const r = {};
+  for (const p of M.plans) {
+    await window.image(Math.max(0, Math.round((p.fin - 0.2) * M.fps)));
+    const d = window.plansDom[p.n], avant = d.style.transform;
+    d.style.transform = 'none'; // sans la caméra ni l'entrée : la place de repos
+    r[p.n] = {};
+    for (const [nom, e] of Object.entries(ciblesPlan[p.n] || {})) {
+      const b = e.getBoundingClientRect();
+      r[p.n][nom] = { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2), gauche: Math.round(b.left), droite: Math.round(b.right), haut: Math.round(b.top), bas: Math.round(b.bottom) };
+    }
+    d.style.transform = avant;
+  }
+  await window.image(0);
+  return r;
+};
+window.definirPerformance = function (id) { M.perf = id; };

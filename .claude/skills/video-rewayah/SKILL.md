@@ -1,13 +1,13 @@
 ---
 name: video-rewayah
-description: Le gabarit de montage des vidéos courtes de Rewayah Academy (TikTok, Reels Facebook, 1080 x 1920, 30 i/s) - le duo Praxis (seule voix) et le directeur (présence silencieuse), le fichier de scénario, la fiche de tournage remise au directeur, les commandes de rendu, les règles de son, les zones sûres et les contrôles avant livraison. À lire AVANT d'écrire un scénario de vidéo courte, de préparer un tournage du directeur, de monter, de rendre ou de corriger une vidéo des séries « Hier », « Une minute de cours », « Praxis demande », « Parent, 30 secondes », « Les chiffres », « Réponse au commentaire », « Dans la classe ». Évite un montage refait à la main, un son qui fait penser à de la musique, un texte caché par l'interface de la plateforme, un fait non sourcé, un Praxis redessiné.
+description: Le gabarit de montage des vidéos courtes de Rewayah Academy (TikTok, Reels Facebook, 1080 x 1920, 30 i/s) - le duo Praxis (seule voix, acteur animé par une piste d'actions) et le directeur (présence silencieuse), le fichier de scénario, les décors animés, les sous-titres anglais et arabe, le dernier écran avec le générique des sources, la fiche de tournage remise au directeur, les commandes de rendu, les règles de son, les zones sûres et les contrôles avant livraison. À lire AVANT d'écrire un scénario de vidéo courte, de préparer un tournage du directeur, de monter, de rendre ou de corriger une vidéo des séries « Hier », « Une minute de cours », « Praxis demande », « Parent, 30 secondes », « Les chiffres », « Réponse au commentaire », « Dans la classe ». Évite un montage refait à la main, un Praxis figé ou redessiné, un décor immobile, une langue traduite au lieu d'être écrite, un son qui fait penser à de la musique, un texte caché par l'interface de la plateforme, un fait sans source au générique.
 ---
 
 # Vidéos courtes Rewayah : le gabarit
 
-Version du 29/11/2026. Une vidéo = **un fichier `scenario.json`**. On n'écrit pas de code de montage
+Version 2 du 29/11/2026 (après le retour du directeur sur le pilote). Une vidéo = **un fichier `scenario.json`**. On n'écrit pas de code de montage
 pour une nouvelle vidéo : on remplit le scénario, on lance trois commandes, on regarde la planche.
-On ne touche au code de `gabarit/` que pour ajouter un visuel (§7) ou sur demande du directeur.
+On ne touche au code de `gabarit/` que pour ajouter un visuel ou un figurant (§7) ou sur demande du directeur.
 
 Lire aussi, avant : `praxis-rewayah` (en entier), `marque-rewayah`, `mots-rewayah`.
 
@@ -15,14 +15,22 @@ Lire aussi, avant : `praxis-rewayah` (en entier), `marque-rewayah`, `mots-rewaya
 
 **Décidé par le directeur (29/11/2026).** Le fil est « la transmission ». Un vrai cours, court, sourcé,
 calme, chaleureux ; jamais polémique, jamais tape-à-l'œil. Praxis est la seule voix (en français) ; le
-directeur ne parle jamais, il réagit. Sous-titres en anglais. Aucune musique. Voix « coral ».
+directeur ne parle jamais, il réagit. Aucune musique. Voix « coral ». Sur le pilote, « très réussi » :
+l'arche violet profond, le directeur en noir et blanc, la bande du bas, le bandeau de série, la mention
+IA, les sons, les titres et expressions en arabe glissés de temps en temps. Et cinq règles nouvelles :
 
-**Proposé par ce gabarit, à valider par le directeur sur le pilote** (tant qu'il n'a pas répondu, ce sont
-des propositions, à présenter comme telles) : le directeur en noir et blanc dans une arche violet
-profond ; la bande violet profond sous la ligne du sol qui porte les sous-titres ; la bande lavande
-inclinée pour le nom de la série ; la mention « Praxis · voix générée par IA » en haut de chaque image ;
-Praxis qui sourit au repos ; la carte de fin ; les trois sons de bruit filtré ; les sous-titres mot à mot
-répartis sur la durée de la phrase.
+| Règle | Ses mots |
+| :--- | :--- |
+| **Praxis ne reste jamais figé.** Il fait travailler ses mains, sa bouche, ses yeux ; il tourne, s'incline, se déplace, montre du doigt ce dont il parle. Mignon et drôle, jamais bête ni irrespectueux. | « Praxis est figé, il n'y a que sa bouche qui remue […] Sinon les gens zappent » |
+| **Le décor bouge toujours**, dans toutes les vidéos : animaux, passants, voitures, foules, eau, feuilles. | « l'arrière-plan doit être animé […] c'est une vraie production que je veux » |
+| **Sous-titres en anglais ET en arabe**, l'anglais d'abord, hors des zones des plateformes. | « ajoute des sous-titres en arabe en plus de l'anglais, en faisant attention à la priorité » |
+| **Chaque langue s'écrit de zéro, jamais traduite** : français parlé, anglais, arabe surtout. Aucune relecture du directeur n'est prévue : le texte est livré juste. | « pas de relecture, et on ne traduit pas ; on écrit chaque langue de zéro pour que ça sonne natif » |
+| **Aucune vidéo sans générique des sources** sur le dernier écran, « comme sur les films » : nom complet de l'académie, logo, réseaux, sources par type. Chaque fait, verset ou hadith cité y figure. | « comme sur les films » |
+
+**Proposé par ce gabarit, pas encore vu par le directeur** (à présenter comme des propositions) : les
+actions de Praxis marquées NOUVEAU au §5 bis (doigt orienté, « fier », bras ouverts, pirouette, mains
+qui accompagnent la parole) ; le dessin de chaque figurant ; l'avancée lente de la caméra ; la ligne du
+sol remontée à y 1344 pour loger deux lignes de sous-titres ; la mise en page du dernier écran.
 
 ## 1. Le choix technique
 
@@ -41,18 +49,20 @@ CSS, aucun minuteur, tout mouvement est calculé depuis le numéro d'image.
 <projet>/
   scenario.json                    le seul fichier qu'on écrit
   voix/<id>.brut.wav, <id>.wav     écrits par voix.cjs
-  elements/praxis/<clip>/          écrits par rendre_praxis.sh (une fois, réutilisables d'une vidéo à l'autre)
+  elements/performance/<clé>/      la performance de Praxis, une image par image de la vidéo (écrite par rendu.cjs via flutter_rendu)
   elements/directeur_alpha/%04d.png  la prise du directeur détourée (detourer_directeur.py)
   elements/sons/                   écrits par sons.sh (une fois)
-  sortie/                          <nom>.mp4, <nom>_fr.srt, <nom>_en.srt, planche_<nom>.jpg, chronologie.txt
+  sortie/                          <nom>.mp4, <nom>_fr.srt, <nom>_en.srt, <nom>_ar.srt, planche_<nom>.jpg, bande_<nom>_<t>.jpg,
+                                   chronologie.txt, performance.json
 ```
 
 Aucun PNG, aucune vidéo, aucun SDK dans le dépôt. Le dépôt ne garde que cette compétence.
 
 ## 3. Les étapes, dans l'ordre
 
-`G` = `.claude/skills/video-rewayah/gabarit`. Il faut Node 22, ffmpeg, Playwright avec Chromium
-(`npm root -g` doit contenir `playwright`), et, pour Praxis, le SDK Flutter dans le `PATH`.
+`G` = `.claude/skills/video-rewayah/gabarit`. Il faut Node 22, ffmpeg, python3, Playwright avec Chromium
+(`npm root -g` doit contenir `playwright`), et le SDK Flutter dans le `PATH` (`flutter --version`) : Praxis
+est rendu par Flutter à chaque vidéo. `export PRAXIS_TRAVAIL=/tmp/rendu_praxis` (dossier de travail hors du dépôt).
 
 1. **Écrire le script** (§4) et le faire valider. Vérifier chaque fait dans une source qu'on a lue ; la
    noter dans la carte « Source ».
@@ -61,17 +71,19 @@ Aucun PNG, aucune vidéo, aucun SDK dans le dépôt. Le dépôt ne garde que cet
 3. **Détourer la prise** : `python3 $G/detourer_directeur.py prise.mp4 <projet>` puis **regarder**
    `elements/controle_detourage.jpg` et noter, seconde par seconde, ce qu'il fait (c'est ce relevé qui
    remplit `directeur.de` et `directeur.a`). Vérifier de quel côté de l'écran il regarde.
-4. **Praxis** (une fois par machine) : `.claude/skills/video-rewayah/flutter_rendu/rendre_praxis.sh /tmp/rendu_praxis <projet>/elements/praxis`
-   (moins d'une minute). Un seul clip : ajouter `bouche,sourire` en troisième argument.
+4. **Praxis** : rien à lancer à la main. `rendu.cjs` écrit `sortie/performance.json` (la piste d'actions, §5 bis)
+   et appelle `flutter_rendu/rendre_praxis.sh --performance` ; les images sont gardées tant que la piste ne change pas.
 5. **Sons** (une fois) : `bash $G/sons.sh <projet>`.
 6. **Voix** : `node $G/voix.cjs --projet <projet> --mots`. Lire la ligne « entendu par whisper » de chaque
    réplique : si un mot est écorché, ajouter `"prononce"` à la réplique et relancer avec `--refaire <id>`.
 7. **Caler** : `NODE_PATH=$(npm root -g) node $G/rendu.cjs --projet <projet> --nom <nom> --sans-video`
    écrit `sortie/chronologie.txt` : l'heure de chaque plan, de chaque réplique et de chaque mot
    (`04+5.52` veut dire 5,52 s après le début de la réplique 04). On s'en sert pour remplir les `quand`.
-8. **Aperçus** : même commande avec `--apercu 1,4.3,12` : des images fixes en quelques secondes. Les regarder.
-9. **Rendu** : même commande sans option (environ 1 min 30 pour 30 s de vidéo).
-10. **Contrôles** du §11, sur la planche et sur la chronologie. Corriger, relancer.
+   Elle liste aussi les **cibles** de chaque plan (ce que Praxis peut montrer) après un premier aperçu.
+8. **Aperçus** : même commande avec `--apercu 1,4.3,12` : des images fixes en quelques secondes (Praxis compris). Les regarder.
+9. **Rendu** : même commande avec `--bandes 0.2,7.5,19` (environ 3 min 30 pour 30 s : 1 min 30 de Praxis, 2 min de montage).
+   Chaque bande montre 20 images successives (10 i/s sur 2 s) : c'est le seul moyen pour un agent de **juger le mouvement**.
+10. **Contrôles** du §11, sur la planche, les bandes et la chronologie. Corriger, relancer.
 
 ## 4. Écrire le script
 
@@ -87,7 +99,15 @@ Aucun PNG, aucune vidéo, aucun SDK dans le dépôt. Le dépôt ne garde que cet
   religions ; aucun avis religieux rendu par Praxis (il est une IA, il le dit, il renvoie à un enseignant).
 - **Le directeur ne parle jamais.** On ne lui écrit aucune réplique, aucun mot sur les lèvres.
 - **Praxis** dit « je suis une IA » si le sujet le demande ; il ne se fait jamais passer pour le directeur.
-- Sous-titres : chaque réplique porte sa traduction anglaise (`en`), naturelle, pas mot à mot.
+- **Chaque langue s'écrit de zéro, jamais traduite** (directeur, 29/11/2026). On part du sens et du minutage de
+  la réplique, puis on écrit trois textes comme trois auteurs natifs : le français **parlé** de Praxis (oral, court ;
+  une réplique qui sonne écrite ou traduite se réécrit, et sa voix se régénère), l'anglais (`en`, idiomatique :
+  « Ever wonder where… », pas « Do you know from where… »), l'arabe (`ar`, arabe standard naturel et élégant,
+  tournures arabes : « كلمةً على كل لسان », pas un calque de « un mot du monde entier » ; voir `praxis-rewayah` §7 et
+  `affiches-rewayah` règle 13). Aucune relecture n'est prévue : ce qui est écrit part tel quel. Un agent qui n'est
+  pas sûr d'une tournure arabe choisit la plus simple et la plus sûre, et le dit dans son compte rendu.
+- **Les références vont au générique** (§6 bis), pas dans le corps de la vidéo : pas de carte « Source » pleine de
+  détails ; tout au plus une carte courte qui rappelle le fait.
 
 ## 5. Le fichier de scénario
 
@@ -96,11 +116,15 @@ Aucun PNG, aucune vidéo, aucun SDK dans le dépôt. Le dépôt ne garde que cet
   "serie": "Hier",
   "titre": "D'où vient le mot « algorithme » ?",
   "numero": "Épisode 1",
+  "sources": [
+    { "type": "Encyclopédie", "titre": "« al-Khwārizmī »", "auteur": "Encyclopædia Britannica", "reference": "consulté le 29/11/2026", "url": "britannica.com/biography/al-Khwarizmi" }
+  ],
   "repliques": [
-    { "id": "01", "texte": "Petite question…", "en": "Quick question…" }
+    { "id": "01", "texte": "Petite question…", "en": "Quick question…", "ar": "سؤالٌ سريع…" }
   ],
   "plans": [
-    { "decor": "duo", "repliques": ["01"] }
+    { "decor": "duo", "repliques": ["01"], "praxis": { "entree": true, "actions": [ { "quand": "01+0.05", "action": "geste", "geste": "salut", "duree": 1.2 } ] } },
+    { "decor": "fin" }
   ]
 }
 ```
@@ -114,12 +138,15 @@ Exemple complet et rendu : `exemples/pilote-hier-al-khwarizmi.json`.
 | `serie` | Nom de la série, tel qu'affiché dans la bande (« Hier », « Praxis demande »...). |
 | `titre` | Titre de travail (chronologie, nom du fichier). Non affiché. |
 | `numero` | Petit texte à côté de la bande (« Épisode 3 »). Facultatif. |
+| `sources` | **Obligatoire.** La liste qui alimente le générique du dernier écran (§6 bis) : `type`, `titre`, puis `auteur` ou `recueil`, `reference` (précise : numéro du hadith, sourate et verset, page, date de consultation), `url` facultative, `ar: true` si le titre est en arabe. |
 | `mention_ia` | Texte de la mention permanente. Défaut : « Praxis · voix générée par IA ». On ne la retire pas. |
 | `voix` | Facultatif : `{ "voix", "modele", "consigne", "silence_max" }`. Défaut : coral, gpt-4o-mini-tts, la consigne validée, 0,40 s. |
 | `son` | Facultatif : `{ "voix_lufs": -14, "ambiance": "ambiance", "ambiance_lufs": -46, "effets_db": -27 }`. `"ambiance": ""` la retire. |
 
 **Une réplique.** `id` (deux chiffres, c'est aussi le nom du fichier de voix) ; `texte` (français,
-affiché dans le SRT) ; `en` (anglais) ; facultatifs : `prononce` (graphie donnée à la voix quand le texte
+affiché dans le SRT) ; `en` (anglais, mot à mot à l'écran ; `|` force une coupure de ligne : `"From a Muslim scholar | in
+ninth-century Baghdad:"`) ; `ar` (arabe : un texte court, ou une liste de segments d'une ligne chacun, chaque segment
+pouvant porter son `quand` : `[ "بعد ثلاثة قرون،", { "texte": "نقلت أوروبا كتبه إلى لغتها.", "quand": "04+1.9" } ]`) ; facultatifs : `prononce` (graphie donnée à la voix quand le texte
 se lit mal), `silence_max` (silence interne le plus long, en secondes), `avant` (silence avant, défaut
 0,1 s ; 0,3 s pour la toute première), `pause` (silence après, défaut 0,25 s).
 
@@ -131,77 +158,218 @@ se lit mal), `silence_max` (silence interne le plus long, en secondes), `avant` 
 | `repliques` | Les `id` dites pendant ce plan, dans l'ordre. Une réplique n'appartient qu'à un plan. |
 | `duree_min` | Durée minimale en secondes (plan sans réplique, ou pour laisser respirer). |
 | `coupe_a` | Coupe le plan au milieu d'une réplique : `"05+3.2"`. Le plan suivant commence là pendant que la voix continue. |
-| `praxis` | `false` pour l'ôter ; sinon `{ "entree": true, "sortie": true, "x": 250, "largeur": 500, "expressions": [ { "quand": "02+1.0", "expression": "etonne" } ] }`. |
+| `praxis` | `false` pour l'ôter ; sinon `{ "x": 250, "largeur": 500, "depart_x": 60, "entree": true, "actions": [ … ] }` : sa place, d'où il arrive, et sa **piste d'actions** (§5 bis). |
+| `fond` | Les figurants du fond du plan (§7 bis). Absent : des poussières de lumière et deux nuages. `[]` est interdit hors d'un visuel déjà animé. |
+| `camera` | `{ "zoom": [1, 1.04], "dx": [0, -20] }` : avancée lente et glissement, du début à la fin du plan. Absent : une avancée de 2,5 %. `false` la retire. Jamais sur le dernier écran. |
 | `directeur` | `{ "de": 0, "a": 5.6, "vitesse": 1, "miroir": false, "cadre": { "echelle": 0.62, "dx": 0, "dy": 0 } }` : les secondes de la prise à jouer. |
 | `titre` | `{ "fin": "D'où vient le mot", "fort": "« algorithme » ?", "quand": "02+0.3", "petit": false, "souligne": true, "largeur": 880, "haut": 330 }` : une ligne fine, une ligne forte. |
 | `visuel` | `{ "type": "...", ... }`, voir §7. Seulement avec `decor: "visuel"` (ou `praxis`). |
 | `cartes` | Liste de cartes, voir §6. |
 | `sons` | `[ { "quand": 1.2, "son": "souffle" } ]`. Rarement utile : les cartes et l'entrée de Praxis ont déjà leur son. |
-| `fin_video` | Pour `decor: "fin"` : `{ "appel": "Une phrase courte.", "sur": "Une série de Rewayah Academy", "mention": "..." }`. |
+| `fin_video` | Pour `decor: "fin"` (le dernier écran, §6 bis) : `{ "appel": "Une phrase courte.", "sur": "Une série de Rewayah Academy", "site": "rewayahacademy.com/fr", "mention": "..." }`. |
 
 **`quand`.** Partout où une clé s'appelle `quand` ou commence par `quand_` : un **nombre** = secondes
 depuis le début du plan ; un **texte `"04+5.5"`** = 5,5 s après le début de la réplique 04 (lire
 `chronologie.txt`). Toujours préférer la seconde forme : elle suit la voix si on régénère une réplique.
-
-**Praxis.** Au repos et quand il parle, il garde la même pose souriante : sa bouche suit le volume de
-la voix (neuf ouvertures), il cligne, il respire. Une `expression` joue un clip puis tient la pose jusqu'à
-ce qu'il reparle (ou `"jusqua": 1.5` secondes). Clips rendus : `sourire`, `joie`, `etonne`, `reflexion`,
-`gene`, `regard_droite`, `regard_gauche`, `clignement`, `neutre_respire` ; `"neutre"` rend la pose de repos.
-Une autre expression de `praxis-rewayah` (§4 de sa fiche) s'ajoute dans `flutter_rendu/test/rendu_praxis_test.dart`
-par une ligne `await expression('desole', Expr.desole);` puis un nouveau rendu : on ne dessine rien.
-`entree: true` sur le premier plan (il apparaît avec un souffle), `sortie: true` si l'on veut qu'il parte.
 
 **Le directeur.** Il est à droite, Praxis à gauche : il doit regarder vers la **gauche de l'écran** quand
 il regarde Praxis ; sinon `"miroir": true`. Le gabarit alerte si le plan dure plus que les images données
 (image figée) et si `vitesse` sort de 0,8 à 1,1. On n'utilise pas deux fois le même passage dans une
 vidéo, on ne boucle pas, on ne fige pas : s'il manque des images, on passe à un décor `visuel`.
 
+## 5 bis. Praxis : la piste d'actions
+
+Praxis n'est plus une image posée : c'est un **acteur**. Sa performance entière (marche à pieds posés, demi-tour,
+saut, gestes, regard, bouche calée sur la voix, clignements, respiration, toque et pompon à ressort, halo, ombre)
+est rendue en une passe par `flutter_rendu`, qui **pilote la simulation de référence** de `praxis-rewayah` (classe
+`Corps`) : rien n'est redessiné ni re-simulé ailleurs. Le scénario lui donne des actions datées ; la page ne fait
+que poser l'image de l'instant.
+
+```json
+"praxis": { "x": 250, "depart_x": 60, "actions": [
+  { "quand": "03+0.9", "action": "regarder", "cible": "ville", "duree": 1.3 },
+  { "quand": "03+2.5", "action": "pointer", "cible": "etiquette", "duree": 1.3 },
+  { "quand": "03+5.1", "action": "geste", "geste": "coeur", "duree": 1.2 },
+  { "quand": "03+5.1", "action": "expression", "expression": "paisible", "duree": 0.9 }
+] }
+```
+
+`x` est le point du sol entre ses pieds, `largeur` sa taille (défauts : `duo` 250 et 500, `visuel` 196 et 340,
+`praxis` 540 et 760, `fin` 540 et 210). `depart_x` : il arrive en marchant depuis ce point (il est déjà en mouvement
+à la première image du plan) ; `"entree": true` : il entre par le bord gauche. La vidéo ne commence jamais sur une image vide.
+
+| `action` | Réglages | Ce qu'il fait |
+| :--- | :--- | :--- |
+| `aller` | `x` (ou `cible`), `vitesse` (largeurs par seconde, 0,9) | Vraie marche : un pied posé ne glisse pas, il se tourne de trois quarts vers où il va, arrive environ 0,8 s après la fin du trajet. |
+| `tourner` | `vers`: `gauche`, `droite`, `dos`, `face` ; `angle` (0 à 1), `duree` | Vraie rotation, tenue ; revient de face après `duree`. |
+| `pirouette` | `sens` | **NOUVEAU.** Un tour complet sur lui-même (environ 1 s). Une par vidéo au plus. |
+| `incliner` | `angle` (radians, + vers la droite ; 0,06 à 0,14), `avant` (0 à 1,5 : il baisse la tête), `duree` | Il penche le corps, par exemple vers le directeur ou vers ce qu'il lit. |
+| `sauter` | `force` (150 petit rebond, 320 saut de joie) | Saut avec écrasement à la retombée. |
+| `sursaut` | | Petit saut de surprise, la toque se soulève. |
+| `geste` | `geste`, `duree` | Un geste de la bibliothèque de référence (liste ci-dessous). |
+| `pointer` | `cible` (ou `x`, `y`), `main` (`auto`, `gauche`, `droite`), `duree` (1,6), `regard: false` | **NOUVEAU.** Il tend la main et le doigt vers la cible, et la regarde. Construit avec les mains et le doigt de référence. |
+| `regarder` | `cible` (ou `x`, `y`), ou `"cible": "camera"`, `duree` | Ses pupilles et sa tête suivent la cible. |
+| `expression` | `expression`, `duree`, ou `"tenir": true` | `neutre`, `sourire` (son repos), `joie`, `etonne`, `reflexion`, `desole`, `attente`, `paisible`, `gene`, `concentre`, `baille`. |
+| `fier` | `duree` | **NOUVEAU.** Mains sur les hanches, il se grandit, yeux fermés de contentement. Pour un petit gag, jamais sur un sujet grave. |
+| `bras_ouverts` | `duree` | **NOUVEAU.** Les deux mains s'écartent, un peu levées (« le monde entier », « voici »). |
+| `mains` | `gauche: [x, y, z]`, `droite: [x, y, z]`, `duree` | Pose libre des mains (unités du dessin, autour du centre du corps). À éviter : préférer un geste. |
+| `taille` | `largeur`, `duree` | Il s'approche ou s'éloigne en piétinant. |
+| `pietine` | `n` | Il passe d'un pied sur l'autre. |
+
+**Gestes de référence** (`"geste"`) : `salut`, `joie`, `montre` (regarde sa montre), `etire`, `balaie`, `range`,
+`souffle`, `presque`, `suivre`, `cherche`, `pied` (mains sur les hanches, il tape du pied), `pause`, `reflexion`,
+`porte`, `cle`, `desole`, `hoche` (oui), `non`, `surPlace`, `allume`, `pointe` (vers le bas), `gene`, `un` (un doigt
+levé), `envoie`, `coeur` (main sur le cœur), `applaudit` (image seulement : aucun son de claquement), `baille`,
+`genoux`, `chapeau` (il soulève sa toque), `compte` (il compte du doigt), `respire`. Planche :
+`praxis-rewayah/reference/planches/toque-angles-et-gestes.png`.
+
+**Cibles.** `"cible"` nomme un élément du plan ; le gabarit en mesure la place. Toujours : `titre`, `directeur`,
+`carte` (`carte2`, …), `camera`. Selon le visuel : `ville` donne `etiquette`, `sous_etiquette`, `nom`, `astre`,
+`ville`, `fleuve` ; `chaine_mots` donne `etape1`, `etape2`, …, `feuille` ; `telephone` donne `telephone`, `mot` ;
+`chiffre` donne `chiffre`, `legende` ; le dernier écran donne `serie`, `logo`, `reseaux`, `sources`.
+`chronologie.txt` liste les cibles de chaque plan avec leurs coordonnées.
+
+**Ce que le gabarit ajoute tout seul.** La bouche suit le volume de la voix ; quand il parle sans geste, une main
+se lève et accompagne la phrase (**NOUVEAU**), en changeant de main à chaque phrase ; il cligne, respire, déplace son
+poids. Et **la vie au repos** : dès que la piste laisse son corps sans action plus de 1,5 s, le gabarit y glisse de
+petites actions (regard de côté et inclinaison, piétinement, petit rebond, hochement, regard vers le directeur).
+Elles sont marquées « vie » dans `chronologie.txt`. `"vie": false` les retire et déclenche une alerte.
+
+**Jouer juste** (c'est le travail de celui qui écrit le scénario) :
+- Une action toutes les 1 à 2 s, calée sur un mot (`"04+4.3"`). Il **montre** ce dont il parle (titre, étiquette,
+  carte, téléphone), il **regarde** ce qui apparaît, il **réagit** au directeur (regard, inclinaison, toque soulevée).
+- Anticipation et retombée : un `sursaut` avant un `pointer`, un `sauter` avec une `joie`. Jamais deux gestes de
+  mains en même temps (le dernier l'emporte).
+- Un gag léger par vidéo au plus (`fier` quand son mot s'affiche, `compte` devant les calculs). Sur un verset, un
+  hadith, un nom de prophète ou de savant : `coeur`, `paisible`, `incliner` ; aucun gag, aucun saut.
+- Ne pas le faire passer devant un texte : sa place et celle des cartes se lisent sur l'aperçu.
+
+**Règles du dessin, inchangées** (`praxis-rewayah`) : yeux intouchables, toque jamais dans le visage, lavande,
+blanc, violet, encre, halo continu. `rendre_praxis.sh` copie le code de référence et n'y ajoute que quatre prises de
+pilotage (inclinaison tenue, hochement tenu, mains placées, doigt orienté) ; si le code de référence change, le
+script s'arrête au lieu de rendre un Praxis faux. Ajouter une action : un `case` dans
+`flutter_rendu/test/performance_praxis_test.dart`, une ligne dans ce tableau, la mention NOUVEAU, et la montrer au directeur.
+
 ## 6. Les cartes
 
 ```json
-{ "type": "fait", "sur": "Source", "texte": "Son traité de calcul, traduit en latin au *XIIᵉ siècle*.", "source": "…", "quand": "04+2.2", "position": "bas" }
-{ "type": "citation", "ar": "…", "texte": "La traduction", "source": "Référence exacte", "position": "milieu" }
+{ "type": "fait", "sur": "En Europe", "texte": "Son traité de calcul, traduit en latin au *XIIᵉ siècle*.", "quand": "04+2.2", "position": "bas" }
+{ "type": "citation", "ar": "…", "texte": "Le sens en français", "source": "Sourate et verset, ou recueil et numéro", "position": "milieu" }
 ```
 
 `*mot*` met en gras. `position` : `haut`, `milieu`, `bas` (défaut ; à droite de Praxis dans un décor
 `visuel`). `gauche`, `haut`, `largeur` en pixels pour un cas particulier. Une carte arrive avec le son
-`papier` (`"son": false` pour le retirer). Une carte « fait » porte toujours sa source, en clair et
-courte. La carte « citation » sert à une parole rapportée avec sa référence ; **un verset du Coran ou un
-hadith ne s'y met qu'avec le texte et la référence fournis par le directeur**, jamais de mémoire, jamais
-traduit par l'agent, et jamais avec le logo dans la carte.
+`papier` (`"son": false` pour le retirer). Une carte « fait » rappelle un fait en une phrase ; **sa référence
+détaillée va au générique** (§6 bis), la carte n'en garde au plus qu'un rappel court (`source`). La carte
+« citation » sert à une parole rapportée ; **un verset du Coran ou un hadith ne s'y met qu'avec le texte et la
+référence fournis par le directeur**, jamais de mémoire, jamais écrit par l'agent, jamais avec le logo dans la
+carte ; sa référence courte reste sur la carte et figure aussi au générique.
 
-## 7. Les visuels (dessinés en code, en aplats, dans la palette)
+## 6 bis. Le dernier écran : « comme sur les films »
+
+Toute vidéo finit par un plan `{ "decor": "fin" }`. Il montre, de haut en bas : la série et sa phrase ; le
+**logo officiel vertical** (le nom complet : أكاديمية الرواية et Rewayah Academy, jamais redessiné ni animé) ; les
+**réseaux**, tels que les affiches validées les donnent (`affiches-rewayah`, mêmes icônes, même ordre, de gauche à
+droite dans toutes les langues) : Facebook et Instagram `@rewayahacademy`, TikTok `@rewayah.academy`, X
+`@rewayahA48452`, puis le site (`rewayahacademy.com/fr`) ; le **générique des sources** ; Praxis ; la mention IA.
+Ces comptes sont écrits dans `gabarit.js` (`RESEAUX`) : on ne les change que sur ordre du directeur.
+
+Le générique lit la liste `sources` du scénario. Deux colonnes, comme au cinéma : le type à gauche, les œuvres à
+droite (titre, puis auteur ou recueil et référence précise, puis adresse). Les types sont classés : Coran, Hadith,
+Ouvrage, Livre, Étude, Article, Encyclopédie, Site, puis les autres. **Il reste fixe s'il tient** (270 px de haut,
+environ deux à trois sources) ; **sinon il défile vers le haut**, après 1,2 s d'arrêt, à 75 px par seconde environ,
+et le plan s'allonge tout seul (4 s au moins). Le gabarit alerte si le défilement dépasse 95 px/s.
+
+- **Aucune vidéo sans générique des sources ; chaque fait, verset ou hadith cité y figure** (alerte sinon).
+- Hadith : recueil et numéro. Verset : sourate et numéro. Livre : auteur, titre, édition ou page. Site : nom, article,
+  date de consultation. Une source s'écrit **seulement si on l'a ouverte et lue** ; sinon on retire le fait.
+- La durée du générique s'ajoute à la vidéo : le garder court (4 à 5 s) ; plus seulement si les sources défilent.
+
+## 7. Les visuels (dessinés en code, en aplats, dans la palette, toujours animés)
 
 | `type` | Réglages | Usage |
 | :--- | :--- | :--- |
-| `ville` | `etiquette`, `sous_etiquette`, `nom`, `nom_ar`, `quand_etiquette`, `quand_sous`, `quand_nom` | Une ville ancienne en silhouette (dômes, tours, palmiers) : un lieu et une époque, puis un nom. |
-| `chaine_mots` | `etapes: [ { "mot", "ar": true, "note", "quand", "fort": true } ]`, `feuille` (page de manuscrit, défaut oui), `pas` | Un mot qui voyage d'une langue ou d'une époque à l'autre. Trois étapes au plus. |
-| `telephone` | `lignes: ["27 + 15 = 42", …]`, `mot`, `sous_mot`, `quand_mot` | Un téléphone qui calcule, puis montre un mot. Vérifier chaque calcul. |
-| `chiffre` | `valeur`, `unite`, `legende`, `decimales`, `quand` | Un grand chiffre qui monte (série « Les chiffres »). Le chiffre a une source, dans une carte. |
+| `ville` | `etiquette`, `sous_etiquette`, `nom`, `nom_ar`, `quand_etiquette`, `quand_sous`, `quand_nom`, `figurants` (remplace ceux de la rive), `vie: false` | Une ville ancienne au bord d'un fleuve, vivante : palmiers qui se balancent, oiseaux, nuages, fumées, barques et reflets, marché, passants, chameau, lanternes, parallaxe. Un lieu et une époque, puis un nom. |
+| `chaine_mots` | `etapes: [ { "mot", "ar": true, "note", "quand", "fort": true } ]`, `feuille` (page de manuscrit qui flotte, défaut oui), `pas` | Un mot qui voyage d'une langue ou d'une époque à l'autre. Trois étapes au plus. |
+| `telephone` | `lignes: ["27 + 15 = 42", …]`, `mot`, `sous_mot`, `quand_mot` | Un téléphone qui flotte et calcule, puis montre un mot. Vérifier chaque calcul. Lui donner un `fond` avec `ondes` et `symboles`. |
+| `chiffre` | `valeur`, `unite`, `legende`, `decimales`, `quand` | Un grand chiffre qui monte (série « Les chiffres »). Sa source va au générique. |
 
-Ajouter un visuel : une fonction dans `gabarit/page/visuels.js` (même forme que les autres : elle reçoit
-la zone de 1080 x 1104, les réglages, le plan, les outils, et rend la fonction de mise à jour), une
-ligne dans ce tableau. Règles : aplats de la palette seulement (violet `#8652E6`, violet profond
-`#4E2983`, lavande `#DCCAFD`, lavande pâle `#F7F5FE`, encre `#110E20`, blanc ; ombres plates `#6538E4`,
-`#3A1F63`, `#C9AEFF`) ; aucune photo de tiers, aucune image générée, aucun visage dessiné, aucune
-représentation d'un prophète ou d'un compagnon, aucun texte de manuscrit inventé ; rien qui dépasse sous
-la ligne du sol ; tout mouvement vient de `T` (jamais de `setTimeout`, d'animation CSS ni de hasard).
+Ajouter un visuel : une fonction dans `gabarit/page/visuels.js` (elle reçoit la zone de 1080 de large, de y 300
+au sol, les réglages, le plan, les outils, et rend la fonction de mise à jour), une ligne dans ce tableau. Il
+déclare ses cibles (`o.cible('nom', element)`) et il **bouge** (il compose des figurants, ou anime ses formes).
+Règles : aplats de la palette seulement (violet `#8652E6`, violet profond `#4E2983`, lavande `#DCCAFD`, lavande
+pâle `#F7F5FE`, encre `#110E20`, blanc ; ombres plates `#6538E4`, `#3A1F63`, `#C9AEFF`) ; aucune photo de tiers,
+aucune image générée, aucun visage dessiné, aucune représentation d'un prophète ou d'un compagnon, aucun texte de
+manuscrit inventé ; rien qui dépasse sous la ligne du sol ; tout mouvement vient de `T` (jamais de `setTimeout`,
+d'animation CSS ni de hasard).
 
-## 8. Zones sûres, tailles, mouvement
+## 7 bis. Les décors animés : la bibliothèque de figurants
+
+**Règle pour toutes les vidéos : l'arrière-plan bouge, discrètement mais en continu.** Les figurants sont dans
+`gabarit/page/decors.js`, dessinés en code, sans visage. On les pose dans le `fond` d'un plan (calque plein cadre,
+derrière tout, coordonnées de l'image) ou dans les `figurants` d'un visuel (`ville` : coordonnées de la zone, le
+sol de la zone est à y 1044).
+
+```json
+"fond": [ { "type": "lueurs" }, { "type": "oiseaux", "x": 500, "y": 250, "n": 3, "sens": -1 }, { "type": "symboles", "zone": [60, 640, 500, 1000] } ]
+```
+
+Réglages communs : `x`, `y` (y = le sol du figurant), `couleur` et `accent` (noms de la palette : `violet`,
+`profond`, `lavande`, `pale`, `encre`, `blanc`, `ombre`, `ombre_profond`, `ombre_lavande`), `phase`. Ceux qui se
+déplacent : `sens` (1 vers la droite, -1 vers la gauche), `vitesse` (pixels par seconde), `de`, `a` (bornes entre
+lesquelles ils passent et repassent). `x` est la place **au début du plan**.
+
+| `type` | Réglages propres | Ce qui bouge |
+| :--- | :--- | :--- |
+| `lueurs` | `n`, `zone: [x0, y0, x1, y1]` | Poussières de lumière qui montent : le fond par défaut. |
+| `nuages` | `n`, `y`, `etendue`, `vitesse`, `opacite` | Nuages plats qui dérivent. |
+| `oiseaux` | `n`, `y`, `vitesse`, `taille` | Un vol qui traverse en battant des ailes. |
+| `etoiles` | `n`, `zone` | Scintillement lent (plans de nuit). |
+| `palmier` | `h` | Tronc et palmes qui se balancent. |
+| `passant` | `h`, `porte`: `panier`, `jarre`, `baton` | Silhouette en robe qui marche, jambes et bras en cadence. |
+| `foule` | `n`, `l`, `h` | Des bustes qui bougent chacun à son rythme (une classe, une assemblée, de dos). |
+| `marchand` | `echelle` | Étal : auvent qui frémit, marchand qui fait signe. |
+| `chameau` | `h`, `charge` | Marche, pattes alternées, cou et queue qui balancent. |
+| `barque` | `l`, `voile` | Glisse sur l'eau, tangue, voile qui se gonfle. |
+| `eau` | `y` (haut de l'eau), `h`, `l`, `n`, `opacite` | Bande d'eau, reflets qui bougent. |
+| `lanterne` | `y` (point d'attache), `l` | Se balance, lueur qui respire. |
+| `fumee` | `h`, `n`, `vent` | Volutes qui montent et se défont. |
+| `voiture` | `l` | Passe, roues qui tournent (décors d'aujourd'hui). |
+| `feuilles` | `n`, `zone` | Feuilles qui tombent en tournant. |
+| `symboles` | `signes: ["+", "×"]`, `n`, `zone`, `taille`, `opacite` | Signes qui flottent (calcul, lettres, ponctuation). |
+| `ondes` | `r`, `n` | Cercles qui partent d'un point (téléphone, appel, notification). |
+| `feuillets` | `n`, `zone`, `echelle` | Pages de manuscrit qui flottent (des lignes, aucun texte). |
+
+Choisir les figurants du **lieu** du plan : une ville ancienne (`ville`), une rue d'aujourd'hui (`voiture`,
+`passant`, `feuilles`), un écran (`ondes`, `symboles`), une salle (`foule`, `lanterne`). Trois à six figurants
+suffisent ; ils restent derrière le sujet et ne passent pas sous un texte. Ajouter un figurant : une fonction dans
+`decors.js` (un groupe SVG, ses réglages, elle rend `(T) => …`), une ligne dans ce tableau.
+
+## 8. Zones sûres, sous-titres, tailles, mouvement
 
 - Image de 1080 x 1920. **Rien de lisible au-dessus de y 130** (barre de la plateforme), **ni sous y 1536**
-  (légende, boutons : les 20 % du bas), **ni à droite de x 930 sous y 900** (colonne d'icônes).
-- Le sol est à y 1404. Les sous-titres vivent entre y 1424 et y 1524, sur la bande violet profond,
-  centrés entre x 70 et x 920. Le gabarit signale une ligne de sous-titre trop large.
+  (légende, boutons : les 20 % du bas), **ni à droite de x 930 sous y 900** (colonne d'icônes, environ 140 px).
+- Le sol est à **y 1344**. La bande violet profond en dessous porte **deux lignes de sous-titres**, centrées
+  entre x 70 et x 920 :
+  1. **l'anglais, piste principale** (décision du directeur) : y 1356 à 1426, 54 px, gras, surligné mot à mot ;
+  2. **l'arabe, seconde ligne** : y 1430 à 1530, 62 px en Uthman Taha Naskh (jamais en gras), lavande, **phrase
+     entière**, de droite à gauche, un segment par ligne.
+  Le français est la voix : il n'est pas sous-titré à l'écran (fichier `_fr.srt`). La « place en bas » visible
+  sous y 1536 n'est pas utilisable : la plateforme la recouvre.
+- Le gabarit signale une ligne trop large (anglais ou arabe : la couper avec `|` ou en segments), répartit les
+  mots sur les passages parlés, et ne laisse aucune ligne finir sur un petit mot orphelin (« a », « the », « of »).
+  Trois fichiers sortent : `_fr.srt`, `_en.srt`, `_ar.srt`.
 - Texte : 44 px au moins pour ce qui porte le sens, 24 px pour une source ou une mention. Titres en DM
   Sans (600 italique pour la ligne fine, 800 pour la ligne forte), texte en Plus Jakarta Sans, arabe en
   Uthman Taha Naskh (jamais en gras). Pas de tiret long, pas d'emoji.
-- Mouvement : tout arrive en 0,3 à 0,5 s en décélérant, puis ne bouge plus. Entre deux plans, un fondu
-  de 0,12 s puis 0,2 s. Aucun zoom brusque, aucun tremblement, aucun flash, aucun texte qui clignote.
+- Mouvement : un texte arrive en 0,3 à 0,5 s en décélérant, puis ne bouge plus. **Praxis et le décor, eux, ne
+  s'arrêtent jamais** (§5 bis, §7 bis). La caméra avance lentement (2,5 % par plan), autour d'un point du sol.
+  Entre deux plans, un fondu de 0,12 s puis 0,2 s. Aucun zoom brusque, aucun tremblement, aucun flash, aucun
+  texte qui clignote.
 - Le logo vient de `assets/brand/logo/blanc/` ; il n'est ni redessiné, ni recoloré, ni animé (il
   apparaît avec son plan, c'est tout).
-- Générique : le symbole, la bande de la série et le numéro se posent pendant la première seconde,
-  **par-dessus** l'accroche ; il n'y a jamais d'écran-titre avant elle.
+- Générique de série : le symbole, la bande de la série et le numéro se posent pendant la première seconde,
+  **par-dessus** l'accroche ; il n'y a jamais d'écran-titre avant elle, ni d'image vide (Praxis est déjà en marche).
 
 ## 9. La fiche de tournage (ce qu'on remet au directeur)
 
@@ -243,11 +411,16 @@ Prévoir dans le tableau **2 s de plus que le script** pour chaque geste : on co
 ## 11. Contrôles avant de dire que c'est prêt
 
 Sur `sortie/chronologie.txt` :
-1. « Alertes : aucune » (sinon les traiter une à une : image figée, fichier manquant, sous-titre trop large, durée).
-2. Première réplique avant 1 s ; durée totale de 20 à 35 s.
+1. « Alertes : aucune » (sinon les traiter une à une : image figée, fichier manquant, sous-titre trop large, durée, source absente).
+   La piste de Praxis : aucun plan sans action, les « vie » comblent les trous.
+2. Première réplique avant 1 s ; durée totale de 20 à 35 s, générique compris.
 3. Volume intégré entre -14,5 et -13,5 LUFS.
 
 Sur `voix/mots.json` : le texte « entendu » de chaque réplique dit bien les noms propres et les dates.
+
+Sur les **bandes** (`--bandes`, les **regarder**) : une marche (les pieds se posent, il ne glisse pas), un geste qui
+pointe (le doigt va vers la cible), un décor (les figurants ont changé de place d'une image à l'autre). Un plan où
+dix images de suite sont identiques est un plan figé : y ajouter une action ou un figurant.
 
 Sur `sortie/planche_<nom>.jpg` (la **regarder**), et sur des aperçus aux instants douteux :
 4. Praxis : yeux intacts (deux ovales d'encre, une pupille blanche), toque au-dessus des yeux, couleurs
@@ -255,19 +428,24 @@ Sur `sortie/planche_<nom>.jpg` (la **regarder**), et sur des aperçus aux instan
 5. Le directeur : tête entière sous l'arche, pas de liseré clair gênant, il regarde vers Praxis quand
    il tourne la tête, bouche fermée, aucune image figée.
 6. Rien de lisible hors des zones sûres ; aucun texte coupé, aucun texte qui en touche un autre.
-7. Chaque fait affiché est exact et sourcé ; l'arabe est correct (le faire relire si l'on ne sait pas).
-8. La mention « voix générée par IA » est présente ; la carte de fin porte la série et le logo officiel.
+7. Chaque fait affiché est exact et figure au générique avec une source qu'on a lue ; l'anglais et l'arabe sont
+   écrits de zéro, justes et idiomatiques (aucune relecture n'est prévue : en cas de doute, la tournure la plus simple).
+8. La mention « voix générée par IA » est présente ; le dernier écran porte la série, le logo officiel, les
+   réseaux des affiches et le générique des sources, lisible (fixe, ou défilement lent).
 9. Fichier : H.264, 1080 x 1920, 30 i/s, AAC 48 kHz (`ffprobe`).
 
-Le compte rendu dit en premier ce qui n'a pas été vérifié (l'écoute, toujours) et ce qui est une
-proposition. « Prêt » veut dire « prêt à être regardé et écouté par le directeur », pas « publié ».
+Le compte rendu dit en premier ce qui n'a pas été vérifié (l'écoute, toujours ; le mouvement réel, que les bandes
+ne font qu'échantillonner) et ce qui est une proposition (toute action NOUVELLE de Praxis). « Prêt » veut dire « prêt à être regardé et écouté par le directeur », pas « publié ».
 
 ## 12. Ce qu'on ne fait jamais
 
 - De la musique, un son rythmé ou un choc sonore.
 - Faire parler le directeur, lui prêter une phrase, doubler sa bouche, générer son visage ou sa voix.
 - Redessiner ou retoucher Praxis, lui changer les yeux, lui mettre une couleur hors palette ; le faire
-  dessiner par un générateur d'images.
+  dessiner par un générateur d'images ; réécrire sa marche ou ses gestes ailleurs que dans la simulation de référence.
+- Laisser Praxis figé, ou un décor immobile ; un gag sur un verset, un hadith ou un savant.
+- Traduire une langue depuis une autre ; livrer un arabe ou un anglais « à faire relire ».
+- Une vidéo sans générique des sources ; une référence qu'on n'a pas ouverte ; un compte de réseau inventé.
 - Redessiner, recolorer, déformer ou animer le logo.
 - Une image générée, une photo de tiers, une photo d'enfant, un témoignage ou un chiffre inventés.
 - Un avis religieux, une polémique, une comparaison avec une autre école ; « certifié », « garanti »,
@@ -281,13 +459,16 @@ proposition. « Prêt » veut dire « prêt à être regardé et écouté par le
 
 | Fichier | Contenu |
 | :--- | :--- |
-| `gabarit/rendu.cjs` | Chronologie, sous-titres, mixage, bouche de Praxis, rendu image par image, encodage, planche. |
+| `gabarit/rendu.cjs` | Chronologie, sous-titres (anglais, arabe, français), mixage, piste de Praxis et vie au repos, appel de Flutter, rendu image par image, encodage, planche, bandes. |
 | `gabarit/voix.cjs` | Voix de Praxis (une réplique = un fichier), silences resserrés, mots horodatés. |
 | `gabarit/sons.sh` | Les trois sons, en bruit filtré. |
 | `gabarit/detourer_directeur.py` | Détourage de la prise du directeur (RobustVideoMatting). |
 | `gabarit/page/gabarit.css` | Palette, polices, tailles, zones. |
-| `gabarit/page/gabarit.js` | Les composants : générique, Praxis, directeur en arche, titre, cartes, sous-titres, fin. |
+| `gabarit/page/gabarit.js` | Les composants : générique de série, Praxis (image de la performance), fond, caméra, directeur en arche, titre, cartes, sous-titres, dernier écran (réseaux, générique des sources), cibles. |
+| `gabarit/page/decors.js` | La bibliothèque de figurants et de décors animés. |
 | `gabarit/page/visuels.js` | Les visuels : `ville`, `chaine_mots`, `telephone`, `chiffre`. |
-| `flutter_rendu/rendre_praxis.sh`, `flutter_rendu/test/rendu_praxis_test.dart` | Rendu des clips de Praxis depuis le dessin de référence de `praxis-rewayah` (qui n'est pas recopié ici). |
-| `exemples/pilote-hier-al-khwarizmi.json` | Le scénario du pilote (série « Hier »). |
+| `flutter_rendu/rendre_praxis.sh` | Copie le dessin de référence de `praxis-rewayah` (jamais recopié ici), y ajoute les prises de pilotage, lance le rendu. |
+| `flutter_rendu/test/performance_praxis_test.dart` | Le pilote de la performance : lit `performance.json`, commande la simulation de référence, écrit une image par image. |
+| `flutter_rendu/test/rendu_praxis_test.dart` | Anciens clips fixes (expressions seules) : utile pour une image fixe, plus pour une vidéo. |
+| `exemples/pilote-hier-al-khwarizmi.json` | Le scénario du pilote v2 (série « Hier ») : piste d'actions, fond animé, trois langues, sources. |
 | `exemples/fiche-tournage-praxis-demande-chatgpt.md` | Une fiche de tournage remplie, et le découpage prévu. |

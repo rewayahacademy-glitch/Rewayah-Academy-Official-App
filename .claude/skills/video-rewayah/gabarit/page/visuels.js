@@ -1,30 +1,65 @@
 'use strict';
 // Les visuels du gabarit : des décors dessinés en code, en aplats, dans la palette. Aucune photo,
-// aucune image générée. Chaque visuel reçoit sa zone (1080 x 1104, de y 300 au sol), ses réglages
+// aucune image générée. Chaque visuel reçoit sa zone (1080 de large, de y 300 au sol : o.SOL - 300 de haut), ses réglages
 // (les `quand_*` sont déjà en secondes absolues), le plan et les outils ; il rend sa fonction de mise à jour.
+// Un visuel déclare ce que Praxis peut montrer ou regarder : o.cible('nom', element). Il BOUGE toujours : il
+// compose des figurants de decors.js (window.DECORS) ou anime ses propres formes d'après T.
 // Ajouter un visuel : une fonction de plus ici, une ligne de plus dans le tableau du SKILL.md.
 window.VISUELS = {
-  // Une ville ancienne en silhouette. { etiquette, sous_etiquette, nom, nom_ar, quand_etiquette, quand_sous, quand_nom }
+  // Une ville ancienne au bord d'un fleuve, vivante : palmiers qui se balancent, oiseaux, nuages, barques, reflets,
+  // marché, passants, chameau, lanternes, fumée. { etiquette, sous_etiquette, nom, nom_ar, quand_etiquette, quand_sous,
+  // quand_nom, vie: false (retire les figurants), figurants: [...] (remplace ceux du premier plan) }
   ville(z, v, plan, o) {
-    const H = 1104, P = '#4E2983', A = '#6538E4', L = '#DCCAFD';
-    const dome = (x, w, h, c) => { const b = H - h + w * 0.55; return `<g><path d="M${x} ${H} V${b} C${x - w * 0.08} ${b - w * 0.42} ${x + w * 0.3} ${b - w * 0.55} ${x + w / 2} ${H - h} C${x + w * 0.7} ${b - w * 0.55} ${x + w * 1.08} ${b - w * 0.42} ${x + w} ${b} V${H} Z" fill="${c}"/><rect x="${x + w / 2 - 3}" y="${H - h - 34}" width="6" height="40" fill="${c}"/></g>`; };
-    const tour = (x, w, h, c) => `<g><rect x="${x}" y="${H - h + w}" width="${w}" height="${h - w}" fill="${c}"/><rect x="${x - 10}" y="${H - h + w * 1.9}" width="${w + 20}" height="14" fill="${c}"/><path d="M${x} ${H - h + w} C${x} ${H - h + w * 0.3} ${x + w / 2} ${H - h + w * 0.2} ${x + w / 2} ${H - h} C${x + w / 2} ${H - h + w * 0.2} ${x + w} ${H - h + w * 0.3} ${x + w} ${H - h + w} Z" fill="${c}"/></g>`;
-    const mur = (x, w, h, c, n) => { let s = `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" fill="${c}"/>`; const pw = w / n; for (let i = 0; i < n; i++) { const ax = x + i * pw + pw * 0.22, aw = pw * 0.56, ah = h * 0.62; s += `<path d="M${ax} ${H} V${H - ah + aw / 2} A${aw / 2} ${aw / 2} 0 0 1 ${ax + aw} ${H - ah + aw / 2} V${H} Z" fill="${A}"/>`; } return `<g>${s}</g>`; };
-    const palme = (x, h, c) => { let s = `<path d="M${x} ${H} Q${x + 14} ${H - h / 2} ${x + 4} ${H - h}" stroke="${c}" stroke-width="12" fill="none" stroke-linecap="round"/>`; for (const a of [-150, -115, -80, -45, -20, -170]) { const r = 86, ex = x + 4 + r * Math.cos(a * Math.PI / 180), ey = H - h + r * Math.sin(a * Math.PI / 180) + 34; s += `<path d="M${x + 4} ${H - h} Q${(x + 4 + ex) / 2} ${H - h - 46} ${ex} ${ey}" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/>`; } return `<g>${s}</g>`; };
-    const formes = [
-      dome(430, 190, 300, A), tour(650, 54, 430, A), dome(760, 240, 360, A), mur(330, 760, 120, A, 9),
-      palme(420, 250, P), mur(470, 250, 170, P, 3), dome(505, 180, 330, P), tour(735, 62, 520, P), dome(830, 150, 250, P), mur(800, 290, 130, P, 4), palme(1010, 300, P),
-    ];
-    z.innerHTML = `<svg width="1080" height="${H}" viewBox="0 0 1080 ${H}" style="position:absolute;left:0;top:0;overflow:hidden"><circle id="astre" cx="880" cy="250" r="96" fill="${L}"/>${formes.join('')}</svg>`;
-    const g = [...z.querySelectorAll('svg > g')], astre = z.querySelector('#astre');
-    const et = o.el('div', 'etiquette', z, v.etiquette || ''); Object.assign(et.style, { left: '64px', top: '44px' });
-    const se = o.el('div', 'sous-etiquette', z, v.sous_etiquette || ''); Object.assign(se.style, { left: '70px', top: '176px' });
+    const D = window.DECORS, H = o.SOL - 300, R = H - 150, P = '#4E2983', A = '#6538E4', L = '#DCCAFD';
+    const dome = (x, w, h, c, B) => { const b = B - h + w * 0.55; return `<path d="M${x} ${B} V${b} C${x - w * 0.08} ${b - w * 0.42} ${x + w * 0.3} ${b - w * 0.55} ${x + w / 2} ${B - h} C${x + w * 0.7} ${b - w * 0.55} ${x + w * 1.08} ${b - w * 0.42} ${x + w} ${b} V${B} Z" fill="${c}"/><rect x="${x + w / 2 - 3}" y="${B - h - 34}" width="6" height="40" fill="${c}"/>`; };
+    const tour = (x, w, h, c, B) => `<rect x="${x}" y="${B - h + w}" width="${w}" height="${h - w}" fill="${c}"/><rect x="${x - 10}" y="${B - h + w * 1.9}" width="${w + 20}" height="14" fill="${c}"/><path d="M${x} ${B - h + w} C${x} ${B - h + w * 0.3} ${x + w / 2} ${B - h + w * 0.2} ${x + w / 2} ${B - h} C${x + w / 2} ${B - h + w * 0.2} ${x + w} ${B - h + w * 0.3} ${x + w} ${B - h + w} Z" fill="${c}"/>`;
+    const mur = (x, w, h, c, n, B, creux) => { let s = `<rect x="${x}" y="${B - h}" width="${w}" height="${h}" fill="${c}"/>`; const pw = w / n; for (let i = 0; i < n; i++) { const ax = x + i * pw + pw * 0.22, aw = pw * 0.56, ah = h * 0.62; s += `<path d="M${ax} ${B} V${B - ah + aw / 2} A${aw / 2} ${aw / 2} 0 0 1 ${ax + aw} ${B - ah + aw / 2} V${B} Z" fill="${creux}"/>`; } return s; };
+    const svg = D.s('svg', { width: 1080, height: H, viewBox: `0 0 1080 ${H}`, style: 'position:absolute;left:0;top:0;overflow:hidden' }, null);
+    z.appendChild(svg);
+    const majs = [];
+    const groupe = (html) => { const g = D.s('g', {}, svg); if (html) g.innerHTML = html; return g; };
+    const vivant = v.vie !== false;
+    // Le ciel.
+    const ciel = groupe(`<circle cx="880" cy="250" r="96" fill="${L}"/>`), astre = ciel.firstChild;
+    if (vivant) majs.push(...D.ajouter(ciel, [{ type: 'nuages', y: 170, n: 3 }, { type: 'oiseaux', x: 240, y: 360, n: 5, vitesse: 78 }]));
+    // La ville du fond, de l'autre côté du fleuve (elle occupe toute la largeur).
+    const loin = groupe();
+    const lointains = [dome(40, 200, 250, A, R), tour(262, 46, 330, A, R), dome(330, 230, 300, A, R), mur(0, 1080, 96, A, 12, R, '#8652E6'), dome(600, 170, 240, A, R), tour(790, 50, 360, A, R), dome(850, 210, 280, A, R)].map((h) => { const g = D.s('g', {}, loin); g.innerHTML = h; return g; });
+    if (vivant) majs.push(...D.ajouter(loin, [{ type: 'fumee', x: 470, y: R - 300, h: 190 }, { type: 'fumee', x: 150, y: R - 240, h: 150, n: 4 }]));
+    // Le fleuve.
+    const fleuve = groupe();
+    majs.push(...D.ajouter(fleuve, [{ type: 'eau', y: R, h: 150, n: vivant ? 22 : 0 }].concat(vivant ? [{ type: 'barque', x: 400, y: R + 50, l: 140, vitesse: 15, sens: 1 }, { type: 'barque', x: 30, y: R + 108, l: 104, vitesse: 9, sens: 1, phase: 2, accent: 'pale' }] : [])));
+    // La rive où l'on se tient.
+    const pres = groupe();
+    const proches = [mur(640, 300, 170, P, 4, H, A), dome(690, 180, 330, P, H), tour(884, 62, 500, P, H), dome(950, 160, 250, P, H)].map((h) => { const g = D.s('g', {}, pres); g.innerHTML = h; return g; });
+    const palmes = D.s('g', {}, pres);
+    majs.push(...D.ajouter(palmes, [{ type: 'palmier', x: 372, y: H, h: 260, phase: 0 }, { type: 'palmier', x: 612, y: H, h: 190, phase: 1.7 }, { type: 'palmier', x: 1034, y: H, h: 300, phase: 3.1 }]));
+    const vie = groupe();
+    const figurants = v.figurants || (vivant ? [
+      { type: 'lanterne', x: 716, y: H - 150, l: 34, phase: 0.4 }, { type: 'lanterne', x: 866, y: H - 150, l: 34, phase: 2.2 },
+      { type: 'marchand', x: 548, y: H, echelle: 0.78, couleur: 'encre' },
+      { type: 'chameau', x: 1010, y: H, h: 138, sens: -1, vitesse: 26, couleur: 'encre', accent: 'ombre' },
+      { type: 'passant', x: 1100, y: H, h: 112, sens: -1, vitesse: 26, couleur: 'encre', porte: 'baton', phase: 1 },
+      { type: 'passant', x: 380, y: H, h: 118, sens: 1, vitesse: 34, couleur: 'encre', porte: 'panier' },
+      { type: 'passant', x: 800, y: H, h: 104, sens: -1, vitesse: 30, couleur: 'encre', porte: 'jarre', phase: 2.4 },
+    ] : []);
+    majs.push(...D.ajouter(vie, figurants));
+    const montent = [...lointains, fleuve, ...proches, palmes, vie];
+    const et = o.el('div', 'etiquette', z, v.etiquette || ''); Object.assign(et.style, { left: '64px', top: '70px' });
+    const se = o.el('div', 'sous-etiquette', z, v.sous_etiquette || ''); Object.assign(se.style, { left: '70px', top: '200px' });
     const nom = o.el('div', 'nom', z); Object.assign(nom.style, { left: '64px', top: '262px' });
     if (v.nom_ar) { const a = o.el('div', '', nom, v.nom_ar); a.lang = 'ar'; Object.assign(a.style, { fontSize: '120px', lineHeight: '1.45', color: L, textAlign: 'left', direction: 'rtl', width: 'max-content' }); }
     if (v.nom) { const n = o.el('div', 'titre-dm', nom, v.nom); Object.assign(n.style, { fontWeight: 800, fontSize: '88px', lineHeight: '1.1', letterSpacing: '-0.02em' }); }
+    o.cible('etiquette', et); o.cible('sous_etiquette', se); o.cible('nom', nom); o.cible('astre', astre); o.cible('ville', pres); o.cible('fleuve', fleuve);
     const qe = v.quand_etiquette ?? plan.debut + 0.3, qs = v.quand_sous ?? qe + 0.5, qn = v.quand_nom ?? qs + 0.8;
     return (T) => {
-      g.forEach((e, i) => { const p = o.douce(o.prog(T, plan.debut + 0.05 + i * 0.035, 0.55)); e.setAttribute('transform', `translate(0 ${((1 - p) * 560).toFixed(1)})`); });
+      for (const m of majs) m(T - plan.debut); // les figurants comptent le temps depuis le début du plan : leur x est leur place de départ
+      // Parallaxe : le fond glisse moins vite que la rive pendant que la caméra avance.
+      const k = o.prog(T, plan.debut, plan.fin - plan.debut);
+      montent.forEach((e, i) => { const p = o.douce(o.prog(T, plan.debut + 0.04 + i * 0.03, 0.55)); e.setAttribute('transform', `translate(0 ${((1 - p) * 620).toFixed(1)})`); });
+      loin.setAttribute('transform', `translate(${(14 - k * 28).toFixed(1)} 0)`);
+      pres.setAttribute('transform', `translate(${(-10 + k * 30).toFixed(1)} 0)`);
+      ciel.setAttribute('transform', `translate(${(6 - k * 12).toFixed(1)} ${(8 - k * 16).toFixed(1)})`);
       astre.setAttribute('opacity', o.prog(T, plan.debut + 0.2, 0.5).toFixed(3));
       const p = o.douce(o.prog(T, qe, 0.4));
       et.style.clipPath = `inset(-20px ${((1 - p) * 100).toFixed(1)}% -20px -20px)`;
@@ -51,11 +86,13 @@ window.VISUELS = {
       const m = o.el('div', 'mot', d, e.mot); if (e.ar) m.lang = 'ar';
       if (e.note) o.el('div', 'note', d, e.note);
       let f = null;
-      if (i > 0) { z.insertAdjacentHTML('beforeend', `<svg class="fleche" viewBox="0 0 40 44" style="top:${20 + i * pas - 52}px"><path d="M20 2 V38 M6 24 L20 40 L34 24" fill="none" stroke="#DCCAFD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`); f = z.lastElementChild; }
+      if (i > 0) { z.insertAdjacentHTML('beforeend', `<svg class="fleche" viewBox="0 0 40 44" style="top:${20 + i * pas - 40}px"><path d="M20 2 V38 M6 24 L20 40 L34 24" fill="none" stroke="#DCCAFD" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`); f = z.lastElementChild; }
+      o.cible('etape' + (i + 1), m);
       return { d, f, q: e.quand ?? plan.debut + 0.3 + i * 1.2 };
     });
+    if (feuille) o.cible('feuille', feuille);
     return (T) => {
-      if (feuille) { const p = o.douce(o.prog(T, plan.debut + 0.1, 0.5)); feuille.style.opacity = p.toFixed(3); feuille.style.transform = `translateY(${((1 - p) * 40).toFixed(1)}px) rotate(5deg)`; }
+      if (feuille) { const p = o.douce(o.prog(T, plan.debut + 0.1, 0.5)); feuille.style.opacity = p.toFixed(3); feuille.style.transform = `translateY(${((1 - p) * 40 + Math.sin(T * 0.9) * 9).toFixed(1)}px) rotate(${(5 + Math.sin(T * 0.6) * 2.2).toFixed(2)}deg)`; }
       for (const { d, f, q } of et) {
         const p = o.douce(o.prog(T, q, 0.35));
         d.style.opacity = p.toFixed(3); d.style.transform = `translateX(${((1 - p) * -40).toFixed(1)}px)`;
@@ -70,10 +107,11 @@ window.VISUELS = {
     const L = (v.lignes || []).map((x) => o.el('div', 'ligne', t, x));
     const mot = o.el('div', 'mot', t, v.mot || ''), sous = o.el('div', 'sous', t, v.sous_mot || '');
     mot.style.top = '300px'; sous.style.top = '388px';
+    o.cible('telephone', t); o.cible('mot', mot);
     const qm = v.quand_mot ?? plan.fin - 1.2, ecart = v.ecart ?? 0.42;
     return (T) => {
       const p = o.douce(o.prog(T, plan.debut + 0.05, 0.5));
-      t.style.transform = `translateY(${((1 - p) * 120).toFixed(1)}px) rotate(3deg)`;
+      t.style.transform = `translateY(${((1 - p) * 120 + Math.sin(T * 1.0) * 7).toFixed(1)}px) rotate(${(3 + Math.sin(T * 0.7) * 1.3).toFixed(2)}deg)`; // il flotte doucement
       const m = o.douce(o.prog(T, qm, 0.4));
       L.forEach((e, i) => {
         const a = o.douce(o.prog(T, plan.debut + 0.35 + i * ecart, 0.3));
@@ -93,6 +131,7 @@ window.VISUELS = {
     const c = o.el('div', 'chiffre', z); c.style.top = '60px';
     const n = o.el('span', '', c, '0'); if (v.unite) o.el('small', '', c, v.unite);
     const l = o.el('div', 'legende', z, v.legende || ''); l.style.top = '400px';
+    o.cible('chiffre', c); o.cible('legende', l);
     const q = v.quand ?? plan.debut + 0.3;
     return (T) => {
       const p = o.douce(o.prog(T, q, 0.9));
