@@ -1,0 +1,16 @@
+V1-INSCRIPTION-APPREND-AUSSI, captures R3 (29/11/2026)
+
+Rendu : tests de widgets, polices du dépôt, densité 1. Données de test seulement (prénoms « Yasmine », « Bilal », « Amina »).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/V1-INSCRIPTION-APPREND-AUSSI \
+    flutter test test/features/inscription/capture_apprend_aussi_test.dart
+
+  lien_famille_390_fr.png, lien_famille_390_ar.png, lien_famille_1440_fr.png
+      L'écran « Voici votre famille » d'un parent avec deux enfants : le lien « Je m'inscris aussi comme élève »
+      (ancien texte : « Je suivrai aussi des cours »), sous « Ajouter un autre élève ».
+  recap_vous_serez_aussi_eleve_*.png
+      Le récapitulatif, avant l'envoi, quand le parent s'est ajouté comme élève : la phrase « Vous serez aussi élève »
+      et le lien « Je ne serai pas élève », qui retire sa fiche d'apprenant.
+
+NE MONTRE PAS : le geste de retrait en production, ni l'effet côté serveur. Le directeur doit le voir en production
+après fusion.

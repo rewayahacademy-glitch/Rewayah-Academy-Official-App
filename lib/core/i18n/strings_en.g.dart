@@ -13793,7 +13793,7 @@ class _Traductions$onboarding$famille$en extends Traductions$onboarding$famille$
 	@override String get titre => 'Here is your family';
 	@override String get suivant => 'Add the next child';
 	@override String get ajouter => 'Add another student';
-	@override String get aussi => 'I will attend classes too';
+	@override String get aussi => 'I am also enrolling as a student';
 }
 
 // Path: onboarding.niveau
@@ -14075,6 +14075,8 @@ class _Traductions$onboarding$recap$en extends Traductions$onboarding$recap$fr {
 	@override String get direction => 'The administration reads every request before forming the class.';
 	@override String get rembourse => 'If the student is not satisfied, they are refunded within 14 days, minus the sessions already attended.';
 	@override String get corriger => 'You can correct these answers after acceptance.';
+	@override String get vousAussi => 'You will also be a student: a student profile will be created for you, with your answers.';
+	@override String get nePasEtre => 'I will not be a student';
 	@override String get cta => 'That\'s right, create my account';
 }
 
@@ -48235,7 +48237,7 @@ extension on TraductionsEn {
 			'onboarding.famille.titre' => 'Here is your family',
 			'onboarding.famille.suivant' => 'Add the next child',
 			'onboarding.famille.ajouter' => 'Add another student',
-			'onboarding.famille.aussi' => 'I will attend classes too',
+			'onboarding.famille.aussi' => 'I am also enrolling as a student',
 			'onboarding.niveau.dit' => 'Answer as accurately as you can: a teacher will check during the first session.',
 			'onboarding.niveau.titreMoi' => 'Where are you today?',
 			'onboarding.niveau.titre' => ({required Object prenom}) => 'Where is ${prenom} today?',
@@ -48463,6 +48465,8 @@ extension on TraductionsEn {
 			'onboarding.recap.direction' => 'The administration reads every request before forming the class.',
 			'onboarding.recap.rembourse' => 'If the student is not satisfied, they are refunded within 14 days, minus the sessions already attended.',
 			'onboarding.recap.corriger' => 'You can correct these answers after acceptance.',
+			'onboarding.recap.vousAussi' => 'You will also be a student: a student profile will be created for you, with your answers.',
+			'onboarding.recap.nePasEtre' => 'I will not be a student',
 			'onboarding.recap.cta' => 'That\'s right, create my account',
 			'onboarding.acces.dit' => 'Last step: where can I send your sign-in link?',
 			'onboarding.acces.titre' => 'Your email address',
@@ -48843,10 +48847,10 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.reglages.titre' => 'Settings',
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.titre' => 'Turn on mixed classes for children',
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.aide' => 'A setting that changes how children\'s classes are made up.',
-			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'The other settings',
-			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'The academy\'s general settings.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'The other settings',
+			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'The academy\'s general settings.',
 			'ge.equipe.capacites.rubriques.autre.titre' => 'Others',
 			'ge.equipe.capacites.inconnue.titre' => 'Another capability',
 			'ge.equipe.capacites.inconnue.aide' => 'This version of the app cannot describe it yet.',
@@ -49357,10 +49361,10 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.placeDerniere' => 'Last place',
 			'ge.eleves.dossier.raisons.placesLibres' => 'Places available',
 			'ge.eleves.dossier.raisons.classeVide' => 'Empty class',
-			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Class below its minimum size',
-			'ge.eleves.dossier.raisons.langueIdentique' => 'Same course language',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Class below its minimum size',
+			'ge.eleves.dossier.raisons.langueIdentique' => 'Same course language',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Different course language',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Language unknown',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Teacher already in place',
