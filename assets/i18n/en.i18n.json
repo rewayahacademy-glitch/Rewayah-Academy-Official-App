@@ -5962,6 +5962,10 @@
         "abandonContinuer": "Continue editing",
         "eleveDejaEnClasse": "this student is already in an active class. First remove them from that class, or transfer them, then press again.",
         "fratrieMemeClasse": "two children of the same household never share a class. Choose another class for this child, then press again.",
+        "photoManquante": "first add the child's photo: only their guardian can upload it from their space.",
+        "genreClasseARegler": "this class has no audience chosen yet (girls, boys or mixed). Choose it in the class settings, then press again.",
+        "genreEleveInconnu": "this student's gender is not recorded, and this class has no audience chosen yet. Complete their file, then press again.",
+        "mixiteEnfantsFermee": "mixed classes of children are closed for now. Choose a girls' or boys' class, or ask the management to open mixed classes.",
         "eleveInvalide": "this student's account no longer exists or is not active. Choose another student from the list.",
         "eleveNonMembre": "this student is no longer in this class. Reload the list to see its members.",
         "classeDejaClose": "this class is already closed. Reload the classes list.",
@@ -6630,6 +6634,8 @@
       "champValeur": "Value",
       "multiParticipants": "Multi-participant sessions",
       "multiParticipantsDetail": "Allows several students in the same video session.",
+      "photoEnfant": "Photo required to place a child",
+      "photoEnfantDetail": "When on, a child without a photo cannot be placed in a class: only their guardian can upload it from their space. When off, the photo is no longer required to place a child.",
       "participantsMax": "Maximum participants",
       "participantsMaxDetail": "The number of participants allowed when multi-participant sessions are on.",
       "uniteNombre": "{n}"
@@ -18778,6 +18784,9 @@
     "absent": "No WhatsApp number given."
   },
   "ge": {
+    "antifuite": {
+      "masque": "Contact details hidden"
+    },
     "codes": {
       "fait": "Done.",
       "deja_fait": "This was already done: nothing was changed.",

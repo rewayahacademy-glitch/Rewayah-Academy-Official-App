@@ -1,0 +1,26 @@
+GE ANTIFUITE-CORRECTIF, captures R3 (29/11/2026)
+
+Décision : la relecture du lot ANTIFUITE a relevé qu'aucun écran ne rendait le signe `⟦contact masqué⟧` écrit par le
+serveur à la place d'un numéro, d'une adresse ou d'un lien. Le composant unique du corps de message (la bulle de
+`lib/core/widgets/fil_discussion.dart`) rend maintenant ce signe par une pastille discrète « Coordonnées masquées »
+(clé `ge.antifuite.masque`, fr, en, ar), lue par les lecteurs d'écran avec le message entier. Un message sans signe
+est rendu exactement comme avant (un seul `Text`). L'en-tête de conversation n'est pas touché (MESSAGERIE-MATRICE).
+Le signe court `⟦…⟧` (texte masqué qui dépasserait 5000 signes) est rendu de la même façon.
+
+Rendu : tests de widgets, polices du dépôt, densité 1. Données de test seulement (« Maryam », « Classe Al-Badr »).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/ge-antifuite \
+    flutter test test/capture/ge_antifuite_capture_test.dart
+
+Ce que chaque image montre, et ce qu'elle ne prouve pas :
+
+  fil_masque_fr_390_clair.png, fil_masque_fr_390_sombre.png, fil_masque_fr_1440_clair.png
+      Un fil de classe : un message normal (heure, date et verset intacts), un message reçu où deux contacts sont
+      masqués (deux pastilles dans la phrase), et un message de soi (bulle violette) où un contact est masqué.
+      La pastille reprend l'encre de la bulle, avec l'icône œil barré et le texte en italique.
+  fil_masque_ar_390_clair.png
+      Même fil en arabe : la pastille « تم إخفاء بيانات الاتصال » suit le sens du texte (droite à gauche).
+
+Ce qui n'est pas prouvé par ces images : le texte envoyé par le serveur n'est pas simulé ici (le signe est écrit dans
+les messages de test) ; la production n'a pas encore la migration ; pas de capture à 320 en texte x2 ni de lecture
+au lecteur d'écran réel (le test de widget vérifie l'étiquette sémantique, pas la voix).
