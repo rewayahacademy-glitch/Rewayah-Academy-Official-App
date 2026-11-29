@@ -259,8 +259,12 @@ class SelecteurSection<T> extends StatelessWidget {
               ),
             ),
             ModeSelecteurSection.segmenteComplet => _segmente(visibles),
+            // `widthFactor: 1` : sous une contrainte lache, le selecteur (et
+            // sa cle) epouse ses segments au lieu de s'etirer ; sous une
+            // contrainte serree (une colonne etiree), rien ne change.
             ModeSelecteurSection.segmenteNaturel => Align(
               alignment: AlignmentDirectional.centerStart,
+              widthFactor: 1,
               child: SizedBox(
                 width: sections.length * (libelleMax + _margeSegment),
                 child: _segmente(visibles),

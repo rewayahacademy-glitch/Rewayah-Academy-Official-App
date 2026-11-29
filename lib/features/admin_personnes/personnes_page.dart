@@ -879,8 +879,7 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
     final bool large =
         MediaQuery.sizeOf(context).width >= AppGabarit.seuilTablette;
     final Widget selecteur = SelecteurSection<OngletPersonnes>(
-      // Large : la cle est sur la boite qui epouse les onglets (voir plus bas).
-      key: large ? null : PersonnesPage.cleOnglets,
+      key: PersonnesPage.cleOnglets,
       libelle: p.choix,
       menuAuContenu: true,
       valeur: onglet,
@@ -934,13 +933,7 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
     // au bord de debut, au lieu de s'etirer sur toute la ligne (ses onglets
     // laissaient alors un vide au milieu de la rangee).
     final Widget onglets = large
-        ? Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: UnconstrainedBox(
-              key: PersonnesPage.cleOnglets,
-              child: selecteur,
-            ),
-          )
+        ? Align(alignment: AlignmentDirectional.centerStart, child: selecteur)
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
