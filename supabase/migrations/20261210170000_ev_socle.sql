@@ -17,7 +17,7 @@
 -- private.ge_placement_refus, lots PERSONNES et PLACEMENT, pas encore dans main) ; les retouches des fonctions
 -- existantes (20261210171000_ev_exclusions.sql).
 -- Aucun cours existant ne change. Aucune ligne de donnee existante n'est touchee.
--- Les seuls mots d'effacement : 3 DROP CONSTRAINT pour reecrire un CHECK (sessions_session_type_check,
+-- Les seuls mots d'effacement : 3 retraits de contrainte CHECK, chacun suivi de sa recreation (sessions_session_type_check,
 -- evaluations_statut_check, evaluations_realisation_coherente). Sans BEGIN ni COMMIT de premier niveau.
 
 DO $preflight$
