@@ -7219,10 +7219,11 @@
     },
     "ficheEleve": {
       "fil": "Personnes",
+      "titre": "Dossier de l'élève",
       "introuvable": {
         "titre": "Cette fiche est introuvable",
         "phrase": "Aucun élève ne porte cet identifiant, ou la personne a été retirée. Revenez à la liste pour la chercher.",
-        "retour": "Revenir à Personnes"
+        "retour": "Revenir aux élèves"
       },
       "sansDonnees": "La fiche de cet élève n'a pas pu être chargée",
       "ouvrir": "Ouvrir la fiche",
@@ -19437,7 +19438,8 @@
       "double_titulaire": "Le titulaire de la famille n'est jamais retiré comme profil en double : choisissez l'autre profil.",
       "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
       "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
-      "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite."
+      "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.",
+      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez."
     },
     "barre": {
       "aDecider": "À décider",
@@ -20048,6 +20050,7 @@
         "langueManque": "Choisissez la langue du cours, puis continuez.",
         "gardeManque": "Choisissez le profil à garder, puis continuez.",
         "factureSansEquivalent": "Facture de {mois} : elle n'existe que sur ce profil",
+        "boursesFermees": "Bourse du profil retiré fermée (le profil gardé a la même)",
         "rangARevoir": "La remise de fratrie du profil gardé reste à revoir pour {mois}.",
         "seancesHorsClasse": "Places dans des séances à venir hors classe, non touchées : {n}",
         "pausesNonRetablies": "Pauses annulées qui ne reviennent pas : {n}",

@@ -424,6 +424,15 @@ List<GesteCorrection> gestesCorrection(
   ];
 }
 
+/// Vrai pour un geste apres lequel le dossier de l'eleve n'existe plus (son
+/// profil d'eleve est retire) : K1, K2 et le profil en double. Fait depuis le
+/// dossier, l'ecran ne reste jamais sur un dossier mort : il va a la page de
+/// la famille (V1-GESTES-SUITE, 29/11/2026).
+bool dossierDisparait(GesteCorrection g) =>
+    g == GesteCorrection.changerEleveEnTuteur ||
+    g == GesteCorrection.retirerProfilEleve ||
+    g == GesteCorrection.retirerProfilDouble;
+
 /// Le port des corrections de comptes.
 final Provider<PortCorrectionsComptes> portCorrectionsComptesProvider =
     Provider<PortCorrectionsComptes>(
