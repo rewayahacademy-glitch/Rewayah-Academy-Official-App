@@ -868,16 +868,19 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
       OngletPersonnes.enseignants => t.admin.comptes.vueEnseignants,
       OngletPersonnes.equipe => p.ongletEquipeCourt,
     };
-    String libelle(OngletPersonnes o) {
-      final String nom = o == OngletPersonnes.equipe
+    String libelle(OngletPersonnes o, {bool entier = true}) {
+      final String nom = o == OngletPersonnes.equipe && entier
           ? p.ongletEquipe
           : court(o);
       final int? n = nombre(o);
       return n == null ? nom : p.ongletAvecNombre(nom: nom, n: n);
     }
 
+    final bool large =
+        MediaQuery.sizeOf(context).width >= AppGabarit.seuilTablette;
     final Widget selecteur = SelecteurSection<OngletPersonnes>(
-      key: PersonnesPage.cleOnglets,
+      // Large : la cle est sur la boite qui epouse les onglets (voir plus bas).
+      key: large ? null : PersonnesPage.cleOnglets,
       libelle: p.choix,
       menuAuContenu: true,
       valeur: onglet,
@@ -886,7 +889,9 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
         for (final OngletPersonnes o in OngletPersonnes.values)
           Segment<OngletPersonnes>(
             valeur: o,
-            libelle: libelle(o),
+            // Au telephone, le mot court tient sur une ligne ; le nom entier
+            // de l'onglet ouvert est ecrit sous les onglets.
+            libelle: libelle(o, entier: large),
             // Au telephone, le mot court sous l'icone (pilote, 21/11/2026).
             libelleCourt: court(o),
             icone: PersonnesPage.iconeOnglet(o),
@@ -925,9 +930,17 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
             ],
           )
         : null;
-    final Widget onglets =
-        MediaQuery.sizeOf(context).width >= AppGabarit.seuilTablette
-        ? selecteur
+    // Deux onglets seulement : le selecteur prend la largeur de ses onglets,
+    // au bord de debut, au lieu de s'etirer sur toute la ligne (ses onglets
+    // laissaient alors un vide au milieu de la rangee).
+    final Widget onglets = large
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: UnconstrainedBox(
+              key: PersonnesPage.cleOnglets,
+              child: selecteur,
+            ),
+          )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,

@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/enseignants/modeles_enseignants.dart';
 import 'package:rewayah_academy/core/enseignants/port_enseignants.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/puce_filtre_actif.dart';
@@ -190,6 +191,9 @@ CompteAdmin _compte(
 );
 
 final List<CompteAdmin> _comptes = <CompteAdmin>[
+  // G3 bis : les eleves et les familles ont leurs pages ; la page Personnes
+  // garde Enseignants et Direction et equipe. Les cinq comptes lus sont donc
+  // ceux de l'equipe (meme mecanique de liste, de recherche et d'apercu).
   _compte('1', 'Amina', AppRole.accountant),
   _compte('2', 'Bilal', AppRole.accountant),
   _compte('3', 'Chaima', AppRole.accountant),
@@ -306,6 +310,57 @@ void main() {
   setUpAll(chargerPolicesDuDepot);
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
+  testWidgets('deux onglets, chacun avec son icone et son nombre', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, adresse: '/admin/personnes?onglet=equipe');
+    // Les partis ne comptent pas dans l'onglet.
+    expect(find.text('Enseignants (4)'), findsOneWidget);
+    expect(find.text('Direction et équipe (5)'), findsOneWidget);
+    // Deux dessins differents : jamais deux groupes de personnes voisins.
+    final List<AppIcon> icones = <AppIcon>[
+      for (final OngletPersonnes o in OngletPersonnes.values)
+        PersonnesPage.iconeOnglet(o),
+    ];
+    expect(icones.map((AppIcon i) => i.repos.codePoint).toSet(), hasLength(2));
+    expect(icones, isNot(contains(AppIcons.eleves)));
+    expect(icones, isNot(contains(AppIcons.foyer)));
+    for (final AppIcon i in icones) {
+      expect(
+        find.descendant(
+          of: find.byKey(PersonnesPage.cleOnglets),
+          matching: find.byWidgetPredicate(
+            (Widget w) => w is Icon && (w.icon == i.repos || w.icon == i.actif),
+          ),
+        ),
+        findsWidgets,
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ordinateur : toucher une personne de l\'equipe remplit '
+      'l\'apercu, sans quitter la page ; la personne choisie est dans '
+      'l\'adresse', (WidgetTester tester) async {
+    await _monter(tester, adresse: '/admin/personnes?onglet=equipe');
+    expect(find.text(t.admin.personnesPage.apercuVide), findsOneWidget);
+
+    await tester.tap(find.text('Driss Essai').first);
+    await tester.pumpAndSettle();
+
+    expect(_adresse, contains('element=RA-26-414'));
+    final Finder apercu = find.byKey(PersonnesPage.cleApercu);
+    expect(
+      find.descendant(
+        of: apercu,
+        matching: find.text(t.admin.comptes.colonneRole),
+      ),
+      findsOneWidget,
+    );
+    // Aucune feuille : l'apercu est dans la page.
+    expect(find.byKey(cleApercuCompte), findsNothing);
+  });
+
   testWidgets('ordinateur : recharger sur une adresse qui nomme une personne '
       'rend le meme apercu ; les fleches passent au voisin', (
     WidgetTester tester,
@@ -406,8 +461,10 @@ void main() {
     expect(find.bySemanticsLabel(t.admin.personnesPage.suivante), findsNothing);
   });
 
-  testWidgets('telephone : la ligne d\'un eleve ouvre l\'apercu en feuille, '
-      'celle d\'un enseignant son dossier', (WidgetTester tester) async {
+  testWidgets('telephone : la ligne d\'une personne de l\'equipe ouvre '
+      'l\'apercu en feuille, celle d\'un enseignant son dossier', (
+    WidgetTester tester,
+  ) async {
     await _monter(
       tester,
       adresse: '/admin/personnes?onglet=equipe',
@@ -430,6 +487,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('telephone : le nom de l\'onglet ouvert et son nombre sont '
+      'ecrits en toutes lettres sous les onglets', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      adresse: '/admin/personnes?onglet=equipe',
+      taille: const Size(390, 844),
+    );
+    final Text nom = tester.widget(find.byKey(PersonnesPage.cleNomOnglet));
+    expect(nom.data, 'Direction et équipe (5)');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('ordinateur : pas de nom d\'onglet en double sous les onglets', (
     WidgetTester tester,
   ) async {
@@ -437,7 +506,117 @@ void main() {
     expect(find.byKey(PersonnesPage.cleNomOnglet), findsNothing);
   });
 
+  testWidgets('changer d\'onglet change l\'adresse et oublie la personne '
+      'choisie', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      adresse: '/admin/personnes?onglet=equipe&element=RA-26-411',
+    );
+    await tester.tap(find.text('Enseignants (4)'));
+    await tester.pumpAndSettle();
+    expect(_adresse, '/admin/personnes?onglet=enseignants&vue=candidats');
+    expect(find.text('Farid Essai'), findsWidgets);
+  });
+
   group('filtre unique et recherche (etape c)', () {
+    Future<void> filtrerPar(
+      WidgetTester tester,
+      String type,
+      String valeur,
+    ) async {
+      await tester.tap(find.byKey(BarreFiltresPersonnes.cleFiltrer));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(type).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(valeur).last);
+      await tester.pumpAndSettle();
+    }
+
+    String compteur(WidgetTester tester) => tester
+        .widget<Text>(find.byKey(BarreFiltresPersonnes.cleCompteur))
+        .data!;
+
+    testWidgets('« Filtrer par », le type, la valeur : une puce, le compteur, '
+        'le filtre dans l\'adresse ; la puce se retire', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        adresse: '/admin/personnes?onglet=equipe',
+        comptes: <CompteAdmin>[
+          ..._comptes,
+          _compte(
+            '9',
+            'Zahra',
+            AppRole.accountant,
+            etat: AccountStatus.disabled,
+          ),
+        ],
+      );
+      expect(compteur(tester), '6 sur 6');
+
+      await filtrerPar(tester, 'État', 'État\u00a0: Suspendu');
+
+      expect(_adresse, contains('etat=suspendu'));
+      expect(compteur(tester), '1 sur 6');
+      expect(find.text('Zahra Essai'), findsWidgets);
+      expect(find.text('Amina Essai'), findsNothing);
+      // L'onglet garde le nombre de la liste entiere.
+      expect(find.text('Direction et équipe (6)'), findsOneWidget);
+      // La puce dit le type et la valeur, et se retire.
+      final Finder puce = find.byType(PuceFiltreActif);
+      expect(puce, findsOneWidget);
+      await tester.tap(puce);
+      await tester.pumpAndSettle();
+      expect(_adresse, isNot(contains('etat=')));
+      expect(compteur(tester), '6 sur 6');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('la recherche filtre la liste, vit dans l\'adresse, et « Tout '
+        'effacer » retire filtre et recherche', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        adresse: '/admin/personnes?onglet=equipe&etat=actif',
+      );
+      await tester.enterText(
+        find.byKey(BarreFiltresPersonnes.cleRecherche),
+        'bil',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(_adresse, contains('q=bil'));
+      expect(_adresse, contains('etat=actif'));
+      expect(compteur(tester), '1 sur 5');
+      expect(find.text('Bilal Essai'), findsWidgets);
+      expect(find.text('Amina Essai'), findsNothing);
+      // La saisie n'a pas ete perdue par la relecture.
+      expect(find.text('bil'), findsOneWidget);
+
+      await tester.tap(find.byKey(FiltresActifs.cleToutEffacer));
+      await tester.pumpAndSettle();
+      expect(_adresse, isNot(contains('q=')));
+      expect(_adresse, isNot(contains('etat=')));
+      expect(compteur(tester), '5 sur 5');
+      expect(find.text('bil'), findsNothing);
+    });
+
+    testWidgets(
+      'aucun resultat : une phrase qui dit quoi faire, les onglets et '
+      'la barre restent',
+      (WidgetTester tester) async {
+        await _monter(
+          tester,
+          adresse: '/admin/personnes?onglet=equipe&q=introuvable',
+        );
+        expect(find.text(t.admin.personnesPage.aucunResultat), findsOneWidget);
+        expect(find.byKey(PersonnesPage.cleOnglets), findsOneWidget);
+        expect(find.byKey(BarreFiltresPersonnes.cleFiltrer), findsOneWidget);
+        expect(compteur(tester), '0 sur 5');
+      },
+    );
+
     testWidgets('enseignants actifs : la phase et la recherche sont demandees '
         'au serveur', (WidgetTester tester) async {
       await _monter(
@@ -452,6 +631,42 @@ void main() {
         isTrue,
       );
       expect(find.byType(PuceFiltreActif), findsOneWidget);
+    });
+
+    testWidgets('une valeur inconnue dans l\'adresse ne pose aucun filtre ; '
+        'changer d\'onglet oublie les filtres', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        adresse: '/admin/personnes?onglet=equipe&etat=nimporte&role=admin',
+      );
+      expect(find.byType(PuceFiltreActif), findsOneWidget);
+      await tester.tap(find.text('Enseignants (4)'));
+      await tester.pumpAndSettle();
+      expect(_adresse, isNot(contains('role=')));
+      expect(find.byType(PuceFiltreActif), findsNothing);
+    });
+
+    testWidgets('telephone : la barre tient, le filtre se pose', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        adresse: '/admin/personnes?onglet=equipe',
+        taille: const Size(390, 844),
+        comptes: <CompteAdmin>[
+          ..._comptes,
+          _compte(
+            '9',
+            'Zahra',
+            AppRole.accountant,
+            etat: AccountStatus.disabled,
+          ),
+        ],
+      );
+      await filtrerPar(tester, 'État', 'État\u00a0: Suspendu');
+      expect(_adresse, contains('etat=suspendu'));
+      expect(compteur(tester), '1 sur 6');
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -870,6 +1085,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ReglagePasserAuSuivant), findsNothing);
     });
+  });
+
+  testWidgets('vide : une phrase, pas une liste', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      adresse: '/admin/personnes?onglet=equipe',
+      comptes: <CompteAdmin>[_compte('1', 'Amina', AppRole.teacher)],
+    );
+    expect(find.text(t.admin.comptes.videDirection), findsOneWidget);
   });
 
   testWidgets('echec : une phrase vraie et « Réessayer »', (

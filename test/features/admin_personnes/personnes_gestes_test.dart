@@ -13,6 +13,8 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/features/admin_comptes/apercu_compte.dart';
 import 'package:rewayah_academy/features/admin_personnes/personnes_page.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
@@ -85,18 +87,18 @@ CompteAdmin _compte(
   piece: EtatPiece.aucune,
   contrats: 0,
   aEnseignant: false,
-  enfantsDuFoyer: role == AppRole.associe ? 2 : 0,
+  enfantsDuFoyer: role == AppRole.guardian ? 2 : 0,
   detailsServis: true,
-  tranche: role == AppRole.accountant ? TrancheAge.enfant : null,
+  tranche: role == AppRole.student ? TrancheAge.enfant : null,
   admissionATraiter: demande,
 );
 
 final List<CompteAdmin> _comptes = <CompteAdmin>[
-  _compte('1', 'Amina', AppRole.accountant),
+  _compte('1', 'Amina', AppRole.student),
   _compte(
     '2',
     'Bilal',
-    AppRole.accountant,
+    AppRole.student,
     etat: AccountStatus.provisionalActive,
     accesJusquAu: DateTime.now().subtract(const Duration(days: 2)),
   ),
@@ -191,7 +193,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('familles, ordinateur : l\'apercu offre « Voir la demande » '
+  testWidgets('equipe, ordinateur : l\'apercu offre « Voir la demande » '
       '(le nom en `extra`, jamais dans l\'adresse) ; le geste qui efface '
       'n\'est pas dans l\'apercu', (WidgetTester tester) async {
     await _monter(
@@ -221,5 +223,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(_adresse, contains('onglet=equipe'));
     expect(_adresse, contains('element=RA-26-414'));
+  });
+
+  testWidgets('telephone : la ligne ouvre l\'apercu en feuille, avec le '
+      'geste du compte ; le menu de la ligne reste', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      adresse: '/admin/personnes?onglet=equipe',
+      taille: const Size(390, 844),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(PersonnesPage.cleListe),
+        matching: find.byWidgetPredicate(
+          (Widget w) => w is MenuActions && w.points,
+        ),
+      ),
+      findsNWidgets(2),
+    );
+    await tester.tap(find.text('Driss Essai').first);
+    await tester.pumpAndSettle();
+    expect(find.byKey(cleApercuCompte), findsOneWidget);
+    expect(find.byKey(cleGesteApercuCompte(0)), findsOneWidget);
+    await tester.tap(find.byKey(cleGesteApercuCompte(0)));
+    await tester.pumpAndSettle();
+    expect(find.text('demandes'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

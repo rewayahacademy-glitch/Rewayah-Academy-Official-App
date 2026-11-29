@@ -3,6 +3,8 @@
 // selection et lot, tri. Comptes : selection groupee (suppression de plusieurs
 // comptes), tri, « Ouvrir le dossier », « Verifier la ville ».
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -151,17 +153,17 @@ CompteAdmin _compte(String id, String prenom, AppRole role) => CompteAdmin(
   piece: EtatPiece.aucune,
   contrats: 0,
   aEnseignant: false,
-  enfantsDuFoyer: role == AppRole.associe ? 2 : 0,
+  enfantsDuFoyer: role == AppRole.guardian ? 2 : 0,
   detailsServis: true,
-  tranche: role == AppRole.accountant ? TrancheAge.enfant : null,
+  tranche: role == AppRole.student ? TrancheAge.enfant : null,
 );
 
 final List<CompteAdmin> _comptes = <CompteAdmin>[
-  _compte('1', 'Amina', AppRole.accountant),
-  _compte('2', 'Bilal', AppRole.accountant),
-  _compte('3', 'Chaima', AppRole.accountant),
-  _compte('4', 'Driss', AppRole.associe),
-  _compte('7', 'Zina', AppRole.associe),
+  _compte('1', 'Amina', AppRole.student),
+  _compte('2', 'Bilal', AppRole.student),
+  _compte('3', 'Chaima', AppRole.student),
+  _compte('4', 'Driss', AppRole.guardian),
+  _compte('7', 'Zina', AppRole.guardian),
   _compte('5', 'Esma', AppRole.admin),
   _compte('6', 'Karim', AppRole.teacher),
 ];
@@ -212,6 +214,7 @@ late FauxCandidaturesDirection _port;
 late _Retraits _retraits;
 late _Lieux _lieux;
 final List<String> _dossiers = <String>[];
+bool _empiler = false;
 
 Future<void> _monter(
   WidgetTester tester, {
@@ -225,6 +228,7 @@ Future<void> _monter(
   tester.view.physicalSize = taille;
   addTearDown(tester.view.reset);
   _dossiers.clear();
+  _empiler = false;
   _trisEnseignants.clear();
   _retraits = _Retraits();
   _lieux = _Lieux();
@@ -243,7 +247,10 @@ Future<void> _monter(
             _routeur = GoRouter.of(contexte);
             return PersonnesPage(
               requete: e.uri.queryParameters,
-              ouvrirDossier: (String chemin, String _) => _dossiers.add(chemin),
+              ouvrirDossier: (String chemin, String _) {
+                _dossiers.add(chemin);
+                if (_empiler) unawaited(_routeur.push<Object?>(chemin));
+              },
             );
           },
           routes: <RouteBase>[
@@ -670,6 +677,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('un dossier dont le compte est un compte de famille : aucun '
+        'geste de suppression ; l\'apercu dit ou il se supprime', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        adresse:
+            '/admin/personnes?onglet=enseignants&vue=accueil'
+            '&element=CAND-00009',
+      );
+      expect(find.byKey(PersonnesPage.cleCompteFamille), findsOneWidget);
+      expect(find.text(t.admin.personnesPage.compteFamille), findsOneWidget);
+      await tester.tap(find.byKey(PersonnesPage.cleMenuLigne('CAND-00009')));
+      await tester.pumpAndSettle();
+      expect(find.text(t.admin.comptes.retrait.actionLigne), findsNothing);
+      expect(_retraits.envois, isEmpty);
+    });
+
     testWidgets('un dossier sans compte connu : ni geste de suppression, ni '
         'phrase', (WidgetTester tester) async {
       await _monter(
@@ -686,6 +711,28 @@ void main() {
   });
 
   group('comptes', () {
+    testWidgets('150 comptes d\'equipe : la liste se lit par pages de '
+        'cinquante ; la page 2 porte la suite, sans case a cocher', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        adresse: '/admin/personnes?onglet=equipe',
+        comptes: <CompteAdmin>[
+          for (int i = 100; i < 250; i++)
+            _compte('$i', 'Membre$i', AppRole.associe),
+        ],
+      );
+      expect(find.text('Membre100 Essai'), findsOneWidget);
+      expect(find.text('Membre150 Essai'), findsNothing);
+      expect(find.byType(CaseACocher), findsNothing);
+      _routeur.go('/admin/personnes?onglet=equipe&page=2');
+      await tester.pumpAndSettle();
+      expect(find.text('Membre100 Essai'), findsNothing);
+      expect(find.text('Membre150 Essai'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('equipe : un compte de la direction n\'a pas de case', (
       WidgetTester tester,
     ) async {
@@ -693,11 +740,18 @@ void main() {
       expect(find.byType(CaseACocher), findsNothing);
     });
 
-    testWidgets('familles : « Trier par » suit le cycle de Comptes '
+    testWidgets('equipe : « Trier par » suit le cycle de Comptes '
         '(croissant, inverse, plus de tri), dans l\'adresse et dans la liste', (
       WidgetTester tester,
     ) async {
-      await _monter(tester, adresse: '/admin/personnes?onglet=equipe');
+      await _monter(
+        tester,
+        adresse: '/admin/personnes?onglet=equipe',
+        comptes: <CompteAdmin>[
+          _compte('4', 'Driss', AppRole.associe),
+          _compte('7', 'Zina', AppRole.associe),
+        ],
+      );
       double y(String nom) => tester.getTopLeft(find.text(nom).first).dy;
       Future<void> trier() async {
         await tester.tap(find.byKey(PersonnesPage.cleTri));
@@ -725,6 +779,30 @@ void main() {
       );
       await trier();
       expect(_adresse, isNot(contains('tri=')));
+    });
+
+    testWidgets('enseignants : le dossier d\'un parent qui a postule s\'ouvre '
+        'depuis l\'apercu ; fermer ramene a Personnes, meme personne', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        adresse:
+            '/admin/personnes?onglet=enseignants&vue=accueil'
+            '&element=CAND-00009',
+      );
+      _empiler = true;
+      await tester.tap(find.byKey(PersonnesPage.cleMenuLigne('CAND-00009')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(t.admin.candidatures.liste.ouvrirDossier).last,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('dossier CAND-00009'), findsOneWidget);
+      _routeur.pop();
+      await tester.pumpAndSettle();
+      expect(_adresse, contains('onglet=enseignants'));
+      expect(_adresse, contains('element=CAND-00009'));
     });
   });
 }
