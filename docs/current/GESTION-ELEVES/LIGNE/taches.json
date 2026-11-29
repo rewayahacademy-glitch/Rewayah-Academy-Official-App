@@ -183,10 +183,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
       "pr": 730,
-      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions)"
+      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages)."
     },
     {
       "id": "V1-REVUE-FABLE-COMPTES",
@@ -258,10 +258,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
       "pr": 738,
-      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration. | CI tête 368b877822 : 23 échecs réels (parcours_ad10_test, file_dossiers_test) : tests et parcours des dossiers passent par « Personnes » retiré de la barre ; reprise demandée (parcours gardé entier sous le nouveau nom, assertions inchangées)."
+      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration. | CI tête 368b877822 : 23 échecs réels (parcours_ad10_test, file_dossiers_test) : tests et parcours des dossiers passent par « Personnes » retiré de la barre ; reprise demandée (parcours gardé entier sous le nouveau nom, assertions inchangées). | FUSIONNÉE (#738, cb3f96c306) après CI verte : barre par capacités, page Inscriptions, socle Dart dans main ; déploiement Vercel par main. Les gestes de placement (PLACEMENT) et classes_conseillees (MOTEURS) ne sont pas installés : « accepter et placer » et les classes conseillées ne marchent pas encore en production."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES",
@@ -540,9 +540,9 @@
     {
       "id": "V1-S-CONTACT-FAMILLE",
       "titre": "contacter_famille : e-mail à une famille hors demande (C9)",
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "pr": 741,
-      "preuve": "7 contrôles verts sur Postgres nu ; migration 20261210131000 ; capacité messages.ecrire_familles ; agent jamais."
+      "preuve": "7 contrôles verts sur Postgres nu ; migration 20261210131000 ; capacité messages.ecrire_familles ; agent jamais. | FUSIONNÉE (#741, 2cc5ee95f1) ; installation en cours."
     },
     {
       "id": "V1-S-NOTES-INTERNES",
