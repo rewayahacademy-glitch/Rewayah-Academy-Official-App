@@ -747,6 +747,19 @@
       "branche": "claude/student-management-redesign-c8uhaq-double-verrous",
       "pr": null,
       "preuve": "Relecture du 29/11 : interblocage avec le webhook Stripe et avec fac_emettre_facture (transaction victime annulée, aucune donnée faussée). Migration prévue 20261210198200."
+    },
+    {
+      "id": "V1-ELEVES-PAR-FAMILLE",
+      "vague": 1,
+      "lot": "ELEVES-PAR-FAMILLE",
+      "titre": "Élèves, vue « Par famille » : une carte par famille (l'en-tête ouvre la famille, une ligne par élève ouvre le dossier), plus de « Voir la famille » ni de pli, pluriel juste, « Sans classe » une seule fois, grille sur ordinateur",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-eleves-par-famille",
+      "pr": null,
+      "preuve": "Directeur 29/11 (capture) : « pourquoi 3 liens […] on dirait un document PDF […] les cartes une par famille, c'est ça ? »"
     }
   ]
 }
