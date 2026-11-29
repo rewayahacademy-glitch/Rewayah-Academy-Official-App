@@ -152,10 +152,10 @@
         "V0-ARCH-MOTEURS",
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
       "pr": 737,
-      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue). | M4 bis appliqué (16e7c5d16d) : classe vide non réglée = possible avec réserve ; 44/44 ; parité : 4 divergences connues jusqu'à M4 bis de PLACEMENT."
+      "preuve": "Fusionnée 9204438efa (CI verte). Installées le 29/11 : ge_moteurs_reglages 20261129051809, noyau 051922, classes 052035, enseignants 052201, semblables 052306, regroupements 052414. 50 fonctions, md5 50/50 égaux au fichier ; 4 publiques STABLE, authenticated seul ; 30 réglages moteur.* (118 → 148), déclencheur INSERT/UPDATE sans DELETE, 4 index, 4 gestes au catalogue. Parité moteur/porte : 0 divergence sur 153 paires (rejeu). Limite : classes_conseillees 410 ms pour 500 classes (23 en production). Reste : preuve du directeur."
     },
     {
       "id": "V1-S-EQUIPE",
@@ -303,10 +303,10 @@
       "depend_de": [
         "V1-SOCLE"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-e-dossier-eleve",
       "pr": 742,
-      "preuve": "Dossier : en-tête, placement conseillé (3 bandes), K1-K5 avec aperçu, journal, e-mail ; 31 tests ; captures ge-dossier-eleve. Reprise : apercu_correction aligné sur #731, e-mail via contacter_famille, notes internes (#743), ports de #738 après fusion."
+      "preuve": "Fusionnée 3d59aa519d (CI verte). Ligne d'un élève → dossier pleine page (fin de la feuille d'aperçu pour les élèves) ; suppression depuis l'en-tête du dossier ; 12 codes de refus de placement avec phrase d'action. Aucune migration."
     },
     {
       "id": "V1-E-EQUIPE",
