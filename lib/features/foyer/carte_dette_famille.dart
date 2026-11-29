@@ -30,6 +30,8 @@ import 'ligne_membre.dart' show dateEcheance;
 String libelleMotifDette(MotifDetteFamille motif) => switch (motif) {
   MotifDetteFamille.fraisContestationPerdue =>
     t.foyer.dette.motifs.fraisContestation,
+  MotifDetteFamille.paiementRembourse =>
+    t.foyer.dette.motifs.paiementRembourse,
   MotifDetteFamille.autre => t.foyer.dette.motifs.autre,
 };
 

@@ -38,6 +38,21 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- GE-COMPTES (29/11/2026, V1-S-COMPTES) : les sept gestes de correction de compte. Qui peut appeler : la
+    -- personne qui a la capacite comptes.corriger (private.exiger_capacite, via private.ge_ouvrir : compte valide,
+    -- rôle admin, associe, teacher ou accountant, jamais un tuteur ni un eleve), cle d'idempotence obligatoire, motif
+    -- de 3 a 500 signes. Ce qu'elles ecrivent : le profil (role, foyer, nom, genre), student_profiles (retrait par
+    -- deleted_at, type, annee), les classes quittees, les pauses et factures a venir annulees (statut, jamais
+    -- supprimees), un depart, la ligne retiree de la demande, private.corrections_comptes, private.ge_journal,
+    -- audit_logs et des notifications. Ce qu'elles n'ecrivent jamais : le matricule, une suppression, la paie.
+    -- Relue par l'agent du lot le 29/11/2026.
+    'changer_eleve_en_tuteur(uuid,text,uuid)',
+    'retirer_profil_eleve(uuid,text,uuid)',
+    'retablir_profil_eleve(uuid,text,uuid)',
+    'corriger_identite(uuid,text,text,text,integer,text,uuid)',
+    'ajouter_enfant_famille(uuid,text,text,text,integer,text,text,uuid)',
+    'rattacher_enfant_famille(uuid,uuid,text,uuid)',
+    'changer_type_eleve(uuid,text,integer,text,text,uuid)',
     'abandonner_reprise_tresorerie(bigint,text)',
     'accepter_demande_presentation(uuid)',
     -- FAC-E-01 (18/10) : la direction accorde et retire les bourses, note les parrainages.
@@ -740,7 +755,19 @@ declare
     -- REF-SUIVI (22/11/2026) : note une seule fois, pour auth.uid() seulement,
     -- l'organisation qui a envoye la famille (private.sources_inscription) ;
     -- premiere pose gagnante, n'ecrit rien d'autre.
-    'noter_source_inscription(text)'
+    'noter_source_inscription(text)',
+    -- GE V1-S-EQUIPE (29/11/2026) : gestes d'equipe, tous DEFINER, search_path vide, garde de capacite
+    -- (private.ge_ouvrir -> exiger_capacite : equipe.inviter, equipe.capacites, equipe.prendre_dossier /
+    -- equipe.attribuer_dossiers, equipe.notifications), reponse uniforme, cle d'idempotence, motif.
+    -- Ecrivent : private.capacites_accordees, private.invitations_capacites, private.foyer_responsables,
+    -- private.notif_routage, le journal private.ge_idempotence / ge_journal, audit_logs, des notifications.
+    -- inviter_collaborateur appelle inviter_associe (deja listee). Relue par l'agent du lot le 29/11/2026.
+    'inviter_collaborateur(text,text,text[],text,uuid)',
+    'donner_capacite(uuid,text,text,uuid)',
+    'retirer_capacite(uuid,text,text,uuid)',
+    'regler_capacites(uuid,text[],text[],text,uuid)',
+    'attribuer_dossier(uuid,uuid,text,uuid)',
+    'regler_routage_notification(text,text,boolean,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
