@@ -11,6 +11,9 @@ enum MotifDetteFamille {
   /// Les frais d'une contestation bancaire perdue.
   fraisContestationPerdue('frais_contestation_perdue'),
 
+  /// La part d'un paiement remboursee ou contestee (PAIEMENT-SUITE).
+  paiementRembourse('paiement_rembourse'),
+
   /// Un motif que cette version ne connait pas : dit sans code technique.
   autre('');
 

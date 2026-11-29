@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -101,6 +102,8 @@ class AdminShell extends StatelessWidget {
     this.sousLiens = const <AdminDomaine, List<SousLien>>{},
     this.cheminCourant,
     this.conversationOuverte = false,
+    this.compteursSousLiens = const <String, int>{},
+    this.compteursDomaines = const <AdminDomaine, int>{},
   }) : assert(
          domaines.length <= maxDomaines,
          'La sidebar admin ne contient jamais plus de $maxDomaines domaines '
@@ -182,14 +185,24 @@ class AdminShell extends StatelessWidget {
   /// L'adresse de la page ouverte, pour allumer son sous-lien.
   final String? cheminCourant;
 
+  /// GESTION-ELEVES (CONTRAT-V1 §4.5) : le nombre « a faire » de chaque
+  /// sous-lien, par son adresse. Un nombre nul ou absent ne s'affiche pas.
+  final Map<String, int> compteursSousLiens;
+
+  /// Le nombre « a faire » de chaque domaine (la somme de ses sous-liens
+  /// utiles). Un nombre nul ou absent ne s'affiche pas.
+  final Map<AdminDomaine, int> compteursDomaines;
+
   /// MESSAGERIE-PLEIN-ECRAN : une conversation est ouverte ; au telephone
   /// (moins de 600), la coquille rend la page seule, la conversation porte sa
   /// propre barre.
   final bool conversationOuverte;
 
-  /// Le nombre maximal de domaines. **Huit, pas quatre** : la regle du gel
-  /// d'architecture, distincte de `NavShell.maxDestinations`.
-  static const int maxDomaines = 8;
+  /// Le nombre maximal de domaines. **Onze** depuis la decision du directeur
+  /// du 28/11/2026 : dix domaines (Inscriptions, Eleves et familles, Classes
+  /// et Equipe remplacent Personnes) et Direction, reserve ; distinct de
+  /// `NavShell.maxDestinations`.
+  static const int maxDomaines = 11;
 
   /// Cles stables pour verifier les trois presentations adaptatives.
   static const Key tiroirKey = ValueKey<String>('admin-shell-tiroir');
@@ -393,7 +406,10 @@ class AdminShell extends StatelessWidget {
       );
     }
 
-    return NavigationDeCoquille(
+    return CompteursBarre(
+      sousLiens: compteursSousLiens,
+      domaines: compteursDomaines,
+      child: NavigationDeCoquille(
       child: Scaffold(
         // Telephone : le tiroir du bouton Menu. Tablette (600 a 1199) : le
         // panneau entier, ouvert par le bouton du rail, PAR-DESSUS la page
@@ -521,6 +537,68 @@ class AdminShell extends StatelessWidget {
             ],
           ),
         },
+      ),
+      ),
+    );
+  }
+}
+
+/// GESTION-ELEVES : les nombres « a faire » de la barre, lus par ses entrees
+/// sans passer par chaque constructeur (le tiroir, le rail et le panneau).
+class CompteursBarre extends InheritedWidget {
+  /// Cree la porte des compteurs.
+  const CompteursBarre({
+    required this.sousLiens,
+    required this.domaines,
+    required super.child,
+    super.key,
+  });
+
+  /// Le nombre de chaque sous-lien, par adresse.
+  final Map<String, int> sousLiens;
+
+  /// Le nombre de chaque domaine.
+  final Map<AdminDomaine, int> domaines;
+
+  /// Les compteurs en vigueur, ou aucun.
+  static CompteursBarre? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CompteursBarre>();
+
+  @override
+  bool updateShouldNotify(CompteursBarre ancien) =>
+      !mapEquals(sousLiens, ancien.sousLiens) ||
+      !mapEquals(domaines, ancien.domaines);
+}
+
+/// Le nombre d'une entree de la barre : un petit nombre a l'encre d'accent sur
+/// fond doux, jamais « 0 ».
+class _NombreBarre extends StatelessWidget {
+  const _NombreBarre({required this.nombre});
+
+  final int nombre;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextStyle base =
+        Theme.of(context).textTheme.labelSmall ?? const TextStyle();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.washAccent.background,
+        borderRadius: AppRadius.arrondiFull,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
+        ),
+        child: Text(
+          nombre > 99 ? '99+' : '$nombre',
+          style: AppTypography.graisse(
+            palette.inkAccent.applyTo(base),
+            FontWeight.w600,
+          ),
+        ),
       ),
     );
   }
@@ -671,15 +749,49 @@ Widget _libelleEntree(
   AppPalette palette,
   AdminDomaine domaine, {
   int lignes = 1,
-}) => Text(
-  domaine.libelle,
-  overflow: TextOverflow.ellipsis,
-  maxLines: lignes,
-  softWrap: lignes > 1,
-  style: domaine.actif
-      ? null
-      : TextStyle(color: palette.inkFaint.asBorderSide().color),
-);
+}) => _LibelleEntree(palette: palette, domaine: domaine, lignes: lignes);
+
+/// Le libelle d'un domaine, suivi de son nombre « a faire » quand il y en a.
+class _LibelleEntree extends StatelessWidget {
+  const _LibelleEntree({
+    required this.palette,
+    required this.domaine,
+    required this.lignes,
+  });
+
+  final AppPalette palette;
+  final AdminDomaine domaine;
+  final int lignes;
+
+  @override
+  Widget build(BuildContext context) {
+    // Texte agrandi (au-dela de 130 %) : le libelle garde toute la largeur
+    // (jamais coupe, WCAG 1.4.4) ; les nombres restent dans les pages du
+    // domaine ouvert.
+    final bool agrandi = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final int nombre = agrandi
+        ? 0
+        : CompteursBarre.of(context)?.domaines[domaine] ?? 0;
+    final Widget texte = Text(
+      domaine.libelle,
+      overflow: agrandi ? TextOverflow.clip : TextOverflow.ellipsis,
+      // Texte agrandi : autant de lignes qu'il faut, jamais un mot coupe.
+      maxLines: agrandi && lignes > 1 ? null : lignes,
+      softWrap: lignes > 1,
+      style: domaine.actif
+          ? null
+          : TextStyle(color: palette.inkFaint.asBorderSide().color),
+    );
+    if (nombre <= 0) return texte;
+    return Row(
+      children: <Widget>[
+        Flexible(child: texte),
+        Ecart.hSm,
+        _NombreBarre(nombre: nombre),
+      ],
+    );
+  }
+}
 
 Widget _iconeEntree(
   AppPalette palette,
@@ -697,8 +809,19 @@ Widget _iconeEntree(
 
 /// L'info-bulle du rail : le libelle complet, au survol ou a l'appui long.
 /// Hors semantique : le libelle de la destination l'annonce deja.
-Widget _infoBulle(AdminDomaine domaine, Widget icone) =>
-    Tooltip(message: domaine.libelle, excludeFromSemantics: true, child: icone);
+///
+/// [aDesPages] : l'appui long ouvre les pages du domaine en menu
+/// (GESTION-ELEVES) ; l'info-bulle ne se montre alors qu'au survol.
+Widget _infoBulle(
+  AdminDomaine domaine,
+  Widget icone, {
+  bool aDesPages = false,
+}) => Tooltip(
+  message: domaine.libelle,
+  excludeFromSemantics: true,
+  triggerMode: aDesPages ? TooltipTriggerMode.manual : null,
+  child: icone,
+);
 
 /// La tete du tiroir et de la barre laterale : le logo horizontal (LOGO-APP,
 /// README du logo : en-tete de navigation large), au debut de ligne, seul
@@ -1032,11 +1155,17 @@ class _Rail extends StatelessWidget {
           survolee: etat.survole || etat.presse,
           palette: palette,
         ),
+        aDesPages: domaine.actif && pages.isNotEmpty,
       );
       if (domaine.actif && pages.isNotEmpty) {
         final SousLien? courant = sousLienCourant(pages, cheminCourant);
         entrees.add(
           MenuActions(
+            // GESTION-ELEVES (directeur, 28/11/2026) : toucher un domaine
+            // ouvre toujours sa page, barre reduite comprise ; ses pages
+            // s'ouvrent en menu a l'appui long, ou dans le panneau du bouton
+            // du rail.
+            auToucher: () => onChoisir(i),
             libelle: t.nav.admin.sousLiens.pagesDe(domaine: domaine.libelle),
             actions: <EntreeAction>[
               for (final SousLien page in pages)
@@ -1153,10 +1282,14 @@ class _PastilleRail extends StatelessWidget {
         : selectionnee
         ? palette.inkAccent
         : palette.inkMuted;
+    final int nombre = CompteursBarre.of(context)?.domaines[domaine] ?? 0;
     return SizedBox(
       width: AppGabarit.largeurRail,
       height: math.max(cible, AppSpacing.titreEcran + AppSpacing.sm),
-      child: Center(
+      child: Stack(
+        alignment: AlignmentDirectional.center,
+        children: <Widget>[
+          Center(
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: fond,
@@ -1175,6 +1308,14 @@ class _PastilleRail extends StatelessWidget {
             ),
           ),
         ),
+          ),
+          if (nombre > 0)
+            PositionedDirectional(
+              top: 0,
+              end: AppSpacing.xs,
+              child: ExcludeSemantics(child: _NombreBarre(nombre: nombre)),
+            ),
+        ],
       ),
     );
   }
@@ -1342,14 +1483,21 @@ class _SousLiens extends StatelessWidget {
                             child: ExcludeSemantics(
                               // Jamais coupe (WCAG 1.4.4) : a 200 %, il passe
                               // a la ligne et la rangee grandit.
-                              child: Text(
-                                lien.libelle,
-                                style: choisi
-                                    ? AppTypography.graisse(
-                                        palette.inkAccent.applyTo(base),
-                                        FontWeight.w600,
-                                      )
-                                    : palette.inkStrong.applyTo(base),
+                              child: _LigneSousLien(
+                                texte: Text(
+                                  lien.libelle,
+                                  style: choisi
+                                      ? AppTypography.graisse(
+                                          palette.inkAccent.applyTo(base),
+                                          FontWeight.w600,
+                                        )
+                                      : palette.inkStrong.applyTo(base),
+                                ),
+                                nombre:
+                                    CompteursBarre.of(
+                                      context,
+                                    )?.sousLiens[lien.chemin] ??
+                                    0,
                               ),
                             ),
                           ),
@@ -1362,6 +1510,28 @@ class _SousLiens extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Le libelle d'un sous-lien et, a sa fin, son nombre « a faire ».
+class _LigneSousLien extends StatelessWidget {
+  const _LigneSousLien({required this.texte, required this.nombre});
+
+  final Widget texte;
+  final int nombre;
+
+  @override
+  Widget build(BuildContext context) {
+    if (nombre <= 0 || MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return texte;
+    }
+    return Row(
+      children: <Widget>[
+        Expanded(child: texte),
+        Ecart.hSm,
+        _NombreBarre(nombre: nombre),
+      ],
     );
   }
 }

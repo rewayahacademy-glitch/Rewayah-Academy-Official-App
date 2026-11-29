@@ -296,8 +296,10 @@ void _sousLiensTests() {
     semantique.dispose();
   });
 
-  testWidgets('rail replie : un domaine qui a des pages ouvre leur menu, la '
-      'page choisie y mene', (WidgetTester tester) async {
+  testWidgets('rail replie : toucher un domaine ouvre sa page, ses pages '
+      's ouvrent en menu a l appui long (directeur, 28/11/2026)', (
+    WidgetTester tester,
+  ) async {
     final ({ProviderContainer conteneur, List<String> journal}) m =
         await _monter(
           tester,
@@ -309,6 +311,7 @@ void _sousLiensTests() {
     await tester.pump();
     final Finder rail = find.byKey(AdminShell.railKey);
     expect(rail, findsOneWidget);
+    // Le toucher d'un domaine qui a des pages ouvre sa page, jamais un menu.
     await tester.tap(
       find.descendant(
         of: rail,
@@ -316,10 +319,18 @@ void _sousLiensTests() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(m.journal, isEmpty, reason: 'le menu s ouvre, rien ne navigue');
+    expect(m.journal, <String>[AdminDomaine.pedagogie.chemin!]);
+    // L'appui long ouvre ses pages en menu ; la page choisie y mene.
+    await tester.longPress(
+      find.descendant(
+        of: rail,
+        matching: find.byTooltip(AdminDomaine.pedagogie.libelle),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text(t.admin.evaluations.titre).last);
     await tester.pumpAndSettle();
-    expect(m.journal, <String>[Routes.adminPedagogieEvaluations]);
+    expect(m.journal.last, Routes.adminPedagogieEvaluations);
     // Un domaine sans pages (l'Accueil) y mene directement.
     await tester.tap(
       find.descendant(
