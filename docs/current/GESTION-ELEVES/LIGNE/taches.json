@@ -106,10 +106,10 @@
         "V0-ARCH-CONTRAT",
         "V0-DIAG-COMPTES"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
       "pr": 731,
-      "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement"
+      "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement | FUSIONNÉE (#731, 1baf8635f2) ; installation en cours après rejeu du script de concurrence."
     },
     {
       "id": "V1-S-PERSONNES",
@@ -168,10 +168,10 @@
         "V0-ARCH-CONTRAT",
         "V0-DIAG-EQUIPE"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
       "pr": 732,
-      "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000 ; liste blanche AF-LB complétée (6 gestes)"
+      "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000 ; liste blanche AF-LB complétée (6 gestes) | FUSIONNÉE (#732, c871e96d86) et INSTALLÉE le 29/11 (20261129021056, 021131, 021202) ; postflights OK ; super administrateur garde tout (a_capacite vrai pour admin) ; 11 gestes au catalogue ; aucune donnée de personne modifiée ; Deploy 694 OK. Limites : inviter_collaborateur réservé à l'admin (inviter_associe) ; attribuer_dossier exige aussi equipe.prendre_dossier."
     },
     {
       "id": "V1-S-ANTIFUITE",
