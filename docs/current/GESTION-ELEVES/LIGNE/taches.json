@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T18:50Z",
+  "mis_a_jour": "2026-11-29",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -786,10 +786,10 @@
       "depend_de": [
         "V1-DOUBLE-VERROUS"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-gestes-suite",
       "pr": 762,
-      "preuve": "Production 29/11 : refus historique_a_fusionner (bourses=1) pour la famille A, bourse identique sur le profil gardé ; K2 fait à 17 h 30 UTC puis écran « Cette fiche est introuvable ». Migration prévue 20261210198400."
+      "preuve": "Production 29/11 : refus historique_a_fusionner (bourses=1) pour la famille A, bourse identique sur le profil gardé ; K2 fait à 17 h 30 UTC puis écran « Cette fiche est introuvable ». Migration prévue 20261210198400. Fusionnée le 29/11 (f4d085e057) ; migration 20261210198400 installée en production le 29/11 (version 20261129184407) : md5 vérifiés (ge_double_historique 15aeba54, ge_double_verif 4d9aef97, ge_double_effets 3cdf5914, retirer_profil_double a8e036b2, retablir_profil_double e4871a8e, ge_double_bourse_equivalente 5b07ed89 ; apercu_correction inchangée 249bfd8c) ; données inchangées (3 bourses actives, 9 corrections). Reste : le directeur refait « Profil en double » sur la famille A."
     },
     {
       "id": "V1-RECHERCHE-LISTES",
@@ -831,8 +831,8 @@
       ],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-cl-s1",
-      "pr": null,
-      "preuve": "Production 29/11 : 448 comptes éligibles pour 4 candidatures confirmées ; moteur et porte lisent deux photos différentes. Migration prévue 20261210198500."
+      "pr": 763,
+      "preuve": "Production 29/11 : 448 comptes éligibles pour 4 candidatures confirmées ; moteur et porte lisent deux photos différentes. Migration prévue 20261210198500. PR #763. Relecture du 29/11 : AR2 et AR3 justes ; photo BLOQUANTE : la vraie photo d'un enfant est student_profiles.avatar_storage_key (poser_photo_eleve, photo_source) ; la porte, ge_signaux et la vitrine lisent profiles.photo_storage_key, jamais écrit pour un mineur. Production : réglage photo_enfant_obligatoire = true, 12 mineurs, 2 photos réelles, 0 dans profiles : la porte refuse aujourd'hui tout mineur. Correction relancée dans la même PR : une seule source pour la porte, les signaux, la vitrine et le moteur ; remplaçant non recruté refusé (mineur)."
     }
   ]
 }
