@@ -83,6 +83,13 @@ passée nommément, et une règle archivée qui contredit `docs/current/` est ca
 
 ## Invariants (détail dans `00`)
 
+- **Une refonte modifie la page elle-même, jamais une page de plus (directeur, 29/11/2026 : « pourquoi vous créez une
+  surcouche ? […] presque tous les écrans de l'administration ont des surcouches »).** Un lot qui change un écran existant
+  modifie son fichier sur place, même pour une petite partie. S'il doit vraiment le remplacer, il supprime l'ancien
+  fichier et redirige son adresse **dans la même PR**, avec la liste des fichiers supprimés ; aucun lien provisoire vers une
+  ancienne page, aucun « ménage plus tard ». Les tests qui visaient l'ancien écran sont mis à jour (la navigation, jamais ce
+  qu'ils vérifient). Accord général du directeur pour supprimer tout écran ainsi remplacé. Inventaire des surcouches
+  restantes : `docs/current/GESTION-ELEVES/LIGNE/rapports/V1-INVENTAIRE-SURCOUCHES.md`.
 - La demande explicite la plus récente du directeur prévaut ; ensuite `docs/current/`.
 - Autorisation côté serveur : RLS sur toutes les tables, capacités et jetons LiveKit
   délivrés par le serveur. Aucun secret ni calcul financier de référence côté Flutter.
@@ -155,7 +162,7 @@ que si le directeur la demande. Détail historique : `docs/orchestration/LECONS-
   restent non branchés `session_persistante`, `portee_outils_salle`, une partie de
   `tc_etat_partage`, `tc_flux_academique`, `tc_dock` (voir l'inventaire). Ne pas les
   dupliquer ; un module en double d'un module branché ne se supprime qu'avec l'accord du
-  directeur.
+  directeur (accord général du 29/11/2026 pour tout écran remplacé par un lot : voir les invariants).
 - Une seule salle : `/salle` (`features/salle`, atteinte par les quatre rôles). L'ancienne
   `/tc/classe` (`features/tc_classe_live`) est supprimée depuis le 17/10/2026
   (`DECISION-ENTREE-2026-10-17.md`) ; sa fiche pédagogique de séance vit dans
