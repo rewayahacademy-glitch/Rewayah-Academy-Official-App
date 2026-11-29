@@ -14,7 +14,8 @@
 --  J. l'en-tete de totaux (dont le compteur "aucun entretien planifie") et ce que la planification existante recoit.
 --  K. la mesure : 400 candidats, 50 eleves sans classe (un appel par page).
 --  O. le nombre de personnes debloquees ; P. un recrute au plafond de classes ne couvre plus ;
---  Q. la porte d'un porteur de mission (lire ET planifier_entretien).
+--  Q. la porte d'un porteur de mission (lire ET planifier_entretien) ;
+--  R. le reglage du plafond ecrit en texte, et les noms egaux a ceux de private.cand_ligne_json.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Doit TOMBER sans la migration 20261210198600.
 \set ON_ERROR_STOP on
 \ir _moteurs_fixtures.sql
@@ -96,6 +97,15 @@ EXCEPTION WHEN OTHERS THEN
   RETURN SQLSTATE = p_etat;
 END $$;
 
+
+-- Les noms rendus sont ceux de private.cand_ligne_json (la liste des candidatures) : si la regle change, ce test tombe.
+CREATE FUNCTION pg_temp.noms_ok(p_res jsonb) RETURNS boolean LANGUAGE sql AS $$
+  SELECT coalesce(pg_catalog.bool_and(
+           (x -> 'candidat' -> 'nomComplet') IS NOT DISTINCT FROM (private.cand_ligne_json(k) -> 'nomComplet')
+           AND (x -> 'candidat' -> 'nomLatin') IS NOT DISTINCT FROM (private.cand_ligne_json(k) -> 'nomLatin')), true)
+    FROM pg_catalog.jsonb_array_elements(p_res -> 'lignes') x
+    JOIN public.candidatures k ON k.id = (x -> 'candidat' ->> 'id')::uuid $$;
+
 -- ===== A. L'ordre
 BEGIN;
 DO $a$
@@ -156,6 +166,7 @@ BEGIN
   -- Un segment est rendu en codes, pas en phrases.
   PERFORM pg_temp.verifier(pg_temp.ligne_de(v_res, f1) -> 'principal' ->> 'segment' = 'filles:enfant_10_13:francais'
     AND (pg_temp.ligne_de(v_res, f1) -> 'principal' ->> 'enAttente')::integer = 2, 'A6 : segment ' || (pg_temp.ligne_de(v_res, f1) -> 'principal')::text);
+  PERFORM pg_temp.verifier(pg_temp.noms_ok(v_res), 'A8 : les noms different de private.cand_ligne_json');
   -- Le determinisme : deux appels, meme reponse.
   PERFORM pg_temp.verifier(public.entretiens_a_faire(50) = v_res, 'A7 : deux appels differents');
   RAISE NOTICE 'A (ordre) : ok';
@@ -362,6 +373,7 @@ BEGIN
   END LOOP;
   PERFORM pg_temp.verifier(v_pages = 3 AND cardinality(v_tous) = 12 AND (SELECT count(DISTINCT x) FROM unnest(v_tous) x) = 12,
     'H4 : trois pages, douze lignes distinctes ; pages ' || v_pages || ' lignes ' || cardinality(v_tous));
+  PERFORM pg_temp.verifier(pg_temp.noms_ok(public.entretiens_a_faire(50)), 'H5b : les noms different de private.cand_ligne_json');
   PERFORM pg_temp.verifier(v_tous = pg_temp.ids(public.entretiens_a_faire(50)), 'H5 : l''ordre par pages est l''ordre complet');
   -- Meme anciennete decroissante : la plus ancienne en premier (d).
   PERFORM pg_temp.verifier(v_tous[1] = v_ids[12] AND v_tous[12] = v_ids[1], 'H6 : la plus ancienne en tete');
@@ -458,6 +470,7 @@ BEGIN
   v_nb := (v_res -> 'totaux' ->> 'prets')::integer;
   RAISE NOTICE 'K : % candidats prets, % utiles, 1re page de 10 en % ms', v_nb, v_res -> 'totaux' ->> 'candidatsUtiles', round(v_ms);
   PERFORM pg_temp.verifier(v_nb = 400 AND jsonb_array_length(v_res -> 'lignes') = 10, 'K1 : 400 candidats, 10 lignes');
+  PERFORM pg_temp.verifier(pg_temp.noms_ok(v_res), 'K1b : les noms different de private.cand_ligne_json');
   PERFORM pg_temp.verifier(v_ms < 1000, 'K2 : 400 candidats, 50 eleves : ' || round(v_ms) || ' ms (budget CI 1000 ms)');
   -- Page 2 : un seul appel, avec le curseur de la page 1 (rendu par le premier appel).
   v_cur := (v_res ->> 'suivant')::uuid;
@@ -555,6 +568,54 @@ BEGIN
   PERFORM pg_temp.verifier(pg_temp.ids(v_res) = '{}'::uuid[], 'Q3 : lire seul ne suffit pas ; obtenu ' || v_res::text);
   RAISE NOTICE 'Q (missions) : ok';
 END $q$;
+ROLLBACK;
+
+-- ===== R. Le reglage du plafond ecrit en texte, et les trois formes du nom
+BEGIN;
+DO $r$
+DECLARE v_res jsonb; r uuid; c1 uuid; c2 uuid; c3 uuid; c4 uuid; v_cl uuid;
+BEGIN
+  PERFORM pg_temp.super();
+  PERFORM pg_temp.mk_eleve('Garcon A', 'male', 'minor', 'enfant_10_13', 'francais', 'lecture_lente');
+  -- Le reglage ecrit en texte : "2" est lu comme 2 (la porte accepte un nombre ecrit en texte).
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.app_config SET value = '"2"'::jsonb WHERE key = 'enseignant.classes_max';
+  IF NOT FOUND THEN INSERT INTO public.app_config (key, value) VALUES ('enseignant.classes_max', '"2"'::jsonb); END IF;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  r := pg_temp.recrute('male', ARRAY['francais'], NULL, false);
+  c1 := pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 3);
+  PERFORM pg_temp.mk_classe('OF R1', 'enfant', 'hommes', 'francais', 'lecture_lente', ARRAY[2, 4, 6], ARRAY[10, 10, 10], 'Europe/Paris', 5, r);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, c1) -> 'principal' ->> 'recrutes')::integer = 1
+    AND (v_res -> 'totaux' ->> 'recrutesAuPlafond')::integer = 0,
+    'R1 : une classe sur un plafond "2" : il a encore de la place : ' || (v_res -> 'totaux')::text);
+  PERFORM pg_temp.mk_classe('OF R2', 'enfant', 'hommes', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[11, 11, 11], 'Europe/Paris', 5, r);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier((pg_temp.ligne_de(v_res, c1) -> 'principal' ->> 'recrutes')::integer = 0
+    AND (v_res -> 'totaux' ->> 'recrutesAuPlafond')::integer = 1,
+    'R2 : deux classes sur un plafond "2" : au plafond : ' || (v_res -> 'totaux')::text);
+  -- Un plafond hors bornes est borne par la porte (0 devient 1) : une classe suffit.
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.app_config SET value = '0'::jsonb WHERE key = 'enseignant.classes_max';
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier(app_private.classes_max_par_enseignant() = 1, 'R3 : la porte borne 0 a 1');
+  -- Les trois formes du nom : latin, non latin sans nom latin, non latin avec nom latin.
+  c2 := pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 4);
+  c3 := pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 5);
+  c4 := pg_temp.cand('male', ARRAY['francais'], ARRAY['10_13'], 6);
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.candidatures SET nom_complet = U&'\0645\062D\0645\062F' WHERE id = c3;
+  UPDATE public.candidatures SET nom_complet = U&'\0645\062D\0645\062F', nom_latin = 'Nom Latin Fixture',
+         nom_latin_confirme_le = pg_catalog.now() WHERE id = c4;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  v_res := public.entretiens_a_faire(10);
+  PERFORM pg_temp.verifier(jsonb_array_length(v_res -> 'lignes') >= 4 AND pg_temp.noms_ok(v_res),
+    'R4 : les noms different de private.cand_ligne_json : ' || (v_res -> 'lignes' -> 0 -> 'candidat')::text);
+  PERFORM pg_temp.verifier(pg_temp.ligne_de(v_res, c4) -> 'candidat' ->> 'nomLatin' = 'Nom Latin Fixture'
+    AND pg_temp.ligne_de(v_res, c3) -> 'candidat' -> 'nomLatin' = 'null'::jsonb
+    AND pg_temp.ligne_de(v_res, c2) -> 'candidat' ->> 'nomLatin' = 'Candidat Fixture', 'R5 : les trois formes du nom');
+  RAISE NOTICE 'R (plafond en texte, noms) : ok';
+END $r$;
 ROLLBACK;
 
 SELECT 'OF-S1 : tous les scenarios sont verts' AS verdict;

@@ -43,8 +43,9 @@
 --     les filles et les femmes ; (b) des personnes y attendent vraiment, avant la seule demande latente ; puis le nombre
 --     de personnes debloquees, decroissant ; (c) la couverture des heures des familles (toutes, une partie, aucune
 --     donnee, aucune couverte) ; (d) l'anciennete de la candidature, puis l'identifiant. Le detail est en tete de la fonction.
---   * Un recrute ne compte pour un segment que s'il a encore de la place (M.2, "capacite restante") : ses classes
---     actives (etat active, sans fin) sont sous le reglage enseignant.classes_max (3 par defaut). Les heures prises
+--   * Un recrute ne compte pour un segment que s'il a encore de la place (M.2, "capacite restante") : les aides de la
+--     porte du placement, app_private.classes_actives_enseignant et app_private.classes_max_par_enseignant (reglage
+--     enseignant.classes_max, 3 par defaut, borne de 1 a 80, nombre ecrit en nombre ou en texte). Les heures prises
 --     d'un recrute ne sont pas lues (M.4, non fait).
 --   * La porte : la direction active (son cote, ou le super-administrateur) ; un porteur de mission doit avoir les
 --     gestes `lire` ET `planifier_entretien` sur le dossier.
@@ -84,6 +85,8 @@ BEGIN
     'private.candidature_langues(uuid)',
     'private.cand_indisponible(public.candidatures)',
     'private.nom_est_latin(text)',
+    'app_private.classes_actives_enseignant(uuid,uuid)',
+    'app_private.classes_max_par_enseignant()',
     'public.planifier_entretien(uuid,timestamptz,integer,uuid[],integer,text)',
     'public.app_role()',
     'public.app_account_valid()'
@@ -171,10 +174,8 @@ BEGIN
   END IF;
   v_super := coalesce(v_super, false);
   v_direction := private.mission_est_direction();
-  -- Le plafond de classes par enseignant (3 par defaut, reglage enseignant.classes_max).
-  SELECT coalesce((SELECT CASE WHEN pg_catalog.jsonb_typeof(c.value) = 'number' THEN (c.value #>> '{}')::numeric::integer END
-                     FROM public.app_config c WHERE c.key = 'enseignant.classes_max'), 3)
-    INTO v_max;
+  -- Le plafond de classes par enseignant : l'aide de la porte (reglage enseignant.classes_max, 3 par defaut, borne de 1 a 80).
+  v_max := app_private.classes_max_par_enseignant();
 
   WITH
   lc AS (
@@ -235,8 +236,7 @@ BEGIN
                                      WHERE y.candidature_id = k.id AND NOT y.brouillon
                                      ORDER BY y.soumis_le DESC, y.id DESC LIMIT 1)),
                     (SELECT pg_catalog.array_agg(pub.cohorte) FROM pub)) AS cohortes,
-           (SELECT pg_catalog.count(*) FROM public.groupes g
-             WHERE g.teacher_id = p.id AND g.etat = 'active' AND g.ended_at IS NULL) < v_max AS place
+           app_private.classes_actives_enseignant(p.id, NULL) < v_max AS place
       FROM public.profiles p
       JOIN public.teacher_profiles tp ON tp.profile_id = p.id AND tp.deleted_at IS NULL
      WHERE p.role = 'teacher'::public.app_role AND p.deleted_at IS NULL AND p.gender IS NOT NULL
