@@ -632,4 +632,86 @@ BEGIN
 END
 $divers$;
 
+-- ===========================================================================
+-- 6. Le signal « acces_echu » (20261210133000) : compte provisoire du titulaire dont l'acces est passe
+-- ===========================================================================
+-- F1 : titulaire 11 provisoire, acces passe (echu). F7 : titulaire 81 provisoire, acces a venir (non echu).
+-- F8 : titulaire 91 provisoire sans date (non echu). F2 : titulaire 31 actif, acces passe (pas provisoire : non echu).
+UPDATE public.profiles SET account_status = 'provisional_active', access_until = now() - interval '2 days'
+ WHERE id = 'a0000000-0000-4000-8000-000000000011';
+UPDATE public.profiles SET account_status = 'provisional_active', access_until = now() + interval '5 days'
+ WHERE id = 'a0000000-0000-4000-8000-000000000081';
+UPDATE public.profiles SET account_status = 'provisional_active', access_until = NULL
+ WHERE id = 'a0000000-0000-4000-8000-000000000091';
+UPDATE public.profiles SET access_until = now() - interval '3 days'
+ WHERE id = 'a0000000-0000-4000-8000-000000000031';
+
+SELECT pg_temp.agis('a0000000-0000-4000-8000-000000000001', 'admin');
+SET LOCAL ROLE authenticated;
+DO $echu$
+DECLARE
+  r jsonb; n integer;
+BEGIN
+  -- Familles : seule F1 passe le filtre, son signal est dans sa ligne.
+  r := public.lister_familles('toutes', NULL, '{"signal":"acces_echu"}');
+  PERFORM pg_temp.ok((r ->> 'total')::int = 1, 'familles acces_echu : une seule famille');
+  PERFORM pg_temp.ok(r #>> '{lignes,0,id}' = 'a1000000-0000-4000-8000-000000000001', 'familles acces_echu : F1');
+  PERFORM pg_temp.ok(r #> '{lignes,0,signaux}' @> '"acces_echu"'::jsonb, 'familles : le signal est dans la ligne');
+  -- Aucune autre famille ne le porte, filtre ou non.
+  r := public.lister_familles('toutes');
+  PERFORM pg_temp.ok((SELECT count(*) FROM jsonb_array_elements(r -> 'lignes') x
+                       WHERE x -> 'signaux' @> '"acces_echu"'::jsonb) = 1, 'familles : un seul signal acces_echu au total');
+  -- Un autre signal filtre aussi les familles (un eleve officiel non parti de la famille le porte).
+  r := public.lister_familles('toutes', NULL, '{"signal":"paiement_retard"}');
+  PERFORM pg_temp.ok((r ->> 'total')::int = (SELECT count(*) FROM jsonb_array_elements(public.lister_familles('toutes') -> 'lignes') x
+                                                WHERE x -> 'signaux' @> '"paiement_retard"'::jsonb),
+                     'familles : filtre signal coherent avec les signaux');
+  -- Signal inconnu : refuse proprement.
+  BEGIN PERFORM public.lister_familles('toutes', NULL, '{"signal":"inconnu"}');
+    RAISE EXCEPTION 'PERSONNES ROUGE : signal inconnu accepte (familles)';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+  -- Eleves : les eleves non partis de F1 seulement, chacun porte le signal.
+  r := public.lister_eleves('tous', NULL, '{"signal":"acces_echu"}');
+  n := (r ->> 'total')::int;
+  PERFORM pg_temp.ok(n >= 1, 'eleves acces_echu : au moins un');
+  PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'lignes') x
+                                  WHERE x #>> '{famille,id}' IS DISTINCT FROM 'a1000000-0000-4000-8000-000000000001'),
+                     'eleves acces_echu : uniquement ceux de F1');
+  PERFORM pg_temp.ok(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'lignes') x
+                                  WHERE NOT (x -> 'signaux') @> '"acces_echu"'::jsonb),
+                     'eleves acces_echu : chaque ligne porte le signal');
+  PERFORM pg_temp.ok((SELECT count(*) FROM jsonb_array_elements(public.lister_eleves('tous') -> 'lignes') x
+                       WHERE (x -> 'signaux') @> '"acces_echu"'::jsonb) = n,
+                     'eleves : le signal ne sort que pour les memes eleves hors filtre');
+  BEGIN PERFORM public.lister_eleves('tous', NULL, '{"signal":"inconnu"}');
+    RAISE EXCEPTION 'PERSONNES ROUGE : signal inconnu accepte (eleves)';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+END
+$echu$;
+RESET ROLE;
+
+-- L'assistant n'est pas appelable par l'API ; les deux listes portent le signal.
+DO $droits_echu$
+BEGIN
+  PERFORM pg_temp.ok(NOT has_function_privilege('authenticated', 'private.ge_acces_echu(uuid)', 'EXECUTE')
+                     AND NOT has_function_privilege('anon', 'private.ge_acces_echu(uuid)', 'EXECUTE'),
+                     'ge_acces_echu fermee a l''API');
+  PERFORM pg_temp.ok(pg_get_functiondef('public.lister_familles(text,text,jsonb,text,integer)'::regprocedure) LIKE '%acces_echu%'
+                     AND pg_get_functiondef('public.lister_eleves(text,text,jsonb,text,text,integer)'::regprocedure) LIKE '%acces_echu%',
+                     'les deux listes portent le signal');
+END
+$droits_echu$;
+
+-- Sans la capacite eleves.voir, le filtre ne lit rien.
+SELECT pg_temp.agis('a0000000-0000-4000-8000-000000000004', 'associe');
+SET LOCAL ROLE authenticated;
+DO $refus_echu$
+BEGIN
+  BEGIN PERFORM public.lister_familles('toutes', NULL, '{"signal":"acces_echu"}');
+    RAISE EXCEPTION 'PERSONNES ROUGE : sans eleves.voir, le filtre acces_echu a lu';
+  EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END;
+END
+$refus_echu$;
+RESET ROLE;
+
 ROLLBACK;
