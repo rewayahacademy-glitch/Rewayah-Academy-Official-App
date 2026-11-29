@@ -291,7 +291,7 @@
       "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
       "pr": 736,
-      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher."
+      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher. | e-mail à une famille ajouté (contacter_famille), textes corrigés (6b891a5f9c). Reste : fusion de main après #738, remesure dans la coque."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES-B",
@@ -303,10 +303,10 @@
       "depend_de": [
         "V1-SOCLE"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-dossier-eleve",
-      "pr": null,
-      "preuve": null
+      "pr": 742,
+      "preuve": "Dossier : en-tête, placement conseillé (3 bandes), K1-K5 avec aperçu, journal, e-mail ; 31 tests ; captures ge-dossier-eleve. Reprise : apercu_correction aligné sur #731, e-mail via contacter_famille, notes internes (#743), ports de #738 après fusion."
     },
     {
       "id": "V1-E-EQUIPE",
@@ -536,6 +536,20 @@
       "branche": null,
       "pr": null,
       "preuve": null
+    },
+    {
+      "id": "V1-S-CONTACT-FAMILLE",
+      "titre": "contacter_famille : e-mail à une famille hors demande (C9)",
+      "statut": "pr_ouverte",
+      "pr": 741,
+      "preuve": "7 contrôles verts sur Postgres nu ; migration 20261210131000 ; capacité messages.ecrire_familles ; agent jamais."
+    },
+    {
+      "id": "V1-S-NOTES-INTERNES",
+      "titre": "Notes internes sur le dossier d'un élève (C3)",
+      "statut": "pr_ouverte",
+      "pr": 743,
+      "preuve": "ajouter/lister/retirer, effacement du compte vide les textes (cpt_anonymiser par ancre) ; migration 20261210132000 ; eleves.noter rendue disponible ; rejeu vert + scénarios d'effacement."
     }
   ]
 }
