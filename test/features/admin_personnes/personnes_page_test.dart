@@ -478,11 +478,9 @@ void main() {
     );
     await tester.tap(find.text('Amina Essai').first);
     await tester.pumpAndSettle();
-    // G3 bis : l'eleve n'a plus de feuille d'apercu.
-    expect(find.byKey(cleApercuCompte), findsNothing);
+    expect(find.byKey(cleApercuCompte), findsOneWidget);
     expect(find.byKey(PersonnesPage.cleApercu), findsNothing);
-    expect(find.textContaining('dossier-eleve-'), findsOneWidget);
-    _routeur.go('/admin/personnes?onglet=eleves');
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
     _routeur.go('/admin/personnes?onglet=enseignants');
