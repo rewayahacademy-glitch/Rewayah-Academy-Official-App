@@ -5488,7 +5488,7 @@
         },
         "inviter": {
           "titre": "Invite a person",
-          "consequence": "The person receives a code to create their associate account. They see nothing until a mission is granted.",
+          "consequence": "The person receives an e-mail with a code to create their associate account. They see nothing until a mission is granted.",
           "courriel": "E-mail address",
           "courrielManquant": "Enter the e-mail address.",
           "nom": "Name (optional)",
