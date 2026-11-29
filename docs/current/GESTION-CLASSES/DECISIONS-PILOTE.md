@@ -13,3 +13,18 @@ reviennent au directeur (argent, paie, pédagogie : D1 à D12) restent dans l'é
   (448 comptes jugés éligibles pour 4 candidatures d'enseignant confirmées).
 - VT-F (écran de la vitrine côté famille) attend le verdict de la vitrine après relecture, pour ne pas le construire deux
   fois, bien que la zone soit levée (PR #761 du directeur).
+
+## 29/11/2026, 19 h 30 UTC : après la relecture de Fable (82fcd84622)
+
+- Les corrections de Fable sont retenues en bloc : vitrine « le créneau qui devient classe » à neuf règles, concentration
+  K = max(1, min(3, ⌊D / s⌋)) par public et langue, geste obligatoire de la direction à 14 jours, état d'une carte
+  fonction pure des données (sans hystérésis ni « bientôt » à minimum − 1), réserve de capacité, première langue gardée
+  comme demande latente et seconde langue dans le regroupement avec l'accord de la famille, heures couvertes des
+  candidats, deux vues rafraîchies sur événement.
+- Ordre des lots changé : la liste « Entretiens à faire en premier » (OF-S1, OF-E0) passe en tête, après CL-S1 ; la
+  performance (OF-S2) en dernier.
+- AR15 gardé, livré avec la porte du placement ; exception entre tranches voisines mesurée en années (D14).
+- AR16 : motifs lundi-mercredi-vendredi, mardi-jeudi-samedi, mercredi-samedi-dimanche (D14).
+- Décisions remontées au directeur : D1, D6, D9 (précisée), D13 (ouvrir avant 4 élèves), D14 (âge, motifs, rythme).
+- Fait hors logiciel, dit au directeur : aucune classe de filles ou de femmes ne peut ouvrir sans entretien d'une
+  candidate ; aucun entretien n'a jamais été planifié.
