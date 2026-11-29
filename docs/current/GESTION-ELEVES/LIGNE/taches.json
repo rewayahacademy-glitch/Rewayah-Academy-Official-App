@@ -550,6 +550,13 @@
       "statut": "en_prod",
       "pr": 743,
       "preuve": "ajouter/lister/retirer, effacement du compte vide les textes (cpt_anonymiser par ancre) ; migration 20261210132000 ; eleves.noter rendue disponible ; rejeu vert + scénarios d'effacement. | FUSIONNÉE (#743, d17e0c54a2) et INSTALLÉE le 29/11 (ge_notes_internes) ; cpt_anonymiser vide les textes ; eleves.noter disponible ; données inchangées (hash). Non testé : effacement réel d'un compte, appel authentifié."
+    },
+    {
+      "id": "V1-RETOUR-DIRECTEUR-COMPTES",
+      "titre": "Retour du directeur 29/11 06:19 (heure locale) : page Comptes sur téléphone, feuille sans action, « supprimer » sans effet",
+      "statut": "en_cours",
+      "pr": null,
+      "preuve": "Cause prouvée : la feuille d'aperçu n'a aucune action pour un élève depuis #680 (21/11 : gestes destructifs exclus de l'aperçu ; un élève n'a que « supprimer »). Pas une régression de la nuit (#738 ne touche pas admin_comptes). « Supprimer » : aucun appel direction_supprimer_comptes dans les journaux du serveur 02:30-03:25 UTC (le geste n'atteint pas le serveur ; cause côté écran non trouvée : piste double vérification). Réponse : la nouvelle page Élèves (#736) et le dossier (#742) remplacent ce chemin ; la suppression d'un compte d'élève doit rester atteignable (à garder au ménage V1-MENAGE)."
     }
   ]
 }
