@@ -738,7 +738,19 @@ declare
     -- REF-SUIVI (22/11/2026) : note une seule fois, pour auth.uid() seulement,
     -- l'organisation qui a envoye la famille (private.sources_inscription) ;
     -- premiere pose gagnante, n'ecrit rien d'autre.
-    'noter_source_inscription(text)'
+    'noter_source_inscription(text)',
+    -- GE V1-S-EQUIPE (29/11/2026) : gestes d'equipe, tous DEFINER, search_path vide, garde de capacite
+    -- (private.ge_ouvrir -> exiger_capacite : equipe.inviter, equipe.capacites, equipe.prendre_dossier /
+    -- equipe.attribuer_dossiers, equipe.notifications), reponse uniforme, cle d'idempotence, motif.
+    -- Ecrivent : private.capacites_accordees, private.invitations_capacites, private.foyer_responsables,
+    -- private.notif_routage, le journal private.ge_idempotence / ge_journal, audit_logs, des notifications.
+    -- inviter_collaborateur appelle inviter_associe (deja listee). Relue par l'agent du lot le 29/11/2026.
+    'inviter_collaborateur(text,text,text[],text,uuid)',
+    'donner_capacite(uuid,text,text,uuid)',
+    'retirer_capacite(uuid,text,text,uuid)',
+    'regler_capacites(uuid,text[],text[],text,uuid)',
+    'attribuer_dossier(uuid,uuid,text,uuid)',
+    'regler_routage_notification(text,text,boolean,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
