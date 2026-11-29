@@ -4900,6 +4900,7 @@ class Traductions$ge$fr {
 	// Translations
 	late final Traductions$ge$equipe$fr equipe = Traductions$ge$equipe$fr.internal(_root);
 	late final Traductions$ge$antifuite$fr antifuite = Traductions$ge$antifuite$fr.internal(_root);
+	late final Traductions$ge$codes$fr codes = Traductions$ge$codes$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -29387,6 +29388,18 @@ class Traductions$ge$antifuite$fr {
 
 	/// fr: 'Un numéro, une adresse ou un lien a été masqué dans ce message.'
 	String get masqueAide => 'Un numéro, une adresse ou un lien a été masqué dans ce message.';
+}
+
+// Path: ge.codes
+class Traductions$ge$codes$fr {
+	Traductions$ge$codes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.'
+	String get autre => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.';
 }
 
 // Path: commun.etats.recharge1
@@ -77527,6 +77540,7 @@ extension on Traductions {
 			'ge.equipe.capacites.inconnue.aide' => 'Cette version de l\'application ne sait pas encore la décrire.',
 			'ge.antifuite.masque' => 'Contact masqué',
 			'ge.antifuite.masqueAide' => 'Un numéro, une adresse ou un lien a été masqué dans ce message.',
+			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			_ => null,
 		};
 	}

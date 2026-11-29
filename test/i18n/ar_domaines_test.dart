@@ -168,6 +168,8 @@ const Map<String, int> _domaines = <String, int>{
   'onboarding': 300,
   // WHATSAPP-FAMILLE (directeur, 23/11/2026) : le numero WhatsApp de la famille.
   'whatsapp': 10,
+  // GESTION-ELEVES (V1-E-EQUIPE) : ge.equipe.* et ge.antifuite.*.
+  'ge': 200,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

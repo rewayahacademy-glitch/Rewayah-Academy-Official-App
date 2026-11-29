@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:rewayah_academy/core/gestion_eleves/modeles_equipe_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_equipe_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 
 /// Le catalogue de la vague 1 (contrat §2.2), tel que le serveur le rend.
 const List<RubriqueCapacites> catalogueDeTest = <RubriqueCapacites>[
@@ -503,7 +504,6 @@ class GesteRecu {
 class FauxEquipeDirection implements PortEquipeDirection {
   /// Cree le faux.
   FauxEquipeDirection({
-    this.capacites = const CapacitesEquipe(superAdministrateur: true),
     List<Collaborateur>? collaborateurs,
     this.invitations = const <InvitationCollaborateur>[],
     this.routages = routageDeTest,
@@ -511,9 +511,6 @@ class FauxEquipeDirection implements PortEquipeDirection {
     this.erreurLecture,
     this.erreurGeste,
   }) : collaborateurs = collaborateurs ?? <Collaborateur>[sara, omar];
-
-  /// Ce que la personne connectee peut.
-  CapacitesEquipe capacites;
 
   /// Les collaborateurs.
   final List<Collaborateur> collaborateurs;
@@ -542,14 +539,11 @@ class FauxEquipeDirection implements PortEquipeDirection {
     return v();
   }
 
-  Future<ReponseGesteEquipe> _geste(String nom, Map<String, Object?> v) async {
+  Future<ReponseGeste> _geste(String nom, Map<String, Object?> v) async {
     gestes.add(GesteRecu(nom, v));
     if (erreurGeste != null) throw erreurGeste!;
-    return const ReponseGesteEquipe(ok: true, code: 'fait');
+    return const ReponseGeste(ok: true, code: 'fait');
   }
-
-  @override
-  Future<CapacitesEquipe> mesCapacites() => _lire(() => capacites);
 
   @override
   Future<List<RubriqueCapacites>> catalogue() => _lire(() => catalogueDeTest);
@@ -573,7 +567,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> inviter(
+  Future<ReponseGeste> inviter(
     String courriel,
     String nom, {
     List<String>? capacites,
@@ -588,7 +582,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> donner(
+  Future<ReponseGeste> donner(
     String profil,
     String code, {
     required String motif,
@@ -601,7 +595,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> retirer(
+  Future<ReponseGeste> retirer(
     String profil,
     String code, {
     required String motif,
@@ -614,7 +608,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> regler(
+  Future<ReponseGeste> regler(
     String profil, {
     required List<String> accordees,
     required List<String> retirees,
@@ -629,7 +623,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> attribuerDossier(
+  Future<ReponseGeste> attribuerDossier(
     String foyer,
     String? responsable, {
     required String motif,
@@ -645,7 +639,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
   Future<List<RoutageNotification>> routage() => _lire(() => routages);
 
   @override
-  Future<ReponseGesteEquipe> reglerRoutage(
+  Future<ReponseGeste> reglerRoutage(
     String evenement,
     ModeRoutage mode,
     bool copieSuperAdmin, {

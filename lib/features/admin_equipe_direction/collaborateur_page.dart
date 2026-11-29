@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
 import '../../core/i18n/strings.g.dart';
@@ -160,8 +161,8 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<CapacitesEquipe> capacites = ref.watch(
-      capacitesEquipeProvider,
+    final AsyncValue<CapacitesDirection> capacites = ref.watch(
+      capacitesDirectionProvider,
     );
     final AsyncValue<Collaborateur?> valeur = ref.watch(
       collaborateurProvider(widget.profilId),
@@ -171,7 +172,7 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
         ? 0
         : _changements(c).accordees.length + _changements(c).retirees.length;
     final bool modifiable =
-        (capacites.value?.a('equipe.capacites') ?? false) &&
+        (capacites.value?.a(CapaciteDirection.equipeCapacites) ?? false) &&
         !(ref.watch(horsLigneProvider).value ?? false);
     return PageShell(
       key: CollaborateurPage.clePage,
@@ -195,11 +196,12 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
           : null,
       child: Align(
         alignment: AlignmentDirectional.topStart,
-        child: BlocAsynchrone<CapacitesEquipe>(
+        child: BlocAsynchrone<CapacitesDirection>(
           valeur: capacites,
           squelette: const Skeleton.texte(lignes: 4),
-          onReessayer: () => ref.invalidate(capacitesEquipeProvider),
-          construire: (CapacitesEquipe caps) => caps.a('equipe.voir')
+          onReessayer: () => ref.invalidate(capacitesDirectionProvider),
+          construire: (CapacitesDirection caps) =>
+              caps.a(CapaciteDirection.equipeVoir)
               ? BlocAsynchrone<Collaborateur?>(
                   valeur: valeur,
                   squelette: const Skeleton.texte(lignes: 6),
@@ -232,7 +234,7 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
 
   Widget _contenu(
     Collaborateur c,
-    CapacitesEquipe caps,
+    CapacitesDirection caps,
     bool modifiable,
     int n,
   ) {
@@ -323,7 +325,11 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
     );
   }
 
-  Widget _colonneCote(Collaborateur c, CapacitesEquipe caps, bool modifiable) {
+  Widget _colonneCote(
+    Collaborateur c,
+    CapacitesDirection caps,
+    bool modifiable,
+  ) {
     final AsyncValue<List<RubriqueCapacites>> catalogue = ref.watch(
       catalogueCapacitesProvider,
     );
@@ -349,7 +355,7 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
         else
           _dossiers(
             c.dossiers,
-            caps.a('equipe.attribuer_dossiers') && modifiable,
+            caps.a(CapaciteDirection.equipeAttribuerDossiers) && modifiable,
           ),
         Ecart.vXl,
         // Les alertes recues.

@@ -6,9 +6,8 @@
 library;
 
 import '../../core/capacites/capacite_indisponible.dart';
-import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
-import '../../core/gestion_eleves/port_equipe_direction.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 
 String? _cle(String cle) {
@@ -69,14 +68,14 @@ String nomAffiche(LigneCollaborateur l) =>
 /// jamais « connexion » pour un refus.
 String messageErreurEquipeDirection(Object e) {
   final r = t.ge.equipe.refus;
-  if (e is GesteEquipeRefuse) {
+  if (e is GesteRefuse) {
     if (e.code == 'deja_decide' && e.params['par'] is String) {
       return r.deja_decide_par(par: e.params['par']! as String);
     }
     return _cle('ge.equipe.refus.${e.code}') ?? r.autre;
   }
   return switch (e) {
-    PermissionInsuffisante() => r.permission,
+    CapaciteManquante() => r.permission,
     CapaciteIndisponible() => r.indisponible,
     _ => r.nonConfirme,
   };
@@ -85,6 +84,4 @@ String messageErreurEquipeDirection(Object e) {
 /// Vrai si [e] est un refus nomme (rien n'a ete ecrit), faux pour une panne
 /// dont l'issue est inconnue.
 bool refusNomme(Object e) =>
-    e is GesteEquipeRefuse ||
-    e is PermissionInsuffisante ||
-    e is CapaciteIndisponible;
+    e is GesteRefuse || e is CapaciteManquante || e is CapaciteIndisponible;

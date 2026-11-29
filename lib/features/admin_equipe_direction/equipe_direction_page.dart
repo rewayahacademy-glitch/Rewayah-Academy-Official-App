@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
 import '../../core/i18n/strings.g.dart';
@@ -118,8 +119,8 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final AsyncValue<CapacitesEquipe> capacites = ref.watch(
-      capacitesEquipeProvider,
+    final AsyncValue<CapacitesDirection> capacites = ref.watch(
+      capacitesDirectionProvider,
     );
     return PageShell(
       key: EquipeDirectionPage.clePage,
@@ -128,11 +129,12 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
       listeBureau: true,
       child: Align(
         alignment: AlignmentDirectional.topStart,
-        child: BlocAsynchrone<CapacitesEquipe>(
+        child: BlocAsynchrone<CapacitesDirection>(
           valeur: capacites,
           squelette: const Skeleton.texte(lignes: 4),
-          onReessayer: () => ref.invalidate(capacitesEquipeProvider),
-          construire: (CapacitesEquipe c) => c.a('equipe.voir')
+          onReessayer: () => ref.invalidate(capacitesDirectionProvider),
+          construire: (CapacitesDirection c) =>
+              c.a(CapaciteDirection.equipeVoir)
               ? _contenu(c)
               : EtatSysteme(
                   key: const ValueKey<String>('equipe-direction-droits'),
@@ -147,7 +149,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
     );
   }
 
-  Widget _contenu(CapacitesEquipe c) {
+  Widget _contenu(CapacitesDirection c) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
@@ -179,7 +181,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
     );
   }
 
-  Widget _colonneEquipe(CapacitesEquipe c, bool horsLigne) {
+  Widget _colonneEquipe(CapacitesDirection c, bool horsLigne) {
     final AsyncValue<EquipeDirection> equipe = ref.watch(
       equipeDirectionProvider,
     );
@@ -189,7 +191,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
       children: <Widget>[
         // Hors ligne, aucune commande : un geste qui ne peut pas aboutir n'est
         // pas rendu (K-56).
-        if (c.a('equipe.inviter') && !horsLigne)
+        if (c.a(CapaciteDirection.equipeInviter) && !horsLigne)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ActionPrincipale(
@@ -276,7 +278,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
 
   Widget _listeInvitations(
     List<InvitationCollaborateur> l,
-    CapacitesEquipe c,
+    CapacitesDirection c,
     bool horsLigne,
   ) {
     final r = t.ge.equipe.invitations;
@@ -290,7 +292,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
               if (i.expireLe != null) r.expire(date: dateCourte(i.expireLe!)),
               r.capacitesPrevues(n: i.capacitesPrevues.length),
             ].join(' · '),
-            controle: horsLigne || !c.a('equipe.inviter')
+            controle: horsLigne || !c.a(CapaciteDirection.equipeInviter)
                 ? null
                 : MenuActions(
                     points: true,
@@ -315,12 +317,13 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
         : t.ge.equipe.alertes.sansCopie,
   ].join(' · ');
 
-  Widget _colonneAlertes(CapacitesEquipe c, bool horsLigne) {
+  Widget _colonneAlertes(CapacitesDirection c, bool horsLigne) {
     final AsyncValue<List<RoutageNotification>> routage = ref.watch(
       routageNotificationsProvider,
     );
     final r = t.ge.equipe.alertes;
-    final bool reglable = c.a('equipe.notifications') && !horsLigne;
+    final bool reglable =
+        c.a(CapaciteDirection.equipeNotifications) && !horsLigne;
     return Column(
       key: EquipeDirectionPage.cleAlertes,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -331,7 +334,7 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
         Ecart.vSm,
         Text(r.note, style: Theme.of(context).textTheme.bodySmall),
         Ecart.vMd,
-        if (c.a('equipe.notifications'))
+        if (c.a(CapaciteDirection.equipeNotifications))
           BlocAsynchrone<List<RoutageNotification>>(
             valeur: routage,
             squelette: const Skeleton.texte(lignes: 3),

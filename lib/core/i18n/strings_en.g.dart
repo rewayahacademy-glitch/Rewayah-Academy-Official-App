@@ -2629,6 +2629,7 @@ class _Traductions$ge$en extends Traductions$ge$fr {
 	// Translations
 	@override late final _Traductions$ge$equipe$en equipe = _Traductions$ge$equipe$en._(_root);
 	@override late final _Traductions$ge$antifuite$en antifuite = _Traductions$ge$antifuite$en._(_root);
+	@override late final _Traductions$ge$codes$en codes = _Traductions$ge$codes$en._(_root);
 }
 
 // Path: commun.langue
@@ -14105,6 +14106,16 @@ class _Traductions$ge$antifuite$en extends Traductions$ge$antifuite$fr {
 	// Translations
 	@override String get masque => 'Contact masked';
 	@override String get masqueAide => 'A number, an address or a link was masked in this message.';
+}
+
+// Path: ge.codes
+class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
+	_Traductions$ge$codes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get autre => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.';
 }
 
 // Path: commun.etats.recharge1
@@ -46984,6 +46995,7 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.inconnue.aide' => 'This version of the app cannot describe it yet.',
 			'ge.antifuite.masque' => 'Contact masked',
 			'ge.antifuite.masqueAide' => 'A number, an address or a link was masked in this message.',
+			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			_ => null,
 		};
 	}

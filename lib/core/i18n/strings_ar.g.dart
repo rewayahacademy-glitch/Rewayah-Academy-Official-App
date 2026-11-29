@@ -2700,6 +2700,7 @@ class _Traductions$ge$ar extends Traductions$ge$fr {
 	// Translations
 	@override late final _Traductions$ge$equipe$ar equipe = _Traductions$ge$equipe$ar._(_root);
 	@override late final _Traductions$ge$antifuite$ar antifuite = _Traductions$ge$antifuite$ar._(_root);
+	@override late final _Traductions$ge$codes$ar codes = _Traductions$ge$codes$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -14642,6 +14643,16 @@ class _Traductions$ge$antifuite$ar extends Traductions$ge$antifuite$fr {
 	// Translations
 	@override String get masque => 'بيانات تواصل محجوبة';
 	@override String get masqueAide => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.';
+}
+
+// Path: ge.codes
+class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
+	_Traductions$ge$codes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get autre => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.';
 }
 
 // Path: commun.etats.recharge1
@@ -26788,7 +26799,7 @@ class _Traductions$ge$equipe$collaborateur$ar extends Traductions$ge$equipe$coll
 	@override String get retour => 'العودة إلى الفريق';
 	@override String get introuvableTitre => 'لم يعد هذا الشخص في الفريق';
 	@override String get introuvablePhrase => 'ربما أُزيل. عُد إلى القائمة.';
-	@override String resume({required Object role, required Object capacites, required Object dossiers}) => '⁨${role}⁩ · ⁨${capacites}⁩ صلاحية · ⁨${dossiers}⁩ ملفات';
+	@override String resume({required Object role, required Object capacites, required Object dossiers}) => '⁨${role}⁩ · الصلاحيات: ⁨${capacites}⁩ · الملفات: ⁨${dossiers}⁩';
 	@override late final _Traductions$ge$equipe$collaborateur$capacites$ar capacites = _Traductions$ge$equipe$collaborateur$capacites$ar._(_root);
 	@override String changements({required Object n}) => 'تغييرات غير محفوظة: ⁨${n}⁩';
 	@override String get enregistrer => 'حفظ التغييرات';
@@ -47862,7 +47873,7 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.retour' => 'العودة إلى الفريق',
 			'ge.equipe.collaborateur.introuvableTitre' => 'لم يعد هذا الشخص في الفريق',
 			'ge.equipe.collaborateur.introuvablePhrase' => 'ربما أُزيل. عُد إلى القائمة.',
-			'ge.equipe.collaborateur.resume' => ({required Object role, required Object capacites, required Object dossiers}) => '⁨${role}⁩ · ⁨${capacites}⁩ صلاحية · ⁨${dossiers}⁩ ملفات',
+			'ge.equipe.collaborateur.resume' => ({required Object role, required Object capacites, required Object dossiers}) => '⁨${role}⁩ · الصلاحيات: ⁨${capacites}⁩ · الملفات: ⁨${dossiers}⁩',
 			'ge.equipe.collaborateur.capacites.titre' => 'ما يستطيع هذا الشخص فعله',
 			'ge.equipe.collaborateur.capacites.phrase' => 'علِّم ما يستطيع فعله. كل سطر يذكر قيمته الافتراضية ومن قرّر خلاف ذلك.',
 			'ge.equipe.collaborateur.capacites.defautOui' => 'الافتراضي: نعم',
@@ -48036,6 +48047,7 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.inconnue.aide' => 'لا تعرف هذه النسخة من التطبيق وصفها بعد.',
 			'ge.antifuite.masque' => 'بيانات تواصل محجوبة',
 			'ge.antifuite.masqueAide' => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.',
+			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			_ => null,
 		};
 	}

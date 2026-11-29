@@ -3,117 +3,21 @@
 // verification, motif, idempotence) ; le port transmet et traduit les refus en
 // codes stables. Un widget ne lit jamais une table : seulement ces fonctions.
 //
-// `mesCapacites` est un ajout a la ligne du contrat : tant que le socle Dart
-// (`capacitesDirectionProvider`) n'est pas fusionne, cette page lit elle-meme
-// `mes_capacites` pour savoir quelles commandes elle peut montrer.
+// Les capacites de la personne connectee viennent du socle
+// (`capacitesDirectionProvider`), jamais de cette page.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
 import 'modeles_equipe_direction.dart';
+import 'reponse_geste.dart';
 
 /// La dependance serveur de la page, pour la trace : jamais affichee.
 const String dependanceEquipeDirection = 'GE-EQUIPE';
 
-/// La reponse d'un geste (forme unique du contrat §1.2).
-class ReponseGesteEquipe {
-  /// Cree la reponse.
-  const ReponseGesteEquipe({
-    required this.ok,
-    required this.code,
-    this.params = const <String, Object?>{},
-    this.donnees = const <String, Object?>{},
-    this.rejoue = false,
-  });
-
-  /// Vrai si l'etat voulu est atteint (`deja_fait` compris).
-  final bool ok;
-
-  /// Mot stable : `fait`, `deja_fait`, `deja_invite`...
-  final String code;
-
-  /// Valeurs a glisser dans la phrase.
-  final Map<String, Object?> params;
-
-  /// Ce que l'ecran doit rafraichir.
-  final Map<String, Object?> donnees;
-
-  /// Vrai si la reponse vient de la cle d'idempotence.
-  final bool rejoue;
-
-  /// Lit la reponse d'un geste ; une forme illisible leve `FormatException`.
-  static ReponseGesteEquipe depuisJson(Object? json) {
-    if (json is! Map || json['ok'] is! bool || json['code'] is! String) {
-      throw const FormatException('Reponse de geste illisible.');
-    }
-    Map<String, Object?> carte(Object? v) => v is Map
-        ? <String, Object?>{
-            for (final MapEntry<Object?, Object?> e in v.entries)
-              if (e.key is String) e.key! as String: e.value,
-          }
-        : const <String, Object?>{};
-    return ReponseGesteEquipe(
-      ok: json['ok'] as bool,
-      code: json['code'] as String,
-      params: carte(json['params']),
-      donnees: carte(json['donnees']),
-      rejoue: json['rejoue'] == true,
-    );
-  }
-}
-
-/// Le serveur a refuse le geste, avec un code stable et ses valeurs.
-class GesteEquipeRefuse implements Exception {
-  /// Cree le refus.
-  const GesteEquipeRefuse(this.code, [this.params = const <String, Object?>{}]);
-
-  /// Le code : `deja_invite`, `soi_meme`, `capacite_non_delegable`...
-  final String code;
-
-  /// Les valeurs de la phrase.
-  final Map<String, Object?> params;
-
-  @override
-  String toString() => 'GesteEquipeRefuse($code)';
-}
-
-/// Ce que la personne connectee peut faire dans l'equipe.
-class CapacitesEquipe {
-  /// Cree la lecture.
-  const CapacitesEquipe({
-    this.superAdministrateur = false,
-    this.codes = const <String>{},
-  });
-
-  /// Le super administrateur a toute capacite.
-  final bool superAdministrateur;
-
-  /// Les codes des capacites effectives.
-  final Set<String> codes;
-
-  /// Vrai si la personne porte [code].
-  bool a(String code) => superAdministrateur || codes.contains(code);
-
-  /// Lit `mes_capacites`.
-  static CapacitesEquipe depuisJson(Object? json) {
-    if (json is! Map) return const CapacitesEquipe();
-    return CapacitesEquipe(
-      superAdministrateur: json['superAdministrateur'] == true,
-      codes: <String>{
-        if (json['capacites'] is List)
-          for (final Object? c in json['capacites'] as List)
-            if (c is String) c,
-      },
-    );
-  }
-}
-
 /// Le port de l'equipe de la direction.
 abstract interface class PortEquipeDirection {
-  /// Ce que la personne connectee peut faire.
-  Future<CapacitesEquipe> mesCapacites();
-
   /// Le catalogue des capacites, par rubrique.
   Future<List<RubriqueCapacites>> catalogue();
 
@@ -124,7 +28,7 @@ abstract interface class PortEquipeDirection {
   Future<Collaborateur?> lire(String profil);
 
   /// Invite un collaborateur ; [capacites] nul : les valeurs par defaut.
-  Future<ReponseGesteEquipe> inviter(
+  Future<ReponseGeste> inviter(
     String courriel,
     String nom, {
     List<String>? capacites,
@@ -133,7 +37,7 @@ abstract interface class PortEquipeDirection {
   });
 
   /// Donne une capacite.
-  Future<ReponseGesteEquipe> donner(
+  Future<ReponseGeste> donner(
     String profil,
     String code, {
     required String motif,
@@ -141,7 +45,7 @@ abstract interface class PortEquipeDirection {
   });
 
   /// Retire une capacite.
-  Future<ReponseGesteEquipe> retirer(
+  Future<ReponseGeste> retirer(
     String profil,
     String code, {
     required String motif,
@@ -149,7 +53,7 @@ abstract interface class PortEquipeDirection {
   });
 
   /// Regle plusieurs capacites d'un coup.
-  Future<ReponseGesteEquipe> regler(
+  Future<ReponseGeste> regler(
     String profil, {
     required List<String> accordees,
     required List<String> retirees,
@@ -158,7 +62,7 @@ abstract interface class PortEquipeDirection {
   });
 
   /// Attribue le dossier d'une famille ; [responsable] nul : le liberer.
-  Future<ReponseGesteEquipe> attribuerDossier(
+  Future<ReponseGeste> attribuerDossier(
     String foyer,
     String? responsable, {
     required String motif,
@@ -169,7 +73,7 @@ abstract interface class PortEquipeDirection {
   Future<List<RoutageNotification>> routage();
 
   /// Regle l'alerte d'un evenement.
-  Future<ReponseGesteEquipe> reglerRoutage(
+  Future<ReponseGeste> reglerRoutage(
     String evenement,
     ModeRoutage mode,
     bool copieSuperAdmin, {
@@ -193,11 +97,6 @@ FutureProvider<T> _lecture<T>(
   }
   return lire(port);
 }, retry: (int _, Object _) => null);
-
-/// Ce que la personne connectee peut faire dans l'equipe.
-final FutureProvider<CapacitesEquipe> capacitesEquipeProvider = _lecture(
-  (PortEquipeDirection p) => p.mesCapacites(),
-);
 
 /// Le catalogue des capacites.
 final FutureProvider<List<RubriqueCapacites>> catalogueCapacitesProvider =

@@ -19163,6 +19163,9 @@
     "antifuite": {
       "masque": "Contact masked",
       "masqueAide": "A number, an address or a link was masked in this message."
+    },
+    "codes": {
+      "autre": "This version of the app cannot read the server's answer. Reload the page, then check the file before trying again."
     }
   }
 }

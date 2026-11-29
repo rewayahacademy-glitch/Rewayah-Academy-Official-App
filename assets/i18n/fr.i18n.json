@@ -19151,6 +19151,9 @@
     "antifuite": {
       "masque": "Contact masqué",
       "masqueAide": "Un numéro, une adresse ou un lien a été masqué dans ce message."
+    },
+    "codes": {
+      "autre": "Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer."
     }
   }
 }

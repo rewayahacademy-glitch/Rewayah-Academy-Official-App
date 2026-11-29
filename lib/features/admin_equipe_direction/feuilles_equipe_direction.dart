@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -80,6 +81,7 @@ mixin EnvoiEquipeDirection<W extends ConsumerStatefulWidget>
         context,
         ref,
         () => geste(port, c),
+        refus: (Object e) => e is CapaciteManquante || estRefusDeDroit(e),
       );
       if (!mounted) return;
       fini(m);

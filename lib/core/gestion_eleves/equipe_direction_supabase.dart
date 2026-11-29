@@ -4,17 +4,17 @@
 // `donner_capacite`, `retirer_capacite`, `regler_capacites`,
 // `attribuer_dossier`, `lire_routage_notifications` et
 // `regler_routage_notification`. Il ne calcule aucun droit : `42501` devient
-// `PermissionInsuffisante` (l'ecran demande la double verification puis
+// `CapaciteManquante` (l'ecran demande la double verification puis
 // rejoue), `PGRST202` / `42883` dit « pas encore installe », `ok: false` devient
-// un `GesteEquipeRefuse` avec son code.
+// un `GesteRefuse` avec son code.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../capacites/capacite_indisponible.dart';
-import '../capacites/permission_insuffisante.dart';
 import 'modeles_equipe_direction.dart';
 import 'port_equipe_direction.dart';
+import 'reponse_geste.dart';
 
 /// L'equipe de la direction servie par Supabase.
 class EquipeDirectionSupabase implements PortEquipeDirection {
@@ -33,7 +33,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
     try {
       return await _appel(fonction, params ?? const <String, dynamic>{});
     } on PostgrestException catch (e) {
-      if (e.code == '42501') throw PermissionInsuffisante(fonction);
+      if (e.code == '42501') throw const CapaciteManquante();
       if (e.code == 'PGRST202' || e.code == '42883') {
         throw const CapaciteIndisponible(dependanceEquipeDirection);
       }
@@ -41,20 +41,14 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
     }
   }
 
-  Future<ReponseGesteEquipe> _geste(
+  Future<ReponseGeste> _geste(
     String fonction,
     Map<String, dynamic> params,
   ) async {
-    final ReponseGesteEquipe r = ReponseGesteEquipe.depuisJson(
-      await _rpc(fonction, params),
-    );
-    if (!r.ok) throw GesteEquipeRefuse(r.code, r.params);
+    final ReponseGeste r = lireReponse(await _rpc(fonction, params));
+    if (!r.ok) throw GesteRefuse(r.code, r.params);
     return r;
   }
-
-  @override
-  Future<CapacitesEquipe> mesCapacites() async =>
-      CapacitesEquipe.depuisJson(await _rpc('mes_capacites'));
 
   @override
   Future<List<RubriqueCapacites>> catalogue() async {
@@ -84,7 +78,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   );
 
   @override
-  Future<ReponseGesteEquipe> inviter(
+  Future<ReponseGeste> inviter(
     String courriel,
     String nom, {
     List<String>? capacites,
@@ -99,7 +93,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> donner(
+  Future<ReponseGeste> donner(
     String profil,
     String code, {
     required String motif,
@@ -112,7 +106,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> retirer(
+  Future<ReponseGeste> retirer(
     String profil,
     String code, {
     required String motif,
@@ -125,7 +119,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> regler(
+  Future<ReponseGeste> regler(
     String profil, {
     required List<String> accordees,
     required List<String> retirees,
@@ -140,7 +134,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   });
 
   @override
-  Future<ReponseGesteEquipe> attribuerDossier(
+  Future<ReponseGeste> attribuerDossier(
     String foyer,
     String? responsable, {
     required String motif,
@@ -168,7 +162,7 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   }
 
   @override
-  Future<ReponseGesteEquipe> reglerRoutage(
+  Future<ReponseGeste> reglerRoutage(
     String evenement,
     ModeRoutage mode,
     bool copieSuperAdmin, {

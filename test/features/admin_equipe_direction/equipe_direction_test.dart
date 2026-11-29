@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_equipe_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_equipe_direction.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -23,18 +24,19 @@ import 'package:rewayah_academy/features/admin_equipe_direction/equipe_direction
 
 import '../../capture/outil_capture.dart';
 import '../../router/support_routeur.dart';
+import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_equipe_direction.dart';
 import '../../support/harnais.dart' show FausseSourceSession;
 
 /// Un collaborateur qui voit l'equipe, sans plus.
-const CapacitesEquipe _voirSeulement = CapacitesEquipe(
-  codes: <String>{'equipe.voir'},
-);
+FauxCapacites _voirSeulement() =>
+    FauxCapacites.liste(<CapaciteDirection>[CapaciteDirection.equipeVoir]);
 
 Future<void> _monter(
   WidgetTester tester,
   FauxEquipeDirection port,
   String chemin, {
+  FauxCapacites? capacites,
   Size taille = const Size(1440, 900),
   bool arabe = false,
   ThemeMode theme = ThemeMode.light,
@@ -49,6 +51,9 @@ Future<void> _monter(
     direction: arabe ? TextDirection.rtl : null,
     surcharges: <Override>[
       portEquipeDirectionProvider.overrideWithValue(port),
+      portCapacitesDirectionProvider.overrideWithValue(
+        capacites ?? FauxCapacites.toutes(),
+      ),
       horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
     ],
   );
@@ -108,8 +113,9 @@ void main() {
     ) async {
       await _monter(
         tester,
-        FauxEquipeDirection(capacites: _voirSeulement),
+        FauxEquipeDirection(),
         RoutesGestionEleves.equipe,
+        capacites: _voirSeulement(),
       );
       expect(find.byKey(EquipeDirectionPage.cleInviter), findsNothing);
       expect(
@@ -124,8 +130,9 @@ void main() {
     ) async {
       await _monter(
         tester,
-        FauxEquipeDirection(capacites: const CapacitesEquipe()),
+        FauxEquipeDirection(),
         RoutesGestionEleves.equipe,
+        capacites: FauxCapacites.aucune(),
       );
       expect(
         find.byKey(const ValueKey<String>('equipe-direction-droits')),
@@ -222,11 +229,13 @@ void main() {
       WidgetTester tester,
       FauxEquipeDirection port, {
       Size taille = const Size(1440, 2600),
+      FauxCapacites? capacites,
     }) => _monter(
       tester,
       port,
       RoutesGestionEleves.collaborateurDe('p-sara'),
       taille: taille,
+      capacites: capacites,
     );
 
     testWidgets('classe les capacites par rubrique, avec valeur par defaut et '
@@ -326,7 +335,7 @@ void main() {
     testWidgets('sans equipe.capacites, la liste se lit sans case', (
       WidgetTester tester,
     ) async {
-      await ouvrir(tester, FauxEquipeDirection(capacites: _voirSeulement));
+      await ouvrir(tester, FauxEquipeDirection(), capacites: _voirSeulement());
       expect(find.text('Oui'), findsWidgets);
       expect(find.text('Non'), findsWidgets);
       expect(find.byKey(CollaborateurPage.cleEnregistrer), findsNothing);
