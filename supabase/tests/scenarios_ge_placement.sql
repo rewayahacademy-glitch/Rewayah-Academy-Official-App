@@ -434,6 +434,12 @@ BEGIN
   v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.enregistrer_depart(%L, %L::date, %L, %L, %L)', pg_temp.u('k1')::text, (pg_temp.jour() + 10)::text, 'fin_parcours', 'fin de parcours', pg_temp.k('d7')::text));
   PERFORM pg_temp.vrai((v ->> 'ok')::boolean AND NOT (v #>> '{donnees,sortieImmediate}')::boolean AND pg_temp.membre(pg_temp.u('k1'), pg_temp.u('cm')),
     'C30. un depart a date future : l''eleve reste en classe jusqu''a la date');
+  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire = pg_temp.u('g1') AND n.evenement = 'eleve_depart_enregistre'
+                                AND n.params ->> 'prenom' = 'Garcon')
+    AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire IN (pg_temp.u('k1'), pg_temp.u('k3')) AND n.evenement = 'eleve_depart_enregistre'),
+    'C30b. la famille est prevenue du depart (notification au tuteur, jamais a l''enfant, jamais le motif)');
+  PERFORM pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'eleve_depart_enregistre' AND n.params::text LIKE '%fin de parcours%'),
+    'C30c. le motif interne n''est dans aucune notification');
   PERFORM pg_temp.vrai(private.ge_departs_echus() = 0 AND pg_temp.membre(pg_temp.u('k1'), pg_temp.u('cm')), 'C31. la tache du jour ne touche pas un depart pas encore echu');
   UPDATE public.eleve_departs SET date_effet = pg_temp.jour() - 1 WHERE eleve_id = pg_temp.u('k1') AND annule_le IS NULL;
   v_n := private.ge_departs_echus();

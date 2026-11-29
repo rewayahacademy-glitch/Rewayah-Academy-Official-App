@@ -125,7 +125,7 @@ declare
     'agent_pre_request()',
     -- GE-PLACEMENT (29/11/2026, V1-S-PLACEMENT) : les gestes de placement et de depart. Garde positive : private.exiger_capacite
     -- (via private.ge_ouvrir) sur la capacite du catalogue de gestes ; compte valide ; cle d'idempotence ; motif ; une ecriture
-    -- par geste (groupe_membres par ajouter_eleve_groupe, eleve_departs, app_config pour la mixite) plus le journal. Relues le 29/11/2026.
+    -- par geste (groupe_membres par ajouter_eleve_groupe, eleve_departs, app_config pour la mixite) plus le journal. Relues par l'agent du lot le 29/11/2026.
     'accepter_et_placer(uuid,integer,jsonb,text,uuid)',
     'annuler_depart(uuid,text,uuid)',
     'enregistrer_depart(uuid,date,text,text,uuid)',

@@ -6,9 +6,8 @@
 -- (`classes_conseillees`, champ `conforme`) l'appellent. Lecture seule (STABLE), aucun EXECUTE pour les rôles de l'API.
 --
 -- Décisions de ce fichier (à relire) :
---   * `eleve_non_officiel` recopie la définition de `private.ge_eleves_base` (CONTRAT-V1 §3.2, lot PERSONNES) au lieu
---     de l'appeler : ce lot ne dépend pas de PERSONNES (qui n'est pas dans sa base de branche). Quand PERSONNES est
---     installée, le corps de cette règle peut passer à `ge_eleves_base` sans changer le résultat.
+--   * `eleve_non_officiel` lit `private.ge_est_officiel` (lot PERSONNES, installe avant celui-ci : CONTRAT-V1 §6.2) et
+--     y ajoute le depart echu (un depart ouvert dont la date est arrivee).
 --   * Genre d'un enfant : réglage `classes.mixite_enfants` faux (défaut) -> une classe d'un genre précis exige le même
 --     genre connu ; une classe `indetermine` (ou sans genre) refuse un enfant dont le genre, connu, diffère de celui
 --     d'un enfant déjà membre. Réglage vrai -> aucune règle de genre pour les enfants (V11). Adulte : règle D5
@@ -22,6 +21,9 @@ BEGIN
   IF pg_catalog.to_regclass('public.eleve_departs') IS NULL THEN
     RAISE EXCEPTION 'PL preflight : le socle (public.eleve_departs) manque';
   END IF;
+  IF pg_catalog.to_regprocedure('private.ge_est_officiel(uuid)') IS NULL THEN
+    RAISE EXCEPTION 'PL preflight : private.ge_est_officiel (lot PERSONNES) manque';
+  END IF;
   IF pg_catalog.to_regprocedure('private.fratrie_verifier(uuid,uuid)') IS NULL THEN
     RAISE EXCEPTION 'PL preflight : private.fratrie_verifier manque';
   END IF;
@@ -30,46 +32,6 @@ BEGIN
   END IF;
 END
 $preflight$;
-
--- Qui est dans l'effectif officiel, SANS tenir compte d'un depart (comme private.ge_eleves_base, CONTRAT-V1 3.2) :
--- une fiche d'eleve non retiree d'un profil non supprime, au compte valide, hors comptes officiels, et dont la derniere
--- demande d'admission de la famille est acceptee (ou n'existe pas : comptes d'avant les admissions).
-CREATE FUNCTION private.ge_pl_officiel(p_eleve uuid)
-RETURNS boolean
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $function$
-DECLARE
-  v_p public.profiles%ROWTYPE;
-  v_titulaire uuid;
-  v_ok boolean;
-BEGIN
-  SELECT p.* INTO v_p FROM public.profiles p WHERE p.id = p_eleve AND p.deleted_at IS NULL;
-  IF NOT FOUND
-     OR NOT EXISTS (SELECT 1 FROM public.student_profiles sp WHERE sp.profile_id = p_eleve AND sp.deleted_at IS NULL)
-     OR v_p.account_status NOT IN ('active'::public.account_status, 'provisional_active'::public.account_status)
-     OR EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = p_eleve) THEN
-    RETURN false;
-  END IF;
-  SELECT coalesce(h.primary_guardian_id, v_p.id) INTO v_titulaire
-    FROM (SELECT 1) x
-    LEFT JOIN public.households h ON h.id = v_p.household_id AND h.deleted_at IS NULL;
-  SELECT (c.etape = 'confirmee' AND c.issue = 'en_cours') INTO v_ok
-    FROM public.candidatures c
-   WHERE c.type_code IN ('famille', 'eleve_adulte') AND c.profile_id = v_titulaire
-   ORDER BY c.recue_le DESC, c.id DESC
-   LIMIT 1;
-  IF FOUND AND NOT coalesce(v_ok, false) THEN
-    RETURN false;
-  END IF;
-  RETURN true;
-END;
-$function$;
-REVOKE ALL ON FUNCTION private.ge_pl_officiel(uuid) FROM PUBLIC, anon, authenticated, service_role, agent_ro;
-COMMENT ON FUNCTION private.ge_pl_officiel(uuid) IS
-  'V1-S-PLACEMENT: guard_type=PRIVATE_HELPER; effectif officiel hors depart (definition de ge_eleves_base) ; date=2026-11-29.';
 
 CREATE FUNCTION private.ge_placement_refus(p_eleve uuid, p_classe uuid)
 RETURNS text[]
@@ -102,7 +64,7 @@ BEGIN
                          WHERE c.key = 'classes.mixite_enfants'), false);
 
   -- eleve_non_officiel : dans l'effectif officiel (comme private.ge_eleves_base) et pas parti.
-  v_officiel := private.ge_pl_officiel(p_eleve)
+  v_officiel := private.ge_est_officiel(p_eleve)
     AND NOT EXISTS (SELECT 1 FROM public.eleve_departs d
                      WHERE d.eleve_id = p_eleve AND d.annule_le IS NULL AND d.reinscrit_le IS NULL
                        AND d.date_effet <= v_jour);

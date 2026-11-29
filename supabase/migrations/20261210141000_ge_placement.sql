@@ -403,7 +403,7 @@ BEGIN
   SELECT p.household_id, p.first_name INTO v_foyer, v_prenom FROM public.profiles p WHERE p.id = p_eleve;
   PERFORM private.ge_verrouiller('foyer', coalesce(v_foyer, p_eleve));
   PERFORM private.ge_verrouiller('eleve', p_eleve);
-  IF NOT private.ge_pl_officiel(p_eleve) THEN
+  IF NOT private.ge_est_officiel(p_eleve) THEN
     RETURN private.ge_refuser('enregistrer_depart', v_o, 'eleve_non_officiel', '{}'::jsonb, 'eleve', p_eleve);
   END IF;
   IF EXISTS (SELECT 1 FROM public.eleve_departs d
