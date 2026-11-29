@@ -2627,6 +2627,7 @@ class _Traductions$ge$en extends Traductions$ge$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$vitrine$en vitrine = _Traductions$ge$vitrine$en._(_root);
 	@override late final _Traductions$ge$equipe$en equipe = _Traductions$ge$equipe$en._(_root);
 	@override late final _Traductions$ge$antifuite$en antifuite = _Traductions$ge$antifuite$en._(_root);
 	@override late final _Traductions$ge$codes$en codes = _Traductions$ge$codes$en._(_root);
@@ -14097,6 +14098,19 @@ class _Traductions$onboarding$fin$en extends Traductions$onboarding$fin$fr {
 	@override String get suivre => 'Follow my request';
 }
 
+// Path: ge.vitrine
+class _Traductions$ge$vitrine$en extends Traductions$ge$vitrine$fr {
+	_Traductions$ge$vitrine$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$vitrine$file$en file = _Traductions$ge$vitrine$file$en._(_root);
+	@override late final _Traductions$ge$vitrine$apercu$en apercu = _Traductions$ge$vitrine$apercu$en._(_root);
+	@override late final _Traductions$ge$vitrine$interrupteur$en interrupteur = _Traductions$ge$vitrine$interrupteur$en._(_root);
+	@override late final _Traductions$ge$vitrine$publier$en publier = _Traductions$ge$vitrine$publier$en._(_root);
+}
+
 // Path: ge.equipe
 class _Traductions$ge$equipe$en extends Traductions$ge$equipe$fr {
 	_Traductions$ge$equipe$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -14206,6 +14220,8 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get genre_classe_a_regler => 'This class\'s gender is not set yet: set it in the class record, then try again.';
 	@override String get genre_eleve_inconnu => 'The student\'s gender is not known: correct it with “Correct the account”, then try again.';
 	@override String get mixite_enfants_fermee => 'This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class.';
+	@override String get demande_deja_traitee => 'This request is already handled: reload the list to see its state.';
+	@override String get non_branche => 'Direct placement by the family is not connected to the server yet: the switch stays off.';
 }
 
 // Path: ge.barre
@@ -25887,6 +25903,101 @@ class _Traductions$onboarding$recap$sources$en extends Traductions$onboarding$re
 	@override String get reseaux => 'Social media';
 	@override String get recherche => 'Online search';
 	@override String get autre => 'Other';
+}
+
+// Path: ge.vitrine.file
+class _Traductions$ge$vitrine$file$en extends Traductions$ge$vitrine$file$fr {
+	_Traductions$ge$vitrine$file$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Classes chosen by families';
+	@override String get intro => 'Each line is a student whose family chose a class in the showcase. Placing the student in one click puts them in that class; the server refuses if the class can no longer take them.';
+	@override String get erreur => 'The list of chosen classes could not be read. Nothing is placed. Try again in a moment.';
+	@override String get vide => 'No class choice waiting';
+	@override String get videDetail => 'When a family chooses a class in the showcase, the choice arrives here.';
+	@override String get placer => 'Place';
+	@override String placerPour({required Object prenom, required Object classe}) => 'Place ${prenom} in ${classe}';
+	@override String get eleveSansNom => 'A student';
+	@override String places({required Object effectif, required Object max}) => '${effectif} of ${max} places taken';
+	@override String classe({required Object classe}) => 'Chosen class: ${classe}';
+	@override String get dejaEnClasse => 'This student is already in a class: the request stays open, and the file says where they are.';
+	@override String get ouvrirDossier => 'Open the file';
+	@override String get voirVitrine => 'What the family sees';
+	@override String get droit => 'Placing is not open to your account: the administration does it for you.';
+	@override String get plus => 'Show the next ones';
+	@override String total({required Object n}) => '${n} waiting';
+	@override String get motif => 'Family choice in the showcase, placed in one click from the queue';
+	@override String fait({required Object prenom, required Object classe}) => '${prenom} is placed in ${classe}. The request is validated.';
+	@override String get nonConfirme => 'The placement is not confirmed. Reload the list to see the real state before trying again.';
+	@override String get refusTitre => 'Placement refused';
+	@override String refusAutres({required Object prenom}) => 'The other classes the engine suggests for ${prenom}';
+	@override String get refusAucune => 'The engine suggests no other class for now.';
+	@override String refusSuite({required Object prenom}) => 'To place ${prenom} elsewhere, open their file: the family\'s request stays open.';
+	@override String jourHeure({required Object jour, required Object heure}) => '${jour} ${heure}';
+}
+
+// Path: ge.vitrine.apercu
+class _Traductions$ge$vitrine$apercu$en extends Traductions$ge$vitrine$apercu$fr {
+	_Traductions$ge$vitrine$apercu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'What the family sees';
+	@override String get intro => 'These are the same cards the family sees, computed by the same server at the same moment. Nothing is written.';
+	@override String get erreur => 'This student\'s showcase could not be read. Try again in a moment.';
+	@override String get aucune => 'No time slot is published for this student: their family sees "Time slots opening soon" and can ask for a slot of their choice.';
+	@override String get personnalise => 'Their family can also ask for a slot of their choice.';
+	@override String get place => 'A place is waiting for you';
+	@override String get ouvreBientot => 'Opening soon';
+	@override String get enFormation => 'Forming';
+	@override String get conseillee => 'Recommended';
+	@override String avec({required Object titre}) => 'With ${titre}';
+	@override String get heureSaison => 'The time changes with the season';
+	@override String get prerequisPhoto => 'The child\'s photo is missing: their family must add it before choosing a class.';
+	@override String prerequisAutre({required Object code}) => 'A requirement is missing before the family can choose: ${code}.';
+	@override String get plus => 'Show the next cards';
+	@override String get fermer => 'Close';
+	@override String carteDe({required Object numero, required Object etat}) => 'Card ${numero}: ${etat}';
+	@override String fuseau({required Object fuseau}) => 'Times shown: ${fuseau}';
+}
+
+// Path: ge.vitrine.interrupteur
+class _Traductions$ge$vitrine$interrupteur$en extends Traductions$ge$vitrine$interrupteur$fr {
+	_Traductions$ge$vitrine$interrupteur$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Direct placement by the family';
+	@override String get detail => 'Switched on, the family would be placed in one click on a card, without the administration, and the first payment would start at once. Switched off, a family\'s choice is a request that the administration places in one click.';
+	@override String get nonBranche => 'Not connected to the server yet: the switch stays off. Today, choosing a card sends a request, which you place in one click in "Classes to open".';
+	@override String get eteint => 'Off';
+	@override String get allume => 'On';
+	@override String get avertissement => 'Switched on, the family is placed without your approval. Switch it on only after ten real placements without error.';
+	@override String get motif => 'Setting changed from Configuration';
+	@override String get erreur => 'The setting was not confirmed. Reload the page to see the real state.';
+	@override String get lecture => 'The state of this setting could not be read. Nothing is changed.';
+}
+
+// Path: ge.vitrine.publier
+class _Traductions$ge$vitrine$publier$en extends Traductions$ge$vitrine$publier$fr {
+	_Traductions$ge$vitrine$publier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Publish this time slot';
+	@override String get titre => 'Publish this time slot in the showcase?';
+	@override String phrase({required Object n, required Object creneau}) => '${n} families asked for this slot: ${creneau}. Once published, it appears in the showcase of every family with the same audience and language.';
+	@override String get confirmer => 'Publish in the showcase';
+	@override String get fait => 'The time slot is published in the showcase.';
+	@override String get doublon => 'This time slot is already in the showcase.';
+	@override String get creeSansPublier => 'The time slot is created but not yet published: open Offers to publish it.';
+	@override String refus({required Object message}) => 'The time slot could not be published: ${message}';
+	@override String get nonConfirme => 'The publication is not confirmed. Open Offers to see the real state before trying again.';
 }
 
 // Path: ge.equipe.roles
@@ -47814,6 +47925,65 @@ extension on TraductionsEn {
 			'whatsapp.ouvrir' => 'Open WhatsApp',
 			'whatsapp.illisible' => 'The number could not be read. Reload the page.',
 			'whatsapp.absent' => 'No WhatsApp number given.',
+			'ge.vitrine.file.titre' => 'Classes chosen by families',
+			'ge.vitrine.file.intro' => 'Each line is a student whose family chose a class in the showcase. Placing the student in one click puts them in that class; the server refuses if the class can no longer take them.',
+			'ge.vitrine.file.erreur' => 'The list of chosen classes could not be read. Nothing is placed. Try again in a moment.',
+			'ge.vitrine.file.vide' => 'No class choice waiting',
+			'ge.vitrine.file.videDetail' => 'When a family chooses a class in the showcase, the choice arrives here.',
+			'ge.vitrine.file.placer' => 'Place',
+			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'Place ${prenom} in ${classe}',
+			'ge.vitrine.file.eleveSansNom' => 'A student',
+			'ge.vitrine.file.places' => ({required Object effectif, required Object max}) => '${effectif} of ${max} places taken',
+			'ge.vitrine.file.classe' => ({required Object classe}) => 'Chosen class: ${classe}',
+			'ge.vitrine.file.dejaEnClasse' => 'This student is already in a class: the request stays open, and the file says where they are.',
+			'ge.vitrine.file.ouvrirDossier' => 'Open the file',
+			'ge.vitrine.file.voirVitrine' => 'What the family sees',
+			'ge.vitrine.file.droit' => 'Placing is not open to your account: the administration does it for you.',
+			'ge.vitrine.file.plus' => 'Show the next ones',
+			'ge.vitrine.file.total' => ({required Object n}) => '${n} waiting',
+			'ge.vitrine.file.motif' => 'Family choice in the showcase, placed in one click from the queue',
+			'ge.vitrine.file.fait' => ({required Object prenom, required Object classe}) => '${prenom} is placed in ${classe}. The request is validated.',
+			'ge.vitrine.file.nonConfirme' => 'The placement is not confirmed. Reload the list to see the real state before trying again.',
+			'ge.vitrine.file.refusTitre' => 'Placement refused',
+			'ge.vitrine.file.refusAutres' => ({required Object prenom}) => 'The other classes the engine suggests for ${prenom}',
+			'ge.vitrine.file.refusAucune' => 'The engine suggests no other class for now.',
+			'ge.vitrine.file.refusSuite' => ({required Object prenom}) => 'To place ${prenom} elsewhere, open their file: the family\'s request stays open.',
+			'ge.vitrine.file.jourHeure' => ({required Object jour, required Object heure}) => '${jour} ${heure}',
+			'ge.vitrine.apercu.titre' => 'What the family sees',
+			'ge.vitrine.apercu.intro' => 'These are the same cards the family sees, computed by the same server at the same moment. Nothing is written.',
+			'ge.vitrine.apercu.erreur' => 'This student\'s showcase could not be read. Try again in a moment.',
+			'ge.vitrine.apercu.aucune' => 'No time slot is published for this student: their family sees "Time slots opening soon" and can ask for a slot of their choice.',
+			'ge.vitrine.apercu.personnalise' => 'Their family can also ask for a slot of their choice.',
+			'ge.vitrine.apercu.place' => 'A place is waiting for you',
+			'ge.vitrine.apercu.ouvreBientot' => 'Opening soon',
+			'ge.vitrine.apercu.enFormation' => 'Forming',
+			'ge.vitrine.apercu.conseillee' => 'Recommended',
+			'ge.vitrine.apercu.avec' => ({required Object titre}) => 'With ${titre}',
+			'ge.vitrine.apercu.heureSaison' => 'The time changes with the season',
+			'ge.vitrine.apercu.prerequisPhoto' => 'The child\'s photo is missing: their family must add it before choosing a class.',
+			'ge.vitrine.apercu.prerequisAutre' => ({required Object code}) => 'A requirement is missing before the family can choose: ${code}.',
+			'ge.vitrine.apercu.plus' => 'Show the next cards',
+			'ge.vitrine.apercu.fermer' => 'Close',
+			'ge.vitrine.apercu.carteDe' => ({required Object numero, required Object etat}) => 'Card ${numero}: ${etat}',
+			'ge.vitrine.apercu.fuseau' => ({required Object fuseau}) => 'Times shown: ${fuseau}',
+			'ge.vitrine.interrupteur.titre' => 'Direct placement by the family',
+			'ge.vitrine.interrupteur.detail' => 'Switched on, the family would be placed in one click on a card, without the administration, and the first payment would start at once. Switched off, a family\'s choice is a request that the administration places in one click.',
+			'ge.vitrine.interrupteur.nonBranche' => 'Not connected to the server yet: the switch stays off. Today, choosing a card sends a request, which you place in one click in "Classes to open".',
+			'ge.vitrine.interrupteur.eteint' => 'Off',
+			'ge.vitrine.interrupteur.allume' => 'On',
+			'ge.vitrine.interrupteur.avertissement' => 'Switched on, the family is placed without your approval. Switch it on only after ten real placements without error.',
+			'ge.vitrine.interrupteur.motif' => 'Setting changed from Configuration',
+			'ge.vitrine.interrupteur.erreur' => 'The setting was not confirmed. Reload the page to see the real state.',
+			'ge.vitrine.interrupteur.lecture' => 'The state of this setting could not be read. Nothing is changed.',
+			'ge.vitrine.publier.action' => 'Publish this time slot',
+			'ge.vitrine.publier.titre' => 'Publish this time slot in the showcase?',
+			'ge.vitrine.publier.phrase' => ({required Object n, required Object creneau}) => '${n} families asked for this slot: ${creneau}. Once published, it appears in the showcase of every family with the same audience and language.',
+			'ge.vitrine.publier.confirmer' => 'Publish in the showcase',
+			'ge.vitrine.publier.fait' => 'The time slot is published in the showcase.',
+			'ge.vitrine.publier.doublon' => 'This time slot is already in the showcase.',
+			'ge.vitrine.publier.creeSansPublier' => 'The time slot is created but not yet published: open Offers to publish it.',
+			'ge.vitrine.publier.refus' => ({required Object message}) => 'The time slot could not be published: ${message}',
+			'ge.vitrine.publier.nonConfirme' => 'The publication is not confirmed. Open Offers to see the real state before trying again.',
 			'ge.equipe.titre' => 'The direction\'s team',
 			'ge.equipe.sousTitre' => 'The collaborators who help you run the academy, and what each can do.',
 			'ge.equipe.inviter' => 'Invite a collaborator',
@@ -48097,6 +48267,8 @@ extension on TraductionsEn {
 			'ge.antifuite.decisions.rappel_fait' => 'Reminder given',
 			'ge.antifuite.decisions.a_suivre' => 'To follow',
 			'ge.antifuite.suite' => 'Show more',
+			_ => null,
+		} ?? switch (path) {
 			'ge.antifuite.lire.action' => 'Read the message',
 			'ge.antifuite.lire.titre' => 'Read the message',
 			'ge.antifuite.lire.consequence' => 'You are about to read the message as it was written, contact included. Every reading is noted in the log.',
@@ -48156,8 +48328,6 @@ extension on TraductionsEn {
 			'ge.codes.capacite_inconnue' => 'This permission does not exist.',
 			'ge.codes.capacite_indisponible' => 'This permission is not available yet.',
 			'ge.codes.capacite_non_delegable' => 'This permission cannot be delegated.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.courriel_invalide' => 'This e‑mail address is not valid.',
 			'ge.codes.deja_invite' => 'This person is already invited.',
 			'ge.codes.pas_collaborateur' => 'This person is not a collaborator.',
@@ -48177,6 +48347,8 @@ extension on TraductionsEn {
 			'ge.codes.genre_classe_a_regler' => 'This class\'s gender is not set yet: set it in the class record, then try again.',
 			'ge.codes.genre_eleve_inconnu' => 'The student\'s gender is not known: correct it with “Correct the account”, then try again.',
 			'ge.codes.mixite_enfants_fermee' => 'This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class.',
+			'ge.codes.demande_deja_traitee' => 'This request is already handled: reload the list to see its state.',
+			'ge.codes.non_branche' => 'Direct placement by the family is not connected to the server yet: the switch stays off.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',

@@ -155,6 +155,10 @@ declare
     -- placement ; cle d'idempotence ; journal. Relues par l'agent du lot le 30/11/2026.
     'choisir_carte_vitrine(uuid,text,text,uuid,jsonb)',
     'regler_placement_direct_famille(boolean,text,uuid)',
+    -- GE-VITRINE (30/11/2026, VT-D) : placer d'un clic l'eleve dans la classe que sa famille a choisie. Garde positive :
+    -- private.exiger_capacite('classes.placer') via private.ge_ouvrir ; la porte du placement (private.ge_pl_placer) decide ; une
+    -- ecriture de groupe_membres, la demande passe a classe_validee, le journal ; cle d'idempotence. Relue par l'agent du lot le 30/11/2026.
+    'placer_choix_classe(uuid,text,uuid)',
     'ajouter_eleve_groupe(uuid,uuid,text)',
     'ajouter_niveau_programme(uuid,text,text,text,integer,text)',
     'annuler_evaluation(uuid,text)',
