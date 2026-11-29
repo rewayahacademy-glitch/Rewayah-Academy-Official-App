@@ -14326,7 +14326,7 @@ class _Traductions$onboarding$famille$ar extends Traductions$onboarding$famille$
 	@override String get titre => 'هذه عائلتك';
 	@override String get suivant => 'أضف الطفل التالي';
 	@override String get ajouter => 'أضف طالبًا آخر';
-	@override String get aussi => 'سأحضر الدروس أنا أيضًا';
+	@override String get aussi => 'أسجّل نفسي طالبًا أيضًا';
 }
 
 // Path: onboarding.niveau
@@ -14608,6 +14608,8 @@ class _Traductions$onboarding$recap$ar extends Traductions$onboarding$recap$fr {
 	@override String get direction => 'تقرأ الإدارة كل طلب قبل تكوين الفصل.';
 	@override String get rembourse => 'إن لم يكن الطالب راضيًا، يُعاد إليه المبلغ خلال 14 يومًا، بعد خصم الحصص التي حضرها.';
 	@override String get corriger => 'يمكنك تصحيح هذه الإجابات بعد القبول.';
+	@override String get vousAussi => 'ستكون طالبًا أيضًا: سيُنشأ لك ملف طالب بإجاباتك.';
+	@override String get nePasEtre => 'لن أكون طالبًا';
 	@override String get cta => 'صحيح، أنشئ حسابي';
 }
 
@@ -49292,7 +49294,7 @@ extension on TraductionsAr {
 			'onboarding.famille.titre' => 'هذه عائلتك',
 			'onboarding.famille.suivant' => 'أضف الطفل التالي',
 			'onboarding.famille.ajouter' => 'أضف طالبًا آخر',
-			'onboarding.famille.aussi' => 'سأحضر الدروس أنا أيضًا',
+			'onboarding.famille.aussi' => 'أسجّل نفسي طالبًا أيضًا',
 			'onboarding.niveau.dit' => 'أجب بأدقّ ما يمكن: سيتحقّق المعلّم في الحصة الأولى.',
 			'onboarding.niveau.titreMoi' => 'أين أنت اليوم؟',
 			'onboarding.niveau.titre' => ({required Object prenom}) => 'أين ⁨${prenom}⁩ اليوم؟',
@@ -49520,6 +49522,8 @@ extension on TraductionsAr {
 			'onboarding.recap.direction' => 'تقرأ الإدارة كل طلب قبل تكوين الفصل.',
 			'onboarding.recap.rembourse' => 'إن لم يكن الطالب راضيًا، يُعاد إليه المبلغ خلال 14 يومًا، بعد خصم الحصص التي حضرها.',
 			'onboarding.recap.corriger' => 'يمكنك تصحيح هذه الإجابات بعد القبول.',
+			'onboarding.recap.vousAussi' => 'ستكون طالبًا أيضًا: سيُنشأ لك ملف طالب بإجاباتك.',
+			'onboarding.recap.nePasEtre' => 'لن أكون طالبًا',
 			'onboarding.recap.cta' => 'صحيح، أنشئ حسابي',
 			'onboarding.acces.dit' => 'الخطوة الأخيرة: إلى أين أرسل رابط الدخول؟',
 			'onboarding.acces.titre' => 'بريدك الإلكتروني',
@@ -49900,10 +49904,10 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.rubriques.reglages.titre' => 'الإعدادات',
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.titre' => 'تفعيل الصفوف المختلطة للأطفال',
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.aide' => 'إعداد يغيّر تكوين صفوف الأطفال.',
-			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'الإعدادات الأخرى',
-			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'الإعدادات العامة للأكاديمية.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'الإعدادات الأخرى',
+			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'الإعدادات العامة للأكاديمية.',
 			'ge.equipe.capacites.rubriques.autre.titre' => 'أخرى',
 			'ge.equipe.capacites.inconnue.titre' => 'صلاحية أخرى',
 			'ge.equipe.capacites.inconnue.aide' => 'لا تعرف هذه النسخة من التطبيق وصفها بعد.',
@@ -50414,10 +50418,10 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.placesLibres' => 'مقاعد شاغرة',
 			'ge.eleves.dossier.raisons.classeVide' => 'حلقة فارغة',
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
-			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
-			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
+			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'اللغة غير معروفة',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'المعلّم موجود',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'بانتظار معلّم',

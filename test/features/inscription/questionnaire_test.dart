@@ -8,6 +8,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -1203,6 +1204,120 @@ void main() {
       expect(a[1].lecture, LectureCoran.warsh);
       expect(a[1].sourates, <String>['fatiha']);
       expect(a[1].objectif, ObjectifOnboarding.memoriser);
+    });
+  });
+
+  group('V1-INSCRIPTION-APPREND-AUSSI : un parent eleve le sait, et peut '
+      'y renoncer', () {
+    const QuestionnaireInscription parentEtEleve = QuestionnaireInscription(
+      commence: true,
+      apprendre: true,
+      pourQui: PourQui.plusieurs,
+      apprenants: <ApprenantQuestionnaire>[
+        ApprenantQuestionnaire(
+          prenom: 'Yasmine',
+          age: 9,
+          genre: Genre.femme,
+          niveau: NiveauDeclare.debutLettres,
+          objectif: ObjectifOnboarding.lire,
+        ),
+        ApprenantQuestionnaire(
+          prenom: 'Amina',
+          genre: Genre.femme,
+          niveau: NiveauDeclare.debutLettres,
+          objectif: ObjectifOnboarding.indecis,
+          titulaire: true,
+        ),
+        ApprenantQuestionnaire(
+          prenom: 'Bilal',
+          age: 12,
+          genre: Genre.homme,
+          niveau: NiveauDeclare.debutLettres,
+          objectif: ObjectifOnboarding.lire,
+        ),
+      ],
+      langue: 'francais',
+      fuseau: 'Europe/Paris',
+    );
+
+    test('le lien dit que l adulte sera lui-meme eleve', () {
+      expect(t.onboarding.famille.aussi, 'Je m’inscris aussi comme élève');
+      expect(t.onboarding.famille.aussi, isNot(contains('suivrai')));
+    });
+
+    test('retirer le titulaire (pas au rang 0) ne laisse que les enfants', () {
+      final ProviderContainer c = ProviderContainer();
+      addTearDown(c.dispose);
+      ecrireMemoireAppareil(clefQuestionnaire, parentEtEleve.versTexte());
+      c.read(questionnaireInscriptionProvider.notifier).retirerTitulaire();
+      final QuestionnaireInscription q = c.read(
+        questionnaireInscriptionProvider,
+      );
+      expect(q.titulaireApprend, isFalse);
+      expect(q.apprenants.map((ApprenantQuestionnaire a) => a.prenom), <String>[
+        'Yasmine',
+        'Bilal',
+      ]);
+      expect(
+        q.apprenantsPourServeur().any(
+          (Map<String, Object?> a) => a['est_titulaire'] == true,
+        ),
+        isFalse,
+      );
+    });
+
+    test('« Pour moi » n est pas touche', () {
+      final ProviderContainer c = ProviderContainer();
+      addTearDown(c.dispose);
+      ecrireMemoireAppareil(clefQuestionnaire, _moiComplet.versTexte());
+      c.read(questionnaireInscriptionProvider.notifier).retirerTitulaire();
+      expect(c.read(questionnaireInscriptionProvider).apprenants, hasLength(1));
+      expect(c.read(questionnaireInscriptionProvider).titulaireApprend, isTrue);
+    });
+
+    for (final Size taille in const <Size>[Size(390, 844), Size(1440, 900)]) {
+      testWidgets('au recapitulatif a ${taille.width.toInt()} : la phrase, '
+          'puis « Je ne serai pas eleve » retire sa fiche', (
+        WidgetTester tester,
+      ) async {
+        ecrireMemoireAppareil(clefQuestionnaire, parentEtEleve.versTexte());
+        await _monter(
+          tester,
+          '${Routes.commencer}?etape=recap',
+          taille: taille,
+        );
+        expect(find.text(t.onboarding.recap.vousAussi), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await _taper(
+          tester,
+          find.byKey(const Key('questionnaire-recap-ne-pas-etre')),
+        );
+        expect(find.text(t.onboarding.recap.vousAussi), findsNothing);
+        final QuestionnaireInscription q = QuestionnaireInscription.depuisTexte(
+          lireMemoireAppareil(clefQuestionnaire),
+        );
+        expect(q.titulaireApprend, isFalse);
+        expect(q.apprenants, hasLength(2));
+      });
+    }
+
+    testWidgets('en arabe a 390 : rien ne deborde', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      ecrireMemoireAppareil(clefQuestionnaire, parentEtEleve.versTexte());
+      await _monter(tester, '${Routes.commencer}?etape=recap');
+      expect(find.text(t.onboarding.recap.vousAussi), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('« Pour moi » : aucune phrase « Vous serez aussi eleve »', (
+      WidgetTester tester,
+    ) async {
+      ecrireMemoireAppareil(clefQuestionnaire, _moiComplet.versTexte());
+      await _monter(tester, '${Routes.commencer}?etape=recap');
+      expect(find.text(t.onboarding.recap.vousAussi), findsNothing);
     });
   });
 

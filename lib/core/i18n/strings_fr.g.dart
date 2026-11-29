@@ -28779,8 +28779,8 @@ class Traductions$onboarding$famille$fr {
 	/// fr: 'Ajouter un autre élève'
 	String get ajouter => 'Ajouter un autre élève';
 
-	/// fr: 'Je suivrai aussi des cours'
-	String get aussi => 'Je suivrai aussi des cours';
+	/// fr: 'Je m’inscris aussi comme élève'
+	String get aussi => 'Je m’inscris aussi comme élève';
 }
 
 // Path: onboarding.niveau
@@ -29390,6 +29390,12 @@ class Traductions$onboarding$recap$fr {
 
 	/// fr: 'Vous pourrez corriger ces réponses après l'acceptation.'
 	String get corriger => 'Vous pourrez corriger ces réponses après l\'acceptation.';
+
+	/// fr: 'Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.'
+	String get vousAussi => 'Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.';
+
+	/// fr: 'Je ne serai pas élève'
+	String get nePasEtre => 'Je ne serai pas élève';
 
 	/// fr: 'C'est exact, créer mon compte'
 	String get cta => 'C\'est exact, créer mon compte';
@@ -80643,7 +80649,7 @@ extension on Traductions {
 			'onboarding.famille.titre' => 'Voici votre famille',
 			'onboarding.famille.suivant' => 'Ajouter l’enfant suivant',
 			'onboarding.famille.ajouter' => 'Ajouter un autre élève',
-			'onboarding.famille.aussi' => 'Je suivrai aussi des cours',
+			'onboarding.famille.aussi' => 'Je m’inscris aussi comme élève',
 			'onboarding.niveau.dit' => 'Répondez au plus juste : un enseignant vérifiera lors de la première séance.',
 			'onboarding.niveau.titreMoi' => 'Où en êtes-vous aujourd\'hui ?',
 			'onboarding.niveau.titre' => ({required Object prenom}) => 'Où en est ${prenom} aujourd\'hui ?',
@@ -80871,6 +80877,8 @@ extension on Traductions {
 			'onboarding.recap.direction' => 'La direction lit chaque demande avant de former la classe.',
 			'onboarding.recap.rembourse' => 'Si l\'élève n\'est pas satisfait, il est remboursé dans les 14 jours, moins les séances déjà suivies.',
 			'onboarding.recap.corriger' => 'Vous pourrez corriger ces réponses après l\'acceptation.',
+			'onboarding.recap.vousAussi' => 'Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.',
+			'onboarding.recap.nePasEtre' => 'Je ne serai pas élève',
 			'onboarding.recap.cta' => 'C\'est exact, créer mon compte',
 			'onboarding.acces.dit' => 'Dernière étape : où puis-je envoyer votre lien de connexion ?',
 			'onboarding.acces.titre' => 'Votre adresse e-mail',
@@ -81251,10 +81259,10 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.reglages.titre' => 'Réglages',
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.titre' => 'Activer les classes mixtes pour les enfants',
 			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.aide' => 'Un réglage qui change la composition des classes d\'enfants.',
-			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'Les autres réglages',
-			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'Les réglages généraux de l\'académie.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'Les autres réglages',
+			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'Les réglages généraux de l\'académie.',
 			'ge.equipe.capacites.rubriques.autre.titre' => 'Autres',
 			'ge.equipe.capacites.inconnue.titre' => 'Une autre capacité',
 			'ge.equipe.capacites.inconnue.aide' => 'Cette version de l\'application ne sait pas encore la décrire.',
@@ -81765,10 +81773,10 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.placesLibres' => 'Places libres',
 			'ge.eleves.dossier.raisons.classeVide' => 'Classe vide',
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
-			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
-			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
+			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Langue inconnue',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Enseignant déjà en place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'En attente d\'enseignant',
