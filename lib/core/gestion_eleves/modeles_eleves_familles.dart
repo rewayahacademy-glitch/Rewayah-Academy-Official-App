@@ -226,6 +226,7 @@ class LigneFamille {
     this.langue,
     this.fuseau,
     this.responsable,
+    this.titulaireId,
   });
 
   /// Lit une ligne du serveur.
@@ -238,6 +239,7 @@ class LigneFamille {
       id: _s(j['id']) ?? '',
       nom: _s(j['nom']) ?? '',
       etat: etatFamilleDepuisSql(_s(j['etat'])),
+      titulaireId: _s(t['id']),
       titulairePrenom: _s(t['prenom']) ?? '',
       titulaireNom: _s(t['nom']) ?? '',
       secondAdulte: j['secondAdulte'] == true,
@@ -293,6 +295,9 @@ class LigneFamille {
 
   /// Nom du collaborateur responsable du dossier.
   final String? responsable;
+
+  /// L'identifiant du profil du titulaire (la suppression groupee).
+  final String? titulaireId;
 }
 
 /// Un adulte de l'arbre (titulaire, second adulte, autre adulte).

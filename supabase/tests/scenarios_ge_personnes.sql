@@ -683,6 +683,11 @@ BEGIN
   PERFORM pg_temp.ok((SELECT count(*) FROM jsonb_array_elements(public.lister_eleves('tous') -> 'lignes') x
                        WHERE (x -> 'signaux') @> '"acces_echu"'::jsonb) = n,
                      'eleves : le signal ne sort que pour les memes eleves hors filtre');
+  -- La tuile du centre de commande compte exactement les lignes de la liste filtree.
+  PERFORM pg_temp.ok((SELECT i.comptes_echus FROM public.indicateurs_admin() i)
+                     = (public.lister_familles('toutes', NULL, '{"signal":"acces_echu"}') ->> 'total')::int,
+                     'tuile acces_echus = lignes de la liste Familles filtree');
+  PERFORM pg_temp.ok((SELECT i.comptes_echus FROM public.indicateurs_admin() i) = 1, 'tuile : une famille');
   BEGIN PERFORM public.lister_eleves('tous', NULL, '{"signal":"inconnu"}');
     RAISE EXCEPTION 'PERSONNES ROUGE : signal inconnu accepte (eleves)';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;

@@ -30,9 +30,14 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/features/admin_comptes/gestes_compte.dart'
+    show cleBilanSuppression;
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
+import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
+    show nomComplet;
 import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
@@ -130,6 +135,7 @@ List<LigneFamille> _familles() => <LigneFamille>[
       eleves: 3,
       elevesActifs: 2,
       signaux: i == 1 ? <SignalEleve>[SignalEleve.paiementRetard] : const [],
+      titulaireId: 'tit$i',
       dette: i == 1,
       couleur: i,
       responsable: i == 0 ? 'Leila B.' : null,
@@ -548,6 +554,147 @@ void main() {
       },
     );
 
+    Finder caseDe(LigneEleve e) => find.byWidgetPredicate(
+      (Widget w) =>
+          w is CaseACocher &&
+          w.libelle ==
+              t.commun.listes.cocherLigne(objet: nomComplet(e.prenom, e.nom)),
+    );
+
+    Future<_PortRetraits> monterAvecRetraits(
+      WidgetTester tester, {
+      int refusAvant = 0,
+      _PortMfa? mfa,
+      FauxEleves? faux,
+    }) async {
+      final _PortRetraits port = _PortRetraits()..refusAvant = refusAvant;
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/eleves',
+        ecran: (_) => const ElevesPage(),
+        surcharges: <Override>[
+          ..._surcharges(retraits: port, eleves: faux),
+          if (mfa != null) portMfaProvider.overrideWithValue(mfa),
+          if (mfa != null) sessionProvider.overrideWith(_SessionDirection.new),
+        ],
+        largeur: 1440,
+        hauteur: 900,
+      );
+      return port;
+    }
+
+    testWidgets(
+      'suppression groupee : deux eleves coches, « Supprimer » part '
+      'une fois avec les deux, apres la confirmation ; la page dit le bilan',
+      (tester) async {
+        final List<LigneEleve> lignes = _eleves();
+        final _PortRetraits port = await monterAvecRetraits(tester);
+        await tester.tap(caseDe(lignes[0]));
+        await laisser(tester);
+        await tester.tap(caseDe(lignes[1]));
+        await laisser(tester);
+        expect(find.byKey(ElevesPage.cleBarreSelection), findsOneWidget);
+        await tester.tap(find.byKey(ElevesPage.cleSupprimerSelection));
+        await laisser(tester);
+        expect(port.envois, isEmpty);
+        await tester.tap(
+          find.text(t.admin.comptes.retrait.supprimerSelection(n: 2)).last,
+        );
+        await laisser(tester);
+        expect(port.envois.single.toSet(), <String>{'e0', 'e1'});
+        expect(find.byKey(cleBilanSuppression), findsOneWidget);
+        expect(find.byKey(ElevesPage.cleBarreSelection), findsNothing);
+      },
+    );
+
+    testWidgets('suppression groupee de bout en bout : 2 lignes cochees, '
+        '« Supprimer », confirmation, double verification, un seul appel '
+        'accepte avec les 2 identifiants', (tester) async {
+      final List<LigneEleve> lignes = _eleves();
+      final _PortMfa mfa = _PortMfa();
+      final _PortRetraits port = await monterAvecRetraits(
+        tester,
+        refusAvant: 1,
+        mfa: mfa,
+      );
+      await tester.tap(caseDe(lignes[2]));
+      await laisser(tester);
+      await tester.tap(caseDe(lignes[3]));
+      await laisser(tester);
+      await tester.tap(find.byKey(ElevesPage.cleSupprimerSelection));
+      await laisser(tester);
+      expect(port.appels, 0);
+      await tester.tap(
+        find.text(t.admin.comptes.retrait.supprimerSelection(n: 2)).last,
+      );
+      await laisser(tester);
+      expect(port.appels, 1);
+      expect(port.envois, isEmpty);
+      await tester.enterText(find.byKey(CleDoubleVerification.champ), '123456');
+      await tester.tap(find.byKey(CleDoubleVerification.confirmer));
+      await laisser(tester);
+      expect(mfa.codes, <String>['123456']);
+      expect(port.appels, 2);
+      expect(port.envois, hasLength(1));
+      expect(port.envois.single.toSet(), <String>{'e2', 'e3'});
+    });
+
+    testWidgets(
+      'suppression groupee : 60 eleves, la case d\u2019en-tete retient '
+      'la seule page affichee, la barre dit ce nombre',
+      (tester) async {
+        final List<LigneEleve> beaucoup = <LigneEleve>[
+          for (int i = 0; i < 60; i++)
+            LigneEleve(
+              id: 'x$i',
+              matricule: 'RA-26-${9000 + i}',
+              prenom: 'Eleve$i',
+              nom: 'Essai',
+              genre: 'female',
+              mineur: true,
+              photo: true,
+              phase: PhaseEleve.enClasse,
+              signaux: const <SignalEleve>[],
+            ),
+        ];
+        await monterAvecRetraits(tester, faux: FauxEleves(eleves: beaucoup));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is CaseACocher && w.libelle == t.commun.listes.cocherPage,
+          ),
+        );
+        await laisser(tester);
+        const int n = 60;
+        expect(
+          find.text(t.admin.comptes.retrait.retenus(n: n)),
+          findsOneWidget,
+        );
+        expect(
+          find.text(t.admin.comptes.retrait.supprimerSelection(n: n)),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('suppression groupee : changer de tri garde la selection, '
+        'changer de vue la vide', (tester) async {
+      final List<LigneEleve> lignes = _eleves();
+      await monterAvecRetraits(tester);
+      await tester.tap(caseDe(lignes[0]));
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleBarreSelection), findsOneWidget);
+      await tester.tap(find.byKey(ElevesPage.cleParFamille));
+      await laisser(tester);
+      await tester.tap(find.byKey(ElevesPage.cleParFamille));
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleBarreSelection), findsOneWidget);
+      await tester.tap(find.text(t.ge.eleves.vue.sansClasse).first);
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleBarreSelection), findsNothing);
+      expect(find.byKey(ElevesPage.cleSupprimerSelection), findsNothing);
+    });
+
     testWidgets('vide : une phrase, pas un tableau vide', (tester) async {
       await _monterEleves(
         tester,
@@ -714,6 +861,50 @@ void main() {
         isFalse,
       );
       expect(faux.signauxDemandes.last, isNull);
+    });
+
+    testWidgets('suppression groupee des familles : deux familles cochees, '
+        'confirmation, double verification, un seul appel accepte avec les '
+        'deux comptes de titulaire', (tester) async {
+      final _PortRetraits port = _PortRetraits()..refusAvant = 1;
+      final _PortMfa mfa = _PortMfa();
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles',
+        ecran: (_) => const FamillesPage(),
+        autres: <String>['/admin/familles/:foyerId'],
+        surcharges: <Override>[
+          ..._surcharges(retraits: port),
+          portMfaProvider.overrideWithValue(mfa),
+          sessionProvider.overrideWith(_SessionDirection.new),
+        ],
+      );
+      final List<LigneFamille> lignes = _familles();
+      Finder caseDeF(LigneFamille l) => find.byWidgetPredicate(
+        (Widget w) =>
+            w is CaseACocher &&
+            w.libelle == t.commun.listes.cocherLigne(objet: l.nom),
+      );
+      await tester.tap(caseDeF(lignes[0]));
+      await laisser(tester);
+      await tester.tap(caseDeF(lignes[2]));
+      await laisser(tester);
+      expect(find.byKey(FamillesPage.cleBarreSelection), findsOneWidget);
+      await tester.tap(find.byKey(FamillesPage.cleSupprimerSelection));
+      await laisser(tester);
+      expect(port.appels, 0);
+      await tester.tap(
+        find.text(t.admin.comptes.retrait.supprimerSelection(n: 2)).last,
+      );
+      await laisser(tester);
+      expect(port.appels, 1);
+      expect(port.envois, isEmpty);
+      await tester.enterText(find.byKey(CleDoubleVerification.champ), '123456');
+      await tester.tap(find.byKey(CleDoubleVerification.confirmer));
+      await laisser(tester);
+      expect(port.appels, 2);
+      expect(port.envois.single.toSet(), <String>{'tit0', 'tit2'});
+      expect(find.byKey(cleBilanSuppression), findsOneWidget);
     });
 
     testWidgets('vide et erreur', (tester) async {

@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/service_comptes.dart' show CompteAdmin;
+import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
@@ -33,7 +35,15 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_comptes/gestes_compte.dart'
+    show
+        BarreSuppressionComptes,
+        BilanSuppression,
+        VueBilanSuppression,
+        plafondSuppressionComptes,
+        supprimerComptes;
 import '../admin_eleves/libelles_eleves.dart';
+import '../admin_eleves/suppression_compte.dart';
 
 /// Ce que la liste demande au serveur.
 @immutable
@@ -93,6 +103,16 @@ class FamillesPage extends ConsumerStatefulWidget {
   /// La cle d'une ligne de famille.
   static Key cleLigne(String id) => ValueKey<String>('famille-$id');
 
+  /// La barre de la selection groupee.
+  static const Key cleBarreSelection = ValueKey<String>(
+    'familles-barre-selection',
+  );
+
+  /// Le bouton « Supprimer » de la selection groupee.
+  static const Key cleSupprimerSelection = ValueKey<String>(
+    'familles-supprimer-selection',
+  );
+
   /// La cle du filtre « Acces echus ».
   static const Key cleAccesEchus = ValueKey<String>('familles-acces-echus');
 
@@ -111,6 +131,12 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   String _recherche = '';
   final TextEditingController _saisie = TextEditingController();
   Timer? _attente;
+
+  /// Les familles cochees (le compte du titulaire se supprime ; la case
+  /// n'existe que parce que l'operation est reelle : LISTES-1).
+  final Map<String, LigneFamille> _choisies = <String, LigneFamille>{};
+  BilanSuppression? _bilan;
+  bool _suppressionEnCours = false;
 
   RequeteFamilles? _suiteDe;
   List<LigneFamille> _suite = <LigneFamille>[];
@@ -142,6 +168,43 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     if (mounted && applique != _recherche) {
       setState(() => _recherche = applique);
     }
+  }
+
+  /// Les comptes des titulaires des familles cochees (celles dont le serveur
+  /// n'a pas rendu le titulaire n'ont pas de case).
+  List<CompteAdmin> _comptes() => <CompteAdmin>[
+    for (final LigneFamille f in _choisies.values)
+      compteASupprimer(
+        profilId: f.titulaireId!,
+        identifiant: '',
+        prenom: f.titulairePrenom,
+        nom: f.titulaireNom,
+        role: AppRole.guardian,
+      ),
+  ];
+
+  /// Supprime les comptes des titulaires coches : le meme geste, la meme
+  /// confirmation et la meme double verification que la page Famille.
+  Future<void> _supprimerSelection(RequeteFamilles requete) async {
+    if (_suppressionEnCours || _choisies.isEmpty) return;
+    final BilanSuppression? bilan = await supprimerComptes(
+      context,
+      ref,
+      _comptes(),
+      onDebut: () => setState(() {
+        _suppressionEnCours = true;
+        _bilan = null;
+      }),
+    );
+    if (bilan == null || !mounted) return;
+    ref.invalidate(famillesPremierePageProvider(requete));
+    setState(() {
+      _suppressionEnCours = false;
+      _bilan = bilan;
+      if (!bilan.avantEnvoi) _choisies.clear();
+      _suite = <LigneFamille>[];
+      _curseur = null;
+    });
   }
 
   Future<void> _chargerSuite(RequeteFamilles r, String curseur) async {
@@ -196,6 +259,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       _curseur = null;
       _suiteEnCours = false;
       _suiteEchec = false;
+      // Une autre liste : la selection ne suit pas.
+      _choisies.clear();
     }
     final AsyncValue<PageCurseur<LigneFamille>> premiere = ref.watch(
       famillesPremierePageProvider(requete),
@@ -290,7 +355,42 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   Widget _corps(PageCurseur<LigneFamille> page, RequeteFamilles requete) {
     _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
     final List<LigneFamille> lignes = <LigneFamille>[...page.lignes, ..._suite];
-    final Widget commandes = _commandes();
+    final Widget commandes = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (_choisies.isNotEmpty) ...<Widget>[
+          BarreSuppressionComptes(
+            cleBarre: FamillesPage.cleBarreSelection,
+            cleSupprimer: FamillesPage.cleSupprimerSelection,
+            nombre: _choisies.length,
+            surLaPage: lignes
+                .where((LigneFamille f) => _choisies.containsKey(f.id))
+                .length,
+            enCours: _suppressionEnCours,
+            onRelacher: () => setState(_choisies.clear),
+            onSupprimer: () => unawaited(_supprimerSelection(requete)),
+          ),
+          if (_choisies.length > plafondSuppressionComptes) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              t.admin.comptes.retrait.tropGrand(
+                n: '$plafondSuppressionComptes',
+              ),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+          Ecart.vMd,
+        ],
+        if (_bilan case final BilanSuppression bilan) ...<Widget>[
+          VueBilanSuppression(
+            bilan: bilan,
+            onFermer: () => setState(() => _bilan = null),
+          ),
+          Ecart.vMd,
+        ],
+        _commandes(),
+      ],
+    );
     if (lignes.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,6 +450,27 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
       lignesCartes: true,
       lignes: lignes,
       cle: (LigneFamille f) => FamillesPage.cleLigne(f.id),
+      selection: SelectionCollection<LigneFamille>(
+        estCochee: (LigneFamille f) => _choisies.containsKey(f.id),
+        // Pas de case sans titulaire connu : jamais une case grisee.
+        estCochable: (LigneFamille f) => f.titulaireId != null,
+        onBasculer: (LigneFamille f) => setState(() {
+          _bilan = null;
+          if (_choisies.remove(f.id) == null) _choisies[f.id] = f;
+        }),
+        onBasculerPage: (bool cocher) => setState(() {
+          _bilan = null;
+          for (final LigneFamille f in lignes) {
+            if (f.titulaireId == null) continue;
+            if (cocher) {
+              _choisies[f.id] = f;
+            } else {
+              _choisies.remove(f.id);
+            }
+          }
+        }),
+        libelleLigne: (LigneFamille f) => f.nom,
+      ),
       colonnes: <ColonneDonnees<LigneFamille>>[
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.famille,

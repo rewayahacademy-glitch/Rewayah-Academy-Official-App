@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/service_groupes.dart';
 import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
@@ -47,7 +48,12 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_comptes/gestes_compte.dart'
-    show BilanSuppression, VueBilanSuppression;
+    show
+        BarreSuppressionComptes,
+        BilanSuppression,
+        VueBilanSuppression,
+        plafondSuppressionComptes,
+        supprimerComptes;
 import '../admin_familles/familles_donnees.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'libelles_eleves.dart';
@@ -146,6 +152,16 @@ class ElevesPage extends ConsumerStatefulWidget {
   /// La cle de la page.
   static const Key clePage = ValueKey<String>('eleves-page');
 
+  /// La barre de la selection groupee.
+  static const Key cleBarreSelection = ValueKey<String>(
+    'eleves-barre-selection',
+  );
+
+  /// Le bouton « Supprimer » de la selection groupee.
+  static const Key cleSupprimerSelection = ValueKey<String>(
+    'eleves-supprimer-selection',
+  );
+
   /// La cle d'une ligne d'eleve.
   static Key cleLigne(String id) => ValueKey<String>('eleve-$id');
 
@@ -170,6 +186,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       : '';
   BilanSuppression? _bilan;
   bool _suppressionEnCours = false;
+
+  /// Les eleves coches pour une suppression groupee (la case n'existe que
+  /// parce que l'operation est reelle : LISTES-1).
+  final Map<String, LigneEleve> _choisis = <String, LigneEleve>{};
   String? _classe;
   String? _foyer;
   String? _signal;
@@ -252,6 +272,39 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     });
   }
 
+  CompteAdmin _compteDe(LigneEleve e) => compteASupprimer(
+    profilId: e.id,
+    identifiant: e.matricule,
+    prenom: e.prenom,
+    nom: e.nom,
+    role: AppRole.student,
+  );
+
+  /// Supprime les eleves coches : le meme geste, la meme confirmation et la
+  /// meme double verification que la suppression d'un seul compte.
+  Future<void> _supprimerSelection(RequeteEleves requete) async {
+    if (_suppressionEnCours || _choisis.isEmpty) return;
+    final BilanSuppression? bilan = await supprimerComptes(
+      context,
+      ref,
+      <CompteAdmin>[for (final LigneEleve e in _choisis.values) _compteDe(e)],
+      onDebut: () => setState(() {
+        _suppressionEnCours = true;
+        _bilan = null;
+      }),
+    );
+    if (bilan == null || !mounted) return;
+    ref.invalidate(elevesPremierePageProvider(requete));
+    setState(() {
+      _suppressionEnCours = false;
+      _bilan = bilan;
+      // Rien n'est parti (hors connexion avant l'envoi) : la selection reste.
+      if (!bilan.avantEnvoi) _choisis.clear();
+      _suite = <LigneEleve>[];
+      _curseur = null;
+    });
+  }
+
   void _ouvrir(LigneEleve e) =>
       context.push(RoutesGestionEleves.elevePour(e.id));
 
@@ -301,6 +354,16 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   Widget build(BuildContext context) {
     final RequeteEleves requete = _requete;
     if (_suiteDe != requete) {
+      // Un autre tri garde la selection ; une autre liste la vide.
+      final RequeteEleves? avant = _suiteDe;
+      if (avant == null ||
+          avant.vue != requete.vue ||
+          avant.recherche != requete.recherche ||
+          avant.classe != requete.classe ||
+          avant.foyer != requete.foyer ||
+          avant.signal != requete.signal) {
+        _choisis.clear();
+      }
       _suiteDe = requete;
       _suite = <LigneEleve>[];
       _curseur = null;
@@ -496,6 +559,29 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (_choisis.isNotEmpty && !_parFamille) ...<Widget>[
+          BarreSuppressionComptes(
+            cleBarre: ElevesPage.cleBarreSelection,
+            cleSupprimer: ElevesPage.cleSupprimerSelection,
+            nombre: _choisis.length,
+            surLaPage: lignes
+                .where((LigneEleve e) => _choisis.containsKey(e.id))
+                .length,
+            enCours: _suppressionEnCours,
+            onRelacher: () => setState(_choisis.clear),
+            onSupprimer: () => unawaited(_supprimerSelection(requete)),
+          ),
+          if (_choisis.length > plafondSuppressionComptes) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              t.admin.comptes.retrait.tropGrand(
+                n: '$plafondSuppressionComptes',
+              ),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+          Ecart.vMd,
+        ],
         if (_bilan case final BilanSuppression bilan) ...<Widget>[
           VueBilanSuppression(
             bilan: bilan,
@@ -550,6 +636,26 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       cle: (LigneEleve e) => ElevesPage.cleLigne(e.id),
       colonnes: _colonnes(),
       onSelectionner: _ouvrir,
+      // La suppression groupee : une case par ligne, « Cocher la page » =
+      // la page lue seulement.
+      selection: SelectionCollection<LigneEleve>(
+        estCochee: (LigneEleve e) => _choisis.containsKey(e.id),
+        onBasculer: (LigneEleve e) => setState(() {
+          _bilan = null;
+          if (_choisis.remove(e.id) == null) _choisis[e.id] = e;
+        }),
+        onBasculerPage: (bool cocher) => setState(() {
+          _bilan = null;
+          for (final LigneEleve e in lignes) {
+            if (cocher) {
+              _choisis[e.id] = e;
+            } else {
+              _choisis.remove(e.id);
+            }
+          }
+        }),
+        libelleLigne: (LigneEleve e) => nomComplet(e.prenom, e.nom),
+      ),
       // « Supprimer ce compte » : le geste de l'ancienne page Comptes, avec
       // sa confirmation et sa double verification.
       actionsLigne: (BuildContext _, LigneEleve e) => MenuActions(
