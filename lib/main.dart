@@ -178,6 +178,10 @@ import 'core/fraicheur/port_veille.dart';
 import 'core/fraicheur/veille_supabase.dart';
 import 'core/gestion_eleves/capacites_direction.dart';
 import 'core/gestion_eleves/capacites_direction_supabase.dart';
+import 'core/gestion_eleves/contacts_masques_supabase.dart';
+import 'core/gestion_eleves/equipe_direction_supabase.dart';
+import 'core/gestion_eleves/port_contacts_masques.dart';
+import 'core/gestion_eleves/port_equipe_direction.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/identite/matricule_supabase.dart';
 import 'core/identite/nom_propre.dart';
@@ -355,6 +359,12 @@ List<Override> _surchargesAppReelle() => <Override>[
   persistanceBrouillonProvider.overrideWithValue(true),
   portEquipeProvider.overrideWithValue(
     EquipeSupabase(Supabase.instance.client),
+  ),
+  portContactsMasquesProvider.overrideWithValue(
+    ContactsMasquesSupabase(Supabase.instance.client),
+  ),
+  portEquipeDirectionProvider.overrideWithValue(
+    EquipeDirectionSupabase(Supabase.instance.client),
   ),
   portInscriptionAssocieProvider.overrideWithValue(
     InscriptionAssocieSupabase(Supabase.instance.client),

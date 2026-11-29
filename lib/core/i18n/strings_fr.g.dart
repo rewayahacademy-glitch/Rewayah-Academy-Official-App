@@ -4899,6 +4899,7 @@ class Traductions$ge$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$ge$equipe$fr equipe = Traductions$ge$equipe$fr.internal(_root);
 	late final Traductions$ge$antifuite$fr antifuite = Traductions$ge$antifuite$fr.internal(_root);
 	late final Traductions$ge$codes$fr codes = Traductions$ge$codes$fr.internal(_root);
 	late final Traductions$ge$barre$fr barre = Traductions$ge$barre$fr.internal(_root);
@@ -13696,6 +13697,12 @@ class Traductions$admin$fonctionnalites$fr {
 
 	/// fr: 'Autorise plusieurs élèves dans une même séance de visioconférence.'
 	String get multiParticipantsDetail => 'Autorise plusieurs élèves dans une même séance de visioconférence.';
+
+	/// fr: 'Photo obligatoire pour placer un enfant'
+	String get photoEnfant => 'Photo obligatoire pour placer un enfant';
+
+	/// fr: 'Allumé, un enfant sans photo ne peut pas être placé dans une classe : seul son tuteur peut la déposer depuis son espace. Éteint, la photo n'est plus demandée pour placer.'
+	String get photoEnfantDetail => 'Allumé, un enfant sans photo ne peut pas être placé dans une classe : seul son tuteur peut la déposer depuis son espace. Éteint, la photo n\'est plus demandée pour placer.';
 
 	/// fr: 'Participants maximum'
 	String get participantsMax => 'Participants maximum';
@@ -29504,6 +29511,45 @@ class Traductions$onboarding$fin$fr {
 	String get suivre => 'Suivre ma demande';
 }
 
+// Path: ge.equipe
+class Traductions$ge$equipe$fr {
+	Traductions$ge$equipe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Équipe de la direction'
+	String get titre => 'Équipe de la direction';
+
+	/// fr: 'Les collaborateurs qui vous aident à tenir l'académie, et ce que chacun peut faire.'
+	String get sousTitre => 'Les collaborateurs qui vous aident à tenir l\'académie, et ce que chacun peut faire.';
+
+	/// fr: 'Inviter un collaborateur'
+	String get inviter => 'Inviter un collaborateur';
+
+	late final Traductions$ge$equipe$roles$fr roles = Traductions$ge$equipe$roles$fr.internal(_root);
+	late final Traductions$ge$equipe$collaborateurs$fr collaborateurs = Traductions$ge$equipe$collaborateurs$fr.internal(_root);
+	late final Traductions$ge$equipe$invitations$fr invitations = Traductions$ge$equipe$invitations$fr.internal(_root);
+	late final Traductions$ge$equipe$alertes$fr alertes = Traductions$ge$equipe$alertes$fr.internal(_root);
+	late final Traductions$ge$equipe$mesDossiers$fr mesDossiers = Traductions$ge$equipe$mesDossiers$fr.internal(_root);
+	late final Traductions$ge$equipe$liens$fr liens = Traductions$ge$equipe$liens$fr.internal(_root);
+
+	/// fr: 'Un droit sur les candidatures des enseignants, donné à une personne.'
+	String get missionsPhrase => 'Un droit sur les candidatures des enseignants, donné à une personne.';
+
+	late final Traductions$ge$equipe$droits$fr droits = Traductions$ge$equipe$droits$fr.internal(_root);
+	late final Traductions$ge$equipe$indisponible$fr indisponible = Traductions$ge$equipe$indisponible$fr.internal(_root);
+	late final Traductions$ge$equipe$invitation$fr invitation = Traductions$ge$equipe$invitation$fr.internal(_root);
+	late final Traductions$ge$equipe$collaborateur$fr collaborateur = Traductions$ge$equipe$collaborateur$fr.internal(_root);
+
+	/// fr: 'Écrivez un motif d'au moins 3 signes.'
+	String get motifManquant => 'Écrivez un motif d\'au moins 3 signes.';
+
+	late final Traductions$ge$equipe$refus$fr refus = Traductions$ge$equipe$refus$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$fr capacites = Traductions$ge$equipe$capacites$fr.internal(_root);
+}
+
 // Path: ge.antifuite
 class Traductions$ge$antifuite$fr {
 	Traductions$ge$antifuite$fr.internal(this._root);
@@ -29514,6 +29560,29 @@ class Traductions$ge$antifuite$fr {
 
 	/// fr: 'Coordonnées masquées'
 	String get masque => 'Coordonnées masquées';
+
+	/// fr: 'Un numéro, une adresse ou un lien a été masqué dans ce message.'
+	String get masqueAide => 'Un numéro, une adresse ou un lien a été masqué dans ce message.';
+
+	/// fr: 'Contacts masqués'
+	String get titre => 'Contacts masqués';
+
+	/// fr: 'Votre compte n'a pas la capacité de voir les contacts masqués. Demandez au super administrateur de vous la donner.'
+	String get droits => 'Votre compte n\'a pas la capacité de voir les contacts masqués. Demandez au super administrateur de vous la donner.';
+
+	/// fr: 'Les messages où un numéro, une adresse ou un lien a été masqué avant d'arriver à une famille.'
+	String get sousTitre => 'Les messages où un numéro, une adresse ou un lien a été masqué avant d\'arriver à une famille.';
+
+	late final Traductions$ge$antifuite$vues$fr vues = Traductions$ge$antifuite$vues$fr.internal(_root);
+	late final Traductions$ge$antifuite$vide$fr vide = Traductions$ge$antifuite$vide$fr.internal(_root);
+	late final Traductions$ge$antifuite$ligne$fr ligne = Traductions$ge$antifuite$ligne$fr.internal(_root);
+	late final Traductions$ge$antifuite$decisions$fr decisions = Traductions$ge$antifuite$decisions$fr.internal(_root);
+
+	/// fr: 'Afficher la suite'
+	String get suite => 'Afficher la suite';
+
+	late final Traductions$ge$antifuite$lire$fr lire = Traductions$ge$antifuite$lire$fr.internal(_root);
+	late final Traductions$ge$antifuite$traiter$fr traiter = Traductions$ge$antifuite$traiter$fr.internal(_root);
 }
 
 // Path: ge.codes
@@ -36040,6 +36109,18 @@ class Traductions$admin$groupes$c1$fr {
 
 	/// fr: 'deux enfants d'un même foyer ne suivent jamais la même classe. Choisissez une autre classe pour cet enfant, puis pressez de nouveau.'
 	String get fratrieMemeClasse => 'deux enfants d\'un même foyer ne suivent jamais la même classe. Choisissez une autre classe pour cet enfant, puis pressez de nouveau.';
+
+	/// fr: 'ajoutez d'abord la photo de l'enfant : seul son tuteur peut la déposer depuis son espace.'
+	String get photoManquante => 'ajoutez d\'abord la photo de l\'enfant : seul son tuteur peut la déposer depuis son espace.';
+
+	/// fr: 'cette classe n'a pas encore de public choisi (filles, garçons ou mixte). Choisissez-le dans les réglages de la classe, puis pressez de nouveau.'
+	String get genreClasseARegler => 'cette classe n\'a pas encore de public choisi (filles, garçons ou mixte). Choisissez-le dans les réglages de la classe, puis pressez de nouveau.';
+
+	/// fr: 'le genre de cet élève n'est pas renseigné, et cette classe n'a pas encore de public choisi. Complétez sa fiche, puis pressez de nouveau.'
+	String get genreEleveInconnu => 'le genre de cet élève n\'est pas renseigné, et cette classe n\'a pas encore de public choisi. Complétez sa fiche, puis pressez de nouveau.';
+
+	/// fr: 'les classes mixtes d'enfants sont fermées pour l'instant. Choisissez une classe de filles ou de garçons, ou demandez à la direction d'ouvrir la mixité.'
+	String get mixiteEnfantsFermee => 'les classes mixtes d\'enfants sont fermées pour l\'instant. Choisissez une classe de filles ou de garçons, ou demandez à la direction d\'ouvrir la mixité.';
 
 	/// fr: 'le compte de cet élève n'existe plus ou n'est pas actif. Choisissez un autre élève dans la liste.'
 	String get eleveInvalide => 'le compte de cet élève n\'existe plus ou n\'est pas actif. Choisissez un autre élève dans la liste.';
@@ -52342,6 +52423,564 @@ class Traductions$onboarding$recap$sources$fr {
 	String get autre => 'Autre';
 }
 
+// Path: ge.equipe.roles
+class Traductions$ge$equipe$roles$fr {
+	Traductions$ge$equipe$roles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Collaborateur'
+	String get associe => 'Collaborateur';
+
+	/// fr: 'Enseignant'
+	String get teacher => 'Enseignant';
+
+	/// fr: 'Comptable'
+	String get accountant => 'Comptable';
+}
+
+// Path: ge.equipe.collaborateurs
+class Traductions$ge$equipe$collaborateurs$fr {
+	Traductions$ge$equipe$collaborateurs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Collaborateurs'
+	String get titre => 'Collaborateurs';
+
+	/// fr: 'Aucun collaborateur pour l'instant'
+	String get videTitre => 'Aucun collaborateur pour l\'instant';
+
+	/// fr: 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu'elle peut faire.'
+	String get videPhrase => 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu\'elle peut faire.';
+
+	/// fr: 'Capacités : {n}'
+	String capacites({required Object n}) => 'Capacités : ${n}';
+
+	/// fr: 'Dossiers : {n}'
+	String dossiers({required Object n}) => 'Dossiers : ${n}';
+
+	/// fr: 'Missions : {n}'
+	String missions({required Object n}) => 'Missions : ${n}';
+
+	/// fr: 'Depuis le {date}'
+	String depuis({required Object date}) => 'Depuis le ${date}';
+
+	/// fr: 'Compte inactif'
+	String get compteInactif => 'Compte inactif';
+
+	/// fr: 'Autres actions pour {nom}'
+	String menu({required Object nom}) => 'Autres actions pour ${nom}';
+}
+
+// Path: ge.equipe.invitations
+class Traductions$ge$equipe$invitations$fr {
+	Traductions$ge$equipe$invitations$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Invitations en cours'
+	String get titre => 'Invitations en cours';
+
+	/// fr: 'Aucune invitation en cours.'
+	String get aucune => 'Aucune invitation en cours.';
+
+	/// fr: 'Expire le {date}'
+	String expire({required Object date}) => 'Expire le ${date}';
+
+	/// fr: 'Capacités prévues : {n}'
+	String capacitesPrevues({required Object n}) => 'Capacités prévues : ${n}';
+
+	/// fr: 'Révoquer l'invitation'
+	String get revoquer => 'Révoquer l\'invitation';
+
+	/// fr: 'Autres actions : {nom}'
+	String menu({required Object nom}) => 'Autres actions : ${nom}';
+}
+
+// Path: ge.equipe.alertes
+class Traductions$ge$equipe$alertes$fr {
+	Traductions$ge$equipe$alertes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Qui reçoit quelles alertes'
+	String get titre => 'Qui reçoit quelles alertes';
+
+	/// fr: 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.'
+	String get phrase => 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.';
+
+	/// fr: 'Aujourd'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.'
+	String get note => 'Aujourd\'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.';
+
+	/// fr: 'Aucun réglage d'alerte n'est enregistré.'
+	String get aucune => 'Aucun réglage d\'alerte n\'est enregistré.';
+
+	/// fr: 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.'
+	String get reserve => 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.';
+
+	/// fr: 'Le super administrateur en copie'
+	String get copie => 'Le super administrateur en copie';
+
+	/// fr: 'Sans copie au super administrateur'
+	String get sansCopie => 'Sans copie au super administrateur';
+
+	/// fr: 'Sans effet pour l'instant : cette alerte suivra le réglage quand elle sera branchée.'
+	String get inactif => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.';
+
+	/// fr: 'Régler cette alerte'
+	String get modifier => 'Régler cette alerte';
+
+	late final Traductions$ge$equipe$alertes$modes$fr modes = Traductions$ge$equipe$alertes$modes$fr.internal(_root);
+	late final Traductions$ge$equipe$alertes$modesAide$fr modesAide = Traductions$ge$equipe$alertes$modesAide$fr.internal(_root);
+	late final Traductions$ge$equipe$alertes$evenements$fr evenements = Traductions$ge$equipe$alertes$evenements$fr.internal(_root);
+	late final Traductions$ge$equipe$alertes$feuille$fr feuille = Traductions$ge$equipe$alertes$feuille$fr.internal(_root);
+}
+
+// Path: ge.equipe.mesDossiers
+class Traductions$ge$equipe$mesDossiers$fr {
+	Traductions$ge$equipe$mesDossiers$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mes dossiers'
+	String get titre => 'Mes dossiers';
+
+	/// fr: 'Les familles dont vous êtes responsable.'
+	String get phrase => 'Les familles dont vous êtes responsable.';
+
+	/// fr: 'Vous n'avez aucun dossier pour l'instant.'
+	String get aucun => 'Vous n\'avez aucun dossier pour l\'instant.';
+
+	/// fr: 'Élèves : {n}'
+	String eleves({required Object n}) => 'Élèves : ${n}';
+
+	/// fr: 'Attribué le {date}'
+	String depuis({required Object date}) => 'Attribué le ${date}';
+
+	/// fr: 'Afficher la suite'
+	String get suite => 'Afficher la suite';
+
+	/// fr: 'Dossier d'une famille'
+	String get sansNom => 'Dossier d\'une famille';
+}
+
+// Path: ge.equipe.liens
+class Traductions$ge$equipe$liens$fr {
+	Traductions$ge$equipe$liens$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Missions de recrutement'
+	String get missions => 'Missions de recrutement';
+}
+
+// Path: ge.equipe.droits
+class Traductions$ge$equipe$droits$fr {
+	Traductions$ge$equipe$droits$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cette page est réservée'
+	String get titre => 'Cette page est réservée';
+
+	/// fr: 'Votre compte n'a pas la capacité de voir l'équipe. Demandez au super administrateur de vous la donner.'
+	String get phrase => 'Votre compte n\'a pas la capacité de voir l\'équipe. Demandez au super administrateur de vous la donner.';
+}
+
+// Path: ge.equipe.indisponible
+class Traductions$ge$equipe$indisponible$fr {
+	Traductions$ge$equipe$indisponible$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'équipe n'est pas disponible'
+	String get titre => 'L\'équipe n\'est pas disponible';
+
+	/// fr: 'Cette page ne peut pas encore lire l'équipe sur ce serveur. Rechargez plus tard.'
+	String get phrase => 'Cette page ne peut pas encore lire l\'équipe sur ce serveur. Rechargez plus tard.';
+}
+
+// Path: ge.equipe.invitation
+class Traductions$ge$equipe$invitation$fr {
+	Traductions$ge$equipe$invitation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Inviter un collaborateur'
+	String get titre => 'Inviter un collaborateur';
+
+	/// fr: 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.'
+	String get consequence => 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.';
+
+	/// fr: 'Adresse e-mail'
+	String get courriel => 'Adresse e-mail';
+
+	/// fr: 'Écrivez l'adresse e-mail de la personne.'
+	String get courrielManquant => 'Écrivez l\'adresse e-mail de la personne.';
+
+	/// fr: 'Nom de la personne'
+	String get nom => 'Nom de la personne';
+
+	/// fr: 'Écrivez le nom de la personne.'
+	String get nomManquant => 'Écrivez le nom de la personne.';
+
+	/// fr: 'Ce qu'elle pourra faire'
+	String get capacites => 'Ce qu\'elle pourra faire';
+
+	/// fr: 'Les cases sont cochées selon les valeurs par défaut. Décochez ce que vous gardez pour vous.'
+	String get capacitesAide => 'Les cases sont cochées selon les valeurs par défaut. Décochez ce que vous gardez pour vous.';
+
+	/// fr: 'Pourquoi cette invitation'
+	String get motif => 'Pourquoi cette invitation';
+
+	/// fr: 'Invitation d'un collaborateur'
+	String get motifDefaut => 'Invitation d\'un collaborateur';
+
+	/// fr: 'Les valeurs par défaut'
+	String get defauts => 'Les valeurs par défaut';
+
+	/// fr: 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.'
+	String get defautsAide => 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.';
+
+	/// fr: 'Choisir ligne par ligne'
+	String get choisir => 'Choisir ligne par ligne';
+
+	/// fr: 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.'
+	String get choisirAide => 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.';
+
+	/// fr: 'Envoyer l'invitation'
+	String get envoyer => 'Envoyer l\'invitation';
+
+	/// fr: 'Invitation envoyée à {courriel}.'
+	String ok({required Object courriel}) => 'Invitation envoyée à ${courriel}.';
+
+	/// fr: 'Invitation créée pour {courriel}. Le courriel n'est pas encore parti : recommencez dans un instant pour le vérifier.'
+	String okSansCourriel({required Object courriel}) => 'Invitation créée pour ${courriel}. Le courriel n\'est pas encore parti : recommencez dans un instant pour le vérifier.';
+}
+
+// Path: ge.equipe.collaborateur
+class Traductions$ge$equipe$collaborateur$fr {
+	Traductions$ge$equipe$collaborateur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Collaborateur'
+	String get titre => 'Collaborateur';
+
+	/// fr: 'Retour à l'équipe'
+	String get retour => 'Retour à l\'équipe';
+
+	/// fr: 'Cette personne n'est plus dans l'équipe'
+	String get introuvableTitre => 'Cette personne n\'est plus dans l\'équipe';
+
+	/// fr: 'Elle a peut-être été retirée. Revenez à la liste.'
+	String get introuvablePhrase => 'Elle a peut-être été retirée. Revenez à la liste.';
+
+	/// fr: '{role} · {capacites} capacités · {dossiers} dossiers'
+	String resume({required Object role, required Object capacites, required Object dossiers}) => '${role} · ${capacites} capacités · ${dossiers} dossiers';
+
+	late final Traductions$ge$equipe$collaborateur$capacites$fr capacites = Traductions$ge$equipe$collaborateur$capacites$fr.internal(_root);
+
+	/// fr: 'Changements non enregistrés : {n}'
+	String changements({required Object n}) => 'Changements non enregistrés : ${n}';
+
+	/// fr: 'Enregistrer les changements'
+	String get enregistrer => 'Enregistrer les changements';
+
+	/// fr: 'Annuler les changements'
+	String get annuler => 'Annuler les changements';
+
+	late final Traductions$ge$equipe$collaborateur$garde$fr garde = Traductions$ge$equipe$collaborateur$garde$fr.internal(_root);
+	late final Traductions$ge$equipe$collaborateur$dossiers$fr dossiers = Traductions$ge$equipe$collaborateur$dossiers$fr.internal(_root);
+	late final Traductions$ge$equipe$collaborateur$alertes$fr alertes = Traductions$ge$equipe$collaborateur$alertes$fr.internal(_root);
+	late final Traductions$ge$equipe$collaborateur$historique$fr historique = Traductions$ge$equipe$collaborateur$historique$fr.internal(_root);
+	late final Traductions$ge$equipe$collaborateur$feuille$fr feuille = Traductions$ge$equipe$collaborateur$feuille$fr.internal(_root);
+	late final Traductions$ge$equipe$collaborateur$liberer$fr liberer = Traductions$ge$equipe$collaborateur$liberer$fr.internal(_root);
+}
+
+// Path: ge.equipe.refus
+class Traductions$ge$equipe$refus$fr {
+	Traductions$ge$equipe$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le geste n'a pas été fait'
+	String get echecTitre => 'Le geste n\'a pas été fait';
+
+	/// fr: 'Nous n'avons pas pu confirmer'
+	String get nonConfirmeTitre => 'Nous n\'avons pas pu confirmer';
+
+	/// fr: 'Nous n'avons pas pu confirmer l'enregistrement. Rechargez la page pour voir si le changement a eu lieu, puis recommencez si besoin.'
+	String get nonConfirme => 'Nous n\'avons pas pu confirmer l\'enregistrement. Rechargez la page pour voir si le changement a eu lieu, puis recommencez si besoin.';
+
+	/// fr: 'Vous n'avez pas le droit de faire ceci. Demandez au super administrateur.'
+	String get permission => 'Vous n\'avez pas le droit de faire ceci. Demandez au super administrateur.';
+
+	/// fr: 'Cette fonction n'est pas encore installée sur le serveur. Rien n'a été changé.'
+	String get indisponible => 'Cette fonction n\'est pas encore installée sur le serveur. Rien n\'a été changé.';
+
+	/// fr: 'Cette adresse est déjà invitée. Révoquez l'invitation en cours pour en envoyer une autre.'
+	String get deja_invite => 'Cette adresse est déjà invitée. Révoquez l\'invitation en cours pour en envoyer une autre.';
+
+	/// fr: 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.'
+	String get compte_existant => 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.';
+
+	/// fr: 'Cette adresse e-mail n'est pas valide. Vérifiez-la.'
+	String get courriel_invalide => 'Cette adresse e-mail n\'est pas valide. Vérifiez-la.';
+
+	/// fr: 'Une capacité demandée n'existe pas. Rechargez la page et recommencez.'
+	String get capacite_inconnue => 'Une capacité demandée n\'existe pas. Rechargez la page et recommencez.';
+
+	/// fr: 'Cette capacité ne se donne pas : elle reste au super administrateur.'
+	String get capacite_non_delegable => 'Cette capacité ne se donne pas : elle reste au super administrateur.';
+
+	/// fr: 'Cette capacité n'est pas encore ouverte.'
+	String get capacite_indisponible => 'Cette capacité n\'est pas encore ouverte.';
+
+	/// fr: 'Personne ne change ses propres capacités. Demandez à un autre super administrateur.'
+	String get soi_meme => 'Personne ne change ses propres capacités. Demandez à un autre super administrateur.';
+
+	/// fr: 'Cette personne n'est pas un collaborateur actif.'
+	String get pas_collaborateur => 'Cette personne n\'est pas un collaborateur actif.';
+
+	/// fr: 'C'était déjà ainsi : rien n'a changé.'
+	String get deja_fait => 'C\'était déjà ainsi : rien n\'a changé.';
+
+	/// fr: 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.'
+	String get responsable_invalide => 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.';
+
+	/// fr: 'Une autre personne vient de décider. Rechargez la page pour voir qui.'
+	String get deja_decide => 'Une autre personne vient de décider. Rechargez la page pour voir qui.';
+
+	/// fr: '{par} vient de décider. Rechargez la page pour voir le résultat.'
+	String deja_decide_par({required Object par}) => '${par} vient de décider. Rechargez la page pour voir le résultat.';
+
+	/// fr: 'Écrivez un motif d'au moins 3 signes.'
+	String get motif_requis => 'Écrivez un motif d\'au moins 3 signes.';
+
+	/// fr: 'Cette demande a déjà servi pour autre chose. Recommencez.'
+	String get cle_deja_utilisee => 'Cette demande a déjà servi pour autre chose. Recommencez.';
+
+	/// fr: 'Cette personne ou ce dossier n'existe plus.'
+	String get introuvable => 'Cette personne ou ce dossier n\'existe plus.';
+
+	/// fr: 'Ce geste n'est pas possible dans l'état actuel.'
+	String get etat_incompatible => 'Ce geste n\'est pas possible dans l\'état actuel.';
+
+	/// fr: 'Une valeur n'est pas acceptée. Vérifiez ce que vous avez écrit.'
+	String get parametre_invalide => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez écrit.';
+
+	/// fr: 'Confirmez d'abord votre code de double vérification.'
+	String get double_verification_requise => 'Confirmez d\'abord votre code de double vérification.';
+
+	/// fr: 'Le serveur a refusé le geste. Rien n'a été changé.'
+	String get autre => 'Le serveur a refusé le geste. Rien n\'a été changé.';
+}
+
+// Path: ge.equipe.capacites
+class Traductions$ge$equipe$capacites$fr {
+	Traductions$ge$equipe$capacites$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$equipe$capacites$rubriques$fr rubriques = Traductions$ge$equipe$capacites$rubriques$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$inconnue$fr inconnue = Traductions$ge$equipe$capacites$inconnue$fr.internal(_root);
+}
+
+// Path: ge.antifuite.vues
+class Traductions$ge$antifuite$vues$fr {
+	Traductions$ge$antifuite$vues$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Afficher les signalements'
+	String get libelle => 'Afficher les signalements';
+
+	/// fr: 'À examiner'
+	String get ouverts => 'À examiner';
+
+	/// fr: 'Traités'
+	String get traites => 'Traités';
+
+	/// fr: 'Tous'
+	String get tous => 'Tous';
+}
+
+// Path: ge.antifuite.vide
+class Traductions$ge$antifuite$vide$fr {
+	Traductions$ge$antifuite$vide$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Aucun contact masqué n'attend d'examen.'
+	String get ouverts => 'Aucun contact masqué n\'attend d\'examen.';
+
+	/// fr: 'Aucun signalement traité pour l'instant.'
+	String get traites => 'Aucun signalement traité pour l\'instant.';
+
+	/// fr: 'Aucun contact n'a encore été masqué.'
+	String get tous => 'Aucun contact n\'a encore été masqué.';
+}
+
+// Path: ge.antifuite.ligne
+class Traductions$ge$antifuite$ligne$fr {
+	Traductions$ge$antifuite$ligne$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un membre de l'équipe'
+	String get auteurInconnu => 'Un membre de l\'équipe';
+
+	/// fr: 'Passages masqués : {n}'
+	String nombre({required Object n}) => 'Passages masqués : ${n}';
+
+	/// fr: 'Le {date}'
+	String le({required Object date}) => 'Le ${date}';
+
+	/// fr: 'Pas encore examiné'
+	String get nonTraite => 'Pas encore examiné';
+
+	/// fr: 'Autres actions : {nom}'
+	String menu({required Object nom}) => 'Autres actions : ${nom}';
+
+	late final Traductions$ge$antifuite$ligne$types$fr types = Traductions$ge$antifuite$ligne$types$fr.internal(_root);
+}
+
+// Path: ge.antifuite.decisions
+class Traductions$ge$antifuite$decisions$fr {
+	Traductions$ge$antifuite$decisions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sans suite'
+	String get sans_suite => 'Sans suite';
+
+	/// fr: 'Rappel fait'
+	String get rappel_fait => 'Rappel fait';
+
+	/// fr: 'À suivre'
+	String get a_suivre => 'À suivre';
+}
+
+// Path: ge.antifuite.lire
+class Traductions$ge$antifuite$lire$fr {
+	Traductions$ge$antifuite$lire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire le message'
+	String get action => 'Lire le message';
+
+	/// fr: 'Lire le message'
+	String get titre => 'Lire le message';
+
+	/// fr: 'Vous allez lire le message tel qu'il a été écrit, contact compris. Chaque lecture est notée dans le journal.'
+	String get consequence => 'Vous allez lire le message tel qu\'il a été écrit, contact compris. Chaque lecture est notée dans le journal.';
+
+	/// fr: 'Pourquoi le lire'
+	String get motif => 'Pourquoi le lire';
+
+	/// fr: 'Une phrase courte, gardée dans le journal.'
+	String get motifAide => 'Une phrase courte, gardée dans le journal.';
+
+	/// fr: 'Lire le message'
+	String get envoyer => 'Lire le message';
+
+	/// fr: 'Ce que la famille a reçu'
+	String get recu => 'Ce que la famille a reçu';
+
+	/// fr: 'Ce que la personne avait écrit'
+	String get original => 'Ce que la personne avait écrit';
+
+	/// fr: 'Envoyé le {date}'
+	String envoyeLe({required Object date}) => 'Envoyé le ${date}';
+
+	/// fr: 'L'original n'est pas gardé pour ce message.'
+	String get aucunOriginal => 'L\'original n\'est pas gardé pour ce message.';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+}
+
+// Path: ge.antifuite.traiter
+class Traductions$ge$antifuite$traiter$fr {
+	Traductions$ge$antifuite$traiter$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Traiter'
+	String get action => 'Traiter';
+
+	/// fr: 'Traiter le signalement'
+	String get titre => 'Traiter le signalement';
+
+	/// fr: 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.'
+	String get consequence => 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.';
+
+	/// fr: 'Votre décision'
+	String get decision => 'Votre décision';
+
+	/// fr: 'À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.'
+	String get sans_suiteAide => 'À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.';
+
+	/// fr: 'À choisir après avoir rappelé la règle à la personne.'
+	String get rappel_faitAide => 'À choisir après avoir rappelé la règle à la personne.';
+
+	/// fr: 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».'
+	String get a_suivreAide => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».';
+
+	/// fr: 'Note (facultative)'
+	String get note => 'Note (facultative)';
+
+	/// fr: 'De 3 à 500 signes, gardée avec la décision.'
+	String get noteAide => 'De 3 à 500 signes, gardée avec la décision.';
+
+	/// fr: 'Enregistrer la décision'
+	String get envoyer => 'Enregistrer la décision';
+
+	/// fr: 'Décision prise.'
+	String get ok => 'Décision prise.';
+
+	/// fr: 'Choisissez une décision.'
+	String get choixManquant => 'Choisissez une décision.';
+}
+
 // Path: ge.inscriptions.vues
 class Traductions$ge$inscriptions$vues$fr {
 	Traductions$ge$inscriptions$vues$fr.internal(this._root);
@@ -59978,6 +60617,367 @@ class Traductions$calendrier$dates$notification$levee$fr {
 	String mixte({required Object retablies, required Object abandonnees}) => 'La fermeture de l\'académie est retirée. Séances rétablies : ${retablies}. Séances qui n\'auront pas lieu : ${abandonnees}. Ouvrez la classe pour les voir.';
 }
 
+// Path: ge.equipe.alertes.modes
+class Traductions$ge$equipe$alertes$modes$fr {
+	Traductions$ge$equipe$alertes$modes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le responsable du dossier, sinon toutes les personnes qui ont la capacité'
+	String get responsable_puis_capacite => 'Le responsable du dossier, sinon toutes les personnes qui ont la capacité';
+
+	/// fr: 'Toutes les personnes qui ont la capacité'
+	String get tous_capacite => 'Toutes les personnes qui ont la capacité';
+
+	/// fr: 'Le super administrateur seul'
+	String get super_admin_seul => 'Le super administrateur seul';
+}
+
+// Path: ge.equipe.alertes.modesAide
+class Traductions$ge$equipe$alertes$modesAide$fr {
+	Traductions$ge$equipe$alertes$modesAide$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.'
+	String get responsable_puis_capacite => 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.';
+
+	/// fr: 'À choisir quand l'alerte doit être vue vite par quelqu'un, peu importe qui : toutes les personnes concernées la reçoivent.'
+	String get tous_capacite => 'À choisir quand l\'alerte doit être vue vite par quelqu\'un, peu importe qui : toutes les personnes concernées la reçoivent.';
+
+	/// fr: 'À choisir pour ce qui touche à l'argent : personne d'autre n'est prévenu.'
+	String get super_admin_seul => 'À choisir pour ce qui touche à l\'argent : personne d\'autre n\'est prévenu.';
+}
+
+// Path: ge.equipe.alertes.evenements
+class Traductions$ge$equipe$alertes$evenements$fr {
+	Traductions$ge$equipe$alertes$evenements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une demande d'inscription arrive'
+	String get admission_recue => 'Une demande d\'inscription arrive';
+
+	/// fr: 'Un contact a été masqué dans un message'
+	String get fuite_signalee => 'Un contact a été masqué dans un message';
+
+	/// fr: 'Un signalement est déposé'
+	String get signalement_depose => 'Un signalement est déposé';
+
+	/// fr: 'Un paiement est en retard'
+	String get paiement_en_retard => 'Un paiement est en retard';
+
+	/// fr: 'Un remboursement est demandé'
+	String get remboursement_demande => 'Un remboursement est demandé';
+
+	/// fr: 'Un départ est enregistré'
+	String get depart_enregistre_equipe => 'Un départ est enregistré';
+
+	/// fr: 'Une autre alerte'
+	String get autre => 'Une autre alerte';
+}
+
+// Path: ge.equipe.alertes.feuille
+class Traductions$ge$equipe$alertes$feuille$fr {
+	Traductions$ge$equipe$alertes$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Régler l'alerte'
+	String get titre => 'Régler l\'alerte';
+
+	/// fr: 'Qui est prévenu'
+	String get mode => 'Qui est prévenu';
+
+	/// fr: 'Mettre le super administrateur en copie'
+	String get copie => 'Mettre le super administrateur en copie';
+
+	/// fr: 'Il reçoit la même alerte, en plus des personnes choisies.'
+	String get copieAide => 'Il reçoit la même alerte, en plus des personnes choisies.';
+
+	/// fr: 'Pourquoi ce réglage'
+	String get motif => 'Pourquoi ce réglage';
+
+	/// fr: 'Une phrase courte, gardée dans le journal.'
+	String get motifAide => 'Une phrase courte, gardée dans le journal.';
+
+	/// fr: 'Enregistrer le réglage'
+	String get enregistrer => 'Enregistrer le réglage';
+
+	/// fr: 'Alerte réglée.'
+	String get ok => 'Alerte réglée.';
+}
+
+// Path: ge.equipe.collaborateur.capacites
+class Traductions$ge$equipe$collaborateur$capacites$fr {
+	Traductions$ge$equipe$collaborateur$capacites$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce que cette personne peut faire'
+	String get titre => 'Ce que cette personne peut faire';
+
+	/// fr: 'Cochez ce qu'elle peut faire. Chaque ligne dit sa valeur par défaut et qui a décidé autrement.'
+	String get phrase => 'Cochez ce qu\'elle peut faire. Chaque ligne dit sa valeur par défaut et qui a décidé autrement.';
+
+	/// fr: 'Par défaut : oui'
+	String get defautOui => 'Par défaut : oui';
+
+	/// fr: 'Par défaut : non'
+	String get defautNon => 'Par défaut : non';
+
+	/// fr: 'Valeur par défaut'
+	String get sourceDefaut => 'Valeur par défaut';
+
+	/// fr: 'Donnée par {par}, le {date}'
+	String sourceDonnee({required Object par, required Object date}) => 'Donnée par ${par}, le ${date}';
+
+	/// fr: 'Retirée par {par}, le {date}'
+	String sourceRetiree({required Object par, required Object date}) => 'Retirée par ${par}, le ${date}';
+
+	/// fr: 'Donnée par la direction'
+	String get sourceDonneeSansDate => 'Donnée par la direction';
+
+	/// fr: 'Retirée par la direction'
+	String get sourceRetireeSansDate => 'Retirée par la direction';
+
+	/// fr: 'Bientôt'
+	String get bientot => 'Bientôt';
+
+	/// fr: 'Prévue, pas encore ouverte : elle n'ouvre rien aujourd'hui.'
+	String get bientotAide => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.';
+
+	/// fr: 'Réservée au super administrateur'
+	String get reservee => 'Réservée au super administrateur';
+
+	/// fr: 'Modifiée'
+	String get modifiee => 'Modifiée';
+
+	/// fr: 'Vous pouvez voir ces valeurs, pas les changer.'
+	String get nonModifiable => 'Vous pouvez voir ces valeurs, pas les changer.';
+
+	/// fr: 'Oui'
+	String get oui => 'Oui';
+
+	/// fr: 'Non'
+	String get non => 'Non';
+}
+
+// Path: ge.equipe.collaborateur.garde
+class Traductions$ge$equipe$collaborateur$garde$fr {
+	Traductions$ge$equipe$collaborateur$garde$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce que le super administrateur garde'
+	String get titre => 'Ce que le super administrateur garde';
+
+	/// fr: 'Tout ce qui n'est pas coché reste au super administrateur. Il peut le donner ligne par ligne, sauf ce qui est réservé.'
+	String get phrase => 'Tout ce qui n\'est pas coché reste au super administrateur. Il peut le donner ligne par ligne, sauf ce qui est réservé.';
+
+	/// fr: 'Cette personne a toutes les capacités ouvertes.'
+	String get aucune => 'Cette personne a toutes les capacités ouvertes.';
+}
+
+// Path: ge.equipe.collaborateur.dossiers
+class Traductions$ge$equipe$collaborateur$dossiers$fr {
+	Traductions$ge$equipe$collaborateur$dossiers$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Dossiers attribués'
+	String get titre => 'Dossiers attribués';
+
+	/// fr: 'Aucun dossier attribué.'
+	String get aucun => 'Aucun dossier attribué.';
+
+	/// fr: 'Attribué le {date}'
+	String depuis({required Object date}) => 'Attribué le ${date}';
+
+	/// fr: 'Libérer le dossier'
+	String get liberer => 'Libérer le dossier';
+
+	/// fr: 'Autres actions pour {nom}'
+	String menu({required Object nom}) => 'Autres actions pour ${nom}';
+
+	/// fr: 'Dossier d'une famille'
+	String get sansNom => 'Dossier d\'une famille';
+}
+
+// Path: ge.equipe.collaborateur.alertes
+class Traductions$ge$equipe$collaborateur$alertes$fr {
+	Traductions$ge$equipe$collaborateur$alertes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Alertes reçues'
+	String get titre => 'Alertes reçues';
+
+	/// fr: 'Les alertes que cette personne reçoit, d'après ses capacités.'
+	String get phrase => 'Les alertes que cette personne reçoit, d\'après ses capacités.';
+
+	/// fr: 'Cette personne ne reçoit aucune alerte.'
+	String get aucune => 'Cette personne ne reçoit aucune alerte.';
+
+	/// fr: 'Pour ses dossiers'
+	String get responsable => 'Pour ses dossiers';
+
+	/// fr: 'Toutes'
+	String get toutes => 'Toutes';
+}
+
+// Path: ge.equipe.collaborateur.historique
+class Traductions$ge$equipe$collaborateur$historique$fr {
+	Traductions$ge$equipe$collaborateur$historique$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Décisions récentes'
+	String get titre => 'Décisions récentes';
+
+	/// fr: 'Aucune décision pour l'instant.'
+	String get aucune => 'Aucune décision pour l\'instant.';
+
+	/// fr: 'Donnée'
+	String get donnee => 'Donnée';
+
+	/// fr: 'Retirée'
+	String get retiree => 'Retirée';
+
+	/// fr: 'par {par}, le {date}'
+	String par({required Object par, required Object date}) => 'par ${par}, le ${date}';
+}
+
+// Path: ge.equipe.collaborateur.feuille
+class Traductions$ge$equipe$collaborateur$feuille$fr {
+	Traductions$ge$equipe$collaborateur$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enregistrer les changements'
+	String get titre => 'Enregistrer les changements';
+
+	/// fr: 'Capacités données'
+	String get donner => 'Capacités données';
+
+	/// fr: 'Capacités retirées'
+	String get retirer => 'Capacités retirées';
+
+	/// fr: 'Pourquoi ces changements'
+	String get motif => 'Pourquoi ces changements';
+
+	/// fr: 'Une phrase courte, gardée dans le journal.'
+	String get motifAide => 'Une phrase courte, gardée dans le journal.';
+
+	/// fr: 'Enregistrer'
+	String get envoyer => 'Enregistrer';
+
+	/// fr: 'Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action.'
+	String get ok => 'Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action.';
+}
+
+// Path: ge.equipe.collaborateur.liberer
+class Traductions$ge$equipe$collaborateur$liberer$fr {
+	Traductions$ge$equipe$collaborateur$liberer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Libérer le dossier'
+	String get titre => 'Libérer le dossier';
+
+	/// fr: 'Famille : {nom}. Le dossier n'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.'
+	String consequence({required Object nom}) => 'Famille : ${nom}. Le dossier n\'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.';
+
+	/// fr: 'Pourquoi'
+	String get motif => 'Pourquoi';
+
+	/// fr: 'Libérer le dossier'
+	String get envoyer => 'Libérer le dossier';
+
+	/// fr: 'Dossier libéré.'
+	String get ok => 'Dossier libéré.';
+}
+
+// Path: ge.equipe.capacites.rubriques
+class Traductions$ge$equipe$capacites$rubriques$fr {
+	Traductions$ge$equipe$capacites$rubriques$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$equipe$capacites$rubriques$inscriptions$fr inscriptions = Traductions$ge$equipe$capacites$rubriques$inscriptions$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$fr eleves = Traductions$ge$equipe$capacites$rubriques$eleves$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$classes$fr classes = Traductions$ge$equipe$capacites$rubriques$classes$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$evaluation$fr evaluation = Traductions$ge$equipe$capacites$rubriques$evaluation$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$argent$fr argent = Traductions$ge$equipe$capacites$rubriques$argent$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$messages$fr messages = Traductions$ge$equipe$capacites$rubriques$messages$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$equipe$fr equipe = Traductions$ge$equipe$capacites$rubriques$equipe$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$comptes$fr comptes = Traductions$ge$equipe$capacites$rubriques$comptes$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$reglages$fr reglages = Traductions$ge$equipe$capacites$rubriques$reglages$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$autre$fr autre = Traductions$ge$equipe$capacites$rubriques$autre$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.inconnue
+class Traductions$ge$equipe$capacites$inconnue$fr {
+	Traductions$ge$equipe$capacites$inconnue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une autre capacité'
+	String get titre => 'Une autre capacité';
+
+	/// fr: 'Cette version de l'application ne sait pas encore la décrire.'
+	String get aide => 'Cette version de l\'application ne sait pas encore la décrire.';
+}
+
+// Path: ge.antifuite.ligne.types
+class Traductions$ge$antifuite$ligne$types$fr {
+	Traductions$ge$antifuite$ligne$types$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Numéro de téléphone'
+	String get telephone => 'Numéro de téléphone';
+
+	/// fr: 'Adresse e-mail'
+	String get courriel => 'Adresse e-mail';
+
+	/// fr: 'Lien'
+	String get lien => 'Lien';
+
+	/// fr: 'Identifiant de messagerie'
+	String get pseudo => 'Identifiant de messagerie';
+
+	/// fr: 'Autre contact'
+	String get autre => 'Autre contact';
+}
+
 // Path: recrutement.parcours.presentation.p1.academie
 class Traductions$recrutement$parcours$presentation$p1$academie$fr {
 	Traductions$recrutement$parcours$presentation$p1$academie$fr.internal(this._root);
@@ -60908,6 +61908,177 @@ class Traductions$candidatsFlux$importFormulaires$comptes$attendus$aucun$fr {
 	String get description => 'Vous confirmez en vous fiant à l\'aperçu.';
 }
 
+// Path: ge.equipe.capacites.rubriques.inscriptions
+class Traductions$ge$equipe$capacites$rubriques$inscriptions$fr {
+	Traductions$ge$equipe$capacites$rubriques$inscriptions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Inscriptions'
+	String get titre => 'Inscriptions';
+
+	late final Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$fr voir = Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$fr decider = Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$fr contacter = Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$fr inviter = Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves
+class Traductions$ge$equipe$capacites$rubriques$eleves$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élèves et familles'
+	String get titre => 'Élèves et familles';
+
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$voir$fr voir = Traductions$ge$equipe$capacites$rubriques$eleves$voir$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$fr voir_contact = Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$fr enregistrer_depart = Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$signalements$fr signalements = Traductions$ge$equipe$capacites$rubriques$eleves$signalements$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$fr traiter_signalements = Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$noter$fr noter = Traductions$ge$equipe$capacites$rubriques$eleves$noter$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$pause$fr pause = Traductions$ge$equipe$capacites$rubriques$eleves$pause$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$fr suspendre = Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$radier$fr radier = Traductions$ge$equipe$capacites$rubriques$eleves$radier$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$fr changer_titulaire = Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.classes
+class Traductions$ge$equipe$capacites$rubriques$classes$fr {
+	Traductions$ge$equipe$capacites$rubriques$classes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classes'
+	String get titre => 'Classes';
+
+	late final Traductions$ge$equipe$capacites$rubriques$classes$voir$fr voir = Traductions$ge$equipe$capacites$rubriques$classes$voir$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$classes$placer$fr placer = Traductions$ge$equipe$capacites$rubriques$classes$placer$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$classes$transferer$fr transferer = Traductions$ge$equipe$capacites$rubriques$classes$transferer$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$classes$gerer$fr gerer = Traductions$ge$equipe$capacites$rubriques$classes$gerer$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation
+class Traductions$ge$equipe$capacites$rubriques$evaluation$fr {
+	Traductions$ge$equipe$capacites$rubriques$evaluation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Évaluation'
+	String get titre => 'Évaluation';
+
+	late final Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$fr organiser = Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$fr evaluer = Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$evaluation$publier$fr publier = Traductions$ge$equipe$capacites$rubriques$evaluation$publier$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.argent
+class Traductions$ge$equipe$capacites$rubriques$argent$fr {
+	Traductions$ge$equipe$capacites$rubriques$argent$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Argent'
+	String get titre => 'Argent';
+
+	late final Traductions$ge$equipe$capacites$rubriques$argent$voir$fr voir = Traductions$ge$equipe$capacites$rubriques$argent$voir$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$argent$encaisser$fr encaisser = Traductions$ge$equipe$capacites$rubriques$argent$encaisser$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$argent$rembourser$fr rembourser = Traductions$ge$equipe$capacites$rubriques$argent$rembourser$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$argent$tarifs$fr tarifs = Traductions$ge$equipe$capacites$rubriques$argent$tarifs$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$fr annuler_facture = Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.messages
+class Traductions$ge$equipe$capacites$rubriques$messages$fr {
+	Traductions$ge$equipe$capacites$rubriques$messages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Messages'
+	String get titre => 'Messages';
+
+	late final Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$fr ecrire_familles = Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$messages$annoncer$fr annoncer = Traductions$ge$equipe$capacites$rubriques$messages$annoncer$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$fr signalements_contact = Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$fr lire_litige = Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe
+class Traductions$ge$equipe$capacites$rubriques$equipe$fr {
+	Traductions$ge$equipe$capacites$rubriques$equipe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Équipe'
+	String get titre => 'Équipe';
+
+	late final Traductions$ge$equipe$capacites$rubriques$equipe$voir$fr voir = Traductions$ge$equipe$capacites$rubriques$equipe$voir$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$equipe$inviter$fr inviter = Traductions$ge$equipe$capacites$rubriques$equipe$inviter$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$equipe$capacites$fr capacites = Traductions$ge$equipe$capacites$rubriques$equipe$capacites$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$fr attribuer_dossiers = Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$fr prendre_dossier = Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$equipe$notifications$fr notifications = Traductions$ge$equipe$capacites$rubriques$equipe$notifications$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes
+class Traductions$ge$equipe$capacites$rubriques$comptes$fr {
+	Traductions$ge$equipe$capacites$rubriques$comptes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Comptes'
+	String get titre => 'Comptes';
+
+	late final Traductions$ge$equipe$capacites$rubriques$comptes$corriger$fr corriger = Traductions$ge$equipe$capacites$rubriques$comptes$corriger$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$fr fusionner = Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$fr supprimer = Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$comptes$importer$fr importer = Traductions$ge$equipe$capacites$rubriques$comptes$importer$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.reglages
+class Traductions$ge$equipe$capacites$rubriques$reglages$fr {
+	Traductions$ge$equipe$capacites$rubriques$reglages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Réglages'
+	String get titre => 'Réglages';
+
+	late final Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$fr mixite_enfants = Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$fr.internal(_root);
+	late final Traductions$ge$equipe$capacites$rubriques$reglages$generaux$fr generaux = Traductions$ge$equipe$capacites$rubriques$reglages$generaux$fr.internal(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.autre
+class Traductions$ge$equipe$capacites$rubriques$autre$fr {
+	Traductions$ge$equipe$capacites$rubriques$autre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Autres'
+	String get titre => 'Autres';
+}
+
 // Path: recrutement.parcours.q.niveauMemorisationDeclare.options.aucune
 class Traductions$recrutement$parcours$q$niveauMemorisationDeclare$options$aucune$fr {
 	Traductions$recrutement$parcours$q$niveauMemorisationDeclare$options$aucune$fr.internal(this._root);
@@ -61701,6 +62872,636 @@ class Traductions$recrutement$parcours$q$compteBancaire$options$non$fr {
 
 	/// fr: 'vous recevez et envoyez de l'argent seulement avec votre téléphone.'
 	String get exemple => 'vous recevez et envoyez de l\'argent seulement avec votre téléphone.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.voir
+class Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$fr {
+	Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir les demandes'
+	String get titre => 'Voir les demandes';
+
+	/// fr: 'Lire les demandes d'inscription, les inscriptions interrompues et les refus.'
+	String get aide => 'Lire les demandes d\'inscription, les inscriptions interrompues et les refus.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.decider
+class Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$fr {
+	Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Décider une inscription'
+	String get titre => 'Décider une inscription';
+
+	/// fr: 'Accepter, refuser, annuler une décision, ou accepter et placer dans une classe.'
+	String get aide => 'Accepter, refuser, annuler une décision, ou accepter et placer dans une classe.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.contacter
+class Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$fr {
+	Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire aux familles en demande'
+	String get titre => 'Écrire aux familles en demande';
+
+	/// fr: 'Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d'une famille.'
+	String get aide => 'Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d\'une famille.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.inviter
+class Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$fr {
+	Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Inviter une famille'
+	String get titre => 'Inviter une famille';
+
+	/// fr: 'Envoyer ou relancer une invitation à s'inscrire.'
+	String get aide => 'Envoyer ou relancer une invitation à s\'inscrire.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.voir
+class Traductions$ge$equipe$capacites$rubriques$eleves$voir$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$voir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir les élèves et les familles'
+	String get titre => 'Voir les élèves et les familles';
+
+	/// fr: 'Listes, dossiers, arbre de la famille, compteurs et journal des gestes.'
+	String get aide => 'Listes, dossiers, arbre de la famille, compteurs et journal des gestes.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.voir_contact
+class Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir les contacts d'une famille'
+	String get titre => 'Voir les contacts d\'une famille';
+
+	/// fr: 'E-mail, téléphone et WhatsApp. Chaque lecture est tracée.'
+	String get aide => 'E-mail, téléphone et WhatsApp. Chaque lecture est tracée.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.enregistrer_depart
+class Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enregistrer un départ'
+	String get titre => 'Enregistrer un départ';
+
+	/// fr: 'Noter le départ daté d'un élève décidé par sa famille, ou l'annuler.'
+	String get aide => 'Noter le départ daté d\'un élève décidé par sa famille, ou l\'annuler.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.signalements
+class Traductions$ge$equipe$capacites$rubriques$eleves$signalements$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$signalements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir les signalements d'un élève'
+	String get titre => 'Voir les signalements d\'un élève';
+
+	/// fr: 'Lire ceux de l'enseignant, de la famille et de l'élève adulte.'
+	String get aide => 'Lire ceux de l\'enseignant, de la famille et de l\'élève adulte.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.traiter_signalements
+class Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Traiter un signalement'
+	String get titre => 'Traiter un signalement';
+
+	/// fr: 'Le clore ou le transmettre.'
+	String get aide => 'Le clore ou le transmettre.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.noter
+class Traductions$ge$equipe$capacites$rubriques$eleves$noter$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$noter$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire une note interne'
+	String get titre => 'Écrire une note interne';
+
+	/// fr: 'Visible de la direction seulement, jamais d'information médicale.'
+	String get aide => 'Visible de la direction seulement, jamais d\'information médicale.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.pause
+class Traductions$ge$equipe$capacites$rubriques$eleves$pause$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$pause$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Accorder une pause'
+	String get titre => 'Accorder une pause';
+
+	/// fr: 'Accorder ou terminer la pause d'un élève.'
+	String get aide => 'Accorder ou terminer la pause d\'un élève.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.suspendre
+class Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Suspendre un élève'
+	String get titre => 'Suspendre un élève';
+
+	/// fr: 'Suspendre par décision de la direction.'
+	String get aide => 'Suspendre par décision de la direction.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.radier
+class Traductions$ge$equipe$capacites$rubriques$eleves$radier$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$radier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Radier un élève'
+	String get titre => 'Radier un élève';
+
+	/// fr: 'Radier un élève, ou le réinscrire.'
+	String get aide => 'Radier un élève, ou le réinscrire.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.changer_titulaire
+class Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$fr {
+	Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Changer le titulaire d'une famille'
+	String get titre => 'Changer le titulaire d\'une famille';
+
+	/// fr: 'Désigner un autre adulte comme titulaire du compte de la famille.'
+	String get aide => 'Désigner un autre adulte comme titulaire du compte de la famille.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.voir
+class Traductions$ge$equipe$capacites$rubriques$classes$voir$fr {
+	Traductions$ge$equipe$capacites$rubriques$classes$voir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir les classes'
+	String get titre => 'Voir les classes';
+
+	/// fr: 'Places, classes et enseignants conseillés, profils semblables.'
+	String get aide => 'Places, classes et enseignants conseillés, profils semblables.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.placer
+class Traductions$ge$equipe$capacites$rubriques$classes$placer$fr {
+	Traductions$ge$equipe$capacites$rubriques$classes$placer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Placer un élève'
+	String get titre => 'Placer un élève';
+
+	/// fr: 'Placer un ou plusieurs élèves dans une classe, ou en retirer un sans départ.'
+	String get aide => 'Placer un ou plusieurs élèves dans une classe, ou en retirer un sans départ.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.transferer
+class Traductions$ge$equipe$capacites$rubriques$classes$transferer$fr {
+	Traductions$ge$equipe$capacites$rubriques$classes$transferer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Transférer un élève'
+	String get titre => 'Transférer un élève';
+
+	/// fr: 'Le faire passer dans une classe parallèle.'
+	String get aide => 'Le faire passer dans une classe parallèle.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.gerer
+class Traductions$ge$equipe$capacites$rubriques$classes$gerer$fr {
+	Traductions$ge$equipe$capacites$rubriques$classes$gerer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Gérer les classes'
+	String get titre => 'Gérer les classes';
+
+	/// fr: 'Créer, clore ou fusionner une classe, changer d'enseignant ou de créneau.'
+	String get aide => 'Créer, clore ou fusionner une classe, changer d\'enseignant ou de créneau.';
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation.organiser
+class Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$fr {
+	Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Organiser une évaluation'
+	String get titre => 'Organiser une évaluation';
+
+	/// fr: 'Créer une classe d'évaluation, y placer des élèves, désigner les évaluateurs.'
+	String get aide => 'Créer une classe d\'évaluation, y placer des élèves, désigner les évaluateurs.';
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation.evaluer
+class Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$fr {
+	Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Évaluer un élève'
+	String get titre => 'Évaluer un élève';
+
+	/// fr: 'Écrire le résultat d'une évaluation.'
+	String get aide => 'Écrire le résultat d\'une évaluation.';
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation.publier
+class Traductions$ge$equipe$capacites$rubriques$evaluation$publier$fr {
+	Traductions$ge$equipe$capacites$rubriques$evaluation$publier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Publier un résultat'
+	String get titre => 'Publier un résultat';
+
+	/// fr: 'Le rendre visible de la famille.'
+	String get aide => 'Le rendre visible de la famille.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.voir
+class Traductions$ge$equipe$capacites$rubriques$argent$voir$fr {
+	Traductions$ge$equipe$capacites$rubriques$argent$voir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir ce que doit une famille'
+	String get titre => 'Voir ce que doit une famille';
+
+	/// fr: 'Ce que doit un élève ou une famille.'
+	String get aide => 'Ce que doit un élève ou une famille.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.encaisser
+class Traductions$ge$equipe$capacites$rubriques$argent$encaisser$fr {
+	Traductions$ge$equipe$capacites$rubriques$argent$encaisser$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Noter un paiement reçu'
+	String get titre => 'Noter un paiement reçu';
+
+	/// fr: 'Consigner un paiement reçu.'
+	String get aide => 'Consigner un paiement reçu.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.rembourser
+class Traductions$ge$equipe$capacites$rubriques$argent$rembourser$fr {
+	Traductions$ge$equipe$capacites$rubriques$argent$rembourser$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Décider un remboursement'
+	String get titre => 'Décider un remboursement';
+
+	/// fr: 'Accepter ou refuser un remboursement.'
+	String get aide => 'Accepter ou refuser un remboursement.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.tarifs
+class Traductions$ge$equipe$capacites$rubriques$argent$tarifs$fr {
+	Traductions$ge$equipe$capacites$rubriques$argent$tarifs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Accorder une bourse ou un tarif particulier'
+	String get titre => 'Accorder une bourse ou un tarif particulier';
+
+	/// fr: 'Changer ce que paie une famille.'
+	String get aide => 'Changer ce que paie une famille.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.annuler_facture
+class Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$fr {
+	Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Annuler une facture'
+	String get titre => 'Annuler une facture';
+
+	/// fr: 'Annuler une facture ou régler une dette.'
+	String get aide => 'Annuler une facture ou régler une dette.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.ecrire_familles
+class Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$fr {
+	Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire aux familles'
+	String get titre => 'Écrire aux familles';
+
+	/// fr: 'Dans l'application, au nom de l'équipe.'
+	String get aide => 'Dans l\'application, au nom de l\'équipe.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.annoncer
+class Traductions$ge$equipe$capacites$rubriques$messages$annoncer$fr {
+	Traductions$ge$equipe$capacites$rubriques$messages$annoncer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Publier une annonce'
+	String get titre => 'Publier une annonce';
+
+	/// fr: 'Écrire à tous, ou à certaines personnes.'
+	String get aide => 'Écrire à tous, ou à certaines personnes.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.signalements_contact
+class Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$fr {
+	Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir les contacts masqués'
+	String get titre => 'Voir les contacts masqués';
+
+	/// fr: 'Les messages où un numéro, une adresse ou un lien a été masqué.'
+	String get aide => 'Les messages où un numéro, une adresse ou un lien a été masqué.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.lire_litige
+class Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$fr {
+	Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire un échange sur litige'
+	String get titre => 'Lire un échange sur litige';
+
+	/// fr: 'Lire un échange entre un enseignant et une famille après un litige ou un signalement. Chaque lecture est tracée.'
+	String get aide => 'Lire un échange entre un enseignant et une famille après un litige ou un signalement. Chaque lecture est tracée.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.voir
+class Traductions$ge$equipe$capacites$rubriques$equipe$voir$fr {
+	Traductions$ge$equipe$capacites$rubriques$equipe$voir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir l'équipe'
+	String get titre => 'Voir l\'équipe';
+
+	/// fr: 'Les collaborateurs et leurs capacités.'
+	String get aide => 'Les collaborateurs et leurs capacités.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.inviter
+class Traductions$ge$equipe$capacites$rubriques$equipe$inviter$fr {
+	Traductions$ge$equipe$capacites$rubriques$equipe$inviter$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Inviter un collaborateur'
+	String get titre => 'Inviter un collaborateur';
+
+	/// fr: 'Inviter une personne, ou révoquer une invitation.'
+	String get aide => 'Inviter une personne, ou révoquer une invitation.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.capacites
+class Traductions$ge$equipe$capacites$rubriques$equipe$capacites$fr {
+	Traductions$ge$equipe$capacites$rubriques$equipe$capacites$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Donner et retirer des capacités'
+	String get titre => 'Donner et retirer des capacités';
+
+	/// fr: 'Décider ce que chaque collaborateur peut faire.'
+	String get aide => 'Décider ce que chaque collaborateur peut faire.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.attribuer_dossiers
+class Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$fr {
+	Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Attribuer un dossier'
+	String get titre => 'Attribuer un dossier';
+
+	/// fr: 'Confier une famille à un collaborateur.'
+	String get aide => 'Confier une famille à un collaborateur.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.prendre_dossier
+class Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$fr {
+	Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Prendre un dossier libre'
+	String get titre => 'Prendre un dossier libre';
+
+	/// fr: 'Se déclarer responsable d'une famille qui n'en a pas.'
+	String get aide => 'Se déclarer responsable d\'une famille qui n\'en a pas.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.notifications
+class Traductions$ge$equipe$capacites$rubriques$equipe$notifications$fr {
+	Traductions$ge$equipe$capacites$rubriques$equipe$notifications$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Régler les alertes'
+	String get titre => 'Régler les alertes';
+
+	/// fr: 'Décider qui reçoit quelle alerte.'
+	String get aide => 'Décider qui reçoit quelle alerte.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.corriger
+class Traductions$ge$equipe$capacites$rubriques$comptes$corriger$fr {
+	Traductions$ge$equipe$capacites$rubriques$comptes$corriger$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Corriger un compte'
+	String get titre => 'Corriger un compte';
+
+	/// fr: 'Changer un élève en tuteur, retirer ou rétablir un profil élève, corriger une identité, ajouter ou rattacher un profil élève.'
+	String get aide => 'Changer un élève en tuteur, retirer ou rétablir un profil élève, corriger une identité, ajouter ou rattacher un profil élève.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.fusionner
+class Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$fr {
+	Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fusionner deux comptes'
+	String get titre => 'Fusionner deux comptes';
+
+	/// fr: 'Réunir deux comptes qui désignent la même personne.'
+	String get aide => 'Réunir deux comptes qui désignent la même personne.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.supprimer
+class Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$fr {
+	Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Supprimer des comptes'
+	String get titre => 'Supprimer des comptes';
+
+	/// fr: 'Retirer des comptes de l'application.'
+	String get aide => 'Retirer des comptes de l\'application.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.importer
+class Traductions$ge$equipe$capacites$rubriques$comptes$importer$fr {
+	Traductions$ge$equipe$capacites$rubriques$comptes$importer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Importer des inscrits'
+	String get titre => 'Importer des inscrits';
+
+	/// fr: 'Ajouter des inscrits depuis un fichier.'
+	String get aide => 'Ajouter des inscrits depuis un fichier.';
+}
+
+// Path: ge.equipe.capacites.rubriques.reglages.mixite_enfants
+class Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$fr {
+	Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Activer les classes mixtes pour les enfants'
+	String get titre => 'Activer les classes mixtes pour les enfants';
+
+	/// fr: 'Un réglage qui change la composition des classes d'enfants.'
+	String get aide => 'Un réglage qui change la composition des classes d\'enfants.';
+}
+
+// Path: ge.equipe.capacites.rubriques.reglages.generaux
+class Traductions$ge$equipe$capacites$rubriques$reglages$generaux$fr {
+	Traductions$ge$equipe$capacites$rubriques$reglages$generaux$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les autres réglages'
+	String get titre => 'Les autres réglages';
+
+	/// fr: 'Les réglages généraux de l'académie.'
+	String get aide => 'Les réglages généraux de l\'académie.';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -66420,6 +68221,10 @@ extension on Traductions {
 			'admin.groupes.c1.abandonContinuer' => 'Continuer la saisie',
 			'admin.groupes.c1.eleveDejaEnClasse' => 'cet élève est déjà dans une classe active. Retirez-le d\'abord de cette classe, ou transférez-le, puis pressez de nouveau.',
 			'admin.groupes.c1.fratrieMemeClasse' => 'deux enfants d\'un même foyer ne suivent jamais la même classe. Choisissez une autre classe pour cet enfant, puis pressez de nouveau.',
+			'admin.groupes.c1.photoManquante' => 'ajoutez d\'abord la photo de l\'enfant : seul son tuteur peut la déposer depuis son espace.',
+			'admin.groupes.c1.genreClasseARegler' => 'cette classe n\'a pas encore de public choisi (filles, garçons ou mixte). Choisissez-le dans les réglages de la classe, puis pressez de nouveau.',
+			'admin.groupes.c1.genreEleveInconnu' => 'le genre de cet élève n\'est pas renseigné, et cette classe n\'a pas encore de public choisi. Complétez sa fiche, puis pressez de nouveau.',
+			'admin.groupes.c1.mixiteEnfantsFermee' => 'les classes mixtes d\'enfants sont fermées pour l\'instant. Choisissez une classe de filles ou de garçons, ou demandez à la direction d\'ouvrir la mixité.',
 			'admin.groupes.c1.eleveInvalide' => 'le compte de cet élève n\'existe plus ou n\'est pas actif. Choisissez un autre élève dans la liste.',
 			'admin.groupes.c1.eleveNonMembre' => 'cet élève n\'est déjà plus dans cette classe. Rechargez la liste pour voir ses membres.',
 			'admin.groupes.c1.classeDejaClose' => 'cette classe est déjà clôturée. Rechargez la liste des classes.',
@@ -66845,12 +68650,12 @@ extension on Traductions {
 			'admin.regroupements.liste.filtreAFinir' => 'Enseignant à confirmer',
 			'admin.regroupements.liste.filtrePrets' => 'Prêtes',
 			'admin.regroupements.liste.filtreIncompletes' => 'Incomplètes',
+			_ => null,
+		} ?? switch (path) {
 			'admin.regroupements.liste.filtrePublic' => 'Public',
 			'admin.regroupements.liste.filtreTousPublics' => 'Tous les publics',
 			'admin.regroupements.liste.aucunAvecCeFiltre' => 'Aucune demande avec ce filtre',
 			'admin.regroupements.liste.aucunAvecCeFiltreDetail' => 'Changez de filtre pour voir les autres demandes réunies.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.regroupements.liste.positionSemantique' => ({required Object page, required Object total}) => 'Page ${page} sur ${total} de la liste des demandes réunies',
 			'admin.regroupements.liste.precedente' => 'Page précédente des demandes réunies',
 			'admin.regroupements.liste.suivante' => 'Page suivante des demandes réunies',
@@ -67062,6 +68867,8 @@ extension on Traductions {
 			'admin.fonctionnalites.champValeur' => 'Valeur',
 			'admin.fonctionnalites.multiParticipants' => 'Séances multi-participants',
 			'admin.fonctionnalites.multiParticipantsDetail' => 'Autorise plusieurs élèves dans une même séance de visioconférence.',
+			'admin.fonctionnalites.photoEnfant' => 'Photo obligatoire pour placer un enfant',
+			'admin.fonctionnalites.photoEnfantDetail' => 'Allumé, un enfant sans photo ne peut pas être placé dans une classe : seul son tuteur peut la déposer depuis son espace. Éteint, la photo n\'est plus demandée pour placer.',
 			'admin.fonctionnalites.participantsMax' => 'Participants maximum',
 			'admin.fonctionnalites.participantsMaxDetail' => 'Le nombre de participants autorisés quand les séances multi-participants sont actives.',
 			'admin.fonctionnalites.uniteNombre' => ({required Object n}) => '${n}',
@@ -67357,14 +69164,14 @@ extension on Traductions {
 			'admin.journal.evtObservationControleur' => 'Visite de contrôle commencée',
 			'admin.journal.evtJetonVideo' => 'Entrée en salle autorisée',
 			'admin.journal.vide' => 'Aucun événement enregistré',
+			_ => null,
+		} ?? switch (path) {
 			'admin.journal.videDetail' => 'Chaque lecture de dossier, chaque décision et chaque attribution viendra s\'inscrire ici.',
 			'admin.journal.videFiltre' => 'Aucun événement ne correspond',
 			'admin.journal.videFiltreDetail' => 'Élargissez la période, ou relâchez un filtre.',
 			'admin.journal.effacerFiltres' => 'Effacer les filtres',
 			'admin.journal.erreur' => 'Le journal n\'a pas pu être lu. Réessayez dans un instant.',
 			'admin.journal.erreurSuite' => 'Les entrées plus anciennes n\'ont pas pu être lues.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.journal.chargerSuite' => 'Charger les entrées plus anciennes',
 			'admin.journal.fin' => 'Vous êtes remonté jusqu\'à la première entrée du journal.',
 			'admin.journal.evenements.observationEntree' => 'Visite d\'observation commencée',
@@ -67871,14 +69678,14 @@ extension on Traductions {
 			'admin.praxis.usageRoutineDetail' => 'Praxis travaille seul à heures fixes. Elle ne marche que si le mode autonome est autorisé.',
 			'admin.praxis.cleDuree' => 'Jusqu\'à quand',
 			'admin.praxis.dureeJours' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre, one: '${nombre} jour', other: '${nombre} jours', ), 
+			_ => null,
+		} ?? switch (path) {
 			'admin.praxis.dureePlafond' => 'Quatre-vingt-dix jours au maximum, et la base le vérifie elle-même.',
 			'admin.praxis.emettre' => 'Émettre la clé',
 			'admin.praxis.manqueLibelle' => 'Il manque le nom de la clé : écrivez à quoi elle sert.',
 			'admin.praxis.erreurEmission' => 'Émission non confirmée. Relisez la liste des clés avant de recommencer.',
 			'admin.praxis.cleEmise' => 'Clé émise',
 			'admin.praxis.cleEmiseDetail' => 'Copiez la clé maintenant. Elle n\'apparaîtra plus : ni cet écran ni la base ne peuvent la retrouver.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.praxis.copierCle' => 'Copier la clé',
 			'admin.praxis.cleCopiee' => 'Clé copiée',
 			'admin.praxis.adresse' => 'Adresse du connecteur',
@@ -68385,14 +70192,14 @@ extension on Traductions {
 			'admin.finance.paieWise.noterIntro' => 'Notez un versement déjà fait dans Wise ou par un autre moyen. L\'enseignant le voit dans « Versements reçus ».',
 			'admin.finance.paieWise.enseignant' => 'Enseignant',
 			'admin.finance.paieWise.montant' => ({required Object devise}) => 'Montant versé (${devise})',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.paieWise.montantAide' => 'Le montant exact parti, par exemple 25,87.',
 			'admin.finance.paieWise.date' => 'Date du versement',
 			'admin.finance.paieWise.dateAide' => 'Au format AAAA-MM-JJ, par exemple 2026-12-03.',
 			'admin.finance.paieWise.mois' => 'Mois de paie',
 			'admin.finance.paieWise.moyenVersement' => 'Moyen',
 			'admin.finance.paieWise.reference' => 'Référence de l\'opération',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.paieWise.referenceAide' => 'Le numéro de transaction donné par Wise ou la banque. Jamais un numéro de compte.',
 			'admin.finance.paieWise.note' => 'Note interne',
 			'admin.finance.paieWise.noteAide' => 'Lue par la direction et la comptabilité seulement.',
@@ -68899,14 +70706,14 @@ extension on Traductions {
 			'admin.bibliotheque.libelles.type.video' => 'Vidéo',
 			'admin.bibliotheque.libelles.type.lienExterne' => 'Lien externe',
 			'admin.bibliotheque.libelles.type.quran' => 'Coran',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.libelles.type.texteStructure' => 'Texte structuré',
 			'admin.bibliotheque.libelles.type.pdf' => 'PDF',
 			'admin.bibliotheque.libelles.type.image' => 'Image',
 			'admin.bibliotheque.libelles.type.lecon' => 'Leçon',
 			'admin.bibliotheque.libelles.version.brouillon' => 'Brouillon',
 			'admin.bibliotheque.libelles.version.publiee' => 'Publié',
-			_ => null,
-		} ?? switch (path) {
 			'admin.bibliotheque.libelles.version.archivee' => 'Archivé',
 			'admin.bibliotheque.libelles.version.retire' => 'Retiré',
 			'admin.bibliotheque.libelles.version.numero' => ({required Object numero}) => 'Version ${numero}',
@@ -69413,14 +71220,14 @@ extension on Traductions {
 			'parcours.offresAutres' => 'Autres horaires possibles',
 			'parcours.offreLangue' => ({required Object langue}) => 'Cours en ${langue}',
 			'parcours.offreFuseau' => ({required Object fuseau}) => 'Heure affichée pour ${fuseau}',
+			_ => null,
+		} ?? switch (path) {
 			'parcours.offreTraduite' => 'Affiché à votre heure locale',
 			'parcours.offreJours' => ({required Object jours}) => '${jours}',
 			'parcours.offreChoisir' => 'Choisir cet horaire',
 			'parcours.offreChoisie' => 'Horaire retenu',
 			'parcours.aucuneOffre' => 'Aucun horaire ouvert ne correspond encore',
 			'parcours.aucuneOffreDetail' => 'L\'académie ouvre de nouveaux horaires au fil des inscriptions. Vous pouvez nous signaler votre besoin : cela nous aide à décider lesquels ouvrir.',
-			_ => null,
-		} ?? switch (path) {
 			'parcours.refusAucun' => 'Aucun de ces horaires ne me convient',
 			'parcours.refusPrevenir' => 'Me prévenir si de nouveaux horaires ouvrent',
 			'parcours.refusEffet' => 'Nous enregistrons que la demande existe. Cela ne crée pas de classe, ne cherche pas d\'enseignant et ne promet aucun horaire futur.',
@@ -69927,14 +71734,14 @@ extension on Traductions {
 			'notifications.evenements.demandePresentation' => 'Une demande de présentation standard a été reçue.',
 			'notifications.evenements.classeValidee' => 'La classe est prête et attend son enseignant.',
 			'notifications.evenements.enseignantAffecte' => 'Un enseignant a été affecté à la classe.',
+			_ => null,
+		} ?? switch (path) {
 			'notifications.evenements.demandeClose' => 'Une demande de créneau a été clôturée.',
 			'notifications.evenements.remplacementPropose' => 'Un remplacement de cours vous est proposé.',
 			'notifications.evenements.remplacementPris' => 'Un remplacement de cours a été attribué.',
 			'notifications.evenements.controleMissionAttribuee' => 'Une mission de contrôle vous a été attribuée.',
 			'notifications.evenements.controleMissionNonControlee' => 'Une mission de contrôle est restée sans vérification.',
 			'notifications.evenements.classeChangee' => 'Un élève de la famille a rejoint une autre classe, au même horaire.',
-			_ => null,
-		} ?? switch (path) {
 			'notifications.evenements.paiementRelance' => 'Un paiement arrive à échéance. Il se règle dans Paiements.',
 			'notifications.evenements.paiementPremier' => 'Dernière étape : payer pour réserver la place avant le premier cours. Il se règle dans Paiements.',
 			'notifications.evenements.accesSuspenduPaiement' => 'Un accès est suspendu : le paiement du mois n\'est pas reçu.',
@@ -70441,14 +72248,14 @@ extension on Traductions {
 			'enseignant.classes.reste.demain' => 'demain',
 			'enseignant.classes.reste.jours' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours, one: 'dans ${jours} jour', other: 'dans ${jours} jours', ), 
 			'enseignant.classes.remplacement' => 'Remplacement',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.classes.rappelCahier' => 'Un cahier de transmission reste à valider',
 			'enseignant.classes.cahierAValider' => 'Cahier de transmission à valider',
 			'enseignant.classes.eleves' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre, one: '${nombre} élève', other: '${nombre} élèves', ), 
 			'enseignant.eleve.titre' => ({required Object dePrenom}) => 'Fiche ${dePrenom}',
 			'enseignant.eleve.retour' => 'Élèves',
 			'enseignant.eleve.identifiant' => ({required Object id}) => 'Identifiant Académie : ${id}',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.eleve.photo' => ({required Object dePrenom}) => 'Photo ${dePrenom}',
 			'enseignant.eleve.niveau' => 'Niveau',
 			'enseignant.eleve.objectif' => 'Objectif',
@@ -70955,14 +72762,14 @@ extension on Traductions {
 			'enseignant.creneaux.retraitNonConfirme' => ({required Object heures}) => 'Retrait non confirmé : ${heures}.',
 			'enseignant.creneaux.echecCause' => 'Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah.',
 			'enseignant.creneaux.echecQuoiFaire' => ({required Object action}) => 'Touchez « ${action} » pour réessayer : seules ces heures seront renvoyées, après relecture de vos plages.',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.creneaux.engagementsNonConfirmes' => 'Vos classes déjà engagées ne sont pas confirmées : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Un conflit avec une plage ne peut donc pas être signalé ; touchez « Réessayer ».',
 			'enseignant.creneaux.retraitSansEngagements' => ({required Object heures}) => 'Vos classes déjà engagées ne sont pas confirmées. Si une classe a lieu sur ${heures}, retirer cette disponibilité ne met pas fin à la séance : elle continue jusqu\'à une réaffectation.',
 			'enseignant.creneaux.horsLigneFeuille' => 'Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés : revenez l\'enregistrer quand l\'envoi sera de nouveau possible.',
 			'enseignant.ficheGroupe.creneauHebdo' => ({required Object jour, required Object heure}) => '${jour} à ${heure}, chaque semaine',
 			'enseignant.ficheGroupe.aucunMembre' => 'Aucun élève dans cette classe',
 			'enseignant.ficheGroupe.aucunMembreDetail' => 'L\'administration compose les classes : celle-ci n\'a pas encore d\'élève.',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.ficheGroupe.erreur' => 'Cette classe n\'a pas pu être lue. Réessayez dans un instant.',
 			'enseignant.ficheGroupe.introuvable' => 'Cette classe n\'est pas l\'une des vôtres',
 			'enseignant.ficheGroupe.introuvableDetail' => 'Elle a peut-être été clôturée, ou elle appartient à un autre enseignant.',
@@ -71469,14 +73276,14 @@ extension on Traductions {
 			'tc.bibliotheque.actif.titre' => 'Document présenté',
 			'tc.bibliotheque.actif.version' => ({required Object numero}) => 'Version ${numero}',
 			'tc.bibliotheque.actif.page' => ({required Object page}) => 'Page ${page}',
+			_ => null,
+		} ?? switch (path) {
 			'tc.bibliotheque.actif.ouvrirFiche' => 'Ouvrir la fiche du document',
 			'tc.bibliotheque.actif.ouvrirCoran' => 'Ouvrir dans le lecteur du Coran',
 			'tc.bibliotheque.actif.retire' => ({required Object titre}) => '« ${titre} » a été retiré',
 			'tc.bibliotheque.actif.retireDetail' => 'Votre enseignant a retiré ce document de la séance. Il n\'est plus accessible.',
 			'tc.coran.modes.mushaf' => 'Page du mushaf',
 			'tc.coran.modes.verset' => 'Lecture agrandie',
-			_ => null,
-		} ?? switch (path) {
 			'tc.coran.modes.focus' => 'Focus',
 			'tc.coran.modes.choisir' => 'Mode de lecture',
 			'tc.coran.modes.versets' => ({required Object debut, required Object fin}) => 'v. ${debut} à ${fin}',
@@ -71983,14 +73790,14 @@ extension on Traductions {
 			'adulte.recharge.resultat.formulaireTitre' => 'Payez ici, sans quitter l\'application',
 			'adulte.recharge.resultat.formulairePhrase' => 'Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.',
 			'adulte.recharge.resultat.formulaireEchecTitre' => 'Le formulaire de paiement ne s\'est pas affiché.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.recharge.resultat.formulaireEchecPhrase' => 'Réessayez dans un instant. Rien n\'a été payé par ce formulaire.',
 			'adulte.recharge.resultat.formulaireSansPayer' => 'Revenir aux soldes sans payer',
 			'adulte.recharge.resultat.preparationTitre' => 'Paiement en préparation',
 			'adulte.recharge.resultat.preparationPhrase' => 'Vérifiez la répartition avant de payer.',
 			'adulte.recharge.resultat.attenteTitre' => 'Paiement en cours de confirmation',
 			'adulte.recharge.resultat.attentePhrase' => 'Le prestataire de paiement n\'a pas encore confirmé. Les soldes ne changent qu\'après sa confirmation.',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.recharge.resultat.attenteBandeauTitre' => 'Ne payez pas une seconde fois.',
 			'adulte.recharge.resultat.attenteBandeauPhrase' => 'Ce paiement est peut-être déjà passé. Actualisez dans quelques instants pour voir son état.',
 			'adulte.recharge.resultat.confirmeTitre' => 'Paiement confirmé',
@@ -72497,14 +74304,14 @@ extension on Traductions {
 			'suiviDemandes.sansDonnees' => 'Le suivi des demandes n\'a pas pu être chargé',
 			'suiviDemandes.accueil.titre' => 'Vos demandes de créneau',
 			'suiviDemandes.accueil.ligne' => ({required Object prenom, required Object etat}) => '${prenom} : ${etat}',
+			_ => null,
+		} ?? switch (path) {
 			'suiviDemandes.accueil.voir' => 'Voir le suivi des demandes',
 			'suiviDemandes.notification.envoyee' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom} : votre demande est arrivée à l\'administration',
 			'suiviDemandes.notification.classeValidee' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom} : votre classe est prête, elle attend son enseignant',
 			'suiviDemandes.notification.enseignantAffecte' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom} : classe validée · enseignant affecté',
 			'suiviDemandes.notification.close' => ({required Object dePrenom, required Object motif}) => 'Demande de créneau ${dePrenom} : ${motif}',
 			'suiviDemandes.notification.listeAttente' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom} : votre demande est en liste d\'attente',
-			_ => null,
-		} ?? switch (path) {
 			'suiviDemandes.notification.eleveIntegre' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom} : élève intégré dans la classe',
 			'suiviDemandes.notification.coursCommences' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom} : les cours ont commencé',
 			'suiviDemandes.notification.dejaEnClasse' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom} : élève déjà en classe, demande classée',
@@ -73011,14 +74818,14 @@ extension on Traductions {
 			'com.vocal.composer.preEcoute' => 'Pré-écoute',
 			'com.vocal.composer.preEcouteAide' => 'Écoutez votre message avant de l\'envoyer. Rien ne part sans votre accord.',
 			'com.vocal.composer.duree' => ({required Object duree}) => 'Durée : ${duree}',
+			_ => null,
+		} ?? switch (path) {
 			'com.vocal.composer.actionPause' => 'Pause',
 			'com.vocal.composer.actionReprendre' => 'Reprendre',
 			'com.vocal.composer.actionArreter' => 'Arrêter',
 			'com.vocal.composer.actionSupprimer' => 'Supprimer',
 			'com.vocal.composer.actionEnvoyer' => 'Envoyer',
 			'com.vocal.composer.confirmerTitre' => 'Supprimer ce message vocal ?',
-			_ => null,
-		} ?? switch (path) {
 			'com.vocal.composer.confirmerPhrase' => 'Il sera effacé de cet appareil. Cette action est définitive.',
 			'com.vocal.composer.garder' => 'Garder',
 			'com.vocal.composer.envoi' => 'Envoi du message vocal en cours',
@@ -73525,14 +75332,14 @@ extension on Traductions {
 			'com.annonces.administration.indicateurs.titre' => 'Indicateurs des communications',
 			'com.annonces.administration.indicateurs.publiees' => 'Annonces publiées',
 			'com.annonces.administration.indicateurs.planifiees' => 'Annonces planifiées',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.administration.indicateurs.moderation' => 'Contenus en modération',
 			'com.annonces.administration.indicateurs.regles' => 'Droits de publication',
 			'com.annonces.administration.indicateurs.indisponible' => ({required Object libelle}) => '${libelle} : pas encore disponible',
 			'com.annonces.administration.indicateurs.echec' => ({required Object libelle}) => '${libelle} : non chargé. Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah : rechargez la page.',
 			'com.annonces.administration.indicateurs.reserve' => ({required Object libelle}) => '${libelle} : réservé aux personnes chargées de la modération',
 			'com.annonces.administration.publiees.mesure' => ({required Object vues, required Object n}) => 'Vue par ${vues} sur ${n}',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.administration.publiees.mesureSansTotal' => ({required Object vues}) => 'Vue par ${vues}',
 			'com.annonces.administration.publiees.titre' => 'Annonces publiées',
 			'com.annonces.administration.publiees.vide' => 'Aucune annonce publiée sur la période.',
@@ -74039,14 +75846,14 @@ extension on Traductions {
 			'comptable.tresorerie.partDetenue' => ({required Object part}) => '${part} % de la trésorerie détenue',
 			'comptable.tresorerie.regleUsage' => ({required Object regle}) => 'Règle d\'usage : ${regle}',
 			'comptable.tresorerie.coffresVide' => 'Aucun coffre n\'est encore rendu.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.tresorerie.coffresVidePhrase' => 'Les sept coffres apparaîtront ici dès que la source les rendra.',
 			'comptable.tresorerie.descriptions.fondsClientsEngages' => 'Argent encaissé, lié à des prestations pas encore acquises.',
 			'comptable.tresorerie.descriptions.paieADecaisser' => 'Rémunérations déjà calculées et dues.',
 			'comptable.tresorerie.descriptions.chargesEssentielles' => 'Infrastructure, abonnements indispensables, fonctions fixes.',
 			'comptable.tresorerie.descriptions.taxesObligations' => 'Provision pour les obligations fiscales, sociales ou réglementaires.',
 			'comptable.tresorerie.descriptions.reserveStrategique' => 'Coffre de continuité et de sécurité.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.tresorerie.descriptions.enTransit' => 'Argent engagé dans une opération pas encore confirmée.',
 			'comptable.tresorerie.descriptions.tresorerieLibre' => 'Ce qui reste réellement disponible après les allocations protégées.',
 			'comptable.tresorerie.politiqueTitre' => 'Politique de la Réserve stratégique',
@@ -74553,14 +76360,14 @@ extension on Traductions {
 			'comptable.direction.reservePanneau.modeMoisDetail' => 'Un nombre de mois de charges essentielles.',
 			'comptable.direction.reservePanneau.montantCible' => 'Montant cible',
 			'comptable.direction.reservePanneau.montantCibleDetail' => 'La somme que la Réserve stratégique doit atteindre.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.direction.reservePanneau.nombreMois' => 'Nombre de mois de couverture',
 			'comptable.direction.reservePanneau.nombreMoisDetail' => 'Combien de mois de charges essentielles la Réserve doit couvrir.',
 			'comptable.direction.reservePanneau.alimentationTitre' => 'Alimentation automatique',
 			'comptable.direction.reservePanneau.alimentationDetail' => 'Comment la Réserve se remplit sans geste du Comptable.',
 			'comptable.direction.reservePanneau.regle.desactivee' => 'Désactivée',
 			'comptable.direction.reservePanneau.regle.desactiveeDetail' => 'Aucune alimentation automatique.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.direction.reservePanneau.regle.montantFixe' => 'Somme fixe',
 			'comptable.direction.reservePanneau.regle.montantFixeDetail' => 'La même somme à chaque échéance.',
 			'comptable.direction.reservePanneau.regle.pourcentage' => 'Pourcentage',
@@ -75067,14 +76874,14 @@ extension on Traductions {
 			'avis.form.accord.erreur' => 'Acceptez la publication en cochant la case, sinon votre avis ne peut pas être envoyé.',
 			'avis.form.lecture' => ({required Object courriel}) => 'Votre avis sera lu par la direction avant d\'être publié. Pour le faire retirer plus tard, écrivez à ${courriel}.',
 			'avis.form.regles.titre' => 'Ce que la direction publie',
+			_ => null,
+		} ?? switch (path) {
 			'avis.form.regles.intro' => 'Un avis respectueux est publié, même quand il est critique. La direction ne modifie jamais votre texte. Elle refuse seulement un avis qui contient :',
 			'avis.form.regles.insulte' => 'une insulte',
 			'avis.form.regles.tiers' => 'des données personnelles d\'un tiers, comme le nom d\'un enfant ou d\'un enseignant',
 			'avis.form.regles.publicite' => 'de la publicité',
 			'avis.form.regles.horsSujet' => 'un propos hors sujet',
 			'avis.form.regles.doublon' => 'un doublon d\'un avis déjà reçu',
-			_ => null,
-		} ?? switch (path) {
 			'avis.form.regles.donnees' => 'Ne donnez ni le nom d\'un enfant, ni courriel, ni téléphone.',
 			'avis.form.regles.publie' => 'Un avis respectueux est publié, même critique. La direction refuse seulement une insulte, des données d\'un tiers, de la publicité, un propos hors sujet ou un doublon.',
 			'avis.form.envoyer' => 'Envoyer mon avis',
@@ -75581,14 +77388,14 @@ extension on Traductions {
 			'candidatsFlux.importFormulaires.pas.doublons' => 'Doublons',
 			'candidatsFlux.importFormulaires.pas.controle' => 'Erreurs',
 			'candidatsFlux.importFormulaires.pas.comptes' => 'Comptes',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.pas.confirmation' => 'Confirmation',
 			'candidatsFlux.importFormulaires.pas.rapport' => 'Rapport',
 			'candidatsFlux.importFormulaires.pas.surTotal' => ({required Object n, required Object total}) => 'Pas ${n} sur ${total}',
 			'candidatsFlux.importFormulaires.pas.surTotalNomme' => ({required Object n, required Object total, required Object nom}) => 'Pas ${n} sur ${total} : ${nom}',
 			'candidatsFlux.importFormulaires.pas.fait' => 'Terminé',
 			'candidatsFlux.importFormulaires.pas.enCours' => 'En cours',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.pas.aVenir' => 'À venir',
 			'candidatsFlux.importFormulaires.depot.question' => 'Quel fichier voulez-vous importer ?',
 			'candidatsFlux.importFormulaires.depot.explication' => 'Choisissez l\'export CSV de la feuille des formulaires (dans Google Sheets : Fichier, Télécharger, Valeurs séparées par des virgules). Rien n\'est envoyé avant « Analyser le fichier ».',
@@ -76095,14 +77902,14 @@ extension on Traductions {
 			'suiviAttente.tu.premierCoursPasse' => ({required Object quand}) => 'Ton premier cours a eu lieu le ${quand}.',
 			'suiviAttente.tu.premierCoursPetit' => 'Ton premier cours arrive. Ton tuteur te dit quand.',
 			'suiviAttente.tu.premierCoursPassePetit' => 'Ton premier cours a eu lieu.',
+			_ => null,
+		} ?? switch (path) {
 			'suiviAttente.tu.depasse' => 'La formation de ta classe prend plus de temps que prévu.',
 			'suiviAttente.tu.changement' => ({required Object date}) => 'Le créneau de la classe a changé le ${date}. Ton tuteur a reçu l\'avis.',
 			'suiviAttente.tu.titreRefusee' => 'Ta demande n\'a pas été retenue',
 			'suiviAttente.tu.retraitFamille' => 'Ton tuteur a retiré cette demande.',
 			'suiviAttente.tu.erreur' => 'Nous n\'avons pas pu lire ta demande. Cela vient souvent de la connexion. Réessaie dans un instant.',
 			'suiviAttente.tu.sansDonnees' => 'Ta demande n\'a pas pu être chargée',
-			_ => null,
-		} ?? switch (path) {
 			'suiviAttente.tu.introuvable' => 'Cette demande n\'existe plus.',
 			'suiviAttente.contexte' => 'L\'académie confirme chaque étape. Vous êtes prévenu à chaque passage.',
 			'suiviAttente.contexteSimple' => 'Voici où en est ta demande. L\'académie te prévient à chaque étape.',
@@ -76609,14 +78416,14 @@ extension on Traductions {
 			'onboarding.objectif.priere' => 'La prière et les invocations',
 			'onboarding.objectif.priereDesc' => 'Pour que l\'enfant prie seul',
 			'onboarding.objectif.indecis' => 'Je ne sais pas encore',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.objectif.indecisDesc' => 'L\'enseignant me conseillera',
 			'onboarding.objectif.reponseIndecis' => 'Aucun souci : vous pourrez décider en cours de route.',
 			'onboarding.objectif.reponse' => 'Bon choix.',
 			'onboarding.depart.dit' => 'Voici par où je vous conseille de commencer. L\'enseignant le confirmera à la première séance.',
 			'onboarding.depart.titre' => 'Votre point de départ',
 			'onboarding.depart.titrePlusieurs' => 'Le point de départ de chacun',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.depart.pourVous' => 'Pour vous',
 			'onboarding.depart.probable' => 'départ probable',
 			'onboarding.depart.etapes.lettres' => 'Les lettres',
@@ -76781,7 +78588,312 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'ge.equipe.titre' => 'Équipe de la direction',
+			'ge.equipe.sousTitre' => 'Les collaborateurs qui vous aident à tenir l\'académie, et ce que chacun peut faire.',
+			'ge.equipe.inviter' => 'Inviter un collaborateur',
+			'ge.equipe.roles.associe' => 'Collaborateur',
+			'ge.equipe.roles.teacher' => 'Enseignant',
+			'ge.equipe.roles.accountant' => 'Comptable',
+			'ge.equipe.collaborateurs.titre' => 'Collaborateurs',
+			'ge.equipe.collaborateurs.videTitre' => 'Aucun collaborateur pour l\'instant',
+			'ge.equipe.collaborateurs.videPhrase' => 'Invitez une personne : elle recevra un e-mail, créera son compte, et vous choisissez ce qu\'elle peut faire.',
+			'ge.equipe.collaborateurs.capacites' => ({required Object n}) => 'Capacités : ${n}',
+			'ge.equipe.collaborateurs.dossiers' => ({required Object n}) => 'Dossiers : ${n}',
+			'ge.equipe.collaborateurs.missions' => ({required Object n}) => 'Missions : ${n}',
+			'ge.equipe.collaborateurs.depuis' => ({required Object date}) => 'Depuis le ${date}',
+			'ge.equipe.collaborateurs.compteInactif' => 'Compte inactif',
+			'ge.equipe.collaborateurs.menu' => ({required Object nom}) => 'Autres actions pour ${nom}',
+			'ge.equipe.invitations.titre' => 'Invitations en cours',
+			'ge.equipe.invitations.aucune' => 'Aucune invitation en cours.',
+			'ge.equipe.invitations.expire' => ({required Object date}) => 'Expire le ${date}',
+			'ge.equipe.invitations.capacitesPrevues' => ({required Object n}) => 'Capacités prévues : ${n}',
+			'ge.equipe.invitations.revoquer' => 'Révoquer l\'invitation',
+			'ge.equipe.invitations.menu' => ({required Object nom}) => 'Autres actions : ${nom}',
+			'ge.equipe.alertes.titre' => 'Qui reçoit quelles alertes',
+			'ge.equipe.alertes.phrase' => 'Pour chaque événement, vous décidez qui est prévenu : le responsable du dossier, toutes les personnes qui ont la capacité, ou vous seul.',
+			'ge.equipe.alertes.note' => 'Aujourd\'hui, seules les alertes nouvelles suivent ce réglage ; les autres alertes existantes le suivront quand elles seront branchées.',
+			'ge.equipe.alertes.aucune' => 'Aucun réglage d\'alerte n\'est enregistré.',
+			'ge.equipe.alertes.reserve' => 'Le réglage des alertes est réservé aux personnes qui ont la capacité « Régler les alertes ». Demandez-le au super administrateur.',
+			'ge.equipe.alertes.copie' => 'Le super administrateur en copie',
+			'ge.equipe.alertes.sansCopie' => 'Sans copie au super administrateur',
+			'ge.equipe.alertes.inactif' => 'Sans effet pour l\'instant : cette alerte suivra le réglage quand elle sera branchée.',
+			'ge.equipe.alertes.modifier' => 'Régler cette alerte',
+			'ge.equipe.alertes.modes.responsable_puis_capacite' => 'Le responsable du dossier, sinon toutes les personnes qui ont la capacité',
+			'ge.equipe.alertes.modes.tous_capacite' => 'Toutes les personnes qui ont la capacité',
+			'ge.equipe.alertes.modes.super_admin_seul' => 'Le super administrateur seul',
+			'ge.equipe.alertes.modesAide.responsable_puis_capacite' => 'À choisir quand chaque dossier a une personne attitrée : elle seule est prévenue, les autres ne sont pas dérangées.',
+			'ge.equipe.alertes.modesAide.tous_capacite' => 'À choisir quand l\'alerte doit être vue vite par quelqu\'un, peu importe qui : toutes les personnes concernées la reçoivent.',
+			'ge.equipe.alertes.modesAide.super_admin_seul' => 'À choisir pour ce qui touche à l\'argent : personne d\'autre n\'est prévenu.',
+			'ge.equipe.alertes.evenements.admission_recue' => 'Une demande d\'inscription arrive',
+			'ge.equipe.alertes.evenements.fuite_signalee' => 'Un contact a été masqué dans un message',
+			'ge.equipe.alertes.evenements.signalement_depose' => 'Un signalement est déposé',
+			'ge.equipe.alertes.evenements.paiement_en_retard' => 'Un paiement est en retard',
+			'ge.equipe.alertes.evenements.remboursement_demande' => 'Un remboursement est demandé',
+			'ge.equipe.alertes.evenements.depart_enregistre_equipe' => 'Un départ est enregistré',
+			'ge.equipe.alertes.evenements.autre' => 'Une autre alerte',
+			'ge.equipe.alertes.feuille.titre' => 'Régler l\'alerte',
+			'ge.equipe.alertes.feuille.mode' => 'Qui est prévenu',
+			'ge.equipe.alertes.feuille.copie' => 'Mettre le super administrateur en copie',
+			'ge.equipe.alertes.feuille.copieAide' => 'Il reçoit la même alerte, en plus des personnes choisies.',
+			'ge.equipe.alertes.feuille.motif' => 'Pourquoi ce réglage',
+			'ge.equipe.alertes.feuille.motifAide' => 'Une phrase courte, gardée dans le journal.',
+			'ge.equipe.alertes.feuille.enregistrer' => 'Enregistrer le réglage',
+			'ge.equipe.alertes.feuille.ok' => 'Alerte réglée.',
+			'ge.equipe.mesDossiers.titre' => 'Mes dossiers',
+			'ge.equipe.mesDossiers.phrase' => 'Les familles dont vous êtes responsable.',
+			'ge.equipe.mesDossiers.aucun' => 'Vous n\'avez aucun dossier pour l\'instant.',
+			'ge.equipe.mesDossiers.eleves' => ({required Object n}) => 'Élèves : ${n}',
+			'ge.equipe.mesDossiers.depuis' => ({required Object date}) => 'Attribué le ${date}',
+			'ge.equipe.mesDossiers.suite' => 'Afficher la suite',
+			'ge.equipe.mesDossiers.sansNom' => 'Dossier d\'une famille',
+			'ge.equipe.liens.missions' => 'Missions de recrutement',
+			'ge.equipe.missionsPhrase' => 'Un droit sur les candidatures des enseignants, donné à une personne.',
+			'ge.equipe.droits.titre' => 'Cette page est réservée',
+			'ge.equipe.droits.phrase' => 'Votre compte n\'a pas la capacité de voir l\'équipe. Demandez au super administrateur de vous la donner.',
+			'ge.equipe.indisponible.titre' => 'L\'équipe n\'est pas disponible',
+			'ge.equipe.indisponible.phrase' => 'Cette page ne peut pas encore lire l\'équipe sur ce serveur. Rechargez plus tard.',
+			'ge.equipe.invitation.titre' => 'Inviter un collaborateur',
+			'ge.equipe.invitation.consequence' => 'La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus ; vous pourrez les changer à tout moment.',
+			'ge.equipe.invitation.courriel' => 'Adresse e-mail',
+			'ge.equipe.invitation.courrielManquant' => 'Écrivez l\'adresse e-mail de la personne.',
+			'ge.equipe.invitation.nom' => 'Nom de la personne',
+			'ge.equipe.invitation.nomManquant' => 'Écrivez le nom de la personne.',
+			'ge.equipe.invitation.capacites' => 'Ce qu\'elle pourra faire',
+			'ge.equipe.invitation.capacitesAide' => 'Les cases sont cochées selon les valeurs par défaut. Décochez ce que vous gardez pour vous.',
+			'ge.equipe.invitation.motif' => 'Pourquoi cette invitation',
+			'ge.equipe.invitation.motifDefaut' => 'Invitation d\'un collaborateur',
+			'ge.equipe.invitation.defauts' => 'Les valeurs par défaut',
+			'ge.equipe.invitation.defautsAide' => 'À choisir pour une personne de confiance qui aide aux inscriptions : elle voit et décide les inscriptions et les placements, rien de plus.',
+			'ge.equipe.invitation.choisir' => 'Choisir ligne par ligne',
+			'ge.equipe.invitation.choisirAide' => 'À choisir pour une aide sur mesure : vous cochez chaque capacité, par rubrique.',
+			'ge.equipe.invitation.envoyer' => 'Envoyer l\'invitation',
+			'ge.equipe.invitation.ok' => ({required Object courriel}) => 'Invitation envoyée à ${courriel}.',
+			'ge.equipe.invitation.okSansCourriel' => ({required Object courriel}) => 'Invitation créée pour ${courriel}. Le courriel n\'est pas encore parti : recommencez dans un instant pour le vérifier.',
+			'ge.equipe.collaborateur.titre' => 'Collaborateur',
+			'ge.equipe.collaborateur.retour' => 'Retour à l\'équipe',
+			'ge.equipe.collaborateur.introuvableTitre' => 'Cette personne n\'est plus dans l\'équipe',
+			'ge.equipe.collaborateur.introuvablePhrase' => 'Elle a peut-être été retirée. Revenez à la liste.',
+			'ge.equipe.collaborateur.resume' => ({required Object role, required Object capacites, required Object dossiers}) => '${role} · ${capacites} capacités · ${dossiers} dossiers',
+			'ge.equipe.collaborateur.capacites.titre' => 'Ce que cette personne peut faire',
+			'ge.equipe.collaborateur.capacites.phrase' => 'Cochez ce qu\'elle peut faire. Chaque ligne dit sa valeur par défaut et qui a décidé autrement.',
+			'ge.equipe.collaborateur.capacites.defautOui' => 'Par défaut : oui',
+			'ge.equipe.collaborateur.capacites.defautNon' => 'Par défaut : non',
+			'ge.equipe.collaborateur.capacites.sourceDefaut' => 'Valeur par défaut',
+			'ge.equipe.collaborateur.capacites.sourceDonnee' => ({required Object par, required Object date}) => 'Donnée par ${par}, le ${date}',
+			'ge.equipe.collaborateur.capacites.sourceRetiree' => ({required Object par, required Object date}) => 'Retirée par ${par}, le ${date}',
+			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'Donnée par la direction',
+			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'Retirée par la direction',
+			'ge.equipe.collaborateur.capacites.bientot' => 'Bientôt',
+			'ge.equipe.collaborateur.capacites.bientotAide' => 'Prévue, pas encore ouverte : elle n\'ouvre rien aujourd\'hui.',
+			'ge.equipe.collaborateur.capacites.reservee' => 'Réservée au super administrateur',
+			'ge.equipe.collaborateur.capacites.modifiee' => 'Modifiée',
+			'ge.equipe.collaborateur.capacites.nonModifiable' => 'Vous pouvez voir ces valeurs, pas les changer.',
+			'ge.equipe.collaborateur.capacites.oui' => 'Oui',
+			'ge.equipe.collaborateur.capacites.non' => 'Non',
+			'ge.equipe.collaborateur.changements' => ({required Object n}) => 'Changements non enregistrés : ${n}',
+			'ge.equipe.collaborateur.enregistrer' => 'Enregistrer les changements',
+			'ge.equipe.collaborateur.annuler' => 'Annuler les changements',
+			'ge.equipe.collaborateur.garde.titre' => 'Ce que le super administrateur garde',
+			'ge.equipe.collaborateur.garde.phrase' => 'Tout ce qui n\'est pas coché reste au super administrateur. Il peut le donner ligne par ligne, sauf ce qui est réservé.',
+			'ge.equipe.collaborateur.garde.aucune' => 'Cette personne a toutes les capacités ouvertes.',
+			'ge.equipe.collaborateur.dossiers.titre' => 'Dossiers attribués',
+			'ge.equipe.collaborateur.dossiers.aucun' => 'Aucun dossier attribué.',
+			'ge.equipe.collaborateur.dossiers.depuis' => ({required Object date}) => 'Attribué le ${date}',
+			'ge.equipe.collaborateur.dossiers.liberer' => 'Libérer le dossier',
+			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'Autres actions pour ${nom}',
+			'ge.equipe.collaborateur.dossiers.sansNom' => 'Dossier d\'une famille',
+			'ge.equipe.collaborateur.alertes.titre' => 'Alertes reçues',
+			'ge.equipe.collaborateur.alertes.phrase' => 'Les alertes que cette personne reçoit, d\'après ses capacités.',
+			'ge.equipe.collaborateur.alertes.aucune' => 'Cette personne ne reçoit aucune alerte.',
+			'ge.equipe.collaborateur.alertes.responsable' => 'Pour ses dossiers',
+			'ge.equipe.collaborateur.alertes.toutes' => 'Toutes',
+			'ge.equipe.collaborateur.historique.titre' => 'Décisions récentes',
+			'ge.equipe.collaborateur.historique.aucune' => 'Aucune décision pour l\'instant.',
+			'ge.equipe.collaborateur.historique.donnee' => 'Donnée',
+			'ge.equipe.collaborateur.historique.retiree' => 'Retirée',
+			'ge.equipe.collaborateur.historique.par' => ({required Object par, required Object date}) => 'par ${par}, le ${date}',
+			'ge.equipe.collaborateur.feuille.titre' => 'Enregistrer les changements',
+			'ge.equipe.collaborateur.feuille.donner' => 'Capacités données',
+			'ge.equipe.collaborateur.feuille.retirer' => 'Capacités retirées',
+			'ge.equipe.collaborateur.feuille.motif' => 'Pourquoi ces changements',
+			'ge.equipe.collaborateur.feuille.motifAide' => 'Une phrase courte, gardée dans le journal.',
+			'ge.equipe.collaborateur.feuille.envoyer' => 'Enregistrer',
+			'ge.equipe.collaborateur.feuille.ok' => 'Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action.',
+			'ge.equipe.collaborateur.liberer.titre' => 'Libérer le dossier',
+			'ge.equipe.collaborateur.liberer.consequence' => ({required Object nom}) => 'Famille : ${nom}. Le dossier n\'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.',
+			'ge.equipe.collaborateur.liberer.motif' => 'Pourquoi',
+			'ge.equipe.collaborateur.liberer.envoyer' => 'Libérer le dossier',
+			'ge.equipe.collaborateur.liberer.ok' => 'Dossier libéré.',
+			'ge.equipe.motifManquant' => 'Écrivez un motif d\'au moins 3 signes.',
+			'ge.equipe.refus.echecTitre' => 'Le geste n\'a pas été fait',
+			'ge.equipe.refus.nonConfirmeTitre' => 'Nous n\'avons pas pu confirmer',
+			'ge.equipe.refus.nonConfirme' => 'Nous n\'avons pas pu confirmer l\'enregistrement. Rechargez la page pour voir si le changement a eu lieu, puis recommencez si besoin.',
+			'ge.equipe.refus.permission' => 'Vous n\'avez pas le droit de faire ceci. Demandez au super administrateur.',
+			'ge.equipe.refus.indisponible' => 'Cette fonction n\'est pas encore installée sur le serveur. Rien n\'a été changé.',
+			'ge.equipe.refus.deja_invite' => 'Cette adresse est déjà invitée. Révoquez l\'invitation en cours pour en envoyer une autre.',
+			'ge.equipe.refus.compte_existant' => 'Un compte existe déjà avec cette adresse : il ne peut pas être invité.',
+			'ge.equipe.refus.courriel_invalide' => 'Cette adresse e-mail n\'est pas valide. Vérifiez-la.',
+			'ge.equipe.refus.capacite_inconnue' => 'Une capacité demandée n\'existe pas. Rechargez la page et recommencez.',
+			'ge.equipe.refus.capacite_non_delegable' => 'Cette capacité ne se donne pas : elle reste au super administrateur.',
+			'ge.equipe.refus.capacite_indisponible' => 'Cette capacité n\'est pas encore ouverte.',
+			'ge.equipe.refus.soi_meme' => 'Personne ne change ses propres capacités. Demandez à un autre super administrateur.',
+			'ge.equipe.refus.pas_collaborateur' => 'Cette personne n\'est pas un collaborateur actif.',
+			'ge.equipe.refus.deja_fait' => 'C\'était déjà ainsi : rien n\'a changé.',
+			'ge.equipe.refus.responsable_invalide' => 'Ce collaborateur ne peut pas voir les élèves : il ne peut pas recevoir de dossier.',
+			'ge.equipe.refus.deja_decide' => 'Une autre personne vient de décider. Rechargez la page pour voir qui.',
+			'ge.equipe.refus.deja_decide_par' => ({required Object par}) => '${par} vient de décider. Rechargez la page pour voir le résultat.',
+			'ge.equipe.refus.motif_requis' => 'Écrivez un motif d\'au moins 3 signes.',
+			'ge.equipe.refus.cle_deja_utilisee' => 'Cette demande a déjà servi pour autre chose. Recommencez.',
+			'ge.equipe.refus.introuvable' => 'Cette personne ou ce dossier n\'existe plus.',
+			'ge.equipe.refus.etat_incompatible' => 'Ce geste n\'est pas possible dans l\'état actuel.',
+			'ge.equipe.refus.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez écrit.',
+			'ge.equipe.refus.double_verification_requise' => 'Confirmez d\'abord votre code de double vérification.',
+			'ge.equipe.refus.autre' => 'Le serveur a refusé le geste. Rien n\'a été changé.',
+			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Inscriptions',
+			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'Voir les demandes',
+			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Lire les demandes d\'inscription, les inscriptions interrompues et les refus.',
+			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Décider une inscription',
+			'ge.equipe.capacites.rubriques.inscriptions.decider.aide' => 'Accepter, refuser, annuler une décision, ou accepter et placer dans une classe.',
+			'ge.equipe.capacites.rubriques.inscriptions.contacter.titre' => 'Écrire aux familles en demande',
+			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d\'une famille.',
+			'ge.equipe.capacites.rubriques.inscriptions.inviter.titre' => 'Inviter une famille',
+			'ge.equipe.capacites.rubriques.inscriptions.inviter.aide' => 'Envoyer ou relancer une invitation à s\'inscrire.',
+			'ge.equipe.capacites.rubriques.eleves.titre' => 'Élèves et familles',
+			'ge.equipe.capacites.rubriques.eleves.voir.titre' => 'Voir les élèves et les familles',
+			'ge.equipe.capacites.rubriques.eleves.voir.aide' => 'Listes, dossiers, arbre de la famille, compteurs et journal des gestes.',
+			'ge.equipe.capacites.rubriques.eleves.voir_contact.titre' => 'Voir les contacts d\'une famille',
+			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'E-mail, téléphone et WhatsApp. Chaque lecture est tracée.',
+			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'Enregistrer un départ',
+			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'Noter le départ daté d\'un élève décidé par sa famille, ou l\'annuler.',
+			'ge.equipe.capacites.rubriques.eleves.signalements.titre' => 'Voir les signalements d\'un élève',
+			'ge.equipe.capacites.rubriques.eleves.signalements.aide' => 'Lire ceux de l\'enseignant, de la famille et de l\'élève adulte.',
+			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.titre' => 'Traiter un signalement',
+			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.aide' => 'Le clore ou le transmettre.',
+			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'Écrire une note interne',
+			'ge.equipe.capacites.rubriques.eleves.noter.aide' => 'Visible de la direction seulement, jamais d\'information médicale.',
+			'ge.equipe.capacites.rubriques.eleves.pause.titre' => 'Accorder une pause',
+			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Accorder ou terminer la pause d\'un élève.',
+			'ge.equipe.capacites.rubriques.eleves.suspendre.titre' => 'Suspendre un élève',
+			'ge.equipe.capacites.rubriques.eleves.suspendre.aide' => 'Suspendre par décision de la direction.',
+			'ge.equipe.capacites.rubriques.eleves.radier.titre' => 'Radier un élève',
+			'ge.equipe.capacites.rubriques.eleves.radier.aide' => 'Radier un élève, ou le réinscrire.',
+			'ge.equipe.capacites.rubriques.eleves.changer_titulaire.titre' => 'Changer le titulaire d\'une famille',
+			'ge.equipe.capacites.rubriques.eleves.changer_titulaire.aide' => 'Désigner un autre adulte comme titulaire du compte de la famille.',
+			'ge.equipe.capacites.rubriques.classes.titre' => 'Classes',
+			'ge.equipe.capacites.rubriques.classes.voir.titre' => 'Voir les classes',
+			'ge.equipe.capacites.rubriques.classes.voir.aide' => 'Places, classes et enseignants conseillés, profils semblables.',
+			'ge.equipe.capacites.rubriques.classes.placer.titre' => 'Placer un élève',
+			'ge.equipe.capacites.rubriques.classes.placer.aide' => 'Placer un ou plusieurs élèves dans une classe, ou en retirer un sans départ.',
+			'ge.equipe.capacites.rubriques.classes.transferer.titre' => 'Transférer un élève',
+			'ge.equipe.capacites.rubriques.classes.transferer.aide' => 'Le faire passer dans une classe parallèle.',
+			'ge.equipe.capacites.rubriques.classes.gerer.titre' => 'Gérer les classes',
+			'ge.equipe.capacites.rubriques.classes.gerer.aide' => 'Créer, clore ou fusionner une classe, changer d\'enseignant ou de créneau.',
+			'ge.equipe.capacites.rubriques.evaluation.titre' => 'Évaluation',
+			'ge.equipe.capacites.rubriques.evaluation.organiser.titre' => 'Organiser une évaluation',
+			'ge.equipe.capacites.rubriques.evaluation.organiser.aide' => 'Créer une classe d\'évaluation, y placer des élèves, désigner les évaluateurs.',
+			'ge.equipe.capacites.rubriques.evaluation.evaluer.titre' => 'Évaluer un élève',
+			'ge.equipe.capacites.rubriques.evaluation.evaluer.aide' => 'Écrire le résultat d\'une évaluation.',
+			'ge.equipe.capacites.rubriques.evaluation.publier.titre' => 'Publier un résultat',
+			'ge.equipe.capacites.rubriques.evaluation.publier.aide' => 'Le rendre visible de la famille.',
+			'ge.equipe.capacites.rubriques.argent.titre' => 'Argent',
+			'ge.equipe.capacites.rubriques.argent.voir.titre' => 'Voir ce que doit une famille',
+			'ge.equipe.capacites.rubriques.argent.voir.aide' => 'Ce que doit un élève ou une famille.',
+			'ge.equipe.capacites.rubriques.argent.encaisser.titre' => 'Noter un paiement reçu',
+			'ge.equipe.capacites.rubriques.argent.encaisser.aide' => 'Consigner un paiement reçu.',
+			'ge.equipe.capacites.rubriques.argent.rembourser.titre' => 'Décider un remboursement',
+			'ge.equipe.capacites.rubriques.argent.rembourser.aide' => 'Accepter ou refuser un remboursement.',
+			'ge.equipe.capacites.rubriques.argent.tarifs.titre' => 'Accorder une bourse ou un tarif particulier',
+			'ge.equipe.capacites.rubriques.argent.tarifs.aide' => 'Changer ce que paie une famille.',
+			'ge.equipe.capacites.rubriques.argent.annuler_facture.titre' => 'Annuler une facture',
+			'ge.equipe.capacites.rubriques.argent.annuler_facture.aide' => 'Annuler une facture ou régler une dette.',
+			'ge.equipe.capacites.rubriques.messages.titre' => 'Messages',
+			'ge.equipe.capacites.rubriques.messages.ecrire_familles.titre' => 'Écrire aux familles',
+			'ge.equipe.capacites.rubriques.messages.ecrire_familles.aide' => 'Dans l\'application, au nom de l\'équipe.',
+			'ge.equipe.capacites.rubriques.messages.annoncer.titre' => 'Publier une annonce',
+			'ge.equipe.capacites.rubriques.messages.annoncer.aide' => 'Écrire à tous, ou à certaines personnes.',
+			'ge.equipe.capacites.rubriques.messages.signalements_contact.titre' => 'Voir les contacts masqués',
+			'ge.equipe.capacites.rubriques.messages.signalements_contact.aide' => 'Les messages où un numéro, une adresse ou un lien a été masqué.',
+			'ge.equipe.capacites.rubriques.messages.lire_litige.titre' => 'Lire un échange sur litige',
+			'ge.equipe.capacites.rubriques.messages.lire_litige.aide' => 'Lire un échange entre un enseignant et une famille après un litige ou un signalement. Chaque lecture est tracée.',
+			'ge.equipe.capacites.rubriques.equipe.titre' => 'Équipe',
+			'ge.equipe.capacites.rubriques.equipe.voir.titre' => 'Voir l\'équipe',
+			'ge.equipe.capacites.rubriques.equipe.voir.aide' => 'Les collaborateurs et leurs capacités.',
+			'ge.equipe.capacites.rubriques.equipe.inviter.titre' => 'Inviter un collaborateur',
+			'ge.equipe.capacites.rubriques.equipe.inviter.aide' => 'Inviter une personne, ou révoquer une invitation.',
+			'ge.equipe.capacites.rubriques.equipe.capacites.titre' => 'Donner et retirer des capacités',
+			'ge.equipe.capacites.rubriques.equipe.capacites.aide' => 'Décider ce que chaque collaborateur peut faire.',
+			'ge.equipe.capacites.rubriques.equipe.attribuer_dossiers.titre' => 'Attribuer un dossier',
+			'ge.equipe.capacites.rubriques.equipe.attribuer_dossiers.aide' => 'Confier une famille à un collaborateur.',
+			'ge.equipe.capacites.rubriques.equipe.prendre_dossier.titre' => 'Prendre un dossier libre',
+			'ge.equipe.capacites.rubriques.equipe.prendre_dossier.aide' => 'Se déclarer responsable d\'une famille qui n\'en a pas.',
+			'ge.equipe.capacites.rubriques.equipe.notifications.titre' => 'Régler les alertes',
+			'ge.equipe.capacites.rubriques.equipe.notifications.aide' => 'Décider qui reçoit quelle alerte.',
+			'ge.equipe.capacites.rubriques.comptes.titre' => 'Comptes',
+			'ge.equipe.capacites.rubriques.comptes.corriger.titre' => 'Corriger un compte',
+			'ge.equipe.capacites.rubriques.comptes.corriger.aide' => 'Changer un élève en tuteur, retirer ou rétablir un profil élève, corriger une identité, ajouter ou rattacher un profil élève.',
+			'ge.equipe.capacites.rubriques.comptes.fusionner.titre' => 'Fusionner deux comptes',
+			'ge.equipe.capacites.rubriques.comptes.fusionner.aide' => 'Réunir deux comptes qui désignent la même personne.',
+			'ge.equipe.capacites.rubriques.comptes.supprimer.titre' => 'Supprimer des comptes',
+			'ge.equipe.capacites.rubriques.comptes.supprimer.aide' => 'Retirer des comptes de l\'application.',
+			'ge.equipe.capacites.rubriques.comptes.importer.titre' => 'Importer des inscrits',
+			'ge.equipe.capacites.rubriques.comptes.importer.aide' => 'Ajouter des inscrits depuis un fichier.',
+			'ge.equipe.capacites.rubriques.reglages.titre' => 'Réglages',
+			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.titre' => 'Activer les classes mixtes pour les enfants',
+			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.aide' => 'Un réglage qui change la composition des classes d\'enfants.',
+			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'Les autres réglages',
+			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'Les réglages généraux de l\'académie.',
+			'ge.equipe.capacites.rubriques.autre.titre' => 'Autres',
+			'ge.equipe.capacites.inconnue.titre' => 'Une autre capacité',
+			'ge.equipe.capacites.inconnue.aide' => 'Cette version de l\'application ne sait pas encore la décrire.',
 			'ge.antifuite.masque' => 'Coordonnées masquées',
+			'ge.antifuite.masqueAide' => 'Un numéro, une adresse ou un lien a été masqué dans ce message.',
+			'ge.antifuite.titre' => 'Contacts masqués',
+			'ge.antifuite.droits' => 'Votre compte n\'a pas la capacité de voir les contacts masqués. Demandez au super administrateur de vous la donner.',
+			'ge.antifuite.sousTitre' => 'Les messages où un numéro, une adresse ou un lien a été masqué avant d\'arriver à une famille.',
+			'ge.antifuite.vues.libelle' => 'Afficher les signalements',
+			'ge.antifuite.vues.ouverts' => 'À examiner',
+			'ge.antifuite.vues.traites' => 'Traités',
+			'ge.antifuite.vues.tous' => 'Tous',
+			'ge.antifuite.vide.ouverts' => 'Aucun contact masqué n\'attend d\'examen.',
+			'ge.antifuite.vide.traites' => 'Aucun signalement traité pour l\'instant.',
+			'ge.antifuite.vide.tous' => 'Aucun contact n\'a encore été masqué.',
+			'ge.antifuite.ligne.auteurInconnu' => 'Un membre de l\'équipe',
+			'ge.antifuite.ligne.nombre' => ({required Object n}) => 'Passages masqués : ${n}',
+			'ge.antifuite.ligne.le' => ({required Object date}) => 'Le ${date}',
+			'ge.antifuite.ligne.nonTraite' => 'Pas encore examiné',
+			'ge.antifuite.ligne.menu' => ({required Object nom}) => 'Autres actions : ${nom}',
+			'ge.antifuite.ligne.types.telephone' => 'Numéro de téléphone',
+			'ge.antifuite.ligne.types.courriel' => 'Adresse e-mail',
+			'ge.antifuite.ligne.types.lien' => 'Lien',
+			'ge.antifuite.ligne.types.pseudo' => 'Identifiant de messagerie',
+			'ge.antifuite.ligne.types.autre' => 'Autre contact',
+			'ge.antifuite.decisions.sans_suite' => 'Sans suite',
+			'ge.antifuite.decisions.rappel_fait' => 'Rappel fait',
+			'ge.antifuite.decisions.a_suivre' => 'À suivre',
+			'ge.antifuite.suite' => 'Afficher la suite',
+			'ge.antifuite.lire.action' => 'Lire le message',
+			'ge.antifuite.lire.titre' => 'Lire le message',
+			'ge.antifuite.lire.consequence' => 'Vous allez lire le message tel qu\'il a été écrit, contact compris. Chaque lecture est notée dans le journal.',
+			'ge.antifuite.lire.motif' => 'Pourquoi le lire',
+			'ge.antifuite.lire.motifAide' => 'Une phrase courte, gardée dans le journal.',
+			'ge.antifuite.lire.envoyer' => 'Lire le message',
+			'ge.antifuite.lire.recu' => 'Ce que la famille a reçu',
+			'ge.antifuite.lire.original' => 'Ce que la personne avait écrit',
+			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Envoyé le ${date}',
+			'ge.antifuite.lire.aucunOriginal' => 'L\'original n\'est pas gardé pour ce message.',
+			'ge.antifuite.lire.fermer' => 'Fermer',
+			'ge.antifuite.traiter.action' => 'Traiter',
+			'ge.antifuite.traiter.titre' => 'Traiter le signalement',
+			'ge.antifuite.traiter.consequence' => 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.',
+			'ge.antifuite.traiter.decision' => 'Votre décision',
+			'ge.antifuite.traiter.sans_suiteAide' => 'À choisir quand le contact est sans danger, par exemple un numéro de page pris pour un numéro de téléphone.',
+			'ge.antifuite.traiter.rappel_faitAide' => 'À choisir après avoir rappelé la règle à la personne.',
+			'ge.antifuite.traiter.a_suivreAide' => 'À choisir quand il faut surveiller : le signalement reste dans « À examiner ».',
+			'ge.antifuite.traiter.note' => 'Note (facultative)',
+			'ge.antifuite.traiter.noteAide' => 'De 3 à 500 signes, gardée avec la décision.',
+			'ge.antifuite.traiter.envoyer' => 'Enregistrer la décision',
+			'ge.antifuite.traiter.ok' => 'Décision prise.',
+			'ge.antifuite.traiter.choixManquant' => 'Choisissez une décision.',
 			'ge.codes.fait' => 'C\'est fait.',
 			'ge.codes.deja_fait' => 'C\'était déjà fait : rien n\'a été changé.',
 			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Une autre personne a déjà décidé : ${par}, le ${le}.',
@@ -76818,6 +78930,8 @@ extension on Traductions {
 			'ge.codes.capacite_inconnue' => 'Ce droit n\'existe pas.',
 			'ge.codes.capacite_indisponible' => 'Ce droit n\'est pas encore disponible.',
 			'ge.codes.capacite_non_delegable' => 'Ce droit ne se délègue pas.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.courriel_invalide' => 'Cette adresse e‑mail n\'est pas valable.',
 			'ge.codes.deja_invite' => 'Cette personne est déjà invitée.',
 			'ge.codes.pas_collaborateur' => 'Cette personne n\'est pas un collaborateur.',
