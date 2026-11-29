@@ -397,10 +397,10 @@
       "zone": "doc",
       "modele": "fable",
       "depend_de": [],
-      "statut": "en_cours",
+      "statut": "prouvee",
       "branche": "claude/student-management-redesign-c8uhaq-arch-evaluation",
       "pr": null,
-      "preuve": null
+      "preuve": "EVALUATION.md (893 lignes, Fable, commit edafeada98) : classes d'évaluation à part de groupes, 7 migrations 170000-176000, ~40 fonctions, 11 écrans, 11 scénarios, 14 décisions arbitrées E1-E14 (DECISIONS-ARBITREES), lots EV-S0 à EV-S5. Rien de codé."
     },
     {
       "id": "V2-S-EVALUATION",
