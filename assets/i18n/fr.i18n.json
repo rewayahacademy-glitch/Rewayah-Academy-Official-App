@@ -6261,7 +6261,7 @@
         "disponibilitesInconnues": "Les disponibilités {deNom} ne sont pas encore lisibles ici\u00a0: choisissez un jour et une heure ci-dessous.",
         "jour": "Jour",
         "heure": "Heure",
-        "heureValeur": "{heure}\u00a0h",
+        "heureValeur": "{heure}:00",
         "fuseauEnseignant": "Heures lues dans le fuseau {fuseau}, celui de l'enseignant.",
         "fuseauDefaut": "Heures lues dans le fuseau {fuseau}, retenu par défaut.",
         "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}, celui que le serveur retient pour l'instant. Le fuseau de l'enseignant sera pris en compte dès que le serveur l'acceptera.",

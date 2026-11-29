@@ -19,6 +19,7 @@ import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/affectation_refusee.dart';
+import '../../core/planning/heures_classe.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/apercu_creneau.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
@@ -40,10 +41,6 @@ import 'duree_creneau.dart';
 import 'feuille_creneau.dart';
 import 'genre_classe_libelles.dart';
 import 'refus_deplacement_libelles.dart';
-
-/// La plage d'heures proposee, celle de la creation d'une Classe (6 h - 21 h).
-const int _heureDebut = 6;
-const int _heureFin = 21;
 
 /// Ouvre « Creneaux et genre » pour [groupe] ; [genre] est celui que la
 /// liste des classes a lu.
@@ -454,11 +451,11 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
               libelle: f.heure,
               valeur: _heure,
               entrees: <EntreeFiltre<int>>[
-                for (int h = _heureDebut; h <= _heureFin; h++)
+                for (final int h in heuresClasse)
                   EntreeFiltre<int>(
                     valeur: h,
                     libelle: LibellesGroupe.insecable(
-                      f.heureValeur(heure: '$h'),
+                      f.heureValeur(heure: heureClasseDeuxChiffres(h)),
                     ),
                   ),
               ],
