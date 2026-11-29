@@ -706,7 +706,6 @@ void main() {
       await _vivre(tester);
       expect(find.text(t.admin.tableau.titre), findsNothing);
       expect(find.text(t.admin.tableau.sousTitre), findsNothing);
-      expect(find.text(t.admin.tableau.outilsTraitement), findsNothing);
       // Chaque libelle de compteur une fois, dans sa case.
       for (final (Key, String, String) cas in <(Key, String, String)>[
         (BentoVivant.cleDossiers, t.admin.tableau.dossiers, '0'),
@@ -754,7 +753,6 @@ void main() {
       expect(outils, findsOneWidget);
       // Chaque destination d'avant a encore son entree, dans la case.
       for (final String libelle in <String>[
-        t.admin.tableau.outilsTraitement,
         t.admin.tableau.outilsRegroupements,
         t.admin.tableau.outilsOffres,
         t.avis.admin.outil,
@@ -774,7 +772,6 @@ void main() {
       }
       // Plus de liste de reglages sous la grille, ni de descriptions.
       expect(find.byType(SettingRow), findsNothing);
-      expect(find.text(t.admin.tableau.outilsTraitementDetail), findsNothing);
       expect(find.byKey(BentoVivant.cleDate), findsNothing);
       expect(tester.takeException(), isNull);
     });

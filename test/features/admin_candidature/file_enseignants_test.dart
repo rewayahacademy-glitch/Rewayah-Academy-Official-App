@@ -71,7 +71,6 @@ void main() {
     );
     expect(accueil, isNotNull);
     expect(accueil!.enseignants, isTrue);
-    expect(accueil.vuePersonnes, 'accueil');
     expect(accueil.filtreEnseignants.phase, PhaseEnseignant.accueil);
     expect(accueil.filtreEnseignants.partis, isFalse);
     expect(accueil.adresse.keys, isNot(contains('q')));
@@ -105,7 +104,6 @@ void main() {
       'q': 'un nom',
     })!;
     expect(file.enseignants, isFalse);
-    expect(file.vuePersonnes, 'candidats');
     expect(file.requete.filtre.ijaza, 'oui');
     expect(file.adresse.keys, isNot(contains('q')));
   });

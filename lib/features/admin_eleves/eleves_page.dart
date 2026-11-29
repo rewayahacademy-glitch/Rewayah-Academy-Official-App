@@ -16,8 +16,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/service_groupes.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
@@ -413,6 +415,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           _corps(page, requete, bureau, menus),
     );
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.elevesFamilles,
+        chemin: RoutesGestionEleves.eleves,
+      ),
       key: ElevesPage.clePage,
       titre: t.ge.eleves.titre,
       teteAvecLaListe: true,
@@ -448,6 +454,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   /// La vue des noms a verifier : la meme page, la meme coque, la liste est
   /// celle de `noms_a_verifier`.
   Widget _pageNoms() => PageShell(
+    entete: const SousNavigationDuDomaine(
+      domaine: AdminDomaine.elevesFamilles,
+      chemin: RoutesGestionEleves.eleves,
+    ),
     key: ElevesPage.clePage,
     titre: t.ge.eleves.titre,
     teteAvecLaListe: true,

@@ -11,6 +11,7 @@ import 'package:rewayah_academy/core/admin/admin_domaine.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
@@ -146,7 +147,7 @@ void main() {
       _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
     );
     await _stabiliser(tester);
-    expect(_chemin(routeur), Routes.adminPersonnes);
+    expect(_chemin(routeur), RoutesGestionEleves.equipe);
     await tester.longPress(
       _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
     );
@@ -183,7 +184,7 @@ void main() {
     await _stabiliser(tester);
     expect(find.byKey(AdminShell.tiroirKey), findsNothing);
     // PERSONNES-UNE-PAGE (b) : « Personnes » ouvre la page unique.
-    expect(_chemin(routeur), Routes.adminPersonnes);
+    expect(_chemin(routeur), RoutesGestionEleves.equipe);
     expect(tester.takeException(), isNull);
   });
 
@@ -274,9 +275,9 @@ void main() {
       ),
     );
     await _stabiliser(tester);
-    // PERSONNES-UNE-PAGE (b) : « Personnes » ouvre la page unique ; les
-    // dossiers se choisissent dans les sous-liens ou dans « Autres pages ».
-    expect(_chemin(routeur), Routes.adminPersonnes);
+    // « Equipe » ouvre l'Equipe de la direction ; les dossiers a valider
+    // s'ouvrent par leur adresse.
+    expect(_chemin(routeur), RoutesGestionEleves.equipe);
     await choisirSection(tester, t.dossiers.titre);
     expect(_chemin(routeur), Routes.adminPersonnesDossiers);
     // L5 (LISTES-3) : la liste des dossiers est une liste de la coquille,

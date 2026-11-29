@@ -56,13 +56,13 @@ void main() {
       ('fr', AppLocale.fr),
       ('ar', AppLocale.ar),
     ]) {
-      testWidgets('traitement 390 $langue', (WidgetTester tester) async {
+      testWidgets('classes 390 $langue', (WidgetTester tester) async {
         await tester.runAsync(() => LocaleSettings.setLocale(locale));
         addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
         fixerVueCapture(tester, const Size(390, 844), 1);
-        await _monter(tester, Routes.adminOperationsTraitement);
+        await _monter(tester, Routes.adminOperationsGroupes);
         debugPrint(
-          'PNG ${await capturerVue(tester, 'traitement_390_$langue')}',
+          'PNG ${await capturerVue(tester, 'classes_390_$langue')}',
         );
         final Finder selecteur = find.byType(SelecteurSection<int>);
         await tester.tap(
@@ -70,7 +70,7 @@ void main() {
         );
         await stabiliser(tester);
         debugPrint(
-          'PNG ${await capturerVue(tester, 'traitement_pages_390_$langue')}',
+          'PNG ${await capturerVue(tester, 'classes_pages_390_$langue')}',
         );
       });
 
@@ -85,10 +85,10 @@ void main() {
       });
     }
 
-    testWidgets('traitement 1440 fr', (WidgetTester tester) async {
+    testWidgets('classes 1440 fr', (WidgetTester tester) async {
       fixerVueCapture(tester, const Size(1440, 900), 1);
-      await _monter(tester, Routes.adminOperationsTraitement);
-      debugPrint('PNG ${await capturerVue(tester, 'traitement_1440_fr')}');
+      await _monter(tester, Routes.adminOperationsGroupes);
+      debugPrint('PNG ${await capturerVue(tester, 'classes_1440_fr')}');
     });
   });
 }

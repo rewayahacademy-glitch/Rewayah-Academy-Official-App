@@ -833,9 +833,9 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
               (LigneEnseignant x) => x.gestesGroupables.isNotEmpty,
             ) ??
             false);
-    final int indexActif = ongletsPersonnes().indexWhere(
-      (({String libelle, String chemin}) o) =>
-          o.chemin == Routes.adminPersonnesEnseignants,
+    final int indexActif = indexDuDomaine(
+      AdminDomaine.equipe,
+      Routes.adminPersonnesEnseignants,
     );
     final bool commandes = reference != null || !_filtre.estVide;
 
@@ -855,8 +855,8 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
                   header: true,
                   label: l.titre,
                   child: SousNavigationDomaine(
-                    onglets: ongletsPersonnes(),
-                    indexActif: indexActif < 0 ? 0 : indexActif,
+                    onglets: ongletsDuDomaine(AdminDomaine.equipe),
+                    indexActif: indexActif,
                   ),
                 ),
               ),

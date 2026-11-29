@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/agent/service_agent.dart';
 import '../../core/domain/enums.dart';
 import '../../core/i18n/elision.dart';
@@ -240,6 +242,10 @@ class _AccesAgentsPageEtat extends ConsumerState<AccesAgentsPage> {
     // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.securite,
+        chemin: Routes.adminSecuriteAuditAccesAgents,
+      ),
       titre: t.admin.agents.titre,
       defilante: false,
       child: Column(

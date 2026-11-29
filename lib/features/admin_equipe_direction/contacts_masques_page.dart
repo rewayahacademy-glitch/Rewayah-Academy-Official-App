@@ -16,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_contacts_masques.dart';
@@ -136,6 +138,10 @@ class _EtatContactsMasques extends ConsumerState<ContactsMasquesPage> {
       key: ContactsMasquesPage.clePage,
       titre: t.ge.antifuite.titre,
       sousTitre: t.ge.antifuite.sousTitre,
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.equipe,
+        chemin: RoutesGestionEleves.contactsMasques,
+      ),
       listeBureau: true,
       onRetour: () => context.go(RoutesGestionEleves.equipe),
       child: Align(

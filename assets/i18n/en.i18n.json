@@ -4468,7 +4468,6 @@
   "admin": {
     "personnesPage": {
       "compteFamille": "This person has a family account: it is deleted from the Families tab.",
-      "listeDAvant": "Earlier list: {nom}",
       "triInverse": "{colonne}, reverse order",
       "typeAcces": "Access",
       "vueCandidats": "Applicants",
@@ -5745,8 +5744,6 @@
         "erreur": "The recent activity could not be read: the request may not have reached Rewayah. Try again in a moment; the counters stay accurate.",
         "ligne": "{qui} · {quand}"
       },
-      "outilsTraitement": "Processing space",
-      "outilsTraitementDetail": "Identity files and pending requests, in a single queue.",
       "outilsRegroupements": "Classes to open",
       "outilsRegroupementsDetail": "Family requests grouped when they look alike, and the creation of their class.",
       "outilsOffres": "Showcase offers",
@@ -19464,6 +19461,7 @@
       "enPause": "On pause",
       "partis": "Left",
       "seancesReportees": "Postponed sessions",
+      "demandesFamilles": "Family requests",
       "equipeDirection": "Management team",
       "contactsMasques": "Masked contacts"
     },

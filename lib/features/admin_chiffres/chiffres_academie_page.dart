@@ -22,12 +22,15 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_chiffres_academie.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -144,6 +147,10 @@ class _EtatPage extends ConsumerState<ChiffresAcademiePage>
     final l = t.admin.chiffres;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.operations,
+        chemin: Routes.adminOperationsChiffres,
+      ),
       titre: l.titre,
       sousTitre: l.sousTitre,
       child: BlocAsynchrone<ChiffresAcademie>(

@@ -50,13 +50,6 @@ final List<_Ecran> _ecrans = <_Ecran>[
     choisir: null,
     defilerA320: t.admin.tableau.activite.titre,
   ),
-  (
-    code: 'adm18',
-    route: Routes.adminOperationsTraitement,
-    image: 'ADMIN-SHELL-02_liste-detail.png',
-    choisir: null,
-    defilerA320: null,
-  ),
   // A partir du bureau, la premiere classe s'ouvre dans l'inspecteur, comme
   // sur l'image ; ailleurs, la collection seule.
   (

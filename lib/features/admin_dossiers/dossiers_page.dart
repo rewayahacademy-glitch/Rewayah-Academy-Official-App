@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/port_revue_dossiers.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -18,7 +17,6 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pied_de_liste.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import 'acces_piece_kyc.dart';
 import 'decision_dossier.dart';
@@ -287,17 +285,7 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
       titre: nom != null ? titreRevue(nom) : t.dossiers.titre,
       onRetour: _fermerDetail,
       focusTitre: _focusTitre,
-      entete: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          // Ouverte depuis « Personnes », la revue est une page fille : pas
-          // de sections a cote d'elle.
-          if (widget.retour == null)
-            SousNavigationDomaine(onglets: ongletsPersonnes(), indexActif: 0),
-          const BandeauExceptionKyc(),
-        ],
-      ),
+      entete: const BandeauExceptionKyc(),
       defilante: false,
       child: SingleChildScrollView(
         key: ValueKey<String>('adm02a-detail-$id'),
@@ -324,8 +312,6 @@ class _DossiersPageState extends ConsumerState<DossiersPage> {
     return PageShell(
       titre: t.dossiers.titre,
       focusTitre: _focusTitre,
-      // La sous-navigation Personnes tient lieu de titre (§5 ter.2).
-      entete: SousNavigationDomaine(onglets: ongletsPersonnes(), indexActif: 0),
       // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui prend toute
       // la largeur au bureau, sans retour (la barre laterale navigue).
       teteAvecLaListe: true,

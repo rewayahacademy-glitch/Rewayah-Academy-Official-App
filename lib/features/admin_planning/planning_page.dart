@@ -19,9 +19,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_planning_direction.dart';
 import '../../core/admin/port_remplacements_direction.dart';
 import '../../core/admin/port_seances_reportees.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/classes/nom_classe_distinct.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
@@ -103,6 +105,10 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
       remplacementsSemaineProvider(lundi),
     );
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.classes,
+        chemin: Routes.adminOperationsPlanning,
+      ),
       titre: l.titre,
       sousTitre: l.sousTitre,
       child: ColonneCorps(
