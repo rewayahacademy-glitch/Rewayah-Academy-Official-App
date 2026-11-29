@@ -61,3 +61,17 @@ Migration `20261210100000_paiement_dette_famille_avec_mois.sql` (additive, rejou
 - Installer la migration PUIS déployer la fonction Edge `recharge-payer` ; relecture Fable avant.
 - Écran « Régler les frais dus » (point 9) ; alerte à la direction pour un trop-perçu (nouvel événement de notification).
 - Un paiement réel de bout en bout n'a jamais eu lieu : « fait » = prouvé par le directeur en production.
+
+## Suite (PR « paiement-suite », seconde relecture Fable, 29/11/2026)
+
+Migration `20261210101000_paiement_suite_trop_percu_reouverture.sql` ; scénarios `scenarios_paiement_suite.sql` (21 contrôles).
+
+- Un remboursement s'impute d'abord sur le **trop-perçu** de la commande (`dette_famille_trop_percu_rendu_mineur`), puis sur les
+  allocations, puis sur la dette : rendre un trop-perçu ne débite jamais un enfant.
+- Une dette n'est rouverte qu'à hauteur de la part dette remboursée (ce qui dépasse les allocations), au cent près, par un
+  reliquat (motif `paiement_rembourse`, `rouvre_commande`) ; un remboursement ciblé sur un profil ne rouvre rien.
+- Contestation gagnée : seules les dettes rouvertes par ce litige (`rouvre_litige`) sont resoldées ; déjà repayées : trop-perçu
+  de l'autre commande, au journal.
+- Écran famille « Régler les frais dus » (carte seulement quand aucun profil n'a de mois d'avance à payer) ; la direction lit
+  « Trop-perçu à rendre » dans la fiche de paiement (`paiement.trop_percu`).
+- Reste : alerte de notification à la direction (événement à créer) ; un paiement réel de bout en bout.

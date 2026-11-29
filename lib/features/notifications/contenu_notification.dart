@@ -376,6 +376,15 @@ NotificationContenu contenuNotificationPour(
     'remboursement_demande' => push1.remboursementDemande,
     'remboursement_echec' => push1.remboursementEchec,
     'cahier_en_retard' => push1.cahierEnRetard,
+    // GESTION-ELEVES (CONTRAT-V1 §1.8, 28/11/2026) : les sept evenements de
+    // la vague 1. Aucun nom, aucun motif : le detail est dans la destination.
+    'compte_corrige' => evenements.compteCorrige,
+    'enfant_ajoute' => evenements.enfantAjoute,
+    'eleve_depart_enregistre' => evenements.eleveDepartEnregistre,
+    'dossier_attribue' => evenements.dossierAttribue,
+    'capacites_changees' => evenements.capacitesChangees,
+    'contact_masque' => evenements.contactMasque,
+    'fuite_signalee' => evenements.fuiteSignalee,
     // Un evenement que cette version ne connait pas : dit, jamais perdu, et
     // la phrase dit quoi faire (K-59).
     _ => evenements.inconnu,

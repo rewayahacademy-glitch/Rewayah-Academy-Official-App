@@ -249,6 +249,12 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
               ),
               ?(facture == null ? null : ligne(p.facture, facture)),
               ?(remise == null ? null : ligne(p.remise, remise)),
+              ?(_p.tropPercu == null
+                  ? null
+                  : ligne(
+                      p.tropPercu,
+                      formaterMontant(_p.tropPercu!),
+                    )),
             ],
           ),
           if (_issue != _Issue.aucune) ...<Widget>[

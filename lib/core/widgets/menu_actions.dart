@@ -87,8 +87,13 @@ class MenuActions extends StatelessWidget {
     this.declencheur,
     this.controleur,
     this.etiquette = false,
+    this.auToucher,
     super.key,
   });
+
+  /// GESTION-ELEVES : le toucher fait cela (aller a la page) et le menu
+  /// s'ouvre a l'appui long. Nul : le toucher ouvre le menu.
+  final VoidCallback? auToucher;
 
   /// Vrai : le declencheur montre [libelle] en toutes lettres, suivi du
   /// chevron des menus (« Autres actions » d'une barre de selection), a la
@@ -149,6 +154,7 @@ class MenuActions extends StatelessWidget {
 
     return MenuAncre<int>(
       controleur: controleur,
+      auToucher: auToucher,
       libelle: _libelleSemantique,
       contraintes: contraintesMenu,
       animation: fermetureNette ? AnimationStyle.noAnimation : animationMenu,
