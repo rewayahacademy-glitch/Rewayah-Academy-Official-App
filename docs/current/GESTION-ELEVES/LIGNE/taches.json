@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-29T02:00Z",
+ "mis_a_jour": "2026-11-29T02:20Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -136,10 +136,10 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-placement",
-   "pr": null,
-   "preuve": null
+   "pr": 734,
+   "preuve": "4 migrations (refus, PL-0, portes, gestes) ; 125 OK ; 202 scénarios CI rejoués rc=0 ; concurrence verte ; PL-0 corrigé hors contrat (candidature_geste_ouvrir) ; 3 enfants en classe sans photo ne pourront plus être transférés"
   },
   {
    "id": "V1-S-MOTEURS",
@@ -213,7 +213,7 @@
    "depend_de": [
     "V1-S-PLACEMENT"
    ],
-   "statut": "a_faire",
+   "statut": "en_cours",
    "branche": null,
    "pr": null,
    "preuve": null
