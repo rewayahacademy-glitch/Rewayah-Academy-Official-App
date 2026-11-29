@@ -14814,6 +14814,11 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get nom_motif_requis => 'اكتبوا سببًا من 3 إلى 500 حرف ثم أعيدوا المحاولة.';
 	@override String get nom_cle_deja_utilisee => 'استُعمل هذا التصحيح من قبل في أمر آخر: أغلقوا الورقة وأعيدوا فتح الملف ثم ابدؤوا من جديد.';
 	@override String get nom_doublon_probable => 'يوجد شخص يحمل هذا الاسم. تحققوا من أنه ليس مكررًا ثم أعيدوا المحاولة باسم آخر.';
+	@override String get a_retablir => 'كان لهذا الشخص ملف طالب أُزيل: اختاروا «استعادة ملف الطالب».';
+	@override String get double_titulaire => 'لا يُزال صاحب حساب العائلة أبدًا كملف مكرر: اختاروا الملف الآخر.';
+	@override String get garde_pas_eleve => 'الملف الذي يبقى ليس ملف طالب: اختاروا ملفًا آخر من العائلة.';
+	@override String get historique_a_fusionner => 'يحمل هذا الملف أموالًا أو متابعة تعليمية: لا يُزال بل يُدمج. اتركوا الملفين كما هما: دمج الحسابات غير متاح بعد.';
+	@override String get facture_sans_equivalent => 'توجد فاتورة لشهر سابق أو للشهر الحالي على هذا الملف وحده: إنها دين حقيقي لا يزول. يجب تسديدها أولًا، ثم أعيدوا المحاولة.';
 }
 
 // Path: ge.barre
@@ -14968,6 +14973,7 @@ class _Traductions$ge$comptes$ar extends Traductions$ge$comptes$fr {
 
 	// Translations
 	@override String get menu => 'تصحيح الحساب';
+	@override String menuDe({required Object nom}) => 'تصحيح الحساب: ⁨${nom}⁩';
 	@override late final _Traductions$ge$comptes$gestes$ar gestes = _Traductions$ge$comptes$gestes$ar._(_root);
 	@override late final _Traductions$ge$comptes$champs$ar champs = _Traductions$ge$comptes$champs$ar._(_root);
 	@override late final _Traductions$ge$comptes$etapes$ar etapes = _Traductions$ge$comptes$etapes$ar._(_root);
@@ -27866,6 +27872,11 @@ class _Traductions$ge$comptes$gestes$ar extends Traductions$ge$comptes$gestes$fr
 	@override late final _Traductions$ge$comptes$gestes$k4a$ar k4a = _Traductions$ge$comptes$gestes$k4a$ar._(_root);
 	@override late final _Traductions$ge$comptes$gestes$k4b$ar k4b = _Traductions$ge$comptes$gestes$k4b$ar._(_root);
 	@override late final _Traductions$ge$comptes$gestes$k5$ar k5 = _Traductions$ge$comptes$gestes$k5$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k2Tuteur$ar k2Tuteur = _Traductions$ge$comptes$gestes$k2Tuteur$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$retablir$ar retablir = _Traductions$ge$comptes$gestes$retablir$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k7$ar k7 = _Traductions$ge$comptes$gestes$k7$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$double$ar double = _Traductions$ge$comptes$gestes$double$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$retablirDouble$ar retablirDouble = _Traductions$ge$comptes$gestes$retablirDouble$ar._(_root);
 }
 
 // Path: ge.comptes.champs
@@ -27896,6 +27907,11 @@ class _Traductions$ge$comptes$champs$ar extends Traductions$ge$comptes$champs$fr
 	@override String get familleErreur => 'تعذّر إتمام البحث. لم يتغيّر شيء.';
 	@override String get choisir => 'اختيار هذه العائلة';
 	@override String choisie({required Object nom}) => 'العائلة المختارة: ⁨${nom}⁩';
+	@override String get langueCours => 'لغة الدرس';
+	@override String get langueAide => 'اللغات التي يقترحها التسجيل.';
+	@override String get languesErreur => 'تعذّرت قراءة قائمة اللغات. أعيدوا المحاولة.';
+	@override String get garder => 'الملف الذي يبقى';
+	@override String get garderAide => 'ملف الشخص نفسه الذي يبقى. يُزال الآخر.';
 }
 
 // Path: ge.comptes.etapes
@@ -27929,6 +27945,17 @@ class _Traductions$ge$comptes$etapes$ar extends Traductions$ge$comptes$etapes$fr
 	@override String seancesQuittees({required Object n}) => 'حصص قادمة يغادرها: ⁨${n}⁩';
 	@override String pausesAnnulees({required Object n}) => 'استراحات تُلغى: ⁨${n}⁩';
 	@override String facturesFinancees({required Object n}) => 'فواتير قادمة ممولة بالفعل: ⁨${n}⁩';
+	@override String factureDetail({required Object mois, required Object montant}) => 'فاتورة ⁨${mois}⁩ تُلغى: ⁨${montant}⁩';
+	@override String seancesConservees({required Object n}) => 'حصص تبقى على الملف المُزال: ⁨${n}⁩';
+	@override String facturesRestentAnnulees({required Object n}) => 'فواتير ملغاة تبقى ملغاة: ⁨${n}⁩';
+	@override String classesNonRetablies({required Object n}) => 'حلقات يجب استئنافها: ⁨${n}⁩';
+	@override String get langueManque => 'اختاروا لغة الدرس ثم تابعوا.';
+	@override String get gardeManque => 'اختاروا الملف الذي يبقى ثم تابعوا.';
+	@override String factureSansEquivalent({required Object mois}) => 'فاتورة ⁨${mois}⁩: موجودة على هذا الملف وحده';
+	@override String rangARevoir({required Object mois}) => 'خصم الإخوة للملف الذي يبقى يحتاج إلى مراجعة لشهر ⁨${mois}⁩.';
+	@override String seancesHorsClasse({required Object n}) => 'أماكن في حصص قادمة خارج الحلقات، لم تُمسّ: ⁨${n}⁩';
+	@override String pausesNonRetablies({required Object n}) => 'استراحات ملغاة لا تعود: ⁨${n}⁩';
+	@override late final _Traductions$ge$comptes$etapes$historique$ar historique = _Traductions$ge$comptes$etapes$historique$ar._(_root);
 }
 
 // Path: ge.familles.vue
@@ -28005,7 +28032,7 @@ class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	// Translations
 	@override String titre({required Object nom}) => 'عائلة ⁨${nom}⁩';
 	@override String get arbre => 'الروابط داخل العائلة';
-	@override String get arbreAide => 'كل بطاقة تفتح صاحبها.';
+	@override String get arbreAide => 'بطاقة الشخص الذي يتعلّم تفتح ملفه.';
 	@override String get roleTitulaire => 'صاحب الحساب';
 	@override String get roleSecondAdulte => 'بالغ ثان';
 	@override String get roleEnfant => 'طفل';
@@ -28032,6 +28059,9 @@ class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	@override String get introuvable => 'هذه العائلة غير موجودة أو لم تعد ظاهرة.';
 	@override String get erreur => 'تعذرت قراءة العائلة. أعد المحاولة.';
 	@override String get retour => 'العودة إلى العائلات';
+	@override String get profilRetire => 'ملف الطالب مُزال';
+	@override String get doublesTitre => 'ملفات مكررة مُزالة';
+	@override String doubleLigne({required Object nom, required Object garde}) => 'ملف مكرر مُزال: ⁨${nom}⁩ (الذي يبقى: ⁨${garde}⁩)';
 }
 
 // Path: nomsDoubles.verif.motif
@@ -32569,6 +32599,90 @@ class _Traductions$ge$comptes$gestes$k5$ar extends Traductions$ge$comptes$gestes
 	@override String get titre => 'تغيير النوع: طفل أو بالغ';
 	@override String get phrase => 'يتغيّر السعر في الفاتورة القادمة؛ لا تُعاد حسابات فاتورة الشهر.';
 	@override String get cote => 'يُبلَّغ الشخص أو وليّا أمره داخل التطبيق. يتغيّر السعر في الفاتورة القادمة.';
+}
+
+// Path: ge.comptes.gestes.k2Tuteur
+class _Traductions$ge$comptes$gestes$k2Tuteur$ar extends Traductions$ge$comptes$gestes$k2Tuteur$fr {
+	_Traductions$ge$comptes$gestes$k2Tuteur$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'لا يتابع دروسًا (وليّ أمر فقط)';
+	@override String get phrase => 'يبقى الشخص وليّ أمر عائلته، وصاحب الحساب إن كان كذلك؛ يُزال ملف الطالب فقط. لا يُحذف شيء: يمكن استعادته.';
+	@override String get cote => 'يحتفظ الشخص بحساب وليّ الأمر ولا يبقى له ملف طالب. يُبلَّغ داخل التطبيق.';
+}
+
+// Path: ge.comptes.gestes.retablir
+class _Traductions$ge$comptes$gestes$retablir$ar extends Traductions$ge$comptes$gestes$retablir$fr {
+	_Traductions$ge$comptes$gestes$retablir$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'استعادة ملف الطالب';
+	@override String get phrase => 'يعيد فتح ملف الطالب الذي أُزيل. لا تعود الحلقات التي غادرها ولا الفواتير الملغاة: ألحقوا الشخص بحلقة من جديد عند الحاجة.';
+	@override String get cote => 'يستعيد الشخص ملف الطالب. يُبلَّغ داخل التطبيق.';
+}
+
+// Path: ge.comptes.gestes.k7
+class _Traductions$ge$comptes$gestes$k7$ar extends Traductions$ge$comptes$gestes$k7$fr {
+	_Traductions$ge$comptes$gestes$k7$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'يتابع دروسًا أيضًا';
+	@override String get phrase => 'لوليّ أمر يريد أن يتعلّم أيضًا: يُنشأ له ملف طالب بالغ. يبقى الشخص وليّ أمر، ويظهر في قائمة الطلاب دون حلقة حتى إلحاقه بحلقة.';
+	@override String get cote => 'يحتفظ الشخص بحساب وليّ الأمر وصار له ملف طالب. يُبلَّغ داخل التطبيق.';
+}
+
+// Path: ge.comptes.gestes.double
+class _Traductions$ge$comptes$gestes$double$ar extends Traductions$ge$comptes$gestes$double$fr {
+	_Traductions$ge$comptes$gestes$double$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ملف مكرر';
+	@override String get menu => 'ملف مكرر…';
+	@override String get phrase => 'لشخص واحد سُجّل مرتين في العائلة: اختاروا الملف الذي يبقى. يُزال الآخر، وتُلغى فواتيره غير المدفوعة، ويبقى سجله.';
+	@override String get cote => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق. يمكن استعادة الملف المُزال.';
+}
+
+// Path: ge.comptes.gestes.retablirDouble
+class _Traductions$ge$comptes$gestes$retablirDouble$ar extends Traductions$ge$comptes$gestes$retablirDouble$fr {
+	_Traductions$ge$comptes$gestes$retablirDouble$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'استعادة الملف المُزال';
+	@override String get phrase => 'يعيد فتح الملف الذي أُزيل كملف مكرر. تبقى فواتيره الملغاة ملغاة ولا تعود حلقاته: تتولاها الإدارة عند الحاجة.';
+	@override String get cote => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق.';
+}
+
+// Path: ge.comptes.etapes.historique
+class _Traductions$ge$comptes$etapes$historique$ar extends Traductions$ge$comptes$etapes$historique$fr {
+	_Traductions$ge$comptes$etapes$historique$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ما يحمله هذا الملف';
+	@override String facturesFinancees({required Object n}) => 'فواتير مدفوعة: ⁨${n}⁩';
+	@override String paiements({required Object n}) => 'مدفوعات: ⁨${n}⁩';
+	@override String portefeuille({required Object n}) => 'قيود المحفظة: ⁨${n}⁩';
+	@override String bourses({required Object n}) => 'منح أو أسعار خاصة: ⁨${n}⁩';
+	@override String evaluations({required Object n}) => 'تقييمات: ⁨${n}⁩';
+	@override String souratesValidees({required Object n}) => 'سور مصادق عليها: ⁨${n}⁩';
+	@override String resumes({required Object n}) => 'ملخصات حصص: ⁨${n}⁩';
+	@override String observations({required Object n}) => 'ملاحظات المعلم: ⁨${n}⁩';
+	@override String devoirs({required Object n}) => 'أعمال للتحضير: ⁨${n}⁩';
+	@override String notes({required Object n}) => 'ملاحظات داخلية: ⁨${n}⁩';
+	@override String progression({required Object n}) => 'قيود التقدم: ⁨${n}⁩';
+	@override String messages({required Object n}) => 'رسائل مكتوبة: ⁨${n}⁩';
+	@override String paiementsEnCours({required Object n}) => 'مدفوعات قيد التنفيذ: ⁨${n}⁩';
 }
 
 // Path: com.annonces.administration.moderation.regleMotif
@@ -49921,6 +50035,11 @@ extension on TraductionsAr {
 			'ge.codes.nom_motif_requis' => 'اكتبوا سببًا من 3 إلى 500 حرف ثم أعيدوا المحاولة.',
 			'ge.codes.nom_cle_deja_utilisee' => 'استُعمل هذا التصحيح من قبل في أمر آخر: أغلقوا الورقة وأعيدوا فتح الملف ثم ابدؤوا من جديد.',
 			'ge.codes.nom_doublon_probable' => 'يوجد شخص يحمل هذا الاسم. تحققوا من أنه ليس مكررًا ثم أعيدوا المحاولة باسم آخر.',
+			'ge.codes.a_retablir' => 'كان لهذا الشخص ملف طالب أُزيل: اختاروا «استعادة ملف الطالب».',
+			'ge.codes.double_titulaire' => 'لا يُزال صاحب حساب العائلة أبدًا كملف مكرر: اختاروا الملف الآخر.',
+			'ge.codes.garde_pas_eleve' => 'الملف الذي يبقى ليس ملف طالب: اختاروا ملفًا آخر من العائلة.',
+			'ge.codes.historique_a_fusionner' => 'يحمل هذا الملف أموالًا أو متابعة تعليمية: لا يُزال بل يُدمج. اتركوا الملفين كما هما: دمج الحسابات غير متاح بعد.',
+			'ge.codes.facture_sans_equivalent' => 'توجد فاتورة لشهر سابق أو للشهر الحالي على هذا الملف وحده: إنها دين حقيقي لا يزول. يجب تسديدها أولًا، ثم أعيدوا المحاولة.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
 			'ge.barre.interrompues' => 'تسجيلات متوقفة',
@@ -50293,13 +50412,13 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.placeDerniere' => 'المقعد الأخير',
 			'ge.eleves.dossier.raisons.placesLibres' => 'مقاعد شاغرة',
 			'ge.eleves.dossier.raisons.classeVide' => 'حلقة فارغة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'اللغة غير معروفة',
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'المعلّم موجود',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'بانتظار معلّم',
 			'ge.eleves.dossier.raisons.enseignantDifferentDeLaFratrie' => 'معلّم مختلف عن معلّم إخوته',
 			'ge.eleves.dossier.raisons.memeEnseignantQueLaFratrie' => 'المعلّم نفسه لإخوته',
@@ -50331,6 +50450,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.notes.erreur' => 'تعذّرت قراءة الملاحظات. أعيدوا تحميل الصفحة ثم حاولوا من جديد.',
 			'ge.eleves.dossier.notes.erreurPlus' => 'تعذّرت قراءة بقية الملاحظات. حاولوا من جديد.',
 			'ge.comptes.menu' => 'تصحيح الحساب',
+			'ge.comptes.menuDe' => ({required Object nom}) => 'تصحيح الحساب: ⁨${nom}⁩',
 			'ge.comptes.gestes.k1.titre' => 'تحويل هذا الطالب إلى وليّ أمر',
 			'ge.comptes.gestes.k1.phrase' => 'لبالغ سُجّل طالبًا خطأً: يصبح وليّ أمر عائلته ويُزال ملف الطالب.',
 			'ge.comptes.gestes.k1.cote' => 'عند فتح جلستها التالية ترى الصفحة الرئيسية لوليّ الأمر. تُبلَّغ داخل التطبيق.',
@@ -50349,6 +50469,22 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k5.titre' => 'تغيير النوع: طفل أو بالغ',
 			'ge.comptes.gestes.k5.phrase' => 'يتغيّر السعر في الفاتورة القادمة؛ لا تُعاد حسابات فاتورة الشهر.',
 			'ge.comptes.gestes.k5.cote' => 'يُبلَّغ الشخص أو وليّا أمره داخل التطبيق. يتغيّر السعر في الفاتورة القادمة.',
+			'ge.comptes.gestes.k2Tuteur.titre' => 'لا يتابع دروسًا (وليّ أمر فقط)',
+			'ge.comptes.gestes.k2Tuteur.phrase' => 'يبقى الشخص وليّ أمر عائلته، وصاحب الحساب إن كان كذلك؛ يُزال ملف الطالب فقط. لا يُحذف شيء: يمكن استعادته.',
+			'ge.comptes.gestes.k2Tuteur.cote' => 'يحتفظ الشخص بحساب وليّ الأمر ولا يبقى له ملف طالب. يُبلَّغ داخل التطبيق.',
+			'ge.comptes.gestes.retablir.titre' => 'استعادة ملف الطالب',
+			'ge.comptes.gestes.retablir.phrase' => 'يعيد فتح ملف الطالب الذي أُزيل. لا تعود الحلقات التي غادرها ولا الفواتير الملغاة: ألحقوا الشخص بحلقة من جديد عند الحاجة.',
+			'ge.comptes.gestes.retablir.cote' => 'يستعيد الشخص ملف الطالب. يُبلَّغ داخل التطبيق.',
+			'ge.comptes.gestes.k7.titre' => 'يتابع دروسًا أيضًا',
+			'ge.comptes.gestes.k7.phrase' => 'لوليّ أمر يريد أن يتعلّم أيضًا: يُنشأ له ملف طالب بالغ. يبقى الشخص وليّ أمر، ويظهر في قائمة الطلاب دون حلقة حتى إلحاقه بحلقة.',
+			'ge.comptes.gestes.k7.cote' => 'يحتفظ الشخص بحساب وليّ الأمر وصار له ملف طالب. يُبلَّغ داخل التطبيق.',
+			'ge.comptes.gestes.double.titre' => 'ملف مكرر',
+			'ge.comptes.gestes.double.menu' => 'ملف مكرر…',
+			'ge.comptes.gestes.double.phrase' => 'لشخص واحد سُجّل مرتين في العائلة: اختاروا الملف الذي يبقى. يُزال الآخر، وتُلغى فواتيره غير المدفوعة، ويبقى سجله.',
+			'ge.comptes.gestes.double.cote' => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق. يمكن استعادة الملف المُزال.',
+			'ge.comptes.gestes.retablirDouble.titre' => 'استعادة الملف المُزال',
+			'ge.comptes.gestes.retablirDouble.phrase' => 'يعيد فتح الملف الذي أُزيل كملف مكرر. تبقى فواتيره الملغاة ملغاة ولا تعود حلقاته: تتولاها الإدارة عند الحاجة.',
+			'ge.comptes.gestes.retablirDouble.cote' => 'يُبلَّغ صاحب حساب العائلة داخل التطبيق.',
 			'ge.comptes.champs.prenom' => 'الاسم',
 			'ge.comptes.champs.nom' => 'اللقب',
 			'ge.comptes.champs.genre' => 'الجنس',
@@ -50370,6 +50506,11 @@ extension on TraductionsAr {
 			'ge.comptes.champs.familleErreur' => 'تعذّر إتمام البحث. لم يتغيّر شيء.',
 			'ge.comptes.champs.choisir' => 'اختيار هذه العائلة',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'العائلة المختارة: ⁨${nom}⁩',
+			'ge.comptes.champs.langueCours' => 'لغة الدرس',
+			'ge.comptes.champs.langueAide' => 'اللغات التي يقترحها التسجيل.',
+			'ge.comptes.champs.languesErreur' => 'تعذّرت قراءة قائمة اللغات. أعيدوا المحاولة.',
+			'ge.comptes.champs.garder' => 'الملف الذي يبقى',
+			'ge.comptes.champs.garderAide' => 'ملف الشخص نفسه الذي يبقى. يُزال الآخر.',
 			'ge.comptes.etapes.continuer' => 'عرض ما سيتغيّر',
 			'ge.comptes.etapes.apercuTitre' => 'ما سيتغيّر',
 			'ge.comptes.etapes.apercuChargement' => 'جارٍ حساب ما سيتغيّر…',
@@ -50394,6 +50535,30 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'حصص قادمة يغادرها: ⁨${n}⁩',
 			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'استراحات تُلغى: ⁨${n}⁩',
 			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'فواتير قادمة ممولة بالفعل: ⁨${n}⁩',
+			'ge.comptes.etapes.factureDetail' => ({required Object mois, required Object montant}) => 'فاتورة ⁨${mois}⁩ تُلغى: ⁨${montant}⁩',
+			'ge.comptes.etapes.seancesConservees' => ({required Object n}) => 'حصص تبقى على الملف المُزال: ⁨${n}⁩',
+			'ge.comptes.etapes.facturesRestentAnnulees' => ({required Object n}) => 'فواتير ملغاة تبقى ملغاة: ⁨${n}⁩',
+			'ge.comptes.etapes.classesNonRetablies' => ({required Object n}) => 'حلقات يجب استئنافها: ⁨${n}⁩',
+			'ge.comptes.etapes.langueManque' => 'اختاروا لغة الدرس ثم تابعوا.',
+			'ge.comptes.etapes.gardeManque' => 'اختاروا الملف الذي يبقى ثم تابعوا.',
+			'ge.comptes.etapes.factureSansEquivalent' => ({required Object mois}) => 'فاتورة ⁨${mois}⁩: موجودة على هذا الملف وحده',
+			'ge.comptes.etapes.rangARevoir' => ({required Object mois}) => 'خصم الإخوة للملف الذي يبقى يحتاج إلى مراجعة لشهر ⁨${mois}⁩.',
+			'ge.comptes.etapes.seancesHorsClasse' => ({required Object n}) => 'أماكن في حصص قادمة خارج الحلقات، لم تُمسّ: ⁨${n}⁩',
+			'ge.comptes.etapes.pausesNonRetablies' => ({required Object n}) => 'استراحات ملغاة لا تعود: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.titre' => 'ما يحمله هذا الملف',
+			'ge.comptes.etapes.historique.facturesFinancees' => ({required Object n}) => 'فواتير مدفوعة: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.paiements' => ({required Object n}) => 'مدفوعات: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.portefeuille' => ({required Object n}) => 'قيود المحفظة: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.bourses' => ({required Object n}) => 'منح أو أسعار خاصة: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.evaluations' => ({required Object n}) => 'تقييمات: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.souratesValidees' => ({required Object n}) => 'سور مصادق عليها: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.resumes' => ({required Object n}) => 'ملخصات حصص: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.observations' => ({required Object n}) => 'ملاحظات المعلم: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.devoirs' => ({required Object n}) => 'أعمال للتحضير: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.notes' => ({required Object n}) => 'ملاحظات داخلية: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.progression' => ({required Object n}) => 'قيود التقدم: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.messages' => ({required Object n}) => 'رسائل مكتوبة: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.paiementsEnCours' => ({required Object n}) => 'مدفوعات قيد التنفيذ: ⁨${n}⁩',
 			'ge.familles.titre' => 'العائلات',
 			'ge.familles.filtreAccesEchu' => 'انتهاء الوصول',
 			'ge.familles.vues' => 'عروض قائمة العائلات',
@@ -50441,7 +50606,7 @@ extension on TraductionsAr {
 			'ge.familles.ecrire.nonConfirme' => 'لم يتأكد الإرسال. أعد المحاولة: لن يُرسل البريد مرتين.',
 			'ge.familles.page.titre' => ({required Object nom}) => 'عائلة ⁨${nom}⁩',
 			'ge.familles.page.arbre' => 'الروابط داخل العائلة',
-			'ge.familles.page.arbreAide' => 'كل بطاقة تفتح صاحبها.',
+			'ge.familles.page.arbreAide' => 'بطاقة الشخص الذي يتعلّم تفتح ملفه.',
 			'ge.familles.page.roleTitulaire' => 'صاحب الحساب',
 			'ge.familles.page.roleSecondAdulte' => 'بالغ ثان',
 			'ge.familles.page.roleEnfant' => 'طفل',
@@ -50468,6 +50633,9 @@ extension on TraductionsAr {
 			'ge.familles.page.introuvable' => 'هذه العائلة غير موجودة أو لم تعد ظاهرة.',
 			'ge.familles.page.erreur' => 'تعذرت قراءة العائلة. أعد المحاولة.',
 			'ge.familles.page.retour' => 'العودة إلى العائلات',
+			'ge.familles.page.profilRetire' => 'ملف الطالب مُزال',
+			'ge.familles.page.doublesTitre' => 'ملفات مكررة مُزالة',
+			'ge.familles.page.doubleLigne' => ({required Object nom, required Object garde}) => 'ملف مكرر مُزال: ⁨${nom}⁩ (الذي يبقى: ⁨${garde}⁩)',
 			'ge.personnes.precedent' => 'السابق',
 			'ge.personnes.suivant' => 'التالي',
 			'ge.personnes.retourListe' => 'العودة إلى القائمة',

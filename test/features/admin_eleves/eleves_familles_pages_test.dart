@@ -953,8 +953,12 @@ void main() {
       expect(find.byKey(ArbreFamille.cleNoeud('e1')), findsOneWidget);
       expect(find.byKey(ArbreFamille.cleNoeud('e2')), findsOneWidget);
       expect(find.byKey(ArbreFamille.cleNoeud('a3')), findsOneWidget);
-      // La fiche d'eleve d'un adulte qui apprend est sous sa carte.
-      expect(find.byKey(ArbreFamille.cleNoeud('e3')), findsOneWidget);
+      // V1-FAMILLE-GESTES (directeur, 29/11/2026) : une personne, une carte.
+      // Le profil d'eleve d'un adulte qui apprend se lit DANS sa carte ; plus
+      // aucune seconde carte sans nom sous la sienne.
+      expect(find.byKey(ArbreFamille.cleNoeud('e3')), findsNothing);
+      expect(find.byKey(ArbreFamille.cleNoeud('e100')), findsNothing);
+      expect(find.text(f.page.apprend), findsOneWidget);
       expect(find.textContaining(f.page.roleTitulaire), findsOneWidget);
       expect(find.textContaining(f.page.roleSecondAdulte), findsOneWidget);
       expect(find.textContaining(f.page.roleEnfant), findsNWidgets(2));

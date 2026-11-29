@@ -1,11 +1,18 @@
-// V1-E-ELEVES-FAMILLES-B : le menu « Corriger le compte » du dossier de
-// l'eleve (CONTRAT-V1 §3.1, K1 a K5 ; DECISIONS C5 : la correction des
-// comptes est au super administrateur par defaut, deleguable).
+// V1-E-ELEVES-FAMILLES-B : le menu « Corriger le compte » et sa feuille
+// (CONTRAT-V1 §3.1, K1 a K5 ; DECISIONS C5 : la correction des comptes est au
+// super administrateur par defaut, deleguable).
+//
+// V1-FAMILLE-GESTES (29/11/2026) : UN menu ([MenuCorrections]) et UNE feuille
+// ([FeuilleCorrection]) pour toute personne visee ([CibleCorrection]), depuis
+// la carte d'une personne sur la page Famille comme depuis le dossier de
+// l'eleve ; les gestes proposes viennent d'une seule regle
+// ([gestesCorrection]) : K7 (le tuteur suit aussi des cours), « Retablir le
+// profil d'eleve », le profil en double et son inverse s'y ajoutent.
 //
 // Chaque geste passe par la meme feuille, en trois temps : les champs du
 // geste, puis ce qui va changer (`apercu_correction`, rien n'est ecrit), puis
 // le motif et la confirmation. Le menu n'existe que pour qui a la capacite
-// `comptes.corriger` ; le serveur reste la barriere.
+// `comptes.corriger`, et jamais hors ligne ; le serveur reste la barriere.
 library;
 
 import 'package:flutter/material.dart';
@@ -13,6 +20,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/admin/fiche_eleve_direction.dart';
+import '../../../core/finance/explication_recharge.dart' show nomDuMois;
+import '../../../core/finance/format_montant.dart';
+import '../../../core/finance/montant.dart';
 import '../../../core/gestion_eleves/capacites_direction.dart';
 import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../../core/gestion_eleves/port_corrections_comptes.dart';
@@ -20,6 +30,10 @@ import '../../../core/gestion_eleves/port_eleves.dart';
 import '../../../core/gestion_eleves/reponse_geste.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
+import '../../../core/offres/offre_horaire.dart'
+    show LangueCours, NiveauDeclare;
+import '../../../core/offres/service_offres.dart' show languesCoursProvider;
+import '../../../core/reseau/service_reseau.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/action_principale.dart';
@@ -27,48 +41,181 @@ import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/carte_lignes.dart';
 import '../../../core/widgets/champ_etiquete.dart';
+import '../../../core/widgets/choice_card_group.dart';
 import '../../../core/widgets/controle_segmente.dart';
 import '../../../core/widgets/menu_actions.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../parcours_offres/libelles_parcours.dart' show libelleNiveau;
 import 'feuille_confirmation.dart' show messageDeRefus;
 import 'fournisseurs_dossier.dart';
 
-/// Les textes d'un geste de correction (titre, phrase, cote de la personne).
-({String titre, String phrase, String cote}) _textes(GesteCorrection g) {
+/// Les textes d'un geste de correction pour [c] (titre, phrase, cote de la
+/// personne, entree du menu).
+({String titre, String phrase, String cote, String menu}) textesCorrection(
+  GesteCorrection g,
+  CibleCorrection c,
+) {
   final k = t.ge.comptes.gestes;
+  ({String titre, String phrase, String cote, String menu}) de(
+    String titre,
+    String phrase,
+    String cote,
+  ) => (titre: titre, phrase: phrase, cote: cote, menu: titre);
   return switch (g) {
-    GesteCorrection.changerEleveEnTuteur => (
-      titre: k.k1.titre,
-      phrase: k.k1.phrase,
-      cote: k.k1.cote,
+    GesteCorrection.changerEleveEnTuteur => de(
+      k.k1.titre,
+      k.k1.phrase,
+      k.k1.cote,
     ),
-    GesteCorrection.retirerProfilEleve || GesteCorrection.retablirProfilEleve =>
-      (titre: k.k2.titre, phrase: k.k2.phrase, cote: k.k2.cote),
-    GesteCorrection.corrigerIdentite => (
-      titre: k.k3.titre,
-      phrase: k.k3.phrase,
-      cote: k.k3.cote,
+    // K2 dit ce qu'il fait pour la personne : un tuteur qui apprend « ne suit
+    // pas de cours », un adulte de role eleve perd son profil d'eleve.
+    GesteCorrection.retirerProfilEleve when c.tuteur => de(
+      k.k2Tuteur.titre,
+      k.k2Tuteur.phrase,
+      k.k2Tuteur.cote,
     ),
-    GesteCorrection.ajouterEnfant => (
-      titre: k.k4a.titre,
-      phrase: k.k4a.phrase,
-      cote: k.k4a.cote,
+    GesteCorrection.retirerProfilEleve => de(
+      k.k2.titre,
+      k.k2.phrase,
+      k.k2.cote,
     ),
-    GesteCorrection.rattacherEnfant => (
-      titre: k.k4b.titre,
-      phrase: k.k4b.phrase,
-      cote: k.k4b.cote,
+    GesteCorrection.retablirProfilEleve => de(
+      k.retablir.titre,
+      k.retablir.phrase,
+      k.retablir.cote,
     ),
-    GesteCorrection.changerType => (
-      titre: k.k5.titre,
-      phrase: k.k5.phrase,
-      cote: k.k5.cote,
+    GesteCorrection.corrigerIdentite => de(k.k3.titre, k.k3.phrase, k.k3.cote),
+    GesteCorrection.ajouterEnfant => de(k.k4a.titre, k.k4a.phrase, k.k4a.cote),
+    GesteCorrection.rattacherEnfant => de(
+      k.k4b.titre,
+      k.k4b.phrase,
+      k.k4b.cote,
+    ),
+    GesteCorrection.changerType => de(k.k5.titre, k.k5.phrase, k.k5.cote),
+    GesteCorrection.ajouterProfilEleveAdulte => de(
+      k.k7.titre,
+      k.k7.phrase,
+      k.k7.cote,
+    ),
+    GesteCorrection.retirerProfilDouble => (
+      titre: k.double.titre,
+      phrase: k.double.phrase,
+      cote: k.double.cote,
+      menu: k.double.menu,
+    ),
+    GesteCorrection.retablirProfilDouble => de(
+      k.retablirDouble.titre,
+      k.retablirDouble.phrase,
+      k.retablirDouble.cote,
     ),
   };
 }
 
-/// Le menu « Corriger le compte » ; rien sans la capacite `comptes.corriger`.
+/// Les gestes qui retirent quelque chose : rendus en ton alerte, en dernier.
+bool _destructif(GesteCorrection g) =>
+    g == GesteCorrection.retirerProfilEleve ||
+    g == GesteCorrection.retirerProfilDouble;
+
+/// Vrai si la personne connectee peut corriger les comptes, en ligne.
+bool peutCorriger(WidgetRef ref) {
+  final CapacitesDirection caps =
+      ref.watch(capacitesDirectionProvider).value ?? CapacitesDirection.aucune;
+  final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+  return caps.a(CapaciteDirection.comptesCorriger) && !horsLigne;
+}
+
+/// Le menu des corrections d'une personne : seulement les gestes qui
+/// s'appliquent a elle ([gestesCorrection]). Rien sans la capacite
+/// `comptes.corriger`, rien hors ligne, rien sans geste.
+class MenuCorrections extends ConsumerWidget {
+  /// Cree le menu.
+  const MenuCorrections({
+    required this.cible,
+    required this.origine,
+    this.etiquette = false,
+    this.surFait,
+    this.cleDeclencheur,
+    super.key,
+  });
+
+  /// La cle posee sur le declencheur, quand il est rendu (tests) : absente,
+  /// elle dit que le menu n'est pas montre.
+  final Key? cleDeclencheur;
+
+  /// La personne visee.
+  final CibleCorrection cible;
+
+  /// D'ou le menu est ouvert.
+  final OrigineCorrection origine;
+
+  /// Vrai : le declencheur dit « Corriger le compte » en toutes lettres (le
+  /// dossier) ; faux : les trois points d'une carte (la page Famille).
+  final bool etiquette;
+
+  /// Appele apres un geste reussi (l'appelant recharge ce qu'il montre).
+  final VoidCallback? surFait;
+
+  /// Une entree du menu, par le nom SQL du geste.
+  static Key cleGeste(GesteCorrection g) =>
+      ValueKey<String>('dossier-geste-${g.nomSql}');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!peutCorriger(ref)) return const SizedBox.shrink();
+    final List<GesteCorrection> gestes = gestesCorrection(cible, origine);
+    if (gestes.isEmpty) return const SizedBox.shrink();
+    final String nom = '${cible.prenom} ${cible.nom}'.trim();
+    return MenuActions(
+      key: cleDeclencheur,
+      etiquette: etiquette,
+      points: !etiquette,
+      libelle: etiquette ? t.ge.comptes.menu : t.ge.comptes.menuDe(nom: nom),
+      actions: <EntreeAction>[
+        for (final GesteCorrection g in gestes)
+          EntreeAction(
+            libelle: textesCorrection(g, cible).menu,
+            destructif: _destructif(g),
+            onChoix: () => FeuilleCorrection.ouvrir(
+              context,
+              geste: g,
+              cible: cible,
+              surFait: surFait,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// La personne du dossier : ce que dit la fiche, et ce que dit d'elle l'arbre
+/// de sa famille (role, profil retire), quand il est lu.
+CibleCorrection cibleDuDossier(
+  FicheEleveDirection fiche, {
+  required String? foyerId,
+  Famille? famille,
+}) {
+  final CibleCorrection? noeud = famille == null
+      ? null
+      : CibleCorrection.dansFamille(famille, fiche.id);
+  return CibleCorrection(
+    id: fiche.id,
+    prenom: fiche.prenom ?? '',
+    nom: fiche.nom ?? '',
+    mineur: fiche.tranche != null
+        ? fiche.tranche == 'enfant'
+        : (noeud?.mineur ?? false),
+    role: noeud?.role ?? (fiche.titulaire ? 'guardian' : null),
+    apprend: noeud?.apprend ?? true,
+    profilRetire: noeud?.profilRetire ?? false,
+    titulaire: noeud?.titulaire ?? fiche.titulaire,
+    foyerId: foyerId,
+    autresEleves: noeud?.autresEleves ?? const <PersonneFamille>[],
+  );
+}
+
+/// Le menu « Corriger le compte » du dossier de l'eleve : [MenuCorrections],
+/// avec les regles de [gestesCorrection] pour le dossier.
 class MenuCorrectionsDossier extends ConsumerWidget {
   /// Cree le menu.
   const MenuCorrectionsDossier({required this.fiche, super.key});
@@ -80,47 +227,21 @@ class MenuCorrectionsDossier extends ConsumerWidget {
   static const Key cle = ValueKey<String>('dossier-corriger');
 
   /// Une entree du menu, par le nom SQL du geste.
-  static Key cleGeste(GesteCorrection g) =>
-      ValueKey<String>('dossier-geste-${g.nomSql}');
+  static Key cleGeste(GesteCorrection g) => MenuCorrections.cleGeste(g);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final CapacitesDirection caps =
-        ref.watch(capacitesDirectionProvider).value ??
-        CapacitesDirection.aucune;
-    if (!caps.a(CapaciteDirection.comptesCorriger)) {
-      return const SizedBox.shrink();
-    }
     final String? foyer =
         ref.watch(dossierEleveProvider(fiche.id)).value?.famille?.id ??
         fiche.foyerId;
-    final bool adulte = fiche.tranche == 'adulte';
-    final bool enfant = fiche.tranche == 'enfant';
-    final List<GesteCorrection> gestes = <GesteCorrection>[
-      GesteCorrection.corrigerIdentite,
-      if (adulte) GesteCorrection.changerEleveEnTuteur,
-      if (foyer != null) GesteCorrection.ajouterEnfant,
-      if (enfant) GesteCorrection.rattacherEnfant,
-      GesteCorrection.changerType,
-      GesteCorrection.retirerProfilEleve,
-    ];
-    return MenuActions(
-      key: cle,
+    final Famille? famille = foyer == null
+        ? null
+        : ref.watch(familleDossierProvider(foyer)).value;
+    return MenuCorrections(
+      cleDeclencheur: cle,
+      cible: cibleDuDossier(fiche, foyerId: foyer, famille: famille),
+      origine: OrigineCorrection.dossier,
       etiquette: true,
-      libelle: t.ge.comptes.menu,
-      actions: <EntreeAction>[
-        for (final GesteCorrection g in gestes)
-          EntreeAction(
-            libelle: _textes(g).titre,
-            destructif: g == GesteCorrection.retirerProfilEleve,
-            onChoix: () => FeuilleCorrection.ouvrir(
-              context,
-              geste: g,
-              fiche: fiche,
-              foyerId: foyer,
-            ),
-          ),
-      ],
     );
   }
 }
@@ -132,19 +253,19 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleCorrection({
     required this.geste,
-    required this.fiche,
-    required this.foyerId,
+    required this.cible,
+    this.surFait,
     super.key,
   });
 
   /// Le geste.
   final GesteCorrection geste;
 
-  /// La fiche de l'eleve.
-  final FicheEleveDirection fiche;
+  /// La personne visee.
+  final CibleCorrection cible;
 
-  /// Le foyer de l'eleve, quand il est connu.
-  final String? foyerId;
+  /// Appele apres un geste reussi.
+  final VoidCallback? surFait;
 
   /// Le bouton qui passe a l'apercu.
   static const Key cleContinuer = ValueKey<String>('correction-continuer');
@@ -164,18 +285,25 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
   /// L'erreur.
   static const Key cleErreur = ValueKey<String>('correction-erreur');
 
+  /// Le choix d'une langue du cours (K7), par son code.
+  static Key cleLangue(String code) =>
+      ValueKey<String>('correction-langue-$code');
+
+  /// Le choix du profil a garder (profil en double), par son identifiant.
+  static Key cleGarde(String id) => ValueKey<String>('correction-garde-$id');
+
   /// Ouvre la feuille.
   static Future<void> ouvrir(
     BuildContext context, {
     required GesteCorrection geste,
-    required FicheEleveDirection fiche,
-    required String? foyerId,
+    required CibleCorrection cible,
+    VoidCallback? surFait,
   }) => AppBottomSheet.ouvrir<void>(
     context,
-    titre: _textes(geste).titre,
+    titre: textesCorrection(geste, cible).titre,
     libelleFermer: t.ge.comptes.etapes.fermer,
     constructeur: (BuildContext _) =>
-        FeuilleCorrection(geste: geste, fiche: fiche, foyerId: foyerId),
+        FeuilleCorrection(geste: geste, cible: cible, surFait: surFait),
   );
 
   @override
@@ -199,13 +327,16 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
   List<LigneFamille>? _resultats;
   bool _rechercheEnCours = false;
   bool _rechercheEchec = false;
+  String? _langue;
+  String? _niveau;
+  String? _garde;
   Future<ApercuCorrection>? _apercu;
   bool _envoi = false;
   String? _erreur;
   ReponseGeste? _reponse;
 
   GesteCorrection get _g => widget.geste;
-  FicheEleveDirection get _f => widget.fiche;
+  CibleCorrection get _c => widget.cible;
 
   @override
   void dispose() {
@@ -233,7 +364,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       'annee_naissance': ?_anneeSaisie,
     },
     GesteCorrection.ajouterEnfant => <String, Object?>{
-      'foyer': widget.foyerId,
+      'foyer': _c.foyerId,
       'prenom': _prenom.text.trim(),
       if (_nom.text.trim().isNotEmpty) 'nom': _nom.text.trim(),
       'genre': _genre,
@@ -245,6 +376,11 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       'annee_naissance': ?_anneeSaisie,
       'preuve': _preuve.text.trim(),
     },
+    GesteCorrection.ajouterProfilEleveAdulte => <String, Object?>{
+      'langue_cours': _langue,
+      'niveau': ?_niveau,
+    },
+    GesteCorrection.retirerProfilDouble => <String, Object?>{'garde': _garde},
     _ => const <String, Object?>{},
   };
 
@@ -309,6 +445,10 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
             const <String, Object?>{},
           );
         }
+      case GesteCorrection.ajouterProfilEleveAdulte:
+        if (_langue == null) return k.langueManque;
+      case GesteCorrection.retirerProfilDouble:
+        if (_garde == null) return k.gardeManque;
       default:
         break;
     }
@@ -330,7 +470,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
           .read(portCorrectionsComptesProvider)
           .apercu(
             _g,
-            _g == GesteCorrection.ajouterEnfant ? widget.foyerId! : _f.id,
+            _g == GesteCorrection.ajouterEnfant ? _c.foyerId! : _c.id,
             _parametres(),
           );
     });
@@ -340,22 +480,22 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     final PortCorrectionsComptes p = ref.read(portCorrectionsComptesProvider);
     return switch (_g) {
       GesteCorrection.changerEleveEnTuteur => p.changerEleveEnTuteur(
-        _f.id,
+        _c.id,
         motif: motif,
         cle: _cle,
       ),
       GesteCorrection.retirerProfilEleve => p.retirerProfilEleve(
-        _f.id,
+        _c.id,
         motif: motif,
         cle: _cle,
       ),
       GesteCorrection.retablirProfilEleve => p.retablirProfilEleve(
-        _f.id,
+        _c.id,
         motif: motif,
         cle: _cle,
       ),
       GesteCorrection.corrigerIdentite => p.corrigerIdentite(
-        _f.id,
+        _c.id,
         prenom: _prenom.text.trim().isEmpty ? null : _prenom.text.trim(),
         nom: _nom.text.trim().isEmpty ? null : _nom.text.trim(),
         genre: _genre,
@@ -364,7 +504,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         cle: _cle,
       ),
       GesteCorrection.ajouterEnfant => p.ajouterEnfant(
-        widget.foyerId!,
+        _c.foyerId!,
         prenom: _prenom.text.trim(),
         nom: _nom.text.trim().isEmpty ? null : _nom.text.trim(),
         genre: _genre!,
@@ -373,16 +513,34 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         cle: _cle,
       ),
       GesteCorrection.rattacherEnfant => p.rattacherEnfant(
-        _f.id,
+        _c.id,
         _famille!.id,
         motif: motif,
         cle: _cle,
       ),
       GesteCorrection.changerType => p.changerType(
-        _f.id,
+        _c.id,
         _type,
         anneeNaissance: _anneeSaisie,
         preuve: _preuve.text.trim(),
+        motif: motif,
+        cle: _cle,
+      ),
+      GesteCorrection.ajouterProfilEleveAdulte => p.ajouterProfilEleveAdulte(
+        _c.id,
+        langueCours: _langue!,
+        niveau: _niveau,
+        motif: motif,
+        cle: _cle,
+      ),
+      GesteCorrection.retirerProfilDouble => p.retirerProfilDouble(
+        _c.id,
+        _garde!,
+        motif: motif,
+        cle: _cle,
+      ),
+      GesteCorrection.retablirProfilDouble => p.retablirProfilDouble(
+        _c.id,
         motif: motif,
         cle: _cle,
       ),
@@ -402,11 +560,12 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     try {
       final ReponseGeste r = await _appeler(motif);
       ref
-        ..invalidate(ficheEleveDirectionProvider(_f.id))
-        ..invalidate(dossierEleveProvider(_f.id));
-      if (widget.foyerId != null) {
-        ref.invalidate(familleDossierProvider(widget.foyerId!));
+        ..invalidate(ficheEleveDirectionProvider(_c.id))
+        ..invalidate(dossierEleveProvider(_c.id));
+      if (_c.foyerId != null) {
+        ref.invalidate(familleDossierProvider(_c.foyerId!));
       }
+      widget.surFait?.call();
       if (mounted) {
         setState(() {
           _reponse = r;
@@ -443,7 +602,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         setState(
           () => _resultats = <LigneFamille>[
             for (final LigneFamille f in r.lignes)
-              if (f.id != widget.foyerId) f,
+              if (f.id != _c.foyerId) f,
           ],
         );
       }
@@ -467,6 +626,131 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         _genre = v;
         _erreur = null;
       }),
+    );
+  }
+
+  /// La langue du cours (K7) : les langues que l'inscription propose, lues du
+  /// serveur ; une longue liste, en cartes compactes, sans carte « Autre ».
+  Widget _choixLangue(BuildContext context) {
+    final k = t.ge.comptes.champs;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AsyncValue<List<LangueCours>> langues = ref.watch(
+      languesCoursProvider,
+    );
+    final Widget corps;
+    if (langues.hasValue) {
+      corps = ChoiceCardGroup(
+        key: const ValueKey<String>('correction-langues'),
+        compacte: true,
+        autoriserSaisieLibre: false,
+        options: <OptionChoix>[
+          for (final LangueCours l in langues.value!)
+            OptionChoix(
+              valeur: l.code,
+              libelle: l.nom,
+              cle: FeuilleCorrection.cleLangue(l.code),
+            ),
+        ],
+        onChange: (ReponseChoix r) => setState(() {
+          _langue = r.valeurs.isEmpty ? null : r.valeurs.first;
+          _erreur = null;
+        }),
+      );
+    } else if (langues.hasError) {
+      corps = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(k.languesErreur, style: textes.bodyMedium),
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              libelle: t.commun.reessayer,
+              niveau: NiveauAction.secondaire,
+              pleineLargeur: false,
+              onPress: () => ref.invalidate(languesCoursProvider),
+            ),
+          ),
+        ],
+      );
+    } else {
+      corps = const Skeleton.texte(lignes: 3);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(k.langueCours, style: textes.titleSmall),
+        Text(
+          k.langueAide,
+          style: AppPalette.of(context).inkMuted
+              .applyTo(textes.bodyMedium ?? const TextStyle()),
+        ),
+        Ecart.vSm,
+        corps,
+      ],
+    );
+  }
+
+  /// Le niveau declare (K7), facultatif.
+  Widget _choixNiveau(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(t.ge.comptes.champs.niveau, style: textes.titleSmall),
+        Ecart.vSm,
+        ChoiceCardGroup(
+          key: const ValueKey<String>('correction-niveaux'),
+          compacte: true,
+          autoriserSaisieLibre: false,
+          options: <OptionChoix>[
+            for (final NiveauDeclare n in NiveauDeclare.values)
+              OptionChoix(valeur: n.valeurSql, libelle: libelleNiveau(n)),
+          ],
+          onChange: (ReponseChoix r) => setState(
+            () => _niveau = r.valeurs.isEmpty ? null : r.valeurs.first,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Le profil a garder (profil en double) : les autres eleves de la famille.
+  Widget _choixGarde(BuildContext context) {
+    final k = t.ge.comptes.champs;
+    final TextTheme textes = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(k.garder, style: textes.titleSmall),
+        Text(
+          k.garderAide,
+          style: AppPalette.of(context).inkMuted
+              .applyTo(textes.bodyMedium ?? const TextStyle()),
+        ),
+        Ecart.vSm,
+        ChoiceCardGroup(
+          key: const ValueKey<String>('correction-gardes'),
+          compacte: true,
+          autoriserSaisieLibre: false,
+          options: <OptionChoix>[
+            for (final PersonneFamille p in _c.autresEleves)
+              OptionChoix(
+                valeur: p.id,
+                libelle: isolerSens('${p.prenom} ${p.nom}'.trim()),
+                cle: FeuilleCorrection.cleGarde(p.id),
+              ),
+          ],
+          onChange: (ReponseChoix r) => setState(() {
+            _garde = r.valeurs.isEmpty ? null : r.valeurs.first;
+            _erreur = null;
+          }),
+        ),
+      ],
     );
   }
 
@@ -591,35 +875,121 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
           onChanged: efface,
         ),
       ],
+      GesteCorrection.ajouterProfilEleveAdulte => <Widget>[
+        _choixLangue(context),
+        Ecart.vLg,
+        _choixNiveau(context),
+      ],
+      GesteCorrection.retirerProfilDouble => <Widget>[_choixGarde(context)],
       _ => <Widget>[],
     };
+  }
+
+  /// Les lignes de ce qui va changer, lues des effets rendus par le serveur.
+  List<String> _lignesEffets(ApercuCorrection a) {
+    final k = t.ge.comptes.etapes;
+    int? n(String cle) {
+      final Object? v = a.effets[cle];
+      return v is num ? v.toInt() : null;
+    }
+
+    final List<String> rangs = _mois(a.effets['rangARevoir']);
+    final List<String> factures = <String>[
+      for (final Object? f
+          in (a.effets['factures'] as List?) ?? const <Object?>[])
+        if (f is Map && f['mois'] is String && f['totalMineur'] is num)
+          k.factureDetail(
+            mois: nomDuMois(
+              DateTime.parse(f['mois'] as String),
+              avecAnnee: true,
+            ),
+            montant: formaterMontant(
+              Montant(
+                (f['totalMineur'] as num).toInt(),
+                (f['devise'] as String?) ?? 'USD',
+              ),
+            ),
+          ),
+    ];
+    return <String>[
+      if (n('classesQuittees') case final int c when c > 0)
+        k.classesQuittees(n: c),
+      if (factures.isNotEmpty)
+        ...factures
+      else if (n('facturesAnnulees') case final int c when c > 0)
+        k.facturesAnnulees(n: c),
+      if (n('seancesAVenirQuittees') case final int c when c > 0)
+        k.seancesQuittees(n: c),
+      if (n('pausesAnnulees') case final int c when c > 0)
+        k.pausesAnnulees(n: c),
+      if (n('facturesFuturesFinancees') case final int c when c > 0)
+        k.facturesFinancees(n: c),
+      if (a.effets['factureMoisCourant'] != null) k.factureMois,
+      if (n('seancesConservees') case final int c when c > 0)
+        k.seancesConservees(n: c),
+      if (n('facturesRestentAnnulees') case final int c when c > 0)
+        k.facturesRestentAnnulees(n: c),
+      if (n('classesNonRetablies') case final int c when c > 0)
+        k.classesNonRetablies(n: c),
+      if (n('pausesNonRetablies') case final int c when c > 0)
+        k.pausesNonRetablies(n: c),
+      if (n('seancesAVenirHorsClasse') case final int c when c > 0)
+        k.seancesHorsClasse(n: c),
+      // Le rang de fratrie n'est pas recalcule : la direction revoit la remise.
+      if (rangs.isNotEmpty) k.rangARevoir(mois: rangs.join(', ')),
+    ];
+  }
+
+  /// Des mois rendus par le serveur (« 2026-11-01 »), en toutes lettres.
+  static List<String> _mois(Object? liste) => <String>[
+    for (final Object? m in (liste as List?) ?? const <Object?>[])
+      if (m is String && DateTime.tryParse(m) != null)
+        nomDuMois(DateTime.parse(m), avecAnnee: true),
+  ];
+
+  /// Ce que porte un profil en double qui ne peut pas etre retire.
+  List<String> _lignesHistorique(Map<String, Object?> params) {
+    final h = t.ge.comptes.etapes.historique;
+    int n(String cle) {
+      final Object? v = params[cle];
+      return v is num ? v.toInt() : 0;
+    }
+
+    return <String>[
+      if (n('facturesFinancees') > 0)
+        h.facturesFinancees(n: n('facturesFinancees')),
+      if (n('paiements') > 0) h.paiements(n: n('paiements')),
+      if (n('paiementsEnCours') > 0)
+        h.paiementsEnCours(n: n('paiementsEnCours')),
+      if (n('portefeuille') > 0) h.portefeuille(n: n('portefeuille')),
+      if (n('bourses') > 0) h.bourses(n: n('bourses')),
+      if (n('evaluations') > 0) h.evaluations(n: n('evaluations')),
+      if (n('souratesValidees') > 0)
+        h.souratesValidees(n: n('souratesValidees')),
+      if (n('resumes') > 0) h.resumes(n: n('resumes')),
+      if (n('observations') > 0) h.observations(n: n('observations')),
+      if (n('devoirs') > 0) h.devoirs(n: n('devoirs')),
+      if (n('notes') > 0) h.notes(n: n('notes')),
+      if (n('progression') > 1) h.progression(n: n('progression')),
+      if (n('messages') > 0) h.messages(n: n('messages')),
+    ];
   }
 
   Widget _apercuVue(BuildContext context, ApercuCorrection a) {
     final k = t.ge.comptes.etapes;
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    int? n(List<String> cles) {
-      for (final String c in cles) {
-        final Object? v = a.effets[c];
-        if (v is num) return v.toInt();
-      }
-      return null;
-    }
-
-    final List<String> lignes = <String>[
-      if (n(<String>['classesQuittees']) case final int c when c > 0)
-        k.classesQuittees(n: c),
-      if (n(<String>['facturesAnnulees']) case final int c when c > 0)
-        k.facturesAnnulees(n: c),
-      if (n(<String>['seancesAVenirQuittees']) case final int c when c > 0)
-        k.seancesQuittees(n: c),
-      if (n(<String>['pausesAnnulees']) case final int c when c > 0)
-        k.pausesAnnulees(n: c),
-      if (n(<String>['facturesFuturesFinancees']) case final int c when c > 0)
-        k.facturesFinancees(n: c),
-      if (a.effets['factureMoisCourant'] != null) k.factureMois,
-    ];
+    final List<String> lignes = _lignesEffets(a);
+    // Ce qui empeche le retrait d'un double, ligne a ligne : ce que le profil
+    // porte, ou les factures qui n'existent que sur lui (une vraie dette).
+    final List<String> historique = switch (a.blocage?.code) {
+      'historique_a_fusionner' => _lignesHistorique(a.blocage!.params),
+      'facture_sans_equivalent' => <String>[
+        for (final String m in _mois(a.blocage!.params['mois']))
+          k.factureSansEquivalent(mois: m),
+      ],
+      _ => const <String>[],
+    };
     return Column(
       key: FeuilleCorrection.cleApercu,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -648,7 +1018,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
           ),
         ),
         Ecart.vXs,
-        Text(_textes(_g).cote, style: textes.bodyMedium),
+        Text(textesCorrection(_g, _c).cote, style: textes.bodyMedium),
         if (a.blocage case final BlocageCorrection bl) ...<Widget>[
           Ecart.vMd,
           BandeauAttention(
@@ -656,6 +1026,22 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
             message: phraseDuCode(t, bl.code, bl.params),
             ton: TonEtat.alerte,
           ),
+          if (historique.isNotEmpty) ...<Widget>[
+            Ecart.vMd,
+            if (a.blocage!.code == 'historique_a_fusionner')
+              Text(
+                k.historique.titre,
+                style: palette.inkStrong.applyTo(
+                  textes.titleSmall ?? const TextStyle(),
+                ),
+              ),
+            Ecart.vXs,
+            for (final String l in historique)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Text(l, style: textes.bodyMedium),
+              ),
+          ],
         ],
       ],
     );
@@ -792,12 +1178,13 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     final bool sansChamp =
         _g == GesteCorrection.changerEleveEnTuteur ||
         _g == GesteCorrection.retirerProfilEleve ||
-        _g == GesteCorrection.retablirProfilEleve;
+        _g == GesteCorrection.retablirProfilEleve ||
+        _g == GesteCorrection.retablirProfilDouble;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(_textes(_g).phrase, style: textes.bodyMedium),
+        Text(textesCorrection(_g, _c).phrase, style: textes.bodyMedium),
         if (!sansChamp) ...<Widget>[Ecart.vLg, ..._saisie(context)],
         Ecart.vLg,
         ?erreur,

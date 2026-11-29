@@ -3,6 +3,12 @@
 // adulte, enfants, adulte qui apprend), ce que les enseignants ont echange
 // (nombre et date, jamais le texte : decision C1) et le journal de la famille.
 //
+// V1-FAMILLE-GESTES (29/11/2026) : chaque carte de l'arbre porte son menu
+// « Corriger » ; le menu des trois points de l'en-tete propose « Ajouter un
+// enfant a cette famille » a cote de « Supprimer ce compte » ; les profils
+// retires comme doubles se lisent sous l'arbre, avec « Retablir le profil
+// retire ». Une seule feuille pour tous ces gestes (`FeuilleCorrection`).
+//
 // Rien n'est calcule ici : le serveur rend l'etat, l'arbre et le journal. Les
 // contacts arrivent vides pour une personne qui n'a pas le droit de les voir ;
 // la page le dit au lieu de les inventer.
@@ -17,6 +23,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
+import '../../core/gestion_eleves/port_corrections_comptes.dart';
 import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -40,6 +47,8 @@ import '../admin_comptes/gestes_compte.dart'
 import '../admin_eleves/bloc_nom_a_verifier.dart';
 import '../admin_eleves/libelles_eleves.dart';
 import '../admin_eleves/suppression_compte.dart';
+import '../admin_personnes/dossier/menu_corrections_dossier.dart'
+    show FeuilleCorrection, peutCorriger;
 import '../suivi_foyer/filtres_historique.dart' show dateCourte, heureMinute;
 import 'arbre_famille.dart';
 import 'familles_donnees.dart';
@@ -76,6 +85,16 @@ class FamillePage extends ConsumerStatefulWidget {
 
   /// La cle du lien « Copier l'adresse ».
   static const Key cleCopier = ValueKey<String>('famille-copier-courriel');
+
+  /// La cle du menu des trois points de l'en-tete.
+  static const Key cleMenuEntete = ValueKey<String>('famille-menu-entete');
+
+  /// La cle de la ligne d'un profil retire comme double.
+  static Key cleDouble(String id) => ValueKey<String>('famille-double-$id');
+
+  /// La cle du lien « Retablir le profil retire » d'un double.
+  static Key cleRetablirDouble(String id) =>
+      ValueKey<String>('famille-double-retablir-$id');
 
   @override
   ConsumerState<FamillePage> createState() => _FamillePageState();
@@ -132,6 +151,32 @@ class _FamillePageState extends ConsumerState<FamillePage> {
     });
   }
 
+  /// Apres une correction : la famille est relue (l'arbre, le journal).
+  void _relire() => ref.invalidate(familleProvider(widget.foyerId));
+
+  /// « Ajouter un enfant a cette famille » (K4 a), depuis l'en-tete.
+  void _ajouterEnfant(Famille f) => FeuilleCorrection.ouvrir(
+    context,
+    geste: GesteCorrection.ajouterEnfant,
+    cible: CibleCorrection.adulte(f.titulaire, f, titulaire: true),
+    surFait: _relire,
+  );
+
+  /// « Retablir le profil retire » d'un double.
+  void _retablirDouble(Famille f, DoubleRetire d) => FeuilleCorrection.ouvrir(
+    context,
+    geste: GesteCorrection.retablirProfilDouble,
+    cible: CibleCorrection(
+      id: d.id,
+      prenom: d.prenom,
+      nom: d.nom,
+      mineur: false,
+      apprend: false,
+      foyerId: f.id,
+    ),
+    surFait: _relire,
+  );
+
   Future<void> _copier(String courriel) async {
     await Clipboard.setData(ClipboardData(text: courriel));
     if (mounted) setState(() => _retour = t.ge.familles.page.courrielCopie);
@@ -141,6 +186,7 @@ class _FamillePageState extends ConsumerState<FamillePage> {
   Widget build(BuildContext context) {
     final AsyncValue<Famille?> lue = ref.watch(familleProvider(widget.foyerId));
     final Famille? famille = lue.value;
+    final bool corriger = peutCorriger(ref);
     return PageShell(
       key: FamillePage.clePage,
       titre: famille == null
@@ -150,9 +196,15 @@ class _FamillePageState extends ConsumerState<FamillePage> {
       actionsEntete: <Widget>[
         if (famille != null)
           MenuActions(
+            key: FamillePage.cleMenuEntete,
             points: true,
             objet: nomComplet(famille.titulaire.prenom, famille.titulaire.nom),
             actions: <EntreeAction>[
+              if (corriger)
+                EntreeAction(
+                  libelle: t.ge.comptes.gestes.k4a.titre,
+                  onChoix: () => _ajouterEnfant(famille),
+                ),
               entreeSupprimerCompte(() => unawaited(_supprimer(famille))),
             ],
           ),
@@ -208,9 +260,46 @@ class _FamillePageState extends ConsumerState<FamillePage> {
         ArbreFamille(
           famille: f,
           noms: noms,
+          surCorrection: _relire,
           onOuvrirEleve: (String id) =>
               context.push(RoutesGestionEleves.elevePour(id)),
         ),
+        if (f.doublesRetires.isNotEmpty) ...<Widget>[
+          Ecart.vLg,
+          Text(t.ge.familles.page.doublesTitre, style: textes.titleSmall),
+          Ecart.vSm,
+          PileCartes(
+            children: <Widget>[
+              for (final DoubleRetire d in f.doublesRetires)
+                AppCard(
+                  key: FamillePage.cleDouble(d.id),
+                  largeurMax: ArbreFamille.largeurCarte,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        t.ge.familles.page.doubleLigne(
+                          nom: isolerSens(nomComplet(d.prenom, d.nom)),
+                          garde: isolerSens(
+                            nomComplet(d.gardePrenom, d.gardeNom),
+                          ),
+                        ),
+                        style: textes.bodyMedium,
+                      ),
+                      if (peutCorriger(ref)) ...<Widget>[
+                        Ecart.vSm,
+                        LienFleche(
+                          key: FamillePage.cleRetablirDouble(d.id),
+                          libelle: t.ge.comptes.gestes.retablirDouble.titre,
+                          onPress: () => _retablirDouble(f, d),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
       ],
     );
     final Widget fiches = PileCartes(

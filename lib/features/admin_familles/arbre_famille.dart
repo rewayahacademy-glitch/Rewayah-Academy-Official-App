@@ -3,16 +3,22 @@
 // enfants »).
 //
 // Le titulaire est la racine. Dessous, d'un trait : le second adulte, puis les
-// enfants, puis les autres adultes qui apprennent. Un adulte qui apprend
-// porte, sous sa carte, sa propre fiche d'eleve. Chaque carte qui a une
-// personne a ouvrir est touchable ; aucune ne l'est sans fiche (aucun
-// controle qui ne mene nulle part). Les traits sont des bordures de
+// enfants, puis les autres adultes. UNE PERSONNE, UNE CARTE (V1-FAMILLE-GESTES,
+// directeur, 29/11/2026) : le profil d'eleve d'un adulte se lit DANS sa carte
+// (« Apprend aussi », classe, phase, signaux), jamais dans une seconde carte
+// sans nom sous la sienne. La carte d'une personne qui apprend ouvre son
+// dossier d'eleve ; celle d'un adulte qui n'apprend pas n'ouvre rien (aucun
+// controle qui ne mene nulle part) mais porte, comme toutes, son menu
+// « Corriger » ([MenuCorrections]), pose a cote de la carte et non dedans :
+// jamais un bouton dans un bouton. Les traits sont des bordures de
 // `AppPalette`, jamais une couleur litterale.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
+import '../../core/gestion_eleves/port_corrections_comptes.dart';
 import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/identifiant_insecable.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -24,6 +30,8 @@ import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_eleves/libelles_eleves.dart';
 import '../admin_eleves/noms_a_verifier_ui.dart';
+import '../admin_personnes/dossier/menu_corrections_dossier.dart'
+    show MenuCorrections, peutCorriger;
 import '../foyer/photo_eleve.dart';
 
 /// Un noeud a dessiner, deja prepare.
@@ -34,10 +42,11 @@ class _Noeud {
     required this.prenom,
     required this.nom,
     required this.personneId,
+    required this.cible,
     this.detail,
     this.phase,
     this.signaux = const <SignalEleve>[],
-    this.etiquette,
+    this.etiquettes = const <String>[],
     this.lien,
     this.aVerifier,
     this.ouvrir,
@@ -49,10 +58,15 @@ class _Noeud {
   final String prenom;
   final String nom;
   final String personneId;
+
+  /// La personne, pour son menu « Corriger ».
+  final CibleCorrection cible;
   final String? detail;
   final PhaseEleve? phase;
   final List<SignalEleve> signaux;
-  final String? etiquette;
+
+  /// « Apprend aussi », « Profil d'eleve retire », une invitation.
+  final List<String> etiquettes;
 
   /// « Lien avec le titulaire : niece » ; nul sans lien donne par la famille.
   final String? lien;
@@ -70,6 +84,7 @@ class ArbreFamille extends StatelessWidget {
     required this.famille,
     required this.onOuvrirEleve,
     this.noms = const <String, LigneNomAVerifier>{},
+    this.surCorrection,
     super.key,
   });
 
@@ -82,21 +97,32 @@ class ArbreFamille extends StatelessWidget {
   /// Les noms a verifier, par profil : la pastille de la personne concernee.
   final Map<String, LigneNomAVerifier> noms;
 
+  /// Appele apres une correction reussie (la page recharge la famille).
+  final VoidCallback? surCorrection;
+
   /// La plus grande largeur d'une carte : au-dela, un grand ecran laisserait
   /// une carte de telephone etiree.
   static const double largeurCarte = 520;
 
-  /// La cle de la carte d'une personne (adulte : son profil ; enfant : son
-  /// profil d'eleve).
+  /// La cle de la carte d'une personne (son profil).
   static Key cleNoeud(String id) => ValueKey<String>('arbre-$id');
 
-  _Noeud _eleve(NoeudEnfant e, String role) => _Noeud(
+  /// La cle du menu « Corriger » d'une personne.
+  static Key cleMenu(String id) => ValueKey<String>('arbre-menu-$id');
+
+  _Noeud _enfant(NoeudEnfant e) => _Noeud(
     cle: cleNoeud(e.id),
-    role: role,
+    role: t.ge.familles.page.roleEnfant,
     prenom: e.prenom,
     nom: e.nom,
     personneId: e.id,
-    detail: _detailEleve(e),
+    cible: CibleCorrection.enfant(e, famille),
+    detail: _detail(<String?>[
+      e.matricule,
+      e.classe?.libelle,
+      if (e.anneeNaissance != null)
+        t.ge.personnes.ageAnnee(annee: '${e.anneeNaissance}'),
+    ]),
     phase: e.phase,
     signaux: e.signaux,
     lien: phraseLien(e.lien),
@@ -104,66 +130,77 @@ class ArbreFamille extends StatelessWidget {
     ouvrir: () => onOuvrirEleve(e.id),
   );
 
-  String? _detailEleve(NoeudEnfant e) {
-    final List<String> p = <String>[
-      ?e.matricule,
-      ?e.classe?.libelle,
-      if (e.anneeNaissance != null)
-        t.ge.personnes.ageAnnee(annee: '${e.anneeNaissance}'),
-    ];
+  static String? _detail(List<String?> parties) {
+    final List<String> p = <String>[for (final String? x in parties) ?x];
     return p.isEmpty ? null : p.join(' · ');
   }
 
-  _Noeud _adulte(NoeudAdulte a, String role) {
+  /// Un adulte : son profil d'eleve, s'il apprend, se lit dans sa carte.
+  _Noeud _adulte(
+    NoeudAdulte a, {
+    required String role,
+    required bool titulaire,
+    bool apprendDitParLeRole = false,
+    List<_Noeud> enfants = const <_Noeud>[],
+  }) {
     final NoeudEnfant? fiche = a.eleve;
+    final page = t.ge.familles.page;
     return _Noeud(
       cle: cleNoeud(a.id),
       role: role,
       prenom: a.prenom,
       nom: a.nom,
       personneId: a.id,
-      detail: a.matricule,
+      cible: CibleCorrection.adulte(a, famille, titulaire: titulaire),
+      detail: _detail(<String?>[a.matricule, fiche?.classe?.libelle]),
+      phase: fiche?.phase,
+      signaux: fiche?.signaux ?? const <SignalEleve>[],
       aVerifier: noms[a.id],
-      etiquette: a.invitationStatut == null
-          ? (a.apprend ? t.ge.familles.page.apprend : null)
-          : t.ge.familles.page.invitation(statut: a.invitationStatut!),
-      enfants: <_Noeud>[
-        if (fiche != null) _eleve(fiche, t.ge.familles.page.roleAutreAdulte),
+      etiquettes: <String>[
+        if (a.apprend && !apprendDitParLeRole) page.apprend,
+        if (!a.apprend && a.profilRetire) page.profilRetire,
+        if (a.invitationStatut != null)
+          page.invitation(statut: a.invitationStatut!),
       ],
+      ouvrir: a.apprend && a.id.isNotEmpty
+          ? () => onOuvrirEleve(fiche?.id ?? a.id)
+          : null,
+      enfants: enfants,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final _Noeud racine = _Noeud(
-      cle: cleNoeud(famille.titulaire.id),
-      role: t.ge.familles.page.roleTitulaire,
-      prenom: famille.titulaire.prenom,
-      nom: famille.titulaire.nom,
-      personneId: famille.titulaire.id,
-      detail: famille.titulaire.matricule,
-      aVerifier: noms[famille.titulaire.id],
-      etiquette: famille.titulaire.apprend ? t.ge.familles.page.apprend : null,
+    final page = t.ge.familles.page;
+    final _Noeud racine = _adulte(
+      famille.titulaire,
+      role: page.roleTitulaire,
+      titulaire: true,
       enfants: <_Noeud>[
-        if (famille.titulaire.eleve != null)
-          _eleve(famille.titulaire.eleve!, t.ge.familles.page.roleAutreAdulte),
-        if (famille.secondAdulte != null)
-          _adulte(famille.secondAdulte!, t.ge.familles.page.roleSecondAdulte),
-        for (final NoeudEnfant e in famille.enfants)
-          _eleve(e, t.ge.familles.page.roleEnfant),
+        if (famille.secondAdulte case final NoeudAdulte s)
+          _adulte(s, role: page.roleSecondAdulte, titulaire: false),
+        for (final NoeudEnfant e in famille.enfants) _enfant(e),
         for (final NoeudAdulte a in famille.autresAdultes)
-          _adulte(a, t.ge.familles.page.roleAutreAdulte),
+          _adulte(
+            a,
+            // Un autre adulte qui n'apprend plus (profil retire) est un adulte
+            // de la famille comme le second : le role le dit.
+            role: a.apprend ? page.roleAutreAdulte : page.roleSecondAdulte,
+            titulaire: false,
+            apprendDitParLeRole: a.apprend,
+          ),
       ],
     );
-    return _Branches(noeud: racine);
+    return _Branches(noeud: racine, surCorrection: surCorrection);
   }
 }
 
 /// Un noeud et, dessous, ses enfants relies par un trait.
 class _Branches extends StatelessWidget {
-  const _Branches({required this.noeud});
+  const _Branches({required this.noeud, required this.surCorrection});
 
   final _Noeud noeud;
+  final VoidCallback? surCorrection;
 
   @override
   Widget build(BuildContext context) {
@@ -171,11 +208,14 @@ class _Branches extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        _CarteNoeud(noeud: noeud),
+        _CarteNoeud(noeud: noeud, surCorrection: surCorrection),
         for (int i = 0; i < n; i++)
           _Trait(
             derniere: i == n - 1,
-            child: _Branches(noeud: noeud.enfants[i]),
+            child: _Branches(
+              noeud: noeud.enfants[i],
+              surCorrection: surCorrection,
+            ),
           ),
       ],
     );
@@ -246,87 +286,118 @@ class _Trait extends StatelessWidget {
   }
 }
 
-/// La carte d'une personne.
-class _CarteNoeud extends StatelessWidget {
-  const _CarteNoeud({required this.noeud});
+/// La carte d'une personne, et son menu « Corriger » superpose a son bord de
+/// fin, hors de la cible de la carte.
+class _CarteNoeud extends ConsumerWidget {
+  const _CarteNoeud({required this.noeud, required this.surCorrection});
 
   final _Noeud noeud;
+  final VoidCallback? surCorrection;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Une invitation en cours n'a pas encore de compte : rien a corriger.
+    final bool menu =
+        noeud.personneId.isNotEmpty &&
+        peutCorriger(ref) &&
+        gestesCorrection(noeud.cible, OrigineCorrection.famille).isNotEmpty;
+    final Widget carte = _carte(context, reserve: menu);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: ArbreFamille.largeurCarte),
-        child: _carte(context),
+        child: !menu
+            ? carte
+            : Stack(
+                children: <Widget>[
+                  carte,
+                  PositionedDirectional(
+                    end: AppSpacing.sm,
+                    top: AppSpacing.sm,
+                    child: MenuCorrections(
+                      cleDeclencheur: ArbreFamille.cleMenu(noeud.personneId),
+                      cible: noeud.cible,
+                      origine: OrigineCorrection.famille,
+                      surFait: surCorrection,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
 
-  Widget _carte(BuildContext context) {
+  Widget _carte(BuildContext context, {required bool reserve}) {
     final String nom = nomComplet(noeud.prenom, noeud.nom);
+    final TextStyle discret = AppPalette.of(context).inkMuted
+        .applyTo(Theme.of(context).textTheme.bodyMedium!);
+    // Le nom et le role en tete, a cote de la place du menu ; le detail (matricule,
+    // classe, age), le lien et les pastilles dessous, sur toute la largeur de la
+    // carte : a 320 en texte x2, un matricule insecable tient encore.
     return AppCard(
       key: noeud.cle,
       onPress: noeud.ouvrir,
       libelleSemantique: noeud.ouvrir == null
           ? null
           : t.ge.personnes.ouvrirPersonne(nom: nom),
-      child: AvatarNom.enLigne(
-        prenom: noeud.prenom,
-        avatar: PhotoEleve(
-          prenom: noeud.prenom,
-          cleAvatar: null,
-          personneId: noeud.personneId,
-          diametre: AppAvatar.petit,
-        ),
-        nom: nom,
-        roleWidget: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              <String>[
-                noeud.role,
-                if (noeud.detail != null)
-                  enTeteArabe(identifiantInsecable(noeud.detail!)),
-              ].join(' \u00b7 '),
-              style: AppPalette.of(context).inkMuted
-                  .applyTo(Theme.of(context).textTheme.bodyMedium!),
-            ),
-            if (noeud.lien != null)
-              Text(
-                noeud.lien!,
-                style: AppPalette.of(context).inkMuted
-                    .applyTo(Theme.of(context).textTheme.bodyMedium!),
-              ),
-            if (noeud.phase != null ||
-                noeud.signaux.isNotEmpty ||
-                noeud.aVerifier != null ||
-                noeud.etiquette != null)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.xs),
-                child: Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  children: <Widget>[
-                    if (noeud.phase != null)
-                      StatusPill(
-                        libelle: libellePhase(noeud.phase!),
-                        ton: tonPhase(noeud.phase!),
-                      ),
-                    if (noeud.aVerifier != null)
-                      PastilleNomAVerifier(ligne: noeud.aVerifier!),
-                    for (final SignalEleve s in noeud.signaux)
-                      StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
-                    if (noeud.etiquette != null)
-                      StatusPill(
-                        libelle: noeud.etiquette!,
-                        ton: TonEtat.accent,
-                      ),
-                  ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: AvatarNom.enLigne(
+                  prenom: noeud.prenom,
+                  avatar: PhotoEleve(
+                    prenom: noeud.prenom,
+                    cleAvatar: null,
+                    personneId: noeud.personneId,
+                    diametre: AppAvatar.petit,
+                  ),
+                  nom: nom,
+                  role: noeud.role,
+                  styleRole: discret,
                 ),
               ),
+              // La place du menu « Corriger », superpose a la carte.
+              if (reserve)
+                const SizedBox(width: AppSpacing.xxl + AppSpacing.sm),
+            ],
+          ),
+          if (noeud.detail != null) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              enTeteArabe(identifiantInsecable(noeud.detail!)),
+              style: discret,
+            ),
           ],
-        ),
+          if (noeud.lien != null) Text(noeud.lien!, style: discret),
+          if (noeud.phase != null ||
+              noeud.signaux.isNotEmpty ||
+              noeud.aVerifier != null ||
+              noeud.etiquettes.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  if (noeud.phase != null)
+                    StatusPill(
+                      libelle: libellePhase(noeud.phase!),
+                      ton: tonPhase(noeud.phase!),
+                    ),
+                  if (noeud.aVerifier != null)
+                    PastilleNomAVerifier(ligne: noeud.aVerifier!),
+                  for (final SignalEleve s in noeud.signaux)
+                    StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
+                  for (final String e in noeud.etiquettes)
+                    StatusPill(libelle: e, ton: TonEtat.accent),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
