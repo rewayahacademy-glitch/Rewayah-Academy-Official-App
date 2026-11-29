@@ -17,3 +17,14 @@ NE MONTRE PAS : la feuille « Ajouter un eleve » entiere ni la page des classes
 refus rendu par un vrai serveur (prouve a part par supabase/tests/scenarios_ge_placement.sql) ; les phrases de
 `genre_classe_a_regler` et `mixite_enfants_fermee` (testees, non capturees).
 Le directeur doit le voir en production apres installation des migrations et fusion.
+
+--- Ajout du 29/11 (seconde relecture) : l'interrupteur de la photo ---
+  CAPTURE_DIR=docs/current/captures/E2E/ge-placement \
+    flutter test test/features/admin_configuration/photo_enfant_obligatoire_test.dart
+  config_photo_obligatoire_fr_390.png, config_photo_obligatoire_fr_1440.png, config_photo_obligatoire_ar_390.png
+      La page Configuration > Fonctionnalites (vrai ecran, reglage allume) avec la ligne « Photo obligatoire pour placer un
+      enfant » et son interrupteur.
+NE MONTRE PAS : l'ecriture reelle en production. L'interrupteur ecrit `app_config` par ServiceConfiguration (RLS admin, journal
+app_config_history), comme les autres lignes de cette page, et NON par le geste `regler_photo_enfant_obligatoire` (qui existe
+cote serveur pour le secretaire IA et les appels directs). Aucun ecran ne montrait le reglage de mixite des enfants : il n'y a
+pas d'interrupteur de mixite, seulement le geste.

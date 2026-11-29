@@ -55,7 +55,10 @@ INSERT INTO private.gestes_catalogue (nom, capacite, rubrique, description, para
   ('regler_mixite_enfants', 'reglages.mixite_enfants', 'reglages', 'Activer ou eteindre les classes mixtes pour les enfants',
    '[{"nom":"p_active","type":"boolean","requis":true,"sens":"vrai pour permettre la mixite"},{"nom":"p_motif","type":"text","requis":true,"sens":"pourquoi"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d idempotence"}]'::jsonb,
    false, 'jamais', 'V1-S-PLACEMENT'),
-  ('lire_reglages_placement', 'classes.voir', 'classes', 'Lire les reglages du placement (mixite des enfants)',
+  ('regler_photo_enfant_obligatoire', 'reglages.mixite_enfants', 'reglages', 'Exiger ou non la photo de l enfant pour le placer',
+   '[{"nom":"p_valeur","type":"boolean","requis":true,"sens":"vrai pour exiger la photo"},{"nom":"p_motif","type":"text","requis":true,"sens":"pourquoi"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d idempotence"}]'::jsonb,
+   false, 'jamais', 'V1-S-PLACEMENT'),
+  ('lire_reglages_placement', 'classes.voir', 'classes', 'Lire les reglages du placement (mixite des enfants, photo de l enfant)',
    '[]'::jsonb, true, 'agir', 'V1-S-PLACEMENT')
 ON CONFLICT (nom) DO NOTHING;
 
@@ -594,6 +597,37 @@ BEGIN
 END;
 $function$;
 
+CREATE FUNCTION public.regler_photo_enfant_obligatoire(p_valeur boolean, p_motif text, p_cle uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_o jsonb;
+  v_avant boolean;
+BEGIN
+  v_o := private.ge_ouvrir('regler_photo_enfant_obligatoire', p_cle, pg_catalog.jsonb_build_object('valeur', p_valeur), p_motif);
+  IF v_o ? 'rejoue' THEN RETURN v_o -> 'rejoue'; ELSIF v_o ? 'refus' THEN RETURN v_o -> 'refus'; END IF;
+  IF p_valeur IS NULL THEN
+    RETURN private.ge_refuser('regler_photo_enfant_obligatoire', v_o, 'parametre_invalide',
+             pg_catalog.jsonb_build_object('champ', 'p_valeur'), 'reglage', NULL);
+  END IF;
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('ge:reglage:placement.photo_enfant_obligatoire', 0));
+  v_avant := coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c
+                        WHERE c.key = 'placement.photo_enfant_obligatoire'), true);
+  IF v_avant = p_valeur THEN
+    RETURN private.ge_reponse(true, 'deja_fait', '{}'::jsonb, pg_catalog.jsonb_build_object('photoEnfantObligatoire', p_valeur));
+  END IF;
+  INSERT INTO public.app_config (key, value, updated_by, updated_at)
+  VALUES ('placement.photo_enfant_obligatoire', pg_catalog.to_jsonb(p_valeur), (v_o ->> 'acteur')::uuid, pg_catalog.now())
+  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at;
+  RETURN private.ge_conclure('regler_photo_enfant_obligatoire', p_cle, v_o, 'fait', '{}'::jsonb,
+           pg_catalog.jsonb_build_object('photoEnfantObligatoire', p_valeur), 'reglage', NULL, NULL, p_motif,
+           pg_catalog.jsonb_build_object('avant', v_avant, 'apres', p_valeur));
+END;
+$function$;
+
 CREATE FUNCTION public.lire_reglages_placement()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -604,7 +638,9 @@ AS $function$
 BEGIN
   PERFORM private.exiger_capacite('classes.voir');
   RETURN pg_catalog.jsonb_build_object('mixiteEnfants',
-    coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c WHERE c.key = 'classes.mixite_enfants'), false));
+    coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c WHERE c.key = 'classes.mixite_enfants'), false),
+    'photoEnfantObligatoire',
+    coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c WHERE c.key = 'placement.photo_enfant_obligatoire'), true));
 END;
 $function$;
 
@@ -621,6 +657,7 @@ BEGIN
     'public.enregistrer_depart(uuid,date,text,text,uuid)'::regprocedure,
     'public.annuler_depart(uuid,text,uuid)'::regprocedure,
     'public.regler_mixite_enfants(boolean,text,uuid)'::regprocedure,
+    'public.regler_photo_enfant_obligatoire(boolean,text,uuid)'::regprocedure,
     'public.lire_reglages_placement()'::regprocedure] LOOP
     EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, service_role, agent_ro', v_f);
     EXECUTE pg_catalog.format('GRANT EXECUTE ON FUNCTION %s TO authenticated', v_f);
@@ -638,6 +675,8 @@ COMMENT ON FUNCTION public.annuler_depart(uuid, text, uuid) IS
   'V1-S-PLACEMENT: guard_type=CAPACITE:eleves.enregistrer_depart; date=2026-11-29.';
 COMMENT ON FUNCTION public.regler_mixite_enfants(boolean, text, uuid) IS
   'V1-S-PLACEMENT: guard_type=CAPACITE:reglages.mixite_enfants; date=2026-11-29.';
+COMMENT ON FUNCTION public.regler_photo_enfant_obligatoire(boolean, text, uuid) IS
+  'V1-S-PLACEMENT: guard_type=CAPACITE:reglages.mixite_enfants; date=2026-11-29.';
 COMMENT ON FUNCTION public.lire_reglages_placement() IS 'V1-S-PLACEMENT: guard_type=CAPACITE:classes.voir; date=2026-11-29.';
 
 DO $postflight$
@@ -652,6 +691,7 @@ BEGIN
     'public.enregistrer_depart(uuid,date,text,text,uuid)'::regprocedure,
     'public.annuler_depart(uuid,text,uuid)'::regprocedure,
     'public.regler_mixite_enfants(boolean,text,uuid)'::regprocedure,
+    'public.regler_photo_enfant_obligatoire(boolean,text,uuid)'::regprocedure,
     'public.lire_reglages_placement()'::regprocedure] LOOP
     IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
                     WHERE p.oid = v_f AND p.prosecdef AND pg_catalog.pg_get_userbyid(p.proowner) = 'postgres'

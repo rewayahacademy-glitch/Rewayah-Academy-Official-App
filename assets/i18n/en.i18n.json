@@ -6632,6 +6632,8 @@
       "champValeur": "Value",
       "multiParticipants": "Multi-participant sessions",
       "multiParticipantsDetail": "Allows several students in the same video session.",
+      "photoEnfant": "Photo required to place a child",
+      "photoEnfantDetail": "When on, a child without a photo cannot be placed in a class: only their guardian can upload it from their space. When off, the photo is no longer required to place a child.",
       "participantsMax": "Maximum participants",
       "participantsMaxDetail": "The number of participants allowed when multi-participant sessions are on.",
       "uniteNombre": "{n}"

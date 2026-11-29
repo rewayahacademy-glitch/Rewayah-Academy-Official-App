@@ -6725,6 +6725,8 @@
       "champValeur": "Valeur",
       "multiParticipants": "Séances multi-participants",
       "multiParticipantsDetail": "Autorise plusieurs élèves dans une même séance de visioconférence.",
+      "photoEnfant": "Photo obligatoire pour placer un enfant",
+      "photoEnfantDetail": "Allumé, un enfant sans photo ne peut pas être placé dans une classe\u00a0: seul son tuteur peut la déposer depuis son espace. Éteint, la photo n'est plus demandée pour placer.",
       "participantsMax": "Participants maximum",
       "participantsMaxDetail": "Le nombre de participants autorisés quand les séances multi-participants sont actives.",
       "uniteNombre": "{n}"

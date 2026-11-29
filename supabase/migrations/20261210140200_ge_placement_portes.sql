@@ -4,7 +4,8 @@
 --   * ajouter_eleve_groupe  : capacite `classes.placer` ; ses controles propres sont remplaces par ge_placement_refus
 --                             (elle gagne la photo, la mixite, le type, l'horaire) ;
 --   * retirer_eleve_groupe  : capacite `classes.placer` ;
---   * transferer_eleve      : capacite `classes.transferer` ; fratrie, genre, photo ; verrou du foyer avant les classes ;
+--   * transferer_eleve      : capacite `classes.transferer` ; fratrie, genre, photo, classe cible fermee par D3 ou D4 ;
+--                             verrou du foyer avant les classes ;
 --   * fusionner_classes     : capacite `classes.gerer` ; fratrie et genre de tous les eleves deplaces ; verrous des
 --                             foyers (identifiants croissants) avant les classes.
 --
@@ -153,13 +154,24 @@ DO $retirer$
 DECLARE
   v_def text := pg_catalog.pg_get_functiondef('public.retirer_eleve_groupe(uuid,uuid,text)'::regprocedure);
 BEGIN
-  EXECUTE pg_temp.remplacer(v_def,
+  v_def := pg_temp.remplacer(v_def,
     $a$if not coalesce(public.app_role() = 'admin' and public.app_account_valid(), false) then$a$,
     $b$if not coalesce(private.a_capacite('classes.placer'), false) then$b$, 1, 'retirer:garde');
+  -- Verrous foyer, eleve, classe (meme ordre que placer_eleve et ajouter_eleve_groupe), apres le motif, avant l'ecriture.
+  v_def := pg_temp.remplacer(v_def,
+    E'  update public.groupe_membres\n  set left_at = now(), left_by = auth.uid(), left_reason = p_motif',
+    E'  if p_student_profile_id is not null and p_groupe_id is not null then\n' ||
+    E'    perform private.ge_verrouiller(''foyer'', coalesce(private.ge_foyer_de(p_student_profile_id), p_student_profile_id));\n' ||
+    E'    perform private.ge_verrouiller(''eleve'', p_student_profile_id);\n' ||
+    E'    perform private.ge_verrouiller(''classe'', p_groupe_id);\n' ||
+    E'  end if;\n\n' ||
+    E'  update public.groupe_membres\n  set left_at = now(), left_by = auth.uid(), left_reason = p_motif',
+    1, 'retirer:verrous');
+  EXECUTE v_def;
 END
 $retirer$;
 COMMENT ON FUNCTION public.retirer_eleve_groupe(uuid, uuid, text) IS
-  'V1-S-PLACEMENT: guard_type=CAPACITE:classes.placer; date=2026-11-29.';
+  'V1-S-PLACEMENT: guard_type=CAPACITE:classes.placer; verrous foyer, eleve, classe ; date=2026-11-29.';
 
 -- 3. transferer_eleve
 DO $transferer$
@@ -182,7 +194,7 @@ BEGIN
     E'  PERFORM app_private.deplacer_membre_classe(p_eleve_id, p_source_id, p_cible_id,',
     E'  -- V1-S-PLACEMENT : fratrie, genre et photo (le reste est deja controle ici : classe pleine, R5, cible).\n' ||
     E'  SELECT r INTO v_motif_refus FROM pg_catalog.unnest(private.ge_placement_refus(p_eleve_id, p_cible_id)) WITH ORDINALITY AS u(r, n)\n' ||
-    E'   WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''photo_manquante'') ORDER BY n LIMIT 1;\n' ||
+    E'   WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''genre_classe_a_regler'', ''mixite_enfants_fermee'', ''photo_manquante'') ORDER BY n LIMIT 1;\n' ||
     E'  IF v_motif_refus IS NOT NULL THEN\n' ||
     E'    RETURN pg_catalog.jsonb_build_object(''statut'', ''refuse'', ''raison'', ''autre'', ''motif'', v_motif_refus);\n' ||
     E'  END IF;\n\n' ||
@@ -222,7 +234,7 @@ BEGIN
     E'  v_motif_refus := NULL;\n' ||
     E'  FOREACH v_eleve IN ARRAY v_membres LOOP\n' ||
     E'    SELECT r INTO v_motif_refus FROM pg_catalog.unnest(private.ge_placement_refus(v_eleve, p_cible_id)) WITH ORDINALITY AS u(r, n)\n' ||
-    E'     WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'') ORDER BY n LIMIT 1;\n' ||
+    E'     WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''genre_classe_a_regler'', ''mixite_enfants_fermee'') ORDER BY n LIMIT 1;\n' ||
     E'    EXIT WHEN v_motif_refus IS NOT NULL;\n' ||
     E'  END LOOP;\n' ||
     E'  IF v_motif_refus IS NULL THEN\n' ||

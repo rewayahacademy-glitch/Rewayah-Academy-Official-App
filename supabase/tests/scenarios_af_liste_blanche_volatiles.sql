@@ -132,6 +132,7 @@ declare
     'placer_eleve(uuid,uuid,text,uuid)',
     'placer_plusieurs(jsonb,text,uuid)',
     'regler_mixite_enfants(boolean,text,uuid)',
+    'regler_photo_enfant_obligatoire(boolean,text,uuid)',
     'retirer_de_classe(uuid,uuid,text,uuid)',
     'ajouter_eleve_groupe(uuid,uuid,text)',
     'ajouter_niveau_programme(uuid,text,text,text,integer,text)',
