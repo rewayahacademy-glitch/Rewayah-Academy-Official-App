@@ -318,10 +318,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
       "pr": 740,
-      "preuve": "Page Équipe + page collaborateur (42 capacités, 9 rubriques, motif), routage C8 ; 15 tests widgets, 1366 tests existants verts ; captures GE-E-EQUIPE. Reprise : formes JSON réelles depuis #732/#730, page Contacts masqués, mes_dossiers, conflits, verifier_revue. Aucune migration (dépend de V1-S-EQUIPE). | Reprise faite (1391bfd2ec) : formes JSON réelles de #732/#730, page Contacts masqués, Mes dossiers, conflits, verifier_revue 0 ; 41 tests + suites i18n/garde/router verts. Dépend de #732 et #730 (non installés). Reste : lire_collaborateur.dossiers sans nom de famille (à voir avec V1-S-EQUIPE) ; lire_fil_litige sans écran ; domaine Équipe après #738."
+      "preuve": "Fusionnée eef6ed38fb (CI verte, 6 lots). Ancienne page Équipe supprimée, /admin/personnes/equipe redirige vers /admin/equipe, missions de recrutement déplacées (tests reportés : section_missions_test, 11 cas). Aucune migration. Reste : preuve du directeur en production."
     },
     {
       "id": "V1-MENAGE",
