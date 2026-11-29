@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T15:35Z",
+  "mis_a_jour": "2026-11-29T16:20Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -715,10 +715,10 @@
       "zone": "serveur+ecran",
       "modele": "opus",
       "depend_de": [],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-famille-gestes",
       "pr": 754,
-      "preuve": "Demande du directeur 29/11 (titulaire tutrice seulement). Causes prouvées en lecture seule : profil d'élève créé à l'inscription par « Je suivrai aussi des cours » ; K2 accepte le cas ; gestes seulement dans le dossier ; carte « Adulte qui apprend » sans nom ; « Rétablir » proposé nulle part. Migration prévue 20261210198000. Ajout 14 h 30 UTC (directeur : trois familles réelles) : une adulte en double avec un profil enfant à son nom, facturée deux fois en novembre (65 $ + 50,60 $, rien de financé) ; un enfant en double sans historique ; « Supprimer ce compte » n'annule aucune facture."
+      "preuve": "Demande du directeur 29/11 (titulaire tutrice seulement). Causes prouvées en lecture seule : profil d'élève créé à l'inscription par « Je suivrai aussi des cours » ; K2 accepte le cas ; gestes seulement dans le dossier ; carte « Adulte qui apprend » sans nom ; « Rétablir » proposé nulle part. Migration prévue 20261210198000. Ajout 14 h 30 UTC (directeur : trois familles réelles) : une adulte en double avec un profil enfant à son nom, facturée deux fois en novembre (65 $ + 50,60 $, rien de financé) ; un enfant en double sans historique ; « Supprimer ce compte » n'annule aucune facture. Relecture indépendante (opus) : 2 bloquants (rôle du double non contrôlé ; paiement Stripe en cours) et 6 mineurs, corrigés ; revérifiée par exécution, rien de bloquant. Fusionnée cadd0ab826 (CI verte). Installée par le pilote : ge_famille_gestes 20261129161102 puis ge_profil_double 20261129161337 ; 17 empreintes md5(prosrc) identiques à celles de l'agent et du relecteur ; anon sans EXECUTE ; profils 739/730, élèves actifs 25, factures 11 (0 annulée), corrections 7, app_config 150 inchangés ; gestes 59 → 62. Reste : preuve du directeur sur les 4 familles ; suivi V1-DOUBLE-VERROUS (ordre des verrous, rangARevoir de toute la famille)."
     },
     {
       "id": "V1-INSCRIPTION-APPREND-AUSSI",
@@ -732,6 +732,21 @@
       "branche": "claude/student-management-redesign-c8uhaq-inscription-aussi",
       "pr": null,
       "preuve": "Cause de la demande du 29/11 : lien ambigu pour un parent, à côté de « Ajouter un autre élève »."
+    },
+    {
+      "id": "V1-DOUBLE-VERROUS",
+      "vague": 1,
+      "lot": "DOUBLE-VERROUS",
+      "titre": "Profil en double : verrous des commandes et de la facturation pris avant ceux du foyer (interblocage reproduit par la relecture) ; rangARevoir comparé à toute la famille",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [
+        "V1-FAMILLE-GESTES"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-double-verrous",
+      "pr": null,
+      "preuve": "Relecture du 29/11 : interblocage avec le webhook Stripe et avec fac_emettre_facture (transaction victime annulée, aucune donnée faussée). Migration prévue 20261210198200."
     }
   ]
 }
