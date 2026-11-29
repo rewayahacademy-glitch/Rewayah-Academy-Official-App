@@ -1,0 +1,607 @@
+// GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (decision du directeur du
+// 28/11/2026, etude §7 et §9, CONTRAT-V1 §3.2) : « Inscriptions », la seule
+// page des personnes qui ne sont pas encore dans l'effectif officiel. Une
+// liste pleine page, une file a la fois (a decider, a completer, acceptees,
+// refusees, retirees, interrompues, toutes), la demande s'ouvre en page
+// (`dossier_inscription_page.dart`). La liste est la page : une seule barre de
+// defilement, la tete defile avec elle (DECISION-DEFILEMENT-2026-11-01).
+//
+// Le serveur decide de tout (`lister_arrivees`, curseur par cle) ; l'ecran lit
+// le port des arrivees (`PortArrivees`) et ne lit jamais un role : chaque geste
+// se montre selon une capacite (`CapacitesDirection`).
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/admission/port_admissions_direction.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
+import '../../core/gestion_eleves/port_arrivees.dart';
+import '../../core/gestion_eleves/port_compteurs.dart';
+import '../../core/i18n/strings.g.dart';
+import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/theme/app_metriques.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/barre_selection.dart';
+import '../../core/widgets/bloc_asynchrone.dart';
+import '../../core/widgets/champ_recherche.dart';
+import '../../core/widgets/controle_segmente.dart' show Segment;
+import '../../core/widgets/data_collection.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/local_feedback.dart';
+import '../../core/widgets/menu_filtre.dart';
+import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pied_de_liste.dart';
+import '../../core/widgets/puce_filtre_actif.dart';
+import '../../core/widgets/rangee_filtres.dart';
+import '../../core/widgets/selecteur_section.dart';
+import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
+import 'etat_inscriptions.dart';
+import 'libelles_inscriptions.dart';
+import 'panneaux_groupes.dart';
+
+enum _Mode { liste, placer, ecrire }
+
+/// « Inscriptions » : les demandes des familles et des eleves adultes.
+class InscriptionsPage extends ConsumerStatefulWidget {
+  /// Cree la page, ouverte sur [vue] et sur la recherche [recherche].
+  const InscriptionsPage({
+    super.key,
+    this.vue = VueArrivees.aDecider,
+    this.recherche = '',
+    this.type,
+  });
+
+  /// La file ouverte (`?vue=`).
+  final VueArrivees vue;
+
+  /// Ce qui est cherche d'avance (`?q=`).
+  final String recherche;
+
+  /// Un type d'avance (`?type=famille|eleve_adulte`).
+  final PopulationAdmission? type;
+
+  /// La cle de la ligne d'une demande, pour les tests.
+  static ValueKey<String> cleLigne(String reference) =>
+      ValueKey<String>('inscription-$reference');
+
+  /// La cle du champ de recherche, pour les tests.
+  static const ValueKey<String> cleRecherche = ValueKey<String>(
+    'inscriptions-recherche',
+  );
+
+  @override
+  ConsumerState<InscriptionsPage> createState() => _InscriptionsPageState();
+}
+
+class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
+  late VueArrivees _vue = widget.vue;
+  late final TextEditingController _recherche = TextEditingController(
+    text: widget.recherche,
+  );
+  late String _rechercheAppliquee = widget.recherche.trim();
+  late FiltreArrivees _filtre = FiltreArrivees(type: widget.type);
+  bool _filtresOuverts = false;
+  _Mode _mode = _Mode.liste;
+  String? _retour;
+
+  /// Les curseurs des pages deja lues : `_curseurs[i]` ouvre la page `i`.
+  List<String?> _curseurs = <String?>[null];
+  int _page = 0;
+  Timer? _delaiRecherche;
+
+  /// La selection : la demande par son identifiant.
+  final Map<String, LigneArrivee> _choisies = <String, LigneArrivee>{};
+
+  @override
+  void didUpdateWidget(InscriptionsPage ancien) {
+    super.didUpdateWidget(ancien);
+    // Un lien de la barre laterale change la file sans reconstruire la page.
+    if (ancien.vue != widget.vue) _changerVue(widget.vue, depuisAdresse: true);
+  }
+
+  @override
+  void dispose() {
+    _delaiRecherche?.cancel();
+    _recherche.dispose();
+    super.dispose();
+  }
+
+  CleArrivees get _cle => (
+    vue: _vue,
+    recherche: _rechercheAppliquee,
+    filtre: _filtre,
+    curseur: _curseurs[_page],
+    taille: taillePageInscriptions,
+  );
+
+  /// Un filtre, une recherche ou une file qui change retire la selection, et
+  /// le dit (DECISION-LISTES §3.6) ; un changement de page la garde.
+  void _repartir({String? message}) {
+    _curseurs = <String?>[null];
+    _page = 0;
+    if (_choisies.isNotEmpty) {
+      _choisies.clear();
+      _retour = t.ge.inscriptions.selection.retiree;
+    } else if (message != null) {
+      _retour = message;
+    }
+  }
+
+  void _changerVue(VueArrivees v, {bool depuisAdresse = false}) {
+    if (v == _vue) return;
+    setState(() {
+      _vue = v;
+      _repartir();
+    });
+    if (!depuisAdresse) {
+      // L'adresse suit la file : un lien la rouvre, le retour y revient.
+      GoRouter.of(context)
+          .replace<void>(RoutesGestionEleves.inscriptionsVue(v.code));
+    }
+  }
+
+  void _chercher(String texte) {
+    _delaiRecherche?.cancel();
+    _delaiRecherche = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      final String q = texte.trim();
+      if (q == _rechercheAppliquee) return;
+      setState(() {
+        _rechercheAppliquee = q;
+        _repartir();
+      });
+    });
+  }
+
+  void _appliquer(FiltreArrivees f) => setState(() {
+    _filtre = f;
+    _repartir();
+  });
+
+  void _toutEffacer() {
+    _recherche.clear();
+    setState(() {
+      _rechercheAppliquee = '';
+      _filtre = const FiltreArrivees();
+      _repartir();
+    });
+  }
+
+  void _ouvrir(LigneArrivee l) {
+    unawaited(
+      GoRouter.of(context).push(
+        RoutesGestionEleves.inscriptionPour(
+          l.reference,
+          vue: _vue.code,
+          recherche: _rechercheAppliquee,
+        ),
+      ),
+    );
+  }
+
+  void _relire() => ref.invalidate(pageArriveesProvider);
+
+  void _apresGeste(String message) {
+    setState(() {
+      _mode = _Mode.liste;
+      _choisies.clear();
+      _retour = message;
+    });
+    relireInscriptions(ref);
+  }
+
+  int get _retenus =>
+      (_filtre.type != null ? 1 : 0) + (_filtre.mesDossiers ? 1 : 0);
+
+  @override
+  Widget build(BuildContext context) {
+    final CapacitesDirection cap =
+        ref.watch(capacitesDirectionProvider).value ??
+        const CapacitesDirection.aucune();
+    if (_mode != _Mode.liste) {
+      return _pageGroupe(cap);
+    }
+    final AsyncValue<PageCurseur<LigneArrivee>> lecture = ref.watch(
+      pageArriveesProvider(_cle),
+    );
+    return PageShell(
+      titre: t.ge.inscriptions.titre,
+      // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui la prend ;
+      // pleine largeur au bureau, sans retour (la barre laterale navigue),
+      // filtres derriere une icone.
+      teteAvecLaListe: true,
+      listeBureau: true,
+      actionsEntete: <Widget>[
+        if (DataCollection.enTableau(context))
+          RangeeFiltres.bascule(
+            key: const ValueKey<String>('inscriptions-bascule-filtres'),
+            ouverts: _filtresOuverts,
+            retenus: _retenus,
+            onBasculer: () =>
+                setState(() => _filtresOuverts = !_filtresOuverts),
+          ),
+      ],
+      // `DataCollection` porte son propre defilement.
+      defilante: false,
+      child: ColonneCorps(
+        children: <Widget>[
+          Expanded(
+            child: BlocAsynchrone<PageCurseur<LigneArrivee>>(
+              valeur: lecture,
+              squelette: LayoutBuilder(
+                builder: (BuildContext _, BoxConstraints contraintes) {
+                  final double pas =
+                      AppMetriques.of(context).cibleTactile + AppSpacing.sm;
+                  final int n = contraintes.hasBoundedHeight
+                      ? (contraintes.maxHeight / pas).floor().clamp(2, 10)
+                      : 6;
+                  return Skeleton.tableDense(lignes: n);
+                },
+              ),
+              titreEchec: t.ge.inscriptions.erreurLecture,
+              onReessayer: _relire,
+              construire: (PageCurseur<LigneArrivee> page) => _corps(page, cap),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ----- la liste -----
+
+  Widget _commandes(PageCurseur<LigneArrivee> page, CapacitesDirection cap) {
+    final bool bureau = DataCollection.enTableau(context);
+    final CompteursGestion? compteurs = ref
+        .watch(compteursGestionProvider)
+        .value;
+    int? nombre(VueArrivees v) => switch (v) {
+      VueArrivees.aDecider => compteurs?.aDecider,
+      VueArrivees.aCompleter => compteurs?.aCompleter,
+      VueArrivees.interrompues => compteurs?.interrompues,
+      _ => null,
+    };
+    final Widget vues = SelecteurSection<VueArrivees>(
+      key: const ValueKey<String>('inscriptions-vues'),
+      libelle: t.ge.inscriptions.vuesLibelle,
+      valeur: _vue,
+      onChange: _changerVue,
+      sections: <Segment<VueArrivees>>[
+        for (final VueArrivees v in VueArrivees.values)
+          Segment<VueArrivees>(
+            valeur: v,
+            libelle: nombre(v) == null
+                ? libelleVue(v)
+                : t.ge.inscriptions.vueNombre(
+                    vue: libelleVue(v),
+                    n: '${nombre(v)}',
+                  ),
+          ),
+      ],
+    );
+    final Widget recherche = ChampRecherche(
+      cleChamp: InscriptionsPage.cleRecherche,
+      cleEffacer: const ValueKey<String>('inscriptions-recherche-effacer'),
+      controleur: _recherche,
+      libelle: t.ge.inscriptions.rechercher,
+      aide: t.ge.inscriptions.rechercheAide,
+      onChange: _chercher,
+      onValider: (String v) {
+        _delaiRecherche?.cancel();
+        setState(() {
+          _rechercheAppliquee = v.trim();
+          _repartir();
+        });
+      },
+    );
+    final Widget filtres = RangeeFiltres(
+      replier: false,
+      enPanneau: bureau,
+      filtres: <Widget>[
+        MenuFiltre<PopulationAdmission>(
+          key: const ValueKey<String>('inscriptions-filtre-type'),
+          libelle: t.ge.inscriptions.filtres.type,
+          valeur: _filtre.type,
+          onChoix: (PopulationAdmission? p) =>
+              _appliquer(_filtre.avec(type: p, sansType: p == null)),
+          entrees: <EntreeFiltre<PopulationAdmission>>[
+            EntreeFiltre<PopulationAdmission>(
+              valeur: null,
+              libelle: t.ge.inscriptions.filtres.typeTous,
+            ),
+            EntreeFiltre<PopulationAdmission>(
+              valeur: PopulationAdmission.famille,
+              libelle: t.ge.inscriptions.filtres.typeFamille,
+            ),
+            EntreeFiltre<PopulationAdmission>(
+              valeur: PopulationAdmission.eleveAdulte,
+              libelle: t.ge.inscriptions.filtres.typeAdulte,
+            ),
+          ],
+        ),
+        FilterPill(
+          key: const ValueKey<String>('inscriptions-filtre-mes-dossiers'),
+          libelle: t.ge.inscriptions.filtres.mesDossiers,
+          retenue: _filtre.mesDossiers,
+          onPress: () =>
+              _appliquer(_filtre.avec(mesDossiers: !_filtre.mesDossiers)),
+        ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        LocalFeedback(message: _retour),
+        vues,
+        if (bureau) ...<Widget>[
+          if (_filtresOuverts) ...<Widget>[
+            Ecart.vMd,
+            SizedBox(width: 480, child: recherche),
+            Ecart.vMd,
+            filtres,
+          ],
+        ] else ...<Widget>[Ecart.vMd, recherche, Ecart.vSm, filtres],
+        FiltresActifs(
+          filtres: <FiltreActif>[
+            if (_filtre.type != null)
+              FiltreActif(
+                libelle: libelleTypeDemande(_filtre.type!),
+                onRetirer: () => _appliquer(_filtre.avec(sansType: true)),
+              ),
+            if (_filtre.mesDossiers)
+              FiltreActif(
+                libelle: t.ge.inscriptions.filtres.mesDossiers,
+                onRetirer: () => _appliquer(_filtre.avec(mesDossiers: false)),
+              ),
+            if (_rechercheAppliquee.isNotEmpty)
+              FiltreActif(
+                libelle: t.admin.comptes.filtreActifRecherche(
+                  texte: _rechercheAppliquee,
+                ),
+                onRetirer: () {
+                  _recherche.clear();
+                  setState(() {
+                    _rechercheAppliquee = '';
+                    _repartir();
+                  });
+                },
+              ),
+          ],
+          onToutEffacer: _toutEffacer,
+        ),
+        if (_choisies.isNotEmpty) ...<Widget>[Ecart.vSm, _barreSelection(cap)],
+        Ecart.vSm,
+      ],
+    );
+  }
+
+  /// Les eleves sans classe des demandes retenues : ce que « Placer » place.
+  int get _aPlacerRetenus => _choisies.values.fold<int>(
+    0,
+    (int n, LigneArrivee l) => n + l.aPlacer.length,
+  );
+
+  Widget _barreSelection(CapacitesDirection cap) {
+    final int aPlacer = _aPlacerRetenus;
+    return BarreSelection.compacte(
+      titre: t.ge.inscriptions.selection.titre(n: '${_choisies.length}'),
+      libelleRelacher: t.ge.inscriptions.selection.relacher,
+      onRelacher: () => setState(_choisies.clear),
+      operations: <Widget>[
+        // Une operation que la selection ne permet pas n'est pas rendue.
+        if (aPlacer > 0 && cap.a(CapaciteDirection.classesPlacer))
+          ActionPrincipale(
+            key: const ValueKey<String>('inscriptions-selection-placer'),
+            libelle: t.ge.inscriptions.selection.placer(n: '$aPlacer'),
+            niveau: NiveauAction.secondaire,
+            compacte: true,
+            pleineLargeur: false,
+            onPress: () => setState(() => _mode = _Mode.placer),
+          ),
+        if (cap.a(CapaciteDirection.inscriptionsContacter))
+          ActionPrincipale(
+            key: const ValueKey<String>('inscriptions-selection-ecrire'),
+            libelle: t.ge.inscriptions.selection.ecrire,
+            niveau: NiveauAction.secondaire,
+            compacte: true,
+            pleineLargeur: false,
+            onPress: () => setState(() => _mode = _Mode.ecrire),
+          ),
+      ],
+    );
+  }
+
+  Widget _corps(PageCurseur<LigneArrivee> page, CapacitesDirection cap) {
+    final Widget commandes = _commandes(page, cap);
+    if (page.lignes.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          commandes,
+          EmptyState(
+            key: ValueKey<String>('inscriptions-vide-${_vue.code}'),
+            message: _rechercheAppliquee.isNotEmpty || !_filtre.vide
+                ? t.ge.inscriptions.videRecherche
+                : _phraseVide(_vue),
+            invitation: t.ge.inscriptions.videDetail,
+            registre: RegistreVide.bonneNouvelle,
+          ),
+        ],
+      );
+    }
+    final bool selectionnable =
+        cap.a(CapaciteDirection.inscriptionsContacter) ||
+        cap.a(CapaciteDirection.classesPlacer);
+    final int debut = _page * taillePageInscriptions + 1;
+    final int fin = debut + page.lignes.length - 1;
+    return DataCollection<LigneArrivee>(
+      key: ValueKey<String>('inscriptions-table-${_vue.code}-$_page'),
+      prendTeteDePage: true,
+      tete: commandes,
+      densiteTelephone: true,
+      lignesCartes: true,
+      lignes: page.lignes,
+      cle: (LigneArrivee l) => InscriptionsPage.cleLigne(l.reference),
+      colonnes: _colonnes(),
+      onSelectionner: _ouvrir,
+      // Une case seulement s'il existe une operation groupee reelle : placer
+      // plusieurs, ou ecrire (DECISION-LISTES §3.6).
+      selection: selectionnable
+          ? SelectionCollection<LigneArrivee>(
+              estCochee: (LigneArrivee l) => _choisies.containsKey(l.id),
+              onBasculer: (LigneArrivee l) => setState(() {
+                _retour = null;
+                if (_choisies.remove(l.id) == null) _choisies[l.id] = l;
+              }),
+              onBasculerPage: (bool cocher) => setState(() {
+                _retour = null;
+                for (final LigneArrivee l in page.lignes) {
+                  if (cocher) {
+                    _choisies[l.id] = l;
+                  } else {
+                    _choisies.remove(l.id);
+                  }
+                }
+              }),
+              libelleLigne: (LigneArrivee l) =>
+                  t.ge.inscriptions.selection.cocher(nom: l.nom),
+            )
+          : null,
+      piedCollant: PiedDeListe(
+        debut: debut,
+        fin: fin,
+        total: page.total,
+        onPrecedent: _page > 0 ? () => setState(() => _page--) : null,
+        onSuivant: page.suivant == null
+            ? null
+            : () => setState(() {
+                if (_curseurs.length <= _page + 1) {
+                  _curseurs = <String?>[
+                    ..._curseurs.take(_page + 1),
+                    page.suivant,
+                  ];
+                }
+                _page++;
+              }),
+        mention: t.ge.inscriptions.taillePage(n: '$taillePageInscriptions'),
+      ),
+    );
+  }
+
+  String _phraseVide(VueArrivees v) {
+    final vide = t.ge.inscriptions.vide;
+    return switch (v) {
+      VueArrivees.aDecider => vide.aDecider,
+      VueArrivees.aCompleter => vide.aCompleter,
+      VueArrivees.acceptees => vide.acceptees,
+      VueArrivees.refusees => vide.refusees,
+      VueArrivees.retirees => vide.retirees,
+      VueArrivees.interrompues => vide.interrompues,
+      VueArrivees.toutes => vide.toutes,
+    };
+  }
+
+  List<ColonneDonnees<LigneArrivee>> _colonnes() {
+    final bool bureau = DataCollection.enTableau(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final c = t.ge.inscriptions.colonnes;
+    return <ColonneDonnees<LigneArrivee>>[
+      ColonneDonnees<LigneArrivee>(
+        titre: c.nom,
+        role: RoleColonne.identifiante,
+        flex: bureau ? 3 : 2,
+        texte: (LigneArrivee l) => l.nom,
+        // Au bureau : le nom, et dessous ce que la famille demande.
+        rendu: bureau
+            ? (BuildContext _, LigneArrivee l) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(l.nom, style: textes.titleSmall),
+                  if (l.apprenants.isNotEmpty)
+                    Text(
+                      apprenantsEnUneLigne(l),
+                      style: textes.bodySmall,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              )
+            : null,
+      ),
+      ColonneDonnees<LigneArrivee>(
+        titre: c.reference,
+        tabulaire: true,
+        texte: (LigneArrivee l) => l.reference,
+      ),
+      ColonneDonnees<LigneArrivee>(
+        titre: c.type,
+        ligneDense: false,
+        texte: (LigneArrivee l) => libelleTypeDemande(l.type),
+      ),
+      if (!bureau)
+        ColonneDonnees<LigneArrivee>(
+          titre: c.apprenants,
+          ligneDense: false,
+          texte: apprenantsEnUneLigne,
+        ),
+      ColonneDonnees<LigneArrivee>(
+        titre: c.recueLe,
+        ligneDense: false,
+        tabulaire: true,
+        texte: (LigneArrivee l) => dateEnMots(l.recueLe),
+      ),
+      ColonneDonnees<LigneArrivee>(
+        titre: c.etat,
+        texte: (LigneArrivee l) {
+          final int n = l.aPlacer.length;
+          return n > 0
+              ? '${libelleEtatLigne(l)} · ${t.ge.inscriptions.aPlacer(n: '$n')}'
+              : libelleEtatLigne(l);
+        },
+        rendu: (BuildContext _, LigneArrivee l) => Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: StatusPill(
+            libelle: l.aPlacer.isEmpty
+                ? libelleEtatLigne(l)
+                : '${libelleEtatLigne(l)} · ${t.ge.inscriptions.aPlacer(n: '${l.aPlacer.length}')}',
+            ton: tonEtatLigne(l),
+          ),
+        ),
+      ),
+      if (bureau)
+        ColonneDonnees<LigneArrivee>(
+          titre: c.responsable,
+          texte: (LigneArrivee l) => l.responsable ?? '',
+        ),
+    ];
+  }
+
+  // ----- les operations groupees : une page, jamais une feuille -----
+
+  Widget _pageGroupe(CapacitesDirection cap) {
+    final List<LigneArrivee> lignes = _choisies.values.toList();
+    return PageShell(
+      titre: _mode == _Mode.placer
+          ? t.ge.placement.titreGroupe(n: '$_aPlacerRetenus')
+          : t.ge.inscriptions.ecrire.groupe(n: '${lignes.length}'),
+      onRetour: () => setState(() => _mode = _Mode.liste),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
+          child: _mode == _Mode.placer
+              ? PanneauPlacerGroupe(demandes: lignes, onFait: _apresGeste)
+              : PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
+        ),
+      ),
+    );
+  }
+}

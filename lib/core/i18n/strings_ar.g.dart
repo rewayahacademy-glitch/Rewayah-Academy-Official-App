@@ -133,6 +133,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$reprisesAdmin$ar reprisesAdmin = _Traductions$reprisesAdmin$ar._(_root);
 	@override late final _Traductions$onboarding$ar onboarding = _Traductions$onboarding$ar._(_root);
 	@override late final _Traductions$whatsapp$ar whatsapp = _Traductions$whatsapp$ar._(_root);
+	@override late final _Traductions$ge$ar ge = _Traductions$ge$ar._(_root);
 }
 
 // Path: notifications
@@ -2688,6 +2689,20 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String get ouvrir => 'فتح واتساب';
 	@override String get illisible => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.';
 	@override String get absent => 'لم يُذكر رقم واتساب.';
+}
+
+// Path: ge
+class _Traductions$ge$ar extends Traductions$ge$fr {
+	_Traductions$ge$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$codes$ar codes = _Traductions$ge$codes$ar._(_root);
+	@override late final _Traductions$ge$barre$ar barre = _Traductions$ge$barre$ar._(_root);
+	@override late final _Traductions$ge$inscriptions$ar inscriptions = _Traductions$ge$inscriptions$ar._(_root);
+	@override late final _Traductions$ge$placement$ar placement = _Traductions$ge$placement$ar._(_root);
+	@override late final _Traductions$ge$moteurs$ar moteurs = _Traductions$ge$moteurs$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -5649,6 +5664,10 @@ class _Traductions$nav$admin$ar extends Traductions$nav$admin$fr {
 	@override String get accueil => 'الرئيسية';
 	@override String get operations => 'العمليات';
 	@override String get personnes => 'الأشخاص';
+	@override String get inscriptions => 'التسجيلات';
+	@override String get elevesFamilles => 'الطلاب والعائلات';
+	@override String get classes => 'الصفوف';
+	@override String get equipe => 'الفريق';
 	@override String get pedagogie => 'التعليم';
 	@override String get finance => 'المالية';
 	@override String get configuration => 'الإعدادات العامة';
@@ -14594,6 +14613,158 @@ class _Traductions$onboarding$fin$ar extends Traductions$onboarding$fin$fr {
 	@override String get trois => '3. لا يبقى إلا أيامك وأوقاتك. كل ما عدا ذلك مسجّل.';
 	@override String get fratrie => 'لكل طفل فصله الخاص ومعلّمه الخاص: إن غاب معلّم، يكمل الآخرون، ويكفي جهاز لوحي واحد بالتناوب.';
 	@override String get suivre => 'تابع طلبي';
+}
+
+// Path: ge.codes
+class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
+	_Traductions$ge$codes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get fait => 'تم.';
+	@override String get deja_fait => 'تم ذلك سابقًا ولم يتغيّر شيء.';
+	@override String get deja_decide => 'قرّر شخص آخر من قبل: [par]، في [le].';
+	@override String get motif_requis => 'السبب مطلوب، من 3 إلى 500 حرف.';
+	@override String get cle_deja_utilisee => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.';
+	@override String get introuvable => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.';
+	@override String get etat_incompatible => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.';
+	@override String get parametre_invalide => 'هناك قيمة غير مقبولة. راجع ما أدخلته.';
+	@override String get fait_partiel => 'تم قبول الطلب. تم وضع [places] وتعذّر وضع [refuses]. الباقون ينتظرون صفًا.';
+	@override String get aucun_place => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.';
+	@override String get eleve_non_officiel => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.';
+	@override String get classe_fermee => 'هذا الصف مغلق.';
+	@override String get classe_pleine => 'هذا الصف ممتلئ.';
+	@override String get deja_en_classe => 'هذا الطالب في صف بالفعل.';
+	@override String get type_incompatible => 'هذا الصف ليس لهذه الفئة (طفل أو بالغ).';
+	@override String get genre_incompatible => 'نوع هذا الصف لا يطابق نوع الطالب.';
+	@override String get fratrie_meme_classe => 'لا يوضع طفلان من العائلة نفسها في الصف نفسه.';
+	@override String get photo_manquante => 'صورة الطفل ناقصة: على العائلة رفعها قبل الوضع في صف.';
+	@override String get horaire_impossible => 'يتزامن هذا الصف مع حصة مقرّرة لهذا الطالب.';
+	@override String get fiche_non_creee => 'تعذّر إنشاء ملف الطالب: أعد المحاولة من ملفه.';
+	@override String get pas_dans_cette_classe => 'هذا الطالب ليس في هذا الصف.';
+	@override String get deja_parti => 'هذا الطالب غادر بالفعل.';
+	@override String get capacite_manquante => 'ليست لديك صلاحية هذا الإجراء. اطلبه من الإدارة.';
+	@override String get age_hors_bornes => 'العمر المذكور غير ممكن.';
+	@override String get autre_titulaire => 'هذا الشخص مسؤول عن عائلة أخرى بالفعل.';
+	@override String get classe_incompatible => 'الصف لا يناسب هذا الطالب.';
+	@override String get doublon_probable => 'يوجد شخص مشابه جدًا بالفعل.';
+	@override String get foyer_sans_titulaire => 'ليس لهذه العائلة مسؤول.';
+	@override String get pas_adulte => 'هذا الشخص ليس بالغًا.';
+	@override String get pas_eleve => 'هذا الشخص ليس طالبًا.';
+	@override String get pas_enfant => 'هذا الشخص ليس طفلًا.';
+	@override String get rien_a_changer => 'لا شيء يحتاج إلى تغيير.';
+	@override String get tuteur_requis => 'يلزم ولي أمر لهذه العائلة.';
+	@override String get capacite_inconnue => 'هذه الصلاحية غير موجودة.';
+	@override String get capacite_indisponible => 'هذه الصلاحية غير متاحة بعد.';
+	@override String get capacite_non_delegable => 'لا يمكن تفويض هذه الصلاحية.';
+	@override String get courriel_invalide => 'عنوان البريد الإلكتروني غير صالح.';
+	@override String get deja_invite => 'هذا الشخص مدعو بالفعل.';
+	@override String get pas_collaborateur => 'هذا الشخص ليس من المتعاونين.';
+	@override String get responsable_invalide => 'لا يمكن لهذا الشخص أن يكون مسؤولًا عن ملف.';
+	@override String get double_verification_requise => 'يتطلب هذا الإجراء التحقق بخطوتين لحسابك.';
+	@override String get compte_existant => 'يوجد حساب لهذا العنوان بالفعل.';
+	@override String get autre => 'رفض الخادم هذا الإجراء. أعد فتح الصفحة لترى الحالة.';
+}
+
+// Path: ge.barre
+class _Traductions$ge$barre$ar extends Traductions$ge$barre$fr {
+	_Traductions$ge$barre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aDecider => 'للبتّ';
+	@override String get aCompleter => 'للاستكمال';
+	@override String get interrompues => 'تسجيلات متوقفة';
+	@override String get refuses => 'المرفوضة';
+	@override String get eleves => 'الطلاب';
+	@override String get familles => 'العائلات';
+	@override String get sansClasse => 'بلا صف';
+	@override String get enPause => 'في إيقاف مؤقت';
+	@override String get partis => 'المغادرون';
+	@override String get seancesReportees => 'حصص مؤجلة';
+	@override String get equipeDirection => 'فريق الإدارة';
+	@override String get contactsMasques => 'جهات اتصال مخفية';
+}
+
+// Path: ge.inscriptions
+class _Traductions$ge$inscriptions$ar extends Traductions$ge$inscriptions$fr {
+	_Traductions$ge$inscriptions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'التسجيلات';
+	@override String get vuesLibelle => 'قوائم التسجيل';
+	@override late final _Traductions$ge$inscriptions$vues$ar vues = _Traductions$ge$inscriptions$vues$ar._(_root);
+	@override String vueNombre({required Object vue, required Object n}) => '${vue} (${n})';
+	@override String get rechercher => 'ابحث عن طلب';
+	@override String get rechercheAide => 'الاسم أو البريد أو الرقم التعريفي أو المرجع';
+	@override late final _Traductions$ge$inscriptions$filtres$ar filtres = _Traductions$ge$inscriptions$filtres$ar._(_root);
+	@override late final _Traductions$ge$inscriptions$colonnes$ar colonnes = _Traductions$ge$inscriptions$colonnes$ar._(_root);
+	@override late final _Traductions$ge$inscriptions$type$ar type = _Traductions$ge$inscriptions$type$ar._(_root);
+	@override late final _Traductions$ge$inscriptions$etats$ar etats = _Traductions$ge$inscriptions$etats$ar._(_root);
+	@override String aPlacer({required Object n}) => '${n} بلا صف';
+	@override late final _Traductions$ge$inscriptions$vide$ar vide = _Traductions$ge$inscriptions$vide$ar._(_root);
+	@override String get videRecherche => 'لا طلب يطابق هذا البحث.';
+	@override String get videDetail => 'تظهر الطلبات الجديدة هنا حال تسجيل أي عائلة.';
+	@override String get erreurLecture => 'تعذّرت قراءة التسجيلات الآن. لم يضع شيء: أعد المحاولة بعد قليل.';
+	@override String taillePage({required Object n}) => '${n} في الصفحة';
+	@override late final _Traductions$ge$inscriptions$selection$ar selection = _Traductions$ge$inscriptions$selection$ar._(_root);
+	@override late final _Traductions$ge$inscriptions$dossier$ar dossier = _Traductions$ge$inscriptions$dossier$ar._(_root);
+	@override late final _Traductions$ge$inscriptions$gestes$ar gestes = _Traductions$ge$inscriptions$gestes$ar._(_root);
+	@override late final _Traductions$ge$inscriptions$ecrire$ar ecrire = _Traductions$ge$inscriptions$ecrire$ar._(_root);
+	@override String get whatsapp => 'واتساب العائلة';
+}
+
+// Path: ge.placement
+class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
+	_Traductions$ge$placement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object prenom}) => 'وضع ${prenom} في صف';
+	@override String get titreAcceptation => 'قبول ووضع في صف';
+	@override String titreGroupe({required Object n}) => 'وضع ${n} طلاب في صفوف';
+	@override String get contexte => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.';
+	@override String get contexteGroupe => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.';
+	@override String get pasMaintenant => 'بلا صف الآن';
+	@override String get conseillees => 'الصفوف المقترحة';
+	@override String scoreLigne({required Object n}) => 'التقييم ${n} من 100';
+	@override String places({required Object n}) => '${n} أماكن شاغرة';
+	@override String get placeUne => 'مكان شاغر واحد';
+	@override String avec({required Object nom}) => 'مع ${nom}';
+	@override String get sansEnseignant => 'بانتظار معلّم';
+	@override String creneau({required Object jour, required Object heure}) => '${jour} الساعة ${heure}';
+	@override String get bloque => 'الوضع غير ممكن';
+	@override String get conforme => 'الوضع مسموح';
+	@override String get aucuneClasse => 'لا صف مناسبًا حاليًا.';
+	@override String get aucuneClasseDetail => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.';
+	@override String get erreurLecture => 'تعذّرت قراءة الصفوف المقترحة الآن. يمكنك القبول دون وضع في صف.';
+	@override String photoManquante({required Object prenom}) => 'صورة ${prenom} ناقصة: على العائلة رفعها قبل الوضع في صف.';
+	@override String get confirmer => 'قبول ووضع في صف';
+	@override String get confirmerPlacer => 'وضع في صف';
+	@override String resultatOk({required Object classe}) => 'وُضع في ${classe}';
+	@override String resultatRefus({required Object phrase}) => 'لم يوضع: ${phrase}';
+	@override String get resultatAccepte => 'تم قبول الطلب.';
+	@override String get fermer => 'إغلاق';
+	@override String get pour => 'لصالحه';
+	@override String get contre => 'ضده';
+	@override String get bloquePar => 'يمنع';
+	@override String get rienAChoisir => 'اختر صفًا واحدًا على الأقل.';
+}
+
+// Path: ge.moteurs
+class _Traductions$ge$moteurs$ar extends Traductions$ge$moteurs$fr {
+	_Traductions$ge$moteurs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$moteurs$raisonInconnue$ar raisonInconnue = _Traductions$ge$moteurs$raisonInconnue$ar._(_root);
+	@override late final _Traductions$ge$moteurs$raisons$ar raisons = _Traductions$ge$moteurs$raisons$ar._(_root);
 }
 
 // Path: commun.etats.recharge1
@@ -26605,6 +26776,217 @@ class _Traductions$onboarding$recap$sources$ar extends Traductions$onboarding$re
 	@override String get autre => 'غير ذلك';
 }
 
+// Path: ge.inscriptions.vues
+class _Traductions$ge$inscriptions$vues$ar extends Traductions$ge$inscriptions$vues$fr {
+	_Traductions$ge$inscriptions$vues$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aDecider => 'للبتّ';
+	@override String get aCompleter => 'للاستكمال';
+	@override String get acceptees => 'المقبولة';
+	@override String get refusees => 'المرفوضة';
+	@override String get retirees => 'المسحوبة';
+	@override String get interrompues => 'المتوقفة';
+	@override String get toutes => 'الكل';
+}
+
+// Path: ge.inscriptions.filtres
+class _Traductions$ge$inscriptions$filtres$ar extends Traductions$ge$inscriptions$filtres$fr {
+	_Traductions$ge$inscriptions$filtres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get type => 'النوع';
+	@override String get typeTous => 'كل الطلبات';
+	@override String get typeFamille => 'العائلات';
+	@override String get typeAdulte => 'الطلاب البالغون';
+	@override String get mesDossiers => 'ملفاتي';
+}
+
+// Path: ge.inscriptions.colonnes
+class _Traductions$ge$inscriptions$colonnes$ar extends Traductions$ge$inscriptions$colonnes$fr {
+	_Traductions$ge$inscriptions$colonnes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'الاسم';
+	@override String get reference => 'المرجع';
+	@override String get type => 'النوع';
+	@override String get apprenants => 'المتعلمون';
+	@override String get recueLe => 'تاريخ الاستلام';
+	@override String get etat => 'الحالة';
+	@override String get responsable => 'المسؤول';
+}
+
+// Path: ge.inscriptions.type
+class _Traductions$ge$inscriptions$type$ar extends Traductions$ge$inscriptions$type$fr {
+	_Traductions$ge$inscriptions$type$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get famille => 'عائلة';
+	@override String get eleveAdulte => 'طالب بالغ';
+}
+
+// Path: ge.inscriptions.etats
+class _Traductions$ge$inscriptions$etats$ar extends Traductions$ge$inscriptions$etats$fr {
+	_Traductions$ge$inscriptions$etats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aDecider => 'للبتّ';
+	@override String get aCompleter => 'للاستكمال';
+	@override String get acceptee => 'مقبولة';
+	@override String get refusee => 'مرفوضة';
+	@override String get retiree => 'مسحوبة';
+	@override String get interrompue => 'متوقفة';
+}
+
+// Path: ge.inscriptions.vide
+class _Traductions$ge$inscriptions$vide$ar extends Traductions$ge$inscriptions$vide$fr {
+	_Traductions$ge$inscriptions$vide$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aDecider => 'لا طلب للبتّ فيه.';
+	@override String get aCompleter => 'لا طلب ينتظر توضيحات.';
+	@override String get acceptees => 'لا طلب مقبول فيه طالب بلا صف.';
+	@override String get refusees => 'لا طلب مرفوض.';
+	@override String get retirees => 'لا طلب مسحوب.';
+	@override String get interrompues => 'لا تسجيل متوقف.';
+	@override String get toutes => 'لا طلبات حاليًا.';
+}
+
+// Path: ge.inscriptions.selection
+class _Traductions$ge$inscriptions$selection$ar extends Traductions$ge$inscriptions$selection$fr {
+	_Traductions$ge$inscriptions$selection$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object n}) => 'تم اختيار ${n} من الطلبات';
+	@override String get relacher => 'إلغاء كل الاختيار';
+	@override String placer({required Object n}) => 'وضع ${n} طلاب في صفوف';
+	@override String get ecrire => 'كتابة بريد إلكتروني';
+	@override String get retiree => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.';
+	@override String cocher({required Object nom}) => 'اختيار طلب ${nom}';
+	@override String get rien => 'لا طالب في هذا الاختيار ينتظر صفًا.';
+}
+
+// Path: ge.inscriptions.dossier
+class _Traductions$ge$inscriptions$dossier$ar extends Traductions$ge$inscriptions$dossier$fr {
+	_Traductions$ge$inscriptions$dossier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get retour => 'العودة إلى التسجيلات';
+	@override String position({required Object n, required Object total}) => '${n} من ${total}';
+	@override String get precedent => 'الطلب السابق';
+	@override String get suivant => 'الطلب التالي';
+	@override String get introuvable => 'لم يعد هذا الطلب في هذه القائمة.';
+	@override String get introuvableDetail => 'ربما عالجه شخص آخر من الإدارة. عد إلى القائمة.';
+	@override String get reponses => 'ما أجابت به العائلة';
+	@override String get decision => 'القرار';
+	@override String get lectureSeule => 'يمكنك قراءة هذا الطلب دون البتّ فيه.';
+	@override String get responsable => 'المسؤول عن الملف';
+	@override String get aucunResponsable => 'لا مسؤول';
+	@override String decidePar({required Object par, required Object le}) => 'بتّ فيها ${par}، في ${le}';
+	@override String get aPlacer => 'للوضع في صف';
+	@override String eleveLigne({required Object prenom, required Object phase}) => '${prenom}: ${phase}';
+}
+
+// Path: ge.inscriptions.gestes
+class _Traductions$ge$inscriptions$gestes$ar extends Traductions$ge$inscriptions$gestes$fr {
+	_Traductions$ge$inscriptions$gestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get accepter => 'قبول';
+	@override String get accepterEtPlacer => 'قبول ووضع في صف';
+	@override String get placer => 'وضع في صف';
+	@override String get accepterConsequence => 'يُفتح الحساب ويُرسل فورًا بريد «تم قبول طلبكم». يمكن وضع كل طالب في صف الآن أو لاحقًا.';
+	@override String fait({required Object nom}) => 'تم قبول طلب ${nom}؛ البريد في الطريق.';
+	@override String get motifAccepterPlacer => 'قبول ووضع في صف من صفحة التسجيلات';
+	@override String get motifPlacer => 'وضع في صف من صفحة التسجيلات';
+}
+
+// Path: ge.inscriptions.ecrire
+class _Traductions$ge$inscriptions$ecrire$ar extends Traductions$ge$inscriptions$ecrire$fr {
+	_Traductions$ge$inscriptions$ecrire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object nom}) => 'كتابة بريد إلكتروني إلى ${nom}';
+	@override String get contexte => 'بريد إلكتروني حر يُرسل إلى عنوان العائلة. لا يتغيّر الطلب.';
+	@override String get sujet => 'عنوان البريد';
+	@override String get message => 'نص البريد';
+	@override String get envoyer => 'إرسال البريد';
+	@override String groupe({required Object n}) => 'بريد واحد إلى ${n} من الطلبات';
+	@override String get groupeContexte => 'يُرسل البريد نفسه إلى كل عائلة مختارة، واحدة تلو الأخرى. تُعرض النتيجة سطرًا بسطر.';
+	@override String groupeResultat({required Object ok, required Object ko}) => 'أُرسل ${ok} بريدًا وتعذّر ${ko}.';
+	@override String sansAdresse({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ${nom}.';
+}
+
+// Path: ge.moteurs.raisonInconnue
+class _Traductions$ge$moteurs$raisonInconnue$ar extends Traductions$ge$moteurs$raisonInconnue$fr {
+	_Traductions$ge$moteurs$raisonInconnue$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get plus => 'معيار آخر مناسب';
+	@override String get moins => 'معيار آخر غير مناسب';
+	@override String get bloque => 'قاعدة أخرى تمنع هذا الوضع';
+}
+
+// Path: ge.moteurs.raisons
+class _Traductions$ge$moteurs$raisons$ar extends Traductions$ge$moteurs$raisons$fr {
+	_Traductions$ge$moteurs$raisons$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get horaire_identique => 'الموعد نفسه المطلوب';
+	@override String get horaire_proche => 'موعد قريب من المطلوب';
+	@override String get horaire_par_moments => 'أوقات اليوم متطابقة';
+	@override String get horaire_different => 'موعد بعيد عن المطلوب';
+	@override String get horaire_inconnu => 'الموعد المطلوب غير معروف';
+	@override String get niveau_identique => 'المستوى نفسه';
+	@override String get niveau_voisin => 'مستوى مجاور';
+	@override String get niveau_different => 'مستوى بعيد';
+	@override String get niveau_inconnu => 'المستوى غير معروف';
+	@override String get etape_identique => 'المرحلة نفسها من البرنامج';
+	@override String get age_proche => 'أعمار متقاربة';
+	@override String get age_different => 'أعمار متباعدة';
+	@override String get meme_langue => 'لغة الدرس نفسها';
+	@override String get langue_differente => 'لغة الدرس مختلفة';
+	@override String get remplissage => 'الصف يمتلئ جيدًا';
+	@override String get enseignant_attitre => 'صف له معلّم ثابت';
+	@override String get classe_sans_enseignant => 'صف بانتظار معلّم';
+	@override String get fratrie_enseignant => 'معلّم غير معلّم الأخ أو الأخت';
+	@override String get classe_pleine => 'الصف ممتلئ';
+	@override String get photo_enfant_manquante => 'صورة الطفل ناقصة';
+	@override String get pas_encore_accepte => 'يجب قبول الطلب أولًا';
+	@override String get genre_inconnu => 'النوع غير معروف';
+	@override String get compte_non_valide => 'الحساب لم يعد صالحًا';
+	@override String get famille_en_dette => 'على العائلة دين مفتوح';
+	@override String get deja_en_classe => 'الطالب في صف بالفعل';
+	@override String get fratrie_meme_classe => 'أخ أو أخت في هذا الصف بالفعل';
+	@override String get genre_incompatible => 'نوع الصف لا يناسب';
+	@override String get type_incompatible => 'فئة الصف لا تناسب';
+	@override String get horaire_impossible => 'يتزامن مع حصة مقرّرة';
+}
+
 // Path: classe.entree.demo.roles
 class _Traductions$classe$entree$demo$roles$ar extends Traductions$classe$entree$demo$roles$fr {
 	_Traductions$classe$entree$demo$roles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -34302,6 +34684,10 @@ extension on TraductionsAr {
 			'nav.admin.accueil' => 'الرئيسية',
 			'nav.admin.operations' => 'العمليات',
 			'nav.admin.personnes' => 'الأشخاص',
+			'nav.admin.inscriptions' => 'التسجيلات',
+			'nav.admin.elevesFamilles' => 'الطلاب والعائلات',
+			'nav.admin.classes' => 'الصفوف',
+			'nav.admin.equipe' => 'الفريق',
 			'nav.admin.pedagogie' => 'التعليم',
 			'nav.admin.finance' => 'المالية',
 			'nav.admin.configuration' => 'الإعدادات العامة',
@@ -34772,12 +35158,12 @@ extension on TraductionsAr {
 			'tc.observation.resultat.voirObservations' => 'عرض متابعاتي',
 			'tc.observation.annonce.tuteurObserve' => ({required Object dePrenomEnfant}) => 'وليّ أمر ⁨${dePrenomEnfant}⁩ يتابع',
 			'tc.observation.annonce.restant' => ({required Object secondes}) => '⁨${secondes}⁩ ث',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.annonce.enfantIndicateur' => 'وليّ أمرك يشاهد الدرس',
 			'tc.observation.annonce.tuteursObservent' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(nombre, zero: 'لا أحد من أولياء الأمور يتابع', one: 'وليّ أمر واحد يتابع', two: 'وليّا أمر يتابعان', few: '⁨${nombre}⁩ أولياء أمور يتابعون', many: '⁨${nombre}⁩ وليَّ أمر يتابعون', other: '⁨${nombre}⁩ وليّ أمر يتابعون', ), 
 			'tc.observation.reglages.titre' => 'متابعة أولياء الأمور',
 			'tc.observation.reglages.intro' => 'يمكن لوليّ الأمر مشاهدة درس طفله لوقت قصير، دون ميكروفون ولا كاميرا. يحدد هذا الإعداد ما ينطبق على هذا الفصل.',
-			_ => null,
-		} ?? switch (path) {
 			'tc.observation.reglages.heriter' => 'اتباع إعداد الأكاديمية',
 			'tc.observation.reglages.personnaliser' => 'تخصيص لهذا الفصل',
 			'tc.observation.reglages.desactiver' => 'تعطيل لهذا الفصل',
@@ -35286,12 +35672,12 @@ extension on TraductionsAr {
 			'com.communaute.recherche.aide' => 'كلمة من العنوان أو النص',
 			'com.communaute.moment.instant' => 'الآن',
 			'com.communaute.moment.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: 'منذ دقيقة', two: 'منذ دقيقتين', few: 'منذ ${n} دقائق', many: 'منذ ${n} دقيقة', other: 'منذ ${n} دقيقة', ), 
+			_ => null,
+		} ?? switch (path) {
 			'com.communaute.moment.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: 'منذ ساعة', two: 'منذ ساعتين', few: 'منذ ${n} ساعات', many: 'منذ ${n} ساعة', other: 'منذ ${n} ساعة', ), 
 			'com.communaute.moment.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, one: 'منذ يوم', two: 'منذ يومين', few: 'منذ ${n} أيام', many: 'منذ ${n} يومًا', other: 'منذ ${n} يوم', ), 
 			'com.communaute.moment.date' => ({required Object jour, required Object mois}) => 'في ${jour}/${mois}',
 			'com.communaute.publication.auteur' => ({required Object fonction, required Object moment}) => '${fonction} · ${moment}',
-			_ => null,
-		} ?? switch (path) {
 			'com.communaute.publication.enregistrer' => 'حفظ المنشور',
 			'com.communaute.publication.enregistree' => 'منشور محفوظ',
 			'com.communaute.publication.retirer' => 'إزالة من العناصر المحفوظة',
@@ -35800,12 +36186,12 @@ extension on TraductionsAr {
 			'com.annonces.demoPublication.audiencesEnseignant' => 'فصله فقط',
 			'com.annonces.demoPublication.vacancesTitre' => 'تقويم عطلة الشتاء',
 			'com.annonces.demoPublication.vacancesTexte' => 'تتوقف الدروس من 21 ديسمبر إلى 5 يناير. تُستأنف الحصص يوم الاثنين 6 يناير في المواعيد المعتادة.',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.demoPublication.reunionTitre' => 'اجتماع المعلمين يوم الخميس',
 			'com.annonces.demoPublication.reunionTexte' => 'يبدأ الاجتماع التربوي يوم الخميس الساعة 18، عبر الاتصال المرئي. جدول الأعمال في الاستوديو.',
 			'com.annonces.demoPublication.recitationTitre' => 'تلاوة نهاية الفصل الدراسي',
 			'com.annonces.demoPublication.recitationTexte' => 'سيقدم فصل النور تلاوة نهاية الفصل الدراسي يوم السبت الساعة 10، عبر الاتصال المرئي.',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.demoPublication.rentreeTitre' => 'استئناف الدروس بعد العطلة',
 			'com.annonces.demoPublication.rentreeTexte' => 'تُستأنف الحصص يوم الاثنين 6 يناير في المواعيد المعتادة.',
 			'com.annonces.demoPublication.signalementAffilie' => 'منشور «بطاقات تجويد للطباعة»',
@@ -36314,12 +36700,12 @@ extension on TraductionsAr {
 			'admin.candidatures.historique.types.correctionImport' => 'صُحّحت الإجابات',
 			'admin.candidatures.historique.types.lectureContact' => 'اطُّلع على جهة الاتصال',
 			'admin.candidatures.historique.types.lectureHorsPortee' => 'قراءة مرفوضة: الجهة الأخرى',
+			_ => null,
+		} ?? switch (path) {
 			'admin.candidatures.historique.types.entretien' => 'المقابلة',
 			'admin.candidatures.historique.types.engagement' => 'أُعطيت الموافقة',
 			'admin.candidatures.historique.types.prevenu' => 'أُبلغ الشخص',
 			'admin.candidatures.historique.types.inconnu' => 'حدث',
-			_ => null,
-		} ?? switch (path) {
 			'admin.candidatures.historique.deA' => ({required Object avant, required Object apres}) => 'من «⁨${avant}⁩» إلى «⁨${apres}⁩»',
 			'admin.candidatures.historique.motif' => ({required Object motif}) => 'السبب: ⁨${motif}⁩',
 			'admin.candidatures.historique.le' => ({required Object date, required Object heure}) => 'في ⁨${date}⁩ الساعة ⁨${heure}⁩',
@@ -36828,12 +37214,12 @@ extension on TraductionsAr {
 			'admin.importInscriptions.resultat.foyersVus' => 'أسر عولجت',
 			'admin.importInscriptions.resultat.refusees' => 'أسطر مرفوضة',
 			'admin.importInscriptions.resultat.invitations' => 'دعوات للإرسال',
+			_ => null,
+		} ?? switch (path) {
 			'admin.importInscriptions.resultat.invitationsAide' => 'كل أسرة جديدة تنتظر دعوتك. عند أول دخول تُثبت الأسرة عنوان بريدها الإلكتروني ثم تقرأ كلمة ترحيبها.',
 			'admin.importInscriptions.resultat.rienDeNouveau' => 'كان كل شيء مستوردًا من قبل: لم يُضف شيء.',
 			'admin.importInscriptions.resultat.refusAide' => 'لم تُستورد هذه الأسطر. صحّح الملف ثم أعد الاستيراد: لا يُعاد إنشاء الأشخاص الموجودين.',
 			'admin.importInscriptions.resultat.recommencer' => 'استيراد ملفات أخرى',
-			_ => null,
-		} ?? switch (path) {
 			'admin.importInscriptions.echec.horsLigne' => 'تعذّر تأكيد الاستيراد: أعد التأكيد عند عودة الشبكة. لن يُنشأ شيء مرتين.',
 			'admin.importInscriptions.echec.refuse' => 'لم يُستورد شيء: يتطلب هذا الاستيراد التحقق المزدوج. فعّله من الحساب > الأمان، ثم أعد المحاولة.',
 			'admin.importInscriptions.echec.invalide' => 'لا يستطيع الخادم قراءة هذه الملفات. تحقّق من سطر العناوين وعلامات الاقتباس ثم أعد المحاولة.',
@@ -37342,12 +37728,12 @@ extension on TraductionsAr {
 			'admin.finance.vue.alerte.confirmation' => 'دفعة بانتظار التأكيد',
 			'admin.finance.vue.alerte.confirmationMontant' => ({required Object qui, required Object montant}) => '⁨${qui}⁩: دفعة بمبلغ ⁨${montant}⁩ بانتظار تأكيدها.',
 			'admin.finance.vue.alerte.confirmationSansMontant' => ({required Object qui}) => '⁨${qui}⁩: دفعة بانتظار تأكيدها.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.vue.alerte.sousMinimum' => 'فصل دون الحد الأدنى للافتتاح',
 			'admin.finance.vue.alerte.sousMinimumDetail' => ({required Object qui}) => '⁨${qui}⁩: عدد الطلاب المسجلين أقل من الحد الأدنى للافتتاح.',
 			'admin.finance.vue.alerte.quiPrenomClasse' => ({required Object prenom, required Object classe}) => '⁨${prenom}⁩، الفصل ⁨${classe}⁩',
 			'admin.finance.vue.alerte.quiClasse' => ({required Object classe}) => 'الفصل ⁨${classe}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.vue.alerte.quiInconnu' => 'ملف',
 			'admin.finance.vue.alerte.ouvrirComptes' => 'فتح الحسابات',
 			'admin.finance.vue.alerte.ouvrirClasses' => 'فتح الفصول',
@@ -37856,12 +38242,12 @@ extension on TraductionsAr {
 			'admin.groupes.filtrePublic' => 'الفئة',
 			'admin.groupes.inspecteurFermer' => 'إغلاق المفتش',
 			'admin.groupes.inspecteurInfos' => 'معلومات عامة',
+			_ => null,
+		} ?? switch (path) {
 			'admin.groupes.colonnePays' => 'بلد المعلّم',
 			'admin.groupes.manqueNom' => 'اسم الفصل ناقص: اكتبه في الحقل الأول.',
 			'admin.groupes.manqueEnseignant' => 'المعلّم ناقص: اختره من القائمة.',
 			'admin.groupes.manqueEleve' => 'الطالب ناقص: اختره من القائمة.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.diagnostics.titre' => 'تحديد المستوى',
 			'admin.diagnostics.intro' => 'ينتظر كل طالب مسجَّل مستوى أول قبل الانضمام إلى فصل: هنا يُقرَّر هذا التوجيه.',
 			'admin.diagnostics.aucunProgramme' => 'لا منهج منشور',
@@ -38370,12 +38756,12 @@ extension on TraductionsAr {
 			'admin.journal.videFiltre' => 'لا حدث مطابق',
 			'admin.journal.videFiltreDetail' => 'وسّع الفترة، أو خفّف أحد المعايير.',
 			'admin.journal.effacerFiltres' => 'مسح المعايير',
+			_ => null,
+		} ?? switch (path) {
 			'admin.journal.erreur' => 'تعذّرت قراءة السجل. أعد المحاولة بعد لحظة.',
 			'admin.journal.erreurSuite' => 'تعذّرت قراءة المدخلات الأقدم.',
 			'admin.journal.chargerSuite' => 'تحميل المدخلات الأقدم',
 			'admin.journal.fin' => 'وصلت إلى أول مدخل في السجل.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.journal.evenements.observationEntree' => 'بدأت زيارة متابعة',
 			'admin.journal.evenements.observationSortie' => 'انتهت زيارة متابعة',
 			'admin.journal.evenements.observationPolitiqueGroupeModifiee' => 'عُدِّلت قواعد متابعة الفصل',
@@ -38884,12 +39270,12 @@ extension on TraductionsAr {
 			'admin.praxis.cleEmise' => 'صدر المفتاح',
 			'admin.praxis.cleEmiseDetail' => 'انسخ المفتاح الآن. لن يظهر بعد ذلك: لا هذه الشاشة ولا قاعدة البيانات تستطيعان استعادته.',
 			'admin.praxis.copierCle' => 'نسخ المفتاح',
+			_ => null,
+		} ?? switch (path) {
 			'admin.praxis.cleCopiee' => 'نُسخ المفتاح',
 			'admin.praxis.adresse' => 'عنوان الموصّل',
 			'admin.praxis.adresseDetail' => 'الصق هذا العنوان في محادثة Praxis مع المفتاح.',
 			'admin.praxis.copierAdresse' => 'نسخ العنوان',
-			_ => null,
-		} ?? switch (path) {
 			'admin.praxis.adresseCopiee' => 'نُسخ العنوان',
 			'admin.praxis.termine' => 'نسخت المفتاح',
 			'admin.praxis.colonneCle' => 'المفتاح',
@@ -39398,12 +39784,12 @@ extension on TraductionsAr {
 			'admin.pilotage.colonneLibres' => 'المعلمون المتاحون',
 			'admin.pilotage.colonneManquants' => 'المعلمون الناقصون',
 			'admin.pilotage.colonneEtat' => 'ما يستدعي الانتباه',
+			_ => null,
+		} ?? switch (path) {
 			'admin.pilotage.remplissage' => ({required Object taux, required Object effectif, required Object capacite}) => '⁨${taux}⁩٪ (⁨${effectif}⁩ من ⁨${capacite}⁩)',
 			'admin.pilotage.remplissageInconnu' => 'لا أماكن مفتوحة',
 			'admin.pilotage.aucun' => 'لا أحد',
 			'admin.pilotage.nombreEtGenres' => ({required Object n, required Object genres}) => '⁨${n}⁩ (⁨${genres}⁩)',
-			_ => null,
-		} ?? switch (path) {
 			'admin.pilotage.genreHommes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلم', one: 'معلم واحد', two: 'معلمان', few: '⁨${n}⁩ معلمين', many: '⁨${n}⁩ معلمًا', other: '⁨${n}⁩ معلم', ), 
 			'admin.pilotage.genreFemmes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلمة', one: 'معلمة واحدة', two: 'معلمتان', few: '⁨${n}⁩ معلمات', many: '⁨${n}⁩ معلمة', other: '⁨${n}⁩ معلمة', ), 
 			'admin.pilotage.genreIndetermine' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلم', one: 'معلم واحد، الجنس يُؤكَّد لاحقًا', two: 'معلمان، الجنس يُؤكَّد لاحقًا', few: '⁨${n}⁩ معلمين، الجنس يُؤكَّد لاحقًا', many: '⁨${n}⁩ معلمًا، الجنس يُؤكَّد لاحقًا', other: '⁨${n}⁩ معلم، الجنس يُؤكَّد لاحقًا', ), 
@@ -39912,12 +40298,12 @@ extension on TraductionsAr {
 			'admin.bibliotheque.publication.criteres.fichierSain' => 'ملف سليم (فحص الخادم)',
 			'admin.bibliotheque.publication.criteres.renduTeste' => 'العرض مُختبَر في قارئ النوع',
 			'admin.bibliotheque.publication.criteres.langueNiveau' => 'اللغة والمستوى مذكوران',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.publication.criteres.versionEmpreinte' => 'الإصدار والبصمة مثبّتان',
 			'admin.bibliotheque.publication.explications.source' => 'اذكر المصدر الأصلي في مراجعة الحقوق.',
 			'admin.bibliotheque.publication.explications.titulaire' => 'اذكر صاحب الحق أو الجهة المؤسسية الأصلية.',
 			'admin.bibliotheque.publication.explications.preuve' => 'أودِع إثبات الإذن لهذا الإصدار.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.bibliotheque.publication.explications.usageApplication' => 'اسمح بالاستخدام داخل التطبيق في مراجعة الحقوق.',
 			'admin.bibliotheque.publication.explications.usageClasse' => 'اسمح بالعرض في الفصل في مراجعة الحقوق.',
 			'admin.bibliotheque.publication.explications.usageTelechargement' => 'يجب أن يتمكن الخادم من حسم التنزيل والقراءة دون إنترنت.',
@@ -40426,12 +40812,12 @@ extension on TraductionsAr {
 			'comptable.encaissements.colNet' => 'الصافي',
 			'comptable.encaissements.colMoyen' => 'الوسيلة',
 			'comptable.encaissements.colEtat' => 'الحالة',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.encaissements.profilsPour' => ({required Object prenoms}) => 'لـ ${prenoms}',
 			'comptable.encaissements.moyenPrestataire' => ({required Object moyen, required Object prestataire}) => '${moyen} · ${prestataire}',
 			'comptable.encaissements.videTitre' => 'لا توجد مقبوضات حاليًا.',
 			'comptable.encaissements.videPhrase' => 'ستظهر هنا مدفوعات الأسر بمجرد أن يرسلها مزوّد الدفع.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.encaissements.videFiltreTitre' => 'لا يوجد مقبوض مطابق.',
 			'comptable.encaissements.videFiltrePhrase' => 'اختر «الكل» أو امسح البحث لرؤية القائمة كاملة.',
 			'comptable.encaissements.voirTous' => 'عرض كل المقبوضات',
@@ -40940,12 +41326,12 @@ extension on TraductionsAr {
 			'comptable.direction.delegationPanneau.expirationDetail' => 'ينتهي كل تفويض ويُجدَّد. بعد التاريخ لا يستطيع المحاسب تنفيذ شيء بمفرده.',
 			'comptable.direction.delegationPanneau.expireLe' => ({required Object date}) => 'ينتهي في ⁨${date}⁩',
 			'comptable.direction.delegationPanneau.expirationInconnue' => 'تاريخ الانتهاء غير معروف',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.direction.delegationPanneau.etatActive' => 'ساري',
 			'comptable.direction.delegationPanneau.etatSuspendue' => 'موقوف',
 			'comptable.direction.delegationPanneau.etatExpiree' => 'منتهٍ',
 			'comptable.direction.delegationPanneau.renouvelablePour' => ({required Object jours}) => 'قابل للتجديد لمدة ⁨${jours}⁩ يومًا',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.direction.delegationPanneau.renouveler' => 'تجديد التفويض',
 			'comptable.direction.delegationPanneau.renouvelee' => 'جُدِّد التفويض.',
 			'comptable.direction.delegationPanneau.renouvelerEchec' => 'لم يتأكد التجديد: ربما لم يصل الطلب إلى رواية. تحقق من تاريخ الانتهاء قبل إعادة المحاولة.',
@@ -41454,12 +41840,12 @@ extension on TraductionsAr {
 			'eleveConnexion.refus.horsLigne' => 'تعذّر التحقق من الرمز. تحقّق من الاتصال بالإنترنت، ثم أعد المحاولة.',
 			'eleveConnexion.refus.nonEnregistreTitre' => 'لم يُحفظ الربط',
 			'eleveConnexion.refus.nonEnregistre' => 'لم يستطع هذا الجهاز الاحتفاظ بالربط. ربما استُخدم الرمز من قبل: اعرض رمزًا جديدًا على جهاز وليّ الأمر، ثم ابدأ من جديد.',
+			_ => null,
+		} ?? switch (path) {
 			'eleveConnexion.refus.generiqueTitre' => 'لم يكتمل الربط',
 			'eleveConnexion.refus.generique' => 'لم يكتمل التحقق من الرمز. أعد المحاولة بعد لحظة.',
 			'priere.fajr' => 'الفجر',
 			'priere.dhuhr' => 'الظهر',
-			_ => null,
-		} ?? switch (path) {
 			'priere.asr' => 'العصر',
 			'priere.maghrib' => 'المغرب',
 			'priere.isha' => 'العشاء',
@@ -41968,12 +42354,12 @@ extension on TraductionsAr {
 			'inscription.usage.moiTitre' => 'أسجّل لنفسي',
 			'inscription.usage.moiDescription' => 'تتابع الدروس بنفسك. يُنشأ ملفك كطالب مع حسابك.',
 			'inscription.usage.familleTitre' => 'أسجّل طفلي',
+			_ => null,
+		} ?? switch (path) {
 			'inscription.usage.familleDescription' => 'تسجّل طفلًا أو أكثر وتتابع تقدّمهم. يمكنك أيضًا متابعة الدروس بنفسك.',
 			'inscription.usage.enseignant' => 'لدي رمز دعوة',
 			'inscription.usage.enseignantInvite' => 'هل أنت معلّم؟ تدعوك الأكاديمية عبر البريد الإلكتروني.',
 			'inscription.usage.comptable' => 'لدي رمز محاسب',
-			_ => null,
-		} ?? switch (path) {
 			'inscription.usage.comptableInvite' => 'هل أنت محاسب؟ تدعوك الإدارة عبر البريد الإلكتروني.',
 			'inscription.usage.associe' => 'لدي رمز شريك',
 			'inscription.usage.associeInvite' => 'هل دُعيتَ كشريك؟ أعطتك الإدارة رمزًا.',
@@ -42482,12 +42868,12 @@ extension on TraductionsAr {
 			'adulte.acceptation.autres' => 'معلمك لا يرى شيئًا من أسرتك. يرى فريق الأكاديمية الربط، لإدارته واعتماده عند الحاجة.',
 			'adulte.acceptation.dureeTitre' => 'إلى متى',
 			'adulte.acceptation.duree' => ({required Object quePrenom}) => 'يستمر الربط حتى تغادر باقة الأسرة، أو ينهيه ⁨${quePrenom}⁩.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.acceptation.conservation' => ({required Object duree}) => 'نحتفظ بأثر الربط ⁨${duree}⁩.',
 			'adulte.acceptation.partirTitre' => 'كيف تغادر',
 			'adulte.acceptation.partir' => 'في «مساحتي»، «باقة الأسرة»، «مغادرة باقة الأسرة». لا تحتاج إلى موافقته. يبقى حسابك ودروسك وسجلك ورصيدك متاحة.',
 			'adulte.acceptation.refusTitre' => 'إن رفضت',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.acceptation.refus' => 'لا يتغير شيء في حسابك ولا دروسك ولا رصيدك.',
 			'adulte.acceptation.validation' => 'يجب أن تعتمد إدارة الأكاديمية هذا الربط. وإلى ذلك الحين، يعمل حسابك ودروسك بشكل عادي.',
 			'adulte.acceptation.refuser' => 'رفض الدعوة',
@@ -42996,12 +43382,12 @@ extension on TraductionsAr {
 			'controleur.historique.faitsIndisponibles' => 'السجل التلقائي لهذه الزيارة (الساعات، الطلاب الحاضرون، إعادة الاتصال) لم يصل بعد: انتهت الحصة للتو أو انقطع الاتصال. سيظهر هنا بمجرد وصوله. باقي التقرير موثوق.',
 			'controleur.historique.motif' => ({required Object motif}) => 'السبب: ⁨${motif}⁩',
 			'controleur.historique.ajouterComplement' => 'إضافة تكملة',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.complement.bandeau' => 'ستُضاف هذه التكملة إلى التقرير الموجود.',
 			'controleur.complement.questionMotif' => 'لماذا تضيف هذه التكملة؟',
 			'controleur.complement.contexteMotif' => 'اختياري: السبب يساعد الإدارة على قراءة التكملة. التقرير الأصلي لا يتغير.',
 			'controleur.complement.precision' => 'توضيح',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.complement.precisionAide' => 'حين تنقص تفصيلة · يكمّل التقرير دون أن يغيّر فيه شيئًا',
 			'controleur.complement.correction' => 'تصحيح',
 			'controleur.complement.correctionAide' => 'حين تكون معلومة في التقرير غير دقيقة · يبقى الأصل مقروءًا، ويظهر التصحيح تحته',
@@ -43510,12 +43896,12 @@ extension on TraductionsAr {
 			'recrutement.dossier3.synthese.memorisationValeurs.aucune' => 'لا شيء',
 			'recrutement.dossier3.synthese.memorisationValeurs.moins_10_juz' => 'أقل من 10 أجزاء',
 			'recrutement.dossier3.synthese.memorisationValeurs.de_10_a_29_juz' => 'من 10 إلى 29 جزءًا',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.dossier3.synthese.memorisationValeurs.coran_entier' => 'القرآن كاملًا',
 			'recrutement.dossier3.synthese.ijazaValeurs.oui' => 'نعم',
 			'recrutement.dossier3.synthese.ijazaValeurs.pret_test' => 'لا، جاهز لاختبار',
 			'recrutement.dossier3.synthese.ijazaValeurs.non' => 'لا',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.dossier3.synthese.publicValeurs.k69' => '6-9 سنوات',
 			'recrutement.dossier3.synthese.publicValeurs.k1013' => '10-13 سنة',
 			'recrutement.dossier3.synthese.publicValeurs.k1417' => '14-17 سنة',
@@ -44024,12 +44410,12 @@ extension on TraductionsAr {
 			'recrutement.parcours.langues.autreDescription' => 'لغة ليست في القائمة. ستراها الإدارة.',
 			'recrutement.parcours.langues.dansReferentiel' => 'تقدّم أكاديمية الرواية دروسًا بهذه اللغة.',
 			'recrutement.parcours.langues.horsReferentiel' => 'لا تقدّم أكاديمية الرواية دروسًا بهذه اللغة بعد. يمكنك اختيارها: ستراها الإدارة.',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.parcours.langues.chercher' => 'ابحث عن لغة أخرى',
 			'recrutement.parcours.langues.recherche' => 'البحث عن لغة',
 			'recrutement.parcours.langues.rechercheAide' => 'اسم اللغة',
 			'recrutement.parcours.langues.aucune' => 'لا توجد لغة مطابقة.',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.parcours.langues.retour' => 'العودة إلى اللغات المقترحة',
 			'recrutement.parcours.pays.autre' => 'بلد آخر',
 			'recrutement.parcours.pays.recherche' => 'البحث عن بلد',
@@ -44538,12 +44924,12 @@ extension on TraductionsAr {
 			'argent.transparence.intro' => 'هكذا يتوزع كل دفعة يدفعها الطالب، بندًا بندًا، بالنسب المئوية.',
 			'argent.transparence.repartitionTitre' => 'أين تذهب كل دفعة',
 			'argent.transparence.version' => ({required Object date}) => 'تقدير للأسعار المعمول بها ابتداءً من ⁨${date}⁩.',
+			_ => null,
+		} ?? switch (path) {
 			'argent.transparence.part' => ({required Object valeur}) => '⁨${valeur}⁩ ٪',
 			'argent.transparence.virgule' => '٫',
 			'argent.transparence.total' => 'المجموع',
 			'argent.transparence.postes.enseignant' => 'معلّم الصف',
-			_ => null,
-		} ?? switch (path) {
 			'argent.transparence.postes.fraisCarteChange' => 'رسوم الدفع بالبطاقة وتحويل العملة',
 			'argent.transparence.postes.fraisEnvoiPaie' => 'رسوم إرسال أجور المعلّمين',
 			'argent.transparence.postes.visioconference' => 'الاتصال المرئي',
@@ -45052,12 +45438,12 @@ extension on TraductionsAr {
 			'admissions.rechercherAide' => 'اسم أو عنوان بريد إلكتروني أو مرجع.',
 			'admissions.lectureErreur' => 'لا تظهر الطلبات الآن. أعد المحاولة بعد قليل.',
 			'admissions.vide' => 'لا طلبات في الوقت الحالي.',
+			_ => null,
+		} ?? switch (path) {
 			'admissions.videRecherche' => 'لا طلب يطابق هذا البحث.',
 			'admissions.pagePrecedente' => 'الصفحة السابقة',
 			'admissions.pageSuivante' => 'الصفحة التالية',
 			'admissions.pageSur' => ({required Object n, required Object total}) => 'الصفحة ⁨${n}⁩ من ⁨${total}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'admissions.feuilleTitre' => ({required Object deNom}) => 'طلب ⁨${deNom}⁩',
 			'admissions.ouvrir' => ({required Object deNom}) => 'فتح طلب ⁨${deNom}⁩',
 			'admissions.recueLe' => 'تاريخ الاستلام',
@@ -45566,12 +45952,12 @@ extension on TraductionsAr {
 			'candidatsFlux.importFormulaires.controle.aCorriger.aide' => 'لن تُستورد هذه الأسطر.',
 			'candidatsFlux.importFormulaires.controle.avertissements.titre' => 'للمراجعة',
 			'candidatsFlux.importFormulaires.controle.avertissements.aide' => 'تُستورد هذه الأسطر مع نقطة تحتاج إلى تحقق.',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.controle.ignorees.titre' => 'متجاهَلة',
 			'candidatsFlux.importFormulaires.controle.ignorees.aide' => 'أسطر فارغة أو مكررة بالمطابقة.',
 			'candidatsFlux.importFormulaires.controle.ligne' => ({required Object ligne, required Object motif}) => 'السطر ⁨${ligne}⁩: ⁨${motif}⁩',
 			'candidatsFlux.importFormulaires.controle.plus' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'عرض ⁨${n}⁩ سطر إضافي', one: 'عرض سطر إضافي', two: 'عرض سطرين إضافيين', few: 'عرض ⁨${n}⁩ أسطر إضافية', many: 'عرض ⁨${n}⁩ سطرًا إضافيًا', other: 'عرض ⁨${n}⁩ سطر إضافي', ), 
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.motif.ligneVide' => 'سطر فارغ',
 			'candidatsFlux.importFormulaires.motif.horodatageIllisible' => 'تاريخ الرد غير مقروء',
 			'candidatsFlux.importFormulaires.motif.genreIllisible' => 'الجنس غير معروف',
@@ -46080,12 +46466,12 @@ extension on TraductionsAr {
 			'journalSorties.rapport.plage' => ({required Object debut, required Object fin}) => 'من ⁨${debut}⁩ إلى ⁨${fin}⁩',
 			'journalSorties.rapport.sortieSalle' => 'خروج من القاعة بعد المهلة',
 			'journalSorties.rapport.secondes' => ({required Object n}) => '⁨${n}⁩ ث',
+			_ => null,
+		} ?? switch (path) {
 			'journalSorties.rapport.minutes' => ({required Object n}) => '⁨${n}⁩ د',
 			'journalSorties.rapport.minutesSecondes' => ({required Object m, required Object s}) => '⁨${m}⁩ د ⁨${s}⁩ ث',
 			'journalSorties.rapport.resume' => ({required Object nombre, required Object duree}) => '⁨${nombre}⁩، ⁨${duree}⁩',
 			'journalSorties.rapport.ligneEleve' => ({required Object resume}) => 'الخروج من التطبيق: ⁨${resume}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'journalSorties.reglages.section' => 'الخروج من التطبيق أثناء الحصة',
 			'journalSorties.reglages.intro' => 'تسري المهلة على جميع الطلاب. لا يسجّل تتبّع الخروج أي شيء دون موافقة وليّ الأمر، أو الطالب البالغ.',
 			'journalSorties.reglages.journal' => 'تدوين مرات الخروج من التطبيق',
@@ -46594,12 +46980,12 @@ extension on TraductionsAr {
 			'onboarding.depart.reco.debutSuite' => 'تبدأ من البداية، كما هو مخطّط.',
 			'onboarding.depart.reco.aide' => 'المرحلة 1 · الحروف، مراجعة سريعة',
 			'onboarding.depart.reco.aideSuite' => 'ثم المرحلة 2.',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.depart.reco.lente' => 'المرحلة 2 أو 3 · القراءة بالحركات',
 			'onboarding.depart.reco.lenteSuite' => 'بحسب الحصة الأولى.',
 			'onboarding.depart.reco.courante' => 'المرحلة 3 أو 4 · القراءة في المصحف',
 			'onboarding.depart.reco.couranteSuite' => 'ثم اختبار نهاية الأساسيات.',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.depart.reco.memo' => 'المرحلة 4 · السور القصيرة',
 			'onboarding.depart.reco.memoSuite' => 'ثم اختبار نهاية الأساسيات: ويبدأ الحفظ بعده.',
 			'onboarding.depart.indice' => 'نقطة بداية مرجّحة، لا وعد: تتحقّق منها الحصة الأولى.',
@@ -46742,6 +47128,204 @@ extension on TraductionsAr {
 			'whatsapp.ouvrir' => 'فتح واتساب',
 			'whatsapp.illisible' => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.',
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
+			'ge.codes.fait' => 'تم.',
+			'ge.codes.deja_fait' => 'تم ذلك سابقًا ولم يتغيّر شيء.',
+			'ge.codes.deja_decide' => 'قرّر شخص آخر من قبل: [par]، في [le].',
+			'ge.codes.motif_requis' => 'السبب مطلوب، من 3 إلى 500 حرف.',
+			'ge.codes.cle_deja_utilisee' => 'سبق استعمال هذا الإجراء لأمر آخر. أعد فتح الصفحة وابدأ من جديد.',
+			'ge.codes.introuvable' => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.',
+			'ge.codes.etat_incompatible' => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.',
+			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
+			'ge.codes.fait_partiel' => 'تم قبول الطلب. تم وضع [places] وتعذّر وضع [refuses]. الباقون ينتظرون صفًا.',
+			'ge.codes.aucun_place' => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.',
+			'ge.codes.eleve_non_officiel' => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.',
+			'ge.codes.classe_fermee' => 'هذا الصف مغلق.',
+			'ge.codes.classe_pleine' => 'هذا الصف ممتلئ.',
+			'ge.codes.deja_en_classe' => 'هذا الطالب في صف بالفعل.',
+			'ge.codes.type_incompatible' => 'هذا الصف ليس لهذه الفئة (طفل أو بالغ).',
+			'ge.codes.genre_incompatible' => 'نوع هذا الصف لا يطابق نوع الطالب.',
+			'ge.codes.fratrie_meme_classe' => 'لا يوضع طفلان من العائلة نفسها في الصف نفسه.',
+			'ge.codes.photo_manquante' => 'صورة الطفل ناقصة: على العائلة رفعها قبل الوضع في صف.',
+			'ge.codes.horaire_impossible' => 'يتزامن هذا الصف مع حصة مقرّرة لهذا الطالب.',
+			'ge.codes.fiche_non_creee' => 'تعذّر إنشاء ملف الطالب: أعد المحاولة من ملفه.',
+			'ge.codes.pas_dans_cette_classe' => 'هذا الطالب ليس في هذا الصف.',
+			'ge.codes.deja_parti' => 'هذا الطالب غادر بالفعل.',
+			'ge.codes.capacite_manquante' => 'ليست لديك صلاحية هذا الإجراء. اطلبه من الإدارة.',
+			'ge.codes.age_hors_bornes' => 'العمر المذكور غير ممكن.',
+			'ge.codes.autre_titulaire' => 'هذا الشخص مسؤول عن عائلة أخرى بالفعل.',
+			'ge.codes.classe_incompatible' => 'الصف لا يناسب هذا الطالب.',
+			'ge.codes.doublon_probable' => 'يوجد شخص مشابه جدًا بالفعل.',
+			'ge.codes.foyer_sans_titulaire' => 'ليس لهذه العائلة مسؤول.',
+			'ge.codes.pas_adulte' => 'هذا الشخص ليس بالغًا.',
+			'ge.codes.pas_eleve' => 'هذا الشخص ليس طالبًا.',
+			'ge.codes.pas_enfant' => 'هذا الشخص ليس طفلًا.',
+			'ge.codes.rien_a_changer' => 'لا شيء يحتاج إلى تغيير.',
+			'ge.codes.tuteur_requis' => 'يلزم ولي أمر لهذه العائلة.',
+			'ge.codes.capacite_inconnue' => 'هذه الصلاحية غير موجودة.',
+			'ge.codes.capacite_indisponible' => 'هذه الصلاحية غير متاحة بعد.',
+			'ge.codes.capacite_non_delegable' => 'لا يمكن تفويض هذه الصلاحية.',
+			'ge.codes.courriel_invalide' => 'عنوان البريد الإلكتروني غير صالح.',
+			'ge.codes.deja_invite' => 'هذا الشخص مدعو بالفعل.',
+			'ge.codes.pas_collaborateur' => 'هذا الشخص ليس من المتعاونين.',
+			'ge.codes.responsable_invalide' => 'لا يمكن لهذا الشخص أن يكون مسؤولًا عن ملف.',
+			'ge.codes.double_verification_requise' => 'يتطلب هذا الإجراء التحقق بخطوتين لحسابك.',
+			'ge.codes.compte_existant' => 'يوجد حساب لهذا العنوان بالفعل.',
+			'ge.codes.autre' => 'رفض الخادم هذا الإجراء. أعد فتح الصفحة لترى الحالة.',
+			'ge.barre.aDecider' => 'للبتّ',
+			'ge.barre.aCompleter' => 'للاستكمال',
+			'ge.barre.interrompues' => 'تسجيلات متوقفة',
+			'ge.barre.refuses' => 'المرفوضة',
+			'ge.barre.eleves' => 'الطلاب',
+			'ge.barre.familles' => 'العائلات',
+			'ge.barre.sansClasse' => 'بلا صف',
+			'ge.barre.enPause' => 'في إيقاف مؤقت',
+			'ge.barre.partis' => 'المغادرون',
+			'ge.barre.seancesReportees' => 'حصص مؤجلة',
+			'ge.barre.equipeDirection' => 'فريق الإدارة',
+			'ge.barre.contactsMasques' => 'جهات اتصال مخفية',
+			'ge.inscriptions.titre' => 'التسجيلات',
+			'ge.inscriptions.vuesLibelle' => 'قوائم التسجيل',
+			'ge.inscriptions.vues.aDecider' => 'للبتّ',
+			'ge.inscriptions.vues.aCompleter' => 'للاستكمال',
+			'ge.inscriptions.vues.acceptees' => 'المقبولة',
+			'ge.inscriptions.vues.refusees' => 'المرفوضة',
+			'ge.inscriptions.vues.retirees' => 'المسحوبة',
+			'ge.inscriptions.vues.interrompues' => 'المتوقفة',
+			'ge.inscriptions.vues.toutes' => 'الكل',
+			'ge.inscriptions.vueNombre' => ({required Object vue, required Object n}) => '${vue} (${n})',
+			'ge.inscriptions.rechercher' => 'ابحث عن طلب',
+			'ge.inscriptions.rechercheAide' => 'الاسم أو البريد أو الرقم التعريفي أو المرجع',
+			'ge.inscriptions.filtres.type' => 'النوع',
+			'ge.inscriptions.filtres.typeTous' => 'كل الطلبات',
+			'ge.inscriptions.filtres.typeFamille' => 'العائلات',
+			'ge.inscriptions.filtres.typeAdulte' => 'الطلاب البالغون',
+			'ge.inscriptions.filtres.mesDossiers' => 'ملفاتي',
+			'ge.inscriptions.colonnes.nom' => 'الاسم',
+			'ge.inscriptions.colonnes.reference' => 'المرجع',
+			'ge.inscriptions.colonnes.type' => 'النوع',
+			'ge.inscriptions.colonnes.apprenants' => 'المتعلمون',
+			'ge.inscriptions.colonnes.recueLe' => 'تاريخ الاستلام',
+			'ge.inscriptions.colonnes.etat' => 'الحالة',
+			'ge.inscriptions.colonnes.responsable' => 'المسؤول',
+			'ge.inscriptions.type.famille' => 'عائلة',
+			'ge.inscriptions.type.eleveAdulte' => 'طالب بالغ',
+			'ge.inscriptions.etats.aDecider' => 'للبتّ',
+			'ge.inscriptions.etats.aCompleter' => 'للاستكمال',
+			'ge.inscriptions.etats.acceptee' => 'مقبولة',
+			'ge.inscriptions.etats.refusee' => 'مرفوضة',
+			'ge.inscriptions.etats.retiree' => 'مسحوبة',
+			'ge.inscriptions.etats.interrompue' => 'متوقفة',
+			'ge.inscriptions.aPlacer' => ({required Object n}) => '${n} بلا صف',
+			'ge.inscriptions.vide.aDecider' => 'لا طلب للبتّ فيه.',
+			'ge.inscriptions.vide.aCompleter' => 'لا طلب ينتظر توضيحات.',
+			'ge.inscriptions.vide.acceptees' => 'لا طلب مقبول فيه طالب بلا صف.',
+			'ge.inscriptions.vide.refusees' => 'لا طلب مرفوض.',
+			'ge.inscriptions.vide.retirees' => 'لا طلب مسحوب.',
+			'ge.inscriptions.vide.interrompues' => 'لا تسجيل متوقف.',
+			'ge.inscriptions.vide.toutes' => 'لا طلبات حاليًا.',
+			'ge.inscriptions.videRecherche' => 'لا طلب يطابق هذا البحث.',
+			'ge.inscriptions.videDetail' => 'تظهر الطلبات الجديدة هنا حال تسجيل أي عائلة.',
+			'ge.inscriptions.erreurLecture' => 'تعذّرت قراءة التسجيلات الآن. لم يضع شيء: أعد المحاولة بعد قليل.',
+			'ge.inscriptions.taillePage' => ({required Object n}) => '${n} في الصفحة',
+			'ge.inscriptions.selection.titre' => ({required Object n}) => 'تم اختيار ${n} من الطلبات',
+			'ge.inscriptions.selection.relacher' => 'إلغاء كل الاختيار',
+			'ge.inscriptions.selection.placer' => ({required Object n}) => 'وضع ${n} طلاب في صفوف',
+			'ge.inscriptions.selection.ecrire' => 'كتابة بريد إلكتروني',
+			'ge.inscriptions.selection.retiree' => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.',
+			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'اختيار طلب ${nom}',
+			'ge.inscriptions.selection.rien' => 'لا طالب في هذا الاختيار ينتظر صفًا.',
+			'ge.inscriptions.dossier.retour' => 'العودة إلى التسجيلات',
+			'ge.inscriptions.dossier.position' => ({required Object n, required Object total}) => '${n} من ${total}',
+			'ge.inscriptions.dossier.precedent' => 'الطلب السابق',
+			'ge.inscriptions.dossier.suivant' => 'الطلب التالي',
+			'ge.inscriptions.dossier.introuvable' => 'لم يعد هذا الطلب في هذه القائمة.',
+			'ge.inscriptions.dossier.introuvableDetail' => 'ربما عالجه شخص آخر من الإدارة. عد إلى القائمة.',
+			'ge.inscriptions.dossier.reponses' => 'ما أجابت به العائلة',
+			'ge.inscriptions.dossier.decision' => 'القرار',
+			'ge.inscriptions.dossier.lectureSeule' => 'يمكنك قراءة هذا الطلب دون البتّ فيه.',
+			'ge.inscriptions.dossier.responsable' => 'المسؤول عن الملف',
+			'ge.inscriptions.dossier.aucunResponsable' => 'لا مسؤول',
+			'ge.inscriptions.dossier.decidePar' => ({required Object par, required Object le}) => 'بتّ فيها ${par}، في ${le}',
+			'ge.inscriptions.dossier.aPlacer' => 'للوضع في صف',
+			'ge.inscriptions.dossier.eleveLigne' => ({required Object prenom, required Object phase}) => '${prenom}: ${phase}',
+			'ge.inscriptions.gestes.accepter' => 'قبول',
+			'ge.inscriptions.gestes.accepterEtPlacer' => 'قبول ووضع في صف',
+			'ge.inscriptions.gestes.placer' => 'وضع في صف',
+			'ge.inscriptions.gestes.accepterConsequence' => 'يُفتح الحساب ويُرسل فورًا بريد «تم قبول طلبكم». يمكن وضع كل طالب في صف الآن أو لاحقًا.',
+			'ge.inscriptions.gestes.fait' => ({required Object nom}) => 'تم قبول طلب ${nom}؛ البريد في الطريق.',
+			'ge.inscriptions.gestes.motifAccepterPlacer' => 'قبول ووضع في صف من صفحة التسجيلات',
+			'ge.inscriptions.gestes.motifPlacer' => 'وضع في صف من صفحة التسجيلات',
+			'ge.inscriptions.ecrire.titre' => ({required Object nom}) => 'كتابة بريد إلكتروني إلى ${nom}',
+			'ge.inscriptions.ecrire.contexte' => 'بريد إلكتروني حر يُرسل إلى عنوان العائلة. لا يتغيّر الطلب.',
+			'ge.inscriptions.ecrire.sujet' => 'عنوان البريد',
+			'ge.inscriptions.ecrire.message' => 'نص البريد',
+			'ge.inscriptions.ecrire.envoyer' => 'إرسال البريد',
+			'ge.inscriptions.ecrire.groupe' => ({required Object n}) => 'بريد واحد إلى ${n} من الطلبات',
+			'ge.inscriptions.ecrire.groupeContexte' => 'يُرسل البريد نفسه إلى كل عائلة مختارة، واحدة تلو الأخرى. تُعرض النتيجة سطرًا بسطر.',
+			'ge.inscriptions.ecrire.groupeResultat' => ({required Object ok, required Object ko}) => 'أُرسل ${ok} بريدًا وتعذّر ${ko}.',
+			'ge.inscriptions.ecrire.sansAdresse' => ({required Object nom}) => 'لا يوجد عنوان بريد قابل للقراءة لـ ${nom}.',
+			'ge.inscriptions.whatsapp' => 'واتساب العائلة',
+			'ge.placement.titre' => ({required Object prenom}) => 'وضع ${prenom} في صف',
+			'ge.placement.titreAcceptation' => 'قبول ووضع في صف',
+			'ge.placement.titreGroupe' => ({required Object n}) => 'وضع ${n} طلاب في صفوف',
+			'ge.placement.contexte' => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.',
+			'ge.placement.contexteGroupe' => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.',
+			'ge.placement.pasMaintenant' => 'بلا صف الآن',
+			'ge.placement.conseillees' => 'الصفوف المقترحة',
+			'ge.placement.scoreLigne' => ({required Object n}) => 'التقييم ${n} من 100',
+			'ge.placement.places' => ({required Object n}) => '${n} أماكن شاغرة',
+			'ge.placement.placeUne' => 'مكان شاغر واحد',
+			'ge.placement.avec' => ({required Object nom}) => 'مع ${nom}',
+			'ge.placement.sansEnseignant' => 'بانتظار معلّم',
+			'ge.placement.creneau' => ({required Object jour, required Object heure}) => '${jour} الساعة ${heure}',
+			'ge.placement.bloque' => 'الوضع غير ممكن',
+			'ge.placement.conforme' => 'الوضع مسموح',
+			'ge.placement.aucuneClasse' => 'لا صف مناسبًا حاليًا.',
+			'ge.placement.aucuneClasseDetail' => 'يمكنك القبول مع ذلك: تعود الاقتراحات حال فتح صف.',
+			'ge.placement.erreurLecture' => 'تعذّرت قراءة الصفوف المقترحة الآن. يمكنك القبول دون وضع في صف.',
+			'ge.placement.photoManquante' => ({required Object prenom}) => 'صورة ${prenom} ناقصة: على العائلة رفعها قبل الوضع في صف.',
+			'ge.placement.confirmer' => 'قبول ووضع في صف',
+			'ge.placement.confirmerPlacer' => 'وضع في صف',
+			'ge.placement.resultatOk' => ({required Object classe}) => 'وُضع في ${classe}',
+			'ge.placement.resultatRefus' => ({required Object phrase}) => 'لم يوضع: ${phrase}',
+			'ge.placement.resultatAccepte' => 'تم قبول الطلب.',
+			'ge.placement.fermer' => 'إغلاق',
+			'ge.placement.pour' => 'لصالحه',
+			'ge.placement.contre' => 'ضده',
+			'ge.placement.bloquePar' => 'يمنع',
+			'ge.placement.rienAChoisir' => 'اختر صفًا واحدًا على الأقل.',
+			'ge.moteurs.raisonInconnue.plus' => 'معيار آخر مناسب',
+			'ge.moteurs.raisonInconnue.moins' => 'معيار آخر غير مناسب',
+			'ge.moteurs.raisonInconnue.bloque' => 'قاعدة أخرى تمنع هذا الوضع',
+			'ge.moteurs.raisons.horaire_identique' => 'الموعد نفسه المطلوب',
+			'ge.moteurs.raisons.horaire_proche' => 'موعد قريب من المطلوب',
+			'ge.moteurs.raisons.horaire_par_moments' => 'أوقات اليوم متطابقة',
+			'ge.moteurs.raisons.horaire_different' => 'موعد بعيد عن المطلوب',
+			'ge.moteurs.raisons.horaire_inconnu' => 'الموعد المطلوب غير معروف',
+			'ge.moteurs.raisons.niveau_identique' => 'المستوى نفسه',
+			'ge.moteurs.raisons.niveau_voisin' => 'مستوى مجاور',
+			'ge.moteurs.raisons.niveau_different' => 'مستوى بعيد',
+			'ge.moteurs.raisons.niveau_inconnu' => 'المستوى غير معروف',
+			'ge.moteurs.raisons.etape_identique' => 'المرحلة نفسها من البرنامج',
+			'ge.moteurs.raisons.age_proche' => 'أعمار متقاربة',
+			'ge.moteurs.raisons.age_different' => 'أعمار متباعدة',
+			'ge.moteurs.raisons.meme_langue' => 'لغة الدرس نفسها',
+			'ge.moteurs.raisons.langue_differente' => 'لغة الدرس مختلفة',
+			'ge.moteurs.raisons.remplissage' => 'الصف يمتلئ جيدًا',
+			'ge.moteurs.raisons.enseignant_attitre' => 'صف له معلّم ثابت',
+			'ge.moteurs.raisons.classe_sans_enseignant' => 'صف بانتظار معلّم',
+			'ge.moteurs.raisons.fratrie_enseignant' => 'معلّم غير معلّم الأخ أو الأخت',
+			'ge.moteurs.raisons.classe_pleine' => 'الصف ممتلئ',
+			'ge.moteurs.raisons.photo_enfant_manquante' => 'صورة الطفل ناقصة',
+			'ge.moteurs.raisons.pas_encore_accepte' => 'يجب قبول الطلب أولًا',
+			'ge.moteurs.raisons.genre_inconnu' => 'النوع غير معروف',
+			'ge.moteurs.raisons.compte_non_valide' => 'الحساب لم يعد صالحًا',
+			'ge.moteurs.raisons.famille_en_dette' => 'على العائلة دين مفتوح',
+			'ge.moteurs.raisons.deja_en_classe' => 'الطالب في صف بالفعل',
+			'ge.moteurs.raisons.fratrie_meme_classe' => 'أخ أو أخت في هذا الصف بالفعل',
+			'ge.moteurs.raisons.genre_incompatible' => 'نوع الصف لا يناسب',
+			'ge.moteurs.raisons.type_incompatible' => 'فئة الصف لا تناسب',
+			'ge.moteurs.raisons.horaire_impossible' => 'يتزامن مع حصة مقرّرة',
 			_ => null,
 		};
 	}
