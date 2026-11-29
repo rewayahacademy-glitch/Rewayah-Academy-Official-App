@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-29T00:20Z",
+ "mis_a_jour": "2026-11-29T00:35Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -49,10 +49,10 @@
    "zone": "serveur",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-paiement-correctif",
-   "pr": null,
-   "preuve": null
+   "pr": 728,
+   "preuve": "cause principale = règle « pas d'avance sans classe » (16 des 19 élèves sans classe en prod) ; défaut corrigé = dette de famille bloquant le prépaiement ; 30 contrôles verts ; migration 20261210100000 + Edge recharge-payer"
   },
   {
    "id": "V0-DIAG-COMPTES",
@@ -228,7 +228,7 @@
    "depend_de": [
     "V0-DIAG-PAIEMENT"
    ],
-   "statut": "a_faire",
+   "statut": "en_cours",
    "branche": null,
    "pr": null,
    "preuve": null
