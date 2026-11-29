@@ -20,6 +20,8 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 
 import '../../core/domain/enums.dart';
+import '../../core/gestion_eleves/capacites_direction.dart'
+    show capacitesDirectionProvider;
 import '../../core/gestion_eleves/porte_bureau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -201,14 +203,18 @@ class EspacesCompteControleur extends Notifier<EspacesCompte> {
     if (!session.resolue) return EspacesCompte.enAttente;
     // V1-EQUIPE-INVITER-EXISTANT : une capacite d'equipe (jamais le role) ajoute
     // le bureau de la direction a l'espace de l'enseignant ou du comptable.
-    final EntreeEspace? bureau = entreeBureauDeLaDirection(
-      ref.watch(capacitesBureauProvider),
-    );
     final EspaceTravail? principal = switch (session.role) {
       AppRole.teacher => EspaceTravail.enseignement,
       AppRole.accountant => EspaceTravail.comptabilite,
       _ => null,
     };
+    // Le role (celui de la session lue ici) ne dit que qui est concerne ; ce
+    // qui ouvre le bureau, ce sont les capacites lues sur le serveur.
+    final EntreeEspace? bureau = principal == null
+        ? null
+        : entreeBureauDeLaDirection(
+            ref.watch(capacitesDirectionProvider).value,
+          );
     if (bureau != null && principal != null) {
       return EspacesCompte(
         disponibles: <EspaceTravail>[principal, EspaceTravail.bureau],

@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/router/redirection.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/widgets/nav_shell.dart' show PiedComptePanneau;
 
 import '../capture/outil_capture.dart';
 import '../support/gestion_eleves/faux_capacites.dart';
@@ -64,7 +65,7 @@ void main() {
     final CapacitesDirection eleves = _caps(<CapaciteDirection>[
       CapaciteDirection.elevesVoir,
     ]);
-    final String restreint = '?$parametreBureauRestreint=1';
+    const String restreint = '?$parametreBureauRestreint=1';
 
     test('un enseignant sans capacite est refuse sur /admin/eleves, comme '
         'avant', () {
@@ -323,6 +324,60 @@ void main() {
       expect(chemin(r), startsWith(RoutesGestionEleves.eleves));
     });
 
+    Future<void> ouvrirMenuCompte(WidgetTester tester) async {
+      await tester.tap(find.byType(PiedComptePanneau).first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('« Bureau de la direction » apparait dans le menu du compte '
+        'de l\'enseignant qui porte une capacite, jamais sans', (
+      WidgetTester tester,
+    ) async {
+      await monter(
+        tester,
+        Routes.enseignantJournee,
+        caps: const <CapaciteDirection>[CapaciteDirection.elevesVoir],
+      );
+      await ouvrirMenuCompte(tester);
+      expect(find.text(t.compte.espaceBureau), findsOneWidget);
+    });
+
+    testWidgets('sans capacite, le menu du compte n\'a pas d\'entree vers la '
+        'direction', (WidgetTester tester) async {
+      await monter(
+        tester,
+        Routes.enseignantJournee,
+        caps: const <CapaciteDirection>[],
+      );
+      await ouvrirMenuCompte(tester);
+      expect(find.text(t.compte.espaceBureau), findsNothing);
+    });
+
+    testWidgets('des capacites que aucune page ne couvre : pas d\'entree '
+        'qui mene nulle part', (WidgetTester tester) async {
+      await monter(
+        tester,
+        Routes.enseignantJournee,
+        caps: const <CapaciteDirection>[CapaciteDirection.equipeInviter],
+      );
+      await ouvrirMenuCompte(tester);
+      expect(find.text(t.compte.espaceBureau), findsNothing);
+    });
+
+    testWidgets('dans le bureau, « Mon espace enseignant » ramene a la '
+        'journee', (WidgetTester tester) async {
+      final GoRouter r = await monter(
+        tester,
+        RoutesGestionEleves.eleves,
+        caps: const <CapaciteDirection>[CapaciteDirection.elevesVoir],
+      );
+      await ouvrirMenuCompte(tester);
+      expect(find.text(t.compte.monEspaceEnseignant), findsOneWidget);
+      await tester.tap(find.text(t.compte.monEspaceEnseignant));
+      await tester.pumpAndSettle();
+      expect(chemin(r), startsWith(Routes.enseignantJournee));
+    });
+
     testWidgets('un parent n\'entre jamais sur /admin/eleves', (
       WidgetTester tester,
     ) async {
@@ -342,6 +397,29 @@ void main() {
       ('1280', const Size(1280, 800)),
       ('390', const Size(390, 844)),
     ]) {
+      testWidgets('menu-enseignant-${v.$1}', (WidgetTester tester) async {
+        masquerRubanDebug();
+        await monterRouteur(
+          tester,
+          Routes.enseignantJournee,
+          source: FausseSourceSession(_session(AppRole.teacher)),
+          taille: v.$2,
+          surcharges: <Override>[
+            portCapacitesDirectionProvider.overrideWithValue(
+              FauxCapacites.liste(const <CapaciteDirection>[
+                CapaciteDirection.elevesVoir,
+                CapaciteDirection.inscriptionsVoir,
+              ]),
+            ),
+          ],
+        );
+        await tester.pumpAndSettle();
+        if (v.$2.width >= 600) {
+          await tester.tap(find.byType(PiedComptePanneau).first);
+          await tester.pumpAndSettle();
+        }
+        await capturerVue(tester, 'bureau-enseignant-entree-${v.$1}');
+      });
       testWidgets('bureau-enseignant-${v.$1}', (WidgetTester tester) async {
         masquerRubanDebug();
         final GoRouter r = await monterRouteur(

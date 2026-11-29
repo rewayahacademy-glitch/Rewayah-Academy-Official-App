@@ -258,7 +258,10 @@ class AdminShell extends StatelessWidget {
     actif: false,
     repliee: repliee,
     guide: false,
-    onAller: (String _) => onCompte(),
+    // Le Compte ouvre le compte ; l'autre espace de la personne (« Mon espace
+    // enseignant ») ouvre son adresse.
+    onAller: (String chemin) =>
+        chemin == Routes.compte ? onCompte() : onAller(chemin),
     onDeconnexion: onDeconnexion,
     entreeEspace: entreeEspace,
   );
