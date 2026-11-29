@@ -598,22 +598,36 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     final Widget? filtresPanneau = bureau && _filtresOuverts
         ? _filtresVue(deLaVue, maintenant, filtre, etroit: false, panneau: true)
         : null;
-    final Widget vuesChoix = SelecteurSection<VueComptes>(
-      key: const ValueKey<String>('comptes-vues'),
-      libelle: t.admin.comptes.vues,
-      valeur: _vue,
-      onChange: _choisirVue,
-      sections: <Segment<VueComptes>>[
-        for (final VueComptes v in vues)
-          Segment<VueComptes>(
-            valeur: v,
-            libelle: t.admin.comptes.vueNombre(
-              vue: _nomVue(v),
-              n: '${parVue[v]!.length}',
+    // Une seule vue (pas de comptes de la direction) : un selecteur de section
+    // exige deux sections ; la vue se dit alors par son nom, sans choix.
+    final Widget vuesChoix = vues.length < 2
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              t.admin.comptes.vueNombre(
+                vue: _nomVue(_vue),
+                n: '${parVue[_vue]!.length}',
+              ),
+              key: const ValueKey<String>('comptes-vues'),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-          ),
-      ],
-    );
+          )
+        : SelecteurSection<VueComptes>(
+            key: const ValueKey<String>('comptes-vues'),
+            libelle: t.admin.comptes.vues,
+            valeur: _vue,
+            onChange: _choisirVue,
+            sections: <Segment<VueComptes>>[
+              for (final VueComptes v in vues)
+                Segment<VueComptes>(
+                  valeur: v,
+                  libelle: t.admin.comptes.vueNombre(
+                    vue: _nomVue(v),
+                    n: '${parVue[v]!.length}',
+                  ),
+                ),
+            ],
+          );
     final Widget? synthese = _synthese(comptes);
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

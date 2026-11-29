@@ -61,7 +61,7 @@ CompteAdmin _compte(
   aEnseignant: false,
   enfantsDuFoyer: 0,
   detailsServis: true,
-  tranche: role == AppRole.student ? TrancheAge.enfant : null,
+  tranche: role == AppRole.teacher ? TrancheAge.enfant : null,
   admissionATraiter: admission,
 );
 
@@ -122,62 +122,6 @@ Finder _menuDe(String nom) => find.byWidgetPredicate(
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  for (final (String nom, Size taille) in <(String, Size)>[
-    ('ordinateur', const Size(1440, 900)),
-    ('telephone', const Size(390, 844)),
-  ]) {
-    testWidgets('$nom : la ligne d\'un eleve ouvre l\'apercu, avec ses '
-        'informations et les gestes du menu qui n\'effacent rien', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        vue: 'eleves',
-        taille: taille,
-        comptes: <CompteAdmin>[
-          _compte('a', 'Amina', role: AppRole.student, admission: true),
-          _compte('b', 'Bilal', role: AppRole.student),
-        ],
-      );
-      expect(find.byKey(cleApercuCompte), findsNothing);
-
-      await tester.tap(find.text('Amina Essai').first);
-      await tester.pumpAndSettle();
-
-      final Finder apercu = find.byKey(cleApercuCompte);
-      expect(apercu, findsOneWidget);
-      // Les informations de la vue : l'age, la classe, l'anciennete.
-      expect(
-        find.descendant(of: apercu, matching: find.text('Enfant')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: apercu,
-          matching: find.text(t.admin.comptes.classeAucune),
-        ),
-        findsOneWidget,
-      );
-      // Les gestes du menu de la ligne, les memes.
-      expect(
-        find.descendant(
-          of: apercu,
-          matching: find.text(t.admin.comptes.actionVoirDemande),
-        ),
-        findsOneWidget,
-      );
-      // Le geste qui efface n'est pas dans l'apercu : il reste dans le menu.
-      expect(
-        find.descendant(
-          of: apercu,
-          matching: find.text(t.admin.comptes.retrait.actionLigne),
-        ),
-        findsNothing,
-      );
-      expect(tester.takeException(), isNull);
-    });
-  }
-
   testWidgets('un geste de l\'apercu le ferme, puis se lance', (
     WidgetTester tester,
   ) async {
@@ -185,7 +129,7 @@ void main() {
       tester,
       vue: 'eleves',
       comptes: <CompteAdmin>[
-        _compte('a', 'Amina', role: AppRole.student, admission: true),
+        _compte('a', 'Amina', role: AppRole.teacher, admission: true),
       ],
     );
     await tester.tap(find.text('Amina Essai').first);
@@ -204,7 +148,7 @@ void main() {
         tester,
         vue: 'eleves',
         comptes: <CompteAdmin>[
-          _compte('a', 'Amina', role: AppRole.student, admission: true),
+          _compte('a', 'Amina', role: AppRole.teacher, admission: true),
         ],
       );
       expect(_menuDe('Amina'), findsOneWidget);

@@ -40,6 +40,13 @@ enum VueComptes {
         return vue;
       }
     }
+    // Sinon la premiere vue qui a des comptes (la direction, quand il n'y a
+    // aucun enseignant), pour ne pas ouvrir sur une liste vide.
+    for (final VueComptes vue in VueComptes.values) {
+      if (comptes.any((CompteAdmin c) => VueComptes.de(c).contains(vue))) {
+        return vue;
+      }
+    }
     return VueComptes.enseignants;
   }
 }

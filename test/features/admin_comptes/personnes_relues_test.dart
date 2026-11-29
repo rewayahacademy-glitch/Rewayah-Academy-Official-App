@@ -55,7 +55,7 @@ class _Comptes implements ServiceComptes {
       identifiant: 'STUDENT-AA-000001',
       prenom: 'Lina',
       nom: 'Diallo',
-      role: AppRole.student,
+      role: AppRole.teacher,
       etat: AccountStatus.active,
       inscritLe: DateTime.now().subtract(const Duration(days: 10)),
       accesJusquAu: null,
@@ -229,7 +229,7 @@ void main() {
       hote(
         const MediaQuery(
           data: MediaQueryData(size: Size(1440, 900)),
-          child: ComptesPage(requete: <String, String>{'vue': 'eleves'}),
+          child: ComptesPage(requete: <String, String>{'vue': 'enseignants'}),
         ),
         surcharges: <Override>[
           serviceComptesProvider.overrideWithValue(_Comptes()),

@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
@@ -25,6 +26,7 @@ import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
@@ -222,12 +224,50 @@ GroupeAdmin _groupe(String id, String libelle) => GroupeAdmin(
   actif: true,
 );
 
+/// Le port des retraits de comptes : garde les identifiants envoyes.
+class _PortRetraits implements PortRetraitsComptes {
+  final List<List<String>> envois = <List<String>>[];
+
+  @override
+  Future<List<ResultatRetrait>> retirer(
+    List<String> ids, {
+    String? motif,
+    bool anonymiserMaintenant = false,
+  }) async {
+    envois.add(ids);
+    return <ResultatRetrait>[
+      for (final String id in ids)
+        ResultatRetrait(
+          id: id,
+          retire: true,
+          anonymiserLe: DateTime(2026, 12, 3),
+        ),
+    ];
+  }
+
+  @override
+  Future<PageRetraits> lister({
+    EtatRetraits etat = EtatRetraits.enCours,
+    CurseurRetraits? apres,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<List<ResultatRestauration>> restaurer(List<String> ids) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ResultatSuppressionEnfant> supprimerProfilEnfant(String eleveId) =>
+      throw UnimplementedError();
+}
+
 List<Override> _surcharges({
   FauxEleves? eleves,
   FauxFamilles? familles,
   FauxCapacites? capacites,
   FauxContactFamille? contact,
+  _PortRetraits? retraits,
 }) => <Override>[
+  portRetraitsComptesProvider.overrideWithValue(retraits ?? _PortRetraits()),
   capacitesDirectionProvider.overrideWith(
     (Ref _) => (capacites ?? FauxCapacites.toutes()).lire(),
   ),
@@ -375,6 +415,28 @@ void main() {
       );
       await laisser(tester);
       expect(find.byKey(ElevesPage.cleLigne('e0')), findsNothing);
+    });
+
+    testWidgets('« Supprimer ce compte » : le geste de l\u2019ancienne page '
+        'Comptes, confirme, avec le profil de l\u2019eleve', (tester) async {
+      final _PortRetraits port = _PortRetraits();
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/eleves',
+        ecran: (_) => const ElevesPage(),
+        surcharges: _surcharges(retraits: port),
+        largeur: 1440,
+        hauteur: 900,
+      );
+      await tester.tap(find.byType(MenuActions).first);
+      await laisser(tester);
+      await tester.tap(find.text('Supprimer ce compte'));
+      await laisser(tester);
+      // La confirmation dit de qui il s'agit ; rien n'est parti avant.
+      expect(port.envois, isEmpty);
+      await tester.tap(find.text('Supprimer le compte').last);
+      await laisser(tester);
+      expect(port.envois.single, <String>['e0']);
     });
 
     testWidgets('vide : une phrase, pas un tableau vide', (tester) async {
@@ -582,6 +644,29 @@ void main() {
       await tester.tap(find.byKey(FamillePage.cleEcrire));
       await laisser(tester);
     }
+
+    testWidgets('« Supprimer ce compte » : le compte du titulaire, confirme', (
+      tester,
+    ) async {
+      final _PortRetraits port = _PortRetraits();
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles/f0',
+        ecran: (_) => const FamillePage(foyerId: 'f0'),
+        autres: <String>['/admin/familles', '/admin/eleves/:eleveId'],
+        surcharges: _surcharges(retraits: port),
+        largeur: 1440,
+        hauteur: 1800,
+      );
+      await tester.tap(find.byType(MenuActions).first);
+      await laisser(tester);
+      await tester.tap(find.text('Supprimer ce compte'));
+      await laisser(tester);
+      expect(port.envois, isEmpty);
+      await tester.tap(find.text('Supprimer le compte').last);
+      await laisser(tester);
+      expect(port.envois.single, <String>['a1']);
+    });
 
     testWidgets('e-mail : sans la capacite, aucun bouton', (tester) async {
       await monter(tester, capacites: FauxCapacites.aucune());

@@ -101,14 +101,20 @@ void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   group('lecture du bloc paiement', () {
-    test('les quatre etats viennent du serveur, un mot inconnu vaut a payer', () {
-      expect(EtatPaiementEleve.depuis('paye'), EtatPaiementEleve.paye);
-      expect(EtatPaiementEleve.depuis('en_retard'), EtatPaiementEleve.enRetard);
-      expect(EtatPaiementEleve.depuis('exonere'), EtatPaiementEleve.exonere);
-      expect(EtatPaiementEleve.depuis('a_payer'), EtatPaiementEleve.aPayer);
-      expect(EtatPaiementEleve.depuis('inconnu'), EtatPaiementEleve.aPayer);
-      expect(EtatPaiementEleve.depuis(null), EtatPaiementEleve.aPayer);
-    });
+    test(
+      'les quatre etats viennent du serveur, un mot inconnu vaut a payer',
+      () {
+        expect(EtatPaiementEleve.depuis('paye'), EtatPaiementEleve.paye);
+        expect(
+          EtatPaiementEleve.depuis('en_retard'),
+          EtatPaiementEleve.enRetard,
+        );
+        expect(EtatPaiementEleve.depuis('exonere'), EtatPaiementEleve.exonere);
+        expect(EtatPaiementEleve.depuis('a_payer'), EtatPaiementEleve.aPayer);
+        expect(EtatPaiementEleve.depuis('inconnu'), EtatPaiementEleve.aPayer);
+        expect(EtatPaiementEleve.depuis(null), EtatPaiementEleve.aPayer);
+      },
+    );
 
     test('facture et remise lues ; absentes, nulles', () {
       final PaiementFiche p = PaiementFiche.depuisJson(<String, dynamic>{
@@ -137,9 +143,12 @@ void main() {
       expect(vide.dejaPaye, isTrue);
     });
 
-    test('un serveur d\'avant le lot : pas de section, pas d\'etat invente', () {
-      expect(FicheEleveDirection.depuisJson(_json(null))!.paiement, isNull);
-    });
+    test(
+      'un serveur d\'avant le lot : pas de section, pas d\'etat invente',
+      () {
+        expect(FicheEleveDirection.depuisJson(_json(null))!.paiement, isNull);
+      },
+    );
   });
 
   group('la section', () {
@@ -260,10 +269,7 @@ void main() {
       );
       await tester.tap(find.byKey(SectionPaiementFiche.cleGeste('demander')));
       await tester.pumpAndSettle();
-      expect(
-        find.text(t.admin.ficheEleve.paiement.echecTitre),
-        findsOneWidget,
-      );
+      expect(find.text(t.admin.ficheEleve.paiement.echecTitre), findsOneWidget);
       expect(find.textContaining('non envoy'), findsNothing);
     });
 
@@ -293,7 +299,9 @@ void main() {
       await tester.tap(find.byKey(SectionPaiementFiche.cleGeste('reporter')));
       await tester.pumpAndSettle();
       expect(
-        find.text(t.admin.finance.tarifs.reporterTitre(dePrenom: deDevant('Yasmine'))),
+        find.text(
+          t.admin.finance.tarifs.reporterTitre(dePrenom: deDevant('Yasmine')),
+        ),
         findsWidgets,
       );
       expect(find.text(t.admin.finance.tarifs.reporterMois), findsOneWidget);

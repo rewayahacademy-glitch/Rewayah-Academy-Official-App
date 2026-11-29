@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/recherche/modeles_recherche.dart';
 import 'package:rewayah_academy/core/recherche/port_recherche.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
@@ -782,7 +783,7 @@ void main() {
     );
 
     test('arbitrage (a) : le resultat de la direction ouvre la liste des '
-        'comptes (vue Eleves) filtree sur le matricule', () async {
+        'eleves cherchee sur le matricule', () async {
       final ProviderContainer c = await _conteneur(
         production(
           const _RaFixe(<String, ElevePourRa>{
@@ -804,7 +805,7 @@ void main() {
       expect(trouve.contexte, 'RA-26-4817');
       expect(
         cheminPourCible(trouve.cible, EspaceRecherche.administration),
-        '${Routes.adminPersonnesComptes}?vue=eleves&q=RA-26-4817',
+        '${RoutesGestionEleves.eleves}?q=RA-26-4817',
       );
       // Les autres espaces gardent leur regle : pas de fiche pour eux.
       expect(cheminPourCible(trouve.cible, EspaceRecherche.comptable), isNull);
