@@ -10323,6 +10323,7 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get paiementIndisponibleTitre => 'الدفع غير متاح بعد';
 	@override String get paiementIndisponiblePhrase => 'لم يُجرَ أي دفع. الدفع عبر الإنترنت غير مفتوح في التطبيق بعد.';
 	@override late final _Traductions$adulte$recharge$formules$ar formules = _Traductions$adulte$recharge$formules$ar._(_root);
+	@override String get detteFamilleLigne => 'رسوم مستحقة على الأسرة';
 	@override String get montantChangeTitre => 'تغيّر المبلغ';
 	@override String get montantChangePhrase => 'تغيّرت فاتورة أو شهر منذ تحقّقكم. لم يُدفع أي مبلغ. تحقّقوا من جديد قبل الدفع.';
 	@override String get montantChangeAction => 'تحقّق من جديد';
@@ -14645,6 +14646,7 @@ class _Traductions$ge$antifuite$ar extends Traductions$ge$antifuite$fr {
 	@override String get masque => 'بيانات تواصل محجوبة';
 	@override String get masqueAide => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.';
 	@override String get titre => 'بيانات التواصل المحجوبة';
+	@override String get droits => 'ليست لحسابك صلاحية الاطلاع على بيانات التواصل المحجوبة. اطلب من المشرف الأعلى منحك إياها.';
 	@override String get sousTitre => 'الرسائل التي حُجب فيها رقم أو عنوان أو رابط قبل وصولها إلى أسرة.';
 	@override late final _Traductions$ge$antifuite$vues$ar vues = _Traductions$ge$antifuite$vues$ar._(_root);
 	@override late final _Traductions$ge$antifuite$vide$ar vide = _Traductions$ge$antifuite$vide$ar._(_root);
@@ -29495,6 +29497,8 @@ class _Traductions$adulte$recharge$explication$synthese$ar extends Traductions$a
 	@override String moisSansDate({required Object montant}) => 'تدفعون شهرًا واحدًا، ⁨${montant}⁩. ويُحتسب منذ بداية حصصكم.';
 	@override String get aucunCreneau => 'لا يمكن الدفع حاليًا. اختاروا موعدًا أولًا، ثم يمكنكم الدفع.';
 	@override String get avantPremierMois => 'قبل بدء الحصص، يمكن دفع شهر واحد فقط.';
+	@override String limiteBourse({required Object mois}) => 'ينتهي تسعيركم الخاص في ⁨${mois}⁩: يمكنكم الدفع حتى ⁨${mois}⁩ دون تجاوزه.';
+	@override String limiteAccesOffert({required Object mois}) => 'الوصول مجاني لكم حتى ⁨${mois}⁩: لا شيء تدفعونه إلى ذلك الحين.';
 }
 
 // Path: adulte.recharge.explication.mois
@@ -43447,6 +43451,7 @@ extension on TraductionsAr {
 			'adulte.recharge.paiementIndisponiblePhrase' => 'لم يُجرَ أي دفع. الدفع عبر الإنترنت غير مفتوح في التطبيق بعد.',
 			'adulte.recharge.formules.trimestriel' => ({required Object montant}) => '⁨${montant}⁩ مقابل 3 أشهر، تُدفع مقدّمًا',
 			'adulte.recharge.formules.annuel' => ({required Object montant}) => '⁨${montant}⁩ مقابل 12 شهرًا، تُدفع مقدّمًا',
+			'adulte.recharge.detteFamilleLigne' => 'رسوم مستحقة على الأسرة',
 			'adulte.recharge.montantChangeTitre' => 'تغيّر المبلغ',
 			'adulte.recharge.montantChangePhrase' => 'تغيّرت فاتورة أو شهر منذ تحقّقكم. لم يُدفع أي مبلغ. تحقّقوا من جديد قبل الدفع.',
 			'adulte.recharge.montantChangeAction' => 'تحقّق من جديد',
@@ -43460,6 +43465,8 @@ extension on TraductionsAr {
 			'adulte.recharge.explication.synthese.moisSansDate' => ({required Object montant}) => 'تدفعون شهرًا واحدًا، ⁨${montant}⁩. ويُحتسب منذ بداية حصصكم.',
 			'adulte.recharge.explication.synthese.aucunCreneau' => 'لا يمكن الدفع حاليًا. اختاروا موعدًا أولًا، ثم يمكنكم الدفع.',
 			'adulte.recharge.explication.synthese.avantPremierMois' => 'قبل بدء الحصص، يمكن دفع شهر واحد فقط.',
+			'adulte.recharge.explication.synthese.limiteBourse' => ({required Object mois}) => 'ينتهي تسعيركم الخاص في ⁨${mois}⁩: يمكنكم الدفع حتى ⁨${mois}⁩ دون تجاوزه.',
+			'adulte.recharge.explication.synthese.limiteAccesOffert' => ({required Object mois}) => 'الوصول مجاني لكم حتى ⁨${mois}⁩: لا شيء تدفعونه إلى ذلك الحين.',
 			'adulte.recharge.explication.mois.separateur' => '، ',
 			'adulte.recharge.explication.mois.et' => ({required Object liste, required Object dernier}) => '⁨${liste}⁩ و⁨${dernier}⁩',
 			'adulte.recharge.explication.mois.plage' => ({required Object debut, required Object fin}) => 'من ⁨${debut}⁩ إلى ⁨${fin}⁩',
@@ -43670,11 +43677,11 @@ extension on TraductionsAr {
 			'adulte.acceptation.autres' => 'معلمك لا يرى شيئًا من أسرتك. يرى فريق الأكاديمية الربط، لإدارته واعتماده عند الحاجة.',
 			'adulte.acceptation.dureeTitre' => 'إلى متى',
 			'adulte.acceptation.duree' => ({required Object quePrenom}) => 'يستمر الربط حتى تغادر باقة الأسرة، أو ينهيه ⁨${quePrenom}⁩.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.acceptation.conservation' => ({required Object duree}) => 'نحتفظ بأثر الربط ⁨${duree}⁩.',
 			'adulte.acceptation.partirTitre' => 'كيف تغادر',
 			'adulte.acceptation.partir' => 'في «مساحتي»، «باقة الأسرة»، «مغادرة باقة الأسرة». لا تحتاج إلى موافقته. يبقى حسابك ودروسك وسجلك ورصيدك متاحة.',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.acceptation.refusTitre' => 'إن رفضت',
 			'adulte.acceptation.refus' => 'لا يتغير شيء في حسابك ولا دروسك ولا رصيدك.',
 			'adulte.acceptation.validation' => 'يجب أن تعتمد إدارة الأكاديمية هذا الربط. وإلى ذلك الحين، يعمل حسابك ودروسك بشكل عادي.',
@@ -44184,11 +44191,11 @@ extension on TraductionsAr {
 			'controleur.historique.faitsIndisponibles' => 'السجل التلقائي لهذه الزيارة (الساعات، الطلاب الحاضرون، إعادة الاتصال) لم يصل بعد: انتهت الحصة للتو أو انقطع الاتصال. سيظهر هنا بمجرد وصوله. باقي التقرير موثوق.',
 			'controleur.historique.motif' => ({required Object motif}) => 'السبب: ⁨${motif}⁩',
 			'controleur.historique.ajouterComplement' => 'إضافة تكملة',
+			_ => null,
+		} ?? switch (path) {
 			'controleur.complement.bandeau' => 'ستُضاف هذه التكملة إلى التقرير الموجود.',
 			'controleur.complement.questionMotif' => 'لماذا تضيف هذه التكملة؟',
 			'controleur.complement.contexteMotif' => 'اختياري: السبب يساعد الإدارة على قراءة التكملة. التقرير الأصلي لا يتغير.',
-			_ => null,
-		} ?? switch (path) {
 			'controleur.complement.precision' => 'توضيح',
 			'controleur.complement.precisionAide' => 'حين تنقص تفصيلة · يكمّل التقرير دون أن يغيّر فيه شيئًا',
 			'controleur.complement.correction' => 'تصحيح',
@@ -44698,11 +44705,11 @@ extension on TraductionsAr {
 			'recrutement.dossier3.synthese.memorisationValeurs.aucune' => 'لا شيء',
 			'recrutement.dossier3.synthese.memorisationValeurs.moins_10_juz' => 'أقل من 10 أجزاء',
 			'recrutement.dossier3.synthese.memorisationValeurs.de_10_a_29_juz' => 'من 10 إلى 29 جزءًا',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.dossier3.synthese.memorisationValeurs.coran_entier' => 'القرآن كاملًا',
 			'recrutement.dossier3.synthese.ijazaValeurs.oui' => 'نعم',
 			'recrutement.dossier3.synthese.ijazaValeurs.pret_test' => 'لا، جاهز لاختبار',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.dossier3.synthese.ijazaValeurs.non' => 'لا',
 			'recrutement.dossier3.synthese.publicValeurs.k69' => '6-9 سنوات',
 			'recrutement.dossier3.synthese.publicValeurs.k1013' => '10-13 سنة',
@@ -45212,11 +45219,11 @@ extension on TraductionsAr {
 			'recrutement.parcours.langues.autreDescription' => 'لغة ليست في القائمة. ستراها الإدارة.',
 			'recrutement.parcours.langues.dansReferentiel' => 'تقدّم أكاديمية الرواية دروسًا بهذه اللغة.',
 			'recrutement.parcours.langues.horsReferentiel' => 'لا تقدّم أكاديمية الرواية دروسًا بهذه اللغة بعد. يمكنك اختيارها: ستراها الإدارة.',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.parcours.langues.chercher' => 'ابحث عن لغة أخرى',
 			'recrutement.parcours.langues.recherche' => 'البحث عن لغة',
 			'recrutement.parcours.langues.rechercheAide' => 'اسم اللغة',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.parcours.langues.aucune' => 'لا توجد لغة مطابقة.',
 			'recrutement.parcours.langues.retour' => 'العودة إلى اللغات المقترحة',
 			'recrutement.parcours.pays.autre' => 'بلد آخر',
@@ -45726,11 +45733,11 @@ extension on TraductionsAr {
 			'argent.transparence.intro' => 'هكذا يتوزع كل دفعة يدفعها الطالب، بندًا بندًا، بالنسب المئوية.',
 			'argent.transparence.repartitionTitre' => 'أين تذهب كل دفعة',
 			'argent.transparence.version' => ({required Object date}) => 'تقدير للأسعار المعمول بها ابتداءً من ⁨${date}⁩.',
+			_ => null,
+		} ?? switch (path) {
 			'argent.transparence.part' => ({required Object valeur}) => '⁨${valeur}⁩ ٪',
 			'argent.transparence.virgule' => '٫',
 			'argent.transparence.total' => 'المجموع',
-			_ => null,
-		} ?? switch (path) {
 			'argent.transparence.postes.enseignant' => 'معلّم الصف',
 			'argent.transparence.postes.fraisCarteChange' => 'رسوم الدفع بالبطاقة وتحويل العملة',
 			'argent.transparence.postes.fraisEnvoiPaie' => 'رسوم إرسال أجور المعلّمين',
@@ -46240,11 +46247,11 @@ extension on TraductionsAr {
 			'admissions.rechercherAide' => 'اسم أو عنوان بريد إلكتروني أو مرجع.',
 			'admissions.lectureErreur' => 'لا تظهر الطلبات الآن. أعد المحاولة بعد قليل.',
 			'admissions.vide' => 'لا طلبات في الوقت الحالي.',
+			_ => null,
+		} ?? switch (path) {
 			'admissions.videRecherche' => 'لا طلب يطابق هذا البحث.',
 			'admissions.pagePrecedente' => 'الصفحة السابقة',
 			'admissions.pageSuivante' => 'الصفحة التالية',
-			_ => null,
-		} ?? switch (path) {
 			'admissions.pageSur' => ({required Object n, required Object total}) => 'الصفحة ⁨${n}⁩ من ⁨${total}⁩',
 			'admissions.feuilleTitre' => ({required Object deNom}) => 'طلب ⁨${deNom}⁩',
 			'admissions.ouvrir' => ({required Object deNom}) => 'فتح طلب ⁨${deNom}⁩',
@@ -46754,11 +46761,11 @@ extension on TraductionsAr {
 			'candidatsFlux.importFormulaires.controle.aCorriger.titre' => 'تحتاج إلى تصحيح',
 			'candidatsFlux.importFormulaires.controle.aCorriger.aide' => 'لن تُستورد هذه الأسطر.',
 			'candidatsFlux.importFormulaires.controle.avertissements.titre' => 'للمراجعة',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.controle.avertissements.aide' => 'تُستورد هذه الأسطر مع نقطة تحتاج إلى تحقق.',
 			'candidatsFlux.importFormulaires.controle.ignorees.titre' => 'متجاهَلة',
 			'candidatsFlux.importFormulaires.controle.ignorees.aide' => 'أسطر فارغة أو مكررة بالمطابقة.',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.controle.ligne' => ({required Object ligne, required Object motif}) => 'السطر ⁨${ligne}⁩: ⁨${motif}⁩',
 			'candidatsFlux.importFormulaires.controle.plus' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'عرض ⁨${n}⁩ سطر إضافي', one: 'عرض سطر إضافي', two: 'عرض سطرين إضافيين', few: 'عرض ⁨${n}⁩ أسطر إضافية', many: 'عرض ⁨${n}⁩ سطرًا إضافيًا', other: 'عرض ⁨${n}⁩ سطر إضافي', ), 
 			'candidatsFlux.importFormulaires.motif.ligneVide' => 'سطر فارغ',
@@ -47268,11 +47275,11 @@ extension on TraductionsAr {
 			'journalSorties.rapport.dureeTotale' => 'المدة الإجمالية',
 			'journalSorties.rapport.plage' => ({required Object debut, required Object fin}) => 'من ⁨${debut}⁩ إلى ⁨${fin}⁩',
 			'journalSorties.rapport.sortieSalle' => 'خروج من القاعة بعد المهلة',
+			_ => null,
+		} ?? switch (path) {
 			'journalSorties.rapport.secondes' => ({required Object n}) => '⁨${n}⁩ ث',
 			'journalSorties.rapport.minutes' => ({required Object n}) => '⁨${n}⁩ د',
 			'journalSorties.rapport.minutesSecondes' => ({required Object m, required Object s}) => '⁨${m}⁩ د ⁨${s}⁩ ث',
-			_ => null,
-		} ?? switch (path) {
 			'journalSorties.rapport.resume' => ({required Object nombre, required Object duree}) => '⁨${nombre}⁩، ⁨${duree}⁩',
 			'journalSorties.rapport.ligneEleve' => ({required Object resume}) => 'الخروج من التطبيق: ⁨${resume}⁩',
 			'journalSorties.reglages.section' => 'الخروج من التطبيق أثناء الحصة',
@@ -47782,11 +47789,11 @@ extension on TraductionsAr {
 			'onboarding.depart.reco.debut' => 'المرحلة 1 · الحروف',
 			'onboarding.depart.reco.debutSuite' => 'تبدأ من البداية، كما هو مخطّط.',
 			'onboarding.depart.reco.aide' => 'المرحلة 1 · الحروف، مراجعة سريعة',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.depart.reco.aideSuite' => 'ثم المرحلة 2.',
 			'onboarding.depart.reco.lente' => 'المرحلة 2 أو 3 · القراءة بالحركات',
 			'onboarding.depart.reco.lenteSuite' => 'بحسب الحصة الأولى.',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.depart.reco.courante' => 'المرحلة 3 أو 4 · القراءة في المصحف',
 			'onboarding.depart.reco.couranteSuite' => 'ثم اختبار نهاية الأساسيات.',
 			'onboarding.depart.reco.memo' => 'المرحلة 4 · السور القصيرة',
@@ -48190,6 +48197,7 @@ extension on TraductionsAr {
 			'ge.antifuite.masque' => 'بيانات تواصل محجوبة',
 			'ge.antifuite.masqueAide' => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.',
 			'ge.antifuite.titre' => 'بيانات التواصل المحجوبة',
+			'ge.antifuite.droits' => 'ليست لحسابك صلاحية الاطلاع على بيانات التواصل المحجوبة. اطلب من المشرف الأعلى منحك إياها.',
 			'ge.antifuite.sousTitre' => 'الرسائل التي حُجب فيها رقم أو عنوان أو رابط قبل وصولها إلى أسرة.',
 			'ge.antifuite.vues.libelle' => 'عرض البلاغات',
 			'ge.antifuite.vues.ouverts' => 'للمراجعة',

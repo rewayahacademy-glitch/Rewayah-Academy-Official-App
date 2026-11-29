@@ -288,6 +288,7 @@ class BeneficiaireRecharge {
     this.dette,
     this.tarif,
     this.rang,
+    this.limite,
   });
 
   /// L'identifiant du profil eleve.
@@ -342,6 +343,11 @@ class BeneficiaireRecharge {
   /// Son rang dans la famille, ou `null` (profil sans rang).
   final int? rang;
 
+  /// Pourquoi les mois d'avance s'arretent ou n'existent pas (bourse qui se
+  /// termine, acces offert), tel que le serveur le rend (PAIEMENT-CORRECTIF,
+  /// 28/11/2026), ou `null` : rien a dire.
+  final LimiteRecharge? limite;
+
   /// L'offre qui porte [montant], ou `null`.
   OptionPaiement? optionPour(Montant montant) {
     for (final OptionPaiement o in options) {
@@ -349,6 +355,36 @@ class BeneficiaireRecharge {
     }
     return null;
   }
+}
+
+/// Ce qui borne les mois d'avance d'un profil, lu du serveur.
+enum NatureLimiteRecharge {
+  /// La bourse se termine : pas de mois d'avance au-dela.
+  bourseFin,
+
+  /// L'acces est offert : rien a payer d'avance.
+  accesOffert,
+}
+
+/// La limite d'un profil : sa nature, le dernier mois couvert, et le nombre
+/// de mois d'avance proposes.
+@immutable
+class LimiteRecharge {
+  /// Cree la limite.
+  const LimiteRecharge({
+    required this.nature,
+    required this.jusquA,
+    required this.maxMois,
+  });
+
+  /// La nature de la limite.
+  final NatureLimiteRecharge nature;
+
+  /// Le dernier mois couvert par la bourse ou l'acces offert.
+  final DateTime jusquA;
+
+  /// Le nombre de mois d'avance proposes (0 : aucun).
+  final int maxMois;
 }
 
 /// Le choix du titulaire pour un beneficiaire : une offre, jamais un montant
@@ -455,7 +491,13 @@ class RecapitulatifRecharge {
     required this.id,
     required this.lignes,
     required this.total,
+    this.detteFamille,
   });
+
+  /// La dette de la famille payee dans ce recapitulatif (PAIEMENT-CORRECTIF,
+  /// 28/11/2026), deja redigee, ou `null` : rien n'est ajoute. Comprise dans
+  /// [total], jamais additionnee dans Flutter.
+  final String? detteFamille;
 
   /// L'identifiant du recapitulatif, que le paiement reprend.
   final String id;
