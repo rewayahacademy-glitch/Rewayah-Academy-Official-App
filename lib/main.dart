@@ -172,8 +172,6 @@ import 'core/equipe/inscription_associe_supabase.dart';
 import 'core/equipe/port_equipe.dart';
 import 'core/equipe/port_inscription_associe.dart';
 import 'core/finance/page_paiement.dart';
-import 'core/gestion_eleves/capacites_direction.dart';
-import 'core/gestion_eleves/capacites_direction_supabase.dart';
 import 'core/foyer/port_reprises_admin.dart';
 import 'core/foyer/reprises_admin_supabase.dart';
 import 'core/fraicheur/port_veille.dart';
@@ -411,11 +409,6 @@ List<Override> _surchargesAppReelle() => <Override>[
   // la direction (RPC whatsapp_famille_direction).
   portWhatsappDirectionProvider.overrideWithValue(
     WhatsappDirectionSupabase(Supabase.instance.client),
-  ),
-  // GESTION-ELEVES (28/11/2026) : les capacites de la direction (RPC
-  // mes_capacites, migration du socle 20261210115000).
-  portCapacitesDirectionProvider.overrideWithValue(
-    CapacitesDirectionSupabase(Supabase.instance.client),
   ),
   portWhatsappFamilleProvider.overrideWithValue(
     WhatsappFamilleSupabase(Supabase.instance.client),
