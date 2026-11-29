@@ -657,10 +657,10 @@
         "V1-E-ELEVES-FAMILLES",
         "V1-E-ELEVES-FAMILLES-B"
       ],
-      "statut": "a_faire",
+      "statut": "fusionnee",
       "branche": null,
-      "pr": null,
-      "preuve": null,
+      "pr": 751,
+      "preuve": "Fusionnée 58e0a9b442 (CI verte, 6 lots). Pastille et vue « Noms à vérifier » (Élèves, Familles), geste « Corriger le nom » (dossier, carte du titulaire), lien de l'enfant (dossier, arbre). Aucune migration. Reste : le directeur corrige les 2 profils « X X » restants par le geste.",
       "decision": "Section « Branchement à faire » de #747."
     },
     {
