@@ -516,6 +516,24 @@ void main() {
         await laisser(tester);
       }
 
+      for (final (int n, String attendu) in <(int, String)>[
+        (1, '1 élève affiché sur 1'),
+        (3, '3 élèves affichés sur 3'),
+      ]) {
+        testWidgets('pied de liste : pluriel juste pour $n', (tester) async {
+          await _monterEleves(
+            tester,
+            eleves: FauxEleves(eleves: _eleves().take(n).toList()),
+            largeur: 1440,
+            hauteur: 1200,
+          );
+          await tester.tap(find.byKey(ElevesPage.cleParFamille));
+          await laisser(tester);
+          expect(find.text(attendu), findsOneWidget);
+          expect(find.textContaining('1 élèves'), findsNothing);
+        });
+      }
+
       testWidgets('une carte par famille, une famille absente a la sienne', (
         tester,
       ) async {

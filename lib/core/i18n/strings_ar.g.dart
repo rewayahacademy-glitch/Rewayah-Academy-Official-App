@@ -14957,7 +14957,14 @@ class _Traductions$ge$eleves$ar extends Traductions$ge$eleves$fr {
 		many: '⁨${n}⁩ طالبًا',
 		other: '⁨${n}⁩ طالب',
 	);
-	@override String position({required Object n, required Object total}) => 'عدد الطلاب المعروضين: ⁨${n}⁩ من ⁨${total}⁩';
+	@override String position({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ طالب معروض من ⁨${total}⁩',
+		one: 'طالب واحد معروض من ⁨${total}⁩',
+		two: 'طالبان معروضان من ⁨${total}⁩',
+		few: '⁨${n}⁩ طلاب معروضين من ⁨${total}⁩',
+		many: '⁨${n}⁩ طالبًا معروضًا من ⁨${total}⁩',
+		other: '⁨${n}⁩ طالب معروض من ⁨${total}⁩',
+	);
 	@override String get suite => 'عرض المزيد';
 	@override String get suiteErreur => 'تعذرت قراءة الباقي. أعد المحاولة بعد قليل.';
 	@override String get vide => 'لا طلاب في هذا العرض.';
@@ -50274,7 +50281,7 @@ extension on TraductionsAr {
 			'ge.eleves.familleNom' => ({required Object nom}) => 'عائلة ⁨${nom}⁩',
 			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'فتح عائلة ⁨${nom}⁩',
 			'ge.eleves.groupeNombre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالب', one: 'طالب واحد', two: 'طالبان', few: '⁨${n}⁩ طلاب', many: '⁨${n}⁩ طالبًا', other: '⁨${n}⁩ طالب', ), 
-			'ge.eleves.position' => ({required Object n, required Object total}) => 'عدد الطلاب المعروضين: ⁨${n}⁩ من ⁨${total}⁩',
+			'ge.eleves.position' => ({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالب معروض من ⁨${total}⁩', one: 'طالب واحد معروض من ⁨${total}⁩', two: 'طالبان معروضان من ⁨${total}⁩', few: '⁨${n}⁩ طلاب معروضين من ⁨${total}⁩', many: '⁨${n}⁩ طالبًا معروضًا من ⁨${total}⁩', other: '⁨${n}⁩ طالب معروض من ⁨${total}⁩', ), 
 			'ge.eleves.suite' => 'عرض المزيد',
 			'ge.eleves.suiteErreur' => 'تعذرت قراءة الباقي. أعد المحاولة بعد قليل.',
 			'ge.eleves.vide' => 'لا طلاب في هذا العرض.',

@@ -19725,7 +19725,10 @@
         "one": "{n} student",
         "other": "{n} students"
       },
-      "position": "{n} students shown out of {total}",
+      "position(plural)": {
+        "one": "{n} student shown out of {total}",
+        "other": "{n} students shown out of {total}"
+      },
       "suite": "Show more",
       "suiteErreur": "The next students could not be read. Try again in a moment.",
       "vide": "No student in this view.",

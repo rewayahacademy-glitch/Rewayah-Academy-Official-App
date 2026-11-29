@@ -14420,7 +14420,10 @@ class _Traductions$ge$eleves$en extends Traductions$ge$eleves$fr {
 		one: '${n} student',
 		other: '${n} students',
 	);
-	@override String position({required Object n, required Object total}) => '${n} students shown out of ${total}';
+	@override String position({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student shown out of ${total}',
+		other: '${n} students shown out of ${total}',
+	);
 	@override String get suite => 'Show more';
 	@override String get suiteErreur => 'The next students could not be read. Try again in a moment.';
 	@override String get vide => 'No student in this view.';
@@ -49219,7 +49222,7 @@ extension on TraductionsEn {
 			'ge.eleves.familleNom' => ({required Object nom}) => '${nom} family',
 			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'Open the ${nom} family',
 			'ge.eleves.groupeNombre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} student', other: '${n} students', ), 
-			'ge.eleves.position' => ({required Object n, required Object total}) => '${n} students shown out of ${total}',
+			'ge.eleves.position' => ({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} student shown out of ${total}', other: '${n} students shown out of ${total}', ), 
 			'ge.eleves.suite' => 'Show more',
 			'ge.eleves.suiteErreur' => 'The next students could not be read. Try again in a moment.',
 			'ge.eleves.vide' => 'No student in this view.',

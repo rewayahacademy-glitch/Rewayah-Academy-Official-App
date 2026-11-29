@@ -19713,7 +19713,10 @@
         "one": "{n} élève",
         "other": "{n} élèves"
       },
-      "position": "{n} élèves affichés sur {total}",
+      "position(plural)": {
+        "one": "{n} élève affiché sur {total}",
+        "other": "{n} élèves affichés sur {total}"
+      },
       "suite": "Voir la suite",
       "suiteErreur": "La suite n’a pas pu être lue. Réessayez dans un instant.",
       "vide": "Aucun élève dans cette vue.",

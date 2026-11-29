@@ -716,7 +716,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            t.ge.eleves.position(n: '$affichees', total: '$total'),
+            t.ge.eleves.position(n: affichees, total: '$total'),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (_suiteEchec) ...<Widget>[

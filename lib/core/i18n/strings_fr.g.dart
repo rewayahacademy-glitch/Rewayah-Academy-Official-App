@@ -30118,8 +30118,11 @@ class Traductions$ge$eleves$fr {
 		other: '${n} élèves',
 	);
 
-	/// fr: '{n} élèves affichés sur {total}'
-	String position({required Object n, required Object total}) => '${n} élèves affichés sur ${total}';
+	/// fr: '(one) {{n} élève affiché sur {total}} (other) {{n} élèves affichés sur {total}}'
+	String position({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève affiché sur ${total}',
+		other: '${n} élèves affichés sur ${total}',
+	);
 
 	/// fr: 'Voir la suite'
 	String get suite => 'Voir la suite';
@@ -81629,7 +81632,7 @@ extension on Traductions {
 			'ge.eleves.familleNom' => ({required Object nom}) => 'Famille ${nom}',
 			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'Ouvrir la famille ${nom}',
 			'ge.eleves.groupeNombre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} élève', other: '${n} élèves', ), 
-			'ge.eleves.position' => ({required Object n, required Object total}) => '${n} élèves affichés sur ${total}',
+			'ge.eleves.position' => ({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} élève affiché sur ${total}', other: '${n} élèves affichés sur ${total}', ), 
 			'ge.eleves.suite' => 'Voir la suite',
 			'ge.eleves.suiteErreur' => 'La suite n’a pas pu être lue. Réessayez dans un instant.',
 			'ge.eleves.vide' => 'Aucun élève dans cette vue.',
