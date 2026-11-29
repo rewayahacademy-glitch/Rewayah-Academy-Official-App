@@ -59,3 +59,9 @@ enseignants ; supprimer une donnée existante.
 - Fable seulement pour une relecture où une erreur coûte de l'argent, ouvre un droit, ou abîme de vraies données ou de vrais
   messages (paiement, remboursement, droits, placement, filtre des messages). Jamais pour concevoir une page, inventorier,
   fusionner ou corriger des textes : Sonnet. Une relecture Fable porte sur un diff précis, pas sur tout un lot déjà relu.
+
+## Machine partagée (pilote, 29/11)
+- Plusieurs agents testent sur la même machine. **Jamais de `pkill`, `killall` ni `kill` d'un processus que tu n'as pas lancé**
+  (`flutter_tester`, `dart`, `postgres`) : tu arrêtes les tests d'un autre agent. Arrête seulement tes propres processus, par leur
+  numéro, que tu as noté au lancement.
+- Une base Postgres de test se supprime dès la fin du rejeu ; un dossier de captures ou de journaux temporaire aussi.
