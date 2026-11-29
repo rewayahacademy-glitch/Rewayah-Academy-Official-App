@@ -14736,7 +14736,7 @@ class _Traductions$ge$placement$ar extends Traductions$ge$placement$fr {
 	// Translations
 	@override String titre({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف';
 	@override String get titreAcceptation => 'قبول ووضع في صف';
-	@override String titreGroupe({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف';
+	@override String titreGroupe({required Object n}) => 'وضع في صفوف: ⁨${n}⁩';
 	@override String get contexte => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.';
 	@override String get contexteGroupe => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.';
 	@override String get pasMaintenant => 'بلا صف الآن';
@@ -26882,7 +26882,7 @@ class _Traductions$ge$inscriptions$selection$ar extends Traductions$ge$inscripti
 	// Translations
 	@override String titre({required Object n}) => 'تم اختيار ⁨${n}⁩ من الطلبات';
 	@override String get relacher => 'إلغاء كل الاختيار';
-	@override String placer({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف';
+	@override String placer({required Object n}) => 'وضع في صفوف: ⁨${n}⁩';
 	@override String get ecrire => 'كتابة بريد إلكتروني';
 	@override String get retiree => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.';
 	@override String cocher({required Object nom}) => 'اختيار طلب ⁨${nom}⁩';
@@ -47278,7 +47278,7 @@ extension on TraductionsAr {
 			'ge.inscriptions.taillePage' => ({required Object n}) => '⁨${n}⁩ في الصفحة',
 			'ge.inscriptions.selection.titre' => ({required Object n}) => 'تم اختيار ⁨${n}⁩ من الطلبات',
 			'ge.inscriptions.selection.relacher' => 'إلغاء كل الاختيار',
-			'ge.inscriptions.selection.placer' => ({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف',
+			'ge.inscriptions.selection.placer' => ({required Object n}) => 'وضع في صفوف: ⁨${n}⁩',
 			'ge.inscriptions.selection.ecrire' => 'كتابة بريد إلكتروني',
 			'ge.inscriptions.selection.retiree' => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.',
 			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'اختيار طلب ⁨${nom}⁩',
@@ -47316,7 +47316,7 @@ extension on TraductionsAr {
 			'ge.inscriptions.whatsapp' => 'واتساب العائلة',
 			'ge.placement.titre' => ({required Object prenom}) => 'وضع ⁨${prenom}⁩ في صف',
 			'ge.placement.titreAcceptation' => 'قبول ووضع في صف',
-			'ge.placement.titreGroupe' => ({required Object n}) => 'وضع ⁨${n}⁩ طلاب في صفوف',
+			'ge.placement.titreGroupe' => ({required Object n}) => 'وضع في صفوف: ⁨${n}⁩',
 			'ge.placement.contexte' => 'لكل متعلم، اختر صفًا مقترحًا. من دون اختيار يُقبل المتعلم وينتظر صفًا.',
 			'ge.placement.contexteGroupe' => 'يحصل كل طالب على أعلى الصفوف المقترحة تقييمًا. غيّره عند الحاجة؛ رفض سطر لا يمنع الباقين.',
 			'ge.placement.pasMaintenant' => 'بلا صف الآن',
