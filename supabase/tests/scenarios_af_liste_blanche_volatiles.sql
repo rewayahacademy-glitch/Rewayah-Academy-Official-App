@@ -441,6 +441,8 @@ declare
     'annuler_admission(uuid,text,integer,text)',
     'demander_precisions_admission(uuid,text,integer,text)',
     'contacter_admission(uuid,text,text,text)',
+    -- GE CONTACT-FAMILLE (29/11) : la direction ecrit un e-mail au titulaire d'un foyer ; capacite messages.ecrire_familles (private.ge_ouvrir), cle d'idempotence, journal.
+    'contacter_famille(uuid,text,text,text)',
     'lier_apprenant_profil(uuid,uuid)',
     'inscrire_enseignant_invite(text,text,text,gender)',
     -- CAND-L2A2 (22/10) : infirmation d'un moyen de paiement declare (transition 25), direction active de son cote (moteur, motif).
