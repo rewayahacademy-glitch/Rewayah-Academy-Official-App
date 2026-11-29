@@ -779,7 +779,7 @@ ambiguë pour l'écran et pour un agent IA (G4). Les noms proposés par le pilot
 | :--- | :--- | :--- |
 | `classes_conseillees` | `eleves.placer` | — |
 | `enseignants_conseilles` | `classes.affecter_enseignant` ; en mode remplacement `remplacements.designer` | — |
-| `profils_semblables` | `eleves.voir`, plus celle de l'action demandée (`communications.ecrire`, `eleves.placer`, `eleves.evaluer`) | — |
+| `profils_semblables` | `eleves.voir`, plus celle de l'action demandée (`communications.ecrire`, `eleves.placer`, `evaluation.organiser`) | — |
 | `regroupements_conseilles` | `classes.creer` | — |
 
 La garde est celle de `CONTRAT-V1.md` (une fonction du lot DROITS qui vérifie compte valide et capacité). Tant qu'elle
