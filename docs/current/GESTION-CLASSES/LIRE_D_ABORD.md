@@ -13,10 +13,12 @@ Lire, dans cet ordre :
 2. `MOTEUR-OFFRE.md` : la vitrine arbitrée (modèle mixte), le moteur d'offre (enseignants recrutés et candidats prêts,
    cellules, états, seconde langue, garde-fous, traces des familles, performance), la carte et ses points de vérité,
    la carte des rôles, les tranches d'âge ; les lots VT-F et OF-*.
-3. `maquettes/classes.html` (lot CL-M, 29/11, proposé, non validé) : Classes, dossier d'une classe, page d'un geste,
-   Séances, À ouvrir, vitrine de la famille, « Entretiens à faire en premier » ; 1280, 1440 et 390 ; cinq états ;
-   clair et sombre ; Classes et Vitrine en arabe. Ouvrir le fichier dans un navigateur ; les choix faits seuls sont en
-   bas de la page.
+3. `maquettes/classes.html` (lot CL-M, version 2 du 29/11 après les commentaires du directeur, proposé, non validé) :
+   Classes (liste, grille, par horaire, projection sur grand écran), dossier d'une classe, page d'un geste, Séances,
+   À ouvrir, vitrine de la famille (accueil, recherche animée, 14 cas, cycle de vie), « Entretiens à faire en
+   premier » ; 1280, 1440, 1920 et 390 ; cinq états ; clair et sombre ; Classes et Vitrine en arabe. La carte compte
+   les enseignants recrutés et ceux qui n'attendent que l'entretien (décision du directeur du 29/11, D9 et D10 au §7 de
+   l'étude ; `MOTEUR-OFFRE.md` §C.1 et §C.2 disent encore l'ancienne règle). Les choix faits seuls sont en bas de la page.
 
 Sources sur lesquelles l'étude s'appuie sans les réécrire : `../GESTION-ELEVES/ETUDE-DOMAINE.md`,
 `../GESTION-ELEVES/DECISIONS-ARBITREES-2026-11-28.md`, `../GESTION-ELEVES/MOTEURS.md`, `../GESTION-ELEVES/VITRINE.md`,

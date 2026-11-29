@@ -458,7 +458,7 @@ body.nu #scene{margin-top:0!important}
       <ul class="muted">
         <li>Rien de ces écrans n'existe en production. Phase et signaux (CL-S2), gestes au socle (CL-S3), élèves conseillés pour une classe, vitrine des familles (VT-F) et liste des entretiens (OF-S1) sont à construire.</li>
         <li>En production, 2 enfants sur 12 ont une photo ; jusqu'à l'installation du lot CL-S1, la porte du placement la cherche au mauvais endroit et n'en voit aucune. Ici, deux enfants en ont une, pour montrer le geste « Placer ».</li>
-        <li><b style="color:var(--ink)">Décision du directeur du 29/11 (D9 tranchée) :</b> la carte de la vitrine compte ensemble les enseignants recrutés et les candidats qui n'attendent que l'entretien, sous le seul mot « enseignants » (« 12 enseignants pour ce créneau »), et dit le nombre de langues possibles. Côté famille, aucun mot de recrutement ; trois états de carte seulement. Les documents de l'étude (§C.2, D9) disent encore autre chose : à mettre à jour.</li>
+        <li><b style="color:var(--ink)">Décision du directeur du 29/11 (D9 et D10 tranchées, écrites au §7 de l'étude) :</b> la carte de la vitrine compte ensemble les enseignants recrutés et les candidats qui n'attendent que l'entretien, sous le seul mot « enseignants » (« 12 enseignants pour ce créneau »), et dit le nombre de langues possibles. Côté famille, aucun mot de recrutement ; trois états de carte seulement. <code>MOTEUR-OFFRE.md</code> §C.1 et §C.2 disent encore l'ancienne règle : à mettre à jour.</li>
         <li>Restent montrés tels que recommandés, en attente du directeur : seuil d'ouverture à 2 (D13), écart d'âge de 2 ans (D14), choix avant l'acceptation (D11).</li>
         <li>Les choix faits seuls pour cette maquette (bas de page), dont les quatre teintes des moments du jour, sont des propositions : rien n'est validé.</li>
       </ul>
@@ -1139,8 +1139,8 @@ function ecranVitrine(dev){const tel=dev==='tel';if(!S.vs){vPreset(S.cas.vitrine
  else if(S.etat==='erreur')corps=erreur(L('Les créneaux n\'ont pas pu être chargés','تعذّر تحميل المواعيد'));
  else if(!(VK[enf]||[]).length)corps=formHeures(e);
  else if(V.place)corps=saClasseV(e,tel);
- else if(V.phase==='accueil')corps=accueilV(e,tel);
- else if(V.phase==='recherche')corps=rechercheV(e,tel);
+ else if(V.phase==='accueil'&&!V.env)corps=accueilV(e,tel);
+ else if(V.phase==='recherche'&&!V.env)corps=rechercheV(e,tel);
  else corps=resultatsV(e,tel);
  const c=`<div class="vit">${selEnf}${corps}</div>`;
  if(tel)return `<div class="t-top"><button class="ic rtl-flip" aria-label="${L('Retour','رجوع')}">${I.back}</button><h3>${titre}</h3></div>${bandeau()}<div class="t-corps">${c}</div>`;
@@ -1192,7 +1192,7 @@ const LEG={
  vitrine:['Au téléphone d\'abord : une colonne de cartes, l\'heure en très grand.','Le détail s\'ouvre dans la carte, pas dans une fenêtre.','« Choisir » en bas à droite de la carte (à gauche en arabe) ; après un choix, « Envoyer mes choix » reste en bas.'],
  entretiens:['Rang, personne, ce qu\'elle débloque, familles en attente.','« Planifier l\'entretien » ouvre la planification qui existe.']
 };
-function cycleSVG(){const n=[['Accueil','avant le bouton'],['Recherche','3 secondes'],['Résultats','les cartes'],['Choix','1 + 2 rechanges'],['Envoyés','« Vos choix », suivi'],['Placé','« Sa classe »'],['Sortie','classe fermée, retiré, tranche']];
+function cycleSVG(){const n=[['Accueil','avant le bouton'],['Recherche','3 secondes'],['Résultats','les cartes'],['Choix','1 + 2 rechanges'],['Envoyés','« Vos choix », suivi'],['Placé','« Sa classe »'],['Sortie','classe fermée, retrait']];
  const box=(x,y,w,t,st,acc)=>`<rect x="${x}" y="${y}" width="${w}" height="56" rx="12" style="fill:${acc?'var(--wash)':'var(--raised)'};stroke:${acc?'var(--accent)':'var(--muted)'}" stroke-width="1.2"/><text x="${x+w/2}" y="${y+24}" text-anchor="middle" style="fill:var(--ink);font:700 14px var(--f-titre)">${t}</text><text x="${x+w/2}" y="${y+42}" text-anchor="middle" style="fill:var(--muted);font:500 11.5px var(--f-texte)">${st}</text>`;
  const note=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" height="30" rx="8" style="fill:var(--sunken)"/><text x="${x+10}" y="${y+19}" style="fill:var(--ink);font:500 12px var(--f-texte)">${t}</text>`;
  const mk=`<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>`;
@@ -1202,9 +1202,9 @@ function cycleSVG(){const n=[['Accueil','avant le bouton'],['Recherche','3 secon
  h+=`<line x1="708" y1="116" x2="708" y2="146" style="stroke:var(--muted)" stroke-width="1.2"/>`+note(560,150,300,'7 jours : créneaux voisins qui ouvrent plus vite')+note(560,188,300,'14 jours : la direction répond elle-même')+note(560,226,300,'Créneau disparu : la rechange suivante monte');
  h+=`<line x1="865" y1="116" x2="900" y2="270" style="stroke:var(--muted)" stroke-width="1.2"/>`+note(806,274,300,'En pause : la classe est gardée ; rien ne revient')+`<text x="816" y="322" style="fill:var(--muted);font:500 12px var(--f-texte)">Parti de l'académie : la vitrine ne revient pas</text>`;
  h+=note(10,150,300,'Retour avec un choix déjà fait : droit à « Vos choix »')+note(10,188,300,'Réduire les animations : un fondu court')+note(10,226,300,'Aucune carte possible : « Dites-nous vos heures »')+`</svg>`;
- let v=`<svg class="v" viewBox="0 0 340 640" role="img" aria-label="Cycle de vie d'une carte et d'un enfant">${mk}`;
+ let v=`<svg class="v" viewBox="0 0 340 870" role="img" aria-label="Cycle de vie d'une carte et d'un enfant">${mk}`;
  n.forEach((x,i)=>{v+=box(10,10+i*84,200,x[0],x[1],i===5);if(i<6)v+=`<line x1="110" y1="${66+i*84}" x2="110" y2="${92+i*84}" style="stroke:var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>`});
- v+=`<path d="M212 542 C330 542, 330 206, 214 206" fill="none" style="stroke:var(--accent)" stroke-width="1.6" marker-end="url(#fl)"/><text x="262" y="380" text-anchor="middle" transform="rotate(90 262 380)" style="fill:var(--wash-ink);font:600 11.5px var(--f-texte)">la vitrine revient d'elle-même</text></svg>`;
+ v+=`<path d="M212 542 C330 542, 330 206, 214 206" fill="none" style="stroke:var(--accent)" stroke-width="1.6" marker-end="url(#fl)"/><text x="262" y="380" text-anchor="middle" transform="rotate(90 262 380)" style="fill:var(--wash-ink);font:600 11.5px var(--f-texte)">la vitrine revient d'elle-même</text>`+['Retour avec un choix déjà fait : « Vos choix »','7 jours : créneaux voisins plus rapides','14 jours : la direction répond elle-même','Créneau disparu : la rechange monte','En pause : la classe est gardée','Parti de l\'académie : rien ne revient','Aucune carte : « Dites-nous vos heures »'].map((t,i)=>note(10,600+i*38,320,t)).join('')+`</svg>`;
  return h+v}
 function basDePage(){return `<section class="sect"><h2>Cycle de vie d'une carte et d'un enfant</h2><div class="cycle">${cycleSVG()}</div></section>
  <section class="sect"><h2>Choix faits pour ces maquettes, à valider</h2><div class="deux">
