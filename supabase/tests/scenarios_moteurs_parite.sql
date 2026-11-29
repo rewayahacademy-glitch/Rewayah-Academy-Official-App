@@ -128,11 +128,12 @@ EXCEPTION WHEN OTHERS THEN
   IF SQLERRM <> 'FIN' THEN INSERT INTO divergences VALUES ('erreur', 'eleves', '', SQLERRM, ''); END IF;
 END $parite$;
 
--- Divergence CONNUE, a fermer par le lot PLACEMENT (MOTEURS.md §10 point 2) : une classe d'enfants MIXTE est « ne convient pas »
--- pour les moteurs tant que classes.mixite_enfants est faux (V11, cas 8), alors que ge_placement_refus l'accepte quand elle ne
--- contient encore aucun enfant de l'autre genre. Elle est montree, jamais cachee ; toute AUTRE divergence fait echouer.
+-- Divergence CONNUE tant que la porte de PLACEMENT (#734) n'applique pas M4 bis (arbitrage du 29/11) : une classe VIDE dont le genre
+-- n'est pas regle est « possible » pour les moteurs (le premier eleve fixe son genre) ; la porte la refuse encore
+-- (genre_classe_a_regler). Elle disparait d'elle-meme quand les deux branches sont reunies ; si elle subsiste, le test echoue
+-- des que la porte aura ete alignee et qu'une AUTRE divergence apparait. Elle est montree, jamais cachee.
 CREATE TEMP TABLE divergences_connues AS
-  SELECT * FROM divergences WHERE cote = 'eleve' AND moteur LIKE '%MIXITE_ENFANTS_FERMEE%' AND porte = 'passe';
+  SELECT * FROM divergences WHERE cote = 'eleve' AND moteur = 'compatible' AND porte = 'refuse : genre_classe_a_regler' AND classe IN ('c7', 'c9');
 DELETE FROM divergences d USING divergences_connues k WHERE d.cote = k.cote AND d.sujet = k.sujet AND d.classe = k.classe;
 SELECT * FROM compte;
 SELECT 'DIVERGENCE CONNUE (a fermer par PLACEMENT)' AS statut, * FROM divergences_connues ORDER BY 2, 3;

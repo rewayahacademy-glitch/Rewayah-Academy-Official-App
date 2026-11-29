@@ -46,3 +46,8 @@ Aucun fichier Dart. Aucune donnée supprimée. Les quatre fonctions publiques so
 
 `classes_conseillees` : environ 100 ms sont `app_private.classes_numerotees` (fonction existante, réutilisée) et `moteur_classes` ; le reste est la boucle par classe.
 Piste si le budget doit être tenu : une fonction de ligne par classe agrégée en SQL (au lieu de la boucle) et le numéro de classe calculé pour la page seulement.
+
+## M4 bis (arbitrage du 29/11, 3 h 35 UTC)
+
+D3 (`GENRE_CLASSE_A_REGLER`) ne bloque plus une classe VIDE dont le genre n'est pas réglé : `classes_conseillees` la rend « possible » (réserve et raison `GENRE_FIXE_PAR_LE_PREMIER_ELEVE`, poids 0), jamais « conseillée ». Une classe non vide non réglée reste bloquée. `MOTEURS.md` §3.3 D3 mis à jour. Cas 10 étendu (classe vide possible, classe non vide bloquée). Parité : classes c7 (vide) et c9 (adultes vide) ajoutées ; 4 divergences connues tant que la porte de PLACEMENT (#734) refuse encore la classe vide (`genre_classe_a_regler`) ; tout autre écart fait échouer le test. `profils_semblables` et `regroupements_conseilles` ne lisent pas D3 (aucun changement).
+La divergence « classe d'enfants mixte » est fermée : la porte de PLACEMENT l'a alignée.
