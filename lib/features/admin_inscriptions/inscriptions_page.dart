@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/capacites_effectives.dart';
+import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
@@ -102,6 +103,13 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   int _page = 0;
   Timer? _delaiRecherche;
 
+  /// La derniere page lue : elle reste affichee pendant le rechargement.
+  final DerniereLecture<PageCurseur<LigneArrivee>> _lecture =
+      DerniereLecture<PageCurseur<LigneArrivee>>();
+
+  /// Le champ de recherche garde son etat et son focus, ou qu'il soit pose.
+  final GlobalKey _cleChampRecherche = GlobalKey();
+
   /// La selection : la demande par son identifiant.
   final Map<String, LigneArrivee> _choisies = <String, LigneArrivee>{};
 
@@ -153,11 +161,17 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     }
   }
 
+  /// Le texte cherche : en dessous de deux lettres, rien ne part.
+  static String _termeRecherche(String saisie) {
+    final String q = saisie.trim();
+    return q.length >= 2 ? q : '';
+  }
+
   void _chercher(String texte) {
     _delaiRecherche?.cancel();
-    _delaiRecherche = Timer(AppMouvement.delaiFrappe, () {
+    _delaiRecherche = Timer(AppMouvement.delaiRecherche, () {
       if (!mounted) return;
-      final String q = texte.trim();
+      final String q = _termeRecherche(texte);
       if (q == _rechercheAppliquee) return;
       setState(() {
         _rechercheAppliquee = q;
@@ -214,8 +228,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     if (_mode != _Mode.liste) {
       return _pageGroupe(cap);
     }
-    final AsyncValue<PageCurseur<LigneArrivee>> lecture = ref.watch(
-      pageArriveesProvider(_cle),
+    final AsyncValue<PageCurseur<LigneArrivee>> lecture = _lecture.lire(
+      ref.watch(pageArriveesProvider(_cle)),
     );
     return PageShell(
       titre: t.ge.inscriptions.titre,
@@ -238,6 +252,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       defilante: false,
       child: ColonneCorps(
         children: <Widget>[
+          BarreRechargement(actif: _lecture.recharge),
           Expanded(
             child: BlocAsynchrone<PageCurseur<LigneArrivee>>(
               valeur: lecture,
@@ -296,20 +311,25 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
           ),
       ],
     );
-    final Widget recherche = ChampRecherche(
-      cleChamp: InscriptionsPage.cleRecherche,
-      cleEffacer: const ValueKey<String>('inscriptions-recherche-effacer'),
-      controleur: _recherche,
-      libelle: t.ge.inscriptions.rechercher,
-      aide: t.ge.inscriptions.rechercheAide,
-      onChange: _chercher,
-      onValider: (String v) {
-        _delaiRecherche?.cancel();
-        setState(() {
-          _rechercheAppliquee = v.trim();
-          _repartir();
-        });
-      },
+    final Widget recherche = KeyedSubtree(
+      key: _cleChampRecherche,
+      child: ChampRecherche(
+        cleChamp: InscriptionsPage.cleRecherche,
+        cleEffacer: const ValueKey<String>('inscriptions-recherche-effacer'),
+        controleur: _recherche,
+        libelle: t.ge.inscriptions.rechercher,
+        aide: t.ge.inscriptions.rechercheAide,
+        onChange: _chercher,
+        onValider: (String v) {
+          _delaiRecherche?.cancel();
+          final String q = _termeRecherche(v);
+          if (q == _rechercheAppliquee) return;
+          setState(() {
+            _rechercheAppliquee = q;
+            _repartir();
+          });
+        },
+      ),
     );
     final Widget filtres = RangeeFiltres(
       replier: false,
@@ -488,8 +508,12 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         debut: debut,
         fin: fin,
         total: page.total,
-        onPrecedent: _page > 0 ? () => setState(() => _page--) : null,
-        onSuivant: page.suivant == null
+        // Pendant le rechargement, la page affichee est celle d'avant : on ne
+        // tourne pas la page sur son curseur.
+        onPrecedent: _page > 0 && !_lecture.recharge
+            ? () => setState(() => _page--)
+            : null,
+        onSuivant: page.suivant == null || _lecture.recharge
             ? null
             : () => setState(() {
                 if (_curseurs.length <= _page + 1) {

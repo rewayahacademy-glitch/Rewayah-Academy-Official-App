@@ -53,14 +53,14 @@ void main() {
   tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
 
   const Map<AppLocale, List<String>> mots = <AppLocale, List<String>>{
-    AppLocale.fr: <String>['Élèves', 'Familles', 'Enseignants', 'Équipe'],
-    AppLocale.en: <String>['Students', 'Families', 'Teachers', 'Team'],
-    AppLocale.ar: <String>['الطلاب', 'العائلات', 'المعلمون', 'الفريق'],
+    AppLocale.fr: <String>['Enseignants', 'Équipe'],
+    AppLocale.en: <String>['Teachers', 'Team'],
+    AppLocale.ar: <String>['المعلمون', 'الفريق'],
   };
 
   for (final MapEntry<AppLocale, List<String>> cas in mots.entries) {
     for (final double largeur in <double>[390, 360]) {
-      testWidgets('${cas.key.languageCode}, $largeur points : quatre icones '
+      testWidgets('${cas.key.languageCode}, $largeur points : deux icones '
           'differentes, un mot court entier sous chacune, le nom de l\'onglet '
           'en toutes lettres', (WidgetTester tester) async {
         await tester.runAsync(() => LocaleSettings.setLocale(cas.key));
@@ -69,7 +69,7 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(
           hoteRoutant(
-            depart: '/admin/personnes?onglet=familles',
+            depart: '/admin/personnes?onglet=equipe',
             routes: <RouteBase>[
               GoRoute(
                 path: Routes.adminPersonnes,
@@ -92,30 +92,23 @@ void main() {
               find.descendant(of: onglets, matching: find.byType(Icon)),
             )
             .toList();
-        expect(icones, hasLength(4));
+        expect(icones, hasLength(2));
         expect(
           icones.map((Icon i) => i.icon!.codePoint).toSet(),
-          hasLength(4),
-          reason: 'quatre dessins differents',
+          hasLength(2),
+          reason: 'deux dessins differents',
         );
         for (final String mot in cas.value) {
           final Finder texte = find.descendant(
             of: onglets,
-            matching: find.text(mot),
+            matching: find.textContaining(mot),
           );
           expect(texte, findsOneWidget, reason: mot);
           final RenderParagraph rendu = tester.renderObject(texte);
           // Une seule ligne, rien de coupe, a peine reduit au besoin.
-          expect(
-            rendu
-                .getBoxesForSelection(
-                  TextSelection(baseOffset: 0, extentOffset: mot.length),
-                )
-                .map((TextBox b) => b.top.round())
-                .toSet(),
-            hasLength(1),
-            reason: '$mot sur une ligne',
-          );
+          // Une seule ligne : deux lignes feraient plus du double (l'arabe et
+          // les chiffres melent deux polices, d'ou la tolerance).
+          expect(rendu.size.height, lessThan(31), reason: '$mot sur une ligne');
           expect(rendu.didExceedMaxLines, isFalse, reason: mot);
           // Reduit d'un dixieme au plus : il reste lisible.
           expect(

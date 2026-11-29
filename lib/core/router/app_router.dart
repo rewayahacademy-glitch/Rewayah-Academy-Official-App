@@ -49,6 +49,7 @@ import '../../features/admin_demandes/demandes_page.dart'
     deferred as d_demandes_page;
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
+import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
 import '../../features/admin_enseignants/enseignants_page.dart'
     deferred as d_enseignants_page;
 import '../../features/admin_equipe_direction/collaborateur_page.dart'
@@ -57,6 +58,10 @@ import '../../features/admin_equipe_direction/contacts_masques_page.dart'
     deferred as d_contacts_masques_page;
 import '../../features/admin_equipe_direction/equipe_direction_page.dart'
     deferred as d_equipe_direction_page;
+import '../../features/admin_familles/famille_page.dart'
+    deferred as d_famille_page;
+import '../../features/admin_familles/familles_page.dart'
+    deferred as d_familles_page;
 import '../../features/admin_finance/finance_page.dart'
     deferred as d_finance_page;
 import '../../features/admin_groupes/groupes_page.dart'
@@ -323,6 +328,7 @@ import '../gestion_eleves/capacites_effectives.dart';
 import '../gestion_eleves/garde_capacite.dart';
 import '../gestion_eleves/port_arrivees.dart' show VueArrivees;
 import '../gestion_eleves/port_compteurs.dart';
+import '../gestion_eleves/porte_bureau.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../import_inscriptions/accueil_inscrits.dart';
@@ -336,14 +342,17 @@ import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../tc_groupe/group_home_vm.dart' show RoleEspaceGroupe;
 import '../theme/app_gabarit.dart';
+import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/admin_shell.dart';
+import '../widgets/bandeau_attention.dart';
 import '../widgets/bascule_theme.dart';
 import '../widgets/bouton_icone.dart';
 import '../widgets/entete_page.dart';
 import '../widgets/halo_compte.dart';
 import '../widgets/nav_shell.dart';
 import '../widgets/page_shell.dart';
+import '../widgets/status_pill.dart' show TonEtat;
 import 'billet_salle.dart';
 import 'etat_routeur_sur.dart' show adresseRouteurSur;
 import 'etats_routeur.dart';
@@ -379,6 +388,9 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_enseignants_page', d_enseignants_page.loadLibrary),
   ('d_personnes_page', d_personnes_page.loadLibrary),
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
+  ('d_eleves_page', d_eleves_page.loadLibrary),
+  ('d_familles_page', d_familles_page.loadLibrary),
+  ('d_famille_page', d_famille_page.loadLibrary),
   ('d_catalogue_page', d_catalogue_page.loadLibrary),
   ('d_chiffres_page', d_chiffres_page.loadLibrary),
   ('d_communaute_page', d_communaute_page.loadLibrary),
@@ -466,6 +478,21 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
   });
   // --- fin du bloc DASH-EA-PROD ---------------------------------------------
 
+  // V1-EQUIPE-INVITER-EXISTANT : les capacites d'equipe d'un enseignant ou d'un
+  // comptable se lisent apres la session (`mes_capacites`), et changent a son
+  // acceptation ; le routeur se reveille quand elles changent.
+  // Differe : la lecture peut etre lancee pendant une construction (une page qui
+  // lit les capacites), et le routeur ne se notifie pas pendant qu'on construit.
+  ref.listen<CapacitesDirection?>(capacitesBureauProvider, (
+    CapacitesDirection? _,
+    CapacitesDirection? _,
+  ) {
+    unawaited(Future<void>.microtask(rafraichisseur.declencher));
+  });
+  ref.listen<bool>(capacitesBureauEnLectureProvider, (bool? _, bool _) {
+    unawaited(Future<void>.microtask(rafraichisseur.declencher));
+  });
+
   // Admission, lot B : l'atterrissage de l'eleve adulte inscrit « pour moi »
   // se lit apres la session ; le routeur se reveille quand il change.
   ref.listen<bool>(atterrissageAdulteProvider, (bool? _, bool _) {
@@ -524,6 +551,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         atterrissageAdulte: ref.read(atterrissageAdulteProvider),
         accueilInscrits: ref.read(accueilInscritsEnAttenteProvider),
         villeAFournir: ref.read(villeAFournirProvider),
+        capacitesBureau: ref.read(capacitesBureauProvider),
+        capacitesBureauEnLecture: ref.read(capacitesBureauEnLectureProvider),
       );
     },
     // Un chemin qu'aucune route ne sert : une page d'etat dans la charte, qui
@@ -2504,17 +2533,81 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // FICHE-ELEVE-DIRECTION (22/11/2026) : la fiche d'un eleve, lue par la
       // direction. Chemin distinct de `candidatures/:reference` (aucune
       // collision) ; l'identifiant est une demande, le serveur decide.
+      // GESTION-ELEVES (V1-E-ELEVES-FAMILLES) : l'ancienne adresse de la
+      // fiche renvoie vers la nouvelle (CONTRAT-V1 §4.4, G3).
       GoRouteSure(
         path: Routes.adminPersonnesEleve,
+        redirect: (BuildContext _, GoRouterState etat) =>
+            RoutesGestionEleves.elevePour(etat.pathParameters['eleveId'] ?? ''),
+      ),
+      // Le dossier d'un eleve, lu par la direction : la page existante.
+      GoRouteSure(
+        path: RoutesGestionEleves.eleve,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_fiche_eleve_direction_page',
-            charger: d_fiche_eleve_direction_page.loadLibrary,
-            construire: () =>
-                d_fiche_eleve_direction_page.FicheEleveDirectionPage(
-                  eleveId: etat.pathParameters['eleveId'] ?? '',
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_fiche_eleve_direction_page',
+              charger: d_fiche_eleve_direction_page.loadLibrary,
+              construire: () =>
+                  d_fiche_eleve_direction_page.FicheEleveDirectionPage(
+                    eleveId: etat.pathParameters['eleveId'] ?? '',
+                  ),
+            ),
+          ),
+        ),
+      ),
+      // La liste des eleves : `?vue=sans_classe`, `en_pause`, `partis`...
+      GoRouteSure(
+        path: RoutesGestionEleves.eleves,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_eleves_page',
+              charger: d_eleves_page.loadLibrary,
+              construire: () => d_eleves_page.ElevesPage(
+                vueInitiale: d_eleves_page.ElevesPage.vueDeAdresse(
+                  etat.uri.queryParameters['vue'],
                 ),
+                rechercheInitiale: etat.uri.queryParameters['q'] ?? '',
+              ),
+            ),
+          ),
+        ),
+      ),
+      // La liste des familles, et la page d'une famille (l'arbre, F5).
+      GoRouteSure(
+        path: RoutesGestionEleves.familles,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_familles_page',
+              charger: d_familles_page.loadLibrary,
+              construire: () => d_familles_page.FamillesPage(
+                signalInitial: etat.uri.queryParameters['signal'],
+              ),
+            ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.famille,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.elevesVoir,
+            child: PageDifferee(
+              cle: 'd_famille_page',
+              charger: d_famille_page.loadLibrary,
+              construire: () => d_famille_page.FamillePage(
+                foyerId: etat.pathParameters['foyerId'] ?? '',
+              ),
+            ),
           ),
         ),
       ),
@@ -2530,12 +2623,18 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // « Equipe » de la barre.
       GoRouteSure(
         path: RoutesGestionEleves.equipe,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.equipe,
           child: PageDifferee(
             cle: 'd_equipe_direction_page',
             charger: d_equipe_direction_page.loadLibrary,
-            construire: () => d_equipe_direction_page.EquipeDirectionPage(),
+            construire: () => d_equipe_direction_page.EquipeDirectionPage(
+              inviterAuDepart:
+                  etat.uri.queryParameters[RoutesGestionEleves
+                      .parametreInviter] ==
+                  '1',
+              rechercheInitiale: etat.uri.queryParameters['q'],
+            ),
           ),
         ),
       ),
@@ -2581,6 +2680,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // adresse jusqu'a l'etape (e).
       GoRouteSure(
         path: Routes.adminPersonnes,
+        // G3 bis (29/11/2026) : les onglets Eleves et Familles n'existent plus
+        // ici, leurs anciennes adresses ouvrent les nouvelles pages.
+        redirect: (BuildContext _, GoRouterState etat) =>
+            switch (etat.uri.queryParameters['onglet']) {
+              'eleves' => RoutesGestionEleves.eleves,
+              'familles' => RoutesGestionEleves.familles,
+              _ => null,
+            },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
           child: PageDifferee(
@@ -2625,6 +2732,19 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // defaut mesure le 18 septembre 2026.
       GoRouteSure(
         path: Routes.adminPersonnesComptes,
+        // G3 bis : les vues Eleves et Familles de Comptes ne sont plus ; les
+        // anciennes adresses (`?vue=` et l'ancien `?role=`) ouvrent les pages
+        // qui les remplacent.
+        redirect: (BuildContext _, GoRouterState etat) {
+          final Map<String, String> q = etat.uri.queryParameters;
+          if (q['vue'] == 'eleves' || q['role'] == 'student') {
+            return RoutesGestionEleves.eleves;
+          }
+          if (q['vue'] == 'familles' || q['role'] == 'guardian') {
+            return RoutesGestionEleves.familles;
+          }
+          return null;
+        },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
           // DASH-ADM-ECHUS : `?filtre=echus` ouvre la page sur les acces echus.
@@ -3768,6 +3888,11 @@ class _CoquilleSecondaire extends ConsumerWidget {
         // NAV-REFONTE etape 3 : le menu du Compte (Compte, theme, sortie) vit
         // au pied du panneau, a partir de 600 ; il quitte l'en-tete (P1).
         onDeconnexion: () => unawaited(seDeconnecter(context, ref)),
+        // V1-EQUIPE-INVITER-EXISTANT : « Bureau de la direction », seulement
+        // pour une personne dont une capacite ouvre une page.
+        entreeEspace: entreeBureauDeLaDirection(
+          ref.watch(capacitesBureauProvider),
+        ),
         child: child,
       ),
     );
@@ -3920,6 +4045,11 @@ class _CoquilleNavigation extends ConsumerWidget {
           );
         },
         secondaires: secondairesPour(role: role),
+        // V1-EQUIPE-INVITER-EXISTANT : « Bureau de la direction », seulement
+        // pour une personne dont une capacite ouvre une page.
+        entreeEspace: entreeBureauDeLaDirection(
+          ref.watch(capacitesBureauProvider),
+        ),
         // Les entrees secondaires sont des routes de premier niveau **hors** de
         // la coquille : elles se rejoignent par `go`, jamais par `goBranch`, qui
         // ne connait que les branches.
@@ -4111,6 +4241,20 @@ class _CoquilleAdmin extends ConsumerWidget {
     final bool associe = ref.watch(
       sessionProvider.select((SessionState s) => s.role == AppRole.associe),
     );
+    // V1-EQUIPE-INVITER-EXISTANT : un enseignant ou un comptable qui porte des
+    // capacites d'equipe n'arrive ici que si le routeur l'a laisse entrer (ses
+    // capacites, lues sur le serveur) ; la coquille est celle de l'associe
+    // (sans cloche, messages ni Studio), limitee a ses rubriques.
+    final bool bureauExterne = ref.watch(
+      sessionProvider.select(
+        (SessionState s) =>
+            s.role == AppRole.teacher || s.role == AppRole.accountant,
+      ),
+    );
+    final bool restreint = associe || bureauExterne;
+    final AppRole? roleDuBureau = ref.watch(
+      sessionProvider.select((SessionState s) => s.role),
+    );
     // Un associe dont les capacites se lisent a ses domaines ; sinon la coquille
     // d'avant (une page, les candidatures).
     final List<AdminDomaine>? domainesAssocie = associe
@@ -4158,12 +4302,14 @@ class _CoquilleAdmin extends ConsumerWidget {
         return true;
       },
       child: RaccourciRecherche(
-        actif: rechercheServie && !associe,
+        actif: rechercheServie && !restreint,
         child: AdminShell(
-          onRechercheMetier: rechercheServie && !associe
+          onRechercheMetier: rechercheServie && !restreint
               ? () => aller(Routes.recherche)
               : null,
-          domaines: ancienneCoquille
+          domaines: bureauExterne
+              ? domainesDuBureau(capacites)
+              : ancienneCoquille
               ? const <AdminDomaine>[AdminDomaine.personnes]
               : domainesAssocie ??
                     domainesAdmin(
@@ -4195,7 +4341,7 @@ class _CoquilleAdmin extends ConsumerWidget {
           onRetour: domaine == AdminDomaine.accueil && !sousPage
               ? null
               : () => retourBureau(context),
-          cloche: urgentes == null || associe
+          cloche: urgentes == null || restreint
               ? null
               : ClocheNotifications(
                   // Une seule cloche dans l'en-tete, celle des notifications :
@@ -4212,7 +4358,7 @@ class _CoquilleAdmin extends ConsumerWidget {
                 ),
           // BUREAU-NAV (contrat §2, PE-C7) : l'icone des messages reste a sa
           // place, compteur a zero compris ; seul l'associe ne l'a pas.
-          messages: associe
+          messages: restreint
               ? null
               : ClocheNotifications(
                   key: const ValueKey<String>('admin-messages-non-lus'),
@@ -4234,7 +4380,9 @@ class _CoquilleAdmin extends ConsumerWidget {
           // Pose seulement quand une alerte urgente est ouverte ; fige en haut
           // par la coquille, hors de la zone qui defile (ALERTE-1b).
           bandeau:
-              associe || domaine == AdminDomaine.accueil || (urgentes ?? 0) == 0
+              restreint ||
+                  domaine == AdminDomaine.accueil ||
+                  (urgentes ?? 0) == 0
               ? null
               : BandeauAlerteUrgente(
                   onOuvrir: () => aller(Routes.adminAlertes),
@@ -4243,19 +4391,19 @@ class _CoquilleAdmin extends ConsumerWidget {
           // « Le Studio » au Studio (Q1). Posees par la route, sous le prefixe
           // `/admin` que la garde reserve a l'admin : la coquille ne lit aucun
           // role.
-          onNotifications: associe
+          onNotifications: restreint
               ? null
               : () => aller(Routes.adminNotifications),
           notificationsActives: notificationsOuvertes,
           // CLOCHE-C (21/11/2026) : la cloche ouvre le panneau ou la feuille.
-          clocheNotifications: associe
+          clocheNotifications: restreint
               ? null
               : ClocheCoquille(
                   actif: notificationsOuvertes,
                   cheminPage: Routes.adminNotifications,
                 ),
           // PORTS-DIRECTION : le Studio n'est montre que s'il a un serveur.
-          onStudio: !associe && ref.watch(studioOuvertProvider)
+          onStudio: !restreint && ref.watch(studioOuvertProvider)
               ? () => aller(Routes.adminStudio)
               : null,
           // NAV-SOUS-LIENS (14/11/2026) : les pages de chaque domaine dans le
@@ -4265,7 +4413,11 @@ class _CoquilleAdmin extends ConsumerWidget {
           // lit rien de plus sur chaque page ; quand elle s'ouvre a quelqu'un,
           // les pages de Configuration gardent leur selecteur (le panneau ne
           // porte pas toutes leurs sections).
-          sousLiens: domainesAssocie != null
+          sousLiens: bureauExterne
+              ? (capacites == null
+                    ? const <AdminDomaine, List<SousLien>>{}
+                    : sousLiensDuBureau(capacites, sousLiensAdmin()))
+              : domainesAssocie != null
               ? sousLiensDeLAssocie(capacites!, sousLiensAdmin())
               : ancienneCoquille
               ? <AdminDomaine, List<SousLien>>{
@@ -4295,7 +4447,10 @@ class _CoquilleAdmin extends ConsumerWidget {
           // BE-2b : la coquille annonce aux pages celles qu'elle laisse ouvrir
           // (navigation par role, la barriere reste la RLS) ; une page ne lit
           // jamais le role.
-          child: associe
+          entreeEspace: bureauExterne ? entreeMonEspace(roleDuBureau) : null,
+          child: bureauExterne
+              ? _BureauRestreint(child: _SectionsPersonnesCouvertes(child: child))
+              : associe
               ? PagesOuvertesCoquille(
                   chemins: const <String>{Routes.adminPersonnesCandidatures},
                   child: ancienneCoquille
@@ -4310,6 +4465,40 @@ class _CoquilleAdmin extends ConsumerWidget {
               : _SectionsPersonnesCouvertes(child: child),
         ),
       ),
+    );
+  }
+}
+
+/// V1-EQUIPE-INVITER-EXISTANT : pour un enseignant ou un comptable, une page de
+/// la direction que ses capacites ne couvrent pas l'a renvoye ici ; la phrase le
+/// dit, une fois, en tete de la premiere page qu'il peut ouvrir.
+class _BureauRestreint extends StatelessWidget {
+  const _BureauRestreint({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool renvoye =
+        adresseRouteurSur(
+          context,
+        )?.queryParameters[parametreBureauRestreint] ==
+        '1';
+    if (!renvoye) return child;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: BandeauAttention(
+            key: const ValueKey<String>('bureau-restreint'),
+            titre: t.compte.bureauRestreintTitre,
+            message: t.compte.bureauRestreint,
+            ton: TonEtat.avertissement,
+          ),
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 }

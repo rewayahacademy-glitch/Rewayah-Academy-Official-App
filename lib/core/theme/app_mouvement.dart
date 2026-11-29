@@ -56,6 +56,11 @@ abstract final class AppMouvement {
   /// (HORLOGE-ET-LIEU, choix de la ville) : le temps de finir un mot.
   static const Duration delaiFrappe = Duration(milliseconds: 300);
 
+  /// Attente entre la derniere lettre et la recherche des listes de la gestion
+  /// des eleves (directeur, 29/11/2026 : la recherche partait en cours de
+  /// frappe). La touche « Rechercher » du clavier part tout de suite.
+  static const Duration delaiRecherche = Duration(milliseconds: 500);
+
   /// Plafond absolu. Une animation plus longue que ca n'explique plus, elle
   /// fait attendre.
   static const Duration plafond = Duration(milliseconds: 400);

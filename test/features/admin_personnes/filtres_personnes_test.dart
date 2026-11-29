@@ -101,7 +101,7 @@ void main() {
     () {
       expect(
         filtresDeLAdresse(
-          typesDeFiltre(OngletPersonnes.eleves),
+          typesDeFiltre(OngletPersonnes.equipe),
           <String, String>{
             'etat': 'actif',
             'age': 'vieux',
@@ -109,7 +109,7 @@ void main() {
             'phase': 'accueil',
           },
         ),
-        <String, String>{'etat': 'actif'},
+        <String, String>{'etat': 'actif', 'role': 'admin'},
       );
       expect(
         filtresDeLAdresse(

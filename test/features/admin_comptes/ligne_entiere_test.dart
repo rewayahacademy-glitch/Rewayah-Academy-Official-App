@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_candidature/references_dossiers.dart';
 import 'package:rewayah_academy/features/admin_comptes/apercu_compte.dart';
@@ -61,11 +62,12 @@ CompteAdmin _compte(
   aEnseignant: false,
   enfantsDuFoyer: 0,
   detailsServis: true,
-  tranche: role == AppRole.student ? TrancheAge.enfant : null,
+  tranche: role == AppRole.teacher ? TrancheAge.enfant : null,
   admissionATraiter: admission,
 );
 
 const String _dossier = '/dossier';
+const String _fiche = '/fiche-eleve';
 const String _demandes = '/admin/personnes/demandes';
 
 Future<List<String>> _monter(
@@ -98,6 +100,10 @@ Future<List<String>> _monter(
           builder: (BuildContext _, GoRouterState e) => temoin(_dossier, e),
         ),
         GoRoute(
+          path: Routes.adminPersonnesEleve,
+          builder: (BuildContext _, GoRouterState e) => temoin(_fiche, e),
+        ),
+        GoRoute(
           path: _demandes,
           builder: (BuildContext _, GoRouterState e) => temoin(_demandes, e),
         ),
@@ -122,70 +128,14 @@ Finder _menuDe(String nom) => find.byWidgetPredicate(
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  for (final (String nom, Size taille) in <(String, Size)>[
-    ('ordinateur', const Size(1440, 900)),
-    ('telephone', const Size(390, 844)),
-  ]) {
-    testWidgets('$nom : la ligne d\'un eleve ouvre l\'apercu, avec ses '
-        'informations et les gestes du menu qui n\'effacent rien', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        vue: 'eleves',
-        taille: taille,
-        comptes: <CompteAdmin>[
-          _compte('a', 'Amina', role: AppRole.student, admission: true),
-          _compte('b', 'Bilal', role: AppRole.student),
-        ],
-      );
-      expect(find.byKey(cleApercuCompte), findsNothing);
-
-      await tester.tap(find.text('Amina Essai').first);
-      await tester.pumpAndSettle();
-
-      final Finder apercu = find.byKey(cleApercuCompte);
-      expect(apercu, findsOneWidget);
-      // Les informations de la vue : l'age, la classe, l'anciennete.
-      expect(
-        find.descendant(of: apercu, matching: find.text('Enfant')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: apercu,
-          matching: find.text(t.admin.comptes.classeAucune),
-        ),
-        findsOneWidget,
-      );
-      // Les gestes du menu de la ligne, les memes.
-      expect(
-        find.descendant(
-          of: apercu,
-          matching: find.text(t.admin.comptes.actionVoirDemande),
-        ),
-        findsOneWidget,
-      );
-      // Le geste qui efface n'est pas dans l'apercu : il reste dans le menu.
-      expect(
-        find.descendant(
-          of: apercu,
-          matching: find.text(t.admin.comptes.retrait.actionLigne),
-        ),
-        findsNothing,
-      );
-      expect(tester.takeException(), isNull);
-    });
-  }
-
   testWidgets('un geste de l\'apercu le ferme, puis se lance', (
     WidgetTester tester,
   ) async {
     final List<String> ouverts = await _monter(
       tester,
-      vue: 'eleves',
+      vue: 'familles',
       comptes: <CompteAdmin>[
-        _compte('a', 'Amina', role: AppRole.student, admission: true),
+        _compte('a', 'Amina', role: AppRole.teacher, admission: true),
       ],
     );
     await tester.tap(find.text('Amina Essai').first);
@@ -204,7 +154,7 @@ void main() {
         tester,
         vue: 'eleves',
         comptes: <CompteAdmin>[
-          _compte('a', 'Amina', role: AppRole.student, admission: true),
+          _compte('a', 'Amina', role: AppRole.teacher, admission: true),
         ],
       );
       expect(_menuDe('Amina'), findsOneWidget);

@@ -51,7 +51,6 @@ import '../../core/domain/enums.dart';
 import '../../core/dossier/service_validation.dart';
 import '../../core/enseignants/modeles_enseignants.dart';
 import '../../core/enseignants/port_enseignants.dart';
-import '../../core/i18n/elision.dart';
 import '../../core/i18n/identifiant_insecable.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -105,11 +104,9 @@ import 'filtres_personnes.dart';
 
 /// Les onglets de la page, un par population.
 enum OngletPersonnes {
-  /// Les eleves (un tuteur qui apprend pour lui-meme y est aussi).
-  eleves('eleves'),
-
-  /// Les familles : les tuteurs.
-  familles('familles'),
+  // Les eleves et les familles ont leurs pages (`/admin/eleves`,
+  // `/admin/familles`, GESTION-ELEVES G3 bis, 29/11/2026) : leurs onglets sont
+  // retires d'ici, `?onglet=eleves` et `?onglet=familles` redirigent.
 
   /// Les enseignants, candidats compris.
   enseignants('enseignants'),
@@ -131,8 +128,6 @@ enum OngletPersonnes {
 
   /// La vue des comptes de cet onglet, ou `null` pour les enseignants.
   VueComptes? get vue => switch (this) {
-    OngletPersonnes.eleves => VueComptes.eleves,
-    OngletPersonnes.familles => VueComptes.familles,
     OngletPersonnes.equipe => VueComptes.direction,
     OngletPersonnes.enseignants => null,
   };
@@ -314,8 +309,6 @@ class PersonnesPage extends ConsumerStatefulWidget {
   /// (l'equipe). Jamais deux groupes de personnes cote a cote (directeur,
   /// 20/11/2026 : le risque d'agir sur la mauvaise liste).
   static AppIcon iconeOnglet(OngletPersonnes o) => switch (o) {
-    OngletPersonnes.eleves => AppIcons.livreOuvert,
-    OngletPersonnes.familles => AppIcons.maison,
     OngletPersonnes.enseignants => AppIcons.pedagogie,
     OngletPersonnes.equipe => AppIcons.studio,
   };
@@ -496,7 +489,6 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
       // « Ouvrir la fiche » (FICHE-ELEVE-DIRECTION), puis « Ouvrir le
       // dossier », « Verifier la ville » (ceux de « Comptes »).
       propres: <EntreeAction>[
-        ..._gestesFicheEleve(context, c),
         ...gestesDossierEtVille(
           context,
           c,
@@ -506,42 +498,6 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
         ),
       ],
     );
-  }
-
-  /// FICHE-ELEVE-DIRECTION : « Ouvrir la fiche » d'un eleve, et, depuis la
-  /// ligne d'une famille, la fiche de chacun de ses eleves (le foyer lu dans
-  /// les comptes deja charges : aucune lecture de plus).
-  List<EntreeAction> _gestesFicheEleve(BuildContext context, CompteAdmin c) {
-    bool eleve(CompteAdmin x) => VueComptes.de(x).contains(VueComptes.eleves);
-    EntreeAction geste(CompteAdmin e, String libelle) => EntreeAction(
-      libelle: libelle,
-      icone: AppIcons.profil,
-      onChoix: () => unawaited(
-        GoRouter.of(context)
-            .push<void>(Routes.adminPersonnesElevePour(e.profilId)),
-      ),
-    );
-    if (eleve(c)) return <EntreeAction>[geste(c, t.admin.ficheEleve.ouvrir)];
-    final String? foyer = c.foyerId;
-    if (c.role != AppRole.guardian || foyer == null) {
-      return const <EntreeAction>[];
-    }
-    final List<CompteAdmin> eleves = <CompteAdmin>[
-      for (final CompteAdmin x in ref.watch(comptesProvider).value ?? const [])
-        if (x.foyerId == foyer && x.profilId != c.profilId && eleve(x)) x,
-    ];
-    return <EntreeAction>[
-      for (final CompteAdmin e in eleves)
-        geste(
-          e,
-          t.admin.ficheEleve.ouvrirDe(
-            dePrenom: deDevant(
-              e.prenom ?? identifiantInsecable(e.identifiant),
-              cle: 'admin.ficheEleve.ouvrirDe',
-            ),
-          ),
-        ),
-    ];
   }
 
   OngletPersonnes get _onglet => OngletPersonnes.depuis(requete['onglet']);
@@ -909,21 +865,22 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
             .length,
     };
     String court(OngletPersonnes o) => switch (o) {
-      OngletPersonnes.eleves => t.admin.comptes.vueEleves,
-      OngletPersonnes.familles => t.admin.comptes.vueFamilles,
       OngletPersonnes.enseignants => t.admin.comptes.vueEnseignants,
       OngletPersonnes.equipe => p.ongletEquipeCourt,
     };
-    String libelle(OngletPersonnes o) {
-      final String nom = o == OngletPersonnes.equipe
+    String libelle(OngletPersonnes o, {bool entier = true}) {
+      final String nom = o == OngletPersonnes.equipe && entier
           ? p.ongletEquipe
           : court(o);
       final int? n = nombre(o);
       return n == null ? nom : p.ongletAvecNombre(nom: nom, n: n);
     }
 
+    final bool large =
+        MediaQuery.sizeOf(context).width >= AppGabarit.seuilTablette;
     final Widget selecteur = SelecteurSection<OngletPersonnes>(
       key: PersonnesPage.cleOnglets,
+      epouseSegments: true,
       libelle: p.choix,
       menuAuContenu: true,
       valeur: onglet,
@@ -932,7 +889,9 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
         for (final OngletPersonnes o in OngletPersonnes.values)
           Segment<OngletPersonnes>(
             valeur: o,
-            libelle: libelle(o),
+            // Au telephone, le mot court tient sur une ligne ; le nom entier
+            // de l'onglet ouvert est ecrit sous les onglets.
+            libelle: libelle(o, entier: large),
             // Au telephone, le mot court sous l'icone (pilote, 21/11/2026).
             libelleCourt: court(o),
             icone: PersonnesPage.iconeOnglet(o),
@@ -971,9 +930,11 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
             ],
           )
         : null;
-    final Widget onglets =
-        MediaQuery.sizeOf(context).width >= AppGabarit.seuilTablette
-        ? selecteur
+    // Deux onglets seulement : le selecteur prend la largeur de ses onglets,
+    // au bord de debut, au lieu de s'etirer sur toute la ligne (ses onglets
+    // laissaient alors un vide au milieu de la rangee).
+    final Widget onglets = large
+        ? Align(alignment: AlignmentDirectional.centerStart, child: selecteur)
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -1376,8 +1337,6 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
               vide: filtre
                   ? p.aucunResultat
                   : switch (vue) {
-                      VueComptes.eleves => t.admin.comptes.videEleves,
-                      VueComptes.familles => t.admin.comptes.videFamilles,
                       VueComptes.enseignants => t.admin.comptes.videEnseignants,
                       VueComptes.direction => t.admin.comptes.videDirection,
                     },
@@ -1623,17 +1582,7 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
     }
 
     void toucher(LignePersonne l) {
-      // FICHE-ELEVE-DIRECTION : sur ordinateur, la ligne d'un eleve ouvre sa
-      // fiche (au telephone, l'apercu garde son role et propose « Ouvrir la
-      // fiche »).
-      if (coteACote &&
-          l.compte != null &&
-          VueComptes.de(l.compte!).contains(VueComptes.eleves)) {
-        unawaited(
-          GoRouter.of(context)
-              .push<void>(Routes.adminPersonnesElevePour(l.compte!.profilId)),
-        );
-      } else if (coteACote) {
+      if (coteACote) {
         _aller(context, element: l.cle, sansHistorique: true);
       } else {
         toucherLigne(l);
@@ -1778,9 +1727,6 @@ class _PersonnesPageEtat extends ConsumerState<PersonnesPage>
                 ),
               ColonneDonnees<LignePersonne>(
                 titre: switch (_onglet) {
-                  OngletPersonnes.eleves => t.admin.comptes.colonneClasse,
-                  OngletPersonnes.familles =>
-                    t.admin.comptes.colonneElevesRattaches,
                   OngletPersonnes.enseignants => switch (_vue) {
                     VueEnseignants.candidats => t.recrutement.file.salle,
                     VueEnseignants.pieces => t.admin.comptes.colonneAttente,
@@ -2195,8 +2141,6 @@ LignePersonne _deCompte(CompteAdmin c, VueComptes vue) {
     prenom: c.prenom ?? '',
     profilId: c.profilId,
     colonne: switch (vue) {
-      VueComptes.eleves => nomClasseEleve(c) ?? t.admin.comptes.classeAucune,
-      VueComptes.familles => '${c.enfantsDuFoyer}',
       VueComptes.direction || VueComptes.enseignants => nomDuRole(c.role),
     },
     etat: e == EtatAffiche.actif ? null : libelleEtatAffiche(e),
@@ -2237,20 +2181,6 @@ List<InformationCompte> informationsDuCompte(CompteAdmin c, VueComptes vue) {
   final int jours = c.joursDAttente(DateTime.now());
   return <InformationCompte>[
     (titre: k.colonneIdentifiant, valeur: identifiantInsecable(c.identifiant)),
-    if (vue == VueComptes.eleves) ...<InformationCompte>[
-      (
-        titre: k.colonneTranche,
-        valeur: switch (c.tranche) {
-          TrancheAge.enfant => k.trancheEnfant,
-          TrancheAge.adulte => k.trancheAdulte,
-          null => k.trancheInconnue,
-        },
-      ),
-      (titre: k.colonneClasse, valeur: nomClasseEleve(c) ?? k.classeAucune),
-      (titre: k.colonneTuteur, valeur: c.tuteurLibelle ?? k.tuteurAucun),
-    ],
-    if (vue == VueComptes.familles)
-      (titre: k.colonneElevesRattaches, valeur: '${c.enfantsDuFoyer}'),
     if (vue == VueComptes.direction)
       (titre: k.colonneRole, valeur: nomDuRole(c.role)),
     (titre: k.colonneEtat, valeur: libelleEtatAffiche(EtatAffiche.de(c))),

@@ -3,6 +3,8 @@
 // selection et lot, tri. Comptes : selection groupee (suppression de plusieurs
 // comptes), tri, « Ouvrir le dossier », « Verifier la ville ».
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -212,6 +214,7 @@ late FauxCandidaturesDirection _port;
 late _Retraits _retraits;
 late _Lieux _lieux;
 final List<String> _dossiers = <String>[];
+bool _empiler = false;
 
 Future<void> _monter(
   WidgetTester tester, {
@@ -225,6 +228,7 @@ Future<void> _monter(
   tester.view.physicalSize = taille;
   addTearDown(tester.view.reset);
   _dossiers.clear();
+  _empiler = false;
   _trisEnseignants.clear();
   _retraits = _Retraits();
   _lieux = _Lieux();
@@ -243,7 +247,10 @@ Future<void> _monter(
             _routeur = GoRouter.of(contexte);
             return PersonnesPage(
               requete: e.uri.queryParameters,
-              ouvrirDossier: (String chemin, String _) => _dossiers.add(chemin),
+              ouvrirDossier: (String chemin, String _) {
+                _dossiers.add(chemin);
+                if (_empiler) unawaited(_routeur.push<Object?>(chemin));
+              },
             );
           },
           routes: <RouteBase>[
@@ -704,101 +711,26 @@ void main() {
   });
 
   group('comptes', () {
-    testWidgets('eleves : deux comptes coches, « Supprimer » part une fois '
-        'avec les deux, apres la confirmation ; la page dit le bilan', (
-      WidgetTester tester,
-    ) async {
-      await _monter(tester, adresse: '/admin/personnes?onglet=eleves');
-      await tester.tap(_caseDe('Amina Essai'));
-      await tester.pumpAndSettle();
-      await tester.tap(_caseDe('Chaima Essai'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(PersonnesPage.cleBarreComptes), findsOneWidget);
-      await tester.tap(find.byKey(PersonnesPage.cleSupprimerComptes));
-      await tester.pumpAndSettle();
-      expect(_retraits.envois, isEmpty);
-      await tester.tap(
-        find.text(t.admin.comptes.retrait.supprimerSelection(n: 2)).last,
-      );
-      await tester.pumpAndSettle();
-      expect(_retraits.envois.single.toSet(), <String>{'1', '3'});
-      expect(find.byKey(cleBilanSuppression), findsOneWidget);
-      expect(find.byKey(PersonnesPage.cleBarreComptes), findsNothing);
-    });
-
-    testWidgets('150 eleves : la liste se lit par pages ; la case d\'en-tete '
-        'retient la seule page affichee, la barre dit ce nombre', (
+    testWidgets('150 comptes d\'equipe : la liste se lit par pages de '
+        'cinquante ; la page 2 porte la suite, sans case a cocher', (
       WidgetTester tester,
     ) async {
       await _monter(
         tester,
-        adresse: '/admin/personnes?onglet=eleves',
+        adresse: '/admin/personnes?onglet=equipe',
         comptes: <CompteAdmin>[
           for (int i = 100; i < 250; i++)
-            CompteAdmin(
-              profilId: 'e$i',
-              identifiant: 'RA-26-9$i',
-              prenom: 'Eleve$i',
-              nom: 'Essai',
-              role: AppRole.student,
-              etat: AccountStatus.active,
-              inscritLe: DateTime.now().subtract(const Duration(days: 12)),
-              accesJusquAu: null,
-              foyerId: null,
-              piece: EtatPiece.aucune,
-              contrats: 0,
-              aEnseignant: false,
-              enfantsDuFoyer: 0,
-              detailsServis: true,
-              tranche: TrancheAge.enfant,
-            ),
+            _compte('$i', 'Membre$i', AppRole.associe),
         ],
       );
-      await tester.tap(
-        find.byWidgetPredicate(
-          (Widget w) =>
-              w is CaseACocher && w.libelle == t.commun.listes.cocherPage,
-        ),
-      );
+      expect(find.text('Membre100 Essai'), findsOneWidget);
+      expect(find.text('Membre150 Essai'), findsNothing);
+      expect(find.byType(CaseACocher), findsNothing);
+      _routeur.go('/admin/personnes?onglet=equipe&page=2');
       await tester.pumpAndSettle();
-      expect(
-        find.text(t.admin.comptes.retrait.retenus(n: taillePagePersonnes)),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          t.admin.comptes.retrait.supprimerSelection(n: taillePagePersonnes),
-        ),
-        findsOneWidget,
-      );
-      // La page suivante garde la selection et dit ce qui est ailleurs.
-      _routeur.go('/admin/personnes?onglet=eleves&page=2');
-      await tester.pumpAndSettle();
-      expect(
-        find.text(
-          t.admin.comptes.retrait.retenusPage(n: taillePagePersonnes, p: '0'),
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('trier garde la selection ; changer d\'onglet la vide', (
-      WidgetTester tester,
-    ) async {
-      await _monter(tester, adresse: '/admin/personnes?onglet=eleves');
-      await tester.tap(_caseDe('Amina Essai'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(PersonnesPage.cleBarreComptes), findsOneWidget);
-      _routeur.go('/admin/personnes?onglet=eleves&tri=nom');
-      await tester.pumpAndSettle();
-      expect(find.byKey(PersonnesPage.cleBarreComptes), findsOneWidget);
-      _routeur.go('/admin/personnes?onglet=familles');
-      await tester.pumpAndSettle();
-      expect(find.byKey(PersonnesPage.cleBarreComptes), findsNothing);
-      _routeur.go('/admin/personnes?onglet=eleves');
-      await tester.pumpAndSettle();
-      expect(find.byKey(PersonnesPage.cleBarreComptes), findsNothing);
-      expect(find.byKey(PersonnesPage.cleSupprimerComptes), findsNothing);
+      expect(find.text('Membre100 Essai'), findsNothing);
+      expect(find.text('Membre150 Essai'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('equipe : un compte de la direction n\'a pas de case', (
@@ -808,11 +740,18 @@ void main() {
       expect(find.byType(CaseACocher), findsNothing);
     });
 
-    testWidgets('familles : « Trier par » suit le cycle de Comptes '
+    testWidgets('equipe : « Trier par » suit le cycle de Comptes '
         '(croissant, inverse, plus de tri), dans l\'adresse et dans la liste', (
       WidgetTester tester,
     ) async {
-      await _monter(tester, adresse: '/admin/personnes?onglet=familles');
+      await _monter(
+        tester,
+        adresse: '/admin/personnes?onglet=equipe',
+        comptes: <CompteAdmin>[
+          _compte('4', 'Driss', AppRole.associe),
+          _compte('7', 'Zina', AppRole.associe),
+        ],
+      );
       double y(String nom) => tester.getTopLeft(find.text(nom).first).dy;
       Future<void> trier() async {
         await tester.tap(find.byKey(PersonnesPage.cleTri));
@@ -842,26 +781,28 @@ void main() {
       expect(_adresse, isNot(contains('tri=')));
     });
 
-    testWidgets('familles : un compte qui a un dossier d\'enseignant offre '
-        '« Ouvrir le dossier » ; fermer ramene a Personnes, meme personne', (
+    testWidgets('enseignants : le dossier d\'un parent qui a postule s\'ouvre '
+        'depuis l\'apercu ; fermer ramene a Personnes, meme personne', (
       WidgetTester tester,
     ) async {
       await _monter(
         tester,
-        adresse: '/admin/personnes?onglet=familles&element=RA-26-414',
+        adresse:
+            '/admin/personnes?onglet=enseignants&vue=accueil'
+            '&element=CAND-00009',
       );
-      final Finder ouvrir = find.descendant(
-        of: find.byKey(PersonnesPage.cleApercu),
-        matching: find.text(t.admin.candidatures.liste.ouvrirDossier),
+      _empiler = true;
+      await tester.tap(find.byKey(PersonnesPage.cleMenuLigne('CAND-00009')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(t.admin.candidatures.liste.ouvrirDossier).last,
       );
-      expect(ouvrir, findsOneWidget);
-      await tester.tap(ouvrir);
       await tester.pumpAndSettle();
       expect(find.text('dossier CAND-00009'), findsOneWidget);
       _routeur.pop();
       await tester.pumpAndSettle();
-      expect(_adresse, contains('onglet=familles'));
-      expect(_adresse, contains('element=RA-26-414'));
+      expect(_adresse, contains('onglet=enseignants'));
+      expect(_adresse, contains('element=CAND-00009'));
     });
   });
 }

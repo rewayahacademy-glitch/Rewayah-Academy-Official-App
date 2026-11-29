@@ -9,6 +9,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/port_notifications.dart';
 import '../../core/communications/modeles_communication.dart'
     show IndicateurAttention;
+import '../../core/gestion_eleves/rafraichir_session.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
@@ -124,7 +125,14 @@ class NotificationsPage extends ConsumerWidget {
 /// « en cours »).
 final FutureProvider<List<NotificationTuteur>> notificationsTuteurProvider =
     FutureProvider<List<NotificationTuteur>>(
-      (Ref ref) => ref.watch(notificationsPagePortProvider).liste(),
+      (Ref ref) async {
+        final List<NotificationTuteur> liste = await ref
+            .watch(notificationsPagePortProvider)
+            .liste();
+        // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
+        surNotificationsDeSession(ref, liste);
+        return liste;
+      },
       retry: (int _, Object _) => null,
     );
 

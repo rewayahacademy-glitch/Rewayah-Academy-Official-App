@@ -72,6 +72,8 @@ const Map<String, int> _domaines = <String, int>{
   'inscription': 30,
   'consentement': 30,
   'foyer': 50,
+  // V1-NOMS-DOUBLES (29/11/2026) : la question des noms en double, le nom et le lien de chaque enfant.
+  'nomsDoubles': 30,
   // AR-ADULTE-1.
   'adulte': 300,
   'dossiers': 110,
@@ -168,7 +170,8 @@ const Map<String, int> _domaines = <String, int>{
   'onboarding': 300,
   // WHATSAPP-FAMILLE (directeur, 23/11/2026) : le numero WhatsApp de la famille.
   'whatsapp': 10,
-  // GESTION-ELEVES : codes, barre, inscriptions, placement, equipe, contacts masques.
+  // GESTION-ELEVES : codes, barre, inscriptions, placement, equipe, contacts masques,
+  // dossier de l'eleve, corrections de comptes.
   'ge': 200,
 };
 

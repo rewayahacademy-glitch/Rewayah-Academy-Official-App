@@ -12,14 +12,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
-import 'package:rewayah_academy/core/admission/port_admissions_direction.dart'
-    show PopulationAdmission;
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
-import 'package:rewayah_academy/core/widgets/controle_segmente.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
@@ -67,7 +64,7 @@ CompteAdmin _c(
   String id, {
   String? prenom,
   String? nom,
-  AppRole? role = AppRole.student,
+  AppRole? role = AppRole.accountant,
   AccountStatus etat = AccountStatus.active,
   EtatPiece piece = EtatPiece.aucune,
   int jours = 10,
@@ -112,7 +109,7 @@ List<CompteAdmin> _annuaire() => <CompteAdmin>[
     'GUARDIAN-MS-000003',
     prenom: 'Mariam',
     nom: 'Sow',
-    role: AppRole.guardian,
+    role: AppRole.associe,
     etat: AccountStatus.pendingKyc,
     jours: 3,
     enfants: 2,
@@ -148,7 +145,7 @@ List<CompteAdmin> _annuaire() => <CompteAdmin>[
     'GUARDIAN-FD-000004',
     prenom: 'Fatou',
     nom: 'Diop',
-    role: AppRole.guardian,
+    role: AppRole.associe,
     jours: 60,
     enfants: 1,
   ),
@@ -166,26 +163,6 @@ List<CompteAdmin> _annuaire() => <CompteAdmin>[
 
 /// Le pied de liste d'une collection de [n] comptes (une seule page).
 Finder _pied(int n) => find.text('1-$n sur $n');
-
-/// Choisit la vue [libelle], que le selecteur soit segmente ou en menu
-/// (ONGLETS-1 : le rendu depend de la largeur).
-Future<void> _choisirVue(WidgetTester tester, String libelle) async {
-  if (find.text(libelle).hitTestable().evaluate().isEmpty) {
-    await tester.tap(find.byKey(const ValueKey<String>('comptes-vues')));
-    await tester.pumpAndSettle();
-  }
-  await tester.tap(find.text(libelle).hitTestable().last);
-  await tester.pumpAndSettle();
-}
-
-/// Les libelles des vues proposees.
-List<String> _vues(WidgetTester tester) => tester
-    .widget<SelecteurSection<VueComptes>>(
-      find.byType(SelecteurSection<VueComptes>),
-    )
-    .sections
-    .map((Segment<VueComptes> s) => s.libelle)
-    .toList();
 
 /// LISTES-3 : au bureau, recherche et filtres sont en panneau, derriere
 /// l'icone de la tete ; les tests qui les manipulent l'ouvrent d'abord.
@@ -374,317 +351,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-      'quatre vues comptees ; Direction seulement si elle a des comptes',
-      (tester) async {
-        await monter(tester, _annuaire());
-        expect(find.byType(SelecteurSection<VueComptes>), findsOneWidget);
-        expect(_vues(tester), contains('Élèves (2)'));
-        expect(_vues(tester), contains('Familles (2)'));
-        expect(_vues(tester), contains('Enseignants (2)'));
-        expect(find.textContaining('Direction'), findsNothing);
-        await monter(tester, <CompteAdmin>[
-          ..._annuaire(),
-          _c(
-            'ADMIN-NA-000001',
-            prenom: 'Nadir',
-            nom: 'Ali',
-            role: AppRole.admin,
-          ),
-          _c(
-            'CONTROLLER-SK-000001',
-            prenom: 'Sara',
-            nom: 'Kone',
-            role: AppRole.controller,
-          ),
-        ]);
-        // Quatre sections : selon la largeur, en ligne ou en menu (ONGLETS-1) ;
-        // on lit donc les sections proposees, pas leur rendu.
-        expect(
-          tester
-              .widget<SelecteurSection<VueComptes>>(
-                find.byType(SelecteurSection<VueComptes>),
-              )
-              .sections
-              .map((s) => s.libelle),
-          <String>[
-            'Élèves (2)',
-            'Familles (2)',
-            'Enseignants (2)',
-            'Direction (2)',
-          ],
-        );
-      },
-    );
-
-    testWidgets(
-      'la vue qui attend une decision s ouvre ; chaque vue ne montre que son role',
-      (tester) async {
-        await monter(tester, _annuaire());
-        // Aicha (enseignante) attend une decision : Enseignants s'ouvre.
-        expect(_pied(2), findsOneWidget);
-        expect(find.text('Aicha Barry'), findsOneWidget);
-        expect(find.text('Lina Diallo'), findsNothing);
-        await _choisirVue(tester, 'Élèves (2)');
-        expect(find.text('Lina Diallo'), findsOneWidget);
-        expect(find.text('Yacine Kane'), findsOneWidget);
-        expect(find.text('Mariam Sow'), findsNothing);
-        expect(find.text('Aicha Barry'), findsNothing);
-        await _choisirVue(tester, 'Familles (2)');
-        expect(find.text('Mariam Sow'), findsOneWidget);
-        expect(find.text('Fatou Diop'), findsOneWidget);
-        expect(find.text('Lina Diallo'), findsNothing);
-      },
-    );
-
-    testWidgets('sans decision en attente, Élèves s ouvre', (tester) async {
-      await monter(
-        tester,
-        _annuaire()
-            .where((CompteAdmin c) => c.identifiant != 'TEACHER-AS-000001')
-            .toList(),
-      );
-      expect(find.text('Lina Diallo'), findsOneWidget);
-      expect(find.text('Omar Ba'), findsNothing);
-    });
-
-    testWidgets('une demande d admission a traiter ouvre Familles', (
-      tester,
-    ) async {
-      await monter(tester, <CompteAdmin>[
-        _c('STUDENT-LD-000001', prenom: 'Lina', nom: 'Diallo'),
-        CompteAdmin(
-          profilId: 'p-famille',
-          identifiant: 'RA-26-5555',
-          prenom: 'Khadija',
-          nom: 'Ndiaye',
-          role: AppRole.guardian,
-          etat: AccountStatus.pendingKyc,
-          inscritLe: DateTime.now(),
-          accesJusquAu: null,
-          foyerId: null,
-          piece: EtatPiece.aucune,
-          contrats: 0,
-          aEnseignant: false,
-          enfantsDuFoyer: 0,
-          detailsServis: true,
-          admissionATraiter: true,
-        ),
-      ]);
-      expect(find.text('Khadija Ndiaye'), findsOneWidget);
-      expect(find.text('En attente'), findsWidgets);
-      expect(find.text('Lina Diallo'), findsNothing);
-    });
-
-    testWidgets(
-      'un tuteur aussi eleve : une ligne dans Familles, une dans Élèves',
-      (tester) async {
-        await monter(tester, <CompteAdmin>[
-          _c(
-            'RA-26-1111',
-            prenom: 'Amina',
-            nom: 'Sy',
-            role: AppRole.guardian,
-            enfants: 2,
-          ),
-          _c(
-            'RA-26-2222',
-            prenom: 'Amina',
-            nom: 'Sy',
-            tranche: TrancheAge.adulte,
-            tuteur: 'Amina',
-          ),
-          _c(
-            'RA-26-3333',
-            prenom: 'Bilal',
-            nom: 'Sy',
-            tranche: TrancheAge.enfant,
-            classe: 'Lettres du mardi',
-            tuteur: 'Amina',
-          ),
-        ]);
-        // Élèves : la fiche d'eleve d'Amina et celle de Bilal, jamais sa ligne
-        // de tuteur.
-        expect(_vues(tester), contains('Élèves (2)'));
-        expect(_vues(tester), contains('Familles (1)'));
-        expect(find.text('RA‑26‑2222'), findsOneWidget);
-        expect(find.text('RA‑26‑1111'), findsNothing);
-        await _choisirVue(tester, 'Familles (1)');
-        expect(find.text('RA‑26‑1111'), findsOneWidget);
-        expect(find.text('RA‑26‑2222'), findsNothing);
-        expect(_pied(1), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'un adulte titulaire (un seul compte tuteur qui apprend) : dans les deux vues',
-      (tester) async {
-        await monter(tester, <CompteAdmin>[
-          CompteAdmin(
-            profilId: 'p-karim',
-            identifiant: 'RA-26-7777',
-            prenom: 'Karim',
-            nom: 'Sy',
-            role: AppRole.guardian,
-            etat: AccountStatus.active,
-            inscritLe: DateTime.now(),
-            accesJusquAu: null,
-            foyerId: null,
-            piece: EtatPiece.aucune,
-            contrats: 0,
-            aEnseignant: false,
-            enfantsDuFoyer: 0,
-            detailsServis: true,
-            apprenant: true,
-            tranche: TrancheAge.adulte,
-            classeLibelle: 'Adultes, mercredi 20 h',
-            classesActives: 1,
-          ),
-          _c(
-            'GUARDIAN-FD-000004',
-            prenom: 'Fatou',
-            nom: 'Diop',
-            role: AppRole.guardian,
-          ),
-        ]);
-        // Élèves : la fiche d'eleve de Karim, jamais la tutrice Fatou.
-        expect(find.text('Karim Sy'), findsOneWidget);
-        expect(find.text('Adultes, mercredi 20 h'), findsOneWidget);
-        expect(find.text('Fatou Diop'), findsNothing);
-        await _choisirVue(tester, 'Familles (2)');
-        expect(find.text('Karim Sy'), findsOneWidget);
-        expect(find.text('Fatou Diop'), findsOneWidget);
-      },
-    );
-
-    testWidgets('chaque vue garde sa recherche', (tester) async {
-      await monter(
-        tester,
-        _annuaire(),
-        requete: const <String, String>{'vue': 'eleves'},
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('comptes-recherche')),
-        'yacine',
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      expect(_pied(1), findsOneWidget);
-      await _choisirVue(tester, 'Familles (2)');
-      expect(_pied(2), findsOneWidget);
-      expect(
-        tester
-            .widget<TextField>(
-              find.byKey(const ValueKey<String>('comptes-recherche')),
-            )
-            .controller!
-            .text,
-        isEmpty,
-      );
-      await _choisirVue(tester, 'Élèves (2)');
-      expect(_pied(1), findsOneWidget);
-      expect(find.text('Yacine Kane'), findsOneWidget);
-    });
-
-    testWidgets(
-      'la recherche d un eleve trouve aussi sa classe et son tuteur',
-      (tester) async {
-        await monter(
-          tester,
-          _annuaire(),
-          requete: const <String, String>{'vue': 'eleves'},
-        );
-        await tester.enterText(
-          find.byKey(const ValueKey<String>('comptes-recherche')),
-          'fatou',
-        );
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pumpAndSettle();
-        expect(find.text('Lina Diallo'), findsOneWidget);
-        expect(find.text('Yacine Kane'), findsNothing);
-        await tester.enterText(
-          find.byKey(const ValueKey<String>('comptes-recherche')),
-          'mardi',
-        );
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pumpAndSettle();
-        expect(find.text('Lina Diallo'), findsOneWidget);
-        expect(find.text('Yacine Kane'), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'serveur sans la mise a jour : Élèves le dit, sans colonnes vides',
-      (tester) async {
-        await monter(tester, <CompteAdmin>[
-          CompteAdmin(
-            profilId: 'p1',
-            identifiant: 'RA-26-4444',
-            prenom: 'Lina',
-            nom: 'Diallo',
-            role: AppRole.student,
-            etat: AccountStatus.active,
-            inscritLe: DateTime.now(),
-            accesJusquAu: null,
-            foyerId: null,
-            piece: EtatPiece.aucune,
-            contrats: 0,
-            aEnseignant: false,
-            enfantsDuFoyer: 0,
-          ),
-        ]);
-        expect(
-          find.byKey(const ValueKey<String>('comptes-details-absents')),
-          findsOneWidget,
-        );
-        expect(find.text('Classe'), findsNothing);
-        expect(find.text('Tuteur'), findsNothing);
-        expect(find.text('Lina Diallo'), findsOneWidget);
-      },
-    );
-
-    testWidgets('la recherche trouve par nom et par identifiant, sans accent', (
-      tester,
-    ) async {
-      await monter(
-        tester,
-        _annuaire(),
-        requete: const <String, String>{'vue': 'eleves'},
-      );
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('comptes-recherche')),
-        'LÎNA',
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      // Majuscules et accents sont ignores : « LÎNA » trouve Lina.
-      expect(_pied(1), findsOneWidget);
-      expect(find.text('Lina Diallo'), findsOneWidget);
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('comptes-recherche')),
-        'lina',
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      expect(_pied(1), findsOneWidget);
-      expect(find.text('Lina Diallo'), findsOneWidget);
-      // Par identifiant.
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('comptes-recherche')),
-        'student-yk',
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      expect(find.text('Yacine Kane'), findsOneWidget);
-      // La recherche en cours est une puce, retirable, avec « Tout effacer ».
-      expect(find.text('Recherche : student-yk'), findsOneWidget);
-      expect(find.byKey(FiltresActifs.cleToutEffacer), findsOneWidget);
-      await tester.tap(find.byKey(FiltresActifs.cleToutEffacer));
-      await tester.pumpAndSettle();
-      expect(_pied(2), findsOneWidget);
-      expect(find.byKey(FiltresActifs.cleToutEffacer), findsNothing);
-    });
-
     testWidgets('l etat est un menu ; son choix devient une puce retirable', (
       tester,
     ) async {
@@ -702,66 +368,6 @@ void main() {
       expect(_pied(2), findsOneWidget);
       expect(find.byType(PuceFiltreActif), findsNothing);
     });
-
-    testWidgets('les colonnes suivent la vue : Élèves', (tester) async {
-      await monter(
-        tester,
-        _annuaire(),
-        requete: const <String, String>{'vue': 'eleves'},
-      );
-      expect(find.text('Rôle'), findsNothing);
-      expect(find.text("Pièce d'identité"), findsNothing);
-      expect(find.text('Âge'), findsOneWidget);
-      expect(find.text('Classe'), findsOneWidget);
-      expect(find.text('Tuteur'), findsOneWidget);
-      expect(find.text('Enfant'), findsOneWidget);
-      expect(find.text('Adulte'), findsOneWidget);
-      expect(find.text('Lettres du mardi'), findsOneWidget);
-      expect(find.text('Sans classe'), findsOneWidget);
-      expect(find.text('Fatou'), findsOneWidget);
-      expect(find.text('Aucun tuteur'), findsOneWidget);
-    });
-
-    testWidgets('les colonnes suivent la vue : Familles et Enseignants', (
-      tester,
-    ) async {
-      await monter(tester, _annuaire());
-      expect(find.text("Pièce d'identité"), findsOneWidget);
-      expect(find.text('Pays'), findsOneWidget);
-      expect(find.text('Élèves rattachés'), findsNothing);
-      await _choisirVue(tester, 'Familles (2)');
-      expect(find.text('Élèves rattachés'), findsOneWidget);
-      expect(find.text("Pièce d'identité"), findsNothing);
-      expect(find.text('Classe'), findsNothing);
-    });
-
-    testWidgets(
-      'tri par en-tete : croissant, decroissant, puis ordre d origine',
-      (tester) async {
-        await monter(
-          tester,
-          _annuaire(),
-          requete: const <String, String>{'role': 'student'},
-        );
-        double haut(String texte) => tester.getTopLeft(find.text(texte)).dy;
-        // Ordre d'origine : Lina avant Yacine.
-        expect(haut('Lina Diallo'), lessThan(haut('Yacine Kane')));
-        final Finder entete = find.text('Personne');
-        await tester.tap(entete);
-        await tester.pumpAndSettle();
-        expect(haut('Lina Diallo'), lessThan(haut('Yacine Kane')));
-        await tester.tap(entete);
-        await tester.pumpAndSettle();
-        expect(haut('Yacine Kane'), lessThan(haut('Lina Diallo')));
-        await tester.tap(entete);
-        await tester.pumpAndSettle();
-        expect(haut('Lina Diallo'), lessThan(haut('Yacine Kane')));
-        // L'anciennete : les plus recents d'abord quand on trie croissant.
-        await tester.tap(find.text('Inscrit depuis'));
-        await tester.pumpAndSettle();
-        expect(haut('Yacine Kane'), lessThan(haut('Lina Diallo')));
-      },
-    );
 
     // SUPPRIMER (garde-cap, 03/11/2026) : l'operation groupee existe
     // (`direction_supprimer_comptes`), la case aussi (LISTES-1 §5.6).
@@ -1087,28 +693,6 @@ void main() {
       }).length;
     }
 
-    testWidgets('sur la coque, 1440 x 900 : Eleves montre au moins 10 lignes', (
-      tester,
-    ) async {
-      final List<CompteAdmin> beaucoup = <CompteAdmin>[
-        for (int i = 0; i < 40; i++)
-          _c(
-            'STUDENT-XX-${i.toString().padLeft(6, '0')}',
-            prenom: 'E',
-            nom: 'N$i',
-          ),
-      ];
-      final int n = await lignesVisibles(
-        tester,
-        '${Routes.adminPersonnesComptes}?vue=eleves',
-        beaucoup,
-      );
-      // Avant la refonte : 2 a 7 lignes selon la page (coque comprise). Les
-      // polices de test sont plus hautes que les vraies : la capture avec les
-      // vraies polices (LISTES/comptes) montre 10 lignes entieres.
-      expect(n, greaterThanOrEqualTo(9));
-    });
-
     testWidgets('sur la coque : Enseignants, colonne d actions comprise', (
       tester,
     ) async {
@@ -1161,13 +745,10 @@ void main() {
       return GoRouter.of(tester.element(find.byType(ComptesPage)));
     }
 
-    String adresse(GoRouter r) =>
-        r.routerDelegate.currentConfiguration.uri.toString();
-
     testWidgets('l adresse ouvre la page filtree (role, recherche, tri)', (
       tester,
     ) async {
-      await ouvrir(tester, '/c?role=student&q=lina&tri=-nom');
+      await ouvrir(tester, '/c?role=accountant&q=lina&tri=-nom');
       expect(_pied(1), findsOneWidget);
       expect(find.text('Lina Diallo'), findsOneWidget);
       final TextField champ = tester.widget<TextField>(
@@ -1185,34 +766,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('chaque geste ecrit l adresse ; « Tout effacer » la vide', (
-      tester,
-    ) async {
-      final GoRouter routeur = await ouvrir(tester, '/c');
-      await _choisirVue(tester, 'Élèves (2)');
-      expect(adresse(routeur), '/c?vue=eleves');
-      await _choisirVue(tester, 'Enseignants (2)');
-      expect(adresse(routeur), '/c?vue=enseignants');
-      await tester.tap(find.text('Personne'));
-      await tester.pumpAndSettle();
-      expect(adresse(routeur), '/c?vue=enseignants&tri=nom');
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('comptes-recherche')),
-        'omar',
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      // Le texte cherche (nom d'une personne) n'entre jamais dans l'adresse.
-      expect(adresse(routeur), '/c?vue=enseignants&tri=nom');
-      await tester.tap(find.byKey(FiltresActifs.cleToutEffacer));
-      await tester.pumpAndSettle();
-      expect(adresse(routeur), '/c?vue=enseignants&tri=nom');
-    });
-
     testWidgets('revenir a l adresse nue remet la liste entiere', (
       tester,
     ) async {
-      final GoRouter routeur = await ouvrir(tester, '/c?vue=eleves&q=lina');
+      final GoRouter routeur = await ouvrir(tester, '/c?vue=direction&q=lina');
       expect(_pied(1), findsOneWidget);
       routeur.go('/c');
       await tester.pumpAndSettle();
@@ -1281,80 +838,6 @@ void main() {
       },
     );
 
-    for (final (String, CompteAdmin, PopulationAdmission) cas
-        in <(String, CompteAdmin, PopulationAdmission)>[
-          (
-            'eleve adulte',
-            _c(
-              'GUARDIAN-KA-000009',
-              prenom: 'Karim',
-              nom: 'Ali',
-              role: AppRole.guardian,
-              etat: AccountStatus.pendingKyc,
-              apprenant: true,
-              admission: true,
-            ),
-            PopulationAdmission.eleveAdulte,
-          ),
-          (
-            'famille',
-            _c(
-              'GUARDIAN-FN-000010',
-              prenom: 'Fatou',
-              nom: 'Ndiaye',
-              role: AppRole.guardian,
-              etat: AccountStatus.pendingKyc,
-              enfants: 2,
-              admission: true,
-            ),
-            PopulationAdmission.famille,
-          ),
-        ]) {
-      testWidgets(
-        '« Voir la demande » (${cas.$1}) ouvre les demandes sur elle',
-        (tester) async {
-          tester.view.devicePixelRatio = 1;
-          tester.view.physicalSize = const Size(1440, 900);
-          addTearDown(tester.view.reset);
-          Object? extra;
-          await tester.pumpWidget(
-            hoteRoutant(
-              depart: '/c',
-              routes: <RouteBase>[
-                GoRoute(
-                  path: '/c',
-                  builder: (BuildContext _, GoRouterState etat) =>
-                      ComptesPage(requete: etat.uri.queryParameters),
-                ),
-                GoRoute(
-                  path: Routes.adminPersonnesAdmissions,
-                  builder: (BuildContext _, GoRouterState etat) {
-                    extra = etat.extra;
-                    return const Scaffold(body: Text('demandes'));
-                  },
-                ),
-              ],
-              surcharges: <Override>[
-                serviceComptesProvider.overrideWithValue(
-                  _Service(<CompteAdmin>[cas.$2]),
-                ),
-                serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-              ],
-            ),
-          );
-          await tester.pumpAndSettle();
-          // La ligne dit « En attente » et porte l'action qui la debloque.
-          expect(find.byType(MenuActions), findsOneWidget);
-          await tester.tap(find.byType(MenuActions));
-          await tester.pumpAndSettle();
-          await tester.tap(find.text('Voir la demande'));
-          await tester.pumpAndSettle();
-          expect(find.text('demandes'), findsOneWidget);
-          expect(extra, (population: cas.$3, recherche: cas.$2.libelle));
-        },
-      );
-    }
-
     testWidgets('telephone : le menu est un noeud a part de la pastille', (
       tester,
     ) async {
@@ -1366,7 +849,7 @@ void main() {
         'GUARDIAN-KA-000009',
         prenom: 'Karim',
         nom: 'Ali',
-        role: AppRole.guardian,
+        role: AppRole.associe,
         etat: AccountStatus.pendingKyc,
         apprenant: true,
         admission: true,
@@ -1397,18 +880,6 @@ void main() {
       expect(pastille.label, contains('En attente'));
       expect(pastille.label, isNot(contains('Actions')));
       voix.dispose();
-    });
-
-    testWidgets('une ligne sans decision attendue n a que la suppression', (
-      tester,
-    ) async {
-      await monterNu(tester, <CompteAdmin>[
-        _c('STUDENT-LD-000001', prenom: 'Lina', nom: 'Diallo'),
-      ]);
-      await tester.tap(find.byType(MenuActions));
-      await tester.pumpAndSettle();
-      expect(find.text('Supprimer ce compte'), findsOneWidget);
-      expect(find.text('Voir la demande'), findsNothing);
     });
   });
 

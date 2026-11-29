@@ -228,6 +228,36 @@ void main() {
       expect(find.text(i.videRecherche), findsOneWidget);
     });
 
+    testWidgets(
+      'recherche : la page d\u2019avant reste, le champ aussi, 500 ms',
+      (tester) async {
+        final _Banc banc = _Banc();
+        await _monterListe(tester, banc);
+        await laisser(tester);
+        final Finder champ = find.byKey(InscriptionsPage.cleRecherche);
+        await tester.showKeyboard(champ);
+        final Element avant = tester.element(champ);
+        final FocusNode? noeud = FocusManager.instance.primaryFocus;
+        final int lecturesAvant = banc.arrivees.lectures.length;
+        banc.arrivees.retenue = Completer<void>();
+        await tester.enterText(champ, 'ab');
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(banc.arrivees.lectures.length, lecturesAvant);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(banc.arrivees.lectures.last.recherche, 'ab');
+        expect(find.byType(Skeleton), findsNothing);
+        expect(
+          find.byKey(const ValueKey<String>('barre-rechargement')),
+          findsOneWidget,
+        );
+        expect(tester.element(champ), same(avant));
+        expect(FocusManager.instance.primaryFocus, same(noeud));
+        banc.arrivees.retenue!.complete();
+        await laisser(tester);
+        expect(tester.element(champ), same(avant));
+      },
+    );
+
     testWidgets('chargement', (tester) async {
       final _Banc banc = _Banc();
       banc.arrivees.retenue = Completer<void>();
@@ -399,7 +429,9 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.textContaining(phraseDuCode(t, 'photo_manquante', const <String, Object?>{})),
+          find.textContaining(
+            phraseDuCode(t, 'photo_manquante', const <String, Object?>{}),
+          ),
           findsOneWidget,
         );
       },

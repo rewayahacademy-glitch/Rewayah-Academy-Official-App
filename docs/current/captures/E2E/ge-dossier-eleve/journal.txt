@@ -1,0 +1,35 @@
+GE-DOSSIER-ELEVE, captures R3 (29/11/2026)
+
+Ordre du directeur (28/11/2026) : refonte de la gestion des eleves ; le dossier de l'eleve devient le lieu du
+placement et des corrections de comptes (LIGNE/CAHIERS-V1.md, V1-E-ELEVES-FAMILLES).
+
+Rendu : tests de widgets, polices du depot, densite 1. Donnees de test seulement (« Yasmine Benali », « Amina »,
+classes « Classe des lettres », « Classe du soir », « Classe pleine ») ; ports remplaces par des faux.
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/ge-dossier-eleve \
+    flutter test test/features/admin_personnes/dossier_eleve_test.dart --plain-name "captures R3"
+
+Ce que chaque image montre, et ce qu'elle ne prouve pas :
+
+  dossier_fr_1440.png, dossier_fr_1280.png (vue de 2000 de haut pour tout voir)
+      Le dossier d'un enfant sans classe, en retard de paiement : en tete la photo (initiale), le nom, le menu
+      « Corriger le compte », puis la phase, les signaux, « Fait partie de la famille Benali » avec le frere
+      cliquable et « Ce qui manque » ; colonne principale : « Placement » (classes conseillees en trois bandes dans
+      l'ordre du serveur, « Placer ici » seulement sur les deux premieres, la troisieme depliee montre sa raison et
+      n'a pas de bouton), l'identite, les reponses de l'inscription, la progression, les signalements, le journal ;
+      colonne de droite : famille (avec « Ecrire un e-mail »), classe, presences, compte. Deux colonnes bornees
+      a 1120 : jamais une colonne de telephone etiree.
+  dossier_fr_390.png : la meme page en une pile (390 de large, vue de 3600 de haut).
+  dossier_sombre_1440.png : le theme sombre.
+  dossier_ar_390.png : l'arabe, de droite a gauche, 390 de large.
+  dossier_apercu_correction_fr_1440.png : la feuille d'une correction (K3, corriger l'identite) a l'etape de
+      l'apercu : « Ce qui va change » (ici le faux rend « Classes quittees : 1 »), « De son cote », le motif, puis
+      « Confirmer la correction » ; « Retour » reste a disposition.
+
+NE MONTRE PAS : un vrai serveur (les ports sont des faux : `dossier_eleve`, `classes_conseillees`,
+`apercu_correction` et les gestes ne sont pas installes en production) ; la barre de defilement unique d'un vrai
+navigateur ; la feuille du bas au telephone (au-dessus de 840 de large, c'est une boite de dialogue, comme
+partout) ; le renouvellement reel du jeton apres une correction (CONTRAT-V1 §0.5, non prouve).
+
+Pas de maquette pour ces sections : le critere est l'etude (ETUDE-DOMAINE §7 et §8), MOTEURS.md §7.4 (« conseille »
+sans rien masquer) et les decisions F1 (photo obligatoire pour un enfant), C1, C3, C7, C9.

@@ -172,7 +172,6 @@ List<TypeFiltrePersonnes> typesDeFiltre(
   bool garderPourSuivi = false,
 }) {
   final k = t.admin.comptes;
-  final p = t.admin.personnesPage;
   final TypeFiltrePersonnes etat = TypeFiltrePersonnes(
     cle: 'etat',
     libelle: k.colonneEtat,
@@ -183,43 +182,7 @@ List<TypeFiltrePersonnes> typesDeFiltre(
   );
   // DASH-ADM-ECHUS : les acces provisoires dont la date est passee (le filtre
   // « Acces echus » de la page Comptes).
-  final TypeFiltrePersonnes acces = TypeFiltrePersonnes(
-    cle: 'acces',
-    libelle: p.typeAcces,
-    valeurs: <ValeurFiltre>[(code: 'echus', libelle: t.admin.tableau.comptes)],
-  );
   return switch (onglet) {
-    OngletPersonnes.eleves => <TypeFiltrePersonnes>[
-      etat,
-      acces,
-      TypeFiltrePersonnes(
-        cle: 'classe',
-        libelle: k.colonneClasse,
-        valeurs: <ValeurFiltre>[
-          (code: 'avec', libelle: p.classeAvec),
-          (code: 'sans', libelle: k.classeAucune),
-        ],
-      ),
-      TypeFiltrePersonnes(
-        cle: 'age',
-        libelle: k.colonneTranche,
-        valeurs: <ValeurFiltre>[
-          (code: TrancheAge.enfant.name, libelle: k.trancheEnfant),
-          (code: TrancheAge.adulte.name, libelle: k.trancheAdulte),
-        ],
-      ),
-    ],
-    OngletPersonnes.familles => <TypeFiltrePersonnes>[
-      etat,
-      acces,
-      TypeFiltrePersonnes(
-        cle: 'demande',
-        libelle: p.typeDemande,
-        valeurs: <ValeurFiltre>[
-          (code: 'a_traiter', libelle: p.demandeATraiterCourt),
-        ],
-      ),
-    ],
     OngletPersonnes.equipe => <TypeFiltrePersonnes>[
       etat,
       TypeFiltrePersonnes(

@@ -71,7 +71,7 @@ CompteAdmin _eleve(String id, String prenom, String nom) => CompteAdmin(
   identifiant: id,
   prenom: prenom,
   nom: nom,
-  role: AppRole.student,
+  role: AppRole.teacher,
   etat: AccountStatus.active,
   inscritLe: DateTime.now().subtract(const Duration(days: 10)),
   accesJusquAu: null,
@@ -107,7 +107,7 @@ Future<(_Service, _Port)> _monter(
     hote(
       MediaQuery(
         data: MediaQueryData(size: taille),
-        child: const ComptesPage(requete: <String, String>{'vue': 'eleves'}),
+        child: const ComptesPage(requete: <String, String>{'vue': 'enseignants'}),
       ),
       surcharges: <Override>[
         serviceComptesProvider.overrideWithValue(service),

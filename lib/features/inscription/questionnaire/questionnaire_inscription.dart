@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/domain/enums.dart';
 import '../../../core/foyer/profil_eleve_brouillon.dart';
+import '../../../core/identite/lien_titulaire.dart';
 import '../../../core/observabilite/journal_dev.dart';
 import '../../../core/offres/offre_horaire.dart';
 import '../brouillon_inscription.dart' show UsageInscription;
@@ -52,6 +53,9 @@ class ApprenantQuestionnaire {
     this.sourates = const <String>[],
     this.objectif,
     this.titulaire = false,
+    this.nom = '',
+    this.lien,
+    this.lienPrecision = '',
   });
 
   /// Le prenom, deja valide ([prenomValide]) ; vide tant qu'il ne l'est pas.
@@ -89,6 +93,19 @@ class ApprenantQuestionnaire {
   /// Vrai pour le titulaire du compte : ni age, ni prenom redemande apres la
   /// connexion.
   final bool titulaire;
+
+  /// V1-NOMS-DOUBLES (29/11/2026) : le nom de famille de l'enfant, **demande**
+  /// a la famille apres la connexion (« le meme nom que vous » ou un autre) ;
+  /// jamais suppose. Vide tant que la famille n'a pas repondu, et pour le
+  /// titulaire.
+  final String nom;
+
+  /// Le lien du titulaire avec cet enfant, demande avec le nom ; nul pour le
+  /// titulaire.
+  final LienTitulaire? lien;
+
+  /// Le lien ecrit par la famille quand [lien] vaut [LienTitulaire.autre].
+  final String lienPrecision;
 
   /// Vrai quand la lecture est demandee pour ce niveau.
   bool get lectureDemandee =>
@@ -147,6 +164,9 @@ class ApprenantQuestionnaire {
     List<String>? sourates,
     ObjectifOnboarding? objectif,
     bool? titulaire,
+    String? nom,
+    LienTitulaire? lien,
+    String? lienPrecision,
   }) => ApprenantQuestionnaire(
     prenom: prenom ?? this.prenom,
     age: age ?? this.age,
@@ -159,6 +179,9 @@ class ApprenantQuestionnaire {
     sourates: sourates ?? this.sourates,
     objectif: objectif ?? this.objectif,
     titulaire: titulaire ?? this.titulaire,
+    nom: nom ?? this.nom,
+    lien: lien ?? this.lien,
+    lienPrecision: lienPrecision ?? this.lienPrecision,
   );
 
   /// L'apprenant tel que `inscrire_titulaire` l'attend.
@@ -170,6 +193,14 @@ class ApprenantQuestionnaire {
     if (titulaire) 'est_titulaire': true else 'prenom': prenom.trim(),
     if (!titulaire) 'age': age,
     if (!titulaire) 'genre': genre?.valeurSql,
+    // V1-NOMS-DOUBLES : le nom et le lien donnes par la famille, jamais
+    // supposes (le serveur ne les ecrit que s'ils sont la).
+    if (!titulaire && nom.trim().isNotEmpty) 'nom': nom.trim(),
+    if (!titulaire && lien != null) 'lien_titulaire': lien!.valeurSql,
+    if (!titulaire &&
+        lien == LienTitulaire.autre &&
+        lienPrecision.trim().isNotEmpty)
+      'lien_precision': lienPrecision.trim(),
     'niveau': niveau?.valeurSql,
     'objectif': objectifSql,
     'moments': const <String>[],
@@ -199,6 +230,9 @@ class ApprenantQuestionnaire {
     'sourates': sourates,
     'objectif': objectif?.name,
     'titulaire': titulaire,
+    'nom': nom,
+    'lien': lien?.valeurSql,
+    'lienPrecision': lienPrecision,
   };
 
   static ApprenantQuestionnaire _depuisJson(Map<String, Object?> json) {
@@ -232,6 +266,11 @@ class ApprenantQuestionnaire {
           .where((ObjectifOnboarding o) => o.name == json['objectif'])
           .firstOrNull,
       titulaire: json['titulaire'] == true,
+      nom: json['nom'] is String ? json['nom']! as String : '',
+      lien: LienTitulaire.depuisSql(json['lien']),
+      lienPrecision: json['lienPrecision'] is String
+          ? json['lienPrecision']! as String
+          : '',
     );
   }
 }
@@ -802,6 +841,20 @@ class QuestionnaireControleur extends Notifier<QuestionnaireInscription> {
           ..removeAt(rang),
       ),
     );
+  }
+
+  /// V1-INSCRIPTION-APPREND-AUSSI (29/11/2026) : le parent qui s'etait ajoute
+  /// comme eleve (« Je m'inscris aussi comme eleve ») y renonce : sa fiche
+  /// d'apprenant sort du questionnaire. Sans effet pour « Pour moi », ou il
+  /// est le seul apprenant.
+  void retirerTitulaire() {
+    if (state.pourQui == PourQui.moi) return;
+    final List<ApprenantQuestionnaire> reste = <ApprenantQuestionnaire>[
+      for (final ApprenantQuestionnaire a in state.apprenants)
+        if (!a.titulaire) a,
+    ];
+    if (reste.isEmpty || reste.length == state.apprenants.length) return;
+    _poser(state.copier(apprenants: reste));
   }
 
   /// Retient la langue des explications ; la langue de secours ne peut pas

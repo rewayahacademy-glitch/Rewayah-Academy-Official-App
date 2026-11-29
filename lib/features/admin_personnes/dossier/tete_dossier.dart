@@ -1,0 +1,321 @@
+// V1-E-ELEVES-FAMILLES-B : la tete du dossier de l'eleve (DECISIONS F5, C7).
+//
+// Sous la photo et le nom : la phase, les signaux (plusieurs a la fois), le
+// depart date ou prevu, « Fait partie de la famille X » avec les freres et
+// soeurs cliquables, et ce qui manque. Tout vient du serveur
+// (`dossier_eleve`, `lire_famille`) : rien n'est calcule ici. Si le dossier
+// n'est pas lisible, la fiche reste exacte et un bandeau le dit.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/admin/fiche_eleve_direction.dart';
+import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
+import '../../../core/gestion_eleves/modeles_personnes.dart';
+import '../../../core/gestion_eleves/port_corrections_comptes.dart'
+    show PersonneFamille, elevesDeFamille;
+import '../../../core/gestion_eleves/port_noms.dart';
+import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
+import '../../../core/i18n/strings.g.dart';
+import '../../../core/router/routes_gestion_eleves.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/bandeau_attention.dart';
+import '../../../core/widgets/lien_fleche.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../../core/widgets/status_pill.dart';
+import '../../admin_eleves/bloc_nom_a_verifier.dart';
+import '../../admin_eleves/noms_a_verifier_ui.dart';
+import '../../foyer/fiche_eleve_page.dart' show SurfaceFiche;
+import 'fournisseurs_dossier.dart';
+import 'libelles_dossier.dart';
+
+/// La tete du dossier : phase, signaux, famille, ce qui manque.
+class TeteDossier extends ConsumerWidget {
+  /// Cree la tete.
+  const TeteDossier({required this.fiche, super.key});
+
+  /// La fiche de l'eleve (deja lue).
+  final FicheEleveDirection fiche;
+
+  /// La carte de la tete.
+  static const Key cle = ValueKey<String>('dossier-tete');
+
+  /// La ligne « Lien avec le titulaire ».
+  static const Key cleLien = ValueKey<String>('dossier-lien');
+
+  /// Le bandeau « phase et placement non disponibles ».
+  static const Key cleIndisponible = ValueKey<String>('dossier-indisponible');
+
+  static TonEtat _tonPhase(PhaseEleve p) => switch (p) {
+    PhaseEleve.enClasse => TonEtat.succes,
+    PhaseEleve.suspendu => TonEtat.alerte,
+    PhaseEleve.accepteSansClasse => TonEtat.avertissement,
+    _ => TonEtat.neutre,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<DossierEleve?> lecture = ref.watch(
+      dossierEleveProvider(fiche.id),
+    );
+    final k = t.ge.eleves.dossier;
+    if (lecture.hasError || (lecture.hasValue && lecture.value == null)) {
+      return BandeauAttention(
+        key: cleIndisponible,
+        titre: k.indisponible.titre,
+        message: k.indisponible.phrase,
+        action: LienFleche(
+          libelle: k.indisponible.action,
+          fleche: false,
+          onPress: () => ref.invalidate(dossierEleveProvider(fiche.id)),
+        ),
+      );
+    }
+    final DossierEleve? d = lecture.value;
+    if (d == null) return const Skeleton.texte(lignes: 2);
+    return KeyedSubtree(
+      key: cle,
+      child: SurfaceFiche(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            _Pastilles(dossier: d),
+            if (d.famille case final MarqueFamille f) ...<Widget>[
+              Ecart.vLg,
+              _Famille(
+                marque: f,
+                eleveId: fiche.id,
+                matricule: fiche.tuteur?.matricule,
+              ),
+            ],
+            if (phraseLien(d.lien) case final String lien) ...<Widget>[
+              Ecart.vSm,
+              Text(
+                lien,
+                key: cleLien,
+                style: AppPalette.of(context).inkStrong.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ],
+            if (ref.watch(nomsAVerifierParIdProvider).value?[fiche.id]
+                case final LigneNomAVerifier nom) ...<Widget>[
+              Ecart.vLg,
+              BlocNomAVerifier(
+                ligne: nom,
+                surFait: () {
+                  ref
+                    ..invalidate(ficheEleveDirectionProvider(fiche.id))
+                    ..invalidate(dossierEleveProvider(fiche.id));
+                },
+              ),
+            ],
+            Ecart.vLg,
+            _Manque(dossier: d),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Pastilles extends StatelessWidget {
+  const _Pastilles({required this.dossier});
+
+  final DossierEleve dossier;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.ge.eleves.dossier.depart;
+    final DepartEleve? depart = dossier.depart;
+    final TextTheme textes = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: <Widget>[
+            StatusPill(
+              libelle: libellePhase(dossier.phase),
+              ton: TeteDossier._tonPhase(dossier.phase),
+            ),
+            for (final SignalEleve s in dossier.signaux)
+              if (libelleSignal(s) case final String l)
+                StatusPill(
+                  libelle: l,
+                  ton: s == SignalEleve.paiementRetard
+                      ? TonEtat.alerte
+                      : TonEtat.avertissement,
+                ),
+          ],
+        ),
+        if (depart != null && depart.le.isNotEmpty) ...<Widget>[
+          Ecart.vSm,
+          Text(
+            dossier.phase == PhaseEleve.parti
+                ? k.parti(date: isolerSens(depart.le))
+                : k.prevu(date: isolerSens(depart.le)),
+            style: AppPalette.of(context).inkMuted
+                .applyTo(textes.bodyMedium ?? const TextStyle()),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Famille extends ConsumerWidget {
+  const _Famille({
+    required this.marque,
+    required this.eleveId,
+    required this.matricule,
+  });
+
+  final MarqueFamille marque;
+  final String eleveId;
+
+  /// Le matricule du tuteur (affiche ailleurs ; la famille s'ouvre par son identifiant).
+  final String? matricule;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = t.ge.eleves.dossier.famille;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final AsyncValue<Famille?> arbre = ref.watch(
+      familleDossierProvider(marque.id),
+    );
+    final Famille? famille = arbre.value;
+    // Les autres eleves de la famille, nommes (V1-FAMILLE-GESTES : le profil
+    // d'eleve d'un adulte porte le nom de son noeud ; il n'apparait plus en
+    // lien sans nom, et le second adulte qui apprend n'est plus oublie).
+    final List<PersonneFamille> autres = <PersonneFamille>[
+      if (famille != null)
+        for (final PersonneFamille p in elevesDeFamille(famille))
+          if (p.id != eleveId) p,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Wrap(
+          spacing: AppSpacing.lg,
+          runSpacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            Text(
+              k.fait(nom: isolerSens(marque.nom)),
+              style: palette.inkStrong.applyTo(
+                textes.titleSmall ?? const TextStyle(),
+              ),
+            ),
+            Text(
+              k.membres(n: marque.membres),
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            // La famille elle-meme, par son identifiant (directeur, 29/11/2026 : « quand je clique sur ouvrir la
+            // famille, ça doit ouvrir la famille, pas la liste des autres familles »). L'ancienne adresse
+            // (/admin/personnes?onglet=familles&element=<matricule>) est redirigee vers la liste par la refonte et
+            // perdait la famille.
+            LienFleche(
+              libelle: k.ouvrir,
+              onPress: () =>
+                  context.push(RoutesGestionEleves.famillePour(marque.id)),
+            ),
+          ],
+        ),
+        if (famille != null) ...<Widget>[
+          Ecart.vSm,
+          if (autres.isEmpty)
+            Text(
+              k.aucunAutre,
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            )
+          else
+            Wrap(
+              spacing: AppSpacing.lg,
+              runSpacing: AppSpacing.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Text(
+                  k.fratrie,
+                  style: palette.inkMuted.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+                for (final PersonneFamille e in autres)
+                  LienFleche(
+                    libelle: e.prenom.isEmpty
+                        ? isolerSens(e.matricule ?? '')
+                        : e.prenom,
+                    libelleSemantique: k.ouvrirEleve(
+                      prenom: e.prenom.isEmpty ? (e.matricule ?? '') : e.prenom,
+                    ),
+                    onPress: () =>
+                        context.go(RoutesGestionEleves.elevePour(e.id)),
+                  ),
+              ],
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Manque extends StatelessWidget {
+  const _Manque({required this.dossier});
+
+  final DossierEleve dossier;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.ge.eleves.dossier.manque;
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final List<String> lignes = <String>[
+      if (dossier.signaux.contains(SignalEleve.photoManquante)) k.photo,
+      if (dossier.signaux.contains(SignalEleve.dossierIncomplet)) k.dossier,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          k.titre,
+          style: palette.inkStrong.applyTo(
+            textes.titleSmall ?? const TextStyle(),
+          ),
+        ),
+        Ecart.vXs,
+        if (lignes.isEmpty)
+          Text(
+            k.rien,
+            style: palette.inkMuted.applyTo(
+              textes.bodyMedium ?? const TextStyle(),
+            ),
+          )
+        else
+          for (final String l in lignes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(
+                l,
+                style: palette.inkStrong.applyTo(
+                  textes.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}

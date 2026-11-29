@@ -53,6 +53,21 @@ declare
     'ajouter_enfant_famille(uuid,text,text,text,integer,text,text,uuid)',
     'rattacher_enfant_famille(uuid,uuid,text,uuid)',
     'changer_type_eleve(uuid,text,integer,text,text,uuid)',
+    -- V1-NOMS-DOUBLES (29/11/2026) : confirmer ou corriger le nom d'un eleve ou d'un tuteur signale. Qui peut appeler : la
+    -- personne qui a la capacite comptes.corriger (private.ge_ouvrir), cle d'idempotence, motif de 3 a 500 signes. Ce qu'elle
+    -- ecrit : par corriger_identite le nom du profil ; seule, le nom de la ligne de la demande (colonne nom, quand elle est
+    -- vide) ; private.ge_journal. Elle ne touche ni le matricule ni aucune suppression. Relue par l'agent du lot.
+    'corriger_nom(uuid,text,text,text,uuid)',
+    -- V1-FAMILLE-GESTES (29/11/2026, 20261210198000 et 20261210198100). Qui peut appeler : la personne qui a la capacite
+    -- comptes.corriger (private.ge_ouvrir), cle d'idempotence, motif de 3 a 500 signes. ajouter_profil_eleve_adulte (K7)
+    -- ecrit une ligne de student_profiles (profil d'eleve adulte d'un tuteur qui n'en a jamais eu), private.corrections_comptes,
+    -- private.ge_journal, audit_logs et une notification. retirer_profil_double annule (statut) les factures a_financer du
+    -- double, le sort de ses classes (private.ge_comptes_sortir), date son profil et son profil d'eleve, desactive et bannit
+    -- son compte ; retablir_profil_double remet ce que la correction avait garde. Ce qu'elles n'ecrivent jamais : le
+    -- matricule, une suppression, private.retraits_comptes (pas d'anonymisation), la paie. Relue par l'agent du lot.
+    'ajouter_profil_eleve_adulte(uuid,text,text,text,uuid)',
+    'retirer_profil_double(uuid,uuid,text,uuid)',
+    'retablir_profil_double(uuid,text,uuid)',
     'abandonner_reprise_tresorerie(bigint,text)',
     'accepter_demande_presentation(uuid)',
     -- FAC-E-01 (18/10) : la direction accorde et retire les bourses, note les parrainages.
@@ -149,6 +164,20 @@ declare
     'regler_mixite_enfants(boolean,text,uuid)',
     'regler_photo_enfant_obligatoire(boolean,text,uuid)',
     'retirer_de_classe(uuid,uuid,text,uuid)',
+    -- GE-VITRINE (30/11/2026, VT-S1) : choisir une carte de la vitrine (la famille) et regler le placement direct (la direction).
+    -- Garde positive : app_account_valid() ET role guardian ou student ET peut_decrire_apprenant (choisir_carte_vitrine) ;
+    -- private.exiger_capacite via private.ge_ouvrir (regler_placement_direct_famille). Une demande horaire ecrite, jamais un
+    -- placement ; cle d'idempotence ; journal. Relues par l'agent du lot le 30/11/2026.
+    'choisir_carte_vitrine(uuid,text,text,uuid,jsonb)',
+    'regler_placement_direct_famille(boolean,text,uuid)',
+    -- GE-VITRINE (30/11/2026, VT-D) : placer d'un clic l'eleve dans la classe que sa famille a choisie. Garde positive :
+    -- private.exiger_capacite('classes.placer') via private.ge_ouvrir ; la porte du placement (private.ge_pl_placer) decide ; une
+    -- ecriture de groupe_membres, la demande passe a classe_validee, le journal ; cle d'idempotence. Relue par l'agent du lot le 30/11/2026.
+    'placer_choix_classe(uuid,text,uuid)',
+    -- GE-CORRECTIFS-FAMILLE (29/11/2026, pilote) : lire une famille ecrit le journal des acces sensibles
+    -- (public.log_sensitive_access), elle est donc VOLATILE (STABLE, PostgREST la rejouait en lecture seule : HTTP 405).
+    -- Garde positive : private.exiger_capacite. Lecture seule des donnees de la famille ; seule ecriture, le journal.
+    'lire_famille(uuid)',
     'ajouter_eleve_groupe(uuid,uuid,text)',
     'ajouter_niveau_programme(uuid,text,text,text,integer,text)',
     'annuler_evaluation(uuid,text)',
@@ -799,7 +828,17 @@ declare
     'retirer_capacite(uuid,text,text,uuid)',
     'regler_capacites(uuid,text[],text[],text,uuid)',
     'attribuer_dossier(uuid,uuid,text,uuid)',
-    'regler_routage_notification(text,text,boolean,text,uuid)'
+    'regler_routage_notification(text,text,boolean,text,uuid)',
+    -- V1-EQUIPE-INVITER-EXISTANT (29/11/2026) : inviter dans l'equipe une personne deja inscrite (enseignant, comptable).
+    -- inviter_collaborateur_inscrit et revoquer_invitation_equipe_compte : garde de capacite `equipe.inviter`
+    -- (private.ge_ouvrir -> exiger_capacite), double verification, cle d'idempotence, motif de 3 a 500 signes ; ecrivent
+    -- private.invitations_equipe_compte, private.ge_idempotence / ge_journal, audit_logs et une notification ; elles ne
+    -- posent AUCUNE capacite. repondre_invitation_equipe : la personne invitee elle-meme (garde positive : role teacher ou
+    -- accountant, app_account_valid(), invitation rattachee a auth.uid()) ; elle ne pose que les capacites prevues par
+    -- l'invitation, jamais une non delegable, et ne touche ni le role ni le compte. Relues par l'agent du lot le 29/11/2026.
+    'inviter_collaborateur_inscrit(uuid,text[],text,uuid)',
+    'revoquer_invitation_equipe_compte(uuid,text,uuid)',
+    'repondre_invitation_equipe(uuid,boolean,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
@@ -827,6 +866,17 @@ begin
      and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e');
   if v_anon is not null then
     raise exception 'AF-LB: fonctions volatiles executables par anon : %', v_anon;
+  end if;
+
+  -- GE-CORRECTIFS-FAMILLE (29/11/2026) : PostgREST execute une fonction STABLE ou IMMUTABLE en lecture seule ; si elle
+  -- ecrit (journal des acces sensibles, INSERT, UPDATE), l'appel echoue en HTTP 405. Aucune ne doit le faire.
+  select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text)
+    into v_hors_liste
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.prokind = 'f' and p.provolatile in ('s', 'i')
+     and (p.prosrc ~* 'log_sensitive_access' or p.prosrc ~* '\m(insert\s+into|update\s+[a-z_.]+\s+set)\M');
+  if v_hors_liste is not null then
+    raise exception 'AF-LB: fonctions STABLE ou IMMUTABLE qui ecrivent (HTTP 405 sous PostgREST) : %', v_hors_liste;
   end if;
 end $$;
 rollback;

@@ -26,7 +26,7 @@ import '../../core/offres/offre_horaire.dart'
     show NiveauDeclare, ObjectifApprentissage;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
-import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
@@ -51,6 +51,14 @@ import '../inscription/questionnaire/interludes_onboarding.dart'
 import '../inscription/questionnaire/onboarding_donnees.dart'
     show QuantiteMemorisee;
 import '../parcours_offres/libelles_parcours.dart';
+import 'dossier/ecrire_email_dossier.dart';
+import 'dossier/menu_corrections_dossier.dart';
+import 'dossier/section_journal_dossier.dart';
+import 'dossier/section_notes_dossier.dart';
+import 'dossier/section_placement_dossier.dart';
+import 'dossier/section_signalements_dossier.dart';
+import 'dossier/suppression_compte_dossier.dart';
+import 'dossier/tete_dossier.dart';
 import 'section_paiement_fiche.dart';
 
 /// La fiche d'un eleve, lue par la direction (`/admin/personnes/eleves/:id`).
@@ -80,7 +88,7 @@ class FicheEleveDirectionPage extends ConsumerWidget {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('${Routes.adminPersonnes}?onglet=eleves');
+      context.go(RoutesGestionEleves.eleves);
     }
   }
 
@@ -142,6 +150,9 @@ class _Corps extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        // V1-E-ELEVES-FAMILLES-B : la classe d'abord, c'est le geste du
+        // dossier (placer, transferer, retirer).
+        SectionPlacementDossier(fiche: f),
         _SectionIdentite(fiche: f),
         Ecart.vXxl,
         if (f.paiement case final PaiementFiche paiement) ...<Widget>[
@@ -156,6 +167,9 @@ class _Corps extends ConsumerWidget {
         _SectionAdmission(fiche: f),
         Ecart.vXxl,
         _SectionProgression(fiche: f),
+        SectionSignalementsDossier(matricule: f.matricule, formatDate: _date),
+        SectionNotesDossier(eleveId: f.id, formatDate: _date),
+        SectionJournalDossier(eleveId: f.id, formatDate: _date),
       ],
     );
     final Widget annexe = Column(
@@ -182,6 +196,8 @@ class _Corps extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _Entete(fiche: f),
+            Ecart.vLg,
+            TeteDossier(fiche: f),
             Ecart.vXxl,
             ColonnesFiche(principal: principal, annexe: annexe),
           ],
@@ -301,6 +317,8 @@ class _Entete extends StatelessWidget {
               ),
             ),
             StatusPill(libelle: etat.$1, ton: etat.$2),
+            MenuCorrectionsDossier(fiche: f),
+            MenuSuppressionDossier(fiche: f),
           ],
         ),
       ),
@@ -500,7 +518,6 @@ class _SectionFamille extends StatelessWidget {
         vide: k.sansTuteur,
       );
     }
-    final String? matricule = tu.matricule;
     return _Section(
       nom: 'famille',
       titre: k.titre,
@@ -517,25 +534,23 @@ class _SectionFamille extends StatelessWidget {
         ),
         LigneWhatsappDirection(cible: (candidatureId: null, profilId: tu.id)),
       ],
-      pied: matricule == null
-          ? null
-          : Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ActionPrincipale(
-                libelle: k.ouvrir,
-                niveau: NiveauAction.secondaire,
-                pleineLargeur: false,
-                onPress: () => context.go(
-                  Uri(
-                    path: Routes.adminPersonnes,
-                    queryParameters: <String, String>{
-                      'onglet': 'familles',
-                      'element': matricule,
-                    },
-                  ).toString(),
-                ),
-              ),
+      pied: Wrap(
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          // La famille elle-meme, par son identifiant (directeur, 29/11/2026), jamais la liste des familles.
+          if (fiche.foyerId case final String foyer)
+            ActionPrincipale(
+              libelle: k.ouvrir,
+              niveau: NiveauAction.secondaire,
+              pleineLargeur: false,
+              onPress: () =>
+                  context.push(RoutesGestionEleves.famillePour(foyer)),
             ),
+          LienEcrireEmail(foyerId: fiche.foyerId, nomFamille: tu.nom ?? ''),
+        ],
+      ),
     );
   }
 }

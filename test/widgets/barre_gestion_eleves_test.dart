@@ -120,9 +120,9 @@ void main() {
   });
 
   test('aucun lien mort : Eleves, Familles et Equipe pointent vers des pages '
-      'existantes ou enregistrees ; l ancienne page Equipe n est plus liee', () {
-    expect(cibleEleves, startsWith(Routes.adminPersonnesComptes));
-    expect(cibleFamilles, startsWith(Routes.adminPersonnesComptes));
+      'existantes tant que les lots ne les enregistrent pas', () {
+    expect(cibleEleves, RoutesGestionEleves.eleves);
+    expect(cibleFamilles, RoutesGestionEleves.familles);
     expect(cibleEquipe, Routes.adminPersonnes);
     // V1-E-EQUIPE : l'Equipe de la direction mene a sa page enregistree, et
     // l'ancienne adresse y redirige ; les contacts masques ont leur sous-lien.

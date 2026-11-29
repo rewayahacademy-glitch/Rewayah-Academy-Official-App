@@ -1,0 +1,34 @@
+V1-FAMILLE-GESTES, captures R3 (29/11/2026)
+
+Ordre du directeur (29/11/2026) : une titulaire voulait être tutrice seulement ; l'arbre la montrait « Apprend aussi »
+avec, dessous, une carte « Adulte qui apprend » sans nom. « Il faut ajouter cette fonction qui permet de changer le
+statut d'élève à tutrice seule, et vois ce qui manque pour que la direction puisse bien tout gérer. » Ajout du pilote :
+le geste « Profil en double ».
+
+Rendu : tests de widgets, polices du dépôt, densité 1. Données de test seulement (famille « Diop » inventée).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/V1-FAMILLE-GESTES \
+    flutter test test/features/admin_familles/famille_gestes_test.dart --plain-name "captures R3"
+
+Ce que chaque image montre, et ce qu'elle ne prouve pas :
+
+  v1_famille_gestes_famille_avant_1280.png, v1_famille_gestes_famille_avant_390.png
+      La page d'une famille : la titulaire qui apprend a UNE carte (« Titulaire du compte », sa classe, « En classe »,
+      « Apprend aussi ») ; plus aucune carte sans nom dessous. Second adulte qui n'apprend pas, deux enfants, un adulte
+      de rôle élève (« Adulte qui apprend »), un adulte dont le profil d'élève est retiré (« Profil d'élève retiré »).
+      Chaque carte porte ses trois points « Corriger », posés à côté de la carte. Sur 1280, la carte reste bornée à 520.
+  v1_famille_gestes_famille_apres_1280.png, v1_famille_gestes_famille_apres_390.png
+      La même famille quand la titulaire « ne suit pas de cours » : sa carte dit « Profil d'élève retiré » ; ses trois
+      points proposent alors « Rétablir le profil d'élève ».
+  v1_famille_gestes_menu_carte_1280.png, v1_famille_gestes_menu_carte_390.png
+      Le menu de la carte de la titulaire tutrice qui apprend : « Corriger l'identité » et « Ne suit pas de cours
+      (tuteur seulement) » ; jamais « Changer cet élève en tuteur » pour un tuteur.
+  v1_famille_gestes_feuille_apercu_1280.png, v1_famille_gestes_feuille_apercu_390.png
+      La feuille « Profil en double » à l'aperçu (la même feuille que le dossier de l'élève) : classes quittées, chaque
+      facture annulée avec son mois et son montant, séances gardées sur le profil retiré, ce que voit le titulaire,
+      puis le motif et « Confirmer la correction ». Sous l'arbre : « Profil en double retiré : … (gardé : …) » et
+      « Rétablir le profil retiré ».
+
+NE MONTRE PAS : le serveur (les ports sont des faux ; le serveur est prouvé par supabase/tests/scenarios_ge_famille_gestes.sql
+sur Postgres nu) ; la feuille de K7 (« Suit aussi des cours », choix de la langue) ; l'écran en arabe (testé, non capturé).
+Le directeur doit le voir en production après installation des migrations 20261210198000 puis 20261210198100, et fusion.
