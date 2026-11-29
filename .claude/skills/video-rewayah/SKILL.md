@@ -51,7 +51,7 @@ CSS, aucun minuteur, tout mouvement est calculé depuis le numéro d'image.
   voix/<id>.brut.wav, <id>.wav     écrits par voix.cjs
   elements/performance/<clé>/      la performance de Praxis, une image par image de la vidéo (écrite par rendu.cjs via flutter_rendu)
   elements/directeur_alpha/%04d.png  la prise du directeur détourée (detourer_directeur.py)
-  elements/sons/                   écrits par sons.sh (une fois)
+  elements/sons/                   écrits par sons.sh (une fois) ; sources_cc0/ = enregistrements retéléchargés
   sortie/                          <nom>.mp4, <nom>_fr.srt, <nom>_en.srt, <nom>_ar.srt, planche_<nom>.jpg, bande_<nom>_<t>.jpg,
                                    chronologie.txt, performance.json
 ```
@@ -401,12 +401,39 @@ Prévoir dans le tableau **2 s de plus que le script** pour chaque geste : on co
   aucun « ding », aucun « whoosh » marqué.** Rien qui fasse penser à de la musique.
 - Trois sons seulement, tous du bruit filtré, fondus à l'entrée et à la sortie (`sons.sh`) :
   `ambiance` (fond de pièce, en continu, très bas), `souffle` (entrée de Praxis), `papier` (arrivée d'une
-  carte). Pas de son importé d'une banque, pas de son synthétisé avec une hauteur.
+  carte). Pas de son synthétisé avec une hauteur. Les ambiances de lieu du §10 bis sont les seules exceptions
+  à « pas de son importé d'une banque » : de vrais enregistrements CC0, retéléchargés par `sons.sh`.
 - Niveaux : mixage à **-14 LUFS** intégrés (la voix), crêtes sous -1,5 dB, ambiance vers **-46 LUFS**,
   effets à -27 dB. Jamais de coupure sèche : l'ambiance entre en 1,2 s et sort en 1,5 s.
 - Un nashid sans instrument n'est admis que sur ordre du directeur, avec le fichier qu'il fournit.
 - **Un agent n'entend pas le son.** Il mesure (LUFS, crêtes, « entendu par whisper ») et il écrit dans
   son compte rendu : « je n'ai pas écouté ». Le directeur écoute avant publication.
+
+## 10 bis. Les ambiances de lieu (décidé le 29/11/2026, ordre du directeur : oiseaux, eau, rumeur de marché, pour Bagdad)
+
+`bash $G/sons.sh <projet>` écrit, en plus des trois sons de base, quatre fichiers de 30 s, 48 kHz stéréo, **bouclables
+sans couture** (fondu enchaîné de 3 s au raccord), chacun à **-30 LUFS** (le gabarit les redescend à `ambiance_lufs`) :
+`oiseaux`, `eau`, `marche`, `ambiance_bagdad` (marché lointain + eau + oiseaux épars). On les choisit dans le scénario :
+`"son": { "ambiance": "ambiance_bagdad" }` (ou `"marche"`, `"eau"`, `"oiseaux"` seuls). Défaut inchangé : `ambiance`.
+Aucun binaire audio dans le dépôt : `sons.sh` retélécharge les enregistrements (aperçus MP3 de Freesound, une minute à
+trois selon le réseau), vérifie leur somme sha256 et refait la même préparation (le résultat est identique au bit près).
+Sans réseau, les trois sons de base sont écrits quand même et un avertissement le dit.
+
+| Ambiance | Source (auteur, page) | Licence | Préparation |
+| :--- | :--- | :--- | :--- |
+| `oiseaux` | « january morning birds », cybergrrl, freesound.org/people/cybergrrl/sounds/334526/ | CC0 | bande 3,2 à 9,5 kHz seulement : chants épars de petits oiseaux, pas de motif qui se répète |
+| `eau` | rivière du Haut Atlas, felix.blume, freesound.org/people/felix.blume/sounds/156014/ ; fontaine de cour, nickmaysoundmusic, freesound.org/people/nickmaysoundmusic/sounds/460559/ | CC0 | rivière + fontaine (-9 dB), 80 Hz à 7 kHz |
+| `marche` | « ramallah_Market », nicotep, freesound.org/people/nicotep/sounds/559874/ | CC0 | deux moments de la prise sommés, 140 Hz à 2,4 kHz : foule lointaine, voix indistinctes ; raies fixes encochées |
+| `ambiance_bagdad` | mélange des trois ci-dessus | CC0 | marché 0 dB, eau -5 dB, oiseaux -6 dB |
+
+**Licences et générique.** Les quatre sources sont CC0 : aucune attribution n'est exigée, donc rien d'obligatoire au
+générique des sources. Une ligne de courtoisie est permise (« Sons : Freesound, CC0 »). **Règle pour la suite : toute
+nouvelle source sonore est CC0 ou domaine public ; si un jour une source exige une attribution (CC BY), on l'ajoute à
+`sources` du scénario (type « Sons », auteur, titre, licence, URL) pour qu'elle figure au générique ; on refuse tout fichier
+non commercial.** Vérifier la licence sur la page de chaque fichier, jamais sur la foi d'un titre. Le détail de ce qui est
+gardé de chaque fichier est dans `gabarit/sons.sh` (commentaires). Un agent n'entend pas ces sons : il les a mesurés et regardés
+au spectrogramme (raies fixes résiduelles très faibles, aucun rythme détecté, crêtes sous -6 dBFS) ; **le directeur les écoute avant toute publication**,
+surtout la foule (impossible de garantir qu'aucun mot ne s'y comprend) et les oiseaux (denses par moments).
 
 ## 11. Contrôles avant de dire que c'est prêt
 
@@ -461,7 +488,7 @@ ne font qu'échantillonner) et ce qui est une proposition (toute action NOUVELLE
 | :--- | :--- |
 | `gabarit/rendu.cjs` | Chronologie, sous-titres (anglais, arabe, français), mixage, piste de Praxis et vie au repos, appel de Flutter, rendu image par image, encodage, planche, bandes. |
 | `gabarit/voix.cjs` | Voix de Praxis (une réplique = un fichier), silences resserrés, mots horodatés. |
-| `gabarit/sons.sh` | Les trois sons, en bruit filtré. |
+| `gabarit/sons.sh` | Les trois sons de base (bruit filtré) et les quatre ambiances de lieu CC0 (§10 bis), retéléchargées. |
 | `gabarit/detourer_directeur.py` | Détourage de la prise du directeur (RobustVideoMatting). |
 | `gabarit/page/gabarit.css` | Palette, polices, tailles, zones. |
 | `gabarit/page/gabarit.js` | Les composants : générique de série, Praxis (image de la performance), fond, caméra, directeur en arche, titre, cartes, sous-titres, dernier écran (réseaux, générique des sources), cibles. |
