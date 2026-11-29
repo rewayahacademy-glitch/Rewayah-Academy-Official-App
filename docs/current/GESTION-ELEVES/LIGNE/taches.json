@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T14:35Z",
+  "mis_a_jour": "2026-11-29T15:35Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -337,9 +337,9 @@
         "V1-E-ELEVES-FAMILLES-B",
         "V1-E-EQUIPE"
       ],
-      "statut": "a_faire",
+      "statut": "en_cours",
       "branche": null,
-      "pr": null,
+      "pr": 753,
       "preuve": null,
       "detecteur": "tool/verifier_pages.dart (zone tool/, lancé par la CI comme verifier_branchement) : chaque route /admin du routeur est soit atteinte par un lien de la barre, d'un écran ou d'un dossier, soit une redirection déclarée ; une route sans lien ni redirection fait échouer la vérification. Liste de tolérance qui ne fait que rétrécir. Décidé par le pilote le 29/11 à 4 h 15 UTC (le directeur : « as-tu pris des mesures ? » ; réponse : aucun outil ne détectait une page morte)."
     },
@@ -701,10 +701,10 @@
       "depend_de": [
         "V1-E-EQUIPE"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-inviter-existant",
-      "pr": null,
-      "preuve": null,
+      "pr": 752,
+      "preuve": " Fusionnée 935e891e45 (CI verte après correction du test d'aperçu d'image, pumpAndSettle remplacé par des pas fixes). Installée par le pilote : ge_equipe_inviter_existant 20261129153318 ; 10 fonctions au md5 attendu (corps du fichier ; inviter_collaborateur = retouche attendue 93e2e9d4…) ; anon sans EXECUTE ; profils 739, capacités 0, app_config 150 inchangés ; gestes 55 → 59. Reste : preuve du directeur (inviter une enseignante déjà inscrite ; un enseignant avec une capacité entre dans le bureau).",
       "decision": "Directeur 29/11 : « Inviter un membre de l'équipe, je ne vois plus cela. En plus il faut que le backend permette d'inviter quelqu'un qui est déjà inscrit comme un enseignant ou candidat. » Arbitrage pilote 11 h UTC : rôle conservé, capacités ajoutées au compte existant après acceptation par la personne ; compte de famille refusé ; deux chemins dans la feuille d'invitation ; bouton aussi depuis la liste des enseignants."
     },
     {
@@ -717,7 +717,7 @@
       "depend_de": [],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-famille-gestes",
-      "pr": null,
+      "pr": 754,
       "preuve": "Demande du directeur 29/11 (titulaire tutrice seulement). Causes prouvées en lecture seule : profil d'élève créé à l'inscription par « Je suivrai aussi des cours » ; K2 accepte le cas ; gestes seulement dans le dossier ; carte « Adulte qui apprend » sans nom ; « Rétablir » proposé nulle part. Migration prévue 20261210198000. Ajout 14 h 30 UTC (directeur : trois familles réelles) : une adulte en double avec un profil enfant à son nom, facturée deux fois en novembre (65 $ + 50,60 $, rien de financé) ; un enfant en double sans historique ; « Supprimer ce compte » n'annule aucune facture."
     },
     {
