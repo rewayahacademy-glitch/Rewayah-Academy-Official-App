@@ -186,7 +186,7 @@
       "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
       "pr": 730,
-      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages)."
+      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages). | Fable : installer après corrections (faux positifs téléphone/années/versets, anglais « at … . », domaines .me/.co, pseudos ; écran ne rend pas le masque). NON INSTALLÉE. Correctif lancé (C1 ter, C1 quater : deux sens)."
     },
     {
       "id": "V1-REVUE-FABLE-COMPTES",

@@ -166,3 +166,15 @@ Source : `EVALUATION.md` §6 (Fable, 893 lignes). Le pilote retient les recomman
   aux enfants.
 - **M5.** Les anciennes portes `ajouter_eleve_groupe` et `retirer_eleve_groupe` ne sont plus appelables par
   `service_role` (un agent IA passe par les gestes du catalogue) et prennent leurs verrous (fratrie).
+
+## Protection des messages, arbitré le 29/11 à 3 h 15 UTC après la relecture Fable de #730
+
+- **C1 ter.** La migration ANTIFUITE n'est pas installée tant que ses motifs altèrent des messages normaux. Fable a
+  trouvé, en essayant de vraies phrases, des masquages à tort : années scolaires (« 2026-2027 »), listes de pages ou de
+  versets (« versets 255 256 257 258 »), numéros de facture, phrases anglaises (« I was at school. Me and my son »),
+  points collés (« madame.me voici »), « @Prénom ». Correctif en cours (lot ANTIFUITE-CORRECTIF) ; chaque phrase devient
+  un cas de test. L'écran affichera « Coordonnées masquées » (traduit) au lieu du signe brut.
+- **C1 quater.** Le filtre s'applique dans les deux sens des fils enseignant ou collaborateur ↔ famille ou élève (la
+  famille qui donne son numéro à l'enseignant est masquée aussi), selon la lettre de C1 bis (« empêcher l'échange de
+  numéros entre enseignants […] et les familles »). Le super administrateur et les fils famille ↔ direction ne sont
+  jamais filtrés. Modifiable par le directeur.
