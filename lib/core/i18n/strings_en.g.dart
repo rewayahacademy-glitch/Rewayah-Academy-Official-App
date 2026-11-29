@@ -14263,6 +14263,10 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get nom_motif_requis => 'Write a reason of 3 to 500 characters, then try again.';
 	@override String get nom_cle_deja_utilisee => 'This correction has already been used for something else: close the sheet, reopen the file, then start again.';
 	@override String get nom_doublon_probable => 'A person with this name already exists. Check that it is not a duplicate, then try again with another name.';
+	@override String get a_retablir => 'This person already had a student profile, which was removed: choose Restore the student profile.';
+	@override String get double_titulaire => 'The family\'s account holder is never removed as a duplicate profile: choose the other profile.';
+	@override String get garde_pas_eleve => 'The profile to keep is not a student: choose another profile of the family.';
+	@override String get historique_a_fusionner => 'This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.';
 }
 
 // Path: ge.barre
@@ -14417,6 +14421,7 @@ class _Traductions$ge$comptes$en extends Traductions$ge$comptes$fr {
 
 	// Translations
 	@override String get menu => 'Correct the account';
+	@override String menuDe({required Object nom}) => 'Correct the account: ${nom}';
 	@override late final _Traductions$ge$comptes$gestes$en gestes = _Traductions$ge$comptes$gestes$en._(_root);
 	@override late final _Traductions$ge$comptes$champs$en champs = _Traductions$ge$comptes$champs$en._(_root);
 	@override late final _Traductions$ge$comptes$etapes$en etapes = _Traductions$ge$comptes$etapes$en._(_root);
@@ -26810,6 +26815,11 @@ class _Traductions$ge$comptes$gestes$en extends Traductions$ge$comptes$gestes$fr
 	@override late final _Traductions$ge$comptes$gestes$k4a$en k4a = _Traductions$ge$comptes$gestes$k4a$en._(_root);
 	@override late final _Traductions$ge$comptes$gestes$k4b$en k4b = _Traductions$ge$comptes$gestes$k4b$en._(_root);
 	@override late final _Traductions$ge$comptes$gestes$k5$en k5 = _Traductions$ge$comptes$gestes$k5$en._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k2Tuteur$en k2Tuteur = _Traductions$ge$comptes$gestes$k2Tuteur$en._(_root);
+	@override late final _Traductions$ge$comptes$gestes$retablir$en retablir = _Traductions$ge$comptes$gestes$retablir$en._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k7$en k7 = _Traductions$ge$comptes$gestes$k7$en._(_root);
+	@override late final _Traductions$ge$comptes$gestes$double$en double = _Traductions$ge$comptes$gestes$double$en._(_root);
+	@override late final _Traductions$ge$comptes$gestes$retablirDouble$en retablirDouble = _Traductions$ge$comptes$gestes$retablirDouble$en._(_root);
 }
 
 // Path: ge.comptes.champs
@@ -26840,6 +26850,11 @@ class _Traductions$ge$comptes$champs$en extends Traductions$ge$comptes$champs$fr
 	@override String get familleErreur => 'The search could not complete. Nothing was changed.';
 	@override String get choisir => 'Choose this family';
 	@override String choisie({required Object nom}) => 'Chosen family: ${nom}';
+	@override String get langueCours => 'Course language';
+	@override String get langueAide => 'The languages offered at sign-up.';
+	@override String get languesErreur => 'The list of languages could not be read. Try again.';
+	@override String get garder => 'The profile to keep';
+	@override String get garderAide => 'The profile of the same person that stays. The other is removed.';
 }
 
 // Path: ge.comptes.etapes
@@ -26873,6 +26888,13 @@ class _Traductions$ge$comptes$etapes$en extends Traductions$ge$comptes$etapes$fr
 	@override String seancesQuittees({required Object n}) => 'Upcoming sessions left: ${n}';
 	@override String pausesAnnulees({required Object n}) => 'Pauses cancelled: ${n}';
 	@override String facturesFinancees({required Object n}) => 'Upcoming invoices already funded: ${n}';
+	@override String factureDetail({required Object mois, required Object montant}) => '${mois} invoice cancelled: ${montant}';
+	@override String seancesConservees({required Object n}) => 'Sessions kept on the removed profile: ${n}';
+	@override String facturesRestentAnnulees({required Object n}) => 'Cancelled invoices that stay cancelled: ${n}';
+	@override String classesNonRetablies({required Object n}) => 'Classes to take up again: ${n}';
+	@override String get langueManque => 'Choose the course language, then continue.';
+	@override String get gardeManque => 'Choose the profile to keep, then continue.';
+	@override late final _Traductions$ge$comptes$etapes$historique$en historique = _Traductions$ge$comptes$etapes$historique$en._(_root);
 }
 
 // Path: ge.familles.vue
@@ -26949,7 +26971,7 @@ class _Traductions$ge$familles$page$en extends Traductions$ge$familles$page$fr {
 	// Translations
 	@override String titre({required Object nom}) => 'The ${nom} family';
 	@override String get arbre => 'How the family is linked';
-	@override String get arbreAide => 'Each card opens the person.';
+	@override String get arbreAide => 'The card of a person who learns opens their file.';
 	@override String get roleTitulaire => 'Account holder';
 	@override String get roleSecondAdulte => 'Second adult';
 	@override String get roleEnfant => 'Child';
@@ -26976,6 +26998,9 @@ class _Traductions$ge$familles$page$en extends Traductions$ge$familles$page$fr {
 	@override String get introuvable => 'This family does not exist or is no longer visible.';
 	@override String get erreur => 'The family could not be read. Try again.';
 	@override String get retour => 'Back to families';
+	@override String get profilRetire => 'Student profile removed';
+	@override String get doublesTitre => 'Duplicate profiles removed';
+	@override String doubleLigne({required Object nom, required Object garde}) => 'Duplicate profile removed: ${nom} (kept: ${garde})';
 }
 
 // Path: nomsDoubles.verif.motif
@@ -31452,6 +31477,89 @@ class _Traductions$ge$comptes$gestes$k5$en extends Traductions$ge$comptes$gestes
 	@override String get titre => 'Change the type: child or adult';
 	@override String get phrase => 'The price changes on the next invoice; this month\'s invoice is not recalculated.';
 	@override String get cote => 'The person or their guardians are notified in the app. The price changes on the next invoice.';
+}
+
+// Path: ge.comptes.gestes.k2Tuteur
+class _Traductions$ge$comptes$gestes$k2Tuteur$en extends Traductions$ge$comptes$gestes$k2Tuteur$fr {
+	_Traductions$ge$comptes$gestes$k2Tuteur$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Takes no classes (guardian only)';
+	@override String get phrase => 'The person stays their family\'s guardian, and account holder if they are; only their student profile is removed. Nothing is deleted: it can be restored.';
+	@override String get cote => 'The person keeps their guardian account and no longer has a student profile. They are notified in the app.';
+}
+
+// Path: ge.comptes.gestes.retablir
+class _Traductions$ge$comptes$gestes$retablir$en extends Traductions$ge$comptes$gestes$retablir$fr {
+	_Traductions$ge$comptes$gestes$retablir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Restore the student profile';
+	@override String get phrase => 'Reopens the student profile that was removed. Classes left and cancelled invoices do not come back: place the person again if needed.';
+	@override String get cote => 'The person gets their student profile back. They are notified in the app.';
+}
+
+// Path: ge.comptes.gestes.k7
+class _Traductions$ge$comptes$gestes$k7$en extends Traductions$ge$comptes$gestes$k7$fr {
+	_Traductions$ge$comptes$gestes$k7$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Also takes classes';
+	@override String get phrase => 'For a guardian who also wants to learn: an adult student profile is created. The person stays a guardian; they appear in Students, without a class, until they are placed.';
+	@override String get cote => 'The person keeps their guardian account and now has a student profile. They are notified in the app.';
+}
+
+// Path: ge.comptes.gestes.double
+class _Traductions$ge$comptes$gestes$double$en extends Traductions$ge$comptes$gestes$double$fr {
+	_Traductions$ge$comptes$gestes$double$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Duplicate profile';
+	@override String get menu => 'Duplicate profile…';
+	@override String get phrase => 'For the same person registered twice in the family: choose the profile to keep. The other is removed, its unpaid invoices are cancelled, and its history is kept.';
+	@override String get cote => 'The family\'s account holder is notified in the app. The removed profile can be restored.';
+}
+
+// Path: ge.comptes.gestes.retablirDouble
+class _Traductions$ge$comptes$gestes$retablirDouble$en extends Traductions$ge$comptes$gestes$retablirDouble$fr {
+	_Traductions$ge$comptes$gestes$retablirDouble$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Restore the removed profile';
+	@override String get phrase => 'Reopens the profile removed as a duplicate. Its cancelled invoices stay cancelled and its classes do not come back: the management takes them up again if needed.';
+	@override String get cote => 'The family\'s account holder is notified in the app.';
+}
+
+// Path: ge.comptes.etapes.historique
+class _Traductions$ge$comptes$etapes$historique$en extends Traductions$ge$comptes$etapes$historique$fr {
+	_Traductions$ge$comptes$etapes$historique$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'What this profile carries';
+	@override String facturesFinancees({required Object n}) => 'Paid invoices: ${n}';
+	@override String paiements({required Object n}) => 'Payments: ${n}';
+	@override String portefeuille({required Object n}) => 'Wallet lines: ${n}';
+	@override String bourses({required Object n}) => 'Grants or special prices: ${n}';
+	@override String evaluations({required Object n}) => 'Assessments: ${n}';
+	@override String souratesValidees({required Object n}) => 'Validated surahs: ${n}';
+	@override String resumes({required Object n}) => 'Session summaries: ${n}';
+	@override String observations({required Object n}) => 'Teacher observations: ${n}';
+	@override String devoirs({required Object n}) => 'Work to prepare: ${n}';
+	@override String notes({required Object n}) => 'Internal notes: ${n}';
+	@override String progression({required Object n}) => 'Progress lines: ${n}';
+	@override String messages({required Object n}) => 'Written messages: ${n}';
 }
 
 // Path: recrutement.parcours.presentation.p1.academie
@@ -48734,6 +48842,10 @@ extension on TraductionsEn {
 			'ge.codes.nom_motif_requis' => 'Write a reason of 3 to 500 characters, then try again.',
 			'ge.codes.nom_cle_deja_utilisee' => 'This correction has already been used for something else: close the sheet, reopen the file, then start again.',
 			'ge.codes.nom_doublon_probable' => 'A person with this name already exists. Check that it is not a duplicate, then try again with another name.',
+			'ge.codes.a_retablir' => 'This person already had a student profile, which was removed: choose Restore the student profile.',
+			'ge.codes.double_titulaire' => 'The family\'s account holder is never removed as a duplicate profile: choose the other profile.',
+			'ge.codes.garde_pas_eleve' => 'The profile to keep is not a student: choose another profile of the family.',
+			'ge.codes.historique_a_fusionner' => 'This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',
@@ -49142,6 +49254,7 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.notes.erreur' => 'The notes could not be read. Reload the page, then try again.',
 			'ge.eleves.dossier.notes.erreurPlus' => 'The rest of the notes could not be read. Try again.',
 			'ge.comptes.menu' => 'Correct the account',
+			'ge.comptes.menuDe' => ({required Object nom}) => 'Correct the account: ${nom}',
 			'ge.comptes.gestes.k1.titre' => 'Change this student into a guardian',
 			'ge.comptes.gestes.k1.phrase' => 'For an adult registered as a student by mistake: they become their family\'s guardian and their student profile is removed.',
 			'ge.comptes.gestes.k1.cote' => 'The next time they sign in, the person sees a guardian\'s home. They are notified in the app.',
@@ -49160,6 +49273,24 @@ extension on TraductionsEn {
 			'ge.comptes.gestes.k5.titre' => 'Change the type: child or adult',
 			'ge.comptes.gestes.k5.phrase' => 'The price changes on the next invoice; this month\'s invoice is not recalculated.',
 			'ge.comptes.gestes.k5.cote' => 'The person or their guardians are notified in the app. The price changes on the next invoice.',
+			'ge.comptes.gestes.k2Tuteur.titre' => 'Takes no classes (guardian only)',
+			'ge.comptes.gestes.k2Tuteur.phrase' => 'The person stays their family\'s guardian, and account holder if they are; only their student profile is removed. Nothing is deleted: it can be restored.',
+			'ge.comptes.gestes.k2Tuteur.cote' => 'The person keeps their guardian account and no longer has a student profile. They are notified in the app.',
+			'ge.comptes.gestes.retablir.titre' => 'Restore the student profile',
+			_ => null,
+		} ?? switch (path) {
+			'ge.comptes.gestes.retablir.phrase' => 'Reopens the student profile that was removed. Classes left and cancelled invoices do not come back: place the person again if needed.',
+			'ge.comptes.gestes.retablir.cote' => 'The person gets their student profile back. They are notified in the app.',
+			'ge.comptes.gestes.k7.titre' => 'Also takes classes',
+			'ge.comptes.gestes.k7.phrase' => 'For a guardian who also wants to learn: an adult student profile is created. The person stays a guardian; they appear in Students, without a class, until they are placed.',
+			'ge.comptes.gestes.k7.cote' => 'The person keeps their guardian account and now has a student profile. They are notified in the app.',
+			'ge.comptes.gestes.double.titre' => 'Duplicate profile',
+			'ge.comptes.gestes.double.menu' => 'Duplicate profile…',
+			'ge.comptes.gestes.double.phrase' => 'For the same person registered twice in the family: choose the profile to keep. The other is removed, its unpaid invoices are cancelled, and its history is kept.',
+			'ge.comptes.gestes.double.cote' => 'The family\'s account holder is notified in the app. The removed profile can be restored.',
+			'ge.comptes.gestes.retablirDouble.titre' => 'Restore the removed profile',
+			'ge.comptes.gestes.retablirDouble.phrase' => 'Reopens the profile removed as a duplicate. Its cancelled invoices stay cancelled and its classes do not come back: the management takes them up again if needed.',
+			'ge.comptes.gestes.retablirDouble.cote' => 'The family\'s account holder is notified in the app.',
 			'ge.comptes.champs.prenom' => 'First name',
 			'ge.comptes.champs.nom' => 'Last name',
 			'ge.comptes.champs.genre' => 'Gender',
@@ -49169,8 +49300,6 @@ extension on TraductionsEn {
 			'ge.comptes.champs.anneeNaissance' => 'Birth year',
 			'ge.comptes.champs.anneeAide' => 'Four digits, for example 2016.',
 			'ge.comptes.champs.niveau' => 'Declared level (optional)',
-			_ => null,
-		} ?? switch (path) {
 			'ge.comptes.champs.type' => 'Type',
 			'ge.comptes.champs.enfant' => 'Child',
 			'ge.comptes.champs.adulte' => 'Adult',
@@ -49183,6 +49312,11 @@ extension on TraductionsEn {
 			'ge.comptes.champs.familleErreur' => 'The search could not complete. Nothing was changed.',
 			'ge.comptes.champs.choisir' => 'Choose this family',
 			'ge.comptes.champs.choisie' => ({required Object nom}) => 'Chosen family: ${nom}',
+			'ge.comptes.champs.langueCours' => 'Course language',
+			'ge.comptes.champs.langueAide' => 'The languages offered at sign-up.',
+			'ge.comptes.champs.languesErreur' => 'The list of languages could not be read. Try again.',
+			'ge.comptes.champs.garder' => 'The profile to keep',
+			'ge.comptes.champs.garderAide' => 'The profile of the same person that stays. The other is removed.',
 			'ge.comptes.etapes.continuer' => 'See what will change',
 			'ge.comptes.etapes.apercuTitre' => 'What will change',
 			'ge.comptes.etapes.apercuChargement' => 'Working out what will change…',
@@ -49207,6 +49341,25 @@ extension on TraductionsEn {
 			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'Upcoming sessions left: ${n}',
 			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'Pauses cancelled: ${n}',
 			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'Upcoming invoices already funded: ${n}',
+			'ge.comptes.etapes.factureDetail' => ({required Object mois, required Object montant}) => '${mois} invoice cancelled: ${montant}',
+			'ge.comptes.etapes.seancesConservees' => ({required Object n}) => 'Sessions kept on the removed profile: ${n}',
+			'ge.comptes.etapes.facturesRestentAnnulees' => ({required Object n}) => 'Cancelled invoices that stay cancelled: ${n}',
+			'ge.comptes.etapes.classesNonRetablies' => ({required Object n}) => 'Classes to take up again: ${n}',
+			'ge.comptes.etapes.langueManque' => 'Choose the course language, then continue.',
+			'ge.comptes.etapes.gardeManque' => 'Choose the profile to keep, then continue.',
+			'ge.comptes.etapes.historique.titre' => 'What this profile carries',
+			'ge.comptes.etapes.historique.facturesFinancees' => ({required Object n}) => 'Paid invoices: ${n}',
+			'ge.comptes.etapes.historique.paiements' => ({required Object n}) => 'Payments: ${n}',
+			'ge.comptes.etapes.historique.portefeuille' => ({required Object n}) => 'Wallet lines: ${n}',
+			'ge.comptes.etapes.historique.bourses' => ({required Object n}) => 'Grants or special prices: ${n}',
+			'ge.comptes.etapes.historique.evaluations' => ({required Object n}) => 'Assessments: ${n}',
+			'ge.comptes.etapes.historique.souratesValidees' => ({required Object n}) => 'Validated surahs: ${n}',
+			'ge.comptes.etapes.historique.resumes' => ({required Object n}) => 'Session summaries: ${n}',
+			'ge.comptes.etapes.historique.observations' => ({required Object n}) => 'Teacher observations: ${n}',
+			'ge.comptes.etapes.historique.devoirs' => ({required Object n}) => 'Work to prepare: ${n}',
+			'ge.comptes.etapes.historique.notes' => ({required Object n}) => 'Internal notes: ${n}',
+			'ge.comptes.etapes.historique.progression' => ({required Object n}) => 'Progress lines: ${n}',
+			'ge.comptes.etapes.historique.messages' => ({required Object n}) => 'Written messages: ${n}',
 			'ge.familles.titre' => 'Families',
 			'ge.familles.filtreAccesEchu' => 'Expired access',
 			'ge.familles.vues' => 'Family list views',
@@ -49254,7 +49407,7 @@ extension on TraductionsEn {
 			'ge.familles.ecrire.nonConfirme' => 'Sending is not confirmed. Try again: the e-mail will not go out twice.',
 			'ge.familles.page.titre' => ({required Object nom}) => 'The ${nom} family',
 			'ge.familles.page.arbre' => 'How the family is linked',
-			'ge.familles.page.arbreAide' => 'Each card opens the person.',
+			'ge.familles.page.arbreAide' => 'The card of a person who learns opens their file.',
 			'ge.familles.page.roleTitulaire' => 'Account holder',
 			'ge.familles.page.roleSecondAdulte' => 'Second adult',
 			'ge.familles.page.roleEnfant' => 'Child',
@@ -49281,6 +49434,9 @@ extension on TraductionsEn {
 			'ge.familles.page.introuvable' => 'This family does not exist or is no longer visible.',
 			'ge.familles.page.erreur' => 'The family could not be read. Try again.',
 			'ge.familles.page.retour' => 'Back to families',
+			'ge.familles.page.profilRetire' => 'Student profile removed',
+			'ge.familles.page.doublesTitre' => 'Duplicate profiles removed',
+			'ge.familles.page.doubleLigne' => ({required Object nom, required Object garde}) => 'Duplicate profile removed: ${nom} (kept: ${garde})',
 			'ge.personnes.precedent' => 'Previous',
 			'ge.personnes.suivant' => 'Next',
 			'ge.personnes.retourListe' => 'Back to the list',

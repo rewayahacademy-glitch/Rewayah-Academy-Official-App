@@ -363,6 +363,43 @@ final Famille _famille = Famille.depuisJson(<String, dynamic>{
   'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
 })!;
 
+/// La meme famille quand l'eleve du dossier est un adulte de role eleve (il
+/// apprend sans etre titulaire) : ce que `lire_famille` rend de lui
+/// (V1-FAMILLE-GESTES : role, apprend, profil d'eleve).
+final Famille _familleAdulte = Famille.depuisJson(<String, dynamic>{
+  'id': 'f1',
+  'nom': 'Benali',
+  'etat': 'active',
+  'couleur': 4,
+  'titulaire': <String, dynamic>{
+    'id': 't1',
+    'prenom': 'Amina',
+    'nom': 'Benali',
+    'role': 'guardian',
+  },
+  'enfants': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e2',
+      'matricule': 'RA-26-4818',
+      'prenom': 'Idriss',
+      'nom': 'Benali',
+      'phase': 'en_classe',
+    },
+  ],
+  'autresAdultes': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e1',
+      'matricule': 'RA-26-4817',
+      'prenom': 'Yasmine',
+      'nom': 'Benali',
+      'role': 'student',
+      'apprend': true,
+      'eleve': <String, dynamic>{'id': 'e1', 'phase': 'accepte_sans_classe'},
+    },
+  ],
+  'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
+})!;
+
 class _Monte {
   _Monte({
     required this.placement,
@@ -399,6 +436,8 @@ Future<_Monte> _monter(
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
   FauxNomsAVerifier? noms,
+  Famille? famille,
+  bool horsLigne = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = taille;
@@ -455,7 +494,11 @@ Future<_Monte> _monter(
                 ),
         ),
         portFamillesProvider.overrideWithValue(
-          FauxFamilles(arbres: <String, Famille>{'f1': _famille}),
+          FauxFamilles(
+            arbres: <String, Famille>{
+              'f1': famille ?? (enfant ? _famille : _familleAdulte),
+            },
+          ),
         ),
         portConseilsProvider.overrideWithValue(
           _FauxConseils(conseils, erreur: erreurConseils),
@@ -474,7 +517,9 @@ Future<_Monte> _monter(
         portEcrireFamilleProvider.overrideWithValue(email),
         portRetraitsComptesProvider.overrideWithValue(retraits),
         portNotesEleveProvider.overrideWithValue(faussesNotes),
-        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+        serviceReseauProvider.overrideWithValue(
+          FauxServiceReseau(horsLigneRendu: horsLigne),
+        ),
         sourceSessionProvider.overrideWithValue(_SourceCompteuse()),
       ],
     ),
@@ -763,6 +808,53 @@ void main() {
       expect(find.byKey(MenuCorrectionsDossier.cle), findsNothing);
     });
 
+    testWidgets('V1-FAMILLE-GESTES : un tuteur qui apprend n\'a pas K1, son K2 '
+        'dit « tuteur seulement » ; un enfant n\'a pas K2', (tester) async {
+      // Le second adulte de la famille, tuteur, qui apprend : le dossier
+      // applique la meme regle que la page Famille.
+      final Famille tuteurQuiApprend = Famille.depuisJson(<String, dynamic>{
+        'id': 'f1',
+        'nom': 'Benali',
+        'etat': 'active',
+        'couleur': 4,
+        'titulaire': <String, dynamic>{
+          'id': 't1',
+          'prenom': 'Amina',
+          'nom': 'Benali',
+          'role': 'guardian',
+        },
+        'secondAdulte': <String, dynamic>{
+          'id': 'e1',
+          'prenom': 'Yasmine',
+          'nom': 'Benali',
+          'role': 'guardian',
+          'apprend': true,
+          'eleve': <String, dynamic>{'id': 'e1', 'phase': 'en_classe'},
+        },
+      })!;
+      await _monter(tester, enfant: false, famille: tuteurQuiApprend);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      expect(find.text(t.ge.comptes.gestes.k1.titre), findsNothing);
+      expect(find.text(t.ge.comptes.gestes.k2Tuteur.titre), findsOneWidget);
+      expect(find.text(t.ge.comptes.gestes.k2.titre), findsNothing);
+      // Retablir n'a pas de sens dans le dossier d'un eleve.
+      expect(find.text(t.ge.comptes.gestes.retablir.titre), findsNothing);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+
+      await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      expect(find.text(t.ge.comptes.gestes.k2.titre), findsNothing);
+      expect(find.text(t.ge.comptes.gestes.k5.titre), findsOneWidget);
+    });
+
+    testWidgets('V1-FAMILLE-GESTES : hors ligne, aucune commande', (
+      tester,
+    ) async {
+      await _monter(tester, horsLigne: true);
+      expect(find.byKey(MenuCorrectionsDossier.cle), findsNothing);
+    });
+
     testWidgets('K3 : champs, puis apercu, puis motif, puis confirmation', (
       tester,
     ) async {
@@ -821,7 +913,13 @@ void main() {
     );
 
     testWidgets('un refus du serveur est traduit', (tester) async {
-      await _monter(tester, refusCorrection: 'classe_incompatible');
+      // K2 n'est propose qu'a un adulte (V1-FAMILLE-GESTES : le serveur le
+      // refuse a un mineur) : le refus se lit sur le dossier d'un adulte.
+      await _monter(
+        tester,
+        enfant: false,
+        refusCorrection: 'classe_incompatible',
+      );
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text('Retirer le profil d\'élève').last);
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));

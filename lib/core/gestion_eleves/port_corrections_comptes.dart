@@ -1,11 +1,18 @@
 // V1-E-ELEVES-FAMILLES : corrections de comptes K1 a K5 (CONTRAT-V1 §3.1).
 // Apercu d'abord (rien n'est ecrit), puis confirmation avec motif et cle
 // d'idempotence creee a l'ouverture de la feuille de confirmation.
+//
+// V1-FAMILLE-GESTES (29/11/2026) : K7 (le tuteur suit aussi des cours), le
+// profil en double et son inverse ; la personne visee ([CibleCorrection]) et
+// la seule regle qui dit quels gestes lui proposer ([gestesCorrection]), pour
+// la page Famille comme pour le dossier de l'eleve.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'corrections_comptes_supabase.dart';
+import 'modeles_eleves_familles.dart';
 import 'reponse_geste.dart';
 
 /// Les gestes de correction.
@@ -29,7 +36,16 @@ enum GesteCorrection {
   rattacherEnfant('rattacher_enfant_famille'),
 
   /// K5.
-  changerType('changer_type_eleve');
+  changerType('changer_type_eleve'),
+
+  /// K7 : un tuteur qui n'a jamais eu de profil d'eleve suit aussi des cours.
+  ajouterProfilEleveAdulte('ajouter_profil_eleve_adulte'),
+
+  /// K11 : retirer un profil en double (la meme personne inscrite deux fois).
+  retirerProfilDouble('retirer_profil_double'),
+
+  /// K11 inverse : retablir un profil retire comme double.
+  retablirProfilDouble('retablir_profil_double');
 
   const GesteCorrection(this.nomSql);
 
@@ -175,6 +191,211 @@ abstract interface class PortCorrectionsComptes {
     required String motif,
     required String cle,
   });
+
+  /// K7 : [langueCours] est un code de `langues_cours` (celles que
+  /// l'inscription propose) ; [niveau] est facultatif.
+  Future<ReponseGeste> ajouterProfilEleveAdulte(
+    String profil, {
+    required String langueCours,
+    String? niveau,
+    required String motif,
+    required String cle,
+  });
+
+  /// K11 : [double] est retire, [garde] est le profil de la meme personne.
+  Future<ReponseGeste> retirerProfilDouble(
+    String double,
+    String garde, {
+    required String motif,
+    required String cle,
+  });
+
+  /// K11 inverse.
+  Future<ReponseGeste> retablirProfilDouble(
+    String double, {
+    required String motif,
+    required String cle,
+  });
+}
+
+/// Une personne de la famille, nommee (le choix du profil a garder).
+@immutable
+class PersonneFamille {
+  /// Cree.
+  const PersonneFamille({
+    required this.id,
+    required this.prenom,
+    required this.nom,
+  });
+
+  /// Le profil.
+  final String id;
+
+  /// Le prenom.
+  final String prenom;
+
+  /// Le nom.
+  final String nom;
+}
+
+/// D'ou la feuille est ouverte : la page Famille ou le dossier de l'eleve.
+enum OrigineCorrection {
+  /// La carte d'une personne, sur la page Famille.
+  famille,
+
+  /// Le dossier de l'eleve.
+  dossier,
+}
+
+/// La personne visee par une correction : ce que le serveur dit d'elle
+/// (`lire_famille`, `fiche_eleve_direction`), rien de devine.
+@immutable
+class CibleCorrection {
+  /// Cree.
+  const CibleCorrection({
+    required this.id,
+    required this.prenom,
+    required this.nom,
+    required this.mineur,
+    this.role,
+    this.apprend = true,
+    this.profilRetire = false,
+    this.titulaire = false,
+    this.foyerId,
+    this.autresEleves = const <PersonneFamille>[],
+  });
+
+  /// Un adulte de l'arbre d'une famille.
+  factory CibleCorrection.adulte(
+    NoeudAdulte a,
+    Famille f, {
+    required bool titulaire,
+  }) => CibleCorrection(
+    id: a.id,
+    prenom: a.prenom,
+    nom: a.nom,
+    mineur: false,
+    role: a.role,
+    apprend: a.apprend,
+    profilRetire: a.profilRetire,
+    titulaire: titulaire,
+    foyerId: f.id,
+    autresEleves: _autresEleves(f, a.id),
+  );
+
+  /// Un enfant de l'arbre d'une famille.
+  factory CibleCorrection.enfant(NoeudEnfant e, Famille f) => CibleCorrection(
+    id: e.id,
+    prenom: e.prenom,
+    nom: e.nom,
+    mineur: true,
+    role: 'student',
+    foyerId: f.id,
+    autresEleves: _autresEleves(f, e.id),
+  );
+
+  /// La personne [id] dans la famille [f], ou nul si elle n'y est pas.
+  static CibleCorrection? dansFamille(Famille f, String id) {
+    if (f.titulaire.id == id) {
+      return CibleCorrection.adulte(f.titulaire, f, titulaire: true);
+    }
+    final NoeudAdulte? second = f.secondAdulte;
+    if (second != null && second.id == id) {
+      return CibleCorrection.adulte(second, f, titulaire: false);
+    }
+    for (final NoeudAdulte a in f.autresAdultes) {
+      if (a.id == id) return CibleCorrection.adulte(a, f, titulaire: false);
+    }
+    for (final NoeudEnfant e in f.enfants) {
+      if (e.id == id) return CibleCorrection.enfant(e, f);
+    }
+    return null;
+  }
+
+  /// Le profil.
+  final String id;
+
+  /// Le prenom.
+  final String prenom;
+
+  /// Le nom.
+  final String nom;
+
+  /// Un enfant (profil d'eleve `minor`).
+  final bool mineur;
+
+  /// Le role du compte (`guardian`, `student`) ; nul s'il n'est pas connu.
+  final String? role;
+
+  /// La personne a un profil d'eleve actif.
+  final bool apprend;
+
+  /// Un profil d'eleve adulte retire existe.
+  final bool profilRetire;
+
+  /// La personne est titulaire de sa famille.
+  final bool titulaire;
+
+  /// Sa famille, quand elle est connue.
+  final String? foyerId;
+
+  /// Les autres eleves de la famille (le choix du profil a garder).
+  final List<PersonneFamille> autresEleves;
+
+  /// Vrai pour un compte de tuteur.
+  bool get tuteur => role == 'guardian';
+}
+
+/// Les eleves de la famille [f] (adultes qui apprennent et enfants), sauf
+/// [sauf].
+List<PersonneFamille> _autresEleves(
+  Famille f,
+  String sauf,
+) => <PersonneFamille>[
+  for (final NoeudAdulte a in <NoeudAdulte>[
+    f.titulaire,
+    ?f.secondAdulte,
+    ...f.autresAdultes,
+  ])
+    if (a.apprend && a.id != sauf)
+      PersonneFamille(id: a.id, prenom: a.prenom, nom: a.nom),
+  for (final NoeudEnfant e in f.enfants)
+    if (e.id != sauf) PersonneFamille(id: e.id, prenom: e.prenom, nom: e.nom),
+];
+
+/// Les gestes a proposer pour [c], dans l'ordre du menu (le destructif en
+/// dernier). Une seule regle pour la page Famille et le dossier ; seuls
+/// different ce qui n'a de sens qu'a un endroit (ajouter un enfant depuis le
+/// dossier, retablir un profil retire et retirer un double depuis la
+/// famille). Le serveur reste la barriere : un geste propose peut encore etre
+/// refuse, et l'apercu le dit avant toute confirmation.
+List<GesteCorrection> gestesCorrection(
+  CibleCorrection c,
+  OrigineCorrection origine,
+) {
+  final bool famille = origine == OrigineCorrection.famille;
+  final bool adulte = !c.mineur;
+  return <GesteCorrection>[
+    GesteCorrection.corrigerIdentite,
+    // K1 : pour un adulte de role eleve seulement ; pour un tuteur qui
+    // apprend, K1 et K2 font la meme chose et K2 suffit.
+    if (adulte && c.apprend && c.role == 'student')
+      GesteCorrection.changerEleveEnTuteur,
+    if (!famille && c.foyerId != null) GesteCorrection.ajouterEnfant,
+    if (c.mineur) GesteCorrection.rattacherEnfant,
+    // K5 : un enfant, ou un adulte de role eleve ; jamais un tuteur (le
+    // serveur refuse qu'un titulaire devienne un enfant).
+    if (c.apprend && (c.mineur || c.role == 'student'))
+      GesteCorrection.changerType,
+    if (famille && adulte && !c.apprend && c.profilRetire)
+      GesteCorrection.retablirProfilEleve,
+    if (famille && adulte && !c.apprend && !c.profilRetire && c.tuteur)
+      GesteCorrection.ajouterProfilEleveAdulte,
+    if (famille && c.apprend && !c.titulaire && c.autresEleves.isNotEmpty)
+      GesteCorrection.retirerProfilDouble,
+    // K2 : jamais pour un mineur (le serveur le refuse).
+    if (adulte && c.apprend) GesteCorrection.retirerProfilEleve,
+  ];
 }
 
 /// Le port des corrections de comptes.

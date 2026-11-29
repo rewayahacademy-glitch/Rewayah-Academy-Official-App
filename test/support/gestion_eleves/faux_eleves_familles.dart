@@ -363,4 +363,43 @@ class FauxCorrectionsComptes implements PortCorrectionsComptes {
     'motif': motif,
     'cle': cle,
   });
+
+  @override
+  Future<ReponseGeste> ajouterProfilEleveAdulte(
+    String profil, {
+    required String langueCours,
+    String? niveau,
+    required String motif,
+    required String cle,
+  }) => _g('ajouter_profil_eleve_adulte', <String, Object?>{
+    'profil': profil,
+    'langueCours': langueCours,
+    'niveau': niveau,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retirerProfilDouble(
+    String double,
+    String garde, {
+    required String motif,
+    required String cle,
+  }) => _g('retirer_profil_double', <String, Object?>{
+    'double': double,
+    'garde': garde,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retablirProfilDouble(
+    String double, {
+    required String motif,
+    required String cle,
+  }) => _g('retablir_profil_double', <String, Object?>{
+    'double': double,
+    'motif': motif,
+    'cle': cle,
+  });
 }
