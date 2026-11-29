@@ -93,6 +93,8 @@ INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, c
   ('0d5e0000-0000-4000-8000-000000000003', 'autonomous', 'standard', 'forbidden'),
   ('0d5e0000-0000-4000-8000-000000000004', 'autonomous', 'standard', 'forbidden'),
   ('0d5e0000-0000-4000-8000-000000000006', 'minor', 'standard', 'forbidden');
+-- GE-PLACEMENT (F1) : un enfant se place avec une photo ; les fixtures en ont une.
+UPDATE public.profiles SET photo_storage_key = 'photos/fixture.jpg' WHERE role = 'student';
 
 -- Classes actives : H adulte hommes, F adulte femmes, M adulte mixte,
 -- E enfant. Mercredi 18 h a Paris.

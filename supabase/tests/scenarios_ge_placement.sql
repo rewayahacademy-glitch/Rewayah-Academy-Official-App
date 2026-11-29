@@ -627,7 +627,9 @@ BEGIN
   PERFORM pg_temp.vrai(pg_temp.message_refus('h3', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('ci')::text, pg_temp.u('k4')::text, 'essai porte'))
     = 'placement refuse : photo_manquante', 'D1. ajouter_eleve_groupe : une enfant sans photo est refusee');
   PERFORM pg_temp.vrai(pg_temp.message_refus('h3', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('ci')::text, pg_temp.u('u1')::text, 'essai porte'))
-    = 'placement refuse : type_incompatible', 'D2. ajouter_eleve_groupe : une adulte dans une classe d''enfants est refusee');
+    = 'cet eleve n''existe pas ou son compte n''est pas valide', 'D2. ajouter_eleve_groupe : une adulte dans une classe d''enfants est refusee (message historique de D5 garde)');
+  PERFORM pg_temp.vrai(pg_temp.message_refus('h3', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('ca')::text, pg_temp.u('k4')::text, 'essai porte'))
+    = 'placement refuse : type_incompatible', 'D2b. ajouter_eleve_groupe : une enfant dans une classe d''adultes est refusee (nouveau)');
   PERFORM pg_temp.vrai(pg_temp.message_refus('h5', 'associe', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('cm')::text, pg_temp.u('k3')::text, 'essai porte'))
     LIKE 'ajout d''un eleve a un groupe reserve%', 'D3. ajouter_eleve_groupe : sans classes.placer, refuse (message historique garde)');
   PERFORM pg_temp.vrai(pg_temp.message_refus('g1', 'guardian', pg_temp.f('SELECT public.ajouter_eleve_groupe(%L, %L, %L)', pg_temp.u('cm')::text, pg_temp.u('k3')::text, 'essai porte'))

@@ -104,7 +104,13 @@ BEGIN
   -- private.fratrie_verifier est desormais fait par private.ge_placement_refus.
   v_raisons := private.ge_placement_refus(p_student_profile_id, p_groupe_id);
   if coalesce(pg_catalog.cardinality(v_raisons), 0) > 0 then
-    if v_raisons[1] = 'eleve_non_officiel' then
+    -- Pour un adulte, le refus de type ou de genre garde son message historique (D5 : l'adulte n'est jamais dans une
+    -- classe d'enfants ni dans une classe du mauvais genre ; les ecrans et leurs tests le lisent ainsi).
+    if v_raisons[1] = 'eleve_non_officiel'
+       or (v_raisons[1] in ('type_incompatible', 'genre_incompatible')
+           and exists (select 1 from public.student_profiles sp
+                        where sp.profile_id = p_student_profile_id and sp.student_type = 'autonomous'
+                          and sp.deleted_at is null)) then
       raise exception 'cet eleve n''existe pas ou son compte n''est pas valide'
         using detail = pg_catalog.array_to_string(v_raisons, ',');
     elsif v_raisons[1] in ('classe_introuvable', 'classe_fermee') then
@@ -158,15 +164,16 @@ BEGIN
     E'  PERFORM private.ge_verrouiller(''eleve'', p_eleve_id);\n' ||
     E'  PERFORM pg_catalog.pg_advisory_xact_lock(\n    pg_catalog.hashtextextended(''classe-famille:'' || v_cle_source, 0));',
     1, 'transferer:verrous');
+  -- Place apres R5 : les refus d'avant gardent leur priorite (chevauchement, classe pleine...).
   v_def := pg_temp.remplacer(v_def,
-    E'  -- R5 : aucune seance a venir de l''eleve, hors source et cible, ne chevauche',
+    E'  PERFORM app_private.deplacer_membre_classe(p_eleve_id, p_source_id, p_cible_id,',
     E'  -- V1-S-PLACEMENT : fratrie, genre et photo (le reste est deja controle ici : classe pleine, R5, cible).\n' ||
     E'  SELECT r INTO v_motif_refus FROM pg_catalog.unnest(private.ge_placement_refus(p_eleve_id, p_cible_id)) WITH ORDINALITY AS u(r, n)\n' ||
     E'   WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''photo_manquante'') ORDER BY n LIMIT 1;\n' ||
     E'  IF v_motif_refus IS NOT NULL THEN\n' ||
     E'    RETURN pg_catalog.jsonb_build_object(''statut'', ''refuse'', ''raison'', ''autre'', ''motif'', v_motif_refus);\n' ||
     E'  END IF;\n\n' ||
-    E'  -- R5 : aucune seance a venir de l''eleve, hors source et cible, ne chevauche',
+    E'  PERFORM app_private.deplacer_membre_classe(p_eleve_id, p_source_id, p_cible_id,',
     1, 'transferer:regles');
   EXECUTE v_def;
   PERFORM pg_temp.empreinte('public.transferer_eleve(uuid,uuid,uuid,text)'::regprocedure, 'CAPACITE:classes.transferer');
