@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T18:00Z",
+  "mis_a_jour": "2026-11-29T18:45Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -805,6 +805,34 @@
       "branche": "claude/student-management-redesign-c8uhaq-recherche-listes",
       "pr": null,
       "preuve": "Vidéo du directeur 29/11 : la page entière se recharge à chaque lettre, le clavier se ferme, un toucher tombe sur un autre élève."
+    },
+    {
+      "id": "CL-ETUDE",
+      "vague": 1,
+      "lot": "CL-ETUDE",
+      "titre": "Étude du domaine des classes et du moteur d'offre (docs/current/GESTION-CLASSES/)",
+      "zone": "doc",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq",
+      "pr": null,
+      "preuve": "Écrite (d6e7f2891f) ; relecture Fable en cours ; décisions D1-D12 au directeur après relecture."
+    },
+    {
+      "id": "CL-S1",
+      "vague": 1,
+      "lot": "CL-S1",
+      "titre": "Correctifs classes : éligibilité des enseignants (AR2), parité de la photo moteur-porte, nom de la banque au genre fixé (AR3)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "CL-ETUDE"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-s1",
+      "pr": null,
+      "preuve": "Production 29/11 : 448 comptes éligibles pour 4 candidatures confirmées ; moteur et porte lisent deux photos différentes. Migration prévue 20261210198500."
     }
   ]
 }
