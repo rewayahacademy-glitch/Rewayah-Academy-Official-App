@@ -19435,7 +19435,14 @@
       "compte_pas_actif": "This person's account is not open. Invite them once it is.",
       "capacite_non_detenue": "You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.",
       "invitation_close": "This invitation is no longer pending. Reload the page to see what happened.",
-      "invitation_expiree": "This invitation has expired. Ask the management to invite you again."
+      "invitation_expiree": "This invitation has expired. Ask the management to invite you again.",
+      "nom_parametre_invalide": "First name and family name are required: fill in both fields, then try again.",
+      "nom_introuvable": "This person no longer exists or is no longer active: reopen the list of names to check.",
+      "nom_etat_incompatible": "Only the name of a student or an account holder can be corrected here: open the file to see its state.",
+      "nom_rien_a_changer": "The name is already this one: choose \"Confirm the name\".",
+      "nom_motif_requis": "Write a reason of 3 to 500 characters, then try again.",
+      "nom_cle_deja_utilisee": "This correction has already been used for something else: close the sheet, reopen the file, then start again.",
+      "nom_doublon_probable": "A person with this name already exists. Check that it is not a duplicate, then try again with another name."
     },
     "barre": {
       "aDecider": "To decide",
@@ -20133,6 +20140,50 @@
     "lienOncleTante": "Uncle or aunt",
     "lienFrereSoeur": "Brother or sister",
     "nomAChoisir": "Choose {prenom}'s family name.",
-    "lienAChoisir": "Choose your relationship with {prenom}."
+    "lienAChoisir": "Choose your relationship with {prenom}.",
+    "verif": {
+      "pastille": "Name to check",
+      "filtre": "Names to check",
+      "motif": {
+        "motRepeteDansNom": "The same word is written twice in the family name.",
+        "nomDansPrenom": "The family name is already written in the first name.",
+        "motRepeteDansPrenom": "The same word is written twice in the first name.",
+        "nomSuppose": "The child's family name was taken from the account holder without the family confirming it.",
+        "autre": "This name needs a look from the management."
+      },
+      "role": {
+        "student": "Student",
+        "guardian": "Account holder"
+      },
+      "vue": {
+        "titre": "Names to check",
+        "intro": "These names have a repeated word or were not confirmed by the family. Open the file, then confirm the name or correct it: nothing is corrected on its own.",
+        "vide": "No name to check.",
+        "videDetail": "Every name has been checked. The next ones will appear here.",
+        "erreur": "The list of names to check could not be read. Try again.",
+        "colPersonne": "Person",
+        "colRole": "Role",
+        "colMotif": "Why",
+        "identiteMasquee": "Identity hidden"
+      },
+      "dossier": {
+        "titre": "Name to check",
+        "corriger": "Correct the name",
+        "confirmer": "Confirm the name",
+        "titreFeuille": "Correct the name",
+        "phrase": "Check the spelling with the family. Keep the name as it is to confirm it, or change it. Nothing is corrected without your reason.",
+        "prenom": "First name",
+        "nom": "Family name",
+        "confirme": "Name confirmed: {nom}.",
+        "corrige": "Name corrected: {nom}."
+      },
+      "lien": {
+        "titre": "Relationship to the account holder: {lien}",
+        "parent": "parent",
+        "grandParent": "grandparent",
+        "oncleTante": "uncle or aunt",
+        "frereSoeur": "brother or sister"
+      }
+    }
   }
 }

@@ -5040,6 +5040,8 @@ class Traductions$nomsDoubles$fr {
 
 	/// fr: 'Choisissez votre lien avec {prenom}.'
 	String lienAChoisir({required Object prenom}) => 'Choisissez votre lien avec ${prenom}.';
+
+	late final Traductions$nomsDoubles$verif$fr verif = Traductions$nomsDoubles$verif$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -29794,6 +29796,27 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.'
 	String get invitation_expiree => 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.';
+
+	/// fr: 'Le prénom et le nom de famille sont obligatoires : remplissez les deux champs, puis réessayez.'
+	String get nom_parametre_invalide => 'Le prénom et le nom de famille sont obligatoires : remplissez les deux champs, puis réessayez.';
+
+	/// fr: 'Cette personne n'existe plus ou n'est plus active : rouvrez la liste des noms à vérifier.'
+	String get nom_introuvable => 'Cette personne n\'existe plus ou n\'est plus active : rouvrez la liste des noms à vérifier.';
+
+	/// fr: 'Seul le nom d'un élève ou d'un titulaire se corrige ici : ouvrez son dossier pour voir son état.'
+	String get nom_etat_incompatible => 'Seul le nom d\'un élève ou d\'un titulaire se corrige ici : ouvrez son dossier pour voir son état.';
+
+	/// fr: 'Le nom est déjà celui-là : choisissez « Confirmer le nom ».'
+	String get nom_rien_a_changer => 'Le nom est déjà celui-là : choisissez « Confirmer le nom ».';
+
+	/// fr: 'Écrivez un motif de 3 à 500 signes, puis réessayez.'
+	String get nom_motif_requis => 'Écrivez un motif de 3 à 500 signes, puis réessayez.';
+
+	/// fr: 'Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.'
+	String get nom_cle_deja_utilisee => 'Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.';
+
+	/// fr: 'Une personne portant ce nom existe déjà. Vérifiez qu'il ne s'agit pas d'un doublon, puis réessayez avec un autre nom.'
+	String get nom_doublon_probable => 'Une personne portant ce nom existe déjà. Vérifiez qu\'il ne s\'agit pas d\'un doublon, puis réessayez avec un autre nom.';
 }
 
 // Path: ge.barre
@@ -30212,6 +30235,27 @@ class Traductions$ge$personnes$fr {
 
 	/// fr: 'né en {annee}'
 	String ageAnnee({required Object annee}) => 'né en ${annee}';
+}
+
+// Path: nomsDoubles.verif
+class Traductions$nomsDoubles$verif$fr {
+	Traductions$nomsDoubles$verif$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Nom à vérifier'
+	String get pastille => 'Nom à vérifier';
+
+	/// fr: 'Noms à vérifier'
+	String get filtre => 'Noms à vérifier';
+
+	late final Traductions$nomsDoubles$verif$motif$fr motif = Traductions$nomsDoubles$verif$motif$fr.internal(_root);
+	late final Traductions$nomsDoubles$verif$role$fr role = Traductions$nomsDoubles$verif$role$fr.internal(_root);
+	late final Traductions$nomsDoubles$verif$vue$fr vue = Traductions$nomsDoubles$verif$vue$fr.internal(_root);
+	late final Traductions$nomsDoubles$verif$dossier$fr dossier = Traductions$nomsDoubles$verif$dossier$fr.internal(_root);
+	late final Traductions$nomsDoubles$verif$lien$fr lien = Traductions$nomsDoubles$verif$lien$fr.internal(_root);
 }
 
 // Path: commun.etats.recharge1
@@ -54684,6 +54728,141 @@ class Traductions$ge$familles$page$fr {
 
 	/// fr: 'Retour aux familles'
 	String get retour => 'Retour aux familles';
+}
+
+// Path: nomsDoubles.verif.motif
+class Traductions$nomsDoubles$verif$motif$fr {
+	Traductions$nomsDoubles$verif$motif$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le même mot est écrit deux fois dans le nom de famille.'
+	String get motRepeteDansNom => 'Le même mot est écrit deux fois dans le nom de famille.';
+
+	/// fr: 'Le nom de famille est déjà écrit dans le prénom.'
+	String get nomDansPrenom => 'Le nom de famille est déjà écrit dans le prénom.';
+
+	/// fr: 'Le même mot est écrit deux fois dans le prénom.'
+	String get motRepeteDansPrenom => 'Le même mot est écrit deux fois dans le prénom.';
+
+	/// fr: 'Le nom de famille de l'enfant a été repris du titulaire sans que la famille l'ait confirmé.'
+	String get nomSuppose => 'Le nom de famille de l\'enfant a été repris du titulaire sans que la famille l\'ait confirmé.';
+
+	/// fr: 'Ce nom demande un regard de la direction.'
+	String get autre => 'Ce nom demande un regard de la direction.';
+}
+
+// Path: nomsDoubles.verif.role
+class Traductions$nomsDoubles$verif$role$fr {
+	Traductions$nomsDoubles$verif$role$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève'
+	String get student => 'Élève';
+
+	/// fr: 'Titulaire'
+	String get guardian => 'Titulaire';
+}
+
+// Path: nomsDoubles.verif.vue
+class Traductions$nomsDoubles$verif$vue$fr {
+	Traductions$nomsDoubles$verif$vue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Noms à vérifier'
+	String get titre => 'Noms à vérifier';
+
+	/// fr: 'Ces noms ont un mot en double ou n'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n'est corrigé tout seul.'
+	String get intro => 'Ces noms ont un mot en double ou n\'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n\'est corrigé tout seul.';
+
+	/// fr: 'Aucun nom à vérifier.'
+	String get vide => 'Aucun nom à vérifier.';
+
+	/// fr: 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.'
+	String get videDetail => 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.';
+
+	/// fr: 'La liste des noms à vérifier n'a pas pu être lue. Réessayez.'
+	String get erreur => 'La liste des noms à vérifier n\'a pas pu être lue. Réessayez.';
+
+	/// fr: 'Personne'
+	String get colPersonne => 'Personne';
+
+	/// fr: 'Rôle'
+	String get colRole => 'Rôle';
+
+	/// fr: 'Pourquoi'
+	String get colMotif => 'Pourquoi';
+
+	/// fr: 'Identité masquée'
+	String get identiteMasquee => 'Identité masquée';
+}
+
+// Path: nomsDoubles.verif.dossier
+class Traductions$nomsDoubles$verif$dossier$fr {
+	Traductions$nomsDoubles$verif$dossier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Nom à vérifier'
+	String get titre => 'Nom à vérifier';
+
+	/// fr: 'Corriger le nom'
+	String get corriger => 'Corriger le nom';
+
+	/// fr: 'Confirmer le nom'
+	String get confirmer => 'Confirmer le nom';
+
+	/// fr: 'Corriger le nom'
+	String get titreFeuille => 'Corriger le nom';
+
+	/// fr: 'Vérifiez l'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n'est corrigé sans votre motif.'
+	String get phrase => 'Vérifiez l\'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n\'est corrigé sans votre motif.';
+
+	/// fr: 'Prénom'
+	String get prenom => 'Prénom';
+
+	/// fr: 'Nom de famille'
+	String get nom => 'Nom de famille';
+
+	/// fr: 'Nom confirmé : {nom}.'
+	String confirme({required Object nom}) => 'Nom confirmé : ${nom}.';
+
+	/// fr: 'Nom corrigé : {nom}.'
+	String corrige({required Object nom}) => 'Nom corrigé : ${nom}.';
+}
+
+// Path: nomsDoubles.verif.lien
+class Traductions$nomsDoubles$verif$lien$fr {
+	Traductions$nomsDoubles$verif$lien$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lien avec le titulaire : {lien}'
+	String titre({required Object lien}) => 'Lien avec le titulaire : ${lien}';
+
+	/// fr: 'parent'
+	String get parent => 'parent';
+
+	/// fr: 'grand-parent'
+	String get grandParent => 'grand-parent';
+
+	/// fr: 'oncle ou tante'
+	String get oncleTante => 'oncle ou tante';
+
+	/// fr: 'frère ou sœur'
+	String get frereSoeur => 'frère ou sœur';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -80979,6 +81158,13 @@ extension on Traductions {
 			'ge.codes.capacite_non_detenue' => 'Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d\'abord à la direction.',
 			'ge.codes.invitation_close' => 'Cette invitation n\'est plus en attente. Rechargez la page pour voir ce qui s\'est passé.',
 			'ge.codes.invitation_expiree' => 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.',
+			'ge.codes.nom_parametre_invalide' => 'Le prénom et le nom de famille sont obligatoires : remplissez les deux champs, puis réessayez.',
+			'ge.codes.nom_introuvable' => 'Cette personne n\'existe plus ou n\'est plus active : rouvrez la liste des noms à vérifier.',
+			'ge.codes.nom_etat_incompatible' => 'Seul le nom d\'un élève ou d\'un titulaire se corrige ici : ouvrez son dossier pour voir son état.',
+			'ge.codes.nom_rien_a_changer' => 'Le nom est déjà celui-là : choisissez « Confirmer le nom ».',
+			'ge.codes.nom_motif_requis' => 'Écrivez un motif de 3 à 500 signes, puis réessayez.',
+			'ge.codes.nom_cle_deja_utilisee' => 'Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.',
+			'ge.codes.nom_doublon_probable' => 'Une personne portant ce nom existe déjà. Vérifiez qu\'il ne s\'agit pas d\'un doublon, puis réessayez avec un autre nom.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -81358,6 +81544,8 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Enseignant déjà en place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'En attente d\'enseignant',
 			'ge.eleves.dossier.raisons.enseignantDifferentDeLaFratrie' => 'Enseignant différent de celui de la fratrie',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.memeEnseignantQueLaFratrie' => 'Même enseignant que la fratrie',
 			'ge.eleves.dossier.raisons.publicDifferent' => 'Enfants et adultes ne se mélangent pas',
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'Classe réservée à l\'autre genre',
@@ -81365,8 +81553,6 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'Classe mixte d\'enfants : le réglage est fermé',
 			'ge.eleves.dossier.raisons.classePleine' => 'Classe pleine',
 			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'Un frère ou une sœur est déjà dans cette classe',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.trancheAgeTropEloignee' => 'Âges trop éloignés',
 			'ge.eleves.dossier.raisons.horaireDeNuit' => 'Horaire de nuit pour l\'élève',
 			'ge.eleves.dossier.raisons.chevaucheUneAutreSeance' => 'Chevauche une autre séance de l\'élève',
@@ -81566,6 +81752,38 @@ extension on Traductions {
 			'nomsDoubles.lienFrereSoeur' => 'Frère ou sœur',
 			'nomsDoubles.nomAChoisir' => ({required Object prenom}) => 'Choisissez le nom de famille pour ${prenom}.',
 			'nomsDoubles.lienAChoisir' => ({required Object prenom}) => 'Choisissez votre lien avec ${prenom}.',
+			'nomsDoubles.verif.pastille' => 'Nom à vérifier',
+			'nomsDoubles.verif.filtre' => 'Noms à vérifier',
+			'nomsDoubles.verif.motif.motRepeteDansNom' => 'Le même mot est écrit deux fois dans le nom de famille.',
+			'nomsDoubles.verif.motif.nomDansPrenom' => 'Le nom de famille est déjà écrit dans le prénom.',
+			'nomsDoubles.verif.motif.motRepeteDansPrenom' => 'Le même mot est écrit deux fois dans le prénom.',
+			'nomsDoubles.verif.motif.nomSuppose' => 'Le nom de famille de l\'enfant a été repris du titulaire sans que la famille l\'ait confirmé.',
+			'nomsDoubles.verif.motif.autre' => 'Ce nom demande un regard de la direction.',
+			'nomsDoubles.verif.role.student' => 'Élève',
+			'nomsDoubles.verif.role.guardian' => 'Titulaire',
+			'nomsDoubles.verif.vue.titre' => 'Noms à vérifier',
+			'nomsDoubles.verif.vue.intro' => 'Ces noms ont un mot en double ou n\'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n\'est corrigé tout seul.',
+			'nomsDoubles.verif.vue.vide' => 'Aucun nom à vérifier.',
+			'nomsDoubles.verif.vue.videDetail' => 'Tous les noms ont été contrôlés. Les prochains apparaîtront ici.',
+			'nomsDoubles.verif.vue.erreur' => 'La liste des noms à vérifier n\'a pas pu être lue. Réessayez.',
+			'nomsDoubles.verif.vue.colPersonne' => 'Personne',
+			'nomsDoubles.verif.vue.colRole' => 'Rôle',
+			'nomsDoubles.verif.vue.colMotif' => 'Pourquoi',
+			'nomsDoubles.verif.vue.identiteMasquee' => 'Identité masquée',
+			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
+			'nomsDoubles.verif.dossier.corriger' => 'Corriger le nom',
+			'nomsDoubles.verif.dossier.confirmer' => 'Confirmer le nom',
+			'nomsDoubles.verif.dossier.titreFeuille' => 'Corriger le nom',
+			'nomsDoubles.verif.dossier.phrase' => 'Vérifiez l\'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n\'est corrigé sans votre motif.',
+			'nomsDoubles.verif.dossier.prenom' => 'Prénom',
+			'nomsDoubles.verif.dossier.nom' => 'Nom de famille',
+			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'Nom confirmé : ${nom}.',
+			'nomsDoubles.verif.dossier.corrige' => ({required Object nom}) => 'Nom corrigé : ${nom}.',
+			'nomsDoubles.verif.lien.titre' => ({required Object lien}) => 'Lien avec le titulaire : ${lien}',
+			'nomsDoubles.verif.lien.parent' => 'parent',
+			'nomsDoubles.verif.lien.grandParent' => 'grand-parent',
+			'nomsDoubles.verif.lien.oncleTante' => 'oncle ou tante',
+			'nomsDoubles.verif.lien.frereSoeur' => 'frère ou sœur',
 			_ => null,
 		};
 	}

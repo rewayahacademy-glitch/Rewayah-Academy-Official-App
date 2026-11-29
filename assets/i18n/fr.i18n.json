@@ -19423,7 +19423,14 @@
       "compte_pas_actif": "Le compte de cette personne n'est pas ouvert. Invitez-la quand il le sera.",
       "capacite_non_detenue": "Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d'abord à la direction.",
       "invitation_close": "Cette invitation n'est plus en attente. Rechargez la page pour voir ce qui s'est passé.",
-      "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau."
+      "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.",
+      "nom_parametre_invalide": "Le prénom et le nom de famille sont obligatoires : remplissez les deux champs, puis réessayez.",
+      "nom_introuvable": "Cette personne n'existe plus ou n'est plus active : rouvrez la liste des noms à vérifier.",
+      "nom_etat_incompatible": "Seul le nom d'un élève ou d'un titulaire se corrige ici : ouvrez son dossier pour voir son état.",
+      "nom_rien_a_changer": "Le nom est déjà celui-là : choisissez « Confirmer le nom ».",
+      "nom_motif_requis": "Écrivez un motif de 3 à 500 signes, puis réessayez.",
+      "nom_cle_deja_utilisee": "Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.",
+      "nom_doublon_probable": "Une personne portant ce nom existe déjà. Vérifiez qu'il ne s'agit pas d'un doublon, puis réessayez avec un autre nom."
     },
     "barre": {
       "aDecider": "À décider",
@@ -20121,6 +20128,50 @@
     "lienOncleTante": "Oncle ou tante",
     "lienFrereSoeur": "Frère ou sœur",
     "nomAChoisir": "Choisissez le nom de famille pour {prenom}.",
-    "lienAChoisir": "Choisissez votre lien avec {prenom}."
+    "lienAChoisir": "Choisissez votre lien avec {prenom}.",
+    "verif": {
+      "pastille": "Nom à vérifier",
+      "filtre": "Noms à vérifier",
+      "motif": {
+        "motRepeteDansNom": "Le même mot est écrit deux fois dans le nom de famille.",
+        "nomDansPrenom": "Le nom de famille est déjà écrit dans le prénom.",
+        "motRepeteDansPrenom": "Le même mot est écrit deux fois dans le prénom.",
+        "nomSuppose": "Le nom de famille de l'enfant a été repris du titulaire sans que la famille l'ait confirmé.",
+        "autre": "Ce nom demande un regard de la direction."
+      },
+      "role": {
+        "student": "Élève",
+        "guardian": "Titulaire"
+      },
+      "vue": {
+        "titre": "Noms à vérifier",
+        "intro": "Ces noms ont un mot en double ou n'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n'est corrigé tout seul.",
+        "vide": "Aucun nom à vérifier.",
+        "videDetail": "Tous les noms ont été contrôlés. Les prochains apparaîtront ici.",
+        "erreur": "La liste des noms à vérifier n'a pas pu être lue. Réessayez.",
+        "colPersonne": "Personne",
+        "colRole": "Rôle",
+        "colMotif": "Pourquoi",
+        "identiteMasquee": "Identité masquée"
+      },
+      "dossier": {
+        "titre": "Nom à vérifier",
+        "corriger": "Corriger le nom",
+        "confirmer": "Confirmer le nom",
+        "titreFeuille": "Corriger le nom",
+        "phrase": "Vérifiez l'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n'est corrigé sans votre motif.",
+        "prenom": "Prénom",
+        "nom": "Nom de famille",
+        "confirme": "Nom confirmé : {nom}.",
+        "corrige": "Nom corrigé : {nom}."
+      },
+      "lien": {
+        "titre": "Lien avec le titulaire : {lien}",
+        "parent": "parent",
+        "grandParent": "grand-parent",
+        "oncleTante": "oncle ou tante",
+        "frereSoeur": "frère ou sœur"
+      }
+    }
   }
 }

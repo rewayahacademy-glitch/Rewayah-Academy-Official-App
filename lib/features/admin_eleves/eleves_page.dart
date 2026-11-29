@@ -23,6 +23,7 @@ import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_eleves.dart';
+import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -58,6 +59,7 @@ import '../admin_familles/familles_donnees.dart';
 import '../foyer/photo_eleve.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'libelles_eleves.dart';
+import 'noms_a_verifier_ui.dart';
 import 'suppression_compte.dart';
 
 /// Ce que la liste demande au serveur. Deux requetes egales partagent la meme
@@ -195,6 +197,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   String? _foyer;
   String? _signal;
   bool _parFamille = false;
+
+  /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
+  /// `noms_a_verifier` pour les eleves, a la place de la liste.
+  bool _nomsVue = false;
   final Set<String> _repliees = <String>{};
   late final TextEditingController _saisie = TextEditingController(
     text: widget.rechercheInitiale,
@@ -353,6 +359,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_nomsVue) return _pageNoms();
     final RequeteEleves requete = _requete;
     if (_suiteDe != requete) {
       // Un autre tri garde la selection ; une autre liste la vide.
@@ -411,6 +418,29 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           : ColonneCorps(children: <Widget>[Expanded(child: bloc)]),
     );
   }
+
+  Widget _filtreNoms() => FiltreNomsAVerifier(
+    role: roleNomEleve,
+    retenu: _nomsVue,
+    onPress: () => setState(() => _nomsVue = !_nomsVue),
+  );
+
+  /// La vue des noms a verifier : la meme page, la meme coque, la liste est
+  /// celle de `noms_a_verifier`.
+  Widget _pageNoms() => PageShell(
+    key: ElevesPage.clePage,
+    titre: t.ge.eleves.titre,
+    teteAvecLaListe: true,
+    listeBureau: true,
+    defilante: false,
+    child: ColonneCorps(
+      children: <Widget>[
+        Expanded(
+          child: VueNomsAVerifier(role: roleNomEleve, tete: _filtreNoms()),
+        ),
+      ],
+    ),
+  );
 
   /// Les trois menus : classe, paiement, famille.
   Widget _menus() {
@@ -508,6 +538,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     );
     final Widget recherche = _champRecherche();
     final Widget parFamille = _parFamilleFiltre();
+    final Widget noms = _filtreNoms();
     if (bureau) {
       // La ligne du titre ne garde que les menus (avec la recherche, la coque
       // ecrasait le titre a 1280 et debordait a 1440) ; la recherche et
@@ -522,6 +553,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
               SizedBox(width: _largeurRecherche, child: recherche),
               Ecart.hMd,
               parFamille,
+              Ecart.hMd,
+              noms,
             ],
           ),
           Ecart.vMd,
@@ -537,7 +570,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         Ecart.vSm,
         RangeeFiltres(
           replier: false,
-          filtres: <Widget>[parFamille, ..._puces(menus)],
+          filtres: <Widget>[parFamille, noms, ..._puces(menus)],
         ),
         Ecart.vMd,
       ],
@@ -622,10 +655,18 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     }
 
     final Widget pied = _pied(lignes.length, page.total, requete);
+    final Map<String, LigneNomAVerifier> noms =
+        ref.watch(nomsAVerifierParIdProvider).value ??
+        const <String, LigneNomAVerifier>{};
     if (_parFamille) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[commandes, ..._groupes(lignes), Ecart.vMd, pied],
+        children: <Widget>[
+          commandes,
+          ..._groupes(lignes, noms),
+          Ecart.vMd,
+          pied,
+        ],
       );
     }
     return DataCollection<LigneEleve>(
@@ -635,7 +676,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       densiteTelephone: true,
       lignes: lignes,
       cle: (LigneEleve e) => ElevesPage.cleLigne(e.id),
-      colonnes: _colonnes(),
+      colonnes: _colonnes(noms),
       onSelectionner: _ouvrir,
       // La suppression groupee : une case par ligne, « Cocher la page » =
       // la page lue seulement.
@@ -705,7 +746,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   /// La largeur de la recherche quand elle partage la rangee des vues.
   static const double _largeurRecherche = 280;
 
-  List<ColonneDonnees<LigneEleve>> _colonnes() => <ColonneDonnees<LigneEleve>>[
+  List<ColonneDonnees<LigneEleve>> _colonnes(
+    Map<String, LigneNomAVerifier> noms,
+  ) => <ColonneDonnees<LigneEleve>>[
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.eleve,
       role: RoleColonne.identifiante,
@@ -765,8 +808,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       texte: (LigneEleve e) => <String>[
         libellePhase(e.phase),
         ...e.signaux.map(libelleSignal),
+        if (noms.containsKey(e.id)) t.nomsDoubles.verif.pastille,
       ].join(', '),
-      rendu: (BuildContext _, LigneEleve e) => _EtatLigne(eleve: e),
+      rendu: (BuildContext _, LigneEleve e) =>
+          _EtatLigne(eleve: e, nom: noms[e.id]),
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.entree,
@@ -779,7 +824,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   /// Le regroupement « par famille » : une carte par famille, ses eleves en
   /// dessous, repliable. Le serveur trie par titulaire (`tri=famille`) : les
   /// membres d'une famille se suivent.
-  List<Widget> _groupes(List<LigneEleve> lignes) {
+  List<Widget> _groupes(
+    List<LigneEleve> lignes,
+    Map<String, LigneNomAVerifier> noms,
+  ) {
     final List<(MarqueFamille?, List<LigneEleve>)> groupes =
         <(MarqueFamille?, List<LigneEleve>)>[];
     for (final LigneEleve e in lignes) {
@@ -795,6 +843,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           key: ElevesPage.cleGroupe(g.$1?.id ?? 'sans'),
           marque: g.$1,
           eleves: g.$2,
+          noms: noms,
           repliee: _repliees.contains(g.$1?.id ?? 'sans'),
           onBasculer: () => setState(() {
             final String id = g.$1?.id ?? 'sans';
@@ -812,9 +861,12 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
 /// La phase et les signaux d'une ligne : la phase d'abord, deux signaux au
 /// plus, puis « +n ».
 class _EtatLigne extends StatelessWidget {
-  const _EtatLigne({required this.eleve});
+  const _EtatLigne({required this.eleve, this.nom});
 
   final LigneEleve eleve;
+
+  /// Ce que `noms_a_verifier` dit de l'eleve, quand son nom est a verifier.
+  final LigneNomAVerifier? nom;
 
   @override
   Widget build(BuildContext context) {
@@ -828,11 +880,14 @@ class _EtatLigne extends StatelessWidget {
           libelle: libellePhase(eleve.phase),
           ton: tonPhase(eleve.phase),
         ),
-        for (final SignalEleve s in signaux.take(1))
+        if (nom case final LigneNomAVerifier n) PastilleNomAVerifier(ligne: n),
+        for (final SignalEleve s in signaux.take(nom == null ? 1 : 0))
           StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
-        if (signaux.length > 1)
+        if (signaux.length > (nom == null ? 1 : 0))
           Text(
-            t.ge.eleves.plusSignaux(n: '${signaux.length - 1}'),
+            t.ge.eleves.plusSignaux(
+              n: '${signaux.length - (nom == null ? 1 : 0)}',
+            ),
             style: Theme.of(context).textTheme.labelMedium,
           ),
       ],
@@ -846,6 +901,7 @@ class _CarteFamille extends StatelessWidget {
   const _CarteFamille({
     required this.marque,
     required this.eleves,
+    required this.noms,
     required this.repliee,
     required this.onBasculer,
     required this.onOuvrir,
@@ -855,6 +911,7 @@ class _CarteFamille extends StatelessWidget {
 
   final MarqueFamille? marque;
   final List<LigneEleve> eleves;
+  final Map<String, LigneNomAVerifier> noms;
   final bool repliee;
   final VoidCallback onBasculer;
   final void Function(LigneEleve) onOuvrir;
@@ -891,6 +948,7 @@ class _CarteFamille extends StatelessWidget {
                 e.classe?.libelle ?? t.ge.eleves.sansClasse,
                 libellePhase(e.phase),
                 ...e.signaux.map(libelleSignal),
+                if (noms.containsKey(e.id)) t.nomsDoubles.verif.pastille,
               ].join(' · '),
               libelleSemantique: t.ge.eleves.ouvrir(
                 nom: nomComplet(e.prenom, e.nom),

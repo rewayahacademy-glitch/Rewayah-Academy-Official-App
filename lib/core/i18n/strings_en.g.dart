@@ -2689,6 +2689,7 @@ class _Traductions$nomsDoubles$en extends Traductions$nomsDoubles$fr {
 	@override String get lienFrereSoeur => 'Brother or sister';
 	@override String nomAChoisir({required Object prenom}) => 'Choose ${prenom}\'s family name.';
 	@override String lienAChoisir({required Object prenom}) => 'Choose your relationship with ${prenom}.';
+	@override late final _Traductions$nomsDoubles$verif$en verif = _Traductions$nomsDoubles$verif$en._(_root);
 }
 
 // Path: commun.langue
@@ -14271,6 +14272,13 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get capacite_non_detenue => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.';
 	@override String get invitation_close => 'This invitation is no longer pending. Reload the page to see what happened.';
 	@override String get invitation_expiree => 'This invitation has expired. Ask the management to invite you again.';
+	@override String get nom_parametre_invalide => 'First name and family name are required: fill in both fields, then try again.';
+	@override String get nom_introuvable => 'This person no longer exists or is no longer active: reopen the list of names to check.';
+	@override String get nom_etat_incompatible => 'Only the name of a student or an account holder can be corrected here: open the file to see its state.';
+	@override String get nom_rien_a_changer => 'The name is already this one: choose "Confirm the name".';
+	@override String get nom_motif_requis => 'Write a reason of 3 to 500 characters, then try again.';
+	@override String get nom_cle_deja_utilisee => 'This correction has already been used for something else: close the sheet, reopen the file, then start again.';
+	@override String get nom_doublon_probable => 'A person with this name already exists. Check that it is not a duplicate, then try again with another name.';
 }
 
 // Path: ge.barre
@@ -14473,6 +14481,22 @@ class _Traductions$ge$personnes$en extends Traductions$ge$personnes$fr {
 	@override String get reessayer => 'Try again';
 	@override String ouvrirPersonne({required Object nom}) => 'Open ${nom}';
 	@override String ageAnnee({required Object annee}) => 'born in ${annee}';
+}
+
+// Path: nomsDoubles.verif
+class _Traductions$nomsDoubles$verif$en extends Traductions$nomsDoubles$verif$fr {
+	_Traductions$nomsDoubles$verif$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pastille => 'Name to check';
+	@override String get filtre => 'Names to check';
+	@override late final _Traductions$nomsDoubles$verif$motif$en motif = _Traductions$nomsDoubles$verif$motif$en._(_root);
+	@override late final _Traductions$nomsDoubles$verif$role$en role = _Traductions$nomsDoubles$verif$role$en._(_root);
+	@override late final _Traductions$nomsDoubles$verif$vue$en vue = _Traductions$nomsDoubles$verif$vue$en._(_root);
+	@override late final _Traductions$nomsDoubles$verif$dossier$en dossier = _Traductions$nomsDoubles$verif$dossier$en._(_root);
+	@override late final _Traductions$nomsDoubles$verif$lien$en lien = _Traductions$nomsDoubles$verif$lien$en._(_root);
 }
 
 // Path: commun.etats.recharge1
@@ -27014,6 +27038,81 @@ class _Traductions$ge$familles$page$en extends Traductions$ge$familles$page$fr {
 	@override String get introuvable => 'This family does not exist or is no longer visible.';
 	@override String get erreur => 'The family could not be read. Try again.';
 	@override String get retour => 'Back to families';
+}
+
+// Path: nomsDoubles.verif.motif
+class _Traductions$nomsDoubles$verif$motif$en extends Traductions$nomsDoubles$verif$motif$fr {
+	_Traductions$nomsDoubles$verif$motif$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get motRepeteDansNom => 'The same word is written twice in the family name.';
+	@override String get nomDansPrenom => 'The family name is already written in the first name.';
+	@override String get motRepeteDansPrenom => 'The same word is written twice in the first name.';
+	@override String get nomSuppose => 'The child\'s family name was taken from the account holder without the family confirming it.';
+	@override String get autre => 'This name needs a look from the management.';
+}
+
+// Path: nomsDoubles.verif.role
+class _Traductions$nomsDoubles$verif$role$en extends Traductions$nomsDoubles$verif$role$fr {
+	_Traductions$nomsDoubles$verif$role$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get student => 'Student';
+	@override String get guardian => 'Account holder';
+}
+
+// Path: nomsDoubles.verif.vue
+class _Traductions$nomsDoubles$verif$vue$en extends Traductions$nomsDoubles$verif$vue$fr {
+	_Traductions$nomsDoubles$verif$vue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Names to check';
+	@override String get intro => 'These names have a repeated word or were not confirmed by the family. Open the file, then confirm the name or correct it: nothing is corrected on its own.';
+	@override String get vide => 'No name to check.';
+	@override String get videDetail => 'Every name has been checked. The next ones will appear here.';
+	@override String get erreur => 'The list of names to check could not be read. Try again.';
+	@override String get colPersonne => 'Person';
+	@override String get colRole => 'Role';
+	@override String get colMotif => 'Why';
+	@override String get identiteMasquee => 'Identity hidden';
+}
+
+// Path: nomsDoubles.verif.dossier
+class _Traductions$nomsDoubles$verif$dossier$en extends Traductions$nomsDoubles$verif$dossier$fr {
+	_Traductions$nomsDoubles$verif$dossier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Name to check';
+	@override String get corriger => 'Correct the name';
+	@override String get confirmer => 'Confirm the name';
+	@override String get titreFeuille => 'Correct the name';
+	@override String get phrase => 'Check the spelling with the family. Keep the name as it is to confirm it, or change it. Nothing is corrected without your reason.';
+	@override String get prenom => 'First name';
+	@override String get nom => 'Family name';
+	@override String confirme({required Object nom}) => 'Name confirmed: ${nom}.';
+	@override String corrige({required Object nom}) => 'Name corrected: ${nom}.';
+}
+
+// Path: nomsDoubles.verif.lien
+class _Traductions$nomsDoubles$verif$lien$en extends Traductions$nomsDoubles$verif$lien$fr {
+	_Traductions$nomsDoubles$verif$lien$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object lien}) => 'Relationship to the account holder: ${lien}';
+	@override String get parent => 'parent';
+	@override String get grandParent => 'grandparent';
+	@override String get oncleTante => 'uncle or aunt';
+	@override String get frereSoeur => 'brother or sister';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -48760,6 +48859,13 @@ extension on TraductionsEn {
 			'ge.codes.capacite_non_detenue' => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.',
 			'ge.codes.invitation_close' => 'This invitation is no longer pending. Reload the page to see what happened.',
 			'ge.codes.invitation_expiree' => 'This invitation has expired. Ask the management to invite you again.',
+			'ge.codes.nom_parametre_invalide' => 'First name and family name are required: fill in both fields, then try again.',
+			'ge.codes.nom_introuvable' => 'This person no longer exists or is no longer active: reopen the list of names to check.',
+			'ge.codes.nom_etat_incompatible' => 'Only the name of a student or an account holder can be corrected here: open the file to see its state.',
+			'ge.codes.nom_rien_a_changer' => 'The name is already this one: choose "Confirm the name".',
+			'ge.codes.nom_motif_requis' => 'Write a reason of 3 to 500 characters, then try again.',
+			'ge.codes.nom_cle_deja_utilisee' => 'This correction has already been used for something else: close the sheet, reopen the file, then start again.',
+			'ge.codes.nom_doublon_probable' => 'A person with this name already exists. Check that it is not a duplicate, then try again with another name.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',
@@ -49139,6 +49245,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'Teacher already in place',
 			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'Waiting for a teacher',
 			'ge.eleves.dossier.raisons.enseignantDifferentDeLaFratrie' => 'Different teacher from the siblings\'',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.memeEnseignantQueLaFratrie' => 'Same teacher as the siblings',
 			'ge.eleves.dossier.raisons.publicDifferent' => 'Children and adults are not mixed',
 			'ge.eleves.dossier.raisons.genreIncompatible' => 'Class reserved for the other gender',
@@ -49146,8 +49254,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'Mixed class of children: the setting is off',
 			'ge.eleves.dossier.raisons.classePleine' => 'Class full',
 			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'A brother or sister is already in this class',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.trancheAgeTropEloignee' => 'Ages too far apart',
 			'ge.eleves.dossier.raisons.horaireDeNuit' => 'Night-time schedule for the student',
 			'ge.eleves.dossier.raisons.chevaucheUneAutreSeance' => 'Overlaps another of the student\'s sessions',
@@ -49347,6 +49453,38 @@ extension on TraductionsEn {
 			'nomsDoubles.lienFrereSoeur' => 'Brother or sister',
 			'nomsDoubles.nomAChoisir' => ({required Object prenom}) => 'Choose ${prenom}\'s family name.',
 			'nomsDoubles.lienAChoisir' => ({required Object prenom}) => 'Choose your relationship with ${prenom}.',
+			'nomsDoubles.verif.pastille' => 'Name to check',
+			'nomsDoubles.verif.filtre' => 'Names to check',
+			'nomsDoubles.verif.motif.motRepeteDansNom' => 'The same word is written twice in the family name.',
+			'nomsDoubles.verif.motif.nomDansPrenom' => 'The family name is already written in the first name.',
+			'nomsDoubles.verif.motif.motRepeteDansPrenom' => 'The same word is written twice in the first name.',
+			'nomsDoubles.verif.motif.nomSuppose' => 'The child\'s family name was taken from the account holder without the family confirming it.',
+			'nomsDoubles.verif.motif.autre' => 'This name needs a look from the management.',
+			'nomsDoubles.verif.role.student' => 'Student',
+			'nomsDoubles.verif.role.guardian' => 'Account holder',
+			'nomsDoubles.verif.vue.titre' => 'Names to check',
+			'nomsDoubles.verif.vue.intro' => 'These names have a repeated word or were not confirmed by the family. Open the file, then confirm the name or correct it: nothing is corrected on its own.',
+			'nomsDoubles.verif.vue.vide' => 'No name to check.',
+			'nomsDoubles.verif.vue.videDetail' => 'Every name has been checked. The next ones will appear here.',
+			'nomsDoubles.verif.vue.erreur' => 'The list of names to check could not be read. Try again.',
+			'nomsDoubles.verif.vue.colPersonne' => 'Person',
+			'nomsDoubles.verif.vue.colRole' => 'Role',
+			'nomsDoubles.verif.vue.colMotif' => 'Why',
+			'nomsDoubles.verif.vue.identiteMasquee' => 'Identity hidden',
+			'nomsDoubles.verif.dossier.titre' => 'Name to check',
+			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
+			'nomsDoubles.verif.dossier.confirmer' => 'Confirm the name',
+			'nomsDoubles.verif.dossier.titreFeuille' => 'Correct the name',
+			'nomsDoubles.verif.dossier.phrase' => 'Check the spelling with the family. Keep the name as it is to confirm it, or change it. Nothing is corrected without your reason.',
+			'nomsDoubles.verif.dossier.prenom' => 'First name',
+			'nomsDoubles.verif.dossier.nom' => 'Family name',
+			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'Name confirmed: ${nom}.',
+			'nomsDoubles.verif.dossier.corrige' => ({required Object nom}) => 'Name corrected: ${nom}.',
+			'nomsDoubles.verif.lien.titre' => ({required Object lien}) => 'Relationship to the account holder: ${lien}',
+			'nomsDoubles.verif.lien.parent' => 'parent',
+			'nomsDoubles.verif.lien.grandParent' => 'grandparent',
+			'nomsDoubles.verif.lien.oncleTante' => 'uncle or aunt',
+			'nomsDoubles.verif.lien.frereSoeur' => 'brother or sister',
 			_ => null,
 		};
 	}

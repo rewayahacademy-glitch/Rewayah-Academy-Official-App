@@ -164,6 +164,10 @@ declare
     -- private.exiger_capacite('classes.placer') via private.ge_ouvrir ; la porte du placement (private.ge_pl_placer) decide ; une
     -- ecriture de groupe_membres, la demande passe a classe_validee, le journal ; cle d'idempotence. Relue par l'agent du lot le 30/11/2026.
     'placer_choix_classe(uuid,text,uuid)',
+    -- GE-CORRECTIFS-FAMILLE (29/11/2026, pilote) : lire une famille ecrit le journal des acces sensibles
+    -- (public.log_sensitive_access), elle est donc VOLATILE (STABLE, PostgREST la rejouait en lecture seule : HTTP 405).
+    -- Garde positive : private.exiger_capacite. Lecture seule des donnees de la famille ; seule ecriture, le journal.
+    'lire_famille(uuid)',
     'ajouter_eleve_groupe(uuid,uuid,text)',
     'ajouter_niveau_programme(uuid,text,text,text,integer,text)',
     'annuler_evaluation(uuid,text)',
@@ -852,6 +856,17 @@ begin
      and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e');
   if v_anon is not null then
     raise exception 'AF-LB: fonctions volatiles executables par anon : %', v_anon;
+  end if;
+
+  -- GE-CORRECTIFS-FAMILLE (29/11/2026) : PostgREST execute une fonction STABLE ou IMMUTABLE en lecture seule ; si elle
+  -- ecrit (journal des acces sensibles, INSERT, UPDATE), l'appel echoue en HTTP 405. Aucune ne doit le faire.
+  select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text)
+    into v_hors_liste
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.prokind = 'f' and p.provolatile in ('s', 'i')
+     and (p.prosrc ~* 'log_sensitive_access' or p.prosrc ~* '\m(insert\s+into|update\s+[a-z_.]+\s+set)\M');
+  if v_hors_liste is not null then
+    raise exception 'AF-LB: fonctions STABLE ou IMMUTABLE qui ecrivent (HTTP 405 sous PostgREST) : %', v_hors_liste;
   end if;
 end $$;
 rollback;

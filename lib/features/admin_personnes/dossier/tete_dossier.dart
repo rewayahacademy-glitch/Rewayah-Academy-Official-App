@@ -14,9 +14,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/admin/fiche_eleve_direction.dart';
 import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../../core/gestion_eleves/modeles_personnes.dart';
+import '../../../core/gestion_eleves/port_noms.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
-import '../../../core/router/routes.dart';
 import '../../../core/router/routes_gestion_eleves.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -24,6 +24,8 @@ import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../admin_eleves/bloc_nom_a_verifier.dart';
+import '../../admin_eleves/noms_a_verifier_ui.dart';
 import '../../foyer/fiche_eleve_page.dart' show SurfaceFiche;
 import 'fournisseurs_dossier.dart';
 import 'libelles_dossier.dart';
@@ -38,6 +40,9 @@ class TeteDossier extends ConsumerWidget {
 
   /// La carte de la tete.
   static const Key cle = ValueKey<String>('dossier-tete');
+
+  /// La ligne « Lien avec le titulaire ».
+  static const Key cleLien = ValueKey<String>('dossier-lien');
 
   /// Le bandeau « phase et placement non disponibles ».
   static const Key cleIndisponible = ValueKey<String>('dossier-indisponible');
@@ -83,6 +88,28 @@ class TeteDossier extends ConsumerWidget {
                 marque: f,
                 eleveId: fiche.id,
                 matricule: fiche.tuteur?.matricule,
+              ),
+            ],
+            if (phraseLien(d.lien) case final String lien) ...<Widget>[
+              Ecart.vSm,
+              Text(
+                lien,
+                key: cleLien,
+                style: AppPalette.of(context).inkStrong.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            ],
+            if (ref.watch(nomsAVerifierParIdProvider).value?[fiche.id]
+                case final LigneNomAVerifier nom) ...<Widget>[
+              Ecart.vLg,
+              BlocNomAVerifier(
+                ligne: nom,
+                surFait: () {
+                  ref
+                    ..invalidate(ficheEleveDirectionProvider(fiche.id))
+                    ..invalidate(dossierEleveProvider(fiche.id));
+                },
               ),
             ],
             Ecart.vLg,
@@ -151,7 +178,7 @@ class _Famille extends ConsumerWidget {
   final MarqueFamille marque;
   final String eleveId;
 
-  /// Le matricule du tuteur : la page « Personnes » ouvre la famille par lui.
+  /// Le matricule du tuteur (affiche ailleurs ; la famille s'ouvre par son identifiant).
   final String? matricule;
 
   @override
@@ -193,19 +220,15 @@ class _Famille extends ConsumerWidget {
                 textes.bodyMedium ?? const TextStyle(),
               ),
             ),
-            if (matricule != null)
-              LienFleche(
-                libelle: k.ouvrir,
-                onPress: () => context.go(
-                  Uri(
-                    path: Routes.adminPersonnes,
-                    queryParameters: <String, String>{
-                      'onglet': 'familles',
-                      'element': matricule!,
-                    },
-                  ).toString(),
-                ),
-              ),
+            // La famille elle-meme, par son identifiant (directeur, 29/11/2026 : « quand je clique sur ouvrir la
+            // famille, ça doit ouvrir la famille, pas la liste des autres familles »). L'ancienne adresse
+            // (/admin/personnes?onglet=familles&element=<matricule>) est redirigee vers la liste par la refonte et
+            // perdait la famille.
+            LienFleche(
+              libelle: k.ouvrir,
+              onPress: () =>
+                  context.push(RoutesGestionEleves.famillePour(marque.id)),
+            ),
           ],
         ),
         if (famille != null) ...<Widget>[
