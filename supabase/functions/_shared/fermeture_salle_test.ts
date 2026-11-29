@@ -111,6 +111,14 @@ Deno.test('une seance incomplete ne se lit pas : sans seance, la salle n\'est ja
   )
 })
 
+Deno.test('une seance d\'evaluation est traitee comme un cours (EV-S1)', () => {
+  const l = lireSeance(
+    { status: 'in_progress', session_type: 'evaluation', ended_at: '2026-11-11T12:00:00Z', deleted_at: null },
+    15,
+  )
+  assertEquals(l?.cours, true)
+})
+
 Deno.test('un entretien, une reunion, un type inconnu ou absent ne sont pas des cours', () => {
   for (const type of ['entretien', 'reunion', 'autre', undefined, null, 3]) {
     assertEquals(

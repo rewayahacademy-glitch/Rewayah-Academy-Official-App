@@ -86,15 +86,18 @@ export const STATUTS_FINAUX = [
 /// lit pas.
 export const DEPASSEMENT_PAR_DEFAUT_MIN = 15
 
-/// Les seances que la regle concerne : les cours d'une classe. Un entretien
+/// Les seances que la regle concerne : les cours d'une classe, et la seance
+/// d'une classe d'evaluation (`evaluation`, EV-S1 : des enfants n'y restent
+/// jamais seuls avec un seul adulte absent). Un entretien
 /// de recrutement ou une reunion (`session_type` `entretien`, `reunion`)
 /// passent par les memes tables et les memes salles, sans aucun role
 /// `teacher` : leur appliquer la regle fermerait un entretien en cours.
-export const TYPES_DE_COURS = ['standard', 'child'] as const
+export const TYPES_DE_COURS = ['standard', 'child', 'evaluation'] as const
 
 /// Ce que la base sait de la seance d'une salle.
 export interface SeanceVue {
-  /// Vrai pour le cours d'une classe (`session_type` `standard` ou `child`).
+  /// Vrai pour le cours d'une classe (`session_type` `standard` ou `child`) ou une
+  /// seance d'evaluation (`evaluation`).
   /// Faux : entretien, reunion, ou type inconnu ; la regle ne s'applique pas.
   cours: boolean
   /// `sessions.status`.

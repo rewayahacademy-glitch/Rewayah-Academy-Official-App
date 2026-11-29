@@ -113,3 +113,36 @@ V1 à V8 du §11 retenus, avec :
 Le plan Boucle 1 n'est pas clos ; la demande du directeur du 28/11 prévaut sur sa règle « aucune nouvelle règle ».
 `REPRISE-PROGRAMME-PEDAGOGIQUE.md` : le directeur autorise le moteur pédagogique ; on reprend les branches existantes
 avant d'écrire du neuf.
+
+## Évaluation (E), arbitrées le 29/11 à 0 h 50 UTC par délégation
+
+Source : `EVALUATION.md` §6 (Fable, 893 lignes). Le pilote retient les recommandations, avec ces précisions.
+
+- **E1 (D1)** : une classe d'évaluation n'est pas une ligne de `groupes`. C'est un objet à part (`classes_evaluation`),
+  qui a ce que le directeur demande pour V3 : sa visio (la même salle), ses outils, ses évaluateurs. Raison
+  prouvée en production : `groupes` imposerait « une seule classe active », déclencherait le premier paiement, et
+  toucherait 10 déclencheurs et 190 lectures. Pour la famille et la direction, l'écran dit « classe d'évaluation ».
+- **E2 (D2)** : un collaborateur confie une évaluation à un enseignant en le désignant sur une classe d'évaluation ;
+  l'enseignant n'évalue que ces élèves-là.
+- **E3 (D3)** : aucune paie ni facture automatique pour une séance d'évaluation en vague 2 ; le nombre de séances
+  menées par personne est lisible. La paie des enseignants n'est pas touchée (alerte `REGLES-NOUVELLES.md`).
+  **À trancher par le directeur** avant tout paiement d'un évaluateur.
+- **E4 (D4)** : un élève suspendu pour impayé ne passe pas d'évaluation (règle de la salle inchangée).
+- **E5 (D5)** : l'étape d'entrée posée par un évaluateur attend une confirmation de la direction (un toucher).
+- **E6 (D6)** : examen par un autre que l'enseignant de la classe, avec deuxième regard, réglages allumés. **Limite
+  dite au directeur** : l'équipe n'a aucun collaborateur le 29/11 ; aucun examen ne peut se tenir tant que personne
+  d'autre n'est désigné, et l'écran le dit. L'entretien d'entrée n'est pas concerné.
+- **E7 (D7)** : les listes `EV-NNNN` (12/10) ne sont pas employées ; leur retrait attend la confirmation du directeur
+  (elles ne gênent rien, aucun écran ne les montre).
+- **E8 (D8)** : les pages Diagnostics et Progression restent en vague 2 (correction manuelle), puis se fondent dans
+  le dossier de l'élève au ménage.
+- **E9 (D9)** : attestation en image seulement en vague 2 ; le PDF demande le paquet `pdf` dans `pubspec.yaml`, que
+  les agents ne touchent pas : à faire sur ordre du directeur.
+- **E10 (D10)** : texte de l'attestation et signataire : **au directeur** ; rien n'est émis avant (réglage éteint).
+- **E11 (D11)** : attestation d'inscription : plus tard, sur demande réelle.
+- **E12 (D12)** : le deuxième regard paraît sous « Administration Rewayah » en vague 2.
+- **E13 (D13)** : l'orientation après les bases attend la validation du programme d'après les bases.
+- **E14 (D14)** : pas d'observation du tuteur en vague 2.
+- **Écart corrigé** : la capacité d'évaluation est `evaluation.organiser` (contrat), pas `eleves.evaluer` (`MOTEURS.md` §7.2).
+- **Ce que cela veut dire pour demain soir** : l'évaluation n'est pas nécessaire pour inscrire ; un élève accepté se
+  place avec son niveau déclaré. Le plus court chemin utile (EV-S0, EV-S1, EV-S2, EV-E1, EV-E2) suit la vague 1.
