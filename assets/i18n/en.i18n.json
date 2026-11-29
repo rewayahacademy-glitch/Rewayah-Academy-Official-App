@@ -18826,7 +18826,7 @@
           "motif": "Why this setting",
           "motifAide": "A short sentence, kept in the log.",
           "enregistrer": "Save the setting",
-          "ok": "Setting saved."
+          "ok": "Alert set."
         }
       },
       "mesDossiers": {
@@ -18929,7 +18929,7 @@
           "motif": "Why these changes",
           "motifAide": "A short sentence, kept in the log.",
           "envoyer": "Save",
-          "ok": "Capabilities saved. They apply from this person's next call."
+          "ok": "This person's capabilities are up to date. They apply from their next action."
         },
         "liberer": {
           "titre": "Free the file",
@@ -19234,7 +19234,7 @@
         "note": "Note (optional)",
         "noteAide": "From 3 to 500 characters, kept with the decision.",
         "envoyer": "Save the decision",
-        "ok": "Decision saved.",
+        "ok": "Decision made.",
         "choixManquant": "Choose a decision."
       }
     },

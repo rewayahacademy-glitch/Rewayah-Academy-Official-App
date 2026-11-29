@@ -18814,7 +18814,7 @@
           "motif": "Pourquoi ce réglage",
           "motifAide": "Une phrase courte, gardée dans le journal.",
           "enregistrer": "Enregistrer le réglage",
-          "ok": "Réglage enregistré."
+          "ok": "Alerte réglée."
         }
       },
       "mesDossiers": {
@@ -18917,7 +18917,7 @@
           "motif": "Pourquoi ces changements",
           "motifAide": "Une phrase courte, gardée dans le journal.",
           "envoyer": "Enregistrer",
-          "ok": "Capacités enregistrées. Elles valent dès le prochain appel de cette personne."
+          "ok": "Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action."
         },
         "liberer": {
           "titre": "Libérer le dossier",
@@ -19222,7 +19222,7 @@
         "note": "Note (facultative)",
         "noteAide": "De 3 à 500 signes, gardée avec la décision.",
         "envoyer": "Enregistrer la décision",
-        "ok": "Décision enregistrée.",
+        "ok": "Décision prise.",
         "choixManquant": "Choisissez une décision."
       }
     },

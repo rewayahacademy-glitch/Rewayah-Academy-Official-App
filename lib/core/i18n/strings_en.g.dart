@@ -25978,7 +25978,7 @@ class _Traductions$ge$antifuite$traiter$en extends Traductions$ge$antifuite$trai
 	@override String get note => 'Note (optional)';
 	@override String get noteAide => 'From 3 to 500 characters, kept with the decision.';
 	@override String get envoyer => 'Save the decision';
-	@override String get ok => 'Decision saved.';
+	@override String get ok => 'Decision made.';
 	@override String get choixManquant => 'Choose a decision.';
 }
 
@@ -29914,7 +29914,7 @@ class _Traductions$ge$equipe$alertes$feuille$en extends Traductions$ge$equipe$al
 	@override String get motif => 'Why this setting';
 	@override String get motifAide => 'A short sentence, kept in the log.';
 	@override String get enregistrer => 'Save the setting';
-	@override String get ok => 'Setting saved.';
+	@override String get ok => 'Alert set.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -30010,7 +30010,7 @@ class _Traductions$ge$equipe$collaborateur$feuille$en extends Traductions$ge$equ
 	@override String get motif => 'Why these changes';
 	@override String get motifAide => 'A short sentence, kept in the log.';
 	@override String get envoyer => 'Save';
-	@override String get ok => 'Capabilities saved. They apply from this person\'s next call.';
+	@override String get ok => 'This person\'s capabilities are up to date. They apply from their next action.';
 }
 
 // Path: ge.equipe.collaborateur.liberer
@@ -46936,7 +46936,7 @@ extension on TraductionsEn {
 			'ge.equipe.alertes.feuille.motif' => 'Why this setting',
 			'ge.equipe.alertes.feuille.motifAide' => 'A short sentence, kept in the log.',
 			'ge.equipe.alertes.feuille.enregistrer' => 'Save the setting',
-			'ge.equipe.alertes.feuille.ok' => 'Setting saved.',
+			'ge.equipe.alertes.feuille.ok' => 'Alert set.',
 			'ge.equipe.mesDossiers.titre' => 'My files',
 			'ge.equipe.mesDossiers.phrase' => 'The families you are in charge of.',
 			'ge.equipe.mesDossiers.aucun' => 'You have no file for now.',
@@ -47015,7 +47015,7 @@ extension on TraductionsEn {
 			'ge.equipe.collaborateur.feuille.motif' => 'Why these changes',
 			'ge.equipe.collaborateur.feuille.motifAide' => 'A short sentence, kept in the log.',
 			'ge.equipe.collaborateur.feuille.envoyer' => 'Save',
-			'ge.equipe.collaborateur.feuille.ok' => 'Capabilities saved. They apply from this person\'s next call.',
+			'ge.equipe.collaborateur.feuille.ok' => 'This person\'s capabilities are up to date. They apply from their next action.',
 			'ge.equipe.collaborateur.liberer.titre' => 'Free the file',
 			'ge.equipe.collaborateur.liberer.consequence' => ({required Object nom}) => 'The file of ${nom} will have no one in charge: alerts will go to everyone who has the capability.',
 			'ge.equipe.collaborateur.liberer.motif' => 'Why',
@@ -47189,7 +47189,7 @@ extension on TraductionsEn {
 			'ge.antifuite.traiter.note' => 'Note (optional)',
 			'ge.antifuite.traiter.noteAide' => 'From 3 to 500 characters, kept with the decision.',
 			'ge.antifuite.traiter.envoyer' => 'Save the decision',
-			'ge.antifuite.traiter.ok' => 'Decision saved.',
+			'ge.antifuite.traiter.ok' => 'Decision made.',
 			'ge.antifuite.traiter.choixManquant' => 'Choose a decision.',
 			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			_ => null,

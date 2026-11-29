@@ -52451,8 +52451,8 @@ class Traductions$ge$antifuite$traiter$fr {
 	/// fr: 'Enregistrer la décision'
 	String get envoyer => 'Enregistrer la décision';
 
-	/// fr: 'Décision enregistrée.'
-	String get ok => 'Décision enregistrée.';
+	/// fr: 'Décision prise.'
+	String get ok => 'Décision prise.';
 
 	/// fr: 'Choisissez une décision.'
 	String get choixManquant => 'Choisissez une décision.';
@@ -59697,8 +59697,8 @@ class Traductions$ge$equipe$alertes$feuille$fr {
 	/// fr: 'Enregistrer le réglage'
 	String get enregistrer => 'Enregistrer le réglage';
 
-	/// fr: 'Réglage enregistré.'
-	String get ok => 'Réglage enregistré.';
+	/// fr: 'Alerte réglée.'
+	String get ok => 'Alerte réglée.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -59877,8 +59877,8 @@ class Traductions$ge$equipe$collaborateur$feuille$fr {
 	/// fr: 'Enregistrer'
 	String get envoyer => 'Enregistrer';
 
-	/// fr: 'Capacités enregistrées. Elles valent dès le prochain appel de cette personne.'
-	String get ok => 'Capacités enregistrées. Elles valent dès le prochain appel de cette personne.';
+	/// fr: 'Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action.'
+	String get ok => 'Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action.';
 }
 
 // Path: ge.equipe.collaborateur.liberer
@@ -77600,7 +77600,7 @@ extension on Traductions {
 			'ge.equipe.alertes.feuille.motif' => 'Pourquoi ce réglage',
 			'ge.equipe.alertes.feuille.motifAide' => 'Une phrase courte, gardée dans le journal.',
 			'ge.equipe.alertes.feuille.enregistrer' => 'Enregistrer le réglage',
-			'ge.equipe.alertes.feuille.ok' => 'Réglage enregistré.',
+			'ge.equipe.alertes.feuille.ok' => 'Alerte réglée.',
 			'ge.equipe.mesDossiers.titre' => 'Mes dossiers',
 			'ge.equipe.mesDossiers.phrase' => 'Les familles dont vous êtes responsable.',
 			'ge.equipe.mesDossiers.aucun' => 'Vous n\'avez aucun dossier pour l\'instant.',
@@ -77679,7 +77679,7 @@ extension on Traductions {
 			'ge.equipe.collaborateur.feuille.motif' => 'Pourquoi ces changements',
 			'ge.equipe.collaborateur.feuille.motifAide' => 'Une phrase courte, gardée dans le journal.',
 			'ge.equipe.collaborateur.feuille.envoyer' => 'Enregistrer',
-			'ge.equipe.collaborateur.feuille.ok' => 'Capacités enregistrées. Elles valent dès le prochain appel de cette personne.',
+			'ge.equipe.collaborateur.feuille.ok' => 'Les capacités de cette personne sont à jour. Elles valent dès sa prochaine action.',
 			'ge.equipe.collaborateur.liberer.titre' => 'Libérer le dossier',
 			'ge.equipe.collaborateur.liberer.consequence' => ({required Object nom}) => 'Famille : ${nom}. Le dossier n\'aura plus de responsable : les alertes iront à toutes les personnes qui ont la capacité.',
 			'ge.equipe.collaborateur.liberer.motif' => 'Pourquoi',
@@ -77853,7 +77853,7 @@ extension on Traductions {
 			'ge.antifuite.traiter.note' => 'Note (facultative)',
 			'ge.antifuite.traiter.noteAide' => 'De 3 à 500 signes, gardée avec la décision.',
 			'ge.antifuite.traiter.envoyer' => 'Enregistrer la décision',
-			'ge.antifuite.traiter.ok' => 'Décision enregistrée.',
+			'ge.antifuite.traiter.ok' => 'Décision prise.',
 			'ge.antifuite.traiter.choixManquant' => 'Choisissez une décision.',
 			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			_ => null,

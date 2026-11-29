@@ -26974,7 +26974,7 @@ class _Traductions$ge$antifuite$traiter$ar extends Traductions$ge$antifuite$trai
 	@override String get note => 'ملاحظة (اختيارية)';
 	@override String get noteAide => 'من 3 إلى 500 حرف، تُحفظ مع القرار.';
 	@override String get envoyer => 'حفظ القرار';
-	@override String get ok => 'حُفظ القرار.';
+	@override String get ok => 'اتُّخذ القرار.';
 	@override String get choixManquant => 'اختر قرارًا.';
 }
 
@@ -30954,7 +30954,7 @@ class _Traductions$ge$equipe$alertes$feuille$ar extends Traductions$ge$equipe$al
 	@override String get motif => 'سبب هذا الضبط';
 	@override String get motifAide => 'جملة قصيرة تُحفظ في السجل.';
 	@override String get enregistrer => 'حفظ الضبط';
-	@override String get ok => 'حُفظ الضبط.';
+	@override String get ok => 'ضُبط التنبيه.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -31050,7 +31050,7 @@ class _Traductions$ge$equipe$collaborateur$feuille$ar extends Traductions$ge$equ
 	@override String get motif => 'سبب هذه التغييرات';
 	@override String get motifAide => 'جملة قصيرة تُحفظ في السجل.';
 	@override String get envoyer => 'حفظ';
-	@override String get ok => 'حُفظت الصلاحيات. تسري عند الاستدعاء التالي لهذا الشخص.';
+	@override String get ok => 'صلاحيات هذا الشخص محدّثة. تسري عند إجرائه التالي.';
 }
 
 // Path: ge.equipe.collaborateur.liberer
@@ -47988,7 +47988,7 @@ extension on TraductionsAr {
 			'ge.equipe.alertes.feuille.motif' => 'سبب هذا الضبط',
 			'ge.equipe.alertes.feuille.motifAide' => 'جملة قصيرة تُحفظ في السجل.',
 			'ge.equipe.alertes.feuille.enregistrer' => 'حفظ الضبط',
-			'ge.equipe.alertes.feuille.ok' => 'حُفظ الضبط.',
+			'ge.equipe.alertes.feuille.ok' => 'ضُبط التنبيه.',
 			'ge.equipe.mesDossiers.titre' => 'ملفاتي',
 			'ge.equipe.mesDossiers.phrase' => 'الأسر التي أنت مسؤول عنها.',
 			'ge.equipe.mesDossiers.aucun' => 'ليس لديك أي ملف حاليًا.',
@@ -48067,7 +48067,7 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.feuille.motif' => 'سبب هذه التغييرات',
 			'ge.equipe.collaborateur.feuille.motifAide' => 'جملة قصيرة تُحفظ في السجل.',
 			'ge.equipe.collaborateur.feuille.envoyer' => 'حفظ',
-			'ge.equipe.collaborateur.feuille.ok' => 'حُفظت الصلاحيات. تسري عند الاستدعاء التالي لهذا الشخص.',
+			'ge.equipe.collaborateur.feuille.ok' => 'صلاحيات هذا الشخص محدّثة. تسري عند إجرائه التالي.',
 			'ge.equipe.collaborateur.liberer.titre' => 'تحرير الملف',
 			'ge.equipe.collaborateur.liberer.consequence' => ({required Object nom}) => 'لن يكون لملف ⁨${nom}⁩ مسؤول: ستذهب التنبيهات إلى كل من يملك الصلاحية.',
 			'ge.equipe.collaborateur.liberer.motif' => 'السبب',
@@ -48241,7 +48241,7 @@ extension on TraductionsAr {
 			'ge.antifuite.traiter.note' => 'ملاحظة (اختيارية)',
 			'ge.antifuite.traiter.noteAide' => 'من 3 إلى 500 حرف، تُحفظ مع القرار.',
 			'ge.antifuite.traiter.envoyer' => 'حفظ القرار',
-			'ge.antifuite.traiter.ok' => 'حُفظ القرار.',
+			'ge.antifuite.traiter.ok' => 'اتُّخذ القرار.',
 			'ge.antifuite.traiter.choixManquant' => 'اختر قرارًا.',
 			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			_ => null,
