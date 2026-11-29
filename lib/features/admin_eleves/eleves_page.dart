@@ -30,6 +30,7 @@ import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
@@ -43,6 +44,8 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pile_cartes.dart';
+import '../../core/widgets/pressable.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/setting_row.dart';
@@ -201,7 +204,6 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   /// La vue « Noms a verifier » (V1-BRANCHER-NOMS) : exactement les lignes de
   /// `noms_a_verifier` pour les eleves, a la place de la liste.
   bool _nomsVue = false;
-  final Set<String> _repliees = <String>{};
   late final TextEditingController _saisie = TextEditingController(
     text: widget.rechercheInitiale,
   );
@@ -661,12 +663,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     if (_parFamille) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          commandes,
-          ..._groupes(lignes, noms),
-          Ecart.vMd,
-          pied,
-        ],
+        children: <Widget>[commandes, _groupes(lignes, noms), Ecart.vMd, pied],
       );
     }
     return DataCollection<LigneEleve>(
@@ -822,9 +819,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   ];
 
   /// Le regroupement « par famille » : une carte par famille, ses eleves en
-  /// dessous, repliable. Le serveur trie par titulaire (`tri=famille`) : les
-  /// membres d'une famille se suivent.
-  List<Widget> _groupes(
+  /// dessous. Le serveur trie par titulaire (`tri=famille`) : les membres
+  /// d'une famille se suivent.
+  Widget _groupes(
     List<LigneEleve> lignes,
     Map<String, LigneNomAVerifier> noms,
   ) {
@@ -837,57 +834,103 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         groupes.add((e.famille, <LigneEleve>[e]));
       }
     }
-    return <Widget>[
-      for (final (MarqueFamille?, List<LigneEleve>) g in groupes) ...<Widget>[
-        _CarteFamille(
-          key: ElevesPage.cleGroupe(g.$1?.id ?? 'sans'),
-          marque: g.$1,
-          eleves: g.$2,
-          noms: noms,
-          repliee: _repliees.contains(g.$1?.id ?? 'sans'),
-          onBasculer: () => setState(() {
-            final String id = g.$1?.id ?? 'sans';
-            if (!_repliees.remove(id)) _repliees.add(id);
-          }),
-          onOuvrir: _ouvrir,
-          onOuvrirFamille: _ouvrirFamille,
-        ),
-        Ecart.vLg,
+    return _GrilleFamilles(
+      cartes: <Widget>[
+        for (final (MarqueFamille?, List<LigneEleve>) g in groupes)
+          _CarteFamille(
+            key: ElevesPage.cleGroupe(g.$1?.id ?? 'sans'),
+            marque: g.$1,
+            eleves: g.$2,
+            noms: noms,
+            onOuvrir: _ouvrir,
+            onOuvrirFamille: _ouvrirFamille,
+          ),
       ],
-    ];
+    );
   }
 }
 
-/// La phase et les signaux d'une ligne : la phase d'abord, deux signaux au
-/// plus, puis « +n ».
+/// Les cartes de famille en grille a hauteur libre : une colonne au
+/// telephone, deux vers 1280, trois quand la place le permet. La page defile,
+/// la grille n'a aucune hauteur fixe.
+class _GrilleFamilles extends StatelessWidget {
+  const _GrilleFamilles({required this.cartes});
+
+  final List<Widget> cartes;
+
+  /// La largeur minimale d'une carte pour qu'un nom et son etat tiennent.
+  static const double _largeurCarte = 420;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints c) {
+      final int colonnes = c.maxWidth.isFinite
+          ? ((c.maxWidth + AppSpacing.lg) / (_largeurCarte + AppSpacing.lg))
+                .floor()
+                .clamp(1, 3)
+          : 1;
+      final List<Widget> rangees = <Widget>[];
+      for (int i = 0; i < cartes.length; i += colonnes) {
+        rangees.add(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.lg,
+            children: <Widget>[
+              for (int j = i; j < i + colonnes; j++)
+                Expanded(
+                  child: j < cartes.length
+                      ? cartes[j]
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
+        );
+      }
+      return PileCartes(children: rangees);
+    },
+  );
+}
+
+/// La phase d'une ligne, puis ses signaux : deux signaux au plus, puis « +n ».
+///
+/// Une seule regle pour les deux vues. Dans le tableau, la classe a sa
+/// colonne : la phase est toujours dite. Dans la carte d'une famille
+/// ([avecClasse]), la classe est dite quand l'eleve en a une, et elle porte
+/// la phase « En classe » ; sinon la phase est dite, une seule fois. Un
+/// signal qui reprend le mot de la phase n'est pas redit.
 class _EtatLigne extends StatelessWidget {
-  const _EtatLigne({required this.eleve, this.nom});
+  const _EtatLigne({required this.eleve, this.nom, this.avecClasse = false});
 
   final LigneEleve eleve;
 
   /// Ce que `noms_a_verifier` dit de l'eleve, quand son nom est a verifier.
   final LigneNomAVerifier? nom;
 
+  /// Vrai : la classe est dite dans la ligne (la carte d'une famille).
+  final bool avecClasse;
+
   @override
   Widget build(BuildContext context) {
-    final List<SignalEleve> signaux = eleve.signaux;
+    final String? classe = avecClasse ? eleve.classe?.libelle : null;
+    final String phase = libellePhase(eleve.phase);
+    final bool direPhase = classe == null || eleve.phase != PhaseEleve.enClasse;
+    final List<SignalEleve> signaux = eleve.signaux
+        .where((SignalEleve s) => libelleSignal(s) != phase)
+        .toList();
+    final int places = nom == null ? 1 : 0;
     return Wrap(
       spacing: AppSpacing.sm,
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        StatusPill(
-          libelle: libellePhase(eleve.phase),
-          ton: tonPhase(eleve.phase),
-        ),
+        if (classe != null) StatusPill(libelle: classe, ton: TonEtat.neutre),
+        if (direPhase) StatusPill(libelle: phase, ton: tonPhase(eleve.phase)),
         if (nom case final LigneNomAVerifier n) PastilleNomAVerifier(ligne: n),
-        for (final SignalEleve s in signaux.take(nom == null ? 1 : 0))
+        for (final SignalEleve s in signaux.take(places))
           StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
-        if (signaux.length > (nom == null ? 1 : 0))
+        if (signaux.length > places)
           Text(
-            t.ge.eleves.plusSignaux(
-              n: '${signaux.length - (nom == null ? 1 : 0)}',
-            ),
+            t.ge.eleves.plusSignaux(n: '${signaux.length - places}'),
             style: Theme.of(context).textTheme.labelMedium,
           ),
       ],
@@ -895,15 +938,15 @@ class _EtatLigne extends StatelessWidget {
   }
 }
 
-/// Une famille et ses eleves : l'en-tete se plie et se deplie, la marque ouvre
-/// la page Famille, chaque ligne ouvre le dossier.
+/// Une famille et ses eleves, en une carte : l'en-tete donne le nom et le
+/// nombre d'eleves de la page, et c'est le seul lien vers la page Famille ;
+/// chaque ligne d'eleve ouvre son dossier. Une famille absente (`marque`
+/// nulle) a une carte « Sans famille » dont l'en-tete n'ouvre rien.
 class _CarteFamille extends StatelessWidget {
   const _CarteFamille({
     required this.marque,
     required this.eleves,
     required this.noms,
-    required this.repliee,
-    required this.onBasculer,
     required this.onOuvrir,
     required this.onOuvrirFamille,
     super.key,
@@ -912,52 +955,89 @@ class _CarteFamille extends StatelessWidget {
   final MarqueFamille? marque;
   final List<LigneEleve> eleves;
   final Map<String, LigneNomAVerifier> noms;
-  final bool repliee;
-  final VoidCallback onBasculer;
   final void Function(LigneEleve) onOuvrir;
   final void Function(MarqueFamille) onOuvrirFamille;
 
   @override
   Widget build(BuildContext context) {
     final MarqueFamille? m = marque;
-    final String nom = m?.nom ?? t.ge.eleves.sansFamille;
     return CarteLignes(
       lignes: <Widget>[
-        SettingRow(
-          title: m == null
-              ? nom
-              : t.ge.eleves.marque(nom: nom, n: '${m.membres}'),
-          description: t.ge.eleves.groupeNombre(n: '${eleves.length}'),
-          libelleSemantique: repliee
-              ? t.ge.eleves.deplier(nom: nom)
-              : t.ge.eleves.replier(nom: nom),
-          onPress: onBasculer,
-        ),
-        if (!repliee) ...<Widget>[
-          if (m != null)
-            SettingRow(
-              title: t.ge.eleves.ouvrirFamille(nom: nom),
-              lien: true,
-              onPress: () => onOuvrirFamille(m),
-            ),
-          for (final LigneEleve e in eleves)
-            SettingRow(
-              key: ElevesPage.cleLigne(e.id),
-              title: nomComplet(e.prenom, e.nom),
-              description: <String>[
-                e.classe?.libelle ?? t.ge.eleves.sansClasse,
-                libellePhase(e.phase),
-                ...e.signaux.map(libelleSignal),
-                if (noms.containsKey(e.id)) t.nomsDoubles.verif.pastille,
-              ].join(' · '),
-              libelleSemantique: t.ge.eleves.ouvrir(
-                nom: nomComplet(e.prenom, e.nom),
-              ),
-              lien: true,
-              onPress: () => onOuvrir(e),
-            ),
-        ],
+        if (m == null)
+          SettingRow(
+            title: t.ge.eleves.sansFamille,
+            description: t.ge.eleves.groupeNombre(n: eleves.length),
+          )
+        else
+          SettingRow(
+            title: t.ge.eleves.familleNom(nom: m.nom),
+            description: t.ge.eleves.groupeNombre(n: eleves.length),
+            libelleSemantique: t.ge.eleves.ouvrirFamille(nom: m.nom),
+            lien: true,
+            onPress: () => onOuvrirFamille(m),
+          ),
+        for (final LigneEleve e in eleves)
+          _LigneEleveCarte(
+            key: ElevesPage.cleLigne(e.id),
+            eleve: e,
+            nom: noms[e.id],
+            onOuvrir: () => onOuvrir(e),
+          ),
       ],
+    );
+  }
+}
+
+/// La ligne d'un eleve dans la carte d'une famille : avatar a initiales, nom,
+/// une ligne d'etat. Toucher la ligne ouvre le dossier.
+class _LigneEleveCarte extends StatelessWidget {
+  const _LigneEleveCarte({
+    required this.eleve,
+    required this.onOuvrir,
+    this.nom,
+    super.key,
+  });
+
+  final LigneEleve eleve;
+  final LigneNomAVerifier? nom;
+  final VoidCallback onOuvrir;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final String complet = nomComplet(eleve.prenom, eleve.nom);
+    return Pressable.selon(
+      onPress: onOuvrir,
+      libelleSemantique: t.ge.eleves.ouvrir(nom: complet),
+      lien: true,
+      respecterCibleTactile: false,
+      arrondiFocus: AppRadius.arrondiSm,
+      constructeur: (BuildContext context, EtatPression etat) => ColoredBox(
+        color: etat.survole || etat.presse
+            ? Color.alphaBlend(
+                palette.calqueInteraction(presse: etat.presse),
+                palette.surfaceRaised.background,
+              )
+            : palette.surfaceRaised.background,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: AvatarNom.enLigne(
+            prenom: eleve.prenom,
+            nom: complet,
+            avatar: PhotoEleve(
+              prenom: eleve.prenom,
+              cleAvatar: null,
+              personneId: eleve.id,
+              diametre: AppAvatar.petit,
+            ),
+            diametre: AppAvatar.petit,
+            roleWidget: _EtatLigne(eleve: eleve, nom: nom, avecClasse: true),
+          ),
+        ),
+      ),
     );
   }
 }

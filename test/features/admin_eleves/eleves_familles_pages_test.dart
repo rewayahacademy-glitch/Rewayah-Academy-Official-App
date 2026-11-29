@@ -454,22 +454,230 @@ void main() {
       expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
     });
 
-    testWidgets('par famille : une carte par famille, repliable', (
-      tester,
-    ) async {
-      await _monterEleves(tester, largeur: 1440, hauteur: 2000);
-      await tester.tap(find.byKey(ElevesPage.cleParFamille));
-      await laisser(tester);
-      expect(find.byKey(ElevesPage.cleGroupe('f0')), findsOneWidget);
-      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(ElevesPage.cleGroupe('f0')),
-          matching: find.text(e.groupeNombre(n: '3')),
-        ),
+    group('par famille : une carte par famille', () {
+      /// Les quatorze eleves, plus une famille d'un seul eleve (f9) et un
+      /// eleve sans famille.
+      List<LigneEleve> avecCasLimites() {
+        final LigneEleve modele = _eleves().first;
+        return <LigneEleve>[
+          ..._eleves(),
+          LigneEleve(
+            id: 'e20',
+            matricule: modele.matricule,
+            prenom: 'Samir',
+            nom: 'Seul',
+            genre: 'male',
+            mineur: true,
+            photo: true,
+            phase: PhaseEleve.enClasse,
+            signaux: const <SignalEleve>[],
+            classe: _eleves()[1].classe,
+            famille: const MarqueFamille(
+              id: 'f9',
+              nom: 'Seul',
+              membres: 1,
+              couleur: 2,
+            ),
+            entreLe: DateTime(2026, 9, 20),
+          ),
+          LigneEleve(
+            id: 'e21',
+            matricule: modele.matricule,
+            prenom: 'Orphe',
+            nom: 'Isole',
+            genre: 'male',
+            mineur: false,
+            photo: true,
+            phase: PhaseEleve.accepteSansClasse,
+            signaux: const <SignalEleve>[],
+            classe: null,
+            famille: null,
+            entreLe: DateTime(2026, 9, 21),
+          ),
+        ];
+      }
+
+      Future<void> monterParFamille(
+        WidgetTester tester, {
+        double largeur = 1440,
+        double hauteur = 2400,
+        TextDirection? direction,
+        double echelle = 1,
+      }) async {
+        await _monterEleves(
+          tester,
+          eleves: FauxEleves(eleves: avecCasLimites()),
+          largeur: largeur,
+          hauteur: hauteur,
+          direction: direction,
+          echelle: echelle,
+        );
+        await tester.tap(find.byKey(ElevesPage.cleParFamille));
+        await laisser(tester);
+      }
+
+      testWidgets('une carte par famille, une famille absente a la sienne', (
+        tester,
+      ) async {
+        await monterParFamille(tester);
+        for (final String id in <String>['f0', 'f1', 'f2', 'f3', 'f4', 'f9']) {
+          expect(find.byKey(ElevesPage.cleGroupe(id)), findsOneWidget);
+        }
+        final Finder sans = find.byKey(ElevesPage.cleGroupe('sans'));
+        expect(sans, findsOneWidget);
+        expect(
+          find.descendant(of: sans, matching: find.text(e.sansFamille)),
+          findsOneWidget,
+        );
+        expect(find.byKey(ElevesPage.cleLigne('e21')), findsOneWidget);
+      });
+
+      testWidgets('plus de « Voir la famille » ni de pli, un pluriel juste', (
+        tester,
+      ) async {
+        await monterParFamille(tester);
+        expect(find.textContaining('Voir la famille'), findsNothing);
+        expect(find.textContaining(' · '), findsNothing);
+        final Finder f0 = find.byKey(ElevesPage.cleGroupe('f0'));
+        expect(
+          find.descendant(
+            of: f0,
+            matching: find.text(e.familleNom(nom: 'Diop')),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: f0, matching: find.text('3 élèves')),
+          findsOneWidget,
+        );
+        final Finder f9 = find.byKey(ElevesPage.cleGroupe('f9'));
+        expect(
+          find.descendant(of: f9, matching: find.text('1 élève')),
+          findsOneWidget,
+        );
+        expect(find.text('1 élèves'), findsNothing);
+      });
+
+      testWidgets('l’en-tete ouvre la famille', (tester) async {
+        await monterParFamille(tester);
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(ElevesPage.cleGroupe('f0')),
+            matching: find.text(e.familleNom(nom: 'Diop')),
+          ),
+        );
+        await laisser(tester);
+        expect(find.text('temoin:/admin/familles/:foyerId'), findsOneWidget);
+      });
+
+      testWidgets('une ligne ouvre le dossier de l’eleve', (tester) async {
+        await monterParFamille(tester);
+        await tester.tap(find.byKey(ElevesPage.cleLigne('e1')));
+        await laisser(tester);
+        expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
+      });
+
+      testWidgets('l’en-tete de « Sans famille » n’ouvre rien', (tester) async {
+        await monterParFamille(tester);
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(ElevesPage.cleGroupe('sans')),
+            matching: find.text(e.sansFamille),
+          ),
+        );
+        await laisser(tester);
+        expect(find.textContaining('temoin:'), findsNothing);
+        expect(find.byKey(ElevesPage.cleGroupe('sans')), findsOneWidget);
+      });
+
+      testWidgets('« Sans classe » une seule fois, la classe quand il y en a '
+          'une', (tester) async {
+        await monterParFamille(tester);
+        final Finder ligne0 = find.byKey(ElevesPage.cleLigne('e0'));
+        expect(
+          find.descendant(of: ligne0, matching: find.text(e.sansClasse)),
+          findsOneWidget,
+        );
+        final Finder ligne1 = find.byKey(ElevesPage.cleLigne('e1'));
+        expect(
+          find.descendant(
+            of: ligne1,
+            matching: find.text('Lettres, samedi 10 h'),
+          ),
+          findsOneWidget,
+        );
+        // La classe porte « En classe » : la phase n'est pas redite.
+        expect(
+          find.descendant(of: ligne1, matching: find.text(e.phase.enClasse)),
+          findsNothing,
+        );
+      });
+
+      /// Le nombre de rangees distinctes des sept cartes.
+      int rangees(WidgetTester tester) =>
+          <String>['f0', 'f1', 'f2', 'f3', 'f4', 'f9', 'sans']
+              .map(
+                (String id) =>
+                    tester.getTopLeft(find.byKey(ElevesPage.cleGroupe(id))).dy,
+              )
+              .toSet()
+              .length;
+
+      testWidgets(
+        'grille : trois colonnes a 1440 (sept cartes, trois rangees)',
+        (tester) async {
+          await monterParFamille(tester);
+          expect(rangees(tester), 3);
+        },
       );
-      await laisser(tester);
-      expect(find.byKey(ElevesPage.cleLigne('e0')), findsNothing);
+
+      testWidgets('grille : deux colonnes a 1280 (quatre rangees)', (
+        tester,
+      ) async {
+        await monterParFamille(tester, largeur: 1280);
+        expect(rangees(tester), 4);
+      });
+
+      testWidgets('une colonne a 390, la carte prend la largeur', (
+        tester,
+      ) async {
+        await monterParFamille(tester, largeur: 390, hauteur: 6000);
+        expect(rangees(tester), 7);
+        expect(
+          tester.getSize(find.byKey(ElevesPage.cleGroupe('f0'))).width,
+          greaterThan(300),
+        );
+      });
+
+      for (final double largeur in <double>[390, 1280, 1440]) {
+        testWidgets('aucun debordement a $largeur', (tester) async {
+          await monterParFamille(tester, largeur: largeur, hauteur: 6000);
+          expect(tester.takeException(), isNull);
+        });
+      }
+
+      testWidgets('320 px, texte x2 : aucun debordement', (tester) async {
+        await monterParFamille(tester, largeur: 320, hauteur: 8000, echelle: 2);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('arabe : aucun debordement, de droite a gauche', (
+        tester,
+      ) async {
+        _enArabe();
+        await monterParFamille(
+          tester,
+          direction: TextDirection.rtl,
+          hauteur: 6000,
+        );
+        expect(tester.takeException(), isNull);
+        await monterParFamille(
+          tester,
+          largeur: 1440,
+          direction: TextDirection.rtl,
+        );
+        expect(tester.takeException(), isNull);
+      });
     });
 
     testWidgets('« Supprimer ce compte » : le geste de l\u2019ancienne page '
@@ -1177,12 +1385,18 @@ void main() {
       });
     }
 
-    testWidgets('eleves par famille fr 1440', (tester) async {
-      await _monterEleves(tester, largeur: 1440, hauteur: 900);
-      await tester.tap(find.byKey(ElevesPage.cleParFamille));
-      await laisser(tester);
-      await prendre(tester, 'eleves_par_famille_fr_1440');
-    });
+    for (final (String nom, double l, double h) in <(String, double, double)>[
+      ('fr_1440', 1440, 1000),
+      ('fr_1280', 1280, 1000),
+      ('fr_390', 390, 2600),
+    ]) {
+      testWidgets('eleves par famille $nom', (tester) async {
+        await _monterEleves(tester, largeur: l, hauteur: h);
+        await tester.tap(find.byKey(ElevesPage.cleParFamille));
+        await laisser(tester);
+        await prendre(tester, 'eleves_par_famille_$nom');
+      });
+    }
 
     testWidgets('eleves ar 390', (tester) async {
       _enArabe();

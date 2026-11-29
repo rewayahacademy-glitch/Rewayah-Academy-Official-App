@@ -19717,10 +19717,12 @@
       "ouvrir": "Open the file of {nom}",
       "marque": "Family {nom} · {n}",
       "marqueLue": "Open the family {nom}, {n} members",
-      "replier": "Collapse the family {nom}",
-      "deplier": "Expand the family {nom}",
-      "ouvrirFamille": "See the {nom} family",
-      "groupeNombre": "{n} students",
+      "familleNom": "{nom} family",
+      "ouvrirFamille": "Open the {nom} family",
+      "groupeNombre(plural)": {
+        "one": "{n} student",
+        "other": "{n} students"
+      },
       "position": "{n} students shown out of {total}",
       "suite": "Show more",
       "suiteErreur": "The next students could not be read. Try again in a moment.",
