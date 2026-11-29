@@ -198,3 +198,13 @@ Source : `EVALUATION.md` §6 (Fable, 893 lignes). Le pilote retient les recomman
   vitrines »).** Les familles choisissent elles-mêmes leur classe selon leur créneau ; le moteur de suggestion est le
   même, réutilisé côté famille (sans jamais montrer d'autres enfants ni de données d'autres familles). Étude lancée,
   lot V2-VITRINE ; le placement en un clic par la direction est gardé et perfectionné.
+
+## Vitrine (V12), arbitrée le 29/11 à 3 h 45 UTC
+
+Les recommandations VT-1 à VT-14 de `VITRINE.md` sont retenues : la famille choisit un créneau et demande, la
+direction place d'un clic (placement direct par la famille : réglage éteint) ; une carte est un créneau, jamais une
+classe ni un nombre ; la famille ne voit que ce qui lui convient (contraintes dures cachées, sans motif) ; la page
+existante du parcours des offres est remplacée, pas recouverte ; le rang de la carte choisie est journalisé pour
+mesurer la pertinence. Précision : un candidat pas encore accepté continue de choisir un créneau dans sa demande
+(offres compatibles) ; la vitrine rangée par le moteur s'ouvre à l'élève accepté sans classe. Lots VT-S1, VT-F, VT-D,
+après l'installation des moteurs et du placement.

@@ -568,9 +568,9 @@
     {
       "id": "V2-VITRINE",
       "titre": "Classes vitrines : la famille choisit sa classe par créneau, moteur réutilisé (V12)",
-      "statut": "en_cours",
+      "statut": "a_faire",
       "pr": null,
-      "preuve": null
+      "preuve": "VITRINE.md (e3aaae40fb) : existant (offres, choisir_offre_horaire, regroupement, parcours_offres) jamais servi en production (0 offre publiée) ; cœur private.moteur_classer, portes classes_conseillees (direction) et vitrine_pour_eleve (famille, liste blanche de clés) ; VT-1..14 arbitrés. Lots VT-S1, VT-F, VT-D après installation MOTEURS + PLACEMENT."
     }
   ]
 }
