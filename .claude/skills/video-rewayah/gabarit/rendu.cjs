@@ -127,6 +127,33 @@ for (const p of plans) {
     if (gel > 0.35) alerte(`plan ${p.n} : le directeur reste figé ${gel.toFixed(1)} s (images ${d.de} à ${d.a} s pour un plan de ${(p.fin - d.quand).toFixed(1)} s)`);
   }
 }
+// Présence continue du directeur (29/11/2026 : « toujours en vue, jamais d'apparition brusque ») : dès qu'un plan déclare
+// "directeur_etat" ou "directeur_taille" (ou la racine "directeur_continu": true), le directeur est à l'écran du début à la fin,
+// dans tous les plans, y compris `visuel` et `fin` où il devient un médaillon ; composer_directeur.py assemble la séquence.
+const ETATS_DIR = ['ecoute', 'sourire', 'surprise', 'regarde_praxis', 'hoche', 'reflechit'];
+const TAILLES_DIR = ['grand', 'medaillon', 'medaillon_bas'];
+// Deux formes pour "directeur_etat" : un texte (un état pour tout le plan) ou une liste [{ "quand", "etat" }] (changements dans le plan).
+// La liste est ramenée à : directeur_etat = le premier état (vaut dès le début du plan), directeur_etats = les suivants.
+for (const p of plans) if (Array.isArray(p.directeur_etat)) {
+  const l = p.directeur_etat.map((x) => ({ etat: x.etat, quand: quand(x.quand, p.debut) })).sort((u, v) => u.quand - v.quand);
+  p.directeur_etat = l.length ? l[0].etat : undefined;
+  p.directeur_etats = [...(p.directeur_etats || []).map((x) => ({ etat: x.etat, quand: x.quand })), ...l.slice(1)].sort((u, v) => u.quand - v.quand);
+  p.directeur_etats = p.directeur_etats.map((x) => ({ etat: x.etat, quand: x.quand, _abs: true }));
+}
+const continu = sc.directeur_continu === true || plans.some((p) => p.directeur_etat !== undefined || p.directeur_taille !== undefined || p.directeur_etats !== undefined);
+const TAILLE_DEFAUT = { duo: 'grand', fin: 'medaillon_bas' };
+if (continu) {
+  for (const p of plans) {
+    if (p.directeur === false) alerte(`plan ${p.n} : "directeur": false en présence continue : il reste toujours en vue (taille "medaillon" au besoin)`);
+    if (p.directeur && typeof p.directeur === 'object') alerte(`plan ${p.n} : fenêtre "directeur" {de, a} ignorée en présence continue : utiliser "directeur_etat" (ou une vraie prise ajoutée à la bibliothèque)`);
+    delete p.directeur;
+    p.directeur_etat = p.directeur_etat ?? 'ecoute';
+    p.directeur_taille = p.directeur_taille ?? TAILLE_DEFAUT[p.decor] ?? 'medaillon';
+    if (!ETATS_DIR.includes(p.directeur_etat)) alerte(`plan ${p.n} : directeur_etat « ${p.directeur_etat} » inconnu (${ETATS_DIR.join(', ')})`);
+    if (!TAILLES_DIR.includes(p.directeur_taille)) alerte(`plan ${p.n} : directeur_taille « ${p.directeur_taille} » inconnue (${TAILLES_DIR.join(', ')})`);
+    if (p.directeur_etats) p.directeur_etats = p.directeur_etats.map((x) => { if (!ETATS_DIR.includes(x.etat)) alerte(`plan ${p.n} : état « ${x.etat} » inconnu`); return { etat: x.etat, quand: x._abs ? x.quand : quand(x.quand, p.debut) }; });
+  }
+}
 // Règle du directeur (29/11/2026) : aucune vidéo sans générique des sources ; chaque fait, verset ou hadith cité y figure.
 if (!(sc.sources || []).length) alerte('aucune source dans "sources" : aucune vidéo sans générique des sources (chaque fait, verset ou hadith cité y figure)');
 for (const [i, x] of (sc.sources || []).entries()) if (!x.type || !x.titre) alerte(`source ${i + 1} : "type" et "titre" sont obligatoires`);
@@ -351,7 +378,7 @@ for (let i = 0; i < NB; i++) {
 const paroles = Object.values(rep).filter((r) => r.debut !== undefined).flatMap((r) => r.parle.map(([a, b]) => [+(r.debut + a).toFixed(3), +(r.debut + b).toFixed(3)]));
 
 // ───────── 5. Le montage remis à la page, et la chronologie lisible ─────────
-const montage = { fps: FPS, total, nb: NB, serie: sc.serie, titre: sc.titre, numero: sc.numero, mention_ia: sc.mention_ia, marque: sc.marque, plans, sousTitres, sousTitresAr, bouche, paroles, nbDir, sources: sc.sources || [] };
+const montage = { fps: FPS, total, nb: NB, serie: sc.serie, titre: sc.titre, numero: sc.numero, mention_ia: sc.mention_ia, marque: sc.marque, plans, sousTitres, sousTitresAr, bouche, paroles, nbDir, continu, sources: sc.sources || [] };
 fs.writeFileSync(path.join(sortie, 'montage.json'), JSON.stringify(montage));
 const mots = fs.existsSync(path.join(projet, 'voix', 'mots.json')) ? JSON.parse(fs.readFileSync(path.join(projet, 'voix', 'mots.json'), 'utf8')) : {};
 let chrono = `Chronologie de « ${sc.titre} » (série ${sc.serie}) : ${total.toFixed(2)} s, ${NB} images\n\n`;
@@ -362,7 +389,8 @@ for (const p of plans) {
     chrono += `  réplique ${id} : ${r.debut.toFixed(2)} à ${(r.debut + r.finVoix).toFixed(2)} s   « ${r.texte} »\n`;
     if (mots[id]) chrono += '    ' + mots[id].mots.map((w) => `${w.mot} ${id}+${w.debut}`).join(' | ') + '\n';
   }
-  if (p.directeur) chrono += `  directeur : images de ${p.directeur.de} à ${p.directeur.a} s de la prise\n`;
+  if (continu) chrono += `  directeur : ${p.directeur_etat}, ${p.directeur_taille}${p.directeur_etats ? ' ; puis ' + p.directeur_etats.map((x) => x.etat + ' à ' + x.quand.toFixed(2) + ' s').join(', ') : ''}\n`;
+  else if (p.directeur) chrono += `  directeur : images de ${p.directeur.de} à ${p.directeur.a} s de la prise\n`;
 }
 if (arg('sans-video', false)) chrono += mesuresSon; // le niveau des effets se règle sans rendre la vidéo
 chrono += `\nAlertes :\n${alertes.length ? alertes.map((a) => ' - ' + a).join('\n') : ' aucune'}\n`;
@@ -464,6 +492,17 @@ function performance(cibles) {
 }
 
 (async () => {
+  if (continu) { // la séquence continue du directeur : une image par image de la vidéo, avant tout rendu
+    const bib = path.resolve(arg('bibliotheque', process.env.BIBLIOTHEQUE_DIRECTEUR || '/tmp/bibliotheque_directeur'));
+    if (!fs.existsSync(path.join(bib, 'index.json'))) throw new Error(`bibliothèque du directeur absente (${bib}/index.json) : python3 -I $G/bibliotheque_directeur.py construire --prises <dossiers> --sortie ${bib}`);
+    const ap = arg('apercu', null);
+    const imgs = ap ? ['--images', String(ap).split(',').map((t) => Math.round(Number(t) * FPS)).join(',')] : [];
+    console.log('Directeur : assemblage de la séquence continue…');
+    const r = spawnSync('python3', ['-I', path.join(__dirname, 'composer_directeur.py'), projet, bib, ...imgs, '--graine', sc.titre || ''], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
+    process.stdout.write(r.stdout.toString().slice(-4000));
+    if (r.status !== 0) { console.error(r.stderr.toString().slice(-3000)); throw new Error('l\'assemblage du directeur a échoué'); }
+    fs.appendFileSync(path.join(sortie, 'chronologie.txt'), '\nDirecteur (journal des raccords) :\n' + r.stdout.toString().split('\n').filter((l) => l.startsWith('image ')).map((l) => '  ' + l).join('\n') + '\n');
+  }
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
   const port = serveur.address().port;
   const { chromium } = require('playwright');

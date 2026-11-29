@@ -1,0 +1,34 @@
+{
+  "_doc": "Champs facultatifs : role (entree = la tête TOURNE de face vers le côté, jouée à l'endroit pour y entrer et à l'envers pour en sortir ; tenue = la tête reste tournée), tourne (la fin du segment est tête tournée : on n'en sort jamais par un fondu direct vers de face). Segments retenus dans les prises du directeur (relevé du 29/11/2026, regardés un par un sur des bandes à 5 i/s). 'prise' est le nom du fichier sans extension (cherché dans les dossiers donnés à --prises). 'de' et 'a' en secondes de la prise. 'etats' : les états qu'il peut jouer ; 'regard' : de quel côté de L'IMAGE DE LA PRISE il regarde ('droite', 'gauche', 'camera') ; 'qualite' : bon | moyen ; 'note' : ce qu'on y voit. Le miroir est décidé au montage : regarde_praxis regarde toujours à gauche de l'écran (Praxis est à gauche).",
+  "prises": {
+    "pilote": "directeur",
+    "A": "VID_20261129_234730",
+    "B": "VID_20261129_235155",
+    "C": "VID_20261129_235357",
+    "D": "VID_20261129_235539"
+  },
+  "segments": [
+    {"id": "E01", "prise": "C", "de": 24.4, "a": 28.5, "etats": ["ecoute"], "regard": "camera", "qualite": "bon", "note": "neutre attentif, clignements, le plus long et le plus net"},
+    {"id": "E02", "prise": "D", "de": 47.0, "a": 50.5, "etats": ["ecoute"], "regard": "camera", "qualite": "bon", "note": "neutre attentif, très stable"},
+    {"id": "E03", "prise": "D", "de": 53.9, "a": 56.8, "etats": ["ecoute"], "regard": "camera", "qualite": "bon", "note": "neutre, regard un peu grave"},
+    {"id": "E04", "prise": "B", "de": 0.2, "a": 2.9, "etats": ["ecoute"], "regard": "camera", "qualite": "bon", "note": "neutre, début de prise"},
+    {"id": "E05", "prise": "D", "de": 0.3, "a": 3.6, "etats": ["ecoute"], "regard": "camera", "qualite": "bon", "note": "neutre, tête haute (précède la surprise U01)"},
+    {"id": "E06", "prise": "C", "de": 87.7, "a": 90.8, "etats": ["ecoute"], "regard": "camera", "qualite": "bon", "note": "neutre"},
+    {"id": "E07", "prise": "C", "de": 17.9, "a": 19.5, "etats": ["ecoute"], "regard": "camera", "qualite": "moyen", "note": "court, paupières un peu lourdes"},
+    {"id": "E08", "prise": "B", "de": 121.0, "a": 123.8, "etats": ["ecoute"], "regard": "camera", "qualite": "bon", "note": "neutre après le regard en l'air de R01, tête un peu penchée"},
+    {"id": "E09", "prise": "A", "de": 43.9, "a": 46.4, "etats": ["ecoute"], "regard": "camera", "qualite": "moyen", "note": "regard légèrement baissé"},
+    {"id": "E10", "prise": "A", "de": 68.3, "a": 70.3, "etats": ["ecoute"], "regard": "camera", "qualite": "moyen", "note": "regard légèrement baissé"},
+    {"id": "E11", "prise": "B", "de": 72.4, "a": 74.7, "etats": ["ecoute"], "regard": "camera", "qualite": "moyen", "note": "la tête se relève, léger sourire en fin"},
+    {"id": "S01", "prise": "B", "de": 2.9, "a": 5.0, "etats": ["sourire"], "regard": "camera", "qualite": "bon", "note": "neutre puis sourire doux, yeux sur la caméra"},
+    {"id": "S02", "prise": "C", "de": 36.3, "a": 38.0, "etats": ["sourire"], "regard": "camera", "qualite": "moyen", "note": "sourire discret, regard un peu bas"},
+    {"id": "S03", "prise": "A", "de": 59.9, "a": 62.3, "etats": ["sourire"], "regard": "camera", "qualite": "moyen", "note": "sourire, regard un peu bas"},
+    {"id": "U01", "prise": "D", "de": 3.5, "a": 6.2, "etats": ["surprise"], "regard": "camera", "qualite": "bon", "note": "neutre puis yeux et sourcils grands ouverts, tenus"},
+    {"id": "U02", "prise": "pilote", "de": 0.3, "a": 2.2, "etats": ["surprise"], "regard": "camera", "qualite": "moyen", "note": "yeux grands ouverts tenus ; éclairage différent (plus sombre, bleuté), corrigé par un gain"},
+    {"id": "P01", "prise": "D", "de": 9.2, "a": 13.9, "etats": ["regarde_praxis"], "role": "tenue", "tourne": true, "regard": "droite", "qualite": "bon", "note": "tête tournée, regard de côté, clignements : le meilleur regard ; miroir pour regarder à gauche"},
+    {"id": "P02", "prise": "pilote", "de": 2.0, "a": 3.2, "etats": ["regarde_praxis"], "role": "entree", "tourne": true, "regard": "gauche", "qualite": "moyen", "note": "il tourne la tête vers la gauche de l'image ; éclairage différent"},
+    {"id": "P03", "prise": "D", "de": 62.6, "a": 64.2, "etats": ["regarde_praxis"], "regard": "gauche", "qualite": "moyen", "note": "coup d'oeil des yeux vers la gauche, tête presque de face"},
+    {"id": "H01", "prise": "B", "de": 41.8, "a": 45.2, "etats": ["hoche"], "regard": "camera", "qualite": "moyen", "note": "la tête s'incline lentement puis se relève, yeux mi-clos au creux : hochement lent"},
+    {"id": "R01", "prise": "B", "de": 120.0, "a": 121.6, "etats": ["reflechit"], "regard": "gauche", "qualite": "moyen", "note": "regard en l'air vers la gauche de l'image, puis il se pose"},
+    {"id": "R02", "prise": "D", "de": 28.0, "a": 32.4, "etats": ["reflechit"], "regard": "camera", "qualite": "moyen", "note": "tête penchée, regard grave et bas, un clignement lent : pensif"}
+  ]
+}

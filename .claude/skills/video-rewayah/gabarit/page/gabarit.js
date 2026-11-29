@@ -89,6 +89,50 @@ function directeur(plan, parent) {
   });
 }
 
+// ───────── Le directeur en présence continue : toujours en vue, il change de taille et de place en douceur ─────────
+// Une seule arche pour toute la vidéo, sous les plans (Praxis passe devant). Chaque plan donne sa taille :
+// "grand" (l'arche du duo), "medaillon" (petite arche en haut à droite, hors des zones masquées), "medaillon_bas" (sur le sol, à droite,
+// pour le dernier écran). Le passage de l'une à l'autre dure 0,7 s, en accélérant puis ralentissant : jamais d'apparition sèche.
+// L'image est celle de la séquence continue (elements/directeur_alpha, une image par image de la vidéo, écrite par composer_directeur.py).
+const L_ARCHE = 520, G_ARCHE = 488, T_ARCHE = 560;
+const DISPOSITIONS = {
+  grand: { X: G_ARCHE, Y: T_ARCHE, s: 1, rb: 0 },
+  medaillon: { X: 850, Y: 145, s: 170 / L_ARCHE, rb: 85 },
+  medaillon_bas: { X: 800, Y: SOL - 130 * (SOL - T_ARCHE) / L_ARCHE, s: 130 / L_ARCHE, rb: 0 },
+};
+const doux = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2); // départ et arrivée en douceur
+function directeurContinu(scene) {
+  const arc = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const wrap = el('div', 'dir-wrap', scene);
+  Object.assign(wrap.style, { position: 'absolute', left: '0px', top: '0px', width: '1080px', height: '1920px', transformOrigin: `${G_ARCHE}px ${T_ARCHE}px` });
+  arc.setAttribute('class', 'arc'); arc.setAttribute('width', 1080); arc.setAttribute('height', 1920);
+  arc.style.left = '0'; arc.style.top = '0';
+  const cx = G_ARCHE + L_ARCHE / 2, cy = T_ARCHE + L_ARCHE / 2, r = L_ARCHE / 2 + 36, pt = (a) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+  arc.innerHTML = `<path d="M ${pt(288)} A ${r} ${r} 0 0 1 ${pt(350)}" fill="none" stroke="#DCCAFD" stroke-width="22" stroke-linecap="round"/>`;
+  wrap.appendChild(arc);
+  const arche = el('div', 'arche', wrap);
+  Object.assign(arche.style, { left: G_ARCHE + 'px', top: T_ARCHE + 'px', width: L_ARCHE + 'px', height: (SOL - T_ARCHE) + 'px' });
+  const cad = { echelle: 0.62, dx: 0, dy: 0 }, w = 1080 * cad.echelle, hh = 1920 * cad.echelle;
+  const ombre = balise(arche, 'ombre'), photo = balise(arche, 'photo');
+  for (const [i, dec] of [[ombre, 26], [photo, 0]]) Object.assign(i.style, { width: w + 'px', height: hh + 'px', left: (L_ARCHE / 2 - w * 0.52 + dec) + 'px', top: (70 - 377 * cad.echelle + dec / 3) + 'px' });
+  const plans = M.plans;
+  const dispo = (p) => DISPOSITIONS[p.directeur_taille] || DISPOSITIONS.medaillon;
+  for (const p of plans) { planCourant = p; cible('directeur', photo); }
+  maj.push((T, f) => {
+    // La disposition : celle du plan courant, atteinte en 0,7 s depuis celle du plan précédent (le mouvement commence 0,1 s avant la coupe).
+    const k = Math.max(0, plans.findIndex((p) => T >= p.debut - 0.1 && T < p.fin - 0.1));
+    const p = plans[k >= 0 ? k : plans.length - 1], q = k > 0 ? plans[k - 1] : p;
+    const a = dispo(q), b = dispo(p), e = k > 0 ? doux(prog(T, p.debut - 0.1, 0.7)) : 1;
+    const X = a.X + (b.X - a.X) * e, Y = a.Y + (b.Y - a.Y) * e, sc = a.s + (b.s - a.s) * e, rb = a.rb + (b.rb - a.rb) * e;
+    wrap.style.transform = `translate(${(X - G_ARCHE).toFixed(2)}px, ${(Y - T_ARCHE).toFixed(2)}px) scale(${sc.toFixed(4)})`;
+    arche.style.borderRadius = `${L_ARCHE / 2}px ${L_ARCHE / 2}px ${rb.toFixed(1)}px ${rb.toFixed(1)}px`;
+    arc.style.opacity = borne((sc - 0.5) / 0.3).toFixed(3);
+    const n = borne(f + 1, 1, M.nb);
+    source(photo, `/elements/directeur_alpha/${num(n)}.png`);
+    source(ombre, `/elements/directeur_alpha/${num(n)}.png`);
+  });
+}
+
 // ───────── Titre en deux graisses ─────────
 // conf : { fin, fort, quand, souligne, haut, petit }
 function titre(plan, parent) {
@@ -219,6 +263,7 @@ window.preparer = async function () {
   M = await (await fetch('/sortie/montage.json')).json();
   const scene = document.getElementById('scene');
   el('div', '', scene).id = 'sol';
+  if (M.continu) directeurContinu(scene);
   const dernierFin = M.plans.find((p) => p.decor === 'fin');
   const plansDom = {};
   window.plansDom = plansDom;
@@ -235,7 +280,7 @@ window.preparer = async function () {
         const m = fab(z, p.visuel, p, outils);
         if (m) maj.push((T) => { if (T >= p.debut - 0.05 && T <= p.fin + 0.3) m(T); });
       }
-      if (p.directeur) directeur(p, d);
+      if (p.directeur && !M.continu) directeur(p, d);
       if (p.praxis !== false) praxis(p, d);
       if (p.titre) titre(p, d);
       for (const [i, c] of (p.cartes || []).entries()) carte(p, d, c, i);

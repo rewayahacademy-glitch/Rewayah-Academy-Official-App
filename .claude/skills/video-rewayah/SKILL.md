@@ -5,7 +5,7 @@ description: Le gabarit de montage des vidéos courtes de Rewayah Academy (TikTo
 
 # Vidéos courtes Rewayah : le gabarit
 
-Version 2 du 29/11/2026 (après le retour du directeur sur le pilote). Une vidéo = **un fichier `scenario.json`**. On n'écrit pas de code de montage
+Version 3 du 29/11/2026, soir (présence continue du directeur, §5 ter ; version 2 après le retour du directeur sur le pilote). Une vidéo = **un fichier `scenario.json`**. On n'écrit pas de code de montage
 pour une nouvelle vidéo : on remplit le scénario, on lance trois commandes, on regarde la planche.
 On ne touche au code de `gabarit/` que pour ajouter un visuel ou un figurant (§7) ou sur demande du directeur.
 
@@ -26,6 +26,8 @@ IA, les sons, les titres et expressions en arabe glissés de temps en temps. Et 
 | **Sous-titres en anglais ET en arabe**, l'anglais d'abord, hors des zones des plateformes. | « ajoute des sous-titres en arabe en plus de l'anglais, en faisant attention à la priorité » |
 | **Chaque langue s'écrit de zéro, jamais traduite** : français parlé, anglais, arabe surtout. Aucune relecture du directeur n'est prévue : le texte est livré juste. | « pas de relecture, et on ne traduit pas ; on écrit chaque langue de zéro pour que ça sonne natif » |
 | **Aucune vidéo sans générique des sources** sur le dernier écran, « comme sur les films » : nom complet de l'académie, logo, réseaux, sources par type. Chaque fait, verset ou hadith cité y figure. | « comme sur les films » |
+
+**Règle du directeur sur son intégration (29/11/2026, après les quatre vidéos du lot 1 : « l'intégration avec ma vidéo n'est pas réussie, c'est trop brusque : tu me fais apparaître et disparaître brusquement. Il faudrait laisser ma vidéo toujours en vue, au lieu de couper avec des à-coups […] même si c'est un plan fixe, juste avec mes yeux qui clignent. L'important, c'est d'avoir une personne réelle, connue, pour donner du poids à la vidéo »).** Donc : **le directeur est à l'écran du début à la fin de chaque vidéo, jamais d'apparition ni de disparition brusque.** Dans un plan « visuel », « praxis » ou « fin » il devient un médaillon en arche ; les changements de taille et de place sont des mouvements doux de 0,7 s ; entre deux segments de lui, jamais de coupe franche, toujours un fondu enchaîné guidé par le flux optique (§5 ter).
 
 **Validé par le directeur le 29/11/2026** : les actions de Praxis `fier`, `bras_ouverts`, `pirouette` et `pointer` (§5 bis), avec les mains qui accompagnent la parole. **Encore une proposition, pas vue par le directeur** : le dessin de chaque figurant ; l'avancée lente de la caméra ; la ligne du sol remontée à y 1344 pour loger deux lignes de sous-titres ; la mise en page du dernier écran.
 
@@ -65,9 +67,11 @@ est rendu par Flutter à chaque vidéo. `export PRAXIS_TRAVAIL=/tmp/rendu_praxis
    noter dans la carte « Source ».
 2. **Fiche de tournage** au directeur (§9), s'il manque des images de lui. Le script commande : la fiche
    lui dit quoi jouer, seconde par seconde. Sans nouvelle prise, on monte sans lui (décors `praxis` et `visuel`).
-3. **Détourer la prise** : `python3 $G/detourer_directeur.py prise.mp4 <projet>` puis **regarder**
-   `elements/controle_detourage.jpg` et noter, seconde par seconde, ce qu'il fait (c'est ce relevé qui
-   remplit `directeur.de` et `directeur.a`). Vérifier de quel côté de l'écran il regarde.
+3. **Le directeur** (§5 ter). Une fois pour toutes, la **bibliothèque d'états** (détourage en cache) :
+   `python3 -I $G/bibliotheque_directeur.py construire --prises <dossiers des prises> --sortie $BIBLIOTHEQUE_DIRECTEUR` (environ 25 min sur 4 cœurs la première fois, instantané ensuite).
+   Pour une vidéo, rien d'autre : chaque plan déclare `directeur_etat` (et `directeur_taille`) et `rendu.cjs` appelle `composer_directeur.py`.
+   Après une **vraie nouvelle prise** : ajouter ses segments propres à `gabarit/bibliotheque_segments.json` (les regarder sur des bandes à 5 i/s, noter de quel côté il regarde), relancer `construire`.
+   L'ancien mode « fenêtre de prise » (`directeur: {de, a}`, `detourer_directeur.py`, `monter_directeur.py`) reste pour une vidéo sans présence continue.
 4. **Praxis** : rien à lancer à la main. `rendu.cjs` écrit `sortie/performance.json` (la piste d'actions, §5 bis)
    et appelle `flutter_rendu/rendre_praxis.sh --performance` ; les images sont gardées tant que la piste ne change pas.
 5. **Sons** (une fois) : `bash $G/sons.sh <projet>`.
@@ -136,6 +140,7 @@ Exemple complet et rendu : `exemples/pilote-hier-al-khwarizmi.json`.
 | `titre` | Titre de travail (chronologie, nom du fichier). Non affiché. |
 | `numero` | Petit texte à côté de la bande (« Épisode 3 »). Facultatif. |
 | `sources` | **Obligatoire.** La liste qui alimente le générique du dernier écran (§6 bis) : `type`, `titre`, puis `auteur` ou `recueil`, `reference` (précise : numéro du hadith, sourate et verset, page, date de consultation), `url` facultative, `ar: true` si le titre est en arabe. |
+| `directeur_continu` | `true` : présence continue même si aucun plan ne déclare d'état (tous les plans en `ecoute`). Elle s'active aussi dès qu'un plan déclare `directeur_etat`, `directeur_etats` ou `directeur_taille`. |
 | `mention_ia` | Texte de la mention permanente. Défaut : « Praxis · voix générée par IA ». On ne la retire pas. |
 | `voix` | Facultatif : `{ "voix", "modele", "consigne", "silence_max" }`. Défaut : coral, gpt-4o-mini-tts, la consigne validée, 0,40 s. |
 | `son` | Facultatif, tout a une valeur par défaut : `{ "voix_lufs": -14, "ambiance": "ambiance", "ambiance_lufs": -36, "effets_db": 12, "duck_db": -10, "duck_attaque_ms": 80, "duck_relache_ms": 400, "duck_garde_ms": 250, "duck_seuil_db": -45, "effets_duck_db": (= duck_db), "effets_sous_voix_db": 12, "crete_dbtp": -1 }`. `"ambiance": ""` la retire. Un **plan** peut avoir sa propre ambiance : `"ambiance": "ambiance_bagdad"` (fondu enchaîné de 1,2 s d'une ambiance à l'autre ; `""` = silence sur ce plan). Voir §10. |
@@ -158,7 +163,11 @@ se lit mal), `silence_max` (silence interne le plus long, en secondes), `avant` 
 | `praxis` | `false` pour l'ôter ; sinon `{ "x": 250, "largeur": 500, "depart_x": 60, "entree": true, "actions": [ … ] }` : sa place, d'où il arrive, et sa **piste d'actions** (§5 bis). |
 | `fond` | Les figurants du fond du plan (§7 bis). Absent : des poussières de lumière et deux nuages. `[]` est interdit hors d'un visuel déjà animé. |
 | `camera` | `{ "zoom": [1, 1.04], "dx": [0, -20] }` : avancée lente et glissement, du début à la fin du plan. Absent : une avancée de 2,5 %. `false` la retire. Jamais sur le dernier écran. |
-| `directeur` | `{ "de": 0, "a": 5.6, "vitesse": 1, "miroir": false, "cadre": { "echelle": 0.62, "dx": 0, "dy": 0 } }` : les secondes de la prise à jouer. |
+| `directeur` | **Ancien mode** (sans `directeur_etat`) : `{ "de": 0, "a": 5.6, "vitesse": 1, "miroir": false, "cadre": {…} }`, les secondes de la prise à jouer ; seulement dans un plan `duo`. **Ignoré en présence continue.** |
+| `directeur_etat` | **Présence continue.** L'état du directeur pendant le plan : `ecoute` (défaut), `sourire`, `surprise`, `regarde_praxis`, `hoche`, `reflechit` (§5 ter). |
+| `directeur_taille` | `grand` (l'arche du duo, défaut du `duo`), `medaillon` (petite arche en haut à droite, défaut de `visuel` et `praxis`), `medaillon_bas` (sur le sol, à droite : défaut de `fin`). Le changement de taille et de place dure 0,7 s. |
+| `directeur_etat` en **liste** | Forme équivalente, utilisée par la compétence `histoires-rewayah` : `"directeur_etat": [ { "quand": "05+0.0", "etat": "ecoute" }, { "quand": "05+3.4", "etat": "hoche" } ]` ; le premier état vaut dès le début du plan, les suivants à leur `quand`. Un texte et une liste sont acceptés partout. |
+| `directeur_etats` | Facultatif, pour changer d'état **au milieu** d'un plan : `[ { "quand": "05+2.9", "etat": "reflechit" } ]` ; `directeur_etat` vaut jusqu'au premier. |
 | `titre` | `{ "fin": "D'où vient le mot", "fort": "« algorithme » ?", "quand": "02+0.3", "petit": false, "souligne": true, "largeur": 880, "haut": 330 }` : une ligne fine, une ligne forte. |
 | `visuel` | `{ "type": "...", ... }`, voir §7. Seulement avec `decor: "visuel"` (ou `praxis`). |
 | `cartes` | Liste de cartes, voir §6. |
@@ -169,10 +178,29 @@ se lit mal), `silence_max` (silence interne le plus long, en secondes), `avant` 
 depuis le début du plan ; un **texte `"04+5.5"`** = 5,5 s après le début de la réplique 04 (lire
 `chronologie.txt`). Toujours préférer la seconde forme : elle suit la voix si on régénère une réplique.
 
-**Le directeur.** Il est à droite, Praxis à gauche : il doit regarder vers la **gauche de l'écran** quand
-il regarde Praxis ; sinon `"miroir": true`. Le gabarit alerte si le plan dure plus que les images données
-(image figée) et si `vitesse` sort de 0,8 à 1,1. On n'utilise pas deux fois le même passage dans une
-vidéo, on ne boucle pas, on ne fige pas : s'il manque des images, on passe à un décor `visuel`.
+**Le directeur.** Voir §5 ter (présence continue, la règle). Le texte qui suit ne vaut que pour l'**ancien mode** (une fenêtre de prise dans un plan `duo`, sans `directeur_etat`) : il est à droite, Praxis à gauche ; il doit regarder vers la **gauche de l'écran** quand il regarde Praxis, sinon `"miroir": true`. Le gabarit alerte si le plan dure plus que les images données (image figée) et si `vitesse` sort de 0,8 à 1,1.
+
+## 5 ter. Le directeur toujours en vue : bibliothèque d'états, raccords, tailles
+
+**Principe.** Il n'y a plus de « fenêtre de prise » par plan. On a une **bibliothèque** de segments propres tirés de toutes les images qu'on a de lui, classés par état ; le scénario dit seulement l'état voulu ; le gabarit pioche, raccorde et assemble une séquence **continue, une image par image de la vidéo**.
+
+**Les six états** (`directeur_etat`) : `ecoute` (neutre attentif qui cligne : l'état de base, il peut durer indéfiniment), `sourire` (sourire doux), `surprise` (yeux et sourcils grands ouverts, tenus), `regarde_praxis` (il tourne la tête et regarde **toujours vers la gauche de l'écran**, où est Praxis : le miroir est décidé tout seul), `hoche` (hochement lent), `reflechit` (regard en l'air ou tête penchée). Un état qui finit (un segment dure 1,5 à 4,7 s) est relayé par `ecoute` ; un plan plus court que le segment le coupe par un fondu.
+
+**La bibliothèque** (hors du dépôt : `$BIBLIOTHEQUE_DIRECTEUR`, par défaut `/tmp/bibliotheque_directeur`). Ses sources sont les prises du directeur (le pilote du 29/11 et les quatre prises du lot 1) ; ce qu'on y a retenu est dans **`gabarit/bibliotheque_segments.json`** (une ligne par segment : prise, de, a, états, côté du regard, qualité, note). Reconstruction : `bibliotheque_directeur.py construire` (analyse MediaPipe à 15 i/s des prises, détourage RobustVideoMatting une seule fois par image, en cache par indice absolu ; écrit `index.json` : état, source, de, a, miroir, qualité, tête, luminosité, et une planche `controle/<état>.jpg` par état). Il y a peu de matière propre : il regarde presque toujours l'iPad, tête baissée, ou il fait un geste de la main ; **on exclut tout segment où il regarde vers le bas, où une main entre dans le cadre ou où la bouche s'ouvre**. Qualité `moyen` = regard un peu bas ou éclairage différent (le pilote est plus sombre et bleuté : un gain de luminosité le raccorde ; en noir et blanc dans l'arche, cela passe, mais c'est le premier suspect si un raccord se voit).
+
+**Cohérence entre les prises.** Les quatre prises du lot 1 ont le même éclairage et le même cadrage (luminosité moyenne 126 à 138) ; le pilote (99 à 104) est plus sombre. Au montage, chaque segment est **recadré** (le sommet de la coiffe est ramené au même point, la taille suit l'écart des yeux, entre 0,93 et 1,07) et **ramené à la même luminosité** (gain de 0,8 à 1,45), pour que deux segments se superposent.
+
+**Les raccords** (`gabarit/composer_directeur.py`, lancé par `rendu.cjs`) :
+- **Jamais de coupe franche.** Entre deux segments : fondu enchaîné de **9, 12 ou 15 images** (plus la tête diffère, plus il est long), **guidé par le flux optique** (OpenCV DIS : chaque image est déformée vers l'autre avant le mélange, donc pas de double tête). Aucun outil à installer en plus ; RIFE n'a pas été essayé (pas de processeur graphique).
+- **Le point de raccord est cherché** : pour chaque segment sortant (images possibles autour de la coupe voulue) et chaque segment entrant (début de segment), on compare les têtes recadrées sur toute la durée du fondu et on garde la paire la plus proche ; on évite les clignements et les bouches ouvertes (surcoût).
+- **Pas de figé, pas de boucle** : un segment se joue à vitesse normale, un autre le relaie ; un segment déjà employé dans la vidéo est évité tant qu'il reste d'autres segments de l'état.
+- Le plan de montage de chaque vidéo est écrit dans `elements/directeur_continu.json` (segments, raccords, coûts) et recopié dans `chronologie.txt` (« Directeur (journal des raccords) »).
+
+**Tailles et places** (`directeur_taille`, `gabarit.js`). Une seule arche pour toute la vidéo, sous les plans (Praxis passe devant) : `grand` = l'arche du duo ; `medaillon` = 170 px de large, en haut à droite (x 850, y 145, donc jusqu'à y 400 : hors de la barre de la plateforme et de la colonne d'icônes, à droite du bandeau et de la mention), coins du bas arrondis ; `medaillon_bas` = 130 px, posé sur le sol à droite (dernier écran, sous le générique des sources, qu'il ne doit pas toucher). **Le passage de l'une à l'autre dure 0,7 s** (accélération puis ralentissement, `translate` + `scale`), il commence 0,1 s avant la coupe du plan ; le ruban lavande de l'arche s'efface quand elle rapetisse. Un titre large (plus de 760 px) à y 330 à 400 touche le médaillon (vu sur « la méthode scientifique ? » du lot 1) : descendre le titre (`"haut": 410`) plutôt que de cacher le directeur. Praxis peut toujours le montrer ou le regarder (`"cible": "directeur"`) : la cible suit le médaillon.
+
+**Écrire le scénario** : un plan = un `directeur_etat` (et au besoin `directeur_taille`). Caler l'état sur la voix : `surprise` quand Praxis annonce l'inattendu (le visage s'ouvre environ 1 s après le début du segment : démarrer l'état 1 s avant le mot), `regarde_praxis` quand Praxis s'adresse à lui, `sourire` sur la dernière phrase, `ecoute` ailleurs. Ne pas changer d'état plus d'une fois toutes les 3 s. **Une vraie prise future** : l'ajouter à `bibliotheque_segments.json` (ses segments entrent dans la bibliothèque avec leurs états) ; l'ancien mode `directeur: {de, a}` ne sert plus qu'aux vidéos sans présence continue.
+
+**Ce qu'un agent ne peut pas juger.** Il regarde des bandes à 10 i/s et des planches : il voit un raccord qui double la tête, un saut de position, un changement brusque de taille ; il **ne voit pas le mouvement réel** (une micro-saccade de moins de 0,1 s, un flottement de la tête dans un fondu lent) et **n'écoute pas**. Le directeur regarde avant publication.
 
 ## 5 bis. Praxis : la piste d'actions
 
@@ -469,6 +497,8 @@ Sur les **bandes** (`--bandes`, les **regarder**) : une marche (les pieds se pos
 pointe (le doigt va vers la cible), un décor (les figurants ont changé de place d'une image à l'autre). Un plan où
 dix images de suite sont identiques est un plan figé : y ajouter une action ou un figurant.
 
+Sur les **raccords du directeur** (présence continue) : une bande à 10 i/s autour de chaque raccord de `chronologie.txt` (« Directeur (journal des raccords) ») et de chaque changement de taille (`--bandes` aux instants voulus) : pas de double tête, pas de saut de position, pas de clignement figé à mi-fondu, la taille change en douceur (0,7 s) ; **le directeur est à l'écran dans chaque plan, y compris le dernier**.
+
 Sur `sortie/planche_<nom>.jpg` (la **regarder**), et sur des aperçus aux instants douteux :
 4. Praxis : yeux intacts (deux ovales d'encre, une pupille blanche), toque au-dessus des yeux, couleurs
    lavande, blanc, violet, encre ; halo continu.
@@ -487,6 +517,7 @@ ne font qu'échantillonner) et ce qui reste une proposition (figurants, caméra,
 ## 12. Ce qu'on ne fait jamais
 
 - De la musique, un son rythmé ou un choc sonore.
+- Le faire apparaître ou disparaître brusquement, le couper par un plan sans lui, figer son image plus d'une demi-seconde, le boucler visiblement (directeur, 29/11/2026).
 - Faire parler le directeur, lui prêter une phrase, doubler sa bouche, générer son visage ou sa voix.
 - Redessiner ou retoucher Praxis, lui changer les yeux, lui mettre une couleur hors palette ; le faire
   dessiner par un générateur d'images ; réécrire sa marche ou ses gestes ailleurs que dans la simulation de référence.
@@ -509,10 +540,14 @@ ne font qu'échantillonner) et ce qui reste une proposition (figurants, caméra,
 | `gabarit/rendu.cjs` | Chronologie, sous-titres (anglais, arabe, français), mixage, piste de Praxis et vie au repos, appel de Flutter, rendu image par image, encodage, planche, bandes. |
 | `gabarit/voix.cjs` | Voix de Praxis (une réplique = un fichier), silences resserrés, mots horodatés. |
 | `gabarit/sons.sh` | Les trois sons de base (bruit filtré) et les quatre ambiances de lieu CC0 (§10 bis), retéléchargées. |
+| `gabarit/bibliotheque_analyse.py` | Analyse MediaPipe des prises (pose de la tête, regard, paupières, sourire, bouche), 15 i/s. |
+| `gabarit/bibliotheque_segments.json` | Les segments propres retenus dans les prises, par état (à compléter avec toute nouvelle prise). |
+| `gabarit/bibliotheque_directeur.py` | Reconstruit la bibliothèque depuis les prises : détourage en cache, `index.json`, planches de contrôle par état. |
+| `gabarit/composer_directeur.py` | Assemble la séquence continue du directeur d'une vidéo : états par plan, recherche des raccords, fondus guidés par le flux optique, recadrage, luminosité. |
 | `gabarit/detourer_directeur.py` | Détourage de la prise du directeur (RobustVideoMatting). |
 | `gabarit/monter_directeur.py` | Détoure **seulement les morceaux retenus** de une ou plusieurs prises et les assemble par plan (jonctions fondues) : un JSON `{prises, plans:[{nom, morceaux:[[prise,de,a]]}]}` donne `elements/directeur_alpha/` et `elements/directeur_fenetres.json` (les `de`/`a` de chaque plan, à copier dans le scénario ; `vitesse` = durée de la fenêtre / durée du plan, entre 0,8 et 1,1). Remplace `detourer_directeur.py` quand la prise contient des regards vers l'iPad. |
 | `gabarit/page/gabarit.css` | Palette, polices, tailles, zones. |
-| `gabarit/page/gabarit.js` | Les composants : générique de série, Praxis (image de la performance), fond, caméra, directeur en arche, titre, cartes, sous-titres, dernier écran (réseaux, générique des sources), cibles. |
+| `gabarit/page/gabarit.js` | Les composants : générique de série, Praxis (image de la performance), fond, caméra, directeur en arche (ancien mode) et arche continue (grand, médaillon, médaillon bas), titre, cartes, sous-titres, dernier écran (réseaux, générique des sources), cibles. |
 | `gabarit/page/decors.js` | La bibliothèque de figurants et de décors animés. |
 | `gabarit/page/visuels.js` | Les visuels : `ville`, `chaine_mots`, `telephone`, `chiffre`. |
 | `flutter_rendu/rendre_praxis.sh` | Copie le dessin de référence de `praxis-rewayah` (jamais recopié ici), y ajoute les prises de pilotage, lance le rendu. |
