@@ -607,10 +607,10 @@
       "zone": "serveur+inscription",
       "modele": "sonnet",
       "depend_de": [],
-      "statut": "en_revue",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-noms-doubles",
       "pr": 747,
-      "preuve": "Cause prouvée par le code : rien ne recolle un nom ; le titulaire a saisi « X X » (deux fois tapé ou remplissage automatique), aucune question ne lui était posée. Corrections demandées par le pilote (5 h 30 UTC) : retrait de la correction automatique du déclencheur, p_nom obligatoire dans ajouter_enfant_famille, enseignants hors de noms_a_verifier, préambules d'empreinte sur les 5 fonctions réécrites, limite du lien à l'ajout d'un enfant. Fusion de main (#736, #749) faite par le pilote le 29/11 à 10 h 20 UTC (3c7800c5ac) ; citation anonymisée en « X X ».",
+      "preuve": "Cause prouvée par le code : rien ne recolle un nom ; le titulaire a saisi « X X » (deux fois tapé ou remplissage automatique), aucune question ne lui était posée. Corrections demandées par le pilote (5 h 30 UTC) : retrait de la correction automatique du déclencheur, p_nom obligatoire dans ajouter_enfant_famille, enseignants hors de noms_a_verifier, préambules d'empreinte sur les 5 fonctions réécrites, limite du lien à l'ajout d'un enfant. Fusion de main (#736, #749) faite par le pilote le 29/11 à 10 h 20 UTC (3c7800c5ac) ; citation anonymisée en « X X ». Fusionnée 5f02176170. Installée : ge_noms_doubles 20261129103248 (6 fonctions retouchées, retour arrière prouvé ; F86 égales) ; écart de recopie sur private.nom_mots corrigé par 20261210196000. Le directeur a déjà corrigé un enfant (10 h 24 UTC, corriger_identite, journal).",
       "decision": "Directeur 29/11 : filtres de noms en double ; « assumer que les enfants sont les fils du tuteur est une erreur ». Arbitrage pilote 4 h 30 UTC : nom et lien demandés pour chaque enfant (ChoiceCardGroup, rien de précoché), motif nom_suppose pour les demandes anciennes, aucune correction automatique, 3 profils corrigés par le geste sur décision du directeur. Branchement du signal dans Élèves et le dossier après #736 et #742."
     },
     {
@@ -686,10 +686,10 @@
       "zone": "serveur+ecran",
       "modele": "pilote",
       "depend_de": [],
-      "statut": "en_revue",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-correctifs-famille",
       "pr": 750,
-      "preuve": "Causes prouvées : journaux API 29/11 10 h 26-10 h 29 UTC (lire_famille 405 en boucle), code des liens (ancienne adresse Personnes redirigée vers la liste), md5 de nom_mots (9a1eb43b… contre 330ac76a…). Signalé par le directeur en vidéo le 29/11 à 10 h 30 UTC."
+      "preuve": "Causes prouvées : journaux API 29/11 10 h 26-10 h 29 UTC (lire_famille 405 en boucle), code des liens (ancienne adresse Personnes redirigée vers la liste), md5 de nom_mots (9a1eb43b… contre 330ac76a…). Signalé par le directeur en vidéo le 29/11 à 10 h 30 UTC. Fusionnée b0643ca4e4 (CI verte). Installée par le pilote : ge_correctifs_famille 20261129111625 ; lire_famille VOLATILE (corps inchangé, md5 66b3f908…), droits inchangés ; nom_mots = fichier (330ac76a…) ; app_config 150 et profiles 738 inchangés. Reste : le directeur ouvre une famille depuis le dossier."
     },
     {
       "id": "V1-EQUIPE-INVITER-EXISTANT",
