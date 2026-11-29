@@ -444,9 +444,9 @@ BEGIN
     INSERT INTO private.af_prevenus (auteur_id) VALUES (p_auteur) ON CONFLICT (auteur_id) DO NOTHING;
     GET DIAGNOSTICS v_n = ROW_COUNT;
     IF v_n = 1 THEN
-      -- destinations acceptees par le CHECK de notifications (pas de page de messagerie enseignant a identifiant)
+      -- destinations acceptees par le CHECK de notifications (20261210115500)
       v_dest := CASE WHEN p_role = 'teacher' THEN '/enseignant/classes'
-                     ELSE '/admin/operations/communications/messages/' || p_fil_id::text END;
+                     ELSE '/admin/equipe/signalements-contact' END;
       PERFORM private.ge_notifier_personne(p_auteur, 'contact_masque', '{}'::jsonb, v_dest, p_fil_id::text);
     END IF;
     -- les responsables : au plus une fois par expediteur, fil et 24 heures (« a consommer avec moderation »)
@@ -454,7 +454,7 @@ BEGIN
       SELECT x.first_name INTO v_prenom FROM public.profiles x WHERE x.id = p_auteur;
       PERFORM private.ge_notifier_responsables('fuite_signalee', v_foyer,
         pg_catalog.jsonb_build_object('prenom', v_prenom, 'types', pg_catalog.to_jsonb(v_types), 'nombre', v_nombre),
-        '/admin/operations/communications/messages/' || p_fil_id::text, p_message::text);
+        '/admin/equipe/signalements-contact', p_message::text);
     END IF;
   EXCEPTION WHEN OTHERS THEN
     PERFORM private.af_echec('effets_en_echec', p_auteur, p_fil_id, p_message, SQLSTATE, SQLERRM,
