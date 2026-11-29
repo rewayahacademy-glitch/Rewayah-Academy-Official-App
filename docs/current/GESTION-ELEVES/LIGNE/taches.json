@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T02:45Z",
+  "mis_a_jour": "2026-11-29T14:05Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -327,7 +327,7 @@
       "id": "V1-MENAGE",
       "vague": 1,
       "lot": "MENAGE",
-      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses, et ajouter le détecteur de pages mortes",
+      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses, et ajouter le détecteur de pages mortes ; navigation du domaine Équipe en portrait lue dans sousLiensAdmin (directeur 29/11 : « Équipe de la direction » visible seulement en paysage)",
       "zone": "ecran",
       "modele": "sonnet",
       "depend_de": [
@@ -706,6 +706,32 @@
       "pr": null,
       "preuve": null,
       "decision": "Directeur 29/11 : « Inviter un membre de l'équipe, je ne vois plus cela. En plus il faut que le backend permette d'inviter quelqu'un qui est déjà inscrit comme un enseignant ou candidat. » Arbitrage pilote 11 h UTC : rôle conservé, capacités ajoutées au compte existant après acceptation par la personne ; compte de famille refusé ; deux chemins dans la feuille d'invitation ; bouton aussi depuis la liste des enseignants."
+    },
+    {
+      "id": "V1-FAMILLE-GESTES",
+      "vague": 1,
+      "lot": "FAMILLE-GESTES",
+      "titre": "Page Famille : une personne, une carte ; gestes de comptes sur chaque carte (K2 tuteur seulement, rétablir, K3, K4, K5) ; geste serveur « devient élève » (K9) ; lire_famille expose rôle et profil retiré",
+      "zone": "serveur+ecran",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-famille-gestes",
+      "pr": null,
+      "preuve": "Demande du directeur 29/11 (titulaire tutrice seulement). Causes prouvées en lecture seule : profil d'élève créé à l'inscription par « Je suivrai aussi des cours » ; K2 accepte le cas ; gestes seulement dans le dossier ; carte « Adulte qui apprend » sans nom ; « Rétablir » proposé nulle part. Migration prévue 20261210198000."
+    },
+    {
+      "id": "V1-INSCRIPTION-APPREND-AUSSI",
+      "vague": 1,
+      "lot": "INSCRIPTION-APPREND-AUSSI",
+      "titre": "Inscription : le lien « Je suivrai aussi des cours » dit sans ambiguïté que l'adulte devient élève ; rappel et retour en arrière avant l'envoi",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-inscription-aussi",
+      "pr": null,
+      "preuve": "Cause de la demande du 29/11 : lien ambigu pour un parent, à côté de « Ajouter un autre élève »."
     }
   ]
 }

@@ -232,3 +232,25 @@ demande ; ses enfants en héritent parce que le système leur donne le nom du ti
   supposé » jusqu'à ce que la direction le confirme ou le corrige. La migration ne modifie aucune donnée existante.
 - **N4. Les trois profils de production au nom répété** sont corrigés par le geste, par la direction, une fois le
   lot installé. Le pilote prépare la correction, le directeur la valide d'un geste.
+
+## Composition de la famille (K7), arbitrée le 29/11 à 14 h UTC
+
+Directeur (29/11, capture d'une famille) : une titulaire voulait être tutrice seulement et apparaît « Apprend aussi » ;
+« le système ne permet pas de changer son statut. Il faut ajouter cette fonction […] et vois ce qui manque pour que la
+direction puisse bien tout gérer. Et attention au bricolage par-ci par-là. »
+
+Constat (lecture seule) : la titulaire a touché « Je suivrai aussi des cours » à l'inscription et a répondu à ses
+propres questions. Le serveur sait déjà retirer ce profil (K2 accepte son cas) ; l'écran ne l'offre que dans le dossier
+d'élève, sous « Corriger le compte », et l'arbre montre son profil d'élève comme une seconde personne sans nom.
+Sept titulaires ont un profil d'élève (cinq avec des enfants, deux dans une classe).
+
+- **K7. Une personne, une carte.** Dans l'arbre, le profil d'élève d'un adulte se lit dans la carte de cet adulte ;
+  aucune carte sans nom.
+- **K8. Les gestes de comptes se font depuis la page Famille**, sur la carte de la personne, et depuis le dossier
+  d'élève, par la même feuille (champs, aperçu, motif, confirmation). Seuls les gestes qui s'appliquent à la personne
+  sont proposés ; le serveur fournit l'état qui permet de les choisir (rôle, profil d'élève retiré).
+- **K9. Un adulte de la famille peut devenir élève par la direction** (inverse de K2), sauf s'il a un profil retiré :
+  on le rétablit alors, jamais deux gestes pour la même chose.
+- **K10. L'inscription dit sans ambiguïté qu'un adulte qui s'ajoute devient lui-même élève**, et le lui redit avant
+  l'envoi, avec un retour en arrière.
+- Restent hors de ces lots, déjà décidés : F4 (changer de titulaire) et K6 (fusionner deux comptes, vague 2).
