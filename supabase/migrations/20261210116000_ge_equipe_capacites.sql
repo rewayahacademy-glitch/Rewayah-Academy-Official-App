@@ -2,9 +2,7 @@
 -- Source : docs/current/GESTION-ELEVES/CONTRAT-V1.md 3.5 (qui prevaut), 1.2 a 1.10 et 2.2 ; DECISIONS C5.
 --
 -- Ce que fait ce fichier (additif) :
---   1. la liste des evenements de `notifications` gagne quatre mots (`capacites_changees`, `dossier_attribue`,
---      `fuite_signalee`, `depart_enregistre_equipe`) : lue dans la contrainte EN PLACE, jamais recopiee, donc
---      sans danger si un autre lot l'a deja allongee ;
+--   1. (les evenements et destinations des notifications sont deja admis par 20261210115500 : aucun CHECK retouche ici) ;
 --   2. la table `private.invitations_capacites` et son declencheur : les capacites prevues a l'invitation sont
 --      posees quand l'associe s'inscrit, SANS toucher `inscrire_associe_invite` (qui reste celle de #727) ;
 --   3. des aides privees (capacites effectives d'une personne, validite d'un collaborateur, ecriture d'une decision) ;
@@ -14,10 +12,7 @@
 -- `inviter_collaborateur` appelle `public.inviter_associe` TELLE QUELLE (version de 20261210110000, PR #727) ;
 -- elle n'est ni reecrite ni dupliquee ici.
 --
--- DEUX MOTS D'EFFACEMENT DANS CE FICHIER, tous deux la reecriture d'un CHECK (seule exception admise,
--- supabase/CLAUDE.md) : `notifications_evenement_check` (section 1, memes valeurs plus quatre) et
--- `notifications_destination_check` (section 1 bis, memes destinations plus trois).
--- Aucune donnee n'est supprimee. Sans BEGIN ni COMMIT de premier niveau.
+-- AUCUN MOT D'EFFACEMENT dans ce fichier. -- Aucune donnee n'est supprimee. Sans BEGIN ni COMMIT de premier niveau.
 
 DO $preflight$
 BEGIN
@@ -34,89 +29,16 @@ BEGIN
   IF pg_catalog.to_regprocedure('app_private.enfiler_invitation_associe(uuid)') IS NULL THEN
     RAISE EXCEPTION 'GE-EQUIPE : installer d''abord 20261210110000_equipe_invitation_associe.sql (PR #727)';
   END IF;
+  IF pg_catalog.strpos((SELECT pg_catalog.pg_get_constraintdef(c.oid) FROM pg_catalog.pg_constraint c
+       WHERE c.conrelid = 'public.notifications'::regclass AND c.conname = 'notifications_evenement_check'),
+       'dossier_attribue') = 0 THEN
+    RAISE EXCEPTION 'GE-EQUIPE : installer d''abord 20261210115500_ge_notifications_evenements.sql';
+  END IF;
   IF pg_catalog.to_regclass('private.invitations_capacites') IS NOT NULL THEN
     RAISE EXCEPTION 'GE-EQUIPE : deja installe';
   END IF;
 END
 $preflight$;
-
--- ============================================================
--- 1. Les evenements des notifications : quatre mots de plus, jamais un de moins
--- ============================================================
-DO $evenements$
-DECLARE
-  v_def text;
-  v_en_place text[];
-  v_mine constant text[] := ARRAY['capacites_changees', 'dossier_attribue', 'fuite_signalee',
-                                  'depart_enregistre_equipe'];
-  v_nouvelle text[];
-BEGIN
-  SELECT pg_catalog.pg_get_constraintdef(c.oid) INTO v_def
-    FROM pg_catalog.pg_constraint c
-   WHERE c.conrelid = 'public.notifications'::regclass AND c.conname = 'notifications_evenement_check';
-  IF v_def IS NULL THEN
-    RAISE EXCEPTION 'GE-EQUIPE : la contrainte notifications_evenement_check est absente';
-  END IF;
-  -- Les valeurs en place : ARRAY['x'::text, ...] ou '{x,y}'::text[], selon le fichier qui a pose la contrainte.
-  SELECT pg_catalog.array_agg(m[1] ORDER BY ord) INTO v_en_place
-    FROM pg_catalog.regexp_matches(v_def, '''([a-z_]+)''::text', 'g') WITH ORDINALITY AS r(m, ord);
-  IF v_en_place IS NULL THEN
-    SELECT pg_catalog.string_to_array(m[1], ',') INTO v_en_place
-      FROM pg_catalog.regexp_matches(v_def, '''\{([a-z_,]+)\}''::text\[\]') AS r(m);
-  END IF;
-  IF v_en_place IS NULL OR pg_catalog.cardinality(v_en_place) < 10 OR NOT ('demande_recue' = ANY (v_en_place)) THEN
-    RAISE EXCEPTION 'GE-EQUIPE : liste des evenements illisible dans %', v_def;
-  END IF;
-  v_nouvelle := v_en_place || ARRAY(SELECT e FROM pg_catalog.unnest(v_mine) AS e WHERE NOT (e = ANY (v_en_place)));
-  IF pg_catalog.cardinality(v_nouvelle) = pg_catalog.cardinality(v_en_place) THEN
-    RAISE NOTICE 'GE-EQUIPE : les quatre evenements sont deja dans la contrainte, rien ne change';
-    RETURN;
-  END IF;
-  ALTER TABLE public.notifications DROP CONSTRAINT notifications_evenement_check;
-  EXECUTE pg_catalog.format(
-    'ALTER TABLE public.notifications ADD CONSTRAINT notifications_evenement_check CHECK (evenement IN (%s))',
-    (SELECT pg_catalog.string_agg(pg_catalog.quote_literal(e), ', ' ORDER BY ord)
-       FROM pg_catalog.unnest(v_nouvelle) WITH ORDINALITY AS u(e, ord)));
-  SELECT pg_catalog.pg_get_constraintdef(c.oid) INTO v_def
-    FROM pg_catalog.pg_constraint c
-   WHERE c.conrelid = 'public.notifications'::regclass AND c.conname = 'notifications_evenement_check';
-  IF v_def IS NULL
-     OR EXISTS (SELECT 1 FROM pg_catalog.unnest(v_nouvelle) AS e WHERE v_def NOT LIKE '%''' || e || '''%') THEN
-    RAISE EXCEPTION 'GE-EQUIPE : la contrainte n''est pas celle attendue : %', v_def;
-  END IF;
-END
-$evenements$;
-
--- 1 bis. Les destinations des notifications : `/admin`, `/admin/equipe/signalements-contact` et
--- `/admin/familles/<foyer>` (contrat 1.8) ne sont pas dans notifications_destination_check (chemins fixes). La
--- contrainte en place est lue puis ELARGIE de trois alternatives ; aucune destination existante n'est retiree.
-DO $destinations$
-DECLARE
-  v_def text;
-BEGIN
-  SELECT pg_catalog.pg_get_constraintdef(c.oid) INTO v_def
-    FROM pg_catalog.pg_constraint c
-   WHERE c.conrelid = 'public.notifications'::regclass AND c.conname = 'notifications_destination_check';
-  IF v_def IS NULL OR v_def NOT LIKE 'CHECK (%)' OR v_def LIKE '%NOT VALID' THEN
-    RAISE EXCEPTION 'GE-EQUIPE : notifications_destination_check illisible ou absente : %', v_def;
-  END IF;
-  IF pg_catalog.strpos(v_def, '/admin/familles/') > 0 THEN
-    RAISE NOTICE 'GE-EQUIPE : destinations deja elargies, rien ne change';
-    RETURN;
-  END IF;
-  ALTER TABLE public.notifications DROP CONSTRAINT notifications_destination_check;
-  EXECUTE pg_catalog.format('ALTER TABLE public.notifications ADD CONSTRAINT notifications_destination_check %s',
-    pg_catalog.left(v_def, pg_catalog.length(v_def) - 1)
-    || ' OR (destination = ''/admin''::text) OR (destination = ''/admin/equipe/signalements-contact''::text)'
-    || ' OR (destination ~ ''^/admin/familles/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''::text))');
-  SELECT pg_catalog.pg_get_constraintdef(c.oid) INTO v_def
-    FROM pg_catalog.pg_constraint c
-   WHERE c.conrelid = 'public.notifications'::regclass AND c.conname = 'notifications_destination_check';
-  IF v_def IS NULL OR pg_catalog.strpos(v_def, '/admin/familles/') = 0 OR pg_catalog.strpos(v_def, '/tuteur/demandes') = 0 THEN
-    RAISE EXCEPTION 'GE-EQUIPE : la contrainte des destinations n''est pas celle attendue : %', v_def;
-  END IF;
-END
-$destinations$;
 
 -- ============================================================
 -- 2. Les capacites prevues a l'invitation, posees a l'inscription de l'associe

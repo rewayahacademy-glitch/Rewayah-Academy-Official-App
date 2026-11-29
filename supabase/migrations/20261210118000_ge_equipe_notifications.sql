@@ -9,7 +9,7 @@
 --   * `tous_capacite` : toutes les personnes qui ont la capacite ;
 --   * `super_admin_seul` : les administrateurs ;
 --   * `copie_super_admin` : ajoute tous les administrateurs.
--- Les lignes des evenements « existants » (admission_recue, signalement_eleve_recu, paiement_en_retard,
+-- Les lignes des evenements « existants » (admission_recue, signalement_depose, paiement_en_retard,
 -- remboursement_demande) sont posees pour l'ecran de reglage mais n'ont AUCUN effet en vague 1 : leurs emetteurs
 -- passent encore par `private.notifier_direction` (vague 2, plage NOTIFS). Seuls `fuite_signalee` et
 -- `depart_enregistre_equipe` suivent le reglage aujourd'hui (liste `v_branches` de lire_routage_notifications).
@@ -41,7 +41,7 @@ REVOKE ALL ON private.notif_routage FROM PUBLIC, anon, authenticated, service_ro
 INSERT INTO private.notif_routage (evenement, capacite, mode, copie_super_admin) VALUES
  ('admission_recue', 'inscriptions.decider', 'responsable_puis_capacite', false),
  ('fuite_signalee', 'messages.signalements_contact', 'tous_capacite', true),
- ('signalement_eleve_recu', 'eleves.signalements', 'responsable_puis_capacite', true),
+ ('signalement_depose', 'eleves.signalements', 'responsable_puis_capacite', true),
  ('paiement_en_retard', 'argent.voir', 'super_admin_seul', false),
  ('remboursement_demande', 'argent.voir', 'super_admin_seul', false),
  ('depart_enregistre_equipe', 'eleves.enregistrer_depart', 'responsable_puis_capacite', false)
