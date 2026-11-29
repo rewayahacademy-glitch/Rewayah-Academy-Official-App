@@ -738,7 +738,12 @@ declare
     -- REF-SUIVI (22/11/2026) : note une seule fois, pour auth.uid() seulement,
     -- l'organisation qui a envoye la famille (private.sources_inscription) ;
     -- premiere pose gagnante, n'ecrit rien d'autre.
-    'noter_source_inscription(text)'
+    'noter_source_inscription(text)',
+    -- GE NOTES-INTERNES (29/11/2026) : notes de la direction sur un eleve. Garde private.exiger_capacite('eleves.noter') via
+    -- private.ge_ouvrir (42501 sinon), cle d'idempotence, journal ; le retrait exige en plus l'auteur ou le super administrateur.
+    -- Ecrivent une ligne de private.notes_eleve (le texte n'entre jamais dans le journal) ; jamais de suppression physique.
+    'ajouter_note_eleve(uuid,text,text)',
+    'retirer_note_eleve(uuid,text,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
