@@ -30106,20 +30106,23 @@ class Traductions$ge$eleves$fr {
 	/// fr: 'Ouvrir la famille {nom}, {n} membres'
 	String marqueLue({required Object nom, required Object n}) => 'Ouvrir la famille ${nom}, ${n} membres';
 
-	/// fr: 'Replier la famille {nom}'
-	String replier({required Object nom}) => 'Replier la famille ${nom}';
+	/// fr: 'Famille {nom}'
+	String familleNom({required Object nom}) => 'Famille ${nom}';
 
-	/// fr: 'Déplier la famille {nom}'
-	String deplier({required Object nom}) => 'Déplier la famille ${nom}';
+	/// fr: 'Ouvrir la famille {nom}'
+	String ouvrirFamille({required Object nom}) => 'Ouvrir la famille ${nom}';
 
-	/// fr: 'Voir la famille {nom}'
-	String ouvrirFamille({required Object nom}) => 'Voir la famille ${nom}';
+	/// fr: '(one) {{n} élève} (other) {{n} élèves}'
+	String groupeNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève',
+		other: '${n} élèves',
+	);
 
-	/// fr: '{n} élèves'
-	String groupeNombre({required Object n}) => '${n} élèves';
-
-	/// fr: '{n} élèves affichés sur {total}'
-	String position({required Object n, required Object total}) => '${n} élèves affichés sur ${total}';
+	/// fr: '(one) {{n} élève affiché sur {total}} (other) {{n} élèves affichés sur {total}}'
+	String position({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève affiché sur ${total}',
+		other: '${n} élèves affichés sur ${total}',
+	);
 
 	/// fr: 'Voir la suite'
 	String get suite => 'Voir la suite';
@@ -81626,11 +81629,10 @@ extension on Traductions {
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'Ouvrir le dossier : ${nom}',
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Famille ${nom} · ${n}',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Ouvrir la famille ${nom}, ${n} membres',
-			'ge.eleves.replier' => ({required Object nom}) => 'Replier la famille ${nom}',
-			'ge.eleves.deplier' => ({required Object nom}) => 'Déplier la famille ${nom}',
-			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'Voir la famille ${nom}',
-			'ge.eleves.groupeNombre' => ({required Object n}) => '${n} élèves',
-			'ge.eleves.position' => ({required Object n, required Object total}) => '${n} élèves affichés sur ${total}',
+			'ge.eleves.familleNom' => ({required Object nom}) => 'Famille ${nom}',
+			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'Ouvrir la famille ${nom}',
+			'ge.eleves.groupeNombre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} élève', other: '${n} élèves', ), 
+			'ge.eleves.position' => ({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} élève affiché sur ${total}', other: '${n} élèves affichés sur ${total}', ), 
 			'ge.eleves.suite' => 'Voir la suite',
 			'ge.eleves.suiteErreur' => 'La suite n’a pas pu être lue. Réessayez dans un instant.',
 			'ge.eleves.vide' => 'Aucun élève dans cette vue.',
@@ -81773,9 +81775,9 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.placeDerniere' => 'Dernière place',
 			'ge.eleves.dossier.raisons.placesLibres' => 'Places libres',
 			'ge.eleves.dossier.raisons.classeVide' => 'Classe vide',
+			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
 			_ => null,
 		} ?? switch (path) {
-			'ge.eleves.dossier.raisons.sousLeMinimum' => 'Classe sous son minimum d\'élèves',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'Même langue de cours',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'Langue de cours différente',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'Langue inconnue',

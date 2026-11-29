@@ -19707,11 +19707,16 @@
       "ouvrir": "Ouvrir le dossier : {nom}",
       "marque": "Famille {nom} · {n}",
       "marqueLue": "Ouvrir la famille {nom}, {n} membres",
-      "replier": "Replier la famille {nom}",
-      "deplier": "Déplier la famille {nom}",
-      "ouvrirFamille": "Voir la famille {nom}",
-      "groupeNombre": "{n} élèves",
-      "position": "{n} élèves affichés sur {total}",
+      "familleNom": "Famille {nom}",
+      "ouvrirFamille": "Ouvrir la famille {nom}",
+      "groupeNombre(plural)": {
+        "one": "{n} élève",
+        "other": "{n} élèves"
+      },
+      "position(plural)": {
+        "one": "{n} élève affiché sur {total}",
+        "other": "{n} élèves affichés sur {total}"
+      },
       "suite": "Voir la suite",
       "suiteErreur": "La suite n’a pas pu être lue. Réessayez dans un instant.",
       "vide": "Aucun élève dans cette vue.",

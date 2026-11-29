@@ -14947,11 +14947,24 @@ class _Traductions$ge$eleves$ar extends Traductions$ge$eleves$fr {
 	@override String ouvrir({required Object nom}) => 'فتح ملف ⁨${nom}⁩';
 	@override String marque({required Object nom, required Object n}) => 'عائلة ⁨${nom}⁩ · ⁨${n}⁩';
 	@override String marqueLue({required Object nom, required Object n}) => 'فتح عائلة ⁨${nom}⁩، عدد الأفراد: ⁨${n}⁩';
-	@override String replier({required Object nom}) => 'طي عائلة ⁨${nom}⁩';
-	@override String deplier({required Object nom}) => 'فتح عائلة ⁨${nom}⁩';
-	@override String ouvrirFamille({required Object nom}) => 'عرض عائلة ⁨${nom}⁩';
-	@override String groupeNombre({required Object n}) => 'عدد الطلاب: ⁨${n}⁩';
-	@override String position({required Object n, required Object total}) => 'عدد الطلاب المعروضين: ⁨${n}⁩ من ⁨${total}⁩';
+	@override String familleNom({required Object nom}) => 'عائلة ⁨${nom}⁩';
+	@override String ouvrirFamille({required Object nom}) => 'فتح عائلة ⁨${nom}⁩';
+	@override String groupeNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ طالب',
+		one: 'طالب واحد',
+		two: 'طالبان',
+		few: '⁨${n}⁩ طلاب',
+		many: '⁨${n}⁩ طالبًا',
+		other: '⁨${n}⁩ طالب',
+	);
+	@override String position({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ طالب معروض من ⁨${total}⁩',
+		one: 'طالب واحد معروض من ⁨${total}⁩',
+		two: 'طالبان معروضان من ⁨${total}⁩',
+		few: '⁨${n}⁩ طلاب معروضين من ⁨${total}⁩',
+		many: '⁨${n}⁩ طالبًا معروضًا من ⁨${total}⁩',
+		other: '⁨${n}⁩ طالب معروض من ⁨${total}⁩',
+	);
 	@override String get suite => 'عرض المزيد';
 	@override String get suiteErreur => 'تعذرت قراءة الباقي. أعد المحاولة بعد قليل.';
 	@override String get vide => 'لا طلاب في هذا العرض.';
@@ -50265,11 +50278,10 @@ extension on TraductionsAr {
 			'ge.eleves.ouvrir' => ({required Object nom}) => 'فتح ملف ⁨${nom}⁩',
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'عائلة ⁨${nom}⁩ · ⁨${n}⁩',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'فتح عائلة ⁨${nom}⁩، عدد الأفراد: ⁨${n}⁩',
-			'ge.eleves.replier' => ({required Object nom}) => 'طي عائلة ⁨${nom}⁩',
-			'ge.eleves.deplier' => ({required Object nom}) => 'فتح عائلة ⁨${nom}⁩',
-			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'عرض عائلة ⁨${nom}⁩',
-			'ge.eleves.groupeNombre' => ({required Object n}) => 'عدد الطلاب: ⁨${n}⁩',
-			'ge.eleves.position' => ({required Object n, required Object total}) => 'عدد الطلاب المعروضين: ⁨${n}⁩ من ⁨${total}⁩',
+			'ge.eleves.familleNom' => ({required Object nom}) => 'عائلة ⁨${nom}⁩',
+			'ge.eleves.ouvrirFamille' => ({required Object nom}) => 'فتح عائلة ⁨${nom}⁩',
+			'ge.eleves.groupeNombre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالب', one: 'طالب واحد', two: 'طالبان', few: '⁨${n}⁩ طلاب', many: '⁨${n}⁩ طالبًا', other: '⁨${n}⁩ طالب', ), 
+			'ge.eleves.position' => ({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ طالب معروض من ⁨${total}⁩', one: 'طالب واحد معروض من ⁨${total}⁩', two: 'طالبان معروضان من ⁨${total}⁩', few: '⁨${n}⁩ طلاب معروضين من ⁨${total}⁩', many: '⁨${n}⁩ طالبًا معروضًا من ⁨${total}⁩', other: '⁨${n}⁩ طالب معروض من ⁨${total}⁩', ), 
 			'ge.eleves.suite' => 'عرض المزيد',
 			'ge.eleves.suiteErreur' => 'تعذرت قراءة الباقي. أعد المحاولة بعد قليل.',
 			'ge.eleves.vide' => 'لا طلاب في هذا العرض.',
@@ -50412,9 +50424,9 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.placeDerniere' => 'المقعد الأخير',
 			'ge.eleves.dossier.raisons.placesLibres' => 'مقاعد شاغرة',
 			'ge.eleves.dossier.raisons.classeVide' => 'حلقة فارغة',
+			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
 			_ => null,
 		} ?? switch (path) {
-			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
 			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
 			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
 			'ge.eleves.dossier.raisons.langueInconnue' => 'اللغة غير معروفة',
