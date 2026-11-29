@@ -54,3 +54,8 @@ enseignants ; supprimer une donnée existante.
 - `.github/workflows/ci.yml` ne rejoue pas les scénarios des lots GE (`scenarios_ge_*.sql`, `scenarios_equipe_invitation.sql`,
   `scenarios_paiement_plusieurs_mois.sql`) : `.github/` est hors de portée des agents. Le pilote les rejoue sur Postgres nu
   avant chaque installation ; l'ajout à `ci.yml` est à faire par le directeur ou sur son ordre.
+
+## Modèles (directeur, 29/11 : « Attention à Fable, il consomme beaucoup »)
+- Fable seulement pour une relecture où une erreur coûte de l'argent, ouvre un droit, ou abîme de vraies données ou de vrais
+  messages (paiement, remboursement, droits, placement, filtre des messages). Jamais pour concevoir une page, inventorier,
+  fusionner ou corriger des textes : Sonnet. Une relecture Fable porte sur un diff précis, pas sur tout un lot déjà relu.
