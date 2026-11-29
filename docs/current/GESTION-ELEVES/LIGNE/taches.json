@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T17:50Z",
+  "mis_a_jour": "2026-11-29T18:00Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -771,10 +771,10 @@
       "depend_de": [
         "V1-DOUBLE-VERROUS"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-facture-apres-verrou",
       "pr": 759,
-      "preuve": "Relecture du 29/11 (vraies fonctions, deux sessions). Migration prévue 20261210198300. Aucune règle d'argent nouvelle."
+      "preuve": "Relecture du 29/11 (vraies fonctions, deux sessions). Migration prévue 20261210198300. Aucune règle d'argent nouvelle. Course reproduite avant (2 cas rouges), absente après (3 cas verts, 3 fois) ; condition relue = celle lue avant le verrou (vérifié en production). Fusionnée 6e44721035. Installée : fac_emettre_apres_verrou 20261129175752 ; md5(prosrc) 86c81694… → 625bd43b… (vérifié par le postflight et après) ; droits {postgres=X/postgres} ; factures 11 (0 annulée) inchangées. Reste connu, accepté : K2 ne prend pas le verrou de facturation (K2 ne touche pas le mois courant)."
     },
     {
       "id": "V1-GESTES-SUITE",
