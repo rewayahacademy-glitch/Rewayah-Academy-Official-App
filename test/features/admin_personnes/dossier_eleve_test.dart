@@ -1,0 +1,970 @@
+// V1-E-ELEVES-FAMILLES-B : le dossier de l'eleve (GESTION-ELEVES).
+//
+// Ce que ces tests prouvent : la tete (phase, signaux, famille, freres et
+// soeurs, ce qui manque), le placement (trois bandes dans l'ordre du serveur,
+// rien de cache, pas de bouton sur une classe qui ne convient pas, photo
+// obligatoire pour un enfant, reserve confirmee, refus traduit), le retrait,
+// les corrections K1 a K5 (apercu d'abord, puis motif, puis confirmation ;
+// blocage ; refus traduit), les signalements, le journal, l'e-mail nomme
+// « e-mail », et le renouvellement de session a la notification.
+// Ce qu'ils ne prouvent pas : le serveur (les ports sont des faux), ni un
+// essai reel du renouvellement du jeton (CONTRAT-V1 §0.5).
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
+import 'package:rewayah_academy/core/capacites/port_notifications.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/ecrire_famille.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
+import 'package:rewayah_academy/core/gestion_eleves/rafraichir_session.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
+import 'package:rewayah_academy/core/gestion_eleves/signalements_eleve.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/session/source_session.dart';
+import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/menu_corrections_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/section_journal_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/section_placement_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/section_signalements_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/tete_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
+
+import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../support/gestion_eleves/faux_capacites.dart';
+import '../../support/gestion_eleves/faux_eleves_familles.dart';
+import '../../support/harnais.dart';
+
+Map<String, dynamic> _json({bool enfant = true, bool dansUneClasse = false}) =>
+    <String, dynamic>{
+      'identite': <String, dynamic>{
+        'id': 'e1',
+        'matricule': 'RA-26-4817',
+        'prenom': 'Yasmine',
+        'nom': 'Benali',
+        'genre': 'female',
+        'tranche': enfant ? 'enfant' : 'adulte',
+        'langue_cours': 'francais',
+        'langue_communication': 'fr',
+        'etat_compte': 'active',
+        'inscrit_le': '2026-11-10T09:00:00Z',
+        'foyer_id': 'f1',
+        'est_titulaire': false,
+      },
+      'tuteur': <String, dynamic>{
+        'id': 't1',
+        'matricule': 'RA-26-4001',
+        'prenom': 'Amina',
+        'nom': 'Benali',
+      },
+      'admission': <String, dynamic>{'age': 9, 'niveau': 'lecture_lente'},
+      'classes': dansUneClasse
+          ? <Map<String, dynamic>>[
+              <String, dynamic>{
+                'id': 'c1',
+                'libelle': 'Classe des lettres',
+                'fuseau': 'Asia/Riyadh',
+                'enseignant': <String, dynamic>{
+                  'id': 'p1',
+                  'prenom': 'Salma',
+                  'nom': 'Idrissi',
+                },
+                'creneaux': <Map<String, dynamic>>[
+                  <String, dynamic>{'jour': 3, 'heure': 20, 'duree': 45},
+                ],
+              },
+            ]
+          : <Map<String, dynamic>>[],
+      'presences': <String, dynamic>{'total': 0, 'dernieres': <Object>[]},
+      'progression': null,
+    };
+
+class _PortFiche implements PortFicheEleveDirection {
+  _PortFiche(this.fiche);
+
+  final FicheEleveDirection? fiche;
+
+  @override
+  Future<FicheEleveDirection?> lire(String eleveId) async => fiche;
+
+  @override
+  Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
+      ResultatDemandePaiement.demandee;
+}
+
+class _FauxConseils implements PortConseils {
+  _FauxConseils(this.lignes, {this.erreur});
+
+  final List<Conseil> lignes;
+  final Object? erreur;
+
+  @override
+  Future<PageCurseur<Conseil>> classesConseillees({
+    String? eleve,
+    String? apprenant,
+    String? curseur,
+    int taille = 20,
+  }) async {
+    if (erreur != null) Error.throwWithStackTrace(erreur!, StackTrace.current);
+    return PageCurseur<Conseil>(
+      lignes: lignes,
+      total: lignes.length,
+      suivant: null,
+      taille: taille,
+    );
+  }
+}
+
+class _FauxPlacement implements PortPlacement {
+  _FauxPlacement({this.refus});
+
+  final String? refus;
+  final List<Map<String, Object?>> gestes = <Map<String, Object?>>[];
+
+  Future<ReponseGeste> _g(String nom, Map<String, Object?> p) async {
+    gestes.add(<String, Object?>{'geste': nom, ...p});
+    if (refus != null) throw GesteRefuse(refus!);
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  @override
+  Future<ReponseGeste> placer(
+    String eleve,
+    String classe, {
+    required String motif,
+    required String cle,
+  }) => _g('placer', <String, Object?>{
+    'eleve': eleve,
+    'classe': classe,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retirerDeClasse(
+    String eleve,
+    String classe, {
+    required String motif,
+    required String cle,
+  }) => _g('retirer', <String, Object?>{
+    'eleve': eleve,
+    'classe': classe,
+    'motif': motif,
+  });
+}
+
+class _FauxSignalements implements PortSignalementsEleve {
+  _FauxSignalements(this.lignes);
+
+  final List<SignalementEleve> lignes;
+
+  @override
+  Future<List<SignalementEleve>> ouverts(String matricule) async {
+    return lignes;
+  }
+}
+
+class _FauxEmail implements PortEcrireFamille {
+  final List<Map<String, String>> envois = <Map<String, String>>[];
+
+  @override
+  Future<void> envoyer(
+    String demandeId, {
+    required String sujet,
+    required String message,
+    required String cle,
+  }) async {
+    envois.add(<String, String>{
+      'demande': demandeId,
+      'sujet': sujet,
+      'message': message,
+    });
+  }
+}
+
+Conseil _conseil(
+  String id,
+  String libelle,
+  BandeConseil bande, {
+  List<RaisonConseil> raisons = const <RaisonConseil>[],
+  int rang = 1,
+}) => Conseil(
+  rang: rang,
+  bande: bande,
+  raisons: raisons,
+  cible: CibleClasseConseil(
+    id: id,
+    libelle: libelle,
+    places: 2,
+    enseignant: 'Salma Idrissi',
+  ),
+);
+
+const List<RaisonConseil> _raisonsBonnes = <RaisonConseil>[
+  RaisonConseil(code: 'HORAIRE_IDENTIQUE', sens: 'plus'),
+  RaisonConseil(code: 'NIVEAU_IDENTIQUE', sens: 'plus'),
+];
+
+DossierEleve _dossier({
+  PhaseEleve phase = PhaseEleve.accepteSansClasse,
+  List<SignalEleve> signaux = const <SignalEleve>[],
+  List<LigneJournal> journal = const <LigneJournal>[],
+}) => DossierEleve(
+  phase: phase,
+  signaux: signaux,
+  journal: journal,
+  famille: const MarqueFamille(id: 'f1', nom: 'Benali', membres: 3, couleur: 4),
+);
+
+final Famille _famille = Famille.depuisJson(<String, dynamic>{
+  'id': 'f1',
+  'nom': 'Benali',
+  'etat': 'active',
+  'couleur': 4,
+  'titulaire': <String, dynamic>{
+    'id': 't1',
+    'prenom': 'Amina',
+    'nom': 'Benali',
+  },
+  'enfants': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e1',
+      'matricule': 'RA-26-4817',
+      'prenom': 'Yasmine',
+      'nom': 'Benali',
+      'phase': 'accepte_sans_classe',
+    },
+    <String, dynamic>{
+      'id': 'e2',
+      'matricule': 'RA-26-4818',
+      'prenom': 'Idriss',
+      'nom': 'Benali',
+      'phase': 'en_classe',
+    },
+  ],
+  'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
+})!;
+
+class _Monte {
+  _Monte({
+    required this.placement,
+    required this.corrections,
+    required this.email,
+  });
+
+  final _FauxPlacement placement;
+  final FauxCorrectionsComptes corrections;
+  final _FauxEmail email;
+}
+
+Future<_Monte> _monter(
+  WidgetTester tester, {
+  DossierEleve? dossier,
+  Object? erreurDossier,
+  List<Conseil> conseils = const <Conseil>[],
+  Object? erreurConseils,
+  FauxCapacites? capacites,
+  bool enfant = true,
+  bool dansUneClasse = false,
+  String? refusPlacement,
+  ApercuCorrection? apercu,
+  String? refusCorrection,
+  List<SignalementEleve> signalements = const <SignalementEleve>[],
+  Size taille = const Size(1440, 900),
+  TextDirection? direction,
+  ThemeMode themeMode = ThemeMode.light,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = taille;
+  addTearDown(tester.view.reset);
+  final _FauxPlacement placement = _FauxPlacement(refus: refusPlacement);
+  final FauxCorrectionsComptes corrections = FauxCorrectionsComptes(
+    apercuRendu:
+        apercu ??
+        const ApercuCorrection(
+          effets: <String, Object?>{'classesQuittees': 1},
+          blocages: <String>[],
+        ),
+    codeRefus: refusCorrection,
+  );
+  final _FauxEmail email = _FauxEmail();
+  await tester.pumpWidget(
+    hoteRoutant(
+      depart: Routes.adminPersonnesElevePour('e1'),
+      direction: direction,
+      themeMode: themeMode,
+      routes: <RouteBase>[
+        GoRoute(
+          path: Routes.adminPersonnesEleve,
+          builder: (BuildContext _, GoRouterState e) => FicheEleveDirectionPage(
+            eleveId: e.pathParameters['eleveId'] ?? '',
+          ),
+        ),
+        GoRoute(
+          path: Routes.adminPersonnes,
+          builder: (BuildContext _, GoRouterState _) =>
+              const Scaffold(body: Text('liste-personnes')),
+        ),
+      ],
+      surcharges: <Override>[
+        portFicheEleveDirectionProvider.overrideWithValue(
+          _PortFiche(
+            FicheEleveDirection.depuisJson(
+              _json(enfant: enfant, dansUneClasse: dansUneClasse),
+            ),
+          ),
+        ),
+        portElevesProvider.overrideWithValue(
+          erreurDossier != null
+              ? FauxEleves(erreurLecture: erreurDossier)
+              : FauxEleves(
+                  dossiers: <String, DossierEleve>{'e1': dossier ?? _dossier()},
+                ),
+        ),
+        portFamillesProvider.overrideWithValue(
+          FauxFamilles(arbres: <String, Famille>{'f1': _famille}),
+        ),
+        portConseilsProvider.overrideWithValue(
+          _FauxConseils(conseils, erreur: erreurConseils),
+        ),
+        portPlacementProvider.overrideWithValue(placement),
+        portCorrectionsComptesProvider.overrideWithValue(corrections),
+        portCapacitesDirectionProvider.overrideWithValue(
+          capacites ?? FauxCapacites.toutes(),
+        ),
+        portSignalementsEleveProvider.overrideWithValue(
+          _FauxSignalements(signalements),
+        ),
+        portEcrireFamilleProvider.overrideWithValue(email),
+        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+        sourceSessionProvider.overrideWithValue(_SourceCompteuse()),
+      ],
+    ),
+  );
+  await tester.pumpAndSettle();
+  return _Monte(placement: placement, corrections: corrections, email: email);
+}
+
+Future<void> _toucher(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(chargerPolicesDuDepot);
+  setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  group('tete du dossier', () {
+    testWidgets('phase, signaux, famille, freres et soeurs, ce qui manque', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        dossier: _dossier(
+          signaux: const <SignalEleve>[
+            SignalEleve.photoManquante,
+            SignalEleve.paiementRetard,
+          ],
+        ),
+      );
+      expect(find.byKey(TeteDossier.cle), findsOneWidget);
+      expect(find.text('Sans classe'), findsWidgets);
+      expect(find.text('Photo manquante'), findsOneWidget);
+      expect(find.text('Paiement en retard'), findsOneWidget);
+      expect(find.textContaining('Fait partie de la famille'), findsOneWidget);
+      expect(find.text('3 membres'), findsOneWidget);
+      // Le frere est cliquable ; la personne elle-meme n'est pas dans la liste.
+      expect(find.text('Idriss'), findsOneWidget);
+      expect(find.text('Ce qui manque'), findsOneWidget);
+      expect(
+        find.textContaining('sans elle, l\'enfant ne peut pas être placé'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'un dossier illisible : un bandeau, et la fiche reste lisible',
+      (tester) async {
+        await _monter(tester, erreurDossier: StateError('serveur'));
+        expect(find.byKey(TeteDossier.cleIndisponible), findsOneWidget);
+        expect(find.text('Phase et placement non disponibles'), findsOneWidget);
+        expect(find.text('Yasmine Benali'), findsWidgets);
+        expect(find.byKey(SectionPlacementDossier.cle), findsNothing);
+      },
+    );
+  });
+
+  group('placement conseille', () {
+    final List<Conseil> trois = <Conseil>[
+      _conseil(
+        'c1',
+        'Classe des lettres',
+        BandeConseil.conseille,
+        raisons: _raisonsBonnes,
+      ),
+      _conseil(
+        'c2',
+        'Classe du soir',
+        BandeConseil.possible,
+        raisons: const <RaisonConseil>[
+          RaisonConseil(code: 'LANGUE_DIFFERENTE', sens: 'moins'),
+        ],
+        rang: 2,
+      ),
+      _conseil(
+        'c3',
+        'Classe pleine',
+        BandeConseil.neConvientPas,
+        raisons: const <RaisonConseil>[
+          RaisonConseil(code: 'CLASSE_PLEINE', sens: 'bloque'),
+        ],
+        rang: 3,
+      ),
+    ];
+
+    testWidgets('trois bandes, ordre du serveur, rien de cache', (
+      tester,
+    ) async {
+      await _monter(tester, conseils: trois);
+      expect(find.text('Conseillées (1)'), findsOneWidget);
+      expect(find.text('Aussi possibles (1)'), findsOneWidget);
+      expect(find.text('Ne conviennent pas (1)'), findsOneWidget);
+      // La marque « Conseillée » est un mot, pas une couleur seule.
+      expect(find.text('Conseillée'), findsOneWidget);
+      expect(find.text('+ Même horaire'), findsOneWidget);
+      // Une reserve est toujours montree.
+      expect(find.text('- Langue de cours différente'), findsOneWidget);
+      // La bande qui ne convient pas est repliee, mais son titre est la.
+      expect(find.byKey(SectionPlacementDossier.cleClasse('c3')), findsNothing);
+      await _toucher(
+        tester,
+        find.byKey(SectionPlacementDossier.cleBandeNeConvientPas),
+      );
+      expect(
+        find.byKey(SectionPlacementDossier.cleClasse('c3')),
+        findsOneWidget,
+      );
+      expect(find.text('× Classe pleine'), findsOneWidget);
+      // Aucun bouton de choix sur une classe qui ne convient pas.
+      expect(find.byKey(SectionPlacementDossier.clePlacer('c3')), findsNothing);
+      expect(
+        find.byKey(SectionPlacementDossier.clePlacer('c1')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('« Placer ici » d\'une classe sans reserve : un geste, sans '
+        'feuille', (tester) async {
+      final _Monte m = await _monter(tester, conseils: trois);
+      await _toucher(
+        tester,
+        find.byKey(SectionPlacementDossier.clePlacer('c1')),
+      );
+      expect(m.placement.gestes, hasLength(1));
+      expect(m.placement.gestes.single['classe'], 'c1');
+      expect(m.placement.gestes.single['motif'], isNotEmpty);
+      expect(m.placement.gestes.single['cle'], isNotEmpty);
+      expect(
+        find.text('Yasmine est placé dans Classe des lettres.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('une classe a reserve demande une confirmation qui la cite', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(tester, conseils: trois);
+      await _toucher(
+        tester,
+        find.byKey(SectionPlacementDossier.clePlacer('c2')),
+      );
+      expect(m.placement.gestes, isEmpty);
+      expect(find.textContaining('Langue de cours différente'), findsWidgets);
+      expect(find.byKey(FeuilleConfirmation.cleConfirmer), findsOneWidget);
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(m.placement.gestes.single['classe'], 'c2');
+      expect(find.byKey(FeuilleConfirmation.cleFait), findsOneWidget);
+    });
+
+    testWidgets('un enfant sans photo : la phrase, et aucun bouton Placer', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        conseils: trois,
+        dossier: _dossier(
+          signaux: const <SignalEleve>[SignalEleve.photoManquante],
+        ),
+      );
+      expect(find.text('Une photo est nécessaire'), findsOneWidget);
+      expect(find.byKey(SectionPlacementDossier.clePlacer('c1')), findsNothing);
+      // Les classes restent visibles : rien n'est cache.
+      expect(
+        find.byKey(SectionPlacementDossier.cleClasse('c1')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sans la capacite de placer : aucun bouton', (tester) async {
+      await _monter(tester, conseils: trois, capacites: FauxCapacites.aucune());
+      expect(find.byKey(SectionPlacementDossier.clePlacer('c1')), findsNothing);
+      expect(
+        find.byKey(SectionPlacementDossier.cleClasse('c1')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('un refus du serveur est dit en une phrase', (tester) async {
+      await _monter(tester, conseils: trois, refusPlacement: 'classe_pleine');
+      await _toucher(
+        tester,
+        find.byKey(SectionPlacementDossier.clePlacer('c1')),
+      );
+      expect(find.text('Cette classe est pleine.'), findsOneWidget);
+    });
+
+    testWidgets('aucun conseil : le serveur le dit, la page aussi', (
+      tester,
+    ) async {
+      await _monter(tester);
+      expect(
+        find.text('Aucune classe à proposer pour le moment.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('conseils illisibles : une phrase et rien de place', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(tester, erreurConseils: StateError('x'));
+      expect(
+        find.textContaining('classes conseillées n\'ont pas pu être lues'),
+        findsOneWidget,
+      );
+      expect(m.placement.gestes, isEmpty);
+    });
+  });
+
+  group('classe actuelle', () {
+    testWidgets('retirer : le motif est obligatoire, puis le geste part', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(
+        tester,
+        dansUneClasse: true,
+        dossier: _dossier(phase: PhaseEleve.enClasse),
+      );
+      expect(find.text('Classe des lettres'), findsWidgets);
+      await _toucher(tester, find.byKey(SectionPlacementDossier.cleRetirer));
+      await tester.enterText(find.byType(TextField), '');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(m.placement.gestes, isEmpty);
+      expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextField),
+        'Demande de la famille',
+      );
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(m.placement.gestes.single['geste'], 'retirer');
+      expect(m.placement.gestes.single['classe'], 'c1');
+      expect(find.byKey(FeuilleConfirmation.cleFait), findsOneWidget);
+    });
+
+    testWidgets('un parti n\'a plus de classe a proposer', (tester) async {
+      await _monter(
+        tester,
+        dossier: const DossierEleve(
+          phase: PhaseEleve.parti,
+          signaux: <SignalEleve>[],
+          journal: <LigneJournal>[],
+          depart: DepartEleve(le: '2026-11-20', nature: 'depart_famille'),
+        ),
+        conseils: <Conseil>[
+          _conseil('c1', 'Classe des lettres', BandeConseil.conseille),
+        ],
+      );
+      expect(find.textContaining('est parti'), findsWidgets);
+      expect(find.byKey(SectionPlacementDossier.clePlacer('c1')), findsNothing);
+    });
+  });
+
+  group('corrections de comptes', () {
+    testWidgets('sans la capacite : pas de menu', (tester) async {
+      await _monter(tester, capacites: FauxCapacites.aucune());
+      expect(find.byKey(MenuCorrectionsDossier.cle), findsNothing);
+    });
+
+    testWidgets('K3 : champs, puis apercu, puis motif, puis confirmation', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Corriger l\'identité').last);
+      await tester.enterText(
+        find.byType(TextField).at(0),
+        'Yasmina',
+      );
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      // L'apercu d'abord : rien n'est encore ecrit.
+      expect(m.corrections.gestes, isEmpty);
+      expect(find.byKey(FeuilleCorrection.cleApercu), findsOneWidget);
+      expect(find.text('Classes quittées : 1'), findsOneWidget);
+      expect(find.text('De son côté'), findsOneWidget);
+      // Sans motif : refuse, rien ne part.
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(m.corrections.gestes, isEmpty);
+      expect(find.byKey(FeuilleCorrection.cleErreur), findsOneWidget);
+      await tester.enterText(
+        find.byType(TextField),
+        'Faute de frappe a l\'inscription',
+      );
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(m.corrections.gestes.single.nom, 'corriger_identite');
+      expect(m.corrections.gestes.single.params['prenom'], 'Yasmina');
+      expect(m.corrections.gestes.single.params['cle'], isNotEmpty);
+      expect(find.byKey(FeuilleCorrection.cleFait), findsOneWidget);
+    });
+
+    testWidgets(
+      'un geste bloque : la raison, et pas de bouton de confirmation',
+      (tester) async {
+        final _Monte m = await _monter(
+          tester,
+          enfant: false,
+          apercu: const ApercuCorrection(
+            effets: <String, Object?>{},
+            blocages: <String>['autre_titulaire'],
+          ),
+        );
+        await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+        await _toucher(tester, find.text('Changer cet élève en tuteur').last);
+        await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+        expect(
+          find.text('Ce geste est impossible pour le moment'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('autre titulaire'), findsOneWidget);
+        expect(find.byKey(FeuilleCorrection.cleConfirmer), findsNothing);
+        expect(m.corrections.gestes, isEmpty);
+      },
+    );
+
+    testWidgets('un refus du serveur est traduit', (tester) async {
+      await _monter(tester, refusCorrection: 'classe_incompatible');
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Retirer le profil d\'élève').last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(
+        find.byType(TextField),
+        'Inscrit par erreur',
+      );
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(
+        find.textContaining('La classe actuelle ne convient pas'),
+        findsOneWidget,
+      );
+      expect(find.byKey(FeuilleCorrection.cleFait), findsNothing);
+    });
+
+    testWidgets('K5 sans preuve : refuse avant l\'apercu', (tester) async {
+      final _Monte m = await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(
+        tester,
+        find.text('Changer le type : enfant ou adulte').last,
+      );
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      expect(find.byKey(FeuilleCorrection.cleApercu), findsNothing);
+      expect(find.byKey(FeuilleCorrection.cleErreur), findsOneWidget);
+      expect(m.corrections.gestes, isEmpty);
+    });
+
+    testWidgets('K4 a : un age hors de 6 a 17 ans est refuse avant l\'apercu', (
+      tester,
+    ) async {
+      await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(
+        tester,
+        find.text('Ajouter un enfant à cette famille').last,
+      );
+      await tester.enterText(find.byType(TextField).at(0), 'Nour');
+      await tester.enterText(find.byType(TextField).at(1), 'Benali');
+      await tester.tap(find.text('Féminin'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        '${DateTime.now().year - 3}',
+      );
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      expect(find.byKey(FeuilleCorrection.cleApercu), findsNothing);
+      expect(
+        find.text('L\'âge d\'un enfant doit être compris entre 6 et 17 ans.'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('signalements, journal, e-mail', () {
+    testWidgets('un signalement ouvert, avec la note de l\'enseignant', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        signalements: <SignalementEleve>[
+          SignalementEleve(
+            id: 's1',
+            prioritaire: false,
+            categorie: CategorieSignalement.presence,
+            statut: StatutSignalement.ouvert,
+            creeLe: DateTime(2026, 11, 20),
+            note: 'Trois retards de suite',
+          ),
+        ],
+      );
+      expect(find.byKey(SectionSignalementsDossier.cle), findsOneWidget);
+      expect(find.textContaining('Trois retards de suite'), findsOneWidget);
+      expect(find.text('Note de l\'enseignant'), findsOneWidget);
+      // La section dit d'ou viennent les signalements.
+      expect(
+        find.textContaining('déposés par les enseignants'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sans signalement : une phrase', (tester) async {
+      await _monter(tester);
+      expect(
+        find.text('Aucun signalement ouvert pour cet élève.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'sans la capacite des signalements : la section n\'existe pas',
+      (tester) async {
+        await _monter(tester, capacites: FauxCapacites.aucune());
+        expect(find.byKey(SectionSignalementsDossier.cle), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'le journal : le geste, la personne, l\'issue ; jamais le motif',
+      (tester) async {
+        await _monter(
+          tester,
+          dossier: _dossier(
+            journal: <LigneJournal>[
+              LigneJournal(
+                le: DateTime(2026, 11, 25, 10),
+                geste: 'placer_eleve',
+                par: 'Sofia B.',
+                parAgent: false,
+                code: 'fait',
+              ),
+              LigneJournal(
+                le: DateTime(2026, 11, 24, 10),
+                geste: 'placer_eleve',
+                par: '',
+                parAgent: true,
+                code: 'classe_pleine',
+              ),
+            ],
+          ),
+        );
+        expect(find.byKey(SectionJournalDossier.cle), findsOneWidget);
+        expect(find.text('Placement dans une classe'), findsNWidgets(2));
+        expect(find.textContaining('Sofia B.'), findsOneWidget);
+        expect(find.textContaining('par l\'assistant IA'), findsOneWidget);
+        expect(
+          find.textContaining('refusé : Cette classe est pleine.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('l\'e-mail se dit « e-mail », et part', (tester) async {
+      final _Monte m = await _monter(tester);
+      final Finder lien = find.byKey(LienEcrireEmail.cle);
+      expect(lien, findsOneWidget);
+      expect(find.text('Écrire un e-mail'), findsOneWidget);
+      await _toucher(tester, lien);
+      await tester.enterText(find.byType(TextField).at(0), 'Rentree');
+      await tester.enterText(find.byType(TextField).at(1), 'Bonjour');
+      await _toucher(tester, find.byKey(FeuilleEmail.cleEnvoyer));
+      expect(m.email.envois.single, <String, String>{
+        'demande': 'd1',
+        'sujet': 'Rentree',
+        'message': 'Bonjour',
+      });
+      expect(find.byKey(FeuilleEmail.cleFait), findsOneWidget);
+    });
+
+    testWidgets(
+      'l\'e-mail n\'existe pas sans la capacite de voir les contacts',
+      (tester) async {
+        await _monter(tester, capacites: FauxCapacites.aucune());
+        expect(find.byKey(LienEcrireEmail.cle), findsNothing);
+      },
+    );
+  });
+
+  group('rendu : 1280, 390, arabe, sombre', () {
+    final List<Conseil> deux = <Conseil>[
+      _conseil(
+        'c1',
+        'Classe des lettres',
+        BandeConseil.conseille,
+        raisons: _raisonsBonnes,
+      ),
+      _conseil('c2', 'Classe du soir', BandeConseil.possible, rang: 2),
+    ];
+    for (final Size taille in const <Size>[
+      Size(1280, 800),
+      Size(1440, 900),
+      Size(390, 844),
+    ]) {
+      testWidgets('${taille.width.toInt()} : sans debordement', (tester) async {
+        await _monter(tester, conseils: deux, taille: taille);
+        expect(tester.takeException(), isNull);
+        // La colonne reste bornee : jamais etiree sur toute la largeur.
+        final double largeur = tester
+            .getSize(find.byKey(TeteDossier.cle))
+            .width;
+        expect(largeur, lessThanOrEqualTo(FicheEleveDirectionPage.largeurMax));
+      });
+    }
+
+    testWidgets('sombre, 1440 : sans debordement', (tester) async {
+      await _monter(tester, conseils: deux, themeMode: ThemeMode.dark);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('arabe', () {
+    setUp(() => LocaleSettings.setLocale(AppLocale.ar));
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    final List<Conseil> deux = <Conseil>[
+      _conseil(
+        'c1',
+        'Classe des lettres',
+        BandeConseil.conseille,
+        raisons: _raisonsBonnes,
+      ),
+    ];
+    testWidgets('arabe de droite a gauche, 390 : sans debordement', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        conseils: deux,
+        taille: const Size(390, 844),
+        direction: TextDirection.rtl,
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(SectionPlacementDossier.cle), findsOneWidget);
+    });
+  });
+
+  group('rafraichissement de session (CONTRAT-V1 §4.6)', () {
+    NotificationTuteur notif(String id, String evenement, {bool lue = false}) =>
+        NotificationTuteur(
+          id: id,
+          titre: 't',
+          date: DateTime(2026, 11, 29),
+          evenement: evenement,
+          lue: lue,
+        );
+
+    test('seuls les trois evenements, non lus, une seule fois', () {
+      final Set<String> traitees = <String>{};
+      final List<NotificationTuteur> liste = <NotificationTuteur>[
+        notif('1', 'compte_corrige'),
+        notif('2', 'enfant_ajoute'),
+        notif('3', 'capacites_changees'),
+        notif('4', 'paiement_recu'),
+        notif('5', 'compte_corrige', lue: true),
+      ];
+      expect(aTraiterPourLaSession(liste, traitees).map((n) => n.id), <String>[
+        '1',
+        '2',
+        '3',
+      ]);
+      traitees.add('1');
+      expect(aTraiterPourLaSession(liste, traitees).map((n) => n.id), <String>[
+        '2',
+        '3',
+      ]);
+    });
+
+    test(
+      'la notification renouvelle la session et relit les capacites',
+      () async {
+        final _SourceCompteuse source = _SourceCompteuse();
+        final FauxCapacites caps = FauxCapacites.toutes();
+        final ProviderContainer c = ProviderContainer(
+          overrides: <Override>[
+            sourceSessionProvider.overrideWithValue(source),
+            portCapacitesDirectionProvider.overrideWithValue(caps),
+          ],
+        );
+        addTearDown(c.dispose);
+        await c.read(capacitesDirectionProvider.future);
+        expect(caps.lectures, 1);
+        final Provider<int> sonde = Provider<int>((Ref ref) {
+          surNotificationsDeSession(ref, <NotificationTuteur>[
+            notif('a', 'capacites_changees'),
+          ]);
+          return 0;
+        });
+        c.read(sonde);
+        await Future<void>.delayed(Duration.zero);
+        expect(source.rafraichissements, 1);
+        // Relue a la prochaine demande : le provider a ete invalide.
+        await c.read(capacitesDirectionProvider.future);
+        expect(caps.lectures, 2);
+        // La meme notification ne renouvelle pas deux fois.
+        final Provider<int> sonde2 = Provider<int>((Ref ref) {
+          surNotificationsDeSession(ref, <NotificationTuteur>[
+            notif('a', 'capacites_changees'),
+          ]);
+          return 0;
+        });
+        c.read(sonde2);
+        await Future<void>.delayed(Duration.zero);
+        expect(source.rafraichissements, 1);
+      },
+    );
+  });
+}
+
+class _SourceCompteuse implements SourceSession {
+  int rafraichissements = 0;
+
+  @override
+  Stream<SessionState> etats() => const Stream<SessionState>.empty();
+
+  @override
+  Future<void> rafraichir() async => rafraichissements++;
+}

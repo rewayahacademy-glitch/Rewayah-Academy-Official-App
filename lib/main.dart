@@ -176,6 +176,8 @@ import 'core/foyer/port_reprises_admin.dart';
 import 'core/foyer/reprises_admin_supabase.dart';
 import 'core/fraicheur/port_veille.dart';
 import 'core/fraicheur/veille_supabase.dart';
+import 'core/gestion_eleves/capacites_direction.dart';
+import 'core/gestion_eleves/capacites_direction_supabase.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/identite/matricule_supabase.dart';
 import 'core/identite/nom_propre.dart';
@@ -568,6 +570,12 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portFusionClassesProvider.overrideWithValue(
     FusionClassesSupabase(Supabase.instance.client),
+  ),
+  // GESTION-ELEVES (CONTRAT-V1 §4.2) : les capacites de la direction, lues
+  // par `mes_capacites()`. Le dossier de l'eleve n'affiche un geste que si
+  // le serveur l'a accorde (le serveur reste la barriere).
+  portCapacitesDirectionProvider.overrideWithValue(
+    CapacitesDirectionSupabase(Supabase.instance.client),
   ),
   portPilotageProvider.overrideWithValue(
     PilotageSupabase(Supabase.instance.client),

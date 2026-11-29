@@ -51,6 +51,12 @@ import '../inscription/questionnaire/interludes_onboarding.dart'
 import '../inscription/questionnaire/onboarding_donnees.dart'
     show QuantiteMemorisee;
 import '../parcours_offres/libelles_parcours.dart';
+import 'dossier/ecrire_email_dossier.dart';
+import 'dossier/menu_corrections_dossier.dart';
+import 'dossier/section_journal_dossier.dart';
+import 'dossier/section_placement_dossier.dart';
+import 'dossier/section_signalements_dossier.dart';
+import 'dossier/tete_dossier.dart';
 import 'section_paiement_fiche.dart';
 
 /// La fiche d'un eleve, lue par la direction (`/admin/personnes/eleves/:id`).
@@ -142,6 +148,9 @@ class _Corps extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        // V1-E-ELEVES-FAMILLES-B : la classe d'abord, c'est le geste du
+        // dossier (placer, transferer, retirer).
+        SectionPlacementDossier(fiche: f),
         _SectionIdentite(fiche: f),
         Ecart.vXxl,
         if (f.paiement case final PaiementFiche paiement) ...<Widget>[
@@ -156,6 +165,8 @@ class _Corps extends ConsumerWidget {
         _SectionAdmission(fiche: f),
         Ecart.vXxl,
         _SectionProgression(fiche: f),
+        SectionSignalementsDossier(matricule: f.matricule, formatDate: _date),
+        SectionJournalDossier(eleveId: f.id, formatDate: _date),
       ],
     );
     final Widget annexe = Column(
@@ -182,6 +193,8 @@ class _Corps extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _Entete(fiche: f),
+            Ecart.vLg,
+            TeteDossier(fiche: f),
             Ecart.vXxl,
             ColonnesFiche(principal: principal, annexe: annexe),
           ],
@@ -301,6 +314,7 @@ class _Entete extends StatelessWidget {
               ),
             ),
             StatusPill(libelle: etat.$1, ton: etat.$2),
+            MenuCorrectionsDossier(fiche: f),
           ],
         ),
       ),
@@ -517,25 +531,29 @@ class _SectionFamille extends StatelessWidget {
         ),
         LigneWhatsappDirection(cible: (candidatureId: null, profilId: tu.id)),
       ],
-      pied: matricule == null
-          ? null
-          : Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ActionPrincipale(
-                libelle: k.ouvrir,
-                niveau: NiveauAction.secondaire,
-                pleineLargeur: false,
-                onPress: () => context.go(
-                  Uri(
-                    path: Routes.adminPersonnes,
-                    queryParameters: <String, String>{
-                      'onglet': 'familles',
-                      'element': matricule,
-                    },
-                  ).toString(),
-                ),
+      pied: Wrap(
+        spacing: AppSpacing.lg,
+        runSpacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: <Widget>[
+          if (matricule != null)
+            ActionPrincipale(
+              libelle: k.ouvrir,
+              niveau: NiveauAction.secondaire,
+              pleineLargeur: false,
+              onPress: () => context.go(
+                Uri(
+                  path: Routes.adminPersonnes,
+                  queryParameters: <String, String>{
+                    'onglet': 'familles',
+                    'element': matricule,
+                  },
+                ).toString(),
               ),
             ),
+          LienEcrireEmail(foyerId: fiche.foyerId, nomFamille: tu.nom ?? ''),
+        ],
+      ),
     );
   }
 }
