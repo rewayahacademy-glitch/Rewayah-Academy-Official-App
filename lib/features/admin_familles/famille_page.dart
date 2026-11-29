@@ -7,11 +7,14 @@
 // contacts arrivent vides pour une personne qui n'a pas le droit de les voir ;
 // la page le dit au lieu de les inventer.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -25,12 +28,16 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/local_feedback.dart';
+import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_comptes/gestes_compte.dart'
+    show BilanSuppression, VueBilanSuppression;
 import '../admin_eleves/libelles_eleves.dart';
+import '../admin_eleves/suppression_compte.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte, heureMinute;
 import 'arbre_famille.dart';
 import 'familles_donnees.dart';
@@ -71,6 +78,8 @@ class FamillePage extends ConsumerStatefulWidget {
 
 class _FamillePageState extends ConsumerState<FamillePage> {
   String? _retour;
+  bool _suppressionEnCours = false;
+  BilanSuppression? _bilan;
 
   void _retourListe() {
     if (context.canPop()) {
@@ -90,6 +99,34 @@ class _FamillePageState extends ConsumerState<FamillePage> {
     }
   }
 
+  /// « Supprimer ce compte » : le compte du titulaire (le geste de l'ancienne
+  /// page Comptes, avec sa confirmation et sa double verification).
+  Future<void> _supprimer(Famille f) async {
+    if (_suppressionEnCours) return;
+    final NoeudAdulte t0 = f.titulaire;
+    final BilanSuppression? bilan = await supprimerUnCompte(
+      context,
+      ref,
+      compteASupprimer(
+        profilId: t0.id,
+        identifiant: t0.matricule ?? '',
+        prenom: t0.prenom,
+        nom: t0.nom,
+        role: AppRole.guardian,
+      ),
+      onDebut: () => setState(() {
+        _suppressionEnCours = true;
+        _bilan = null;
+      }),
+    );
+    if (bilan == null || !mounted) return;
+    ref.invalidate(familleProvider(widget.foyerId));
+    setState(() {
+      _suppressionEnCours = false;
+      _bilan = bilan;
+    });
+  }
+
   Future<void> _copier(String courriel) async {
     await Clipboard.setData(ClipboardData(text: courriel));
     if (mounted) setState(() => _retour = t.ge.familles.page.courrielCopie);
@@ -105,6 +142,16 @@ class _FamillePageState extends ConsumerState<FamillePage> {
           ? t.ge.familles.titre
           : t.ge.familles.page.titre(nom: famille.nom),
       onRetour: _retourListe,
+      actionsEntete: <Widget>[
+        if (famille != null)
+          MenuActions(
+            points: true,
+            objet: nomComplet(famille.titulaire.prenom, famille.titulaire.nom),
+            actions: <EntreeAction>[
+              entreeSupprimerCompte(() => unawaited(_supprimer(famille))),
+            ],
+          ),
+      ],
       child: BlocAsynchrone<Famille?>(
         valeur: lue,
         squelette: const Skeleton.liste(lignes: 4),
@@ -159,6 +206,11 @@ class _FamillePageState extends ConsumerState<FamillePage> {
     final Widget fiches = PileCartes(
       children: <Widget>[
         LocalFeedback(message: _retour),
+        if (_bilan case final BilanSuppression bilan)
+          VueBilanSuppression(
+            bilan: bilan,
+            onFermer: () => setState(() => _bilan = null),
+          ),
         AppCard(
           key: FamillePage.cleEtat,
           child: Column(

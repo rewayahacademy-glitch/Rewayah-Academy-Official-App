@@ -3,48 +3,34 @@ import '../../core/classes/nom_classe_distinct.dart';
 import '../../core/domain/enums.dart';
 import '../../core/i18n/pays_iso.dart' show formeDeRecherche;
 
-/// Les vues de la page Comptes, une par population (directeur, 30/10/2026,
-/// capture de l'ecran Comptes au telephone) : « les eleves doivent etre a
-/// part, parce qu'on ne peut pas ajouter les tuteurs directement dans une
-/// classe ». Cette decision prevaut, pour cette page, sur LISTES-1 §6 (une
-/// seule liste filtree par role).
-///
-/// Une vue range les comptes par role : un tuteur qui est aussi eleve est une
-/// fois dans Familles et une fois dans Eleves, jamais deux fois dans la meme
-/// vue. Deux formes existent : deux profils (une ligne de chaque role), ou un
-/// seul compte `guardian` qui apprend pour lui-meme (D5 du 30/10/2026,
-/// [CompteAdmin.apprenant]) : sa ligne est alors dans les deux vues.
+/// Les vues de la page Comptes. Depuis GESTION-ELEVES (G3 bis, directeur,
+/// 29/11/2026 : « pourquoi vous creez une surcouche ? ») les eleves et les
+/// familles ont leurs pages (`/admin/eleves`, `/admin/familles`) : il ne reste
+/// ici que les enseignants et la direction.
 enum VueComptes {
-  /// Les profils d'eleves, enfants et adultes autonomes.
-  eleves,
-
-  /// Les tuteurs, avec les eleves qui leur sont rattaches.
-  familles,
-
   /// Les enseignants et l'etat de leur dossier.
   enseignants,
 
   /// L'administration, la comptabilite et le controle.
   direction;
 
-  /// Les vues d'un compte, vides quand son role est illisible (il est alors
+  /// Les vues d'un compte, vides pour un eleve ou un tuteur (ils sont dans
+  /// Eleves et Familles) ou quand son role est illisible (il est alors
   /// signale au-dessus des vues, jamais range au hasard).
   static Set<VueComptes> de(CompteAdmin c) => <VueComptes>{
     ?switch (c.role) {
-      AppRole.student => VueComptes.eleves,
-      AppRole.guardian => VueComptes.familles,
       AppRole.teacher => VueComptes.enseignants,
       AppRole.admin ||
       AppRole.accountant ||
       AppRole.associe ||
       AppRole.controller => VueComptes.direction,
-      null => null,
+      AppRole.student || AppRole.guardian || null => null,
     },
-    if (c.apprenant) VueComptes.eleves,
   };
 
   /// La vue ouverte quand l'adresse n'en dit aucune : la premiere, dans
-  /// l'ordre des vues, qui contient une decision en attente ; sinon Eleves.
+  /// l'ordre des vues, qui contient une decision en attente ; sinon les
+  /// enseignants.
   static VueComptes parDefaut(List<CompteAdmin> comptes) {
     for (final VueComptes vue in VueComptes.values) {
       if (comptes.any(
@@ -54,7 +40,7 @@ enum VueComptes {
         return vue;
       }
     }
-    return VueComptes.eleves;
+    return VueComptes.enseignants;
   }
 }
 

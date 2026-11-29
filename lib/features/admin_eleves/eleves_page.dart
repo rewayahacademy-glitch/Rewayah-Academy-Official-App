@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/service_groupes.dart';
+import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
@@ -37,6 +38,7 @@ import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/rangee_filtres.dart';
@@ -44,9 +46,12 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_comptes/gestes_compte.dart'
+    show BilanSuppression, VueBilanSuppression;
 import '../admin_familles/familles_donnees.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte;
 import 'libelles_eleves.dart';
+import 'suppression_compte.dart';
 
 /// Ce que la liste demande au serveur. Deux requetes egales partagent la meme
 /// lecture ; la suite par curseur repart de zero quand elle change.
@@ -121,10 +126,14 @@ elevesPremierePageProvider = FutureProvider.autoDispose
 /// La page Eleves.
 class ElevesPage extends ConsumerStatefulWidget {
   /// Cree la page ; [vueInitiale] vient de `?vue=` dans l'adresse.
-  const ElevesPage({this.vueInitiale, super.key});
+  const ElevesPage({this.vueInitiale, this.rechercheInitiale = '', super.key});
 
   /// La vue ouverte, ou « Tous ».
   final VueEleves? vueInitiale;
+
+  /// Le texte cherche a l'ouverture (`?q=` : un matricule venu de la
+  /// recherche, par exemple).
+  final String rechercheInitiale;
 
   /// Une valeur d'adresse (`sans_classe`) vers la vue, nulle si inconnue.
   static VueEleves? vueDeAdresse(String? valeur) {
@@ -156,13 +165,19 @@ class ElevesPage extends ConsumerStatefulWidget {
 
 class _ElevesPageState extends ConsumerState<ElevesPage> {
   late VueEleves _vue = widget.vueInitiale ?? VueEleves.tous;
-  String _recherche = '';
+  late String _recherche = widget.rechercheInitiale.trim().length >= 2
+      ? widget.rechercheInitiale.trim()
+      : '';
+  BilanSuppression? _bilan;
+  bool _suppressionEnCours = false;
   String? _classe;
   String? _foyer;
   String? _signal;
   bool _parFamille = false;
   final Set<String> _repliees = <String>{};
-  final TextEditingController _saisie = TextEditingController();
+  late final TextEditingController _saisie = TextEditingController(
+    text: widget.rechercheInitiale,
+  );
   Timer? _attente;
 
   // La suite par curseur de la requete en cours.
@@ -207,6 +222,33 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       _classe = null;
       _foyer = null;
       _signal = null;
+    });
+  }
+
+  Future<void> _supprimer(LigneEleve e, RequeteEleves requete) async {
+    if (_suppressionEnCours) return;
+    final BilanSuppression? bilan = await supprimerUnCompte(
+      context,
+      ref,
+      compteASupprimer(
+        profilId: e.id,
+        identifiant: e.matricule,
+        prenom: e.prenom,
+        nom: e.nom,
+        role: AppRole.student,
+      ),
+      onDebut: () => setState(() {
+        _suppressionEnCours = true;
+        _bilan = null;
+      }),
+    );
+    if (bilan == null || !mounted) return;
+    ref.invalidate(elevesPremierePageProvider(requete));
+    setState(() {
+      _suppressionEnCours = false;
+      _bilan = bilan;
+      _suite = <LigneEleve>[];
+      _curseur = null;
     });
   }
 
@@ -451,7 +493,19 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   ) {
     _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
     final List<LigneEleve> lignes = <LigneEleve>[...page.lignes, ..._suite];
-    final Widget commandes = _commandes(requete, bureau, menus);
+    final Widget commandes = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (_bilan case final BilanSuppression bilan) ...<Widget>[
+          VueBilanSuppression(
+            bilan: bilan,
+            onFermer: () => setState(() => _bilan = null),
+          ),
+          Ecart.vMd,
+        ],
+        _commandes(requete, bureau, menus),
+      ],
+    );
 
     if (lignes.isEmpty) {
       return Column(
@@ -496,6 +550,15 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       cle: (LigneEleve e) => ElevesPage.cleLigne(e.id),
       colonnes: _colonnes(),
       onSelectionner: _ouvrir,
+      // « Supprimer ce compte » : le geste de l'ancienne page Comptes, avec
+      // sa confirmation et sa double verification.
+      actionsLigne: (BuildContext _, LigneEleve e) => MenuActions(
+        points: true,
+        objet: nomComplet(e.prenom, e.nom),
+        actions: <EntreeAction>[
+          entreeSupprimerCompte(() => unawaited(_supprimer(e, requete))),
+        ],
+      ),
       piedDePage: pied,
     );
   }

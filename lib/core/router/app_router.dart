@@ -2544,6 +2544,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 vueInitiale: d_eleves_page.ElevesPage.vueDeAdresse(
                   etat.uri.queryParameters['vue'],
                 ),
+                rechercheInitiale: etat.uri.queryParameters['q'] ?? '',
               ),
             ),
           ),
@@ -2610,6 +2611,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // adresse jusqu'a l'etape (e).
       GoRouteSure(
         path: Routes.adminPersonnes,
+        // G3 bis (29/11/2026) : les onglets Eleves et Familles n'existent plus
+        // ici, leurs anciennes adresses ouvrent les nouvelles pages.
+        redirect: (BuildContext _, GoRouterState etat) =>
+            switch (etat.uri.queryParameters['onglet']) {
+              'eleves' => RoutesGestionEleves.eleves,
+              'familles' => RoutesGestionEleves.familles,
+              _ => null,
+            },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
           child: PageDifferee(
@@ -2654,6 +2663,19 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // defaut mesure le 18 septembre 2026.
       GoRouteSure(
         path: Routes.adminPersonnesComptes,
+        // G3 bis : les vues Eleves et Familles de Comptes ne sont plus ; les
+        // anciennes adresses (`?vue=` et l'ancien `?role=`) ouvrent les pages
+        // qui les remplacent.
+        redirect: (BuildContext _, GoRouterState etat) {
+          final Map<String, String> q = etat.uri.queryParameters;
+          if (q['vue'] == 'eleves' || q['role'] == 'student') {
+            return RoutesGestionEleves.eleves;
+          }
+          if (q['vue'] == 'familles' || q['role'] == 'guardian') {
+            return RoutesGestionEleves.familles;
+          }
+          return null;
+        },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
           // DASH-ADM-ECHUS : `?filtre=echus` ouvre la page sur les acces echus.
