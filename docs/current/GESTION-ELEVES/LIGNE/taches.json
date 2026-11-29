@@ -833,6 +833,21 @@
       "branche": "claude/student-management-redesign-c8uhaq-cl-s1",
       "pr": 763,
       "preuve": "Production 29/11 : 448 comptes éligibles pour 4 candidatures confirmées ; moteur et porte lisent deux photos différentes. Migration prévue 20261210198500. PR #763. Relecture du 29/11 : AR2 et AR3 justes ; photo BLOQUANTE : la vraie photo d'un enfant est student_profiles.avatar_storage_key (poser_photo_eleve, photo_source) ; la porte, ge_signaux et la vitrine lisent profiles.photo_storage_key, jamais écrit pour un mineur. Production : réglage photo_enfant_obligatoire = true, 12 mineurs, 2 photos réelles, 0 dans profiles : la porte refuse aujourd'hui tout mineur. Correction relancée dans la même PR : une seule source pour la porte, les signaux, la vitrine et le moteur ; remplaçant non recruté refusé (mineur). Relecture 2 (69e6a2a126) : installable, 53 suites vertes, parité 0 divergence (13 sans la migration). CI verte (11 travaux). Fusionnée le 29/11 (5ed6ee5733) ; migration 20261210198500 installée en production le 29/11 (version 20261129191921) : 17 md5 vérifiés identiques à l'agent et au relecteur (porte f787f59b, ge_placement_refus 89a70e6b, moteur_sujets ef51d065, photo_eleve_cle e3ab8e8a, enseignant_recrute 6bdd9109...) ; remplacants_possibles_seance inchangée (eb2ac900) ; aucune donnée touchée (journal nom_banque 0, 4 classes ouvertes) ; 2 enfants sur 12 vus avec leur photo (0 avant) ; les 5 enseignants qui passaient la porte restent recrutés. Mineur noté : lister_arrivees ne filtre pas sp0.deleted_at (sans effet)."
+    },
+    {
+      "id": "OF-S1",
+      "vague": 1,
+      "lot": "OF-S1",
+      "titre": "La liste « Entretiens à faire en premier » (lecture serveur pour la direction) : candidats prêts rangés par ce qu'ils débloquent (femmes d'abord pour les filles et les femmes, personnes débloquées, heures, ancienneté)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "CL-S1"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-of-s1",
+      "pr": 764,
+      "preuve": "Relecture indépendante en trois passes (29/11) : performance corrigée (460 ms puis 48 à 68 ms par page, 400 candidats et 50 élèves), porte des missions (lire ET planifier_entretien), recrutés au plafond par les aides de la porte, ordre arbitré par le pilote (personnes débloquées avant l'ancienneté), mêmes résultats que la v1. CI verte. Fusionnée le 29/11 (4d0a5b5cf3) ; migration 20261210198600 installée le 29/11 (version 20261129223010) : entretiens_a_faire bb144d572ea5d2a51d89a0dcd37ffba6, of_cote 7bb5a726a2b1efd246a817670f33d9ce, STABLE, anon refusé. Reste : scénario à ajouter à ci.yml (zone du directeur) ; écran OF-E0."
     }
   ]
 }
