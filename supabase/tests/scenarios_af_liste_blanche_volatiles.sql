@@ -53,6 +53,11 @@ declare
     'ajouter_enfant_famille(uuid,text,text,text,integer,text,text,uuid)',
     'rattacher_enfant_famille(uuid,uuid,text,uuid)',
     'changer_type_eleve(uuid,text,integer,text,text,uuid)',
+    -- V1-NOMS-DOUBLES (29/11/2026) : confirmer ou corriger le nom d'un eleve ou d'un tuteur signale. Qui peut appeler : la
+    -- personne qui a la capacite comptes.corriger (private.ge_ouvrir), cle d'idempotence, motif de 3 a 500 signes. Ce qu'elle
+    -- ecrit : par corriger_identite le nom du profil ; seule, le nom de la ligne de la demande (colonne nom, quand elle est
+    -- vide) ; private.ge_journal. Elle ne touche ni le matricule ni aucune suppression. Relue par l'agent du lot.
+    'corriger_nom(uuid,text,text,text,uuid)',
     'abandonner_reprise_tresorerie(bigint,text)',
     'accepter_demande_presentation(uuid)',
     -- FAC-E-01 (18/10) : la direction accorde et retire les bourses, note les parrainages.

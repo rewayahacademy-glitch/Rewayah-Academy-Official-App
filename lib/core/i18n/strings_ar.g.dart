@@ -134,6 +134,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$onboarding$ar onboarding = _Traductions$onboarding$ar._(_root);
 	@override late final _Traductions$whatsapp$ar whatsapp = _Traductions$whatsapp$ar._(_root);
 	@override late final _Traductions$ge$ar ge = _Traductions$ge$ar._(_root);
+	@override late final _Traductions$nomsDoubles$ar nomsDoubles = _Traductions$nomsDoubles$ar._(_root);
 }
 
 // Path: notifications
@@ -2704,6 +2705,49 @@ class _Traductions$ge$ar extends Traductions$ge$fr {
 	@override late final _Traductions$ge$inscriptions$ar inscriptions = _Traductions$ge$inscriptions$ar._(_root);
 	@override late final _Traductions$ge$placement$ar placement = _Traductions$ge$placement$ar._(_root);
 	@override late final _Traductions$ge$moteurs$ar moteurs = _Traductions$ge$moteurs$ar._(_root);
+}
+
+// Path: nomsDoubles
+class _Traductions$nomsDoubles$ar extends Traductions$nomsDoubles$fr {
+	_Traductions$nomsDoubles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String nomRepeteSoi({required Object nom}) => 'اسم عائلتك مكتوب «⁨${nom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟';
+	@override String nomRepeteEnfant({required Object nom}) => 'اسم العائلة مكتوب «⁨${nom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟';
+	@override String nomDansPrenomSoi({required Object nom, required Object prenom}) => 'اسم العائلة ⁨${nom}⁩ موجود أصلًا في اسمك الأول. هل نُبقي «⁨${prenom}⁩» فقط اسمًا أول؟';
+	@override String nomDansPrenomEnfant({required Object nom, required Object prenom}) => 'اسم العائلة ⁨${nom}⁩ موجود أصلًا في الاسم الأول. هل نُبقي «⁨${prenom}⁩» فقط اسمًا أول؟';
+	@override String prenomRepeteSoi({required Object prenom}) => 'اسمك الأول مكتوب «⁨${prenom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟';
+	@override String prenomRepeteEnfant({required Object prenom}) => 'الاسم الأول مكتوب «⁨${prenom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟';
+	@override String get ouiNomSoi => 'نعم، هذا اسمي';
+	@override String get ouiNomEnfant => 'نعم، هذا اسمه';
+	@override String get ouiPrenomSoi => 'نعم، هذا اسمي الأول';
+	@override String get ouiPrenomEnfant => 'نعم، هذا اسمه الأول';
+	@override String get rienNeChange => 'لا يتغير شيء.';
+	@override String corrigerNom({required Object propose}) => 'التصحيح إلى «⁨${propose}⁩»';
+	@override String corrigerNomDetail({required Object propose}) => 'يصبح اسم العائلة «⁨${propose}⁩».';
+	@override String corrigerPrenom({required Object propose}) => 'التصحيح إلى «⁨${propose}⁩»';
+	@override String corrigerPrenomDetail({required Object propose}) => 'يصبح الاسم الأول «⁨${propose}⁩».';
+	@override String get ouiPrenomSeul => 'نعم، الاسم الأول فقط';
+	@override String ouiPrenomSeulDetail({required Object propose, required Object nom}) => 'يصبح الاسم الأول «⁨${propose}⁩» ويبقى اسم العائلة «⁨${nom}⁩».';
+	@override String get nonPrenomCompletSoi => 'لا، هذا اسمي الأول كاملًا';
+	@override String get nonPrenomCompletEnfant => 'لا، هذا اسمه الأول كاملًا';
+	@override String get reponseManquante => 'اختر إجابة للمتابعة.';
+	@override String questionNom({required Object prenom}) => 'ما اسم عائلة ⁨${prenom}⁩؟';
+	@override String memeNom({required Object nom}) => 'اسم عائلتك نفسه: ⁨${nom}⁩';
+	@override String get memeNomDetail => 'لابنك أو لقريب يحمل اسمك.';
+	@override String get autreNom => 'اسم آخر';
+	@override String get autreNomDetail => 'لقريب لا يحمل اسم عائلتك.';
+	@override String champNom({required Object prenom}) => 'اسم عائلة ⁨${prenom}⁩';
+	@override String questionLien({required Object prenom}) => 'صلتك بـ ⁨${prenom}⁩';
+	@override String get lienAide => 'لقريب آخر في رعايتك، اختر «أخرى» وحدّد الصلة. تظهر في ملف العائلة.';
+	@override String get lienParent => 'والد أو والدة';
+	@override String get lienGrandParent => 'جد أو جدة';
+	@override String get lienOncleTante => 'عم أو عمة أو خال أو خالة';
+	@override String get lienFrereSoeur => 'أخ أو أخت';
+	@override String nomAChoisir({required Object prenom}) => 'اختر اسم عائلة ⁨${prenom}⁩.';
+	@override String lienAChoisir({required Object prenom}) => 'اختر صلتك بـ ⁨${prenom}⁩.';
 }
 
 // Path: notifications.cloche
@@ -47424,6 +47468,40 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'المعلّم نفسه الذي يدرّس الأخ أو الأخت',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'معلّم غير معلّم الأخ أو الأخت',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'معلّم الأخ أو الأخت غير معروف',
+			'nomsDoubles.nomRepeteSoi' => ({required Object nom}) => 'اسم عائلتك مكتوب «⁨${nom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟',
+			'nomsDoubles.nomRepeteEnfant' => ({required Object nom}) => 'اسم العائلة مكتوب «⁨${nom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟',
+			'nomsDoubles.nomDansPrenomSoi' => ({required Object nom, required Object prenom}) => 'اسم العائلة ⁨${nom}⁩ موجود أصلًا في اسمك الأول. هل نُبقي «⁨${prenom}⁩» فقط اسمًا أول؟',
+			'nomsDoubles.nomDansPrenomEnfant' => ({required Object nom, required Object prenom}) => 'اسم العائلة ⁨${nom}⁩ موجود أصلًا في الاسم الأول. هل نُبقي «⁨${prenom}⁩» فقط اسمًا أول؟',
+			'nomsDoubles.prenomRepeteSoi' => ({required Object prenom}) => 'اسمك الأول مكتوب «⁨${prenom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟',
+			'nomsDoubles.prenomRepeteEnfant' => ({required Object prenom}) => 'الاسم الأول مكتوب «⁨${prenom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟',
+			'nomsDoubles.ouiNomSoi' => 'نعم، هذا اسمي',
+			'nomsDoubles.ouiNomEnfant' => 'نعم، هذا اسمه',
+			'nomsDoubles.ouiPrenomSoi' => 'نعم، هذا اسمي الأول',
+			'nomsDoubles.ouiPrenomEnfant' => 'نعم، هذا اسمه الأول',
+			'nomsDoubles.rienNeChange' => 'لا يتغير شيء.',
+			'nomsDoubles.corrigerNom' => ({required Object propose}) => 'التصحيح إلى «⁨${propose}⁩»',
+			'nomsDoubles.corrigerNomDetail' => ({required Object propose}) => 'يصبح اسم العائلة «⁨${propose}⁩».',
+			'nomsDoubles.corrigerPrenom' => ({required Object propose}) => 'التصحيح إلى «⁨${propose}⁩»',
+			'nomsDoubles.corrigerPrenomDetail' => ({required Object propose}) => 'يصبح الاسم الأول «⁨${propose}⁩».',
+			'nomsDoubles.ouiPrenomSeul' => 'نعم، الاسم الأول فقط',
+			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'يصبح الاسم الأول «⁨${propose}⁩» ويبقى اسم العائلة «⁨${nom}⁩».',
+			'nomsDoubles.nonPrenomCompletSoi' => 'لا، هذا اسمي الأول كاملًا',
+			'nomsDoubles.nonPrenomCompletEnfant' => 'لا، هذا اسمه الأول كاملًا',
+			'nomsDoubles.reponseManquante' => 'اختر إجابة للمتابعة.',
+			'nomsDoubles.questionNom' => ({required Object prenom}) => 'ما اسم عائلة ⁨${prenom}⁩؟',
+			'nomsDoubles.memeNom' => ({required Object nom}) => 'اسم عائلتك نفسه: ⁨${nom}⁩',
+			'nomsDoubles.memeNomDetail' => 'لابنك أو لقريب يحمل اسمك.',
+			'nomsDoubles.autreNom' => 'اسم آخر',
+			'nomsDoubles.autreNomDetail' => 'لقريب لا يحمل اسم عائلتك.',
+			'nomsDoubles.champNom' => ({required Object prenom}) => 'اسم عائلة ⁨${prenom}⁩',
+			'nomsDoubles.questionLien' => ({required Object prenom}) => 'صلتك بـ ⁨${prenom}⁩',
+			'nomsDoubles.lienAide' => 'لقريب آخر في رعايتك، اختر «أخرى» وحدّد الصلة. تظهر في ملف العائلة.',
+			'nomsDoubles.lienParent' => 'والد أو والدة',
+			'nomsDoubles.lienGrandParent' => 'جد أو جدة',
+			'nomsDoubles.lienOncleTante' => 'عم أو عمة أو خال أو خالة',
+			'nomsDoubles.lienFrereSoeur' => 'أخ أو أخت',
+			'nomsDoubles.nomAChoisir' => ({required Object prenom}) => 'اختر اسم عائلة ⁨${prenom}⁩.',
+			'nomsDoubles.lienAChoisir' => ({required Object prenom}) => 'اختر صلتك بـ ⁨${prenom}⁩.',
 			_ => null,
 		};
 	}

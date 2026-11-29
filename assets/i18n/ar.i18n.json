@@ -20042,5 +20042,41 @@
         "fratrie_enseignant_inconnu": "معلّم الأخ أو الأخت غير معروف"
       }
     }
+  },
+  "nomsDoubles": {
+    "nomRepeteSoi": "اسم عائلتك مكتوب «⁨{nom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟",
+    "nomRepeteEnfant": "اسم العائلة مكتوب «⁨{nom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟",
+    "nomDansPrenomSoi": "اسم العائلة ⁨{nom}⁩ موجود أصلًا في اسمك الأول. هل نُبقي «⁨{prenom}⁩» فقط اسمًا أول؟",
+    "nomDansPrenomEnfant": "اسم العائلة ⁨{nom}⁩ موجود أصلًا في الاسم الأول. هل نُبقي «⁨{prenom}⁩» فقط اسمًا أول؟",
+    "prenomRepeteSoi": "اسمك الأول مكتوب «⁨{prenom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟",
+    "prenomRepeteEnfant": "الاسم الأول مكتوب «⁨{prenom}⁩» وفيه الكلمة نفسها مرتين. هل هذا مقصود؟",
+    "ouiNomSoi": "نعم، هذا اسمي",
+    "ouiNomEnfant": "نعم، هذا اسمه",
+    "ouiPrenomSoi": "نعم، هذا اسمي الأول",
+    "ouiPrenomEnfant": "نعم، هذا اسمه الأول",
+    "rienNeChange": "لا يتغير شيء.",
+    "corrigerNom": "التصحيح إلى «⁨{propose}⁩»",
+    "corrigerNomDetail": "يصبح اسم العائلة «⁨{propose}⁩».",
+    "corrigerPrenom": "التصحيح إلى «⁨{propose}⁩»",
+    "corrigerPrenomDetail": "يصبح الاسم الأول «⁨{propose}⁩».",
+    "ouiPrenomSeul": "نعم، الاسم الأول فقط",
+    "ouiPrenomSeulDetail": "يصبح الاسم الأول «⁨{propose}⁩» ويبقى اسم العائلة «⁨{nom}⁩».",
+    "nonPrenomCompletSoi": "لا، هذا اسمي الأول كاملًا",
+    "nonPrenomCompletEnfant": "لا، هذا اسمه الأول كاملًا",
+    "reponseManquante": "اختر إجابة للمتابعة.",
+    "questionNom": "ما اسم عائلة ⁨{prenom}⁩؟",
+    "memeNom": "اسم عائلتك نفسه: ⁨{nom}⁩",
+    "memeNomDetail": "لابنك أو لقريب يحمل اسمك.",
+    "autreNom": "اسم آخر",
+    "autreNomDetail": "لقريب لا يحمل اسم عائلتك.",
+    "champNom": "اسم عائلة ⁨{prenom}⁩",
+    "questionLien": "صلتك بـ ⁨{prenom}⁩",
+    "lienAide": "لقريب آخر في رعايتك، اختر «أخرى» وحدّد الصلة. تظهر في ملف العائلة.",
+    "lienParent": "والد أو والدة",
+    "lienGrandParent": "جد أو جدة",
+    "lienOncleTante": "عم أو عمة أو خال أو خالة",
+    "lienFrereSoeur": "أخ أو أخت",
+    "nomAChoisir": "اختر اسم عائلة ⁨{prenom}⁩.",
+    "lienAChoisir": "اختر صلتك بـ ⁨{prenom}⁩."
   }
 }

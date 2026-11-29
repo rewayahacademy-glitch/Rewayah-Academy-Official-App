@@ -19026,5 +19026,41 @@
         "fratrie_enseignant_inconnu": "L'enseignant de la fratrie n'est pas connu"
       }
     }
+  },
+  "nomsDoubles": {
+    "nomRepeteSoi": "Votre nom est écrit « {nom} », avec le même mot deux fois. Est-ce voulu ?",
+    "nomRepeteEnfant": "Le nom de famille est écrit « {nom} », avec le même mot deux fois. Est-ce voulu ?",
+    "nomDansPrenomSoi": "Le nom {nom} est déjà dans votre prénom. Garder seulement « {prenom} » comme prénom ?",
+    "nomDansPrenomEnfant": "Le nom {nom} est déjà dans le prénom. Garder seulement « {prenom} » comme prénom ?",
+    "prenomRepeteSoi": "Votre prénom est écrit « {prenom} », avec le même mot deux fois. Est-ce voulu ?",
+    "prenomRepeteEnfant": "Le prénom est écrit « {prenom} », avec le même mot deux fois. Est-ce voulu ?",
+    "ouiNomSoi": "Oui, c'est mon nom",
+    "ouiNomEnfant": "Oui, c'est son nom",
+    "ouiPrenomSoi": "Oui, c'est mon prénom",
+    "ouiPrenomEnfant": "Oui, c'est son prénom",
+    "rienNeChange": "Rien ne change.",
+    "corrigerNom": "Corriger en « {propose} »",
+    "corrigerNomDetail": "Le nom devient « {propose} ».",
+    "corrigerPrenom": "Corriger en « {propose} »",
+    "corrigerPrenomDetail": "Le prénom devient « {propose} ».",
+    "ouiPrenomSeul": "Oui, prénom seul",
+    "ouiPrenomSeulDetail": "Le prénom devient « {propose} » et le nom reste « {nom} ».",
+    "nonPrenomCompletSoi": "Non, c'est mon prénom complet",
+    "nonPrenomCompletEnfant": "Non, c'est son prénom complet",
+    "reponseManquante": "Choisissez une réponse pour continuer.",
+    "questionNom": "Quel nom de famille pour {prenom} ?",
+    "memeNom": "Le même nom que vous : {nom}",
+    "memeNomDetail": "Pour votre enfant, ou un proche qui porte votre nom.",
+    "autreNom": "Un autre nom",
+    "autreNomDetail": "Pour un proche qui ne porte pas votre nom de famille.",
+    "champNom": "Nom de famille pour {prenom}",
+    "questionLien": "Votre lien avec {prenom}",
+    "lienAide": "Pour un autre proche dont vous avez la charge, choisissez « Autre » et précisez le lien. Il apparaît dans le dossier de la famille.",
+    "lienParent": "Parent",
+    "lienGrandParent": "Grand-parent",
+    "lienOncleTante": "Oncle ou tante",
+    "lienFrereSoeur": "Frère ou sœur",
+    "nomAChoisir": "Choisissez le nom de famille pour {prenom}.",
+    "lienAChoisir": "Choisissez votre lien avec {prenom}."
   }
 }

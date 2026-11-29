@@ -19038,5 +19038,41 @@
         "fratrie_enseignant_inconnu": "The sibling's teacher is unknown"
       }
     }
+  },
+  "nomsDoubles": {
+    "nomRepeteSoi": "Your family name is written \"{nom}\", with the same word twice. Is that intended?",
+    "nomRepeteEnfant": "The family name is written \"{nom}\", with the same word twice. Is that intended?",
+    "nomDansPrenomSoi": "The name {nom} is already in your first name. Keep only \"{prenom}\" as your first name?",
+    "nomDansPrenomEnfant": "The name {nom} is already in the first name. Keep only \"{prenom}\" as the first name?",
+    "prenomRepeteSoi": "Your first name is written \"{prenom}\", with the same word twice. Is that intended?",
+    "prenomRepeteEnfant": "The first name is written \"{prenom}\", with the same word twice. Is that intended?",
+    "ouiNomSoi": "Yes, that is my name",
+    "ouiNomEnfant": "Yes, that is their name",
+    "ouiPrenomSoi": "Yes, that is my first name",
+    "ouiPrenomEnfant": "Yes, that is their first name",
+    "rienNeChange": "Nothing changes.",
+    "corrigerNom": "Correct to \"{propose}\"",
+    "corrigerNomDetail": "The family name becomes \"{propose}\".",
+    "corrigerPrenom": "Correct to \"{propose}\"",
+    "corrigerPrenomDetail": "The first name becomes \"{propose}\".",
+    "ouiPrenomSeul": "Yes, first name only",
+    "ouiPrenomSeulDetail": "The first name becomes \"{propose}\" and the family name stays \"{nom}\".",
+    "nonPrenomCompletSoi": "No, that is my full first name",
+    "nonPrenomCompletEnfant": "No, that is their full first name",
+    "reponseManquante": "Choose an answer to continue.",
+    "questionNom": "What is {prenom}'s family name?",
+    "memeNom": "The same name as yours: {nom}",
+    "memeNomDetail": "For your child, or a relative who has your name.",
+    "autreNom": "A different name",
+    "autreNomDetail": "For a relative who does not have your family name.",
+    "champNom": "{prenom}'s family name",
+    "questionLien": "Your relationship with {prenom}",
+    "lienAide": "For another relative in your care, choose \"Other\" and specify the relationship. It appears in the family's file.",
+    "lienParent": "Parent",
+    "lienGrandParent": "Grandparent",
+    "lienOncleTante": "Uncle or aunt",
+    "lienFrereSoeur": "Brother or sister",
+    "nomAChoisir": "Choose {prenom}'s family name.",
+    "lienAChoisir": "Choose your relationship with {prenom}."
   }
 }
