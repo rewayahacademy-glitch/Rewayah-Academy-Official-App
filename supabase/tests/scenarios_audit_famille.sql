@@ -319,8 +319,10 @@ INSERT INTO public.profiles
 VALUES
   ('af000000-0000-4000-8000-0000000000c1', 'AUDITFAMENFANT01', 'student', 'af000000-0000-4000-8000-0000000000f1', 'Frere', 'Un', 'active', 'male'),
   ('af000000-0000-4000-8000-0000000000c2', 'AUDITFAMENFANT02', 'student', 'af000000-0000-4000-8000-0000000000f1', 'Soeur', 'Deux', 'active', 'female'),
-  ('af000000-0000-4000-8000-0000000000c3', 'AUDITFAMENFANT03', 'student', 'af000000-0000-4000-8000-0000000000f2', 'Autre', 'Foyer', 'active', 'male'),
+  ('af000000-0000-4000-8000-0000000000c3', 'AUDITFAMENFANT03', 'student', 'af000000-0000-4000-8000-0000000000f2', 'Autre', 'Foyer', 'active', 'female'),
   ('af000000-0000-4000-8000-0000000000c4', 'AUDITFAMPARENT01', 'student', 'af000000-0000-4000-8000-0000000000f1', 'Parent', 'Adulte', 'active', 'male');
+-- GE-PLACEMENT (F1) : un enfant se place avec une photo ; les fixtures en ont une.
+UPDATE public.profiles SET photo_storage_key = 'photos/fixture.jpg' WHERE id IN ('af000000-0000-4000-8000-0000000000c1', 'af000000-0000-4000-8000-0000000000c2', 'af000000-0000-4000-8000-0000000000c3');
 INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, camera_policy) VALUES
   ('af000000-0000-4000-8000-0000000000c1', 'minor', 'standard', 'forbidden'),
   ('af000000-0000-4000-8000-0000000000c2', 'minor', 'standard', 'forbidden'),
@@ -349,8 +351,8 @@ SELECT pg_temp.vrai(
   '8. un enfant d''un autre foyer entre');
 SELECT pg_temp.vrai(
   pg_temp.refus($q$SELECT public.ajouter_eleve_groupe('af000000-0000-4000-8000-0000000000d1',
-    'af000000-0000-4000-8000-0000000000c4', 'Fixture : essai')$q$) IS NULL,
-  '8. un adulte du foyer peut suivre la meme classe qu''un enfant');
+    'af000000-0000-4000-8000-0000000000c4', 'Fixture : essai')$q$) LIKE 'P0001 cet eleve n''existe pas%',
+  '8. GE-PLACEMENT : un adulte du foyer n''entre plus dans une classe d''enfants (type_incompatible) ; la fratrie ne le concerne pas');
 SELECT pg_temp.vrai(
   pg_temp.refus($q$SELECT public.ajouter_eleve_groupe('af000000-0000-4000-8000-0000000000d2',
     'af000000-0000-4000-8000-0000000000c2', 'Fixture : essai')$q$) IS NULL,
@@ -365,8 +367,9 @@ RESET ROLE;
 -- Les deux portes appellent la verification.
 SELECT pg_temp.vrai(
   strpos(pg_get_functiondef('public.creer_classe_depuis_regroupement(uuid,uuid,text)'::regprocedure), 'fratrie_verifier') > 0
-  AND strpos(pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'fratrie_verifier') > 0,
-  '8. ajouter_eleve_groupe et creer_classe_depuis_regroupement appellent private.fratrie_verifier');
+  AND strpos(pg_get_functiondef('public.ajouter_eleve_groupe(uuid,uuid,text)'::regprocedure), 'ge_placement_refus') > 0
+  AND strpos(pg_get_functiondef('private.ge_placement_refus(uuid,uuid)'::regprocedure), 'fratrie_verifier') > 0,
+  '8. ajouter_eleve_groupe (par private.ge_placement_refus) et creer_classe_depuis_regroupement appellent private.fratrie_verifier');
 
 -- Les fonctions des declencheurs ne sont executables par aucun client.
 SELECT pg_temp.vrai(
