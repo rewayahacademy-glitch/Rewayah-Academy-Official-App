@@ -12,8 +12,10 @@
 --       - `genre_incompatible` (D2) : classe `hommes` ou `femmes` et élève (enfant ou adulte) de l'autre genre, ou de
 --         genre inconnu ;
 --       - `genre_classe_a_regler` (D3, décision du directeur du 29/10 : « tant que la direction n'a pas choisi, on n'y
---         ajoute personne ») : `genre_public` nul, ou `indetermine` avec `groupes.mixte` faux, QUEL QUE SOIT l'élève
---         (un enfant de genre inconnu n'échappe donc pas à la règle) ;
+--         ajoute personne ») : `genre_public` nul, ou `indetermine` avec `groupes.mixte` faux, ET classe NON vide ;
+--       - arbitrage M4 bis (29/11) : une classe VIDE dans ce cas n'est plus refusée, son genre est fixé par le premier
+--         élève (`private.ge_fixer_genre_classe`, appelée par les portes après les règles, sous le verrou de la classe,
+--         avec une ligne au journal) ; un élève de genre inconnu y est refusé : `genre_eleve_inconnu` ;
 --       - `mixite_enfants_fermee` (D4, V11) : classe `mixte`, `type_public = 'enfant'`, réglage `classes.mixite_enfants`
 --         faux (éteint par défaut).
 --   * Photo (F1) : exigée pour placer un enfant tant que le réglage `placement.photo_enfant_obligatoire` est vrai
@@ -59,6 +61,7 @@ DECLARE
   v_jour date;
   v_mixite boolean;
   v_photo_obligatoire boolean;
+  v_vide boolean;
   v_officiel boolean;
   v_duree integer;
 BEGIN
@@ -110,8 +113,15 @@ BEGIN
   END IF;
 
   -- D3 : tant que la direction n'a pas choisi le genre de la classe, on n'y ajoute personne (decision du 29/10).
+  -- M4 bis : une classe vide (hors l'eleve lui-meme) prendra le genre du premier eleve, s'il est connu.
   IF v_g.genre_public IS NULL OR (v_g.genre_public = 'indetermine' AND NOT coalesce(v_g.mixte, false)) THEN
-    v_r := pg_catalog.array_append(v_r, 'genre_classe_a_regler');
+    v_vide := NOT EXISTS (SELECT 1 FROM public.groupe_membres m
+                           WHERE m.groupe_id = p_classe AND m.left_at IS NULL AND m.student_id <> p_eleve);
+    IF NOT v_vide THEN
+      v_r := pg_catalog.array_append(v_r, 'genre_classe_a_regler');
+    ELSIF v_p.gender IS NULL THEN
+      v_r := pg_catalog.array_append(v_r, 'genre_eleve_inconnu');
+    END IF;
   END IF;
 
   -- D4 : une classe d'enfants mixte reste fermee tant que le reglage de mixite des enfants est eteint (V11).
@@ -158,6 +168,47 @@ REVOKE ALL ON FUNCTION private.ge_placement_refus(uuid, uuid) FROM PUBLIC, anon,
 
 COMMENT ON FUNCTION private.ge_placement_refus(uuid, uuid) IS
   'V1-S-PLACEMENT: guard_type=PRIVATE_HELPER; les incompatibilites dures eleve-classe (CONTRAT-V1 3.3), seule source ; lecture seule ; aucun EXECUTE pour les roles de l''API; date=2026-11-29.';
+
+-- M4 bis : le premier eleve d'une classe vide, non reglee, fixe son genre. A appeler APRES ge_placement_refus (qui a laisse
+-- passer), sous le verrou de la classe. Une classe non vide, deja reglee ou mixte n'est pas touchee. Une ligne au journal.
+CREATE FUNCTION private.ge_fixer_genre_classe(p_eleve uuid, p_classe uuid)
+RETURNS text
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_g public.groupes%ROWTYPE;
+  v_genre text;
+BEGIN
+  SELECT g.* INTO v_g FROM public.groupes g WHERE g.id = p_classe FOR UPDATE;
+  IF NOT FOUND OR v_g.ended_at IS NOT NULL THEN
+    RETURN NULL;
+  END IF;
+  IF NOT (v_g.genre_public IS NULL OR (v_g.genre_public = 'indetermine' AND NOT coalesce(v_g.mixte, false))) THEN
+    RETURN NULL;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.groupe_membres m
+              WHERE m.groupe_id = p_classe AND m.left_at IS NULL AND m.student_id <> p_eleve) THEN
+    RETURN NULL;
+  END IF;
+  SELECT CASE p.gender WHEN 'male' THEN 'hommes' WHEN 'female' THEN 'femmes' END INTO v_genre
+    FROM public.profiles p WHERE p.id = p_eleve;
+  IF v_genre IS NULL THEN
+    RETURN NULL;
+  END IF;
+  UPDATE public.groupes SET genre_public = v_genre WHERE id = p_classe;
+  INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, issue, code, motif, details)
+  VALUES ('genre_fixe_par_premier_eleve', (SELECT a.profile_id FROM private.ge_acteur() a LIMIT 1), 'classe', p_classe,
+          'fait', 'genre_fixe', 'genre fixé par le premier élève',
+          pg_catalog.jsonb_build_object('eleve', p_eleve, 'avant', v_g.genre_public, 'apres', v_genre));
+  RETURN v_genre;
+END;
+$function$;
+REVOKE ALL ON FUNCTION private.ge_fixer_genre_classe(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role, agent_ro;
+COMMENT ON FUNCTION private.ge_fixer_genre_classe(uuid, uuid) IS
+  'V1-S-PLACEMENT: guard_type=PRIVATE_HELPER; M4 bis : fixe le genre d''une classe vide non reglee sur celui du premier eleve, journalise ; date=2026-11-29.';
 
 DO $postflight$
 DECLARE

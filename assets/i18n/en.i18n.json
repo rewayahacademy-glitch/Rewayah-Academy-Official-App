@@ -5964,6 +5964,7 @@
         "fratrieMemeClasse": "two children of the same household never share a class. Choose another class for this child, then press again.",
         "photoManquante": "first add the child's photo: only their guardian can upload it from their space.",
         "genreClasseARegler": "this class has no audience chosen yet (girls, boys or mixed). Choose it in the class settings, then press again.",
+        "genreEleveInconnu": "this student's gender is not recorded, and this class has no audience chosen yet. Complete their file, then press again.",
         "mixiteEnfantsFermee": "mixed classes of children are closed for now. Choose a girls' or boys' class, or ask the management to open mixed classes.",
         "eleveInvalide": "this student's account no longer exists or is not active. Choose another student from the list.",
         "eleveNonMembre": "this student is no longer in this class. Reload the list to see its members.",

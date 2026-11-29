@@ -31,6 +31,7 @@ List<(String, String Function())> get _refusConnus {
     // ajouter_eleve_groupe sous la forme « placement refuse : <code> ». Les autres codes gardent la phrase generique.
     ('placement refuse : photo_manquante', () => c1.photoManquante),
     ('placement refuse : genre_classe_a_regler', () => c1.genreClasseARegler),
+    ('placement refuse : genre_eleve_inconnu', () => c1.genreEleveInconnu),
     ('placement refuse : mixite_enfants_fermee', () => c1.mixiteEnfantsFermee),
     ('cet eleve n\'est pas membre actif', () => c1.eleveNonMembre),
     ('groupe introuvable ou deja cloture', () => c1.classeDejaClose),

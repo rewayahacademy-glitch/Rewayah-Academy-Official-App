@@ -136,7 +136,9 @@ BEGIN
       raise exception 'placement refuse : %', v_raisons[1]
         using detail = pg_catalog.array_to_string(v_raisons, ',');
     end if;
-  end if;$b$,
+  end if;
+  -- M4 bis : le premier eleve d'une classe vide non reglee en fixe le genre (apres les regles, sous le verrou de la classe).
+  perform private.ge_fixer_genre_classe(p_student_profile_id, p_groupe_id);$b$,
     'ajouter:controles');
   EXECUTE v_def;
 END
@@ -194,10 +196,11 @@ BEGIN
     E'  PERFORM app_private.deplacer_membre_classe(p_eleve_id, p_source_id, p_cible_id,',
     E'  -- V1-S-PLACEMENT : fratrie, genre et photo (le reste est deja controle ici : classe pleine, R5, cible).\n' ||
     E'  SELECT r INTO v_motif_refus FROM pg_catalog.unnest(private.ge_placement_refus(p_eleve_id, p_cible_id)) WITH ORDINALITY AS u(r, n)\n' ||
-    E'   WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''genre_classe_a_regler'', ''mixite_enfants_fermee'', ''photo_manquante'') ORDER BY n LIMIT 1;\n' ||
+    E'   WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''genre_classe_a_regler'', ''genre_eleve_inconnu'', ''mixite_enfants_fermee'', ''photo_manquante'') ORDER BY n LIMIT 1;\n' ||
     E'  IF v_motif_refus IS NOT NULL THEN\n' ||
     E'    RETURN pg_catalog.jsonb_build_object(''statut'', ''refuse'', ''raison'', ''autre'', ''motif'', v_motif_refus);\n' ||
     E'  END IF;\n\n' ||
+    E'  PERFORM private.ge_fixer_genre_classe(p_eleve_id, p_cible_id);\n' ||
     E'  PERFORM app_private.deplacer_membre_classe(p_eleve_id, p_source_id, p_cible_id,',
     1, 'transferer:regles');
   EXECUTE v_def;
@@ -234,7 +237,7 @@ BEGIN
     E'  v_motif_refus := NULL;\n' ||
     E'  FOREACH v_eleve IN ARRAY v_membres LOOP\n' ||
     E'    SELECT r INTO v_motif_refus FROM pg_catalog.unnest(private.ge_placement_refus(v_eleve, p_cible_id)) WITH ORDINALITY AS u(r, n)\n' ||
-    E'     WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''genre_classe_a_regler'', ''mixite_enfants_fermee'') ORDER BY n LIMIT 1;\n' ||
+    E'     WHERE r IN (''fratrie_meme_classe'', ''genre_incompatible'', ''genre_classe_a_regler'', ''genre_eleve_inconnu'', ''mixite_enfants_fermee'') ORDER BY n LIMIT 1;\n' ||
     E'    EXIT WHEN v_motif_refus IS NOT NULL;\n' ||
     E'  END LOOP;\n' ||
     E'  IF v_motif_refus IS NULL THEN\n' ||
@@ -252,12 +255,21 @@ BEGIN
     E'      v_motif_refus := ''genre_incompatible'';\n' ||
     E'    END IF;\n' ||
     E'  END IF;\n' ||
+    E'  -- M4 bis : vers une classe vide non reglee, tous les eleves deplaces doivent avoir le meme genre (connu).\n' ||
+    E'  IF v_motif_refus IS NULL\n' ||
+    E'     AND EXISTS (SELECT 1 FROM public.groupes g WHERE g.id = p_cible_id\n' ||
+    E'                  AND (g.genre_public IS NULL OR (g.genre_public = ''indetermine'' AND NOT coalesce(g.mixte, false))))\n' ||
+    E'     AND NOT EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.groupe_id = p_cible_id AND m.left_at IS NULL)\n' ||
+    E'     AND (SELECT pg_catalog.count(DISTINCT p.gender) FROM public.profiles p WHERE p.id = ANY (v_membres)) > 1 THEN\n' ||
+    E'    v_motif_refus := ''genre_incompatible'';\n' ||
+    E'  END IF;\n' ||
     E'  IF v_motif_refus IS NOT NULL THEN\n' ||
     E'    SELECT coalesce(pg_catalog.array_agg(p.first_name ORDER BY p.first_name), ''{}'') INTO v_prenoms\n' ||
     E'      FROM public.profiles p WHERE p.id = ANY (v_membres);\n' ||
     E'    RETURN pg_catalog.jsonb_build_object(''statut'', ''refusee'', ''raison'', ''autre'', ''motif'', v_motif_refus,\n' ||
     E'                                         ''prenoms'', pg_catalog.to_jsonb(v_prenoms));\n' ||
     E'  END IF;\n\n' ||
+    E'  PERFORM private.ge_fixer_genre_classe(v_membres[1], p_cible_id);\n\n' ||
     E'  FOREACH v_eleve IN ARRAY v_membres LOOP',
     1, 'fusionner:regles');
   EXECUTE v_def;

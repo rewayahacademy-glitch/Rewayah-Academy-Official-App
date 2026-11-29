@@ -44,6 +44,7 @@ void main() {
           // GESTION-ELEVES V1-S-PLACEMENT (29/11/2026) : les refus de la porte unique des classes.
           'placement refuse : photo_manquante': c1.photoManquante,
           'placement refuse : genre_classe_a_regler': c1.genreClasseARegler,
+          'placement refuse : genre_eleve_inconnu': c1.genreEleveInconnu,
           'placement refuse : mixite_enfants_fermee': c1.mixiteEnfantsFermee,
           'un motif est requis pour cloturer un groupe': c1.motifManquant,
           "cloture de groupe reservee a l'administration": c1.reservee,

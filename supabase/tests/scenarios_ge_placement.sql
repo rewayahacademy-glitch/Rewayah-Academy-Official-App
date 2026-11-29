@@ -178,7 +178,7 @@ BEGIN
   -- Un enfant de genre inconnu n'echappe pas a la regle.
   UPDATE public.profiles SET gender = NULL WHERE id = pg_temp.u('k3');
   v_r := private.ge_placement_refus(pg_temp.u('k3'), pg_temp.u('cp'));
-  PERFORM pg_temp.vrai('genre_classe_a_regler' = ANY (v_r), 'B13c. un enfant de genre inconnu dans une classe indeterminee : refuse');
+  PERFORM pg_temp.vrai('genre_eleve_inconnu' = ANY (v_r), 'B13c. un enfant de genre inconnu dans une classe indeterminee (seul membre) : genre_eleve_inconnu');
   v_r := private.ge_placement_refus(pg_temp.u('k3'), pg_temp.u('cm'));
   PERFORM pg_temp.vrai('genre_incompatible' = ANY (v_r), 'B13d. un enfant de genre inconnu dans une classe de garcons : refuse');
   UPDATE public.profiles SET gender = 'male' WHERE id = pg_temp.u('k3');
@@ -764,8 +764,9 @@ BEGIN
   v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.transferer_eleve(%L, %L, %L, %L)', pg_temp.u('k3')::text, pg_temp.u('p5')::text, pg_temp.u('p6')::text, 'gepl-t6'));
   PERFORM pg_temp.vrai(v ->> 'statut' = 'refuse' AND v ->> 'raison' = 'autre' AND v ->> 'motif' = 'mixite_enfants_fermee' AND pg_temp.membre(pg_temp.u('k3'), pg_temp.u('p5')),
     'E10b. transferer_eleve vers une classe d''enfants mixte, mixite eteinte : mixite_enfants_fermee (forme refuse), rien n''est deplace');
-  -- D3 : la classe cible n'a pas de genre choisi (indeterminee, non mixte).
+  -- D3 : la classe cible n'a pas de genre choisi (indeterminee, non mixte) et n'est pas vide (M4 bis : une classe vide fixerait son genre).
   UPDATE public.groupes SET mixte = false WHERE id = pg_temp.u('p6');
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('p6'), pg_temp.u('k1'));
   v := pg_temp.appel('a1', 'admin', pg_temp.f('SELECT public.fusionner_classes(%L, %L, %L)', pg_temp.u('p5')::text, pg_temp.u('p6')::text, 'gepl-f3b'));
   PERFORM pg_temp.vrai(v ->> 'statut' = 'refusee' AND v ->> 'motif' = 'genre_classe_a_regler' AND pg_temp.membre(pg_temp.u('k3'), pg_temp.u('p5')),
     'E10c. fusionner_classes vers une classe sans genre choisi : genre_classe_a_regler, rien n''est deplace');
@@ -966,5 +967,108 @@ SELECT pg_temp.vrai(
   AND pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.retirer_eleve_groupe(uuid,uuid,text)'::regprocedure), 'ge_verrouiller(''classe''')
     < pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.retirer_eleve_groupe(uuid,uuid,text)'::regprocedure), 'update public.groupe_membres'),
   'G20. retirer_eleve_groupe : verrous foyer, eleve, classe, puis l''ecriture');
+
+-- ============================================================================================================
+-- H. Arbitrage M4 bis (29/11) : le premier eleve d'une classe VIDE non reglee en fixe le genre.
+-- ============================================================================================================
+INSERT INTO public.groupes (id, teacher_id, etat, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana,
+                            langue_code, genre_public, niveau) VALUES
+ (pg_temp.u('h-vide'),  NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL vide', 2, 15, 'Europe/Paris', 'francais', 'indetermine', 'debut_lettres'),
+ (pg_temp.u('h-vide2'), NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL vide deux', 2, 16, 'Europe/Paris', 'francais', NULL, 'debut_lettres'),
+ (pg_temp.u('h-vide3'), NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL vide trois', 2, 14, 'Europe/Paris', 'francais', 'indetermine', 'debut_lettres'),
+ (pg_temp.u('h-occ'),   NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL occupee', 2, 13, 'Europe/Paris', 'francais', 'indetermine', 'debut_lettres'),
+ (pg_temp.u('h-mixte'), NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL mixte', 2, 12, 'Europe/Paris', 'francais', 'indetermine', 'debut_lettres'),
+ (pg_temp.u('h-ta'),    NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL source', 4, 10, 'Europe/Paris', 'francais', 'indetermine', 'lecture_lente'),
+ (pg_temp.u('h-tb'),    NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL cible', 4, 10, 'Europe/Paris', 'francais', 'indetermine', 'lecture_lente'),
+ (pg_temp.u('h-fa'),    NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL fusion source', 5, 10, 'Europe/Paris', 'francais', 'indetermine', 'lecture_lente'),
+ (pg_temp.u('h-fb'),    NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL fusion cible', 5, 10, 'Europe/Paris', 'francais', 'indetermine', 'lecture_lente'),
+ (pg_temp.u('h-fc'),    NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL fusion source deux', 6, 10, 'Europe/Paris', 'francais', 'indetermine', 'lecture_lente'),
+ (pg_temp.u('h-fd'),    NULL, 'en_attente_enseignant', 'enfant', 3, 'GEPL fusion cible deux', 6, 10, 'Europe/Paris', 'francais', 'indetermine', 'lecture_lente');
+UPDATE public.groupes SET mixte = true WHERE id = pg_temp.u('h-mixte');
+DELETE FROM public.groupe_membres WHERE student_id IN (pg_temp.u('k1'), pg_temp.u('k2'), pg_temp.u('k3'), pg_temp.u('k4'));
+DELETE FROM public.eleve_departs WHERE eleve_id IN (pg_temp.u('k1'), pg_temp.u('k2'), pg_temp.u('k3'), pg_temp.u('k4'));
+UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants';
+DO $h$
+DECLARE
+  v_r text[];
+  v jsonb;
+  v_genre text;
+BEGIN
+  -- Les regles : une classe vide non reglee laisse passer un eleve de genre connu.
+  v_r := private.ge_placement_refus(pg_temp.u('k2'), pg_temp.u('h-vide'));
+  PERFORM pg_temp.vrai(v_r = ARRAY[]::text[], 'H1. classe vide, indeterminee, non mixte : plus refusee pour une fille (' || coalesce(array_to_string(v_r, ','), '?') || ')');
+  v_r := private.ge_placement_refus(pg_temp.u('k2'), pg_temp.u('h-vide2'));
+  PERFORM pg_temp.vrai(v_r = ARRAY[]::text[], 'H2. classe vide sans genre (NULL) : idem');
+  -- Genre inconnu : refus nomme, la classe reste intacte.
+  UPDATE public.profiles SET gender = NULL WHERE id = pg_temp.u('k3');
+  v_r := private.ge_placement_refus(pg_temp.u('k3'), pg_temp.u('h-vide'));
+  PERFORM pg_temp.vrai(v_r = ARRAY['genre_eleve_inconnu'], 'H3. un eleve de genre inconnu dans une classe vide non reglee : genre_eleve_inconnu');
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_eleve(%L, %L, %L, %L)', pg_temp.u('k3')::text, pg_temp.u('h-vide')::text, 'genre inconnu', pg_temp.k('h3')::text));
+  PERFORM pg_temp.vrai(NOT (v ->> 'ok')::boolean AND v ->> 'code' = 'genre_eleve_inconnu'
+    AND (SELECT genre_public FROM public.groupes WHERE id = pg_temp.u('h-vide')) = 'indetermine',
+    'H4. placer_eleve : refus genre_eleve_inconnu, le genre de la classe n''est pas touche');
+  UPDATE public.profiles SET gender = 'male' WHERE id = pg_temp.u('k3');
+  -- Un refus pour une autre raison (photo) ne laisse pas de trace sur la classe.
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_eleve(%L, %L, %L, %L)', pg_temp.u('k4')::text, pg_temp.u('h-vide')::text, 'sans photo', pg_temp.k('h5')::text));
+  PERFORM pg_temp.vrai(NOT (v ->> 'ok')::boolean AND v ->> 'code' = 'photo_manquante'
+    AND (SELECT genre_public FROM public.groupes WHERE id = pg_temp.u('h-vide')) = 'indetermine',
+    'H5. un refus (photo) ne fixe pas le genre de la classe');
+  -- Le premier eleve fixe le genre, avec une ligne au journal.
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_eleve(%L, %L, %L, %L)', pg_temp.u('k2')::text, pg_temp.u('h-vide')::text, 'premiere eleve', pg_temp.k('h6')::text));
+  SELECT genre_public INTO v_genre FROM public.groupes WHERE id = pg_temp.u('h-vide');
+  PERFORM pg_temp.vrai((v ->> 'ok')::boolean AND v_genre = 'femmes' AND pg_temp.membre(pg_temp.u('k2'), pg_temp.u('h-vide')),
+    'H6. placer_eleve : la premiere eleve est placee, la classe devient « femmes » (' || coalesce(v_genre, '?') || ')');
+  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM private.ge_journal WHERE geste = 'genre_fixe_par_premier_eleve' AND cible_type = 'classe'
+                                AND cible_id = pg_temp.u('h-vide') AND motif = 'genre fixé par le premier élève'
+                                AND details = pg_catalog.jsonb_build_object('eleve', pg_temp.u('k2'), 'avant', 'indetermine', 'apres', 'femmes')),
+    'H7. une ligne au journal : motif automatique, avant, apres');
+  -- Ensuite D2 s'applique normalement.
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_eleve(%L, %L, %L, %L)', pg_temp.u('k3')::text, pg_temp.u('h-vide')::text, 'garcon apres fille', pg_temp.k('h7')::text));
+  PERFORM pg_temp.vrai(NOT (v ->> 'ok')::boolean AND v ->> 'code' = 'genre_incompatible', 'H8. ensuite, un garcon dans cette classe : genre_incompatible (D2)');
+  -- Une classe NON vide non reglee reste refusee.
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('h-occ'), pg_temp.u('k3'));
+  v_r := private.ge_placement_refus(pg_temp.u('k1'), pg_temp.u('h-occ'));
+  PERFORM pg_temp.vrai('genre_classe_a_regler' = ANY (v_r), 'H9. une classe non vide non reglee : genre_classe_a_regler');
+  -- La classe d'enfants mixte reste fermee, mixite eteinte.
+  v_r := private.ge_placement_refus(pg_temp.u('k1'), pg_temp.u('h-mixte'));
+  PERFORM pg_temp.vrai(v_r = ARRAY['mixite_enfants_fermee'], 'H10. classe d''enfants mixte, mixite eteinte : toujours mixite_enfants_fermee');
+  -- placer_plusieurs : deux eleves de genres differents dans la meme classe vide : le premier (rang) fixe, le second est refuse.
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.placer_plusieurs(%L::jsonb, %L, %L)',
+         pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('eleve', pg_temp.u('k1'), 'classe', pg_temp.u('h-vide3')),
+                                      pg_catalog.jsonb_build_object('eleve', pg_temp.u('k2'), 'classe', pg_temp.u('h-vide3')))::text,
+         'deux premiers', pg_temp.k('h8')::text));
+  PERFORM pg_temp.vrai(v ->> 'code' = 'fait_partiel' AND (SELECT genre_public FROM public.groupes WHERE id = pg_temp.u('h-vide3')) = 'hommes'
+    AND pg_temp.membre(pg_temp.u('k1'), pg_temp.u('h-vide3')),
+    'H11. placer_plusieurs : le premier (garcon) fixe « hommes », la fille de la meme liste est refusee');
+END
+$h$;
+
+-- Transfert et fusion vers une classe vide non reglee.
+DO $h2$
+DECLARE
+  v jsonb;
+BEGIN
+  DELETE FROM public.groupe_membres WHERE student_id IN (pg_temp.u('k1'), pg_temp.u('k2'), pg_temp.u('k3'), pg_temp.u('k4'));
+  UPDATE public.profiles SET photo_storage_key = 'photos/k4.jpg' WHERE id = pg_temp.u('k4');
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('h-ta'), pg_temp.u('k4'));
+  v := pg_temp.appel('h3', 'associe', pg_temp.f('SELECT public.transferer_eleve(%L, %L, %L, %L)', pg_temp.u('k4')::text, pg_temp.u('h-ta')::text, pg_temp.u('h-tb')::text, 'gepl-h-t1'));
+  PERFORM pg_temp.vrai(v ->> 'statut' = 'fait' AND (SELECT genre_public FROM public.groupes WHERE id = pg_temp.u('h-tb')) = 'femmes',
+    'H12. transferer_eleve vers une classe vide non reglee : fait, la classe devient « femmes » (' || coalesce(v::text, '?') || ')');
+  DELETE FROM public.groupe_membres WHERE student_id IN (pg_temp.u('k1'), pg_temp.u('k3'), pg_temp.u('k4'));
+  -- Fusion d'un seul genre : fixe.
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('h-fa'), pg_temp.u('k3'));
+  v := pg_temp.appel('a1', 'admin', pg_temp.f('SELECT public.fusionner_classes(%L, %L, %L)', pg_temp.u('h-fa')::text, pg_temp.u('h-fb')::text, 'gepl-h-f1'));
+  PERFORM pg_temp.vrai(v ->> 'statut' = 'faite' AND (SELECT genre_public FROM public.groupes WHERE id = pg_temp.u('h-fb')) = 'hommes',
+    'H13. fusionner_classes vers une classe vide non reglee, un seul genre : faite, la classe devient « hommes » (' || coalesce(v::text, '?') || ')');
+  -- Fusion de deux genres : refusee, la cible reste non reglee, rien n'est deplace.
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('h-fc'), pg_temp.u('k4')), (pg_temp.u('h-fc'), pg_temp.u('k1'));
+  v := pg_temp.appel('a1', 'admin', pg_temp.f('SELECT public.fusionner_classes(%L, %L, %L)', pg_temp.u('h-fc')::text, pg_temp.u('h-fd')::text, 'gepl-h-f2'));
+  PERFORM pg_temp.vrai(v ->> 'statut' = 'refusee' AND v ->> 'motif' = 'genre_incompatible'
+    AND (SELECT genre_public FROM public.groupes WHERE id = pg_temp.u('h-fd')) = 'indetermine'
+    AND pg_temp.membre(pg_temp.u('k4'), pg_temp.u('h-fc')),
+    'H14. fusionner_classes de deux genres vers une classe vide non reglee : refusee, rien n''est deplace ni fixe');
+END
+$h2$;
+
 
 ROLLBACK;
