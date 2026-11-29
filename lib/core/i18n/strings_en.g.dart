@@ -2627,6 +2627,8 @@ class _Traductions$ge$en extends Traductions$ge$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$equipe$en equipe = _Traductions$ge$equipe$en._(_root);
+	@override late final _Traductions$ge$antifuite$en antifuite = _Traductions$ge$antifuite$en._(_root);
 	@override late final _Traductions$ge$codes$en codes = _Traductions$ge$codes$en._(_root);
 	@override late final _Traductions$ge$barre$en barre = _Traductions$ge$barre$en._(_root);
 	@override late final _Traductions$ge$inscriptions$en inscriptions = _Traductions$ge$inscriptions$en._(_root);
@@ -6668,6 +6670,8 @@ class _Traductions$admin$fonctionnalites$en extends Traductions$admin$fonctionna
 	@override String get champValeur => 'Value';
 	@override String get multiParticipants => 'Multi-participant sessions';
 	@override String get multiParticipantsDetail => 'Allows several students in the same video session.';
+	@override String get photoEnfant => 'Photo required to place a child';
+	@override String get photoEnfantDetail => 'When on, a child without a photo cannot be placed in a class: only their guardian can upload it from their space. When off, the photo is no longer required to place a child.';
 	@override String get participantsMax => 'Maximum participants';
 	@override String get participantsMaxDetail => 'The number of participants allowed when multi-participant sessions are on.';
 	@override String uniteNombre({required Object n}) => '${n}';
@@ -14091,6 +14095,53 @@ class _Traductions$onboarding$fin$en extends Traductions$onboarding$fin$fr {
 	@override String get suivre => 'Follow my request';
 }
 
+// Path: ge.equipe
+class _Traductions$ge$equipe$en extends Traductions$ge$equipe$fr {
+	_Traductions$ge$equipe$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The direction\'s team';
+	@override String get sousTitre => 'The collaborators who help you run the academy, and what each can do.';
+	@override String get inviter => 'Invite a collaborator';
+	@override late final _Traductions$ge$equipe$roles$en roles = _Traductions$ge$equipe$roles$en._(_root);
+	@override late final _Traductions$ge$equipe$collaborateurs$en collaborateurs = _Traductions$ge$equipe$collaborateurs$en._(_root);
+	@override late final _Traductions$ge$equipe$invitations$en invitations = _Traductions$ge$equipe$invitations$en._(_root);
+	@override late final _Traductions$ge$equipe$alertes$en alertes = _Traductions$ge$equipe$alertes$en._(_root);
+	@override late final _Traductions$ge$equipe$mesDossiers$en mesDossiers = _Traductions$ge$equipe$mesDossiers$en._(_root);
+	@override late final _Traductions$ge$equipe$liens$en liens = _Traductions$ge$equipe$liens$en._(_root);
+	@override String get missionsPhrase => 'A right over teacher applications, given to a person.';
+	@override late final _Traductions$ge$equipe$droits$en droits = _Traductions$ge$equipe$droits$en._(_root);
+	@override late final _Traductions$ge$equipe$indisponible$en indisponible = _Traductions$ge$equipe$indisponible$en._(_root);
+	@override late final _Traductions$ge$equipe$invitation$en invitation = _Traductions$ge$equipe$invitation$en._(_root);
+	@override late final _Traductions$ge$equipe$collaborateur$en collaborateur = _Traductions$ge$equipe$collaborateur$en._(_root);
+	@override String get motifManquant => 'Write a reason of at least 3 characters.';
+	@override late final _Traductions$ge$equipe$refus$en refus = _Traductions$ge$equipe$refus$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$en capacites = _Traductions$ge$equipe$capacites$en._(_root);
+}
+
+// Path: ge.antifuite
+class _Traductions$ge$antifuite$en extends Traductions$ge$antifuite$fr {
+	_Traductions$ge$antifuite$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get masque => 'Contact details hidden';
+	@override String get masqueAide => 'A number, an address or a link was masked in this message.';
+	@override String get titre => 'Masked contacts';
+	@override String get droits => 'Your account is not allowed to see masked contacts. Ask the super administrator to give you that capability.';
+	@override String get sousTitre => 'The messages where a number, an address or a link was masked before reaching a family.';
+	@override late final _Traductions$ge$antifuite$vues$en vues = _Traductions$ge$antifuite$vues$en._(_root);
+	@override late final _Traductions$ge$antifuite$vide$en vide = _Traductions$ge$antifuite$vide$en._(_root);
+	@override late final _Traductions$ge$antifuite$ligne$en ligne = _Traductions$ge$antifuite$ligne$en._(_root);
+	@override late final _Traductions$ge$antifuite$decisions$en decisions = _Traductions$ge$antifuite$decisions$en._(_root);
+	@override String get suite => 'Show more';
+	@override late final _Traductions$ge$antifuite$lire$en lire = _Traductions$ge$antifuite$lire$en._(_root);
+	@override late final _Traductions$ge$antifuite$traiter$en traiter = _Traductions$ge$antifuite$traiter$en._(_root);
+}
+
 // Path: ge.codes
 class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	_Traductions$ge$codes$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -17584,6 +17635,10 @@ class _Traductions$admin$groupes$c1$en extends Traductions$admin$groupes$c1$fr {
 	@override String get abandonContinuer => 'Continue editing';
 	@override String get eleveDejaEnClasse => 'this student is already in an active class. First remove them from that class, or transfer them, then press again.';
 	@override String get fratrieMemeClasse => 'two children of the same household never share a class. Choose another class for this child, then press again.';
+	@override String get photoManquante => 'first add the child\'s photo: only their guardian can upload it from their space.';
+	@override String get genreClasseARegler => 'this class has no audience chosen yet (girls, boys or mixed). Choose it in the class settings, then press again.';
+	@override String get genreEleveInconnu => 'this student\'s gender is not recorded, and this class has no audience chosen yet. Complete their file, then press again.';
+	@override String get mixiteEnfantsFermee => 'mixed classes of children are closed for now. Choose a girls\' or boys\' class, or ask the management to open mixed classes.';
 	@override String get eleveInvalide => 'this student\'s account no longer exists or is not active. Choose another student from the list.';
 	@override String get eleveNonMembre => 'this student is no longer in this class. Reload the list to see its members.';
 	@override String get classeDejaClose => 'this class is already closed. Reload the classes list.';
@@ -25795,6 +25850,308 @@ class _Traductions$onboarding$recap$sources$en extends Traductions$onboarding$re
 	@override String get autre => 'Other';
 }
 
+// Path: ge.equipe.roles
+class _Traductions$ge$equipe$roles$en extends Traductions$ge$equipe$roles$fr {
+	_Traductions$ge$equipe$roles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get associe => 'Collaborator';
+	@override String get teacher => 'Teacher';
+	@override String get accountant => 'Accountant';
+}
+
+// Path: ge.equipe.collaborateurs
+class _Traductions$ge$equipe$collaborateurs$en extends Traductions$ge$equipe$collaborateurs$fr {
+	_Traductions$ge$equipe$collaborateurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Collaborators';
+	@override String get videTitre => 'No collaborator yet';
+	@override String get videPhrase => 'Invite someone: they get an e-mail, create their account, and you choose what they can do.';
+	@override String capacites({required Object n}) => 'Capabilities: ${n}';
+	@override String dossiers({required Object n}) => 'Files: ${n}';
+	@override String missions({required Object n}) => 'Missions: ${n}';
+	@override String depuis({required Object date}) => 'Since ${date}';
+	@override String get compteInactif => 'Inactive account';
+	@override String menu({required Object nom}) => 'More actions for ${nom}';
+}
+
+// Path: ge.equipe.invitations
+class _Traductions$ge$equipe$invitations$en extends Traductions$ge$equipe$invitations$fr {
+	_Traductions$ge$equipe$invitations$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Invitations in progress';
+	@override String get aucune => 'No invitation in progress.';
+	@override String expire({required Object date}) => 'Expires on ${date}';
+	@override String capacitesPrevues({required Object n}) => 'Planned capabilities: ${n}';
+	@override String get revoquer => 'Revoke the invitation';
+	@override String menu({required Object nom}) => 'More actions for the invitation of ${nom}';
+}
+
+// Path: ge.equipe.alertes
+class _Traductions$ge$equipe$alertes$en extends Traductions$ge$equipe$alertes$fr {
+	_Traductions$ge$equipe$alertes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Who receives which alerts';
+	@override String get phrase => 'For each event, you decide who is told: the person in charge of the file, everyone who has the capability, or you alone.';
+	@override String get note => 'Today only the new alerts follow this setting; the existing alerts will follow it once they are connected.';
+	@override String get aucune => 'No alert setting is saved.';
+	@override String get reserve => 'Setting the alerts is reserved to people who have the capability "Set the alerts". Ask the super administrator.';
+	@override String get copie => 'The super administrator in copy';
+	@override String get sansCopie => 'No copy to the super administrator';
+	@override String get inactif => 'No effect yet: this alert will follow the setting once it is connected.';
+	@override String get modifier => 'Set this alert';
+	@override late final _Traductions$ge$equipe$alertes$modes$en modes = _Traductions$ge$equipe$alertes$modes$en._(_root);
+	@override late final _Traductions$ge$equipe$alertes$modesAide$en modesAide = _Traductions$ge$equipe$alertes$modesAide$en._(_root);
+	@override late final _Traductions$ge$equipe$alertes$evenements$en evenements = _Traductions$ge$equipe$alertes$evenements$en._(_root);
+	@override late final _Traductions$ge$equipe$alertes$feuille$en feuille = _Traductions$ge$equipe$alertes$feuille$en._(_root);
+}
+
+// Path: ge.equipe.mesDossiers
+class _Traductions$ge$equipe$mesDossiers$en extends Traductions$ge$equipe$mesDossiers$fr {
+	_Traductions$ge$equipe$mesDossiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'My files';
+	@override String get phrase => 'The families you are in charge of.';
+	@override String get aucun => 'You have no file for now.';
+	@override String eleves({required Object n}) => 'Students: ${n}';
+	@override String depuis({required Object date}) => 'Assigned on ${date}';
+	@override String get suite => 'Show more';
+	@override String get sansNom => 'A family\'s file';
+}
+
+// Path: ge.equipe.liens
+class _Traductions$ge$equipe$liens$en extends Traductions$ge$equipe$liens$fr {
+	_Traductions$ge$equipe$liens$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get missions => 'Recruitment missions';
+}
+
+// Path: ge.equipe.droits
+class _Traductions$ge$equipe$droits$en extends Traductions$ge$equipe$droits$fr {
+	_Traductions$ge$equipe$droits$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'This page is restricted';
+	@override String get phrase => 'Your account is not allowed to see the team. Ask the super administrator to give you that capability.';
+}
+
+// Path: ge.equipe.indisponible
+class _Traductions$ge$equipe$indisponible$en extends Traductions$ge$equipe$indisponible$fr {
+	_Traductions$ge$equipe$indisponible$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The team is not available';
+	@override String get phrase => 'This page cannot read the team on this server yet. Try again later.';
+}
+
+// Path: ge.equipe.invitation
+class _Traductions$ge$equipe$invitation$en extends Traductions$ge$equipe$invitation$fr {
+	_Traductions$ge$equipe$invitation$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Invite a collaborator';
+	@override String get consequence => 'The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.';
+	@override String get courriel => 'E-mail address';
+	@override String get courrielManquant => 'Write the person\'s e-mail address.';
+	@override String get nom => 'The person\'s name';
+	@override String get nomManquant => 'Write the person\'s name.';
+	@override String get capacites => 'What they will be able to do';
+	@override String get capacitesAide => 'The boxes are ticked from the default values. Untick what you keep for yourself.';
+	@override String get motif => 'Why this invitation';
+	@override String get motifDefaut => 'Invitation of a collaborator';
+	@override String get defauts => 'The default values';
+	@override String get defautsAide => 'Choose this for a trusted person who helps with registrations: they see and decide registrations and placements, nothing more.';
+	@override String get choisir => 'Choose line by line';
+	@override String get choisirAide => 'Choose this for tailor-made help: you tick each capability, by section.';
+	@override String get envoyer => 'Send the invitation';
+	@override String ok({required Object courriel}) => 'Invitation sent to ${courriel}.';
+	@override String okSansCourriel({required Object courriel}) => 'Invitation created for ${courriel}. The e-mail has not left yet: try again in a moment to check.';
+}
+
+// Path: ge.equipe.collaborateur
+class _Traductions$ge$equipe$collaborateur$en extends Traductions$ge$equipe$collaborateur$fr {
+	_Traductions$ge$equipe$collaborateur$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Collaborator';
+	@override String get retour => 'Back to the team';
+	@override String get introuvableTitre => 'This person is no longer in the team';
+	@override String get introuvablePhrase => 'They may have been removed. Go back to the list.';
+	@override String resume({required Object role, required Object capacites, required Object dossiers}) => '${role} · ${capacites} capabilities · ${dossiers} files';
+	@override late final _Traductions$ge$equipe$collaborateur$capacites$en capacites = _Traductions$ge$equipe$collaborateur$capacites$en._(_root);
+	@override String changements({required Object n}) => 'Unsaved changes: ${n}';
+	@override String get enregistrer => 'Save the changes';
+	@override String get annuler => 'Cancel the changes';
+	@override late final _Traductions$ge$equipe$collaborateur$garde$en garde = _Traductions$ge$equipe$collaborateur$garde$en._(_root);
+	@override late final _Traductions$ge$equipe$collaborateur$dossiers$en dossiers = _Traductions$ge$equipe$collaborateur$dossiers$en._(_root);
+	@override late final _Traductions$ge$equipe$collaborateur$alertes$en alertes = _Traductions$ge$equipe$collaborateur$alertes$en._(_root);
+	@override late final _Traductions$ge$equipe$collaborateur$historique$en historique = _Traductions$ge$equipe$collaborateur$historique$en._(_root);
+	@override late final _Traductions$ge$equipe$collaborateur$feuille$en feuille = _Traductions$ge$equipe$collaborateur$feuille$en._(_root);
+	@override late final _Traductions$ge$equipe$collaborateur$liberer$en liberer = _Traductions$ge$equipe$collaborateur$liberer$en._(_root);
+}
+
+// Path: ge.equipe.refus
+class _Traductions$ge$equipe$refus$en extends Traductions$ge$equipe$refus$fr {
+	_Traductions$ge$equipe$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get echecTitre => 'The action was not done';
+	@override String get nonConfirmeTitre => 'We could not confirm';
+	@override String get nonConfirme => 'We could not confirm the saving. Reload the page to see whether the change happened, then try again if needed.';
+	@override String get permission => 'You are not allowed to do this. Ask the super administrator.';
+	@override String get indisponible => 'This function is not installed on the server yet. Nothing was changed.';
+	@override String get deja_invite => 'This address is already invited. Revoke the current invitation to send another.';
+	@override String get compte_existant => 'An account already exists with this address: it cannot be invited.';
+	@override String get courriel_invalide => 'This e-mail address is not valid. Check it.';
+	@override String get capacite_inconnue => 'A requested capability does not exist. Reload the page and try again.';
+	@override String get capacite_non_delegable => 'This capability cannot be given: it stays with the super administrator.';
+	@override String get capacite_indisponible => 'This capability is not open yet.';
+	@override String get soi_meme => 'Nobody changes their own capabilities. Ask another super administrator.';
+	@override String get pas_collaborateur => 'This person is not an active collaborator.';
+	@override String get deja_fait => 'It was already so: nothing changed.';
+	@override String get responsable_invalide => 'This collaborator cannot see students: they cannot be given a file.';
+	@override String get deja_decide => 'Someone else has just decided. Reload the page to see who.';
+	@override String deja_decide_par({required Object par}) => '${par} has just decided. Reload the page to see the result.';
+	@override String get motif_requis => 'Write a reason of at least 3 characters.';
+	@override String get cle_deja_utilisee => 'This request was already used for something else. Try again.';
+	@override String get introuvable => 'This person or file no longer exists.';
+	@override String get etat_incompatible => 'This action is not possible in the current state.';
+	@override String get parametre_invalide => 'A value is not accepted. Check what you wrote.';
+	@override String get double_verification_requise => 'Confirm your two-step verification code first.';
+	@override String get autre => 'The server refused the action. Nothing was changed.';
+}
+
+// Path: ge.equipe.capacites
+class _Traductions$ge$equipe$capacites$en extends Traductions$ge$equipe$capacites$fr {
+	_Traductions$ge$equipe$capacites$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$equipe$capacites$rubriques$en rubriques = _Traductions$ge$equipe$capacites$rubriques$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$inconnue$en inconnue = _Traductions$ge$equipe$capacites$inconnue$en._(_root);
+}
+
+// Path: ge.antifuite.vues
+class _Traductions$ge$antifuite$vues$en extends Traductions$ge$antifuite$vues$fr {
+	_Traductions$ge$antifuite$vues$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get libelle => 'Show the reports';
+	@override String get ouverts => 'To review';
+	@override String get traites => 'Handled';
+	@override String get tous => 'All';
+}
+
+// Path: ge.antifuite.vide
+class _Traductions$ge$antifuite$vide$en extends Traductions$ge$antifuite$vide$fr {
+	_Traductions$ge$antifuite$vide$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouverts => 'No masked contact is waiting for review.';
+	@override String get traites => 'No handled report yet.';
+	@override String get tous => 'No contact has been masked yet.';
+}
+
+// Path: ge.antifuite.ligne
+class _Traductions$ge$antifuite$ligne$en extends Traductions$ge$antifuite$ligne$fr {
+	_Traductions$ge$antifuite$ligne$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get auteurInconnu => 'A team member';
+	@override String nombre({required Object n}) => 'Masked passages: ${n}';
+	@override String le({required Object date}) => 'On ${date}';
+	@override String get nonTraite => 'Not reviewed yet';
+	@override String menu({required Object nom}) => 'More actions for the report of ${nom}';
+	@override late final _Traductions$ge$antifuite$ligne$types$en types = _Traductions$ge$antifuite$ligne$types$en._(_root);
+}
+
+// Path: ge.antifuite.decisions
+class _Traductions$ge$antifuite$decisions$en extends Traductions$ge$antifuite$decisions$fr {
+	_Traductions$ge$antifuite$decisions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sans_suite => 'No action';
+	@override String get rappel_fait => 'Reminder given';
+	@override String get a_suivre => 'To follow';
+}
+
+// Path: ge.antifuite.lire
+class _Traductions$ge$antifuite$lire$en extends Traductions$ge$antifuite$lire$fr {
+	_Traductions$ge$antifuite$lire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Read the message';
+	@override String get titre => 'Read the message';
+	@override String get consequence => 'You are about to read the message as it was written, contact included. Every reading is noted in the log.';
+	@override String get motif => 'Why read it';
+	@override String get motifAide => 'A short sentence, kept in the log.';
+	@override String get envoyer => 'Read the message';
+	@override String get recu => 'What the family received';
+	@override String get original => 'What the person had written';
+	@override String envoyeLe({required Object date}) => 'Sent on ${date}';
+	@override String get aucunOriginal => 'The original is not kept for this message.';
+	@override String get fermer => 'Close';
+}
+
+// Path: ge.antifuite.traiter
+class _Traductions$ge$antifuite$traiter$en extends Traductions$ge$antifuite$traiter$fr {
+	_Traductions$ge$antifuite$traiter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Handle';
+	@override String get titre => 'Handle the report';
+	@override String get consequence => 'Your decision is kept with the date. It changes nothing for the family.';
+	@override String get decision => 'Your decision';
+	@override String get sans_suiteAide => 'Choose this when the contact is harmless, for example a page number taken for a phone number.';
+	@override String get rappel_faitAide => 'Choose this after reminding the person of the rule.';
+	@override String get a_suivreAide => 'Choose this when it needs watching: the report stays in "To review".';
+	@override String get note => 'Note (optional)';
+	@override String get noteAide => 'From 3 to 500 characters, kept with the decision.';
+	@override String get envoyer => 'Save the decision';
+	@override String get ok => 'Decision made.';
+	@override String get choixManquant => 'Choose a decision.';
+}
+
 // Path: ge.inscriptions.vues
 class _Traductions$ge$inscriptions$vues$en extends Traductions$ge$inscriptions$vues$fr {
 	_Traductions$ge$inscriptions$vues$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -29909,6 +30266,217 @@ class _Traductions$calendrier$dates$notification$levee$en extends Traductions$ca
 	@override String mixte({required Object retablies, required Object abandonnees}) => 'The academy\'s closure is removed. Sessions restored: ${retablies}. Sessions that will not take place: ${abandonnees}. Open the class to see them.';
 }
 
+// Path: ge.equipe.alertes.modes
+class _Traductions$ge$equipe$alertes$modes$en extends Traductions$ge$equipe$alertes$modes$fr {
+	_Traductions$ge$equipe$alertes$modes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get responsable_puis_capacite => 'The person in charge of the file, otherwise everyone who has the capability';
+	@override String get tous_capacite => 'Everyone who has the capability';
+	@override String get super_admin_seul => 'The super administrator alone';
+}
+
+// Path: ge.equipe.alertes.modesAide
+class _Traductions$ge$equipe$alertes$modesAide$en extends Traductions$ge$equipe$alertes$modesAide$fr {
+	_Traductions$ge$equipe$alertes$modesAide$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get responsable_puis_capacite => 'Choose this when each file has an assigned person: only they are told, the others are not disturbed.';
+	@override String get tous_capacite => 'Choose this when someone must see the alert quickly, whoever it is: everyone concerned receives it.';
+	@override String get super_admin_seul => 'Choose this for anything about money: nobody else is told.';
+}
+
+// Path: ge.equipe.alertes.evenements
+class _Traductions$ge$equipe$alertes$evenements$en extends Traductions$ge$equipe$alertes$evenements$fr {
+	_Traductions$ge$equipe$alertes$evenements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get admission_recue => 'A registration request arrives';
+	@override String get fuite_signalee => 'A contact was masked in a message';
+	@override String get signalement_depose => 'A report is filed';
+	@override String get paiement_en_retard => 'A payment is late';
+	@override String get remboursement_demande => 'A refund is requested';
+	@override String get depart_enregistre_equipe => 'A departure is recorded';
+	@override String get autre => 'Another alert';
+}
+
+// Path: ge.equipe.alertes.feuille
+class _Traductions$ge$equipe$alertes$feuille$en extends Traductions$ge$equipe$alertes$feuille$fr {
+	_Traductions$ge$equipe$alertes$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Set the alert';
+	@override String get mode => 'Who is told';
+	@override String get copie => 'Put the super administrator in copy';
+	@override String get copieAide => 'They receive the same alert, on top of the people chosen.';
+	@override String get motif => 'Why this setting';
+	@override String get motifAide => 'A short sentence, kept in the log.';
+	@override String get enregistrer => 'Save the setting';
+	@override String get ok => 'Alert set.';
+}
+
+// Path: ge.equipe.collaborateur.capacites
+class _Traductions$ge$equipe$collaborateur$capacites$en extends Traductions$ge$equipe$collaborateur$capacites$fr {
+	_Traductions$ge$equipe$collaborateur$capacites$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'What this person can do';
+	@override String get phrase => 'Tick what they can do. Each line shows its default value and who decided otherwise.';
+	@override String get defautOui => 'Default: yes';
+	@override String get defautNon => 'Default: no';
+	@override String get sourceDefaut => 'Default value';
+	@override String sourceDonnee({required Object par, required Object date}) => 'Given by ${par}, on ${date}';
+	@override String sourceRetiree({required Object par, required Object date}) => 'Taken away by ${par}, on ${date}';
+	@override String get sourceDonneeSansDate => 'Given by the direction';
+	@override String get sourceRetireeSansDate => 'Taken away by the direction';
+	@override String get bientot => 'Soon';
+	@override String get bientotAide => 'Planned, not open yet: it opens nothing today.';
+	@override String get reservee => 'Reserved to the super administrator';
+	@override String get modifiee => 'Changed';
+	@override String get nonModifiable => 'You can see these values, not change them.';
+	@override String get oui => 'Yes';
+	@override String get non => 'No';
+}
+
+// Path: ge.equipe.collaborateur.garde
+class _Traductions$ge$equipe$collaborateur$garde$en extends Traductions$ge$equipe$collaborateur$garde$fr {
+	_Traductions$ge$equipe$collaborateur$garde$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'What the super administrator keeps';
+	@override String get phrase => 'Whatever is not ticked stays with the super administrator. They can give it line by line, except what is reserved.';
+	@override String get aucune => 'This person has every capability open.';
+}
+
+// Path: ge.equipe.collaborateur.dossiers
+class _Traductions$ge$equipe$collaborateur$dossiers$en extends Traductions$ge$equipe$collaborateur$dossiers$fr {
+	_Traductions$ge$equipe$collaborateur$dossiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Assigned files';
+	@override String get aucun => 'No file assigned.';
+	@override String depuis({required Object date}) => 'Assigned on ${date}';
+	@override String get liberer => 'Free the file';
+	@override String menu({required Object nom}) => 'More actions for ${nom}';
+	@override String get sansNom => 'A family\'s file';
+}
+
+// Path: ge.equipe.collaborateur.alertes
+class _Traductions$ge$equipe$collaborateur$alertes$en extends Traductions$ge$equipe$collaborateur$alertes$fr {
+	_Traductions$ge$equipe$collaborateur$alertes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Alerts received';
+	@override String get phrase => 'The alerts this person receives, from their capabilities.';
+	@override String get aucune => 'This person receives no alert.';
+	@override String get responsable => 'For their files';
+	@override String get toutes => 'All';
+}
+
+// Path: ge.equipe.collaborateur.historique
+class _Traductions$ge$equipe$collaborateur$historique$en extends Traductions$ge$equipe$collaborateur$historique$fr {
+	_Traductions$ge$equipe$collaborateur$historique$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Recent decisions';
+	@override String get aucune => 'No decision yet.';
+	@override String get donnee => 'Given';
+	@override String get retiree => 'Taken away';
+	@override String par({required Object par, required Object date}) => 'by ${par}, on ${date}';
+}
+
+// Path: ge.equipe.collaborateur.feuille
+class _Traductions$ge$equipe$collaborateur$feuille$en extends Traductions$ge$equipe$collaborateur$feuille$fr {
+	_Traductions$ge$equipe$collaborateur$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Save the changes';
+	@override String get donner => 'Capabilities given';
+	@override String get retirer => 'Capabilities taken away';
+	@override String get motif => 'Why these changes';
+	@override String get motifAide => 'A short sentence, kept in the log.';
+	@override String get envoyer => 'Save';
+	@override String get ok => 'This person\'s capabilities are up to date. They apply from their next action.';
+}
+
+// Path: ge.equipe.collaborateur.liberer
+class _Traductions$ge$equipe$collaborateur$liberer$en extends Traductions$ge$equipe$collaborateur$liberer$fr {
+	_Traductions$ge$equipe$collaborateur$liberer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Free the file';
+	@override String consequence({required Object nom}) => 'The file of ${nom} will have no one in charge: alerts will go to everyone who has the capability.';
+	@override String get motif => 'Why';
+	@override String get envoyer => 'Free the file';
+	@override String get ok => 'File freed.';
+}
+
+// Path: ge.equipe.capacites.rubriques
+class _Traductions$ge$equipe$capacites$rubriques$en extends Traductions$ge$equipe$capacites$rubriques$fr {
+	_Traductions$ge$equipe$capacites$rubriques$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$equipe$capacites$rubriques$inscriptions$en inscriptions = _Traductions$ge$equipe$capacites$rubriques$inscriptions$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$en eleves = _Traductions$ge$equipe$capacites$rubriques$eleves$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$en classes = _Traductions$ge$equipe$capacites$rubriques$classes$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$evaluation$en evaluation = _Traductions$ge$equipe$capacites$rubriques$evaluation$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$argent$en argent = _Traductions$ge$equipe$capacites$rubriques$argent$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$messages$en messages = _Traductions$ge$equipe$capacites$rubriques$messages$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$equipe$en equipe = _Traductions$ge$equipe$capacites$rubriques$equipe$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$comptes$en comptes = _Traductions$ge$equipe$capacites$rubriques$comptes$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$reglages$en reglages = _Traductions$ge$equipe$capacites$rubriques$reglages$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$autre$en autre = _Traductions$ge$equipe$capacites$rubriques$autre$en._(_root);
+}
+
+// Path: ge.equipe.capacites.inconnue
+class _Traductions$ge$equipe$capacites$inconnue$en extends Traductions$ge$equipe$capacites$inconnue$fr {
+	_Traductions$ge$equipe$capacites$inconnue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Another capability';
+	@override String get aide => 'This version of the app cannot describe it yet.';
+}
+
+// Path: ge.antifuite.ligne.types
+class _Traductions$ge$antifuite$ligne$types$en extends Traductions$ge$antifuite$ligne$types$fr {
+	_Traductions$ge$antifuite$ligne$types$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get telephone => 'Phone number';
+	@override String get courriel => 'E-mail address';
+	@override String get lien => 'Link';
+	@override String get pseudo => 'Messaging handle';
+	@override String get autre => 'Other contact';
+}
+
 // Path: recrutement.parcours.presentation.p1.academie
 class _Traductions$recrutement$parcours$presentation$p1$academie$en extends Traductions$recrutement$parcours$presentation$p1$academie$fr {
 	_Traductions$recrutement$parcours$presentation$p1$academie$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -30530,6 +31098,148 @@ class _Traductions$candidatsFlux$importFormulaires$comptes$attendus$aucun$en ext
 	@override String get description => 'You confirm by relying on the preview.';
 }
 
+// Path: ge.equipe.capacites.rubriques.inscriptions
+class _Traductions$ge$equipe$capacites$rubriques$inscriptions$en extends Traductions$ge$equipe$capacites$rubriques$inscriptions$fr {
+	_Traductions$ge$equipe$capacites$rubriques$inscriptions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Registrations';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$en voir = _Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$en decider = _Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$en contacter = _Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$en inviter = _Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves
+class _Traductions$ge$equipe$capacites$rubriques$eleves$en extends Traductions$ge$equipe$capacites$rubriques$eleves$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Students and families';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$voir$en voir = _Traductions$ge$equipe$capacites$rubriques$eleves$voir$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$en voir_contact = _Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$en enregistrer_depart = _Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$signalements$en signalements = _Traductions$ge$equipe$capacites$rubriques$eleves$signalements$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$en traiter_signalements = _Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$noter$en noter = _Traductions$ge$equipe$capacites$rubriques$eleves$noter$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$pause$en pause = _Traductions$ge$equipe$capacites$rubriques$eleves$pause$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$en suspendre = _Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$radier$en radier = _Traductions$ge$equipe$capacites$rubriques$eleves$radier$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$en changer_titulaire = _Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.classes
+class _Traductions$ge$equipe$capacites$rubriques$classes$en extends Traductions$ge$equipe$capacites$rubriques$classes$fr {
+	_Traductions$ge$equipe$capacites$rubriques$classes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Classes';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$voir$en voir = _Traductions$ge$equipe$capacites$rubriques$classes$voir$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$placer$en placer = _Traductions$ge$equipe$capacites$rubriques$classes$placer$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$transferer$en transferer = _Traductions$ge$equipe$capacites$rubriques$classes$transferer$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$classes$gerer$en gerer = _Traductions$ge$equipe$capacites$rubriques$classes$gerer$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation
+class _Traductions$ge$equipe$capacites$rubriques$evaluation$en extends Traductions$ge$equipe$capacites$rubriques$evaluation$fr {
+	_Traductions$ge$equipe$capacites$rubriques$evaluation$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Assessment';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$en organiser = _Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$en evaluer = _Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$evaluation$publier$en publier = _Traductions$ge$equipe$capacites$rubriques$evaluation$publier$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.argent
+class _Traductions$ge$equipe$capacites$rubriques$argent$en extends Traductions$ge$equipe$capacites$rubriques$argent$fr {
+	_Traductions$ge$equipe$capacites$rubriques$argent$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Money';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$argent$voir$en voir = _Traductions$ge$equipe$capacites$rubriques$argent$voir$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$argent$encaisser$en encaisser = _Traductions$ge$equipe$capacites$rubriques$argent$encaisser$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$argent$rembourser$en rembourser = _Traductions$ge$equipe$capacites$rubriques$argent$rembourser$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$argent$tarifs$en tarifs = _Traductions$ge$equipe$capacites$rubriques$argent$tarifs$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$en annuler_facture = _Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.messages
+class _Traductions$ge$equipe$capacites$rubriques$messages$en extends Traductions$ge$equipe$capacites$rubriques$messages$fr {
+	_Traductions$ge$equipe$capacites$rubriques$messages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Messages';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$en ecrire_familles = _Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$messages$annoncer$en annoncer = _Traductions$ge$equipe$capacites$rubriques$messages$annoncer$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$en signalements_contact = _Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$en lire_litige = _Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe
+class _Traductions$ge$equipe$capacites$rubriques$equipe$en extends Traductions$ge$equipe$capacites$rubriques$equipe$fr {
+	_Traductions$ge$equipe$capacites$rubriques$equipe$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Team';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$equipe$voir$en voir = _Traductions$ge$equipe$capacites$rubriques$equipe$voir$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$equipe$inviter$en inviter = _Traductions$ge$equipe$capacites$rubriques$equipe$inviter$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$equipe$capacites$en capacites = _Traductions$ge$equipe$capacites$rubriques$equipe$capacites$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$en attribuer_dossiers = _Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$en prendre_dossier = _Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$equipe$notifications$en notifications = _Traductions$ge$equipe$capacites$rubriques$equipe$notifications$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes
+class _Traductions$ge$equipe$capacites$rubriques$comptes$en extends Traductions$ge$equipe$capacites$rubriques$comptes$fr {
+	_Traductions$ge$equipe$capacites$rubriques$comptes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Accounts';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$comptes$corriger$en corriger = _Traductions$ge$equipe$capacites$rubriques$comptes$corriger$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$en fusionner = _Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$en supprimer = _Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$comptes$importer$en importer = _Traductions$ge$equipe$capacites$rubriques$comptes$importer$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.reglages
+class _Traductions$ge$equipe$capacites$rubriques$reglages$en extends Traductions$ge$equipe$capacites$rubriques$reglages$fr {
+	_Traductions$ge$equipe$capacites$rubriques$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Settings';
+	@override late final _Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$en mixite_enfants = _Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$en._(_root);
+	@override late final _Traductions$ge$equipe$capacites$rubriques$reglages$generaux$en generaux = _Traductions$ge$equipe$capacites$rubriques$reglages$generaux$en._(_root);
+}
+
+// Path: ge.equipe.capacites.rubriques.autre
+class _Traductions$ge$equipe$capacites$rubriques$autre$en extends Traductions$ge$equipe$capacites$rubriques$autre$fr {
+	_Traductions$ge$equipe$capacites$rubriques$autre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Others';
+}
+
 // Path: recrutement.parcours.q.niveauMemorisationDeclare.options.aucune
 class _Traductions$recrutement$parcours$q$niveauMemorisationDeclare$options$aucune$en extends Traductions$recrutement$parcours$q$niveauMemorisationDeclare$options$aucune$fr {
 	_Traductions$recrutement$parcours$q$niveauMemorisationDeclare$options$aucune$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -31057,6 +31767,468 @@ class _Traductions$recrutement$parcours$q$compteBancaire$options$non$en extends 
 	@override String get description => 'Neither in your name, nor in a relative\'s.';
 	@override String get explication => 'You can then choose a mobile payment method, if there is one in your country.';
 	@override String get exemple => 'you only receive and send money with your phone.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.voir
+class _Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$en extends Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$fr {
+	_Traductions$ge$equipe$capacites$rubriques$inscriptions$voir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See the requests';
+	@override String get aide => 'Read registration requests, interrupted registrations and refusals.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.decider
+class _Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$en extends Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$fr {
+	_Traductions$ge$equipe$capacites$rubriques$inscriptions$decider$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Decide a registration';
+	@override String get aide => 'Accept, refuse, undo a decision, or accept and place in a class.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.contacter
+class _Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$en extends Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$fr {
+	_Traductions$ge$equipe$capacites$rubriques$inscriptions$contacter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Write to families who applied';
+	@override String get aide => 'Send an e-mail, ask for details, open a family\'s WhatsApp.';
+}
+
+// Path: ge.equipe.capacites.rubriques.inscriptions.inviter
+class _Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$en extends Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$fr {
+	_Traductions$ge$equipe$capacites$rubriques$inscriptions$inviter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Invite a family';
+	@override String get aide => 'Send or resend an invitation to register.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.voir
+class _Traductions$ge$equipe$capacites$rubriques$eleves$voir$en extends Traductions$ge$equipe$capacites$rubriques$eleves$voir$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$voir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See students and families';
+	@override String get aide => 'Lists, files, the family tree, counters and the log of actions.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.voir_contact
+class _Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$en extends Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$voir_contact$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See a family\'s contact details';
+	@override String get aide => 'E-mail, phone and WhatsApp. Every reading is logged.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.enregistrer_depart
+class _Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$en extends Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$enregistrer_depart$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Record a departure';
+	@override String get aide => 'Record a student\'s dated departure decided by the family, or cancel it.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.signalements
+class _Traductions$ge$equipe$capacites$rubriques$eleves$signalements$en extends Traductions$ge$equipe$capacites$rubriques$eleves$signalements$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$signalements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See a student\'s reports';
+	@override String get aide => 'Read those from the teacher, the family and the adult student.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.traiter_signalements
+class _Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$en extends Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$traiter_signalements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Handle a report';
+	@override String get aide => 'Close it or pass it on.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.noter
+class _Traductions$ge$equipe$capacites$rubriques$eleves$noter$en extends Traductions$ge$equipe$capacites$rubriques$eleves$noter$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$noter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Write an internal note';
+	@override String get aide => 'Visible to the direction only, never any medical information.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.pause
+class _Traductions$ge$equipe$capacites$rubriques$eleves$pause$en extends Traductions$ge$equipe$capacites$rubriques$eleves$pause$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$pause$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Grant a pause';
+	@override String get aide => 'Grant or end a student\'s pause.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.suspendre
+class _Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$en extends Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$suspendre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Suspend a student';
+	@override String get aide => 'Suspend by decision of the direction.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.radier
+class _Traductions$ge$equipe$capacites$rubriques$eleves$radier$en extends Traductions$ge$equipe$capacites$rubriques$eleves$radier$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$radier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Remove a student';
+	@override String get aide => 'Remove a student, or re-enrol them.';
+}
+
+// Path: ge.equipe.capacites.rubriques.eleves.changer_titulaire
+class _Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$en extends Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$fr {
+	_Traductions$ge$equipe$capacites$rubriques$eleves$changer_titulaire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Change a family\'s account holder';
+	@override String get aide => 'Name another adult as the holder of the family\'s account.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.voir
+class _Traductions$ge$equipe$capacites$rubriques$classes$voir$en extends Traductions$ge$equipe$capacites$rubriques$classes$voir$fr {
+	_Traductions$ge$equipe$capacites$rubriques$classes$voir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See the classes';
+	@override String get aide => 'Places, advised classes and teachers, similar profiles.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.placer
+class _Traductions$ge$equipe$capacites$rubriques$classes$placer$en extends Traductions$ge$equipe$capacites$rubriques$classes$placer$fr {
+	_Traductions$ge$equipe$capacites$rubriques$classes$placer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Place a student';
+	@override String get aide => 'Place one or several students in a class, or take one out without a departure.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.transferer
+class _Traductions$ge$equipe$capacites$rubriques$classes$transferer$en extends Traductions$ge$equipe$capacites$rubriques$classes$transferer$fr {
+	_Traductions$ge$equipe$capacites$rubriques$classes$transferer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Transfer a student';
+	@override String get aide => 'Move them to a parallel class.';
+}
+
+// Path: ge.equipe.capacites.rubriques.classes.gerer
+class _Traductions$ge$equipe$capacites$rubriques$classes$gerer$en extends Traductions$ge$equipe$capacites$rubriques$classes$gerer$fr {
+	_Traductions$ge$equipe$capacites$rubriques$classes$gerer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Manage the classes';
+	@override String get aide => 'Create, close or merge a class, change the teacher or the time slot.';
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation.organiser
+class _Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$en extends Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$fr {
+	_Traductions$ge$equipe$capacites$rubriques$evaluation$organiser$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Organise an assessment';
+	@override String get aide => 'Create an assessment class, place students in it, name the assessors.';
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation.evaluer
+class _Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$en extends Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$fr {
+	_Traductions$ge$equipe$capacites$rubriques$evaluation$evaluer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Assess a student';
+	@override String get aide => 'Write the result of an assessment.';
+}
+
+// Path: ge.equipe.capacites.rubriques.evaluation.publier
+class _Traductions$ge$equipe$capacites$rubriques$evaluation$publier$en extends Traductions$ge$equipe$capacites$rubriques$evaluation$publier$fr {
+	_Traductions$ge$equipe$capacites$rubriques$evaluation$publier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Publish a result';
+	@override String get aide => 'Make it visible to the family.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.voir
+class _Traductions$ge$equipe$capacites$rubriques$argent$voir$en extends Traductions$ge$equipe$capacites$rubriques$argent$voir$fr {
+	_Traductions$ge$equipe$capacites$rubriques$argent$voir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See what a family owes';
+	@override String get aide => 'What a student or a family owes.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.encaisser
+class _Traductions$ge$equipe$capacites$rubriques$argent$encaisser$en extends Traductions$ge$equipe$capacites$rubriques$argent$encaisser$fr {
+	_Traductions$ge$equipe$capacites$rubriques$argent$encaisser$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Record a payment received';
+	@override String get aide => 'Record a payment that came in.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.rembourser
+class _Traductions$ge$equipe$capacites$rubriques$argent$rembourser$en extends Traductions$ge$equipe$capacites$rubriques$argent$rembourser$fr {
+	_Traductions$ge$equipe$capacites$rubriques$argent$rembourser$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Decide a refund';
+	@override String get aide => 'Accept or refuse a refund.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.tarifs
+class _Traductions$ge$equipe$capacites$rubriques$argent$tarifs$en extends Traductions$ge$equipe$capacites$rubriques$argent$tarifs$fr {
+	_Traductions$ge$equipe$capacites$rubriques$argent$tarifs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Grant a bursary or a special rate';
+	@override String get aide => 'Change what a family pays.';
+}
+
+// Path: ge.equipe.capacites.rubriques.argent.annuler_facture
+class _Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$en extends Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$fr {
+	_Traductions$ge$equipe$capacites$rubriques$argent$annuler_facture$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Cancel an invoice';
+	@override String get aide => 'Cancel an invoice or settle a debt.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.ecrire_familles
+class _Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$en extends Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$fr {
+	_Traductions$ge$equipe$capacites$rubriques$messages$ecrire_familles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Write to families';
+	@override String get aide => 'In the app, on behalf of the team.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.annoncer
+class _Traductions$ge$equipe$capacites$rubriques$messages$annoncer$en extends Traductions$ge$equipe$capacites$rubriques$messages$annoncer$fr {
+	_Traductions$ge$equipe$capacites$rubriques$messages$annoncer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Publish an announcement';
+	@override String get aide => 'Write to everyone, or to a group.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.signalements_contact
+class _Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$en extends Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$fr {
+	_Traductions$ge$equipe$capacites$rubriques$messages$signalements_contact$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See masked contacts';
+	@override String get aide => 'Messages where a number, an address or a link was masked.';
+}
+
+// Path: ge.equipe.capacites.rubriques.messages.lire_litige
+class _Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$en extends Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$fr {
+	_Traductions$ge$equipe$capacites$rubriques$messages$lire_litige$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Read an exchange in a dispute';
+	@override String get aide => 'Read an exchange between a teacher and a family after a dispute or a report. Every reading is logged.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.voir
+class _Traductions$ge$equipe$capacites$rubriques$equipe$voir$en extends Traductions$ge$equipe$capacites$rubriques$equipe$voir$fr {
+	_Traductions$ge$equipe$capacites$rubriques$equipe$voir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'See the team';
+	@override String get aide => 'The collaborators and their capabilities.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.inviter
+class _Traductions$ge$equipe$capacites$rubriques$equipe$inviter$en extends Traductions$ge$equipe$capacites$rubriques$equipe$inviter$fr {
+	_Traductions$ge$equipe$capacites$rubriques$equipe$inviter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Invite a collaborator';
+	@override String get aide => 'Invite someone, or revoke an invitation.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.capacites
+class _Traductions$ge$equipe$capacites$rubriques$equipe$capacites$en extends Traductions$ge$equipe$capacites$rubriques$equipe$capacites$fr {
+	_Traductions$ge$equipe$capacites$rubriques$equipe$capacites$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Give and take away capabilities';
+	@override String get aide => 'Decide what each collaborator can do.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.attribuer_dossiers
+class _Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$en extends Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$fr {
+	_Traductions$ge$equipe$capacites$rubriques$equipe$attribuer_dossiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Assign a file';
+	@override String get aide => 'Entrust a family to a collaborator.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.prendre_dossier
+class _Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$en extends Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$fr {
+	_Traductions$ge$equipe$capacites$rubriques$equipe$prendre_dossier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Take a free file';
+	@override String get aide => 'Declare yourself responsible for a family that has no one.';
+}
+
+// Path: ge.equipe.capacites.rubriques.equipe.notifications
+class _Traductions$ge$equipe$capacites$rubriques$equipe$notifications$en extends Traductions$ge$equipe$capacites$rubriques$equipe$notifications$fr {
+	_Traductions$ge$equipe$capacites$rubriques$equipe$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Set the alerts';
+	@override String get aide => 'Decide who receives which alert.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.corriger
+class _Traductions$ge$equipe$capacites$rubriques$comptes$corriger$en extends Traductions$ge$equipe$capacites$rubriques$comptes$corriger$fr {
+	_Traductions$ge$equipe$capacites$rubriques$comptes$corriger$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Correct an account';
+	@override String get aide => 'Turn a student into a guardian, remove or restore a student profile, correct an identity, add or attach a student profile.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.fusionner
+class _Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$en extends Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$fr {
+	_Traductions$ge$equipe$capacites$rubriques$comptes$fusionner$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Merge two accounts';
+	@override String get aide => 'Join two accounts that stand for the same person.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.supprimer
+class _Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$en extends Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$fr {
+	_Traductions$ge$equipe$capacites$rubriques$comptes$supprimer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Delete accounts';
+	@override String get aide => 'Remove accounts from the app.';
+}
+
+// Path: ge.equipe.capacites.rubriques.comptes.importer
+class _Traductions$ge$equipe$capacites$rubriques$comptes$importer$en extends Traductions$ge$equipe$capacites$rubriques$comptes$importer$fr {
+	_Traductions$ge$equipe$capacites$rubriques$comptes$importer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Import enrolled students';
+	@override String get aide => 'Add enrolled students from a file.';
+}
+
+// Path: ge.equipe.capacites.rubriques.reglages.mixite_enfants
+class _Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$en extends Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$fr {
+	_Traductions$ge$equipe$capacites$rubriques$reglages$mixite_enfants$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Turn on mixed classes for children';
+	@override String get aide => 'A setting that changes how children\'s classes are made up.';
+}
+
+// Path: ge.equipe.capacites.rubriques.reglages.generaux
+class _Traductions$ge$equipe$capacites$rubriques$reglages$generaux$en extends Traductions$ge$equipe$capacites$rubriques$reglages$generaux$fr {
+	_Traductions$ge$equipe$capacites$rubriques$reglages$generaux$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The other settings';
+	@override String get aide => 'The academy\'s general settings.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -35776,6 +36948,10 @@ extension on TraductionsEn {
 			'admin.groupes.c1.abandonContinuer' => 'Continue editing',
 			'admin.groupes.c1.eleveDejaEnClasse' => 'this student is already in an active class. First remove them from that class, or transfer them, then press again.',
 			'admin.groupes.c1.fratrieMemeClasse' => 'two children of the same household never share a class. Choose another class for this child, then press again.',
+			'admin.groupes.c1.photoManquante' => 'first add the child\'s photo: only their guardian can upload it from their space.',
+			'admin.groupes.c1.genreClasseARegler' => 'this class has no audience chosen yet (girls, boys or mixed). Choose it in the class settings, then press again.',
+			'admin.groupes.c1.genreEleveInconnu' => 'this student\'s gender is not recorded, and this class has no audience chosen yet. Complete their file, then press again.',
+			'admin.groupes.c1.mixiteEnfantsFermee' => 'mixed classes of children are closed for now. Choose a girls\' or boys\' class, or ask the management to open mixed classes.',
 			'admin.groupes.c1.eleveInvalide' => 'this student\'s account no longer exists or is not active. Choose another student from the list.',
 			'admin.groupes.c1.eleveNonMembre' => 'this student is no longer in this class. Reload the list to see its members.',
 			'admin.groupes.c1.classeDejaClose' => 'this class is already closed. Reload the classes list.',
@@ -36201,12 +37377,12 @@ extension on TraductionsEn {
 			'admin.regroupements.liste.filtreAFinir' => 'Teacher to confirm',
 			'admin.regroupements.liste.filtrePrets' => 'Ready',
 			'admin.regroupements.liste.filtreIncompletes' => 'Incomplete',
+			_ => null,
+		} ?? switch (path) {
 			'admin.regroupements.liste.filtrePublic' => 'Audience',
 			'admin.regroupements.liste.filtreTousPublics' => 'All audiences',
 			'admin.regroupements.liste.aucunAvecCeFiltre' => 'No request with this filter',
 			'admin.regroupements.liste.aucunAvecCeFiltreDetail' => 'Change the filter to see the other grouped requests.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.regroupements.liste.positionSemantique' => ({required Object page, required Object total}) => 'Page ${page} of ${total} of the grouped requests list',
 			'admin.regroupements.liste.precedente' => 'Previous page of grouped requests',
 			'admin.regroupements.liste.suivante' => 'Next page of grouped requests',
@@ -36340,6 +37516,8 @@ extension on TraductionsEn {
 			'admin.fonctionnalites.champValeur' => 'Value',
 			'admin.fonctionnalites.multiParticipants' => 'Multi-participant sessions',
 			'admin.fonctionnalites.multiParticipantsDetail' => 'Allows several students in the same video session.',
+			'admin.fonctionnalites.photoEnfant' => 'Photo required to place a child',
+			'admin.fonctionnalites.photoEnfantDetail' => 'When on, a child without a photo cannot be placed in a class: only their guardian can upload it from their space. When off, the photo is no longer required to place a child.',
 			'admin.fonctionnalites.participantsMax' => 'Maximum participants',
 			'admin.fonctionnalites.participantsMaxDetail' => 'The number of participants allowed when multi-participant sessions are on.',
 			'admin.fonctionnalites.uniteNombre' => ({required Object n}) => '${n}',
@@ -36713,14 +37891,14 @@ extension on TraductionsEn {
 			'admin.suppressions.annuleeLe' => 'Cancelled on',
 			'admin.suppressions.traiteeLe' => 'Handled on',
 			'admin.suppressions.delaiEnCours' => ({required Object date}) => 'The reflection period runs until ${date}. The request can be handled from that day.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.suppressions.soldeTitre' => 'A balance remains to be settled',
 			'admin.suppressions.soldeDetail' => ({required Object montant}) => '${montant} remains to be paid. This balance stays due after the deletion.',
 			'admin.suppressions.seancesTitre' => 'Sessions are still planned',
 			'admin.suppressions.seancesDetail' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} session is planned. Cancel it or hand it to another person. The request cannot be handled while it exists.', other: '${n} sessions are planned. Cancel them or hand them to another person. The request cannot be handled while they exist.', ), 
 			'admin.suppressions.foyerTitre' => 'Students in this household',
 			'admin.suppressions.foyerDetail' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} student is in this guardian\'s household. Check their situation before continuing.', other: '${n} students are in this guardian\'s household. Check their situation before continuing.', ), 
-			_ => null,
-		} ?? switch (path) {
 			'admin.suppressions.traiter' => 'Handle the request',
 			'admin.suppressions.confirmerQuestion' => ({required Object nom}) => 'Anonymize this account: ${nom}?',
 			'admin.suppressions.confirmerConsequence' => 'The name, contact details and photo are erased. The person can no longer sign in. This action cannot be undone. Invoices and payments are kept.',
@@ -37227,14 +38405,14 @@ extension on TraductionsEn {
 			'admin.praxis.travail.intro' => 'What Praxis, the management\'s assistant, has done on teacher applicants\' files: the pile it puts each file in, and its opinion.',
 			'admin.praxis.travail.rappel' => 'An opinion from the assistant, not a decision.',
 			'admin.praxis.travail.dossiers' => 'Files sorted and read',
+			_ => null,
+		} ?? switch (path) {
 			'admin.praxis.travail.pile' => 'Pile',
 			'admin.praxis.travail.toutesPiles' => 'All piles',
 			'admin.praxis.travail.etiquette' => 'Label',
 			'admin.praxis.travail.toutesEtiquettes' => 'All labels',
 			'admin.praxis.travail.piles.pretADecider' => 'Ready to decide',
 			'admin.praxis.travail.piles.incomplet' => 'Incomplete',
-			_ => null,
-		} ?? switch (path) {
 			'admin.praxis.travail.piles.sansNouvelles' => 'No news',
 			'admin.praxis.travail.piles.aRegarder' => 'To look at',
 			'admin.praxis.travail.etiquettes.pepite' => 'Gem',
@@ -37741,14 +38919,14 @@ extension on TraductionsEn {
 			'admin.finance.tarifs.phrase' => 'Free access (nothing to pay) or a special price (a discount or a price per month) is granted to a student until the month you choose, with its reason. Open a student in the list below, then "Free access or special price". The month\'s invoice takes it into account.',
 			'admin.finance.tarifs.vide' => 'No free access or special price for now.',
 			'admin.finance.tarifs.accorder' => 'Free access or special price',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.tarifs.feuilleTitre' => ({required Object prenom}) => 'Free access or special price for ${prenom}',
 			'admin.finance.tarifs.choixOffert' => 'Free access',
 			'admin.finance.tarifs.choixPrix' => 'Special price',
 			'admin.finance.tarifs.offertAide' => ({required Object prenom}) => '${prenom} has nothing to pay until the end of the chosen month. Their access opens right away.',
 			'admin.finance.tarifs.reduction' => 'Discount (%)',
 			'admin.finance.tarifs.reductionAide' => 'A whole number from 1 to 99. The rest of the price is paid as usual.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.tarifs.erreurReduction' => 'Enter a whole number from 1 to 99.',
 			'admin.finance.tarifs.choixPourcentage' => 'As a percentage',
 			'admin.finance.tarifs.choixMontant' => 'Price per month',
@@ -38255,14 +39433,14 @@ extension on TraductionsEn {
 			'admin.bibliotheque.fiche.champs.titreCourt' => 'Short title',
 			'admin.bibliotheque.fiche.champs.edition' => 'Edition',
 			'admin.bibliotheque.fiche.champs.organisme' => 'Organization, author or publisher',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.fiche.champs.description' => 'Short description (shown on the card)',
 			'admin.bibliotheque.fiche.champs.rayon' => 'Shelf',
 			'admin.bibliotheque.fiche.champs.ordre' => 'Display order',
 			'admin.bibliotheque.fiche.champs.lien' => 'Link address (https)',
 			'admin.bibliotheque.fiche.champs.conditions' => 'Assignment conditions',
 			'admin.bibliotheque.fiche.meta.type' => 'Type',
-			_ => null,
-		} ?? switch (path) {
 			'admin.bibliotheque.fiche.meta.langue' => 'Language',
 			'admin.bibliotheque.fiche.meta.categorie' => 'Category',
 			'admin.bibliotheque.fiche.meta.niveau' => 'Level',
@@ -38769,14 +39947,14 @@ extension on TraductionsEn {
 			'parcours.offresAutres' => 'Other possible schedules',
 			'parcours.offreLangue' => ({required Object langue}) => 'Class in ${langue}',
 			'parcours.offreFuseau' => ({required Object fuseau}) => 'Time shown for ${fuseau}',
+			_ => null,
+		} ?? switch (path) {
 			'parcours.offreTraduite' => 'Shown in your local time',
 			'parcours.offreJours' => ({required Object jours}) => '${jours}',
 			'parcours.offreChoisir' => 'Choose this schedule',
 			'parcours.offreChoisie' => 'Schedule chosen',
 			'parcours.aucuneOffre' => 'No open schedule matches yet',
 			'parcours.aucuneOffreDetail' => 'The academy opens new schedules as sign-ups come in. You can tell us what you need: it helps us decide which ones to open.',
-			_ => null,
-		} ?? switch (path) {
 			'parcours.refusAucun' => 'None of these schedules suits me',
 			'parcours.refusPrevenir' => 'Let me know if new schedules open',
 			'parcours.refusEffet' => 'We record that the request exists. This does not create a class, does not look for a teacher and does not promise any future schedule.',
@@ -39283,14 +40461,14 @@ extension on TraductionsEn {
 			'notifications.evenements.demandePresentation' => 'A standard display request has been received.',
 			'notifications.evenements.classeValidee' => 'The class is ready and waiting for its teacher.',
 			'notifications.evenements.enseignantAffecte' => 'A teacher has been assigned to the class.',
+			_ => null,
+		} ?? switch (path) {
 			'notifications.evenements.demandeClose' => 'A time slot request has been closed.',
 			'notifications.evenements.remplacementPropose' => 'A class replacement is being offered to you.',
 			'notifications.evenements.remplacementPris' => 'A class replacement has been assigned.',
 			'notifications.evenements.controleMissionAttribuee' => 'A review mission has been assigned to you.',
 			'notifications.evenements.controleMissionNonControlee' => 'A review mission was left without a check.',
 			'notifications.evenements.classeChangee' => 'A student in the family has joined another class, at the same time.',
-			_ => null,
-		} ?? switch (path) {
 			'notifications.evenements.paiementRelance' => 'A payment is coming due. It is paid in Payments.',
 			'notifications.evenements.paiementPremier' => 'Last step: pay to reserve the place before the first lesson. It is paid in Payments.',
 			'notifications.evenements.accesSuspenduPaiement' => 'Access is suspended: this month\'s payment has not been received.',
@@ -39797,14 +40975,14 @@ extension on TraductionsEn {
 			'enseignant.classes.reste.demain' => 'tomorrow',
 			'enseignant.classes.reste.jours' => ({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours, one: 'in ${jours} day', other: 'in ${jours} days', ), 
 			'enseignant.classes.remplacement' => 'Replacement',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.classes.rappelCahier' => 'A handover notebook remains to be approved',
 			'enseignant.classes.cahierAValider' => 'Handover notebook to approve',
 			'enseignant.classes.eleves' => ({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre, one: '${nombre} student', other: '${nombre} students', ), 
 			'enseignant.eleve.titre' => ({required Object dePrenom}) => '${dePrenom}\'s file',
 			'enseignant.eleve.retour' => 'Students',
 			'enseignant.eleve.identifiant' => ({required Object id}) => 'Academy ID: ${id}',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.eleve.photo' => ({required Object dePrenom}) => '${dePrenom}\'s photo',
 			'enseignant.eleve.niveau' => 'Level',
 			'enseignant.eleve.objectif' => 'Goal',
@@ -40311,14 +41489,14 @@ extension on TraductionsEn {
 			'enseignant.creneaux.retraitNonConfirme' => ({required Object heures}) => 'Removal not confirmed: ${heures}.',
 			'enseignant.creneaux.echecCause' => 'The request may not have reached Rewayah.',
 			'enseignant.creneaux.echecQuoiFaire' => ({required Object action}) => 'Tap "${action}" to try again: only these hours will be sent again, after rereading your slots.',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.creneaux.engagementsNonConfirmes' => 'Your already committed classes are not confirmed: the request may not have reached Rewayah. A conflict with a slot cannot therefore be reported; tap "Try again".',
 			'enseignant.creneaux.retraitSansEngagements' => ({required Object heures}) => 'Your already committed classes are not confirmed. If a class takes place on ${heures}, removing this availability does not end the session: it continues until a reassignment.',
 			'enseignant.creneaux.horsLigneFeuille' => 'This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again.',
 			'enseignant.ficheGroupe.creneauHebdo' => ({required Object jour, required Object heure}) => '${jour} at ${heure}, every week',
 			'enseignant.ficheGroupe.aucunMembre' => 'No student in this class',
 			'enseignant.ficheGroupe.aucunMembreDetail' => 'The administration forms the classes: this one has no student yet.',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.ficheGroupe.erreur' => 'This class could not be loaded. Try again in a moment.',
 			'enseignant.ficheGroupe.introuvable' => 'This class is not one of yours',
 			'enseignant.ficheGroupe.introuvableDetail' => 'It may have been closed, or it belongs to another teacher.',
@@ -40825,14 +42003,14 @@ extension on TraductionsEn {
 			'tc.bibliotheque.actif.titre' => 'Presented document',
 			'tc.bibliotheque.actif.version' => ({required Object numero}) => 'Version ${numero}',
 			'tc.bibliotheque.actif.page' => ({required Object page}) => 'Page ${page}',
+			_ => null,
+		} ?? switch (path) {
 			'tc.bibliotheque.actif.ouvrirFiche' => 'Open the document sheet',
 			'tc.bibliotheque.actif.ouvrirCoran' => 'Open in the Quran reader',
 			'tc.bibliotheque.actif.retire' => ({required Object titre}) => '"${titre}" has been withdrawn',
 			'tc.bibliotheque.actif.retireDetail' => 'Your teacher has withdrawn this document from the session. It is no longer accessible.',
 			'tc.coran.modes.mushaf' => 'Mushaf page',
 			'tc.coran.modes.verset' => 'Enlarged reading',
-			_ => null,
-		} ?? switch (path) {
 			'tc.coran.modes.focus' => 'Focus',
 			'tc.coran.modes.choisir' => 'Reading mode',
 			'tc.coran.modes.versets' => ({required Object debut, required Object fin}) => 'v. ${debut} to ${fin}',
@@ -41339,14 +42517,14 @@ extension on TraductionsEn {
 			'adulte.recharge.resultat.formulaireTitre' => 'Pay here, without leaving the app',
 			'adulte.recharge.resultat.formulairePhrase' => 'Enter your payment details below. Balances only change after the payment is confirmed.',
 			'adulte.recharge.resultat.formulaireEchecTitre' => 'The payment form did not appear.',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.recharge.resultat.formulaireEchecPhrase' => 'Try again in a moment. Nothing was paid through this form.',
 			'adulte.recharge.resultat.formulaireSansPayer' => 'Back to balances without paying',
 			'adulte.recharge.resultat.preparationTitre' => 'Payment being prepared',
 			'adulte.recharge.resultat.preparationPhrase' => 'Check the breakdown before paying.',
 			'adulte.recharge.resultat.attenteTitre' => 'Payment being confirmed',
 			'adulte.recharge.resultat.attentePhrase' => 'The payment provider has not confirmed yet. Balances only change after its confirmation.',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.recharge.resultat.attenteBandeauTitre' => 'Do not pay a second time.',
 			'adulte.recharge.resultat.attenteBandeauPhrase' => 'This payment may have already gone through. Reload in a few moments to see its status.',
 			'adulte.recharge.resultat.confirmeTitre' => 'Payment confirmed',
@@ -41853,14 +43031,14 @@ extension on TraductionsEn {
 			'suiviDemandes.sansDonnees' => 'The tracking of requests could not be loaded',
 			'suiviDemandes.accueil.titre' => 'Your time slot requests',
 			'suiviDemandes.accueil.ligne' => ({required Object prenom, required Object etat}) => '${prenom}: ${etat}',
+			_ => null,
+		} ?? switch (path) {
 			'suiviDemandes.accueil.voir' => 'See the tracking of requests',
 			'suiviDemandes.notification.envoyee' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: your request has reached the administration',
 			'suiviDemandes.notification.classeValidee' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: your class is ready, it is waiting for its teacher',
 			'suiviDemandes.notification.enseignantAffecte' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: class approved · teacher assigned',
 			'suiviDemandes.notification.close' => ({required Object dePrenom, required Object motif}) => '${dePrenom}\'s time slot request: ${motif}',
 			'suiviDemandes.notification.listeAttente' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: your request is on the waiting list',
-			_ => null,
-		} ?? switch (path) {
 			'suiviDemandes.notification.eleveIntegre' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: student placed in the class',
 			'suiviDemandes.notification.coursCommences' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: classes have started',
 			'suiviDemandes.notification.dejaEnClasse' => ({required Object dePrenom}) => '${dePrenom}\'s time slot request: student already in a class, request filed',
@@ -42367,14 +43545,14 @@ extension on TraductionsEn {
 			'com.vocal.composer.preEcoute' => 'Preview',
 			'com.vocal.composer.preEcouteAide' => 'Listen to your message before sending it. Nothing is sent without your agreement.',
 			'com.vocal.composer.duree' => ({required Object duree}) => 'Length: ${duree}',
+			_ => null,
+		} ?? switch (path) {
 			'com.vocal.composer.actionPause' => 'Pause',
 			'com.vocal.composer.actionReprendre' => 'Resume',
 			'com.vocal.composer.actionArreter' => 'Stop',
 			'com.vocal.composer.actionSupprimer' => 'Delete',
 			'com.vocal.composer.actionEnvoyer' => 'Send',
 			'com.vocal.composer.confirmerTitre' => 'Delete this voice message?',
-			_ => null,
-		} ?? switch (path) {
 			'com.vocal.composer.confirmerPhrase' => 'It will be erased from this device. This action is final.',
 			'com.vocal.composer.garder' => 'Keep',
 			'com.vocal.composer.envoi' => 'Sending the voice message',
@@ -42881,14 +44059,14 @@ extension on TraductionsEn {
 			'com.annonces.administration.indicateurs.titre' => 'Communications indicators',
 			'com.annonces.administration.indicateurs.publiees' => 'Announcements published',
 			'com.annonces.administration.indicateurs.planifiees' => 'Announcements scheduled',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.administration.indicateurs.moderation' => 'Content in moderation',
 			'com.annonces.administration.indicateurs.regles' => 'Publishing rights',
 			'com.annonces.administration.indicateurs.indisponible' => ({required Object libelle}) => '${libelle}: not available yet',
 			'com.annonces.administration.indicateurs.echec' => ({required Object libelle}) => '${libelle}: not loaded. The request may not have reached Rewayah: reload the page.',
 			'com.annonces.administration.indicateurs.reserve' => ({required Object libelle}) => '${libelle}: reserved for the people in charge of moderation',
 			'com.annonces.administration.publiees.mesure' => ({required Object vues, required Object n}) => 'Seen by ${vues} of ${n}',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.administration.publiees.mesureSansTotal' => ({required Object vues}) => 'Seen by ${vues}',
 			'com.annonces.administration.publiees.titre' => 'Announcements published',
 			'com.annonces.administration.publiees.vide' => 'No announcement published in the period.',
@@ -43395,14 +44573,14 @@ extension on TraductionsEn {
 			'comptable.tresorerie.partDetenue' => ({required Object part}) => '${part}% of the cash held',
 			'comptable.tresorerie.regleUsage' => ({required Object regle}) => 'Usage rule: ${regle}',
 			'comptable.tresorerie.coffresVide' => 'No vault is returned yet.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.tresorerie.coffresVidePhrase' => 'The seven vaults will appear here as soon as the source returns them.',
 			'comptable.tresorerie.descriptions.fondsClientsEngages' => 'Money collected, tied to services not yet earned.',
 			'comptable.tresorerie.descriptions.paieADecaisser' => 'Pay already calculated and due.',
 			'comptable.tresorerie.descriptions.chargesEssentielles' => 'Infrastructure, indispensable subscriptions, fixed functions.',
 			'comptable.tresorerie.descriptions.taxesObligations' => 'Provision for tax, social or regulatory obligations.',
 			'comptable.tresorerie.descriptions.reserveStrategique' => 'Continuity and security vault.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.tresorerie.descriptions.enTransit' => 'Money committed to an operation not yet confirmed.',
 			'comptable.tresorerie.descriptions.tresorerieLibre' => 'What is really still available after the protected allocations.',
 			'comptable.tresorerie.politiqueTitre' => 'Strategic reserve policy',
@@ -43909,14 +45087,14 @@ extension on TraductionsEn {
 			'comptable.direction.reservePanneau.modeMoisDetail' => 'A number of months of essential expenses.',
 			'comptable.direction.reservePanneau.montantCible' => 'Target amount',
 			'comptable.direction.reservePanneau.montantCibleDetail' => 'The sum the Strategic reserve must reach.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.direction.reservePanneau.nombreMois' => 'Number of months of coverage',
 			'comptable.direction.reservePanneau.nombreMoisDetail' => 'How many months of essential expenses the Reserve must cover.',
 			'comptable.direction.reservePanneau.alimentationTitre' => 'Automatic funding',
 			'comptable.direction.reservePanneau.alimentationDetail' => 'How the Reserve fills up without action from the Accountant.',
 			'comptable.direction.reservePanneau.regle.desactivee' => 'Off',
 			'comptable.direction.reservePanneau.regle.desactiveeDetail' => 'No automatic funding.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.direction.reservePanneau.regle.montantFixe' => 'Fixed sum',
 			'comptable.direction.reservePanneau.regle.montantFixeDetail' => 'The same sum at each due date.',
 			'comptable.direction.reservePanneau.regle.pourcentage' => 'Percentage',
@@ -44423,14 +45601,14 @@ extension on TraductionsEn {
 			'avis.form.accord.erreur' => 'Accept publication by ticking the box, otherwise your feedback cannot be sent.',
 			'avis.form.lecture' => ({required Object courriel}) => 'Your feedback will be read by the management before being published. To have it removed later, write to ${courriel}.',
 			'avis.form.regles.titre' => 'What the management publishes',
+			_ => null,
+		} ?? switch (path) {
 			'avis.form.regles.intro' => 'A respectful review is published, even when it is critical. The management never edits your text. It only refuses a review that contains:',
 			'avis.form.regles.insulte' => 'an insult',
 			'avis.form.regles.tiers' => 'personal data of a third party, such as the name of a child or a teacher',
 			'avis.form.regles.publicite' => 'advertising',
 			'avis.form.regles.horsSujet' => 'an off-topic remark',
 			'avis.form.regles.doublon' => 'a duplicate of a review already received',
-			_ => null,
-		} ?? switch (path) {
 			'avis.form.regles.donnees' => 'Do not give the name of a child, nor email, nor phone number.',
 			'avis.form.regles.publie' => 'A respectful review is published, even a critical one. The management only refuses an insult, a third party\'s data, advertising, an off-topic remark or a duplicate.',
 			'avis.form.envoyer' => 'Send my feedback',
@@ -44937,14 +46115,14 @@ extension on TraductionsEn {
 			'candidatsFlux.importFormulaires.pas.doublons' => 'Duplicates',
 			'candidatsFlux.importFormulaires.pas.controle' => 'Errors',
 			'candidatsFlux.importFormulaires.pas.comptes' => 'Accounts',
+			_ => null,
+		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.pas.confirmation' => 'Confirmation',
 			'candidatsFlux.importFormulaires.pas.rapport' => 'Report',
 			'candidatsFlux.importFormulaires.pas.surTotal' => ({required Object n, required Object total}) => 'Step ${n} of ${total}',
 			'candidatsFlux.importFormulaires.pas.surTotalNomme' => ({required Object n, required Object total, required Object nom}) => 'Step ${n} of ${total}: ${nom}',
 			'candidatsFlux.importFormulaires.pas.fait' => 'Done',
 			'candidatsFlux.importFormulaires.pas.enCours' => 'In progress',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.pas.aVenir' => 'Upcoming',
 			'candidatsFlux.importFormulaires.depot.question' => 'Which file do you want to import?',
 			'candidatsFlux.importFormulaires.depot.explication' => 'Choose the CSV export of the forms sheet (in Google Sheets: File, Download, Comma-separated values). Nothing is sent before "Analyze the file".',
@@ -45451,14 +46629,14 @@ extension on TraductionsEn {
 			'suiviAttente.tu.premierCoursPasse' => ({required Object quand}) => 'Your first class took place on ${quand}.',
 			'suiviAttente.tu.premierCoursPetit' => 'Your first class is coming. Your guardian will tell you when.',
 			'suiviAttente.tu.premierCoursPassePetit' => 'Your first class took place.',
+			_ => null,
+		} ?? switch (path) {
 			'suiviAttente.tu.depasse' => 'Forming your class is taking longer than expected.',
 			'suiviAttente.tu.changement' => ({required Object date}) => 'The class slot changed on ${date}. Your guardian received the notice.',
 			'suiviAttente.tu.titreRefusee' => 'Your request was not accepted',
 			'suiviAttente.tu.retraitFamille' => 'Your guardian withdrew this request.',
 			'suiviAttente.tu.erreur' => 'We could not read your request. This is often caused by the connection. Try again in a moment.',
 			'suiviAttente.tu.sansDonnees' => 'Your request could not be loaded',
-			_ => null,
-		} ?? switch (path) {
 			'suiviAttente.tu.introuvable' => 'This request no longer exists.',
 			'suiviAttente.contexte' => 'The academy confirms each step. You are notified at each stage.',
 			'suiviAttente.contexteSimple' => 'Here is where your request stands. The academy lets you know at each step.',
@@ -45965,14 +47143,14 @@ extension on TraductionsEn {
 			'onboarding.objectif.priere' => 'Prayer and supplications',
 			'onboarding.objectif.priereDesc' => 'So that the child prays alone',
 			'onboarding.objectif.indecis' => 'I don\'t know yet',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.objectif.indecisDesc' => 'The teacher will advise me',
 			'onboarding.objectif.reponseIndecis' => 'No problem: you can decide along the way.',
 			'onboarding.objectif.reponse' => 'Good choice.',
 			'onboarding.depart.dit' => 'Here is where I advise you to start. The teacher will confirm it at the first session.',
 			'onboarding.depart.titre' => 'Your starting point',
 			'onboarding.depart.titrePlusieurs' => 'Each one\'s starting point',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.depart.pourVous' => 'For you',
 			'onboarding.depart.probable' => 'likely start',
 			'onboarding.depart.etapes.lettres' => 'The letters',
@@ -46137,6 +47315,312 @@ extension on TraductionsEn {
 			'whatsapp.ouvrir' => 'Open WhatsApp',
 			'whatsapp.illisible' => 'The number could not be read. Reload the page.',
 			'whatsapp.absent' => 'No WhatsApp number given.',
+			'ge.equipe.titre' => 'The direction\'s team',
+			'ge.equipe.sousTitre' => 'The collaborators who help you run the academy, and what each can do.',
+			'ge.equipe.inviter' => 'Invite a collaborator',
+			'ge.equipe.roles.associe' => 'Collaborator',
+			'ge.equipe.roles.teacher' => 'Teacher',
+			'ge.equipe.roles.accountant' => 'Accountant',
+			'ge.equipe.collaborateurs.titre' => 'Collaborators',
+			'ge.equipe.collaborateurs.videTitre' => 'No collaborator yet',
+			'ge.equipe.collaborateurs.videPhrase' => 'Invite someone: they get an e-mail, create their account, and you choose what they can do.',
+			'ge.equipe.collaborateurs.capacites' => ({required Object n}) => 'Capabilities: ${n}',
+			'ge.equipe.collaborateurs.dossiers' => ({required Object n}) => 'Files: ${n}',
+			'ge.equipe.collaborateurs.missions' => ({required Object n}) => 'Missions: ${n}',
+			'ge.equipe.collaborateurs.depuis' => ({required Object date}) => 'Since ${date}',
+			'ge.equipe.collaborateurs.compteInactif' => 'Inactive account',
+			'ge.equipe.collaborateurs.menu' => ({required Object nom}) => 'More actions for ${nom}',
+			'ge.equipe.invitations.titre' => 'Invitations in progress',
+			'ge.equipe.invitations.aucune' => 'No invitation in progress.',
+			'ge.equipe.invitations.expire' => ({required Object date}) => 'Expires on ${date}',
+			'ge.equipe.invitations.capacitesPrevues' => ({required Object n}) => 'Planned capabilities: ${n}',
+			'ge.equipe.invitations.revoquer' => 'Revoke the invitation',
+			'ge.equipe.invitations.menu' => ({required Object nom}) => 'More actions for the invitation of ${nom}',
+			'ge.equipe.alertes.titre' => 'Who receives which alerts',
+			'ge.equipe.alertes.phrase' => 'For each event, you decide who is told: the person in charge of the file, everyone who has the capability, or you alone.',
+			'ge.equipe.alertes.note' => 'Today only the new alerts follow this setting; the existing alerts will follow it once they are connected.',
+			'ge.equipe.alertes.aucune' => 'No alert setting is saved.',
+			'ge.equipe.alertes.reserve' => 'Setting the alerts is reserved to people who have the capability "Set the alerts". Ask the super administrator.',
+			'ge.equipe.alertes.copie' => 'The super administrator in copy',
+			'ge.equipe.alertes.sansCopie' => 'No copy to the super administrator',
+			'ge.equipe.alertes.inactif' => 'No effect yet: this alert will follow the setting once it is connected.',
+			'ge.equipe.alertes.modifier' => 'Set this alert',
+			'ge.equipe.alertes.modes.responsable_puis_capacite' => 'The person in charge of the file, otherwise everyone who has the capability',
+			'ge.equipe.alertes.modes.tous_capacite' => 'Everyone who has the capability',
+			'ge.equipe.alertes.modes.super_admin_seul' => 'The super administrator alone',
+			'ge.equipe.alertes.modesAide.responsable_puis_capacite' => 'Choose this when each file has an assigned person: only they are told, the others are not disturbed.',
+			'ge.equipe.alertes.modesAide.tous_capacite' => 'Choose this when someone must see the alert quickly, whoever it is: everyone concerned receives it.',
+			'ge.equipe.alertes.modesAide.super_admin_seul' => 'Choose this for anything about money: nobody else is told.',
+			'ge.equipe.alertes.evenements.admission_recue' => 'A registration request arrives',
+			'ge.equipe.alertes.evenements.fuite_signalee' => 'A contact was masked in a message',
+			'ge.equipe.alertes.evenements.signalement_depose' => 'A report is filed',
+			'ge.equipe.alertes.evenements.paiement_en_retard' => 'A payment is late',
+			'ge.equipe.alertes.evenements.remboursement_demande' => 'A refund is requested',
+			'ge.equipe.alertes.evenements.depart_enregistre_equipe' => 'A departure is recorded',
+			'ge.equipe.alertes.evenements.autre' => 'Another alert',
+			'ge.equipe.alertes.feuille.titre' => 'Set the alert',
+			'ge.equipe.alertes.feuille.mode' => 'Who is told',
+			'ge.equipe.alertes.feuille.copie' => 'Put the super administrator in copy',
+			'ge.equipe.alertes.feuille.copieAide' => 'They receive the same alert, on top of the people chosen.',
+			'ge.equipe.alertes.feuille.motif' => 'Why this setting',
+			'ge.equipe.alertes.feuille.motifAide' => 'A short sentence, kept in the log.',
+			'ge.equipe.alertes.feuille.enregistrer' => 'Save the setting',
+			'ge.equipe.alertes.feuille.ok' => 'Alert set.',
+			'ge.equipe.mesDossiers.titre' => 'My files',
+			'ge.equipe.mesDossiers.phrase' => 'The families you are in charge of.',
+			'ge.equipe.mesDossiers.aucun' => 'You have no file for now.',
+			'ge.equipe.mesDossiers.eleves' => ({required Object n}) => 'Students: ${n}',
+			'ge.equipe.mesDossiers.depuis' => ({required Object date}) => 'Assigned on ${date}',
+			'ge.equipe.mesDossiers.suite' => 'Show more',
+			'ge.equipe.mesDossiers.sansNom' => 'A family\'s file',
+			'ge.equipe.liens.missions' => 'Recruitment missions',
+			'ge.equipe.missionsPhrase' => 'A right over teacher applications, given to a person.',
+			'ge.equipe.droits.titre' => 'This page is restricted',
+			'ge.equipe.droits.phrase' => 'Your account is not allowed to see the team. Ask the super administrator to give you that capability.',
+			'ge.equipe.indisponible.titre' => 'The team is not available',
+			'ge.equipe.indisponible.phrase' => 'This page cannot read the team on this server yet. Try again later.',
+			'ge.equipe.invitation.titre' => 'Invite a collaborator',
+			'ge.equipe.invitation.consequence' => 'The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.',
+			'ge.equipe.invitation.courriel' => 'E-mail address',
+			'ge.equipe.invitation.courrielManquant' => 'Write the person\'s e-mail address.',
+			'ge.equipe.invitation.nom' => 'The person\'s name',
+			'ge.equipe.invitation.nomManquant' => 'Write the person\'s name.',
+			'ge.equipe.invitation.capacites' => 'What they will be able to do',
+			'ge.equipe.invitation.capacitesAide' => 'The boxes are ticked from the default values. Untick what you keep for yourself.',
+			'ge.equipe.invitation.motif' => 'Why this invitation',
+			'ge.equipe.invitation.motifDefaut' => 'Invitation of a collaborator',
+			'ge.equipe.invitation.defauts' => 'The default values',
+			'ge.equipe.invitation.defautsAide' => 'Choose this for a trusted person who helps with registrations: they see and decide registrations and placements, nothing more.',
+			'ge.equipe.invitation.choisir' => 'Choose line by line',
+			'ge.equipe.invitation.choisirAide' => 'Choose this for tailor-made help: you tick each capability, by section.',
+			'ge.equipe.invitation.envoyer' => 'Send the invitation',
+			'ge.equipe.invitation.ok' => ({required Object courriel}) => 'Invitation sent to ${courriel}.',
+			'ge.equipe.invitation.okSansCourriel' => ({required Object courriel}) => 'Invitation created for ${courriel}. The e-mail has not left yet: try again in a moment to check.',
+			'ge.equipe.collaborateur.titre' => 'Collaborator',
+			'ge.equipe.collaborateur.retour' => 'Back to the team',
+			'ge.equipe.collaborateur.introuvableTitre' => 'This person is no longer in the team',
+			'ge.equipe.collaborateur.introuvablePhrase' => 'They may have been removed. Go back to the list.',
+			'ge.equipe.collaborateur.resume' => ({required Object role, required Object capacites, required Object dossiers}) => '${role} · ${capacites} capabilities · ${dossiers} files',
+			'ge.equipe.collaborateur.capacites.titre' => 'What this person can do',
+			'ge.equipe.collaborateur.capacites.phrase' => 'Tick what they can do. Each line shows its default value and who decided otherwise.',
+			'ge.equipe.collaborateur.capacites.defautOui' => 'Default: yes',
+			'ge.equipe.collaborateur.capacites.defautNon' => 'Default: no',
+			'ge.equipe.collaborateur.capacites.sourceDefaut' => 'Default value',
+			'ge.equipe.collaborateur.capacites.sourceDonnee' => ({required Object par, required Object date}) => 'Given by ${par}, on ${date}',
+			'ge.equipe.collaborateur.capacites.sourceRetiree' => ({required Object par, required Object date}) => 'Taken away by ${par}, on ${date}',
+			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'Given by the direction',
+			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'Taken away by the direction',
+			'ge.equipe.collaborateur.capacites.bientot' => 'Soon',
+			'ge.equipe.collaborateur.capacites.bientotAide' => 'Planned, not open yet: it opens nothing today.',
+			'ge.equipe.collaborateur.capacites.reservee' => 'Reserved to the super administrator',
+			'ge.equipe.collaborateur.capacites.modifiee' => 'Changed',
+			'ge.equipe.collaborateur.capacites.nonModifiable' => 'You can see these values, not change them.',
+			'ge.equipe.collaborateur.capacites.oui' => 'Yes',
+			'ge.equipe.collaborateur.capacites.non' => 'No',
+			'ge.equipe.collaborateur.changements' => ({required Object n}) => 'Unsaved changes: ${n}',
+			'ge.equipe.collaborateur.enregistrer' => 'Save the changes',
+			'ge.equipe.collaborateur.annuler' => 'Cancel the changes',
+			'ge.equipe.collaborateur.garde.titre' => 'What the super administrator keeps',
+			'ge.equipe.collaborateur.garde.phrase' => 'Whatever is not ticked stays with the super administrator. They can give it line by line, except what is reserved.',
+			'ge.equipe.collaborateur.garde.aucune' => 'This person has every capability open.',
+			'ge.equipe.collaborateur.dossiers.titre' => 'Assigned files',
+			'ge.equipe.collaborateur.dossiers.aucun' => 'No file assigned.',
+			'ge.equipe.collaborateur.dossiers.depuis' => ({required Object date}) => 'Assigned on ${date}',
+			'ge.equipe.collaborateur.dossiers.liberer' => 'Free the file',
+			'ge.equipe.collaborateur.dossiers.menu' => ({required Object nom}) => 'More actions for ${nom}',
+			'ge.equipe.collaborateur.dossiers.sansNom' => 'A family\'s file',
+			'ge.equipe.collaborateur.alertes.titre' => 'Alerts received',
+			'ge.equipe.collaborateur.alertes.phrase' => 'The alerts this person receives, from their capabilities.',
+			'ge.equipe.collaborateur.alertes.aucune' => 'This person receives no alert.',
+			'ge.equipe.collaborateur.alertes.responsable' => 'For their files',
+			'ge.equipe.collaborateur.alertes.toutes' => 'All',
+			'ge.equipe.collaborateur.historique.titre' => 'Recent decisions',
+			'ge.equipe.collaborateur.historique.aucune' => 'No decision yet.',
+			'ge.equipe.collaborateur.historique.donnee' => 'Given',
+			'ge.equipe.collaborateur.historique.retiree' => 'Taken away',
+			'ge.equipe.collaborateur.historique.par' => ({required Object par, required Object date}) => 'by ${par}, on ${date}',
+			'ge.equipe.collaborateur.feuille.titre' => 'Save the changes',
+			'ge.equipe.collaborateur.feuille.donner' => 'Capabilities given',
+			'ge.equipe.collaborateur.feuille.retirer' => 'Capabilities taken away',
+			'ge.equipe.collaborateur.feuille.motif' => 'Why these changes',
+			'ge.equipe.collaborateur.feuille.motifAide' => 'A short sentence, kept in the log.',
+			'ge.equipe.collaborateur.feuille.envoyer' => 'Save',
+			'ge.equipe.collaborateur.feuille.ok' => 'This person\'s capabilities are up to date. They apply from their next action.',
+			'ge.equipe.collaborateur.liberer.titre' => 'Free the file',
+			'ge.equipe.collaborateur.liberer.consequence' => ({required Object nom}) => 'The file of ${nom} will have no one in charge: alerts will go to everyone who has the capability.',
+			'ge.equipe.collaborateur.liberer.motif' => 'Why',
+			'ge.equipe.collaborateur.liberer.envoyer' => 'Free the file',
+			'ge.equipe.collaborateur.liberer.ok' => 'File freed.',
+			'ge.equipe.motifManquant' => 'Write a reason of at least 3 characters.',
+			'ge.equipe.refus.echecTitre' => 'The action was not done',
+			'ge.equipe.refus.nonConfirmeTitre' => 'We could not confirm',
+			'ge.equipe.refus.nonConfirme' => 'We could not confirm the saving. Reload the page to see whether the change happened, then try again if needed.',
+			'ge.equipe.refus.permission' => 'You are not allowed to do this. Ask the super administrator.',
+			'ge.equipe.refus.indisponible' => 'This function is not installed on the server yet. Nothing was changed.',
+			'ge.equipe.refus.deja_invite' => 'This address is already invited. Revoke the current invitation to send another.',
+			'ge.equipe.refus.compte_existant' => 'An account already exists with this address: it cannot be invited.',
+			'ge.equipe.refus.courriel_invalide' => 'This e-mail address is not valid. Check it.',
+			'ge.equipe.refus.capacite_inconnue' => 'A requested capability does not exist. Reload the page and try again.',
+			'ge.equipe.refus.capacite_non_delegable' => 'This capability cannot be given: it stays with the super administrator.',
+			'ge.equipe.refus.capacite_indisponible' => 'This capability is not open yet.',
+			'ge.equipe.refus.soi_meme' => 'Nobody changes their own capabilities. Ask another super administrator.',
+			'ge.equipe.refus.pas_collaborateur' => 'This person is not an active collaborator.',
+			'ge.equipe.refus.deja_fait' => 'It was already so: nothing changed.',
+			'ge.equipe.refus.responsable_invalide' => 'This collaborator cannot see students: they cannot be given a file.',
+			'ge.equipe.refus.deja_decide' => 'Someone else has just decided. Reload the page to see who.',
+			'ge.equipe.refus.deja_decide_par' => ({required Object par}) => '${par} has just decided. Reload the page to see the result.',
+			'ge.equipe.refus.motif_requis' => 'Write a reason of at least 3 characters.',
+			'ge.equipe.refus.cle_deja_utilisee' => 'This request was already used for something else. Try again.',
+			'ge.equipe.refus.introuvable' => 'This person or file no longer exists.',
+			'ge.equipe.refus.etat_incompatible' => 'This action is not possible in the current state.',
+			'ge.equipe.refus.parametre_invalide' => 'A value is not accepted. Check what you wrote.',
+			'ge.equipe.refus.double_verification_requise' => 'Confirm your two-step verification code first.',
+			'ge.equipe.refus.autre' => 'The server refused the action. Nothing was changed.',
+			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Registrations',
+			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'See the requests',
+			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Read registration requests, interrupted registrations and refusals.',
+			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Decide a registration',
+			'ge.equipe.capacites.rubriques.inscriptions.decider.aide' => 'Accept, refuse, undo a decision, or accept and place in a class.',
+			'ge.equipe.capacites.rubriques.inscriptions.contacter.titre' => 'Write to families who applied',
+			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'Send an e-mail, ask for details, open a family\'s WhatsApp.',
+			'ge.equipe.capacites.rubriques.inscriptions.inviter.titre' => 'Invite a family',
+			'ge.equipe.capacites.rubriques.inscriptions.inviter.aide' => 'Send or resend an invitation to register.',
+			'ge.equipe.capacites.rubriques.eleves.titre' => 'Students and families',
+			'ge.equipe.capacites.rubriques.eleves.voir.titre' => 'See students and families',
+			'ge.equipe.capacites.rubriques.eleves.voir.aide' => 'Lists, files, the family tree, counters and the log of actions.',
+			'ge.equipe.capacites.rubriques.eleves.voir_contact.titre' => 'See a family\'s contact details',
+			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'E-mail, phone and WhatsApp. Every reading is logged.',
+			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'Record a departure',
+			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'Record a student\'s dated departure decided by the family, or cancel it.',
+			'ge.equipe.capacites.rubriques.eleves.signalements.titre' => 'See a student\'s reports',
+			'ge.equipe.capacites.rubriques.eleves.signalements.aide' => 'Read those from the teacher, the family and the adult student.',
+			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.titre' => 'Handle a report',
+			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.aide' => 'Close it or pass it on.',
+			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'Write an internal note',
+			'ge.equipe.capacites.rubriques.eleves.noter.aide' => 'Visible to the direction only, never any medical information.',
+			'ge.equipe.capacites.rubriques.eleves.pause.titre' => 'Grant a pause',
+			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Grant or end a student\'s pause.',
+			'ge.equipe.capacites.rubriques.eleves.suspendre.titre' => 'Suspend a student',
+			'ge.equipe.capacites.rubriques.eleves.suspendre.aide' => 'Suspend by decision of the direction.',
+			'ge.equipe.capacites.rubriques.eleves.radier.titre' => 'Remove a student',
+			'ge.equipe.capacites.rubriques.eleves.radier.aide' => 'Remove a student, or re-enrol them.',
+			'ge.equipe.capacites.rubriques.eleves.changer_titulaire.titre' => 'Change a family\'s account holder',
+			'ge.equipe.capacites.rubriques.eleves.changer_titulaire.aide' => 'Name another adult as the holder of the family\'s account.',
+			'ge.equipe.capacites.rubriques.classes.titre' => 'Classes',
+			'ge.equipe.capacites.rubriques.classes.voir.titre' => 'See the classes',
+			'ge.equipe.capacites.rubriques.classes.voir.aide' => 'Places, advised classes and teachers, similar profiles.',
+			'ge.equipe.capacites.rubriques.classes.placer.titre' => 'Place a student',
+			'ge.equipe.capacites.rubriques.classes.placer.aide' => 'Place one or several students in a class, or take one out without a departure.',
+			'ge.equipe.capacites.rubriques.classes.transferer.titre' => 'Transfer a student',
+			'ge.equipe.capacites.rubriques.classes.transferer.aide' => 'Move them to a parallel class.',
+			'ge.equipe.capacites.rubriques.classes.gerer.titre' => 'Manage the classes',
+			'ge.equipe.capacites.rubriques.classes.gerer.aide' => 'Create, close or merge a class, change the teacher or the time slot.',
+			'ge.equipe.capacites.rubriques.evaluation.titre' => 'Assessment',
+			'ge.equipe.capacites.rubriques.evaluation.organiser.titre' => 'Organise an assessment',
+			'ge.equipe.capacites.rubriques.evaluation.organiser.aide' => 'Create an assessment class, place students in it, name the assessors.',
+			'ge.equipe.capacites.rubriques.evaluation.evaluer.titre' => 'Assess a student',
+			'ge.equipe.capacites.rubriques.evaluation.evaluer.aide' => 'Write the result of an assessment.',
+			'ge.equipe.capacites.rubriques.evaluation.publier.titre' => 'Publish a result',
+			'ge.equipe.capacites.rubriques.evaluation.publier.aide' => 'Make it visible to the family.',
+			'ge.equipe.capacites.rubriques.argent.titre' => 'Money',
+			'ge.equipe.capacites.rubriques.argent.voir.titre' => 'See what a family owes',
+			'ge.equipe.capacites.rubriques.argent.voir.aide' => 'What a student or a family owes.',
+			'ge.equipe.capacites.rubriques.argent.encaisser.titre' => 'Record a payment received',
+			'ge.equipe.capacites.rubriques.argent.encaisser.aide' => 'Record a payment that came in.',
+			'ge.equipe.capacites.rubriques.argent.rembourser.titre' => 'Decide a refund',
+			'ge.equipe.capacites.rubriques.argent.rembourser.aide' => 'Accept or refuse a refund.',
+			'ge.equipe.capacites.rubriques.argent.tarifs.titre' => 'Grant a bursary or a special rate',
+			'ge.equipe.capacites.rubriques.argent.tarifs.aide' => 'Change what a family pays.',
+			'ge.equipe.capacites.rubriques.argent.annuler_facture.titre' => 'Cancel an invoice',
+			'ge.equipe.capacites.rubriques.argent.annuler_facture.aide' => 'Cancel an invoice or settle a debt.',
+			'ge.equipe.capacites.rubriques.messages.titre' => 'Messages',
+			'ge.equipe.capacites.rubriques.messages.ecrire_familles.titre' => 'Write to families',
+			'ge.equipe.capacites.rubriques.messages.ecrire_familles.aide' => 'In the app, on behalf of the team.',
+			'ge.equipe.capacites.rubriques.messages.annoncer.titre' => 'Publish an announcement',
+			'ge.equipe.capacites.rubriques.messages.annoncer.aide' => 'Write to everyone, or to a group.',
+			'ge.equipe.capacites.rubriques.messages.signalements_contact.titre' => 'See masked contacts',
+			'ge.equipe.capacites.rubriques.messages.signalements_contact.aide' => 'Messages where a number, an address or a link was masked.',
+			'ge.equipe.capacites.rubriques.messages.lire_litige.titre' => 'Read an exchange in a dispute',
+			'ge.equipe.capacites.rubriques.messages.lire_litige.aide' => 'Read an exchange between a teacher and a family after a dispute or a report. Every reading is logged.',
+			'ge.equipe.capacites.rubriques.equipe.titre' => 'Team',
+			'ge.equipe.capacites.rubriques.equipe.voir.titre' => 'See the team',
+			'ge.equipe.capacites.rubriques.equipe.voir.aide' => 'The collaborators and their capabilities.',
+			'ge.equipe.capacites.rubriques.equipe.inviter.titre' => 'Invite a collaborator',
+			'ge.equipe.capacites.rubriques.equipe.inviter.aide' => 'Invite someone, or revoke an invitation.',
+			'ge.equipe.capacites.rubriques.equipe.capacites.titre' => 'Give and take away capabilities',
+			'ge.equipe.capacites.rubriques.equipe.capacites.aide' => 'Decide what each collaborator can do.',
+			'ge.equipe.capacites.rubriques.equipe.attribuer_dossiers.titre' => 'Assign a file',
+			'ge.equipe.capacites.rubriques.equipe.attribuer_dossiers.aide' => 'Entrust a family to a collaborator.',
+			'ge.equipe.capacites.rubriques.equipe.prendre_dossier.titre' => 'Take a free file',
+			'ge.equipe.capacites.rubriques.equipe.prendre_dossier.aide' => 'Declare yourself responsible for a family that has no one.',
+			'ge.equipe.capacites.rubriques.equipe.notifications.titre' => 'Set the alerts',
+			'ge.equipe.capacites.rubriques.equipe.notifications.aide' => 'Decide who receives which alert.',
+			'ge.equipe.capacites.rubriques.comptes.titre' => 'Accounts',
+			'ge.equipe.capacites.rubriques.comptes.corriger.titre' => 'Correct an account',
+			'ge.equipe.capacites.rubriques.comptes.corriger.aide' => 'Turn a student into a guardian, remove or restore a student profile, correct an identity, add or attach a student profile.',
+			'ge.equipe.capacites.rubriques.comptes.fusionner.titre' => 'Merge two accounts',
+			'ge.equipe.capacites.rubriques.comptes.fusionner.aide' => 'Join two accounts that stand for the same person.',
+			'ge.equipe.capacites.rubriques.comptes.supprimer.titre' => 'Delete accounts',
+			'ge.equipe.capacites.rubriques.comptes.supprimer.aide' => 'Remove accounts from the app.',
+			'ge.equipe.capacites.rubriques.comptes.importer.titre' => 'Import enrolled students',
+			'ge.equipe.capacites.rubriques.comptes.importer.aide' => 'Add enrolled students from a file.',
+			'ge.equipe.capacites.rubriques.reglages.titre' => 'Settings',
+			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.titre' => 'Turn on mixed classes for children',
+			'ge.equipe.capacites.rubriques.reglages.mixite_enfants.aide' => 'A setting that changes how children\'s classes are made up.',
+			'ge.equipe.capacites.rubriques.reglages.generaux.titre' => 'The other settings',
+			'ge.equipe.capacites.rubriques.reglages.generaux.aide' => 'The academy\'s general settings.',
+			'ge.equipe.capacites.rubriques.autre.titre' => 'Others',
+			'ge.equipe.capacites.inconnue.titre' => 'Another capability',
+			'ge.equipe.capacites.inconnue.aide' => 'This version of the app cannot describe it yet.',
+			'ge.antifuite.masque' => 'Contact details hidden',
+			'ge.antifuite.masqueAide' => 'A number, an address or a link was masked in this message.',
+			'ge.antifuite.titre' => 'Masked contacts',
+			'ge.antifuite.droits' => 'Your account is not allowed to see masked contacts. Ask the super administrator to give you that capability.',
+			'ge.antifuite.sousTitre' => 'The messages where a number, an address or a link was masked before reaching a family.',
+			'ge.antifuite.vues.libelle' => 'Show the reports',
+			'ge.antifuite.vues.ouverts' => 'To review',
+			'ge.antifuite.vues.traites' => 'Handled',
+			'ge.antifuite.vues.tous' => 'All',
+			'ge.antifuite.vide.ouverts' => 'No masked contact is waiting for review.',
+			'ge.antifuite.vide.traites' => 'No handled report yet.',
+			'ge.antifuite.vide.tous' => 'No contact has been masked yet.',
+			'ge.antifuite.ligne.auteurInconnu' => 'A team member',
+			'ge.antifuite.ligne.nombre' => ({required Object n}) => 'Masked passages: ${n}',
+			'ge.antifuite.ligne.le' => ({required Object date}) => 'On ${date}',
+			'ge.antifuite.ligne.nonTraite' => 'Not reviewed yet',
+			'ge.antifuite.ligne.menu' => ({required Object nom}) => 'More actions for the report of ${nom}',
+			'ge.antifuite.ligne.types.telephone' => 'Phone number',
+			'ge.antifuite.ligne.types.courriel' => 'E-mail address',
+			'ge.antifuite.ligne.types.lien' => 'Link',
+			'ge.antifuite.ligne.types.pseudo' => 'Messaging handle',
+			'ge.antifuite.ligne.types.autre' => 'Other contact',
+			'ge.antifuite.decisions.sans_suite' => 'No action',
+			'ge.antifuite.decisions.rappel_fait' => 'Reminder given',
+			'ge.antifuite.decisions.a_suivre' => 'To follow',
+			'ge.antifuite.suite' => 'Show more',
+			'ge.antifuite.lire.action' => 'Read the message',
+			'ge.antifuite.lire.titre' => 'Read the message',
+			'ge.antifuite.lire.consequence' => 'You are about to read the message as it was written, contact included. Every reading is noted in the log.',
+			'ge.antifuite.lire.motif' => 'Why read it',
+			'ge.antifuite.lire.motifAide' => 'A short sentence, kept in the log.',
+			'ge.antifuite.lire.envoyer' => 'Read the message',
+			'ge.antifuite.lire.recu' => 'What the family received',
+			'ge.antifuite.lire.original' => 'What the person had written',
+			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Sent on ${date}',
+			'ge.antifuite.lire.aucunOriginal' => 'The original is not kept for this message.',
+			'ge.antifuite.lire.fermer' => 'Close',
+			'ge.antifuite.traiter.action' => 'Handle',
+			'ge.antifuite.traiter.titre' => 'Handle the report',
+			'ge.antifuite.traiter.consequence' => 'Your decision is kept with the date. It changes nothing for the family.',
+			'ge.antifuite.traiter.decision' => 'Your decision',
+			'ge.antifuite.traiter.sans_suiteAide' => 'Choose this when the contact is harmless, for example a page number taken for a phone number.',
+			'ge.antifuite.traiter.rappel_faitAide' => 'Choose this after reminding the person of the rule.',
+			'ge.antifuite.traiter.a_suivreAide' => 'Choose this when it needs watching: the report stays in "To review".',
+			'ge.antifuite.traiter.note' => 'Note (optional)',
+			'ge.antifuite.traiter.noteAide' => 'From 3 to 500 characters, kept with the decision.',
+			'ge.antifuite.traiter.envoyer' => 'Save the decision',
+			'ge.antifuite.traiter.ok' => 'Decision made.',
+			'ge.antifuite.traiter.choixManquant' => 'Choose a decision.',
 			'ge.codes.fait' => 'Done.',
 			'ge.codes.deja_fait' => 'This was already done: nothing was changed.',
 			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Someone else has already decided: ${par}, on ${le}.',
@@ -46173,6 +47657,8 @@ extension on TraductionsEn {
 			'ge.codes.capacite_inconnue' => 'This permission does not exist.',
 			'ge.codes.capacite_indisponible' => 'This permission is not available yet.',
 			'ge.codes.capacite_non_delegable' => 'This permission cannot be delegated.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.codes.courriel_invalide' => 'This e‑mail address is not valid.',
 			'ge.codes.deja_invite' => 'This person is already invited.',
 			'ge.codes.pas_collaborateur' => 'This person is not a collaborator.',

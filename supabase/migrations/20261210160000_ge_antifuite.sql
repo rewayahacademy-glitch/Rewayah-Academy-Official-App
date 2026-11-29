@@ -8,9 +8,18 @@
 --   * `private.af_detecter` repere, par expressions regulieres (aucune IA), les numeros de telephone, adresses
 --     e-mail, liens et pseudos de messageries externes dans un message ; `private.af_masquer` les remplace par le
 --     signe convenu ⟦contact masqué⟧ ; `private.af_filtrer` decide si l'auteur est filtre et rend le texte a
---     enregistrer. Le filtre ne s'applique qu'a un enseignant, un associe ou un comptable qui ecrit a une famille ou a
---     un eleve (fils `classe`, `eleve`, `dossier`) ; jamais au role `admin`, jamais a Praxis (compte officiel), jamais
---     aux fils `candidature`, `remplacement`, `profilPaiement`, jamais aux messages d'une famille ou d'un eleve.
+--     enregistrer. Le filtre s'applique dans les DEUX sens des fils (`classe`, `eleve`, `dossier`) entre le
+--     personnel (enseignant, associe, comptable) et les familles ou eleves : un enseignant qui ecrit a une famille,
+--     et une famille qui ecrit a son enseignant (decision du pilote du 29/11/2026, par delegation de C1 bis). Jamais
+--     au role `admin`, jamais a Praxis (compte officiel), jamais aux fils `candidature`, `remplacement`,
+--     `profilPaiement`, jamais aux fils famille <-> direction (autre partie « equipe »).
+--     Corrections de la relecture du 29/11/2026 (faux positifs : annees scolaires, listes de pages ou de versets,
+--     « at school. Me », « madame.me », « @Yassine », « v.10 »...) et le signe court ⟦…⟧ quand le texte masque
+--     depasserait 5000 signes (le message n'est jamais tronque).
+--   * Delai de 8 secondes : l'application rejoue un envoi qui n'a pas repondu apres 1, 3 puis 8 secondes, sous la MEME
+--     cle d'idempotence ; le rejeu retrouve le message deja enregistre (jamais un second masquage, jamais un second
+--     signalement) et rend de nouveau `masque: true`. Tant que le serveur n'a pas repondu, l'ecran de l'expediteur
+--     montre ce qu'il a tape ; le texte masque remplace la bulle locale a la reponse.
 --   * `private.com_envoyer_message_interne` est retouchee par ancrage (seul lot autorise) : le texte passe par le
 --     filtre juste avant l'INSERT ; `public.com_messages` enregistre le texte masque ; l'original va dans
 --     `private.com_messages_originaux`. La reponse gagne `masque: true` (la porte humaine
@@ -113,8 +122,12 @@ COMMENT ON TABLE private.af_signalements IS
 -- 2. Detection (fonctions pures, sans acces aux tables)
 -- ============================================================
 
--- Positions de toutes les occurrences d'un motif (au plus 200) : [{type, debut, longueur}].
-CREATE FUNCTION private.af_positions(p_texte text, p_motif text, p_type text, p_flags text DEFAULT 'i')
+-- Positions de toutes les occurrences d'un motif : [{type, debut, longueur}]. Les 200 premieres sont rendues une a
+-- une ; si p_bloc est vrai (detection), la 201e et tout ce qui la suit sont rendus d'un seul bloc jusqu'a la fin du
+-- texte : un message qui repete un motif plus de 200 fois n'echappe pas au masque. Pour une neutralisation
+-- (p_bloc faux) la suite est simplement laissee : au pire un faux positif de plus, jamais une fuite.
+CREATE FUNCTION private.af_positions(p_texte text, p_motif text, p_type text, p_flags text DEFAULT 'i',
+                                     p_bloc boolean DEFAULT false)
 RETURNS jsonb
 LANGUAGE plpgsql
 IMMUTABLE
@@ -128,7 +141,14 @@ DECLARE
 BEGIN
   LOOP
     v_d := pg_catalog.regexp_instr(p_texte, p_motif, 1, v_n, 0, p_flags);
-    EXIT WHEN v_d IS NULL OR v_d = 0 OR v_n > 200;
+    EXIT WHEN v_d IS NULL OR v_d = 0;
+    IF v_n > 200 THEN
+      IF p_bloc THEN
+        v_r := v_r || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
+          'type', p_type, 'debut', v_d, 'longueur', pg_catalog.length(p_texte) - v_d + 1));
+      END IF;
+      EXIT;
+    END IF;
     v_f := pg_catalog.regexp_instr(p_texte, p_motif, 1, v_n, 1, p_flags);
     v_r := v_r || pg_catalog.jsonb_build_array(
       pg_catalog.jsonb_build_object('type', p_type, 'debut', v_d, 'longueur', v_f - v_d));
@@ -158,7 +178,8 @@ BEGIN
 END
 $f$;
 
--- Le texte moins ce qui ressemble a un chiffre sans en etre un (heures, dates, versets, prix, matricules).
+-- Le texte moins ce qui ressemble a un chiffre sans en etre un (annees scolaires, heures, dates, versets, prix,
+-- matricules).
 CREATE FUNCTION private.af_neutre(p_texte text)
 RETURNS text
 LANGUAGE plpgsql
@@ -167,14 +188,20 @@ SET search_path = ''
 AS $f$
 DECLARE
   v_d constant text := '[0-9٠-٩۰-۹]';
+  -- une annee (1300 a 1599 pour l'hegire, 2000 a 2099), en chiffres latins, arabes orientaux ou persans
+  v_an constant text := '(?:(?:1[3-5]|20)[0-9]{2}|(?:١[٣-٥]|٢٠)[٠-٩]{2}|(?:۱[۳-۵]|۲۰)[۰-۹]{2})';
   v_t text := p_texte;
 BEGIN
   -- matricule RA-26-4817 et reference CAND-01482
   v_t := private.af_neutraliser(v_t, '\m(cand|ra)-[0-9][0-9-]*');
+  -- annees scolaires : 2026-2027, 1447-1448, ٢٠٢٦-٢٠٢٧ (et 2026-2027-2028)
+  v_t := private.af_neutraliser(v_t,
+    pg_catalog.replace('(?<!#)', '#', v_d) || v_an || '(?:[-–]' || v_an || ')+' || pg_catalog.replace('(?!#)', '#', v_d));
   -- dates : 2026-11-28, 28.11.2026, 28 11 2026, 28/11/2026, 28/11
   v_t := private.af_neutraliser(v_t, pg_catalog.replace('(?<!#)#{4}-#{2}-#{2}(?!#)', '#', v_d));
   v_t := private.af_neutraliser(v_t, pg_catalog.replace('(?<!#)#{1,2}[-. /]#{1,2}[-. /]#{4}(?!#)', '#', v_d));
-  v_t := private.af_neutraliser(v_t, pg_catalog.replace('(?<!#)#{1,2}/#{1,2}(/#{2,4})?(?!#)', '#', v_d));
+  -- 28/11 et 28/11/2026, mais pas un morceau de 06/12/34/56/78 (numero ecrit avec des barres)
+  v_t := private.af_neutraliser(v_t, pg_catalog.replace('(?<!#)(?<!/)#{1,2}/#{1,2}(/#{4})?(?!#)(?!/#)', '#', v_d));
   -- heures : 18h30, 18:30, 18 h 30, 18h
   v_t := private.af_neutraliser(v_t, pg_catalog.replace('(?<!#)#{1,2} ?[hH:] ?#{2}(?!#)', '#', v_d));
   v_t := private.af_neutraliser(v_t, pg_catalog.replace('(?<!#)#{1,2} ?h(?![a-z])', '#', v_d));
@@ -190,6 +217,15 @@ END
 $f$;
 
 -- Les passages a masquer, fusionnes et tries : [{type, debut, longueur}].
+--
+-- Compromis assumes (CONSIGNES : « a consommer avec moderation », pas de paranoia) :
+--   * un numero sans prefixe (ni +, ni 00, ni 0 initial) n'est masque que s'il a 9 chiffres ou plus ET n'est pas une
+--     suite de groupes de 1 a 4 chiffres separes par des espaces (versets, pages, notes, annees) ; « 6 12 34 56 78 »
+--     est reconnu par une regle a part ; « 612 345 678 » ne l'est pas ;
+--   * un nom de messagerie n'est masque avec ce qui le suit que si c'est un numero ou un identifiant de 5 signes ou
+--     plus contenant un chiffre ou un tiret bas, ou un @pseudo ; zoom, signal, imo, snap et insta seuls ne sont plus
+--     des declencheurs (mots courants) ;
+--   * un @prenom seul n'est pas un pseudo (il faut un chiffre, un tiret bas ou un point dans l'identifiant).
 CREATE FUNCTION private.af_detecter(p_texte text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -198,23 +234,36 @@ SET search_path = ''
 AS $f$
 DECLARE
   v_d constant text := '[0-9٠-٩۰-۹]';
+  v_z constant text := '[0٠۰]';
+  v_dx constant text := '[0-9٠-٩۰-۹xX*•]';
   v_sep constant text := '[ .()' || pg_catalog.chr(160) || '-]';
+  -- separateur d'un numero a prefixe : espace, point, tiret, parentheses ; « / » et « , » seulement colles aux chiffres
+  v_sepp constant text := '(?:[ .()' || pg_catalog.chr(160) || '-]*|[/,])';
   v_n text;
   v_all jsonb := '[]'::jsonb;
   v_chiffres constant text :=
-    '(zero|zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|one|two|three|four|five|seven|eight|nine)';
+    '(?:zero|zéro|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|one|two|three|four|five|seven|eight|nine)';
   v_chiffres_ar constant text :=
-    '(صفر|واحد|اثنين|اثنان|ثلاثة|ثلاث|أربعة|اربعة|خمسة|ستة|سبعة|ثمانية|تسعة)';
+    '(?:صفر|واحد|اثنين|اثنان|ثلاثة|ثلاث|أربعة|اربعة|خمسة|ستة|سبعة|ثمانية|تسعة)';
+  v_local constant text := '[a-z0-9._-]+';
+  v_tld constant text := '(?:com|net|org|fr|io|app|link|info|ma|dz|tn|uk|me|co)';
+  v_tld_sur constant text := '(?:com|net|org|fr)';
+  v_tld_nu constant text := '(?:com|net|org|io|app|link|info|fr|ma|dz|tn|eu|uk)';
+  v_dot_mot constant text := '(?:\(dot\)|\[dot\]|\mdot\M|\mpoint\M)';
+  v_arobase constant text := '(?:\(at\)|\[at\]|@)';
+  v_at_mot constant text := '(?:\mat\M|\marobase\M|\marobaz\M)';
+  v_fournisseur constant text :=
+    '(?:gmail|googlemail|hotmail|outlook|yahoo|icloud|live|msn|aol|proton|protonmail|gmx|yandex|orange|free|wanadoo|sfr|laposte)';
   v_messageries constant text :=
-    '(\mwhats? ?app\M|\mwatsap\M|\mwhatsap\M|\mtelegram(me)?\M|\msignal\M|\minstagram\M|\minsta\M|\msnapchat\M|\msnap\M|'
-    || '\mfacebook\M|\mmessenger\M|\mmessanger\M|\mtik ?tok\M|\mdiscord\M|\mskype\M|\mzoom\M|\mimo\M|\mviber\M|\mwe ?chat\M|'
-    || 'واتساب|واتس اب|واتس|تيليجرام|تليجرام|تلغرام|تيلغرام|سناب شات|سناب|انستغرام|انستقرام|إنستغرام|انستا|فيسبوك|فيس بوك|'
-    || 'ماسنجر|تيك توك|تيكتوك|ديسكورد|سكايب|زوم|فايبر|سيجنال|وي شات|ويشات|ايمو|إيمو)';
+    '(\mwhats? ?app\M|\mwatsap\M|\mwhatsap\M|\mtelegram(me)?\M|\minstagram\M|\msnapchat\M|'
+    || '\mfacebook\M|\mmessenger\M|\mmessanger\M|\mtik ?tok\M|\mdiscord\M|\mskype\M|\mviber\M|\mwe ?chat\M|'
+    || 'واتساب|واتس اب|واتس|تيليجرام|تليجرام|تلغرام|تيلغرام|سناب شات|انستغرام|انستقرام|إنستغرام|فيسبوك|فيس بوك|'
+    || 'ماسنجر|تيك توك|تيكتوك|ديسكورد|سكايب|فايبر|وي شات|ويشات)';
   m jsonb;
+  c jsonb;
   v_suite text;
   v_fin integer;
   v_id jsonb;
-  i jsonb;
   r record;
   v_cur_d integer;
   v_cur_f integer;
@@ -226,50 +275,87 @@ BEGIN
   END IF;
   v_n := private.af_neutre(p_texte);
 
-  -- telephone : 8 chiffres ou plus dans une suite de chiffres, espaces, points, tirets, parentheses (chiffres arabes compris)
+  -- telephone A : precede de 0, 00 ou « + » (indicatif), 8 chiffres ou plus (chiffres arabes et persans compris)
   v_all := v_all || private.af_positions(v_n,
-    '\+?\(?' || v_d || '(' || v_sep || '*' || v_d || '){7,}', 'telephone');
-  -- chiffres ecrits en toutes lettres : au moins 8 mots de chiffre de suite
+    '(?<!' || v_d || ')\(?' || v_z || '(?:' || v_sepp || v_d || '){7,}', 'telephone', 'i', true);
   v_all := v_all || private.af_positions(v_n,
-    '\m' || v_chiffres || '\M([ ,.-]+\m' || v_chiffres || '\M){7,}', 'telephone');
+    '(?<!' || v_d || ')\+ ?\(?' || v_d || '(?:' || v_sepp || v_d || '){7,}', 'telephone', 'i', true);
+  -- numero deguise par des x : +966 5x xxx xxxx
   v_all := v_all || private.af_positions(v_n,
-    v_chiffres_ar || '([ ,.-]+' || v_chiffres_ar || '){7,}', 'telephone');
+    '(?<!' || v_d || ')\+ ?\(?' || v_d || '{1,3}\)?(?:' || v_sep || '*' || v_dx || '){6,}', 'telephone', 'i', true);
+  -- telephone B : sans prefixe, 9 chiffres ou plus, sauf une suite de groupes de 1 a 4 chiffres separes par des espaces
+  FOR c IN SELECT x FROM pg_catalog.jsonb_array_elements(private.af_positions(v_n,
+      '(?<!' || v_d || ')\(?' || v_d || '(?:' || v_sep || '*' || v_d || '){8,}', 'telephone', 'i', true)) AS x LOOP
+    IF NOT (pg_catalog.btrim(pg_catalog.substr(v_n, (c ->> 'debut')::integer, (c ->> 'longueur')::integer),
+              ' ' || pg_catalog.chr(160))
+            ~ ('^' || v_d || '{1,4}(?:[ ' || pg_catalog.chr(160) || ']' || v_d || '{1,4})+$')) THEN
+      v_all := v_all || pg_catalog.jsonb_build_array(c);
+    END IF;
+  END LOOP;
+  -- telephone C : mobile ecrit sans le zero initial, par paires : 6 12 34 56 78
+  v_all := v_all || private.af_positions(v_n,
+    '(?<!' || v_d || ')[5-7][ .-]' || v_d || '{2}(?:[ .-]' || v_d || '{2}){3}(?!' || v_d || ')', 'telephone', 'i', true);
+  -- chiffres ecrits en toutes lettres : commence par zero et 8 mots de chiffre au moins, ou 10 mots au moins
+  v_all := v_all || private.af_positions(v_n,
+    '\m(?:zero|zéro)\M(?:[ ,.-]+\m' || v_chiffres || '\M){7,}', 'telephone', 'i', true);
+  v_all := v_all || private.af_positions(v_n,
+    '\m' || v_chiffres || '\M(?:[ ,.-]+\m' || v_chiffres || '\M){9,}', 'telephone', 'i', true);
+  v_all := v_all || private.af_positions(v_n,
+    'صفر(?:[ ,.-]+' || v_chiffres_ar || '){7,}', 'telephone', 'i', true);
+  v_all := v_all || private.af_positions(v_n,
+    v_chiffres_ar || '(?:[ ,.-]+' || v_chiffres_ar || '){9,}', 'telephone', 'i', true);
 
-  -- courriel : forme normale, formes deguisees
+  -- courriel : forme normale
   v_all := v_all || private.af_positions(p_texte,
-    '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}', 'courriel');
+    '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}', 'courriel', 'i', true);
+  -- courriel deguise avec un signe @, (at) ou [at] : points ecrits en mots, ou colles, ou espaces (extension sure)
   v_all := v_all || private.af_positions(p_texte,
-    '[a-z0-9._-]+ *(\(at\)|\[at\]|\mat\M|\marobase\M|\marobaz\M) *[a-z0-9-]+ *(\.|\(dot\)|\[dot\]|\mdot\M|\mpoint\M) *'
-    || '(com|net|org|fr|me|io|co|app|link|info|ma|dz|tn|uk)\M', 'courriel');
-  v_all := v_all || private.af_positions(p_texte, '\m(point|dot) +(com|net|org)\M', 'courriel');
+    v_local || ' *' || v_arobase || ' *[a-z0-9-]+ *' || v_dot_mot || ' *' || v_tld || '\M', 'courriel', 'i', true);
+  v_all := v_all || private.af_positions(p_texte,
+    v_local || ' *' || v_arobase || ' *[a-z0-9-]+(?: *\. *[a-z0-9-]+)* *\. *' || v_tld_sur || '\M', 'courriel', 'i', true);
+  v_all := v_all || private.af_positions(p_texte,
+    v_local || ' *' || v_arobase || ' *[a-z0-9-]+\.' || v_tld || '\M', 'courriel', 'i', true);
+  -- courriel deguise avec le mot « at » ou « arobase » : un mot courant, donc plus strict. Le point doit etre un mot
+  -- (dot, point) ; un point ecrit « . » ne compte que colle au domaine (jamais « at school. Me and ») ou avec un
+  -- fournisseur connu et une extension sure.
+  v_all := v_all || private.af_positions(p_texte,
+    v_local || ' +' || v_at_mot || ' +[a-z0-9-]+ *' || v_dot_mot || ' *' || v_tld || '\M', 'courriel', 'i', true);
+  v_all := v_all || private.af_positions(p_texte,
+    v_local || ' +' || v_at_mot || ' +[a-z0-9-]+\.(?:com|net|org|fr|io|app|link|info|ma|dz|tn|uk)\M', 'courriel', 'i', true);
+  v_all := v_all || private.af_positions(p_texte,
+    v_local || ' +' || v_at_mot || ' +' || v_fournisseur || ' *\. *' || v_tld_sur || '\M', 'courriel', 'i', true);
+  v_all := v_all || private.af_positions(p_texte, '\m(point|dot) +(com|net|org)\M', 'courriel', 'i', true);
 
   -- lien
-  v_all := v_all || private.af_positions(p_texte, 'https?://[^[:space:]]+', 'lien');
-  v_all := v_all || private.af_positions(p_texte, '\mwww\.[^[:space:]]+', 'lien');
+  v_all := v_all || private.af_positions(p_texte, 'https?://[^[:space:]]+', 'lien', 'i', true);
+  v_all := v_all || private.af_positions(p_texte, '\mwww\.[^[:space:]]+', 'lien', 'i', true);
   v_all := v_all || private.af_positions(p_texte,
-    '\m(zoom\.us|discord\.gg|youtu\.be|t\.me|wa\.me|bit\.ly)(/[^[:space:]]*)?', 'lien');
+    '\m(zoom\.us|discord\.gg|youtu\.be|t\.me|wa\.me|bit\.ly)(/[^[:space:]]*)?', 'lien', 'i', true);
   -- domaine nu : l'extension doit etre ecrite en minuscules (ou tout en majuscules), pour ne pas masquer
-  -- « Bonjour.Me voila » (point suivi d'une majuscule, oubli d'espace)
+  -- « Bonjour.Me voila » ; au moins 2 signes avant le point ; .me et .co ne sont plus des extensions de domaine nu
+  -- (« madame.me voici », « Merci.co ») ; wa.me et t.me restent masques ci-dessus.
   v_all := v_all || private.af_positions(p_texte,
-    '(?<![A-Za-z0-9@.-])[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|me|io|co|app|link)(?![A-Za-z0-9])(/[^[:space:]]*)?',
-    'lien', '');
+    '(?<![A-Za-z0-9@.-])(?:[A-Za-z0-9-]+\.)*[A-Za-z0-9-]{2,}\.' || v_tld_nu || '(?![A-Za-z0-9])(/[^[:space:]]*)?',
+    'lien', '', true);
   v_all := v_all || private.af_positions(p_texte,
-    '(?<![A-Za-z0-9@.-])[A-Z0-9-]+(\.[A-Z0-9-]+)*\.(COM|NET|ORG|ME|IO|CO|APP|LINK)(?![A-Za-z0-9])(/[^[:space:]]*)?',
-    'lien', '');
+    '(?<![A-Za-z0-9@.-])(?:[A-Z0-9-]+\.)*[A-Z0-9-]{2,}\.(?:COM|NET|ORG|IO|APP|LINK|INFO|FR|MA|DZ|TN|EU|UK)(?![A-Za-z0-9])(/[^[:space:]]*)?',
+    'lien', '', true);
 
-  -- pseudo : @identifiant de 3 signes ou plus (hors courriel)
+  -- pseudo : @identifiant avec un chiffre, un tiret bas ou un point au milieu (jamais un @prenom seul)
   v_all := v_all || private.af_positions(v_n,
-    '(?<![A-Za-z0-9_.@])@[A-Za-z0-9_]{2}[A-Za-z0-9_.]*[A-Za-z0-9_]', 'pseudo');
+    '(?<![A-Za-z0-9_.@])@(?=[A-Za-z0-9_]*[0-9_]|[A-Za-z0-9_]+\.[A-Za-z0-9_])[A-Za-z0-9_]{2}[A-Za-z0-9_.]*[A-Za-z0-9_]',
+    'pseudo', 'i', true);
 
-  -- pseudo : un nom de messagerie suivi, dans les 40 signes, d'un numero (6 chiffres ou plus) ou d'un identifiant
-  -- (lettres et chiffres melanges, ou lettres avec point ou tiret bas au milieu). Le nom seul n'est pas masque.
+  -- pseudo : un nom de messagerie suivi, dans les 40 signes, d'un numero (6 chiffres ou plus), d'un @pseudo ou d'un
+  -- identifiant de 5 signes ou plus contenant un chiffre ou un tiret bas. Le nom seul n'est pas masque.
   FOR m IN SELECT x FROM pg_catalog.jsonb_array_elements(private.af_positions(v_n, v_messageries, 'x')) AS x LOOP
     v_fin := (m ->> 'debut')::integer + (m ->> 'longueur')::integer;
     v_suite := pg_catalog.substr(v_n, v_fin, 40);
     FOR v_id IN SELECT x FROM pg_catalog.jsonb_array_elements(
       private.af_positions(v_suite, '\+?\(?' || v_d || '(' || v_sep || '*' || v_d || '){5,}', 'pseudo')
+      || private.af_positions(v_suite, '(?<![A-Za-z0-9_.])@[A-Za-z0-9_.]{2,}[A-Za-z0-9_]', 'pseudo', '')
       || private.af_positions(v_suite,
-           '(?=[A-Za-z0-9_.]*([0-9_]|\.[A-Za-z0-9_]))(?=[A-Za-z0-9_.]*[A-Za-z])[A-Za-z0-9_.]{3,}[A-Za-z0-9_]', 'pseudo', '')
+           '(?<![A-Za-z0-9_.@])(?=[A-Za-z0-9_.]*[0-9_])[A-Za-z0-9_.]{4,}[A-Za-z0-9_]', 'pseudo', '')
     ) AS x LOOP
       v_all := v_all || pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
         'type', 'pseudo', 'debut', (v_id ->> 'debut')::integer + v_fin - 1, 'longueur', (v_id ->> 'longueur')::integer));
@@ -298,8 +384,9 @@ BEGIN
 END
 $f$;
 
--- Le texte avec chaque passage remplace par le signe convenu.
-CREATE FUNCTION private.af_masquer(p_texte text, p_masques jsonb)
+-- Le texte avec chaque passage remplace par le signe convenu. Le signe long est celui de l'ecran ; le signe court
+-- (⟦…⟧) ne sert que si le texte masque depasserait 5000 signes (un passage de 8 chiffres devient plus long).
+CREATE FUNCTION private.af_masquer(p_texte text, p_masques jsonb, p_signe text DEFAULT '⟦contact masqué⟧')
 RETURNS text
 LANGUAGE plpgsql
 IMMUTABLE
@@ -312,8 +399,7 @@ DECLARE
 BEGIN
   FOR e IN SELECT x FROM pg_catalog.jsonb_array_elements(p_masques) AS x
             ORDER BY (x ->> 'debut')::integer LOOP
-    v_res := v_res || pg_catalog.substr(p_texte, v_pos, (e ->> 'debut')::integer - v_pos)
-             || '⟦contact masqué⟧';
+    v_res := v_res || pg_catalog.substr(p_texte, v_pos, (e ->> 'debut')::integer - v_pos) || p_signe;
     v_pos := (e ->> 'debut')::integer + (e ->> 'longueur')::integer;
   END LOOP;
   RETURN v_res || pg_catalog.substr(p_texte, v_pos);
@@ -324,8 +410,13 @@ $f$;
 -- 3. Qui est filtre, filtre, effets
 -- ============================================================
 
--- Filtre requis : l'auteur est enseignant, associe ou comptable (jamais un compte officiel), et le fil a, en face de
--- lui, une famille ou un eleve ; fils de candidature, de remplacement et de paiement exclus.
+-- Filtre requis, dans les DEUX sens (decision du pilote du 29/11/2026, par delegation, DECISIONS-ARBITREES C1 bis :
+-- « empecher l'echange de numeros entre enseignants ou membres de la direction et les familles ») :
+--   * sens 1 : l'auteur est enseignant, associe ou comptable et le fil a, en face de lui, une famille ou un eleve ;
+--   * sens 2 : l'auteur est un tuteur ou un eleve et le fil a, en face de lui, un enseignant, un associe ou un
+--     comptable (profil nominatif) : la famille qui donne son numero a l'enseignant est masquee aussi.
+-- Jamais : un compte officiel (Praxis) de l'un ou l'autre cote, le role `admin` (super administrateur), un fil dont
+-- l'autre partie est « equipe » (famille <-> direction), les fils de candidature, de remplacement et de paiement.
 CREATE FUNCTION private.af_filtre_requis(p_auteur uuid, p_role text, p_fil_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -333,19 +424,26 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $f$
-  SELECT coalesce(p_role IN ('teacher', 'associe', 'accountant'), false)
-     AND NOT EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = p_auteur)
+  SELECT NOT EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = p_auteur)
      AND EXISTS (
        SELECT 1 FROM public.com_fils f
         WHERE f.id = p_fil_id
           AND f.type_objet NOT IN ('candidature', 'remplacement', 'profilPaiement')
-          AND (f.partie_a_nature = 'foyer'
-               OR (f.partie_a_nature = 'profil' AND f.partie_a_id <> p_auteur
-                   AND EXISTS (SELECT 1 FROM public.profiles x
-                                WHERE x.id = f.partie_a_id AND x.role::text IN ('guardian', 'student')))
-               OR (f.partie_b_nature = 'profil' AND f.partie_b_id <> p_auteur
-                   AND EXISTS (SELECT 1 FROM public.profiles x
-                                WHERE x.id = f.partie_b_id AND x.role::text IN ('guardian', 'student')))));
+          AND (
+            (coalesce(p_role IN ('teacher', 'associe', 'accountant'), false)
+             AND (f.partie_a_nature = 'foyer'
+                  OR (f.partie_a_nature = 'profil' AND f.partie_a_id <> p_auteur
+                      AND EXISTS (SELECT 1 FROM public.profiles x
+                                   WHERE x.id = f.partie_a_id AND x.role::text IN ('guardian', 'student')))
+                  OR (f.partie_b_nature = 'profil' AND f.partie_b_id <> p_auteur
+                      AND EXISTS (SELECT 1 FROM public.profiles x
+                                   WHERE x.id = f.partie_b_id AND x.role::text IN ('guardian', 'student')))))
+            OR
+            (coalesce(p_role IN ('guardian', 'student'), false)
+             AND f.partie_b_nature = 'profil' AND f.partie_b_id <> p_auteur
+             AND EXISTS (SELECT 1 FROM public.profiles x
+                          WHERE x.id = f.partie_b_id AND x.role::text IN ('teacher', 'associe', 'accountant')
+                            AND NOT EXISTS (SELECT 1 FROM private.comptes_officiels o2 WHERE o2.profile_id = x.id)))));
 $f$;
 
 -- Le foyer d'un fil : la partie famille, ou le foyer de l'eleve adulte.
@@ -392,6 +490,7 @@ AS $f$
 DECLARE
   v_o text := pg_catalog.btrim(p_texte);
   v_m jsonb;
+  v_t text;
 BEGIN
   IF v_o IS NULL OR v_o = '' OR NOT private.af_filtre_requis(p_auteur, p_role, p_fil_id) THEN
     RETURN pg_catalog.jsonb_build_object('texte', v_o, 'original', v_o, 'masques', '[]'::jsonb, 'filtre', false);
@@ -400,8 +499,13 @@ BEGIN
   IF pg_catalog.jsonb_array_length(v_m) = 0 THEN
     RETURN pg_catalog.jsonb_build_object('texte', v_o, 'original', v_o, 'masques', '[]'::jsonb, 'filtre', true);
   END IF;
-  RETURN pg_catalog.jsonb_build_object(
-    'texte', pg_catalog.left(private.af_masquer(v_o, v_m), 5000), 'original', v_o, 'masques', v_m, 'filtre', true);
+  -- Un passage court (8 chiffres) devient plus long avec le signe : si le texte masque depasse la limite de 5000
+  -- signes, on met le signe court, jamais plus long qu'un passage ; le message n'est JAMAIS tronque.
+  v_t := private.af_masquer(v_o, v_m);
+  IF pg_catalog.length(v_t) > 5000 THEN
+    v_t := private.af_masquer(v_o, v_m, '⟦…⟧');
+  END IF;
+  RETURN pg_catalog.jsonb_build_object('texte', v_t, 'original', v_o, 'masques', v_m, 'filtre', true);
 EXCEPTION WHEN OTHERS THEN
   PERFORM private.af_echec('filtre_en_echec', p_auteur, p_fil_id, NULL, SQLSTATE, SQLERRM);
   RETURN pg_catalog.jsonb_build_object('texte', v_o, 'original', v_o, 'masques', '[]'::jsonb, 'filtre', false, 'echec', true);
@@ -445,8 +549,10 @@ BEGIN
     GET DIAGNOSTICS v_n = ROW_COUNT;
     IF v_n = 1 THEN
       -- destinations acceptees par le CHECK de notifications (20261210115500)
-      v_dest := CASE WHEN p_role = 'teacher' THEN '/enseignant/classes'
-                     ELSE '/admin/equipe/signalements-contact' END;
+      v_dest := CASE p_role WHEN 'teacher' THEN '/enseignant/classes'
+                            WHEN 'guardian' THEN '/tuteur'
+                            WHEN 'student' THEN '/eleve'
+                            ELSE '/admin/equipe/signalements-contact' END;
       PERFORM private.ge_notifier_personne(p_auteur, 'contact_masque', '{}'::jsonb, v_dest, p_fil_id::text);
     END IF;
     -- les responsables : au plus une fois par expediteur, fil et 24 heures (« a consommer avec moderation »)
@@ -813,11 +919,11 @@ DECLARE
 BEGIN
   -- fonctions privees : aucun droit pour les roles de l'API
   FOREACH f IN ARRAY ARRAY[
-    'private.af_positions(text,text,text,text)'::regprocedure,
+    'private.af_positions(text,text,text,text,boolean)'::regprocedure,
     'private.af_neutraliser(text,text,text)'::regprocedure,
     'private.af_neutre(text)'::regprocedure,
     'private.af_detecter(text)'::regprocedure,
-    'private.af_masquer(text,jsonb)'::regprocedure,
+    'private.af_masquer(text,jsonb,text)'::regprocedure,
     'private.af_filtre_requis(uuid,text,uuid)'::regprocedure,
     'private.af_foyer_du_fil(uuid)'::regprocedure,
     'private.af_echec(text,uuid,uuid,uuid,text,text,jsonb)'::regprocedure,
@@ -885,11 +991,11 @@ DECLARE
   v_def text;
 BEGIN
   FOREACH f IN ARRAY ARRAY[
-    'private.af_positions(text,text,text,text)'::regprocedure,
+    'private.af_positions(text,text,text,text,boolean)'::regprocedure,
     'private.af_neutraliser(text,text,text)'::regprocedure,
     'private.af_neutre(text)'::regprocedure,
     'private.af_detecter(text)'::regprocedure,
-    'private.af_masquer(text,jsonb)'::regprocedure,
+    'private.af_masquer(text,jsonb,text)'::regprocedure,
     'private.af_filtre_requis(uuid,text,uuid)'::regprocedure,
     'private.af_foyer_du_fil(uuid)'::regprocedure,
     'private.af_echec(text,uuid,uuid,uuid,text,text,jsonb)'::regprocedure,

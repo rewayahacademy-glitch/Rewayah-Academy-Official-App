@@ -5962,6 +5962,10 @@
         "abandonContinuer": "Continue editing",
         "eleveDejaEnClasse": "this student is already in an active class. First remove them from that class, or transfer them, then press again.",
         "fratrieMemeClasse": "two children of the same household never share a class. Choose another class for this child, then press again.",
+        "photoManquante": "first add the child's photo: only their guardian can upload it from their space.",
+        "genreClasseARegler": "this class has no audience chosen yet (girls, boys or mixed). Choose it in the class settings, then press again.",
+        "genreEleveInconnu": "this student's gender is not recorded, and this class has no audience chosen yet. Complete their file, then press again.",
+        "mixiteEnfantsFermee": "mixed classes of children are closed for now. Choose a girls' or boys' class, or ask the management to open mixed classes.",
         "eleveInvalide": "this student's account no longer exists or is not active. Choose another student from the list.",
         "eleveNonMembre": "this student is no longer in this class. Reload the list to see its members.",
         "classeDejaClose": "this class is already closed. Reload the classes list.",
@@ -6630,6 +6634,8 @@
       "champValeur": "Value",
       "multiParticipants": "Multi-participant sessions",
       "multiParticipantsDetail": "Allows several students in the same video session.",
+      "photoEnfant": "Photo required to place a child",
+      "photoEnfantDetail": "When on, a child without a photo cannot be placed in a class: only their guardian can upload it from their space. When off, the photo is no longer required to place a child.",
       "participantsMax": "Maximum participants",
       "participantsMaxDetail": "The number of participants allowed when multi-participant sessions are on.",
       "uniteNombre": "{n}"
@@ -18778,6 +18784,484 @@
     "absent": "No WhatsApp number given."
   },
   "ge": {
+    "equipe": {
+      "titre": "The direction's team",
+      "sousTitre": "The collaborators who help you run the academy, and what each can do.",
+      "inviter": "Invite a collaborator",
+      "roles": {
+        "associe": "Collaborator",
+        "teacher": "Teacher",
+        "accountant": "Accountant"
+      },
+      "collaborateurs": {
+        "titre": "Collaborators",
+        "videTitre": "No collaborator yet",
+        "videPhrase": "Invite someone: they get an e-mail, create their account, and you choose what they can do.",
+        "capacites": "Capabilities: {n}",
+        "dossiers": "Files: {n}",
+        "missions": "Missions: {n}",
+        "depuis": "Since {date}",
+        "compteInactif": "Inactive account",
+        "menu": "More actions for {nom}"
+      },
+      "invitations": {
+        "titre": "Invitations in progress",
+        "aucune": "No invitation in progress.",
+        "expire": "Expires on {date}",
+        "capacitesPrevues": "Planned capabilities: {n}",
+        "revoquer": "Revoke the invitation",
+        "menu": "More actions for the invitation of {nom}"
+      },
+      "alertes": {
+        "titre": "Who receives which alerts",
+        "phrase": "For each event, you decide who is told: the person in charge of the file, everyone who has the capability, or you alone.",
+        "note": "Today only the new alerts follow this setting; the existing alerts will follow it once they are connected.",
+        "aucune": "No alert setting is saved.",
+        "reserve": "Setting the alerts is reserved to people who have the capability \"Set the alerts\". Ask the super administrator.",
+        "copie": "The super administrator in copy",
+        "sansCopie": "No copy to the super administrator",
+        "inactif": "No effect yet: this alert will follow the setting once it is connected.",
+        "modifier": "Set this alert",
+        "modes": {
+          "responsable_puis_capacite": "The person in charge of the file, otherwise everyone who has the capability",
+          "tous_capacite": "Everyone who has the capability",
+          "super_admin_seul": "The super administrator alone"
+        },
+        "modesAide": {
+          "responsable_puis_capacite": "Choose this when each file has an assigned person: only they are told, the others are not disturbed.",
+          "tous_capacite": "Choose this when someone must see the alert quickly, whoever it is: everyone concerned receives it.",
+          "super_admin_seul": "Choose this for anything about money: nobody else is told."
+        },
+        "evenements": {
+          "admission_recue": "A registration request arrives",
+          "fuite_signalee": "A contact was masked in a message",
+          "signalement_depose": "A report is filed",
+          "paiement_en_retard": "A payment is late",
+          "remboursement_demande": "A refund is requested",
+          "depart_enregistre_equipe": "A departure is recorded",
+          "autre": "Another alert"
+        },
+        "feuille": {
+          "titre": "Set the alert",
+          "mode": "Who is told",
+          "copie": "Put the super administrator in copy",
+          "copieAide": "They receive the same alert, on top of the people chosen.",
+          "motif": "Why this setting",
+          "motifAide": "A short sentence, kept in the log.",
+          "enregistrer": "Save the setting",
+          "ok": "Alert set."
+        }
+      },
+      "mesDossiers": {
+        "titre": "My files",
+        "phrase": "The families you are in charge of.",
+        "aucun": "You have no file for now.",
+        "eleves": "Students: {n}",
+        "depuis": "Assigned on {date}",
+        "suite": "Show more",
+        "sansNom": "A family's file"
+      },
+      "liens": {
+        "missions": "Recruitment missions"
+      },
+      "missionsPhrase": "A right over teacher applications, given to a person.",
+      "droits": {
+        "titre": "This page is restricted",
+        "phrase": "Your account is not allowed to see the team. Ask the super administrator to give you that capability."
+      },
+      "indisponible": {
+        "titre": "The team is not available",
+        "phrase": "This page cannot read the team on this server yet. Try again later."
+      },
+      "invitation": {
+        "titre": "Invite a collaborator",
+        "consequence": "The person receives an e-mail with a link to create their account. They will have the capabilities ticked below, not one more; you can change them at any time.",
+        "courriel": "E-mail address",
+        "courrielManquant": "Write the person's e-mail address.",
+        "nom": "The person's name",
+        "nomManquant": "Write the person's name.",
+        "capacites": "What they will be able to do",
+        "capacitesAide": "The boxes are ticked from the default values. Untick what you keep for yourself.",
+        "motif": "Why this invitation",
+        "motifDefaut": "Invitation of a collaborator",
+        "defauts": "The default values",
+        "defautsAide": "Choose this for a trusted person who helps with registrations: they see and decide registrations and placements, nothing more.",
+        "choisir": "Choose line by line",
+        "choisirAide": "Choose this for tailor-made help: you tick each capability, by section.",
+        "envoyer": "Send the invitation",
+        "ok": "Invitation sent to {courriel}.",
+        "okSansCourriel": "Invitation created for {courriel}. The e-mail has not left yet: try again in a moment to check."
+      },
+      "collaborateur": {
+        "titre": "Collaborator",
+        "retour": "Back to the team",
+        "introuvableTitre": "This person is no longer in the team",
+        "introuvablePhrase": "They may have been removed. Go back to the list.",
+        "resume": "{role} · {capacites} capabilities · {dossiers} files",
+        "capacites": {
+          "titre": "What this person can do",
+          "phrase": "Tick what they can do. Each line shows its default value and who decided otherwise.",
+          "defautOui": "Default: yes",
+          "defautNon": "Default: no",
+          "sourceDefaut": "Default value",
+          "sourceDonnee": "Given by {par}, on {date}",
+          "sourceRetiree": "Taken away by {par}, on {date}",
+          "sourceDonneeSansDate": "Given by the direction",
+          "sourceRetireeSansDate": "Taken away by the direction",
+          "bientot": "Soon",
+          "bientotAide": "Planned, not open yet: it opens nothing today.",
+          "reservee": "Reserved to the super administrator",
+          "modifiee": "Changed",
+          "nonModifiable": "You can see these values, not change them.",
+          "oui": "Yes",
+          "non": "No"
+        },
+        "changements": "Unsaved changes: {n}",
+        "enregistrer": "Save the changes",
+        "annuler": "Cancel the changes",
+        "garde": {
+          "titre": "What the super administrator keeps",
+          "phrase": "Whatever is not ticked stays with the super administrator. They can give it line by line, except what is reserved.",
+          "aucune": "This person has every capability open."
+        },
+        "dossiers": {
+          "titre": "Assigned files",
+          "aucun": "No file assigned.",
+          "depuis": "Assigned on {date}",
+          "liberer": "Free the file",
+          "menu": "More actions for {nom}",
+          "sansNom": "A family's file"
+        },
+        "alertes": {
+          "titre": "Alerts received",
+          "phrase": "The alerts this person receives, from their capabilities.",
+          "aucune": "This person receives no alert.",
+          "responsable": "For their files",
+          "toutes": "All"
+        },
+        "historique": {
+          "titre": "Recent decisions",
+          "aucune": "No decision yet.",
+          "donnee": "Given",
+          "retiree": "Taken away",
+          "par": "by {par}, on {date}"
+        },
+        "feuille": {
+          "titre": "Save the changes",
+          "donner": "Capabilities given",
+          "retirer": "Capabilities taken away",
+          "motif": "Why these changes",
+          "motifAide": "A short sentence, kept in the log.",
+          "envoyer": "Save",
+          "ok": "This person's capabilities are up to date. They apply from their next action."
+        },
+        "liberer": {
+          "titre": "Free the file",
+          "consequence": "The file of {nom} will have no one in charge: alerts will go to everyone who has the capability.",
+          "motif": "Why",
+          "envoyer": "Free the file",
+          "ok": "File freed."
+        }
+      },
+      "motifManquant": "Write a reason of at least 3 characters.",
+      "refus": {
+        "echecTitre": "The action was not done",
+        "nonConfirmeTitre": "We could not confirm",
+        "nonConfirme": "We could not confirm the saving. Reload the page to see whether the change happened, then try again if needed.",
+        "permission": "You are not allowed to do this. Ask the super administrator.",
+        "indisponible": "This function is not installed on the server yet. Nothing was changed.",
+        "deja_invite": "This address is already invited. Revoke the current invitation to send another.",
+        "compte_existant": "An account already exists with this address: it cannot be invited.",
+        "courriel_invalide": "This e-mail address is not valid. Check it.",
+        "capacite_inconnue": "A requested capability does not exist. Reload the page and try again.",
+        "capacite_non_delegable": "This capability cannot be given: it stays with the super administrator.",
+        "capacite_indisponible": "This capability is not open yet.",
+        "soi_meme": "Nobody changes their own capabilities. Ask another super administrator.",
+        "pas_collaborateur": "This person is not an active collaborator.",
+        "deja_fait": "It was already so: nothing changed.",
+        "responsable_invalide": "This collaborator cannot see students: they cannot be given a file.",
+        "deja_decide": "Someone else has just decided. Reload the page to see who.",
+        "deja_decide_par": "{par} has just decided. Reload the page to see the result.",
+        "motif_requis": "Write a reason of at least 3 characters.",
+        "cle_deja_utilisee": "This request was already used for something else. Try again.",
+        "introuvable": "This person or file no longer exists.",
+        "etat_incompatible": "This action is not possible in the current state.",
+        "parametre_invalide": "A value is not accepted. Check what you wrote.",
+        "double_verification_requise": "Confirm your two-step verification code first.",
+        "autre": "The server refused the action. Nothing was changed."
+      },
+      "capacites": {
+        "rubriques": {
+          "inscriptions": {
+            "titre": "Registrations",
+            "voir": {
+              "titre": "See the requests",
+              "aide": "Read registration requests, interrupted registrations and refusals."
+            },
+            "decider": {
+              "titre": "Decide a registration",
+              "aide": "Accept, refuse, undo a decision, or accept and place in a class."
+            },
+            "contacter": {
+              "titre": "Write to families who applied",
+              "aide": "Send an e-mail, ask for details, open a family's WhatsApp."
+            },
+            "inviter": {
+              "titre": "Invite a family",
+              "aide": "Send or resend an invitation to register."
+            }
+          },
+          "eleves": {
+            "titre": "Students and families",
+            "voir": {
+              "titre": "See students and families",
+              "aide": "Lists, files, the family tree, counters and the log of actions."
+            },
+            "voir_contact": {
+              "titre": "See a family's contact details",
+              "aide": "E-mail, phone and WhatsApp. Every reading is logged."
+            },
+            "enregistrer_depart": {
+              "titre": "Record a departure",
+              "aide": "Record a student's dated departure decided by the family, or cancel it."
+            },
+            "signalements": {
+              "titre": "See a student's reports",
+              "aide": "Read those from the teacher, the family and the adult student."
+            },
+            "traiter_signalements": {
+              "titre": "Handle a report",
+              "aide": "Close it or pass it on."
+            },
+            "noter": {
+              "titre": "Write an internal note",
+              "aide": "Visible to the direction only, never any medical information."
+            },
+            "pause": {
+              "titre": "Grant a pause",
+              "aide": "Grant or end a student's pause."
+            },
+            "suspendre": {
+              "titre": "Suspend a student",
+              "aide": "Suspend by decision of the direction."
+            },
+            "radier": {
+              "titre": "Remove a student",
+              "aide": "Remove a student, or re-enrol them."
+            },
+            "changer_titulaire": {
+              "titre": "Change a family's account holder",
+              "aide": "Name another adult as the holder of the family's account."
+            }
+          },
+          "classes": {
+            "titre": "Classes",
+            "voir": {
+              "titre": "See the classes",
+              "aide": "Places, advised classes and teachers, similar profiles."
+            },
+            "placer": {
+              "titre": "Place a student",
+              "aide": "Place one or several students in a class, or take one out without a departure."
+            },
+            "transferer": {
+              "titre": "Transfer a student",
+              "aide": "Move them to a parallel class."
+            },
+            "gerer": {
+              "titre": "Manage the classes",
+              "aide": "Create, close or merge a class, change the teacher or the time slot."
+            }
+          },
+          "evaluation": {
+            "titre": "Assessment",
+            "organiser": {
+              "titre": "Organise an assessment",
+              "aide": "Create an assessment class, place students in it, name the assessors."
+            },
+            "evaluer": {
+              "titre": "Assess a student",
+              "aide": "Write the result of an assessment."
+            },
+            "publier": {
+              "titre": "Publish a result",
+              "aide": "Make it visible to the family."
+            }
+          },
+          "argent": {
+            "titre": "Money",
+            "voir": {
+              "titre": "See what a family owes",
+              "aide": "What a student or a family owes."
+            },
+            "encaisser": {
+              "titre": "Record a payment received",
+              "aide": "Record a payment that came in."
+            },
+            "rembourser": {
+              "titre": "Decide a refund",
+              "aide": "Accept or refuse a refund."
+            },
+            "tarifs": {
+              "titre": "Grant a bursary or a special rate",
+              "aide": "Change what a family pays."
+            },
+            "annuler_facture": {
+              "titre": "Cancel an invoice",
+              "aide": "Cancel an invoice or settle a debt."
+            }
+          },
+          "messages": {
+            "titre": "Messages",
+            "ecrire_familles": {
+              "titre": "Write to families",
+              "aide": "In the app, on behalf of the team."
+            },
+            "annoncer": {
+              "titre": "Publish an announcement",
+              "aide": "Write to everyone, or to a group."
+            },
+            "signalements_contact": {
+              "titre": "See masked contacts",
+              "aide": "Messages where a number, an address or a link was masked."
+            },
+            "lire_litige": {
+              "titre": "Read an exchange in a dispute",
+              "aide": "Read an exchange between a teacher and a family after a dispute or a report. Every reading is logged."
+            }
+          },
+          "equipe": {
+            "titre": "Team",
+            "voir": {
+              "titre": "See the team",
+              "aide": "The collaborators and their capabilities."
+            },
+            "inviter": {
+              "titre": "Invite a collaborator",
+              "aide": "Invite someone, or revoke an invitation."
+            },
+            "capacites": {
+              "titre": "Give and take away capabilities",
+              "aide": "Decide what each collaborator can do."
+            },
+            "attribuer_dossiers": {
+              "titre": "Assign a file",
+              "aide": "Entrust a family to a collaborator."
+            },
+            "prendre_dossier": {
+              "titre": "Take a free file",
+              "aide": "Declare yourself responsible for a family that has no one."
+            },
+            "notifications": {
+              "titre": "Set the alerts",
+              "aide": "Decide who receives which alert."
+            }
+          },
+          "comptes": {
+            "titre": "Accounts",
+            "corriger": {
+              "titre": "Correct an account",
+              "aide": "Turn a student into a guardian, remove or restore a student profile, correct an identity, add or attach a student profile."
+            },
+            "fusionner": {
+              "titre": "Merge two accounts",
+              "aide": "Join two accounts that stand for the same person."
+            },
+            "supprimer": {
+              "titre": "Delete accounts",
+              "aide": "Remove accounts from the app."
+            },
+            "importer": {
+              "titre": "Import enrolled students",
+              "aide": "Add enrolled students from a file."
+            }
+          },
+          "reglages": {
+            "titre": "Settings",
+            "mixite_enfants": {
+              "titre": "Turn on mixed classes for children",
+              "aide": "A setting that changes how children's classes are made up."
+            },
+            "generaux": {
+              "titre": "The other settings",
+              "aide": "The academy's general settings."
+            }
+          },
+          "autre": {
+            "titre": "Others"
+          }
+        },
+        "inconnue": {
+          "titre": "Another capability",
+          "aide": "This version of the app cannot describe it yet."
+        }
+      }
+    },
+    "antifuite": {
+      "masque": "Contact details hidden",
+      "masqueAide": "A number, an address or a link was masked in this message.",
+      "titre": "Masked contacts",
+      "droits": "Your account is not allowed to see masked contacts. Ask the super administrator to give you that capability.",
+      "sousTitre": "The messages where a number, an address or a link was masked before reaching a family.",
+      "vues": {
+        "libelle": "Show the reports",
+        "ouverts": "To review",
+        "traites": "Handled",
+        "tous": "All"
+      },
+      "vide": {
+        "ouverts": "No masked contact is waiting for review.",
+        "traites": "No handled report yet.",
+        "tous": "No contact has been masked yet."
+      },
+      "ligne": {
+        "auteurInconnu": "A team member",
+        "nombre": "Masked passages: {n}",
+        "le": "On {date}",
+        "nonTraite": "Not reviewed yet",
+        "menu": "More actions for the report of {nom}",
+        "types": {
+          "telephone": "Phone number",
+          "courriel": "E-mail address",
+          "lien": "Link",
+          "pseudo": "Messaging handle",
+          "autre": "Other contact"
+        }
+      },
+      "decisions": {
+        "sans_suite": "No action",
+        "rappel_fait": "Reminder given",
+        "a_suivre": "To follow"
+      },
+      "suite": "Show more",
+      "lire": {
+        "action": "Read the message",
+        "titre": "Read the message",
+        "consequence": "You are about to read the message as it was written, contact included. Every reading is noted in the log.",
+        "motif": "Why read it",
+        "motifAide": "A short sentence, kept in the log.",
+        "envoyer": "Read the message",
+        "recu": "What the family received",
+        "original": "What the person had written",
+        "envoyeLe": "Sent on {date}",
+        "aucunOriginal": "The original is not kept for this message.",
+        "fermer": "Close"
+      },
+      "traiter": {
+        "action": "Handle",
+        "titre": "Handle the report",
+        "consequence": "Your decision is kept with the date. It changes nothing for the family.",
+        "decision": "Your decision",
+        "sans_suiteAide": "Choose this when the contact is harmless, for example a page number taken for a phone number.",
+        "rappel_faitAide": "Choose this after reminding the person of the rule.",
+        "a_suivreAide": "Choose this when it needs watching: the report stays in \"To review\".",
+        "note": "Note (optional)",
+        "noteAide": "From 3 to 500 characters, kept with the decision.",
+        "envoyer": "Save the decision",
+        "ok": "Decision made.",
+        "choixManquant": "Choose a decision."
+      }
+    },
     "codes": {
       "fait": "Done.",
       "deja_fait": "This was already done: nothing was changed.",

@@ -89,6 +89,15 @@ class _Corps extends StatelessWidget {
           erreurEcriture: erreurEcriture,
           onEcrit: onEcrit,
         ),
+        // Une cle jamais lue vaut vrai : c'est le defaut de la base (`ge_placement_refus`).
+        ConfigLigneBooleenne(
+          titre: t.admin.fonctionnalites.photoEnfant,
+          description: t.admin.fonctionnalites.photoEnfantDetail,
+          cle: 'placement.photo_enfant_obligatoire',
+          valeur: v['placement.photo_enfant_obligatoire']?.valeur != false,
+          erreurEcriture: erreurEcriture,
+          onEcrit: onEcrit,
+        ),
         ConfigLigneEntiere(
           titre: t.admin.fonctionnalites.participantsMax,
           description: t.admin.fonctionnalites.participantsMaxDetail,

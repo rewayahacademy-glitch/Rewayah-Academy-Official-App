@@ -130,6 +130,68 @@ SELECT pg_temp.pos('Telegram: 123 4567', 'pseudo', 'messagerie suivie d''un nume
 SELECT pg_temp.pos('instagram ali_prof', 'pseudo', 'messagerie suivie d''un identifiant avec tiret bas');
 SELECT pg_temp.pos('واتساب 0612345678', '*', 'messagerie arabe et numero');
 
+-- Relecture du 29/11/2026 : faux positifs (chaque ligne doit rester intacte) et vrais positifs a garder
+SELECT pg_temp.neg($q$Année scolaire 2026-2027$q$);
+SELECT pg_temp.neg($q$٢٠٢٦-٢٠٢٧$q$);
+SELECT pg_temp.neg($q$1447-1448 هـ$q$);
+SELECT pg_temp.neg($q$Pages 100 101 102$q$);
+SELECT pg_temp.neg($q$Versets 255 256 257 258$q$);
+SELECT pg_temp.neg($q$versets 1 2 3 4 5 6 7 8$q$);
+SELECT pg_temp.neg($q$v. 100 101 102$q$);
+SELECT pg_temp.neg($q$Notes : 18 17 19 20$q$);
+SELECT pg_temp.neg($q$facture 2026-0117$q$);
+SELECT pg_temp.neg($q$Séance n°12345678$q$);
+SELECT pg_temp.neg($q$Numéro de classe 20261101$q$);
+SELECT pg_temp.neg($q$Année 2026-2027-2028$q$);
+SELECT pg_temp.neg($q$I was at school. Me and my son have a question$q$);
+SELECT pg_temp.neg($q$See you at home. Ma fille arrive$q$);
+SELECT pg_temp.neg($q$We stopped at verse. Co-teaching starts$q$);
+SELECT pg_temp.neg($q$Bonjour madame.me voici$q$);
+SELECT pg_temp.neg($q$ok.me too$q$);
+SELECT pg_temp.neg($q$Merci.co$q$);
+SELECT pg_temp.neg($q$Al-Baqara.me dire$q$);
+SELECT pg_temp.neg($q$Sur WhatsApp, M.Dupont$q$);
+SELECT pg_temp.neg($q$Zoom demain pour la leçon_2$q$);
+SELECT pg_temp.neg($q$imo la lesson_3 est facile$q$);
+SELECT pg_temp.neg($q$snap of the page: v.10$q$);
+SELECT pg_temp.neg($q$Je signal un souci v.10$q$);
+SELECT pg_temp.neg($q$@Yassine a bien récité$q$);
+SELECT pg_temp.neg($q$@Yassine. Il a bien récité$q$);
+SELECT pg_temp.neg($q$un, deux, trois, quatre, cinq, six, sept, huit$q$);
+SELECT pg_temp.neg($q$واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية$q$);
+SELECT pg_temp.neg($q$Il y a 8 élèves, 12 présents et 5 absents, soit 25 au total$q$);
+SELECT pg_temp.pos($q$06 12 34 56 78$q$, 'telephone', 'correction : 06 12 34 56 78');
+SELECT pg_temp.pos($q$+33 6 12 34 56 78$q$, 'telephone', 'correction : +33 6 12 34 56 78');
+SELECT pg_temp.pos($q$0612345678$q$, 'telephone', 'correction : 0612345678');
+SELECT pg_temp.pos($q$00212 6 12 34 56 78$q$, 'telephone', 'correction : 00212 6 12 34 56 78');
+SELECT pg_temp.pos($q$+966 5x xxx xxxx$q$, 'telephone', 'correction : +966 5x xxx xxxx');
+SELECT pg_temp.pos($q$06/12/34/56/78$q$, 'telephone', 'correction : 06/12/34/56/78');
+SELECT pg_temp.pos($q$06,12,34,56,78$q$, 'telephone', 'correction : 06,12,34,56,78');
+SELECT pg_temp.pos($q$6 12 34 56 78$q$, 'telephone', 'correction : 6 12 34 56 78');
+SELECT pg_temp.pos($q$612345678$q$, 'telephone', 'correction : 612345678');
+SELECT pg_temp.pos($q$nom at gmail dot com$q$, 'courriel', 'correction : nom at gmail dot com');
+SELECT pg_temp.pos($q$nom (at) gmail point com$q$, 'courriel', 'correction : nom (at) gmail point com');
+SELECT pg_temp.pos($q$nom @ gmail . com$q$, 'courriel', 'correction : nom @ gmail . com');
+SELECT pg_temp.pos($q$nom at gmail . com$q$, 'courriel', 'correction : nom at gmail . com');
+SELECT pg_temp.pos($q$wa.me/33612345678$q$, 'lien', 'correction : wa.me/33612345678');
+SELECT pg_temp.pos($q$t.me/profcoran$q$, 'lien', 'correction : t.me/profcoran');
+SELECT pg_temp.pos($q$mon telegram : prof_coran12$q$, 'pseudo', 'correction : mon telegram : prof_coran12');
+SELECT pg_temp.pos($q$monsite.fr$q$, 'lien', 'correction : monsite.fr');
+SELECT pg_temp.pos($q$https://exemple.org/x$q$, 'lien', 'correction : https://exemple.org/x');
+SELECT pg_temp.pos($q$Mon instagram @yassine_k$q$, 'pseudo', 'correction : Mon instagram @yassine_k');
+SELECT pg_temp.pos($q$Sur WhatsApp : yassine.k92$q$, 'pseudo', 'correction : Sur WhatsApp : yassine.k92');
+
+-- Au-dela de 200 occurrences d'un motif : la suite est masquee quand meme (jamais une fuite)
+DO $t$
+DECLARE v_t text := repeat('contact 0612345678. ', 250) || 'fin sans numero'; v jsonb;
+BEGIN
+  v := private.af_detecter(v_t);
+  PERFORM pg_temp.vrai(jsonb_array_length(v) >= 200 AND (v -> (jsonb_array_length(v) - 1) ->> 'debut')::int
+      + (v -> (jsonb_array_length(v) - 1) ->> 'longueur')::int - 1 = length(v_t),
+    'plus de 200 occurrences : la suite du texte est masquee d''un bloc');
+  PERFORM pg_temp.vrai(private.af_masquer(v_t, v) NOT LIKE '%0612345678%', 'plus de 200 occurrences : aucun numero ne reste');
+END $t$;
+
 DO $t$
 DECLARE v jsonb; v_t text := 'Salam 06 12 34 56 78, à 18h30 le 28/11/2026, sourate 2:255.';
 BEGIN
@@ -184,14 +246,20 @@ BEGIN
   PERFORM set_config('test.f1', v_fil ->> 'id', true);
   v := public.com_envoyer_message((v_fil ->> 'id')::uuid, 'Voici mon numéro : 06 12 34 56 78, appelez-moi. @famille_92',
                                   'af000000-0000-4000-8000-000000000001');
-  PERFORM pg_temp.vrai(NOT (v ? 'masque'), 'la famille n''est jamais filtree : son message part tel quel, sans champ masque');
+  PERFORM pg_temp.vrai((v ->> 'masque')::boolean, 'sens famille vers enseignant : le message du tuteur est filtre aussi (masque = true)');
 END $t$;
 RESET ROLE;
 DO $t$
 BEGIN
-  PERFORM pg_temp.vrai((SELECT texte FROM public.com_messages WHERE fil_id = current_setting('test.f1')::uuid) LIKE '%06 12 34 56 78%'
-    AND (SELECT count(*) FROM private.af_signalements) = 0,
-    'message de la famille enregistre intact, aucun signalement');
+  PERFORM pg_temp.vrai((SELECT texte FROM public.com_messages WHERE fil_id = current_setting('test.f1')::uuid)
+      = 'Voici mon numéro : ⟦contact masqué⟧, appelez-moi. ⟦contact masqué⟧'
+    AND (SELECT count(*) FROM private.af_signalements) = 1
+    AND (SELECT o.texte_original FROM private.com_messages_originaux o JOIN public.com_messages m ON m.id = o.message_id
+          WHERE m.fil_id = current_setting('test.f1')::uuid) LIKE '%06 12 34 56 78%',
+    'message de la famille masque dans le fil, original archive, un signalement');
+  PERFORM pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE evenement = 'contact_masque'
+      AND destinataire = 'af000000-0000-4000-8000-0000000000d1' AND destination = '/tuteur') = 1,
+    'le tuteur est prevenu une fois, vers /tuteur');
 END $t$;
 
 SELECT pg_temp.qui('af000000-0000-4000-8000-0000000000b1','teacher');
@@ -226,14 +294,22 @@ BEGIN
   PERFORM pg_temp.vrai((SELECT o.texte_original FROM private.com_messages_originaux o JOIN public.com_messages m ON m.id = o.message_id
       WHERE m.cle_idempotence = 'af000000-0000-4000-8000-000000000003')
     = 'Appelez-moi au 06 12 34 56 78 ou écrivez à ali@gmail.com, merci', 'l''original est dans l''archive privee');
-  PERFORM pg_temp.vrai((SELECT count(*) FROM private.af_signalements) = 2, 'un signalement par message masque (le rejeu n''en ajoute pas)');
+  PERFORM pg_temp.vrai((SELECT count(*) FROM private.af_signalements) = 3, 'un signalement par message masque (le rejeu n''en ajoute pas)');
+  -- relu apres coup : 5000 signes de numeros ne sont jamais tronques (signe court)
+  v_texte := private.af_filtrer('af000000-0000-4000-8000-0000000000b1', 'teacher', v_fil,
+               repeat('a 06123456 ', 190) || repeat('b', 2900)) ->> 'texte';
+  PERFORM pg_temp.vrai(length(v_texte) <= 5000 AND v_texte NOT LIKE '%0612%' AND v_texte LIKE 'a ⟦…⟧ a ⟦…⟧%'
+      AND v_texte NOT LIKE '%contact masqué%' AND v_texte LIKE '%' || repeat('b', 2900),
+    'un texte qui depasserait 5000 signes une fois masque prend le signe court, sans troncature');
+  v_texte := private.af_filtrer('af000000-0000-4000-8000-0000000000b1', 'teacher', v_fil, repeat('a', 4980) || ' 0612345678') ->> 'texte';
+  PERFORM pg_temp.vrai(length(v_texte) = 4980 + 1 + 16 AND v_texte LIKE '%⟦contact masqué⟧', 'texte long qui tient encore : signe long, rien de tronque');
   PERFORM pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE evenement = 'contact_masque'
       AND destinataire = 'af000000-0000-4000-8000-0000000000b1') = 1,
     'l''expediteur est prevenu une seule fois malgre deux messages masques');
-  PERFORM pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE evenement = 'fuite_signalee') = 2
-    AND (SELECT count(DISTINCT params ->> 'source_id') FROM public.notifications WHERE evenement = 'fuite_signalee') = 1,
-    'les responsables (2 admins) sont prevenus une seule fois pour deux messages du meme fil en 24 h');
-  PERFORM pg_temp.vrai((SELECT count(*) FROM private.ge_journal WHERE geste = 'af_masquer' AND code = 'contact_masque') = 2,
+  PERFORM pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE evenement = 'fuite_signalee') = 4
+    AND (SELECT count(DISTINCT params ->> 'source_id') FROM public.notifications WHERE evenement = 'fuite_signalee') = 2,
+    'les responsables (2 admins) sont prevenus une seule fois par expediteur (tuteur, enseignante) et par fil en 24 h');
+  PERFORM pg_temp.vrai((SELECT count(*) FROM private.ge_journal WHERE geste = 'af_masquer' AND code = 'contact_masque') = 3,
     'chaque masquage est journalise');
 END $t$;
 
@@ -244,6 +320,7 @@ DO $t$
 DECLARE v jsonb; v_f jsonb;
 BEGIN
   v_f := public.com_fil_pour_objet('dossier','af000000-0000-4000-8000-0000000000d1');
+  PERFORM set_config('test.fd', v_f ->> 'id', true);
   v := public.com_envoyer_message((v_f ->> 'id')::uuid, 'Appelez le 06 12 34 56 78 ou ali@gmail.com', 'af000000-0000-4000-8000-000000000005');
   PERFORM pg_temp.vrai(NOT (v ? 'masque'), 'le super administrateur : pas de champ masque (porte humaine)');
 END $t$;
@@ -262,6 +339,18 @@ BEGIN
     'un associe qui ecrit a une famille est filtre');
   PERFORM pg_temp.vrai(private.af_filtre_requis('af000000-0000-4000-8000-0000000000b1','teacher', current_setting('test.f1')::uuid),
     'un enseignant qui ecrit a une famille est filtre');
+  PERFORM pg_temp.vrai(private.af_filtre_requis('af000000-0000-4000-8000-0000000000d1','guardian', current_setting('test.f1')::uuid),
+    'un tuteur qui ecrit a l''enseignant est filtre');
+  PERFORM pg_temp.vrai(private.af_filtre_requis('af000000-0000-4000-8000-0000000000e1','student', current_setting('test.f1')::uuid),
+    'un eleve qui ecrit a l''enseignant est filtre');
+  PERFORM pg_temp.vrai(NOT private.af_filtre_requis('af000000-0000-4000-8000-0000000000d1','guardian', current_setting('test.fd')::uuid),
+    'un tuteur qui ecrit a la direction (fil dossier) n''est pas filtre');
+  PERFORM pg_temp.vrai(NOT private.af_filtre_requis('af000000-0000-4000-8000-0000000000d1','admin', current_setting('test.f1')::uuid),
+    'le role admin n''est jamais filtre, quel que soit le fil');
+  v := private.com_envoyer_message_interne('af000000-0000-4000-8000-0000000000d1','guardian', 'af000000-0000-4000-8000-0000000000f1',
+        current_setting('test.fd')::uuid, 'Mon numéro : 07 11 22 33 44', 'af000000-0000-4000-8000-00000000000a', false);
+  PERFORM pg_temp.vrai(NOT (v ? 'masque') AND (SELECT texte FROM public.com_messages WHERE cle_idempotence = 'af000000-0000-4000-8000-00000000000a')
+    = 'Mon numéro : 07 11 22 33 44', 'la famille ecrit son numero a la direction : message intact');
   v := private.com_envoyer_message_interne('af000000-0000-4000-8000-0000000000a2','associe', NULL, current_setting('test.f1')::uuid,
         'Mon numéro : 07 11 22 33 44', 'af000000-0000-4000-8000-000000000006', false);
   PERFORM pg_temp.vrai((v ->> 'masque')::boolean AND (SELECT texte FROM public.com_messages WHERE cle_idempotence = 'af000000-0000-4000-8000-000000000006')
@@ -310,13 +399,15 @@ DO $t$
 DECLARE v jsonb;
 BEGIN
   v := public.lister_signalements_contact();
-  PERFORM pg_temp.vrai((v ->> 'total')::int = 3 AND jsonb_array_length(v -> 'lignes') = 3
+  PERFORM pg_temp.vrai((v ->> 'total')::int = 4 AND jsonb_array_length(v -> 'lignes') = 4
     AND NOT (v::text LIKE '%06 12%') AND NOT (v::text LIKE '%gmail%'),
-    'associe avec capacite : 3 signalements ouverts (2 enseignante, 1 associe), aucun texte dans la liste');
+    'associe avec capacite : 4 signalements ouverts (1 tuteur, 2 enseignante, 1 associe), aucun texte dans la liste');
   v := public.lister_signalements_contact('ouverts', NULL, 1);
   PERFORM pg_temp.vrai(jsonb_array_length(v -> 'lignes') = 1 AND v ->> 'suivant' IS NOT NULL, 'pagination : une ligne et un curseur');
   v := public.lister_signalements_contact('ouverts', v ->> 'suivant', 1);
   PERFORM pg_temp.vrai(jsonb_array_length(v -> 'lignes') = 1 AND v ->> 'suivant' IS NOT NULL, 'pagination : seconde page');
+  v := public.lister_signalements_contact('ouverts', v ->> 'suivant', 1);
+  PERFORM pg_temp.vrai(jsonb_array_length(v -> 'lignes') = 1 AND v ->> 'suivant' IS NOT NULL, 'pagination : troisieme page');
   v := public.lister_signalements_contact('ouverts', v ->> 'suivant', 1);
   PERFORM pg_temp.vrai(jsonb_array_length(v -> 'lignes') = 1 AND v ->> 'suivant' IS NULL, 'pagination : derniere page, fin');
   PERFORM pg_temp.refus($$SELECT public.lister_signalements_contact('nimporte')$$, '22023', 'vue inconnue refusee');
@@ -356,7 +447,7 @@ BEGIN
     AND v -> 'donnees' ->> 'suivant' IS NOT NULL, 'lecture d''un fil sur litige, paginee');
   v := public.lire_fil_litige(v_fil, 'Litige : coordonnées échangées', NULL, 100);
   PERFORM pg_temp.vrai((SELECT count(*) FROM jsonb_array_elements(v -> 'donnees' -> 'lignes') e
-       WHERE (e ->> 'masque')::boolean) = 3,
+       WHERE (e ->> 'masque')::boolean) = 4,
     'le fil rend l''original des messages masques');
   EXECUTE 'RESET ROLE';
   SELECT count(*) INTO v_n FROM private.ge_journal WHERE geste = 'lire_fil_litige' AND issue = 'fait';
@@ -389,7 +480,7 @@ BEGIN
   PERFORM pg_temp.refus($$SELECT public.traiter_signalement_contact(current_setting('test.sig')::uuid, 'sans_suite', NULL, NULL)$$, '22023',
     'traiter : cle nulle refusee');
   v := public.lister_signalements_contact('ouverts');
-  PERFORM pg_temp.vrai((v ->> 'total')::int = 2, 'apres traitement : deux signalements restent ouverts');
+  PERFORM pg_temp.vrai((v ->> 'total')::int = 3, 'apres traitement : trois signalements restent ouverts');
   v := public.lister_signalements_contact('traites');
   PERFORM pg_temp.vrai((v ->> 'total')::int = 1 AND v -> 'lignes' -> 0 ->> 'decision' = 'rappel_fait', 'vue traites');
 END $t$;
