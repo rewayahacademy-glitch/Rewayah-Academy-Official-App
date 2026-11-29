@@ -1,0 +1,172 @@
+{
+  "serie": "Hier",
+  "titre": "D'où vient le mot « algorithme » ?",
+  "numero": "Épisode 1",
+  "langue_voix": "fr",
+  "repliques": [
+    {
+      "id": "01",
+      "texte": "Petite question…",
+      "en": "Quick question…"
+    },
+    {
+      "id": "02",
+      "texte": "Vous savez d'où vient le mot « algorithme » ?",
+      "en": "Do you know where the word \"algorithm\" comes from?"
+    },
+    {
+      "id": "03",
+      "texte": "D'un savant musulman qui travaillait à Bagdad, au neuvième siècle : al-Khwârizmî.",
+      "en": "From a Muslim scholar who worked in Baghdad, in the ninth century: al-Khwarizmi."
+    },
+    {
+      "id": "04",
+      "texte": "Trois siècles plus tard, l'Europe traduit ses livres. Son nom latinisé, Algoritmi, devient… un mot du monde entier.",
+      "en": "Three centuries later, Europe translates his books. His Latinized name, Algoritmi, becomes… a word the whole world uses."
+    },
+    {
+      "id": "05",
+      "texte": "Chaque fois que votre téléphone calcule… il dit un peu son nom.",
+      "en": "Every time your phone calculates… it says a little of his name."
+    }
+  ],
+  "plans": [
+    {
+      "decor": "duo",
+      "repliques": [
+        "01",
+        "02"
+      ],
+      "praxis": {
+        "entree": true
+      },
+      "directeur": {
+        "de": 0,
+        "a": 5.6
+      },
+      "titre": {
+        "fin": "D'où vient le mot",
+        "fort": "« algorithme » ?",
+        "quand": "02+0.3"
+      }
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "03"
+      ],
+      "visuel": {
+        "type": "ville",
+        "etiquette": "Bagdad",
+        "sous_etiquette": "IXᵉ siècle",
+        "nom": "al-Khwârizmî",
+        "nom_ar": "الخوارزمي",
+        "quand_etiquette": "03+0.4",
+        "quand_sous": "03+3.6",
+        "quand_nom": "03+5.0"
+      }
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "04"
+      ],
+      "visuel": {
+        "type": "chaine_mots",
+        "etapes": [
+          {
+            "mot": "الخوارزمي",
+            "ar": true,
+            "note": "al-Khwârizmî · Bagdad, IXᵉ siècle",
+            "quand": "04+0.1"
+          },
+          {
+            "mot": "Algoritmi",
+            "note": "son nom en latin · XIIᵉ siècle",
+            "quand": "04+4.2"
+          },
+          {
+            "mot": "algorithme",
+            "note": "aujourd'hui, dans toutes les langues",
+            "quand": "04+7.6",
+            "fort": true
+          }
+        ]
+      },
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Source",
+          "texte": "Son traité de calcul, traduit en latin au *XIIᵉ siècle*.",
+          "quand": "04+2.2"
+        }
+      ]
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "05"
+      ],
+      "coupe_a": "05+3.2",
+      "titre": {
+        "fin": "Dans votre poche,",
+        "fort": "chaque jour",
+        "petit": true,
+        "largeur": 470,
+        "quand": "05+0.2"
+      },
+      "visuel": {
+        "type": "telephone",
+        "lignes": [
+          "27 + 15 = 42",
+          "9 × 8 = 72",
+          "144 ÷ 12 = 12",
+          "365 − 30 = 335",
+          "7 × 7 = 49",
+          "1 024 ÷ 2 = 512"
+        ],
+        "mot": "algorithme",
+        "sous_mot": "al-Khwârizmî",
+        "quand_mot": "05+2.3"
+      }
+    },
+    {
+      "decor": "duo",
+      "duree_min": 2.6,
+      "directeur": {
+        "de": 5.6,
+        "a": 8.2
+      },
+      "praxis": {
+        "expressions": [
+          {
+            "quand": "05+5.0",
+            "expression": "regard_droite"
+          }
+        ]
+      },
+      "titre": {
+        "fin": "Il dit un peu",
+        "fort": "son nom.",
+        "quand": "05+3.5"
+      }
+    },
+    {
+      "decor": "fin",
+      "duree_min": 2.4,
+      "praxis": {
+        "x": 540,
+        "largeur": 300,
+        "expressions": [
+          {
+            "quand": 0.2,
+            "expression": "joie"
+          }
+        ]
+      },
+      "fin_video": {
+        "appel": "Ce que nous devons à ceux d'hier."
+      }
+    }
+  ]
+}
