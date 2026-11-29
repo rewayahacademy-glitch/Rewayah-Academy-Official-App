@@ -12,16 +12,20 @@
 - Cles `ge.codes.*` (snake_case, `phraseDuCode` du socle), `ge.comptes.*`, `ge.eleves.{phases,signaux,dossier}.*`.
 - Captures R3 : `docs/current/captures/E2E/ge-dossier-eleve/`.
 
+- (30/11) Notes internes (C3) : bloc « Notes internes » (PR #743 : `ajouter_note_eleve`, `lister_notes_eleve`,
+  `retirer_note_eleve`), visible avec `eleves.voir` et `eleves.noter`, consigne fixe « Jamais d'information medicale »,
+  `non_auteur` traduit. Non prouve en production (PR #743 non installee).
+- (30/11) E-mail : `contacter_famille(p_foyer, ...)` (PR #741, capacite `messages.ecrire_familles`) ; `contacter_admission`
+  n'est plus appele depuis le dossier.
+- (30/11) Apercu des comptes aligne sur la migration COMPTES : reponse `{possible, blocage: {code, params}, effets}` ;
+  pour K4 a le premier parametre de l'apercu est le foyer (`ge_comptes_verif_ajout(p_foyer, ...)`) ; nom facultatif ;
+  annee de naissance obligatoire pour K5 vers adulte ; codes `seance_en_cours`, `est_tuteur`, `titulaire_sans_adresse`,
+  `non_auteur` traduits. Textes : consigne 12 (typographie, ar_domaines, elision, erreur-sans-action) passes avec `-j 1`.
+
 ## Bloque ou non fait
-- **Notes internes (C3)** : aucune fonction serveur dans CONTRAT-V1 (seule la capacite `eleves.noter` existe). Rien
-  n'est affiche : pas de faux champ. A decider : ajouter `ecrire_note_eleve` / `lire_notes_eleve` au contrat.
 - **Signalements de la famille et de l'eleve adulte (C7)** : aucune source serveur. Seuls ceux des enseignants
   (`signalements_ouverts_direction`, filtre par matricule cote client) sont lus ; la page le dit.
 - **K2 inverse (`retablir_profil_eleve`)** : un profil retire n'a plus de dossier ; aucun point d'entree.
-- **Parametres de `apercu_correction`** : le contrat ne fixe ni les cles de `p_parametres` ni la forme de la reponse ;
-  l'ecran envoie les noms du contrat sans `p_` et ne lit que `classesQuittees`, `facturesAnnulees`, `filsFermes`,
-  `factureMoisCourant` et `blocages`. `p_profil` vaut le profil de l'eleve ouvert, meme pour K4 a (le foyer est dans
-  `p_parametres.foyer`). A confirmer par V1-S-COMPTES.
 - **Lien « Ouvrir la famille »** : va vers la page « Personnes » actuelle ; la route `/admin/familles/:foyerId` est
   posee par la PR des pages Elèves et Familles, le lien sera re-pointe par V1-MENAGE.
 - Fusion avec la branche `...-e-eleves-familles` (pages) NON faite : ses `libelles_eleves.dart` ne compilent pas contre
