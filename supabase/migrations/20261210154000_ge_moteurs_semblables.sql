@@ -128,7 +128,7 @@ $f$;
 -- Le groupage (§5.4 temps 1) : chaque personne sans classe et son groupe (cle exacte, ou groupe « a preciser »).
 CREATE FUNCTION private.moteur_groupage()
 RETURNS TABLE (groupe_cle text, a_preciser boolean, cle text, manques text, sujet private.moteur_sujet_t)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 BEGIN
   RETURN QUERY
@@ -145,7 +145,7 @@ BEGIN
         private.moteur_cle_regroupement(s.type_public, s.genre, s.langue,
           CASE WHEN s.voeu_mode = 'demande' THEN s.voeu_m ELSE '{}'::integer[] END, s.niveau_declare),
         s.type_public || '|' || coalesce(CASE s.genre WHEN 'male' THEN 'hommes' WHEN 'female' THEN 'femmes' END, '?') || '|'
-          || coalesce(s.langue, '?') || '|?|' || coalesce(s.niveau_declare, '?')) AS cle) k;
+          || coalesce(s.langue, '?') || '|?|' || coalesce(s.niveau_declare, '?')) AS cle OFFSET 0) k;
 END;
 $f$;
 
@@ -161,7 +161,7 @@ $f$;
 -- L'univers d'une lecture de profils (§5.1) : sans_classe, tous, classe:<uuid> ou groupe:<md5>.
 CREATE FUNCTION private.moteur_univers(p_univers text)
 RETURNS SETOF private.moteur_sujet_t
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 BEGIN
   IF p_univers = 'sans_classe' THEN
@@ -189,7 +189,7 @@ CREATE FUNCTION public.profils_semblables(
   p_curseur text DEFAULT NULL,
   p_taille integer DEFAULT 50
 ) RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 DECLARE
   v_cfg jsonb := private.moteur_sim_cfg();
@@ -202,7 +202,7 @@ DECLARE
   v_mixte_opt boolean := coalesce((p_options ->> 'mixte')::boolean, false);
   v_masque boolean := coalesce(public.agent_identite_masquee(), false);
   v_seed private.moteur_sujet_t; v_b private.moteur_sujet_t; v_has_seed boolean;
-  v_bl jsonb; v_rv jsonb; v_s jsonb; v_arr jsonb[] := '{}';
+  v_bl jsonb; v_rv jsonb; v_s jsonb; v_arr jsonb[] := '{}'; v_na integer := 0;
   v_ids_e uuid[]; v_ids_a uuid[]; v_univ text; v_cle text;
   v_ord jsonb; v_page jsonb; v_cur jsonb; v_cur_rang integer := 0; v_bandes text[];
   v_compte jsonb; v_nconseille integer; v_cause text; v_lignes jsonb;
@@ -212,6 +212,12 @@ DECLARE
 BEGIN
   PERFORM private.moteur_garde('classes.voir');
   PERFORM private.moteur_garde('eleves.voir');
+  -- la capacite de l'action demandee (CONTRAT-V1 §2.2) : ecrire aux familles, placer, organiser une evaluation
+  IF p_action IS NOT NULL THEN
+    PERFORM private.moteur_garde(CASE p_action WHEN 'message' THEN 'messages.ecrire_familles'
+                                                WHEN 'placer' THEN 'classes.placer'
+                                                WHEN 'evaluer' THEN 'evaluation.organiser' END);
+  END IF;
   v_univ := coalesce(p_univers, 'sans_classe');
   IF p_taille IS NULL OR p_taille NOT BETWEEN 1 AND 100
      OR (p_action IS NOT NULL AND p_action NOT IN ('message', 'placer', 'evaluer'))
@@ -267,7 +273,8 @@ BEGIN
         v_rv := v_rv || to_jsonb('LANGUE_DIFFERENTE'::text);
       END IF;
     END IF;
-    v_arr := v_arr || pg_catalog.jsonb_build_object(
+    v_na := v_na + 1;
+    v_arr[v_na] := pg_catalog.jsonb_build_object(
       'sorte', v_b.sorte, 'id', v_b.id, 'score', v_sim -> 'score', 'completude', v_sim -> 'completude',
       '_bl', v_bl, '_rv', v_rv,
       '_eligible', pg_catalog.jsonb_array_length(v_bl) = 0 AND pg_catalog.jsonb_array_length(v_rv) = 0
@@ -402,4 +409,4 @@ END
 $postflight$;
 
 COMMENT ON FUNCTION public.profils_semblables(uuid, uuid, text, text, jsonb, text, integer) IS
-  'V1-S-MOTEURS: guard_type=CAPACITE:classes.voir+eleves.voir; moteur (c) MOTEURS.md §5.2-5.3 : les personnes qui ressemblent a une graine, pour agir en groupe ; lecture seule STABLE ; date=2026-11-29.';
+  'V1-S-MOTEURS: guard_type=CAPACITE:classes.voir+eleves.voir (+ messages.ecrire_familles, classes.placer ou evaluation.organiser selon l''action); moteur (c) MOTEURS.md §5.2-5.3 : les personnes qui ressemblent a une graine, pour agir en groupe ; lecture seule STABLE ; date=2026-11-29.';

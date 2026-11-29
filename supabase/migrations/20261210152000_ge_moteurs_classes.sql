@@ -63,7 +63,7 @@ CREATE FUNCTION public.classes_conseillees(
   p_curseur text DEFAULT NULL,
   p_taille integer DEFAULT 20
 ) RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 DECLARE
   v_neutre numeric := (private.moteur_reglage('moteur.note_neutre') #>> '{}')::numeric;
@@ -86,10 +86,10 @@ DECLARE
   v_s record; v_c record;
   v_mode_voeu text; v_voeu_m integer[]; v_voeu_cren jsonb;
   v_fr_teachers uuid[]; v_fr_n integer;
-  v_crit jsonb; v_bloc jsonb; v_resv jsonb; v_res jsonb; v_arr jsonb[] := '{}';
+  v_crit jsonb; v_bloc jsonb; v_resv jsonb; v_res jsonb; v_arr jsonb[] := '{}'; v_na integer := 0;
   v_r numeric[]; v_part numeric; v_comm jsonb; v_nuit jsonb;
   v_e integer; v_note numeric; v_code text; v_etat text; v_w numeric; v_places integer;
-  v_ord jsonb; v_page jsonb; v_cur jsonb; v_cur_rang integer := 0; v_bandes text[];
+  v_off integer[]; v_ord jsonb; v_page jsonb; v_cur jsonb; v_cur_rang integer := 0; v_bandes text[];
   v_compte jsonb; v_nconseille integer; v_total integer; v_cause text; v_suite jsonb;
   v_prereq jsonb; v_cle text; v_n integer; v_best jsonb;
   v_lignes jsonb;
@@ -112,6 +112,8 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'MoteurSujetIntrouvable' USING ERRCODE = 'P0002';
   END IF;
+
+  v_off := CASE WHEN v_s.fuseau IS NOT NULL THEN private.moteur_offsets(private.moteur_lundis(), v_s.fuseau) END;
 
   -- Le voeu : celui du dossier, ou « et si la famille voulait... » (simule).
   v_mode_voeu := v_s.voeu_mode; v_voeu_m := v_s.voeu_m; v_voeu_cren := v_s.voeu_creneaux;
@@ -177,7 +179,7 @@ BEGIN
     END IF;
     v_nuit := NULL;
     IF v_s.fuseau IS NOT NULL THEN
-      v_nuit := private.moteur_nuit(v_c.jours, v_c.heures, v_c.timezone_iana, v_s.fuseau,
+      v_nuit := private.moteur_nuit(v_c.jours, v_c.heures, v_c.m, v_off,
                                     CASE v_s.type_public WHEN 'enfant' THEN v_nuit_e ELSE v_nuit_a END);
       IF v_nuit IS NOT NULL THEN
         v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'HORAIRE_DE_NUIT', 'valeurs', v_nuit);
@@ -305,7 +307,8 @@ BEGIN
     END IF;
 
     v_res := private.moteur_noter(v_crit, v_neutre);
-    v_arr := v_arr || pg_catalog.jsonb_build_object(
+    v_na := v_na + 1;
+    v_arr[v_na] := pg_catalog.jsonb_build_object(
       'classe_id', v_c.id, 'libelle', v_c.libelle, 'numero', v_c.numero,
       'score', v_res -> 'score', 'completude', v_res -> 'completude',
       'classe', pg_catalog.jsonb_build_object(

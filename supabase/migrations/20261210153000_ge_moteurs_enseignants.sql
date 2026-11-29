@@ -50,25 +50,25 @@ BEGIN
 END;
 $f$;
 
--- Part ponderee (par saison) des creneaux dont l'heure locale de debut, dans p_dst, est dans la plage [debut, fin).
-CREATE FUNCTION private.moteur_part_plage(p_plage integer[], p_dst text, p_jours integer[], p_heures integer[], p_src text)
+-- Part ponderee (par saison) des creneaux (minutes de semaine UTC a plat) dont l'heure locale de debut, avec les
+-- decalages p_off du fuseau de l'enseignant, est dans la plage [debut, fin). Arithmetique entiere.
+CREATE FUNCTION private.moteur_part_plage(p_plage integer[], p_off integer[], p_m integer[])
 RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $f$
 DECLARE
-  v_l date[] := private.moteur_lundis();
   v_w numeric[] := private.moteur_poids_saisons();
-  n integer := coalesce(pg_catalog.cardinality(p_jours), 0);
-  i integer; r integer; v_m integer[]; v_dans numeric := 0; v_hors integer := NULL;
+  n integer := coalesce(pg_catalog.cardinality(p_m), 0) / 4;
+  i integer; r integer; v integer; v_dans numeric := 0; v_hors integer := NULL;
 BEGIN
-  IF n = 0 OR p_dst IS NULL THEN RETURN NULL; END IF;
-  FOR i IN 1 .. n LOOP
-    v_m := private.moteur_minutes_du_jour(v_l, p_jours[i], p_heures[i], p_src, p_dst);
+  IF n = 0 OR p_off IS NULL THEN RETURN NULL; END IF;
+  FOR i IN 0 .. n - 1 LOOP
     FOR r IN 1 .. 4 LOOP
-      IF private.moteur_dans_plage((v_m[r] / 60)::numeric, p_plage[1], p_plage[2]) THEN
+      v := (((p_m[i * 4 + r] + p_off[r]) % 1440) + 1440) % 1440;
+      IF private.moteur_dans_plage((v / 60)::numeric, p_plage[1], p_plage[2]) THEN
         v_dans := v_dans + v_w[r] / n;
       ELSIF v_hors IS NULL THEN
-        v_hors := v_m[r] / 60;
+        v_hors := v / 60;
       END IF;
     END LOOP;
   END LOOP;
@@ -86,7 +86,7 @@ CREATE FUNCTION public.enseignants_conseilles(
   p_curseur text DEFAULT NULL,
   p_taille integer DEFAULT 20
 ) RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 DECLARE
   v_neutre numeric := (private.moteur_reglage('moteur.note_neutre') #>> '{}')::numeric;
@@ -110,7 +110,7 @@ DECLARE
   -- precalculs
   v_occ jsonb; v_conf jsonb; v_seances_hors uuid[]; v_cont jsonb := '{}'::jsonb; v_fr_ens uuid[] := '{}'; v_fr_autres integer := 0;
   v_jour_n jsonb := '{}'::jsonb; v_continuite_applicable boolean := false;
-  v_t record; v_crit jsonb; v_bloc jsonb; v_res jsonb; v_arr jsonb[] := '{}'; v_lignes jsonb;
+  v_t record; v_crit jsonb; v_bloc jsonb; v_res jsonb; v_arr jsonb[] := '{}'; v_na integer := 0; v_lignes jsonb;
   v_note numeric; v_n integer; v_min integer; v_cap_min integer; v_cap integer; v_couv integer; v_nsl integer;
   v_dispo_m integer[]; v_part jsonb; v_publics jsonb; v_cand uuid; v_rang smallint; v_c_n integer; v_c_min integer;
   v_info jsonb; v_pos integer;
@@ -266,18 +266,21 @@ BEGIN
   END IF;
 
   FOR v_t IN
+    WITH mm AS MATERIALIZED (
+      SELECT t.j, t.h, t.f, private.moteur_minutes_ref(v_lundis, t.j, t.h, t.f) AS mn FROM (
+        SELECT DISTINCT w.weekday::integer AS j, w.hour_local::integer AS h, w.timezone_iana AS f
+          FROM public.weekly_availability w JOIN public.profiles p0 ON p0.id = w.profile_id AND p0.role = 'teacher') t)
     SELECT p.id, p.first_name, p.last_name, p.immutable_id, p.gender::text AS genre,
            (p.access_until IS NOT NULL AND p.access_until <= pg_catalog.now()) AS expire,
            tp.profile_id AS tp_id, tp.deleted_at AS tp_deleted, tp.kyc_status, coalesce(tp.languages, '{}'::text[]) AS langues,
            tp.weekly_hours_cap, tp.timezone_iana AS fuseau, tp.titre, coalesce(tp.created_at, p.created_at) AS cree_le,
-           av.j, av.h, av.f
+           (SELECT coalesce(pg_catalog.array_agg(z.v ORDER BY z.j, z.h, z.o), '{}'::integer[]) FROM (
+              SELECT w.weekday AS j, w.hour_local AS h, x.o, x.v FROM public.weekly_availability w
+                JOIN mm ON mm.j = w.weekday AND mm.h = w.hour_local AND mm.f = w.timezone_iana
+                CROSS JOIN LATERAL pg_catalog.unnest(mm.mn) WITH ORDINALITY x(v, o)
+               WHERE w.profile_id = p.id) z) AS dispo_m
       FROM public.profiles p
       LEFT JOIN public.teacher_profiles tp ON tp.profile_id = p.id
-      LEFT JOIN LATERAL (
-        SELECT pg_catalog.array_agg(w.weekday::integer ORDER BY w.weekday, w.hour_local) AS j,
-               pg_catalog.array_agg(w.hour_local::integer ORDER BY w.weekday, w.hour_local) AS h,
-               pg_catalog.array_agg(w.timezone_iana ORDER BY w.weekday, w.hour_local) AS f
-          FROM public.weekly_availability w WHERE w.profile_id = p.id) av ON true
      WHERE p.role = 'teacher' AND p.deleted_at IS NULL AND p.account_status <> 'disabled'
        AND p.id IS DISTINCT FROM v_titulaire
      ORDER BY p.id
@@ -285,7 +288,7 @@ BEGIN
     v_crit := '[]'::jsonb; v_bloc := '[]'::jsonb;
     v_info := coalesce(v_occ -> v_t.id::text, '{"classes":0,"minutes":0}'::jsonb);
     v_c_n := (v_info ->> 'classes')::integer; v_c_min := (v_info ->> 'minutes')::integer;
-    v_dispo_m := CASE WHEN coalesce(pg_catalog.cardinality(v_t.j), 0) > 0 THEN private.moteur_plat(v_lundis, v_t.j, v_t.h, v_t.f) ELSE '{}'::integer[] END;
+    v_dispo_m := v_t.dispo_m;
 
     -- E1 a E3 (aussi en remplacement)
     IF v_t.expire THEN v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'ACCES_EXPIRE', 'valeurs', '{}'::jsonb); END IF;
@@ -375,7 +378,7 @@ BEGIN
       END IF;
       -- critere confort_horaire
       v_part := CASE WHEN v_t.fuseau IS NULL OR private.moteur_fuseau_valide(v_t.fuseau) IS NULL THEN NULL
-                     ELSE private.moteur_part_plage(v_confort, v_t.fuseau, v_jours, v_heures, v_fuseau) END;
+                     ELSE private.moteur_part_plage(v_confort, private.moteur_offsets(v_lundis, v_t.fuseau), v_m) END;
       IF v_part IS NULL THEN
         v_crit := v_crit || pg_catalog.jsonb_build_object('critere', 'confort_horaire', 'etat', 'inconnu', 'poids', (v_poids ->> 'confort_horaire')::numeric, 'code', 'HORAIRE_CONFORT_INCONNU');
       ELSE
@@ -404,7 +407,8 @@ BEGIN
     END IF;
 
     v_res := private.moteur_noter(v_crit, v_neutre);
-    v_arr := v_arr || pg_catalog.jsonb_build_object(
+    v_na := v_na + 1;
+    v_arr[v_na] := pg_catalog.jsonb_build_object(
       'enseignant_id', v_t.id, 'matricule', v_t.immutable_id,
       'prenom', CASE WHEN v_masque THEN NULL ELSE v_t.first_name END, 'nom', CASE WHEN v_masque THEN NULL ELSE v_t.last_name END,
       'titre_public', v_t.titre, 'fuseau', v_t.fuseau,
@@ -488,7 +492,7 @@ DECLARE
   v_role text;
 BEGIN
   FOREACH v_f IN ARRAY ARRAY['private.moteur_couverts(integer[],integer[],integer[])',
-                             'private.moteur_part_plage(integer[],text,integer[],integer[],text)']::regprocedure[] LOOP
+                             'private.moteur_part_plage(integer[],integer[],integer[])']::regprocedure[] LOOP
     EXECUTE pg_catalog.format('ALTER FUNCTION %s OWNER TO postgres', v_f);
     EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_f);
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'agent_ro') THEN

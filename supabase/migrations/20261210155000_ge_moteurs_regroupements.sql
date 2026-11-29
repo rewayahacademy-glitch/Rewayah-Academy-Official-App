@@ -24,7 +24,7 @@ CREATE FUNCTION public.regroupements_conseilles(
   p_curseur text DEFAULT NULL,
   p_taille integer DEFAULT 20
 ) RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 DECLARE
   v_cfg jsonb := private.moteur_sim_cfg();
@@ -40,6 +40,7 @@ DECLARE
   v_min integer := public.app_config_int('groupe.minimum_lancement', 3);
   v_masque boolean := coalesce(public.agent_identite_masquee(), false);
   v_all private.moteur_sujet_t[]; v_gk text[]; v_ck text[]; v_ap boolean[]; v_mq text[];
+  v_id uuid[]; v_sorte text[]; v_en boolean[]; v_foy uuid[]; v_coh integer[]; v_ph boolean[];
   n integer; i integer; j integer; k integer; vx integer; vy integer;
   -- groupes (paralleles)
   g_key text[] := '{}'; g_cle text[] := '{}'; g_ap boolean[] := '{}'; g_a integer[] := '{}'; g_b integer[] := '{}';
@@ -69,8 +70,14 @@ BEGIN
          pg_catalog.array_agg(g.groupe_cle ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
          pg_catalog.array_agg(g.cle ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
          pg_catalog.array_agg(g.a_preciser ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
-         pg_catalog.array_agg(g.manques ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id)
-    INTO v_all, v_gk, v_ck, v_ap, v_mq
+         pg_catalog.array_agg(g.manques ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
+         pg_catalog.array_agg((g.sujet).id ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
+         pg_catalog.array_agg((g.sujet).sorte ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
+         pg_catalog.array_agg((g.sujet).type_public = 'enfant' ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
+         pg_catalog.array_agg((g.sujet).foyer ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
+         pg_catalog.array_agg((g.sujet).cohorte_ordre ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id),
+         pg_catalog.array_agg((g.sujet).photo ORDER BY g.groupe_cle, (g.sujet).cohorte_ordre NULLS LAST, (g.sujet).demande_le, (g.sujet).id)
+    INTO v_all, v_gk, v_ck, v_ap, v_mq, v_id, v_sorte, v_en, v_foy, v_coh, v_ph
     FROM private.moteur_groupage() g;
   n := coalesce(pg_catalog.cardinality(v_all), 0);
 
@@ -93,7 +100,7 @@ BEGIN
     g_cote := g_cote || coalesce((pg_catalog.string_to_array(v_ck[i], '|'))[2], '?');
     g_mq := g_mq || (SELECT coalesce(pg_catalog.string_agg(DISTINCT m, ',' ORDER BY m), '')
                        FROM pg_catalog.unnest(v_mq[i:j]) mm, LATERAL pg_catalog.unnest(pg_catalog.string_to_array(mm, ',')) m WHERE m <> '');
-    g_oldest := g_oldest || (SELECT pg_catalog.min((s).demande_le) FROM pg_catalog.unnest(v_all[i:j]) s);
+    g_oldest := g_oldest || (SELECT pg_catalog.min(s.demande_le) FROM pg_catalog.unnest(v_all[i:j]) s);
     i := j + 1;
   END LOOP;
 
@@ -121,11 +128,10 @@ BEGIN
         cur := ARRAY[vx];
       ELSE
         v_full := pg_catalog.cardinality(cur) >= v_cap;
-        v_fr := (v_all[vx]).type_public = 'enfant' AND (v_all[vx]).foyer IS NOT NULL
-                AND EXISTS (SELECT 1 FROM pg_catalog.unnest(cur) c WHERE (v_all[c]).type_public = 'enfant' AND (v_all[c]).foyer = (v_all[vx]).foyer);
-        v_age := (v_all[vx]).type_public = 'enfant' AND v_bloq > 0 AND (v_all[vx]).cohorte_ordre IS NOT NULL
-                 AND (v_all[cur[1]]).cohorte_ordre IS NOT NULL
-                 AND pg_catalog.abs((v_all[vx]).cohorte_ordre - (v_all[cur[1]]).cohorte_ordre) >= v_bloq;
+        v_fr := v_en[vx] AND v_foy[vx] IS NOT NULL
+                AND EXISTS (SELECT 1 FROM pg_catalog.unnest(cur) c WHERE v_en[c] AND v_foy[c] = v_foy[vx]);
+        v_age := v_en[vx] AND v_bloq > 0 AND v_coh[vx] IS NOT NULL AND v_coh[cur[1]] IS NOT NULL
+                 AND pg_catalog.abs(v_coh[vx] - v_coh[cur[1]]) >= v_bloq;
         IF v_full OR v_age THEN
           pk := pk || pg_catalog.jsonb_build_object('membres', to_jsonb(cur));
           cur := '{}';
@@ -200,11 +206,11 @@ BEGIN
         v_c := v_all[(rec.x ->> 'i')::integer];
         -- fratrie et ecart de tranche avec le paquet et avec les complements deja choisis
         CONTINUE WHEN v_c.type_public = 'enfant' AND v_c.foyer IS NOT NULL AND (
-          EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements_text(v_membres) m(x) WHERE (v_all[m.x::integer]).type_public = 'enfant' AND (v_all[m.x::integer]).foyer = v_c.foyer)
-          OR EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(v_comp) m(x) WHERE (v_all[(m.x ->> 'i')::integer]).type_public = 'enfant' AND (v_all[(m.x ->> 'i')::integer]).foyer = v_c.foyer));
+          EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements_text(v_membres) m(x) WHERE v_en[m.x::integer] AND v_foy[m.x::integer] = v_c.foyer)
+          OR EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(v_comp) m(x) WHERE v_en[(m.x ->> 'i')::integer] AND v_foy[(m.x ->> 'i')::integer] = v_c.foyer));
         CONTINUE WHEN v_c.type_public = 'enfant' AND v_bloq > 0 AND v_c.cohorte_ordre IS NOT NULL
-                      AND (v_all[(v_membres ->> 0)::integer]).cohorte_ordre IS NOT NULL
-                      AND pg_catalog.abs(v_c.cohorte_ordre - (v_all[(v_membres ->> 0)::integer]).cohorte_ordre) >= v_bloq;
+                      AND v_coh[(v_membres ->> 0)::integer] IS NOT NULL
+                      AND pg_catalog.abs(v_c.cohorte_ordre - v_coh[(v_membres ->> 0)::integer]) >= v_bloq;
         v_s1 := CASE WHEN v_c.voeu_mode = 'demande' THEN private.moteur_s_plat(v_first.voeu_m, v_c.voeu_m, v_tol, v_ws) END;
         v_ecarts := (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('code', e.c)), '[]'::jsonb) FROM (VALUES
             (1, 'HORAIRE_DECALE', v_s1 IS NOT NULL AND pg_catalog.round(v_s1[1], 4) < 1),
@@ -269,17 +275,19 @@ BEGIN
       'classes_ouvertes_meme_cle', CASE WHEN g_ap[gi] THEN '[]'::jsonb ELSE coalesce(v_classes -> g_cle[gi], '[]'::jsonb) END,
       'propositions', (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
           'etat', p2 ->> 'etat', 'taille', (p2 ->> 'taille')::integer, 'manque', (p2 ->> 'manque')::integer,
-          'membres', (SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('sorte', (v_all[m.x::integer]).sorte, 'id', (v_all[m.x::integer]).id) ORDER BY m.o)
+          'membres', (SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('sorte', v_sorte[m.x::integer], 'id', v_id[m.x::integer]) ORDER BY m.o)
                         FROM pg_catalog.jsonb_array_elements_text(p2 -> 'membres') WITH ORDINALITY m(x, o)),
-          'prets', (SELECT pg_catalog.count(*) FROM pg_catalog.jsonb_array_elements_text(p2 -> 'membres') m(x)
-                     WHERE pg_catalog.jsonb_array_length(private.moteur_prerequis((v_all[m.x::integer]).sorte, (v_all[m.x::integer]).type_public,
-                       (v_all[m.x::integer]).photo, 'x', true, (v_all[m.x::integer]).foyer, NULL, false, 'placement')) = 0),
-          'prerequis', (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', (v_all[m.x::integer]).id, 'code', pr ->> 'code')), '[]'::jsonb)
-                          FROM pg_catalog.jsonb_array_elements_text(p2 -> 'membres') m(x),
-                               LATERAL pg_catalog.jsonb_array_elements(private.moteur_prerequis((v_all[m.x::integer]).sorte, (v_all[m.x::integer]).type_public,
-                                 (v_all[m.x::integer]).photo, 'x', true, (v_all[m.x::integer]).foyer, NULL, false, 'placement')) pr),
+          'prets', pz.prets, 'prerequis', pz.prerequis,
           'complements', (SELECT coalesce(pg_catalog.jsonb_agg(c.x - 'i'), '[]'::jsonb) FROM pg_catalog.jsonb_array_elements(p2 -> 'complements') c(x))
-        ) ORDER BY o), '[]'::jsonb) FROM pg_catalog.jsonb_array_elements(g_pk[gi]) WITH ORDINALITY u(p2, o)),
+        ) ORDER BY o), '[]'::jsonb) FROM pg_catalog.jsonb_array_elements(g_pk[gi]) WITH ORDINALITY u(p2, o)
+          CROSS JOIN LATERAL (
+            SELECT (pg_catalog.count(DISTINCT q.i) FILTER (WHERE pg_catalog.jsonb_array_length(q.pr) = 0))::integer AS prets,
+                   coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', v_id[q.i], 'code', e.x ->> 'code')) FILTER (WHERE e.x IS NOT NULL), '[]'::jsonb) AS prerequis
+              FROM (SELECT m.x::integer AS i,
+                           private.moteur_prerequis(v_sorte[m.x::integer], CASE WHEN v_en[m.x::integer] THEN 'enfant' ELSE 'adulte' END,
+                             v_ph[m.x::integer], 'x', true, v_foy[m.x::integer], NULL, false, 'placement') AS pr
+                      FROM pg_catalog.jsonb_array_elements_text(p2 -> 'membres') m(x)) q
+              LEFT JOIN LATERAL pg_catalog.jsonb_array_elements(q.pr) e(x) ON true) pz),
       'voisins', (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('groupe_cle', g_key[(z.x ->> 'gj')::integer],
                     'similarite', pg_catalog.round((z.x ->> 'sim')::numeric, 4), 'ecarts', z.x -> 'ecarts') ORDER BY z.o), '[]'::jsonb)
                     FROM pg_catalog.jsonb_array_elements(g_nb[gi]) WITH ORDINALITY z(x, o)),

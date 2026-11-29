@@ -61,14 +61,27 @@ $f$;
 -- Signature d'horaire (§1.1) : « r1:m,m/r2:m,m/r3:.../r4:... », stable toute l'annee.
 CREATE FUNCTION private.moteur_signature(p_m integer[])
 RETURNS text
-LANGUAGE sql IMMUTABLE SET search_path = ''
+LANGUAGE plpgsql IMMUTABLE SET search_path = ''
 AS $f$
-  SELECT pg_catalog.string_agg('r' || r || ':' || (
-           SELECT pg_catalog.string_agg(v::text, ',' ORDER BY v)
-             FROM pg_catalog.generate_series(0, pg_catalog.cardinality(p_m) / 4 - 1) i,
-                  LATERAL (SELECT p_m[i * 4 + r] AS v) x), '/' ORDER BY r)
-    FROM pg_catalog.generate_series(1, 4) r
-   WHERE pg_catalog.cardinality(p_m) >= 4;
+DECLARE
+  n integer := coalesce(pg_catalog.cardinality(p_m), 0) / 4;
+  r integer; i integer; j integer; v integer; t integer[]; res text := '';
+BEGIN
+  IF n = 0 THEN RETURN NULL; END IF;
+  FOR r IN 1 .. 4 LOOP
+    t := '{}';
+    FOR i IN 0 .. n - 1 LOOP
+      v := p_m[i * 4 + r];
+      t := t || v;
+      j := pg_catalog.cardinality(t);
+      WHILE j > 1 AND t[j - 1] > t[j] LOOP
+        v := t[j]; t[j] := t[j - 1]; t[j - 1] := v; j := j - 1;
+      END LOOP;
+    END LOOP;
+    res := res || CASE WHEN r > 1 THEN '/' ELSE '' END || 'r' || r || ':' || pg_catalog.array_to_string(t, ',');
+  END LOOP;
+  RETURN res;
+END;
 $f$;
 
 -- Une plage d'heures circulaire [debut, fin) : l'heure h y est-elle ?
@@ -81,22 +94,32 @@ AS $f$
               ELSE p_heure >= p_debut OR p_heure < p_fin END;
 $f$;
 
--- D8 : un creneau de la classe commence-t-il, chez le sujet, dans la plage de nuit ? Rend le premier cas, ou NULL.
-CREATE FUNCTION private.moteur_nuit(p_jours integer[], p_heures integer[], p_src text, p_dst text, p_plage integer[])
+-- Decalage UTC (en minutes) d'un fuseau a chaque semaine de reference (mercredi midi de la semaine).
+CREATE FUNCTION private.moteur_offsets(p_lundis date[], p_fuseau text)
+RETURNS integer[]
+LANGUAGE sql STABLE SET search_path = ''
+AS $f$
+  SELECT pg_catalog.array_agg((extract(epoch FROM (x.w - ((x.w AT TIME ZONE p_fuseau) AT TIME ZONE 'UTC'))) / 60)::integer ORDER BY l.o)
+    FROM pg_catalog.unnest(p_lundis) WITH ORDINALITY l(d, o)
+    CROSS JOIN LATERAL (SELECT (l.d + 2) + interval '12 hours' AS w) x;
+$f$;
+
+-- D8 : un creneau de la classe (minutes de semaine UTC a plat) commence-t-il, chez le sujet (decalages p_off), dans la
+-- plage de nuit ? Rend le premier cas, ou NULL. Arithmetique entiere seulement.
+CREATE FUNCTION private.moteur_nuit(p_jours integer[], p_heures integer[], p_m integer[], p_off integer[], p_plage integer[])
 RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql IMMUTABLE SET search_path = ''
 AS $f$
 DECLARE
-  v_l date[] := private.moteur_lundis();
-  i integer; r integer; v_m integer[];
+  i integer; r integer; v integer;
 BEGIN
-  IF p_dst IS NULL OR p_plage[1] = p_plage[2] THEN RETURN NULL; END IF;
+  IF p_off IS NULL OR p_plage[1] = p_plage[2] THEN RETURN NULL; END IF;
   FOR i IN 1 .. coalesce(pg_catalog.cardinality(p_jours), 0) LOOP
-    v_m := private.moteur_minutes_du_jour(v_l, p_jours[i], p_heures[i], p_src, p_dst);
     FOR r IN 1 .. 4 LOOP
-      IF private.moteur_dans_plage((v_m[r] / 60)::numeric, p_plage[1], p_plage[2]) THEN
+      v := (((p_m[(i - 1) * 4 + r] + p_off[r]) % 1440) + 1440) % 1440;
+      IF private.moteur_dans_plage((v / 60)::numeric, p_plage[1], p_plage[2]) THEN
         RETURN pg_catalog.jsonb_build_object('jour', p_jours[i], 'heure', p_heures[i],
-          'heure_locale', v_m[r] / 60, 'minute_locale', v_m[r] % 60, 'saison', r);
+          'heure_locale', v / 60, 'minute_locale', v % 60, 'saison', r);
       END IF;
     END LOOP;
   END LOOP;
@@ -180,14 +203,21 @@ REVOKE ALL ON TYPE private.moteur_sujet_t FROM PUBLIC;
 
 CREATE FUNCTION private.moteur_sujets(p_univers text, p_eleves uuid[] DEFAULT NULL, p_apprenants uuid[] DEFAULT NULL)
 RETURNS SETOF private.moteur_sujet_t
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 DECLARE
   v_l date[] := private.moteur_lundis();
   v_partis uuid[] := private.moteur_partis();
 BEGIN
   RETURN QUERY
-  WITH b AS (
+  WITH base AS (
+    SELECT p0.* FROM public.profiles p0 WHERE p_univers = 'ids' AND p0.id = ANY (coalesce(p_eleves, '{}'::uuid[]))
+    UNION ALL
+    SELECT p0.* FROM public.profiles p0 WHERE p_univers = 'tous'
+    UNION ALL
+    SELECT p0.* FROM public.profiles p0 WHERE p_univers = 'sans_classe'
+       AND NOT EXISTS (SELECT 1 FROM public.groupe_membres g0 WHERE g0.student_id = p0.id AND g0.left_at IS NULL)
+  ), b AS (
     SELECT p.id AS pid, p.household_id, p.first_name, p.last_name, p.immutable_id, p.gender::text AS gen,
            sp.student_type::text AS st, sp.cohorte AS coh, ca.ordre::integer AS coh_ordre,
            coalesce(sp.langue_cours, dh.langue_code) AS lang,
@@ -201,7 +231,7 @@ BEGIN
            (p.access_until IS NULL OR p.access_until > pg_catalog.now()) AS valide,
            ((sp.student_type = 'minor' AND sp.cohorte = 'adulte_18_plus')
             OR (sp.student_type = 'autonomous' AND sp.cohorte IS NOT NULL AND sp.cohorte <> 'adulte_18_plus')) AS inc
-      FROM public.profiles p
+      FROM base p
       JOIN public.student_profiles sp ON sp.profile_id = p.id AND sp.deleted_at IS NULL
       LEFT JOIN public.cohortes_age ca ON ca.code = sp.cohorte
       LEFT JOIN public.households h ON h.id = p.household_id
@@ -219,9 +249,31 @@ BEGIN
       LEFT JOIN public.groupe_membres gm ON gm.student_id = p.id AND gm.left_at IS NULL
      WHERE p.deleted_at IS NULL AND p.account_status <> 'disabled'
        AND NOT (p.id = ANY (v_partis))
-       AND ((p_univers = 'ids' AND p.id = ANY (coalesce(p_eleves, '{}'::uuid[])))
-            OR (p_univers = 'sans_classe' AND gm.groupe_id IS NULL)
-            OR p_univers = 'tous')
+  ), mm AS MATERIALIZED (
+    SELECT t.j, t.h, t.f, private.moteur_minutes_ref(v_l, t.j, t.h, t.f) AS m FROM (
+      SELECT DISTINCT u.j, u.h, b.dh_fuseau AS f FROM b,
+        ROWS FROM (pg_catalog.unnest(b.dh_jours), pg_catalog.unnest(b.dh_heures)) u(j, h) WHERE b.dh_id IS NOT NULL
+      UNION
+      SELECT DISTINCT u.j, u.h, u.f FROM b,
+        ROWS FROM (pg_catalog.unnest(b.da_j), pg_catalog.unnest(b.da_h), pg_catalog.unnest(b.da_f)) u(j, h, f)) t
+  ), cm AS MATERIALIZED (
+    SELECT c.j, c.h, c.f,
+           (SELECT coalesce(pg_catalog.array_agg(w.v ORDER BY u.j, u.h, w.o), '{}'::integer[])
+              FROM ROWS FROM (pg_catalog.unnest(c.j), pg_catalog.unnest(c.h)) u(j, h)
+              JOIN mm ON mm.j = u.j AND mm.h = u.h AND mm.f = c.f
+              CROSS JOIN LATERAL pg_catalog.unnest(mm.m) WITH ORDINALITY w(v, o)) AS m,
+           (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', x.j, 'heure', x.h) ORDER BY x.j, x.h), '[]'::jsonb)
+              FROM ROWS FROM (pg_catalog.unnest(c.j), pg_catalog.unnest(c.h)) x(j, h)) AS cren
+      FROM (SELECT DISTINCT b.dh_jours AS j, b.dh_heures AS h, b.dh_fuseau AS f FROM b WHERE b.dh_id IS NOT NULL) c
+  ), cd AS MATERIALIZED (
+    SELECT c.j, c.h, c.f,
+           (SELECT coalesce(pg_catalog.array_agg(w.v ORDER BY u.j, u.h, w.o), '{}'::integer[])
+              FROM ROWS FROM (pg_catalog.unnest(c.j), pg_catalog.unnest(c.h), pg_catalog.unnest(c.f)) u(j, h, f)
+              JOIN mm ON mm.j = u.j AND mm.h = u.h AND mm.f = u.f
+              CROSS JOIN LATERAL pg_catalog.unnest(mm.m) WITH ORDINALITY w(v, o)) AS m
+      FROM (SELECT DISTINCT b.da_j AS j, b.da_h AS h, b.da_f AS f FROM b WHERE b.da_j IS NOT NULL) c
+  ), fz AS MATERIALIZED (
+    SELECT t.f, private.moteur_fuseau_valide(t.f) AS v FROM (SELECT DISTINCT coalesce(b.dh_fuseau, b.h_fuseau) AS f FROM b) t
   ), eleves AS (
     SELECT 'eleve'::text AS sorte, b.pid AS id, b.household_id AS foyer, b.first_name AS prenom, b.last_name AS nom,
            b.immutable_id AS matricule,
@@ -229,24 +281,20 @@ BEGIN
            b.gen AS genre, b.coh AS cohorte, b.coh_ordre AS cohorte_ordre, b.lang AS langue,
            b.niv AS niveau_declare, private.moteur_niveau_n(b.niv) AS niveau_n,
            b.en AS etape_niveau, b.ev AS etape_version, b.er AS etape_rang,
-           private.moteur_fuseau_valide(coalesce(b.dh_fuseau, b.h_fuseau)) AS fuseau,
+           fz.v AS fuseau,
            CASE WHEN b.dh_id IS NOT NULL AND coalesce(pg_catalog.cardinality(b.dh_jours), 0) > 0 THEN 'demande'
                 WHEN coalesce(pg_catalog.cardinality(b.da_j), 0) > 0 THEN 'disponibilites'
                 ELSE 'inconnu' END AS voeu_mode,
-           CASE WHEN b.dh_id IS NOT NULL AND coalesce(pg_catalog.cardinality(b.dh_jours), 0) > 0 THEN
-                  private.moteur_plat(v_l,
-                    (SELECT pg_catalog.array_agg(x.j ORDER BY x.j, x.h) FROM ROWS FROM (pg_catalog.unnest(b.dh_jours), pg_catalog.unnest(b.dh_heures)) x(j, h)),
-                    (SELECT pg_catalog.array_agg(x.h ORDER BY x.j, x.h) FROM ROWS FROM (pg_catalog.unnest(b.dh_jours), pg_catalog.unnest(b.dh_heures)) x(j, h)),
-                    (SELECT pg_catalog.array_agg(b.dh_fuseau ORDER BY x.j, x.h) FROM ROWS FROM (pg_catalog.unnest(b.dh_jours), pg_catalog.unnest(b.dh_heures)) x(j, h)))
-                WHEN coalesce(pg_catalog.cardinality(b.da_j), 0) > 0 THEN private.moteur_plat(v_l, b.da_j, b.da_h, b.da_f)
+           CASE WHEN b.dh_id IS NOT NULL AND coalesce(pg_catalog.cardinality(b.dh_jours), 0) > 0 THEN cm.m
+                WHEN coalesce(pg_catalog.cardinality(b.da_j), 0) > 0 THEN cd.m
                 ELSE '{}'::integer[] END AS voeu_m,
-           CASE WHEN b.dh_id IS NOT NULL THEN
-                  (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', x.j, 'heure', x.h) ORDER BY x.j, x.h), '[]'::jsonb)
-                     FROM ROWS FROM (pg_catalog.unnest(b.dh_jours), pg_catalog.unnest(b.dh_heures)) x(j, h))
-                ELSE '[]'::jsonb END AS voeu_creneaux,
+           CASE WHEN b.dh_id IS NOT NULL THEN coalesce(cm.cren, '[]'::jsonb) ELSE '[]'::jsonb END AS voeu_creneaux,
            '{}'::text[] AS voeu_moments,
            b.photo, b.cl AS classe_actuelle, b.dem AS demande_le, b.valide AS compte_valide, b.inc AS incoherent
       FROM b
+      LEFT JOIN fz ON fz.f IS NOT DISTINCT FROM coalesce(b.dh_fuseau, b.h_fuseau)
+      LEFT JOIN cm ON b.dh_id IS NOT NULL AND cm.j = b.dh_jours AND cm.h = b.dh_heures AND cm.f = b.dh_fuseau
+      LEFT JOIN cd ON cd.j = b.da_j AND cd.h = b.da_h AND cd.f = b.da_f
   ), appr AS (
     SELECT 'apprenant'::text AS sorte, a.id, hp.household_id AS foyer, a.prenom, NULL::text AS nom, NULL::text AS matricule,
            CASE WHEN a.est_titulaire THEN 'adulte' ELSE 'enfant' END AS type_public,
@@ -302,12 +350,20 @@ RETURNS TABLE (
   effectif integer, cohortes_membres integer[], niveaux_membres integer[], foyers_enfants uuid[],
   jours integer[], heures integer[], durees integer[], m integer[],
   ens_prenom text, ens_nom text, ens_titre text)
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = off
 AS $f$
 DECLARE
   v_l date[] := private.moteur_lundis();
 BEGIN
   RETURN QUERY
+  WITH mm AS MATERIALIZED (
+    SELECT t.j, t.h, t.f, private.moteur_minutes_ref(v_l, t.j, t.h, t.f) AS mn FROM (
+      SELECT DISTINCT s.jour AS j, s.heure AS h, g2.timezone_iana AS f
+        FROM public.groupes g2
+        CROSS JOIN LATERAL (SELECT g2.weekday::integer AS jour, g2.hour_local::integer AS heure
+                            UNION SELECT c.weekday::integer, c.hour_local::integer FROM public.groupe_creneaux c WHERE c.groupe_id = g2.id) s
+       WHERE g2.ended_at IS NULL) t
+  )
   SELECT g.id, g.libelle, cn.numero::integer, g.type_public, g.genre_public, g.mixte, g.langue_code,
          g.niveau,
          CASE WHEN g.niveau IS NOT NULL THEN private.moteur_niveau_n(g.niveau)
@@ -320,7 +376,11 @@ BEGIN
          g.programme_niveau_id, et.version_id, et.rang,
          g.etat, g.teacher_id, g.seuil_max::integer, g.timezone_iana, g.created_at, g.offre_id,
          mb.eff, mb.cohortes, mb.niveaux, mb.foyers,
-         sl.j, sl.h, sl.d, private.moteur_plat(v_l, sl.j, sl.h, sl.f),
+         sl.j, sl.h, sl.d,
+         (SELECT coalesce(pg_catalog.array_agg(w.v ORDER BY u.o, w.o), '{}'::integer[])
+            FROM ROWS FROM (pg_catalog.unnest(sl.j), pg_catalog.unnest(sl.h)) WITH ORDINALITY u(j, h, o)
+            JOIN mm ON mm.j = u.j AND mm.h = u.h AND mm.f = g.timezone_iana
+            CROSS JOIN LATERAL pg_catalog.unnest(mm.mn) WITH ORDINALITY w(v, o)),
          tp.first_name, tp.last_name, tpp.titre
     FROM public.groupes g
     LEFT JOIN app_private.classes_numerotees() cn ON cn.groupe_id = g.id
@@ -340,9 +400,13 @@ BEGIN
     CROSS JOIN LATERAL (
       SELECT pg_catalog.array_agg(s.jour ORDER BY s.jour, s.heure) AS j,
              pg_catalog.array_agg(s.heure ORDER BY s.jour, s.heure) AS h,
-             pg_catalog.array_agg(s.duree ORDER BY s.jour, s.heure) AS d,
-             pg_catalog.array_agg(g.timezone_iana ORDER BY s.jour, s.heure) AS f
-        FROM app_private.creneaux_de_classe(g.id) s) sl
+             pg_catalog.array_agg(coalesce(s.dm, dd.v) ORDER BY s.jour, s.heure) AS d
+        FROM (
+          SELECT a.jour, a.heure, gc.duree_minutes::integer AS dm FROM (
+            SELECT g.weekday::integer AS jour, g.hour_local::integer AS heure
+            UNION SELECT c.weekday::integer, c.hour_local::integer FROM public.groupe_creneaux c WHERE c.groupe_id = g.id) a
+          LEFT JOIN public.groupe_creneaux gc ON gc.groupe_id = g.id AND gc.weekday = a.jour AND gc.hour_local = a.heure) s
+        CROSS JOIN (SELECT app_private.duree_seance_minutes(g.offre_id, g.type_public) AS v) dd) sl
    WHERE g.ended_at IS NULL
    ORDER BY g.created_at, g.id;
 END;
@@ -450,7 +514,7 @@ BEGIN
   FOREACH v_f IN ARRAY ARRAY[
     'private.moteur_niveau_n(text)', 'private.moteur_partis()', 'private.moteur_etapes()',
     'private.moteur_plat(date[],integer[],integer[],text[])', 'private.moteur_signature(integer[])',
-    'private.moteur_dans_plage(numeric,numeric,numeric)', 'private.moteur_nuit(integer[],integer[],text,text,integer[])',
+    'private.moteur_dans_plage(numeric,numeric,numeric)', 'private.moteur_offsets(date[],text)', 'private.moteur_nuit(integer[],integer[],integer[],integer[],integer[])',
     'private.moteur_part_moments(text[],text,integer[],integer[],text)',
     'private.moteur_part_dispos(integer[],integer[],integer[])',
     'private.moteur_sujets(text,uuid[],uuid[])',
