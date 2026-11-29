@@ -55,7 +55,10 @@ INSERT INTO private.gestes_catalogue (nom, capacite, rubrique, description, para
   ('regler_mixite_enfants', 'reglages.mixite_enfants', 'reglages', 'Activer ou eteindre les classes mixtes pour les enfants',
    '[{"nom":"p_active","type":"boolean","requis":true,"sens":"vrai pour permettre la mixite"},{"nom":"p_motif","type":"text","requis":true,"sens":"pourquoi"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d idempotence"}]'::jsonb,
    false, 'jamais', 'V1-S-PLACEMENT'),
-  ('lire_reglages_placement', 'classes.voir', 'classes', 'Lire les reglages du placement (mixite des enfants)',
+  ('regler_photo_enfant_obligatoire', 'reglages.mixite_enfants', 'reglages', 'Exiger ou non la photo de l enfant pour le placer',
+   '[{"nom":"p_valeur","type":"boolean","requis":true,"sens":"vrai pour exiger la photo"},{"nom":"p_motif","type":"text","requis":true,"sens":"pourquoi"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d idempotence"}]'::jsonb,
+   false, 'jamais', 'V1-S-PLACEMENT'),
+  ('lire_reglages_placement', 'classes.voir', 'classes', 'Lire les reglages du placement (mixite des enfants, photo de l enfant)',
    '[]'::jsonb, true, 'agir', 'V1-S-PLACEMENT')
 ON CONFLICT (nom) DO NOTHING;
 
@@ -74,8 +77,9 @@ AS $function$
 $function$;
 
 -- Un placement : les regles dures, puis l'unique ecriture, celle de ajouter_eleve_groupe.
--- Rend {"ok": bool, "code": ..., "raisons": [...]}. Une exception inattendue de la porte devient `placement_impossible`
--- (la capacite manquante, 42501, est relancee).
+-- Rend {"ok": bool, "code": ..., "raisons": [...]}. Une exception inattendue de la porte est journalisee
+-- (private.ge_journal, geste `placement_exception`) puis devient `placement_impossible` (la capacite manquante, 42501,
+-- est relancee).
 CREATE FUNCTION private.ge_pl_placer(p_eleve uuid, p_classe uuid, p_motif text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -95,6 +99,12 @@ BEGIN
     IF SQLSTATE = '42501' THEN
       RAISE;
     END IF;
+    -- L'exception ne se perd pas : une ligne au journal (refus, avec l'etat SQL et le message), puis la reponse.
+    INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, issue, code, details)
+    VALUES ('placement_exception', (SELECT a.profile_id FROM private.ge_acteur() a LIMIT 1), 'eleve', p_eleve,
+            'refuse', 'placement_impossible',
+            pg_catalog.jsonb_build_object('classe', p_classe, 'sqlstate', SQLSTATE,
+                                          'message', pg_catalog.left(SQLERRM, 300)));
     RETURN pg_catalog.jsonb_build_object('ok', false, 'code', 'placement_impossible',
                                          'raisons', pg_catalog.jsonb_build_array('placement_impossible'));
   END;
@@ -241,6 +251,8 @@ DECLARE
   v_refuses integer := 0;
   v_foyer uuid;
   v_dernier jsonb;
+  v_ev jsonb;
+  v_id uuid;
 BEGIN
   v_o := private.ge_ouvrir('accepter_et_placer', p_cle,
            pg_catalog.jsonb_build_object('demande', p_demande, 'version', p_version_attendue, 'placements', v_plac),
@@ -276,7 +288,26 @@ BEGIN
   v_r := public.accepter_admission(p_demande, p_version_attendue, p_cle::text);
   IF v_r ? 'erreur' THEN
     IF v_r ->> 'erreur' = 'conflit_candidature' THEN
-      v_dernier := private.ge_dernier_decideur('demande', p_demande, ARRAY['accepter_et_placer']);
+      v_dernier := private.ge_dernier_decideur('demande', p_demande,
+        ARRAY['accepter_et_placer', 'accepter_admission', 'refuser_admission', 'annuler_admission',
+              'annuler_refus_admission']);
+      -- Decision prise hors de ce geste (l'ancienne porte ne journalise pas dans ge_journal) : l'auteur de la
+      -- derniere transition de la demande, s'il est connu.
+      IF v_dernier ->> 'par' IS NULL THEN
+        SELECT pg_catalog.jsonb_build_object(
+                 'par', pg_catalog.btrim(coalesce(pr.first_name, '') || ' '
+                          || coalesce(pg_catalog.left(pg_catalog.btrim(pr.last_name), 1) || '.', '')),
+                 'le', pg_catalog.to_char(ev.cree_le AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+          INTO v_ev
+          FROM public.candidature_evenements ev
+          JOIN public.profiles pr ON pr.id = ev.auteur_id
+         WHERE ev.candidature_id = p_demande AND ev.type = 'transition' AND ev.auteur_id IS NOT NULL
+         ORDER BY ev.id DESC
+         LIMIT 1;
+        IF v_ev IS NOT NULL THEN
+          v_dernier := v_ev;
+        END IF;
+      END IF;
       RETURN private.ge_refuser('accepter_et_placer', v_o, 'deja_decide',
                coalesce(v_dernier, '{}'::jsonb) || pg_catalog.jsonb_build_object('versionCourante', v_r -> 'versionCourante'),
                'demande', p_demande);
@@ -289,7 +320,25 @@ BEGIN
     END IF;
   END IF;
 
-  -- (2) Les placements, chacun dans son bloc : un refus n'annule ni l'acceptation ni les autres.
+  -- (2) Verrous : tous les eleves (identifiants croissants), puis toutes les classes (identifiants croissants),
+  --     comme placer_plusieurs ; le foyer est deja verrouille. Les fiches des eleves viennent de naitre en (1).
+  FOR v_id IN
+    SELECT DISTINCT a.profil_eleve_id
+      FROM pg_catalog.jsonb_array_elements(v_plac) e
+      JOIN public.candidature_apprenants a ON a.id = (e ->> 'apprenant')::uuid
+                                          AND a.candidature_id = p_demande AND a.retire_le IS NULL
+     WHERE a.profil_eleve_id IS NOT NULL
+     ORDER BY a.profil_eleve_id
+  LOOP
+    PERFORM private.ge_verrouiller('eleve', v_id);
+  END LOOP;
+  FOR v_id IN
+    SELECT DISTINCT (e ->> 'classe')::uuid AS id FROM pg_catalog.jsonb_array_elements(v_plac) e ORDER BY 1
+  LOOP
+    PERFORM private.ge_verrouiller('classe', v_id);
+  END LOOP;
+
+  -- (3) Les placements, chacun dans son bloc : un refus n'annule ni l'acceptation ni les autres.
   FOR v_l IN
     SELECT (e.v ->> 'apprenant')::uuid AS apprenant, (e.v ->> 'classe')::uuid AS classe, e.n AS rang
       FROM pg_catalog.jsonb_array_elements(v_plac) WITH ORDINALITY AS e(v, n)
@@ -304,8 +353,6 @@ BEGIN
       v_res := pg_catalog.jsonb_build_object('ok', false, 'code', 'fiche_non_creee', 'raisons', '["fiche_non_creee"]'::jsonb);
     ELSE
       v_eleve := v_apprenant.profil_eleve_id;
-      PERFORM private.ge_verrouiller('eleve', v_eleve);
-      PERFORM private.ge_verrouiller('classe', v_l.classe);
       v_res := private.ge_pl_placer(v_eleve, v_l.classe, p_motif);
     END IF;
     IF (v_res ->> 'ok')::boolean THEN
@@ -476,6 +523,7 @@ DECLARE
                    (SELECT c.value #>> '{}' FROM public.app_config c WHERE c.key = 'fuseau_academie'), 'UTC'))::date;
   v_d record;
   v_n integer := 0;
+  v_foyer uuid;
 BEGIN
   FOR v_d IN
     SELECT d.eleve_id, d.motif, d.enregistre_par FROM public.eleve_departs d
@@ -483,8 +531,22 @@ BEGIN
        AND EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = d.eleve_id AND m.left_at IS NULL)
      ORDER BY d.eleve_id
   LOOP
-    PERFORM private.ge_sortir_de_classe(v_d.eleve_id, v_d.motif, v_d.enregistre_par);
-    v_n := v_n + 1;
+    -- Un bloc par ligne : un echec n'arrete pas la tournee ; il laisse une ligne `refuse` au journal.
+    BEGIN
+      v_foyer := private.ge_foyer_de(v_d.eleve_id);
+      PERFORM private.ge_verrouiller('foyer', coalesce(v_foyer, v_d.eleve_id));
+      PERFORM private.ge_verrouiller('eleve', v_d.eleve_id);
+      PERFORM private.ge_sortir_de_classe(v_d.eleve_id, v_d.motif, v_d.enregistre_par);
+      INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, foyer_id, issue, code, motif, details)
+      VALUES ('depart_echu', v_d.enregistre_par, 'eleve', v_d.eleve_id, v_foyer, 'fait', 'sortie_de_classe',
+              v_d.motif, pg_catalog.jsonb_build_object('par', 'tache'));
+      v_n := v_n + 1;
+    EXCEPTION WHEN OTHERS THEN
+      INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, issue, code, motif, details)
+      VALUES ('depart_echu', v_d.enregistre_par, 'eleve', v_d.eleve_id, 'refuse', 'sortie_impossible', v_d.motif,
+              pg_catalog.jsonb_build_object('par', 'tache', 'sqlstate', SQLSTATE,
+                                            'message', pg_catalog.left(SQLERRM, 300)));
+    END;
   END LOOP;
   RETURN v_n;
 END;
@@ -535,6 +597,37 @@ BEGIN
 END;
 $function$;
 
+CREATE FUNCTION public.regler_photo_enfant_obligatoire(p_valeur boolean, p_motif text, p_cle uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_o jsonb;
+  v_avant boolean;
+BEGIN
+  v_o := private.ge_ouvrir('regler_photo_enfant_obligatoire', p_cle, pg_catalog.jsonb_build_object('valeur', p_valeur), p_motif);
+  IF v_o ? 'rejoue' THEN RETURN v_o -> 'rejoue'; ELSIF v_o ? 'refus' THEN RETURN v_o -> 'refus'; END IF;
+  IF p_valeur IS NULL THEN
+    RETURN private.ge_refuser('regler_photo_enfant_obligatoire', v_o, 'parametre_invalide',
+             pg_catalog.jsonb_build_object('champ', 'p_valeur'), 'reglage', NULL);
+  END IF;
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('ge:reglage:placement.photo_enfant_obligatoire', 0));
+  v_avant := coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c
+                        WHERE c.key = 'placement.photo_enfant_obligatoire'), true);
+  IF v_avant = p_valeur THEN
+    RETURN private.ge_reponse(true, 'deja_fait', '{}'::jsonb, pg_catalog.jsonb_build_object('photoEnfantObligatoire', p_valeur));
+  END IF;
+  INSERT INTO public.app_config (key, value, updated_by, updated_at)
+  VALUES ('placement.photo_enfant_obligatoire', pg_catalog.to_jsonb(p_valeur), (v_o ->> 'acteur')::uuid, pg_catalog.now())
+  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at;
+  RETURN private.ge_conclure('regler_photo_enfant_obligatoire', p_cle, v_o, 'fait', '{}'::jsonb,
+           pg_catalog.jsonb_build_object('photoEnfantObligatoire', p_valeur), 'reglage', NULL, NULL, p_motif,
+           pg_catalog.jsonb_build_object('avant', v_avant, 'apres', p_valeur));
+END;
+$function$;
+
 CREATE FUNCTION public.lire_reglages_placement()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -545,7 +638,9 @@ AS $function$
 BEGIN
   PERFORM private.exiger_capacite('classes.voir');
   RETURN pg_catalog.jsonb_build_object('mixiteEnfants',
-    coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c WHERE c.key = 'classes.mixite_enfants'), false));
+    coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c WHERE c.key = 'classes.mixite_enfants'), false),
+    'photoEnfantObligatoire',
+    coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c WHERE c.key = 'placement.photo_enfant_obligatoire'), true));
 END;
 $function$;
 
@@ -562,6 +657,7 @@ BEGIN
     'public.enregistrer_depart(uuid,date,text,text,uuid)'::regprocedure,
     'public.annuler_depart(uuid,text,uuid)'::regprocedure,
     'public.regler_mixite_enfants(boolean,text,uuid)'::regprocedure,
+    'public.regler_photo_enfant_obligatoire(boolean,text,uuid)'::regprocedure,
     'public.lire_reglages_placement()'::regprocedure] LOOP
     EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, service_role, agent_ro', v_f);
     EXECUTE pg_catalog.format('GRANT EXECUTE ON FUNCTION %s TO authenticated', v_f);
@@ -579,6 +675,8 @@ COMMENT ON FUNCTION public.annuler_depart(uuid, text, uuid) IS
   'V1-S-PLACEMENT: guard_type=CAPACITE:eleves.enregistrer_depart; date=2026-11-29.';
 COMMENT ON FUNCTION public.regler_mixite_enfants(boolean, text, uuid) IS
   'V1-S-PLACEMENT: guard_type=CAPACITE:reglages.mixite_enfants; date=2026-11-29.';
+COMMENT ON FUNCTION public.regler_photo_enfant_obligatoire(boolean, text, uuid) IS
+  'V1-S-PLACEMENT: guard_type=CAPACITE:reglages.mixite_enfants; date=2026-11-29.';
 COMMENT ON FUNCTION public.lire_reglages_placement() IS 'V1-S-PLACEMENT: guard_type=CAPACITE:classes.voir; date=2026-11-29.';
 
 DO $postflight$
@@ -593,6 +691,7 @@ BEGIN
     'public.enregistrer_depart(uuid,date,text,text,uuid)'::regprocedure,
     'public.annuler_depart(uuid,text,uuid)'::regprocedure,
     'public.regler_mixite_enfants(boolean,text,uuid)'::regprocedure,
+    'public.regler_photo_enfant_obligatoire(boolean,text,uuid)'::regprocedure,
     'public.lire_reglages_placement()'::regprocedure] LOOP
     IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
                     WHERE p.oid = v_f AND p.prosecdef AND pg_catalog.pg_get_userbyid(p.proowner) = 'postgres'

@@ -1,0 +1,30 @@
+GE V1-S-PLACEMENT, captures R3 (29/11/2026)
+
+Correction F1 (decision du pilote, 29/11, par delegation du directeur) : la photo de l'enfant reste obligatoire pour le
+placer (reglage app_config `placement.photo_enfant_obligatoire`, vrai par defaut), et le refus `photo_manquante` a
+maintenant sa phrase dans la feuille « Ajouter un eleve » (avant : « refus inconnu »).
+
+Rendu : tests de widgets, polices du depot, densite 1. Donnees de test seulement.
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/ge-placement \
+    flutter test test/features/admin_groupes/refus_photo_capture_test.dart
+
+  refus_photo_manquante_fr_390.png, refus_photo_manquante_fr_1440.png, refus_photo_manquante_ar_390.png
+      La ligne d'erreur de la feuille (« L'ajout n'a pas abouti : ... ») composee avec le gabarit `ajouterErreur` et le style
+      d'erreur de groupes_page.dart, avec le vrai refus du serveur (« placement refuse : photo_manquante »).
+
+NE MONTRE PAS : la feuille « Ajouter un eleve » entiere ni la page des classes (seule la ligne d'erreur est montee) ; le
+refus rendu par un vrai serveur (prouve a part par supabase/tests/scenarios_ge_placement.sql) ; les phrases de
+`genre_classe_a_regler` et `mixite_enfants_fermee` (testees, non capturees).
+Le directeur doit le voir en production apres installation des migrations et fusion.
+
+--- Ajout du 29/11 (seconde relecture) : l'interrupteur de la photo ---
+  CAPTURE_DIR=docs/current/captures/E2E/ge-placement \
+    flutter test test/features/admin_configuration/photo_enfant_obligatoire_test.dart
+  config_photo_obligatoire_fr_390.png, config_photo_obligatoire_fr_1440.png, config_photo_obligatoire_ar_390.png
+      La page Configuration > Fonctionnalites (vrai ecran, reglage allume) avec la ligne « Photo obligatoire pour placer un
+      enfant » et son interrupteur.
+NE MONTRE PAS : l'ecriture reelle en production. L'interrupteur ecrit `app_config` par ServiceConfiguration (RLS admin, journal
+app_config_history), comme les autres lignes de cette page, et NON par le geste `regler_photo_enfant_obligatoire` (qui existe
+cote serveur pour le secretaire IA et les appels directs). Aucun ecran ne montrait le reglage de mixite des enfants : il n'y a
+pas d'interrupteur de mixite, seulement le geste.

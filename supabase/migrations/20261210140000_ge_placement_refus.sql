@@ -8,13 +8,20 @@
 -- Décisions de ce fichier (à relire) :
 --   * `eleve_non_officiel` lit `private.ge_est_officiel` (lot PERSONNES, installe avant celui-ci : CONTRAT-V1 §6.2) et
 --     y ajoute le depart echu (un depart ouvert dont la date est arrivee).
---   * Genre d'un enfant : réglage `classes.mixite_enfants` faux (défaut) -> une classe d'un genre précis exige le même
---     genre connu ; une classe `indetermine` (ou sans genre) refuse un enfant dont le genre, connu, diffère de celui
---     d'un enfant déjà membre. Réglage vrai -> aucune règle de genre pour les enfants (V11). Adulte : règle D5
---     inchangée (la classe `indetermine` accepte tout le monde ; une classe d'un genre exige le même genre).
+--   * Genre et mixité, alignés sur MOTEURS.md §3.3 (D2, D3, D4 ; correction du 29/11 après relecture Fable) :
+--       - `genre_incompatible` (D2) : classe `hommes` ou `femmes` et élève (enfant ou adulte) de l'autre genre, ou de
+--         genre inconnu ;
+--       - `genre_classe_a_regler` (D3, décision du directeur du 29/10 : « tant que la direction n'a pas choisi, on n'y
+--         ajoute personne ») : `genre_public` nul, ou `indetermine` avec `groupes.mixte` faux, QUEL QUE SOIT l'élève
+--         (un enfant de genre inconnu n'échappe donc pas à la règle) ;
+--       - `mixite_enfants_fermee` (D4, V11) : classe `mixte`, `type_public = 'enfant'`, réglage `classes.mixite_enfants`
+--         faux (éteint par défaut).
+--   * Photo (F1) : exigée pour placer un enfant tant que le réglage `placement.photo_enfant_obligatoire` est vrai
+--     (semé à vrai ci-dessous, sans écraser une valeur existante). La direction peut l'éteindre.
 --   * Code supplémentaire hors liste du contrat : `classe_introuvable` (la classe n'existe pas).
 --
--- FICHIER SANS EFFACEMENT. Additif : une fonction neuve. Sans BEGIN/COMMIT de premier niveau.
+-- FICHIER SANS EFFACEMENT. Additif : une fonction neuve et une ligne de réglage (semée sans écraser).
+-- Sans BEGIN/COMMIT de premier niveau.
 
 DO $preflight$
 BEGIN
@@ -33,6 +40,10 @@ BEGIN
 END
 $preflight$;
 
+INSERT INTO public.app_config (key, value)
+VALUES ('placement.photo_enfant_obligatoire', 'true'::jsonb)
+ON CONFLICT (key) DO NOTHING;
+
 CREATE FUNCTION private.ge_placement_refus(p_eleve uuid, p_classe uuid)
 RETURNS text[]
 LANGUAGE plpgsql
@@ -47,6 +58,7 @@ DECLARE
   v_type public.student_type;
   v_jour date;
   v_mixite boolean;
+  v_photo_obligatoire boolean;
   v_officiel boolean;
   v_duree integer;
 BEGIN
@@ -62,6 +74,8 @@ BEGIN
               (SELECT c.value #>> '{}' FROM public.app_config c WHERE c.key = 'fuseau_academie'), 'UTC'))::date;
   v_mixite := coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c
                          WHERE c.key = 'classes.mixite_enfants'), false);
+  v_photo_obligatoire := coalesce((SELECT (c.value #>> '{}')::boolean FROM public.app_config c
+                                    WHERE c.key = 'placement.photo_enfant_obligatoire'), true);
 
   -- eleve_non_officiel : dans l'effectif officiel (comme private.ge_eleves_base) et pas parti.
   v_officiel := private.ge_est_officiel(p_eleve)
@@ -89,22 +103,20 @@ BEGIN
     v_r := pg_catalog.array_append(v_r, 'type_incompatible');
   END IF;
 
-  IF v_type = 'autonomous' THEN
-    IF (v_g.genre_public = 'hommes' AND v_p.gender IS DISTINCT FROM 'male'::public.gender)
-       OR (v_g.genre_public = 'femmes' AND v_p.gender IS DISTINCT FROM 'female'::public.gender) THEN
-      v_r := pg_catalog.array_append(v_r, 'genre_incompatible');
-    END IF;
-  ELSIF v_type = 'minor' AND NOT v_mixite THEN
-    IF (v_g.genre_public = 'hommes' AND v_p.gender IS DISTINCT FROM 'male'::public.gender)
-       OR (v_g.genre_public = 'femmes' AND v_p.gender IS DISTINCT FROM 'female'::public.gender)
-       OR (coalesce(v_g.genre_public, 'indetermine') = 'indetermine' AND v_p.gender IS NOT NULL AND EXISTS (
-             SELECT 1 FROM public.groupe_membres m
-               JOIN public.profiles a ON a.id = m.student_id
-               JOIN public.student_profiles sa ON sa.profile_id = a.id AND sa.deleted_at IS NULL
-              WHERE m.groupe_id = p_classe AND m.left_at IS NULL AND m.student_id <> p_eleve
-                AND sa.student_type = 'minor' AND a.gender IS NOT NULL AND a.gender <> v_p.gender)) THEN
-      v_r := pg_catalog.array_append(v_r, 'genre_incompatible');
-    END IF;
+  -- D2 : une classe d'un genre precis exige le meme genre (enfant ou adulte) ; genre inconnu = refus.
+  IF (v_g.genre_public = 'hommes' AND v_p.gender IS DISTINCT FROM 'male'::public.gender)
+     OR (v_g.genre_public = 'femmes' AND v_p.gender IS DISTINCT FROM 'female'::public.gender) THEN
+    v_r := pg_catalog.array_append(v_r, 'genre_incompatible');
+  END IF;
+
+  -- D3 : tant que la direction n'a pas choisi le genre de la classe, on n'y ajoute personne (decision du 29/10).
+  IF v_g.genre_public IS NULL OR (v_g.genre_public = 'indetermine' AND NOT coalesce(v_g.mixte, false)) THEN
+    v_r := pg_catalog.array_append(v_r, 'genre_classe_a_regler');
+  END IF;
+
+  -- D4 : une classe d'enfants mixte reste fermee tant que le reglage de mixite des enfants est eteint (V11).
+  IF coalesce(v_g.mixte, false) AND v_g.type_public = 'enfant' AND NOT v_mixite THEN
+    v_r := pg_catalog.array_append(v_r, 'mixite_enfants_fermee');
   END IF;
 
   IF v_p.id IS NOT NULL THEN
@@ -115,7 +127,7 @@ BEGIN
     END;
   END IF;
 
-  IF v_type = 'minor' AND coalesce(pg_catalog.btrim(v_p.photo_storage_key), '') = '' THEN
+  IF v_photo_obligatoire AND v_type = 'minor' AND coalesce(pg_catalog.btrim(v_p.photo_storage_key), '') = '' THEN
     v_r := pg_catalog.array_append(v_r, 'photo_manquante');
   END IF;
 

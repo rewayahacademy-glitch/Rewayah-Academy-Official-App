@@ -36,7 +36,7 @@ BEGIN
 END
 $preflight$;
 
-CREATE FUNCTION pg_temp.remplacer(p_def text, p_avant text, p_apres text, p_n integer, p_nom text)
+CREATE OR REPLACE FUNCTION pg_temp.remplacer(p_def text, p_avant text, p_apres text, p_n integer, p_nom text)
 RETURNS text
 LANGUAGE plpgsql
 AS $f$
@@ -53,7 +53,7 @@ END;
 $f$;
 
 -- L'empreinte F86 du commentaire d'une fonction suit sa definition ; la mention de garde est mise a jour.
-CREATE FUNCTION pg_temp.empreinte(p_f regprocedure, p_garde text)
+CREATE OR REPLACE FUNCTION pg_temp.empreinte(p_f regprocedure, p_garde text)
 RETURNS void
 LANGUAGE plpgsql
 AS $f$
@@ -118,7 +118,7 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION private.admission_garde(uuid, text) FROM PUBLIC, anon, authenticated, service_role, agent_ro;
 COMMENT ON FUNCTION private.admission_garde(uuid, text) IS
-  'V1-S-PLACEMENT PL-0: guard_type=CAPACITE:parametre; date=2026-11-29.';
+  'V1-S-PLACEMENT PL-0: guard_type=CAPACITE:<p_capacite> (le nom de la capacite est le parametre de la fonction) ; date=2026-11-29.';
 
 -- L'ancienne signature reste (accepter, refuser, annuler, annuler un refus l'appellent) : elle decide par capacite.
 DO $remplacer_garde_une_arg$

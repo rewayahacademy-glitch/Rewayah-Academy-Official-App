@@ -41,6 +41,10 @@ void main() {
               c1.fratrieMemeClasse,
           "cet eleve n'est pas membre actif de ce groupe": c1.eleveNonMembre,
           'groupe introuvable ou deja cloture': c1.classeDejaClose,
+          // GESTION-ELEVES V1-S-PLACEMENT (29/11/2026) : les refus de la porte unique des classes.
+          'placement refuse : photo_manquante': c1.photoManquante,
+          'placement refuse : genre_classe_a_regler': c1.genreClasseARegler,
+          'placement refuse : mixite_enfants_fermee': c1.mixiteEnfantsFermee,
           'un motif est requis pour cloturer un groupe': c1.motifManquant,
           "cloture de groupe reservee a l'administration": c1.reservee,
         };
@@ -52,6 +56,24 @@ void main() {
             phrase,
           );
         });
+      });
+
+      test('photo manquante : dit qui peut la deposer, jamais le code', () {
+        final String phrase = phraseEchecServeurClasse(
+          const PostgrestException(
+            message: 'placement refuse : photo_manquante',
+            code: 'P0001',
+            details: 'photo_manquante',
+          ),
+        );
+        expect(phrase, t.admin.groupes.c1.photoManquante);
+        expect(phrase, isNot(contains('photo_manquante')));
+        expect(phrase, isNot(contains('placement')));
+        if (langue == AppLocale.fr) {
+          expect(phrase, contains('tuteur'));
+          expect(phrase, contains(' :'));
+          expect(phrase, isNot(contains('groupe')));
+        }
       });
 
       test('refus inconnu : phrase generique, sans le texte du serveur', () {
