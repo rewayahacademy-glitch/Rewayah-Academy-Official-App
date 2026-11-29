@@ -371,7 +371,7 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('24', SQLERRM =
 END $cas$;
 
 \ir _moteurs_cas_enseignants.sql
---@@CAS_SUIVANTS@@
+\ir _moteurs_cas_semblables.sql
 
 -- ===== Verdict
 SELECT cas, ok, detail FROM pg_temp.resultats ORDER BY cas::integer;

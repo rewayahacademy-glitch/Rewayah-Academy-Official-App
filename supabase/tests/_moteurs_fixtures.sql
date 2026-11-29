@@ -252,3 +252,18 @@ CREATE FUNCTION pg_temp.ligne_ens(p_res jsonb, p_ens uuid) RETURNS jsonb LANGUAG
   SELECT x FROM pg_catalog.jsonb_array_elements(p_res -> 'lignes') x WHERE x ->> 'enseignant_id' = p_ens::text $$;
 CREATE FUNCTION pg_temp.rang1_ens(p_res jsonb) RETURNS text LANGUAGE sql AS $$
   SELECT p_res -> 'lignes' -> 0 ->> 'enseignant_id' $$;
+
+-- Une fille « semblable » : meme voeu (lundi 18 h Paris) ; p_age la rend plus ancienne dans l'attente.
+CREATE FUNCTION pg_temp.fille(p_prenom text, p_foyer uuid DEFAULT NULL, p_cohorte text DEFAULT 'enfant_6_9',
+  p_niveau text DEFAULT 'lecture_lente', p_age interval DEFAULT NULL, p_jours integer[] DEFAULT ARRAY[1], p_heures integer[] DEFAULT ARRAY[18],
+  p_fuseau text DEFAULT 'Europe/Paris', p_genre text DEFAULT 'female') RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE v uuid := pg_temp.mk_eleve(p_prenom, p_genre, 'minor', p_cohorte, 'francais', p_niveau, p_foyer);
+BEGIN
+  PERFORM pg_temp.mk_demande(v, p_jours, p_heures, p_fuseau, 'enfant', 'francais', p_niveau, p_age);
+  RETURN v;
+END $$;
+
+CREATE FUNCTION pg_temp.groupe_de(p_res jsonb, p_eleve uuid) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT g FROM pg_catalog.jsonb_array_elements(p_res -> 'groupes') g
+   WHERE EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(g -> 'propositions') p, pg_catalog.jsonb_array_elements(p -> 'membres') m WHERE m ->> 'id' = p_eleve::text)
+      OR EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(g -> 'membres_apercu') m WHERE m ->> 'id' = p_eleve::text) LIMIT 1 $$;
