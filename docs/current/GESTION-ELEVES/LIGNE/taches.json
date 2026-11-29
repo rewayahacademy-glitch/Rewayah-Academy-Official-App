@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T18:45Z",
+  "mis_a_jour": "2026-11-29T18:50Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -788,7 +788,7 @@
       ],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-gestes-suite",
-      "pr": null,
+      "pr": 762,
       "preuve": "Production 29/11 : refus historique_a_fusionner (bourses=1) pour la famille A, bourse identique sur le profil gardé ; K2 fait à 17 h 30 UTC puis écran « Cette fiche est introuvable ». Migration prévue 20261210198400."
     },
     {
@@ -801,10 +801,10 @@
       "depend_de": [
         "V1-ELEVES-PAR-FAMILLE"
       ],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-recherche-listes",
-      "pr": null,
-      "preuve": "Vidéo du directeur 29/11 : la page entière se recharge à chaque lettre, le clavier se ferme, un toucher tombe sur un autre élève."
+      "pr": 760,
+      "preuve": "Vidéo du directeur 29/11 : la page entière se recharge à chaque lettre, le clavier se ferme, un toucher tombe sur un autre élève. Fusionnée a8673f8467 (CI verte, sans migration). Liste gardée pendant le chargement, champ sous clé globale, 500 ms ou touche Rechercher, « Sans classe » une fois. Non prouvé : fermeture du clavier sur un vrai téléphone (le test ne la reproduit pas) ; preuve du directeur."
     },
     {
       "id": "CL-ETUDE",
