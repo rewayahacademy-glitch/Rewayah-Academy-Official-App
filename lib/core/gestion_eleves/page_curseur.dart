@@ -1,26 +1,73 @@
-// SOCLE TEMPORAIRE (V1-E-ELEVES-FAMILLES-B, 29/11/2026) : la branche
-// `...-dart-socle` n'existait pas. Ce fichier suit CONTRAT-V1 §4.2 ; a la
-// fusion du socle, garder SA version.
+/// Une page d'une liste du serveur, a curseur (CONTRAT-V1 section 3.2) :
+/// `{"lignes": [...], "total": 137, "suivant": "<curseur ou null>", "taille": 50}`.
+///
+/// `total` est le nombre de lignes de TOUTE la liste filtree, pas de la page ;
+/// `suivant` est `null` sur la derniere page. Le curseur est opaque : l'ecran
+/// le rend tel quel au serveur pour la page suivante.
+library;
 
-/// Une page de resultats a curseur opaque.
+import 'package:flutter/foundation.dart';
+
+/// Une page de [lignes].
+@immutable
 class PageCurseur<T> {
   /// Cree une page.
   const PageCurseur({
     required this.lignes,
     required this.total,
-    this.suivant,
-    this.taille = 50,
+    required this.suivant,
+    required this.taille,
   });
 
-  /// Les lignes.
+  /// Une liste vide.
+  const PageCurseur.vide()
+    : lignes = const <Never>[],
+      total = 0,
+      suivant = null,
+      taille = 0;
+
+  /// Lit la page JSON, chaque ligne par [ligne]. Une reponse qui n'est pas un
+  /// objet est une erreur de format.
+  factory PageCurseur.depuisJson(
+    Object? json,
+    T Function(Map<String, Object?> ligne) ligne,
+  ) {
+    if (json is! Map) {
+      throw const FormatException('Page illisible');
+    }
+    final Object? brutes = json['lignes'];
+    final List<T> lignes = <T>[
+      if (brutes is List)
+        for (final Object? l in brutes)
+          if (l is Map)
+            ligne(<String, Object?>{
+              for (final MapEntry<Object?, Object?> e in l.entries)
+                if (e.key is String) e.key! as String: e.value,
+            }),
+    ];
+    final Object? total = json['total'];
+    final Object? taille = json['taille'];
+    final Object? suivant = json['suivant'];
+    return PageCurseur<T>(
+      lignes: List<T>.unmodifiable(lignes),
+      total: total is num ? total.toInt() : lignes.length,
+      suivant: suivant is String && suivant.isNotEmpty ? suivant : null,
+      taille: taille is num ? taille.toInt() : lignes.length,
+    );
+  }
+
+  /// Les lignes de cette page.
   final List<T> lignes;
 
-  /// Le nombre de lignes de la vue.
+  /// Le nombre de lignes de toute la liste filtree.
   final int total;
 
-  /// Le curseur de la page suivante, nul a la fin.
+  /// Le curseur de la page suivante, ou `null` s'il n'y en a pas.
   final String? suivant;
 
-  /// La taille demandee.
+  /// La taille de page demandee.
   final int taille;
+
+  /// Vrai s'il reste une page apres celle-ci.
+  bool get aSuite => suivant != null;
 }

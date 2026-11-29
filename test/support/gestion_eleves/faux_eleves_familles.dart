@@ -63,7 +63,7 @@ class FauxEleves implements PortEleves {
         .where((e) => _dans(vue, e))
         .where((e) => q.length < 2 || '${e.prenom} ${e.nom} ${e.matricule}'.toLowerCase().contains(q))
         .toList();
-    return PageCurseur<LigneEleve>(lignes: l, total: l.length, taille: taille);
+    return PageCurseur<LigneEleve>(lignes: l, total: l.length, suivant: null, taille: taille);
   }
 
   @override
@@ -82,7 +82,7 @@ class FauxEleves implements PortEleves {
     await retenue?.future;
     if (erreurLecture != null) Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
     final List<LigneJournal> l = dossiers[id]?.journal ?? const <LigneJournal>[];
-    return PageCurseur<LigneJournal>(lignes: l, total: l.length);
+    return PageCurseur<LigneJournal>(lignes: l, total: l.length, suivant: null, taille: 50);
   }
 }
 
@@ -122,7 +122,7 @@ class FauxFamilles implements PortFamilles {
     final List<LigneFamille> l = familles
         .where((f) => q.length < 2 || f.nom.toLowerCase().contains(q))
         .toList();
-    return PageCurseur<LigneFamille>(lignes: l, total: l.length, taille: taille);
+    return PageCurseur<LigneFamille>(lignes: l, total: l.length, suivant: null, taille: taille);
   }
 
   @override

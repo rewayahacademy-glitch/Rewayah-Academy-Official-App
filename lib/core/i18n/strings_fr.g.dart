@@ -29346,104 +29346,107 @@ class Traductions$ge$codes$fr {
 
 	// Translations
 
+	/// fr: 'Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.'
+	String get autre => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.';
+
 	/// fr: 'C'est fait.'
 	String get fait => 'C\'est fait.';
 
 	/// fr: 'C'était déjà fait : rien n'a changé.'
-	String get dejaFait => 'C\'était déjà fait : rien n\'a changé.';
+	String get deja_fait => 'C\'était déjà fait : rien n\'a changé.';
 
 	/// fr: '{par} a décidé avant vous : rechargez pour voir le résultat.'
-	String dejaDecide({required Object par}) => '${par} a décidé avant vous : rechargez pour voir le résultat.';
+	String deja_decide({required Object par}) => '${par} a décidé avant vous : rechargez pour voir le résultat.';
 
 	/// fr: 'Écrivez un motif de 3 à 500 signes.'
-	String get motifRequis => 'Écrivez un motif de 3 à 500 signes.';
+	String get motif_requis => 'Écrivez un motif de 3 à 500 signes.';
 
 	/// fr: 'Cette demande a déjà servi pour autre chose. Fermez la fenêtre et recommencez.'
-	String get cleDejaUtilisee => 'Cette demande a déjà servi pour autre chose. Fermez la fenêtre et recommencez.';
+	String get cle_deja_utilisee => 'Cette demande a déjà servi pour autre chose. Fermez la fenêtre et recommencez.';
 
 	/// fr: 'Cette personne ou cette classe n'existe plus. Rechargez la page.'
 	String get introuvable => 'Cette personne ou cette classe n\'existe plus. Rechargez la page.';
 
 	/// fr: 'Ce geste n'est plus possible dans l'état actuel du dossier. Rechargez la page.'
-	String get etatIncompatible => 'Ce geste n\'est plus possible dans l\'état actuel du dossier. Rechargez la page.';
+	String get etat_incompatible => 'Ce geste n\'est plus possible dans l\'état actuel du dossier. Rechargez la page.';
 
 	/// fr: 'Une valeur saisie n'est pas acceptée. Vérifiez-la.'
-	String get parametreInvalide => 'Une valeur saisie n\'est pas acceptée. Vérifiez-la.';
+	String get parametre_invalide => 'Une valeur saisie n\'est pas acceptée. Vérifiez-la.';
 
 	/// fr: 'Cette personne n'a pas de profil d'élève.'
-	String get pasEleve => 'Cette personne n\'a pas de profil d\'élève.';
+	String get pas_eleve => 'Cette personne n\'a pas de profil d\'élève.';
 
 	/// fr: 'Cette personne est un enfant : changez d'abord son type.'
-	String get pasAdulte => 'Cette personne est un enfant : changez d\'abord son type.';
+	String get pas_adulte => 'Cette personne est un enfant : changez d\'abord son type.';
 
 	/// fr: 'La famille a déjà un autre titulaire : changer de titulaire n'est pas possible ici.'
-	String get autreTitulaire => 'La famille a déjà un autre titulaire : changer de titulaire n\'est pas possible ici.';
+	String get autre_titulaire => 'La famille a déjà un autre titulaire : changer de titulaire n\'est pas possible ici.';
 
 	/// fr: 'La classe actuelle ne convient pas à ce changement : retirez d'abord l'élève de sa classe ou transférez-le.'
-	String get classeIncompatible => 'La classe actuelle ne convient pas à ce changement : retirez d\'abord l\'élève de sa classe ou transférez-le.';
+	String get classe_incompatible => 'La classe actuelle ne convient pas à ce changement : retirez d\'abord l\'élève de sa classe ou transférez-le.';
 
 	/// fr: 'Rien n'a changé : les valeurs sont les mêmes.'
-	String get rienAChanger => 'Rien n\'a changé : les valeurs sont les mêmes.';
+	String get rien_a_changer => 'Rien n\'a changé : les valeurs sont les mêmes.';
 
 	/// fr: 'Cette famille n'a pas de titulaire.'
-	String get foyerSansTitulaire => 'Cette famille n\'a pas de titulaire.';
+	String get foyer_sans_titulaire => 'Cette famille n\'a pas de titulaire.';
 
 	/// fr: 'L'âge d'un enfant doit être compris entre 6 et 17 ans.'
-	String get ageHorsBornes => 'L\'âge d\'un enfant doit être compris entre 6 et 17 ans.';
+	String get age_hors_bornes => 'L\'âge d\'un enfant doit être compris entre 6 et 17 ans.';
 
 	/// fr: 'Le prénom de l'enfant ne peut pas être celui du titulaire.'
-	String get prenomDuTitulaire => 'Le prénom de l\'enfant ne peut pas être celui du titulaire.';
+	String get prenom_du_titulaire => 'Le prénom de l\'enfant ne peut pas être celui du titulaire.';
 
 	/// fr: 'La famille a un paiement en retard : l'ajout est bloqué.'
-	String get detteFamille => 'La famille a un paiement en retard : l\'ajout est bloqué.';
+	String get dette_famille => 'La famille a un paiement en retard : l\'ajout est bloqué.';
 
 	/// fr: 'Un enfant de cette famille porte déjà ce prénom.'
-	String get doublonProbable => 'Un enfant de cette famille porte déjà ce prénom.';
+	String get doublon_probable => 'Un enfant de cette famille porte déjà ce prénom.';
 
 	/// fr: 'Cette personne n'est pas un enfant.'
-	String get pasEnfant => 'Cette personne n\'est pas un enfant.';
+	String get pas_enfant => 'Cette personne n\'est pas un enfant.';
 
 	/// fr: 'L'enfant est déjà dans cette famille.'
-	String get memeFoyer => 'L\'enfant est déjà dans cette famille.';
+	String get meme_foyer => 'L\'enfant est déjà dans cette famille.';
 
 	/// fr: 'Un frère ou une sœur est déjà dans cette classe.'
-	String get fratrieMemeClasse => 'Un frère ou une sœur est déjà dans cette classe.';
+	String get fratrie_meme_classe => 'Un frère ou une sœur est déjà dans cette classe.';
 
 	/// fr: 'Un enfant doit avoir un tuteur autre que lui-même dans sa famille.'
-	String get tuteurRequis => 'Un enfant doit avoir un tuteur autre que lui-même dans sa famille.';
+	String get tuteur_requis => 'Un enfant doit avoir un tuteur autre que lui-même dans sa famille.';
 
 	/// fr: 'Un titulaire de famille ne peut pas devenir un enfant.'
-	String get estTitulaire => 'Un titulaire de famille ne peut pas devenir un enfant.';
+	String get est_titulaire => 'Un titulaire de famille ne peut pas devenir un enfant.';
 
 	/// fr: 'Cet élève n'est pas encore dans l'effectif officiel.'
-	String get eleveNonOfficiel => 'Cet élève n\'est pas encore dans l\'effectif officiel.';
+	String get eleve_non_officiel => 'Cet élève n\'est pas encore dans l\'effectif officiel.';
 
 	/// fr: 'Cette classe est fermée.'
-	String get classeFermee => 'Cette classe est fermée.';
+	String get classe_fermee => 'Cette classe est fermée.';
 
 	/// fr: 'Cette classe est pleine.'
-	String get classePleine => 'Cette classe est pleine.';
+	String get classe_pleine => 'Cette classe est pleine.';
 
 	/// fr: 'L'élève est déjà dans une classe.'
-	String get dejaEnClasse => 'L\'élève est déjà dans une classe.';
+	String get deja_en_classe => 'L\'élève est déjà dans une classe.';
 
 	/// fr: 'Le public de la classe ne correspond pas : enfants ou adultes.'
-	String get typeIncompatible => 'Le public de la classe ne correspond pas : enfants ou adultes.';
+	String get type_incompatible => 'Le public de la classe ne correspond pas : enfants ou adultes.';
 
 	/// fr: 'Le genre de la classe ne convient pas à cet élève.'
-	String get genreIncompatible => 'Le genre de la classe ne convient pas à cet élève.';
+	String get genre_incompatible => 'Le genre de la classe ne convient pas à cet élève.';
 
 	/// fr: 'Une photo est nécessaire avant de placer un enfant.'
-	String get photoManquante => 'Une photo est nécessaire avant de placer un enfant.';
+	String get photo_manquante => 'Une photo est nécessaire avant de placer un enfant.';
 
 	/// fr: 'Une séance de l'élève chevauche l'horaire de cette classe.'
-	String get horaireImpossible => 'Une séance de l\'élève chevauche l\'horaire de cette classe.';
+	String get horaire_impossible => 'Une séance de l\'élève chevauche l\'horaire de cette classe.';
 
 	/// fr: 'L'élève n'est plus dans cette classe. Rechargez la page.'
-	String get pasDansCetteClasse => 'L\'élève n\'est plus dans cette classe. Rechargez la page.';
+	String get pas_dans_cette_classe => 'L\'élève n\'est plus dans cette classe. Rechargez la page.';
 
-	/// fr: 'Le geste n'est pas confirmé. Rechargez la page pour voir l'état réel.'
-	String get autre => 'Le geste n\'est pas confirmé. Rechargez la page pour voir l\'état réel.';
+	/// fr: 'Aucune adresse e-mail n'est enregistrée pour cette famille.'
+	String get adresse_inconnue => 'Aucune adresse e-mail n\'est enregistrée pour cette famille.';
 }
 
 // Path: ge.eleves
@@ -76721,39 +76724,40 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			'ge.codes.fait' => 'C\'est fait.',
-			'ge.codes.dejaFait' => 'C\'était déjà fait : rien n\'a changé.',
-			'ge.codes.dejaDecide' => ({required Object par}) => '${par} a décidé avant vous : rechargez pour voir le résultat.',
-			'ge.codes.motifRequis' => 'Écrivez un motif de 3 à 500 signes.',
-			'ge.codes.cleDejaUtilisee' => 'Cette demande a déjà servi pour autre chose. Fermez la fenêtre et recommencez.',
+			'ge.codes.deja_fait' => 'C\'était déjà fait : rien n\'a changé.',
+			'ge.codes.deja_decide' => ({required Object par}) => '${par} a décidé avant vous : rechargez pour voir le résultat.',
+			'ge.codes.motif_requis' => 'Écrivez un motif de 3 à 500 signes.',
+			'ge.codes.cle_deja_utilisee' => 'Cette demande a déjà servi pour autre chose. Fermez la fenêtre et recommencez.',
 			'ge.codes.introuvable' => 'Cette personne ou cette classe n\'existe plus. Rechargez la page.',
-			'ge.codes.etatIncompatible' => 'Ce geste n\'est plus possible dans l\'état actuel du dossier. Rechargez la page.',
-			'ge.codes.parametreInvalide' => 'Une valeur saisie n\'est pas acceptée. Vérifiez-la.',
-			'ge.codes.pasEleve' => 'Cette personne n\'a pas de profil d\'élève.',
-			'ge.codes.pasAdulte' => 'Cette personne est un enfant : changez d\'abord son type.',
-			'ge.codes.autreTitulaire' => 'La famille a déjà un autre titulaire : changer de titulaire n\'est pas possible ici.',
-			'ge.codes.classeIncompatible' => 'La classe actuelle ne convient pas à ce changement : retirez d\'abord l\'élève de sa classe ou transférez-le.',
-			'ge.codes.rienAChanger' => 'Rien n\'a changé : les valeurs sont les mêmes.',
-			'ge.codes.foyerSansTitulaire' => 'Cette famille n\'a pas de titulaire.',
-			'ge.codes.ageHorsBornes' => 'L\'âge d\'un enfant doit être compris entre 6 et 17 ans.',
-			'ge.codes.prenomDuTitulaire' => 'Le prénom de l\'enfant ne peut pas être celui du titulaire.',
-			'ge.codes.detteFamille' => 'La famille a un paiement en retard : l\'ajout est bloqué.',
-			'ge.codes.doublonProbable' => 'Un enfant de cette famille porte déjà ce prénom.',
-			'ge.codes.pasEnfant' => 'Cette personne n\'est pas un enfant.',
-			'ge.codes.memeFoyer' => 'L\'enfant est déjà dans cette famille.',
-			'ge.codes.fratrieMemeClasse' => 'Un frère ou une sœur est déjà dans cette classe.',
-			'ge.codes.tuteurRequis' => 'Un enfant doit avoir un tuteur autre que lui-même dans sa famille.',
-			'ge.codes.estTitulaire' => 'Un titulaire de famille ne peut pas devenir un enfant.',
-			'ge.codes.eleveNonOfficiel' => 'Cet élève n\'est pas encore dans l\'effectif officiel.',
-			'ge.codes.classeFermee' => 'Cette classe est fermée.',
-			'ge.codes.classePleine' => 'Cette classe est pleine.',
-			'ge.codes.dejaEnClasse' => 'L\'élève est déjà dans une classe.',
-			'ge.codes.typeIncompatible' => 'Le public de la classe ne correspond pas : enfants ou adultes.',
-			'ge.codes.genreIncompatible' => 'Le genre de la classe ne convient pas à cet élève.',
-			'ge.codes.photoManquante' => 'Une photo est nécessaire avant de placer un enfant.',
-			'ge.codes.horaireImpossible' => 'Une séance de l\'élève chevauche l\'horaire de cette classe.',
-			'ge.codes.pasDansCetteClasse' => 'L\'élève n\'est plus dans cette classe. Rechargez la page.',
-			'ge.codes.autre' => 'Le geste n\'est pas confirmé. Rechargez la page pour voir l\'état réel.',
+			'ge.codes.etat_incompatible' => 'Ce geste n\'est plus possible dans l\'état actuel du dossier. Rechargez la page.',
+			'ge.codes.parametre_invalide' => 'Une valeur saisie n\'est pas acceptée. Vérifiez-la.',
+			'ge.codes.pas_eleve' => 'Cette personne n\'a pas de profil d\'élève.',
+			'ge.codes.pas_adulte' => 'Cette personne est un enfant : changez d\'abord son type.',
+			'ge.codes.autre_titulaire' => 'La famille a déjà un autre titulaire : changer de titulaire n\'est pas possible ici.',
+			'ge.codes.classe_incompatible' => 'La classe actuelle ne convient pas à ce changement : retirez d\'abord l\'élève de sa classe ou transférez-le.',
+			'ge.codes.rien_a_changer' => 'Rien n\'a changé : les valeurs sont les mêmes.',
+			'ge.codes.foyer_sans_titulaire' => 'Cette famille n\'a pas de titulaire.',
+			'ge.codes.age_hors_bornes' => 'L\'âge d\'un enfant doit être compris entre 6 et 17 ans.',
+			'ge.codes.prenom_du_titulaire' => 'Le prénom de l\'enfant ne peut pas être celui du titulaire.',
+			'ge.codes.dette_famille' => 'La famille a un paiement en retard : l\'ajout est bloqué.',
+			'ge.codes.doublon_probable' => 'Un enfant de cette famille porte déjà ce prénom.',
+			'ge.codes.pas_enfant' => 'Cette personne n\'est pas un enfant.',
+			'ge.codes.meme_foyer' => 'L\'enfant est déjà dans cette famille.',
+			'ge.codes.fratrie_meme_classe' => 'Un frère ou une sœur est déjà dans cette classe.',
+			'ge.codes.tuteur_requis' => 'Un enfant doit avoir un tuteur autre que lui-même dans sa famille.',
+			'ge.codes.est_titulaire' => 'Un titulaire de famille ne peut pas devenir un enfant.',
+			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas encore dans l\'effectif officiel.',
+			'ge.codes.classe_fermee' => 'Cette classe est fermée.',
+			'ge.codes.classe_pleine' => 'Cette classe est pleine.',
+			'ge.codes.deja_en_classe' => 'L\'élève est déjà dans une classe.',
+			'ge.codes.type_incompatible' => 'Le public de la classe ne correspond pas : enfants ou adultes.',
+			'ge.codes.genre_incompatible' => 'Le genre de la classe ne convient pas à cet élève.',
+			'ge.codes.photo_manquante' => 'Une photo est nécessaire avant de placer un enfant.',
+			'ge.codes.horaire_impossible' => 'Une séance de l\'élève chevauche l\'horaire de cette classe.',
+			'ge.codes.pas_dans_cette_classe' => 'L\'élève n\'est plus dans cette classe. Rechargez la page.',
+			'ge.codes.adresse_inconnue' => 'Aucune adresse e-mail n\'est enregistrée pour cette famille.',
 			'ge.eleves.phases.accepteSansClasse' => 'Sans classe',
 			'ge.eleves.phases.enClasse' => 'En classe',
 			'ge.eleves.phases.enPause' => 'En pause',

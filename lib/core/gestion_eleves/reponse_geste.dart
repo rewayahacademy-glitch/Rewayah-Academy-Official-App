@@ -1,12 +1,20 @@
-// SOCLE TEMPORAIRE (V1-E-ELEVES-FAMILLES-B, 29/11/2026) : la branche
-// `...-dart-socle` n'existait pas. Ce fichier suit CONTRAT-V1 §4.2 ; a la
-// fusion du socle, garder SA version (les signatures sont celles du contrat).
+/// La reponse uniforme d'un geste de la gestion des eleves (CONTRAT-V1
+/// section 1.2) et l'appel qui la lit.
+///
+/// Le serveur rend toujours la meme forme (`ok`, `code`, `message`, `params`,
+/// `donnees`, `rejoue`) et ne rend aucune phrase : `message` est une cle de
+/// traduction, `ge.codes.<code>`, que l'ecran traduit avec [phraseDuCode].
+/// Ce qui n'est pas une reponse (absence de capacite, 42501) devient
+/// [CapaciteManquante] ; un refus metier (`ok` faux) devient [GesteRefuse].
+library;
 
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../i18n/strings.g.dart';
 
-/// La reponse uniforme d'un geste (§1.2).
+/// La reponse d'un geste qui a abouti, ou la lecture d'une reponse.
+@immutable
 class ReponseGeste {
   /// Cree une reponse.
   const ReponseGeste({
@@ -17,114 +25,159 @@ class ReponseGeste {
     this.rejoue = false,
   });
 
-  /// L'etat voulu est atteint.
+  /// Vrai si l'etat voulu est atteint (y compris `deja_fait`).
   final bool ok;
 
-  /// Le mot stable.
+  /// Le mot stable du resultat (`fait`, `deja_fait`, `classe_pleine`...).
   final String code;
 
-  /// Les valeurs de la phrase.
+  /// Les valeurs a glisser dans la phrase (`par`, `le`, `classe`...).
   final Map<String, Object?> params;
 
   /// Ce que l'ecran doit rafraichir.
   final Map<String, Object?> donnees;
 
-  /// Vrai si la reponse vient de la cle d'idempotence.
+  /// Vrai si la reponse vient de la cle d'idempotence : rien n'a ete refait.
   final bool rejoue;
 }
 
-/// Un geste refuse par une regle metier (`ok: false`).
+/// Le serveur a refuse le geste pour une raison metier (`ok` faux).
 class GesteRefuse implements Exception {
-  /// Cree un refus.
+  /// Cree le refus.
   const GesteRefuse(this.code, [this.params = const <String, Object?>{}]);
 
-  /// Le code de refus.
+  /// Le code du refus (`motif_requis`, `deja_decide`, `classe_pleine`...).
   final String code;
 
-  /// Les valeurs de la phrase.
+  /// Les valeurs de la phrase du refus.
   final Map<String, Object?> params;
+
+  @override
+  String toString() => 'GesteRefuse($code)';
 }
 
-/// L'absence de capacite (403, `42501`).
+/// La personne n'a pas la capacite du geste (le serveur a leve 42501).
 class CapaciteManquante implements Exception {
   /// Cree l'exception.
   const CapaciteManquante();
+
+  @override
+  String toString() => 'CapaciteManquante';
 }
 
-Map<String, Object?> _map(Object? v) =>
-    v is Map ? v.cast<String, Object?>() : const <String, Object?>{};
+/// Le code rendu quand la reponse n'en porte pas, ou n'est pas lisible.
+const String codeAutre = 'autre';
 
-/// Lit la reponse JSON d'un geste.
+Map<String, Object?> _objet(Object? v) {
+  if (v is Map) {
+    return Map<String, Object?>.unmodifiable(<String, Object?>{
+      for (final MapEntry<Object?, Object?> e in v.entries)
+        if (e.key is String) e.key! as String: e.value,
+    });
+  }
+  return const <String, Object?>{};
+}
+
+/// Lit la reponse JSON d'un geste. Une reponse qui n'est pas un objet est une
+/// erreur de format ([FormatException]) : l'ecran ne suppose jamais un succes.
 ReponseGeste lireReponse(Object? json) {
-  final Map<String, Object?> m = _map(json);
+  if (json is! Map) {
+    throw const FormatException('Reponse de geste illisible');
+  }
+  final Object? code = json['code'];
   return ReponseGeste(
-    ok: m['ok'] == true,
-    code: m['code'] is String ? m['code']! as String : 'autre',
-    params: _map(m['params']),
-    donnees: _map(m['donnees']),
-    rejoue: m['rejoue'] == true,
+    ok: json['ok'] == true,
+    code: code is String && code.isNotEmpty ? code : codeAutre,
+    params: _objet(json['params']),
+    donnees: _objet(json['donnees']),
+    rejoue: json['rejoue'] == true,
   );
 }
 
-/// Appelle un geste : traduit `42501` en [CapaciteManquante], leve
-/// [GesteRefuse] quand `ok` est faux.
+/// La phrase d'un code, dans la langue courante, ou la phrase neutre
+/// `ge.codes.autre` si le code n'a pas de texte. Jamais le code brut.
+///
+/// Une phrase qui porte des valeurs (`{par}`, `{le}`) est une fonction a
+/// parametres nommes obligatoires : on l'appelle avec les [params] du serveur,
+/// en retirant ceux qu'elle ne prend pas. Si une valeur qu'elle exige manque,
+/// repli sur la phrase neutre.
+String phraseDuCode(Traductions t, String code, Map<String, Object?> params) {
+  final String? phrase = phraseDeCle(t, 'ge.codes.$code', params);
+  if (phrase != null) {
+    return phrase;
+  }
+  return phraseDeCle(t, 'ge.codes.$codeAutre', const <String, Object?>{}) ?? '';
+}
+
+/// Le texte d'une cle de traduction, avec ses valeurs, ou `null` s'il manque
+/// ou ne peut pas s'ecrire.
+String? phraseDeCle(Traductions t, String cle, Map<String, Object?> params) {
+  final Object? brut = t.$meta.getTranslation(cle);
+  if (brut is String) {
+    return brut.isEmpty ? null : brut;
+  }
+  if (brut is! Function) {
+    return null;
+  }
+  final List<MapEntry<String, Object?>> valeurs = <MapEntry<String, Object?>>[
+    for (final MapEntry<String, Object?> e in params.entries)
+      MapEntry<String, Object?>(e.key, e.value ?? ''),
+  ];
+  // Du plus grand sous-ensemble au plus petit : la phrase prend ce qu'elle
+  // connait, le serveur peut envoyer davantage.
+  final int n = valeurs.length > 8 ? 8 : valeurs.length;
+  final List<int> masques = <int>[for (int m = (1 << n) - 1; m >= 0; m--) m]
+    ..sort((int a, int b) => _bits(b).compareTo(_bits(a)));
+  for (final int m in masques) {
+    final Map<Symbol, Object?> nommes = <Symbol, Object?>{
+      for (int i = 0; i < n; i++)
+        if (m & (1 << i) != 0) Symbol(valeurs[i].key): valeurs[i].value,
+    };
+    try {
+      final Object? r = Function.apply(brut, const <Object?>[], nommes);
+      if (r is String && r.isNotEmpty) {
+        return r;
+      }
+    } on NoSuchMethodError {
+      continue;
+    } on TypeError {
+      continue;
+    }
+  }
+  return null;
+}
+
+int _bits(int v) {
+  int n = 0;
+  for (int x = v; x != 0; x &= x - 1) {
+    n++;
+  }
+  return n;
+}
+
+/// Appelle un geste du serveur et rend sa reponse.
+///
+/// - 42501 (capacite requise) : [CapaciteManquante] ;
+/// - `ok` faux : [GesteRefuse] (code et valeurs de la phrase) ;
+/// - toute autre erreur reseau ou serveur : relancee telle quelle, l'ecran
+///   dit alors « le geste n'est pas confirme » et rejoue avec la MEME cle.
 Future<ReponseGeste> appelerGeste(
-  SupabaseClient client,
+  SupabaseClient c,
   String nom,
   Map<String, Object?> params,
 ) async {
   final Object? brut;
   try {
-    brut = await client.rpc<Object?>(nom, params: params);
+    brut = await c.rpc<Object?>(nom, params: <String, dynamic>{...params});
   } on PostgrestException catch (e) {
-    if (e.code == '42501') throw const CapaciteManquante();
+    if (e.code == '42501') {
+      throw const CapaciteManquante();
+    }
     rethrow;
   }
-  final ReponseGeste r = lireReponse(brut);
-  if (!r.ok) throw GesteRefuse(r.code, r.params);
-  return r;
-}
-
-/// La phrase d'un code de reponse (`ge.codes.<code>`, repli `autre`).
-String phraseDuCode(
-  Traductions tr,
-  String code, [
-  Map<String, Object?> params = const <String, Object?>{},
-]) {
-  final c = tr.ge.codes;
-  return switch (code) {
-    'fait' => c.fait,
-    'deja_fait' => c.dejaFait,
-    'deja_decide' => c.dejaDecide(par: '${params['par'] ?? ''}'),
-    'motif_requis' => c.motifRequis,
-    'cle_deja_utilisee' => c.cleDejaUtilisee,
-    'introuvable' => c.introuvable,
-    'etat_incompatible' => c.etatIncompatible,
-    'parametre_invalide' => c.parametreInvalide,
-    'pas_eleve' => c.pasEleve,
-    'pas_adulte' => c.pasAdulte,
-    'autre_titulaire' => c.autreTitulaire,
-    'classe_incompatible' => c.classeIncompatible,
-    'rien_a_changer' => c.rienAChanger,
-    'foyer_sans_titulaire' => c.foyerSansTitulaire,
-    'age_hors_bornes' => c.ageHorsBornes,
-    'prenom_du_titulaire' => c.prenomDuTitulaire,
-    'dette_famille' => c.detteFamille,
-    'doublon_probable' => c.doublonProbable,
-    'pas_enfant' => c.pasEnfant,
-    'meme_foyer' => c.memeFoyer,
-    'fratrie_meme_classe' => c.fratrieMemeClasse,
-    'tuteur_requis' => c.tuteurRequis,
-    'est_titulaire' => c.estTitulaire,
-    'eleve_non_officiel' => c.eleveNonOfficiel,
-    'classe_fermee' => c.classeFermee,
-    'classe_pleine' => c.classePleine,
-    'deja_en_classe' => c.dejaEnClasse,
-    'type_incompatible' => c.typeIncompatible,
-    'genre_incompatible' => c.genreIncompatible,
-    'photo_manquante' => c.photoManquante,
-    'horaire_impossible' => c.horaireImpossible,
-    'pas_dans_cette_classe' => c.pasDansCetteClasse,
-    _ => c.autre,
-  };
+  final ReponseGeste reponse = lireReponse(brut);
+  if (!reponse.ok) {
+    throw GesteRefuse(reponse.code, reponse.params);
+  }
+  return reponse;
 }
