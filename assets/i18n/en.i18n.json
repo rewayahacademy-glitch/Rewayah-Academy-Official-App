@@ -18828,7 +18828,7 @@
       "videDetail": "Students appear here as soon as a request is accepted.",
       "videRecherche": "No student matches.",
       "videRechercheDetail": "Try another name, or remove a filter.",
-      "erreur": "The student list could not be read. Check your connection, then try again.",
+      "erreur": "The student list could not be read. Try again.",
       "effacerFiltres": "Clear the filters"
     },
     "familles": {
@@ -18871,7 +18871,19 @@
       "videDetail": "Families appear here as soon as a sign-up is started.",
       "videRecherche": "No family matches.",
       "videRechercheDetail": "Try another name.",
-      "erreur": "The family list could not be read. Check your connection, then try again.",
+      "erreur": "The family list could not be read. Try again.",
+      "ecrire": {
+        "titre": "Write an e-mail to the family",
+        "bouton": "Write an e‑mail",
+        "contexte": "The e-mail goes to the account holder’s address. It is queued, then sent.",
+        "sujet": "Subject",
+        "message": "Message",
+        "envoyer": "Send the e-mail",
+        "envoye": "E-mail queued.",
+        "champsRequis": "Write a subject and a message.",
+        "sansDroit": "You are not allowed to write to families.",
+        "nonConfirme": "Sending is not confirmed. Try again: the e-mail will not go out twice."
+      },
       "page": {
         "titre": "The {nom} family",
         "arbre": "How the family is linked",
@@ -18900,7 +18912,7 @@
         "journalLigne": "{geste}, by {par}",
         "journalAgent": "Praxis",
         "introuvable": "This family does not exist or is no longer visible.",
-        "erreur": "The family could not be read. Check your connection, then try again.",
+        "erreur": "The family could not be read. Try again.",
         "retour": "Back to families"
       }
     },

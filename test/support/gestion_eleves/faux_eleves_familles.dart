@@ -8,7 +8,9 @@ import 'dart:async';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 
 /// Faux des eleves.
 class FauxEleves implements PortEleves {
@@ -165,5 +167,42 @@ class FauxFamilles implements PortFamilles {
       Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
     }
     return arbres[foyerId];
+  }
+}
+
+/// Faux de l'e-mail a une famille.
+class FauxContactFamille implements PortContactFamille {
+  /// Cree le faux.
+  FauxContactFamille({this.codeRefus, this.erreur, this.retenue});
+
+  /// Si non nul, l'envoi est refuse avec ce code.
+  final String? codeRefus;
+
+  /// Si non nulle, l'envoi echoue avec elle (reponse non confirmee).
+  final Object? erreur;
+
+  /// Fige l'envoi.
+  final Completer<void>? retenue;
+
+  /// Les envois recus : foyer, sujet, message, cle.
+  final List<({String foyer, String sujet, String message, String cle})>
+  envois = <({String foyer, String sujet, String message, String cle})>[];
+
+  @override
+  Future<ReponseGeste> ecrire(
+    String foyer, {
+    required String sujet,
+    required String message,
+    required String cle,
+  }) async {
+    envois.add((foyer: foyer, sujet: sujet, message: message, cle: cle));
+    await retenue?.future;
+    if (erreur != null) {
+      Error.throwWithStackTrace(erreur!, StackTrace.current);
+    }
+    if (codeRefus != null) {
+      throw GesteRefuse(codeRefus!);
+    }
+    return const ReponseGeste(ok: true, code: 'fait');
   }
 }

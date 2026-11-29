@@ -14658,7 +14658,7 @@ class _Traductions$ge$eleves$ar extends Traductions$ge$eleves$fr {
 	@override String get videDetail => 'يظهر الطلاب هنا بمجرد قبول الطلب.';
 	@override String get videRecherche => 'لا طالب يطابق البحث.';
 	@override String get videRechercheDetail => 'جرّب اسما آخر أو أزل مرشحا.';
-	@override String get erreur => 'تعذرت قراءة قائمة الطلاب. تحقق من اتصالك ثم أعد المحاولة.';
+	@override String get erreur => 'تعذرت قراءة قائمة الطلاب. أعد المحاولة.';
 	@override String get effacerFiltres => 'مسح المرشحات';
 }
 
@@ -14686,7 +14686,8 @@ class _Traductions$ge$familles$ar extends Traductions$ge$familles$fr {
 	@override String get videDetail => 'تظهر العائلات هنا بمجرد بدء التسجيل.';
 	@override String get videRecherche => 'لا عائلة تطابق البحث.';
 	@override String get videRechercheDetail => 'جرّب اسما آخر.';
-	@override String get erreur => 'تعذرت قراءة قائمة العائلات. تحقق من اتصالك ثم أعد المحاولة.';
+	@override String get erreur => 'تعذرت قراءة قائمة العائلات. أعد المحاولة.';
+	@override late final _Traductions$ge$familles$ecrire$ar ecrire = _Traductions$ge$familles$ecrire$ar._(_root);
 	@override late final _Traductions$ge$familles$page$ar page = _Traductions$ge$familles$page$ar._(_root);
 }
 
@@ -26835,6 +26836,25 @@ class _Traductions$ge$familles$etat$ar extends Traductions$ge$familles$etat$fr {
 	@override String get inscriptionInterrompue => 'تسجيل متوقف';
 }
 
+// Path: ge.familles.ecrire
+class _Traductions$ge$familles$ecrire$ar extends Traductions$ge$familles$ecrire$fr {
+	_Traductions$ge$familles$ecrire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'كتابة بريد إلكتروني إلى العائلة';
+	@override String get bouton => 'كتابة بريد إلكتروني';
+	@override String get contexte => 'يُرسل البريد إلى عنوان صاحب الحساب. يوضع في الانتظار ثم يُرسل.';
+	@override String get sujet => 'الموضوع';
+	@override String get message => 'الرسالة';
+	@override String get envoyer => 'إرسال البريد الإلكتروني';
+	@override String get envoye => 'وُضع البريد الإلكتروني في الانتظار.';
+	@override String get champsRequis => 'اكتب موضوعا ورسالة.';
+	@override String get sansDroit => 'ليس لديك صلاحية الكتابة إلى العائلات.';
+	@override String get nonConfirme => 'لم يتأكد الإرسال. أعد المحاولة: لن يُرسل البريد مرتين.';
+}
+
 // Path: ge.familles.page
 class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	_Traductions$ge$familles$page$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -26869,7 +26889,7 @@ class _Traductions$ge$familles$page$ar extends Traductions$ge$familles$page$fr {
 	@override String journalLigne({required Object geste, required Object par}) => '⁨${geste}⁩، بواسطة ⁨${par}⁩';
 	@override String get journalAgent => 'براكسيس';
 	@override String get introuvable => 'هذه العائلة غير موجودة أو لم تعد ظاهرة.';
-	@override String get erreur => 'تعذرت قراءة العائلة. تحقق من اتصالك ثم أعد المحاولة.';
+	@override String get erreur => 'تعذرت قراءة العائلة. أعد المحاولة.';
 	@override String get retour => 'العودة إلى العائلات';
 }
 
@@ -47071,7 +47091,7 @@ extension on TraductionsAr {
 			'ge.eleves.videDetail' => 'يظهر الطلاب هنا بمجرد قبول الطلب.',
 			'ge.eleves.videRecherche' => 'لا طالب يطابق البحث.',
 			'ge.eleves.videRechercheDetail' => 'جرّب اسما آخر أو أزل مرشحا.',
-			'ge.eleves.erreur' => 'تعذرت قراءة قائمة الطلاب. تحقق من اتصالك ثم أعد المحاولة.',
+			'ge.eleves.erreur' => 'تعذرت قراءة قائمة الطلاب. أعد المحاولة.',
 			'ge.eleves.effacerFiltres' => 'مسح المرشحات',
 			'ge.familles.titre' => 'العائلات',
 			'ge.familles.vues' => 'عروض قائمة العائلات',
@@ -47106,7 +47126,17 @@ extension on TraductionsAr {
 			'ge.familles.videDetail' => 'تظهر العائلات هنا بمجرد بدء التسجيل.',
 			'ge.familles.videRecherche' => 'لا عائلة تطابق البحث.',
 			'ge.familles.videRechercheDetail' => 'جرّب اسما آخر.',
-			'ge.familles.erreur' => 'تعذرت قراءة قائمة العائلات. تحقق من اتصالك ثم أعد المحاولة.',
+			'ge.familles.erreur' => 'تعذرت قراءة قائمة العائلات. أعد المحاولة.',
+			'ge.familles.ecrire.titre' => 'كتابة بريد إلكتروني إلى العائلة',
+			'ge.familles.ecrire.bouton' => 'كتابة بريد إلكتروني',
+			'ge.familles.ecrire.contexte' => 'يُرسل البريد إلى عنوان صاحب الحساب. يوضع في الانتظار ثم يُرسل.',
+			'ge.familles.ecrire.sujet' => 'الموضوع',
+			'ge.familles.ecrire.message' => 'الرسالة',
+			'ge.familles.ecrire.envoyer' => 'إرسال البريد الإلكتروني',
+			'ge.familles.ecrire.envoye' => 'وُضع البريد الإلكتروني في الانتظار.',
+			'ge.familles.ecrire.champsRequis' => 'اكتب موضوعا ورسالة.',
+			'ge.familles.ecrire.sansDroit' => 'ليس لديك صلاحية الكتابة إلى العائلات.',
+			'ge.familles.ecrire.nonConfirme' => 'لم يتأكد الإرسال. أعد المحاولة: لن يُرسل البريد مرتين.',
 			'ge.familles.page.titre' => ({required Object nom}) => 'عائلة ⁨${nom}⁩',
 			'ge.familles.page.arbre' => 'الروابط داخل العائلة',
 			'ge.familles.page.arbreAide' => 'كل بطاقة تفتح صاحبها.',
@@ -47134,7 +47164,7 @@ extension on TraductionsAr {
 			'ge.familles.page.journalLigne' => ({required Object geste, required Object par}) => '⁨${geste}⁩، بواسطة ⁨${par}⁩',
 			'ge.familles.page.journalAgent' => 'براكسيس',
 			'ge.familles.page.introuvable' => 'هذه العائلة غير موجودة أو لم تعد ظاهرة.',
-			'ge.familles.page.erreur' => 'تعذرت قراءة العائلة. تحقق من اتصالك ثم أعد المحاولة.',
+			'ge.familles.page.erreur' => 'تعذرت قراءة العائلة. أعد المحاولة.',
 			'ge.familles.page.retour' => 'العودة إلى العائلات',
 			'ge.personnes.precedent' => 'السابق',
 			'ge.personnes.suivant' => 'التالي',

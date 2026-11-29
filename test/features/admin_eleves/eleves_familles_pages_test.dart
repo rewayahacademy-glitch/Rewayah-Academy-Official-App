@@ -18,8 +18,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -27,10 +29,12 @@ import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
+import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
 import '../../support/aucun_mot_coupe.dart';
+import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/monter_recrutement.dart';
 import '../../support/selecteur_section.dart';
@@ -221,7 +225,13 @@ GroupeAdmin _groupe(String id, String libelle) => GroupeAdmin(
 List<Override> _surcharges({
   FauxEleves? eleves,
   FauxFamilles? familles,
+  FauxCapacites? capacites,
+  FauxContactFamille? contact,
 }) => <Override>[
+  capacitesDirectionProvider.overrideWith(
+    (Ref _) => (capacites ?? FauxCapacites.toutes()).lire(),
+  ),
+  portContactFamilleProvider.overrideWithValue(contact ?? FauxContactFamille()),
   portElevesProvider.overrideWithValue(eleves ?? FauxEleves(eleves: _eleves())),
   portFamillesProvider.overrideWithValue(
     familles ??
@@ -487,6 +497,8 @@ void main() {
     Future<void> monter(
       WidgetTester tester, {
       FauxFamilles? faux,
+      FauxCapacites? capacites,
+      FauxContactFamille? contact,
       double largeur = 1440,
       double hauteur = 1800,
       double echelle = 1,
@@ -496,7 +508,11 @@ void main() {
       chemin: '/admin/familles/f0',
       ecran: (_) => const FamillePage(foyerId: 'f0'),
       autres: <String>['/admin/familles', '/admin/eleves/:eleveId'],
-      surcharges: _surcharges(familles: faux),
+      surcharges: _surcharges(
+        familles: faux,
+        capacites: capacites,
+        contact: contact,
+      ),
       largeur: largeur,
       hauteur: hauteur,
       echelle: echelle,
@@ -559,6 +575,63 @@ void main() {
       expect(find.text(f.page.contactMasque), findsOneWidget);
       expect(find.text(f.page.echangesAucun), findsOneWidget);
       expect(find.text(f.page.journalVide), findsOneWidget);
+    });
+
+    Future<void> ouvrirFeuille(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(FamillePage.cleEcrire));
+      await tester.tap(find.byKey(FamillePage.cleEcrire));
+      await laisser(tester);
+    }
+
+    testWidgets('e-mail : sans la capacite, aucun bouton', (tester) async {
+      await monter(tester, capacites: FauxCapacites.aucune());
+      expect(find.byKey(FamillePage.cleEcrire), findsNothing);
+    });
+
+    testWidgets('e-mail : la feuille envoie un e-mail avec une cle', (
+      tester,
+    ) async {
+      final FauxContactFamille faux = FauxContactFamille();
+      await monter(tester, contact: faux);
+      await ouvrirFeuille(tester);
+      expect(find.text(f.ecrire.titre), findsWidgets);
+      await tester.enterText(find.byType(TextField).at(0), 'Rentree');
+      await tester.enterText(
+        find.byType(TextField).at(1),
+        'Bonjour, le cours reprend lundi.',
+      );
+      await tester.tap(find.byKey(FeuilleEcrireFamille.cleEnvoyer));
+      await laisser(tester);
+      expect(faux.envois.length, 1);
+      expect(faux.envois.single.foyer, 'f0');
+      expect(faux.envois.single.sujet, 'Rentree');
+      expect(faux.envois.single.cle.length, greaterThanOrEqualTo(8));
+      expect(find.text(f.ecrire.envoye), findsOneWidget);
+    });
+
+    testWidgets('e-mail : champs vides, rien ne part', (tester) async {
+      final FauxContactFamille faux = FauxContactFamille();
+      await monter(tester, contact: faux);
+      await ouvrirFeuille(tester);
+      await tester.tap(find.byKey(FeuilleEcrireFamille.cleEnvoyer));
+      await laisser(tester);
+      expect(faux.envois, isEmpty);
+      expect(find.text(f.ecrire.champsRequis), findsOneWidget);
+    });
+
+    testWidgets('e-mail : envoi non confirme, la feuille reste', (
+      tester,
+    ) async {
+      await monter(
+        tester,
+        contact: FauxContactFamille(erreur: StateError('reseau')),
+      );
+      await ouvrirFeuille(tester);
+      await tester.enterText(find.byType(TextField).at(0), 'S');
+      await tester.enterText(find.byType(TextField).at(1), 'M');
+      await tester.tap(find.byKey(FeuilleEcrireFamille.cleEnvoyer));
+      await laisser(tester);
+      expect(find.text(f.ecrire.nonConfirme), findsOneWidget);
     });
 
     testWidgets('introuvable et erreur', (tester) async {

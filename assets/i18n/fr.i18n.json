@@ -18802,7 +18802,7 @@
       },
       "plusSignaux": "{n} de plus",
       "depart": "Départ le {date}",
-      "ouvrir": "Ouvrir le dossier de {nom}",
+      "ouvrir": "Ouvrir le dossier : {nom}",
       "marque": "Famille {nom} · {n}",
       "marqueLue": "Ouvrir la famille {nom}, {n} membres",
       "replier": "Replier la famille {nom}",
@@ -18816,7 +18816,7 @@
       "videDetail": "Les élèves apparaissent ici dès qu’une demande est acceptée.",
       "videRecherche": "Aucun élève ne correspond.",
       "videRechercheDetail": "Essayez un autre nom, ou retirez un filtre.",
-      "erreur": "La liste des élèves n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
+      "erreur": "La liste des élèves n’a pas pu être lue. Réessayez.",
       "effacerFiltres": "Effacer les filtres"
     },
     "familles": {
@@ -18859,7 +18859,19 @@
       "videDetail": "Les familles apparaissent ici dès qu’une inscription est commencée.",
       "videRecherche": "Aucune famille ne correspond.",
       "videRechercheDetail": "Essayez un autre nom.",
-      "erreur": "La liste des familles n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
+      "erreur": "La liste des familles n’a pas pu être lue. Réessayez.",
+      "ecrire": {
+        "titre": "Écrire un e-mail à la famille",
+        "bouton": "Écrire un e‑mail",
+        "contexte": "L’e-mail part à l’adresse du titulaire du compte. Il est mis en file, puis envoyé.",
+        "sujet": "Sujet",
+        "message": "Message",
+        "envoyer": "Envoyer l’e-mail",
+        "envoye": "E-mail mis en file.",
+        "champsRequis": "Écrivez un sujet et un message.",
+        "sansDroit": "Vous n’avez pas le droit d’écrire aux familles.",
+        "nonConfirme": "L’envoi n’est pas confirmé. Réessayez : l’e-mail ne partira pas deux fois."
+      },
       "page": {
         "titre": "Famille {nom}",
         "arbre": "Les liens de la famille",
@@ -18869,7 +18881,7 @@
         "roleEnfant": "Enfant",
         "roleAutreAdulte": "Adulte qui apprend",
         "apprend": "Apprend aussi",
-        "invitation": "Invitation : {statut}",
+        "invitation": "Invitation : {statut}",
         "contact": "Contact",
         "courriel": "E-mail",
         "whatsapp": "WhatsApp",
@@ -18888,7 +18900,7 @@
         "journalLigne": "{geste}, par {par}",
         "journalAgent": "Praxis",
         "introuvable": "Cette famille n’existe pas ou n’est plus visible.",
-        "erreur": "La famille n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
+        "erreur": "La famille n’a pas pu être lue. Réessayez.",
         "retour": "Retour aux familles"
       }
     },

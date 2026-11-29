@@ -14121,7 +14121,7 @@ class _Traductions$ge$eleves$en extends Traductions$ge$eleves$fr {
 	@override String get videDetail => 'Students appear here as soon as a request is accepted.';
 	@override String get videRecherche => 'No student matches.';
 	@override String get videRechercheDetail => 'Try another name, or remove a filter.';
-	@override String get erreur => 'The student list could not be read. Check your connection, then try again.';
+	@override String get erreur => 'The student list could not be read. Try again.';
 	@override String get effacerFiltres => 'Clear the filters';
 }
 
@@ -14149,7 +14149,8 @@ class _Traductions$ge$familles$en extends Traductions$ge$familles$fr {
 	@override String get videDetail => 'Families appear here as soon as a sign-up is started.';
 	@override String get videRecherche => 'No family matches.';
 	@override String get videRechercheDetail => 'Try another name.';
-	@override String get erreur => 'The family list could not be read. Check your connection, then try again.';
+	@override String get erreur => 'The family list could not be read. Try again.';
+	@override late final _Traductions$ge$familles$ecrire$en ecrire = _Traductions$ge$familles$ecrire$en._(_root);
 	@override late final _Traductions$ge$familles$page$en page = _Traductions$ge$familles$page$en._(_root);
 }
 
@@ -25839,6 +25840,25 @@ class _Traductions$ge$familles$etat$en extends Traductions$ge$familles$etat$fr {
 	@override String get inscriptionInterrompue => 'Sign-up interrupted';
 }
 
+// Path: ge.familles.ecrire
+class _Traductions$ge$familles$ecrire$en extends Traductions$ge$familles$ecrire$fr {
+	_Traductions$ge$familles$ecrire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Write an e-mail to the family';
+	@override String get bouton => 'Write an e‑mail';
+	@override String get contexte => 'The e-mail goes to the account holder’s address. It is queued, then sent.';
+	@override String get sujet => 'Subject';
+	@override String get message => 'Message';
+	@override String get envoyer => 'Send the e-mail';
+	@override String get envoye => 'E-mail queued.';
+	@override String get champsRequis => 'Write a subject and a message.';
+	@override String get sansDroit => 'You are not allowed to write to families.';
+	@override String get nonConfirme => 'Sending is not confirmed. Try again: the e-mail will not go out twice.';
+}
+
 // Path: ge.familles.page
 class _Traductions$ge$familles$page$en extends Traductions$ge$familles$page$fr {
 	_Traductions$ge$familles$page$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -25873,7 +25893,7 @@ class _Traductions$ge$familles$page$en extends Traductions$ge$familles$page$fr {
 	@override String journalLigne({required Object geste, required Object par}) => '${geste}, by ${par}';
 	@override String get journalAgent => 'Praxis';
 	@override String get introuvable => 'This family does not exist or is no longer visible.';
-	@override String get erreur => 'The family could not be read. Check your connection, then try again.';
+	@override String get erreur => 'The family could not be read. Try again.';
 	@override String get retour => 'Back to families';
 }
 
@@ -46019,7 +46039,7 @@ extension on TraductionsEn {
 			'ge.eleves.videDetail' => 'Students appear here as soon as a request is accepted.',
 			'ge.eleves.videRecherche' => 'No student matches.',
 			'ge.eleves.videRechercheDetail' => 'Try another name, or remove a filter.',
-			'ge.eleves.erreur' => 'The student list could not be read. Check your connection, then try again.',
+			'ge.eleves.erreur' => 'The student list could not be read. Try again.',
 			'ge.eleves.effacerFiltres' => 'Clear the filters',
 			'ge.familles.titre' => 'Families',
 			'ge.familles.vues' => 'Family list views',
@@ -46054,7 +46074,17 @@ extension on TraductionsEn {
 			'ge.familles.videDetail' => 'Families appear here as soon as a sign-up is started.',
 			'ge.familles.videRecherche' => 'No family matches.',
 			'ge.familles.videRechercheDetail' => 'Try another name.',
-			'ge.familles.erreur' => 'The family list could not be read. Check your connection, then try again.',
+			'ge.familles.erreur' => 'The family list could not be read. Try again.',
+			'ge.familles.ecrire.titre' => 'Write an e-mail to the family',
+			'ge.familles.ecrire.bouton' => 'Write an e‑mail',
+			'ge.familles.ecrire.contexte' => 'The e-mail goes to the account holder’s address. It is queued, then sent.',
+			'ge.familles.ecrire.sujet' => 'Subject',
+			'ge.familles.ecrire.message' => 'Message',
+			'ge.familles.ecrire.envoyer' => 'Send the e-mail',
+			'ge.familles.ecrire.envoye' => 'E-mail queued.',
+			'ge.familles.ecrire.champsRequis' => 'Write a subject and a message.',
+			'ge.familles.ecrire.sansDroit' => 'You are not allowed to write to families.',
+			'ge.familles.ecrire.nonConfirme' => 'Sending is not confirmed. Try again: the e-mail will not go out twice.',
 			'ge.familles.page.titre' => ({required Object nom}) => 'The ${nom} family',
 			'ge.familles.page.arbre' => 'How the family is linked',
 			'ge.familles.page.arbreAide' => 'Each card opens the person.',
@@ -46082,7 +46112,7 @@ extension on TraductionsEn {
 			'ge.familles.page.journalLigne' => ({required Object geste, required Object par}) => '${geste}, by ${par}',
 			'ge.familles.page.journalAgent' => 'Praxis',
 			'ge.familles.page.introuvable' => 'This family does not exist or is no longer visible.',
-			'ge.familles.page.erreur' => 'The family could not be read. Check your connection, then try again.',
+			'ge.familles.page.erreur' => 'The family could not be read. Try again.',
 			'ge.familles.page.retour' => 'Back to families',
 			'ge.personnes.precedent' => 'Previous',
 			'ge.personnes.suivant' => 'Next',

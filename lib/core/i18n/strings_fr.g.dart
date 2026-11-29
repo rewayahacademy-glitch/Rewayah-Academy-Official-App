@@ -29403,8 +29403,8 @@ class Traductions$ge$eleves$fr {
 	/// fr: 'Départ le {date}'
 	String depart({required Object date}) => 'Départ le ${date}';
 
-	/// fr: 'Ouvrir le dossier de {nom}'
-	String ouvrir({required Object nom}) => 'Ouvrir le dossier de ${nom}';
+	/// fr: 'Ouvrir le dossier : {nom}'
+	String ouvrir({required Object nom}) => 'Ouvrir le dossier : ${nom}';
 
 	/// fr: 'Famille {nom} · {n}'
 	String marque({required Object nom, required Object n}) => 'Famille ${nom} · ${n}';
@@ -29445,8 +29445,8 @@ class Traductions$ge$eleves$fr {
 	/// fr: 'Essayez un autre nom, ou retirez un filtre.'
 	String get videRechercheDetail => 'Essayez un autre nom, ou retirez un filtre.';
 
-	/// fr: 'La liste des élèves n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.'
-	String get erreur => 'La liste des élèves n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.';
+	/// fr: 'La liste des élèves n’a pas pu être lue. Réessayez.'
+	String get erreur => 'La liste des élèves n’a pas pu être lue. Réessayez.';
 
 	/// fr: 'Effacer les filtres'
 	String get effacerFiltres => 'Effacer les filtres';
@@ -29507,9 +29507,10 @@ class Traductions$ge$familles$fr {
 	/// fr: 'Essayez un autre nom.'
 	String get videRechercheDetail => 'Essayez un autre nom.';
 
-	/// fr: 'La liste des familles n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.'
-	String get erreur => 'La liste des familles n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.';
+	/// fr: 'La liste des familles n’a pas pu être lue. Réessayez.'
+	String get erreur => 'La liste des familles n’a pas pu être lue. Réessayez.';
 
+	late final Traductions$ge$familles$ecrire$fr ecrire = Traductions$ge$familles$ecrire$fr.internal(_root);
 	late final Traductions$ge$familles$page$fr page = Traductions$ge$familles$page$fr.internal(_root);
 }
 
@@ -52233,6 +52234,45 @@ class Traductions$ge$familles$etat$fr {
 	String get inscriptionInterrompue => 'Inscription interrompue';
 }
 
+// Path: ge.familles.ecrire
+class Traductions$ge$familles$ecrire$fr {
+	Traductions$ge$familles$ecrire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrire un e-mail à la famille'
+	String get titre => 'Écrire un e-mail à la famille';
+
+	/// fr: 'Écrire un e‑mail'
+	String get bouton => 'Écrire un e‑mail';
+
+	/// fr: 'L’e-mail part à l’adresse du titulaire du compte. Il est mis en file, puis envoyé.'
+	String get contexte => 'L’e-mail part à l’adresse du titulaire du compte. Il est mis en file, puis envoyé.';
+
+	/// fr: 'Sujet'
+	String get sujet => 'Sujet';
+
+	/// fr: 'Message'
+	String get message => 'Message';
+
+	/// fr: 'Envoyer l’e-mail'
+	String get envoyer => 'Envoyer l’e-mail';
+
+	/// fr: 'E-mail mis en file.'
+	String get envoye => 'E-mail mis en file.';
+
+	/// fr: 'Écrivez un sujet et un message.'
+	String get champsRequis => 'Écrivez un sujet et un message.';
+
+	/// fr: 'Vous n’avez pas le droit d’écrire aux familles.'
+	String get sansDroit => 'Vous n’avez pas le droit d’écrire aux familles.';
+
+	/// fr: 'L’envoi n’est pas confirmé. Réessayez : l’e-mail ne partira pas deux fois.'
+	String get nonConfirme => 'L’envoi n’est pas confirmé. Réessayez : l’e-mail ne partira pas deux fois.';
+}
+
 // Path: ge.familles.page
 class Traductions$ge$familles$page$fr {
 	Traductions$ge$familles$page$fr.internal(this._root);
@@ -52266,7 +52306,7 @@ class Traductions$ge$familles$page$fr {
 	String get apprend => 'Apprend aussi';
 
 	/// fr: 'Invitation : {statut}'
-	String invitation({required Object statut}) => 'Invitation : ${statut}';
+	String invitation({required Object statut}) => 'Invitation : ${statut}';
 
 	/// fr: 'Contact'
 	String get contact => 'Contact';
@@ -52322,8 +52362,8 @@ class Traductions$ge$familles$page$fr {
 	/// fr: 'Cette famille n’existe pas ou n’est plus visible.'
 	String get introuvable => 'Cette famille n’existe pas ou n’est plus visible.';
 
-	/// fr: 'La famille n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.'
-	String get erreur => 'La famille n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.';
+	/// fr: 'La famille n’a pas pu être lue. Réessayez.'
+	String get erreur => 'La famille n’a pas pu être lue. Réessayez.';
 
 	/// fr: 'Retour aux familles'
 	String get retour => 'Retour aux familles';
@@ -76296,7 +76336,7 @@ extension on Traductions {
 			'ge.eleves.signal.inconnu' => 'À vérifier',
 			'ge.eleves.plusSignaux' => ({required Object n}) => '${n} de plus',
 			'ge.eleves.depart' => ({required Object date}) => 'Départ le ${date}',
-			'ge.eleves.ouvrir' => ({required Object nom}) => 'Ouvrir le dossier de ${nom}',
+			'ge.eleves.ouvrir' => ({required Object nom}) => 'Ouvrir le dossier : ${nom}',
 			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Famille ${nom} · ${n}',
 			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Ouvrir la famille ${nom}, ${n} membres',
 			'ge.eleves.replier' => ({required Object nom}) => 'Replier la famille ${nom}',
@@ -76310,7 +76350,7 @@ extension on Traductions {
 			'ge.eleves.videDetail' => 'Les élèves apparaissent ici dès qu’une demande est acceptée.',
 			'ge.eleves.videRecherche' => 'Aucun élève ne correspond.',
 			'ge.eleves.videRechercheDetail' => 'Essayez un autre nom, ou retirez un filtre.',
-			'ge.eleves.erreur' => 'La liste des élèves n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.',
+			'ge.eleves.erreur' => 'La liste des élèves n’a pas pu être lue. Réessayez.',
 			'ge.eleves.effacerFiltres' => 'Effacer les filtres',
 			'ge.familles.titre' => 'Familles',
 			'ge.familles.vues' => 'Vues de la liste des familles',
@@ -76345,7 +76385,17 @@ extension on Traductions {
 			'ge.familles.videDetail' => 'Les familles apparaissent ici dès qu’une inscription est commencée.',
 			'ge.familles.videRecherche' => 'Aucune famille ne correspond.',
 			'ge.familles.videRechercheDetail' => 'Essayez un autre nom.',
-			'ge.familles.erreur' => 'La liste des familles n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.',
+			'ge.familles.erreur' => 'La liste des familles n’a pas pu être lue. Réessayez.',
+			'ge.familles.ecrire.titre' => 'Écrire un e-mail à la famille',
+			'ge.familles.ecrire.bouton' => 'Écrire un e‑mail',
+			'ge.familles.ecrire.contexte' => 'L’e-mail part à l’adresse du titulaire du compte. Il est mis en file, puis envoyé.',
+			'ge.familles.ecrire.sujet' => 'Sujet',
+			'ge.familles.ecrire.message' => 'Message',
+			'ge.familles.ecrire.envoyer' => 'Envoyer l’e-mail',
+			'ge.familles.ecrire.envoye' => 'E-mail mis en file.',
+			'ge.familles.ecrire.champsRequis' => 'Écrivez un sujet et un message.',
+			'ge.familles.ecrire.sansDroit' => 'Vous n’avez pas le droit d’écrire aux familles.',
+			'ge.familles.ecrire.nonConfirme' => 'L’envoi n’est pas confirmé. Réessayez : l’e-mail ne partira pas deux fois.',
 			'ge.familles.page.titre' => ({required Object nom}) => 'Famille ${nom}',
 			'ge.familles.page.arbre' => 'Les liens de la famille',
 			'ge.familles.page.arbreAide' => 'Chaque carte ouvre la personne.',
@@ -76354,7 +76404,7 @@ extension on Traductions {
 			'ge.familles.page.roleEnfant' => 'Enfant',
 			'ge.familles.page.roleAutreAdulte' => 'Adulte qui apprend',
 			'ge.familles.page.apprend' => 'Apprend aussi',
-			'ge.familles.page.invitation' => ({required Object statut}) => 'Invitation : ${statut}',
+			'ge.familles.page.invitation' => ({required Object statut}) => 'Invitation : ${statut}',
 			'ge.familles.page.contact' => 'Contact',
 			'ge.familles.page.courriel' => 'E-mail',
 			'ge.familles.page.whatsapp' => 'WhatsApp',
@@ -76373,7 +76423,7 @@ extension on Traductions {
 			'ge.familles.page.journalLigne' => ({required Object geste, required Object par}) => '${geste}, par ${par}',
 			'ge.familles.page.journalAgent' => 'Praxis',
 			'ge.familles.page.introuvable' => 'Cette famille n’existe pas ou n’est plus visible.',
-			'ge.familles.page.erreur' => 'La famille n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.',
+			'ge.familles.page.erreur' => 'La famille n’a pas pu être lue. Réessayez.',
 			'ge.familles.page.retour' => 'Retour aux familles',
 			'ge.personnes.precedent' => 'Précédent',
 			'ge.personnes.suivant' => 'Suivant',

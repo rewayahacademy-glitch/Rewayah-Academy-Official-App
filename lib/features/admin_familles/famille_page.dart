@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -33,6 +34,7 @@ import '../admin_eleves/libelles_eleves.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateCourte, heureMinute;
 import 'arbre_famille.dart';
 import 'familles_donnees.dart';
+import 'feuille_ecrire_famille.dart';
 
 /// La page d'une famille.
 class FamillePage extends ConsumerStatefulWidget {
@@ -58,6 +60,9 @@ class FamillePage extends ConsumerStatefulWidget {
   static const Key cleJournal = ValueKey<String>('famille-journal');
 
   /// La cle du lien « Copier l'e-mail ».
+  static const Key cleEcrire = ValueKey<String>('famille-ecrire-courriel');
+
+  /// La cle du lien « Copier l'adresse ».
   static const Key cleCopier = ValueKey<String>('famille-copier-courriel');
 
   @override
@@ -72,6 +77,16 @@ class _FamillePageState extends ConsumerState<FamillePage> {
       context.pop();
     } else {
       context.go(RoutesGestionEleves.familles);
+    }
+  }
+
+  Future<void> _ecrire(String foyer) async {
+    final bool? envoye = await ouvrirFeuilleEcrireFamille(
+      context,
+      foyer: foyer,
+    );
+    if (envoye == true && mounted) {
+      setState(() => _retour = t.ge.familles.ecrire.envoye);
     }
   }
 
@@ -115,6 +130,12 @@ class _FamillePageState extends ConsumerState<FamillePage> {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final NoeudAdulte tit = f.titulaire;
+    final bool peutEcrire =
+        ref
+            .watch(capacitesDirectionProvider)
+            .value
+            ?.a(CapaciteDirection.messagesEcrireFamilles) ??
+        false;
     final List<String> contacts = <String>[?tit.courriel, ?tit.whatsapp];
     // L'arbre n'est pas dans une carte : chaque personne a la sienne, et la
     // place compte sur un petit ecran.
@@ -193,6 +214,14 @@ class _FamillePageState extends ConsumerState<FamillePage> {
                     cle: t.ge.familles.page.whatsapp,
                     valeur: enTeteArabe(tit.whatsapp!),
                   ),
+                if (peutEcrire) ...<Widget>[
+                  Ecart.vSm,
+                  LienFleche(
+                    key: FamillePage.cleEcrire,
+                    libelle: t.ge.familles.ecrire.bouton,
+                    onPress: () => _ecrire(f.id),
+                  ),
+                ],
                 if (tit.courriel != null) ...<Widget>[
                   Ecart.vSm,
                   LienFleche(
