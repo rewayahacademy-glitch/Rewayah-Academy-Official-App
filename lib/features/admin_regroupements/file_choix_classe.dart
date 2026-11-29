@@ -101,7 +101,16 @@ class SectionChoixClasse extends ConsumerWidget {
           children: <Widget>[
             Text(k.titre, style: textes.titleLarge),
             Ecart.vXs,
-            Text(k.intro, style: muet),
+            // Un texte suivi ne depasse pas la largeur de lecture (WEB-BUREAU B4).
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppPage.largeurLecture,
+                ),
+                child: Text(k.intro, style: muet),
+              ),
+            ),
             Ecart.vMd,
             corps,
           ],
