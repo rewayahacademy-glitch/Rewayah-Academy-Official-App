@@ -273,10 +273,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
-      "pr": null,
-      "preuve": "1re session : couche données seulement (ports, adaptateurs, faux, 2 tests) ; reprise en deux agents A (pages, arbre) et B (dossier)"
+      "pr": 736,
+      "preuve": "Fusionnée 03db0d57e2 (CI verte, 6 lots). Vues Élèves et Familles retirées de Comptes et Personnes, adresses redirigées ; suppression unitaire et groupée sur Élèves et Familles ; bloc « Prochains changements d'heure » et photos des lignes conservés. Installées : ge_personnes_acces_echu 20261129100645, ge_tuile_acces_echus 20261129100701 (corps inchangés hors ajouts, prouvé par retour arrière en SQL ; F86 recalculée). Reste : preuve du directeur."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES-A",
@@ -610,7 +610,7 @@
       "statut": "en_revue",
       "branche": "claude/student-management-redesign-c8uhaq-noms-doubles",
       "pr": 747,
-      "preuve": "Cause prouvée par le code : rien ne recolle un nom ; le titulaire a saisi « X X » (deux fois tapé ou remplissage automatique), aucune question ne lui était posée. Corrections demandées par le pilote (5 h 30 UTC) : retrait de la correction automatique du déclencheur, p_nom obligatoire dans ajouter_enfant_famille, enseignants hors de noms_a_verifier, préambules d'empreinte sur les 5 fonctions réécrites, limite du lien à l'ajout d'un enfant.",
+      "preuve": "Cause prouvée par le code : rien ne recolle un nom ; le titulaire a saisi « X X » (deux fois tapé ou remplissage automatique), aucune question ne lui était posée. Corrections demandées par le pilote (5 h 30 UTC) : retrait de la correction automatique du déclencheur, p_nom obligatoire dans ajouter_enfant_famille, enseignants hors de noms_a_verifier, préambules d'empreinte sur les 5 fonctions réécrites, limite du lien à l'ajout d'un enfant. Fusion de main (#736, #749) faite par le pilote le 29/11 à 10 h 20 UTC (3c7800c5ac) ; citation anonymisée en « X X ».",
       "decision": "Directeur 29/11 : filtres de noms en double ; « assumer que les enfants sont les fils du tuteur est une erreur ». Arbitrage pilote 4 h 30 UTC : nom et lien demandés pour chaque enfant (ChoiceCardGroup, rien de précoché), motif nom_suppose pour les demandes anciennes, aucune correction automatique, 3 profils corrigés par le geste sur décision du directeur. Branchement du signal dans Élèves et le dossier après #736 et #742."
     },
     {
