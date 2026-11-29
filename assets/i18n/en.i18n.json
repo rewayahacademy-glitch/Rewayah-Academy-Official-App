@@ -9888,7 +9888,13 @@
         "accuseEnregistrement": "Class recording acknowledgement",
         "textes": "Terms and privacy"
       }
-    }
+    },
+    "espaceBureau": "Management office",
+    "espaceBureauDetail": "The management pages your rights open.",
+    "monEspaceEnseignant": "My teacher space",
+    "monEspaceComptable": "My accountant space",
+    "bureauRestreintTitre": "This page is not within your rights",
+    "bureauRestreint": "Here is the first page you can open. The management can give you other rights."
   },
   "historique": {
     "titre": "History",

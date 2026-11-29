@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:go_router/go_router.dart';
 
 import '../../core/domain/enums.dart';
+import '../../core/gestion_eleves/porte_bureau.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
@@ -46,6 +47,14 @@ enum EspaceTravail {
   /// L'espace Controle : une capacite qui s'ajoute, jamais un espace
   /// principal.
   controle,
+
+  /// L'espace du comptable : l'espace principal d'un comptable qui porte aussi
+  /// le bureau de la direction (il n'a aucun espace sinon).
+  comptabilite,
+
+  /// Le bureau de la direction d'une personne qui garde son role (enseignant,
+  /// comptable) et porte des capacites d'equipe accordees par le serveur.
+  bureau,
 }
 
 /// L'acces a l'espace Controle, tel que la projection le dit.
@@ -190,6 +199,22 @@ class EspacesCompteControleur extends Notifier<EspacesCompte> {
   EspacesCompte build() {
     final SessionState session = ref.watch(sessionProvider);
     if (!session.resolue) return EspacesCompte.enAttente;
+    // V1-EQUIPE-INVITER-EXISTANT : une capacite d'equipe (jamais le role) ajoute
+    // le bureau de la direction a l'espace de l'enseignant ou du comptable.
+    final EntreeEspace? bureau = entreeBureauDeLaDirection(
+      ref.watch(capacitesBureauProvider),
+    );
+    final EspaceTravail? principal = switch (session.role) {
+      AppRole.teacher => EspaceTravail.enseignement,
+      AppRole.accountant => EspaceTravail.comptabilite,
+      _ => null,
+    };
+    if (bureau != null && principal != null) {
+      return EspacesCompte(
+        disponibles: <EspaceTravail>[principal, EspaceTravail.bureau],
+        actif: principal,
+      );
+    }
     return EspacesCompte.roleSeul(session.role);
   }
 
@@ -223,6 +248,8 @@ class AdressesEspaces {
     required this.administration,
     required this.controle,
     required this.racine,
+    this.comptabilite = Routes.comptable,
+    this.bureau = Routes.admin,
   });
 
   /// Les racines de l'application.
@@ -245,11 +272,19 @@ class AdressesEspaces {
   /// La racine, qui redecide selon la session.
   final String racine;
 
+  /// L'espace du comptable.
+  final String comptabilite;
+
+  /// Le bureau de la direction.
+  final String bureau;
+
   /// L'adresse de [espace].
   String de(EspaceTravail espace) => switch (espace) {
     EspaceTravail.enseignement => enseignement,
     EspaceTravail.administration => administration,
     EspaceTravail.controle => controle,
+    EspaceTravail.comptabilite => comptabilite,
+    EspaceTravail.bureau => bureau,
   };
 
   /// « Revenir a mon espace » : l'espace principal, ou la racine.
@@ -268,18 +303,24 @@ String libelleEspace(EspaceTravail espace) => switch (espace) {
   EspaceTravail.enseignement => t.compte.roles.teacher,
   EspaceTravail.administration => t.compte.roles.admin,
   EspaceTravail.controle => t.nav.controleur.controle,
+  EspaceTravail.comptabilite => t.compte.monEspaceComptable,
+  EspaceTravail.bureau => t.compte.espaceBureau,
 };
 
 String _detailEspace(EspaceTravail espace) => switch (espace) {
   EspaceTravail.enseignement => t.compte.roleDetail.teacher,
   EspaceTravail.administration => t.compte.roleDetail.admin,
   EspaceTravail.controle => t.compte.roleDetail.controller,
+  EspaceTravail.comptabilite => t.compte.roleDetail.accountant,
+  EspaceTravail.bureau => t.compte.espaceBureauDetail,
 };
 
 AppIcon _iconeEspace(EspaceTravail espace) => switch (espace) {
   EspaceTravail.enseignement => AppIcons.journee,
   EspaceTravail.administration => AppIcons.tableauDeBord,
   EspaceTravail.controle => AppIcons.controleQualite,
+  EspaceTravail.comptabilite => AppIcons.dossiers,
+  EspaceTravail.bureau => AppIcons.direction,
 };
 
 /// Le selecteur d'espaces : UN seul widget, rendu dans `Compte > Espaces` et

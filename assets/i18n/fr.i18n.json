@@ -9885,7 +9885,13 @@
         "accuseEnregistrement": "Accusé d'enregistrement des cours",
         "textes": "Conditions et confidentialité"
       }
-    }
+    },
+    "espaceBureau": "Bureau de la direction",
+    "espaceBureauDetail": "Les pages de la direction que vos droits ouvrent.",
+    "monEspaceEnseignant": "Mon espace enseignant",
+    "monEspaceComptable": "Mon espace comptable",
+    "bureauRestreintTitre": "Cette page n'est pas dans vos droits",
+    "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
     "titre": "Historique",

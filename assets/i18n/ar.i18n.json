@@ -3094,7 +3094,13 @@
         "accuseEnregistrement": "الإقرار بتسجيل الدروس",
         "textes": "الشروط والخصوصية"
       }
-    }
+    },
+    "espaceBureau": "مكتب الإدارة",
+    "espaceBureauDetail": "صفحات الإدارة التي تفتحها حقوقك.",
+    "monEspaceEnseignant": "مساحتي كمعلّم",
+    "monEspaceComptable": "مساحتي كمحاسب",
+    "bureauRestreintTitre": "هذه الصفحة ليست ضمن حقوقك",
+    "bureauRestreint": "هذه أول صفحة يمكنك فتحها. يمكن للإدارة أن تمنحك حقوقًا أخرى."
   },
   "tuteur": {
     "accueil": {

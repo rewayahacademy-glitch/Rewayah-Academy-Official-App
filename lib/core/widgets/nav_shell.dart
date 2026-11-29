@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../accessibilite/effacement_barre_basse.dart';
 import '../accessibilite/texte_sans_coupure.dart';
 import '../domain/enums.dart';
+import '../gestion_eleves/porte_bureau.dart' show EntreeEspace;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../nouveautes/nouveautes.dart';
@@ -461,6 +462,7 @@ class NavShell extends StatelessWidget {
     this.halo,
     this.onHaloTouche,
     this.onDeconnexion,
+    this.entreeEspace,
     super.key,
   }) : assert(
          destinations.length <= maxDestinations,
@@ -529,6 +531,11 @@ class NavShell extends StatelessWidget {
   /// Compte au pied du panneau (tablette et ordinateur). Nul : l'entree n'est
   /// pas proposee (un test, une galerie) ; le Compte reste atteint.
   final VoidCallback? onDeconnexion;
+
+  /// L'autre espace de la meme personne, dans le menu du Compte (tablette et
+  /// ordinateur) : « Bureau de la direction » pour un enseignant ou un comptable
+  /// qui porte des capacites d'equipe. Nul : rien.
+  final EntreeEspace? entreeEspace;
 
   /// Vrai quand le rail replie garde le **nom visible** de chaque
   /// destination, sous son icone, au lieu de l'infobulle seule.
@@ -643,6 +650,7 @@ class NavShell extends StatelessWidget {
         halo: halo,
         onHaloTouche: onHaloTouche,
         onDeconnexion: onDeconnexion,
+        entreeEspace: entreeEspace,
         child: child,
       ),
     );
@@ -1858,11 +1866,13 @@ class _AvecColonne extends ConsumerWidget {
     this.halo,
     this.onHaloTouche,
     this.onDeconnexion,
+    this.entreeEspace,
   });
 
   final EtatHaloCompte? halo;
   final void Function(EtatHaloCompte halo)? onHaloTouche;
   final VoidCallback? onDeconnexion;
+  final EntreeEspace? entreeEspace;
   final Gabarit gabarit;
   final List<Destination> destinations;
   final int? indexActif;
@@ -1897,6 +1907,7 @@ class _AvecColonne extends ConsumerWidget {
           halo: halo,
           onHaloTouche: onHaloTouche,
           onDeconnexion: onDeconnexion,
+          entreeEspace: entreeEspace,
         ),
         Expanded(
           // La colonne consomme l'encart de son cote (debut de lecture) : le
@@ -1936,11 +1947,13 @@ class _Colonne extends StatelessWidget {
     this.halo,
     this.onHaloTouche,
     this.onDeconnexion,
+    this.entreeEspace,
   });
 
   final EtatHaloCompte? halo;
   final void Function(EtatHaloCompte halo)? onHaloTouche;
   final VoidCallback? onDeconnexion;
+  final EntreeEspace? entreeEspace;
   final bool repliee;
   final bool libellesDansLeRail;
   final bool guide;
@@ -2014,6 +2027,7 @@ class _Colonne extends StatelessWidget {
             onHaloTouche: onHaloTouche,
             onAller: onAller,
             onDeconnexion: onDeconnexion,
+            entreeEspace: entreeEspace,
           ),
         ),
     ];
@@ -2382,6 +2396,7 @@ class PiedComptePanneau extends ConsumerWidget {
     this.halo,
     this.onHaloTouche,
     this.onDeconnexion,
+    this.entreeEspace,
   });
 
   final Destination destination;
@@ -2392,6 +2407,10 @@ class PiedComptePanneau extends ConsumerWidget {
   final EtatHaloCompte? halo;
   final void Function(EtatHaloCompte halo)? onHaloTouche;
   final VoidCallback? onDeconnexion;
+
+  /// L'autre espace de la meme personne (« Bureau de la direction », « Mon
+  /// espace enseignant ») : une entree du menu, juste apres le Compte. Nul : rien.
+  final EntreeEspace? entreeEspace;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -2435,6 +2454,12 @@ class PiedComptePanneau extends ConsumerWidget {
         separateurAvant: etat != null,
         onChoix: () => onAller(destination.chemin),
       ),
+      if (entreeEspace case final EntreeEspace autre)
+        EntreeAction(
+          libelle: autre.libelle,
+          icone: autre.icone,
+          onChoix: () => onAller(autre.chemin),
+        ),
       // Le theme affiche bascule vers l'autre (la meme preference que la
       // page Apparence et la bascule de l'en-tete).
       EntreeAction(

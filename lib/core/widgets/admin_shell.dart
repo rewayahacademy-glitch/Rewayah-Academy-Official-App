@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../accessibilite/texte_sans_coupure.dart';
 import '../admin/admin_domaine.dart';
 import '../admin/sous_liens_coquille.dart';
+import '../gestion_eleves/porte_bureau.dart' show EntreeEspace;
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../preferences/preferences_locales.dart' show navigationReplieeProvider;
@@ -99,6 +100,7 @@ class AdminShell extends StatelessWidget {
     this.onStudio,
     this.onRechercheMetier,
     this.onDeconnexion,
+    this.entreeEspace,
     this.sousLiens = const <AdminDomaine, List<SousLien>>{},
     this.cheminCourant,
     this.conversationOuverte = false,
@@ -128,6 +130,10 @@ class AdminShell extends StatelessWidget {
   /// haut a droite, a partir de 600 (au telephone, elle reste en bas du
   /// Compte). Nul : le bouton « Mon compte » seul, comme avant.
   final VoidCallback? onDeconnexion;
+
+  /// L'autre espace de la meme personne (« Mon espace enseignant »), dans le
+  /// menu du compte au pied de la colonne. Nul : rien.
+  final EntreeEspace? entreeEspace;
 
   /// Le retour pose sur chaque page de la coquille (spec section 26 ter,
   /// Q14) : vers l'Accueil, nul sur l'Accueil lui-meme.
@@ -254,6 +260,7 @@ class AdminShell extends StatelessWidget {
     guide: false,
     onAller: (String _) => onCompte(),
     onDeconnexion: onDeconnexion,
+    entreeEspace: entreeEspace,
   );
 
   Widget _construire(BuildContext context) {
