@@ -20,10 +20,21 @@ Branche `claude/student-management-redesign-c8uhaq-famille-gestes`, sur `main` 5
 - Un troisième tuteur d'une famille **sans** profil d'élève reste invisible dans l'arbre (comportement d'avant :
   `lire_famille` ne rend qu'un second adulte). Seuls les adultes qui apprennent ou dont le profil d'élève adulte a été
   retiré y sont ajoutés.
-- Profil en double : **toutes** les factures `a_financer` du double sont annulées (y compris un mois passé impayé),
-  conformément à K11 (« ses factures non financées sont annulées, celle du mois courant comprise ») ; le cahier ne
-  citait que les mois à venir et le mois courant. Les places des séances **à venir** de ses classes sont rendues par
-  l'aide commune (`ge_sortir_de_classe`) ; les séances passées et leurs présences restent intactes.
+- Profil en double, **K11 précisé par le pilote après relecture** : une facture non financée du double pour un mois M
+  n'est annulée que si le profil gardé a une facture non annulée pour M (double facturation) ou si M est à venir ;
+  sinon (mois passé ou courant) refus `facture_sans_equivalent` avec les mois : une vraie dette ne disparaît jamais.
+  Les places des séances **à venir** de ses classes sont rendues par l'aide commune (`ge_sortir_de_classe`) ; les
+  séances passées et leurs présences restent intactes ; les places dans des séances à venir **hors classe** sont
+  comptées dans l'aperçu et non touchées. Le rang de fratrie n'est pas recalculé : l'aperçu et la réponse disent les
+  mois où la remise du gardé reste à revoir.
+- Relecture indépendante (pilote, 29/11), deux défauts bloquants corrigés : (1) le rôle du double n'était pas
+  contrôlé (un compte de la direction rattaché à un foyer, ou un second tuteur ayant reçu un profil par K7, pouvait
+  être désactivé et banni) : seul un compte de rôle élève, hors `comptes_officiels`, jamais la personne qui agit ; (2)
+  une commande de recharge Stripe en cours portant une part pour le double faisait échouer le webhook ensuite : elle
+  compte dans l'historique (`paiementsEnCours`) et les commandes du double sont verrouillées (`FOR UPDATE`, le même
+  verrou que `recharge_evenement_stripe`) avant la vérification ; la facturation de chaque mois touché aussi
+  (`facturation:<foyer>:<mois>`, le verrou de `fac_emettre_facture`).
+- Le verrou du webhook n'est pas prouvé par un scénario de concurrence (deux sessions) : seul le refus l'est.
 - « Profil en double… » n'est proposé que sur la page Famille (le choix du profil gardé se fait parmi les élèves de la
   famille ; après le retrait, le dossier du double ne s'ouvre plus).
 
@@ -43,26 +54,30 @@ Branche `claude/student-management-redesign-c8uhaq-famille-gestes`, sur `main` 5
   - `apercu_correction` connaît K7 (ancre, reste STABLE et sans écriture).
   - `lire_famille` (ancres, reste VOLATILE) : titulaire `role`, `profilRetire` ; second adulte `matricule`, `genre`,
     `role`, `apprend`, `eleve`, `profilRetire` ; autres adultes `role`, `apprend`, `eleve`, `profilRetire`, et les
-    adultes au profil adulte retiré restent dans l'arbre. Une aide unique `private.ge_famille_eleve_adulte` construit le
+    adultes au profil adulte retiré restent dans l'arbre (sans phase ; aucun filtre de rôle ajouté). Une aide unique `private.ge_famille_eleve_adulte` construit le
     profil d'élève d'un adulte (le bloc du titulaire est remplacé par elle).
 - `20261210198100_ge_profil_double.sql`
   - `public.retirer_profil_double(p_double, p_garde, p_motif, p_cle)` et `public.retablir_profil_double(p_double,
     p_motif, p_cle)`. Refus `historique_a_fusionner` (avec les nombres) pour facture financée, paiement saisi ou
     soumis, ligne de portefeuille, bourse, évaluation, sourate validée, résumé, observation, travail à préparer, note
-    interne, plus d'une ligne de progression, message écrit ; `double_titulaire`, `garde_pas_eleve`, `seance_en_cours`,
-    autre famille, même profil. Effets : factures `a_financer` annulées (`profil_double`), `ge_comptes_sortir`, profil
+    interne, plus d'une ligne de progression, message écrit, part d'une commande de recharge en cours ;
+    `facture_sans_equivalent` ; `etat_incompatible` (rôle autre qu'élève ou compte de l'équipe, personne qui agit,
+    autre famille) ; `double_titulaire`, `garde_pas_eleve`, `seance_en_cours`, même profil. Effets : factures
+    `a_financer` annulables annulées (`profil_double`), `ge_comptes_sortir`, profil
     et profil d'élève datés, compte désactivé, accès fermé, connexion bannie (date finie) ; l'avant garde statut, accès,
     bannissement. Aucune ligne de `retraits_comptes` : vérifié en production qu'aucun déclencheur ni invariant ne
     l'exige (fonctions lectrices : `suppr_retirer`, `suppr_anonymiser`, `suppr_anonymiser_echus`,
     `direction_restaurer_comptes`, `retraits_comptes_lister`, `invitation_compte_ancien_a_liberer`, qui admet un profil
-    daté sans ligne). L'inverse remet tout ; les factures restent annulées et la réponse le dit
-    (`facturesRestentAnnulees`). Journal sur le double, sur le profil gardé et sur la famille ; notification au titulaire.
-  - `apercu_correction` : classes quittées, chaque facture (mois, montant, devise), séances gardées.
+    daté sans ligne). L'inverse remet tout ; les factures, les classes et les pauses ne reviennent pas et la réponse le
+    dit (`facturesRestentAnnulees`, `classesNonRetablies`, `pausesNonRetablies`). Journal sur le double, sur le profil
+    gardé et sur la famille ; notification au titulaire.
+  - `apercu_correction` : classes quittées, chaque facture (mois, montant, devise), mois de remise à revoir, séances
+    gardées, places hors classe à venir.
   - `lire_famille.doublesRetires` (id, prénom, nom, retiré le, gardé, nom du gardé).
 - Liste blanche des volatiles : les trois gestes, avec leur relecture.
 - Preuve : Postgres 16 nu, `stub_auth.sql` puis les 635 migrations de `main`, puis les deux migrations du lot :
-  `scenarios_ge_famille_gestes.sql` **141 contrôles verts** ; puis les **202 scénarios de `ci.yml`** et les scénarios
-  GE comptes, personnes, noms doubles : **206 verts, 0 rouge**.
+  `scenarios_ge_famille_gestes.sql` **158 contrôles verts** (après la relecture) ; puis les **202 scénarios de
+  `ci.yml`** et les scénarios GE comptes, personnes, noms doubles : **206 verts, 0 rouge**.
 
 ### Écrans
 - **Une personne, une carte** (`arbre_famille.dart`) : la carte « Adulte qui apprend » sans nom n'existe plus ; le

@@ -19374,7 +19374,8 @@
       "a_retablir": "Cette personne a déjà eu un profil d'élève, qui a été retiré : choisissez « Rétablir le profil d'élève ».",
       "double_titulaire": "Le titulaire de la famille n'est jamais retiré comme profil en double : choisissez l'autre profil.",
       "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
-      "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore."
+      "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
+      "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19979,6 +19980,10 @@
         "classesNonRetablies": "Classes à reprendre : {n}",
         "langueManque": "Choisissez la langue du cours, puis continuez.",
         "gardeManque": "Choisissez le profil à garder, puis continuez.",
+        "factureSansEquivalent": "Facture de {mois} : elle n'existe que sur ce profil",
+        "rangARevoir": "La remise de fratrie du profil gardé reste à revoir pour {mois}.",
+        "seancesHorsClasse": "Places dans des séances à venir hors classe, non touchées : {n}",
+        "pausesNonRetablies": "Pauses annulées qui ne reviennent pas : {n}",
         "historique": {
           "titre": "Ce que porte ce profil",
           "facturesFinancees": "Factures payées : {n}",
@@ -19992,7 +19997,8 @@
           "devoirs": "Travaux à préparer : {n}",
           "notes": "Notes internes : {n}",
           "progression": "Lignes de progression : {n}",
-          "messages": "Messages écrits : {n}"
+          "messages": "Messages écrits : {n}",
+          "paiementsEnCours": "Paiements en cours : {n}"
         }
       }
     },

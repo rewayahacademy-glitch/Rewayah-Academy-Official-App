@@ -411,7 +411,13 @@ List<GesteCorrection> gestesCorrection(
       GesteCorrection.retablirProfilEleve,
     if (famille && adulte && !c.apprend && !c.profilRetire && c.tuteur)
       GesteCorrection.ajouterProfilEleveAdulte,
-    if (famille && c.apprend && !c.titulaire && c.autresEleves.isNotEmpty)
+    // Le profil en double : seul un compte d'eleve (enfant, ou adulte de role
+    // eleve) ; un tuteur qui apprend se corrige par K2 (le serveur refuse).
+    if (famille &&
+        c.apprend &&
+        !c.titulaire &&
+        (c.mineur || c.role == 'student') &&
+        c.autresEleves.isNotEmpty)
       GesteCorrection.retirerProfilDouble,
     // K2 : jamais pour un mineur (le serveur le refuse).
     if (adulte && c.apprend) GesteCorrection.retirerProfilEleve,

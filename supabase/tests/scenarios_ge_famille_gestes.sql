@@ -9,10 +9,15 @@
 --   2. K2 sur une titulaire tutrice qui apprend : role et titulaire gardes ; lire_famille dit profilRetire, puis
 --      apprend apres retablir_profil_eleve. Second adulte qui apprend, autres adultes (qui apprend, retire).
 --   3. Profil en double : famille A (double mineur de la titulaire qui apprend : factures du double annulees, mois
---      courant compris ; celles de la titulaire et son credit intacts ; seances passees gardees ; aucune ligne de
---      retraits_comptes ; banni puis retabli), famille B (double sans historique), refus pour chaque historique, refus
---      si le double est le titulaire, autre famille, profil garde non eleve, seance en cours, sans capacite ; rejeu ;
---      inverse (factures restent annulees) ; lire_famille doublesRetires.
+--      courant compris car la titulaire y est aussi facturee, mois a venir ; celles de la titulaire et son credit
+--      intacts ; seances passees gardees ; place hors classe a venir comptee et non touchee ; aucune ligne de
+--      retraits_comptes ; banni puis retabli ; pause annulee qui ne revient pas), famille B (double sans historique,
+--      retire par un collaborateur qui a la capacite), refus pour chaque historique (dont une commande de recharge en
+--      cours), refus si le double est le titulaire, un compte de l'equipe rattache a un foyer, un tuteur qui a recu un
+--      profil par K7, la personne qui agit, une autre famille, un profil garde non eleve, une seance en cours, sans
+--      capacite ; factures (K11 precise) : mois passe sans facture du garde refuse (facture_sans_equivalent), annule
+--      des que le garde y est facture, mois a venir annule seul, remise de fratrie a revoir ; rejeu ; deja_fait avec un
+--      autre profil garde ; inverse (factures et pauses restent annulees) ; lire_famille doublesRetires.
 --   4. Rien n'est supprime : les comptes de lignes des tables touchees ne baissent jamais.
 -- Rejoue sur une base neuve, apres stub_auth.sql, toutes les migrations et les deux migrations du lot. Tout est annule a
 -- la fin. Un echec leve 'GE-FAMILLE ROUGE : ...'. Donnees de test seulement, aucun nom reel.
@@ -69,7 +74,7 @@ LANGUAGE sql IMMUTABLE AS $$ SELECT ('fa0000ff-0000-4000-8000-0000000000' || p_n
 ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS banned_until timestamptz;
 
 INSERT INTO auth.users (id, email) SELECT pg_temp.p(n), 'ge-famille-' || n || '@example.test'
-  FROM unnest(ARRAY[1, 2, 3, 4, 5, 11, 12, 21, 22, 23, 30, 31, 32, 33, 41, 42, 51, 52, 53, 61, 62, 63, 71]) AS n;
+  FROM unnest(ARRAY[1, 2, 3, 4, 5, 11, 12, 21, 22, 23, 30, 31, 32, 33, 41, 42, 51, 52, 53, 61, 62, 63, 71, 72]) AS n;
 
 INSERT INTO public.households (id, timezone, usage_inscription) VALUES
   (pg_temp.f('01'), 'Europe/Paris', 'famille'),  -- F1 : titulaire qui apprend, un enfant
@@ -103,7 +108,9 @@ INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, l
   (pg_temp.p(61), 'GEFA00000061', 'guardian', pg_temp.f('0c'), 'Jamal', 'Testc', 'active', 'male', now() - interval '8 days'),
   (pg_temp.p(62), 'GEFA00000062', 'student', pg_temp.f('0c'), 'Karim', 'Testc', 'active', 'male', now() - interval '7 days'),
   (pg_temp.p(63), 'GEFA00000063', 'student', pg_temp.f('0c'), 'Karim', 'Testc', 'active', 'male', now() - interval '6 days'),
-  (pg_temp.p(71), 'GEFA00000071', 'guardian', pg_temp.f('0d'), 'Lamia', 'Testd', 'active', 'female', now() - interval '8 days');
+  (pg_temp.p(71), 'GEFA00000071', 'guardian', pg_temp.f('0d'), 'Lamia', 'Testd', 'active', 'female', now() - interval '8 days'),
+  -- Un compte de la direction rattache par erreur a la famille A, avec un profil d'eleve : jamais un double.
+  (pg_temp.p(72), 'GEFA00000072', 'admin', pg_temp.f('0a'), 'Direction', 'Rattachee', 'active', 'female', now() - interval '8 days');
 
 UPDATE public.households h SET primary_guardian_id = x.t
   FROM (VALUES (pg_temp.f('01'), pg_temp.p(11)), (pg_temp.f('02'), pg_temp.p(21)), (pg_temp.f('03'), pg_temp.p(30)),
@@ -122,7 +129,8 @@ INSERT INTO public.student_profiles (profile_id, student_type, interface_mode, c
   (pg_temp.p(52), 'minor', 'child', 'forbidden', NULL, NULL),
   (pg_temp.p(53), 'minor', 'child', 'forbidden', NULL, NULL),
   (pg_temp.p(62), 'minor', 'child', 'forbidden', NULL, NULL),
-  (pg_temp.p(63), 'minor', 'child', 'forbidden', NULL, NULL);
+  (pg_temp.p(63), 'minor', 'child', 'forbidden', NULL, NULL),
+  (pg_temp.p(72), 'autonomous', 'standard', 'forbidden', NULL, 'adulte_18_plus');
 
 -- Classes : celle de la famille A (la titulaire ET son double), celle du garcon de la famille B.
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public) VALUES
@@ -141,7 +149,11 @@ INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, sessi
    'ended', 'standard', 'fa0000c1-0000-4000-8000-00000000000a'),
   ('fa0000e1-0000-4000-8000-000000000003', pg_temp.p(5), now() - interval '2 days', now() - interval '2 days' + interval '1 hour',
    'ended', 'standard', 'fa0000c1-0000-4000-8000-00000000000b');
+INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id) VALUES
+  ('fa0000e1-0000-4000-8000-000000000004', pg_temp.p(5), now() + interval '4 days', now() + interval '4 days' + interval '1 hour',
+   'planned', 'standard', NULL);
 INSERT INTO public.session_participants (session_id, profile_id, role) VALUES
+  ('fa0000e1-0000-4000-8000-000000000004', pg_temp.p(42), 'student'),
   ('fa0000e1-0000-4000-8000-000000000001', pg_temp.p(41), 'student'),
   ('fa0000e1-0000-4000-8000-000000000001', pg_temp.p(42), 'student'),
   ('fa0000e1-0000-4000-8000-000000000002', pg_temp.p(41), 'student'),
@@ -156,6 +168,11 @@ VALUES
   ('fa0000f1-0000-4000-8000-000000000003', pg_temp.p(42), pg_temp.f('0a'), private.fac_mois_courant(), 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'a_financer'),
   ('fa0000f1-0000-4000-8000-000000000004', pg_temp.p(42), pg_temp.f('0a'), (private.fac_mois_courant() + interval '1 month')::date, 'v2.2.0', 'USD', 2, '[]'::jsonb, 0, 'a_financer'),
   ('fa0000f1-0000-4000-8000-000000000005', pg_temp.p(52), pg_temp.f('0b'), private.fac_mois_courant(), 'v2.2.0', 'USD', 1, '[]'::jsonb, 5500, 'a_financer');
+
+-- Une pause acceptee, a venir, du double de A (annulee par le retrait, elle ne revient pas avec l'inverse).
+INSERT INTO public.pauses_eleve (student_id, type, debut, fin, statut, acceptation, motif, decidee_par, decidee_par_nom)
+VALUES (pg_temp.p(42), 'exception', private.jour_academie() + 5, private.jour_academie() + 12,
+        'acceptee', 'direction', 'Fixture pause', pg_temp.p(1), 'Direction Un');
 
 -- Le credit de 30 USD sur le compte de la titulaire de A, et une ligne de progression du double de B. Ces deux tables
 -- portent des cles etrangeres et des gardes de tresorerie hors de propos ici : posees en mode replica (fixture seule).
@@ -421,7 +438,9 @@ BEGIN
     AND (v_r #>> '{effets,facturesAnnulees}')::int = 2 AND jsonb_array_length(v_r #> '{effets,factures}') = 2
     AND (v_r #>> '{effets,factures,0,mois}')::date = private.fac_mois_courant()
     AND (v_r #>> '{effets,factures,0,totalMineur}')::int = 5060 AND v_r #>> '{effets,factures,0,devise}' = 'USD'
-    AND (v_r #>> '{effets,seancesConservees}')::int = 1, 'apercu du double : classe, factures (mois, montant), seances gardees');
+    AND (v_r #>> '{effets,seancesConservees}')::int = 1 AND (v_r #>> '{effets,seancesAVenirHorsClasse}')::int = 1
+    AND jsonb_array_length(v_r #> '{effets,rangARevoir}') = 0,
+    'apercu du double : classe, factures (mois, montant), seances gardees, place hors classe, pas de rang a revoir');
   PERFORM pg_temp.vrai(pg_temp.n_journal('retirer_profil_double') = 0
     AND (SELECT statut FROM public.factures_mensuelles WHERE id = 'fa0000f1-0000-4000-8000-000000000003') = 'a_financer',
     'l''apercu du double n''a rien ecrit');
@@ -436,13 +455,39 @@ BEGIN
     'double : les deux profils sont de la meme famille');
   v_r := public.retirer_profil_double(pg_temp.p(42), pg_temp.p(42), 'Motif valide', gen_random_uuid());
   PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'parametre_invalide', 'double : le double et le garde different');
+  -- Seul un compte d'eleve est un double : ni un compte de l'equipe rattache a une famille, ni un tuteur qui apprend.
+  v_r := public.retirer_profil_double(pg_temp.p(72), pg_temp.p(41), 'Motif valide', gen_random_uuid());
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'etat_incompatible' AND v_r #>> '{params,etat}' = 'role'
+    AND (SELECT deleted_at IS NULL AND account_status = 'active' FROM public.profiles WHERE id = pg_temp.p(72)),
+    'double : un compte de la direction rattache a une famille, avec un profil d''eleve, est refuse (role)');
+  v_r := public.retirer_profil_double(pg_temp.p(22), pg_temp.p(21), 'Motif valide', gen_random_uuid());
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'etat_incompatible' AND v_r #>> '{params,etat}' = 'role'
+    AND (SELECT deleted_at IS NULL FROM public.profiles WHERE id = pg_temp.p(22)),
+    'double : un tuteur qui a recu un profil par K7 est refuse (role ; son geste est K2)');
+  v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(22), jsonb_build_object('garde', pg_temp.p(21)));
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'possible')::boolean AND v_r #>> '{blocage,params,etat}' = 'role',
+    'apercu du double : le meme refus de role');
+  PERFORM pg_temp.moi(pg_temp.p(4), 'associe');
+  v_r := public.retirer_profil_double(pg_temp.p(4), pg_temp.p(41), 'Motif valide', gen_random_uuid());
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'etat_incompatible' AND v_r #>> '{params,etat}' = 'soi_meme',
+    'double : la personne qui agit n''est jamais le double');
+  PERFORM pg_temp.moi(pg_temp.p(1), 'admin');
 
-  -- Famille A : le double mineur de la titulaire qui apprend.
+  -- Famille A : le double mineur de la titulaire qui apprend. Le mois courant est une double facturation (la titulaire
+  -- y a sa facture) ; le mois suivant est a venir.
+  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM public.factures_mensuelles WHERE profile_id = pg_temp.p(41)
+                                  AND mois = private.fac_mois_courant() AND statut <> 'annulee'),
+    'double A : la titulaire est facturee le mois courant (double facturation)');
   v_portefeuille := (SELECT jsonb_agg(to_jsonb(w) ORDER BY w.id) FROM public.wallet_entries w);
   v_r := public.retirer_profil_double(pg_temp.p(42), pg_temp.p(41), 'Meme personne inscrite deux fois', v_c.cle_double);
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'fait' AND (v_r #>> '{donnees,facturesAnnulees}')::int = 2
     AND (v_r #>> '{donnees,classesQuittees}')::int = 1 AND (v_r #>> '{donnees,seancesConservees}')::int = 1
+    AND (v_r #>> '{donnees,seancesAVenirHorsClasse}')::int = 1 AND (v_r #>> '{donnees,pausesAnnulees}')::int = 1
     AND v_r #>> '{donnees,garde}' = pg_temp.p(41)::text, 'double A : reponse uniforme et comptes rendus');
+  PERFORM pg_temp.vrai((SELECT deleted_at IS NULL FROM public.session_participants
+                         WHERE profile_id = pg_temp.p(42) AND session_id = 'fa0000e1-0000-4000-8000-000000000004')
+    AND (SELECT statut = 'annulee' FROM public.pauses_eleve WHERE student_id = pg_temp.p(42)),
+    'double A : la place hors classe a venir n''est pas touchee ; la pause est annulee');
   PERFORM pg_temp.vrai((SELECT bool_and(statut = 'annulee' AND motif_annulation = 'profil_double' AND annulee_par = pg_temp.p(1))
                           FROM public.factures_mensuelles WHERE profile_id = pg_temp.p(42))
     AND (SELECT count(*) FROM public.factures_mensuelles WHERE profile_id = pg_temp.p(42)) = 2,
@@ -489,14 +534,20 @@ BEGIN
     'double A : rejeu de la meme cle, rien n''est refait');
   v_r := public.retirer_profil_double(pg_temp.p(42), pg_temp.p(41), 'Encore', gen_random_uuid());
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'deja_fait', 'double A : nouvelle cle : deja_fait');
+  v_r := public.retirer_profil_double(pg_temp.p(42), pg_temp.p(52), 'Encore', gen_random_uuid());
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'deja_fait',
+    'double A : deja retire, appele avec un autre profil garde : deja_fait, rien d''ecrit');
 
   -- L'inverse : tout ce que « avant » decrit revient ; les factures restent annulees, la reponse le dit.
   v_r := public.apercu_correction('retablir_profil_double', pg_temp.p(42), '{}'::jsonb);
   PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean AND (v_r #>> '{effets,facturesRestentAnnulees}')::int = 2
-    AND (v_r #>> '{effets,classesNonRetablies}')::int = 1, 'apercu de l''inverse : factures et classe ne reviennent pas');
+    AND (v_r #>> '{effets,classesNonRetablies}')::int = 1 AND (v_r #>> '{effets,pausesNonRetablies}')::int = 1,
+    'apercu de l''inverse : factures, classe et pause ne reviennent pas');
   v_r := public.retablir_profil_double(pg_temp.p(42), 'Retrait fait par erreur', v_c.cle_retab);
-  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,facturesRestentAnnulees}')::int = 2,
-    'inverse : fait, la reponse dit que les factures restent annulees');
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,facturesRestentAnnulees}')::int = 2
+    AND (v_r #>> '{donnees,pausesNonRetablies}')::int = 1
+    AND (SELECT statut = 'annulee' FROM public.pauses_eleve WHERE student_id = pg_temp.p(42)),
+    'inverse : fait, la reponse dit que les factures et la pause restent annulees');
   PERFORM pg_temp.vrai((SELECT deleted_at IS NULL AND account_status = 'active' AND access_until IS NULL
                           FROM public.profiles WHERE id = pg_temp.p(42))
     AND (SELECT deleted_at IS NULL FROM public.student_profiles WHERE profile_id = pg_temp.p(42))
@@ -515,15 +566,20 @@ BEGIN
   PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r #>> '{params,etat}' = 'pas_un_double',
     'inverse : refuse pour un profil qui n''a pas ete retire comme double');
 
-  -- Famille B : le double sans classe, sans facture, une seule ligne de progression.
+  -- Famille B : le double sans classe, sans facture, une seule ligne de progression ; retire par un collaborateur (non
+  -- super administrateur) qui a la capacite comptes.corriger.
+  PERFORM pg_temp.moi(pg_temp.p(4), 'associe');
   v_r := public.retirer_profil_double(pg_temp.p(53), pg_temp.p(52), 'Deux profils du meme garcon', gen_random_uuid());
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,facturesAnnulees}')::int = 0
     AND (v_r #>> '{donnees,classesQuittees}')::int = 0
     AND (SELECT deleted_at IS NOT NULL FROM public.profiles WHERE id = pg_temp.p(53))
     AND (SELECT count(*) FROM public.progression_historique WHERE student_id = pg_temp.p(53)) = 1
     AND (SELECT left_at IS NULL FROM public.groupe_membres WHERE student_id = pg_temp.p(52))
-    AND (SELECT statut = 'a_financer' FROM public.factures_mensuelles WHERE id = 'fa0000f1-0000-4000-8000-000000000005'),
-    'double B : retire, sa ligne de progression gardee ; le profil garde, sa classe et sa facture intacts');
+    AND (SELECT statut = 'a_financer' FROM public.factures_mensuelles WHERE id = 'fa0000f1-0000-4000-8000-000000000005')
+    AND EXISTS (SELECT 1 FROM private.ge_journal j WHERE j.geste = 'retirer_profil_double' AND j.cible_id = pg_temp.p(53)
+                   AND j.acteur_id = pg_temp.p(4) AND j.issue = 'fait'),
+    'double B : retire par le collaborateur, sa ligne de progression gardee ; le profil garde, sa classe et sa facture intacts');
+  PERFORM pg_temp.moi(pg_temp.p(1), 'admin');
 END
 $double_a$;
 
@@ -562,7 +618,15 @@ BEGIN
     ('progression', $$INSERT INTO public.progression_historique (student_id, niveau_id, type_mouvement, decide_par, motif)
                      SELECT pg_temp.p(63), gen_random_uuid(), 'diagnostic_initial', pg_temp.p(1), 'Fixture' FROM generate_series(1, 2)$$, 2),
     ('messages', $$INSERT INTO public.com_messages (fil_id, auteur_id, cle_idempotence, texte)
-                  VALUES (gen_random_uuid(), pg_temp.p(63), gen_random_uuid(), 'Fixture')$$, 1)
+                  VALUES (gen_random_uuid(), pg_temp.p(63), gen_random_uuid(), 'Fixture')$$, 1),
+    ('paiementsEnCours', $$WITH c AS (
+                            INSERT INTO public.commandes_recharge (reference, recapitulatif_id, titulaire, household_id, cle,
+                                                                   devise, total_mineur, rail, etat)
+                            VALUES ('GEFA-CMD-1', gen_random_uuid(), pg_temp.p(61), pg_temp.f('0c'), gen_random_uuid(),
+                                    'USD', 5500, 'web_stripe', 'awaiting_confirmation')
+                            RETURNING id)
+                          INSERT INTO public.commandes_recharge_allocations (commande_id, rang, profile_id, montant_mineur, formule, nb_mois)
+                          SELECT c.id, 1, pg_temp.p(63), 5500, 'mois', 1 FROM c$$, 1)
   ) AS x(cle, sql, n) LOOP
     BEGIN
       PERFORM set_config('session_replication_role', 'replica', true);
@@ -599,6 +663,45 @@ BEGIN
   PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean, 'famille C : les lignes de fixture sont bien annulees');
 END
 $historique$;
+
+-- Factures (K11 precise par le pilote) : une vraie dette ne disparait jamais.
+DO $factures$
+DECLARE
+  v_r jsonb;
+  v_passe date := (private.fac_mois_courant() - interval '1 month')::date;
+  v_futur date := (private.fac_mois_courant() + interval '2 months')::date;
+BEGIN
+  PERFORM pg_temp.moi(pg_temp.p(1), 'admin');
+  -- Un mois passe ou seul le double est facture : refus, le mois en parametre, rien d'ecrit.
+  INSERT INTO public.factures_mensuelles (id, profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut)
+  VALUES ('fa0000f1-0000-4000-8000-0000000000c1', pg_temp.p(63), pg_temp.f('0c'), v_passe, 'v2.2.0', 'USD', 1, '[]'::jsonb, 5500, 'a_financer');
+  v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(63), jsonb_build_object('garde', pg_temp.p(62)));
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'possible')::boolean AND v_r #>> '{blocage,code}' = 'facture_sans_equivalent'
+    AND (v_r #>> '{blocage,params,mois,0}')::date = v_passe, 'apercu du double : un mois passe sans facture du garde est refuse');
+  v_r := public.retirer_profil_double(pg_temp.p(63), pg_temp.p(62), 'Motif valide', gen_random_uuid());
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'facture_sans_equivalent'
+    AND (SELECT statut = 'a_financer' FROM public.factures_mensuelles WHERE id = 'fa0000f1-0000-4000-8000-0000000000c1')
+    AND (SELECT deleted_at IS NULL FROM public.profiles WHERE id = pg_temp.p(63)),
+    'double : une vraie dette d''un mois passe ne disparait jamais (facture_sans_equivalent, rien d''ecrit)');
+  -- Le garde est facture le meme mois, avec un rang plus grand : double facturation, et la remise reste a revoir.
+  INSERT INTO public.factures_mensuelles (id, profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut)
+  VALUES ('fa0000f1-0000-4000-8000-0000000000c2', pg_temp.p(62), pg_temp.f('0c'), v_passe, 'v2.2.0', 'USD', 2, '[]'::jsonb, 5060, 'a_financer');
+  -- Un mois a venir ou seul le double est facture : annule.
+  INSERT INTO public.factures_mensuelles (id, profile_id, household_id, mois, politique_version, devise, rang_familial, lignes, total_mineur, statut)
+  VALUES ('fa0000f1-0000-4000-8000-0000000000c3', pg_temp.p(63), pg_temp.f('0c'), v_futur, 'v2.2.0', 'USD', 1, '[]'::jsonb, 0, 'a_financer');
+  v_r := public.apercu_correction('retirer_profil_double', pg_temp.p(63), jsonb_build_object('garde', pg_temp.p(62)));
+  PERFORM pg_temp.vrai((v_r ->> 'possible')::boolean AND (v_r #>> '{effets,facturesAnnulees}')::int = 2
+    AND jsonb_array_length(v_r #> '{effets,rangARevoir}') = 1 AND (v_r #>> '{effets,rangARevoir,0}')::date = v_passe,
+    'apercu du double : le mois passe (le garde y est facture) et le mois a venir ; la remise du garde reste a revoir');
+  v_r := public.retirer_profil_double(pg_temp.p(63), pg_temp.p(62), 'Meme enfant inscrit deux fois', gen_random_uuid());
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND (v_r #>> '{donnees,facturesAnnulees}')::int = 2
+    AND (v_r #>> '{donnees,rangARevoir,0}')::date = v_passe
+    AND (SELECT statut = 'annulee' FROM public.factures_mensuelles WHERE id = 'fa0000f1-0000-4000-8000-0000000000c1')
+    AND (SELECT statut = 'annulee' FROM public.factures_mensuelles WHERE id = 'fa0000f1-0000-4000-8000-0000000000c3')
+    AND (SELECT statut = 'a_financer' AND rang_familial = 2 FROM public.factures_mensuelles WHERE id = 'fa0000f1-0000-4000-8000-0000000000c2'),
+    'double C : double facturation annulee, mois a venir annule ; la facture du garde et son rang intacts (rien recalcule)');
+END
+$factures$;
 
 -- ---------------------------------------------------------------------------
 -- 4. Rien n'est supprime

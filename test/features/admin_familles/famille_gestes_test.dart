@@ -361,6 +361,37 @@ void main() {
       await _fermerMenu(tester);
     });
 
+    testWidgets('un tuteur qui apprend n\'est jamais propose comme double '
+        '(son geste est « Ne suit pas de cours »)', (tester) async {
+      final Famille f = Famille.depuisJson(<String, dynamic>{
+        'id': 'f9',
+        'nom': 'Karim Diop',
+        'etat': 'active',
+        'couleur': 2,
+        'titulaire': <String, dynamic>{
+          'id': 't1',
+          'prenom': 'Karima',
+          'nom': 'Diop',
+          'role': 'guardian',
+        },
+        'secondAdulte': <String, dynamic>{
+          'id': 'a2',
+          'prenom': 'Samir',
+          'nom': 'Diop',
+          'role': 'guardian',
+          'apprend': true,
+          'eleve': <String, dynamic>{'id': 'a2', 'phase': 'en_classe'},
+        },
+        'enfants': <Map<String, dynamic>>[
+          <String, dynamic>{'id': 'e1', 'prenom': 'Yasmine', 'nom': 'Diop'},
+        ],
+      })!;
+      await _monter(tester, famille: f);
+      await _ouvrirMenu(tester, 'a2');
+      expect(find.text(g.k2Tuteur.titre), findsOneWidget);
+      expect(find.text(g.double.menu), findsNothing);
+    });
+
     testWidgets('rien sans la capacite comptes.corriger', (tester) async {
       await _monter(
         tester,
@@ -496,7 +527,11 @@ void main() {
           effets: <String, Object?>{},
           blocage: BlocageCorrection(
             code: 'historique_a_fusionner',
-            params: <String, Object?>{'facturesFinancees': 1, 'notes': 2},
+            params: <String, Object?>{
+              'facturesFinancees': 1,
+              'notes': 2,
+              'paiementsEnCours': 1,
+            },
           ),
         ),
       );
@@ -507,8 +542,62 @@ void main() {
       final h = t.ge.comptes.etapes.historique;
       expect(find.text(h.facturesFinancees(n: 1)), findsOneWidget);
       expect(find.text(h.notes(n: 2)), findsOneWidget);
+      expect(find.text(h.paiementsEnCours(n: 1)), findsOneWidget);
       expect(find.byKey(FeuilleCorrection.cleConfirmer), findsNothing);
       expect(m.corrections.gestes, isEmpty);
+    });
+
+    testWidgets('une vraie dette d\'un mois passe : le mois, et pas de '
+        'confirmation', (tester) async {
+      final _Monte m = await _monter(
+        tester,
+        apercu: const ApercuCorrection(
+          effets: <String, Object?>{},
+          blocage: BlocageCorrection(
+            code: 'facture_sans_equivalent',
+            params: <String, Object?>{
+              'mois': <Object?>['2026-10-01'],
+            },
+          ),
+        ),
+      );
+      await _ouvrirMenu(tester, 'e2');
+      await _toucher(tester, find.text(g.double.menu).last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleGarde('e1')));
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      expect(
+        find.text(
+          t.ge.comptes.etapes.factureSansEquivalent(
+            mois: '${t.commun.dates.mois[9]} 2026',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(FeuilleCorrection.cleConfirmer), findsNothing);
+      expect(m.corrections.gestes, isEmpty);
+    });
+
+    testWidgets('la remise de fratrie a revoir, les places hors classe et une '
+        'commande en cours se disent', (tester) async {
+      await _monter(
+        tester,
+        apercu: const ApercuCorrection(
+          effets: <String, Object?>{
+            'rangARevoir': <Object?>['2026-11-01'],
+            'seancesAVenirHorsClasse': 2,
+          },
+        ),
+      );
+      await _ouvrirMenu(tester, 'e2');
+      await _toucher(tester, find.text(g.double.menu).last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleGarde('e1')));
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      final e = t.ge.comptes.etapes;
+      expect(
+        find.text(e.rangARevoir(mois: '${t.commun.dates.mois[10]} 2026')),
+        findsOneWidget,
+      );
+      expect(find.text(e.seancesHorsClasse(n: 2)), findsOneWidget);
     });
 
     testWidgets('un double retire se lit sous l\'arbre, et se retablit', (

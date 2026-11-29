@@ -26,7 +26,8 @@
 --          rien de son profil d'eleve : un second adulte qui apprend etait invisible comme eleve) ;
 --        * autres adultes : role, apprend, eleve, profilRetire ; et les adultes dont le profil d'eleve adulte a ete
 --          retire restent dans l'arbre (autrement, apres un retrait, la personne n'avait plus de carte ou la retrouver
---          pour "Retablir") ;
+--          pour "Retablir"), sans phase (nulle) ; aucun filtre de role n'est ajoute (tout profil autonome hors comptes
+--          officiels, comme avant) ;
 --        * le profil d'eleve d'un adulte est construit par UNE aide (private.ge_famille_eleve_adulte), la meme pour le
 --          titulaire, le second adulte et les autres adultes : le bloc du titulaire est remplace par cet appel.
 --
@@ -382,8 +383,7 @@ $b$           'signaux', pg_catalog.to_jsonb(private.ge_signaux(m.id)),
     FROM public.profiles m
     JOIN public.student_profiles sp ON sp.profile_id = m.id
    WHERE m.household_id = p_foyer AND m.deleted_at IS NULL AND m.id <> v_tit
-     AND m.id IS DISTINCT FROM v_second.id AND sp.student_type = 'autonomous'
-     AND m.role IN ('guardian', 'student')$b$,
+     AND m.id IS DISTINCT FROM v_second.id AND sp.student_type = 'autonomous'$b$,
     1, 'lire_famille autres adultes');
 
   EXECUTE v_def;

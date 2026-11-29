@@ -14267,6 +14267,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get double_titulaire => 'The family\'s account holder is never removed as a duplicate profile: choose the other profile.';
 	@override String get garde_pas_eleve => 'The profile to keep is not a student: choose another profile of the family.';
 	@override String get historique_a_fusionner => 'This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.';
+	@override String get facture_sans_equivalent => 'A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.';
 }
 
 // Path: ge.barre
@@ -26894,6 +26895,10 @@ class _Traductions$ge$comptes$etapes$en extends Traductions$ge$comptes$etapes$fr
 	@override String classesNonRetablies({required Object n}) => 'Classes to take up again: ${n}';
 	@override String get langueManque => 'Choose the course language, then continue.';
 	@override String get gardeManque => 'Choose the profile to keep, then continue.';
+	@override String factureSansEquivalent({required Object mois}) => '${mois} invoice: it exists only on this profile';
+	@override String rangARevoir({required Object mois}) => 'The sibling discount of the kept profile is still to be reviewed for ${mois}.';
+	@override String seancesHorsClasse({required Object n}) => 'Places in upcoming sessions outside a class, left untouched: ${n}';
+	@override String pausesNonRetablies({required Object n}) => 'Cancelled pauses that do not come back: ${n}';
 	@override late final _Traductions$ge$comptes$etapes$historique$en historique = _Traductions$ge$comptes$etapes$historique$en._(_root);
 }
 
@@ -31560,6 +31565,7 @@ class _Traductions$ge$comptes$etapes$historique$en extends Traductions$ge$compte
 	@override String notes({required Object n}) => 'Internal notes: ${n}';
 	@override String progression({required Object n}) => 'Progress lines: ${n}';
 	@override String messages({required Object n}) => 'Written messages: ${n}';
+	@override String paiementsEnCours({required Object n}) => 'Payments in progress: ${n}';
 }
 
 // Path: recrutement.parcours.presentation.p1.academie
@@ -48846,6 +48852,7 @@ extension on TraductionsEn {
 			'ge.codes.double_titulaire' => 'The family\'s account holder is never removed as a duplicate profile: choose the other profile.',
 			'ge.codes.garde_pas_eleve' => 'The profile to keep is not a student: choose another profile of the family.',
 			'ge.codes.historique_a_fusionner' => 'This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.',
+			'ge.codes.facture_sans_equivalent' => 'A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',
@@ -49276,9 +49283,9 @@ extension on TraductionsEn {
 			'ge.comptes.gestes.k2Tuteur.titre' => 'Takes no classes (guardian only)',
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'The person stays their family\'s guardian, and account holder if they are; only their student profile is removed. Nothing is deleted: it can be restored.',
 			'ge.comptes.gestes.k2Tuteur.cote' => 'The person keeps their guardian account and no longer has a student profile. They are notified in the app.',
-			'ge.comptes.gestes.retablir.titre' => 'Restore the student profile',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.gestes.retablir.titre' => 'Restore the student profile',
 			'ge.comptes.gestes.retablir.phrase' => 'Reopens the student profile that was removed. Classes left and cancelled invoices do not come back: place the person again if needed.',
 			'ge.comptes.gestes.retablir.cote' => 'The person gets their student profile back. They are notified in the app.',
 			'ge.comptes.gestes.k7.titre' => 'Also takes classes',
@@ -49347,6 +49354,10 @@ extension on TraductionsEn {
 			'ge.comptes.etapes.classesNonRetablies' => ({required Object n}) => 'Classes to take up again: ${n}',
 			'ge.comptes.etapes.langueManque' => 'Choose the course language, then continue.',
 			'ge.comptes.etapes.gardeManque' => 'Choose the profile to keep, then continue.',
+			'ge.comptes.etapes.factureSansEquivalent' => ({required Object mois}) => '${mois} invoice: it exists only on this profile',
+			'ge.comptes.etapes.rangARevoir' => ({required Object mois}) => 'The sibling discount of the kept profile is still to be reviewed for ${mois}.',
+			'ge.comptes.etapes.seancesHorsClasse' => ({required Object n}) => 'Places in upcoming sessions outside a class, left untouched: ${n}',
+			'ge.comptes.etapes.pausesNonRetablies' => ({required Object n}) => 'Cancelled pauses that do not come back: ${n}',
 			'ge.comptes.etapes.historique.titre' => 'What this profile carries',
 			'ge.comptes.etapes.historique.facturesFinancees' => ({required Object n}) => 'Paid invoices: ${n}',
 			'ge.comptes.etapes.historique.paiements' => ({required Object n}) => 'Payments: ${n}',
@@ -49360,6 +49371,7 @@ extension on TraductionsEn {
 			'ge.comptes.etapes.historique.notes' => ({required Object n}) => 'Internal notes: ${n}',
 			'ge.comptes.etapes.historique.progression' => ({required Object n}) => 'Progress lines: ${n}',
 			'ge.comptes.etapes.historique.messages' => ({required Object n}) => 'Written messages: ${n}',
+			'ge.comptes.etapes.historique.paiementsEnCours' => ({required Object n}) => 'Payments in progress: ${n}',
 			'ge.familles.titre' => 'Families',
 			'ge.familles.filtreAccesEchu' => 'Expired access',
 			'ge.familles.vues' => 'Family list views',

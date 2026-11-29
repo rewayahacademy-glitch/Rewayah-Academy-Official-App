@@ -19386,7 +19386,8 @@
       "a_retablir": "This person already had a student profile, which was removed: choose Restore the student profile.",
       "double_titulaire": "The family's account holder is never removed as a duplicate profile: choose the other profile.",
       "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
-      "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet."
+      "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
+      "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19991,6 +19992,10 @@
         "classesNonRetablies": "Classes to take up again: {n}",
         "langueManque": "Choose the course language, then continue.",
         "gardeManque": "Choose the profile to keep, then continue.",
+        "factureSansEquivalent": "{mois} invoice: it exists only on this profile",
+        "rangARevoir": "The sibling discount of the kept profile is still to be reviewed for {mois}.",
+        "seancesHorsClasse": "Places in upcoming sessions outside a class, left untouched: {n}",
+        "pausesNonRetablies": "Cancelled pauses that do not come back: {n}",
         "historique": {
           "titre": "What this profile carries",
           "facturesFinancees": "Paid invoices: {n}",
@@ -20004,7 +20009,8 @@
           "devoirs": "Work to prepare: {n}",
           "notes": "Internal notes: {n}",
           "progression": "Progress lines: {n}",
-          "messages": "Written messages: {n}"
+          "messages": "Written messages: {n}",
+          "paiementsEnCours": "Payments in progress: {n}"
         }
       }
     },

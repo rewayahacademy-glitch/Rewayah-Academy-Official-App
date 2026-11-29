@@ -14800,6 +14800,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get double_titulaire => 'لا يُزال صاحب حساب العائلة أبدًا كملف مكرر: اختاروا الملف الآخر.';
 	@override String get garde_pas_eleve => 'الملف الذي يبقى ليس ملف طالب: اختاروا ملفًا آخر من العائلة.';
 	@override String get historique_a_fusionner => 'يحمل هذا الملف أموالًا أو متابعة تعليمية: لا يُزال بل يُدمج. اتركوا الملفين كما هما: دمج الحسابات غير متاح بعد.';
+	@override String get facture_sans_equivalent => 'توجد فاتورة لشهر سابق أو للشهر الحالي على هذا الملف وحده: إنها دين حقيقي لا يزول. يجب تسديدها أولًا، ثم أعيدوا المحاولة.';
 }
 
 // Path: ge.barre
@@ -27886,6 +27887,10 @@ class _Traductions$ge$comptes$etapes$ar extends Traductions$ge$comptes$etapes$fr
 	@override String classesNonRetablies({required Object n}) => 'حلقات يجب استئنافها: ⁨${n}⁩';
 	@override String get langueManque => 'اختاروا لغة الدرس ثم تابعوا.';
 	@override String get gardeManque => 'اختاروا الملف الذي يبقى ثم تابعوا.';
+	@override String factureSansEquivalent({required Object mois}) => 'فاتورة ⁨${mois}⁩: موجودة على هذا الملف وحده';
+	@override String rangARevoir({required Object mois}) => 'خصم الإخوة للملف الذي يبقى يحتاج إلى مراجعة لشهر ⁨${mois}⁩.';
+	@override String seancesHorsClasse({required Object n}) => 'أماكن في حصص قادمة خارج الحلقات، لم تُمسّ: ⁨${n}⁩';
+	@override String pausesNonRetablies({required Object n}) => 'استراحات ملغاة لا تعود: ⁨${n}⁩';
 	@override late final _Traductions$ge$comptes$etapes$historique$ar historique = _Traductions$ge$comptes$etapes$historique$ar._(_root);
 }
 
@@ -32599,6 +32604,7 @@ class _Traductions$ge$comptes$etapes$historique$ar extends Traductions$ge$compte
 	@override String notes({required Object n}) => 'ملاحظات داخلية: ⁨${n}⁩';
 	@override String progression({required Object n}) => 'قيود التقدم: ⁨${n}⁩';
 	@override String messages({required Object n}) => 'رسائل مكتوبة: ⁨${n}⁩';
+	@override String paiementsEnCours({required Object n}) => 'مدفوعات قيد التنفيذ: ⁨${n}⁩';
 }
 
 // Path: com.annonces.administration.moderation.regleMotif
@@ -49897,6 +49903,7 @@ extension on TraductionsAr {
 			'ge.codes.double_titulaire' => 'لا يُزال صاحب حساب العائلة أبدًا كملف مكرر: اختاروا الملف الآخر.',
 			'ge.codes.garde_pas_eleve' => 'الملف الذي يبقى ليس ملف طالب: اختاروا ملفًا آخر من العائلة.',
 			'ge.codes.historique_a_fusionner' => 'يحمل هذا الملف أموالًا أو متابعة تعليمية: لا يُزال بل يُدمج. اتركوا الملفين كما هما: دمج الحسابات غير متاح بعد.',
+			'ge.codes.facture_sans_equivalent' => 'توجد فاتورة لشهر سابق أو للشهر الحالي على هذا الملف وحده: إنها دين حقيقي لا يزول. يجب تسديدها أولًا، ثم أعيدوا المحاولة.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
 			'ge.barre.interrompues' => 'تسجيلات متوقفة',
@@ -50327,9 +50334,9 @@ extension on TraductionsAr {
 			'ge.comptes.gestes.k2Tuteur.titre' => 'لا يتابع دروسًا (وليّ أمر فقط)',
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'يبقى الشخص وليّ أمر عائلته، وصاحب الحساب إن كان كذلك؛ يُزال ملف الطالب فقط. لا يُحذف شيء: يمكن استعادته.',
 			'ge.comptes.gestes.k2Tuteur.cote' => 'يحتفظ الشخص بحساب وليّ الأمر ولا يبقى له ملف طالب. يُبلَّغ داخل التطبيق.',
-			'ge.comptes.gestes.retablir.titre' => 'استعادة ملف الطالب',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.gestes.retablir.titre' => 'استعادة ملف الطالب',
 			'ge.comptes.gestes.retablir.phrase' => 'يعيد فتح ملف الطالب الذي أُزيل. لا تعود الحلقات التي غادرها ولا الفواتير الملغاة: ألحقوا الشخص بحلقة من جديد عند الحاجة.',
 			'ge.comptes.gestes.retablir.cote' => 'يستعيد الشخص ملف الطالب. يُبلَّغ داخل التطبيق.',
 			'ge.comptes.gestes.k7.titre' => 'يتابع دروسًا أيضًا',
@@ -50398,6 +50405,10 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.classesNonRetablies' => ({required Object n}) => 'حلقات يجب استئنافها: ⁨${n}⁩',
 			'ge.comptes.etapes.langueManque' => 'اختاروا لغة الدرس ثم تابعوا.',
 			'ge.comptes.etapes.gardeManque' => 'اختاروا الملف الذي يبقى ثم تابعوا.',
+			'ge.comptes.etapes.factureSansEquivalent' => ({required Object mois}) => 'فاتورة ⁨${mois}⁩: موجودة على هذا الملف وحده',
+			'ge.comptes.etapes.rangARevoir' => ({required Object mois}) => 'خصم الإخوة للملف الذي يبقى يحتاج إلى مراجعة لشهر ⁨${mois}⁩.',
+			'ge.comptes.etapes.seancesHorsClasse' => ({required Object n}) => 'أماكن في حصص قادمة خارج الحلقات، لم تُمسّ: ⁨${n}⁩',
+			'ge.comptes.etapes.pausesNonRetablies' => ({required Object n}) => 'استراحات ملغاة لا تعود: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.titre' => 'ما يحمله هذا الملف',
 			'ge.comptes.etapes.historique.facturesFinancees' => ({required Object n}) => 'فواتير مدفوعة: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.paiements' => ({required Object n}) => 'مدفوعات: ⁨${n}⁩',
@@ -50411,6 +50422,7 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.historique.notes' => ({required Object n}) => 'ملاحظات داخلية: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.progression' => ({required Object n}) => 'قيود التقدم: ⁨${n}⁩',
 			'ge.comptes.etapes.historique.messages' => ({required Object n}) => 'رسائل مكتوبة: ⁨${n}⁩',
+			'ge.comptes.etapes.historique.paiementsEnCours' => ({required Object n}) => 'مدفوعات قيد التنفيذ: ⁨${n}⁩',
 			'ge.familles.titre' => 'العائلات',
 			'ge.familles.filtreAccesEchu' => 'انتهاء الوصول',
 			'ge.familles.vues' => 'عروض قائمة العائلات',

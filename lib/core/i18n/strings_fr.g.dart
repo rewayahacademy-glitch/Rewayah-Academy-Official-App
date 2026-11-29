@@ -29783,6 +29783,9 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.'
 	String get historique_a_fusionner => 'Ce profil porte de l\'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n\'existe pas encore.';
+
+	/// fr: 'Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.'
+	String get facture_sans_equivalent => 'Une facture d\'un mois passé ou du mois en cours n\'existe que sur ce profil : c\'est une vraie dette, elle ne disparaît pas. Elle doit d\'abord être réglée ; recommencez ensuite.';
 }
 
 // Path: ge.barre
@@ -54398,6 +54401,18 @@ class Traductions$ge$comptes$etapes$fr {
 	/// fr: 'Choisissez le profil à garder, puis continuez.'
 	String get gardeManque => 'Choisissez le profil à garder, puis continuez.';
 
+	/// fr: 'Facture de {mois} : elle n'existe que sur ce profil'
+	String factureSansEquivalent({required Object mois}) => 'Facture de ${mois} : elle n\'existe que sur ce profil';
+
+	/// fr: 'La remise de fratrie du profil gardé reste à revoir pour {mois}.'
+	String rangARevoir({required Object mois}) => 'La remise de fratrie du profil gardé reste à revoir pour ${mois}.';
+
+	/// fr: 'Places dans des séances à venir hors classe, non touchées : {n}'
+	String seancesHorsClasse({required Object n}) => 'Places dans des séances à venir hors classe, non touchées : ${n}';
+
+	/// fr: 'Pauses annulées qui ne reviennent pas : {n}'
+	String pausesNonRetablies({required Object n}) => 'Pauses annulées qui ne reviennent pas : ${n}';
+
 	late final Traductions$ge$comptes$etapes$historique$fr historique = Traductions$ge$comptes$etapes$historique$fr.internal(_root);
 }
 
@@ -63047,6 +63062,9 @@ class Traductions$ge$comptes$etapes$historique$fr {
 
 	/// fr: 'Messages écrits : {n}'
 	String messages({required Object n}) => 'Messages écrits : ${n}';
+
+	/// fr: 'Paiements en cours : {n}'
+	String paiementsEnCours({required Object n}) => 'Paiements en cours : ${n}';
 }
 
 // Path: recrutement.parcours.presentation.p1.academie
@@ -81129,6 +81147,7 @@ extension on Traductions {
 			'ge.codes.double_titulaire' => 'Le titulaire de la famille n\'est jamais retiré comme profil en double : choisissez l\'autre profil.',
 			'ge.codes.garde_pas_eleve' => 'Le profil à garder n\'est pas élève : choisissez un autre profil de la famille.',
 			'ge.codes.historique_a_fusionner' => 'Ce profil porte de l\'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n\'existe pas encore.',
+			'ge.codes.facture_sans_equivalent' => 'Une facture d\'un mois passé ou du mois en cours n\'existe que sur ce profil : c\'est une vraie dette, elle ne disparaît pas. Elle doit d\'abord être réglée ; recommencez ensuite.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -81559,9 +81578,9 @@ extension on Traductions {
 			'ge.comptes.gestes.k2Tuteur.titre' => 'Ne suit pas de cours (tuteur seulement)',
 			'ge.comptes.gestes.k2Tuteur.phrase' => 'La personne reste tuteur de sa famille, et titulaire si elle l\'est ; seul son profil d\'élève est retiré. Rien n\'est supprimé : il peut être rétabli.',
 			'ge.comptes.gestes.k2Tuteur.cote' => 'La personne garde son compte de tuteur et n\'a plus de profil d\'élève. Elle est prévenue dans l\'application.',
-			'ge.comptes.gestes.retablir.titre' => 'Rétablir le profil d\'élève',
 			_ => null,
 		} ?? switch (path) {
+			'ge.comptes.gestes.retablir.titre' => 'Rétablir le profil d\'élève',
 			'ge.comptes.gestes.retablir.phrase' => 'Rouvre le profil d\'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.',
 			'ge.comptes.gestes.retablir.cote' => 'La personne retrouve son profil d\'élève. Elle est prévenue dans l\'application.',
 			'ge.comptes.gestes.k7.titre' => 'Suit aussi des cours',
@@ -81630,6 +81649,10 @@ extension on Traductions {
 			'ge.comptes.etapes.classesNonRetablies' => ({required Object n}) => 'Classes à reprendre : ${n}',
 			'ge.comptes.etapes.langueManque' => 'Choisissez la langue du cours, puis continuez.',
 			'ge.comptes.etapes.gardeManque' => 'Choisissez le profil à garder, puis continuez.',
+			'ge.comptes.etapes.factureSansEquivalent' => ({required Object mois}) => 'Facture de ${mois} : elle n\'existe que sur ce profil',
+			'ge.comptes.etapes.rangARevoir' => ({required Object mois}) => 'La remise de fratrie du profil gardé reste à revoir pour ${mois}.',
+			'ge.comptes.etapes.seancesHorsClasse' => ({required Object n}) => 'Places dans des séances à venir hors classe, non touchées : ${n}',
+			'ge.comptes.etapes.pausesNonRetablies' => ({required Object n}) => 'Pauses annulées qui ne reviennent pas : ${n}',
 			'ge.comptes.etapes.historique.titre' => 'Ce que porte ce profil',
 			'ge.comptes.etapes.historique.facturesFinancees' => ({required Object n}) => 'Factures payées : ${n}',
 			'ge.comptes.etapes.historique.paiements' => ({required Object n}) => 'Paiements : ${n}',
@@ -81643,6 +81666,7 @@ extension on Traductions {
 			'ge.comptes.etapes.historique.notes' => ({required Object n}) => 'Notes internes : ${n}',
 			'ge.comptes.etapes.historique.progression' => ({required Object n}) => 'Lignes de progression : ${n}',
 			'ge.comptes.etapes.historique.messages' => ({required Object n}) => 'Messages écrits : ${n}',
+			'ge.comptes.etapes.historique.paiementsEnCours' => ({required Object n}) => 'Paiements en cours : ${n}',
 			'ge.familles.titre' => 'Familles',
 			'ge.familles.filtreAccesEchu' => 'Accès échus',
 			'ge.familles.vues' => 'Vues de la liste des familles',

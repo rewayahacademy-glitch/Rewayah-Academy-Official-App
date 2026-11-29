@@ -9,14 +9,21 @@
 -- K11 (pilote) : un profil en double n'est pas une personne : ses factures non financees sont annulees, celle du mois
 -- courant comprise (motif profil_double). S'il porte de l'argent ou un historique pedagogique, le geste est refuse
 -- (historique_a_fusionner), et ce cas attend la vraie fusion (K6, vague 2).
+-- K11 precise (pilote, 29/11, apres relecture) : une facture non financee du double pour un mois M n'est annulee que si
+-- le profil garde a une facture non annulee pour M (double facturation) ou si M est a venir ; sinon, pour un mois passe
+-- ou le mois courant, refus facture_sans_equivalent (une vraie dette ne disparait jamais). Seul un compte de role eleve,
+-- hors comptes de l'equipe, et jamais la personne qui agit, peut etre retire comme double (un tuteur se corrige par K2).
+-- Une part d'une commande de recharge en cours refuse le geste ; les commandes du double et la facturation des mois
+-- touches sont verrouillees avant la verification. Le rang de fratrie n'est pas recalcule : la reponse dit les mois ou
+-- la remise du garde reste a revoir.
 --
 -- Ce que le fichier pose :
 --   1. public.retirer_profil_double(p_double, p_garde, p_motif, p_cle) et son inverse
 --      public.retablir_profil_double(p_double, p_motif, p_cle), capacite comptes.corriger, agent jamais, meme socle que
 --      K1 a K5 (ouvrir, verrous foyer puis eleves, idempotence, private.corrections_comptes avant et apres, journal sur
 --      les deux profils et la famille, audit, notification compte_corrige au titulaire).
---      Effets du retrait : TOUTES les factures a_financer du double sont annulees (motif profil_double ; le mois courant
---      compris : c'est K11), puis private.ge_comptes_sortir (classes quittees, places des seances a venir rendues,
+--      Effets du retrait : les factures a_financer annulables du double (voir K11 precise) sont annulees (motif
+--      profil_double), puis private.ge_comptes_sortir (classes quittees, places des seances a venir rendues,
 --      pauses annulees, depart, ligne de la demande marquee). Les lignes de seance et de presence passees restent sur le
 --      double : rien sur la paie. Puis retrait reversible : profil d'eleve date, profil date (deleted_at, compte
 --      desactive, acces ferme), connexion bannie (date finie, 20261125500000), l'ancienne valeur gardee dans "avant".
@@ -26,10 +33,11 @@
 --      direction_restaurer_comptes, retraits_comptes_lister, invitation_compte_ancien_a_liberer ; cette derniere admet
 --      un profil date sans ligne). Un double n'apparait donc pas dans "Comptes supprimes" : il se retablit ici.
 --      L'inverse remet ce que "avant" decrit (profil, profil d'eleve, statut, acces, bannissement, depart, ligne de
---      la demande). Les factures annulees restent annulees et les classes quittees ne reviennent pas : la reponse le
---      dit, la direction les reemet ou replace.
+--      la demande). Les factures annulees restent annulees, les classes quittees et les pauses annulees ne reviennent
+--      pas : la reponse le dit, la direction les reemet ou replace.
 --   2. public.apercu_correction connait les deux gestes (classes quittees, chaque facture annulee avec son mois et son
---      montant, seances qui restent sur le profil retire).
+--      montant, mois ou la remise de fratrie du garde reste a revoir, seances qui restent sur le profil retire, places
+--      dans des seances a venir hors classe, non touchees).
 --   3. public.lire_famille rend les doubles retires de la famille (doublesRetires : id, prenom, nom, retireLe, garde).
 --
 -- Rien n'est supprime ; aucune donnee existante n'est touchee a l'installation. Aucun caractere non ASCII dans le code
@@ -123,7 +131,8 @@ INSERT INTO private.gestes_catalogue (nom, capacite, rubrique, description, para
 -- ---------------------------------------------------------------------------
 
 -- Ce que porte un profil : argent et historique pedagogique. Tout nombre non nul (et plus d'une ligne de progression)
--- interdit le retrait : c'est une fusion (K6, vague 2).
+-- interdit le retrait : c'est une fusion (K6, vague 2). Une part d'une commande de recharge en cours (Stripe) compte :
+-- sinon, le profil retire, le webhook de la commande echouerait (bf1_valider_beneficiaire) et rien ne serait credite.
 CREATE FUNCTION private.ge_double_historique(p_double uuid)
 RETURNS jsonb
 LANGUAGE sql
@@ -136,6 +145,10 @@ AS $function$
                            WHERE f.profile_id = p_double AND f.statut = 'financee'),
     'paiements', (SELECT pg_catalog.count(*) FROM public.paiements_saisis x WHERE x.profile_id = p_double)
                  + (SELECT pg_catalog.count(*) FROM public.paiements_soumis x WHERE x.profile_id = p_double),
+    'paiementsEnCours', (SELECT pg_catalog.count(*) FROM public.commandes_recharge_allocations a
+                           JOIN public.commandes_recharge c ON c.id = a.commande_id
+                          WHERE a.profile_id = p_double
+                            AND c.etat IN ('preparing', 'awaiting_confirmation', 'confirmed', 'allocation_in_progress')),
     'portefeuille', (SELECT pg_catalog.count(*) FROM public.wallet_entries x WHERE x.beneficiaire_id = p_double),
     'bourses', (SELECT pg_catalog.count(*) FROM public.bourses_eleves x WHERE x.profile_id = p_double),
     'evaluations', (SELECT pg_catalog.count(*) FROM public.evaluations x WHERE x.student_id = p_double),
@@ -148,8 +161,23 @@ AS $function$
     'messages', (SELECT pg_catalog.count(*) FROM public.com_messages x WHERE x.auteur_id = p_double));
 $function$;
 
+-- Les factures non financees du double qui seront annulees (K11 precise par le pilote, 29/11) : un mois a venir, ou un
+-- mois ou le profil garde a lui aussi une facture non annulee (c'est une double facturation). Une facture d'un mois
+-- passe ou du mois courant sans equivalent chez le garde est une vraie dette : elle n'est jamais annulee ici.
+CREATE FUNCTION private.ge_double_facture_annulable(p_mois date, p_garde uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT p_mois > private.fac_mois_courant()
+      OR EXISTS (SELECT 1 FROM public.factures_mensuelles g
+                  WHERE g.profile_id = p_garde AND g.mois = p_mois AND g.statut <> 'annulee');
+$function$;
+
 -- Ce que le retrait ferait : un seul calcul, pour l'apercu et pour la reponse du geste.
-CREATE FUNCTION private.ge_double_effets(p_double uuid)
+CREATE FUNCTION private.ge_double_effets(p_double uuid, p_garde uuid)
 RETURNS jsonb
 LANGUAGE sql
 STABLE
@@ -163,16 +191,34 @@ AS $function$
                         WHERE x.student_id = p_double AND x.statut IN ('demandee', 'acceptee')
                           AND x.fin >= private.jour_academie()),
     'facturesAnnulees', (SELECT pg_catalog.count(*) FROM public.factures_mensuelles f
-                          WHERE f.profile_id = p_double AND f.statut = 'a_financer'),
+                          WHERE f.profile_id = p_double AND f.statut = 'a_financer'
+                            AND private.ge_double_facture_annulable(f.mois, p_garde)),
     'factures', (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                           'id', f.id, 'mois', f.mois, 'totalMineur', f.total_mineur, 'devise', f.devise)
                         ORDER BY f.mois, f.id), '[]'::jsonb)
                    FROM public.factures_mensuelles f
-                  WHERE f.profile_id = p_double AND f.statut = 'a_financer'),
+                  WHERE f.profile_id = p_double AND f.statut = 'a_financer'
+                    AND private.ge_double_facture_annulable(f.mois, p_garde)),
+    -- Un mois touche ou le double avait un rang de fratrie plus petit que le garde : la remise du garde (calculee sur
+    -- son rang) reste a revoir par la direction. Rien n'est recalcule ici.
+    'rangARevoir', (SELECT coalesce(pg_catalog.jsonb_agg(DISTINCT f.mois ORDER BY f.mois), '[]'::jsonb)
+                      FROM public.factures_mensuelles f
+                      JOIN public.factures_mensuelles g
+                        ON g.profile_id = p_garde AND g.mois = f.mois AND g.statut <> 'annulee'
+                     WHERE f.profile_id = p_double AND f.statut = 'a_financer'
+                       AND f.rang_familial < g.rang_familial),
     'seancesConservees', (SELECT pg_catalog.count(DISTINCT sp.session_id) FROM public.session_participants sp
                             JOIN public.sessions s ON s.id = sp.session_id
                            WHERE sp.profile_id = p_double AND sp.deleted_at IS NULL
-                             AND s.started_at <= pg_catalog.now()));
+                             AND s.started_at <= pg_catalog.now()),
+    -- Les places du double dans des seances a venir qui ne sont pas d'une de ses classes : elles ne sont pas touchees.
+    'seancesAVenirHorsClasse', (SELECT pg_catalog.count(DISTINCT sp.session_id) FROM public.session_participants sp
+                                  JOIN public.sessions s ON s.id = sp.session_id AND s.deleted_at IS NULL
+                                 WHERE sp.profile_id = p_double AND sp.deleted_at IS NULL
+                                   AND s.started_at > pg_catalog.now()
+                                   AND (s.groupe_id IS NULL OR s.groupe_id NOT IN (
+                                          SELECT m.groupe_id FROM public.groupe_membres m
+                                           WHERE m.student_id = p_double AND m.left_at IS NULL))));
 $function$;
 
 -- La derniere correction de comptes d'un profil (pour savoir s'il a ete retire comme double, et ce qu'il faut rouvrir).
@@ -189,7 +235,7 @@ AS $function$
 $function$;
 
 -- Le retrait : rend NULL si le geste est possible, sinon {code, params}.
-CREATE FUNCTION private.ge_double_verif(p_double uuid, p_garde uuid)
+CREATE FUNCTION private.ge_double_verif(p_double uuid, p_garde uuid, p_acteur uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
 STABLE
@@ -201,6 +247,7 @@ DECLARE
   v_g public.profiles;
   v_h jsonb;
   v_n bigint;
+  v_mois jsonb;
 BEGIN
   SELECT p.* INTO v_d FROM public.profiles p WHERE p.id = p_double;
   IF NOT FOUND THEN
@@ -211,6 +258,9 @@ BEGIN
       RETURN pg_catalog.jsonb_build_object('code', 'deja_fait', 'params', '{}'::jsonb);
     END IF;
     RETURN pg_catalog.jsonb_build_object('code', 'introuvable', 'params', pg_catalog.jsonb_build_object('cible', 'profil'));
+  END IF;
+  IF p_double IS NOT DISTINCT FROM p_acteur THEN
+    RETURN pg_catalog.jsonb_build_object('code', 'etat_incompatible', 'params', pg_catalog.jsonb_build_object('etat', 'soi_meme'));
   END IF;
   IF p_garde IS NULL OR p_garde = p_double THEN
     RETURN pg_catalog.jsonb_build_object('code', 'parametre_invalide', 'params', pg_catalog.jsonb_build_object('champ', 'garde'));
@@ -224,6 +274,12 @@ BEGIN
   END IF;
   IF private.ge_titulaire_de(v_d.household_id) IS NOT DISTINCT FROM p_double THEN
     RETURN pg_catalog.jsonb_build_object('code', 'double_titulaire', 'params', '{}'::jsonb);
+  END IF;
+  -- Seul un compte d'eleve est un double : un tuteur qui apprend se corrige par K2 (son compte reste), un compte de
+  -- l'equipe jamais par ce geste.
+  IF v_d.role IS DISTINCT FROM 'student'
+     OR EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = p_double) THEN
+    RETURN pg_catalog.jsonb_build_object('code', 'etat_incompatible', 'params', pg_catalog.jsonb_build_object('etat', 'role'));
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.student_profiles s WHERE s.profile_id = p_double AND s.deleted_at IS NULL) THEN
     RETURN pg_catalog.jsonb_build_object('code', 'pas_eleve', 'params', pg_catalog.jsonb_build_object('cible', 'profil'));
@@ -244,6 +300,15 @@ BEGIN
       OR (e.key <> 'progression' AND (e.value #>> '{}')::bigint > 0);
   IF v_n > 0 THEN
     RETURN pg_catalog.jsonb_build_object('code', 'historique_a_fusionner', 'params', v_h);
+  END IF;
+  -- Une vraie dette ne disparait jamais : une facture non financee d'un mois passe ou du mois courant, sans facture du
+  -- garde pour le meme mois, refuse le geste (les mois en parametres).
+  SELECT pg_catalog.jsonb_agg(DISTINCT f.mois ORDER BY f.mois) INTO v_mois
+    FROM public.factures_mensuelles f
+   WHERE f.profile_id = p_double AND f.statut = 'a_financer'
+     AND NOT private.ge_double_facture_annulable(f.mois, p_garde);
+  IF v_mois IS NOT NULL THEN
+    RETURN pg_catalog.jsonb_build_object('code', 'facture_sans_equivalent', 'params', pg_catalog.jsonb_build_object('mois', v_mois));
   END IF;
   RETURN NULL;
 END;
@@ -287,7 +352,8 @@ BEGIN
 END;
 $function$;
 
--- Ce que l'inverse ne remet pas : les factures annulees et les classes quittees (gestes ordinaires de la direction).
+-- Ce que l'inverse ne remet pas : les factures annulees, les classes quittees et les pauses annulees (gestes ordinaires
+-- de la direction).
 CREATE FUNCTION private.ge_double_effets_retablir(p_double uuid)
 RETURNS jsonb
 LANGUAGE sql
@@ -299,7 +365,9 @@ AS $function$
     'facturesRestentAnnulees',
       coalesce(pg_catalog.jsonb_array_length((private.ge_double_derniere(p_double)).avant #> '{annule,factures}'), 0),
     'classesNonRetablies',
-      coalesce(pg_catalog.jsonb_array_length((private.ge_double_derniere(p_double)).avant #> '{annule,appartenances}'), 0));
+      coalesce(pg_catalog.jsonb_array_length((private.ge_double_derniere(p_double)).avant #> '{annule,appartenances}'), 0),
+    'pausesNonRetablies',
+      coalesce(pg_catalog.jsonb_array_length((private.ge_double_derniere(p_double)).avant #> '{annule,pauses}'), 0));
 $function$;
 
 -- ---------------------------------------------------------------------------
@@ -329,6 +397,7 @@ DECLARE
   v_id uuid := pg_catalog.gen_random_uuid();
   v_donnees jsonb;
   v_titulaire uuid;
+  v_mois date;
 BEGIN
   v_o := private.ge_ouvrir('retirer_profil_double', p_cle,
     pg_catalog.jsonb_build_object('double', p_double, 'garde', p_garde), p_motif);
@@ -349,8 +418,24 @@ BEGIN
     v_foyer := private.ge_foyer_de(p_double);
     IF v_foyer IS NOT NULL THEN PERFORM private.ge_verrouiller('foyer', v_foyer); END IF;
   END IF;
+  -- Les commandes de recharge qui portent une part pour le double : le webhook de paiement prend le meme verrou
+  -- (recharge_evenement_stripe, FOR UPDATE) ; une commande qui change d'etat attend la fin du geste, et inversement.
+  PERFORM 1 FROM public.commandes_recharge c
+   WHERE c.id IN (SELECT a.commande_id FROM public.commandes_recharge_allocations a WHERE a.profile_id = p_double)
+   ORDER BY c.id
+     FOR UPDATE;
+  -- La facturation de chaque mois touche : le meme verrou que private.fac_emettre_facture.
+  IF v_foyer IS NOT NULL THEN
+    FOR v_mois IN
+      SELECT DISTINCT f.mois FROM public.factures_mensuelles f
+       WHERE f.profile_id = p_double AND f.statut = 'a_financer' ORDER BY f.mois
+    LOOP
+      PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+        'facturation:' || v_foyer::text || ':' || v_mois::text, 0));
+    END LOOP;
+  END IF;
 
-  v_v := private.ge_double_verif(p_double, p_garde);
+  v_v := private.ge_double_verif(p_double, p_garde, v_acteur);
   IF v_v IS NOT NULL THEN
     IF v_v ->> 'code' = 'deja_fait' THEN
       RETURN private.ge_comptes_deja('retirer_profil_double', v_o, 'eleve', p_double,
@@ -360,15 +445,17 @@ BEGIN
   END IF;
 
   SELECT p.* INTO v_p FROM public.profiles p WHERE p.id = p_double;
-  v_effets := private.ge_double_effets(p_double);
+  v_effets := private.ge_double_effets(p_double, p_garde);
   v_avant := private.ge_comptes_etat(p_double);
 
-  -- 1. Toutes ses factures non financees : annulees (le mois courant compris, K11), jamais supprimees. Celles qui sont
-  --    financees ont deja refuse le geste (historique_a_fusionner).
+  -- 1. Ses factures non financees d'un mois a venir, ou d'un mois ou le garde est aussi facture (K11 precise) :
+  --    annulees, jamais supprimees. La verification a deja refuse une facture passee sans equivalent (vraie dette) et
+  --    une facture financee (historique_a_fusionner).
   WITH u AS (
     UPDATE public.factures_mensuelles f
        SET statut = 'annulee', annulee_le = v_maintenant, annulee_par = v_acteur, motif_annulation = 'profil_double'
      WHERE f.profile_id = p_double AND f.statut = 'a_financer'
+       AND private.ge_double_facture_annulable(f.mois, p_garde)
     RETURNING f.id, f.mois, f.total_mineur, f.devise)
   SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
            'id', u.id, 'mois', u.mois, 'totalMineur', u.total_mineur, 'devise', u.devise) ORDER BY u.mois, u.id), '[]'::jsonb)
@@ -406,7 +493,9 @@ BEGIN
     'pausesAnnulees', v_sortie -> 'pausesAnnulees',
     'facturesAnnulees', pg_catalog.jsonb_array_length(v_factures),
     'factures', v_factures,
-    'seancesConservees', v_effets -> 'seancesConservees');
+    'rangARevoir', v_effets -> 'rangARevoir',
+    'seancesConservees', v_effets -> 'seancesConservees',
+    'seancesAVenirHorsClasse', v_effets -> 'seancesAVenirHorsClasse');
 
   INSERT INTO private.corrections_comptes (id, geste, profile_id, foyer_id, acteur_id, cle, avant, apres)
   VALUES (v_id, 'retirer_profil_double', p_double, v_foyer, v_acteur, p_cle,
@@ -525,8 +614,9 @@ BEGIN
   EXECUTE pg_temp.remplacer(pg_catalog.pg_get_functiondef(v_f),
 $a$    WHEN 'changer_type_eleve' THEN$a$,
 $b$    WHEN 'retirer_profil_double' THEN
-      v_v := private.ge_double_verif(p_profil, nullif(v_par ->> 'garde', '')::uuid);
-      v_effets := private.ge_double_effets(p_profil);
+      v_v := private.ge_double_verif(p_profil, nullif(v_par ->> 'garde', '')::uuid,
+                                     private.exiger_capacite('comptes.corriger'));
+      v_effets := private.ge_double_effets(p_profil, nullif(v_par ->> 'garde', '')::uuid);
     WHEN 'retablir_profil_double' THEN
       v_v := private.ge_double_verif_retablir(p_profil);
       v_effets := private.ge_double_effets_retablir(p_profil);
@@ -600,9 +690,10 @@ DECLARE
 BEGIN
   FOREACH v_f IN ARRAY ARRAY[
     'private.ge_double_historique(uuid)'::pg_catalog.regprocedure,
-    'private.ge_double_effets(uuid)'::pg_catalog.regprocedure,
+    'private.ge_double_facture_annulable(date,uuid)'::pg_catalog.regprocedure,
+    'private.ge_double_effets(uuid,uuid)'::pg_catalog.regprocedure,
     'private.ge_double_derniere(uuid)'::pg_catalog.regprocedure,
-    'private.ge_double_verif(uuid,uuid)'::pg_catalog.regprocedure,
+    'private.ge_double_verif(uuid,uuid,uuid)'::pg_catalog.regprocedure,
     'private.ge_double_verif_retablir(uuid)'::pg_catalog.regprocedure,
     'private.ge_double_effets_retablir(uuid)'::pg_catalog.regprocedure
   ] LOOP
@@ -646,9 +737,10 @@ DECLARE
 BEGIN
   FOREACH v_f IN ARRAY ARRAY[
     'private.ge_double_historique(uuid)'::pg_catalog.regprocedure,
-    'private.ge_double_effets(uuid)'::pg_catalog.regprocedure,
+    'private.ge_double_facture_annulable(date,uuid)'::pg_catalog.regprocedure,
+    'private.ge_double_effets(uuid,uuid)'::pg_catalog.regprocedure,
     'private.ge_double_derniere(uuid)'::pg_catalog.regprocedure,
-    'private.ge_double_verif(uuid,uuid)'::pg_catalog.regprocedure,
+    'private.ge_double_verif(uuid,uuid,uuid)'::pg_catalog.regprocedure,
     'private.ge_double_verif_retablir(uuid)'::pg_catalog.regprocedure,
     'private.ge_double_effets_retablir(uuid)'::pg_catalog.regprocedure,
     'public.retirer_profil_double(uuid,uuid,text,uuid)'::pg_catalog.regprocedure,

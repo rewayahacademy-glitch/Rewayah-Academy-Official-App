@@ -893,6 +893,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       return v is num ? v.toInt() : null;
     }
 
+    final List<String> rangs = _mois(a.effets['rangARevoir']);
     final List<String> factures = <String>[
       for (final Object? f
           in (a.effets['factures'] as List?) ?? const <Object?>[])
@@ -930,8 +931,21 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         k.facturesRestentAnnulees(n: c),
       if (n('classesNonRetablies') case final int c when c > 0)
         k.classesNonRetablies(n: c),
+      if (n('pausesNonRetablies') case final int c when c > 0)
+        k.pausesNonRetablies(n: c),
+      if (n('seancesAVenirHorsClasse') case final int c when c > 0)
+        k.seancesHorsClasse(n: c),
+      // Le rang de fratrie n'est pas recalcule : la direction revoit la remise.
+      if (rangs.isNotEmpty) k.rangARevoir(mois: rangs.join(', ')),
     ];
   }
+
+  /// Des mois rendus par le serveur (« 2026-11-01 »), en toutes lettres.
+  static List<String> _mois(Object? liste) => <String>[
+    for (final Object? m in (liste as List?) ?? const <Object?>[])
+      if (m is String && DateTime.tryParse(m) != null)
+        nomDuMois(DateTime.parse(m), avecAnnee: true),
+  ];
 
   /// Ce que porte un profil en double qui ne peut pas etre retire.
   List<String> _lignesHistorique(Map<String, Object?> params) {
@@ -945,6 +959,8 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       if (n('facturesFinancees') > 0)
         h.facturesFinancees(n: n('facturesFinancees')),
       if (n('paiements') > 0) h.paiements(n: n('paiements')),
+      if (n('paiementsEnCours') > 0)
+        h.paiementsEnCours(n: n('paiementsEnCours')),
       if (n('portefeuille') > 0) h.portefeuille(n: n('portefeuille')),
       if (n('bourses') > 0) h.bourses(n: n('bourses')),
       if (n('evaluations') > 0) h.evaluations(n: n('evaluations')),
@@ -964,9 +980,16 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final List<String> lignes = _lignesEffets(a);
-    final List<String> historique = a.blocage?.code == 'historique_a_fusionner'
-        ? _lignesHistorique(a.blocage!.params)
-        : const <String>[];
+    // Ce qui empeche le retrait d'un double, ligne a ligne : ce que le profil
+    // porte, ou les factures qui n'existent que sur lui (une vraie dette).
+    final List<String> historique = switch (a.blocage?.code) {
+      'historique_a_fusionner' => _lignesHistorique(a.blocage!.params),
+      'facture_sans_equivalent' => <String>[
+        for (final String m in _mois(a.blocage!.params['mois']))
+          k.factureSansEquivalent(mois: m),
+      ],
+      _ => const <String>[],
+    };
     return Column(
       key: FeuilleCorrection.cleApercu,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1005,12 +1028,13 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
           ),
           if (historique.isNotEmpty) ...<Widget>[
             Ecart.vMd,
-            Text(
-              k.historique.titre,
-              style: palette.inkStrong.applyTo(
-                textes.titleSmall ?? const TextStyle(),
+            if (a.blocage!.code == 'historique_a_fusionner')
+              Text(
+                k.historique.titre,
+                style: palette.inkStrong.applyTo(
+                  textes.titleSmall ?? const TextStyle(),
+                ),
               ),
-            ),
             Ecart.vXs,
             for (final String l in historique)
               Padding(
