@@ -90,10 +90,10 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "pr_ouverte",
+   "statut": "fusionnee",
    "branche": "claude/student-management-redesign-c8uhaq-socle",
    "pr": 729,
-   "preuve": "socle SQL (7 tables, 42 capacités, 17 fonctions) : S1-S14 verts sur Postgres nu ; socle Dart sur …-dart-socle (16 tests) ; ajout en cours de 20261210115500 (CHECK des notifications)"
+   "preuve": "socle SQL (7 tables, 42 capacités, 17 fonctions) : S1-S14 verts sur Postgres nu ; socle Dart sur …-dart-socle (16 tests) ; ajout en cours de 20261210115500 (CHECK des notifications) ; PR #729 fusionnée (5de1ea1) après CI verte et rejeu du pilote ; installation 115000 + 115500 confiée à l'agent d'installation"
   },
   {
    "id": "V1-S-COMPTES",
