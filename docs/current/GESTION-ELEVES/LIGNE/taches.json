@@ -258,10 +258,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
-      "pr": null,
-      "preuve": null
+      "pr": 738,
+      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration."
     },
     {
       "id": "V1-E-ELEVES-FAMILLES",
