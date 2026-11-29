@@ -2,7 +2,7 @@
 
 Ouvert le 29/11/2026 sur demande du directeur. Hors Boucle 1 et hors code de l'application.
 
-- Stratégie éditoriale (proposition, décisions D2, D3, D4 tranchées le 29/11) : `strategie-contenu.html`
+- Stratégie éditoriale, VALIDÉE par le directeur le 29/11/2026 : `strategie-contenu.html`
   (aussi publiée : https://claude.ai/artifact/DbSabF8jjrqcFRzwKUAwE1).
 - Gabarit de montage, runbook, format du scénario et de la fiche de tournage : compétence
   `.claude/skills/video-rewayah/` (conçue par Fable le 29/11, à appliquer par les petits modèles).
@@ -17,3 +17,10 @@ Décisions du directeur, 29/11/2026 :
 - Fable conçoit le gabarit une fois ; ensuite Sonnet et Haiku l'appliquent.
 
 Pilote « Hier : al-Khwârizmî » rendu le 29/11, en attente de l'avis du directeur (non écouté par les agents).
+
+Ajouts du directeur, 29/11/2026 (ligne validée) :
+- Calendrier des événements marquants de l'année (fêtes, ramadan, rentrée, Halloween, Noël…) : §5 bis.
+- Série « Nos héros » : savants, savantes et lecteurs du Coran (histoire des lectures, les dix lecteurs et
+  leurs transmetteurs) comme modèles pour les enfants et les adultes : §5 ter. Aucun prophète ni compagnon
+  représenté.
+- Sons validés ; le son ne déborde jamais sur la voix (dosage dans video-rewayah §10).
