@@ -178,3 +178,23 @@ Source : `EVALUATION.md` §6 (Fable, 893 lignes). Le pilote retient les recomman
   famille qui donne son numéro à l'enseignant est masquée aussi), selon la lettre de C1 bis (« empêcher l'échange de
   numéros entre enseignants […] et les familles »). Le super administrateur et les fils famille ↔ direction ne sont
   jamais filtrés. Modifiable par le directeur.
+
+## Arbitrages du 29/11 à 3 h 35 UTC (directeur : « Il n'y a rien qui est bloqué par ma réponse. Je t'ai dit de choisir. »)
+
+- **M4 bis (remplace l'attente de réponse sur M4).** Une classe vide dont le genre n'est pas réglé (« indéterminé »,
+  non mixte) reçoit son genre du **premier élève placé** : le placement règle le genre de la classe dans la même
+  transaction (hommes ou femmes pour les adultes, garçons ou filles pour les enfants), l'écrit au journal et le dit à
+  l'écran. Ensuite la règle de genre s'applique normalement : personne d'autre genre n'y entre. Une classe non vide
+  dont le genre n'est pas réglé reste fermée (aucune ne l'est le 29/11). Raison : la décision du 29/10 (« tant que la
+  direction n'a pas choisi, on n'y ajoute personne ») est tenue, puisque placer est un geste de la direction ; et les
+  16 classes concernées ne bloquent plus personne. Le moteur montre ces classes « possibles » avec la raison « le
+  premier élève fixe le genre ». La classe d'enfants mixte reste fermée tant que la mixité des enfants est éteinte.
+- **F1 ter.** La photo obligatoire pour placer un enfant reste **allumée** (demande du directeur) ; le réglage
+  « Photo obligatoire pour placer un enfant » (Configuration > Fonctionnalités) permet de la suspendre.
+- **G3 bis (directeur : « pourquoi vous créez une surcouche ? »).** Une refonte remplace la page elle-même : le lot qui
+  livre une nouvelle page **supprime l'ancienne dans la même PR** et redirige son adresse ; plus aucun lien provisoire
+  vers une ancienne page. Un inventaire de toutes les pages en double de la console est lancé (V1-MENAGE élargi).
+- **V12. Classes vitrines (directeur, 29/11 : « ce qu'on doit faire en premier sans l'oublier, c'est les classes
+  vitrines »).** Les familles choisissent elles-mêmes leur classe selon leur créneau ; le moteur de suggestion est le
+  même, réutilisé côté famille (sans jamais montrer d'autres enfants ni de données d'autres familles). Étude lancée,
+  lot V2-VITRINE ; le placement en un clic par la direction est gardé et perfectionné.
