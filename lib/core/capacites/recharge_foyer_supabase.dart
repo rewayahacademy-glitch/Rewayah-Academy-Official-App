@@ -243,6 +243,7 @@ BeneficiaireRecharge beneficiaireRechargeJson(Object? brut) {
     dette: j['dette'] == null ? null : detteRechargeJson(j['dette']),
     tarif: montantNullableJson(j['tarif'], 'tarif'),
     rang: j['rang'] is int ? j['rang'] as int : null,
+    limite: j['limite'] == null ? null : limiteRechargeJson(j['limite']),
     montantsProposes: <Montant>[
       for (final Object? m in listeJson(j['montantsProposes'], 'montants'))
         montantJson(m, 'montantPropose'),
@@ -263,6 +264,20 @@ BeneficiaireRecharge beneficiaireRechargeJson(Object? brut) {
               ))
                 m: texte,
           },
+  );
+}
+
+/// La limite des mois d'avance d'un profil rendue par le serveur.
+LimiteRecharge limiteRechargeJson(Object? brut) {
+  final Map<String, dynamic> j = objetJson(brut, 'limite');
+  return LimiteRecharge(
+    nature: switch (texteJson(j, 'code')) {
+      'bourse_fin' => NatureLimiteRecharge.bourseFin,
+      'acces_offert' => NatureLimiteRecharge.accesOffert,
+      final String autre => throw FormatException('limite inconnue: $autre'),
+    },
+    jusquA: dateJson(j['jusquA'], 'jusquA'),
+    maxMois: entierJson(j, 'maxMois'),
   );
 }
 
@@ -406,6 +421,13 @@ RecapitulatifRecharge recapitulatifRechargeJson(Object? brut) {
       for (final Object? l in listeJson(j['lignes'], 'lignes'))
         _ligne(objetJson(l, 'ligne')),
     ],
+    detteFamille: switch (montantNullableJson(
+      j['detteFamille'],
+      'detteFamille',
+    )) {
+      final Montant m => formaterMontant(m),
+      null => null,
+    },
   );
 }
 
