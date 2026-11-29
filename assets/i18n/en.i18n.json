@@ -18770,6 +18770,75 @@
     "absent": "No WhatsApp number given."
   },
   "ge": {
+    "vitrine": {
+      "file": {
+        "titre": "Classes chosen by families",
+        "intro": "Each line is a student whose family chose a class in the showcase. Placing the student in one click puts them in that class; the server refuses if the class can no longer take them.",
+        "erreur": "The list of chosen classes could not be read. Nothing is placed. Try again in a moment.",
+        "vide": "No class choice waiting",
+        "videDetail": "When a family chooses a class in the showcase, the choice arrives here.",
+        "placer": "Place",
+        "placerPour": "Place {prenom} in {classe}",
+        "eleveSansNom": "A student",
+        "places": "{effectif} of {max} places taken",
+        "classe": "Chosen class: {classe}",
+        "dejaEnClasse": "This student is already in a class: the request stays open, and the file says where they are.",
+        "ouvrirDossier": "Open the file",
+        "voirVitrine": "What the family sees",
+        "droit": "Placing is not open to your account: the administration does it for you.",
+        "plus": "Show the next ones",
+        "total": "{n} waiting",
+        "motif": "Family choice in the showcase, placed in one click from the queue",
+        "fait": "{prenom} is placed in {classe}. The request is validated.",
+        "nonConfirme": "The placement is not confirmed. Reload the list to see the real state before trying again.",
+        "refusTitre": "Placement refused",
+        "refusAutres": "The other classes the engine suggests for {prenom}",
+        "refusAucune": "The engine suggests no other class for now.",
+        "refusSuite": "To place {prenom} elsewhere, open their file: the family's request stays open.",
+        "jourHeure": "{jour} {heure}"
+      },
+      "apercu": {
+        "titre": "What the family sees",
+        "intro": "These are the same cards the family sees, computed by the same server at the same moment. Nothing is written.",
+        "erreur": "This student's showcase could not be read. Try again in a moment.",
+        "aucune": "No time slot is published for this student: their family sees \"Time slots opening soon\" and can ask for a slot of their choice.",
+        "personnalise": "Their family can also ask for a slot of their choice.",
+        "place": "A place is waiting for you",
+        "ouvreBientot": "Opening soon",
+        "enFormation": "Forming",
+        "conseillee": "Recommended",
+        "avec": "With {titre}",
+        "heureSaison": "The time changes with the season",
+        "prerequisPhoto": "The child's photo is missing: their family must add it before choosing a class.",
+        "prerequisAutre": "A requirement is missing before the family can choose: {code}.",
+        "plus": "Show the next cards",
+        "fermer": "Close",
+        "carteDe": "Card {numero}: {etat}",
+        "fuseau": "Times shown: {fuseau}"
+      },
+      "interrupteur": {
+        "titre": "Direct placement by the family",
+        "detail": "Switched on, the family would be placed in one click on a card, without the administration, and the first payment would start at once. Switched off, a family's choice is a request that the administration places in one click.",
+        "nonBranche": "Not connected to the server yet: the switch stays off. Today, choosing a card sends a request, which you place in one click in \"Classes to open\".",
+        "eteint": "Off",
+        "allume": "On",
+        "avertissement": "Switched on, the family is placed without your approval. Switch it on only after ten real placements without error.",
+        "motif": "Setting changed from Configuration",
+        "erreur": "The setting was not confirmed. Reload the page to see the real state.",
+        "lecture": "The state of this setting could not be read. Nothing is changed."
+      },
+      "publier": {
+        "action": "Publish this time slot",
+        "titre": "Publish this time slot in the showcase?",
+        "phrase": "{n} families asked for this slot: {creneau}. Once published, it appears in the showcase of every family with the same audience and language.",
+        "confirmer": "Publish in the showcase",
+        "fait": "The time slot is published in the showcase.",
+        "doublon": "This time slot is already in the showcase.",
+        "creeSansPublier": "The time slot is created but not yet published: open Offers to publish it.",
+        "refus": "The time slot could not be published: {message}",
+        "nonConfirme": "The publication is not confirmed. Open Offers to see the real state before trying again."
+      }
+    },
     "equipe": {
       "titre": "The direction's team",
       "sousTitre": "The collaborators who help you run the academy, and what each can do.",
@@ -19303,7 +19372,9 @@
       "non_auteur": "Only the author of a note can remove it.",
       "genre_classe_a_regler": "This class's gender is not set yet: set it in the class record, then try again.",
       "genre_eleve_inconnu": "The student's gender is not known: correct it with “Correct the account”, then try again.",
-      "mixite_enfants_fermee": "This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class."
+      "mixite_enfants_fermee": "This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class.",
+      "demande_deja_traitee": "This request is already handled: reload the list to see its state.",
+      "non_branche": "Direct placement by the family is not connected to the server yet: the switch stays off."
     },
     "barre": {
       "aDecider": "To decide",

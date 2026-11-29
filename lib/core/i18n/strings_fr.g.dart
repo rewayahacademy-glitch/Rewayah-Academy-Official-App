@@ -4898,6 +4898,7 @@ class Traductions$ge$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$ge$vitrine$fr vitrine = Traductions$ge$vitrine$fr.internal(_root);
 	late final Traductions$ge$equipe$fr equipe = Traductions$ge$equipe$fr.internal(_root);
 	late final Traductions$ge$antifuite$fr antifuite = Traductions$ge$antifuite$fr.internal(_root);
 	late final Traductions$ge$codes$fr codes = Traductions$ge$codes$fr.internal(_root);
@@ -29367,6 +29368,19 @@ class Traductions$onboarding$fin$fr {
 	String get suivre => 'Suivre ma demande';
 }
 
+// Path: ge.vitrine
+class Traductions$ge$vitrine$fr {
+	Traductions$ge$vitrine$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$vitrine$file$fr file = Traductions$ge$vitrine$file$fr.internal(_root);
+	late final Traductions$ge$vitrine$apercu$fr apercu = Traductions$ge$vitrine$apercu$fr.internal(_root);
+	late final Traductions$ge$vitrine$interrupteur$fr interrupteur = Traductions$ge$vitrine$interrupteur$fr.internal(_root);
+	late final Traductions$ge$vitrine$publier$fr publier = Traductions$ge$vitrine$publier$fr.internal(_root);
+}
+
 // Path: ge.equipe
 class Traductions$ge$equipe$fr {
 	Traductions$ge$equipe$fr.internal(this._root);
@@ -29613,6 +29627,12 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.'
 	String get mixite_enfants_fermee => 'Cette classe mixte d\'enfants n\'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.';
+
+	/// fr: 'Cette demande est déjà traitée : rechargez la liste pour voir son état.'
+	String get demande_deja_traitee => 'Cette demande est déjà traitée : rechargez la liste pour voir son état.';
+
+	/// fr: 'Le placement direct par la famille n'est pas encore branché sur le serveur : l'interrupteur reste éteint.'
+	String get non_branche => 'Le placement direct par la famille n\'est pas encore branché sur le serveur : l\'interrupteur reste éteint.';
 }
 
 // Path: ge.barre
@@ -52523,6 +52543,219 @@ class Traductions$onboarding$recap$sources$fr {
 
 	/// fr: 'Autre'
 	String get autre => 'Autre';
+}
+
+// Path: ge.vitrine.file
+class Traductions$ge$vitrine$file$fr {
+	Traductions$ge$vitrine$file$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classes choisies par les familles'
+	String get titre => 'Classes choisies par les familles';
+
+	/// fr: 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l'élève d'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.'
+	String get intro => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.';
+
+	/// fr: 'La liste des classes choisies n'a pas pu être lue. Rien n'est placé. Réessayez dans un instant.'
+	String get erreur => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.';
+
+	/// fr: 'Aucun choix de classe en attente'
+	String get vide => 'Aucun choix de classe en attente';
+
+	/// fr: 'Quand une famille choisit une classe dans la vitrine, son choix arrive ici.'
+	String get videDetail => 'Quand une famille choisit une classe dans la vitrine, son choix arrive ici.';
+
+	/// fr: 'Placer'
+	String get placer => 'Placer';
+
+	/// fr: 'Placer {prenom} dans {classe}'
+	String placerPour({required Object prenom, required Object classe}) => 'Placer ${prenom} dans ${classe}';
+
+	/// fr: 'Un élève'
+	String get eleveSansNom => 'Un élève';
+
+	/// fr: '{effectif} sur {max} places prises'
+	String places({required Object effectif, required Object max}) => '${effectif} sur ${max} places prises';
+
+	/// fr: 'Classe choisie : {classe}'
+	String classe({required Object classe}) => 'Classe choisie : ${classe}';
+
+	/// fr: 'Cet élève est déjà dans une classe : sa demande reste ouverte, le dossier dit où il est.'
+	String get dejaEnClasse => 'Cet élève est déjà dans une classe : sa demande reste ouverte, le dossier dit où il est.';
+
+	/// fr: 'Ouvrir le dossier'
+	String get ouvrirDossier => 'Ouvrir le dossier';
+
+	/// fr: 'Ce que la famille voit'
+	String get voirVitrine => 'Ce que la famille voit';
+
+	/// fr: 'Le placement n'est pas ouvert à votre compte : la direction le fait pour vous.'
+	String get droit => 'Le placement n\'est pas ouvert à votre compte : la direction le fait pour vous.';
+
+	/// fr: 'Voir les suivants'
+	String get plus => 'Voir les suivants';
+
+	/// fr: '{n} en attente'
+	String total({required Object n}) => '${n} en attente';
+
+	/// fr: 'Choix de la famille dans la vitrine, placé d'un clic depuis la file'
+	String get motif => 'Choix de la famille dans la vitrine, placé d\'un clic depuis la file';
+
+	/// fr: '{prenom} est placé dans {classe}. Sa demande est validée.'
+	String fait({required Object prenom, required Object classe}) => '${prenom} est placé dans ${classe}. Sa demande est validée.';
+
+	/// fr: 'Le placement n'est pas confirmé. Rechargez la liste pour voir l'état réel avant de recommencer.'
+	String get nonConfirme => 'Le placement n\'est pas confirmé. Rechargez la liste pour voir l\'état réel avant de recommencer.';
+
+	/// fr: 'Placement refusé'
+	String get refusTitre => 'Placement refusé';
+
+	/// fr: 'Les autres classes que le moteur propose pour {prenom}'
+	String refusAutres({required Object prenom}) => 'Les autres classes que le moteur propose pour ${prenom}';
+
+	/// fr: 'Le moteur ne propose aucune autre classe pour le moment.'
+	String get refusAucune => 'Le moteur ne propose aucune autre classe pour le moment.';
+
+	/// fr: 'Pour placer {prenom} ailleurs, ouvrez son dossier : la demande de la famille reste ouverte.'
+	String refusSuite({required Object prenom}) => 'Pour placer ${prenom} ailleurs, ouvrez son dossier : la demande de la famille reste ouverte.';
+
+	/// fr: '{jour} {heure}'
+	String jourHeure({required Object jour, required Object heure}) => '${jour} ${heure}';
+}
+
+// Path: ge.vitrine.apercu
+class Traductions$ge$vitrine$apercu$fr {
+	Traductions$ge$vitrine$apercu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce que la famille voit'
+	String get titre => 'Ce que la famille voit';
+
+	/// fr: 'Ce sont les mêmes cartes que celles de sa famille, calculées par le même serveur au même moment. Rien ne s'écrit.'
+	String get intro => 'Ce sont les mêmes cartes que celles de sa famille, calculées par le même serveur au même moment. Rien ne s\'écrit.';
+
+	/// fr: 'La vitrine de cet élève n'a pas pu être lue. Réessayez dans un instant.'
+	String get erreur => 'La vitrine de cet élève n\'a pas pu être lue. Réessayez dans un instant.';
+
+	/// fr: 'Aucun créneau n'est publié pour cet élève : sa famille voit « Les créneaux ouvrent bientôt » et peut demander un créneau de son choix.'
+	String get aucune => 'Aucun créneau n\'est publié pour cet élève : sa famille voit « Les créneaux ouvrent bientôt » et peut demander un créneau de son choix.';
+
+	/// fr: 'Sa famille peut aussi demander un créneau de son choix.'
+	String get personnalise => 'Sa famille peut aussi demander un créneau de son choix.';
+
+	/// fr: 'Une place vous attend'
+	String get place => 'Une place vous attend';
+
+	/// fr: 'Ouvre bientôt'
+	String get ouvreBientot => 'Ouvre bientôt';
+
+	/// fr: 'En formation'
+	String get enFormation => 'En formation';
+
+	/// fr: 'Conseillée'
+	String get conseillee => 'Conseillée';
+
+	/// fr: 'Avec {titre}'
+	String avec({required Object titre}) => 'Avec ${titre}';
+
+	/// fr: 'L'heure change selon la saison'
+	String get heureSaison => 'L\'heure change selon la saison';
+
+	/// fr: 'La photo de l'enfant manque : sa famille doit l'ajouter avant de choisir une classe.'
+	String get prerequisPhoto => 'La photo de l\'enfant manque : sa famille doit l\'ajouter avant de choisir une classe.';
+
+	/// fr: 'Un prérequis manque avant que la famille puisse choisir : {code}.'
+	String prerequisAutre({required Object code}) => 'Un prérequis manque avant que la famille puisse choisir : ${code}.';
+
+	/// fr: 'Voir les cartes suivantes'
+	String get plus => 'Voir les cartes suivantes';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+
+	/// fr: 'Carte {numero} : {etat}'
+	String carteDe({required Object numero, required Object etat}) => 'Carte ${numero} : ${etat}';
+
+	/// fr: 'Heures affichées : {fuseau}'
+	String fuseau({required Object fuseau}) => 'Heures affichées : ${fuseau}';
+}
+
+// Path: ge.vitrine.interrupteur
+class Traductions$ge$vitrine$interrupteur$fr {
+	Traductions$ge$vitrine$interrupteur$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Placement direct par la famille'
+	String get titre => 'Placement direct par la famille';
+
+	/// fr: 'Allumé, la famille serait placée d'un clic sur une carte, sans la direction, et le premier paiement démarrerait aussitôt. Éteint, un choix de la famille est une demande que la direction place d'un clic.'
+	String get detail => 'Allumé, la famille serait placée d\'un clic sur une carte, sans la direction, et le premier paiement démarrerait aussitôt. Éteint, un choix de la famille est une demande que la direction place d\'un clic.';
+
+	/// fr: 'Pas encore branché sur le serveur : l'interrupteur reste éteint. Aujourd'hui, choisir une carte envoie une demande, que vous placez d'un clic dans « Classes à ouvrir ».'
+	String get nonBranche => 'Pas encore branché sur le serveur : l\'interrupteur reste éteint. Aujourd\'hui, choisir une carte envoie une demande, que vous placez d\'un clic dans « Classes à ouvrir ».';
+
+	/// fr: 'Éteint'
+	String get eteint => 'Éteint';
+
+	/// fr: 'Allumé'
+	String get allume => 'Allumé';
+
+	/// fr: 'Allumé, la famille est placée sans votre accord. À n'allumer qu'après dix placements réels sans erreur.'
+	String get avertissement => 'Allumé, la famille est placée sans votre accord. À n\'allumer qu\'après dix placements réels sans erreur.';
+
+	/// fr: 'Réglage depuis Configuration'
+	String get motif => 'Réglage depuis Configuration';
+
+	/// fr: 'Le réglage n'a pas été confirmé. Rechargez la page pour voir l'état réel.'
+	String get erreur => 'Le réglage n\'a pas été confirmé. Rechargez la page pour voir l\'état réel.';
+
+	/// fr: 'L'état de ce réglage n'a pas pu être lu. Rien n'est changé.'
+	String get lecture => 'L\'état de ce réglage n\'a pas pu être lu. Rien n\'est changé.';
+}
+
+// Path: ge.vitrine.publier
+class Traductions$ge$vitrine$publier$fr {
+	Traductions$ge$vitrine$publier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Publier ce créneau'
+	String get action => 'Publier ce créneau';
+
+	/// fr: 'Publier ce créneau dans la vitrine ?'
+	String get titre => 'Publier ce créneau dans la vitrine ?';
+
+	/// fr: '{n} familles ont demandé ce créneau : {creneau}. Une fois publié, il apparaît dans la vitrine de toutes les familles du même public et de la même langue.'
+	String phrase({required Object n, required Object creneau}) => '${n} familles ont demandé ce créneau : ${creneau}. Une fois publié, il apparaît dans la vitrine de toutes les familles du même public et de la même langue.';
+
+	/// fr: 'Publier dans la vitrine'
+	String get confirmer => 'Publier dans la vitrine';
+
+	/// fr: 'Le créneau est publié dans la vitrine.'
+	String get fait => 'Le créneau est publié dans la vitrine.';
+
+	/// fr: 'Ce créneau est déjà dans la vitrine.'
+	String get doublon => 'Ce créneau est déjà dans la vitrine.';
+
+	/// fr: 'Le créneau est créé mais pas encore publié : ouvrez Offres pour le publier.'
+	String get creeSansPublier => 'Le créneau est créé mais pas encore publié : ouvrez Offres pour le publier.';
+
+	/// fr: 'Le créneau n'a pas pu être publié : {message}'
+	String refus({required Object message}) => 'Le créneau n\'a pas pu être publié : ${message}';
+
+	/// fr: 'La publication n'est pas confirmée. Ouvrez Offres pour voir l'état réel avant de recommencer.'
+	String get nonConfirme => 'La publication n\'est pas confirmée. Ouvrez Offres pour voir l\'état réel avant de recommencer.';
 }
 
 // Path: ge.equipe.roles
@@ -79961,6 +80194,65 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'ge.vitrine.file.titre' => 'Classes choisies par les familles',
+			'ge.vitrine.file.intro' => 'Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l\'élève d\'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.',
+			'ge.vitrine.file.erreur' => 'La liste des classes choisies n\'a pas pu être lue. Rien n\'est placé. Réessayez dans un instant.',
+			'ge.vitrine.file.vide' => 'Aucun choix de classe en attente',
+			'ge.vitrine.file.videDetail' => 'Quand une famille choisit une classe dans la vitrine, son choix arrive ici.',
+			'ge.vitrine.file.placer' => 'Placer',
+			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'Placer ${prenom} dans ${classe}',
+			'ge.vitrine.file.eleveSansNom' => 'Un élève',
+			'ge.vitrine.file.places' => ({required Object effectif, required Object max}) => '${effectif} sur ${max} places prises',
+			'ge.vitrine.file.classe' => ({required Object classe}) => 'Classe choisie : ${classe}',
+			'ge.vitrine.file.dejaEnClasse' => 'Cet élève est déjà dans une classe : sa demande reste ouverte, le dossier dit où il est.',
+			'ge.vitrine.file.ouvrirDossier' => 'Ouvrir le dossier',
+			'ge.vitrine.file.voirVitrine' => 'Ce que la famille voit',
+			'ge.vitrine.file.droit' => 'Le placement n\'est pas ouvert à votre compte : la direction le fait pour vous.',
+			'ge.vitrine.file.plus' => 'Voir les suivants',
+			'ge.vitrine.file.total' => ({required Object n}) => '${n} en attente',
+			'ge.vitrine.file.motif' => 'Choix de la famille dans la vitrine, placé d\'un clic depuis la file',
+			'ge.vitrine.file.fait' => ({required Object prenom, required Object classe}) => '${prenom} est placé dans ${classe}. Sa demande est validée.',
+			'ge.vitrine.file.nonConfirme' => 'Le placement n\'est pas confirmé. Rechargez la liste pour voir l\'état réel avant de recommencer.',
+			'ge.vitrine.file.refusTitre' => 'Placement refusé',
+			'ge.vitrine.file.refusAutres' => ({required Object prenom}) => 'Les autres classes que le moteur propose pour ${prenom}',
+			'ge.vitrine.file.refusAucune' => 'Le moteur ne propose aucune autre classe pour le moment.',
+			'ge.vitrine.file.refusSuite' => ({required Object prenom}) => 'Pour placer ${prenom} ailleurs, ouvrez son dossier : la demande de la famille reste ouverte.',
+			'ge.vitrine.file.jourHeure' => ({required Object jour, required Object heure}) => '${jour} ${heure}',
+			'ge.vitrine.apercu.titre' => 'Ce que la famille voit',
+			'ge.vitrine.apercu.intro' => 'Ce sont les mêmes cartes que celles de sa famille, calculées par le même serveur au même moment. Rien ne s\'écrit.',
+			'ge.vitrine.apercu.erreur' => 'La vitrine de cet élève n\'a pas pu être lue. Réessayez dans un instant.',
+			'ge.vitrine.apercu.aucune' => 'Aucun créneau n\'est publié pour cet élève : sa famille voit « Les créneaux ouvrent bientôt » et peut demander un créneau de son choix.',
+			'ge.vitrine.apercu.personnalise' => 'Sa famille peut aussi demander un créneau de son choix.',
+			'ge.vitrine.apercu.place' => 'Une place vous attend',
+			'ge.vitrine.apercu.ouvreBientot' => 'Ouvre bientôt',
+			'ge.vitrine.apercu.enFormation' => 'En formation',
+			'ge.vitrine.apercu.conseillee' => 'Conseillée',
+			'ge.vitrine.apercu.avec' => ({required Object titre}) => 'Avec ${titre}',
+			'ge.vitrine.apercu.heureSaison' => 'L\'heure change selon la saison',
+			'ge.vitrine.apercu.prerequisPhoto' => 'La photo de l\'enfant manque : sa famille doit l\'ajouter avant de choisir une classe.',
+			'ge.vitrine.apercu.prerequisAutre' => ({required Object code}) => 'Un prérequis manque avant que la famille puisse choisir : ${code}.',
+			'ge.vitrine.apercu.plus' => 'Voir les cartes suivantes',
+			'ge.vitrine.apercu.fermer' => 'Fermer',
+			'ge.vitrine.apercu.carteDe' => ({required Object numero, required Object etat}) => 'Carte ${numero} : ${etat}',
+			'ge.vitrine.apercu.fuseau' => ({required Object fuseau}) => 'Heures affichées : ${fuseau}',
+			'ge.vitrine.interrupteur.titre' => 'Placement direct par la famille',
+			'ge.vitrine.interrupteur.detail' => 'Allumé, la famille serait placée d\'un clic sur une carte, sans la direction, et le premier paiement démarrerait aussitôt. Éteint, un choix de la famille est une demande que la direction place d\'un clic.',
+			'ge.vitrine.interrupteur.nonBranche' => 'Pas encore branché sur le serveur : l\'interrupteur reste éteint. Aujourd\'hui, choisir une carte envoie une demande, que vous placez d\'un clic dans « Classes à ouvrir ».',
+			'ge.vitrine.interrupteur.eteint' => 'Éteint',
+			'ge.vitrine.interrupteur.allume' => 'Allumé',
+			'ge.vitrine.interrupteur.avertissement' => 'Allumé, la famille est placée sans votre accord. À n\'allumer qu\'après dix placements réels sans erreur.',
+			'ge.vitrine.interrupteur.motif' => 'Réglage depuis Configuration',
+			'ge.vitrine.interrupteur.erreur' => 'Le réglage n\'a pas été confirmé. Rechargez la page pour voir l\'état réel.',
+			'ge.vitrine.interrupteur.lecture' => 'L\'état de ce réglage n\'a pas pu être lu. Rien n\'est changé.',
+			'ge.vitrine.publier.action' => 'Publier ce créneau',
+			'ge.vitrine.publier.titre' => 'Publier ce créneau dans la vitrine ?',
+			'ge.vitrine.publier.phrase' => ({required Object n, required Object creneau}) => '${n} familles ont demandé ce créneau : ${creneau}. Une fois publié, il apparaît dans la vitrine de toutes les familles du même public et de la même langue.',
+			'ge.vitrine.publier.confirmer' => 'Publier dans la vitrine',
+			'ge.vitrine.publier.fait' => 'Le créneau est publié dans la vitrine.',
+			'ge.vitrine.publier.doublon' => 'Ce créneau est déjà dans la vitrine.',
+			'ge.vitrine.publier.creeSansPublier' => 'Le créneau est créé mais pas encore publié : ouvrez Offres pour le publier.',
+			'ge.vitrine.publier.refus' => ({required Object message}) => 'Le créneau n\'a pas pu être publié : ${message}',
+			'ge.vitrine.publier.nonConfirme' => 'La publication n\'est pas confirmée. Ouvrez Offres pour voir l\'état réel avant de recommencer.',
 			'ge.equipe.titre' => 'Équipe de la direction',
 			'ge.equipe.sousTitre' => 'Les collaborateurs qui vous aident à tenir l\'académie, et ce que chacun peut faire.',
 			'ge.equipe.inviter' => 'Inviter un collaborateur',
@@ -80255,6 +80547,8 @@ extension on Traductions {
 			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'Envoyé le ${date}',
 			'ge.antifuite.lire.aucunOriginal' => 'L\'original n\'est pas gardé pour ce message.',
 			'ge.antifuite.lire.fermer' => 'Fermer',
+			_ => null,
+		} ?? switch (path) {
 			'ge.antifuite.traiter.action' => 'Traiter',
 			'ge.antifuite.traiter.titre' => 'Traiter le signalement',
 			'ge.antifuite.traiter.consequence' => 'Votre décision est gardée avec la date. Elle ne change rien pour la famille.',
@@ -80314,8 +80608,6 @@ extension on Traductions {
 			'ge.codes.dette_famille' => 'La famille a un paiement en retard : l\'ajout est bloqué.',
 			'ge.codes.meme_foyer' => 'L\'enfant est déjà dans cette famille.',
 			'ge.codes.est_titulaire' => 'Un titulaire de famille ne peut pas devenir un enfant.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.adresse_inconnue' => 'Aucune adresse e-mail n\'est enregistrée pour cette famille.',
 			'ge.codes.seance_en_cours' => 'Une séance de cette personne est en cours : attendez qu\'elle soit terminée, puis réessayez.',
 			'ge.codes.est_tuteur' => 'Cette personne est déjà tuteur de sa famille.',
@@ -80324,6 +80616,8 @@ extension on Traductions {
 			'ge.codes.genre_classe_a_regler' => 'Le genre de cette classe n\'est pas encore réglé : réglez-le dans la fiche de la classe, puis réessayez.',
 			'ge.codes.genre_eleve_inconnu' => 'Le genre de l\'élève n\'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.',
 			'ge.codes.mixite_enfants_fermee' => 'Cette classe mixte d\'enfants n\'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.',
+			'ge.codes.demande_deja_traitee' => 'Cette demande est déjà traitée : rechargez la liste pour voir son état.',
+			'ge.codes.non_branche' => 'Le placement direct par la famille n\'est pas encore branché sur le serveur : l\'interrupteur reste éteint.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -80767,6 +81061,8 @@ extension on Traductions {
 			'ge.comptes.champs.laisserVide' => 'Laissez vide ce qui ne change pas.',
 			'ge.comptes.champs.rechercher' => 'Chercher une famille',
 			'ge.comptes.champs.rechercherAide' => 'Un nom de famille ou un prénom, deux signes au moins.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.aucuneFamille' => 'Aucune famille trouvée.',
 			'ge.comptes.champs.familleErreur' => 'La recherche n\'a pas pu aboutir. Rien n\'est changé.',
 			'ge.comptes.champs.choisir' => 'Choisir cette famille',
@@ -80828,8 +81124,6 @@ extension on Traductions {
 			'ge.familles.vide' => 'Aucune famille dans cette vue.',
 			'ge.familles.videDetail' => 'Les familles apparaissent ici dès qu’une inscription est commencée.',
 			'ge.familles.videRecherche' => 'Aucune famille ne correspond.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.videRechercheDetail' => 'Essayez un autre nom.',
 			'ge.familles.erreur' => 'La liste des familles n’a pas pu être lue. Réessayez.',
 			'ge.familles.ecrire.titre' => 'Écrire un e-mail à la famille',

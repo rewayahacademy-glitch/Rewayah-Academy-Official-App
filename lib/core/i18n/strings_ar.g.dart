@@ -2698,6 +2698,7 @@ class _Traductions$ge$ar extends Traductions$ge$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$ge$vitrine$ar vitrine = _Traductions$ge$vitrine$ar._(_root);
 	@override late final _Traductions$ge$equipe$ar equipe = _Traductions$ge$equipe$ar._(_root);
 	@override late final _Traductions$ge$antifuite$ar antifuite = _Traductions$ge$antifuite$ar._(_root);
 	@override late final _Traductions$ge$codes$ar codes = _Traductions$ge$codes$ar._(_root);
@@ -14618,6 +14619,19 @@ class _Traductions$onboarding$fin$ar extends Traductions$onboarding$fin$fr {
 	@override String get suivre => 'تابع طلبي';
 }
 
+// Path: ge.vitrine
+class _Traductions$ge$vitrine$ar extends Traductions$ge$vitrine$fr {
+	_Traductions$ge$vitrine$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$vitrine$file$ar file = _Traductions$ge$vitrine$file$ar._(_root);
+	@override late final _Traductions$ge$vitrine$apercu$ar apercu = _Traductions$ge$vitrine$apercu$ar._(_root);
+	@override late final _Traductions$ge$vitrine$interrupteur$ar interrupteur = _Traductions$ge$vitrine$interrupteur$ar._(_root);
+	@override late final _Traductions$ge$vitrine$publier$ar publier = _Traductions$ge$vitrine$publier$ar._(_root);
+}
+
 // Path: ge.equipe
 class _Traductions$ge$equipe$ar extends Traductions$ge$equipe$fr {
 	_Traductions$ge$equipe$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -14727,6 +14741,8 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get genre_classe_a_regler => 'لم يُحدَّد جنس هذه الحلقة بعد: حدّدوه في بطاقة الحلقة ثم أعيدوا المحاولة.';
 	@override String get genre_eleve_inconnu => 'جنس الطالب غير معروف: صحّحوه عبر «تصحيح الحساب» ثم أعيدوا المحاولة.';
 	@override String get mixite_enfants_fermee => 'هذه الحلقة المختلطة للأطفال غير مسموحة: فعّلوا الحلقات المختلطة في الإعدادات، أو اختاروا حلقة أخرى.';
+	@override String get demande_deja_traitee => 'تمت معالجة هذا الطلب بالفعل: أعيدوا تحميل القائمة لرؤية حالته.';
+	@override String get non_branche => 'التعيين المباشر من العائلة غير موصول بالخادم بعد: يبقى المفتاح مطفأً.';
 }
 
 // Path: ge.barre
@@ -26944,6 +26960,101 @@ class _Traductions$onboarding$recap$sources$ar extends Traductions$onboarding$re
 	@override String get reseaux => 'مواقع التواصل';
 	@override String get recherche => 'بحث على الإنترنت';
 	@override String get autre => 'غير ذلك';
+}
+
+// Path: ge.vitrine.file
+class _Traductions$ge$vitrine$file$ar extends Traductions$ge$vitrine$file$fr {
+	_Traductions$ge$vitrine$file$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الصفوف التي اختارتها العائلات';
+	@override String get intro => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.';
+	@override String get erreur => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.';
+	@override String get vide => 'لا يوجد اختيار صف في الانتظار';
+	@override String get videDetail => 'حين تختار عائلة صفًّا في الواجهة يصل اختيارها إلى هنا.';
+	@override String get placer => 'تعيين';
+	@override String placerPour({required Object prenom, required Object classe}) => 'تعيين ⁨${prenom}⁩ في ⁨${classe}⁩';
+	@override String get eleveSansNom => 'طالب';
+	@override String places({required Object effectif, required Object max}) => 'المقاعد المشغولة: ⁨${effectif}⁩ من ⁨${max}⁩';
+	@override String classe({required Object classe}) => 'الصف المختار: ⁨${classe}⁩';
+	@override String get dejaEnClasse => 'هذا الطالب في صف بالفعل: يبقى طلبه مفتوحًا، وملفّه يبيّن أين هو.';
+	@override String get ouvrirDossier => 'فتح الملف';
+	@override String get voirVitrine => 'ما تراه العائلة';
+	@override String get droit => 'التعيين غير متاح لحسابكم: تتولاه الإدارة عنكم.';
+	@override String get plus => 'عرض التالي';
+	@override String total({required Object n}) => '⁨${n}⁩ في الانتظار';
+	@override String get motif => 'اختيار العائلة في الواجهة، عُيّن بنقرة واحدة من القائمة';
+	@override String fait({required Object prenom, required Object classe}) => 'تم تعيين ⁨${prenom}⁩ في ⁨${classe}⁩. تم تأكيد الطلب.';
+	@override String get nonConfirme => 'لم يتأكد التعيين. أعيدوا تحميل القائمة لرؤية الحالة الفعلية قبل المحاولة من جديد.';
+	@override String get refusTitre => 'رُفض التعيين';
+	@override String refusAutres({required Object prenom}) => 'الصفوف الأخرى التي يقترحها المحرّك لـ ⁨${prenom}⁩';
+	@override String get refusAucune => 'لا يقترح المحرّك صفًّا آخر في الوقت الحالي.';
+	@override String refusSuite({required Object prenom}) => 'لتعيين ⁨${prenom}⁩ في مكان آخر افتحوا ملفّه: يبقى طلب العائلة مفتوحًا.';
+	@override String jourHeure({required Object jour, required Object heure}) => '⁨${jour}⁩ ⁨${heure}⁩';
+}
+
+// Path: ge.vitrine.apercu
+class _Traductions$ge$vitrine$apercu$ar extends Traductions$ge$vitrine$apercu$fr {
+	_Traductions$ge$vitrine$apercu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ما تراه العائلة';
+	@override String get intro => 'هذه هي البطاقات نفسها التي تراها عائلته، يحسبها الخادم نفسه في اللحظة نفسها. لا يُكتب شيء.';
+	@override String get erreur => 'تعذّرت قراءة واجهة هذا الطالب. أعيدوا المحاولة بعد قليل.';
+	@override String get aucune => 'لا يوجد موعد منشور لهذا الطالب: ترى عائلته «المواعيد تُفتح قريبًا» ويمكنها طلب موعد من اختيارها.';
+	@override String get personnalise => 'ويمكن لعائلته أيضًا طلب موعد من اختيارها.';
+	@override String get place => 'مقعد ينتظركم';
+	@override String get ouvreBientot => 'يُفتح قريبًا';
+	@override String get enFormation => 'قيد التكوين';
+	@override String get conseillee => 'مقترحة';
+	@override String avec({required Object titre}) => 'مع ⁨${titre}⁩';
+	@override String get heureSaison => 'تتغيّر الساعة حسب الموسم';
+	@override String get prerequisPhoto => 'صورة الطفل ناقصة: على عائلته إضافتها قبل اختيار صف.';
+	@override String prerequisAutre({required Object code}) => 'ينقص شرط قبل أن تتمكن العائلة من الاختيار: ⁨${code}⁩.';
+	@override String get plus => 'عرض البطاقات التالية';
+	@override String get fermer => 'إغلاق';
+	@override String carteDe({required Object numero, required Object etat}) => 'البطاقة ⁨${numero}⁩: ⁨${etat}⁩';
+	@override String fuseau({required Object fuseau}) => 'الساعات المعروضة: ⁨${fuseau}⁩';
+}
+
+// Path: ge.vitrine.interrupteur
+class _Traductions$ge$vitrine$interrupteur$ar extends Traductions$ge$vitrine$interrupteur$fr {
+	_Traductions$ge$vitrine$interrupteur$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'التعيين المباشر من العائلة';
+	@override String get detail => 'إذا فُعّل، تُعيَّن العائلة بنقرة واحدة على بطاقة دون الإدارة، ويبدأ الدفع الأول فورًا. وإذا أُطفئ، فاختيار العائلة طلب تعيّنه الإدارة بنقرة واحدة.';
+	@override String get nonBranche => 'غير موصول بالخادم بعد: يبقى المفتاح مطفأً. اليوم، اختيار بطاقة يرسل طلبًا تعيّنونه بنقرة واحدة في «صفوف للفتح».';
+	@override String get eteint => 'مطفأ';
+	@override String get allume => 'مفعّل';
+	@override String get avertissement => 'إذا فُعّل، تُعيَّن العائلة دون موافقتكم. لا تفعّلوه إلا بعد عشرة تعيينات فعلية دون خطأ.';
+	@override String get motif => 'ضبط من الإعدادات';
+	@override String get erreur => 'لم يتأكد الضبط. أعيدوا تحميل الصفحة لرؤية الحالة الفعلية.';
+	@override String get lecture => 'تعذّرت قراءة حالة هذا الضبط. لم يتغيّر شيء.';
+}
+
+// Path: ge.vitrine.publier
+class _Traductions$ge$vitrine$publier$ar extends Traductions$ge$vitrine$publier$fr {
+	_Traductions$ge$vitrine$publier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'نشر هذا الموعد';
+	@override String get titre => 'نشر هذا الموعد في الواجهة؟';
+	@override String phrase({required Object n, required Object creneau}) => 'طلبت ⁨${n}⁩ عائلات هذا الموعد: ⁨${creneau}⁩. بعد نشره يظهر في واجهة كل العائلات من الفئة واللغة نفسيهما.';
+	@override String get confirmer => 'النشر في الواجهة';
+	@override String get fait => 'نُشر الموعد في الواجهة.';
+	@override String get doublon => 'هذا الموعد موجود في الواجهة بالفعل.';
+	@override String get creeSansPublier => 'أُنشئ الموعد لكنه لم يُنشر بعد: افتحوا العروض لنشره.';
+	@override String refus({required Object message}) => 'تعذّر نشر الموعد: ⁨${message}⁩';
+	@override String get nonConfirme => 'لم يتأكد النشر. افتحوا العروض لرؤية الحالة الفعلية قبل المحاولة من جديد.';
 }
 
 // Path: ge.equipe.roles
@@ -49098,6 +49209,65 @@ extension on TraductionsAr {
 			'whatsapp.ouvrir' => 'فتح واتساب',
 			'whatsapp.illisible' => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.',
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
+			'ge.vitrine.file.titre' => 'الصفوف التي اختارتها العائلات',
+			'ge.vitrine.file.intro' => 'كل سطر طالب اختارت عائلته صفًّا في الواجهة. تعيين الطالب بنقرة واحدة يضعه في هذا الصف، ويرفض الخادم إذا لم يعد الصف قادرًا على استقباله.',
+			'ge.vitrine.file.erreur' => 'تعذّرت قراءة قائمة الصفوف المختارة. لم يُعيَّن أحد. أعيدوا المحاولة بعد قليل.',
+			'ge.vitrine.file.vide' => 'لا يوجد اختيار صف في الانتظار',
+			'ge.vitrine.file.videDetail' => 'حين تختار عائلة صفًّا في الواجهة يصل اختيارها إلى هنا.',
+			'ge.vitrine.file.placer' => 'تعيين',
+			'ge.vitrine.file.placerPour' => ({required Object prenom, required Object classe}) => 'تعيين ⁨${prenom}⁩ في ⁨${classe}⁩',
+			'ge.vitrine.file.eleveSansNom' => 'طالب',
+			'ge.vitrine.file.places' => ({required Object effectif, required Object max}) => 'المقاعد المشغولة: ⁨${effectif}⁩ من ⁨${max}⁩',
+			'ge.vitrine.file.classe' => ({required Object classe}) => 'الصف المختار: ⁨${classe}⁩',
+			'ge.vitrine.file.dejaEnClasse' => 'هذا الطالب في صف بالفعل: يبقى طلبه مفتوحًا، وملفّه يبيّن أين هو.',
+			'ge.vitrine.file.ouvrirDossier' => 'فتح الملف',
+			'ge.vitrine.file.voirVitrine' => 'ما تراه العائلة',
+			'ge.vitrine.file.droit' => 'التعيين غير متاح لحسابكم: تتولاه الإدارة عنكم.',
+			'ge.vitrine.file.plus' => 'عرض التالي',
+			'ge.vitrine.file.total' => ({required Object n}) => '⁨${n}⁩ في الانتظار',
+			'ge.vitrine.file.motif' => 'اختيار العائلة في الواجهة، عُيّن بنقرة واحدة من القائمة',
+			'ge.vitrine.file.fait' => ({required Object prenom, required Object classe}) => 'تم تعيين ⁨${prenom}⁩ في ⁨${classe}⁩. تم تأكيد الطلب.',
+			'ge.vitrine.file.nonConfirme' => 'لم يتأكد التعيين. أعيدوا تحميل القائمة لرؤية الحالة الفعلية قبل المحاولة من جديد.',
+			'ge.vitrine.file.refusTitre' => 'رُفض التعيين',
+			'ge.vitrine.file.refusAutres' => ({required Object prenom}) => 'الصفوف الأخرى التي يقترحها المحرّك لـ ⁨${prenom}⁩',
+			'ge.vitrine.file.refusAucune' => 'لا يقترح المحرّك صفًّا آخر في الوقت الحالي.',
+			'ge.vitrine.file.refusSuite' => ({required Object prenom}) => 'لتعيين ⁨${prenom}⁩ في مكان آخر افتحوا ملفّه: يبقى طلب العائلة مفتوحًا.',
+			'ge.vitrine.file.jourHeure' => ({required Object jour, required Object heure}) => '⁨${jour}⁩ ⁨${heure}⁩',
+			'ge.vitrine.apercu.titre' => 'ما تراه العائلة',
+			'ge.vitrine.apercu.intro' => 'هذه هي البطاقات نفسها التي تراها عائلته، يحسبها الخادم نفسه في اللحظة نفسها. لا يُكتب شيء.',
+			'ge.vitrine.apercu.erreur' => 'تعذّرت قراءة واجهة هذا الطالب. أعيدوا المحاولة بعد قليل.',
+			'ge.vitrine.apercu.aucune' => 'لا يوجد موعد منشور لهذا الطالب: ترى عائلته «المواعيد تُفتح قريبًا» ويمكنها طلب موعد من اختيارها.',
+			'ge.vitrine.apercu.personnalise' => 'ويمكن لعائلته أيضًا طلب موعد من اختيارها.',
+			'ge.vitrine.apercu.place' => 'مقعد ينتظركم',
+			'ge.vitrine.apercu.ouvreBientot' => 'يُفتح قريبًا',
+			'ge.vitrine.apercu.enFormation' => 'قيد التكوين',
+			'ge.vitrine.apercu.conseillee' => 'مقترحة',
+			'ge.vitrine.apercu.avec' => ({required Object titre}) => 'مع ⁨${titre}⁩',
+			'ge.vitrine.apercu.heureSaison' => 'تتغيّر الساعة حسب الموسم',
+			'ge.vitrine.apercu.prerequisPhoto' => 'صورة الطفل ناقصة: على عائلته إضافتها قبل اختيار صف.',
+			'ge.vitrine.apercu.prerequisAutre' => ({required Object code}) => 'ينقص شرط قبل أن تتمكن العائلة من الاختيار: ⁨${code}⁩.',
+			'ge.vitrine.apercu.plus' => 'عرض البطاقات التالية',
+			'ge.vitrine.apercu.fermer' => 'إغلاق',
+			'ge.vitrine.apercu.carteDe' => ({required Object numero, required Object etat}) => 'البطاقة ⁨${numero}⁩: ⁨${etat}⁩',
+			'ge.vitrine.apercu.fuseau' => ({required Object fuseau}) => 'الساعات المعروضة: ⁨${fuseau}⁩',
+			'ge.vitrine.interrupteur.titre' => 'التعيين المباشر من العائلة',
+			'ge.vitrine.interrupteur.detail' => 'إذا فُعّل، تُعيَّن العائلة بنقرة واحدة على بطاقة دون الإدارة، ويبدأ الدفع الأول فورًا. وإذا أُطفئ، فاختيار العائلة طلب تعيّنه الإدارة بنقرة واحدة.',
+			'ge.vitrine.interrupteur.nonBranche' => 'غير موصول بالخادم بعد: يبقى المفتاح مطفأً. اليوم، اختيار بطاقة يرسل طلبًا تعيّنونه بنقرة واحدة في «صفوف للفتح».',
+			'ge.vitrine.interrupteur.eteint' => 'مطفأ',
+			'ge.vitrine.interrupteur.allume' => 'مفعّل',
+			'ge.vitrine.interrupteur.avertissement' => 'إذا فُعّل، تُعيَّن العائلة دون موافقتكم. لا تفعّلوه إلا بعد عشرة تعيينات فعلية دون خطأ.',
+			'ge.vitrine.interrupteur.motif' => 'ضبط من الإعدادات',
+			'ge.vitrine.interrupteur.erreur' => 'لم يتأكد الضبط. أعيدوا تحميل الصفحة لرؤية الحالة الفعلية.',
+			'ge.vitrine.interrupteur.lecture' => 'تعذّرت قراءة حالة هذا الضبط. لم يتغيّر شيء.',
+			'ge.vitrine.publier.action' => 'نشر هذا الموعد',
+			'ge.vitrine.publier.titre' => 'نشر هذا الموعد في الواجهة؟',
+			'ge.vitrine.publier.phrase' => ({required Object n, required Object creneau}) => 'طلبت ⁨${n}⁩ عائلات هذا الموعد: ⁨${creneau}⁩. بعد نشره يظهر في واجهة كل العائلات من الفئة واللغة نفسيهما.',
+			'ge.vitrine.publier.confirmer' => 'النشر في الواجهة',
+			'ge.vitrine.publier.fait' => 'نُشر الموعد في الواجهة.',
+			'ge.vitrine.publier.doublon' => 'هذا الموعد موجود في الواجهة بالفعل.',
+			'ge.vitrine.publier.creeSansPublier' => 'أُنشئ الموعد لكنه لم يُنشر بعد: افتحوا العروض لنشره.',
+			'ge.vitrine.publier.refus' => ({required Object message}) => 'تعذّر نشر الموعد: ⁨${message}⁩',
+			'ge.vitrine.publier.nonConfirme' => 'لم يتأكد النشر. افتحوا العروض لرؤية الحالة الفعلية قبل المحاولة من جديد.',
 			'ge.equipe.titre' => 'فريق الإدارة',
 			'ge.equipe.sousTitre' => 'المتعاونون الذين يساعدونك في إدارة الأكاديمية، وما يستطيع كل منهم فعله.',
 			'ge.equipe.inviter' => 'دعوة متعاون',
@@ -49392,6 +49562,8 @@ extension on TraductionsAr {
 			'ge.antifuite.lire.envoyeLe' => ({required Object date}) => 'أُرسلت في ⁨${date}⁩',
 			'ge.antifuite.lire.aucunOriginal' => 'الأصل غير محفوظ لهذه الرسالة.',
 			'ge.antifuite.lire.fermer' => 'إغلاق',
+			_ => null,
+		} ?? switch (path) {
 			'ge.antifuite.traiter.action' => 'معالجة',
 			'ge.antifuite.traiter.titre' => 'معالجة البلاغ',
 			'ge.antifuite.traiter.consequence' => 'يُحفظ قرارك مع التاريخ. ولا يغيّر شيئًا بالنسبة إلى الأسرة.',
@@ -49451,8 +49623,6 @@ extension on TraductionsAr {
 			'ge.codes.dette_famille' => 'على العائلة دفعة متأخرة: الإضافة موقوفة.',
 			'ge.codes.meme_foyer' => 'الطفل في هذه العائلة بالفعل.',
 			'ge.codes.est_titulaire' => 'لا يمكن لصاحب حساب العائلة أن يصبح طفلًا.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.codes.adresse_inconnue' => 'لا يوجد عنوان بريد إلكتروني مسجَّل لهذه العائلة.',
 			'ge.codes.seance_en_cours' => 'هناك حصة جارية لهذا الشخص: انتظروا حتى تنتهي ثم أعيدوا المحاولة.',
 			'ge.codes.est_tuteur' => 'هذا الشخص هو بالفعل وليّ أمر عائلته.',
@@ -49461,6 +49631,8 @@ extension on TraductionsAr {
 			'ge.codes.genre_classe_a_regler' => 'لم يُحدَّد جنس هذه الحلقة بعد: حدّدوه في بطاقة الحلقة ثم أعيدوا المحاولة.',
 			'ge.codes.genre_eleve_inconnu' => 'جنس الطالب غير معروف: صحّحوه عبر «تصحيح الحساب» ثم أعيدوا المحاولة.',
 			'ge.codes.mixite_enfants_fermee' => 'هذه الحلقة المختلطة للأطفال غير مسموحة: فعّلوا الحلقات المختلطة في الإعدادات، أو اختاروا حلقة أخرى.',
+			'ge.codes.demande_deja_traitee' => 'تمت معالجة هذا الطلب بالفعل: أعيدوا تحميل القائمة لرؤية حالته.',
+			'ge.codes.non_branche' => 'التعيين المباشر من العائلة غير موصول بالخادم بعد: يبقى المفتاح مطفأً.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
 			'ge.barre.interrompues' => 'تسجيلات متوقفة',
@@ -49904,6 +50076,8 @@ extension on TraductionsAr {
 			'ge.comptes.champs.laisserVide' => 'اتركوا فارغًا ما لا يتغيّر.',
 			'ge.comptes.champs.rechercher' => 'البحث عن عائلة',
 			'ge.comptes.champs.rechercherAide' => 'اسم عائلة أو اسم أول، حرفان على الأقل.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.comptes.champs.aucuneFamille' => 'لم تُعثر على عائلة.',
 			'ge.comptes.champs.familleErreur' => 'تعذّر إتمام البحث. لم يتغيّر شيء.',
 			'ge.comptes.champs.choisir' => 'اختيار هذه العائلة',
@@ -49965,8 +50139,6 @@ extension on TraductionsAr {
 			'ge.familles.vide' => 'لا عائلات في هذا العرض.',
 			'ge.familles.videDetail' => 'تظهر العائلات هنا بمجرد بدء التسجيل.',
 			'ge.familles.videRecherche' => 'لا عائلة تطابق البحث.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.videRechercheDetail' => 'جرّب اسما آخر.',
 			'ge.familles.erreur' => 'تعذرت قراءة قائمة العائلات. أعد المحاولة.',
 			'ge.familles.ecrire.titre' => 'كتابة بريد إلكتروني إلى العائلة',

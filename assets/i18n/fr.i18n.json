@@ -18758,6 +18758,75 @@
     "absent": "Aucun numéro WhatsApp donné."
   },
   "ge": {
+    "vitrine": {
+      "file": {
+        "titre": "Classes choisies par les familles",
+        "intro": "Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l'élève d'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.",
+        "erreur": "La liste des classes choisies n'a pas pu être lue. Rien n'est placé. Réessayez dans un instant.",
+        "vide": "Aucun choix de classe en attente",
+        "videDetail": "Quand une famille choisit une classe dans la vitrine, son choix arrive ici.",
+        "placer": "Placer",
+        "placerPour": "Placer {prenom} dans {classe}",
+        "eleveSansNom": "Un élève",
+        "places": "{effectif} sur {max} places prises",
+        "classe": "Classe choisie : {classe}",
+        "dejaEnClasse": "Cet élève est déjà dans une classe : sa demande reste ouverte, le dossier dit où il est.",
+        "ouvrirDossier": "Ouvrir le dossier",
+        "voirVitrine": "Ce que la famille voit",
+        "droit": "Le placement n'est pas ouvert à votre compte : la direction le fait pour vous.",
+        "plus": "Voir les suivants",
+        "total": "{n} en attente",
+        "motif": "Choix de la famille dans la vitrine, placé d'un clic depuis la file",
+        "fait": "{prenom} est placé dans {classe}. Sa demande est validée.",
+        "nonConfirme": "Le placement n'est pas confirmé. Rechargez la liste pour voir l'état réel avant de recommencer.",
+        "refusTitre": "Placement refusé",
+        "refusAutres": "Les autres classes que le moteur propose pour {prenom}",
+        "refusAucune": "Le moteur ne propose aucune autre classe pour le moment.",
+        "refusSuite": "Pour placer {prenom} ailleurs, ouvrez son dossier : la demande de la famille reste ouverte.",
+        "jourHeure": "{jour} {heure}"
+      },
+      "apercu": {
+        "titre": "Ce que la famille voit",
+        "intro": "Ce sont les mêmes cartes que celles de sa famille, calculées par le même serveur au même moment. Rien ne s'écrit.",
+        "erreur": "La vitrine de cet élève n'a pas pu être lue. Réessayez dans un instant.",
+        "aucune": "Aucun créneau n'est publié pour cet élève : sa famille voit « Les créneaux ouvrent bientôt » et peut demander un créneau de son choix.",
+        "personnalise": "Sa famille peut aussi demander un créneau de son choix.",
+        "place": "Une place vous attend",
+        "ouvreBientot": "Ouvre bientôt",
+        "enFormation": "En formation",
+        "conseillee": "Conseillée",
+        "avec": "Avec {titre}",
+        "heureSaison": "L'heure change selon la saison",
+        "prerequisPhoto": "La photo de l'enfant manque : sa famille doit l'ajouter avant de choisir une classe.",
+        "prerequisAutre": "Un prérequis manque avant que la famille puisse choisir : {code}.",
+        "plus": "Voir les cartes suivantes",
+        "fermer": "Fermer",
+        "carteDe": "Carte {numero} : {etat}",
+        "fuseau": "Heures affichées : {fuseau}"
+      },
+      "interrupteur": {
+        "titre": "Placement direct par la famille",
+        "detail": "Allumé, la famille serait placée d'un clic sur une carte, sans la direction, et le premier paiement démarrerait aussitôt. Éteint, un choix de la famille est une demande que la direction place d'un clic.",
+        "nonBranche": "Pas encore branché sur le serveur : l'interrupteur reste éteint. Aujourd'hui, choisir une carte envoie une demande, que vous placez d'un clic dans « Classes à ouvrir ».",
+        "eteint": "Éteint",
+        "allume": "Allumé",
+        "avertissement": "Allumé, la famille est placée sans votre accord. À n'allumer qu'après dix placements réels sans erreur.",
+        "motif": "Réglage depuis Configuration",
+        "erreur": "Le réglage n'a pas été confirmé. Rechargez la page pour voir l'état réel.",
+        "lecture": "L'état de ce réglage n'a pas pu être lu. Rien n'est changé."
+      },
+      "publier": {
+        "action": "Publier ce créneau",
+        "titre": "Publier ce créneau dans la vitrine ?",
+        "phrase": "{n} familles ont demandé ce créneau : {creneau}. Une fois publié, il apparaît dans la vitrine de toutes les familles du même public et de la même langue.",
+        "confirmer": "Publier dans la vitrine",
+        "fait": "Le créneau est publié dans la vitrine.",
+        "doublon": "Ce créneau est déjà dans la vitrine.",
+        "creeSansPublier": "Le créneau est créé mais pas encore publié : ouvrez Offres pour le publier.",
+        "refus": "Le créneau n'a pas pu être publié : {message}",
+        "nonConfirme": "La publication n'est pas confirmée. Ouvrez Offres pour voir l'état réel avant de recommencer."
+      }
+    },
     "equipe": {
       "titre": "Équipe de la direction",
       "sousTitre": "Les collaborateurs qui vous aident à tenir l'académie, et ce que chacun peut faire.",
@@ -19291,7 +19360,9 @@
       "non_auteur": "Seul l'auteur d'une note peut la retirer.",
       "genre_classe_a_regler": "Le genre de cette classe n'est pas encore réglé : réglez-le dans la fiche de la classe, puis réessayez.",
       "genre_eleve_inconnu": "Le genre de l'élève n'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.",
-      "mixite_enfants_fermee": "Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe."
+      "mixite_enfants_fermee": "Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.",
+      "demande_deja_traitee": "Cette demande est déjà traitée : rechargez la liste pour voir son état.",
+      "non_branche": "Le placement direct par la famille n'est pas encore branché sur le serveur : l'interrupteur reste éteint."
     },
     "barre": {
       "aDecider": "À décider",
