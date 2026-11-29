@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-29T01:05Z",
+ "mis_a_jour": "2026-11-29T01:25Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -106,10 +106,10 @@
     "V0-ARCH-CONTRAT",
     "V0-DIAG-COMPTES"
    ],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
-   "pr": null,
-   "preuve": null
+   "pr": 731,
+   "preuve": "7 gestes K1-K5 + aperçu ; scénarios et concurrence verts sur socle réel ; 1 migration 20261210120000 sans DROP"
   },
   {
    "id": "V1-S-PERSONNES",
@@ -168,10 +168,10 @@
     "V0-ARCH-CONTRAT",
     "V0-DIAG-EQUIPE"
    ],
-   "statut": "en_cours",
+   "statut": "pr_ouverte",
    "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
-   "pr": null,
-   "preuve": null
+   "pr": 732,
+   "preuve": "catalogue par rubrique, donner/retirer/régler, invitation avec capacités, dossiers, routage C8 ; scénarios verts ; retrait des réécritures de CHECK demandé"
   },
   {
    "id": "V1-S-ANTIFUITE",
@@ -198,7 +198,7 @@
    "depend_de": [
     "V1-S-COMPTES"
    ],
-   "statut": "a_faire",
+   "statut": "en_cours",
    "branche": null,
    "pr": null,
    "preuve": null
@@ -231,7 +231,22 @@
    "statut": "prouvee",
    "branche": null,
    "pr": null,
-   "preuve": "rapports/V1-REVUE-FABLE-PAIEMENT.md : installer après corrections (4 importants, 5 mineurs) ; renvoyé à l'agent"
+   "preuve": "rapports/V1-REVUE-FABLE-PAIEMENT.md : installer après corrections (4 importants, 5 mineurs) ; renvoyé à l'agent ; 2e relecture : installer (rapports/V1-REVUE-FABLE-PAIEMENT-2.md)"
+  },
+  {
+   "id": "V1-PAIEMENT-SUITE",
+   "vague": 1,
+   "lot": "PAIEMENT",
+   "titre": "Suite paiement : remboursements d'une commande avec dette (trop-perçu, réouverture au prorata, contestation), écran « Régler les frais dus », trop-perçu visible par la direction",
+   "zone": "serveur+ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-DIAG-PAIEMENT"
+   ],
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-paiement-suite",
+   "pr": null,
+   "preuve": null
   },
   {
    "id": "V1-E-BARRE-INSCRIPTIONS",
