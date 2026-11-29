@@ -334,7 +334,11 @@ enum StatutInvitation {
 /// Le retour d'une invitation.
 class ResultatInvitation {
   /// Cree un resultat.
-  const ResultatInvitation({required this.statut, this.invitation});
+  const ResultatInvitation({
+    required this.statut,
+    this.invitation,
+    this.courrielEnFile = false,
+  });
 
   /// Lit la reponse du serveur ; `null` quand elle est illisible.
   static ResultatInvitation? depuisJson(Object? brut) {
@@ -350,8 +354,13 @@ class ResultatInvitation {
     return ResultatInvitation(
       statut: statut,
       invitation: InvitationAssocie.depuisJson(brut['invitation']),
+      courrielEnFile: brut['courriel_en_file'] == true,
     );
   }
+
+  /// Vrai quand le serveur a mis le courriel de l'invitation en file
+  /// (V0-DIAG-EQUIPE) ; faux sinon : la direction transmet alors le code.
+  final bool courrielEnFile;
 
   /// Le statut.
   final StatutInvitation statut;
