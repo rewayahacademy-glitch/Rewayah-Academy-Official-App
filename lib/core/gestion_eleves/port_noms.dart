@@ -5,8 +5,9 @@
 //
 // Le geste est `corriger_nom` : il CONFIRME le nom (rien ne change) ou le
 // CORRIGE par `corriger_identite` (K3, GE-COMPTES) ; motif obligatoire, journal
-// avec l'ancien et le nouveau nom, la personne est prevenue. Il ne couvre pas
-// les enseignants (`corrigeable` faux).
+// avec l'ancien et le nouveau nom, la personne est prevenue. La liste ne rend
+// que des eleves et des tuteurs : aucun geste ne couvre les enseignants, donc
+// aucune ligne sans action.
 //
 // Le motif `nom_suppose` (demande ancienne) : le nom du titulaire a ete donne a
 // l'enfant sans que la famille le confirme. Ce n'est pas un motif de saisie :
@@ -33,7 +34,6 @@ class LigneNomAVerifier {
     required this.id,
     required this.role,
     required this.motifs,
-    required this.corrigeable,
     this.nomSuppose = false,
     this.lienTitulaire,
     this.lienPrecision,
@@ -62,7 +62,6 @@ class LigneNomAVerifier {
             if (MotifNom.depuis(m) != null) MotifNom.depuis(m)!,
       ],
       foyer: json['foyer'] as String?,
-      corrigeable: json['corrigeable'] == true,
     );
   }
 
@@ -78,7 +77,7 @@ class LigneNomAVerifier {
   /// Le nom ; `null` si l'identite est masquee.
   final String? nom;
 
-  /// `student`, `guardian` ou `teacher`.
+  /// `student` ou `guardian`.
   final String role;
 
   /// Pourquoi la personne est listee.
@@ -96,10 +95,6 @@ class LigneNomAVerifier {
 
   /// L'identifiant de la famille, quand il y en a une.
   final String? foyer;
-
-  /// Vrai quand `corriger_identite` peut corriger ce compte (jamais un
-  /// enseignant).
-  final bool corrigeable;
 
   /// Le premier constat a montrer (avec la proposition de correction), ou
   /// `null` quand l'identite est masquee.

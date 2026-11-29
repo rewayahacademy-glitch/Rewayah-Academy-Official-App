@@ -19259,6 +19259,7 @@
       "introuvable": "Cet élément n'existe plus ou n'est pas du bon type.",
       "etat_incompatible": "Ce geste ne vaut pas dans l'état actuel. Rouvrez la page pour voir l'état.",
       "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.",
+      "nom_enfant_requis": "Le nom de famille de l'enfant est obligatoire : demandez-le à la famille, il n'est jamais celui du titulaire par défaut.",
       "fait_partiel": "La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
       "aucun_place": "Personne n'a pu être placé. Lisez la raison de chaque ligne.",
       "eleve_non_officiel": "Cet élève n'est pas dans l'effectif officiel, ou il est parti.",

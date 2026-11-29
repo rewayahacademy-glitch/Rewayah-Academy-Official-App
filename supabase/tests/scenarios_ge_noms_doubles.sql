@@ -10,6 +10,8 @@
 --      tous les autres cas sont laisses tels quels.
 --   6. Le nom et le lien de chaque enfant : donnes par la famille, jamais supposes ; la demande ancienne est signalee
 --      « nom_suppose » ; les lectures rendent le lien ; corriger_nom confirme ou corrige, avec motif, journal, rejeu.
+--   Plus aucune correction automatique (N2) ; ajouter_enfant_famille exige le nom de l'enfant (N1) ; la liste ne
+--   contient que des eleves et des tuteurs.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Tout est annule a la fin.
 -- Un echec leve 'GE-NOMS ROUGE : ...'. Donnees de test seulement.
 BEGIN;
@@ -49,6 +51,10 @@ BEGIN
   RAISE NOTICE 'GE-NOMS OK : %', p_label;
 END $$;
 
+CREATE FUNCTION pg_temp.set_nom_ajoute(p_id text) RETURNS void
+LANGUAGE sql AS $$ SELECT set_config('test.ajoute', p_id, true) $$;
+GRANT EXECUTE ON FUNCTION pg_temp.set_nom_ajoute(text) TO PUBLIC;
+
 -- ---------------------------------------------------------------------------
 -- 0. La fonction pure
 -- ---------------------------------------------------------------------------
@@ -70,6 +76,35 @@ BEGIN
   PERFORM pg_temp.vrai(private.nom_a_verifier('', '  ') = ARRAY[]::text[], 'vide : aucun motif');
   PERFORM pg_temp.vrai(private.nom_a_verifier('Jean-Jean', 'Test') = ARRAY[]::text[], 'trait d''union : un seul mot');
 END $pure$;
+
+-- auth.users et auth.identities au plus pres de Supabase (le stub n'a que quelques colonnes).
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS created_at timestamptz;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS updated_at timestamptz;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS instance_id uuid;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS aud varchar(255);
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS role varchar(255);
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS encrypted_password varchar(255);
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS confirmation_token varchar(255);
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS recovery_token varchar(255);
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_change_token_new varchar(255);
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_change varchar(255);
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS is_sso_user boolean NOT NULL DEFAULT false;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS is_anonymous boolean NOT NULL DEFAULT false;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS confirmed_at timestamptz
+  GENERATED ALWAYS AS (email_confirmed_at) STORED;
+UPDATE auth.users SET created_at = now() WHERE created_at IS NULL;
+CREATE TABLE IF NOT EXISTS auth.identities (
+  provider_id text NOT NULL,
+  user_id uuid NOT NULL REFERENCES auth.users(id),
+  identity_data jsonb NOT NULL,
+  provider text NOT NULL,
+  last_sign_in_at timestamptz,
+  created_at timestamptz,
+  updated_at timestamptz,
+  email text GENERATED ALWAYS AS (lower(identity_data ->> 'email')) STORED,
+  id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY
+);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures : ce1000..-NN
@@ -127,7 +162,7 @@ BEGIN
     AND NOT has_function_privilege('anon', v_f, 'EXECUTE') AND NOT has_function_privilege('service_role', v_f, 'EXECUTE')
     AND NOT has_function_privilege('agent_ro', v_f, 'EXECUTE'), 'droits de ' || v_f);
   FOREACH v_f IN ARRAY ARRAY['private.nom_mots(text)', 'private.nom_a_verifier(text,text,boolean)',
-                             'private.profil_enfant_nom_double_trg()'] LOOP
+                             'private.apprenants_nom_lien(uuid,jsonb)', 'private.ge_lien_json(uuid)'] LOOP
     FOREACH v_r IN ARRAY ARRAY['anon', 'authenticated', 'service_role', 'agent_ro'] LOOP
       PERFORM pg_temp.vrai(NOT has_function_privilege(v_r, v_f, 'EXECUTE'), v_r || ' ne peut pas executer ' || v_f);
     END LOOP;
@@ -161,32 +196,29 @@ DECLARE
   v_n integer := 0;
 BEGIN
   SELECT array_agg((l ->> 'id')::uuid) INTO v_ids FROM jsonb_array_elements(v_r -> 'lignes') l;
-  PERFORM pg_temp.vrai((v_r ->> 'total')::integer = 4, 'quatre personnes signalees (tuteur, enfant, legitime, enseignant)');
+  PERFORM pg_temp.vrai((v_r ->> 'total')::integer = 3, 'trois personnes signalees (tuteur, enfant, nom legitime)');
   PERFORM pg_temp.vrai('ce100000-0000-4000-8000-000000000011'::uuid = ANY (v_ids), 'le tuteur « Bah Bah » est liste');
   PERFORM pg_temp.vrai('ce100000-0000-4000-8000-000000000012'::uuid = ANY (v_ids), 'l''enfant « Amina Bah » est liste');
   PERFORM pg_temp.vrai('ce100000-0000-4000-8000-000000000013'::uuid = ANY (v_ids), 'le nom legitime « Mohamed Mohamed » est signale');
-  PERFORM pg_temp.vrai('ce100000-0000-4000-8000-000000000015'::uuid = ANY (v_ids), 'l''enseignant est liste');
+  PERFORM pg_temp.vrai(NOT 'ce100000-0000-4000-8000-000000000015'::uuid = ANY (v_ids),
+    'un enseignant n''est pas liste : aucun geste ne le couvre, aucune ligne sans action');
   PERFORM pg_temp.vrai(NOT 'ce100000-0000-4000-8000-000000000014'::uuid = ANY (v_ids), 'un nom propre n''est pas liste');
   PERFORM pg_temp.vrai(NOT 'ce100000-0000-4000-8000-000000000016'::uuid = ANY (v_ids), 'un compte desactive n''est pas liste');
   PERFORM pg_temp.vrai(NOT 'ce100000-0000-4000-8000-000000000017'::uuid = ANY (v_ids), 'un compte supprime n''est pas liste');
   PERFORM pg_temp.vrai((SELECT (l -> 'motifs') = '["mot_repete_dans_nom"]'::jsonb FROM jsonb_array_elements(v_r -> 'lignes') l
                          WHERE l ->> 'id' = 'ce100000-0000-4000-8000-000000000011'), 'motif du tuteur');
-  PERFORM pg_temp.vrai((SELECT (l ->> 'corrigeable')::boolean FROM jsonb_array_elements(v_r -> 'lignes') l
-                         WHERE l ->> 'id' = 'ce100000-0000-4000-8000-000000000012'), 'l''enfant est corrigeable');
-  PERFORM pg_temp.vrai(NOT (SELECT (l ->> 'corrigeable')::boolean FROM jsonb_array_elements(v_r -> 'lignes') l
-                             WHERE l ->> 'id' = 'ce100000-0000-4000-8000-000000000015'), 'l''enseignant n''est pas corrigeable par le geste');
   PERFORM pg_temp.vrai((SELECT (l ->> 'foyer') = 'ce1000ff-0000-4000-8000-000000000001' FROM jsonb_array_elements(v_r -> 'lignes') l
                          WHERE l ->> 'id' = 'ce100000-0000-4000-8000-000000000011'), 'le foyer est rendu');
 
   -- Pagination : pages de 3 puis de 1, toutes les personnes une fois, curseur nul a la fin.
-  v_p1 := public.noms_a_verifier(NULL, 3);
-  PERFORM pg_temp.vrai(jsonb_array_length(v_p1 -> 'lignes') = 3 AND v_p1 ->> 'suivant' IS NOT NULL
-    AND (v_p1 ->> 'total')::integer = 4, 'page 1 : 3 lignes et un curseur');
-  v_p2 := public.noms_a_verifier(v_p1 ->> 'suivant', 3);
+  v_p1 := public.noms_a_verifier(NULL, 2);
+  PERFORM pg_temp.vrai(jsonb_array_length(v_p1 -> 'lignes') = 2 AND v_p1 ->> 'suivant' IS NOT NULL
+    AND (v_p1 ->> 'total')::integer = 3, 'page 1 : 2 lignes et un curseur');
+  v_p2 := public.noms_a_verifier(v_p1 ->> 'suivant', 2);
   PERFORM pg_temp.vrai(jsonb_array_length(v_p2 -> 'lignes') = 1 AND v_p2 ->> 'suivant' IS NULL, 'page 2 : 1 ligne, pas de suite');
   SELECT array_agg((l ->> 'id')::uuid) INTO v_vus FROM (
     SELECT l FROM jsonb_array_elements(v_p1 -> 'lignes') l UNION ALL SELECT l FROM jsonb_array_elements(v_p2 -> 'lignes') l) s;
-  PERFORM pg_temp.vrai(cardinality(v_vus) = 4 AND (SELECT count(DISTINCT x) FROM unnest(v_vus) x) = 4, 'aucune personne en double ni perdue');
+  PERFORM pg_temp.vrai(cardinality(v_vus) = 3 AND (SELECT count(DISTINCT x) FROM unnest(v_vus) x) = 3, 'aucune personne en double ni perdue');
   PERFORM pg_temp.vrai((public.noms_a_verifier(NULL, 1000) ->> 'taille')::integer = 100, 'la taille est bornee a 100');
   PERFORM pg_temp.refus_sql('SELECT public.noms_a_verifier(''pas-un-curseur'', 5)', '22023', 'un curseur illisible est refuse');
 END $lecture$;
@@ -223,7 +255,7 @@ BEGIN
   v_r := public.corriger_identite('ce100000-0000-4000-8000-000000000015', 'Omar', NULL, NULL, NULL, 'Test enseignant', gen_random_uuid());
   PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'etat_incompatible', 'un enseignant n''est pas corrigeable par ce geste');
   v_r := public.noms_a_verifier();
-  PERFORM pg_temp.vrai((v_r ->> 'total')::integer = 2, 'apres correction, il reste le nom legitime et l''enseignant');
+  PERFORM pg_temp.vrai((v_r ->> 'total')::integer = 1, 'apres correction, il ne reste que le nom legitime, signale et intact');
 END $geste$;
 RESET ROLE;
 DO $trace$
@@ -238,78 +270,69 @@ BEGIN
 END $trace$;
 
 -- ---------------------------------------------------------------------------
--- 5. Le declencheur de creation d'un enfant
+-- 5. Plus aucune correction automatique a la creation d'un enfant (regle N2)
 -- ---------------------------------------------------------------------------
 INSERT INTO auth.users (id, email)
 SELECT ('ce100000-0000-4000-8000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'ge-noms-e' || n || '@example.test'
-  FROM generate_series(1, 7) n;
--- Foyer 3 : tuteur « Test ». Le prenom finit par le nom entier : le nom n'est pas ajoute deux fois.
+  FROM generate_series(1, 3) n;
+-- Foyer 3 : tuteur « Test ». Un prenom qui finit par le nom du tuteur reste INTACT, et il est signale.
 INSERT INTO public.profiles (id, role, household_id, first_name, last_name, account_status) VALUES
   ('ce100000-0000-4000-8000-000000000101', 'student', 'ce1000ff-0000-4000-8000-000000000003', 'Amina Test', 'Test', 'active'),
-  -- Prenom sans le nom : inchange
   ('ce100000-0000-4000-8000-000000000102', 'student', 'ce1000ff-0000-4000-8000-000000000003', 'Yusuf', 'Test', 'active'),
-  -- Prenom seulement egal au nom : inchange (rien ne resterait)
-  ('ce100000-0000-4000-8000-000000000103', 'student', 'ce1000ff-0000-4000-8000-000000000003', 'Test', 'Test', 'active'),
-  -- Un nom different de celui du tuteur : inchange
-  ('ce100000-0000-4000-8000-000000000104', 'student', 'ce1000ff-0000-4000-8000-000000000003', 'Lina Test', 'Autre', 'active'),
-  -- Il resterait une seule lettre : inchange
-  ('ce100000-0000-4000-8000-000000000105', 'student', 'ce1000ff-0000-4000-8000-000000000003', 'A Test', 'Test', 'active'),
-  -- Casse et accents : « Zoé TEST » retombe sur « Zoé »
-  ('ce100000-0000-4000-8000-000000000106', 'student', 'ce1000ff-0000-4000-8000-000000000003', 'Zoé TEST', 'Test', 'active');
--- Un tuteur au nom double deja confirme : le prenom « Amina Bah » (un seul mot du nom) n'est jamais retire seul.
-UPDATE public.households SET primary_guardian_id = 'ce100000-0000-4000-8000-000000000011' WHERE id = 'ce1000ff-0000-4000-8000-000000000001';
-INSERT INTO public.profiles (id, role, household_id, first_name, last_name, account_status) VALUES
-  ('ce100000-0000-4000-8000-000000000107', 'student', 'ce1000ff-0000-4000-8000-000000000001', 'Layla Bah', 'Bah Bah', 'active');
-DO $declencheur$
+  ('ce100000-0000-4000-8000-000000000103', 'student', 'ce1000ff-0000-4000-8000-000000000003', 'Zoé TEST', 'Test', 'active');
+DO $intact$
 BEGIN
-  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000101') = 'Amina',
-    'le nom du tuteur deja dans le prenom n''est pas ajoute deux fois');
-  PERFORM pg_temp.vrai((SELECT last_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000101') = 'Test',
-    'le nom de l''enfant reste celui du tuteur');
-  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000102') = 'Yusuf', 'un prenom propre est inchange');
-  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000103') = 'Test', 'rien ne resterait : inchange');
-  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000104') = 'Lina Test', 'un autre nom : inchange');
-  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000105') = 'A Test', 'une seule lettre resterait : inchange');
-  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000106') = 'Zoé', 'sans casse ni accents');
-  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000107') = 'Layla Bah',
-    'un nom double du tuteur : le prenom n''est jamais touche (detecte seulement)');
-  PERFORM pg_temp.vrai(private.nom_a_verifier('Layla Bah', 'Bah Bah') = ARRAY['mot_repete_dans_nom', 'nom_dans_prenom'],
-    'et la liste le signale');
-  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM public.audit_logs a WHERE a.action = 'nom_enfant_double_evite'
-                                AND a.row_id = 'ce100000-0000-4000-8000-000000000101'),
-    'la trace est dans audit_logs');
-END $declencheur$;
+  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000101') = 'Amina Test',
+    'un prenom qui finit par le nom du tuteur reste intact');
+  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000103') = 'Zoé TEST',
+    'sans casse ni accents : toujours intact');
+  PERFORM pg_temp.vrai((SELECT first_name FROM public.profiles WHERE id = 'ce100000-0000-4000-8000-000000000102') = 'Yusuf',
+    'un prenom propre est inchange');
+  PERFORM pg_temp.vrai(private.nom_a_verifier('Amina Test', 'Test') = ARRAY['nom_dans_prenom'], 'et il est signale');
+  PERFORM pg_temp.vrai(NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.profiles'::regclass
+                                    AND tgname = 'profiles_enfant_nom_double'),
+    'aucun declencheur de correction sur les profils');
+END $intact$;
+SELECT pg_temp.moi('ce100000-0000-4000-8000-000000000001', 'admin');
+SET LOCAL ROLE authenticated;
+SELECT set_config('test.liste3', public.noms_a_verifier(NULL, 100)::text, true);
+RESET ROLE;
+DO $signale$
+BEGIN
+  PERFORM pg_temp.vrai(EXISTS (SELECT 1 FROM jsonb_array_elements(current_setting('test.liste3')::jsonb -> 'lignes') l
+                                WHERE l ->> 'id' = 'ce100000-0000-4000-8000-000000000101'
+                                  AND l -> 'motifs' ? 'nom_dans_prenom'), 'la liste signale « Amina Test »');
+END $signale$;
+
+-- ajouter_enfant_famille : le nom de l'enfant est obligatoire, jamais celui du titulaire (N1).
+SELECT pg_temp.moi('ce100000-0000-4000-8000-000000000001', 'admin');
+SET LOCAL ROLE authenticated;
+DO $ajout$
+DECLARE
+  v_r jsonb;
+  v_annee integer := extract(year FROM now())::integer;
+BEGIN
+  v_r := public.ajouter_enfant_famille('ce1000ff-0000-4000-8000-000000000003', 'Zed', NULL, 'male', v_annee - 8, NULL,
+    'Sans nom', gen_random_uuid());
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'nom_enfant_requis', 'sans nom : nom_enfant_requis');
+  v_r := public.ajouter_enfant_famille('ce1000ff-0000-4000-8000-000000000003', 'Zed', '   ', 'male', v_annee - 8, NULL,
+    'Nom vide', gen_random_uuid());
+  PERFORM pg_temp.vrai(NOT (v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'nom_enfant_requis', 'nom vide : nom_enfant_requis');
+  v_r := public.ajouter_enfant_famille('ce1000ff-0000-4000-8000-000000000003', 'Zed', 'Ndiaye', 'male', v_annee - 8, NULL,
+    'Un proche', gen_random_uuid());
+  PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean, 'avec un nom : l''enfant est ajoute');
+  PERFORM pg_temp.set_nom_ajoute((v_r -> 'donnees' ->> 'eleve'));
+END $ajout$;
+RESET ROLE;
+DO $nom_ajoute$
+BEGIN
+  PERFORM pg_temp.vrai((SELECT last_name FROM public.profiles WHERE id = current_setting('test.ajoute')::uuid) = 'Ndiaye',
+    'l''enfant ajoute porte le nom donne, pas celui du titulaire (« Test »)');
+END $nom_ajoute$;
 
 -- ---------------------------------------------------------------------------
 -- 6. Le nom et le lien de chaque enfant, demandes a la famille (jamais supposes)
 -- ---------------------------------------------------------------------------
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS created_at timestamptz;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS updated_at timestamptz;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS instance_id uuid;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS aud varchar(255);
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS role varchar(255);
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS encrypted_password varchar(255);
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS confirmation_token varchar(255);
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS recovery_token varchar(255);
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_change_token_new varchar(255);
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_change varchar(255);
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS is_sso_user boolean NOT NULL DEFAULT false;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS is_anonymous boolean NOT NULL DEFAULT false;
-ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS confirmed_at timestamptz
-  GENERATED ALWAYS AS (email_confirmed_at) STORED;
-UPDATE auth.users SET created_at = now() WHERE created_at IS NULL;
-CREATE TABLE IF NOT EXISTS auth.identities (
-  provider_id text NOT NULL,
-  user_id uuid NOT NULL REFERENCES auth.users(id),
-  identity_data jsonb NOT NULL,
-  provider text NOT NULL,
-  last_sign_in_at timestamptz,
-  created_at timestamptz,
-  updated_at timestamptz,
-  email text GENERATED ALWAYS AS (lower(identity_data ->> 'email')) STORED,
-  id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY
-);
 INSERT INTO auth.users (id, email, created_at) VALUES
   ('ce100000-0000-4000-8000-000000000201', 'ge-noms-famille@example.test', now()),
   ('ce100000-0000-4000-8000-000000000202', 'ge-noms-lien@example.test', now());

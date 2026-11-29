@@ -29617,6 +29617,9 @@ class Traductions$ge$codes$fr {
 	/// fr: 'Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.'
 	String get parametre_invalide => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.';
 
+	/// fr: 'Le nom de famille de l'enfant est obligatoire : demandez-le à la famille, il n'est jamais celui du titulaire par défaut.'
+	String get nom_enfant_requis => 'Le nom de famille de l\'enfant est obligatoire : demandez-le à la famille, il n\'est jamais celui du titulaire par défaut.';
+
 	/// fr: 'La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.'
 	String fait_partiel({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.';
 
@@ -78902,6 +78905,7 @@ extension on Traductions {
 			'ge.codes.introuvable' => 'Cet élément n\'existe plus ou n\'est pas du bon type.',
 			'ge.codes.etat_incompatible' => 'Ce geste ne vaut pas dans l\'état actuel. Rouvrez la page pour voir l\'état.',
 			'ge.codes.parametre_invalide' => 'Une valeur n\'est pas acceptée. Vérifiez ce que vous avez saisi.',
+			'ge.codes.nom_enfant_requis' => 'Le nom de famille de l\'enfant est obligatoire : demandez-le à la famille, il n\'est jamais celui du titulaire par défaut.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'La demande est acceptée. Placés : ${places}. Refusés : ${refuses}. Les autres attendent une classe.',
 			'ge.codes.aucun_place' => 'Personne n\'a pu être placé. Lisez la raison de chaque ligne.',
 			'ge.codes.eleve_non_officiel' => 'Cet élève n\'est pas dans l\'effectif officiel, ou il est parti.',
@@ -78929,9 +78933,9 @@ extension on Traductions {
 			'ge.codes.tuteur_requis' => 'Un tuteur est nécessaire pour cette famille.',
 			'ge.codes.capacite_inconnue' => 'Ce droit n\'existe pas.',
 			'ge.codes.capacite_indisponible' => 'Ce droit n\'est pas encore disponible.',
-			'ge.codes.capacite_non_delegable' => 'Ce droit ne se délègue pas.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.capacite_non_delegable' => 'Ce droit ne se délègue pas.',
 			'ge.codes.courriel_invalide' => 'Cette adresse e‑mail n\'est pas valable.',
 			'ge.codes.deja_invite' => 'Cette personne est déjà invitée.',
 			'ge.codes.pas_collaborateur' => 'Cette personne n\'est pas un collaborateur.',

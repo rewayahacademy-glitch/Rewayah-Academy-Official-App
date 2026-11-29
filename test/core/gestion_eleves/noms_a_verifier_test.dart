@@ -13,37 +13,37 @@ import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire
 import '../../support/gestion_eleves/faux_noms.dart';
 
 void main() {
-  test('une ligne du serveur : motifs, nom suppose, lien, corrigeable', () {
-    final LigneNomAVerifier l = LigneNomAVerifier.depuisJson(const <String, Object?>{
-      'id': 'e1',
-      'matricule': 'RA-26-0001',
-      'prenom': 'Cheikh',
-      'nom': 'Sow',
-      'role': 'student',
-      'motifs': <String>['nom_suppose', 'mot_repete_dans_prenom', 'inconnu'],
-      'foyer': 'f1',
-      'lien': <String, Object?>{
-        'lien': 'autre',
-        'precision': 'Fils d\'une voisine',
-        'nomConfirme': false,
+  test('une ligne du serveur : motifs, nom suppose, lien', () {
+    final LigneNomAVerifier l = LigneNomAVerifier.depuisJson(
+      const <String, Object?>{
+        'id': 'e1',
+        'matricule': 'RA-26-0001',
+        'prenom': 'Cheikh',
+        'nom': 'Sow',
+        'role': 'student',
+        'motifs': <String>['nom_suppose', 'mot_repete_dans_prenom', 'inconnu'],
+        'foyer': 'f1',
+        'lien': <String, Object?>{
+          'lien': 'autre',
+          'precision': 'Fils d\'une voisine',
+          'nomConfirme': false,
+        },
       },
-      'corrigeable': true,
-    });
+    );
     expect(l.nomSuppose, isTrue);
     expect(l.motifs, <MotifNom>[MotifNom.motRepeteDansPrenom]);
     expect(l.lienTitulaire, LienTitulaire.autre);
     expect(l.lienPrecision, 'Fils d\'une voisine');
-    expect(l.corrigeable, isTrue);
   });
 
-  test('un enseignant est signale mais pas corrigeable ; identite masquee', () {
-    final LigneNomAVerifier l = LigneNomAVerifier.depuisJson(const <String, Object?>{
-      'id': 'p1',
-      'role': 'teacher',
-      'motifs': <String>['nom_dans_prenom'],
-      'corrigeable': false,
-    });
-    expect(l.corrigeable, isFalse);
+  test('l\'identite masquee : pas de constat', () {
+    final LigneNomAVerifier l = LigneNomAVerifier.depuisJson(
+      const <String, Object?>{
+        'id': 'p1',
+        'role': 'student',
+        'motifs': <String>['nom_dans_prenom'],
+      },
+    );
     expect(l.constat, isNull);
   });
 
@@ -57,7 +57,6 @@ void main() {
           prenom: 'Mariama',
           nom: 'Bah Bah',
           motifs: <MotifNom>[MotifNom.motRepeteDansNom],
-          corrigeable: true,
         ),
         const LigneNomAVerifier(
           id: 'b',
@@ -65,7 +64,6 @@ void main() {
           prenom: 'Mohamed Mohamed',
           nom: 'Salah',
           motifs: <MotifNom>[MotifNom.motRepeteDansPrenom],
-          corrigeable: true,
         ),
       ]);
       final PageCurseur<LigneNomAVerifier> p1 = await port.lister(taille: 1);

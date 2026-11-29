@@ -14738,6 +14738,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get introuvable => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.';
 	@override String get etat_incompatible => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.';
 	@override String get parametre_invalide => 'هناك قيمة غير مقبولة. راجع ما أدخلته.';
+	@override String get nom_enfant_requis => 'اسم عائلة الطفل مطلوب: اسأل العائلة عنه، فهو ليس اسم صاحب الحساب افتراضيًا.';
 	@override String fait_partiel({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.';
 	@override String get aucun_place => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.';
 	@override String get eleve_non_officiel => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.';
@@ -48725,6 +48726,7 @@ extension on TraductionsAr {
 			'ge.codes.introuvable' => 'هذا العنصر لم يعد موجودًا أو ليس من النوع المطلوب.',
 			'ge.codes.etat_incompatible' => 'هذا الإجراء لا يصلح في الحالة الحالية. أعد فتح الصفحة لترى الحالة.',
 			'ge.codes.parametre_invalide' => 'هناك قيمة غير مقبولة. راجع ما أدخلته.',
+			'ge.codes.nom_enfant_requis' => 'اسم عائلة الطفل مطلوب: اسأل العائلة عنه، فهو ليس اسم صاحب الحساب افتراضيًا.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'تم قبول الطلب. تم وضع ⁨${places}⁩ وتعذّر وضع ⁨${refuses}⁩. الباقون ينتظرون صفًا.',
 			'ge.codes.aucun_place' => 'تعذّر وضع الجميع. اقرأ السبب في كل سطر.',
 			'ge.codes.eleve_non_officiel' => 'هذا الطالب ليس ضمن الطلاب المعتمدين، أو أنه غادر.',
@@ -48752,9 +48754,9 @@ extension on TraductionsAr {
 			'ge.codes.tuteur_requis' => 'يلزم ولي أمر لهذه العائلة.',
 			'ge.codes.capacite_inconnue' => 'هذه الصلاحية غير موجودة.',
 			'ge.codes.capacite_indisponible' => 'هذه الصلاحية غير متاحة بعد.',
-			'ge.codes.capacite_non_delegable' => 'لا يمكن تفويض هذه الصلاحية.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.capacite_non_delegable' => 'لا يمكن تفويض هذه الصلاحية.',
 			'ge.codes.courriel_invalide' => 'عنوان البريد الإلكتروني غير صالح.',
 			'ge.codes.deja_invite' => 'هذا الشخص مدعو بالفعل.',
 			'ge.codes.pas_collaborateur' => 'هذا الشخص ليس من المتعاونين.',

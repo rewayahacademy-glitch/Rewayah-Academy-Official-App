@@ -19271,6 +19271,7 @@
       "introuvable": "This item no longer exists or is not the right kind.",
       "etat_incompatible": "This action does not apply in the current state. Reopen the page to see it.",
       "parametre_invalide": "A value is not accepted. Check what you entered.",
+      "nom_enfant_requis": "The child's family name is required: ask the family, it is never the account holder's by default.",
       "fait_partiel": "The request is accepted. Placed: {places}. Refused: {refuses}. The others are waiting for a class.",
       "aucun_place": "Nobody could be placed. Read the reason on each line.",
       "eleve_non_officiel": "This student is not on the official roll, or has left.",

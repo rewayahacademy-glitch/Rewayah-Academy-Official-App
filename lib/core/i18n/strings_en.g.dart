@@ -14201,6 +14201,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get introuvable => 'This item no longer exists or is not the right kind.';
 	@override String get etat_incompatible => 'This action does not apply in the current state. Reopen the page to see it.';
 	@override String get parametre_invalide => 'A value is not accepted. Check what you entered.';
+	@override String get nom_enfant_requis => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.';
 	@override String fait_partiel({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.';
 	@override String get aucun_place => 'Nobody could be placed. Read the reason on each line.';
 	@override String get eleve_non_officiel => 'This student is not on the official roll, or has left.';
@@ -47673,6 +47674,7 @@ extension on TraductionsEn {
 			'ge.codes.introuvable' => 'This item no longer exists or is not the right kind.',
 			'ge.codes.etat_incompatible' => 'This action does not apply in the current state. Reopen the page to see it.',
 			'ge.codes.parametre_invalide' => 'A value is not accepted. Check what you entered.',
+			'ge.codes.nom_enfant_requis' => 'The child\'s family name is required: ask the family, it is never the account holder\'s by default.',
 			'ge.codes.fait_partiel' => ({required Object places, required Object refuses}) => 'The request is accepted. Placed: ${places}. Refused: ${refuses}. The others are waiting for a class.',
 			'ge.codes.aucun_place' => 'Nobody could be placed. Read the reason on each line.',
 			'ge.codes.eleve_non_officiel' => 'This student is not on the official roll, or has left.',
@@ -47700,9 +47702,9 @@ extension on TraductionsEn {
 			'ge.codes.tuteur_requis' => 'A guardian is needed for this family.',
 			'ge.codes.capacite_inconnue' => 'This permission does not exist.',
 			'ge.codes.capacite_indisponible' => 'This permission is not available yet.',
-			'ge.codes.capacite_non_delegable' => 'This permission cannot be delegated.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.codes.capacite_non_delegable' => 'This permission cannot be delegated.',
 			'ge.codes.courriel_invalide' => 'This e‑mail address is not valid.',
 			'ge.codes.deja_invite' => 'This person is already invited.',
 			'ge.codes.pas_collaborateur' => 'This person is not a collaborator.',
