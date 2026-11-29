@@ -135,6 +135,9 @@ export function nomLigne(l: LignePaiement, langue = 'fr'): string {
       if (l.formule === 'trimestriel') return ar ? 'ثلاثة أشهر مدفوعة مسبقًا' : 'Trois mois payés d’avance'
       return ar ? 'رسوم الدروس' : 'Paiement des cours'
     }
+    case 'dette_famille':
+      // PAIEMENT-CORRECTIF (28/11/2026) : la dette de la famille payee avec les mois d'avance.
+      return ar ? 'رسوم مستحقة على الأسرة' : 'Frais dus par la famille'
     default:
       return ar ? 'رسوم الدروس' : 'Paiement des cours'
   }
@@ -179,7 +182,9 @@ export function parametresSession(p: {
       price_data: {
         currency: p.devise.toLowerCase(),
         unit_amount: l.mineur,
-        product_data: { name: p.libelle(l) },
+        // PAIEMENT-CORRECTIF : des frais de contestation ne sont jamais taxables, meme avec Stripe Tax allume
+        // (code de taxe « non imposable » de Stripe).
+        product_data: { name: p.libelle(l), ...(l.formule === 'dette_famille' ? { tax_code: 'txcd_00000000' } : {}) },
         ...(p.taxe ? { tax_behavior: 'exclusive' as const } : {}),
       },
     })),
