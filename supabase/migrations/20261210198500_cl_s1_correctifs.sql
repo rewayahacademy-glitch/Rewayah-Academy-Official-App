@@ -12,14 +12,23 @@
 --        creer_classe_creneaux_admin, creer_groupe, affecter_enseignant_classe(_c11bis), enseignants_pour_classe et
 --        enseignants_pour_reaffectation (par private.verifier_reaffectation) ;
 --      - enseignants_conseilles (blocage CANDIDAT_EN_RECRUTEMENT, dans tous les modes), enseignants_pour_public,
---        enseignants_pour, remplacants_possibles_seance.
+--        enseignants_pour ;
+--      - private.remplacant_eligible_sans_genre et public.remplacement_enseignant_compatible, qui servent
+--        remplacants_possibles_seance, prendre_remplacement, designer_remplacant_admin, offres_remplacement,
+--        remplacement_candidat et les alertes (remplacements_seance_notifier_enseignants).
 --    NON retouche, volontairement : app_private.verifier_affectation_enseignant_base, appelee par les declencheurs
 --    d'horaire et par regler_genre_classe_admin pour un enseignant DEJA attitre. Aucune classe deja tenue n'est
---    retiree ni bloquee (G1) : l'aide permet au lot de lectures (CL-S2) d'en faire un signal. Non retouches non plus :
---    prendre_remplacement, designer_remplacant_admin, offres_remplacement (ecriture du remplacement, hors de ce lot).
--- 2. Parite de la photo. Les moteurs (private.moteur_sujets) lisaient student_profiles.avatar_storage_key, la porte du
---    placement (private.ge_placement_refus, regle "photo de l'enfant obligatoire", CONTRAT-V1 F1) lit
---    profiles.photo_storage_key. Une seule source : celle de la porte, avec le meme test (non vide apres btrim).
+--    retiree ni bloquee (G1) : l'aide permet au lot de lectures (CL-S2) d'en faire un signal.
+-- 2. Photo : une seule regle, la vraie source. La photo d'un enfant est ecrite dans student_profiles.avatar_storage_key
+--    (public.poser_photo_eleve pour le tuteur, public.poser_ma_photo pour l'eleve adulte ; private.photo_source la lit
+--    la, private.photo_foyer_reprise y deplace les photos) ; profiles.photo_storage_key n'est jamais ecrit pour un
+--    mineur (le declencheur garde_photo_profil l'interdit au client). La porte du placement, les signaux et la vitrine
+--    lisaient pourtant profiles.photo_storage_key : en production, elle refusait tout mineur (photo_manquante), meme
+--    ceux qui ont une photo. La premiere version de ce lot alignait le moteur sur cette mauvaise source ; corrige.
+--    Nouvelle aide private.photo_eleve_cle(avatar, photo) : la cle de la photo (avatar non vide, sinon repli sur la
+--    photo du profil, sinon NULL). Lue par private.ge_placement_refus, private.ge_signaux, private.ge_signalees,
+--    private.vitrine_cartes, private.moteur_sujets, et par les badges "photo" de lister_eleves, lister_arrivees et
+--    lire_famille.
 -- 3. AR3, nom de la banque. Quand le premier eleve fixe le genre d'une classe vide (private.ge_fixer_genre_classe),
 --    un nom de la banque (groupes.nom_banque_id non nul : le declencheur groupes_nommer_trg l'efface des qu'un nom est
 --    saisi ou change) d'un autre genre est remplace, dans la meme transaction, par le premier nom libre du bon genre
@@ -27,7 +36,7 @@
 --    touche (nom_banque_id nul). Si aucun nom du bon genre n'est libre, le nom reste et le journal le dit.
 --    Aucun changement de schema : le marqueur existe deja.
 --
--- Preflight : md5(prosrc) de production des sept fonctions retouchees (lus le 29/11) ; arret si l'un differe.
+-- Preflight : md5(prosrc) de production des fonctions retouchees (lus le 29/11) ; arret si l'un differe.
 -- Memes attributs et memes droits (CREATE OR REPLACE sur la definition lue, retouche par ancre comptee).
 -- Aucune donnee touchee a l'installation. Aucun caractere non ASCII. Mots d'effacement : 0 ; sans BEGIN ni COMMIT
 -- de premier niveau.
@@ -45,8 +54,9 @@ BEGIN
      OR pg_catalog.to_regclass('private.ge_journal') IS NULL THEN
     RAISE EXCEPTION 'CL-S1 : installer d''abord lp1 (20261129400000), noms de classes (20261121100000) et le socle GE';
   END IF;
-  IF pg_catalog.to_regprocedure('private.enseignant_recrute(uuid)') IS NOT NULL THEN
-    RAISE EXCEPTION 'CL-S1 : private.enseignant_recrute existe deja';
+  IF pg_catalog.to_regprocedure('private.enseignant_recrute(uuid)') IS NOT NULL
+     OR pg_catalog.to_regprocedure('private.photo_eleve_cle(text,text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'CL-S1 : une aide de ce lot existe deja';
   END IF;
   FOR v_ligne IN
     SELECT * FROM (VALUES
@@ -54,9 +64,17 @@ BEGIN
       ('public.enseignants_conseilles(uuid,uuid,jsonb,text,boolean,jsonb,text,integer)', '53935679643a96e3b8bd7dc29fe80f81'),
       ('public.enseignants_pour(uuid)', '0ff7544e5b3da500e46a28a2803e2087'),
       ('public.enseignants_pour_public(text)', '64e6985bf0f7665d4f041859431cd603'),
-      ('public.remplacants_possibles_seance(uuid)', 'eb2ac900ba5e47028372032f99753418'),
       ('private.moteur_sujets(text,uuid[],uuid[])', 'f61626d200deb48939a768544002f9c6'),
-      ('private.ge_fixer_genre_classe(uuid,uuid)', '8ed65e2bafcf7b7694e3d9de173b27b6')
+      ('private.ge_fixer_genre_classe(uuid,uuid)', '8ed65e2bafcf7b7694e3d9de173b27b6'),
+      ('private.ge_placement_refus(uuid,uuid)', '65c14439eaa450cec3c23423fa35b917'),
+      ('private.ge_signaux(uuid)', 'ae9efdbc9d32520de265d850cb5b5b8b'),
+      ('private.ge_signalees(date)', '4263b148e254cc33e450415f7da3f248'),
+      ('private.vitrine_cartes(uuid,text,jsonb)', '4dc5a2c9cc9deabd24916bdb72732d35'),
+      ('public.lister_eleves(text,text,jsonb,text,text,integer)', 'babb29310ab3cd936583f76b82b01bc4'),
+      ('public.lister_arrivees(text,text,jsonb,text,integer)', 'c43d641cfce63388a42ed8c8bb349a32'),
+      ('public.lire_famille(uuid)', 'f334a1898007ba805f89d8d707d2452a'),
+      ('private.remplacant_eligible_sans_genre(uuid,uuid)', 'f8c80f095e50ba8b96595ef51af92bb5'),
+      ('public.remplacement_enseignant_compatible(uuid,uuid)', 'c47f855f5ddd2a53298e1576cf785522')
     ) AS t(signature, empreinte)
   LOOP
     IF pg_catalog.to_regprocedure(v_ligne.signature) IS NULL THEN
@@ -106,6 +124,20 @@ AS $function$
     OR EXISTS (SELECT 1 FROM public.candidatures c
                 WHERE c.profile_id = p_profil AND c.type_code = 'enseignant'
                   AND c.issue = 'en_cours' AND c.etape = 'confirmee'));
+$function$;
+
+-- ---------------------------------------------------------------------------
+-- 1 bis. La regle unique de la photo d'un eleve
+-- ---------------------------------------------------------------------------
+CREATE FUNCTION private.photo_eleve_cle(p_avatar text, p_photo text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+SET search_path = ''
+AS $function$
+  -- La cle de la photo : l'avatar de student_profiles (la ou l'application l'ecrit), sinon la photo du profil
+  -- (adultes importes), sinon NULL. Une cle vide ou faite d'espaces n'est pas une photo.
+  SELECT coalesce(nullif(pg_catalog.btrim(p_avatar), ''), nullif(pg_catalog.btrim(p_photo), ''));
 $function$;
 
 -- ---------------------------------------------------------------------------
@@ -169,24 +201,100 @@ $b$    AND ens.account_status IN ('active', 'provisional_active')
     1, 'pour');
   EXECUTE v_def;
 
-  v_f := 'public.remplacants_possibles_seance(uuid)'::regprocedure;
-  v_def := pg_catalog.pg_get_functiondef(v_f);
-  v_def := pg_temp.remplacer(v_def,
-$a$           AND p.id <> v_titulaire
-$a$,
-$b$           AND p.id <> v_titulaire
-           AND private.enseignant_recrute(p.id)
-$b$,
-    1, 'remplacants');
-  EXECUTE v_def;
-
-  -- 2.4 La photo des moteurs : la source de la porte du placement.
+  -- 2.4 La photo : la regle unique, partout ou elle est lue.
   v_f := 'private.moteur_sujets(text,uuid[],uuid[])'::regprocedure;
   v_def := pg_catalog.pg_get_functiondef(v_f);
   v_def := pg_temp.remplacer(v_def,
 $a$(sp.avatar_storage_key IS NOT NULL) AS photo,$a$,
-$b$(coalesce(pg_catalog.btrim(p.photo_storage_key), '') <> '') AS photo,$b$,
-    1, 'photo');
+$b$(private.photo_eleve_cle(sp.avatar_storage_key, p.photo_storage_key) IS NOT NULL) AS photo,$b$,
+    1, 'photo-moteur');
+  EXECUTE v_def;
+
+  v_f := 'private.ge_placement_refus(uuid,uuid)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$IF v_photo_obligatoire AND v_type = 'minor' AND coalesce(pg_catalog.btrim(v_p.photo_storage_key), '') = '' THEN$a$,
+$b$IF v_photo_obligatoire AND v_type = 'minor'
+     AND (SELECT private.photo_eleve_cle(sp.avatar_storage_key, v_p.photo_storage_key)
+            FROM public.student_profiles sp
+           WHERE sp.profile_id = p_eleve AND sp.deleted_at IS NULL) IS NULL THEN$b$,
+    1, 'photo-porte');
+  EXECUTE v_def;
+
+  v_f := 'private.ge_signaux(uuid)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$AND p.photo_storage_key IS NULL)),$a$,
+$b$AND private.photo_eleve_cle(sp.avatar_storage_key, p.photo_storage_key) IS NULL)),$b$,
+    1, 'photo-signaux');
+  EXECUTE v_def;
+
+  v_f := 'private.ge_signalees(date)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$WHERE sp.student_type = 'minor' AND p.photo_storage_key IS NULL$a$,
+$b$WHERE sp.student_type = 'minor' AND private.photo_eleve_cle(sp.avatar_storage_key, p.photo_storage_key) IS NULL$b$,
+    1, 'photo-signalees');
+  EXECUTE v_def;
+
+  v_f := 'private.vitrine_cartes(uuid,text,jsonb)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$-- La photo : celle que lit la porte du placement (profiles.photo_storage_key), pas celle du moteur : la famille ne doit$a$,
+$b$-- La photo : la regle unique private.photo_eleve_cle, la meme que la porte et le moteur ; la famille ne doit$b$,
+    1, 'photo-vitrine-commentaire');
+  v_def := pg_temp.remplacer(v_def,
+$a$v_photo := EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = p_eleve AND pg_catalog.btrim(coalesce(p.photo_storage_key, '')) <> '');$a$,
+$b$v_photo := EXISTS (SELECT 1 FROM public.profiles p
+                         LEFT JOIN public.student_profiles sp ON sp.profile_id = p.id AND sp.deleted_at IS NULL
+                        WHERE p.id = p_eleve
+                          AND private.photo_eleve_cle(sp.avatar_storage_key, p.photo_storage_key) IS NOT NULL);$b$,
+    1, 'photo-vitrine');
+  EXECUTE v_def;
+
+  v_f := 'public.lister_eleves(text,text,jsonb,text,text,integer)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$p.immutable_id, p.photo_storage_key, sp.annee_naissance,$a$,
+$b$p.immutable_id, private.photo_eleve_cle(sp.avatar_storage_key, p.photo_storage_key) AS photo_storage_key, sp.annee_naissance,$b$,
+    1, 'photo-lister-eleves');
+  EXECUTE v_def;
+
+  v_f := 'public.lister_arrivees(text,text,jsonb,text,integer)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$'photo', coalesce((SELECT pr.photo_storage_key IS NOT NULL FROM public.profiles pr$a$,
+$b$'photo', coalesce((SELECT private.photo_eleve_cle(sp0.avatar_storage_key, pr.photo_storage_key) IS NOT NULL
+                                               FROM public.profiles pr
+                                               LEFT JOIN public.student_profiles sp0 ON sp0.profile_id = pr.id$b$,
+    1, 'photo-lister-arrivees');
+  EXECUTE v_def;
+
+  v_f := 'public.lire_famille(uuid)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$'photo', m.photo_storage_key IS NOT NULL,$a$,
+$b$'photo', private.photo_eleve_cle(sp.avatar_storage_key, m.photo_storage_key) IS NOT NULL,$b$,
+    1, 'photo-lire-famille');
+  EXECUTE v_def;
+
+  -- 2.4 bis Le recrutement dans l'eligibilite du remplacement (AR2).
+  v_f := 'private.remplacant_eligible_sans_genre(uuid,uuid)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$AND tp.kyc_status = 'approved'$a$,
+$b$AND tp.kyc_status = 'approved'
+       AND private.enseignant_recrute(p.id)$b$,
+    1, 'remplacant-eligible');
+  EXECUTE v_def;
+
+  v_f := 'public.remplacement_enseignant_compatible(uuid,uuid)'::regprocedure;
+  v_def := pg_catalog.pg_get_functiondef(v_f);
+  v_def := pg_temp.remplacer(v_def,
+$a$AND tp.kyc_status = 'approved'$a$,
+$b$AND tp.kyc_status = 'approved'
+       AND private.enseignant_recrute(p.id)$b$,
+    1, 'remplacement-compatible');
   EXECUTE v_def;
 
   -- 2.5 Le nom de la banque quand le premier eleve fixe le genre (AR3).
@@ -249,9 +357,17 @@ BEGIN
     'public.enseignants_conseilles(uuid,uuid,jsonb,text,boolean,jsonb,text,integer)'::regprocedure,
     'public.enseignants_pour(uuid)'::regprocedure,
     'public.enseignants_pour_public(text)'::regprocedure,
-    'public.remplacants_possibles_seance(uuid)'::regprocedure,
     'private.moteur_sujets(text,uuid[],uuid[])'::regprocedure,
-    'private.ge_fixer_genre_classe(uuid,uuid)'::regprocedure
+    'private.ge_fixer_genre_classe(uuid,uuid)'::regprocedure,
+    'private.ge_placement_refus(uuid,uuid)'::regprocedure,
+    'private.ge_signaux(uuid)'::regprocedure,
+    'private.ge_signalees(date)'::regprocedure,
+    'private.vitrine_cartes(uuid,text,jsonb)'::regprocedure,
+    'public.lister_eleves(text,text,jsonb,text,text,integer)'::regprocedure,
+    'public.lister_arrivees(text,text,jsonb,text,integer)'::regprocedure,
+    'public.lire_famille(uuid)'::regprocedure,
+    'private.remplacant_eligible_sans_genre(uuid,uuid)'::regprocedure,
+    'public.remplacement_enseignant_compatible(uuid,uuid)'::regprocedure
   ] LOOP
     v_com := pg_catalog.obj_description(v_f::oid, 'pg_proc');
     IF v_com LIKE '%md5_functiondef=%' THEN
@@ -269,8 +385,9 @@ $empreintes$;
 DO $droits$
 DECLARE
   v_role text;
-  v_aide constant regprocedure := 'private.enseignant_recrute(uuid)'::regprocedure;
+  v_aide regprocedure;
 BEGIN
+  FOREACH v_aide IN ARRAY ARRAY['private.enseignant_recrute(uuid)'::regprocedure, 'private.photo_eleve_cle(text,text)'::regprocedure] LOOP
   EXECUTE pg_catalog.format('ALTER FUNCTION %s OWNER TO postgres', v_aide);
   EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', v_aide);
   FOREACH v_role IN ARRAY ARRAY['anon', 'authenticated', 'service_role', 'agent_ro'] LOOP
@@ -278,8 +395,11 @@ BEGIN
       EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM %I', v_aide, v_role);
     END IF;
   END LOOP;
-  EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', v_aide,
+  END LOOP;
+  EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', 'private.enseignant_recrute(uuid)'::regprocedure,
     'CL-S1 (AR2) : un compte enseignant est-il recrute ? Faux pour une candidature d''enseignant qui n''est pas en cours et confirmee ; vrai sans candidature (importe). guard_type=PRIVATE_HELPER; owner=postgres; search_path=""; STABLE; aucun droit pour les roles de l''API; date=2026-11-29.');
+  EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', 'private.photo_eleve_cle(text,text)'::regprocedure,
+    'CL-S1 : la regle unique de la photo d''un eleve (avatar de student_profiles, repli sur la photo du profil, sinon NULL). guard_type=PRIVATE_HELPER; owner=postgres; search_path=""; IMMUTABLE; aucun droit pour les roles de l''API; date=2026-11-29.');
 END
 $droits$;
 
@@ -297,8 +417,17 @@ BEGIN
       ('public.enseignants_conseilles(uuid,uuid,jsonb,text,boolean,jsonb,text,integer)', '53935679643a96e3b8bd7dc29fe80f81', 's', true, 'CANDIDAT_EN_RECRUTEMENT'),
       ('public.enseignants_pour(uuid)', '0ff7544e5b3da500e46a28a2803e2087', 'v', true, 'private.enseignant_recrute('),
       ('public.enseignants_pour_public(text)', '64e6985bf0f7665d4f041859431cd603', 's', true, 'private.enseignant_recrute('),
-      ('public.remplacants_possibles_seance(uuid)', 'eb2ac900ba5e47028372032f99753418', 's', true, 'private.enseignant_recrute('),
-      ('private.moteur_sujets(text,uuid[],uuid[])', 'f61626d200deb48939a768544002f9c6', 's', true, 'p.photo_storage_key'),
+      ('private.moteur_sujets(text,uuid[],uuid[])', 'f61626d200deb48939a768544002f9c6', 's', true, 'private.photo_eleve_cle('),
+      ('private.ge_placement_refus(uuid,uuid)', '65c14439eaa450cec3c23423fa35b917', 's', true, 'private.photo_eleve_cle('),
+      ('private.ge_signaux(uuid)', 'ae9efdbc9d32520de265d850cb5b5b8b', 's', true, 'private.photo_eleve_cle('),
+      ('private.ge_signalees(date)', '4263b148e254cc33e450415f7da3f248', 's', true, 'private.photo_eleve_cle('),
+      ('private.vitrine_cartes(uuid,text,jsonb)', '4dc5a2c9cc9deabd24916bdb72732d35', 's', true, 'private.photo_eleve_cle('),
+      ('public.lister_eleves(text,text,jsonb,text,text,integer)', 'babb29310ab3cd936583f76b82b01bc4', 's', true, 'private.photo_eleve_cle('),
+      ('public.lister_arrivees(text,text,jsonb,text,integer)', 'c43d641cfce63388a42ed8c8bb349a32', 's', true, 'private.photo_eleve_cle('),
+      ('public.lire_famille(uuid)', 'f334a1898007ba805f89d8d707d2452a', 'v', true, 'private.photo_eleve_cle('),
+      ('private.remplacant_eligible_sans_genre(uuid,uuid)', 'f8c80f095e50ba8b96595ef51af92bb5', 's', true, 'private.enseignant_recrute('),
+      ('public.remplacement_enseignant_compatible(uuid,uuid)', 'c47f855f5ddd2a53298e1576cf785522', 's', true, 'private.enseignant_recrute('),
+      ('private.photo_eleve_cle(text,text)', '', 'i', false, 'btrim'),
       ('private.ge_fixer_genre_classe(uuid,uuid)', '8ed65e2bafcf7b7694e3d9de173b27b6', 'v', true, 'nom_banque_rectifie'),
       ('private.enseignant_recrute(uuid)', '', 's', true, 'type_code = ''enseignant''')
     ) AS t(signature, avant, volatilite, definer, marque)
@@ -324,12 +453,12 @@ BEGIN
   -- Les lectures publiques gardent leur droit pour authenticated, et jamais anon.
   IF pg_catalog.has_function_privilege('anon', 'public.enseignants_conseilles(uuid,uuid,jsonb,text,boolean,jsonb,text,integer)'::pg_catalog.regprocedure, 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'public.enseignants_pour_public(text)'::pg_catalog.regprocedure, 'EXECUTE')
-     OR pg_catalog.has_function_privilege('anon', 'public.remplacants_possibles_seance(uuid)'::pg_catalog.regprocedure, 'EXECUTE')
      OR pg_catalog.has_function_privilege('anon', 'public.enseignants_pour(uuid)'::pg_catalog.regprocedure, 'EXECUTE') THEN
     RAISE EXCEPTION 'CL-S1 : anon ne doit executer aucune lecture d''enseignants';
   END IF;
-  IF pg_catalog.has_function_privilege('authenticated', 'private.enseignant_recrute(uuid)'::pg_catalog.regprocedure, 'EXECUTE') THEN
-    RAISE EXCEPTION 'CL-S1 : authenticated ne doit pas executer l''aide privee';
+  IF pg_catalog.has_function_privilege('authenticated', 'private.enseignant_recrute(uuid)'::pg_catalog.regprocedure, 'EXECUTE')
+     OR pg_catalog.has_function_privilege('authenticated', 'private.photo_eleve_cle(text,text)'::pg_catalog.regprocedure, 'EXECUTE') THEN
+    RAISE EXCEPTION 'CL-S1 : authenticated ne doit pas executer les aides privees';
   END IF;
   -- L'aide est ASCII et n'ecrit rien (les fonctions retouchees gardent leurs accents d'origine ; le fichier est ASCII).
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
@@ -342,7 +471,7 @@ BEGIN
                 AND p.prosrc ~* '\m(insert\s+into|update\s+[a-z_.]+\s+set|log_sensitive_access|ge_journal)\M') THEN
     RAISE EXCEPTION 'CL-S1 : private.enseignant_recrute ne doit rien ecrire';
   END IF;
-  -- L'ancien marqueur de la photo a disparu du moteur.
+  -- L'ancien marqueur de la photo a disparu du moteur (il lit la regle unique).
   IF pg_catalog.strpos((SELECT p.prosrc FROM pg_catalog.pg_proc p
                          WHERE p.oid = 'private.moteur_sujets(text,uuid[],uuid[])'::pg_catalog.regprocedure),
                        'sp.avatar_storage_key IS NOT NULL') > 0 THEN

@@ -102,15 +102,14 @@ BEGIN
   c[8] := pg_temp.mk_classe('Non vide sans genre', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[2], ARRAY[10], 'Europe/Paris', 5, ens);
   PERFORM pg_temp.remplir(c[8], 1);
   c[9] := pg_temp.mk_classe('Adultes vide sans genre', 'adulte', 'indetermine', 'francais', 'lecture_lente', ARRAY[7], ARRAY[10], 'Europe/Paris', 6, ens);
-  -- la photo (CL-S1, 29/11) : les moteurs et la porte de PLACEMENT lisent la meme source, profiles.photo_storage_key.
-  -- Plus de copie d'une cle a l'autre : s[1] a s[4] et s[6] ont la photo du profil ; s[5] n'a aucune photo ;
-  -- s[7] n'a que l'avatar de student_profiles (ancienne source des moteurs) : la porte et le moteur refusent ;
-  -- s[8] n'a que la photo du profil : la porte et le moteur acceptent.
+  -- la photo (CL-S1, 29/11) : une seule regle, private.photo_eleve_cle (avatar de student_profiles, la ou l'application
+  -- l'ecrit par poser_photo_eleve, sinon la photo du profil), lue par les moteurs et par la porte de PLACEMENT.
+  -- s[1] a s[4] et s[6] ont l'avatar (mk_eleve) ; s[5] n'a aucune photo ; s[7] n'a que l'avatar ; s[8] n'a que la photo du
+  -- profil (repli) : la porte et le moteur acceptent les cas 1-4, 6, 7, 8 et refusent le cas 5.
   s[7] := pg_temp.mk_eleve('Avatar seul', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente');
   s[8] := pg_temp.mk_eleve('Photo de profil seule', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', NULL, false);
   PERFORM set_config('session_replication_role', 'replica', true);
-  UPDATE public.profiles p SET photo_storage_key = 'photos/' || p.id::text || '/p.jpg'
-   WHERE p.id = ANY (ARRAY[s[1], s[2], s[3], s[4], s[6], s[8]]);
+  UPDATE public.profiles p SET photo_storage_key = 'photos/' || p.id::text || '/p.jpg' WHERE p.id = s[8];
   PERFORM set_config('session_replication_role', 'origin', true);
   FOR i IN 1 .. 8 LOOP
     v_r := public.classes_conseillees(p_eleve_id => s[i], p_taille => 50);

@@ -2,7 +2,9 @@
 --  A. AR2 : un candidat en recrutement est refuse par la porte et absent des lectures ; un enseignant confirme et un
 --     enseignant importe (sans candidature) passent ; une classe deja tenue n'est pas touchee ; l'aide dit la meme chose
 --     que private.lp_phase.
---  B. Parite de la photo entre le moteur (classes_conseillees) et la porte du placement (private.ge_placement_refus).
+--  B. La photo : une seule regle (avatar de student_profiles, repli sur la photo du profil) pour la porte, le moteur, les
+--     signaux et la vitrine ; le chemin de l'application (public.poser_photo_eleve) rend l'enfant placable.
+--  D. AR2 dans le remplacement (eligibilite, compatibilite, liste des remplacants possibles).
 --  C. AR3 : le nom de la banque d'un autre genre est remplace quand le premier eleve fixe le genre ; un nom saisi ne l'est
 --     jamais ; la banque epuisee laisse le nom et le dit au journal.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Tout est annule.
@@ -124,36 +126,73 @@ BEGIN
   RAISE NOTICE 'A (AR2) : ok';
 END $a$;
 
--- ===== B. La photo : meme source pour le moteur et la porte
+-- ===== B. La photo : une seule regle (avatar de student_profiles, repli sur la photo du profil), pour la porte, le moteur,
+--         les signaux et la vitrine
 DO $b$
 DECLARE
-  ens uuid; cl uuid; s_aucune uuid; s_avatar uuid; s_profil uuid; s_deux uuid; v_s uuid; v_r jsonb; v_ligne jsonb;
-  v_moteur boolean; v_porte boolean; v_attendu boolean; i integer; v_n integer := 0;
+  ens uuid; cl uuid; s_aucune uuid; s_avatar uuid; s_profil uuid; s_deux uuid; s_vide uuid; s_app uuid; v_s uuid;
+  v_r jsonb; v_ligne jsonb; v_moteur boolean; v_porte boolean; v_attendu boolean; v_n integer := 0;
+  v_foyer uuid; v_tuteur uuid; v_refus text[]; v_vit jsonb;
 BEGIN
   PERFORM pg_temp.admin();
   ens := pg_temp.mk_ens('female', ARRAY['francais']);
   cl := pg_temp.mk_classe('CL-S1 B', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[1], ARRAY[18], 'Europe/Paris', 5, ens);
   s_aucune := pg_temp.eleve_e(NULL, false);            -- ni avatar ni photo de profil
-  s_avatar := pg_temp.eleve_e(NULL, true);              -- avatar seul (student_profiles) : l'ancienne source des moteurs
-  s_profil := pg_temp.eleve_e(NULL, false);             -- photo de profil seule : la source de la porte
+  s_avatar := pg_temp.eleve_e(NULL, true);              -- avatar seul (student_profiles) : ou l'application ecrit la photo
+  s_profil := pg_temp.eleve_e(NULL, false);             -- photo de profil seule : repli
   s_deux   := pg_temp.eleve_e(NULL, true);
+  s_vide   := pg_temp.eleve_e(NULL, false);             -- cles faites d'espaces : pas une photo
   PERFORM set_config('session_replication_role', 'replica', true);
   UPDATE public.profiles SET photo_storage_key = 'photos/' || s_profil::text || '/p.jpg' WHERE id = s_profil;
   UPDATE public.profiles SET photo_storage_key = 'photos/' || s_deux::text || '/p.jpg' WHERE id = s_deux;
+  UPDATE public.student_profiles SET avatar_storage_key = '   ' WHERE profile_id = s_vide;
+  UPDATE public.profiles SET photo_storage_key = '  ' WHERE id = s_vide;
   PERFORM set_config('session_replication_role', 'origin', true);
-  FOREACH v_s IN ARRAY ARRAY[s_aucune, s_avatar, s_profil, s_deux] LOOP
+  FOREACH v_s IN ARRAY ARRAY[s_aucune, s_avatar, s_profil, s_deux, s_vide] LOOP
     v_r := public.classes_conseillees(p_eleve_id => v_s, p_taille => 50);
     v_ligne := pg_temp.ligne(v_r, cl);
     PERFORM pg_temp.verifier(v_ligne IS NOT NULL, 'B1 : classe absente de la liste');
     v_moteur := pg_catalog.jsonb_array_length(v_ligne -> 'blocages') = 0
                 AND pg_catalog.jsonb_array_length(v_r -> 'sujet' -> 'prerequis') = 0;
-    v_porte := coalesce(pg_catalog.cardinality(private.ge_placement_refus(v_s, cl)), 0) = 0;
-    v_attendu := (v_s = s_profil OR v_s = s_deux);
+    v_refus := private.ge_placement_refus(v_s, cl);
+    v_porte := coalesce(pg_catalog.cardinality(v_refus), 0) = 0;
+    v_attendu := (v_s = s_avatar OR v_s = s_profil OR v_s = s_deux);
     v_n := v_n + 1;
     PERFORM pg_temp.verifier(v_moteur = v_porte, 'B2 : parite photo rompue pour le cas ' || v_n
       || ' (moteur ' || v_moteur || ', porte ' || v_porte || ')');
     PERFORM pg_temp.verifier(v_porte = v_attendu, 'B3 : la porte n''a pas la valeur attendue pour le cas ' || v_n);
+    PERFORM pg_temp.verifier(('photo_manquante' = ANY (private.ge_signaux(v_s))) = NOT v_attendu,
+      'B4 : le signal photo_manquante ne suit pas la regle pour le cas ' || v_n);
+    PERFORM pg_temp.verifier((private.vitrine_cartes(v_s, 'Europe/Paris', NULL) -> 'sujet' ->> 'photo')::boolean = v_attendu,
+      'B5 : la vitrine ne suit pas la regle pour le cas ' || v_n);
   END LOOP;
+
+  -- Le chemin de l'application : le tuteur pose la photo de son enfant par public.poser_photo_eleve.
+  v_foyer := pg_temp.mk_foyer();
+  s_app := pg_temp.mk_eleve('Enfant du tuteur', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', v_foyer, false);
+  v_tuteur := gen_random_uuid();
+  PERFORM set_config('session_replication_role', 'replica', true);
+  PERFORM pg_temp.mk_user(v_tuteur);
+  INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+  VALUES (v_tuteur, 'FXG' || pg_temp.alea(13), 'guardian', v_foyer, 'Tuteur', 'Fixture', 'active', 'female');
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.mk_demande(s_app, ARRAY[1, 3, 5], ARRAY[18, 18, 18], 'Europe/Paris', 'enfant', 'francais', 'lecture_lente');
+  PERFORM pg_temp.verifier('photo_manquante' = ANY (private.ge_placement_refus(s_app, cl)), 'B7 : sans photo, la porte devrait refuser');
+  PERFORM set_config('request.jwt.claims', pg_catalog.jsonb_build_object('sub', v_tuteur,
+    'app_metadata', pg_catalog.jsonb_build_object('role', 'guardian', 'household_id', v_foyer))::text, true);
+  PERFORM set_config('request.jwt.claim.sub', v_tuteur::text, true);
+  PERFORM public.poser_photo_eleve(s_app, s_app::text || '/photo.jpg');
+  PERFORM pg_temp.verifier((SELECT sp.avatar_storage_key FROM public.student_profiles sp WHERE sp.profile_id = s_app) IS NOT NULL
+    AND (SELECT p.photo_storage_key FROM public.profiles p WHERE p.id = s_app) IS NULL,
+    'B8 : poser_photo_eleve n''ecrit pas la ou on le croit');
+  PERFORM pg_temp.verifier(NOT ('photo_manquante' = ANY (private.ge_placement_refus(s_app, cl))),
+    'B9 : un enfant dont le tuteur a pose la photo est encore refuse (photo_manquante)');
+  PERFORM pg_temp.verifier(NOT ('photo_manquante' = ANY (private.ge_signaux(s_app))), 'B10 : signal photo_manquante en trop');
+  PERFORM pg_temp.admin();
+  v_r := public.classes_conseillees(p_eleve_id => s_app, p_taille => 50);
+  v_ligne := pg_temp.ligne(v_r, cl);
+  PERFORM pg_temp.verifier(v_ligne IS NOT NULL AND pg_catalog.jsonb_array_length(v_ligne -> 'blocages') = 0
+    AND pg_catalog.jsonb_array_length(v_r -> 'sujet' -> 'prerequis') = 0, 'B11 : le moteur ne dit pas placement possible');
   RAISE NOTICE 'B (photo) : ok';
 END $b$;
 
@@ -229,6 +268,38 @@ BEGIN
      WHERE j.geste = 'nom_banque_rectifie' AND j.cible_id = k_vide AND j.issue = 'refuse' AND j.code = 'aucun_nom_libre'), 'C5 : pas de trace');
   RAISE NOTICE 'C (AR3) : ok';
 END $c$;
+
+-- ===== D. AR2 dans le remplacement : un candidat en recrutement n'est ni eligible ni compatible
+DO $d$
+DECLARE
+  t_titulaire uuid; t_cand uuid; t_conf uuid; t_imp uuid; c uuid; v_seance uuid; v_liste jsonb;
+BEGIN
+  PERFORM pg_temp.admin();
+  t_titulaire := pg_temp.ens_dispo('female');
+  t_cand := pg_temp.ens_dispo('female');
+  t_conf := pg_temp.ens_dispo('female');
+  t_imp  := pg_temp.ens_dispo('female');
+  PERFORM pg_temp.mk_cand(t_cand, 'verifications', 'en_cours');
+  PERFORM pg_temp.mk_cand(t_conf, 'confirmee', 'en_cours');
+  c := pg_temp.mk_classe('CL-S1 D', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[2], ARRAY[10], 'Europe/Paris', 5, t_titulaire);
+  v_seance := gen_random_uuid();
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, groupe_id)
+  VALUES (v_seance, t_titulaire, pg_catalog.now() + interval '3 days', pg_catalog.now() + interval '3 days 1 hour', 'planned', c);
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier(private.remplacant_eligible_sans_genre(v_seance, t_conf)
+    AND private.remplacant_eligible_sans_genre(v_seance, t_imp)
+    AND NOT private.remplacant_eligible_sans_genre(v_seance, t_cand), 'D1 : remplacant_eligible_sans_genre');
+  PERFORM pg_temp.verifier(public.remplacement_enseignant_compatible(v_seance, t_conf)
+    AND public.remplacement_enseignant_compatible(v_seance, t_imp)
+    AND NOT public.remplacement_enseignant_compatible(v_seance, t_cand), 'D2 : remplacement_enseignant_compatible');
+  v_liste := public.remplacants_possibles_seance(v_seance);
+  PERFORM pg_temp.verifier(v_liste @> pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('enseignant_id', t_conf))
+    AND v_liste @> pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('enseignant_id', t_imp))
+    AND NOT (v_liste @> pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('enseignant_id', t_cand))),
+    'D3 : remplacants_possibles_seance ' || v_liste::text);
+  RAISE NOTICE 'D (remplacement) : ok';
+END $d$;
 
 ROLLBACK;
 SELECT 'CL-S1 : tous les scenarios sont verts' AS verdict;
