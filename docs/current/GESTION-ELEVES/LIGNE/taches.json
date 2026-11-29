@@ -412,10 +412,10 @@
       "depend_de": [
         "V1-PILOTE-FUSIONS"
       ],
-      "statut": "a_faire",
+      "statut": "pr_ouverte",
       "branche": null,
-      "pr": null,
-      "preuve": null
+      "pr": 739,
+      "preuve": "EV-S0 inventaire (67 fonctions session_participants, 130 sessions, 11 à retoucher, 4 inconnus) ; EV-S1 : 2 migrations 170000/171000, 3 DROP CONSTRAINT (CHECK), argent 0 écart sur 17 tables avec témoin positif et contre-épreuve ; 50 scénarios verts sur Postgres nu. Reste ev_inscription_refus (EV-S2, après PERSONNES/PLACEMENT). Relecture Fable en cours (paie/facturation retouchées par exclusion)."
     },
     {
       "id": "V2-E-EVALUATION",
