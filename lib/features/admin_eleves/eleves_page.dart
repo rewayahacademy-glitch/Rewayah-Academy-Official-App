@@ -295,8 +295,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       // Les filtres sont sur la ligne du titre (directeur, 28/11/2026).
       actionsEntete: <Widget>[
         if (bureau) ...<Widget>[
-          SizedBox(width: _largeurRecherche, child: _champRecherche()),
-          _parFamilleFiltre(),
+          if (_enteteLarge(context)) ...<Widget>[
+            SizedBox(width: _largeurRecherche, child: _champRecherche()),
+            _parFamilleFiltre(),
+          ],
           menus,
         ],
       ],
@@ -406,12 +408,32 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     );
     final Widget recherche = _champRecherche();
     final Widget parFamille = _parFamilleFiltre();
-    if (bureau) {
+    if (bureau && _enteteLarge(context)) {
       // Les vues seules sur leur rangee ; la recherche, « Par famille » et
       // les menus de filtre sont sur la ligne du titre.
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[vues, Ecart.vMd],
+      );
+    }
+    if (bureau) {
+      // Ecran plus etroit : la ligne du titre ne garde que les menus (sinon
+      // le titre est ecrase) ; la recherche et « Par famille » partagent la
+      // rangee des vues.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(child: vues),
+              Ecart.hMd,
+              SizedBox(width: _largeurRecherche, child: recherche),
+              Ecart.hMd,
+              parFamille,
+            ],
+          ),
+          Ecart.vMd,
+        ],
       );
     }
     return Column(
@@ -523,6 +545,11 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       ),
     );
   }
+
+  /// Vrai quand la ligne du titre a la place de la recherche : la coque
+  /// (barre laterale de 288 et ses icones) en prend une bonne part.
+  bool _enteteLarge(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= 1400;
 
   /// La largeur de la recherche quand elle partage la rangee des vues.
   static const double _largeurRecherche = 280;

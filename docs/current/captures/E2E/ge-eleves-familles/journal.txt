@@ -42,3 +42,12 @@ NE MONTRE PAS : la coque d'administration ; l'ouverture reelle du dossier (la pa
 A comparer : maquette B de docs/current/GESTION-ELEVES/maquettes/gestion-eleves.html (liste pleine page, ligne vers la
   page a la place, retour a la meme position) et la section famille de docs/current/GESTION-ELEVES/etude-domaine.html.
   Ecarts connus : voir la description de la PR.
+
+MESURE DANS LA COQUE COMPLETE (29/11/2026, apres la fusion de #738) : la vraie application en demonstration d'administration
+(barre laterale 288 et barre du haut), test/features/admin_eleves/eleves_coque_test.dart, 14 eleves de test, hauteur 900 :
+  1280 x 900 : 12 lignes entieres
+  1366 x 900 : 13 lignes entieres
+  1440 x 900 : 14 lignes entieres
+  Images : eleves_coque_fr_1280.png, eleves_coque_fr_1366.png, eleves_coque_fr_1440.png (la barre montre « Eleves et
+  familles » et son sous-lien « Eleves » allumes). A 1280, la ligne du titre ne garde que les menus (sinon le titre etait
+  ecrase) ; la recherche et « Par famille » passent sur la rangee des vues.

@@ -123,6 +123,7 @@ class MarqueFamilleChip extends StatelessWidget {
     if (ouvrir == null) return corps;
     return Pressable(
       onPress: ouvrir,
+      respecterCibleTactile: false,
       libelleSemantique: t.ge.eleves.marqueLue(
         nom: marque.nom,
         n: '${marque.membres}',
