@@ -18742,5 +18742,10 @@
     "ouvrir": "Ouvrir WhatsApp",
     "illisible": "Le numéro n'a pas pu être lu. Rechargez la page.",
     "absent": "Aucun numéro WhatsApp donné."
+  },
+  "ge": {
+    "codes": {
+      "autre": "Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer."
+    }
   }
 }

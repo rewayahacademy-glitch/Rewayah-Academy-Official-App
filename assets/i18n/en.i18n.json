@@ -18754,5 +18754,10 @@
     "ouvrir": "Open WhatsApp",
     "illisible": "The number could not be read. Reload the page.",
     "absent": "No WhatsApp number given."
+  },
+  "ge": {
+    "codes": {
+      "autre": "This version of the app cannot read the server's answer. Reload the page, then check the file before trying again."
+    }
   }
 }

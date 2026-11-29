@@ -135,6 +135,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$pause$fr pause = Traductions$pause$fr.internal(_root);
 	late final Traductions$onboarding$fr onboarding = Traductions$onboarding$fr.internal(_root);
 	late final Traductions$whatsapp$fr whatsapp = Traductions$whatsapp$fr.internal(_root);
+	late final Traductions$ge$fr ge = Traductions$ge$fr.internal(_root);
 }
 
 // Path: commun
@@ -4888,6 +4889,16 @@ class Traductions$whatsapp$fr {
 
 	/// fr: 'Aucun numéro WhatsApp donné.'
 	String get absent => 'Aucun numéro WhatsApp donné.';
+}
+
+// Path: ge
+class Traductions$ge$fr {
+	Traductions$ge$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$codes$fr codes = Traductions$ge$codes$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -29323,6 +29334,18 @@ class Traductions$onboarding$fin$fr {
 
 	/// fr: 'Suivre ma demande'
 	String get suivre => 'Suivre ma demande';
+}
+
+// Path: ge.codes
+class Traductions$ge$codes$fr {
+	Traductions$ge$codes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.'
+	String get autre => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.';
 }
 
 // Path: commun.etats.recharge1
@@ -75715,6 +75738,7 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'ge.codes.autre' => 'Cette version de l\'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.',
 			_ => null,
 		};
 	}

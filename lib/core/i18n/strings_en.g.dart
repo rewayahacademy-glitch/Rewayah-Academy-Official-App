@@ -133,6 +133,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$pause$en pause = _Traductions$pause$en._(_root);
 	@override late final _Traductions$onboarding$en onboarding = _Traductions$onboarding$en._(_root);
 	@override late final _Traductions$whatsapp$en whatsapp = _Traductions$whatsapp$en._(_root);
+	@override late final _Traductions$ge$en ge = _Traductions$ge$en._(_root);
 }
 
 // Path: commun
@@ -2617,6 +2618,16 @@ class _Traductions$whatsapp$en extends Traductions$whatsapp$fr {
 	@override String get ouvrir => 'Open WhatsApp';
 	@override String get illisible => 'The number could not be read. Reload the page.';
 	@override String get absent => 'No WhatsApp number given.';
+}
+
+// Path: ge
+class _Traductions$ge$en extends Traductions$ge$fr {
+	_Traductions$ge$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$codes$en codes = _Traductions$ge$codes$en._(_root);
 }
 
 // Path: commun.langue
@@ -14057,6 +14068,16 @@ class _Traductions$onboarding$fin$en extends Traductions$onboarding$fin$fr {
 	@override String get trois => '3. Only your days and times remain. Everything else is already noted.';
 	@override String get fratrie => 'Each child will have their own class and their own teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.';
 	@override String get suivre => 'Follow my request';
+}
+
+// Path: ge.codes
+class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
+	_Traductions$ge$codes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get autre => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.';
 }
 
 // Path: commun.etats.recharge1
@@ -45690,6 +45711,7 @@ extension on TraductionsEn {
 			'whatsapp.ouvrir' => 'Open WhatsApp',
 			'whatsapp.illisible' => 'The number could not be read. Reload the page.',
 			'whatsapp.absent' => 'No WhatsApp number given.',
+			'ge.codes.autre' => 'This version of the app cannot read the server\'s answer. Reload the page, then check the file before trying again.',
 			_ => null,
 		};
 	}
