@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29T16:20Z",
+  "mis_a_jour": "2026-11-29T17:00Z",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -728,10 +728,10 @@
       "zone": "ecran",
       "modele": "sonnet",
       "depend_de": [],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-inscription-aussi",
-      "pr": null,
-      "preuve": "Cause de la demande du 29/11 : lien ambigu pour un parent, à côté de « Ajouter un autre élève »."
+      "pr": 755,
+      "preuve": "Cause de la demande du 29/11 : lien ambigu pour un parent, à côté de « Ajouter un autre élève ». Fusionnée 548a9e0fe4 (CI verte, sans migration). Lien : « Je m'inscris aussi comme élève » ; au récapitulatif d'une inscription famille : « Vous serez aussi élève : un profil d'élève sera créé pour vous, avec vos réponses. » et « Je ne serai pas élève ». Textes rédigés par l'agent, à valider par le directeur. Ligne R47 de RETOURS-TERRAIN-INSCRIPTIONS."
     },
     {
       "id": "V1-DOUBLE-VERROUS",
@@ -745,7 +745,7 @@
       ],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-double-verrous",
-      "pr": null,
+      "pr": 757,
       "preuve": "Relecture du 29/11 : interblocage avec le webhook Stripe et avec fac_emettre_facture (transaction victime annulée, aucune donnée faussée). Migration prévue 20261210198200."
     },
     {
@@ -758,7 +758,7 @@
       "depend_de": [],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-eleves-par-famille",
-      "pr": null,
+      "pr": 756,
       "preuve": "Directeur 29/11 (capture) : « pourquoi 3 liens […] on dirait un document PDF […] les cartes une par famille, c'est ça ? »"
     }
   ]
