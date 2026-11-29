@@ -78,7 +78,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(AdminShell.barreLateraleKey),
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -128,7 +128,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(AdminShell.barreLateraleKey),
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -160,7 +160,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(AdminShell.barreLateraleKey),
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -207,7 +207,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(AdminShell.tiroirKey),
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -252,7 +252,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(AdminShell.tiroirKey),
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -315,7 +315,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(AdminShell.barreLateraleKey),
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
     await _stabiliser(tester);
@@ -475,7 +475,7 @@ Future<void> _ouvrirDossiers(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
       of: barre.evaluate().isEmpty ? find.byKey(AdminShell.tiroirKey) : barre,
-      matching: find.text(AdminDomaine.personnes.libelle),
+      matching: find.text(AdminDomaine.equipe.libelle),
     ),
   );
   await _stabiliser(tester);

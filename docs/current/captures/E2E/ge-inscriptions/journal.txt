@@ -1,0 +1,24 @@
+GE V1-E-BARRE-INSCRIPTIONS, captures R3 (29/11/2026)
+
+Rendu : vraie application et vrai routeur en démonstration d'administration, vraies polices du dépôt ; la coque et la barre
+latérale (avec ses compteurs) sont dans chaque image. 40 demandes FICTIVES (« Famille Exemple 01 »...), prénoms inventés.
+Les ports de la gestion des élèves sont des faux : le serveur n'est pas installé. Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/ge-inscriptions flutter test test/capture/ge_inscriptions_capture_test.dart
+
+Mesures de la liste (première ligne, lignes entières visibles sans défiler) :
+  1440 x 900  : première ligne y=200, lignes de 56, 11 lignes entières
+  1366 x 768  : y=200, 9 lignes
+  1280 x 800  : y=200, 9 lignes
+  390 x 844   : y=360, lignes de 64, 7 lignes (français et arabe)
+  1440, texte x2 : 4 lignes
+Défilements verticaux qui débordent : 1 sur téléphone ; 2 au bureau, parce que le panneau de la barre latérale (dix domaines
+et les pages du domaine ouvert) défile lui-même quand la fenêtre est basse. La page, elle, n'a qu'une barre de défilement.
+
+Ce que les images montrent : liste_* (1440 clair et sombre, 1366, 1280, 390 fr et ar, 1440 texte x2), liste_1440_filtres
+(panneau de recherche et de filtres déplié), dossier_* (la demande en page, réponses à gauche, décision à droite),
+placer_* (« Accepter et placer » : les classes conseillées, leurs raisons, une classe pleine non choisissable).
+
+NE MONTRE PAS : un serveur réel ; le numéro WhatsApp (la lecture échoue dans la démonstration) ; les gestes aboutis ;
+le menu du rail replié (testé en widget).
+Écarts relevés, non corrigés : la colonne « Reçue le » passe à la ligne à 1440 ; la colonne « Responsable » est vide sans
+responsable ; à 1440 les compteurs de file montrent « 9+ » au-delà de 9 (composant partagé).
