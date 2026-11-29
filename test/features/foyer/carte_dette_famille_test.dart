@@ -100,7 +100,7 @@ void main() {
     expect(find.textContaining('15'), findsWidgets);
     expect(find.textContaining('contestation bancaire perdue'), findsOneWidget);
     expect(find.textContaining('2026'), findsOneWidget);
-    expect(find.textContaining('Contactez la direction'), findsOneWidget);
+    expect(find.textContaining('depuis la page de paiement'), findsOneWidget);
     expect(find.textContaining('frais_contestation'), findsNothing);
   });
 
@@ -217,6 +217,6 @@ void main() {
       libelleRefusObservation(MotifRefusObservation.accesSuspendu),
       contains('paiement'),
     );
-    expect(t.foyer.dette.achatBloque, contains('Contactez la direction'));
+    expect(t.foyer.dette.achatBloque, contains('page de paiement'));
   });
 }

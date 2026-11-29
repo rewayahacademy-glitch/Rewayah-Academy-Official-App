@@ -476,6 +476,29 @@ export const MODELES: Record<string, Fabrique> = {
       ],
     }
   },
+  // V0-DIAG-EQUIPE (28/11/2026) : l'invitation d'un collaborateur de la direction (associe). Avant ce modele,
+  // `inviter_associe` ne mettait aucun courriel en file : le code n'etait lu que par la direction, qui devait le
+  // transmettre a la main. Meme lien que l'enseignant (`invitation=1` et le code) : la creation du compte passe par
+  // `invitation-compte` (type `equipe`), puis l'accueil des invites mene a `/inscription/associe`. Donnees :
+  // `code`, `expire_le` (ISO). Proposition, texte non valide par le directeur.
+  invitation_associe: (d) => {
+    const code = typeof d.code === 'string' && /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(d.code) ? d.code : null
+    const fin = dateLongue(d.expire_le)
+    const lien = `${APP}/#/connexion?mode=creer&invitation=1${code ? `&code=${code}` : ''}`
+    return {
+      sujet: 'Votre invitation à rejoindre l’équipe de Rewayah Academy',
+      apercu: 'La direction vous invite à créer votre compte dans l’équipe.',
+      titre: 'Vous êtes invité à rejoindre l’équipe de Rewayah Academy',
+      blocs: [
+        { type: 'texte', texte: bonjour(d) },
+        { type: 'texte', texte: 'La direction de Rewayah Academy vous invite à créer votre compte pour rejoindre l’équipe.' },
+        ...(code ? [{ type: 'texte', texte: 'Votre code d’invitation :' } as const, { type: 'code', code } as const] : []),
+        { type: 'bouton', libelle: 'Créer mon compte', href: lien },
+        { type: 'texte', texte: 'Créez votre compte avec cette adresse e-mail : le code ne sert qu’avec elle. Si le bouton ne s’ouvre pas, ouvrez app.rewayahacademy.com, touchez « J’ai un code d’invitation » et recopiez le code.' },
+        { type: 'note', texte: (fin ? `L’invitation est valable jusqu’au ${fin} et ne sert qu’une fois. ` : 'L’invitation ne sert qu’une fois. ') + 'Si vous n’attendiez pas cette invitation, ignorez ce message.' },
+      ],
+    }
+  },
   // I1 (02/11/2026) : une famille deja inscrite, importee par la direction
   // (DECISION-IMMATRICULATION-2026-10-12.md §5), invitee a ouvrir son espace.
   // Envoye seulement sur un geste de la direction. Proposition, texte non
@@ -617,7 +640,7 @@ export const TRADUITS_A_L_ENVOI: readonly string[] = [
   // FINANCE-ENSEIGNANT (06/11/2026) : ecrits en francais et en arabe.
   'coordonnees_versement_changees', 'coordonnees_versement_validees',
   // I1 (02/11/2026) : ecrits en francais seulement, traduits a l'envoi.
-  'invitation_enseignant', 'invitation_famille_importee',
+  'invitation_enseignant', 'invitation_famille_importee', 'invitation_associe',
   // INVITATIONS-PERSONNELLES (07/11/2026) : ecrit en francais et a la main en
   // arabe ; anglais et portugais traduits a l'envoi, « Rewayah Academy »
   // protege par traduction.ts.

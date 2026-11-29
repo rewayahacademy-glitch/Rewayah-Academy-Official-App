@@ -115,6 +115,25 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   /// La carte du total rendu.
   static const Key totalKey = Key('recharge.total');
 
+  /// La carte « frais dus par la famille » et ses deux gestes.
+  static const Key fraisDusKey = Key('recharge.fraisDus');
+
+  /// Le geste « Regler les frais dus ».
+  static const Key fraisDusReglerKey = Key('recharge.fraisDus.regler');
+
+  /// Le geste « Ne pas regler les frais dus ».
+  static const Key fraisDusAnnulerKey = Key('recharge.fraisDus.annuler');
+
+  /// La phrase « pourquoi les mois s'arretent » d'un profil.
+  static Key limiteDe(String profilId) => Key('recharge.limite.$profilId');
+
+  /// La phrase « un seul mois avant le debut des cours » d'un profil.
+  static Key avantPremierMoisDe(String profilId) =>
+      Key('recharge.avantPremierMois.$profilId');
+
+  /// La ligne « frais dus par la famille » du recapitulatif.
+  static const Key detteFamilleKey = Key('recharge.detteFamille');
+
   /// Le moyen de paiement.
   static const Key moyenKey = Key('recharge.moyen');
 
@@ -187,6 +206,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   final Set<String> _selection = <String>{};
   final Map<String, Montant?> _montants = <String, Montant?>{};
 
+  /// Le titulaire regle seulement les frais dus par la famille (PAIEMENT-SUITE) :
+  /// aucun profil n'est coche, le serveur calcule la dette.
+  bool _detteSeule = false;
+
   @override
   void initState() {
     super.initState();
@@ -256,8 +279,18 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     return m == null || m.estNul ? null : m;
   }
 
-  List<MontantRecharge> _choix(List<BeneficiaireRecharge> liste) =>
-      <MontantRecharge>[
+  /// Les frais dus par la famille tels que le serveur les lit, ou `null`.
+  Montant? get _fraisDus {
+    final DetteFamille? dette = ref.read(detteFamilleProvider).value;
+    return dette != null && dette.ouverte ? dette.total : null;
+  }
+
+  List<MontantRecharge> _choix(List<BeneficiaireRecharge> liste) => _detteSeule
+      ? <MontantRecharge>[
+          if (_fraisDus case final Montant m)
+            MontantRecharge(beneficiaireId: '', montant: m, detteFamille: true),
+        ]
+      : <MontantRecharge>[
         for (final BeneficiaireRecharge b in liste)
           if (_selection.contains(b.id))
             if (_montantDe(b) case final Montant m)
@@ -270,6 +303,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   /// Au moins un beneficiaire coche, et un montant pour chacun.
   bool _pret(List<BeneficiaireRecharge> liste) {
+    if (_detteSeule) return _choix(liste).isNotEmpty;
     final int coches = liste
         .where((BeneficiaireRecharge b) => _selection.contains(b.id))
         .length;
@@ -300,6 +334,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   void _basculer(String id, bool coche) {
     setState(() {
       if (coche) {
+        _detteSeule = false;
         _selection.add(id);
       } else {
         _selection.remove(id);
@@ -312,6 +347,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// montant que la source suggere (revue ligne 7 d).
   void _ajouter(BeneficiaireRecharge b) {
     setState(() {
+      _detteSeule = false;
       _selection.add(b.id);
       _montants.remove(b.id);
     });
@@ -561,6 +597,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
             attenuee: true,
           );
     final Widget? bandeau = _bandeau(liste);
+    final Widget? fraisDus = _carteFraisDus(liste);
     // Sur bureau, l'explication passe dans la colonne d'aide du milieu.
     final Widget paiement = _paiement(
       context,
@@ -575,6 +612,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (bandeau != null) ...<Widget>[bandeau, Ecart.vXl],
+            if (fraisDus != null) ...<Widget>[fraisDus, Ecart.vXl],
             profils,
             Ecart.vXl,
             paiement,
@@ -585,6 +623,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (fraisDus != null) ...<Widget>[fraisDus, Ecart.vXl],
         // Les trois colonnes de la maquette 07 : profils, aide, paiement.
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -619,6 +658,58 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           ],
         ),
         if (bandeau != null) ...<Widget>[Ecart.vXxl, bandeau],
+      ],
+    );
+  }
+
+  /// « Regler les frais dus » (PAIEMENT-SUITE, directeur 28/11/2026 : une
+  /// famille endettee doit pouvoir payer) : seulement quand la famille doit
+  /// des frais et qu'aucun profil n'a de mois d'avance a payer. Le montant et
+  /// la dette sont ceux du serveur (`ma_dette_famille`, puis le recapitulatif).
+  Widget? _carteFraisDus(List<BeneficiaireRecharge> liste) {
+    final Montant? montant = ref.watch(detteFamilleProvider).value?.total;
+    final DetteFamille? dette = ref.watch(detteFamilleProvider).value;
+    if (montant == null || dette == null || !dette.ouverte) return null;
+    final bool avancePossible = liste.any(
+      (BeneficiaireRecharge b) =>
+          b.options.any((OptionPaiement o) => o.nbMois > 0),
+    );
+    if (avancePossible || _engage) return null;
+    final String somme = sansAncre(formaterMontant(montant));
+    return _Carte(
+      key: RechargeFoyerPage.fraisDusKey,
+      lignes: <Widget>[
+        _Note(
+          texte: t.adulte.recharge.fraisDusPhrase(montant: somme),
+          attenuee: true,
+        ),
+        Ecart.vMd,
+        if (_detteSeule) ...<Widget>[
+          _Note(texte: t.adulte.recharge.fraisDusRetenus(montant: somme)),
+          Ecart.vSm,
+          LienFleche(
+            key: RechargeFoyerPage.fraisDusAnnulerKey,
+            libelle: t.adulte.recharge.fraisDusAnnuler,
+            fleche: false,
+            alignerEnDebut: true,
+            onPress: () {
+              setState(() => _detteSeule = false);
+              _actualiser();
+            },
+          ),
+        ] else
+          LienFleche(
+            key: RechargeFoyerPage.fraisDusReglerKey,
+            libelle: t.adulte.recharge.fraisDusRegler(montant: somme),
+            alignerEnDebut: true,
+            onPress: () {
+              setState(() {
+                _detteSeule = true;
+                _selection.clear();
+              });
+              _actualiser();
+            },
+          ),
       ],
     );
   }
@@ -916,6 +1007,41 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// raison pour laquelle rien n'est propose. `null` quand la source ne
   /// l'explique pas (demonstration d'avant).
   Widget? _explication(BeneficiaireRecharge b, {required bool coche}) {
+    final Widget? principale = _explicationPrincipale(b, coche: coche);
+    // PAIEMENT-CORRECTIF (28/11/2026) : pourquoi les mois d'avance s'arretent
+    // (bourse) ou n'existent pas (acces offert), et « un seul mois avant le
+    // debut des cours » meme quand l'offre est choisie. Phrases du serveur.
+    final String? limite = phraseLimite(b);
+    final String? avant = coche && b.options.isNotEmpty
+        ? phraseAvantPremierMois(b)
+        : null;
+    if (limite == null && avant == null) return principale;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ?principale,
+        if (avant != null && principale is! _Note) ...<Widget>[
+          if (principale != null) Ecart.vSm,
+          _Note(
+            key: RechargeFoyerPage.avantPremierMoisDe(b.id),
+            texte: avant,
+            attenuee: true,
+          ),
+        ],
+        if (limite != null) ...<Widget>[
+          if (principale != null || avant != null) Ecart.vSm,
+          _Note(
+            key: RechargeFoyerPage.limiteDe(b.id),
+            texte: limite,
+            attenuee: true,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget? _explicationPrincipale(BeneficiaireRecharge b, {required bool coche}) {
     final String? vide = phraseEtat(b);
     if (vide != null) {
       return _Note(
@@ -1062,9 +1188,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       for (final RailPaiement r in RailPaiement.values)
         if (ouverts.contains(r) && LigneMoyenPaiement.estMontre(r)) r,
     ];
-    final bool aucun = !liste.any(
-      (BeneficiaireRecharge b) => _selection.contains(b.id),
-    );
+    final bool aucun =
+        !_detteSeule &&
+        !liste.any((BeneficiaireRecharge b) => _selection.contains(b.id));
     // Pourquoi « Payer » attend (K-59).
     final String? raison = aucun
         ? t.adulte.recharge.raisonAucun
@@ -1158,6 +1284,18 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                     if (i > 0) Ecart.vMd,
                     _ligneRecapitulatif(context, l),
                   ],
+                  // PAIEMENT-CORRECTIF : la dette de la famille se paie avec
+                  // les mois d'avance, dite a part, comprise dans le total.
+                  if (recapitulatif.detteFamille case final String dette)
+                    ...<Widget>[
+                      Ecart.vMd,
+                      LigneCleValeur(
+                        key: RechargeFoyerPage.detteFamilleKey,
+                        cle: t.adulte.recharge.detteFamilleLigne,
+                        valeur: dette,
+                        chiffres: true,
+                      ),
+                    ],
                 ],
               ),
               Ecart.vMd,
