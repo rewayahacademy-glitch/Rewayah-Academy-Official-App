@@ -460,6 +460,7 @@ class Famille {
     this.responsable,
     this.secondAdulte,
     this.demandeReference,
+    this.demandeId,
   });
 
   /// Lit la reponse de `lire_famille` ; nul si le foyer n'existe pas.
@@ -486,6 +487,7 @@ class Famille {
       enfants: _liste(j['enfants']).map(NoeudEnfant.depuisJson).toList(),
       autresAdultes: _liste(j['autresAdultes']).map(NoeudAdulte.depuisJson).toList(),
       demandeReference: d is Map ? _s(d['reference']) : null,
+      demandeId: d is Map ? _s(d['id']) : null,
       echanges: EchangesEnseignant(
         nombre: ec is Map ? _i(ec['nombre']) : 0,
         dernierLe: ec is Map ? DateTime.tryParse(_s(ec['dernierLe']) ?? '') : null,
@@ -529,6 +531,9 @@ class Famille {
 
   /// Reference `CAND-...` de la demande.
   final String? demandeReference;
+
+  /// Identifiant de la demande d'admission (ecrire un e-mail a la famille).
+  final String? demandeId;
 
   /// Echanges enseignant-famille (compte et date seulement).
   final EchangesEnseignant echanges;

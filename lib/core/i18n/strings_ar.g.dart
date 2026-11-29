@@ -133,6 +133,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$reprisesAdmin$ar reprisesAdmin = _Traductions$reprisesAdmin$ar._(_root);
 	@override late final _Traductions$onboarding$ar onboarding = _Traductions$onboarding$ar._(_root);
 	@override late final _Traductions$whatsapp$ar whatsapp = _Traductions$whatsapp$ar._(_root);
+	@override late final _Traductions$ge$ar ge = _Traductions$ge$ar._(_root);
 }
 
 // Path: notifications
@@ -2688,6 +2689,18 @@ class _Traductions$whatsapp$ar extends Traductions$whatsapp$fr {
 	@override String get ouvrir => 'فتح واتساب';
 	@override String get illisible => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.';
 	@override String get absent => 'لم يُذكر رقم واتساب.';
+}
+
+// Path: ge
+class _Traductions$ge$ar extends Traductions$ge$fr {
+	_Traductions$ge$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$codes$ar codes = _Traductions$ge$codes$ar._(_root);
+	@override late final _Traductions$ge$eleves$ar eleves = _Traductions$ge$eleves$ar._(_root);
+	@override late final _Traductions$ge$comptes$ar comptes = _Traductions$ge$comptes$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -14594,6 +14607,73 @@ class _Traductions$onboarding$fin$ar extends Traductions$onboarding$fin$fr {
 	@override String get trois => '3. لا يبقى إلا أيامك وأوقاتك. كل ما عدا ذلك مسجّل.';
 	@override String get fratrie => 'لكل طفل فصله الخاص ومعلّمه الخاص: إن غاب معلّم، يكمل الآخرون، ويكفي جهاز لوحي واحد بالتناوب.';
 	@override String get suivre => 'تابع طلبي';
+}
+
+// Path: ge.codes
+class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
+	_Traductions$ge$codes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get fait => 'تم.';
+	@override String get dejaFait => 'كان ذلك قد تم من قبل: لم يتغيّر شيء.';
+	@override String dejaDecide({required Object par}) => 'قرّر ${par} قبلكم: أعيدوا التحميل لرؤية النتيجة.';
+	@override String get motifRequis => 'اكتبوا سببًا من 3 إلى 500 حرف.';
+	@override String get cleDejaUtilisee => 'استُعمل هذا الطلب لأمر آخر. أغلقوا النافذة وابدؤوا من جديد.';
+	@override String get introuvable => 'هذا الشخص أو هذه الحلقة لم تعد موجودة. أعيدوا تحميل الصفحة.';
+	@override String get etatIncompatible => 'لم يعد هذا الإجراء ممكنًا في الحالة الحالية للملف. أعيدوا تحميل الصفحة.';
+	@override String get parametreInvalide => 'إحدى القيم المدخلة غير مقبولة. تحقّقوا منها.';
+	@override String get pasEleve => 'ليس لهذا الشخص ملف طالب.';
+	@override String get pasAdulte => 'هذا الشخص طفل: غيّروا نوعه أولًا.';
+	@override String get autreTitulaire => 'للعائلة صاحب حساب آخر: تغيير صاحب الحساب غير ممكن هنا.';
+	@override String get classeIncompatible => 'الحلقة الحالية لا تناسب هذا التغيير: أخرجوا الطالب منها أو انقلوه أولًا.';
+	@override String get rienAChanger => 'لم يتغيّر شيء: القيم نفسها.';
+	@override String get foyerSansTitulaire => 'ليس لهذه العائلة صاحب حساب.';
+	@override String get ageHorsBornes => 'يجب أن يكون عمر الطفل بين 6 و17 سنة.';
+	@override String get prenomDuTitulaire => 'لا يجوز أن يكون اسم الطفل هو اسم صاحب الحساب.';
+	@override String get detteFamille => 'على العائلة دفعة متأخرة: الإضافة موقوفة.';
+	@override String get doublonProbable => 'في هذه العائلة طفل يحمل هذا الاسم.';
+	@override String get pasEnfant => 'هذا الشخص ليس طفلًا.';
+	@override String get memeFoyer => 'الطفل في هذه العائلة بالفعل.';
+	@override String get fratrieMemeClasse => 'أخ أو أخت له في هذه الحلقة بالفعل.';
+	@override String get tuteurRequis => 'يجب أن يكون للطفل وليّ أمر آخر غيره في عائلته.';
+	@override String get estTitulaire => 'لا يمكن لصاحب حساب العائلة أن يصبح طفلًا.';
+	@override String get eleveNonOfficiel => 'هذا الطالب ليس بعد ضمن الطلاب المعتمدين.';
+	@override String get classeFermee => 'هذه الحلقة مغلقة.';
+	@override String get classePleine => 'هذه الحلقة ممتلئة.';
+	@override String get dejaEnClasse => 'الطالب في حلقة بالفعل.';
+	@override String get typeIncompatible => 'فئة الحلقة لا تناسبه: أطفال أو بالغون.';
+	@override String get genreIncompatible => 'جنس الحلقة لا يناسب هذا الطالب.';
+	@override String get photoManquante => 'لا بد من صورة قبل إدراج الطفل في حلقة.';
+	@override String get horaireImpossible => 'إحدى حصص الطالب تتعارض مع موعد هذه الحلقة.';
+	@override String get pasDansCetteClasse => 'لم يعد الطالب في هذه الحلقة. أعيدوا تحميل الصفحة.';
+	@override String get autre => 'لم يُؤكَّد الإجراء. أعيدوا تحميل الصفحة لرؤية الحالة الفعلية.';
+}
+
+// Path: ge.eleves
+class _Traductions$ge$eleves$ar extends Traductions$ge$eleves$fr {
+	_Traductions$ge$eleves$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$eleves$phases$ar phases = _Traductions$ge$eleves$phases$ar._(_root);
+	@override late final _Traductions$ge$eleves$signaux$ar signaux = _Traductions$ge$eleves$signaux$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$ar dossier = _Traductions$ge$eleves$dossier$ar._(_root);
+}
+
+// Path: ge.comptes
+class _Traductions$ge$comptes$ar extends Traductions$ge$comptes$fr {
+	_Traductions$ge$comptes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get menu => 'تصحيح الحساب';
+	@override late final _Traductions$ge$comptes$gestes$ar gestes = _Traductions$ge$comptes$gestes$ar._(_root);
+	@override late final _Traductions$ge$comptes$champs$ar champs = _Traductions$ge$comptes$champs$ar._(_root);
+	@override late final _Traductions$ge$comptes$etapes$ar etapes = _Traductions$ge$comptes$etapes$ar._(_root);
 }
 
 // Path: commun.etats.recharge1
@@ -26605,6 +26685,130 @@ class _Traductions$onboarding$recap$sources$ar extends Traductions$onboarding$re
 	@override String get autre => 'غير ذلك';
 }
 
+// Path: ge.eleves.phases
+class _Traductions$ge$eleves$phases$ar extends Traductions$ge$eleves$phases$fr {
+	_Traductions$ge$eleves$phases$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get accepteSansClasse => 'بلا حلقة';
+	@override String get enClasse => 'في حلقة';
+	@override String get enPause => 'في استراحة';
+	@override String get suspendu => 'الوصول موقوف';
+	@override String get parti => 'غادر';
+}
+
+// Path: ge.eleves.signaux
+class _Traductions$ge$eleves$signaux$ar extends Traductions$ge$eleves$signaux$fr {
+	_Traductions$ge$eleves$signaux$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get paiementRetard => 'دفعة متأخرة';
+	@override String get photoManquante => 'الصورة ناقصة';
+	@override String get dossierIncomplet => 'الملف غير مكتمل';
+	@override String get signalementOuvert => 'بلاغ مفتوح';
+	@override String get demandeFamille => 'طلب من العائلة';
+	@override String get departPrevu => 'مغادرة مقرّرة';
+	@override String get inconnu => 'للتحقق';
+}
+
+// Path: ge.eleves.dossier
+class _Traductions$ge$eleves$dossier$ar extends Traductions$ge$eleves$dossier$fr {
+	_Traductions$ge$eleves$dossier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$eleves$dossier$indisponible$ar indisponible = _Traductions$ge$eleves$dossier$indisponible$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$famille$ar famille = _Traductions$ge$eleves$dossier$famille$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$manque$ar manque = _Traductions$ge$eleves$dossier$manque$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$depart$ar depart = _Traductions$ge$eleves$dossier$depart$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$placement$ar placement = _Traductions$ge$eleves$dossier$placement$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$signalements$ar signalements = _Traductions$ge$eleves$dossier$signalements$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$journal$ar journal = _Traductions$ge$eleves$dossier$journal$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$ecrire$ar ecrire = _Traductions$ge$eleves$dossier$ecrire$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$raisons$ar raisons = _Traductions$ge$eleves$dossier$raisons$ar._(_root);
+}
+
+// Path: ge.comptes.gestes
+class _Traductions$ge$comptes$gestes$ar extends Traductions$ge$comptes$gestes$fr {
+	_Traductions$ge$comptes$gestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$comptes$gestes$k1$ar k1 = _Traductions$ge$comptes$gestes$k1$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k2$ar k2 = _Traductions$ge$comptes$gestes$k2$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k3$ar k3 = _Traductions$ge$comptes$gestes$k3$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k4a$ar k4a = _Traductions$ge$comptes$gestes$k4a$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k4b$ar k4b = _Traductions$ge$comptes$gestes$k4b$ar._(_root);
+	@override late final _Traductions$ge$comptes$gestes$k5$ar k5 = _Traductions$ge$comptes$gestes$k5$ar._(_root);
+}
+
+// Path: ge.comptes.champs
+class _Traductions$ge$comptes$champs$ar extends Traductions$ge$comptes$champs$fr {
+	_Traductions$ge$comptes$champs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get prenom => 'الاسم';
+	@override String get nom => 'اللقب';
+	@override String get genre => 'الجنس';
+	@override String get femme => 'أنثى';
+	@override String get homme => 'ذكر';
+	@override String get inchange => 'الجنس دون تغيير';
+	@override String get anneeNaissance => 'سنة الميلاد';
+	@override String get anneeAide => 'أربعة أرقام، مثل 2016.';
+	@override String get niveau => 'المستوى المصرَّح به (اختياري)';
+	@override String get type => 'النوع';
+	@override String get enfant => 'طفل';
+	@override String get adulte => 'بالغ';
+	@override String get preuve => 'ما تحقّقتم منه';
+	@override String get preuveAide => 'اكتبوا ما تحقّقتم منه، وليس رقم وثيقة.';
+	@override String get laisserVide => 'اتركوا فارغًا ما لا يتغيّر.';
+	@override String get rechercher => 'البحث عن عائلة';
+	@override String get rechercherAide => 'اسم عائلة أو اسم أول، حرفان على الأقل.';
+	@override String get aucuneFamille => 'لم تُعثر على عائلة.';
+	@override String get familleErreur => 'تعذّر إتمام البحث. لم يتغيّر شيء.';
+	@override String get choisir => 'اختيار هذه العائلة';
+	@override String choisie({required Object nom}) => 'العائلة المختارة: ${nom}';
+}
+
+// Path: ge.comptes.etapes
+class _Traductions$ge$comptes$etapes$ar extends Traductions$ge$comptes$etapes$fr {
+	_Traductions$ge$comptes$etapes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get continuer => 'عرض ما سيتغيّر';
+	@override String get apercuTitre => 'ما سيتغيّر';
+	@override String get apercuChargement => 'جارٍ حساب ما سيتغيّر…';
+	@override String get apercuErreur => 'تعذّر حساب المعاينة. لم يتغيّر شيء. حاولوا بعد قليل.';
+	@override String get blocageTitre => 'هذا الإجراء غير ممكن حاليًا';
+	@override String get aucunEffet => 'لا أثر آخر على الحلقات أو الفواتير أو المحادثات.';
+	@override String classesQuittees({required Object n}) => 'حلقات يغادرها: ${n}';
+	@override String facturesAnnulees({required Object n}) => 'فواتير قادمة تُلغى: ${n}';
+	@override String filsFermes({required Object n}) => 'محادثات لا تقبل رسائل جديدة: ${n}';
+	@override String get factureMois => 'فاتورة الشهر الحالي لا تُمسّ.';
+	@override String get coteTitre => 'من جهتها';
+	@override String get motifTitre => 'لماذا هذا التصحيح؟';
+	@override String get motifLibelle => 'سبب التصحيح';
+	@override String get motifAide => 'يبقى في السجل مع اسمكم.';
+	@override String get motifManque => 'اكتبوا سببًا من 3 أحرف على الأقل.';
+	@override String get confirmer => 'تأكيد التصحيح';
+	@override String get retour => 'رجوع';
+	@override String get annuler => 'إلغاء';
+	@override String get fermer => 'إغلاق';
+	@override String get faitTitre => 'تمّ التصحيح';
+	@override String get droitManquant => 'ليست لديكم صلاحية هذا التصحيح. اطلبوها من المدير العام.';
+	@override String get nonConfirme => 'لم يُؤكَّد التصحيح. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.';
+}
+
 // Path: classe.entree.demo.roles
 class _Traductions$classe$entree$demo$roles$ar extends Traductions$classe$entree$demo$roles$fr {
 	_Traductions$classe$entree$demo$roles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -30524,6 +30728,289 @@ class _Traductions$calendrier$dates$notification$levee$ar extends Traductions$ca
 	@override String mixte({required Object retablies, required Object abandonnees}) => 'سُحب إغلاق الأكاديمية. الحصص المُعادة: ⁨${retablies}⁩. الحصص التي لن تُعقد: ⁨${abandonnees}⁩. افتح الفصل لرؤيتها.';
 }
 
+// Path: ge.eleves.dossier.indisponible
+class _Traductions$ge$eleves$dossier$indisponible$ar extends Traductions$ge$eleves$dossier$indisponible$fr {
+	_Traductions$ge$eleves$dossier$indisponible$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'المرحلة والإدراج غير متاحين';
+	@override String get phrase => 'تعذّرت قراءة الملف كاملًا: المرحلة والإدراج والسجل غير متاحة. البطاقة أدناه صحيحة. أعيدوا التحميل للمحاولة.';
+	@override String get action => 'إعادة التحميل';
+}
+
+// Path: ge.eleves.dossier.famille
+class _Traductions$ge$eleves$dossier$famille$ar extends Traductions$ge$eleves$dossier$famille$fr {
+	_Traductions$ge$eleves$dossier$famille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String fait({required Object nom}) => 'من عائلة ${nom}';
+	@override String membres({required Object n}) => '${n} أفراد';
+	@override String get ouvrir => 'فتح العائلة';
+	@override String get fratrie => 'الإخوة والأخوات';
+	@override String get aucunAutre => 'لا يوجد طفل آخر في هذه العائلة.';
+	@override String ouvrirEleve({required Object prenom}) => 'فتح ملف ${prenom}';
+}
+
+// Path: ge.eleves.dossier.manque
+class _Traductions$ge$eleves$dossier$manque$ar extends Traductions$ge$eleves$dossier$manque$fr {
+	_Traductions$ge$eleves$dossier$manque$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ما ينقص';
+	@override String get photo => 'صورة: بدونها لا يمكن إدراج الطفل في حلقة.';
+	@override String get dossier => 'ملف التسجيل لم يكتمل.';
+	@override String get rien => 'لا ينقص شيء.';
+}
+
+// Path: ge.eleves.dossier.depart
+class _Traductions$ge$eleves$dossier$depart$ar extends Traductions$ge$eleves$dossier$depart$fr {
+	_Traductions$ge$eleves$dossier$depart$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String parti({required Object date}) => 'غادر في ${date}';
+	@override String prevu({required Object date}) => 'مغادرة مقرّرة في ${date}';
+}
+
+// Path: ge.eleves.dossier.placement
+class _Traductions$ge$eleves$dossier$placement$ar extends Traductions$ge$eleves$dossier$placement$fr {
+	_Traductions$ge$eleves$dossier$placement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الحلقة';
+	@override String get parti => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.';
+	@override String get ouvrirClasse => 'فتح الحلقة';
+	@override String get transferer => 'النقل إلى حلقة موازية';
+	@override String get retirer => 'إخراج من الحلقة';
+	@override String get photoTitre => 'لا بد من صورة';
+	@override String get photoPhrase => 'لا يمكن إدراج طفل بلا صورة. اطلبوها من عائلته ثم عودوا إلى هنا.';
+	@override String get intro => 'يرتّب الخادم الحلقات. لا شيء مخفي: الحلقات غير المناسبة في الأسفل مع السبب.';
+	@override String get aucunConseil => 'لا توجد حلقة موصى بها حاليًا.';
+	@override String get aucuneClasse => 'لا توجد حلقة للاقتراح حاليًا.';
+	@override String get conseilErreur => 'تعذّرت قراءة الحلقات الموصى بها. لم يُدرج شيء. أعيدوا التحميل للمحاولة.';
+	@override String get bandeConseille => 'موصى بها';
+	@override String get bandePossible => 'ممكنة أيضًا';
+	@override String get bandeNeConvientPas => 'غير مناسبة';
+	@override String get conseille => 'موصى بها';
+	@override String places({required Object n}) => '${n} مقاعد شاغرة';
+	@override String get sansEnseignant => 'بانتظار معلّم';
+	@override String enseignant({required Object nom}) => 'مع ${nom}';
+	@override String get pourquoi => 'لماذا؟';
+	@override String get reduire => 'طيّ';
+	@override String get placer => 'الإدراج هنا';
+	@override String get confirmer => 'الإدراج في هذه الحلقة';
+	@override String get reserveTitre => 'للعلم قبل الإدراج';
+	@override String reservePhrase({required Object liste, required Object prenom, required Object classe}) => 'لهذه الحلقة تحفّظات: ${liste}. هل تدرجون ${prenom} في ${classe} رغم ذلك؟';
+	@override String get motifLibelle => 'السبب (يُحفظ في السجل)';
+	@override String get motifPlacer => 'إدراج من ملف الطالب';
+	@override String get motifRetirer => 'إخراج من ملف الطالب';
+	@override String retirerTitre({required Object prenom}) => 'إخراج ${prenom} من حلقته؟';
+	@override String retirerPhrase({required Object prenom}) => 'يعود ${prenom} إلى «بلا حلقة» ويغادر الحصص القادمة لهذه الحلقة.';
+	@override String get retirerAction => 'إخراج من الحلقة';
+	@override String transfertTitre({required Object prenom}) => 'نقل ${prenom}';
+	@override String get transfertIntro => 'تُعرض فقط الحلقات الموازية التي فيها مقاعد.';
+	@override String get transfertAucune => 'لا توجد حلقة موازية فيها مقاعد.';
+	@override String get transfertErreur => 'تعذّرت قراءة الحلقات الموازية. لم يتغيّر شيء.';
+	@override String get transfertAction => 'النقل إلى هنا';
+	@override String get transfertPlein => 'لم يعد في هذه الحلقة مقعد.';
+	@override String get transfertChevauche => 'إحدى حصص الطالب تتعارض مع هذه الحلقة.';
+	@override String transfertAutre({required Object motif}) => 'رُفض النقل: ${motif}';
+	@override String transfertFait({required Object prenom, required Object classe}) => 'نُقل ${prenom} إلى ${classe}.';
+	@override String placeFait({required Object prenom, required Object classe}) => 'أُدرج ${prenom} في ${classe}.';
+	@override String retraitFait({required Object prenom}) => 'أُخرج ${prenom} من حلقته.';
+	@override String get nonConfirme => 'لم يُؤكَّد الإجراء. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.';
+	@override String get droitManquant => 'ليست لديكم صلاحية هذا الإجراء. اطلبوها من المدير العام.';
+	@override String get annuler => 'إلغاء';
+	@override String get fermer => 'إغلاق';
+}
+
+// Path: ge.eleves.dossier.signalements
+class _Traductions$ge$eleves$dossier$signalements$ar extends Traductions$ge$eleves$dossier$signalements$fr {
+	_Traductions$ge$eleves$dossier$signalements$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'البلاغات';
+	@override String get aucun => 'لا يوجد بلاغ مفتوح لهذا الطالب.';
+	@override String get portee => 'تظهر هنا حاليًا البلاغات التي يرفعها المعلّمون فقط.';
+	@override String get indisponible => 'لا يمكن قراءة البلاغات بصلاحياتكم.';
+	@override String get erreur => 'تعذّرت قراءة البلاغات. أعيدوا التحميل للمحاولة.';
+	@override String get note => 'ملاحظة المعلّم';
+	@override String get prioritaire => 'أولوية';
+	@override String get ouvert => 'مفتوح';
+	@override String get enExamen => 'قيد الفحص';
+	@override String get transmis => 'أُحيل';
+	@override String get clos => 'مغلق';
+	@override String get traiter => 'يُعالَج البلاغ من تنبيهات الإدارة.';
+}
+
+// Path: ge.eleves.dossier.journal
+class _Traductions$ge$eleves$dossier$journal$ar extends Traductions$ge$eleves$dossier$journal$fr {
+	_Traductions$ge$eleves$dossier$journal$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'سجل الإجراءات';
+	@override String get aucun => 'لا يوجد إجراء مسجَّل لهذا الطالب.';
+	@override String par({required Object nom}) => 'بواسطة ${nom}';
+	@override String get parAgent => 'بواسطة المساعد الذكي';
+	@override String refus({required Object phrase}) => 'مرفوض: ${phrase}';
+	@override String get voirPlus => 'عرض المزيد';
+	@override String get erreurPlus => 'تعذّرت قراءة بقية السجل.';
+	@override late final _Traductions$ge$eleves$dossier$journal$gestes$ar gestes = _Traductions$ge$eleves$dossier$journal$gestes$ar._(_root);
+}
+
+// Path: ge.eleves.dossier.ecrire
+class _Traductions$ge$eleves$dossier$ecrire$ar extends Traductions$ge$eleves$dossier$ecrire$fr {
+	_Traductions$ge$eleves$dossier$ecrire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'كتابة بريد إلكتروني';
+	@override String titre({required Object nom}) => 'كتابة بريد إلكتروني إلى ${nom}';
+	@override String get contexte => 'بريد إلكتروني حر يُرسل إلى عنوان العائلة. لا يتغيّر شيء آخر.';
+	@override String get sujet => 'الموضوع';
+	@override String get message => 'الرسالة';
+	@override String get envoyer => 'إرسال البريد الإلكتروني';
+	@override String get manque => 'اكتبوا موضوعًا ورسالة.';
+	@override String fait({required Object nom}) => 'البريد الإلكتروني إلى ${nom} في الطريق.';
+	@override String get erreur => 'لم يُؤكَّد إرسال البريد. لا شيء مؤكد: تحقّقوا قبل أن تكتبوا من جديد.';
+	@override String get sansAdresse => 'لا يوجد عنوان مسجَّل لهذه العائلة.';
+}
+
+// Path: ge.eleves.dossier.raisons
+class _Traductions$ge$eleves$dossier$raisons$ar extends Traductions$ge$eleves$dossier$raisons$fr {
+	_Traductions$ge$eleves$dossier$raisons$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get horaireIdentique => 'الموعد نفسه';
+	@override String get horaireProche => 'موعد قريب';
+	@override String get horaireEloigne => 'موعد بعيد';
+	@override String get horaireInconnu => 'الموعد المفضّل غير معروف';
+	@override String get horaireParMoments => 'الموعد مقدَّر من الأوقات المختارة';
+	@override String get horaireParDisponibilites => 'الموعد مقدَّر من الأوقات المتاحة';
+	@override String get horaireDecaleSelonSaison => 'يتغيّر الموعد بتغيّر الفصل';
+	@override String get fuseauInconnu => 'المنطقة الزمنية غير معروفة';
+	@override String get niveauIdentique => 'المستوى نفسه';
+	@override String get niveauVoisin => 'مستوى قريب';
+	@override String get niveauEloigne => 'مستوى بعيد';
+	@override String get niveauInconnu => 'المستوى غير معروف';
+	@override String get etapeIdentique => 'المرحلة نفسها';
+	@override String get etapeVoisine => 'مرحلة قريبة';
+	@override String get etapeEloignee => 'مرحلة بعيدة';
+	@override String get ageMemeTranche => 'الفئة العمرية نفسها';
+	@override String get ageTrancheVoisine => 'فئة عمرية قريبة';
+	@override String get ageClasseVide => 'الحلقة ما زالت فارغة';
+	@override String get ageInconnu => 'العمر غير معروف';
+	@override String get placeDerniere => 'المقعد الأخير';
+	@override String get placesLibres => 'مقاعد شاغرة';
+	@override String get classeVide => 'حلقة فارغة';
+	@override String get sousLeMinimum => 'الحلقة دون الحد الأدنى للطلاب';
+	@override String get langueIdentique => 'لغة الدروس نفسها';
+	@override String get langueDifferente => 'لغة الدروس مختلفة';
+	@override String get langueInconnue => 'اللغة غير معروفة';
+	@override String get enseignantEnPlace => 'المعلّم موجود';
+	@override String get enAttenteEnseignant => 'بانتظار معلّم';
+	@override String get enseignantDifferentDeLaFratrie => 'معلّم مختلف عن معلّم إخوته';
+	@override String get memeEnseignantQueLaFratrie => 'المعلّم نفسه لإخوته';
+	@override String get publicDifferent => 'لا يُجمع الأطفال والبالغون';
+	@override String get genreIncompatible => 'الحلقة مخصّصة للجنس الآخر';
+	@override String get genreClasseARegler => 'جنس الحلقة لم يُحدَّد بعد';
+	@override String get mixiteEnfantsFermee => 'حلقة أطفال مختلطة: الإعداد مغلق';
+	@override String get classePleine => 'الحلقة ممتلئة';
+	@override String get fratrieMemeClasse => 'أخ أو أخت له في هذه الحلقة';
+	@override String get trancheAgeTropEloignee => 'فارق السن كبير';
+	@override String get horaireDeNuit => 'موعد ليلي بالنسبة للطالب';
+	@override String get chevaucheUneAutreSeance => 'يتعارض مع حصة أخرى للطالب';
+	@override String get autre => 'معيار آخر';
+}
+
+// Path: ge.comptes.gestes.k1
+class _Traductions$ge$comptes$gestes$k1$ar extends Traductions$ge$comptes$gestes$k1$fr {
+	_Traductions$ge$comptes$gestes$k1$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تحويل هذا الطالب إلى وليّ أمر';
+	@override String get phrase => 'لبالغ سُجّل طالبًا خطأً: يصبح وليّ أمر عائلته ويُزال ملف الطالب.';
+	@override String get cote => 'عند فتح جلستها التالية ترى الصفحة الرئيسية لوليّ الأمر. تُبلَّغ داخل التطبيق.';
+}
+
+// Path: ge.comptes.gestes.k2
+class _Traductions$ge$comptes$gestes$k2$ar extends Traductions$ge$comptes$gestes$k2$fr {
+	_Traductions$ge$comptes$gestes$k2$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إزالة ملف الطالب';
+	@override String get phrase => 'يبقى حساب الشخص؛ يُزال ملف الطالب فقط. لا يُحذف شيء: يمكن استعادته.';
+	@override String get cote => 'يحتفظ الشخص بحسابه ولا يبقى له ملف طالب. يُبلَّغ داخل التطبيق.';
+}
+
+// Path: ge.comptes.gestes.k3
+class _Traductions$ge$comptes$gestes$k3$ar extends Traductions$ge$comptes$gestes$k3$fr {
+	_Traductions$ge$comptes$gestes$k3$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تصحيح الهوية';
+	@override String get phrase => 'الاسم أو اللقب أو الجنس أو سنة الميلاد. لا يتغيّر الرقم التعريفي أبدًا.';
+	@override String get cote => 'يُبلَّغ الشخص (أو وليّا أمره إن كان طفلًا) داخل التطبيق. لا يتغيّر رقمه التعريفي.';
+}
+
+// Path: ge.comptes.gestes.k4a
+class _Traductions$ge$comptes$gestes$k4a$ar extends Traductions$ge$comptes$gestes$k4a$fr {
+	_Traductions$ge$comptes$gestes$k4a$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إضافة طفل إلى هذه العائلة';
+	@override String get phrase => 'ينشئ ملف طفل بين 6 و17 سنة في عائلة صاحب الحساب.';
+	@override String get cote => 'يُبلَّغ وليّا الأمر بإضافة طفل إلى عائلتهما.';
+}
+
+// Path: ge.comptes.gestes.k4b
+class _Traductions$ge$comptes$gestes$k4b$ar extends Traductions$ge$comptes$gestes$k4b$fr {
+	_Traductions$ge$comptes$gestes$k4b$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ربط بعائلة أخرى';
+	@override String get phrase => 'لطفل سُجّل في عائلة خاطئة. لا تتغيّر الفواتير السابقة ولا الرسائل ولا الطلب الأصلي.';
+	@override String get cote => 'يُبلَّغ أولياء أمر العائلتين داخل التطبيق.';
+}
+
+// Path: ge.comptes.gestes.k5
+class _Traductions$ge$comptes$gestes$k5$ar extends Traductions$ge$comptes$gestes$k5$fr {
+	_Traductions$ge$comptes$gestes$k5$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تغيير النوع: طفل أو بالغ';
+	@override String get phrase => 'يتغيّر السعر في الفاتورة القادمة؛ لا تُعاد حسابات فاتورة الشهر.';
+	@override String get cote => 'يُبلَّغ الشخص أو وليّا أمره داخل التطبيق. يتغيّر السعر في الفاتورة القادمة.';
+}
+
 // Path: com.annonces.administration.moderation.regleMotif
 class _Traductions$com$annonces$administration$moderation$regleMotif$ar extends Traductions$com$annonces$administration$moderation$regleMotif$fr {
 	_Traductions$com$annonces$administration$moderation$regleMotif$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -31155,6 +31642,27 @@ class _Traductions$candidatsFlux$importFormulaires$comptes$attendus$aucun$ar ext
 	// Translations
 	@override String get titre => 'لا حصيلة للمقارنة';
 	@override String get description => 'تؤكدون بالاعتماد على المعاينة.';
+}
+
+// Path: ge.eleves.dossier.journal.gestes
+class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$eleves$dossier$journal$gestes$fr {
+	_Traductions$ge$eleves$dossier$journal$gestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get placerEleve => 'إدراج في حلقة';
+	@override String get retirerDeClasse => 'إخراج من حلقة';
+	@override String get enregistrerDepart => 'تسجيل مغادرة';
+	@override String get annulerDepart => 'إلغاء مغادرة';
+	@override String get changerEleveEnTuteur => 'تحويل طالب إلى وليّ أمر';
+	@override String get retirerProfilEleve => 'إزالة ملف الطالب';
+	@override String get retablirProfilEleve => 'استعادة ملف الطالب';
+	@override String get corrigerIdentite => 'تصحيح الهوية';
+	@override String get ajouterEnfantFamille => 'إضافة طفل إلى العائلة';
+	@override String get rattacherEnfantFamille => 'ربط طفل بعائلة';
+	@override String get changerTypeEleve => 'تغيير النوع: طفل أو بالغ';
+	@override String get autre => 'إجراء آخر';
 }
 
 // Path: recrutement.parcours.q.niveauMemorisationDeclare.options.aucune
@@ -46742,6 +47250,254 @@ extension on TraductionsAr {
 			'whatsapp.ouvrir' => 'فتح واتساب',
 			'whatsapp.illisible' => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.',
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
+			'ge.codes.fait' => 'تم.',
+			'ge.codes.dejaFait' => 'كان ذلك قد تم من قبل: لم يتغيّر شيء.',
+			'ge.codes.dejaDecide' => ({required Object par}) => 'قرّر ${par} قبلكم: أعيدوا التحميل لرؤية النتيجة.',
+			'ge.codes.motifRequis' => 'اكتبوا سببًا من 3 إلى 500 حرف.',
+			'ge.codes.cleDejaUtilisee' => 'استُعمل هذا الطلب لأمر آخر. أغلقوا النافذة وابدؤوا من جديد.',
+			'ge.codes.introuvable' => 'هذا الشخص أو هذه الحلقة لم تعد موجودة. أعيدوا تحميل الصفحة.',
+			'ge.codes.etatIncompatible' => 'لم يعد هذا الإجراء ممكنًا في الحالة الحالية للملف. أعيدوا تحميل الصفحة.',
+			'ge.codes.parametreInvalide' => 'إحدى القيم المدخلة غير مقبولة. تحقّقوا منها.',
+			'ge.codes.pasEleve' => 'ليس لهذا الشخص ملف طالب.',
+			'ge.codes.pasAdulte' => 'هذا الشخص طفل: غيّروا نوعه أولًا.',
+			'ge.codes.autreTitulaire' => 'للعائلة صاحب حساب آخر: تغيير صاحب الحساب غير ممكن هنا.',
+			'ge.codes.classeIncompatible' => 'الحلقة الحالية لا تناسب هذا التغيير: أخرجوا الطالب منها أو انقلوه أولًا.',
+			'ge.codes.rienAChanger' => 'لم يتغيّر شيء: القيم نفسها.',
+			'ge.codes.foyerSansTitulaire' => 'ليس لهذه العائلة صاحب حساب.',
+			'ge.codes.ageHorsBornes' => 'يجب أن يكون عمر الطفل بين 6 و17 سنة.',
+			'ge.codes.prenomDuTitulaire' => 'لا يجوز أن يكون اسم الطفل هو اسم صاحب الحساب.',
+			'ge.codes.detteFamille' => 'على العائلة دفعة متأخرة: الإضافة موقوفة.',
+			'ge.codes.doublonProbable' => 'في هذه العائلة طفل يحمل هذا الاسم.',
+			'ge.codes.pasEnfant' => 'هذا الشخص ليس طفلًا.',
+			'ge.codes.memeFoyer' => 'الطفل في هذه العائلة بالفعل.',
+			'ge.codes.fratrieMemeClasse' => 'أخ أو أخت له في هذه الحلقة بالفعل.',
+			'ge.codes.tuteurRequis' => 'يجب أن يكون للطفل وليّ أمر آخر غيره في عائلته.',
+			'ge.codes.estTitulaire' => 'لا يمكن لصاحب حساب العائلة أن يصبح طفلًا.',
+			'ge.codes.eleveNonOfficiel' => 'هذا الطالب ليس بعد ضمن الطلاب المعتمدين.',
+			'ge.codes.classeFermee' => 'هذه الحلقة مغلقة.',
+			'ge.codes.classePleine' => 'هذه الحلقة ممتلئة.',
+			'ge.codes.dejaEnClasse' => 'الطالب في حلقة بالفعل.',
+			'ge.codes.typeIncompatible' => 'فئة الحلقة لا تناسبه: أطفال أو بالغون.',
+			'ge.codes.genreIncompatible' => 'جنس الحلقة لا يناسب هذا الطالب.',
+			'ge.codes.photoManquante' => 'لا بد من صورة قبل إدراج الطفل في حلقة.',
+			'ge.codes.horaireImpossible' => 'إحدى حصص الطالب تتعارض مع موعد هذه الحلقة.',
+			'ge.codes.pasDansCetteClasse' => 'لم يعد الطالب في هذه الحلقة. أعيدوا تحميل الصفحة.',
+			'ge.codes.autre' => 'لم يُؤكَّد الإجراء. أعيدوا تحميل الصفحة لرؤية الحالة الفعلية.',
+			'ge.eleves.phases.accepteSansClasse' => 'بلا حلقة',
+			'ge.eleves.phases.enClasse' => 'في حلقة',
+			'ge.eleves.phases.enPause' => 'في استراحة',
+			'ge.eleves.phases.suspendu' => 'الوصول موقوف',
+			'ge.eleves.phases.parti' => 'غادر',
+			'ge.eleves.signaux.paiementRetard' => 'دفعة متأخرة',
+			'ge.eleves.signaux.photoManquante' => 'الصورة ناقصة',
+			'ge.eleves.signaux.dossierIncomplet' => 'الملف غير مكتمل',
+			'ge.eleves.signaux.signalementOuvert' => 'بلاغ مفتوح',
+			'ge.eleves.signaux.demandeFamille' => 'طلب من العائلة',
+			'ge.eleves.signaux.departPrevu' => 'مغادرة مقرّرة',
+			'ge.eleves.signaux.inconnu' => 'للتحقق',
+			'ge.eleves.dossier.indisponible.titre' => 'المرحلة والإدراج غير متاحين',
+			'ge.eleves.dossier.indisponible.phrase' => 'تعذّرت قراءة الملف كاملًا: المرحلة والإدراج والسجل غير متاحة. البطاقة أدناه صحيحة. أعيدوا التحميل للمحاولة.',
+			'ge.eleves.dossier.indisponible.action' => 'إعادة التحميل',
+			'ge.eleves.dossier.famille.fait' => ({required Object nom}) => 'من عائلة ${nom}',
+			'ge.eleves.dossier.famille.membres' => ({required Object n}) => '${n} أفراد',
+			'ge.eleves.dossier.famille.ouvrir' => 'فتح العائلة',
+			'ge.eleves.dossier.famille.fratrie' => 'الإخوة والأخوات',
+			'ge.eleves.dossier.famille.aucunAutre' => 'لا يوجد طفل آخر في هذه العائلة.',
+			'ge.eleves.dossier.famille.ouvrirEleve' => ({required Object prenom}) => 'فتح ملف ${prenom}',
+			'ge.eleves.dossier.manque.titre' => 'ما ينقص',
+			'ge.eleves.dossier.manque.photo' => 'صورة: بدونها لا يمكن إدراج الطفل في حلقة.',
+			'ge.eleves.dossier.manque.dossier' => 'ملف التسجيل لم يكتمل.',
+			'ge.eleves.dossier.manque.rien' => 'لا ينقص شيء.',
+			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'غادر في ${date}',
+			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'مغادرة مقرّرة في ${date}',
+			'ge.eleves.dossier.placement.titre' => 'الحلقة',
+			'ge.eleves.dossier.placement.parti' => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.',
+			'ge.eleves.dossier.placement.ouvrirClasse' => 'فتح الحلقة',
+			'ge.eleves.dossier.placement.transferer' => 'النقل إلى حلقة موازية',
+			'ge.eleves.dossier.placement.retirer' => 'إخراج من الحلقة',
+			'ge.eleves.dossier.placement.photoTitre' => 'لا بد من صورة',
+			'ge.eleves.dossier.placement.photoPhrase' => 'لا يمكن إدراج طفل بلا صورة. اطلبوها من عائلته ثم عودوا إلى هنا.',
+			'ge.eleves.dossier.placement.intro' => 'يرتّب الخادم الحلقات. لا شيء مخفي: الحلقات غير المناسبة في الأسفل مع السبب.',
+			'ge.eleves.dossier.placement.aucunConseil' => 'لا توجد حلقة موصى بها حاليًا.',
+			'ge.eleves.dossier.placement.aucuneClasse' => 'لا توجد حلقة للاقتراح حاليًا.',
+			'ge.eleves.dossier.placement.conseilErreur' => 'تعذّرت قراءة الحلقات الموصى بها. لم يُدرج شيء. أعيدوا التحميل للمحاولة.',
+			'ge.eleves.dossier.placement.bandeConseille' => 'موصى بها',
+			'ge.eleves.dossier.placement.bandePossible' => 'ممكنة أيضًا',
+			'ge.eleves.dossier.placement.bandeNeConvientPas' => 'غير مناسبة',
+			'ge.eleves.dossier.placement.conseille' => 'موصى بها',
+			'ge.eleves.dossier.placement.places' => ({required Object n}) => '${n} مقاعد شاغرة',
+			'ge.eleves.dossier.placement.sansEnseignant' => 'بانتظار معلّم',
+			'ge.eleves.dossier.placement.enseignant' => ({required Object nom}) => 'مع ${nom}',
+			'ge.eleves.dossier.placement.pourquoi' => 'لماذا؟',
+			'ge.eleves.dossier.placement.reduire' => 'طيّ',
+			'ge.eleves.dossier.placement.placer' => 'الإدراج هنا',
+			'ge.eleves.dossier.placement.confirmer' => 'الإدراج في هذه الحلقة',
+			'ge.eleves.dossier.placement.reserveTitre' => 'للعلم قبل الإدراج',
+			'ge.eleves.dossier.placement.reservePhrase' => ({required Object liste, required Object prenom, required Object classe}) => 'لهذه الحلقة تحفّظات: ${liste}. هل تدرجون ${prenom} في ${classe} رغم ذلك؟',
+			'ge.eleves.dossier.placement.motifLibelle' => 'السبب (يُحفظ في السجل)',
+			'ge.eleves.dossier.placement.motifPlacer' => 'إدراج من ملف الطالب',
+			'ge.eleves.dossier.placement.motifRetirer' => 'إخراج من ملف الطالب',
+			'ge.eleves.dossier.placement.retirerTitre' => ({required Object prenom}) => 'إخراج ${prenom} من حلقته؟',
+			'ge.eleves.dossier.placement.retirerPhrase' => ({required Object prenom}) => 'يعود ${prenom} إلى «بلا حلقة» ويغادر الحصص القادمة لهذه الحلقة.',
+			'ge.eleves.dossier.placement.retirerAction' => 'إخراج من الحلقة',
+			'ge.eleves.dossier.placement.transfertTitre' => ({required Object prenom}) => 'نقل ${prenom}',
+			'ge.eleves.dossier.placement.transfertIntro' => 'تُعرض فقط الحلقات الموازية التي فيها مقاعد.',
+			'ge.eleves.dossier.placement.transfertAucune' => 'لا توجد حلقة موازية فيها مقاعد.',
+			'ge.eleves.dossier.placement.transfertErreur' => 'تعذّرت قراءة الحلقات الموازية. لم يتغيّر شيء.',
+			'ge.eleves.dossier.placement.transfertAction' => 'النقل إلى هنا',
+			'ge.eleves.dossier.placement.transfertPlein' => 'لم يعد في هذه الحلقة مقعد.',
+			'ge.eleves.dossier.placement.transfertChevauche' => 'إحدى حصص الطالب تتعارض مع هذه الحلقة.',
+			'ge.eleves.dossier.placement.transfertAutre' => ({required Object motif}) => 'رُفض النقل: ${motif}',
+			'ge.eleves.dossier.placement.transfertFait' => ({required Object prenom, required Object classe}) => 'نُقل ${prenom} إلى ${classe}.',
+			'ge.eleves.dossier.placement.placeFait' => ({required Object prenom, required Object classe}) => 'أُدرج ${prenom} في ${classe}.',
+			'ge.eleves.dossier.placement.retraitFait' => ({required Object prenom}) => 'أُخرج ${prenom} من حلقته.',
+			'ge.eleves.dossier.placement.nonConfirme' => 'لم يُؤكَّد الإجراء. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.',
+			'ge.eleves.dossier.placement.droitManquant' => 'ليست لديكم صلاحية هذا الإجراء. اطلبوها من المدير العام.',
+			'ge.eleves.dossier.placement.annuler' => 'إلغاء',
+			'ge.eleves.dossier.placement.fermer' => 'إغلاق',
+			'ge.eleves.dossier.signalements.titre' => 'البلاغات',
+			'ge.eleves.dossier.signalements.aucun' => 'لا يوجد بلاغ مفتوح لهذا الطالب.',
+			'ge.eleves.dossier.signalements.portee' => 'تظهر هنا حاليًا البلاغات التي يرفعها المعلّمون فقط.',
+			'ge.eleves.dossier.signalements.indisponible' => 'لا يمكن قراءة البلاغات بصلاحياتكم.',
+			'ge.eleves.dossier.signalements.erreur' => 'تعذّرت قراءة البلاغات. أعيدوا التحميل للمحاولة.',
+			'ge.eleves.dossier.signalements.note' => 'ملاحظة المعلّم',
+			'ge.eleves.dossier.signalements.prioritaire' => 'أولوية',
+			'ge.eleves.dossier.signalements.ouvert' => 'مفتوح',
+			'ge.eleves.dossier.signalements.enExamen' => 'قيد الفحص',
+			'ge.eleves.dossier.signalements.transmis' => 'أُحيل',
+			'ge.eleves.dossier.signalements.clos' => 'مغلق',
+			'ge.eleves.dossier.signalements.traiter' => 'يُعالَج البلاغ من تنبيهات الإدارة.',
+			'ge.eleves.dossier.journal.titre' => 'سجل الإجراءات',
+			'ge.eleves.dossier.journal.aucun' => 'لا يوجد إجراء مسجَّل لهذا الطالب.',
+			'ge.eleves.dossier.journal.par' => ({required Object nom}) => 'بواسطة ${nom}',
+			'ge.eleves.dossier.journal.parAgent' => 'بواسطة المساعد الذكي',
+			'ge.eleves.dossier.journal.refus' => ({required Object phrase}) => 'مرفوض: ${phrase}',
+			'ge.eleves.dossier.journal.voirPlus' => 'عرض المزيد',
+			'ge.eleves.dossier.journal.erreurPlus' => 'تعذّرت قراءة بقية السجل.',
+			'ge.eleves.dossier.journal.gestes.placerEleve' => 'إدراج في حلقة',
+			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'إخراج من حلقة',
+			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'تسجيل مغادرة',
+			'ge.eleves.dossier.journal.gestes.annulerDepart' => 'إلغاء مغادرة',
+			'ge.eleves.dossier.journal.gestes.changerEleveEnTuteur' => 'تحويل طالب إلى وليّ أمر',
+			'ge.eleves.dossier.journal.gestes.retirerProfilEleve' => 'إزالة ملف الطالب',
+			'ge.eleves.dossier.journal.gestes.retablirProfilEleve' => 'استعادة ملف الطالب',
+			'ge.eleves.dossier.journal.gestes.corrigerIdentite' => 'تصحيح الهوية',
+			'ge.eleves.dossier.journal.gestes.ajouterEnfantFamille' => 'إضافة طفل إلى العائلة',
+			'ge.eleves.dossier.journal.gestes.rattacherEnfantFamille' => 'ربط طفل بعائلة',
+			'ge.eleves.dossier.journal.gestes.changerTypeEleve' => 'تغيير النوع: طفل أو بالغ',
+			'ge.eleves.dossier.journal.gestes.autre' => 'إجراء آخر',
+			'ge.eleves.dossier.ecrire.action' => 'كتابة بريد إلكتروني',
+			'ge.eleves.dossier.ecrire.titre' => ({required Object nom}) => 'كتابة بريد إلكتروني إلى ${nom}',
+			'ge.eleves.dossier.ecrire.contexte' => 'بريد إلكتروني حر يُرسل إلى عنوان العائلة. لا يتغيّر شيء آخر.',
+			'ge.eleves.dossier.ecrire.sujet' => 'الموضوع',
+			'ge.eleves.dossier.ecrire.message' => 'الرسالة',
+			'ge.eleves.dossier.ecrire.envoyer' => 'إرسال البريد الإلكتروني',
+			'ge.eleves.dossier.ecrire.manque' => 'اكتبوا موضوعًا ورسالة.',
+			'ge.eleves.dossier.ecrire.fait' => ({required Object nom}) => 'البريد الإلكتروني إلى ${nom} في الطريق.',
+			'ge.eleves.dossier.ecrire.erreur' => 'لم يُؤكَّد إرسال البريد. لا شيء مؤكد: تحقّقوا قبل أن تكتبوا من جديد.',
+			'ge.eleves.dossier.ecrire.sansAdresse' => 'لا يوجد عنوان مسجَّل لهذه العائلة.',
+			'ge.eleves.dossier.raisons.horaireIdentique' => 'الموعد نفسه',
+			'ge.eleves.dossier.raisons.horaireProche' => 'موعد قريب',
+			'ge.eleves.dossier.raisons.horaireEloigne' => 'موعد بعيد',
+			'ge.eleves.dossier.raisons.horaireInconnu' => 'الموعد المفضّل غير معروف',
+			'ge.eleves.dossier.raisons.horaireParMoments' => 'الموعد مقدَّر من الأوقات المختارة',
+			'ge.eleves.dossier.raisons.horaireParDisponibilites' => 'الموعد مقدَّر من الأوقات المتاحة',
+			'ge.eleves.dossier.raisons.horaireDecaleSelonSaison' => 'يتغيّر الموعد بتغيّر الفصل',
+			'ge.eleves.dossier.raisons.fuseauInconnu' => 'المنطقة الزمنية غير معروفة',
+			'ge.eleves.dossier.raisons.niveauIdentique' => 'المستوى نفسه',
+			'ge.eleves.dossier.raisons.niveauVoisin' => 'مستوى قريب',
+			'ge.eleves.dossier.raisons.niveauEloigne' => 'مستوى بعيد',
+			'ge.eleves.dossier.raisons.niveauInconnu' => 'المستوى غير معروف',
+			'ge.eleves.dossier.raisons.etapeIdentique' => 'المرحلة نفسها',
+			'ge.eleves.dossier.raisons.etapeVoisine' => 'مرحلة قريبة',
+			'ge.eleves.dossier.raisons.etapeEloignee' => 'مرحلة بعيدة',
+			'ge.eleves.dossier.raisons.ageMemeTranche' => 'الفئة العمرية نفسها',
+			'ge.eleves.dossier.raisons.ageTrancheVoisine' => 'فئة عمرية قريبة',
+			'ge.eleves.dossier.raisons.ageClasseVide' => 'الحلقة ما زالت فارغة',
+			'ge.eleves.dossier.raisons.ageInconnu' => 'العمر غير معروف',
+			'ge.eleves.dossier.raisons.placeDerniere' => 'المقعد الأخير',
+			'ge.eleves.dossier.raisons.placesLibres' => 'مقاعد شاغرة',
+			'ge.eleves.dossier.raisons.classeVide' => 'حلقة فارغة',
+			'ge.eleves.dossier.raisons.sousLeMinimum' => 'الحلقة دون الحد الأدنى للطلاب',
+			'ge.eleves.dossier.raisons.langueIdentique' => 'لغة الدروس نفسها',
+			'ge.eleves.dossier.raisons.langueDifferente' => 'لغة الدروس مختلفة',
+			'ge.eleves.dossier.raisons.langueInconnue' => 'اللغة غير معروفة',
+			'ge.eleves.dossier.raisons.enseignantEnPlace' => 'المعلّم موجود',
+			'ge.eleves.dossier.raisons.enAttenteEnseignant' => 'بانتظار معلّم',
+			'ge.eleves.dossier.raisons.enseignantDifferentDeLaFratrie' => 'معلّم مختلف عن معلّم إخوته',
+			'ge.eleves.dossier.raisons.memeEnseignantQueLaFratrie' => 'المعلّم نفسه لإخوته',
+			'ge.eleves.dossier.raisons.publicDifferent' => 'لا يُجمع الأطفال والبالغون',
+			'ge.eleves.dossier.raisons.genreIncompatible' => 'الحلقة مخصّصة للجنس الآخر',
+			'ge.eleves.dossier.raisons.genreClasseARegler' => 'جنس الحلقة لم يُحدَّد بعد',
+			'ge.eleves.dossier.raisons.mixiteEnfantsFermee' => 'حلقة أطفال مختلطة: الإعداد مغلق',
+			'ge.eleves.dossier.raisons.classePleine' => 'الحلقة ممتلئة',
+			'ge.eleves.dossier.raisons.fratrieMemeClasse' => 'أخ أو أخت له في هذه الحلقة',
+			'ge.eleves.dossier.raisons.trancheAgeTropEloignee' => 'فارق السن كبير',
+			'ge.eleves.dossier.raisons.horaireDeNuit' => 'موعد ليلي بالنسبة للطالب',
+			'ge.eleves.dossier.raisons.chevaucheUneAutreSeance' => 'يتعارض مع حصة أخرى للطالب',
+			'ge.eleves.dossier.raisons.autre' => 'معيار آخر',
+			'ge.comptes.menu' => 'تصحيح الحساب',
+			'ge.comptes.gestes.k1.titre' => 'تحويل هذا الطالب إلى وليّ أمر',
+			'ge.comptes.gestes.k1.phrase' => 'لبالغ سُجّل طالبًا خطأً: يصبح وليّ أمر عائلته ويُزال ملف الطالب.',
+			'ge.comptes.gestes.k1.cote' => 'عند فتح جلستها التالية ترى الصفحة الرئيسية لوليّ الأمر. تُبلَّغ داخل التطبيق.',
+			'ge.comptes.gestes.k2.titre' => 'إزالة ملف الطالب',
+			'ge.comptes.gestes.k2.phrase' => 'يبقى حساب الشخص؛ يُزال ملف الطالب فقط. لا يُحذف شيء: يمكن استعادته.',
+			'ge.comptes.gestes.k2.cote' => 'يحتفظ الشخص بحسابه ولا يبقى له ملف طالب. يُبلَّغ داخل التطبيق.',
+			'ge.comptes.gestes.k3.titre' => 'تصحيح الهوية',
+			'ge.comptes.gestes.k3.phrase' => 'الاسم أو اللقب أو الجنس أو سنة الميلاد. لا يتغيّر الرقم التعريفي أبدًا.',
+			'ge.comptes.gestes.k3.cote' => 'يُبلَّغ الشخص (أو وليّا أمره إن كان طفلًا) داخل التطبيق. لا يتغيّر رقمه التعريفي.',
+			'ge.comptes.gestes.k4a.titre' => 'إضافة طفل إلى هذه العائلة',
+			'ge.comptes.gestes.k4a.phrase' => 'ينشئ ملف طفل بين 6 و17 سنة في عائلة صاحب الحساب.',
+			'ge.comptes.gestes.k4a.cote' => 'يُبلَّغ وليّا الأمر بإضافة طفل إلى عائلتهما.',
+			'ge.comptes.gestes.k4b.titre' => 'ربط بعائلة أخرى',
+			'ge.comptes.gestes.k4b.phrase' => 'لطفل سُجّل في عائلة خاطئة. لا تتغيّر الفواتير السابقة ولا الرسائل ولا الطلب الأصلي.',
+			'ge.comptes.gestes.k4b.cote' => 'يُبلَّغ أولياء أمر العائلتين داخل التطبيق.',
+			'ge.comptes.gestes.k5.titre' => 'تغيير النوع: طفل أو بالغ',
+			'ge.comptes.gestes.k5.phrase' => 'يتغيّر السعر في الفاتورة القادمة؛ لا تُعاد حسابات فاتورة الشهر.',
+			'ge.comptes.gestes.k5.cote' => 'يُبلَّغ الشخص أو وليّا أمره داخل التطبيق. يتغيّر السعر في الفاتورة القادمة.',
+			'ge.comptes.champs.prenom' => 'الاسم',
+			'ge.comptes.champs.nom' => 'اللقب',
+			'ge.comptes.champs.genre' => 'الجنس',
+			'ge.comptes.champs.femme' => 'أنثى',
+			'ge.comptes.champs.homme' => 'ذكر',
+			'ge.comptes.champs.inchange' => 'الجنس دون تغيير',
+			'ge.comptes.champs.anneeNaissance' => 'سنة الميلاد',
+			'ge.comptes.champs.anneeAide' => 'أربعة أرقام، مثل 2016.',
+			'ge.comptes.champs.niveau' => 'المستوى المصرَّح به (اختياري)',
+			'ge.comptes.champs.type' => 'النوع',
+			'ge.comptes.champs.enfant' => 'طفل',
+			'ge.comptes.champs.adulte' => 'بالغ',
+			'ge.comptes.champs.preuve' => 'ما تحقّقتم منه',
+			'ge.comptes.champs.preuveAide' => 'اكتبوا ما تحقّقتم منه، وليس رقم وثيقة.',
+			'ge.comptes.champs.laisserVide' => 'اتركوا فارغًا ما لا يتغيّر.',
+			'ge.comptes.champs.rechercher' => 'البحث عن عائلة',
+			'ge.comptes.champs.rechercherAide' => 'اسم عائلة أو اسم أول، حرفان على الأقل.',
+			'ge.comptes.champs.aucuneFamille' => 'لم تُعثر على عائلة.',
+			'ge.comptes.champs.familleErreur' => 'تعذّر إتمام البحث. لم يتغيّر شيء.',
+			'ge.comptes.champs.choisir' => 'اختيار هذه العائلة',
+			'ge.comptes.champs.choisie' => ({required Object nom}) => 'العائلة المختارة: ${nom}',
+			'ge.comptes.etapes.continuer' => 'عرض ما سيتغيّر',
+			'ge.comptes.etapes.apercuTitre' => 'ما سيتغيّر',
+			'ge.comptes.etapes.apercuChargement' => 'جارٍ حساب ما سيتغيّر…',
+			'ge.comptes.etapes.apercuErreur' => 'تعذّر حساب المعاينة. لم يتغيّر شيء. حاولوا بعد قليل.',
+			'ge.comptes.etapes.blocageTitre' => 'هذا الإجراء غير ممكن حاليًا',
+			'ge.comptes.etapes.aucunEffet' => 'لا أثر آخر على الحلقات أو الفواتير أو المحادثات.',
+			'ge.comptes.etapes.classesQuittees' => ({required Object n}) => 'حلقات يغادرها: ${n}',
+			'ge.comptes.etapes.facturesAnnulees' => ({required Object n}) => 'فواتير قادمة تُلغى: ${n}',
+			'ge.comptes.etapes.filsFermes' => ({required Object n}) => 'محادثات لا تقبل رسائل جديدة: ${n}',
+			'ge.comptes.etapes.factureMois' => 'فاتورة الشهر الحالي لا تُمسّ.',
+			'ge.comptes.etapes.coteTitre' => 'من جهتها',
+			'ge.comptes.etapes.motifTitre' => 'لماذا هذا التصحيح؟',
+			'ge.comptes.etapes.motifLibelle' => 'سبب التصحيح',
+			'ge.comptes.etapes.motifAide' => 'يبقى في السجل مع اسمكم.',
+			'ge.comptes.etapes.motifManque' => 'اكتبوا سببًا من 3 أحرف على الأقل.',
+			'ge.comptes.etapes.confirmer' => 'تأكيد التصحيح',
+			'ge.comptes.etapes.retour' => 'رجوع',
+			'ge.comptes.etapes.annuler' => 'إلغاء',
+			'ge.comptes.etapes.fermer' => 'إغلاق',
+			'ge.comptes.etapes.faitTitre' => 'تمّ التصحيح',
+			'ge.comptes.etapes.droitManquant' => 'ليست لديكم صلاحية هذا التصحيح. اطلبوها من المدير العام.',
+			'ge.comptes.etapes.nonConfirme' => 'لم يُؤكَّد التصحيح. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.',
 			_ => null,
 		};
 	}
