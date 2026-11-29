@@ -34085,8 +34085,8 @@ class Traductions$admin$candidatures$entretiensPremier$fr {
 	/// fr: 'Aucune candidate n'attend l'entretien.'
 	String get aucuneCandidate => 'Aucune candidate n\'attend l\'entretien.';
 
-	/// fr: 'Rangés par ce qu'ils débloquent : d'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les heures données par les familles, puis l'ancienneté de la candidature.'
-	String get rangement => 'Rangés par ce qu\'ils débloquent : d\'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les heures données par les familles, puis l\'ancienneté de la candidature.';
+	/// fr: 'Rangés par ce qu'ils débloquent : d'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les personnes qui attendent vraiment, puis le nombre de personnes débloquées, du plus grand au plus petit, puis les heures données par les familles, puis l'ancienneté de la candidature.'
+	String get rangement => 'Rangés par ce qu\'ils débloquent : d\'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les personnes qui attendent vraiment, puis le nombre de personnes débloquées, du plus grand au plus petit, puis les heures données par les familles, puis l\'ancienneté de la candidature.';
 
 	late final Traductions$admin$candidatures$entretiensPremier$colonnes$fr colonnes = Traductions$admin$candidatures$entretiensPremier$colonnes$fr.internal(_root);
 
@@ -69651,7 +69651,7 @@ extension on Traductions {
 			'admin.candidatures.entretiensPremier.creneaux' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} créneau d\'entretien libre', other: '${n} créneaux d\'entretien libres', ), 
 			'admin.candidatures.entretiensPremier.sansCandidate' => 'Aucune candidate n\'est visible pour vous : la direction ne lit que les candidats de son côté.',
 			'admin.candidatures.entretiensPremier.aucuneCandidate' => 'Aucune candidate n\'attend l\'entretien.',
-			'admin.candidatures.entretiensPremier.rangement' => 'Rangés par ce qu\'ils débloquent : d\'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les heures données par les familles, puis l\'ancienneté de la candidature.',
+			'admin.candidatures.entretiensPremier.rangement' => 'Rangés par ce qu\'ils débloquent : d\'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les personnes qui attendent vraiment, puis le nombre de personnes débloquées, du plus grand au plus petit, puis les heures données par les familles, puis l\'ancienneté de la candidature.',
 			'admin.candidatures.entretiensPremier.colonnes.rang' => 'Rang',
 			'admin.candidatures.entretiensPremier.colonnes.personne' => 'Personne',
 			'admin.candidatures.entretiensPremier.colonnes.debloque' => 'Débloque',

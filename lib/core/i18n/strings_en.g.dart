@@ -16667,7 +16667,7 @@ class _Traductions$admin$candidatures$entretiensPremier$en extends Traductions$a
 	);
 	@override String get sansCandidate => 'No woman candidate is visible to you: the management only reads candidates on its own side.';
 	@override String get aucuneCandidate => 'No woman candidate is waiting for an interview.';
-	@override String get rangement => 'Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls\' and women\'s classes), then the hours the families gave, then how long the application has been waiting.';
+	@override String get rangement => 'Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls\' and women\'s classes), then the people who are really waiting, then the number of people unlocked, from the largest to the smallest, then the hours the families gave, then how long the application has been waiting.';
 	@override late final _Traductions$admin$candidatures$entretiensPremier$colonnes$en colonnes = _Traductions$admin$candidatures$entretiensPremier$colonnes$en._(_root);
 	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'File waiting for ${n} day',
@@ -37136,7 +37136,7 @@ extension on TraductionsEn {
 			'admin.candidatures.entretiensPremier.creneaux' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} free interview slot', other: '${n} free interview slots', ), 
 			'admin.candidatures.entretiensPremier.sansCandidate' => 'No woman candidate is visible to you: the management only reads candidates on its own side.',
 			'admin.candidatures.entretiensPremier.aucuneCandidate' => 'No woman candidate is waiting for an interview.',
-			'admin.candidatures.entretiensPremier.rangement' => 'Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls\' and women\'s classes), then the hours the families gave, then how long the application has been waiting.',
+			'admin.candidatures.entretiensPremier.rangement' => 'Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls\' and women\'s classes), then the people who are really waiting, then the number of people unlocked, from the largest to the smallest, then the hours the families gave, then how long the application has been waiting.',
 			'admin.candidatures.entretiensPremier.colonnes.rang' => 'Rank',
 			'admin.candidatures.entretiensPremier.colonnes.personne' => 'Person',
 			'admin.candidatures.entretiensPremier.colonnes.debloque' => 'Unlocks',

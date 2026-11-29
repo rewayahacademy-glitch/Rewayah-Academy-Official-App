@@ -4597,7 +4597,7 @@
         },
         "sansCandidate": "Aucune candidate n'est visible pour vous\u00a0: la direction ne lit que les candidats de son côté.",
         "aucuneCandidate": "Aucune candidate n'attend l'entretien.",
-        "rangement": "Rangés par ce qu'ils débloquent\u00a0: d'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les heures données par les familles, puis l'ancienneté de la candidature.",
+        "rangement": "Rangés par ce qu'ils débloquent\u00a0: d'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les personnes qui attendent vraiment, puis le nombre de personnes débloquées, du plus grand au plus petit, puis les heures données par les familles, puis l'ancienneté de la candidature.",
         "colonnes": {
           "rang": "Rang",
           "personne": "Personne",

@@ -4597,7 +4597,7 @@
         },
         "sansCandidate": "No woman candidate is visible to you: the management only reads candidates on its own side.",
         "aucuneCandidate": "No woman candidate is waiting for an interview.",
-        "rangement": "Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls' and women's classes), then the hours the families gave, then how long the application has been waiting.",
+        "rangement": "Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls' and women's classes), then the people who are really waiting, then the number of people unlocked, from the largest to the smallest, then the hours the families gave, then how long the application has been waiting.",
         "colonnes": {
           "rang": "Rank",
           "personne": "Person",

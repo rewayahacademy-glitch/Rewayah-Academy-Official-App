@@ -18785,7 +18785,7 @@ class _Traductions$admin$candidatures$entretiensPremier$ar extends Traductions$a
 	);
 	@override String get sansCandidate => 'لا تظهر لك أي مرشحة: تقرأ الإدارة مرشحي جانبها فقط.';
 	@override String get aucuneCandidate => 'لا توجد مرشحة تنتظر المقابلة.';
-	@override String get rangement => 'الترتيب بحسب ما يفتحه كل مرشح: أولًا الفئات التي تنتظر فيها أسر دون أي معلم معيَّن (والمرشحات أولًا لفصول البنات والنساء)، ثم الساعات التي قدّمتها الأسر، ثم مدة انتظار الطلب.';
+	@override String get rangement => 'الترتيب بحسب ما يفتحه كل مرشح: أولًا الفئات التي تنتظر فيها أسر دون أي معلم معيَّن (والمرشحات أولًا لفصول البنات والنساء)، ثم الأشخاص الذين ينتظرون فعلًا، ثم عدد الأشخاص الذين يُفتح لهم الباب، من الأكبر إلى الأصغر، ثم الساعات التي قدّمتها الأسر، ثم مدة انتظار الطلب.';
 	@override late final _Traductions$admin$candidatures$entretiensPremier$colonnes$ar colonnes = _Traductions$admin$candidatures$entretiensPremier$colonnes$ar._(_root);
 	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'الملف وصل اليوم',
@@ -38947,7 +38947,7 @@ extension on TraductionsAr {
 			'admin.candidatures.entretiensPremier.creneaux' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا فترة مقابلة حرة', one: 'فترة مقابلة حرة واحدة', two: 'فترتا مقابلة حرتان', few: '⁨${n}⁩ فترات مقابلة حرة', many: '⁨${n}⁩ فترة مقابلة حرة', other: '⁨${n}⁩ فترة مقابلة حرة', ), 
 			'admin.candidatures.entretiensPremier.sansCandidate' => 'لا تظهر لك أي مرشحة: تقرأ الإدارة مرشحي جانبها فقط.',
 			'admin.candidatures.entretiensPremier.aucuneCandidate' => 'لا توجد مرشحة تنتظر المقابلة.',
-			'admin.candidatures.entretiensPremier.rangement' => 'الترتيب بحسب ما يفتحه كل مرشح: أولًا الفئات التي تنتظر فيها أسر دون أي معلم معيَّن (والمرشحات أولًا لفصول البنات والنساء)، ثم الساعات التي قدّمتها الأسر، ثم مدة انتظار الطلب.',
+			'admin.candidatures.entretiensPremier.rangement' => 'الترتيب بحسب ما يفتحه كل مرشح: أولًا الفئات التي تنتظر فيها أسر دون أي معلم معيَّن (والمرشحات أولًا لفصول البنات والنساء)، ثم الأشخاص الذين ينتظرون فعلًا، ثم عدد الأشخاص الذين يُفتح لهم الباب، من الأكبر إلى الأصغر، ثم الساعات التي قدّمتها الأسر، ثم مدة انتظار الطلب.',
 			'admin.candidatures.entretiensPremier.colonnes.rang' => 'الترتيب',
 			'admin.candidatures.entretiensPremier.colonnes.personne' => 'الشخص',
 			'admin.candidatures.entretiensPremier.colonnes.debloque' => 'ما يفتحه',
