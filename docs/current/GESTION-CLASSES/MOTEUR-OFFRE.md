@@ -437,6 +437,12 @@ rare (un choix en L2 reste compté comme demande latente de L1).
 
 ## C. La carte de la vitrine
 
+> **Amendé par le directeur le 29/11/2026 à 19 h 22 UTC** (`ETUDE-DOMAINE.md` §7 D9 et D10, qui prévalent sur C.1 à
+> C.3 ci-dessous quand ils diffèrent) : la carte dit « N enseignants pour ce créneau » (« enseignantes » pour les
+> filles et les femmes), en comptant ensemble les recrutés et les candidatures d'enseignant à l'étape `verifications`
+> en cours, et « N langues possibles » ; côté famille, aucun mot de recrutement, et trois états seulement (« Une place
+> vous attend », « Ouvre bientôt », « En formation »). Le rendu proposé est dans `maquettes/classes.html` (version 2).
+
 ### C.1 Ce qui est sur la carte, ce qui est dans le détail
 
 Principe : la carte se lit d'un coup d'œil et ne porte que ce qui sert à choisir ; tout le reste vient au toucher.
