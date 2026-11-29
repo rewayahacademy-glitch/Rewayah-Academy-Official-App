@@ -243,10 +243,10 @@
       "depend_de": [
         "V0-DIAG-PAIEMENT"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-paiement-suite",
       "pr": 735,
-      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites."
+      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée."
     },
     {
       "id": "V1-E-BARRE-INSCRIPTIONS",
@@ -318,10 +318,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
-      "pr": null,
-      "preuve": null
+      "pr": 740,
+      "preuve": "Page Équipe + page collaborateur (42 capacités, 9 rubriques, motif), routage C8 ; 15 tests widgets, 1366 tests existants verts ; captures GE-E-EQUIPE. Reprise : formes JSON réelles depuis #732/#730, page Contacts masqués, mes_dossiers, conflits, verifier_revue. Aucune migration (dépend de V1-S-EQUIPE)."
     },
     {
       "id": "V1-MENAGE",
