@@ -105,6 +105,8 @@ INSERT INTO public.student_profiles(profile_id, student_type, interface_mode) VA
  ('cc000000-0000-4000-8000-0000000000e5','minor','child'),
  ('cc000000-0000-4000-8000-0000000000e6','minor','child'),
  ('cc000000-0000-4000-8000-0000000000e7','autonomous','standard');
+-- GE-PLACEMENT (F1) : un enfant se place avec une photo ; les fixtures en ont une.
+UPDATE public.profiles SET photo_storage_key = 'photos/fixture.jpg' WHERE role = 'student';
 INSERT INTO public.teacher_profiles(profile_id, kyc_status, languages, timezone_iana) VALUES
  ('cc000000-0000-4000-8000-0000000000b1','approved','{francais}','Europe/Paris'),
  ('cc000000-0000-4000-8000-0000000000b2','approved','{francais}','Europe/Paris'),
