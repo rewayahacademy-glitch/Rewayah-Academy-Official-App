@@ -299,6 +299,149 @@ body.nu #scene{margin-top:0!important}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
 [dir="rtl"] .rtl-flip svg{transform:scaleX(-1)}
 @media (prefers-reduced-motion:no-preference){.lc,.btn,.nav button,.pastille,.opt,.vc-tete{transition:background .12s}}
+/* ---- v2 du 29/11 : vitrine, grille, projection ---- */
+/* Jetons PROPOSÉS (à valider par le directeur) : la teinte du panneau dit le moment du jour chez la famille. */
+:root{--m-matin-bg:#FDF0E4;--m-matin-ink:#6B3412;--m-matin-chip:#F8DCC3;--m-am-bg:#E5F1FC;--m-am-ink:#0E2D4A;--m-am-chip:#C9E1F7;
+ --m-soir-bg:#EEE6FA;--m-soir-ink:#4E2983;--m-soir-chip:#DCCAFD;--m-nuit-bg:#E6E8F7;--m-nuit-ink:#23265A;--m-nuit-chip:#CDD2F1;
+ --mm-bg:var(--m-soir-bg);--mm-ink:var(--m-soir-ink);--mm-chip:var(--m-soir-chip)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--m-matin-bg:#382A1F;--m-matin-ink:#F7CDAF;--m-matin-chip:#4D3827;--m-am-bg:#1B2A3A;--m-am-ink:#BEDDF7;--m-am-chip:#263D55;
+ --m-soir-bg:#2C2442;--m-soir-ink:#DCCAFD;--m-soir-chip:#3D325C;--m-nuit-bg:#1E2139;--m-nuit-ink:#C9CCF5;--m-nuit-chip:#2D3253}}
+:root[data-theme="dark"]{--m-matin-bg:#382A1F;--m-matin-ink:#F7CDAF;--m-matin-chip:#4D3827;--m-am-bg:#1B2A3A;--m-am-ink:#BEDDF7;--m-am-chip:#263D55;
+ --m-soir-bg:#2C2442;--m-soir-ink:#DCCAFD;--m-soir-chip:#3D325C;--m-nuit-bg:#1E2139;--m-nuit-ink:#C9CCF5;--m-nuit-chip:#2D3253}
+.m-matin{--mm-bg:var(--m-matin-bg);--mm-ink:var(--m-matin-ink);--mm-chip:var(--m-matin-chip)}
+.m-am{--mm-bg:var(--m-am-bg);--mm-ink:var(--m-am-ink);--mm-chip:var(--m-am-chip)}
+.m-soir{--mm-bg:var(--m-soir-bg);--mm-ink:var(--m-soir-ink);--mm-chip:var(--m-soir-chip)}
+.m-nuit{--mm-bg:var(--m-nuit-bg);--mm-ink:var(--m-nuit-ink);--mm-chip:var(--m-nuit-chip)}
+.vk{background:var(--raised);border:1px solid var(--line);border-radius:24px;padding:8px;display:flex;flex-direction:column;min-width:0;box-shadow:0 1px 2px rgba(17,14,32,.04),0 8px 24px rgba(17,14,32,.06)}
+.vk.ouv{grid-column:1/-1}
+.vk.ch{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px rgba(101,56,228,.12)}
+.vk.conseil{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 10px 32px color-mix(in srgb,var(--accent) 18%,transparent)}
+.vk-pan{background:var(--mm-bg);color:var(--mm-ink);border-radius:18px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.vk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px}
+.vk-mom{width:40px;height:40px;border-radius:50%;background:var(--raised);color:var(--mm-ink);display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(17,14,32,.08)}
+.vk-mom svg{width:20px;height:20px}
+.vk-mom.petit{width:32px;height:32px}.vk-mom.petit svg{width:16px;height:16px}
+.vk-badge{border:1px solid currentColor;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.vk-badge.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vk-badge.off{color:var(--muted);border-color:var(--line);background:var(--raised)}
+.vk-tete{border:0;background:transparent;color:inherit;text-align:start;padding:0;display:flex;flex-direction:column;gap:6px;cursor:pointer;width:100%;font:inherit}
+.vk-h{font-family:var(--f-titre);font-size:48px;font-weight:700;letter-spacing:-.02em;line-height:1;margin-top:4px}
+.vk-chez{font-size:13px;opacity:.8}
+.vk-jours{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.vk-jour{background:var(--mm-chip);border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
+.vk-etat{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vk-etat .pil{background:var(--raised);white-space:normal}
+.vk-etat .pil.p-ok{color:var(--ok)}.vk-etat .pil.p-acc{color:var(--wash-ink)}.vk-etat .pil.p-neu{color:var(--ink)}
+.vk-bas{padding:12px 10px 4px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.vk-info{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.vk-info svg{width:16px;height:16px;color:var(--muted);flex:none}
+.vk-l2{display:inline-flex;gap:6px;align-items:center;align-self:flex-start;background:var(--wash);color:var(--wash-ink);border-radius:8px;padding:4px 8px;font-weight:600;font-size:13px}
+.vk-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;flex-wrap:wrap}
+.vk-plus{border:0;background:transparent;color:var(--wash-ink);font-weight:600;display:inline-flex;gap:4px;align-items:center;padding:8px 0;min-height:40px}
+.vk-plus svg{width:14px;height:14px}
+.btn.sombre{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:0 6px 0 16px;min-height:44px;border-radius:12px}
+.btn.sombre:hover{background:var(--ink);filter:brightness(1.25)}
+.btn.marque{border:1.5px solid var(--ink);color:var(--ink);background:transparent;padding:0 6px 0 14px;min-height:44px;border-radius:12px}
+[dir="rtl"] .btn.sombre,[dir="rtl"] .btn.marque{padding:0 16px 0 6px}
+.btn .fl{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 16%,transparent)}
+.btn .fl svg{width:16px;height:16px}
+.vk-det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.vk-det .bloc{display:flex;flex-direction:column;gap:4px;min-width:0}
+.vk-det ul{padding-inline-start:18px;display:flex;flex-direction:column;gap:4px}
+.vk.petit .vk-h{font-size:30px}.vk.petit .vk-pan{padding:10px 12px 12px}.vk.petit .vk-top{min-height:32px}.vk.petit .vk-mom{width:32px;height:32px}
+.vk.grand .vk-h{font-size:56px}
+.vk.saclasse{max-width:560px;width:100%}
+.vk.disparu .vk-pan{background:var(--sunken);color:var(--muted)}.vk.disparu .vk-h{text-decoration:line-through}
+.vgrille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.vgrille.petites{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vc1{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.voschoix{display:flex;flex-direction:column;gap:12px}
+.suivi{list-style:none;padding:0;display:flex;flex-direction:column}
+.suivi li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;position:relative;padding-bottom:16px}
+.suivi li::after{content:"";position:absolute;inset-inline-start:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.suivi li:last-child{padding-bottom:0}.suivi li:last-child::after{display:none}
+.suivi .pt{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;background:var(--raised)}
+.suivi .s-ok .pt{background:var(--ok);border-color:var(--ok);color:var(--raised)}.suivi .pt svg{width:14px;height:14px}
+.suivi .s-cours .pt{border-color:var(--accent);box-shadow:0 0 0 4px var(--wash)}
+.suivi small{display:block;color:var(--muted)}
+.bandeau-v{border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.bandeau-v.a{background:var(--alert-bg)}.bandeau-v.w{background:var(--warn-bg)}.bandeau-v.i{background:var(--wash)}
+.bandeau-v span{color:var(--muted)}
+.tete-v{display:flex;flex-direction:column;gap:4px}
+.vit>.seg{align-self:flex-start}
+.vaccueil,.vrech{background:var(--raised);border:1px solid var(--line);border-radius:28px;padding:8px;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(17,14,32,.06)}
+.vaccueil-pan,.vrech-pan{background:var(--mm-bg);color:var(--mm-ink);border-radius:22px;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.vaccueil h2,.vrech h2{font-size:30px;color:var(--mm-ink);margin-top:12px}
+.vaccueil p{margin-top:8px}
+.vaccueil-it{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.vaccueil-it li{display:flex;gap:10px;align-items:center;font-weight:600;min-width:0}
+.vaccueil-bas{padding:16px 16px 8px;display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.grand-btn{min-height:52px;padding:0 8px 0 20px;font-size:15px;border-radius:14px}
+[dir="rtl"] .grand-btn{padding:0 20px 0 8px}
+.sem{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px;position:relative;background:var(--raised);border-radius:16px;padding:12px;overflow:hidden}
+.sem-j{font-size:11px;font-weight:700;text-align:center;color:var(--muted);text-transform:uppercase}
+.sem-h{font-size:11px;color:var(--muted);align-self:center}
+.sem-c{height:22px;border-radius:6px;background:var(--sunken)}
+.sem-c.pos{background:var(--mm-chip)}
+.sem-c.best{background:var(--accent)}
+.sem.anime .sem-c.pos{animation:allume 360ms ease-out var(--d) both}
+.sem.anime .sem-c.best{animation:allume 360ms ease-out .6s both,meilleur 420ms cubic-bezier(.16,1,.3,1) var(--d) forwards}
+@keyframes allume{from{background:var(--sunken)}to{background:var(--mm-chip)}}
+@keyframes meilleur{from{background:var(--mm-chip);transform:scale(.6)}to{background:var(--accent);transform:scale(1)}}
+.sem-scan{position:absolute;top:0;bottom:0;width:72px;inset-inline-start:-72px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 26%,transparent),transparent);animation:balayer 2.4s cubic-bezier(.45,0,.55,1) .1s both;pointer-events:none}
+@keyframes balayer{from{inset-inline-start:-72px}to{inset-inline-start:100%}}
+.etapes{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.etape{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;opacity:.35;animation:etape 300ms ease-out var(--d) both}
+@keyframes etape{from{opacity:.35}to{opacity:1}}
+.etape-ic{width:40px;height:40px;border-radius:50%;background:var(--raised);display:grid;place-items:center;position:relative;color:var(--mm-ink)}
+.etape-ic svg{width:18px;height:18px}
+.etape-ok{position:absolute;inset:0;border-radius:50%;background:var(--ok);color:var(--raised);display:grid;place-items:center;opacity:0;animation:fait 240ms ease-out calc(var(--d) + .62s) both}
+@keyframes fait{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.etape small{display:block;opacity:.85}
+.vrech-cpt{margin-top:12px;font-weight:600}.vrech-cpt b{font-family:var(--f-titre);font-size:28px}
+.vk.monte{animation:monter 400ms cubic-bezier(.16,1,.3,1) calc(var(--i)*110ms) both}
+.vk.monte.conseil{animation:monter 400ms cubic-bezier(.16,1,.3,1) calc(var(--i)*110ms) both,lueur 1200ms ease-out calc(var(--i)*110ms + 250ms) both}
+@keyframes monter{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lueur{0%{box-shadow:0 0 0 0 transparent}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent),0 16px 48px color-mix(in srgb,var(--accent) 28%,transparent)}100%{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 10px 32px color-mix(in srgb,var(--accent) 18%,transparent)}}
+.fondu{animation:fondu 180ms ease-out both}@keyframes fondu{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sem.anime .sem-c,.sem-scan,.etape,.etape-ok,.vk.monte,.vk.monte.conseil{animation:none!important}.etape{opacity:1}.etape-ok{opacity:1}.sem-scan{display:none}}
+.cadre.tel .vaccueil-pan,.cadre.tel .vrech-pan{grid-template-columns:1fr;padding:20px}
+.cadre.tel .vaccueil-it{grid-template-columns:1fr}
+.cadre.tel .vaccueil h2,.cadre.tel .vrech h2{font-size:24px}
+.cadre.tel .vaccueil-bas .btn.prim{flex:1}
+.cadre.tel .vgrille,.cadre.tel .vgrille.petites,.cadre.tel .vc1,.cadre.tel .vk-det{grid-template-columns:1fr}
+.cadre.tel .vk.grand .vk-h{font-size:48px}
+/* grille des classes */
+.gcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.gc{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;min-width:0}
+.gc:hover{background:var(--sel)}
+.gc-t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.gc-h{font-size:15px}.gc-h b{font-family:var(--f-titre);font-size:22px}.gc-h small{display:block;color:var(--muted);font-size:12.5px}
+.gc-l{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+/* projection */
+.proj{min-height:900px;background:var(--bg);padding:40px 48px;display:flex;flex-direction:column;gap:32px}
+.proj-t{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.proj-t .logo{width:48px;height:48px;border-radius:14px;font-size:22px}
+.proj-t b{font-family:var(--f-titre);font-size:30px;display:block}.proj-t small{color:var(--muted);font-size:16px}
+.proj-heure{display:flex;align-items:center;gap:16px}.proj-heure b{font-family:var(--f-titre);font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.proj-heure span{font-size:18px;color:var(--muted)}
+.proj-quit{border:1px solid var(--line);background:transparent;border-radius:12px;color:var(--muted);padding:8px 12px;display:inline-flex;gap:8px;align-items:center;font-size:14px;min-height:40px}
+.proj-quit svg{width:16px;height:16px}
+.proj-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:24px}
+.pc{background:var(--raised);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.pc.direct{border:2px solid var(--ok)}
+.pc-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pc-t b{font-family:var(--f-titre);font-size:34px;display:block;line-height:1.1}.pc-t small{font-size:19px;color:var(--muted);display:block;margin-top:4px}
+.pc-h{font-size:28px;font-weight:700;font-family:var(--f-titre)}.pc-h small{display:block;font-size:17px;color:var(--muted);font-weight:500;font-family:var(--f-texte)}
+.pc-l{display:flex;justify-content:space-between;gap:12px;font-size:21px;flex-wrap:wrap}
+.pc .pil{font-size:17px;padding:4px 12px;white-space:normal}.pc .pil::before{width:10px;height:10px}
+.proj-pied{color:var(--muted);font-size:16px}
+.cadre.tel .proj{padding:16px;gap:16px}.cadre.tel .proj-heure b{font-size:40px}.cadre.tel .pc{padding:18px}.cadre.tel .pc-t b{font-size:26px}
+/* cycle de vie */
+.cycle{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:16px}
+.cycle svg{width:100%;height:auto;display:block}
+.cycle .v{display:none}
+@media (max-width:760px){.cycle .h{display:none}.cycle .v{display:block}}
 </style>
 </head>
 <body>
@@ -306,8 +449,8 @@ body.nu #scene{margin-top:0!important}
   <header class="intro hors-cadre">
     <div>
       <p class="faint" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px">Rewayah Academy · gestion des classes · maquettes du 29/11/2026</p>
-      <h1 style="margin-top:6px">Classes, séances, vitrine : les écrans à valider</h1>
-      <p class="lead muted">Sept écrans, chacun au bureau (1280 et 1440) et au téléphone (390), avec leurs états. Tout est cliquable : ouvrez une classe, placez un élève, changez d'enseignant, créez une classe depuis « À ouvrir », choisissez un créneau dans la vitrine. Les gestes passent tous par une page qui montre les champs, l'aperçu, le motif et la confirmation.</p>
+      <h1 style="margin-top:6px">Classes, séances, vitrine : les écrans à valider (version 2)</h1>
+      <p class="lead muted">Huit écrans, au bureau (1280, 1440, et 1920 pour la projection) et au téléphone (390), avec leurs états. La vitrine a maintenant son accueil, sa recherche animée et quatorze cas. Tout est cliquable : ouvrez une classe, placez un élève, changez d'enseignant, créez une classe depuis « À ouvrir », choisissez un créneau dans la vitrine. Les gestes passent tous par une page qui montre les champs, l'aperçu, le motif et la confirmation.</p>
       <p class="faint" style="margin-top:8px;font-size:12.5px">Noms et chiffres inventés, proches des volumes du 29/11 : 4 classes ouvertes, 5 élèves en classe, 11 sans classe, 4 enseignants recrutés, 7 séances à reprogrammer. Arabe : écrans Classes et Vitrine.</p>
     </div>
     <div class="vu">
@@ -315,7 +458,9 @@ body.nu #scene{margin-top:0!important}
       <ul class="muted">
         <li>Rien de ces écrans n'existe en production. Phase et signaux (CL-S2), gestes au socle (CL-S3), élèves conseillés pour une classe, vitrine des familles (VT-F) et liste des entretiens (OF-S1) sont à construire.</li>
         <li>En production, 2 enfants sur 12 ont une photo ; jusqu'à l'installation du lot CL-S1, la porte du placement la cherche au mauvais endroit et n'en voit aucune. Ici, deux enfants en ont une, pour montrer le geste « Placer ».</li>
-        <li>Ce qui dépend d'une décision du directeur est montré tel que recommandé, et nommé : seuil d'ouverture à 2 (D13), écart d'âge de 2 ans (D14), nombre d'enseignants sur la carte (D9), langues sur la carte (D10), choix avant l'acceptation (D11).</li>
+        <li><b style="color:var(--ink)">Décision du directeur du 29/11 (D9 tranchée) :</b> la carte de la vitrine compte ensemble les enseignants recrutés et les candidats qui n'attendent que l'entretien, sous le seul mot « enseignants » (« 12 enseignants pour ce créneau »), et dit le nombre de langues possibles. Côté famille, aucun mot de recrutement ; trois états de carte seulement. Les documents de l'étude (§C.2, D9) disent encore autre chose : à mettre à jour.</li>
+        <li>Restent montrés tels que recommandés, en attente du directeur : seuil d'ouverture à 2 (D13), écart d'âge de 2 ans (D14), choix avant l'acceptation (D11).</li>
+        <li>Les choix faits seuls pour cette maquette (bas de page), dont les quatre teintes des moments du jour, sont des propositions : rien n'est validé.</li>
       </ul>
     </div>
   </header>
@@ -375,6 +520,7 @@ const I={
  foyer:sv('<path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/><circle cx="12" cy="14" r="2"/>'),
  histo:sv('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.7"/><path d="M4 4v4.7h4.7M12 8v4l3 2"/>'),
  compte:sv('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.4-2 3.2-3 5.5-3s4.1 1 5.5 3"/>'),
+ ecran:sv('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
  etoile:sv('<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>')
 };
 /* ---------- données de démonstration ---------- */
@@ -467,14 +613,14 @@ function resetData(){D={ens:clone(ENS0),cl:clone(CL0),el:clone(EL0),sc:clone(SC0
 resetData();
 
 /* ---------- état de la maquette ---------- */
-const S={ecran:'classes',w:1440,etat:'contenu',lang:'fr',theme:'auto',cas:{geste:'changer',vitrine:'garcon'},
+const S={ecran:'classes',w:1440,etat:'contenu',lang:'fr',theme:'auto',cas:{geste:'changer',vitrine:'accueil'},vs:null,venf:'bocar',vdeux:false,vouvParam:null,
  cv:'ouvertes',aff:'liste',q:'',fo:false,f:{},dossier:'c1',tousCons:false,sv:'semaine',g:null,retour:'dossier',
  vouv:null,vchoix:[],venv:false,vheures:false,vheuresEnv:false,menu:null,tiroir:false,tq:false};
-const ECRANS=[['classes','Classes'],['dossier','Dossier'],['geste','Geste'],['seances','Séances'],['aouvrir','À ouvrir'],['vitrine','Vitrine'],['entretiens','Entretiens']];
+const ECRANS=[['classes','Classes'],['projection','Projection'],['dossier','Dossier'],['geste','Geste'],['seances','Séances'],['aouvrir','À ouvrir'],['vitrine','Vitrine'],['entretiens','Entretiens']];
 const ETATS=[['contenu','Contenu'],['chargement','Chargement'],['vide','Vide'],['erreur','Erreur'],['horsligne','Hors ligne']];
 const CAS={geste:[['changer','Changer d\'enseignant'],['placer','Placer un élève'],['date','Fixer la date'],['creer','Créer la classe'],['fermer','Fermer la classe']],
- vitrine:[['garcon','Bocar, 11 ans'],['fille','Rokia, 11 ans'],['femme','Fanta, adulte']]};
-const arOK=()=>S.ecran==='classes'||S.ecran==='vitrine';
+ vitrine:[['accueil','Accueil'],['recherche','Recherche'],['resultats','Résultats'],['choix','Choix en cours'],['envoyes','Choix envoyés'],['place','Placé'],['sorti','Sorti d\'une classe'],['disparu','Créneau disparu'],['j7','7 jours'],['j14','14 jours'],['aucune','Aucune carte'],['photo','Photo manquante'],['deux','Deux enfants'],['fille','Une fille']]};
+const arOK=()=>S.ecran==='classes'||S.ecran==='vitrine'||S.ecran==='projection';
 const AR=()=>S.lang==='ar'&&arOK();
 const L=(f,a)=>AR()&&a!=null?a:f;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -610,13 +756,14 @@ function ecranClasses(dev){const tel=dev==='tel';const l=listeCl();const n=l.len
  else if(S.etat==='erreur')corps=erreur(L('La liste des classes n\'a pas pu être chargée','تعذّر تحميل قائمة الفصول'));
  else if(S.etat==='vide'||(D.cl.length===0&&S.cv==='ouvertes'))corps=etatBloc(I.classe,L('Aucune classe ouverte','لا يوجد فصل مفتوح'),L('Les classes naissent des propositions de « À ouvrir », ou se créent à la main.','تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.'),`<button class="btn" data-go="aouvrir">${L('Voir À ouvrir','عرض الفصول التي تنتظر الفتح')}</button>`);
  else if(S.aff==='horaire')corps=parHoraire(tel);
+ else if(S.aff==='grille'&&n)corps=grilleCl(l,tel);
  else if(!n)corps=etatBloc(I.classe,L('Aucune classe ne correspond','لا يوجد فصل مطابق'),L('Retirez un filtre ou changez la recherche.','أزل عامل تصفية أو غيّر البحث.'),`<button class="btn" data-act="effacer">${L('Tout effacer','مسح الكل')}</button>`);
  else corps=tel?`<div class="lignes">${l.map(ligneClTel).join('')}</div><p class="pied">${L('1-'+n+' sur '+n,'<bdi dir="ltr">1-'+n+'</bdi> من '+n)}</p>`:
   `<div><div class="entetes" style="grid-template-columns:${COLS}"><span>${L('Classe','الفصل')}</span><span>${L('Public','الفئة')}</span><span>${L('Jours et heure','الأيام والساعة')}</span><span>${L('Enseignant','المعلم')}</span><span>${L('Élèves','الطلاب')}</span><span>${L('Langue','اللغة')}</span><span>${L('Signaux','تنبيهات')}</span><span></span></div><div class="lignes">${l.map(ligneCl).join('')}</div></div><div class="pied"><span class="num">${L('1-'+n+' sur '+n,'<bdi dir="ltr">1-'+n+'</bdi> من '+n)}</span><span>${L('50 par page · heures de cet appareil (Paris), puis La Mecque','50 في الصفحة · بتوقيت هذا الجهاز (باريس)، ثم مكة المكرمة')}</span></div>`;
  const vues=S.etat==='chargement'||S.etat==='erreur'?'':tel?`<button class="selecteur" data-act="vuesTel" aria-expanded="${S.menu==='vuesTel'}">${L(VUES.find(v=>v[0]===S.cv)[1],VUES.find(v=>v[0]===S.cv)[2])} · ${nbCl(S.cv)}${I.bas}</button>${S.menu==='vuesTel'?`<div class="menu" style="position:static;max-width:none">${VUES.map(v=>`<button data-vue="${v[0]}">${L(v[1],v[2])} · ${nbCl(v[0])}</button>`).join('')}</div>`:''}`:
   `<div class="vues" role="group" aria-label="${L('Vues','طرق العرض')}">${VUES.map(v=>`<button class="pastille" data-vue="${v[0]}" aria-pressed="${S.cv===v[0]&&S.aff==='liste'}">${L(v[1],v[2])}<span class="n">${nbCl(v[0])}</span></button>`).join('')}</div>`;
  const creer=HL()?`<span class="note">${L('Créer une classe sera possible quand la connexion sera revenue.','سيكون إنشاء فصل ممكنًا عند عودة الاتصال.')}</span>`:`<button class="btn prim" data-geste="creer" data-origine="main">${I.plus}${L('Créer une classe','إنشاء فصل')}</button>`;
- const aff=`<div class="seg petit" role="group" aria-label="${L('Affichage','العرض')}"><button data-aff="liste" aria-pressed="${S.aff==='liste'}">${L('Liste','قائمة')}</button><button data-aff="horaire" aria-pressed="${S.aff==='horaire'}">${L('Par horaire','حسب الموعد')}</button></div>`;
+ const aff=`<div class="seg petit" role="group" aria-label="${L('Affichage','العرض')}"><button data-aff="liste" aria-pressed="${S.aff==='liste'}">${L('Liste','قائمة')}</button><button data-aff="grille" aria-pressed="${S.aff==='grille'}">${L('Grille','شبكة')}</button><button data-aff="horaire" aria-pressed="${S.aff==='horaire'}">${L('Par horaire','حسب الموعد')}</button></div>${tel?'':`<button class="btn carre" data-go="projection" aria-label="${L('Projection sur grand écran','العرض على شاشة كبيرة')}" title="${L('Projection sur grand écran','العرض على شاشة كبيرة')}">${I.ecran}</button>`}`;
  if(tel){const c=`<div class="tete-l"><h2 style="font-size:20px">${titre}</h2><span class="compte">${L(n+' classes',n+' فصول')}</span><span class="esp"></span>${aff}</div>
   ${S.etat==='chargement'||S.etat==='erreur'?'':`<label class="rech" style="flex:none">${I.srch}<input id="q" placeholder="${L('Nom, enseignant','الاسم، المعلم')}" value="${esc(S.q)}" aria-label="${L('Rechercher une classe','البحث عن فصل')}"></label>
   <div style="display:flex;gap:8px;align-items:center"><div style="flex:1;position:relative">${vues}</div><button class="btn carre" data-act="filtres" aria-expanded="${S.fo}" aria-label="${L('Filtres','عوامل التصفية')}">${I.filtre}</button></div>`}
@@ -626,6 +773,28 @@ function ecranClasses(dev){const tel=dev==='tel';const l=listeCl();const n=l.len
   ${S.etat==='chargement'||S.etat==='erreur'?'':`<label class="rech">${I.srch}<input id="q" placeholder="${L('Nom, numéro, enseignant','الاسم، الرقم، المعلم')}" value="${esc(S.q)}" aria-label="${L('Rechercher une classe','البحث عن فصل')}"></label><button class="btn carre" data-act="filtres" aria-expanded="${S.fo}" aria-label="${L('Filtres','عوامل التصفية')}">${I.filtre}</button>${aff}`}${creer}</div>
   ${S.aff==='liste'?vues:''}${S.fo?panneauF():''}${actifsF()}${corps}`;
  return shellPC('Classes','classes',L('Classes','الفصول'),c)}
+
+function grilleCl(l,tel){return `<div class="gcl">${l.map(c=>{const e=ens(c.ens);const n=c.el.length;const ferme=c.phase==='fermee';const s=signaux(c);
+ return `<div class="gc" role="link" tabindex="0" data-ouvrir="${c.id}"><div class="gc-t"><span class="qui"><span class="av">${iniCl(c.nom,c)}</span><span style="min-width:0"><b>${esc(AR()&&c.ar?c.ar:c.nom)}</b><small>${pub(c)}</small></span></span>${phase(c)}</div>
+ ${ferme?`<p class="muted">${L('Fermée le '+c.date+' · '+c.nature,'أُغلق في '+c.date)}</p>`:`<p class="gc-h"><b class="num">${c.h}</b> ${jours(c.jours)}<small>${mecque(c.hm)}</small></p>
+ <div class="gc-l"><span>${e?esc(e.nom):L('Sans enseignant','بلا معلم')}</span><span class="num"><bdi dir="ltr"><b>${n}</b> / ${c.cap}</bdi> ${L('élèves','طلاب')}</span></div><div class="jauge" style="max-width:none;margin-top:0"><i style="width:${Math.min(100,n/c.cap*100)}%"></i></div>
+ <div class="gc-l"><span>${c.langue?lgN(c.langue):`<span class="faint">${L('Langue à poser','لغة الدرس غير محددة')}</span>`}</span></div>`}
+ ${s.length?`<span class="sig">${pils(s)}</span>`:''}</div>`}).join('')}</div>`}
+/* ---------- 1 bis. Projection sur grand écran ---------- */
+function prochaineSeance(c){const w=D.sem.find(x=>x.cl===c.id&&x.etat!=='annulee'&&x.etat!=='direct');return w?w.jour.replace('Aujourd\'hui, ','')+' · '+w.h:L('aucune séance prévue','لا توجد حصة مقررة')}
+function ecranProjection(dev){const ouv=D.cl.filter(c=>c.phase!=='fermee');const direct=id=>D.sem.some(w=>w.cl===id&&w.etat==='direct');
+ const tri=ouv.slice().sort((a,b)=>direct(b.id)-direct(a.id));let corps;
+ if(S.etat==='chargement')corps=`<div class="proj-g" aria-busy="true">${'<div class="pc"><span class="sk" style="height:34px;width:60%"></span><span class="sk" style="height:20px;width:40%"></span><span class="sk" style="height:26px;width:70%"></span><span class="sk" style="height:22px;width:50%"></span></div>'.repeat(4)}</div>`;
+ else if(S.etat==='erreur')corps=erreur(L('Les classes n\'ont pas pu être chargées','تعذّر تحميل الفصول'));
+ else if(S.etat==='vide'||!tri.length)corps=etatBloc(I.classe,L('Aucune classe ouverte','لا يوجد فصل مفتوح'),'','');
+ else corps=`<div class="proj-g">${tri.map(c=>{const d=direct(c.id);const e=ens(c.ens);const n=c.el.length;return `<article class="pc ${d?'direct':''}"><div class="pc-t"><span style="min-width:0"><b>${esc(AR()&&c.ar?c.ar:c.nom)}</b><small>${pub(c)}${c.langue?' · '+lgN(c.langue):''}</small></span>${d?`<span class="pil p-ok direct">${L('En direct','مباشر')}</span>`:c.phase==='active'?'':phase(c)}</div>
+  <p class="pc-h"><small>${d?L('En direct depuis','مباشر منذ'):L('Prochaine séance','الحصة القادمة')}</small>${d?'15:00 · '+mecque('17:00'):esc(prochaineSeance(c))}</p>
+  <div class="pc-l"><span>${e?esc(e.nom):L('Sans enseignant','بلا معلم')}</span><span><bdi dir="ltr" class="num" style="font-weight:700">${n} / ${c.cap}</bdi> ${L('élèves','طلاب')}</span></div>
+  ${signaux(c).length?`<div class="sig">${pils(signaux(c))}</div>`:''}</article>`}).join('')}</div>`;
+ return `<div class="proj"><header class="proj-t"><span class="logo">R</span><div><b>${L('Classes','الفصول')}</b><small>Rewayah Academy</small></div><span class="esp"></span>
+ <div class="proj-heure"><b>15:20</b><span>${L('Dimanche 29 novembre','الأحد 29 نوفمبر')}<br>${L('heure de Paris · ','بتوقيت باريس · ')}${mecque('17:20')}</span></div>
+ <button class="proj-quit" data-projquit aria-label="${L('Quitter la projection','الخروج من العرض')}">${I.x}<span>${L('Quitter · Échap','خروج · Esc')}</span></button></header>
+ ${bandeau()}${corps}<p class="proj-pied">${L(tri.length+' classes ouvertes · séances en direct en premier · mis à jour à 15:20',tri.length+' فصول مفتوحة · الحصص المباشرة أولًا · آخر تحديث 15:20')}</p></div>`}
 
 /* ---------- 2. Dossier d'une classe ---------- */
 function ecranDossier(dev){const tel=dev==='tel';let c=cl(S.dossier)||D.cl[0];if(S.etat==='vide')c=D.cl.find(x=>x.el.length===0)||c;
@@ -811,85 +980,180 @@ function propH(p){const e=ens(p.ens);const bloq=p.etat!=='prete';
   <div class="bloc"><p class="titre-s">Pourquoi</p><ul>${p.pourquoi.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="titre-s" style="margin-top:6px">${bloq?'Ce qui bloque':'Écarts'}</p><ul>${p.ecarts.map(t=>`<li class="${bloq?'':''}">${esc(t)}</li>`).join('')}</ul></div>
   <div class="bloc act">${e?`<p class="titre-s">Enseignant conseillé</p><span class="qui"><span class="av">${e.ini}</span><span><b>${esc(e.nom)}</b><small>${e.langues.map(x=>LG[x][2]).join(', ')} · 1 classe sur 6</small></span></span><small class="muted">${esc(p.revenu)}</small>${HL()?'<p class="note">Créer la classe sera possible quand la connexion sera revenue.</p>':`<button class="btn" data-geste="creer" data-prop="${p.id}">Créer la classe</button>`}`:`<p class="titre-s">Enseignant</p><p class="muted">Aucun enseignant recruté ne convient.</p><button class="btn lien rtl-flip" data-go="entretiens">Voir les entretiens à faire en premier${I.chev}</button>`}</div></article>`}
 
-/* ---------- 6. Vitrine (famille) ---------- */
-const VFAM={
- garcon:{prenom:'Bocar',ar:'بوكار',age:11,seg:['garçons de 10 à 13 ans','أولاد من 10 إلى 13 سنة'],l1:'peul',l2:'francais',lieu:['Conakry','كوناكري'],photo:false,
-  cartes:[
-   {id:'g1',etat:'place',jours:['mer','sam'],h:'17:00',hm:'20:00',ete:null,langue:'peul',conseil:true,raisons:[['À une heure du soir chez vous','في المساء بتوقيتكم'],['Une classe déjà ouverte, avec son enseignant','فصل مفتوح بالفعل مع معلّمه']],autres:['francais']},
-   {id:'g2',etat:'formation',jours:['mar','jeu','sam'],h:'17:00',hm:'20:00',ete:null,langue:'peul',elan:{n:4,r:2},l2:{langue:'francais',etat:'bientot'},autres:['francais']},
-   {id:'g3',etat:'formation',jours:['lun','mer','ven'],h:'16:00',hm:'19:00',ete:null,langue:'peul',elan:{n:2,r:1},autres:[]},
-   {id:'g4',etat:'formation',jours:['mer','sam','dim'],h:'15:00',hm:'18:00',ete:null,langue:'francais',seconde:true,elan:{n:6,r:1},autres:['anglais']}]},
- fille:{prenom:'Rokia',ar:'روكيا',age:11,seg:['filles de 10 à 13 ans','بنات من 10 إلى 13 سنة'],l1:'francais',l2:'peul',lieu:['Lyon','ليون'],photo:true,f:true,
-  cartes:[
-   {id:'f1',etat:'recrutement',jours:['lun','mer','ven'],h:'18:00',hm:'20:00',ete:'19:00',langue:'francais',elan:{n:3,r:0},autres:['anglais']},
-   {id:'f2',etat:'recrutement',jours:['mer','sam','dim'],h:'16:00',hm:'18:00',ete:'17:00',langue:'francais',elan:{n:2,r:0},autres:[]}]},
- femme:{prenom:'Fanta',ar:'فانتا',age:34,seg:['femmes','نساء'],l1:'peul',l2:null,lieu:['Bruxelles','بروكسل'],photo:true,f:true,cartes:[]}
+/* ---------- 6. Vitrine (famille), v2 du 29/11 ---------- */
+/* Décision du directeur du 29/11 : la carte compte ensemble les enseignants recrutés et ceux qui n'attendent que
+   l'entretien, sous le seul mot « enseignants ». Trois états de carte : place, bientôt, en formation. */
+const VENF={
+ bocar:{id:'bocar',prenom:'Bocar',ar:'بوكار',age:11,f:false,seg:['garçons de 10 à 13 ans','أولاد من 10 إلى 13 سنة'],trancheTxt:['Les classes de garçons de 10 à 13 ans','فصول الأولاد من 10 إلى 13 سنة'],l1:'peul',l2:'francais',lieu:['Conakry','كوناكري'],ete:false},
+ penda:{id:'penda',prenom:'Penda',ar:'بيندا',age:8,f:true,seg:['filles de 6 à 9 ans','بنات من 6 إلى 9 سنوات'],trancheTxt:['Les classes de filles de 6 à 9 ans','فصول البنات من 6 إلى 9 سنوات'],l1:'peul',l2:'francais',lieu:['Conakry','كوناكري'],ete:false},
+ rokia:{id:'rokia',prenom:'Rokia',ar:'روكيا',age:11,f:true,seg:['filles de 10 à 13 ans','بنات من 10 إلى 13 سنة'],trancheTxt:['Les classes de filles de 10 à 13 ans','فصول البنات من 10 إلى 13 سنة'],l1:'francais',l2:'peul',lieu:['Lyon','ليون'],ete:true},
+ fanta:{id:'fanta',prenom:'Fanta',ar:'فانتا',age:34,f:true,adulte:true,seg:['femmes','نساء'],trancheTxt:['Les classes de femmes','فصول النساء'],l1:'peul',l2:null,lieu:['Bruxelles','بروكسل'],ete:true}
 };
-const VET={place:['Une place vous attend','مكان ينتظركم','p-ok'],bientot:['Ouvre bientôt','يُفتح قريبًا','p-acc'],formation:['En formation','قيد التكوين','p-neu'],recrutement:['Ouvre après le recrutement d\'une enseignante','يُفتح بعد اعتماد معلّمة','p-warn'],recrutementH:['Ouvre après le recrutement d\'un enseignant','يُفتح بعد اعتماد معلّم','p-warn']};
-function elanTxt(e,f){if(!e)return '';const ens=f?L('enseignantes','معلّمات'):L('enseignants','معلّمين');
- if(e.r===0)return e.n>=3?L(`${e.n} ${f?'enseignantes':'enseignants'} en fin de recrutement pour ce créneau`,`${e.n} ${f?'معلّمات':'معلّمين'} في آخر مراحل الاعتماد لهذا الموعد`):L(`Des ${f?'enseignantes':'enseignants'} en fin de recrutement pour ce créneau`,`${f?'معلّمات':'معلّمون'} في آخر مراحل الاعتماد لهذا الموعد`);
- if(e.n>20)return L(`Plus de 20 ${f?'enseignantes peuvent':'enseignants peuvent'} enseigner à ce créneau`,`أكثر من 20 ${ens} يمكنهم التدريس في هذا الموعد`);
- if(e.n>=3)return L(`${e.n} ${f?'enseignantes peuvent':'enseignants peuvent'} enseigner à ce créneau`,`${e.n} ${ens} يمكنهم التدريس في هذا الموعد`);
- return L(`Des ${f?'enseignantes peuvent':'enseignants peuvent'} enseigner à ce créneau`,`يوجد ${f?'معلّمات يمكنهن':'معلّمون يمكنهم'} التدريس في هذا الموعد`)}
-function carteV(k,fam){const ouv=S.vouv===k.id;const rang=S.vchoix.indexOf(k.id);const f=!!fam.f;const et=k.etat==='recrutement'&&!f?'recrutementH':k.etat;const v=VET[et];
- const heureL=k.ete?L('chez vous · '+k.ete+' en été','بتوقيتكم · '+k.ete+' في الصيف'):L('chez vous · même heure toute l\'année','بتوقيتكم · الساعة نفسها طوال السنة');
- const badge=rang===0?`<span class="choisi">${L('1er choix','الاختيار الأول')}</span>`:rang>0?`<span class="choisi">${L('Rechange '+rang,'البديل '+rang)}</span>`:'';
- const det=ouv?detailV(k,fam):'';
- let pied='';if(!HL()&&!S.venv){if(rang>=0)pied=`<button class="btn" data-vretirer="${k.id}">${L('Retirer ce choix','إلغاء هذا الاختيار')}</button>`;else if(S.vchoix.length===0)pied=`<button class="btn" data-vchoisir="${k.id}">${L('Choisir ce créneau','اختيار هذا الموعد')}</button>`;else if(S.vchoix.length<3)pied=`<button class="btn" data-vchoisir="${k.id}">${L('Choisir en rechange','اختيار كبديل')}</button>`}
- return `<article class="vc ${ouv?'ouv':''} ${rang>=0?'ch':''}"><button class="vc-tete" data-vouvrir="${k.id}" aria-expanded="${ouv}">
-  <span class="vc-badges">${badge}${k.seconde?`<span class="pil p-acc">${L('Dans votre seconde langue','بلغتكم الثانية')}</span>`:''}${k.conseil?`<span class="pil p-ok sans-point" style="background:transparent;padding-inline:0">${I.etoile.replace('<svg','<svg style="width:14px;height:14px"')}${L('Nous vous conseillons','ننصحكم به')}</span>`:''}</span>
-  <span class="vc-l1"><span class="vc-h">${k.h}</span><span class="vc-j">${jours(k.jours)}</span></span>
-  <span class="faint" style="font-size:12.5px;margin-top:-6px">${heureL}</span>
-  <span><span class="pil ${v[2]}" style="white-space:normal">${L(v[0],v[1])}</span></span>
-  <span class="vc-ligne">${I.langue}${L('En '+LG[k.langue][2],'ب'+LG[k.langue][1])}</span>
-  ${k.elan&&k.etat!=='place'?`<span class="vc-ligne">${I.pers}${elanTxt(k.elan,f)}</span>`:''}
-  ${k.l2?`<span class="vc-l2">${L('Plus rapide en '+LG[k.l2.langue][2]+' : '+VET[k.l2.etat][0].toLowerCase(),'أسرع ب'+LG[k.l2.langue][1]+': '+VET[k.l2.etat][1])}</span>`:''}
-  <span class="vc-plus">${ouv?L('Moins de détails','تفاصيل أقل')+I.haut:L('Tous les détails','كل التفاصيل')+I.bas}</span></button>${det}${pied?`<div class="vc-pied">${pied}</div>`:''}</article>`}
-function detailV(k,fam){const f=!!fam.f;const p=AR()?fam.ar:fam.prenom;
+const VK={
+ bocar:[
+  {id:'b1',etat:'place',jours:['mer','sam'],h:'17:00',hm:'20:00',langue:'peul',conseil:true,langs:['peul','francais'],classe:'Al-Fajr',raisons:[['Une classe déjà ouverte, avec son enseignant','فصل مفتوح بالفعل مع معلّمه'],['Le soir chez vous, dans sa langue','في المساء بتوقيتكم، وبلغته']]},
+  {id:'b2',etat:'formation',jours:['mar','jeu','sam'],h:'17:00',hm:'20:00',langue:'peul',ens:12,langs:['peul','francais','anglais'],l2:{langue:'francais',etat:'bientot'}},
+  {id:'b3',etat:'bientot',jours:['lun','mer','ven'],h:'15:00',hm:'18:00',langue:'peul',ens:6,langs:['peul','francais']},
+  {id:'b4',etat:'formation',jours:['mer','sam','dim'],h:'10:00',hm:'13:00',langue:'francais',seconde:true,ens:9,langs:['francais','anglais','peul']}],
+ penda:[
+  {id:'p1',etat:'formation',jours:['mar','jeu','sam'],h:'17:00',hm:'20:00',langue:'francais',seconde:true,ens:3,langs:['francais','anglais']},
+  {id:'p2',etat:'formation',jours:['mer','sam','dim'],h:'10:00',hm:'13:00',langue:'francais',seconde:true,ens:4,langs:['francais']}],
+ rokia:[
+  {id:'r1',etat:'formation',jours:['lun','mer','ven'],h:'18:00',ete:'19:00',hm:'20:00',langue:'francais',ens:3,langs:['francais','anglais'],conseil:true,raisons:[['Le soir chez vous, après l\'école','في المساء بتوقيتكم، بعد المدرسة'],['Dans sa langue','بلغتها']]},
+  {id:'r2',etat:'formation',jours:['mer','sam','dim'],h:'10:00',ete:'11:00',hm:'12:00',langue:'francais',ens:4,langs:['francais']},
+  {id:'r3',etat:'formation',jours:['mar','jeu','sam'],h:'20:30',ete:'21:30',hm:'22:30',langue:'francais',ens:2,langs:['francais','anglais']}],
+ voisins:[
+  {id:'v1',etat:'bientot',jours:['mar','jeu','sam'],h:'16:00',hm:'19:00',langue:'peul',ens:7,langs:['peul','francais'],voisin:true}],
+ fanta:[]
+};
+const VET={place:['Une place vous attend','مكان ينتظركم','p-ok'],bientot:['Ouvre bientôt','يُفتح قريبًا','p-acc'],formation:['En formation','قيد التكوين','p-neu']};
+const MOM={matin:['Matin','الصباح'],am:['Après-midi','بعد الظهر'],soir:['Soir','المساء'],nuit:['Nuit','الليل']};
+const momentDe=h=>{const x=parseInt(h,10);return x<5?'nuit':x<12?'matin':x<17?'am':x<20?'soir':'nuit'};
+const ICM={matin:sv('<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 4v4M9.5 6.5L12 4l2.5 2.5M4.5 12.5l1.5 1M19.5 12.5l-1.5 1"/>'),
+ am:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'),
+ soir:sv('<path d="M3 17h18M5 21h14"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 3v5M9.5 5.5L12 8l2.5-2.5"/>'),
+ nuit:sv('<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" stroke-width="1.4"/>')};
+const IFL=sv('<path d="M5 12h14M13 6l6 6-6 6"/>',2.2);
+function vInit(){return {phase:'resultats',choix:[],env:false,place:false,sortie:false,disparu:null,jours:0,ouv:null,autres:false,photo:true,heures:false,heuresEnv:false,cascade:false,fondu:false,vjours:{}}}
+function vPreset(cas){const b=vInit(),p=vInit(),r=vInit(),f=vInit();S.venf='bocar';S.vdeux=false;
+ ({accueil:()=>{b.phase='accueil'},recherche:()=>{b.phase='recherche'},resultats:()=>{b.cascade=true},choix:()=>{b.choix=['b2','b3']},
+  envoyes:()=>{b.choix=['b2','b3','b4'];b.env=true},place:()=>{b.place=true},sorti:()=>{b.sortie=true;b.anciens=['b2','b4']},
+  disparu:()=>{b.choix=['b2','b3','b4'];b.env=true;b.disparu='b2'},j7:()=>{b.choix=['b2','b3','b4'];b.env=true;b.jours=7},
+  j14:()=>{b.choix=['b2','b3','b4'];b.env=true;b.jours=14},aucune:()=>{S.venf='fanta'},photo:()=>{b.photo=false},
+  deux:()=>{S.vdeux=true;S.venf='penda';b.choix=['b2'];b.env=true},fille:()=>{S.venf='rokia';r.cascade=true}}[cas]||(()=>{}))();
+ S.vs={bocar:b,penda:p,rokia:r,fanta:f}}
+const prenomV=e=>AR()?e.ar:e.prenom;
+const nbEnsTxt=(n,f)=>{if(AR()){if(n===1)return f?'معلّمة واحدة لهذا الموعد':'معلّم واحد لهذا الموعد';if(n===2)return f?'معلّمتان لهذا الموعد':'معلّمان لهذا الموعد';if(n<=10)return n+' '+(f?'معلّمات':'معلّمين')+' لهذا الموعد';return n+' '+(f?'معلّمةً':'معلّمًا')+' لهذا الموعد'}
+ return n+' '+(f?(n>1?'enseignantes':'enseignante'):(n>1?'enseignants':'enseignant'))+' pour ce créneau'};
+const nbLgTxt=n=>AR()?(n===2?'لغتان ممكنتان':n+' لغات ممكنة'):n+' langues possibles';
+const lgListe=a=>AR()?a.map(x=>LG[x][1]).join(' و'):(a.length===1?LG[a[0]][2]:a.slice(0,-1).map(x=>LG[x][2]).join(', ')+' et '+LG[a[a.length-1]][2]);
+function carteV(k,e,o){o=o||{};const V=S.vs[e.id];const ouv=V.ouv===k.id&&!o.petit;const ordreV=V.disparu?V.choix.filter(x=>x!==V.disparu):V.choix;const rang=ordreV.indexOf(k.id);const m=momentDe(k.h);const v=VET[k.etat];const f=e.f;
+ const choisiBadge=o.disparu?`<span class="vk-badge off">${L('Plus proposé','لم يعد مقترحًا')}</span>`:rang===0?`<span class="vk-badge on">${L('1er choix','الاختيار الأول')}</span>`:rang>0?`<span class="vk-badge on">${L('Rechange '+rang,'البديل '+rang)}</span>`:o.ancien?`<span class="vk-badge">${L('Votre ancien choix','اختياركم السابق')}</span>`:'';
+ const heureL=k.ete?L('chez vous · '+k.ete+' en été','بتوقيتكم · '+k.ete+' في الصيف'):L('chez vous · toute l\'année','بتوقيتكم · طوال السنة');
+ const ligneEns=k.etat==='place'?`<span class="vk-info">${I.pers}${L('Une classe ouverte, avec son enseignant','فصل مفتوح مع معلّمه')}</span>`:k.ens?`<span class="vk-info">${I.pers}${nbEnsTxt(k.ens,f)}</span>`:'';
+ const ligneLg=k.langs&&k.langs.length>1?`<span class="vk-info">${I.msg}${nbLgTxt(k.langs.length)}</span>`:'';
+ const freres=o.freres?`<span class="vk-l2">${I.equipe.replace('<svg','<svg style="width:15px;height:15px"')}${L('Même heure que '+o.freres+' : chacun dans sa classe','الساعة نفسها التي لـ'+o.freres+': كلٌّ في فصله')}</span>`:'';
+ let bouton='';
+ if(!HL()&&V.env&&o.voisin&&rang<0)bouton=`<button class="btn marque" data-vprendre="${k.id}">${L('Prendre en premier choix','اعتماده اختيارًا أول')}<span class="fl rtl-flip">${IFL}</span></button>`;
+ if(!HL()&&!V.env&&!o.petit&&!o.disparu){if(rang>=0)bouton=`<button class="btn lien" data-vretirer="${k.id}">${L('Retirer ce choix','إلغاء هذا الاختيار')}</button>`;
+  else if(V.choix.length===0)bouton=`<button class="btn sombre" data-vchoisir="${k.id}">${L('Choisir','اختيار')}<span class="fl rtl-flip">${IFL}</span></button>`;
+  else if(V.choix.length<3)bouton=`<button class="btn marque" data-vchoisir="${k.id}">${L('Choisir en rechange','اختيار كبديل')}<span class="fl rtl-flip">${IFL}</span></button>`}
+ const cls=['vk','m-'+m];if(ouv)cls.push('ouv');if(rang>=0&&!o.disparu)cls.push('ch');if(k.conseil&&!V.env)cls.push('conseil');if(o.petit)cls.push('petit');if(o.grand)cls.push('grand');if(o.disparu)cls.push('disparu');if(V.cascade&&!o.petit)cls.push('monte');if(V.fondu)cls.push('fondu');
+ return `<article class="${cls.join(' ')}" style="--i:${o.i||0}" aria-label="${esc(jours(k.jours)+' '+k.h)}">
+ <div class="vk-pan"><div class="vk-top"><span class="vk-mom" title="${L(MOM[m][0],MOM[m][1])}" aria-label="${L(MOM[m][0],MOM[m][1])}">${ICM[m]}</span>${choisiBadge}</div>
+  <button class="vk-tete" data-vouvrir="${k.id}" aria-expanded="${ouv}" ${o.petit||o.disparu?'tabindex="-1"':''}>
+   <span class="vk-h num">${k.h}</span><span class="vk-chez">${heureL}</span>
+   <span class="vk-jours">${k.jours.map(j=>`<span class="vk-jour">${AR()?JO[j][1]:JO[j][0].charAt(0).toUpperCase()+JO[j][0].slice(1)}</span>`).join('')}</span>
+   <span class="vk-etat"><span class="pil ${o.disparu?'p-neu':v[2]}">${o.disparu?L('Ce créneau n\'est plus proposé','لم يعد هذا الموعد مقترحًا'):L(v[0],v[1])}</span>${k.seconde?`<span class="pil p-acc sans-point">${L('Dans votre seconde langue','بلغتكم الثانية')}</span>`:''}${k.conseil&&!V.env?`<span class="pil p-ok sans-point vk-conseil">${I.etoile.replace('<svg','<svg style="width:14px;height:14px"')}${L('Nous vous conseillons','ننصحكم به')}</span>`:''}</span>
+  </button></div>
+ <div class="vk-bas"><span class="vk-info">${I.langue}${L('En '+LG[k.langue][2],'ب'+LG[k.langue][1])}</span>${ligneEns}${o.petit?'':ligneLg}
+  ${k.l2&&!o.petit?`<span class="vk-l2">${L('Plus rapide en '+LG[k.l2.langue][2]+' : '+VET[k.l2.etat][0].toLowerCase(),'أسرع ب'+LG[k.l2.langue][1]+': '+VET[k.l2.etat][1])}</span>`:''}${freres}
+  ${ouv?detailV(k,e):''}
+  ${o.petit||o.disparu?'':`<div class="vk-pied"><button class="vk-plus" data-vouvrir="${k.id}" aria-expanded="${ouv}">${ouv?L('Moins de détails','تفاصيل أقل')+I.haut:L('Tous les détails','كل التفاصيل')+I.bas}</button>${bouton}</div>`}
+ </div></article>`}
+function detailV(k,e){const f=e.f;const p=prenomV(e);
  const quand=k.ete?L(`${joursLongs(k.jours)}, ${k.h} chez vous en hiver, ${k.ete} en été ; toujours ${k.hm} à La Mecque.`,`${joursLongs(k.jours)}، الساعة ${k.h} بتوقيتكم في الشتاء و${k.ete} في الصيف؛ دائمًا ${k.hm} بتوقيت مكة المكرمة.`):L(`${joursLongs(k.jours)}, ${k.h} chez vous toute l'année ; ${k.hm} à La Mecque.`,`${joursLongs(k.jours)}، الساعة ${k.h} بتوقيتكم طوال السنة؛ ${k.hm} بتوقيت مكة المكرمة.`);
- const classe=L(`${fam.seg[0].charAt(0).toUpperCase()+fam.seg[0].slice(1)}, en ${LG[k.langue][2]}. Séance de ${fam.age>=18?90:60} minutes, toujours avec le même ${f?'enseignante':'enseignant'}.`.replace('le même enseignante','la même enseignante'),`${fam.seg[1]}، ب${LG[k.langue][1]}. حصة مدتها ${fam.age>=18?90:60} دقيقة، دائمًا مع ${f?'المعلّمة نفسها':'المعلّم نفسه'}.`);
+ const classe=L(`${e.seg[0].charAt(0).toUpperCase()+e.seg[0].slice(1)}, en ${LG[k.langue][2]}. Séance de ${e.adulte?90:60} minutes, toujours avec ${f?'la même enseignante':'le même enseignant'}.`,`${e.seg[1]}، ب${LG[k.langue][1]}. حصة مدتها ${e.adulte?90:60} دقيقة، دائمًا مع ${f?'المعلّمة نفسها':'المعلّم نفسه'}.`);
+ const delai7=L('Au bout de 7 jours sans ouverture, nous vous montrons les créneaux voisins qui ouvrent plus vite. Au bout de 14 jours, la direction vous répond elle-même.','بعد 7 أيام دون افتتاح نعرض عليكم مواعيد قريبة تُفتح أسرع. وبعد 14 يومًا تجيبكم الإدارة بنفسها.');
  const T={
-  place:{sur:[L('La classe existe et a son enseignant : un sayyid qui enseigne déjà à l\'académie.','الفصل موجود وله معلّمه: معلّم يدرّس بالفعل في الأكاديمية.')],pas:[L('Votre choix ne réserve pas la place : la direction confirme le placement.','اختياركم لا يحجز المكان: الإدارة تؤكد التوزيع.'),L('La date du premier cours vous est donnée au placement.','يُبلَّغ موعد أول درس عند التوزيع.')],delai:L('La direction voit votre choix aujourd\'hui.','ترى الإدارة اختياركم اليوم.')},
-  bientot:{sur:[L('Assez de familles ont choisi ce créneau pour former une classe, et un enseignant de l\'académie peut la prendre.','اختارت عائلات كافية هذا الموعد لتكوين فصل، ويمكن لمعلّم من الأكاديمية أن يتولاه.')],pas:[L('La date d\'ouverture : la direction doit encore créer la classe.','موعد الافتتاح: على الإدارة أن تنشئ الفصل.')],delai:L('Au bout de 7 jours sans ouverture, nous vous montrons les créneaux voisins qui s\'ouvrent plus vite. Au bout de 14 jours, la direction vous répond elle-même.','بعد 7 أيام دون افتتاح نعرض عليكم مواعيد قريبة تُفتح أسرع. وبعد 14 يومًا تجيبكم الإدارة بنفسها.')},
-  formation:{sur:[L('Un enseignant de l\'académie peut enseigner à ce créneau.','يمكن لمعلّم من الأكاديمية التدريس في هذا الموعد.')],pas:[L('Il faut encore d\'autres familles pour former la classe ; la date n\'est pas connue.','يلزم عائلات أخرى لتكوين الفصل؛ الموعد غير معروف.')],delai:L('Au bout de 7 jours sans ouverture, nous vous montrons les créneaux voisins qui s\'ouvrent plus vite. Au bout de 14 jours, la direction vous répond elle-même.','بعد 7 أيام دون افتتاح نعرض عليكم مواعيد قريبة تُفتح أسرع. وبعد 14 يومًا تجيبكم الإدارة بنفسها.')},
-  recrutement:{sur:[f?L('Pour une classe de filles, seule une enseignante enseigne.','في فصل البنات لا تدرّس إلا معلّمة.'):L('Un enseignant de l\'académie enseignera.','سيدرّس معلّم من الأكاديمية.'),L(`${k.elan&&k.elan.n>=3?k.elan.n:'Des'} ${f?'enseignantes ont':'enseignants ont'} déclaré pouvoir enseigner à ce créneau ; ${f?'elles finissent':'ils finissent'} leur recrutement.`,f?'صرّحت معلّمات بقدرتهن على التدريس في هذا الموعد؛ وهنّ في آخر مراحل الاعتماد.':'صرّح معلّمون بقدرتهم على التدريس في هذا الموعد؛ وهم في آخر مراحل الاعتماد.')],pas:[L(`Aucune n'enseigne encore à l'académie. La date d'ouverture n'est pas connue.`,'لا تدرّس أيّ منهن في الأكاديمية بعد. موعد الافتتاح غير معروف.')],delai:L('Aucun délai n\'est promis. La direction est prévenue aujourd\'hui qu\'une famille attend une enseignante.','لا نعد بأي مدة. تُبلَّغ الإدارة اليوم أن عائلة تنتظر معلّمة.')}}[k.etat];
- const part=k.elan&&k.elan.r>0&&k.etat!=='place'?L(`Dont ${k.elan.r} ${k.elan.r>1?'enseignent':'enseigne'} déjà à l'académie ; les autres finissent leur recrutement.`,`منهم ${k.elan.r} يدرّسون بالفعل في الأكاديمية؛ والباقون في آخر مراحل الاعتماد.`):'';
- const autres=k.autres&&k.autres.length?L('Ce créneau existe aussi en '+k.autres.map(x=>LG[x][2]).join(' et ')+'.','هذا الموعد موجود أيضًا ب'+k.autres.map(x=>LG[x][1]).join(' و')+'.'):'';
- const l2=k.l2?L(`En ${LG[k.l2.langue][2]}, ce créneau ${VET[k.l2.etat][0].toLowerCase()}. Choisir le ${LG[k.l2.langue][2]} ne change pas votre langue préférée : nous gardons le ${LG[fam.l1][2]} en tête.`,`ب${LG[k.l2.langue][1]} هذا الموعد ${VET[k.l2.etat][1]}. اختيار ${LG[k.l2.langue][1]} لا يغيّر لغتكم المفضلة: نُبقي ${LG[fam.l1][1]} في المقدمة.`):k.seconde?L(`C'est votre seconde langue. Votre langue préférée reste le ${LG[fam.l1][2]} : si une classe en ${LG[fam.l1][2]} devient possible, la direction vous la propose.`,`هذه لغتكم الثانية. تبقى ${LG[fam.l1][1]} لغتكم المفضلة: إن أصبح فصل بها ممكنًا تقترحه الإدارة عليكم.`):'';
+  place:{sur:[L(`La classe existe, avec son ${f?'enseignante':'enseignant'} attitré${f?'e':''}.`,'الفصل موجود، مع '+(f?'معلّمته':'معلّمه')+'.')],pas:[L('Votre choix ne réserve pas la place : la direction confirme le placement.','اختياركم لا يحجز المكان: الإدارة تؤكد التوزيع.'),L('La date du premier cours vous est donnée au placement.','يُبلَّغ موعد أول درس عند التوزيع.')],delai:L('La direction voit votre choix aujourd\'hui.','ترى الإدارة اختياركم اليوم.')},
+  bientot:{sur:[L('Assez de familles ont choisi ce créneau pour former une classe.','اختارت عائلات كافية هذا الموعد لتكوين فصل.'),nbEnsTxt(k.ens||0,f)+L('.','.')],pas:[L('La date d\'ouverture : la direction doit encore créer la classe.','موعد الافتتاح: على الإدارة أن تنشئ الفصل.')],delai:delai7},
+  formation:{sur:[nbEnsTxt(k.ens||0,f)+L('.','.')],pas:[L('Il faut encore d\'autres familles pour former la classe ; la date n\'est pas connue.','يلزم عائلات أخرى لتكوين الفصل؛ الموعد غير معروف.')],delai:delai7}}[k.etat];
+ const langues=k.langs?L('Ce créneau existe en '+lgListe(k.langs)+'.','هذا الموعد موجود ب'+lgListe(k.langs)+'.'):'';
+ const l2=k.l2?L(`En ${LG[k.l2.langue][2]}, ce créneau ${VET[k.l2.etat][0].toLowerCase()}. Choisir le ${LG[k.l2.langue][2]} ne change pas votre langue préférée : nous gardons le ${LG[e.l1][2]} en tête.`,`ب${LG[k.l2.langue][1]} هذا الموعد ${VET[k.l2.etat][1]}. اختيار ${LG[k.l2.langue][1]} لا يغيّر لغتكم المفضلة: نُبقي ${LG[e.l1][1]} في المقدمة.`):k.seconde?L(`C'est votre seconde langue. Votre langue préférée reste le ${LG[e.l1][2]} : si une classe en ${LG[e.l1][2]} devient possible, la direction vous la propose.`,`هذه لغتكم الثانية. تبقى ${LG[e.l1][1]} لغتكم المفضلة: إن أصبح فصل بها ممكنًا تقترحه الإدارة عليكم.`):'';
  const ensuite=L(`Après votre choix, ajoutez deux créneaux de rechange si vous le voulez. Vous pouvez changer tant que ${p} n'est pas placé${f?'e':''}.`,`بعد اختياركم أضيفوا موعدين بديلين إن شئتم. يمكنكم التغيير ما دام ${p} لم ${f?'تُوزَّع':'يُوزَّع'} على فصل.`);
- return `<div class="vc-det"><div class="bloc"><p class="titre-s">${L('Les jours et l\'heure','الأيام والساعة')}</p><p>${esc(quand)}</p></div>
-  <div class="bloc"><p class="titre-s">${L('La classe','الفصل')}</p><p>${esc(classe)}</p></div>
-  <div class="bloc"><p class="titre-s" style="color:var(--ok)">${L('Ce qui est sûr','المؤكد')}</p><ul>${T.sur.map(t=>`<li>${esc(t)}</li>`).join('')}${part?`<li>${esc(part)}</li>`:''}</ul></div>
-  <div class="bloc"><p class="titre-s" style="color:var(--warn)">${L('Ce qui ne l\'est pas encore','غير المؤكد بعد')}</p><ul>${T.pas.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
-  <div class="bloc"><p class="titre-s">${L('Le délai','المدة')}</p><p>${esc(T.delai)}</p></div>
-  <div class="bloc"><p class="titre-s">${L('Ensuite','بعد ذلك')}</p><p>${esc(ensuite)}</p></div>
-  ${k.conseil?`<div class="bloc"><p class="titre-s">${L('Pourquoi nous vous le conseillons','لماذا ننصحكم به')}</p><ul>${k.raisons.map(r=>`<li>${esc(L(r[0],r[1]))}</li>`).join('')}</ul></div>`:''}
-  ${l2||autres?`<div class="bloc"><p class="titre-s">${L('Les langues','اللغات')}</p>${l2?`<p>${esc(l2)}</p>`:''}${autres?`<p class="muted">${esc(autres)}</p>`:''}</div>`:''}</div>`}
-function formHeures(fam){const f=!!fam.f;if(S.vheuresEnv)return `<div class="carte" role="status"><h3>${L('Merci, vos heures sont envoyées','شكرًا، أُرسلت أوقاتكم')}</h3><p class="muted">${L('Elles sont rangées avec votre demande. Nous vous prévenons dès qu\'une classe est possible à ces heures.','حُفظت مع طلبكم. نخبركم فور أن يصبح فصل ممكنًا في هذه الأوقات.')}</p></div>`;
- return `<div class="carte"><h3>${f?L('Nous cherchons une enseignante pour cette classe. Dites-nous vos heures.','نبحث عن معلّمة لهذا الفصل. أخبرونا بالأوقات التي تناسبكم.'):L('Dites-nous vos heures','أخبرونا بالأوقات التي تناسبكم')}</h3>
- <p class="muted">${fam.cartes.length?L('Aucun créneau ne vous convient : donnez vos heures, elles nous aident à choisir les prochains créneaux.','لا يناسبكم أي موعد: أعطونا أوقاتكم، فهي تساعدنا على اختيار المواعيد القادمة.'):L(`Aucune enseignante qui parle ${LG[fam.l1][2]} n'a encore fini son recrutement pour les femmes. Vos heures nous aident à choisir les prochains entretiens ; nous vous prévenons dès qu'une classe est possible.`,`لم تُكمل بعدُ أيّ معلّمة تتحدث ${LG[fam.l1][1]} اعتمادها لفصول النساء. تساعدنا أوقاتكم على اختيار المقابلات القادمة؛ ونخبركم فور أن يصبح فصل ممكنًا.`)}</p>
- <div class="champ"><span class="lab">${L('Les jours','الأيام')}</span><div class="jours-p">${Object.keys(JO).map(j=>`<button class="puce" data-vjour="${j}" aria-pressed="${!!(S.vjours||{})[j]}">${L(JO[j][0].charAt(0).toUpperCase()+JO[j][0].slice(1),JO[j][1])}</button>`).join('')}</div></div>
- <div class="champ"><label for="vh">${L('À partir de quelle heure, chez vous ('+fam.lieu[0]+')','ابتداءً من أي ساعة، بتوقيتكم ('+fam.lieu[1]+')')}</label><select id="vh">${['17:00','18:00','19:00','20:00','21:00'].map(h=>`<option>${h}</option>`).join('')}</select></div>
+ return `<div class="vk-det"><div class="bloc"><p class="titre-s">${L('Les jours et l\'heure','الأيام والساعة')}</p><p>${esc(quand)}</p></div>
+ <div class="bloc"><p class="titre-s">${L('La classe','الفصل')}</p><p>${esc(classe)}</p></div>
+ <div class="bloc"><p class="titre-s" style="color:var(--ok)">${L('Ce qui est sûr','المؤكد')}</p><ul>${T.sur.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+ <div class="bloc"><p class="titre-s" style="color:var(--warn)">${L('Ce qui ne l\'est pas encore','غير المؤكد بعد')}</p><ul>${T.pas.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+ <div class="bloc"><p class="titre-s">${L('Le délai','المدة')}</p><p>${esc(T.delai)}</p></div>
+ <div class="bloc"><p class="titre-s">${L('Les langues','اللغات')}</p><p>${esc(langues)}</p>${l2?`<p class="muted">${esc(l2)}</p>`:''}</div>
+ ${k.conseil?`<div class="bloc"><p class="titre-s">${L('Pourquoi nous vous le conseillons','لماذا ننصحكم به')}</p><ul>${k.raisons.map(r=>`<li>${esc(L(r[0],r[1]))}</li>`).join('')}</ul></div>`:''}
+ <div class="bloc"><p class="titre-s">${L('Ensuite','بعد ذلك')}</p><p>${esc(ensuite)}</p></div></div>`}
+function formHeures(e){const V=S.vs[e.id];if(V.heuresEnv)return `<div class="carte" role="status"><h3>${L('Merci, vos heures sont envoyées','شكرًا، أُرسلت أوقاتكم')}</h3><p class="muted">${L('Elles sont rangées avec votre demande. Nous vous prévenons dès qu\'une classe est possible à ces heures.','حُفظت مع طلبكم. نخبركم فور أن يصبح فصل ممكنًا في هذه الأوقات.')}</p></div>`;
+ const sans=!(VK[e.id]||[]).length;
+ return `<div class="carte vheures"><h3>${sans?L(`Nous cherchons ${e.f?'une enseignante':'un enseignant'} pour cette classe. Dites-nous vos heures.`,`نبحث عن ${e.f?'معلّمة':'معلّم'} لهذا الفصل. أخبرونا بالأوقات التي تناسبكم.`):L('Dites-nous vos heures','أخبرونا بالأوقات التي تناسبكم')}</h3>
+ <p class="muted">${sans?L(`Aucune classe de ${e.seg[0]} en ${LG[e.l1][2]} n'est encore possible. Vos heures nous aident à trouver ${e.f?'l\'enseignante':'l\'enseignant'} qu'il faut ; nous vous prévenons dès qu'une classe est possible.`,`لا يوجد بعدُ فصل ل${e.seg[1]} ب${LG[e.l1][1]}. تساعدنا أوقاتكم على إيجاد ${e.f?'المعلّمة المناسبة':'المعلّم المناسب'}؛ ونخبركم فور أن يصبح فصل ممكنًا.`):L('Aucun créneau ne vous convient : donnez vos heures, elles nous aident à choisir les prochains créneaux.','لا يناسبكم أي موعد: أعطونا أوقاتكم، فهي تساعدنا على اختيار المواعيد القادمة.')}</p>
+ <div class="champ"><span class="lab">${L('Les jours','الأيام')}</span><div class="jours-p">${Object.keys(JO).map(j=>`<button class="puce" data-vjour="${j}" aria-pressed="${!!V.vjours[j]}">${L(JO[j][0].charAt(0).toUpperCase()+JO[j][0].slice(1),JO[j][1])}</button>`).join('')}</div></div>
+ <div class="champ"><label for="vh">${L('À partir de quelle heure, chez vous ('+e.lieu[0]+')','ابتداءً من أي ساعة، بتوقيتكم ('+e.lieu[1]+')')}</label><select id="vh">${['17:00','18:00','19:00','20:00','21:00'].map(h=>`<option>${h}</option>`).join('')}</select></div>
  ${HL()?`<p class="note">${L('Vos heures pourront être envoyées quand la connexion sera revenue.','سيكون إرسال أوقاتكم ممكنًا عند عودة الاتصال.')}</p>`:`<div class="actions"><button class="btn prim" data-act="vEnvoyerHeures">${L('Envoyer mes heures','إرسال أوقاتي')}</button></div>`}</div>`}
-function ecranVitrine(dev){const tel=dev==='tel';let cas=S.cas.vitrine;if(S.etat==='vide')cas='femme';const fam=VFAM[cas];const p=AR()?fam.ar:fam.prenom;
- const titre=L('Choisir un créneau','اختيار موعد');
- const tete=`<div><h2 ${tel?'style="font-size:20px"':''}>${L('Les créneaux pour '+p,'المواعيد المقترحة ل'+p)}</h2><p class="muted" style="margin-top:4px">${L(`${fam.age>=18?'Adulte':fam.age+' ans'} · ${fam.seg[0]}, en ${LG[fam.l1][2]}${fam.l2?' (puis '+LG[fam.l2][2]+')':''} · heures de ${fam.lieu[0]}`,`${fam.age>=18?'بالغة':fam.age+' سنة'} · ${fam.seg[1]}، ب${LG[fam.l1][1]}${fam.l2?' (ثم '+LG[fam.l2][1]+')':''} · بتوقيت ${fam.lieu[1]}`)}</p></div>`;
- let corps;
- if(S.etat==='chargement')corps=`<div class="vgrille" aria-busy="true">${'<div class="vc" style="padding:20px;gap:12px"><span class="sk" style="height:28px;width:45%"></span><span class="sk" style="height:14px;width:60%"></span><span class="sk" style="height:20px;width:40%;border-radius:999px"></span><span class="sk" style="height:14px;width:70%"></span></div>'.repeat(4)}</div>`;
+/* accueil, recherche */
+const HEURES_G=['10:00','13:00','15:00','17:00','19:00','21:00'];const JG=['lun','mar','mer','jeu','ven','sam','dim'];const JCOURT={lun:'إثن',mar:'ثلا',mer:'أرب',jeu:'خمي',ven:'جمع',sam:'سبت',dim:'أحد'};
+function grilleSemaine(e,anim,neutre){const ks=VK[e.id]||[];const best=new Set();ks.forEach(k=>k.jours.forEach(j=>best.add(j+'|'+k.h)));
+ const possible=(j,h)=>{const x=parseInt(h,10);return x>=15||j==='sam'||j==='dim'};let i=0;
+ return `<div class="sem ${anim?'anime':''}" role="img" aria-label="${L('Semaine chez vous : les heures regardées','الأسبوع بتوقيتكم: الساعات التي ندرسها')}"><span></span>${JG.map(j=>`<span class="sem-j" title="${AR()?JO[j][1]:JL[j]}">${AR()?JCOURT[j]:JO[j][0]}</span>`).join('')}
+ ${HEURES_G.map(h=>`<span class="sem-h num">${h}</span>${JG.map(j=>{const b=!neutre&&best.has(j+'|'+h);const p=!neutre&&possible(j,h);i++;return `<span class="sem-c ${b?'best':p?'pos':''}" style="--d:${(b?2.2+((i*37)%5)*0.08:0.3+((i*53)%11)*0.1).toFixed(2)}s"></span>`}).join('')}`).join('')}
+ ${anim?'<span class="sem-scan"></span>':''}</div>`}
+function accueilV(e,tel){const p=prenomV(e);const it=[[I.horloge,L('Vos heures à '+e.lieu[0],'أوقاتكم في '+e.lieu[1])],[I.langue,L(`${e.f?'Sa':'Sa'} langue : le ${LG[e.l1][2]}${e.l2?', puis le '+LG[e.l2][2]:''}`,`${e.f?'لغتها':'لغته'}: ${LG[e.l1][1]}${e.l2?' ثم '+LG[e.l2][1]:''}`)],[I.classe,L('Sa tranche d\'âge : '+e.seg[0],(e.f?'فئتها':'فئته')+' العمرية: '+e.seg[1])],[I.pers,L('Les enseignants de l\'académie','معلّمو الأكاديمية')]];
+ return `<section class="vaccueil m-soir ${S.vs[e.id].fondu?'fondu':''}"><div class="vaccueil-pan"><div class="vaccueil-txt"><span class="vk-mom">${I.etoile}</span>
+ <h2>${L('Trouvons le meilleur créneau pour '+p,'لنجد أفضل موعد ل'+p)}</h2><p>${L(`En quelques secondes, nous regardons pour ${e.f?'elle':'lui'} :`,`في ثوانٍ قليلة ننظر من ${e.f?'أجلها':'أجله'} في:`)}</p>
+ <ul class="vaccueil-it">${it.map(([ic,t])=>`<li><span class="vk-mom petit">${ic}</span><span>${esc(t)}</span></li>`).join('')}</ul></div>
+ ${tel?'':`<div class="vaccueil-vis" aria-hidden="true">${grilleSemaine(e,false,true)}<p class="vrech-cpt" style="opacity:.8">${L('42 heures de la semaine à regarder','42 ساعة في الأسبوع ننظر فيها')}</p></div>`}</div>
+ <div class="vaccueil-bas">${HL()?`<p class="note">${L('La recherche pourra être lancée quand la connexion sera revenue.','سيكون البحث ممكنًا عند عودة الاتصال.')}</p>`:`<button class="btn prim grand-btn" data-vtrouver>${L('Trouver les meilleurs créneaux','إيجاد أفضل المواعيد')}<span class="fl rtl-flip">${IFL}</span></button>`}</div></section>`}
+function rechercheV(e,tel){const p=prenomV(e);const ks=VK[e.id]||[];const nEns=Math.max(...ks.map(k=>k.ens||0),0);
+ const etapes=[[I.horloge,L('Vos heures à '+e.lieu[0],'أوقاتكم في '+e.lieu[1]),L('heure de '+e.lieu[0],'بتوقيت '+e.lieu[1])],[I.pers,L('Les enseignants qui parlent '+LG[e.l1][2],'المعلّمون الذين يتحدثون '+LG[e.l1][1]),`<b class="num" data-compteur="${nEns}" data-de="700" data-a="1400">0</b> ${L('enseignants','معلّمًا')}`],[I.classe,L(e.trancheTxt[0],e.trancheTxt[1]),L('classes ouvertes et créneaux en formation','فصول مفتوحة ومواعيد قيد التكوين')],[I.etoile,L('Les meilleurs créneaux, rangés pour vous','أفضل المواعيد، مرتّبة لكم'),L(ks.length+' créneaux',ks.length+' مواعيد')]];
+ return `<section class="vrech m-soir" aria-live="polite"><div class="vrech-pan"><div class="vrech-txt"><h2>${L('Nous cherchons les meilleurs créneaux pour '+p,'نبحث عن أفضل المواعيد ل'+p)}</h2>
+ <ol class="etapes">${etapes.map(([ic,t,s],i)=>`<li class="etape" style="--d:${(i*0.7).toFixed(1)}s"><span class="etape-ic">${ic}<span class="etape-ok">${I.ok}</span></span><span><b>${esc(t)}</b><small>${s}</small></span></li>`).join('')}</ol></div>
+ <div class="vrech-vis">${grilleSemaine(e,true)}<p class="vrech-cpt"><b class="num" data-compteur="42" data-de="0" data-a="2100">0</b> ${L('heures regardées dans la semaine','ساعة درسناها في الأسبوع')}</p></div></div>
+ <div class="vaccueil-bas"><button class="btn lien" data-vpasser>${L('Passer','تخطي')}</button></div></section>`}
+function suiviH(e,V){const j14=V.jours===14;const et=[[L('Choix reçu','تم استلام الاختيار'),L('le 29/11','في 29/11'),'s-ok'],[L('Classe en formation','الفصل قيد التكوين'),j14?L('depuis 14 jours','منذ 14 يومًا'):L('il faut encore d\'autres familles','يلزم عائلات أخرى'),'s-cours'],[L('Classe validée par la direction','الفصل معتمد من الإدارة'),'',''],[L('Premier cours le …','أول درس في …'),L('la date vous sera donnée','سيُبلَّغ الموعد'),'']];
+ return `<ol class="suivi">${et.map(([t,s,c])=>`<li class="${c}"><span class="pt">${c==='s-ok'?I.ok:''}</span><span><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span></li>`).join('')}</ol>`}
+function saClasseV(e,tel){const k=VK.bocar[0];const p=prenomV(e);const m=momentDe(k.h);
+ return `<section class="vk grand saclasse m-${m} fondu"><div class="vk-pan"><div class="vk-top"><span class="vk-mom">${ICM[m]}</span><span class="vk-badge on">${L('Sa classe','فصله')}</span></div>
+ <div class="vk-tete" style="cursor:default"><span class="vk-h num">${k.h}</span><span class="vk-chez">${L('chez vous · toute l\'année','بتوقيتكم · طوال السنة')}</span><span class="vk-jours">${k.jours.map(j=>`<span class="vk-jour">${AR()?JO[j][1]:JO[j][0].charAt(0).toUpperCase()+JO[j][0].slice(1)}</span>`).join('')}</span><span class="vk-etat"><span class="pil p-ok">${L('Classe '+k.classe,'فصل الفجر')}</span></span></div></div>
+ <div class="vk-bas"><dl class="kv"><dt>${L('Langue','اللغة')}</dt><dd>${L('Peul','الفولانية')}</dd><dt>${L('Enseignant','المعلّم')}</dt><dd>${L('Sayyid','سيد')}</dd><dt>${L('Premier cours','أول درس')}</dt><dd>${L('Mercredi 2/12 à 17:00','الأربعاء 2/12 الساعة 17:00')}</dd><dt>${L('À La Mecque','بتوقيت مكة المكرمة')}</dt><dd>20:00</dd></dl>
+ <div class="vk-pied"><span class="muted" style="font-size:13px">${L(p+' est placé : la vitrine se referme pour lui.',p+' موزَّع على فصل: تُغلق الواجهة بالنسبة إليه.')}</span>${HL()?'':`<button class="btn lien" data-act="vAutreHoraire">${L('Demander un autre horaire','طلب موعد آخر')}</button>`}</div></div></section>`}
+function resultatsV(e,tel){const V=S.vs[e.id];const p=prenomV(e);let ks=(VK[e.id]||[]).concat(VK.voisins.filter(k=>V.choix.includes(k.id)).map(k=>Object.assign({},k,{voisin:false})));const parts=[];
+ if(!V.photo)parts.push(`<div class="prerequis"><span><b>${L('Il manque la photo de '+p+'.','تنقص صورة '+p+'.')}</b> ${L(`Vous pouvez déjà choisir ; sans photo, ${e.f?'elle':'il'} ne pourra pas entrer dans sa classe.`,`يمكنكم الاختيار الآن؛ لكن بدون صورة لا ${e.f?'يمكنها':'يمكنه'} دخول فصله.`)}</span>${HL()?'':`<button class="btn" data-act="vphoto">${I.photo}${L('Ajouter la photo','إضافة الصورة')}</button>`}</div>`);
+ if(V.sortie)parts.push(`<div class="bandeau-v a"><b>${L('La classe a fermé le 27/11 : choisissez un nouveau créneau.','أُغلق الفصل في 27/11: اختاروا موعدًا جديدًا.')}</b><span>${L(`${p} redevient sans classe. Les classes qui ont une place passent d'abord, puis vos anciens choix encore possibles.`,`${p} بلا فصل من جديد. تأتي أولًا الفصول التي فيها مكان، ثم اختياراتكم السابقة التي ما زالت ممكنة.`)}</span></div>`);
+ if(HL())parts.push(`<p class="note">${L('Vos choix pourront être envoyés quand la connexion sera revenue.','سيكون إرسال اختياراتكم ممكنًا عند عودة الاتصال.')}</p>`);
+ const freresDe=k=>{if(!S.vdeux||e.id!=='penda')return null;const B=S.vs.bocar;const bk=VK.bocar.find(x=>x.id===B.choix[0]);return bk&&bk.h===k.h&&bk.jours.join()===k.jours.join()?prenomV(VENF.bocar):null};
+ if(V.env){const dis=V.disparu;const ordre=V.choix.slice();if(dis){ordre.splice(ordre.indexOf(dis),1)}
+  const k1=ks.find(k=>k.id===ordre[0]);const rech=ordre.slice(1).map(id=>ks.find(k=>k.id===id)).filter(Boolean);
+  if(V.jours===7)parts.push(`<div class="bandeau-v i"><b>${L('Ces créneaux voisins ouvrent plus vite','هذه المواعيد القريبة تُفتح أسرع')}</b><span>${L('Votre premier choix attend depuis 7 jours. Ces créneaux sont proches de vos heures.','ينتظر اختياركم الأول منذ 7 أيام. هذه المواعيد قريبة من أوقاتكم.')}</span></div><div class="vgrille">${VK.voisins.map(k=>carteV(k,e,{voisin:true})).join('')}${carteV(ks[0],e,{voisin:true})}</div>`);
+  if(V.jours===14)parts.push(`<div class="bandeau-v w"><b>${L('La direction vous répond elle-même','الإدارة تجيبكم بنفسها')}</b><span>${L('Votre premier choix attend depuis 14 jours. La direction regarde votre demande et vous écrit.','ينتظر اختياركم الأول منذ 14 يومًا. تنظر الإدارة في طلبكم وتكتب إليكم.')}</span></div>`);
+  if(dis)parts.push(`<div class="bandeau-v w"><b>${L('Un de vos créneaux n\'est plus proposé','أحد مواعيدكم لم يعد مقترحًا')}</b><span>${L('Votre premier créneau n\'a plus d\'enseignant. Votre rechange passe en premier choix ; nous vous avons prévenu le 29/11.','لم يعد لموعدكم الأول معلّم. أصبح بديلكم اختيارًا أول؛ أبلغناكم في 29/11.')}</span></div>`);
+  parts.push(`<section class="voschoix"><div class="tete-l"><h2 ${tel?'style="font-size:20px"':''}>${L('Vos choix','اختياراتكم')}</h2><span class="compte">${L('pour '+p,'لـ'+p)}</span><span class="esp"></span>${HL()?'':`<button class="btn" data-vchanger>${L('Changer mes choix','تغيير اختياراتي')}</button>`}</div>
+   <div class="vc1">${k1?carteV(k1,e,{grand:true,freres:freresDe(k1)}):''}<div class="carte suivi-c"><h3>${L('Où en est votre choix','أين وصل اختياركم')}</h3>${suiviH(e,V)}</div></div>
+   ${dis?`<div class="vgrille">${carteV(ks.find(k=>k.id===dis),e,{petit:true,disparu:true})}</div>`:''}
+   ${rech.length?`<p class="titre-s">${L('Vos rechanges','بدائلكم')}</p><div class="vgrille petites">${rech.map(k=>carteV(k,e,{petit:true})).join('')}</div>`:''}</section>`);
+  if(dis)parts.push(`<p class="titre-s">${L('Créneaux voisins','مواعيد قريبة')}</p><div class="vgrille">${VK.voisins.map(k=>carteV(k,e,{voisin:true})).join('')}</div>`);
+  const autres=ks.filter(k=>!V.choix.includes(k.id));
+  if(autres.length)parts.push(`<button class="btn lien" data-vautres aria-expanded="${V.autres}">${V.autres?L('Masquer les autres créneaux','إخفاء المواعيد الأخرى'):L('Voir d\'autres créneaux ('+autres.length+')','عرض مواعيد أخرى ('+autres.length+')')}${V.autres?I.haut:I.bas}</button>${V.autres?`<div class="vgrille">${autres.map(k=>carteV(k,e,{})).join('')}</div>`:''}`);
+  return parts.join('')}
+ const anc=V.anciens||[];
+ if(V.sortie){const place=ks.filter(k=>k.etat==='place');const anciens=ks.filter(k=>anc.includes(k.id)&&k.etat!=='place');const reste=ks.filter(k=>!place.includes(k)&&!anciens.includes(k));ks=place.concat(anciens,reste)}
+ else{ks.sort((a,b)=>(b.conseil?1:0)-(a.conseil?1:0))}
+ const n=ks.length;
+ const cartes=ks.map((k,i)=>carteV(k,e,{i:k.conseil?n:i,ancien:V.sortie&&anc.includes(k.id)&&!V.choix.includes(k.id),freres:freresDe(k)})).join('');
+ parts.push(`<div class="tete-v"><h2 ${tel?'style="font-size:20px"':''}>${L('Les meilleurs créneaux pour '+p,'أفضل المواعيد ل'+p)}</h2><p class="muted">${L(`${e.seg[0].charAt(0).toUpperCase()+e.seg[0].slice(1)}, en ${LG[e.l1][2]}${e.l2?' (puis '+LG[e.l2][2]+')':''} · heures de ${e.lieu[0]}`,`${e.seg[1]}، ب${LG[e.l1][1]}${e.l2?' (ثم '+LG[e.l2][1]+')':''} · بتوقيت ${e.lieu[1]}`)}</p></div>`);
+ if(V.choix.length&&!HL())parts.push(`<p class="muted">${L('Ajoutez jusqu\'à deux créneaux de rechange : ils servent si votre premier choix tarde.','أضيفوا حتى موعدين بديلين: يُستعملان إن تأخر اختياركم الأول.')}</p>`);
+ parts.push(`<div class="vgrille">${cartes}</div>`);
+ parts.push(V.heures?formHeures(e):`<button class="btn lien" data-act="vAucun">${L('Aucun ne me convient : donner mes heures','لا يناسبني أي موعد: أعطي أوقاتي')}</button>`);
+ if(V.choix.length&&!HL())parts.push(`<div class="resume"><span class="t"><b>${L('Vos choix','اختياراتكم')}</b> · ${V.choix.map((id,i)=>{const k=(VK[e.id]||[]).find(x=>x.id===id);return k?(i===0?L('1er : ','الأول: '):L('rechange : ','بديل: '))+jours(k.jours)+' '+k.h:''}).join(' · ')}<br><span class="faint">${L('Rechanges : '+(V.choix.length-1)+' sur 2','البدائل: '+(V.choix.length-1)+' من 2')}</span></span><button class="btn prim" data-venvoyer>${L('Envoyer mes choix','إرسال اختياراتي')}<span class="fl rtl-flip">${IFL}</span></button></div>`);
+ return parts.join('')}
+function ecranVitrine(dev){const tel=dev==='tel';if(!S.vs){vPreset(S.cas.vitrine);if(S.vouvParam){S.vs[S.venf].ouv=S.vouvParam;S.vouvParam=null}}let enf=S.venf;if(S.etat==='vide')enf='fanta';const e=VENF[enf];const V=S.vs[enf];
+ const titre=V.place&&(VK[enf]||[]).length?L('La classe de '+prenomV(e),'فصل '+prenomV(e)):L('Choisir un créneau','اختيار موعد');let corps;
+ const selEnf=S.vdeux?`<div class="seg" role="group" aria-label="${L('Enfant','الطفل')}">${['bocar','penda'].map(id=>`<button data-venf="${id}" aria-pressed="${S.venf===id}">${prenomV(VENF[id])} · ${VENF[id].age} ${L('ans','سنة')}</button>`).join('')}</div>`:'';
+ if(S.etat==='chargement')corps=`<div class="vgrille" aria-busy="true">${'<div class="vk"><div class="vk-pan" style="background:var(--sunken)"><span class="sk" style="height:40px;width:40px;border-radius:50%"></span><span class="sk" style="height:40px;width:50%;margin-top:8px"></span><span class="sk" style="height:22px;width:70%"></span></div><div class="vk-bas"><span class="sk" style="height:14px;width:60%"></span><span class="sk" style="height:40px;width:40%;align-self:flex-end"></span></div></div>'.repeat(4)}</div>`;
  else if(S.etat==='erreur')corps=erreur(L('Les créneaux n\'ont pas pu être chargés','تعذّر تحميل المواعيد'));
- else if(!fam.cartes.length)corps=formHeures(fam);
- else{const pre=!fam.photo?`<div class="prerequis"><span><b>${L('Il manque la photo de '+p+'.','تنقص صورة '+p+'.')}</b> ${L('Sans elle, il ne peut pas être placé dans une classe.','بدونها لا يمكن توزيعه على فصل.')}</span>${HL()?'':`<button class="btn" data-act="vphoto">${I.photo}${L('Ajouter la photo','إضافة الصورة')}</button>`}</div>`:'';
-  const intro=cas==='fille'?`<p class="note" style="color:var(--ink)">${L('Pour les filles, seules des enseignantes enseignent. Celles qui peuvent prendre ces créneaux finissent leur recrutement : vous pouvez déjà choisir, sans délai promis.','للبنات لا تدرّس إلا معلّمات. اللواتي يمكنهن أخذ هذه المواعيد في آخر مراحل الاعتماد: يمكنكم الاختيار الآن، دون وعد بمدة.')}</p>`:'';
-  const env=S.venv?`<div class="carte" role="status"><h3>${L('Vos choix sont envoyés','أُرسلت اختياراتكم')}</h3><p class="muted">${L(`La direction voit votre premier choix aujourd'hui. Vous pouvez changer vos choix tant que ${p} n'est pas placé${fam.f?'e':''}.`,`ترى الإدارة اختياركم الأول اليوم. يمكنكم تغيير اختياراتكم ما دام ${p} لم ${fam.f?'تُوزَّع':'يُوزَّع'}.`)}</p>${HL()?'':`<div class="actions" style="justify-content:flex-start"><button class="btn" data-act="vModifier">${L('Changer mes choix','تغيير اختياراتي')}</button></div>`}</div>`:'';
-  const hl=HL()?`<p class="note">${L('Vos choix pourront être envoyés quand la connexion sera revenue.','سيكون إرسال اختياراتكم ممكنًا عند عودة الاتصال.')}</p>`:'';
-  const aide=S.vchoix.length&&!S.venv?`<p class="muted">${L('Ajoutez jusqu\'à deux créneaux de rechange : ils servent si votre premier choix tarde.','أضيفوا حتى موعدين بديلين: يُستعملان إن تأخر اختياركم الأول.')}</p>`:'';
-  const aucun=S.vheures?formHeures(fam):`<button class="btn lien" style="align-self:flex-start" data-act="vAucun">${L('Aucun ne me convient : donner mes heures','لا يناسبني أي موعد: أعطي أوقاتي')}</button>`;
-  const resume=S.vchoix.length&&!S.venv&&!HL()?`<div class="resume"><span class="t"><b>${L('Vos choix','اختياراتكم')}</b> · ${S.vchoix.map((id,i)=>{const k=fam.cartes.find(x=>x.id===id);return k?(i===0?L('1er : ','الأول: '):L('rechange : ','بديل: '))+jours(k.jours)+' '+k.h:''}).join(' · ')}<br><span class="faint">${L('Rechanges : '+(S.vchoix.length-1)+' sur 2','البدائل: '+(S.vchoix.length-1)+' من 2')}</span></span><button class="btn prim" data-act="vEnvoyer">${L('Envoyer mes choix','إرسال اختياراتي')}</button></div>`:'';
-  corps=`${pre}${intro}${env}${hl}${aide}<div class="vgrille">${fam.cartes.map(k=>carteV(k,fam)).join('')}</div>${S.venv?'':aucun}${resume}`}
- const c=`<div class="vit">${tete}${corps}</div>`;
+ else if(!(VK[enf]||[]).length)corps=formHeures(e);
+ else if(V.place)corps=saClasseV(e,tel);
+ else if(V.phase==='accueil')corps=accueilV(e,tel);
+ else if(V.phase==='recherche')corps=rechercheV(e,tel);
+ else corps=resultatsV(e,tel);
+ const c=`<div class="vit">${selEnf}${corps}</div>`;
  if(tel)return `<div class="t-top"><button class="ic rtl-flip" aria-label="${L('Retour','رجوع')}">${I.back}</button><h3>${titre}</h3></div>${bandeau()}<div class="t-corps">${c}</div>`;
  const nav=`<nav class="nav" aria-label="${L('Navigation de la famille','تنقّل العائلة')}">${[[I.accueil,'Accueil','الرئيسية'],[I.foyer,'Foyer','الأسرة',true],[I.histo,'Historique','السجل'],[I.compte,'Compte','الحساب']].map(([ic,t,ta,cur])=>`<button class="dom" aria-current="${!!cur}" style="${cur?'background:var(--wash)':''}">${ic}${L(t,ta)}</button>`).join('')}</nav>`;
- return `<div class="barre-app"><span class="logo">R</span><span>Rewayah Academy</span><span class="esp"></span><button class="ic" aria-label="${L('Notifications','الإشعارات')}">${I.bell}</button><span class="av" style="width:32px;height:32px">${L('RS','ر')}</span></div><div class="corps">${nav}<main style="min-width:0">${bandeau()}<div class="page">${c}</div></main></div>`}
+ return `<div class="barre-app"><span class="logo">R</span><span>Rewayah Academy</span><span class="esp"></span><button class="ic" aria-label="${L('Notifications','الإشعارات')}">${I.bell}</button><span class="av" style="width:32px;height:32px">${L('MC','م')}</span></div><div class="corps">${nav}<main style="min-width:0">${bandeau()}<div class="page">${c}</div></main></div>`}
+let animT=[],animR=0;
+function stopAnim(){animT.forEach(clearTimeout);animT=[];cancelAnimationFrame(animR)}
+const reduit=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function lancerRecherche(){stopAnim();const V=S.vs[S.venf];
+ if(reduit()){V.phase='resultats';V.fondu=true;render();V.fondu=false;return}
+ const t0=performance.now();const cpts=[...document.querySelectorAll('#cadre [data-compteur]')];
+ const tick=()=>{const t=performance.now()-t0;cpts.forEach(el=>{const de=+el.dataset.de,a=+el.dataset.a,n=+el.dataset.compteur;const x=Math.max(0,Math.min(1,(t-de)/(a-de)));el.textContent=Math.round(n*(1-Math.pow(1-x,3)))});if(t<2200)animR=requestAnimationFrame(tick)};animR=requestAnimationFrame(tick);
+ animT.push(setTimeout(()=>{if(S.ecran!=='vitrine'||S.vs[S.venf]!==V||V.phase!=='recherche')return;V.phase='resultats';V.cascade=true;render()},3100))}
 
 /* ---------- 7. Entretiens à faire en premier ---------- */
 function ecranEntretiens(dev){const tel=dev==='tel';let corps;
@@ -909,50 +1173,70 @@ function ecranEntretiens(dev){const tel=dev==='tel';let corps;
 
 /* ---------- textes autour de la maquette ---------- */
 const PITCH={
- classes:'<b>Classes.</b> La liste est la page : tête réduite (titre, recherche, icône des filtres, « Par horaire », une seule action pleine), sept vues en pastilles avec leur compteur, filtres repliés derrière l\'icône et rappelés en puces retirables. Une ligne-carte par classe : nom et phase, public, jours et heure (heure de cet appareil, puis La Mecque), enseignant, élèves sur capacité, langue, signaux en mots courts. « Par horaire » remplace l\'ancien Pilotage. Au téléphone, les vues passent dans un sélecteur (sept sections : règle ONGLETS-1).',
- dossier:'<b>Dossier d\'une classe.</b> Une page, jamais une fenêtre par-dessus. En tête : nom, phase, faits clés, « Placer un élève » (seul bouton plein) et le menu des autres gestes. Puis ce qui demande un geste, chaque signal avec le sien. Élèves avec présence des quatre dernières séances, et dessous les élèves conseillés par le moteur inverse, avec la raison de chaque oui et de chaque non. Enseignant et remplaçant, séances (à reprogrammer, à venir, passées), journal, réglages, et « Fermer la classe » à part.',
- geste:'<b>Un geste = une page.</b> Même gabarit pour tous : le contexte, les champs (déduits, puis choisis, puis saisis), l\'aperçu « Ce qui va se passer », le motif (obligatoire pour changer d\'enseignant et fermer), la confirmation au bord de fin. Un bouton qui ne peut pas aboutir n\'est pas grisé : il dit ce qui manque. En erreur, la phrase du refus du serveur ; hors ligne, ce qui pourra être fait au retour de la connexion.',
- seances:'<b>Séances.</b> Trois sections : la semaine (par jour, « En direct » qui bat trois fois, annulée avec son motif et l\'heure barrée), les séances à reprogrammer (les plus anciennes d\'abord, depuis le 20/11, avec le nombre de jours d\'attente et « Fixer la nouvelle date »), les remplacements (règle unique : aucun second circuit). Une séance d\'une classe sans élève propose « Annuler » au lieu d\'une date.',
- aouvrir:'<b>À ouvrir.</b> D\'abord remplir les classes ouvertes (R2), puis les propositions du moteur, chacune avec le créneau, les élèves, « Pourquoi » en phrases, les écarts, l\'enseignant conseillé et « Créer la classe », qui ouvre l\'aperçu ajustable. Une proposition bloquée dit ce qui bloque et mène aux entretiens, sans bouton qui échouerait. Les choix des familles viendront avec la vitrine.',
- vitrine:'<b>Vitrine, côté famille.</b> La carte ne garde que ce qui sert à choisir : l\'heure chez la famille en grand, les jours, l\'état en mots, la langue, la ligne des enseignants quand elle s\'applique, et la ligne de la seconde langue quand elle ouvre plus vite. Toucher la carte l\'ouvre sur place : ce qui est sûr, ce qui ne l\'est pas, le délai, la suite. Un premier choix et deux de rechange, envoyés d\'un seul bouton plein. Sans carte possible, une seule carte vraie : « Dites-nous vos heures ».',
- entretiens:'<b>Entretiens à faire en premier.</b> Dans l\'écran des candidats qui existe : les 10 candidats prêts qui débloquent le plus de demande réelle, rangés par public sans enseignant recruté, langue, heures, puis ancienneté. Un seul geste par ligne : « Planifier l\'entretien ». En tête, le fait qui bloque : aucun entretien jamais planifié, aucune enseignante recrutée.'
+ classes:'<b>Classes.</b> La liste est la page : tête réduite (titre, recherche, icône des filtres, affichage Liste, Grille ou Par horaire, bouton Projection, une seule action pleine), sept vues en pastilles avec leur compteur, filtres repliés rappelés en puces retirables. « Grille » montre une carte par classe ; « Par horaire » remplace l\'ancien Pilotage. Au téléphone, les vues passent dans un sélecteur (règle ONGLETS-1).',
+ projection:'<b>Projection sur grand écran (commentaire du directeur du 29/11).</b> Tout est caché sauf les classes : ni barre, ni navigation, ni filtres. L\'heure du jour en grand, les séances en direct en premier, une grande carte par classe lisible à 3 mètres (nom, public, prochaine séance, enseignant, élèves, signaux en mots courts). On sort par le bouton discret en haut ou par Échap. À voir en 1920 et 1440, clair et sombre.',
+ dossier:'<b>Dossier d\'une classe.</b> Une page, jamais une fenêtre par-dessus. En tête : nom, phase, faits clés, « Placer un élève » (seul bouton plein) et le menu des autres gestes. Puis ce qui demande un geste, chaque signal avec le sien. Élèves avec présence des quatre dernières séances, et dessous les élèves conseillés par le moteur inverse, avec la raison de chaque oui et de chaque non. Enseignant et remplaçant, séances, journal, réglages, et « Fermer la classe » à part.',
+ geste:'<b>Un geste = une page.</b> Même gabarit pour tous : le contexte, les champs (déduits, puis choisis, puis saisis), l\'aperçu « Ce qui va se passer », le motif (obligatoire pour changer d\'enseignant et fermer), la confirmation au bord de fin. Un bouton qui ne peut pas aboutir n\'est pas grisé : il dit ce qui manque.',
+ seances:'<b>Séances.</b> Trois sections : la semaine (par jour, « En direct » qui bat trois fois, annulée avec son motif et l\'heure barrée), les séances à reprogrammer (les plus anciennes d\'abord, depuis le 20/11) et les remplacements (règle unique). Une séance d\'une classe sans élève propose « Annuler » au lieu d\'une date.',
+ aouvrir:'<b>À ouvrir.</b> D\'abord remplir les classes ouvertes (R2), puis les propositions du moteur, chacune avec le créneau, les élèves, « Pourquoi », les écarts, l\'enseignant conseillé et « Créer la classe ». Une proposition bloquée dit ce qui bloque et mène aux entretiens.',
+ vitrine:'<b>Vitrine, côté famille (version 2, commentaires du directeur du 29/11).</b> Un accueil avec un seul bouton plein, « Trouver les meilleurs créneaux » ; une recherche animée de 3 secondes qui montre des étapes vraies (les heures de la famille, les enseignants qui parlent sa langue, les classes de sa tranche) ; puis les cartes qui montent une à une, la conseillée en dernier, avec une lumière douce. La carte : un panneau dont la teinte dit le moment du jour chez la famille, l\'heure en très grand, les jours en puces, l\'état, puis le nombre d\'enseignants et de langues, et « Choisir » en bouton sombre. Le sélecteur « Cas » montre les quatorze situations. Avec « réduire les animations », un fondu court et les résultats directs.',
+ entretiens:'<b>Entretiens à faire en premier.</b> Dans l\'écran des candidats qui existe : les 10 candidats prêts qui débloquent le plus de demande réelle, rangés par public sans enseignant recruté, langue, heures, puis ancienneté. Un seul geste par ligne : « Planifier l\'entretien ».'
 };
 const LEG={
- classes:['Vues dans un sélecteur (sept sections, règle ONGLETS-1), recherche et filtres juste dessous.','Une carte par classe, sans tableau ; les signaux passent à la ligne.','« Créer une classe » flotte en bas, au bord de fin.'],
- dossier:['Retour au même endroit de la liste.','Sections dans l\'ordre de l\'étude : signaux, élèves, enseignant, séances, pédagogie, demandes, journal, réglages.','« Placer un élève » reste en bas, à portée du pouce.'],
+ classes:['Vues dans un sélecteur (sept sections, règle ONGLETS-1), recherche et filtres juste dessous.','Liste, Grille ou Par horaire ; une carte par classe.','« Créer une classe » flotte en bas, au bord de fin.'],
+ projection:['La projection est faite pour un grand écran ; au téléphone, une colonne de grandes cartes.'],
+ dossier:['Retour au même endroit de la liste.','Sections dans l\'ordre de l\'étude.','« Placer un élève » reste en bas, à portée du pouce.'],
  geste:['La page entière, pas une feuille posée sur le dossier : rien ne s\'empile.','Aperçu sous les champs ; la confirmation reste en fin de page.'],
  seances:['Trois sections en contrôle segmenté.','Une carte par séance ; le geste dans la carte.'],
  aouvrir:['Une proposition par carte, en colonne.','Bloquée : la raison, et le lien vers les entretiens.'],
- vitrine:['Au téléphone d\'abord : une colonne de cartes courtes.','Le détail s\'ouvre dans la carte, pas dans une fenêtre.','Le résumé des choix reste en bas avec « Envoyer mes choix ».'],
+ vitrine:['Au téléphone d\'abord : une colonne de cartes, l\'heure en très grand.','Le détail s\'ouvre dans la carte, pas dans une fenêtre.','« Choisir » en bas à droite de la carte (à gauche en arabe) ; après un choix, « Envoyer mes choix » reste en bas.'],
  entretiens:['Rang, personne, ce qu\'elle débloque, familles en attente.','« Planifier l\'entretien » ouvre la planification qui existe.']
 };
-function basDePage(){return `<section class="sect"><h2>Choix faits pour ces maquettes, à valider</h2><div class="deux">
- <div class="bloc-txt"><h3>Mise en page</h3><ul>
-  <li>« Par horaire » est un affichage (Liste ou Par horaire), pas une huitième vue : la règle ONGLETS-1 borne une rangée de sections à sept.</li>
-  <li>Au téléphone, les sept vues de Classes passent dans un sélecteur ; au bureau, elles restent en pastilles sur une rangée.</li>
-  <li>Le dossier est en deux colonnes au bureau (élèves, séances, journal ; enseignant, demandes, pédagogie, réglages), sans cadre qui défile ; au téléphone, l'ordre de l'étude.</li>
-  <li>Un geste est une page entière, au bureau comme au téléphone, et non une feuille posée sur le dossier.</li>
-  <li>La vitrine est bornée à 960 px au bureau, en deux colonnes de cartes ; la carte ouverte prend les deux colonnes.</li>
+function cycleSVG(){const n=[['Accueil','avant le bouton'],['Recherche','3 secondes'],['Résultats','les cartes'],['Choix','1 + 2 rechanges'],['Envoyés','« Vos choix », suivi'],['Placé','« Sa classe »'],['Sortie','classe fermée, retiré, tranche']];
+ const box=(x,y,w,t,st,acc)=>`<rect x="${x}" y="${y}" width="${w}" height="56" rx="12" style="fill:${acc?'var(--wash)':'var(--raised)'};stroke:${acc?'var(--accent)':'var(--muted)'}" stroke-width="1.2"/><text x="${x+w/2}" y="${y+24}" text-anchor="middle" style="fill:var(--ink);font:700 14px var(--f-titre)">${t}</text><text x="${x+w/2}" y="${y+42}" text-anchor="middle" style="fill:var(--muted);font:500 11.5px var(--f-texte)">${st}</text>`;
+ const note=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" height="30" rx="8" style="fill:var(--sunken)"/><text x="${x+10}" y="${y+19}" style="fill:var(--ink);font:500 12px var(--f-texte)">${t}</text>`;
+ const mk=`<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>`;
+ let h=`<svg class="h" viewBox="0 0 1110 330" role="img" aria-label="Cycle de vie d'une carte et d'un enfant">${mk}`;
+ n.forEach((x,i)=>{h+=box(10+i*157,60,140,x[0],x[1],i===5);if(i<6)h+=`<line x1="${150+i*157}" y1="88" x2="${165+i*157}" y2="88" style="stroke:var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>`});
+ h+=`<path d="M1022 60 C1022 18, 404 18, 404 58" fill="none" style="stroke:var(--accent)" stroke-width="1.6" marker-end="url(#fl)"/><text x="713" y="26" text-anchor="middle" style="fill:var(--wash-ink);font:600 12.5px var(--f-texte)">la vitrine revient d'elle-même, classes avec une place d'abord, anciens choix marqués</text>`;
+ h+=`<line x1="708" y1="116" x2="708" y2="146" style="stroke:var(--muted)" stroke-width="1.2"/>`+note(560,150,300,'7 jours : créneaux voisins qui ouvrent plus vite')+note(560,188,300,'14 jours : la direction répond elle-même')+note(560,226,300,'Créneau disparu : la rechange suivante monte');
+ h+=`<line x1="865" y1="116" x2="900" y2="270" style="stroke:var(--muted)" stroke-width="1.2"/>`+note(806,274,300,'En pause : la classe est gardée ; rien ne revient')+`<text x="816" y="322" style="fill:var(--muted);font:500 12px var(--f-texte)">Parti de l'académie : la vitrine ne revient pas</text>`;
+ h+=note(10,150,300,'Retour avec un choix déjà fait : droit à « Vos choix »')+note(10,188,300,'Réduire les animations : un fondu court')+note(10,226,300,'Aucune carte possible : « Dites-nous vos heures »')+`</svg>`;
+ let v=`<svg class="v" viewBox="0 0 340 640" role="img" aria-label="Cycle de vie d'une carte et d'un enfant">${mk}`;
+ n.forEach((x,i)=>{v+=box(10,10+i*84,200,x[0],x[1],i===5);if(i<6)v+=`<line x1="110" y1="${66+i*84}" x2="110" y2="${92+i*84}" style="stroke:var(--muted)" stroke-width="1.5" marker-end="url(#fl)"/>`});
+ v+=`<path d="M212 542 C330 542, 330 206, 214 206" fill="none" style="stroke:var(--accent)" stroke-width="1.6" marker-end="url(#fl)"/><text x="262" y="380" text-anchor="middle" transform="rotate(90 262 380)" style="fill:var(--wash-ink);font:600 11.5px var(--f-texte)">la vitrine revient d'elle-même</text></svg>`;
+ return h+v}
+function basDePage(){return `<section class="sect"><h2>Cycle de vie d'une carte et d'un enfant</h2><div class="cycle">${cycleSVG()}</div></section>
+ <section class="sect"><h2>Choix faits pour ces maquettes, à valider</h2><div class="deux">
+ <div class="bloc-txt"><h3>Vitrine (version 2)</h3><ul>
+  <li><b>« Choisir »</b> : bouton sombre de taille moyenne, avec sa flèche, en bas de chaque carte au bord de fin, tant qu'aucun choix n'est fait. Après le premier choix, le seul bouton plein est « Envoyer mes choix » en bas, et les autres cartes passent à « Choisir en rechange » en contour marqué. Écart à K-56 avant le premier choix (un bouton sombre par carte) : retenu parce que c'est la demande la plus récente du directeur. Variante stricte possible : le bouton plein seulement sur la carte conseillée.</li>
+  <li>Le panneau de la carte prend la teinte du moment du jour chez la famille : <b>quatre jetons proposés</b> (matin pêche, après-midi ciel, soir lilas, nuit bleu nuit), en clair et en sombre. Ils n'existent pas dans le thème ; les accents de profil ne peuvent pas servir (réservés aux profils).</li>
+  <li>Une carte « Une place vous attend » dit « Une classe ouverte, avec son enseignant » au lieu du nombre d'enseignants : la classe a déjà le sien.</li>
+  <li>Le nombre d'enseignants est montré tel quel, sans plafond « Plus de 20 » ; la ligne des langues n'apparaît qu'à partir de deux langues, et n'en compte jamais l'arabe (décision du 22/10).</li>
+  <li>Une classe de filles ou de femmes reste « En formation » tant qu'aucune enseignante ne peut la prendre : jamais « Ouvre bientôt ».</li>
+  <li>La recherche dure 3,1 s, au-delà du plafond de 400 ms d'une animation : c'est une suite d'étapes demandée par le directeur ; chaque carte, elle, monte en 400 ms au plus, sans rebond.</li>
+  <li>Pas de Praxis dans l'animation.</li>
+  <li>« Sa classe » montre le nom de la classe et le titre « Sayyid », jamais le nom de l'enseignant. Le cas « Sorti » date la fermeture au 27/11, pour rester cohérent avec la date de la maquette.</li>
+  <li>Deux enfants : aucune enseignante ne parle peul, donc les cartes de Penda sont en français, sa seconde langue, marquées. « Même heure que Bocar : chacun dans sa classe » ne fusionne jamais les choix.</li>
  </ul></div>
- <div class="bloc-txt"><h3>Textes et contenu</h3><ul>
-  <li>Le public (« garçons de 10 à 13 ans ») est dit une fois en tête de la vitrine, pas sur chaque carte : toutes les cartes d'une famille sont du même public.</li>
-  <li>Une carte « Une place vous attend » ne porte pas la ligne des enseignants : la classe a déjà le sien. Le détail dit que le choix ne réserve pas la place.</li>
-  <li>« Choisir ce créneau » est un bouton en contour sur chaque carte ; le seul bouton plein est « Envoyer mes choix ».</li>
-  <li>Aucune estimation de délai : le détail dit la règle des 7 et 14 jours, ou « aucun délai promis » pour une carte en recrutement.</li>
-  <li>La proposition prête montre le revenu horaire de l'enseignant (§M.7, direction seulement). À retirer si le directeur préfère.</li>
+ <div class="bloc-txt"><h3>Direction</h3><ul>
+  <li>Classes : « Grille » et « Par horaire » sont des affichages, pas des vues (sept vues au plus, règle ONGLETS-1). La grille garde des cartes de 260 px au moins, jamais étirées.</li>
+  <li>Projection : un écran à part, ouvert par un bouton de la liste ; l'heure est celle de la démonstration (15:20). Au téléphone, une colonne.</li>
+  <li>Le dossier est en deux colonnes au bureau, sans cadre qui défile ; un geste est une page entière, au bureau comme au téléphone.</li>
+  <li>La proposition prête montre à la direction le revenu horaire de l'enseignant (§M.7) : à retirer si le directeur préfère.</li>
  </ul></div>
  <div class="bloc-txt"><h3>Ce que la famille ne voit jamais</h3><ul>
-  <li>Un autre enfant, un effectif, un nombre de places, le nombre de classes parallèles, un rang d'attente.</li>
-  <li>Le nom d'un enseignant ou d'une candidate, un prix.</li>
-  <li>L'arabe comme langue de cours (décision du 22/10, D6).</li>
+  <li>Le nom d'un enseignant.</li>
+  <li>Un autre enfant.</li>
+  <li>Un prix.</li>
+  <li>Un effectif ou un nombre de places (R11).</li>
  </ul></div></div></section>`}
-
 /* ---------- rendu ---------- */
-const R={classes:ecranClasses,dossier:ecranDossier,geste:ecranGeste,seances:ecranSeances,aouvrir:ecranAOuvrir,vitrine:ecranVitrine,entretiens:ecranEntretiens};
+const R={classes:ecranClasses,projection:ecranProjection,dossier:ecranDossier,geste:ecranGeste,seances:ecranSeances,aouvrir:ecranAOuvrir,vitrine:ecranVitrine,entretiens:ecranEntretiens};
 const nu=()=>document.body.classList.contains('nu');
 function segH(id,list,cur,attr){document.getElementById(id).innerHTML=list.map(([k,t])=>`<button data-${attr}="${k}" aria-pressed="${String(cur)===String(k)}">${t}</button>`).join('')}
-function render(){const de=document.documentElement;if(S.theme==='auto')de.removeAttribute('data-theme');else de.setAttribute('data-theme',S.theme);
- segH('segE',ECRANS,S.ecran,'e');segH('segW',[['1280','1280'],['1440','1440'],['390','390']],S.w,'w');segH('segS',ETATS,S.etat,'s');
+function render(){const de=document.documentElement;const VR=S.ecran==='vitrine'&&S.vs&&S.vs[S.venf]&&S.vs[S.venf].phase==='recherche'&&S.etat==='contenu';if(!VR)stopAnim();if(S.theme==='auto')de.removeAttribute('data-theme');else de.setAttribute('data-theme',S.theme);
+ segH('segE',ECRANS,S.ecran,'e');segH('segW',[['1280','1280'],['1440','1440'],['1920','1920'],['390','390']],S.w,'w');segH('segS',ETATS,S.etat,'s');
  const cas=CAS[S.ecran];document.getElementById('grpCas').style.display=cas?'':'none';if(cas)segH('segC',cas,S.cas[S.ecran],'c');
  document.getElementById('grpL').style.display=arOK()?'':'none';segH('segL',[['fr','Français'],['ar','العربية']],S.lang,'l');
  segH('segT',[['auto','Auto'],['light','Clair'],['dark','Sombre']],S.theme,'t');
@@ -965,6 +1249,8 @@ function render(){const de=document.documentElement;if(S.theme==='auto')de.remov
  document.getElementById('bas').innerHTML=basDePage();
  ajuster();
  if(foc){const q=document.getElementById('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+ if(S.vs)Object.values(S.vs).forEach(v=>{v.cascade=false});
+ if(S.ecran==='vitrine'&&S.vs&&S.vs[S.venf]&&S.vs[S.venf].phase==='recherche'&&S.etat==='contenu'&&!(VK[S.etat==='vide'?'fanta':S.venf]||[]).length===false)lancerRecherche();
  const h=`#ecran=${S.ecran}&w=${S.w}&etat=${S.etat}&lang=${S.lang}&theme=${S.theme}${CAS[S.ecran]?'&cas='+S.cas[S.ecran]:''}${nu()?'&nu=1':''}`;if(location.hash!==h)history.replaceState(null,'',h)}
 function ajuster(){const f=document.getElementById('cadre');if(!f)return;const avail=document.documentElement.clientWidth-(nu()?0:32)-(S.w===390&&!nu()&&document.documentElement.clientWidth>=800?372:0);
  const z=Math.min(1,avail/S.w);f.style.zoom=z<1?z:'';const ch=document.getElementById('choix');const t=(!nu()&&window.innerWidth>=1000)?ch.offsetHeight:0;f.style.setProperty('--top',(t/(z||1))+'px')}
@@ -978,10 +1264,10 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-o
  if(d.e){S.ecran=d.e;S.menu=null;S.tiroir=false;if(d.e==='geste'&&(!S.g||S.g.type!==S.cas.geste))S.g=null;render();return}
  if(d.w&&t.closest('#segW')){S.w=+d.w;render();return}
  if(d.s&&t.closest('#segS')){S.etat=d.s;if(S.g)S.g.err=null;render();return}
- if(d.c&&t.closest('#segC')){S.cas[S.ecran]=d.c;if(S.ecran==='geste')S.g=null;if(S.ecran==='vitrine'){S.vouv=null;S.vchoix=[];S.venv=false;S.vheures=false;S.vheuresEnv=false}render();return}
+ if(d.c&&t.closest('#segC')){S.cas[S.ecran]=d.c;if(S.ecran==='geste')S.g=null;if(S.ecran==='vitrine'){stopAnim();vPreset(d.c)}render();return}
  if(d.l&&t.closest('#segL')){S.lang=d.l;render();return}
  if(d.t&&t.closest('#segT')){S.theme=d.t;render();return}
- if(t.id==='reinit'){resetData();S.g=null;S.vchoix=[];S.venv=false;S.vouv=null;S.f={};S.q='';S.cv='ouvertes';S.aff='liste';render();toast('Exemples remis à zéro');return}
+ if(t.id==='reinit'){resetData();S.g=null;S.vs=null;stopAnim();S.f={};S.q='';S.cv='ouvertes';S.aff='liste';render();toast('Exemples remis à zéro');return}
  if(d.menu){S.menu=S.menu===d.menu?null:d.menu;render();return}
  if(d.go!==undefined&&d.go!==''){if(d.sv)S.sv=d.sv;go(d.go);return}
  if(d.go===''){toast('Hors de cette maquette.');return}
@@ -997,10 +1283,19 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-o
  if(d.gmotif){S.g.motif=S.g.motif===d.gmotif?null:d.gmotif;S.g.manque=null;render();return}
  if(d.gconfirmer!==undefined){confirmerGeste();render();return}
  if(d.planifier){D.planifies[d.planifier]=1;toast('La planification de l\'entretien s\'ouvre (écran existant). La ligne garde sa place.');render();return}
- if(d.vouvrir){S.vouv=S.vouv===d.vouvrir?null:d.vouvrir;render();return}
- if(d.vchoisir){if(S.vchoix.length<3&&!S.vchoix.includes(d.vchoisir))S.vchoix.push(d.vchoisir);render();return}
- if(d.vretirer){S.vchoix=S.vchoix.filter(x=>x!==d.vretirer);render();return}
- if(d.vjour){S.vjours=S.vjours||{};S.vjours[d.vjour]=!S.vjours[d.vjour];render();return}
+ const VV=S.vs&&S.vs[S.venf];
+ if(d.vtrouver!==undefined){VV.phase='recherche';render();return}
+ if(d.vpasser!==undefined){stopAnim();VV.phase='resultats';VV.fondu=true;render();VV.fondu=false;return}
+ if(d.vouvrir){VV.ouv=VV.ouv===d.vouvrir?null:d.vouvrir;render();return}
+ if(d.vchoisir){if(VV.choix.length<3&&!VV.choix.includes(d.vchoisir))VV.choix.push(d.vchoisir);render();return}
+ if(d.vretirer){VV.choix=VV.choix.filter(x=>x!==d.vretirer);render();return}
+ if(d.venvoyer!==undefined){VV.env=true;VV.ouv=null;VV.fondu=true;toast(L('Choix envoyés. La direction les voit aujourd\'hui.','أُرسلت الاختيارات. تراها الإدارة اليوم.'));render();VV.fondu=false;return}
+ if(d.vchanger!==undefined){VV.env=false;VV.disparu=null;VV.jours=0;render();return}
+ if(d.vprendre){const ord=VV.choix.filter(x=>x!==VV.disparu&&x!==d.vprendre);VV.choix=[d.vprendre].concat(ord).slice(0,3);VV.disparu=null;VV.jours=0;toast(L('Ce créneau devient votre premier choix. La direction le voit aujourd\'hui.','أصبح هذا الموعد اختياركم الأول. تراه الإدارة اليوم.'));render();return}
+ if(d.vautres!==undefined){VV.autres=!VV.autres;render();return}
+ if(d.venf){S.venf=d.venf;render();return}
+ if(d.vjour){VV.vjours[d.vjour]=!VV.vjours[d.vjour];render();return}
+ if(d.projquit!==undefined){go('classes');return}
  const a=d.act;if(!a)return;
  ({
   tiroir:()=>{S.tiroir=!S.tiroir},
@@ -1028,24 +1323,24 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-o
   autreNom:()=>{S.g.nom=['Al-Mizan','As-Sirat','Ar-Riyad'][(['Ar-Riyad','Al-Mizan','As-Sirat'].indexOf(S.g.nom)+1)%3]},
   tous369:()=>toast('Ouvre la liste des 369 candidats qui attendent l\'entretien (écran existant).'),
   vphoto:()=>toast(L('Ajout de la photo (écran existant du foyer).','إضافة الصورة (شاشة الأسرة).')),
-  vEnvoyer:()=>{S.venv=true;S.vouv=null;toast(L('Choix envoyés.','أُرسلت الاختيارات.'))},
-  vModifier:()=>{S.venv=false},
-  vAucun:()=>{S.vheures=true},
-  vEnvoyerHeures:()=>{S.vheuresEnv=true;toast(L('Heures envoyées.','أُرسلت الأوقات.'))}
+  vAucun:()=>{S.vs[S.venf].heures=true},
+  vAutreHoraire:()=>toast(L('Demande envoyée par le circuit qui existe (horaire contesté). La vitrine ne se rouvre pas.','أُرسل الطلب عبر المسار الموجود (موعد غير مناسب). لا تُفتح الواجهة من جديد.')),
+  vEnvoyerHeures:()=>{S.vs[S.etat==='vide'?'fanta':S.venf].heuresEnv=true;toast(L('Heures envoyées.','أُرسلت الأوقات.'))}
  }[a]||(()=>{}))();
  render()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.menu){S.menu=null;render();return}
+ if(ev.key==='Escape'&&S.ecran==='projection'){go('classes');return}
  if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('[data-ouvrir][role="link"]')){ev.preventDefault();go('dossier',ev.target.dataset.ouvrir)}});
 document.addEventListener('input',ev=>{if(ev.target.id==='q'){S.q=ev.target.value;render()}
  if(ev.target.matches('[data-gtxt]')){S.g.txt=ev.target.value;S.g.manque=null}});
 document.addEventListener('change',ev=>{if(ev.target.matches('[data-gel]')){S.g.eleves[ev.target.dataset.gel]=ev.target.checked;render()}
  if(ev.target.matches('[data-gcompris]')){S.g.compris=ev.target.checked;S.g.manque=null;render()}});
 /* lecture de l'adresse */
-function lireAdresse(){const p=new URLSearchParams(location.hash.slice(1));if(p.get('ecran')&&R[p.get('ecran')])S.ecran=p.get('ecran');if(['1280','1440','390'].includes(p.get('w')))S.w=+p.get('w');
+function lireAdresse(){const p=new URLSearchParams(location.hash.slice(1));if(p.get('ecran')&&R[p.get('ecran')])S.ecran=p.get('ecran');if(['1280','1440','1920','390'].includes(p.get('w')))S.w=+p.get('w');
  if(ETATS.some(e=>e[0]===p.get('etat')))S.etat=p.get('etat');if(p.get('lang')==='ar')S.lang='ar';if(['auto','light','dark'].includes(p.get('theme')))S.theme=p.get('theme');
- if(p.get('cas')&&CAS[S.ecran]&&CAS[S.ecran].some(c=>c[0]===p.get('cas')))S.cas[S.ecran]=p.get('cas');
+ if(p.get('cas')&&CAS[S.ecran]&&CAS[S.ecran].some(c=>c[0]===p.get('cas')))S.cas[S.ecran]=p.get('cas');if(S.ecran==='vitrine')S.vs=null;
  if(p.get('nu')==='1')document.body.classList.add('nu');
- if(p.get('sv'))S.sv=p.get('sv');if(p.get('aff'))S.aff=p.get('aff');if(p.get('dossier'))S.dossier=p.get('dossier');if(p.get('vouv'))S.vouv=p.get('vouv');if(p.get('fo')==='1')S.fo=true}
+ if(p.get('sv'))S.sv=p.get('sv');if(p.get('aff'))S.aff=p.get('aff');if(p.get('dossier'))S.dossier=p.get('dossier');if(p.get('vouv'))S.vouvParam=p.get('vouv');if(p.get('fo')==='1')S.fo=true}
 lireAdresse();
 window.addEventListener('hashchange',()=>{lireAdresse();S.g=null;render()});
 render();
