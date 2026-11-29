@@ -19,9 +19,11 @@ Branche `claude/student-management-redesign-c8uhaq-s-antifuite`. Migration `2026
 - Régression : scénarios messagerie, compte officiel, lire fil, Praxis px5, px6, candidats, dossier complet, travail, push : verts.
 
 ## Non prouvé / bloqué
-- Le socle `20261210115000` n'existe pas encore : testé contre un FAUX socle (hors dépôt) qui suit les signatures du contrat. Les
-  signatures réelles de `ge_notifier_personne(uuid,text,jsonb,text,text)`, `ge_reponse`, `ge_refuser`, `ge_ouvrir` sont supposées (le
-  préflight échoue proprement si elles diffèrent).
+- (29/11, 2e passage) Rejoue contre le VRAI socle `20261210115000` : signatures identiques, 105 controles verts, non-regression verte
+  (messagerie, compte officiel, Praxis, push, scenarios_ge_socle). `20261210115500` (evenements `contact_masque`, `fuite_signalee`)
+  n'etait pas encore poussee : simulee localement ; le CHECK `notifications_destination_check` n'accepte que des destinations listees,
+  donc : expediteur enseignant -> `/enseignant/classes`, direction -> `/admin/operations/communications/messages/<fil>` (aussi pour
+  `fuite_signalee`, qui ne pointe donc plus vers une page de signalements inexistante).
 - Concurrence de deux décisions : une seule session ; repose sur `FOR UPDATE`.
 - `ci.yml` ne rejoue pas ce scénario (fichier interdit pour moi). Les événements `contact_masque` et `fuite_signalee` doivent être
   acceptés par la table des notifications et affichés (lot écrans BARRE-INSCRIPTIONS) ; destination `/admin/equipe/signalements-contact` non vérifiée.

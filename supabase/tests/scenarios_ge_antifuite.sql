@@ -227,11 +227,11 @@ BEGIN
       WHERE m.cle_idempotence = 'af000000-0000-4000-8000-000000000003')
     = 'Appelez-moi au 06 12 34 56 78 ou écrivez à ali@gmail.com, merci', 'l''original est dans l''archive privee');
   PERFORM pg_temp.vrai((SELECT count(*) FROM private.af_signalements) = 2, 'un signalement par message masque (le rejeu n''en ajoute pas)');
-  PERFORM pg_temp.vrai((SELECT count(*) FROM private.test_notifs WHERE evenement = 'contact_masque'
-      AND profil = 'af000000-0000-4000-8000-0000000000b1') = 1,
+  PERFORM pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE evenement = 'contact_masque'
+      AND destinataire = 'af000000-0000-4000-8000-0000000000b1') = 1,
     'l''expediteur est prevenu une seule fois malgre deux messages masques');
-  PERFORM pg_temp.vrai((SELECT count(*) FROM private.test_notifs WHERE evenement = 'fuite_signalee') = 2
-    AND (SELECT count(DISTINCT source_id) FROM private.test_notifs WHERE evenement = 'fuite_signalee') = 1,
+  PERFORM pg_temp.vrai((SELECT count(*) FROM public.notifications WHERE evenement = 'fuite_signalee') = 2
+    AND (SELECT count(DISTINCT params ->> 'source_id') FROM public.notifications WHERE evenement = 'fuite_signalee') = 1,
     'les responsables (2 admins) sont prevenus une seule fois pour deux messages du meme fil en 24 h');
   PERFORM pg_temp.vrai((SELECT count(*) FROM private.ge_journal WHERE geste = 'af_masquer' AND code = 'contact_masque') = 2,
     'chaque masquage est journalise');
@@ -301,9 +301,9 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.refus($$SELECT public.lister_signalements_contact()$$, '42501', 'associe sans capacite : liste refusee');
 RESET ROLE;
 -- l'associe recoit la capacite messages.signalements_contact (ligne active)
-INSERT INTO private.capacites_accordees (profile_id, capacite, effet) VALUES
-  ('af000000-0000-4000-8000-0000000000a2', 'messages.signalements_contact', 'accordee'),
-  ('af000000-0000-4000-8000-0000000000a2', 'messages.lire_litige', 'accordee');
+INSERT INTO private.capacites_accordees (profile_id, capacite, effet, decide_par, motif, cle) VALUES
+  ('af000000-0000-4000-8000-0000000000a2', 'messages.signalements_contact', 'accordee', 'af000000-0000-4000-8000-0000000000a1', 'test', 'af000000-0000-4000-8000-000000000f01'),
+  ('af000000-0000-4000-8000-0000000000a2', 'messages.lire_litige', 'accordee', 'af000000-0000-4000-8000-0000000000a1', 'test', 'af000000-0000-4000-8000-000000000f01');
 SELECT pg_temp.qui('af000000-0000-4000-8000-0000000000a2','associe');
 SET LOCAL ROLE authenticated;
 DO $t$
