@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'eleves_supabase.dart' show lirePage;
 import 'modeles_eleves_familles.dart';
+import 'modeles_personnes.dart';
 import 'page_curseur.dart';
 import 'port_eleves.dart';
 
@@ -19,6 +20,7 @@ class FamillesSupabase implements PortFamilles {
     VueFamilles vue, {
     String? recherche,
     bool mesDossiers = false,
+    SignalEleve? signal,
     String? curseur,
     int taille = 50,
   }) async => lirePage<LigneFamille>(
@@ -27,7 +29,10 @@ class FamillesSupabase implements PortFamilles {
       params: <String, dynamic>{
         'p_vue': vue.valeurSql,
         'p_recherche': recherche,
-        'p_filtre': <String, Object?>{if (mesDossiers) 'mesDossiers': true},
+        'p_filtre': <String, Object?>{
+          if (mesDossiers) 'mesDossiers': true,
+          if (signal != null) 'signal': signal.code,
+        },
         'p_curseur': curseur,
         'p_taille': taille,
       },

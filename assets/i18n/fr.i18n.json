@@ -19057,6 +19057,7 @@
         "signalementOuvert": "Signalement ouvert",
         "demandeFamille": "Demande de la famille",
         "departPrevu": "Départ prévu",
+        "accesEchu": "Accès échu",
         "inconnu": "À vérifier"
       },
       "plusSignaux": "{n} de plus",
@@ -19080,6 +19081,7 @@
     },
     "familles": {
       "titre": "Familles",
+      "filtreAccesEchu": "Accès échus",
       "vues": "Vues de la liste des familles",
       "vue": {
         "actives": "Actives",

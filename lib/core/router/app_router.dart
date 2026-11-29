@@ -2553,14 +2553,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // La liste des familles, et la page d'une famille (l'arbre, F5).
       GoRouteSure(
         path: RoutesGestionEleves.familles,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.elevesFamilles,
           child: GardeCapacite(
             capacite: CapaciteDirection.elevesVoir,
             child: PageDifferee(
               cle: 'd_familles_page',
               charger: d_familles_page.loadLibrary,
-              construire: () => d_familles_page.FamillesPage(),
+              construire: () => d_familles_page.FamillesPage(
+                signalInitial: etat.uri.queryParameters['signal'],
+              ),
             ),
           ),
         ),

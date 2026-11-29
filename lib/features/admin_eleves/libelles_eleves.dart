@@ -42,6 +42,7 @@ String libelleSignal(SignalEleve s) => switch (s) {
   SignalEleve.signalementOuvert => t.ge.eleves.signal.signalementOuvert,
   SignalEleve.demandeFamille => t.ge.eleves.signal.demandeFamille,
   SignalEleve.departPrevu => t.ge.eleves.signal.departPrevu,
+  SignalEleve.accesEchu => t.ge.eleves.signal.accesEchu,
   _ => t.ge.eleves.signal.inconnu,
 };
 

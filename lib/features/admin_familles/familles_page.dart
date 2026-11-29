@@ -27,6 +27,7 @@ import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/controle_segmente.dart' show Segment;
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/selecteur_section.dart';
@@ -38,7 +39,11 @@ import '../admin_eleves/libelles_eleves.dart';
 @immutable
 class RequeteFamilles {
   /// Cree une requete.
-  const RequeteFamilles({required this.vue, this.recherche = ''});
+  const RequeteFamilles({
+    required this.vue,
+    this.recherche = '',
+    this.accesEchus = false,
+  });
 
   /// La vue.
   final VueFamilles vue;
@@ -46,14 +51,18 @@ class RequeteFamilles {
   /// Le texte cherche.
   final String recherche;
 
+  /// Vrai : seules les familles au titulaire a l'acces echu.
+  final bool accesEchus;
+
   @override
   bool operator ==(Object other) =>
       other is RequeteFamilles &&
       other.vue == vue &&
-      other.recherche == recherche;
+      other.recherche == recherche &&
+      other.accesEchus == accesEchus;
 
   @override
-  int get hashCode => Object.hash(vue, recherche);
+  int get hashCode => Object.hash(vue, recherche, accesEchus);
 }
 
 /// La premiere page de la requete (pas de relance automatique).
@@ -62,20 +71,30 @@ famillesPremierePageProvider = FutureProvider.autoDispose
     .family<PageCurseur<LigneFamille>, RequeteFamilles>(
       (Ref ref, RequeteFamilles r) => ref
           .watch(portFamillesProvider)
-          .lister(r.vue, recherche: r.recherche.isEmpty ? null : r.recherche),
+          .lister(
+            r.vue,
+            recherche: r.recherche.isEmpty ? null : r.recherche,
+            signal: r.accesEchus ? SignalEleve.accesEchu : null,
+          ),
       retry: (int _, Object _) => null,
     );
 
 /// La page Familles.
 class FamillesPage extends ConsumerStatefulWidget {
   /// Cree la page.
-  const FamillesPage({super.key});
+  const FamillesPage({super.key, this.signalInitial});
+
+  /// Le signal de l'adresse (`?signal=acces_echu`) ; seul celui-la est lu.
+  final String? signalInitial;
 
   /// La cle de la page.
   static const Key clePage = ValueKey<String>('familles-page');
 
   /// La cle d'une ligne de famille.
   static Key cleLigne(String id) => ValueKey<String>('famille-$id');
+
+  /// La cle du filtre « Acces echus ».
+  static const Key cleAccesEchus = ValueKey<String>('familles-acces-echus');
 
   /// La cle du lien « Voir la suite ».
   static const Key cleSuite = ValueKey<String>('familles-suite');
@@ -85,7 +104,10 @@ class FamillesPage extends ConsumerStatefulWidget {
 }
 
 class _FamillesPageState extends ConsumerState<FamillesPage> {
-  VueFamilles _vue = VueFamilles.actives;
+  late VueFamilles _vue = widget.signalInitial == 'acces_echu'
+      ? VueFamilles.toutes
+      : VueFamilles.actives;
+  late bool _accesEchus = widget.signalInitial == 'acces_echu';
   String _recherche = '';
   final TextEditingController _saisie = TextEditingController();
   Timer? _attente;
@@ -95,6 +117,17 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   String? _curseur;
   bool _suiteEnCours = false;
   bool _suiteEchec = false;
+
+  @override
+  void didUpdateWidget(FamillesPage ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.signalInitial != widget.signalInitial) {
+      // L'adresse a change (la tuile du tableau de bord, une alerte) : la page
+      // la suit.
+      _accesEchus = widget.signalInitial == 'acces_echu';
+      if (_accesEchus) _vue = VueFamilles.toutes;
+    }
+  }
 
   @override
   void dispose() {
@@ -122,6 +155,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
           .lister(
             r.vue,
             recherche: r.recherche.isEmpty ? null : r.recherche,
+            signal: r.accesEchus ? SignalEleve.accesEchu : null,
             curseur: curseur,
           );
       if (!mounted || _suiteDe != r) return;
@@ -154,6 +188,7 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
     final RequeteFamilles requete = RequeteFamilles(
       vue: _vue,
       recherche: _recherche,
+      accesEchus: _accesEchus,
     );
     if (_suiteDe != requete) {
       _suiteDe = requete;
@@ -224,6 +259,15 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         _appliquer(s);
       },
     );
+    final Widget accesEchus = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: FilterPill(
+        key: FamillesPage.cleAccesEchus,
+        libelle: t.ge.familles.filtreAccesEchu,
+        retenue: _accesEchus,
+        onPress: () => setState(() => _accesEchus = !_accesEchus),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -231,12 +275,13 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         Ecart.vMd,
         if (DataCollection.enTableau(context))
           Row(
+            spacing: AppSpacing.md,
             children: <Widget>[
               SizedBox(width: AppPage.largeurVolet, child: recherche),
+              accesEchus,
             ],
           )
-        else
-          recherche,
+        else ...<Widget>[recherche, Ecart.vMd, accesEchus],
         Ecart.vMd,
       ],
     );

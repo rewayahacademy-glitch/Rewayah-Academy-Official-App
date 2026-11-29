@@ -19069,6 +19069,7 @@
         "signalementOuvert": "Open report",
         "demandeFamille": "Family request",
         "departPrevu": "Leaving soon",
+        "accesEchu": "Access expired",
         "inconnu": "To check"
       },
       "plusSignaux": "{n} more",
@@ -19092,6 +19093,7 @@
     },
     "familles": {
       "titre": "Families",
+      "filtreAccesEchu": "Expired access",
       "vues": "Family list views",
       "vue": {
         "actives": "Active",

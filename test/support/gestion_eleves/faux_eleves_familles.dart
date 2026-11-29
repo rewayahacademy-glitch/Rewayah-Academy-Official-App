@@ -136,14 +136,19 @@ class FauxFamilles implements PortFamilles {
   /// Erreur de lecture.
   final Object? erreurLecture;
 
+  /// Le signal demande a chaque lecture (nul : aucun).
+  final List<SignalEleve?> signauxDemandes = <SignalEleve?>[];
+
   @override
   Future<PageCurseur<LigneFamille>> lister(
     VueFamilles vue, {
     String? recherche,
     bool mesDossiers = false,
+    SignalEleve? signal,
     String? curseur,
     int taille = 50,
   }) async {
+    signauxDemandes.add(signal);
     await retenue?.future;
     if (erreurLecture != null) {
       Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
@@ -151,6 +156,7 @@ class FauxFamilles implements PortFamilles {
     final String q = (recherche ?? '').toLowerCase();
     final List<LigneFamille> l = familles
         .where((f) => q.length < 2 || f.nom.toLowerCase().contains(q))
+        .where((f) => signal == null || f.signaux.contains(signal))
         .toList();
     return PageCurseur<LigneFamille>(
       lignes: l,

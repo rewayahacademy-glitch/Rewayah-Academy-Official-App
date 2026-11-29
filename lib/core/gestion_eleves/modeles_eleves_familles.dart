@@ -28,6 +28,7 @@ SignalEleve signalDepuisSql(String? v) => switch (v) {
   'signalement_ouvert' => SignalEleve.signalementOuvert,
   'demande_famille' => SignalEleve.demandeFamille,
   'depart_prevu' => SignalEleve.departPrevu,
+  'acces_echu' => SignalEleve.accesEchu,
   _ => SignalEleve.inconnu,
 };
 

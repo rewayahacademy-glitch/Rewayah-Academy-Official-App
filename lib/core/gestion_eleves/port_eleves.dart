@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'eleves_supabase.dart';
 import 'familles_supabase.dart';
 import 'modeles_eleves_familles.dart';
+import 'modeles_personnes.dart';
 import 'page_curseur.dart';
 
 /// Les vues de la liste Eleves (`lister_eleves.p_vue`).
@@ -162,6 +163,7 @@ abstract interface class PortFamilles {
     VueFamilles vue, {
     String? recherche,
     bool mesDossiers = false,
+    SignalEleve? signal,
     String? curseur,
     int taille = 50,
   });

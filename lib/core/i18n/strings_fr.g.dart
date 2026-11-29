@@ -29813,6 +29813,9 @@ class Traductions$ge$familles$fr {
 	/// fr: 'Familles'
 	String get titre => 'Familles';
 
+	/// fr: 'Accès échus'
+	String get filtreAccesEchu => 'Accès échus';
+
 	/// fr: 'Vues de la liste des familles'
 	String get vues => 'Vues de la liste des familles';
 
@@ -52993,6 +52996,9 @@ class Traductions$ge$eleves$signal$fr {
 
 	/// fr: 'Départ prévu'
 	String get departPrevu => 'Départ prévu';
+
+	/// fr: 'Accès échu'
+	String get accesEchu => 'Accès échu';
 
 	/// fr: 'À vérifier'
 	String get inconnu => 'À vérifier';
@@ -77414,6 +77420,7 @@ extension on Traductions {
 			'ge.eleves.signal.signalementOuvert' => 'Signalement ouvert',
 			'ge.eleves.signal.demandeFamille' => 'Demande de la famille',
 			'ge.eleves.signal.departPrevu' => 'Départ prévu',
+			'ge.eleves.signal.accesEchu' => 'Accès échu',
 			'ge.eleves.signal.inconnu' => 'À vérifier',
 			'ge.eleves.plusSignaux' => ({required Object n}) => '${n} de plus',
 			'ge.eleves.depart' => ({required Object date}) => 'Départ le ${date}',
@@ -77434,6 +77441,7 @@ extension on Traductions {
 			'ge.eleves.erreur' => 'La liste des élèves n’a pas pu être lue. Réessayez.',
 			'ge.eleves.effacerFiltres' => 'Effacer les filtres',
 			'ge.familles.titre' => 'Familles',
+			'ge.familles.filtreAccesEchu' => 'Accès échus',
 			'ge.familles.vues' => 'Vues de la liste des familles',
 			'ge.familles.vue.actives' => 'Actives',
 			'ge.familles.vue.aSuivre' => 'À suivre',
@@ -77510,6 +77518,8 @@ extension on Traductions {
 			'ge.personnes.suivant' => 'Suivant',
 			'ge.personnes.retourListe' => 'Retour à la liste',
 			'ge.personnes.reessayer' => 'Réessayer',
+			_ => null,
+		} ?? switch (path) {
 			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'Ouvrir ${nom}',
 			'ge.personnes.ageAnnee' => ({required Object annee}) => 'né en ${annee}',
 			_ => null,

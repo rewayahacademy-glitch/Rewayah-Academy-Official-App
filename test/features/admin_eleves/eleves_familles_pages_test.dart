@@ -18,7 +18,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_retraits_comptes.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
@@ -26,12 +28,17 @@ import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
 import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
+import 'package:rewayah_academy/features/mfa_controleur/double_verification.dart';
+import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
@@ -224,8 +231,45 @@ GroupeAdmin _groupe(String id, String libelle) => GroupeAdmin(
   actif: true,
 );
 
+/// Le port de la double verification : garde les codes saisis.
+class _PortMfa implements PortMfa {
+  final List<String> codes = <String>[];
+
+  @override
+  Future<SituationMfa> situation() async => const MfaAVerifier('f1');
+
+  @override
+  Future<EnrolementTotp> enroler() => throw UnimplementedError();
+
+  @override
+  Future<void> verifier({
+    required String facteurId,
+    required String code,
+  }) async => codes.add(code);
+}
+
+/// La direction, en `aal1` : le serveur refuse puis accepte apres le code.
+class _SessionDirection extends SessionControleur {
+  @override
+  SessionState build() => const SessionState(
+    resolue: true,
+    role: AppRole.admin,
+    profileId: 'p1',
+    accountStatus: AccountStatus.active,
+    lectureProfil: LectureProfil.presente,
+    doubleVerificationFaite: false,
+  );
+}
+
 /// Le port des retraits de comptes : garde les identifiants envoyes.
 class _PortRetraits implements PortRetraitsComptes {
+  /// Refus de droit (double verification) a rendre avant d'accepter.
+  int refusAvant = 0;
+
+  /// Tous les appels recus, refuses compris.
+  int appels = 0;
+
+  /// Les envois acceptes.
   final List<List<String>> envois = <List<String>>[];
 
   @override
@@ -234,6 +278,11 @@ class _PortRetraits implements PortRetraitsComptes {
     String? motif,
     bool anonymiserMaintenant = false,
   }) async {
+    appels++;
+    if (refusAvant > 0) {
+      refusAvant--;
+      throw const PermissionInsuffisante('aal2');
+    }
     envois.add(ids);
     return <ResultatRetrait>[
       for (final String id in ids)
@@ -439,6 +488,66 @@ void main() {
       expect(port.envois.single, <String>['e0']);
     });
 
+    testWidgets('« Supprimer ce compte » de bout en bout : menu de la ligne, '
+        'confirmation, double verification, le serveur recoit le bon '
+        'identifiant une seule fois', (tester) async {
+      final _PortRetraits port = _PortRetraits()..refusAvant = 1;
+      final _PortMfa mfa = _PortMfa();
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/eleves',
+        ecran: (_) => const ElevesPage(),
+        surcharges: <Override>[
+          ..._surcharges(retraits: port),
+          portMfaProvider.overrideWithValue(mfa),
+          sessionProvider.overrideWith(_SessionDirection.new),
+        ],
+        largeur: 1440,
+        hauteur: 900,
+      );
+      await tester.tap(find.byType(MenuActions).first);
+      await laisser(tester);
+      await tester.tap(find.text('Supprimer ce compte'));
+      await laisser(tester);
+      expect(port.appels, 0);
+      await tester.tap(find.text('Supprimer le compte').last);
+      await laisser(tester);
+      // Le serveur a refuse (aal1) : le code est demande, rien n'a ete accepte.
+      expect(port.appels, 1);
+      expect(port.envois, isEmpty);
+      expect(find.text('Code de vérification'), findsWidgets);
+      await tester.enterText(find.byKey(CleDoubleVerification.champ), '123456');
+      await tester.tap(find.byKey(CleDoubleVerification.confirmer));
+      await laisser(tester);
+      expect(mfa.codes, <String>['123456']);
+      expect(port.appels, 2);
+      expect(port.envois, hasLength(1));
+      expect(port.envois.single, <String>['e0']);
+    });
+
+    testWidgets(
+      '« Supprimer ce compte » : annuler la confirmation n\u2019envoie '
+      'rien',
+      (tester) async {
+        final _PortRetraits port = _PortRetraits();
+        await monterRecrutement(
+          tester,
+          chemin: '/admin/eleves',
+          ecran: (_) => const ElevesPage(),
+          surcharges: _surcharges(retraits: port),
+          largeur: 1440,
+          hauteur: 900,
+        );
+        await tester.tap(find.byType(MenuActions).first);
+        await laisser(tester);
+        await tester.tap(find.text('Supprimer ce compte'));
+        await laisser(tester);
+        await tester.tap(find.text(t.admin.comptes.retrait.rester).last);
+        await laisser(tester);
+        expect(port.appels, 0);
+      },
+    );
+
     testWidgets('vide : une phrase, pas un tableau vide', (tester) async {
       await _monterEleves(
         tester,
@@ -542,6 +651,69 @@ void main() {
       await tester.tap(find.byKey(FamillesPage.cleLigne('f0')));
       await laisser(tester);
       expect(find.text('temoin:/admin/familles/:foyerId'), findsOneWidget);
+    });
+
+    LigneFamille ligneAcces(String id, String nom, {required bool echu}) =>
+        LigneFamille(
+          id: id,
+          nom: nom,
+          etat: EtatFamille.active,
+          titulairePrenom: 'Karim',
+          titulaireNom: nom,
+          secondAdulte: false,
+          eleves: 1,
+          elevesActifs: 1,
+          signaux: echu ? <SignalEleve>[SignalEleve.accesEchu] : const [],
+          dette: false,
+          couleur: 0,
+        );
+
+    testWidgets('« Acces echus » : le filtre est visible, retenu depuis '
+        'l\'adresse (`?signal=acces_echu`), le serveur recoit le signal et '
+        'la liste se reduit ; le relacher rend toute la liste', (tester) async {
+      final FauxFamilles faux = FauxFamilles(
+        familles: <LigneFamille>[
+          ligneAcces('a', 'Echeance', echu: true),
+          ligneAcces('b', 'Tranquille', echu: false),
+        ],
+      );
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles',
+        ecran: (_) => const FamillesPage(signalInitial: 'acces_echu'),
+        autres: <String>['/admin/familles/:foyerId'],
+        surcharges: _surcharges(familles: faux),
+      );
+      final Finder pilule = find.byKey(FamillesPage.cleAccesEchus);
+      expect(pilule, findsOneWidget);
+      expect(find.text(f.filtreAccesEchu), findsOneWidget);
+      expect(tester.widget<FilterPill>(pilule).retenue, isTrue);
+      expect(faux.signauxDemandes.last, SignalEleve.accesEchu);
+      expect(find.byKey(FamillesPage.cleLigne('a')), findsOneWidget);
+      expect(find.byKey(FamillesPage.cleLigne('b')), findsNothing);
+      // La ligne porte le mot du signal.
+      expect(find.text(t.ge.eleves.signal.accesEchu), findsWidgets);
+      await tester.tap(pilule);
+      await laisser(tester);
+      expect(faux.signauxDemandes.last, isNull);
+      expect(find.byKey(FamillesPage.cleLigne('a')), findsOneWidget);
+      expect(find.byKey(FamillesPage.cleLigne('b')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sans signal dans l\'adresse : le filtre est la, relache, et '
+        'le serveur ne recoit aucun signal', (tester) async {
+      final FauxFamilles faux = FauxFamilles(
+        familles: <LigneFamille>[ligneAcces('a', 'Echeance', echu: true)],
+      );
+      await monter(tester, faux: faux);
+      expect(
+        tester
+            .widget<FilterPill>(find.byKey(FamillesPage.cleAccesEchus))
+            .retenue,
+        isFalse,
+      );
+      expect(faux.signauxDemandes.last, isNull);
     });
 
     testWidgets('vide et erreur', (tester) async {
@@ -665,6 +837,41 @@ void main() {
       expect(port.envois, isEmpty);
       await tester.tap(find.text('Supprimer le compte').last);
       await laisser(tester);
+      expect(port.envois.single, <String>['a1']);
+    });
+
+    testWidgets('« Supprimer ce compte » de bout en bout depuis l\u2019en-tete '
+        'de la famille : confirmation, double verification, le titulaire, une '
+        'seule fois', (tester) async {
+      final _PortRetraits port = _PortRetraits()..refusAvant = 1;
+      final _PortMfa mfa = _PortMfa();
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles/f0',
+        ecran: (_) => const FamillePage(foyerId: 'f0'),
+        autres: <String>['/admin/familles', '/admin/eleves/:eleveId'],
+        surcharges: <Override>[
+          ..._surcharges(retraits: port),
+          portMfaProvider.overrideWithValue(mfa),
+          sessionProvider.overrideWith(_SessionDirection.new),
+        ],
+        largeur: 1440,
+        hauteur: 1800,
+      );
+      await tester.tap(find.byType(MenuActions).first);
+      await laisser(tester);
+      await tester.tap(find.text('Supprimer ce compte'));
+      await laisser(tester);
+      expect(port.appels, 0);
+      await tester.tap(find.text('Supprimer le compte').last);
+      await laisser(tester);
+      expect(port.appels, 1);
+      expect(port.envois, isEmpty);
+      await tester.enterText(find.byKey(CleDoubleVerification.champ), '654321');
+      await tester.tap(find.byKey(CleDoubleVerification.confirmer));
+      await laisser(tester);
+      expect(mfa.codes, <String>['654321']);
+      expect(port.appels, 2);
       expect(port.envois.single, <String>['a1']);
     });
 

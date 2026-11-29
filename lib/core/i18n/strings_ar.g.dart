@@ -14814,6 +14814,7 @@ class _Traductions$ge$familles$ar extends Traductions$ge$familles$fr {
 
 	// Translations
 	@override String get titre => 'العائلات';
+	@override String get filtreAccesEchu => 'انتهاء الوصول';
 	@override String get vues => 'عروض قائمة العائلات';
 	@override late final _Traductions$ge$familles$vue$ar vue = _Traductions$ge$familles$vue$ar._(_root);
 	@override String get recherche => 'البحث عن عائلة';
@@ -27169,6 +27170,7 @@ class _Traductions$ge$eleves$signal$ar extends Traductions$ge$eleves$signal$fr {
 	@override String get signalementOuvert => 'بلاغ مفتوح';
 	@override String get demandeFamille => 'طلب من العائلة';
 	@override String get departPrevu => 'مغادرة مقررة';
+	@override String get accesEchu => 'انتهى الوصول';
 	@override String get inconnu => 'للتحقق';
 }
 
@@ -47687,6 +47689,7 @@ extension on TraductionsAr {
 			'ge.eleves.signal.signalementOuvert' => 'بلاغ مفتوح',
 			'ge.eleves.signal.demandeFamille' => 'طلب من العائلة',
 			'ge.eleves.signal.departPrevu' => 'مغادرة مقررة',
+			'ge.eleves.signal.accesEchu' => 'انتهى الوصول',
 			'ge.eleves.signal.inconnu' => 'للتحقق',
 			'ge.eleves.plusSignaux' => ({required Object n}) => '⁨${n}⁩ أخرى',
 			'ge.eleves.depart' => ({required Object date}) => 'المغادرة في ⁨${date}⁩',
@@ -47707,6 +47710,7 @@ extension on TraductionsAr {
 			'ge.eleves.erreur' => 'تعذرت قراءة قائمة الطلاب. أعد المحاولة.',
 			'ge.eleves.effacerFiltres' => 'مسح المرشحات',
 			'ge.familles.titre' => 'العائلات',
+			'ge.familles.filtreAccesEchu' => 'انتهاء الوصول',
 			'ge.familles.vues' => 'عروض قائمة العائلات',
 			'ge.familles.vue.actives' => 'نشطة',
 			'ge.familles.vue.aSuivre' => 'للمتابعة',
@@ -47783,6 +47787,8 @@ extension on TraductionsAr {
 			'ge.personnes.suivant' => 'التالي',
 			'ge.personnes.retourListe' => 'العودة إلى القائمة',
 			'ge.personnes.reessayer' => 'أعد المحاولة',
+			_ => null,
+		} ?? switch (path) {
 			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'فتح ⁨${nom}⁩',
 			'ge.personnes.ageAnnee' => ({required Object annee}) => 'مولود سنة ⁨${annee}⁩',
 			_ => null,

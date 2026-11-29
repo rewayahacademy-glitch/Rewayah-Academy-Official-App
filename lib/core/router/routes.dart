@@ -992,7 +992,7 @@ abstract final class Routes {
   /// Les comptes dont l'acces provisoire est echu (DASH-ADM-ECHUS) : la meme
   /// page, ouverte filtree, cible de « Acces echus » du Centre de commande.
   static const String adminPersonnesComptesEchus =
-      '$adminPersonnesComptes?filtre=echus';
+      '/admin/familles?signal=acces_echu';
 
   /// Domaine Pedagogie.
   static const String adminPedagogie = '/admin/pedagogie';

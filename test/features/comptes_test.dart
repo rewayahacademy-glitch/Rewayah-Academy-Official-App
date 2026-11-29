@@ -815,14 +815,14 @@ void main() {
     ) async {
       final GoRouter routeur = await monterRouteur(
         tester,
-        Routes.adminPersonnesComptesEchus,
+        '${Routes.adminPersonnesComptes}?filtre=echus',
         source: FausseSourceSession(sessionActive(AppRole.admin)),
         taille: const Size(1440, 900),
         surcharges: <Override>[
           serviceComptesProvider.overrideWithValue(_FauxServiceComptes(jeu())),
         ],
       );
-      expect(lieu(routeur), Routes.adminPersonnesComptesEchus);
+      expect(lieu(routeur), '${Routes.adminPersonnesComptes}?filtre=echus');
       expect(find.byType(ComptesPage), findsOneWidget);
       expect(find.textContaining('Echue'), findsWidgets);
       expect(find.textContaining('Encore'), findsNothing);

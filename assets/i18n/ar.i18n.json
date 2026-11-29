@@ -20069,6 +20069,7 @@
         "signalementOuvert": "بلاغ مفتوح",
         "demandeFamille": "طلب من العائلة",
         "departPrevu": "مغادرة مقررة",
+        "accesEchu": "انتهى الوصول",
         "inconnu": "للتحقق"
       },
       "plusSignaux": "⁨{n}⁩ أخرى",
@@ -20092,6 +20093,7 @@
     },
     "familles": {
       "titre": "العائلات",
+      "filtreAccesEchu": "انتهاء الوصول",
       "vues": "عروض قائمة العائلات",
       "vue": {
         "actives": "نشطة",

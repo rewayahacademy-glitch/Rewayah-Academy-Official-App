@@ -14281,6 +14281,7 @@ class _Traductions$ge$familles$en extends Traductions$ge$familles$fr {
 
 	// Translations
 	@override String get titre => 'Families';
+	@override String get filtreAccesEchu => 'Expired access';
 	@override String get vues => 'Family list views';
 	@override late final _Traductions$ge$familles$vue$en vue = _Traductions$ge$familles$vue$en._(_root);
 	@override String get recherche => 'Search for a family';
@@ -26177,6 +26178,7 @@ class _Traductions$ge$eleves$signal$en extends Traductions$ge$eleves$signal$fr {
 	@override String get signalementOuvert => 'Open report';
 	@override String get demandeFamille => 'Family request';
 	@override String get departPrevu => 'Leaving soon';
+	@override String get accesEchu => 'Access expired';
 	@override String get inconnu => 'To check';
 }
 
@@ -46639,6 +46641,7 @@ extension on TraductionsEn {
 			'ge.eleves.signal.signalementOuvert' => 'Open report',
 			'ge.eleves.signal.demandeFamille' => 'Family request',
 			'ge.eleves.signal.departPrevu' => 'Leaving soon',
+			'ge.eleves.signal.accesEchu' => 'Access expired',
 			'ge.eleves.signal.inconnu' => 'To check',
 			'ge.eleves.plusSignaux' => ({required Object n}) => '${n} more',
 			'ge.eleves.depart' => ({required Object date}) => 'Leaves on ${date}',
@@ -46659,6 +46662,7 @@ extension on TraductionsEn {
 			'ge.eleves.erreur' => 'The student list could not be read. Try again.',
 			'ge.eleves.effacerFiltres' => 'Clear the filters',
 			'ge.familles.titre' => 'Families',
+			'ge.familles.filtreAccesEchu' => 'Expired access',
 			'ge.familles.vues' => 'Family list views',
 			'ge.familles.vue.actives' => 'Active',
 			'ge.familles.vue.aSuivre' => 'To follow',
@@ -46735,6 +46739,8 @@ extension on TraductionsEn {
 			'ge.personnes.suivant' => 'Next',
 			'ge.personnes.retourListe' => 'Back to the list',
 			'ge.personnes.reessayer' => 'Try again',
+			_ => null,
+		} ?? switch (path) {
 			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'Open ${nom}',
 			'ge.personnes.ageAnnee' => ({required Object annee}) => 'born in ${annee}',
 			_ => null,
