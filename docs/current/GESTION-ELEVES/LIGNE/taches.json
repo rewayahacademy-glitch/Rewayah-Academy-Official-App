@@ -1,5 +1,5 @@
 {
- "mis_a_jour": "2026-11-28T23:40Z",
+ "mis_a_jour": "2026-11-29T00:35Z",
  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
  "taches": [
   {
@@ -10,10 +10,10 @@
    "zone": "doc",
    "modele": "fable",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "prouvee",
+   "branche": "claude/student-management-redesign-c8uhaq-arch-moteurs",
    "pr": null,
-   "preuve": null
+   "preuve": "MOTEURS.md (994 lignes, Fable, commit 571d42b1) : 4 fonctions, 3 bandes, 31 réglages, 44 cas de référence"
   },
   {
    "id": "V0-ARCH-CONTRAT",
@@ -23,10 +23,10 @@
    "zone": "doc",
    "modele": "fable",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "prouvee",
+   "branche": "claude/student-management-redesign-c8uhaq-arch-contrat",
    "pr": null,
-   "preuve": null
+   "preuve": "CONTRAT-V1.md (1396 lignes, Fable) : conventions, 9 rubriques de capacités, socle, 6 lots serveur, Dart, ordre de fusion"
   },
   {
    "id": "V0-DIAG-EQUIPE",
@@ -36,10 +36,10 @@
    "zone": "serveur+ecran",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
+   "statut": "pr_ouverte",
+   "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
+   "pr": 727,
+   "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation)"
   },
   {
    "id": "V0-DIAG-PAIEMENT",
@@ -49,10 +49,10 @@
    "zone": "serveur",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
+   "statut": "pr_ouverte",
+   "branche": "claude/student-management-redesign-c8uhaq-paiement-correctif",
+   "pr": 728,
+   "preuve": "cause principale = règle « pas d'avance sans classe » (16 des 19 élèves sans classe en prod) ; défaut corrigé = dette de famille bloquant le prépaiement ; 30 contrôles verts ; migration 20261210100000 + Edge recharge-payer"
   },
   {
    "id": "V0-DIAG-COMPTES",
@@ -62,10 +62,10 @@
    "zone": "lecture",
    "modele": "sonnet",
    "depend_de": [],
-   "statut": "a_faire",
+   "statut": "prouvee",
    "branche": null,
    "pr": null,
-   "preuve": null
+   "preuve": "rapports/V0-DIAG-COMPTES.md (lecture code + prod, 28/11 23:58)"
   },
   {
    "id": "V0-INVENTAIRE-PAGES",
@@ -75,8 +75,23 @@
    "zone": "lecture",
    "modele": "haiku",
    "depend_de": [],
-   "statut": "a_faire",
+   "statut": "prouvee",
    "branche": null,
+   "pr": null,
+   "preuve": "rapports/V0-INVENTAIRE-PAGES.md (grep, 28/11 23:55)"
+  },
+  {
+   "id": "V1-SOCLE",
+   "vague": 1,
+   "lot": "SOCLE",
+   "titre": "Socle commun : migration 20261210115000_ge_socle.sql (CONTRAT §1.10, catalogue §2.2) et socle Dart (§4.2)",
+   "zone": "serveur+ecran",
+   "modele": "sonnet",
+   "depend_de": [
+    "V0-ARCH-CONTRAT"
+   ],
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-socle",
    "pr": null,
    "preuve": null
   },
@@ -91,8 +106,8 @@
     "V0-ARCH-CONTRAT",
     "V0-DIAG-COMPTES"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
    "pr": null,
    "preuve": null
   },
@@ -106,8 +121,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
    "pr": null,
    "preuve": null
   },
@@ -121,8 +136,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-placement",
    "pr": null,
    "preuve": null
   },
@@ -137,8 +152,8 @@
     "V0-ARCH-MOTEURS",
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
    "pr": null,
    "preuve": null
   },
@@ -153,8 +168,8 @@
     "V0-ARCH-CONTRAT",
     "V0-DIAG-EQUIPE"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
    "pr": null,
    "preuve": null
   },
@@ -168,8 +183,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
    "pr": null,
    "preuve": null
   },
@@ -213,7 +228,7 @@
    "depend_de": [
     "V0-DIAG-PAIEMENT"
    ],
-   "statut": "a_faire",
+   "statut": "en_cours",
    "branche": null,
    "pr": null,
    "preuve": null
@@ -228,8 +243,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
    "pr": null,
    "preuve": null
   },
@@ -243,8 +258,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
    "pr": null,
    "preuve": null
   },
@@ -258,8 +273,8 @@
    "depend_de": [
     "V0-ARCH-CONTRAT"
    ],
-   "statut": "a_faire",
-   "branche": null,
+   "statut": "en_cours",
+   "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
    "pr": null,
    "preuve": null
   },
