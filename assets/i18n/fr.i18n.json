@@ -18747,22 +18747,22 @@
     "codes": {
       "autre": "Cette version de l'application ne sait pas lire la réponse du serveur. Rechargez la page, puis vérifiez le dossier avant de recommencer.",
       "fait": "C'est fait.",
-      "deja_fait": "C'était déjà fait : rien n'a changé.",
-      "deja_decide": "{par} a décidé avant vous : rechargez pour voir le résultat.",
+      "deja_fait": "C'était déjà fait : rien n'a changé.",
+      "deja_decide": "{par} a décidé avant vous : rechargez pour voir le résultat.",
       "motif_requis": "Écrivez un motif de 3 à 500 signes.",
       "cle_deja_utilisee": "Cette demande a déjà servi pour autre chose. Fermez la fenêtre et recommencez.",
       "introuvable": "Cette personne ou cette classe n'existe plus. Rechargez la page.",
       "etat_incompatible": "Ce geste n'est plus possible dans l'état actuel du dossier. Rechargez la page.",
       "parametre_invalide": "Une valeur saisie n'est pas acceptée. Vérifiez-la.",
       "pas_eleve": "Cette personne n'a pas de profil d'élève.",
-      "pas_adulte": "Cette personne est un enfant : changez d'abord son type.",
-      "autre_titulaire": "La famille a déjà un autre titulaire : changer de titulaire n'est pas possible ici.",
-      "classe_incompatible": "La classe actuelle ne convient pas à ce changement : retirez d'abord l'élève de sa classe ou transférez-le.",
-      "rien_a_changer": "Rien n'a changé : les valeurs sont les mêmes.",
+      "pas_adulte": "Cette personne est un enfant : changez d'abord son type.",
+      "autre_titulaire": "La famille a déjà un autre titulaire : changer de titulaire n'est pas possible ici.",
+      "classe_incompatible": "La classe actuelle ne convient pas à ce changement : retirez d'abord l'élève de sa classe ou transférez-le.",
+      "rien_a_changer": "Rien n'a changé : les valeurs sont les mêmes.",
       "foyer_sans_titulaire": "Cette famille n'a pas de titulaire.",
       "age_hors_bornes": "L'âge d'un enfant doit être compris entre 6 et 17 ans.",
       "prenom_du_titulaire": "Le prénom de l'enfant ne peut pas être celui du titulaire.",
-      "dette_famille": "La famille a un paiement en retard : l'ajout est bloqué.",
+      "dette_famille": "La famille a un paiement en retard : l'ajout est bloqué.",
       "doublon_probable": "Un enfant de cette famille porte déjà ce prénom.",
       "pas_enfant": "Cette personne n'est pas un enfant.",
       "meme_foyer": "L'enfant est déjà dans cette famille.",
@@ -18773,12 +18773,16 @@
       "classe_fermee": "Cette classe est fermée.",
       "classe_pleine": "Cette classe est pleine.",
       "deja_en_classe": "L'élève est déjà dans une classe.",
-      "type_incompatible": "Le public de la classe ne correspond pas : enfants ou adultes.",
+      "type_incompatible": "Le public de la classe ne correspond pas : enfants ou adultes.",
       "genre_incompatible": "Le genre de la classe ne convient pas à cet élève.",
       "photo_manquante": "Une photo est nécessaire avant de placer un enfant.",
       "horaire_impossible": "Une séance de l'élève chevauche l'horaire de cette classe.",
       "pas_dans_cette_classe": "L'élève n'est plus dans cette classe. Rechargez la page.",
-      "adresse_inconnue": "Aucune adresse e-mail n'est enregistrée pour cette famille."
+      "adresse_inconnue": "Aucune adresse e-mail n'est enregistrée pour cette famille.",
+      "seance_en_cours": "Une séance de cette personne est en cours : attendez qu'elle soit terminée, puis réessayez.",
+      "est_tuteur": "Cette personne est déjà tuteur de sa famille.",
+      "titulaire_sans_adresse": "Le titulaire de cette famille n'a pas d'adresse e-mail enregistrée.",
+      "non_auteur": "Seul l'auteur d'une note peut la retirer."
     },
     "eleves": {
       "phases": {
@@ -18800,7 +18804,7 @@
       "dossier": {
         "indisponible": {
           "titre": "Phase et placement non disponibles",
-          "phrase": "Le dossier n'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.",
+          "phrase": "Le dossier n'a pas pu être lu en entier : la phase, le placement et le journal manquent. La fiche ci-dessous reste exacte. Rechargez pour réessayer.",
           "action": "Recharger"
         },
         "famille": {
@@ -18809,11 +18813,11 @@
           "ouvrir": "Ouvrir la famille",
           "fratrie": "Frères et sœurs",
           "aucunAutre": "Pas d'autre enfant dans cette famille.",
-          "ouvrirEleve": "Ouvrir le dossier de {prenom}"
+          "ouvrirEleve": "Ouvrir le dossier de l'élève {prenom}"
         },
         "manque": {
           "titre": "Ce qui manque",
-          "photo": "Une photo : sans elle, l'enfant ne peut pas être placé dans une classe.",
+          "photo": "Une photo : sans elle, l'enfant ne peut pas être placé dans une classe.",
           "dossier": "Le dossier d'inscription n'est pas terminé.",
           "rien": "Rien ne manque."
         },
@@ -18823,13 +18827,13 @@
         },
         "placement": {
           "titre": "Placement",
-          "parti": "Cet élève est parti : il n'est plus placé dans une classe.",
+          "parti": "Cet élève est parti : il n'est plus placé dans une classe.",
           "ouvrirClasse": "Ouvrir la classe",
           "transferer": "Transférer vers une classe parallèle",
           "retirer": "Retirer de la classe",
           "photoTitre": "Une photo est nécessaire",
           "photoPhrase": "Un enfant ne peut pas être placé sans photo. Demandez-la à sa famille, puis revenez ici.",
-          "intro": "Les classes sont rangées par le serveur. Rien n'est caché : celles qui ne conviennent pas sont en bas, avec la raison.",
+          "intro": "Les classes sont rangées par le serveur. Rien n'est caché : celles qui ne conviennent pas sont en bas, avec la raison.",
           "aucunConseil": "Aucune classe n'est conseillée pour le moment.",
           "aucuneClasse": "Aucune classe à proposer pour le moment.",
           "conseilErreur": "Les classes conseillées n'ont pas pu être lues. Rien n'est placé. Rechargez pour réessayer.",
@@ -18838,23 +18842,23 @@
           "bandeNeConvientPas": "Ne conviennent pas",
           "conseille": "Conseillée",
           "places(param=n)": {
-          "zero": "Aucune place libre",
-          "one": "{n} place libre",
-          "other": "{n} places libres"
-        },
+            "zero": "Aucune place libre",
+            "one": "{n} place libre",
+            "other": "{n} places libres"
+          },
           "sansEnseignant": "En attente d'enseignant",
           "enseignant": "Avec {nom}",
-          "pourquoi": "Pourquoi ?",
+          "pourquoi": "Pourquoi ?",
           "reduire": "Réduire",
           "placer": "Placer ici",
           "confirmer": "Placer dans cette classe",
           "reserveTitre": "À savoir avant de placer",
-          "reservePhrase": "Cette classe a des réserves : {liste}. Placer quand même {prenom} dans {classe} ?",
+          "reservePhrase": "Cette classe a des réserves : {liste}. Placer quand même {prenom} dans {classe} ?",
           "motifLibelle": "Motif (gardé dans le journal)",
           "motifPlacer": "Placement depuis le dossier de l'élève",
           "motifRetirer": "Retrait depuis le dossier de l'élève",
-          "retirerTitre": "Retirer {prenom} de sa classe ?",
-          "retirerPhrase": "{prenom} redevient « Sans classe » et quitte les séances à venir de cette classe.",
+          "retirerTitre": "Retirer {prenom} de sa classe ?",
+          "retirerPhrase": "{prenom} redevient « Sans classe » et quitte les séances à venir de cette classe.",
           "retirerAction": "Retirer de la classe",
           "transfertTitre": "Transférer {prenom}",
           "transfertIntro": "Seules les classes parallèles qui ont de la place sont proposées.",
@@ -18863,7 +18867,7 @@
           "transfertAction": "Transférer ici",
           "transfertPlein": "Cette classe n'a plus de place.",
           "transfertChevauche": "Une séance de l'élève chevauche cette classe.",
-          "transfertAutre": "Le transfert est refusé : {motif}",
+          "transfertAutre": "Le transfert est refusé : {motif}",
           "transfertFait": "{prenom} est transféré dans {classe}.",
           "placeFait": "{prenom} est placé dans {classe}.",
           "retraitFait": "{prenom} est retiré de sa classe.",
@@ -18891,9 +18895,9 @@
           "aucun": "Aucun geste enregistré pour cet élève.",
           "par": "par {nom}",
           "parAgent": "par l'assistant IA",
-          "refus": "refusé : {phrase}",
+          "refus": "refusé : {phrase}",
           "voirPlus": "Voir plus",
-          "erreurPlus": "La suite du journal n'a pas pu être lue.",
+          "erreurPlus": "La suite du journal n'a pas pu être lue. Réessayez.",
           "gestes": {
             "placerEleve": "Placement dans une classe",
             "retirerDeClasse": "Retrait d'une classe",
@@ -18905,7 +18909,7 @@
             "corrigerIdentite": "Identité corrigée",
             "ajouterEnfantFamille": "Enfant ajouté à la famille",
             "rattacherEnfantFamille": "Enfant rattaché à une famille",
-            "changerTypeEleve": "Type changé : enfant ou adulte",
+            "changerTypeEleve": "Type changé : enfant ou adulte",
             "autre": "Autre geste"
           }
         },
@@ -18918,8 +18922,7 @@
           "envoyer": "Envoyer l'e-mail",
           "manque": "Écrivez un objet et un message.",
           "fait": "L'e-mail à {nom} est en route.",
-          "erreur": "L'e-mail n'est pas confirmé. Rien n'est sûr : vérifiez avant de réécrire.",
-          "sansAdresse": "Aucune adresse n'est enregistrée pour cette famille."
+          "erreur": "L'e-mail n'est pas confirmé. Rien n'est sûr : vérifiez avant de réécrire."
         },
         "raisons": {
           "horaireIdentique": "Même horaire",
@@ -18955,7 +18958,7 @@
           "publicDifferent": "Enfants et adultes ne se mélangent pas",
           "genreIncompatible": "Classe réservée à l'autre genre",
           "genreClasseARegler": "Le genre de la classe n'est pas encore réglé",
-          "mixiteEnfantsFermee": "Classe mixte d'enfants : le réglage est fermé",
+          "mixiteEnfantsFermee": "Classe mixte d'enfants : le réglage est fermé",
           "classePleine": "Classe pleine",
           "fratrieMemeClasse": "Un frère ou une sœur est déjà dans cette classe",
           "trancheAgeTropEloignee": "Âges trop éloignés",
@@ -18964,6 +18967,23 @@
           "autre": "Autre critère",
           "horaireSansRapport": "Horaire très différent de celui souhaité",
           "fratrieEnseignantInconnu": "Enseignant de la fratrie inconnu"
+        },
+        "notes": {
+          "titre": "Notes internes",
+          "intro": "Lues par la direction seulement, effacées avec le compte.",
+          "consigne": "Jamais d'information médicale.",
+          "aucune": "Aucune note pour cet élève.",
+          "champ": "Nouvelle note",
+          "ajouter": "Ajouter la note",
+          "manque": "Écrivez une note de 1 à 2000 signes.",
+          "ajoutee": "La note est ajoutée.",
+          "par": "par {nom}",
+          "retirer": "Retirer la note",
+          "retirerTitre": "Retirer cette note ?",
+          "retirerPhrase": "La note n'apparaîtra plus dans la liste. Elle reste dans le journal des gestes.",
+          "retiree": "La note est retirée.",
+          "erreur": "Les notes n'ont pas pu être lues. Rechargez la page, puis réessayez.",
+          "erreurPlus": "La suite des notes n'a pas pu être lue. Réessayez."
         }
       }
     },
@@ -18972,12 +18992,12 @@
       "gestes": {
         "k1": {
           "titre": "Changer cet élève en tuteur",
-          "phrase": "Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d'élève est retiré.",
+          "phrase": "Pour un adulte inscrit comme élève par erreur : il devient tuteur de sa famille et son profil d'élève est retiré.",
           "cote": "À sa prochaine ouverture de session, la personne voit l'accueil d'un tuteur. Elle est prévenue dans l'application."
         },
         "k2": {
           "titre": "Retirer le profil d'élève",
-          "phrase": "Le compte de la personne reste ; seul son profil d'élève est retiré. Rien n'est supprimé : il peut être rétabli.",
+          "phrase": "Le compte de la personne reste ; seul son profil d'élève est retiré. Rien n'est supprimé : il peut être rétabli.",
           "cote": "La personne garde son compte et n'a plus de profil d'élève. Elle est prévenue dans l'application."
         },
         "k3": {
@@ -18996,8 +19016,8 @@
           "cote": "Les tuteurs des deux familles sont prévenus dans l'application."
         },
         "k5": {
-          "titre": "Changer le type : enfant ou adulte",
-          "phrase": "Le prix change à la prochaine facture ; la facture du mois n'est pas recalculée.",
+          "titre": "Changer le type : enfant ou adulte",
+          "phrase": "Le prix change à la prochaine facture ; la facture du mois n'est pas recalculée.",
           "cote": "La personne ou ses tuteurs sont prévenus dans l'application. Le prix change à la prochaine facture."
         }
       },
@@ -19022,7 +19042,7 @@
         "aucuneFamille": "Aucune famille trouvée.",
         "familleErreur": "La recherche n'a pas pu aboutir. Rien n'est changé.",
         "choisir": "Choisir cette famille",
-        "choisie": "Famille choisie : {nom}"
+        "choisie": "Famille choisie : {nom}"
       },
       "etapes": {
         "continuer": "Voir ce qui va changer",
@@ -19031,12 +19051,11 @@
         "apercuErreur": "L'aperçu n'a pas pu être calculé. Rien n'a été changé. Réessayez dans un instant.",
         "blocageTitre": "Ce geste est impossible pour le moment",
         "aucunEffet": "Aucun autre effet sur les classes, les factures ou les conversations.",
-        "classesQuittees": "Classes quittées : {n}",
-        "facturesAnnulees": "Factures à venir annulées : {n}",
-        "filsFermes": "Conversations qui n'acceptent plus de message : {n}",
+        "classesQuittees": "Classes quittées : {n}",
+        "facturesAnnulees": "Factures à venir annulées : {n}",
         "factureMois": "La facture du mois en cours n'est pas touchée.",
         "coteTitre": "De son côté",
-        "motifTitre": "Pourquoi cette correction ?",
+        "motifTitre": "Pourquoi cette correction ?",
         "motifLibelle": "Motif de la correction",
         "motifAide": "Il reste dans le journal, avec votre nom.",
         "motifManque": "Écrivez un motif de 3 signes au moins.",
@@ -19046,7 +19065,10 @@
         "fermer": "Fermer",
         "faitTitre": "Correction faite",
         "droitManquant": "Vous n'avez pas le droit de faire cette correction. Demandez-le au super administrateur.",
-        "nonConfirme": "La correction n'est pas confirmée. Rechargez le dossier pour voir l'état réel avant de recommencer."
+        "nonConfirme": "La correction n'est pas confirmée. Rechargez le dossier pour voir l'état réel avant de recommencer.",
+        "seancesQuittees": "Séances à venir quittées : {n}",
+        "pausesAnnulees": "Pauses annulées : {n}",
+        "facturesFinancees": "Factures à venir déjà financées : {n}"
       }
     }
   }

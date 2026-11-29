@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/ecrire_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/notes_eleve.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
@@ -42,6 +43,7 @@ import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_do
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/menu_corrections_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/section_journal_dossier.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/section_notes_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/section_placement_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/section_signalements_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/tete_dossier.dart';
@@ -182,21 +184,69 @@ class _FauxSignalements implements PortSignalementsEleve {
   }
 }
 
+class _FauxNotes implements PortNotesEleve {
+  _FauxNotes(this.pages, {this.refusRetrait});
+
+  /// Les pages servies, dans l'ordre ; le curseur de la page i est `p<i+1>`.
+  final List<List<NoteEleve>> pages;
+  final String? refusRetrait;
+  final List<Map<String, String>> gestes = <Map<String, String>>[];
+
+  @override
+  Future<PageNotes> lister(String eleveId, {String? curseur}) async {
+    final int i = curseur == null ? 0 : int.parse(curseur.substring(1));
+    return PageNotes(
+      notes: pages[i],
+      curseur: i + 1 < pages.length ? 'p${i + 1}' : null,
+    );
+  }
+
+  @override
+  Future<ReponseGeste> ajouter(
+    String eleveId,
+    String texte, {
+    required String cle,
+  }) async {
+    gestes.add(<String, String>{
+      'geste': 'ajouter',
+      'texte': texte,
+      'cle': cle,
+    });
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  @override
+  Future<ReponseGeste> retirer(
+    String noteId, {
+    required String motif,
+    required String cle,
+  }) async {
+    gestes.add(<String, String>{
+      'geste': 'retirer',
+      'note': noteId,
+      'motif': motif,
+    });
+    if (refusRetrait != null) throw GesteRefuse(refusRetrait!);
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+}
+
 class _FauxEmail implements PortEcrireFamille {
   final List<Map<String, String>> envois = <Map<String, String>>[];
 
   @override
-  Future<void> envoyer(
-    String demandeId, {
+  Future<ReponseGeste> envoyer(
+    String foyerId, {
     required String sujet,
     required String message,
     required String cle,
   }) async {
     envois.add(<String, String>{
-      'demande': demandeId,
+      'foyer': foyerId,
       'sujet': sujet,
       'message': message,
     });
+    return const ReponseGeste(ok: true, code: 'fait');
   }
 }
 
@@ -268,7 +318,10 @@ class _Monte {
     required this.placement,
     required this.corrections,
     required this.email,
+    required this.notes,
   });
+
+  final _FauxNotes notes;
 
   final _FauxPlacement placement;
   final FauxCorrectionsComptes corrections;
@@ -288,6 +341,8 @@ Future<_Monte> _monter(
   ApercuCorrection? apercu,
   String? refusCorrection,
   List<SignalementEleve> signalements = const <SignalementEleve>[],
+  List<List<NoteEleve>> notes = const <List<NoteEleve>>[<NoteEleve>[]],
+  String? refusRetraitNote,
   Size taille = const Size(1440, 900),
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
@@ -299,13 +354,14 @@ Future<_Monte> _monter(
   final FauxCorrectionsComptes corrections = FauxCorrectionsComptes(
     apercuRendu:
         apercu ??
-        const ApercuCorrection(
-          effets: <String, Object?>{'classesQuittees': 1},
-          blocages: <String>[],
-        ),
+        const ApercuCorrection(effets: <String, Object?>{'classesQuittees': 1}),
     codeRefus: refusCorrection,
   );
   final _FauxEmail email = _FauxEmail();
+  final _FauxNotes faussesNotes = _FauxNotes(
+    notes,
+    refusRetrait: refusRetraitNote,
+  );
   await tester.pumpWidget(
     hoteRoutant(
       depart: Routes.adminPersonnesElevePour('e1'),
@@ -354,14 +410,29 @@ Future<_Monte> _monter(
           _FauxSignalements(signalements),
         ),
         portEcrireFamilleProvider.overrideWithValue(email),
+        portNotesEleveProvider.overrideWithValue(faussesNotes),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
         sourceSessionProvider.overrideWithValue(_SourceCompteuse()),
       ],
     ),
   );
   await tester.pumpAndSettle();
-  return _Monte(placement: placement, corrections: corrections, email: email);
+  return _Monte(
+    placement: placement,
+    corrections: corrections,
+    email: email,
+    notes: faussesNotes,
+  );
 }
+
+/// Les champs de la feuille ouverte (la page porte aussi son champ de note).
+Finder _champsFeuille() => find.descendant(
+  of: find.byWidgetPredicate(
+    (Widget w) =>
+        w is FeuilleConfirmation || w is FeuilleCorrection || w is FeuilleEmail,
+  ),
+  matching: find.byType(TextField),
+);
 
 Future<void> _toucher(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
@@ -577,11 +648,11 @@ void main() {
       );
       expect(find.text('Classe des lettres'), findsWidgets);
       await _toucher(tester, find.byKey(SectionPlacementDossier.cleRetirer));
-      await tester.enterText(find.byType(TextField), '');
+      await tester.enterText(_champsFeuille(), '');
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
       expect(m.placement.gestes, isEmpty);
       expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Demande de la famille');
+      await tester.enterText(_champsFeuille(), 'Demande de la famille');
       await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
       expect(m.placement.gestes.single['geste'], 'retirer');
       expect(m.placement.gestes.single['classe'], 'c1');
@@ -618,19 +689,19 @@ void main() {
       final _Monte m = await _monter(tester);
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text('Corriger l\'identité').last);
-      await tester.enterText(find.byType(TextField).at(0), 'Yasmina');
+      await tester.enterText(_champsFeuille().at(0), 'Yasmina');
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
       // L'apercu d'abord : rien n'est encore ecrit.
       expect(m.corrections.gestes, isEmpty);
       expect(find.byKey(FeuilleCorrection.cleApercu), findsOneWidget);
-      expect(find.text('Classes quittées : 1'), findsOneWidget);
+      expect(find.text('Classes quittées\u00a0: 1'), findsOneWidget);
       expect(find.text('De son côté'), findsOneWidget);
       // Sans motif : refuse, rien ne part.
       await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
       expect(m.corrections.gestes, isEmpty);
       expect(find.byKey(FeuilleCorrection.cleErreur), findsOneWidget);
       await tester.enterText(
-        find.byType(TextField),
+        _champsFeuille(),
         'Faute de frappe a l\'inscription',
       );
       await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
@@ -648,7 +719,7 @@ void main() {
           enfant: false,
           apercu: const ApercuCorrection(
             effets: <String, Object?>{},
-            blocages: <String>['autre_titulaire'],
+            blocage: BlocageCorrection(code: 'autre_titulaire'),
           ),
         );
         await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
@@ -669,7 +740,7 @@ void main() {
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text('Retirer le profil d\'élève').last);
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
-      await tester.enterText(find.byType(TextField), 'Inscrit par erreur');
+      await tester.enterText(_champsFeuille(), 'Inscrit par erreur');
       await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
       expect(
         find.textContaining('La classe actuelle ne convient pas'),
@@ -683,7 +754,7 @@ void main() {
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(
         tester,
-        find.text('Changer le type : enfant ou adulte').last,
+        find.text('Changer le type\u00a0: enfant ou adulte').last,
       );
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
       expect(find.byKey(FeuilleCorrection.cleApercu), findsNothing);
@@ -700,12 +771,12 @@ void main() {
         tester,
         find.text('Ajouter un enfant à cette famille').last,
       );
-      await tester.enterText(find.byType(TextField).at(0), 'Nour');
-      await tester.enterText(find.byType(TextField).at(1), 'Benali');
+      await tester.enterText(_champsFeuille().at(0), 'Nour');
+      await tester.enterText(_champsFeuille().at(1), 'Benali');
       await tester.tap(find.text('Féminin'));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.byType(TextField).at(2),
+        _champsFeuille().at(2),
         '${DateTime.now().year - 3}',
       );
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
@@ -789,7 +860,7 @@ void main() {
         expect(find.textContaining('Sofia B.'), findsOneWidget);
         expect(find.textContaining('par l\'assistant IA'), findsOneWidget);
         expect(
-          find.textContaining('refusé : Cette classe est pleine.'),
+          find.textContaining('refusé\u00a0: Cette classe est pleine.'),
           findsOneWidget,
         );
       },
@@ -801,11 +872,11 @@ void main() {
       expect(lien, findsOneWidget);
       expect(find.text('Écrire un e-mail'), findsOneWidget);
       await _toucher(tester, lien);
-      await tester.enterText(find.byType(TextField).at(0), 'Rentree');
-      await tester.enterText(find.byType(TextField).at(1), 'Bonjour');
+      await tester.enterText(_champsFeuille().at(0), 'Rentree');
+      await tester.enterText(_champsFeuille().at(1), 'Bonjour');
       await _toucher(tester, find.byKey(FeuilleEmail.cleEnvoyer));
       expect(m.email.envois.single, <String, String>{
-        'demande': 'd1',
+        'foyer': 'f1',
         'sujet': 'Rentree',
         'message': 'Bonjour',
       });
@@ -813,7 +884,7 @@ void main() {
     });
 
     testWidgets(
-      'l\'e-mail n\'existe pas sans la capacite de voir les contacts',
+      'l\'e-mail n\'existe pas sans la capacite d\'ecrire aux familles',
       (tester) async {
         await _monter(tester, capacites: FauxCapacites.aucune());
         expect(find.byKey(LienEcrireEmail.cle), findsNothing);
@@ -976,9 +1047,9 @@ void main() {
       await _monter(tester, conseils: conseils, dossier: dossier);
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text("Corriger l'identité").last);
-      await tester.enterText(find.byType(TextField).at(0), 'Yasmina');
+      await tester.enterText(_champsFeuille().at(0), 'Yasmina');
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
-      await tester.enterText(find.byType(TextField), 'Faute de frappe');
+      await tester.enterText(_champsFeuille(), 'Faute de frappe');
       await tester.pumpAndSettle();
       debugPrint(
         'PNG ${await capturerVue(tester, 'dossier_apercu_correction_fr_1440')}',
@@ -996,6 +1067,63 @@ void main() {
           direction: TextDirection.rtl,
         );
       });
+    });
+  });
+
+  group("lecture de l'apercu des comptes (migration COMPTES)", () {
+    test('possible, blocage {code, params} et effets', () {
+      final ApercuCorrection a = ApercuCorrection.depuisJson(<String, dynamic>{
+        'geste': 'changer_eleve_en_tuteur',
+        'profil': 'e1',
+        'possible': false,
+        'blocage': <String, dynamic>{
+          'code': 'autre_titulaire',
+          'params': <String, dynamic>{},
+        },
+        'effets': <String, dynamic>{
+          'classesQuittees': 1,
+          'facturesAnnulees': 2,
+          'factureMoisCourant': <String, dynamic>{
+            'id': 'f',
+            'statut': 'a_financer',
+          },
+        },
+      });
+      expect(a.permis, isFalse);
+      expect(a.blocage!.code, 'autre_titulaire');
+      expect(a.effets['classesQuittees'], 1);
+      final ApercuCorrection b = ApercuCorrection.depuisJson(<String, dynamic>{
+        'possible': true,
+        'blocage': null,
+        'effets': <String, dynamic>{},
+      });
+      expect(b.permis, isTrue);
+    });
+  });
+
+  group('K4 a : le foyer remplace le profil dans l\'apercu', () {
+    testWidgets('apercu avec le foyer, nom facultatif', (tester) async {
+      final _Monte m = await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(
+        tester,
+        find.text('Ajouter un enfant à cette famille').last,
+      );
+      await tester.enterText(_champsFeuille().at(0), 'Nour');
+      await tester.tap(find.text('Féminin'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        _champsFeuille().at(2),
+        '${DateTime.now().year - 9}',
+      );
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      expect(m.corrections.apercus.single.geste, 'ajouter_enfant_famille');
+      expect(m.corrections.apercus.single.profil, 'f1');
+      expect(m.corrections.apercus.single.params.containsKey('nom'), isFalse);
+      expect(
+        m.corrections.apercus.single.params['annee_naissance'],
+        DateTime.now().year - 9,
+      );
     });
   });
 
@@ -1043,6 +1171,142 @@ void main() {
           'LANGUE_DIFFERENTE:moins',
         ],
       );
+    });
+  });
+
+  group('notes internes (C3)', () {
+    const NoteEleve moi = NoteEleve(
+      id: 'n1',
+      texte: 'Parle peu au debut',
+      retirable: true,
+      auteur: 'Sofia B.',
+    );
+    const NoteEleve autre = NoteEleve(
+      id: 'n2',
+      texte: 'A besoin de calme',
+      retirable: false,
+      auteur: 'Omar K.',
+    );
+
+    testWidgets(
+      'la liste, la consigne fixe, et « Retirer » seulement sur les notes de la personne',
+      (tester) async {
+        await _monter(
+          tester,
+          notes: const <List<NoteEleve>>[
+            <NoteEleve>[moi, autre],
+          ],
+        );
+        expect(find.byKey(SectionNotesDossier.cle), findsOneWidget);
+        expect(find.textContaining('Parle peu au debut'), findsOneWidget);
+        expect(find.textContaining('A besoin de calme'), findsOneWidget);
+        expect(find.text('Jamais d\'information médicale.'), findsOneWidget);
+        expect(
+          find.byKey(SectionNotesDossier.cleRetirer('n1')),
+          findsOneWidget,
+        );
+        expect(find.byKey(SectionNotesDossier.cleRetirer('n2')), findsNothing);
+      },
+    );
+
+    testWidgets('sans les deux capacites : la section n\'existe pas', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.elevesVoir,
+        ]),
+        notes: const <List<NoteEleve>>[
+          <NoteEleve>[moi],
+        ],
+      );
+      expect(find.byKey(SectionNotesDossier.cle), findsNothing);
+      await _monter(
+        tester,
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.elevesNoter,
+        ]),
+      );
+      expect(find.byKey(SectionNotesDossier.cle), findsNothing);
+    });
+
+    testWidgets('une note vide est refusee, une note ecrite part avec sa cle', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(tester);
+      expect(find.text('Aucune note pour cet élève.'), findsOneWidget);
+      await _toucher(tester, find.byKey(SectionNotesDossier.cleAjouter));
+      expect(m.notes.gestes, isEmpty);
+      expect(find.text('Écrivez une note de 1 à 2000 signes.'), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(SectionNotesDossier.cle),
+          matching: find.byType(TextField),
+        ),
+        'Tres attentive',
+      );
+      await _toucher(tester, find.byKey(SectionNotesDossier.cleAjouter));
+      expect(m.notes.gestes.single['geste'], 'ajouter');
+      expect(m.notes.gestes.single['texte'], 'Tres attentive');
+      expect(m.notes.gestes.single['cle'], isNotEmpty);
+      expect(find.byKey(SectionNotesDossier.cleRetour), findsOneWidget);
+    });
+
+    testWidgets('retirer : le motif est obligatoire, puis le geste part', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(
+        tester,
+        notes: const <List<NoteEleve>>[
+          <NoteEleve>[moi],
+        ],
+      );
+      await _toucher(tester, find.byKey(SectionNotesDossier.cleRetirer('n1')));
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(m.notes.gestes, isEmpty);
+      expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
+      await tester.enterText(_champsFeuille().last, 'Ecrite par erreur');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(m.notes.gestes.single['geste'], 'retirer');
+      expect(m.notes.gestes.single['note'], 'n1');
+      expect(m.notes.gestes.single['motif'], 'Ecrite par erreur');
+    });
+
+    testWidgets('« non_auteur » est traduit', (tester) async {
+      await _monter(
+        tester,
+        refusRetraitNote: 'non_auteur',
+        notes: const <List<NoteEleve>>[
+          <NoteEleve>[moi],
+        ],
+      );
+      await _toucher(tester, find.byKey(SectionNotesDossier.cleRetirer('n1')));
+      await tester.enterText(_champsFeuille().last, 'Ecrite par erreur');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(
+        find.text('Seul l\'auteur d\'une note peut la retirer.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('la page suivante se lit par le curseur du serveur', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        notes: const <List<NoteEleve>>[
+          <NoteEleve>[moi],
+          <NoteEleve>[autre],
+        ],
+      );
+      expect(find.textContaining('A besoin de calme'), findsNothing);
+      final Finder plus = find.descendant(
+        of: find.byKey(SectionNotesDossier.cle),
+        matching: find.text('Voir plus'),
+      );
+      await _toucher(tester, plus);
+      expect(find.textContaining('A besoin de calme'), findsOneWidget);
     });
   });
 

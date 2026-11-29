@@ -14113,6 +14113,10 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get horaire_impossible => 'One of the student\'s sessions overlaps this class\'s schedule.';
 	@override String get pas_dans_cette_classe => 'The student is no longer in this class. Reload the page.';
 	@override String get adresse_inconnue => 'No e-mail address is on file for this family.';
+	@override String get seance_en_cours => 'A session of this person is in progress: wait until it ends, then try again.';
+	@override String get est_tuteur => 'This person is already their family\'s guardian.';
+	@override String get titulaire_sans_adresse => 'This family\'s account holder has no e-mail address on file.';
+	@override String get non_auteur => 'Only the author of a note can remove it.';
 }
 
 // Path: ge.eleves
@@ -25736,6 +25740,7 @@ class _Traductions$ge$eleves$dossier$en extends Traductions$ge$eleves$dossier$fr
 	@override late final _Traductions$ge$eleves$dossier$journal$en journal = _Traductions$ge$eleves$dossier$journal$en._(_root);
 	@override late final _Traductions$ge$eleves$dossier$ecrire$en ecrire = _Traductions$ge$eleves$dossier$ecrire$en._(_root);
 	@override late final _Traductions$ge$eleves$dossier$raisons$en raisons = _Traductions$ge$eleves$dossier$raisons$en._(_root);
+	@override late final _Traductions$ge$eleves$dossier$notes$en notes = _Traductions$ge$eleves$dossier$notes$en._(_root);
 }
 
 // Path: ge.comptes.gestes
@@ -25798,7 +25803,6 @@ class _Traductions$ge$comptes$etapes$en extends Traductions$ge$comptes$etapes$fr
 	@override String get aucunEffet => 'No other effect on classes, invoices or conversations.';
 	@override String classesQuittees({required Object n}) => 'Classes left: ${n}';
 	@override String facturesAnnulees({required Object n}) => 'Upcoming invoices cancelled: ${n}';
-	@override String filsFermes({required Object n}) => 'Conversations no longer accepting messages: ${n}';
 	@override String get factureMois => 'This month\'s invoice is not touched.';
 	@override String get coteTitre => 'On their side';
 	@override String get motifTitre => 'Why this correction?';
@@ -25812,6 +25816,9 @@ class _Traductions$ge$comptes$etapes$en extends Traductions$ge$comptes$etapes$fr
 	@override String get faitTitre => 'Correction done';
 	@override String get droitManquant => 'You do not have the right to make this correction. Ask the super administrator.';
 	@override String get nonConfirme => 'The correction is not confirmed. Reload the file to see the real state before trying again.';
+	@override String seancesQuittees({required Object n}) => 'Upcoming sessions left: ${n}';
+	@override String pausesAnnulees({required Object n}) => 'Pauses cancelled: ${n}';
+	@override String facturesFinancees({required Object n}) => 'Upcoming invoices already funded: ${n}';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -29832,7 +29839,7 @@ class _Traductions$ge$eleves$dossier$journal$en extends Traductions$ge$eleves$do
 	@override String get parAgent => 'by the AI assistant';
 	@override String refus({required Object phrase}) => 'refused: ${phrase}';
 	@override String get voirPlus => 'See more';
-	@override String get erreurPlus => 'The rest of the log could not be read.';
+	@override String get erreurPlus => 'The rest of the log could not be read. Try again.';
 	@override late final _Traductions$ge$eleves$dossier$journal$gestes$en gestes = _Traductions$ge$eleves$dossier$journal$gestes$en._(_root);
 }
 
@@ -29852,7 +29859,6 @@ class _Traductions$ge$eleves$dossier$ecrire$en extends Traductions$ge$eleves$dos
 	@override String get manque => 'Write a subject and a message.';
 	@override String fait({required Object nom}) => 'The e-mail to ${nom} is on its way.';
 	@override String get erreur => 'The e-mail is not confirmed. Nothing is certain: check before writing again.';
-	@override String get sansAdresse => 'No address is on file for this family.';
 }
 
 // Path: ge.eleves.dossier.raisons
@@ -29904,6 +29910,30 @@ class _Traductions$ge$eleves$dossier$raisons$en extends Traductions$ge$eleves$do
 	@override String get autre => 'Other criterion';
 	@override String get horaireSansRapport => 'Schedule very different from the one requested';
 	@override String get fratrieEnseignantInconnu => 'Siblings\' teacher unknown';
+}
+
+// Path: ge.eleves.dossier.notes
+class _Traductions$ge$eleves$dossier$notes$en extends Traductions$ge$eleves$dossier$notes$fr {
+	_Traductions$ge$eleves$dossier$notes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Internal notes';
+	@override String get intro => 'Read by the management only, erased with the account.';
+	@override String get consigne => 'Never any medical information.';
+	@override String get aucune => 'No note for this student.';
+	@override String get champ => 'New note';
+	@override String get ajouter => 'Add the note';
+	@override String get manque => 'Write a note of 1 to 2000 characters.';
+	@override String get ajoutee => 'The note is added.';
+	@override String par({required Object nom}) => 'by ${nom}';
+	@override String get retirer => 'Remove the note';
+	@override String get retirerTitre => 'Remove this note?';
+	@override String get retirerPhrase => 'The note will no longer appear in the list. It stays in the action log.';
+	@override String get retiree => 'The note is removed.';
+	@override String get erreur => 'The notes could not be read. Reload the page, then try again.';
+	@override String get erreurPlus => 'The rest of the notes could not be read. Try again.';
 }
 
 // Path: ge.comptes.gestes.k1
@@ -46239,6 +46269,10 @@ extension on TraductionsEn {
 			'ge.codes.horaire_impossible' => 'One of the student\'s sessions overlaps this class\'s schedule.',
 			'ge.codes.pas_dans_cette_classe' => 'The student is no longer in this class. Reload the page.',
 			'ge.codes.adresse_inconnue' => 'No e-mail address is on file for this family.',
+			'ge.codes.seance_en_cours' => 'A session of this person is in progress: wait until it ends, then try again.',
+			'ge.codes.est_tuteur' => 'This person is already their family\'s guardian.',
+			'ge.codes.titulaire_sans_adresse' => 'This family\'s account holder has no e-mail address on file.',
+			'ge.codes.non_auteur' => 'Only the author of a note can remove it.',
 			'ge.eleves.phases.accepteSansClasse' => 'No class',
 			'ge.eleves.phases.enClasse' => 'In a class',
 			'ge.eleves.phases.enPause' => 'On pause',
@@ -46329,7 +46363,7 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.journal.parAgent' => 'by the AI assistant',
 			'ge.eleves.dossier.journal.refus' => ({required Object phrase}) => 'refused: ${phrase}',
 			'ge.eleves.dossier.journal.voirPlus' => 'See more',
-			'ge.eleves.dossier.journal.erreurPlus' => 'The rest of the log could not be read.',
+			'ge.eleves.dossier.journal.erreurPlus' => 'The rest of the log could not be read. Try again.',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'Placed in a class',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'Removed from a class',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'Departure recorded',
@@ -46351,7 +46385,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.ecrire.manque' => 'Write a subject and a message.',
 			'ge.eleves.dossier.ecrire.fait' => ({required Object nom}) => 'The e-mail to ${nom} is on its way.',
 			'ge.eleves.dossier.ecrire.erreur' => 'The e-mail is not confirmed. Nothing is certain: check before writing again.',
-			'ge.eleves.dossier.ecrire.sansAdresse' => 'No address is on file for this family.',
 			'ge.eleves.dossier.raisons.horaireIdentique' => 'Same schedule',
 			'ge.eleves.dossier.raisons.horaireProche' => 'Close schedule',
 			'ge.eleves.dossier.raisons.horaireEloigne' => 'Distant schedule',
@@ -46394,6 +46427,21 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.autre' => 'Other criterion',
 			'ge.eleves.dossier.raisons.horaireSansRapport' => 'Schedule very different from the one requested',
 			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'Siblings\' teacher unknown',
+			'ge.eleves.dossier.notes.titre' => 'Internal notes',
+			'ge.eleves.dossier.notes.intro' => 'Read by the management only, erased with the account.',
+			'ge.eleves.dossier.notes.consigne' => 'Never any medical information.',
+			'ge.eleves.dossier.notes.aucune' => 'No note for this student.',
+			'ge.eleves.dossier.notes.champ' => 'New note',
+			'ge.eleves.dossier.notes.ajouter' => 'Add the note',
+			'ge.eleves.dossier.notes.manque' => 'Write a note of 1 to 2000 characters.',
+			'ge.eleves.dossier.notes.ajoutee' => 'The note is added.',
+			'ge.eleves.dossier.notes.par' => ({required Object nom}) => 'by ${nom}',
+			'ge.eleves.dossier.notes.retirer' => 'Remove the note',
+			'ge.eleves.dossier.notes.retirerTitre' => 'Remove this note?',
+			'ge.eleves.dossier.notes.retirerPhrase' => 'The note will no longer appear in the list. It stays in the action log.',
+			'ge.eleves.dossier.notes.retiree' => 'The note is removed.',
+			'ge.eleves.dossier.notes.erreur' => 'The notes could not be read. Reload the page, then try again.',
+			'ge.eleves.dossier.notes.erreurPlus' => 'The rest of the notes could not be read. Try again.',
 			'ge.comptes.menu' => 'Correct the account',
 			'ge.comptes.gestes.k1.titre' => 'Change this student into a guardian',
 			'ge.comptes.gestes.k1.phrase' => 'For an adult registered as a student by mistake: they become their family\'s guardian and their student profile is removed.',
@@ -46442,7 +46490,6 @@ extension on TraductionsEn {
 			'ge.comptes.etapes.aucunEffet' => 'No other effect on classes, invoices or conversations.',
 			'ge.comptes.etapes.classesQuittees' => ({required Object n}) => 'Classes left: ${n}',
 			'ge.comptes.etapes.facturesAnnulees' => ({required Object n}) => 'Upcoming invoices cancelled: ${n}',
-			'ge.comptes.etapes.filsFermes' => ({required Object n}) => 'Conversations no longer accepting messages: ${n}',
 			'ge.comptes.etapes.factureMois' => 'This month\'s invoice is not touched.',
 			'ge.comptes.etapes.coteTitre' => 'On their side',
 			'ge.comptes.etapes.motifTitre' => 'Why this correction?',
@@ -46456,6 +46503,9 @@ extension on TraductionsEn {
 			'ge.comptes.etapes.faitTitre' => 'Correction done',
 			'ge.comptes.etapes.droitManquant' => 'You do not have the right to make this correction. Ask the super administrator.',
 			'ge.comptes.etapes.nonConfirme' => 'The correction is not confirmed. Reload the file to see the real state before trying again.',
+			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'Upcoming sessions left: ${n}',
+			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'Pauses cancelled: ${n}',
+			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'Upcoming invoices already funded: ${n}',
 			_ => null,
 		};
 	}

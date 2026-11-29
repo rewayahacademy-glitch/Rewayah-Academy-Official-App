@@ -18790,7 +18790,11 @@
       "photo_manquante": "A photo is required before placing a child.",
       "horaire_impossible": "One of the student's sessions overlaps this class's schedule.",
       "pas_dans_cette_classe": "The student is no longer in this class. Reload the page.",
-      "adresse_inconnue": "No e-mail address is on file for this family."
+      "adresse_inconnue": "No e-mail address is on file for this family.",
+      "seance_en_cours": "A session of this person is in progress: wait until it ends, then try again.",
+      "est_tuteur": "This person is already their family's guardian.",
+      "titulaire_sans_adresse": "This family's account holder has no e-mail address on file.",
+      "non_auteur": "Only the author of a note can remove it."
     },
     "eleves": {
       "phases": {
@@ -18850,10 +18854,10 @@
           "bandeNeConvientPas": "Do not fit",
           "conseille": "Recommended",
           "places(param=n)": {
-          "zero": "No place available",
-          "one": "{n} place available",
-          "other": "{n} places available"
-        },
+            "zero": "No place available",
+            "one": "{n} place available",
+            "other": "{n} places available"
+          },
           "sansEnseignant": "Waiting for a teacher",
           "enseignant": "With {nom}",
           "pourquoi": "Why?",
@@ -18905,7 +18909,7 @@
           "parAgent": "by the AI assistant",
           "refus": "refused: {phrase}",
           "voirPlus": "See more",
-          "erreurPlus": "The rest of the log could not be read.",
+          "erreurPlus": "The rest of the log could not be read. Try again.",
           "gestes": {
             "placerEleve": "Placed in a class",
             "retirerDeClasse": "Removed from a class",
@@ -18930,8 +18934,7 @@
           "envoyer": "Send the e-mail",
           "manque": "Write a subject and a message.",
           "fait": "The e-mail to {nom} is on its way.",
-          "erreur": "The e-mail is not confirmed. Nothing is certain: check before writing again.",
-          "sansAdresse": "No address is on file for this family."
+          "erreur": "The e-mail is not confirmed. Nothing is certain: check before writing again."
         },
         "raisons": {
           "horaireIdentique": "Same schedule",
@@ -18976,6 +18979,23 @@
           "autre": "Other criterion",
           "horaireSansRapport": "Schedule very different from the one requested",
           "fratrieEnseignantInconnu": "Siblings' teacher unknown"
+        },
+        "notes": {
+          "titre": "Internal notes",
+          "intro": "Read by the management only, erased with the account.",
+          "consigne": "Never any medical information.",
+          "aucune": "No note for this student.",
+          "champ": "New note",
+          "ajouter": "Add the note",
+          "manque": "Write a note of 1 to 2000 characters.",
+          "ajoutee": "The note is added.",
+          "par": "by {nom}",
+          "retirer": "Remove the note",
+          "retirerTitre": "Remove this note?",
+          "retirerPhrase": "The note will no longer appear in the list. It stays in the action log.",
+          "retiree": "The note is removed.",
+          "erreur": "The notes could not be read. Reload the page, then try again.",
+          "erreurPlus": "The rest of the notes could not be read. Try again."
         }
       }
     },
@@ -19045,7 +19065,6 @@
         "aucunEffet": "No other effect on classes, invoices or conversations.",
         "classesQuittees": "Classes left: {n}",
         "facturesAnnulees": "Upcoming invoices cancelled: {n}",
-        "filsFermes": "Conversations no longer accepting messages: {n}",
         "factureMois": "This month's invoice is not touched.",
         "coteTitre": "On their side",
         "motifTitre": "Why this correction?",
@@ -19058,7 +19077,10 @@
         "fermer": "Close",
         "faitTitre": "Correction done",
         "droitManquant": "You do not have the right to make this correction. Ask the super administrator.",
-        "nonConfirme": "The correction is not confirmed. Reload the file to see the real state before trying again."
+        "nonConfirme": "The correction is not confirmed. Reload the file to see the real state before trying again.",
+        "seancesQuittees": "Upcoming sessions left: {n}",
+        "pausesAnnulees": "Pauses cancelled: {n}",
+        "facturesFinancees": "Upcoming invoices already funded: {n}"
       }
     }
   }

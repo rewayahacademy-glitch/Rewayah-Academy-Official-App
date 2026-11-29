@@ -1,7 +1,8 @@
 // V1-E-ELEVES-FAMILLES-B : « Écrire un e-mail » a la famille, depuis le
 // dossier de l'eleve (DECISIONS C9 : le formulaire dit « e-mail », pas
-// « message » ni « contacter »). Le geste existant `contacter_admission`
-// envoie un e-mail libre a l'adresse de la demande ; rien d'autre ne change.
+// « message » ni « contacter »). Le geste `contacter_famille` ecrit au titulaire
+// du foyer de l'eleve (capacite `messages.ecrire_familles`) ; rien d'autre ne
+// change.
 library;
 
 import 'package:flutter/material.dart';
@@ -10,7 +11,6 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/gestion_eleves/capacites_direction.dart';
 import '../../../core/gestion_eleves/ecrire_famille.dart';
-import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../../core/gestion_eleves/reponse_geste.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
@@ -21,10 +21,9 @@ import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/champ_etiquete.dart';
 import '../../../core/widgets/lien_fleche.dart';
 import 'feuille_confirmation.dart' show messageDeRefus;
-import 'fournisseurs_dossier.dart';
 
-/// Le lien « Écrire un e-mail » ; rien sans la capacite de voir les contacts
-/// ni sans demande d'admission rattachee a la famille.
+/// Le lien « Écrire un e-mail » ; rien sans la capacite d'ecrire aux familles
+/// ni sans foyer.
 class LienEcrireEmail extends ConsumerWidget {
   /// Cree le lien.
   const LienEcrireEmail({
@@ -49,12 +48,9 @@ class LienEcrireEmail extends ConsumerWidget {
     final CapacitesDirection caps =
         ref.watch(capacitesDirectionProvider).value ??
         CapacitesDirection.aucune;
-    if (!caps.a(CapaciteDirection.elevesVoirContact)) {
+    if (!caps.a(CapaciteDirection.messagesEcrireFamilles)) {
       return const SizedBox.shrink();
     }
-    final Famille? famille = ref.watch(familleDossierProvider(foyer)).value;
-    final String? demande = famille?.demandeId;
-    if (demande == null) return const SizedBox.shrink();
     return LienFleche(
       key: cle,
       libelle: t.ge.eleves.dossier.ecrire.action,
@@ -64,7 +60,7 @@ class LienEcrireEmail extends ConsumerWidget {
         titre: t.ge.eleves.dossier.ecrire.titre(nom: isolerSens(nomFamille)),
         libelleFermer: t.ge.eleves.dossier.placement.fermer,
         constructeur: (BuildContext _) =>
-            FeuilleEmail(demandeId: demande, nomFamille: nomFamille),
+            FeuilleEmail(foyerId: foyer, nomFamille: nomFamille),
       ),
     );
   }
@@ -74,13 +70,13 @@ class LienEcrireEmail extends ConsumerWidget {
 class FeuilleEmail extends ConsumerStatefulWidget {
   /// Cree la feuille.
   const FeuilleEmail({
-    required this.demandeId,
+    required this.foyerId,
     required this.nomFamille,
     super.key,
   });
 
-  /// La demande d'admission de la famille.
-  final String demandeId;
+  /// Le foyer de l'eleve.
+  final String foyerId;
 
   /// Le nom de la famille.
   final String nomFamille;
@@ -121,7 +117,8 @@ class _EtatEmail extends ConsumerState<FeuilleEmail> {
 
   Future<void> _envoyer() async {
     final k = t.ge.eleves.dossier.ecrire;
-    if (_sujet.text.trim().isEmpty || _message.text.trim().isEmpty) {
+    // Le sujet sert de motif au journal : trois signes au moins.
+    if (_sujet.text.trim().length < 3 || _message.text.trim().isEmpty) {
       setState(() => _erreur = k.manque);
       return;
     }
@@ -133,7 +130,7 @@ class _EtatEmail extends ConsumerState<FeuilleEmail> {
       await ref
           .read(portEcrireFamilleProvider)
           .envoyer(
-            widget.demandeId,
+            widget.foyerId,
             sujet: _sujet.text.trim(),
             message: _message.text.trim(),
             cle: _cle,
@@ -142,10 +139,8 @@ class _EtatEmail extends ConsumerState<FeuilleEmail> {
     } on Object catch (e) {
       if (mounted) {
         setState(
-          () => _erreur = e is GesteRefuse
-              ? (e.code == 'adresse_inconnue'
-                    ? k.sansAdresse
-                    : messageDeRefus(e))
+          () => _erreur = e is GesteRefuse || e is CapaciteManquante
+              ? messageDeRefus(e)
               : k.erreur,
         );
       }

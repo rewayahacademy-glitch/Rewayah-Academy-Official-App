@@ -1,21 +1,24 @@
 // V1-E-ELEVES-FAMILLES-B : ecrire un e-mail a la famille depuis le dossier de
 // l'eleve (DECISIONS C9 : le formulaire dit « e-mail »).
 //
-// Rien de nouveau cote serveur : le geste existant `contacter_admission`
-// (migration 20261030140000) envoie un message libre a l'adresse de la
-// demande, sans changer la demande. Il s'appelle par l'identifiant de la
-// demande d'admission de la famille, que `lire_famille` rend.
+// Le geste est `public.contacter_famille(p_foyer, p_sujet, p_message,
+// p_cle_idempotence)` (migration `20261210131000_ge_contacter_famille.sql`,
+// capacite `messages.ecrire_familles`) : il ecrit a la famille d'un eleve,
+// quel que soit l'etat de sa demande. `contacter_admission` prend une
+// candidature, pas un eleve accepte : il n'est pas employe ici. Reponse
+// uniforme : succes `code = fait`, refus `ok = false` avec son code.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'reponse_geste.dart' show GesteRefuse;
+import 'reponse_geste.dart';
 
 /// Ecrire a une famille.
 abstract interface class PortEcrireFamille {
-  /// Envoie un e-mail libre ; leve [GesteRefuse] si le serveur refuse.
-  Future<void> envoyer(
-    String demandeId, {
+  /// Envoie un e-mail libre au titulaire du foyer [foyerId] ; leve
+  /// [GesteRefuse] si le serveur refuse, [CapaciteManquante] sans le droit.
+  Future<ReponseGeste> envoyer(
+    String foyerId, {
     required String sujet,
     required String message,
     required String cle,
@@ -30,31 +33,17 @@ class EcrireFamilleSupabase implements PortEcrireFamille {
   final SupabaseClient _client;
 
   @override
-  Future<void> envoyer(
-    String demandeId, {
+  Future<ReponseGeste> envoyer(
+    String foyerId, {
     required String sujet,
     required String message,
     required String cle,
-  }) async {
-    final Object? r = await _client.rpc<Object?>(
-      'contacter_admission',
-      params: <String, dynamic>{
-        'p_id': demandeId,
-        'p_sujet': sujet,
-        'p_message': message,
-        'p_cle_idempotence': cle,
-      },
-    );
-    if (r is Map && r['erreur'] is String) {
-      throw GesteRefuse(switch (r['erreur'] as String) {
-        'conflit_candidature' => 'deja_decide',
-        'transition_interdite' => 'etat_incompatible',
-        'motif_requis' => 'motif_requis',
-        'adresse_inconnue' => 'adresse_inconnue',
-        _ => 'autre',
-      });
-    }
-  }
+  }) => appelerGeste(_client, 'contacter_famille', <String, Object?>{
+    'p_foyer': foyerId,
+    'p_sujet': sujet,
+    'p_message': message,
+    'p_cle_idempotence': cle,
+  });
 }
 
 /// Le port.

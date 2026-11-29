@@ -51,34 +51,58 @@ enum TypeEleve {
   final String valeurSql;
 }
 
-/// Ce qu'un geste ferait, sans rien ecrire (`apercu_correction`).
+/// Ce qui empeche un geste : un code de reponse et ses valeurs
+/// (`{"code": "autre_titulaire", "params": {}}`).
+class BlocageCorrection {
+  /// Cree un blocage.
+  const BlocageCorrection({
+    required this.code,
+    this.params = const <String, Object?>{},
+  });
+
+  /// Le code (`ge.codes.<code>`).
+  final String code;
+
+  /// Les valeurs de la phrase.
+  final Map<String, Object?> params;
+}
+
+/// Ce qu'un geste ferait, sans rien ecrire (`apercu_correction`, migration
+/// `20261210120000_ge_comptes.sql`) :
+/// `{geste, profil, possible, blocage: {code, params} | null, effets: {...}}`.
 class ApercuCorrection {
   /// Cree.
-  const ApercuCorrection({required this.effets, required this.blocages});
+  const ApercuCorrection({required this.effets, this.blocage});
 
-  /// Lit la reponse serveur : `{effets: {...}, blocages: [codes]}`. Le
-  /// contrat ne fixe pas la forme exacte : tout ce qui n'est pas un code de
-  /// blocage est garde tel quel dans `effets`.
+  /// Lit la reponse serveur.
   factory ApercuCorrection.depuisJson(Object? json) {
     final Map<String, dynamic> m = ((json as Map?) ?? const <String, dynamic>{})
         .cast<String, dynamic>();
-    final Object? b = m['blocages'];
-    final Map<String, Object?> effets = Map<String, Object?>.of(m)
-      ..remove('blocages');
+    final Object? b = m['blocage'];
+    final Object? e = m['effets'];
     return ApercuCorrection(
-      effets: effets,
-      blocages: b is List ? b.whereType<String>().toList() : const <String>[],
+      effets: e is Map ? e.cast<String, Object?>() : const <String, Object?>{},
+      blocage: b is Map && b['code'] is String
+          ? BlocageCorrection(
+              code: b['code'] as String,
+              params: ((b['params'] as Map?) ?? const <String, Object?>{})
+                  .cast<String, Object?>(),
+            )
+          : (m['possible'] == false
+                ? const BlocageCorrection(code: 'etat_incompatible')
+                : null),
     );
   }
 
-  /// Compteurs et faits que le geste changerait (classes quittees...).
+  /// Compteurs et faits que le geste changerait (`classesQuittees`,
+  /// `facturesAnnulees`, `factureMoisCourant`...).
   final Map<String, Object?> effets;
 
-  /// Codes qui empechent le geste.
-  final List<String> blocages;
+  /// Ce qui empeche le geste, nul s'il est possible.
+  final BlocageCorrection? blocage;
 
   /// Le geste est permis.
-  bool get permis => blocages.isEmpty;
+  bool get permis => blocage == null;
 }
 
 /// Les corrections de comptes.
@@ -122,11 +146,11 @@ abstract interface class PortCorrectionsComptes {
     required String cle,
   });
 
-  /// K4 a.
+  /// K4 a : sans nom, l'enfant prend celui du titulaire (`p_nom` vide).
   Future<ReponseGeste> ajouterEnfant(
     String foyer, {
     required String prenom,
-    required String nom,
+    String? nom,
     required String genre,
     required int anneeNaissance,
     String? niveau,

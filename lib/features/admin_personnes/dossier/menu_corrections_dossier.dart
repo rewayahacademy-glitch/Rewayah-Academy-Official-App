@@ -235,7 +235,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     GesteCorrection.ajouterEnfant => <String, Object?>{
       'foyer': widget.foyerId,
       'prenom': _prenom.text.trim(),
-      'nom': _nom.text.trim(),
+      if (_nom.text.trim().isNotEmpty) 'nom': _nom.text.trim(),
       'genre': _genre,
       'annee_naissance': _anneeSaisie,
     },
@@ -279,7 +279,6 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         }
       case GesteCorrection.ajouterEnfant:
         if (_prenom.text.trim().isEmpty ||
-            _nom.text.trim().isEmpty ||
             _genre == null ||
             !_anneeValide(obligatoire: true)) {
           return phraseDuCode(
@@ -301,9 +300,14 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
           );
         }
       case GesteCorrection.changerType:
-        if (_preuve.text.trim().length < 3 ||
-            !_anneeValide(obligatoire: false)) {
-          return k.motifManque;
+        if (_preuve.text.trim().length < 3) return k.motifManque;
+        // « obligatoire pour un adulte » (p_annee_naissance, migration COMPTES).
+        if (!_anneeValide(obligatoire: _type == TypeEleve.autonome)) {
+          return phraseDuCode(
+            t,
+            'parametre_invalide',
+            const <String, Object?>{},
+          );
         }
       default:
         break;
@@ -320,9 +324,15 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     setState(() {
       _erreur = null;
       _etape = _Etape.apercu;
+      // Pour K4 a, la lecture serveur prend le foyer a la place du profil
+      // (`private.ge_comptes_verif_ajout(p_foyer, ...)`).
       _apercu = ref
           .read(portCorrectionsComptesProvider)
-          .apercu(_g, _f.id, _parametres());
+          .apercu(
+            _g,
+            _g == GesteCorrection.ajouterEnfant ? widget.foyerId! : _f.id,
+            _parametres(),
+          );
     });
   }
 
@@ -356,7 +366,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
       GesteCorrection.ajouterEnfant => p.ajouterEnfant(
         widget.foyerId!,
         prenom: _prenom.text.trim(),
-        nom: _nom.text.trim(),
+        nom: _nom.text.trim().isEmpty ? null : _nom.text.trim(),
         genre: _genre!,
         anneeNaissance: _anneeSaisie!,
         motif: motif,
@@ -598,17 +608,17 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     }
 
     final List<String> lignes = <String>[
-      if (n(<String>['classesQuittees', 'classes_quittees']) case final int c
-          when c > 0)
+      if (n(<String>['classesQuittees']) case final int c when c > 0)
         k.classesQuittees(n: c),
-      if (n(<String>['facturesAnnulees', 'factures_annulees']) case final int c
-          when c > 0)
+      if (n(<String>['facturesAnnulees']) case final int c when c > 0)
         k.facturesAnnulees(n: c),
-      if (n(<String>['filsFermes', 'fils_fermes']) case final int c when c > 0)
-        k.filsFermes(n: c),
-      if (a.effets['factureMoisCourant'] != null ||
-          a.effets['facture_mois_courant'] != null)
-        k.factureMois,
+      if (n(<String>['seancesAVenirQuittees']) case final int c when c > 0)
+        k.seancesQuittees(n: c),
+      if (n(<String>['pausesAnnulees']) case final int c when c > 0)
+        k.pausesAnnulees(n: c),
+      if (n(<String>['facturesFuturesFinancees']) case final int c when c > 0)
+        k.facturesFinancees(n: c),
+      if (a.effets['factureMoisCourant'] != null) k.factureMois,
     ];
     return Column(
       key: FeuilleCorrection.cleApercu,
@@ -639,15 +649,11 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         ),
         Ecart.vXs,
         Text(_textes(_g).cote, style: textes.bodyMedium),
-        if (!a.permis) ...<Widget>[
+        if (a.blocage case final BlocageCorrection bl) ...<Widget>[
           Ecart.vMd,
           BandeauAttention(
             titre: k.blocageTitre,
-            message: a.blocages
-                .map(
-                  (String c) => phraseDuCode(t, c, const <String, Object?>{}),
-                )
-                .join(' '),
+            message: phraseDuCode(t, bl.code, bl.params),
             ton: TonEtat.alerte,
           ),
         ],

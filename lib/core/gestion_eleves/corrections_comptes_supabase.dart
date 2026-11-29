@@ -88,7 +88,7 @@ class CorrectionsComptesSupabase implements PortCorrectionsComptes {
   Future<ReponseGeste> ajouterEnfant(
     String foyer, {
     required String prenom,
-    required String nom,
+    String? nom,
     required String genre,
     required int anneeNaissance,
     String? niveau,

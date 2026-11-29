@@ -54,6 +54,7 @@ import '../parcours_offres/libelles_parcours.dart';
 import 'dossier/ecrire_email_dossier.dart';
 import 'dossier/menu_corrections_dossier.dart';
 import 'dossier/section_journal_dossier.dart';
+import 'dossier/section_notes_dossier.dart';
 import 'dossier/section_placement_dossier.dart';
 import 'dossier/section_signalements_dossier.dart';
 import 'dossier/tete_dossier.dart';
@@ -166,6 +167,7 @@ class _Corps extends ConsumerWidget {
         Ecart.vXxl,
         _SectionProgression(fiche: f),
         SectionSignalementsDossier(matricule: f.matricule, formatDate: _date),
+        SectionNotesDossier(eleveId: f.id, formatDate: _date),
         SectionJournalDossier(eleveId: f.id, formatDate: _date),
       ],
     );

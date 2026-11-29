@@ -14616,7 +14616,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get autre => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.';
+	@override String get autre => 'هذه النسخة من التطبيق لا تفهم رد الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.';
 	@override String get fait => 'تم.';
 	@override String get deja_fait => 'كان ذلك قد تم من قبل: لم يتغيّر شيء.';
 	@override String deja_decide({required Object par}) => 'قرّر ⁨${par}⁩ قبلكم: أعيدوا التحميل لرؤية النتيجة.';
@@ -14650,6 +14650,10 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get horaire_impossible => 'إحدى حصص الطالب تتعارض مع موعد هذه الحلقة.';
 	@override String get pas_dans_cette_classe => 'لم يعد الطالب في هذه الحلقة. أعيدوا تحميل الصفحة.';
 	@override String get adresse_inconnue => 'لا يوجد عنوان بريد إلكتروني مسجَّل لهذه العائلة.';
+	@override String get seance_en_cours => 'هناك حصة جارية لهذا الشخص: انتظروا حتى تنتهي ثم أعيدوا المحاولة.';
+	@override String get est_tuteur => 'هذا الشخص هو بالفعل وليّ أمر عائلته.';
+	@override String get titulaire_sans_adresse => 'ليس لصاحب حساب هذه العائلة عنوان بريد إلكتروني مسجَّل.';
+	@override String get non_auteur => 'لا يسحب الملاحظة إلا كاتبها.';
 }
 
 // Path: ge.eleves
@@ -26732,6 +26736,7 @@ class _Traductions$ge$eleves$dossier$ar extends Traductions$ge$eleves$dossier$fr
 	@override late final _Traductions$ge$eleves$dossier$journal$ar journal = _Traductions$ge$eleves$dossier$journal$ar._(_root);
 	@override late final _Traductions$ge$eleves$dossier$ecrire$ar ecrire = _Traductions$ge$eleves$dossier$ecrire$ar._(_root);
 	@override late final _Traductions$ge$eleves$dossier$raisons$ar raisons = _Traductions$ge$eleves$dossier$raisons$ar._(_root);
+	@override late final _Traductions$ge$eleves$dossier$notes$ar notes = _Traductions$ge$eleves$dossier$notes$ar._(_root);
 }
 
 // Path: ge.comptes.gestes
@@ -26794,7 +26799,6 @@ class _Traductions$ge$comptes$etapes$ar extends Traductions$ge$comptes$etapes$fr
 	@override String get aucunEffet => 'لا أثر آخر على الحلقات أو الفواتير أو المحادثات.';
 	@override String classesQuittees({required Object n}) => 'حلقات يغادرها: ⁨${n}⁩';
 	@override String facturesAnnulees({required Object n}) => 'فواتير قادمة تُلغى: ⁨${n}⁩';
-	@override String filsFermes({required Object n}) => 'محادثات لا تقبل رسائل جديدة: ⁨${n}⁩';
 	@override String get factureMois => 'فاتورة الشهر الحالي لا تُمسّ.';
 	@override String get coteTitre => 'من جهتها';
 	@override String get motifTitre => 'لماذا هذا التصحيح؟';
@@ -26808,6 +26812,9 @@ class _Traductions$ge$comptes$etapes$ar extends Traductions$ge$comptes$etapes$fr
 	@override String get faitTitre => 'تمّ التصحيح';
 	@override String get droitManquant => 'ليست لديكم صلاحية هذا التصحيح. اطلبوها من المدير العام.';
 	@override String get nonConfirme => 'لم يُؤكَّد التصحيح. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.';
+	@override String seancesQuittees({required Object n}) => 'حصص قادمة يغادرها: ⁨${n}⁩';
+	@override String pausesAnnulees({required Object n}) => 'استراحات تُلغى: ⁨${n}⁩';
+	@override String facturesFinancees({required Object n}) => 'فواتير قادمة ممولة بالفعل: ⁨${n}⁩';
 }
 
 // Path: classe.entree.demo.roles
@@ -30875,7 +30882,7 @@ class _Traductions$ge$eleves$dossier$journal$ar extends Traductions$ge$eleves$do
 	@override String get parAgent => 'بواسطة المساعد الذكي';
 	@override String refus({required Object phrase}) => 'مرفوض: ⁨${phrase}⁩';
 	@override String get voirPlus => 'عرض المزيد';
-	@override String get erreurPlus => 'تعذّرت قراءة بقية السجل.';
+	@override String get erreurPlus => 'تعذّرت قراءة بقية السجل. حاولوا من جديد.';
 	@override late final _Traductions$ge$eleves$dossier$journal$gestes$ar gestes = _Traductions$ge$eleves$dossier$journal$gestes$ar._(_root);
 }
 
@@ -30895,7 +30902,6 @@ class _Traductions$ge$eleves$dossier$ecrire$ar extends Traductions$ge$eleves$dos
 	@override String get manque => 'اكتبوا موضوعًا ورسالة.';
 	@override String fait({required Object nom}) => 'البريد الإلكتروني إلى ⁨${nom}⁩ في الطريق.';
 	@override String get erreur => 'لم يُؤكَّد إرسال البريد. لا شيء مؤكد: تحقّقوا قبل أن تكتبوا من جديد.';
-	@override String get sansAdresse => 'لا يوجد عنوان مسجَّل لهذه العائلة.';
 }
 
 // Path: ge.eleves.dossier.raisons
@@ -30947,6 +30953,30 @@ class _Traductions$ge$eleves$dossier$raisons$ar extends Traductions$ge$eleves$do
 	@override String get autre => 'معيار آخر';
 	@override String get horaireSansRapport => 'موعد مختلف جدًا عن الموعد المطلوب';
 	@override String get fratrieEnseignantInconnu => 'معلّم الإخوة غير معروف';
+}
+
+// Path: ge.eleves.dossier.notes
+class _Traductions$ge$eleves$dossier$notes$ar extends Traductions$ge$eleves$dossier$notes$fr {
+	_Traductions$ge$eleves$dossier$notes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ملاحظات داخلية';
+	@override String get intro => 'لا تقرؤها إلا الإدارة، وتُمحى مع الحساب.';
+	@override String get consigne => 'لا معلومات طبية أبدًا.';
+	@override String get aucune => 'لا توجد ملاحظة لهذا الطالب.';
+	@override String get champ => 'ملاحظة جديدة';
+	@override String get ajouter => 'إضافة الملاحظة';
+	@override String get manque => 'اكتبوا ملاحظة من 1 إلى 2000 حرف.';
+	@override String get ajoutee => 'أُضيفت الملاحظة.';
+	@override String par({required Object nom}) => 'بواسطة ⁨${nom}⁩';
+	@override String get retirer => 'سحب الملاحظة';
+	@override String get retirerTitre => 'سحب هذه الملاحظة؟';
+	@override String get retirerPhrase => 'لن تظهر الملاحظة في القائمة بعد الآن، وتبقى في سجل الإجراءات.';
+	@override String get retiree => 'سُحبت الملاحظة.';
+	@override String get erreur => 'تعذّرت قراءة الملاحظات. أعيدوا تحميل الصفحة ثم حاولوا من جديد.';
+	@override String get erreurPlus => 'تعذّرت قراءة بقية الملاحظات. حاولوا من جديد.';
 }
 
 // Path: ge.comptes.gestes.k1
@@ -47260,7 +47290,7 @@ extension on TraductionsAr {
 			'whatsapp.ouvrir' => 'فتح واتساب',
 			'whatsapp.illisible' => 'تعذّرت قراءة الرقم. أعد تحميل الصفحة.',
 			'whatsapp.absent' => 'لم يُذكر رقم واتساب.',
-			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم ردّ الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
+			'ge.codes.autre' => 'هذه النسخة من التطبيق لا تفهم رد الخادم. أعد تحميل الصفحة ثم راجع الملف قبل أن تحاول من جديد.',
 			'ge.codes.fait' => 'تم.',
 			'ge.codes.deja_fait' => 'كان ذلك قد تم من قبل: لم يتغيّر شيء.',
 			'ge.codes.deja_decide' => ({required Object par}) => 'قرّر ⁨${par}⁩ قبلكم: أعيدوا التحميل لرؤية النتيجة.',
@@ -47294,6 +47324,10 @@ extension on TraductionsAr {
 			'ge.codes.horaire_impossible' => 'إحدى حصص الطالب تتعارض مع موعد هذه الحلقة.',
 			'ge.codes.pas_dans_cette_classe' => 'لم يعد الطالب في هذه الحلقة. أعيدوا تحميل الصفحة.',
 			'ge.codes.adresse_inconnue' => 'لا يوجد عنوان بريد إلكتروني مسجَّل لهذه العائلة.',
+			'ge.codes.seance_en_cours' => 'هناك حصة جارية لهذا الشخص: انتظروا حتى تنتهي ثم أعيدوا المحاولة.',
+			'ge.codes.est_tuteur' => 'هذا الشخص هو بالفعل وليّ أمر عائلته.',
+			'ge.codes.titulaire_sans_adresse' => 'ليس لصاحب حساب هذه العائلة عنوان بريد إلكتروني مسجَّل.',
+			'ge.codes.non_auteur' => 'لا يسحب الملاحظة إلا كاتبها.',
 			'ge.eleves.phases.accepteSansClasse' => 'بلا حلقة',
 			'ge.eleves.phases.enClasse' => 'في حلقة',
 			'ge.eleves.phases.enPause' => 'في استراحة',
@@ -47384,7 +47418,7 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.journal.parAgent' => 'بواسطة المساعد الذكي',
 			'ge.eleves.dossier.journal.refus' => ({required Object phrase}) => 'مرفوض: ⁨${phrase}⁩',
 			'ge.eleves.dossier.journal.voirPlus' => 'عرض المزيد',
-			'ge.eleves.dossier.journal.erreurPlus' => 'تعذّرت قراءة بقية السجل.',
+			'ge.eleves.dossier.journal.erreurPlus' => 'تعذّرت قراءة بقية السجل. حاولوا من جديد.',
 			'ge.eleves.dossier.journal.gestes.placerEleve' => 'إدراج في حلقة',
 			'ge.eleves.dossier.journal.gestes.retirerDeClasse' => 'إخراج من حلقة',
 			'ge.eleves.dossier.journal.gestes.enregistrerDepart' => 'تسجيل مغادرة',
@@ -47406,7 +47440,6 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.ecrire.manque' => 'اكتبوا موضوعًا ورسالة.',
 			'ge.eleves.dossier.ecrire.fait' => ({required Object nom}) => 'البريد الإلكتروني إلى ⁨${nom}⁩ في الطريق.',
 			'ge.eleves.dossier.ecrire.erreur' => 'لم يُؤكَّد إرسال البريد. لا شيء مؤكد: تحقّقوا قبل أن تكتبوا من جديد.',
-			'ge.eleves.dossier.ecrire.sansAdresse' => 'لا يوجد عنوان مسجَّل لهذه العائلة.',
 			'ge.eleves.dossier.raisons.horaireIdentique' => 'الموعد نفسه',
 			'ge.eleves.dossier.raisons.horaireProche' => 'موعد قريب',
 			'ge.eleves.dossier.raisons.horaireEloigne' => 'موعد بعيد',
@@ -47449,6 +47482,21 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.autre' => 'معيار آخر',
 			'ge.eleves.dossier.raisons.horaireSansRapport' => 'موعد مختلف جدًا عن الموعد المطلوب',
 			'ge.eleves.dossier.raisons.fratrieEnseignantInconnu' => 'معلّم الإخوة غير معروف',
+			'ge.eleves.dossier.notes.titre' => 'ملاحظات داخلية',
+			'ge.eleves.dossier.notes.intro' => 'لا تقرؤها إلا الإدارة، وتُمحى مع الحساب.',
+			'ge.eleves.dossier.notes.consigne' => 'لا معلومات طبية أبدًا.',
+			'ge.eleves.dossier.notes.aucune' => 'لا توجد ملاحظة لهذا الطالب.',
+			'ge.eleves.dossier.notes.champ' => 'ملاحظة جديدة',
+			'ge.eleves.dossier.notes.ajouter' => 'إضافة الملاحظة',
+			'ge.eleves.dossier.notes.manque' => 'اكتبوا ملاحظة من 1 إلى 2000 حرف.',
+			'ge.eleves.dossier.notes.ajoutee' => 'أُضيفت الملاحظة.',
+			'ge.eleves.dossier.notes.par' => ({required Object nom}) => 'بواسطة ⁨${nom}⁩',
+			'ge.eleves.dossier.notes.retirer' => 'سحب الملاحظة',
+			'ge.eleves.dossier.notes.retirerTitre' => 'سحب هذه الملاحظة؟',
+			'ge.eleves.dossier.notes.retirerPhrase' => 'لن تظهر الملاحظة في القائمة بعد الآن، وتبقى في سجل الإجراءات.',
+			'ge.eleves.dossier.notes.retiree' => 'سُحبت الملاحظة.',
+			'ge.eleves.dossier.notes.erreur' => 'تعذّرت قراءة الملاحظات. أعيدوا تحميل الصفحة ثم حاولوا من جديد.',
+			'ge.eleves.dossier.notes.erreurPlus' => 'تعذّرت قراءة بقية الملاحظات. حاولوا من جديد.',
 			'ge.comptes.menu' => 'تصحيح الحساب',
 			'ge.comptes.gestes.k1.titre' => 'تحويل هذا الطالب إلى وليّ أمر',
 			'ge.comptes.gestes.k1.phrase' => 'لبالغ سُجّل طالبًا خطأً: يصبح وليّ أمر عائلته ويُزال ملف الطالب.',
@@ -47497,7 +47545,6 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.aucunEffet' => 'لا أثر آخر على الحلقات أو الفواتير أو المحادثات.',
 			'ge.comptes.etapes.classesQuittees' => ({required Object n}) => 'حلقات يغادرها: ⁨${n}⁩',
 			'ge.comptes.etapes.facturesAnnulees' => ({required Object n}) => 'فواتير قادمة تُلغى: ⁨${n}⁩',
-			'ge.comptes.etapes.filsFermes' => ({required Object n}) => 'محادثات لا تقبل رسائل جديدة: ⁨${n}⁩',
 			'ge.comptes.etapes.factureMois' => 'فاتورة الشهر الحالي لا تُمسّ.',
 			'ge.comptes.etapes.coteTitre' => 'من جهتها',
 			'ge.comptes.etapes.motifTitre' => 'لماذا هذا التصحيح؟',
@@ -47511,6 +47558,9 @@ extension on TraductionsAr {
 			'ge.comptes.etapes.faitTitre' => 'تمّ التصحيح',
 			'ge.comptes.etapes.droitManquant' => 'ليست لديكم صلاحية هذا التصحيح. اطلبوها من المدير العام.',
 			'ge.comptes.etapes.nonConfirme' => 'لم يُؤكَّد التصحيح. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.',
+			'ge.comptes.etapes.seancesQuittees' => ({required Object n}) => 'حصص قادمة يغادرها: ⁨${n}⁩',
+			'ge.comptes.etapes.pausesAnnulees' => ({required Object n}) => 'استراحات تُلغى: ⁨${n}⁩',
+			'ge.comptes.etapes.facturesFinancees' => ({required Object n}) => 'فواتير قادمة ممولة بالفعل: ⁨${n}⁩',
 			_ => null,
 		};
 	}
