@@ -83,11 +83,13 @@ passée nommément, et une règle archivée qui contredit `docs/current/` est ca
 
 ## Invariants (détail dans `00`)
 
-- **Une refonte modifie la page elle-même, jamais une page de plus (directeur, 29/11/2026 : « pourquoi vous créez une
-  surcouche ? […] presque tous les écrans de l'administration ont des surcouches »).** Un lot qui change un écran existant
-  modifie son fichier sur place, même pour une petite partie. S'il doit vraiment le remplacer, il supprime l'ancien
-  fichier et redirige son adresse **dans la même PR**, avec la liste des fichiers supprimés ; aucun lien provisoire vers une
-  ancienne page, aucun « ménage plus tard ». Les tests qui visaient l'ancien écran sont mis à jour (la navigation, jamais ce
+- **Une refonte ne laisse jamais deux pages pour la même chose (directeur, 29/11/2026 : « pourquoi vous créez une
+  surcouche ? […] presque tous les écrans de l'administration ont des surcouches » ; précisé le même jour : « je ne t'ai
+  pas obligé à refaire chaque page en modifiant l'ancienne si cela prend plus de temps que faire directement une
+  nouvelle »).** L'agent choisit le chemin le plus rapide : corriger le fichier sur place, ou écrire une page neuve. Une
+  petite correction se fait sur place. S'il écrit une page neuve, il supprime l'ancien fichier et redirige son adresse
+  **dans la même PR**, avec la liste des fichiers supprimés ; aucun lien provisoire vers une ancienne page, aucun
+  « ménage plus tard ». Les tests qui visaient l'ancien écran sont mis à jour (la navigation, jamais ce
   qu'ils vérifient). Accord général du directeur pour supprimer tout écran ainsi remplacé. Inventaire des surcouches
   restantes : `docs/current/GESTION-ELEVES/LIGNE/rapports/V1-INVENTAIRE-SURCOUCHES.md`.
 - La demande explicite la plus récente du directeur prévaut ; ensuite `docs/current/`.
