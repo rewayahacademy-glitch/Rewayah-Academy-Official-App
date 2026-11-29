@@ -487,9 +487,22 @@ directeur peut répondre « d'accord » ou changer une ligne.
   20 ». À savoir avant de décider : ce nombre n'existe aujourd'hui qu'en anglais et en arabe ; pour les filles et les
   femmes en français il y a 4 candidates en tout, aucune en peul. La ligne ne vendra rien aux familles actuelles avant
   des entretiens dans ces langues.*
+  **Décidé par le directeur le 29/11/2026 à 19 h 22 UTC** (commentaire sur la maquette des classes, mot pour mot) :
+  « personne ne t'a demandé de parler de ces candidats. je t'ai juste dit de permettre à la carte [de montrer] le
+  nombre de candidats confirmés "qui n'attendent que l'entretien" ; c'est une instruction que je te donne. ces
+  personnes sont acceptées, c'est à cause de nos chantiers que je les laisse encore comme candidats car une fois
+  acceptées elles verront l'interface enseignants et pourront commencer à remplacer, alors je ne suis pas encore prêt
+  pour ça. » Règle : la carte dit « N enseignants pour ce créneau » (« enseignantes » pour les filles et les femmes),
+  en comptant ensemble les recrutés et les candidatures d'enseignant à l'étape `verifications` en cours ; aucun mot
+  « candidat », « recrutement » ou « fin de recrutement » côté famille ; plus d'état « Ouvre après le recrutement ».
+  Ce qui reste vrai et que le pilote a dit au directeur le même jour : une classe ne s'ouvre qu'avec un enseignant
+  recruté (porte du placement, AR2) ; une carte de filles ou de femmes peut donc rester « En formation » jusqu'à ce
+  que la direction fasse passer une candidate en enseignante ; la file du quatorzième jour (règle 6) la lui rappelle.
 - **D10. « N langues possibles » sur la carte** (point de vérité, §C.3). *Recommandé : dans le détail, par leurs noms
   (« Ce créneau existe aussi en anglais et en peul ») ; sur la carte, seulement la ligne de la seconde langue quand elle
-  ouvre plus vite.*
+  ouvre plus vite.* **Décidé par le directeur le 29/11/2026** (même commentaire, et sa demande d'origine : « affiche
+  aussi le nombre des langues possibles pour ce créneau ») : « N langues possibles » sur la carte, les noms dans le
+  détail ; la langue du cours reste celle de la famille (l'arabe n'est jamais une langue de cours, D6).
 - **D11. Choisir son créneau avant d'être accepté** (amende VT-3 et touche le principe du 28/11 « pas encore accepté,
   pas dans une liste officielle »). *Recommandé : oui, sur les mêmes cartes, un premier choix et deux de rechange rangés
   sur la demande et non dans les demandes d'horaire ; ils deviennent la demande d'horaire à l'acceptation
