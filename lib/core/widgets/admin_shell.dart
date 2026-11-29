@@ -765,11 +765,18 @@ class _LibelleEntree extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int nombre = CompteursBarre.of(context)?.domaines[domaine] ?? 0;
+    // Texte agrandi (au-dela de 130 %) : le libelle garde toute la largeur
+    // (jamais coupe, WCAG 1.4.4) ; les nombres restent dans les pages du
+    // domaine ouvert.
+    final bool agrandi = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final int nombre = agrandi
+        ? 0
+        : CompteursBarre.of(context)?.domaines[domaine] ?? 0;
     final Widget texte = Text(
       domaine.libelle,
       overflow: TextOverflow.ellipsis,
-      maxLines: lignes,
+      // Texte agrandi : autant de lignes qu'il faut, jamais un mot coupe.
+      maxLines: agrandi && lignes > 1 ? null : lignes,
       softWrap: lignes > 1,
       style: domaine.actif
           ? null

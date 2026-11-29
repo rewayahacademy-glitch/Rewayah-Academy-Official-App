@@ -105,9 +105,8 @@ String libelleJourCreneau(int jour) {
 }
 
 /// Un creneau en mots : « mardi a 18 h ».
-String creneauEnMots(({int jour, int heure}) c) => t.ge.placement.creneau(
-  jour: libelleJourCreneau(c.jour),
-  heure: '${c.heure}',
+String creneauEnMots(({int jour, int heure}) c) => LibellesGroupe.insecable(
+  t.ge.placement.creneau(jour: libelleJourCreneau(c.jour), heure: '${c.heure}'),
 );
 
 /// La phrase d'un refus d'un geste d'admission existant (`t.admissions.refus`).

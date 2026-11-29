@@ -91,7 +91,11 @@ void main() {
         expect(_chemin(routeur), avant, reason: domaine.name);
         continue;
       }
-      expect(_chemin(routeur), startsWith(cible), reason: domaine.name);
+      expect(
+        _chemin(routeur),
+        startsWith(Uri.parse(cible).path),
+        reason: domaine.name,
+      );
       final NavigationDrawer tiroir = tester.widget<NavigationDrawer>(
         _dans(AdminShell.barreLateraleKey, find.byType(NavigationDrawer)),
       );
@@ -123,15 +127,20 @@ void main() {
       findsOneWidget,
     );
 
-    // NAV-SOUS-LIENS : Personnes ouvre le menu de ses pages. PERSONNES-UNE-
-    // PAGE (e) : il n'y reste qu'Importer et Suppressions.
+    // Directeur, 28/11/2026 : toucher un domaine ouvre sa page ; ses pages
+    // s'ouvrent en menu a l'appui long.
     await tester.tap(
       _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
     );
     await _stabiliser(tester);
-    await tester.tap(find.text(t.admin.importInscriptions.onglet).last);
+    expect(_chemin(routeur), Routes.adminPersonnes);
+    await tester.longPress(
+      _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.equipe.libelle)),
+    );
     await _stabiliser(tester);
-    expect(_chemin(routeur), Routes.adminPersonnesImport);
+    await tester.tap(find.text(t.admin.listeEnseignants.titre).last);
+    await _stabiliser(tester);
+    expect(_chemin(routeur), Routes.adminPersonnesEnseignants);
 
     await tester.tap(
       _dans(AdminShell.railKey, find.byTooltip(AdminDomaine.accueil.libelle)),
@@ -297,7 +306,11 @@ void main() {
     final NavigationDrawer tiroir = tester.widget<NavigationDrawer>(
       _dans(AdminShell.barreLateraleKey, find.byType(NavigationDrawer)),
     );
-    expect(tiroir.selectedIndex, domaines.indexOf(AdminDomaine.equipe));
+    // Les Comptes sont sous « Eleves et familles » dans la nouvelle barre.
+    expect(
+      tiroir.selectedIndex,
+      domaines.indexOf(AdminDomaine.elevesFamilles),
+    );
   });
 
   testWidgets('Accueil : la 2e ligne de dossier ouvre ce dossier-la', (
