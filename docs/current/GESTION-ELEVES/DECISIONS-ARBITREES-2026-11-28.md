@@ -146,3 +146,17 @@ Source : `EVALUATION.md` §6 (Fable, 893 lignes). Le pilote retient les recomman
 - **Écart corrigé** : la capacité d'évaluation est `evaluation.organiser` (contrat), pas `eleves.evaluer` (`MOTEURS.md` §7.2).
 - **Ce que cela veut dire pour demain soir** : l'évaluation n'est pas nécessaire pour inscrire ; un élève accepté se
   place avec son niveau déclaré. Le plus court chemin utile (EV-S0, EV-S1, EV-S2, EV-E1, EV-E2) suit la vague 1.
+
+## Placement, arbitré le 29/11 à 1 h 05 UTC après la relecture Fable de #734
+
+- **F1 bis.** La photo obligatoire pour placer un enfant (F1, demande du directeur) devient un réglage
+  `placement.photo_enfant_obligatoire`, **allumé par défaut**. Raison, dite au directeur : le 29/11, 13 enfants sur 13
+  n'ont pas de photo, dont 10 acceptés qui attendent une classe, et seul le tuteur peut la déposer ; la règle bloque
+  donc tout placement d'enfant tant que les familles n'ont pas déposé la photo. Le réglage permet au super
+  administrateur de la suspendre sans nouveau code. L'écran dit pourquoi (refus `photo_manquante`).
+- **M4.** Les portes d'écriture suivent le moteur (`MOTEURS.md` D3, D4) là où le contrat §3.3 l'oubliait : on ne
+  place personne dans une classe dont le genre n'est pas réglé (décision du directeur du 29/10, Q1) ; une classe
+  d'enfants mixte refuse tant que `classes.mixite_enfants` est éteint. Aucune classe de production n'est dans ce cas
+  le 29/11.
+- **M5.** Les anciennes portes `ajouter_eleve_groupe` et `retirer_eleve_groupe` ne sont plus appelables par
+  `service_role` (un agent IA passe par les gestes du catalogue) et prennent leurs verrous (fratrie).

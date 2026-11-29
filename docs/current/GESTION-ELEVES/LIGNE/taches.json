@@ -136,10 +136,10 @@
       "depend_de": [
         "V0-ARCH-CONTRAT"
       ],
-      "statut": "pr_ouverte",
+      "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-s-placement",
       "pr": 734,
-      "preuve": "4 migrations (refus, PL-0, portes, gestes) ; 125 OK ; 202 scénarios CI rejoués rc=0 ; concurrence verte ; PL-0 corrigé hors contrat (candidature_geste_ouvrir) ; 3 enfants en classe sans photo ne pourront plus être transférés"
+      "preuve": "4 migrations (refus, PL-0, portes, gestes) ; 125 OK ; 202 scénarios CI rejoués rc=0 ; concurrence verte ; PL-0 corrigé hors contrat (candidature_geste_ouvrir) ; 3 enfants en classe sans photo ne pourront plus être transférés | Corrections Fable confiées (réglage photo, D3/D4, revoke service_role, verrous, F1 via regroupement, mineurs)."
     },
     {
       "id": "V1-S-MOTEURS",
@@ -213,10 +213,10 @@
       "depend_de": [
         "V1-S-PLACEMENT"
       ],
-      "statut": "en_cours",
+      "statut": "prouvee",
       "branche": null,
       "pr": null,
-      "preuve": null
+      "preuve": "Fable 29/11 : fusionner et installer après corrections. PL-0 conforme, aucune fuite ; 125 OK, concurrence OK, 8 échecs préexistants identiques à main. 4 importants : photo bloque 13/13 enfants ; porte ne lit pas mixte (divergence moteur) ; service_role passe par l'ancienne porte ; porte directe sans verrou (fratrie contournable). Arbitrages F1 bis, M4, M5 dans DECISIONS-ARBITREES."
     },
     {
       "id": "V1-REVUE-FABLE-PAIEMENT",
