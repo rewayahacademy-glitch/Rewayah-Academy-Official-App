@@ -2,7 +2,8 @@
 
 Demande du directeur, 29/11/2026 : « On doit commencer à créer les classes, leur gestion et leur interface. »
 
-**Statut : proposition de l'agent d'étude pour le pilote, non relue par Fable, non validée par le directeur.**
+**Statut : proposition de l'agent d'étude pour le pilote, relue par Fable le 29/11/2026 pour la vitrine, le moteur
+d'offre, les tranches et l'ordre des lots (dernière section), non validée par le directeur.**
 Même chemin que la gestion des élèves (`docs/current/GESTION-ELEVES/ETUDE-DOMAINE.md`) : l'étude, puis les
 maquettes, puis les lots. Aucun code, aucune écriture en base. Le dépôt est public : aucun nom réel ici.
 
@@ -69,6 +70,16 @@ catalogue seulement (aucune fonction appelée, aucune écriture). Ce qui n'a pas
     chevauchement pour l'élève) quand un créneau de classe change, le sort des séances pendant une fermeture du
     calendrier, la baisse de capacité sous l'effectif, l'historique daté des enseignants titulaires, la paie du
     remplaçant séance par séance.
+13. **Au volume d'aujourd'hui, la vitrine ne peut faire ouvrir aucune classe avec un minimum de 4** : les 11 élèves
+    sans classe tombent dans 9 segments (langue, côté, tranche), le plus gros en compte 2, et les enfants d'un même
+    foyer sont séparés (R4 du 10/10). Ce n'est pas un défaut d'écran ni de créneau : c'est le seuil (§7 D13,
+    `MOTEUR-OFFRE.md` §V.3).
+14. **Aucune classe de filles ou de femmes ne peut ouvrir avant un entretien de candidate**, et là où les familles
+    demandent (français, peul) il y a 4 candidates prêtes en français et aucune en peul. Les 4 enseignants recrutés,
+    eux, ont des langues et des disponibilités saisies (3 parlent peul, 3 français).
+15. **Les 4 classes ouvertes ont 1 ou 2 créneaux par semaine, pas 3**, alors que le réglage
+    `groupe.seances_par_semaine` vaut 3 et que le formulaire des candidats dit « trois fois par semaine » : écart entre
+    la règle et le réel, à dire au directeur avant de bâtir l'offre sur le motif de trois jours.
 
 ## 0. Volumes réels en production (29/11/2026, comptages anonymes)
 
@@ -417,8 +428,18 @@ CL-M, CL-E1 à CL-E3. CL-S4 attend D3 et D4. Rien ne touche la paie.
 
 La vitrine et le moteur d'offre ont leurs propres lots (VT-F, OF-S1 à OF-S4, OF-E1, OF-E2), décrits à la fin de
 `MOTEUR-OFFRE.md`. Ils partagent la zone serveur avec CL-S1 à CL-S4 : un seul agent serveur à la fois sur
-`supabase/**`, dans cet ordre conseillé : CL-S1, OF-S2 (performance, profite aux deux), CL-S2, OF-S1, CL-S3, OF-S3,
-OF-S4, CL-S4. VT-F peut partir dès la levée de la zone, en parallèle (zone écran séparée).
+`supabase/**`, dans cet ordre conseillé (refait à la relecture) : CL-S1, **OF-S1** (l'offre et la liste « Entretiens à
+faire en premier » : seul moyen d'ouvrir une classe de filles ou de femmes), **OF-S3** (les vœux précis : 0 vœu
+d'horaire pour 11 élèves, le moteur range du vide), CL-S2, OF-S4, CL-S3, CL-S4, et OF-S2 (performance) en dernier, sauf
+si une mesure réelle dépasse le budget : avec 4 classes et aucun créneau publié, les 290 ms ne se voient que sur 500
+classes fictives. VT-F peut partir dès la levée de la zone, en parallèle (zone écran séparée).
+
+Ce qui était trop tôt ou trop tard dans la première version : la performance passait avant toute donnée réelle ; la
+liste des entretiens attendait OF-E1, après quatre lots serveur ; les vœux précis venaient après le moteur qui en a
+besoin. Une chose risquée reste tôt, et c'est voulu : CL-S1 (b) retire l'éligibilité aux candidats non recrutés ; elle
+ne touche aucune classe déjà tenue (un seul recruté en tient une, les autres classes gardent leur enseignant et
+reçoivent un signal). Et AR15 change la porte du placement : c'est du code, à livrer avec le réglage du moteur, dans
+CL-S1, pas à part.
 
 Aux petits modèles (Haiku) : CL-E1 si le pilote fournit le contrat de barre, CL-E6, le ménage, les clés de traduction
 (français, arabe, anglais, compétence `mots-rewayah`), les captures et les mesures. Sonnet pour la construction ; le
@@ -434,8 +455,8 @@ Seulement l'argent, la paie, les règles pédagogiques, et ce qu'une décision d
 directeur peut répondre « d'accord » ou changer une ligne.
 
 - **D1. Le minimum d'une classe** (`REGLES-NOUVELLES.md` L2 : 3 dans les tarifs et le guide, 4 dans le programme ; le
-  réglage de production vaut 4 ; V8 du 28/11 parle d'alerte sous 3). *Recommandé : ouverture à 4 (réglage en vigueur,
-  stratégie du 12/11) ; alerte de maintien sous 3 (V8) ; le guide dit « 4 ».*
+  réglage de production vaut 4 ; V8 du 28/11 parle d'alerte sous 3). *Recommandé : 4 reste la cible et la valeur du
+  guide ; alerte de maintien sous 3 (V8) ; mais le seuil auquel on **ouvre** est une autre question, D13.*
 - **D2. Le premier mois d'une classe pas encore commencée ou sans enseignant** (A8 du 28/11 : aucune facture avant la
   première séance ; règle du 23/11 : payer avant le premier cours ; A8 n'est pas codé). *Recommandé : le paiement peut
   être demandé avant (23/11), mais le mois facturé commence à la première séance tenue de la classe.*
@@ -461,8 +482,11 @@ directeur peut répondre « d'accord » ou changer une ligne.
   présent mais lu par personne). *Recommandé : oui, appliqué à la création et dans le moteur.*
 - **D9. Compter les candidats qui attendent l'entretien sur la carte de la vitrine** (point de vérité, `MOTEUR-OFFRE.md`
   §C.2). Aucun entretien n'a eu lieu ; les compter comme « disponibles » serait faux. *Recommandé : les compter, avec
-  les mots « peuvent enseigner à ce créneau » (jamais « disponibles »), la part déjà à l'académie dite dans le détail,
-  un nombre montré à partir de 3, plafonné à « Plus de 20 ».*
+  les mots « peuvent enseigner à ce créneau » (jamais « disponibles ») ; **si aucun n'est recruté, la carte elle-même
+  dit « en fin de recrutement »**, pas seulement le détail ; un nombre montré à partir de 3, plafonné à « Plus de
+  20 ». À savoir avant de décider : ce nombre n'existe aujourd'hui qu'en anglais et en arabe ; pour les filles et les
+  femmes en français il y a 4 candidates en tout, aucune en peul. La ligne ne vendra rien aux familles actuelles avant
+  des entretiens dans ces langues.*
 - **D10. « N langues possibles » sur la carte** (point de vérité, §C.3). *Recommandé : dans le détail, par leurs noms
   (« Ce créneau existe aussi en anglais et en peul ») ; sur la carte, seulement la ligne de la seconde langue quand elle
   ouvre plus vite.*
@@ -472,6 +496,19 @@ directeur peut répondre « d'accord » ou changer une ligne.
   (`MOTEUR-OFFRE.md` §V.3, règle 4).*
 - **D12. Mixité des enfants par tranche** (question religieuse et pédagogique). *Recommandé : garder le réglage unique
   éteint ; si le directeur veut l'ouvrir, l'ouvrir d'abord pour la tranche 6-9 seulement, par un réglage par tranche.*
+- **D13. Ouvrir une classe avant d'avoir 4 élèves** (ajouté à la relecture ; touche le revenu de l'enseignant et la
+  pédagogie). Fait : 11 élèves sans classe dans 9 segments, aucun ne peut atteindre 4. Une petite classe ne coûte rien
+  en argent à l'académie (paie par élève présent et par heure), mais l'enseignant y gagne peu : 2 enfants, 3,98 $ de
+  l'heure ; 2 adultes, 3,14 $. *Recommandé : un seuil d'ouverture à 2 tant qu'un bloc (public, langue) compte moins de
+  8 personnes en attente, 4 ensuite ; la classe ouverte devient une carte « Une place vous attend » et se remplit
+  d'abord ; au plus 2 petites classes par enseignant ; fusion proposée dès qu'elle est possible. Sans cette décision,
+  la vitrine ne fera ouvrir aucune classe au volume actuel. La question d'un montant minimum par séance pour
+  l'enseignant d'une petite classe est de la paie : elle reste entière, au directeur.*
+- **D14. Âges et jours d'une classe d'enfants** (ajouté à la relecture ; pédagogie). (a) Réunir deux tranches voisines
+  par exception : *recommandé seulement si l'écart d'âge réel est d'au plus 2 ans (9 et 10 ans oui, 6 et 12 jamais) ;
+  âge inconnu, pas d'exception.* (b) Les jours : *recommandé lundi-mercredi-vendredi, mardi-jeudi-samedi et
+  mercredi-samedi-dimanche, pas trois jours de suite.* (c) Les 4 classes ouvertes ont 1 ou 2 séances par semaine :
+  *dire si « trois fois par semaine » est la règle pour toute nouvelle classe.*
 - Rappel, hors de ce chantier : la paie d'un évaluateur (E3 de l'évaluation) reste au directeur.
 
 ## 7 bis. Arbitrages proposés au pilote (hors argent et pédagogie)
@@ -506,16 +543,26 @@ ou change chaque ligne, puis l'écrit daté dans le registre des décisions du c
   garde la création, la fermeture, la fusion, le changement d'enseignant et de créneau.
 - **AR13.** La fusion reste limitée à la même famille de classes ; la scission est un geste atomique (créer et
   transférer une sélection) ; le changement de classe vers tout horaire ou niveau est un geste distinct du transfert.
-- **AR14.** Vitrine : le modèle mixte « le créneau qui devient classe », avec la règle de concentration (au plus 3
-  créneaux en formation publiés par langue, côté et tranche) et un délai borné à 14 jours (`MOTEUR-OFFRE.md` §V.3).
+- **AR14.** Vitrine : le modèle mixte « le créneau qui devient classe » (`MOTEUR-OFFRE.md` §V.3), corrigé à la
+  relecture : concentration **calculée** par bloc (public, langue), `K = max(1, min(3, ⌊D / s⌋))`, au lieu de 3 fixes
+  par langue, côté et tranche ; « Ouvre bientôt » seulement quand le seuil est atteint et qu'un enseignant recruté est
+  libre ; à 14 jours, un geste obligatoire de la direction, pas « garder son vœu » ; une carte « Dites-nous vos heures »
+  quand aucune carte n'existe. Le seuil lui-même est D13.
 - **AR15.** Une classe d'enfants = une tranche : `moteur.classes.ecart_tranches_bloquant` passe de 2 à 1 et la porte du
-  placement suit ; réunir deux tranches voisines reste une exception de la direction, motivée (application directe du
-  mot du directeur du 29/11 : « on évite de mélanger un tout petit de 6 ans à un autre de 12 ans »).
+  placement suit, **dans le même lot** (la porte est du code) ; réunir deux tranches voisines reste une exception de
+  la direction, motivée, mesurée en années (D14) (application directe du mot du directeur du 29/11 : « on évite de
+  mélanger un tout petit de 6 ans à un autre de 12 ans »).
 - **AR16.** Les créneaux de l'offre se calculent sur une liste courte de motifs de jours réglée par la direction
-  (`offre.motifs_jours`, proposé : lundi-mercredi-vendredi, mardi-jeudi-samedi, vendredi au dimanche), pas sur les 35
-  triplets possibles.
+  (`offre.motifs_jours`, proposé : lundi-mercredi-vendredi, mardi-jeudi-samedi, mercredi-samedi-dimanche), pas sur les
+  35 triplets possibles ; l'heure d'un créneau a un fuseau d'ancrage (par défaut l'heure de La Mecque).
 - **AR17.** Le choix entre les deux langues de la famille suit des rangs d'état, sans probabilité inventée, et ne bascule
-  jamais seul (`MOTEUR-OFFRE.md` §M.6).
+  jamais seul (`MOTEUR-OFFRE.md` §M.6). Corrigé à la relecture : un choix dans la seconde langue n'efface pas la
+  première et compte comme demande latente de la première ; la seconde langue entre aussi dans le regroupement de la
+  direction, avec l'accord de la famille.
+- **AR18.** Pas d'hystérésis sur l'état d'une carte : un état est une fonction pure des données ; seules les
+  propositions refusées ont une mémoire.
+- **AR19.** L'offre déclarée des candidats est précalculée et rafraîchie sur événement ; la capacité des enseignants
+  recrutés, la demande et les places sont toujours lues en direct.
 
 ## 8. Risques et règles qui s'appliquent
 
@@ -535,6 +582,10 @@ ou change chaque ligne, puis l'écrit daté dans le registre des décisions du c
 10. Une vitrine qui promet des classes de filles et de femmes alors qu'aucune enseignante n'est recrutée et qu'aucun
     entretien n'est planifié : le goulot est l'entretien, et le moteur d'offre doit le dire à la direction
     (« entretiens à faire en premier », `MOTEUR-OFFRE.md` §M.7).
+11. Une vitrine livrée avec le minimum de 4 et sans seuil d'ouverture : des cartes « En formation » pour toujours, et
+    toutes les familles au quatorzième jour (D13).
+12. Une langue rare (le peul) qui ne s'ouvre jamais parce que la carte oriente toujours vers la seconde langue
+    (`MOTEUR-OFFRE.md` §M.6, point 8).
 
 **Règles en vigueur pour tout lot de ce chantier**
 - `REGLES-NOUVELLES.md` : le premier agent qui touche à la paie, aux langues, au remplacement ou au guide pose la
@@ -556,6 +607,33 @@ ou change chaque ligne, puis l'écrit daté dans le registre des décisions du c
 - Un widget lit une capacité, jamais un rôle ; cinq états par écran ; vocabulaire de `mots-rewayah` (« classe », jamais
   « groupe » dans un texte visible ; « la direction »).
 - Pousser sur `main` déploie : une PR par lot, fusion par le pilote, preuve par le directeur en production.
+
+## Ce que la relecture de Fable a corrigé (29/11/2026)
+
+Périmètre : la vitrine, le moteur d'offre, les deux langues, la carte, les tranches, l'ordre des lots. Le détail est à
+la fin de `MOTEUR-OFFRE.md`. Les §1 à §5 (existant, états, situations, console) n'ont pas été relus ligne à ligne.
+
+- **Constats ajoutés (13 à 15)** : la demande est dans 9 segments de 2 personnes au plus ; aucune enseignante
+  recrutée, 4 candidates en français et aucune en peul ; les classes ouvertes n'ont pas trois séances par semaine.
+  Raison : le verdict de la vitrine dépend de ces trois faits, et ils manquaient.
+- **AR14 corrigé** : la concentration fixe ne réglait que la dispersion des heures ; le modèle échouait sur la
+  dispersion des personnes. Raison : aucun segment n'atteint 4.
+- **D13 ajouté** : le seuil d'ouverture. Raison : c'est la seule façon de faire ouvrir une classe aujourd'hui, et elle
+  touche le revenu de l'enseignant ; ce n'est pas à un agent de la trancher.
+- **D1 précisé** : 4 reste la cible ; le seuil d'ouverture est une question séparée.
+- **D9 précisé** : la mention « en fin de recrutement » se lit sur la carte ; le nombre n'existe que dans des langues
+  sans demande. Raison : une précision au toucher ne corrige pas une phrase qui trompe.
+- **AR15 précisé, D14 ajouté** : la porte du placement est du code, livré avec le réglage ; l'exception entre tranches
+  se mesure en années. Raison : la tranche sépare 9 et 10 ans et réunit 10 et 13.
+- **AR16 corrigé** : mercredi-samedi-dimanche au lieu de vendredi-samedi-dimanche ; fuseau d'ancrage. Raison : l'offre
+  ne distingue pas les motifs, trois jours de suite laissent quatre jours sans cours, et une classe garde son heure
+  locale, pas son heure UTC.
+- **AR17 corrigé, AR18 et AR19 ajoutés** : la langue préférée n'est plus effacée ; pas d'hystérésis ; précalcul réduit
+  à l'offre déclarée. Raisons : la langue rare ne s'ouvrait jamais ; l'hystérésis contredisait le déterminisme ; une
+  capacité figée dix minutes donnait des cartes fausses.
+- **Ordre des lots refait (§6)** : entretiens d'abord, vœux précis ensuite, performance en dernier. Raison : le goulot
+  est l'entretien et l'absence de vœux, pas les millisecondes.
+- **Risques 11 et 12 ajoutés.**
 
 ## Annexe : requêtes de comptage du 29/11/2026
 
