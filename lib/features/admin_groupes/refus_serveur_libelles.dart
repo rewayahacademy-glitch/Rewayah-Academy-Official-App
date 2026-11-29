@@ -27,6 +27,12 @@ List<(String, String Function())> get _refusConnus {
     ('cet eleve n\'existe pas', () => c1.eleveInvalide),
     // AUDIT-FAMILLE-8 (22/11/2026) : freres et soeurs en classes differentes.
     ('deux enfants du meme foyer', () => c1.fratrieMemeClasse),
+    // GESTION-ELEVES V1-S-PLACEMENT (29/11/2026) : refus de private.ge_placement_refus, rendus par
+    // ajouter_eleve_groupe sous la forme « placement refuse : <code> ». Les autres codes gardent la phrase generique.
+    ('placement refuse : photo_manquante', () => c1.photoManquante),
+    ('placement refuse : genre_classe_a_regler', () => c1.genreClasseARegler),
+    ('placement refuse : genre_eleve_inconnu', () => c1.genreEleveInconnu),
+    ('placement refuse : mixite_enfants_fermee', () => c1.mixiteEnfantsFermee),
     ('cet eleve n\'est pas membre actif', () => c1.eleveNonMembre),
     ('groupe introuvable ou deja cloture', () => c1.classeDejaClose),
     ('un motif est requis', () => c1.motifManquant),

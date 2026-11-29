@@ -346,8 +346,11 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
       conseilsEleveProvider(_fiche.id),
     );
     final bool sansPhoto = dossier.signaux.contains(SignalEleve.photoManquante);
-    final bool peutPlacer =
-        caps.a(CapaciteDirection.classesPlacer) && !sansPhoto;
+    // La regle de la photo se regle dans Configuration
+    // (`placement.photo_enfant_obligatoire`) : l'ecran ne sait pas si elle est
+    // active. Il previent, il ne cache pas le bouton ; le serveur refuse avec
+    // `photo_manquante`, dont la phrase dit quoi faire.
+    final bool peutPlacer = caps.a(CapaciteDirection.classesPlacer);
     final Widget? prerequis = sansPhoto
         ? BandeauAttention(titre: k.photoTitre, message: k.photoPhrase)
         : null;

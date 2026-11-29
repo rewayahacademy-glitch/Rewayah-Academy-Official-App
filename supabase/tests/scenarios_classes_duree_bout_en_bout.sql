@@ -774,6 +774,10 @@ SELECT pg_temp.classe('TS', 'ttr1', 'enfant', 3, 18);
 INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.c('TS'), pg_temp.t('xtr'));
 SELECT pg_temp.classe('TT', 'ttr2', 'enfant', 3, 18, 'd0b2aaaa-0000-4000-8000-000000000090');
 SELECT pg_temp.classe('TT2', 'ttr4', 'enfant', 3, 18);
+-- GE PLACEMENT (29/11) : une classe cible sans genre choisi (D3) ou mixte avec la mixite eteinte (D4) refuse le
+-- transfert ; ces classes de l'essai sont donc mixtes et la mixite des enfants est allumee le temps de l'essai.
+UPDATE public.groupes SET mixte = true WHERE id IN (pg_temp.c('TS'), pg_temp.c('TT'), pg_temp.c('TT2'));
+UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'classes.mixite_enfants';
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, groupe_id)
 VALUES ('d0b2c000-0000-4000-8000-0000000000d1', pg_temp.t('ttr3'),
         public.instant_creneau(3, 18, 'Europe/Paris', 1) + interval '60 minutes',

@@ -5962,6 +5962,10 @@
         "abandonContinuer": "Continuer la saisie",
         "eleveDejaEnClasse": "cet élève est déjà dans une classe active. Retirez-le d'abord de cette classe, ou transférez-le, puis pressez de nouveau.",
         "fratrieMemeClasse": "deux enfants d'un même foyer ne suivent jamais la même classe. Choisissez une autre classe pour cet enfant, puis pressez de nouveau.",
+        "photoManquante": "ajoutez d'abord la photo de l'enfant\u00a0: seul son tuteur peut la déposer depuis son espace.",
+        "genreClasseARegler": "cette classe n'a pas encore de public choisi (filles, garçons ou mixte). Choisissez-le dans les réglages de la classe, puis pressez de nouveau.",
+        "genreEleveInconnu": "le genre de cet élève n'est pas renseigné, et cette classe n'a pas encore de public choisi. Complétez sa fiche, puis pressez de nouveau.",
+        "mixiteEnfantsFermee": "les classes mixtes d'enfants sont fermées pour l'instant. Choisissez une classe de filles ou de garçons, ou demandez à la direction d'ouvrir la mixité.",
         "eleveInvalide": "le compte de cet élève n'existe plus ou n'est pas actif. Choisissez un autre élève dans la liste.",
         "eleveNonMembre": "cet élève n'est déjà plus dans cette classe. Rechargez la liste pour voir ses membres.",
         "classeDejaClose": "cette classe est déjà clôturée. Rechargez la liste des classes.",
@@ -6723,6 +6727,8 @@
       "champValeur": "Valeur",
       "multiParticipants": "Séances multi-participants",
       "multiParticipantsDetail": "Autorise plusieurs élèves dans une même séance de visioconférence.",
+      "photoEnfant": "Photo obligatoire pour placer un enfant",
+      "photoEnfantDetail": "Allumé, un enfant sans photo ne peut pas être placé dans une classe\u00a0: seul son tuteur peut la déposer depuis son espace. Éteint, la photo n'est plus demandée pour placer.",
       "participantsMax": "Participants maximum",
       "participantsMaxDetail": "Le nombre de participants autorisés quand les séances multi-participants sont actives.",
       "uniteNombre": "{n}"
@@ -18766,6 +18772,9 @@
     "absent": "Aucun numéro WhatsApp donné."
   },
   "ge": {
+    "antifuite": {
+      "masque": "Coordonnées masquées"
+    },
     "codes": {
       "fait": "C'est fait.",
       "deja_fait": "C'était déjà fait : rien n'a été changé.",
@@ -18777,15 +18786,15 @@
       "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.",
       "fait_partiel": "La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
       "aucun_place": "Personne n'a pu être placé. Lisez la raison de chaque ligne.",
-      "eleve_non_officiel": "Cet élève n'est pas dans l'effectif officiel, ou il est parti.",
-      "classe_fermee": "Cette classe est fermée.",
-      "classe_pleine": "Cette classe est pleine.",
-      "deja_en_classe": "Cet élève est déjà dans une classe.",
-      "type_incompatible": "Cette classe n'est pas faite pour ce public (enfant ou adulte).",
-      "genre_incompatible": "Le genre de cette classe ne correspond pas à celui de l'élève.",
-      "fratrie_meme_classe": "Deux enfants d'une même famille ne vont pas dans la même classe.",
-      "photo_manquante": "La photo de l'enfant manque : la famille doit la déposer avant le placement.",
-      "horaire_impossible": "Cette classe tombe en même temps qu'une séance déjà prévue pour cet élève.",
+      "eleve_non_officiel": "Cet élève n'est pas dans l'effectif officiel, ou il est parti : acceptez d'abord son inscription.",
+      "classe_fermee": "Cette classe est fermée : choisissez une autre classe.",
+      "classe_pleine": "Cette classe est pleine : choisissez une autre classe, ou libérez une place.",
+      "deja_en_classe": "Cet élève est déjà dans une classe : retirez-le d'abord de sa classe, ou transférez-le.",
+      "type_incompatible": "Cette classe n'est pas faite pour ce public : choisissez une classe d'enfants ou d'adultes, selon l'élève.",
+      "genre_incompatible": "Le genre de cette classe ne correspond pas à celui de l'élève : choisissez une classe de son genre.",
+      "fratrie_meme_classe": "Deux enfants d'une même famille ne vont pas dans la même classe : choisissez une autre classe.",
+      "photo_manquante": "La photo de l'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.",
+      "horaire_impossible": "Cette classe tombe en même temps qu'une séance déjà prévue pour cet élève : choisissez un autre horaire.",
       "fiche_non_creee": "Le profil de l'élève n'a pas pu être créé : réessayez depuis son dossier.",
       "pas_dans_cette_classe": "Cet élève n'est pas dans cette classe.",
       "deja_parti": "Cet élève est déjà parti.",
@@ -18818,7 +18827,10 @@
       "seance_en_cours": "Une séance de cette personne est en cours : attendez qu'elle soit terminée, puis réessayez.",
       "est_tuteur": "Cette personne est déjà tuteur de sa famille.",
       "titulaire_sans_adresse": "Le titulaire de cette famille n'a pas d'adresse e-mail enregistrée.",
-      "non_auteur": "Seul l'auteur d'une note peut la retirer."
+      "non_auteur": "Seul l'auteur d'une note peut la retirer.",
+      "genre_classe_a_regler": "Le genre de cette classe n'est pas encore réglé : réglez-le dans la fiche de la classe, puis réessayez.",
+      "genre_eleve_inconnu": "Le genre de l'élève n'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.",
+      "mixite_enfants_fermee": "Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19065,7 +19077,7 @@
         },
         "manque": {
           "titre": "Ce qui manque",
-          "photo": "Une photo : sans elle, l'enfant ne peut pas être placé dans une classe.",
+          "photo": "La photo de l'enfant manque.",
           "dossier": "Le dossier d'inscription n'est pas terminé.",
           "rien": "Rien ne manque."
         },
@@ -19079,8 +19091,8 @@
           "ouvrirClasse": "Ouvrir la classe",
           "transferer": "Transférer vers une classe parallèle",
           "retirer": "Retirer de la classe",
-          "photoTitre": "Une photo est nécessaire",
-          "photoPhrase": "Un enfant ne peut pas être placé sans photo. Demandez-la à sa famille, puis revenez ici.",
+          "photoTitre": "La photo de l'enfant manque",
+          "photoPhrase": "La photo de l'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.",
           "intro": "Les classes sont rangées par le serveur. Rien n'est caché : celles qui ne conviennent pas sont en bas, avec la raison.",
           "aucunConseil": "Aucune classe n'est conseillée pour le moment.",
           "aucuneClasse": "Aucune classe à proposer pour le moment.",

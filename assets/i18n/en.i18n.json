@@ -5962,6 +5962,10 @@
         "abandonContinuer": "Continue editing",
         "eleveDejaEnClasse": "this student is already in an active class. First remove them from that class, or transfer them, then press again.",
         "fratrieMemeClasse": "two children of the same household never share a class. Choose another class for this child, then press again.",
+        "photoManquante": "first add the child's photo: only their guardian can upload it from their space.",
+        "genreClasseARegler": "this class has no audience chosen yet (girls, boys or mixed). Choose it in the class settings, then press again.",
+        "genreEleveInconnu": "this student's gender is not recorded, and this class has no audience chosen yet. Complete their file, then press again.",
+        "mixiteEnfantsFermee": "mixed classes of children are closed for now. Choose a girls' or boys' class, or ask the management to open mixed classes.",
         "eleveInvalide": "this student's account no longer exists or is not active. Choose another student from the list.",
         "eleveNonMembre": "this student is no longer in this class. Reload the list to see its members.",
         "classeDejaClose": "this class is already closed. Reload the classes list.",
@@ -6630,6 +6634,8 @@
       "champValeur": "Value",
       "multiParticipants": "Multi-participant sessions",
       "multiParticipantsDetail": "Allows several students in the same video session.",
+      "photoEnfant": "Photo required to place a child",
+      "photoEnfantDetail": "When on, a child without a photo cannot be placed in a class: only their guardian can upload it from their space. When off, the photo is no longer required to place a child.",
       "participantsMax": "Maximum participants",
       "participantsMaxDetail": "The number of participants allowed when multi-participant sessions are on.",
       "uniteNombre": "{n}"
@@ -18778,6 +18784,9 @@
     "absent": "No WhatsApp number given."
   },
   "ge": {
+    "antifuite": {
+      "masque": "Contact details hidden"
+    },
     "codes": {
       "fait": "Done.",
       "deja_fait": "This was already done: nothing was changed.",
@@ -18789,15 +18798,15 @@
       "parametre_invalide": "A value is not accepted. Check what you entered.",
       "fait_partiel": "The request is accepted. Placed: {places}. Refused: {refuses}. The others are waiting for a class.",
       "aucun_place": "Nobody could be placed. Read the reason on each line.",
-      "eleve_non_officiel": "This student is not on the official roll, or has left.",
-      "classe_fermee": "This class is closed.",
-      "classe_pleine": "This class is full.",
-      "deja_en_classe": "This student is already in a class.",
-      "type_incompatible": "This class is not meant for this audience (child or adult).",
-      "genre_incompatible": "This class's gender does not match the student's.",
-      "fratrie_meme_classe": "Two children of the same family do not go in the same class.",
-      "photo_manquante": "The child's photo is missing: the family must upload it before placement.",
-      "horaire_impossible": "This class overlaps a session already planned for this student.",
+      "eleve_non_officiel": "This student is not in the official roll, or has left: accept their registration first.",
+      "classe_fermee": "This class is closed: choose another class.",
+      "classe_pleine": "This class is full: choose another class, or free a place.",
+      "deja_en_classe": "This student is already in a class: remove them from it first, or transfer them.",
+      "type_incompatible": "This class is not made for this audience: choose a class of children or of adults, to match the student.",
+      "genre_incompatible": "This class's gender does not match the student's: choose a class of their gender.",
+      "fratrie_meme_classe": "Two children of the same family do not go in the same class: choose another class.",
+      "photo_manquante": "The child's photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.",
+      "horaire_impossible": "This class overlaps a session already planned for this student: choose another time.",
       "fiche_non_creee": "The student's profile could not be created: try again from their file.",
       "pas_dans_cette_classe": "This student is not in this class.",
       "deja_parti": "This student has already left.",
@@ -18830,7 +18839,10 @@
       "seance_en_cours": "A session of this person is in progress: wait until it ends, then try again.",
       "est_tuteur": "This person is already their family's guardian.",
       "titulaire_sans_adresse": "This family's account holder has no e-mail address on file.",
-      "non_auteur": "Only the author of a note can remove it."
+      "non_auteur": "Only the author of a note can remove it.",
+      "genre_classe_a_regler": "This class's gender is not set yet: set it in the class record, then try again.",
+      "genre_eleve_inconnu": "The student's gender is not known: correct it with “Correct the account”, then try again.",
+      "mixite_enfants_fermee": "This mixed class of children is not allowed: turn mixed classes on in Configuration, or choose another class."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19077,7 +19089,7 @@
         },
         "manque": {
           "titre": "What is missing",
-          "photo": "A photo: without it the child cannot be placed in a class.",
+          "photo": "The child's photo is missing.",
           "dossier": "The registration file is not finished.",
           "rien": "Nothing is missing."
         },
@@ -19091,8 +19103,8 @@
           "ouvrirClasse": "Open the class",
           "transferer": "Transfer to a parallel class",
           "retirer": "Remove from the class",
-          "photoTitre": "A photo is required",
-          "photoPhrase": "A child cannot be placed without a photo. Ask the family for it, then come back here.",
+          "photoTitre": "The child's photo is missing",
+          "photoPhrase": "The child's photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.",
           "intro": "The server orders the classes. Nothing is hidden: classes that do not fit are at the bottom, with the reason.",
           "aucunConseil": "No class is recommended at the moment.",
           "aucuneClasse": "No class to offer at the moment.",

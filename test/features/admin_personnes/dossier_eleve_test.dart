@@ -520,10 +520,7 @@ void main() {
       // Le frere est cliquable ; la personne elle-meme n'est pas dans la liste.
       expect(find.text('Idriss'), findsOneWidget);
       expect(find.text('Ce qui manque'), findsOneWidget);
-      expect(
-        find.textContaining('sans elle, l\'enfant ne peut pas être placé'),
-        findsOneWidget,
-      );
+      expect(find.text('La photo de l\'enfant manque.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -631,24 +628,40 @@ void main() {
       expect(find.byKey(FeuilleConfirmation.cleFait), findsOneWidget);
     });
 
-    testWidgets('un enfant sans photo : la phrase, et aucun bouton Placer', (
-      tester,
-    ) async {
-      await _monter(
-        tester,
-        conseils: trois,
-        dossier: _dossier(
-          signaux: const <SignalEleve>[SignalEleve.photoManquante],
-        ),
-      );
-      expect(find.text('Une photo est nécessaire'), findsOneWidget);
-      expect(find.byKey(SectionPlacementDossier.clePlacer('c1')), findsNothing);
-      // Les classes restent visibles : rien n'est cache.
-      expect(
-        find.byKey(SectionPlacementDossier.cleClasse('c1')),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'un enfant sans photo : la phrase previent, le serveur tranche',
+      (tester) async {
+        await _monter(
+          tester,
+          conseils: trois,
+          refusPlacement: 'photo_manquante',
+          dossier: _dossier(
+            signaux: const <SignalEleve>[SignalEleve.photoManquante],
+          ),
+        );
+        // La regle se regle dans Configuration : l'ecran previent sans cacher.
+        expect(find.text('La photo de l\'enfant manque'), findsOneWidget);
+        expect(
+          find.byKey(SectionPlacementDossier.cleClasse('c1')),
+          findsOneWidget,
+        );
+        await _toucher(
+          tester,
+          find.byKey(SectionPlacementDossier.clePlacer('c1')),
+        );
+        // Le refus du serveur dit quoi faire.
+        expect(
+          find.text(
+            phraseDuCode(t, 'photo_manquante', const <String, Object?>{}),
+          ),
+          findsNWidgets(2),
+        );
+        expect(
+          phraseDuCode(t, 'photo_manquante', const <String, Object?>{}),
+          contains('Configuration'),
+        );
+      },
+    );
 
     testWidgets('sans la capacite de placer : aucun bouton', (tester) async {
       await _monter(tester, conseils: trois, capacites: FauxCapacites.aucune());
@@ -665,7 +678,10 @@ void main() {
         tester,
         find.byKey(SectionPlacementDossier.clePlacer('c1')),
       );
-      expect(find.text('Cette classe est pleine.'), findsOneWidget);
+      expect(
+        find.text(phraseDuCode(t, 'classe_pleine', const <String, Object?>{})),
+        findsOneWidget,
+      );
     });
 
     testWidgets('aucun conseil : le serveur le dit, la page aussi', (
@@ -922,7 +938,9 @@ void main() {
         expect(find.textContaining('Sofia B.'), findsOneWidget);
         expect(find.textContaining('par l\'assistant IA'), findsOneWidget);
         expect(
-          find.textContaining('refusé\u00a0: Cette classe est pleine.'),
+          find.textContaining(
+            'refusé\u00a0: ${phraseDuCode(t, 'classe_pleine', const <String, Object?>{})}',
+          ),
           findsOneWidget,
         );
       },
@@ -1399,6 +1417,37 @@ void main() {
       expect(find.byKey(MenuSuppressionDossier.cle), findsNothing);
     });
   });
+
+  test(
+    'chaque refus de placement du serveur a sa phrase, qui dit quoi faire',
+    () {
+      const List<String> codes = <String>[
+        'eleve_non_officiel',
+        'classe_fermee',
+        'classe_pleine',
+        'deja_en_classe',
+        'type_incompatible',
+        'genre_incompatible',
+        'genre_classe_a_regler',
+        'genre_eleve_inconnu',
+        'mixite_enfants_fermee',
+        'fratrie_meme_classe',
+        'photo_manquante',
+        'horaire_impossible',
+      ];
+      final String autre = phraseDuCode(
+        t,
+        'inconnu_zzz',
+        const <String, Object?>{},
+      );
+      for (final String c in codes) {
+        final String phrase = phraseDuCode(t, c, const <String, Object?>{});
+        expect(phrase, isNot(autre), reason: c);
+        // K-59 : la phrase dit quoi faire (deux-points puis une consigne).
+        expect(phrase, contains('\u00a0:'), reason: c);
+      }
+    },
+  );
 
   group('rafraichissement de session (CONTRAT-V1 §4.6)', () {
     NotificationTuteur notif(String id, String evenement, {bool lue = false}) =>

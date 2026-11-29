@@ -103,6 +103,8 @@ BEGIN
 END;
 $avant_ajout$;
 RESET ROLE;
+-- GE-PLACEMENT (F1) : une enfant sans photo ne se place plus ; la fixture lui en donne une.
+UPDATE public.profiles SET photo_storage_key = 'photos/fixture-e2.jpg' WHERE id = '5a1e0000-0000-0000-0000-000000000012';
 
 -- La direction ajoute E2 pendant la seance.
 SELECT set_config('request.jwt.claim.sub','5a1e0000-0000-0000-0000-000000000003',true);
