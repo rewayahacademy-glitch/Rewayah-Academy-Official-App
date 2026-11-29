@@ -198,10 +198,11 @@ class AdminShell extends StatelessWidget {
   /// propre barre.
   final bool conversationOuverte;
 
-  /// Le nombre maximal de domaines. **Dix** depuis la decision du directeur
-  /// du 28/11/2026 (Inscriptions, Eleves et familles, Classes et Equipe
-  /// remplacent Personnes) ; distinct de `NavShell.maxDestinations`.
-  static const int maxDomaines = 10;
+  /// Le nombre maximal de domaines. **Onze** depuis la decision du directeur
+  /// du 28/11/2026 : dix domaines (Inscriptions, Eleves et familles, Classes
+  /// et Equipe remplacent Personnes) et Direction, reserve ; distinct de
+  /// `NavShell.maxDestinations`.
+  static const int maxDomaines = 11;
 
   /// Cles stables pour verifier les trois presentations adaptatives.
   static const Key tiroirKey = ValueKey<String>('admin-shell-tiroir');
@@ -801,8 +802,19 @@ Widget _iconeEntree(
 
 /// L'info-bulle du rail : le libelle complet, au survol ou a l'appui long.
 /// Hors semantique : le libelle de la destination l'annonce deja.
-Widget _infoBulle(AdminDomaine domaine, Widget icone) =>
-    Tooltip(message: domaine.libelle, excludeFromSemantics: true, child: icone);
+///
+/// [aDesPages] : l'appui long ouvre les pages du domaine en menu
+/// (GESTION-ELEVES) ; l'info-bulle ne se montre alors qu'au survol.
+Widget _infoBulle(
+  AdminDomaine domaine,
+  Widget icone, {
+  bool aDesPages = false,
+}) => Tooltip(
+  message: domaine.libelle,
+  excludeFromSemantics: true,
+  triggerMode: aDesPages ? TooltipTriggerMode.manual : null,
+  child: icone,
+);
 
 /// La tete du tiroir et de la barre laterale : le logo horizontal (LOGO-APP,
 /// README du logo : en-tete de navigation large), au debut de ligne, seul
@@ -1136,6 +1148,7 @@ class _Rail extends StatelessWidget {
           survolee: etat.survole || etat.presse,
           palette: palette,
         ),
+        aDesPages: domaine.actif && pages.isNotEmpty,
       );
       if (domaine.actif && pages.isNotEmpty) {
         final SousLien? courant = sousLienCourant(pages, cheminCourant);

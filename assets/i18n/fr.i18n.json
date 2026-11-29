@@ -10079,6 +10079,13 @@
       "annonceLu": "{titre}, annonce, {quand}"
     },
     "evenements": {
+      "compteCorrige": "La direction a corrigé votre compte. Ouvrez l'application pour voir le changement.",
+      "enfantAjoute": "La direction a ajouté un enfant à votre famille.",
+      "eleveDepartEnregistre": "Le départ d'un élève de votre famille est enregistré.",
+      "dossierAttribue": "Un dossier de famille vous est attribué.",
+      "capacitesChangees": "Vos droits dans la direction ont changé.",
+      "contactMasque": "Un numéro, une adresse ou un lien a été masqué dans votre message.",
+      "fuiteSignalee": "Un message avec un contact masqué est signalé à la direction.",
       "annonceDirection": "Annonce de l'académie",
       "annonceDirectionTitre": "Annonce : {titre}",
       "bienvenueEquipe": "Bienvenue dans l'équipe. Il vous reste à configurer votre espace.",

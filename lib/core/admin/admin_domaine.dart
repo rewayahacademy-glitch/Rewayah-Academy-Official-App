@@ -7,7 +7,7 @@ import '../router/routes_gestion_eleves.dart';
 /// Un domaine de premier niveau du panneau admin (gel d'architecture,
 /// `docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md`).
 ///
-/// Dix domaines au plus : la sidebar admin ne contient jamais rien de plus
+/// Dix domaines au plus (onze avec Direction, reserve) : la sidebar admin ne contient jamais rien de plus
 /// granulaire que cette liste, quel que soit le nombre d'ecrans qu'elle
 /// recouvre. Decision du directeur du 28/11/2026 (DECISIONS C4, etude §9,
 /// CONTRAT-V1 §4.5) : le domaine melange « Personnes » cede la place a
@@ -372,8 +372,19 @@ List<({String libelle, String chemin})> outilsPersonnes() =>
 /// panneau ne s'affiche pas sur un ecran etroit, et le selecteur ne montrait
 /// que Traitement et Classes ; les huit autres pages, dont « Les chiffres de
 /// l'academie », n'etaient atteignables qu'en paysage.
-List<SousLien> pagesOperations() =>
-    sousLiensAdmin()[AdminDomaine.operations] ?? ongletsOperations();
+List<SousLien> pagesOperations() {
+  final Map<AdminDomaine, List<SousLien>> liens = sousLiensAdmin();
+  final List<SousLien> operations =
+      liens[AdminDomaine.operations] ?? ongletsOperations();
+  // GESTION-ELEVES : les classes ont leur domaine dans la barre, mais leurs
+  // pages restent dans le selecteur de pages d'Operations (telephone), qui
+  // n'a pas de panneau.
+  return <SousLien>[
+    ...operations,
+    for (final SousLien l in liens[AdminDomaine.classes] ?? const <SousLien>[])
+      if (!l.chemin.contains('?')) l,
+  ];
+}
 
 /// Les deux fonctions pairs du domaine Personnes : Dossiers a valider
 /// (`ADM-02`) et Comptes (`ADM-08`), modification UX n°1. Consommee par

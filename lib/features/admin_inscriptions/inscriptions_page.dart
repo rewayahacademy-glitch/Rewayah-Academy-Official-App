@@ -24,6 +24,7 @@ import '../../core/gestion_eleves/port_compteurs.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_metriques.dart';
+import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/barre_selection.dart';
@@ -81,6 +82,9 @@ class InscriptionsPage extends ConsumerStatefulWidget {
 }
 
 class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
+  /// La largeur de la recherche dans le panneau des filtres, au bureau.
+  static const double _largeurRecherche = 320;
+
   late VueArrivees _vue = widget.vue;
   late final TextEditingController _recherche = TextEditingController(
     text: widget.recherche,
@@ -149,7 +153,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
 
   void _chercher(String texte) {
     _delaiRecherche?.cancel();
-    _delaiRecherche = Timer(const Duration(milliseconds: 350), () {
+    _delaiRecherche = Timer(AppMouvement.delaiFrappe, () {
       if (!mounted) return;
       final String q = texte.trim();
       if (q == _rechercheAppliquee) return;
@@ -277,12 +281,16 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         for (final VueArrivees v in VueArrivees.values)
           Segment<VueArrivees>(
             valeur: v,
-            libelle: nombre(v) == null
-                ? libelleVue(v)
-                : t.ge.inscriptions.vueNombre(
+            libelle: libelleVue(v),
+            // CLOCHE-C : le nombre est une pastille, jamais « (3) » dans le
+            // texte ; le lecteur d'ecran entend la phrase entiere.
+            compteur: nombre(v),
+            libelleLu: (nombre(v) ?? 0) > 0
+                ? t.ge.inscriptions.vueNombre(
                     vue: libelleVue(v),
                     n: '${nombre(v)}',
-                  ),
+                  )
+                : null,
           ),
       ],
     );
@@ -343,7 +351,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         if (bureau) ...<Widget>[
           if (_filtresOuverts) ...<Widget>[
             Ecart.vMd,
-            SizedBox(width: 480, child: recherche),
+            SizedBox(width: _largeurRecherche, child: recherche),
             Ecart.vMd,
             filtres,
           ],
@@ -549,7 +557,6 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       if (!bureau)
         ColonneDonnees<LigneArrivee>(
           titre: c.apprenants,
-          ligneDense: false,
           texte: apprenantsEnUneLigne,
         ),
       ColonneDonnees<LigneArrivee>(

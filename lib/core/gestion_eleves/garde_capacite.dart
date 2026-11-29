@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../router/routes.dart';
+import '../widgets/page_shell.dart';
 import '../widgets/skeleton.dart';
 import 'capacites_direction.dart';
 
@@ -52,6 +53,8 @@ class _EtatGardeCapacite extends ConsumerState<GardeCapacite> {
       _renvoyer();
       return const SizedBox.shrink();
     }
-    return const Skeleton.liste(lignes: 4);
+    // Capacites en lecture : la page garde sa coque (fil, retour) et son
+    // squelette ; rien du contenu n'est montre avant la reponse.
+    return const PageShell(child: Skeleton.liste(lignes: 4));
   }
 }

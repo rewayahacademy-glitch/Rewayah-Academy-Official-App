@@ -10082,6 +10082,13 @@
       "annonceLu": "{titre}, announcement, {quand}"
     },
     "evenements": {
+      "compteCorrige": "The management corrected your account. Open the app to see the change.",
+      "enfantAjoute": "The management added a child to your family.",
+      "eleveDepartEnregistre": "A student's departure from your family is recorded.",
+      "dossierAttribue": "A family file is assigned to you.",
+      "capacitesChangees": "Your permissions on the management team changed.",
+      "contactMasque": "A number, address or link was hidden in your message.",
+      "fuiteSignalee": "A message with a masked contact was reported to the management.",
       "annonceDirection": "Academy announcement",
       "annonceDirectionTitre": "Announcement: {titre}",
       "bienvenueEquipe": "Welcome to the team. You still need to set up your space.",

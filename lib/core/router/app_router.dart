@@ -355,6 +355,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_admin_offres_page', d_admin_offres_page.loadLibrary),
   ('d_nouvelle_offre_page', d_nouvelle_offre_page.loadLibrary),
   ('d_admissions_page', d_admissions_page.loadLibrary),
+  ('d_inscriptions_page', d_inscriptions_page.loadLibrary),
+  ('d_dossier_inscription_page', d_dossier_inscription_page.loadLibrary),
   (
     'd_administration_communications_page',
     d_administration_communications_page.loadLibrary,

@@ -54,6 +54,9 @@ class DossierInscriptionPage extends ConsumerStatefulWidget {
 }
 
 class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
+  /// La largeur de la colonne de decision, a deux colonnes.
+  static const double _largeurDecision = 400;
+
   String? _retour;
 
   CleDossier get _cle => (
@@ -95,29 +98,9 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
     final CapacitesDirection cap =
         ref.watch(capacitesDirectionProvider).value ??
         const CapacitesDirection.aucune();
-    final DossierInscription? dossier = lecture.value;
     return PageShell(
-      titre: dossier?.ligne.nom ?? widget.reference,
+      titre: lecture.value?.ligne.nom ?? widget.reference,
       onRetour: _revenir,
-      actionsEntete: <Widget>[
-        if (dossier?.rang != null)
-          BarrePrecedentSuivant(
-            key: const ValueKey<String>('dossier-voisines'),
-            position: t.ge.inscriptions.dossier.position(
-              n: '${dossier!.rang}',
-              total: '${dossier.total}',
-            ),
-            libellePrecedent: t.ge.inscriptions.dossier.precedent,
-            libelleSuivant: t.ge.inscriptions.dossier.suivant,
-            etendue: false,
-            onPrecedent: dossier.precedente == null
-                ? null
-                : () => _voisine(dossier.precedente),
-            onSuivant: dossier.suivante == null
-                ? null
-                : () => _voisine(dossier.suivante),
-          ),
-      ],
       child: BlocAsynchrone<DossierInscription?>(
         valeur: lecture,
         squelette: const Skeleton.carteEleve(lignes: 4),
@@ -161,13 +144,35 @@ class _EtatDossierInscription extends ConsumerState<DossierInscriptionPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             LocalFeedback(message: _retour),
+            if (d.rang != null) ...<Widget>[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: BarrePrecedentSuivant(
+                  key: const ValueKey<String>('dossier-voisines'),
+                  position: t.ge.inscriptions.dossier.position(
+                    n: '${d.rang}',
+                    total: '${d.total}',
+                  ),
+                  libellePrecedent: t.ge.inscriptions.dossier.precedent,
+                  libelleSuivant: t.ge.inscriptions.dossier.suivant,
+                  etendue: false,
+                  onPrecedent: d.precedente == null
+                      ? null
+                      : () => _voisine(d.precedente),
+                  onSuivant: d.suivante == null
+                      ? null
+                      : () => _voisine(d.suivante),
+                ),
+              ),
+              Ecart.vLg,
+            ],
             if (deuxColonnes)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(child: gauche),
                   Ecart.hXl,
-                  SizedBox(width: 400, child: droite),
+                  SizedBox(width: _largeurDecision, child: droite),
                 ],
               )
             else

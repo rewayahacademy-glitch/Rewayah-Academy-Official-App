@@ -34,6 +34,13 @@
       "annonceLu": "⁨{titre}⁩، إعلان، ⁨{quand}⁩"
     },
     "evenements": {
+      "compteCorrige": "صحّحت الإدارة حسابك. افتح التطبيق لترى التغيير.",
+      "enfantAjoute": "أضافت الإدارة طفلًا إلى عائلتك.",
+      "eleveDepartEnregistre": "تم تسجيل مغادرة أحد طلاب عائلتك.",
+      "dossierAttribue": "أُسند إليك ملف عائلة.",
+      "capacitesChangees": "تغيّرت صلاحياتك في الإدارة.",
+      "contactMasque": "تم إخفاء رقم أو عنوان أو رابط في رسالتك.",
+      "fuiteSignalee": "أُبلغت الإدارة عن رسالة فيها جهة اتصال مخفية.",
       "annonceDirection": "إعلان من الأكاديمية",
       "annonceDirectionTitre": "إعلان: ⁨{titre}⁩",
       "bienvenueEquipe": "مرحبًا بك في الفريق. بقي أن تهيّئ مساحتك.",
