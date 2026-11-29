@@ -49,9 +49,15 @@ import '../../features/admin_demandes/demandes_page.dart'
     deferred as d_demandes_page;
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
+import '../../features/admin_eleves/eleves_page.dart'
+    deferred as d_eleves_page;
 import '../../features/admin_enseignants/enseignants_page.dart'
     deferred as d_enseignants_page;
 import '../../features/admin_equipe/equipe_page.dart' deferred as d_equipe_page;
+import '../../features/admin_familles/famille_page.dart'
+    deferred as d_famille_page;
+import '../../features/admin_familles/familles_page.dart'
+    deferred as d_familles_page;
 import '../../features/admin_finance/finance_page.dart'
     deferred as d_finance_page;
 import '../../features/admin_groupes/groupes_page.dart'
@@ -338,6 +344,7 @@ import 'page_differee.dart';
 import 'redirection.dart';
 import 'retour_bureau.dart';
 import 'routes.dart';
+import 'routes_gestion_eleves.dart';
 
 /// Les ecrans charges a la demande par ce routeur (lot ouverture rapide,
 /// 29/10/2026), pour les precharger d'un coup (`test/flutter_test_config.dart`).
@@ -362,6 +369,9 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_enseignants_page', d_enseignants_page.loadLibrary),
   ('d_personnes_page', d_personnes_page.loadLibrary),
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
+  ('d_eleves_page', d_eleves_page.loadLibrary),
+  ('d_familles_page', d_familles_page.loadLibrary),
+  ('d_famille_page', d_famille_page.loadLibrary),
   ('d_catalogue_page', d_catalogue_page.loadLibrary),
   ('d_chiffres_page', d_chiffres_page.loadLibrary),
   ('d_communaute_page', d_communaute_page.loadLibrary),
@@ -2421,8 +2431,16 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // FICHE-ELEVE-DIRECTION (22/11/2026) : la fiche d'un eleve, lue par la
       // direction. Chemin distinct de `candidatures/:reference` (aucune
       // collision) ; l'identifiant est une demande, le serveur decide.
+      // GESTION-ELEVES (V1-E-ELEVES-FAMILLES) : l'ancienne adresse de la
+      // fiche renvoie vers la nouvelle (CONTRAT-V1 §4.4, G3).
       GoRouteSure(
         path: Routes.adminPersonnesEleve,
+        redirect: (BuildContext _, GoRouterState etat) =>
+            RoutesGestionEleves.elevePour(etat.pathParameters['eleveId'] ?? ''),
+      ),
+      // Le dossier d'un eleve, lu par la direction : la page existante.
+      GoRouteSure(
+        path: RoutesGestionEleves.eleve,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.personnes,
           child: PageDifferee(
@@ -2432,6 +2450,47 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 d_fiche_eleve_direction_page.FicheEleveDirectionPage(
                   eleveId: etat.pathParameters['eleveId'] ?? '',
                 ),
+          ),
+        ),
+      ),
+      // La liste des eleves : `?vue=sans_classe`, `en_pause`, `partis`...
+      GoRouteSure(
+        path: RoutesGestionEleves.eleves,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.personnes,
+          child: PageDifferee(
+            cle: 'd_eleves_page',
+            charger: d_eleves_page.loadLibrary,
+            construire: () => d_eleves_page.ElevesPage(
+              vueInitiale: d_eleves_page.ElevesPage.vueDeAdresse(
+                etat.uri.queryParameters['vue'],
+              ),
+            ),
+          ),
+        ),
+      ),
+      // La liste des familles, et la page d'une famille (l'arbre, F5).
+      GoRouteSure(
+        path: RoutesGestionEleves.familles,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.personnes,
+          child: PageDifferee(
+            cle: 'd_familles_page',
+            charger: d_familles_page.loadLibrary,
+            construire: () => d_familles_page.FamillesPage(),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.famille,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.personnes,
+          child: PageDifferee(
+            cle: 'd_famille_page',
+            charger: d_famille_page.loadLibrary,
+            construire: () => d_famille_page.FamillePage(
+              foyerId: etat.pathParameters['foyerId'] ?? '',
+            ),
           ),
         ),
       ),

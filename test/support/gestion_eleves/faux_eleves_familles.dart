@@ -63,6 +63,9 @@ class FauxEleves implements PortEleves {
         .where((e) => _dans(vue, e))
         .where((e) => q.length < 2 || '${e.prenom} ${e.nom} ${e.matricule}'.toLowerCase().contains(q))
         .toList();
+    if (tri == TriEleves.famille) {
+      l.sort((a, b) => '${a.famille?.nom}${a.famille?.id}${a.nom}'.compareTo('${b.famille?.nom}${b.famille?.id}${b.nom}'));
+    }
     return PageCurseur<LigneEleve>(lignes: l, total: l.length, taille: taille);
   }
 

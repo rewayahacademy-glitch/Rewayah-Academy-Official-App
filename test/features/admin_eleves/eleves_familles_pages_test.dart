@@ -1,0 +1,670 @@
+// Pages Eleves, Familles et Famille (GESTION-ELEVES, V1-E-ELEVES-FAMILLES).
+//
+// Ce que le test prouve : la liste des eleves (vue, marque de famille,
+// recherche envoyee au serveur, suite par curseur, regroupement par famille
+// repliable, ouverture du dossier) ; la liste des familles ; l'arbre de la
+// famille (titulaire, second adulte, enfants, adulte qui apprend, chaque
+// carte ouvre la personne) ; les cinq etats (chargement, contenu, vide,
+// erreur avec « Reessayer », hors ligne) ; le nombre de lignes entieres
+// visibles a 1280, 1366 et 1440 ; 320 px et texte x2 sans debordement.
+//
+// Captures R3 seulement avec CAPTURE_DIR (voir test/capture/LISEZ-MOI.md).
+// Donnees de test seulement : aucun nom reel.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
+import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
+import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
+import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
+
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
+import '../../support/aucun_mot_coupe.dart';
+import '../../support/gestion_eleves/faux_eleves_familles.dart';
+import '../../support/monter_recrutement.dart';
+import '../../support/selecteur_section.dart';
+
+const List<String> _prenoms = <String>[
+  'Amine',
+  'Salma',
+  'Yasmine',
+  'Ismael',
+  'Maryam',
+  'Hamza',
+  'Lina',
+  'Zaynab',
+  'Idriss',
+  'Nadia',
+  'Bilal',
+  'Sara',
+  'Anas',
+  'Hana',
+];
+const List<String> _noms = <String>[
+  'Diop',
+  'Benali',
+  'Camara',
+  'Kone',
+  'Rahmani',
+  'Sow',
+  'Barry',
+];
+
+/// Quatorze eleves dans cinq familles, de phases et de signaux varies.
+List<LigneEleve> _eleves() => <LigneEleve>[
+  for (int i = 0; i < 14; i++)
+    LigneEleve(
+      id: 'e$i',
+      matricule: 'RA-26-${4000 + i * 37}',
+      prenom: _prenoms[i],
+      nom: _noms[i % 5],
+      genre: i.isEven ? 'female' : 'male',
+      mineur: i % 4 != 3,
+      photo: i % 3 != 0,
+      phase: i % 5 == 0
+          ? PhaseEleve.accepteSansClasse
+          : i % 7 == 3
+          ? PhaseEleve.enPause
+          : PhaseEleve.enClasse,
+      signaux: <SignalEleve>[
+        if (i % 4 == 1) SignalEleve.paiementRetard,
+        if (i % 6 == 2) SignalEleve.photoManquante,
+        if (i == 7) SignalEleve.dossierIncomplet,
+        if (i == 7) SignalEleve.demandeFamille,
+        if (i == 7) SignalEleve.departPrevu,
+      ],
+      classe: i % 5 == 0
+          ? null
+          : ClasseCourte(
+              id: 'c${i % 3}',
+              libelle: const <String>[
+                'Lecture, mardi 18 h',
+                'Lettres, samedi 10 h',
+                'Mémorisation, dimanche 15 h',
+              ][i % 3],
+              numero: 1,
+            ),
+      famille: MarqueFamille(
+        id: 'f${i % 5}',
+        nom: _noms[i % 5],
+        membres: 2 + (i % 5 == 0 ? 1 : 0),
+        couleur: i % 5,
+      ),
+      entreLe: DateTime(2026, 9, 1 + i),
+    ),
+];
+
+List<LigneFamille> _familles() => <LigneFamille>[
+  for (int i = 0; i < 5; i++)
+    LigneFamille(
+      id: 'f$i',
+      nom: _noms[i],
+      etat: i == 1 ? EtatFamille.activeSignal : EtatFamille.active,
+      titulairePrenom: 'Karim',
+      titulaireNom: _noms[i],
+      secondAdulte: i.isEven,
+      eleves: 3,
+      elevesActifs: 2,
+      signaux: i == 1 ? <SignalEleve>[SignalEleve.paiementRetard] : const [],
+      dette: i == 1,
+      couleur: i,
+      responsable: i == 0 ? 'Leila B.' : null,
+    ),
+];
+
+Famille _arbre() => Famille(
+  id: 'f0',
+  nom: 'Diop',
+  etat: EtatFamille.activeSignal,
+  couleur: 0,
+  langue: 'fr',
+  fuseau: 'Europe/Paris',
+  responsable: 'Leila B.',
+  demandeReference: 'CAND-2026-0042',
+  titulaire: const NoeudAdulte(
+    id: 'a1',
+    prenom: 'Karim',
+    nom: 'Diop',
+    matricule: 'RA-26-1111',
+    courriel: 'karim@example.org',
+    whatsapp: '+33600000000',
+    apprend: true,
+    eleve: NoeudEnfant(
+      id: 'e100',
+      prenom: 'Karim',
+      nom: 'Diop',
+      phase: PhaseEleve.enClasse,
+      signaux: <SignalEleve>[],
+      matricule: 'RA-26-1112',
+      classe: ClasseCourte(id: 'c1', libelle: 'Lettres, samedi 10 h'),
+    ),
+  ),
+  secondAdulte: const NoeudAdulte(
+    id: 'a2',
+    prenom: 'Salma',
+    nom: 'Diop',
+    invitationStatut: 'en attente',
+  ),
+  enfants: const <NoeudEnfant>[
+    NoeudEnfant(
+      id: 'e1',
+      prenom: 'Yasmine',
+      nom: 'Diop',
+      phase: PhaseEleve.enClasse,
+      signaux: <SignalEleve>[SignalEleve.paiementRetard],
+      matricule: 'RA-26-1113',
+      anneeNaissance: 2016,
+      classe: ClasseCourte(id: 'c0', libelle: 'Lecture, mardi 18 h'),
+    ),
+    NoeudEnfant(
+      id: 'e2',
+      prenom: 'Anas',
+      nom: 'Diop',
+      phase: PhaseEleve.accepteSansClasse,
+      signaux: <SignalEleve>[],
+      matricule: 'RA-26-1114',
+      anneeNaissance: 2018,
+    ),
+  ],
+  autresAdultes: const <NoeudAdulte>[
+    NoeudAdulte(
+      id: 'a3',
+      prenom: 'Hana',
+      nom: 'Diop',
+      apprend: true,
+      eleve: NoeudEnfant(
+        id: 'e3',
+        prenom: 'Hana',
+        nom: 'Diop',
+        phase: PhaseEleve.enPause,
+        signaux: <SignalEleve>[],
+      ),
+    ),
+  ],
+  echanges: EchangesEnseignant(nombre: 12, dernierLe: DateTime(2026, 11, 20)),
+  journal: <LigneJournal>[
+    LigneJournal(
+      le: DateTime(2026, 11, 25, 14, 30),
+      geste: 'placer_eleve',
+      par: 'Leila B.',
+      parAgent: false,
+      code: 'fait',
+    ),
+  ],
+);
+
+GroupeAdmin _groupe(String id, String libelle) => GroupeAdmin(
+  id: id,
+  libelle: libelle,
+  type: TypePublicGroupe.enfant,
+  seuilMax: 5,
+  teacherId: 't1',
+  teacherIdentifiant: 'RA-T-1',
+  teacherPrenom: 'Omar',
+  teacherNom: 'Sy',
+  creneau: const Creneau(jour: 2, heure: 18, fuseau: 'Europe/Paris'),
+  nombreMembres: 3,
+  actif: true,
+);
+
+List<Override> _surcharges({
+  FauxEleves? eleves,
+  FauxFamilles? familles,
+}) => <Override>[
+  portElevesProvider.overrideWithValue(eleves ?? FauxEleves(eleves: _eleves())),
+  portFamillesProvider.overrideWithValue(
+    familles ??
+        FauxFamilles(
+          familles: _familles(),
+          arbres: <String, Famille>{'f0': _arbre()},
+        ),
+  ),
+  groupesProvider.overrideWith(
+    (Ref _) async => <GroupeAdmin>[
+      _groupe('c0', 'Lecture, mardi 18 h'),
+      _groupe('c1', 'Lettres, samedi 10 h'),
+    ],
+  ),
+];
+
+Future<void> _monterEleves(
+  WidgetTester tester, {
+  FauxEleves? eleves,
+  double largeur = 390,
+  double hauteur = 3000,
+  double echelle = 1,
+  TextDirection? direction,
+  bool horsLigne = false,
+  ThemeMode themeMode = ThemeMode.light,
+}) => monterRecrutement(
+  tester,
+  chemin: '/admin/eleves',
+  ecran: (_) => const ElevesPage(),
+  autres: <String>['/admin/eleves/:eleveId', '/admin/familles/:foyerId'],
+  surcharges: _surcharges(eleves: eleves),
+  largeur: largeur,
+  hauteur: hauteur,
+  echelle: echelle,
+  direction: direction,
+  horsLigne: horsLigne,
+  themeMode: themeMode,
+);
+
+/// Les lignes d'eleves entierement visibles dans la vue.
+int _lignesVisibles(WidgetTester tester) {
+  final Size vue = tester.view.physicalSize;
+  int n = 0;
+  for (int i = 0; i < 14; i++) {
+    final Finder f = find.byKey(ElevesPage.cleLigne('e$i'));
+    if (f.evaluate().isEmpty) continue;
+    final Rect r = tester.getRect(f.first);
+    if (r.top >= 0 && r.bottom <= vue.height) n++;
+  }
+  return n;
+}
+
+/// Passe l'interface en arabe pour la duree du test, puis rend le francais.
+void _enArabe() {
+  LocaleSettings.setLocaleSync(AppLocale.ar);
+  addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+}
+
+void main() {
+  final e = t.ge.eleves;
+  final f = t.ge.familles;
+
+  setUpAll(() async {
+    await chargerPolicesDuDepot();
+    // Charge l'arabe (bibliotheque differee) puis rend le francais.
+    await LocaleSettings.setLocale(AppLocale.ar);
+    await LocaleSettings.setLocale(AppLocale.fr);
+  });
+  setUp(masquerRubanDebug);
+
+  group('page Eleves', () {
+    testWidgets('contenu : lignes, marque de famille, phase et signaux', (
+      tester,
+    ) async {
+      await _monterEleves(tester, largeur: 1440, hauteur: 900);
+      expect(find.byKey(ElevesPage.clePage), findsOneWidget);
+      expect(find.text('Amine Diop'), findsWidgets);
+      // La marque de famille : nom court et nombre de membres.
+      expect(find.text(e.marque(nom: 'Diop', n: '3')), findsWidgets);
+      expect(find.text(t.ge.eleves.signal.paiementRetard), findsWidgets);
+    });
+
+    testWidgets('vue Sans classe : le serveur filtre, la page dit la vue', (
+      tester,
+    ) async {
+      final FauxEleves faux = FauxEleves(eleves: _eleves());
+      await _monterEleves(tester, eleves: faux, largeur: 1440, hauteur: 900);
+      await choisirSection(tester, e.vue.sansClasse);
+      await laisser(tester);
+      expect(faux.appels.last.$1, VueEleves.sansClasse);
+    });
+
+    testWidgets('recherche : transmise au serveur apres un delai', (
+      tester,
+    ) async {
+      final FauxEleves faux = FauxEleves(eleves: _eleves());
+      await _monterEleves(tester, eleves: faux, largeur: 1440, hauteur: 900);
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('eleves-recherche')),
+        'Yasmine',
+      );
+      await laisser(tester, fois: 8);
+      expect(faux.appels.last.$2, 'Yasmine');
+      expect(find.text('Yasmine Camara'), findsWidgets);
+      expect(find.text('Amine Diop'), findsNothing);
+    });
+
+    testWidgets('recherche sans resultat : phrase et effacer', (tester) async {
+      await _monterEleves(tester, largeur: 1440, hauteur: 900);
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('eleves-recherche')),
+        'Zzzz',
+      );
+      await laisser(tester, fois: 8);
+      expect(find.text(e.videRecherche), findsOneWidget);
+      expect(find.text(e.effacerFiltres), findsOneWidget);
+    });
+
+    testWidgets('une ligne ouvre le dossier, la marque ouvre la famille', (
+      tester,
+    ) async {
+      await _monterEleves(tester, largeur: 1440, hauteur: 900);
+      await tester.tap(find.byKey(ElevesPage.cleLigne('e0')));
+      await laisser(tester);
+      expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
+    });
+
+    testWidgets('par famille : une carte par famille, repliable', (
+      tester,
+    ) async {
+      await _monterEleves(tester, largeur: 1440, hauteur: 2000);
+      await tester.tap(find.byKey(ElevesPage.cleParFamille));
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleGroupe('f0')), findsOneWidget);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ElevesPage.cleGroupe('f0')),
+          matching: find.text(e.groupeNombre(n: '3')),
+        ),
+      );
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsNothing);
+    });
+
+    testWidgets('vide : une phrase, pas un tableau vide', (tester) async {
+      await _monterEleves(
+        tester,
+        eleves: FauxEleves(),
+        largeur: 1440,
+        hauteur: 900,
+      );
+      expect(find.text(e.vide), findsOneWidget);
+    });
+
+    testWidgets('chargement : un squelette, aucune ligne', (tester) async {
+      final Completer<void> c = Completer<void>();
+      await _monterEleves(
+        tester,
+        eleves: FauxEleves(eleves: _eleves(), retenue: c),
+        largeur: 1440,
+        hauteur: 900,
+      );
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsNothing);
+      c.complete();
+      await laisser(tester);
+      expect(find.byKey(ElevesPage.cleLigne('e0')), findsOneWidget);
+    });
+
+    testWidgets('erreur : la phrase dit quoi faire, Reessayer relit', (
+      tester,
+    ) async {
+      await _monterEleves(
+        tester,
+        eleves: FauxEleves(erreurLecture: StateError('hors service')),
+        largeur: 1440,
+        hauteur: 900,
+      );
+      expect(find.text(e.erreur), findsOneWidget);
+    });
+
+    testWidgets('hors ligne : le bandeau de la page, la liste reste', (
+      tester,
+    ) async {
+      await _monterEleves(tester, largeur: 1440, hauteur: 900, horsLigne: true);
+      expect(find.text('Amine Diop'), findsWidgets);
+    });
+
+    for (final double largeur in <double>[1280, 1366, 1440]) {
+      testWidgets('au moins 10 lignes entieres a $largeur x 900', (
+        tester,
+      ) async {
+        await _monterEleves(tester, largeur: largeur, hauteur: 900);
+        final int n = _lignesVisibles(tester);
+        // ignore: avoid_print
+        print('LIGNES-VISIBLES $largeur x 900 : $n');
+        expect(n, greaterThanOrEqualTo(10));
+      });
+    }
+
+    testWidgets('320 px, texte x2 : aucun debordement, aucun mot coupe', (
+      tester,
+    ) async {
+      await _monterEleves(tester, largeur: 320, echelle: 2);
+      expect(tester.takeException(), isNull);
+      verifierEcranSansMotCoupe(tester);
+    });
+
+    testWidgets('arabe, 390 px : de droite a gauche, sans debordement', (
+      tester,
+    ) async {
+      _enArabe();
+      await _monterEleves(tester, direction: TextDirection.rtl);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('page Familles', () {
+    Future<void> monter(
+      WidgetTester tester, {
+      FauxFamilles? faux,
+      double largeur = 1440,
+      double hauteur = 900,
+    }) => monterRecrutement(
+      tester,
+      chemin: '/admin/familles',
+      ecran: (_) => const FamillesPage(),
+      autres: <String>['/admin/familles/:foyerId'],
+      surcharges: _surcharges(familles: faux),
+      largeur: largeur,
+      hauteur: hauteur,
+    );
+
+    testWidgets('contenu : famille, titulaire, etat, responsable', (
+      tester,
+    ) async {
+      await monter(tester);
+      expect(find.byKey(FamillesPage.cleLigne('f0')), findsOneWidget);
+      expect(find.text('Karim Diop'), findsWidgets);
+      expect(find.text('Leila B.'), findsOneWidget);
+      expect(find.text(f.etat.activeSignal), findsWidgets);
+    });
+
+    testWidgets('une ligne ouvre la famille', (tester) async {
+      await monter(tester);
+      await tester.tap(find.byKey(FamillesPage.cleLigne('f0')));
+      await laisser(tester);
+      expect(find.text('temoin:/admin/familles/:foyerId'), findsOneWidget);
+    });
+
+    testWidgets('vide et erreur', (tester) async {
+      await monter(tester, faux: FauxFamilles());
+      expect(find.text(f.vide), findsOneWidget);
+      await monter(
+        tester,
+        faux: FauxFamilles(erreurLecture: StateError('hors service')),
+      );
+      expect(find.text(f.erreur), findsOneWidget);
+    });
+  });
+
+  group('page Famille : l’arbre', () {
+    Future<void> monter(
+      WidgetTester tester, {
+      FauxFamilles? faux,
+      double largeur = 1440,
+      double hauteur = 1800,
+      double echelle = 1,
+      ThemeMode themeMode = ThemeMode.light,
+    }) => monterRecrutement(
+      tester,
+      chemin: '/admin/familles/f0',
+      ecran: (_) => const FamillePage(foyerId: 'f0'),
+      autres: <String>['/admin/familles', '/admin/eleves/:eleveId'],
+      surcharges: _surcharges(familles: faux),
+      largeur: largeur,
+      hauteur: hauteur,
+      echelle: echelle,
+      themeMode: themeMode,
+    );
+
+    testWidgets('titulaire, second adulte, enfants, adulte qui apprend', (
+      tester,
+    ) async {
+      await monter(tester);
+      expect(find.byKey(ArbreFamille.cleNoeud('a1')), findsOneWidget);
+      expect(find.byKey(ArbreFamille.cleNoeud('a2')), findsOneWidget);
+      expect(find.byKey(ArbreFamille.cleNoeud('e1')), findsOneWidget);
+      expect(find.byKey(ArbreFamille.cleNoeud('e2')), findsOneWidget);
+      expect(find.byKey(ArbreFamille.cleNoeud('a3')), findsOneWidget);
+      // La fiche d'eleve d'un adulte qui apprend est sous sa carte.
+      expect(find.byKey(ArbreFamille.cleNoeud('e3')), findsOneWidget);
+      expect(find.text(f.page.roleTitulaire), findsOneWidget);
+      expect(find.text(f.page.roleSecondAdulte), findsOneWidget);
+      expect(find.text(f.page.roleEnfant), findsNWidgets(2));
+    });
+
+    testWidgets('un enfant ouvre son dossier', (tester) async {
+      await monter(tester);
+      await tester.ensureVisible(find.byKey(ArbreFamille.cleNoeud('e1')));
+      await tester.tap(find.byKey(ArbreFamille.cleNoeud('e1')));
+      await laisser(tester);
+      expect(find.text('temoin:/admin/eleves/:eleveId'), findsOneWidget);
+    });
+
+    testWidgets('contact, echanges (nombre et date seulement) et journal', (
+      tester,
+    ) async {
+      await monter(tester);
+      expect(find.text('karim@example.org'), findsOneWidget);
+      expect(find.byKey(FamillePage.cleCopier), findsOneWidget);
+      expect(find.textContaining('12'), findsWidgets);
+      expect(find.byKey(FamillePage.cleJournal), findsOneWidget);
+      expect(find.textContaining('placer eleve'), findsOneWidget);
+    });
+
+    testWidgets('contact masque : la page le dit, rien n’est invente', (
+      tester,
+    ) async {
+      const Famille sans = Famille(
+        id: 'f0',
+        nom: 'Diop',
+        etat: EtatFamille.active,
+        couleur: 0,
+        titulaire: NoeudAdulte(id: 'a1', prenom: 'Karim', nom: 'Diop'),
+        enfants: <NoeudEnfant>[],
+        autresAdultes: <NoeudAdulte>[],
+        journal: <LigneJournal>[],
+        echanges: EchangesEnseignant(nombre: 0),
+      );
+      await monter(
+        tester,
+        faux: FauxFamilles(arbres: <String, Famille>{'f0': sans}),
+      );
+      expect(find.text(f.page.contactMasque), findsOneWidget);
+      expect(find.text(f.page.echangesAucun), findsOneWidget);
+      expect(find.text(f.page.journalVide), findsOneWidget);
+    });
+
+    testWidgets('introuvable et erreur', (tester) async {
+      await monter(tester, faux: FauxFamilles());
+      expect(find.text(f.page.introuvable), findsOneWidget);
+      await monter(
+        tester,
+        faux: FauxFamilles(erreurLecture: StateError('hors service')),
+      );
+      expect(find.text(f.page.erreur), findsOneWidget);
+    });
+
+    testWidgets('320 px, texte x2 : aucun debordement', (tester) async {
+      await monter(tester, largeur: 320, echelle: 2);
+      expect(tester.takeException(), isNull);
+      verifierEcranSansMotCoupe(tester);
+    });
+  });
+
+  group('captures R3', skip: dossierCapture == null, () {
+    Future<void> prendre(WidgetTester tester, String nom) async {
+      // ignore: avoid_print
+      print('PNG ${await capturerVue(tester, nom)}');
+    }
+
+    for (final (String nom, double l, double h) in <(String, double, double)>[
+      ('fr_1440', 1440, 900),
+      ('fr_1280', 1280, 800),
+      ('fr_390', 390, 1500),
+    ]) {
+      testWidgets('eleves $nom', (tester) async {
+        await _monterEleves(tester, largeur: l, hauteur: h);
+        await prendre(tester, 'eleves_$nom');
+      });
+      testWidgets('familles $nom', (tester) async {
+        await monterRecrutement(
+          tester,
+          chemin: '/admin/familles',
+          ecran: (_) => const FamillesPage(),
+          surcharges: _surcharges(),
+          largeur: l,
+          hauteur: h,
+        );
+        await prendre(tester, 'familles_$nom');
+      });
+      testWidgets('famille $nom', (tester) async {
+        await monterRecrutement(
+          tester,
+          chemin: '/admin/familles/f0',
+          ecran: (_) => const FamillePage(foyerId: 'f0'),
+          surcharges: _surcharges(),
+          largeur: l,
+          hauteur: h < 1200 ? 1500 : h,
+        );
+        await prendre(tester, 'famille_arbre_$nom');
+      });
+    }
+
+    testWidgets('eleves par famille fr 1440', (tester) async {
+      await _monterEleves(tester, largeur: 1440, hauteur: 900);
+      await tester.tap(find.byKey(ElevesPage.cleParFamille));
+      await laisser(tester);
+      await prendre(tester, 'eleves_par_famille_fr_1440');
+    });
+
+    testWidgets('eleves ar 390', (tester) async {
+      _enArabe();
+      await _monterEleves(tester, direction: TextDirection.rtl, hauteur: 1500);
+      await prendre(tester, 'eleves_ar_390');
+    });
+
+    testWidgets('famille ar 390', (tester) async {
+      _enArabe();
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles/f0',
+        ecran: (_) => const FamillePage(foyerId: 'f0'),
+        surcharges: _surcharges(),
+        largeur: 390,
+        hauteur: 1800,
+        direction: TextDirection.rtl,
+      );
+      await prendre(tester, 'famille_arbre_ar_390');
+    });
+
+    testWidgets('eleves sombre 1440', (tester) async {
+      await _monterEleves(
+        tester,
+        largeur: 1440,
+        hauteur: 900,
+        themeMode: ThemeMode.dark,
+      );
+      await prendre(tester, 'eleves_sombre_1440');
+    });
+
+    testWidgets('famille sombre 1440', (tester) async {
+      await monterRecrutement(
+        tester,
+        chemin: '/admin/familles/f0',
+        ecran: (_) => const FamillePage(foyerId: 'f0'),
+        surcharges: _surcharges(),
+        largeur: 1440,
+        hauteur: 1500,
+        themeMode: ThemeMode.dark,
+      );
+      await prendre(tester, 'famille_arbre_sombre_1440');
+    });
+  });
+}

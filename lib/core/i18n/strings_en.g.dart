@@ -133,6 +133,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$pause$en pause = _Traductions$pause$en._(_root);
 	@override late final _Traductions$onboarding$en onboarding = _Traductions$onboarding$en._(_root);
 	@override late final _Traductions$whatsapp$en whatsapp = _Traductions$whatsapp$en._(_root);
+	@override late final _Traductions$ge$en ge = _Traductions$ge$en._(_root);
 }
 
 // Path: commun
@@ -2617,6 +2618,18 @@ class _Traductions$whatsapp$en extends Traductions$whatsapp$fr {
 	@override String get ouvrir => 'Open WhatsApp';
 	@override String get illisible => 'The number could not be read. Reload the page.';
 	@override String get absent => 'No WhatsApp number given.';
+}
+
+// Path: ge
+class _Traductions$ge$en extends Traductions$ge$fr {
+	_Traductions$ge$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$eleves$en eleves = _Traductions$ge$eleves$en._(_root);
+	@override late final _Traductions$ge$familles$en familles = _Traductions$ge$familles$en._(_root);
+	@override late final _Traductions$ge$personnes$en personnes = _Traductions$ge$personnes$en._(_root);
 }
 
 // Path: commun.langue
@@ -14057,6 +14070,89 @@ class _Traductions$onboarding$fin$en extends Traductions$onboarding$fin$fr {
 	@override String get trois => '3. Only your days and times remain. Everything else is already noted.';
 	@override String get fratrie => 'Each child will have their own class and their own teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.';
 	@override String get suivre => 'Follow my request';
+}
+
+// Path: ge.eleves
+class _Traductions$ge$eleves$en extends Traductions$ge$eleves$fr {
+	_Traductions$ge$eleves$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Students';
+	@override String get vues => 'Student list views';
+	@override late final _Traductions$ge$eleves$vue$en vue = _Traductions$ge$eleves$vue$en._(_root);
+	@override late final _Traductions$ge$eleves$filtre$en filtre = _Traductions$ge$eleves$filtre$en._(_root);
+	@override String get recherche => 'Search for a student';
+	@override String get rechercheAide => 'Name, first name or registration no.';
+	@override String get parFamille => 'By family';
+	@override late final _Traductions$ge$eleves$col$en col = _Traductions$ge$eleves$col$en._(_root);
+	@override String get sansClasse => 'No class';
+	@override String get sansFamille => 'No family';
+	@override String get enfant => 'Child';
+	@override String get adulte => 'Adult';
+	@override late final _Traductions$ge$eleves$phase$en phase = _Traductions$ge$eleves$phase$en._(_root);
+	@override late final _Traductions$ge$eleves$signal$en signal = _Traductions$ge$eleves$signal$en._(_root);
+	@override String plusSignaux({required Object n}) => '+${n}';
+	@override String depart({required Object date}) => 'Leaves on ${date}';
+	@override String ouvrir({required Object nom}) => 'Open the file of ${nom}';
+	@override String marque({required Object nom, required Object n}) => 'Family ${nom} · ${n}';
+	@override String marqueLue({required Object nom, required Object n}) => 'Open the family ${nom}, ${n} members';
+	@override String replier({required Object nom}) => 'Collapse the family ${nom}';
+	@override String deplier({required Object nom}) => 'Expand the family ${nom}';
+	@override String groupeNombre({required Object n}) => '${n} students';
+	@override String position({required Object n, required Object total}) => '${n} students shown out of ${total}';
+	@override String get suite => 'Show more';
+	@override String get suiteErreur => 'The next students could not be read. Try again in a moment.';
+	@override String get vide => 'No student in this view.';
+	@override String get videDetail => 'Students appear here as soon as a request is accepted.';
+	@override String get videRecherche => 'No student matches.';
+	@override String get videRechercheDetail => 'Try another name, or remove a filter.';
+	@override String get erreur => 'The student list could not be read. Check your connection, then try again.';
+	@override String get effacerFiltres => 'Clear the filters';
+}
+
+// Path: ge.familles
+class _Traductions$ge$familles$en extends Traductions$ge$familles$fr {
+	_Traductions$ge$familles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Families';
+	@override String get vues => 'Family list views';
+	@override late final _Traductions$ge$familles$vue$en vue = _Traductions$ge$familles$vue$en._(_root);
+	@override String get recherche => 'Search for a family';
+	@override String get rechercheAide => 'Family or account holder';
+	@override late final _Traductions$ge$familles$col$en col = _Traductions$ge$familles$col$en._(_root);
+	@override late final _Traductions$ge$familles$etat$en etat = _Traductions$ge$familles$etat$en._(_root);
+	@override String elevesNombre({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class';
+	@override String get secondAdulte => 'Second adult';
+	@override String get dette => 'Debt';
+	@override String get sansResponsable => 'No owner';
+	@override String get suite => 'Show more';
+	@override String position({required Object n, required Object total}) => '${n} families shown out of ${total}';
+	@override String get vide => 'No family in this view.';
+	@override String get videDetail => 'Families appear here as soon as a sign-up is started.';
+	@override String get videRecherche => 'No family matches.';
+	@override String get videRechercheDetail => 'Try another name.';
+	@override String get erreur => 'The family list could not be read. Check your connection, then try again.';
+	@override late final _Traductions$ge$familles$page$en page = _Traductions$ge$familles$page$en._(_root);
+}
+
+// Path: ge.personnes
+class _Traductions$ge$personnes$en extends Traductions$ge$personnes$fr {
+	_Traductions$ge$personnes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get precedent => 'Previous';
+	@override String get suivant => 'Next';
+	@override String get retourListe => 'Back to the list';
+	@override String get reessayer => 'Try again';
+	@override String ouvrirPersonne({required Object nom}) => 'Open ${nom}';
+	@override String ageAnnee({required Object annee}) => 'born in ${annee}';
 }
 
 // Path: commun.etats.recharge1
@@ -25607,6 +25703,165 @@ class _Traductions$onboarding$recap$sources$en extends Traductions$onboarding$re
 	@override String get reseaux => 'Social media';
 	@override String get recherche => 'Online search';
 	@override String get autre => 'Other';
+}
+
+// Path: ge.eleves.vue
+class _Traductions$ge$eleves$vue$en extends Traductions$ge$eleves$vue$fr {
+	_Traductions$ge$eleves$vue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get tous => 'All';
+	@override String get sansClasse => 'No class';
+	@override String get enClasse => 'In a class';
+	@override String get enPause => 'On pause or on holiday';
+	@override String get suspendus => 'Suspended';
+	@override String get partis => 'Left';
+}
+
+// Path: ge.eleves.filtre
+class _Traductions$ge$eleves$filtre$en extends Traductions$ge$eleves$filtre$fr {
+	_Traductions$ge$eleves$filtre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get classe => 'Class';
+	@override String get classeToutes => 'All classes';
+	@override String get paiement => 'Payment';
+	@override String get paiementTous => 'All payments';
+	@override String get paiementRetard => 'Late';
+	@override String get famille => 'Family';
+	@override String get familleToutes => 'All families';
+}
+
+// Path: ge.eleves.col
+class _Traductions$ge$eleves$col$en extends Traductions$ge$eleves$col$fr {
+	_Traductions$ge$eleves$col$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleve => 'Student';
+	@override String get famille => 'Family';
+	@override String get classe => 'Class';
+	@override String get etat => 'Status';
+	@override String get entree => 'Joined';
+}
+
+// Path: ge.eleves.phase
+class _Traductions$ge$eleves$phase$en extends Traductions$ge$eleves$phase$fr {
+	_Traductions$ge$eleves$phase$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get accepteSansClasse => 'No class';
+	@override String get enClasse => 'In a class';
+	@override String get enPause => 'On pause';
+	@override String get suspendu => 'Suspended';
+	@override String get parti => 'Left';
+}
+
+// Path: ge.eleves.signal
+class _Traductions$ge$eleves$signal$en extends Traductions$ge$eleves$signal$fr {
+	_Traductions$ge$eleves$signal$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get paiementRetard => 'Payment late';
+	@override String get photoManquante => 'Photo missing';
+	@override String get dossierIncomplet => 'File incomplete';
+	@override String get signalementOuvert => 'Open report';
+	@override String get demandeFamille => 'Family request';
+	@override String get departPrevu => 'Leaving soon';
+	@override String get inconnu => 'To check';
+}
+
+// Path: ge.familles.vue
+class _Traductions$ge$familles$vue$en extends Traductions$ge$familles$vue$fr {
+	_Traductions$ge$familles$vue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get actives => 'Active';
+	@override String get aSuivre => 'To follow';
+	@override String get enDemande => 'Requested';
+	@override String get parties => 'Left';
+	@override String get refusees => 'Declined';
+	@override String get interrompues => 'Interrupted sign-ups';
+	@override String get toutes => 'All';
+}
+
+// Path: ge.familles.col
+class _Traductions$ge$familles$col$en extends Traductions$ge$familles$col$fr {
+	_Traductions$ge$familles$col$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get famille => 'Family';
+	@override String get titulaire => 'Account holder';
+	@override String get eleves => 'Students';
+	@override String get etat => 'Status';
+	@override String get responsable => 'Owner';
+}
+
+// Path: ge.familles.etat
+class _Traductions$ge$familles$etat$en extends Traductions$ge$familles$etat$fr {
+	_Traductions$ge$familles$etat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get demandeEnvoyee => 'Request sent';
+	@override String get aCompleter => 'To complete';
+	@override String get active => 'Active';
+	@override String get activeSignal => 'Active with a flag';
+	@override String get partie => 'Left';
+	@override String get refusee => 'Declined';
+	@override String get inscriptionInterrompue => 'Sign-up interrupted';
+}
+
+// Path: ge.familles.page
+class _Traductions$ge$familles$page$en extends Traductions$ge$familles$page$fr {
+	_Traductions$ge$familles$page$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object nom}) => 'The ${nom} family';
+	@override String get arbre => 'How the family is linked';
+	@override String get arbreAide => 'Each card opens the person.';
+	@override String get roleTitulaire => 'Account holder';
+	@override String get roleSecondAdulte => 'Second adult';
+	@override String get roleEnfant => 'Child';
+	@override String get roleAutreAdulte => 'Adult who learns';
+	@override String get apprend => 'Also learns';
+	@override String invitation({required Object statut}) => 'Invitation: ${statut}';
+	@override String get contact => 'Contact';
+	@override String get courriel => 'E-mail';
+	@override String get whatsapp => 'WhatsApp';
+	@override String get copierCourriel => 'Copy the address';
+	@override String get courrielCopie => 'E-mail copied.';
+	@override String get contactMasque => 'Contact not visible with your rights.';
+	@override String get langue => 'Language';
+	@override String get fuseau => 'Time zone';
+	@override String get responsable => 'File owner';
+	@override String get demandeCle => 'Sign-up request';
+	@override String get echanges => 'Exchanges with the teacher';
+	@override String echangesNombre({required Object n, required Object date}) => '${n} messages, the last on ${date}';
+	@override String get echangesAucun => 'No exchange. Only the count and the date are shown, never the text.';
+	@override String get journal => 'Family log';
+	@override String get journalVide => 'Nothing has been done on this family yet.';
+	@override String journalLigne({required Object geste, required Object par}) => '${geste}, by ${par}';
+	@override String get journalAgent => 'Praxis';
+	@override String get introuvable => 'This family does not exist or is no longer visible.';
+	@override String get erreur => 'The family could not be read. Check your connection, then try again.';
+	@override String get retour => 'Back to families';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -45690,6 +45945,131 @@ extension on TraductionsEn {
 			'whatsapp.ouvrir' => 'Open WhatsApp',
 			'whatsapp.illisible' => 'The number could not be read. Reload the page.',
 			'whatsapp.absent' => 'No WhatsApp number given.',
+			'ge.eleves.titre' => 'Students',
+			'ge.eleves.vues' => 'Student list views',
+			'ge.eleves.vue.tous' => 'All',
+			'ge.eleves.vue.sansClasse' => 'No class',
+			'ge.eleves.vue.enClasse' => 'In a class',
+			'ge.eleves.vue.enPause' => 'On pause or on holiday',
+			'ge.eleves.vue.suspendus' => 'Suspended',
+			'ge.eleves.vue.partis' => 'Left',
+			'ge.eleves.filtre.classe' => 'Class',
+			'ge.eleves.filtre.classeToutes' => 'All classes',
+			'ge.eleves.filtre.paiement' => 'Payment',
+			'ge.eleves.filtre.paiementTous' => 'All payments',
+			'ge.eleves.filtre.paiementRetard' => 'Late',
+			'ge.eleves.filtre.famille' => 'Family',
+			'ge.eleves.filtre.familleToutes' => 'All families',
+			'ge.eleves.recherche' => 'Search for a student',
+			'ge.eleves.rechercheAide' => 'Name, first name or registration no.',
+			'ge.eleves.parFamille' => 'By family',
+			'ge.eleves.col.eleve' => 'Student',
+			'ge.eleves.col.famille' => 'Family',
+			'ge.eleves.col.classe' => 'Class',
+			'ge.eleves.col.etat' => 'Status',
+			'ge.eleves.col.entree' => 'Joined',
+			'ge.eleves.sansClasse' => 'No class',
+			'ge.eleves.sansFamille' => 'No family',
+			'ge.eleves.enfant' => 'Child',
+			'ge.eleves.adulte' => 'Adult',
+			'ge.eleves.phase.accepteSansClasse' => 'No class',
+			'ge.eleves.phase.enClasse' => 'In a class',
+			'ge.eleves.phase.enPause' => 'On pause',
+			'ge.eleves.phase.suspendu' => 'Suspended',
+			'ge.eleves.phase.parti' => 'Left',
+			'ge.eleves.signal.paiementRetard' => 'Payment late',
+			'ge.eleves.signal.photoManquante' => 'Photo missing',
+			'ge.eleves.signal.dossierIncomplet' => 'File incomplete',
+			'ge.eleves.signal.signalementOuvert' => 'Open report',
+			'ge.eleves.signal.demandeFamille' => 'Family request',
+			'ge.eleves.signal.departPrevu' => 'Leaving soon',
+			'ge.eleves.signal.inconnu' => 'To check',
+			'ge.eleves.plusSignaux' => ({required Object n}) => '+${n}',
+			'ge.eleves.depart' => ({required Object date}) => 'Leaves on ${date}',
+			'ge.eleves.ouvrir' => ({required Object nom}) => 'Open the file of ${nom}',
+			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Family ${nom} · ${n}',
+			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Open the family ${nom}, ${n} members',
+			'ge.eleves.replier' => ({required Object nom}) => 'Collapse the family ${nom}',
+			'ge.eleves.deplier' => ({required Object nom}) => 'Expand the family ${nom}',
+			'ge.eleves.groupeNombre' => ({required Object n}) => '${n} students',
+			'ge.eleves.position' => ({required Object n, required Object total}) => '${n} students shown out of ${total}',
+			'ge.eleves.suite' => 'Show more',
+			'ge.eleves.suiteErreur' => 'The next students could not be read. Try again in a moment.',
+			'ge.eleves.vide' => 'No student in this view.',
+			'ge.eleves.videDetail' => 'Students appear here as soon as a request is accepted.',
+			'ge.eleves.videRecherche' => 'No student matches.',
+			'ge.eleves.videRechercheDetail' => 'Try another name, or remove a filter.',
+			'ge.eleves.erreur' => 'The student list could not be read. Check your connection, then try again.',
+			'ge.eleves.effacerFiltres' => 'Clear the filters',
+			'ge.familles.titre' => 'Families',
+			'ge.familles.vues' => 'Family list views',
+			'ge.familles.vue.actives' => 'Active',
+			'ge.familles.vue.aSuivre' => 'To follow',
+			'ge.familles.vue.enDemande' => 'Requested',
+			'ge.familles.vue.parties' => 'Left',
+			'ge.familles.vue.refusees' => 'Declined',
+			'ge.familles.vue.interrompues' => 'Interrupted sign-ups',
+			'ge.familles.vue.toutes' => 'All',
+			'ge.familles.recherche' => 'Search for a family',
+			'ge.familles.rechercheAide' => 'Family or account holder',
+			'ge.familles.col.famille' => 'Family',
+			'ge.familles.col.titulaire' => 'Account holder',
+			'ge.familles.col.eleves' => 'Students',
+			'ge.familles.col.etat' => 'Status',
+			'ge.familles.col.responsable' => 'Owner',
+			'ge.familles.etat.demandeEnvoyee' => 'Request sent',
+			'ge.familles.etat.aCompleter' => 'To complete',
+			'ge.familles.etat.active' => 'Active',
+			'ge.familles.etat.activeSignal' => 'Active with a flag',
+			'ge.familles.etat.partie' => 'Left',
+			'ge.familles.etat.refusee' => 'Declined',
+			'ge.familles.etat.inscriptionInterrompue' => 'Sign-up interrupted',
+			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} students, ${actifs} in a class',
+			'ge.familles.secondAdulte' => 'Second adult',
+			'ge.familles.dette' => 'Debt',
+			'ge.familles.sansResponsable' => 'No owner',
+			'ge.familles.suite' => 'Show more',
+			'ge.familles.position' => ({required Object n, required Object total}) => '${n} families shown out of ${total}',
+			'ge.familles.vide' => 'No family in this view.',
+			'ge.familles.videDetail' => 'Families appear here as soon as a sign-up is started.',
+			'ge.familles.videRecherche' => 'No family matches.',
+			'ge.familles.videRechercheDetail' => 'Try another name.',
+			'ge.familles.erreur' => 'The family list could not be read. Check your connection, then try again.',
+			'ge.familles.page.titre' => ({required Object nom}) => 'The ${nom} family',
+			'ge.familles.page.arbre' => 'How the family is linked',
+			'ge.familles.page.arbreAide' => 'Each card opens the person.',
+			'ge.familles.page.roleTitulaire' => 'Account holder',
+			'ge.familles.page.roleSecondAdulte' => 'Second adult',
+			'ge.familles.page.roleEnfant' => 'Child',
+			'ge.familles.page.roleAutreAdulte' => 'Adult who learns',
+			'ge.familles.page.apprend' => 'Also learns',
+			'ge.familles.page.invitation' => ({required Object statut}) => 'Invitation: ${statut}',
+			'ge.familles.page.contact' => 'Contact',
+			'ge.familles.page.courriel' => 'E-mail',
+			'ge.familles.page.whatsapp' => 'WhatsApp',
+			'ge.familles.page.copierCourriel' => 'Copy the address',
+			'ge.familles.page.courrielCopie' => 'E-mail copied.',
+			'ge.familles.page.contactMasque' => 'Contact not visible with your rights.',
+			'ge.familles.page.langue' => 'Language',
+			'ge.familles.page.fuseau' => 'Time zone',
+			'ge.familles.page.responsable' => 'File owner',
+			'ge.familles.page.demandeCle' => 'Sign-up request',
+			'ge.familles.page.echanges' => 'Exchanges with the teacher',
+			'ge.familles.page.echangesNombre' => ({required Object n, required Object date}) => '${n} messages, the last on ${date}',
+			'ge.familles.page.echangesAucun' => 'No exchange. Only the count and the date are shown, never the text.',
+			'ge.familles.page.journal' => 'Family log',
+			'ge.familles.page.journalVide' => 'Nothing has been done on this family yet.',
+			'ge.familles.page.journalLigne' => ({required Object geste, required Object par}) => '${geste}, by ${par}',
+			'ge.familles.page.journalAgent' => 'Praxis',
+			'ge.familles.page.introuvable' => 'This family does not exist or is no longer visible.',
+			'ge.familles.page.erreur' => 'The family could not be read. Check your connection, then try again.',
+			'ge.familles.page.retour' => 'Back to families',
+			'ge.personnes.precedent' => 'Previous',
+			'ge.personnes.suivant' => 'Next',
+			'ge.personnes.retourListe' => 'Back to the list',
+			'ge.personnes.reessayer' => 'Try again',
+			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'Open ${nom}',
+			'ge.personnes.ageAnnee' => ({required Object annee}) => 'born in ${annee}',
 			_ => null,
 		};
 	}

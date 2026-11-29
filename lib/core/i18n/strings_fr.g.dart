@@ -135,6 +135,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$pause$fr pause = Traductions$pause$fr.internal(_root);
 	late final Traductions$onboarding$fr onboarding = Traductions$onboarding$fr.internal(_root);
 	late final Traductions$whatsapp$fr whatsapp = Traductions$whatsapp$fr.internal(_root);
+	late final Traductions$ge$fr ge = Traductions$ge$fr.internal(_root);
 }
 
 // Path: commun
@@ -4888,6 +4889,18 @@ class Traductions$whatsapp$fr {
 
 	/// fr: 'Aucun numéro WhatsApp donné.'
 	String get absent => 'Aucun numéro WhatsApp donné.';
+}
+
+// Path: ge
+class Traductions$ge$fr {
+	Traductions$ge$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$eleves$fr eleves = Traductions$ge$eleves$fr.internal(_root);
+	late final Traductions$ge$familles$fr familles = Traductions$ge$familles$fr.internal(_root);
+	late final Traductions$ge$personnes$fr personnes = Traductions$ge$personnes$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -29325,6 +29338,189 @@ class Traductions$onboarding$fin$fr {
 	String get suivre => 'Suivre ma demande';
 }
 
+// Path: ge.eleves
+class Traductions$ge$eleves$fr {
+	Traductions$ge$eleves$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élèves'
+	String get titre => 'Élèves';
+
+	/// fr: 'Vues de la liste des élèves'
+	String get vues => 'Vues de la liste des élèves';
+
+	late final Traductions$ge$eleves$vue$fr vue = Traductions$ge$eleves$vue$fr.internal(_root);
+	late final Traductions$ge$eleves$filtre$fr filtre = Traductions$ge$eleves$filtre$fr.internal(_root);
+
+	/// fr: 'Rechercher un élève'
+	String get recherche => 'Rechercher un élève';
+
+	/// fr: 'Nom, prénom ou matricule'
+	String get rechercheAide => 'Nom, prénom ou matricule';
+
+	/// fr: 'Par famille'
+	String get parFamille => 'Par famille';
+
+	late final Traductions$ge$eleves$col$fr col = Traductions$ge$eleves$col$fr.internal(_root);
+
+	/// fr: 'Sans classe'
+	String get sansClasse => 'Sans classe';
+
+	/// fr: 'Sans famille'
+	String get sansFamille => 'Sans famille';
+
+	/// fr: 'Enfant'
+	String get enfant => 'Enfant';
+
+	/// fr: 'Adulte'
+	String get adulte => 'Adulte';
+
+	late final Traductions$ge$eleves$phase$fr phase = Traductions$ge$eleves$phase$fr.internal(_root);
+	late final Traductions$ge$eleves$signal$fr signal = Traductions$ge$eleves$signal$fr.internal(_root);
+
+	/// fr: '+{n}'
+	String plusSignaux({required Object n}) => '+${n}';
+
+	/// fr: 'Départ le {date}'
+	String depart({required Object date}) => 'Départ le ${date}';
+
+	/// fr: 'Ouvrir le dossier de {nom}'
+	String ouvrir({required Object nom}) => 'Ouvrir le dossier de ${nom}';
+
+	/// fr: 'Famille {nom} · {n}'
+	String marque({required Object nom, required Object n}) => 'Famille ${nom} · ${n}';
+
+	/// fr: 'Ouvrir la famille {nom}, {n} membres'
+	String marqueLue({required Object nom, required Object n}) => 'Ouvrir la famille ${nom}, ${n} membres';
+
+	/// fr: 'Replier la famille {nom}'
+	String replier({required Object nom}) => 'Replier la famille ${nom}';
+
+	/// fr: 'Déplier la famille {nom}'
+	String deplier({required Object nom}) => 'Déplier la famille ${nom}';
+
+	/// fr: '{n} élèves'
+	String groupeNombre({required Object n}) => '${n} élèves';
+
+	/// fr: '{n} élèves affichés sur {total}'
+	String position({required Object n, required Object total}) => '${n} élèves affichés sur ${total}';
+
+	/// fr: 'Voir la suite'
+	String get suite => 'Voir la suite';
+
+	/// fr: 'La suite n’a pas pu être lue. Réessayez dans un instant.'
+	String get suiteErreur => 'La suite n’a pas pu être lue. Réessayez dans un instant.';
+
+	/// fr: 'Aucun élève dans cette vue.'
+	String get vide => 'Aucun élève dans cette vue.';
+
+	/// fr: 'Les élèves apparaissent ici dès qu’une demande est acceptée.'
+	String get videDetail => 'Les élèves apparaissent ici dès qu’une demande est acceptée.';
+
+	/// fr: 'Aucun élève ne correspond.'
+	String get videRecherche => 'Aucun élève ne correspond.';
+
+	/// fr: 'Essayez un autre nom, ou retirez un filtre.'
+	String get videRechercheDetail => 'Essayez un autre nom, ou retirez un filtre.';
+
+	/// fr: 'La liste des élèves n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.'
+	String get erreur => 'La liste des élèves n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.';
+
+	/// fr: 'Effacer les filtres'
+	String get effacerFiltres => 'Effacer les filtres';
+}
+
+// Path: ge.familles
+class Traductions$ge$familles$fr {
+	Traductions$ge$familles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Familles'
+	String get titre => 'Familles';
+
+	/// fr: 'Vues de la liste des familles'
+	String get vues => 'Vues de la liste des familles';
+
+	late final Traductions$ge$familles$vue$fr vue = Traductions$ge$familles$vue$fr.internal(_root);
+
+	/// fr: 'Rechercher une famille'
+	String get recherche => 'Rechercher une famille';
+
+	/// fr: 'Nom de famille ou titulaire'
+	String get rechercheAide => 'Nom de famille ou titulaire';
+
+	late final Traductions$ge$familles$col$fr col = Traductions$ge$familles$col$fr.internal(_root);
+	late final Traductions$ge$familles$etat$fr etat = Traductions$ge$familles$etat$fr.internal(_root);
+
+	/// fr: '{n} élèves, {actifs} en classe'
+	String elevesNombre({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe';
+
+	/// fr: 'Second adulte'
+	String get secondAdulte => 'Second adulte';
+
+	/// fr: 'Dette'
+	String get dette => 'Dette';
+
+	/// fr: 'Aucun responsable'
+	String get sansResponsable => 'Aucun responsable';
+
+	/// fr: 'Voir la suite'
+	String get suite => 'Voir la suite';
+
+	/// fr: '{n} familles affichées sur {total}'
+	String position({required Object n, required Object total}) => '${n} familles affichées sur ${total}';
+
+	/// fr: 'Aucune famille dans cette vue.'
+	String get vide => 'Aucune famille dans cette vue.';
+
+	/// fr: 'Les familles apparaissent ici dès qu’une inscription est commencée.'
+	String get videDetail => 'Les familles apparaissent ici dès qu’une inscription est commencée.';
+
+	/// fr: 'Aucune famille ne correspond.'
+	String get videRecherche => 'Aucune famille ne correspond.';
+
+	/// fr: 'Essayez un autre nom.'
+	String get videRechercheDetail => 'Essayez un autre nom.';
+
+	/// fr: 'La liste des familles n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.'
+	String get erreur => 'La liste des familles n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.';
+
+	late final Traductions$ge$familles$page$fr page = Traductions$ge$familles$page$fr.internal(_root);
+}
+
+// Path: ge.personnes
+class Traductions$ge$personnes$fr {
+	Traductions$ge$personnes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Précédent'
+	String get precedent => 'Précédent';
+
+	/// fr: 'Suivant'
+	String get suivant => 'Suivant';
+
+	/// fr: 'Retour à la liste'
+	String get retourListe => 'Retour à la liste';
+
+	/// fr: 'Réessayer'
+	String get reessayer => 'Réessayer';
+
+	/// fr: 'Ouvrir {nom}'
+	String ouvrirPersonne({required Object nom}) => 'Ouvrir ${nom}';
+
+	/// fr: 'né en {annee}'
+	String ageAnnee({required Object annee}) => 'né en ${annee}';
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -51797,6 +51993,321 @@ class Traductions$onboarding$recap$sources$fr {
 
 	/// fr: 'Autre'
 	String get autre => 'Autre';
+}
+
+// Path: ge.eleves.vue
+class Traductions$ge$eleves$vue$fr {
+	Traductions$ge$eleves$vue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tous'
+	String get tous => 'Tous';
+
+	/// fr: 'Sans classe'
+	String get sansClasse => 'Sans classe';
+
+	/// fr: 'En classe'
+	String get enClasse => 'En classe';
+
+	/// fr: 'En pause ou vacances'
+	String get enPause => 'En pause ou vacances';
+
+	/// fr: 'Suspendus'
+	String get suspendus => 'Suspendus';
+
+	/// fr: 'Partis'
+	String get partis => 'Partis';
+}
+
+// Path: ge.eleves.filtre
+class Traductions$ge$eleves$filtre$fr {
+	Traductions$ge$eleves$filtre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classe'
+	String get classe => 'Classe';
+
+	/// fr: 'Toutes les classes'
+	String get classeToutes => 'Toutes les classes';
+
+	/// fr: 'Paiement'
+	String get paiement => 'Paiement';
+
+	/// fr: 'Tous les paiements'
+	String get paiementTous => 'Tous les paiements';
+
+	/// fr: 'En retard'
+	String get paiementRetard => 'En retard';
+
+	/// fr: 'Famille'
+	String get famille => 'Famille';
+
+	/// fr: 'Toutes les familles'
+	String get familleToutes => 'Toutes les familles';
+}
+
+// Path: ge.eleves.col
+class Traductions$ge$eleves$col$fr {
+	Traductions$ge$eleves$col$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève'
+	String get eleve => 'Élève';
+
+	/// fr: 'Famille'
+	String get famille => 'Famille';
+
+	/// fr: 'Classe'
+	String get classe => 'Classe';
+
+	/// fr: 'État'
+	String get etat => 'État';
+
+	/// fr: 'Entrée'
+	String get entree => 'Entrée';
+}
+
+// Path: ge.eleves.phase
+class Traductions$ge$eleves$phase$fr {
+	Traductions$ge$eleves$phase$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sans classe'
+	String get accepteSansClasse => 'Sans classe';
+
+	/// fr: 'En classe'
+	String get enClasse => 'En classe';
+
+	/// fr: 'En pause'
+	String get enPause => 'En pause';
+
+	/// fr: 'Suspendu'
+	String get suspendu => 'Suspendu';
+
+	/// fr: 'Parti'
+	String get parti => 'Parti';
+}
+
+// Path: ge.eleves.signal
+class Traductions$ge$eleves$signal$fr {
+	Traductions$ge$eleves$signal$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Paiement en retard'
+	String get paiementRetard => 'Paiement en retard';
+
+	/// fr: 'Photo manquante'
+	String get photoManquante => 'Photo manquante';
+
+	/// fr: 'Dossier incomplet'
+	String get dossierIncomplet => 'Dossier incomplet';
+
+	/// fr: 'Signalement ouvert'
+	String get signalementOuvert => 'Signalement ouvert';
+
+	/// fr: 'Demande de la famille'
+	String get demandeFamille => 'Demande de la famille';
+
+	/// fr: 'Départ prévu'
+	String get departPrevu => 'Départ prévu';
+
+	/// fr: 'À vérifier'
+	String get inconnu => 'À vérifier';
+}
+
+// Path: ge.familles.vue
+class Traductions$ge$familles$vue$fr {
+	Traductions$ge$familles$vue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Actives'
+	String get actives => 'Actives';
+
+	/// fr: 'À suivre'
+	String get aSuivre => 'À suivre';
+
+	/// fr: 'En demande'
+	String get enDemande => 'En demande';
+
+	/// fr: 'Parties'
+	String get parties => 'Parties';
+
+	/// fr: 'Refusées'
+	String get refusees => 'Refusées';
+
+	/// fr: 'Inscriptions interrompues'
+	String get interrompues => 'Inscriptions interrompues';
+
+	/// fr: 'Toutes'
+	String get toutes => 'Toutes';
+}
+
+// Path: ge.familles.col
+class Traductions$ge$familles$col$fr {
+	Traductions$ge$familles$col$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Famille'
+	String get famille => 'Famille';
+
+	/// fr: 'Titulaire'
+	String get titulaire => 'Titulaire';
+
+	/// fr: 'Élèves'
+	String get eleves => 'Élèves';
+
+	/// fr: 'État'
+	String get etat => 'État';
+
+	/// fr: 'Responsable'
+	String get responsable => 'Responsable';
+}
+
+// Path: ge.familles.etat
+class Traductions$ge$familles$etat$fr {
+	Traductions$ge$familles$etat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Demande envoyée'
+	String get demandeEnvoyee => 'Demande envoyée';
+
+	/// fr: 'À compléter'
+	String get aCompleter => 'À compléter';
+
+	/// fr: 'Active'
+	String get active => 'Active';
+
+	/// fr: 'Active avec un signal'
+	String get activeSignal => 'Active avec un signal';
+
+	/// fr: 'Partie'
+	String get partie => 'Partie';
+
+	/// fr: 'Refusée'
+	String get refusee => 'Refusée';
+
+	/// fr: 'Inscription interrompue'
+	String get inscriptionInterrompue => 'Inscription interrompue';
+}
+
+// Path: ge.familles.page
+class Traductions$ge$familles$page$fr {
+	Traductions$ge$familles$page$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Famille {nom}'
+	String titre({required Object nom}) => 'Famille ${nom}';
+
+	/// fr: 'Les liens de la famille'
+	String get arbre => 'Les liens de la famille';
+
+	/// fr: 'Chaque carte ouvre la personne.'
+	String get arbreAide => 'Chaque carte ouvre la personne.';
+
+	/// fr: 'Titulaire du compte'
+	String get roleTitulaire => 'Titulaire du compte';
+
+	/// fr: 'Second adulte'
+	String get roleSecondAdulte => 'Second adulte';
+
+	/// fr: 'Enfant'
+	String get roleEnfant => 'Enfant';
+
+	/// fr: 'Adulte qui apprend'
+	String get roleAutreAdulte => 'Adulte qui apprend';
+
+	/// fr: 'Apprend aussi'
+	String get apprend => 'Apprend aussi';
+
+	/// fr: 'Invitation : {statut}'
+	String invitation({required Object statut}) => 'Invitation : ${statut}';
+
+	/// fr: 'Contact'
+	String get contact => 'Contact';
+
+	/// fr: 'E-mail'
+	String get courriel => 'E-mail';
+
+	/// fr: 'WhatsApp'
+	String get whatsapp => 'WhatsApp';
+
+	/// fr: 'Copier l’adresse'
+	String get copierCourriel => 'Copier l’adresse';
+
+	/// fr: 'E-mail copié.'
+	String get courrielCopie => 'E-mail copié.';
+
+	/// fr: 'Contact non visible avec vos droits.'
+	String get contactMasque => 'Contact non visible avec vos droits.';
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'Fuseau horaire'
+	String get fuseau => 'Fuseau horaire';
+
+	/// fr: 'Responsable du dossier'
+	String get responsable => 'Responsable du dossier';
+
+	/// fr: 'Demande d’inscription'
+	String get demandeCle => 'Demande d’inscription';
+
+	/// fr: 'Échanges avec l’enseignant'
+	String get echanges => 'Échanges avec l’enseignant';
+
+	/// fr: '{n} messages, le dernier le {date}'
+	String echangesNombre({required Object n, required Object date}) => '${n} messages, le dernier le ${date}';
+
+	/// fr: 'Aucun échange. Seuls le nombre et la date sont montrés, jamais le texte.'
+	String get echangesAucun => 'Aucun échange. Seuls le nombre et la date sont montrés, jamais le texte.';
+
+	/// fr: 'Journal de la famille'
+	String get journal => 'Journal de la famille';
+
+	/// fr: 'Rien n’a encore été fait sur cette famille.'
+	String get journalVide => 'Rien n’a encore été fait sur cette famille.';
+
+	/// fr: '{geste}, par {par}'
+	String journalLigne({required Object geste, required Object par}) => '${geste}, par ${par}';
+
+	/// fr: 'Praxis'
+	String get journalAgent => 'Praxis';
+
+	/// fr: 'Cette famille n’existe pas ou n’est plus visible.'
+	String get introuvable => 'Cette famille n’existe pas ou n’est plus visible.';
+
+	/// fr: 'La famille n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.'
+	String get erreur => 'La famille n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.';
+
+	/// fr: 'Retour aux familles'
+	String get retour => 'Retour aux familles';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -75715,6 +76226,131 @@ extension on Traductions {
 			'whatsapp.ouvrir' => 'Ouvrir WhatsApp',
 			'whatsapp.illisible' => 'Le numéro n\'a pas pu être lu. Rechargez la page.',
 			'whatsapp.absent' => 'Aucun numéro WhatsApp donné.',
+			'ge.eleves.titre' => 'Élèves',
+			'ge.eleves.vues' => 'Vues de la liste des élèves',
+			'ge.eleves.vue.tous' => 'Tous',
+			'ge.eleves.vue.sansClasse' => 'Sans classe',
+			'ge.eleves.vue.enClasse' => 'En classe',
+			'ge.eleves.vue.enPause' => 'En pause ou vacances',
+			'ge.eleves.vue.suspendus' => 'Suspendus',
+			'ge.eleves.vue.partis' => 'Partis',
+			'ge.eleves.filtre.classe' => 'Classe',
+			'ge.eleves.filtre.classeToutes' => 'Toutes les classes',
+			'ge.eleves.filtre.paiement' => 'Paiement',
+			'ge.eleves.filtre.paiementTous' => 'Tous les paiements',
+			'ge.eleves.filtre.paiementRetard' => 'En retard',
+			'ge.eleves.filtre.famille' => 'Famille',
+			'ge.eleves.filtre.familleToutes' => 'Toutes les familles',
+			'ge.eleves.recherche' => 'Rechercher un élève',
+			'ge.eleves.rechercheAide' => 'Nom, prénom ou matricule',
+			'ge.eleves.parFamille' => 'Par famille',
+			'ge.eleves.col.eleve' => 'Élève',
+			'ge.eleves.col.famille' => 'Famille',
+			'ge.eleves.col.classe' => 'Classe',
+			'ge.eleves.col.etat' => 'État',
+			'ge.eleves.col.entree' => 'Entrée',
+			'ge.eleves.sansClasse' => 'Sans classe',
+			'ge.eleves.sansFamille' => 'Sans famille',
+			'ge.eleves.enfant' => 'Enfant',
+			'ge.eleves.adulte' => 'Adulte',
+			'ge.eleves.phase.accepteSansClasse' => 'Sans classe',
+			'ge.eleves.phase.enClasse' => 'En classe',
+			'ge.eleves.phase.enPause' => 'En pause',
+			'ge.eleves.phase.suspendu' => 'Suspendu',
+			'ge.eleves.phase.parti' => 'Parti',
+			'ge.eleves.signal.paiementRetard' => 'Paiement en retard',
+			'ge.eleves.signal.photoManquante' => 'Photo manquante',
+			'ge.eleves.signal.dossierIncomplet' => 'Dossier incomplet',
+			'ge.eleves.signal.signalementOuvert' => 'Signalement ouvert',
+			'ge.eleves.signal.demandeFamille' => 'Demande de la famille',
+			'ge.eleves.signal.departPrevu' => 'Départ prévu',
+			'ge.eleves.signal.inconnu' => 'À vérifier',
+			'ge.eleves.plusSignaux' => ({required Object n}) => '+${n}',
+			'ge.eleves.depart' => ({required Object date}) => 'Départ le ${date}',
+			'ge.eleves.ouvrir' => ({required Object nom}) => 'Ouvrir le dossier de ${nom}',
+			'ge.eleves.marque' => ({required Object nom, required Object n}) => 'Famille ${nom} · ${n}',
+			'ge.eleves.marqueLue' => ({required Object nom, required Object n}) => 'Ouvrir la famille ${nom}, ${n} membres',
+			'ge.eleves.replier' => ({required Object nom}) => 'Replier la famille ${nom}',
+			'ge.eleves.deplier' => ({required Object nom}) => 'Déplier la famille ${nom}',
+			'ge.eleves.groupeNombre' => ({required Object n}) => '${n} élèves',
+			'ge.eleves.position' => ({required Object n, required Object total}) => '${n} élèves affichés sur ${total}',
+			'ge.eleves.suite' => 'Voir la suite',
+			'ge.eleves.suiteErreur' => 'La suite n’a pas pu être lue. Réessayez dans un instant.',
+			'ge.eleves.vide' => 'Aucun élève dans cette vue.',
+			'ge.eleves.videDetail' => 'Les élèves apparaissent ici dès qu’une demande est acceptée.',
+			'ge.eleves.videRecherche' => 'Aucun élève ne correspond.',
+			'ge.eleves.videRechercheDetail' => 'Essayez un autre nom, ou retirez un filtre.',
+			'ge.eleves.erreur' => 'La liste des élèves n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.',
+			'ge.eleves.effacerFiltres' => 'Effacer les filtres',
+			'ge.familles.titre' => 'Familles',
+			'ge.familles.vues' => 'Vues de la liste des familles',
+			'ge.familles.vue.actives' => 'Actives',
+			'ge.familles.vue.aSuivre' => 'À suivre',
+			'ge.familles.vue.enDemande' => 'En demande',
+			'ge.familles.vue.parties' => 'Parties',
+			'ge.familles.vue.refusees' => 'Refusées',
+			'ge.familles.vue.interrompues' => 'Inscriptions interrompues',
+			'ge.familles.vue.toutes' => 'Toutes',
+			'ge.familles.recherche' => 'Rechercher une famille',
+			'ge.familles.rechercheAide' => 'Nom de famille ou titulaire',
+			'ge.familles.col.famille' => 'Famille',
+			'ge.familles.col.titulaire' => 'Titulaire',
+			'ge.familles.col.eleves' => 'Élèves',
+			'ge.familles.col.etat' => 'État',
+			'ge.familles.col.responsable' => 'Responsable',
+			'ge.familles.etat.demandeEnvoyee' => 'Demande envoyée',
+			'ge.familles.etat.aCompleter' => 'À compléter',
+			'ge.familles.etat.active' => 'Active',
+			'ge.familles.etat.activeSignal' => 'Active avec un signal',
+			'ge.familles.etat.partie' => 'Partie',
+			'ge.familles.etat.refusee' => 'Refusée',
+			'ge.familles.etat.inscriptionInterrompue' => 'Inscription interrompue',
+			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => '${n} élèves, ${actifs} en classe',
+			'ge.familles.secondAdulte' => 'Second adulte',
+			'ge.familles.dette' => 'Dette',
+			'ge.familles.sansResponsable' => 'Aucun responsable',
+			'ge.familles.suite' => 'Voir la suite',
+			'ge.familles.position' => ({required Object n, required Object total}) => '${n} familles affichées sur ${total}',
+			'ge.familles.vide' => 'Aucune famille dans cette vue.',
+			'ge.familles.videDetail' => 'Les familles apparaissent ici dès qu’une inscription est commencée.',
+			'ge.familles.videRecherche' => 'Aucune famille ne correspond.',
+			'ge.familles.videRechercheDetail' => 'Essayez un autre nom.',
+			'ge.familles.erreur' => 'La liste des familles n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.',
+			'ge.familles.page.titre' => ({required Object nom}) => 'Famille ${nom}',
+			'ge.familles.page.arbre' => 'Les liens de la famille',
+			'ge.familles.page.arbreAide' => 'Chaque carte ouvre la personne.',
+			'ge.familles.page.roleTitulaire' => 'Titulaire du compte',
+			'ge.familles.page.roleSecondAdulte' => 'Second adulte',
+			'ge.familles.page.roleEnfant' => 'Enfant',
+			'ge.familles.page.roleAutreAdulte' => 'Adulte qui apprend',
+			'ge.familles.page.apprend' => 'Apprend aussi',
+			'ge.familles.page.invitation' => ({required Object statut}) => 'Invitation : ${statut}',
+			'ge.familles.page.contact' => 'Contact',
+			'ge.familles.page.courriel' => 'E-mail',
+			'ge.familles.page.whatsapp' => 'WhatsApp',
+			'ge.familles.page.copierCourriel' => 'Copier l’adresse',
+			'ge.familles.page.courrielCopie' => 'E-mail copié.',
+			'ge.familles.page.contactMasque' => 'Contact non visible avec vos droits.',
+			'ge.familles.page.langue' => 'Langue',
+			'ge.familles.page.fuseau' => 'Fuseau horaire',
+			'ge.familles.page.responsable' => 'Responsable du dossier',
+			'ge.familles.page.demandeCle' => 'Demande d’inscription',
+			'ge.familles.page.echanges' => 'Échanges avec l’enseignant',
+			'ge.familles.page.echangesNombre' => ({required Object n, required Object date}) => '${n} messages, le dernier le ${date}',
+			'ge.familles.page.echangesAucun' => 'Aucun échange. Seuls le nombre et la date sont montrés, jamais le texte.',
+			'ge.familles.page.journal' => 'Journal de la famille',
+			'ge.familles.page.journalVide' => 'Rien n’a encore été fait sur cette famille.',
+			'ge.familles.page.journalLigne' => ({required Object geste, required Object par}) => '${geste}, par ${par}',
+			'ge.familles.page.journalAgent' => 'Praxis',
+			'ge.familles.page.introuvable' => 'Cette famille n’existe pas ou n’est plus visible.',
+			'ge.familles.page.erreur' => 'La famille n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.',
+			'ge.familles.page.retour' => 'Retour aux familles',
+			'ge.personnes.precedent' => 'Précédent',
+			'ge.personnes.suivant' => 'Suivant',
+			'ge.personnes.retourListe' => 'Retour à la liste',
+			'ge.personnes.reessayer' => 'Réessayer',
+			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'Ouvrir ${nom}',
+			'ge.personnes.ageAnnee' => ({required Object annee}) => 'né en ${annee}',
 			_ => null,
 		};
 	}

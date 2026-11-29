@@ -1,0 +1,764 @@
+// La page Eleves de la direction (GESTION-ELEVES, V1-E-ELEVES-FAMILLES,
+// maquette B : une liste pleine page, une ligne ouvre le dossier a la place
+// de la liste, « Precedent » ramene a la meme position).
+//
+// Ce que l'ecran fait : les vues par phase (le serveur calcule la phase et les
+// signaux, l'ecran ne devine rien), les filtres en menus sur la ligne du titre
+// (classe, paiement, famille), la marque de famille sur chaque ligne, le
+// regroupement « par famille » repliable, la recherche faite par le serveur et
+// la suite par curseur. Les cinq etats : chargement (squelette), contenu,
+// vide, erreur (avec « Reessayer »), hors ligne (bandeau de la page).
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:go_router/go_router.dart';
+
+import '../../core/admin/service_groupes.dart';
+import '../../core/gestion_eleves/modeles_eleves_familles.dart';
+import '../../core/gestion_eleves/modeles_personnes.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
+import '../../core/gestion_eleves/port_eleves.dart';
+import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
+import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/theme/app_metriques.dart';
+import '../../core/theme/app_mouvement.dart';
+import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/avatar_tile.dart';
+import '../../core/widgets/bloc_asynchrone.dart';
+import '../../core/widgets/champ_recherche.dart';
+import '../../core/widgets/controle_segmente.dart' show Segment;
+import '../../core/widgets/data_collection.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/menu_filtre.dart';
+import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pressable.dart';
+import '../../core/widgets/rangee_filtres.dart';
+import '../../core/widgets/selecteur_section.dart';
+import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
+import '../admin_familles/familles_donnees.dart';
+import '../suivi_foyer/filtres_historique.dart' show dateCourte;
+import 'libelles_eleves.dart';
+
+/// Ce que la liste demande au serveur. Deux requetes egales partagent la meme
+/// lecture ; la suite par curseur repart de zero quand elle change.
+@immutable
+class RequeteEleves {
+  /// Cree une requete.
+  const RequeteEleves({
+    required this.vue,
+    this.recherche = '',
+    this.classe,
+    this.foyer,
+    this.signal,
+    this.tri = TriEleves.nom,
+  });
+
+  /// La vue (la phase).
+  final VueEleves vue;
+
+  /// Le texte cherche ; vide : aucune recherche.
+  final String recherche;
+
+  /// La classe retenue.
+  final String? classe;
+
+  /// La famille retenue.
+  final String? foyer;
+
+  /// Le signal retenu (`paiement_retard`).
+  final String? signal;
+
+  /// Le tri.
+  final TriEleves tri;
+
+  /// Le filtre du port.
+  FiltreEleves get filtre =>
+      FiltreEleves(classe: classe, foyer: foyer, signal: signal);
+
+  /// Vrai si un filtre ou une recherche reduit la liste.
+  bool get reduit =>
+      recherche.isNotEmpty || classe != null || foyer != null || signal != null;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RequeteEleves &&
+      other.vue == vue &&
+      other.recherche == recherche &&
+      other.classe == classe &&
+      other.foyer == foyer &&
+      other.signal == signal &&
+      other.tri == tri;
+
+  @override
+  int get hashCode => Object.hash(vue, recherche, classe, foyer, signal, tri);
+}
+
+/// La premiere page de la requete. Pas de relance automatique : un echec se
+/// dit, avec « Reessayer ».
+final FutureProviderFamily<PageCurseur<LigneEleve>, RequeteEleves>
+elevesPremierePageProvider = FutureProvider.autoDispose
+    .family<PageCurseur<LigneEleve>, RequeteEleves>(
+      (Ref ref, RequeteEleves r) => ref
+          .watch(portElevesProvider)
+          .lister(
+            r.vue,
+            recherche: r.recherche.isEmpty ? null : r.recherche,
+            filtre: r.filtre,
+            tri: r.tri,
+          ),
+      retry: (int _, Object _) => null,
+    );
+
+/// La page Eleves.
+class ElevesPage extends ConsumerStatefulWidget {
+  /// Cree la page ; [vueInitiale] vient de `?vue=` dans l'adresse.
+  const ElevesPage({this.vueInitiale, super.key});
+
+  /// La vue ouverte, ou « Tous ».
+  final VueEleves? vueInitiale;
+
+  /// Une valeur d'adresse (`sans_classe`) vers la vue, nulle si inconnue.
+  static VueEleves? vueDeAdresse(String? valeur) {
+    for (final VueEleves v in VueEleves.values) {
+      if (v.valeurSql == valeur) return v;
+    }
+    return null;
+  }
+
+  /// La cle de la page.
+  static const Key clePage = ValueKey<String>('eleves-page');
+
+  /// La cle d'une ligne d'eleve.
+  static Key cleLigne(String id) => ValueKey<String>('eleve-$id');
+
+  /// La cle de la case « Par famille ».
+  static const Key cleParFamille = ValueKey<String>('eleves-par-famille');
+
+  /// La cle du lien « Voir la suite ».
+  static const Key cleSuite = ValueKey<String>('eleves-suite');
+
+  /// La cle d'une famille repliable.
+  static Key cleGroupe(String foyer) =>
+      ValueKey<String>('eleves-groupe-$foyer');
+
+  @override
+  ConsumerState<ElevesPage> createState() => _ElevesPageState();
+}
+
+class _ElevesPageState extends ConsumerState<ElevesPage> {
+  late VueEleves _vue = widget.vueInitiale ?? VueEleves.tous;
+  String _recherche = '';
+  String? _classe;
+  String? _foyer;
+  String? _signal;
+  bool _parFamille = false;
+  final Set<String> _repliees = <String>{};
+  final TextEditingController _saisie = TextEditingController();
+  Timer? _attente;
+
+  // La suite par curseur de la requete en cours.
+  RequeteEleves? _suiteDe;
+  List<LigneEleve> _suite = <LigneEleve>[];
+  String? _curseur;
+  bool _suiteEnCours = false;
+  bool _suiteEchec = false;
+
+  @override
+  void dispose() {
+    _attente?.cancel();
+    _saisie.dispose();
+    super.dispose();
+  }
+
+  RequeteEleves get _requete => RequeteEleves(
+    vue: _vue,
+    recherche: _recherche,
+    classe: _classe,
+    foyer: _foyer,
+    signal: _signal,
+    tri: _parFamille ? TriEleves.famille : TriEleves.nom,
+  );
+
+  void _chercher(String texte) {
+    _attente?.cancel();
+    _attente = Timer(AppMouvement.delaiFrappe, () {
+      final String q = texte.trim();
+      final String applique = q.length >= 2 ? q : '';
+      if (mounted && applique != _recherche) {
+        setState(() => _recherche = applique);
+      }
+    });
+  }
+
+  void _toutEffacer() {
+    _attente?.cancel();
+    _saisie.clear();
+    setState(() {
+      _recherche = '';
+      _classe = null;
+      _foyer = null;
+      _signal = null;
+    });
+  }
+
+  void _ouvrir(LigneEleve e) =>
+      context.push(RoutesGestionEleves.elevePour(e.id));
+
+  void _ouvrirFamille(MarqueFamille m) =>
+      context.push(RoutesGestionEleves.famillePour(m.id));
+
+  Future<void> _chargerSuite(RequeteEleves requete, String curseur) async {
+    setState(() {
+      _suiteEnCours = true;
+      _suiteEchec = false;
+    });
+    try {
+      final PageCurseur<LigneEleve> page = await ref
+          .read(portElevesProvider)
+          .lister(
+            requete.vue,
+            recherche: requete.recherche.isEmpty ? null : requete.recherche,
+            filtre: requete.filtre,
+            tri: requete.tri,
+            curseur: curseur,
+          );
+      if (!mounted || _suiteDe != requete) return;
+      setState(() {
+        _suite = <LigneEleve>[..._suite, ...page.lignes];
+        _curseur = page.suivant;
+        _suiteEnCours = false;
+      });
+    } on Object {
+      if (!mounted || _suiteDe != requete) return;
+      setState(() {
+        _suiteEnCours = false;
+        _suiteEchec = true;
+      });
+    }
+  }
+
+  String _libelleVue(VueEleves v) => switch (v) {
+    VueEleves.tous => t.ge.eleves.vue.tous,
+    VueEleves.sansClasse => t.ge.eleves.vue.sansClasse,
+    VueEleves.enClasse => t.ge.eleves.vue.enClasse,
+    VueEleves.enPause => t.ge.eleves.vue.enPause,
+    VueEleves.suspendus => t.ge.eleves.vue.suspendus,
+    VueEleves.partis => t.ge.eleves.vue.partis,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final RequeteEleves requete = _requete;
+    if (_suiteDe != requete) {
+      _suiteDe = requete;
+      _suite = <LigneEleve>[];
+      _curseur = null;
+      _suiteEnCours = false;
+      _suiteEchec = false;
+    }
+    final AsyncValue<PageCurseur<LigneEleve>> premiere = ref.watch(
+      elevesPremierePageProvider(requete),
+    );
+    final bool bureau = DataCollection.enTableau(context);
+    final Widget menus = _menus();
+    final Widget bloc = BlocAsynchrone<PageCurseur<LigneEleve>>(
+      valeur: premiere,
+      squelette: LayoutBuilder(
+        builder: (BuildContext _, BoxConstraints c) {
+          final double pas =
+              AppMetriques.of(context).cibleTactile + AppSpacing.sm;
+          final int n = c.hasBoundedHeight
+              ? (c.maxHeight / pas).floor().clamp(2, 12)
+              : 8;
+          return Skeleton.tableDense(lignes: n);
+        },
+      ),
+      titreEchec: t.ge.eleves.erreur,
+      onReessayer: () => ref.invalidate(elevesPremierePageProvider(requete)),
+      construire: (PageCurseur<LigneEleve> page) =>
+          _corps(page, requete, bureau, menus),
+    );
+    return PageShell(
+      key: ElevesPage.clePage,
+      titre: t.ge.eleves.titre,
+      teteAvecLaListe: true,
+      listeBureau: true,
+      // Les filtres sont sur la ligne du titre (directeur, 28/11/2026).
+      actionsEntete: <Widget>[
+        if (bureau) ...<Widget>[
+          SizedBox(width: _largeurRecherche, child: _champRecherche()),
+          _parFamilleFiltre(),
+          menus,
+        ],
+      ],
+      // Le tableau porte son propre defilement (la tete de la page avec lui) ;
+      // le regroupement par famille, lui, defile avec la page : une seule
+      // barre de defilement par ecran.
+      defilante: _parFamille,
+      child: _parFamille
+          ? bloc
+          : ColonneCorps(children: <Widget>[Expanded(child: bloc)]),
+    );
+  }
+
+  /// Les trois menus : classe, paiement, famille.
+  Widget _menus() {
+    final List<GroupeAdmin> classes =
+        ref.watch(groupesProvider).value ?? const <GroupeAdmin>[];
+    final List<FamilleChoix> familles =
+        ref.watch(famillesChoixProvider).value ?? const <FamilleChoix>[];
+    final List<Widget> menus = <Widget>[
+      if (classes.isNotEmpty || _classe != null)
+        MenuFiltre<String>(
+          key: const ValueKey<String>('eleves-filtre-classe'),
+          libelle: t.ge.eleves.filtre.classe,
+          valeur: _classe,
+          onChoix: (String? v) => setState(() => _classe = v),
+          entrees: <EntreeFiltre<String>>[
+            EntreeFiltre<String>(
+              valeur: null,
+              libelle: t.ge.eleves.filtre.classeToutes,
+            ),
+            for (final GroupeAdmin g in classes)
+              EntreeFiltre<String>(valeur: g.id, libelle: g.libelle),
+          ],
+        ),
+      MenuFiltre<String>(
+        key: const ValueKey<String>('eleves-filtre-paiement'),
+        libelle: t.ge.eleves.filtre.paiement,
+        valeur: _signal,
+        onChoix: (String? v) => setState(() => _signal = v),
+        entrees: <EntreeFiltre<String>>[
+          EntreeFiltre<String>(
+            valeur: null,
+            libelle: t.ge.eleves.filtre.paiementTous,
+          ),
+          EntreeFiltre<String>(
+            valeur: 'paiement_retard',
+            libelle: t.ge.eleves.filtre.paiementRetard,
+          ),
+        ],
+      ),
+      if (familles.isNotEmpty || _foyer != null)
+        MenuFiltre<String>(
+          key: const ValueKey<String>('eleves-filtre-famille'),
+          libelle: t.ge.eleves.filtre.famille,
+          valeur: _foyer,
+          onChoix: (String? v) => setState(() => _foyer = v),
+          entrees: <EntreeFiltre<String>>[
+            EntreeFiltre<String>(
+              valeur: null,
+              libelle: t.ge.eleves.filtre.familleToutes,
+            ),
+            for (final FamilleChoix f in familles)
+              EntreeFiltre<String>(valeur: f.id, libelle: f.nom),
+          ],
+        ),
+    ];
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: menus,
+    );
+  }
+
+  Widget _parFamilleFiltre() => FilterPill(
+    key: ElevesPage.cleParFamille,
+    libelle: t.ge.eleves.parFamille,
+    retenue: _parFamille,
+    onPress: () => setState(() => _parFamille = !_parFamille),
+  );
+
+  Widget _champRecherche() => ChampRecherche(
+    cleChamp: const ValueKey<String>('eleves-recherche'),
+    cleEffacer: const ValueKey<String>('eleves-recherche-effacer'),
+    controleur: _saisie,
+    libelle: t.ge.eleves.recherche,
+    aide: t.ge.eleves.rechercheAide,
+    onChange: _chercher,
+    onValider: (String s) {
+      _attente?.cancel();
+      final String q = s.trim();
+      setState(() => _recherche = q.length >= 2 ? q : '');
+    },
+  );
+
+  Widget _commandes(RequeteEleves requete, bool bureau, Widget menus) {
+    final Widget vues = SelecteurSection<VueEleves>(
+      key: const ValueKey<String>('eleves-vues'),
+      libelle: t.ge.eleves.vues,
+      valeur: _vue,
+      onChange: (VueEleves v) => setState(() => _vue = v),
+      sections: <Segment<VueEleves>>[
+        for (final VueEleves v in VueEleves.values)
+          Segment<VueEleves>(valeur: v, libelle: _libelleVue(v)),
+      ],
+    );
+    final Widget recherche = _champRecherche();
+    final Widget parFamille = _parFamilleFiltre();
+    if (bureau) {
+      // Les vues seules sur leur rangee ; la recherche, « Par famille » et
+      // les menus de filtre sont sur la ligne du titre.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[vues, Ecart.vMd],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        vues,
+        Ecart.vMd,
+        recherche,
+        Ecart.vSm,
+        RangeeFiltres(
+          replier: false,
+          filtres: <Widget>[parFamille, ..._puces(menus)],
+        ),
+        Ecart.vMd,
+      ],
+    );
+  }
+
+  /// Sur telephone, les menus passent dans la rangee de filtres : on reprend
+  /// les enfants du `Wrap`.
+  List<Widget> _puces(Widget menus) =>
+      menus is Wrap ? menus.children : <Widget>[menus];
+
+  Widget _corps(
+    PageCurseur<LigneEleve> page,
+    RequeteEleves requete,
+    bool bureau,
+    Widget menus,
+  ) {
+    _curseur ??= _suite.isEmpty ? page.suivant : _curseur;
+    final List<LigneEleve> lignes = <LigneEleve>[...page.lignes, ..._suite];
+    final Widget commandes = _commandes(requete, bureau, menus);
+
+    if (lignes.isEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          commandes,
+          if (requete.reduit)
+            EmptyState(
+              key: const ValueKey<String>('eleves-vide-recherche'),
+              message: t.ge.eleves.videRecherche,
+              invitation: t.ge.eleves.videRechercheDetail,
+              libelleAction: t.ge.eleves.effacerFiltres,
+              onAction: _toutEffacer,
+              registre: RegistreVide.actionnable,
+              icone: AppIcons.rienAAfficher,
+            )
+          else
+            EmptyState(
+              key: const ValueKey<String>('eleves-vide'),
+              message: t.ge.eleves.vide,
+              invitation: t.ge.eleves.videDetail,
+              registre: RegistreVide.subi,
+              icone: AppIcons.rienAAfficher,
+            ),
+        ],
+      );
+    }
+
+    final Widget pied = _pied(lignes.length, page.total, requete);
+    if (_parFamille) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[commandes, ..._groupes(lignes), Ecart.vMd, pied],
+      );
+    }
+    return DataCollection<LigneEleve>(
+      key: ValueKey<String>('eleves-table-${requete.hashCode}'),
+      prendTeteDePage: true,
+      tete: commandes,
+      densiteTelephone: true,
+      lignes: lignes,
+      cle: (LigneEleve e) => ElevesPage.cleLigne(e.id),
+      colonnes: _colonnes(),
+      onSelectionner: _ouvrir,
+      piedDePage: pied,
+    );
+  }
+
+  Widget _pied(int affichees, int total, RequeteEleves requete) {
+    final String? curseur = _curseur;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            t.ge.eleves.position(n: '$affichees', total: '$total'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          if (_suiteEchec) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              t.ge.eleves.suiteErreur,
+              style: AppPalette.of(context).inkAlert
+                  .applyTo(Theme.of(context).textTheme.bodyMedium!),
+            ),
+          ],
+          if (curseur != null) ...<Widget>[
+            Ecart.vSm,
+            LienFleche(
+              key: ElevesPage.cleSuite,
+              libelle: t.ge.eleves.suite,
+              onPress: _suiteEnCours
+                  ? null
+                  : () => _chargerSuite(requete, curseur),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// La largeur de la recherche quand elle partage la rangee des vues.
+  static const double _largeurRecherche = 280;
+
+  List<ColonneDonnees<LigneEleve>> _colonnes() => <ColonneDonnees<LigneEleve>>[
+    ColonneDonnees<LigneEleve>(
+      titre: t.ge.eleves.col.eleve,
+      role: RoleColonne.identifiante,
+      flex: 3,
+      texte: (LigneEleve e) => nomComplet(e.prenom, e.nom),
+      portrait: (BuildContext _, LigneEleve e) =>
+          AvatarTile(prenom: e.prenom, diametre: AppSpacing.xxxl),
+    ),
+    ColonneDonnees<LigneEleve>(
+      titre: t.ge.eleves.col.famille,
+      role: RoleColonne.aPart,
+      flex: 2,
+      texte: (LigneEleve e) => e.famille == null
+          ? ''
+          : t.ge.eleves.marque(nom: e.famille!.nom, n: '${e.famille!.membres}'),
+      rendu: (BuildContext _, LigneEleve e) {
+        final MarqueFamille? m = e.famille;
+        if (m == null) return Text(t.ge.eleves.sansFamille);
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: MarqueFamilleChip(
+            marque: m,
+            onOuvrir: () => _ouvrirFamille(m),
+          ),
+        );
+      },
+    ),
+    ColonneDonnees<LigneEleve>(
+      titre: t.ge.eleves.col.classe,
+      flex: 2,
+      texte: (LigneEleve e) => e.classe?.libelle ?? t.ge.eleves.sansClasse,
+    ),
+    ColonneDonnees<LigneEleve>(
+      titre: t.ge.eleves.col.etat,
+      role: RoleColonne.aPart,
+      flex: 3,
+      texte: (LigneEleve e) => <String>[
+        libellePhase(e.phase),
+        ...e.signaux.map(libelleSignal),
+      ].join(', '),
+      rendu: (BuildContext _, LigneEleve e) => _EtatLigne(eleve: e),
+    ),
+    ColonneDonnees<LigneEleve>(
+      titre: t.ge.eleves.col.entree,
+      tabulaire: true,
+      ligneDense: false,
+      texte: (LigneEleve e) => e.entreLe == null ? '' : dateCourte(e.entreLe!),
+    ),
+  ];
+
+  /// Le regroupement « par famille » : une carte par famille, ses eleves en
+  /// dessous, repliable. Le serveur trie par titulaire (`tri=famille`) : les
+  /// membres d'une famille se suivent.
+  List<Widget> _groupes(List<LigneEleve> lignes) {
+    final List<(MarqueFamille?, List<LigneEleve>)> groupes =
+        <(MarqueFamille?, List<LigneEleve>)>[];
+    for (final LigneEleve e in lignes) {
+      if (groupes.isNotEmpty && groupes.last.$1?.id == e.famille?.id) {
+        groupes.last.$2.add(e);
+      } else {
+        groupes.add((e.famille, <LigneEleve>[e]));
+      }
+    }
+    return <Widget>[
+      for (final (MarqueFamille?, List<LigneEleve>) g in groupes) ...<Widget>[
+        _CarteFamille(
+          key: ElevesPage.cleGroupe(g.$1?.id ?? 'sans'),
+          marque: g.$1,
+          eleves: g.$2,
+          repliee: _repliees.contains(g.$1?.id ?? 'sans'),
+          onBasculer: () => setState(() {
+            final String id = g.$1?.id ?? 'sans';
+            if (!_repliees.remove(id)) _repliees.add(id);
+          }),
+          onOuvrir: _ouvrir,
+          onOuvrirFamille: _ouvrirFamille,
+        ),
+        Ecart.vLg,
+      ],
+    ];
+  }
+}
+
+/// La phase et les signaux d'une ligne : la phase d'abord, deux signaux au
+/// plus, puis « +n ».
+class _EtatLigne extends StatelessWidget {
+  const _EtatLigne({required this.eleve});
+
+  final LigneEleve eleve;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<SignalEleve> signaux = eleve.signaux;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        StatusPill(
+          libelle: libellePhase(eleve.phase),
+          ton: tonPhase(eleve.phase),
+        ),
+        for (final SignalEleve s in signaux.take(1))
+          StatusPill(libelle: libelleSignal(s), ton: tonSignal(s)),
+        if (signaux.length > 1)
+          Text(
+            t.ge.eleves.plusSignaux(n: '${signaux.length - 1}'),
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+      ],
+    );
+  }
+}
+
+/// Une famille et ses eleves : l'en-tete se plie et se deplie, la marque ouvre
+/// la page Famille, chaque ligne ouvre le dossier.
+class _CarteFamille extends StatelessWidget {
+  const _CarteFamille({
+    required this.marque,
+    required this.eleves,
+    required this.repliee,
+    required this.onBasculer,
+    required this.onOuvrir,
+    required this.onOuvrirFamille,
+    super.key,
+  });
+
+  final MarqueFamille? marque;
+  final List<LigneEleve> eleves;
+  final bool repliee;
+  final VoidCallback onBasculer;
+  final void Function(LigneEleve) onOuvrir;
+  final void Function(MarqueFamille) onOuvrirFamille;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final MarqueFamille? m = marque;
+    final String nom = m?.nom ?? t.ge.eleves.sansFamille;
+    return AppCard(
+      marge: 0,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Pressable(
+            onPress: onBasculer,
+            libelleSemantique: repliee
+                ? t.ge.eleves.deplier(nom: nom)
+                : t.ge.eleves.replier(nom: nom),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  if (m != null)
+                    MarqueFamilleChip(
+                      marque: m,
+                      onOuvrir: () => onOuvrirFamille(m),
+                    )
+                  else
+                    Text(nom, style: textes.titleSmall),
+                  Ecart.hMd,
+                  Expanded(
+                    child: Text(
+                      t.ge.eleves.groupeNombre(n: '${eleves.length}'),
+                      style: palette.inkMuted.applyTo(textes.bodyMedium!),
+                    ),
+                  ),
+                  Icon(
+                    repliee
+                        ? AppIcons.chevron.repos
+                        : AppIcons.menuDeroulant.repos,
+                    size: AppSpacing.xl,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (!repliee)
+            for (final LigneEleve e in eleves)
+              Pressable(
+                key: ElevesPage.cleLigne(e.id),
+                onPress: () => onOuvrir(e),
+                libelleSemantique: t.ge.eleves.ouvrir(
+                  nom: nomComplet(e.prenom, e.nom),
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(top: palette.borderHairline.asBorderSide()),
+                    borderRadius: BorderRadius.zero,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        AvatarTile(prenom: e.prenom, diametre: AppSpacing.xxxl),
+                        Ecart.hMd,
+                        Expanded(
+                          flex: 3,
+                          child: Text(
+                            nomComplet(e.prenom, e.nom),
+                            style: textes.titleSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            e.classe?.libelle ?? t.ge.eleves.sansClasse,
+                            style: palette.inkMuted.applyTo(textes.bodyMedium!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        Expanded(flex: 3, child: _EtatLigne(eleve: e)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}

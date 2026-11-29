@@ -1,0 +1,44 @@
+GE ELEVES ET FAMILLES, captures R3 (29/11/2026) : pages Eleves, Familles, Famille (arbre)
+
+Rendu : tests de widgets, polices du depot, densite 1, themes du depot, la page seule dans un routeur minimal
+(sans la coque d'administration : ni barre laterale ni barre du haut). Donnees de test seulement (14 eleves, 5 familles
+fictives, noms generiques). Ports remplaces par les faux de test/support/gestion_eleves.
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/ge-eleves-familles \
+    flutter test test/features/admin_eleves/eleves_familles_pages_test.dart
+
+Ce que chaque image montre :
+  eleves_fr_1440.png, eleves_fr_1280.png : la liste des eleves au bureau. Sur la ligne du titre : recherche, « Par
+      famille » et trois menus (Classe, Paiement, Famille). Dessous : les vues (Tous, Sans classe, En classe, En pause
+      ou vacances, Suspendus, Partis), puis le tableau a pleine largeur : eleve, marque de famille (nom court et nombre
+      de membres, teinte douce), classe, phase et signaux, date d'entree.
+  eleves_fr_390.png : la meme liste au telephone (vues en menu, recherche, rangee de filtres, une ligne dense par eleve).
+  eleves_ar_390.png : en arabe, de droite a gauche.
+  eleves_sombre_1440.png : theme sombre.
+  eleves_par_famille_fr_1440.png : « Par famille » retenu : une carte par famille (marque, nombre d'eleves, chevron pour
+      replier), ses eleves dessous.
+  familles_fr_1440 / 1280 / 390.png : la liste des familles (famille, titulaire, nombre d'eleves, etat, responsable).
+  famille_arbre_fr_1440 / 1280 / 390.png, famille_arbre_ar_390.png, famille_arbre_sombre_1440.png : la page d'une famille.
+      A gauche l'arbre (titulaire, puis d'un trait : adulte qui apprend, second adulte, enfants, autres adultes qui
+      apprennent avec leur fiche d'eleve dessous) ; a droite (sous l'arbre au telephone) l'etat, le contact (« Copier
+      l'adresse »), les echanges avec l'enseignant (nombre et date seulement) et le journal.
+
+MESURE : lignes d'eleves ENTIERES visibles sans defiler, hauteur 900 (test « au moins 10 lignes entieres »)
+  1280 x 900 : 11 lignes
+  1366 x 900 : 11 lignes
+  1440 x 900 : 11 lignes
+  Critere du pilote : au moins 10 a 1440 x 900. Atteint dans la page seule ; la coque d'administration (barre du haut)
+  n'est PAS dans ces captures et prend de la hauteur : a remesurer dans l'application complete avant de dire « fini ».
+
+ETATS prouves par les tests (eleves_familles_pages_test.dart) : chargement (squelette, aucune ligne), contenu, vide
+  (« Aucun eleve dans cette vue »), vide apres recherche (avec « Effacer les filtres »), erreur (phrase qui dit quoi
+  faire, « Reessayer »), hors ligne (bandeau de la page, la liste reste). Une seule barre de defilement : le tableau
+  porte la tete de la page ; le regroupement par famille fait defiler la page (aucun cadre de hauteur fixe).
+  320 px et texte x2 : aucun debordement, aucun mot coupe (verifierEcranSansMotCoupe).
+
+NE MONTRE PAS : la coque d'administration ; l'ouverture reelle du dossier (la page FicheEleveDirectionPage existante,
+  hors de ce lot) ; les menus de filtre ouverts ; la suite par curseur (testee dans le code seulement par le faux sans
+  curseur) ; une vraie lecture serveur (aucune fonction du lot PERSONNES n'est installee en production a ce jour).
+A comparer : maquette B de docs/current/GESTION-ELEVES/maquettes/gestion-eleves.html (liste pleine page, ligne vers la
+  page a la place, retour a la meme position) et la section famille de docs/current/GESTION-ELEVES/etude-domaine.html.
+  Ecarts connus : voir la description de la PR.
