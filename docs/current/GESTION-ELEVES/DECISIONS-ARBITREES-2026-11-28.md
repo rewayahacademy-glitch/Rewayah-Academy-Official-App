@@ -113,3 +113,88 @@ V1 à V8 du §11 retenus, avec :
 Le plan Boucle 1 n'est pas clos ; la demande du directeur du 28/11 prévaut sur sa règle « aucune nouvelle règle ».
 `REPRISE-PROGRAMME-PEDAGOGIQUE.md` : le directeur autorise le moteur pédagogique ; on reprend les branches existantes
 avant d'écrire du neuf.
+
+## Évaluation (E), arbitrées le 29/11 à 0 h 50 UTC par délégation
+
+Source : `EVALUATION.md` §6 (Fable, 893 lignes). Le pilote retient les recommandations, avec ces précisions.
+
+- **E1 (D1)** : une classe d'évaluation n'est pas une ligne de `groupes`. C'est un objet à part (`classes_evaluation`),
+  qui a ce que le directeur demande pour V3 : sa visio (la même salle), ses outils, ses évaluateurs. Raison
+  prouvée en production : `groupes` imposerait « une seule classe active », déclencherait le premier paiement, et
+  toucherait 10 déclencheurs et 190 lectures. Pour la famille et la direction, l'écran dit « classe d'évaluation ».
+- **E2 (D2)** : un collaborateur confie une évaluation à un enseignant en le désignant sur une classe d'évaluation ;
+  l'enseignant n'évalue que ces élèves-là.
+- **E3 (D3)** : aucune paie ni facture automatique pour une séance d'évaluation en vague 2 ; le nombre de séances
+  menées par personne est lisible. La paie des enseignants n'est pas touchée (alerte `REGLES-NOUVELLES.md`).
+  **À trancher par le directeur** avant tout paiement d'un évaluateur.
+- **E4 (D4)** : un élève suspendu pour impayé ne passe pas d'évaluation (règle de la salle inchangée).
+- **E5 (D5)** : l'étape d'entrée posée par un évaluateur attend une confirmation de la direction (un toucher).
+- **E6 (D6)** : examen par un autre que l'enseignant de la classe, avec deuxième regard, réglages allumés. **Limite
+  dite au directeur** : l'équipe n'a aucun collaborateur le 29/11 ; aucun examen ne peut se tenir tant que personne
+  d'autre n'est désigné, et l'écran le dit. L'entretien d'entrée n'est pas concerné.
+- **E7 (D7)** : les listes `EV-NNNN` (12/10) ne sont pas employées ; leur retrait attend la confirmation du directeur
+  (elles ne gênent rien, aucun écran ne les montre).
+- **E8 (D8)** : les pages Diagnostics et Progression restent en vague 2 (correction manuelle), puis se fondent dans
+  le dossier de l'élève au ménage.
+- **E9 (D9)** : attestation en image seulement en vague 2 ; le PDF demande le paquet `pdf` dans `pubspec.yaml`, que
+  les agents ne touchent pas : à faire sur ordre du directeur.
+- **E10 (D10)** : texte de l'attestation et signataire : **au directeur** ; rien n'est émis avant (réglage éteint).
+- **E11 (D11)** : attestation d'inscription : plus tard, sur demande réelle.
+- **E12 (D12)** : le deuxième regard paraît sous « Administration Rewayah » en vague 2.
+- **E13 (D13)** : l'orientation après les bases attend la validation du programme d'après les bases.
+- **E14 (D14)** : pas d'observation du tuteur en vague 2.
+- **Écart corrigé** : la capacité d'évaluation est `evaluation.organiser` (contrat), pas `eleves.evaluer` (`MOTEURS.md` §7.2).
+- **Ce que cela veut dire pour demain soir** : l'évaluation n'est pas nécessaire pour inscrire ; un élève accepté se
+  place avec son niveau déclaré. Le plus court chemin utile (EV-S0, EV-S1, EV-S2, EV-E1, EV-E2) suit la vague 1.
+
+## Placement, arbitré le 29/11 à 1 h 05 UTC après la relecture Fable de #734
+
+- **F1 bis.** La photo obligatoire pour placer un enfant (F1, demande du directeur) devient un réglage
+  `placement.photo_enfant_obligatoire`, **allumé par défaut**. Raison, dite au directeur : le 29/11, 13 enfants sur 13
+  n'ont pas de photo, dont 10 acceptés qui attendent une classe, et seul le tuteur peut la déposer ; la règle bloque
+  donc tout placement d'enfant tant que les familles n'ont pas déposé la photo. Le réglage permet au super
+  administrateur de la suspendre sans nouveau code (interrupteur ajouté à côté de la mixité des enfants : la première
+  version ne l'avait pas, corrigé après la seconde relecture). L'écran dit pourquoi (refus `photo_manquante`).
+- **M4.** Les portes d'écriture suivent le moteur (`MOTEURS.md` D3, D4) là où le contrat §3.3 l'oubliait : on ne
+  place personne dans une classe dont le genre n'est pas réglé (décision du directeur du 29/10, Q1) ; une classe
+  d'enfants mixte refuse tant que `classes.mixite_enfants` est éteint. **Correction du 29/11, 1 h 35 UTC : la phrase
+  « aucune classe de production n'est dans ce cas » était fausse** (seconde relecture Fable, lecture de la production) :
+  sur 23 classes actives, 15 ont un genre « à régler » (8 d'adultes, 7 d'enfants, toutes avec enseignant, aucun
+  membre) et 1 classe d'enfants est mixte. À l'installation, ces 16 classes refusent tout nouvel élève tant que la
+  direction n'a pas réglé leur genre (réglages de la classe, `regler_genre_classe_admin`, déjà en place) ; il reste
+  ouvertes 5 classes d'adultes mixtes et 2 classes de garçons. Dit au directeur, qui peut choisir de limiter la règle
+  aux enfants.
+- **M5.** Les anciennes portes `ajouter_eleve_groupe` et `retirer_eleve_groupe` ne sont plus appelables par
+  `service_role` (un agent IA passe par les gestes du catalogue) et prennent leurs verrous (fratrie).
+
+## Protection des messages, arbitré le 29/11 à 3 h 15 UTC après la relecture Fable de #730
+
+- **C1 ter.** La migration ANTIFUITE n'est pas installée tant que ses motifs altèrent des messages normaux. Fable a
+  trouvé, en essayant de vraies phrases, des masquages à tort : années scolaires (« 2026-2027 »), listes de pages ou de
+  versets (« versets 255 256 257 258 »), numéros de facture, phrases anglaises (« I was at school. Me and my son »),
+  points collés (« madame.me voici »), « @Prénom ». Correctif en cours (lot ANTIFUITE-CORRECTIF) ; chaque phrase devient
+  un cas de test. L'écran affichera « Coordonnées masquées » (traduit) au lieu du signe brut.
+- **C1 quater.** Le filtre s'applique dans les deux sens des fils enseignant ou collaborateur ↔ famille ou élève (la
+  famille qui donne son numéro à l'enseignant est masquée aussi), selon la lettre de C1 bis (« empêcher l'échange de
+  numéros entre enseignants […] et les familles »). Le super administrateur et les fils famille ↔ direction ne sont
+  jamais filtrés. Modifiable par le directeur.
+
+## Arbitrages du 29/11 à 3 h 35 UTC (directeur : « Il n'y a rien qui est bloqué par ma réponse. Je t'ai dit de choisir. »)
+
+- **M4 bis (remplace l'attente de réponse sur M4).** Une classe vide dont le genre n'est pas réglé (« indéterminé »,
+  non mixte) reçoit son genre du **premier élève placé** : le placement règle le genre de la classe dans la même
+  transaction (hommes ou femmes pour les adultes, garçons ou filles pour les enfants), l'écrit au journal et le dit à
+  l'écran. Ensuite la règle de genre s'applique normalement : personne d'autre genre n'y entre. Une classe non vide
+  dont le genre n'est pas réglé reste fermée (aucune ne l'est le 29/11). Raison : la décision du 29/10 (« tant que la
+  direction n'a pas choisi, on n'y ajoute personne ») est tenue, puisque placer est un geste de la direction ; et les
+  16 classes concernées ne bloquent plus personne. Le moteur montre ces classes « possibles » avec la raison « le
+  premier élève fixe le genre ». La classe d'enfants mixte reste fermée tant que la mixité des enfants est éteinte.
+- **F1 ter.** La photo obligatoire pour placer un enfant reste **allumée** (demande du directeur) ; le réglage
+  « Photo obligatoire pour placer un enfant » (Configuration > Fonctionnalités) permet de la suspendre.
+- **G3 bis (directeur : « pourquoi vous créez une surcouche ? »).** Une refonte remplace la page elle-même : le lot qui
+  livre une nouvelle page **supprime l'ancienne dans la même PR** et redirige son adresse ; plus aucun lien provisoire
+  vers une ancienne page. Un inventaire de toutes les pages en double de la console est lancé (V1-MENAGE élargi).
+- **V12. Classes vitrines (directeur, 29/11 : « ce qu'on doit faire en premier sans l'oublier, c'est les classes
+  vitrines »).** Les familles choisissent elles-mêmes leur classe selon leur créneau ; le moteur de suggestion est le
+  même, réutilisé côté famille (sans jamais montrer d'autres enfants ni de données d'autres familles). Étude lancée,
+  lot V2-VITRINE ; le placement en un clic par la direction est gardé et perfectionné.

@@ -1,483 +1,576 @@
 {
- "mis_a_jour": "2026-11-29T00:35Z",
- "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
- "taches": [
-  {
-   "id": "V0-ARCH-MOTEURS",
-   "vague": 0,
-   "lot": "ARCH",
-   "titre": "Concevoir les moteurs de suggestion et de regroupement (MOTEURS.md)",
-   "zone": "doc",
-   "modele": "fable",
-   "depend_de": [],
-   "statut": "prouvee",
-   "branche": "claude/student-management-redesign-c8uhaq-arch-moteurs",
-   "pr": null,
-   "preuve": "MOTEURS.md (994 lignes, Fable, commit 571d42b1) : 4 fonctions, 3 bandes, 31 réglages, 44 cas de référence"
-  },
-  {
-   "id": "V0-ARCH-CONTRAT",
-   "vague": 0,
-   "lot": "ARCH",
-   "titre": "Écrire le contrat serveur-écrans de la vague 1 (CONTRAT-V1.md) : fonctions, réponses, capacités par rubrique, catalogue des gestes pour l'IA, notifications, plages de migrations",
-   "zone": "doc",
-   "modele": "fable",
-   "depend_de": [],
-   "statut": "prouvee",
-   "branche": "claude/student-management-redesign-c8uhaq-arch-contrat",
-   "pr": null,
-   "preuve": "CONTRAT-V1.md (1396 lignes, Fable) : conventions, 9 rubriques de capacités, socle, 6 lots serveur, Dart, ordre de fusion"
-  },
-  {
-   "id": "V0-DIAG-EQUIPE",
-   "vague": 0,
-   "lot": "EQUIPE",
-   "titre": "Trouver pourquoi l'invitation d'un collaborateur ne marche pas, corriger, PR",
-   "zone": "serveur+ecran",
-   "modele": "sonnet",
-   "depend_de": [],
-   "statut": "pr_ouverte",
-   "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
-   "pr": 727,
-   "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation)"
-  },
-  {
-   "id": "V0-DIAG-PAIEMENT",
-   "vague": 0,
-   "lot": "PAIEMENT",
-   "titre": "Trouver pourquoi une famille ne peut pas payer plusieurs mois (dette), corriger, PR, relecture Fable",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [],
-   "statut": "pr_ouverte",
-   "branche": "claude/student-management-redesign-c8uhaq-paiement-correctif",
-   "pr": 728,
-   "preuve": "cause principale = règle « pas d'avance sans classe » (16 des 19 élèves sans classe en prod) ; défaut corrigé = dette de famille bloquant le prépaiement ; 30 contrôles verts ; migration 20261210100000 + Edge recharge-payer"
-  },
-  {
-   "id": "V0-DIAG-COMPTES",
-   "vague": 0,
-   "lot": "COMPTES",
-   "titre": "Relever en lecture seule les comptes mal créés en production (motifs, tables touchées), rapport anonyme",
-   "zone": "lecture",
-   "modele": "sonnet",
-   "depend_de": [],
-   "statut": "prouvee",
-   "branche": null,
-   "pr": null,
-   "preuve": "rapports/V0-DIAG-COMPTES.md (lecture code + prod, 28/11 23:58)"
-  },
-  {
-   "id": "V0-INVENTAIRE-PAGES",
-   "vague": 0,
-   "lot": "MENAGE",
-   "titre": "Inventaire des pages en double à supprimer (routes, fichiers, références, tests)",
-   "zone": "lecture",
-   "modele": "haiku",
-   "depend_de": [],
-   "statut": "prouvee",
-   "branche": null,
-   "pr": null,
-   "preuve": "rapports/V0-INVENTAIRE-PAGES.md (grep, 28/11 23:55)"
-  },
-  {
-   "id": "V1-SOCLE",
-   "vague": 1,
-   "lot": "SOCLE",
-   "titre": "Socle commun : migration 20261210115000_ge_socle.sql (CONTRAT §1.10, catalogue §2.2) et socle Dart (§4.2)",
-   "zone": "serveur+ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-socle",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-S-COMPTES",
-   "vague": 1,
-   "lot": "COMPTES",
-   "titre": "K1 à K5 : corrections de comptes côté serveur, journal, notification, idempotence",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT",
-    "V0-DIAG-COMPTES"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-S-PERSONNES",
-   "vague": 1,
-   "lot": "PERSONNES",
-   "titre": "Phase et signaux, listes Arrivées, Élèves, Familles à curseur, arbre d'une famille, compteurs",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-S-PLACEMENT",
-   "vague": 1,
-   "lot": "PLACEMENT",
-   "titre": "Accepter et placer, placer plusieurs, fratrie au transfert et à la fusion, mixité des enfants (réglage), photo obligatoire, départ daté",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-s-placement",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-S-MOTEURS",
-   "vague": 1,
-   "lot": "MOTEURS",
-   "titre": "Implémenter MOTEURS.md : classes conseillées, enseignants conseillés, profils semblables",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-MOTEURS",
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-S-EQUIPE",
-   "vague": 1,
-   "lot": "EQUIPE",
-   "titre": "Catalogue des capacités par rubrique, donner et retirer, gestes ouverts par capacité, routage des notifications, attribution d'un dossier",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT",
-    "V0-DIAG-EQUIPE"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-S-ANTIFUITE",
-   "vague": 1,
-   "lot": "ANTIFUITE",
-   "titre": "Masquer numéros, e-mails et liens externes dans les messages enseignant ou collaborateur vers famille ou élève ; signaler ; archives lisibles sur litige",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-REVUE-FABLE-COMPTES",
-   "vague": 1,
-   "lot": "COMPTES",
-   "titre": "Relecture Fable des corrections de comptes avant fusion",
-   "zone": "revue",
-   "modele": "fable",
-   "depend_de": [
-    "V1-S-COMPTES"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-REVUE-FABLE-PLACEMENT",
-   "vague": 1,
-   "lot": "PLACEMENT",
-   "titre": "Relecture Fable des gestes de placement avant fusion",
-   "zone": "revue",
-   "modele": "fable",
-   "depend_de": [
-    "V1-S-PLACEMENT"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-REVUE-FABLE-PAIEMENT",
-   "vague": 1,
-   "lot": "PAIEMENT",
-   "titre": "Relecture Fable du correctif de paiement avant installation",
-   "zone": "revue",
-   "modele": "fable",
-   "depend_de": [
-    "V0-DIAG-PAIEMENT"
-   ],
-   "statut": "en_cours",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-E-BARRE-INSCRIPTIONS",
-   "vague": 1,
-   "lot": "ECRANS",
-   "titre": "Barre latérale (Inscriptions, Élèves et familles, Classes, compteurs, un clic ouvre la page) et page Inscriptions avec gestes et sélection groupée",
-   "zone": "ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-E-ELEVES-FAMILLES",
-   "vague": 1,
-   "lot": "ECRANS",
-   "titre": "Pages Élèves et Familles (arbre), dossier de l'élève avec placement conseillé, corrections de comptes, signalements, e-mail nommé",
-   "zone": "ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-E-EQUIPE",
-   "vague": 1,
-   "lot": "ECRANS",
-   "titre": "Page Équipe : inviter, capacités par rubrique pour chaque collaborateur, notifications",
-   "zone": "ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V0-ARCH-CONTRAT"
-   ],
-   "statut": "en_cours",
-   "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-MENAGE",
-   "vague": 1,
-   "lot": "MENAGE",
-   "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses",
-   "zone": "ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V1-E-BARRE-INSCRIPTIONS",
-    "V1-E-ELEVES-FAMILLES",
-    "V0-INVENTAIRE-PAGES"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-PILOTE-FUSIONS",
-   "vague": 1,
-   "lot": "PILOTE",
-   "titre": "Revue, fusion dans l'ordre, installation des migrations en production, vérification",
-   "zone": "pilote",
-   "modele": "opus",
-   "depend_de": [
-    "V1-S-COMPTES",
-    "V1-S-PERSONNES",
-    "V1-S-PLACEMENT",
-    "V1-S-MOTEURS",
-    "V1-S-EQUIPE"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-PREUVES",
-   "vague": 1,
-   "lot": "PREUVES",
-   "titre": "Mesures 1280, 1366, 1440 et 390, cinq états, arabe, clair et sombre, captures E2E",
-   "zone": "ecran",
-   "modele": "haiku",
-   "depend_de": [
-    "V1-PILOTE-FUSIONS"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V1-ESSAI-DIRECTEUR",
-   "vague": 1,
-   "lot": "PREUVES",
-   "titre": "Essai du directeur en production (liste de gestes)",
-   "zone": "directeur",
-   "modele": "—",
-   "depend_de": [
-    "V1-PREUVES"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-S-EVALUATION",
-   "vague": 2,
-   "lot": "EVALUATION",
-   "titre": "Groupes d'évaluation (classe de type évaluation, évaluateurs délégués), résultats, orientation vers une classe",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V1-PILOTE-FUSIONS"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-E-EVALUATION",
-   "vague": 2,
-   "lot": "EVALUATION",
-   "titre": "Écrans de l'évaluation et des résultats, côté direction, enseignant et famille",
-   "zone": "ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V2-S-EVALUATION"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-SIGNALEMENTS-FAMILLE",
-   "vague": 2,
-   "lot": "SIGNALEMENTS",
-   "titre": "Signalements déposés par la famille et l'élève adulte, visibles sur les deux dossiers",
-   "zone": "serveur+ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V1-PILOTE-FUSIONS"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-EVENEMENTS",
-   "vague": 2,
-   "lot": "EVENEMENTS",
-   "titre": "Journal daté complet de la vie de l'élève (Fable relit)",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V1-PILOTE-FUSIONS"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-PAIEMENT-UN",
-   "vague": 2,
-   "lot": "PAIEMENT",
-   "titre": "Une seule vérité de l'argent par élève et par mois (Fable relit)",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V2-EVENEMENTS"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-CERTIFICATS",
-   "vague": 2,
-   "lot": "EVALUATION",
-   "titre": "Attestations, certificats, livret de l'élève",
-   "zone": "serveur+ecran",
-   "modele": "sonnet",
-   "depend_de": [
-    "V2-S-EVALUATION"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-FUSION-DOUBLONS",
-   "vague": 2,
-   "lot": "COMPTES",
-   "titre": "K6 : fusionner deux comptes en double (Fable relit)",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V1-PILOTE-FUSIONS"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V2-MCP",
-   "vague": 2,
-   "lot": "EQUIPE",
-   "titre": "Exposer le catalogue des gestes à un serveur MCP pour l'agent IA",
-   "zone": "serveur",
-   "modele": "sonnet",
-   "depend_de": [
-    "V1-S-EQUIPE"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  },
-  {
-   "id": "V3-EQUIPE-ENSEIGNANTS",
-   "vague": 3,
-   "lot": "EQUIPE",
-   "titre": "Même modèle pour les candidats enseignants et l'équipe",
-   "zone": "tout",
-   "modele": "sonnet",
-   "depend_de": [
-    "V1-ESSAI-DIRECTEUR"
-   ],
-   "statut": "a_faire",
-   "branche": null,
-   "pr": null,
-   "preuve": null
-  }
- ]
+  "mis_a_jour": "2026-11-29T02:45Z",
+  "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
+  "taches": [
+    {
+      "id": "V0-ARCH-MOTEURS",
+      "vague": 0,
+      "lot": "ARCH",
+      "titre": "Concevoir les moteurs de suggestion et de regroupement (MOTEURS.md)",
+      "zone": "doc",
+      "modele": "fable",
+      "depend_de": [],
+      "statut": "prouvee",
+      "branche": "claude/student-management-redesign-c8uhaq-arch-moteurs",
+      "pr": null,
+      "preuve": "MOTEURS.md (994 lignes, Fable, commit 571d42b1) : 4 fonctions, 3 bandes, 31 réglages, 44 cas de référence"
+    },
+    {
+      "id": "V0-ARCH-CONTRAT",
+      "vague": 0,
+      "lot": "ARCH",
+      "titre": "Écrire le contrat serveur-écrans de la vague 1 (CONTRAT-V1.md) : fonctions, réponses, capacités par rubrique, catalogue des gestes pour l'IA, notifications, plages de migrations",
+      "zone": "doc",
+      "modele": "fable",
+      "depend_de": [],
+      "statut": "prouvee",
+      "branche": "claude/student-management-redesign-c8uhaq-arch-contrat",
+      "pr": null,
+      "preuve": "CONTRAT-V1.md (1396 lignes, Fable) : conventions, 9 rubriques de capacités, socle, 6 lots serveur, Dart, ordre de fusion"
+    },
+    {
+      "id": "V0-DIAG-EQUIPE",
+      "vague": 0,
+      "lot": "EQUIPE",
+      "titre": "Trouver pourquoi l'invitation d'un collaborateur ne marche pas, corriger, PR",
+      "zone": "serveur+ecran",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-equipe-invitation",
+      "pr": 727,
+      "preuve": "cause prouvée en prod (invitations_associe ignorée par invitation_compte_autoriser, mon_invitation_accueil, aucun courriel) ; scénario 24 contrôles verts sur Postgres nu ; migration 20261210110000 à installer après fusion ; à recetter par le directeur (nouvelle invitation) ; slang régénéré, analyze propre, tests ciblés verts, captures R3 (commit b9a83fd) | FUSIONNÉE (#727, 29f7935413) et INSTALLÉE le 29/11 (version 20261129011854) ; vérifiée en lecture seule ; Edge courriels-envoi : run Deploy 691 en cours. Reste : essai du directeur (une nouvelle invitation)."
+    },
+    {
+      "id": "V0-DIAG-PAIEMENT",
+      "vague": 0,
+      "lot": "PAIEMENT",
+      "titre": "Trouver pourquoi une famille ne peut pas payer plusieurs mois (dette), corriger, PR, relecture Fable",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-paiement-correctif",
+      "pr": 728,
+      "preuve": "cause principale = règle « pas d'avance sans classe » (16 des 19 élèves sans classe en prod) ; défaut corrigé = dette de famille bloquant le prépaiement ; 30 contrôles verts ; migration 20261210100000 + Edge recharge-payer ; PR #728 fusionnée (b072747) après 2e relecture Fable et CI verte ; installation 20261210100000 confiée à l'agent d'installation ; INSTALLÉE en production le 29/11 (version 20261129003420) : 8 colonnes, 10 fonctions vérifiées, anon sans droit ; Edge déployée (deploy.yml run 689 succès). Reste : essai réel du directeur"
+    },
+    {
+      "id": "V0-DIAG-COMPTES",
+      "vague": 0,
+      "lot": "COMPTES",
+      "titre": "Relever en lecture seule les comptes mal créés en production (motifs, tables touchées), rapport anonyme",
+      "zone": "lecture",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "prouvee",
+      "branche": null,
+      "pr": null,
+      "preuve": "rapports/V0-DIAG-COMPTES.md (lecture code + prod, 28/11 23:58)"
+    },
+    {
+      "id": "V0-INVENTAIRE-PAGES",
+      "vague": 0,
+      "lot": "MENAGE",
+      "titre": "Inventaire des pages en double à supprimer (routes, fichiers, références, tests)",
+      "zone": "lecture",
+      "modele": "haiku",
+      "depend_de": [],
+      "statut": "prouvee",
+      "branche": null,
+      "pr": null,
+      "preuve": "rapports/V0-INVENTAIRE-PAGES.md (grep, 28/11 23:55)"
+    },
+    {
+      "id": "V1-SOCLE",
+      "vague": 1,
+      "lot": "SOCLE",
+      "titre": "Socle commun : migration 20261210115000_ge_socle.sql (CONTRAT §1.10, catalogue §2.2) et socle Dart (§4.2)",
+      "zone": "serveur+ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-socle",
+      "pr": 729,
+      "preuve": "socle SQL (7 tables, 42 capacités, 17 fonctions) : S1-S14 verts sur Postgres nu ; socle Dart sur …-dart-socle (16 tests) ; ajout en cours de 20261210115500 (CHECK des notifications) ; PR #729 fusionnée (5de1ea1) après CI verte et rejeu du pilote ; installation 115000 + 115500 confiée à l'agent d'installation | INSTALLÉ en prod le 29/11 vers 00:38 UTC (versions 20261129003731 ge_socle, 20261129003805 ge_notifications_evenements) : 7 tables RLS, 42 capacités, 19 fonctions, anon sans droit, classes.mixite_enfants=false, 2 CHECK validés (vérif. lecture seule installateur + pilote). Deploy Supabase run 690 en échec (limite de débit GitHub au setup-cli) : sans effet, #729 ne touche aucune fonction Edge."
+    },
+    {
+      "id": "V1-S-COMPTES",
+      "vague": 1,
+      "lot": "COMPTES",
+      "titre": "K1 à K5 : corrections de comptes côté serveur, journal, notification, idempotence",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT",
+        "V0-DIAG-COMPTES"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-s-comptes",
+      "pr": 731,
+      "preuve": "8 gestes ; corrections Fable faites et vérifiées par le pilote (appareils révoqués en K4b, majorité refusée en vague 1, tuteur jamais mineur) ; AF-LB complétée ; scénarios, concurrence et liste blanche verts sur socle réel ; 1 migration 20261210120000, 0 effacement | FUSIONNÉE (#731, 1baf8635f2) ; installation en cours après rejeu du script de concurrence. | INSTALLÉE le 29/11 (ge_comptes) après rejeu nu : 210 OK + concurrence OK (fait puis deja_decide) ; 8 gestes, authenticated seul ; comptes.corriger non donnée par défaut, délégable un par un (conforme à C5) ; données de personnes inchangées (empreintes MD5) ; Deploy 695 OK."
+    },
+    {
+      "id": "V1-S-PERSONNES",
+      "vague": 1,
+      "lot": "PERSONNES",
+      "titre": "Phase et signaux, listes Arrivées, Élèves, Familles à curseur, arbre d'une famille, compteurs",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-s-personnes",
+      "pr": 733,
+      "preuve": "7 lectures ; scénarios et non-régression verts contre le socle réel ; 2000 personnes : compteurs 129 ms, page élèves 100-320 ms ; migration 20261210130000 | FUSIONNÉE (#733, 6df473687d) ; installation 130000 en cours. | INSTALLÉE le 29/11 (version 20261129012257) : 7 lectures publiques (lister_arrivees, lister_eleves, lister_familles, lire_famille, compteurs_gestion_eleves, journal_gestes, dossier_eleve), 21 privées, anon sans droit ; fiche_eleve_direction gardée par eleves.voir ; ancre 'remise' de #735 intacte. Deploy Supabase 692 OK."
+    },
+    {
+      "id": "V1-S-PLACEMENT",
+      "vague": 1,
+      "lot": "PLACEMENT",
+      "titre": "Accepter et placer, placer plusieurs, fratrie au transfert et à la fusion, mixité des enfants (réglage), photo obligatoire, départ daté",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "pr_ouverte",
+      "branche": "claude/student-management-redesign-c8uhaq-s-placement",
+      "pr": 734,
+      "preuve": "4 migrations (refus, PL-0, portes, gestes) ; 125 OK ; 202 scénarios CI rejoués rc=0 ; concurrence verte ; PL-0 corrigé hors contrat (candidature_geste_ouvrir) ; 3 enfants en classe sans photo ne pourront plus être transférés | Corrections Fable confiées (réglage photo, D3/D4, revoke service_role, verrous, F1 via regroupement, mineurs). | 2e relecture Fable : installer après corrections ; faites (68f70a51bc) : geste regler_photo_enfant_obligatoire + interrupteur Configuration > Fonctionnalités, OR TRUE retiré, verrous retirer_eleve_groupe, D3/D4 au transfert et à la fusion, assertions deja_decide ; 160 OK, concurrence 4/4, 0 mot d'effacement. EN ATTENTE de la réponse du directeur sur D3 (16 classes fermées tant que leur genre n'est pas réglé). | 29/11 3h35 : arbitrage M4 bis (premier élève fixe le genre d'une classe vide non réglée) et F1 ter ; reprise demandée."
+    },
+    {
+      "id": "V1-S-MOTEURS",
+      "vague": 1,
+      "lot": "MOTEURS",
+      "titre": "Implémenter MOTEURS.md : classes conseillées, enseignants conseillés, profils semblables",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-MOTEURS",
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "pr_ouverte",
+      "branche": "claude/student-management-redesign-c8uhaq-s-moteurs",
+      "pr": 737,
+      "preuve": "44/44 cas de référence verts, droits D1-D6, parité 100 paires enseignant x classe sans écart, 35 paires élève x classe avec 1 divergence connue (porte PLACEMENT : classe d'enfants mixte vide avec mixité éteinte, transmise à la relecture Fable de #734) ; 6 migrations 150000-155000, 0 mot d'effacement ; à installer après socle, PERSONNES, PLACEMENT. Dette : classes_conseillees 410 ms CPU pour 500 classes (budget 150) — sans effet aux volumes actuels ; scénarios non rejoués par ci.yml (pilote les rejoue)."
+    },
+    {
+      "id": "V1-S-EQUIPE",
+      "vague": 1,
+      "lot": "EQUIPE",
+      "titre": "Catalogue des capacités par rubrique, donner et retirer, gestes ouverts par capacité, routage des notifications, attribution d'un dossier",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT",
+        "V0-DIAG-EQUIPE"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-s-equipe",
+      "pr": 732,
+      "preuve": "100 contrôles verts contre socle réel + 110000 ; 0 DROP ; migrations 116000, 117000, 118000 ; liste blanche AF-LB complétée (6 gestes) | FUSIONNÉE (#732, c871e96d86) et INSTALLÉE le 29/11 (20261129021056, 021131, 021202) ; postflights OK ; super administrateur garde tout (a_capacite vrai pour admin) ; 11 gestes au catalogue ; aucune donnée de personne modifiée ; Deploy 694 OK. Limites : inviter_collaborateur réservé à l'admin (inviter_associe) ; attribuer_dossier exige aussi equipe.prendre_dossier."
+    },
+    {
+      "id": "V1-S-ANTIFUITE",
+      "vague": 1,
+      "lot": "ANTIFUITE",
+      "titre": "Masquer numéros, e-mails et liens externes dans les messages enseignant ou collaborateur vers famille ou élève ; signaler ; archives lisibles sur litige",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-s-antifuite",
+      "pr": 730,
+      "preuve": "105 contrôles verts contre le socle réel (115000+115500), non-régression messagerie verte ; notifications direction vers /admin/equipe/signalements-contact ; migration 20261210160000 en dernier ; liste blanche AF-LB complétée (3 fonctions) | FUSIONNÉE (#730, 4e178fcd73) ; installation après relecture Fable (agit sur de vrais messages). | Fable : installer après corrections (faux positifs téléphone/années/versets, anglais « at … . », domaines .me/.co, pseudos ; écran ne rend pas le masque). NON INSTALLÉE. Correctif lancé (C1 ter, C1 quater : deux sens)."
+    },
+    {
+      "id": "V1-REVUE-FABLE-COMPTES",
+      "vague": 1,
+      "lot": "COMPTES",
+      "titre": "Relecture Fable des corrections de comptes avant fusion",
+      "zone": "revue",
+      "modele": "fable",
+      "depend_de": [
+        "V1-S-COMPTES"
+      ],
+      "statut": "prouvee",
+      "branche": null,
+      "pr": null,
+      "preuve": "rapports/V1-REVUE-FABLE-COMPTES.md : après corrections (2 bloquantes) ; renvoyé à l'agent"
+    },
+    {
+      "id": "V1-REVUE-FABLE-PLACEMENT",
+      "vague": 1,
+      "lot": "PLACEMENT",
+      "titre": "Relecture Fable des gestes de placement avant fusion",
+      "zone": "revue",
+      "modele": "fable",
+      "depend_de": [
+        "V1-S-PLACEMENT"
+      ],
+      "statut": "prouvee",
+      "branche": null,
+      "pr": null,
+      "preuve": "Fable 29/11 : fusionner et installer après corrections. PL-0 conforme, aucune fuite ; 125 OK, concurrence OK, 8 échecs préexistants identiques à main. 4 importants : photo bloque 13/13 enfants ; porte ne lit pas mixte (divergence moteur) ; service_role passe par l'ancienne porte ; porte directe sans verrou (fratrie contournable). Arbitrages F1 bis, M4, M5 dans DECISIONS-ARBITREES."
+    },
+    {
+      "id": "V1-REVUE-FABLE-PAIEMENT",
+      "vague": 1,
+      "lot": "PAIEMENT",
+      "titre": "Relecture Fable du correctif de paiement avant installation",
+      "zone": "revue",
+      "modele": "fable",
+      "depend_de": [
+        "V0-DIAG-PAIEMENT"
+      ],
+      "statut": "prouvee",
+      "branche": null,
+      "pr": null,
+      "preuve": "rapports/V1-REVUE-FABLE-PAIEMENT.md : installer après corrections (4 importants, 5 mineurs) ; renvoyé à l'agent ; 2e relecture : installer (rapports/V1-REVUE-FABLE-PAIEMENT-2.md)"
+    },
+    {
+      "id": "V1-PAIEMENT-SUITE",
+      "vague": 1,
+      "lot": "PAIEMENT",
+      "titre": "Suite paiement : remboursements d'une commande avec dette (trop-perçu, réouverture au prorata, contestation), écran « Régler les frais dus », trop-perçu visible par la direction",
+      "zone": "serveur+ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-DIAG-PAIEMENT"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-paiement-suite",
+      "pr": 735,
+      "preuve": "21 contrôles verts ; trop-perçu imputé d'abord, dette rouverte au prorata, contestation ciblée, écran Régler les frais dus, trop-perçu dans la fiche ; relecture Fable en cours | Relecture Fable 29/11 : installer après corrections (1 remboursement ciblé consomme le trop-perçu ; 2 contestation ne marque pas le trop-perçu repris ; 3 part dette par soustraction, 1-2 cents peuvent rouvrir une dette ; 4 litige gagné après virement sans trace). Corrections confiées à un agent ; 5 et 6 en limites. | Corrections 1-4 faites (fe046e6b21), 6 partiel, 5 en limite ; 33 OK + non-régression verte ; tests i18n corrigés. Seconde relecture Fable lancée. | 2e relecture Fable : installer. 3 mineurs à faire en suite (remboursement après contestation ignoré à hauteur du trop-perçu pris ; notification montant 0 si imputé au seul trop-perçu ; garde d'arrondi contestation sans scénario). | FUSIONNÉE (#735, 3ab171f5fa) et INSTALLÉE le 29/11 (version 20261129020358) ; CHECK sur-ensemble validé, colonne trop_percu_mineur, fac_reste_remboursable sans droit API ; aucune donnée modifiée ; Deploy Supabase 693 OK. Reste : aucun vrai remboursement ni contestation n'a traversé ; 3 mineurs Fable en suite."
+    },
+    {
+      "id": "V1-E-BARRE-INSCRIPTIONS",
+      "vague": 1,
+      "lot": "ECRANS",
+      "titre": "Barre latérale (Inscriptions, Élèves et familles, Classes, compteurs, un clic ouvre la page) et page Inscriptions avec gestes et sélection groupée",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-e-barre-inscriptions",
+      "pr": 738,
+      "preuve": "Barre par capacités (10 domaines, compteurs), page Inscriptions (7 files, dossier en page, gestes, sélection groupée), classes_conseillees aux vraies signatures ; 11 lignes à 1440x900, 9 à 1366/1280, 7 à 390 fr/ar ; 74 tests (avant dernière fusion). Porte le socle Dart. Reprise demandée : découpler des routes Élèves/Équipe, associé par capacités, défilement de la barre, 2 écarts visuels, rejouer les vérifications. Aucune migration. | CI tête 368b877822 : 23 échecs réels (parcours_ad10_test, file_dossiers_test) : tests et parcours des dossiers passent par « Personnes » retiré de la barre ; reprise demandée (parcours gardé entier sous le nouveau nom, assertions inchangées). | FUSIONNÉE (#738, cb3f96c306) après CI verte : barre par capacités, page Inscriptions, socle Dart dans main ; déploiement Vercel par main. Les gestes de placement (PLACEMENT) et classes_conseillees (MOTEURS) ne sont pas installés : « accepter et placer » et les classes conseillées ne marchent pas encore en production."
+    },
+    {
+      "id": "V1-E-ELEVES-FAMILLES",
+      "vague": 1,
+      "lot": "ECRANS",
+      "titre": "Pages Élèves et Familles (arbre), dossier de l'élève avec placement conseillé, corrections de comptes, signalements, e-mail nommé",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
+      "pr": null,
+      "preuve": "1re session : couche données seulement (ports, adaptateurs, faux, 2 tests) ; reprise en deux agents A (pages, arbre) et B (dossier)"
+    },
+    {
+      "id": "V1-E-ELEVES-FAMILLES-A",
+      "vague": 1,
+      "lot": "ECRANS",
+      "titre": "Pages Élèves, Familles, arbre de la famille, routes, captures",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-SOCLE"
+      ],
+      "statut": "pr_ouverte",
+      "branche": "claude/student-management-redesign-c8uhaq-e-eleves-familles",
+      "pr": 736,
+      "preuve": "Pages Élèves, Familles, Famille (arbre) ; 38 tests verts ; captures hors coque. Bloqué : socle Dart non fusionné (branche -dart-socle, PR en cours), conflit avec main ; garde eleves.voir à brancher. | e-mail à une famille ajouté (contacter_famille), textes corrigés (6b891a5f9c). Reste : fusion de main après #738, remesure dans la coque."
+    },
+    {
+      "id": "V1-E-ELEVES-FAMILLES-B",
+      "vague": 1,
+      "lot": "ECRANS",
+      "titre": "Dossier de l'élève fusionné dans la fiche : placement conseillé, corrections K1-K5, signalements, journal, session rafraîchie",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-SOCLE"
+      ],
+      "statut": "pr_ouverte",
+      "branche": "claude/student-management-redesign-c8uhaq-e-dossier-eleve",
+      "pr": 742,
+      "preuve": "Dossier : en-tête, placement conseillé (3 bandes), K1-K5 avec aperçu, journal, e-mail ; 31 tests ; captures ge-dossier-eleve. Reprise : apercu_correction aligné sur #731, e-mail via contacter_famille, notes internes (#743), ports de #738 après fusion."
+    },
+    {
+      "id": "V1-E-EQUIPE",
+      "vague": 1,
+      "lot": "ECRANS",
+      "titre": "Page Équipe : inviter, capacités par rubrique pour chaque collaborateur, notifications",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V0-ARCH-CONTRAT"
+      ],
+      "statut": "pr_ouverte",
+      "branche": "claude/student-management-redesign-c8uhaq-e-equipe",
+      "pr": 740,
+      "preuve": "Page Équipe + page collaborateur (42 capacités, 9 rubriques, motif), routage C8 ; 15 tests widgets, 1366 tests existants verts ; captures GE-E-EQUIPE. Reprise : formes JSON réelles depuis #732/#730, page Contacts masqués, mes_dossiers, conflits, verifier_revue. Aucune migration (dépend de V1-S-EQUIPE). | Reprise faite (1391bfd2ec) : formes JSON réelles de #732/#730, page Contacts masqués, Mes dossiers, conflits, verifier_revue 0 ; 41 tests + suites i18n/garde/router verts. Dépend de #732 et #730 (non installés). Reste : lire_collaborateur.dossiers sans nom de famille (à voir avec V1-S-EQUIPE) ; lire_fil_litige sans écran ; domaine Équipe après #738."
+    },
+    {
+      "id": "V1-MENAGE",
+      "vague": 1,
+      "lot": "MENAGE",
+      "titre": "Supprimer les pages remplacées, rediriger les anciennes adresses",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-E-BARRE-INSCRIPTIONS",
+        "V1-E-ELEVES-FAMILLES",
+        "V0-INVENTAIRE-PAGES"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V1-PILOTE-FUSIONS",
+      "vague": 1,
+      "lot": "PILOTE",
+      "titre": "Revue, fusion dans l'ordre, installation des migrations en production, vérification",
+      "zone": "pilote",
+      "modele": "opus",
+      "depend_de": [
+        "V1-S-COMPTES",
+        "V1-S-PERSONNES",
+        "V1-S-PLACEMENT",
+        "V1-S-MOTEURS",
+        "V1-S-EQUIPE"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V1-PREUVES",
+      "vague": 1,
+      "lot": "PREUVES",
+      "titre": "Mesures 1280, 1366, 1440 et 390, cinq états, arabe, clair et sombre, captures E2E",
+      "zone": "ecran",
+      "modele": "haiku",
+      "depend_de": [
+        "V1-PILOTE-FUSIONS"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V1-ESSAI-DIRECTEUR",
+      "vague": 1,
+      "lot": "PREUVES",
+      "titre": "Essai du directeur en production (liste de gestes)",
+      "zone": "directeur",
+      "modele": "—",
+      "depend_de": [
+        "V1-PREUVES"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-ARCH-EVALUATION",
+      "vague": 2,
+      "lot": "EVALUATION",
+      "titre": "Concevoir le modèle de l'évaluation (groupes d'évaluation, délégation, résultats, orientation, attestations) : EVALUATION.md",
+      "zone": "doc",
+      "modele": "fable",
+      "depend_de": [],
+      "statut": "prouvee",
+      "branche": "claude/student-management-redesign-c8uhaq-arch-evaluation",
+      "pr": null,
+      "preuve": "EVALUATION.md (893 lignes, Fable, commit edafeada98) : classes d'évaluation à part de groupes, 7 migrations 170000-176000, ~40 fonctions, 11 écrans, 11 scénarios, 14 décisions arbitrées E1-E14 (DECISIONS-ARBITREES), lots EV-S0 à EV-S5. Rien de codé."
+    },
+    {
+      "id": "V2-S-EVALUATION",
+      "vague": 2,
+      "lot": "EVALUATION",
+      "titre": "Groupes d'évaluation (classe de type évaluation, évaluateurs délégués), résultats, orientation vers une classe",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-PILOTE-FUSIONS"
+      ],
+      "statut": "pr_ouverte",
+      "branche": null,
+      "pr": 739,
+      "preuve": "EV-S0 inventaire (67 fonctions session_participants, 130 sessions, 11 à retoucher, 4 inconnus) ; EV-S1 : 2 migrations 170000/171000, 3 DROP CONSTRAINT (CHECK), argent 0 écart sur 17 tables avec témoin positif et contre-épreuve ; 50 scénarios verts sur Postgres nu. Reste ev_inscription_refus (EV-S2, après PERSONNES/PLACEMENT). Relecture Fable en cours (paie/facturation retouchées par exclusion). | Fable : installer (aucun défaut sur l'argent). Moyens : scénarios EV hors ci.yml ; index unique change planifier_evaluation (23505 au 2e périodique ouvert) ; 5 lectures sans filtre de type à corriger en EV-S2 (mes_rapports_en_attente, anomalies_qualite, indicateurs_admin, fiche_eleve_direction assiduité, lister_incidents_seances)."
+    },
+    {
+      "id": "V2-E-EVALUATION",
+      "vague": 2,
+      "lot": "EVALUATION",
+      "titre": "Écrans de l'évaluation et des résultats, côté direction, enseignant et famille",
+      "zone": "ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V2-S-EVALUATION"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-SIGNALEMENTS-FAMILLE",
+      "vague": 2,
+      "lot": "SIGNALEMENTS",
+      "titre": "Signalements déposés par la famille et l'élève adulte, visibles sur les deux dossiers",
+      "zone": "serveur+ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-PILOTE-FUSIONS"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-EVENEMENTS",
+      "vague": 2,
+      "lot": "EVENEMENTS",
+      "titre": "Journal daté complet de la vie de l'élève (Fable relit)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-PILOTE-FUSIONS"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-PAIEMENT-UN",
+      "vague": 2,
+      "lot": "PAIEMENT",
+      "titre": "Une seule vérité de l'argent par élève et par mois (Fable relit)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V2-EVENEMENTS"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-CERTIFICATS",
+      "vague": 2,
+      "lot": "EVALUATION",
+      "titre": "Attestations, certificats, livret de l'élève",
+      "zone": "serveur+ecran",
+      "modele": "sonnet",
+      "depend_de": [
+        "V2-S-EVALUATION"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-FUSION-DOUBLONS",
+      "vague": 2,
+      "lot": "COMPTES",
+      "titre": "K6 : fusionner deux comptes en double (Fable relit)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-PILOTE-FUSIONS"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-MCP",
+      "vague": 2,
+      "lot": "EQUIPE",
+      "titre": "Exposer le catalogue des gestes à un serveur MCP pour l'agent IA",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-S-EQUIPE"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V3-EQUIPE-ENSEIGNANTS",
+      "vague": 3,
+      "lot": "EQUIPE",
+      "titre": "Même modèle pour les candidats enseignants et l'équipe",
+      "zone": "tout",
+      "modele": "sonnet",
+      "depend_de": [
+        "V1-ESSAI-DIRECTEUR"
+      ],
+      "statut": "a_faire",
+      "branche": null,
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V1-S-CONTACT-FAMILLE",
+      "titre": "contacter_famille : e-mail à une famille hors demande (C9)",
+      "statut": "en_prod",
+      "pr": 741,
+      "preuve": "7 contrôles verts sur Postgres nu ; migration 20261210131000 ; capacité messages.ecrire_familles ; agent jamais. | FUSIONNÉE (#741, 2cc5ee95f1) ; installation en cours. | INSTALLÉE le 29/11 (ge_contacter_famille), authenticated seul, agent jamais ; aucune donnée modifiée. Envoi réel non prouvé."
+    },
+    {
+      "id": "V1-S-NOTES-INTERNES",
+      "titre": "Notes internes sur le dossier d'un élève (C3)",
+      "statut": "en_prod",
+      "pr": 743,
+      "preuve": "ajouter/lister/retirer, effacement du compte vide les textes (cpt_anonymiser par ancre) ; migration 20261210132000 ; eleves.noter rendue disponible ; rejeu vert + scénarios d'effacement. | FUSIONNÉE (#743, d17e0c54a2) et INSTALLÉE le 29/11 (ge_notes_internes) ; cpt_anonymiser vide les textes ; eleves.noter disponible ; données inchangées (hash). Non testé : effacement réel d'un compte, appel authentifié."
+    },
+    {
+      "id": "V1-RETOUR-DIRECTEUR-COMPTES",
+      "titre": "Retour du directeur 29/11 06:19 (heure locale) : page Comptes sur téléphone, feuille sans action, « supprimer » sans effet",
+      "statut": "en_cours",
+      "pr": null,
+      "preuve": "Cause prouvée : la feuille d'aperçu n'a aucune action pour un élève depuis #680 (21/11 : gestes destructifs exclus de l'aperçu ; un élève n'a que « supprimer »). Pas une régression de la nuit (#738 ne touche pas admin_comptes). « Supprimer » : aucun appel direction_supprimer_comptes dans les journaux du serveur 02:30-03:25 UTC (le geste n'atteint pas le serveur ; cause côté écran non trouvée : piste double vérification). Réponse : la nouvelle page Élèves (#736) et le dossier (#742) remplacent ce chemin ; la suppression d'un compte d'élève doit rester atteignable (à garder au ménage V1-MENAGE)."
+    },
+    {
+      "id": "V1-MENAGE-INVENTAIRE",
+      "titre": "Inventaire de toutes les pages en double ou en surcouche de la console (G3 bis)",
+      "statut": "en_cours",
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "V2-VITRINE",
+      "titre": "Classes vitrines : la famille choisit sa classe par créneau, moteur réutilisé (V12)",
+      "statut": "en_cours",
+      "pr": null,
+      "preuve": null
+    }
+  ]
 }
