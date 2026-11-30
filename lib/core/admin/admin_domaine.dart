@@ -214,17 +214,24 @@ Map<AdminDomaine, List<SousLien>> sousLiensDeLAssocie(
 /// capacites d'equipe (V1-EQUIPE-INVITER-EXISTANT) : seulement les rubriques
 /// que ses capacites ouvrent, jamais l'Accueil ni un domaine du super
 /// administrateur. Vide tant que ses capacites ne se lisent pas.
+/// EQUIPE-UNE-ENTREE : une mission active montre aussi Equipe, ou sont les
+/// Candidatures.
 List<AdminDomaine> domainesDuBureau(CapacitesDirection? capacites) {
-  if (capacites == null || capacites.vide) return const <AdminDomaine>[];
+  if (capacites == null || !capacites.ouvreLeBureau) {
+    return const <AdminDomaine>[];
+  }
+  final List<AdminDomaine> permis = domainesAdmin(
+    voitDirection: false,
+    capacites: capacites,
+  );
   return <AdminDomaine>[
-    for (final AdminDomaine d in domainesAdmin(
-      voitDirection: false,
-      capacites: capacites,
-    ))
-      if (d == AdminDomaine.inscriptions ||
-          d == AdminDomaine.elevesFamilles ||
-          d == AdminDomaine.classes ||
-          d == AdminDomaine.equipe)
+    for (final AdminDomaine d in domainesAdmin(voitDirection: false))
+      if ((d == AdminDomaine.inscriptions ||
+              d == AdminDomaine.elevesFamilles ||
+              d == AdminDomaine.classes ||
+              d == AdminDomaine.equipe) &&
+          (permis.contains(d) ||
+              (d == AdminDomaine.equipe && capacites.missionCandidatures)))
         d,
   ];
 }

@@ -14714,6 +14714,7 @@ class _Traductions$ge$equipe$ar extends Traductions$ge$equipe$fr {
 	@override late final _Traductions$ge$equipe$refus$ar refus = _Traductions$ge$equipe$refus$ar._(_root);
 	@override late final _Traductions$ge$equipe$capacites$ar capacites = _Traductions$ge$equipe$capacites$ar._(_root);
 	@override late final _Traductions$ge$equipe$monInvitation$ar monInvitation = _Traductions$ge$equipe$monInvitation$ar._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$ar uneEntree = _Traductions$ge$equipe$uneEntree$ar._(_root);
 }
 
 // Path: ge.antifuite
@@ -27491,6 +27492,10 @@ class _Traductions$ge$equipe$refus$ar extends Traductions$ge$equipe$refus$fr {
 	@override String get capacite_non_detenue => 'لا يمكنك منح إلا الصلاحيات التي تملكها بنفسك. ألغِ تعليم هذه، أو اطلبها من الإدارة أولًا.';
 	@override String get invitation_close => 'لم تعد هذه الدعوة معلّقة. أعد تحميل الصفحة لترى ما حدث.';
 	@override String get invitation_expiree => 'انتهت صلاحية هذه الدعوة. اطلب من الإدارة دعوتك من جديد.';
+	@override String get deja_equipe => 'هذا الشخص في الفريق بالفعل. افتح صفحته لتغيير ما يستطيع فعله.';
+	@override String get mission_reservee => 'المشرف الأعلى وحده يمنح مهمة على طلبات الترشح. اختر «بلا مهمة»، أو اطلب منه.';
+	@override String get mission_indisponible => 'هذه المهمة لم تعد موجودة أو أُرشفت. اختر مهمة أخرى.';
+	@override String get genre_inconnu => 'جنس هذا الشخص غير معروف: المهمة تُحمَل في جهته. أكمل حسابه أولًا.';
 }
 
 // Path: ge.equipe.capacites
@@ -27521,6 +27526,23 @@ class _Traductions$ge$equipe$monInvitation$ar extends Traductions$ge$equipe$monI
 	@override String get refuser => 'رفض الدعوة';
 	@override String get accepte => 'قبلتَ: منحتك الإدارة الحقوق المقرَّرة.';
 	@override String get refuse => 'رُفضت الدعوة. لم يتغيّر شيء بالنسبة إليك.';
+}
+
+// Path: ge.equipe.uneEntree
+class _Traductions$ge$equipe$uneEntree$ar extends Traductions$ge$equipe$uneEntree$fr {
+	_Traductions$ge$equipe$uneEntree$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get rechercheAide => 'اكتب حرفين على الأقل من اسمه، أو رقمه التعريفي، أو بريده الإلكتروني كاملًا. لا يظهر إلا من يطابق.';
+	@override String get aucuneCapacite => 'بلا صلاحيات';
+	@override String get aucuneCapaciteAide => 'اختره لشخص لا يساعد إلا في طلبات الترشح: ستكون له المهمة وحدها.';
+	@override late final _Traductions$ge$equipe$uneEntree$mission$ar mission = _Traductions$ge$equipe$uneEntree$mission$ar._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$section$ar section = _Traductions$ge$equipe$uneEntree$section$ar._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$feuille$ar feuille = _Traductions$ge$equipe$uneEntree$feuille$ar._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$monInvitation$ar monInvitation = _Traductions$ge$equipe$uneEntree$monInvitation$ar._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$ar nonDonnee = _Traductions$ge$equipe$uneEntree$nonDonnee$ar._(_root);
 }
 
 // Path: ge.antifuite.vues
@@ -32302,6 +32324,7 @@ class _Traductions$ge$equipe$invitation$raisons$ar extends Traductions$ge$equipe
 	@override String get deja_invite => 'توجد دعوة تنتظر رده.';
 	@override String get soi_meme => 'لا يمكنك دعوة نفسك.';
 	@override String get autre => 'لا يمكن دعوته الآن.';
+	@override String get deja_equipe => 'في الفريق بالفعل: غيّر حقوقه من صفحته.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -32442,6 +32465,89 @@ class _Traductions$ge$equipe$capacites$inconnue$ar extends Traductions$ge$equipe
 	// Translations
 	@override String get titre => 'صلاحية أخرى';
 	@override String get aide => 'لا تعرف هذه النسخة من التطبيق وصفها بعد.';
+}
+
+// Path: ge.equipe.uneEntree.mission
+class _Traductions$ge$equipe$uneEntree$mission$ar extends Traductions$ge$equipe$uneEntree$mission$fr {
+	_Traductions$ge$equipe$uneEntree$mission$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'طلبات ترشح المعلمين';
+	@override String get aide => 'اختياري. المهمة هي الحق الوحيد على طلبات ترشح المعلمين. لا تُمنح للشخص إلا إذا قبل الدعوة.';
+	@override String get aideObligatoire => 'المهمة هي الحق الوحيد على طلبات ترشح المعلمين. اخترها، ثم حدودها.';
+	@override String get aucune => 'بلا مهمة';
+	@override String get aucuneAide => 'لن يرى الشخص طلبات ترشح المعلمين.';
+	@override String get aucuneMissionCreee => 'لا توجد أي مهمة بعد. أنشئ واحدة في «مهام التوظيف»، أسفل صفحة الفريق.';
+	@override String get lectureEchec => 'تعذّرت قراءة المهام. أعد تحميل الصفحة.';
+	@override String get manquante => 'اختر مهمة.';
+	@override String get cote => 'الجهة هي جهة الشخص نفسه: لن يرى إلا طلبات ترشح المعلمين من جهته.';
+	@override String ligne({required Object noms}) => 'المهمة: ⁨${noms}⁩';
+	@override String proposee({required Object nom}) => 'المهمة المقرَّرة: ⁨${nom}⁩';
+	@override String phrase({required Object nom, required Object gestes, required Object perimetre}) => '«⁨${nom}⁩»: ⁨${gestes}⁩، على ⁨${perimetre}⁩';
+	@override String phraseCourte({required Object nom, required Object perimetre}) => '«⁨${nom}⁩»، على ⁨${perimetre}⁩';
+}
+
+// Path: ge.equipe.uneEntree.section
+class _Traductions$ge$equipe$uneEntree$section$ar extends Traductions$ge$equipe$uneEntree$section$fr {
+	_Traductions$ge$equipe$uneEntree$section$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'طلبات ترشح المعلمين';
+	@override String get phrase => 'المهام نفسها. تُمنح المهمة لشخص بدعوته، أو من صفحته إن كان في الفريق بالفعل.';
+	@override String get phraseCollaborateur => 'تفتح له مهامه طلبات ترشح المعلمين من جهته، في حدودها، ولا شيء غير ذلك.';
+	@override String get aucune => 'لا توجد مهمة.';
+	@override String get donner => 'منح مهمة';
+	@override String get changer => 'تغيير المهمة';
+	@override String menu({required Object mission}) => 'إجراءات أخرى: ⁨${mission}⁩';
+}
+
+// Path: ge.equipe.uneEntree.feuille
+class _Traductions$ge$equipe$uneEntree$feuille$ar extends Traductions$ge$equipe$uneEntree$feuille$fr {
+	_Traductions$ge$equipe$uneEntree$feuille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titreDonner => 'منح مهمة';
+	@override String get titreChanger => 'تغيير المهمة';
+	@override String get consequenceDonner => 'هذا الشخص في الفريق بالفعل: تسري المهمة فورًا. لا يتغيّر حسابه.';
+	@override String get consequenceChanger => 'تنتهي المهمة القديمة وتبدأ الجديدة فورًا، في خطوة واحدة. لا يتغيّر حسابه.';
+	@override String get donner => 'منح المهمة';
+	@override String get changer => 'حفظ التغيير';
+	@override String get donnee => 'مُنحت المهمة. تسري من إجرائه التالي.';
+	@override String get changee => 'تغيّرت المهمة. تسري من إجرائه التالي.';
+	@override String get motifTropLong => '240 حرفًا على الأكثر.';
+}
+
+// Path: ge.equipe.uneEntree.monInvitation
+class _Traductions$ge$equipe$uneEntree$monInvitation$ar extends Traductions$ge$equipe$uneEntree$monInvitation$fr {
+	_Traductions$ge$equipe$uneEntree$monInvitation$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String mission({required Object mission}) => 'إذا قبلت، ستعمل أيضًا على طلبات ترشح المعلمين: ⁨${mission}⁩.';
+	@override String get accepteMission => 'قبلتَ. تُفتح طلبات الترشح من «مكتب الإدارة»، في قائمة حسابك.';
+	@override String missionSeule({required Object mission}) => 'إذا قبلت، ستعمل على طلبات ترشح المعلمين: ⁨${mission}⁩.';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee
+class _Traductions$ge$equipe$uneEntree$nonDonnee$ar extends Traductions$ge$equipe$uneEntree$nonDonnee$fr {
+	_Traductions$ge$equipe$uneEntree$nonDonnee$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String accepte({required Object nom, required Object raison}) => 'قبلتَ: منحتك الإدارة الحقوق المقرَّرة. لم تُمنح لك المهمة «⁨${nom}⁩»: ⁨${raison}⁩. ترى الإدارة ذلك، ويمكنها أن تمنحك إياها حين يُسوّى الأمر.';
+	@override String refus({required Object raison}) => 'لم تُمنح لك المهمة: ⁨${raison}⁩. لم يتغيّر شيء بالنسبة إليك: الدعوة ما زالت في الانتظار. أخبر الإدارة، أو ارفض الدعوة.';
+	@override String ligne({required Object nom, required Object raison}) => 'المهمة «⁨${nom}⁩» لم تُمنح: ⁨${raison}⁩';
+	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$ar pourVous = _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$ar._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar pourEquipe = _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar._(_root);
+	@override String invitationBloquee({required Object raison}) => 'لا يمكن قبول الدعوة: ⁨${raison}⁩. لم يتغيّر شيء بالنسبة إليك: ما زالت في الانتظار. أخبر الإدارة، أو ارفض الدعوة.';
 }
 
 // Path: ge.antifuite.ligne.types
@@ -33630,6 +33736,36 @@ class _Traductions$ge$equipe$capacites$rubriques$autre$ar extends Traductions$ge
 
 	// Translations
 	@override String get titre => 'أخرى';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee.pourVous
+class _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$ar extends Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr {
+	_Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get compte_pas_actif => 'حسابك لم يُفتح بالكامل بعد';
+	@override String get genre_inconnu => 'جنسك غير مُدوَّن في حسابك، والمهمة تُحمَل في جهتك';
+	@override String get mission_indisponible => 'أُرشفت هذه المهمة في الأثناء';
+	@override String get invitant_indisponible => 'الشخص الذي أرسل الدعوة لم تعد له حقوق الإدارة';
+	@override String get parametre_invalide => 'حدودها لم تعد صالحة';
+	@override String get autre => 'لا يمكن منحها الآن';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee.pourEquipe
+class _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar extends Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr {
+	_Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get compte_pas_actif => 'لم يكن حسابه مفتوحًا بالكامل عند القبول. امنحه إياها من صفحته حين يُفتح';
+	@override String get genre_inconnu => 'جنسه غير مُدوَّن. أكمل حسابه، ثم امنحه إياها من صفحته';
+	@override String get mission_indisponible => 'أُرشفت المهمة في الأثناء. امنحه مهمة أخرى من صفحته عند الحاجة';
+	@override String get invitant_indisponible => 'الشخص الذي أرسل الدعوة لم تعد له حقوق الإدارة. امنحه إياها من صفحته عند الحاجة';
+	@override String get parametre_invalide => 'حدودها لم تعد صالحة. امنحه إياها من جديد من صفحته';
+	@override String get autre => 'تعذّر منحها. امنحه إياها من صفحته عند الحاجة';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -49943,6 +50079,7 @@ extension on TraductionsAr {
 			'ge.equipe.invitation.raisons.deja_invite' => 'توجد دعوة تنتظر رده.',
 			'ge.equipe.invitation.raisons.soi_meme' => 'لا يمكنك دعوة نفسك.',
 			'ge.equipe.invitation.raisons.autre' => 'لا يمكن دعوته الآن.',
+			'ge.equipe.invitation.raisons.deja_equipe' => 'في الفريق بالفعل: غيّر حقوقه من صفحته.',
 			'ge.equipe.collaborateur.titre' => 'متعاون',
 			'ge.equipe.collaborateur.retour' => 'العودة إلى الفريق',
 			'ge.equipe.collaborateur.introuvableTitre' => 'لم يعد هذا الشخص في الفريق',
@@ -50029,6 +50166,10 @@ extension on TraductionsAr {
 			'ge.equipe.refus.capacite_non_detenue' => 'لا يمكنك منح إلا الصلاحيات التي تملكها بنفسك. ألغِ تعليم هذه، أو اطلبها من الإدارة أولًا.',
 			'ge.equipe.refus.invitation_close' => 'لم تعد هذه الدعوة معلّقة. أعد تحميل الصفحة لترى ما حدث.',
 			'ge.equipe.refus.invitation_expiree' => 'انتهت صلاحية هذه الدعوة. اطلب من الإدارة دعوتك من جديد.',
+			'ge.equipe.refus.deja_equipe' => 'هذا الشخص في الفريق بالفعل. افتح صفحته لتغيير ما يستطيع فعله.',
+			'ge.equipe.refus.mission_reservee' => 'المشرف الأعلى وحده يمنح مهمة على طلبات الترشح. اختر «بلا مهمة»، أو اطلب منه.',
+			'ge.equipe.refus.mission_indisponible' => 'هذه المهمة لم تعد موجودة أو أُرشفت. اختر مهمة أخرى.',
+			'ge.equipe.refus.genre_inconnu' => 'جنس هذا الشخص غير معروف: المهمة تُحمَل في جهته. أكمل حسابه أولًا.',
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'التسجيلات',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'الاطلاع على الطلبات',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'قراءة طلبات التسجيل والتسجيلات غير المكتملة والرفض.',
@@ -50065,13 +50206,13 @@ extension on TraductionsAr {
 			'ge.equipe.capacites.rubriques.classes.placer.titre' => 'توزيع طالب على صف',
 			'ge.equipe.capacites.rubriques.classes.placer.aide' => 'توزيع طالب أو عدّة طلاب على صف، أو إخراج طالب منه دون مغادرة.',
 			'ge.equipe.capacites.rubriques.classes.transferer.titre' => 'نقل طالب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.classes.transferer.aide' => 'نقله إلى صف موازٍ.',
 			'ge.equipe.capacites.rubriques.classes.gerer.titre' => 'إدارة الصفوف',
 			'ge.equipe.capacites.rubriques.classes.gerer.aide' => 'إنشاء صف أو إغلاقه أو دمجه، وتغيير المعلّم أو الموعد.',
 			'ge.equipe.capacites.rubriques.evaluation.titre' => 'التقييم',
 			'ge.equipe.capacites.rubriques.evaluation.organiser.titre' => 'تنظيم تقييم',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.evaluation.organiser.aide' => 'إنشاء صف تقييم وتوزيع الطلاب عليه وتعيين المقيّمين.',
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.titre' => 'تقييم طالب',
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.aide' => 'كتابة نتيجة التقييم.',
@@ -50137,6 +50278,57 @@ extension on TraductionsAr {
 			'ge.equipe.monInvitation.refuser' => 'رفض الدعوة',
 			'ge.equipe.monInvitation.accepte' => 'قبلتَ: منحتك الإدارة الحقوق المقرَّرة.',
 			'ge.equipe.monInvitation.refuse' => 'رُفضت الدعوة. لم يتغيّر شيء بالنسبة إليك.',
+			'ge.equipe.uneEntree.rechercheAide' => 'اكتب حرفين على الأقل من اسمه، أو رقمه التعريفي، أو بريده الإلكتروني كاملًا. لا يظهر إلا من يطابق.',
+			'ge.equipe.uneEntree.aucuneCapacite' => 'بلا صلاحيات',
+			'ge.equipe.uneEntree.aucuneCapaciteAide' => 'اختره لشخص لا يساعد إلا في طلبات الترشح: ستكون له المهمة وحدها.',
+			'ge.equipe.uneEntree.mission.titre' => 'طلبات ترشح المعلمين',
+			'ge.equipe.uneEntree.mission.aide' => 'اختياري. المهمة هي الحق الوحيد على طلبات ترشح المعلمين. لا تُمنح للشخص إلا إذا قبل الدعوة.',
+			'ge.equipe.uneEntree.mission.aideObligatoire' => 'المهمة هي الحق الوحيد على طلبات ترشح المعلمين. اخترها، ثم حدودها.',
+			'ge.equipe.uneEntree.mission.aucune' => 'بلا مهمة',
+			'ge.equipe.uneEntree.mission.aucuneAide' => 'لن يرى الشخص طلبات ترشح المعلمين.',
+			'ge.equipe.uneEntree.mission.aucuneMissionCreee' => 'لا توجد أي مهمة بعد. أنشئ واحدة في «مهام التوظيف»، أسفل صفحة الفريق.',
+			'ge.equipe.uneEntree.mission.lectureEchec' => 'تعذّرت قراءة المهام. أعد تحميل الصفحة.',
+			'ge.equipe.uneEntree.mission.manquante' => 'اختر مهمة.',
+			'ge.equipe.uneEntree.mission.cote' => 'الجهة هي جهة الشخص نفسه: لن يرى إلا طلبات ترشح المعلمين من جهته.',
+			'ge.equipe.uneEntree.mission.ligne' => ({required Object noms}) => 'المهمة: ⁨${noms}⁩',
+			'ge.equipe.uneEntree.mission.proposee' => ({required Object nom}) => 'المهمة المقرَّرة: ⁨${nom}⁩',
+			'ge.equipe.uneEntree.mission.phrase' => ({required Object nom, required Object gestes, required Object perimetre}) => '«⁨${nom}⁩»: ⁨${gestes}⁩، على ⁨${perimetre}⁩',
+			'ge.equipe.uneEntree.mission.phraseCourte' => ({required Object nom, required Object perimetre}) => '«⁨${nom}⁩»، على ⁨${perimetre}⁩',
+			'ge.equipe.uneEntree.section.titre' => 'طلبات ترشح المعلمين',
+			'ge.equipe.uneEntree.section.phrase' => 'المهام نفسها. تُمنح المهمة لشخص بدعوته، أو من صفحته إن كان في الفريق بالفعل.',
+			'ge.equipe.uneEntree.section.phraseCollaborateur' => 'تفتح له مهامه طلبات ترشح المعلمين من جهته، في حدودها، ولا شيء غير ذلك.',
+			'ge.equipe.uneEntree.section.aucune' => 'لا توجد مهمة.',
+			'ge.equipe.uneEntree.section.donner' => 'منح مهمة',
+			'ge.equipe.uneEntree.section.changer' => 'تغيير المهمة',
+			'ge.equipe.uneEntree.section.menu' => ({required Object mission}) => 'إجراءات أخرى: ⁨${mission}⁩',
+			'ge.equipe.uneEntree.feuille.titreDonner' => 'منح مهمة',
+			'ge.equipe.uneEntree.feuille.titreChanger' => 'تغيير المهمة',
+			'ge.equipe.uneEntree.feuille.consequenceDonner' => 'هذا الشخص في الفريق بالفعل: تسري المهمة فورًا. لا يتغيّر حسابه.',
+			'ge.equipe.uneEntree.feuille.consequenceChanger' => 'تنتهي المهمة القديمة وتبدأ الجديدة فورًا، في خطوة واحدة. لا يتغيّر حسابه.',
+			'ge.equipe.uneEntree.feuille.donner' => 'منح المهمة',
+			'ge.equipe.uneEntree.feuille.changer' => 'حفظ التغيير',
+			'ge.equipe.uneEntree.feuille.donnee' => 'مُنحت المهمة. تسري من إجرائه التالي.',
+			'ge.equipe.uneEntree.feuille.changee' => 'تغيّرت المهمة. تسري من إجرائه التالي.',
+			'ge.equipe.uneEntree.feuille.motifTropLong' => '240 حرفًا على الأكثر.',
+			'ge.equipe.uneEntree.monInvitation.mission' => ({required Object mission}) => 'إذا قبلت، ستعمل أيضًا على طلبات ترشح المعلمين: ⁨${mission}⁩.',
+			'ge.equipe.uneEntree.monInvitation.accepteMission' => 'قبلتَ. تُفتح طلبات الترشح من «مكتب الإدارة»، في قائمة حسابك.',
+			'ge.equipe.uneEntree.monInvitation.missionSeule' => ({required Object mission}) => 'إذا قبلت، ستعمل على طلبات ترشح المعلمين: ⁨${mission}⁩.',
+			'ge.equipe.uneEntree.nonDonnee.accepte' => ({required Object nom, required Object raison}) => 'قبلتَ: منحتك الإدارة الحقوق المقرَّرة. لم تُمنح لك المهمة «⁨${nom}⁩»: ⁨${raison}⁩. ترى الإدارة ذلك، ويمكنها أن تمنحك إياها حين يُسوّى الأمر.',
+			'ge.equipe.uneEntree.nonDonnee.refus' => ({required Object raison}) => 'لم تُمنح لك المهمة: ⁨${raison}⁩. لم يتغيّر شيء بالنسبة إليك: الدعوة ما زالت في الانتظار. أخبر الإدارة، أو ارفض الدعوة.',
+			'ge.equipe.uneEntree.nonDonnee.ligne' => ({required Object nom, required Object raison}) => 'المهمة «⁨${nom}⁩» لم تُمنح: ⁨${raison}⁩',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.compte_pas_actif' => 'حسابك لم يُفتح بالكامل بعد',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.genre_inconnu' => 'جنسك غير مُدوَّن في حسابك، والمهمة تُحمَل في جهتك',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.mission_indisponible' => 'أُرشفت هذه المهمة في الأثناء',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible' => 'الشخص الذي أرسل الدعوة لم تعد له حقوق الإدارة',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.parametre_invalide' => 'حدودها لم تعد صالحة',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.autre' => 'لا يمكن منحها الآن',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.compte_pas_actif' => 'لم يكن حسابه مفتوحًا بالكامل عند القبول. امنحه إياها من صفحته حين يُفتح',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.genre_inconnu' => 'جنسه غير مُدوَّن. أكمل حسابه، ثم امنحه إياها من صفحته',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.mission_indisponible' => 'أُرشفت المهمة في الأثناء. امنحه مهمة أخرى من صفحته عند الحاجة',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' => 'الشخص الذي أرسل الدعوة لم تعد له حقوق الإدارة. امنحه إياها من صفحته عند الحاجة',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' => 'حدودها لم تعد صالحة. امنحه إياها من جديد من صفحته',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' => 'تعذّر منحها. امنحه إياها من صفحته عند الحاجة',
+			'ge.equipe.uneEntree.nonDonnee.invitationBloquee' => ({required Object raison}) => 'لا يمكن قبول الدعوة: ⁨${raison}⁩. لم يتغيّر شيء بالنسبة إليك: ما زالت في الانتظار. أخبر الإدارة، أو ارفض الدعوة.',
 			'ge.antifuite.masque' => 'تم إخفاء بيانات الاتصال',
 			'ge.antifuite.masqueAide' => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.',
 			'ge.antifuite.titre' => 'بيانات التواصل المحجوبة',
@@ -50528,6 +50720,8 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.manque.rien' => 'لا ينقص شيء.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'غادر في ⁨${date}⁩',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'مغادرة مقرّرة في ⁨${date}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.placement.titre' => 'الإدراج في حلقة',
 			'ge.eleves.dossier.placement.parti' => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'فتح الحلقة',
@@ -50584,8 +50778,6 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.signalements.enExamen' => 'قيد الفحص',
 			'ge.eleves.dossier.signalements.transmis' => 'أُحيل',
 			'ge.eleves.dossier.signalements.clos' => 'مغلق',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.signalements.traiter' => 'يُعالَج البلاغ من تنبيهات الإدارة.',
 			'ge.eleves.dossier.journal.titre' => 'سجل الإجراءات',
 			'ge.eleves.dossier.journal.aucun' => 'لا يوجد إجراء مسجَّل لهذا الطالب.',

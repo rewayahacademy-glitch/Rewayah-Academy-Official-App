@@ -14,6 +14,12 @@
 // signalements de contact demandent en plus leur propre capacite. Rien d'autre :
 // ni l'Accueil de la direction, ni Finance, Configuration, Securite, Operations.
 // Le super administrateur et les associes ne passent pas par ici.
+//
+// EQUIPE-UNE-ENTREE (30/11/2026) : une mission active (le seul droit sur les
+// candidatures des enseignants, `missionCandidatures` de `mes_capacites`) ouvre
+// les Candidatures, la liste et le dossier, et rien de plus : ni les creneaux
+// d'entretien, ni le travail de Praxis. Chaque lecture des candidatures garde sa
+// barriere serveur (la mission, son cote, son perimetre).
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +39,7 @@ const String parametreBureauRestreint = 'restreint';
 
 /// Les capacites d'une personne qui garde son role d'enseignant ou de comptable,
 /// ou `null` tant qu'elles ne sont pas lues (ou si elles ne se lisent pas, ou si
-/// le role n'est pas concerne). Vide : aucune capacite, donc aucune porte.
+/// le role n'est pas concerne). Sans capacite ni mission : aucune porte.
 final Provider<CapacitesDirection?> capacitesBureauProvider =
     Provider<CapacitesDirection?>((Ref ref) {
       final AppRole? role = ref.watch(
@@ -76,9 +82,19 @@ String _sansRequete(String chemin) {
   return i == -1 ? chemin : chemin.substring(0, i);
 }
 
+/// Vrai si [chemin] est la liste des candidatures ou un dossier, ce qu'ouvre une
+/// mission (jamais les creneaux d'entretien ni le travail de Praxis).
+bool _pageCandidatures(String c) =>
+    _sous(c, Routes.adminPersonnesCandidatures) &&
+    !_sous(c, Routes.adminPersonnesCreneauxEntretien) &&
+    !_sous(c, Routes.adminPersonnesTravailPraxis);
+
 /// Vrai si [capacites] ouvre la page [chemin] de `/admin/*`.
 bool pageBureauPermise(CapacitesDirection capacites, String chemin) {
   final String c = _sansRequete(chemin);
+  if (_pageCandidatures(c)) {
+    return capacites.missionCandidatures;
+  }
   if (_sous(c, RoutesGestionEleves.contactsMasques)) {
     return capacites.a(CapaciteDirection.equipeVoir) &&
         capacites.a(CapaciteDirection.messagesSignalementsContact);
@@ -116,6 +132,9 @@ String? premierePageBureau(CapacitesDirection capacites) {
   if (capacites.a(CapaciteDirection.equipeVoir)) {
     return RoutesGestionEleves.equipe;
   }
+  if (capacites.missionCandidatures) {
+    return Routes.adminPersonnesCandidatures;
+  }
   return null;
 }
 
@@ -136,6 +155,13 @@ String? redirectionBureau(
       capacites.a(CapaciteDirection.equipeVoir)) {
     return RoutesGestionEleves.equipe;
   }
+  // Sans `equipe.voir`, la rubrique Equipe d'un porteur de mission mene a ce
+  // qu'elle lui ouvre, les Candidatures, sans phrase de refus.
+  if ((_sansRequete(chemin) == Routes.adminPersonnes ||
+          _sansRequete(chemin) == RoutesGestionEleves.equipe) &&
+      capacites.missionCandidatures) {
+    return Routes.adminPersonnesCandidatures;
+  }
   final String? premiere = premierePageBureau(capacites);
   if (premiere == null) return racine;
   final bool porte = _sansRequete(chemin) == Routes.admin;
@@ -154,7 +180,7 @@ typedef EntreeEspace = ({String libelle, AppIcon icone, String chemin});
 /// seulement si une capacite ouvre au moins une page (sinon l'entree mene
 /// nulle part, elle n'est pas rendue).
 EntreeEspace? entreeBureauDeLaDirection(CapacitesDirection? capacites) {
-  if (capacites == null || capacites.vide) return null;
+  if (capacites == null || !capacites.ouvreLeBureau) return null;
   if (premierePageBureau(capacites) == null) return null;
   return (
     libelle: t.compte.espaceBureau,

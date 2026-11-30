@@ -19054,7 +19054,8 @@
           "compte_pas_actif": "son compte n'est pas ouvert. Invitez-la quand il le sera.",
           "deja_invite": "une invitation attend déjà sa réponse.",
           "soi_meme": "vous ne vous invitez pas vous-même.",
-          "autre": "elle ne peut pas être invitée maintenant."
+          "autre": "elle ne peut pas être invitée maintenant.",
+          "deja_equipe": "déjà dans l'équipe : changez ses droits depuis sa page."
         }
       },
       "collaborateur": {
@@ -19159,7 +19160,11 @@
         "compte_pas_actif": "Le compte de cette personne n'est pas ouvert. Invitez-la quand il le sera.",
         "capacite_non_detenue": "Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d'abord à la direction.",
         "invitation_close": "Cette invitation n'est plus en attente. Rechargez la page pour voir ce qui s'est passé.",
-        "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau."
+        "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.",
+        "deja_equipe": "Cette personne est déjà dans l'équipe. Ouvrez sa page pour changer ce qu'elle peut faire.",
+        "mission_reservee": "Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.",
+        "mission_indisponible": "Cette mission n'existe plus ou a été archivée. Choisissez-en une autre.",
+        "genre_inconnu": "Le genre de cette personne n'est pas connu : une mission se porte de son côté. Complétez son compte d'abord."
       },
       "capacites": {
         "rubriques": {
@@ -19378,6 +19383,73 @@
         "refuser": "Refuser l'invitation",
         "accepte": "Vous avez accepté\u00a0: la direction vous a donné les droits prévus.",
         "refuse": "Invitation refusée. Rien n'a changé pour vous."
+      },
+      "uneEntree": {
+        "rechercheAide": "Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s'affichent.",
+        "aucuneCapacite": "Aucune capacité",
+        "aucuneCapaciteAide": "À choisir pour une personne qui n'aide qu'aux candidatures : elle aura seulement la mission.",
+        "mission": {
+          "titre": "Candidatures des enseignants",
+          "aide": "Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n'est donnée à la personne que si elle accepte l'invitation.",
+          "aideObligatoire": "Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.",
+          "aucune": "Aucune mission",
+          "aucuneAide": "La personne ne verra pas les candidatures des enseignants.",
+          "aucuneMissionCreee": "Aucune mission n'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.",
+          "lectureEchec": "Les missions n'ont pas pu être lues. Rechargez la page.",
+          "manquante": "Choisissez une mission.",
+          "cote": "Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.",
+          "ligne": "Mission : {noms}",
+          "proposee": "Mission prévue : {nom}",
+          "phrase": "« {nom} » : {gestes}, sur {perimetre}",
+          "phraseCourte": "« {nom} », sur {perimetre}"
+        },
+        "section": {
+          "titre": "Candidatures des enseignants",
+          "phrase": "Les missions elles-mêmes. Une mission se donne à une personne en l'invitant, ou depuis sa page si elle est déjà dans l'équipe.",
+          "phraseCollaborateur": "Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d'autre.",
+          "aucune": "Aucune mission.",
+          "donner": "Donner une mission",
+          "changer": "Changer la mission",
+          "menu": "Autres actions : {mission}"
+        },
+        "feuille": {
+          "titreDonner": "Donner une mission",
+          "titreChanger": "Changer la mission",
+          "consequenceDonner": "Cette personne est déjà dans l'équipe : la mission vaut tout de suite. Son compte ne change pas.",
+          "consequenceChanger": "L'ancienne mission s'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.",
+          "donner": "Donner la mission",
+          "changer": "Enregistrer le changement",
+          "donnee": "Mission donnée. Elle vaut dès sa prochaine action.",
+          "changee": "Mission changée. Elle vaut dès sa prochaine action.",
+          "motifTropLong": "240 signes au plus."
+        },
+        "monInvitation": {
+          "mission": "Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : {mission}.",
+          "accepteMission": "Vous avez accepté. Les candidatures s'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.",
+          "missionSeule": "Si vous acceptez, vous travaillerez sur les candidatures des enseignants : {mission}."
+        },
+        "nonDonnee": {
+          "accepte": "Vous avez accepté : la direction vous a donné les droits prévus. La mission « {nom} » ne vous a pas été donnée : {raison}. La direction le voit et pourra vous la donner quand ce sera réglé.",
+          "refus": "La mission ne vous a pas été donnée : {raison}. Rien n'a changé pour vous : l'invitation reste en attente. Prévenez la direction, ou refusez l'invitation.",
+          "ligne": "Mission « {nom} » non donnée : {raison}",
+          "pourVous": {
+            "compte_pas_actif": "votre compte n'est pas encore entièrement ouvert",
+            "genre_inconnu": "votre genre n'est pas renseigné sur votre compte, et une mission se porte de votre côté",
+            "mission_indisponible": "cette mission a été archivée entre-temps",
+            "invitant_indisponible": "la personne qui a envoyé l'invitation n'a plus de droits de direction",
+            "parametre_invalide": "ses limites ne sont plus valables",
+            "autre": "elle ne peut pas être donnée pour le moment"
+          },
+          "pourEquipe": {
+            "compte_pas_actif": "son compte n'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera",
+            "genre_inconnu": "son genre n'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page",
+            "mission_indisponible": "la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin",
+            "invitant_indisponible": "la personne qui a envoyé l'invitation n'avait plus de droits de direction. Donnez-la depuis sa page si besoin",
+            "parametre_invalide": "ses limites n'étaient plus valables. Donnez-la de nouveau depuis sa page",
+            "autre": "elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin"
+          },
+          "invitationBloquee": "L'invitation ne peut pas être acceptée : {raison}. Rien n'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l'invitation."
+        }
       }
     },
     "antifuite": {

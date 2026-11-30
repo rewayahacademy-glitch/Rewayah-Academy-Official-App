@@ -154,6 +154,7 @@ class CapacitesDirection {
   const CapacitesDirection({
     this.superAdministrateur = false,
     this.codes = const <String>{},
+    this.missionCandidatures = false,
   });
 
   /// Aucune capacite : la valeur sure tant que rien n'est lu.
@@ -173,6 +174,7 @@ class CapacitesDirection {
           for (final Object? c in liste)
             if (c is String) c,
       }),
+      missionCandidatures: json['missionCandidatures'] == true,
     );
   }
 
@@ -182,6 +184,12 @@ class CapacitesDirection {
   /// Les codes que le serveur a rendus.
   final Set<String> codes;
 
+  /// EQUIPE-UNE-ENTREE : vrai si la personne porte une mission active, le seul
+  /// droit sur les candidatures des enseignants (CONTRAT-V1 §2.3). Ce n'est pas
+  /// une capacite du catalogue : le serveur le dit a part (`mes_capacites`), et
+  /// chaque lecture des candidatures garde sa propre barriere.
+  final bool missionCandidatures;
+
   /// Vrai si la personne a cette capacite.
   bool a(CapaciteDirection c) => superAdministrateur || codes.contains(c.code);
 
@@ -190,6 +198,10 @@ class CapacitesDirection {
 
   /// Vrai si la personne n'a aucune capacite (ni super administrateur).
   bool get vide => !superAdministrateur && codes.isEmpty;
+
+  /// Vrai si quelque chose ouvre une page de la direction : une capacite, ou une
+  /// mission sur les candidatures.
+  bool get ouvreLeBureau => !vide || missionCandidatures;
 }
 
 /// La lecture des capacites : `public.mes_capacites()`.

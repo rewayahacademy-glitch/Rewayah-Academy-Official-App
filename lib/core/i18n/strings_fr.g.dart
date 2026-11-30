@@ -29567,6 +29567,7 @@ class Traductions$ge$equipe$fr {
 	late final Traductions$ge$equipe$refus$fr refus = Traductions$ge$equipe$refus$fr.internal(_root);
 	late final Traductions$ge$equipe$capacites$fr capacites = Traductions$ge$equipe$capacites$fr.internal(_root);
 	late final Traductions$ge$equipe$monInvitation$fr monInvitation = Traductions$ge$equipe$monInvitation$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$fr uneEntree = Traductions$ge$equipe$uneEntree$fr.internal(_root);
 }
 
 // Path: ge.antifuite
@@ -53591,6 +53592,18 @@ class Traductions$ge$equipe$refus$fr {
 
 	/// fr: 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.'
 	String get invitation_expiree => 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.';
+
+	/// fr: 'Cette personne est déjà dans l'équipe. Ouvrez sa page pour changer ce qu'elle peut faire.'
+	String get deja_equipe => 'Cette personne est déjà dans l\'équipe. Ouvrez sa page pour changer ce qu\'elle peut faire.';
+
+	/// fr: 'Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.'
+	String get mission_reservee => 'Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.';
+
+	/// fr: 'Cette mission n'existe plus ou a été archivée. Choisissez-en une autre.'
+	String get mission_indisponible => 'Cette mission n\'existe plus ou a été archivée. Choisissez-en une autre.';
+
+	/// fr: 'Le genre de cette personne n'est pas connu : une mission se porte de son côté. Complétez son compte d'abord.'
+	String get genre_inconnu => 'Le genre de cette personne n\'est pas connu : une mission se porte de son côté. Complétez son compte d\'abord.';
 }
 
 // Path: ge.equipe.capacites
@@ -53641,6 +53654,30 @@ class Traductions$ge$equipe$monInvitation$fr {
 
 	/// fr: 'Invitation refusée. Rien n'a changé pour vous.'
 	String get refuse => 'Invitation refusée. Rien n\'a changé pour vous.';
+}
+
+// Path: ge.equipe.uneEntree
+class Traductions$ge$equipe$uneEntree$fr {
+	Traductions$ge$equipe$uneEntree$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s'affichent.'
+	String get rechercheAide => 'Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s\'affichent.';
+
+	/// fr: 'Aucune capacité'
+	String get aucuneCapacite => 'Aucune capacité';
+
+	/// fr: 'À choisir pour une personne qui n'aide qu'aux candidatures : elle aura seulement la mission.'
+	String get aucuneCapaciteAide => 'À choisir pour une personne qui n\'aide qu\'aux candidatures : elle aura seulement la mission.';
+
+	late final Traductions$ge$equipe$uneEntree$mission$fr mission = Traductions$ge$equipe$uneEntree$mission$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$section$fr section = Traductions$ge$equipe$uneEntree$section$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$feuille$fr feuille = Traductions$ge$equipe$uneEntree$feuille$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$monInvitation$fr monInvitation = Traductions$ge$equipe$uneEntree$monInvitation$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$nonDonnee$fr nonDonnee = Traductions$ge$equipe$uneEntree$nonDonnee$fr.internal(_root);
 }
 
 // Path: ge.antifuite.vues
@@ -62454,6 +62491,9 @@ class Traductions$ge$equipe$invitation$raisons$fr {
 
 	/// fr: 'elle ne peut pas être invitée maintenant.'
 	String get autre => 'elle ne peut pas être invitée maintenant.';
+
+	/// fr: 'déjà dans l'équipe : changez ses droits depuis sa page.'
+	String get deja_equipe => 'déjà dans l\'équipe : changez ses droits depuis sa page.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -62692,6 +62732,162 @@ class Traductions$ge$equipe$capacites$inconnue$fr {
 
 	/// fr: 'Cette version de l'application ne sait pas encore la décrire.'
 	String get aide => 'Cette version de l\'application ne sait pas encore la décrire.';
+}
+
+// Path: ge.equipe.uneEntree.mission
+class Traductions$ge$equipe$uneEntree$mission$fr {
+	Traductions$ge$equipe$uneEntree$mission$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Candidatures des enseignants'
+	String get titre => 'Candidatures des enseignants';
+
+	/// fr: 'Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n'est donnée à la personne que si elle accepte l'invitation.'
+	String get aide => 'Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n\'est donnée à la personne que si elle accepte l\'invitation.';
+
+	/// fr: 'Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.'
+	String get aideObligatoire => 'Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.';
+
+	/// fr: 'Aucune mission'
+	String get aucune => 'Aucune mission';
+
+	/// fr: 'La personne ne verra pas les candidatures des enseignants.'
+	String get aucuneAide => 'La personne ne verra pas les candidatures des enseignants.';
+
+	/// fr: 'Aucune mission n'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.'
+	String get aucuneMissionCreee => 'Aucune mission n\'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.';
+
+	/// fr: 'Les missions n'ont pas pu être lues. Rechargez la page.'
+	String get lectureEchec => 'Les missions n\'ont pas pu être lues. Rechargez la page.';
+
+	/// fr: 'Choisissez une mission.'
+	String get manquante => 'Choisissez une mission.';
+
+	/// fr: 'Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.'
+	String get cote => 'Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.';
+
+	/// fr: 'Mission : {noms}'
+	String ligne({required Object noms}) => 'Mission : ${noms}';
+
+	/// fr: 'Mission prévue : {nom}'
+	String proposee({required Object nom}) => 'Mission prévue : ${nom}';
+
+	/// fr: '« {nom} » : {gestes}, sur {perimetre}'
+	String phrase({required Object nom, required Object gestes, required Object perimetre}) => '« ${nom} » : ${gestes}, sur ${perimetre}';
+
+	/// fr: '« {nom} », sur {perimetre}'
+	String phraseCourte({required Object nom, required Object perimetre}) => '« ${nom} », sur ${perimetre}';
+}
+
+// Path: ge.equipe.uneEntree.section
+class Traductions$ge$equipe$uneEntree$section$fr {
+	Traductions$ge$equipe$uneEntree$section$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Candidatures des enseignants'
+	String get titre => 'Candidatures des enseignants';
+
+	/// fr: 'Les missions elles-mêmes. Une mission se donne à une personne en l'invitant, ou depuis sa page si elle est déjà dans l'équipe.'
+	String get phrase => 'Les missions elles-mêmes. Une mission se donne à une personne en l\'invitant, ou depuis sa page si elle est déjà dans l\'équipe.';
+
+	/// fr: 'Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d'autre.'
+	String get phraseCollaborateur => 'Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d\'autre.';
+
+	/// fr: 'Aucune mission.'
+	String get aucune => 'Aucune mission.';
+
+	/// fr: 'Donner une mission'
+	String get donner => 'Donner une mission';
+
+	/// fr: 'Changer la mission'
+	String get changer => 'Changer la mission';
+
+	/// fr: 'Autres actions : {mission}'
+	String menu({required Object mission}) => 'Autres actions : ${mission}';
+}
+
+// Path: ge.equipe.uneEntree.feuille
+class Traductions$ge$equipe$uneEntree$feuille$fr {
+	Traductions$ge$equipe$uneEntree$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Donner une mission'
+	String get titreDonner => 'Donner une mission';
+
+	/// fr: 'Changer la mission'
+	String get titreChanger => 'Changer la mission';
+
+	/// fr: 'Cette personne est déjà dans l'équipe : la mission vaut tout de suite. Son compte ne change pas.'
+	String get consequenceDonner => 'Cette personne est déjà dans l\'équipe : la mission vaut tout de suite. Son compte ne change pas.';
+
+	/// fr: 'L'ancienne mission s'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.'
+	String get consequenceChanger => 'L\'ancienne mission s\'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.';
+
+	/// fr: 'Donner la mission'
+	String get donner => 'Donner la mission';
+
+	/// fr: 'Enregistrer le changement'
+	String get changer => 'Enregistrer le changement';
+
+	/// fr: 'Mission donnée. Elle vaut dès sa prochaine action.'
+	String get donnee => 'Mission donnée. Elle vaut dès sa prochaine action.';
+
+	/// fr: 'Mission changée. Elle vaut dès sa prochaine action.'
+	String get changee => 'Mission changée. Elle vaut dès sa prochaine action.';
+
+	/// fr: '240 signes au plus.'
+	String get motifTropLong => '240 signes au plus.';
+}
+
+// Path: ge.equipe.uneEntree.monInvitation
+class Traductions$ge$equipe$uneEntree$monInvitation$fr {
+	Traductions$ge$equipe$uneEntree$monInvitation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : {mission}.'
+	String mission({required Object mission}) => 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : ${mission}.';
+
+	/// fr: 'Vous avez accepté. Les candidatures s'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.'
+	String get accepteMission => 'Vous avez accepté. Les candidatures s\'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.';
+
+	/// fr: 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : {mission}.'
+	String missionSeule({required Object mission}) => 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : ${mission}.';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee
+class Traductions$ge$equipe$uneEntree$nonDonnee$fr {
+	Traductions$ge$equipe$uneEntree$nonDonnee$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous avez accepté : la direction vous a donné les droits prévus. La mission « {nom} » ne vous a pas été donnée : {raison}. La direction le voit et pourra vous la donner quand ce sera réglé.'
+	String accepte({required Object nom, required Object raison}) => 'Vous avez accepté : la direction vous a donné les droits prévus. La mission « ${nom} » ne vous a pas été donnée : ${raison}. La direction le voit et pourra vous la donner quand ce sera réglé.';
+
+	/// fr: 'La mission ne vous a pas été donnée : {raison}. Rien n'a changé pour vous : l'invitation reste en attente. Prévenez la direction, ou refusez l'invitation.'
+	String refus({required Object raison}) => 'La mission ne vous a pas été donnée : ${raison}. Rien n\'a changé pour vous : l\'invitation reste en attente. Prévenez la direction, ou refusez l\'invitation.';
+
+	/// fr: 'Mission « {nom} » non donnée : {raison}'
+	String ligne({required Object nom, required Object raison}) => 'Mission « ${nom} » non donnée : ${raison}';
+
+	late final Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr pourVous = Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr pourEquipe = Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr.internal(_root);
+
+	/// fr: 'L'invitation ne peut pas être acceptée : {raison}. Rien n'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l'invitation.'
+	String invitationBloquee({required Object raison}) => 'L\'invitation ne peut pas être acceptée : ${raison}. Rien n\'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l\'invitation.';
 }
 
 // Path: ge.antifuite.ligne.types
@@ -64600,6 +64796,60 @@ class Traductions$ge$equipe$capacites$rubriques$autre$fr {
 
 	/// fr: 'Autres'
 	String get titre => 'Autres';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee.pourVous
+class Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr {
+	Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'votre compte n'est pas encore entièrement ouvert'
+	String get compte_pas_actif => 'votre compte n\'est pas encore entièrement ouvert';
+
+	/// fr: 'votre genre n'est pas renseigné sur votre compte, et une mission se porte de votre côté'
+	String get genre_inconnu => 'votre genre n\'est pas renseigné sur votre compte, et une mission se porte de votre côté';
+
+	/// fr: 'cette mission a été archivée entre-temps'
+	String get mission_indisponible => 'cette mission a été archivée entre-temps';
+
+	/// fr: 'la personne qui a envoyé l'invitation n'a plus de droits de direction'
+	String get invitant_indisponible => 'la personne qui a envoyé l\'invitation n\'a plus de droits de direction';
+
+	/// fr: 'ses limites ne sont plus valables'
+	String get parametre_invalide => 'ses limites ne sont plus valables';
+
+	/// fr: 'elle ne peut pas être donnée pour le moment'
+	String get autre => 'elle ne peut pas être donnée pour le moment';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee.pourEquipe
+class Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr {
+	Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'son compte n'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera'
+	String get compte_pas_actif => 'son compte n\'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera';
+
+	/// fr: 'son genre n'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page'
+	String get genre_inconnu => 'son genre n\'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page';
+
+	/// fr: 'la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin'
+	String get mission_indisponible => 'la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin';
+
+	/// fr: 'la personne qui a envoyé l'invitation n'avait plus de droits de direction. Donnez-la depuis sa page si besoin'
+	String get invitant_indisponible => 'la personne qui a envoyé l\'invitation n\'avait plus de droits de direction. Donnez-la depuis sa page si besoin';
+
+	/// fr: 'ses limites n'étaient plus valables. Donnez-la de nouveau depuis sa page'
+	String get parametre_invalide => 'ses limites n\'étaient plus valables. Donnez-la de nouveau depuis sa page';
+
+	/// fr: 'elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin'
+	String get autre => 'elle n\'a pas pu être donnée. Donnez-la depuis sa page si besoin';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -81371,6 +81621,7 @@ extension on Traductions {
 			'ge.equipe.invitation.raisons.deja_invite' => 'une invitation attend déjà sa réponse.',
 			'ge.equipe.invitation.raisons.soi_meme' => 'vous ne vous invitez pas vous-même.',
 			'ge.equipe.invitation.raisons.autre' => 'elle ne peut pas être invitée maintenant.',
+			'ge.equipe.invitation.raisons.deja_equipe' => 'déjà dans l\'équipe : changez ses droits depuis sa page.',
 			'ge.equipe.collaborateur.titre' => 'Collaborateur',
 			'ge.equipe.collaborateur.retour' => 'Retour à l\'équipe',
 			'ge.equipe.collaborateur.introuvableTitre' => 'Cette personne n\'est plus dans l\'équipe',
@@ -81457,6 +81708,10 @@ extension on Traductions {
 			'ge.equipe.refus.capacite_non_detenue' => 'Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d\'abord à la direction.',
 			'ge.equipe.refus.invitation_close' => 'Cette invitation n\'est plus en attente. Rechargez la page pour voir ce qui s\'est passé.',
 			'ge.equipe.refus.invitation_expiree' => 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.',
+			'ge.equipe.refus.deja_equipe' => 'Cette personne est déjà dans l\'équipe. Ouvrez sa page pour changer ce qu\'elle peut faire.',
+			'ge.equipe.refus.mission_reservee' => 'Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.',
+			'ge.equipe.refus.mission_indisponible' => 'Cette mission n\'existe plus ou a été archivée. Choisissez-en une autre.',
+			'ge.equipe.refus.genre_inconnu' => 'Le genre de cette personne n\'est pas connu : une mission se porte de son côté. Complétez son compte d\'abord.',
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Inscriptions',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'Voir les demandes',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Lire les demandes d\'inscription, les inscriptions interrompues et les refus.',
@@ -81493,13 +81748,13 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.classes.placer.titre' => 'Placer un élève',
 			'ge.equipe.capacites.rubriques.classes.placer.aide' => 'Placer un ou plusieurs élèves dans une classe, ou en retirer un sans départ.',
 			'ge.equipe.capacites.rubriques.classes.transferer.titre' => 'Transférer un élève',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.classes.transferer.aide' => 'Le faire passer dans une classe parallèle.',
 			'ge.equipe.capacites.rubriques.classes.gerer.titre' => 'Gérer les classes',
 			'ge.equipe.capacites.rubriques.classes.gerer.aide' => 'Créer, clore ou fusionner une classe, changer d\'enseignant ou de créneau.',
 			'ge.equipe.capacites.rubriques.evaluation.titre' => 'Évaluation',
 			'ge.equipe.capacites.rubriques.evaluation.organiser.titre' => 'Organiser une évaluation',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.evaluation.organiser.aide' => 'Créer une classe d\'évaluation, y placer des élèves, désigner les évaluateurs.',
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.titre' => 'Évaluer un élève',
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.aide' => 'Écrire le résultat d\'une évaluation.',
@@ -81565,6 +81820,57 @@ extension on Traductions {
 			'ge.equipe.monInvitation.refuser' => 'Refuser l\'invitation',
 			'ge.equipe.monInvitation.accepte' => 'Vous avez accepté : la direction vous a donné les droits prévus.',
 			'ge.equipe.monInvitation.refuse' => 'Invitation refusée. Rien n\'a changé pour vous.',
+			'ge.equipe.uneEntree.rechercheAide' => 'Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s\'affichent.',
+			'ge.equipe.uneEntree.aucuneCapacite' => 'Aucune capacité',
+			'ge.equipe.uneEntree.aucuneCapaciteAide' => 'À choisir pour une personne qui n\'aide qu\'aux candidatures : elle aura seulement la mission.',
+			'ge.equipe.uneEntree.mission.titre' => 'Candidatures des enseignants',
+			'ge.equipe.uneEntree.mission.aide' => 'Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n\'est donnée à la personne que si elle accepte l\'invitation.',
+			'ge.equipe.uneEntree.mission.aideObligatoire' => 'Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.',
+			'ge.equipe.uneEntree.mission.aucune' => 'Aucune mission',
+			'ge.equipe.uneEntree.mission.aucuneAide' => 'La personne ne verra pas les candidatures des enseignants.',
+			'ge.equipe.uneEntree.mission.aucuneMissionCreee' => 'Aucune mission n\'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.',
+			'ge.equipe.uneEntree.mission.lectureEchec' => 'Les missions n\'ont pas pu être lues. Rechargez la page.',
+			'ge.equipe.uneEntree.mission.manquante' => 'Choisissez une mission.',
+			'ge.equipe.uneEntree.mission.cote' => 'Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.',
+			'ge.equipe.uneEntree.mission.ligne' => ({required Object noms}) => 'Mission : ${noms}',
+			'ge.equipe.uneEntree.mission.proposee' => ({required Object nom}) => 'Mission prévue : ${nom}',
+			'ge.equipe.uneEntree.mission.phrase' => ({required Object nom, required Object gestes, required Object perimetre}) => '« ${nom} » : ${gestes}, sur ${perimetre}',
+			'ge.equipe.uneEntree.mission.phraseCourte' => ({required Object nom, required Object perimetre}) => '« ${nom} », sur ${perimetre}',
+			'ge.equipe.uneEntree.section.titre' => 'Candidatures des enseignants',
+			'ge.equipe.uneEntree.section.phrase' => 'Les missions elles-mêmes. Une mission se donne à une personne en l\'invitant, ou depuis sa page si elle est déjà dans l\'équipe.',
+			'ge.equipe.uneEntree.section.phraseCollaborateur' => 'Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d\'autre.',
+			'ge.equipe.uneEntree.section.aucune' => 'Aucune mission.',
+			'ge.equipe.uneEntree.section.donner' => 'Donner une mission',
+			'ge.equipe.uneEntree.section.changer' => 'Changer la mission',
+			'ge.equipe.uneEntree.section.menu' => ({required Object mission}) => 'Autres actions : ${mission}',
+			'ge.equipe.uneEntree.feuille.titreDonner' => 'Donner une mission',
+			'ge.equipe.uneEntree.feuille.titreChanger' => 'Changer la mission',
+			'ge.equipe.uneEntree.feuille.consequenceDonner' => 'Cette personne est déjà dans l\'équipe : la mission vaut tout de suite. Son compte ne change pas.',
+			'ge.equipe.uneEntree.feuille.consequenceChanger' => 'L\'ancienne mission s\'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.',
+			'ge.equipe.uneEntree.feuille.donner' => 'Donner la mission',
+			'ge.equipe.uneEntree.feuille.changer' => 'Enregistrer le changement',
+			'ge.equipe.uneEntree.feuille.donnee' => 'Mission donnée. Elle vaut dès sa prochaine action.',
+			'ge.equipe.uneEntree.feuille.changee' => 'Mission changée. Elle vaut dès sa prochaine action.',
+			'ge.equipe.uneEntree.feuille.motifTropLong' => '240 signes au plus.',
+			'ge.equipe.uneEntree.monInvitation.mission' => ({required Object mission}) => 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : ${mission}.',
+			'ge.equipe.uneEntree.monInvitation.accepteMission' => 'Vous avez accepté. Les candidatures s\'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.',
+			'ge.equipe.uneEntree.monInvitation.missionSeule' => ({required Object mission}) => 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : ${mission}.',
+			'ge.equipe.uneEntree.nonDonnee.accepte' => ({required Object nom, required Object raison}) => 'Vous avez accepté : la direction vous a donné les droits prévus. La mission « ${nom} » ne vous a pas été donnée : ${raison}. La direction le voit et pourra vous la donner quand ce sera réglé.',
+			'ge.equipe.uneEntree.nonDonnee.refus' => ({required Object raison}) => 'La mission ne vous a pas été donnée : ${raison}. Rien n\'a changé pour vous : l\'invitation reste en attente. Prévenez la direction, ou refusez l\'invitation.',
+			'ge.equipe.uneEntree.nonDonnee.ligne' => ({required Object nom, required Object raison}) => 'Mission « ${nom} » non donnée : ${raison}',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.compte_pas_actif' => 'votre compte n\'est pas encore entièrement ouvert',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.genre_inconnu' => 'votre genre n\'est pas renseigné sur votre compte, et une mission se porte de votre côté',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.mission_indisponible' => 'cette mission a été archivée entre-temps',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible' => 'la personne qui a envoyé l\'invitation n\'a plus de droits de direction',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.parametre_invalide' => 'ses limites ne sont plus valables',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.autre' => 'elle ne peut pas être donnée pour le moment',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.compte_pas_actif' => 'son compte n\'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.genre_inconnu' => 'son genre n\'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.mission_indisponible' => 'la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' => 'la personne qui a envoyé l\'invitation n\'avait plus de droits de direction. Donnez-la depuis sa page si besoin',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' => 'ses limites n\'étaient plus valables. Donnez-la de nouveau depuis sa page',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' => 'elle n\'a pas pu être donnée. Donnez-la depuis sa page si besoin',
+			'ge.equipe.uneEntree.nonDonnee.invitationBloquee' => ({required Object raison}) => 'L\'invitation ne peut pas être acceptée : ${raison}. Rien n\'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l\'invitation.',
 			'ge.antifuite.masque' => 'Coordonnées masquées',
 			'ge.antifuite.masqueAide' => 'Un numéro, une adresse ou un lien a été masqué dans ce message.',
 			'ge.antifuite.titre' => 'Contacts masqués',
@@ -81956,6 +82262,8 @@ extension on Traductions {
 			'ge.eleves.dossier.manque.rien' => 'Rien ne manque.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Parti le ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Départ prévu le ${date}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'Cet élève est parti : il n\'est plus placé dans une classe.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Ouvrir la classe',
@@ -82012,8 +82320,6 @@ extension on Traductions {
 			'ge.eleves.dossier.signalements.enExamen' => 'En examen',
 			'ge.eleves.dossier.signalements.transmis' => 'Transmis',
 			'ge.eleves.dossier.signalements.clos' => 'Clos',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.signalements.traiter' => 'Un signalement se traite depuis les alertes de la direction.',
 			'ge.eleves.dossier.journal.titre' => 'Journal des gestes',
 			'ge.eleves.dossier.journal.aucun' => 'Aucun geste enregistré pour cet élève.',

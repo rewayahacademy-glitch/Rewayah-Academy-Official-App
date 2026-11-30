@@ -443,6 +443,8 @@ String? deciderRedirection({
       // V1-EQUIPE-INVITER-EXISTANT : un enseignant ou un comptable qui porte des
       // capacites d'equipe accordees par le serveur (`mes_capacites`) ouvre les
       // pages de la direction que ces capacites couvrent, sans changer de role.
+      // EQUIPE-UNE-ENTREE : une mission active lui ouvre aussi les Candidatures
+      // (liste et dossier), et rien de plus.
       // On lit la capacite, jamais le role pour decider : le role ne sert qu'a
       // dire qui est concerne, la direction et les associes gardent leur regle.
       // Une page que les capacites ne couvrent pas renvoie a la premiere page
@@ -453,7 +455,7 @@ String? deciderRedirection({
         if (capacitesBureauEnLecture) {
           return null;
         }
-        if (capacitesBureau != null && !capacitesBureau.vide) {
+        if (capacitesBureau != null && capacitesBureau.ouvreLeBureau) {
           return redirectionBureau(
             capacitesBureau,
             cheminDemande,

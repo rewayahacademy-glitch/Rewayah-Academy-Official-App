@@ -109,6 +109,8 @@ class LigneCollaborateur {
     required this.capacites,
     required this.dossiers,
     required this.missions,
+    this.missionsNoms = const <String>[],
+    this.missionNonDonnee,
     this.depuisLe,
   });
 
@@ -139,6 +141,14 @@ class LigneCollaborateur {
   /// Nombre de missions de recrutement portees.
   final int missions;
 
+  /// Le nom des missions actives (EQUIPE-UNE-ENTREE), dans l'ordre de leur
+  /// accord ; vide pour un serveur qui ne les rend pas encore.
+  final List<String> missionsNoms;
+
+  /// La mission proposee a la personne et non donnee a son acceptation, et
+  /// pourquoi (relecture du 30/11, R4), ou `null`.
+  final MissionNonDonnee? missionNonDonnee;
+
   /// Depuis quand la personne est dans l'equipe.
   final DateTime? depuisLe;
 
@@ -160,9 +170,119 @@ class LigneCollaborateur {
       capacites: (json['capacites'] as num?)?.toInt() ?? 0,
       dossiers: (json['dossiers'] as num?)?.toInt() ?? 0,
       missions: (json['missions'] as num?)?.toInt() ?? 0,
+      missionsNoms: _textes(json['missionsNoms']),
+      missionNonDonnee: MissionNonDonnee.depuisJson(json['missionNonDonnee']),
       depuisLe: _date(json['depuisLe']),
     );
   }
+}
+
+/// EQUIPE-UNE-ENTREE, relecture du 30/11 (R4) : une mission proposee avec une
+/// invitation et non donnee quand la personne a accepte (compte pas encore
+/// ouvert, mission archivee entre-temps, genre non renseigne, personne qui a
+/// invite sans droit de direction). Le serveur dit pourquoi par un code stable.
+class MissionNonDonnee {
+  /// Cree la mission non donnee.
+  const MissionNonDonnee({required this.nom, required this.raison, this.le});
+
+  /// Le nom de la mission.
+  final String nom;
+
+  /// Le code de la raison (`compte_pas_actif`, `genre_inconnu`,
+  /// `mission_indisponible`, `invitant_indisponible`...), jamais montre tel
+  /// quel.
+  final String raison;
+
+  /// Quand la personne a accepte, ou `null`.
+  final DateTime? le;
+
+  /// Lit la mission non donnee, ou `null`.
+  static MissionNonDonnee? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? nom = json['nom'];
+    if (nom is! String || nom.isEmpty) return null;
+    return MissionNonDonnee(
+      nom: nom,
+      raison: (json['raison'] as String?) ?? '',
+      le: _date(json['le']),
+    );
+  }
+}
+
+/// EQUIPE-UNE-ENTREE : la mission proposee avec une invitation (le seul droit
+/// sur les candidatures des enseignants). Le cote n'y est jamais : le serveur
+/// l'ecrit a l'acceptation, celui de la personne.
+class MissionProposee {
+  /// Cree la mission proposee.
+  const MissionProposee({
+    required this.mission,
+    required this.nom,
+    this.gestes = const <String>[],
+    this.langues = const <String>[],
+    this.etapes = const <String>[],
+    this.archivee = false,
+  });
+
+  /// L'identifiant de la mission.
+  final String mission;
+
+  /// Le nom de la mission.
+  final String nom;
+
+  /// Les codes des gestes qu'elle permet (montres en mots, jamais en code).
+  final List<String> gestes;
+
+  /// Les langues des candidatures (vide : toutes).
+  final List<String> langues;
+
+  /// Les etapes des candidatures (vide : toutes).
+  final List<String> etapes;
+
+  /// Vrai si la mission a ete archivee depuis l'invitation.
+  final bool archivee;
+
+  /// Lit la mission proposee, ou `null` (aucune, ou illisible).
+  static MissionProposee? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? id = json['mission'];
+    final Object? nom = json['nom'];
+    if (id is! String || id.isEmpty || nom is! String) return null;
+    return MissionProposee(
+      mission: id,
+      nom: nom,
+      gestes: _textes(json['gestes']),
+      langues: _textes(json['langues']),
+      etapes: _textes(json['etapes']),
+      archivee: json['archivee'] == true,
+    );
+  }
+}
+
+/// EQUIPE-UNE-ENTREE : la mission demandee par l'ecran avec une invitation.
+/// Des listes vides valent « sans limite » ; le cote n'est jamais envoye.
+class MissionDemandee {
+  /// Cree la demande.
+  const MissionDemandee({
+    required this.mission,
+    this.langues = const <String>[],
+    this.etapes = const <String>[],
+  });
+
+  /// L'identifiant de la mission (non archivee).
+  final String mission;
+
+  /// Les langues retenues.
+  final List<String> langues;
+
+  /// Les etapes retenues.
+  final List<String> etapes;
+
+  /// Ce que le serveur recoit (`p_mission`).
+  Map<String, Object?> versJson() => <String, Object?>{
+    'mission': mission,
+    if (langues.isNotEmpty) 'langues': langues,
+    if (etapes.isNotEmpty) 'etapes': etapes,
+  };
 }
 
 /// Une invitation de collaborateur en cours : par adresse (une personne sans
@@ -179,6 +299,7 @@ class InvitationCollaborateur {
     this.role = '',
     this.etat = 'en_attente',
     this.resolueLe,
+    this.mission,
   });
 
   /// L'identifiant de l'invitation.
@@ -208,6 +329,9 @@ class InvitationCollaborateur {
   /// Quand la personne a repondu, ou `null`.
   final DateTime? resolueLe;
 
+  /// La mission proposee avec l'invitation, ou `null`.
+  final MissionProposee? mission;
+
   /// Vrai si l'invitation est rattachee a une personne deja inscrite.
   bool get compteExistant => profil != null;
 
@@ -225,6 +349,7 @@ class InvitationCollaborateur {
       courriel: (json['courriel'] as String?) ?? '',
       expireLe: _date(json['expireLe']),
       capacitesPrevues: _textes(json['capacitesPrevues']),
+      mission: MissionProposee.depuisJson(json['mission']),
     );
   }
 
@@ -249,6 +374,7 @@ class InvitationCollaborateur {
       role: (json['role'] as String?) ?? '',
       etat: (json['etat'] as String?) ?? 'en_attente',
       resolueLe: _date(json['resolueLe']),
+      mission: MissionProposee.depuisJson(json['mission']),
     );
   }
 }
@@ -292,7 +418,7 @@ class PersonneInvitable {
   final bool invitable;
 
   /// Pourquoi pas (`candidat_pas_admis`, `compte_pas_actif`, `deja_invite`,
-  /// `soi_meme`), ou `null`.
+  /// `deja_equipe`, `soi_meme`), ou `null`.
   final String? raison;
 
   /// Le nom complet.
@@ -323,6 +449,7 @@ class MonInvitationEquipe {
     required this.expireLe,
     required this.capacites,
     required this.invitePar,
+    this.mission,
   });
 
   /// L'identifiant.
@@ -337,6 +464,9 @@ class MonInvitationEquipe {
   /// « Prenom N. » de la personne qui invite, ou vide.
   final String invitePar;
 
+  /// La mission sur les candidatures que l'acceptation donnerait, ou `null`.
+  final MissionProposee? mission;
+
   /// Lit l'invitation, ou `null` (aucune en attente, ou illisible).
   static MonInvitationEquipe? depuisJson(Object? json) {
     if (json is! Map) return null;
@@ -347,6 +477,7 @@ class MonInvitationEquipe {
       expireLe: _date(json['expireLe']),
       capacites: _textes(json['capacites']),
       invitePar: (json['invitePar'] as String?) ?? '',
+      mission: MissionProposee.depuisJson(json['mission']),
     );
   }
 }

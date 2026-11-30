@@ -17,6 +17,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
+import '../../core/gestion_eleves/capacites_direction.dart'
+    show CapacitesDirection, capacitesDirectionProvider;
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
@@ -28,6 +31,7 @@ import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
+import '../admin_equipe/bloc_mission.dart';
 import '../admin_equipe/feuilles_equipe.dart' show nouvelleCleEquipe;
 import '../mfa_controleur/double_verification.dart';
 import 'libelles_equipe_direction.dart';
@@ -181,6 +185,12 @@ Widget champMotif({
 /// « Une nouvelle personne » : par son adresse e-mail, comme avant ; si
 /// l'adresse est celle d'un compte existant, le serveur bascule vers
 /// l'invitation du compte.
+///
+/// EQUIPE-UNE-ENTREE : c'est la seule porte pour donner des droits a quelqu'un.
+/// Le super administrateur peut y joindre une mission sur les candidatures des
+/// enseignants (`BlocMission`, facultatif) ; elle n'est accordee qu'a
+/// l'acceptation, ou a la creation du compte. Avec une mission, « Aucune
+/// capacite » devient possible.
 class FeuilleInviterCollaborateur extends ConsumerStatefulWidget {
   /// Cree la feuille. [personne] : la personne est deja choisie (depuis la
   /// ligne ou le dossier d'un enseignant) ; la feuille ne propose alors ni
@@ -218,6 +228,7 @@ class _EtatInviterCollaborateur
   static const String _choisir = 'choisir';
   static const String _inscrite = 'inscrite';
   static const String _nouvelle = 'nouvelle';
+  static const String _aucune = 'aucune';
 
   final TextEditingController _courriel = TextEditingController();
   final TextEditingController _nom = TextEditingController();
@@ -231,6 +242,9 @@ class _EtatInviterCollaborateur
 
   /// La personne choisie dans les resultats.
   PersonneInvitable? _choisie;
+
+  /// La mission sur les candidatures, ou `null` (aucune).
+  ChoixMission? _mission;
 
   /// Les resultats de la derniere recherche, ou `null` (rien cherche).
   List<PersonneInvitable>? _resultats;
@@ -286,7 +300,8 @@ class _EtatInviterCollaborateur
       modifie(() {
         _resultats = r;
         _erreurRecherche = null;
-        if (_choisie != null && !r.any((PersonneInvitable p) => p.id == _choisie!.id)) {
+        if (_choisie != null &&
+            !r.any((PersonneInvitable p) => p.id == _choisie!.id)) {
           _choisie = null;
         }
       });
@@ -300,6 +315,9 @@ class _EtatInviterCollaborateur
   }
 
   List<String>? _capacitesVoulues(List<RubriqueCapacites> catalogue) {
+    // Aucune capacite : seulement la mission (le serveur recoit une liste
+    // vide, jamais `null`, qui vaudrait les valeurs par defaut).
+    if (_mode == _aucune) return const <String>[];
     final Set<String> defauts = _selectionnables(catalogue);
     final Set<String> voulues = _mode == _choisir
         ? (_choisies ?? defauts)
@@ -323,11 +341,13 @@ class _EtatInviterCollaborateur
     }
     final List<String>? capacites = _capacitesVoulues(catalogue);
     final PersonneInvitable? personne = _choisie;
+    final MissionDemandee? mission = _mission?.versDemande();
     await envoyer((PortEquipeDirection port, String c) async {
       if (inscrite) {
         await port.inviterInscrit(
           personne!.id,
           capacites: capacites,
+          mission: mission,
           motif: _motif.text.trim(),
           cle: c,
         );
@@ -337,6 +357,7 @@ class _EtatInviterCollaborateur
         courriel,
         nom,
         capacites: capacites,
+        mission: mission,
         motif: _motif.text.trim(),
         cle: c,
       );
@@ -352,6 +373,7 @@ class _EtatInviterCollaborateur
     'candidat_pas_admis' => t.ge.equipe.invitation.raisons.candidat_pas_admis,
     'compte_pas_actif' => t.ge.equipe.invitation.raisons.compte_pas_actif,
     'deja_invite' => t.ge.equipe.invitation.raisons.deja_invite,
+    'deja_equipe' => t.ge.equipe.invitation.raisons.deja_equipe,
     'soi_meme' => t.ge.equipe.invitation.raisons.soi_meme,
     _ => t.ge.equipe.invitation.raisons.autre,
   };
@@ -382,11 +404,14 @@ class _EtatInviterCollaborateur
         if (p.invitable) p,
     ];
     return <Widget>[
+      // Une recherche, jamais la liste de tous les comptes : le champ est pret
+      // a ecrire des l'ouverture (EQUIPE-UNE-ENTREE).
       ZoneSaisie(
         cleChamp: const ValueKey<String>('equipe-direction-recherche'),
         controleur: _recherche,
         libelle: f.rechercher,
-        aide: f.rechercheAide,
+        aide: t.ge.equipe.uneEntree.rechercheAide,
+        autofocus: true,
         actionClavier: TextInputAction.search,
         onChanged: _chercher,
       ),
@@ -489,6 +514,15 @@ class _EtatInviterCollaborateur
         catalogue.value ?? const <RubriqueCapacites>[];
     final Set<String> choisies = _choisies ?? _selectionnables(rubriques);
     final bool inscrite = _chemin == _inscrite;
+    // La mission est le seul droit sur les candidatures, reservee au super
+    // administrateur (le serveur le redit : `mission_reservee`).
+    final CapacitesDirection? caps = ref
+        .watch(capacitesDirectionProvider)
+        .value;
+    final bool peutMission =
+        (caps?.superAdministrateur ?? false) &&
+        ref.watch(portEquipeProvider) != null;
+    final u = t.ge.equipe.uneEntree;
     return Column(
       key: const ValueKey<String>('feuille-inviter-collaborateur'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -525,12 +559,24 @@ class _EtatInviterCollaborateur
           Ecart.vLg,
         ],
         ...(inscrite ? _blocRecherche() : _blocNouvelle()),
-        Ecart.vLg,
+        if (peutMission) ...<Widget>[
+          Ecart.vXl,
+          BlocMission(
+            choix: _mission,
+            onChange: (ChoixMission? m) => modifie(() {
+              _mission = m;
+              // Sans mission, « Aucune capacite » n'invite a rien.
+              if (m == null && _mode == _aucune) _mode = _defauts;
+            }),
+          ),
+        ],
+        Ecart.vXl,
         Text(f.capacites, style: Theme.of(context).textTheme.titleSmall),
         Ecart.vSm,
         Text(inscrite ? f.capacitesAideInscrite : f.capacitesAide),
         Ecart.vMd,
         ChoiceCardGroup(
+          key: ValueKey<String>('equipe-direction-modes-${_mission != null}'),
           autoriserSaisieLibre: false,
           valeurInitiale: ReponseChoix(valeurs: <String>{_mode}),
           options: <OptionChoix>[
@@ -546,6 +592,13 @@ class _EtatInviterCollaborateur
               libelle: f.choisir,
               description: f.choisirAide,
             ),
+            if (_mission != null)
+              OptionChoix(
+                cle: const ValueKey<String>('equipe-direction-mode-aucune'),
+                valeur: _aucune,
+                libelle: u.aucuneCapacite,
+                description: u.aucuneCapaciteAide,
+              ),
           ],
           onChange: (ReponseChoix r) {
             final String? v = r.valeurs.isEmpty ? null : r.valeurs.first;

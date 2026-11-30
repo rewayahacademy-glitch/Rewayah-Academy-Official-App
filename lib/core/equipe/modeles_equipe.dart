@@ -192,42 +192,6 @@ class Attribution {
   final String? motifRetrait;
 }
 
-/// Une personne qui peut recevoir une mission.
-class PersonneMission {
-  /// Cree une personne.
-  const PersonneMission({
-    required this.id,
-    required this.nom,
-    required this.role,
-    required this.cote,
-  });
-
-  /// Lit une personne, ou `null`.
-  static PersonneMission? depuisJson(Object? brut) {
-    if (brut is! Map) return null;
-    final Object? id = brut['id'];
-    final Object? nom = brut['nom'];
-    final Object? role = brut['role'];
-    final Object? cote = brut['cote'];
-    if (id is! String || nom is! String || role is! String || cote is! String) {
-      return null;
-    }
-    return PersonneMission(id: id, nom: nom, role: role, cote: cote);
-  }
-
-  /// L'identifiant du compte.
-  final String id;
-
-  /// Le nom.
-  final String nom;
-
-  /// Le role.
-  final String role;
-
-  /// `male` ou `female` : le cote ou la personne porte sa mission.
-  final String cote;
-}
-
 /// L'etat d'une invitation d'associe.
 enum EtatInvitationAssocie {
   /// En attente de reponse.

@@ -439,7 +439,9 @@ SELECT pg_temp.vrai(NOT EXISTS (
 SELECT pg_temp.vrai(NOT pg_catalog.has_table_privilege('authenticated', 'private.invitations_equipe_compte', 'SELECT')
   AND NOT pg_catalog.has_table_privilege('anon', 'private.invitations_equipe_compte', 'SELECT'),
   'k2 : la table des invitations n''est lisible par aucun role de l''API');
-SELECT pg_temp.vrai((SELECT pg_catalog.array_agg(p.proname::text ORDER BY p.proname) FROM pg_catalog.pg_proc p
+-- EQUIPE-UNE-ENTREE (30/11/2026) : deux signatures portent le meme nom (la nouvelle porte une mission) : les noms se
+-- comptent une fois.
+SELECT pg_temp.vrai((SELECT pg_catalog.array_agg(DISTINCT p.proname::text ORDER BY p.proname::text) FROM pg_catalog.pg_proc p
       WHERE p.proname IN ('inviter_collaborateur_inscrit', 'revoquer_invitation_equipe_compte', 'repondre_invitation_equipe',
                           'inviter_collaborateur') AND p.provolatile = 'v'
         AND p.pronamespace = 'public'::pg_catalog.regnamespace)

@@ -10,6 +10,10 @@
 // en attente, ou si la lecture echoue, rien n'est rendu : la page d'accueil
 // n'attend jamais cette ligne. Une cle d'idempotence est gardee tant que rien
 // n'a change, pour rejouer un essai non confirme.
+//
+// EQUIPE-UNE-ENTREE : la personne lit aussi, avant d'accepter, la mission sur
+// les candidatures des enseignants que l'invitation propose (nom, gestes,
+// limites) ; une invitation peut ne porter que cette mission.
 library;
 
 import 'package:flutter/material.dart';
@@ -19,12 +23,14 @@ import '../../core/gestion_eleves/capacites_direction.dart'
     show capacitesDirectionProvider;
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
+import '../../core/gestion_eleves/reponse_geste.dart' show ReponseGeste;
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
+import '../admin_equipe/bloc_mission.dart' show phraseMission;
 import '../admin_equipe/feuilles_equipe.dart' show nouvelleCleEquipe;
 import 'libelles_equipe_direction.dart';
 
@@ -58,13 +64,20 @@ class _EtatBandeauInvitationEquipe
   /// reste.
   String? _retour;
 
+  /// Vrai si le retour dit un geste incomplet (la mission n'a pas ete donnee) :
+  /// le bandeau prend le ton « a surveiller », jamais celui d'un succes.
+  bool _retourIncomplet = false;
+
   /// Le refus ou l'echec du dernier essai.
   Object? _refus;
 
   /// La cle de l'essai en cours, gardee pour rejouer un essai non confirme.
   String? _cle;
 
-  Future<void> _repondre(MonInvitationEquipe i, {required bool accepter}) async {
+  Future<void> _repondre(
+    MonInvitationEquipe i, {
+    required bool accepter,
+  }) async {
     if (_enCours) return;
     final PortEquipeDirection? port = ref.read(portEquipeDirectionProvider);
     if (port == null) return;
@@ -74,17 +87,41 @@ class _EtatBandeauInvitationEquipe
     });
     try {
       final String cle = _cle ??= nouvelleCleEquipe();
-      await port.repondreInvitation(i.id, accepter: accepter, cle: cle);
+      final ReponseGeste reponse = await port.repondreInvitation(
+        i.id,
+        accepter: accepter,
+        cle: cle,
+      );
       if (!mounted) return;
       ref
         ..invalidate(monInvitationEquipeProvider)
         ..invalidate(capacitesDirectionProvider);
+      // Relecture du 30/11 (R4) : les droits sont poses, la mission ne l'est
+      // pas ; la phrase nomme la mission et dit pourquoi.
+      final Object? mission = reponse.donnees['mission'];
+      final bool missionNonDonnee =
+          accepter &&
+          i.mission != null &&
+          mission is Map &&
+          mission['accordee'] == false &&
+          mission['raison'] != 'deja_accordee';
       setState(() {
         _enCours = false;
         _cle = null;
-        _retour = accepter
-            ? t.ge.equipe.monInvitation.accepte
-            : t.ge.equipe.monInvitation.refuse;
+        _retourIncomplet = missionNonDonnee;
+        _retour = !accepter
+            ? t.ge.equipe.monInvitation.refuse
+            : missionNonDonnee
+            ? t.ge.equipe.uneEntree.nonDonnee.accepte(
+                nom: i.mission!.nom,
+                raison: raisonMissionNonDonnee(
+                  mission['raison'] as String?,
+                  pourLaPersonne: true,
+                ),
+              )
+            : i.mission != null
+            ? t.ge.equipe.uneEntree.monInvitation.accepteMission
+            : t.ge.equipe.monInvitation.accepte;
       });
     } on Object catch (e) {
       if (!mounted) return;
@@ -103,10 +140,7 @@ class _EtatBandeauInvitationEquipe
       for (final String c in codes.take(_maxTitres)) titreCapacite(c),
     ];
     final int reste = codes.length - titres.length;
-    return <String>[
-      ...titres,
-      if (reste > 0) r.etAutres(n: reste),
-    ].join(' · ');
+    return <String>[...titres, if (reste > 0) r.etAutres(n: reste)].join(' · ');
   }
 
   static const int _maxTitres = 6;
@@ -122,7 +156,7 @@ class _EtatBandeauInvitationEquipe
           key: BandeauInvitationEquipe.cleRetour,
           titre: retour,
           message: '',
-          ton: TonEtat.succes,
+          ton: _retourIncomplet ? TonEtat.avertissement : TonEtat.succes,
         ),
       );
     }
@@ -152,11 +186,31 @@ class _EtatBandeauInvitationEquipe
                   ? r.phraseSansNom
                   : r.phrase(par: invitation.invitePar),
             ),
-            Ecart.vSm,
-            Text(
-              r.capacites(liste: _capacites(invitation.capacites)),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            if (invitation.capacites.isNotEmpty) ...<Widget>[
+              Ecart.vSm,
+              Text(
+                r.capacites(liste: _capacites(invitation.capacites)),
+                key: const ValueKey<String>('invitation-equipe-capacites'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+            if (invitation.mission case final MissionProposee m) ...<Widget>[
+              Ecart.vSm,
+              Text(
+                (invitation.capacites.isEmpty
+                    ? t.ge.equipe.uneEntree.monInvitation.missionSeule
+                    : t.ge.equipe.uneEntree.monInvitation.mission)(
+                  mission: phraseMission(
+                    nom: m.nom,
+                    gestes: m.gestes,
+                    langues: m.langues,
+                    etapes: m.etapes,
+                  ),
+                ),
+                key: const ValueKey<String>('invitation-equipe-mission'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             Ecart.vSm,
             Text(r.consequence, style: Theme.of(context).textTheme.bodySmall),
             if (refus != null) ...<Widget>[

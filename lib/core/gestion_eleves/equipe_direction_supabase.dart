@@ -1,5 +1,8 @@
 // GESTION-ELEVES, V1-E-EQUIPE : l'adaptateur Supabase de l'equipe de la
-// direction (contrat §3.5). Il transmet les fonctions `catalogue_capacites`,
+// direction (contrat §3.5). EQUIPE-UNE-ENTREE : les deux invitations passent par
+// leur signature qui porte la mission (`p_mission`, nul sans mission) ; PostgREST
+// choisit la signature par le nom des parametres. Il transmet les fonctions
+// `catalogue_capacites`,
 // `lister_collaborateurs`, `lire_collaborateur`, `inviter_collaborateur`,
 // `donner_capacite`, `retirer_capacite`, `regler_capacites`,
 // `attribuer_dossier`, `lire_routage_notifications` et
@@ -106,12 +109,14 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
     String courriel,
     String nom, {
     List<String>? capacites,
+    MissionDemandee? mission,
     required String motif,
     required String cle,
   }) => _geste('inviter_collaborateur', <String, dynamic>{
     'p_courriel': courriel,
     'p_nom': nom,
     'p_capacites': capacites,
+    'p_mission': mission?.versJson(),
     'p_motif': motif,
     'p_cle': cle,
   });
@@ -133,11 +138,13 @@ class EquipeDirectionSupabase implements PortEquipeDirection {
   Future<ReponseGeste> inviterInscrit(
     String profil, {
     List<String>? capacites,
+    MissionDemandee? mission,
     required String motif,
     required String cle,
   }) => _geste('inviter_collaborateur_inscrit', <String, dynamic>{
     'p_profil': profil,
     'p_capacites': capacites,
+    'p_mission': mission?.versJson(),
     'p_motif': motif,
     'p_cle': cle,
   });

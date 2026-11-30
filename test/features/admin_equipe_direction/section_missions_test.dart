@@ -1,10 +1,10 @@
-// G3 bis (29/11/2026) : les cas de l'ancien `equipe_page_test.dart` (BE-2b) qui
-// survivent dans la section « Missions de recrutement » de l'Equipe de la
-// direction, avec le meme port factice (`FauxEquipe`) et les memes attentes :
-// contenu, position du premier nom (< 300 points a 360 x 800), vide, erreur,
-// hors ligne, missions repliees puis depliees, feuilles qui s'ouvrent, lecture
-// des reponses du serveur. Ajouts : « Retirer » et « Archiver » ouvrent leur
-// feuille a motif, « Voir le detail » ouvre le detail.
+// G3 bis (29/11/2026), puis EQUIPE-UNE-ENTREE (30/11/2026) : la section
+// « Missions de recrutement » de l'Equipe de la direction ne garde que les
+// missions elles-memes (« Nouvelle mission », « Archiver »), repliee. Plus de
+// « Accorder une mission » ni de liste de tous les comptes, plus de liste de
+// porteurs (ils sont dans la liste des collaborateurs). Etats : vide, erreur,
+// hors ligne, repliee puis depliee, feuilles qui s'ouvrent, lecture des
+// reponses du serveur.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -38,12 +38,17 @@ Future<void> _monter(
   hauteur: hauteur,
 );
 
+Future<void> _deplier(WidgetTester tester) async {
+  await tester.ensureVisible(find.text(t.admin.equipe.deplierMissions));
+  await tester.tap(find.text(t.admin.equipe.deplierMissions));
+  await laisser(tester);
+}
+
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
-  testWidgets('contenu : la personne, sa mission, son menu', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('repliee : le titre, le nombre, la phrase ; ni porteur ni '
+      '« Accorder une mission »', (WidgetTester tester) async {
     await _monter(
       tester,
       port: FauxEquipe(
@@ -51,130 +56,76 @@ void main() {
         missionsRendues: const <Mission>[missionLecture],
       ),
     );
-    expect(find.text('Karim'), findsOneWidget);
-    expect(find.textContaining('Lecture des candidatures'), findsWidgets);
-    expect(find.byKey(SectionMissionsRecrutement.cleAccorder), findsOneWidget);
+    expect(find.text(t.ge.equipe.liens.missions), findsOneWidget);
+    expect(find.text(t.ge.equipe.uneEntree.section.phrase), findsOneWidget);
+    expect(find.text('Karim'), findsNothing);
+    expect(find.text(t.admin.equipe.accorder), findsNothing);
     expect(
-      find.byKey(SectionMissionsRecrutement.cleMenuCommandes),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-    'le premier nom de la liste est a moins de 300 points (360 x 800)',
-    (WidgetTester tester) async {
-      await _monter(
-        tester,
-        port: FauxEquipe(attributionsRendues: <Attribution>[attributionKarim]),
-      );
-      final double haut = tester.getTopLeft(find.text('Karim')).dy;
-      expect(haut, lessThan(300));
-    },
-  );
-
-  testWidgets('vide : la phrase qui dit quoi faire', (
-    WidgetTester tester,
-  ) async {
-    await _monter(tester, port: FauxEquipe());
-    expect(find.text(t.admin.equipe.videTitre), findsOneWidget);
-    expect(find.text(t.admin.equipe.videPhrase), findsOneWidget);
-  });
-
-  testWidgets('erreur : un etat d\'erreur, jamais un vide', (
-    WidgetTester tester,
-  ) async {
-    await _monter(tester, port: FauxEquipe(erreur: Exception('x')));
-    expect(find.text(t.admin.equipe.videTitre), findsNothing);
-    expect(find.byType(SectionMissionsRecrutement), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('hors ligne : les gestes ne sont pas proposes', (
-    WidgetTester tester,
-  ) async {
-    await _monter(
-      tester,
-      port: FauxEquipe(attributionsRendues: <Attribution>[attributionKarim]),
-      horsLigne: true,
-    );
-    expect(find.text('Karim'), findsOneWidget);
-    // Un geste qui ne peut pas aboutir n'est pas rendu, il n'est pas grise.
-    expect(find.byKey(SectionMissionsRecrutement.cleAccorder), findsNothing);
-    expect(
-      find.byKey(SectionMissionsRecrutement.cleMenuCommandes),
+      find.byKey(const ValueKey<String>('equipe-mission-m1')),
       findsNothing,
     );
+    expect(find.byKey(SectionMissionsRecrutement.cleNouvelle), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('les missions sont repliees, puis se deplient', (
+  testWidgets('depliee : « Nouvelle mission » et les missions', (
     WidgetTester tester,
   ) async {
     await _monter(
       tester,
       port: FauxEquipe(missionsRendues: const <Mission>[missionLecture]),
     );
-    expect(
-      find.byKey(const ValueKey<String>('equipe-mission-m1')),
-      findsNothing,
-    );
-    await tester.ensureVisible(find.text(t.admin.equipe.deplierMissions));
-    await tester.tap(find.text(t.admin.equipe.deplierMissions));
-    await laisser(tester);
+    await _deplier(tester);
     expect(
       find.byKey(const ValueKey<String>('equipe-mission-m1')),
       findsOneWidget,
     );
+    expect(find.byKey(SectionMissionsRecrutement.cleNouvelle), findsOneWidget);
+    expect(find.textContaining('Lecture des candidatures'), findsWidgets);
   });
 
-  testWidgets('les feuilles s\'ouvrent : nouvelle mission, accorder', (
+  testWidgets('vide : la phrase qui dit quoi faire', (
     WidgetTester tester,
   ) async {
+    await _monter(tester, port: FauxEquipe());
+    await _deplier(tester);
+    expect(find.text(t.admin.equipe.aucuneMission), findsOneWidget);
+  });
+
+  testWidgets('erreur : un etat d\'erreur, jamais un vide', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, port: FauxEquipe(erreur: Exception('x')));
+    await _deplier(tester);
+    expect(find.text(t.admin.equipe.aucuneMission), findsNothing);
+    expect(find.byType(SectionMissionsRecrutement), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hors ligne : aucune commande', (WidgetTester tester) async {
     await _monter(
       tester,
-      port: FauxEquipe(attributionsRendues: <Attribution>[attributionKarim]),
+      port: FauxEquipe(missionsRendues: const <Mission>[missionLecture]),
+      horsLigne: true,
     );
-    await tester.tap(find.byKey(SectionMissionsRecrutement.cleMenuCommandes));
-    await laisser(tester);
-    await tester.tap(find.text(t.admin.equipe.nouvelleMission).last);
+    await _deplier(tester);
+    expect(
+      find.byKey(const ValueKey<String>('equipe-mission-m1')),
+      findsOneWidget,
+    );
+    // Un geste qui ne peut pas aboutir n'est pas rendu, il n'est pas grise.
+    expect(find.byKey(SectionMissionsRecrutement.cleNouvelle), findsNothing);
+    expect(find.byType(MenuActions), findsNothing);
+  });
+
+  testWidgets('« Nouvelle mission » ouvre sa feuille', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, port: FauxEquipe());
+    await _deplier(tester);
+    await tester.tap(find.byKey(SectionMissionsRecrutement.cleNouvelle));
     await laisser(tester);
     expect(find.text(t.admin.equipe.feuille.mission.titre), findsWidgets);
-    expect(tester.takeException(), isNull);
-    await tester.tapAt(const Offset(5, 5));
-    await laisser(tester);
-    await tester.tap(find.byKey(SectionMissionsRecrutement.cleAccorder));
-    await laisser(tester);
-    expect(find.text(t.admin.equipe.feuille.accorder.titre), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('retirer et detail : le menu de la personne ouvre sa feuille', (
-    WidgetTester tester,
-  ) async {
-    await _monter(
-      tester,
-      port: FauxEquipe(attributionsRendues: <Attribution>[attributionKarim]),
-    );
-    Future<void> menu(String action) async {
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(
-            ValueKey<String>('equipe-attribution-${attributionKarim.id}'),
-          ),
-          matching: find.byType(MenuActions),
-        ),
-      );
-      await laisser(tester);
-      await tester.tap(find.text(action).last);
-      await laisser(tester);
-    }
-
-    await menu(t.admin.equipe.menu.detail);
-    expect(find.text(t.admin.equipe.detail.titre), findsWidgets);
-    await tester.tapAt(const Offset(5, 5));
-    await laisser(tester);
-    await menu(t.admin.equipe.menu.retirer);
-    expect(find.text(t.admin.equipe.feuille.retirer.titre), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -185,9 +136,7 @@ void main() {
       tester,
       port: FauxEquipe(missionsRendues: const <Mission>[missionLecture]),
     );
-    await tester.ensureVisible(find.text(t.admin.equipe.deplierMissions));
-    await tester.tap(find.text(t.admin.equipe.deplierMissions));
-    await laisser(tester);
+    await _deplier(tester);
     await tester.ensureVisible(
       find.byKey(const ValueKey<String>('equipe-mission-m1')),
     );
