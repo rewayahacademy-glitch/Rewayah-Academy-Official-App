@@ -1077,10 +1077,10 @@
       "id": "MIX-S1",
       "titre": "Mixité des enfants limitée à 6-13 ans (porte, gestes, moteurs, textes de la direction) ; réglage laissé éteint",
       "zone": "serveur",
-      "statut": "pr_ouverte",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-mix-s1",
       "pr": 784,
-      "preuve": "Rejeu du pilote sur Postgres 16 nu : 658 migrations, mix_s1, moteurs_parite, cl_s2, cl_s3, ge_placement, 6 vitrine, of_s4a verts. Aucune classe mixte d'enfants ouverte en production (aucun élève touché). CI : captures R3 manquantes, demandées à l'agent."
+      "preuve": "Fusionnée le 30/11 (8b0832e960) après CI entièrement verte sur 062cf3ce64 (captures R3 ajoutées, conflit avec main résolu par slang). Rejeu du pilote sur Postgres 16 nu : 658 migrations, mix_s1, moteurs_parite, cl_s2, cl_s3, ge_placement, 6 vitrine, of_s4a verts. Installée le 30/11 : mix_s1_limite_13_ans_portes, mix_s1_limite_13_ans_moteurs ; les 10 fonctions ont en production la même empreinte md5 que sur la base de rejeu ; anon sans droit. Aucune classe mixte d'enfants ouverte : aucun élève touché. Réglage classes.mixite_enfants laissé à false (au directeur). Limite : une tranche inconnue n'est pas refusée (1 mineur sans tranche)."
     },
     {
       "id": "VIDEO-SOBRE",
