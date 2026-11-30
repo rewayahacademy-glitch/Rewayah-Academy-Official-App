@@ -989,7 +989,20 @@
       "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-livres-2",
       "pr": 775,
-      "preuve": "Ordre du directeur du 30/11 (« sans surcharger la base […] adaptée à des milliers de users »), gains 1 et 2 du §5 de LIVRES-MOTEUR.md. Agent lancé le 30/11 ; preuve exigée d'un texte identique à l'octet (6 236 versets, sha256) et de pages identiques au pixel. PR #775 : 4 fichiers de tests rouges sur d5f4c23fbf (une vraie régression, « Composition approchée » retirée, corrigée dans le code ; trois tests qui supposaient une page illisible, ramenés au vrai chemin d'échec du moteur, tests inchangés). Contrôle du pilote en production, en lecture seule : md5 des 6 236 versets (sourate:verset:page, texte) = 4c47c35e7d948c780a644750480bc0f1, identique au md5 des fichiers de la PR, dont le sha256 local rend 4bdc7a81… comme l'agent ; sourates, juz et pages par juz identiques (md5). Mesures locales : 1re ouverture du Mushaf 8,8 → 5,6 s, 10 → 0 requête en base, 987 → 469 Ko ; 0 pixel différent sur 12 paires. Choix du pilote (DECISION-ACCES-RESSOURCES, classe A) : le texte Tanzil devient un fichier public, licence CC BY 3.0 recopiée mot pour mot. Fusionnée le 30/11 (1343b2537a) après CI entièrement verte sur 972343b1d1. Aucune migration, rien supprimé en base."
+      "preuve": "Ordre du directeur du 30/11 (« sans surcharger la base […] adaptée à des milliers de users »), gains 1 et 2 du §5 de LIVRES-MOTEUR.md. Agent lancé le 30/11 ; preuve exigée d'un texte identique à l'octet (6 236 versets, sha256) et de pages identiques au pixel. PR #775 : 4 fichiers de tests rouges sur d5f4c23fbf (une vraie régression, « Composition approchée » retirée, corrigée dans le code ; trois tests qui supposaient une page illisible, ramenés au vrai chemin d'échec du moteur, tests inchangés). Contrôle du pilote en production, en lecture seule : md5 des 6 236 versets (sourate:verset:page, texte) = 4c47c35e7d948c780a644750480bc0f1, identique au md5 des fichiers de la PR, dont le sha256 local rend 4bdc7a81… comme l'agent ; sourates, juz et pages par juz identiques (md5). Mesures locales : 1re ouverture du Mushaf 8,8 → 5,6 s, 10 → 0 requête en base, 987 → 469 Ko ; 0 pixel différent sur 12 paires. Choix du pilote (DECISION-ACCES-RESSOURCES, classe A) : le texte Tanzil devient un fichier public, licence CC BY 3.0 recopiée mot pour mot. Fusionnée le 30/11 (1343b2537a) après CI entièrement verte sur 972343b1d1. Aucune migration, rien supprimé en base. Incident après fusion : le déploiement a échoué à l'étape « Teste et construit le site public » (test des versets des articles qui lisait encore lib/core/tc_coran/donnees/*.g.dart : 0 verset au lieu de 6 236). Production restée sur la version 1815, sans dommage. Correctif du pilote : PR #776 (source des versets = web/livres/madina15-p*.json, mêmes 6 236 versets mot pour mot, 174 tests du site OK)."
+    },
+    {
+      "id": "DETTE-CI-SITE",
+      "vague": 1,
+      "lot": "DETTE-CI-SITE",
+      "titre": "Les tests du site public ne tournent que dans le déploiement (flutter-deploy.yml), pas dans la CI des PR (ci.yml) : une PR verte peut bloquer la mise en production",
+      "zone": ".github (interdite aux agents)",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "bloque",
+      "branche": null,
+      "pr": null,
+      "preuve": "Constaté le 30/11 avec #775 (CI verte, déploiement rouge). Correction : ajouter « python3 -m unittest discover -s site-public/tests » à ci.yml, zone interdite ; le directeur ne touche plus à GitHub. En attendant, le pilote lance ces tests lui-même avant de fusionner toute PR qui touche web/livres, site-public ou le Coran."
     }
   ]
 }
