@@ -38,6 +38,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/espace_travail_adaptatif.dart';
@@ -77,6 +78,24 @@ class MemoireMessages {
 
   /// La derniere liste lue, ou `null` avant la premiere lecture reussie.
   List<ResumeFil>? liste;
+
+  /// PERF-C : le rang de la veille des messages au depart de la lecture de
+  /// [liste] (`-1` : inconnu), et l'instant de ce depart.
+  int rang = -1;
+
+  /// L'instant du depart de la lecture de [liste].
+  DateTime lueA = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// PERF-C (29/11/2026) : vrai quand [liste] vaut encore la reponse du
+  /// serveur : aucun signal des messages depuis sa lecture ([rangActuel]
+  /// inchange) et lue il y a moins de [AppDelais.memoireListeMessages]. Ouvrir
+  /// un fil pose une nouvelle page au-dessus de la liste ; elle ne relit plus
+  /// toute la messagerie (`com_lister_fils`, 1 s de base) quand rien n'a
+  /// bouge.
+  bool aJour(int rangActuel, DateTime maintenant) =>
+      liste != null &&
+      rang == rangActuel &&
+      maintenant.difference(lueA) < AppDelais.memoireListeMessages;
 }
 
 /// BULLES-MESSAGERIE (directeur, 16/11/2026) : la largeur fixe de la liste des
@@ -314,12 +333,20 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     _filAffiche = ref.read(filAfficheProvider.notifier);
     // Une liste deja lue a une autre adresse se montre tout de suite, puis se
     // relit sans squelette.
-    final List<ResumeFil>? connue = ref.read(memoireMessagesProvider).liste;
+    final MemoireMessages memoire = ref.read(memoireMessagesProvider);
+    final List<ResumeFil>? connue = memoire.liste;
     if (connue == null) {
       _chargerListe();
     } else {
       _liste = AsyncValue<List<ResumeFil>>.data(connue);
-      _chargerListe(silencieux: true);
+      // PERF-C : relue seulement si un signal est arrive depuis, ou si elle
+      // date ([MemoireMessages.aJour]).
+      if (!memoire.aJour(
+        ref.read(etatVeilleMessagesProvider).rang,
+        DateTime.now(),
+      )) {
+        _chargerListe(silencieux: true);
+      }
     }
     final String? id = widget.filId;
     if (id != null) _chargerFil(id);
@@ -364,6 +391,16 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
   /// Lit la liste. [silencieux] : relecture apres une action (lu, envoi),
   /// la liste deja montree reste en place, et un echec ne l'efface pas.
   Future<void> _chargerListe({bool silencieux = false}) async {
+    // PERF-C : les lectures deja confirmees au depart de cette relecture sont
+    // dans la reponse du serveur ; elles cessent d'etre affichees d'avance
+    // quand elle arrive.
+    final List<(String, ActionAnticipee)> confirmees =
+        <(String, ActionAnticipee)>[
+          for (final MapEntry<String, ActionAnticipee> e in _lectures.entries)
+            if (e.value.etat == EtatAnticipe.confirme) (e.key, e.value),
+        ];
+    final int rang = ref.read(etatVeilleMessagesProvider).rang;
+    final DateTime depart = DateTime.now();
     if (!silencieux) {
       setState(() => _liste = const AsyncValue<List<ResumeFil>>.loading());
     }
@@ -380,7 +417,13 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     if (!mounted) return;
     if (silencieux && lue.hasError) return;
     if (lue.value case final List<ResumeFil> fils) {
-      ref.read(memoireMessagesProvider).liste = fils;
+      ref.read(memoireMessagesProvider)
+        ..liste = fils
+        ..rang = rang
+        ..lueA = depart;
+      for (final (String id, ActionAnticipee lecture) in confirmees) {
+        if (identical(_lectures[id], lecture)) _lectures.remove(id)?.dispose();
+      }
     }
     setState(() => _liste = lue);
   }
@@ -427,11 +470,15 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       if (mounted) setState(() => _lectures.remove(id)?.dispose());
       return;
     }
-    await _chargerListe(silencieux: true);
-    // La liste relue porte la lecture du serveur : l'affichage d'avance n'a
-    // plus lieu d'etre.
-    if (mounted && identical(_lectures[id], lecture)) {
-      setState(() => _lectures.remove(id)?.dispose());
+    // PERF-C (29/11/2026, DECISION-FLUIDITE : une ligne change, la liste
+    // entiere n'est pas relue) : la lecture confirmee reste affichee d'avance
+    // (badge retire) jusqu'a la prochaine relecture de la liste, qui la porte.
+    // Avant, chaque fil ouvert relisait toute la messagerie (`com_lister_fils`,
+    // 1 s de base) en plus de la relecture que le signal de lecture du serveur
+    // provoque deja. La memoire de la liste suit, pour un retour sur la page.
+    if (!mounted) return;
+    if (_liste.value case final List<ResumeFil> fils) {
+      ref.read(memoireMessagesProvider).liste = _avecLectures(fils);
     }
   }
 

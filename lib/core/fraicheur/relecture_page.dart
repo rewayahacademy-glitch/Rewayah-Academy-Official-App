@@ -97,7 +97,13 @@ class _RelectureGeneraleState extends ConsumerState<RelectureGenerale> {
   @override
   void initState() {
     super.initState();
-    _cycle = AppLifecycleListener(onResume: _relireAuRetour);
+    // PERF-C (29/11/2026) : « retour dans l'application » veut dire que
+    // l'application redevient visible (`onShow` : autre onglet, application
+    // en arriere-plan, ecran verrouille). Sur ordinateur, `onResume` partait
+    // aussi a chaque clic revenu d'une autre fenetre, l'application restee
+    // visible a l'ecran : tout etait relu (au plus toutes les 10 s) alors que
+    // la veille temps reel tenait deja l'ecran a jour.
+    _cycle = AppLifecycleListener(onShow: _relireAuRetour);
   }
 
   @override

@@ -15,10 +15,13 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../communications/visibilite_onglet.dart';
+import '../theme/app_delais.dart';
 import 'creneaux_direction.dart';
 import 'entretien_candidat.dart';
 import 'port_entretiens_direction.dart';
@@ -67,8 +70,20 @@ Stream<void> Function() signalEntretiensSupabase(SupabaseClient client) {
   };
 }
 
+/// Le hasard du regroupement des signaux des entretiens ; fixe dans les
+/// tests (`Random(graine)`) ou remplace par `() => 0` pour une relecture
+/// sans attente.
+final Provider<double Function()> hasardEntretiensProvider =
+    Provider<double Function()>((Ref _) => math.Random().nextDouble);
+
 /// La veille : tant qu'un ecran l'ecoute, chaque signal fait relire les
 /// entretiens et les creneaux. Sans source, ne fait rien.
+///
+/// PERF-C (29/11/2026) : les signaux sont regroupes. Le premier arme une
+/// attente tiree au hasard sous [AppDelais.regroupementEntretiens] ; ceux qui
+/// arrivent pendant cette attente la rejoignent ; a son terme, une seule
+/// relecture. L'application cachee ne relit pas : le signal est note, et le
+/// retour relit une fois.
 final Provider<void> veilleEntretiensProvider = Provider.autoDispose<void>((
   Ref ref,
 ) {
@@ -76,19 +91,46 @@ final Provider<void> veilleEntretiensProvider = Provider.autoDispose<void>((
     sourceSignalEntretiensProvider,
   );
   if (source == null) return;
+  final double Function() hasard = ref.watch(hasardEntretiensProvider);
+  final PortVisibilite visibilite = ref.watch(portVisibiliteProvider);
+  Timer? attente;
+  bool aRelireAuRetour = false;
+  void relire() {
+    attente = null;
+    ref
+      ..invalidate(monEntretienProvider)
+      ..invalidate(creneauxOuvertsProvider)
+      ..invalidate(creneauxDirectionProvider)
+      ..invalidate(entretiensDuJourProvider)
+      ..invalidate(entretiensCandidatureProvider);
+  }
+
+  void programmer() =>
+      attente ??= Timer(AppDelais.regroupementEntretiens * hasard(), relire);
+
   final StreamSubscription<void> abonnement = source().listen(
     (_) {
-      ref
-        ..invalidate(monEntretienProvider)
-        ..invalidate(creneauxOuvertsProvider)
-        ..invalidate(creneauxDirectionProvider)
-        ..invalidate(entretiensDuJourProvider)
-        ..invalidate(entretiensCandidatureProvider);
+      if (visibilite.visible) {
+        programmer();
+      } else {
+        aRelireAuRetour = true;
+      }
     },
     // Le canal tombe : les lectures restent, la relecture reprend au retour.
     onError: (Object _) {},
   );
-  ref.onDispose(abonnement.cancel);
+  final StreamSubscription<bool> vue = visibilite.changements().listen((
+    bool v,
+  ) {
+    if (!v || !aRelireAuRetour) return;
+    aRelireAuRetour = false;
+    programmer();
+  });
+  ref.onDispose(() {
+    attente?.cancel();
+    unawaited(vue.cancel());
+    unawaited(abonnement.cancel());
+  });
 });
 
 /// Un entretien de la journee, vu par la personne qui le mene.

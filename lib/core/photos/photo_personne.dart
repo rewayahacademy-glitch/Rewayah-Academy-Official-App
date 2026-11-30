@@ -13,8 +13,6 @@
 // au-dela de sa validite. Apres un envoi, `photoPersonneProvider(id)` est
 // invalide : toutes les vues de cette personne se relisent ensemble.
 
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `FutureProviderFamily` n'est pas exporte par l'entree principale
@@ -22,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../appairage/service_avatar.dart';
+import '../communications/visibilite_onglet.dart';
 import '../dossier/depot_resilient.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
@@ -138,8 +137,11 @@ final FutureProviderFamily<String?, String> photoPersonneProvider =
       // PHOTOS-2b : la relecture n'est armee que pour une URL qui expire ;
       // sans photo, rien ne se perime (et aucune minuterie ne reste en
       // attente). Une photo posee ensuite invalide ce fournisseur.
-      final Timer relecture = Timer(dureeVieUrl, ref.invalidateSelf);
-      ref.onDispose(relecture.cancel);
+      // PERF-C (29/11/2026) : seulement si l'application est vue ; cachee,
+      // la nouvelle URL est demandee a son retour (en production, le 29/11,
+      // un onglet du bureau laisse ouvert redemandait ses photos toutes les
+      // 9 minutes, toute la nuit). L'image deja affichee reste en memoire.
+      relireApresSiVue(ref, dureeVieUrl);
       return url;
     });
 

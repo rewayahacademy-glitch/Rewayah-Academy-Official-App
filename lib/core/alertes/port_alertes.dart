@@ -11,6 +11,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../capacites/capacite_indisponible.dart';
+import '../communications/visibilite_onglet.dart';
 import 'alerte.dart';
 
 /// Les alertes ouvertes du profil connecte, suivies en continu.
@@ -45,10 +46,22 @@ final Provider<PortAlertes> portAlertesProvider = Provider<PortAlertes>(
 );
 
 /// Les alertes ouvertes, dans l'ordre de lecture ([trierAlertes]).
+///
+/// PERF-C (29/11/2026) : suivies seulement quand l'application est vue
+/// ([fluxQuandVue]). En production, le 29/11, un onglet du bureau laisse
+/// ouvert relisait les signalements une fois par minute toute la nuit (1 638
+/// lectures en 24 h, 60 par heure sans personne devant). Cachee, la source
+/// cesse de relire ; au retour, elle relit tout de suite. Une source
+/// indisponible n'est pas redemandee a chaque retour.
 final StreamProvider<List<Alerte>> alertesProvider =
-    StreamProvider<List<Alerte>>(
-      (Ref ref) => ref.watch(portAlertesProvider).suivre().map(trierAlertes),
-    );
+    StreamProvider<List<Alerte>>((Ref ref) {
+      final PortAlertes port = ref.watch(portAlertesProvider);
+      return fluxQuandVue<List<Alerte>>(
+        ref.watch(portVisibiliteProvider),
+        port.suivre,
+        definitive: (Object erreur) => erreur is CapaciteIndisponible,
+      ).map(trierAlertes);
+    });
 
 /// La capacite « alertes » lue par la coquille et les ecrans : le nombre
 /// d'alertes urgentes ouvertes, ou `null` tant que la source ne rend rien
