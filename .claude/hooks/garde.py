@@ -600,7 +600,7 @@ def verifier_gh(c):
     if re.search(r"\bgh\s+(workflow\s+(run|enable)|run\s+rerun|release\s+(create|edit|delete)"
                  r"|repo\s+(delete|rename|edit|archive|sync)|secret\s+(set|delete)|variable\s+(set|delete))\b", c):
         refuser("fusion, déclenchement de workflow, release ou réglage de dépôt GitHub réservés au directeur")
-        if re.search(r"\bgh\s+api\b", c):
+    if re.search(r"\bgh\s+api\b", c):
         # Directeur, 30/11/2026 : le pilote ouvre une PR, la passe en prete et la fusionne ; rien d'autre.
         pr_permise = re.search(
             r"repos/rewayahacademy-glitch/Rewayah-Academy-Official-App/pulls(/\d+/(merge|ccr/ready_for_review))?['\"]?(\s|$)", c)
