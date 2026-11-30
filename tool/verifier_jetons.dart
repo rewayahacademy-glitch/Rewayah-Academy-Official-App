@@ -156,7 +156,7 @@ final RegExp _constanteChaine = RegExp(
 );
 
 /// Une declaration de famille du `pubspec.yaml`.
-final RegExp _familleDuPubspec = RegExp(r'^\s*-\s*family:\s*(\S+)\s*$');
+final RegExp _familleDuPubspec = RegExp(r'^\s*-\s*family:\s*(\S+)\s*(#.*)?$');
 
 /// Les icones se declarent en un seul endroit : `AppIcons`. Les polices
 /// Phosphor sont integrees en assets, il n'y a donc aucun paquet a importer,
@@ -372,8 +372,10 @@ bool _estDifferee(
   List<String> lignesPubspec,
   String? sourcePolicesDifferees,
 ) {
+  // Un commentaire YAML en fin de ligne (`- asset   # note`) reste une
+  // declaration valide (pubspec du 30/11/2026, lot LIVRES-1).
   final RegExp assetDeclare = RegExp(
-    r'^\s*-\s*' + RegExp.escape(asset) + r'\s*$',
+    r'^\s*-\s*' + RegExp.escape(asset) + r'\s*(#.*)?$',
   );
   if (!lignesPubspec.any(assetDeclare.hasMatch)) {
     return false;

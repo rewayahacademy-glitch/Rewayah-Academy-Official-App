@@ -47,6 +47,26 @@ void main() {
     expect(v, isEmpty);
   });
 
+  test('asset déclaré suivi d\'un commentaire YAML en fin de ligne : aucune '
+      'violation (LIVRES-1, 30/11/2026)', () {
+    final List<Violation> v = violationsFamillesAbsentes(
+      lignesPubspec: <String>[
+        ..._autres,
+        '    - $_asset    # Polices du Coran (lot LIVRES-1) : hors du',
+      ],
+      sourcePolicesDifferees: _chargeur,
+    );
+    expect(v, isEmpty);
+  });
+
+  test('un commentaire seul qui nomme l\'asset ne vaut pas déclaration', () {
+    final List<Violation> v = violationsFamillesAbsentes(
+      lignesPubspec: <String>[..._autres, '    # - $_asset'],
+      sourcePolicesDifferees: _chargeur,
+    );
+    expect(_regles(v), hasLength(1));
+  });
+
   test('chargement différé sans asset déclaré : la violation reste', () {
     final List<Violation> v = violationsFamillesAbsentes(
       lignesPubspec: <String>[..._autres],
