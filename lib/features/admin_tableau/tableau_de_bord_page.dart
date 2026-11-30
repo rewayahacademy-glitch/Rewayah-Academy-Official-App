@@ -205,13 +205,6 @@ class TableauDeBordPage extends ConsumerWidget {
     // ne s'affiche pas. Les E-mails n'y sont pas repetes quand leur case est
     // lue.
     final List<OutilAccueil> tousLesOutils = <OutilAccueil>[
-      // AD-X : la file reunie des dossiers et des demandes (ADM-18).
-      (
-        cle: null,
-        icone: AppIcons.attribution,
-        libelle: t.admin.tableau.outilsTraitement,
-        adresse: Routes.adminOperationsTraitement,
-      ),
       // OFFRES-ADM-1 : les demandes des familles reunies, et la creation
       // de leur classe.
       (

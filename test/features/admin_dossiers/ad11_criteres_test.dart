@@ -503,24 +503,12 @@ Future<void> _corps22_7(
       await souris.down(domaine);
       await souris.up();
       await _stab(tester);
-      // PERSONNES-UNE-PAGE (e) : « Dossiers a valider » se choisit, a la souris
-      // aussi, dans le menu « Outils » de la page Personnes (« Liste d'avant :
-      // … »), le panneau ne le porte plus.
-      final Offset outils = tester.getCenter(
-        find.byKey(const ValueKey<String>('personnes-autres-pages')),
+      // V1-MENAGE : « Dossiers a valider » n'est plus une « liste d'avant » du
+      // menu de Personnes ; la page s'ouvre par son adresse, puis la souris
+      // reprend sur la ligne.
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go(
+        Routes.adminPersonnesDossiers,
       );
-      await souris.moveTo(outils);
-      await souris.down(outils);
-      await souris.up();
-      await _stab(tester);
-      final Offset dossiers = tester.getCenter(
-        find
-            .text(t.admin.personnesPage.listeDAvant(nom: t.dossiers.titre))
-            .last,
-      );
-      await souris.moveTo(dossiers);
-      await souris.down(dossiers);
-      await souris.up();
       await _stab(tester);
       final Finder ligne = _ligne('Amina');
       final Rect zone = tester.getRect(ligne);

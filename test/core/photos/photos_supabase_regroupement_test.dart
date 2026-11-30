@@ -14,6 +14,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 String _id(int n) => '9e9c0000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
 
+/// PERF-C : un peu plus que la fenetre de regroupement des photos.
+const Duration _apresFenetre = Duration(milliseconds: 80);
+
 void main() {
   group('PhotosSupabase.sources', () {
     late List<List<String>> appels;
@@ -204,14 +207,115 @@ void main() {
         compteCourant: () => compte,
       );
       final Future<Map<String, SourcePhoto>> a = port.sources(<String>[_id(2)]);
-      await pumpEventQueue();
+      // PERF-C : la demande part a la fin de la fenetre de regroupement.
+      await Future<void>.delayed(_apresFenetre);
       compte = 'compte-b';
       final Future<Map<String, SourcePhoto>> b = port.sources(<String>[_id(2)]);
-      await pumpEventQueue();
+      await Future<void>.delayed(_apresFenetre);
       lacher.complete();
       await Future.wait(<Future<Map<String, SourcePhoto>>>[a, b]);
       // Deux appels : le second compte n'a pas rejoint la lecture du premier.
       expect(parCompte, <String>['compte-a', 'compte-b']);
+    });
+  });
+
+  // PERF-C (29/11/2026) : les URL signees d'une meme fenetre partent en un
+  // appel par seau ; un chemin que le lot ne signe pas est signe seul.
+  group('PhotosSupabase.urlSignee (PERF-C)', () {
+    late List<String> appels;
+    late PhotosSupabase port;
+
+    setUp(() {
+      appels = <String>[];
+      port = PhotosSupabase(
+        SupabaseClient(
+          'https://exemple.supabase.co',
+          'cle-anonyme',
+          httpClient: MockClient((http.Request r) async {
+            final List<String> segments = r.url.pathSegments;
+            final int i = segments.indexOf('sign');
+            final String chemin = segments.sublist(i + 1).join('/');
+            appels.add(chemin);
+            final Object? corps = r.body.isEmpty ? null : jsonDecode(r.body);
+            if (corps is Map<String, dynamic> && corps['paths'] is List) {
+              // Le lot : le serveur ne signe pas le fichier absent.
+              return http.Response(
+                jsonEncode(<Map<String, Object?>>[
+                  for (final Object? p in corps['paths'] as List<dynamic>)
+                    if ((p! as String).contains('absente'))
+                      <String, Object?>{'path': p, 'error': 'not found'}
+                    else
+                      <String, Object?>{
+                        'path': p,
+                        'signedURL': '/object/sign/avatars/$p?token=lot',
+                      },
+                ]),
+                200,
+                headers: <String, String>{'content-type': 'application/json'},
+                request: r,
+              );
+            }
+            if (chemin.contains('absente')) {
+              return http.Response(
+                jsonEncode(<String, Object?>{
+                  'statusCode': '404',
+                  'error': 'not_found',
+                  'message': 'Object not found',
+                }),
+                400,
+                headers: <String, String>{'content-type': 'application/json'},
+                request: r,
+              );
+            }
+            return http.Response(
+              jsonEncode(<String, Object?>{
+                'signedURL': '/object/sign/$chemin?token=seule',
+              }),
+              200,
+              headers: <String, String>{'content-type': 'application/json'},
+              request: r,
+            );
+          }),
+        ),
+      );
+    });
+
+    test(
+      'trois avatars de la meme image : un seul appel pour le seau',
+      () async {
+        final List<String> urls = await Future.wait(<Future<String>>[
+          port.urlSignee('avatars', 'a/1.png'),
+          port.urlSignee('avatars', 'b/1.png'),
+          port.urlSignee('avatars', 'c/1.png'),
+        ]);
+        // AVANT : trois appels, un par avatar.
+        expect(appels, <String>['avatars']);
+        expect(urls[0], contains('avatars/a/1.png'));
+        expect(urls[1], contains('avatars/b/1.png'));
+        expect(urls[2], contains('avatars/c/1.png'));
+      },
+    );
+
+    test(
+      'un fichier absent du lot echoue seul, les autres sont rendus',
+      () async {
+        final Future<String> absente = port.urlSignee(
+          'avatars',
+          'absente/1.png',
+        );
+        final Future<String> presente = port.urlSignee('avatars', 'b/1.png');
+        expect(await presente, contains('avatars/b/1.png'));
+        await expectLater(absente, throwsA(isA<StorageException>()));
+        expect(appels, <String>['avatars', 'avatars/absente/1.png']);
+      },
+    );
+
+    test('une seule photo : un seul appel, comme avant', () async {
+      expect(
+        await port.urlSignee('photos_enseignants', 'p/1.jpg'),
+        contains('photos_enseignants/p/1.jpg'),
+      );
+      expect(appels, <String>['photos_enseignants/p/1.jpg']);
     });
   });
 }

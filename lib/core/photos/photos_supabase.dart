@@ -24,6 +24,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../appairage/service_avatar.dart';
 import '../dossier/depot_resilient.dart';
+import '../theme/app_delais.dart';
 import 'photo_personne.dart';
 
 /// Duree de validite demandee pour une URL signee, en secondes (borne du
@@ -91,9 +92,42 @@ class PhotosSupabase implements PortPhotos {
     return regroupement.demander(profileIds);
   }
 
+  /// PERF-C : les signatures demandees dans la meme fenetre, par client et
+  /// par compte connecte (comme les sources).
+  static final Expando<RegroupementSignatures> _signatures =
+      Expando<RegroupementSignatures>('photos_signatures');
+
+  /// PERF-C (29/11/2026) : en production, chaque avatar signait son URL a
+  /// part (11 URL signees a chaque renouvellement d'une page de 11 photos).
+  /// Les demandes d'une meme fenetre partent en UN appel par seau
+  /// (`createSignedUrlsResult`) ; la reponse de chaque avatar ne change pas.
   @override
-  Future<String> urlSignee(String seau, String cle) =>
-      _client.storage.from(seau).createSignedUrl(cle, dureeUrlPhotoSecondes);
+  Future<String> urlSignee(String seau, String cle) {
+    final String compte =
+        (compteCourant ?? () => _client.auth.currentUser?.id)() ?? '';
+    final RegroupementSignatures? actuel = _signatures[_client];
+    final RegroupementSignatures regroupement =
+        actuel != null && actuel.compte == compte
+        ? actuel
+        : _signatures[_client] = RegroupementSignatures(
+            signerLot: (String s, List<String> cles) async => <String, String>{
+              for (final SignedUrlResult r
+                  in await _client.storage
+                      .from(s)
+                      .createSignedUrlsResult(cles, dureeUrlPhotoSecondes))
+                if (r case SignedUrlSuccess(
+                  :final String path,
+                  :final String signedUrl,
+                ))
+                  path: signedUrl,
+            },
+            signerUne: (String s, String c) => _client.storage
+                .from(s)
+                .createSignedUrl(c, dureeUrlPhotoSecondes),
+            compte: compte,
+          );
+    return regroupement.signer(seau, cle);
+  }
 
   @override
   Future<String> televerser({
@@ -182,7 +216,14 @@ final RegExp _uuid = RegExp(
 /// echoue est refait identifiant par identifiant : seuls les fautifs echouent.
 class RegroupementPhotos {
   /// Cree le regroupement sur la lecture [lire], pour le compte [compte].
-  RegroupementPhotos(this.lire, {this.compte = ''});
+  RegroupementPhotos(
+    this.lire, {
+    this.compte = '',
+    this.fenetre = AppDelais.regroupementPhotos,
+  });
+
+  /// Le temps pendant lequel les demandes s'additionnent avant de partir.
+  final Duration fenetre;
 
   /// La lecture d'un lot d'identifiants.
   final Future<Map<String, SourcePhoto>> Function(List<String> ids) lire;
@@ -223,7 +264,11 @@ class RegroupementPhotos {
     _enAttente[id] = attente;
     if (!_planifie) {
       _planifie = true;
-      scheduleMicrotask(() => unawaited(_partir()));
+      // PERF-C (29/11/2026) : une fenetre d'une image ou deux au lieu d'une
+      // micro-tache. En production, l ouverture d Eleves faisait 8 appels :
+      // les lignes construites au defilement, image apres image, partaient
+      // chacune seule.
+      Timer(fenetre, () => unawaited(_partir()));
     }
     return attente.future;
   }
@@ -262,6 +307,102 @@ class RegroupementPhotos {
   Future<void> _seul(String id, Completer<SourcePhoto?> attente) async {
     try {
       attente.complete((await lire(<String>[id]))[id]);
+    } on Object catch (erreur, pile) {
+      attente.completeError(erreur, pile);
+    }
+  }
+}
+
+/// PERF-C (29/11/2026) : regroupe les signatures d'URL demandees pendant
+/// [fenetre] en un appel par seau ([signerLot]), et rejoint une signature deja
+/// demandee pour la meme cle. Public pour les tests.
+///
+/// Un chemin que le lot ne signe pas (fichier absent) echoue seul, par
+/// [signerUne], qui leve l'erreur du serveur comme avant. Un lot qui echoue
+/// en entier est refait cle par cle : seuls les fautifs echouent.
+class RegroupementSignatures {
+  /// Cree le regroupement.
+  RegroupementSignatures({
+    required this.signerLot,
+    required this.signerUne,
+    this.compte = '',
+    this.fenetre = AppDelais.regroupementPhotos,
+  });
+
+  /// Signe plusieurs cles d'un seau ; rend les URL des cles signees.
+  final Future<Map<String, String>> Function(String seau, List<String> cles)
+  signerLot;
+
+  /// Signe une cle seule (repli).
+  final Future<String> Function(String seau, String cle) signerUne;
+
+  /// Le compte pour lequel ce regroupement signe.
+  final String compte;
+
+  /// Le temps pendant lequel les demandes s'additionnent avant de partir.
+  final Duration fenetre;
+
+  final Map<String, Map<String, Completer<String>>> _enAttente =
+      <String, Map<String, Completer<String>>>{};
+  bool _planifie = false;
+
+  /// L'URL signee de [cle] dans [seau].
+  Future<String> signer(String seau, String cle) {
+    final Map<String, Completer<String>> parCle = _enAttente.putIfAbsent(
+      seau,
+      () => <String, Completer<String>>{},
+    );
+    final Completer<String>? deja = parCle[cle];
+    if (deja != null) return deja.future;
+    final Completer<String> attente = Completer<String>();
+    parCle[cle] = attente;
+    if (!_planifie) {
+      _planifie = true;
+      Timer(fenetre, () => unawaited(_partir()));
+    }
+    return attente.future;
+  }
+
+  Future<void> _partir() async {
+    _planifie = false;
+    final Map<String, Map<String, Completer<String>>> lots =
+        Map<String, Map<String, Completer<String>>>.of(_enAttente);
+    _enAttente.clear();
+    await Future.wait(<Future<void>>[
+      for (final MapEntry<String, Map<String, Completer<String>>> lot
+          in lots.entries)
+        _signerSeau(lot.key, lot.value),
+    ]);
+  }
+
+  Future<void> _signerSeau(
+    String seau,
+    Map<String, Completer<String>> parCle,
+  ) async {
+    Map<String, String> signees = const <String, String>{};
+    if (parCle.length > 1) {
+      try {
+        signees = await signerLot(seau, parCle.keys.toList());
+      } on Object {
+        signees = const <String, String>{};
+      }
+    }
+    await Future.wait(<Future<void>>[
+      for (final MapEntry<String, Completer<String>> e in parCle.entries)
+        if (signees[e.key] case final String url)
+          Future<void>.sync(() => e.value.complete(url))
+        else
+          _seule(seau, e.key, e.value),
+    ]);
+  }
+
+  Future<void> _seule(
+    String seau,
+    String cle,
+    Completer<String> attente,
+  ) async {
+    try {
+      attente.complete(await signerUne(seau, cle));
     } on Object catch (erreur, pile) {
       attente.completeError(erreur, pile);
     }

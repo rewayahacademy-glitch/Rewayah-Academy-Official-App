@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_admin.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/domain/enums.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/elision.dart';
@@ -12,6 +14,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/matching/service_matching.dart';
 import '../../core/regles/service_regles.dart';
+import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -111,6 +114,10 @@ class _DemandesPageEtat extends ConsumerState<DemandesPage> {
     final AsyncValue<List<Demande>> file = ref.watch(demandesProvider);
 
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.classes,
+        chemin: Routes.adminOperationsDemandes,
+      ),
       titre: t.admin.demandes.titre,
       // Les getters, jamais le type d'execution : Riverpod 3 relance un
       // provider en echec tout seul, et l'etat repasse par `AsyncLoading` en

@@ -258,6 +258,8 @@
       "trierParDecroissant": "Sort by {colonne} (currently descending)",
       "tranche": "{debut}-{fin} of {total}",
       "trancheLue": "Rows {debut} to {fin} of {total}",
+      "trancheOuverte": "{debut}-{fin}",
+      "trancheOuverteLue": "Rows {debut} to {fin}",
       "precedente": "Previous page",
       "suivante": "Next page",
       "taillePage": "Rows per page",
@@ -4468,7 +4470,6 @@
   "admin": {
     "personnesPage": {
       "compteFamille": "This person has a family account: it is deleted from the Families tab.",
-      "listeDAvant": "Earlier list: {nom}",
       "triInverse": "{colonne}, reverse order",
       "typeAcces": "Access",
       "vueCandidats": "Applicants",
@@ -4573,6 +4574,90 @@
       }
     },
     "candidatures": {
+      "entretiensPremier": {
+        "menu": "Interviews first",
+        "titre": "Interviews to hold first",
+        "bandeauTitre": "No interview has been scheduled yet.",
+        "regleFemmes": "A class for girls or women opens only with a hired female teacher: a woman candidate's interview comes first.",
+        "sansCreneau": "No interview slot is open.",
+        "resume": "{candidats} ({femmes}); {planifies}; {creneaux}.",
+        "candidats": {
+          "one": "{n} candidate is waiting for the interview",
+          "other": "{n} candidates are waiting for the interview"
+        },
+        "femmes": {
+          "one": "{n} of them a woman",
+          "other": "{n} of them women"
+        },
+        "planifies": {
+          "one": "{n} interview scheduled",
+          "other": "{n} interviews scheduled"
+        },
+        "creneaux": {
+          "one": "{n} free interview slot",
+          "other": "{n} free interview slots"
+        },
+        "sansCandidate": "No woman candidate is visible to you: the management only reads candidates on its own side.",
+        "aucuneCandidate": "No woman candidate is waiting for an interview.",
+        "rangement": "Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls' and women's classes), then the people who are really waiting, then the number of people unlocked, from the largest to the smallest, then the hours the families gave, then how long the application has been waiting.",
+        "colonnes": {
+          "rang": "Rank",
+          "personne": "Person",
+          "debloque": "Unlocks",
+          "personnes": "People",
+          "heures": "Hours"
+        },
+        "depuis": {
+          "one": "File waiting for {n} day",
+          "other": "File waiting for {n} days"
+        },
+        "aujourdhui": "File received today",
+        "segment": "{cote} {tranche}, in {langue}",
+        "cotes": {
+          "garcons": "Boys",
+          "filles": "Girls",
+          "hommes": "Men",
+          "femmes": "Women"
+        },
+        "tranches": {
+          "enfant_6_9": "aged 6 to 9",
+          "enfant_10_13": "aged 10 to 13",
+          "ado_14_17": "aged 14 to 17",
+          "adulte_18_plus": "aged 18 and over"
+        },
+        "autres": {
+          "one": "and {n} other group",
+          "other": "and {n} other groups"
+        },
+        "aucunSegment": "No waiting request in their languages.",
+        "heures": {
+          "toutes": "Their hours cover all the families' hours",
+          "unePartie": "Their hours cover some of the families' hours",
+          "nonDonnees": "The families gave no hours",
+          "aucune": "Their hours cover none of the families' hours"
+        },
+        "planifierDe": "Schedule the interview of {nom}",
+        "nonPlanifiable": "You cannot schedule this interview from this file.",
+        "horsListe": {
+          "one": "{n} other ready candidate covers no waiting request: they are in the full list.",
+          "other": "{n} other ready candidates cover no waiting request: they are in the full list."
+        },
+        "voirPlus": "Show more",
+        "voirTous": {
+          "one": "See the waiting candidate",
+          "other": "See all {n}"
+        },
+        "voirTousSansNombre": "See all waiting candidates",
+        "videAucuneDemande": "No family is waiting for a class right now: no interview unlocks a request.",
+        "videAucunPret": "No candidate is ready for the interview: the files in progress have not yet passed every check.",
+        "videNeCouvrePas": "Candidates are waiting for the interview, but none can teach in a language or for a group where families are waiting.",
+        "videInconnue": "No interview to rank for now.",
+        "erreurTitre": "The interview list could not be read",
+        "erreurPhrase": "Your request may not have reached Rewayah. Tap “Try again”; if it lasts, open the full list of candidates.",
+        "sansDonnees": "The interview list could not be loaded",
+        "curseurPerime": "The list changed since you last read it: it starts again from the top.",
+        "plusEchec": "The rest of the list could not be read: your request may not have reached Rewayah. Tap “Show more” to try again."
+      },
       "liste": {
         "titreGesteNonFait": "Action not done",
         "ouvrirDossier": "Open the file",
@@ -5745,8 +5830,6 @@
         "erreur": "The recent activity could not be read: the request may not have reached Rewayah. Try again in a moment; the counters stay accurate.",
         "ligne": "{qui} · {quand}"
       },
-      "outilsTraitement": "Processing space",
-      "outilsTraitementDetail": "Identity files and pending requests, in a single queue.",
       "outilsRegroupements": "Classes to open",
       "outilsRegroupementsDetail": "Family requests grouped when they look alike, and the creation of their class.",
       "outilsOffres": "Showcase offers",
@@ -7126,10 +7209,11 @@
     },
     "ficheEleve": {
       "fil": "People",
+      "titre": "Student file",
       "introuvable": {
         "titre": "This record can't be found",
         "phrase": "No student has this identifier, or the person was removed. Go back to the list to look for them.",
-        "retour": "Back to People"
+        "retour": "Back to students"
       },
       "sansDonnees": "This student's record could not be loaded",
       "ouvrir": "Open the record",
@@ -19449,7 +19533,8 @@
       "double_titulaire": "The family's account holder is never removed as a duplicate profile: choose the other profile.",
       "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
       "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
-      "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again."
+      "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.",
+      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19462,6 +19547,7 @@
       "enPause": "On pause",
       "partis": "Left",
       "seancesReportees": "Postponed sessions",
+      "demandesFamilles": "Family requests",
       "equipeDirection": "Management team",
       "contactsMasques": "Masked contacts"
     },
@@ -20060,6 +20146,7 @@
         "langueManque": "Choose the course language, then continue.",
         "gardeManque": "Choose the profile to keep, then continue.",
         "factureSansEquivalent": "{mois} invoice: it exists only on this profile",
+        "boursesFermees": "Grant of the removed profile closed (the kept profile has the same one)",
         "rangARevoir": "The sibling discount of the kept profile is still to be reviewed for {mois}.",
         "seancesHorsClasse": "Places in upcoming sessions outside a class, left untouched: {n}",
         "pausesNonRetablies": "Cancelled pauses that do not come back: {n}",

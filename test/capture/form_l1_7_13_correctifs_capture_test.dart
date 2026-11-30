@@ -78,7 +78,7 @@ Future<void> _refus(WidgetTester tester, ThemeMode mode) async {
   await tester.tap(
     find.descendant(
       of: find.byKey(AdminShell.tiroirKey),
-      matching: find.text(AdminDomaine.personnes.libelle),
+      matching: find.text(AdminDomaine.equipe.libelle),
     ),
   );
   await stabiliser(tester);

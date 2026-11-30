@@ -17,7 +17,8 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
 
-import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/harnais.dart';
 
 /// Ce que le serveur rend : un enfant dans une classe, avec ses reponses.
@@ -312,6 +313,11 @@ void main() {
   ) async {
     await _monter(tester, () async => null);
     expect(find.text(t.admin.ficheEleve.introuvable.titre), findsOneWidget);
+    // V1-GESTES-SUITE : la page s'appelle « Dossier de l'eleve », jamais
+    // « Identite », et ramene aux eleves (la page Personnes s'en va).
+    expect(find.text(t.admin.ficheEleve.titre), findsOneWidget);
+    expect(find.text(t.admin.ficheEleve.identite.titre), findsNothing);
+    expect(find.text('Revenir aux élèves'), findsOneWidget);
     await tester.tap(find.text(t.admin.ficheEleve.introuvable.retour));
     await tester.pumpAndSettle();
     expect(find.text('liste-eleves'), findsOneWidget);
@@ -385,5 +391,16 @@ void main() {
     expect(find.text(t.admin.ficheEleve.famille.sansTuteur), findsOneWidget);
     expect(find.text(t.admin.ficheEleve.progression.aucune), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('captures R3 V1-GESTES-SUITE', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
+
+    testWidgets('dossier introuvable 390', (WidgetTester tester) async {
+      await _monter(tester, () async => null, taille: const Size(390, 844));
+      debugPrint(
+        'PNG ${await capturerVue(tester, 'v1_gestes_suite_dossier_introuvable_390')}',
+      );
+    });
   });
 }

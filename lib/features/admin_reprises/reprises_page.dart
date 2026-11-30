@@ -26,6 +26,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -133,7 +134,13 @@ class _ReprisesPageState extends ConsumerState<ReprisesPage> {
     return PageShell(
       titre: a.titre,
       sousTitre: a.sousTitre,
-      entete: SousNavigationDomaine(onglets: ongletsPersonnes(), indexActif: 3),
+      entete: SousNavigationDomaine(
+        onglets: ongletsDuDomaine(AdminDomaine.elevesFamilles),
+        indexActif: indexDuDomaine(
+          AdminDomaine.elevesFamilles,
+          Routes.adminPersonnesReprises,
+        ),
+      ),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

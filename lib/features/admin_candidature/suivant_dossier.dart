@@ -72,10 +72,6 @@ class FileDuDossier {
   /// Vrai : la file est une vue des enseignants (`voisins_enseignant`).
   bool get enseignants => adresse['file'] == 'enseignants';
 
-  /// La vue de la page « Personnes » d'ou le dossier a ete ouvert, ou `null`
-  /// (ouvert depuis l'ancienne liste des candidatures).
-  String? get vuePersonnes => adresse['vue'];
-
   /// Le filtre d'une file d'enseignants.
   FiltreEnseignants get filtreEnseignants => FiltreEnseignants(
     // `phase` : le filtre pose dans la page ; `phase_file` : la phase que

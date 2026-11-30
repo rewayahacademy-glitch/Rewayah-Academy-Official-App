@@ -13,10 +13,17 @@
 // geste, puis ce qui va changer (`apercu_correction`, rien n'est ecrit), puis
 // le motif et la confirmation. Le menu n'existe que pour qui a la capacite
 // `comptes.corriger`, et jamais hors ligne ; le serveur reste la barriere.
+//
+// V1-GESTES-SUITE (29/11/2026) : un geste qui retire le profil d'eleve (K1, K2,
+// profil en double, [dossierDisparait]) fait depuis le dossier ferme la
+// feuille et mene a la page de la famille, qui dit la phrase de confirmation
+// ([retourGesteProvider]) : l'ecran ne reste jamais sur un dossier mort. Une
+// bourse fermee par le profil en double se lit a l'apercu.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/admin/fiche_eleve_direction.dart';
@@ -28,12 +35,14 @@ import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../../core/gestion_eleves/port_corrections_comptes.dart';
 import '../../../core/gestion_eleves/port_eleves.dart';
 import '../../../core/gestion_eleves/reponse_geste.dart';
+import '../../../core/gestion_eleves/retour_geste.dart';
 import '../../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/offres/offre_horaire.dart'
     show LangueCours, NiveauDeclare;
 import '../../../core/offres/service_offres.dart' show languesCoursProvider;
 import '../../../core/reseau/service_reseau.dart';
+import '../../../core/router/routes_gestion_eleves.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/action_principale.dart';
@@ -180,6 +189,7 @@ class MenuCorrections extends ConsumerWidget {
               context,
               geste: g,
               cible: cible,
+              origine: origine,
               surFait: surFait,
             ),
           ),
@@ -254,6 +264,7 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
   const FeuilleCorrection({
     required this.geste,
     required this.cible,
+    this.origine = OrigineCorrection.famille,
     this.surFait,
     super.key,
   });
@@ -263,6 +274,10 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
 
   /// La personne visee.
   final CibleCorrection cible;
+
+  /// D'ou la feuille est ouverte : depuis le dossier, un geste qui retire le
+  /// profil d'eleve ([dossierDisparait]) mene a la page de la famille.
+  final OrigineCorrection origine;
 
   /// Appele apres un geste reussi.
   final VoidCallback? surFait;
@@ -297,13 +312,18 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
     BuildContext context, {
     required GesteCorrection geste,
     required CibleCorrection cible,
+    OrigineCorrection origine = OrigineCorrection.famille,
     VoidCallback? surFait,
   }) => AppBottomSheet.ouvrir<void>(
     context,
     titre: textesCorrection(geste, cible).titre,
     libelleFermer: t.ge.comptes.etapes.fermer,
-    constructeur: (BuildContext _) =>
-        FeuilleCorrection(geste: geste, cible: cible, surFait: surFait),
+    constructeur: (BuildContext _) => FeuilleCorrection(
+      geste: geste,
+      cible: cible,
+      origine: origine,
+      surFait: surFait,
+    ),
   );
 
   @override
@@ -559,6 +579,11 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     });
     try {
       final ReponseGeste r = await _appeler(motif);
+      if (widget.origine == OrigineCorrection.dossier && dossierDisparait(_g)) {
+        widget.surFait?.call();
+        if (mounted) _versLaFamille(r);
+        return;
+      }
       ref
         ..invalidate(ficheEleveDirectionProvider(_c.id))
         ..invalidate(dossierEleveProvider(_c.id));
@@ -585,6 +610,37 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
     } finally {
       if (mounted) setState(() => _envoi = false);
     }
+  }
+
+  /// La phrase de confirmation d'un geste fait.
+  String _phraseFait(ReponseGeste? r) =>
+      '${t.ge.comptes.etapes.faitTitre}. ${phraseDuCode(t, r?.code ?? 'fait', r?.params ?? const <String, Object?>{})}';
+
+  /// Le dossier n'existe plus : la feuille se ferme et l'ecran va a la page de
+  /// la famille, qui dit la phrase de confirmation et se relit (sans famille
+  /// connue : la page Eleves). Les lectures du dossier sont relues apres le
+  /// depart, pour que jamais « Cette fiche est introuvable » ne s'affiche.
+  void _versLaFamille(ReponseGeste r) {
+    final String? foyer = _c.foyerId;
+    final String adresse = foyer == null
+        ? RoutesGestionEleves.eleves
+        : RoutesGestionEleves.famillePour(foyer);
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    final GoRouter routeur = GoRouter.of(context);
+    if (foyer != null) {
+      conteneur
+          .read(retourGesteProvider.notifier)
+          .poser(RetourGeste(adresse: adresse, phrase: _phraseFait(r)));
+    }
+    Navigator.of(context).pop();
+    routeur.go(adresse);
+    conteneur
+      ..invalidate(ficheEleveDirectionProvider(_c.id))
+      ..invalidate(dossierEleveProvider(_c.id));
+    if (foyer != null) conteneur.invalidate(familleDossierProvider(foyer));
   }
 
   Future<void> _chercher() async {
@@ -918,6 +974,8 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
         ...factures
       else if (n('facturesAnnulees') case final int c when c > 0)
         k.facturesAnnulees(n: c),
+      // V1-GESTES-SUITE : la bourse du double, que le profil garde porte aussi.
+      if (n('boursesFermees') case final int c when c > 0) k.boursesFermees,
       if (n('seancesAVenirQuittees') case final int c when c > 0)
         k.seancesQuittees(n: c),
       if (n('pausesAnnulees') case final int c when c > 0)
@@ -1072,7 +1130,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
           Semantics(
             liveRegion: true,
             child: Text(
-              '${k.faitTitre}. ${phraseDuCode(t, _reponse?.code ?? 'fait', _reponse?.params ?? const <String, Object?>{})}',
+              _phraseFait(_reponse),
               key: FeuilleCorrection.cleFait,
               style: textes.bodyMedium,
             ),

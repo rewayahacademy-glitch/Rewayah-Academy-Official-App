@@ -18,8 +18,6 @@ import '../../features/accueil_famille/ancre_horloge_serveur.dart'
 import '../../features/accueil_inscrits/accueil_inscrits_page.dart';
 import '../../features/admin_acces_agents/acces_agents_page.dart'
     deferred as d_acces_agents_page;
-import '../../features/admin_admissions/admissions_page.dart'
-    deferred as d_admissions_page;
 import '../../features/admin_avis/avis_page.dart' deferred as d_avis_page;
 import '../../features/admin_candidature/candidature_page.dart'
     deferred as d_candidature_page;
@@ -110,8 +108,6 @@ import '../../features/admin_pedagogie_qualite/qualite_page.dart'
     deferred as d_qualite_page;
 import '../../features/admin_personnes/fiche_eleve_direction_page.dart'
     deferred as d_fiche_eleve_direction_page;
-import '../../features/admin_personnes/personnes_page.dart'
-    deferred as d_personnes_page;
 import '../../features/admin_pilotage/pilotage_page.dart'
     deferred as d_pilotage_page;
 import '../../features/admin_planning/planning_page.dart'
@@ -125,8 +121,6 @@ import '../../features/admin_suppressions/suppressions_page.dart'
 import '../../features/admin_tableau/tableau_de_bord_page.dart'
     deferred as d_tableau_de_bord_page;
 import '../../features/admin_tirage/tirage_page.dart' deferred as d_tirage_page;
-import '../../features/admin_traitement/traitement_page.dart'
-    deferred as d_traitement_page;
 import '../../features/agent_entree/agent_entree_page.dart';
 import '../../features/alertes/alertes_page.dart';
 import '../../features/alertes/bandeau_alerte_urgente.dart';
@@ -369,7 +363,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_acces_agents_page', d_acces_agents_page.loadLibrary),
   ('d_admin_offres_page', d_admin_offres_page.loadLibrary),
   ('d_nouvelle_offre_page', d_nouvelle_offre_page.loadLibrary),
-  ('d_admissions_page', d_admissions_page.loadLibrary),
   ('d_inscriptions_page', d_inscriptions_page.loadLibrary),
   ('d_dossier_inscription_page', d_dossier_inscription_page.loadLibrary),
   (
@@ -386,7 +379,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_candidatures_page', d_candidatures_page.loadLibrary),
   ('d_travail_praxis_page', d_travail_praxis_page.loadLibrary),
   ('d_enseignants_page', d_enseignants_page.loadLibrary),
-  ('d_personnes_page', d_personnes_page.loadLibrary),
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
   ('d_eleves_page', d_eleves_page.loadLibrary),
   ('d_familles_page', d_familles_page.loadLibrary),
@@ -448,7 +440,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_suppressions_page', d_suppressions_page.loadLibrary),
   ('d_tableau_de_bord_page', d_tableau_de_bord_page.loadLibrary),
   ('d_tirage_page', d_tirage_page.loadLibrary),
-  ('d_traitement_page', d_traitement_page.loadLibrary),
   ('d_tresorerie_page', d_tresorerie_page.loadLibrary),
 ];
 
@@ -2006,30 +1997,25 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // (migration `0017`) : c'est le noyau du produit, l'Attribution et les
       // Demandes restent des fonctions secondaires atteignables depuis
       // l'Accueil.
-      // AD-X : la racine mene a l'Espace de traitement (`ADM-18`), comme
-      // l'image ADMIN-SHELL-02 du directeur (« Operations » actif sur la file
-      // reunie). Les Classes (`ADM-09`) restent a leur adresse, reliees par
-      // la sous-navigation Operations (`ongletsOperations()`).
+      // V1-MENAGE : l'Espace de traitement n'existe plus ; la racine mene aux
+      // Offres, premiere page d'Operations dans la barre.
       GoRouteSure(
         path: Routes.adminOperations,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsTraitement,
+            Routes.adminOperationsOffres,
       ),
+      // G3 bis (29/11/2026) : l'Espace de traitement n'etait qu'une file de
+      // renvoi vers les dossiers et les demandes ; son ancienne adresse ouvre
+      // la page Inscriptions (V1-MENAGE).
       GoRouteSure(
         path: Routes.adminOperationsTraitement,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
-          child: PageDifferee(
-            cle: 'd_traitement_page',
-            charger: d_traitement_page.loadLibrary,
-            construire: () => d_traitement_page.TraitementPage(),
-          ),
-        ),
+        redirect: (BuildContext _, GoRouterState _) =>
+            RoutesGestionEleves.inscriptions,
       ),
       GoRouteSure(
         path: Routes.adminOperationsGroupes,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
+          domaine: AdminDomaine.classes,
           // ECHELLE-ADM-PILOTAGE-1 : `?etat=attente` ouvre la liste sur les
           // classes en attente d'enseignant.
           child: PageDifferee(
@@ -2046,7 +2032,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           GoRouteSure(
             path: ':groupeId',
             builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-              domaine: AdminDomaine.operations,
+              domaine: AdminDomaine.classes,
               child: PageDifferee(
                 cle: 'd_groupes_page',
                 charger: d_groupes_page.loadLibrary,
@@ -2100,7 +2086,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsPlanning,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
+          domaine: AdminDomaine.classes,
           child: PageDifferee(
             cle: 'd_planning_page',
             charger: d_planning_page.loadLibrary,
@@ -2114,7 +2100,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsDemandes,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
+          domaine: AdminDomaine.classes,
           child: PageDifferee(
             cle: 'd_demandes_page',
             charger: d_demandes_page.loadLibrary,
@@ -2248,7 +2234,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsRegroupements,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
+          domaine: AdminDomaine.classes,
           child: PageDifferee(
             cle: 'd_regroupements_page',
             charger: d_regroupements_page.loadLibrary,
@@ -2355,8 +2341,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         ),
       ),
       // Admission, lot C : les demandes d'admission. Remplacee par
-      // « Inscriptions » (G3) : l'ancienne adresse redirige ; la page reste
-      // en place jusqu'a V1-MENAGE, qui la supprime.
+      // « Inscriptions » (G3) : l'ancienne adresse redirige (adresses des
+      // notifications deja envoyees comprises) ; la page est supprimee
+      // (V1-MENAGE).
       GoRouteSure(
         path: Routes.adminPersonnesAdmissions,
         redirect: (BuildContext _, GoRouterState etat) {
@@ -2376,26 +2363,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             queryParameters: requete,
           ).toString();
         },
-        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_admissions_page',
-            charger: d_admissions_page.loadLibrary,
-            // L2 des listes : « Voir la demande » depuis Comptes passe la
-            // demande a montrer en `extra`, jamais dans l'adresse.
-            construire: () => d_admissions_page.AdmissionsPage(
-              ouvrir: etat.extra is DemandeAdmissionAOuvrir
-                  ? etat.extra! as DemandeAdmissionAOuvrir
-                  : null,
-            ),
-          ),
-        ),
       ),
       // CPT-SUPPR-EXPORT : les demandes de suppression de compte.
       GoRouteSure(
         path: Routes.adminPersonnesSuppressions,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.elevesFamilles,
           child: PageDifferee(
             cle: 'd_suppressions_page',
             charger: d_suppressions_page.loadLibrary,
@@ -2406,7 +2379,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminPersonnesReprises,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.elevesFamilles,
           child: PageDifferee(
             cle: 'd_reprises_page',
             charger: d_reprises_page.loadLibrary,
@@ -2418,7 +2391,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminPersonnesImport,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.inscriptions,
           child: PageDifferee(
             cle: 'd_import_inscriptions_page',
             charger: d_import_inscriptions_page.loadLibrary,
@@ -2435,7 +2408,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminPersonnesCandidatures,
         builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.equipe,
           child: PageDifferee(
             cle: 'd_candidatures_page',
             charger: d_candidatures_page.loadLibrary,
@@ -2462,7 +2435,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminPersonnesEnseignants,
         builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.equipe,
           child: PageDifferee(
             cle: 'd_enseignants_page',
             charger: d_enseignants_page.loadLibrary,
@@ -2478,14 +2451,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       ),
       // CANDIDATS-FLUX (ADM-23, import) : chemin statique, AVANT ADM-21 (R5).
       ...routesCandidatsFlux(
-        (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.personnes, child: p),
+        (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.equipe, child: p),
       ),
       // SALLE-2-ENTRETIEN : les creneaux d'entretien, chemin statique AVANT
       // ADM-21 (R5).
       GoRouteSure(
         path: Routes.adminPersonnesCreneauxEntretien,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.equipe,
           child: PageDifferee(
             cle: 'd_creneaux_entretien_page',
             charger: d_creneaux_entretien_page.loadLibrary,
@@ -2499,7 +2472,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminPersonnesTravailPraxis,
         builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.equipe,
           child: PageDifferee(
             cle: 'd_travail_praxis_page',
             charger: d_travail_praxis_page.loadLibrary,
@@ -2517,7 +2490,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminPersonnesCandidature,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.equipe,
           child: PageDifferee(
             cle: 'd_candidature_page',
             charger: d_candidature_page.loadLibrary,
@@ -2665,7 +2638,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminPersonnesInvitations,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.inscriptions,
           child: PageDifferee(
             cle: 'd_invitations_page',
             charger: d_invitations_page.loadLibrary,
@@ -2673,31 +2646,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // BE-LISTE : « Personnes » ouvre Candidatures (la file de la direction) ;
-      // « Dossiers a valider » reste atteignable par le selecteur de section.
-      // PERSONNES-UNE-PAGE (b) : la racine de la rubrique est la page unique
-      // (onglets a icones, liste et apercu). Les anciennes pages gardent leur
-      // adresse jusqu'a l'etape (e).
+      // V1-MENAGE (29/11/2026) : la page « Personnes » doublait Candidatures et
+      // Enseignants ; elle est supprimee, son adresse ouvre l'Equipe (les
+      // anciens onglets Eleves et Familles, leurs pages).
       GoRouteSure(
         path: Routes.adminPersonnes,
-        // G3 bis (29/11/2026) : les onglets Eleves et Familles n'existent plus
-        // ici, leurs anciennes adresses ouvrent les nouvelles pages.
         redirect: (BuildContext _, GoRouterState etat) =>
             switch (etat.uri.queryParameters['onglet']) {
               'eleves' => RoutesGestionEleves.eleves,
               'familles' => RoutesGestionEleves.familles,
-              _ => null,
+              _ => RoutesGestionEleves.equipe,
             },
-        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
-          child: PageDifferee(
-            cle: 'd_personnes_page',
-            charger: d_personnes_page.loadLibrary,
-            construire: () => d_personnes_page.PersonnesPage(
-              requete: etat.uri.queryParameters,
-            ),
-          ),
-        ),
       ),
       GoRouteSure(
         path: Routes.adminPersonnesDossiers,
@@ -2705,20 +2664,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // l'URL : un identifiant de personne n'a rien a faire dans un
         // historique de navigateur (spec l.1933).
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.inscriptions,
           child: PageDifferee(
             cle: 'd_dossiers_page',
             charger: d_dossiers_page.loadLibrary,
             construire: () => d_dossiers_page.DossiersPage(
               profilId: switch (etat.extra) {
                 final String id => id,
-                (profilId: final String id, retour: String _) => id,
-                _ => null,
-              },
-              // PERSONNES-UNE-PAGE (f3) : la piece ouverte depuis la page
-              // « Personnes » ; fermer y ramene, pas a la file des dossiers.
-              retour: switch (etat.extra) {
-                (profilId: String _, retour: final String retour) => retour,
                 _ => null,
               },
             ),
@@ -2746,7 +2698,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           return null;
         },
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.personnes,
+          domaine: AdminDomaine.elevesFamilles,
           // DASH-ADM-ECHUS : `?filtre=echus` ouvre la page sur les acces echus.
           child: PageDifferee(
             cle: 'd_comptes_page',
@@ -3772,7 +3724,7 @@ class _CoquilleSecondaire extends ConsumerWidget {
       );
       return AdminShell(
         domaines:
-            domainesAssocie ?? const <AdminDomaine>[AdminDomaine.personnes],
+            domainesAssocie ?? const <AdminDomaine>[AdminDomaine.equipe],
         domaineActif: null,
         onAller: aller,
         onCompte: () => aller(Routes.compte),
@@ -3781,7 +3733,7 @@ class _CoquilleSecondaire extends ConsumerWidget {
         sousLiens: domainesAssocie != null
             ? sousLiensDeLAssocie(capsAssocie!, sousLiensAdmin())
             : <AdminDomaine, List<SousLien>>{
-                AdminDomaine.personnes: <SousLien>[
+                AdminDomaine.equipe: <SousLien>[
                   (
                     libelle: t.admin.candidatures.titre,
                     chemin: Routes.adminPersonnesCandidatures,
@@ -4232,10 +4184,6 @@ class _CoquilleAdmin extends ConsumerWidget {
     final CompteursGestion? compteurs = ref
         .watch(compteursGestionProvider)
         .value;
-    final AdminDomaine? domaineAllume = domaineAffiche(
-      domaine,
-      adresseRouteurSur(context)?.path,
-    );
     // BE-2b : l'associe ne voit qu'une page, les candidatures ; ni les autres
     // domaines, ni les alertes, ni les messages, ni le Studio, ni la cloche.
     final bool associe = ref.watch(
@@ -4310,13 +4258,13 @@ class _CoquilleAdmin extends ConsumerWidget {
           domaines: bureauExterne
               ? domainesDuBureau(capacites)
               : ancienneCoquille
-              ? const <AdminDomaine>[AdminDomaine.personnes]
+              ? const <AdminDomaine>[AdminDomaine.equipe]
               : domainesAssocie ??
                     domainesAdmin(
                       voitDirection: voitDirection,
                       capacites: capacites,
                     ),
-          domaineActif: domaineAllume,
+          domaineActif: domaine,
           compteursSousLiens: <String, int>{
             for (final MapEntry<String, String> e
                 in compteurDuSousLien().entries)
@@ -4421,7 +4369,7 @@ class _CoquilleAdmin extends ConsumerWidget {
               ? sousLiensDeLAssocie(capacites!, sousLiensAdmin())
               : ancienneCoquille
               ? <AdminDomaine, List<SousLien>>{
-                  AdminDomaine.personnes: <SousLien>[
+                  AdminDomaine.equipe: <SousLien>[
                     (
                       libelle: t.admin.candidatures.titre,
                       chemin: Routes.adminPersonnesCandidatures,
@@ -4449,20 +4397,13 @@ class _CoquilleAdmin extends ConsumerWidget {
           // jamais le role.
           entreeEspace: bureauExterne ? entreeMonEspace(roleDuBureau) : null,
           child: bureauExterne
-              ? _BureauRestreint(child: _SectionsPersonnesCouvertes(child: child))
+              ? _BureauRestreint(child: child)
               : associe
               ? PagesOuvertesCoquille(
                   chemins: const <String>{Routes.adminPersonnesCandidatures},
-                  child: ancienneCoquille
-                      ? child
-                      : _SectionsPersonnesCouvertes(child: child),
+                  child: child,
                 )
-              // PERSONNES-UNE-PAGE (e) : la barre laterale ne montre plus que
-              // deux outils sous « Personnes » ; les pages secondaires ne
-              // repetent pas pour autant leurs sections sur ordinateur (on y
-              // vient par le menu « Outils » de la page, on en revient par le
-              // retour).
-              : _SectionsPersonnesCouvertes(child: child),
+              : child,
         ),
       ),
     );
@@ -4499,30 +4440,6 @@ class _BureauRestreint extends StatelessWidget {
         ),
         Expanded(child: child),
       ],
-    );
-  }
-}
-
-/// Ajoute les anciennes sections de « Personnes » aux adresses que le
-/// panneau annonce deja ([SousLiensCoquille]) : sur tablette et ordinateur,
-/// leurs pages ne montrent pas de selecteur de section. Au telephone (aucune
-/// annonce du panneau), rien ne change.
-class _SectionsPersonnesCouvertes extends StatelessWidget {
-  const _SectionsPersonnesCouvertes({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final Set<String>? panneau = SousLiensCoquille.de(context);
-    if (panneau == null) return child;
-    return SousLiensCoquille(
-      chemins: <String>{
-        ...panneau,
-        for (final ({String libelle, String chemin}) o in ongletsPersonnes())
-          o.chemin,
-      },
-      child: child,
     );
   }
 }

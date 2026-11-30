@@ -234,7 +234,7 @@ Future<void> _voirPiece(WidgetTester tester, String prenom) async {
           .descendant(
             of: rail,
             matching: find.bySemanticsLabel(
-              RegExp(AdminDomaine.personnes.libelle),
+              RegExp(AdminDomaine.equipe.libelle),
             ),
           )
           .first,
@@ -247,7 +247,7 @@ Future<void> _voirPiece(WidgetTester tester, String prenom) async {
     await tester.tap(
       find.descendant(
         of: mobile ? find.byKey(AdminShell.tiroirKey) : barre,
-        matching: find.text(AdminDomaine.personnes.libelle),
+        matching: find.text(AdminDomaine.equipe.libelle),
       ),
     );
   }

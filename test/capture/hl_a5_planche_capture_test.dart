@@ -132,7 +132,7 @@ Future<void> _domaine(WidgetTester tester, AdminDomaine domaine) async {
 }
 
 Future<void> _ouvrir(WidgetTester tester, String prenom) async {
-  await _domaine(tester, AdminDomaine.personnes);
+  await _domaine(tester, AdminDomaine.equipe);
   await tester.ensureVisible(_ligne(prenom));
   await _stabiliser(tester);
   await tester.tap(_ligne(prenom));
@@ -217,7 +217,7 @@ void main() {
           await _monter(tester, mode.key, _admin(_etat()), Routes.admin);
 
           // 1. La coque et la file, telles quelles.
-          await _domaine(tester, AdminDomaine.personnes);
+          await _domaine(tester, AdminDomaine.equipe);
           await tester.ensureVisible(_ligne('Omar'));
           await _stabiliser(tester);
           debugPrint('PNG ${await capturer(tester, fichier('coque_et_file'))}');

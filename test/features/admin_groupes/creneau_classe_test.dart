@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
+import 'package:rewayah_academy/core/planning/heures_classe.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart'
     show FuseauVu;
@@ -25,6 +26,8 @@ import 'package:rewayah_academy/features/admin_groupes/duree_creneau.dart';
 import 'package:rewayah_academy/features/admin_groupes/feuille_reglages_classe.dart';
 import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show FauxServiceReseau;
 import '../support_form_l2.dart';
@@ -191,12 +194,80 @@ Future<void> _choisir(WidgetTester tester, int jour, int heure) async {
   await _presser(tester, find.byKey(const ValueKey<String>('creneau-heure')));
   await _presser(
     tester,
-    find.text(t.admin.groupes.formulaire.heureValeur(heure: '$heure')).last,
+    find
+        .text(
+          t.admin.groupes.formulaire.heureValeur(
+            heure: heureClasseDeuxChiffres(heure),
+          ),
+        )
+        .last,
   );
 }
 
 void main() {
   final c = t.admin.groupes.creneau;
+
+  /// F0 (29/11/2026) : les 24 heures, nuit comprise, dans chaque menu d'heure.
+  Future<void> peutChoisirNuit(WidgetTester tester, Finder menu) async {
+    await _presser(tester, menu);
+    final f = t.admin.groupes.formulaire;
+    expect(find.text(f.heureValeur(heure: '00')), findsWidgets);
+    expect(find.text(f.heureValeur(heure: '23')), findsWidgets);
+  }
+
+  test('F0 : la plage va de 0 h a 23 h, dans l\'ordre, sans doublon', () {
+    expect(heuresClasse.first, 0);
+    expect(heuresClasse.last, 23);
+    expect(heuresClasse, hasLength(24));
+    expect(heuresClasse, orderedEquals(<int>[for (int h = 0; h < 24; h++) h]));
+    expect(heureClasseDeuxChiffres(0), '00');
+    expect(heureClasseDeuxChiffres(23), '23');
+  });
+
+  testWidgets('F0 : « Ajouter un creneau » propose 00:00 et 23:00', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrirFeuille(tester, _FauxCreneaux(), const Size(390, 1600));
+    await peutChoisirNuit(
+      tester,
+      find.byKey(const ValueKey<String>('creneau-heure')),
+    );
+  });
+
+  // R3 (F0) : le menu d'heure ouvert sur la nuit, a 390 et 1280. Saute sans
+  // CAPTURE_DIR.
+  group(
+    'F0 capture : le menu d\'heure ouvert sur la nuit',
+    skip: sautSansCapture,
+    () {
+      setUpAll(chargerPolicesDuDepot);
+      setUp(masquerRubanDebug);
+      for (final (String nom, Size taille) in <(String, Size)>[
+        ('f0_menu_heure_390', const Size(390, 844)),
+        ('f0_menu_heure_1280', const Size(1280, 900)),
+      ]) {
+        testWidgets(nom, (WidgetTester tester) async {
+          await _ouvrirFeuille(tester, _FauxCreneaux(), taille);
+          await _presser(
+            tester,
+            find.byKey(const ValueKey<String>('creneau-heure')),
+          );
+          await capturerVue(tester, nom);
+        });
+      }
+    },
+  );
+
+  testWidgets('F0 : « Modifier un creneau » propose 00:00 et 23:00', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, _FauxCreneaux());
+    await _gesteCreneau(tester, t.admin.groupes.reglagesClasse.modifierCreneau);
+    await peutChoisirNuit(
+      tester,
+      find.byKey(const ValueKey<String>('reglages-heure')),
+    );
+  });
 
   testWidgets('le menu de la Classe ouvre « Ajouter un créneau » : jour et '
       'heure partent au serveur, la feuille se ferme', (

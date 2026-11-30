@@ -59,6 +59,7 @@ import 'core/candidature/commentaires_guide_supabase.dart';
 import 'core/candidature/compte_rendu_entretien.dart';
 import 'core/candidature/creneaux_direction.dart';
 import 'core/candidature/entretien_candidat.dart';
+import 'core/candidature/entretiens_a_faire.dart';
 import 'core/candidature/entretiens_direction_supabase.dart';
 import 'core/candidature/entretiens_temps_reel.dart';
 import 'core/candidature/import_candidatures_supabase.dart';
@@ -723,6 +724,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // SALLE-2-ENTRETIEN : les creneaux d'entretien de la direction (V1-b).
   portCreneauxDirectionProvider.overrideWithValue(
     CreneauxDirectionSupabase(Supabase.instance.client),
+  ),
+  // OF-E0 (29/11/2026) : la liste « Entretiens a faire en premier » (lecture
+  // serveur `entretiens_a_faire`, OF-S1).
+  portEntretiensAFaireProvider.overrideWithValue(
+    EntretiensAFaireSupabase(Supabase.instance.client),
   ),
   // SALLE2-ENTRETIEN (14/11/2026) : le signal temps reel des entretiens
   // (canal `entretiens`, migration 20261125820000) et les entretiens du jour.

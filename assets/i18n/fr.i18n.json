@@ -258,6 +258,8 @@
       "trierParDecroissant": "Trier par {colonne} (actuellement décroissant)",
       "tranche": "{debut}-{fin} sur {total}",
       "trancheLue": "Lignes {debut} à {fin} sur {total}",
+      "trancheOuverte": "{debut}-{fin}",
+      "trancheOuverteLue": "Lignes {debut} à {fin}",
       "precedente": "Page précédente",
       "suivante": "Page suivante",
       "taillePage": "Lignes par page",
@@ -4468,7 +4470,6 @@
   "admin": {
     "personnesPage": {
       "compteFamille": "Cette personne a un compte de famille : il se supprime depuis l'onglet Familles.",
-      "listeDAvant": "Liste d'avant : {nom}",
       "triInverse": "{colonne}, ordre inverse",
       "typeAcces": "Accès",
       "vueCandidats": "Candidats",
@@ -4573,6 +4574,90 @@
       }
     },
     "candidatures": {
+      "entretiensPremier": {
+        "menu": "Entretiens en premier",
+        "titre": "Entretiens à faire en premier",
+        "bandeauTitre": "Aucun entretien n'a encore été planifié.",
+        "regleFemmes": "Une classe de filles ou de femmes ne s'ouvre qu'avec une enseignante recrutée\u00a0: l'entretien d'une candidate passe en premier.",
+        "sansCreneau": "Aucun créneau d'entretien n'est ouvert.",
+        "resume": "{candidats} ({femmes})\u00a0; {planifies}\u00a0; {creneaux}.",
+        "candidats": {
+          "one": "{n} candidat attend l'entretien",
+          "other": "{n} candidats attendent l'entretien"
+        },
+        "femmes": {
+          "one": "dont {n} femme",
+          "other": "dont {n} femmes"
+        },
+        "planifies": {
+          "one": "{n} entretien planifié",
+          "other": "{n} entretiens planifiés"
+        },
+        "creneaux": {
+          "one": "{n} créneau d'entretien libre",
+          "other": "{n} créneaux d'entretien libres"
+        },
+        "sansCandidate": "Aucune candidate n'est visible pour vous\u00a0: la direction ne lit que les candidats de son côté.",
+        "aucuneCandidate": "Aucune candidate n'attend l'entretien.",
+        "rangement": "Rangés par ce qu'ils débloquent\u00a0: d'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les personnes qui attendent vraiment, puis le nombre de personnes débloquées, du plus grand au plus petit, puis les heures données par les familles, puis l'ancienneté de la candidature.",
+        "colonnes": {
+          "rang": "Rang",
+          "personne": "Personne",
+          "debloque": "Débloque",
+          "personnes": "Personnes",
+          "heures": "Heures"
+        },
+        "depuis": {
+          "one": "Dossier en attente depuis {n} jour",
+          "other": "Dossier en attente depuis {n} jours"
+        },
+        "aujourdhui": "Dossier reçu aujourd'hui",
+        "segment": "{cote} {tranche}, en {langue}",
+        "cotes": {
+          "garcons": "Garçons",
+          "filles": "Filles",
+          "hommes": "Hommes",
+          "femmes": "Femmes"
+        },
+        "tranches": {
+          "enfant_6_9": "de 6 à 9 ans",
+          "enfant_10_13": "de 10 à 13 ans",
+          "ado_14_17": "de 14 à 17 ans",
+          "adulte_18_plus": "de 18 ans et plus"
+        },
+        "autres": {
+          "one": "et {n} autre public",
+          "other": "et {n} autres publics"
+        },
+        "aucunSegment": "Aucune demande en attente dans ses langues.",
+        "heures": {
+          "toutes": "Ses heures couvrent toutes celles des familles",
+          "unePartie": "Ses heures couvrent une partie de celles des familles",
+          "nonDonnees": "Les familles n'ont pas donné d'heures",
+          "aucune": "Ses heures ne couvrent aucune de celles des familles"
+        },
+        "planifierDe": "Planifier l'entretien\u00a0: {nom}",
+        "nonPlanifiable": "Vous ne pouvez pas planifier cet entretien depuis ce dossier.",
+        "horsListe": {
+          "one": "{n} autre candidat prêt ne couvre aucune demande en attente\u00a0: il est dans la liste complète.",
+          "other": "{n} autres candidats prêts ne couvrent aucune demande en attente\u00a0: ils sont dans la liste complète."
+        },
+        "voirPlus": "Voir plus",
+        "voirTous": {
+          "one": "Voir le candidat en attente",
+          "other": "Voir les {n}"
+        },
+        "voirTousSansNombre": "Voir tous les candidats en attente",
+        "videAucuneDemande": "Aucune famille n'attend de classe pour l'instant\u00a0: aucun entretien ne débloque de demande.",
+        "videAucunPret": "Aucun candidat n'est prêt pour l'entretien\u00a0: les dossiers en cours n'ont pas encore passé toutes les vérifications.",
+        "videNeCouvrePas": "Des candidats attendent l'entretien, mais aucun ne peut enseigner dans une langue ou pour un public où des familles attendent.",
+        "videInconnue": "Aucun entretien à ranger pour le moment.",
+        "erreurTitre": "La liste des entretiens n'a pas pu être lue",
+        "erreurPhrase": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Réessayer\u00a0»\u00a0; si cela dure, ouvrez la liste complète des candidats.",
+        "sansDonnees": "La liste des entretiens n'a pas pu être chargée",
+        "curseurPerime": "La liste a changé depuis votre dernière lecture\u00a0: elle reprend au début.",
+        "plusEchec": "La suite de la liste n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Voir plus\u00a0» pour réessayer."
+      },
       "liste": {
         "titreGesteNonFait": "Geste non fait",
         "ouvrirDossier": "Ouvrir le dossier",
@@ -5745,8 +5830,6 @@
         "erreur": "L'activité récente n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant\u00a0; les compteurs restent justes.",
         "ligne": "{qui} · {quand}"
       },
-      "outilsTraitement": "Espace de traitement",
-      "outilsTraitementDetail": "Les dossiers d'identité et les demandes en attente, dans une seule file.",
       "outilsRegroupements": "Classes à ouvrir",
       "outilsRegroupementsDetail": "Les demandes des familles réunies quand elles se ressemblent, et la création de leur classe.",
       "outilsOffres": "Offres vitrine",
@@ -6264,7 +6347,7 @@
         "disponibilitesInconnues": "Les disponibilités {deNom} ne sont pas encore lisibles ici\u00a0: choisissez un jour et une heure ci-dessous.",
         "jour": "Jour",
         "heure": "Heure",
-        "heureValeur": "{heure}\u00a0h",
+        "heureValeur": "{heure}:00",
         "fuseauEnseignant": "Heures lues dans le fuseau {fuseau}, celui de l'enseignant.",
         "fuseauDefaut": "Heures lues dans le fuseau {fuseau}, retenu par défaut.",
         "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}, celui que le serveur retient pour l'instant. Le fuseau de l'enseignant sera pris en compte dès que le serveur l'acceptera.",
@@ -7219,10 +7302,11 @@
     },
     "ficheEleve": {
       "fil": "Personnes",
+      "titre": "Dossier de l'élève",
       "introuvable": {
         "titre": "Cette fiche est introuvable",
         "phrase": "Aucun élève ne porte cet identifiant, ou la personne a été retirée. Revenez à la liste pour la chercher.",
-        "retour": "Revenir à Personnes"
+        "retour": "Revenir aux élèves"
       },
       "sansDonnees": "La fiche de cet élève n'a pas pu être chargée",
       "ouvrir": "Ouvrir la fiche",
@@ -19437,7 +19521,8 @@
       "double_titulaire": "Le titulaire de la famille n'est jamais retiré comme profil en double : choisissez l'autre profil.",
       "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
       "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
-      "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite."
+      "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.",
+      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19450,6 +19535,7 @@
       "enPause": "En pause",
       "partis": "Partis",
       "seancesReportees": "Séances reportées",
+      "demandesFamilles": "Demandes des familles",
       "equipeDirection": "Équipe de la direction",
       "contactsMasques": "Contacts masqués"
     },
@@ -20048,6 +20134,7 @@
         "langueManque": "Choisissez la langue du cours, puis continuez.",
         "gardeManque": "Choisissez le profil à garder, puis continuez.",
         "factureSansEquivalent": "Facture de {mois} : elle n'existe que sur ce profil",
+        "boursesFermees": "Bourse du profil retiré fermée (le profil gardé a la même)",
         "rangARevoir": "La remise de fratrie du profil gardé reste à revoir pour {mois}.",
         "seancesHorsClasse": "Places dans des séances à venir hors classe, non touchées : {n}",
         "pausesNonRetablies": "Pauses annulées qui ne reviennent pas : {n}",

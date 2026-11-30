@@ -17,7 +17,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_suppressions_admin.dart';
@@ -45,7 +44,6 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../mfa_controleur/double_verification.dart';
 import 'retraits_section.dart';
@@ -200,7 +198,6 @@ class _SuppressionsPageState extends ConsumerState<SuppressionsPage> {
       titre: a.titre,
       // La section des comptes supprimes porte sa propre phrase de contexte.
       sousTitre: _section == SectionSuppressions.demandes ? a.sousTitre : null,
-      entete: SousNavigationDomaine(onglets: ongletsPersonnes(), indexActif: 5),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

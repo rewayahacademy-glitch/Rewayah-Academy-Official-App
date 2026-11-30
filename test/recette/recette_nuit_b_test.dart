@@ -45,7 +45,6 @@ const Map<AppRole, List<String>> _routes = <AppRole, List<String>>{
     Routes.adminOperationsPilotage,
     Routes.adminOperationsRegroupements,
     Routes.adminOperationsOffres,
-    Routes.adminOperationsTraitement,
     Routes.adminPedagogie,
     Routes.adminPedagogieDiagnostics,
     Routes.adminPedagogieEvaluations,

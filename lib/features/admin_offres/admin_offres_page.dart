@@ -26,6 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/port_offres_admin.dart';
@@ -122,6 +124,10 @@ class _AdminOffresPageEtat extends ConsumerState<AdminOffresPage> {
     final o = t.admin.offres;
 
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.operations,
+        chemin: Routes.adminOperationsOffres,
+      ),
       titre: o.titre,
       sousTitre: o.sousTitre,
       child: Align(
