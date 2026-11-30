@@ -480,7 +480,11 @@ void main() {
       expect(find.text(t.vitrine.nbEnseignants(n: 12)), findsOneWidget);
       expect(find.text(t.vitrine.nbLangues(n: 3)), findsOneWidget);
       // Jamais un code de langue a l'ecran.
-      expect(find.text(t.vitrine.enLangue(langue: 'poular')), findsOneWidget);
+      expect(
+        find.text(t.vitrine.enLangue(langue: t.vitrine.langues.poular)),
+        findsOneWidget,
+      );
+      expect(find.textContaining('poular'), findsNothing);
       expect(find.textContaining('francais'), findsNothing);
     });
 
