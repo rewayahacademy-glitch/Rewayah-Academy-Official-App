@@ -930,10 +930,10 @@
       "depend_de": [
         "PERF-S"
       ],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-perf-c",
       "pr": 769,
-      "preuve": "PR en brouillon ; captures R3 et branchement de com_lister_fils_resume et des photos demandés le 30/11. Relevé en production (29/11) : 96 personnes avec une session active en 24 h, 91 candidats sur 93 lecteurs de la messagerie."
+      "preuve": "Relevé en production (29/11) : 96 personnes avec une session active en 24 h, 91 candidats sur 93 lecteurs de la messagerie. Livré : onglet caché sans relecture (direction ≈ 173 appels/h → 0 ; candidat 34 → 0, comptés par tests), non-lus légers pour candidats et enseignants, liste des Messages par pages de com_lister_fils_resume sans perte (« Non lus », « Nouveaux », recherche et Accueil lisent les pages suivantes au besoin ; régression relevée par le pilote et corrigée : 598 fils de la direction), photos regroupées (50 avatars en 1 appel, URL signées groupées). CI verte sur 13465a5103, main inclus. Fusionnée le 30/11 (05ff77f363). Aucune migration. NON PROUVÉ en production. RESTE (lot serveur) : Accueil (4 lister_candidatures), comptes_admin_page, recherche des fils au serveur, aperçu du dernier non-lu, validité des URL de photo ; abonnements temps réel encore ouverts onglet caché ; chute du canal de la direction inexpliquée."
     },
     {
       "id": "LIVRES-1",
