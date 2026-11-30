@@ -15,6 +15,7 @@ import '../../core/admin/service_groupes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/affectation_refusee.dart';
+import '../../core/planning/heures_classe.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/apercu_creneau.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
@@ -25,10 +26,6 @@ import '../../core/widgets/menu_filtre.dart';
 import '../creneaux/plages.dart' show jourCapitalise;
 import 'bas_de_feuille.dart';
 import 'refus_deplacement_libelles.dart';
-
-/// La plage d'heures proposee, celle de la creation d'une Classe (6 h - 21 h).
-const int _heureDebut = 6;
-const int _heureFin = 21;
 
 /// Ouvre la feuille « Ajouter un creneau » pour [groupe].
 void ouvrirAjoutCreneau(
@@ -190,10 +187,12 @@ class _FeuilleCreneauEtat extends ConsumerState<FeuilleCreneau> {
             libelle: f.heure,
             valeur: _heure,
             entrees: <EntreeFiltre<int>>[
-              for (int h = _heureDebut; h <= _heureFin; h++)
+              for (final int h in heuresClasse)
                 EntreeFiltre<int>(
                   valeur: h,
-                  libelle: LibellesGroupe.insecable(f.heureValeur(heure: '$h')),
+                  libelle: LibellesGroupe.insecable(
+                    f.heureValeur(heure: heureClasseDeuxChiffres(h)),
+                  ),
                 ),
             ],
             onChoix: (int? h) {

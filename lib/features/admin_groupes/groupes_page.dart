@@ -20,6 +20,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/affectation_refusee.dart';
+import '../../core/planning/heures_classe.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
@@ -1348,10 +1349,6 @@ int _seuilParDefaut(TypePublicGroupe type) => switch (type) {
 /// Les seuils proposes : tout le domaine SQL `seuil_max between 1 and 6`.
 const List<int> _seuilsProposes = <int>[1, 2, 3, 4, 5, 6];
 
-/// La plage d'heures proposee, celle de la grille de la semaine (6 h - 21 h).
-const int _heureDebut = 6;
-const int _heureFin = 21;
-
 /// Le formulaire de creation d'une classe (CLASSE-FORM-1).
 ///
 /// Semi-automatique (K-57) : le public et le genre se choisissent, la liste
@@ -1817,10 +1814,12 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
             libelle: f.heure,
             valeur: _heure,
             entrees: <EntreeFiltre<int>>[
-              for (int h = _heureDebut; h <= _heureFin; h++)
+              for (final int h in heuresClasse)
                 EntreeFiltre<int>(
                   valeur: h,
-                  libelle: LibellesGroupe.insecable(f.heureValeur(heure: '$h')),
+                  libelle: LibellesGroupe.insecable(
+                    f.heureValeur(heure: heureClasseDeuxChiffres(h)),
+                  ),
                 ),
             ],
             onChoix: (int? h) {
@@ -2679,11 +2678,11 @@ class _LigneAutreCreneau extends StatelessWidget {
               libelle: f.heure,
               valeur: heure,
               entrees: <EntreeFiltre<int>>[
-                for (int h = _heureDebut; h <= _heureFin; h++)
+                for (final int h in heuresClasse)
                   EntreeFiltre<int>(
                     valeur: h,
                     libelle: LibellesGroupe.insecable(
-                      f.heureValeur(heure: '$h'),
+                      f.heureValeur(heure: heureClasseDeuxChiffres(h)),
                     ),
                   ),
               ],

@@ -37262,8 +37262,8 @@ class Traductions$admin$groupes$formulaire$fr {
 	/// fr: 'Heure'
 	String get heure => 'Heure';
 
-	/// fr: '{heure} h'
-	String heureValeur({required Object heure}) => '${heure} h';
+	/// fr: '{heure}:00'
+	String heureValeur({required Object heure}) => '${heure}:00';
 
 	/// fr: 'Heures lues dans le fuseau {fuseau}, celui de l'enseignant.'
 	String fuseauEnseignant({required Object fuseau}) => 'Heures lues dans le fuseau ${fuseau}, celui de l\'enseignant.';
@@ -70820,7 +70820,7 @@ extension on Traductions {
 			'admin.groupes.formulaire.disponibilitesInconnues' => ({required Object deNom}) => 'Les disponibilités ${deNom} ne sont pas encore lisibles ici : choisissez un jour et une heure ci-dessous.',
 			'admin.groupes.formulaire.jour' => 'Jour',
 			'admin.groupes.formulaire.heure' => 'Heure',
-			'admin.groupes.formulaire.heureValeur' => ({required Object heure}) => '${heure} h',
+			'admin.groupes.formulaire.heureValeur' => ({required Object heure}) => '${heure}:00',
 			'admin.groupes.formulaire.fuseauEnseignant' => ({required Object fuseau}) => 'Heures lues dans le fuseau ${fuseau}, celui de l\'enseignant.',
 			'admin.groupes.formulaire.fuseauDefaut' => ({required Object fuseau}) => 'Heures lues dans le fuseau ${fuseau}, retenu par défaut.',
 			'admin.groupes.formulaire.fuseauNonTransmis' => ({required Object fuseau}) => 'Heures lues dans le fuseau ${fuseau}, celui que le serveur retient pour l\'instant. Le fuseau de l\'enseignant sera pris en compte dès que le serveur l\'acceptera.',
