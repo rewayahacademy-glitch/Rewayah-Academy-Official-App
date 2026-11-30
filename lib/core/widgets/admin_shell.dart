@@ -420,134 +420,144 @@ class AdminShell extends StatelessWidget {
       sousLiens: compteursSousLiens,
       domaines: compteursDomaines,
       child: NavigationDeCoquille(
-      child: Scaffold(
-        // Telephone : le tiroir du bouton Menu. Tablette (600 a 1199) : le
-        // panneau entier, ouvert par le bouton du rail, PAR-DESSUS la page
-        // avec un voile (Material 3 « Modal navigation drawer » ; point 6 de
-        // la revue, NAV-SOUS-LIENS) : la page garde sa largeur.
-        drawer: switch (chrome) {
-          ChromeNavigation.barreBasse => _Tiroir(
-            domaines: domaines,
-            indexActif: actif,
-            onChoisir: choisir,
-            onCompte: onCompte,
-            onStudio: studio,
-            onRechercheMetier: onRechercheMetier,
-            onAccueil: accueil,
-          ),
-          ChromeNavigation.rail => _Tiroir(
-            domaines: domaines,
-            indexActif: actif,
-            onChoisir: choisir,
-            onCompte: onCompte,
-            onAccueil: accueil,
-            sousLiens: sousLiens,
-            cheminCourant: cheminCourant,
-            onAller: onAller,
-            surTablette: true,
-          ),
-          ChromeNavigation.barreLaterale => null,
-        },
-        body: switch (chrome) {
-          ChromeNavigation.barreBasse => Column(
-            children: <Widget>[
-              _BarreMobile(
-                onRecherche: onAller,
-                onCompte: onCompte,
-                cloche: cloche,
-                messages: messages,
-                notifications: notifications == null
-                    ? null
-                    : clocheNotifications ??
-                          ClocheNotifications(
-                            onPress: notifications,
-                            actif: notificationsActives,
-                          ),
-                studio: studio != null,
-                onRechercheMetier: onRechercheMetier,
-              ),
-              // La barre a deja pose la zone sure du haut (encoche, barre
-              // d'etat) : la page en dessous ne la repose pas, sinon un vide
-              // de la hauteur de l'encoche separe la barre du titre.
-              // Lu SOUS le `Scaffold` (`Builder`) : celui-ci a deja retire du
-              // corps l'encart du clavier ; relire celui du dessus le ferait
-              // eviter deux fois.
-              Expanded(
-                child: Builder(
-                  builder: (BuildContext corps) => MediaQuery.removePadding(
-                    context: corps,
-                    removeTop: true,
-                    child: contenu(avecActions: false),
+        child: Scaffold(
+          // Telephone : le tiroir du bouton Menu. Tablette (600 a 1199) : le
+          // panneau entier, ouvert par le bouton du rail, PAR-DESSUS la page
+          // avec un voile (Material 3 « Modal navigation drawer » ; point 6 de
+          // la revue, NAV-SOUS-LIENS) : la page garde sa largeur.
+          drawer: switch (chrome) {
+            ChromeNavigation.barreBasse => _Tiroir(
+              domaines: domaines,
+              indexActif: actif,
+              onChoisir: choisir,
+              onCompte: onCompte,
+              onStudio: studio,
+              onRechercheMetier: onRechercheMetier,
+              onAccueil: accueil,
+            ),
+            ChromeNavigation.rail => _Tiroir(
+              domaines: domaines,
+              indexActif: actif,
+              onChoisir: choisir,
+              onCompte: onCompte,
+              onAccueil: accueil,
+              sousLiens: sousLiens,
+              cheminCourant: cheminCourant,
+              onAller: onAller,
+              surTablette: true,
+            ),
+            ChromeNavigation.barreLaterale => null,
+          },
+          body: switch (chrome) {
+            ChromeNavigation.barreBasse => Column(
+              children: <Widget>[
+                _BarreMobile(
+                  onRecherche: onAller,
+                  onCompte: onCompte,
+                  cloche: cloche,
+                  messages: messages,
+                  notifications: notifications == null
+                      ? null
+                      : clocheNotifications ??
+                            ClocheNotifications(
+                              onPress: notifications,
+                              actif: notificationsActives,
+                            ),
+                  studio: studio != null,
+                  onRechercheMetier: onRechercheMetier,
+                ),
+                // La barre a deja pose la zone sure du haut (encoche, barre
+                // d'etat) : la page en dessous ne la repose pas, sinon un vide
+                // de la hauteur de l'encoche separe la barre du titre.
+                // Lu SOUS le `Scaffold` (`Builder`) : celui-ci a deja retire du
+                // corps l'encart du clavier ; relire celui du dessus le ferait
+                // eviter deux fois.
+                Expanded(
+                  child: Builder(
+                    builder: (BuildContext corps) => MediaQuery.removePadding(
+                      context: corps,
+                      removeTop: true,
+                      // PORTRAIT-LIENS (29/11/2026) : au telephone, la coquille
+                      // annonce aux pages la table que le panneau montrerait ;
+                      // la sous-navigation de chaque page la lit, elle ne
+                      // recopie plus sa propre liste.
+                      child: sousLiens.isEmpty
+                          ? contenu(avecActions: false)
+                          : SousNavigationCoquille(
+                              domaines: sousLiens,
+                              chemin: cheminCourant,
+                              child: contenu(avecActions: false),
+                            ),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          ChromeNavigation.rail => Row(
-            children: <Widget>[
-              // NAV-SOUS-LIENS (point 6) : sous 1200, le bouton du rail ouvre
-              // le panneau par-dessus la page, avec un voile.
-              Builder(
-                builder: (BuildContext dansScaffold) => _Rail(
-                  domaines: domaines,
-                  indexActif: actif,
-                  onChoisir: choisir,
-                  onAccueil: accueil,
-                  onBasculer: () => Scaffold.of(dansScaffold).openDrawer(),
-                  sousLiens: sousLiens,
-                  cheminCourant: cheminCourant,
-                  onAller: onAller,
-                  pied: _pied(repliee: true),
+              ],
+            ),
+            ChromeNavigation.rail => Row(
+              children: <Widget>[
+                // NAV-SOUS-LIENS (point 6) : sous 1200, le bouton du rail ouvre
+                // le panneau par-dessus la page, avec un voile.
+                Builder(
+                  builder: (BuildContext dansScaffold) => _Rail(
+                    domaines: domaines,
+                    indexActif: actif,
+                    onChoisir: choisir,
+                    onAccueil: accueil,
+                    onBasculer: () => Scaffold.of(dansScaffold).openDrawer(),
+                    sousLiens: sousLiens,
+                    cheminCourant: cheminCourant,
+                    onAller: onAller,
+                    pied: _pied(repliee: true),
+                  ),
                 ),
-              ),
-              Expanded(child: pageCouverte()),
-            ],
-          ),
-          ChromeNavigation.barreLaterale => Row(
-            children: <Widget>[
-              // NAV-REFONTE etape 4 : a partir de 1200, le bouton du panneau,
-              // toujours a la meme place ; le choix est garde par appareil
-              // (`navigation.repliee`, partage avec les roles).
-              Consumer(
-                builder: (BuildContext _, WidgetRef ref, Widget? _) {
-                  final bool repliee =
-                      ref.watch(navigationReplieeProvider) ?? false;
-                  void basculer() => ref
-                      .read(navigationReplieeProvider.notifier)
-                      .choisir(repliee: !repliee);
-                  return repliee
-                      ? _Rail(
-                          domaines: domaines,
-                          indexActif: actif,
-                          onChoisir: choisir,
-                          onAccueil: accueil,
-                          onBasculer: basculer,
-                          sousLiens: sousLiens,
-                          cheminCourant: cheminCourant,
-                          onAller: onAller,
-                          pied: _pied(repliee: true),
-                        )
-                      : _Sidebar(
-                          domaines: domaines,
-                          indexActif: actif,
-                          onChoisir: choisir,
-                          onAccueil: accueil,
-                          onBasculer: basculer,
-                          sousLiens: sousLiens,
-                          cheminCourant: cheminCourant,
-                          onAller: onAller,
-                          pied: _pied(repliee: false),
-                        );
-                },
-              ),
-              // Un panneau contextuel pourra prendre place a droite du contenu
-              // le jour ou un ecran en aura besoin. Rien n'en a besoin
-              // aujourd'hui : ce commentaire tient la place, pas un widget vide.
-              Expanded(child: pageCouverte()),
-            ],
-          ),
-        },
-      ),
+                Expanded(child: pageCouverte()),
+              ],
+            ),
+            ChromeNavigation.barreLaterale => Row(
+              children: <Widget>[
+                // NAV-REFONTE etape 4 : a partir de 1200, le bouton du panneau,
+                // toujours a la meme place ; le choix est garde par appareil
+                // (`navigation.repliee`, partage avec les roles).
+                Consumer(
+                  builder: (BuildContext _, WidgetRef ref, Widget? _) {
+                    final bool repliee =
+                        ref.watch(navigationReplieeProvider) ?? false;
+                    void basculer() => ref
+                        .read(navigationReplieeProvider.notifier)
+                        .choisir(repliee: !repliee);
+                    return repliee
+                        ? _Rail(
+                            domaines: domaines,
+                            indexActif: actif,
+                            onChoisir: choisir,
+                            onAccueil: accueil,
+                            onBasculer: basculer,
+                            sousLiens: sousLiens,
+                            cheminCourant: cheminCourant,
+                            onAller: onAller,
+                            pied: _pied(repliee: true),
+                          )
+                        : _Sidebar(
+                            domaines: domaines,
+                            indexActif: actif,
+                            onChoisir: choisir,
+                            onAccueil: accueil,
+                            onBasculer: basculer,
+                            sousLiens: sousLiens,
+                            cheminCourant: cheminCourant,
+                            onAller: onAller,
+                            pied: _pied(repliee: false),
+                          );
+                  },
+                ),
+                // Un panneau contextuel pourra prendre place a droite du contenu
+                // le jour ou un ecran en aura besoin. Rien n'en a besoin
+                // aujourd'hui : ce commentaire tient la place, pas un widget vide.
+                Expanded(child: pageCouverte()),
+              ],
+            ),
+          },
+        ),
       ),
     );
   }
@@ -1300,24 +1310,24 @@ class _PastilleRail extends StatelessWidget {
         alignment: AlignmentDirectional.center,
         children: <Widget>[
           Center(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: fond,
-            borderRadius: AppRadius.arrondiSm,
-          ),
-          child: SizedBox(
-            width: AppSpacing.titreEcran + AppSpacing.sm,
-            height: AppSpacing.xxxl,
-            child: Center(
-              child: IconTheme(
-                data: encre.asIconTheme(size: AppSpacing.xxl),
-                child: Icon(
-                  selectionnee ? domaine.icone.actif : domaine.icone.repos,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: fond,
+                borderRadius: AppRadius.arrondiSm,
+              ),
+              child: SizedBox(
+                width: AppSpacing.titreEcran + AppSpacing.sm,
+                height: AppSpacing.xxxl,
+                child: Center(
+                  child: IconTheme(
+                    data: encre.asIconTheme(size: AppSpacing.xxl),
+                    child: Icon(
+                      selectionnee ? domaine.icone.actif : domaine.icone.repos,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
           ),
           if (nombre > 0)
             PositionedDirectional(
@@ -1504,9 +1514,8 @@ class _SousLiens extends StatelessWidget {
                                       : palette.inkStrong.applyTo(base),
                                 ),
                                 nombre:
-                                    CompteursBarre.of(
-                                      context,
-                                    )?.sousLiens[lien.chemin] ??
+                                    CompteursBarre.of(context)
+                                        ?.sousLiens[lien.chemin] ??
                                     0,
                               ),
                             ),

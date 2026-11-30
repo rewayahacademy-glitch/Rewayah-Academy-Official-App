@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../admin/admin_domaine.dart' show SousLien, sousLienCourant;
 import '../admin/sous_liens_coquille.dart';
 import '../i18n/strings.g.dart';
 import 'controle_segmente.dart';
@@ -58,14 +59,28 @@ class SousNavigationDomaine extends StatelessWidget {
     // une, elle n'est pas montree.
     // BE-2b : la coquille peut ne laisser ouvertes que certaines pages (un
     // compte a portee restreinte) ; les autres sections ne sont pas montrees.
+    // PORTRAIT-LIENS (29/11/2026) : au telephone, la coquille annonce la table
+    // des pages du domaine, la meme que celle du panneau ; elle prime sur la
+    // liste que la page recopie (une seule source par coquille).
+    final SousNavigationCoquille? coquille = SousNavigationCoquille.de(context);
+    final List<SousLien>? duDomaine = coquille?.domaineDe(
+      onglets.map((({String libelle, String chemin}) o) => o.chemin),
+    );
+    final SousLien? courantDuDomaine = duDomaine == null
+        ? null
+        : sousLienCourant(duDomaine, coquille!.chemin);
+    final List<({String libelle, String chemin})> liste = duDomaine ?? onglets;
+    final int actif = duDomaine == null
+        ? indexActif
+        : (courantDuDomaine == null ? -1 : duDomaine.indexOf(courantDuDomaine));
     final Set<String>? ouvertes = PagesOuvertesCoquille.de(context);
     if (ouvertes != null) {
-      final String? courant = indexActif >= 0 && indexActif < onglets.length
-          ? onglets[indexActif].chemin
+      final String? courant = actif >= 0 && actif < liste.length
+          ? liste[actif].chemin
           : null;
       final List<({String libelle, String chemin})> gardes =
           <({String libelle, String chemin})>[
-            for (final ({String libelle, String chemin}) o in onglets)
+            for (final ({String libelle, String chemin}) o in liste)
               if (ouvertes.contains(o.chemin)) o,
           ];
       return _SousNavigation(
@@ -79,8 +94,8 @@ class SousNavigationDomaine extends StatelessWidget {
       );
     }
     return _SousNavigation(
-      onglets: onglets,
-      indexActif: indexActif,
+      onglets: liste,
+      indexActif: actif,
       menuAuContenu: menuAuContenu,
     );
   }
