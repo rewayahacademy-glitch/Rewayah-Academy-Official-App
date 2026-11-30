@@ -589,9 +589,9 @@
         "preuve": "Fusionnée 92ea90bfa3 (CI verte). Installées le 29/11 : ge_vitrine_reglages 20261129062822, ge_vitrine_source_classe 062833 (réécriture de 2 CHECK, table vide, aucune seconde confirmation), ge_vitrine_coeur 063017, ge_vitrine_portes 063147. 16 fonctions, md5 16/16 égaux ; portes publiques authenticated seul ; app_config 148 → 150 ; gestes 48 → 50. Nouveau md5 de classes_conseillees : c1570d52… Reste : preuve du directeur (avec VT-F et VT-D)."
       },
       "vt_f": {
-        "etat": "a_refaire",
+        "etat": "finitions",
         "pr": 778,
-        "raison": "Refusé par le directeur le 30/11 vers 20 h UTC (« tu as jeté les maquettes des vitrines […] immonde ») : l'écran de la PR #778 ne suit pas la maquette v2 (accueil, recherche animée, cartes teintées, heure en grand, 14 cas). Le pilote ne l'avait pas comparé à la maquette avant. Rien n'est fusionné. Relancé le même soir avec la maquette comme critère d'acceptation et une comparaison capture par capture."
+        "raison": "Refaite d'après la maquette (b3388600bc) : 56 comparaisons côte à côte relues par le pilote (résultats 1440 et 390 conformes : panneaux teintés, heure en grand, puces, état, nombres, Choisir sombre). Finitions demandées : titre, taille de l'heure, « peul », sous-titre, halo, chevron. Nombres d'enseignants et de langues attendus d'OF-S4a."
       },
       "vt_d": {
         "etat": "en_prod",
@@ -1032,10 +1032,10 @@
       "titre": "Gestes au socle qui enveloppent l'existant : creer_classe, changer_enseignant_classe, regler_classe, modifier_creneaux_classe, fermer_classe, fixer_date_seance, designer_remplacant, capacité seances.gerer",
       "zone": "serveur",
       "modele": "sonnet",
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-cl-s3",
-      "pr": null,
-      "preuve": null
+      "pr": 779,
+      "preuve": "Fusionnée le 30/11 (bf0902a90e) après CI entièrement verte sur 041e427f78 et rejeu du pilote sur Postgres 16 nu (655 migrations ; scenarios_cl_s3, cl_s2, cl_s1, moteurs_parite, ge_socle, ge_equipe, af_liste_blanche_volatiles, ge_placement verts). Installée le 30/11 : cl_s3_fondations, cl_s3_creer_changer_enseignant, cl_s3_regler_creneaux, cl_s3_fermer_seances. Les 7 gestes ont en production la même empreinte md5 que sur la base de rejeu ; les 13 anciennes fonctions retouchées gardent anon sans droit (0 sur 13) ; seule différence relevée avant la retouche : un commentaire absent du corps installé de designer_remplacant_admin(4 paramètres), sans effet. 43 capacités, 7 gestes au catalogue, aucune donnée touchée (nature_fermeture nulle partout). Relu par le pilote ; relecture Fable non faite (économie demandée par le directeur). Bloqué : partie argent de fermer_classe (D3, D4) ; « débutant » = debut_lettres et lettres_avec_aide (D8 à confirmer) ; R5 non vérifiée au changement de créneau."
     },
     {
       "id": "CL-E2",
@@ -1044,6 +1044,16 @@
       "modele": "sonnet",
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-cl-e2",
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "OF-S4a",
+      "titre": "Nombres de la carte de la vitrine (D9, D10) : nb_enseignants (recrutés et verifications ensemble), nb_langues, langues ; seuil D13 non touché",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-of-s4a",
       "pr": null,
       "preuve": null
     }
