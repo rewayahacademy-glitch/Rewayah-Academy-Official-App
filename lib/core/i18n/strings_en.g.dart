@@ -2700,6 +2700,12 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get plusDe20Enseignants => 'More than 20 teachers for this slot';
+	@override String get plusDe20Enseignantes => 'More than 20 teachers for this slot';
+	@override String get etapePlusDe20 => 'More than 20 teachers';
+	@override String get detLangues => 'The languages';
+	@override String detLanguesTexte({required Object langues}) => 'This slot also exists in ${langues}.';
+	@override String get et => 'and';
 	@override String get titre => 'Choose a slot';
 	@override String get publicGarcons => 'Boys';
 	@override String get publicFilles => 'Girls';
@@ -50247,6 +50253,12 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.lien.grandParent' => 'grandparent',
 			'nomsDoubles.verif.lien.oncleTante' => 'uncle or aunt',
 			'nomsDoubles.verif.lien.frereSoeur' => 'brother or sister',
+			'vitrine.plusDe20Enseignants' => 'More than 20 teachers for this slot',
+			'vitrine.plusDe20Enseignantes' => 'More than 20 teachers for this slot',
+			'vitrine.etapePlusDe20' => 'More than 20 teachers',
+			'vitrine.detLangues' => 'The languages',
+			'vitrine.detLanguesTexte' => ({required Object langues}) => 'This slot also exists in ${langues}.',
+			'vitrine.et' => 'and',
 			'vitrine.titre' => 'Choose a slot',
 			'vitrine.publicGarcons' => 'Boys',
 			'vitrine.publicFilles' => 'Girls',
@@ -50351,14 +50363,14 @@ extension on TraductionsEn {
 			'vitrine.detClasse' => 'The class',
 			'vitrine.detClasseTexte' => ({required Object duree}) => 'Sessions of ${duree}, always with the class\'s own teacher.',
 			'vitrine.detSur' => 'What is certain',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.detPas' => 'What is not certain yet',
 			'vitrine.detDelai' => 'The wait',
 			'vitrine.detPourquoi' => 'Why we recommend it',
 			'vitrine.detEnsuite' => 'Next',
 			'vitrine.detEnsuiteTexte' => 'You can change slot until the class is confirmed.',
 			'vitrine.surPlace' => 'The class exists, with its own teacher.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.surBientot' => 'Enough families chose this slot to form a class.',
 			'vitrine.surFormation' => 'This slot is published: it is waiting for other families.',
 			'vitrine.pasPlace' => 'Your choice does not reserve the place: the management confirms the placement.',

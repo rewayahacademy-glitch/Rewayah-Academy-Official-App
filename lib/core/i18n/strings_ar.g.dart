@@ -2771,6 +2771,12 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get plusDe20Enseignants => 'أكثر من 20 معلّمًا لهذا الموعد';
+	@override String get plusDe20Enseignantes => 'أكثر من 20 معلّمة لهذا الموعد';
+	@override String get etapePlusDe20 => 'أكثر من 20 معلّمًا';
+	@override String get detLangues => 'اللغات';
+	@override String detLanguesTexte({required Object langues}) => 'هذا الموعد موجود أيضًا بـ⁨${langues}⁩.';
+	@override String get et => 'و';
 	@override String get titre => 'اختيار موعد';
 	@override String get publicGarcons => 'أولاد';
 	@override String get publicFilles => 'بنات';
@@ -51366,6 +51372,12 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.lien.grandParent' => 'جد أو جدة',
 			'nomsDoubles.verif.lien.oncleTante' => 'عم أو عمة أو خال أو خالة',
 			'nomsDoubles.verif.lien.frereSoeur' => 'أخ أو أخت',
+			'vitrine.plusDe20Enseignants' => 'أكثر من 20 معلّمًا لهذا الموعد',
+			'vitrine.plusDe20Enseignantes' => 'أكثر من 20 معلّمة لهذا الموعد',
+			'vitrine.etapePlusDe20' => 'أكثر من 20 معلّمًا',
+			'vitrine.detLangues' => 'اللغات',
+			'vitrine.detLanguesTexte' => ({required Object langues}) => 'هذا الموعد موجود أيضًا بـ⁨${langues}⁩.',
+			'vitrine.et' => 'و',
 			'vitrine.titre' => 'اختيار موعد',
 			'vitrine.publicGarcons' => 'أولاد',
 			'vitrine.publicFilles' => 'بنات',
@@ -51470,14 +51482,14 @@ extension on TraductionsAr {
 			'vitrine.detClasse' => 'الفصل',
 			'vitrine.detClasseTexte' => ({required Object duree}) => 'حصص مدتها ⁨${duree}⁩، دائمًا مع معلّم الفصل نفسه.',
 			'vitrine.detSur' => 'المؤكد',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.detPas' => 'غير المؤكد بعد',
 			'vitrine.detDelai' => 'المدة',
 			'vitrine.detPourquoi' => 'لماذا ننصحكم به',
 			'vitrine.detEnsuite' => 'بعد ذلك',
 			'vitrine.detEnsuiteTexte' => 'يمكنكم تغيير الموعد ما دام الفصل غير مؤكَّد.',
 			'vitrine.surPlace' => 'الفصل موجود، مع معلّمه.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.surBientot' => 'اختارت عائلات كافية هذا الموعد لتكوين فصل.',
 			'vitrine.surFormation' => 'هذا الموعد منشور: ينتظر عائلات أخرى.',
 			'vitrine.pasPlace' => 'اختياركم لا يحجز المكان: الإدارة تؤكد التوزيع.',

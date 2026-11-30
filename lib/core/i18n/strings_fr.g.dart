@@ -5053,6 +5053,24 @@ class Traductions$vitrine$fr {
 
 	// Translations
 
+	/// fr: 'Plus de 20 enseignants pour ce créneau'
+	String get plusDe20Enseignants => 'Plus de 20 enseignants pour ce créneau';
+
+	/// fr: 'Plus de 20 enseignantes pour ce créneau'
+	String get plusDe20Enseignantes => 'Plus de 20 enseignantes pour ce créneau';
+
+	/// fr: 'Plus de 20 enseignants'
+	String get etapePlusDe20 => 'Plus de 20 enseignants';
+
+	/// fr: 'Les langues'
+	String get detLangues => 'Les langues';
+
+	/// fr: 'Ce créneau existe aussi en {langues}.'
+	String detLanguesTexte({required Object langues}) => 'Ce créneau existe aussi en ${langues}.';
+
+	/// fr: 'et'
+	String get et => 'et';
+
 	/// fr: 'Choisir un créneau'
 	String get titre => 'Choisir un créneau';
 
@@ -83188,6 +83206,12 @@ extension on Traductions {
 			'nomsDoubles.verif.lien.grandParent' => 'grand-parent',
 			'nomsDoubles.verif.lien.oncleTante' => 'oncle ou tante',
 			'nomsDoubles.verif.lien.frereSoeur' => 'frère ou sœur',
+			'vitrine.plusDe20Enseignants' => 'Plus de 20 enseignants pour ce créneau',
+			'vitrine.plusDe20Enseignantes' => 'Plus de 20 enseignantes pour ce créneau',
+			'vitrine.etapePlusDe20' => 'Plus de 20 enseignants',
+			'vitrine.detLangues' => 'Les langues',
+			'vitrine.detLanguesTexte' => ({required Object langues}) => 'Ce créneau existe aussi en ${langues}.',
+			'vitrine.et' => 'et',
 			'vitrine.titre' => 'Choisir un créneau',
 			'vitrine.publicGarcons' => 'Garçons',
 			'vitrine.publicFilles' => 'Filles',
@@ -83292,14 +83316,14 @@ extension on Traductions {
 			'vitrine.detClasse' => 'La classe',
 			'vitrine.detClasseTexte' => ({required Object duree}) => 'Séances de ${duree}, toujours avec l\'enseignant attitré de la classe.',
 			'vitrine.detSur' => 'Ce qui est sûr',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.detPas' => 'Ce qui ne l\'est pas encore',
 			'vitrine.detDelai' => 'Le délai',
 			'vitrine.detPourquoi' => 'Pourquoi nous vous le conseillons',
 			'vitrine.detEnsuite' => 'Ensuite',
 			'vitrine.detEnsuiteTexte' => 'Vous pouvez changer de créneau tant que la classe n\'est pas confirmée.',
 			'vitrine.surPlace' => 'La classe existe, avec son enseignant attitré.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.surBientot' => 'Assez de familles ont choisi ce créneau pour former une classe.',
 			'vitrine.surFormation' => 'Ce créneau est publié : il attend d\'autres familles.',
 			'vitrine.pasPlace' => 'Votre choix ne réserve pas la place : la direction confirme le placement.',

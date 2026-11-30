@@ -59,6 +59,7 @@ class VitrineDemo implements PortVitrine {
                 cote: cote,
                 nbEnseignants: 3,
                 nbLangues: 2,
+                langues: const <String>['english', 'francais'],
                 creneaux: const <CreneauVitrine>[
                   CreneauVitrine(
                     jour: 1,
@@ -117,6 +118,7 @@ class VitrineDemo implements PortVitrine {
                 cote: cote,
                 nbEnseignants: 2,
                 nbLangues: 2,
+                langues: const <String>['english', 'francais'],
                 creneaux: const <CreneauVitrine>[
                   CreneauVitrine(
                     jour: 2,
@@ -150,6 +152,7 @@ class VitrineDemo implements PortVitrine {
                 langue: 'poular',
                 cote: cote,
                 nbLangues: 2,
+                langues: const <String>['francais', 'poular'],
                 creneaux: const <CreneauVitrine>[
                   CreneauVitrine(jour: 3, heure: 17, duree: 60),
                   CreneauVitrine(jour: 6, heure: 17, duree: 60),
@@ -165,6 +168,7 @@ class VitrineDemo implements PortVitrine {
                 cote: cote,
                 nbEnseignants: 12,
                 nbLangues: 3,
+                langues: const <String>['english', 'francais', 'poular'],
                 creneaux: const <CreneauVitrine>[
                   CreneauVitrine(jour: 2, heure: 17, duree: 60),
                   CreneauVitrine(jour: 4, heure: 17, duree: 60),
@@ -178,6 +182,7 @@ class VitrineDemo implements PortVitrine {
                 cote: cote,
                 nbEnseignants: 6,
                 nbLangues: 2,
+                langues: const <String>['francais', 'poular'],
                 creneaux: const <CreneauVitrine>[
                   CreneauVitrine(jour: 1, heure: 15, duree: 60),
                   CreneauVitrine(jour: 3, heure: 15, duree: 60),
@@ -189,8 +194,9 @@ class VitrineDemo implements PortVitrine {
                 etat: EtatCarteVitrine.enFormation,
                 langue: 'francais',
                 cote: cote,
-                nbEnseignants: 9,
+                nbEnseignants: 21,
                 nbLangues: 3,
+                langues: const <String>['english', 'francais', 'poular'],
                 creneaux: const <CreneauVitrine>[
                   CreneauVitrine(jour: 3, heure: 10, duree: 60),
                   CreneauVitrine(jour: 6, heure: 10, duree: 60),

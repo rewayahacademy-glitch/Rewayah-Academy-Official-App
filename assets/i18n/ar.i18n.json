@@ -21462,6 +21462,12 @@
     }
   },
   "vitrine": {
+    "plusDe20Enseignants": "أكثر من 20 معلّمًا لهذا الموعد",
+    "plusDe20Enseignantes": "أكثر من 20 معلّمة لهذا الموعد",
+    "etapePlusDe20": "أكثر من 20 معلّمًا",
+    "detLangues": "اللغات",
+    "detLanguesTexte": "هذا الموعد موجود أيضًا بـ⁨{langues}⁩.",
+    "et": "و",
     "titre": "اختيار موعد",
     "publicGarcons": "أولاد",
     "publicFilles": "بنات",

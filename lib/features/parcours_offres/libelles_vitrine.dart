@@ -97,3 +97,25 @@ String? phrasePublic(CoteVitrine? cote) => switch (cote) {
   CoteVitrine.hommes => t.vitrine.publicHommes,
   CoteVitrine.mixte || null => null,
 };
+
+/// La ligne « N enseignants pour ce creneau » : `null` (aucune ligne) quand le
+/// serveur ne rend rien ou rend 0 ; « Plus de 20 » pour 21 ; « enseignantes »
+/// pour une classe de filles ou de femmes.
+String? phraseEnseignants(int? n, {required bool feminin}) {
+  if (n == null || n <= 0) return null;
+  if (n >= 21) {
+    return feminin
+        ? t.vitrine.plusDe20Enseignantes
+        : t.vitrine.plusDe20Enseignants;
+  }
+  return feminin
+      ? t.vitrine.nbEnseignantes(n: n)
+      : t.vitrine.nbEnseignants(n: n);
+}
+
+/// Les noms traduits de langues, separes par des virgules et « et » (jamais un
+/// code).
+String listeLangues(List<String> noms) {
+  if (noms.length < 2) return noms.join();
+  return '${noms.sublist(0, noms.length - 1).join(', ')} ${t.vitrine.et} ${noms.last}';
+}

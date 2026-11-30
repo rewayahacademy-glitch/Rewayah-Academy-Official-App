@@ -323,7 +323,7 @@ class RechercheVitrine extends StatefulWidget {
     required this.cartes,
     required this.onTermine,
     this.langue,
-    this.nbEnseignants,
+    this.enseignants,
     super.key,
   });
 
@@ -336,8 +336,9 @@ class RechercheVitrine extends StatefulWidget {
   /// Les creneaux rendus par le serveur (la recherche est deja faite).
   final List<CarteVitrine> cartes;
 
-  /// Le nombre d'enseignants, **seulement s'il est rendu par le serveur**.
-  final int? nbEnseignants;
+  /// La phrase du nombre d'enseignants (« 12 enseignants », « Plus de 20 »),
+  /// **seulement si le serveur la rend** ; sinon, aucune ligne.
+  final String? enseignants;
 
   /// La fin de la recherche.
   final VoidCallback onTermine;
@@ -392,7 +393,7 @@ class _RechercheVitrineState extends State<RechercheVitrine>
     final AppMoment soir = AppPalette.of(context).moment(MomentDuJour.soir);
     final AppPalette palette = AppPalette.of(context);
     final bool large = MediaQuery.sizeOf(context).width >= 720;
-    final int? ens = widget.nbEnseignants;
+    final String? ens = widget.enseignants;
     final List<(IconData, String, String?)> etapes =
         <(IconData, String, String?)>[
           (
@@ -404,7 +405,7 @@ class _RechercheVitrineState extends State<RechercheVitrine>
             (
               AppIcons.personne.repos,
               t.vitrine.etapeEnseignants(langue: widget.langue!),
-              ens == null ? null : t.vitrine.etapeEnseignantsSous(n: ens),
+              ens,
             ),
           (
             AppIcons.classes.repos,

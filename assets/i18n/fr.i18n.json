@@ -20407,6 +20407,12 @@
     }
   },
   "vitrine": {
+    "plusDe20Enseignants": "Plus de 20 enseignants pour ce créneau",
+    "plusDe20Enseignantes": "Plus de 20 enseignantes pour ce créneau",
+    "etapePlusDe20": "Plus de 20 enseignants",
+    "detLangues": "Les langues",
+    "detLanguesTexte": "Ce créneau existe aussi en {langues}.",
+    "et": "et",
     "titre": "Choisir un créneau",
     "publicGarcons": "Garçons",
     "publicFilles": "Filles",

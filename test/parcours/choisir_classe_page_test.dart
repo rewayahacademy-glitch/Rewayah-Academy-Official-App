@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dart';
+import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
 
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
@@ -273,6 +274,9 @@ void main() {
             ],
             'langue': 'francais',
             'cote': 'filles',
+            'nb_enseignants': 21,
+            'nb_langues': 2,
+            'langues': <Object>['english', 'francais'],
             'enseignant': <String, dynamic>{
               'titre_public': 'sayyida',
               'nom': 'piege',
@@ -300,6 +304,8 @@ void main() {
       );
       expect(page.cartes.single.jeton, 'k1');
       expect(page.cartes.single.titrePublic, 'sayyida');
+      expect(page.cartes.single.nbEnseignants, 21);
+      expect(page.cartes.single.langues, <String>['english', 'francais']);
       expect(
         lues.difference(ClesVitrine.toutes),
         isEmpty,
@@ -485,6 +491,87 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('poular'), findsNothing);
+      expect(find.textContaining('francais'), findsNothing);
+    });
+
+    testWidgets('enseignants : « Plus de 20 » pour 21, « enseignantes » pour '
+        'les filles, rien pour 0 ni pour null', (WidgetTester tester) async {
+      _vue(tester, 1280, 1600);
+      await tester.pumpWidget(
+        _ecran(
+          port: _Port(
+            cartes: <CarteVitrine>[
+              const CarteVitrine(
+                jeton: 'k-21',
+                etat: EtatCarteVitrine.enFormation,
+                langue: 'francais',
+                cote: CoteVitrine.garcons,
+                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 1, heure: 17)],
+                nbEnseignants: 21,
+              ),
+              const CarteVitrine(
+                jeton: 'k-f',
+                etat: EtatCarteVitrine.enFormation,
+                langue: 'francais',
+                cote: CoteVitrine.filles,
+                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 2, heure: 17)],
+                nbEnseignants: 21,
+              ),
+              const CarteVitrine(
+                jeton: 'k-0',
+                etat: EtatCarteVitrine.enFormation,
+                langue: 'francais',
+                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 3, heure: 17)],
+                nbEnseignants: 0,
+              ),
+              const CarteVitrine(
+                jeton: 'k-null',
+                etat: EtatCarteVitrine.enFormation,
+                langue: 'francais',
+                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 4, heure: 17)],
+              ),
+            ],
+          ),
+        ),
+      );
+      await _cartes(tester);
+      expect(find.text(t.vitrine.plusDe20Enseignants), findsOneWidget);
+      expect(find.text(t.vitrine.plusDe20Enseignantes), findsOneWidget);
+      // 0 et null : aucune ligne d'enseignants.
+      expect(find.textContaining(RegExp(r'^0 enseignant')), findsNothing);
+      expect(find.textContaining('enseignant'), findsNWidgets(2));
+    });
+
+    testWidgets('le detail nomme les autres langues, jamais les codes', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 1280, 1600);
+      await tester.pumpWidget(
+        _ecran(
+          port: _Port(
+            cartes: <CarteVitrine>[
+              const CarteVitrine(
+                jeton: 'k-l',
+                etat: EtatCarteVitrine.enFormation,
+                langue: 'poular',
+                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 1, heure: 17)],
+                langues: <String>['english', 'francais', 'poular'],
+              ),
+            ],
+          ),
+        ),
+      );
+      await _cartes(tester);
+      await _toucher(tester, t.vitrine.plusDetails);
+      final String noms = listeLangues(<String>[
+        t.vitrine.langues.english,
+        t.vitrine.langues.francais,
+      ]);
+      expect(
+        find.text(t.vitrine.detLanguesTexte(langues: noms)),
+        findsOneWidget,
+      );
+      expect(find.textContaining('english'), findsNothing);
       expect(find.textContaining('francais'), findsNothing);
     });
 

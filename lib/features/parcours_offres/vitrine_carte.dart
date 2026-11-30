@@ -164,6 +164,11 @@ class CarteVitrineVue extends ConsumerWidget {
     final List<LangueCours> lues =
         ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
     final String? langue = nomLangueVitrine(carte.langue, lues);
+    // Les autres langues du creneau, par leur nom traduit (jamais un code).
+    final List<String> nomsLangues = <String>[
+      for (final String code in carte.langues ?? const <String>[])
+        if (code != carte.langue) ?nomLangueVitrine(code, lues),
+    ];
     final bool feminin =
         carte.cote == CoteVitrine.filles || carte.cote == CoteVitrine.femmes;
     final bool choisie = rang != null;
@@ -185,12 +190,10 @@ class CarteVitrineVue extends ConsumerWidget {
         ),
       if (carte.etat == EtatCarteVitrine.place)
         _Info(icone: AppIcons.personne.repos, texte: t.vitrine.classeOuverte)
-      else if (ens != null)
+      else if (phraseEnseignants(ens, feminin: feminin) != null)
         _Info(
           icone: AppIcons.personne.repos,
-          texte: feminin
-              ? t.vitrine.nbEnseignantes(n: ens)
-              : t.vitrine.nbEnseignants(n: ens),
+          texte: phraseEnseignants(ens, feminin: feminin)!,
         ),
       if (nbLg != null && nbLg > 1)
         _Info(
@@ -342,7 +345,8 @@ class CarteVitrineVue extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     for (final Widget i in infos) ...<Widget>[i, Ecart.vSm],
-                    if (ouvert) _Detail(carte: carte, langue: langue),
+                    if (ouvert)
+                      _Detail(carte: carte, langue: langue, noms: nomsLangues),
                     if (!lectureSeule)
                       Wrap(
                         alignment: WrapAlignment.spaceBetween,
@@ -459,10 +463,17 @@ class _Info extends StatelessWidget {
 /// Le detail, ouvert dans la carte : ce qui est sur, ce qui ne l'est pas, le
 /// delai. Les phrases ne portent aucun nombre que le serveur ne rend pas.
 class _Detail extends StatelessWidget {
-  const _Detail({required this.carte, required this.langue});
+  const _Detail({
+    required this.carte,
+    required this.langue,
+    required this.noms,
+  });
 
   final CarteVitrine carte;
   final String? langue;
+
+  /// Les noms des autres langues du creneau.
+  final List<String> noms;
 
   @override
   Widget build(BuildContext context) {
@@ -533,6 +544,10 @@ class _Detail extends StatelessWidget {
       bloc(t.vitrine.detSur, etat.$1, couleur: palette.inkSuccess),
       bloc(t.vitrine.detPas, etat.$2, couleur: palette.inkWarning),
       bloc(t.vitrine.detDelai, <String>[etat.$3]),
+      if (noms.isNotEmpty)
+        bloc(t.vitrine.detLangues, <String>[
+          t.vitrine.detLanguesTexte(langues: listeLangues(noms)),
+        ]),
       if (pourquoi.isNotEmpty) bloc(t.vitrine.detPourquoi, pourquoi),
       bloc(t.vitrine.detEnsuite, <String>[t.vitrine.detEnsuiteTexte]),
     ];

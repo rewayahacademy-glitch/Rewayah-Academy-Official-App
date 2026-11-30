@@ -508,7 +508,7 @@ class _Corps extends ConsumerWidget {
         prenom: page.sujet.prenom,
         langue: langue,
         cartes: cartes,
-        nbEnseignants: null,
+        enseignants: _plusGrandNombre(cartes),
         onTermine: () => etat.maj(() => etat._phase = _Phase.cartes),
       );
     }
@@ -906,4 +906,18 @@ class _BoutonPlein extends StatelessWidget {
     pleineLargeur: false,
     onPress: onPress,
   );
+}
+
+/// Le plus grand nombre d'enseignants que le serveur rend pour les cartes, dit
+/// en une phrase ; `null` (aucune ligne) s'il n'en rend aucun.
+String? _plusGrandNombre(List<CarteVitrine> cartes) {
+  int max = 0;
+  for (final CarteVitrine c in cartes) {
+    final int n = c.nbEnseignants ?? 0;
+    if (n > max) max = n;
+  }
+  if (max <= 0) return null;
+  return max >= 21
+      ? t.vitrine.etapePlusDe20
+      : t.vitrine.etapeEnseignantsSous(n: max);
 }

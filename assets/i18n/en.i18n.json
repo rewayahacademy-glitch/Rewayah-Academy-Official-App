@@ -20419,6 +20419,12 @@
     }
   },
   "vitrine": {
+    "plusDe20Enseignants": "More than 20 teachers for this slot",
+    "plusDe20Enseignantes": "More than 20 teachers for this slot",
+    "etapePlusDe20": "More than 20 teachers",
+    "detLangues": "The languages",
+    "detLanguesTexte": "This slot also exists in {langues}.",
+    "et": "and",
     "titre": "Choose a slot",
     "publicGarcons": "Boys",
     "publicFilles": "Girls",
