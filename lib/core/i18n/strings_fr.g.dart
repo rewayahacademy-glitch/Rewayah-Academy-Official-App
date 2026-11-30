@@ -4922,6 +4922,7 @@ class Traductions$ge$fr {
 	late final Traductions$ge$antifuite$fr antifuite = Traductions$ge$antifuite$fr.internal(_root);
 	late final Traductions$ge$codes$fr codes = Traductions$ge$codes$fr.internal(_root);
 	late final Traductions$ge$barre$fr barre = Traductions$ge$barre$fr.internal(_root);
+	late final Traductions$ge$classes$fr classes = Traductions$ge$classes$fr.internal(_root);
 	late final Traductions$ge$inscriptions$fr inscriptions = Traductions$ge$inscriptions$fr.internal(_root);
 	late final Traductions$ge$placement$fr placement = Traductions$ge$placement$fr.internal(_root);
 	late final Traductions$ge$moteurs$fr moteurs = Traductions$ge$moteurs$fr.internal(_root);
@@ -29893,6 +29894,86 @@ class Traductions$ge$barre$fr {
 	String get contactsMasques => 'Contacts masqués';
 }
 
+// Path: ge.classes
+class Traductions$ge$classes$fr {
+	Traductions$ge$classes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$ge$classes$barre$fr barre = Traductions$ge$classes$barre$fr.internal(_root);
+
+	/// fr: '(one) {{n} classe} (other) {{n} classes}'
+	String compte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} classe',
+		other: '${n} classes',
+	);
+
+	/// fr: 'par horaire et catégorie'
+	String get compteParHoraire => 'par horaire et catégorie';
+
+	/// fr: 'Créer une classe'
+	String get creer => 'Créer une classe';
+
+	/// fr: 'Nom, numéro, enseignant'
+	String get rechercheAide => 'Nom, numéro, enseignant';
+
+	/// fr: 'Vues des classes'
+	String get vues => 'Vues des classes';
+
+	late final Traductions$ge$classes$vue$fr vue = Traductions$ge$classes$vue$fr.internal(_root);
+
+	/// fr: 'Affichage'
+	String get affichage => 'Affichage';
+
+	late final Traductions$ge$classes$presentation$fr presentation = Traductions$ge$classes$presentation$fr.internal(_root);
+	late final Traductions$ge$classes$projection$fr projection = Traductions$ge$classes$projection$fr.internal(_root);
+	late final Traductions$ge$classes$filtre$fr filtre = Traductions$ge$classes$filtre$fr.internal(_root);
+	late final Traductions$ge$classes$col$fr col = Traductions$ge$classes$col$fr.internal(_root);
+	late final Traductions$ge$classes$phase$fr phase = Traductions$ge$classes$phase$fr.internal(_root);
+	late final Traductions$ge$classes$public$fr public = Traductions$ge$classes$public$fr.internal(_root);
+
+	/// fr: 'Sans enseignant'
+	String get sansEnseignant => 'Sans enseignant';
+
+	/// fr: 'À poser'
+	String get langueAPoser => 'À poser';
+
+	/// fr: '{n} / {cap} élèves'
+	String elevesSur({required Object n, required Object cap}) => '${n} / ${cap} élèves';
+
+	late final Traductions$ge$classes$signal$fr signal = Traductions$ge$classes$signal$fr.internal(_root);
+
+	/// fr: 'Aucune classe ouverte'
+	String get vide => 'Aucune classe ouverte';
+
+	/// fr: 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.'
+	String get videDetail => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.';
+
+	/// fr: 'Voir À ouvrir'
+	String get voirAOuvrir => 'Voir À ouvrir';
+
+	/// fr: 'Aucune classe ne correspond'
+	String get videFiltre => 'Aucune classe ne correspond';
+
+	/// fr: 'Retirez un filtre ou changez la recherche.'
+	String get videFiltreDetail => 'Retirez un filtre ou changez la recherche.';
+
+	/// fr: 'La liste des classes n’a pas pu être lue. Réessayez.'
+	String get erreur => 'La liste des classes n’a pas pu être lue. Réessayez.';
+
+	/// fr: '{n} par page · heures chez vous, puis heure de La Mecque'
+	String mention({required Object n}) => '${n} par page · heures chez vous, puis heure de La Mecque';
+
+	/// fr: 'Ouvrir la classe : {nom}'
+	String ouvrirLigne({required Object nom}) => 'Ouvrir la classe : ${nom}';
+
+	/// fr: 'Ouvrir la classe'
+	String get menuOuvrir => 'Ouvrir la classe';
+
+	late final Traductions$ge$classes$horaire$fr horaire = Traductions$ge$classes$horaire$fr.internal(_root);
+}
+
 // Path: ge.inscriptions
 class Traductions$ge$inscriptions$fr {
 	Traductions$ge$inscriptions$fr.internal(this._root);
@@ -53848,6 +53929,303 @@ class Traductions$ge$antifuite$traiter$fr {
 
 	/// fr: 'Choisissez une décision.'
 	String get choixManquant => 'Choisissez une décision.';
+}
+
+// Path: ge.classes.barre
+class Traductions$ge$classes$barre$fr {
+	Traductions$ge$classes$barre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classes'
+	String get classes => 'Classes';
+
+	/// fr: 'À ouvrir'
+	String get aOuvrir => 'À ouvrir';
+
+	/// fr: 'Séances'
+	String get seances => 'Séances';
+
+	/// fr: 'Créneaux vitrine'
+	String get creneaux => 'Créneaux vitrine';
+}
+
+// Path: ge.classes.vue
+class Traductions$ge$classes$vue$fr {
+	Traductions$ge$classes$vue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ouvertes'
+	String get ouvertes => 'Ouvertes';
+
+	/// fr: 'À surveiller'
+	String get aSurveiller => 'À surveiller';
+
+	/// fr: 'Sans enseignant'
+	String get sansEnseignant => 'Sans enseignant';
+
+	/// fr: 'Places libres'
+	String get placesLibres => 'Places libres';
+
+	/// fr: 'Sous le minimum'
+	String get sousMinimum => 'Sous le minimum';
+
+	/// fr: 'Fermées'
+	String get fermees => 'Fermées';
+
+	/// fr: 'Toutes'
+	String get toutes => 'Toutes';
+}
+
+// Path: ge.classes.presentation
+class Traductions$ge$classes$presentation$fr {
+	Traductions$ge$classes$presentation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Liste'
+	String get liste => 'Liste';
+
+	/// fr: 'Grille'
+	String get grille => 'Grille';
+
+	/// fr: 'Par horaire'
+	String get parHoraire => 'Par horaire';
+}
+
+// Path: ge.classes.projection
+class Traductions$ge$classes$projection$fr {
+	Traductions$ge$classes$projection$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Projection sur grand écran'
+	String get ouvrir => 'Projection sur grand écran';
+
+	/// fr: 'Quitter la projection'
+	String get quitter => 'Quitter la projection';
+
+	/// fr: 'Quitter · Échap'
+	String get quitterAide => 'Quitter · Échap';
+
+	/// fr: 'Rewayah Academy'
+	String get marque => 'Rewayah Academy';
+
+	/// fr: 'Prochaine séance'
+	String get prochaine => 'Prochaine séance';
+
+	/// fr: 'aucune séance prévue'
+	String get aucuneSeance => 'aucune séance prévue';
+
+	/// fr: '{n} classes ouvertes · mis à jour à {heure}'
+	String pied({required Object n, required Object heure}) => '${n} classes ouvertes · mis à jour à ${heure}';
+
+	/// fr: 'Aucune classe ouverte'
+	String get vide => 'Aucune classe ouverte';
+
+	/// fr: 'Les classes n’ont pas pu être lues. Réessayez.'
+	String get erreur => 'Les classes n’ont pas pu être lues. Réessayez.';
+}
+
+// Path: ge.classes.filtre
+class Traductions$ge$classes$filtre$fr {
+	Traductions$ge$classes$filtre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Filtres'
+	String get titre => 'Filtres';
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'Toutes les langues'
+	String get langueToutes => 'Toutes les langues';
+}
+
+// Path: ge.classes.col
+class Traductions$ge$classes$col$fr {
+	Traductions$ge$classes$col$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classe'
+	String get classe => 'Classe';
+
+	/// fr: 'Public'
+	String get public => 'Public';
+
+	/// fr: 'Jours et heure'
+	String get horaire => 'Jours et heure';
+
+	/// fr: 'Enseignant'
+	String get enseignant => 'Enseignant';
+
+	/// fr: 'Élèves'
+	String get eleves => 'Élèves';
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'Signaux'
+	String get signaux => 'Signaux';
+}
+
+// Path: ge.classes.phase
+class Traductions$ge$classes$phase$fr {
+	Traductions$ge$classes$phase$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sans enseignant'
+	String get sansEnseignant => 'Sans enseignant';
+
+	/// fr: 'Pas encore commencée'
+	String get pasEncoreCommencee => 'Pas encore commencée';
+
+	/// fr: 'Active'
+	String get active => 'Active';
+
+	/// fr: 'En pause'
+	String get enPause => 'En pause';
+
+	/// fr: 'Fermée'
+	String get fermee => 'Fermée';
+}
+
+// Path: ge.classes.public
+class Traductions$ge$classes$public$fr {
+	Traductions$ge$classes$public$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Garçons'
+	String get garcons => 'Garçons';
+
+	/// fr: 'Filles'
+	String get filles => 'Filles';
+
+	/// fr: 'Hommes'
+	String get hommes => 'Hommes';
+
+	/// fr: 'Femmes'
+	String get femmes => 'Femmes';
+
+	/// fr: 'Enfants'
+	String get enfants => 'Enfants';
+
+	/// fr: 'Adultes'
+	String get adultes => 'Adultes';
+
+	/// fr: 'Enfants · mixte'
+	String get enfantsMixte => 'Enfants · mixte';
+
+	/// fr: 'Adultes · mixte'
+	String get adultesMixte => 'Adultes · mixte';
+}
+
+// Path: ge.classes.signal
+class Traductions$ge$classes$signal$fr {
+	Traductions$ge$classes$signal$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pleine'
+	String get pleine => 'Pleine';
+
+	/// fr: 'Vide'
+	String get vide => 'Vide';
+
+	/// fr: 'Sous le minimum'
+	String get sousMinimum => 'Sous le minimum';
+
+	/// fr: 'Sans enseignant'
+	String get sansEnseignant => 'Sans enseignant';
+
+	/// fr: 'Enseignant absent, sans remplaçant'
+	String get enseignantAbsent => 'Enseignant absent, sans remplaçant';
+
+	/// fr: '{n} à reprogrammer'
+	String aReprogrammer({required Object n}) => '${n} à reprogrammer';
+
+	/// fr: 'Genre à régler'
+	String get genreARegler => 'Genre à régler';
+
+	/// fr: 'Mixte fermée aux enfants'
+	String get mixteEnfantsFerme => 'Mixte fermée aux enfants';
+
+	/// fr: 'Langue à poser'
+	String get langueAPoser => 'Langue à poser';
+
+	/// fr: 'Étape à poser'
+	String get etapeAPoser => 'Étape à poser';
+
+	/// fr: '{n} sans étape'
+	String elevesSansEtape({required Object n}) => '${n} sans étape';
+
+	/// fr: '{n} choix de familles'
+	String choixFamilles({required Object n}) => '${n} choix de familles';
+
+	/// fr: 'Horaire contesté ({n})'
+	String horaireConteste({required Object n}) => 'Horaire contesté (${n})';
+
+	/// fr: 'Enseignant non recruté'
+	String get enseignantNonRecrute => 'Enseignant non recruté';
+}
+
+// Path: ge.classes.horaire
+class Traductions$ge$classes$horaire$fr {
+	Traductions$ge$classes$horaire$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Aucun horaire à afficher'
+	String get vide => 'Aucun horaire à afficher';
+
+	/// fr: 'Les horaires apparaissent dès qu’une classe existe.'
+	String get videDetail => 'Les horaires apparaissent dès qu’une classe existe.';
+
+	/// fr: 'Les horaires n’ont pas pu être lus. Réessayez.'
+	String get erreur => 'Les horaires n’ont pas pu être lus. Réessayez.';
+
+	/// fr: 'Élèves'
+	String get eleves => 'Élèves';
+
+	/// fr: 'Sans enseignant'
+	String get sansEnseignant => 'Sans enseignant';
+
+	/// fr: 'Demandes en attente'
+	String get demandes => 'Demandes en attente';
+
+	/// fr: 'Enseignants libres'
+	String get libres => 'Enseignants libres';
+
+	/// fr: 'Enseignants manquants'
+	String get manquants => 'Enseignants manquants';
+
+	/// fr: 'Vue d’ensemble'
+	String get resume => 'Vue d’ensemble';
 }
 
 // Path: ge.inscriptions.vues
@@ -82010,6 +82388,93 @@ extension on Traductions {
 			'ge.barre.demandesFamilles' => 'Demandes des familles',
 			'ge.barre.equipeDirection' => 'Équipe de la direction',
 			'ge.barre.contactsMasques' => 'Contacts masqués',
+			'ge.classes.barre.classes' => 'Classes',
+			'ge.classes.barre.aOuvrir' => 'À ouvrir',
+			'ge.classes.barre.seances' => 'Séances',
+			'ge.classes.barre.creneaux' => 'Créneaux vitrine',
+			'ge.classes.compte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} classe', other: '${n} classes', ), 
+			'ge.classes.compteParHoraire' => 'par horaire et catégorie',
+			'ge.classes.creer' => 'Créer une classe',
+			'ge.classes.rechercheAide' => 'Nom, numéro, enseignant',
+			'ge.classes.vues' => 'Vues des classes',
+			'ge.classes.vue.ouvertes' => 'Ouvertes',
+			'ge.classes.vue.aSurveiller' => 'À surveiller',
+			'ge.classes.vue.sansEnseignant' => 'Sans enseignant',
+			'ge.classes.vue.placesLibres' => 'Places libres',
+			'ge.classes.vue.sousMinimum' => 'Sous le minimum',
+			'ge.classes.vue.fermees' => 'Fermées',
+			'ge.classes.vue.toutes' => 'Toutes',
+			'ge.classes.affichage' => 'Affichage',
+			'ge.classes.presentation.liste' => 'Liste',
+			'ge.classes.presentation.grille' => 'Grille',
+			'ge.classes.presentation.parHoraire' => 'Par horaire',
+			'ge.classes.projection.ouvrir' => 'Projection sur grand écran',
+			'ge.classes.projection.quitter' => 'Quitter la projection',
+			'ge.classes.projection.quitterAide' => 'Quitter · Échap',
+			'ge.classes.projection.marque' => 'Rewayah Academy',
+			'ge.classes.projection.prochaine' => 'Prochaine séance',
+			'ge.classes.projection.aucuneSeance' => 'aucune séance prévue',
+			'ge.classes.projection.pied' => ({required Object n, required Object heure}) => '${n} classes ouvertes · mis à jour à ${heure}',
+			'ge.classes.projection.vide' => 'Aucune classe ouverte',
+			'ge.classes.projection.erreur' => 'Les classes n’ont pas pu être lues. Réessayez.',
+			'ge.classes.filtre.titre' => 'Filtres',
+			'ge.classes.filtre.langue' => 'Langue',
+			'ge.classes.filtre.langueToutes' => 'Toutes les langues',
+			'ge.classes.col.classe' => 'Classe',
+			'ge.classes.col.public' => 'Public',
+			'ge.classes.col.horaire' => 'Jours et heure',
+			'ge.classes.col.enseignant' => 'Enseignant',
+			'ge.classes.col.eleves' => 'Élèves',
+			'ge.classes.col.langue' => 'Langue',
+			'ge.classes.col.signaux' => 'Signaux',
+			'ge.classes.phase.sansEnseignant' => 'Sans enseignant',
+			'ge.classes.phase.pasEncoreCommencee' => 'Pas encore commencée',
+			'ge.classes.phase.active' => 'Active',
+			'ge.classes.phase.enPause' => 'En pause',
+			'ge.classes.phase.fermee' => 'Fermée',
+			'ge.classes.public.garcons' => 'Garçons',
+			'ge.classes.public.filles' => 'Filles',
+			'ge.classes.public.hommes' => 'Hommes',
+			'ge.classes.public.femmes' => 'Femmes',
+			'ge.classes.public.enfants' => 'Enfants',
+			'ge.classes.public.adultes' => 'Adultes',
+			'ge.classes.public.enfantsMixte' => 'Enfants · mixte',
+			'ge.classes.public.adultesMixte' => 'Adultes · mixte',
+			'ge.classes.sansEnseignant' => 'Sans enseignant',
+			'ge.classes.langueAPoser' => 'À poser',
+			'ge.classes.elevesSur' => ({required Object n, required Object cap}) => '${n} / ${cap} élèves',
+			'ge.classes.signal.pleine' => 'Pleine',
+			'ge.classes.signal.vide' => 'Vide',
+			'ge.classes.signal.sousMinimum' => 'Sous le minimum',
+			'ge.classes.signal.sansEnseignant' => 'Sans enseignant',
+			'ge.classes.signal.enseignantAbsent' => 'Enseignant absent, sans remplaçant',
+			'ge.classes.signal.aReprogrammer' => ({required Object n}) => '${n} à reprogrammer',
+			'ge.classes.signal.genreARegler' => 'Genre à régler',
+			'ge.classes.signal.mixteEnfantsFerme' => 'Mixte fermée aux enfants',
+			'ge.classes.signal.langueAPoser' => 'Langue à poser',
+			'ge.classes.signal.etapeAPoser' => 'Étape à poser',
+			'ge.classes.signal.elevesSansEtape' => ({required Object n}) => '${n} sans étape',
+			'ge.classes.signal.choixFamilles' => ({required Object n}) => '${n} choix de familles',
+			'ge.classes.signal.horaireConteste' => ({required Object n}) => 'Horaire contesté (${n})',
+			'ge.classes.signal.enseignantNonRecrute' => 'Enseignant non recruté',
+			'ge.classes.vide' => 'Aucune classe ouverte',
+			'ge.classes.videDetail' => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.',
+			'ge.classes.voirAOuvrir' => 'Voir À ouvrir',
+			'ge.classes.videFiltre' => 'Aucune classe ne correspond',
+			'ge.classes.videFiltreDetail' => 'Retirez un filtre ou changez la recherche.',
+			'ge.classes.erreur' => 'La liste des classes n’a pas pu être lue. Réessayez.',
+			'ge.classes.mention' => ({required Object n}) => '${n} par page · heures chez vous, puis heure de La Mecque',
+			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'Ouvrir la classe : ${nom}',
+			'ge.classes.menuOuvrir' => 'Ouvrir la classe',
+			'ge.classes.horaire.vide' => 'Aucun horaire à afficher',
+			'ge.classes.horaire.videDetail' => 'Les horaires apparaissent dès qu’une classe existe.',
+			'ge.classes.horaire.erreur' => 'Les horaires n’ont pas pu être lus. Réessayez.',
+			'ge.classes.horaire.eleves' => 'Élèves',
+			'ge.classes.horaire.sansEnseignant' => 'Sans enseignant',
+			'ge.classes.horaire.demandes' => 'Demandes en attente',
+			'ge.classes.horaire.libres' => 'Enseignants libres',
+			'ge.classes.horaire.manquants' => 'Enseignants manquants',
+			'ge.classes.horaire.resume' => 'Vue d’ensemble',
 			'ge.inscriptions.titre' => 'Inscriptions',
 			'ge.inscriptions.vuesLibelle' => 'Files d\'inscriptions',
 			'ge.inscriptions.vues.aDecider' => 'À décider',
@@ -82175,6 +82640,8 @@ extension on Traductions {
 			'ge.moteurs.raisons.langue_inconnue' => 'La langue n\'est pas connue',
 			'ge.moteurs.raisons.enseignant_en_place' => 'Un enseignant est en place',
 			'ge.moteurs.raisons.en_attente_enseignant' => 'Classe en attente d\'enseignant',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'Le même enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'Un autre enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'L\'enseignant de la fratrie n\'est pas connu',
@@ -82262,8 +82729,6 @@ extension on Traductions {
 			'ge.eleves.dossier.manque.rien' => 'Rien ne manque.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Parti le ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Départ prévu le ${date}',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'Cet élève est parti : il n\'est plus placé dans une classe.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Ouvrir la classe',

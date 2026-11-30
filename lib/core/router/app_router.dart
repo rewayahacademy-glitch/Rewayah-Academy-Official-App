@@ -29,6 +29,10 @@ import '../../features/admin_candidatures/travail_praxis_page.dart'
     deferred as d_travail_praxis_page;
 import '../../features/admin_chiffres/chiffres_academie_page.dart'
     deferred as d_chiffres_page;
+import '../../features/admin_classes/classes_page.dart'
+    deferred as d_classes_page;
+import '../../features/admin_classes/projection_classes.dart'
+    deferred as d_classes_projection;
 import '../../features/admin_comptes/comptes_page.dart'
     deferred as d_comptes_page;
 import '../../features/admin_configuration_conservation_donnees/conservation_donnees_page.dart'
@@ -108,8 +112,6 @@ import '../../features/admin_pedagogie_qualite/qualite_page.dart'
     deferred as d_qualite_page;
 import '../../features/admin_personnes/fiche_eleve_direction_page.dart'
     deferred as d_fiche_eleve_direction_page;
-import '../../features/admin_pilotage/pilotage_page.dart'
-    deferred as d_pilotage_page;
 import '../../features/admin_planning/planning_page.dart'
     deferred as d_planning_page;
 import '../../features/admin_regroupements/regroupements_page.dart'
@@ -419,7 +421,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_page_recherche', d_page_recherche.loadLibrary),
   ('d_paiements_familles_page', d_paiements_familles_page.loadLibrary),
   ('d_paiements_page', d_paiements_page.loadLibrary),
-  ('d_pilotage_page', d_pilotage_page.loadLibrary),
+  ('d_classes_page', d_classes_page.loadLibrary),
+  ('d_classes_projection', d_classes_projection.loadLibrary),
   ('d_planning_page', d_planning_page.loadLibrary),
   ('d_politique_revue_kyc_page', d_politique_revue_kyc_page.loadLibrary),
   ('d_profil_paiement_page', d_profil_paiement_page.loadLibrary),
@@ -2002,7 +2005,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperations,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsOffres,
+            Routes.adminOperationsCommunications,
       ),
       // G3 bis (29/11/2026) : l'Espace de traitement n'etait qu'une file de
       // renvoi vers les dossiers et les demandes ; son ancienne adresse ouvre
@@ -2012,53 +2015,66 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         redirect: (BuildContext _, GoRouterState _) =>
             RoutesGestionEleves.inscriptions,
       ),
+      // CL-E1 (30/11/2026) : les anciennes adresses des pages du domaine
+      // Classes redirigent POUR TOUJOURS vers les nouvelles (`/admin/classes`
+      // et ses sous-pages) : des notifications deja ecrites en base portent
+      // les anciennes adresses (etude des classes, §4.1). La requete est
+      // gardee ; `?etat=attente` (le tableau de pilotage) devient la vue
+      // « Sans enseignant ».
       GoRouteSure(
-        path: Routes.adminOperationsGroupes,
-        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.classes,
-          // ECHELLE-ADM-PILOTAGE-1 : `?etat=attente` ouvre la liste sur les
-          // classes en attente d'enseignant.
-          child: PageDifferee(
-            cle: 'd_groupes_page',
-            charger: d_groupes_page.loadLibrary,
-            construire: () => d_groupes_page.GroupesPage(
-              attenteInitiale: etat.uri.queryParameters['etat'] == 'attente',
-            ),
-          ),
-        ),
-        // L1 (01/11/2026) : la fiche d'une classe, empilee au-dessus de la
-        // liste, qui garde son etat au retour.
+        path: Routes.adminOperationsGroupesAncienne,
+        redirect: (BuildContext _, GoRouterState etat) {
+          final Map<String, String> q = <String, String>{
+            ...etat.uri.queryParameters,
+          };
+          if (q.remove('etat') == 'attente') q['vue'] = 'sans_enseignant';
+          return Uri(
+            path: Routes.adminOperationsGroupes,
+            queryParameters: q.isEmpty ? null : q,
+          ).toString();
+        },
         routes: <RouteBase>[
           GoRouteSure(
             path: ':groupeId',
-            builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-              domaine: AdminDomaine.classes,
-              child: PageDifferee(
-                cle: 'd_groupes_page',
-                charger: d_groupes_page.loadLibrary,
-                construire: () => d_groupes_page.FicheClasseAdminPage(
-                  groupeId: etat.pathParameters['groupeId']!,
-                  classe: etat.extra is classes_admin.ClasseListee
-                      ? etat.extra! as classes_admin.ClasseListee
-                      : null,
+            redirect: (BuildContext _, GoRouterState etat) =>
+                Routes.adminOperationsGroupePour(
+                  etat.pathParameters['groupeId']!,
                 ),
-              ),
-            ),
           ),
         ],
       ),
-      // ECHELLE-ADM-PILOTAGE-1 : le tableau de pilotage par horaire, atteint
-      // depuis l'Accueil (raccourci « Pilotage des horaires »).
+      // ECHELLE-ADM-PILOTAGE-1, puis CL-E2 : le pilotage par horaire est la
+      // vue « Par horaire » de la page Classes.
       GoRouteSure(
         path: Routes.adminOperationsPilotage,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
-          child: PageDifferee(
-            cle: 'd_pilotage_page',
-            charger: d_pilotage_page.loadLibrary,
-            construire: () => d_pilotage_page.PilotagePage(),
+        redirect: (BuildContext _, GoRouterState _) =>
+            '${Routes.adminOperationsGroupes}?vue=par_horaire',
+      ),
+      GoRouteSure(
+        path: Routes.adminOperationsRegroupementsAncienne,
+        redirect: (BuildContext _, GoRouterState _) =>
+            Routes.adminOperationsRegroupements,
+      ),
+      GoRouteSure(
+        path: Routes.adminOperationsOffresAncienne,
+        redirect: (BuildContext _, GoRouterState _) =>
+            Routes.adminOperationsOffres,
+        routes: <RouteBase>[
+          GoRouteSure(
+            path: 'nouvelle',
+            redirect: (BuildContext _, GoRouterState _) =>
+                Routes.adminOperationsOffresNouvelle,
           ),
-        ),
+        ],
+      ),
+      GoRouteSure(
+        path: Routes.adminOperationsPlanningAncienne,
+        redirect: (BuildContext _, GoRouterState etat) => Uri(
+          path: Routes.adminOperationsPlanning,
+          queryParameters: etat.uri.queryParameters.isEmpty
+              ? null
+              : etat.uri.queryParameters,
+        ).toString(),
       ),
       // CHIFFRES-ACADEMIE : la vitrine en chiffres, atteinte par le dernier
       // sous-lien d'Operations et par la recherche de la barre superieure.
@@ -2247,7 +2263,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsOffres,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
+          domaine: AdminDomaine.classes,
           child: PageDifferee(
             cle: 'd_admin_offres_page',
             charger: d_admin_offres_page.loadLibrary,
@@ -2261,11 +2277,59 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsOffresNouvelle,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.operations,
+          domaine: AdminDomaine.classes,
           child: PageDifferee(
             cle: 'd_nouvelle_offre_page',
             charger: d_nouvelle_offre_page.loadLibrary,
             construire: () => d_nouvelle_offre_page.NouvelleOffrePage(),
+          ),
+        ),
+      ),
+      // CL-E2 (30/11/2026) : la page Classes, premiere entree du domaine
+      // Classes. `?vue=` choisit la vue (dont `par_horaire`), `?aff=` la
+      // presentation (liste ou grille), `?q=` la recherche.
+      GoRouteSure(
+        path: Routes.adminOperationsGroupes,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.classes,
+          child: PageDifferee(
+            cle: 'd_classes_page',
+            charger: d_classes_page.loadLibrary,
+            construire: () => d_classes_page.ClassesPage(
+              vueInitiale: etat.uri.queryParameters['vue'],
+              presentationInitiale: etat.uri.queryParameters['aff'],
+              rechercheInitiale: etat.uri.queryParameters['q'] ?? '',
+            ),
+          ),
+        ),
+      ),
+      // CL-E2 : la projection sur grand ecran, une page sans coquille (ni barre
+      // laterale ni barre du haut). Avant la fiche : « projection » n'est pas
+      // l'identifiant d'une classe.
+      GoRouteSure(
+        path: Routes.adminClassesProjection,
+        builder: (BuildContext _, GoRouterState _) => PageDifferee(
+          cle: 'd_classes_projection',
+          charger: d_classes_projection.loadLibrary,
+          construire: () => d_classes_projection.ProjectionClassesPage(),
+        ),
+      ),
+      // L1 (01/11/2026) : la fiche d'une classe, une page au-dessus de la
+      // liste, qui garde son etat au retour. Declaree apres les pages
+      // statiques de `/admin/classes/...` (a-ouvrir, seances, creneaux).
+      GoRouteSure(
+        path: Routes.adminOperationsGroupePourMotif,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.classes,
+          child: PageDifferee(
+            cle: 'd_groupes_page',
+            charger: d_groupes_page.loadLibrary,
+            construire: () => d_groupes_page.FicheClasseAdminPage(
+              groupeId: etat.pathParameters['groupeId']!,
+              classe: etat.extra is classes_admin.ClasseListee
+                  ? etat.extra! as classes_admin.ClasseListee
+                  : null,
+            ),
           ),
         ),
       ),

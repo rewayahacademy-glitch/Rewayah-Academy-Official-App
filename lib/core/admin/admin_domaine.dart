@@ -116,7 +116,7 @@ extension AdminDomaineX on AdminDomaine {
     AdminDomaine.accueil => Routes.admin,
     AdminDomaine.inscriptions => RoutesGestionEleves.inscriptions,
     AdminDomaine.elevesFamilles => RoutesGestionEleves.eleves,
-    // Les classes gardent leurs adresses en vague 1 (CONTRAT-V1 §4.4).
+    // CL-E1 : le domaine a ses adresses, `/admin/classes` et ses sous-pages.
     AdminDomaine.classes => Routes.adminOperationsGroupes,
     AdminDomaine.equipe => RoutesGestionEleves.equipe,
     AdminDomaine.operations => Routes.adminOperations,
@@ -390,7 +390,7 @@ List<({String libelle, String chemin})> ongletsConfiguration({
 List<({String libelle, String chemin})> ongletsOperations() =>
     <({String libelle, String chemin})>[
       (
-        libelle: t.admin.tableau.outilsOffres,
+        libelle: t.ge.classes.barre.creneaux,
         chemin: Routes.adminOperationsOffres,
       ),
       (libelle: t.admin.groupes.titre, chemin: Routes.adminOperationsGroupes),
@@ -586,23 +586,26 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
       // foyer).
       (libelle: t.reprisesAdmin.onglet, chemin: Routes.adminPersonnesReprises),
     ],
+    // CL-E1 (etude des classes §4.1, maquette) : quatre entrees, chacune avec
+    // le compteur que le serveur lui sert. Toucher « Classes » ouvre toujours
+    // la liste. « Demandes des familles » (ADM-06) n'est plus dans la barre :
+    // sa page attend le lot CL-11 (signaux sur les dossiers).
     AdminDomaine.classes: <SousLien>[
-      (libelle: t.admin.groupes.titre, chemin: Routes.adminOperationsGroupes),
       (
-        libelle: t.admin.tableau.outilsRegroupements,
+        libelle: t.ge.classes.barre.classes,
+        chemin: Routes.adminOperationsGroupes,
+      ),
+      (
+        libelle: t.ge.classes.barre.aOuvrir,
         chemin: Routes.adminOperationsRegroupements,
       ),
       (
-        libelle: t.admin.tableau.outilsPlanning,
+        libelle: t.ge.classes.barre.seances,
         chemin: Routes.adminOperationsPlanning,
       ),
       (
-        libelle: t.ge.barre.seancesReportees,
-        chemin: '${Routes.adminOperationsPlanning}?section=reportees',
-      ),
-      (
-        libelle: t.ge.barre.demandesFamilles,
-        chemin: Routes.adminOperationsDemandes,
+        libelle: t.ge.classes.barre.creneaux,
+        chemin: Routes.adminOperationsOffres,
       ),
     ],
     AdminDomaine.equipe: <SousLien>[
@@ -621,14 +624,6 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
       ),
     ],
     AdminDomaine.operations: <SousLien>[
-      (
-        libelle: t.admin.tableau.outilsOffres,
-        chemin: Routes.adminOperationsOffres,
-      ),
-      (
-        libelle: t.admin.tableau.outilsPilotage,
-        chemin: Routes.adminOperationsPilotage,
-      ),
       (
         libelle: t.com.socle.navigation.communications,
         chemin: Routes.adminOperationsCommunications,
@@ -710,9 +705,10 @@ Map<String, String> compteurDuSousLien() => <String, String>{
   RoutesGestionEleves.inscriptionsVue('a_completer'): 'inscriptions.aCompleter',
   RoutesGestionEleves.inscriptionsVue('interrompues'):
       'inscriptions.interrompues',
+  Routes.adminOperationsGroupes: 'classes.aSurveiller',
   Routes.adminOperationsRegroupements: 'classes.aOuvrir',
-  '${Routes.adminOperationsPlanning}?section=reportees':
-      'classes.seancesReportees',
+  Routes.adminOperationsPlanning: 'classes.seances',
+  Routes.adminOperationsOffres: 'classes.creneauxBrouillon',
 };
 
 /// La cle du compteur d'un domaine : le compteur « a faire » de son premier
@@ -721,6 +717,6 @@ Map<String, String> compteurDuSousLien() => <String, String>{
 String? cleCompteurDuDomaine(AdminDomaine domaine) => switch (domaine) {
   AdminDomaine.inscriptions => 'inscriptions.aDecider',
   AdminDomaine.elevesFamilles => 'eleves.sansClasse',
-  AdminDomaine.classes => 'classes.aOuvrir',
+  AdminDomaine.classes => 'classes.aSurveiller',
   _ => null,
 };

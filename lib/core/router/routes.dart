@@ -788,14 +788,28 @@ abstract final class Routes {
   /// Domaine Operations.
   static const String adminOperations = '/admin/operations';
 
-  /// Les groupes pedagogiques, fonction primaire d'Operations depuis le
-  /// pivot du 19 septembre 2026 (migration `0017`).
-  static const String adminOperationsGroupes = '/admin/operations/groupes';
+  /// GESTION-CLASSES, CL-E1 (30/11/2026) : la page Classes, premiere entree
+  /// du domaine Classes. Le nom garde sa forme d'avant le chantier ; l'adresse
+  /// est `/admin/classes`. L'ancienne adresse
+  /// ([adminOperationsGroupesAncienne]) redirige pour toujours : des
+  /// notifications deja ecrites en base la portent.
+  static const String adminOperationsGroupes = '/admin/classes';
+
+  /// La projection des classes sur grand ecran (CL-E2), sans coquille.
+  static const String adminClassesProjection = '/admin/classes/projection';
+
+  /// L'ancienne adresse de la liste des classes (redirigee pour toujours).
+  static const String adminOperationsGroupesAncienne =
+      '/admin/operations/groupes';
 
   /// La fiche d'une classe (L1 des listes, directeur, 01/11/2026) : une page
   /// de la coquille, empilee au-dessus de la liste des classes.
   static String adminOperationsGroupePour(String groupeId) =>
       '$adminOperationsGroupes/$groupeId';
+
+  /// Le motif de la route de la fiche d'une classe.
+  static const String adminOperationsGroupePourMotif =
+      '$adminOperationsGroupes/:groupeId';
 
   /// `ADM-18` : l'Espace de traitement (AD-X, image ADMIN-SHELL-02), file
   /// reunie des dossiers et des demandes en attente. Racine du domaine
@@ -846,17 +860,28 @@ abstract final class Routes {
   static const String adminNotifications = '/admin/notifications';
 
   /// OFFRES-ADM-1 : « Classes a ouvrir », les demandes semblables reunies et
-  /// la creation de leur classe, sous Operations.
-  static const String adminOperationsRegroupements =
+  /// la creation de leur classe, sous Classes (CL-E1, `/admin/classes/a-ouvrir`).
+  static const String adminOperationsRegroupements = '/admin/classes/a-ouvrir';
+
+  /// L'ancienne adresse de « Classes a ouvrir » (redirigee pour toujours).
+  static const String adminOperationsRegroupementsAncienne =
       '/admin/operations/regroupements';
 
   /// L2-05 : l'administration des offres vitrine (creer, publier, retirer),
-  /// sous Operations.
-  static const String adminOperationsOffres = '/admin/operations/offres';
+  /// « Creneaux vitrine » sous Classes (CL-E1, `/admin/classes/creneaux`).
+  static const String adminOperationsOffres = '/admin/classes/creneaux';
+
+  /// L'ancienne adresse des offres (redirigee pour toujours).
+  static const String adminOperationsOffresAncienne =
+      '/admin/operations/offres';
 
   /// « Nouvelle offre » : une page du routeur (TRANSITIONS, 11/11/2026), plus
   /// une page poussee a la main.
   static const String adminOperationsOffresNouvelle =
+      '/admin/classes/creneaux/nouvelle';
+
+  /// L'ancienne adresse de « Nouvelle offre » (redirigee pour toujours).
+  static const String adminOperationsOffresNouvelleAncienne =
       '/admin/operations/offres/nouvelle';
 
   /// AVIS-PUBLICS : les liens de collecte des avis et leur moderation (publier,
@@ -868,9 +893,8 @@ abstract final class Routes {
   /// l'Accueil.
   static const String adminOperationsCourriels = '/admin/operations/courriels';
 
-  /// ECHELLE-ADM-PILOTAGE-1 : le tableau de pilotage par horaire (classes,
-  /// remplissage, demandes, enseignants libres et manquants), sous
-  /// Operations.
+  /// L'ancienne adresse du pilotage par horaire : redirigee pour toujours vers
+  /// la vue « Par horaire » de la page Classes (CL-E2). Aucune page ne vit ici.
   static const String adminOperationsPilotage = '/admin/operations/pilotage';
 
   /// CHIFFRES-ACADEMIE (directeur, 20/11/2026) : « Les chiffres de
@@ -882,8 +906,13 @@ abstract final class Routes {
   static const String adminOperationsGuide = '/admin/operations/guide';
 
   /// DASH-ADM-PLANNING : le planning de la direction, les seances de la
-  /// semaine toutes classes confondues. Atteint depuis l'Accueil.
-  static const String adminOperationsPlanning = '/admin/operations/planning';
+  /// semaine toutes classes confondues. « Seances » sous Classes (CL-E1,
+  /// `/admin/classes/seances`).
+  static const String adminOperationsPlanning = '/admin/classes/seances';
+
+  /// L'ancienne adresse du planning (redirigee pour toujours).
+  static const String adminOperationsPlanningAncienne =
+      '/admin/operations/planning';
 
   /// RECRUT-ECRANS : inviter un enseignant (code a usage unique), sous
   /// Personnes.

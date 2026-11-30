@@ -23,6 +23,9 @@ class CompteursGestion {
     this.aSuivre,
     this.classesAOuvrir,
     this.seancesReportees,
+    this.remplacementsNonPourvus,
+    this.classesASurveiller,
+    this.creneauxBrouillon,
     this.mesDossiers,
   });
 
@@ -41,6 +44,9 @@ class CompteursGestion {
       aSuivre: n(json['eleves'], 'aSuivre'),
       classesAOuvrir: n(json['classes'], 'aOuvrir'),
       seancesReportees: n(json['classes'], 'seancesReportees'),
+      remplacementsNonPourvus: n(json['classes'], 'remplacementsNonPourvus'),
+      classesASurveiller: n(json['classes'], 'aSurveiller'),
+      creneauxBrouillon: n(json['classes'], 'creneauxBrouillon'),
       mesDossiers: (json['mesDossiers'] as num?)?.toInt(),
     );
   }
@@ -72,6 +78,15 @@ class CompteursGestion {
   /// Seances reportees.
   final int? seancesReportees;
 
+  /// Remplacements non pourvus (CL-S2).
+  final int? remplacementsNonPourvus;
+
+  /// Classes a surveiller : au moins un signal (CL-S2).
+  final int? classesASurveiller;
+
+  /// Creneaux vitrine en brouillon (CL-S2).
+  final int? creneauxBrouillon;
+
   /// Les dossiers de la personne.
   final int? mesDossiers;
 
@@ -86,6 +101,14 @@ class CompteursGestion {
     'eleves.aSuivre' => aSuivre,
     'classes.aOuvrir' => classesAOuvrir,
     'classes.seancesReportees' => seancesReportees,
+    'classes.aSurveiller' => classesASurveiller,
+    // La barre : Seances = a reprogrammer + remplacements non pourvus ; un
+    // total nul des deux cotes ne dit rien.
+    'classes.seances' =>
+      seancesReportees == null && remplacementsNonPourvus == null
+          ? null
+          : (seancesReportees ?? 0) + (remplacementsNonPourvus ?? 0),
+    'classes.creneauxBrouillon' => creneauxBrouillon,
     _ => null,
   };
 }
