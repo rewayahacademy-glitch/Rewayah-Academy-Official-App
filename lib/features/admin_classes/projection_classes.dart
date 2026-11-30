@@ -28,6 +28,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/brand_logo.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/fil_ariane.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
@@ -85,8 +86,12 @@ class ProjectionClassesPage extends ConsumerWidget {
         child: PageShell(
           key: clePage,
           // Une tache focalisee : ni cloche ni retour de coquille, le bouton
-          // « Quitter » et la touche Echap sortent.
+          // « Quitter » et la touche Echap sortent. Toute la largeur : les
+          // cartes se lisent de loin, quatre de front sur un grand ecran.
           actionsCoquille: false,
+          listeBureau: true,
+          // La page pose son propre en-tete : aucun fil d'Ariane.
+          ligneSousTitre: const FilAriane(segments: <SegmentFil>[]),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.xxl,
@@ -194,9 +199,10 @@ class _Tete extends StatelessWidget {
             ),
           ],
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
           spacing: AppSpacing.xxl,
+          runSpacing: AppSpacing.md,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             Directionality(
               textDirection: TextDirection.ltr,
@@ -297,7 +303,7 @@ class _CarteProjection extends StatelessWidget {
               ),
               Text(
                 t.ge.classes.elevesSur(
-                  n: '${classe.effectif}',
+                  n: classe.effectif,
                   cap: '${classe.capacite}',
                 ),
                 style: textes.titleMedium,
@@ -325,7 +331,7 @@ class _Pied extends StatelessWidget {
     final String heure =
         '${chez.hour.toString().padLeft(2, '0')}:${chez.minute.toString().padLeft(2, '0')}';
     return Text(
-      t.ge.classes.projection.pied(n: '$n', heure: heure),
+      t.ge.classes.projection.pied(n: n, heure: heure),
       style: palette.inkMuted.applyTo(Theme.of(context).textTheme.bodyMedium!),
     );
   }

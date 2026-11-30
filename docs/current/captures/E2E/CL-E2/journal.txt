@@ -1,0 +1,58 @@
+CL-E1 BARRE et CL-E2 LISTE, captures R3 (30/11/2026)
+
+Ordre du directeur (30/11/2026) : « continue sur les implémentations, et n'oublie pas, beaucoup de choses sur les classes
+sont déjà en place » ; « tu as jeté les maquettes […] immonde ». Critère d'acceptation : la maquette
+docs/current/GESTION-CLASSES/maquettes/classes.html (écrans « Classes » et « Projection »).
+
+Rendu : tests de widgets dans la VRAIE coque d'administration (barre latérale et barre du haut), polices du dépôt,
+densité 1. Données de test seulement (« Al-Fajr », « An-Nour », « Ar-Rahma », « As-Sabr » de la maquette ; aucun nom réel).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/CL-E2 flutter test test/features/admin_classes/classes_coque_test.dart -j 1
+
+Dossiers :
+  reference/    la maquette, ouverte dans Chromium (Playwright), un PNG par vue et par état (1280, 1440, 390 ; 1920 pour la
+                projection ; arabe ; sombre). Script : voir « Reproduire » plus bas.
+  .             les captures de l'application, mêmes noms que la maquette, avec des tirets bas.
+  comparaison/  une planche par vue et par état : maquette à gauche, application à droite.
+
+Ce que chaque image montre, et ce qu'elle ne prouve pas :
+  classes_liste_{contenu,chargement,vide,erreur,horsligne}_{1280,1440,390}_fr_clair.png : la page Classes, vue « Ouvertes »,
+      dans la coque. Le serveur est un faux (`FauxClasses`) qui rend les quatre classes de la maquette ; la barre dit les
+      compteurs servis (4, 1, 8, 1).
+  classes_liste_contenu_{1440,390}_ar_clair.png, classes_liste_contenu_{1440,390}_fr_sombre.png : arabe de droite à gauche, sombre.
+  classes_grille_*, classes_horaire_*, classes_filtres_* : la grille, la vue « Par horaire », le panneau des filtres ouvert.
+  classes_volume_{1280,1366,1440}_fr_clair.png : vingt classes ouvertes, pour mesurer les lignes entières visibles.
+  projection_{contenu,chargement,vide,erreur,horsligne}_{1920,1440,390}_fr_clair.png, projection_contenu_1920_{ar_clair,fr_sombre}.png.
+
+NE MONTRE PAS : la production (aucune capture ne vient du serveur réel ; la preuve est celle du directeur après fusion) ;
+l'heure de la personne et celle de La Mecque (le test n'a pas `fuseau_vue` : les heures se disent « heure de Paris », le
+repli de l'application) ; la fiche d'une classe et les feuilles, inchangées (CL-E3).
+
+Mesures (lignes de classe entières visibles, 900 de haut, coque complète) : voir la description de la PR.
+
+Reproduire les références :
+  PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers NODE_PATH=/opt/node22/lib/node_modules node ref.js <dossier>
+  (ouvre `classes.html#ecran=classes&w=1440&etat=contenu&lang=fr&theme=light&nu=1`, capture l'élément `#cadre` ; la grille,
+  « Par horaire » et les filtres se choisissent par clic sur `[data-aff]` et `[data-act="filtres"]`).
+
+Mesures (coque complète, 900 de haut, vingt classes ouvertes, `classes_volume_*`) : lignes de classe ENTIÈRES visibles
+  1280 : 6 · 1366 : 8 · 1440 : 8. La règle d'étude (au moins 10 à 1440 × 900) n'est PAS tenue : la maquette met deux lignes
+  par classe (nom, phase dessous) et deux lignes d'horaire (heure chez la personne, puis La Mecque).
+
+Écarts restants avec la maquette (liste honnête, avec leur raison) :
+  1. Recherche et choix Liste / Grille / Par horaire sont sur une ligne sous le titre, pas sur la ligne du titre : la coque
+     ajoute ses icônes (recherche, thème, messages, cloche) à droite du titre et la ligne débordait de 57 px à 1440 et de
+     217 px à 1280.
+  2. Les sept vues ne tiennent pas sur une rangée de 1088 : cinq pastilles puis « Plus » (Fermées et Toutes y sont), jamais une
+     rangée qui défile (FILTRES-1, ONGLETS-1). La maquette en montre sept.
+  3. Le public ne dit pas la tranche d'âge (« Garçons 10–13 ans » dans la maquette, « Garçons » ici) : `lister_classes` ne la rend pas.
+  4. Le filtre « Étape » du §4.2 n'existe pas : le serveur ne rend aucune liste d'étapes dans les facettes.
+  5. Projection : « En direct » et la classe en direct en tête n'existent pas (aucune lecture des séances en cours dans
+     `lister_classes`) ; la prochaine séance est calculée depuis les créneaux de la classe.
+  6. Vue « Par horaire » : une carte par horaire et par public avec ses mesures (le serveur rend des agrégats), sans les lignes de
+     classes dedans comme dans la maquette.
+  7. Le nom de la classe ne porte « n° k » qu'à partir de la deuxième de sa famille (le serveur numérote toujours à partir de 1).
+  8. Au téléphone, la rangée de filtres de la liste (trois puces puis « Plus », FILTRES-1) remplace le bouton qui ouvrait un panneau.
+  9. Le rond d'avatar est une initiale sur fond blanc (composant `AvatarNom`), la maquette le met sur fond lilas.
+  10. Les compteurs de zéro s'affichent « 0 » sur la pastille (maquette identique) ; les nombres du faux serveur de test diffèrent
+      un peu de ceux de la maquette (« Sous le minimum 3 » contre 4).

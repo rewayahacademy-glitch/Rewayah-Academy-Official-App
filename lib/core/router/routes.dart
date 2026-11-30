@@ -1,5 +1,6 @@
 import '../domain/enums.dart';
 import '../finance/montant.dart';
+import 'routes_gestion_eleves.dart';
 
 /// Les chemins de l'application.
 ///
@@ -793,10 +794,10 @@ abstract final class Routes {
   /// est `/admin/classes`. L'ancienne adresse
   /// ([adminOperationsGroupesAncienne]) redirige pour toujours : des
   /// notifications deja ecrites en base la portent.
-  static const String adminOperationsGroupes = '/admin/classes';
+  static const String adminOperationsGroupes = RoutesGestionEleves.classes;
 
   /// La projection des classes sur grand ecran (CL-E2), sans coquille.
-  static const String adminClassesProjection = '/admin/classes/projection';
+  static const String adminClassesProjection = RoutesGestionEleves.projection;
 
   /// L'ancienne adresse de la liste des classes (redirigee pour toujours).
   static const String adminOperationsGroupesAncienne =
@@ -861,7 +862,8 @@ abstract final class Routes {
 
   /// OFFRES-ADM-1 : « Classes a ouvrir », les demandes semblables reunies et
   /// la creation de leur classe, sous Classes (CL-E1, `/admin/classes/a-ouvrir`).
-  static const String adminOperationsRegroupements = '/admin/classes/a-ouvrir';
+  static const String adminOperationsRegroupements =
+      RoutesGestionEleves.aOuvrir;
 
   /// L'ancienne adresse de « Classes a ouvrir » (redirigee pour toujours).
   static const String adminOperationsRegroupementsAncienne =
@@ -869,7 +871,7 @@ abstract final class Routes {
 
   /// L2-05 : l'administration des offres vitrine (creer, publier, retirer),
   /// « Creneaux vitrine » sous Classes (CL-E1, `/admin/classes/creneaux`).
-  static const String adminOperationsOffres = '/admin/classes/creneaux';
+  static const String adminOperationsOffres = RoutesGestionEleves.creneaux;
 
   /// L'ancienne adresse des offres (redirigee pour toujours).
   static const String adminOperationsOffresAncienne =
@@ -908,7 +910,7 @@ abstract final class Routes {
   /// DASH-ADM-PLANNING : le planning de la direction, les seances de la
   /// semaine toutes classes confondues. « Seances » sous Classes (CL-E1,
   /// `/admin/classes/seances`).
-  static const String adminOperationsPlanning = '/admin/classes/seances';
+  static const String adminOperationsPlanning = RoutesGestionEleves.seances;
 
   /// L'ancienne adresse du planning (redirigee pour toujours).
   static const String adminOperationsPlanningAncienne =

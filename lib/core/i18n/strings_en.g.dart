@@ -14340,7 +14340,10 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 	@override late final _Traductions$ge$classes$public$en public = _Traductions$ge$classes$public$en._(_root);
 	@override String get sansEnseignant => 'No teacher';
 	@override String get langueAPoser => 'To set';
-	@override String elevesSur({required Object n, required Object cap}) => '${n} / ${cap} students';
+	@override String elevesSur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} / ${cap} student',
+		other: '${n} / ${cap} students',
+	);
 	@override late final _Traductions$ge$classes$signal$en signal = _Traductions$ge$classes$signal$en._(_root);
 	@override String get vide => 'No open class';
 	@override String get videDetail => 'Classes come from the proposals in “To open”, or are created by hand.';
@@ -26701,7 +26704,10 @@ class _Traductions$ge$classes$projection$en extends Traductions$ge$classes$proje
 	@override String get marque => 'Rewayah Academy';
 	@override String get prochaine => 'Next session';
 	@override String get aucuneSeance => 'no session planned';
-	@override String pied({required Object n, required Object heure}) => '${n} open classes · updated at ${heure}';
+	@override String pied({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} open class · updated at ${heure}',
+		other: '${n} open classes · updated at ${heure}',
+	);
 	@override String get vide => 'No open class';
 	@override String get erreur => 'The classes could not be read. Try again.';
 }
@@ -49603,7 +49609,7 @@ extension on TraductionsEn {
 			'ge.classes.projection.marque' => 'Rewayah Academy',
 			'ge.classes.projection.prochaine' => 'Next session',
 			'ge.classes.projection.aucuneSeance' => 'no session planned',
-			'ge.classes.projection.pied' => ({required Object n, required Object heure}) => '${n} open classes · updated at ${heure}',
+			'ge.classes.projection.pied' => ({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} open class · updated at ${heure}', other: '${n} open classes · updated at ${heure}', ), 
 			'ge.classes.projection.vide' => 'No open class',
 			'ge.classes.projection.erreur' => 'The classes could not be read. Try again.',
 			'ge.classes.filtre.titre' => 'Filters',
@@ -49631,7 +49637,7 @@ extension on TraductionsEn {
 			'ge.classes.public.adultesMixte' => 'Adults · mixed',
 			'ge.classes.sansEnseignant' => 'No teacher',
 			'ge.classes.langueAPoser' => 'To set',
-			'ge.classes.elevesSur' => ({required Object n, required Object cap}) => '${n} / ${cap} students',
+			'ge.classes.elevesSur' => ({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} / ${cap} student', other: '${n} / ${cap} students', ), 
 			'ge.classes.signal.pleine' => 'Full',
 			'ge.classes.signal.vide' => 'Empty',
 			'ge.classes.signal.sousMinimum' => 'Below the minimum',

@@ -14877,7 +14877,14 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 	@override late final _Traductions$ge$classes$public$ar public = _Traductions$ge$classes$public$ar._(_root);
 	@override String get sansEnseignant => 'بلا معلم';
 	@override String get langueAPoser => 'غير محددة';
-	@override String elevesSur({required Object n, required Object cap}) => '⁨${n}⁩ / ⁨${cap}⁩ طلاب';
+	@override String elevesSur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ / ⁨${cap}⁩ طالب',
+		one: '⁨${n}⁩ / ⁨${cap}⁩ طالب',
+		two: '⁨${n}⁩ / ⁨${cap}⁩ طالبان',
+		few: '⁨${n}⁩ / ⁨${cap}⁩ طلاب',
+		many: '⁨${n}⁩ / ⁨${cap}⁩ طالبًا',
+		other: '⁨${n}⁩ / ⁨${cap}⁩ طالب',
+	);
 	@override late final _Traductions$ge$classes$signal$ar signal = _Traductions$ge$classes$signal$ar._(_root);
 	@override String get vide => 'لا يوجد فصل مفتوح';
 	@override String get videDetail => 'تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.';
@@ -27733,11 +27740,18 @@ class _Traductions$ge$classes$projection$ar extends Traductions$ge$classes$proje
 	// Translations
 	@override String get ouvrir => 'العرض على شاشة كبيرة';
 	@override String get quitter => 'الخروج من العرض';
-	@override String get quitterAide => 'خروج · Esc';
+	@override String get quitterAide => 'خروج · هروب';
 	@override String get marque => 'رواية';
 	@override String get prochaine => 'الحصة القادمة';
 	@override String get aucuneSeance => 'لا توجد حصة مقررة';
-	@override String pied({required Object n, required Object heure}) => '⁨${n}⁩ فصول مفتوحة · آخر تحديث ⁨${heure}⁩';
+	@override String pied({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا فصول مفتوحة · آخر تحديث ⁨${heure}⁩',
+		one: 'فصل واحد مفتوح · آخر تحديث ⁨${heure}⁩',
+		two: 'فصلان مفتوحان · آخر تحديث ⁨${heure}⁩',
+		few: '⁨${n}⁩ فصول مفتوحة · آخر تحديث ⁨${heure}⁩',
+		many: '⁨${n}⁩ فصلًا مفتوحًا · آخر تحديث ⁨${heure}⁩',
+		other: '⁨${n}⁩ فصل مفتوح · آخر تحديث ⁨${heure}⁩',
+	);
 	@override String get vide => 'لا يوجد فصل مفتوح';
 	@override String get erreur => 'تعذّرت قراءة الفصول. أعد المحاولة.';
 }
@@ -50694,11 +50708,11 @@ extension on TraductionsAr {
 			'ge.classes.presentation.parHoraire' => 'حسب الموعد',
 			'ge.classes.projection.ouvrir' => 'العرض على شاشة كبيرة',
 			'ge.classes.projection.quitter' => 'الخروج من العرض',
-			'ge.classes.projection.quitterAide' => 'خروج · Esc',
+			'ge.classes.projection.quitterAide' => 'خروج · هروب',
 			'ge.classes.projection.marque' => 'رواية',
 			'ge.classes.projection.prochaine' => 'الحصة القادمة',
 			'ge.classes.projection.aucuneSeance' => 'لا توجد حصة مقررة',
-			'ge.classes.projection.pied' => ({required Object n, required Object heure}) => '⁨${n}⁩ فصول مفتوحة · آخر تحديث ⁨${heure}⁩',
+			'ge.classes.projection.pied' => ({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا فصول مفتوحة · آخر تحديث ⁨${heure}⁩', one: 'فصل واحد مفتوح · آخر تحديث ⁨${heure}⁩', two: 'فصلان مفتوحان · آخر تحديث ⁨${heure}⁩', few: '⁨${n}⁩ فصول مفتوحة · آخر تحديث ⁨${heure}⁩', many: '⁨${n}⁩ فصلًا مفتوحًا · آخر تحديث ⁨${heure}⁩', other: '⁨${n}⁩ فصل مفتوح · آخر تحديث ⁨${heure}⁩', ), 
 			'ge.classes.projection.vide' => 'لا يوجد فصل مفتوح',
 			'ge.classes.projection.erreur' => 'تعذّرت قراءة الفصول. أعد المحاولة.',
 			'ge.classes.filtre.titre' => 'عوامل التصفية',
@@ -50726,7 +50740,7 @@ extension on TraductionsAr {
 			'ge.classes.public.adultesMixte' => 'بالغون · مختلط',
 			'ge.classes.sansEnseignant' => 'بلا معلم',
 			'ge.classes.langueAPoser' => 'غير محددة',
-			'ge.classes.elevesSur' => ({required Object n, required Object cap}) => '⁨${n}⁩ / ⁨${cap}⁩ طلاب',
+			'ge.classes.elevesSur' => ({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ / ⁨${cap}⁩ طالب', one: '⁨${n}⁩ / ⁨${cap}⁩ طالب', two: '⁨${n}⁩ / ⁨${cap}⁩ طالبان', few: '⁨${n}⁩ / ⁨${cap}⁩ طلاب', many: '⁨${n}⁩ / ⁨${cap}⁩ طالبًا', other: '⁨${n}⁩ / ⁨${cap}⁩ طالب', ), 
 			'ge.classes.signal.pleine' => 'مكتمل',
 			'ge.classes.signal.vide' => 'فارغ',
 			'ge.classes.signal.sousMinimum' => 'دون الحد الأدنى',

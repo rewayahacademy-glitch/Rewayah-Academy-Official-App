@@ -1034,7 +1034,7 @@ mot-interne|assets/i18n/fr.i18n.json|controleur.demo.adminControle : Admin-Contr
 mot-interne|assets/i18n/fr.i18n.json|controleur.demo.adminPrincipal : Admin-Contrôleur, espace Admin
 mot-interne|assets/i18n/fr.i18n.json|controleur.demo.espacesIntro : Le même compte, plusieurs espaces : Enseignant ou Admin passent en Contrôle par Compte, puis Espaces.
 plein-multiple|lib/features/admin_demandes/demandes_page.dart|2 boutons pleins
-plein-multiple|lib/features/admin_groupes/groupes_page.dart|3 boutons pleins
+plein-multiple|lib/features/admin_groupes/groupes_page.dart|2 boutons pleins
 plein-multiple|lib/features/admin_pedagogie_evaluations/evaluations_page.dart|3 boutons pleins
 plein-multiple|lib/features/admin_pedagogie_programmes/programmes_page.dart|4 boutons pleins
 plein-multiple|lib/features/admin_pedagogie_progression/progression_page.dart|2 boutons pleins

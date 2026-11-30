@@ -23,7 +23,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
-import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
@@ -57,6 +56,7 @@ import '../../core/widgets/puce_filtre_actif.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_groupes/groupes_page.dart'
     show entreesGestesClasse, ouvrirCreationClasse;
@@ -711,9 +711,15 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   Widget _enteteTitre(bool bureau, int? total, {required bool horaire}) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    const Widget navigation = SousNavigationDuDomaine(
-      domaine: AdminDomaine.classes,
-      chemin: Routes.adminOperationsGroupes,
+    // AD-X : au telephone, le selecteur de pages d'Operations et des Classes
+    // (`pagesOperations`), qui tient lieu de titre ; au bureau, la barre
+    // laterale porte deja ces pages et le selecteur ne se pose pas.
+    final List<SousLien> pages = pagesOperations();
+    final Widget navigation = SousNavigationDomaine(
+      onglets: pages,
+      indexActif: pages.indexWhere(
+        (SousLien o) => o.chemin == Routes.adminOperationsGroupes,
+      ),
     );
     if (!bureau) return navigation;
     return Wrap(

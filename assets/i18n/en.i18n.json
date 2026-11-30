@@ -19660,7 +19660,10 @@
         "marque": "Rewayah Academy",
         "prochaine": "Next session",
         "aucuneSeance": "no session planned",
-        "pied": "{n} open classes · updated at {heure}",
+        "pied(plural)": {
+          "one": "{n} open class · updated at {heure}",
+          "other": "{n} open classes · updated at {heure}"
+        },
         "vide": "No open class",
         "erreur": "The classes could not be read. Try again."
       },
@@ -19697,7 +19700,10 @@
       },
       "sansEnseignant": "No teacher",
       "langueAPoser": "To set",
-      "elevesSur": "{n} / {cap} students",
+      "elevesSur(plural)": {
+        "one": "{n} / {cap} student",
+        "other": "{n} / {cap} students"
+      },
       "signal": {
         "pleine": "Full",
         "vide": "Empty",

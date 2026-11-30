@@ -27,6 +27,25 @@ abstract final class RoutesGestionEleves {
   /// Le motif de la page Famille (l'arbre). Capacite : `eleves.voir`.
   static const String famille = '/admin/familles/:foyerId';
 
+  /// CL-E1 (30/11/2026) : la page Classes, premiere entree du domaine Classes
+  /// (`?vue=`, dont `par_horaire` ; `?aff=grille`). Capacite : `classes.voir`.
+  static const String classes = '/admin/classes';
+
+  /// Le motif de la fiche d'une classe. Capacite : `classes.voir`.
+  static const String classe = '/admin/classes/:groupeId';
+
+  /// « A ouvrir » : les classes que les demandes permettent d'ouvrir.
+  static const String aOuvrir = '/admin/classes/a-ouvrir';
+
+  /// « Seances » : la semaine, les seances a reprogrammer, les remplacements.
+  static const String seances = '/admin/classes/seances';
+
+  /// « Creneaux vitrine » : les offres de la vitrine.
+  static const String creneaux = '/admin/classes/creneaux';
+
+  /// La projection des classes sur grand ecran (sans coquille).
+  static const String projection = '/admin/classes/projection';
+
   /// La page Equipe de la direction. Capacite : `equipe.voir`.
   static const String equipe = '/admin/equipe';
 
@@ -43,7 +62,11 @@ abstract final class RoutesGestionEleves {
   /// seules candidatures.
   static bool estPageGestion(String chemin) {
     bool sous(String base) => chemin == base || chemin.startsWith('$base/');
-    return sous(inscriptions) || sous(eleves) || sous(familles) || sous(equipe);
+    return sous(inscriptions) ||
+        sous(eleves) ||
+        sous(familles) ||
+        sous(equipe) ||
+        sous(classes);
   }
 
   /// L'adresse de la page Inscriptions ouverte sur une file.
@@ -67,6 +90,14 @@ abstract final class RoutesGestionEleves {
   /// L'adresse de la page Eleves ouverte sur une vue.
   static String elevesVue(String vue) =>
       '$eleves?vue=${Uri.encodeQueryComponent(vue)}';
+
+  /// L'adresse de la page Classes ouverte sur une vue (valeur du serveur).
+  static String classesVue(String vue) =>
+      '$classes?vue=${Uri.encodeQueryComponent(vue)}';
+
+  /// L'adresse de la fiche d'une classe.
+  static String classePour(String classeId) =>
+      '$classes/${Uri.encodeComponent(classeId)}';
 
   /// L'adresse du dossier d'un eleve.
   static String elevePour(String eleveId) =>
@@ -101,6 +132,9 @@ abstract final class RoutesGestionEleves {
   static CapaciteDirection? capacitePour(String chemin) {
     if (chemin == contactsMasques) {
       return CapaciteDirection.messagesSignalementsContact;
+    }
+    if (chemin == classes || chemin.startsWith('$classes/')) {
+      return CapaciteDirection.classesVoir;
     }
     if (chemin == equipe || chemin.startsWith('$equipe/')) {
       return CapaciteDirection.equipeVoir;

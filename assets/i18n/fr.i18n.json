@@ -19648,7 +19648,10 @@
         "marque": "Rewayah Academy",
         "prochaine": "Prochaine séance",
         "aucuneSeance": "aucune séance prévue",
-        "pied": "{n} classes ouvertes · mis à jour à {heure}",
+        "pied(plural)": {
+          "one": "{n} classe ouverte · mis à jour à {heure}",
+          "other": "{n} classes ouvertes · mis à jour à {heure}"
+        },
         "vide": "Aucune classe ouverte",
         "erreur": "Les classes n’ont pas pu être lues. Réessayez."
       },
@@ -19685,7 +19688,10 @@
       },
       "sansEnseignant": "Sans enseignant",
       "langueAPoser": "À poser",
-      "elevesSur": "{n} / {cap} élèves",
+      "elevesSur(plural)": {
+        "one": "{n} / {cap} élève",
+        "other": "{n} / {cap} élèves"
+      },
       "signal": {
         "pleine": "Pleine",
         "vide": "Vide",
@@ -19703,13 +19709,13 @@
         "enseignantNonRecrute": "Enseignant non recruté"
       },
       "vide": "Aucune classe ouverte",
-      "videDetail": "Les classes naissent des propositions de « À ouvrir », ou se créent à la main.",
+      "videDetail": "Les classes naissent des propositions de « À ouvrir », ou se créent à la main.",
       "voirAOuvrir": "Voir À ouvrir",
       "videFiltre": "Aucune classe ne correspond",
       "videFiltreDetail": "Retirez un filtre ou changez la recherche.",
       "erreur": "La liste des classes n’a pas pu être lue. Réessayez.",
       "mention": "Heures chez vous, puis heure de La Mecque",
-      "ouvrirLigne": "Ouvrir la classe : {nom}",
+      "ouvrirLigne": "Ouvrir la classe : {nom}",
       "menuOuvrir": "Ouvrir la classe",
       "horaire": {
         "vide": "Aucun horaire à afficher",

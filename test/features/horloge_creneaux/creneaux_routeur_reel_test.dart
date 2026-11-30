@@ -15,13 +15,14 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
-import 'package:rewayah_academy/core/admin/port_pilotage.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/lieu/lieu_direction.dart';
@@ -37,9 +38,9 @@ import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/demo/classes_admin_demo.dart';
-import '../../support/demo/pilotage_demo.dart';
 import '../../support/demo/regroupements_demo.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
+import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/harnais.dart';
 import '../support_form_l2.dart';
@@ -572,7 +573,7 @@ void main() {
     });
   });
 
-  group('pilotage de la direction (vrai routeur)', () {
+  group('vue « Par horaire » de la direction (vrai routeur)', () {
     testWidgets(
       'chaque horaire se lit a l heure de la personne puis a celle de '
       'La Mecque, jamais Riyad ni l heure enregistree brute',
@@ -584,17 +585,20 @@ void main() {
           classes: <ClasseListee>[...familleDemo(), ...volumeDemo()],
           enseignantAffecte: (String id) => regroupements.enseignantDe[id],
         );
-        final PilotageDemo pilotage = PilotageDemo(
-          classes: classes.toutes,
-          regroupements: regroupements.regroupements,
+        // CL-E2 : le pilotage est la vue « Par horaire » de la page Classes.
+        final FauxClasses serveur = FauxClasses(
+          source: () async => <LigneClasse>[
+            for (final ClasseListee c in classes.toutes())
+              ligneDeClasseListee(c),
+          ],
         );
         await monterRouteur(
           tester,
-          Routes.adminOperationsPilotage,
+          '${Routes.adminOperationsGroupes}?vue=par_horaire',
           source: FausseSourceSession(sessionActive(AppRole.admin)),
           taille: const Size(1440, 3000),
           surcharges: <Override>[
-            portPilotageProvider.overrideWithValue(pilotage),
+            portClassesProvider.overrideWithValue(serveur),
             portClassesAdminProvider.overrideWithValue(classes),
             portRegroupementsAdminProvider.overrideWithValue(regroupements),
             ..._horloges(

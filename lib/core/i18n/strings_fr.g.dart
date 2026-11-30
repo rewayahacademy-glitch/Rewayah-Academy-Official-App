@@ -29939,8 +29939,11 @@ class Traductions$ge$classes$fr {
 	/// fr: 'À poser'
 	String get langueAPoser => 'À poser';
 
-	/// fr: '{n} / {cap} élèves'
-	String elevesSur({required Object n, required Object cap}) => '${n} / ${cap} élèves';
+	/// fr: '(one) {{n} / {cap} élève} (other) {{n} / {cap} élèves}'
+	String elevesSur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} / ${cap} élève',
+		other: '${n} / ${cap} élèves',
+	);
 
 	late final Traductions$ge$classes$signal$fr signal = Traductions$ge$classes$signal$fr.internal(_root);
 
@@ -29948,7 +29951,7 @@ class Traductions$ge$classes$fr {
 	String get vide => 'Aucune classe ouverte';
 
 	/// fr: 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.'
-	String get videDetail => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.';
+	String get videDetail => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.';
 
 	/// fr: 'Voir À ouvrir'
 	String get voirAOuvrir => 'Voir À ouvrir';
@@ -29966,7 +29969,7 @@ class Traductions$ge$classes$fr {
 	String get mention => 'Heures chez vous, puis heure de La Mecque';
 
 	/// fr: 'Ouvrir la classe : {nom}'
-	String ouvrirLigne({required Object nom}) => 'Ouvrir la classe : ${nom}';
+	String ouvrirLigne({required Object nom}) => 'Ouvrir la classe : ${nom}';
 
 	/// fr: 'Ouvrir la classe'
 	String get menuOuvrir => 'Ouvrir la classe';
@@ -54026,8 +54029,11 @@ class Traductions$ge$classes$projection$fr {
 	/// fr: 'aucune séance prévue'
 	String get aucuneSeance => 'aucune séance prévue';
 
-	/// fr: '{n} classes ouvertes · mis à jour à {heure}'
-	String pied({required Object n, required Object heure}) => '${n} classes ouvertes · mis à jour à ${heure}';
+	/// fr: '(one) {{n} classe ouverte · mis à jour à {heure}} (other) {{n} classes ouvertes · mis à jour à {heure}}'
+	String pied({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} classe ouverte · mis à jour à ${heure}',
+		other: '${n} classes ouvertes · mis à jour à ${heure}',
+	);
 
 	/// fr: 'Aucune classe ouverte'
 	String get vide => 'Aucune classe ouverte';
@@ -82414,7 +82420,7 @@ extension on Traductions {
 			'ge.classes.projection.marque' => 'Rewayah Academy',
 			'ge.classes.projection.prochaine' => 'Prochaine séance',
 			'ge.classes.projection.aucuneSeance' => 'aucune séance prévue',
-			'ge.classes.projection.pied' => ({required Object n, required Object heure}) => '${n} classes ouvertes · mis à jour à ${heure}',
+			'ge.classes.projection.pied' => ({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} classe ouverte · mis à jour à ${heure}', other: '${n} classes ouvertes · mis à jour à ${heure}', ), 
 			'ge.classes.projection.vide' => 'Aucune classe ouverte',
 			'ge.classes.projection.erreur' => 'Les classes n’ont pas pu être lues. Réessayez.',
 			'ge.classes.filtre.titre' => 'Filtres',
@@ -82442,7 +82448,7 @@ extension on Traductions {
 			'ge.classes.public.adultesMixte' => 'Adultes · mixte',
 			'ge.classes.sansEnseignant' => 'Sans enseignant',
 			'ge.classes.langueAPoser' => 'À poser',
-			'ge.classes.elevesSur' => ({required Object n, required Object cap}) => '${n} / ${cap} élèves',
+			'ge.classes.elevesSur' => ({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} / ${cap} élève', other: '${n} / ${cap} élèves', ), 
 			'ge.classes.signal.pleine' => 'Pleine',
 			'ge.classes.signal.vide' => 'Vide',
 			'ge.classes.signal.sousMinimum' => 'Sous le minimum',
@@ -82458,13 +82464,13 @@ extension on Traductions {
 			'ge.classes.signal.horaireConteste' => ({required Object n}) => 'Horaire contesté (${n})',
 			'ge.classes.signal.enseignantNonRecrute' => 'Enseignant non recruté',
 			'ge.classes.vide' => 'Aucune classe ouverte',
-			'ge.classes.videDetail' => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.',
+			'ge.classes.videDetail' => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.',
 			'ge.classes.voirAOuvrir' => 'Voir À ouvrir',
 			'ge.classes.videFiltre' => 'Aucune classe ne correspond',
 			'ge.classes.videFiltreDetail' => 'Retirez un filtre ou changez la recherche.',
 			'ge.classes.erreur' => 'La liste des classes n’a pas pu être lue. Réessayez.',
 			'ge.classes.mention' => 'Heures chez vous, puis heure de La Mecque',
-			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'Ouvrir la classe : ${nom}',
+			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'Ouvrir la classe : ${nom}',
 			'ge.classes.menuOuvrir' => 'Ouvrir la classe',
 			'ge.classes.horaire.vide' => 'Aucun horaire à afficher',
 			'ge.classes.horaire.videDetail' => 'Les horaires apparaissent dès qu’une classe existe.',
