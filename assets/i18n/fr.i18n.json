@@ -19708,7 +19708,7 @@
       "videFiltre": "Aucune classe ne correspond",
       "videFiltreDetail": "Retirez un filtre ou changez la recherche.",
       "erreur": "La liste des classes n’a pas pu être lue. Réessayez.",
-      "mention": "{n} par page · heures chez vous, puis heure de La Mecque",
+      "mention": "Heures chez vous, puis heure de La Mecque",
       "ouvrirLigne": "Ouvrir la classe : {nom}",
       "menuOuvrir": "Ouvrir la classe",
       "horaire": {

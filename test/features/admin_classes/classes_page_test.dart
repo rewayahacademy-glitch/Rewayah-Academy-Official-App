@@ -18,12 +18,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show GroupeAdmin;
+import 'package:rewayah_academy/core/admin/service_groupes.dart'
+    show groupesProvider;
 import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
-import 'package:rewayah_academy/core/admin/service_groupes.dart'
-    show groupesProvider;
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
@@ -32,7 +32,7 @@ import '../../capture/outil_capture.dart'
     show chargerPolicesDuDepot, masquerRubanDebug;
 import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/monter_recrutement.dart';
-import '../../support/selecteur_section.dart';
+import '../../support/rangee_plus.dart';
 
 List<LigneClasse> _classes() => <LigneClasse>[
   ligneClasse(
@@ -40,7 +40,11 @@ List<LigneClasse> _classes() => <LigneClasse>[
     'Al-Fajr',
     genre: 'hommes',
     effectif: 3,
-    signaux: <String>['seances_a_reprogrammer', 'sous_minimum', 'langue_a_poser'],
+    signaux: <String>[
+      'seances_a_reprogrammer',
+      'sous_minimum',
+      'langue_a_poser',
+    ],
     mesures: <String, int?>{'seancesAReprogrammer': 2},
     langue: 'Peul',
     enseignant: 'Idrissa Kone',
@@ -188,7 +192,10 @@ void main() {
     ) async {
       final FauxClasses faux = FauxClasses(lignes: _classes());
       await _monter(tester, faux: faux, largeur: 1440, hauteur: 900);
-      await choisirSection(tester, c.vue.sansEnseignant);
+      await toucherFiltre(
+        tester,
+        find.byKey(const ValueKey<String>('classes-vue-sans_enseignant')),
+      );
       await laisser(tester);
       expect(faux.appels.last.vue, VueClasses.sansEnseignant);
       expect(find.text('As-Sabr'), findsOneWidget);
@@ -311,12 +318,7 @@ void main() {
     });
 
     testWidgets('vide : « Voir À ouvrir »', (tester) async {
-      await _monter(
-        tester,
-        faux: FauxClasses(),
-        largeur: 1440,
-        hauteur: 900,
-      );
+      await _monter(tester, faux: FauxClasses(), largeur: 1440, hauteur: 900);
       expect(find.text(c.vide), findsOneWidget);
       await tester.tap(find.text(c.voirAOuvrir));
       await laisser(tester);
@@ -338,12 +340,7 @@ void main() {
     testWidgets('hors ligne : la derniere lecture, sans phrase de connexion', (
       tester,
     ) async {
-      await _monter(
-        tester,
-        largeur: 1440,
-        hauteur: 900,
-        horsLigne: true,
-      );
+      await _monter(tester, largeur: 1440, hauteur: 900, horsLigne: true);
       expect(find.text('Al-Fajr'), findsOneWidget);
     });
   });
@@ -410,7 +407,12 @@ void main() {
       tester,
     ) async {
       await _monter(tester, largeur: 1440, hauteur: 900);
-      expect(DataCollection.enTableau(tester.element(find.byKey(ClassesPage.clePage))), isTrue);
+      expect(
+        DataCollection.enTableau(
+          tester.element(find.byKey(ClassesPage.clePage)),
+        ),
+        isTrue,
+      );
     });
   });
 }

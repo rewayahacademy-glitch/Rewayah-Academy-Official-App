@@ -29962,8 +29962,8 @@ class Traductions$ge$classes$fr {
 	/// fr: 'La liste des classes n’a pas pu être lue. Réessayez.'
 	String get erreur => 'La liste des classes n’a pas pu être lue. Réessayez.';
 
-	/// fr: '{n} par page · heures chez vous, puis heure de La Mecque'
-	String mention({required Object n}) => '${n} par page · heures chez vous, puis heure de La Mecque';
+	/// fr: 'Heures chez vous, puis heure de La Mecque'
+	String get mention => 'Heures chez vous, puis heure de La Mecque';
 
 	/// fr: 'Ouvrir la classe : {nom}'
 	String ouvrirLigne({required Object nom}) => 'Ouvrir la classe : ${nom}';
@@ -82463,7 +82463,7 @@ extension on Traductions {
 			'ge.classes.videFiltre' => 'Aucune classe ne correspond',
 			'ge.classes.videFiltreDetail' => 'Retirez un filtre ou changez la recherche.',
 			'ge.classes.erreur' => 'La liste des classes n’a pas pu être lue. Réessayez.',
-			'ge.classes.mention' => ({required Object n}) => '${n} par page · heures chez vous, puis heure de La Mecque',
+			'ge.classes.mention' => 'Heures chez vous, puis heure de La Mecque',
 			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'Ouvrir la classe : ${nom}',
 			'ge.classes.menuOuvrir' => 'Ouvrir la classe',
 			'ge.classes.horaire.vide' => 'Aucun horaire à afficher',

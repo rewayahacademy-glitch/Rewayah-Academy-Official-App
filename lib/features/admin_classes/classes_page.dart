@@ -24,11 +24,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/gestion_eleves/modeles_classes.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/etat_sans_donnees.dart';
+import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
@@ -44,6 +48,7 @@ import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/controle_segmente.dart' show Segment;
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
@@ -210,10 +215,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   RequeteHorairesClasses get _requeteHoraires =>
       RequeteHorairesClasses(filtre: _filtre, curseur: _curseurs[_index]);
 
+  CapacitesDirection get _capacites =>
+      ref.read(capacitesDirectionProvider).value ?? CapacitesDirection.aucune;
+
   void _ouvrir(LigneClasse c) => unawaited(
     context.push<void>(
       Routes.adminOperationsGroupePour(c.id),
-      extra: classeListeDeLigne(c),
+      extra: classeListeDeLigne(c, _capacites),
     ),
   );
 
@@ -540,24 +548,51 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     ],
   );
 
-  Widget _vues(CompteursVuesClasses? compteurs) => SelecteurSection<VueClasses>(
-    key: const ValueKey<String>('classes-vues'),
-    libelle: t.ge.classes.vues,
-    valeur: _vue,
-    onChange: (VueClasses v) => setState(() {
+  /// Les vues. Au bureau, des pastilles avec leur compteur sur une rangee
+  /// (maquette) ; au telephone, le selecteur de section.
+  Widget _vues(bool bureau, CompteursVuesClasses? compteurs) {
+    final List<VueClasses> vues = <VueClasses>[
+      for (final VueClasses v in VueClasses.values)
+        if (v != VueClasses.parHoraire) v,
+    ];
+    void choisir(VueClasses v) => setState(() {
       _vue = v;
       _repartir();
-    }),
-    sections: <Segment<VueClasses>>[
-      for (final VueClasses v in VueClasses.values)
-        if (v != VueClasses.parHoraire)
+    });
+    if (bureau) {
+      // Sept pastilles ne tiennent pas toutes sur une rangee de 1088 : celles
+      // qui ne tiennent pas passent sous « Plus » (jamais de rangee qui
+      // defile).
+      return RangeeFiltres(
+        key: const ValueKey<String>('classes-vues'),
+        visiblesMax: vues.length,
+        filtres: <Widget>[
+          for (final VueClasses v in vues)
+            FilterPill(
+              key: ValueKey<String>('classes-vue-${v.valeurSql}'),
+              libelle: libelleVueClasses(v),
+              compteur: compteurs?.pour(v),
+              retenue: v == _vue,
+              onPress: () => choisir(v),
+            ),
+        ],
+      );
+    }
+    return SelecteurSection<VueClasses>(
+      key: const ValueKey<String>('classes-vues'),
+      libelle: t.ge.classes.vues,
+      valeur: _vue,
+      onChange: choisir,
+      sections: <Segment<VueClasses>>[
+        for (final VueClasses v in vues)
           Segment<VueClasses>(
             valeur: v,
             libelle: libelleVueClasses(v),
             compteur: compteurs?.pour(v),
           ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _boutonFiltres(int retenus) => RangeeFiltres.bascule(
     key: ClassesPage.cleFiltres,
@@ -604,22 +639,37 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           if (!_horaire) ...<Widget>[_champRecherche(), Ecart.vMd],
           _presentations(),
           Ecart.vMd,
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.sm,
+          if (aVues) ...<Widget>[_vues(false, compteurs), Ecart.vMd],
+          // Au telephone, la rangee de filtres de la liste : trois puces au
+          // plus, puis « Plus » (FILTRES-1) ; le panneau est celui du bureau.
+          RangeeFiltres(
+            key: const ValueKey<String>('classes-filtres-rangee'),
+            filtres: _menus(facettes),
+          ),
+          Ecart.vMd,
+          if (actifs.isNotEmpty) ...<Widget>[
+            FiltresActifs(filtres: actifs, onToutEffacer: _toutEffacer),
+            Ecart.vMd,
+          ],
+        ] else ...<Widget>[
+          Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.md,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              Expanded(
-                child: aVues ? _vues(compteurs) : const SizedBox.shrink(),
-              ),
-              _boutonFiltres(actifs.length),
+              if (!_horaire)
+                SizedBox(width: _largeurRecherche, child: _champRecherche()),
+              _presentations(),
             ],
           ),
           Ecart.vMd,
-        ] else if (aVues) ...<Widget>[_vues(compteurs), Ecart.vMd],
-        if (_filtresOuverts) ...<Widget>[
+          if (aVues) ...<Widget>[_vues(true, compteurs), Ecart.vMd],
+        ],
+        if (bureau && _filtresOuverts) ...<Widget>[
           panneau,
           Ecart.vLg,
-        ] else if (actifs.isNotEmpty) ...<Widget>[
+        ] else if (bureau && actifs.isNotEmpty) ...<Widget>[
           FiltresActifs(filtres: actifs, onToutEffacer: _toutEffacer),
           Ecart.vLg,
         ],
@@ -686,17 +736,26 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
 
   List<Widget> _actionsEntete(bool bureau, int retenus) => <Widget>[
     if (bureau) ...<Widget>[
-      if (!_horaire)
-        SizedBox(width: _largeurRecherche, child: _champRecherche()),
       _boutonFiltres(retenus),
-      _presentations(),
       _boutonProjection(),
       _boutonCreer(),
     ],
   ];
 
-  /// La largeur de la recherche quand elle partage la ligne du titre.
+  /// La largeur de la recherche, sur sa ligne avec le choix de presentation.
   static const double _largeurRecherche = 260;
+
+  /// Hors ligne, sans lecture a montrer : ce qui manque et une relecture, sans
+  /// redire l'absence de reseau que le bandeau de la page porte deja.
+  Widget? _etatHorsLigne(Object erreur, VoidCallback? reessayer) {
+    final bool horsLigne = ref.read(horsLigneProvider).value ?? false;
+    if (!horsLigne || erreur is CapaciteIndisponible) return null;
+    return EtatSansDonnees(
+      key: const ValueKey<String>('classes-sans-donnees'),
+      quoi: t.admin.groupes.sansDonnees,
+      onAction: reessayer,
+    );
+  }
 
   Widget _squelette() => LayoutBuilder(
     builder: (BuildContext _, BoxConstraints c) {
@@ -723,6 +782,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       squelette: _squelette(),
       titreEchec: t.ge.classes.erreur,
       onReessayer: _relire,
+      erreurVersEtat: _etatHorsLigne,
       construire: (PageListeClasses page) => _corpsListe(page, bureau, grille),
     );
     final List<FiltreActif> actifs = _filtresActifs(facettes);
@@ -794,6 +854,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           _Grille(lignes: page.lignes, onOuvrir: _ouvrir),
           Ecart.vMd,
           pied,
+          const MentionHeures(),
         ],
       );
     }
@@ -815,7 +876,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       total: page.total,
       onPrecedent: _index > 0 ? _precedente : null,
       onSuivant: page.suivant == null ? null : () => _suivante(page.suivant),
-      mention: t.ge.classes.mention(n: '${page.taille}'),
+      mention: t.commun.listes.parPage(n: '${page.taille}'),
     );
   }
 
@@ -839,6 +900,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       squelette: _squelette(),
       titreEchec: t.ge.classes.horaire.erreur,
       onReessayer: _relire,
+      erreurVersEtat: _etatHorsLigne,
       construire: (PageHoraires page) {
         final Widget tete = _tete(bureau, null, facettes);
         if (page.lignes.isEmpty) {
@@ -927,6 +989,9 @@ class _Tableau extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bool bureau = DataCollection.enTableau(context);
     final fuseaux = fuseauxDesLignes(ref, lignes);
+    final CapacitesDirection capacites =
+        ref.watch(capacitesDirectionProvider).value ??
+        CapacitesDirection.aucune;
     return DataCollection<LigneClasse>(
       key: ValueKey<String>(cleTable),
       prendTeteDePage: true,
@@ -937,9 +1002,15 @@ class _Tableau extends ConsumerWidget {
       cle: (LigneClasse c) => ClassesPage.cleLigne(c.id),
       onSelectionner: onOuvrir,
       // Au telephone, la place du bouton flottant sous le pied.
-      piedDePage: bureau
-          ? null
-          : const SizedBox(height: AppTouchTarget.standard + AppSpacing.lg),
+      piedDePage: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const MentionHeures(),
+          if (!bureau)
+            const SizedBox(height: AppTouchTarget.standard + AppSpacing.lg),
+        ],
+      ),
       piedCollant: pied,
       actionsLigne: (BuildContext contexte, LigneClasse c) => c.fermee
           ? const SizedBox.shrink()
@@ -951,14 +1022,18 @@ class _Tableau extends ConsumerWidget {
                   libelle: t.ge.classes.menuOuvrir,
                   onChoix: () => onOuvrir(c),
                 ),
-                ...entreesGestesClasse(contexte, ref, classeListeDeLigne(c)),
+                ...entreesGestesClasse(
+                  contexte,
+                  ref,
+                  classeListeDeLigne(c, capacites),
+                ),
               ],
             ),
       colonnes: <ColonneDonnees<LigneClasse>>[
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.classe,
           role: RoleColonne.identifiante,
-          flex: bureau ? 5 : 3,
+          flex: bureau ? 4 : 3,
           texte: nomDeClasse,
           // Au bureau : le cercle, le nom, la phase dessous.
           rendu: bureau
@@ -972,7 +1047,7 @@ class _Tableau extends ConsumerWidget {
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.public,
-          flex: 3,
+          flex: 2,
           texte: libellePublicClasse,
         ),
         ColonneDonnees<LigneClasse>(
@@ -987,18 +1062,22 @@ class _Tableau extends ConsumerWidget {
           texte: (LigneClasse c) => c.fermee
               ? ''
               : (nomEnseignantClasse(c) ?? t.ge.classes.sansEnseignant),
-          rendu: (BuildContext _, LigneClasse c) {
-            if (c.fermee) return const SizedBox.shrink();
-            final String? ens = nomEnseignantClasse(c);
-            if (ens != null) return Text(ens);
-            return Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: StatusPill(
-                libelle: t.ge.classes.sansEnseignant,
-                ton: TonEtat.alerte,
-              ),
-            );
-          },
+          // Au telephone, le texte seul : une pastille a cote du nom ne tient
+          // pas a 320.
+          rendu: !bureau
+              ? null
+              : (BuildContext _, LigneClasse c) {
+                  if (c.fermee) return const SizedBox.shrink();
+                  final String? ens = nomEnseignantClasse(c);
+                  if (ens != null) return Text(ens);
+                  return Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: StatusPill(
+                      libelle: t.ge.classes.sansEnseignant,
+                      ton: TonEtat.alerte,
+                    ),
+                  );
+                },
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.eleves,
@@ -1006,17 +1085,22 @@ class _Tableau extends ConsumerWidget {
           tabulaire: true,
           texte: (LigneClasse c) =>
               c.fermee ? '' : '${c.effectif} / ${c.capacite}',
-          rendu: (BuildContext _, LigneClasse c) => c.fermee
-              ? const SizedBox.shrink()
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: AppSpacing.xs,
-                  children: <Widget>[
-                    EffectifSur(classe: c),
-                    JaugeEffectif(effectif: c.effectif, capacite: c.capacite),
-                  ],
-                ),
+          rendu: !bureau
+              ? null
+              : (BuildContext _, LigneClasse c) => c.fermee
+                    ? const SizedBox.shrink()
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: AppSpacing.xs,
+                        children: <Widget>[
+                          EffectifSur(classe: c),
+                          JaugeEffectif(
+                            effectif: c.effectif,
+                            capacite: c.capacite,
+                          ),
+                        ],
+                      ),
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.langue,
@@ -1027,7 +1111,7 @@ class _Tableau extends ConsumerWidget {
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.signaux,
           role: RoleColonne.aPart,
-          flex: 6,
+          flex: 8,
           texte: (LigneClasse c) =>
               signauxDeClasse(c).map((SignalDit s) => s.libelle).join(', '),
           rendu: (BuildContext _, LigneClasse c) => PastillesSignaux(classe: c),

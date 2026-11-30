@@ -22,9 +22,9 @@ import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart'
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/duree_creneau.dart';
 import 'package:rewayah_academy/features/admin_groupes/feuille_reglages_classe.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
@@ -127,7 +127,7 @@ Widget _hote(_FauxCreneaux creneaux) => ProviderScope(
     child: MaterialApp(
       theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const GroupesPage(),
+      home: const ClassesPage(),
     ),
   ),
 );

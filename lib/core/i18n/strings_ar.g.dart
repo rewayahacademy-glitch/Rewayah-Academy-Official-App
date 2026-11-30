@@ -14885,7 +14885,7 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 	@override String get videFiltre => 'لا يوجد فصل مطابق';
 	@override String get videFiltreDetail => 'أزل عامل تصفية أو غيّر البحث.';
 	@override String get erreur => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.';
-	@override String mention({required Object n}) => '⁨${n}⁩ في الصفحة · بتوقيتكم، ثم بتوقيت مكة المكرمة';
+	@override String get mention => 'بتوقيتكم، ثم بتوقيت مكة المكرمة';
 	@override String ouvrirLigne({required Object nom}) => 'فتح الفصل: ⁨${nom}⁩';
 	@override String get menuOuvrir => 'فتح الفصل';
 	@override late final _Traductions$ge$classes$horaire$ar horaire = _Traductions$ge$classes$horaire$ar._(_root);
@@ -50747,7 +50747,7 @@ extension on TraductionsAr {
 			'ge.classes.videFiltre' => 'لا يوجد فصل مطابق',
 			'ge.classes.videFiltreDetail' => 'أزل عامل تصفية أو غيّر البحث.',
 			'ge.classes.erreur' => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.',
-			'ge.classes.mention' => ({required Object n}) => '⁨${n}⁩ في الصفحة · بتوقيتكم، ثم بتوقيت مكة المكرمة',
+			'ge.classes.mention' => 'بتوقيتكم، ثم بتوقيت مكة المكرمة',
 			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'فتح الفصل: ⁨${nom}⁩',
 			'ge.classes.menuOuvrir' => 'فتح الفصل',
 			'ge.classes.horaire.vide' => 'لا توجد مواعيد للعرض',

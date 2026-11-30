@@ -23,9 +23,8 @@ import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/pays_enseignant.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart'
-    as admin;
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
 import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
@@ -40,6 +39,8 @@ import '../../support/demo/demo_accessibilite_page.dart';
 import '../../support/demo/demo_adulte_page.dart';
 import '../../support/demo/demo_controleur_page.dart';
 import '../../support/demo/mode_demonstration.dart';
+import '../../support/gestion_eleves/faux_classes.dart'
+    show portClassesDepuisGroupes;
 import '../../support/harnais.dart';
 import '../../teaching_core/a/support/hote_tc_a.dart'
     show surchargesDemonstration;
@@ -233,8 +234,9 @@ List<EcranPays> ecransPays() => <EcranPays>[
   EcranPays(
     role: 'admin',
     nom: 'admin_groupes',
-    construire: () => const admin.GroupesPage(),
+    construire: () => const ClassesPage(),
     surcharges: <Override>[
+      portClassesDepuisGroupes(),
       serviceGroupesProvider.overrideWithValue(
         _Groupes(<GroupeAdmin>[
           _groupe('g1', 'Classe Al-Badr', 'Ibrahim', pays: 'Guinée'),

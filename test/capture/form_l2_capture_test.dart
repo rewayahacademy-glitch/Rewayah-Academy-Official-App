@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations_page.dart';
 
 import '../features/support_form_l2.dart';
@@ -29,7 +29,7 @@ Future<void> _ouvrir(
     hoteCapture(
       feuille == _Feuille.evaluation
           ? const EvaluationsPage()
-          : const GroupesPage(),
+          : const ClassesPage(),
       surcharges: surcharges,
       themeMode: mode,
       echelleTexte: echelle,
@@ -38,7 +38,7 @@ Future<void> _ouvrir(
   await stabiliser(tester);
   switch (feuille) {
     case _Feuille.creation:
-      await tester.tap(find.byKey(GroupesPage.cleCreer));
+      await tester.tap(find.byKey(ClassesPage.cleCreer));
     case _Feuille.ajout:
       await tester.tap(find.byType(MenuActions).first);
       await stabiliser(tester);

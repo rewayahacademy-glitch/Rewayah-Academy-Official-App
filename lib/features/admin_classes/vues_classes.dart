@@ -319,3 +319,20 @@ class GrilleAdaptative extends StatelessWidget {
     },
   );
 }
+
+/// « Heures chez vous, puis heure de La Mecque » : ce que dit l'horaire d'une
+/// classe, sous la liste (une phrase qui passe a la ligne, jamais coupee).
+class MentionHeures extends StatelessWidget {
+  /// Cree la mention.
+  const MentionHeures({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+    child: Text(
+      t.ge.classes.mention,
+      style: AppPalette.of(context).inkMuted
+          .applyTo(Theme.of(context).textTheme.bodySmall!),
+    ),
+  );
+}

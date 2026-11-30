@@ -14348,7 +14348,7 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 	@override String get videFiltre => 'No class matches';
 	@override String get videFiltreDetail => 'Remove a filter or change the search.';
 	@override String get erreur => 'The class list could not be read. Try again.';
-	@override String mention({required Object n}) => '${n} per page · times for you, then Mecca time';
+	@override String get mention => 'Times for you, then Mecca time';
 	@override String ouvrirLigne({required Object nom}) => 'Open the class: ${nom}';
 	@override String get menuOuvrir => 'Open the class';
 	@override late final _Traductions$ge$classes$horaire$en horaire = _Traductions$ge$classes$horaire$en._(_root);
@@ -49652,7 +49652,7 @@ extension on TraductionsEn {
 			'ge.classes.videFiltre' => 'No class matches',
 			'ge.classes.videFiltreDetail' => 'Remove a filter or change the search.',
 			'ge.classes.erreur' => 'The class list could not be read. Try again.',
-			'ge.classes.mention' => ({required Object n}) => '${n} per page · times for you, then Mecca time',
+			'ge.classes.mention' => 'Times for you, then Mecca time',
 			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'Open the class: ${nom}',
 			'ge.classes.menuOuvrir' => 'Open the class',
 			'ge.classes.horaire.vide' => 'No schedule to show',

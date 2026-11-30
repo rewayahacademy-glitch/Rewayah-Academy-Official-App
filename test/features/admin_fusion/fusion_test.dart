@@ -22,19 +22,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/port_fusion_classes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_fusion/feuilles_fusion.dart';
 import 'package:rewayah_academy/features/admin_fusion/fusion_libelles.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/classes_admin_demo.dart';
 import '../../support/demo/fusion_demo.dart';
+import '../../support/gestion_eleves/faux_capacites.dart';
+import '../../support/gestion_eleves/faux_classes.dart';
 
 final DateTime _maintenant = DateTime(2026, 10, 10, 18, 5);
 
@@ -621,7 +626,11 @@ void main() {
   });
 
   group('Capacites : une action n existe que si le serveur l ouvre', () {
-    Future<void> monterPage(WidgetTester tester, _Banc banc) async {
+    Future<void> monterPage(
+      WidgetTester tester,
+      _Banc banc, {
+      FauxCapacites? capacites,
+    }) async {
       tester.view.physicalSize = const Size(1440, 4000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -629,7 +638,20 @@ void main() {
         ProviderScope(
           overrides: <Override>[
             portFusionClassesProvider.overrideWithValue(banc.fusion),
-            portClassesAdminProvider.overrideWithValue(banc.classesDemo),
+            // CL-E2 : la liste lit `lister_classes` ; la fusion et le transfert
+            // n'existent que si une capacite les ouvre (`classes.gerer`,
+            // `classes.transferer`).
+            portClassesProvider.overrideWithValue(
+              FauxClasses(
+                source: () async => <LigneClasse>[
+                  for (final ClasseListee c in banc.classesDemo.toutes())
+                    ligneDeClasseListee(c),
+                ],
+              ),
+            ),
+            capacitesDirectionProvider.overrideWith(
+              (Ref _) => (capacites ?? FauxCapacites.toutes()).lire(),
+            ),
             horsLigneProvider.overrideWith(
               (Ref _) => Stream<bool>.value(false),
             ),
@@ -638,7 +660,7 @@ void main() {
             child: MaterialApp(
               theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
-              home: const GroupesPage(),
+              home: const ClassesPage(),
             ),
           ),
         ),
@@ -661,16 +683,13 @@ void main() {
     testWidgets('capacites fermees : aucune de ces actions', (
       WidgetTester tester,
     ) async {
-      final List<ClasseListee> fermees = <ClasseListee>[
-        for (final ClasseListee c in familleDemo())
-          ClasseListee(
-            groupe: c.groupe,
-            numeroDansFamille: c.numeroDansFamille,
-            genre: c.genre,
-            sansEnseignant: c.sansEnseignant,
-          ),
-      ];
-      await monterPage(tester, _Banc(classes: fermees));
+      await monterPage(
+        tester,
+        _Banc(),
+        capacites: FauxCapacites.liste(<CapaciteDirection>[
+          CapaciteDirection.classesVoir,
+        ]),
+      );
       await tester.tap(_menuDe('Garçons débutants').first);
       await tester.pumpAndSettle();
       expect(find.text(t.admin.fusion.actionFusionner), findsNothing);

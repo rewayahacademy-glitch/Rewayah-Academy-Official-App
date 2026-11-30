@@ -26,8 +26,8 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/apercu_familial.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 
 import '../features/historique/support_historique.dart';
 import '../fixtures/ped_apres/faux_partage_pedagogique.dart';
@@ -131,7 +131,7 @@ Future<void> _admin(
   fixerVueCapture(tester, const Size(1440, 1500), 1);
   await tester.pumpWidget(
     hoteCapture(
-      const GroupesPage(),
+      const ClassesPage(),
       surcharges: _surchargesAdmin(serveur),
       themeMode: mode,
     ),

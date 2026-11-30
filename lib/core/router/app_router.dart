@@ -2033,15 +2033,11 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             queryParameters: q.isEmpty ? null : q,
           ).toString();
         },
-        routes: <RouteBase>[
-          GoRouteSure(
-            path: ':groupeId',
-            redirect: (BuildContext _, GoRouterState etat) =>
-                Routes.adminOperationsGroupePour(
-                  etat.pathParameters['groupeId']!,
-                ),
-          ),
-        ],
+      ),
+      GoRouteSure(
+        path: '${Routes.adminOperationsGroupesAncienne}/:groupeId',
+        redirect: (BuildContext _, GoRouterState etat) =>
+            Routes.adminOperationsGroupePour(etat.pathParameters['groupeId']!),
       ),
       // ECHELLE-ADM-PILOTAGE-1, puis CL-E2 : le pilotage par horaire est la
       // vue « Par horaire » de la page Classes.
@@ -2056,16 +2052,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             Routes.adminOperationsRegroupements,
       ),
       GoRouteSure(
+        path: Routes.adminOperationsOffresNouvelleAncienne,
+        redirect: (BuildContext _, GoRouterState _) =>
+            Routes.adminOperationsOffresNouvelle,
+      ),
+      GoRouteSure(
         path: Routes.adminOperationsOffresAncienne,
         redirect: (BuildContext _, GoRouterState _) =>
             Routes.adminOperationsOffres,
-        routes: <RouteBase>[
-          GoRouteSure(
-            path: 'nouvelle',
-            redirect: (BuildContext _, GoRouterState _) =>
-                Routes.adminOperationsOffresNouvelle,
-          ),
-        ],
       ),
       GoRouteSure(
         path: Routes.adminOperationsPlanningAncienne,

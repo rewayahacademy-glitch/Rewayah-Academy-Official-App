@@ -32,8 +32,8 @@ import 'package:rewayah_academy/core/tc_observation/port_historique_observations
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 import 'package:rewayah_academy/features/admin_journal/journal_page.dart';
 import 'package:rewayah_academy/features/admin_observations/annuaire_observations.dart';
 import 'package:rewayah_academy/features/admin_observations/observations_admin_page.dart';
@@ -50,6 +50,8 @@ import 'package:rewayah_academy/features/tc_catalogue/surface_bibliotheque.dart'
 import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../support/aucun_mot_coupe.dart';
 import '../support/demo/historique_controleur_demo.dart';
+import '../support/gestion_eleves/faux_classes.dart'
+    show portClassesDepuisGroupes;
 import '../support/harnais.dart';
 import '../support/sens_et_echelle.dart';
 import '../teaching_core/b/faux/faux_ports_b.dart'
@@ -372,9 +374,10 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
   ),
   (
     nom: 'Classes (groupes)',
-    ecran: const GroupesPage(),
+    ecran: const ClassesPage(),
     surcharges: <Override>[
       _reseau(),
+      portClassesDepuisGroupes(),
       groupesProvider.overrideWith(
         (Ref _) async => <GroupeAdmin>[
           _groupe('g1', TypePublicGroupe.enfant),

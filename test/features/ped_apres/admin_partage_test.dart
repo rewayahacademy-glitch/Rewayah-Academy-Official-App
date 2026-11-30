@@ -35,6 +35,8 @@ import 'package:rewayah_academy/features/classe_tuteur/contexte_classe.dart'
     show nomClasseInsecable;
 
 import '../../fixtures/ped_apres/faux_partage_pedagogique.dart';
+import '../../support/gestion_eleves/faux_classes.dart'
+    show portClassesDepuisGroupes;
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 import '../../support/routes_classes_admin.dart';
@@ -846,6 +848,7 @@ void main() {
           depart: Routes.adminOperationsGroupes,
           routes: routesClassesAdmin(),
           surcharges: <Override>[
+            portClassesDepuisGroupes(),
             serviceGroupesProvider.overrideWithValue(_Groupes()),
             ..._surcharges(serveur),
           ],
@@ -878,6 +881,7 @@ void main() {
           depart: Routes.adminOperationsGroupes,
           routes: routesClassesAdmin(),
           surcharges: <Override>[
+            portClassesDepuisGroupes(),
             serviceGroupesProvider.overrideWithValue(_Groupes()),
             ..._surcharges(_serveur()),
           ],

@@ -5,8 +5,14 @@
 
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:rewayah_academy/core/admin/port_classes_admin.dart'
+    show ClasseListee;
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
-    show GroupeAdmin;
+    show GroupeAdmin, groupesProvider;
+import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart'
+    show GenreClasse;
 import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 
@@ -35,9 +41,7 @@ LigneClasse ligneClasse(
   numero: numero,
   phase: phase,
   signaux: signaux,
-  aSurveiller: signaux.any(
-    (String s) => s != 'pleine' && s != 'places_libres',
-  ),
+  aSurveiller: signaux.any((String s) => s != 'pleine' && s != 'places_libres'),
   type: type,
   genre: genre,
   mixte: genre == 'mixte',
@@ -85,10 +89,8 @@ LigneClasse ligneDeGroupe(GroupeAdmin g, {int numero = 1}) => ligneClasse(
 /// Le port des classes de test.
 class FauxClasses implements PortClasses {
   /// Cree le faux avec des [lignes], ou une [source] relue a chaque appel.
-  FauxClasses({
-    List<LigneClasse> lignes = const <LigneClasse>[],
-    this.source,
-  }) : lignes = <LigneClasse>[...lignes];
+  FauxClasses({List<LigneClasse> lignes = const <LigneClasse>[], this.source})
+    : lignes = <LigneClasse>[...lignes];
 
   /// Les classes du faux serveur.
   final List<LigneClasse> lignes;
@@ -113,20 +115,20 @@ class FauxClasses implements PortClasses {
       int taille,
     })
   >
-  appels = <
-    ({
-      VueClasses vue,
-      String? recherche,
-      FiltreListeClasses filtre,
-      TriClasses tri,
-      String? curseur,
-      int taille,
-    })
-  >[];
+  appels =
+      <
+        ({
+          VueClasses vue,
+          String? recherche,
+          FiltreListeClasses filtre,
+          TriClasses tri,
+          String? curseur,
+          int taille,
+        })
+      >[];
 
-  Future<List<LigneClasse>> _toutes() async => source != null
-      ? await source!()
-      : lignes;
+  Future<List<LigneClasse>> _toutes() async =>
+      source != null ? await source!() : lignes;
 
   bool _vueOk(LigneClasse c, VueClasses v) {
     final bool ouverte = !c.fermee;
@@ -145,14 +147,15 @@ class FauxClasses implements PortClasses {
   bool _filtreOk(LigneClasse c, String? recherche, FiltreListeClasses f) {
     if (recherche != null) {
       final String q = recherche.toLowerCase();
-      final String chaine =
-          '${c.libelle} ${c.enseignant?.complet ?? ''}'.toLowerCase();
+      final String chaine = '${c.libelle} ${c.enseignant?.complet ?? ''}'
+          .toLowerCase();
       if (!chaine.contains(q)) return false;
     }
     if (f.type != null && c.type != f.type) return false;
     if (f.genre != null && c.genre != f.genre) return false;
     if (f.langue != null && c.langue?.code != f.langue) return false;
-    if (f.jour != null && !c.creneaux.any((CreneauLigneClasse k) => k.jour == f.jour)) {
+    if (f.jour != null &&
+        !c.creneaux.any((CreneauLigneClasse k) => k.jour == f.jour)) {
       return false;
     }
     if (f.heure != null &&
@@ -231,7 +234,8 @@ class FauxClasses implements PortClasses {
           for (final LigneClasse c in toutes)
             for (final CreneauLigneClasse k in c.creneaux) k.heure,
         }.toList()..sort(),
-        fuseaux: <String>{for (final LigneClasse c in toutes) c.fuseau}.toList(),
+        fuseaux: <String>{for (final LigneClasse c in toutes) c.fuseau}
+            .toList(),
         genres: <String>{for (final LigneClasse c in toutes) c.genre}.toList(),
         langues: <FacetteLangue>[
           for (final LangueClasse l in <String, LangueClasse>{
@@ -270,7 +274,8 @@ class FauxClasses implements PortClasses {
       for (final LigneClasse c in await _toutes())
         if (!c.fermee && (filtre.type == null || c.type == filtre.type)) c,
     ];
-    final Map<String, List<LigneClasse>> groupes = <String, List<LigneClasse>>{};
+    final Map<String, List<LigneClasse>> groupes =
+        <String, List<LigneClasse>>{};
     for (final LigneClasse c in ouvertes) {
       for (final CreneauLigneClasse k in c.creneaux) {
         if (filtre.jour != null && k.jour != filtre.jour) continue;
@@ -292,8 +297,14 @@ class FauxClasses implements PortClasses {
           fuseau: e.value.first.fuseau,
           type: e.value.first.type,
           classes: e.value.length,
-          effectif: e.value.fold<int>(0, (int n, LigneClasse c) => n + c.effectif),
-          capacite: e.value.fold<int>(0, (int n, LigneClasse c) => n + c.capacite),
+          effectif: e.value.fold<int>(
+            0,
+            (int n, LigneClasse c) => n + c.effectif,
+          ),
+          capacite: e.value.fold<int>(
+            0,
+            (int n, LigneClasse c) => n + c.capacite,
+          ),
           classesSousMinimum: e.value
               .where((LigneClasse c) => c.signaux.contains('sous_minimum'))
               .length,
@@ -316,4 +327,64 @@ class FauxClasses implements PortClasses {
       resume: ResumeHoraires(classes: ouvertes.length),
     );
   }
+}
+
+/// Le port des classes qui relit `groupesProvider` (les tests de gestes de
+/// l'ancienne liste montent la meme classe dans la page Classes) : le faux
+/// serveur de `lister_classes` tient la liste que le faux service des groupes
+/// rend.
+Override portClassesDepuisGroupes() => portClassesProvider.overrideWith(
+  (Ref ref) => FauxClasses(
+    source: () async => <LigneClasse>[
+      for (final GroupeAdmin g in await ref.read(groupesProvider.future))
+        ligneDeGroupe(g),
+    ],
+  ),
+);
+
+/// Une classe de l'ancienne liste (les volumes de demonstration), rendue comme
+/// le serveur de `lister_classes` la rendrait.
+LigneClasse ligneDeClasseListee(ClasseListee c) {
+  final GroupeAdmin g = c.groupe;
+  final bool ouverte = g.actif;
+  return LigneClasse(
+    id: g.id,
+    libelle: g.libelle,
+    numero: c.numeroDansFamille,
+    phase: !ouverte
+        ? PhaseClasse.fermee
+        : c.sansEnseignant
+        ? PhaseClasse.sansEnseignant
+        : PhaseClasse.active,
+    signaux: <String>[
+      if (ouverte && c.sansEnseignant) 'sans_enseignant',
+      if (ouverte && g.nombreMembres >= g.seuilMax) 'pleine',
+    ],
+    aSurveiller: ouverte && c.sansEnseignant,
+    type: g.type.valeurSql,
+    genre: switch (c.genre) {
+      GenreClasse.hommes => 'hommes',
+      GenreClasse.femmes => 'femmes',
+      GenreClasse.mixte => 'mixte',
+      _ => 'indetermine',
+    },
+    mixte: c.genre == GenreClasse.mixte,
+    effectif: g.nombreMembres,
+    capacite: g.seuilMax,
+    fuseau: g.creneau.fuseau,
+    creneaux: <CreneauLigneClasse>[
+      CreneauLigneClasse(
+        jour: g.creneau.jour,
+        heure: g.creneau.heure,
+        duree: 60,
+      ),
+    ],
+    enseignant: c.sansEnseignant
+        ? null
+        : EnseignantLigneClasse(
+            id: g.teacherId,
+            prenom: g.teacherPrenom,
+            nom: g.teacherNom,
+          ),
+  );
 }
