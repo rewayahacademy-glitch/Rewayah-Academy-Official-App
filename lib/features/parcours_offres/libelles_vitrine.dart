@@ -40,6 +40,15 @@ String libelleHeureVitrine(int heure, [int minute = 0]) =>
 String libelleJourVitrine(int jour) =>
     jour >= 1 && jour <= 7 ? t.disponibilites.joursLongs[jour - 1] : '';
 
+/// Le jour d'une puce, comme la maquette le dit : « Mer. », « Sam. » (trois
+/// lettres et un point, majuscule) ; en arabe, le nom entier.
+String libellePuceJour(int jour) {
+  final String long = libelleJourVitrine(jour);
+  if (long.isEmpty || LocaleSettings.currentLocale == AppLocale.ar) return long;
+  final String court = long.length <= 3 ? long : long.substring(0, 3);
+  return '${court[0].toUpperCase()}${court.substring(1)}.';
+}
+
 /// Les jours d'une carte, en toutes lettres, dans l'ordre du serveur.
 String joursDeCarte(List<CreneauVitrine> creneaux) =>
     creneaux.map((CreneauVitrine c) => libelleJourVitrine(c.jour)).join(', ');

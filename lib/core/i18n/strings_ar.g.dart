@@ -2820,6 +2820,132 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	@override String get erreurEnvoi => 'لم يُؤكَّد اختيارك. أعد المحاولة بعد قليل.';
 	@override late final _Traductions$vitrine$prerequis$ar prerequis = _Traductions$vitrine$prerequis$ar._(_root);
 	@override late final _Traductions$vitrine$refus$ar refus = _Traductions$vitrine$refus$ar._(_root);
+	@override String accueilTitre({required Object prenom}) => 'لنجد أفضل موعد لـ⁨${prenom}⁩';
+	@override String accueilIntro({required Object prenom}) => 'في ثوانٍ قليلة ننظر فيما يناسب ⁨${prenom}⁩:';
+	@override String get accueilHeures => 'أوقاتكم، بتوقيتكم';
+	@override String accueilLangue({required Object langue}) => 'لغة الدروس: ⁨${langue}⁩';
+	@override String accueilTranche({required Object tranche}) => 'الفئة العمرية: ⁨${tranche}⁩';
+	@override String get accueilEnseignants => 'معلّمو الأكاديمية';
+	@override String get accueilAction => 'إيجاد أفضل المواعيد';
+	@override String rechercheTitre({required Object prenom}) => 'نبحث عن أفضل المواعيد لـ⁨${prenom}⁩';
+	@override String get etapeHeures => 'أوقاتكم، بتوقيتكم';
+	@override String get etapeHeuresSous => 'بتوقيتكم';
+	@override String etapeEnseignants({required Object langue}) => 'المعلّمون الذين يتحدثون ⁨${langue}⁩';
+	@override String get etapeClasses => 'فصول فئتكم العمرية';
+	@override String get etapeClassesSous => 'فصول مفتوحة ومواعيد قيد التكوين';
+	@override String get etapeCreneaux => 'أفضل المواعيد، مرتّبة لكم';
+	@override String get passer => 'تخطي';
+	@override String resultatsTitre({required Object prenom}) => 'أفضل المواعيد لـ⁨${prenom}⁩';
+	@override String get heureToutAnnee => 'بتوقيتكم · طوال السنة';
+	@override String get heureSaison => 'بتوقيتكم · تتغير الساعة في الصيف';
+	@override String enLangue({required Object langue}) => 'بـ⁨${langue}⁩';
+	@override String get classeOuverte => 'فصل مفتوح مع معلّمه';
+	@override String get choisirCourt => 'اختيار';
+	@override String get plusDetails => 'كل التفاصيل';
+	@override String get moinsDetails => 'تفاصيل أقل';
+	@override String get premierChoix => 'الاختيار الأول';
+	@override String get retirerChoix => 'إلغاء هذا الاختيار';
+	@override String get envoyerChoix => 'إرسال اختياراتي';
+	@override String get resumeChoix => 'اختياراتكم';
+	@override String resumePremier({required Object creneau}) => 'الأول: ⁨${creneau}⁩';
+	@override String get detQuand => 'الأيام والساعة';
+	@override String detQuandTexte({required Object jours, required Object heure}) => '⁨${jours}⁩، الساعة ⁨${heure}⁩ بتوقيتكم.';
+	@override String get detClasse => 'الفصل';
+	@override String detClasseTexte({required Object duree}) => 'حصص مدتها ⁨${duree}⁩، دائمًا مع معلّم الفصل نفسه.';
+	@override String get detSur => 'المؤكد';
+	@override String get detPas => 'غير المؤكد بعد';
+	@override String get detDelai => 'المدة';
+	@override String get detPourquoi => 'لماذا ننصحكم به';
+	@override String get detEnsuite => 'بعد ذلك';
+	@override String get detEnsuiteTexte => 'يمكنكم تغيير الموعد ما دام الفصل غير مؤكَّد.';
+	@override String get surPlace => 'الفصل موجود، مع معلّمه.';
+	@override String get surBientot => 'اختارت عائلات كافية هذا الموعد لتكوين فصل.';
+	@override String get surFormation => 'هذا الموعد منشور: ينتظر عائلات أخرى.';
+	@override String get pasPlace => 'اختياركم لا يحجز المكان: الإدارة تؤكد التوزيع.';
+	@override String get pasPlace2 => 'يُبلَّغ موعد أول درس عند التوزيع.';
+	@override String get pasBientot => 'موعد الافتتاح: على الإدارة أن تنشئ الفصل.';
+	@override String get pasFormation => 'يلزم عائلات أخرى لتكوين الفصل؛ الموعد غير معروف.';
+	@override String get delaiPlace => 'ترى الإدارة اختياركم اليوم.';
+	@override String get delaiAutre => 'بعد 14 يومًا دون افتتاح تجيبكم الإدارة بنفسها.';
+	@override String get vosChoixTitre => 'اختياراتكم';
+	@override String vosChoixPour({required Object prenom}) => 'لـ⁨${prenom}⁩';
+	@override String get changerChoix => 'تغيير اختياراتي';
+	@override String get ouEnEst => 'أين وصل اختياركم';
+	@override String get saClasseBadge => 'فصله';
+	@override String saClasseTitre({required Object dePrenom}) => 'فصل ⁨${dePrenom}⁩';
+	@override String saClasseNote({required Object prenom}) => '⁨${prenom}⁩ موزَّع على فصل: تُغلق الواجهة.';
+	@override String premierCoursLe({required Object quand}) => 'أول درس: ⁨${quand}⁩';
+	@override String get j7Titre => 'ينتظر اختياركم منذ 7 أيام';
+	@override String get j7Detail => 'يمكنكم اختيار موعد آخر؛ تتابع الإدارة طلبكم.';
+	@override String get j14Titre => 'الإدارة تجيبكم بنفسها';
+	@override String get j14Detail => 'ينتظر اختياركم منذ 14 يومًا. تنظر الإدارة في طلبكم وتكتب إليكم.';
+	@override String get disparuTitre => 'أحد مواعيدكم لم يعد مقترحًا';
+	@override String get disparuDetail => 'لم يعد لهذا الموعد معلّم. اختاروا موعدًا آخر: أبلغناكم.';
+	@override String get autresCreneaux => 'عرض مواعيد أخرى';
+	@override String get aucuneTitre => 'نبحث عن معلّم لهذا الفصل. أخبرونا بأوقاتكم.';
+	@override String get aucuneDetail => 'لا يوجد موعد ممكن بعد. تساعدنا أوقاتكم على إيجاد المعلّم المناسب؛ ونخبركم فور أن يصبح فصل ممكنًا.';
+	@override String prerequisPhotoCarte({required Object dePrenom}) => 'تنقص صورة ⁨${dePrenom}⁩. أضيفوها: بدونها لا يمكن إرسال الاختيار.';
+	@override late final _Traductions$vitrine$langues$ar langues = _Traductions$vitrine$langues$ar._(_root);
+	@override String get momentMatin => 'الصباح';
+	@override String get momentApresMidi => 'بعد الظهر';
+	@override String get momentSoir => 'المساء';
+	@override String get momentNuit => 'الليل';
+	@override String accueilGrille({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا ساعة في الأسبوع ننظر فيها',
+		one: 'ساعة واحدة في الأسبوع ننظر فيها',
+		two: 'ساعتان في الأسبوع ننظر فيهما',
+		few: '⁨${n}⁩ ساعات في الأسبوع ننظر فيها',
+		many: '⁨${n}⁩ ساعةً في الأسبوع ننظر فيها',
+		other: '⁨${n}⁩ ساعة في الأسبوع ننظر فيها',
+	);
+	@override String etapeEnseignantsSous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا معلّم',
+		one: 'معلّم واحد',
+		two: 'معلّمان',
+		few: '⁨${n}⁩ معلّمين',
+		many: '⁨${n}⁩ معلّمًا',
+		other: '⁨${n}⁩ معلّم',
+	);
+	@override String etapeCreneauxSous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا مواعيد',
+		one: 'موعد واحد',
+		two: 'موعدان',
+		few: '⁨${n}⁩ مواعيد',
+		many: '⁨${n}⁩ موعدًا',
+		other: '⁨${n}⁩ موعد',
+	);
+	@override String rechercheHeuresVues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم نجد مواعيد في الأسبوع',
+		one: 'وجدنا موعدًا واحدًا في الأسبوع',
+		two: 'وجدنا موعدين في الأسبوع',
+		few: 'وجدنا ⁨${n}⁩ مواعيد في الأسبوع',
+		many: 'وجدنا ⁨${n}⁩ موعدًا في الأسبوع',
+		other: 'وجدنا ⁨${n}⁩ موعد في الأسبوع',
+	);
+	@override String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا معلّم لهذا الموعد',
+		one: 'معلّم واحد لهذا الموعد',
+		two: 'معلّمان لهذا الموعد',
+		few: '⁨${n}⁩ معلّمين لهذا الموعد',
+		many: '⁨${n}⁩ معلّمًا لهذا الموعد',
+		other: '⁨${n}⁩ معلّم لهذا الموعد',
+	);
+	@override String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا معلّمة لهذا الموعد',
+		one: 'معلّمة واحدة لهذا الموعد',
+		two: 'معلّمتان لهذا الموعد',
+		few: '⁨${n}⁩ معلّمات لهذا الموعد',
+		many: '⁨${n}⁩ معلّمةً لهذا الموعد',
+		other: '⁨${n}⁩ معلّمة لهذا الموعد',
+	);
+	@override String nbLangues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا لغات ممكنة',
+		one: 'لغة واحدة ممكنة',
+		two: 'لغتان ممكنتان',
+		few: '⁨${n}⁩ لغات ممكنة',
+		many: '⁨${n}⁩ لغةً ممكنة',
+		other: '⁨${n}⁩ لغة ممكنة',
+	);
 }
 
 // Path: notifications.cloche
@@ -15150,6 +15276,21 @@ class _Traductions$vitrine$refus$ar extends Traductions$vitrine$refus$fr {
 	@override String get cleDejaUtilisee => 'استُخدم هذا الإرسال من قبل. اختر من جديد.';
 	@override String get langueInconnue => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.';
 	@override String get autre => 'هذا الموعد لم يعد متاحًا. اختر موعدًا آخر.';
+}
+
+// Path: vitrine.langues
+class _Traductions$vitrine$langues$ar extends Traductions$vitrine$langues$fr {
+	_Traductions$vitrine$langues$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get poular => 'الفولانية';
+	@override String get francais => 'الفرنسية';
+	@override String get english => 'الإنجليزية';
+	@override String get man => 'المالينكية';
+	@override String get ar => 'العربية';
+	@override String get pt => 'البرتغالية';
 }
 
 // Path: commun.etats.recharge1
@@ -51284,6 +51425,90 @@ extension on TraductionsAr {
 			'vitrine.refus.cleDejaUtilisee' => 'استُخدم هذا الإرسال من قبل. اختر من جديد.',
 			'vitrine.refus.langueInconnue' => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.',
 			'vitrine.refus.autre' => 'هذا الموعد لم يعد متاحًا. اختر موعدًا آخر.',
+			'vitrine.accueilTitre' => ({required Object prenom}) => 'لنجد أفضل موعد لـ⁨${prenom}⁩',
+			'vitrine.accueilIntro' => ({required Object prenom}) => 'في ثوانٍ قليلة ننظر فيما يناسب ⁨${prenom}⁩:',
+			'vitrine.accueilHeures' => 'أوقاتكم، بتوقيتكم',
+			'vitrine.accueilLangue' => ({required Object langue}) => 'لغة الدروس: ⁨${langue}⁩',
+			'vitrine.accueilTranche' => ({required Object tranche}) => 'الفئة العمرية: ⁨${tranche}⁩',
+			'vitrine.accueilEnseignants' => 'معلّمو الأكاديمية',
+			'vitrine.accueilAction' => 'إيجاد أفضل المواعيد',
+			'vitrine.rechercheTitre' => ({required Object prenom}) => 'نبحث عن أفضل المواعيد لـ⁨${prenom}⁩',
+			'vitrine.etapeHeures' => 'أوقاتكم، بتوقيتكم',
+			'vitrine.etapeHeuresSous' => 'بتوقيتكم',
+			'vitrine.etapeEnseignants' => ({required Object langue}) => 'المعلّمون الذين يتحدثون ⁨${langue}⁩',
+			'vitrine.etapeClasses' => 'فصول فئتكم العمرية',
+			'vitrine.etapeClassesSous' => 'فصول مفتوحة ومواعيد قيد التكوين',
+			'vitrine.etapeCreneaux' => 'أفضل المواعيد، مرتّبة لكم',
+			'vitrine.passer' => 'تخطي',
+			'vitrine.resultatsTitre' => ({required Object prenom}) => 'أفضل المواعيد لـ⁨${prenom}⁩',
+			'vitrine.heureToutAnnee' => 'بتوقيتكم · طوال السنة',
+			'vitrine.heureSaison' => 'بتوقيتكم · تتغير الساعة في الصيف',
+			'vitrine.enLangue' => ({required Object langue}) => 'بـ⁨${langue}⁩',
+			'vitrine.classeOuverte' => 'فصل مفتوح مع معلّمه',
+			'vitrine.choisirCourt' => 'اختيار',
+			'vitrine.plusDetails' => 'كل التفاصيل',
+			'vitrine.moinsDetails' => 'تفاصيل أقل',
+			'vitrine.premierChoix' => 'الاختيار الأول',
+			'vitrine.retirerChoix' => 'إلغاء هذا الاختيار',
+			'vitrine.envoyerChoix' => 'إرسال اختياراتي',
+			'vitrine.resumeChoix' => 'اختياراتكم',
+			'vitrine.resumePremier' => ({required Object creneau}) => 'الأول: ⁨${creneau}⁩',
+			'vitrine.detQuand' => 'الأيام والساعة',
+			'vitrine.detQuandTexte' => ({required Object jours, required Object heure}) => '⁨${jours}⁩، الساعة ⁨${heure}⁩ بتوقيتكم.',
+			'vitrine.detClasse' => 'الفصل',
+			'vitrine.detClasseTexte' => ({required Object duree}) => 'حصص مدتها ⁨${duree}⁩، دائمًا مع معلّم الفصل نفسه.',
+			'vitrine.detSur' => 'المؤكد',
+			'vitrine.detPas' => 'غير المؤكد بعد',
+			'vitrine.detDelai' => 'المدة',
+			'vitrine.detPourquoi' => 'لماذا ننصحكم به',
+			'vitrine.detEnsuite' => 'بعد ذلك',
+			'vitrine.detEnsuiteTexte' => 'يمكنكم تغيير الموعد ما دام الفصل غير مؤكَّد.',
+			'vitrine.surPlace' => 'الفصل موجود، مع معلّمه.',
+			'vitrine.surBientot' => 'اختارت عائلات كافية هذا الموعد لتكوين فصل.',
+			'vitrine.surFormation' => 'هذا الموعد منشور: ينتظر عائلات أخرى.',
+			'vitrine.pasPlace' => 'اختياركم لا يحجز المكان: الإدارة تؤكد التوزيع.',
+			'vitrine.pasPlace2' => 'يُبلَّغ موعد أول درس عند التوزيع.',
+			'vitrine.pasBientot' => 'موعد الافتتاح: على الإدارة أن تنشئ الفصل.',
+			'vitrine.pasFormation' => 'يلزم عائلات أخرى لتكوين الفصل؛ الموعد غير معروف.',
+			_ => null,
+		} ?? switch (path) {
+			'vitrine.delaiPlace' => 'ترى الإدارة اختياركم اليوم.',
+			'vitrine.delaiAutre' => 'بعد 14 يومًا دون افتتاح تجيبكم الإدارة بنفسها.',
+			'vitrine.vosChoixTitre' => 'اختياراتكم',
+			'vitrine.vosChoixPour' => ({required Object prenom}) => 'لـ⁨${prenom}⁩',
+			'vitrine.changerChoix' => 'تغيير اختياراتي',
+			'vitrine.ouEnEst' => 'أين وصل اختياركم',
+			'vitrine.saClasseBadge' => 'فصله',
+			'vitrine.saClasseTitre' => ({required Object dePrenom}) => 'فصل ⁨${dePrenom}⁩',
+			'vitrine.saClasseNote' => ({required Object prenom}) => '⁨${prenom}⁩ موزَّع على فصل: تُغلق الواجهة.',
+			'vitrine.premierCoursLe' => ({required Object quand}) => 'أول درس: ⁨${quand}⁩',
+			'vitrine.j7Titre' => 'ينتظر اختياركم منذ 7 أيام',
+			'vitrine.j7Detail' => 'يمكنكم اختيار موعد آخر؛ تتابع الإدارة طلبكم.',
+			'vitrine.j14Titre' => 'الإدارة تجيبكم بنفسها',
+			'vitrine.j14Detail' => 'ينتظر اختياركم منذ 14 يومًا. تنظر الإدارة في طلبكم وتكتب إليكم.',
+			'vitrine.disparuTitre' => 'أحد مواعيدكم لم يعد مقترحًا',
+			'vitrine.disparuDetail' => 'لم يعد لهذا الموعد معلّم. اختاروا موعدًا آخر: أبلغناكم.',
+			'vitrine.autresCreneaux' => 'عرض مواعيد أخرى',
+			'vitrine.aucuneTitre' => 'نبحث عن معلّم لهذا الفصل. أخبرونا بأوقاتكم.',
+			'vitrine.aucuneDetail' => 'لا يوجد موعد ممكن بعد. تساعدنا أوقاتكم على إيجاد المعلّم المناسب؛ ونخبركم فور أن يصبح فصل ممكنًا.',
+			'vitrine.prerequisPhotoCarte' => ({required Object dePrenom}) => 'تنقص صورة ⁨${dePrenom}⁩. أضيفوها: بدونها لا يمكن إرسال الاختيار.',
+			'vitrine.langues.poular' => 'الفولانية',
+			'vitrine.langues.francais' => 'الفرنسية',
+			'vitrine.langues.english' => 'الإنجليزية',
+			'vitrine.langues.man' => 'المالينكية',
+			'vitrine.langues.ar' => 'العربية',
+			'vitrine.langues.pt' => 'البرتغالية',
+			'vitrine.momentMatin' => 'الصباح',
+			'vitrine.momentApresMidi' => 'بعد الظهر',
+			'vitrine.momentSoir' => 'المساء',
+			'vitrine.momentNuit' => 'الليل',
+			'vitrine.accueilGrille' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا ساعة في الأسبوع ننظر فيها', one: 'ساعة واحدة في الأسبوع ننظر فيها', two: 'ساعتان في الأسبوع ننظر فيهما', few: '⁨${n}⁩ ساعات في الأسبوع ننظر فيها', many: '⁨${n}⁩ ساعةً في الأسبوع ننظر فيها', other: '⁨${n}⁩ ساعة في الأسبوع ننظر فيها', ), 
+			'vitrine.etapeEnseignantsSous' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلّم', one: 'معلّم واحد', two: 'معلّمان', few: '⁨${n}⁩ معلّمين', many: '⁨${n}⁩ معلّمًا', other: '⁨${n}⁩ معلّم', ), 
+			'vitrine.etapeCreneauxSous' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا مواعيد', one: 'موعد واحد', two: 'موعدان', few: '⁨${n}⁩ مواعيد', many: '⁨${n}⁩ موعدًا', other: '⁨${n}⁩ موعد', ), 
+			'vitrine.rechercheHeuresVues' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لم نجد مواعيد في الأسبوع', one: 'وجدنا موعدًا واحدًا في الأسبوع', two: 'وجدنا موعدين في الأسبوع', few: 'وجدنا ⁨${n}⁩ مواعيد في الأسبوع', many: 'وجدنا ⁨${n}⁩ موعدًا في الأسبوع', other: 'وجدنا ⁨${n}⁩ موعد في الأسبوع', ), 
+			'vitrine.nbEnseignants' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلّم لهذا الموعد', one: 'معلّم واحد لهذا الموعد', two: 'معلّمان لهذا الموعد', few: '⁨${n}⁩ معلّمين لهذا الموعد', many: '⁨${n}⁩ معلّمًا لهذا الموعد', other: '⁨${n}⁩ معلّم لهذا الموعد', ), 
+			'vitrine.nbEnseignantes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا معلّمة لهذا الموعد', one: 'معلّمة واحدة لهذا الموعد', two: 'معلّمتان لهذا الموعد', few: '⁨${n}⁩ معلّمات لهذا الموعد', many: '⁨${n}⁩ معلّمةً لهذا الموعد', other: '⁨${n}⁩ معلّمة لهذا الموعد', ), 
+			'vitrine.nbLangues' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا لغات ممكنة', one: 'لغة واحدة ممكنة', two: 'لغتان ممكنتان', few: '⁨${n}⁩ لغات ممكنة', many: '⁨${n}⁩ لغةً ممكنة', other: '⁨${n}⁩ لغة ممكنة', ), 
 			_ => null,
 		};
 	}

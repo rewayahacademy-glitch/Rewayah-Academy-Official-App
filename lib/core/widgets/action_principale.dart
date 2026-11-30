@@ -74,6 +74,7 @@ class ActionPrincipale extends StatelessWidget {
     this.libelleSemantique,
     this.affleurant = false,
     this.affirmee = false,
+    this.sombre = false,
     this.margeHorizontaleReduite = false,
     this.libelleReduit = false,
     this.libelleAttente,
@@ -98,6 +99,13 @@ class ActionPrincipale extends StatelessWidget {
   /// douce y paraissait desactivee meme apres un choix. Un bouton inerte garde
   /// son propre aspect. Ignore pour les autres niveaux.
   final bool affirmee;
+
+  /// VT-F (maquette de la vitrine, directeur 30/11/2026) : le bouton « Choisir »
+  /// d'une carte est **sombre** (`surfaceInverse`), sa fleche dans un petit
+  /// carre arrondi teinte. Vaut pour tous les niveaux. Les cartes de
+  /// la vitrine n'ont pas de bouton plein : celui-ci est la signature de la
+  /// carte, pas une action principale d'ecran.
+  final bool sombre;
 
   /// Vrai pour poser le LIBELLE au bord de debut du contenu (lot K, point
   /// 3) : un bouton texte ([NiveauAction.tertiaire]) seul en debut de ligne
@@ -416,9 +424,29 @@ class ActionPrincipale extends StatelessWidget {
                                     color: peinture
                                         .encre(const TextStyle())
                                         .color,
-                                    size: AppSpacing.xl,
+                                    size: sombre
+                                        ? AppSpacing.lg
+                                        : AppSpacing.xl,
                                   ),
-                                  child: Icon(AppIcons.flecheAction.repos),
+                                  child: sombre
+                                      ? DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: peinture
+                                                .encre(const TextStyle())
+                                                .color
+                                                ?.withValues(alpha: 0.16),
+                                            borderRadius: AppRadius.arrondiXs,
+                                          ),
+                                          child: SizedBox.square(
+                                            dimension: AppSpacing.xxxl,
+                                            child: Center(
+                                              child: Icon(
+                                                AppIcons.flecheAction.repos,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      : Icon(AppIcons.flecheAction.repos),
                                 ),
                               ],
                             ],
@@ -495,6 +523,15 @@ class ActionPrincipale extends StatelessWidget {
       );
     }
 
+    if (sombre) {
+      return _Peinture(
+        fond: palette.surfaceInverse.background,
+        encre: palette.surfaceInverse.applyTo,
+        filet: etat.survole || etat.presse
+            ? palette.borderStrong.asBorderSide(width: 2)
+            : null,
+      );
+    }
     switch (niveau) {
       case NiveauAction.principale:
         // `surfaceActionDouce` depuis le 24/09/2026 (decisions du

@@ -5196,6 +5196,257 @@ class Traductions$vitrine$fr {
 
 	late final Traductions$vitrine$prerequis$fr prerequis = Traductions$vitrine$prerequis$fr.internal(_root);
 	late final Traductions$vitrine$refus$fr refus = Traductions$vitrine$refus$fr.internal(_root);
+
+	/// fr: 'Trouvons le meilleur créneau pour {prenom}'
+	String accueilTitre({required Object prenom}) => 'Trouvons le meilleur créneau pour ${prenom}';
+
+	/// fr: 'En quelques secondes, nous regardons ce qui convient à {prenom} :'
+	String accueilIntro({required Object prenom}) => 'En quelques secondes, nous regardons ce qui convient à ${prenom} :';
+
+	/// fr: 'Vos heures, chez vous'
+	String get accueilHeures => 'Vos heures, chez vous';
+
+	/// fr: 'Langue du cours : {langue}'
+	String accueilLangue({required Object langue}) => 'Langue du cours : ${langue}';
+
+	/// fr: 'Tranche d'âge : {tranche}'
+	String accueilTranche({required Object tranche}) => 'Tranche d\'âge : ${tranche}';
+
+	/// fr: 'Les enseignants de l'académie'
+	String get accueilEnseignants => 'Les enseignants de l\'académie';
+
+	/// fr: 'Trouver les meilleurs créneaux'
+	String get accueilAction => 'Trouver les meilleurs créneaux';
+
+	/// fr: 'Nous cherchons les meilleurs créneaux pour {prenom}'
+	String rechercheTitre({required Object prenom}) => 'Nous cherchons les meilleurs créneaux pour ${prenom}';
+
+	/// fr: 'Vos heures, chez vous'
+	String get etapeHeures => 'Vos heures, chez vous';
+
+	/// fr: 'à votre heure'
+	String get etapeHeuresSous => 'à votre heure';
+
+	/// fr: 'Les enseignants qui parlent {langue}'
+	String etapeEnseignants({required Object langue}) => 'Les enseignants qui parlent ${langue}';
+
+	/// fr: 'Les classes de votre tranche d'âge'
+	String get etapeClasses => 'Les classes de votre tranche d\'âge';
+
+	/// fr: 'classes ouvertes et créneaux en formation'
+	String get etapeClassesSous => 'classes ouvertes et créneaux en formation';
+
+	/// fr: 'Les meilleurs créneaux, rangés pour vous'
+	String get etapeCreneaux => 'Les meilleurs créneaux, rangés pour vous';
+
+	/// fr: 'Passer'
+	String get passer => 'Passer';
+
+	/// fr: 'Les meilleurs créneaux pour {prenom}'
+	String resultatsTitre({required Object prenom}) => 'Les meilleurs créneaux pour ${prenom}';
+
+	/// fr: 'chez vous · toute l'année'
+	String get heureToutAnnee => 'chez vous · toute l\'année';
+
+	/// fr: 'chez vous · l'heure change en été'
+	String get heureSaison => 'chez vous · l\'heure change en été';
+
+	/// fr: 'En {langue}'
+	String enLangue({required Object langue}) => 'En ${langue}';
+
+	/// fr: 'Une classe ouverte, avec son enseignant'
+	String get classeOuverte => 'Une classe ouverte, avec son enseignant';
+
+	/// fr: 'Choisir'
+	String get choisirCourt => 'Choisir';
+
+	/// fr: 'Tous les détails'
+	String get plusDetails => 'Tous les détails';
+
+	/// fr: 'Moins de détails'
+	String get moinsDetails => 'Moins de détails';
+
+	/// fr: '1er choix'
+	String get premierChoix => '1er choix';
+
+	/// fr: 'Retirer ce choix'
+	String get retirerChoix => 'Retirer ce choix';
+
+	/// fr: 'Envoyer mes choix'
+	String get envoyerChoix => 'Envoyer mes choix';
+
+	/// fr: 'Vos choix'
+	String get resumeChoix => 'Vos choix';
+
+	/// fr: '1er : {creneau}'
+	String resumePremier({required Object creneau}) => '1er : ${creneau}';
+
+	/// fr: 'Les jours et l'heure'
+	String get detQuand => 'Les jours et l\'heure';
+
+	/// fr: '{jours}, {heure} chez vous.'
+	String detQuandTexte({required Object jours, required Object heure}) => '${jours}, ${heure} chez vous.';
+
+	/// fr: 'La classe'
+	String get detClasse => 'La classe';
+
+	/// fr: 'Séances de {duree}, toujours avec l'enseignant attitré de la classe.'
+	String detClasseTexte({required Object duree}) => 'Séances de ${duree}, toujours avec l\'enseignant attitré de la classe.';
+
+	/// fr: 'Ce qui est sûr'
+	String get detSur => 'Ce qui est sûr';
+
+	/// fr: 'Ce qui ne l'est pas encore'
+	String get detPas => 'Ce qui ne l\'est pas encore';
+
+	/// fr: 'Le délai'
+	String get detDelai => 'Le délai';
+
+	/// fr: 'Pourquoi nous vous le conseillons'
+	String get detPourquoi => 'Pourquoi nous vous le conseillons';
+
+	/// fr: 'Ensuite'
+	String get detEnsuite => 'Ensuite';
+
+	/// fr: 'Vous pouvez changer de créneau tant que la classe n'est pas confirmée.'
+	String get detEnsuiteTexte => 'Vous pouvez changer de créneau tant que la classe n\'est pas confirmée.';
+
+	/// fr: 'La classe existe, avec son enseignant attitré.'
+	String get surPlace => 'La classe existe, avec son enseignant attitré.';
+
+	/// fr: 'Assez de familles ont choisi ce créneau pour former une classe.'
+	String get surBientot => 'Assez de familles ont choisi ce créneau pour former une classe.';
+
+	/// fr: 'Ce créneau est publié : il attend d'autres familles.'
+	String get surFormation => 'Ce créneau est publié : il attend d\'autres familles.';
+
+	/// fr: 'Votre choix ne réserve pas la place : la direction confirme le placement.'
+	String get pasPlace => 'Votre choix ne réserve pas la place : la direction confirme le placement.';
+
+	/// fr: 'La date du premier cours vous est donnée au placement.'
+	String get pasPlace2 => 'La date du premier cours vous est donnée au placement.';
+
+	/// fr: 'La date d'ouverture : la direction doit encore créer la classe.'
+	String get pasBientot => 'La date d\'ouverture : la direction doit encore créer la classe.';
+
+	/// fr: 'Il faut encore d'autres familles pour former la classe ; la date n'est pas connue.'
+	String get pasFormation => 'Il faut encore d\'autres familles pour former la classe ; la date n\'est pas connue.';
+
+	/// fr: 'La direction voit votre choix aujourd'hui.'
+	String get delaiPlace => 'La direction voit votre choix aujourd\'hui.';
+
+	/// fr: 'Au bout de 14 jours sans ouverture, la direction vous répond elle-même.'
+	String get delaiAutre => 'Au bout de 14 jours sans ouverture, la direction vous répond elle-même.';
+
+	/// fr: 'Vos choix'
+	String get vosChoixTitre => 'Vos choix';
+
+	/// fr: 'pour {prenom}'
+	String vosChoixPour({required Object prenom}) => 'pour ${prenom}';
+
+	/// fr: 'Changer mes choix'
+	String get changerChoix => 'Changer mes choix';
+
+	/// fr: 'Où en est votre choix'
+	String get ouEnEst => 'Où en est votre choix';
+
+	/// fr: 'Sa classe'
+	String get saClasseBadge => 'Sa classe';
+
+	/// fr: 'La classe {dePrenom}'
+	String saClasseTitre({required Object dePrenom}) => 'La classe ${dePrenom}';
+
+	/// fr: '{prenom} est placé : la vitrine se referme.'
+	String saClasseNote({required Object prenom}) => '${prenom} est placé : la vitrine se referme.';
+
+	/// fr: 'Premier cours : {quand}'
+	String premierCoursLe({required Object quand}) => 'Premier cours : ${quand}';
+
+	/// fr: 'Votre choix attend depuis 7 jours'
+	String get j7Titre => 'Votre choix attend depuis 7 jours';
+
+	/// fr: 'Vous pouvez choisir un autre créneau ; la direction suit votre demande.'
+	String get j7Detail => 'Vous pouvez choisir un autre créneau ; la direction suit votre demande.';
+
+	/// fr: 'La direction vous répond elle-même'
+	String get j14Titre => 'La direction vous répond elle-même';
+
+	/// fr: 'Votre choix attend depuis 14 jours. La direction regarde votre demande et vous écrit.'
+	String get j14Detail => 'Votre choix attend depuis 14 jours. La direction regarde votre demande et vous écrit.';
+
+	/// fr: 'Un de vos créneaux n'est plus proposé'
+	String get disparuTitre => 'Un de vos créneaux n\'est plus proposé';
+
+	/// fr: 'Ce créneau n'a plus d'enseignant. Choisissez-en un autre : nous vous avons prévenu.'
+	String get disparuDetail => 'Ce créneau n\'a plus d\'enseignant. Choisissez-en un autre : nous vous avons prévenu.';
+
+	/// fr: 'Voir d'autres créneaux'
+	String get autresCreneaux => 'Voir d\'autres créneaux';
+
+	/// fr: 'Nous cherchons un enseignant pour cette classe. Dites-nous vos heures.'
+	String get aucuneTitre => 'Nous cherchons un enseignant pour cette classe. Dites-nous vos heures.';
+
+	/// fr: 'Aucun créneau n'est encore possible. Vos heures nous aident à trouver l'enseignant qu'il faut ; nous vous prévenons dès qu'une classe est possible.'
+	String get aucuneDetail => 'Aucun créneau n\'est encore possible. Vos heures nous aident à trouver l\'enseignant qu\'il faut ; nous vous prévenons dès qu\'une classe est possible.';
+
+	/// fr: 'Il manque la photo {dePrenom}. Ajoutez-la : sans elle, le choix ne peut pas être envoyé.'
+	String prerequisPhotoCarte({required Object dePrenom}) => 'Il manque la photo ${dePrenom}. Ajoutez-la : sans elle, le choix ne peut pas être envoyé.';
+
+	late final Traductions$vitrine$langues$fr langues = Traductions$vitrine$langues$fr.internal(_root);
+
+	/// fr: 'Matin'
+	String get momentMatin => 'Matin';
+
+	/// fr: 'Après-midi'
+	String get momentApresMidi => 'Après-midi';
+
+	/// fr: 'Soir'
+	String get momentSoir => 'Soir';
+
+	/// fr: 'Nuit'
+	String get momentNuit => 'Nuit';
+
+	/// fr: '(one) {{n} heure de la semaine à regarder} (other) {{n} heures de la semaine à regarder}'
+	String accueilGrille({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} heure de la semaine à regarder',
+		other: '${n} heures de la semaine à regarder',
+	);
+
+	/// fr: '(one) {{n} enseignant} (other) {{n} enseignants}'
+	String etapeEnseignantsSous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} enseignant',
+		other: '${n} enseignants',
+	);
+
+	/// fr: '(one) {{n} créneau} (other) {{n} créneaux}'
+	String etapeCreneauxSous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} créneau',
+		other: '${n} créneaux',
+	);
+
+	/// fr: '(one) {{n} créneau trouvé dans la semaine} (other) {{n} créneaux trouvés dans la semaine}'
+	String rechercheHeuresVues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} créneau trouvé dans la semaine',
+		other: '${n} créneaux trouvés dans la semaine',
+	);
+
+	/// fr: '(one) {{n} enseignant pour ce créneau} (other) {{n} enseignants pour ce créneau}'
+	String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} enseignant pour ce créneau',
+		other: '${n} enseignants pour ce créneau',
+	);
+
+	/// fr: '(one) {{n} enseignante pour ce créneau} (other) {{n} enseignantes pour ce créneau}'
+	String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} enseignante pour ce créneau',
+		other: '${n} enseignantes pour ce créneau',
+	);
+
+	/// fr: '(one) {{n} langue possible} (other) {{n} langues possibles}'
+	String nbLangues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} langue possible',
+		other: '${n} langues possibles',
+	);
 }
 
 // Path: commun.langue
@@ -30517,6 +30768,33 @@ class Traductions$vitrine$refus$fr {
 
 	/// fr: 'Ce créneau n'est plus proposé. Choisissez un autre créneau.'
 	String get autre => 'Ce créneau n\'est plus proposé. Choisissez un autre créneau.';
+}
+
+// Path: vitrine.langues
+class Traductions$vitrine$langues$fr {
+	Traductions$vitrine$langues$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'poular'
+	String get poular => 'poular';
+
+	/// fr: 'français'
+	String get francais => 'français';
+
+	/// fr: 'anglais'
+	String get english => 'anglais';
+
+	/// fr: 'malinké'
+	String get man => 'malinké';
+
+	/// fr: 'arabe'
+	String get ar => 'arabe';
+
+	/// fr: 'portugais'
+	String get pt => 'portugais';
 }
 
 // Path: commun.etats.recharge1
@@ -82957,6 +83235,90 @@ extension on Traductions {
 			'vitrine.refus.cleDejaUtilisee' => 'Cet envoi a déjà servi. Choisissez de nouveau.',
 			'vitrine.refus.langueInconnue' => 'La langue du cours n\'est pas connue. Modifiez vos réponses, puis choisissez de nouveau.',
 			'vitrine.refus.autre' => 'Ce créneau n\'est plus proposé. Choisissez un autre créneau.',
+			'vitrine.accueilTitre' => ({required Object prenom}) => 'Trouvons le meilleur créneau pour ${prenom}',
+			'vitrine.accueilIntro' => ({required Object prenom}) => 'En quelques secondes, nous regardons ce qui convient à ${prenom} :',
+			'vitrine.accueilHeures' => 'Vos heures, chez vous',
+			'vitrine.accueilLangue' => ({required Object langue}) => 'Langue du cours : ${langue}',
+			'vitrine.accueilTranche' => ({required Object tranche}) => 'Tranche d\'âge : ${tranche}',
+			'vitrine.accueilEnseignants' => 'Les enseignants de l\'académie',
+			'vitrine.accueilAction' => 'Trouver les meilleurs créneaux',
+			'vitrine.rechercheTitre' => ({required Object prenom}) => 'Nous cherchons les meilleurs créneaux pour ${prenom}',
+			'vitrine.etapeHeures' => 'Vos heures, chez vous',
+			'vitrine.etapeHeuresSous' => 'à votre heure',
+			'vitrine.etapeEnseignants' => ({required Object langue}) => 'Les enseignants qui parlent ${langue}',
+			'vitrine.etapeClasses' => 'Les classes de votre tranche d\'âge',
+			'vitrine.etapeClassesSous' => 'classes ouvertes et créneaux en formation',
+			'vitrine.etapeCreneaux' => 'Les meilleurs créneaux, rangés pour vous',
+			'vitrine.passer' => 'Passer',
+			'vitrine.resultatsTitre' => ({required Object prenom}) => 'Les meilleurs créneaux pour ${prenom}',
+			'vitrine.heureToutAnnee' => 'chez vous · toute l\'année',
+			'vitrine.heureSaison' => 'chez vous · l\'heure change en été',
+			'vitrine.enLangue' => ({required Object langue}) => 'En ${langue}',
+			'vitrine.classeOuverte' => 'Une classe ouverte, avec son enseignant',
+			'vitrine.choisirCourt' => 'Choisir',
+			'vitrine.plusDetails' => 'Tous les détails',
+			'vitrine.moinsDetails' => 'Moins de détails',
+			'vitrine.premierChoix' => '1er choix',
+			'vitrine.retirerChoix' => 'Retirer ce choix',
+			'vitrine.envoyerChoix' => 'Envoyer mes choix',
+			'vitrine.resumeChoix' => 'Vos choix',
+			'vitrine.resumePremier' => ({required Object creneau}) => '1er : ${creneau}',
+			'vitrine.detQuand' => 'Les jours et l\'heure',
+			'vitrine.detQuandTexte' => ({required Object jours, required Object heure}) => '${jours}, ${heure} chez vous.',
+			'vitrine.detClasse' => 'La classe',
+			'vitrine.detClasseTexte' => ({required Object duree}) => 'Séances de ${duree}, toujours avec l\'enseignant attitré de la classe.',
+			'vitrine.detSur' => 'Ce qui est sûr',
+			'vitrine.detPas' => 'Ce qui ne l\'est pas encore',
+			'vitrine.detDelai' => 'Le délai',
+			'vitrine.detPourquoi' => 'Pourquoi nous vous le conseillons',
+			'vitrine.detEnsuite' => 'Ensuite',
+			'vitrine.detEnsuiteTexte' => 'Vous pouvez changer de créneau tant que la classe n\'est pas confirmée.',
+			'vitrine.surPlace' => 'La classe existe, avec son enseignant attitré.',
+			'vitrine.surBientot' => 'Assez de familles ont choisi ce créneau pour former une classe.',
+			'vitrine.surFormation' => 'Ce créneau est publié : il attend d\'autres familles.',
+			'vitrine.pasPlace' => 'Votre choix ne réserve pas la place : la direction confirme le placement.',
+			'vitrine.pasPlace2' => 'La date du premier cours vous est donnée au placement.',
+			'vitrine.pasBientot' => 'La date d\'ouverture : la direction doit encore créer la classe.',
+			'vitrine.pasFormation' => 'Il faut encore d\'autres familles pour former la classe ; la date n\'est pas connue.',
+			_ => null,
+		} ?? switch (path) {
+			'vitrine.delaiPlace' => 'La direction voit votre choix aujourd\'hui.',
+			'vitrine.delaiAutre' => 'Au bout de 14 jours sans ouverture, la direction vous répond elle-même.',
+			'vitrine.vosChoixTitre' => 'Vos choix',
+			'vitrine.vosChoixPour' => ({required Object prenom}) => 'pour ${prenom}',
+			'vitrine.changerChoix' => 'Changer mes choix',
+			'vitrine.ouEnEst' => 'Où en est votre choix',
+			'vitrine.saClasseBadge' => 'Sa classe',
+			'vitrine.saClasseTitre' => ({required Object dePrenom}) => 'La classe ${dePrenom}',
+			'vitrine.saClasseNote' => ({required Object prenom}) => '${prenom} est placé : la vitrine se referme.',
+			'vitrine.premierCoursLe' => ({required Object quand}) => 'Premier cours : ${quand}',
+			'vitrine.j7Titre' => 'Votre choix attend depuis 7 jours',
+			'vitrine.j7Detail' => 'Vous pouvez choisir un autre créneau ; la direction suit votre demande.',
+			'vitrine.j14Titre' => 'La direction vous répond elle-même',
+			'vitrine.j14Detail' => 'Votre choix attend depuis 14 jours. La direction regarde votre demande et vous écrit.',
+			'vitrine.disparuTitre' => 'Un de vos créneaux n\'est plus proposé',
+			'vitrine.disparuDetail' => 'Ce créneau n\'a plus d\'enseignant. Choisissez-en un autre : nous vous avons prévenu.',
+			'vitrine.autresCreneaux' => 'Voir d\'autres créneaux',
+			'vitrine.aucuneTitre' => 'Nous cherchons un enseignant pour cette classe. Dites-nous vos heures.',
+			'vitrine.aucuneDetail' => 'Aucun créneau n\'est encore possible. Vos heures nous aident à trouver l\'enseignant qu\'il faut ; nous vous prévenons dès qu\'une classe est possible.',
+			'vitrine.prerequisPhotoCarte' => ({required Object dePrenom}) => 'Il manque la photo ${dePrenom}. Ajoutez-la : sans elle, le choix ne peut pas être envoyé.',
+			'vitrine.langues.poular' => 'poular',
+			'vitrine.langues.francais' => 'français',
+			'vitrine.langues.english' => 'anglais',
+			'vitrine.langues.man' => 'malinké',
+			'vitrine.langues.ar' => 'arabe',
+			'vitrine.langues.pt' => 'portugais',
+			'vitrine.momentMatin' => 'Matin',
+			'vitrine.momentApresMidi' => 'Après-midi',
+			'vitrine.momentSoir' => 'Soir',
+			'vitrine.momentNuit' => 'Nuit',
+			'vitrine.accueilGrille' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} heure de la semaine à regarder', other: '${n} heures de la semaine à regarder', ), 
+			'vitrine.etapeEnseignantsSous' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} enseignant', other: '${n} enseignants', ), 
+			'vitrine.etapeCreneauxSous' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} créneau', other: '${n} créneaux', ), 
+			'vitrine.rechercheHeuresVues' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} créneau trouvé dans la semaine', other: '${n} créneaux trouvés dans la semaine', ), 
+			'vitrine.nbEnseignants' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} enseignant pour ce créneau', other: '${n} enseignants pour ce créneau', ), 
+			'vitrine.nbEnseignantes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} enseignante pour ce créneau', other: '${n} enseignantes pour ce créneau', ), 
+			'vitrine.nbLangues' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} langue possible', other: '${n} langues possibles', ), 
 			_ => null,
 		};
 	}

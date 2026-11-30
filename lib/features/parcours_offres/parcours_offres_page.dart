@@ -285,6 +285,13 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
         eleveId: widget.eleveId,
         fuseau: _fuseauVu,
         prenom: _prenom,
+        langue: _langue,
+        tranche: ref
+            .watch(cohortesAgeProvider)
+            .value
+            ?.where((CohorteAge c) => c.code == _cohorte)
+            .firstOrNull
+            ?.nom,
         onRetour: () => setState(() => _b.page = _total - 1),
         onChoisi: _oublierBrouillon,
       );

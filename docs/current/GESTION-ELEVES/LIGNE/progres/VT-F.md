@@ -70,3 +70,24 @@ Fichiers prévus : `lib/features/parcours_offres/choisir_classe_page.dart` (`Cho
 - Supprimés : `lib/features/accueil_famille/carte_horaire.dart`, `lib/core/widgets/schedule_option.dart`, `lib/core/tc_horloge/apercu_offre.dart` (sans adaptateur, plus aucun écran), `test/core/tc_horloge/apercu_offre_test.dart`, `offresCompatibles`, `choisirOffre`, `renoncer`, `signalerHoraireInsatisfait`, `CleOffres`, `classerOffres`.
 - Tests : `test/parcours/choisir_classe_page_test.dart` (liste blanche par espion, cinq états, photo sans appel, créneau personnalisé, ordre du serveur, 320/390/1280/1440, texte x2, RTL), `test/capture/vt_f_capture_test.dart`.
 - Captures : `docs/current/captures/E2E/VT-F/` (42 images).
+
+
+## Refonte du 30/11/2026 (soir) : l'écran suit la maquette
+
+Le directeur a refusé la première version (« tu as jeté les maquettes des vitrines »). Référence : `classes.html` (écran Vitrine, v2 du 29/11), 14 cas. Captures de la maquette (Playwright, 1440 et 390, français et arabe) : `docs/current/captures/E2E/VT-F/reference/`. Captures de l'application : `.../app/`. Comparaisons côte à côte : `.../comparaison/<cas>_<largeur>_<langue>.png`.
+
+Fait : accueil (un seul bouton plein), recherche animée de 3 s (étapes qui se cochent, semaine qui s'allume, balayage, « Passer »), cartes qui montent une à une (la conseillée en dernier), carte à panneau teinté par moment de la journée, heure en grand, jours en puces, état, lignes d'information, « Choisir » sombre au bord de fin, détail dans la carte, « Envoyer mes choix » sous le corps, « Vos choix » conduit par le suivi du serveur (frise, bandeaux 7 et 14 jours, créneau disparu, « Sa classe »), « réduire les animations » (fondu court, résultats directs). Jetons ajoutés : `AppPalette.moment` (4 teintes, clair et sombre), icônes de moment, durées `AppMouvement.vitrine*`, `ActionPrincipale(sombre:)`.
+
+### Écarts restants avec la maquette, et leur raison
+
+1. **Cas « Sorti » et « Deux enfants » : pas d'écran.** Le serveur ne rend pas la fermeture d'une classe ; le choix de l'enfant vit à l'Accueil.
+2. **Rechanges (« Choisir en rechange », « Vos rechanges », « Rechange 1 », « Rechanges : 1 sur 2 ») : absents.** `choisir_carte_vitrine` ne garde qu'une demande vivante par élève (VT-8 reporté). Le bouton du bas dit « Envoyer mes choix » mais un seul choix part.
+3. **Nombre d'enseignants et de langues : prévus, non servis.** Champs nullables `nbEnseignants`, `nbLangues` (clés `nb_enseignants`, `nb_langues`, noms à confirmer avec OF-S4 et OF-E2). Sans eux, pas de ligne. Les captures montrent des valeurs de démonstration.
+4. **« Plus rapide en français », « Dans votre seconde langue », « Même heure que… », créneaux voisins à 7 jours, heure de La Mecque, noms de langues dans le détail : absents** (non servis).
+5. **La photo manquante ne laisse pas « déjà choisir puis envoyer » comme la maquette** : on peut retenir une carte, mais l'envoi dit la photo et n'appelle pas le serveur, qui refuserait.
+6. **Barre d'envoi** : sous le corps (page à défilement propre), pas `sticky` ; ombre plus légère. Le défilement de la page reste unique.
+7. **Heure** : 36 points (style chiffre du thème), la maquette dit 48. **Pastilles de jour** : « Mer. », arabe en toutes lettres. **Lueur violette** de la carte conseillée : bordure d'accent, pas de halo (aucun jeton de lueur d'accent).
+8. **Étapes de la recherche** : coche vert doux (`surfaceSuccess`), la maquette a un vert foncé plein ; pas de compteur animé ; « Vos heures à Conakry » devient « Vos heures, chez vous » (la ville n'est pas servie) ; l'étape « enseignants » n'a pas de compteur.
+9. **« Tous les détails »** : sans chevron (le bouton tertiaire du cœur n'a pas d'icône) ; **sélecteur de cas, menu latéral et en-tête de la maquette** : hors périmètre (la page s'ouvre dans la coquille de l'application).
+10. **Éditeur « donner mes heures »** : cartes de choix (`ChoiceCardGroup`, règle des jetons) au lieu de puces et d'une liste déroulante.
+11. **Fond arabe** : les noms propres de la maquette (« بوكار ») sont des prénoms de démonstration latins dans les captures.

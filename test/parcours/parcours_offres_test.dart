@@ -45,6 +45,30 @@ ParcoursApprenant _personnalise({
   fuseauChange: fuseauChange,
 );
 
+/// « Trouver les meilleurs creneaux » puis la recherche jusqu'aux cartes.
+Future<void> _versCartes(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1280, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text(t.vitrine.accueilAction));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(t.vitrine.accueilAction));
+  await tester.pumpAndSettle();
+}
+
+/// Choisit la premiere carte, puis « Envoyer mes choix ».
+Future<void> _choisirEtEnvoyer(WidgetTester tester) async {
+  await tester.ensureVisible(find.text(t.vitrine.choisirCourt).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(t.vitrine.choisirCourt).first);
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text(t.vitrine.envoyerChoix));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(t.vitrine.envoyerChoix));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('etapeParcours, les sept etats et l ordre qui les separe', () {
     test('un profil vide est a personnaliser', () {
@@ -338,10 +362,8 @@ void main() {
         ..cohorte = 'adulte_18_plus'
         ..page = 5;
 
-      await tester.ensureVisible(find.text(t.vitrine.choisir).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.vitrine.choisir).first);
-      await tester.pumpAndSettle();
+      await _versCartes(tester);
+      await _choisirEtEnvoyer(tester);
 
       expect(vitrine.choix, <String>['demo-1']);
       // La page relit un brouillon NEUF : ni page retenue, ni age repondu.
@@ -351,7 +373,7 @@ void main() {
       expect(apres?.page, isNull);
       expect(apres?.cohorte, isNull);
       // La confirmation reste lisible pendant cette visite.
-      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
+      expect(find.text(t.vitrine.vosChoixTitre), findsOneWidget);
     });
 
     testWidgets('aucune carte : « les creneaux ouvrent bientot », pas un ecran '
@@ -373,9 +395,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(t.vitrine.videTitre), findsOneWidget);
-      expect(find.text(t.vitrine.aucunNeConvient), findsOneWidget);
-      expect(find.text(t.vitrine.choisir), findsNothing);
+      expect(find.text(t.vitrine.aucuneTitre), findsOneWidget);
+      expect(find.text(t.vitrine.choisirCourt), findsNothing);
     });
 
     testWidgets('choisir un creneau envoie une DEMANDE, jamais une place', (
@@ -407,19 +428,13 @@ void main() {
           ],
         ),
       );
-      await tester.pumpAndSettle();
-
-      await tester.ensureVisible(find.text(t.vitrine.choisir).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.vitrine.choisir).first);
-      await tester.pumpAndSettle();
+      await _versCartes(tester);
+      await _choisirEtEnvoyer(tester);
 
       expect(vitrine.choix.length, 1);
-      // L'ecran dit « Demande envoyee » et promet les etapes, pas une place.
-      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
-      await tester.tap(find.text(t.vitrine.envoyeeAction));
-      await tester.pumpAndSettle();
-      expect(find.text('accueil'), findsOneWidget);
+      // « Vos choix » : les etapes sont dites, jamais une place reservee.
+      expect(find.text(t.vitrine.vosChoixTitre), findsOneWidget);
+      expect(find.textContaining('place est réservée'), findsNothing);
     });
 
     testWidgets('un profil rempli avec une demande ouvre le recapitulatif, et '
@@ -455,7 +470,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(t.vitrine.titre), findsWidgets);
-      expect(find.text(t.vitrine.choisir), findsWidgets);
+      expect(find.text(t.vitrine.accueilAction), findsOneWidget);
     });
 
     testWidgets('backend du parcours absent : indisponible honnete', (
@@ -719,7 +734,7 @@ void main() {
         // On ouvre directement sur « Choisir la classe » : ne jamais
         // redemander ce que l'on sait deja.
         expect(find.text(t.vitrine.titre), findsWidgets);
-        expect(find.text(t.vitrine.choisir), findsWidgets);
+        expect(find.text(t.vitrine.accueilAction), findsOneWidget);
         expect(
           find.text(t.parcours.ageQuestion(prenom: 'Amina')),
           findsNothing,
@@ -815,7 +830,7 @@ void main() {
           await tester.tap(find.text(t.parcours.voirHoraires));
           await tester.pumpAndSettle();
 
-          expect(find.text(t.vitrine.choisir), findsWidgets);
+          expect(find.text(t.vitrine.accueilAction), findsOneWidget);
         },
       );
     },
@@ -948,12 +963,20 @@ void main() {
 
         // Le premier geste part, mais son envoi reste en attente : un second
         // toucher pendant cette fenetre n'a aucune prise.
-        await tester.ensureVisible(find.text(t.vitrine.choisir).first);
+        await _versCartes(tester);
+        await tester.ensureVisible(find.text(t.vitrine.choisirCourt).first);
         await tester.pumpAndSettle();
-        await tester.tap(find.text(t.vitrine.choisir).first);
+        await tester.tap(find.text(t.vitrine.choisirCourt).first);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text(t.vitrine.envoyerChoix));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.vitrine.envoyerChoix));
         await tester.pump();
-        // Les boutons de choix ne sont plus rendus pendant l'envoi.
-        expect(find.text(t.vitrine.choisir), findsNothing);
+        await tester.tap(
+          find.text(t.vitrine.envoyerChoix),
+          warnIfMissed: false,
+        );
+        await tester.pump();
 
         attente.complete();
         await tester.pumpAndSettle();

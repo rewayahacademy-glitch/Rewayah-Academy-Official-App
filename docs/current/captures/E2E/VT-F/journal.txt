@@ -1,13 +1,23 @@
-VT-F, captures R3 (30/11/2026)
+VT-F, captures R3 et comparaison a la maquette (30/11/2026, refonte)
 
-Rendu : tests de widgets, polices du depot, densite 1. Donnees de test seulement (« Amina », « Yasmine » de la demonstration).
-Commande :
-  CAPTURE_DIR=docs/current/captures/E2E/VT-F flutter test test/capture/vt_f_capture_test.dart
+Critere d'acceptation : la maquette `docs/current/GESTION-CLASSES/maquettes/classes.html`, ecran « Vitrine » (v2 du 29/11),
+ses 14 cas. Le directeur a refuse la premiere version : celle-ci suit la maquette.
 
-Nommage : vt_f_<etat>_<largeur>_<langue>_<theme>.png
-  etats : contenu (trois cartes), vide, erreur, hors_ligne (rien de lu), photo (prerequis), question (aucun voeu connu)
-  largeurs : 390 ; 1280 ; 1440. Langues : fr, ar (de droite a gauche). Themes : clair, sombre.
+Dossiers :
+  reference/   la maquette, rendue dans Chromium (Playwright), 14 cas x 1440 et 390 x francais et arabe
+               (hash `#ecran=vitrine&w=<largeur>&lang=<fr|ar>&theme=light&cas=<cas>`)
+  app/         l'application, meme nommage `<cas>_<largeur>_<langue>.png`
+  comparaison/ une image par cas : la maquette a gauche, l'application a droite (cas sans ecran : la raison est ecrite)
 
-NE MONTRE PAS : un vrai serveur (la vitrine de demonstration rend les cartes), la demande envoyee, les noms de langue
-du serveur (la demonstration affiche le code), le nombre d'enseignants ni de langues (non servis, OF-S4 et OF-E2).
-Le directeur doit voir une carte en production : il faut une offre publiee, ou une classe avec enseignant et une place.
+Commandes :
+  CAPTURE_DIR=docs/current/captures/E2E/VT-F/app flutter test test/capture/vt_f_capture_test.dart
+  (maquette : script Playwright, `chromium.launch()`, `page.screenshot({fullPage: true})`, recherche a 1,8 s, cartes a 3,2 s)
+
+Donnees : de test seulement. VitrineDemo porte les donnees de la maquette (prenoms inventes) ; les nombres d'enseignants
+et de langues y sont des valeurs de DEMONSTRATION : le serveur de production ne les rend pas encore (OF-S4, OF-E2).
+
+Cas sans image de l'application : « sorti » (le serveur ne rend pas la fermeture d'une classe) et « deux » (le choix de
+l'enfant se fait a l'Accueil). Les ecarts restants sont listes dans `docs/current/GESTION-ELEVES/LIGNE/progres/VT-F.md`.
+
+NE PROUVE PAS : un vrai serveur, ni une carte en production. Le directeur doit voir une carte en production (offre
+publiee, ou classe avec enseignant et une place ; eleve officiel, sans classe, avec photo, sans dette).

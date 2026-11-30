@@ -51,6 +51,8 @@ abstract final class ClesVitrine {
     'cote',
     'enseignant',
     'raisons',
+    'nb_enseignants',
+    'nb_langues',
   };
 
   /// Un creneau, chez la famille.
@@ -233,6 +235,8 @@ class CarteVitrine {
     this.cote,
     this.titrePublic,
     this.raisons = const <RaisonVitrine>[],
+    this.nbEnseignants,
+    this.nbLangues,
   });
 
   /// Le pointeur opaque de la carte (cle `carte`).
@@ -259,6 +263,15 @@ class CarteVitrine {
   /// Au plus deux raisons, dites sans chiffre.
   final List<RaisonVitrine> raisons;
 
+  /// Le nombre d'enseignants du creneau (D9 du 30/11/2026), **nul tant que le
+  /// serveur ne le rend pas** (OF-S4) : la carte n'affiche alors aucune ligne.
+  /// Jamais calcule ici. Le nom de la cle (`nb_enseignants`) est a confirmer.
+  final int? nbEnseignants;
+
+  /// Le nombre de langues possibles du creneau (D10), nul tant que le serveur
+  /// ne le rend pas (OF-E2). Cle `nb_langues`, a confirmer.
+  final int? nbLangues;
+
   /// Lit une carte, cles de la liste blanche seulement.
   factory CarteVitrine.depuisJson(Map<String, dynamic> json) {
     final Object? enseignant = json['enseignant'];
@@ -279,6 +292,12 @@ class CarteVitrine {
         for (final Object? r in _liste(json['raisons']))
           if (r is Map) RaisonVitrine.depuisJson(_carte(r)),
       ],
+      nbEnseignants: json['nb_enseignants'] is num
+          ? (json['nb_enseignants'] as num).toInt()
+          : null,
+      nbLangues: json['nb_langues'] is num
+          ? (json['nb_langues'] as num).toInt()
+          : null,
     );
   }
 }
