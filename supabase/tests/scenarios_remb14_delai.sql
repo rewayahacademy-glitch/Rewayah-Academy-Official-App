@@ -56,6 +56,9 @@ END;
 $v21$;
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
+-- FAC-C-DATE : v2.2.0 (1er decembre 2026, date de production) passe au lendemain AVANT les deplacements de v1.0.0 et
+-- v2.0.0 (date_effet unique : en mars, v2.0.0 -> il y a 3 mois = le 1er decembre, la date de v2.2.0), et ne regit pas.
+UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() + 1 WHERE version = 'v2.2.0';
 UPDATE public.politiques_commerciales
    SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '6 months')::date
  WHERE version = 'v1.0.0';
@@ -69,9 +72,6 @@ UPDATE public.politiques_commerciales
 -- D, la politique du paiement d'il y a 40 jours serait v2.1.0 et non v2.0.0 (section 5). On la remet
 -- a aujourd'hui, l'etat d'une base neuve : une seule politique (v2.0.0) couvre le paiement
 -- d'il y a 40 jours, v2.1.0 prend effet aujourd'hui.
--- FAC-C-DATE : v2.2.0, si la base en porte une (construite avant le 1er decembre 2026), passe au lendemain,
--- AVANT v2.1.0 (date_effet unique : v2.1.0 ne peut prendre « aujourd'hui » si v2.2.0 l'occupe), et ne regit pas.
-UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() + 1 WHERE version = 'v2.2.0';
 UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() WHERE version = 'v2.1.0';
 -- Une seule politique (v2.0.0) couvre le paiement d'il y a 40 jours et
 -- aujourd'hui : le prix mensuel compte est celui du jour du paiement.
