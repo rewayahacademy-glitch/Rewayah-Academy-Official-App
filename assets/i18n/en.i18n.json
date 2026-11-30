@@ -4574,6 +4574,90 @@
       }
     },
     "candidatures": {
+      "entretiensPremier": {
+        "menu": "Interviews first",
+        "titre": "Interviews to hold first",
+        "bandeauTitre": "No interview has been scheduled yet.",
+        "regleFemmes": "A class for girls or women opens only with a hired female teacher: a woman candidate's interview comes first.",
+        "sansCreneau": "No interview slot is open.",
+        "resume": "{candidats} ({femmes}); {planifies}; {creneaux}.",
+        "candidats": {
+          "one": "{n} candidate is waiting for the interview",
+          "other": "{n} candidates are waiting for the interview"
+        },
+        "femmes": {
+          "one": "{n} of them a woman",
+          "other": "{n} of them women"
+        },
+        "planifies": {
+          "one": "{n} interview scheduled",
+          "other": "{n} interviews scheduled"
+        },
+        "creneaux": {
+          "one": "{n} free interview slot",
+          "other": "{n} free interview slots"
+        },
+        "sansCandidate": "No woman candidate is visible to you: the management only reads candidates on its own side.",
+        "aucuneCandidate": "No woman candidate is waiting for an interview.",
+        "rangement": "Ranked by what they unlock: first the groups where families are waiting with no hired teacher (women candidates first for girls' and women's classes), then the people who are really waiting, then the number of people unlocked, from the largest to the smallest, then the hours the families gave, then how long the application has been waiting.",
+        "colonnes": {
+          "rang": "Rank",
+          "personne": "Person",
+          "debloque": "Unlocks",
+          "personnes": "People",
+          "heures": "Hours"
+        },
+        "depuis": {
+          "one": "File waiting for {n} day",
+          "other": "File waiting for {n} days"
+        },
+        "aujourdhui": "File received today",
+        "segment": "{cote} {tranche}, in {langue}",
+        "cotes": {
+          "garcons": "Boys",
+          "filles": "Girls",
+          "hommes": "Men",
+          "femmes": "Women"
+        },
+        "tranches": {
+          "enfant_6_9": "aged 6 to 9",
+          "enfant_10_13": "aged 10 to 13",
+          "ado_14_17": "aged 14 to 17",
+          "adulte_18_plus": "aged 18 and over"
+        },
+        "autres": {
+          "one": "and {n} other group",
+          "other": "and {n} other groups"
+        },
+        "aucunSegment": "No waiting request in their languages.",
+        "heures": {
+          "toutes": "Their hours cover all the families' hours",
+          "unePartie": "Their hours cover some of the families' hours",
+          "nonDonnees": "The families gave no hours",
+          "aucune": "Their hours cover none of the families' hours"
+        },
+        "planifierDe": "Schedule the interview of {nom}",
+        "nonPlanifiable": "You cannot schedule this interview from this file.",
+        "horsListe": {
+          "one": "{n} other ready candidate covers no waiting request: they are in the full list.",
+          "other": "{n} other ready candidates cover no waiting request: they are in the full list."
+        },
+        "voirPlus": "Show more",
+        "voirTous": {
+          "one": "See the waiting candidate",
+          "other": "See all {n}"
+        },
+        "voirTousSansNombre": "See all waiting candidates",
+        "videAucuneDemande": "No family is waiting for a class right now: no interview unlocks a request.",
+        "videAucunPret": "No candidate is ready for the interview: the files in progress have not yet passed every check.",
+        "videNeCouvrePas": "Candidates are waiting for the interview, but none can teach in a language or for a group where families are waiting.",
+        "videInconnue": "No interview to rank for now.",
+        "erreurTitre": "The interview list could not be read",
+        "erreurPhrase": "Your request may not have reached Rewayah. Tap “Try again”; if it lasts, open the full list of candidates.",
+        "sansDonnees": "The interview list could not be loaded",
+        "curseurPerime": "The list changed since you last read it: it starts again from the top.",
+        "plusEchec": "The rest of the list could not be read: your request may not have reached Rewayah. Tap “Show more” to try again."
+      },
       "liste": {
         "titreGesteNonFait": "Action not done",
         "ouvrirDossier": "Open the file",

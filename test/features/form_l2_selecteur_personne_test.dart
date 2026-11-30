@@ -134,7 +134,12 @@ void main() {
           tester,
           find.byKey(const ValueKey<String>('classe-heure')),
         );
-        await _presser(tester, find.text('17\u00a0h').last);
+        // F0 (29/11/2026) : l'heure se lit par le libelle du menu (17:00),
+        // jamais par un texte recopie.
+        await _presser(
+          tester,
+          find.text(t.admin.groupes.formulaire.heureValeur(heure: '17')).last,
+        );
         // C1 (UX-003, 02/11/2026) : la feuille s'ouvre sur un seul creneau.
         // NOMS-CLASSES (08/11/2026) : aucun nom a saisir, le serveur le
         // choisit ; le port recoit un nom vide.

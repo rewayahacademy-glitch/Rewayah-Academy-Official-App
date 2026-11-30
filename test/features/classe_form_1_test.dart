@@ -24,6 +24,7 @@ import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/i18n/villes_fuseau.dart';
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
+import 'package:rewayah_academy/core/planning/heures_classe.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -287,7 +288,13 @@ Future<void> _heure(WidgetTester tester, int heure) async {
   await _presser(tester, _cle('classe-heure'));
   await _presser(
     tester,
-    find.text(t.admin.groupes.formulaire.heureValeur(heure: '$heure')).last,
+    find
+        .text(
+          t.admin.groupes.formulaire.heureValeur(
+            heure: heureClasseDeuxChiffres(heure),
+          ),
+        )
+        .last,
   );
 }
 
@@ -424,6 +431,25 @@ void main() {
       expect(amina.genre, isNull);
       expect(amina.creneauxLibres, isNull);
       expect(amina.fuseauIana, isNull);
+    });
+  });
+
+  group('F0 : toutes les heures, nuit comprise, dans la feuille', () {
+    testWidgets('l\'heure du premier creneau et celle des autres creneaux '
+        'proposent 00:00 et 23:00', (WidgetTester tester) async {
+      final f = t.admin.groupes.formulaire;
+      await _ouvrir(tester, _surcharges());
+      await _presser(tester, _cle('classe-ajouter-creneau'));
+      for (final String cle in <String>[
+        'classe-heure',
+        'classe-autre-2-heure',
+      ]) {
+        await _presser(tester, _cle(cle));
+        expect(find.text(f.heureValeur(heure: '00')), findsWidgets);
+        expect(find.text(f.heureValeur(heure: '23')), findsWidgets);
+        await tester.tapAt(const Offset(1, 1));
+        await tester.pumpAndSettle();
+      }
     });
   });
 
@@ -618,7 +644,10 @@ void main() {
       Future<void> ligne(int numero, int jour, int heure) async {
         await _presser(tester, _cle('classe-autre-$numero-jour-$jour'));
         await _presser(tester, _cle('classe-autre-$numero-heure'));
-        await _presser(tester, find.text(f.heureValeur(heure: '$heure')).last);
+        await _presser(
+          tester,
+          find.text(f.heureValeur(heure: heureClasseDeuxChiffres(heure))).last,
+        );
       }
 
       // Le creneau 2 au meme instant que le premier : en double.
@@ -656,7 +685,10 @@ void main() {
       Future<void> ligne(int numero, int jour, int heure) async {
         await _presser(tester, _cle('classe-autre-$numero-jour-$jour'));
         await _presser(tester, _cle('classe-autre-$numero-heure'));
-        await _presser(tester, find.text(f.heureValeur(heure: '$heure')).last);
+        await _presser(
+          tester,
+          find.text(f.heureValeur(heure: heureClasseDeuxChiffres(heure))).last,
+        );
       }
 
       // C1 (UX-003) : les deux creneaux suivants s'ajoutent.
