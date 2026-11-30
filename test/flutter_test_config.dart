@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/widgets/scene_attente.dart';
 import 'package:rewayah_academy/features/tc_mushaf/routes_tc_c.dart';
 
 import 'support/garde_ancres_execution.dart';
+import 'support/livres_du_site.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   BindingGardeAncres.installer();
@@ -42,6 +43,13 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // lorsque l'arabe est applique : `BindingGardeAncres.pump`.
   await PolicesLivres(chargeur: ChargeurLivres(depot: DepotLivresMemoire()))
       .preparer(policesCoran);
+  // LIVRES-2 : le texte du Coran et la mise en page de Medine sont des
+  // fichiers du site (`web/livres/`), demandes par le moteur des livres. Sous
+  // `flutter test`, ni navigateur ni serveur : ils sont lus sur le disque.
+  // Par defaut, la mise en page est servie et le texte ne l'est pas, comme
+  // avant LIVRES-2 (Supabase n'est jamais initialise dans les tests) :
+  // `test/support/livres_du_site.dart`.
+  servirLesLivresParDefaut();
   for (final (String cle, Future<void> Function() charger) in <MorceauDiffere>[
     ...morceauxDifferesRouteur,
     ...morceauxDifferesTcC,

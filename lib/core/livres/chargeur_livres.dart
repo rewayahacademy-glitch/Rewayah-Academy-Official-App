@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
@@ -41,6 +42,9 @@ typedef LectureAsset = Future<Uint8List> Function(String chemin);
 /// Telecharge un fichier a une adresse.
 typedef Telechargement = Future<Uint8List> Function(Uri adresse);
 
+/// Lit un fichier statique du deploiement web ([SourceWeb]).
+typedef LectureWeb = Future<Uint8List> Function(String chemin);
+
 /// Calcule le sha256 hexadecimal d'octets.
 typedef CalculEmpreinte = Future<String> Function(Uint8List octets);
 
@@ -53,28 +57,38 @@ typedef CalculEmpreinte = Future<String> Function(Uint8List octets);
 ///   verifiee (taille et sha256), gardee, puis les anciennes versions et les
 ///   moins utilisees retirees au-dela de [limiteOctets].
 /// - Un fichier recu qui n'est pas celui du catalogue n'est jamais garde. Venu
-///   de R2, il est refuse ([MotifEchecLivre.integrite]). Venu du meme
-///   deploiement que le code (asset), il est affiche une fois et signale :
-///   c'est le catalogue qui est en retard, pas le fichier qui est faux.
+///   de R2 ou du site ([SourceWeb] : le texte du Coran et sa mise en page,
+///   lot LIVRES-2), il est refuse ([MotifEchecLivre.integrite]) : un texte
+///   sacre ne s'affiche jamais sans etre verifie. Venu du meme deploiement que
+///   le code (asset, une police), il est affiche une fois et signale : c'est
+///   le catalogue qui est en retard, pas le fichier qui est faux.
 /// - Deux demandes de la meme ressource en meme temps partagent un seul
 ///   telechargement.
 ///
 /// Aucune lecture de la base de donnees : les fichiers viennent de
-/// l'application ou de R2.
+/// l'application, du site ou de R2.
 class ChargeurLivres {
   /// Cree le chargeur.
   ChargeurLivres({
     required this._depot,
     LectureAsset? lireAsset,
     Telechargement? telecharger,
+    LectureWeb? lireWeb,
     CalculEmpreinte? empreinte,
     DateTime Function()? horloge,
     this.limiteOctets = 150 * 1024 * 1024,
     this.fichiersAppLocaux = plateforme.fichiersAppSurLAppareil,
   }) : _lireAsset = lireAsset ?? _lireAssetParDefaut,
        _telecharger = telecharger ?? _telechargerParDefaut,
+       _lireWeb = lireWeb ?? lectureWebDesTests ?? _lireWebParDefaut,
        _empreinte = empreinte ?? empreinteSha256,
        _horloge = horloge ?? DateTime.now;
+
+  /// La lecture des fichiers du site sous `flutter test`, ou il n'y a ni
+  /// navigateur ni serveur : `test/flutter_test_config.dart` y pose les
+  /// fichiers de `web/livres/`, lus une fois avant les tests.
+  @visibleForTesting
+  static LectureWeb? lectureWebDesTests;
 
   /// Le chargeur de la plateforme : Cache Storage dans le navigateur.
   factory ChargeurLivres.dePlateforme() =>
@@ -83,6 +97,7 @@ class ChargeurLivres {
   final DepotLivres _depot;
   final LectureAsset _lireAsset;
   final Telechargement _telecharger;
+  final LectureWeb _lireWeb;
   final CalculEmpreinte _empreinte;
   final DateTime Function() _horloge;
 
@@ -131,6 +146,7 @@ class ChargeurLivres {
     try {
       recus = switch (r.source) {
         SourceApplication(:final String chemin) => await _lireAsset(chemin),
+        SourceWeb(:final String chemin) => await _lireWeb(chemin),
         SourceAdresse(:final Future<Uri> Function() resoudre) =>
           await _telecharger(await resoudre()),
       };
@@ -219,6 +235,14 @@ class ChargeurLivres {
       throw http.ClientException('statut ${r.statusCode}', adresse);
     }
     return r.bodyBytes;
+  }
+
+  static Future<Uint8List> _lireWebParDefaut(String chemin) {
+    final Uri? adresse = plateforme.adresseFichierWeb(chemin);
+    if (adresse == null) {
+      throw StateError('aucune adresse pour $chemin hors du site');
+    }
+    return _telechargerParDefaut(adresse);
   }
 }
 

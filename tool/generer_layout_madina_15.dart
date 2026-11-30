@@ -3,8 +3,8 @@
 //   dart run tool/generer_layout_madina_15.dart \
 //     --hafs=<chemin>/hafs.json --hizb=<chemin>/hizb.json
 //
-// Entrees (voir lib/core/tc_coran/donnees/LISEZMOI.md pour l'origine, les
-// versions et les empreintes) :
+// Entrees (voir docs/current/coran/DONNEES-MUSHAF-MADINA-15.md pour l'origine,
+// les versions et les empreintes) :
 //   - `hafs.json` du paquet npm @quran.ws/text 0.1.0 (CC-BY-4.0) : texte KFGQPC
 //     UthmanicHafs v3.0, `page_starts`, `line_starts`, `surah_starts`,
 //     `ayah_starts`, `juz_starts`, `marks` ; lignes validees par son auteur
@@ -12,9 +12,15 @@
 //   - `hizb.json` : les 240 quarts de hizb (ids globaux de verset) extraits de
 //     quran-meta 7.0.0 (MIT).
 //
-// Sorties (ne contiennent que la structure et le texte, aucun asset) :
-//   lib/core/tc_coran/donnees/layout_madina_15_p1..p6.g.dart  (101 pages)
-//   lib/core/tc_coran/donnees/layout_madina_15.g.dart         (index + sourates)
+// Sorties (lot LIVRES-2, 30/11/2026 : la mise en page n'est plus compilee
+// dans le code, c'est un livre du moteur des livres, servi et garde sur
+// l'appareil ; elles ne contiennent que la structure et le texte) :
+//   web/livres/madina15-sommaire-<empreinte>.json  noms des sourates, basmala
+//   web/livres/madina15-pNNN-<empreinte>.json      pages NNN a NNN+19
+//   lib/core/livres/catalogue_madina15.g.dart      le catalogue (empreintes)
+//
+// Identite avec la version compilee jusqu'au 30/11/2026 (sha256 canonique
+// des 604 pages et des 114 noms) : test/core/tc_coran/layout_madina_15_test.dart.
 //
 // Format d'une page : `juz;hizb;rub;quarts` puis une ligne par ligne imprimee,
 // separees par `\n`.
@@ -28,7 +34,25 @@
 import 'dart:convert';
 import 'dart:io';
 
-const int _pagesParFichier = 101;
+import 'livres_tranches.dart';
+
+/// Les credits et licences, dans chaque fichier du livre (CC BY 4.0 exige
+/// l'attribution, le lien de la licence et la mention des modifications ; le
+/// KFGQPC, un texte reproduit sans modification).
+const List<String> _attribution = <String>[
+  'Mise en page du Mushaf de Medine en 15 lignes : texte KFGQPC UthmanicHafs '
+      'v3.0, sauts de page et de ligne, juz et signes de pause, d apres le '
+      'paquet npm @quran.ws/text 0.1.0 (data/hafs.json), par quran-ws '
+      '(https://quran.ws), sous licence Creative Commons Attribution 4.0 '
+      'International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).',
+  'Le texte est celui du King Fahd Glorious Quran Printing Complex (KFGQPC, '
+      'https://fonts.qurancomplex.gov.sa/) et reste sa propriete : il est '
+      'reproduit sans modification, il n est ni vendu, ni modifie, ni altere.',
+  'Quarts de hizb : paquet npm quran-meta 7.0.0 (HizbQuarterList), licence MIT.',
+  'Modifications : les mots sont regroupes par ligne et par page dans le '
+      'format compact decrit dans tool/generer_layout_madina_15.dart du depot '
+      'Rewayah Academy ; le texte des mots n est pas modifie.',
+];
 
 int _rang(List<int> croissant, int valeur) {
   // Dernier indice i tel que croissant[i] <= valeur.
@@ -209,63 +233,56 @@ void main(List<String> args) {
     throw StateError('fins de verset : $totalFinsVerset');
   }
 
-  for (final String p in pages) {
-    if (p.contains("'") || p.contains(r'$') || p.contains(r'\')) {
-      throw StateError('caractere interdit dans une chaine Dart');
-    }
-  }
+  final List<String> noms = <String>[
+    for (final dynamic s in sourates)
+      (s as Map<String, dynamic>)['name_ar'] as String,
+  ];
+  // La basmala imprimee : le texte du verset 1:1 (troisieme ligne de la page
+  // 1, apres l'en-tete et le cadre d'Al-Fatiha), sans numero.
+  final String premiere = pages.first.split('\n')[2];
+  final String segment = premiere
+      .substring(premiere.indexOf(';', 2) + 1)
+      .split('¦')
+      .first;
+  final int a = segment.indexOf(':');
+  final int b = segment.indexOf(':', a + 1);
+  final String basmala = segment.substring(segment.indexOf(':', b + 1) + 1);
 
-  final Directory sortie = Directory('lib/core/tc_coran/donnees')
-    ..createSync(recursive: true);
-  const String entete =
-      '// GENERE par tool/generer_layout_madina_15.dart : ne pas modifier a la main.\n'
-      '// Origine, versions, empreintes et licences : donnees/LISEZMOI.md.\n'
-      '// ignore_for_file: lines_longer_than_80_chars\n\n';
-  final int fichiers = (604 / _pagesParFichier).ceil();
-  for (int f = 0; f < fichiers; f++) {
-    final StringBuffer s = StringBuffer(entete)
-      ..writeln(
-        '/// Pages ${f * _pagesParFichier + 1} a '
-        '${((f + 1) * _pagesParFichier).clamp(1, 604)}.',
-      )
-      ..writeln('const List<String> layoutMadina15Pages${f + 1} = <String>[');
-    for (
-      int p = f * _pagesParFichier;
-      p < ((f + 1) * _pagesParFichier).clamp(0, 604);
-      p++
-    ) {
-      s.writeln("  '${pages[p].replaceAll('\n', r'\n')}',");
-    }
-    s.writeln('];');
-    File('${sortie.path}/layout_madina_15_p${f + 1}.g.dart')
-        .writeAsStringSync(s.toString());
-  }
-
-  final StringBuffer idx = StringBuffer(entete);
-  for (int f = 1; f <= fichiers; f++) {
-    idx.writeln("import 'layout_madina_15_p$f.g.dart';");
-  }
-  idx
-    ..writeln()
-    ..writeln('/// Les 604 pages, de la page 1 a la page 604.')
-    ..writeln('const List<String> layoutMadina15Pages = <String>[');
-  for (int f = 1; f <= fichiers; f++) {
-    idx.writeln('  ...layoutMadina15Pages$f,');
-  }
-  idx
-    ..writeln('];')
-    ..writeln()
-    ..writeln(
-      '/// Les noms arabes des 114 sourates (KFGQPC), du rang 1 au rang 114.',
-    )
-    ..writeln('const List<String> layoutMadina15NomsSourates = <String>[');
-  for (final dynamic s in sourates) {
-    final String nom = (s as Map<String, dynamic>)['name_ar'] as String;
-    idx.writeln("  '$nom',");
-  }
-  idx.writeln('];');
-  File('${sortie.path}/layout_madina_15.g.dart')
-      .writeAsStringSync(idx.toString());
+  final Map<String, Object?> entete = <String, Object?>{
+    'livre': 'madina15',
+    'titre': 'Mushaf de Medine en 15 lignes, KFGQPC UthmanicHafs v3.0',
+    'attribution': _attribution,
+  };
+  ecrireLivre(
+    livre: 'madina15',
+    constante: 'livreMadina15',
+    generateur: 'tool/generer_layout_madina_15.dart',
+    documentation: const <String>[
+      'La mise en page du Mushaf de Medine en 15 lignes (MUSHAF-15L) : les',
+      '604 pages au format de `tool/generer_layout_madina_15.dart`, les noms',
+      'KFGQPC des 114 sourates et la basmala. Servie par le moteur des livres',
+      'et gardee sur l appareil, hors du code compile (lot LIVRES-2).',
+    ],
+    nombrePages: 604,
+    sommaire: <String, Object?>{
+      ...entete,
+      'nombrePages': 604,
+      'sourates': noms,
+      'basmala': basmala,
+    },
+    tranches: <Map<String, Object?>>[
+      for (int i = 0; i < nombreTranches(604); i++)
+        <String, Object?>{
+          ...entete,
+          'pages': <int>[bornesTranche(i, 604).$1, bornesTranche(i, 604).$2],
+          'donnees': pages.sublist(
+            bornesTranche(i, 604).$1 - 1,
+            bornesTranche(i, 604).$2,
+          ),
+        },
+    ],
+    catalogue: 'lib/core/livres/catalogue_madina15.g.dart',
+  );
   stdout.writeln(
     '604 pages, $nbLignes lignes de texte, $totalFinsVerset fins de verset',
   );

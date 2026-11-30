@@ -372,10 +372,8 @@ class PageCoranPresentee extends ConsumerWidget {
         invitation: t.enseignant.salle.pageIndisponibleDetail,
         icone: AppIcons.horsLigne,
         libelleAction: t.commun.reessayer,
-        onAction: () => ref
-          ..invalidate(pageCorpusProvider(contenu.page))
-          ..invalidate(souratesCoranProvider)
-          ..invalidate(pageMushafProvider(contenu.page)),
+        // LIVRES-2 : relit aussi la mise en page (sa tranche du moteur).
+        onAction: () => relireSourcesDeLaPage(ref, contenu.page),
         encre: salle,
       ),
       EtatLecteur.corpusAbsent => EmptyState(

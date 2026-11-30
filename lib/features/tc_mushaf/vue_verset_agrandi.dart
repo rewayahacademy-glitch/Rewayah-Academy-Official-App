@@ -17,6 +17,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
+import '../../core/widgets/skeleton.dart';
 import 'police_mushaf.dart';
 import 'texte_continu_mushaf.dart';
 import 'textes_lecteur_coran.dart';
@@ -129,9 +130,8 @@ class _EtatNonLisible extends ConsumerWidget {
     // MA-TUTOIEMENT-1 : l'enrobage peut fournir ses phrases (vouvoiement).
     final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
     return switch (vue.etat) {
-      EtatLecteur.chargement => const Center(
-        child: CircularProgressIndicator.adaptive(),
-      ),
+      // LIVRES-2 : la page arrive du moteur des livres ; le squelette.
+      EtatLecteur.chargement => const Skeleton.texte(lignes: 6),
       EtatLecteur.corpusAbsent => EtatSansTexteLecteur(
         EmptyState(
           message: t.eleve.coran.absent,
@@ -146,7 +146,7 @@ class _EtatNonLisible extends ConsumerWidget {
               enrobage?.indisponibleDetail ?? t.eleve.coran.indisponibleDetail,
           icone: AppIcons.horsLigne,
           libelleAction: t.eleve.coran.reessayer,
-          onAction: () => ref.invalidate(pageCorpusProvider(vue.numero)),
+          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
         ),
       ),
     };

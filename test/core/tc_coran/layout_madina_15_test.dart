@@ -1,11 +1,30 @@
 // MUSHAF-15L : invariants des donnees de mise en page du Mushaf de Medine
 // (604 pages, 15 lignes sauf les pages 1 et 2, 6 236 fins de verset, chaque
 // sourate:aya present une fois).
+//
+// LIVRES-2 (30/11/2026) : les donnees ne sont plus compilees dans le code,
+// elles viennent du livre « madina15 » du moteur des livres (fichiers de
+// `web/livres/`). Le premier test prouve qu'elles sont identiques, octet pour
+// octet, a celles que `main` compilait jusqu'au 30/11/2026.
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/tc_coran/donnees/layout_madina_15.g.dart';
+import 'package:rewayah_academy/core/livres/catalogue_madina15.g.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/livre_tranches.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
+
+/// L'empreinte canonique des donnees compilees par `main` (`0c7b47e2ce`, les
+/// constantes `layoutMadina15NomsSourates` et `layoutMadina15Pages` des
+/// fichiers `lib/core/tc_coran/donnees/layout_madina_15*.g.dart`, retires par
+/// LIVRES-2) : sha256 de `jsonEncode({'noms': noms, 'pages': pages})` en
+/// UTF-8. Relevee sur `main` avant le retrait.
+const String _empreinteAvantLivres2 =
+    '6ca21f19e7442ffd61e6a48ab795ecc4f732339952b4c574791db151bb3708a4';
 
 /// Le nombre de versets de chaque sourate (Kufi, 6 236 au total).
 const List<int> _versetsParSourate = <int>[
@@ -126,26 +145,79 @@ const List<int> _versetsParSourate = <int>[
 ];
 
 void main() {
-  final LayoutMadina15 source = LayoutMadina15();
-  final List<LayoutPage> pages = <LayoutPage>[
-    for (int p = 1; p <= 604; p++) source.depuis(p)!,
-  ];
+  final LayoutMadina15 source = LayoutMadina15(
+    chargeur: ChargeurLivres(depot: DepotLivresMemoire()),
+  );
+  final List<LayoutPage> pages = <LayoutPage>[];
+  late SommaireMadina15 sommaire;
+  final List<String> brutes = <String>[];
+
+  setUpAll(() async {
+    oublierLivresDecodes();
+    sommaire = await source.sommaire();
+    for (int p = 1; p <= 604; p++) {
+      pages.add((await source.layoutDe(p))!);
+    }
+    // Les chaines brutes des tranches, telles que le generateur les ecrit.
+    final ChargeurLivres chargeur = ChargeurLivres(depot: DepotLivresMemoire());
+    for (final RessourceLivre r in livreMadina15.tranches) {
+      final Map<String, Object?> j = jsonDecode(
+        utf8.decode(await chargeur.obtenir(r)),
+      ) as Map<String, Object?>;
+      brutes.addAll((j['donnees']! as List<Object?>).cast<String>());
+    }
+  });
+
+  test('identique a la mise en page que main compilait, octet pour octet', () {
+    final String canonique = jsonEncode(<String, Object>{
+      'noms': sommaire.noms,
+      'pages': brutes,
+    });
+    expect(
+      sha256.convert(utf8.encode(canonique)).toString(),
+      _empreinteAvantLivres2,
+    );
+  });
 
   test(
     'le recueil des versets est celui du Kufi : 114 sourates, 6 236 versets',
     () {
       expect(_versetsParSourate, hasLength(114));
       expect(_versetsParSourate.fold<int>(0, (int a, int b) => a + b), 6236);
-      expect(layoutMadina15NomsSourates, hasLength(114));
+      expect(sommaire.noms, hasLength(114));
     },
   );
 
   test('604 pages, rien au-dela', () async {
-    expect(layoutMadina15Pages, hasLength(604));
-    expect(source.depuis(0), isNull);
-    expect(source.depuis(605), isNull);
+    expect(brutes, hasLength(604));
+    expect(pages, hasLength(604));
+    expect(await source.layoutDe(0), isNull);
+    expect(await source.layoutDe(605), isNull);
     expect(await source.disponibilite(), DisponibiliteLayout.fidele);
     expect((await source.layoutDe(293))!.numeroPage, 293);
+  });
+
+  test('chaque page porte le nom KFGQPC des sourates qu elle montre', () {
+    for (final LayoutPage p in pages) {
+      final Set<int> montrees = <int>{
+        for (final SectionLigne l in p.lignes) ...<int>[
+          ?l.sourate,
+          for (final SegmentVersetLigne s in l.segments) s.sourate,
+        ],
+      };
+      expect(p.nomsSourates.keys.toSet(), montrees, reason: '${p.numeroPage}');
+      for (final int s in montrees) {
+        expect(p.nomsSourates[s], sommaire.noms[s - 1]);
+      }
+      expect(p.basmala, sommaire.basmala);
+    }
+    expect(pages[1].nomsSourates[2], 'البَقَرَة');
+  });
+
+  test('la basmala est le texte du verset 1:1 de la page 1, sans numero', () {
+    final SegmentVersetLigne premier = pages[0].lignes[1].segments.first;
+    expect('${premier.sourate}:${premier.ayah}', '1:1');
+    expect(sommaire.basmala, premier.texte);
   });
 
   test('15 lignes par page, sauf les pages 1 et 2 qui en ont 8', () {

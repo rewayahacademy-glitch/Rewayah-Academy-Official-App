@@ -1,0 +1,24 @@
+== LIVRES-2 (le texte du Coran et la mise en page de Medine, livres du moteur) : 2026-11-30 ; flutter test, harnais de capture (test/capture/outil_capture.dart), vraies polices, police du Coran chargee par le harnais dans les deux cas
+-- avant : main 0c7b47e2ce, test avant_capture_test.dart.txt (copie du fichier lance sur un export de main) : mise en page compilee (LayoutMadina15(), constantes layout_madina_15*.g.dart), corpus lu comme PostgREST le rend depuis les lignes de la migration 0013 (meme texte, meme pagination, meme juz)
+  OK 12 captures : pages 1, 2, 50, 255, 544, 604, a 390x844 et 1440x900, la page se compose en page de Medine (PageMadina15)
+-- apres : cette branche, test/capture/livres_2_apres_capture_test.dart : aucune surcharge du corpus ni de la mise en page ; texte et mise en page lus par le moteur des livres dans web/livres/ (empreinte verifiee, decodes)
+  OK 12 captures : memes pages, memes tailles, page de Medine
+  OK 390 : tranche en route, le squelette, aucune page de Medine, aucun texte continu (apres_attente_390.png)
+  OK 390 : tranche illisible, « Le texte n'a pas pu etre charge » et « Reessayer » (apres_echec_390.png)
+-- comparaison pixel par pixel, avant contre apres (Pillow) :
+  OK p1_390 : 390x844, pixels differents : 0, zone : None
+  OK p1_1440 : 1440x900, pixels differents : 0, zone : None
+  OK p2_390 : 390x844, pixels differents : 0, zone : None
+  OK p2_1440 : 1440x900, pixels differents : 0, zone : None
+  OK p50_390 : 390x844, pixels differents : 0, zone : None
+  OK p50_1440 : 1440x900, pixels differents : 0, zone : None
+  OK p255_390 : 390x844, pixels differents : 0, zone : None
+  OK p255_1440 : 1440x900, pixels differents : 0, zone : None
+  OK p544_390 : 390x844, pixels differents : 0, zone : None
+  OK p544_1440 : 1440x900, pixels differents : 0, zone : None
+  OK p604_390 : 390x844, pixels differents : 0, zone : None
+  OK p604_1440 : 1440x900, pixels differents : 0, zone : None
+-- ouverture du Mushaf dans Chrome (tool/mesure/mushaf_ouverture.dart et .mjs ; avant : avant_mushaf_ouverture_hote.dart.txt sur main), 390x844, CPU x4, 4G lent, mediane de 3
+  avant : premiere 8778 ms, 986838 octets, 10 requetes en base ; deuxieme 2428 ms, 7977 octets, 7 a 9 requetes en base
+  apres : premiere 5598 ms, 469064 octets (dont 4 fichiers du livre, 30611 octets), 0 requete en base ; deuxieme 2403 ms, 600 octets, 0 requete en base
+  apres, prechargement : 60 fichiers en tache de fond (le premier 7,2 s apres la page prete), 66 entrees dans Cache Storage ; page 300 composee ensuite sans aucune demande au site

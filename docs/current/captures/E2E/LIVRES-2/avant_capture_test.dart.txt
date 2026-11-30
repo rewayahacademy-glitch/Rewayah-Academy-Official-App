@@ -1,0 +1,150 @@
+// LIVRES-2, captures « avant » (a lancer sur `main` 0c7b47e2ce, avant le
+// lot) : la page du Mushaf telle que la production la montre aujourd'hui.
+// Mise en page compilee dans le code (`LayoutMadina15()`, constantes
+// `layout_madina_15*.g.dart`) ; corpus lu comme PostgREST le rend, page par
+// page, depuis les lignes que la migration 0013 charge en base (meme texte,
+// meme pagination, meme juz). Police chargee par le harnais. Pages 1, 2, 50,
+// 255, 544, 604, a 390 et 1440, clair.
+//
+// Saute sans CAPTURE_DIR. Copie de ce fichier dans
+// docs/current/captures/E2E/LIVRES-2/avant_capture_test.dart.txt.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/coran/service_coran.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/etat_lecture_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
+import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
+import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
+import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
+import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
+import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
+
+import '../../tool/corpus_tanzil_sql.dart';
+import '../support/mushaf_15l.dart' show chargerPoliceMadina15;
+import '../teaching_core/c/faux/faux_corpus_coran.dart'
+    show FauxNavigationCoran;
+import 'outil_capture.dart';
+
+/// Le corpus tel que la base le rend (les lignes de la migration 0013).
+class _CoranCommeEnBase implements ServiceCoran {
+  _CoranCommeEnBase(this.c);
+
+  final CorpusTanzilSql c;
+
+  @override
+  Future<String?> editionCourante() async => 'm1';
+
+  @override
+  Future<List<Sourate>?> sourates() async => <Sourate>[
+    for (final SourateSql s in c.sourates)
+      Sourate(
+        numero: s.numero,
+        nomArabe: s.nomArabe,
+        nomTranslittere: s.nomTranslittere,
+        lieuRevelation: s.lieuRevelation,
+        nombreVersets: s.nombreVersets,
+      ),
+  ];
+
+  @override
+  Future<PageCoran?> page(int numero) async => PageCoran(
+    numero: numero,
+    versets: <VersetCoran>[
+      for (final VersetSql v in c.versets)
+        if (v.page == numero)
+          VersetCoran(
+            sourateNumero: v.sourate,
+            numero: v.numero,
+            texte: v.texte,
+            pageNumero: v.page,
+          ),
+    ],
+    juzNumero: c.juzDesPages[numero - 1],
+  );
+
+  @override
+  Future<int?> pageDe(int sourate, int verset) async {
+    for (final VersetSql v in c.versets) {
+      if (v.sourate == sourate && v.numero == verset) return v.page;
+    }
+    return null;
+  }
+
+  @override
+  Future<PositionLecture?> position(String profilId) async => null;
+
+  @override
+  Future<bool> enregistrerPosition(String p, PositionLecture position) async =>
+      true;
+
+  @override
+  Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;
+
+  @override
+  Future<List<VersetCoran>?> rechercher(
+    String requete, {
+    int limite = 50,
+  }) async => const <VersetCoran>[];
+}
+
+class _LecteurALaPage extends ControleurLectureCoran {
+  _LecteurALaPage(this.page);
+
+  final int page;
+
+  @override
+  EtatLectureCoran build() => EtatLectureCoran.ouverture(page: page, zoom: 1);
+}
+
+void main() {
+  group('Capture : LIVRES-2 avant', skip: sautSansCapture, () {
+    final CorpusTanzilSql migration = CorpusTanzilSql.lire();
+    setUpAll(() async {
+      await chargerPolicesDuDepot();
+      await chargerPoliceMadina15();
+    });
+    setUp(masquerRubanDebug);
+
+    for (final int page in <int>[1, 2, 50, 255, 544, 604]) {
+      for (final (String nom, Size taille) in <(String, Size)>[
+        ('390', const Size(390, 844)),
+        ('1440', const Size(1440, 900)),
+      ]) {
+        testWidgets('page $page $nom', (WidgetTester tester) async {
+          fixerVueCapture(tester, taille, 1);
+          await tester.pumpWidget(
+            hoteCapture(
+              const MushafPage(),
+              surcharges: <Override>[
+                portLayoutMushafProvider.overrideWithValue(LayoutMadina15()),
+                portCorpusCoranProvider.overrideWithValue(
+                  CorpusDepuisServiceCoran(_CoranCommeEnBase(migration)),
+                ),
+                policeMushafDisponibleProvider.overrideWith(
+                  (Ref _) => Future<bool>.value(true),
+                ),
+                lectureCoranProvider.overrideWith(() => _LecteurALaPage(page)),
+                portNavigationCoranProvider.overrideWithValue(
+                  FauxNavigationCoran(),
+                ),
+              ],
+              interfaceMode: InterfaceMode.standard,
+            ),
+          );
+          await stabiliser(tester);
+          expect(tester.takeException(), isNull);
+          expect(find.byType(PageMadina15), findsWidgets);
+          debugPrint(
+            'PNG ${await capturer(tester, 'avant_mushaf_p${page}_$nom')}',
+          );
+        });
+      }
+    }
+  });
+}
