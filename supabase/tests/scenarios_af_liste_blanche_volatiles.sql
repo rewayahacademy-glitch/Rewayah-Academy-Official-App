@@ -164,6 +164,16 @@ declare
     'regler_mixite_enfants(boolean,text,uuid)',
     'regler_photo_enfant_obligatoire(boolean,text,uuid)',
     'retirer_de_classe(uuid,uuid,text,uuid)',
+    -- CL-S3 (30/11/2026) : les sept gestes de classe. Garde positive : private.exiger_capacite (classes.gerer ou seances.gerer) via
+    -- private.ge_ouvrir ; cle d'idempotence ; motif ; chaque geste appelle UNE ancienne fonction de production (dont la garde lit la
+    -- meme capacite) puis ecrit au journal. Relues par l'agent du lot le 30/11/2026.
+    'changer_enseignant_classe(uuid,uuid,text,uuid)',
+    'creer_classe(text,jsonb,text,uuid)',
+    'designer_remplacant(uuid,uuid,boolean,text,uuid)',
+    'fermer_classe(uuid,text,text,uuid)',
+    'fixer_date_seance(uuid,timestamp with time zone,text,uuid)',
+    'modifier_creneaux_classe(uuid,jsonb,text,uuid)',
+    'regler_classe(uuid,jsonb,text,uuid)',
     -- GE-VITRINE (30/11/2026, VT-S1) : choisir une carte de la vitrine (la famille) et regler le placement direct (la direction).
     -- Garde positive : app_account_valid() ET role guardian ou student ET peut_decrire_apprenant (choisir_carte_vitrine) ;
     -- private.exiger_capacite via private.ge_ouvrir (regler_placement_direct_famille). Une demande horaire ecrite, jamais un
