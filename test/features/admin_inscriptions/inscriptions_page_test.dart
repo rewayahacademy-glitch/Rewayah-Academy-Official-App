@@ -18,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/admin_domaine.dart';
+import 'package:rewayah_academy/core/admin/sous_liens_coquille.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_effectives.dart';
@@ -141,7 +143,19 @@ Future<void> _monterListe(
 }) => monterRecrutement(
   tester,
   chemin: '/admin/inscriptions',
-  ecran: (_) => InscriptionsPage(vue: vue),
+  // Des 600 points le panneau porte deja les pages du domaine : la page ne
+  // repete pas sa sous-navigation (comme dans la coquille).
+  ecran: (_) => largeur >= 600
+      ? SousLiensCoquille(
+          chemins: <String>{
+            for (final SousLien l in ongletsDuDomaine(
+              AdminDomaine.inscriptions,
+            ))
+              l.chemin,
+          },
+          child: InscriptionsPage(vue: vue),
+        )
+      : InscriptionsPage(vue: vue),
   autres: <String>['/admin/inscriptions/:reference'],
   surcharges: banc.surcharges,
   largeur: largeur,
@@ -227,6 +241,36 @@ void main() {
       expect(banc.arrivees.lectures.last.recherche, 'Zzz');
       expect(find.text(i.videRecherche), findsOneWidget);
     });
+
+    testWidgets(
+      'recherche : la page d\u2019avant reste, le champ aussi, 500 ms',
+      (tester) async {
+        final _Banc banc = _Banc();
+        await _monterListe(tester, banc);
+        await laisser(tester);
+        final Finder champ = find.byKey(InscriptionsPage.cleRecherche);
+        await tester.showKeyboard(champ);
+        final Element avant = tester.element(champ);
+        final FocusNode? noeud = FocusManager.instance.primaryFocus;
+        final int lecturesAvant = banc.arrivees.lectures.length;
+        banc.arrivees.retenue = Completer<void>();
+        await tester.enterText(champ, 'ab');
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(banc.arrivees.lectures.length, lecturesAvant);
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(banc.arrivees.lectures.last.recherche, 'ab');
+        expect(find.byType(Skeleton), findsNothing);
+        expect(
+          find.byKey(const ValueKey<String>('barre-rechargement')),
+          findsOneWidget,
+        );
+        expect(tester.element(champ), same(avant));
+        expect(FocusManager.instance.primaryFocus, same(noeud));
+        banc.arrivees.retenue!.complete();
+        await laisser(tester);
+        expect(tester.element(champ), same(avant));
+      },
+    );
 
     testWidgets('chargement', (tester) async {
       final _Banc banc = _Banc();
@@ -399,7 +443,9 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.textContaining(phraseDuCode(t, 'photo_manquante', const <String, Object?>{})),
+          find.textContaining(
+            phraseDuCode(t, 'photo_manquante', const <String, Object?>{}),
+          ),
           findsOneWidget,
         );
       },

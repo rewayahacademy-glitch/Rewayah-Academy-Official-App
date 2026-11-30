@@ -13,6 +13,7 @@ import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/equipe/port_inscription_associe.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/identite/question_nom.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart'
     show languesCoursProvider;
@@ -26,6 +27,7 @@ import 'package:rewayah_academy/features/inscription/code_comptable_retenu.dart'
 import 'package:rewayah_academy/features/inscription/etapes/champ_whatsapp.dart';
 import 'package:rewayah_academy/features/inscription/etapes/genre_etape.dart';
 import 'package:rewayah_academy/features/inscription/etapes/identite_etape.dart';
+import 'package:rewayah_academy/features/inscription/etapes/nom_lien_enfant.dart';
 import 'package:rewayah_academy/features/inscription/etapes/recapitulatif_etape.dart';
 import 'package:rewayah_academy/features/inscription/etapes/telephone_etape.dart';
 import 'package:rewayah_academy/features/inscription/etapes/usage_etape.dart';
@@ -386,10 +388,53 @@ ActionPrincipale _cta(WidgetTester tester) => tester
     .firstWhere((ActionPrincipale a) => a.pilule);
 
 Future<void> _taper(WidgetTester tester, Finder cible) async {
+  // Un champ qui garde le focus ramene la page sur lui a chaque image : la page
+  // est plus longue depuis les questions de chaque enfant (V1-NOMS-DOUBLES).
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
   await tester.ensureVisible(cible);
   await tester.pumpAndSettle();
   await tester.tap(cible);
   await tester.pumpAndSettle();
+}
+
+/// V1-NOMS-DOUBLES : la famille repond pour l'enfant de [rang] : son nom de
+/// famille (le meme que le titulaire, ou un autre) et le lien.
+Future<void> _repondreEnfant(
+  WidgetTester tester,
+  int rang, {
+  String? autreNom,
+  String lien = 'Parent',
+}) async {
+  if (autreNom == null) {
+    await _taper(
+      tester,
+      find.descendant(
+        of: find.byKey(NomLienEnfant.cleNom(rang)),
+        matching: find.textContaining('Le même nom que vous'),
+      ),
+    );
+  } else {
+    await _taper(
+      tester,
+      find.descendant(
+        of: find.byKey(NomLienEnfant.cleNom(rang)),
+        matching: find.text(t.nomsDoubles.autreNom),
+      ),
+    );
+    await tester.enterText(
+      find.byKey(NomLienEnfant.cleChampNom(rang)),
+      autreNom,
+    );
+    await tester.pumpAndSettle();
+  }
+  await _taper(
+    tester,
+    find.descendant(
+      of: find.byKey(NomLienEnfant.cleLien(rang)),
+      matching: find.text(lien),
+    ),
+  );
 }
 
 Future<void> _continuer(WidgetTester tester) =>
@@ -849,6 +894,7 @@ void main() {
           );
         }
         await tester.enterText(find.byKey(const Key('inscription-nom')), 'Bah');
+        await _repondreEnfant(tester, 0);
         await _donnerWhatsapp(tester);
         await _taper(tester, find.byKey(const Key('inscription-envoyer')));
         expect(dossier.usages.single.usage, UsageTitulaire.famille);
@@ -864,6 +910,8 @@ void main() {
           'prenom': 'Yasmine',
           'age': 9,
           'genre': 'female',
+          'nom': 'Bah',
+          'lien_titulaire': 'parent',
           'niveau': 'debut_lettres',
           'objectif': 'priere_invocations',
           'moments': <String>[],
@@ -902,10 +950,140 @@ void main() {
       );
       await _taper(tester, find.byKey(const Key('inscription-genre-homme')));
       await tester.enterText(find.byKey(const Key('inscription-nom')), 'Bah');
+      await _repondreEnfant(tester, 0);
+      await _repondreEnfant(tester, 1);
       await _donnerWhatsapp(tester);
       await _taper(tester, find.byKey(const Key('inscription-envoyer')));
       expect(find.byKey(const Key('inscription-fin-fratrie')), findsOneWidget);
       expect(find.text(t.onboarding.fin.deuxPlusieurs), findsOneWidget);
+    });
+
+    testWidgets('V1-NOMS-DOUBLES : le nom de chaque enfant et le lien sont '
+        'demandes ; rien ne part sans reponse', (WidgetTester tester) async {
+      final (FauxServiceDossier dossier, _) = await _monter(
+        tester,
+        questionnaire: _qFamille(parent: false),
+      );
+      // Toute la page tient a l'ecran : aucun defilement a suivre.
+      tester.view.physicalSize = const Size(390, 2800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.enterText(
+        find.byKey(const Key('inscription-prenom')),
+        'Karim',
+      );
+      await _taper(tester, find.byKey(const Key('inscription-genre-homme')));
+      await tester.enterText(find.byKey(const Key('inscription-nom')), 'Bah');
+      await _donnerWhatsapp(tester);
+      // Aucune carte choisie d'avance : l'envoi ne part pas.
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      expect(dossier.usages, isEmpty);
+      expect(
+        find.textContaining('Choisissez le nom de famille'),
+        findsOneWidget,
+      );
+      // Le nom seul ne suffit pas : le lien aussi.
+      await _taper(
+        tester,
+        find.descendant(
+          of: find.byKey(NomLienEnfant.cleNom(0)),
+          matching: find.textContaining('Le même nom que vous'),
+        ),
+      );
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      expect(dossier.usages, isEmpty);
+      expect(find.textContaining('Choisissez votre lien'), findsOneWidget);
+    });
+
+    testWidgets('V1-NOMS-DOUBLES : une niece a un autre nom que le titulaire '
+        'et son lien part avec la demande', (WidgetTester tester) async {
+      final (FauxServiceDossier dossier, _) = await _monter(
+        tester,
+        questionnaire: _qFamille(parent: false),
+      );
+      await tester.enterText(
+        find.byKey(const Key('inscription-prenom')),
+        'Karim',
+      );
+      await _taper(tester, find.byKey(const Key('inscription-genre-homme')));
+      await tester.enterText(find.byKey(const Key('inscription-nom')), 'Bah');
+      await _repondreEnfant(
+        tester,
+        0,
+        autreNom: 'Diop',
+        lien: t.nomsDoubles.lienOncleTante,
+      );
+      await _donnerWhatsapp(tester);
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      final Map<String, Object?> enfant =
+          dossier.apprenantsEnvoyes.single!.first;
+      expect(enfant['nom'], 'Diop');
+      expect(enfant['lien_titulaire'], 'oncle_tante');
+      expect(dossier.profilsCrees.single.nom, 'Bah');
+    });
+
+    testWidgets('V1-NOMS-DOUBLES : « bah bah » est signale avant l\'envoi ; '
+        'rien ne change sans reponse, puis le nom est corrige', (
+      WidgetTester tester,
+    ) async {
+      final (FauxServiceDossier dossier, _) = await _monter(
+        tester,
+        questionnaire: _qFamille(parent: false),
+      );
+      await tester.enterText(
+        find.byKey(const Key('inscription-prenom')),
+        'Karim',
+      );
+      await _taper(tester, find.byKey(const Key('inscription-genre-homme')));
+      await tester.enterText(
+        find.byKey(const Key('inscription-nom')),
+        'Bah Bah',
+      );
+      await _repondreEnfant(tester, 0);
+      await _donnerWhatsapp(tester);
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      // La question est posee ; rien n'est parti ; le nom n'est pas corrige seul.
+      expect(find.byKey(QuestionNom.cleQuestion), findsOneWidget);
+      expect(dossier.usages, isEmpty);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('inscription-nom')))
+            .controller!
+            .text,
+        'Bah Bah',
+      );
+      // Sans reponse, le bouton redemande.
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      expect(dossier.usages, isEmpty);
+      expect(find.byKey(QuestionNom.cleManquante), findsOneWidget);
+      // « Corriger en Bah » : le nom est corrige, puis la demande part.
+      await _taper(tester, find.textContaining('Corriger en'));
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      expect(dossier.profilsCrees.single.nom, 'Bah');
+      expect(dossier.apprenantsEnvoyes.single!.first['nom'], 'Bah');
+    });
+
+    testWidgets('V1-NOMS-DOUBLES : « oui, c\'est mon nom » garde un nom '
+        'repete tel qu\'ecrit', (WidgetTester tester) async {
+      final (FauxServiceDossier dossier, _) = await _monter(
+        tester,
+        questionnaire: _qFamille(parent: false),
+      );
+      await tester.enterText(
+        find.byKey(const Key('inscription-prenom')),
+        'Karim',
+      );
+      await _taper(tester, find.byKey(const Key('inscription-genre-homme')));
+      await tester.enterText(
+        find.byKey(const Key('inscription-nom')),
+        'Salah Salah',
+      );
+      await _repondreEnfant(tester, 0);
+      await _donnerWhatsapp(tester);
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      await _taper(tester, find.text('Oui, c\'est mon nom'));
+      await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+      expect(dossier.profilsCrees.single.nom, 'Salah Salah');
     });
 
     testWidgets('INSCRIPTION-3 : entre « Suivre ma demande » et le depart, la '
@@ -1091,5 +1269,68 @@ void main() {
         'PNG ${await capturerVue(tester, 'onboarding_whatsapp_erreur_fr_390')}',
       );
     });
+  });
+
+  // V1-NOMS-DOUBLES (29/11/2026), captures R3 : le nom et le lien demandes pour
+  // chaque enfant, puis la question posee quand un nom est ecrit deux fois.
+  // Jamais sans `CAPTURE_DIR`.
+  group('Capture : V1-NOMS-DOUBLES', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+    for (final (String suffixe, double largeur, double hauteur)
+        in <(String, double, double)>[
+          ('390', 390, 2900),
+          ('1280', 1280, 1500),
+        ]) {
+      testWidgets('noms_enfant_$suffixe', (WidgetTester tester) async {
+        await _monter(tester, questionnaire: _qFamille(parent: false));
+        tester.view.physicalSize = Size(largeur, hauteur);
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('inscription-prenom')),
+          'Karim',
+        );
+        await tester.enterText(find.byKey(const Key('inscription-nom')), 'Bah');
+        await tester.pumpAndSettle();
+        // Aucune carte choisie d'avance.
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'nom_lien_enfant_fr_$suffixe')}',
+        );
+        await _repondreEnfant(
+          tester,
+          0,
+          autreNom: 'Diop',
+          lien: t.nomsDoubles.lienOncleTante,
+        );
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'nom_lien_enfant_autre_nom_fr_$suffixe')}',
+        );
+      });
+
+      testWidgets('question_nom_double_$suffixe', (WidgetTester tester) async {
+        await _monter(tester, questionnaire: _qFamille(parent: false));
+        tester.view.physicalSize = Size(largeur, hauteur);
+        tester.view.devicePixelRatio = 1;
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('inscription-prenom')),
+          'Karim',
+        );
+        await _taper(tester, find.byKey(const Key('inscription-genre-homme')));
+        await tester.enterText(
+          find.byKey(const Key('inscription-nom')),
+          'Bah Bah',
+        );
+        await _repondreEnfant(tester, 0);
+        await _donnerWhatsapp(tester);
+        await _taper(tester, find.byKey(const Key('inscription-envoyer')));
+        debugPrint(
+          'PNG ${await capturerVue(tester, 'question_nom_double_fr_$suffixe')}',
+        );
+      });
+    }
   });
 }

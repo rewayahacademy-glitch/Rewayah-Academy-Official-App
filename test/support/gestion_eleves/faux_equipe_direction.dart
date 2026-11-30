@@ -513,6 +513,10 @@ class FauxEquipeDirection implements PortEquipeDirection {
     this.mesFamilles = const <MarqueFamille>[
       MarqueFamille(id: 'f-1', nom: 'Famille Exemple', membres: 2, couleur: 0),
     ],
+    this.invitables = const <PersonneInvitable>[],
+    this.donneesInviter = const <String, Object?>{},
+    this.donneesRepondre = const <String, Object?>{},
+    this.monInvitationDeTest,
     this.retenue,
     this.erreurLecture,
     this.erreurGeste,
@@ -526,6 +530,19 @@ class FauxEquipeDirection implements PortEquipeDirection {
 
   /// Les reglages de notification.
   final List<RoutageNotification> routages;
+
+  /// Les personnes deja inscrites que la recherche peut trouver.
+  final List<PersonneInvitable> invitables;
+
+  /// L'invitation en attente de la personne connectee, ou `null`.
+  final MonInvitationEquipe? monInvitationDeTest;
+
+  /// Ce que `inviter` rend dans `donnees` (`basculee` : l'adresse etait un compte).
+  final Map<String, Object?> donneesInviter;
+
+  /// Ce que `repondreInvitation` rend dans `donnees` (`mission` : la mission
+  /// rattachee, accordee ou non, et pourquoi).
+  final Map<String, Object?> donneesRepondre;
 
   /// Les dossiers de la personne connectee.
   final List<MarqueFamille> mesFamilles;
@@ -580,15 +597,78 @@ class FauxEquipeDirection implements PortEquipeDirection {
     String courriel,
     String nom, {
     List<String>? capacites,
+    MissionDemandee? mission,
     required String motif,
     required String cle,
-  }) => _geste('inviter', <String, Object?>{
-    'courriel': courriel,
-    'nom': nom,
+  }) async {
+    final ReponseGeste r = await _geste('inviter', <String, Object?>{
+      'courriel': courriel,
+      'nom': nom,
+      'capacites': capacites,
+      'mission': mission?.versJson(),
+      'motif': motif,
+      'cle': cle,
+    });
+    return ReponseGeste(ok: r.ok, code: r.code, donnees: donneesInviter);
+  }
+
+  @override
+  Future<List<PersonneInvitable>> chercherInvitables(String recherche) {
+    gestes.add(GesteRecu('chercher', <String, Object?>{'q': recherche}));
+    return _lire(
+      () => <PersonneInvitable>[
+        for (final PersonneInvitable p in invitables)
+          if ('${p.nomComplet} ${p.matricule}'.toLowerCase().contains(
+            recherche.toLowerCase(),
+          ))
+            p,
+      ],
+    );
+  }
+
+  @override
+  Future<ReponseGeste> inviterInscrit(
+    String profil, {
+    List<String>? capacites,
+    MissionDemandee? mission,
+    required String motif,
+    required String cle,
+  }) => _geste('inviterInscrit', <String, Object?>{
+    'profil': profil,
     'capacites': capacites,
+    'mission': mission?.versJson(),
     'motif': motif,
     'cle': cle,
   });
+
+  @override
+  Future<ReponseGeste> revoquerInvitationCompte(
+    String invitation, {
+    required String motif,
+    required String cle,
+  }) => _geste('revoquerInvitationCompte', <String, Object?>{
+    'invitation': invitation,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<MonInvitationEquipe?> monInvitation() =>
+      _lire(() => monInvitationDeTest);
+
+  @override
+  Future<ReponseGeste> repondreInvitation(
+    String invitation, {
+    required bool accepter,
+    required String cle,
+  }) async {
+    final ReponseGeste r = await _geste('repondreInvitation', <String, Object?>{
+      'invitation': invitation,
+      'accepter': accepter,
+      'cle': cle,
+    });
+    return ReponseGeste(ok: r.ok, code: r.code, donnees: donneesRepondre);
+  }
 
   @override
   Future<ReponseGeste> donner(

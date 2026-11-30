@@ -32,7 +32,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_classes_admin.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/classes/nom_classe_distinct.dart';
@@ -64,6 +66,8 @@ import '../../core/widgets/status_pill.dart';
 import '../admin_groupes/genre_classe_libelles.dart' show libelleGenreClasse;
 import '../creneaux/plages.dart' show jourCapitalise;
 import 'feuille_classe_regroupement.dart';
+import 'file_choix_classe.dart';
+import 'publier_creneau.dart';
 import 'regroupements_libelles.dart';
 
 /// L'ecran « Classes a ouvrir ».
@@ -354,6 +358,8 @@ class _RegroupementsPageEtat extends ConsumerState<RegroupementsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        // VT-D : les classes choisies par les familles, en tete.
+        const SectionChoixClasse(),
         if (commandes)
           if (!bureau) ...<Widget>[
             recherche,
@@ -379,6 +385,10 @@ class _RegroupementsPageEtat extends ConsumerState<RegroupementsPage> {
     );
 
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.classes,
+        chemin: Routes.adminOperationsRegroupements,
+      ),
       titre: r.titre,
       // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui prend toute
       // la largeur au bureau, sans retour (la barre laterale navigue).
@@ -419,6 +429,8 @@ class _RegroupementsPageEtat extends ConsumerState<RegroupementsPage> {
                 onAgir: (RegroupementDemandes g) => unawaited(_ouvrir(g)),
                 onVoirClasse: (ClasseSansEnseignant c) =>
                     unawaited(_voirClasse(c)),
+                onPublier: (RegroupementDemandes g) =>
+                    unawaited(FeuillePublierCreneau.ouvrir(context, g)),
               ),
               AsyncValue<PageRegroupements>(
                 error: final CapaciteIndisponible erreur,
@@ -494,6 +506,7 @@ class _Corps extends StatelessWidget {
     required this.onPage,
     required this.onAgir,
     required this.onVoirClasse,
+    required this.onPublier,
   });
 
   final PageRegroupements page;
@@ -507,6 +520,10 @@ class _Corps extends StatelessWidget {
 
   /// Ouvre la fiche de la classe deja creee.
   final ValueChanged<ClasseSansEnseignant> onVoirClasse;
+
+  /// VT-11 : publie le creneau d'un regroupement repris par plusieurs
+  /// familles dans la vitrine.
+  final ValueChanged<RegroupementDemandes> onPublier;
 
   /// La classe creee qui attend son enseignant : la confirmer ; sinon, le
   /// regroupement pret : creer la classe. Le serveur dit qui le peut.
@@ -640,10 +657,24 @@ class _Corps extends StatelessWidget {
       // une page (L1). Un regroupement sans classe n'a pas d'autre geste
       // (le port n'en a que deux) : pas de menu vide.
       actionsLigne:
-          page.lignes.any((RegroupementDemandes g) => g.classe != null)
+          page.lignes.any(
+            (RegroupementDemandes g) =>
+                g.classe != null || peutPublierCreneau(g),
+          )
           ? (BuildContext contexte, RegroupementDemandes g) =>
                 switch (g.classe) {
-                  null => const SizedBox.shrink(),
+                  null when !peutPublierCreneau(g) => const SizedBox.shrink(),
+                  null => MenuActions(
+                    points: true,
+                    objet: _titre(g),
+                    actions: <EntreeAction>[
+                      EntreeAction(
+                        libelle: t.ge.vitrine.publier.action,
+                        icone: AppIcons.classes,
+                        onChoix: () => onPublier(g),
+                      ),
+                    ],
+                  ),
                   final ClasseSansEnseignant c => MenuActions(
                     points: true,
                     objet: _titre(g),

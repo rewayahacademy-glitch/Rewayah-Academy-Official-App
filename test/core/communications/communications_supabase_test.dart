@@ -156,7 +156,7 @@ void main() {
       );
       expect(
         faux.appels.where(((String, Map<String, dynamic>) a) {
-          return a.$1 == 'com_lister_fils';
+          return a.$1.startsWith('com_lister_fils');
         }),
         hasLength(1),
       );
@@ -186,7 +186,7 @@ void main() {
         await port.fils();
         expect(
           faux.appels.where(((String, Map<String, dynamic>) a) {
-            return a.$1 == 'com_lister_fils';
+            return a.$1.startsWith('com_lister_fils');
           }),
           hasLength(3),
         );
@@ -204,9 +204,94 @@ void main() {
       await port.fils();
       expect(
         faux.appels.where(((String, Map<String, dynamic>) a) {
-          return a.$1 == 'com_lister_fils';
+          return a.$1.startsWith('com_lister_fils');
         }),
         hasLength(2),
+      );
+    });
+
+    // PERF-C (29/11/2026) : la liste se lit par pages de 50, chaque fil avec
+    // son seul dernier message (`com_lister_fils_resume`, PERF-S #767).
+    test(
+      'PERF-C : la liste lit com_lister_fils_resume (50), meme resume',
+      () async {
+        final _Faux faux = _Faux()..reponse = <Object>[_filJson];
+        final MessagesMetierSupabase port = MessagesMetierSupabase(
+          faux.call,
+          libelles: libelles,
+        );
+        final PageFils page = await port.pageFils();
+        expect(faux.appels.single.$1, 'com_lister_fils_resume');
+        expect(faux.appels.single.$2, <String, dynamic>{'p_limite': 50});
+        expect(page.fils.single.apercu, 'Salam');
+        expect(page.fils.single.attention.nonLus, 2);
+        // Moins de 50 fils : c'est la derniere page.
+        expect(page.suivante, isNull);
+      },
+    );
+
+    test('PERF-C : une page pleine donne le curseur du dernier fil, lu tel '
+        'que le serveur l\'ecrit ; la page suivante le renvoie', () async {
+      final List<Map<String, dynamic>> cinquante = <Map<String, dynamic>>[
+        for (int i = 0; i < 50; i++)
+          <String, dynamic>{
+            ..._filJson,
+            'id': '77777777-7777-4777-8777-${i.toString().padLeft(12, '0')}',
+            'dernier_message_le':
+                '2026-10-16T08:00:00.${i.toString().padLeft(6, '0')}+00:00',
+          },
+      ];
+      final _Faux faux = _Faux()..reponse = cinquante;
+      final MessagesMetierSupabase port = MessagesMetierSupabase(
+        faux.call,
+        libelles: libelles,
+      );
+      final PageFils premiere = await port.pageFils();
+      expect(premiere.fils, hasLength(50));
+      expect(
+        premiere.suivante,
+        const CurseurFils(
+          activite: '2026-10-16T08:00:00.000049+00:00',
+          id: '77777777-7777-4777-8777-000000000049',
+        ),
+      );
+      faux.reponse = <Object>[_filJson];
+      final PageFils deuxieme = await port.pageFils(apres: premiere.suivante);
+      expect(faux.appels.last.$1, 'com_lister_fils_resume');
+      expect(faux.appels.last.$2, <String, dynamic>{
+        'p_limite': 50,
+        'p_avant_activite': '2026-10-16T08:00:00.000049+00:00',
+        'p_avant_id': '77777777-7777-4777-8777-000000000049',
+      });
+      expect(deuxieme.fils.single.id, _fil);
+      expect(deuxieme.suivante, isNull);
+    });
+
+    test('PERF-C : serveur sans com_lister_fils_resume : repli sur '
+        'com_lister_fils, meme resultat, sans la redemander', () async {
+      final List<String> appels = <String>[];
+      Future<Object?> appel(String f, Map<String, dynamic> p) async {
+        appels.add(f);
+        if (f == 'com_lister_fils_resume') {
+          throw const PostgrestException(message: 'absente', code: 'PGRST202');
+        }
+        return <Object>[_filJson];
+      }
+
+      final MessagesMetierSupabase port = MessagesMetierSupabase(
+        appel,
+        libelles: libelles,
+      );
+      final List<ResumeFil> fils = await port.fils();
+      expect(fils.single.apercu, 'Salam');
+      expect(appels, <String>['com_lister_fils_resume', 'com_lister_fils']);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      final PageFils page = await port.pageFils();
+      expect(page.suivante, isNull);
+      expect(appels.last, 'com_lister_fils');
+      expect(
+        appels.where((String f) => f == 'com_lister_fils_resume'),
+        hasLength(1),
       );
     });
 

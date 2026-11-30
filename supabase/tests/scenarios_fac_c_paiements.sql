@@ -13,12 +13,17 @@
 \o /dev/null
 BEGIN;
 
--- FAC-E-01 : ce scenario eprouve la politique v1 ; la v2 (en vigueur le
--- 1er novembre 2026) est retiree le temps du scenario, annule a la fin.
+-- FAC-E-01 : ce scenario eprouve la politique v1 ; les versions suivantes
+-- (v2.0.0 du 1er novembre 2026, v2.1.0 de REMB14, v2.2.0 du 1er decembre
+-- 2026, et toute autre a venir) sont retirees le temps du scenario, annule a
+-- la fin. FAC-C-DATE (30/11/2026) : ne retirer que v2.0.0 laissait une
+-- version suivante (v2.1.0 ou v2.2.0, selon le jour ou la base est
+-- construite) regir decembre, sans essai : le controle de la liste virait au
+-- rouge des le 1er decembre (meme regle que scenarios_fac_b_factures.sql).
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
--- TRANSPARENCE (31/10) : sa repartition s'en va avec elle.
-DELETE FROM public.repartitions_paiement WHERE politique_version = 'v2.0.0';
-DELETE FROM public.politiques_commerciales WHERE version = 'v2.0.0';
+-- TRANSPARENCE (31/10) : leurs repartitions s'en vont avec elles.
+DELETE FROM public.repartitions_paiement WHERE politique_version <> 'v1.0.0';
+DELETE FROM public.politiques_commerciales WHERE version <> 'v1.0.0';
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_foyer uuid DEFAULT NULL)
@@ -130,13 +135,29 @@ SELECT s.id::uuid, 'fc000000-0000-4000-8000-0000000000b1', s.debut, s.debut + in
 INSERT INTO public.session_participants(session_id, profile_id, role) VALUES
  ('fc000000-0000-4000-8000-000000000501','fc000000-0000-4000-8000-0000000000e2','student'),
  ('fc000000-0000-4000-8000-000000000502','fc000000-0000-4000-8000-0000000000e2','student');
+-- FAC-C-DATE (30/11/2026) : le mois facture a ses seances, posees ici a
+-- heure fixe. Sous la politique v1 (essais), la premiere facture est
+-- proratisee sur les seances EXISTANTES de la classe dans le mois
+-- (private.fac_mensualite) ; celles que la classe cree d'elle-meme partent de
+-- maintenant (public.materialiser_seances_groupe, public.instant_creneau).
+-- Apres le dernier creneau du mois (le lundi 30/11/2026 a 9 h, Paris, soit
+-- 08:00 UTC), il n'en restait aucune : prorata de -100 %, facture a 0, et ce
+-- controle virait au rouge jusqu'a la fin du mois. Deux seances du mois,
+-- toutes deux apres l'entree en classe et hors essai, rendent le montant
+-- independant de l'heure du run : 50 USD, le mois entier.
+INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
+SELECT s.id::uuid, 'fc000000-0000-4000-8000-0000000000b1', s.debut, s.debut + interval '1 hour', 'planned',
+       'fc000000-0000-4000-8000-000000000c01'
+  FROM (VALUES ('fc000000-0000-4000-8000-000000000503', date_trunc('month', now() AT TIME ZONE 'Europe/Paris') + interval '1 day 14 hours'),
+               ('fc000000-0000-4000-8000-000000000504', date_trunc('month', now() AT TIME ZONE 'Europe/Paris') + interval '15 days 14 hours')) AS s(id, debut);
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui('fc000000-0000-4000-8000-0000000000a1', 'admin');
 SELECT public.emettre_factures_mois(date_trunc('month', now() AT TIME ZONE 'Europe/Paris')::date);
 SELECT pg_temp.vrai((SELECT x #>> '{resteAPayer,mineur}' FROM jsonb_array_elements(public.eleves_pour_paiement()) x
-                      WHERE x ->> 'profilId' = 'fc000000-0000-4000-8000-0000000000e2') = '5000'
-  AND public.eleves_pour_paiement() -> 0 ->> 'profilId' = 'fc000000-0000-4000-8000-0000000000e2',
-  'liste : Bilal doit 50 USD et vient en tete');
+                      WHERE x ->> 'profilId' = 'fc000000-0000-4000-8000-0000000000e2') = '5000',
+  'liste : Bilal doit 50 USD, le mois entier, sans prorata');
+SELECT pg_temp.vrai(public.eleves_pour_paiement() -> 0 ->> 'profilId' = 'fc000000-0000-4000-8000-0000000000e2',
+  'liste : Bilal, qui doit le plus, vient en tete');
 
 -- ------------------------------------------------------------------
 -- 3. Les paiements

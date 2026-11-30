@@ -58,6 +58,11 @@ Pas de push pour :
    jamais `flutter_service_worker.js`, que le build régénère. L'autorisation est demandée une seule
    fois, après un geste de la personne, jamais au démarrage. `.github/`, `vercel.json` et
    `pubspec.yaml` restent au directeur : le lot dit avant d'ouvrir s'il en a besoin.
+   **Amendement du 30/11/2026 (OUVERTURE-HORS-LIGNE, retour d'un service worker autorisé par le
+   directeur)** : ce worker (`web/push_worker.js`) est désormais le seul de la portée `./` ; il garde
+   aussi le code de l'application sur l'appareil et s'inscrit après la première image de Flutter
+   (`web/push_client.js`), sans aucune demande d'autorisation ; le push est inchangé.
+   Détail : `docs/current/OUVERTURE-HORS-LIGNE.md`.
 
 ## 4. Preuve
 

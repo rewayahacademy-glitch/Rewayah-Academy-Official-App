@@ -11,17 +11,14 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
-import 'package:rewayah_academy/core/admin/port_fondateurs.dart';
-import 'package:rewayah_academy/core/admin/service_comptes.dart';
-import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
-import 'package:rewayah_academy/features/admin_personnes/personnes_page.dart';
 
-import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../../support/harnais.dart';
 
 /// Ce que le serveur rend : un enfant dans une classe, avec ses reponses.
@@ -132,10 +129,11 @@ Future<void> _monter(
             eleveId: e.pathParameters['eleveId'] ?? '',
           ),
         ),
+        // La liste des eleves (la page Personnes n'a plus d'onglet Eleves depuis la refonte, 29/11/2026).
         GoRoute(
-          path: Routes.adminPersonnes,
+          path: RoutesGestionEleves.eleves,
           builder: (BuildContext _, GoRouterState _) =>
-              const Scaffold(body: Text('liste-personnes')),
+              const Scaffold(body: Text('liste-eleves')),
         ),
       ],
       surcharges: <Override>[
@@ -315,9 +313,14 @@ void main() {
   ) async {
     await _monter(tester, () async => null);
     expect(find.text(t.admin.ficheEleve.introuvable.titre), findsOneWidget);
+    // V1-GESTES-SUITE : la page s'appelle « Dossier de l'eleve », jamais
+    // « Identite », et ramene aux eleves (la page Personnes s'en va).
+    expect(find.text(t.admin.ficheEleve.titre), findsOneWidget);
+    expect(find.text(t.admin.ficheEleve.identite.titre), findsNothing);
+    expect(find.text('Revenir aux élèves'), findsOneWidget);
     await tester.tap(find.text(t.admin.ficheEleve.introuvable.retour));
     await tester.pumpAndSettle();
-    expect(find.text('liste-personnes'), findsOneWidget);
+    expect(find.text('liste-eleves'), findsOneWidget);
   });
 
   testWidgets('erreur : on peut reessayer', (WidgetTester tester) async {
@@ -390,136 +393,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  group('depuis Personnes', () {
-    CompteAdmin compte(String id, String prenom, AppRole role, String? foyer) =>
-        CompteAdmin(
-          profilId: id,
-          identifiant: 'RA-26-41$id',
-          prenom: prenom,
-          nom: 'Essai',
-          role: role,
-          etat: AccountStatus.active,
-          inscritLe: DateTime.now().subtract(const Duration(days: 12)),
-          accesJusquAu: null,
-          foyerId: foyer,
-          piece: EtatPiece.aucune,
-          contrats: 0,
-          aEnseignant: false,
-          enfantsDuFoyer: role == AppRole.guardian ? 2 : 0,
-          detailsServis: true,
-          tranche: role == AppRole.student ? TrancheAge.enfant : null,
-        );
-    final List<CompteAdmin> comptes = <CompteAdmin>[
-      compte('1', 'Amina', AppRole.student, 'f1'),
-      compte('2', 'Bilal', AppRole.student, 'f1'),
-      compte('4', 'Driss', AppRole.guardian, 'f1'),
-    ];
+  group('captures R3 V1-GESTES-SUITE', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
 
-    Future<GoRouter> monter(
-      WidgetTester tester,
-      String adresse,
-      Size taille,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = taille;
-      addTearDown(tester.view.reset);
-      late GoRouter routeur;
-      await tester.pumpWidget(
-        hoteRoutant(
-          depart: adresse,
-          routes: <RouteBase>[
-            GoRoute(
-              path: Routes.adminPersonnes,
-              builder: (BuildContext contexte, GoRouterState e) {
-                routeur = GoRouter.of(contexte);
-                return PersonnesPage(
-                  requete: e.uri.queryParameters,
-                  ouvrirDossier: (String _, String _) {},
-                );
-              },
-            ),
-            GoRoute(
-              path: Routes.adminPersonnesEleve,
-              builder: (BuildContext _, GoRouterState e) =>
-                  Scaffold(body: Text('fiche-${e.pathParameters['eleveId']}')),
-            ),
-          ],
-          surcharges: <Override>[
-            serviceComptesProvider.overrideWithValue(_Comptes(comptes)),
-            serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-            portFondateursProvider.overrideWithValue(_Fondateurs()),
-          ],
-        ),
+    testWidgets('dossier introuvable 390', (WidgetTester tester) async {
+      await _monter(tester, () async => null, taille: const Size(390, 844));
+      debugPrint(
+        'PNG ${await capturerVue(tester, 'v1_gestes_suite_dossier_introuvable_390')}',
       );
-      await tester.pumpAndSettle();
-      return routeur;
-    }
-
-    testWidgets('ordinateur : la ligne d\'un eleve ouvre sa fiche', (
-      WidgetTester tester,
-    ) async {
-      await monter(
-        tester,
-        '/admin/personnes?onglet=eleves',
-        const Size(1440, 900),
-      );
-      await tester.tap(find.text('Amina Essai').first);
-      await tester.pumpAndSettle();
-      expect(find.text('fiche-1'), findsOneWidget);
-    });
-
-    testWidgets(
-      'telephone : la ligne d\'un eleve ouvre son dossier, sans apercu',
-      (WidgetTester tester) async {
-        await monter(
-          tester,
-          '/admin/personnes?onglet=eleves',
-          const Size(390, 844),
-        );
-        await tester.tap(find.text('Amina Essai').first);
-        await tester.pumpAndSettle();
-        // G3 bis : plus de feuille d'apercu pour un eleve.
-        expect(find.text('fiche-1'), findsOneWidget);
-      },
-    );
-
-    testWidgets('famille : un geste par eleve du foyer', (
-      WidgetTester tester,
-    ) async {
-      await monter(
-        tester,
-        '/admin/personnes?onglet=familles',
-        const Size(390, 844),
-      );
-      await tester.tap(find.text('Driss Essai').first);
-      await tester.pumpAndSettle();
-      expect(
-        find.text(t.admin.ficheEleve.ouvrirDe(dePrenom: deDevant('Amina'))),
-        findsOneWidget,
-      );
-      await tester.tap(
-        find.text(t.admin.ficheEleve.ouvrirDe(dePrenom: deDevant('Bilal'))),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('fiche-2'), findsOneWidget);
     });
   });
-}
-
-class _Comptes implements ServiceComptes {
-  const _Comptes(this._liste);
-
-  final List<CompteAdmin> _liste;
-
-  @override
-  Future<List<CompteAdmin>> comptes() async => _liste;
-}
-
-class _Fondateurs implements PortFondateurs {
-  @override
-  Future<Set<String>> lire() async => <String>{};
-
-  @override
-  Future<bool> poser(String profilId, {required bool fondateur}) async =>
-      fondateur;
 }

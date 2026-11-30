@@ -258,6 +258,8 @@
       "trierParDecroissant": "Trier par {colonne} (actuellement décroissant)",
       "tranche": "{debut}-{fin} sur {total}",
       "trancheLue": "Lignes {debut} à {fin} sur {total}",
+      "trancheOuverte": "{debut}-{fin}",
+      "trancheOuverteLue": "Lignes {debut} à {fin}",
       "precedente": "Page précédente",
       "suivante": "Page suivante",
       "taillePage": "Lignes par page",
@@ -4468,7 +4470,6 @@
   "admin": {
     "personnesPage": {
       "compteFamille": "Cette personne a un compte de famille : il se supprime depuis l'onglet Familles.",
-      "listeDAvant": "Liste d'avant : {nom}",
       "triInverse": "{colonne}, ordre inverse",
       "typeAcces": "Accès",
       "vueCandidats": "Candidats",
@@ -4573,6 +4574,90 @@
       }
     },
     "candidatures": {
+      "entretiensPremier": {
+        "menu": "Entretiens en premier",
+        "titre": "Entretiens à faire en premier",
+        "bandeauTitre": "Aucun entretien n'a encore été planifié.",
+        "regleFemmes": "Une classe de filles ou de femmes ne s'ouvre qu'avec une enseignante recrutée\u00a0: l'entretien d'une candidate passe en premier.",
+        "sansCreneau": "Aucun créneau d'entretien n'est ouvert.",
+        "resume": "{candidats} ({femmes})\u00a0; {planifies}\u00a0; {creneaux}.",
+        "candidats": {
+          "one": "{n} candidat attend l'entretien",
+          "other": "{n} candidats attendent l'entretien"
+        },
+        "femmes": {
+          "one": "dont {n} femme",
+          "other": "dont {n} femmes"
+        },
+        "planifies": {
+          "one": "{n} entretien planifié",
+          "other": "{n} entretiens planifiés"
+        },
+        "creneaux": {
+          "one": "{n} créneau d'entretien libre",
+          "other": "{n} créneaux d'entretien libres"
+        },
+        "sansCandidate": "Aucune candidate n'est visible pour vous\u00a0: la direction ne lit que les candidats de son côté.",
+        "aucuneCandidate": "Aucune candidate n'attend l'entretien.",
+        "rangement": "Rangés par ce qu'ils débloquent\u00a0: d'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les personnes qui attendent vraiment, puis le nombre de personnes débloquées, du plus grand au plus petit, puis les heures données par les familles, puis l'ancienneté de la candidature.",
+        "colonnes": {
+          "rang": "Rang",
+          "personne": "Personne",
+          "debloque": "Débloque",
+          "personnes": "Personnes",
+          "heures": "Heures"
+        },
+        "depuis": {
+          "one": "Dossier en attente depuis {n} jour",
+          "other": "Dossier en attente depuis {n} jours"
+        },
+        "aujourdhui": "Dossier reçu aujourd'hui",
+        "segment": "{cote} {tranche}, en {langue}",
+        "cotes": {
+          "garcons": "Garçons",
+          "filles": "Filles",
+          "hommes": "Hommes",
+          "femmes": "Femmes"
+        },
+        "tranches": {
+          "enfant_6_9": "de 6 à 9 ans",
+          "enfant_10_13": "de 10 à 13 ans",
+          "ado_14_17": "de 14 à 17 ans",
+          "adulte_18_plus": "de 18 ans et plus"
+        },
+        "autres": {
+          "one": "et {n} autre public",
+          "other": "et {n} autres publics"
+        },
+        "aucunSegment": "Aucune demande en attente dans ses langues.",
+        "heures": {
+          "toutes": "Ses heures couvrent toutes celles des familles",
+          "unePartie": "Ses heures couvrent une partie de celles des familles",
+          "nonDonnees": "Les familles n'ont pas donné d'heures",
+          "aucune": "Ses heures ne couvrent aucune de celles des familles"
+        },
+        "planifierDe": "Planifier l'entretien\u00a0: {nom}",
+        "nonPlanifiable": "Vous ne pouvez pas planifier cet entretien depuis ce dossier.",
+        "horsListe": {
+          "one": "{n} autre candidat prêt ne couvre aucune demande en attente\u00a0: il est dans la liste complète.",
+          "other": "{n} autres candidats prêts ne couvrent aucune demande en attente\u00a0: ils sont dans la liste complète."
+        },
+        "voirPlus": "Voir plus",
+        "voirTous": {
+          "one": "Voir le candidat en attente",
+          "other": "Voir les {n}"
+        },
+        "voirTousSansNombre": "Voir tous les candidats en attente",
+        "videAucuneDemande": "Aucune famille n'attend de classe pour l'instant\u00a0: aucun entretien ne débloque de demande.",
+        "videAucunPret": "Aucun candidat n'est prêt pour l'entretien\u00a0: les dossiers en cours n'ont pas encore passé toutes les vérifications.",
+        "videNeCouvrePas": "Des candidats attendent l'entretien, mais aucun ne peut enseigner dans une langue ou pour un public où des familles attendent.",
+        "videInconnue": "Aucun entretien à ranger pour le moment.",
+        "erreurTitre": "La liste des entretiens n'a pas pu être lue",
+        "erreurPhrase": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Réessayer\u00a0»\u00a0; si cela dure, ouvrez la liste complète des candidats.",
+        "sansDonnees": "La liste des entretiens n'a pas pu être chargée",
+        "curseurPerime": "La liste a changé depuis votre dernière lecture\u00a0: elle reprend au début.",
+        "plusEchec": "La suite de la liste n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Voir plus\u00a0» pour réessayer."
+      },
       "liste": {
         "titreGesteNonFait": "Geste non fait",
         "ouvrirDossier": "Ouvrir le dossier",
@@ -5745,8 +5830,6 @@
         "erreur": "L'activité récente n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant\u00a0; les compteurs restent justes.",
         "ligne": "{qui} · {quand}"
       },
-      "outilsTraitement": "Espace de traitement",
-      "outilsTraitementDetail": "Les dossiers d'identité et les demandes en attente, dans une seule file.",
       "outilsRegroupements": "Classes à ouvrir",
       "outilsRegroupementsDetail": "Les demandes des familles réunies quand elles se ressemblent, et la création de leur classe.",
       "outilsOffres": "Offres vitrine",
@@ -6264,7 +6347,7 @@
         "disponibilitesInconnues": "Les disponibilités {deNom} ne sont pas encore lisibles ici\u00a0: choisissez un jour et une heure ci-dessous.",
         "jour": "Jour",
         "heure": "Heure",
-        "heureValeur": "{heure}\u00a0h",
+        "heureValeur": "{heure}:00",
         "fuseauEnseignant": "Heures lues dans le fuseau {fuseau}, celui de l'enseignant.",
         "fuseauDefaut": "Heures lues dans le fuseau {fuseau}, retenu par défaut.",
         "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}, celui que le serveur retient pour l'instant. Le fuseau de l'enseignant sera pris en compte dès que le serveur l'acceptera.",
@@ -7219,10 +7302,11 @@
     },
     "ficheEleve": {
       "fil": "Personnes",
+      "titre": "Dossier de l'élève",
       "introuvable": {
         "titre": "Cette fiche est introuvable",
         "phrase": "Aucun élève ne porte cet identifiant, ou la personne a été retirée. Revenez à la liste pour la chercher.",
-        "retour": "Revenir à Personnes"
+        "retour": "Revenir aux élèves"
       },
       "sansDonnees": "La fiche de cet élève n'a pas pu être chargée",
       "ouvrir": "Ouvrir la fiche",
@@ -7451,34 +7535,20 @@
       },
       "plafondTitre": "La liste est peut-être incomplète",
       "plafondMessage": "Le serveur rend au plus {nombre} comptes, et la liste en compte autant : les inscriptions les plus récentes peuvent manquer.",
-      "rechercheAideEleves": "Nom, identifiant, classe ou tuteur",
       "rechercheAide": "Nom ou identifiant",
       "vues": "Personnes affichées",
-      "vueEleves": "Élèves",
-      "vueFamilles": "Familles",
       "vueEnseignants": "Enseignants",
       "vueDirection": "Direction",
       "vueNombre": "{vue} ({n})",
-      "colonneTranche": "Âge",
       "trancheEnfant": "Enfant",
       "trancheAdulte": "Adulte",
       "trancheInconnue": "Non renseigné",
       "colonneClasse": "Classe",
       "classeAucune": "Sans classe",
-      "classeEtAutres(param=n)": {
-        "one": "{classe} et {n} autre",
-        "other": "{classe} et {n} autres"
-      },
       "colonneTuteur": "Tuteur",
-      "tuteurAucun": "Aucun tuteur",
-      "colonneElevesRattaches": "Élèves rattachés",
-      "videEleves": "Aucun élève inscrit pour l'instant",
-      "videFamilles": "Aucune famille inscrite pour l'instant",
       "videEnseignants": "Aucun enseignant inscrit pour l'instant",
       "videDirection": "Aucun compte de la direction",
-      "videDetail": "Les nouvelles inscriptions apparaîtront ici.",
-      "detailsAbsentsTitre": "Âge, classe et tuteur des élèves non affichés",
-      "detailsAbsentsMessage": "Le serveur ne donne pas encore ces informations : sa mise à jour n'est pas installée. Les élèves restent bien séparés des tuteurs. Rechargez la page une fois la mise à jour installée."
+      "videDetail": "Les nouvelles inscriptions apparaîtront ici."
     },
     "agents": {
       "titre": "Accès des agents IA",
@@ -9899,7 +9969,13 @@
         "accuseEnregistrement": "Accusé d'enregistrement des cours",
         "textes": "Conditions et confidentialité"
       }
-    }
+    },
+    "espaceBureau": "Bureau de la direction",
+    "espaceBureauDetail": "Les pages de la direction que vos droits ouvrent.",
+    "monEspaceEnseignant": "Mon espace enseignant",
+    "monEspaceComptable": "Mon espace comptable",
+    "bureauRestreintTitre": "Cette page n'est pas dans vos droits",
+    "bureauRestreint": "Voici la première page que vous pouvez ouvrir. La direction peut vous donner d'autres droits."
   },
   "historique": {
     "titre": "Historique",
@@ -10193,7 +10269,10 @@
       "seanceTermineeCahierAttend": "Le cahier de transmission attend vos informations.",
       "seanceTermineeCahierDepose": "Cahier déposé, merci.",
       "seanceTermineePhrases": "{premiere} {suite}",
-      "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire."
+      "inconnu": "Cette notification demande une version plus récente de l'application. Rechargez la page pour la lire.",
+      "invitationEquipe": "La direction vous invite à rejoindre son équipe.",
+      "invitationEquipeAcceptee": "Une personne a accepté votre invitation à l'équipe.",
+      "invitationEquipeRefusee": "Une personne a refusé votre invitation à l'équipe."
     },
     "filtres": {
       "libelle": "Filtrer les notifications",
@@ -18447,7 +18526,7 @@
       "titre": "Voici votre famille",
       "suivant": "Ajouter l’enfant suivant",
       "ajouter": "Ajouter un autre élève",
-      "aussi": "Je suivrai aussi des cours"
+      "aussi": "Je m’inscris aussi comme élève"
     },
     "niveau": {
       "dit": "Répondez au plus juste\u00a0: un enseignant vérifiera lors de la première séance.",
@@ -18721,6 +18800,8 @@
       "direction": "La direction lit chaque demande avant de former la classe.",
       "rembourse": "Si l'élève n'est pas satisfait, il est remboursé dans les 14 jours, moins les séances déjà suivies.",
       "corriger": "Vous pourrez corriger ces réponses après l'acceptation.",
+      "vousAussi": "Vous serez aussi élève : un profil d’élève sera créé pour vous, avec vos réponses.",
+      "nePasEtre": "Je ne serai pas élève",
       "cta": "C'est exact, créer mon compte"
     },
     "acces": {
@@ -18772,10 +18853,79 @@
     "absent": "Aucun numéro WhatsApp donné."
   },
   "ge": {
+    "vitrine": {
+      "file": {
+        "titre": "Classes choisies par les familles",
+        "intro": "Chaque ligne est un élève dont la famille a choisi une classe dans la vitrine. Placer l'élève d'un clic le met dans cette classe ; le serveur refuse si la classe ne peut plus le recevoir.",
+        "erreur": "La liste des classes choisies n'a pas pu être lue. Rien n'est placé. Réessayez dans un instant.",
+        "vide": "Aucun choix de classe en attente",
+        "videDetail": "Quand une famille choisit une classe dans la vitrine, son choix arrive ici.",
+        "placer": "Placer",
+        "placerPour": "Placer {prenom} dans {classe}",
+        "eleveSansNom": "Un élève",
+        "places": "{effectif} sur {max} places prises",
+        "classe": "Classe choisie : {classe}",
+        "dejaEnClasse": "Cet élève est déjà dans une classe : sa demande reste ouverte, le dossier dit où il est.",
+        "ouvrirDossier": "Ouvrir le dossier",
+        "voirVitrine": "Ce que la famille voit",
+        "droit": "Le placement n'est pas ouvert à votre compte : la direction le fait pour vous.",
+        "plus": "Voir les suivants",
+        "total": "{n} en attente",
+        "motif": "Choix de la famille dans la vitrine, placé d'un clic depuis la file",
+        "fait": "{prenom} est placé dans {classe}. Sa demande est validée.",
+        "nonConfirme": "Le placement n'est pas confirmé. Rechargez la liste pour voir l'état réel avant de recommencer.",
+        "refusTitre": "Placement refusé",
+        "refusAutres": "Les autres classes que le moteur propose pour {prenom}",
+        "refusAucune": "Le moteur ne propose aucune autre classe pour le moment.",
+        "refusSuite": "Pour placer {prenom} ailleurs, ouvrez son dossier : la demande de la famille reste ouverte.",
+        "jourHeure": "{jour} {heure}"
+      },
+      "apercu": {
+        "titre": "Ce que la famille voit",
+        "intro": "Ce sont les mêmes cartes que celles de sa famille, calculées par le même serveur au même moment. Rien ne s'écrit.",
+        "erreur": "La vitrine de cet élève n'a pas pu être lue. Réessayez dans un instant.",
+        "aucune": "Aucun créneau n'est publié pour cet élève : sa famille voit « Les créneaux ouvrent bientôt » et peut demander un créneau de son choix.",
+        "personnalise": "Sa famille peut aussi demander un créneau de son choix.",
+        "place": "Une place vous attend",
+        "ouvreBientot": "Ouvre bientôt",
+        "enFormation": "En formation",
+        "conseillee": "Conseillée",
+        "avec": "Avec {titre}",
+        "heureSaison": "L'heure change selon la saison",
+        "prerequisPhoto": "La photo de l'enfant manque : sa famille doit l'ajouter avant de choisir une classe.",
+        "prerequisAutre": "Un prérequis manque avant que la famille puisse choisir : {code}.",
+        "plus": "Voir les cartes suivantes",
+        "fermer": "Fermer",
+        "carteDe": "Carte {numero} : {etat}",
+        "fuseau": "Heures affichées : {fuseau}"
+      },
+      "interrupteur": {
+        "titre": "Placement direct par la famille",
+        "detail": "Allumé, la famille serait placée d'un clic sur une carte, sans la direction, et le premier paiement démarrerait aussitôt. Éteint, un choix de la famille est une demande que la direction place d'un clic.",
+        "nonBranche": "Pas encore branché sur le serveur : l'interrupteur reste éteint. Aujourd'hui, choisir une carte envoie une demande, que vous placez d'un clic dans « Classes à ouvrir ».",
+        "eteint": "Éteint",
+        "allume": "Allumé",
+        "avertissement": "Allumé, la famille est placée sans votre accord. À n'allumer qu'après dix placements réels sans erreur.",
+        "motif": "Réglage depuis Configuration",
+        "erreur": "Le réglage n'a pas été confirmé. Rechargez la page pour voir l'état réel.",
+        "lecture": "L'état de ce réglage n'a pas pu être lu. Rien n'est changé."
+      },
+      "publier": {
+        "action": "Publier ce créneau",
+        "titre": "Publier ce créneau dans la vitrine ?",
+        "phrase": "{n} familles ont demandé ce créneau : {creneau}. Une fois publié, il apparaît dans la vitrine de toutes les familles du même public et de la même langue.",
+        "confirmer": "Publier dans la vitrine",
+        "fait": "Le créneau est publié dans la vitrine.",
+        "doublon": "Ce créneau est déjà dans la vitrine.",
+        "creeSansPublier": "Le créneau est créé mais pas encore publié : ouvrez Offres pour le publier.",
+        "refus": "Le créneau n'a pas pu être publié : {message}",
+        "nonConfirme": "La publication n'est pas confirmée. Ouvrez Offres pour voir l'état réel avant de recommencer."
+      }
+    },
     "equipe": {
       "titre": "Équipe de la direction",
       "sousTitre": "Les collaborateurs qui vous aident à tenir l'académie, et ce que chacun peut faire.",
-      "inviter": "Inviter un collaborateur",
+      "inviter": "Inviter une personne",
       "roles": {
         "associe": "Collaborateur",
         "teacher": "Enseignant",
@@ -18798,7 +18948,11 @@
         "expire": "Expire le {date}",
         "capacitesPrevues": "Capacités prévues\u00a0: {n}",
         "revoquer": "Révoquer l'invitation",
-        "menu": "Autres actions\u00a0: {nom}"
+        "menu": "Autres actions\u00a0: {nom}",
+        "attendSaReponse": "Attend sa réponse",
+        "aRefuse": "A refusé le {date}",
+        "revoquerConsequence": "{nom} ne pourra plus accepter cette invitation. Rien ne lui a été donné, rien ne lui sera retiré.",
+        "revoquee": "Invitation retirée pour {nom}."
       },
       "alertes": {
         "titre": "Qui reçoit quelles alertes",
@@ -18862,7 +19016,7 @@
         "phrase": "Cette page ne peut pas encore lire l'équipe sur ce serveur. Rechargez plus tard."
       },
       "invitation": {
-        "titre": "Inviter un collaborateur",
+        "titre": "Inviter une personne",
         "consequence": "La personne reçoit un e-mail avec un lien pour créer son compte. Elle aura les capacités cochées ci-dessous, pas une de plus\u00a0; vous pourrez les changer à tout moment.",
         "courriel": "Adresse e-mail",
         "courrielManquant": "Écrivez l'adresse e-mail de la personne.",
@@ -18878,7 +19032,31 @@
         "choisirAide": "À choisir pour une aide sur mesure\u00a0: vous cochez chaque capacité, par rubrique.",
         "envoyer": "Envoyer l'invitation",
         "ok": "Invitation envoyée à {courriel}.",
-        "okSansCourriel": "Invitation créée pour {courriel}. Le courriel n'est pas encore parti\u00a0: recommencez dans un instant pour le vérifier."
+        "okSansCourriel": "Invitation créée pour {courriel}. Le courriel n'est pas encore parti\u00a0: recommencez dans un instant pour le vérifier.",
+        "inviterUnePersonne": "Inviter une personne",
+        "ajouterALEquipe": "Ajouter à l'équipe",
+        "consequenceInscrite": "La personne voit l'invitation dans son application, avec une notification. Les capacités cochées plus bas ne lui sont données que si elle accepte. Elle garde son rôle et son espace.",
+        "chemin": "Qui voulez-vous inviter\u00a0?",
+        "cheminInscrite": "Une personne déjà inscrite",
+        "cheminInscriteAide": "À choisir pour un enseignant, une enseignante ou un comptable qui a déjà un compte\u00a0: on la cherche par son nom, son matricule ou son adresse e-mail.",
+        "cheminNouvelle": "Une nouvelle personne",
+        "cheminNouvelleAide": "À choisir pour quelqu'un qui n'a pas de compte\u00a0: on écrit son adresse e-mail et elle reçoit un lien pour en créer un.",
+        "rechercher": "Chercher une personne",
+        "rechercheAide": "Son nom, son matricule ou son adresse e-mail complète.",
+        "rechercheVide": "Aucune personne inscrite ne correspond. Vérifiez l'écriture, ou invitez-la par son adresse e-mail dans «\u00a0Une nouvelle personne\u00a0».",
+        "rechercheErreur": "La recherche n'a pas pu être faite. Réessayez dans un instant.",
+        "personneManquante": "Choisissez la personne à inviter.",
+        "capacitesAideInscrite": "Les cases sont cochées selon les valeurs par défaut. Elles ne sont données à la personne que si elle accepte l'invitation.",
+        "okInscrit": "Invitation envoyée à {nom}. Elle la voit dans son application et doit l'accepter.",
+        "okBascule": "{courriel} a déjà un compte\u00a0: l'invitation est dans l'application de la personne, et non par e-mail. Elle doit l'accepter.",
+        "raisons": {
+          "candidat_pas_admis": "candidate\u00a0: son compte n'est pas encore ouvert. Invitez-la quand elle sera acceptée.",
+          "compte_pas_actif": "son compte n'est pas ouvert. Invitez-la quand il le sera.",
+          "deja_invite": "une invitation attend déjà sa réponse.",
+          "soi_meme": "vous ne vous invitez pas vous-même.",
+          "autre": "elle ne peut pas être invitée maintenant.",
+          "deja_equipe": "déjà dans l'équipe : changez ses droits depuis sa page."
+        }
       },
       "collaborateur": {
         "titre": "Collaborateur",
@@ -18976,7 +19154,17 @@
         "etat_incompatible": "Ce geste n'est pas possible dans l'état actuel.",
         "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez écrit.",
         "double_verification_requise": "Confirmez d'abord votre code de double vérification.",
-        "autre": "Le serveur a refusé le geste. Rien n'a été changé."
+        "autre": "Le serveur a refusé le geste. Rien n'a été changé.",
+        "compte_famille": "Cette adresse est celle d'un compte de famille (tuteur ou élève)\u00a0: il ne peut pas rejoindre l'équipe. Invitez une autre adresse e-mail.",
+        "candidat_pas_admis": "Cette personne est encore candidate\u00a0: son compte n'est pas ouvert. Invitez-la quand elle sera acceptée.",
+        "compte_pas_actif": "Le compte de cette personne n'est pas ouvert. Invitez-la quand il le sera.",
+        "capacite_non_detenue": "Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d'abord à la direction.",
+        "invitation_close": "Cette invitation n'est plus en attente. Rechargez la page pour voir ce qui s'est passé.",
+        "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.",
+        "deja_equipe": "Cette personne est déjà dans l'équipe. Ouvrez sa page pour changer ce qu'elle peut faire.",
+        "mission_reservee": "Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.",
+        "mission_indisponible": "Cette mission n'existe plus ou a été archivée. Choisissez-en une autre.",
+        "genre_inconnu": "Le genre de cette personne n'est pas connu : une mission se porte de son côté. Complétez son compte d'abord."
       },
       "capacites": {
         "rubriques": {
@@ -19183,6 +19371,85 @@
           "titre": "Une autre capacité",
           "aide": "Cette version de l'application ne sait pas encore la décrire."
         }
+      },
+      "monInvitation": {
+        "titre": "Vous êtes invité à rejoindre l'équipe de la direction",
+        "phrase": "{par} vous invite à aider la direction. Vous gardez votre rôle et votre espace.",
+        "phraseSansNom": "La direction vous invite à l'aider. Vous gardez votre rôle et votre espace.",
+        "capacites": "Si vous acceptez, vous pourrez\u00a0: {liste}.",
+        "etAutres": "et {n} autres",
+        "consequence": "Rien ne change tant que vous n'avez pas accepté. Vous pouvez refuser, et la direction peut retirer ces droits plus tard.",
+        "accepter": "Accepter l'invitation",
+        "refuser": "Refuser l'invitation",
+        "accepte": "Vous avez accepté\u00a0: la direction vous a donné les droits prévus.",
+        "refuse": "Invitation refusée. Rien n'a changé pour vous."
+      },
+      "uneEntree": {
+        "rechercheAide": "Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s'affichent.",
+        "aucuneCapacite": "Aucune capacité",
+        "aucuneCapaciteAide": "À choisir pour une personne qui n'aide qu'aux candidatures : elle aura seulement la mission.",
+        "mission": {
+          "titre": "Candidatures des enseignants",
+          "aide": "Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n'est donnée à la personne que si elle accepte l'invitation.",
+          "aideObligatoire": "Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.",
+          "aucune": "Aucune mission",
+          "aucuneAide": "La personne ne verra pas les candidatures des enseignants.",
+          "aucuneMissionCreee": "Aucune mission n'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.",
+          "lectureEchec": "Les missions n'ont pas pu être lues. Rechargez la page.",
+          "manquante": "Choisissez une mission.",
+          "cote": "Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.",
+          "ligne": "Mission : {noms}",
+          "proposee": "Mission prévue : {nom}",
+          "phrase": "« {nom} » : {gestes}, sur {perimetre}",
+          "phraseCourte": "« {nom} », sur {perimetre}"
+        },
+        "section": {
+          "titre": "Candidatures des enseignants",
+          "phrase": "Les missions elles-mêmes. Une mission se donne à une personne en l'invitant, ou depuis sa page si elle est déjà dans l'équipe.",
+          "phraseCollaborateur": "Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d'autre.",
+          "aucune": "Aucune mission.",
+          "donner": "Donner une mission",
+          "changer": "Changer la mission",
+          "menu": "Autres actions : {mission}"
+        },
+        "feuille": {
+          "titreDonner": "Donner une mission",
+          "titreChanger": "Changer la mission",
+          "consequenceDonner": "Cette personne est déjà dans l'équipe : la mission vaut tout de suite. Son compte ne change pas.",
+          "consequenceChanger": "L'ancienne mission s'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.",
+          "donner": "Donner la mission",
+          "changer": "Enregistrer le changement",
+          "donnee": "Mission donnée. Elle vaut dès sa prochaine action.",
+          "changee": "Mission changée. Elle vaut dès sa prochaine action.",
+          "motifTropLong": "240 signes au plus."
+        },
+        "monInvitation": {
+          "mission": "Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : {mission}.",
+          "accepteMission": "Vous avez accepté. Les candidatures s'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.",
+          "missionSeule": "Si vous acceptez, vous travaillerez sur les candidatures des enseignants : {mission}."
+        },
+        "nonDonnee": {
+          "accepte": "Vous avez accepté : la direction vous a donné les droits prévus. La mission « {nom} » ne vous a pas été donnée : {raison}. La direction le voit et pourra vous la donner quand ce sera réglé.",
+          "refus": "La mission ne vous a pas été donnée : {raison}. Rien n'a changé pour vous : l'invitation reste en attente. Prévenez la direction, ou refusez l'invitation.",
+          "ligne": "Mission « {nom} » non donnée : {raison}",
+          "pourVous": {
+            "compte_pas_actif": "votre compte n'est pas encore entièrement ouvert",
+            "genre_inconnu": "votre genre n'est pas renseigné sur votre compte, et une mission se porte de votre côté",
+            "mission_indisponible": "cette mission a été archivée entre-temps",
+            "invitant_indisponible": "la personne qui a envoyé l'invitation n'a plus de droits de direction",
+            "parametre_invalide": "ses limites ne sont plus valables",
+            "autre": "elle ne peut pas être donnée pour le moment"
+          },
+          "pourEquipe": {
+            "compte_pas_actif": "son compte n'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera",
+            "genre_inconnu": "son genre n'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page",
+            "mission_indisponible": "la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin",
+            "invitant_indisponible": "la personne qui a envoyé l'invitation n'avait plus de droits de direction. Donnez-la depuis sa page si besoin",
+            "parametre_invalide": "ses limites n'étaient plus valables. Donnez-la de nouveau depuis sa page",
+            "autre": "elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin"
+          },
+          "invitationBloquee": "L'invitation ne peut pas être acceptée : {raison}. Rien n'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l'invitation."
+        }
       }
     },
     "antifuite": {
@@ -19259,6 +19526,7 @@
       "introuvable": "Cet élément n'existe plus ou n'est pas du bon type.",
       "etat_incompatible": "Ce geste ne vaut pas dans l'état actuel. Rouvrez la page pour voir l'état.",
       "parametre_invalide": "Une valeur n'est pas acceptée. Vérifiez ce que vous avez saisi.",
+      "nom_enfant_requis": "Le nom de famille de l'enfant est obligatoire : demandez-le à la famille, il n'est jamais celui du titulaire par défaut.",
       "fait_partiel": "La demande est acceptée. Placés : {places}. Refusés : {refuses}. Les autres attendent une classe.",
       "aucun_place": "Personne n'a pu être placé. Lisez la raison de chaque ligne.",
       "eleve_non_officiel": "Cet élève n'est pas dans l'effectif officiel, ou il est parti : acceptez d'abord son inscription.",
@@ -19305,7 +19573,28 @@
       "non_auteur": "Seul l'auteur d'une note peut la retirer.",
       "genre_classe_a_regler": "Le genre de cette classe n'est pas encore réglé : réglez-le dans la fiche de la classe, puis réessayez.",
       "genre_eleve_inconnu": "Le genre de l'élève n'est pas connu : corrigez-le avec « Corriger le compte », puis réessayez.",
-      "mixite_enfants_fermee": "Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe."
+      "mixite_enfants_fermee": "Cette classe mixte d'enfants n'est pas permise : activez les classes mixtes dans Configuration, ou choisissez une autre classe.",
+      "demande_deja_traitee": "Cette demande est déjà traitée : rechargez la liste pour voir son état.",
+      "non_branche": "Le placement direct par la famille n'est pas encore branché sur le serveur : l'interrupteur reste éteint.",
+      "compte_famille": "Cette adresse est celle d'un compte de famille (tuteur ou élève)\u00a0: il ne peut pas rejoindre l'équipe. Invitez une autre adresse e-mail.",
+      "candidat_pas_admis": "Cette personne est encore candidate\u00a0: son compte n'est pas ouvert. Invitez-la quand elle sera acceptée.",
+      "compte_pas_actif": "Le compte de cette personne n'est pas ouvert. Invitez-la quand il le sera.",
+      "capacite_non_detenue": "Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d'abord à la direction.",
+      "invitation_close": "Cette invitation n'est plus en attente. Rechargez la page pour voir ce qui s'est passé.",
+      "invitation_expiree": "Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.",
+      "nom_parametre_invalide": "Le prénom et le nom de famille sont obligatoires : remplissez les deux champs, puis réessayez.",
+      "nom_introuvable": "Cette personne n'existe plus ou n'est plus active : rouvrez la liste des noms à vérifier.",
+      "nom_etat_incompatible": "Seul le nom d'un élève ou d'un titulaire se corrige ici : ouvrez son dossier pour voir son état.",
+      "nom_rien_a_changer": "Le nom est déjà celui-là : choisissez « Confirmer le nom ».",
+      "nom_motif_requis": "Écrivez un motif de 3 à 500 signes, puis réessayez.",
+      "nom_cle_deja_utilisee": "Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.",
+      "nom_doublon_probable": "Une personne portant ce nom existe déjà. Vérifiez qu'il ne s'agit pas d'un doublon, puis réessayez avec un autre nom.",
+      "a_retablir": "Cette personne a déjà eu un profil d'élève, qui a été retiré : choisissez « Rétablir le profil d'élève ».",
+      "double_titulaire": "Le titulaire de la famille n'est jamais retiré comme profil en double : choisissez l'autre profil.",
+      "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
+      "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
+      "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.",
+      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19318,6 +19607,7 @@
       "enPause": "En pause",
       "partis": "Partis",
       "seancesReportees": "Séances reportées",
+      "demandesFamilles": "Demandes des familles",
       "equipeDirection": "Équipe de la direction",
       "contactsMasques": "Contacts masqués"
     },
@@ -19520,6 +19810,79 @@
       }
     },
     "eleves": {
+      "titre": "Élèves",
+      "vues": "Vues de la liste des élèves",
+      "vue": {
+        "tous": "Tous",
+        "sansClasse": "Sans classe",
+        "enClasse": "En classe",
+        "enPause": "En pause ou vacances",
+        "suspendus": "Suspendus",
+        "partis": "Partis"
+      },
+      "filtre": {
+        "classe": "Classe",
+        "classeToutes": "Toutes les classes",
+        "paiement": "Paiement",
+        "paiementTous": "Tous les paiements",
+        "paiementRetard": "En retard",
+        "famille": "Famille",
+        "familleToutes": "Toutes les familles"
+      },
+      "recherche": "Rechercher un élève",
+      "rechercheAide": "Nom, prénom ou matricule",
+      "parFamille": "Par famille",
+      "col": {
+        "eleve": "Élève",
+        "famille": "Famille",
+        "classe": "Classe",
+        "etat": "État",
+        "entree": "Entrée"
+      },
+      "sansClasse": "Sans classe",
+      "sansFamille": "Sans famille",
+      "enfant": "Enfant",
+      "adulte": "Adulte",
+      "phase": {
+        "accepteSansClasse": "Sans classe",
+        "enClasse": "En classe",
+        "enPause": "En pause",
+        "suspendu": "Suspendu",
+        "parti": "Parti"
+      },
+      "signal": {
+        "paiementRetard": "Paiement en retard",
+        "photoManquante": "Photo manquante",
+        "dossierIncomplet": "Dossier incomplet",
+        "signalementOuvert": "Signalement ouvert",
+        "demandeFamille": "Demande de la famille",
+        "departPrevu": "Départ prévu",
+        "accesEchu": "Accès échu",
+        "inconnu": "À vérifier"
+      },
+      "plusSignaux": "{n} de plus",
+      "depart": "Départ le {date}",
+      "ouvrir": "Ouvrir le dossier : {nom}",
+      "marque": "Famille {nom} · {n}",
+      "marqueLue": "Ouvrir la famille {nom}, {n} membres",
+      "familleNom": "Famille {nom}",
+      "ouvrirFamille": "Ouvrir la famille {nom}",
+      "groupeNombre(plural)": {
+        "one": "{n} élève",
+        "other": "{n} élèves"
+      },
+      "position(plural)": {
+        "one": "{n} élève affiché sur {total}",
+        "other": "{n} élèves affichés sur {total}"
+      },
+      "suite": "Voir la suite",
+      "suiteErreur": "La suite n’a pas pu être lue. Réessayez dans un instant.",
+      "vide": "Aucun élève dans cette vue.",
+      "videDetail": "Les élèves apparaissent ici dès qu’une demande est acceptée.",
+      "videRecherche": "Aucun élève ne correspond.",
+      "videRechercheDetail": "Essayez un autre nom, ou retirez un filtre.",
+      "erreur": "La liste des élèves n’a pas pu être lue. Réessayez.",
+      "effacerFiltres": "Effacer les filtres",
       "phases": {
         "accepteSansClasse": "Sans classe",
         "enClasse": "En classe",
@@ -19724,6 +20087,7 @@
     },
     "comptes": {
       "menu": "Corriger le compte",
+      "menuDe": "Corriger le compte : {nom}",
       "gestes": {
         "k1": {
           "titre": "Changer cet élève en tuteur",
@@ -19754,6 +20118,32 @@
           "titre": "Changer le type : enfant ou adulte",
           "phrase": "Le prix change à la prochaine facture ; la facture du mois n'est pas recalculée.",
           "cote": "La personne ou ses tuteurs sont prévenus dans l'application. Le prix change à la prochaine facture."
+        },
+        "k2Tuteur": {
+          "titre": "Ne suit pas de cours (tuteur seulement)",
+          "phrase": "La personne reste tuteur de sa famille, et titulaire si elle l'est ; seul son profil d'élève est retiré. Rien n'est supprimé : il peut être rétabli.",
+          "cote": "La personne garde son compte de tuteur et n'a plus de profil d'élève. Elle est prévenue dans l'application."
+        },
+        "retablir": {
+          "titre": "Rétablir le profil d'élève",
+          "phrase": "Rouvre le profil d'élève qui avait été retiré. Les classes quittées et les factures annulées ne reviennent pas : placez de nouveau la personne si besoin.",
+          "cote": "La personne retrouve son profil d'élève. Elle est prévenue dans l'application."
+        },
+        "k7": {
+          "titre": "Suit aussi des cours",
+          "phrase": "Pour un tuteur qui veut aussi apprendre : un profil d'élève adulte est créé. La personne reste tuteur ; elle apparaît dans Élèves, sans classe, jusqu'à son placement.",
+          "cote": "La personne garde son compte de tuteur et a désormais un profil d'élève. Elle est prévenue dans l'application."
+        },
+        "double": {
+          "titre": "Profil en double",
+          "menu": "Profil en double…",
+          "phrase": "Pour une même personne inscrite deux fois dans la famille : choisissez le profil à garder. L'autre est retiré, ses factures non payées sont annulées, et son historique est gardé.",
+          "cote": "Le titulaire de la famille est prévenu dans l'application. Le profil retiré peut être rétabli."
+        },
+        "retablirDouble": {
+          "titre": "Rétablir le profil retiré",
+          "phrase": "Rouvre le profil retiré comme profil en double. Ses factures annulées restent annulées et ses classes ne reviennent pas : la direction les reprend si besoin.",
+          "cote": "Le titulaire de la famille est prévenu dans l'application."
         }
       },
       "champs": {
@@ -19777,7 +20167,12 @@
         "aucuneFamille": "Aucune famille trouvée.",
         "familleErreur": "La recherche n'a pas pu aboutir. Rien n'est changé.",
         "choisir": "Choisir cette famille",
-        "choisie": "Famille choisie : {nom}"
+        "choisie": "Famille choisie : {nom}",
+        "langueCours": "Langue du cours",
+        "langueAide": "Les langues que l'inscription propose.",
+        "languesErreur": "La liste des langues n'a pas pu être lue. Réessayez.",
+        "garder": "Le profil à garder",
+        "garderAide": "Le profil de la même personne qui reste. L'autre est retiré."
       },
       "etapes": {
         "continuer": "Voir ce qui va changer",
@@ -19803,7 +20198,211 @@
         "nonConfirme": "La correction n'est pas confirmée. Rechargez le dossier pour voir l'état réel avant de recommencer.",
         "seancesQuittees": "Séances à venir quittées : {n}",
         "pausesAnnulees": "Pauses annulées : {n}",
-        "facturesFinancees": "Factures à venir déjà financées : {n}"
+        "facturesFinancees": "Factures à venir déjà financées : {n}",
+        "factureDetail": "Facture de {mois} annulée : {montant}",
+        "seancesConservees": "Séances gardées sur le profil retiré : {n}",
+        "facturesRestentAnnulees": "Factures annulées qui le restent : {n}",
+        "classesNonRetablies": "Classes à reprendre : {n}",
+        "langueManque": "Choisissez la langue du cours, puis continuez.",
+        "gardeManque": "Choisissez le profil à garder, puis continuez.",
+        "factureSansEquivalent": "Facture de {mois} : elle n'existe que sur ce profil",
+        "boursesFermees": "Bourse du profil retiré fermée (le profil gardé a la même)",
+        "rangARevoir": "La remise de fratrie du profil gardé reste à revoir pour {mois}.",
+        "seancesHorsClasse": "Places dans des séances à venir hors classe, non touchées : {n}",
+        "pausesNonRetablies": "Pauses annulées qui ne reviennent pas : {n}",
+        "historique": {
+          "titre": "Ce que porte ce profil",
+          "facturesFinancees": "Factures payées : {n}",
+          "paiements": "Paiements : {n}",
+          "portefeuille": "Lignes de portefeuille : {n}",
+          "bourses": "Bourses ou tarifs particuliers : {n}",
+          "evaluations": "Évaluations : {n}",
+          "souratesValidees": "Sourates validées : {n}",
+          "resumes": "Résumés de séance : {n}",
+          "observations": "Observations de l'enseignant : {n}",
+          "devoirs": "Travaux à préparer : {n}",
+          "notes": "Notes internes : {n}",
+          "progression": "Lignes de progression : {n}",
+          "messages": "Messages écrits : {n}",
+          "paiementsEnCours": "Paiements en cours : {n}"
+        }
+      }
+    },
+    "familles": {
+      "titre": "Familles",
+      "filtreAccesEchu": "Accès échus",
+      "vues": "Vues de la liste des familles",
+      "vue": {
+        "actives": "Actives",
+        "aSuivre": "À suivre",
+        "enDemande": "En demande",
+        "parties": "Parties",
+        "refusees": "Refusées",
+        "interrompues": "Inscriptions interrompues",
+        "toutes": "Toutes"
+      },
+      "recherche": "Rechercher une famille",
+      "rechercheAide": "Nom de famille ou titulaire",
+      "col": {
+        "famille": "Famille",
+        "titulaire": "Titulaire",
+        "eleves": "Élèves",
+        "etat": "État",
+        "responsable": "Responsable"
+      },
+      "etat": {
+        "demandeEnvoyee": "Demande envoyée",
+        "aCompleter": "À compléter",
+        "active": "Active",
+        "activeSignal": "Active avec un signal",
+        "partie": "Partie",
+        "refusee": "Refusée",
+        "inscriptionInterrompue": "Inscription interrompue"
+      },
+      "elevesNombre": "{n} élèves, {actifs} en classe",
+      "secondAdulte": "Second adulte",
+      "dette": "Dette",
+      "sansResponsable": "Aucun responsable",
+      "suite": "Voir la suite",
+      "position": "{n} familles affichées sur {total}",
+      "vide": "Aucune famille dans cette vue.",
+      "videDetail": "Les familles apparaissent ici dès qu’une inscription est commencée.",
+      "videRecherche": "Aucune famille ne correspond.",
+      "videRechercheDetail": "Essayez un autre nom.",
+      "erreur": "La liste des familles n’a pas pu être lue. Réessayez.",
+      "ecrire": {
+        "titre": "Écrire un e-mail à la famille",
+        "bouton": "Écrire un e‑mail",
+        "contexte": "L’e-mail part à l’adresse du titulaire du compte. Il est mis en file, puis envoyé.",
+        "sujet": "Sujet",
+        "message": "Message",
+        "envoyer": "Envoyer l’e-mail",
+        "envoye": "E-mail mis en file.",
+        "champsRequis": "Écrivez un sujet et un message.",
+        "sansDroit": "Vous n’avez pas le droit d’écrire aux familles.",
+        "nonConfirme": "L’envoi n’est pas confirmé. Réessayez : l’e-mail ne partira pas deux fois."
+      },
+      "page": {
+        "titre": "Famille {nom}",
+        "arbre": "Les liens de la famille",
+        "arbreAide": "La carte d’une personne qui apprend ouvre son dossier.",
+        "roleTitulaire": "Titulaire du compte",
+        "roleSecondAdulte": "Second adulte",
+        "roleEnfant": "Enfant",
+        "roleAutreAdulte": "Adulte qui apprend",
+        "apprend": "Apprend aussi",
+        "invitation": "Invitation : {statut}",
+        "contact": "Contact",
+        "courriel": "E-mail",
+        "whatsapp": "WhatsApp",
+        "copierCourriel": "Copier l’adresse",
+        "courrielCopie": "E-mail copié.",
+        "contactMasque": "Contact non visible avec vos droits.",
+        "langue": "Langue",
+        "fuseau": "Fuseau horaire",
+        "responsable": "Responsable du dossier",
+        "demandeCle": "Demande d’inscription",
+        "echanges": "Échanges avec l’enseignant",
+        "echangesNombre": "{n} messages, le dernier le {date}",
+        "echangesAucun": "Aucun échange. Seuls le nombre et la date sont montrés, jamais le texte.",
+        "journal": "Journal de la famille",
+        "journalVide": "Rien n’a encore été fait sur cette famille.",
+        "journalLigne": "{geste}, par {par}",
+        "journalAgent": "Praxis",
+        "introuvable": "Cette famille n’existe pas ou n’est plus visible.",
+        "erreur": "La famille n’a pas pu être lue. Réessayez.",
+        "retour": "Retour aux familles",
+        "profilRetire": "Profil d'élève retiré",
+        "doublesTitre": "Profils en double retirés",
+        "doubleLigne": "Profil en double retiré : {nom} (gardé : {garde})"
+      }
+    },
+    "personnes": {
+      "precedent": "Précédent",
+      "suivant": "Suivant",
+      "retourListe": "Retour à la liste",
+      "reessayer": "Réessayer",
+      "ouvrirPersonne": "Ouvrir {nom}",
+      "ageAnnee": "né en {annee}"
+    }
+  },
+  "nomsDoubles": {
+    "nomRepeteSoi": "Votre nom est écrit « {nom} », avec le même mot deux fois. Est-ce voulu ?",
+    "nomRepeteEnfant": "Le nom de famille est écrit « {nom} », avec le même mot deux fois. Est-ce voulu ?",
+    "nomDansPrenomSoi": "Le nom {nom} est déjà dans votre prénom. Garder seulement « {prenom} » comme prénom ?",
+    "nomDansPrenomEnfant": "Le nom {nom} est déjà dans le prénom. Garder seulement « {prenom} » comme prénom ?",
+    "prenomRepeteSoi": "Votre prénom est écrit « {prenom} », avec le même mot deux fois. Est-ce voulu ?",
+    "prenomRepeteEnfant": "Le prénom est écrit « {prenom} », avec le même mot deux fois. Est-ce voulu ?",
+    "ouiNomSoi": "Oui, c'est mon nom",
+    "ouiNomEnfant": "Oui, c'est son nom",
+    "ouiPrenomSoi": "Oui, c'est mon prénom",
+    "ouiPrenomEnfant": "Oui, c'est son prénom",
+    "rienNeChange": "Rien ne change.",
+    "corrigerNom": "Corriger en « {propose} »",
+    "corrigerNomDetail": "Le nom devient « {propose} ».",
+    "corrigerPrenom": "Corriger en « {propose} »",
+    "corrigerPrenomDetail": "Le prénom devient « {propose} ».",
+    "ouiPrenomSeul": "Oui, prénom seul",
+    "ouiPrenomSeulDetail": "Le prénom devient « {propose} » et le nom reste « {nom} ».",
+    "nonPrenomCompletSoi": "Non, c'est mon prénom complet",
+    "nonPrenomCompletEnfant": "Non, c'est son prénom complet",
+    "reponseManquante": "Choisissez une réponse pour continuer.",
+    "questionNom": "Quel nom de famille pour {prenom} ?",
+    "memeNom": "Le même nom que vous : {nom}",
+    "memeNomDetail": "Pour votre enfant, ou un proche qui porte votre nom.",
+    "autreNom": "Un autre nom",
+    "autreNomDetail": "Pour un proche qui ne porte pas votre nom de famille.",
+    "champNom": "Nom de famille pour {prenom}",
+    "questionLien": "Votre lien avec {prenom}",
+    "lienAide": "Pour un autre proche dont vous avez la charge, choisissez « Autre » et précisez le lien. Il apparaît dans le dossier de la famille.",
+    "lienParent": "Parent",
+    "lienGrandParent": "Grand-parent",
+    "lienOncleTante": "Oncle ou tante",
+    "lienFrereSoeur": "Frère ou sœur",
+    "nomAChoisir": "Choisissez le nom de famille pour {prenom}.",
+    "lienAChoisir": "Choisissez votre lien avec {prenom}.",
+    "verif": {
+      "pastille": "Nom à vérifier",
+      "filtre": "Noms à vérifier",
+      "motif": {
+        "motRepeteDansNom": "Le même mot est écrit deux fois dans le nom de famille.",
+        "nomDansPrenom": "Le nom de famille est déjà écrit dans le prénom.",
+        "motRepeteDansPrenom": "Le même mot est écrit deux fois dans le prénom.",
+        "nomSuppose": "Le nom de famille de l'enfant a été repris du titulaire sans que la famille l'ait confirmé.",
+        "autre": "Ce nom demande un regard de la direction."
+      },
+      "role": {
+        "student": "Élève",
+        "guardian": "Titulaire"
+      },
+      "vue": {
+        "titre": "Noms à vérifier",
+        "intro": "Ces noms ont un mot en double ou n'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n'est corrigé tout seul.",
+        "vide": "Aucun nom à vérifier.",
+        "videDetail": "Tous les noms ont été contrôlés. Les prochains apparaîtront ici.",
+        "erreur": "La liste des noms à vérifier n'a pas pu être lue. Réessayez.",
+        "colPersonne": "Personne",
+        "colRole": "Rôle",
+        "colMotif": "Pourquoi",
+        "identiteMasquee": "Identité masquée"
+      },
+      "dossier": {
+        "titre": "Nom à vérifier",
+        "corriger": "Corriger le nom",
+        "confirmer": "Confirmer le nom",
+        "titreFeuille": "Corriger le nom",
+        "phrase": "Vérifiez l'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n'est corrigé sans votre motif.",
+        "prenom": "Prénom",
+        "nom": "Nom de famille",
+        "confirme": "Nom confirmé : {nom}.",
+        "corrige": "Nom corrigé : {nom}."
+      },
+      "lien": {
+        "titre": "Lien avec le titulaire : {lien}",
+        "parent": "parent",
+        "grandParent": "grand-parent",
+        "oncleTante": "oncle ou tante",
+        "frereSoeur": "frère ou sœur"
       }
     }
   },

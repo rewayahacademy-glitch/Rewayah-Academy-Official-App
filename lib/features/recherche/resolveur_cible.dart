@@ -1,6 +1,7 @@
 import '../../core/apprendre/documents_apprendre.dart' show cheminFicheDocument;
 import '../../core/recherche/modeles_recherche.dart';
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../tc_catalogue/routes_tc_b.dart';
 import '../tc_mes_groupes/chemins_tc_a.dart';
 
@@ -47,14 +48,11 @@ String? cheminPourCible(CibleRecherche cible, EspaceRecherche espace) {
     case KindCible.eleve:
       return switch (espace) {
         EspaceRecherche.famille => Routes.ficheElevePour(cible.reference),
-        // Pas de fiche par eleve cote direction : la liste des comptes, vue
-        // Eleves, filtree sur le matricule (la reference de ce resultat).
+        // La liste des eleves, cherchee sur le matricule (la reference de ce
+        // resultat).
         EspaceRecherche.administration => Uri(
-          path: Routes.adminPersonnesComptes,
-          queryParameters: <String, String>{
-            'vue': 'eleves',
-            'q': cible.reference,
-          },
+          path: RoutesGestionEleves.eleves,
+          queryParameters: <String, String>{'q': cible.reference},
         ).toString(),
         _ => null,
       };

@@ -18,6 +18,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
@@ -29,12 +30,14 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/enseignants/modeles_enseignants.dart';
 import '../../core/enseignants/port_enseignants.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/i18n/isolat_bidi.dart' show enchainer;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -594,12 +597,34 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
     bool horsLigne,
     void Function(LigneCandidature)? ouvrir,
   ) {
+    final CapacitesDirection? direction = ref
+        .watch(capacitesDirectionProvider)
+        .value;
+    final bool peutInviterALEquipe =
+        direction != null &&
+        direction.a(CapaciteDirection.equipeVoir) &&
+        direction.a(CapaciteDirection.equipeInviter);
     final List<EntreeAction> actions = <EntreeAction>[
       if (ouvrir != null)
         EntreeAction(
           libelle: t.admin.candidatures.liste.ouvrirDossier,
           icone: AppIcons.dossiers,
           onChoix: () => ouvrir(l.dossier),
+        ),
+      // EQUIPE-INVITER (29/11/2026) : une enseignante deja en poste peut etre
+      // ajoutee a l'equipe de la direction ; la feuille de la page Equipe
+      // s'ouvre avec son nom deja cherche (aucune page de plus).
+      if (!horsLigne && peutInviterALEquipe && _estDuPersonnel(l.phase))
+        EntreeAction(
+          libelle: t.ge.equipe.invitation.ajouterALEquipe,
+          icone: AppIcons.profil,
+          onChoix: () => unawaited(
+            GoRouter.of(context).push<void>(
+              RoutesGestionEleves.equipeInviter(
+                recherche: nomAffiche(l.dossier),
+              ),
+            ),
+          ),
         ),
       // Hors ligne : seul le dossier s'ouvre, aucun geste n'est propose.
       if (!horsLigne)
@@ -619,6 +644,15 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
       actions: actions,
     );
   }
+
+  /// Vrai pour une personne dont le compte est ouvert : candidate, suspendue ou
+  /// partie ne s'invitent pas dans l'equipe.
+  static bool _estDuPersonnel(PhaseEnseignant p) =>
+      p == PhaseEnseignant.accueil ||
+      p == PhaseEnseignant.disponible ||
+      p == PhaseEnseignant.enPoste ||
+      p == PhaseEnseignant.absent ||
+      p == PhaseEnseignant.pause;
 
   List<ColonneDonnees<LigneEnseignant>> _colonnes() {
     final c = t.admin.listeEnseignants.colonnes;
@@ -799,9 +833,9 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
               (LigneEnseignant x) => x.gestesGroupables.isNotEmpty,
             ) ??
             false);
-    final int indexActif = ongletsPersonnes().indexWhere(
-      (({String libelle, String chemin}) o) =>
-          o.chemin == Routes.adminPersonnesEnseignants,
+    final int indexActif = indexDuDomaine(
+      AdminDomaine.equipe,
+      Routes.adminPersonnesEnseignants,
     );
     final bool commandes = reference != null || !_filtre.estVide;
 
@@ -821,8 +855,8 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
                   header: true,
                   label: l.titre,
                   child: SousNavigationDomaine(
-                    onglets: ongletsPersonnes(),
-                    indexActif: indexActif < 0 ? 0 : indexActif,
+                    onglets: ongletsDuDomaine(AdminDomaine.equipe),
+                    indexActif: indexActif,
                   ),
                 ),
               ),

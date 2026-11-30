@@ -17,7 +17,10 @@ import '../../../core/i18n/isolat_bidi.dart';
 import '../../../core/i18n/pays_du_fuseau.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
+import '../../../core/identite/lien_titulaire.dart';
+import '../../../core/identite/nom_a_verifier.dart';
 import '../../../core/identite/nom_propre.dart';
+import '../../../core/identite/question_nom.dart';
 import '../../../core/preferences/preferences_locales.dart';
 import '../../../core/recrutement/port_invitations_comptable.dart';
 import '../../../core/recrutement/port_invitations_enseignant.dart';
@@ -45,6 +48,7 @@ import '../invitation_en_cours.dart';
 import '../questionnaire/coquille_onboarding.dart';
 import '../questionnaire/questionnaire_inscription.dart';
 import 'champ_whatsapp.dart';
+import 'nom_lien_enfant.dart';
 
 /// `/inscription/recapitulatif` : les reponses, un « Modifier » par ligne, et
 /// la creation du compte.
@@ -551,6 +555,175 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     return nomPropreValide(saisie) ? null : enLettres;
   }
 
+  /// V1-NOMS-DOUBLES (directeur, 29/11/2026) : la question en attente avant
+  /// l'envoi (un nom ecrit deux fois, le nom de famille deja dans un prenom),
+  /// de qui elle parle, la reponse en cours et les motifs auxquels la
+  /// personne a repondu « c'est voulu ». Jamais de correction sans reponse.
+  ConstatNom? _constatNom;
+  SujetNom _sujetNom = SujetNom.soi;
+  int? _porteurNom;
+  ReponseNom? _reponseNom;
+  bool _reponseDemandee = false;
+  final Map<int, Set<MotifNom>> _acceptesNoms = <int, Set<MotifNom>>{};
+
+  /// Le prenom du titulaire quand il l'ecrit ici (pas de fiche d'apprenant).
+  static const int _prenomEcrit = -1;
+
+  // V1-NOMS-DOUBLES (directeur, 29/11/2026) : le nom de famille et le lien de
+  // chaque enfant sont DEMANDES a la famille, par rang d'apprenant, jamais
+  // supposes. Aucune carte n'est choisie d'avance.
+  final Map<int, ChoixNomEnfant> _choixNomEnfant = <int, ChoixNomEnfant>{};
+  final Map<int, TextEditingController> _autreNomEnfant =
+      <int, TextEditingController>{};
+  final Map<int, LienTitulaire> _lienEnfant = <int, LienTitulaire>{};
+  final Map<int, String> _precisionEnfant = <int, String>{};
+
+  TextEditingController _champAutreNom(int rang) =>
+      _autreNomEnfant.putIfAbsent(rang, TextEditingController.new);
+
+  /// Le nom de famille retenu pour l'enfant de [rang] : celui du titulaire ou
+  /// celui que la famille a ecrit ; vide tant qu'elle n'a pas choisi.
+  String _nomEnfant(int rang) => switch (_choixNomEnfant[rang]) {
+    ChoixNomEnfant.meme => _nomTitulaire.text.trim(),
+    ChoixNomEnfant.autre => _champAutreNom(rang).text.trim(),
+    null => '',
+  };
+
+  /// Les rangs des enfants (les apprenants qui ne sont pas le titulaire).
+  List<int> _rangsEnfants(QuestionnaireInscription q) => <int>[
+    for (int i = 0; i < q.apprenants.length; i++)
+      if (!q.apprenants[i].titulaire) i,
+  ];
+
+  /// Vrai quand chaque enfant a son nom et son lien.
+  bool _enfantsRepondus(QuestionnaireInscription q) {
+    for (final int i in _rangsEnfants(q)) {
+      final ChoixNomEnfant? choix = _choixNomEnfant[i];
+      final LienTitulaire? lien = _lienEnfant[i];
+      if (choix == null ||
+          (choix == ChoixNomEnfant.autre && !nomPropreValide(_nomEnfant(i))) ||
+          lien == null ||
+          (lien == LienTitulaire.autre &&
+              (_precisionEnfant[i] ?? '').trim().isEmpty)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Les prenoms a confronter a un nom : le titulaire d'abord (il porte aussi
+  /// la verification de son nom), puis chaque enfant avec SON nom.
+  List<_PorteurNom> _porteursNoms(ApprenantQuestionnaire? titulaire) {
+    final QuestionnaireInscription q = ref.read(
+      questionnaireInscriptionProvider,
+    );
+    final QuestionnaireControleur notifier = ref.read(
+      questionnaireInscriptionProvider.notifier,
+    );
+    return <_PorteurNom>[
+      if (titulaire == null)
+        _PorteurNom(
+          id: _prenomEcrit,
+          prenom: _prenomTitulaire.text,
+          nom: _nomTitulaire.text,
+          nomDuTitulaire: true,
+          sujet: SujetNom.soi,
+          valide: nomPropreValide,
+          ecrire: (String v) => _prenomTitulaire.text = v,
+          ecrireNom: (String v) => _nomTitulaire.text = v,
+        ),
+      for (int i = 0; i < q.apprenants.length; i++)
+        _PorteurNom(
+          id: i,
+          prenom: q.apprenants[i].prenom,
+          // Un enfant porte le nom que la famille lui a donne, jamais celui
+          // du titulaire par defaut.
+          nom: q.apprenants[i].titulaire ? _nomTitulaire.text : _nomEnfant(i),
+          nomDuTitulaire:
+              q.apprenants[i].titulaire ||
+              _choixNomEnfant[i] == ChoixNomEnfant.meme,
+          sujet: q.apprenants[i].titulaire ? SujetNom.soi : SujetNom.enfant,
+          valide: prenomValide,
+          ecrire: (String v) => notifier.modifier(
+            i,
+            (ApprenantQuestionnaire a) => a.copier(prenom: v),
+          ),
+          ecrireNom: (String v) {
+            if (q.apprenants[i].titulaire ||
+                _choixNomEnfant[i] == ChoixNomEnfant.meme) {
+              _nomTitulaire.text = v;
+            } else {
+              _champAutreNom(i).text = v;
+            }
+          },
+        ),
+    ];
+  }
+
+  /// Vrai quand plus aucune question n'attend ; sinon la question est posee a
+  /// l'ecran et l'envoi attend la reponse. La reponse en cours est appliquee
+  /// ici, a l'appui sur le bouton.
+  bool _nomsVerifies(ApprenantQuestionnaire? titulaire) {
+    final bool attendait = _constatNom != null;
+    final ReponseNom? reponse = attendait ? _reponseNom : null;
+    bool premier = true;
+    for (final _PorteurNom p in _porteursNoms(titulaire)) {
+      final bool enCours = attendait && _porteurNom == p.id;
+      final Set<MotifNom> acceptes = <MotifNom>{
+        ...?_acceptesNoms[p.id],
+        // Le nom du titulaire est verifie une fois, avec le premier prenom ;
+        // le nom propre d'un enfant, lui, est verifie pour cet enfant.
+        if (!premier && p.nomDuTitulaire) MotifNom.motRepeteDansNom,
+      };
+      premier = false;
+      final VerificationNom v = verifierNom(
+        p.prenom,
+        p.nom,
+        acceptes: acceptes,
+        reponse: enCours ? reponse : null,
+      );
+      // Une reponse « Autre » qui ne s'ecrit pas comme un nom n'est pas
+      // appliquee : la question reste.
+      final bool lisible =
+          (v.prenom == p.prenom.trim() || p.valide(v.prenom)) &&
+          (v.nom == p.nom.trim() || nomPropreValide(v.nom));
+      if (!lisible) {
+        setState(() {
+          _constatNom = premierConstat(p.prenom, p.nom, dejaAcceptes: acceptes);
+          _sujetNom = p.sujet;
+          _porteurNom = p.id;
+          _reponseNom = null;
+          _reponseDemandee = true;
+        });
+        return false;
+      }
+      _acceptesNoms[p.id] = v.acceptes;
+      if (v.nom != p.nom.trim()) {
+        p.ecrireNom(v.nom);
+      }
+      if (v.prenom != p.prenom.trim()) {
+        p.ecrire(v.prenom);
+      }
+      if (!v.termine) {
+        setState(() {
+          _constatNom = v.constat;
+          _sujetNom = p.sujet;
+          _porteurNom = p.id;
+          _reponseDemandee = enCours && reponse == null;
+          _reponseNom = null;
+        });
+        return false;
+      }
+    }
+    if (_constatNom != null) {
+      setState(() {
+        _constatNom = null;
+        _reponseNom = null;
+      });
+    }
+    return true;
+  }
+
   void _envoyerTitulaire(ApprenantQuestionnaire? apprenant) {
     final String prenom = apprenant?.prenom ?? _prenomTitulaire.text;
     final Genre? genre = apprenant?.genre ?? _genreTitulaire;
@@ -561,11 +734,47 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
       setState(() => _tenteTitulaire = true);
       return;
     }
+    final QuestionnaireInscription q = ref.read(
+      questionnaireInscriptionProvider,
+    );
+    if (!_enfantsRepondus(q)) {
+      setState(() => _tenteTitulaire = true);
+      return;
+    }
+    if (!_nomsVerifies(apprenant)) {
+      return;
+    }
+    // Le nom et le lien de chaque enfant partent avec la demande.
+    for (final int i in _rangsEnfants(q)) {
+      ref
+          .read(questionnaireInscriptionProvider.notifier)
+          .modifier(
+            i,
+            (ApprenantQuestionnaire a) => a.copier(
+              nom: _nomEnfant(i),
+              lien: _lienEnfant[i],
+              lienPrecision: _lienEnfant[i] == LienTitulaire.autre
+                  ? (_precisionEnfant[i] ?? '').trim()
+                  : '',
+            ),
+          );
+    }
+    final String prenomFinal = apprenant == null
+        ? _prenomTitulaire.text
+        : ref.read(questionnaireInscriptionProvider).titulaire?.prenom ??
+              prenom;
     ref
         .read(brouillonInscriptionProvider.notifier)
-        .saisirIdentite(prenom: prenom, nom: _nomTitulaire.text);
+        .saisirIdentite(prenom: prenomFinal, nom: _nomTitulaire.text);
     ref.read(brouillonInscriptionProvider.notifier).choisirGenre(genre);
     unawaited(_creer());
+  }
+
+  /// Le texte change : la question en attente n'est plus celle du texte.
+  void _oublierQuestionNom() {
+    _constatNom = null;
+    _reponseNom = null;
+    _reponseDemandee = false;
   }
 
   /// Le seul bouton plein de l'ecran du titulaire (les trois etats, la
@@ -711,7 +920,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
                       _prenomTitulaire.text,
                       t.inscription.nomEnLettresPrenom,
                     ),
-                    onChanged: (String _) => setState(() {}),
+                    onChanged: (String _) => setState(_oublierQuestionNom),
                   ),
                   Ecart.vLg,
                 ],
@@ -727,9 +936,59 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
                     _nomTitulaire.text,
                     t.inscription.nomEnLettresNom,
                   ),
-                  onChanged: (String _) => setState(() {}),
+                  onChanged: (String _) => setState(_oublierQuestionNom),
                   onSubmitted: (String _) => _envoyerTitulaire(l0),
                 ),
+                // V1-NOMS-DOUBLES : la question, avant l'envoi.
+                if (_constatNom != null) ...<Widget>[
+                  Ecart.vLg,
+                  QuestionNom(
+                    key: ValueKey<String>(
+                      '${_porteurNom}_${_constatNom!.motif.code}',
+                    ),
+                    constat: _constatNom!,
+                    sujet: _sujetNom,
+                    reponseManquante: _reponseDemandee,
+                    onReponse: (ReponseNom? r) => _reponseNom = r,
+                  ),
+                ],
+                // V1-NOMS-DOUBLES : pour chaque enfant, son nom de famille et le
+                // lien, demandes et jamais supposes.
+                for (final int i in _rangsEnfants(questionnaire)) ...<Widget>[
+                  Ecart.vXl,
+                  NomLienEnfant(
+                    key: ValueKey<int>(i),
+                    rang: i,
+                    prenom: questionnaire.apprenants[i].prenom,
+                    nomTitulaire: _nomTitulaire.text,
+                    choixNom: _choixNomEnfant[i],
+                    onChoixNom: (ChoixNomEnfant c) => setState(() {
+                      _choixNomEnfant[i] = c;
+                      _oublierQuestionNom();
+                    }),
+                    controleurNom: _champAutreNom(i),
+                    onNomChange: (String _) => setState(_oublierQuestionNom),
+                    lien: _lienEnfant[i],
+                    precision: _precisionEnfant[i] ?? '',
+                    onLien: (LienTitulaire? l, String precision) =>
+                        setState(() {
+                          if (l == null) {
+                            _lienEnfant.remove(i);
+                          } else {
+                            _lienEnfant[i] = l;
+                          }
+                          _precisionEnfant[i] = precision;
+                        }),
+                    nomManquant: _tenteTitulaire,
+                    lienManquant: _tenteTitulaire,
+                    erreurNom: _choixNomEnfant[i] == ChoixNomEnfant.autre
+                        ? _erreurNom(
+                            _champAutreNom(i).text,
+                            t.inscription.nomEnLettresNom,
+                          )
+                        : null,
+                  ),
+                ],
                 // WHATSAPP-FAMILLE (directeur, 23/11/2026) : la direction doit
                 // pouvoir joindre la famille juste apres l'inscription.
                 Ecart.vLg,
@@ -804,6 +1063,9 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
     _filet?.cancel();
     _prenomTitulaire.dispose();
     _nomTitulaire.dispose();
+    for (final TextEditingController c in _autreNomEnfant.values) {
+      c.dispose();
+    }
     _focusCase.dispose();
     super.dispose();
   }
@@ -1230,4 +1492,31 @@ class _NoteHorsLigne extends StatelessWidget {
           .applyTo(Theme.of(context).textTheme.bodyMedium ?? const TextStyle()),
     ),
   );
+}
+
+/// Un prenom a confronter a son nom, et comment le reecrire (V1-NOMS-DOUBLES).
+class _PorteurNom {
+  const _PorteurNom({
+    required this.id,
+    required this.prenom,
+    required this.nom,
+    required this.nomDuTitulaire,
+    required this.sujet,
+    required this.valide,
+    required this.ecrire,
+    required this.ecrireNom,
+  });
+
+  /// Le rang de l'apprenant, ou -1 pour le prenom ecrit sur l'ecran.
+  final int id;
+  final String prenom;
+  final String nom;
+
+  /// Vrai quand [nom] est celui du titulaire, deja verifie avec le premier
+  /// prenom.
+  final bool nomDuTitulaire;
+  final SujetNom sujet;
+  final bool Function(String) valide;
+  final void Function(String) ecrire;
+  final void Function(String) ecrireNom;
 }

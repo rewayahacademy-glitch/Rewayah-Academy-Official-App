@@ -4,6 +4,12 @@
 // reglage de qui recoit quelle alerte (C8). Cliquer une personne ouvre sa page,
 // ou se decident ses capacites une par une, par rubrique.
 //
+// EQUIPE-UNE-ENTREE (30/11/2026) : « Inviter une personne » est la seule porte
+// pour donner des droits a quelqu'un (capacites et, pour le super
+// administrateur, une mission sur les candidatures) ; les porteurs de mission
+// sont dans la liste des collaborateurs ; la section du bas ne garde que les
+// missions elles-memes, repliee.
+//
 // L'ecran lit une capacite, jamais un role : `equipe.voir` ouvre la page,
 // `equipe.inviter` montre « Inviter un collaborateur », `equipe.notifications`
 // rend les alertes reglables. Une commande que la personne ne peut pas
@@ -17,6 +23,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
@@ -50,8 +58,20 @@ import 'section_missions.dart';
 
 /// La page « Equipe de la direction ».
 class EquipeDirectionPage extends ConsumerStatefulWidget {
-  /// Cree la page.
-  const EquipeDirectionPage({super.key});
+  /// Cree la page. [inviterAuDepart] : la feuille « Inviter une personne »
+  /// s'ouvre des que les droits sont lus (tableau de bord, liste des
+  /// enseignants) ; [rechercheInitiale] : le nom deja cherche.
+  const EquipeDirectionPage({
+    super.key,
+    this.inviterAuDepart = false,
+    this.rechercheInitiale,
+  });
+
+  /// Ouvre la feuille d'invitation en arrivant.
+  final bool inviterAuDepart;
+
+  /// Le nom deja cherche dans la feuille, ou `null`.
+  final String? rechercheInitiale;
 
   /// La cle de la page.
   static const Key clePage = ValueKey<String>('equipe-direction-page');
@@ -80,6 +100,9 @@ class EquipeDirectionPage extends ConsumerStatefulWidget {
 class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
   String? _message;
 
+  /// Vrai quand la feuille ouverte a l'arrivee l'a ete (une seule fois).
+  bool _departFait = false;
+
   /// Les dossiers des pages suivantes de « Mes dossiers » et le curseur de la
   /// prochaine (vide : plus de suite).
   List<MarqueFamille> _suiteDossiers = <MarqueFamille>[];
@@ -107,21 +130,31 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
     setState(() => _message = m);
   }
 
-  void _inviter() => _ouvrir(
+  void _inviter({String? recherche}) => _ouvrir(
     t.ge.equipe.invitation.titre,
     (VoidCallback fermer, ValueChanged<String> fini) =>
-        FeuilleInviterCollaborateur(onFini: fini, onAnnuler: fermer),
+        FeuilleInviterCollaborateur(
+          onFini: fini,
+          onAnnuler: fermer,
+          rechercheInitiale: recherche,
+        ),
   );
 
   void _revoquer(InvitationCollaborateur i) => _ouvrir(
     t.admin.equipe.feuille.revoquer.titre,
-    (VoidCallback fermer, ValueChanged<String> fini) => FeuilleAMotif(
-      geste: GesteAMotif.revoquer,
-      cible: i.id,
-      nom: i.courriel,
-      onFini: fini,
-      onAnnuler: fermer,
-    ),
+    (VoidCallback fermer, ValueChanged<String> fini) => i.compteExistant
+        ? FeuilleRevoquerInvitationCompte(
+            invitation: i,
+            onFini: fini,
+            onAnnuler: fermer,
+          )
+        : FeuilleAMotif(
+            geste: GesteAMotif.revoquer,
+            cible: i.id,
+            nom: i.courriel,
+            onFini: fini,
+            onAnnuler: fermer,
+          ),
   );
 
   void _regler(RoutageNotification r) => _ouvrir(
@@ -139,6 +172,10 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
       key: EquipeDirectionPage.clePage,
       titre: t.ge.equipe.titre,
       sousTitre: t.ge.equipe.sousTitre,
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.equipe,
+        chemin: RoutesGestionEleves.equipe,
+      ),
       listeBureau: true,
       child: Align(
         alignment: AlignmentDirectional.topStart,
@@ -164,6 +201,17 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
 
   Widget _contenu(CapacitesDirection c) {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    // Arrive depuis le tableau de bord ou la liste des enseignants : la feuille
+    // s'ouvre une fois, si la personne peut inviter et si le reseau est la.
+    if (widget.inviterAuDepart &&
+        !_departFait &&
+        c.a(CapaciteDirection.equipeInviter) &&
+        !horsLigne) {
+      _departFait = true;
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) _inviter(recherche: widget.rechercheInitiale);
+      });
+    }
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
         final bool large =
@@ -359,7 +407,18 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
               libelleRoleCollaborateur(p.role),
               r.capacites(n: p.capacites),
               r.dossiers(n: p.dossiers),
-              if (p.missions > 0) r.missions(n: p.missions),
+              // EQUIPE-UNE-ENTREE : les porteurs de mission sont dans cette
+              // liste, avec le nom de leurs missions.
+              if (p.missionsNoms.isNotEmpty)
+                t.ge.equipe.uneEntree.mission.ligne(
+                  noms: p.missionsNoms.join(', '),
+                )
+              else if (p.missions > 0)
+                r.missions(n: p.missions),
+              // Relecture du 30/11 (R4) : la mission proposee et non donnee a
+              // l'acceptation, et pourquoi.
+              if (p.missionNonDonnee case final MissionNonDonnee m)
+                phraseMissionNonDonnee(m),
               if (p.compte.isNotEmpty && p.compte != 'active') r.compteInactif,
               if (p.depuisLe != null) r.depuis(date: dateCourte(p.depuisLe!)),
             ].join(' · '),
@@ -382,12 +441,28 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
         for (final InvitationCollaborateur i in l)
           SettingRow(
             key: ValueKey<String>('equipe-invitation-${i.id}'),
-            title: i.nom.isEmpty ? i.courriel : '${i.nom} · ${i.courriel}',
+            title: i.compteExistant
+                ? i.nom
+                : (i.nom.isEmpty ? i.courriel : '${i.nom} · ${i.courriel}'),
             description: <String>[
-              if (i.expireLe != null) r.expire(date: dateCourte(i.expireLe!)),
-              r.capacitesPrevues(n: i.capacitesPrevues.length),
+              if (i.compteExistant) libelleRoleCollaborateur(i.role),
+              if (i.compteExistant)
+                i.refusee
+                    ? r.aRefuse(
+                        date: i.resolueLe == null
+                            ? ''
+                            : dateCourte(i.resolueLe!),
+                      )
+                    : r.attendSaReponse,
+              if (i.expireLe != null && !i.refusee)
+                r.expire(date: dateCourte(i.expireLe!)),
+              if (i.capacitesPrevues.isNotEmpty || i.mission == null)
+                r.capacitesPrevues(n: i.capacitesPrevues.length),
+              if (i.mission case final MissionProposee m)
+                t.ge.equipe.uneEntree.mission.proposee(nom: m.nom),
             ].join(' · '),
-            controle: horsLigne || !c.a(CapaciteDirection.equipeInviter)
+            controle:
+                horsLigne || i.refusee || !c.a(CapaciteDirection.equipeInviter)
                 ? null
                 : MenuActions(
                     points: true,

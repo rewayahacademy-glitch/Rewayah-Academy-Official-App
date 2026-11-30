@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
@@ -69,6 +70,13 @@ class FauxEleves implements PortEleves {
               '${e.prenom} ${e.nom} ${e.matricule}'.toLowerCase().contains(q),
         )
         .toList();
+    if (tri == TriEleves.famille) {
+      l.sort(
+        (a, b) => '${a.famille?.nom}${a.famille?.id}${a.nom}'.compareTo(
+          '${b.famille?.nom}${b.famille?.id}${b.nom}',
+        ),
+      );
+    }
     return PageCurseur<LigneEleve>(
       lignes: l,
       total: l.length,
@@ -129,14 +137,19 @@ class FauxFamilles implements PortFamilles {
   /// Erreur de lecture.
   final Object? erreurLecture;
 
+  /// Le signal demande a chaque lecture (nul : aucun).
+  final List<SignalEleve?> signauxDemandes = <SignalEleve?>[];
+
   @override
   Future<PageCurseur<LigneFamille>> lister(
     VueFamilles vue, {
     String? recherche,
     bool mesDossiers = false,
+    SignalEleve? signal,
     String? curseur,
     int taille = 50,
   }) async {
+    signauxDemandes.add(signal);
     await retenue?.future;
     if (erreurLecture != null) {
       Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
@@ -144,6 +157,7 @@ class FauxFamilles implements PortFamilles {
     final String q = (recherche ?? '').toLowerCase();
     final List<LigneFamille> l = familles
         .where((f) => q.length < 2 || f.nom.toLowerCase().contains(q))
+        .where((f) => signal == null || f.signaux.contains(signal))
         .toList();
     return PageCurseur<LigneFamille>(
       lignes: l,
@@ -160,6 +174,43 @@ class FauxFamilles implements PortFamilles {
       Error.throwWithStackTrace(erreurLecture!, StackTrace.current);
     }
     return arbres[foyerId];
+  }
+}
+
+/// Faux de l'e-mail a une famille.
+class FauxContactFamille implements PortContactFamille {
+  /// Cree le faux.
+  FauxContactFamille({this.codeRefus, this.erreur, this.retenue});
+
+  /// Si non nul, l'envoi est refuse avec ce code.
+  final String? codeRefus;
+
+  /// Si non nulle, l'envoi echoue avec elle (reponse non confirmee).
+  final Object? erreur;
+
+  /// Fige l'envoi.
+  final Completer<void>? retenue;
+
+  /// Les envois recus : foyer, sujet, message, cle.
+  final List<({String foyer, String sujet, String message, String cle})>
+  envois = <({String foyer, String sujet, String message, String cle})>[];
+
+  @override
+  Future<ReponseGeste> ecrire(
+    String foyer, {
+    required String sujet,
+    required String message,
+    required String cle,
+  }) async {
+    envois.add((foyer: foyer, sujet: sujet, message: message, cle: cle));
+    await retenue?.future;
+    if (erreur != null) {
+      Error.throwWithStackTrace(erreur!, StackTrace.current);
+    }
+    if (codeRefus != null) {
+      throw GesteRefuse(codeRefus!);
+    }
+    return const ReponseGeste(ok: true, code: 'fait');
   }
 }
 
@@ -309,6 +360,45 @@ class FauxCorrectionsComptes implements PortCorrectionsComptes {
     'type': type.valeurSql,
     'anneeNaissance': anneeNaissance,
     'preuve': preuve,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> ajouterProfilEleveAdulte(
+    String profil, {
+    required String langueCours,
+    String? niveau,
+    required String motif,
+    required String cle,
+  }) => _g('ajouter_profil_eleve_adulte', <String, Object?>{
+    'profil': profil,
+    'langueCours': langueCours,
+    'niveau': niveau,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retirerProfilDouble(
+    String double,
+    String garde, {
+    required String motif,
+    required String cle,
+  }) => _g('retirer_profil_double', <String, Object?>{
+    'double': double,
+    'garde': garde,
+    'motif': motif,
+    'cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retablirProfilDouble(
+    String double, {
+    required String motif,
+    required String cle,
+  }) => _g('retablir_profil_double', <String, Object?>{
+    'double': double,
     'motif': motif,
     'cle': cle,
   });

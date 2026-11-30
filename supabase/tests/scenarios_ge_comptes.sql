@@ -671,7 +671,7 @@ DECLARE
   v_annee integer := date_part('year', now())::integer;
 BEGIN
   PERFORM pg_temp.moi('ce000000-0000-4000-8000-000000000001', 'admin');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Aicha', NULL, 'female', v_annee - 8, 'debut_lettres',
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Aicha', 'Test', 'female', v_annee - 8, 'debut_lettres',
                                        'Famille oubliee a l''inscription', v_k);
   v_enfant := (v_r #>> '{donnees,eleve}')::uuid;
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean AND v_r ->> 'code' = 'fait' AND v_enfant IS NOT NULL
@@ -693,36 +693,36 @@ BEGIN
   PERFORM pg_temp.vrai(auth.uid() = 'ce000000-0000-4000-8000-000000000001' AND public.app_role() = 'admin',
     'K4a : les claims de la direction sont rendus');
   -- Rejeu.
-  v_r2 := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Aicha', NULL, 'female', v_annee - 8, 'debut_lettres',
+  v_r2 := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Aicha', 'Test', 'female', v_annee - 8, 'debut_lettres',
                                         'Famille oubliee a l''inscription', v_k);
   PERFORM pg_temp.vrai((v_r2 ->> 'rejoue')::boolean AND v_r2 #>> '{donnees,eleve}' = v_enfant::text
     AND (SELECT count(*) FROM public.profiles WHERE household_id = 'ce0000ff-0000-4000-8000-000000000001' AND first_name = 'Aicha') = 1,
     'K4a : meme cle, meme enfant, aucun doublon');
   -- Refus.
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'aicha', NULL, 'female', v_annee - 8, NULL, 'Doublon', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'aicha', 'Test', 'female', v_annee - 8, NULL, 'Doublon', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'doublon_probable' AND v_r #>> '{params,eleve}' = v_enfant::text, 'K4a : refus doublon_probable (nouvelle cle)');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Zaid', NULL, 'male', v_annee - 3, NULL, 'Trop jeune', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Zaid', 'Test', 'male', v_annee - 3, NULL, 'Trop jeune', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'age_hors_bornes', 'K4a : refus age_hors_bornes (3 ans)');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Zaid', NULL, 'male', v_annee - 20, NULL, 'Adulte', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Zaid', 'Test', 'male', v_annee - 20, NULL, 'Adulte', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'age_hors_bornes', 'K4a : refus age_hors_bornes (20 ans)');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Mariama', NULL, 'female', v_annee - 8, NULL, 'Prenom du titulaire', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Mariama', 'Test', 'female', v_annee - 8, NULL, 'Prenom du titulaire', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'prenom_du_titulaire', 'K4a : refus prenom_du_titulaire');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000005', 'Hana', NULL, 'female', v_annee - 8, NULL, 'Foyer sans enfant', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000005', 'Hana', 'Test', 'female', v_annee - 8, NULL, 'Foyer sans enfant', gen_random_uuid());
   PERFORM pg_temp.vrai((v_r ->> 'ok')::boolean, 'K4a : un foyer sans enfant accepte son premier enfant');
   UPDATE public.households SET primary_guardian_id = NULL WHERE id = 'ce0000ff-0000-4000-8000-000000000005';
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000005', 'Hana', NULL, 'female', v_annee - 8, NULL, 'Sans titulaire', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000005', 'Hana', 'Test', 'female', v_annee - 8, NULL, 'Sans titulaire', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'foyer_sans_titulaire', 'K4a : refus foyer_sans_titulaire');
   UPDATE public.households SET primary_guardian_id = 'ce000000-0000-4000-8000-000000000061' WHERE id = 'ce0000ff-0000-4000-8000-000000000005';
-  v_r := public.ajouter_enfant_famille(gen_random_uuid(), 'Hana', NULL, 'female', v_annee - 8, NULL, 'Foyer inconnu', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille(gen_random_uuid(), 'Hana', 'Test', 'female', v_annee - 8, NULL, 'Foyer inconnu', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'introuvable' AND v_r #>> '{params,cible}' = 'foyer', 'K4a : refus introuvable (foyer)');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', NULL, 'x', v_annee - 8, NULL, 'Genre', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', 'Test', 'x', v_annee - 8, NULL, 'Genre', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'genre', 'K4a : genre invalide');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', NULL, 'male', v_annee - 8, 'inconnu', 'Niveau', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', 'Test', 'male', v_annee - 8, 'inconnu', 'Niveau', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'parametre_invalide' AND v_r #>> '{params,champ}' = 'niveau', 'K4a : niveau invalide');
   -- Dette de la famille : refus.
   INSERT INTO public.dettes_famille (household_id, montant_mineur, devise, motif)
   VALUES ('ce0000ff-0000-4000-8000-000000000001', 1000, 'USD', 'frais_contestation_perdue');
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', NULL, 'male', v_annee - 8, NULL, 'Dette', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', 'Test', 'male', v_annee - 8, NULL, 'Dette', gen_random_uuid());
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'dette_famille', 'K4a : refus dette_famille');
   PERFORM pg_temp.vrai((SELECT count(*) FROM auth.users WHERE email LIKE 'eleve-%@%') = 2,
     'K4a : aucun compte d''identite orphelin apres les refus (Aicha et Hana seulement)');
@@ -730,7 +730,7 @@ BEGIN
   -- Une erreur imprevue de la fonction existante : code nomme a l'ecran, message au journal, aucun compte orphelin.
   CREATE FUNCTION pg_temp.explose() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'explosion de test'; END $f$;
   CREATE TRIGGER zz_explose BEFORE INSERT ON public.student_profiles FOR EACH ROW EXECUTE FUNCTION pg_temp.explose();
-  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', NULL, 'male', v_annee - 8, NULL, 'Erreur imprevue', gen_random_uuid());
+  v_r := public.ajouter_enfant_famille('ce0000ff-0000-4000-8000-000000000001', 'Omar', 'Test', 'male', v_annee - 8, NULL, 'Erreur imprevue', gen_random_uuid());
   DROP TRIGGER zz_explose ON public.student_profiles;
   PERFORM pg_temp.vrai(v_r ->> 'code' = 'etat_incompatible' AND v_r #>> '{params,etat}' = 'creation_refusee'
     AND NOT (v_r ->> 'ok')::boolean AND v_r::text NOT LIKE '%explosion%'

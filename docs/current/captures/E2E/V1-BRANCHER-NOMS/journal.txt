@@ -1,0 +1,38 @@
+V1-BRANCHER-NOMS, captures R3 (29/11/2026)
+
+Ordres du directeur (29/11/2026) : « doter le système des filtres qui détectent les noms de famille en double
+comme actuellement "X X" » ; « Assumer automatiquement que les enfants sont les fils du tuteur est une erreur ».
+Règle du pilote : N2, aucune correction automatique, la correction passe par le geste « Corriger le nom », avec un motif.
+
+Rendu : tests de widgets, polices du dépôt, densité 1, ports factices. Données de test seulement (« Yasmine »,
+« Benali », « Amina », « Idriss », « Nour », « Sow »). Aucune de ces images ne vient de la production.
+Commandes :
+  CAPTURE_DIR=docs/current/captures/E2E/V1-BRANCHER-NOMS \
+    flutter test -j 1 test/features/admin_eleves/noms_a_verifier_pages_test.dart --plain-name "captures R3"
+  CAPTURE_DIR=docs/current/captures/E2E/V1-BRANCHER-NOMS \
+    flutter test -j 1 test/features/admin_personnes/dossier_eleve_test.dart --plain-name "captures R3 V1-BRANCHER-NOMS"
+
+Ce que chaque image montre, et ce qu'elle ne prouve pas :
+
+  eleves_pastille_fr_1440 / _1280 / _390.png
+      La liste Élèves : la pastille « Nom à vérifier » sur les deux lignes dont l'identifiant est dans
+      `noms_a_verifier`, pas sur la troisième ; le filtre « Noms à vérifier » avec son chiffre (2).
+  eleves_vue_noms_fr_1440 / _1280 / _390.png, eleves_vue_noms_fr_390_x2.png, eleves_vue_noms_ar_1440.png
+      La vue « Noms à vérifier » : exactement ces deux lignes, chacune avec son motif dit en mots ; le chiffre du
+      filtre (2) est le nombre de lignes. 390 en texte ×2 et l'arabe (sens inverse) à 1440.
+  familles_pastille_fr_*.png
+      La liste Familles : la pastille sur le titulaire dont le nom est à vérifier, le filtre et son chiffre (1).
+  famille_arbre_lien_fr_*.png
+      La page Famille : « Lien avec le titulaire : nièce » et « : parent » sous chaque enfant, rien sous l'enfant
+      sans lien ; la pastille sur la personne concernée ; la carte « Nom à vérifier » du titulaire avec
+      « Corriger le nom ».
+  dossier_nom_a_verifier_fr_*.png
+      Le dossier de l'élève : « Lien avec le titulaire : nièce » et la ligne « Nom à vérifier » avec son motif et
+      « Corriger le nom ».
+  feuille_corriger_nom_fr_*.png, feuille_corriger_nom_ar_1440.png
+      La feuille : prénom et nom préremplis par la proposition, motif obligatoire, « Corriger le nom ».
+  feuille_corriger_nom_refus_fr_1440.png
+      Un refus du serveur (doublon_probable) : sa phrase, qui dit quoi faire.
+
+Ce que ces images ne prouvent pas : le serveur (la migration 20261210180000 n'est pas installée par ce lot), ni un
+essai en production. « Fait » veut dire prouvé par le directeur en production.

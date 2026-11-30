@@ -267,9 +267,14 @@ class LecturesMessagesReussies extends Notifier<int> {
 /// ouvert relisait toute la messagerie 90 fois par heure, la nuit, sans aucun
 /// geste) :
 /// - le repli (canal tombe) est UN minuteur a la fois, rearme apres chaque
-///   tic : [AppDelais.repliMessages] quand l'application est vue,
-///   [AppDelais.repliMessagesCache] quand elle est cachee ; au retour, une
-///   relecture immediate puis le rythme vu ;
+///   tic, a [AppDelais.repliMessages] quand l'application est vue ;
+/// - PERF-C (29/11/2026 ; en production, un onglet du bureau laisse ouvert
+///   relisait encore la messagerie toutes les 5 a 6 minutes, toute la nuit,
+///   et un candidat dont l'onglet etait cache, 9 a 13 fois par heure) :
+///   l'application cachee ne relit plus rien. Un message recu, un canal
+///   rejoint ou un canal tombe pendant ce temps est note ; au retour, UNE
+///   relecture couvre tout. Un fil ouvert a l'ecran n'est donc plus marque lu
+///   tant que personne ne le regarde ;
 /// - un canal qui se rejoint en boucle ne fait relire qu'une fois par
 ///   [AppDelais.rejointeMessagesMin] (les retours suivants sont reunis en une
 ///   relecture a la fin de la fenetre : rien n'est perdu) ;
@@ -298,20 +303,25 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
   bool reouvrirAuRetour = false;
   int echecs = 0;
   Duration attente = AppDelais.reouvertureCanalMin;
+  // PERF-C : un changement arrive (ou peut-etre manque) pendant que
+  // l'application etait cachee ; le retour relit une fois.
+  bool aRelireAuRetour = false;
 
   // Un seul minuteur de repli a la fois, rearme apres son tic.
   void armerRepli() {
     repli?.cancel();
     repli = null;
     if (!horsDirect) return;
-    repli = Timer(
-      visible ? AppDelais.repliMessages : AppDelais.repliMessagesCache,
-      () {
-        repli = null;
-        etat.relire();
-        armerRepli();
-      },
-    );
+    // PERF-C : cachee, aucun tic ; le retour relit.
+    if (!visible) {
+      aRelireAuRetour = true;
+      return;
+    }
+    repli = Timer(AppDelais.repliMessages, () {
+      repli = null;
+      etat.relire();
+      armerRepli();
+    });
   }
 
   late final void Function() ouvrir;
@@ -321,6 +331,14 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
     attente = AppDelais.reouvertureCanalMin;
     horsDirect = false;
     armerRepli();
+    // PERF-C : un canal qui se rejoint pendant que l'application est cachee
+    // (le navigateur ralentit le battement du canal d'un onglet cache, qui se
+    // reconnecte alors en boucle) ne fait rien relire ; le retour relit.
+    if (!visible) {
+      aRelireAuRetour = true;
+      etat.enDirectSansRelire();
+      return;
+    }
     // Relecture du 21/11 (S1) : un fil ouvert relit TOUT DE SUITE au retour
     // du canal (un message envoye pendant la coupure ne doit pas attendre la
     // fin de la fenetre) ; la fenetre d'une minute ne vaut que sans fil ouvert.
@@ -350,7 +368,12 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
       case CanalMessagesRejoint():
         rejoint();
       case final FilABouge f:
-        etat.signaler(f);
+        // PERF-C : cachee, le signal est note ; le retour relit une fois.
+        if (visible) {
+          etat.signaler(f);
+        } else {
+          aRelireAuRetour = true;
+        }
         if (f.nature == NatureSignalMessages.message &&
             ref.read(filAfficheProvider) != f.filId) {
           ref
@@ -415,7 +438,10 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
       reouverture = null;
       ouvrir();
     }
-    if (horsDirect) etat.relire();
+    if (horsDirect || aRelireAuRetour) {
+      aRelireAuRetour = false;
+      etat.relire();
+    }
     armerRepli();
   });
   // Relecture du 21/11 (M3) : une lecture des messages reussie prouve que le
@@ -444,7 +470,11 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
       echecs = 0;
       attente = AppDelais.reouvertureCanalMin;
       ouvrir();
-      etat.relire();
+      if (visible) {
+        etat.relire();
+      } else {
+        aRelireAuRetour = true;
+      }
     }
   });
 });

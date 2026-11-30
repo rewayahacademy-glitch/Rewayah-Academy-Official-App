@@ -26,9 +26,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_classes_admin.dart';
 import '../../core/admin/port_pilotage.dart';
 import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -219,6 +221,10 @@ class _PilotagePageEtat extends ConsumerState<PilotagePage> {
     final bool commandes = reference != null && reference.totalSansFiltre > 0;
 
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.operations,
+        chemin: Routes.adminOperationsPilotage,
+      ),
       titre: l.titre,
       sousTitre: l.sousTitre,
       // ONGLETS-COUPE-1 : en cartes, tout defile avec la page ; en tableau,

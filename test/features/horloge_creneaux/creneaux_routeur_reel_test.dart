@@ -21,11 +21,14 @@ import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/lieu/lieu_direction.dart';
 import 'package:rewayah_academy/core/offres/port_regroupements_admin.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/tc_horloge/apercu_creneau.dart';
 import 'package:rewayah_academy/core/tc_horloge/creneau_chez_moi.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
@@ -36,6 +39,8 @@ import '../../router/support_routeur.dart';
 import '../../support/demo/classes_admin_demo.dart';
 import '../../support/demo/pilotage_demo.dart';
 import '../../support/demo/regroupements_demo.dart';
+import '../../support/gestion_eleves/faux_capacites.dart';
+import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/harnais.dart';
 import '../support_form_l2.dart';
 
@@ -513,12 +518,20 @@ void main() {
       String vue,
       List<ChangementHeureAVenir> changements,
     ) async {
+      // G3 bis : les familles ont leur page ; les enseignants restent dans
+      // Comptes. Le bloc des changements d'heure est le meme.
       await monterRouteur(
         tester,
-        '${Routes.adminPersonnesComptes}?vue=$vue',
+        vue == 'familles'
+            ? RoutesGestionEleves.familles
+            : '${Routes.adminPersonnesComptes}?vue=$vue',
         source: FausseSourceSession(sessionActive(AppRole.admin)),
         taille: const Size(1440, 1200),
         surcharges: <Override>[
+          capacitesDirectionProvider.overrideWith(
+            (Ref _) => FauxCapacites.toutes().lire(),
+          ),
+          portFamillesProvider.overrideWithValue(FauxFamilles()),
           ...surchargesFormL2(comptes: FauxComptesFormL2(comptesFormL2)),
           portLieuDirectionProvider.overrideWithValue(_Direction(changements)),
         ],

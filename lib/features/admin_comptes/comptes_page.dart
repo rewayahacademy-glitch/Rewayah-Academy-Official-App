@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/port_fondateurs.dart';
 import '../../core/admin/service_comptes.dart';
 import '../../core/domain/enums.dart';
@@ -38,7 +37,6 @@ import '../../core/widgets/puce_filtre_actif.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/references_dossiers.dart';
 import '../foyer/photo_eleve.dart';
@@ -162,7 +160,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   int _taillePage = 25;
 
   /// La vue affichee au dernier rendu (celle que les gestes modifient).
-  VueComptes _vue = VueComptes.eleves;
+  VueComptes _vue = VueComptes.enseignants;
 
   /// LISTES-3 : au bureau, le panneau des filtres et de la recherche est
   /// deplie.
@@ -226,13 +224,13 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       for (final AppRole r in AppRole.values) {
         if (r.valeurSql == q['role']) {
           vue = switch (r) {
-            AppRole.student => VueComptes.eleves,
-            AppRole.guardian => VueComptes.familles,
             AppRole.teacher => VueComptes.enseignants,
             AppRole.admin ||
             AppRole.accountant ||
             AppRole.associe ||
             AppRole.controller => VueComptes.direction,
+            // Les eleves et les tuteurs ont leurs pages (GESTION-ELEVES).
+            AppRole.student || AppRole.guardian => null,
           };
         }
       }
@@ -421,13 +419,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     final bool barreCollee = _barreCollee(context);
     return PageShell(
       titre: t.admin.comptes.titre,
-      // §5 quater.10 bis : en menu, la sous-navigation prend la largeur de
-      // son contenu, pas toute la rangee (pilote, relecture de la PR 126).
-      entete: SousNavigationDomaine(
-        onglets: ongletsPersonnes(),
-        indexActif: 1,
-        menuAuContenu: true,
-      ),
       // LISTES-2 (directeur, 30/10/2026) : la tete de la page (retour,
       // « Comptes ▾ », actions) defile avec la liste, qui la prend
       // (`DataCollection.prendTeteDePage`). Rien de fixe au-dessus des
@@ -590,11 +581,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
           v,
     ];
 
-    final bool detailsAbsents =
-        _vue == VueComptes.eleves &&
-        deLaVue.isNotEmpty &&
-        deLaVue.any((CompteAdmin c) => !c.detailsServis);
-
     final bool bureau = DataCollection.enTableau(context);
     _suppressionOfferte = bureau || !AppMetriques.of(context).estEnfant;
     final int attendent = deLaVue
@@ -603,22 +589,36 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     final Widget? filtresPanneau = bureau && _filtresOuverts
         ? _filtresVue(deLaVue, maintenant, filtre, etroit: false, panneau: true)
         : null;
-    final Widget vuesChoix = SelecteurSection<VueComptes>(
-      key: const ValueKey<String>('comptes-vues'),
-      libelle: t.admin.comptes.vues,
-      valeur: _vue,
-      onChange: _choisirVue,
-      sections: <Segment<VueComptes>>[
-        for (final VueComptes v in vues)
-          Segment<VueComptes>(
-            valeur: v,
-            libelle: t.admin.comptes.vueNombre(
-              vue: _nomVue(v),
-              n: '${parVue[v]!.length}',
+    // Une seule vue (pas de comptes de la direction) : un selecteur de section
+    // exige deux sections ; la vue se dit alors par son nom, sans choix.
+    final Widget vuesChoix = vues.length < 2
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              t.admin.comptes.vueNombre(
+                vue: _nomVue(_vue),
+                n: '${parVue[_vue]!.length}',
+              ),
+              key: const ValueKey<String>('comptes-vues'),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-          ),
-      ],
-    );
+          )
+        : SelecteurSection<VueComptes>(
+            key: const ValueKey<String>('comptes-vues'),
+            libelle: t.admin.comptes.vues,
+            valeur: _vue,
+            onChange: _choisirVue,
+            sections: <Segment<VueComptes>>[
+              for (final VueComptes v in vues)
+                Segment<VueComptes>(
+                  valeur: v,
+                  libelle: t.admin.comptes.vueNombre(
+                    vue: _nomVue(v),
+                    n: '${parVue[v]!.length}',
+                  ),
+                ),
+            ],
+          );
     final Widget? synthese = _synthese(comptes);
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -635,17 +635,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
           ),
           Ecart.vSm,
         ],
-        if (detailsAbsents) ...<Widget>[
-          BandeauAttention(
-            key: const ValueKey<String>('comptes-details-absents'),
-            titre: t.admin.comptes.detailsAbsentsTitre,
-            message: t.admin.comptes.detailsAbsentsMessage,
-            ton: TonEtat.avertissement,
-          ),
-          Ecart.vSm,
-        ],
-        if (_vue == VueComptes.familles ||
-            _vue == VueComptes.enseignants) ...<Widget>[
+        if (_vue == VueComptes.enseignants) ...<Widget>[
           // I7 : les changements d'heure a venir de leurs fuseaux.
           const BlocChangementsHeure(),
         ],
@@ -932,9 +922,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     cleEffacer: const ValueKey<String>('comptes-recherche-effacer'),
     controleur: _recherche,
     libelle: t.admin.comptes.recherche,
-    aide: _vue == VueComptes.eleves
-        ? t.admin.comptes.rechercheAideEleves
-        : t.admin.comptes.rechercheAide,
+    aide: t.admin.comptes.rechercheAide,
     onChange: _chercher,
     onValider: _chercherTout,
   );
@@ -1177,50 +1165,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     );
 
     return switch (_vue) {
-      VueComptes.eleves => <ColonneDonnees<CompteAdmin>>[
-        personne,
-        ?identifiant,
-        // Rendues seulement quand le serveur les sert : sinon le bandeau dit
-        // ce qui manque, et aucune colonne n'affiche un vide trompeur.
-        if (visibles.any(
-          (CompteAdmin c) => c.detailsServis,
-        )) ...<ColonneDonnees<CompteAdmin>>[
-          ColonneDonnees<CompteAdmin>(
-            titre: t.admin.comptes.colonneTranche,
-            // Telephone : « matricule · classe · tuteur » (pilote, 30/10).
-            ligneDense: false,
-            texte: (CompteAdmin c) => switch (c.tranche) {
-              TrancheAge.enfant => t.admin.comptes.trancheEnfant,
-              TrancheAge.adulte => t.admin.comptes.trancheAdulte,
-              null => t.admin.comptes.trancheInconnue,
-            },
-          ),
-          ColonneDonnees<CompteAdmin>(
-            titre: t.admin.comptes.colonneClasse,
-            flex: 2,
-            texte: _classe,
-          ),
-          ColonneDonnees<CompteAdmin>(
-            titre: t.admin.comptes.colonneTuteur,
-            texte: (CompteAdmin c) =>
-                c.tuteurLibelle ??
-                (c.tuteurId == null ? t.admin.comptes.tuteurAucun : ''),
-          ),
-        ],
-        ?etat,
-        inscrit,
-      ],
-      VueComptes.familles => <ColonneDonnees<CompteAdmin>>[
-        personne,
-        ?identifiant,
-        ColonneDonnees<CompteAdmin>(
-          titre: t.admin.comptes.colonneElevesRattaches,
-          tabulaire: true,
-          texte: (CompteAdmin c) => '${c.enfantsDuFoyer}',
-        ),
-        ?etat,
-        inscrit,
-      ],
       VueComptes.enseignants => <ColonneDonnees<CompteAdmin>>[
         personne,
         ?identifiant,
@@ -1266,16 +1210,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
         inscrit,
       ],
     };
-  }
-
-  /// La classe d'un eleve, et combien d'autres il suit.
-  static String _classe(CompteAdmin c) {
-    final String? nom = nomClasseEleve(c);
-    if (nom == null) return t.admin.comptes.classeAucune;
-    final int autres = c.classesActives - 1;
-    return autres > 0
-        ? t.admin.comptes.classeEtAutres(n: autres, classe: nom)
-        : nom;
   }
 
   /// La ville d'un enseignant, et si la direction l'a verifiee.
@@ -1454,10 +1388,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       _ouvrirDossier(context, c);
       return;
     }
-    if (ouvreLeDossierEleve(c)) {
-      ouvrirDossierEleve(context, c);
-      return;
-    }
     unawaited(
       ouvrirApercuCompte(
         context,
@@ -1528,15 +1458,11 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
 }
 
 String _nomVue(VueComptes v) => switch (v) {
-  VueComptes.eleves => t.admin.comptes.vueEleves,
-  VueComptes.familles => t.admin.comptes.vueFamilles,
   VueComptes.enseignants => t.admin.comptes.vueEnseignants,
   VueComptes.direction => t.admin.comptes.vueDirection,
 };
 
 String _videVue(VueComptes v) => switch (v) {
-  VueComptes.eleves => t.admin.comptes.videEleves,
-  VueComptes.familles => t.admin.comptes.videFamilles,
   VueComptes.enseignants => t.admin.comptes.videEnseignants,
   VueComptes.direction => t.admin.comptes.videDirection,
 };

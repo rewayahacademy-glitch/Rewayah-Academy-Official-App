@@ -1,0 +1,11 @@
+== LIVRES-1 (moteur des livres, polices du Coran) : 2026-11-30T02:46:13Z ; flutter test, harnais de capture (test/capture/outil_capture.dart), vraies polices
+-- avant : test/capture/livres_1_avant_capture_test.dart (police chargee par le harnais, dite disponible, comme quand le manifeste la declare)
+  OK 390 et 1440 : la page 544 se compose en page de Medine (PageMadina15)
+-- apres : test/capture/livres_1_apres_capture_test.dart (manifeste sans les polices du Coran ; le harnais ne les charge pas ; aucune surcharge de la police)
+  OK polices chargees par le moteur et gardees : police/UthmanicHafs@5c47602425fb4190 (301396 octets), police/UthmanTahaNaskh@33c36b85103d7ffc (164684 octets)
+  OK 390 et 1440 : la page 544 se compose en page de Medine avec la police donnee par le moteur, aucun etat « indisponible »
+  OK 390 : police en chargement, le squelette de la page, aucune page de Medine (jamais le texte dans une autre police)
+  OK 390 : police en echec, la phrase « La page du Coran ne s affiche pas sur cet appareil » et « Reessayer »
+-- comparaison pixel par pixel, avant contre apres (Pillow) :
+  OK 390 : 390x844, pixels differents : 0, zone : None
+  OK 1440 : 1440x900, pixels differents : 0, zone : None

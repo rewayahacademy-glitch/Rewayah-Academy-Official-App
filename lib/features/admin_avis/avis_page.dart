@@ -23,6 +23,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_avis.dart';
@@ -34,6 +36,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -494,6 +497,10 @@ class _AvisAdminPageState extends ConsumerState<AvisAdminPage> {
     // Suit le reseau pour que l'etat « sans donnees » se redessine.
     ref.watch(horsLigneProvider);
     return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.operations,
+        chemin: Routes.adminOperationsAvis,
+      ),
       titre: a.titre,
       sousTitre: a.sousTitre,
       child: Align(

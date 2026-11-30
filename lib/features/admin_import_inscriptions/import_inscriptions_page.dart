@@ -31,7 +31,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -55,7 +54,6 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../admin_invitations/invitations_familles.dart';
@@ -355,7 +353,6 @@ class _ImportInscriptionsPageState
     return PageShell(
       titre: a.titre,
       sousTitre: a.sousTitre,
-      entete: SousNavigationDomaine(onglets: ongletsPersonnes(), indexActif: 4),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(

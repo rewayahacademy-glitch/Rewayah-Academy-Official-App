@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/accessibilite/port_accueil_accessibilite.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
+import 'package:rewayah_academy/core/communications/visibilite_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/port_veille.dart';
 import 'package:rewayah_academy/core/fraicheur/veille_fraicheur.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -69,6 +70,26 @@ class _ReseauPilote implements ServiceReseau {
 
   @override
   Stream<bool> horsLigne() => flux.stream;
+}
+
+/// PERF-C : une visibilite pilotee (vue par defaut).
+class _VisibilitePilotee implements PortVisibilite {
+  // Ferme dans `tearDown`.
+  // ignore: close_sinks
+  final StreamController<bool> flux = StreamController<bool>.broadcast();
+  bool vue = true;
+
+  @override
+  bool get visible => vue;
+
+  @override
+  Stream<bool> changements() => flux.stream;
+
+  Future<void> changer(bool v) async {
+    vue = v;
+    flux.add(v);
+    await pumpEventQueue();
+  }
 }
 
 /// Compte les lectures des classes.
@@ -148,6 +169,7 @@ void main() {
   late _ClassesComptees classes;
   late _SeancesComptees seances;
   late _AccueilCompte accueil;
+  late _VisibilitePilotee visibilite;
   late ProviderContainer conteneur;
 
   Future<void> connecter(String? profil) async {
@@ -171,8 +193,10 @@ void main() {
     classes = _ClassesComptees();
     seances = _SeancesComptees();
     accueil = _AccueilCompte();
+    visibilite = _VisibilitePilotee();
     conteneur = ProviderContainer(
       overrides: <Override>[
+        portVisibiliteProvider.overrideWithValue(visibilite),
         sourceSessionProvider.overrideWithValue(_SourcePilotee(session)),
         portVeilleProvider.overrideWithValue(veille),
         serviceReseauProvider.overrideWithValue(reseau),
@@ -195,6 +219,7 @@ void main() {
     conteneur.dispose();
     await session.close();
     await reseau.flux.close();
+    await visibilite.flux.close();
   });
 
   test('aucune veille sans personne connectee', () async {
@@ -325,6 +350,43 @@ void main() {
 
     expect(veille.ecoutes, hasLength(1));
     expect(classes.lectures, classesAvant);
+  });
+
+  test('PERF-C : onglet cache, le canal qui se rejoint en boucle ne relit '
+      'rien ; le retour relit tout une fois', () async {
+    await connecter('p1');
+    await visibilite.changer(false);
+    final int classesAvant = classes.lectures;
+    final int seancesAvant = seances.lectures;
+
+    // AVANT : chaque jointure relisait tout (dix jointures, dix lectures de
+    // chaque famille ; en production, un candidat dont l'onglet restait
+    // cache relisait ses notifications 15 a 21 fois par heure).
+    for (int i = 0; i < 10; i++) {
+      await signaler(const CanalRejoint());
+    }
+    expect(classes.lectures, classesAvant);
+    expect(seances.lectures, seancesAvant);
+
+    await visibilite.changer(true);
+    expect(classes.lectures, classesAvant + 1);
+    expect(seances.lectures, seancesAvant + 1);
+
+    // Revenir encore ne relit rien de plus : rien n'a ete manque.
+    await visibilite.changer(false);
+    await visibilite.changer(true);
+    expect(classes.lectures, classesAvant + 1);
+  });
+
+  test('PERF-C : onglet cache, un changement signale par le serveur reste '
+      'relu tout de suite', () async {
+    await connecter('p1');
+    await visibilite.changer(false);
+    final int classesAvant = classes.lectures;
+
+    await signaler(const ChangementTable('groupe_membres'));
+
+    expect(classes.lectures, classesAvant + 1);
   });
 
   test('famillesPourSignal est pure et complete', () {

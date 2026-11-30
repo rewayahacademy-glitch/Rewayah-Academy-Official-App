@@ -29,11 +29,14 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_noms.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/rafraichir_session.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/gestion_eleves/signalements_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/identite/lien_titulaire.dart';
+import 'package:rewayah_academy/core/identite/nom_a_verifier.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
@@ -41,6 +44,9 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
+import 'package:rewayah_academy/features/admin_eleves/bloc_nom_a_verifier.dart';
+import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/ecrire_email_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/menu_corrections_dossier.dart';
@@ -57,6 +63,7 @@ import '../../capture/outil_capture.dart'
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
+import '../../support/gestion_eleves/faux_noms.dart';
 import '../../support/gestion_eleves/faux_placement.dart';
 import '../../support/harnais.dart';
 
@@ -320,7 +327,9 @@ DossierEleve _dossier({
   PhaseEleve phase = PhaseEleve.accepteSansClasse,
   List<SignalEleve> signaux = const <SignalEleve>[],
   List<LigneJournal> journal = const <LigneJournal>[],
+  LienEnfant? lien,
 }) => DossierEleve(
+  lien: lien,
   phase: phase,
   signaux: signaux,
   journal: journal,
@@ -356,6 +365,92 @@ final Famille _famille = Famille.depuisJson(<String, dynamic>{
   'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
 })!;
 
+/// La meme famille quand l'eleve du dossier est un adulte de role eleve (il
+/// apprend sans etre titulaire) : ce que `lire_famille` rend de lui
+/// (V1-FAMILLE-GESTES : role, apprend, profil d'eleve).
+final Famille _familleAdulte = Famille.depuisJson(<String, dynamic>{
+  'id': 'f1',
+  'nom': 'Benali',
+  'etat': 'active',
+  'couleur': 4,
+  'titulaire': <String, dynamic>{
+    'id': 't1',
+    'prenom': 'Amina',
+    'nom': 'Benali',
+    'role': 'guardian',
+  },
+  'enfants': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e2',
+      'matricule': 'RA-26-4818',
+      'prenom': 'Idriss',
+      'nom': 'Benali',
+      'phase': 'en_classe',
+    },
+  ],
+  'autresAdultes': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e1',
+      'matricule': 'RA-26-4817',
+      'prenom': 'Yasmine',
+      'nom': 'Benali',
+      'role': 'student',
+      'apprend': true,
+      'eleve': <String, dynamic>{'id': 'e1', 'phase': 'accepte_sans_classe'},
+    },
+  ],
+  'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
+})!;
+
+/// La meme famille apres K2 sur Yasmine (V1-GESTES-SUITE) : son profil
+/// d'eleve est retire, ce que `lire_famille` rend ensuite.
+final Famille _familleAdulteApresK2 = Famille.depuisJson(<String, dynamic>{
+  'id': 'f1',
+  'nom': 'Benali',
+  'etat': 'active',
+  'couleur': 4,
+  'titulaire': <String, dynamic>{
+    'id': 't1',
+    'prenom': 'Amina',
+    'nom': 'Benali',
+    'role': 'guardian',
+  },
+  'enfants': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e2',
+      'matricule': 'RA-26-4818',
+      'prenom': 'Idriss',
+      'nom': 'Benali',
+      'phase': 'en_classe',
+    },
+  ],
+  'autresAdultes': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'e1',
+      'matricule': 'RA-26-4817',
+      'prenom': 'Yasmine',
+      'nom': 'Benali',
+      'role': 'student',
+      'apprend': false,
+      'profilRetire': true,
+    },
+  ],
+  'demande': <String, dynamic>{'id': 'd1', 'reference': 'CAND-00001'},
+})!;
+
+/// Les familles, et combien de fois elles ont ete lues.
+class _FamillesComptees extends FauxFamilles {
+  _FamillesComptees(Famille f) : super(arbres: <String, Famille>{'f1': f});
+
+  int lectures = 0;
+
+  @override
+  Future<Famille?> lire(String foyerId) {
+    lectures++;
+    return super.lire(foyerId);
+  }
+}
+
 class _Monte {
   _Monte({
     required this.placement,
@@ -363,8 +458,10 @@ class _Monte {
     required this.email,
     required this.notes,
     required this.retraits,
+    required this.familles,
   });
 
+  final _FamillesComptees familles;
   final _FauxNotes notes;
   final _FauxRetraits retraits;
 
@@ -391,6 +488,9 @@ Future<_Monte> _monter(
   Size taille = const Size(1440, 900),
   TextDirection? direction,
   ThemeMode themeMode = ThemeMode.light,
+  FauxNomsAVerifier? noms,
+  Famille? famille,
+  bool horsLigne = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = taille;
@@ -407,6 +507,9 @@ Future<_Monte> _monter(
   final _FauxNotes faussesNotes = _FauxNotes(
     notes,
     refusRetrait: refusRetraitNote,
+  );
+  final _FamillesComptees familles = _FamillesComptees(
+    famille ?? (enfant ? _famille : _familleAdulte),
   );
   await tester.pumpWidget(
     hoteRoutant(
@@ -430,6 +533,12 @@ Future<_Monte> _monter(
           builder: (BuildContext _, GoRouterState _) =>
               const Scaffold(body: Text('liste-personnes')),
         ),
+        // V1-GESTES-SUITE : un geste qui retire le profil d'eleve mene ici.
+        GoRoute(
+          path: RoutesGestionEleves.famille,
+          builder: (BuildContext _, GoRouterState e) =>
+              FamillePage(foyerId: e.pathParameters['foyerId'] ?? ''),
+        ),
       ],
       surcharges: <Override>[
         portFicheEleveDirectionProvider.overrideWithValue(
@@ -446,11 +555,12 @@ Future<_Monte> _monter(
                   dossiers: <String, DossierEleve>{'e1': dossier ?? _dossier()},
                 ),
         ),
-        portFamillesProvider.overrideWithValue(
-          FauxFamilles(arbres: <String, Famille>{'f1': _famille}),
-        ),
+        portFamillesProvider.overrideWithValue(familles),
         portConseilsProvider.overrideWithValue(
           _FauxConseils(conseils, erreur: erreurConseils),
+        ),
+        portNomsAVerifierProvider.overrideWithValue(
+          noms ?? FauxNomsAVerifier(),
         ),
         portPlacementProvider.overrideWithValue(placement),
         portCorrectionsComptesProvider.overrideWithValue(corrections),
@@ -463,7 +573,9 @@ Future<_Monte> _monter(
         portEcrireFamilleProvider.overrideWithValue(email),
         portRetraitsComptesProvider.overrideWithValue(retraits),
         portNotesEleveProvider.overrideWithValue(faussesNotes),
-        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+        serviceReseauProvider.overrideWithValue(
+          FauxServiceReseau(horsLigneRendu: horsLigne),
+        ),
         sourceSessionProvider.overrideWithValue(_SourceCompteuse()),
       ],
     ),
@@ -475,6 +587,7 @@ Future<_Monte> _monter(
     email: email,
     notes: faussesNotes,
     retraits: retraits,
+    familles: familles,
   );
 }
 
@@ -752,6 +865,83 @@ void main() {
       expect(find.byKey(MenuCorrectionsDossier.cle), findsNothing);
     });
 
+    testWidgets('V1-FAMILLE-GESTES : un tuteur qui apprend n\'a pas K1, son K2 '
+        'dit « tuteur seulement » ; un enfant n\'a pas K2', (tester) async {
+      // Le second adulte de la famille, tuteur, qui apprend : le dossier
+      // applique la meme regle que la page Famille.
+      final Famille tuteurQuiApprend = Famille.depuisJson(<String, dynamic>{
+        'id': 'f1',
+        'nom': 'Benali',
+        'etat': 'active',
+        'couleur': 4,
+        'titulaire': <String, dynamic>{
+          'id': 't1',
+          'prenom': 'Amina',
+          'nom': 'Benali',
+          'role': 'guardian',
+        },
+        'secondAdulte': <String, dynamic>{
+          'id': 'e1',
+          'prenom': 'Yasmine',
+          'nom': 'Benali',
+          'role': 'guardian',
+          'apprend': true,
+          'eleve': <String, dynamic>{'id': 'e1', 'phase': 'en_classe'},
+        },
+      })!;
+      await _monter(tester, enfant: false, famille: tuteurQuiApprend);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      expect(find.text(t.ge.comptes.gestes.k1.titre), findsNothing);
+      expect(find.text(t.ge.comptes.gestes.k2Tuteur.titre), findsOneWidget);
+      expect(find.text(t.ge.comptes.gestes.k2.titre), findsNothing);
+      // Retablir n'a pas de sens dans le dossier d'un eleve.
+      expect(find.text(t.ge.comptes.gestes.retablir.titre), findsNothing);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+
+      await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      expect(find.text(t.ge.comptes.gestes.k2.titre), findsNothing);
+      expect(find.text(t.ge.comptes.gestes.k5.titre), findsOneWidget);
+    });
+
+    testWidgets('V1-FAMILLE-GESTES : la titulaire qui apprend est nommee '
+        'parmi les autres eleves, jamais un lien sans nom', (tester) async {
+      final Famille avecTitulaireQuiApprend = Famille.depuisJson(
+        <String, dynamic>{
+          'id': 'f1',
+          'nom': 'Benali',
+          'etat': 'active',
+          'couleur': 4,
+          'titulaire': <String, dynamic>{
+            'id': 't1',
+            'prenom': 'Amina',
+            'nom': 'Benali',
+            'role': 'guardian',
+            'apprend': true,
+            // Le profil d'eleve d'un adulte ne porte pas de nom : c'est celui
+            // de son noeud.
+            'eleve': <String, dynamic>{'id': 't1', 'phase': 'en_classe'},
+          },
+          'enfants': <Map<String, dynamic>>[
+            <String, dynamic>{'id': 'e1', 'prenom': 'Yasmine', 'nom': 'Benali'},
+            <String, dynamic>{'id': 'e2', 'prenom': 'Idriss', 'nom': 'Benali'},
+          ],
+        },
+      )!;
+      await _monter(tester, famille: avecTitulaireQuiApprend);
+      expect(find.widgetWithText(LienFleche, 'Amina'), findsOneWidget);
+      expect(find.widgetWithText(LienFleche, 'Idriss'), findsOneWidget);
+      expect(find.widgetWithText(LienFleche, ''), findsNothing);
+    });
+
+    testWidgets('V1-FAMILLE-GESTES : hors ligne, aucune commande', (
+      tester,
+    ) async {
+      await _monter(tester, horsLigne: true);
+      expect(find.byKey(MenuCorrectionsDossier.cle), findsNothing);
+    });
+
     testWidgets('K3 : champs, puis apercu, puis motif, puis confirmation', (
       tester,
     ) async {
@@ -810,7 +1000,13 @@ void main() {
     );
 
     testWidgets('un refus du serveur est traduit', (tester) async {
-      await _monter(tester, refusCorrection: 'classe_incompatible');
+      // K2 n'est propose qu'a un adulte (V1-FAMILLE-GESTES : le serveur le
+      // refuse a un mineur) : le refus se lit sur le dossier d'un adulte.
+      await _monter(
+        tester,
+        enfant: false,
+        refusCorrection: 'classe_incompatible',
+      );
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text('Retirer le profil d\'élève').last);
       await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
@@ -823,6 +1019,65 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(FeuilleCorrection.cleFait), findsNothing);
+    });
+
+    testWidgets('V1-GESTES-SUITE : K2 reussi depuis le dossier mene a la '
+        'famille, qui dit la phrase de confirmation et se relit', (
+      tester,
+    ) async {
+      final _Monte m = await _monter(tester, enfant: false);
+      final int lues = m.familles.lectures;
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Retirer le profil d\'élève').last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(_champsFeuille(), 'Inscrite par erreur');
+      // Ce que le serveur rendra ensuite : le profil d'eleve est retire.
+      m.familles.arbres['f1'] = _familleAdulteApresK2;
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(m.corrections.gestes.single.nom, 'retirer_profil_eleve');
+      // Jamais un dossier mort : la feuille est fermee, l'ecran est sur la
+      // famille, qui dit la phrase de confirmation et a ete relue.
+      expect(find.byType(FeuilleCorrection), findsNothing);
+      expect(find.byType(FicheEleveDirectionPage), findsNothing);
+      expect(find.text(t.admin.ficheEleve.introuvable.titre), findsNothing);
+      expect(find.byKey(FamillePage.clePage), findsOneWidget);
+      expect(
+        find.text(
+          '${t.ge.comptes.etapes.faitTitre}. '
+          '${phraseDuCode(t, 'fait', const <String, Object?>{})}',
+        ),
+        findsOneWidget,
+      );
+      expect(m.familles.lectures, greaterThan(lues));
+      // La famille relue : la carte de Yasmine dit que son profil est retire.
+      expect(find.text(t.ge.familles.page.profilRetire), findsOneWidget);
+    });
+
+    testWidgets('V1-GESTES-SUITE : K1 reussi depuis le dossier mene aussi a '
+        'la famille', (tester) async {
+      final _Monte m = await _monter(tester, enfant: false);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Changer cet élève en tuteur').last);
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(_champsFeuille(), 'Tuteur seulement');
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(m.corrections.gestes.single.nom, 'changer_eleve_en_tuteur');
+      expect(find.byType(FicheEleveDirectionPage), findsNothing);
+      expect(find.byKey(FamillePage.clePage), findsOneWidget);
+    });
+
+    testWidgets('V1-GESTES-SUITE : un geste qui garde le dossier y reste', (
+      tester,
+    ) async {
+      await _monter(tester);
+      await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+      await _toucher(tester, find.text('Corriger l\'identité').last);
+      await tester.enterText(_champsFeuille().at(0), 'Yasmina');
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+      await tester.enterText(_champsFeuille(), 'Faute de frappe');
+      await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+      expect(find.byKey(FeuilleCorrection.cleFait), findsOneWidget);
+      expect(find.byKey(FamillePage.clePage), findsNothing);
     });
 
     testWidgets('K5 sans preuve : refuse avant l\'apercu', (tester) async {
@@ -1449,6 +1704,284 @@ void main() {
     },
   );
 
+  group('V1-BRANCHER-NOMS : nom a verifier et lien de l\'enfant', () {
+    const LigneNomAVerifier doublon = LigneNomAVerifier(
+      id: 'e1',
+      role: 'student',
+      prenom: 'Yasmine Benali',
+      nom: 'Benali',
+      motifs: <MotifNom>[MotifNom.nomDansPrenom],
+    );
+
+    TextField champ(WidgetTester tester, Key k) =>
+        tester.widget<TextField>(find.byKey(k));
+
+    testWidgets('sans nom a verifier : ni ligne ni lien suppose', (
+      tester,
+    ) async {
+      await _monter(tester, dossier: _dossier());
+      expect(find.byKey(BlocNomAVerifier.cle), findsNothing);
+      expect(find.byKey(TeteDossier.cleLien), findsNothing);
+      expect(find.textContaining('Lien avec le titulaire'), findsNothing);
+    });
+
+    testWidgets('le lien de l\'enfant : ce que la famille a ecrit', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        dossier: _dossier(
+          lien: const LienEnfant(lien: LienTitulaire.autre, precision: 'nièce'),
+        ),
+      );
+      expect(find.text('Lien avec le titulaire : nièce'), findsOneWidget);
+    });
+
+    testWidgets('le lien de l\'enfant : le mot du lien choisi', (tester) async {
+      await _monter(
+        tester,
+        dossier: _dossier(
+          lien: const LienEnfant(lien: LienTitulaire.oncleTante),
+        ),
+      );
+      expect(
+        find.text('Lien avec le titulaire : oncle ou tante'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'la ligne dit le motif en mots et propose « Corriger le nom »',
+      (tester) async {
+        await _monter(
+          tester,
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        expect(find.byKey(BlocNomAVerifier.cle), findsOneWidget);
+        expect(find.text('Nom à vérifier'), findsOneWidget);
+        expect(
+          find.text('Le nom de famille est déjà écrit dans le prénom.'),
+          findsOneWidget,
+        );
+        expect(find.byKey(BlocNomAVerifier.cleCorriger), findsOneWidget);
+      },
+    );
+
+    testWidgets('sans la capacite de corriger : le motif, pas le geste', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        capacites: FauxCapacites.aucune(),
+        noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+      );
+      expect(find.byKey(BlocNomAVerifier.cle), findsOneWidget);
+      expect(find.byKey(BlocNomAVerifier.cleCorriger), findsNothing);
+    });
+
+    testWidgets(
+      'les champs partent de la proposition, le motif est obligatoire',
+      (tester) async {
+        final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+          doublon,
+        ]);
+        await _monter(tester, noms: faux);
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        expect(
+          champ(tester, FeuilleCorrigerNom.clePrenom).controller!.text,
+          'Yasmine',
+        );
+        expect(
+          champ(tester, FeuilleCorrigerNom.cleNom).controller!.text,
+          'Benali',
+        );
+        // Sans motif : refuse, rien ne part.
+        await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+        expect(faux.corrections, isEmpty);
+        expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
+        await tester.enterText(
+          _champsFeuille().last,
+          'Saisie en double confirmee avec la famille',
+        );
+        await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+        expect(faux.corrections.single['profil'], 'e1');
+        expect(faux.corrections.single['prenom'], 'Yasmine');
+        expect(faux.corrections.single['nom'], 'Benali');
+        expect(faux.corrections.single['motif'], isNotEmpty);
+        expect(faux.corrections.single['cle'], isNotEmpty);
+        expect(find.text('Nom corrigé : Yasmine Benali.'), findsOneWidget);
+      },
+    );
+
+    testWidgets('les memes valeurs : « Confirmer le nom », rien ne change', (
+      tester,
+    ) async {
+      const LigneNomAVerifier mot = LigneNomAVerifier(
+        id: 'e1',
+        role: 'student',
+        prenom: 'Mohamed',
+        nom: 'Mohamed Mohamed',
+        motifs: <MotifNom>[MotifNom.motRepeteDansNom],
+      );
+      final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+        mot,
+      ]);
+      await _monter(tester, noms: faux);
+      await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+      // La proposition retire le mot en double.
+      expect(
+        champ(tester, FeuilleCorrigerNom.cleNom).controller!.text,
+        'Mohamed',
+      );
+      expect(find.text('Corriger le nom'), findsWidgets);
+      // Le nom est voulu : la direction le remet tel quel.
+      await tester.enterText(
+        find.byKey(FeuilleCorrigerNom.cleNom),
+        'Mohamed Mohamed',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Confirmer le nom'), findsOneWidget);
+      await tester.enterText(
+        _champsFeuille().last,
+        'Le nom est bien celui de la famille',
+      );
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(faux.corrections.single['nom'], 'Mohamed Mohamed');
+      expect(
+        find.text('Nom confirmé : Mohamed Mohamed Mohamed.'),
+        findsOneWidget,
+      );
+    });
+
+    for (final (String code, String phrase) in <(String, String)>[
+      (
+        'parametre_invalide',
+        'Le prénom et le nom de famille sont obligatoires : remplissez les deux champs, puis réessayez.',
+      ),
+      (
+        'introuvable',
+        'Cette personne n\'existe plus ou n\'est plus active : rouvrez la liste des noms à vérifier.',
+      ),
+      (
+        'etat_incompatible',
+        'Seul le nom d\'un élève ou d\'un titulaire se corrige ici : ouvrez son dossier pour voir son état.',
+      ),
+      (
+        'rien_a_changer',
+        'Le nom est déjà celui-là : choisissez « Confirmer le nom ».',
+      ),
+      ('motif_requis', 'Écrivez un motif de 3 à 500 signes, puis réessayez.'),
+      (
+        'cle_deja_utilisee',
+        'Cette correction a déjà servi pour autre chose : fermez la feuille, rouvrez le dossier, puis recommencez.',
+      ),
+      (
+        'doublon_probable',
+        'Une personne portant ce nom existe déjà. Vérifiez qu\'il ne s\'agit pas d\'un doublon, puis réessayez avec un autre nom.',
+      ),
+    ]) {
+      testWidgets('refus $code : sa phrase, qui dit quoi faire', (
+        tester,
+      ) async {
+        final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+          doublon,
+        ])..refus = GesteRefuse(code);
+        await _monter(tester, noms: faux);
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        await tester.enterText(
+          _champsFeuille().last,
+          'Verifie avec la famille',
+        );
+        await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+        expect(find.text(phrase), findsOneWidget);
+        expect(find.textContaining('connexion'), findsNothing);
+      });
+    }
+
+    testWidgets('un refus de droit : la phrase du droit, pas « connexion »', (
+      tester,
+    ) async {
+      final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+        doublon,
+      ])..refus = const CapaciteManquante();
+      await _monter(tester, noms: faux);
+      await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+      await tester.enterText(_champsFeuille().last, 'Verifie avec la famille');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      expect(find.textContaining('connexion'), findsNothing);
+      expect(find.byKey(FeuilleConfirmation.cleErreur), findsOneWidget);
+    });
+  });
+
+  group('captures R3 V1-BRANCHER-NOMS', skip: sautSansCapture, () {
+    const LigneNomAVerifier doublon = LigneNomAVerifier(
+      id: 'e1',
+      role: 'student',
+      prenom: 'Yasmine Benali',
+      nom: 'Benali',
+      motifs: <MotifNom>[MotifNom.nomDansPrenom],
+    );
+
+    Future<void> prendre(WidgetTester tester, String nom) async =>
+        debugPrint('PNG ${await capturerVue(tester, nom)}');
+
+    for (final (String nom, Size taille) in <(String, Size)>[
+      ('fr_1440', const Size(1440, 1300)),
+      ('fr_1280', const Size(1280, 1300)),
+      ('fr_390', const Size(390, 2400)),
+    ]) {
+      testWidgets('dossier $nom', (tester) async {
+        await _monter(
+          tester,
+          taille: taille,
+          dossier: _dossier(
+            lien: const LienEnfant(
+              lien: LienTitulaire.autre,
+              precision: 'nièce',
+            ),
+          ),
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        await prendre(tester, 'dossier_nom_a_verifier_$nom');
+      });
+      testWidgets('feuille $nom', (tester) async {
+        await _monter(
+          tester,
+          taille: taille,
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        await prendre(tester, 'feuille_corriger_nom_$nom');
+      });
+    }
+
+    testWidgets('feuille, refus, 1440', (tester) async {
+      final FauxNomsAVerifier faux = FauxNomsAVerifier(<LigneNomAVerifier>[
+        doublon,
+      ])..refus = const GesteRefuse('doublon_probable');
+      await _monter(tester, taille: const Size(1440, 1300), noms: faux);
+      await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+      await tester.enterText(_champsFeuille().last, 'Verifie avec la famille');
+      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
+      await prendre(tester, 'feuille_corriger_nom_refus_fr_1440');
+    });
+
+    group('arabe', () {
+      setUp(() => LocaleSettings.setLocale(AppLocale.ar));
+      tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+      testWidgets('feuille, arabe, 1440', (tester) async {
+        await _monter(
+          tester,
+          taille: const Size(1440, 1300),
+          direction: TextDirection.rtl,
+          noms: FauxNomsAVerifier(<LigneNomAVerifier>[doublon]),
+        );
+        await _toucher(tester, find.byKey(BlocNomAVerifier.cleCorriger));
+        await prendre(tester, 'feuille_corriger_nom_ar_1440');
+      });
+    });
+  });
+
   group('rafraichissement de session (CONTRAT-V1 §4.6)', () {
     NotificationTuteur notif(String id, String evenement, {bool lue = false}) =>
         NotificationTuteur(
@@ -1518,6 +2051,30 @@ void main() {
         expect(source.rafraichissements, 1);
       },
     );
+  });
+
+  group('captures R3 V1-GESTES-SUITE', skip: sautSansCapture, () {
+    setUp(masquerRubanDebug);
+
+    Future<void> prendre(WidgetTester tester, String nom) async =>
+        debugPrint('PNG ${await capturerVue(tester, 'v1_gestes_suite_$nom')}');
+
+    for (final (String nom, Size taille) in <(String, Size)>[
+      ('390', const Size(390, 1800)),
+      ('1280', const Size(1280, 1100)),
+    ]) {
+      testWidgets('la famille apres K2 depuis le dossier $nom', (tester) async {
+        final _Monte m = await _monter(tester, enfant: false, taille: taille);
+        await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
+        await _toucher(tester, find.text('Retirer le profil d\'élève').last);
+        await _toucher(tester, find.byKey(FeuilleCorrection.cleContinuer));
+        await tester.enterText(_champsFeuille(), 'Inscrite par erreur');
+        m.familles.arbres['f1'] = _familleAdulteApresK2;
+        await _toucher(tester, find.byKey(FeuilleCorrection.cleConfirmer));
+        expect(find.byKey(FamillePage.clePage), findsOneWidget);
+        await prendre(tester, 'famille_apres_k2_dossier_$nom');
+      });
+    }
   });
 }
 

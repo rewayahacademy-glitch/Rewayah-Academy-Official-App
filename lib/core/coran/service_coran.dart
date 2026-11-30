@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import '../observabilite/journal_dev.dart';
+import 'corpus_tanzil.dart';
 
 /// Le code de l'edition de reference, pose par la migration `0007`.
 ///
@@ -21,7 +23,8 @@ const String codeMushafReference = 'madina-hafs-604';
 /// que l'edition ne soit chargee.
 const int pagesMushafMedine = 604;
 
-/// Une sourate, telle que la table `sourate` l'expose.
+/// Une sourate, telle que le corpus Tanzil la decrit (table `sourate`, et
+/// depuis LIVRES-2 le sommaire du livre « tanzil » du moteur des livres).
 @immutable
 class Sourate {
   /// Cree une sourate.
@@ -61,7 +64,8 @@ class Sourate {
   bool get mecquoise => lieuRevelation == 'mecque';
 }
 
-/// Un verset, tel que la table `verset` l'expose.
+/// Un verset, tel que le corpus Tanzil le donne (table `verset`, et depuis
+/// LIVRES-2 les tranches du livre « tanzil » du moteur des livres).
 ///
 /// **Aucun champ ne porte d'identifiant de fichier**, et c'est l'invariant J6
 /// de l'etape 5 : le Coran n'est pas un PDF pagine, c'est un contenu structure
@@ -212,8 +216,13 @@ class PositionLecture {
 }
 
 /// La lecture du corpus coranique et de la position personnelle.
+///
+/// LIVRES-2 (30/11/2026) : le corpus (sourates, pages, versets, juz) vient du
+/// moteur des livres, jamais de la base ; seules l'edition et la position de
+/// lecture, donnees de la personne, y restent.
 abstract interface class ServiceCoran {
-  /// L'identifiant de l'edition de reference, ou `null` si elle est absente.
+  /// L'identifiant de l'edition de reference en base, ou `null` si elle est
+  /// absente. Sert a la position de lecture (sa cle), et a rien d'autre.
   Future<String?> editionCourante();
 
   /// Les 114 sourates.
@@ -234,14 +243,15 @@ abstract interface class ServiceCoran {
   /// un enseignant qui voulait presenter un verset n'avait aucune API, et une
   /// conversion faite a l'ecran aurait demande de charger les 604 pages.
   ///
-  /// La reponse se LIT dans `verset.page_numero`, la colonne que la migration
-  /// `0007` a posee et que `0013` a remplie depuis Tanzil. Elle ne se calcule
-  /// pas : la pagination appartient a une edition, et une formule la ferait
-  /// mentir des le premier mushaf different.
+  /// La reponse se LIT dans la pagination de Tanzil (le premier verset de
+  /// chaque page, du sommaire du livre « tanzil », la meme que
+  /// `verset.page_numero` en base). Elle ne se calcule pas : la pagination
+  /// appartient a une edition, et une formule la ferait mentir des le premier
+  /// mushaf different.
   ///
   /// Rend `null` quand le verset n'existe pas ou que la lecture echoue -- « je
   /// ne sais pas », jamais « page 1 » : presenter la premiere page a une classe
-  /// parce qu'une requete a echoue serait pire que ne rien presenter.
+  /// parce qu'une lecture a echoue serait pire que ne rien presenter.
   Future<int?> pageDe(int sourate, int verset);
 
   /// La position de lecture de l'eleve, ou `null` s'il n'en a aucune.
@@ -255,30 +265,31 @@ abstract interface class ServiceCoran {
 
   /// Le verset ou commence un juz, ou `null` si le juz n'existe pas.
   ///
-  /// Ajoute a la demande d'Agent C (`TC_CONTRACT_REQUEST_C.md` §4) : la table
-  /// `public.juz` (migration `0007`) porte deja `sourate_depart` et
-  /// `verset_depart` pour les trente juz, remplis par `0013`. Aucune donnee
-  /// nouvelle n'est demandee, seulement une lecture.
+  /// Ajoute a la demande d'Agent C (`TC_CONTRACT_REQUEST_C.md` §4) : les
+  /// trente debuts de juz de Tanzil (les memes que `public.juz` en base).
   Future<({int sourate, int verset})?> debutDeJuz(int juz);
-
-  /// Les versets dont le texte contient [requete].
-  ///
-  /// Rend `null` quand la lecture echoue, comme [sourates] : une liste vide
-  /// dirait « ce mot n'est pas dans le Coran », ce qui serait faux.
-  Future<List<VersetCoran>?> rechercher(String requete, {int limite = 50});
 }
 
-/// L'implementation reelle, au-dessus de PostgREST.
-class ServiceCoranSupabase implements ServiceCoran {
-  /// Cree le service.
-  ServiceCoranSupabase(this._client);
+/// L'implementation reelle (lot LIVRES-2, 30/11/2026) : le texte du Coran du
+/// moteur des livres ([CorpusTanzil] : fichiers statiques versionnes, gardes
+/// sur l'appareil, zero requete en base pour lire une page), la position de
+/// lecture en base (`student_reading_position`, une donnee de la personne).
+///
+/// Avant ce lot, chaque page faisait deux lectures PostgREST (`verset`,
+/// `page_mushaf`), et la salle en lisait autant pour les pages voisines. Les
+/// tables restent en base, intactes ; l'application ne les lit plus.
+class ServiceCoranLivres implements ServiceCoran {
+  /// Cree le service. [client] n'est demande qu'a la premiere lecture ou
+  /// ecriture de la position : lire le Coran ne touche jamais la base.
+  ServiceCoranLivres({required this._corpus, required this._client});
 
-  final SupabaseClient _client;
+  final CorpusTanzil _corpus;
+  final SupabaseClient Function() _client;
 
   /// L'edition, resolue une seule fois par session.
   ///
   /// La table n'a qu'une ligne et ne change jamais en cours d'usage : la
-  /// relire a chaque tour de page ajouterait un aller-retour par page.
+  /// relire a chaque enregistrement de position ajouterait un aller-retour.
   String? _editionEnCache;
 
   @override
@@ -287,7 +298,7 @@ class ServiceCoranSupabase implements ServiceCoran {
       return _editionEnCache;
     }
     try {
-      final Map<String, dynamic>? ligne = await _client
+      final Map<String, dynamic>? ligne = await _client()
           .from('mushaf')
           .select('id')
           .eq('code', codeMushafReference)
@@ -304,11 +315,7 @@ class ServiceCoranSupabase implements ServiceCoran {
   @override
   Future<List<Sourate>?> sourates() async {
     try {
-      final List<Map<String, dynamic>> lignes = await _client
-          .from('sourate')
-          .select()
-          .order('numero');
-      return lignes.map(Sourate.depuisJson).toList();
+      return (await _corpus.sommaire()).sourates;
     } catch (erreur) {
       journalDev('sourates indisponibles : $erreur');
       return null;
@@ -317,29 +324,8 @@ class ServiceCoranSupabase implements ServiceCoran {
 
   @override
   Future<PageCoran?> page(int numero) async {
-    final String? edition = await editionCourante();
-    if (edition == null) {
-      return null;
-    }
     try {
-      final List<Map<String, dynamic>> lignes = await _client
-          .from('verset')
-          .select()
-          .eq('mushaf_id', edition)
-          .eq('page_numero', numero)
-          .order('sourate_numero')
-          .order('numero');
-      final List<Map<String, dynamic>> pages = await _client
-          .from('page_mushaf')
-          .select('juz_numero')
-          .eq('mushaf_id', edition)
-          .eq('numero', numero)
-          .limit(1);
-      return PageCoran(
-        numero: numero,
-        versets: lignes.map(VersetCoran.depuisJson).toList(),
-        juzNumero: pages.isEmpty ? null : pages.first['juz_numero'] as int?,
-      );
+      return await _corpus.page(numero);
     } catch (erreur) {
       journalDev('page $numero indisponible : $erreur');
       return null;
@@ -348,22 +334,8 @@ class ServiceCoranSupabase implements ServiceCoran {
 
   @override
   Future<int?> pageDe(int sourate, int verset) async {
-    final String? edition = await editionCourante();
-    if (edition == null) {
-      return null;
-    }
     try {
-      // `maybeSingle` et non `limit(1)` : la contrainte `verset_unique` porte
-      // exactement ce triplet, donc deux lignes signifieraient un corpus
-      // corrompu -- et il vaut mieux le voir que l'arrondir a la premiere.
-      final Map<String, dynamic>? ligne = await _client
-          .from('verset')
-          .select('page_numero')
-          .eq('mushaf_id', edition)
-          .eq('sourate_numero', sourate)
-          .eq('numero', verset)
-          .maybeSingle();
-      return ligne?['page_numero'] as int?;
+      return (await _corpus.sommaire()).pageDe(sourate, verset);
     } catch (erreur) {
       journalDev('page de $sourate:$verset indisponible : $erreur');
       return null;
@@ -377,7 +349,7 @@ class ServiceCoranSupabase implements ServiceCoran {
       return null;
     }
     try {
-      final Map<String, dynamic>? ligne = await _client
+      final Map<String, dynamic>? ligne = await _client()
           .from('student_reading_position')
           .select()
           .eq('student_profile_id', profilId)
@@ -400,7 +372,7 @@ class ServiceCoranSupabase implements ServiceCoran {
       return false;
     }
     try {
-      await _client.from('student_reading_position').upsert(<String, dynamic>{
+      await _client().from('student_reading_position').upsert(<String, dynamic>{
         'student_profile_id': profilId,
         'mushaf_id': edition,
         'page_mushaf': position.page,
@@ -424,53 +396,27 @@ class ServiceCoranSupabase implements ServiceCoran {
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async {
     try {
-      final Map<String, dynamic>? ligne = await _client
-          .from('juz')
-          .select('sourate_depart, verset_depart')
-          .eq('numero', juz)
-          .maybeSingle();
-      if (ligne == null) {
-        return null;
-      }
-      return (
-        sourate: ligne['sourate_depart'] as int,
-        verset: ligne['verset_depart'] as int,
-      );
+      final List<({int sourate, int verset})> debuts =
+          (await _corpus.sommaire()).debutsDesJuz;
+      return juz < 1 || juz > debuts.length ? null : debuts[juz - 1];
     } catch (erreur) {
       journalDev('debut du juz $juz indisponible : $erreur');
       return null;
     }
   }
-
-  @override
-  Future<List<VersetCoran>?> rechercher(
-    String requete, {
-    int limite = 50,
-  }) async {
-    final String? edition = await editionCourante();
-    if (edition == null) {
-      return null;
-    }
-    try {
-      final List<Map<String, dynamic>> lignes = await _client
-          .from('verset')
-          .select()
-          .eq('mushaf_id', edition)
-          .ilike('texte', '%$requete%')
-          .order('sourate_numero')
-          .order('numero')
-          .limit(limite);
-      return lignes.map(VersetCoran.depuisJson).toList();
-    } catch (erreur) {
-      journalDev('recherche "$requete" indisponible : $erreur');
-      return null;
-    }
-  }
 }
+
+/// Le corpus Tanzil du moteur des livres.
+final Provider<CorpusTanzil> corpusTanzilProvider = Provider<CorpusTanzil>(
+  (Ref ref) => CorpusTanzil(chargeur: ref.watch(chargeurLivresProvider)),
+);
 
 /// Le service de lecture employe par l'application.
 final Provider<ServiceCoran> serviceCoranProvider = Provider<ServiceCoran>(
-  (Ref ref) => ServiceCoranSupabase(Supabase.instance.client),
+  (Ref ref) => ServiceCoranLivres(
+    corpus: ref.watch(corpusTanzilProvider),
+    client: () => Supabase.instance.client,
+  ),
 );
 
 /// Les 114 sourates, chargees une fois.
@@ -481,9 +427,9 @@ final FutureProvider<List<Sourate>?> souratesProvider =
 
 /// Une page du mushaf.
 ///
-/// **Une famille par numero de page, et rien de plus gourmand** : un lecteur
-/// ouvre une page a la fois, et charger les 604 d'avance ferait transiter tout
-/// le corpus pour lire une ligne.
+/// **Une famille par numero de page** : un lecteur ouvre une page a la fois.
+/// Depuis LIVRES-2, la lire ne coute rien a la base : elle vient de la tranche
+/// de vingt pages du moteur des livres, gardee sur l'appareil.
 final FutureProviderFamily<PageCoran?, int> pageCoranProvider =
     FutureProvider.family<PageCoran?, int>(
       (Ref ref, int numero) => ref.watch(serviceCoranProvider).page(numero),

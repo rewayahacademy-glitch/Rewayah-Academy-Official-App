@@ -270,11 +270,14 @@ class Parution(unittest.TestCase):
 
 def segments_du_mushaf() -> dict[str, str]:
     """Le texte de chaque verset dans les donnees du Mushaf de l'application (KFGQPC UthmanicHafs v3.0, signes de pause
-    compris), tel que tool/generer_layout_madina_15.dart l'a ecrit : segments « sourate:verset:drapeaux:texte »."""
-    dart = "".join(f.read_text(encoding="utf-8") for f in
-                   sorted((SITE.parent / "lib" / "core" / "tc_coran" / "donnees").glob("layout_madina_15_p*.g.dart")))
+    compris), tel que tool/generer_layout_madina_15.dart l'a ecrit : segments « sourate:verset:drapeaux:texte ».
+    Depuis LIVRES-2 (30/11/2026), ces donnees sont les fichiers du livre « madina15 » servis par le site
+    (web/livres/madina15-p*.json, cle « donnees »), et non plus lib/core/tc_coran/donnees/*.g.dart."""
+    donnees = []
+    for f in sorted((SITE.parent / "web" / "livres").glob("madina15-p*.json")):
+        donnees.extend(json.loads(f.read_text(encoding="utf-8"))["donnees"])
     morceaux: dict[str, list[str]] = {}
-    for sourate, verset, _drapeaux, texte_verset in re.findall(r"(\d+):(\d+):(\d):([^¦\\']*)", dart):
+    for sourate, verset, _drapeaux, texte_verset in re.findall(r"(\d+):(\d+):(\d):([^¦\n]*)", "\n".join(donnees)):
         morceaux.setdefault(f"{sourate}:{verset}", []).append(texte_verset)
     return {cle: " ".join(t) for cle, t in morceaux.items()}
 

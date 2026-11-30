@@ -119,14 +119,10 @@ void main() {
     });
   });
 
-  test('aucun lien mort : Eleves, Familles et Equipe pointent vers des pages '
-      'existantes ou enregistrees ; l ancienne page Equipe n est plus liee', () {
-    expect(cibleEleves, startsWith(Routes.adminPersonnesComptes));
-    expect(cibleFamilles, startsWith(Routes.adminPersonnesComptes));
-    expect(cibleEquipe, Routes.adminPersonnes);
-    // V1-E-EQUIPE : l'Equipe de la direction mene a sa page enregistree, et
-    // l'ancienne adresse y redirige ; les contacts masques ont leur sous-lien.
-    expect(cibleEquipeDirection, RoutesGestionEleves.equipe);
+  test('aucun lien mort : Eleves, Familles et Equipe pointent vers leurs '
+      'pages enregistrees', () {
+    expect(AdminDomaine.elevesFamilles.chemin, RoutesGestionEleves.eleves);
+    expect(AdminDomaine.equipe.chemin, RoutesGestionEleves.equipe);
     final List<String> equipe = <String>[
       for (final SousLien l in sousLiensAdmin()[AdminDomaine.equipe]!) l.chemin,
     ];
@@ -135,44 +131,13 @@ void main() {
     expect(equipe, isNot(contains(Routes.adminPersonnesEquipe)));
     final List<SousLien> liens = sousLiensAdmin()[AdminDomaine.elevesFamilles]!;
     expect(liens.map((SousLien l) => l.chemin), <String>[
-      cibleEleves,
-      cibleFamilles,
+      RoutesGestionEleves.eleves,
+      RoutesGestionEleves.familles,
+      Routes.adminPersonnesReprises,
     ]);
   });
 
   group('le domaine allume et le sous-lien courant', () {
-    test('les pages de l ancien Personnes ont change de domaine', () {
-      expect(
-        domaineAffiche(AdminDomaine.personnes, Routes.adminPersonnesComptes),
-        AdminDomaine.elevesFamilles,
-      );
-      expect(
-        domaineAffiche(
-          AdminDomaine.personnes,
-          Routes.adminPersonnesCandidatures,
-        ),
-        AdminDomaine.equipe,
-      );
-      expect(
-        domaineAffiche(
-          AdminDomaine.personnes,
-          Routes.adminPersonnesInvitations,
-        ),
-        AdminDomaine.inscriptions,
-      );
-    });
-
-    test('les classes sortent d Operations, le reste y reste', () {
-      expect(
-        domaineAffiche(AdminDomaine.operations, Routes.adminOperationsGroupes),
-        AdminDomaine.classes,
-      );
-      expect(
-        domaineAffiche(AdminDomaine.operations, Routes.adminOperationsOffres),
-        AdminDomaine.operations,
-      );
-    });
-
     test(
       'la file ouverte allume son sous-lien, la file par defaut sans requete',
       () {
@@ -279,7 +244,7 @@ void main() {
       // Le domaine a des sous-liens ; son toucher ouvre quand meme sa page.
       await tester.tap(find.byTooltip(AdminDomaine.elevesFamilles.libelle));
       await tester.pump();
-      expect(allees, <String>[cibleEleves]);
+      expect(allees, <String>[RoutesGestionEleves.eleves]);
     });
   });
 }

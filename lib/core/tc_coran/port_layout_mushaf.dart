@@ -114,6 +114,8 @@ class LayoutPage {
     this.hizb,
     this.rubDansHizb,
     this.quartsDebutes = const <int>[],
+    this.nomsSourates = const <int, String>{},
+    this.basmala,
   });
 
   /// La page concernee.
@@ -141,6 +143,13 @@ class LayoutPage {
 
   /// Les quarts de hizb (1 a 240) qui commencent sur cette page.
   final List<int> quartsDebutes;
+
+  /// Le nom, tel que l'edition l'ecrit, de chaque sourate que la page montre
+  /// (cadre, en-tete de page). Vide quand la source ne les donne pas.
+  final Map<int, String> nomsSourates;
+
+  /// La basmala imprimee de l'edition, quand la source la donne.
+  final String? basmala;
 }
 
 /// La source de mise en page du mushaf.

@@ -46,6 +46,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -233,7 +234,7 @@ class VueGlobaleFinanceContenu extends StatelessWidget {
   /// « Ouvrir les classes » et le titre « Groupes » est note pour le
   /// directeur, le renommage est hors perimetre.
   static String routeDe(CibleAlerteFinance cible) => switch (cible) {
-    CibleAlerteFinance.comptes => Routes.adminPersonnesComptes,
+    CibleAlerteFinance.comptes => RoutesGestionEleves.familles,
     CibleAlerteFinance.classes => Routes.adminOperationsGroupes,
   };
 

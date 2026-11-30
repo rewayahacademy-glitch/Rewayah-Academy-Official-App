@@ -46,7 +46,7 @@ class VueFocusClasse extends ConsumerWidget {
           invitation: t.eleve.coran.indisponibleDetail,
           icone: AppIcons.horsLigne,
           libelleAction: t.eleve.coran.reessayer,
-          onAction: () => ref.invalidate(pageCorpusProvider(vue.numero)),
+          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
         ),
       );
     }

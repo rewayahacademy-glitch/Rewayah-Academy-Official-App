@@ -3,6 +3,7 @@
 // exemples JSON du contrat. Aucune valeur n'est devinee : un champ absent
 // reste nul.
 
+import '../identite/lien_titulaire.dart';
 import 'modeles_personnes.dart';
 
 String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
@@ -13,6 +14,30 @@ List<Map<String, dynamic>> _liste(Object? v) => v is List
           .map((m) => m.cast<String, dynamic>())
           .toList()
     : const <Map<String, dynamic>>[];
+
+/// Le lien d'un enfant avec le titulaire, tel que la famille l'a donne a
+/// l'inscription (`{"lien": "autre", "precision": "nièce", "nomConfirme": true}`).
+/// Une demande ancienne n'a pas de lien : [LienEnfant.depuisJson] rend alors
+/// nul, rien n'est suppose.
+class LienEnfant {
+  /// Cree un lien.
+  const LienEnfant({required this.lien, this.precision});
+
+  /// Lit le lien d'une reponse (`lien` de `dossier_eleve`, `lire_famille`) ;
+  /// nul sans lien lisible.
+  static LienEnfant? depuisJson(Object? v) {
+    if (v is! Map) return null;
+    final LienTitulaire? l = LienTitulaire.depuisSql(v['lien']);
+    if (l == null) return null;
+    return LienEnfant(lien: l, precision: _s(v['precision']));
+  }
+
+  /// Le lien choisi.
+  final LienTitulaire lien;
+
+  /// Ce que la famille a ecrit quand le lien est `autre`.
+  final String? precision;
+}
 
 /// La phase serveur (`en_classe`...) vers l'enum.
 PhaseEleve phaseDepuisSql(String? v) => switch (v) {
@@ -31,6 +56,7 @@ SignalEleve signalDepuisSql(String? v) => switch (v) {
   'signalement_ouvert' => SignalEleve.signalementOuvert,
   'demande_famille' => SignalEleve.demandeFamille,
   'depart_prevu' => SignalEleve.departPrevu,
+  'acces_echu' => SignalEleve.accesEchu,
   _ => SignalEleve.inconnu,
 };
 
@@ -231,6 +257,7 @@ class LigneFamille {
     this.langue,
     this.fuseau,
     this.responsable,
+    this.titulaireId,
   });
 
   /// Lit une ligne du serveur.
@@ -243,6 +270,7 @@ class LigneFamille {
       id: _s(j['id']) ?? '',
       nom: _s(j['nom']) ?? '',
       etat: etatFamilleDepuisSql(_s(j['etat'])),
+      titulaireId: _s(t['id']),
       titulairePrenom: _s(t['prenom']) ?? '',
       titulaireNom: _s(t['nom']) ?? '',
       secondAdulte: j['secondAdulte'] == true,
@@ -298,6 +326,9 @@ class LigneFamille {
 
   /// Nom du collaborateur responsable du dossier.
   final String? responsable;
+
+  /// L'identifiant du profil du titulaire (la suppression groupee).
+  final String? titulaireId;
 }
 
 /// Un adulte de l'arbre (titulaire, second adulte, autre adulte).
@@ -315,6 +346,8 @@ class NoeudAdulte {
     this.apprend = false,
     this.eleve,
     this.invitationStatut,
+    this.role,
+    this.profilRetire = false,
   });
 
   /// Lit un adulte.
@@ -330,11 +363,13 @@ class NoeudAdulte {
       courriel: _s(j['courriel']),
       whatsapp: _s(j['whatsapp']),
       compte: _s(j['compte']),
-      apprend: j['apprend'] == true,
+      apprend: j['apprend'] == true || e is Map,
       eleve: e is Map
           ? NoeudEnfant.depuisJson(e.cast<String, dynamic>())
           : null,
       invitationStatut: inv is Map ? _s(inv['statut']) : null,
+      role: _s(j['role']),
+      profilRetire: j['profilRetire'] == true,
     );
   }
 
@@ -370,6 +405,64 @@ class NoeudAdulte {
 
   /// Statut d'une invitation en cours (second adulte).
   final String? invitationStatut;
+
+  /// Le role du compte (`guardian`, `student`), tel que le serveur le rend
+  /// (`lire_famille`, V1-FAMILLE-GESTES) ; nul s'il ne le rend pas.
+  final String? role;
+
+  /// Un profil d'eleve adulte retire existe : il se retablit, il ne se recree
+  /// pas (`lire_famille`, V1-FAMILLE-GESTES).
+  final bool profilRetire;
+
+  /// Vrai pour un compte de tuteur.
+  bool get tuteur => role == 'guardian';
+}
+
+/// Un profil retire comme profil en double (`lire_famille.doublesRetires`,
+/// V1-FAMILLE-GESTES) : qui, quand, et le profil garde de la meme personne.
+class DoubleRetire {
+  /// Cree.
+  const DoubleRetire({
+    required this.id,
+    required this.prenom,
+    required this.nom,
+    this.retireLe,
+    this.gardeId,
+    this.gardePrenom = '',
+    this.gardeNom = '',
+  });
+
+  /// Lit une ligne.
+  factory DoubleRetire.depuisJson(Map<String, dynamic> j) => DoubleRetire(
+    id: _s(j['id']) ?? '',
+    prenom: _s(j['prenom']) ?? '',
+    nom: _s(j['nom']) ?? '',
+    retireLe: DateTime.tryParse(_s(j['retireLe']) ?? ''),
+    gardeId: _s(j['garde']),
+    gardePrenom: _s(j['gardePrenom']) ?? '',
+    gardeNom: _s(j['gardeNom']) ?? '',
+  );
+
+  /// Le profil retire.
+  final String id;
+
+  /// Son prenom.
+  final String prenom;
+
+  /// Son nom.
+  final String nom;
+
+  /// Quand il a ete retire.
+  final DateTime? retireLe;
+
+  /// Le profil garde.
+  final String? gardeId;
+
+  /// Le prenom du profil garde.
+  final String gardePrenom;
+
+  /// Le nom du profil garde.
+  final String gardeNom;
 }
 
 /// Un enfant (ou la fiche d'eleve d'un adulte) dans l'arbre.
@@ -387,10 +480,12 @@ class NoeudEnfant {
     this.photo = false,
     this.classe,
     this.depart,
+    this.lien,
   });
 
   /// Lit un noeud.
   factory NoeudEnfant.depuisJson(Map<String, dynamic> j) => NoeudEnfant(
+    lien: LienEnfant.depuisJson(j['lien']),
     id: _s(j['id']) ?? '',
     matricule: _s(j['matricule']),
     prenom: _s(j['prenom']) ?? '',
@@ -436,6 +531,9 @@ class NoeudEnfant {
 
   /// Depart.
   final DepartEleve? depart;
+
+  /// Le lien avec le titulaire, quand la famille l'a donne.
+  final LienEnfant? lien;
 }
 
 /// Ce que les enseignants ont echange : nombre et date, jamais le texte (C1).
@@ -468,6 +566,7 @@ class Famille {
     this.responsable,
     this.secondAdulte,
     this.demandeReference,
+    this.doublesRetires = const <DoubleRetire>[],
   });
 
   /// Lit la reponse de `lire_famille` ; nul si le foyer n'existe pas.
@@ -505,6 +604,9 @@ class Famille {
             : null,
       ),
       journal: _liste(j['journal']).map(LigneJournal.depuisJson).toList(),
+      doublesRetires: _liste(j['doublesRetires'])
+          .map(DoubleRetire.depuisJson)
+          .toList(),
     );
   }
 
@@ -538,7 +640,8 @@ class Famille {
   /// Les enfants.
   final List<NoeudEnfant> enfants;
 
-  /// Adultes qui apprennent sans etre titulaire ni second adulte.
+  /// Les autres adultes : ceux qui apprennent sans etre titulaire ni second
+  /// adulte, et ceux dont le profil d'eleve adulte a ete retire.
   final List<NoeudAdulte> autresAdultes;
 
   /// Reference `CAND-...` de la demande.
@@ -549,6 +652,9 @@ class Famille {
 
   /// Les 20 dernieres lignes du journal.
   final List<LigneJournal> journal;
+
+  /// Les profils retires comme doubles (V1-FAMILLE-GESTES).
+  final List<DoubleRetire> doublesRetires;
 }
 
 /// Le dossier d'un eleve : l'enveloppe `dossier_eleve` ajoute a la fiche.
@@ -561,6 +667,7 @@ class DossierEleve {
     this.anneeNaissance,
     this.famille,
     this.depart,
+    this.lien,
   });
 
   /// Lit les champs ajoutes par `dossier_eleve` (la fiche existante est lue
@@ -568,6 +675,7 @@ class DossierEleve {
   factory DossierEleve.depuisJson(Map<String, dynamic> j) {
     final Object? f = j['famille'];
     return DossierEleve(
+      lien: LienEnfant.depuisJson(j['lien']),
       phase: phaseDepuisSql(_s(j['phase'])),
       signaux: _signaux(j['signaux']),
       anneeNaissance: (j['anneeNaissance'] as num?)?.toInt(),
@@ -601,4 +709,7 @@ class DossierEleve {
 
   /// Journal.
   final List<LigneJournal> journal;
+
+  /// Le lien avec le titulaire, quand la famille l'a donne.
+  final LienEnfant? lien;
 }

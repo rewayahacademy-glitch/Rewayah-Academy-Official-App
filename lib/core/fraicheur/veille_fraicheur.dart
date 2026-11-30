@@ -35,6 +35,7 @@ import '../appairage/service_appairage.dart'
     show appareilsDuFoyerProvider, elevesDuFoyerProvider;
 import '../candidature/entretien_candidat.dart' show monEntretienProvider;
 import '../capacites/consentements_supabase.dart' show accordsTitulaireProvider;
+import '../communications/visibilite_onglet.dart';
 import '../dossier/service_dossier.dart' show etatDossierProvider;
 import '../enseignant/port_remplacements.dart' show offresCommunesProvider;
 import '../enseignant/service_enseignant.dart';
@@ -186,8 +187,24 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
     return;
   }
   final PortVeille port = ref.watch(portVeilleProvider);
+  final PortVisibilite visibilite = ref.watch(portVisibiliteProvider);
   StreamSubscription<SignalVeille>? abonnement;
   Timer? nonRejointe;
+  // PERF-C (29/11/2026) : en production, le 29/11, un candidat dont l'onglet
+  // restait cache relisait ses notifications 15 a 21 fois par heure : le
+  // navigateur ralentit le battement du canal d'un onglet cache, le canal se
+  // rejoint en boucle, et chaque jointure faisait tout relire. Cachee,
+  // l'application note la jointure et relit tout une fois, a son retour. Un
+  // changement signale par le serveur (une ligne precise) reste relu tout de
+  // suite.
+  bool visible = visibilite.visible;
+  bool aRelireAuRetour = false;
+
+  void toutRelire() {
+    for (final FamilleLecture famille in FamilleLecture.values) {
+      invaliderFamille(ref, famille);
+    }
+  }
 
   void ouvrir() {
     unawaited(abonnement?.cancel());
@@ -211,6 +228,10 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
       (SignalVeille signal) {
         if (signal is CanalRejoint) {
           nonRejointe?.cancel();
+          if (!visible) {
+            aRelireAuRetour = true;
+            return;
+          }
         }
         for (final FamilleLecture famille in famillesPourSignal(signal)) {
           invaliderFamille(ref, famille);
@@ -233,8 +254,18 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   }
 
   ouvrir();
+  final StreamSubscription<bool> vue = visibilite.changements().listen((
+    bool v,
+  ) {
+    visible = v;
+    if (v && aRelireAuRetour) {
+      aRelireAuRetour = false;
+      toutRelire();
+    }
+  });
   ref.onDispose(() {
     nonRejointe?.cancel();
+    unawaited(vue.cancel());
     unawaited(abonnement?.cancel());
   });
 
@@ -248,8 +279,10 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
     final bool estHorsLigne = apres.value ?? false;
     if (etaitHorsLigne && !estHorsLigne) {
       ouvrir();
-      for (final FamilleLecture famille in FamilleLecture.values) {
-        invaliderFamille(ref, famille);
+      if (visible) {
+        toutRelire();
+      } else {
+        aRelireAuRetour = true;
       }
     }
   });

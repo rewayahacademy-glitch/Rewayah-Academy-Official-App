@@ -8,6 +8,7 @@ import '../../core/coran/service_coran.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart' show prechargerLivresALaLecture;
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/layout_lignes_indisponible.dart';
 import '../../core/tc_coran/layout_madina_15.dart';
@@ -180,6 +181,9 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   void initState() {
     super.initState();
     unawaited(_lirePositions());
+    // LIVRES-2 : la page ouverte arrive seule (sa tranche) ; le reste du
+    // Coran suit en tache de fond, au bon moment (sans effet dans les tests).
+    prechargerLivresALaLecture(ref);
   }
 
   @override

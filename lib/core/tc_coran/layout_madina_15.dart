@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+import '../livres/catalogue_madina15.g.dart';
+import '../livres/chargeur_livres.dart';
+import '../livres/livre_tranches.dart';
 import '../theme/app_typography.dart' show AppFontFamily;
-import 'donnees/layout_madina_15.g.dart';
 import 'port_layout_mushaf.dart';
 
 /// La famille de police du texte de la mise en page de Medine (MUSHAF-15L).
@@ -34,46 +36,123 @@ const int lignesPagesDebutMadina15 = 8;
 /// La proportion du cadre de texte, largeur divisee par hauteur.
 const double ratioCadreMadina15 = 0.7;
 
-/// Le nom arabe de la sourate [numero] (1 a 114), tel que le KFGQPC l'ecrit.
-String nomSourateMadina15(int numero) => layoutMadina15NomsSourates[numero - 1];
+/// Le sommaire du livre « madina15 » : les noms arabes des 114 sourates tels
+/// que le KFGQPC les ecrit, et la basmala imprimee (le texte du verset 1:1,
+/// sans numero), pour la ligne qui ouvre chaque sourate sauf Al-Fatiha et
+/// At-Tawba.
+@immutable
+class SommaireMadina15 {
+  /// Cree le sommaire.
+  const SommaireMadina15({required this.noms, required this.basmala});
+
+  /// Lit le JSON du sommaire.
+  factory SommaireMadina15.depuisJson(Map<String, Object?> json) =>
+      SommaireMadina15(
+        noms: List<String>.unmodifiable(
+          (json['sourates']! as List<Object?>).cast<String>(),
+        ),
+        basmala: json['basmala']! as String,
+      );
+
+  /// Les noms des sourates, du rang 1 (indice 0) au rang 114.
+  final List<String> noms;
+
+  /// La basmala imprimee.
+  final String basmala;
+}
+
+/// Une tranche du livre « madina15 » : les pages au format du generateur,
+/// a partir de [premierePage].
+@immutable
+class TrancheMadina15 {
+  /// Cree la tranche.
+  const TrancheMadina15({required this.premierePage, required this.pages});
+
+  /// Lit le JSON d'une tranche.
+  factory TrancheMadina15.depuisJson(
+    Map<String, Object?> json,
+    int premierePage,
+  ) => TrancheMadina15(
+    premierePage: premierePage,
+    pages: List<String>.unmodifiable(
+      (json['donnees']! as List<Object?>).cast<String>(),
+    ),
+  );
+
+  /// Le numero de sa premiere page.
+  final int premierePage;
+
+  /// Ses pages, au format de `tool/generer_layout_madina_15.dart`.
+  final List<String> pages;
+}
 
 /// La mise en page du Mushaf de Medine : 604 pages de 15 lignes (8 pour les
 /// pages 1 et 2), d'apres le texte KFGQPC UthmanicHafs v3.0 et ses sauts de
 /// ligne (paquet `@quran.ws/text` 0.1.0, valides contre `hafsData_v2-0.csv`
-/// du KFGQPC). Voir `donnees/LISEZMOI.md`.
+/// du KFGQPC). Voir `docs/current/coran/DONNEES-MUSHAF-MADINA-15.md`.
 ///
 /// Une source **reelle** : elle ne devine ni ne rearrange rien, elle lit ce que
-/// le generateur (`tool/generer_layout_madina_15.dart`) a ecrit. Les sources de
-/// donnees sont des chaines compactes, analysees page par page a la demande.
+/// le generateur (`tool/generer_layout_madina_15.dart`) a ecrit.
+///
+/// LIVRES-2 (30/11/2026) : ces donnees ne sont plus compilees dans le code
+/// (4,04 Mo de JavaScript, arabe echappe). C'est le livre « madina15 » du
+/// moteur des livres : des fichiers statiques versionnes (`web/livres/`), lus
+/// par tranche de vingt pages a la demande, gardes sur l'appareil, et
+/// analyses page par page.
 class LayoutMadina15 implements PortLayoutMushaf {
-  /// Cree la source sur [pages] (les 604 chaines generees par defaut).
-  // ignore: prefer_initializing_formals
-  LayoutMadina15({List<String> pages = layoutMadina15Pages}) : _pages = pages;
+  /// Cree la source sur [chargeur].
+  LayoutMadina15({required ChargeurLivres chargeur, LivreTranches? livre})
+    : _lecteur = LecteurLivre<SommaireMadina15, TrancheMadina15>(
+        livre: livre ?? livreMadina15,
+        chargeur: chargeur,
+        lireSommaire: SommaireMadina15.depuisJson,
+        lireTranche: TrancheMadina15.depuisJson,
+      );
 
-  final List<String> _pages;
+  final LecteurLivre<SommaireMadina15, TrancheMadina15> _lecteur;
   final Map<int, LayoutPage> _cache = <int, LayoutPage>{};
+
+  /// Le livre lu.
+  LivreTranches get livre => _lecteur.livre;
 
   @override
   Future<DisponibiliteLayout> disponibilite() async =>
       DisponibiliteLayout.fidele;
 
+  /// La page [numeroPage], ou `null` hors de 1 a 604. Leve `EchecLivre`
+  /// quand sa tranche n'a pas pu etre lue : l'ecran le dit et propose
+  /// « Reessayer », il ne compose jamais une page approchee a la place.
   @override
-  Future<LayoutPage?> layoutDe(int numeroPage) async => depuis(numeroPage);
-
-  /// La page [numeroPage], ou `null` hors de 1 a 604. Synchrone : les donnees
-  /// sont en memoire.
-  LayoutPage? depuis(int numeroPage) {
-    if (numeroPage < 1 || numeroPage > _pages.length) return null;
-    return _cache.putIfAbsent(
+  Future<LayoutPage?> layoutDe(int numeroPage) async {
+    if (numeroPage < 1 || numeroPage > livre.nombrePages) return null;
+    final LayoutPage? deja = _cache[numeroPage];
+    if (deja != null) return deja;
+    final SommaireMadina15 sommaire = await _lecteur.sommaire();
+    final TrancheMadina15? tranche = await _lecteur.tranche(numeroPage);
+    if (tranche == null) return null;
+    return _cache[numeroPage] = analyserPageMadina15(
       numeroPage,
-      () => analyserPageMadina15(numeroPage, _pages[numeroPage - 1]),
+      tranche.pages[numeroPage - tranche.premierePage],
+      sommaire: sommaire,
     );
   }
+
+  /// Le sommaire (noms des sourates, basmala).
+  Future<SommaireMadina15> sommaire() => _lecteur.sommaire();
+
+  /// Telecharge et garde tout le livre, sans le decoder.
+  Future<bool> toutPrecharger() => _lecteur.toutPrecharger();
 }
 
 /// Analyse une page generee (format dans `tool/generer_layout_madina_15.dart`).
+/// Avec [sommaire], la page porte les noms des sourates qu'elle montre et la
+/// basmala ([LayoutPage.nomsSourates], [LayoutPage.basmala]).
 @visibleForTesting
-LayoutPage analyserPageMadina15(int numeroPage, String donnee) {
+LayoutPage analyserPageMadina15(
+  int numeroPage,
+  String donnee, {
+  SommaireMadina15? sommaire,
+}) {
   final List<String> brut = donnee.split('\n');
   final List<String> entete = brut.first.split(';');
   final List<int> quarts = entete.length > 3 && entete[3].isNotEmpty
@@ -120,6 +199,12 @@ LayoutPage analyserPageMadina15(int numeroPage, String donnee) {
         );
     }
   }
+  final Set<int> sourates = <int>{
+    for (final SectionLigne l in lignes) ...<int>[
+      ?l.sourate,
+      for (final SegmentVersetLigne s in l.segments) s.sourate,
+    ],
+  };
   return LayoutPage(
     numeroPage: numeroPage,
     lignes: List<SectionLigne>.unmodifiable(lignes),
@@ -131,6 +216,12 @@ LayoutPage analyserPageMadina15(int numeroPage, String donnee) {
     hizb: int.parse(entete[1]),
     rubDansHizb: int.parse(entete[2]),
     quartsDebutes: quarts,
+    nomsSourates: sommaire == null
+        ? const <int, String>{}
+        : Map<int, String>.unmodifiable(<int, String>{
+            for (final int s in sourates) s: sommaire.noms[s - 1],
+          }),
+    basmala: sommaire?.basmala,
   );
 }
 
@@ -147,13 +238,6 @@ SegmentVersetLigne _segment(String s) {
     termineLAyah: f & 2 != 0,
   );
 }
-
-/// La basmala imprimee (le texte du verset 1:1, sans numero), pour la ligne
-/// qui ouvre chaque sourate sauf Al-Fatiha et At-Tawba.
-final String basmalaMadina15 = analyserPageMadina15(
-  1,
-  layoutMadina15Pages.first,
-).lignes[1].segments.first.texte;
 
 /// Les reperes imprimes de la page, en arabe quelle que soit la langue de
 /// l'interface : c'est le texte de l'edition, pas un libelle d'ecran (il ne

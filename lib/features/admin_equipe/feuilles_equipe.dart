@@ -1,8 +1,9 @@
-// BE-2b : les feuilles de l'ecran « Equipe » : nouvelle mission, accorder une
-// mission, retirer une mission, archiver une mission, inviter une personne,
-// revoquer une invitation, et le detail d'une attribution.
+// BE-2b : les feuilles des missions : nouvelle mission, donner ou changer la
+// mission d'une personne de l'equipe (EQUIPE-UNE-ENTREE, depuis sa page ; la
+// liste de tous les comptes de « Accorder une mission » n'existe plus), retirer
+// une mission, archiver une mission, revoquer une invitation.
 //
-// Accorder, retirer, creer, archiver et inviter sont des actions SENSIBLES
+// Donner, changer, retirer, creer et archiver sont des actions SENSIBLES
 // (DECISION-FLUIDITE) : on les attend, avec l'animation du bouton (`enCours`),
 // jamais d'effet avant la reponse du serveur. Le serveur exige la direction en
 // double verification : en aal1, le code est demande puis le geste rejoue
@@ -22,20 +23,16 @@ import '../../core/equipe/modeles_equipe.dart';
 import '../../core/equipe/port_equipe.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bandeau_attention.dart';
-import '../../core/widgets/champ_date.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
-import '../admin_candidatures/libelles_candidatures.dart' show libelleSalle;
-import '../candidature/libelles_parcours.dart' show nomDeLangue;
-import '../candidature/modele_questions.dart' show languesDuPublic;
 import '../mfa_controleur/double_verification.dart';
+import 'bloc_mission.dart';
 import 'libelles_equipe.dart';
 
 /// Une cle de geste neuve : un uuid (les portes de l'equipe l'exigent).
@@ -206,10 +203,6 @@ Widget _etatLecture(AsyncValue<Object?> v, String echec) {
   return const Skeleton.texte(lignes: 3);
 }
 
-/// Le jour choisi a minuit, au fuseau du profil : le debut d'un jour.
-DateTime _debutDeJour(DateTime j) =>
-    instantChezMoi(j.year, j.month, j.day, 0, 0);
-
 // ---------------------------------------------------------------------------
 // Nouvelle mission
 // ---------------------------------------------------------------------------
@@ -322,27 +315,35 @@ class _EtatNouvelleMission extends ConsumerState<FeuilleNouvelleMission>
 }
 
 // ---------------------------------------------------------------------------
-// Accorder une mission
+// Donner ou changer la mission d'une personne de l'equipe
 // ---------------------------------------------------------------------------
 
-/// Les salles proposees dans un perimetre (les trois salles de la candidature).
-const List<EtapeCandidature> sallesProposees = <EtapeCandidature>[
-  EtapeCandidature.prequalification,
-  EtapeCandidature.verifications,
-  EtapeCandidature.confirmee,
-];
-
-/// La feuille « Accorder une mission » : la personne, la mission, le perimetre
-/// (langues, salles ; le cote est celui de la personne, jamais choisi), le
-/// debut et la fin, et une phrase de resume avant de valider.
-class FeuilleAccorderMission extends ConsumerStatefulWidget {
-  /// Cree la feuille. [personneInitiale] : une personne deja choisie.
-  const FeuilleAccorderMission({
+/// EQUIPE-UNE-ENTREE : la feuille « Donner une mission » ou « Changer la
+/// mission » d'une personne deja dans l'equipe, depuis sa page. La personne est
+/// fixee (jamais une liste de tous les comptes) ; on choisit la mission, les
+/// langues et les etapes (le bloc commun `BlocMission`). Donner vaut tout de
+/// suite (`accorder_mission`) ; changer retire l'ancienne et accorde la nouvelle
+/// en un geste (`changer_mission`), avec un motif.
+class FeuilleMissionPersonne extends ConsumerStatefulWidget {
+  /// Cree la feuille. [attribution] : la mission a changer ; nulle, on en donne
+  /// une nouvelle.
+  const FeuilleMissionPersonne({
+    required this.profil,
+    required this.nom,
     required this.onFini,
     required this.onAnnuler,
-    this.personneInitiale,
+    this.attribution,
     super.key,
   });
+
+  /// Le profil de la personne.
+  final String profil;
+
+  /// Son nom, pour les phrases.
+  final String nom;
+
+  /// La mission a changer, ou `null`.
+  final Attribution? attribution;
 
   /// Le geste est fait : le message du retour local.
   final ValueChanged<String> onFini;
@@ -350,248 +351,108 @@ class FeuilleAccorderMission extends ConsumerStatefulWidget {
   /// La personne renonce.
   final VoidCallback onAnnuler;
 
-  /// L'identifiant d'une personne deja choisie (depuis sa ligne).
-  final String? personneInitiale;
-
   @override
-  ConsumerState<FeuilleAccorderMission> createState() => _EtatAccorder();
+  ConsumerState<FeuilleMissionPersonne> createState() => _EtatMissionPersonne();
 }
 
-class _EtatAccorder extends ConsumerState<FeuilleAccorderMission>
-    with EnvoiEquipe<FeuilleAccorderMission> {
-  late String? _personne = widget.personneInitiale;
-  String? _mission;
-  final Set<String> _langues = <String>{};
-  final Set<EtapeCandidature> _salles = <EtapeCandidature>{};
-  DateTime? _debut;
-  DateTime? _fin;
+class _EtatMissionPersonne extends ConsumerState<FeuilleMissionPersonne>
+    with EnvoiEquipe<FeuilleMissionPersonne> {
+  late ChoixMission? _choix = _initial(widget.attribution);
+  final TextEditingController _motif = TextEditingController();
 
-  bool get _complet => _personne != null && _mission != null;
+  static ChoixMission? _initial(Attribution? a) => a == null
+      ? null
+      : ChoixMission(
+          mission: a.missionId,
+          langues: Set<String>.of(a.perimetre.langues),
+          etapes: <String>{
+            for (final EtapeCandidature e in a.perimetre.etapes) e.valeurSql,
+          },
+        );
+
+  bool get _changer => widget.attribution != null;
+
+  @override
+  void dispose() {
+    _motif.dispose();
+    super.dispose();
+  }
 
   Future<void> _valider() async {
-    if (!_complet) {
+    final ChoixMission? c = _choix;
+    final String motif = _motif.text.trim();
+    if (c == null || (_changer && (motif.isEmpty || motif.length > 240))) {
       setState(() => tente = true);
       return;
     }
-    // La fin choisie est « jusqu'a ce jour inclus » : le debut du lendemain.
-    final DateTime? fin = _fin == null
-        ? null
-        : _debutDeJour(_fin!.add(const Duration(days: 1)));
-    final DateTime? debut = _debut == null ? null : _debutDeJour(_debut!);
-    await envoyer((PortEquipe port, String c) async {
-      await port.accorder(
-        profil: _personne!,
-        mission: _mission!,
-        langues: <String>[..._langues],
-        etapes: <String>[for (final EtapeCandidature e in _salles) e.valeurSql],
-        debut: debut,
-        fin: fin,
-        cle: c,
+    final f = t.ge.equipe.uneEntree.feuille;
+    await envoyer((PortEquipe port, String cle) async {
+      final Attribution? a = widget.attribution;
+      if (a == null) {
+        await port.accorder(
+          profil: widget.profil,
+          mission: c.mission,
+          langues: c.languesTriees,
+          etapes: c.etapesTriees,
+          debut: null,
+          fin: null,
+          cle: cle,
+        );
+        return f.donnee;
+      }
+      await port.changer(
+        attribution: a.id,
+        mission: c.mission,
+        langues: c.languesTriees,
+        etapes: c.etapesTriees,
+        motif: motif,
+        cle: cle,
       );
-      return t.admin.equipe.feuille.accorder.accordee;
+      return f.changee;
     }, widget.onFini);
-  }
-
-  /// La phrase qui dit ce que la personne pourra faire, avant de valider.
-  String? _resume(PersonneMission? p, Mission? m) {
-    if (p == null || m == null) return null;
-    final PerimetreMission perimetre = PerimetreMission(
-      langues: <String>[..._langues],
-      etapes: <EtapeCandidature>[..._salles],
-    );
-    return t.admin.equipe.feuille.accorder.resume(
-      nom: p.nom,
-      gestes: phraseGestes(m.gestes),
-      perimetre: phrasePerimetre(perimetre),
-      duree: phraseDuree(
-        _fin == null ? null : _debutDeJour(_fin!.add(const Duration(days: 1))),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final f = t.admin.equipe.feuille.accorder;
-    final AsyncValue<List<PersonneMission>> personnes = ref.watch(
-      personnesMissionProvider,
-    );
-    final AsyncValue<List<Mission>> missions = ref.watch(missionsProvider);
-    final DateTime maintenant = chezMoi(ref.read(horlogeFormulairesProvider)());
-    final DateTime aujourdhui = DateTime(
-      maintenant.year,
-      maintenant.month,
-      maintenant.day,
-    );
-    final List<PersonneMission> lesPersonnes =
-        personnes.value ?? const <PersonneMission>[];
-    final List<Mission> lesMissions = <Mission>[
-      for (final Mission m in missions.value ?? const <Mission>[])
-        if (!m.archivee) m,
-    ];
-    PersonneMission? choisie;
-    for (final PersonneMission p in lesPersonnes) {
-      if (p.id == _personne) choisie = p;
-    }
-    Mission? retenue;
-    for (final Mission m in lesMissions) {
-      if (m.id == _mission) retenue = m;
-    }
-    final String? resume = _resume(choisie, retenue);
-    final String? cote = libelleCoteEquipe(choisie?.cote);
-
+    final f = t.ge.equipe.uneEntree.feuille;
+    final String motif = _motif.text.trim();
     return Column(
-      key: const ValueKey<String>('feuille-accorder-mission'),
+      key: const ValueKey<String>('feuille-mission-personne'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _titreChamp(context, f.personne),
+        Text(widget.nom, style: Theme.of(context).textTheme.titleMedium),
         Ecart.vSm,
-        if (personnes.hasValue)
-          lesPersonnes.isEmpty
-              ? _aide(context, f.aucunePersonne)
-              : ChoiceCardGroup(
-                  key: const ValueKey<String>('equipe-personne'),
-                  autoriserSaisieLibre: false,
-                  options: <OptionChoix>[
-                    for (final PersonneMission p in lesPersonnes)
-                      OptionChoix(
-                        cle: ValueKey<String>('personne-${p.id}'),
-                        valeur: p.id,
-                        libelle: p.nom,
-                        description: libelleRoleEquipe(p.role),
-                      ),
-                  ],
-                  valeurInitiale: _personne == null
-                      ? null
-                      : ReponseChoix(valeurs: <String>{_personne!}),
-                  onChange: (ReponseChoix r) => modifie(
-                    () =>
-                        _personne = r.valeurs.isEmpty ? null : r.valeurs.first,
-                  ),
-                )
-        else
-          _etatLecture(personnes, f.aucunePersonne),
-        if (tente && _personne == null) _manque(context, f.personneManquante),
+        _consequence(
+          context,
+          _changer ? f.consequenceChanger : f.consequenceDonner,
+        ),
         Ecart.vLg,
-        _titreChamp(context, f.mission),
-        Ecart.vSm,
-        if (missions.hasValue)
-          lesMissions.isEmpty
-              ? _aide(context, f.aucuneMission)
-              : ChoiceCardGroup(
-                  key: const ValueKey<String>('equipe-mission'),
-                  autoriserSaisieLibre: false,
-                  options: <OptionChoix>[
-                    for (final Mission m in lesMissions)
-                      OptionChoix(
-                        cle: ValueKey<String>('mission-${m.id}'),
-                        valeur: m.id,
-                        libelle: m.nom,
-                        description: phraseGestes(m.gestes),
-                      ),
-                  ],
-                  valeurInitiale: _mission == null
-                      ? null
-                      : ReponseChoix(valeurs: <String>{_mission!}),
-                  onChange: (ReponseChoix r) => modifie(
-                    () => _mission = r.valeurs.isEmpty ? null : r.valeurs.first,
-                  ),
-                )
-        else
-          _etatLecture(missions, f.aucuneMission),
-        if (tente && _mission == null) _manque(context, f.missionManquante),
-        Ecart.vLg,
-        _titreChamp(context, f.perimetre),
-        Ecart.vSm,
-        // Le cote n'est jamais choisi : le serveur l'ecrit, celui de la
-        // personne. L'ecran le dit en clair.
-        if (cote != null)
-          Text(
-            key: const ValueKey<String>('equipe-cote'),
-            t.admin.equipe.cote.ligne(cote: cote),
-            style: Theme.of(context).textTheme.bodyLarge,
+        BlocMission(
+          choix: _choix,
+          facultative: false,
+          manque: tente,
+          onChange: (ChoixMission? c) => modifie(() => _choix = c),
+        ),
+        if (_changer) ...<Widget>[
+          Ecart.vLg,
+          ZoneSaisie(
+            cleChamp: const ValueKey<String>('equipe-mission-motif'),
+            controleur: _motif,
+            libelle: t.admin.equipe.feuille.motif,
+            explication: t.admin.equipe.feuille.motifAide,
+            erreur: tente && motif.isEmpty
+                ? t.admin.equipe.feuille.motifManquant
+                : motif.length > 240
+                ? f.motifTropLong
+                : null,
+            minLignes: 2,
+            onChanged: (String _) => modifie(() {}),
           ),
-        Ecart.vMd,
-        _titreChamp(context, f.langues),
-        Ecart.vSm,
-        _aide(context, f.languesAide),
-        Ecart.vSm,
-        ChoiceCardGroup(
-          key: const ValueKey<String>('equipe-langues'),
-          selectionMultiple: true,
-          autoriserSaisieLibre: false,
-          options: <OptionChoix>[
-            for (final String c in languesDuPublic)
-              if (c != 'autre')
-                OptionChoix(
-                  cle: ValueKey<String>('langue-$c'),
-                  valeur: c,
-                  libelle: nomDeLangue(c) ?? c,
-                ),
-          ],
-          valeurInitiale: ReponseChoix(valeurs: Set<String>.of(_langues)),
-          onChange: (ReponseChoix r) => modifie(() {
-            _langues
-              ..clear()
-              ..addAll(r.valeurs);
-          }),
-        ),
-        Ecart.vLg,
-        _titreChamp(context, f.salles),
-        Ecart.vSm,
-        _aide(context, f.sallesAide),
-        Ecart.vSm,
-        ChoiceCardGroup(
-          key: const ValueKey<String>('equipe-salles'),
-          selectionMultiple: true,
-          autoriserSaisieLibre: false,
-          options: <OptionChoix>[
-            for (final EtapeCandidature e in sallesProposees)
-              OptionChoix(
-                cle: ValueKey<String>('salle-${e.valeurSql}'),
-                valeur: e.valeurSql,
-                libelle: libelleSalle(e) ?? e.valeurSql,
-              ),
-          ],
-          valeurInitiale: ReponseChoix(
-            valeurs: <String>{
-              for (final EtapeCandidature e in _salles) e.valeurSql,
-            },
-          ),
-          onChange: (ReponseChoix r) => modifie(() {
-            _salles
-              ..clear()
-              ..addAll(<EtapeCandidature>[
-                for (final EtapeCandidature e in sallesProposees)
-                  if (r.valeurs.contains(e.valeurSql)) e,
-              ]);
-          }),
-        ),
-        Ecart.vLg,
-        ChampDate(
-          libelle: f.debut,
-          valeur: _debut,
-          aujourdhui: aujourdhui,
-          aide: f.debutAide,
-          onChoix: (DateTime j) => modifie(() => _debut = j),
-        ),
-        Ecart.vLg,
-        ChampDate(
-          libelle: f.fin,
-          valeur: _fin,
-          aujourdhui: aujourdhui,
-          aide: f.finAide,
-          onChoix: (DateTime j) => modifie(() => _fin = j),
-        ),
-        Ecart.vLg,
-        Text(
-          key: const ValueKey<String>('equipe-resume'),
-          resume ?? f.resumeVide,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
+        ],
         ...bandeauRefus(),
         ...boutons(
-          libelle: f.accorder,
+          libelle: _changer ? f.changer : f.donner,
           onEnvoyer: _valider,
           onAnnuler: widget.onAnnuler,
         ),
@@ -732,60 +593,4 @@ class _EtatAMotif extends ConsumerState<FeuilleAMotif>
       ],
     );
   }
-}
-
-// ---------------------------------------------------------------------------
-// Le detail d'une attribution
-// ---------------------------------------------------------------------------
-
-/// Le detail d'une attribution : la mission, la personne, le perimetre en mots,
-/// la periode et les gestes. Lecture seule.
-class FeuilleDetailAttribution extends StatelessWidget {
-  /// Cree la feuille.
-  const FeuilleDetailAttribution({required this.attribution, super.key});
-
-  /// L'attribution lue.
-  final Attribution attribution;
-
-  @override
-  Widget build(BuildContext context) {
-    final f = t.admin.equipe.detail;
-    final Attribution a = attribution;
-    Widget ligne(String titre, String valeur) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(titre, style: Theme.of(context).textTheme.labelLarge),
-          Text(valeur, style: Theme.of(context).textTheme.bodyLarge),
-        ],
-      ),
-    );
-    final String? cote = libelleCoteEquipe(a.perimetre.cote);
-    return Column(
-      key: const ValueKey<String>('feuille-detail-attribution'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        ligne(f.mission, a.mission),
-        ligne(f.personne, a.nom.isEmpty ? f.sansNom : a.nom),
-        ligne(
-          f.perimetre,
-          <String>[
-            if (cote != null) t.admin.equipe.cote.ligne(cote: cote),
-            phrasePerimetre(a.perimetre),
-          ].join(' · '),
-        ),
-        ligne(
-          f.periode,
-          '${t.admin.equipe.depuisLe(date: _date(a.debut))} · ${phraseDuree(a.fin)}',
-        ),
-        if (a.retiree && a.motifRetrait != null)
-          ligne(f.retiree(motif: a.motifRetrait!), a.motifRetrait!),
-      ],
-    );
-  }
-
-  String _date(DateTime d) =>
-      '${d.toLocal().day.toString().padLeft(2, '0')}/${d.toLocal().month.toString().padLeft(2, '0')}/${d.toLocal().year}';
 }

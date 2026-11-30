@@ -11,10 +11,15 @@
 // ecrire deux fois ; un motif d'au moins 3 signes est exige (contrat §1.4).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
+import '../../core/gestion_eleves/capacites_direction.dart'
+    show CapacitesDirection, capacitesDirectionProvider;
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
@@ -26,6 +31,7 @@ import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
+import '../admin_equipe/bloc_mission.dart';
 import '../admin_equipe/feuilles_equipe.dart' show nouvelleCleEquipe;
 import '../mfa_controleur/double_verification.dart';
 import 'libelles_equipe_direction.dart';
@@ -170,15 +176,30 @@ Widget champMotif({
 );
 
 // ---------------------------------------------------------------------------
-// Inviter un collaborateur
+// Inviter une personne
 // ---------------------------------------------------------------------------
 
-/// La feuille « Inviter un collaborateur ».
+/// La feuille « Inviter une personne » : deux chemins. « Une personne déjà
+/// inscrite » (enseignant, comptable) : on la cherche, elle reçoit l'invitation
+/// dans son application et ne reçoit les capacités que si elle accepte.
+/// « Une nouvelle personne » : par son adresse e-mail, comme avant ; si
+/// l'adresse est celle d'un compte existant, le serveur bascule vers
+/// l'invitation du compte.
+///
+/// EQUIPE-UNE-ENTREE : c'est la seule porte pour donner des droits a quelqu'un.
+/// Le super administrateur peut y joindre une mission sur les candidatures des
+/// enseignants (`BlocMission`, facultatif) ; elle n'est accordee qu'a
+/// l'acceptation, ou a la creation du compte. Avec une mission, « Aucune
+/// capacite » devient possible.
 class FeuilleInviterCollaborateur extends ConsumerStatefulWidget {
-  /// Cree la feuille.
+  /// Cree la feuille. [personne] : la personne est deja choisie (depuis la
+  /// ligne ou le dossier d'un enseignant) ; la feuille ne propose alors ni
+  /// chemin ni recherche.
   const FeuilleInviterCollaborateur({
     required this.onFini,
     required this.onAnnuler,
+    this.personne,
+    this.rechercheInitiale,
     super.key,
   });
 
@@ -187,6 +208,13 @@ class FeuilleInviterCollaborateur extends ConsumerStatefulWidget {
 
   /// La personne renonce.
   final VoidCallback onAnnuler;
+
+  /// La personne deja choisie, ou `null`.
+  final PersonneInvitable? personne;
+
+  /// Le nom deja cherche (« Ajouter a l'equipe » depuis la liste des
+  /// enseignants) : la recherche part toute seule.
+  final String? rechercheInitiale;
 
   @override
   ConsumerState<FeuilleInviterCollaborateur> createState() =>
@@ -198,22 +226,54 @@ class _EtatInviterCollaborateur
     with EnvoiEquipeDirection<FeuilleInviterCollaborateur> {
   static const String _defauts = 'defauts';
   static const String _choisir = 'choisir';
+  static const String _inscrite = 'inscrite';
+  static const String _nouvelle = 'nouvelle';
+  static const String _aucune = 'aucune';
 
   final TextEditingController _courriel = TextEditingController();
   final TextEditingController _nom = TextEditingController();
+  final TextEditingController _recherche = TextEditingController();
   final TextEditingController _motif = TextEditingController(
     text: t.ge.equipe.invitation.motifDefaut,
   );
+  String _chemin = _inscrite;
   String _mode = _defauts;
   Set<String>? _choisies;
+
+  /// La personne choisie dans les resultats.
+  PersonneInvitable? _choisie;
+
+  /// La mission sur les candidatures, ou `null` (aucune).
+  ChoixMission? _mission;
+
+  /// Les resultats de la derniere recherche, ou `null` (rien cherche).
+  List<PersonneInvitable>? _resultats;
+  Object? _erreurRecherche;
+  int _numeroRecherche = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _choisie = widget.personne;
+    final String? depart = widget.rechercheInitiale?.trim();
+    if (depart != null && depart.isNotEmpty) {
+      _recherche.text = depart;
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) unawaited(_chercher(depart));
+      });
+    }
+  }
 
   @override
   void dispose() {
     _courriel.dispose();
     _nom.dispose();
+    _recherche.dispose();
     _motif.dispose();
     super.dispose();
   }
+
+  bool get _personneFixee => widget.personne != null;
 
   Set<String> _selectionnables(List<RubriqueCapacites> catalogue) => <String>{
     for (final RubriqueCapacites r in catalogue)
@@ -221,33 +281,227 @@ class _EtatInviterCollaborateur
         if (c.disponible && c.delegable && c.defaut) c.code,
   };
 
-  Future<void> _valider(List<RubriqueCapacites> catalogue) async {
-    final String courriel = _courriel.text.trim();
-    final String nom = _nom.text.trim();
-    if (courriel.isEmpty || nom.isEmpty || !motifValable(_motif.text)) {
-      setState(() => tente = true);
+  /// Cherche tout de suite (action courante, jamais attendue derriere un
+  /// ecran) ; une reponse plus ancienne que la derniere frappe est ignoree.
+  Future<void> _chercher(String texte) async {
+    final int numero = ++_numeroRecherche;
+    final String q = texte.trim();
+    final PortEquipeDirection? port = ref.read(portEquipeDirectionProvider);
+    if (q.length < 2 || port == null) {
+      modifie(() {
+        _resultats = null;
+        _erreurRecherche = null;
+      });
       return;
     }
+    try {
+      final List<PersonneInvitable> r = await port.chercherInvitables(q);
+      if (!mounted || numero != _numeroRecherche) return;
+      modifie(() {
+        _resultats = r;
+        _erreurRecherche = null;
+        if (_choisie != null &&
+            !r.any((PersonneInvitable p) => p.id == _choisie!.id)) {
+          _choisie = null;
+        }
+      });
+    } on Object catch (e) {
+      if (!mounted || numero != _numeroRecherche) return;
+      modifie(() {
+        _resultats = null;
+        _erreurRecherche = e;
+      });
+    }
+  }
+
+  List<String>? _capacitesVoulues(List<RubriqueCapacites> catalogue) {
+    // Aucune capacite : seulement la mission (le serveur recoit une liste
+    // vide, jamais `null`, qui vaudrait les valeurs par defaut).
+    if (_mode == _aucune) return const <String>[];
     final Set<String> defauts = _selectionnables(catalogue);
     final Set<String> voulues = _mode == _choisir
         ? (_choisies ?? defauts)
         : defauts;
     // Les valeurs par defaut : le serveur recoit `null`, pas une liste.
-    final List<String>? capacites =
-        _mode == _defauts ||
+    return _mode == _defauts ||
             (voulues.length == defauts.length && voulues.containsAll(defauts))
         ? null
         : (voulues.toList()..sort());
+  }
+
+  Future<void> _valider(List<RubriqueCapacites> catalogue) async {
+    final bool inscrite = _chemin == _inscrite;
+    final String courriel = _courriel.text.trim();
+    final String nom = _nom.text.trim();
+    if (!motifValable(_motif.text) ||
+        (inscrite && _choisie == null) ||
+        (!inscrite && (courriel.isEmpty || nom.isEmpty))) {
+      setState(() => tente = true);
+      return;
+    }
+    final List<String>? capacites = _capacitesVoulues(catalogue);
+    final PersonneInvitable? personne = _choisie;
+    final MissionDemandee? mission = _mission?.versDemande();
     await envoyer((PortEquipeDirection port, String c) async {
-      await port.inviter(
+      if (inscrite) {
+        await port.inviterInscrit(
+          personne!.id,
+          capacites: capacites,
+          mission: mission,
+          motif: _motif.text.trim(),
+          cle: c,
+        );
+        return t.ge.equipe.invitation.okInscrit(nom: personne.nomComplet);
+      }
+      final ReponseGeste r = await port.inviter(
         courriel,
         nom,
         capacites: capacites,
+        mission: mission,
         motif: _motif.text.trim(),
         cle: c,
       );
-      return t.ge.equipe.invitation.ok(courriel: courriel);
+      // L'adresse etait celle d'un compte existant : l'invitation est dans
+      // l'application de la personne, aucun e-mail n'est parti.
+      return r.donnees['basculee'] == true
+          ? t.ge.equipe.invitation.okBascule(courriel: courriel)
+          : t.ge.equipe.invitation.ok(courriel: courriel);
     }, widget.onFini);
+  }
+
+  String _phraseRaison(String raison) => switch (raison) {
+    'candidat_pas_admis' => t.ge.equipe.invitation.raisons.candidat_pas_admis,
+    'compte_pas_actif' => t.ge.equipe.invitation.raisons.compte_pas_actif,
+    'deja_invite' => t.ge.equipe.invitation.raisons.deja_invite,
+    'deja_equipe' => t.ge.equipe.invitation.raisons.deja_equipe,
+    'soi_meme' => t.ge.equipe.invitation.raisons.soi_meme,
+    _ => t.ge.equipe.invitation.raisons.autre,
+  };
+
+  String _descriptionPersonne(PersonneInvitable p) => <String>[
+    libelleRoleCollaborateur(p.role),
+    if (p.matricule.isNotEmpty) p.matricule,
+  ].join(' · ');
+
+  /// Le chemin « personne deja inscrite » : la recherche, puis les resultats.
+  List<Widget> _blocRecherche() {
+    final f = t.ge.equipe.invitation;
+    final PersonneInvitable? fixee = widget.personne;
+    if (fixee != null) {
+      return <Widget>[
+        Text(
+          fixee.nomComplet,
+          key: const ValueKey<String>('equipe-direction-personne-fixee'),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        Text(_descriptionPersonne(fixee)),
+      ];
+    }
+    final List<PersonneInvitable> trouvees =
+        _resultats ?? const <PersonneInvitable>[];
+    final List<PersonneInvitable> invitables = <PersonneInvitable>[
+      for (final PersonneInvitable p in trouvees)
+        if (p.invitable) p,
+    ];
+    return <Widget>[
+      // Une recherche, jamais la liste de tous les comptes : le champ est pret
+      // a ecrire des l'ouverture (EQUIPE-UNE-ENTREE).
+      ZoneSaisie(
+        cleChamp: const ValueKey<String>('equipe-direction-recherche'),
+        controleur: _recherche,
+        libelle: f.rechercher,
+        aide: t.ge.equipe.uneEntree.rechercheAide,
+        autofocus: true,
+        actionClavier: TextInputAction.search,
+        onChanged: _chercher,
+      ),
+      if (_erreurRecherche != null) ...<Widget>[
+        Ecart.vMd,
+        Text(
+          f.rechercheErreur,
+          key: const ValueKey<String>('equipe-direction-recherche-erreur'),
+        ),
+      ] else if (_resultats != null && trouvees.isEmpty) ...<Widget>[
+        Ecart.vMd,
+        Text(
+          f.rechercheVide,
+          key: const ValueKey<String>('equipe-direction-recherche-vide'),
+        ),
+      ],
+      if (invitables.isNotEmpty) ...<Widget>[
+        Ecart.vMd,
+        ChoiceCardGroup(
+          key: ValueKey<String>(
+            'equipe-direction-resultats-${invitables.map((PersonneInvitable p) => p.id).join(',')}',
+          ),
+          autoriserSaisieLibre: false,
+          compacte: true,
+          valeurInitiale: _choisie == null
+              ? null
+              : ReponseChoix(valeurs: <String>{_choisie!.id}),
+          options: <OptionChoix>[
+            for (final PersonneInvitable p in invitables)
+              OptionChoix(
+                cle: ValueKey<String>('equipe-direction-resultat-${p.id}'),
+                valeur: p.id,
+                libelle: p.nomComplet.isEmpty
+                    ? libelleRoleCollaborateur(p.role)
+                    : p.nomComplet,
+                description: _descriptionPersonne(p),
+              ),
+          ],
+          onChange: (ReponseChoix r) {
+            final String? v = r.valeurs.isEmpty ? null : r.valeurs.first;
+            if (v == null) return;
+            modifie(() {
+              for (final PersonneInvitable p in invitables) {
+                if (p.id == v) _choisie = p;
+              }
+            });
+          },
+        ),
+      ],
+      for (final PersonneInvitable p in trouvees)
+        if (!p.invitable) ...<Widget>[
+          Ecart.vMd,
+          Text(
+            '${p.nomComplet} · ${_phraseRaison(p.raison ?? '')}',
+            key: ValueKey<String>('equipe-direction-non-invitable-${p.id}'),
+          ),
+        ],
+      if (tente && _choisie == null) ...<Widget>[
+        Ecart.vMd,
+        Text(
+          f.personneManquante,
+          key: const ValueKey<String>('equipe-direction-personne-manquante'),
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _blocNouvelle() {
+    final f = t.ge.equipe.invitation;
+    return <Widget>[
+      ZoneSaisie(
+        cleChamp: const ValueKey<String>('equipe-direction-courriel'),
+        controleur: _courriel,
+        libelle: f.courriel,
+        erreur: tente && _courriel.text.trim().isEmpty
+            ? f.courrielManquant
+            : null,
+        actionClavier: TextInputAction.next,
+        onChanged: (String _) => modifie(() {}),
+      ),
+      Ecart.vLg,
+      ZoneSaisie(
+        cleChamp: const ValueKey<String>('equipe-direction-nom'),
+        controleur: _nom,
+        libelle: f.nom,
+        erreur: tente && _nom.text.trim().isEmpty ? f.nomManquant : null,
+        actionClavier: TextInputAction.next,
+        onChanged: (String _) => modifie(() {}),
+      ),
+    ];
   }
 
   @override
@@ -259,38 +513,70 @@ class _EtatInviterCollaborateur
     final List<RubriqueCapacites> rubriques =
         catalogue.value ?? const <RubriqueCapacites>[];
     final Set<String> choisies = _choisies ?? _selectionnables(rubriques);
+    final bool inscrite = _chemin == _inscrite;
+    // La mission est le seul droit sur les candidatures, reservee au super
+    // administrateur (le serveur le redit : `mission_reservee`).
+    final CapacitesDirection? caps = ref
+        .watch(capacitesDirectionProvider)
+        .value;
+    final bool peutMission =
+        (caps?.superAdministrateur ?? false) &&
+        ref.watch(portEquipeProvider) != null;
+    final u = t.ge.equipe.uneEntree;
     return Column(
       key: const ValueKey<String>('feuille-inviter-collaborateur'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(f.consequence),
+        Text(inscrite ? f.consequenceInscrite : f.consequence),
         Ecart.vLg,
-        ZoneSaisie(
-          cleChamp: const ValueKey<String>('equipe-direction-courriel'),
-          controleur: _courriel,
-          libelle: f.courriel,
-          erreur: tente && _courriel.text.trim().isEmpty
-              ? f.courrielManquant
-              : null,
-          actionClavier: TextInputAction.next,
-          onChanged: (String _) => modifie(() {}),
-        ),
-        Ecart.vLg,
-        ZoneSaisie(
-          cleChamp: const ValueKey<String>('equipe-direction-nom'),
-          controleur: _nom,
-          libelle: f.nom,
-          erreur: tente && _nom.text.trim().isEmpty ? f.nomManquant : null,
-          actionClavier: TextInputAction.next,
-          onChanged: (String _) => modifie(() {}),
-        ),
-        Ecart.vLg,
+        if (!_personneFixee) ...<Widget>[
+          Text(f.chemin, style: Theme.of(context).textTheme.titleSmall),
+          Ecart.vSm,
+          ChoiceCardGroup(
+            autoriserSaisieLibre: false,
+            valeurInitiale: ReponseChoix(valeurs: <String>{_chemin}),
+            options: <OptionChoix>[
+              OptionChoix(
+                cle: const ValueKey<String>('equipe-direction-chemin-inscrite'),
+                valeur: _inscrite,
+                libelle: f.cheminInscrite,
+                description: f.cheminInscriteAide,
+              ),
+              OptionChoix(
+                cle: const ValueKey<String>('equipe-direction-chemin-nouvelle'),
+                valeur: _nouvelle,
+                libelle: f.cheminNouvelle,
+                description: f.cheminNouvelleAide,
+              ),
+            ],
+            onChange: (ReponseChoix r) {
+              final String? v = r.valeurs.isEmpty ? null : r.valeurs.first;
+              if (v == null || v == _chemin) return;
+              modifie(() => _chemin = v);
+            },
+          ),
+          Ecart.vLg,
+        ],
+        ...(inscrite ? _blocRecherche() : _blocNouvelle()),
+        if (peutMission) ...<Widget>[
+          Ecart.vXl,
+          BlocMission(
+            choix: _mission,
+            onChange: (ChoixMission? m) => modifie(() {
+              _mission = m;
+              // Sans mission, « Aucune capacite » n'invite a rien.
+              if (m == null && _mode == _aucune) _mode = _defauts;
+            }),
+          ),
+        ],
+        Ecart.vXl,
         Text(f.capacites, style: Theme.of(context).textTheme.titleSmall),
         Ecart.vSm,
-        Text(f.capacitesAide),
+        Text(inscrite ? f.capacitesAideInscrite : f.capacitesAide),
         Ecart.vMd,
         ChoiceCardGroup(
+          key: ValueKey<String>('equipe-direction-modes-${_mission != null}'),
           autoriserSaisieLibre: false,
           valeurInitiale: ReponseChoix(valeurs: <String>{_mode}),
           options: <OptionChoix>[
@@ -306,6 +592,13 @@ class _EtatInviterCollaborateur
               libelle: f.choisir,
               description: f.choisirAide,
             ),
+            if (_mission != null)
+              OptionChoix(
+                cle: const ValueKey<String>('equipe-direction-mode-aucune'),
+                valeur: _aucune,
+                libelle: u.aucuneCapacite,
+                description: u.aucuneCapaciteAide,
+              ),
           ],
           onChange: (ReponseChoix r) {
             final String? v = r.valeurs.isEmpty ? null : r.valeurs.first;
@@ -348,6 +641,87 @@ class _EtatInviterCollaborateur
         ...boutons(
           libelle: f.envoyer,
           onEnvoyer: () => _valider(rubriques),
+          onAnnuler: widget.onAnnuler,
+        ),
+      ],
+    );
+  }
+}
+
+/// La feuille « Retirer l'invitation » d'une personne deja inscrite : la
+/// consequence se dit avant, un motif est ecrit, la personne ne pourra plus
+/// accepter.
+class FeuilleRevoquerInvitationCompte extends ConsumerStatefulWidget {
+  /// Cree la feuille.
+  const FeuilleRevoquerInvitationCompte({
+    required this.invitation,
+    required this.onFini,
+    required this.onAnnuler,
+    super.key,
+  });
+
+  /// L'invitation a revoquer.
+  final InvitationCollaborateur invitation;
+
+  /// Le geste est fait : le message du retour local.
+  final ValueChanged<String> onFini;
+
+  /// La personne renonce.
+  final VoidCallback onAnnuler;
+
+  @override
+  ConsumerState<FeuilleRevoquerInvitationCompte> createState() =>
+      _EtatRevoquerInvitationCompte();
+}
+
+class _EtatRevoquerInvitationCompte
+    extends ConsumerState<FeuilleRevoquerInvitationCompte>
+    with EnvoiEquipeDirection<FeuilleRevoquerInvitationCompte> {
+  final TextEditingController _motif = TextEditingController();
+
+  @override
+  void dispose() {
+    _motif.dispose();
+    super.dispose();
+  }
+
+  Future<void> _valider() async {
+    if (!motifValable(_motif.text)) {
+      setState(() => tente = true);
+      return;
+    }
+    final String nom = widget.invitation.nom;
+    await envoyer((PortEquipeDirection port, String c) async {
+      await port.revoquerInvitationCompte(
+        widget.invitation.id,
+        motif: _motif.text.trim(),
+        cle: c,
+      );
+      return t.ge.equipe.invitations.revoquee(nom: nom);
+    }, widget.onFini);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = t.ge.equipe.invitations;
+    return Column(
+      key: const ValueKey<String>('feuille-revoquer-invitation-compte'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(f.revoquerConsequence(nom: widget.invitation.nom)),
+        Ecart.vLg,
+        champMotif(
+          controleur: _motif,
+          libelle: t.ge.equipe.invitation.motif,
+          aide: t.ge.equipe.collaborateur.feuille.motifAide,
+          tente: tente,
+          onChanged: (String _) => modifie(() {}),
+        ),
+        ...bandeauRefus(),
+        ...boutons(
+          libelle: f.revoquer,
+          onEnvoyer: _valider,
           onAnnuler: widget.onAnnuler,
         ),
       ],

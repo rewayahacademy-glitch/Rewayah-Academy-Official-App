@@ -15,12 +15,22 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/features/admin_comptes/apercu_compte.dart';
-import 'package:rewayah_academy/features/admin_comptes/liste_comptes.dart';
-import 'package:rewayah_academy/features/admin_personnes/personnes_page.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture;
 import '../../support/harnais.dart';
+
+/// Ce que l'apercu d'un compte dit : quatre lignes breves (la page Comptes les
+/// tire de ses colonnes).
+List<InformationCompte> _informations(CompteAdmin c) => <InformationCompte>[
+  (titre: t.admin.comptes.colonneIdentifiant, valeur: c.identifiant),
+  (titre: t.admin.comptes.colonneRole, valeur: t.admin.comptes.roleTuteur),
+  (
+    titre: t.admin.comptes.colonneEtat,
+    valeur: t.admin.comptes.attendAujourdhui,
+  ),
+  (titre: t.admin.comptes.colonneAttente, valeur: t.admin.comptes.attendUnJour),
+];
 
 const String _courriel = 'apercu-famille@example.test';
 
@@ -103,10 +113,7 @@ Future<void> _ouvrir(
                         contexte,
                         nom: 'Amina Essai',
                         profilId: c.profilId,
-                        informations: informationsDuCompte(
-                          c,
-                          VueComptes.familles,
-                        ),
+                        informations: _informations(c),
                         gestes: <EntreeAction>[
                           EntreeAction(libelle: 'Geste un', onChoix: () {}),
                           EntreeAction(libelle: 'Geste deux', onChoix: () {}),
@@ -143,10 +150,9 @@ void main() {
       ) async {
         await _ouvrir(tester, langue: langue, echelle: echelle);
         final CompteAdmin c = _famille();
-        final List<InformationCompte> infos = informationsDuCompte(
-          c,
-          VueComptes.familles,
-        ).where((InformationCompte i) => i.valeur.trim().isNotEmpty).toList();
+        final List<InformationCompte> infos = _informations(c)
+            .where((InformationCompte i) => i.valeur.trim().isNotEmpty)
+            .toList();
         expect(infos.length, greaterThanOrEqualTo(4));
         final Rect ecran = Offset.zero & const Size(390, 844);
 

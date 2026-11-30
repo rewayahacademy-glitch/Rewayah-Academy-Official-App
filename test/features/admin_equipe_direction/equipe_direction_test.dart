@@ -112,9 +112,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('missions de recrutement : l\'ancienne page y est fondue', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('missions de recrutement : l\'ancienne page y est fondue ; '
+        'EQUIPE-UNE-ENTREE : repliee, sans « Accorder une mission » ni liste '
+        'de porteurs', (WidgetTester tester) async {
       await _monter(
         tester,
         FauxEquipeDirection(),
@@ -130,11 +130,16 @@ void main() {
         ),
         findsOneWidget,
       );
+      // Une seule porte pour donner des droits : « Inviter une personne ».
       expect(
         find.byKey(const ValueKey<String>('equipe-accorder')),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(find.text('Karim'), findsOneWidget);
+      expect(find.text(t.admin.equipe.accorder), findsNothing);
+      // Les porteurs sont dans la liste des collaborateurs (serveur), plus
+      // dans la section du bas.
+      expect(find.text('Karim'), findsNothing);
+      expect(find.byKey(EquipeDirectionPage.cleInviter), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -273,6 +278,13 @@ void main() {
       await _monter(tester, port, RoutesGestionEleves.equipe);
       await tester.tap(find.byKey(EquipeDirectionPage.cleInviter));
       for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // Le chemin « Une nouvelle personne » : l'adresse, comme avant.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('equipe-direction-chemin-nouvelle')),
+      );
+      for (int i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await tester.enterText(

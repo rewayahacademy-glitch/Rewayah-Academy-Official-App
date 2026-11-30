@@ -132,17 +132,21 @@ $b$'jourSuspension', p.jour_suspension,
     'remboursementDelaiJours', p.remboursement_delai_jours);$b$);
 
 -- 5. v2.1.0 : le delai de 14 jours, en vigueur des l'installation.
+-- FAC-C-DATE (accord du directeur du 30/11/2026) : la date d'effet est plafonnee au 03/11/2026, jour ou la
+-- production l'a recue. Une base neuve construite plus tard (CI) a donc les memes dates que la production et
+-- laisse la place a v2.2.0 au 01/12. La production n'est pas touchee : ce fichier n'y est jamais rejoue (elle
+-- enregistre ses propres versions horodatees ; deploy.yml n'applique aucune migration a un push).
 INSERT INTO public.politiques_commerciales
 SELECT (pg_catalog.jsonb_populate_record(NULL::public.politiques_commerciales,
           pg_catalog.to_jsonb(p) || pg_catalog.jsonb_build_object(
             'version', 'v2.1.0',
-            'date_effet', private.fac_aujourdhui(),
+            'date_effet', LEAST(private.fac_aujourdhui(), DATE '2026-11-03'),
             'remboursement_delai_jours', 14,
             'publiee_par', NULL,
             'publiee_le', pg_catalog.clock_timestamp()))).*
   FROM public.politiques_commerciales p
  WHERE p.version = 'v2.0.0'
-   AND private.fac_aujourdhui() > (SELECT max(q.date_effet) FROM public.politiques_commerciales q)
+   AND LEAST(private.fac_aujourdhui(), DATE '2026-11-03') > (SELECT max(q.date_effet) FROM public.politiques_commerciales q)
 ON CONFLICT DO NOTHING;
 -- Les deux tables lues par version de politique suivent : sans elles, la
 -- part de l'enseignant (private.cand_part_enseignant_*, lue par version) se

@@ -119,12 +119,12 @@ void main() {
           await tester.runAsync(() => LocaleSettings.setLocale(c.langue));
           addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
           fixerVueCapture(tester, c.vue, 1);
-          final List<SousLien> personnes = ongletsPersonnes();
+          final List<SousLien> personnes = ongletsDuDomaine(AdminDomaine.equipe);
           await tester.pumpWidget(
             hoteCapture(
               AdminShell(
                 domaines: domainesAdmin(voitDirection: true),
-                domaineActif: AdminDomaine.personnes,
+                domaineActif: AdminDomaine.equipe,
                 onAller: (_) {},
                 onCompte: () {},
                 onDeconnexion: () {},
@@ -163,7 +163,7 @@ void main() {
               await tester.tap(
                 find.descendant(
                   of: find.byKey(AdminShell.railKey),
-                  matching: find.byTooltip(AdminDomaine.personnes.libelle),
+                  matching: find.byTooltip(AdminDomaine.equipe.libelle),
                 ),
               );
               await tester.pumpAndSettle();

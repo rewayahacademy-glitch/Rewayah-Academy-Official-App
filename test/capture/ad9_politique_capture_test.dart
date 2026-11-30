@@ -208,7 +208,7 @@ void main() {
           await tester.tap(find.byType(Switch));
           await _stabiliser(tester);
           debugPrint('PNG ${await capturer(tester, fichier('2_desactive'))}');
-          await _domaine(tester, AdminDomaine.personnes);
+          await _domaine(tester, AdminDomaine.equipe);
           await tester.scrollUntilVisible(
             _ligne('Adam'),
             200,
@@ -353,7 +353,7 @@ void main() {
         ) async {
           fixerVueCapture(tester, taille, _densite(nom));
           await _monter(tester, mode, _etat(genre: false));
-          await _domaine(tester, AdminDomaine.personnes);
+          await _domaine(tester, AdminDomaine.equipe);
           expect(find.text(t.dossiers.profilACompleter.titre), findsWidgets);
           debugPrint('PNG ${await capturer(tester, fichier('9_profil'))}');
         });

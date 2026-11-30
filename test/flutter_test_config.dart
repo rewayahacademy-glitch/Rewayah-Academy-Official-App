@@ -12,14 +12,18 @@
 
 import 'dart:async';
 
+import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/polices_livres.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/page_differee.dart';
-import 'package:rewayah_academy/core/theme/polices_differees.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/scene_attente.dart';
 import 'package:rewayah_academy/features/tc_mushaf/routes_tc_c.dart';
 
 import 'support/garde_ancres_execution.dart';
+import 'support/livres_du_site.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   BindingGardeAncres.installer();
@@ -31,12 +35,21 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // VISAGES (12/11/2026) : la lumiere de l'orateur ondule tant que la
   // personne parle ; dans la suite, ses vagues restent posees (meme raison).
   HaloLumiere.boucleVoix = false;
-  // Polices differees (PR 265) : `flutter test` ne charge que les familles de
-  // la section `fonts` du fichier de configuration. Les polices du Coran,
-  // deplacees dans `assets`, sont chargees ici depuis leur asset. La police
-  // arabe d'interface, elle, n'est chargee que lorsque l'arabe est applique,
-  // comme dans l'application : `BindingGardeAncres.pump`.
-  await chargerPolicesDifferees(familles: policesApresPremiereImage);
+  // Les polices du Coran passent par le moteur des livres (LIVRES-1), comme
+  // dans l'application : declarees dans la section `fonts`, rien n'est
+  // charge ici ; deplacees dans `assets`, elles sont chargees depuis leur
+  // asset. La reponse est gardee pour tout le fichier : la page du Mushaf la
+  // lit sans attendre. La police arabe d'interface, elle, n'est chargee que
+  // lorsque l'arabe est applique : `BindingGardeAncres.pump`.
+  await PolicesLivres(chargeur: ChargeurLivres(depot: DepotLivresMemoire()))
+      .preparer(policesCoran);
+  // LIVRES-2 : le texte du Coran et la mise en page de Medine sont des
+  // fichiers du site (`web/livres/`), demandes par le moteur des livres. Sous
+  // `flutter test`, ni navigateur ni serveur : ils sont lus sur le disque.
+  // Par defaut, la mise en page est servie et le texte ne l'est pas, comme
+  // avant LIVRES-2 (Supabase n'est jamais initialise dans les tests) :
+  // `test/support/livres_du_site.dart`.
+  servirLesLivresParDefaut();
   for (final (String cle, Future<void> Function() charger) in <MorceauDiffere>[
     ...morceauxDifferesRouteur,
     ...morceauxDifferesTcC,

@@ -13,6 +13,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
+import 'ligne_placement_direct.dart';
 
 /// `ADM-16` : Configuration > Fonctionnalites, deuxieme fonction du domaine
 /// (contrat metier reçu le 19 septembre 2026,
@@ -98,6 +99,8 @@ class _Corps extends StatelessWidget {
           erreurEcriture: erreurEcriture,
           onEcrit: onEcrit,
         ),
+        // VT-D : l'interrupteur de la vitrine, lu du serveur (`lire_reglages_vitrine`).
+        const LignePlacementDirect(),
         ConfigLigneEntiere(
           titre: t.admin.fonctionnalites.participantsMax,
           description: t.admin.fonctionnalites.participantsMaxDetail,

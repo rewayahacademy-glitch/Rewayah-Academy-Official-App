@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env.dart';
+import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import 'layout_madina_15.dart';
 import 'port_layout_mushaf.dart';
 
@@ -51,12 +52,12 @@ class LayoutLignesIndisponible implements PortLayoutMushaf {
 /// **C'est le seul point a surcharger** : ni le moteur, ni l'ecran, ni les
 /// tests ne connaissent l'implementation. Derriere le drapeau `MUSHAF_15L`
 /// (`Env.mushaf15LActif`, actif en developpement et en galerie), la source est
-/// la mise en page de Medine en 15 lignes ([LayoutMadina15]) ; sinon, elle
-/// n'existe pas ([LayoutLignesIndisponible]) et la page dit sa composition
-/// approchee.
+/// la mise en page de Medine en 15 lignes ([LayoutMadina15], lue par le
+/// moteur des livres depuis LIVRES-2) ; sinon, elle n'existe pas
+/// ([LayoutLignesIndisponible]) et la page dit sa composition approchee.
 final Provider<PortLayoutMushaf> portLayoutMushafProvider =
     Provider<PortLayoutMushaf>(
       (Ref ref) => Env.mushaf15LActif
-          ? LayoutMadina15()
+          ? LayoutMadina15(chargeur: ref.watch(chargeurLivresProvider))
           : const LayoutLignesIndisponible(),
     );

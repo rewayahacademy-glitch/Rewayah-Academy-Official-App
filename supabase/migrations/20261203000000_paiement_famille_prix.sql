@@ -149,14 +149,16 @@ INSERT INTO public.politiques_commerciales
 SELECT (pg_catalog.jsonb_populate_record(NULL::public.politiques_commerciales,
           pg_catalog.to_jsonb(p) || pg_catalog.jsonb_build_object(
             'version', 'v2.2.0',
-            'date_effet', greatest(DATE '2026-12-01', private.fac_aujourdhui()),
+            -- FAC-C-DATE (accord du directeur du 30/11/2026) : la date de la production, 01/12/2026, aussi pour
+            -- une base neuve construite plus tard (CI). Ce fichier n'est jamais rejoue en production.
+            'date_effet', DATE '2026-12-01',
             'remises_par_rang',
               '[{"a_partir_du_rang":2,"pour_mille":80},{"a_partir_du_rang":3,"pour_mille":150}]'::jsonb,
             'publiee_par', NULL,
             'publiee_le', pg_catalog.clock_timestamp()))).*
   FROM public.politiques_commerciales p
  WHERE p.version = 'v2.1.0'
-   AND greatest(DATE '2026-12-01', private.fac_aujourdhui()) > (SELECT max(q.date_effet) FROM public.politiques_commerciales q)
+   AND DATE '2026-12-01' > (SELECT max(q.date_effet) FROM public.politiques_commerciales q)
 ON CONFLICT DO NOTHING;
 INSERT INTO public.politique_part_enseignant
   (politique_version, part_enfant_pour_mille, part_adulte_pour_mille, decision_ref)

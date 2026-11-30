@@ -47,7 +47,6 @@ List<Override> _doubles() {
 /// Les adresses balayees.
 const List<(String, String)> adressesAdmin = <(String, String)>[
   ('Accueil', Routes.admin),
-  ('Traitement', Routes.adminOperationsTraitement),
   ('Dossiers', Routes.adminPersonnesDossiers),
   ('Comptes', Routes.adminPersonnesComptes),
   ('Diagnostics', Routes.adminPedagogieDiagnostics),

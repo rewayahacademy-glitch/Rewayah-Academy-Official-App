@@ -77,8 +77,10 @@
     declarees (section fonts du pubspec), les retirer d'ici rendrait
     l'ouverture plus lente, pas plus rapide. main.dart.js et le moteur de
     rendu passent donc en premier (fetchpriority="high"), les polices de
-    l'interface ensuite, et les polices arabes et du Coran en dernier
-    (fetchpriority="low") : elles arrivent pendant que main.dart.js se lance.
+    l'interface ensuite, et les polices du Coran en dernier
+    (fetchpriority="low"), seulement tant que le manifeste les declare
+    (LIVRES-1, script plus bas) : elles arrivent pendant que main.dart.js se
+    lance.
     La liste suit le FontManifest.json construit ; une police ajoutee ou
     retiree la-bas se reporte ici. `as="fetch"` et `crossorigin` : le moteur
     les lit par fetch(), meme origine ; sans eux, deux telechargements.
@@ -207,8 +209,35 @@
   <link rel="preload" href="assets/assets/fonts/Phosphor-Fill.ttf" as="fetch" crossorigin>
   <link rel="preload" href="assets/fonts/MaterialIcons-Regular.otf" as="fetch" crossorigin>
   <link rel="preload" href="assets/packages/cupertino_icons/assets/CupertinoIcons.ttf" as="fetch" crossorigin>
-  <link rel="preload" href="assets/assets/fonts/UthmanicHafs-v-3.0.ttf" as="fetch" crossorigin fetchpriority="low">
-  <link rel="preload" href="assets/assets/fonts/UthmanTahaNaskh-Regular.otf" as="fetch" crossorigin fetchpriority="low">
+  <script>
+    // LIVRES-1 (30/11/2026) : les deux polices du Coran ne sont prechargees
+    // ici que si le manifeste des polices les declare encore (section fonts
+    // du pubspec) : le moteur Flutter les attend alors avant sa premiere
+    // image. Deplacees dans la section assets, elles sortent du manifeste et
+    // du demarrage ; le moteur des livres les charge a la demande et les
+    // garde sur l'appareil (lib/core/livres/). La seule lecture ajoutee est
+    // celle du manifeste, que Flutter fait de toute facon (un 304 ensuite).
+    (function () {
+      if (!window.fetch) return;
+      var polices = {
+        UthmanicHafs: 'assets/assets/fonts/UthmanicHafs-v-3.0.ttf',
+        UthmanTahaNaskh: 'assets/assets/fonts/UthmanTahaNaskh-Regular.otf'
+      };
+      fetch('assets/FontManifest.json').then(function (r) {
+        return r.ok ? r.json() : [];
+      }).then(function (manifeste) {
+        for (var i = 0; i < manifeste.length; i++) {
+          var href = polices[manifeste[i] && manifeste[i].family];
+          if (!href) continue;
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous';
+          l.href = href;
+          l.setAttribute('fetchpriority', 'low');
+          document.head.appendChild(l);
+        }
+      }, function () { /* manifeste illisible : Flutter les demandera lui-meme */ });
+    })();
+  </script>
 
   <style>
     /*
@@ -527,8 +556,11 @@
        charge et ne fait rien. -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <!-- PUSH-1 (07/11/2026) : le pont vers le Web Push du navigateur. Il ne
-       demande rien au chargement ; le worker push_worker.js ne s'inscrit
-       qu'apres le geste de la personne. -->
+       demande rien au chargement ; l'autorisation des notifications n'est
+       demandee qu'apres le geste de la personne. OUVERTURE-HORS-LIGNE
+       (30/11/2026) : il inscrit le seul worker, push_worker.js (push et code
+       de l'application garde sur l'appareil), apres la premiere image de
+       Flutter (docs/current/OUVERTURE-HORS-LIGNE.md). -->
   <script src="push_client.js" defer></script>
   <!-- flutter_bootstrap.js est ajoute par la lecture de main.dart.js, dans
        l'en-tete (CHARGEMENT, 03/11/2026). -->

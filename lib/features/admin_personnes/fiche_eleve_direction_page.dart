@@ -13,6 +13,10 @@
 // telephone etiree) ; la page defile en entier, une seule barre de
 // defilement. Etats : chargement, contenu, vide (sections sans donnee),
 // erreur, hors ligne, introuvable.
+//
+// V1-GESTES-SUITE (29/11/2026) : tant que la fiche n'est pas lue, ou si elle est
+// introuvable, la page s'appelle « Dossier de l'eleve » (jamais « Identite ») ;
+// l'etat introuvable ramene a la page Eleves (la page Personnes s'en va).
 library;
 
 import 'package:flutter/material.dart';
@@ -26,7 +30,7 @@ import '../../core/offres/offre_horaire.dart'
     show NiveauDeclare, ObjectifApprentissage;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
-import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
@@ -88,7 +92,7 @@ class FicheEleveDirectionPage extends ConsumerWidget {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('${Routes.adminPersonnes}?onglet=eleves');
+      context.go(RoutesGestionEleves.eleves);
     }
   }
 
@@ -103,7 +107,7 @@ class FicheEleveDirectionPage extends ConsumerWidget {
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final FicheEleveDirection? fiche = lecture.value;
     final String titre = fiche == null
-        ? t.admin.ficheEleve.identite.titre
+        ? t.admin.ficheEleve.titre
         : (fiche.libelle.isEmpty ? isolerSens(fiche.matricule) : fiche.libelle);
 
     final Widget corps = sansDonneesHorsLigne(lecture, horsLigne: horsLigne)
@@ -122,7 +126,7 @@ class FicheEleveDirectionPage extends ConsumerWidget {
                     titre: t.admin.ficheEleve.introuvable.titre,
                     phrase: t.admin.ficheEleve.introuvable.phrase,
                     libelleAction: t.admin.ficheEleve.introuvable.retour,
-                    onAction: () => _retour(context),
+                    onAction: () => context.go(RoutesGestionEleves.eleves),
                   )
                 : _Corps(fiche: f),
           );
@@ -518,7 +522,6 @@ class _SectionFamille extends StatelessWidget {
         vide: k.sansTuteur,
       );
     }
-    final String? matricule = tu.matricule;
     return _Section(
       nom: 'famille',
       titre: k.titre,
@@ -540,20 +543,14 @@ class _SectionFamille extends StatelessWidget {
         runSpacing: AppSpacing.sm,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: <Widget>[
-          if (matricule != null)
+          // La famille elle-meme, par son identifiant (directeur, 29/11/2026), jamais la liste des familles.
+          if (fiche.foyerId case final String foyer)
             ActionPrincipale(
               libelle: k.ouvrir,
               niveau: NiveauAction.secondaire,
               pleineLargeur: false,
-              onPress: () => context.go(
-                Uri(
-                  path: Routes.adminPersonnes,
-                  queryParameters: <String, String>{
-                    'onglet': 'familles',
-                    'element': matricule,
-                  },
-                ).toString(),
-              ),
+              onPress: () =>
+                  context.push(RoutesGestionEleves.famillePour(foyer)),
             ),
           LienEcrireEmail(foyerId: fiche.foyerId, nomFamille: tu.nom ?? ''),
         ],
