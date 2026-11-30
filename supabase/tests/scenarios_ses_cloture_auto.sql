@@ -27,11 +27,15 @@ ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commercial
 -- date encore portee par une autre version. D'abord trois dates provisoires distinctes, puis les finales.
 UPDATE public.politiques_commerciales
    SET date_effet = CASE version WHEN 'v1.0.0' THEN DATE '1990-01-01' WHEN 'v2.0.0' THEN DATE '1990-01-02'
-                                 WHEN 'v2.1.0' THEN DATE '1990-01-03' ELSE date_effet END
- WHERE version IN ('v1.0.0', 'v2.0.0', 'v2.1.0');
+                                 WHEN 'v2.1.0' THEN DATE '1990-01-03' WHEN 'v2.2.0' THEN DATE '1990-01-04'
+                                 ELSE date_effet END
+ WHERE version IN ('v1.0.0', 'v2.0.0', 'v2.1.0', 'v2.2.0');
 UPDATE public.politiques_commerciales SET date_effet = (private.fac_aujourdhui() - 60) WHERE version = 'v1.0.0';
 UPDATE public.politiques_commerciales SET date_effet = (private.fac_aujourdhui() - 3) WHERE version = 'v2.0.0';
 UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() WHERE version = 'v2.1.0';
+-- FAC-C-DATE (30/11/2026) : v2.2.0 (1er decembre 2026), si la base en porte une, passe au lendemain : ni sur la
+-- date de v2.1.0 (« aujourd'hui », unique), ni en vigueur.
+UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() + 1 WHERE version = 'v2.2.0';
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_aal text DEFAULT 'aal2') RETURNS void LANGUAGE plpgsql AS $$

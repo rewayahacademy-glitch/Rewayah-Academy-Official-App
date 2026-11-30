@@ -135,29 +135,33 @@ SELECT CASE WHEN e.id LIKE '%e6' THEN 'fb000000-0000-4000-8000-000000000c02'::uu
 -- Quatre seances du mois par classe (jours 2, 7, 14, 21), une annulee (hors
 -- du compte), et deux seances tenues le mois dernier : l'essai de Bilal (An-Nour)
 -- et d'Adam (Al-Fajr, trois heures plus tard).
+-- FAC-C-DATE (30/11/2026) : ces seances sont posees a 6 h et 9 h UTC (au lieu de 8 h et 11 h), ce qui ne change
+-- ni leur jour ni leur ordre, pour ne jamais chevaucher les creneaux du lundi (9 h et 12 h a Paris, soit 8 h/11 h
+-- UTC l'hiver) que la classe materialise d'elle-meme : en decembre 2026 les jours 7, 14 et 21 sont des lundis,
+-- et « sessions_no_teacher_overlap » refusait l'insertion (fac_b ligne 149, des le 1er decembre).
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
 SELECT s.id::uuid, 'fb000000-0000-4000-8000-0000000000b1', pg_temp.mois() + s.decalage,
        pg_temp.mois() + s.decalage + interval '1 hour', s.statut::public.session_status,
        'fb000000-0000-4000-8000-000000000c01'
   FROM (VALUES
-    ('fb000000-0000-4000-8000-000000000501', interval '1 day 8 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000502', interval '6 days 8 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000503', interval '13 days 8 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000504', interval '20 days 8 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000505', interval '24 days 8 hours', 'canceled'),
-    ('fb000000-0000-4000-8000-000000000506', interval '-10 days 8 hours', 'ended'),
-    ('fb000000-0000-4000-8000-000000000507', interval '-5 days 8 hours', 'student_absent')) AS s(id, decalage, statut);
+    ('fb000000-0000-4000-8000-000000000501', interval '1 day 6 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000502', interval '6 days 6 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000503', interval '13 days 6 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000504', interval '20 days 6 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000505', interval '24 days 6 hours', 'canceled'),
+    ('fb000000-0000-4000-8000-000000000506', interval '-10 days 6 hours', 'ended'),
+    ('fb000000-0000-4000-8000-000000000507', interval '-5 days 6 hours', 'student_absent')) AS s(id, decalage, statut);
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
 SELECT s.id::uuid, 'fb000000-0000-4000-8000-0000000000b1', pg_temp.mois() + s.decalage,
        pg_temp.mois() + s.decalage + interval '1 hour', s.statut::public.session_status,
        'fb000000-0000-4000-8000-000000000c02'
   FROM (VALUES
-    ('fb000000-0000-4000-8000-000000000601', interval '1 day 11 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000602', interval '6 days 11 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000603', interval '13 days 11 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000604', interval '20 days 11 hours', 'planned'),
-    ('fb000000-0000-4000-8000-000000000606', interval '-10 days 11 hours', 'ended'),
-    ('fb000000-0000-4000-8000-000000000607', interval '-5 days 11 hours', 'ended')) AS s(id, decalage, statut);
+    ('fb000000-0000-4000-8000-000000000601', interval '1 day 9 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000602', interval '6 days 9 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000603', interval '13 days 9 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000604', interval '20 days 9 hours', 'planned'),
+    ('fb000000-0000-4000-8000-000000000606', interval '-10 days 9 hours', 'ended'),
+    ('fb000000-0000-4000-8000-000000000607', interval '-5 days 9 hours', 'ended')) AS s(id, decalage, statut);
 INSERT INTO public.session_participants(session_id, profile_id, role) VALUES
  ('fb000000-0000-4000-8000-000000000506','fb000000-0000-4000-8000-0000000000e2','student'),
  ('fb000000-0000-4000-8000-000000000507','fb000000-0000-4000-8000-0000000000e2','student'),

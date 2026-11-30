@@ -70,7 +70,9 @@ SELECT pg_temp.refus('SELECT public.politique_commerciale_active()', '42501',
   'tuteur : la fonction de la direction reste refusee');
 
 CREATE TEMP TABLE lue AS SELECT public.politique_commerciale_famille() AS j;
-SELECT pg_temp.vrai((SELECT j ->> 'version' FROM lue) IN ('v1.0.0', 'v2.0.0', 'v2.1.0'),
+-- FAC-C-DATE (30/11/2026) : v2.2.0 (migration 20261203000000, en vigueur le 1er decembre 2026) est une version
+-- connue ; une base construite avant cette date la porte et la rend a partir du 1er decembre (heure de Paris).
+SELECT pg_temp.vrai((SELECT j ->> 'version' FROM lue) IN ('v1.0.0', 'v2.0.0', 'v2.1.0', 'v2.2.0'),
   'tuteur : la version en vigueur est rendue');
 SELECT pg_temp.vrai((SELECT j -> 'tarifEnfant' ? 'mineur' AND j -> 'tarifAdulte' ? 'mineur' FROM lue),
   'tuteur : tarifs enfant et adulte rendus');
@@ -105,7 +107,7 @@ SELECT pg_temp.vrai((SELECT p ->> 'poste' = 'benefice'
 -- REMB-14 (migration 20261106100000) : la version en vigueur est v2.1.0
 -- (copie de la v2, delai de 14 jours), avec sa propre repartition.
 SELECT pg_temp.vrai((SELECT j -> 'repartition' ->> 'politiqueVersion' = j ->> 'version'
-                        AND j ->> 'version' IN ('v2.0.0', 'v2.1.0')
+                        AND j ->> 'version' IN ('v2.0.0', 'v2.1.0', 'v2.2.0')
                         AND j -> 'repartition' ->> 'dateEffet' = j ->> 'dateEffet'
                         AND (j -> 'repartition' ->> 'baseElevesEnfants')::integer = 50
                         AND (j -> 'repartition' ->> 'baseElevesAdultes')::integer = 50 FROM lue),
