@@ -166,25 +166,9 @@ class _AdministrationCommunicationsPageState
           largeurPage: contraintes.maxWidth,
           repli: _onglets[widget.onglet.index].libelle,
         ),
-        // PORTRAIT-LIENS (29/11/2026) : au telephone, les pages d'Operations
-        // d'abord (lues dans la table de la coquille), puis les fonctions
-        // des communications ; sur tablette et ordinateur, le panneau porte
-        // les premieres et seules les secondes restent.
-        entete: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (AppGabarit.de(contexte) == Gabarit.mobile) ...<Widget>[
-              const SousNavigationDuDomaine(
-                domaine: AdminDomaine.operations,
-                chemin: Routes.adminOperationsCommunications,
-              ),
-              Ecart.vMd,
-            ],
-            SousNavigationDomaine(
-              onglets: _ouverts.onglets,
-              indexActif: _ouverts.indexActif,
-            ),
-          ],
+        entete: SousNavigationDomaine(
+          onglets: _ouverts.onglets,
+          indexActif: _ouverts.indexActif,
         ),
         // La file de moderation et ses colonnes defilent elles-memes.
         defilante: widget.onglet != OngletCommunications.moderation,
@@ -194,7 +178,25 @@ class _AdministrationCommunicationsPageState
         teteAvecLaListe:
             AppGabarit.de(contexte) == Gabarit.mobile &&
             widget.onglet != OngletCommunications.moderation,
-        child: _onglet(),
+        // PORTRAIT-LIENS (30/11/2026) : au telephone, les pages d'Operations
+        // en tete du contenu (lues dans la table de la coquille), sous la
+        // rangee du retour et d'Annonces / Messages, qu'elles ne decalent
+        // pas ; sur tablette et ordinateur, le panneau les porte.
+        child:
+            AppGabarit.de(contexte) == Gabarit.mobile &&
+                widget.onglet != OngletCommunications.moderation
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const SousNavigationDuDomaine(
+                    domaine: AdminDomaine.operations,
+                    chemin: Routes.adminOperationsCommunications,
+                  ),
+                  Ecart.vMd,
+                  _onglet(),
+                ],
+              )
+            : _onglet(),
       ),
     );
   }

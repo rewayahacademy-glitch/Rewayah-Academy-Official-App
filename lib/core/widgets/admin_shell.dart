@@ -426,6 +426,9 @@ class AdminShell extends StatelessWidget {
           // avec un voile (Material 3 « Modal navigation drawer » ; point 6 de
           // la revue, NAV-SOUS-LIENS) : la page garde sa largeur.
           drawer: switch (chrome) {
+            // PORTRAIT-LIENS (30/11/2026) : le meme panneau qu'a l'ordinateur,
+            // lu dans la meme table : d'un toucher sur Menu, les pages du
+            // domaine ouvert.
             ChromeNavigation.barreBasse => _Tiroir(
               domaines: domaines,
               indexActif: actif,
@@ -434,6 +437,9 @@ class AdminShell extends StatelessWidget {
               onStudio: studio,
               onRechercheMetier: onRechercheMetier,
               onAccueil: accueil,
+              sousLiens: sousLiens,
+              cheminCourant: cheminCourant,
+              onAller: onAller,
             ),
             ChromeNavigation.rail => _Tiroir(
               domaines: domaines,

@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/controle_segmente.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
 
@@ -98,6 +99,25 @@ void main() {
               'pages absentes de la sous-navigation : '
               '${attendues.difference(portees.fold<Set<String>>(<String>{}, (Set<String> a, Set<String> b) => a..addAll(b))).join(', ')}',
         );
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('390 : le tiroir Menu de ${domaine.name} ${page.chemin} '
+          'montre chaque page du domaine', (WidgetTester tester) async {
+        await _ouvrir(tester, page.chemin, const Size(390, 844));
+        tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
+        await _laisser(tester);
+        final Finder tiroir = find.byKey(AdminShell.tiroirKey);
+        expect(tiroir, findsOneWidget);
+        final List<String> absentes = <String>[
+          for (final SousLien lien in pages)
+            if (find
+                .descendant(of: tiroir, matching: find.text(lien.libelle))
+                .evaluate()
+                .isEmpty)
+              lien.libelle,
+        ];
+        expect(absentes, isEmpty, reason: 'absentes du tiroir : $absentes');
         expect(tester.takeException(), isNull);
       });
 
