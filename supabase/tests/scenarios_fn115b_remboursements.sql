@@ -16,16 +16,20 @@
 BEGIN;
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
--- DETTE-SCENARIO-FIN-DE-MOIS : v2.0.0 d'abord, v1.0.0 ensuite. `date_effet` est unique : en decembre 2026,
--- v1.0.0 -> 1er novembre heurtait la date d'effet d'origine de v2.0.0 (1er novembre) tant que v2.0.0 n'etait
--- pas encore deplacee au 1er decembre (« duplicate key ... politiques_commerciales_date_effet_key »). Dans cet
--- ordre, la place est libre a chaque mois.
-UPDATE public.politiques_commerciales
-   SET date_effet = date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date
- WHERE version = 'v2.0.0';
-UPDATE public.politiques_commerciales
-   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
- WHERE version = 'v1.0.0';
+-- DATES-DES-VERSIONS (FAC-C-DATE, 30/11/2026) : v1.0.0 au mois precedent, v2.0.0 au 1er du mois, les versions
+-- suivantes (v2.1.0 de REMB-14 datee du jour de construction de la base, v2.2.0 du 1er decembre 2026, toute autre
+-- a venir) gardent leur date mais jamais avant le 2 du mois. `date_effet` est unique et verifiee ligne par ligne :
+-- v1.0.0 -> mois precedent heurtait v2.0.0 en decembre ; v2.0.0 -> 1er du mois heurtait v2.1.0 quand la base est
+-- construite un 1er, ou v2.2.0 en decembre. On sort donc toutes les dates du siecle, puis on place les finales.
+UPDATE public.politiques_commerciales SET date_effet = date_effet - 36500;
+UPDATE public.politiques_commerciales p
+   SET date_effet = CASE p.version
+         WHEN 'v1.0.0' THEN (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
+         WHEN 'v2.0.0' THEN date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date
+         ELSE greatest(p.date_effet + 36500,
+                       date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date + 1
+                       + (SELECT count(*)::int FROM public.politiques_commerciales q
+                           WHERE q.version NOT IN ('v1.0.0', 'v2.0.0') AND q.date_effet < p.date_effet)) END;
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_foyer uuid DEFAULT NULL)

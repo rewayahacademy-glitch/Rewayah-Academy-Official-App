@@ -24,6 +24,12 @@ DO $v21$
 DECLARE
   v public.politiques_commerciales := private.fac_politique_au(private.fac_aujourdhui());
 BEGIN
+  -- FAC-C-DATE (30/11/2026) : une base construite avant le 1er decembre 2026 porte aussi v2.2.0 (migration
+  -- 20261203000000, 15 % au 3e inscrit), en vigueur a partir du 1er decembre. On controle alors v2.1.0 a sa
+  -- propre date, la derniere ou elle regit seule : les memes conditions, le meme etat.
+  IF v.version = 'v2.2.0' THEN
+    v := private.fac_politique_au((SELECT date_effet FROM public.politiques_commerciales WHERE version = 'v2.1.0'));
+  END IF;
   -- Horloge : v2.1.0 porte la date de l'installation de la base (le jour D) ; rejouer ce
   -- scenario un autre jour que D ne la rend ni fausse ni « du jour ». On controle donc qu'elle
   -- est EN VIGUEUR (date passee ou du jour), pas qu'elle date d'aujourd'hui.
@@ -50,6 +56,9 @@ END;
 $v21$;
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
+-- FAC-C-DATE : v2.2.0 (1er decembre 2026, date de production) passe au lendemain AVANT les deplacements de v1.0.0 et
+-- v2.0.0 (date_effet unique : en mars, v2.0.0 -> il y a 3 mois = le 1er decembre, la date de v2.2.0), et ne regit pas.
+UPDATE public.politiques_commerciales SET date_effet = private.fac_aujourdhui() + 1 WHERE version = 'v2.2.0';
 UPDATE public.politiques_commerciales
    SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '6 months')::date
  WHERE version = 'v1.0.0';

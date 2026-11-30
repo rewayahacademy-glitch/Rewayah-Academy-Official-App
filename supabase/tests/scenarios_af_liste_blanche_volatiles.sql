@@ -838,7 +838,16 @@ declare
     -- l'invitation, jamais une non delegable, et ne touche ni le role ni le compte. Relues par l'agent du lot le 29/11/2026.
     'inviter_collaborateur_inscrit(uuid,text[],text,uuid)',
     'revoquer_invitation_equipe_compte(uuid,text,uuid)',
-    'repondre_invitation_equipe(uuid,boolean,uuid)'
+    'repondre_invitation_equipe(uuid,boolean,uuid)',
+    -- EQUIPE-UNE-ENTREE (30/11/2026) : une seule porte pour donner des droits. Les deux nouvelles signatures
+    -- d'invitation portent une mission facultative : meme garde que les anciennes (capacite `equipe.inviter` par
+    -- private.ge_ouvrir, double verification, cle, motif), la mission reservee au super administrateur ; elles ecrivent
+    -- l'invitation (capacites et mission), jamais une attribution (la mission est accordee a l'acceptation, par la
+    -- personne elle-meme). changer_mission : direction active en aal2 (garde positive comme accorder_mission), retrait et
+    -- accord d'une attribution dans la meme transaction. Relues par l'agent du lot le 30/11/2026.
+    'inviter_collaborateur_inscrit(uuid,text[],jsonb,text,uuid)',
+    'inviter_collaborateur(text,text,text[],jsonb,text,uuid)',
+    'changer_mission(uuid,uuid,jsonb,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

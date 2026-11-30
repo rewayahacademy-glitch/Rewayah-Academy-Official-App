@@ -55,8 +55,11 @@ class PiedDeListe extends StatelessWidget {
   /// Le rang de la derniere ligne de la page.
   final int fin;
 
-  /// Le nombre de lignes de la liste entiere (apres filtres).
-  final int total;
+  /// Le nombre de lignes de la liste entiere (apres filtres), ou `null` quand
+  /// la source ne le rend pas (PERF-C, 29/11/2026 : la liste des conversations
+  /// lue par pages). Le pied dit alors la tranche seule (« 1-50 »), jamais un
+  /// total devine.
+  final int? total;
 
   /// Page precedente, ou `null` : on est a la premiere page (la fleche n'est
   /// pas rendue).
@@ -90,17 +93,18 @@ class PiedDeListe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (total <= 0) return const SizedBox.shrink();
+    final int? connu = total;
+    if ((connu ?? fin) <= 0) return const SizedBox.shrink();
     final bool choixTaille =
         onTaillePage != null && taillesProposees.length > 1;
 
     final Widget navigation = BarrePrecedentSuivant(
-      position: t.commun.listes.tranche(debut: debut, fin: fin, total: total),
-      positionSemantique: t.commun.listes.trancheLue(
-        debut: debut,
-        fin: fin,
-        total: total,
-      ),
+      position: connu == null
+          ? t.commun.listes.trancheOuverte(debut: debut, fin: fin)
+          : t.commun.listes.tranche(debut: debut, fin: fin, total: connu),
+      positionSemantique: connu == null
+          ? t.commun.listes.trancheOuverteLue(debut: debut, fin: fin)
+          : t.commun.listes.trancheLue(debut: debut, fin: fin, total: connu),
       libellePrecedent: t.commun.listes.precedente,
       libelleSuivant: t.commun.listes.suivante,
       onPrecedent: onPrecedent,

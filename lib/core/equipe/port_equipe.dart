@@ -60,8 +60,9 @@ abstract interface class PortEquipe {
   /// Les attributions, de la plus recente a la plus ancienne.
   Future<List<Attribution>> attributions();
 
-  /// Les personnes qui peuvent recevoir une mission.
-  Future<List<PersonneMission>> personnes();
+  /// Les attributions actives d'une personne (EQUIPE-UNE-ENTREE : sa page
+  /// collaborateur), de la plus recente a la plus ancienne.
+  Future<List<Attribution>> attributionsDe(String profil);
 
   /// Les codes des gestes que le serveur admet dans une mission.
   Future<List<String>> gestesOuverts();
@@ -92,6 +93,19 @@ abstract interface class PortEquipe {
     required List<String> etapes,
     required DateTime? debut,
     required DateTime? fin,
+    required String cle,
+  });
+
+  /// Change la mission ou le perimetre d'une attribution en un geste (le
+  /// serveur retire l'ancienne et accorde la nouvelle dans la meme
+  /// transaction). [mission] nul : la meme mission. Rend la nouvelle
+  /// attribution.
+  Future<String> changer({
+    required String attribution,
+    String? mission,
+    required List<String> langues,
+    required List<String> etapes,
+    required String motif,
     required String cle,
   });
 
@@ -141,10 +155,17 @@ final FutureProvider<List<Attribution>> attributionsProvider = _lecture(
   (PortEquipe p) => p.attributions(),
 );
 
-/// Les personnes qui peuvent recevoir une mission.
-final FutureProvider<List<PersonneMission>> personnesMissionProvider = _lecture(
-  (PortEquipe p) => p.personnes(),
-);
+/// Les attributions actives d'une personne (sa page collaborateur).
+final attributionsDeProvider = FutureProvider.autoDispose
+    .family<List<Attribution>, String>((Ref ref, String profil) {
+      final PortEquipe? port = ref.watch(portEquipeProvider);
+      if (port == null) {
+        return Future<List<Attribution>>.error(
+          const CapaciteIndisponible(dependanceEquipe),
+        );
+      }
+      return port.attributionsDe(profil);
+    }, retry: (int _, Object _) => null);
 
 /// Les gestes admis dans une mission.
 final FutureProvider<List<String>> gestesOuvertsProvider = _lecture(

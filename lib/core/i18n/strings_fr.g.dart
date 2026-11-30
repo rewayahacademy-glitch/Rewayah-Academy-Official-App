@@ -5632,6 +5632,12 @@ class Traductions$commun$listes$fr {
 	/// fr: 'Lignes {debut} à {fin} sur {total}'
 	String trancheLue({required Object debut, required Object fin, required Object total}) => 'Lignes ${debut} à ${fin} sur ${total}';
 
+	/// fr: '{debut}-{fin}'
+	String trancheOuverte({required Object debut, required Object fin}) => '${debut}-${fin}';
+
+	/// fr: 'Lignes {debut} à {fin}'
+	String trancheOuverteLue({required Object debut, required Object fin}) => 'Lignes ${debut} à ${fin}';
+
 	/// fr: 'Page précédente'
 	String get precedente => 'Page précédente';
 
@@ -29561,6 +29567,7 @@ class Traductions$ge$equipe$fr {
 	late final Traductions$ge$equipe$refus$fr refus = Traductions$ge$equipe$refus$fr.internal(_root);
 	late final Traductions$ge$equipe$capacites$fr capacites = Traductions$ge$equipe$capacites$fr.internal(_root);
 	late final Traductions$ge$equipe$monInvitation$fr monInvitation = Traductions$ge$equipe$monInvitation$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$fr uneEntree = Traductions$ge$equipe$uneEntree$fr.internal(_root);
 }
 
 // Path: ge.antifuite
@@ -53585,6 +53592,18 @@ class Traductions$ge$equipe$refus$fr {
 
 	/// fr: 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.'
 	String get invitation_expiree => 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.';
+
+	/// fr: 'Cette personne est déjà dans l'équipe. Ouvrez sa page pour changer ce qu'elle peut faire.'
+	String get deja_equipe => 'Cette personne est déjà dans l\'équipe. Ouvrez sa page pour changer ce qu\'elle peut faire.';
+
+	/// fr: 'Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.'
+	String get mission_reservee => 'Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.';
+
+	/// fr: 'Cette mission n'existe plus ou a été archivée. Choisissez-en une autre.'
+	String get mission_indisponible => 'Cette mission n\'existe plus ou a été archivée. Choisissez-en une autre.';
+
+	/// fr: 'Le genre de cette personne n'est pas connu : une mission se porte de son côté. Complétez son compte d'abord.'
+	String get genre_inconnu => 'Le genre de cette personne n\'est pas connu : une mission se porte de son côté. Complétez son compte d\'abord.';
 }
 
 // Path: ge.equipe.capacites
@@ -53635,6 +53654,30 @@ class Traductions$ge$equipe$monInvitation$fr {
 
 	/// fr: 'Invitation refusée. Rien n'a changé pour vous.'
 	String get refuse => 'Invitation refusée. Rien n\'a changé pour vous.';
+}
+
+// Path: ge.equipe.uneEntree
+class Traductions$ge$equipe$uneEntree$fr {
+	Traductions$ge$equipe$uneEntree$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s'affichent.'
+	String get rechercheAide => 'Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s\'affichent.';
+
+	/// fr: 'Aucune capacité'
+	String get aucuneCapacite => 'Aucune capacité';
+
+	/// fr: 'À choisir pour une personne qui n'aide qu'aux candidatures : elle aura seulement la mission.'
+	String get aucuneCapaciteAide => 'À choisir pour une personne qui n\'aide qu\'aux candidatures : elle aura seulement la mission.';
+
+	late final Traductions$ge$equipe$uneEntree$mission$fr mission = Traductions$ge$equipe$uneEntree$mission$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$section$fr section = Traductions$ge$equipe$uneEntree$section$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$feuille$fr feuille = Traductions$ge$equipe$uneEntree$feuille$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$monInvitation$fr monInvitation = Traductions$ge$equipe$uneEntree$monInvitation$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$nonDonnee$fr nonDonnee = Traductions$ge$equipe$uneEntree$nonDonnee$fr.internal(_root);
 }
 
 // Path: ge.antifuite.vues
@@ -62448,6 +62491,9 @@ class Traductions$ge$equipe$invitation$raisons$fr {
 
 	/// fr: 'elle ne peut pas être invitée maintenant.'
 	String get autre => 'elle ne peut pas être invitée maintenant.';
+
+	/// fr: 'déjà dans l'équipe : changez ses droits depuis sa page.'
+	String get deja_equipe => 'déjà dans l\'équipe : changez ses droits depuis sa page.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -62686,6 +62732,162 @@ class Traductions$ge$equipe$capacites$inconnue$fr {
 
 	/// fr: 'Cette version de l'application ne sait pas encore la décrire.'
 	String get aide => 'Cette version de l\'application ne sait pas encore la décrire.';
+}
+
+// Path: ge.equipe.uneEntree.mission
+class Traductions$ge$equipe$uneEntree$mission$fr {
+	Traductions$ge$equipe$uneEntree$mission$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Candidatures des enseignants'
+	String get titre => 'Candidatures des enseignants';
+
+	/// fr: 'Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n'est donnée à la personne que si elle accepte l'invitation.'
+	String get aide => 'Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n\'est donnée à la personne que si elle accepte l\'invitation.';
+
+	/// fr: 'Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.'
+	String get aideObligatoire => 'Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.';
+
+	/// fr: 'Aucune mission'
+	String get aucune => 'Aucune mission';
+
+	/// fr: 'La personne ne verra pas les candidatures des enseignants.'
+	String get aucuneAide => 'La personne ne verra pas les candidatures des enseignants.';
+
+	/// fr: 'Aucune mission n'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.'
+	String get aucuneMissionCreee => 'Aucune mission n\'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.';
+
+	/// fr: 'Les missions n'ont pas pu être lues. Rechargez la page.'
+	String get lectureEchec => 'Les missions n\'ont pas pu être lues. Rechargez la page.';
+
+	/// fr: 'Choisissez une mission.'
+	String get manquante => 'Choisissez une mission.';
+
+	/// fr: 'Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.'
+	String get cote => 'Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.';
+
+	/// fr: 'Mission : {noms}'
+	String ligne({required Object noms}) => 'Mission : ${noms}';
+
+	/// fr: 'Mission prévue : {nom}'
+	String proposee({required Object nom}) => 'Mission prévue : ${nom}';
+
+	/// fr: '« {nom} » : {gestes}, sur {perimetre}'
+	String phrase({required Object nom, required Object gestes, required Object perimetre}) => '« ${nom} » : ${gestes}, sur ${perimetre}';
+
+	/// fr: '« {nom} », sur {perimetre}'
+	String phraseCourte({required Object nom, required Object perimetre}) => '« ${nom} », sur ${perimetre}';
+}
+
+// Path: ge.equipe.uneEntree.section
+class Traductions$ge$equipe$uneEntree$section$fr {
+	Traductions$ge$equipe$uneEntree$section$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Candidatures des enseignants'
+	String get titre => 'Candidatures des enseignants';
+
+	/// fr: 'Les missions elles-mêmes. Une mission se donne à une personne en l'invitant, ou depuis sa page si elle est déjà dans l'équipe.'
+	String get phrase => 'Les missions elles-mêmes. Une mission se donne à une personne en l\'invitant, ou depuis sa page si elle est déjà dans l\'équipe.';
+
+	/// fr: 'Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d'autre.'
+	String get phraseCollaborateur => 'Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d\'autre.';
+
+	/// fr: 'Aucune mission.'
+	String get aucune => 'Aucune mission.';
+
+	/// fr: 'Donner une mission'
+	String get donner => 'Donner une mission';
+
+	/// fr: 'Changer la mission'
+	String get changer => 'Changer la mission';
+
+	/// fr: 'Autres actions : {mission}'
+	String menu({required Object mission}) => 'Autres actions : ${mission}';
+}
+
+// Path: ge.equipe.uneEntree.feuille
+class Traductions$ge$equipe$uneEntree$feuille$fr {
+	Traductions$ge$equipe$uneEntree$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Donner une mission'
+	String get titreDonner => 'Donner une mission';
+
+	/// fr: 'Changer la mission'
+	String get titreChanger => 'Changer la mission';
+
+	/// fr: 'Cette personne est déjà dans l'équipe : la mission vaut tout de suite. Son compte ne change pas.'
+	String get consequenceDonner => 'Cette personne est déjà dans l\'équipe : la mission vaut tout de suite. Son compte ne change pas.';
+
+	/// fr: 'L'ancienne mission s'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.'
+	String get consequenceChanger => 'L\'ancienne mission s\'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.';
+
+	/// fr: 'Donner la mission'
+	String get donner => 'Donner la mission';
+
+	/// fr: 'Enregistrer le changement'
+	String get changer => 'Enregistrer le changement';
+
+	/// fr: 'Mission donnée. Elle vaut dès sa prochaine action.'
+	String get donnee => 'Mission donnée. Elle vaut dès sa prochaine action.';
+
+	/// fr: 'Mission changée. Elle vaut dès sa prochaine action.'
+	String get changee => 'Mission changée. Elle vaut dès sa prochaine action.';
+
+	/// fr: '240 signes au plus.'
+	String get motifTropLong => '240 signes au plus.';
+}
+
+// Path: ge.equipe.uneEntree.monInvitation
+class Traductions$ge$equipe$uneEntree$monInvitation$fr {
+	Traductions$ge$equipe$uneEntree$monInvitation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : {mission}.'
+	String mission({required Object mission}) => 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : ${mission}.';
+
+	/// fr: 'Vous avez accepté. Les candidatures s'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.'
+	String get accepteMission => 'Vous avez accepté. Les candidatures s\'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.';
+
+	/// fr: 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : {mission}.'
+	String missionSeule({required Object mission}) => 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : ${mission}.';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee
+class Traductions$ge$equipe$uneEntree$nonDonnee$fr {
+	Traductions$ge$equipe$uneEntree$nonDonnee$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous avez accepté : la direction vous a donné les droits prévus. La mission « {nom} » ne vous a pas été donnée : {raison}. La direction le voit et pourra vous la donner quand ce sera réglé.'
+	String accepte({required Object nom, required Object raison}) => 'Vous avez accepté : la direction vous a donné les droits prévus. La mission « ${nom} » ne vous a pas été donnée : ${raison}. La direction le voit et pourra vous la donner quand ce sera réglé.';
+
+	/// fr: 'La mission ne vous a pas été donnée : {raison}. Rien n'a changé pour vous : l'invitation reste en attente. Prévenez la direction, ou refusez l'invitation.'
+	String refus({required Object raison}) => 'La mission ne vous a pas été donnée : ${raison}. Rien n\'a changé pour vous : l\'invitation reste en attente. Prévenez la direction, ou refusez l\'invitation.';
+
+	/// fr: 'Mission « {nom} » non donnée : {raison}'
+	String ligne({required Object nom, required Object raison}) => 'Mission « ${nom} » non donnée : ${raison}';
+
+	late final Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr pourVous = Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr.internal(_root);
+	late final Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr pourEquipe = Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr.internal(_root);
+
+	/// fr: 'L'invitation ne peut pas être acceptée : {raison}. Rien n'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l'invitation.'
+	String invitationBloquee({required Object raison}) => 'L\'invitation ne peut pas être acceptée : ${raison}. Rien n\'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l\'invitation.';
 }
 
 // Path: ge.antifuite.ligne.types
@@ -64596,6 +64798,60 @@ class Traductions$ge$equipe$capacites$rubriques$autre$fr {
 	String get titre => 'Autres';
 }
 
+// Path: ge.equipe.uneEntree.nonDonnee.pourVous
+class Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr {
+	Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'votre compte n'est pas encore entièrement ouvert'
+	String get compte_pas_actif => 'votre compte n\'est pas encore entièrement ouvert';
+
+	/// fr: 'votre genre n'est pas renseigné sur votre compte, et une mission se porte de votre côté'
+	String get genre_inconnu => 'votre genre n\'est pas renseigné sur votre compte, et une mission se porte de votre côté';
+
+	/// fr: 'cette mission a été archivée entre-temps'
+	String get mission_indisponible => 'cette mission a été archivée entre-temps';
+
+	/// fr: 'la personne qui a envoyé l'invitation n'a plus de droits de direction'
+	String get invitant_indisponible => 'la personne qui a envoyé l\'invitation n\'a plus de droits de direction';
+
+	/// fr: 'ses limites ne sont plus valables'
+	String get parametre_invalide => 'ses limites ne sont plus valables';
+
+	/// fr: 'elle ne peut pas être donnée pour le moment'
+	String get autre => 'elle ne peut pas être donnée pour le moment';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee.pourEquipe
+class Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr {
+	Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'son compte n'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera'
+	String get compte_pas_actif => 'son compte n\'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera';
+
+	/// fr: 'son genre n'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page'
+	String get genre_inconnu => 'son genre n\'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page';
+
+	/// fr: 'la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin'
+	String get mission_indisponible => 'la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin';
+
+	/// fr: 'la personne qui a envoyé l'invitation n'avait plus de droits de direction. Donnez-la depuis sa page si besoin'
+	String get invitant_indisponible => 'la personne qui a envoyé l\'invitation n\'avait plus de droits de direction. Donnez-la depuis sa page si besoin';
+
+	/// fr: 'ses limites n'étaient plus valables. Donnez-la de nouveau depuis sa page'
+	String get parametre_invalide => 'ses limites n\'étaient plus valables. Donnez-la de nouveau depuis sa page';
+
+	/// fr: 'elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin'
+	String get autre => 'elle n\'a pas pu être donnée. Donnez-la depuis sa page si besoin';
+}
+
 // Path: ge.eleves.dossier.journal.gestes
 class Traductions$ge$eleves$dossier$journal$gestes$fr {
 	Traductions$ge$eleves$dossier$journal$gestes$fr.internal(this._root);
@@ -66259,6 +66515,8 @@ extension on Traductions {
 			'commun.listes.trierParDecroissant' => ({required Object colonne}) => 'Trier par ${colonne} (actuellement décroissant)',
 			'commun.listes.tranche' => ({required Object debut, required Object fin, required Object total}) => '${debut}-${fin} sur ${total}',
 			'commun.listes.trancheLue' => ({required Object debut, required Object fin, required Object total}) => 'Lignes ${debut} à ${fin} sur ${total}',
+			'commun.listes.trancheOuverte' => ({required Object debut, required Object fin}) => '${debut}-${fin}',
+			'commun.listes.trancheOuverteLue' => ({required Object debut, required Object fin}) => 'Lignes ${debut} à ${fin}',
 			'commun.listes.precedente' => 'Page précédente',
 			'commun.listes.suivante' => 'Page suivante',
 			'commun.listes.taillePage' => 'Lignes par page',
@@ -66584,10 +66842,10 @@ extension on Traductions {
 			'salle.seance.pause.annonceDans' => ({required Object minutes}) => 'Pause dans ${minutes} min.',
 			'salle.seance.pause.annonceEnCours' => ({required Object heure}) => 'Pause en cours, reprise à ${heure}.',
 			'salle.seance.pause.recapTitre' => 'Pause',
-			'salle.seance.pause.recapPrise' => ({required Object minutes}) => 'Pause prise, ${minutes} min',
-			'salle.seance.pause.recapNonPrise' => 'Pause prévue, non prise',
 			_ => null,
 		} ?? switch (path) {
+			'salle.seance.pause.recapPrise' => ({required Object minutes}) => 'Pause prise, ${minutes} min',
+			'salle.seance.pause.recapNonPrise' => 'Pause prévue, non prise',
 			'salle.seance.pause.echec' => 'La pause n\'est pas confirmée : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez.',
 			'salle.seance.enLigne' => 'En ligne',
 			'salle.seance.reconnexion' => 'Reconnexion',
@@ -67098,10 +67356,10 @@ extension on Traductions {
 			'connexion.praxis.bonjour' => 'Bonjour, bienvenue.',
 			'connexion.praxis.adresseEtPorte' => 'Votre adresse, et je vous ouvre la porte.',
 			'connexion.praxis.parfait' => 'Parfait.',
-			'connexion.praxis.adresse' => 'Il manque le @ dans l\'adresse.',
-			'connexion.praxis.adresseIncomplete' => 'Cette adresse n\'est pas complète.',
 			_ => null,
 		} ?? switch (path) {
+			'connexion.praxis.adresse' => 'Il manque le @ dans l\'adresse.',
+			'connexion.praxis.adresseIncomplete' => 'Cette adresse n\'est pas complète.',
 			'connexion.praxis.envoi' => 'J\'envoie votre lien.',
 			'connexion.praxis.envoye' => 'C\'est parti. Regardez vos courriels.',
 			'connexion.praxis.attenteLongue' => 'Toujours rien ? Je peux le renvoyer.',
@@ -67612,10 +67870,10 @@ extension on Traductions {
 			'kyc.typeQuestion' => 'Quelle pièce déposez-vous ?',
 			'kyc.carteIdentite' => 'Carte d\'identité',
 			'kyc.passeport' => 'Passeport',
-			'kyc.titreSejour' => 'Titre de séjour',
-			'kyc.autrePiece' => 'Autre pièce officielle',
 			_ => null,
 		} ?? switch (path) {
+			'kyc.titreSejour' => 'Titre de séjour',
+			'kyc.autrePiece' => 'Autre pièce officielle',
 			'kyc.explicationCarteIdentite' => 'La carte d\'identité nationale de votre pays, en cours de validité.',
 			'kyc.explicationPasseport' => 'Votre passeport en cours de validité.',
 			'kyc.explicationTitreSejour' => 'La carte du pays où vous vivez sans en avoir la nationalité, en cours de validité.',
@@ -68126,10 +68384,10 @@ extension on Traductions {
 			'priere.enseignant.ligne' => 'Mes heures de prière',
 			'priere.enseignant.ligneDetail' => 'Voir vos heures du jour et les ajuster',
 			'priere.enseignant.vide' => 'Votre lieu de prière n\'est pas encore connu. Un toucher suffit : Rewayah lit la position de cet appareil, l\'arrondit à environ un kilomètre et calcule vos heures.',
-			'priere.enseignant.utiliserPosition' => 'Utiliser ma position',
-			'priere.enseignant.positionRefusee' => 'Position non partagée. Vous pouvez réessayer, ou la direction posera votre lieu.',
 			_ => null,
 		} ?? switch (path) {
+			'priere.enseignant.utiliserPosition' => 'Utiliser ma position',
+			'priere.enseignant.positionRefusee' => 'Position non partagée. Vous pouvez réessayer, ou la direction posera votre lieu.',
 			'priere.enseignant.positionErreur' => 'Il est possible que votre position ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'priere.enseignant.positionDirection' => 'La direction a déjà posé votre lieu. Il ne change pas d\'un toucher.',
 			'priere.enseignant.erreur' => 'Vos heures de prière ne se sont pas affichées. Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
@@ -68640,10 +68898,10 @@ extension on Traductions {
 			'recrutement.cadre.erreurAccord' => 'Votre accord n\'a pas été enregistré. Réessayez.',
 			'recrutement.cadre.refuse' => 'Ce cadre ne peut pas être accepté pour le moment : votre candidature n\'en est plus à cette étape.',
 			'recrutement.portail.aCompleterTitre' => 'Votre candidature est à compléter',
-			'recrutement.portail.aCompleter' => 'À compléter',
-			'recrutement.portail.elementCadre' => 'Le cadre religieux et pédagogique',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.portail.aCompleter' => 'À compléter',
+			'recrutement.portail.elementCadre' => 'Le cadre religieux et pédagogique',
 			'recrutement.portail.etatAEnvoyer' => 'À envoyer',
 			'recrutement.portail.completer' => 'Compléter ma candidature',
 			'recrutement.portail.enExamenTitre' => 'Votre candidature est envoyée',
@@ -69154,10 +69412,10 @@ extension on Traductions {
 			'recrutement.parcours.q.ijazaPresentable.options.pret_test.description' => 'Vous n\'avez pas d\'ijaza à présenter, mais vous acceptez de passer un test.',
 			'recrutement.parcours.q.ijazaPresentable.options.pret_test.explication' => 'L\'académie en reparlera avec vous pendant l\'entretien.',
 			'recrutement.parcours.q.ijazaPresentable.options.pret_test.exemple' => 'vous avez appris auprès d\'un maître sans document écrit, et vous acceptez d\'être testé.',
-			'recrutement.parcours.q.ijazaPresentable.options.non.libelle' => 'Non, je n\'ai pas d\'ijaza',
-			'recrutement.parcours.q.ijazaPresentable.options.non.description' => 'Vous n\'avez pas d\'ijaza, et vous ne comptez pas passer de test pour l\'instant.',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.parcours.q.ijazaPresentable.options.non.libelle' => 'Non, je n\'ai pas d\'ijaza',
+			'recrutement.parcours.q.ijazaPresentable.options.non.description' => 'Vous n\'avez pas d\'ijaza, et vous ne comptez pas passer de test pour l\'instant.',
 			'recrutement.parcours.q.ijazaPresentable.options.non.explication' => 'Votre niveau est alors constaté pendant l\'entretien.',
 			'recrutement.parcours.q.ijazaPresentable.options.non.exemple' => 'vous avez appris auprès d\'un maître, sans recevoir de document écrit.',
 			'recrutement.parcours.q.experienceDebutants.titre' => 'Avez-vous déjà enseigné à des débutants ?',
@@ -69668,10 +69926,10 @@ extension on Traductions {
 			'admin.candidatures.entretiensPremier.tranches.enfant_10_13' => 'de 10 à 13 ans',
 			'admin.candidatures.entretiensPremier.tranches.ado_14_17' => 'de 14 à 17 ans',
 			'admin.candidatures.entretiensPremier.tranches.adulte_18_plus' => 'de 18 ans et plus',
-			'admin.candidatures.entretiensPremier.autres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'et ${n} autre public', other: 'et ${n} autres publics', ), 
-			'admin.candidatures.entretiensPremier.aucunSegment' => 'Aucune demande en attente dans ses langues.',
 			_ => null,
 		} ?? switch (path) {
+			'admin.candidatures.entretiensPremier.autres' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'et ${n} autre public', other: 'et ${n} autres publics', ), 
+			'admin.candidatures.entretiensPremier.aucunSegment' => 'Aucune demande en attente dans ses langues.',
 			'admin.candidatures.entretiensPremier.heures.toutes' => 'Ses heures couvrent toutes celles des familles',
 			'admin.candidatures.entretiensPremier.heures.unePartie' => 'Ses heures couvrent une partie de celles des familles',
 			'admin.candidatures.entretiensPremier.heures.nonDonnees' => 'Les familles n\'ont pas donné d\'heures',
@@ -70182,10 +70440,10 @@ extension on Traductions {
 			'admin.candidatures.retours.annulerComplement' => 'Le complément est annulé.',
 			'admin.candidatures.retours.mettreEnPause' => 'La candidature est en pause.',
 			'admin.candidatures.retours.leverPause' => 'La pause est levée.',
-			'admin.candidatures.retours.refuser' => 'La candidature est refusée.',
-			'admin.candidatures.retours.retrait' => 'Le retrait est enregistré.',
 			_ => null,
 		} ?? switch (path) {
+			'admin.candidatures.retours.refuser' => 'La candidature est refusée.',
+			'admin.candidatures.retours.retrait' => 'Le retrait est enregistré.',
 			'admin.candidatures.retours.rouvrir' => 'La candidature est rouverte.',
 			'admin.candidatures.retours.responsable' => 'Le responsable est enregistré.',
 			'admin.candidatures.retours.dispenserEntretien' => 'Entretien dispensé. La décision vous attend.',
@@ -70696,10 +70954,10 @@ extension on Traductions {
 			'admin.demandes.reclameRegle' => ({required Object regle, required Object valeur}) => 'Porter ${regle} à ${valeur} min',
 			'admin.demandes.reclameRegleSansValeur' => ({required Object regle}) => 'Revoir ${regle}',
 			'admin.demandes.motifDemande' => 'Motif invoqué',
-			'admin.demandes.verdict' => 'Décision',
-			'admin.demandes.accorder' => 'Accorder',
 			_ => null,
 		} ?? switch (path) {
+			'admin.demandes.verdict' => 'Décision',
+			'admin.demandes.accorder' => 'Accorder',
 			'admin.demandes.refuser' => 'Refuser',
 			'admin.demandes.motif' => 'Ce qui motive ce refus, en une phrase',
 			'admin.demandes.motifRequis' => 'Un refus doit dire pourquoi : c\'est la seule phrase que la partie recevra.',
@@ -71210,10 +71468,10 @@ extension on Traductions {
 			'admin.regroupements.demandesVersClasses' => ({required Object demandes, required Object classes}) => '${demandes} → ${classes}',
 			'admin.regroupements.pret' => 'Prête',
 			'admin.regroupements.incomplete' => 'Incomplète',
-			'admin.regroupements.pretDetail' => 'Le quota est atteint : la classe peut ouvrir complète.',
-			'admin.regroupements.manquent' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il manque ${n} demande pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.', other: 'Il manque ${n} demandes pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.', ), 
 			_ => null,
 		} ?? switch (path) {
+			'admin.regroupements.pretDetail' => 'Le quota est atteint : la classe peut ouvrir complète.',
+			'admin.regroupements.manquent' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il manque ${n} demande pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.', other: 'Il manque ${n} demandes pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.', ), 
 			'admin.regroupements.nonOuvert' => 'La création de cette classe ne vous est pas ouverte : un membre de la direction qui en a le droit peut la faire.',
 			'admin.regroupements.affectationNonOuverte' => 'La confirmation de l\'enseignant ne vous est pas ouverte : un membre de la direction qui en a le droit peut la faire.',
 			'admin.regroupements.classeAttend' => ({required Object libelle}) => 'Classe ${libelle} créée : son enseignant reste à confirmer.',
@@ -71724,10 +71982,10 @@ extension on Traductions {
 			'admin.journal.titre' => 'Journal',
 			'admin.journal.chaineIntacte' => 'Journal intact',
 			'admin.journal.chaineRompue' => 'Journal altéré',
-			'admin.journal.chaineRompueUne' => ({required Object entree}) => 'Une entrée ne correspond plus à son empreinte, la n° ${entree}. Quelque chose a touché la base en dehors de l\'application.',
-			'admin.journal.chaineInconnue' => 'Intégrité inconnue',
 			_ => null,
 		} ?? switch (path) {
+			'admin.journal.chaineRompueUne' => ({required Object entree}) => 'Une entrée ne correspond plus à son empreinte, la n° ${entree}. Quelque chose a touché la base en dehors de l\'application.',
+			'admin.journal.chaineInconnue' => 'Intégrité inconnue',
 			'admin.journal.chaineInconnueDetail' => 'La vérification n\'a pas abouti. Les entrées ci-dessous restent lisibles, mais rien ne garantit pour l\'instant qu\'elles sont complètes.',
 			'admin.journal.chaineEnCours' => 'Vérification',
 			'admin.journal.chaineEnCoursDetail' => 'Relecture de l\'empreinte de chaque entrée.',
@@ -72238,10 +72496,10 @@ extension on Traductions {
 			'admin.praxis.propositions.participantsErreur' => 'La liste du personnel n\'a pas pu être lue. Réessayez dans un instant.',
 			'admin.praxis.propositions.erreur' => 'Les propositions de Praxis n\'ont pas pu être lues. Réessayez dans un instant.',
 			'admin.praxis.propositions.horsLigne' => 'Les propositions de Praxis ne sont pas encore chargées. Rechargez-les.',
-			'admin.praxis.propositions.motifEcart' => 'Motif (facultatif)',
-			'admin.praxis.propositions.valider' => 'Valider',
 			_ => null,
 		} ?? switch (path) {
+			'admin.praxis.propositions.motifEcart' => 'Motif (facultatif)',
+			'admin.praxis.propositions.valider' => 'Valider',
 			'admin.praxis.propositions.ecarter' => 'Écarter',
 			'admin.praxis.propositions.fait' => ({required Object geste}) => 'Geste fait : ${geste}.',
 			'admin.praxis.propositions.ecartee' => 'Proposition écartée.',
@@ -72752,10 +73010,10 @@ extension on Traductions {
 			'admin.finance.paieWise.validerIntro' => 'Vérifiez avec l\'enseignant, par un autre moyen que l\'application, que ces coordonnées sont bien celles qu\'il a données. Elles n\'entrent dans le fichier Wise qu\'après votre validation.',
 			'admin.finance.paieWise.titulaire' => 'Titulaire du compte',
 			'admin.finance.paieWise.compteDeLEnseignant' => 'Au nom de l\'enseignant',
-			'admin.finance.paieWise.compteTiers' => ({required Object lien}) => 'Au nom d\'un tiers : ${lien}',
-			'admin.finance.paieWise.accordLe' => ({required Object date}) => 'Accord de l\'enseignant donné le ${date}',
 			_ => null,
 		} ?? switch (path) {
+			'admin.finance.paieWise.compteTiers' => ({required Object lien}) => 'Au nom d\'un tiers : ${lien}',
+			'admin.finance.paieWise.accordLe' => ({required Object date}) => 'Accord de l\'enseignant donné le ${date}',
 			'admin.finance.paieWise.numero' => 'Numéro de compte',
 			'admin.finance.paieWise.pays' => 'Pays',
 			'admin.finance.paieWise.enregistreLe' => ({required Object date}) => 'Enregistrées le ${date}',
@@ -73266,10 +73524,10 @@ extension on Traductions {
 			'admin.tirage.filtreDejaControlees' => 'Déjà contrôlées',
 			'admin.tirage.colonneQuand' => 'Tirée le',
 			'admin.tirage.colonneClasse' => 'Classe',
-			'admin.tirage.colonneEnseignant' => 'Enseignant',
-			'admin.tirage.colonneControleur' => 'Contrôleur',
 			_ => null,
 		} ?? switch (path) {
+			'admin.tirage.colonneEnseignant' => 'Enseignant',
+			'admin.tirage.colonneControleur' => 'Contrôleur',
 			'admin.tirage.colonneCritere' => 'Tirage',
 			'admin.tirage.colonneStatut' => 'Mission',
 			'admin.tirage.statutAttribuee' => 'Attribuée',
@@ -73780,10 +74038,10 @@ extension on Traductions {
 			'parcours.horsLigneDetail' => 'Vous pourrez réessayer quand la connexion sera revenue. Vos réponses sont gardées.',
 			'parcours.erreurChargement' => 'Le questionnaire n\'a pas pu s\'afficher',
 			'parcours.erreurChargementDetail' => 'Une erreur est survenue de notre côté. Réessayez dans un instant ; vos réponses sont gardées.',
-			'parcours.introuvableTitre' => 'Ce profil élève est introuvable',
-			'parcours.introuvableDetail' => 'Il a peut-être été retiré du foyer. Revenez au Foyer pour choisir un profil élève.',
 			_ => null,
 		} ?? switch (path) {
+			'parcours.introuvableTitre' => 'Ce profil élève est introuvable',
+			'parcours.introuvableDetail' => 'Il a peut-être été retiré du foyer. Revenez au Foyer pour choisir un profil élève.',
 			'parcours.finTitre' => ({required Object prenom}) => 'Préférence enregistrée pour ${prenom}',
 			'parcours.finDetail' => 'Cet horaire est noté comme votre préférence. Il ne réserve pas encore de place.',
 			'parcours.finAjouterDetail' => 'Une autre personne du foyer souhaite apprendre ?',
@@ -74294,10 +74552,10 @@ extension on Traductions {
 			'notifications.cloche.ongletAnnonces' => 'Annonces',
 			'notifications.cloche.avecNombre' => ({required Object libelle, required Object n}) => '${libelle} (${n})',
 			'notifications.cloche.prefixe' => ({required Object libelle}) => '${libelle} : ',
-			'notifications.cloche.annonce' => 'Annonce',
-			'notifications.cloche.fermerAnnonce' => 'Fermer l\'annonce',
 			_ => null,
 		} ?? switch (path) {
+			'notifications.cloche.annonce' => 'Annonce',
+			'notifications.cloche.fermerAnnonce' => 'Fermer l\'annonce',
 			'notifications.cloche.fermerAnnonceLu' => ({required Object titre}) => 'Fermer l\'annonce « ${titre} »',
 			'notifications.cloche.annonceFermee' => 'Annonce fermée. Elle reste dans « Annonces ».',
 			'notifications.cloche.annuler' => 'Annuler',
@@ -74808,10 +75066,10 @@ extension on Traductions {
 			'classe.cartes.types.rappel' => 'Rappel',
 			'classe.cartes.typesDetail.annonce' => 'Pour une information à toute la classe.',
 			'classe.cartes.typesDetail.devoir' => 'Pour un travail à préparer : l\'échéance proposée est la prochaine séance.',
-			'classe.cartes.typesDetail.lien' => 'Pour partager une page ou un support : collez son adresse.',
-			'classe.cartes.typesDetail.rappel' => 'Pour une date à ne pas oublier : sortie, examen, changement d\'horaire.',
 			_ => null,
 		} ?? switch (path) {
+			'classe.cartes.typesDetail.lien' => 'Pour partager une page ou un support : collez son adresse.',
+			'classe.cartes.typesDetail.rappel' => 'Pour une date à ne pas oublier : sortie, examen, changement d\'horaire.',
 			'classe.cartes.modeles.annonce' => 'Information pour la classe',
 			'classe.cartes.modeles.devoir' => 'À préparer pour la prochaine séance',
 			'classe.cartes.modeles.lien' => 'Support à consulter',
@@ -75322,10 +75580,10 @@ extension on Traductions {
 			'enseignant.creneaux.etatEnAttente' => 'En attente de validation',
 			'enseignant.creneaux.etatLimite' => 'Limite de charge atteinte',
 			'enseignant.creneaux.limiteDetail' => 'Votre charge actuelle ne permet pas de réserver une classe supplémentaire.',
-			'enseignant.creneaux.aucuneClasse' => 'Aucune classe compatible pour le moment',
-			'enseignant.creneaux.aucuneClasseDetail' => 'Modifiez vos disponibilités si votre emploi du temps a changé.',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.creneaux.aucuneClasse' => 'Aucune classe compatible pour le moment',
+			'enseignant.creneaux.aucuneClasseDetail' => 'Modifiez vos disponibilités si votre emploi du temps a changé.',
 			'enseignant.creneaux.reserver' => 'Réserver cette classe',
 			'enseignant.creneaux.demandeTransmise' => 'Votre demande a été transmise.',
 			'enseignant.creneaux.demandeTransmiseDetail' => 'Elle apparaîtra dans vos classes après confirmation.',
@@ -75836,10 +76094,10 @@ extension on Traductions {
 			'tc.bibliotheque.type.image' => 'Image',
 			'tc.bibliotheque.type.lecon' => 'Leçon',
 			'tc.bibliotheque.detail.titre' => 'Document',
-			'tc.bibliotheque.detail.lecture' => 'Lecture du Coran',
-			'tc.bibliotheque.detail.ecole' => 'École juridique suivie',
 			_ => null,
 		} ?? switch (path) {
+			'tc.bibliotheque.detail.lecture' => 'Lecture du Coran',
+			'tc.bibliotheque.detail.ecole' => 'École juridique suivie',
 			'tc.bibliotheque.detail.capacites' => 'Ce que ce document permet',
 			'tc.bibliotheque.detail.niveaux' => 'Niveaux',
 			'tc.bibliotheque.detail.sansVersion' => 'Aucune version publiée : rien à ouvrir pour le moment.',
@@ -76350,10 +76608,10 @@ extension on Traductions {
 			'adulte.recharge.explication.ligne.bourse' => 'Bourse',
 			'adulte.recharge.explication.ligne.prixSpecial' => 'Prix spécial',
 			'adulte.recharge.explication.ligne.accesOffert' => 'Accès offert',
-			'adulte.recharge.explication.ligne.total' => 'Total à payer',
-			'adulte.recharge.explication.nonAppliquee.premierInscrit' => 'Pas de remise de famille : premier inscrit.',
 			_ => null,
 		} ?? switch (path) {
+			'adulte.recharge.explication.ligne.total' => 'Total à payer',
+			'adulte.recharge.explication.nonAppliquee.premierInscrit' => 'Pas de remise de famille : premier inscrit.',
 			'adulte.recharge.explication.nonAppliquee.familleSpecial' => 'Pas de remise de famille : un prix spécial ne se cumule pas avec une remise.',
 			'adulte.recharge.explication.nonAppliquee.familleOffert' => 'Pas de remise de famille : un accès offert ne se cumule pas avec une remise.',
 			'adulte.recharge.explication.nonAppliquee.familleBourse' => 'Pas de remise de famille : une bourse ne se cumule pas avec une remise.',
@@ -76864,10 +77122,10 @@ extension on Traductions {
 			'suiviDemandes.carteTitre' => ({required Object dePrenom}) => 'Demande de créneau ${dePrenom}',
 			'suiviDemandes.joursChoisis' => 'Jours choisis',
 			'suiviDemandes.heureChoisie' => 'Heure choisie',
-			'suiviDemandes.joursEt' => ({required Object debut, required Object dernier}) => '${debut} et ${dernier}',
-			'suiviDemandes.heureFuseau' => ({required Object heure, required Object deVille}) => '${heure}, heure ${deVille}',
 			_ => null,
 		} ?? switch (path) {
+			'suiviDemandes.joursEt' => ({required Object debut, required Object dernier}) => '${debut} et ${dernier}',
+			'suiviDemandes.heureFuseau' => ({required Object heure, required Object deVille}) => '${heure}, heure ${deVille}',
 			'suiviDemandes.creneauxChoisis' => 'Jours et heures choisis',
 			'suiviDemandes.jourHeure' => ({required Object jour, required Object heure}) => '${jour} ${heure}',
 			'suiviDemandes.fuseauChoisi' => 'Fuseau horaire',
@@ -77378,10 +77636,10 @@ extension on Traductions {
 			'com.messages.demo.f.administration' => 'Administration',
 			'com.messages.demo.f.directionRewayah' => 'Direction de Rewayah',
 			'com.messages.demo.f.rachid' => 'M. Rachid',
-			'com.messages.demo.f.controleurPedagogique' => 'Contrôleur pédagogique',
-			'com.messages.demo.f.youssef' => 'Youssef',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.demo.f.controleurPedagogique' => 'Contrôleur pédagogique',
+			'com.messages.demo.f.youssef' => 'Youssef',
 			'com.messages.demo.f.enseignantFajr' => 'Enseignant de la classe Al-Fajr',
 			'com.messages.demo.f.khadija' => 'Khadija',
 			'com.messages.demo.f.eleveFajr' => 'Élève de la classe Al-Fajr',
@@ -77892,10 +78150,10 @@ extension on Traductions {
 			'com.annonces.fil.nouvelle' => 'Nouvelle',
 			'com.annonces.fil.date' => ({required Object date, required Object heure}) => 'Le ${date} à ${heure}',
 			'com.annonces.toutesAcademie' => 'Toute l\'académie',
-			'com.annonces.publieur.titre' => 'Nouvelle annonce',
-			'com.annonces.publieur.etapes.contenu' => 'Contenu de l\'annonce',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.publieur.titre' => 'Nouvelle annonce',
+			'com.annonces.publieur.etapes.contenu' => 'Contenu de l\'annonce',
 			'com.annonces.publieur.etapes.audience' => 'Destinataires de l\'annonce',
 			'com.annonces.publieur.etapes.programmation' => 'Date de diffusion',
 			'com.annonces.publieur.etapes.previsualisation' => 'Aperçu de l\'annonce',
@@ -78406,10 +78664,10 @@ extension on Traductions {
 			'comptable.paiements.vide.filtreInvitation' => 'Effacez les filtres pour revoir tous les paiements.',
 			'comptable.paiements.horsLigne' => 'Aucun paiement ne part maintenant. Payez dès que l\'envoi est de nouveau possible.',
 			'comptable.paiements.detail.total' => 'Total à payer',
-			'comptable.paiements.detail.lignes' => 'Détail du calcul',
-			'comptable.paiements.detail.ligneTotal' => 'Total',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.detail.lignes' => 'Détail du calcul',
+			'comptable.paiements.detail.ligneTotal' => 'Total',
 			'comptable.paiements.detail.source' => ({required Object source}) => 'Source : ${source}',
 			'comptable.paiements.detail.auteur' => ({required Object auteur}) => 'Ajouté par ${auteur}',
 			'comptable.paiements.detail.voirSource' => 'Voir la source',
@@ -78920,10 +79178,10 @@ extension on Traductions {
 			'comptable.validation.motifs.reporter' => 'À reporter au prochain cycle',
 			'comptable.validation.motifs.autre' => 'Autre',
 			'comptable.validation.motifAutreChamp' => 'Précisez le motif',
-			'comptable.validation.erreurMotif' => 'Choisissez un motif pour refuser.',
-			'comptable.validation.erreurMotifAutre' => 'Précisez le motif pour refuser.',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.erreurMotif' => 'Choisissez un motif pour refuser.',
+			'comptable.validation.erreurMotifAutre' => 'Précisez le motif pour refuser.',
 			'comptable.validation.decisionValidee' => 'Votre décision est enregistrée : la demande est validée.',
 			'comptable.validation.decisionRefusee' => 'Votre décision est enregistrée : la demande est refusée, avec son motif.',
 			'comptable.validation.refusTitre' => 'Décision non enregistrée',
@@ -79434,10 +79692,10 @@ extension on Traductions {
 			'juridique.enfants.s2.blocs.0' => 'L\'enfant suit ses cours avec un petit nombre d\'élèves et le même enseignant attitré.',
 			'juridique.enfants.s2.blocs.1' => 'Il n\'y a pas de lien public vers une salle. On y entre par son compte, avec un accès donné par le serveur.',
 			'juridique.enfants.s2.blocs.2' => 'Le parent peut observer en silence le cours de son enfant. L\'enfant concerné en est informé.',
-			'juridique.enfants.s2.blocs.3' => 'Un contrôleur qualité peut assister aux séances. Une mention le rappelle dans la salle.',
-			'juridique.enfants.s2.blocs.4' => 'Un cours peut être enregistré. Aujourd\'hui, ce n\'est pas le cas, et le tuteur en serait informé avant.',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.enfants.s2.blocs.3' => 'Un contrôleur qualité peut assister aux séances. Une mention le rappelle dans la salle.',
+			'juridique.enfants.s2.blocs.4' => 'Un cours peut être enregistré. Aujourd\'hui, ce n\'est pas le cas, et le tuteur en serait informé avant.',
 			'juridique.enfants.s3.titre' => '3. Les enseignants',
 			'juridique.enfants.s3.blocs.0' => 'Les enseignants signent un contrat et une politique de contrôle. Leur pièce d\'identité est gardée dans un espace privé, séparé des photos visibles en classe.',
 			'juridique.enfants.s4.titre' => '4. Les informations de l\'enfant',
@@ -79948,10 +80206,10 @@ extension on Traductions {
 			'cahierC3.arretPage' => ({required Object page}) => 'La classe s\'est arrêtée page ${page} du Mushaf.',
 			'cahierC3.arretAide' => 'C\'est la dernière page présentée dans la salle. Si c\'est juste, validez ; sinon, corrigez.',
 			'cahierC3.corriger' => 'Corriger l\'endroit où la classe s\'est arrêtée',
-			'cahierC3.positionPage' => ({required Object page}) => 'Page ${page} du Mushaf',
-			'cahierC3.renforcerTitre' => 'Points à renforcer',
 			_ => null,
 		} ?? switch (path) {
+			'cahierC3.positionPage' => ({required Object page}) => 'Page ${page} du Mushaf',
+			'cahierC3.renforcerTitre' => 'Points à renforcer',
 			'cahierC3.renforcerAide' => 'Touchez seulement l\'objectif de l\'étape que cet élève doit renforcer. Le reste vaut « comme prévu ».',
 			'cahierC3.pretBilan' => 'Prêt pour le petit bilan',
 			'cahierC3.pretBilanDetail' => 'L\'administration planifie le petit bilan ; rien n\'est automatique.',
@@ -80462,10 +80720,10 @@ extension on Traductions {
 			'apprendre.bibliotheque.aucunResultat.invitation' => 'Retirez le filtre pour revoir tous les documents.',
 			'apprendre.bibliotheque.coran.titre' => 'Le Coran',
 			'apprendre.bibliotheque.coran.edition' => 'Édition de Médine',
-			'apprendre.bibliotheque.carte.document' => ({required Object titre, required Object type}) => '${titre}, ${type}',
-			'apprendre.bibliotheque.carte.lien' => ({required Object titre}) => '${titre}, lien externe, s\'ouvre hors de l\'application',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.bibliotheque.carte.document' => ({required Object titre, required Object type}) => '${titre}, ${type}',
+			'apprendre.bibliotheque.carte.lien' => ({required Object titre}) => '${titre}, lien externe, s\'ouvre hors de l\'application',
 			'apprendre.programme.vide' => 'L\'étape apparaîtra dès l\'entrée dans une classe',
 			'apprendre.programme.sansEtape' => 'Votre programme ne s\'affiche pas encore : aucune étape n\'est publiée pour vous. Elle apparaîtra ici, avec son parcours et ses objectifs, dès que la direction aura placé votre classe. Pour en savoir plus, contactez la direction.',
 			'apprendre.programme.titreProgramme' => 'Le programme de l\'académie',
@@ -80976,10 +81234,10 @@ extension on Traductions {
 			'onboarding.lecture.reponseAutre' => 'Laquelle ? Écrivez-la, la direction la lira.',
 			'onboarding.memorise.dit' => 'Combien est déjà mémorisé, à peu près ?',
 			'onboarding.memorise.titreMoi' => 'Combien avez-vous mémorisé ?',
-			'onboarding.memorise.titreIl' => ({required Object prenom}) => 'Combien ${prenom} a-t-il mémorisé ?',
-			'onboarding.memorise.titreElle' => ({required Object prenom}) => 'Combien ${prenom} a-t-elle mémorisé ?',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.memorise.titreIl' => ({required Object prenom}) => 'Combien ${prenom} a-t-il mémorisé ?',
+			'onboarding.memorise.titreElle' => ({required Object prenom}) => 'Combien ${prenom} a-t-elle mémorisé ?',
 			'onboarding.memorise.quelques' => 'Quelques sourates',
 			'onboarding.memorise.unACinq' => 'Un à cinq juz',
 			'onboarding.memorise.plusDeCinq' => 'Plus de cinq juz',
@@ -81363,6 +81621,7 @@ extension on Traductions {
 			'ge.equipe.invitation.raisons.deja_invite' => 'une invitation attend déjà sa réponse.',
 			'ge.equipe.invitation.raisons.soi_meme' => 'vous ne vous invitez pas vous-même.',
 			'ge.equipe.invitation.raisons.autre' => 'elle ne peut pas être invitée maintenant.',
+			'ge.equipe.invitation.raisons.deja_equipe' => 'déjà dans l\'équipe : changez ses droits depuis sa page.',
 			'ge.equipe.collaborateur.titre' => 'Collaborateur',
 			'ge.equipe.collaborateur.retour' => 'Retour à l\'équipe',
 			'ge.equipe.collaborateur.introuvableTitre' => 'Cette personne n\'est plus dans l\'équipe',
@@ -81449,6 +81708,10 @@ extension on Traductions {
 			'ge.equipe.refus.capacite_non_detenue' => 'Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d\'abord à la direction.',
 			'ge.equipe.refus.invitation_close' => 'Cette invitation n\'est plus en attente. Rechargez la page pour voir ce qui s\'est passé.',
 			'ge.equipe.refus.invitation_expiree' => 'Cette invitation a expiré. Demandez à la direction de vous inviter de nouveau.',
+			'ge.equipe.refus.deja_equipe' => 'Cette personne est déjà dans l\'équipe. Ouvrez sa page pour changer ce qu\'elle peut faire.',
+			'ge.equipe.refus.mission_reservee' => 'Seul le super administrateur donne une mission sur les candidatures. Choisissez « Aucune mission », ou demandez-lui.',
+			'ge.equipe.refus.mission_indisponible' => 'Cette mission n\'existe plus ou a été archivée. Choisissez-en une autre.',
+			'ge.equipe.refus.genre_inconnu' => 'Le genre de cette personne n\'est pas connu : une mission se porte de son côté. Complétez son compte d\'abord.',
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Inscriptions',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'Voir les demandes',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Lire les demandes d\'inscription, les inscriptions interrompues et les refus.',
@@ -81485,6 +81748,8 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.classes.placer.titre' => 'Placer un élève',
 			'ge.equipe.capacites.rubriques.classes.placer.aide' => 'Placer un ou plusieurs élèves dans une classe, ou en retirer un sans départ.',
 			'ge.equipe.capacites.rubriques.classes.transferer.titre' => 'Transférer un élève',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.classes.transferer.aide' => 'Le faire passer dans une classe parallèle.',
 			'ge.equipe.capacites.rubriques.classes.gerer.titre' => 'Gérer les classes',
 			'ge.equipe.capacites.rubriques.classes.gerer.aide' => 'Créer, clore ou fusionner une classe, changer d\'enseignant ou de créneau.',
@@ -81492,8 +81757,6 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.evaluation.organiser.titre' => 'Organiser une évaluation',
 			'ge.equipe.capacites.rubriques.evaluation.organiser.aide' => 'Créer une classe d\'évaluation, y placer des élèves, désigner les évaluateurs.',
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.titre' => 'Évaluer un élève',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.aide' => 'Écrire le résultat d\'une évaluation.',
 			'ge.equipe.capacites.rubriques.evaluation.publier.titre' => 'Publier un résultat',
 			'ge.equipe.capacites.rubriques.evaluation.publier.aide' => 'Le rendre visible de la famille.',
@@ -81557,6 +81820,57 @@ extension on Traductions {
 			'ge.equipe.monInvitation.refuser' => 'Refuser l\'invitation',
 			'ge.equipe.monInvitation.accepte' => 'Vous avez accepté : la direction vous a donné les droits prévus.',
 			'ge.equipe.monInvitation.refuse' => 'Invitation refusée. Rien n\'a changé pour vous.',
+			'ge.equipe.uneEntree.rechercheAide' => 'Écrivez au moins deux lettres de son nom, son matricule ou son adresse e-mail complète. Seules les personnes qui correspondent s\'affichent.',
+			'ge.equipe.uneEntree.aucuneCapacite' => 'Aucune capacité',
+			'ge.equipe.uneEntree.aucuneCapaciteAide' => 'À choisir pour une personne qui n\'aide qu\'aux candidatures : elle aura seulement la mission.',
+			'ge.equipe.uneEntree.mission.titre' => 'Candidatures des enseignants',
+			'ge.equipe.uneEntree.mission.aide' => 'Facultatif. Une mission est le seul droit sur les candidatures des enseignants. Elle n\'est donnée à la personne que si elle accepte l\'invitation.',
+			'ge.equipe.uneEntree.mission.aideObligatoire' => 'Une mission est le seul droit sur les candidatures des enseignants. Choisissez-la, puis ses limites.',
+			'ge.equipe.uneEntree.mission.aucune' => 'Aucune mission',
+			'ge.equipe.uneEntree.mission.aucuneAide' => 'La personne ne verra pas les candidatures des enseignants.',
+			'ge.equipe.uneEntree.mission.aucuneMissionCreee' => 'Aucune mission n\'existe encore. Créez-en une dans « Missions de recrutement », en bas de la page Équipe.',
+			'ge.equipe.uneEntree.mission.lectureEchec' => 'Les missions n\'ont pas pu être lues. Rechargez la page.',
+			'ge.equipe.uneEntree.mission.manquante' => 'Choisissez une mission.',
+			'ge.equipe.uneEntree.mission.cote' => 'Le côté est celui de la personne : elle ne verra que les candidatures des enseignants de son côté.',
+			'ge.equipe.uneEntree.mission.ligne' => ({required Object noms}) => 'Mission : ${noms}',
+			'ge.equipe.uneEntree.mission.proposee' => ({required Object nom}) => 'Mission prévue : ${nom}',
+			'ge.equipe.uneEntree.mission.phrase' => ({required Object nom, required Object gestes, required Object perimetre}) => '« ${nom} » : ${gestes}, sur ${perimetre}',
+			'ge.equipe.uneEntree.mission.phraseCourte' => ({required Object nom, required Object perimetre}) => '« ${nom} », sur ${perimetre}',
+			'ge.equipe.uneEntree.section.titre' => 'Candidatures des enseignants',
+			'ge.equipe.uneEntree.section.phrase' => 'Les missions elles-mêmes. Une mission se donne à une personne en l\'invitant, ou depuis sa page si elle est déjà dans l\'équipe.',
+			'ge.equipe.uneEntree.section.phraseCollaborateur' => 'Ses missions lui ouvrent les candidatures des enseignants de son côté, dans leurs limites, et rien d\'autre.',
+			'ge.equipe.uneEntree.section.aucune' => 'Aucune mission.',
+			'ge.equipe.uneEntree.section.donner' => 'Donner une mission',
+			'ge.equipe.uneEntree.section.changer' => 'Changer la mission',
+			'ge.equipe.uneEntree.section.menu' => ({required Object mission}) => 'Autres actions : ${mission}',
+			'ge.equipe.uneEntree.feuille.titreDonner' => 'Donner une mission',
+			'ge.equipe.uneEntree.feuille.titreChanger' => 'Changer la mission',
+			'ge.equipe.uneEntree.feuille.consequenceDonner' => 'Cette personne est déjà dans l\'équipe : la mission vaut tout de suite. Son compte ne change pas.',
+			'ge.equipe.uneEntree.feuille.consequenceChanger' => 'L\'ancienne mission s\'arrête et la nouvelle commence tout de suite, en un seul geste. Son compte ne change pas.',
+			'ge.equipe.uneEntree.feuille.donner' => 'Donner la mission',
+			'ge.equipe.uneEntree.feuille.changer' => 'Enregistrer le changement',
+			'ge.equipe.uneEntree.feuille.donnee' => 'Mission donnée. Elle vaut dès sa prochaine action.',
+			'ge.equipe.uneEntree.feuille.changee' => 'Mission changée. Elle vaut dès sa prochaine action.',
+			'ge.equipe.uneEntree.feuille.motifTropLong' => '240 signes au plus.',
+			'ge.equipe.uneEntree.monInvitation.mission' => ({required Object mission}) => 'Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : ${mission}.',
+			'ge.equipe.uneEntree.monInvitation.accepteMission' => 'Vous avez accepté. Les candidatures s\'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.',
+			'ge.equipe.uneEntree.monInvitation.missionSeule' => ({required Object mission}) => 'Si vous acceptez, vous travaillerez sur les candidatures des enseignants : ${mission}.',
+			'ge.equipe.uneEntree.nonDonnee.accepte' => ({required Object nom, required Object raison}) => 'Vous avez accepté : la direction vous a donné les droits prévus. La mission « ${nom} » ne vous a pas été donnée : ${raison}. La direction le voit et pourra vous la donner quand ce sera réglé.',
+			'ge.equipe.uneEntree.nonDonnee.refus' => ({required Object raison}) => 'La mission ne vous a pas été donnée : ${raison}. Rien n\'a changé pour vous : l\'invitation reste en attente. Prévenez la direction, ou refusez l\'invitation.',
+			'ge.equipe.uneEntree.nonDonnee.ligne' => ({required Object nom, required Object raison}) => 'Mission « ${nom} » non donnée : ${raison}',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.compte_pas_actif' => 'votre compte n\'est pas encore entièrement ouvert',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.genre_inconnu' => 'votre genre n\'est pas renseigné sur votre compte, et une mission se porte de votre côté',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.mission_indisponible' => 'cette mission a été archivée entre-temps',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible' => 'la personne qui a envoyé l\'invitation n\'a plus de droits de direction',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.parametre_invalide' => 'ses limites ne sont plus valables',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.autre' => 'elle ne peut pas être donnée pour le moment',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.compte_pas_actif' => 'son compte n\'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.genre_inconnu' => 'son genre n\'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.mission_indisponible' => 'la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' => 'la personne qui a envoyé l\'invitation n\'avait plus de droits de direction. Donnez-la depuis sa page si besoin',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' => 'ses limites n\'étaient plus valables. Donnez-la de nouveau depuis sa page',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' => 'elle n\'a pas pu être donnée. Donnez-la depuis sa page si besoin',
+			'ge.equipe.uneEntree.nonDonnee.invitationBloquee' => ({required Object raison}) => 'L\'invitation ne peut pas être acceptée : ${raison}. Rien n\'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l\'invitation.',
 			'ge.antifuite.masque' => 'Coordonnées masquées',
 			'ge.antifuite.masqueAide' => 'Un numéro, une adresse ou un lien a été masqué dans ce message.',
 			'ge.antifuite.titre' => 'Contacts masqués',
@@ -81948,6 +82262,8 @@ extension on Traductions {
 			'ge.eleves.dossier.manque.rien' => 'Rien ne manque.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Parti le ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Départ prévu le ${date}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'Cet élève est parti : il n\'est plus placé dans une classe.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Ouvrir la classe',
@@ -82006,8 +82322,6 @@ extension on Traductions {
 			'ge.eleves.dossier.signalements.clos' => 'Clos',
 			'ge.eleves.dossier.signalements.traiter' => 'Un signalement se traite depuis les alertes de la direction.',
 			'ge.eleves.dossier.journal.titre' => 'Journal des gestes',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.journal.aucun' => 'Aucun geste enregistré pour cet élève.',
 			'ge.eleves.dossier.journal.par' => ({required Object nom}) => 'par ${nom}',
 			'ge.eleves.dossier.journal.parAgent' => 'par l\'assistant IA',

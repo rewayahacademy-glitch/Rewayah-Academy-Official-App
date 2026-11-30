@@ -76,6 +76,12 @@ enum SectionMessages {
 
 /// Les messages recus non lus du candidat (messages, pas conversations :
 /// directeur, 20/11/2026). 0 quand rien n'est lisible : rien n'est pose.
+///
+/// PERF-C (29/11/2026) : lu par la lecture legere des non-lus
+/// (`com_non_lus_par_objet`, [lireNonLus]), plus par toute la messagerie
+/// (`com_lister_fils`, la lecture la plus chere de la base : 1 s en moyenne).
+/// En production, le 29/11, 91 candidats l'appelaient pour ce seul nombre.
+/// Meme compte : les messages non lus des fils metier.
 final FutureProvider<int> messagesNonLusCandidatProvider =
     FutureProvider.autoDispose<int>((Ref ref) async {
       ref.watch(
@@ -83,9 +89,10 @@ final FutureProvider<int> messagesNonLusCandidatProvider =
       );
       try {
         int total = 0;
-        for (final ResumeFil f
-            in await ref.watch(portMessagesMetierProvider).fils()) {
-          if (estFilMetier(f)) total += f.attention.nonLus;
+        for (final NonLusFil n in await lireNonLus(
+          ref.watch(portMessagesMetierProvider),
+        )) {
+          total += n.nonLus;
         }
         return total;
       } on CapaciteIndisponible {

@@ -29,11 +29,14 @@ abstract interface class PortEquipeDirection {
   /// Un collaborateur, avec une valeur pour chaque capacite du catalogue.
   Future<Collaborateur?> lire(String profil);
 
-  /// Invite un collaborateur ; [capacites] nul : les valeurs par defaut.
+  /// Invite un collaborateur ; [capacites] nul : les valeurs par defaut, vide :
+  /// aucune (seulement avec une [mission]). La mission est reservee au super
+  /// administrateur ; elle est accordee quand la personne cree son compte.
   Future<ReponseGeste> inviter(
     String courriel,
     String nom, {
     List<String>? capacites,
+    MissionDemandee? mission,
     required String motif,
     required String cle,
   });
@@ -43,10 +46,12 @@ abstract interface class PortEquipeDirection {
   Future<List<PersonneInvitable>> chercherInvitables(String recherche);
 
   /// Invite dans l'equipe une personne deja inscrite ; [capacites] nul : les
-  /// valeurs par defaut. Les capacites ne sont posees qu'a son acceptation.
+  /// valeurs par defaut, vide : aucune (seulement avec une [mission]). Les
+  /// capacites et la mission ne sont posees qu'a son acceptation.
   Future<ReponseGeste> inviterInscrit(
     String profil, {
     List<String>? capacites,
+    MissionDemandee? mission,
     required String motif,
     required String cle,
   });
