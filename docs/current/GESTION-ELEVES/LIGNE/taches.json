@@ -943,10 +943,10 @@
       "zone": "écrans",
       "modele": "opus",
       "depend_de": [],
-      "statut": "fusionnee",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-livres",
       "pr": 771,
-      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur. Appliqué par le directeur le 30/11 (polices du Coran passées de fonts à assets) ; verifier_jetons accepte désormais un commentaire YAML en fin de ligne (deux tests). PR #771 en attente de la CI après FAC-C-DATE. Fusionnée le 30/11 (#771, 0c7b47e2ce) après CI entièrement verte sur 3179bd8bd8 (main fusionnée dedans, verifier_jetons, verifier_branchement et dart analyze relancés : 0 violation, 0 remarque)."
+      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur. Appliqué par le directeur le 30/11 (polices du Coran passées de fonts à assets) ; verifier_jetons accepte désormais un commentaire YAML en fin de ligne (deux tests). PR #771 en attente de la CI après FAC-C-DATE. Fusionnée le 30/11 (#771, 0c7b47e2ce) après CI entièrement verte sur 3179bd8bd8 (main fusionnée dedans, verifier_jetons, verifier_branchement et dart analyze relancés : 0 violation, 0 remarque). En production le 30/11 (build 1812) : manifeste des polices sans UthmanicHafs ni UthmanTahaNaskh, les deux fichiers servis à la demande (200, 301 Ko et 165 Ko). Reste la preuve du directeur : ouvrir le Mushaf."
     },
     {
       "id": "FAC-C-DATE",
@@ -960,6 +960,36 @@
       "branche": "claude/student-management-redesign-c8uhaq-fac-c-date",
       "pr": 773,
       "preuve": "Accord du directeur le 30/11 (« Oui, modifie-les »). Production inchangée : schema_migrations porte remb14 en 20261103034610 et paiement_famille_prix en 20261126235758, ces fichiers n'y sont jamais rejoués. CI « Migrations applicables » verte sur ceb28d7a67 ; scénario remb14_delai prouvé à 4 instants de mars. Fusionnée le 30/11 (#773, faea1a6ec5) après CI entièrement verte sur ceb28d7a67 (migrations, 6 lots Flutter, build web, captures R3). Aucune installation en production : ces deux migrations y sont déjà, sous leurs versions horodatées."
+    },
+    {
+      "id": "OUVERTURE-HORS-LIGNE",
+      "vague": 1,
+      "lot": "OUVERTURE-HORS-LIGNE",
+      "titre": "Ouverture instantanée et sans réseau : le code de l'application gardé sur l'appareil par un worker unique (fondu avec celui des notifications), jamais une donnée de compte, changement de compte intact, interrupteur d'urgence",
+      "zone": "web",
+      "modele": "opus",
+      "depend_de": [
+        "LIVRES-1"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-ouverture",
+      "pr": null,
+      "preuve": "Accord du directeur le 30/11 (« on peut avancer maintenant », condition : changer de compte sur le même appareil continue de marcher). Agent lancé le 30/11."
+    },
+    {
+      "id": "LIVRES-2",
+      "vague": 1,
+      "lot": "LIVRES-2",
+      "titre": "Texte du Coran et mise en page de Médine en fichiers versionnés servis et gardés par le moteur des livres : lire une page = zéro requête en base, 4 Mo de JavaScript en moins",
+      "zone": "écrans et web",
+      "modele": "opus",
+      "depend_de": [
+        "LIVRES-1"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-livres-2",
+      "pr": null,
+      "preuve": "Ordre du directeur du 30/11 (« sans surcharger la base […] adaptée à des milliers de users »), gains 1 et 2 du §5 de LIVRES-MOTEUR.md. Agent lancé le 30/11 ; preuve exigée d'un texte identique à l'octet (6 236 versets, sha256) et de pages identiques au pixel."
     }
   ]
 }
