@@ -609,6 +609,8 @@
       "trierParDecroissant": "الترتيب حسب ⁨{colonne}⁩ (تنازلي حاليًا)",
       "tranche": "⁦⁨{debut}⁩-⁨{fin}⁩⁩ من ⁨{total}⁩",
       "trancheLue": "الأسطر من ⁨{debut}⁩ إلى ⁨{fin}⁩ من أصل ⁨{total}⁩",
+      "trancheOuverte": "⁦⁨{debut}⁩-⁨{fin}⁩⁩",
+      "trancheOuverteLue": "الأسطر من ⁨{debut}⁩ إلى ⁨{fin}⁩",
       "precedente": "الصفحة السابقة",
       "suivante": "الصفحة التالية",
       "taillePage": "الأسطر في كل صفحة",

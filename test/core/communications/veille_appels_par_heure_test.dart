@@ -8,6 +8,9 @@
 // AVANT (code de main du 20/11, meme sonde, lectures demandees au port) :
 // canal tombe 242 lectures completes par heure (onglet vu ou cache) ; canal qui se rejoint toutes
 // les 40 s : 360 ; canal en direct sans message : 0.
+//
+// PERF-C (29/11/2026) : onglet cache, plus aucune lecture (24 par heure
+// avant, canal tombe) ; une relecture au retour.
 
 import 'dart:async';
 
@@ -183,16 +186,18 @@ void main() {
     expect(m.legeres, 240);
   });
 
-  test('canal tombe, onglet cache : un tic toutes les 5 min, relecture au '
+  test('canal tombe, onglet cache : aucune lecture, une relecture au '
       'retour', () {
     final _Mesure m = _mesurer((FakeAsync t, _Veille v, _Visibilite vue) {
       v.ecoutes.last.addError(const ErreurCanalMessages('channelError'));
       vue.changer(false);
       t.elapse(const Duration(hours: 1));
     });
-    // 12 tics en une heure cachee (deux ecrans par tic).
+    // PERF-C (29/11/2026) : AVANT, 12 tics en une heure cachee (deux ecrans
+    // par tic, 24 lectures) ; en production, un onglet du bureau laisse
+    // ouvert la nuit relisait encore ainsi. APRES : aucune.
     expect(m.completes, 0);
-    expect(m.legeres, 24);
+    expect(m.legeres, 0);
 
     // Au retour de l'onglet : une relecture immediate.
     final _Mesure retour = _mesurer((FakeAsync t, _Veille v, _Visibilite vue) {
@@ -265,15 +270,48 @@ void main() {
     expect(m.legeres, 0);
   });
 
-  test('un message recu : relu tout de suite, onglet vu ou cache', () {
+  test('un message recu : relu tout de suite, onglet vu', () {
     final _Mesure m = _mesurer((FakeAsync t, _Veille v, _Visibilite vue) {
-      vue.changer(false);
       v.ecoutes.last.add(
         const FilABouge(filId: 'f1', nature: NatureSignalMessages.message),
       );
       t.elapse(const Duration(seconds: 1));
     });
     expect(m.legeres, 2);
+  });
+
+  test('PERF-C : messages recus et canal rejoint onglet cache, rien n est '
+      'relu ; le retour relit une fois', () {
+    final _Mesure cache = _mesurer((FakeAsync t, _Veille v, _Visibilite vue) {
+      vue.changer(false);
+      for (int i = 0; i < 10; i++) {
+        v.ecoutes.last.add(
+          const FilABouge(filId: 'f1', nature: NatureSignalMessages.message),
+        );
+        t.elapse(const Duration(minutes: 3));
+        v.ecoutes.last.add(const CanalMessagesRejoint());
+        t.elapse(const Duration(minutes: 3));
+      }
+    });
+    // AVANT : un message relu tout de suite meme cache (deux ecrans), et un
+    // canal rejoint relu au plus une fois par minute : 40 lectures pour cette
+    // heure. APRES : aucune.
+    expect(cache.legeres, 0);
+    expect(cache.completes, 0);
+
+    final _Mesure retour = _mesurer((FakeAsync t, _Veille v, _Visibilite vue) {
+      vue.changer(false);
+      for (int i = 0; i < 10; i++) {
+        v.ecoutes.last.add(
+          const FilABouge(filId: 'f1', nature: NatureSignalMessages.message),
+        );
+        t.elapse(const Duration(minutes: 3));
+      }
+      vue.changer(true);
+      t.elapse(const Duration(seconds: 1));
+    });
+    // Une relecture au retour (deux ecrans), pour les dix messages.
+    expect(retour.legeres, 2);
   });
 
   // Relecture adverse du 21/11 : S1 et M3.

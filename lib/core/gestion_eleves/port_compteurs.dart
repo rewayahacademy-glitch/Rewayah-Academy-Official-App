@@ -2,11 +2,10 @@
 // `compteurs_gestion_eleves`) : les nombres de la barre laterale, en un appel.
 // Un compteur `null` n'est pas servi : la barre n'affiche rien pour lui.
 
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../communications/visibilite_onglet.dart';
 import 'compteurs_supabase.dart';
 import 'page_curseur.dart';
 import 'port_noms.dart';
@@ -104,15 +103,21 @@ final Provider<PortCompteurs> portCompteursProvider = Provider<PortCompteurs>(
 
 /// Les compteurs, relus toutes les 60 secondes tant que la barre est visible,
 /// et apres chaque geste (`ref.invalidate`).
-final FutureProvider<CompteursGestion>
-compteursGestionProvider = FutureProvider<CompteursGestion>((Ref ref) async {
-  final CompteursGestion lus = await ref.watch(portCompteursProvider).lire();
-  // Le minuteur ne part qu'apres une lecture reussie : une lecture en echec
-  // ne relance rien en boucle.
-  final Timer minuteur = Timer(const Duration(seconds: 60), ref.invalidateSelf);
-  ref.onDispose(minuteur.cancel);
-  return lus;
-});
+///
+/// PERF-C (29/11/2026) : la relecture de la minute n'a lieu que si
+/// l'application est vue ([relireApresSiVue]) ; onglet cache, elle attend son
+/// retour (en production, le 29/11 : 638 lectures en 20 h pour un seul
+/// compte).
+final FutureProvider<CompteursGestion> compteursGestionProvider =
+    FutureProvider<CompteursGestion>((Ref ref) async {
+      final CompteursGestion lus = await ref
+          .watch(portCompteursProvider)
+          .lire();
+      // Le minuteur ne part qu'apres une lecture reussie : une lecture en echec
+      // ne relance rien en boucle.
+      relireApresSiVue(ref, const Duration(seconds: 60));
+      return lus;
+    });
 
 /// V1-NOMS-DOUBLES (29/11/2026) : le nombre de personnes dont le nom est a
 /// verifier, pour la pastille de la barre ; `null` quand la personne n'a pas la

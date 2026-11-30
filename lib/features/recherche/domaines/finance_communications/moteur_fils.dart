@@ -32,7 +32,8 @@ import '../classes_supports/pagination_domaine.dart';
 /// du fil : c'est ce que l'adresse attend. Aucun canal du Studio, jamais.
 ///
 /// **Reserve** : filtre local sur la liste des fils deja autorises par le
-/// serveur (`com_lister_fils`).
+/// serveur (`com_lister_fils_resume`, toutes les pages ; `com_lister_fils`
+/// avec un serveur d'avant).
 class MoteurFils implements MoteurRechercheDomaine {
   /// Cree le moteur sur les fils metier et, si le Studio est servi, ses canaux.
   const MoteurFils({
@@ -77,7 +78,9 @@ class MoteurFils implements MoteurRechercheDomaine {
       return ReponseEchec(domaine, StatutRecherche.contexteRevoque);
     }
     final String cle = normaliserPourRecherche(requete);
-    final List<ResumeFil> fils = await messages.fils();
+    // PERF-C (30/11/2026) : toute la liste, page apres page, sans limite. A
+    // des milliers de fils, il faudra une recherche au serveur.
+    final List<ResumeFil> fils = await lireTousLesFils(messages);
     final PortStudio? leStudio = espacesStudio.contains(contexte.espace)
         ? studio
         : null;

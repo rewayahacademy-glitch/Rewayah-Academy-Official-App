@@ -209,7 +209,24 @@ class _EntreeMessagesContexteState
       final AsyncValue<IndicateurAttention> lue =
           await AsyncValue.guard<IndicateurAttention>(() async {
             IndicateurAttention total = IndicateurAttention.aucun;
-            for (final ResumeFil f in await _port.fils()) {
+            final PortMessagesMetier port = _port;
+            // PERF-C (29/11/2026) : le badge ne demande que les non-lus ; un
+            // port qui sait les lire seuls (`com_non_lus_par_objet`) ne relit
+            // plus toute la messagerie. Meme indicateur que celui que le
+            // serveur pose sur un fil : `nonLus` messages, a lire.
+            if (port is LectureNonLus) {
+              for (final NonLusFil n
+                  in await (port as LectureNonLus).nonLus()) {
+                total = total.fusionner(
+                  IndicateurAttention(
+                    nonLus: n.nonLus,
+                    niveau: NiveauAttention.aLire,
+                  ),
+                );
+              }
+              return total;
+            }
+            for (final ResumeFil f in await port.fils()) {
               if (estFilMetier(f)) total = total.fusionner(f.attention);
             }
             return total;
