@@ -5,7 +5,7 @@
 --      delegable, indisponible, deja fait, motif, cle rejouee, cle detournee, notification, tout-ou-rien) ;
 --  i : l'invitation d'un collaborateur, ses capacites prevues posees a l'inscription, et la preuve qu'il ne peut
 --      RIEN de plus (ensemble exact des capacites effectives) ;
---  s : le super administrateur garde tout (42 capacites) ;
+--  s : le super administrateur garde tout (43 capacites) ;
 --  d : attribuer un dossier (libre, pris, reattribue, libere, deja decide, responsable invalide, motif, notification),
 --      mes_dossiers (pagination a curseur) ;
 --  r : le routage (responsable puis capacite, tous, super administrateur seul, copie, evenement inconnu) et son reglage ;
@@ -286,12 +286,12 @@ SELECT pg_temp.vrai(pg_temp.en(pg_temp.u('a1'), 'admin', pg_catalog.format(
   'c42 : une meme capacite des deux cotes, ou rien du tout : parametre_invalide');
 SELECT pg_temp.garde('lire_s2', pg_temp.en(pg_temp.u('a1'), 'admin',
   pg_catalog.format('SELECT public.lire_collaborateur(%L)', pg_temp.u('s2'))));
-SELECT pg_temp.vrai(jsonb_array_length(pg_temp.lu('lire_s2') -> 'capacites') = 42
+SELECT pg_temp.vrai(jsonb_array_length(pg_temp.lu('lire_s2') -> 'capacites') = 43
   AND (SELECT e ->> 'source' FROM jsonb_array_elements(pg_temp.lu('lire_s2') -> 'capacites') e WHERE e ->> 'code' = 'classes.gerer') = 'accordee'
   AND (SELECT e ->> 'source' FROM jsonb_array_elements(pg_temp.lu('lire_s2') -> 'capacites') e WHERE e ->> 'code' = 'eleves.voir') = 'retiree'
   AND (SELECT e ->> 'source' FROM jsonb_array_elements(pg_temp.lu('lire_s2') -> 'capacites') e WHERE e ->> 'code' = 'classes.voir') = 'defaut'
   AND jsonb_array_length(pg_temp.lu('lire_s2') -> 'historique') = 3,
-  'c43 : lire_collaborateur rend les 42 capacites avec leur source, et 3 decisions d''historique');
+  'c43 : lire_collaborateur rend les 43 capacites avec leur source, et 3 decisions d''historique');
 SELECT pg_temp.vrai(pg_temp.en(pg_temp.u('a1'), 'admin', pg_catalog.format('SELECT public.lire_collaborateur(%L)', pg_temp.u('g1')))
     ->> 'code' = 'introuvable',
   'c44 : lire un tuteur comme collaborateur : introuvable');
@@ -299,9 +299,9 @@ SELECT pg_temp.vrai(pg_temp.en(pg_temp.u('a1'), 'admin', pg_catalog.format('SELE
 -- ------------------------------------------------------------
 -- (s) Le super administrateur garde tout
 -- ------------------------------------------------------------
-SELECT pg_temp.vrai(cardinality(pg_temp.capacites_de('a1', 'admin')) = 42
-  AND cardinality(pg_temp.capacites_de('a2', 'admin')) = 42,
-  's1 : chaque administrateur a les 42 capacites du catalogue');
+SELECT pg_temp.vrai(cardinality(pg_temp.capacites_de('a1', 'admin')) = 43
+  AND cardinality(pg_temp.capacites_de('a2', 'admin')) = 43,
+  's1 : chaque administrateur a les 43 capacites du catalogue');
 SELECT pg_temp.vrai(NOT ('equipe.capacites' = ANY (pg_temp.capacites_de('s1', 'associe')))
   AND NOT ('reglages.mixite_enfants' = ANY (pg_temp.capacites_de('s1', 'associe'))),
   's2 : un collaborateur n''a jamais les capacites non delegables');
