@@ -335,11 +335,6 @@ class _CoranVide implements ServiceCoran {
   ) async => true;
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;
-  @override
-  Future<List<VersetCoran>?> rechercher(
-    String requete, {
-    int limite = 50,
-  }) async => const <VersetCoran>[];
 }
 
 /// Le stockage de l'appareil de l'application montee (un stockage en

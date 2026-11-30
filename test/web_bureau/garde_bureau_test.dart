@@ -64,11 +64,6 @@ class _CoranMuet implements ServiceCoran {
   ) async => false;
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;
-  @override
-  Future<List<VersetCoran>?> rechercher(
-    String requete, {
-    int limite = 50,
-  }) async => null;
 }
 
 /// Les valeurs mesurees de la page courante (journal seulement).

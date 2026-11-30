@@ -11,12 +11,30 @@ enum NatureRessource {
 
   /// Un document entier (PDF, livre numerique).
   document,
+
+  /// Les donnees d'un livre (lot LIVRES-2) : son sommaire, ou une tranche de
+  /// ses pages (texte, mise en page), en JSON UTF-8.
+  donnees,
 }
 
 /// D'ou vient une ressource. **Jamais de la base de donnees** : un fichier
 /// statique de l'application, ou une adresse de fichier (R2).
 sealed class SourceRessource {
   const SourceRessource();
+}
+
+/// Un fichier statique du deploiement web (lot LIVRES-2) : `web/livres/...`
+/// dans le depot, copie tel quel dans `build/web` et servi par Vercel, a
+/// cote de `main.dart.js`. Ce n'est pas un asset Flutter : il n'est ni
+/// declare par `pubspec.yaml` ni precharge, le moteur le demande au bon
+/// moment. Son nom porte son empreinte : une nouvelle version a une nouvelle
+/// adresse.
+final class SourceWeb extends SourceRessource {
+  /// Cree la source sur [chemin], relatif a la racine du site (`livres/...`).
+  const SourceWeb(this.chemin);
+
+  /// Le chemin du fichier, relatif a la racine du site.
+  final String chemin;
 }
 
 /// Un fichier statique de l'application (asset), servi par le meme

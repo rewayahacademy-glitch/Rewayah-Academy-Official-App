@@ -147,6 +147,9 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
 
   /// Lit en avance les pages voisines de [numero]. Les familles de pages ne
   /// se jettent pas : une lecture faite reste en cache pour le tour suivant.
+  /// LIVRES-2 : aucune requete en base ; une voisine est le plus souvent dans
+  /// la meme tranche de vingt pages, deja lue, et sinon sa tranche est un
+  /// petit fichier du site, garde sur l'appareil.
   void _prechargerVoisines(int numero) {
     for (final int voisine in pagesVoisines(numero)) {
       ref.read(pageMushafProvider(voisine));
@@ -198,15 +201,10 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
       libelleAction: t.commun.reessayer,
       // RECHARGE-1 (03/11/2026) : la page se calcule a partir de quatre
       // lectures ; une source en echec restait en echec si on n'invalidait
-      // que la page. On relit tout.
+      // que la page. On relit tout, police comprise.
       onAction: () {
-        ref
-          ..invalidate(policeMushafDisponibleProvider)
-          ..invalidate(pageCorpusProvider(numero))
-          ..invalidate(layoutPageProvider(numero))
-          ..invalidate(souratesCoranProvider)
-          ..invalidate(disponibiliteLayoutProvider)
-          ..invalidate(pageMushafProvider(numero));
+        ref.invalidate(policeMushafDisponibleProvider);
+        relireSourcesDeLaPage(ref, numero);
       },
       encre: salle,
     );

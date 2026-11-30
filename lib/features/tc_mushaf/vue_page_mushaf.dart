@@ -352,7 +352,7 @@ class _CadreEnAttente extends StatelessWidget {
         constraints: BoxConstraints(
           minHeight: largeur / GeometrieMushaf.ratioCadreTexte,
         ),
-        child: const Center(child: CircularProgressIndicator.adaptive()),
+        child: const Skeleton.texte(lignes: 6),
       ),
     );
   }
@@ -422,9 +422,9 @@ class _ContenuDePage extends ConsumerWidget {
     // MA-TUTOIEMENT-1 : l'enrobage peut fournir ses phrases (vouvoiement).
     final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
     return switch (vue.etat) {
-      EtatLecteur.chargement => const Center(
-        child: CircularProgressIndicator.adaptive(),
-      ),
+      // LIVRES-2 : la page (texte et mise en page) arrive du moteur des
+      // livres ; pendant l'attente, le squelette, comme pour la police.
+      EtatLecteur.chargement => const Skeleton.texte(lignes: 6),
       EtatLecteur.indisponible => EtatSansTexteLecteur(
         EmptyState(
           message: t.eleve.coran.indisponible,
@@ -432,7 +432,7 @@ class _ContenuDePage extends ConsumerWidget {
               enrobage?.indisponibleDetail ?? t.eleve.coran.indisponibleDetail,
           icone: AppIcons.horsLigne,
           libelleAction: t.eleve.coran.reessayer,
-          onAction: () => ref.invalidate(pageCorpusProvider(vue.numero)),
+          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
         ),
       ),
       EtatLecteur.corpusAbsent => EtatSansTexteLecteur(
@@ -713,14 +713,19 @@ class _PiedDePage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        NoticeComposition(
-          // Sans la police, la page est composee d'apres le texte Tanzil : la
-          // composition n'est pas celle de l'edition.
-          fidelite: vue.estMadina15 && !police
-              ? DisponibiliteLayout.indisponible
-              : vue.fidelite,
-        ),
-        const SizedBox(height: AppSpacing.sm),
+        // LIVRES-2 : la composition ne se dit que d'une page qui se lit.
+        // Pendant que sa tranche arrive, ou si elle n'a pas pu arriver, la page
+        // n'est pas « approchee » : elle n'est pas encore la.
+        if (vue.etat == EtatLecteur.lecture) ...<Widget>[
+          NoticeComposition(
+            // Sans la police, la page est composee d'apres le texte Tanzil :
+            // la composition n'est pas celle de l'edition.
+            fidelite: vue.estMadina15 && !police
+                ? DisponibiliteLayout.indisponible
+                : vue.fidelite,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         Text(
           <String>[
             t.commun.formats.pageSur(

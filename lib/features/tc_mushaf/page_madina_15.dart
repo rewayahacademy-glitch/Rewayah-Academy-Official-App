@@ -412,12 +412,13 @@ class _EtatPageMadina15 extends State<PageMadina15> {
                             width: largeurTexte,
                             child: switch (l.type) {
                               TypeLigneMushaf.enteteSourate => _CadreSourate(
-                                numero: l.sourate!,
+                                nom: vue.nomSourate(l.sourate!),
                                 echelle: echelle,
                                 palette: palette,
                                 couleur: violet,
                               ),
                               TypeLigneMushaf.basmala => _LigneBasmala(
+                                basmala: vue.basmala ?? '',
                                 echelle: echelle,
                                 encre: encre,
                               ),
@@ -610,13 +611,14 @@ class _Element extends StatelessWidget {
 /// de l'ornement de la marque a ses deux extremites.
 class _CadreSourate extends StatelessWidget {
   const _CadreSourate({
-    required this.numero,
+    required this.nom,
     required this.echelle,
     required this.palette,
     required this.couleur,
   });
 
-  final int numero;
+  /// Le nom de la sourate, tel que l'edition l'ecrit.
+  final String nom;
   final double echelle;
   final AppPalette palette;
   final Color couleur;
@@ -642,7 +644,7 @@ class _CadreSourate extends StatelessWidget {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        ReperesMadina15.sourate(nomSourateMadina15(numero)),
+                        ReperesMadina15.sourate(nom),
                         textScaler: TextScaler.noScaling,
                         style: AppTypography.mushaf15L(
                           taille: corps * 1.1,
@@ -663,8 +665,14 @@ class _CadreSourate extends StatelessWidget {
 
 /// La basmala qui ouvre une sourate : centree, a la taille du corps de page.
 class _LigneBasmala extends StatelessWidget {
-  const _LigneBasmala({required this.echelle, required this.encre});
+  const _LigneBasmala({
+    required this.basmala,
+    required this.echelle,
+    required this.encre,
+  });
 
+  /// La basmala imprimee de l'edition.
+  final String basmala;
   final double echelle;
   final Color encre;
 
@@ -673,7 +681,7 @@ class _LigneBasmala extends StatelessWidget {
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
-        basmalaMadina15,
+        basmala,
         softWrap: false,
         textScaler: TextScaler.noScaling,
         style: styleTexteMadina15(encre)
@@ -740,7 +748,7 @@ class _EntetePage extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
         if (sourate != null)
-          texte(ReperesMadina15.sourate(nomSourateMadina15(sourate)))
+          texte(ReperesMadina15.sourate(vue.nomSourate(sourate)))
         else
           const SizedBox.shrink(),
         if (hizb != null) texte(hizb) else const SizedBox.shrink(),

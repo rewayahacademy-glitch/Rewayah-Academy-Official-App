@@ -114,6 +114,8 @@ class PageMushafVM {
     this.hizb,
     this.rubDansHizb,
     this.quartsDebutes = const <int>[],
+    this.nomsSourates = const <int, String>{},
+    this.basmala,
   });
 
   /// Calcule ce qu'une page doit montrer.
@@ -161,6 +163,8 @@ class PageMushafVM {
       hizb: lignesReelles ? layout.hizb : null,
       rubDansHizb: lignesReelles ? layout.rubDansHizb : null,
       quartsDebutes: lignesReelles ? layout.quartsDebutes : const <int>[],
+      nomsSourates: lignesReelles ? layout.nomsSourates : const <int, String>{},
+      basmala: lignesReelles ? layout.basmala : null,
     );
   }
 
@@ -193,6 +197,17 @@ class PageMushafVM {
 
   /// Les quarts de hizb (1 a 240) qui commencent sur cette page.
   final List<int> quartsDebutes;
+
+  /// Le nom, tel que l'edition l'ecrit, de chaque sourate que la page montre
+  /// (LIVRES-2 : il vient du livre « madina15 » avec la page).
+  final Map<int, String> nomsSourates;
+
+  /// La basmala imprimee de l'edition, quand la page vient d'elle.
+  final String? basmala;
+
+  /// Le nom de la sourate [numero] tel que l'edition l'ecrit, ou une chaine
+  /// vide quand la page ne la montre pas.
+  String nomSourate(int numero) => nomsSourates[numero] ?? '';
 
   /// L'etat du lecteur : chargement, lecture, corpus absent, indisponible.
   EtatLecteur get etat => lecteur.etat;

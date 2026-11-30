@@ -29,6 +29,15 @@ bool economieDeDonnees() {
   }
 }
 
+/// L'adresse d'un fichier statique du deploiement (`livres/...`), resolue
+/// contre la base du document (`<base href>` de `index.html`) et non contre
+/// l'adresse de l'ecran ouvert : depuis `/eleve/coran`, `livres/x.json` vise
+/// bien `/livres/x.json`.
+Uri? adresseFichierWeb(String chemin) {
+  final String? base = _baseDocument;
+  return (base == null ? Uri.base : Uri.parse(base)).resolve(chemin);
+}
+
 /// Le sha256 par `crypto.subtle` (natif, hors du fil de l'ecran), ou `null`
 /// quand le navigateur ne l'offre pas.
 Future<String>? empreinteNative(Uint8List octets) {
@@ -54,6 +63,9 @@ external _Connexion? get _connexion;
 
 @JS('crypto.subtle')
 external _Subtil? get _subtil;
+
+@JS('document.baseURI')
+external String? get _baseDocument;
 
 extension type _CacheStorage._(JSObject _) implements JSObject {
   external JSPromise<_Cache> open(String nom);

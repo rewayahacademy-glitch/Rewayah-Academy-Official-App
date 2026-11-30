@@ -17,6 +17,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/mouvement/passage_salle.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
@@ -34,6 +36,7 @@ import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
 import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
 import '../support/harnais.dart';
+import '../support/mushaf_15l.dart' show layoutMadina15DesTests;
 
 /// Un corpus qui compte ses lectures, page par page, et qui peut retenir une
 /// page (le reseau lent d'une vraie seance).
@@ -82,24 +85,21 @@ class _CoranCompte implements ServiceCoran {
 
   @override
   Future<({int sourate, int verset})?> debutDeJuz(int juz) async => null;
-
-  @override
-  Future<List<VersetCoran>?> rechercher(
-    String requete, {
-    int limite = 50,
-  }) async => const <VersetCoran>[];
 }
 
 /// Une mise en page de Medine dont une page peut etre retenue (cote eleve :
 /// la page qui arrive n'est pas encore composee).
 class _LayoutRetenu extends LayoutMadina15 {
+  _LayoutRetenu()
+    : super(chargeur: ChargeurLivres(depot: DepotLivresMemoire()));
+
   final Map<int, Completer<void>> retenues = <int, Completer<void>>{};
 
   @override
   Future<LayoutPage?> layoutDe(int numeroPage) async {
     final Completer<void>? retenue = retenues[numeroPage];
     if (retenue != null) await retenue.future;
-    return depuis(numeroPage);
+    return super.layoutDe(numeroPage);
   }
 }
 
@@ -145,7 +145,9 @@ List<Override> _surcharges({
   ),
   moteurSalleProvider.overrideWithValue(moteur),
   serviceCoranProvider.overrideWithValue(coran),
-  portLayoutMushafProvider.overrideWithValue(layout ?? LayoutMadina15()),
+  portLayoutMushafProvider.overrideWithValue(
+    layout ?? layoutMadina15DesTests(),
+  ),
   policeMushafDisponibleProvider.overrideWith((Ref _) async => true),
 ];
 

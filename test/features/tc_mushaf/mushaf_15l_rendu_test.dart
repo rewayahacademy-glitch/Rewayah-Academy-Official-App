@@ -59,7 +59,7 @@ void main() {
       await monterPageMadina15(tester, page: 293, taille: const Size(390, 844));
       // Page 293 : fin d'Al-Isra puis debut d'Al-Kahf. Les lignes de texte
       // ordinaires ont toutes la meme largeur, au pixel pres.
-      final LayoutPage p = LayoutMadina15().depuis(293)!;
+      final LayoutPage p = (await layoutMadina15DesTests().layoutDe(293))!;
       final List<double> largeurs = <double>[
         for (final SectionLigne l in p.lignes)
           if (l.type == TypeLigneMushaf.texte && !l.termineLaSourate)
@@ -124,14 +124,14 @@ void main() {
     testWidgets('un verset surligne prend le lavis de la palette', (
       WidgetTester tester,
     ) async {
-      final LayoutMadina15 source = LayoutMadina15();
+      final LayoutMadina15 source = layoutMadina15DesTests();
       final PageMushafVM vue = PageMushafVM.depuis(
         pageDemandee: 1,
         page: await CorpusDepuisLayout(source).page(1),
         chargementEnCours: false,
         sourates: null,
         fidelite: DisponibiliteLayout.fidele,
-        layout: source.depuis(1),
+        layout: await source.layoutDe(1),
       );
       Future<int> compter(Set<String> surlignes) async {
         fixerVueCapture(tester, const Size(390, 844), 1);
@@ -243,7 +243,7 @@ void main() {
       await monterPageMadina15(tester, page: 1, taille: const Size(390, 844));
       final List<String> versets = <String>[
         for (final VersetCorpus v in (await CorpusDepuisLayout(
-          LayoutMadina15(),
+          layoutMadina15DesTests(),
         ).page(1))!.versets)
           v.texte,
       ];

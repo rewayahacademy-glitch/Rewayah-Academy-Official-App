@@ -12,9 +12,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_range.dart';
 import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
-import 'package:rewayah_academy/core/tc_coran/donnees/layout_madina_15.g.dart';
 import 'package:rewayah_academy/core/tc_coran/etat_lecture_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
@@ -29,6 +30,11 @@ import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 import '../capture/outil_capture.dart';
 import '../teaching_core/c/faux/faux_corpus_coran.dart'
     show FauxNavigationCoran;
+
+/// La mise en page de Medine du moteur des livres, lue dans `web/livres/`
+/// (LIVRES-2 : les fichiers du site, poses par `test/flutter_test_config.dart`).
+LayoutMadina15 layoutMadina15DesTests() =>
+    LayoutMadina15(chargeur: ChargeurLivres(depot: DepotLivresMemoire()));
 
 /// Charge UthmanicHafs sous le nom de la famille, comme le ferait `pubspec`.
 Future<void> chargerPoliceMadina15() async {
@@ -63,20 +69,23 @@ class CorpusDepuisLayout implements PortCorpusCoran {
   );
 
   @override
-  Future<List<SourateVM>> sourates() async => <SourateVM>[
-    for (int i = 0; i < layoutMadina15NomsSourates.length; i++)
-      SourateVM(
-        numero: i + 1,
-        nomArabe: layoutMadina15NomsSourates[i],
-        nomTranslittere: 'Sourate ${i + 1}',
-        mecquoise: true,
-        nombreVersets: 1,
-      ),
-  ];
+  Future<List<SourateVM>> sourates() async {
+    final List<String> noms = (await source.sommaire()).noms;
+    return <SourateVM>[
+      for (int i = 0; i < noms.length; i++)
+        SourateVM(
+          numero: i + 1,
+          nomArabe: noms[i],
+          nomTranslittere: 'Sourate ${i + 1}',
+          mecquoise: true,
+          nombreVersets: 1,
+        ),
+    ];
+  }
 
   @override
   Future<PageCorpus?> page(int numeroPage) async {
-    final LayoutPage? p = source.depuis(numeroPage);
+    final LayoutPage? p = await source.layoutDe(numeroPage);
     if (p == null) return null;
     final Map<String, StringBuffer> textes = <String, StringBuffer>{};
     final List<String> ordre = <String>[];
@@ -162,11 +171,12 @@ List<Override> surchargesMadina15({
   bool policeParLeMoteur = false,
   bool policeEnAttente = false,
   ContentRange? plageFocus,
+  PortLayoutMushaf? layout,
 }) {
-  final LayoutMadina15 source = LayoutMadina15();
+  final LayoutMadina15 source = layoutMadina15DesTests();
   return <Override>[
     portLayoutMushafProvider.overrideWithValue(
-      miseEnPage ? source : const LayoutLignesIndisponible(),
+      layout ?? (miseEnPage ? source : const LayoutLignesIndisponible()),
     ),
     portCorpusCoranProvider.overrideWithValue(
       CorpusDepuisLayout(source, tanzilSimple: tanzilSimple),
@@ -202,6 +212,8 @@ Future<void> monterPageMadina15(
   ContentRange? plageFocus,
   bool ecranComplet = false,
   Widget Function(Widget vue)? enrober,
+  PortLayoutMushaf? layout,
+  bool stabiliserApres = true,
 }) async {
   fixerVueCapture(tester, taille, 1);
   await tester.pumpWidget(
@@ -225,6 +237,7 @@ Future<void> monterPageMadina15(
           policeParLeMoteur: policeParLeMoteur,
           policeEnAttente: policeEnAttente,
           plageFocus: plageFocus,
+          layout: layout,
         ),
         if (ecranComplet)
           portNavigationCoranProvider.overrideWithValue(FauxNavigationCoran()),
@@ -234,5 +247,5 @@ Future<void> monterPageMadina15(
       interfaceMode: InterfaceMode.standard,
     ),
   );
-  await stabiliser(tester);
+  if (stabiliserApres) await stabiliser(tester);
 }

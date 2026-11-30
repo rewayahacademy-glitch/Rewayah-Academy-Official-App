@@ -11,6 +11,8 @@
 // image apres la navigation verrait la zone vide du chargement.
 
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
@@ -42,6 +44,21 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // lorsque l'arabe est applique : `BindingGardeAncres.pump`.
   await PolicesLivres(chargeur: ChargeurLivres(depot: DepotLivresMemoire()))
       .preparer(policesCoran);
+  // LIVRES-2 : le texte du Coran et la mise en page de Medine sont des
+  // fichiers du site (`web/livres/`), demandes par le moteur des livres. Sous
+  // `flutter test`, ni navigateur ni serveur : ils sont lus ici, une fois,
+  // hors de l'horloge simulee des tests, et le moteur les recoit comme du
+  // reseau (verifies par leur empreinte, comme dans l'application).
+  final Map<String, Uint8List> fichiersDuSite = <String, Uint8List>{
+    for (final File f in Directory('web/livres').listSync().whereType<File>())
+      'livres/${f.uri.pathSegments.last}': f.readAsBytesSync(),
+  };
+  ChargeurLivres.lectureWebDesTests = (String chemin) {
+    final Uint8List? octets = fichiersDuSite[chemin];
+    return octets == null
+        ? Future<Uint8List>.error(StateError('absent du site : $chemin'))
+        : Future<Uint8List>.value(octets);
+  };
   for (final (String cle, Future<void> Function() charger) in <MorceauDiffere>[
     ...morceauxDifferesRouteur,
     ...morceauxDifferesTcC,

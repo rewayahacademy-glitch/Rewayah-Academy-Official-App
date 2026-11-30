@@ -1,4 +1,8 @@
-# Le moteur des livres (lot LIVRES-1, 30/11/2026)
+# Le moteur des livres (lots LIVRES-1 et LIVRES-2, 30/11/2026)
+
+**LIVRES-2 (§6) : le texte du Coran (Tanzil) et la mise en page de Médine sont des livres du moteur**, servis par le
+site en fichiers statiques versionnés (`web/livres/`), gardés sur l'appareil ; lire une page ne lit plus rien en base.
+Les §1 à §5 décrivent l'état du lot LIVRES-1 ; ce que LIVRES-2 y change est dit au §6.
 
 Demande du directeur, 30/11/2026 : « ne supprime pas le mushaf. en plus il va y'avoir d'autres livres dans l'app, alors
 il faut penser dès maintenant à un algo ou moteur qui permettra d'optimiser tout cela. [...] pourquoi pas télécharger tout
@@ -56,10 +60,10 @@ aux livres. Les écrans lourds (salle, Coran, direction, comptabilité, candidat
 **Le Mushaf et ses données.**
 
 - Polices : section `fonts` de `pubspec.yaml`, donc au démarrage (ci-dessus).
-- Mise en page de Médine en 15 lignes : **compilée dans le code Dart** (`lib/core/tc_coran/donnees/layout_madina_15_p1`
+- Mise en page de Médine en 15 lignes (avant LIVRES-2, §6) : **compilée dans le code Dart** (`lib/core/tc_coran/donnees/layout_madina_15_p1`
   à `_p6.g.dart`, 1,50 Mo de texte UTF-8). Elle vit dans le morceau différé `main.dart.js_24.part.js` : **4,04 Mo brut**
   (l'arabe y est écrit `\uXXXX`, 6 octets par lettre), 269 Ko brotli, chargé à l'ouverture du Coran ou de la salle.
-- Texte des versets (Tanzil) et juz : **Postgres**. `ServiceCoranSupabase.page` fait deux lectures PostgREST par page
+- Texte des versets (Tanzil) et juz (avant LIVRES-2, §6) : **Postgres**. `ServiceCoranSupabase.page` fait deux lectures PostgREST par page
   (`verset`, `page_mushaf`) ; la salle précharge en plus les pages voisines (`_prechargerVoisines`). Lecture de la liste
   des sourates une fois, position de lecture lue et écrite (`student_reading_position`).
 - R2 : rien du Coran.
@@ -208,12 +212,14 @@ données, relances bornées hors ligne ; catalogue relu sur les fichiers.
 
 ## 5. Autres gains repérés, non faits
 
-1. **Le texte du Coran vient de Postgres, page par page.** Deux lectures par page, plus les pages voisines dans la
+Les points 1 et 2 sont faits par LIVRES-2 (§6).
+
+1. **Fait (LIVRES-2).** **Le texte du Coran vient de Postgres, page par page.** Deux lectures par page, plus les pages voisines dans la
    salle : avec des milliers d'élèves qui lisent en même temps, c'est la plus grosse charge du Coran sur la base, pour
    un texte qui ne change jamais. Le texte de l'édition (KFGQPC) est déjà dans le code ; la base ne sert qu'au texte
    Tanzil et au juz. Un fichier statique versionné, servi et gardé par ce moteur, ramènerait la lecture d'une page à
    zéro requête en base.
-2. **La mise en page de Médine pèse 4,04 Mo de JavaScript** (arabe échappé). En fichier de données UTF-8 servi par le
+2. **Fait (LIVRES-2).** **La mise en page de Médine pèse 4,04 Mo de JavaScript** (arabe échappé). En fichier de données UTF-8 servi par le
    moteur : 1,50 Mo brut, gardé sur l'appareil, et autant de JavaScript en moins à lire par le téléphone.
 3. **Le « hors ligne » de la Bibliothèque est perdu à chaque rechargement sur le web** (`CacheMediaFichiers`, mémoire
    seule). Le brancher sur le dépôt du moteur le rendrait durable. Décision à prendre avant : un document gardé reste
@@ -222,3 +228,164 @@ données, relances bornées hors ligne ; catalogue relu sur les fichiers.
    29/10 parce que celui de Flutter rechargeait la page ; c'est une décision du directeur.
 5. `web/vercel.json` (zone interdite) : garder un jour en cache le moteur de rendu et les polices, déjà proposé le 29/10
    (`OUVERTURE-RAPIDE-2026-10-29.md`), facultatif.
+
+## 6. LIVRES-2 (30/11/2026) : le texte du Coran et la mise en page de Médine, livres du moteur
+
+Ordre du directeur, 30/11/2026 : « il va y avoir d'autres livres dans l'app [...] pourquoi pas télécharger tout cela sur
+l'appareil du user ? mais au bon moment [...] sans surcharger la base, et qu'elle soit adaptée à des milliers de users ».
+Gains 1 et 2 du §5.
+
+### D'abord : ce qui est faux, bloqué ou non prouvé
+
+1. **Rien n'est prouvé en production.** Mesures sur des builds locaux servis comme Vercel ; captures par le harnais de
+   capture.
+2. **Le texte est prouvé identique à la migration `0013_corpus_coranique.sql` du dépôt, pas à la base de production.**
+   Aucune autre migration n'écrit dans `verset`, `sourate`, `juz` ou `page_mushaf`, mais une retouche à la main en
+   production ne se verrait pas d'ici. Contrôle en lecture seule, à faire par le pilote : la requête de
+   `tool/corpus_tanzil_sql.dart` (`empreinteVersets`) doit rendre
+   `4bdc7a81968f7960ae8645f76a9a0cbd0b14f363a07b757201f8b7ae40ee86cd`.
+3. **Le texte Tanzil devient lisible sans compte.** En base, il n'était lisible que par un compte valide
+   (`verset_lecture`, migration 0007). Fichier du site, il est public comme le reste de l'application. Le texte
+   Tanzil est publié librement par Tanzil (CC BY 3.0) et la mise en page KFGQPC l'était déjà, dans le JavaScript.
+4. **Aucune application installée n'en profite.** Sur Android ou iOS, un fichier de `web/` n'est pas dans le paquet :
+   le moteur le télécharge depuis `SITE_URL` (https), sinon le Coran ne s'ouvre pas (« Réessayer »). Aucune
+   application installée n'est publiée aujourd'hui. Repli le jour où il y en aura une : déclarer `web/livres/` dans la
+   section `assets` de `pubspec.yaml` (zone interdite aux agents) et lire le fichier dans le paquet.
+5. **Télécharger le livre entier coûte plus que l'ancien morceau de JavaScript**, une seule fois : environ 640 Ko
+   brotli pour les deux livres (64 fichiers compressés un par un), contre 269 Ko pour la mise en page seule. En échange,
+   la première page s'ouvre avec 4 petits fichiers (30 Ko), et plus aucune page ne coûte quoi que ce soit, ni au réseau
+   ni à la base. Ce téléchargement attend le bon moment (§6.3).
+6. **`main.dart.js` grossit de 17 Ko brut (4,4 Ko brotli)**, pour tout le monde : le code du lecteur de livres et les
+   deux catalogues (64 lignes), lus par le préchargement d'avant séance, qui est dans le premier morceau.
+7. **Le §3 (pubspec) est déjà appliqué dans `main`** : les polices du Coran ne sont plus dans `FontManifest.json`, le
+   moteur les charge. Constaté le 30/11 sur `main` `0c7b47e2ce` ; la ligne LIVRES-1 du registre disait encore
+   « bloqué ».
+
+### 6.1 Ce qui change
+
+**Deux livres en tranches**, fichiers statiques versionnés dans `web/livres/` (copiés tels quels dans `build/web`,
+servis par Vercel avant la réécriture vers l'application ; le service worker éventuel ne les précharge pas) :
+
+| Livre | Sommaire | Tranches (20 pages chacune, 31) | Source | Générateur |
+| :-- | :-- | :-- | :-- | :-- |
+| `tanzil` | 114 sourates, 30 juz, juz et premier verset de chaque page | versets `[sourate, verset, page, texte]` | migration `0013_corpus_coranique.sql`, copiée telle quelle | `tool/generer_livre_tanzil.dart` |
+| `madina15` | noms KFGQPC des 114 sourates, basmala | les pages au format du générateur | paquets npm `@quran.ws/text` 0.1.0 et `quran-meta` 7.0.0 | `tool/generer_layout_madina_15.dart` |
+
+Le nom de chaque fichier porte les 8 premiers caractères de son sha256 ; le catalogue Dart généré
+(`lib/core/livres/catalogue_tanzil.g.dart`, `catalogue_madina15.g.dart`) porte l'empreinte entière et la taille.
+Chaque fichier Tanzil porte le bloc de licence de Tanzil mot pour mot ; chaque fichier de la mise en page porte son
+attribution (CC BY 4.0 avec le lien et la mention des modifications, KFGQPC, quran-meta). Les deux restent affichées
+dans l'application (feuille « À propos de cette édition »).
+
+**Le moteur** (`lib/core/livres/`) :
+
+- `ressource_livre.dart` : `SourceWeb` (un fichier du site, adresse résolue contre la base du document) et la nature
+  `donnees`. Un fichier du site dont l'empreinte n'est pas celle du catalogue est **refusé, jamais gardé, jamais
+  affiché** : un texte sacré ne s'affiche pas sans être vérifié.
+- `livre_tranches.dart` : `LivreTranches` (un livre : sommaire et tranches) et `LecteurLivre` (sommaire et tranche
+  d'une page, à la demande, décodés une fois par visite pour toute l'application ; deux demandes, un seul
+  téléchargement) ; `prechargerLivre` (tout le livre gardé sur l'appareil, sans le décoder, quatre fichiers à la fois).
+- `moteur_livres.dart` : le préchargement d'avant séance prend aussi les deux livres ; `prechargerLivresALaLecture`,
+  posé sur l'ouverture du Coran.
+
+**Le Coran** :
+
+- `lib/core/coran/corpus_tanzil.dart` (nouveau) et `ServiceCoranLivres` (remplace `ServiceCoranSupabase`) : sourates,
+  page, page d'un verset, début d'un juz viennent du livre `tanzil`. **Seules la position de lecture
+  (`student_reading_position`) et l'identifiant de l'édition (`mushaf`, sa clé) restent en base** ; le client Supabase
+  n'est demandé qu'à la première lecture de position.
+- `LayoutMadina15` lit le livre `madina15` ; les noms des sourates et la basmala viennent avec la page
+  (`LayoutPage.nomsSourates`, `basmala`). Les fichiers `lib/core/tc_coran/donnees/layout_madina_15*.g.dart` sont
+  supprimés ; leur `LISEZMOI.md` devient `docs/current/coran/DONNEES-MUSHAF-MADINA-15.md`.
+- `pageMushafProvider` : tant que la tranche de mise en page n'est pas là, la page est **en chargement** (squelette),
+  jamais composée en texte continu pour sauter ensuite en page de Médine ; si elle n'a pas pu arriver, la page est
+  **indisponible** (« Réessayer », qui relit chacune des sources : `relireSourcesDeLaPage`). La mention de composition
+  ne se dit que d'une page qui se lit.
+- `ServiceCoran.rechercher` (recherche `ilike` sur `verset`) est retirée : aucun écran ne l'appelait.
+
+### 6.2 Ce qui n'est plus lu en base, et ce qui reste
+
+| Lecture | Avant | Après |
+| :-- | :-- | :-- |
+| Une page (`verset`, `page_mushaf`) | 2 requêtes par page, plus les voisines dans la salle et le lecteur | **0** |
+| Liste des sourates (`sourate`) | 1 par visite | **0** |
+| Page d'un verset (`verset`), début d'un juz (`juz`) | 1 chacune | **0** |
+| Édition (`mushaf`) | 1 par session | 1 par session, seulement pour la position |
+| Position de lecture (`student_reading_position`) | lue et écrite | inchangée |
+
+**Rien n'est supprimé en base.** Devenu inutile côté application, à décider : les lectures de `verset`, `sourate`,
+`juz`, `page_mushaf` (tables et politiques intactes) ; la colonne générée `verset.texte_recherche` et l'index
+`verset_recherche_idx` (déjà lus par aucun écran avant ce lot).
+
+### 6.3 Le bon moment
+
+- **Ouvrir une page** : son sommaire et sa tranche seulement (4 fichiers pour la page 544, 30 Ko transférés).
+- **Le reste du livre** : en tâche de fond, par le préchargement de LIVRES-1 (jamais avant le premier écran ni avant
+  8 s après lui, appareil libre, jamais pendant un appel vidéo, jamais hors ligne, jamais en économie de données),
+  avant une séance prévue (Journée de l'enseignant, accueil de l'élève) ou à l'ouverture du Coran. Une fois par visite.
+- **Pendant un appel** : rien en tâche de fond ; une page demandée par l'enseignant arrive par sa tranche, à la demande
+  (la salle lit aussi la précédente et la suivante, le plus souvent dans la même tranche).
+- **Ensuite** : tout vient de Cache Storage, vérifié par son empreinte, hors ligne compris ; une nouvelle version d'un
+  fichier a un nouveau nom et remplace l'ancienne.
+
+### 6.4 Mesures
+
+Builds locaux, Flutter 3.47.9, options de `flutter-deploy.yml` (valeurs factices) : **avant** = `main` `0c7b47e2ce` ;
+**après** = cette branche.
+
+**Tailles** (brotli qualité 11, une estimation : Vercel compresse à sa propre qualité).
+
+| | Avant | Après |
+| :-- | --: | --: |
+| `main.dart.js`, brut | 12 014 599 o | 12 031 897 o (+17,3 Ko) |
+| `main.dart.js`, brotli | 2 465 500 o | 2 469 925 o (+4,4 Ko) |
+| Morceaux différés (261), total brut | 14 816 759 o | **10 798 791 o (−4,02 Mo)** |
+| Morceau de la mise en page (`main.dart.js_26.part.js`) | 4 042 941 o brut, 269 378 o brotli, 622 206 lettres arabes échappées | **supprimé** |
+| `livres/` (64 fichiers JSON UTF-8) | absent | 3 005 433 o brut ; environ 640 Ko brotli 11 (744 Ko brotli 5), téléchargés une fois, au bon moment |
+
+**Ouverture du Mushaf**, mesurée sur un hôte minimal (`tool/mesure/mushaf_ouverture.dart`, le vrai `MushafPage` à la
+page 544, chargé en import différé comme par le routeur, sur les vrais providers ; seule la position de lecture est
+remplacée), servi par `tool/mesure/mushaf_ouverture.mjs` (en-têtes de Vercel, ETag, brotli 5 ; pour « avant », un
+PostgREST local qui rend les lignes de la migration 0013 **sans aucun délai de serveur**, ce qui avantage « avant »).
+Chrome, 390 × 844, processeur ralenti 4 fois, « 4G lent » (150 ms, 1,6 Mbit/s), trois passages, médiane. Le temps va
+du début du chargement du morceau différé à la première image de la page de Médine composée, police comprise. Les
+polices du Coran (217 Ko) sont chargées par le moteur dans les deux cas (§6, « D'abord », point 7).
+
+| | Avant | Après |
+| :-- | --: | --: |
+| Première ouverture (3 passages) | 8 879 / 8 687 / 8 778 ms | 5 598 / 5 827 / 5 237 ms |
+| **Médiane** | **8 778 ms** | **5 598 ms (−3,2 s)** |
+| Octets reçus (médiane) | 986 838 | **469 064** |
+| dont morceau différé | 761 250 | 220 888 |
+| dont fichiers du livre | 0 | 30 611 (4) |
+| Requêtes en base | 10 (`mushaf` ×3, `sourate`, `verset` ×3, `page_mushaf` ×3) | **0** |
+| Deuxième ouverture (rechargement, même appareil) | 2 428 / 2 338 / 2 602 ms | 2 403 / 2 070 / 2 541 ms |
+| **Médiane** | **2 428 ms** | **2 403 ms** |
+| Octets reçus | 7 977 (dont 7 à 9 requêtes en base) | **600 (deux réponses 304, aucune requête en base, aucun fichier du livre)** |
+
+**Préchargement, dans Chrome** (`mushaf_ouverture.mjs --precharger`) : la page ouverte demande 4 fichiers ; les
+60 autres partent en tâche de fond, le premier 7,2 s après la page prête ; Cache Storage (`rewayah-livres-v1`) porte
+alors 66 entrées (64 fichiers et les deux polices). La page 300, d'une tranche jamais ouverte, se compose ensuite
+**sans aucune demande au site** (les demandes à `/livres/` étaient bloquées : aucune n'a été faite).
+
+### 6.5 Preuves
+
+- **Texte identique, octet pour octet** (`test/core/coran/texte_tanzil_identite_test.dart`) : les 6 236 versets des
+  fichiers comparés un à un à la migration (UTF-8), relus aussi par le moteur page par page ; même empreinte du tout
+  (`4bdc7a81…86cd`), calculée par le code Dart et par une lecture indépendante de la migration (Python) ; sourates,
+  juz, juz des pages et page de chacun des 6 236 versets identiques.
+- **Mise en page identique** (`test/core/tc_coran/layout_madina_15_test.dart`) : empreinte canonique des 604 pages et
+  des 114 noms égale à celle des constantes compilées par `main` (`6ca21f19…08a4`) ; les fichiers ont été régénérés
+  depuis les paquets npm (empreintes des archives conformes au `LISEZMOI`), et le résultat est identique au dernier
+  octet.
+- **Pixels** (`docs/current/captures/E2E/LIVRES-2/`) : pages 1, 2, 50, 255, 544 et 604, à 390 et à 1440, avant
+  (`main`) et après : **0 pixel différent sur les 12 paires**. Plus l'attente (squelette) et l'échec (« Réessayer »).
+- **Zéro requête en base** (`test/core/coran/service_coran_livres_test.dart`) : un faux client Supabase compte chaque
+  requête ; lire les 604 pages, les sourates, la page de versets, les 30 débuts de juz : 0 ; la position : seulement
+  `mushaf` et `student_reading_position`. Le service de l'application lit des pages sans même demander le client.
+- **Chargeur** (`test/core/livres/livre_tranches_test.dart`, `catalogue_coran_test.dart`) : version, intégrité
+  (refusé, jamais gardé), hors ligne (gardé : servi ; jamais gardé : échec, puis nouvel essai), nouvelle version,
+  décodage une fois, demandes simultanées, préchargement, le vrai livre `tanzil` hors ligne après préchargement ;
+  catalogues relus sur les fichiers, aucun fichier orphelin, licences présentes.
+- **Écran** (`test/features/tc_mushaf/mushaf_livres_test.dart`) : tranche en route, squelette et jamais le texte
+  continu ; tranche illisible, « Réessayer » qui relit la mise en page.

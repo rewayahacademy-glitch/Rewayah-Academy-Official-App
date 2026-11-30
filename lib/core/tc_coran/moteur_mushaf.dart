@@ -24,10 +24,11 @@ final FutureProvider<DisponibiliteLayout> disponibiliteLayoutProvider =
 
 /// Une page du corpus.
 ///
-/// **Une famille par numero de page, et rien de plus gourmand** : un lecteur
-/// ouvre une page a la fois, et charger les 604 d'avance ferait transiter tout
-/// le corpus pour lire une ligne. Meme choix que `pageCoranProvider`, dont
-/// celui-ci est l'equivalent au niveau du moteur.
+/// **Une famille par numero de page** : un lecteur ouvre une page a la fois.
+/// Meme choix que `pageCoranProvider`, dont celui-ci est l'equivalent au
+/// niveau du moteur. Depuis LIVRES-2, la page vient d'une tranche de vingt
+/// pages du moteur des livres (aucune requete en base) ; le livre entier se
+/// telecharge en tache de fond, au bon moment, jamais pour afficher une page.
 final FutureProviderFamily<PageCorpus?, int> pageCorpusProvider =
     FutureProvider.family<PageCorpus?, int>(
       (Ref ref, int numero) => ref.watch(portCorpusCoranProvider).page(numero),
@@ -35,8 +36,9 @@ final FutureProviderFamily<PageCorpus?, int> pageCorpusProvider =
 
 /// PAGES-FLUIDES (directeur, 12/11/2026) : les pages a lire en avance quand
 /// la page [numero] s'affiche, pour que le tour suivant soit immediat : la
-/// precedente et la suivante, bornees a l'edition. **Pas plus loin** : la
-/// regle de [pageCorpusProvider] tient (on ne fait pas transiter le corpus).
+/// precedente et la suivante, bornees a l'edition. **Pas plus loin.** Depuis
+/// LIVRES-2, lire une voisine ne coute rien a la base : elle est le plus
+/// souvent dans la tranche deja lue.
 List<int> pagesVoisines(int numero, {int nombrePages = pagesMushafMedine}) =>
     <int>[
       if (numero > 1 && numero <= nombrePages) numero - 1,
@@ -56,6 +58,13 @@ final FutureProviderFamily<LayoutPage?, int> layoutPageProvider =
 /// n'assemble jamais ces trois sources lui-meme : il en resterait toujours un
 /// qui oublierait d'interroger la disponibilite du layout, et afficherait une
 /// page approximee sans le dire.
+///
+/// LIVRES-2 (30/11/2026) : la mise en page arrive par le reseau (une tranche
+/// de vingt pages du moteur des livres), plus du code compile. Tant qu'une
+/// source qui promet des lignes reelles ne les a pas rendues, la page est
+/// **en chargement** (le squelette), jamais composee en texte continu pour
+/// sauter ensuite en page de Medine sous les yeux du lecteur ; si elle n'a
+/// pas pu les lire, la page est **indisponible** (« Reessayer »).
 final FutureProviderFamily<PageMushafVM, int>
 pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
   Ref ref,
@@ -68,13 +77,26 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
   );
   final AsyncValue<LayoutPage?> layout = ref.watch(layoutPageProvider(numero));
 
+  // `hasValue` et non le type d'execution : Riverpod 3 relance un provider en
+  // echec tout seul, et l'etat repasse par `AsyncLoading` en conservant
+  // `hasError` (piege deja paye, `lib/CLAUDE.md`).
+  bool attend(AsyncValue<Object?> v) => !v.hasValue && !v.hasError;
+  final bool lignesPromises =
+      attend(disponibilite) ||
+      disponibilite.value == DisponibiliteLayout.fidele;
+  final bool layoutEnLecture =
+      lignesPromises && (attend(disponibilite) || attend(layout));
+  final bool layoutEnEchec =
+      lignesPromises && layout.hasError && !layout.hasValue;
+
   return PageMushafVM.depuis(
     pageDemandee: numero,
-    // `hasValue` et non le type d'execution : Riverpod 3 relance un
-    // provider en echec tout seul, et l'etat repasse par `AsyncLoading` en
-    // conservant `hasError` (piege deja paye, `lib/CLAUDE.md`).
-    page: page.hasValue ? page.value : null,
-    chargementEnCours: page.isLoading && !page.hasError,
+    page: page.hasValue && !layoutEnLecture && !layoutEnEchec
+        ? page.value
+        : null,
+    chargementEnCours:
+        !layoutEnEchec &&
+        ((page.isLoading && !page.hasError) || layoutEnLecture),
     sourates: sourates.hasValue ? sourates.value : null,
     fidelite: disponibilite.hasValue
         ? disponibilite.value ?? DisponibiliteLayout.indisponible
@@ -82,3 +104,16 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
     layout: layout.hasValue ? layout.value : null,
   );
 });
+
+/// « Reessayer » sur la page [numero] : relit chacune de ses sources (corpus,
+/// sourates, mise en page), pas seulement celle qui a echoue (RECHARGE-1,
+/// 03/11/2026 : une source en echec restait en echec si on n'invalidait que
+/// la page).
+void relireSourcesDeLaPage(WidgetRef ref, int numero) {
+  ref
+    ..invalidate(pageCorpusProvider(numero))
+    ..invalidate(layoutPageProvider(numero))
+    ..invalidate(souratesCoranProvider)
+    ..invalidate(disponibiliteLayoutProvider)
+    ..invalidate(pageMushafProvider(numero));
+}
