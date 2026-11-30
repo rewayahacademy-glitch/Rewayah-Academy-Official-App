@@ -4,7 +4,8 @@ Commande :
   CAPTURE_DIR=docs/current/captures/E2E/EQUIPE-UNE-ENTREE flutter test --no-pub \
     test/features/admin_equipe_direction/une_entree_test.dart test/router/bureau_mission_test.dart
 
-Résultat : tous les tests verts (une_entree_test : 12 tests + 10 captures ; bureau_mission_test : 9 tests + 4 captures).
+Résultat : tous les tests verts (une_entree_test : 16 tests + 14 captures depuis la relecture du 30/11 ; bureau_mission_test : 9 tests
++ 4 captures). Les captures d'avant la relecture sont réécrites à l'identique (aucun octet changé).
 
 Chaque capture passe d'abord ses attentes de texte (voir verdict.json), puis l'image est écrite :
   feuille-inviter-mission-1440.png / -390.png    bloc « Candidatures des enseignants », mission choisie, côté, langues
@@ -14,6 +15,8 @@ Chaque capture passe d'abord ses attentes de texte (voir verdict.json), puis l'i
   ligne-invitee-mission-1440.png / -390.png      la mission proposée avant d'accepter
   bureau-enseignant-mission-1440.png / -390.png  un enseignant porteur de mission sur les Candidatures
   bureau-enseignant-mission-entree-1440.png / -390.png  menu du compte (« Bureau de la direction » à l'ordinateur)
+  mission-non-donnee-liste-1440.png / -390.png   relecture R4 : la ligne dit la mission non donnée et pourquoi
+  mission-non-donnee-reponse-1440.png / -390.png relecture R4 : la phrase de la personne après l'acceptation
 
 Ce que ces captures ne prouvent pas : le serveur (voir supabase/tests/scenarios_equipe_une_entree.sql) ; la production
 (rien n'est installé ; la preuve du lot est celle du directeur, en production, après fusion).

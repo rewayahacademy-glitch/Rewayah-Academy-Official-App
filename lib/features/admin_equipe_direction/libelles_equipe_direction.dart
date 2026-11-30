@@ -74,6 +74,16 @@ String messageErreurEquipeDirection(Object e) {
     if (e.code == 'deja_decide' && e.params['par'] is String) {
       return r.deja_decide_par(par: e.params['par']! as String);
     }
+    // Relecture du 30/11 (R4, R7) : la personne qui accepte une invitation
+    // « mission seule » lit pourquoi la mission ne lui a pas ete donnee.
+    if (e.code == 'mission_non_donnee') {
+      return t.ge.equipe.uneEntree.nonDonnee.refus(
+        raison: raisonMissionNonDonnee(
+          e.params['raison'] as String?,
+          pourLaPersonne: true,
+        ),
+      );
+    }
     return _cle('ge.equipe.refus.${e.code}') ?? r.autre;
   }
   return switch (e) {
@@ -82,6 +92,25 @@ String messageErreurEquipeDirection(Object e) {
     _ => r.nonConfirme,
   };
 }
+
+/// Pourquoi une mission proposee n'a pas ete donnee (relecture du 30/11, R4),
+/// en mots : pour la personne qui a accepte ([pourLaPersonne]), ou pour la page
+/// de l'equipe (avec quoi faire). Un code inconnu de cette version devient
+/// « elle n'a pas pu etre donnee », jamais le code.
+String raisonMissionNonDonnee(String? raison, {required bool pourLaPersonne}) {
+  final String groupe = pourLaPersonne ? 'pourVous' : 'pourEquipe';
+  final r = t.ge.equipe.uneEntree.nonDonnee;
+  return _cle('ge.equipe.uneEntree.nonDonnee.$groupe.${raison ?? ''}') ??
+      (pourLaPersonne ? r.pourVous.autre : r.pourEquipe.autre);
+}
+
+/// La phrase de la ligne d'un collaborateur dont la mission proposee n'a pas
+/// ete donnee, et pourquoi (relecture du 30/11, R4).
+String phraseMissionNonDonnee(MissionNonDonnee m) =>
+    t.ge.equipe.uneEntree.nonDonnee.ligne(
+      nom: m.nom,
+      raison: raisonMissionNonDonnee(m.raison, pourLaPersonne: false),
+    );
 
 /// Vrai si [e] est un refus nomme (rien n'a ete ecrit), faux pour une panne
 /// dont l'issue est inconnue.

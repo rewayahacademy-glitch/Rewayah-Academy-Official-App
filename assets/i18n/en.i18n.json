@@ -19439,6 +19439,27 @@
           "mission": "If you accept, you will also work on teacher applications: {mission}.",
           "accepteMission": "You accepted. The applications open from \"Management office\", in your account menu.",
           "missionSeule": "If you accept, you will work on teacher applications: {mission}."
+        },
+        "nonDonnee": {
+          "accepte": "You accepted: the management gave you the planned rights. The mission \"{nom}\" was not given to you: {raison}. The management can see this and can give it to you once it is resolved.",
+          "refus": "The mission was not given to you: {raison}. Nothing changed for you: the invitation is still waiting. Let the management know, or decline the invitation.",
+          "ligne": "Mission \"{nom}\" not given: {raison}",
+          "pourVous": {
+            "compte_pas_actif": "your account is not fully open yet",
+            "genre_inconnu": "your gender is not filled in on your account, and a mission is held on your side",
+            "mission_indisponible": "this mission was archived in the meantime",
+            "invitant_indisponible": "the person who sent the invitation no longer has management rights",
+            "parametre_invalide": "its limits are no longer valid",
+            "autre": "it cannot be given for now"
+          },
+          "pourEquipe": {
+            "compte_pas_actif": "their account was not fully open when they accepted. Give it from their page once it is",
+            "genre_inconnu": "their gender is not filled in. Complete their account, then give it from their page",
+            "mission_indisponible": "the mission was archived in the meantime. Give another one from their page if needed",
+            "invitant_indisponible": "the person who sent the invitation no longer had management rights. Give it from their page if needed",
+            "parametre_invalide": "its limits were no longer valid. Give it again from their page",
+            "autre": "it could not be given. Give it from their page if needed"
+          }
         }
       }
     },

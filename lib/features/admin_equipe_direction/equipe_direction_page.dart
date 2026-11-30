@@ -415,6 +415,10 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
                 )
               else if (p.missions > 0)
                 r.missions(n: p.missions),
+              // Relecture du 30/11 (R4) : la mission proposee et non donnee a
+              // l'acceptation, et pourquoi.
+              if (p.missionNonDonnee case final MissionNonDonnee m)
+                phraseMissionNonDonnee(m),
               if (p.compte.isNotEmpty && p.compte != 'active') r.compteInactif,
               if (p.depuisLe != null) r.depuis(date: dateCourte(p.depuisLe!)),
             ].join(' · '),

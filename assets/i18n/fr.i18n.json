@@ -19427,6 +19427,27 @@
           "mission": "Si vous acceptez, vous travaillerez aussi sur les candidatures des enseignants : {mission}.",
           "accepteMission": "Vous avez accepté. Les candidatures s'ouvrent depuis « Bureau de la direction », dans le menu de votre compte.",
           "missionSeule": "Si vous acceptez, vous travaillerez sur les candidatures des enseignants : {mission}."
+        },
+        "nonDonnee": {
+          "accepte": "Vous avez accepté : la direction vous a donné les droits prévus. La mission « {nom} » ne vous a pas été donnée : {raison}. La direction le voit et pourra vous la donner quand ce sera réglé.",
+          "refus": "La mission ne vous a pas été donnée : {raison}. Rien n'a changé pour vous : l'invitation reste en attente. Prévenez la direction, ou refusez l'invitation.",
+          "ligne": "Mission « {nom} » non donnée : {raison}",
+          "pourVous": {
+            "compte_pas_actif": "votre compte n'est pas encore entièrement ouvert",
+            "genre_inconnu": "votre genre n'est pas renseigné sur votre compte, et une mission se porte de votre côté",
+            "mission_indisponible": "cette mission a été archivée entre-temps",
+            "invitant_indisponible": "la personne qui a envoyé l'invitation n'a plus de droits de direction",
+            "parametre_invalide": "ses limites ne sont plus valables",
+            "autre": "elle ne peut pas être donnée pour le moment"
+          },
+          "pourEquipe": {
+            "compte_pas_actif": "son compte n'était pas entièrement ouvert quand la personne a accepté. Donnez-la depuis sa page quand il le sera",
+            "genre_inconnu": "son genre n'est pas renseigné. Complétez son compte, puis donnez-la depuis sa page",
+            "mission_indisponible": "la mission a été archivée entre-temps. Donnez-en une autre depuis sa page si besoin",
+            "invitant_indisponible": "la personne qui a envoyé l'invitation n'avait plus de droits de direction. Donnez-la depuis sa page si besoin",
+            "parametre_invalide": "ses limites n'étaient plus valables. Donnez-la de nouveau depuis sa page",
+            "autre": "elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin"
+          }
         }
       }
     },

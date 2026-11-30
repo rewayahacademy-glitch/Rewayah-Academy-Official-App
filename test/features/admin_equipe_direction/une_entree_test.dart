@@ -24,14 +24,20 @@ import 'package:rewayah_academy/core/equipe/port_equipe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_equipe_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_equipe_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart'
+    show GesteRefuse;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
+import 'package:rewayah_academy/core/widgets/bandeau_attention.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/core/widgets/status_pill.dart' show TonEtat;
 import 'package:rewayah_academy/features/admin_equipe/bloc_mission.dart';
 import 'package:rewayah_academy/features/admin_equipe_direction/bandeau_invitation_equipe.dart';
 import 'package:rewayah_academy/features/admin_equipe_direction/collaborateur_page.dart';
 import 'package:rewayah_academy/features/admin_equipe_direction/equipe_direction_page.dart';
+import 'package:rewayah_academy/features/admin_equipe_direction/libelles_equipe_direction.dart'
+    show phraseMissionNonDonnee, raisonMissionNonDonnee;
 
 import '../../capture/outil_capture.dart';
 import '../../router/support_routeur.dart';
@@ -91,6 +97,29 @@ final Collaborateur _porteur = Collaborateur(
           source: SourceCapacite.defaut,
         ),
   ],
+);
+
+/// Relecture du 30/11 (R4) : un enseignant au compte ouvert a titre
+/// provisoire a accepte une capacite et une mission ; la mission n'a pas ete
+/// donnee.
+final Collaborateur _sansMission = Collaborateur(
+  ligne: LigneCollaborateur(
+    id: 'p-yanis',
+    prenom: 'Yanis',
+    nom: 'Essai',
+    role: 'teacher',
+    genre: 'male',
+    compte: 'provisional_active',
+    capacites: 1,
+    dossiers: 0,
+    missions: 0,
+    missionNonDonnee: const MissionNonDonnee(
+      nom: 'Candidatures des hommes',
+      raison: 'compte_pas_actif',
+    ),
+    depuisLe: DateTime.utc(2026, 11, 30),
+  ),
+  capacites: _porteur.capacites,
 );
 
 final Attribution _attributionSalim = Attribution(
@@ -474,7 +503,10 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         hote(
-          const Scaffold(body: BandeauInvitationEquipe()),
+          // Dans l'application, le bandeau est pose dans une page qui defile.
+          const Scaffold(
+            body: SingleChildScrollView(child: BandeauInvitationEquipe()),
+          ),
           surcharges: <Override>[
             portEquipeDirectionProvider.overrideWithValue(port),
           ],
@@ -520,6 +552,141 @@ void main() {
       expect(
         find.text(t.ge.equipe.uneEntree.monInvitation.accepteMission),
         findsOneWidget,
+      );
+    });
+
+    // Relecture du 30/11 (R4) : capacites posees, mission non donnee.
+    testWidgets('capacites et mission : la mission non donnee est nommee, '
+        'avec sa raison, jamais « vous avez accepte » seul', (
+      WidgetTester tester,
+    ) async {
+      final FauxEquipeDirection port = FauxEquipeDirection(
+        monInvitationDeTest: const MonInvitationEquipe(
+          id: 'ic-1',
+          expireLe: null,
+          capacites: <String>['inscriptions.voir'],
+          invitePar: 'Direction D.',
+          mission: MissionProposee(
+            mission: 'm-hommes',
+            nom: 'Candidatures des hommes',
+            gestes: <String>['lire'],
+          ),
+        ),
+        donneesRepondre: const <String, Object?>{
+          'accordees': 1,
+          'mission': <String, Object?>{
+            'accordee': false,
+            'raison': 'compte_pas_actif',
+          },
+        },
+      );
+      await monterBandeau(tester, port);
+      await tester.tap(find.byKey(BandeauInvitationEquipe.cleAccepter));
+      await _pomper(tester);
+      final String attendu = t.ge.equipe.uneEntree.nonDonnee.accepte(
+        nom: 'Candidatures des hommes',
+        raison: t.ge.equipe.uneEntree.nonDonnee.pourVous.compte_pas_actif,
+      );
+      expect(find.text(attendu), findsOneWidget);
+      expect(attendu, contains("votre compte n'est pas encore"));
+      // Un geste incomplet ne prend jamais le ton d'un succes.
+      expect(
+        tester
+            .widget<BandeauAttention>(
+              find.byKey(BandeauInvitationEquipe.cleRetour),
+            )
+            .ton,
+        TonEtat.avertissement,
+      );
+      expect(
+        find.text(t.ge.equipe.uneEntree.monInvitation.accepteMission),
+        findsNothing,
+      );
+    });
+
+    // Relecture du 30/11 (R7) : mission seule, invitant sans droit.
+    testWidgets('mission seule non donnee : la phrase dit pourquoi et quoi '
+        'faire, jamais le code du serveur', (WidgetTester tester) async {
+      final FauxEquipeDirection port = FauxEquipeDirection(
+        monInvitationDeTest: missionSeule,
+        erreurGeste: const GesteRefuse('mission_non_donnee', <String, Object?>{
+          'raison': 'invitant_indisponible',
+        }),
+      );
+      await monterBandeau(tester, port);
+      await tester.tap(find.byKey(BandeauInvitationEquipe.cleAccepter));
+      await _pomper(tester);
+      final String attendu = t.ge.equipe.uneEntree.nonDonnee.refus(
+        raison: t.ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible,
+      );
+      expect(find.textContaining(attendu), findsOneWidget);
+      expect(find.textContaining('invitant_indisponible'), findsNothing);
+      expect(find.textContaining('mission_non_donnee'), findsNothing);
+    });
+  });
+
+  group('relecture du 30/11 (R4) : la page de l\'equipe dit la mission non '
+      'donnee', () {
+    testWidgets('la ligne de la personne nomme la mission et dit pourquoi', (
+      WidgetTester tester,
+    ) async {
+      final Collaborateur sansMission = _sansMission;
+      await _monter(
+        tester,
+        FauxEquipeDirection(collaborateurs: <Collaborateur>[sara, sansMission]),
+        RoutesGestionEleves.equipe,
+      );
+      expect(
+        find.textContaining(
+          phraseMissionNonDonnee(sansMission.ligne.missionNonDonnee!),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'Mission «\u00a0Candidatures des hommes\u00a0» non donnée',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('compte_pas_actif'), findsNothing);
+    });
+
+    test('la mission non donnee se lit ; une raison inconnue devient une '
+        'phrase, jamais le code', () {
+      final LigneCollaborateur? l = LigneCollaborateur.depuisJson(
+        <String, Object?>{
+          'id': 'p-1',
+          'missionNonDonnee': <String, Object?>{
+            'nom': 'Candidatures',
+            'raison': 'genre_inconnu',
+            'le': '2026-11-30T04:00:00Z',
+          },
+        },
+      );
+      expect(l?.missionNonDonnee?.nom, 'Candidatures');
+      expect(l?.missionNonDonnee?.raison, 'genre_inconnu');
+      expect(
+        LigneCollaborateur.depuisJson(<String, Object?>{
+          'id': 'p-1',
+          'missionNonDonnee': null,
+        })?.missionNonDonnee,
+        isNull,
+      );
+      expect(
+        MissionNonDonnee.depuisJson(<String, Object?>{'raison': 'x'}),
+        isNull,
+      );
+      expect(
+        raisonMissionNonDonnee('code_futur', pourLaPersonne: false),
+        t.ge.equipe.uneEntree.nonDonnee.pourEquipe.autre,
+      );
+      expect(
+        raisonMissionNonDonnee(null, pourLaPersonne: true),
+        t.ge.equipe.uneEntree.nonDonnee.pourVous.autre,
+      );
+      expect(
+        raisonMissionNonDonnee('genre_inconnu', pourLaPersonne: false),
+        t.ge.equipe.uneEntree.nonDonnee.pourEquipe.genre_inconnu,
       );
     });
   });
@@ -713,6 +880,82 @@ void main() {
           findsOneWidget,
         );
         await capturerVue(tester, 'ligne-invitee-mission-${v.$1}');
+      });
+      // Relecture du 30/11 (R4) : la page de l'equipe et la personne lisent
+      // que la mission n'a pas ete donnee, et pourquoi.
+      testWidgets('mission-non-donnee-liste-${v.$1}', (
+        WidgetTester tester,
+      ) async {
+        masquerRubanDebug();
+        await _monter(
+          tester,
+          FauxEquipeDirection(
+            collaborateurs: <Collaborateur>[sara, _porteur, _sansMission],
+          ),
+          RoutesGestionEleves.equipe,
+          taille: v.$2,
+        );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('equipe-collaborateur-p-yanis')),
+        );
+        await _pomper(tester, 3);
+        expect(
+          find.textContaining(
+            phraseMissionNonDonnee(_sansMission.ligne.missionNonDonnee!),
+          ),
+          findsOneWidget,
+        );
+        await capturerVue(tester, 'mission-non-donnee-liste-${v.$1}');
+      });
+      testWidgets('mission-non-donnee-reponse-${v.$1}', (
+        WidgetTester tester,
+      ) async {
+        masquerRubanDebug();
+        tester.view.physicalSize = v.$2;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          hote(
+            const Scaffold(
+              body: SingleChildScrollView(
+                padding: EdgeInsets.all(16),
+                child: Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: SizedBox(width: 560, child: BandeauInvitationEquipe()),
+                ),
+              ),
+            ),
+            surcharges: <Override>[
+              portEquipeDirectionProvider.overrideWithValue(
+                FauxEquipeDirection(
+                  monInvitationDeTest: const MonInvitationEquipe(
+                    id: 'ic-1',
+                    expireLe: null,
+                    capacites: <String>['inscriptions.voir'],
+                    invitePar: 'Direction D.',
+                    mission: MissionProposee(
+                      mission: 'm-hommes',
+                      nom: 'Candidatures des hommes',
+                      gestes: <String>['lire'],
+                    ),
+                  ),
+                  donneesRepondre: const <String, Object?>{
+                    'accordees': 1,
+                    'mission': <String, Object?>{
+                      'accordee': false,
+                      'raison': 'compte_pas_actif',
+                    },
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+        await _pomper(tester, 5);
+        await tester.tap(find.byKey(BandeauInvitationEquipe.cleAccepter));
+        await _pomper(tester);
+        expect(find.byKey(BandeauInvitationEquipe.cleRetour), findsOneWidget);
+        await capturerVue(tester, 'mission-non-donnee-reponse-${v.$1}');
       });
     }
   }, skip: sautSansCapture);

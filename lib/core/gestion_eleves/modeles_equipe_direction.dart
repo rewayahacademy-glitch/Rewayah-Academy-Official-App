@@ -110,6 +110,7 @@ class LigneCollaborateur {
     required this.dossiers,
     required this.missions,
     this.missionsNoms = const <String>[],
+    this.missionNonDonnee,
     this.depuisLe,
   });
 
@@ -144,6 +145,10 @@ class LigneCollaborateur {
   /// accord ; vide pour un serveur qui ne les rend pas encore.
   final List<String> missionsNoms;
 
+  /// La mission proposee a la personne et non donnee a son acceptation, et
+  /// pourquoi (relecture du 30/11, R4), ou `null`.
+  final MissionNonDonnee? missionNonDonnee;
+
   /// Depuis quand la personne est dans l'equipe.
   final DateTime? depuisLe;
 
@@ -166,7 +171,40 @@ class LigneCollaborateur {
       dossiers: (json['dossiers'] as num?)?.toInt() ?? 0,
       missions: (json['missions'] as num?)?.toInt() ?? 0,
       missionsNoms: _textes(json['missionsNoms']),
+      missionNonDonnee: MissionNonDonnee.depuisJson(json['missionNonDonnee']),
       depuisLe: _date(json['depuisLe']),
+    );
+  }
+}
+
+/// EQUIPE-UNE-ENTREE, relecture du 30/11 (R4) : une mission proposee avec une
+/// invitation et non donnee quand la personne a accepte (compte pas encore
+/// ouvert, mission archivee entre-temps, genre non renseigne, personne qui a
+/// invite sans droit de direction). Le serveur dit pourquoi par un code stable.
+class MissionNonDonnee {
+  /// Cree la mission non donnee.
+  const MissionNonDonnee({required this.nom, required this.raison, this.le});
+
+  /// Le nom de la mission.
+  final String nom;
+
+  /// Le code de la raison (`compte_pas_actif`, `genre_inconnu`,
+  /// `mission_indisponible`, `invitant_indisponible`...), jamais montre tel
+  /// quel.
+  final String raison;
+
+  /// Quand la personne a accepte, ou `null`.
+  final DateTime? le;
+
+  /// Lit la mission non donnee, ou `null`.
+  static MissionNonDonnee? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? nom = json['nom'];
+    if (nom is! String || nom.isEmpty) return null;
+    return MissionNonDonnee(
+      nom: nom,
+      raison: (json['raison'] as String?) ?? '',
+      le: _date(json['le']),
     );
   }
 }

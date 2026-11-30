@@ -26510,6 +26510,7 @@ class _Traductions$ge$equipe$uneEntree$en extends Traductions$ge$equipe$uneEntre
 	@override late final _Traductions$ge$equipe$uneEntree$section$en section = _Traductions$ge$equipe$uneEntree$section$en._(_root);
 	@override late final _Traductions$ge$equipe$uneEntree$feuille$en feuille = _Traductions$ge$equipe$uneEntree$feuille$en._(_root);
 	@override late final _Traductions$ge$equipe$uneEntree$monInvitation$en monInvitation = _Traductions$ge$equipe$uneEntree$monInvitation$en._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$en nonDonnee = _Traductions$ge$equipe$uneEntree$nonDonnee$en._(_root);
 }
 
 // Path: ge.antifuite.vues
@@ -31458,6 +31459,20 @@ class _Traductions$ge$equipe$uneEntree$monInvitation$en extends Traductions$ge$e
 	@override String missionSeule({required Object mission}) => 'If you accept, you will work on teacher applications: ${mission}.';
 }
 
+// Path: ge.equipe.uneEntree.nonDonnee
+class _Traductions$ge$equipe$uneEntree$nonDonnee$en extends Traductions$ge$equipe$uneEntree$nonDonnee$fr {
+	_Traductions$ge$equipe$uneEntree$nonDonnee$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String accepte({required Object nom, required Object raison}) => 'You accepted: the management gave you the planned rights. The mission "${nom}" was not given to you: ${raison}. The management can see this and can give it to you once it is resolved.';
+	@override String refus({required Object raison}) => 'The mission was not given to you: ${raison}. Nothing changed for you: the invitation is still waiting. Let the management know, or decline the invitation.';
+	@override String ligne({required Object nom, required Object raison}) => 'Mission "${nom}" not given: ${raison}';
+	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$en pourVous = _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$en._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en pourEquipe = _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en._(_root);
+}
+
 // Path: ge.antifuite.ligne.types
 class _Traductions$ge$antifuite$ligne$types$en extends Traductions$ge$antifuite$ligne$types$fr {
 	_Traductions$ge$antifuite$ligne$types$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -32629,6 +32644,36 @@ class _Traductions$ge$equipe$capacites$rubriques$autre$en extends Traductions$ge
 
 	// Translations
 	@override String get titre => 'Others';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee.pourVous
+class _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$en extends Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr {
+	_Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get compte_pas_actif => 'your account is not fully open yet';
+	@override String get genre_inconnu => 'your gender is not filled in on your account, and a mission is held on your side';
+	@override String get mission_indisponible => 'this mission was archived in the meantime';
+	@override String get invitant_indisponible => 'the person who sent the invitation no longer has management rights';
+	@override String get parametre_invalide => 'its limits are no longer valid';
+	@override String get autre => 'it cannot be given for now';
+}
+
+// Path: ge.equipe.uneEntree.nonDonnee.pourEquipe
+class _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en extends Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr {
+	_Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get compte_pas_actif => 'their account was not fully open when they accepted. Give it from their page once it is';
+	@override String get genre_inconnu => 'their gender is not filled in. Complete their account, then give it from their page';
+	@override String get mission_indisponible => 'the mission was archived in the meantime. Give another one from their page if needed';
+	@override String get invitant_indisponible => 'the person who sent the invitation no longer had management rights. Give it from their page if needed';
+	@override String get parametre_invalide => 'its limits were no longer valid. Give it again from their page';
+	@override String get autre => 'it could not be given. Give it from their page if needed';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -49176,6 +49221,21 @@ extension on TraductionsEn {
 			'ge.equipe.uneEntree.monInvitation.mission' => ({required Object mission}) => 'If you accept, you will also work on teacher applications: ${mission}.',
 			'ge.equipe.uneEntree.monInvitation.accepteMission' => 'You accepted. The applications open from "Management office", in your account menu.',
 			'ge.equipe.uneEntree.monInvitation.missionSeule' => ({required Object mission}) => 'If you accept, you will work on teacher applications: ${mission}.',
+			'ge.equipe.uneEntree.nonDonnee.accepte' => ({required Object nom, required Object raison}) => 'You accepted: the management gave you the planned rights. The mission "${nom}" was not given to you: ${raison}. The management can see this and can give it to you once it is resolved.',
+			'ge.equipe.uneEntree.nonDonnee.refus' => ({required Object raison}) => 'The mission was not given to you: ${raison}. Nothing changed for you: the invitation is still waiting. Let the management know, or decline the invitation.',
+			'ge.equipe.uneEntree.nonDonnee.ligne' => ({required Object nom, required Object raison}) => 'Mission "${nom}" not given: ${raison}',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.compte_pas_actif' => 'your account is not fully open yet',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.genre_inconnu' => 'your gender is not filled in on your account, and a mission is held on your side',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.mission_indisponible' => 'this mission was archived in the meantime',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible' => 'the person who sent the invitation no longer has management rights',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.parametre_invalide' => 'its limits are no longer valid',
+			'ge.equipe.uneEntree.nonDonnee.pourVous.autre' => 'it cannot be given for now',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.compte_pas_actif' => 'their account was not fully open when they accepted. Give it from their page once it is',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.genre_inconnu' => 'their gender is not filled in. Complete their account, then give it from their page',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.mission_indisponible' => 'the mission was archived in the meantime. Give another one from their page if needed',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' => 'the person who sent the invitation no longer had management rights. Give it from their page if needed',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' => 'its limits were no longer valid. Give it again from their page',
+			'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' => 'it could not be given. Give it from their page if needed',
 			'ge.antifuite.masque' => 'Contact details hidden',
 			'ge.antifuite.masqueAide' => 'A number, an address or a link was masked in this message.',
 			'ge.antifuite.titre' => 'Masked contacts',
@@ -49568,6 +49628,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Left on ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Departure planned on ${date}',
 			'ge.eleves.dossier.placement.titre' => 'Placement',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.placement.parti' => 'This student has left: they are no longer placed in a class.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Open the class',
 			'ge.eleves.dossier.placement.transferer' => 'Transfer to a parallel class',
@@ -49583,8 +49645,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.placement.bandeNeConvientPas' => 'Do not fit',
 			'ge.eleves.dossier.placement.conseille' => 'Recommended',
 			'ge.eleves.dossier.placement.places' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No place available', one: '${n} place available', other: '${n} places available', ), 
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.placement.sansEnseignant' => 'Waiting for a teacher',
 			'ge.eleves.dossier.placement.enseignant' => ({required Object nom}) => 'With ${nom}',
 			'ge.eleves.dossier.placement.pourquoi' => 'Why?',

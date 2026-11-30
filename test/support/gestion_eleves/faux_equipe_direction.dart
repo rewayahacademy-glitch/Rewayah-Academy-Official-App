@@ -515,6 +515,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
     ],
     this.invitables = const <PersonneInvitable>[],
     this.donneesInviter = const <String, Object?>{},
+    this.donneesRepondre = const <String, Object?>{},
     this.monInvitationDeTest,
     this.retenue,
     this.erreurLecture,
@@ -538,6 +539,10 @@ class FauxEquipeDirection implements PortEquipeDirection {
 
   /// Ce que `inviter` rend dans `donnees` (`basculee` : l'adresse etait un compte).
   final Map<String, Object?> donneesInviter;
+
+  /// Ce que `repondreInvitation` rend dans `donnees` (`mission` : la mission
+  /// rattachee, accordee ou non, et pourquoi).
+  final Map<String, Object?> donneesRepondre;
 
   /// Les dossiers de la personne connectee.
   final List<MarqueFamille> mesFamilles;
@@ -656,11 +661,14 @@ class FauxEquipeDirection implements PortEquipeDirection {
     String invitation, {
     required bool accepter,
     required String cle,
-  }) => _geste('repondreInvitation', <String, Object?>{
-    'invitation': invitation,
-    'accepter': accepter,
-    'cle': cle,
-  });
+  }) async {
+    final ReponseGeste r = await _geste('repondreInvitation', <String, Object?>{
+      'invitation': invitation,
+      'accepter': accepter,
+      'cle': cle,
+    });
+    return ReponseGeste(ok: r.ok, code: r.code, donnees: donneesRepondre);
+  }
 
   @override
   Future<ReponseGeste> donner(

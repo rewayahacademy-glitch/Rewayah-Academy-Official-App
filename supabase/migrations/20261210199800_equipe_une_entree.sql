@@ -29,7 +29,18 @@
 --   6. mes_capacites dit a l'application si la personne porte une mission active (`missionCandidatures`), sans fausse
 --      capacite dans le catalogue ;
 --   7. changer_mission : changer la mission ou le perimetre d'une attribution en un geste (retrait et accord dans la
---      meme transaction), reserve a la direction en double verification comme accorder_mission.
+--      meme transaction), reserve a la direction en double verification comme accorder_mission ;
+--   8. (relecture du 30/11, R7) la mission d'une invitation n'est accordee que si la personne qui a invite est encore
+--      direction au moment de l'accord (role admin, compte valide, non supprime, pas un compte officiel), comme la
+--      garde de accorder_mission ; sinon rien n'est accorde et la reponse le dit (`invitant_indisponible`) ;
+--   9. (relecture du 30/11, R4) une mission qui ne peut pas etre accordee a l'acceptation (invitant qui n'est plus
+--      direction, compte pas encore ouvert, mission archivee, genre inconnu) ne passe jamais a "acceptee" : rattachee a
+--      une invitation de capacites ou par adresse, elle passe a "non_accordee" avec sa raison (la personne la lit dans la
+--      reponse, la direction sur la liste des collaborateurs pendant 14 jours : `missionNonDonnee`) ; une invitation
+--      "mission seule" reste en attente et la reponse le dit (`mission_non_donnee`, avec la raison) ;
+--  10. (relecture du 30/11, R10) une attribution echue (fin passee) mais jamais retiree ne compte pas comme active : la
+--      personne est invitable, et a l'acceptation l'attribution echue est retiree (journal "retrait", trace) puis la
+--      mission accordee.
 --
 -- Fonctions creees : public.inviter_collaborateur_inscrit(uuid,text[],jsonb,text,uuid) et
 -- public.inviter_collaborateur(text,text,text[],jsonb,text,uuid) (nouvelles signatures, sans valeur par defaut : les
@@ -151,8 +162,10 @@ $f$;
 -- ---------------------------------------------------------------------------
 -- Une ligne par mission proposee. Trois cas, un seul a la fois :
 --   * rattachee a une invitation de capacites d'un compte existant (invitation_compte) : son etat suit celui de
---     l'invitation (acceptee, refusee, revoquee, expiree) ;
---   * rattachee a une invitation par adresse (invitation_associe) : accordee quand la personne cree son compte ;
+--     l'invitation (acceptee, refusee, revoquee, expiree), sauf une mission qui ne peut pas etre accordee a
+--     l'acceptation : "non_accordee", avec sa raison, et aucune attribution ;
+--   * rattachee a une invitation par adresse (invitation_associe) : accordee quand la personne cree son compte (ou
+--     "non_accordee", avec sa raison) ;
 --   * mission seule d'un compte existant (profile_id) : une invitation a part entiere, avec son expiration.
 -- Le perimetre garde les langues et les etapes ; le cote n'y est jamais : il est ecrit a l'accord (celui de la personne).
 CREATE TABLE private.invitations_equipe_mission (
@@ -168,21 +181,27 @@ CREATE TABLE private.invitations_equipe_mission (
   cree_le timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
   expire_le timestamptz,
   etat text NOT NULL DEFAULT 'en_attente'
-    CHECK (etat IN ('en_attente', 'acceptee', 'refusee', 'revoquee', 'expiree')),
+    CHECK (etat IN ('en_attente', 'acceptee', 'refusee', 'revoquee', 'expiree', 'non_accordee')),
   resolue_le timestamptz,
   resolue_par uuid REFERENCES public.profiles (id),
   motif_resolution text,
+  -- Pourquoi la mission n'a pas ete accordee (code stable, traduit par l'application), seulement pour "non_accordee".
+  raison text CHECK (raison IS NULL OR raison ~ '^[a-z_]{1,40}$'),
   attribution_id uuid REFERENCES private.mission_attributions (id),
   UNIQUE (decide_par, cle),
   CONSTRAINT invitations_equipe_mission_un_cas
     CHECK (pg_catalog.num_nonnulls(invitation_compte, invitation_associe, profile_id) = 1),
   CONSTRAINT invitations_equipe_mission_resolution CHECK ((etat = 'en_attente') = (resolue_le IS NULL)),
-  CONSTRAINT invitations_equipe_mission_expiration CHECK (profile_id IS NULL OR expire_le IS NOT NULL)
+  CONSTRAINT invitations_equipe_mission_expiration CHECK (profile_id IS NULL OR expire_le IS NOT NULL),
+  CONSTRAINT invitations_equipe_mission_raison CHECK ((etat = 'non_accordee') = (raison IS NOT NULL))
 );
 -- Une seule invitation "mission seule" en attente par personne.
 CREATE UNIQUE INDEX invitations_equipe_mission_attente
   ON private.invitations_equipe_mission (profile_id) WHERE etat = 'en_attente' AND profile_id IS NOT NULL;
 CREATE INDEX invitations_equipe_mission_recentes ON private.invitations_equipe_mission (cree_le DESC);
+-- Les missions non accordees d'une personne (resolue_par est la personne qui a accepte ou cree son compte).
+CREATE INDEX invitations_equipe_mission_non_accordees
+  ON private.invitations_equipe_mission (resolue_par, resolue_le DESC) WHERE etat = 'non_accordee';
 ALTER TABLE private.invitations_equipe_mission ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.invitations_equipe_mission FROM PUBLIC, anon, authenticated, service_role, agent_ro;
 
@@ -232,6 +251,28 @@ AS $function$
     JOIN private.missions m ON m.id = a.mission_id
    WHERE a.profile_id = p_profil AND a.retiree_le IS NULL AND m.archivee_le IS NULL
      AND (a.fin IS NULL OR a.fin > pg_catalog.now());
+$function$;
+
+-- La derniere mission proposee a la personne et non accordee a son acceptation (relecture du 30/11, R4), lue pendant
+-- 14 jours (comme une invitation refusee), et plus du tout des que la personne porte cette mission : {"nom", "raison",
+-- "le"}, ou NULL.
+CREATE FUNCTION private.ge_equipe_mission_non_donnee(p_profil uuid)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT pg_catalog.jsonb_build_object('nom', m.nom, 'raison', i.raison, 'le', i.resolue_le)
+    FROM private.invitations_equipe_mission i
+    JOIN private.missions m ON m.id = i.mission_id
+   WHERE i.etat = 'non_accordee' AND i.resolue_par = p_profil
+     AND i.resolue_le > pg_catalog.now() - pg_catalog.make_interval(days => 14)
+     AND NOT EXISTS (SELECT 1 FROM private.mission_attributions a
+                      WHERE a.mission_id = i.mission_id AND a.profile_id = p_profil AND a.retiree_le IS NULL
+                        AND (a.fin IS NULL OR a.fin > pg_catalog.now()))
+   ORDER BY i.resolue_le DESC, i.id
+   LIMIT 1;
 $function$;
 
 -- La mission proposee par une ligne d'invitation : nom, gestes, langues, etapes (jamais de code montre tel quel).
@@ -420,8 +461,11 @@ $function$;
 
 -- Accorde la mission d'une ligne d'invitation a la personne qui accepte (ou qui cree son compte), comme
 -- accorder_mission : attribution, mission_journal (evenement "accord"), log_sensitive_access. L'auteur de l'accord est
--- la personne qui a invite (decide_par). Rend {"accordee": true, "attribution": id} ou {"accordee": false, "raison": code}
--- (rien n'est ecrit dans ce cas).
+-- la personne qui a invite (decide_par) : elle doit etre encore direction au moment de l'accord (role admin, compte
+-- valide, non supprime, pas un compte officiel), comme la garde de accorder_mission (relecture du 30/11, R7). Une
+-- attribution echue (fin passee) mais jamais retiree ne compte pas : elle est retiree ici, comme retirer_mission
+-- (journal "retrait", trace), puis la mission est accordee (R10). Rend {"accordee": true, "attribution": id} ou
+-- {"accordee": false, "raison": code} (rien n'est ecrit dans ce cas).
 CREATE FUNCTION private.ge_equipe_mission_accorder(p_invitation uuid, p_profil uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -434,11 +478,22 @@ DECLARE
   v_genre public.gender;
   v_perimetre jsonb;
   v_debut timestamptz := pg_catalog.clock_timestamp();
+  v_motif_echue text := 'Attribution echue, retiree a l''acceptation d''une nouvelle invitation';
+  v_echue private.mission_attributions%ROWTYPE;
   v_id uuid;
 BEGIN
   SELECT i.* INTO v_i FROM private.invitations_equipe_mission i WHERE i.id = p_invitation;
   IF NOT FOUND THEN
     RETURN pg_catalog.jsonb_build_object('accordee', false, 'raison', 'introuvable');
+  END IF;
+  -- L'auteur de l'accord est encore direction, comme la garde de accorder_mission au moment de l'accord.
+  IF NOT EXISTS (SELECT 1 FROM public.profiles d
+                  WHERE d.id = v_i.decide_par AND d.deleted_at IS NULL AND d.role = 'admin'::public.app_role
+                    AND d.account_status IN ('active'::public.account_status,
+                                             'provisional_active'::public.account_status)
+                    AND (d.access_until IS NULL OR d.access_until > v_debut)
+                    AND NOT EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = d.id)) THEN
+    RETURN pg_catalog.jsonb_build_object('accordee', false, 'raison', 'invitant_indisponible');
   END IF;
   IF NOT EXISTS (SELECT 1 FROM private.missions m WHERE m.id = v_i.mission_id AND m.archivee_le IS NULL) THEN
     RETURN pg_catalog.jsonb_build_object('accordee', false, 'raison', 'mission_indisponible');
@@ -458,9 +513,27 @@ BEGIN
   EXCEPTION WHEN invalid_parameter_value THEN
     RETURN pg_catalog.jsonb_build_object('accordee', false, 'raison', 'parametre_invalide');
   END;
+  -- Deja porteuse de cette mission : une attribution active seulement (une attribution echue ne compte pas).
   IF EXISTS (SELECT 1 FROM private.mission_attributions a
-              WHERE a.mission_id = v_i.mission_id AND a.profile_id = p_profil AND a.retiree_le IS NULL) THEN
+              WHERE a.mission_id = v_i.mission_id AND a.profile_id = p_profil AND a.retiree_le IS NULL
+                AND (a.fin IS NULL OR a.fin > v_debut)) THEN
     RETURN pg_catalog.jsonb_build_object('accordee', false, 'raison', 'deja_accordee');
+  END IF;
+  -- Une attribution echue mais jamais retiree occupe encore la place (index d'unicite) : elle est retiree ici, au nom
+  -- de la direction qui accorde la nouvelle, comme retirer_mission.
+  UPDATE private.mission_attributions
+     SET retiree_le = v_debut, retiree_par = v_i.decide_par, motif_retrait = v_motif_echue, cle_retrait = v_i.id
+   WHERE mission_id = v_i.mission_id AND profile_id = p_profil AND retiree_le IS NULL
+     AND fin IS NOT NULL AND fin <= v_debut
+  RETURNING * INTO v_echue;
+  IF FOUND THEN
+    INSERT INTO private.mission_journal (mission_id, attribution_id, evenement, acteur_id, payload)
+    VALUES (v_echue.mission_id, v_echue.id, 'retrait', v_i.decide_par,
+            pg_catalog.jsonb_build_object('profil', p_profil, 'motif', v_motif_echue, 'echue', true,
+                                          'fin', v_echue.fin, 'invitation', v_i.id));
+    PERFORM public.log_sensitive_access('mission_retiree', 'private.mission_attributions', v_echue.id::text,
+      pg_catalog.jsonb_build_object('profil', p_profil, 'motif', v_motif_echue, 'echue', true,
+                                    'invitation', v_i.id));
   END IF;
   INSERT INTO private.mission_attributions (mission_id, profile_id, accorde_par, debut, fin, perimetre, cle_accord)
   VALUES (v_i.mission_id, p_profil, v_i.decide_par, v_debut, NULL, v_perimetre, v_i.id)
@@ -478,7 +551,9 @@ END;
 $function$;
 
 -- Resout la mission rattachee a une invitation (p_compte : capacites d'un compte existant ; p_associe : par adresse) :
--- acceptee (et accordee) ou refusee. Rend NULL s'il n'y a pas de mission rattachee en attente.
+-- refusee avec l'invitation ; a l'acceptation, "acceptee" seulement si la mission est accordee (ou deja portee), sinon
+-- "non_accordee" avec sa raison, sans attribution (relecture du 30/11, R4). Rend NULL s'il n'y a pas de mission
+-- rattachee en attente.
 CREATE FUNCTION private.ge_equipe_mission_resoudre(p_compte uuid, p_associe uuid, p_accepter boolean, p_par uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -489,6 +564,7 @@ AS $function$
 DECLARE
   v_i private.invitations_equipe_mission;
   v_r jsonb;
+  v_ok boolean := false;
 BEGIN
   SELECT i.* INTO v_i FROM private.invitations_equipe_mission i
    WHERE ((p_compte IS NOT NULL AND i.invitation_compte = p_compte)
@@ -500,12 +576,15 @@ BEGIN
   END IF;
   IF p_accepter THEN
     v_r := private.ge_equipe_mission_accorder(v_i.id, p_par);
+    v_ok := coalesce((v_r ->> 'accordee')::boolean, false) OR coalesce(v_r ->> 'raison' = 'deja_accordee', false);
   END IF;
   UPDATE private.invitations_equipe_mission
-     SET etat = CASE WHEN p_accepter THEN 'acceptee' ELSE 'refusee' END,
+     SET etat = CASE WHEN NOT p_accepter THEN 'refusee' WHEN v_ok THEN 'acceptee' ELSE 'non_accordee' END,
+         raison = CASE WHEN p_accepter AND NOT v_ok THEN coalesce(v_r ->> 'raison', 'etat_incompatible') END,
          resolue_le = pg_catalog.clock_timestamp(), resolue_par = p_par
    WHERE id = v_i.id;
-  RETURN pg_catalog.jsonb_build_object('invitation', v_i.id, 'mission', v_i.mission_id)
+  RETURN pg_catalog.jsonb_build_object('invitation', v_i.id, 'mission', v_i.mission_id,
+                                       'nom', (SELECT m.nom FROM private.missions m WHERE m.id = v_i.mission_id))
          || coalesce(v_r, pg_catalog.jsonb_build_object('accordee', false));
 END;
 $function$;
@@ -553,11 +632,13 @@ BEGIN
   END IF;
   IF p_accepter THEN
     v_r := private.ge_equipe_mission_accorder(v_i.id, p_moi);
-    -- Rien n'a pu etre accorde (mission archivee entre-temps, compte pas actif...) : l'invitation reste en attente, la
-    -- personne peut refuser, la direction peut revoquer. Deja porteuse de cette mission : l'acceptation vaut.
+    -- Rien n'a pu etre accorde (invitant qui n'est plus direction, mission archivee entre-temps, compte pas encore
+    -- ouvert...) : l'invitation reste en attente, la personne peut refuser, la direction peut revoquer ; la reponse dit
+    -- pourquoi, d'un seul code (relecture du 30/11, R4 et R7). Deja porteuse de cette mission : l'acceptation vaut.
     IF NOT coalesce((v_r ->> 'accordee')::boolean, false) AND v_r ->> 'raison' IS DISTINCT FROM 'deja_accordee' THEN
-      RETURN private.ge_refuser(p_geste, p_o, coalesce(v_r ->> 'raison', 'etat_incompatible'), '{}'::pg_catalog.jsonb,
-                                'collaborateur', p_moi);
+      RETURN private.ge_refuser(p_geste, p_o, 'mission_non_donnee',
+        pg_catalog.jsonb_build_object('raison', coalesce(v_r ->> 'raison', 'etat_incompatible')),
+        'collaborateur', p_moi);
     END IF;
   END IF;
   UPDATE private.invitations_equipe_mission
@@ -1002,13 +1083,14 @@ BEGIN
     1, 'mes_capacites.reponse');
   PERFORM pg_temp.appliquer(v_f, v_def);
 
-  -- 4.2 lister_collaborateurs : les porteurs de mission entrent dans LA liste, avec le nom de leurs missions ; la
-  -- mission prevue d'une invitation par adresse.
+  -- 4.2 lister_collaborateurs : les porteurs de mission entrent dans LA liste, avec le nom de leurs missions et la
+  -- mission proposee non accordee a l'acceptation (R4) ; la mission prevue d'une invitation par adresse.
   v_f := 'public.lister_collaborateurs()'::regprocedure;
   v_def := pg_catalog.pg_get_functiondef(v_f);
   v_def := pg_temp.remplacer(v_def,
     '           ''depuisLe'', p.created_at)',
     '           ''missionsNoms'', private.ge_equipe_missions_noms(p.id),
+           ''missionNonDonnee'', private.ge_equipe_mission_non_donnee(p.id),
            ''depuisLe'', p.created_at)',
     1, 'lister_collaborateurs.noms');
   v_def := pg_temp.remplacer(v_def,
@@ -1166,6 +1248,7 @@ DECLARE
 BEGIN
   FOREACH v_sig IN ARRAY ARRAY[
     'private.ge_equipe_porte_mission(uuid)', 'private.ge_equipe_membre(uuid)', 'private.ge_equipe_missions_noms(uuid)',
+    'private.ge_equipe_mission_non_donnee(uuid)',
     'private.ge_equipe_mission_json(uuid)', 'private.ge_equipe_mission_prevue(uuid,uuid)',
     'private.ge_equipe_invitation_en_attente(uuid)', 'private.ge_equipe_ma_mission_seule(uuid)',
     'private.ge_equipe_missions_seules_listees()', 'private.ge_equipe_mission_preparer(jsonb)',
@@ -1212,7 +1295,7 @@ BEGIN
   FOR v_ligne IN
     SELECT * FROM (VALUES
       ('public.mes_capacites()', '1208d9c965bd113bb5d6053bb7834451', 'missionCandidatures'),
-      ('public.lister_collaborateurs()', '741d5d1938e4e8218d68cfac5006db36', 'ge_equipe_porte_mission'),
+      ('public.lister_collaborateurs()', '741d5d1938e4e8218d68cfac5006db36', 'ge_equipe_mission_non_donnee'),
       ('public.chercher_invitables_equipe(text)', '590df86d1524ac0b715660e8b32ec2a5', 'deja_equipe'),
       ('public.lister_invitations_comptes_existants()', '630ac5c6048639d5331046e7286fd30c', 'ge_equipe_missions_seules_listees'),
       ('public.revoquer_invitation_equipe_compte(uuid,text,uuid)', '32d90da216d6cd08ddb5c858425c54ce', 'ge_equipe_mission_clore'),
@@ -1237,7 +1320,7 @@ BEGIN
     SELECT p.oid::pg_catalog.regprocedure FROM pg_catalog.pg_proc p
       JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
      WHERE (n.nspname = 'private' AND p.proname IN ('ge_equipe_porte_mission', 'ge_equipe_membre',
-              'ge_equipe_missions_noms', 'ge_equipe_mission_json', 'ge_equipe_mission_prevue',
+              'ge_equipe_missions_noms', 'ge_equipe_mission_non_donnee', 'ge_equipe_mission_json', 'ge_equipe_mission_prevue',
               'ge_equipe_invitation_en_attente', 'ge_equipe_ma_mission_seule', 'ge_equipe_missions_seules_listees',
               'ge_equipe_mission_preparer', 'ge_equipe_refus_invitable', 'ge_equipe_mission_accorder',
               'ge_equipe_mission_resoudre', 'ge_equipe_mission_clore', 'ge_equipe_repondre_mission_seule',
@@ -1280,6 +1363,11 @@ BEGIN
      OR pg_catalog.has_table_privilege('anon', 'private.invitations_equipe_mission', 'SELECT')
      OR pg_catalog.has_table_privilege('agent_ro', 'private.invitations_equipe_mission', 'SELECT') THEN
     RAISE EXCEPTION 'EQUIPE-UNE-ENTREE : table ouverte ou sans RLS';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint c
+                  WHERE c.conrelid = 'private.invitations_equipe_mission'::pg_catalog.regclass
+                    AND c.conname = 'invitations_equipe_mission_raison') THEN
+    RAISE EXCEPTION 'EQUIPE-UNE-ENTREE : la raison d''une mission non accordee n''est pas gardee';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
                   WHERE t.tgname = 'ge_equipe_invitation_mission'

@@ -23,6 +23,7 @@ import '../../core/gestion_eleves/capacites_direction.dart'
     show capacitesDirectionProvider;
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
+import '../../core/gestion_eleves/reponse_geste.dart' show ReponseGeste;
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -63,6 +64,10 @@ class _EtatBandeauInvitationEquipe
   /// reste.
   String? _retour;
 
+  /// Vrai si le retour dit un geste incomplet (la mission n'a pas ete donnee) :
+  /// le bandeau prend le ton « a surveiller », jamais celui d'un succes.
+  bool _retourIncomplet = false;
+
   /// Le refus ou l'echec du dernier essai.
   Object? _refus;
 
@@ -82,16 +87,38 @@ class _EtatBandeauInvitationEquipe
     });
     try {
       final String cle = _cle ??= nouvelleCleEquipe();
-      await port.repondreInvitation(i.id, accepter: accepter, cle: cle);
+      final ReponseGeste reponse = await port.repondreInvitation(
+        i.id,
+        accepter: accepter,
+        cle: cle,
+      );
       if (!mounted) return;
       ref
         ..invalidate(monInvitationEquipeProvider)
         ..invalidate(capacitesDirectionProvider);
+      // Relecture du 30/11 (R4) : les droits sont poses, la mission ne l'est
+      // pas ; la phrase nomme la mission et dit pourquoi.
+      final Object? mission = reponse.donnees['mission'];
+      final bool missionNonDonnee =
+          accepter &&
+          i.mission != null &&
+          mission is Map &&
+          mission['accordee'] == false &&
+          mission['raison'] != 'deja_accordee';
       setState(() {
         _enCours = false;
         _cle = null;
+        _retourIncomplet = missionNonDonnee;
         _retour = !accepter
             ? t.ge.equipe.monInvitation.refuse
+            : missionNonDonnee
+            ? t.ge.equipe.uneEntree.nonDonnee.accepte(
+                nom: i.mission!.nom,
+                raison: raisonMissionNonDonnee(
+                  mission['raison'] as String?,
+                  pourLaPersonne: true,
+                ),
+              )
             : i.mission != null
             ? t.ge.equipe.uneEntree.monInvitation.accepteMission
             : t.ge.equipe.monInvitation.accepte;
@@ -129,7 +156,7 @@ class _EtatBandeauInvitationEquipe
           key: BandeauInvitationEquipe.cleRetour,
           titre: retour,
           message: '',
-          ton: TonEtat.succes,
+          ton: _retourIncomplet ? TonEtat.avertissement : TonEtat.succes,
         ),
       );
     }
