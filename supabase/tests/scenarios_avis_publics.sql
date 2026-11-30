@@ -209,7 +209,9 @@ SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_pays => 'F
 SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_pays => 'F1'), '22023', 'pays', 'pays : chiffre');
 SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_pays => NULL), '22023', 'pays', 'pays : NULL');
 SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_depuis => DATE '2014-12-31'), '22023', 'depuis', 'depuis : avant 2015');
-SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_depuis => (date_trunc('month', now()) + interval '1 month')::date),
+-- FAC-C-DATE : le mois « prochain » est celui de la fonction (Europe/Paris), pas celui du fuseau de la session (UTC) :
+-- la derniere heure de chaque mois en UTC, le mois suivant UTC est deja le mois courant a Paris.
+SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_depuis => (date_trunc('month', now() AT TIME ZONE 'Europe/Paris') + interval '1 month')::date),
   '22023', 'depuis', 'depuis : mois prochain');
 SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_depuis => NULL), '22023', 'depuis', 'depuis : NULL');
 SELECT pg_temp.refuse(pg_temp.depot(current_setting('test.jeton1'), p_note => 0), '22023', 'note', 'note : 0');

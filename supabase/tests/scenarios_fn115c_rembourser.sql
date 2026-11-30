@@ -19,12 +19,23 @@
 BEGIN;
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
-UPDATE public.politiques_commerciales
-   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
- WHERE version = 'v1.0.0';
-UPDATE public.politiques_commerciales
-   SET date_effet = date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date
- WHERE version = 'v2.0.0';
+-- DATES-DES-VERSIONS (FAC-C-DATE, 30/11/2026) : v1.0.0 au mois precedent, v2.0.0 au 1er du mois, les versions
+-- suivantes (v2.1.0 de REMB-14 datee du jour de construction de la base, v2.2.0 du 1er decembre 2026, toute autre
+-- a venir) gardent leur date mais jamais avant le 2 du mois. `date_effet` est unique et verifiee ligne par ligne :
+-- v1.0.0 -> mois precedent heurtait v2.0.0 en decembre ; v2.0.0 -> 1er du mois heurtait v2.1.0 quand la base est
+-- construite un 1er, ou v2.2.0 en decembre. On sort donc toutes les dates du siecle, puis on place les finales.
+-- Ici v2.0.0 ne passe pas apres le jour UTC de la session (current_date) : la politique d'un remboursement est celle
+-- de la DATE DU PAIEMENT, lue en UTC par le serveur ; la derniere heure UTC d'un mois (deja le mois suivant a Paris),
+-- v2.0.0 datee du 1er de Paris (demain, en UTC) laissait v1.0.0 regir le paiement, au prix de 385 au lieu de 423.
+UPDATE public.politiques_commerciales SET date_effet = date_effet - 36500;
+UPDATE public.politiques_commerciales p
+   SET date_effet = CASE p.version
+         WHEN 'v1.0.0' THEN (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '1 month')::date
+         WHEN 'v2.0.0' THEN least(date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date, current_date)
+         ELSE greatest(p.date_effet + 36500,
+                       date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date)::date + 1
+                       + (SELECT count(*)::int FROM public.politiques_commerciales q
+                           WHERE q.version NOT IN ('v1.0.0', 'v2.0.0') AND q.date_effet < p.date_effet)) END;
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 
 CREATE FUNCTION pg_temp.qui(p_id uuid, p_role text, p_foyer uuid DEFAULT NULL)
@@ -333,9 +344,11 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.remboursement_eleves_rembou
 SELECT pg_temp.refus(format($$SELECT public.remboursement_confirmer(%L, 'fc000000-0000-4000-8000-0000000000e1', 1, gen_random_uuid())$$,
   current_setting('test.c1')), '5 : rien a rembourser : refuse');
 RESET ROLE;
--- Une formule payee d'avance (trois mois), commencee ce mois-ci.
+-- Une formule payee d'avance (trois mois), commencee ce mois-ci. FAC-C-DATE (30/11/2026) : « ce mois-ci » est celui de
+-- now() au fuseau de la session (UTC), que le serveur compte (fn115c_montant_propose), et non celui de Paris : la derniere
+-- heure UTC d'un mois, le mois de Paris est deja le suivant et la formule n'avait encore commence aucun mois.
 INSERT INTO public.engagements_prepaiement(profile_id, formule, mois_debut, nb_mois, total_mineur, devise, commande_id)
-VALUES (pg_temp.id('e1'), 'trimestriel', pg_temp.mois(), 3, current_setting('test.paye1')::bigint, 'USD',
+VALUES (pg_temp.id('e1'), 'trimestriel', date_trunc('month', now())::date, 3, current_setting('test.paye1')::bigint, 'USD',
         current_setting('test.c1')::uuid);
 SELECT pg_temp.vrai(pg_temp.propose(current_setting('test.c1')::uuid, 'e1') ->> 'regle' = 'prepaiement'
   AND (pg_temp.propose(current_setting('test.c1')::uuid, 'e1') ->> 'mois_commences')::int = 1
