@@ -258,6 +258,8 @@
       "trierParDecroissant": "Trier par {colonne} (actuellement décroissant)",
       "tranche": "{debut}-{fin} sur {total}",
       "trancheLue": "Lignes {debut} à {fin} sur {total}",
+      "trancheOuverte": "{debut}-{fin}",
+      "trancheOuverteLue": "Lignes {debut} à {fin}",
       "precedente": "Page précédente",
       "suivante": "Page suivante",
       "taillePage": "Lignes par page",

@@ -44,6 +44,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/espace_travail_adaptatif.dart';
 import '../../core/widgets/page_conversation_plein_ecran.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pied_de_liste.dart';
 import '../../core/widgets/vue_etat_communication.dart';
 import '../com_vocal/envoi_vocal.dart';
 import '../com_vocal/port_enregistreur_vocal.dart';
@@ -239,6 +240,11 @@ class EspaceMessagesMetier extends ConsumerStatefulWidget {
   final bool pleinEcran;
 
   /// La cle de la phrase « Choisissez une conversation », pour les tests.
+  /// PERF-C : le pied de la liste lue par pages.
+  static const ValueKey<String> clePied = ValueKey<String>(
+    'messages-pied-de-liste',
+  );
+
   static const ValueKey<String> cleChoisir = ValueKey<String>(
     'messages-choisir',
   );
@@ -258,6 +264,15 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
   /// Leur badge est retire tout de suite ; un echec le remet, sans message
   /// (rouvrir le fil relance la lecture).
   final Map<String, ActionAnticipee> _lectures = <String, ActionAnticipee>{};
+
+  /// PERF-C (29/11/2026) : la liste lue par pages de 50 (`PortPagesFils`,
+  /// `com_lister_fils_resume`). Les pages deja lues, le curseur qui suit
+  /// chacune (`null` : derniere page), et la page montree. Un port sans pages
+  /// (demonstration, faux) rend tout en une page : rien ne change.
+  final List<List<ResumeFil>> _pages = <List<ResumeFil>>[];
+  final List<CurseurFils?> _apres = <CurseurFils?>[];
+  int _pageMontree = 0;
+  bool _suiteEnCours = false;
 
   PortMessagesMetier get _port => ref.read(portMessagesMetierProvider);
 
@@ -404,9 +419,18 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     if (!silencieux) {
       setState(() => _liste = const AsyncValue<List<ResumeFil>>.loading());
     }
+    CurseurFils? suivante;
     final AsyncValue<List<ResumeFil>> lue =
         await AsyncValue.guard<List<ResumeFil>>(() async {
-          final List<ResumeFil> fils = await _port.fils();
+          final PortMessagesMetier port = _port;
+          final List<ResumeFil> fils;
+          if (port is PortPagesFils) {
+            final PageFils page = await (port as PortPagesFils).pageFils();
+            fils = page.fils;
+            suivante = page.suivante;
+          } else {
+            fils = await port.fils();
+          }
           // Defense de surface : une annonce, une publication ou un canal
           // n'ont pas leur place dans les Messages metier.
           return <ResumeFil>[
@@ -424,8 +448,103 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       for (final (String id, ActionAnticipee lecture) in confirmees) {
         if (identical(_lectures[id], lecture)) _lectures.remove(id)?.dispose();
       }
+      // PERF-C : la premiere page est relue ; une autre page montree reste a
+      // l'ecran (elle se relit quand on y revient par les fleches).
+      if (_pageMontree > 0 && _pages.isNotEmpty) {
+        setState(() {
+          _pages[0] = fils;
+          _apres[0] = suivante;
+        });
+        return;
+      }
+      _pages
+        ..clear()
+        ..add(fils);
+      _apres
+        ..clear()
+        ..add(suivante);
+      _pageMontree = 0;
     }
     setState(() => _liste = lue);
+  }
+
+  /// PERF-C : montre la page [k] ; la page qui suit la derniere lue est
+  /// demandee au serveur. Une page suivante vide (la liste tenait juste dans
+  /// la precedente) ne s'ouvre pas : la fleche disparait.
+  Future<void> _allerPage(int k) async {
+    if (k < 0 || _suiteEnCours) return;
+    if (k < _pages.length) {
+      setState(() {
+        _pageMontree = k;
+        _liste = AsyncValue<List<ResumeFil>>.data(_pages[k]);
+      });
+      return;
+    }
+    final CurseurFils? curseur = _apres.isEmpty ? null : _apres.last;
+    final PortMessagesMetier port = _port;
+    if (k != _pages.length || curseur == null || port is! PortPagesFils) {
+      return;
+    }
+    setState(() => _suiteEnCours = true);
+    final AsyncValue<PageFils> lue = await AsyncValue.guard<PageFils>(
+      () => (port as PortPagesFils).pageFils(apres: curseur),
+    );
+    if (!mounted) return;
+    final PageFils? page = lue.value;
+    setState(() {
+      _suiteEnCours = false;
+      if (page == null) {
+        _liste = AsyncValue<List<ResumeFil>>.error(
+          lue.error ?? StateError('page'),
+          lue.stackTrace ?? StackTrace.current,
+        );
+        return;
+      }
+      final List<ResumeFil> fils = <ResumeFil>[
+        for (final ResumeFil f in page.fils)
+          if (estFilMetier(f)) f,
+      ];
+      if (fils.isEmpty) {
+        _apres[_apres.length - 1] = null;
+        return;
+      }
+      _pages.add(fils);
+      _apres.add(page.suivante);
+      _pageMontree = k;
+      _liste = AsyncValue<List<ResumeFil>>.data(fils);
+    });
+  }
+
+  /// PERF-C : le pied de la liste quand elle a plus d'une page, sinon rien.
+  /// Le total n'est dit qu'une fois la derniere page atteinte (le serveur ne
+  /// le rend pas).
+  Widget? _piedDeListe() {
+    if (_pages.isEmpty || (_pages.length == 1 && _apres.first == null)) {
+      return null;
+    }
+    int avant = 0;
+    for (int i = 0; i < _pageMontree && i < _pages.length; i++) {
+      avant += _pages[i].length;
+    }
+    final int nombre = _pageMontree < _pages.length
+        ? _pages[_pageMontree].length
+        : 0;
+    final bool suite =
+        _pageMontree < _pages.length - 1 ||
+        (_pageMontree < _apres.length && _apres[_pageMontree] != null);
+    return PiedDeListe(
+      key: EspaceMessagesMetier.clePied,
+      debut: avant + 1,
+      fin: avant + nombre,
+      total: suite ? null : avant + nombre,
+      mention: t.commun.listes.parPage(n: PortPagesFils.taillePage),
+      onPrecedent: _pageMontree > 0 && !_suiteEnCours
+          ? () => unawaited(_allerPage(_pageMontree - 1))
+          : null,
+      onSuivant: suite && !_suiteEnCours
+          ? () => unawaited(_allerPage(_pageMontree + 1))
+          : null,
+    );
   }
 
   Future<void> _chargerFil(String id) async {
@@ -573,6 +692,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
             rechercheEnSurface: colonnes == 1,
             horloge: widget.horloge,
             recherche: recherche,
+            pied: _piedDeListe(),
+            page: _pageMontree,
           )
         : null;
     final Widget etatListe = _etatListe(horsLigne);

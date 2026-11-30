@@ -7654,6 +7654,8 @@
   "commun.listes.toutEffacer": "mission du directeur du 23/10/2026 (refonte UX des listes administratives, regle LISTES-1), lot 1 socle partage : puce de filtre actif : effacer tous les filtres (« Tout effacer »), terme de la mission",
   "commun.listes.tranche": "mission du directeur du 23/10/2026 (refonte UX des listes administratives, regle LISTES-1), lot 1 socle partage : pied de liste (« 1-50 sur 614 »), forme donnee par la mission",
   "commun.listes.trancheLue": "mission du directeur du 23/10/2026 (refonte UX des listes administratives, regle LISTES-1), lot 1 socle partage : voix du lecteur d'ecran pour le pied de liste",
+  "commun.listes.trancheOuverte": "directeur, 29/11/2026, 22 h 50 (performance : « il faut penser au jour ou on va ouvrir »), lot PERF-C : pied de la liste des conversations lue par pages quand le serveur ne rend pas le total (« 1-50 »), forme de commun.listes.tranche sans le total",
+  "commun.listes.trancheOuverteLue": "directeur, 29/11/2026, 22 h 50, lot PERF-C : voix du lecteur d'ecran pour le pied de liste sans total, forme de commun.listes.trancheLue",
   "commun.listes.trierPar": "mission du directeur du 23/10/2026 (refonte UX des listes administratives, regle LISTES-1), lot 1 socle partage : nom accessible d'un en-tete de colonne triable",
   "commun.listes.trierParCroissant": "mission du directeur du 23/10/2026 (refonte UX des listes administratives, regle LISTES-1), lot 1 socle partage : nom accessible d'un en-tete de colonne triable, tri croissant en cours",
   "commun.listes.trierParDecroissant": "mission du directeur du 23/10/2026 (refonte UX des listes administratives, regle LISTES-1), lot 1 socle partage : nom accessible d'un en-tete de colonne triable, tri decroissant en cours",

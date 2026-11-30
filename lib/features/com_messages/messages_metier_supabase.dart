@@ -42,9 +42,21 @@ const Set<TypeObjetLie> _typesServeur = <TypeObjetLie>{
   TypeObjetLie.candidature,
 };
 
+/// PERF-C : la reponse brute d'une lecture de la liste des fils, et la
+/// fonction qui l'a rendue (le resume par pages, ou l'ancienne liste entiere).
+class _ListeBrute {
+  const _ListeBrute(this.brut, {required this.resume});
+
+  final Object? brut;
+
+  /// Vrai : rendue par `com_lister_fils_resume` (une page de
+  /// [PortPagesFils.taillePage] au plus).
+  final bool resume;
+}
+
 /// Les Messages metier servis par Supabase.
 class MessagesMetierSupabase
-    implements PortMessagesMetier, PortPagesFil, LectureNonLus {
+    implements PortMessagesMetier, PortPagesFil, PortPagesFils, LectureNonLus {
   /// Cree l'adaptateur sur un appel RPC (le client de l'application, par
   /// [appelRpcSupabase], ou un faux dans les tests).
   MessagesMetierSupabase(
@@ -129,12 +141,47 @@ class MessagesMetierSupabase
         });
   }
 
+  /// PERF-C (29/11/2026) : vrai quand le serveur ne connait pas
+  /// `com_lister_fils_resume` (migration 20261210199500 pas installee, base
+  /// de test plus ancienne) : la liste se lit d'un bloc par `com_lister_fils`,
+  /// comme avant. Pas garde toute la session : retente apres
+  /// [AppDelais.reessaiNonLus], comme les non-lus.
+  bool _sansResume = false;
+  DateTime _sansResumeDepuis = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// La premiere page de la liste : `com_lister_fils_resume` (50 fils, chacun
+  /// avec son seul dernier message, le seul que lit [resumeFilJson]), sinon
+  /// l'ancienne liste entiere.
+  Future<_ListeBrute> _lireListeBrute() async {
+    if (_sansResume &&
+        _horloge().difference(_sansResumeDepuis) >= AppDelais.reessaiNonLus) {
+      _sansResume = false;
+    }
+    if (!_sansResume) {
+      try {
+        return _ListeBrute(
+          await _appel('com_lister_fils_resume', <String, dynamic>{
+            'p_limite': PortPagesFils.taillePage,
+          }),
+          resume: true,
+        );
+      } on PostgrestException catch (e) {
+        if (e.code != 'PGRST202' && e.code != '42883') rethrow;
+        _sansResume = true;
+        _sansResumeDepuis = _horloge();
+      }
+    }
+    return _ListeBrute(
+      await _appel('com_lister_fils', const <String, dynamic>{}),
+      resume: false,
+    );
+  }
+
   Future<Object?> _lancerListe() {
     final int generation = _generation;
-    final Future<Object?> lecture = _appel(
-      'com_lister_fils',
-      const <String, dynamic>{},
-    ).timeout(AppDelais.lectureMessagesMax);
+    final Future<Object?> lecture = _lireListeBrute().timeout(
+      AppDelais.lectureMessagesMax,
+    );
     _listeEnCours = lecture;
     _listeGeneration = generation;
     _listeDepart = _horloge();
@@ -256,15 +303,59 @@ class MessagesMetierSupabase
     }
   }
 
+  /// PERF-C : la premiere page de la liste (les 50 fils a l'activite la plus
+  /// recente ; toute la liste avec un serveur d'avant).
   @override
-  Future<List<ResumeFil>> fils() async {
-    final List<Map<String, dynamic>> lignes = listeJson(
-      await _lire('com_lister_fils', const <String, dynamic>{}),
+  Future<List<ResumeFil>> fils() async => (await pageFils()).fils;
+
+  @override
+  Future<PageFils> pageFils({CurseurFils? apres}) async {
+    if (apres == null) {
+      final Object? v = await _lire(
+        'com_lister_fils',
+        const <String, dynamic>{},
+      );
+      return _page(v is _ListeBrute ? v : _ListeBrute(v, resume: false));
+    }
+    if (_sansResume || !estUuid(apres.id)) {
+      return PageFils(fils: const <ResumeFil>[]);
+    }
+    final Object? brut;
+    try {
+      brut = await _appel('com_lister_fils_resume', <String, dynamic>{
+        'p_limite': PortPagesFils.taillePage,
+        'p_avant_activite': apres.activite,
+        'p_avant_id': apres.id,
+      }).timeout(AppDelais.lectureMessagesMax);
+    } on Object catch (e) {
+      if (estRefusOuAbsence(e)) throw _lecture;
+      rethrow;
+    }
+    return _page(_ListeBrute(brut, resume: true));
+  }
+
+  /// Les fils metier d'une reponse, et le curseur de la page suivante quand
+  /// la page est pleine (le serveur ne s'arrete qu'a la limite ou au bout).
+  PageFils _page(_ListeBrute b) {
+    final List<Map<String, dynamic>> lignes = listeJson(b.brut);
+    CurseurFils? suivante;
+    if (b.resume && lignes.length >= PortPagesFils.taillePage) {
+      final Map<String, dynamic> dernier = lignes.last;
+      final String? activite =
+          texteOptionnel(dernier, 'dernier_message_le') ??
+          texteOptionnel(dernier, 'cree_le');
+      final String? id = texteOptionnel(dernier, 'id');
+      if (activite != null && id != null) {
+        suivante = CurseurFils(activite: activite, id: id);
+      }
+    }
+    return PageFils(
+      fils: <ResumeFil>[
+        for (final Map<String, dynamic> l in lignes)
+          if (_resume(l) case final ResumeFil r when estFilMetier(r)) r,
+      ],
+      suivante: suivante,
     );
-    return List<ResumeFil>.unmodifiable(<ResumeFil>[
-      for (final Map<String, dynamic> l in lignes)
-        if (_resume(l) case final ResumeFil r when estFilMetier(r)) r,
-    ]);
   }
 
   ResumeFil? _resume(Map<String, dynamic> l) {

@@ -150,4 +150,12 @@ abstract final class AppDelais {
   /// quelle a une nouvelle page des Messages (ouvrir un fil) tant qu'aucun
   /// signal des messages n'est arrive depuis sa lecture, et au plus ce temps.
   static const Duration memoireListeMessages = Duration(seconds: 60);
+
+  /// PERF-C (29/11/2026) : les demandes de photos (sources et URL signees)
+  /// faites pendant ce temps, une image ou deux, partent ensemble. (Duree
+  /// metier, pas une animation : ecrite en microsecondes, la garde des jetons
+  /// reserve `milliseconds` au mouvement.)
+  static const Duration regroupementPhotos = Duration(
+    microseconds: 32 * Duration.microsecondsPerMillisecond,
+  );
 }

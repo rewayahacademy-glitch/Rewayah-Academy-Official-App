@@ -372,6 +372,59 @@ abstract interface class PortPagesFil {
   });
 }
 
+/// PERF-C (29/11/2026) : ou reprendre la liste des fils, tel que le serveur le
+/// lit (`com_lister_fils_resume`, `p_avant_activite` et `p_avant_id`) :
+/// l'activite (dernier message, sinon creation) et l'identifiant du dernier
+/// fil recu. L'activite est gardee telle que le serveur l'a ecrite, a la
+/// microseconde : jamais reconstruite par l'appareil.
+@immutable
+class CurseurFils {
+  /// Cree le curseur.
+  const CurseurFils({required this.activite, required this.id});
+
+  /// L'activite du dernier fil recu, texte du serveur.
+  final String activite;
+
+  /// L'identifiant du dernier fil recu.
+  final String id;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CurseurFils && other.activite == activite && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(activite, id);
+}
+
+/// Une page de la liste des fils.
+class PageFils {
+  /// Cree la page.
+  PageFils({required List<ResumeFil> fils, this.suivante})
+    : fils = List<ResumeFil>.unmodifiable(fils);
+
+  /// Les fils metier de la page, de l'activite la plus recente a la plus
+  /// ancienne.
+  final List<ResumeFil> fils;
+
+  /// Ou lire la page suivante, ou `null` : c'est la derniere.
+  final CurseurFils? suivante;
+}
+
+/// PERF-C (29/11/2026) : la liste des fils par pages de [taillePage], chaque
+/// fil avec son seul dernier message (`com_lister_fils_resume`, PERF-S #767).
+/// Avant, la liste lisait tous les messages de tous les fils (`com_lister_fils`,
+/// 8,8 s et 18 Mo pour la direction au volume d'ouverture). Un port qui ne la
+/// porte pas (demonstration, faux) rend toute la liste par
+/// [PortMessagesMetier.fils] ; l'ecran ne demande alors rien de plus.
+abstract interface class PortPagesFils {
+  /// Le nombre de fils d'une page.
+  static const int taillePage = 50;
+
+  /// Une page de la liste : la premiere sans [apres] (la meme lecture que
+  /// [PortMessagesMetier.fils]), sinon celle qui suit le curseur.
+  Future<PageFils> pageFils({CurseurFils? apres});
+}
+
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les
 /// ports qui ne portent pas encore le lot.
 mixin SansImagesMessages {

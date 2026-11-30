@@ -58,6 +58,8 @@ class ListeFils extends StatefulWidget {
     this.rechercheEnSurface = false,
     this.horloge = DateTime.now,
     this.recherche,
+    this.pied,
+    this.page = 0,
   });
 
   /// Les fils autorises, le plus recent d'abord.
@@ -79,6 +81,14 @@ class ListeFils extends StatefulWidget {
   /// L'etat de la recherche, tenu par l'appelant pour qu'il survive a un
   /// changement d'adresse ; `null` : la liste tient le sien.
   final RechercheFilsControleur? recherche;
+
+  /// PERF-C (29/11/2026) : le pied de la liste lue par pages (`PiedDeListe`),
+  /// pose apres la derniere ligne ; `null` : une seule page, pas de pied.
+  final Widget? pied;
+
+  /// PERF-C : la page montree ; chaque page garde sa propre position de
+  /// lecture (une nouvelle page s'ouvre en haut).
+  final int page;
 
   /// La cle du lien qui ouvre la recherche sur telephone, pour les tests.
   static const ValueKey<String> cleOuvrirRecherche = ValueKey<String>(
@@ -262,6 +272,10 @@ class _ListeFilsState extends State<ListeFils> {
                         : t.com.messages.filtres.aucunNonLu)
                   : r.aucun(texte: texte),
             ),
+            if (widget.pied case final Widget pied) ...<Widget>[
+              Ecart.vLg,
+              pied,
+            ],
           ],
         ),
       );
@@ -270,16 +284,25 @@ class _ListeFilsState extends State<ListeFils> {
     final int avant = 1 + (texte.isNotEmpty ? 1 : 0);
     // Construite A LA DEMANDE (le directeur a des centaines de conversations) :
     // chaque ligne peint son morceau de la carte blanche (`LigneDeCarte`).
+    final Widget? pied = widget.pied;
     return ListView.builder(
       // La position de lecture survit a l'aller-retour de la recherche.
-      key: const PageStorageKey<String>('liste-fils'),
+      key: PageStorageKey<String>(
+        widget.page == 0 ? 'liste-fils' : 'liste-fils-${widget.page}',
+      ),
       // BANDE-SUITE : la fin s'arrete au-dessus de la barre flottante.
       padding: EdgeInsets.only(
         bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
       ),
-      itemCount: avant + vus.length,
+      itemCount: avant + vus.length + (pied == null ? 0 : 1),
       itemBuilder: (BuildContext context, int i) {
         if (i == 0) return filtres;
+        if (pied != null && i == avant + vus.length) {
+          return Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            child: pied,
+          );
+        }
         if (texte.isNotEmpty && i == 1) {
           return Semantics(
             liveRegion: true,
