@@ -110,13 +110,6 @@ abstract final class AppDelais {
   /// jamais un appel par seconde sans fin).
   static const Duration essaiSeulAttente = Duration(seconds: 2);
 
-  /// PERSONNES-PERF (20/11/2026) : en production, un onglet du bureau laisse
-  /// ouvert la nuit relisait toute la messagerie 90 fois par heure (canal
-  /// temps reel tombe, repli de 30 s). Onglet cache, le repli s'espace a ce
-  /// rythme ; au retour de l'onglet, une relecture immediate, puis le rythme
-  /// de [repliMessages].
-  static const Duration repliMessagesCache = Duration(minutes: 5);
-
   /// Le canal des messages qui se rejoint en boucle ne fait relire qu'une fois
   /// par cette fenetre : les retours suivants, dans la fenetre, sont reunis en
   /// une seule relecture a sa fin (rien n'est perdu, tout est relu une fois).
@@ -143,4 +136,32 @@ abstract final class AppDelais {
   /// lecture legere des non-lus meme s'il etait retombe sur la liste complete
   /// (la fonction a pu etre installee entre-temps).
   static const Duration reessaiNonLus = Duration(minutes: 10);
+
+  /// PERF-C (29/11/2026) : le signal des entretiens est diffuse a TOUS les
+  /// appareils ouverts sur un entretien ou des creneaux (canal public
+  /// `entretiens`), et un geste de la direction (ouvrir vingt creneaux) en
+  /// envoie un par instruction. Chaque appareil attend un instant tire au
+  /// hasard sous ce delai, puis relit une seule fois pour tous les signaux
+  /// recus entre-temps : les relectures se repartissent au lieu de tomber
+  /// ensemble sur la base, et une rafale coute une relecture, pas vingt.
+  static const Duration regroupementEntretiens = Duration(seconds: 2);
+
+  /// PERF-C (29/11/2026) : la liste des fils gardee en memoire sert telle
+  /// quelle a une nouvelle page des Messages (ouvrir un fil) tant qu'aucun
+  /// signal des messages n'est arrive depuis sa lecture, et au plus ce temps.
+  static const Duration memoireListeMessages = Duration(seconds: 60);
+
+  /// PERF-C (29/11/2026) : les demandes de photos (sources et URL signees)
+  /// faites pendant ce temps, une image ou deux, partent ensemble. (Duree
+  /// metier, pas une animation : ecrite en microsecondes, la garde des jetons
+  /// reserve `milliseconds` au mouvement.)
+  static const Duration regroupementPhotos = Duration(
+    microseconds: 32 * Duration.microsecondsPerMillisecond,
+  );
+
+  /// NOUVEAU-FILS (regle du serveur, `com_fil_json`) : un fil n'est
+  /// « nouveau » que cree il y a moins de ce temps. PERF-C : la liste lue par
+  /// pages s'arrete de lire pour le filtre « Nouveaux » quand l'activite
+  /// atteinte est plus ancienne.
+  static const Duration ageFilNouveau = Duration(days: 7);
 }

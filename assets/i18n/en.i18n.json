@@ -258,6 +258,8 @@
       "trierParDecroissant": "Sort by {colonne} (currently descending)",
       "tranche": "{debut}-{fin} of {total}",
       "trancheLue": "Rows {debut} to {fin} of {total}",
+      "trancheOuverte": "{debut}-{fin}",
+      "trancheOuverteLue": "Rows {debut} to {fin}",
       "precedente": "Previous page",
       "suivante": "Next page",
       "taillePage": "Rows per page",

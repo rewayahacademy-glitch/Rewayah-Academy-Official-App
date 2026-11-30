@@ -6,13 +6,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/communications/veille_messages.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';
 import 'package:rewayah_academy/core/widgets/espace_travail_adaptatif.dart';
 import 'package:rewayah_academy/core/widgets/ligne_conversation.dart';
 import 'package:rewayah_academy/features/com_messages/liste_fils.dart';
+import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
@@ -32,6 +35,15 @@ class _LectureTenue extends MessagesMetierDemo {
   bool echec = false;
 
   final List<String> lectures = <String>[];
+
+  /// PERF-C : les lectures de toute la liste (`com_lister_fils`).
+  int listes = 0;
+
+  @override
+  Future<List<ResumeFil>> fils() {
+    listes += 1;
+    return super.fils();
+  }
 
   @override
   Future<void> marquerLu(String filId) async {
@@ -110,6 +122,37 @@ void main() {
       expect(port.lectures, <String>['fil-adam', 'fil-adam']);
       expect(_badgeDe('fil-adam'), findsNothing);
       expect(_badgesListe(), findsOneWidget);
+    });
+
+    testWidgets('PERF-C : la lecture confirmee ne relit pas toute la liste ; '
+        'le badge reste tombe jusqu a la relecture suivante', (
+      WidgetTester tester,
+    ) async {
+      final _LectureTenue port = _LectureTenue();
+      final GoRouter routeur = await monterMessages(tester, port: port);
+      final int avant = port.listes;
+      await tester.tap(find.byKey(ListeFils.cleLigne('fil-adam')));
+      await tester.pumpAndSettle();
+      expect(port.lectures, <String>['fil-adam']);
+      // AVANT : deux lectures completes de plus a chaque fil ouvert (1 s de
+      // base chacune en production) : la page du fil relisait la liste deja
+      // en memoire, puis la relisait encore apres la lecture confirmee, en
+      // plus de la relecture que le signal de lecture du serveur provoque.
+      expect(port.listes, avant);
+      expect(_badgeDe('fil-adam'), findsNothing);
+      expect(_badgesListe(), findsOneWidget);
+      // Un signal des messages fait relire la liste : le serveur porte la
+      // lecture, le badge ne revient pas.
+      ProviderScope.containerOf(
+        tester.element(find.byType(EspaceTravailAdaptatif).first),
+      ).read(etatVeilleMessagesProvider.notifier).relire();
+      await tester.pumpAndSettle();
+      expect(port.listes, greaterThan(avant));
+      expect(_badgeDe('fil-adam'), findsNothing);
+      expect(_badgesListe(), findsOneWidget);
+      routeur.go(cheminListeTest);
+      await tester.pumpAndSettle();
+      expect(_badgeDe('fil-adam'), findsNothing);
     });
   });
 
