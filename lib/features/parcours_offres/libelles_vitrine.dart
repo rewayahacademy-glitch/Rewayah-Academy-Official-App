@@ -1,0 +1,80 @@
+// VT-F : les phrases de l'ecran « Choisir la classe ». Aucune logique de
+// classement ici : l'ordre, les etats et les raisons viennent du serveur.
+
+import '../../core/i18n/strings.g.dart';
+import '../../core/offres/vitrine.dart';
+
+/// L'etat d'une carte, en mots (jamais un nombre).
+String phraseEtat(EtatCarteVitrine etat) => switch (etat) {
+  EtatCarteVitrine.place => t.vitrine.etatPlace,
+  EtatCarteVitrine.ouvreBientot => t.vitrine.etatOuvre,
+  EtatCarteVitrine.enFormation => t.vitrine.etatFormation,
+};
+
+/// Le cote d'une classe ; `null` pour une classe mixte (la carte ne le dit pas).
+String? phraseCote(CoteVitrine? cote) => switch (cote) {
+  CoteVitrine.filles => t.vitrine.coteFilles,
+  CoteVitrine.garcons => t.vitrine.coteGarcons,
+  CoteVitrine.femmes => t.vitrine.coteFemmes,
+  CoteVitrine.hommes => t.vitrine.coteHommes,
+  CoteVitrine.mixte || null => null,
+};
+
+/// Une raison du classement, dite sans chiffre ; `null` pour un code que cette
+/// version ne sait pas dire (la raison n'est alors pas affichee).
+String? phraseRaison(RaisonVitrine raison) => switch (raison.code) {
+  'HORAIRE_IDENTIQUE' => t.vitrine.raisonHoraireIdentique,
+  'HORAIRE_PROCHE' => t.vitrine.raisonHoraireProche,
+  'HORAIRE_PAR_MOMENTS' => t.vitrine.raisonHoraireMoments,
+  'HORAIRE_PAR_DISPONIBILITES' => t.vitrine.raisonHoraireDisponibilites,
+  'NIVEAU_IDENTIQUE' => t.vitrine.raisonNiveau,
+  'ETAPE_IDENTIQUE' => t.vitrine.raisonEtape,
+  _ => null,
+};
+
+/// Une heure, telle qu'elle se lit chez la famille.
+String libelleHeureVitrine(int heure, [int minute = 0]) =>
+    '${heure.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+/// Un jour ISO en toutes lettres (1 pour lundi).
+String libelleJourVitrine(int jour) =>
+    jour >= 1 && jour <= 7 ? t.disponibilites.joursLongs[jour - 1] : '';
+
+/// Les jours d'une carte, en toutes lettres, dans l'ordre du serveur.
+String joursDeCarte(List<CreneauVitrine> creneaux) =>
+    creneaux.map((CreneauVitrine c) => libelleJourVitrine(c.jour)).join(', ');
+
+/// Les heures d'une carte : une seule quand elles coincident, sinon chacune.
+String heuresDeCarte(List<CreneauVitrine> creneaux) {
+  final List<String> heures = <String>[];
+  for (final CreneauVitrine c in creneaux) {
+    final String h = libelleHeureVitrine(c.heure, c.minute);
+    if (!heures.contains(h)) heures.add(h);
+  }
+  return heures.join(' / ');
+}
+
+/// Le titre public de l'enseignant, ecrit avec une majuscule.
+String titrePublicEcrit(String titre) =>
+    titre.isEmpty ? titre : '${titre[0].toUpperCase()}${titre.substring(1)}';
+
+/// La phrase d'un choix refuse : une phrase par code, qui dit quoi faire.
+String phraseRefus(RefusChoixVitrine refus, String prenom) => switch (refus) {
+  RefusChoixVitrine.eleveNonOfficiel => t.vitrine.prerequis.nonAccepte(
+    prenom: prenom,
+  ),
+  RefusChoixVitrine.dejaEnClasse => t.vitrine.prerequis.dejaClasse(
+    prenom: prenom,
+  ),
+  RefusChoixVitrine.compteNonValide => t.vitrine.prerequis.compte,
+  RefusChoixVitrine.familleEnDette => t.vitrine.prerequis.dette,
+  RefusChoixVitrine.photoManquante => t.vitrine.prerequis.photo(prenom: prenom),
+  RefusChoixVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
+  RefusChoixVitrine.langueInconnue => t.vitrine.refus.langueInconnue,
+  RefusChoixVitrine.creneauManquant => t.vitrine.voeuManque,
+  RefusChoixVitrine.cartePerimee => t.vitrine.refus.cartePerimee,
+  RefusChoixVitrine.placePrise => t.vitrine.refus.placePrise,
+  RefusChoixVitrine.demandeEnCours => t.vitrine.refus.demandeEnCours,
+  RefusChoixVitrine.cleDejaUtilisee => t.vitrine.refus.cleDejaUtilisee,
+  RefusChoixVitrine.autre => t.vitrine.refus.autre,
+};

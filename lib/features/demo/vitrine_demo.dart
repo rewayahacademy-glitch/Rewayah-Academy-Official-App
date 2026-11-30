@@ -1,5 +1,5 @@
-import 'port_vitrine.dart';
-import 'vitrine.dart';
+import '../../core/offres/port_vitrine.dart';
+import '../../core/offres/vitrine.dart';
 
 /// La vitrine de demonstration : trois cartes, un choix qui aboutit. Aucune
 /// donnee reelle.

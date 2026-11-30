@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/capacites/classes_foyer_supabase.dart';
 import 'package:rewayah_academy/core/capacites/consentements_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
@@ -52,8 +53,8 @@ import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/bandeau_blocage.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
-import 'package:rewayah_academy/features/accueil_famille/carte_horaire.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_derniere_seance.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
@@ -67,6 +68,7 @@ import '../fixtures/tuteur/faux_seances_famille.dart';
 import '../fixtures/tuteur/foyers.dart';
 import '../parcours/faux_service_offres.dart';
 import '../router/support_routeur.dart';
+import '../support/attente_donnees.dart';
 import '../support/aucun_mot_coupe.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
@@ -1567,9 +1569,10 @@ void main() {
     },
   );
 
-  // ACCUEIL-HORAIRE (constat du directeur du 05/11/2026) : une seule carte pour
-  // l'enfant sans classe dont l'horaire reste a choisir.
-  group('ACCUEIL-HORAIRE : une seule carte « Horaire a choisir »', () {
+  // VT-F (30/11/2026) : la carte « Horaire a choisir » est devenue la carte
+  // statique « Choisir la classe » (`CarteChoisirClasse`), sans lecture reseau ;
+  // une seule carte pour l'enfant sans classe dont l'horaire reste a choisir.
+  group('VT-F : une seule carte « Choisir la classe »', () {
     ParcoursApprenant aChoisir() => ParcoursApprenant(
       eleveId: _a2,
       prenom: 'Élève A2',
@@ -1591,233 +1594,54 @@ void main() {
       );
     }
 
-    test('l etat se decide sans ecran', () {
-      expect(
-        etatCarteHoraire(offres: null, demandeFaite: true),
-        EtatCarteHoraire.aChoisir,
-      );
-      expect(
-        etatCarteHoraire(
-          offres: <OffreHoraire>[offreDeTest()],
-          demandeFaite: true,
-        ),
-        EtatCarteHoraire.aChoisir,
-      );
-      expect(
-        etatCarteHoraire(offres: const <OffreHoraire>[], demandeFaite: false),
-        EtatCarteHoraire.aucunHoraire,
-      );
-      expect(
-        etatCarteHoraire(offres: const <OffreHoraire>[], demandeFaite: true),
-        EtatCarteHoraire.demandeEnregistree,
-      );
-    });
-
     testWidgets(
-      'des horaires ouverts : « Horaire a choisir », une seule carte, '
-      'et « Voir les horaires » ouvre le parcours',
+      'une seule carte, sans seconde carte qui dit la meme chose, et son '
+      'bouton ouvre le parcours',
       (WidgetTester tester) async {
         final FauxServiceOffres offres = FauxServiceOffres(
           parcoursRendu: <ParcoursApprenant>[aChoisir()],
-          offresRendues: <OffreHoraire>[offreDeTest()],
         );
         final GoRouter routeur = await _monter(tester, offres: offres);
         await versA2(tester);
-        expect(
-          find.byKey(const ValueKey<String>('carte-horaire-aChoisir')),
-          findsOneWidget,
-        );
-        expect(find.text(t.parcours.etatHoraireAChoisir), findsOneWidget);
-        // Plus de seconde carte qui dit la meme chose.
+        expect(find.byType(CarteChoisirClasse), findsOneWidget);
         expect(
           find.text(t.tuteur.accueil.sansClasseTitre(prenom: 'Élève A2')),
           findsNothing,
         );
-        expect(find.text(t.parcours.voirHoraires), findsOneWidget);
-        await _toucher(tester, find.text(t.parcours.voirHoraires));
+        await _toucher(
+          tester,
+          find
+              .descendant(
+                of: find.byType(CarteChoisirClasse),
+                matching: find.text(t.vitrine.titre),
+              )
+              .last,
+        );
         expect(_lieu(routeur), Routes.parcoursPour(_a2));
       },
     );
 
-    testWidgets('aucun horaire ouvert : la carte le dit, « Me prevenir » agit '
-        'depuis elle, puis « Demande enregistree » sans bouton', (
-      WidgetTester tester,
-    ) async {
-      final FauxServiceOffres offres = FauxServiceOffres(
-        parcoursRendu: <ParcoursApprenant>[aChoisir()],
-      );
-      await _monter(
-        tester,
-        offres: offres,
-        autres: <Override>[
-          demandesHoraireProvider.overrideWith((Ref _) async => <String>{}),
-        ],
-      );
-      await versA2(tester);
-      expect(find.text(t.parcours.aucuneOffre), findsOneWidget);
-      expect(find.text(t.parcours.voirHoraires), findsNothing);
-      expect(
-        find.text(t.tuteur.accueil.sansClasseTitre(prenom: 'Élève A2')),
-        findsNothing,
-      );
-      await _toucher(tester, find.text(t.parcours.refusPrevenir));
-      expect(offres.signaux.single.membreId, _a2);
-      expect(
-        find.byKey(const ValueKey<String>('carte-horaire-demandeEnregistree')),
-        findsOneWidget,
-      );
-      expect(find.text(t.accueilHoraire.demandeTitre), findsOneWidget);
-      expect(find.text(t.parcours.refusPrevenir), findsNothing);
-      expect(find.byType(ActionPrincipale), findsNothing);
-    });
-
-    testWidgets('la demande deja faite se relit au retour a l Accueil', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('une demande vivante pour l enfant retire la carte : la barre '
+        'de suivi prend le relais', (WidgetTester tester) async {
       await _monter(
         tester,
         offres: FauxServiceOffres(
           parcoursRendu: <ParcoursApprenant>[aChoisir()],
         ),
         autres: <Override>[
-          demandesHoraireProvider.overrideWith((Ref _) async => <String>{_a2}),
+          suivisAttenteProvider.overrideWith(
+            (Ref _) => Stream<List<SuiviAttente>>.value(<SuiviAttente>[
+              suiviDeTest(eleveId: _a2),
+            ]),
+          ),
         ],
       );
       await versA2(tester);
-      expect(find.text(t.accueilHoraire.demandeTitre), findsOneWidget);
-      expect(find.text(t.parcours.refusPrevenir), findsNothing);
-    });
-
-    // DEFAUT DU 11/11/2026 (directeur, production) : en touchant un profil, la
-    // carte montrait « Me prevenir », puis la lecture de la demande deja faite
-    // arrivait et retirait le bouton. Le geste n'est rendu qu'une fois ses
-    // lectures arrivees : a AUCUNE image il n'est la avant d'etre definitif.
-    for (final bool dejaFaite in <bool>[true, false]) {
-      testWidgets('toucher le profil : le geste ne clignote pas, demande '
-          '${dejaFaite ? 'deja faite' : 'absente'}', (
-        WidgetTester tester,
-      ) async {
-        final Completer<Set<String>> lecture = Completer<Set<String>>();
-        await _monter(
-          tester,
-          offres: FauxServiceOffres(
-            parcoursRendu: <ParcoursApprenant>[aChoisir()],
-          ),
-          autres: <Override>[
-            demandesHoraireProvider.overrideWith((Ref _) => lecture.future),
-          ],
-        );
-        await _ouvrirAccueilParLaBarre(tester);
-        await tester.tap(
-          find.descendant(
-            of: find.byType(SelecteurProfils),
-            matching: find.text('Élève A2'),
-          ),
-        );
-        // La lecture de la demande est en retard : image par image, ni le
-        // geste « Me prevenir » ni « Demande enregistree » ne se montrent.
-        for (int i = 0; i < 40; i++) {
-          await tester.pump(const Duration(milliseconds: 16));
-          expect(
-            find.text(t.parcours.refusPrevenir),
-            findsNothing,
-            reason: 'image $i : bouton provisoire',
-          );
-        }
-        expect(find.text(t.accueilHoraire.demandeTitre), findsNothing);
-        lecture.complete(dejaFaite ? <String>{_a2} : <String>{});
-        for (int i = 0; i < 60; i++) {
-          await tester.pump(const Duration(milliseconds: 16));
-          if (dejaFaite) {
-            expect(
-              find.text(t.parcours.refusPrevenir),
-              findsNothing,
-              reason: 'image $i : le bouton revient',
-            );
-          }
-        }
-        expect(
-          find.text(t.parcours.refusPrevenir),
-          dejaFaite ? findsNothing : findsOneWidget,
-        );
-        expect(
-          find.text(t.accueilHoraire.demandeTitre),
-          dejaFaite ? findsOneWidget : findsNothing,
-        );
-      });
-    }
-
-    // Captures R3 image par image du toucher de profil (defaut du 11/11/2026),
-    // demande deja envoyee et sans demande. `CAPTURE_DIR` : avant / apres.
-    group('captures R3 du toucher de profil', skip: sautSansCapture, () {
-      setUpAll(chargerPolicesDuDepot);
-      setUp(masquerRubanDebug);
-      for (final (String taille, Size dim) in <(String, Size)>[
-        ('390', const Size(390, 844)),
-        ('1440', const Size(1440, 900)),
-      ]) {
-        for (final bool dejaFaite in <bool>[true, false]) {
-          final String cas = dejaFaite ? 'demande-envoyee' : 'sans-demande';
-          testWidgets('toucher $cas, $taille', (WidgetTester tester) async {
-            final Completer<Set<String>> lecture = Completer<Set<String>>();
-            await _monter(
-              tester,
-              taille: dim,
-              depart: Routes.tuteurAccueil,
-              offres: FauxServiceOffres(
-                parcoursRendu: <ParcoursApprenant>[aChoisir()],
-              ),
-              autres: <Override>[
-                demandesHoraireProvider.overrideWith((Ref _) => lecture.future),
-              ],
-            );
-            await capturerVue(tester, 'toucher-$cas-$taille-0-avant');
-            await tester.tap(
-              find.descendant(
-                of: find.byType(SelecteurProfils),
-                matching: find.text('Élève A2'),
-              ),
-            );
-            int image = 0;
-            for (final int jusqua in <int>[2, 6, 14, 40]) {
-              while (image < jusqua) {
-                await tester.pump(const Duration(milliseconds: 16));
-                image++;
-              }
-              await capturerVue(tester, 'toucher-$cas-$taille-image-$image');
-            }
-            lecture.complete(dejaFaite ? <String>{_a2} : <String>{});
-            for (final int jusqua in <int>[2, 6, 40]) {
-              while (image < 40 + jusqua) {
-                await tester.pump(const Duration(milliseconds: 16));
-                image++;
-              }
-              await capturerVue(tester, 'toucher-$cas-$taille-image-$image');
-            }
-            await tester.pumpWidget(const SizedBox());
-          });
-        }
-      }
-    });
-
-    testWidgets('un echec du geste dit quoi faire et garde le bouton', (
-      WidgetTester tester,
-    ) async {
-      final FauxServiceOffres offres = FauxServiceOffres(
-        parcoursRendu: <ParcoursApprenant>[aChoisir()],
-      )..erreurAJeter = StateError('reseau');
-      await _monter(
-        tester,
-        offres: offres,
-        autres: <Override>[
-          demandesHoraireProvider.overrideWith((Ref _) async => <String>{}),
-        ],
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('carte-choisir-classe')),
+        findsNothing,
       );
-      await versA2(tester);
-      await _toucher(tester, find.text(t.parcours.refusPrevenir));
-      expect(find.text(t.accueilHoraire.erreurEnvoi), findsOneWidget);
-      expect(find.text(t.parcours.refusPrevenir), findsOneWidget);
-      expect(find.text(t.accueilHoraire.demandeTitre), findsNothing);
     });
 
     testWidgets('l enfant qui a une classe n a pas la carte', (
@@ -1839,8 +1663,7 @@ void main() {
         ),
       );
       await _ouvrirAccueilParLaBarre(tester);
-      expect(find.byType(CarteHoraireAccueil), findsNothing);
-      expect(find.text(t.parcours.aucuneOffre), findsNothing);
+      expect(find.byType(CarteChoisirClasse), findsNothing);
     });
   });
 

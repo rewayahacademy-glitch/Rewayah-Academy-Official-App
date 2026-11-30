@@ -7,11 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
+import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
-import 'package:rewayah_academy/core/widgets/schedule_option.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
 import 'package:rewayah_academy/features/parcours_offres/bloc_parcours.dart';
 import 'package:rewayah_academy/features/parcours_offres/libelles_parcours.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
@@ -116,56 +118,6 @@ void main() {
     });
   });
 
-  group('classerOffres classe, et ne filtre jamais', () {
-    final OffreHoraire matin = offreDeTest(
-      id: 'matin',
-      creneaux: const <CreneauVu>[CreneauVu(jourIso: 2, heure: 9)],
-      heureSource: 9,
-    );
-    final OffreHoraire soir = offreDeTest(
-      id: 'soir',
-      creneaux: const <CreneauVu>[CreneauVu(jourIso: 2, heure: 19)],
-      heureSource: 19,
-    );
-
-    test('aucun moment retenu conserve l ordre publie', () {
-      expect(
-        classerOffres(<OffreHoraire>[
-          matin,
-          soir,
-        ], <MomentJournee>{}).map((OffreHoraire o) => o.id),
-        <String>['matin', 'soir'],
-      );
-    });
-
-    test('le moment retenu remonte l offre, sans retirer les autres', () {
-      final List<OffreHoraire> rendues = classerOffres(
-        <OffreHoraire>[matin, soir],
-        <MomentJournee>{MomentJournee.soir},
-      );
-      expect(rendues.map((OffreHoraire o) => o.id), <String>['soir', 'matin']);
-      // Tout le point de ce classement : l'offre du matin reste visible.
-      expect(rendues.length, 2);
-    });
-
-    test('une offre a plusieurs creneaux remonte si UN seul convient', () {
-      final OffreHoraire mixte = offreDeTest(
-        id: 'mixte',
-        creneaux: const <CreneauVu>[
-          CreneauVu(jourIso: 1, heure: 9),
-          CreneauVu(jourIso: 3, heure: 20),
-        ],
-      );
-      expect(
-        classerOffres(
-          <OffreHoraire>[matin, mixte],
-          <MomentJournee>{MomentJournee.soir},
-        ).first.id,
-        'mixte',
-      );
-    });
-  });
-
   group('fuseauSuggere suggere, et ne decide pas', () {
     test('le fuseau deja connu du foyer gagne sur l horloge', () {
       expect(
@@ -245,90 +197,6 @@ void main() {
   });
 
   group('la carte vitrine ne promet rien', () {
-    testWidgets(
-      'elle affiche les horaires, jamais un enseignant ni un compteur',
-      (WidgetTester tester) async {
-        final FauxServiceOffres faux = FauxServiceOffres(
-          parcoursRendu: <ParcoursApprenant>[_personnalise()],
-          offresRendues: <OffreHoraire>[offreDeTest()],
-        );
-
-        await tester.pumpWidget(
-          hote(
-            const ParcoursOffresPage(eleveId: 'e1'),
-            surcharges: _avec(faux),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.byType(ScheduleOption), findsOneWidget);
-        expect(find.text('lundi, mercredi, vendredi'), findsOneWidget);
-        expect(find.text('18:00'), findsOneWidget);
-
-        // L'interdiction absolue de la carte publique, verifiee sur les quatre
-        // seules chaines que la carte peut rendre. Une recherche de texte sur
-        // la page entiere serait trompeuse : la page dit justement, en toutes
-        // lettres, qu'elle ne reserve PAS de place.
-        final ScheduleOption carte = tester.widget<ScheduleOption>(
-          find.byType(ScheduleOption),
-        );
-        final String rendu = <String?>[
-          carte.day,
-          carte.hours,
-          carte.timeZone,
-          carte.recurrence,
-        ].whereType<String>().join(' ').toLowerCase();
-        for (final String interdit in <String>[
-          'professeur',
-          'enseignant',
-          'inscrit',
-          'restante',
-          'o1',
-          'groupe',
-        ]) {
-          expect(
-            rendu.contains(interdit),
-            isFalse,
-            reason: 'la carte vitrine ne doit jamais porter « $interdit »',
-          );
-        }
-        // La capacite du groupe est connue du modele, et ne s'affiche pas.
-        expect(rendu.contains('5'), isFalse);
-      },
-    );
-
-    testWidgets(
-      'le repli enregistre un signal, et dit d avance ce qu il ne fait pas',
-      (WidgetTester tester) async {
-        final FauxServiceOffres faux = FauxServiceOffres(
-          parcoursRendu: <ParcoursApprenant>[_personnalise()],
-          offresRendues: <OffreHoraire>[offreDeTest()],
-        );
-
-        await tester.pumpWidget(
-          hote(
-            const ParcoursOffresPage(eleveId: 'e1'),
-            surcharges: _avec(faux),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        // La phrase qui borne la promesse est visible AVANT le clic.
-        expect(find.text(t.parcours.refusEffet), findsOneWidget);
-
-        await tester.ensureVisible(find.text(t.parcours.refusPrevenir));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(t.parcours.refusPrevenir));
-        await tester.pumpAndSettle();
-
-        expect(faux.signaux.length, 1);
-        expect(faux.signaux.single.membreId, 'e1');
-        expect(find.text(t.parcours.refusEnregistre), findsOneWidget);
-        // Le signal ne cree aucune intention.
-        expect(faux.choix, isEmpty);
-      },
-    );
-
     // LIEU PRE-SELECTIONNE (directeur, 07/11/2026) : le fuseau connu du
     // foyer est choisi d'avance, meme hors de la liste, et reste modifiable.
     testWidgets('le lieu reprend le fuseau du foyer, et se change', (
@@ -441,18 +309,24 @@ void main() {
       semantique.dispose();
     });
 
-    // FOYER-PARCOURS (07/11/2026) : la demande enregistree efface le
-    // brouillon ; garde, il faisait reprendre le questionnaire a sa derniere
+    // FOYER-PARCOURS (07/11/2026), repris par VT-F : la demande envoyee efface
+    // le brouillon ; garde, il faisait reprendre le questionnaire a sa derniere
     // page et redemander l'age.
-    testWidgets('le signal enregistre efface le brouillon du profil', (
+    testWidgets('la demande envoyee efface le brouillon du profil', (
       WidgetTester tester,
     ) async {
       final FauxServiceOffres faux = FauxServiceOffres(
         parcoursRendu: <ParcoursApprenant>[_personnalise()],
-        offresRendues: <OffreHoraire>[offreDeTest()],
       );
+      final VitrineDemo vitrine = VitrineDemo();
       await tester.pumpWidget(
-        hote(const ParcoursOffresPage(eleveId: 'e1'), surcharges: _avec(faux)),
+        hote(
+          const ParcoursOffresPage(eleveId: 'e1'),
+          surcharges: <Override>[
+            ..._avec(faux),
+            portVitrineProvider.overrideWithValue(vitrine),
+          ],
+        ),
       );
       await tester.pumpAndSettle();
       final ProviderContainer conteneur = ProviderScope.containerOf(
@@ -464,12 +338,12 @@ void main() {
         ..cohorte = 'adulte_18_plus'
         ..page = 5;
 
-      await tester.ensureVisible(find.text(t.parcours.refusPrevenir));
+      await tester.ensureVisible(find.text(t.vitrine.choisir).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.parcours.refusPrevenir));
+      await tester.tap(find.text(t.vitrine.choisir).first);
       await tester.pumpAndSettle();
 
-      expect(faux.signaux.length, 1);
+      expect(vitrine.choix, <String>['demo-1']);
       // La page relit un brouillon NEUF : ni page retenue, ni age repondu.
       final BrouillonParcours? apres = conteneur.read(
         brouillonsParcoursProvider,
@@ -477,10 +351,11 @@ void main() {
       expect(apres?.page, isNull);
       expect(apres?.cohorte, isNull);
       // La confirmation reste lisible pendant cette visite.
-      expect(find.text(t.parcours.refusEnregistre), findsOneWidget);
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
     });
 
-    testWidgets('aucune offre compatible mene au repli, pas a un ecran vide', (
+    testWidgets('aucune carte : « les creneaux ouvrent bientot », pas un ecran '
+        'vide, et le lien d un autre creneau reste', (
       WidgetTester tester,
     ) async {
       final FauxServiceOffres faux = FauxServiceOffres(
@@ -488,27 +363,36 @@ void main() {
       );
 
       await tester.pumpWidget(
-        hote(const ParcoursOffresPage(eleveId: 'e1'), surcharges: _avec(faux)),
+        hote(
+          const ParcoursOffresPage(eleveId: 'e1'),
+          surcharges: <Override>[
+            ..._avec(faux),
+            portVitrineProvider.overrideWithValue(VitrineDemo(sansCarte: true)),
+          ],
+        ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text(t.parcours.aucuneOffre), findsOneWidget);
-      expect(find.text(t.parcours.refusPrevenir), findsOneWidget);
-      expect(find.byType(ScheduleOption), findsNothing);
+      expect(find.text(t.vitrine.videTitre), findsOneWidget);
+      expect(find.text(t.vitrine.aucunNeConvient), findsOneWidget);
+      expect(find.text(t.vitrine.choisir), findsNothing);
     });
 
-    testWidgets('choisir un horaire enregistre une PREFERENCE', (
+    testWidgets('choisir un creneau envoie une DEMANDE, jamais une place', (
       WidgetTester tester,
     ) async {
       final FauxServiceOffres faux = FauxServiceOffres(
         parcoursRendu: <ParcoursApprenant>[_personnalise()],
-        offresRendues: <OffreHoraire>[offreDeTest()],
       );
+      final VitrineDemo vitrine = VitrineDemo();
 
       await tester.pumpWidget(
         hoteRoutant(
           depart: '/p',
-          surcharges: _avec(faux),
+          surcharges: <Override>[
+            ..._avec(faux),
+            portVitrineProvider.overrideWithValue(vitrine),
+          ],
           routes: <RouteBase>[
             GoRoute(
               path: '/p',
@@ -525,22 +409,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(ScheduleOption));
+      await tester.ensureVisible(find.text(t.vitrine.choisir).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.vitrine.choisir).first);
       await tester.pumpAndSettle();
 
-      expect(faux.choix.length, 1);
-      expect(faux.choix.single.offreId, 'o1');
-      expect(faux.choix.single.fuseau, 'Europe/Paris');
-      // Aucun renoncement : il n'y avait pas de preference vivante.
-      expect(faux.renoncements, isEmpty);
-      // La fin d'admission dit ce qui est enregistre, puis propose la suite.
-      expect(find.text(t.parcours.finAjouterProfil), findsOneWidget);
-      await tester.tap(find.text(t.parcours.retourAccueil));
+      expect(vitrine.choix.length, 1);
+      // L'ecran dit « Demande envoyee » et promet les etapes, pas une place.
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
+      await tester.tap(find.text(t.vitrine.envoyeeAction));
       await tester.pumpAndSettle();
       expect(find.text('accueil'), findsOneWidget);
     });
 
-    testWidgets('changer d horaire renonce d abord a la preference vivante', (
+    testWidgets('un profil rempli avec une demande ouvre le recapitulatif, et '
+        '« Changer d horaire » mene a « Choisir la classe »', (
       WidgetTester tester,
     ) async {
       final FauxServiceOffres faux = FauxServiceOffres(
@@ -554,44 +437,25 @@ void main() {
             offreId: 'ancienne',
           ),
         ],
-        offresRendues: <OffreHoraire>[offreDeTest()],
       );
 
       await tester.pumpWidget(
-        hoteRoutant(
-          depart: '/p',
-          surcharges: _avec(faux),
-          routes: <RouteBase>[
-            GoRoute(
-              path: '/p',
-              builder: (BuildContext _, GoRouterState _) =>
-                  const ParcoursOffresPage(eleveId: 'e1'),
-            ),
-            GoRoute(
-              path: '/tuteur/foyer/ajouter',
-              builder: (BuildContext _, GoRouterState _) =>
-                  const Scaffold(body: Text('ajouter')),
-            ),
+        hote(
+          const ParcoursOffresPage(eleveId: 'e1'),
+          surcharges: <Override>[
+            ..._avec(faux),
+            portVitrineProvider.overrideWithValue(VitrineDemo()),
           ],
         ),
       );
       await tester.pumpAndSettle();
 
-      // FOYER-PARCOURS (07/11/2026) : une demande vit, la page s'ouvre sur
-      // le recapitulatif ; « Changer d'horaire » mene aux horaires.
       expect(find.byKey(ParcoursOffresPage.recapitulatifKey), findsOneWidget);
       await tester.tap(find.text(t.parcours.changerHoraire));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(ScheduleOption));
-      await tester.pumpAndSettle();
-
-      expect(faux.renoncements.single.membreId, 'e1');
-      expect(faux.choix.single.offreId, 'o1');
-      // Enchainement vers l'ajout d'un profil eleve, par la route seule.
-      await tester.tap(find.text(t.parcours.finAjouterProfil));
-      await tester.pumpAndSettle();
-      expect(find.text('ajouter'), findsOneWidget);
+      expect(find.text(t.vitrine.titre), findsWidgets);
+      expect(find.text(t.vitrine.choisir), findsWidgets);
     });
 
     testWidgets('backend du parcours absent : indisponible honnete', (
@@ -839,20 +703,23 @@ void main() {
       (WidgetTester tester) async {
         final FauxServiceOffres faux = FauxServiceOffres(
           parcoursRendu: <ParcoursApprenant>[_personnalise()],
-          offresRendues: <OffreHoraire>[offreDeTest()],
         );
 
         await tester.pumpWidget(
           hote(
             const ParcoursOffresPage(eleveId: 'e1'),
-            surcharges: _avec(faux),
+            surcharges: <Override>[
+              ..._avec(faux),
+              portVitrineProvider.overrideWithValue(VitrineDemo()),
+            ],
           ),
         );
         await tester.pumpAndSettle();
 
-        // On ouvre directement sur les horaires : ne jamais redemander ce que
-        // l'on sait deja.
-        expect(find.byType(ScheduleOption), findsOneWidget);
+        // On ouvre directement sur « Choisir la classe » : ne jamais
+        // redemander ce que l'on sait deja.
+        expect(find.text(t.vitrine.titre), findsWidgets);
+        expect(find.text(t.vitrine.choisir), findsWidgets);
         expect(
           find.text(t.parcours.ageQuestion(prenom: 'Amina')),
           findsNothing,
@@ -874,7 +741,10 @@ void main() {
           await tester.pumpWidget(
             hoteRoutant(
               depart: Routes.tuteurAccueil,
-              surcharges: _avec(faux),
+              surcharges: <Override>[
+                ..._avec(faux),
+                portVitrineProvider.overrideWithValue(VitrineDemo()),
+              ],
               routes: <RouteBase>[
                 GoRoute(
                   path: Routes.tuteurAccueil,
@@ -913,13 +783,15 @@ void main() {
         (WidgetTester tester) async {
           final FauxServiceOffres faux = FauxServiceOffres(
             parcoursRendu: <ParcoursApprenant>[_personnalise()],
-            offresRendues: <OffreHoraire>[offreDeTest()],
           );
 
           await tester.pumpWidget(
             hoteRoutant(
               depart: Routes.tuteurAccueil,
-              surcharges: _avec(faux),
+              surcharges: <Override>[
+                ..._avec(faux),
+                portVitrineProvider.overrideWithValue(VitrineDemo()),
+              ],
               routes: <RouteBase>[
                 GoRoute(
                   path: Routes.tuteurAccueil,
@@ -943,7 +815,7 @@ void main() {
           await tester.tap(find.text(t.parcours.voirHoraires));
           await tester.pumpAndSettle();
 
-          expect(find.byType(ScheduleOption), findsOneWidget);
+          expect(find.text(t.vitrine.choisir), findsWidgets);
         },
       );
     },
@@ -1055,73 +927,38 @@ void main() {
     });
 
     testWidgets(
-      'choisir un horaire deux fois de suite n enregistre qu UN choix',
+      'choisir un creneau deux fois de suite n envoie qu UNE demande',
       (WidgetTester tester) async {
         final FauxServiceOffres faux = FauxServiceOffres(
           parcoursRendu: <ParcoursApprenant>[_personnalise()],
-          offresRendues: <OffreHoraire>[offreDeTest()],
-        )..attenteEcriture = Completer<void>();
+        );
+        final Completer<void> attente = Completer<void>();
+        final VitrineDemo vitrine = _VitrineLente(attente);
 
         await tester.pumpWidget(
           hote(
             const ParcoursOffresPage(eleveId: 'e1'),
-            surcharges: _avec(faux),
+            surcharges: <Override>[
+              ..._avec(faux),
+              portVitrineProvider.overrideWithValue(vitrine),
+            ],
           ),
         );
         await tester.pumpAndSettle();
 
-        // Le premier geste part, mais son ecriture reste en attente : la carte
-        // doit se desactiver des ce moment (`enCours`/`enabled`), avant meme
-        // que le serveur ne reponde.
-        await tester.tap(find.byType(ScheduleOption));
+        // Le premier geste part, mais son envoi reste en attente : un second
+        // toucher pendant cette fenetre n'a aucune prise.
+        await tester.ensureVisible(find.text(t.vitrine.choisir).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.vitrine.choisir).first);
         await tester.pump();
+        // Les boutons de choix ne sont plus rendus pendant l'envoi.
+        expect(find.text(t.vitrine.choisir), findsNothing);
 
-        final ScheduleOption carte = tester.widget<ScheduleOption>(
-          find.byType(ScheduleOption),
-        );
-        expect(carte.enabled, isFalse);
-
-        // Un second tap pendant cette fenetre n'a donc aucune prise.
-        await tester.tap(find.byType(ScheduleOption), warnIfMissed: false);
-        await tester.pump();
-
-        faux.attenteEcriture!.complete();
+        attente.complete();
         await tester.pumpAndSettle();
 
-        expect(faux.choix.length, 1);
-      },
-    );
-
-    testWidgets(
-      'signaler un refus deux fois de suite n enregistre qu UN signal',
-      (WidgetTester tester) async {
-        final FauxServiceOffres faux = FauxServiceOffres(
-          parcoursRendu: <ParcoursApprenant>[_personnalise()],
-        )..attenteEcriture = Completer<void>();
-
-        await tester.pumpWidget(
-          hote(
-            const ParcoursOffresPage(eleveId: 'e1'),
-            surcharges: _avec(faux),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        await tester.ensureVisible(find.text(t.parcours.refusPrevenir));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(t.parcours.refusPrevenir));
-        await tester.pump();
-        // L'ecriture n'a pas encore abouti : un second tap ne doit rien faire.
-        await tester.tap(
-          find.text(t.parcours.refusPrevenir),
-          warnIfMissed: false,
-        );
-        await tester.pump();
-
-        faux.attenteEcriture!.complete();
-        await tester.pumpAndSettle();
-
-        expect(faux.signaux.length, 1);
+        expect(vitrine.choix.length, 1);
       },
     );
   });
@@ -1225,4 +1062,29 @@ void main() {
       expect(find.text(t.parcours.langueQuestion), findsOneWidget);
     });
   });
+}
+
+/// Une vitrine dont l'envoi n'aboutit qu'a la completion de [_attente].
+class _VitrineLente extends VitrineDemo {
+  _VitrineLente(this._attente);
+
+  final Completer<void> _attente;
+
+  @override
+  Future<ChoixVitrine> choisir({
+    required String eleveId,
+    required String carte,
+    required String fuseau,
+    required String cle,
+    VoeuVitrine? voeu,
+  }) async {
+    await _attente.future;
+    return super.choisir(
+      eleveId: eleveId,
+      carte: carte,
+      fuseau: fuseau,
+      cle: cle,
+      voeu: voeu,
+    );
+  }
 }

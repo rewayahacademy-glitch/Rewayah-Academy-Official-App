@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
-import 'package:rewayah_academy/core/widgets/schedule_option.dart';
 import 'package:rewayah_academy/core/widgets/setting_row.dart';
 
 import '../support/harnais.dart';
@@ -33,13 +32,6 @@ void main() {
                     description: 'Recevez les informations importantes',
                     icon: AppIcons.reglages,
                     onPress: _ignore,
-                  ),
-                  ScheduleOption(
-                    day: 'Mardi',
-                    hours: '17:00 - 17:45',
-                    timeZone: 'Europe/Paris',
-                    recurrence: 'Chaque semaine',
-                    onSelected: _ignore,
                   ),
                 ],
               ),

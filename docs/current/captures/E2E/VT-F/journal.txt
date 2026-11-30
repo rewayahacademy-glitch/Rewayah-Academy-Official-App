@@ -1,0 +1,13 @@
+VT-F, captures R3 (30/11/2026)
+
+Rendu : tests de widgets, polices du depot, densite 1. Donnees de test seulement (« Amina », « Yasmine » de la demonstration).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/VT-F flutter test test/capture/vt_f_capture_test.dart
+
+Nommage : vt_f_<etat>_<largeur>_<langue>_<theme>.png
+  etats : contenu (trois cartes), vide, erreur, hors_ligne (rien de lu), photo (prerequis), question (aucun voeu connu)
+  largeurs : 390 ; 1280 ; 1440. Langues : fr, ar (de droite a gauche). Themes : clair, sombre.
+
+NE MONTRE PAS : un vrai serveur (la vitrine de demonstration rend les cartes), la demande envoyee, les noms de langue
+du serveur (la demonstration affiche le code), le nombre d'enseignants ni de langues (non servis, OF-S4 et OF-E2).
+Le directeur doit voir une carte en production : il faut une offre publiee, ou une classe avec enseignant et une place.

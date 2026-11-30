@@ -9,8 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/accueil_famille/accueil_famille_page.dart'
     show classeDeLEleveProvider;
-import '../../features/accueil_famille/carte_horaire.dart'
-    show demandesHoraireProvider;
 import '../../features/classe_tuteur/contexte_classe.dart'
     show contexteClasseProvider;
 import '../../features/classe_tuteur/planning_classe_page.dart'
@@ -135,7 +133,6 @@ final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   // presentation, invitation, appareils, accords, acces, regles.
   (Ref ref) => ref.invalidate(profilsElevesFoyerProvider),
   (Ref ref) => ref.invalidate(parcoursFoyerProvider),
-  (Ref ref) => ref.invalidate(demandesHoraireProvider),
   (Ref ref) => ref.invalidate(demandesPresentationProvider),
   (Ref ref) => ref.invalidate(invitationRecueProvider),
   (Ref ref) => ref.invalidate(appareilsDuFoyerProvider),

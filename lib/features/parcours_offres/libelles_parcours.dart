@@ -46,33 +46,6 @@ enum MomentJournee {
   };
 }
 
-/// Classe les offres : celles qui tombent dans un [moments] retenu d'abord.
-///
-/// **Aucune offre n'est retiree.** Une offre hors des moments choisis descend,
-/// elle ne disparait pas : l'academie publie peu d'horaires, et en cacher un
-/// parce qu'il tombe a 14 h alors que la famille a coche « le soir » ferait
-/// rater un cours qui aurait convenu.
-///
-/// L'ordre du serveur est conserve a l'interieur de chaque groupe, et le tri
-/// est stable : deux offres egalement pertinentes restent dans l'ordre publie.
-List<OffreHoraire> classerOffres(
-  List<OffreHoraire> offres,
-  Set<MomentJournee> moments,
-) {
-  if (moments.isEmpty || offres.length < 2) {
-    return offres;
-  }
-
-  bool pertinente(OffreHoraire o) => o.creneaux.any(
-    (CreneauVu c) => moments.any((MomentJournee m) => m.contient(c.heure)),
-  );
-
-  return <OffreHoraire>[
-    ...offres.where(pertinente),
-    ...offres.where((OffreHoraire o) => !pertinente(o)),
-  ];
-}
-
 /// Un fuseau propose a la confirmation.
 ///
 /// **Liste fermee, et c'est deliberé.** La question « ou etes-vous » se repond

@@ -26,40 +26,19 @@ import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart'
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/offres/offre_horaire.dart';
-import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart'
     show pausePrevueProvider;
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
-import 'package:rewayah_academy/core/tc_horloge/apercu_creneau.dart';
-import 'package:rewayah_academy/core/tc_horloge/apercu_offre.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
-import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
 
-import '../parcours/faux_service_offres.dart';
 import '../router/support_routeur.dart' hide stabiliser;
 import '../support/harnais.dart';
 import 'outil_capture.dart';
-
-class _PortApercu implements PortApercuOffre {
-  @override
-  Future<ApercuCreneau?> lire({
-    required String offreId,
-    required String fuseau,
-  }) async => ApercuCreneau.lire(<String, Object?>{
-    'jour_maintenant': 1,
-    'maintenant': '18:00',
-    'meme': false,
-    'date_changement': '2027-03-28',
-    'jour_apres': 1,
-    'heure_apres': '19:00',
-  });
-}
 
 class _Notifications implements PortNotifications {
   _Notifications(this.rendues);
@@ -110,50 +89,6 @@ void main() {
       poserMonHorlogePourTest(null);
       LocaleSettings.setLocaleSync(AppLocale.fr);
     });
-
-    // ------------------------------------------------------------------
-    // La page des offres horaires, ecran entier.
-    // ------------------------------------------------------------------
-    for (final (double, bool, bool) v in _variantes) {
-      final String nom = 'horloge_lieu_page_offres_${_suffixe(v)}';
-      testWidgets(nom, (WidgetTester tester) async {
-        if (v.$3) LocaleSettings.setLocaleSync(AppLocale.ar);
-        fixerVueCapture(tester, Size(v.$1, v.$1 > 600 ? 900 : 1400), 1);
-        final FauxServiceOffres faux = FauxServiceOffres(
-          parcoursRendu: <ParcoursApprenant>[
-            apprenantDeTest(
-              cohorte: 'enfant_8_10',
-              langue: 'francais',
-              onboardingFaitLe: DateTime(2026, 9, 20, 10),
-              fuseauFoyer: 'Europe/Paris',
-            ),
-          ],
-          offresRendues: <OffreHoraire>[
-            offreDeTest(),
-            offreDeTest(
-              id: 'o2',
-              creneaux: const <CreneauVu>[
-                CreneauVu(jourIso: 2, heure: 17),
-                CreneauVu(jourIso: 4, heure: 17),
-              ],
-              heureSource: 17,
-            ),
-          ],
-        );
-        await tester.pumpWidget(
-          hoteCapture(
-            const ParcoursOffresPage(eleveId: 'e1'),
-            surcharges: <Override>[
-              serviceOffresProvider.overrideWithValue(faux),
-              portApercuOffreProvider.overrideWithValue(_PortApercu()),
-            ],
-            themeMode: v.$2 ? ThemeMode.light : ThemeMode.dark,
-          ),
-        );
-        await stabiliser(tester);
-        debugPrint('PNG ${await capturerVue(tester, nom)}');
-      });
-    }
 
     // ------------------------------------------------------------------
     // Le centre de notifications : annonce (famille) et refus (direction).

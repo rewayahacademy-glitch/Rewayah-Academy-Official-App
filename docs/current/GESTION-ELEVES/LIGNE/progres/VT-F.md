@@ -2,12 +2,15 @@
 
 Branche `claude/student-management-redesign-c8uhaq-vt-f`. Cahier : `../../VITRINE.md` §2, §6, §7. Contrat serveur : `20261210190300_ge_vitrine_portes.sql`.
 
-## Ce qui est faux, non prouvé ou bloqué
+## Ce qui est faux, non prouvé ou bloqué (30/11/2026, fin du lot)
 
-1. **L'écran n'existe pas.** `lib/features/parcours_offres/` est une zone interdite pour le garde-fou (`zones_apres.sh`, réserve K-64 jamais levée, bien que la décision du 17/10 la lève). Les deux fichiers d'écran écrits ont été annulés par le hook. Rien de VT-F visible n'est livré.
-2. Rien n'est branché : `vitrine_supabase.dart` et `vitrine_demo.dart` ne le seront qu'avec l'écran (`lib/main.dart`, `mode_demonstration.dart`). `verifier_branchement` les signalera : ne pas les mettre dans la tolérance.
-3. Aucun test d'écran, aucune capture R3, pas de `flutter test` complet : non faits.
-4. Critère final : le directeur voit une carte en production. En production le 29/11 : 0 offre publiée, 1 brouillon. Il faut publier une offre, ou avoir une classe active avec enseignant et une place ; l'élève doit être officiel, sans classe, avec photo, sans dette de famille, genre connu.
+1. **Rien n'est prouvé en production.** Critère final : le directeur voit une carte, la choisit, voit « Demande envoyée » et la barre de suivi. En production le 29/11 : 0 offre publiée, 1 brouillon ; il faut publier une offre, ou une classe active avec enseignant et une place ; l'élève doit être officiel, sans classe, avec photo, sans dette de famille, genre connu. Les tests verts et les captures ne le prouvent pas.
+2. **La carte n'a pas le nombre d'enseignants ni de langues** (D9, D10 du 30/11 : « N enseignants pour ce créneau », « N langues possibles »). `vitrine_pour_eleve` ne les rend pas (clés de la carte relues en production : `carte, etat, conseillee, creneaux, langue, cote, enseignant{titre_public}, raisons`). Ils viendront par OF-S4 et OF-E2 ; l'écran n'en calcule aucun. La carte montre donc une langue (nom) et, à l'état « place », « Avec Sayyida ».
+3. **Le placement direct est éteint** : l'écran dit que la direction confirme ensuite la classe ; il ne promet jamais une place.
+4. **La question « moments de la journée » du parcours ne sert plus à rien** : elle classait les offres côté client, ce qui est supprimé (P8). Elle est gardée pour ne pas changer le questionnaire sans ordre ; décision du directeur à prendre (la retirer, ou la faire servir comme voeu).
+5. **L'éditeur jours et heure est long** (7 jours et 17 heures en cartes compactes) : la page défile, une seule barre. À revoir avec le directeur si c'est lourd.
+6. **Clés i18n devenues mortes, gardées** (ajout seulement) : `parcours.offre*`, `offresQuestion/Raison/Autres`, `aucuneOffre*`, `refus*`, `finTitre` et suivantes, `accueilHoraire.*`. À retirer dans un lot de ménage des textes.
+7. Arabe : le test de mesure vérifie le sens de droite à gauche, pas le texte arabe (les captures arabes le montrent).
 
 ## Fait (hors zone, commité)
 
@@ -55,3 +58,15 @@ Fichiers prévus : `lib/features/parcours_offres/choisir_classe_page.dart` (`Cho
 - i18n devenus morts : `parcours.offre*`, `offresQuestion/Raison/Autres`, `aucuneOffre*`, `refus*`, `accueilHoraire.*` (fr, en, ar ; retirer aussi du compte de `ar_domaines_test`).
 - `lib/main.dart` : `portVitrineProvider.overrideWithValue(VitrineSupabase(...))` ; `mode_demonstration.dart` : `VitrineDemo()`.
 - Redirection : aucune (même adresse).
+
+
+## Livré le 30/11/2026
+
+- `lib/features/parcours_offres/choisir_classe_page.dart` : l'écran (`ChoisirClassePage`), cinq états, grille 1/2/3 colonnes, prérequis dit une fois en tête, éditeur jours et heure, créneau personnalisé, pagination par curseur (échec : relecture depuis le début), clé d'idempotence gardée jusqu'à la réponse.
+- `lib/features/parcours_offres/libelles_vitrine.dart` : les phrases (état, côté, raisons de la liste fermée du serveur, refus).
+- `ParcoursOffresPage` : la dernière question est remplacée par `ChoisirClassePage` ; même adresse (`Routes.parcoursPour`), donc aucune redirection.
+- `lib/features/accueil_famille/carte_choisir_classe.dart` : carte statique, sans lecture réseau, masquée quand une demande vit pour l'enfant.
+- `lib/main.dart` : `portVitrineProvider` ; `lib/features/demo/vitrine_demo.dart` (déplacé de `core/offres` : outil de démonstration, hors branchement de production) et `mode_demonstration.dart`.
+- Supprimés : `lib/features/accueil_famille/carte_horaire.dart`, `lib/core/widgets/schedule_option.dart`, `lib/core/tc_horloge/apercu_offre.dart` (sans adaptateur, plus aucun écran), `test/core/tc_horloge/apercu_offre_test.dart`, `offresCompatibles`, `choisirOffre`, `renoncer`, `signalerHoraireInsatisfait`, `CleOffres`, `classerOffres`.
+- Tests : `test/parcours/choisir_classe_page_test.dart` (liste blanche par espion, cinq états, photo sans appel, créneau personnalisé, ordre du serveur, 320/390/1280/1440, texte x2, RTL), `test/capture/vt_f_capture_test.dart`.
+- Captures : `docs/current/captures/E2E/VT-F/` (42 images).

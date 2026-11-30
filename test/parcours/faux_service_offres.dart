@@ -38,7 +38,6 @@ class FauxServiceOffres implements ServiceOffres {
       ),
     ],
     this.parcoursRendu = const <ParcoursApprenant>[],
-    this.offresRendues = const <OffreHoraire>[],
   });
 
   /// Les regles rendues.
@@ -52,9 +51,6 @@ class FauxServiceOffres implements ServiceOffres {
 
   /// L'etat du foyer.
   List<ParcoursApprenant> parcoursRendu;
-
-  /// Les offres compatibles rendues.
-  List<OffreHoraire> offresRendues;
 
   /// Les profils enregistres, dans l'ordre.
   final List<
@@ -79,18 +75,6 @@ class FauxServiceOffres implements ServiceOffres {
         })
       >[];
 
-  /// Les choix d'offre, dans l'ordre.
-  final List<({String membreId, String offreId, String fuseau})> choix =
-      <({String membreId, String offreId, String fuseau})>[];
-
-  /// Les signaux de demande non satisfaite, dans l'ordre.
-  final List<({String membreId, String fuseau})> signaux =
-      <({String membreId, String fuseau})>[];
-
-  /// Les renoncements, dans l'ordre.
-  final List<({String membreId, String motif})> renoncements =
-      <({String membreId, String motif})>[];
-
   /// Ce que la prochaine ecriture doit jeter.
   Object? erreurAJeter;
 
@@ -101,13 +85,6 @@ class FauxServiceOffres implements ServiceOffres {
   /// permet a un test de regarder l'ecran PENDANT le chargement, avant de
   /// laisser la lecture aboutir.
   Completer<void>? attenteParcours;
-
-  /// Quand non nul, `choisirOffre` et `signalerHoraireInsatisfait` n'aboutissent
-  /// qu'a la completion de celui-ci : permet a un test de tenter un second
-  /// geste PENDANT l'envoi, pour verifier que la double soumission est
-  /// vraiment bloquee cote ecran et pas seulement gagnee de vitesse par un
-  /// faux qui repond trop tot.
-  Completer<void>? attenteEcriture;
 
   void _peutEchouer() {
     final Object? erreur = erreurAJeter;
@@ -166,45 +143,6 @@ class FauxServiceOffres implements ServiceOffres {
       fuseau: fuseau,
     ));
   }
-
-  @override
-  Future<List<OffreHoraire>> offresCompatibles(CleOffres cle) async =>
-      offresRendues;
-
-  @override
-  Future<String> choisirOffre(CleOffres cle, String offreId) async {
-    final Completer<void>? attente = attenteEcriture;
-    if (attente != null) {
-      await attente.future;
-    }
-    _peutEchouer();
-    choix.add((membreId: cle.membreId, offreId: offreId, fuseau: cle.fuseau));
-    return 'intention-${choix.length}';
-  }
-
-  @override
-  Future<void> renoncer({
-    required String membreId,
-    required String motif,
-  }) async {
-    _peutEchouer();
-    renoncements.add((membreId: membreId, motif: motif));
-  }
-
-  @override
-  Future<void> signalerHoraireInsatisfait({
-    required String membreId,
-    required String fuseau,
-    String? langueCode,
-    String? cohorteCode,
-  }) async {
-    final Completer<void>? attente = attenteEcriture;
-    if (attente != null) {
-      await attente.future;
-    }
-    _peutEchouer();
-    signaux.add((membreId: membreId, fuseau: fuseau));
-  }
 }
 
 /// Un apprenant pret a l'emploi dans un test.
@@ -232,29 +170,4 @@ ParcoursApprenant apprenantDeTest({
   fuseauChange: fuseauChange,
   fuseauFoyer: fuseauFoyer,
   offreId: offreId,
-);
-
-/// Une offre prete a l'emploi dans un test.
-OffreHoraire offreDeTest({
-  String id = 'o1',
-  PublicOffre public = PublicOffre.enfants,
-  List<CreneauVu> creneaux = const <CreneauVu>[
-    CreneauVu(jourIso: 1, heure: 18),
-    CreneauVu(jourIso: 3, heure: 18),
-    CreneauVu(jourIso: 5, heure: 18),
-  ],
-  int heureSource = 18,
-  bool dejaChoisie = false,
-}) => OffreHoraire(
-  id: id,
-  public: public,
-  langueCode: 'francais',
-  langueNom: 'Français',
-  creneaux: creneaux,
-  heureSource: heureSource,
-  fuseauSource: 'Europe/Paris',
-  dureeMinutes: 60,
-  pauseMinutes: 6,
-  capacite: 5,
-  dejaChoisie: dejaChoisie,
 );

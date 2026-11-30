@@ -15,7 +15,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_horloge/apercu_creneau.dart';
-import 'package:rewayah_academy/core/tc_horloge/apercu_offre.dart';
 import 'package:rewayah_academy/core/tc_horloge/avertissement_fuseau.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/quand_avec_fuseau.dart';
@@ -46,49 +45,7 @@ void main() {
     expect(fuseauxProposes, contains('Asia/Riyadh'));
   });
 
-  group('phraseMecqueApercu', () {
-    test('l\'heure de La Mecque, en second', () {
-      const ApercuCreneau c = ApercuCreneau(
-        jourMaintenant: 3,
-        heureMaintenant: '18:00',
-        meme: true,
-        mecque: '20:00',
-        jourMecque: 3,
-      );
-      expect(
-        phraseMecqueApercu(c),
-        t.tc.groupe.horloges.mecqueEnSecond(heure: '20:00'),
-      );
-    });
-
-    test('le jour est dit quand il change', () {
-      const ApercuCreneau c = ApercuCreneau(
-        jourMaintenant: 3,
-        heureMaintenant: '22:00',
-        meme: true,
-        mecque: '00:00',
-        jourMecque: 4,
-      );
-      expect(phraseMecqueApercu(c), contains(t.disponibilites.joursLongs[3]));
-    });
-
-    test('rien quand c\'est la meme heure, ou quand le serveur se tait', () {
-      const ApercuCreneau pareil = ApercuCreneau(
-        jourMaintenant: 3,
-        heureMaintenant: '20:00',
-        meme: true,
-        mecque: '20:00',
-        jourMecque: 3,
-      );
-      const ApercuCreneau muet = ApercuCreneau(
-        jourMaintenant: 3,
-        heureMaintenant: '20:00',
-        meme: true,
-      );
-      expect(phraseMecqueApercu(pareil), isNull);
-      expect(phraseMecqueApercu(muet), isNull);
-    });
-
+  group('ApercuCreneau', () {
     test('lit les cles mecque et jour_mecque du serveur', () {
       final ApercuCreneau? c = ApercuCreneau.lire(<String, Object?>{
         'jour_maintenant': 3,
