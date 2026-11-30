@@ -28726,8 +28726,8 @@ class Traductions$onboarding$genre$fr {
 
 	// Translations
 
-	/// fr: 'Cela sert à former des classes adaptées : elles ne sont pas mixtes par défaut.'
-	String get dit => 'Cela sert à former des classes adaptées : elles ne sont pas mixtes par défaut.';
+	/// fr: 'Cela sert à former les classes. L'académie a des enseignants et des enseignantes ; de 6 à 13 ans, une classe peut réunir filles et garçons.'
+	String get dit => 'Cela sert à former les classes. L\'académie a des enseignants et des enseignantes ; de 6 à 13 ans, une classe peut réunir filles et garçons.';
 
 	/// fr: 'Vous êtes…'
 	String get titreMoi => 'Vous êtes…';
@@ -81173,7 +81173,7 @@ extension on Traductions {
 			'onboarding.age.reponse' => ({required Object n}) => '${n} ans : noté.',
 			'onboarding.age.adulte' => 'Il a 18 ans ou plus',
 			'onboarding.age.adulteReponse' => 'Une personne de 18 ans ou plus crée son propre compte. Vous pouvez l\'y aider.',
-			'onboarding.genre.dit' => 'Cela sert à former des classes adaptées : elles ne sont pas mixtes par défaut.',
+			'onboarding.genre.dit' => 'Cela sert à former les classes. L\'académie a des enseignants et des enseignantes ; de 6 à 13 ans, une classe peut réunir filles et garçons.',
 			'onboarding.genre.titreMoi' => 'Vous êtes…',
 			'onboarding.genre.titre' => ({required Object prenom}) => '${prenom} est…',
 			'onboarding.genre.homme' => 'Un homme',

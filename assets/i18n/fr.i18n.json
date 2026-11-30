@@ -18509,7 +18509,7 @@
       "adulteReponse": "Une personne de 18 ans ou plus crée son propre compte. Vous pouvez l'y aider."
     },
     "genre": {
-      "dit": "Cela sert à former des classes adaptées\u00a0: elles ne sont pas mixtes par défaut.",
+      "dit": "Cela sert à former les classes. L'académie a des enseignants et des enseignantes\u00a0; de 6 à 13 ans, une classe peut réunir filles et garçons.",
       "titreMoi": "Vous êtes…",
       "titre": "{prenom} est…",
       "homme": "Un homme",

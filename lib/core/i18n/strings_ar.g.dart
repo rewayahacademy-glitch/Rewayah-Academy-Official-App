@@ -14303,7 +14303,7 @@ class _Traductions$onboarding$genre$ar extends Traductions$onboarding$genre$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get dit => 'يفيد هذا في تكوين فصول مناسبة: الفصول غير مختلطة.';
+	@override String get dit => 'يفيد هذا في تكوين الفصول. في الأكاديمية معلّمون ومعلّمات، ومن 6 إلى 13 سنة قد يجمع الفصل البنات والبنين.';
 	@override String get titreMoi => 'أنت…';
 	@override String titre({required Object prenom}) => 'جنس ⁨${prenom}⁩';
 	@override String get homme => 'رجل';
@@ -49631,7 +49631,7 @@ extension on TraductionsAr {
 			'onboarding.age.reponse' => ({required Object n}) => '⁨${n}⁩ سنة: سُجّل.',
 			'onboarding.age.adulte' => '18 سنة فأكثر',
 			'onboarding.age.adulteReponse' => 'من بلغ 18 سنة فأكثر ينشئ حسابه بنفسه. يمكنك مساعدته في ذلك.',
-			'onboarding.genre.dit' => 'يفيد هذا في تكوين فصول مناسبة: الفصول غير مختلطة.',
+			'onboarding.genre.dit' => 'يفيد هذا في تكوين الفصول. في الأكاديمية معلّمون ومعلّمات، ومن 6 إلى 13 سنة قد يجمع الفصل البنات والبنين.',
 			'onboarding.genre.titreMoi' => 'أنت…',
 			'onboarding.genre.titre' => ({required Object prenom}) => 'جنس ⁨${prenom}⁩',
 			'onboarding.genre.homme' => 'رجل',

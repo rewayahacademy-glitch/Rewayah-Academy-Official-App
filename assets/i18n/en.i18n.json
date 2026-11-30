@@ -18521,7 +18521,7 @@
       "adulteReponse": "A person aged 18 or older creates their own account. You can help them do it."
     },
     "genre": {
-      "dit": "This is used to form suitable classes: they are not mixed by default.",
+      "dit": "This is used to form classes. The academy has both men and women teachers; from 6 to 13 years old, a class may bring girls and boys together.",
       "titreMoi": "You are…",
       "titre": "{prenom} is…",
       "homme": "A man",

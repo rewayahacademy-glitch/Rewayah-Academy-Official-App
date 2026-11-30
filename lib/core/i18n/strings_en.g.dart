@@ -13770,7 +13770,7 @@ class _Traductions$onboarding$genre$en extends Traductions$onboarding$genre$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get dit => 'This is used to form suitable classes: they are not mixed by default.';
+	@override String get dit => 'This is used to form classes. The academy has both men and women teachers; from 6 to 13 years old, a class may bring girls and boys together.';
 	@override String get titreMoi => 'You are…';
 	@override String titre({required Object prenom}) => '${prenom} is…';
 	@override String get homme => 'A man';
@@ -48540,7 +48540,7 @@ extension on TraductionsEn {
 			'onboarding.age.reponse' => ({required Object n}) => '${n} years old: noted.',
 			'onboarding.age.adulte' => '18 or older',
 			'onboarding.age.adulteReponse' => 'A person aged 18 or older creates their own account. You can help them do it.',
-			'onboarding.genre.dit' => 'This is used to form suitable classes: they are not mixed by default.',
+			'onboarding.genre.dit' => 'This is used to form classes. The academy has both men and women teachers; from 6 to 13 years old, a class may bring girls and boys together.',
 			'onboarding.genre.titreMoi' => 'You are…',
 			'onboarding.genre.titre' => ({required Object prenom}) => '${prenom} is…',
 			'onboarding.genre.homme' => 'A man',
