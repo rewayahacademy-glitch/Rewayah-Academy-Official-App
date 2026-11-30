@@ -389,6 +389,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
           onBackground: Color(0xFFF1ECFA),
         );
 
+  /// VT-F : la couleur de la lueur douce de la carte conseillee (l'accent de
+  /// marque), pour [AppElevation.lueurConseillee].
+  AppShadowColor get lueurAccent => AppShadowColor(surfacePrimary.background);
+
   /// VT-F (maquette de la vitrine, 29/11/2026) : la teinte d'une carte dit le
   /// moment de la journee chez la famille. Un fond, son encre et la pastille
   /// des jours, dans les deux themes.

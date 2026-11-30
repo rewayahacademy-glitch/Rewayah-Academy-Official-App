@@ -20407,7 +20407,13 @@
     }
   },
   "vitrine": {
-    "titre": "Choisir la classe",
+    "titre": "Choisir un créneau",
+    "publicGarcons": "Garçons",
+    "publicFilles": "Filles",
+    "publicHommes": "Hommes",
+    "publicFemmes": "Femmes",
+    "publicDe": "{public} de {tranche}",
+    "heuresDe": "heures {deVille}",
     "contexte": "Voici les créneaux qui conviennent à {prenom}. Choisissez-en un\u00a0: la direction confirme ensuite la classe.",
     "indisponible": "Le choix de la classe n'est pas encore ouvert. Vous n'avez rien à faire pour l'instant.",
     "erreur": "Les créneaux n'ont pas pu être lus. Réessayez dans un instant.",
@@ -20542,7 +20548,7 @@
     "aucuneDetail": "Aucun créneau n'est encore possible. Vos heures nous aident à trouver l'enseignant qu'il faut\u00a0; nous vous prévenons dès qu'une classe est possible.",
     "prerequisPhotoCarte": "Il manque la photo {dePrenom}. Ajoutez-la\u00a0: sans elle, le choix ne peut pas être envoyé.",
     "langues": {
-      "poular": "poular",
+      "poular": "peul",
       "francais": "français",
       "english": "anglais",
       "man": "malinké",

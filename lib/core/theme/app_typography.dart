@@ -311,6 +311,10 @@ abstract final class AppTypography {
     );
   }
 
+  /// VT-F (maquette de la vitrine) : la taille de l'heure d'une carte, plus
+  /// grande que les chiffres du theme (36). Un seul endroit.
+  static const double tailleHeureCarte = 48;
+
   static TextTheme _construire() => TextTheme(
     displayLarge: chiffre(taille: 36, poids: FontWeight.w700),
     displayMedium: chiffre(taille: 36, poids: FontWeight.w700),

@@ -21462,7 +21462,13 @@
     }
   },
   "vitrine": {
-    "titre": "اختيار الفصل",
+    "titre": "اختيار موعد",
+    "publicGarcons": "أولاد",
+    "publicFilles": "بنات",
+    "publicHommes": "رجال",
+    "publicFemmes": "نساء",
+    "publicDe": "⁨{public}⁩، ⁨{tranche}⁩",
+    "heuresDe": "بتوقيت ⁨{deVille}⁩",
     "contexte": "هذه المواعيد المناسبة لـ⁨{prenom}⁩. اختر موعدًا، ثم تؤكّد الإدارة الفصل.",
     "indisponible": "اختيار الفصل لم يُفتح بعد. لا شيء عليك فعله الآن.",
     "erreur": "تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.",

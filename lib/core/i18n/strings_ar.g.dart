@@ -2771,7 +2771,13 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'اختيار الفصل';
+	@override String get titre => 'اختيار موعد';
+	@override String get publicGarcons => 'أولاد';
+	@override String get publicFilles => 'بنات';
+	@override String get publicHommes => 'رجال';
+	@override String get publicFemmes => 'نساء';
+	@override String publicDe({required Object public, required Object tranche}) => '⁨${public}⁩، ⁨${tranche}⁩';
+	@override String heuresDe({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩';
 	@override String contexte({required Object prenom}) => 'هذه المواعيد المناسبة لـ⁨${prenom}⁩. اختر موعدًا، ثم تؤكّد الإدارة الفصل.';
 	@override String get indisponible => 'اختيار الفصل لم يُفتح بعد. لا شيء عليك فعله الآن.';
 	@override String get erreur => 'تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.';
@@ -51360,7 +51366,13 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.lien.grandParent' => 'جد أو جدة',
 			'nomsDoubles.verif.lien.oncleTante' => 'عم أو عمة أو خال أو خالة',
 			'nomsDoubles.verif.lien.frereSoeur' => 'أخ أو أخت',
-			'vitrine.titre' => 'اختيار الفصل',
+			'vitrine.titre' => 'اختيار موعد',
+			'vitrine.publicGarcons' => 'أولاد',
+			'vitrine.publicFilles' => 'بنات',
+			'vitrine.publicHommes' => 'رجال',
+			'vitrine.publicFemmes' => 'نساء',
+			'vitrine.publicDe' => ({required Object public, required Object tranche}) => '⁨${public}⁩، ⁨${tranche}⁩',
+			'vitrine.heuresDe' => ({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩',
 			'vitrine.contexte' => ({required Object prenom}) => 'هذه المواعيد المناسبة لـ⁨${prenom}⁩. اختر موعدًا، ثم تؤكّد الإدارة الفصل.',
 			'vitrine.indisponible' => 'اختيار الفصل لم يُفتح بعد. لا شيء عليك فعله الآن.',
 			'vitrine.erreur' => 'تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.',
@@ -51464,14 +51476,14 @@ extension on TraductionsAr {
 			'vitrine.detEnsuite' => 'بعد ذلك',
 			'vitrine.detEnsuiteTexte' => 'يمكنكم تغيير الموعد ما دام الفصل غير مؤكَّد.',
 			'vitrine.surPlace' => 'الفصل موجود، مع معلّمه.',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.surBientot' => 'اختارت عائلات كافية هذا الموعد لتكوين فصل.',
 			'vitrine.surFormation' => 'هذا الموعد منشور: ينتظر عائلات أخرى.',
 			'vitrine.pasPlace' => 'اختياركم لا يحجز المكان: الإدارة تؤكد التوزيع.',
 			'vitrine.pasPlace2' => 'يُبلَّغ موعد أول درس عند التوزيع.',
 			'vitrine.pasBientot' => 'موعد الافتتاح: على الإدارة أن تنشئ الفصل.',
 			'vitrine.pasFormation' => 'يلزم عائلات أخرى لتكوين الفصل؛ الموعد غير معروف.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.delaiPlace' => 'ترى الإدارة اختياركم اليوم.',
 			'vitrine.delaiAutre' => 'بعد 14 يومًا دون افتتاح تجيبكم الإدارة بنفسها.',
 			'vitrine.vosChoixTitre' => 'اختياراتكم',

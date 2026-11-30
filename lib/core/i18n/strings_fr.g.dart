@@ -5053,8 +5053,26 @@ class Traductions$vitrine$fr {
 
 	// Translations
 
-	/// fr: 'Choisir la classe'
-	String get titre => 'Choisir la classe';
+	/// fr: 'Choisir un créneau'
+	String get titre => 'Choisir un créneau';
+
+	/// fr: 'Garçons'
+	String get publicGarcons => 'Garçons';
+
+	/// fr: 'Filles'
+	String get publicFilles => 'Filles';
+
+	/// fr: 'Hommes'
+	String get publicHommes => 'Hommes';
+
+	/// fr: 'Femmes'
+	String get publicFemmes => 'Femmes';
+
+	/// fr: '{public} de {tranche}'
+	String publicDe({required Object public, required Object tranche}) => '${public} de ${tranche}';
+
+	/// fr: 'heures {deVille}'
+	String heuresDe({required Object deVille}) => 'heures ${deVille}';
 
 	/// fr: 'Voici les créneaux qui conviennent à {prenom}. Choisissez-en un : la direction confirme ensuite la classe.'
 	String contexte({required Object prenom}) => 'Voici les créneaux qui conviennent à ${prenom}. Choisissez-en un : la direction confirme ensuite la classe.';
@@ -30778,8 +30796,8 @@ class Traductions$vitrine$langues$fr {
 
 	// Translations
 
-	/// fr: 'poular'
-	String get poular => 'poular';
+	/// fr: 'peul'
+	String get poular => 'peul';
 
 	/// fr: 'français'
 	String get francais => 'français';
@@ -83170,7 +83188,13 @@ extension on Traductions {
 			'nomsDoubles.verif.lien.grandParent' => 'grand-parent',
 			'nomsDoubles.verif.lien.oncleTante' => 'oncle ou tante',
 			'nomsDoubles.verif.lien.frereSoeur' => 'frère ou sœur',
-			'vitrine.titre' => 'Choisir la classe',
+			'vitrine.titre' => 'Choisir un créneau',
+			'vitrine.publicGarcons' => 'Garçons',
+			'vitrine.publicFilles' => 'Filles',
+			'vitrine.publicHommes' => 'Hommes',
+			'vitrine.publicFemmes' => 'Femmes',
+			'vitrine.publicDe' => ({required Object public, required Object tranche}) => '${public} de ${tranche}',
+			'vitrine.heuresDe' => ({required Object deVille}) => 'heures ${deVille}',
 			'vitrine.contexte' => ({required Object prenom}) => 'Voici les créneaux qui conviennent à ${prenom}. Choisissez-en un : la direction confirme ensuite la classe.',
 			'vitrine.indisponible' => 'Le choix de la classe n\'est pas encore ouvert. Vous n\'avez rien à faire pour l\'instant.',
 			'vitrine.erreur' => 'Les créneaux n\'ont pas pu être lus. Réessayez dans un instant.',
@@ -83274,14 +83298,14 @@ extension on Traductions {
 			'vitrine.detEnsuite' => 'Ensuite',
 			'vitrine.detEnsuiteTexte' => 'Vous pouvez changer de créneau tant que la classe n\'est pas confirmée.',
 			'vitrine.surPlace' => 'La classe existe, avec son enseignant attitré.',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.surBientot' => 'Assez de familles ont choisi ce créneau pour former une classe.',
 			'vitrine.surFormation' => 'Ce créneau est publié : il attend d\'autres familles.',
 			'vitrine.pasPlace' => 'Votre choix ne réserve pas la place : la direction confirme le placement.',
 			'vitrine.pasPlace2' => 'La date du premier cours vous est donnée au placement.',
 			'vitrine.pasBientot' => 'La date d\'ouverture : la direction doit encore créer la classe.',
 			'vitrine.pasFormation' => 'Il faut encore d\'autres familles pour former la classe ; la date n\'est pas connue.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.delaiPlace' => 'La direction voit votre choix aujourd\'hui.',
 			'vitrine.delaiAutre' => 'Au bout de 14 jours sans ouverture, la direction vous répond elle-même.',
 			'vitrine.vosChoixTitre' => 'Vos choix',
@@ -83302,7 +83326,7 @@ extension on Traductions {
 			'vitrine.aucuneTitre' => 'Nous cherchons un enseignant pour cette classe. Dites-nous vos heures.',
 			'vitrine.aucuneDetail' => 'Aucun créneau n\'est encore possible. Vos heures nous aident à trouver l\'enseignant qu\'il faut ; nous vous prévenons dès qu\'une classe est possible.',
 			'vitrine.prerequisPhotoCarte' => ({required Object dePrenom}) => 'Il manque la photo ${dePrenom}. Ajoutez-la : sans elle, le choix ne peut pas être envoyé.',
-			'vitrine.langues.poular' => 'poular',
+			'vitrine.langues.poular' => 'peul',
 			'vitrine.langues.francais' => 'français',
 			'vitrine.langues.english' => 'anglais',
 			'vitrine.langues.man' => 'malinké',

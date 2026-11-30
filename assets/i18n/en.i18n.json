@@ -20419,7 +20419,13 @@
     }
   },
   "vitrine": {
-    "titre": "Choose the class",
+    "titre": "Choose a slot",
+    "publicGarcons": "Boys",
+    "publicFilles": "Girls",
+    "publicHommes": "Men",
+    "publicFemmes": "Women",
+    "publicDe": "{public}, {tranche}",
+    "heuresDe": "times in {deVille}",
     "contexte": "Here are the slots that suit {prenom}. Pick one: the administration then confirms the class.",
     "indisponible": "Choosing a class is not open yet. There is nothing to do for now.",
     "erreur": "The slots could not be read. Try again in a moment.",
@@ -20554,7 +20560,7 @@
     "aucuneDetail": "No slot is possible yet. Your hours help us find the right teacher; we let you know as soon as a class is possible.",
     "prerequisPhotoCarte": "The photo {dePrenom} is missing. Add it: without it, the choice cannot be sent.",
     "langues": {
-      "poular": "Poular",
+      "poular": "Fula",
       "francais": "French",
       "english": "English",
       "man": "Malinke",

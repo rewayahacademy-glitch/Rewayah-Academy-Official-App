@@ -75,6 +75,7 @@ class ActionPrincipale extends StatelessWidget {
     this.affleurant = false,
     this.affirmee = false,
     this.sombre = false,
+    this.iconeFin,
     this.margeHorizontaleReduite = false,
     this.libelleReduit = false,
     this.libelleAttente,
@@ -106,6 +107,9 @@ class ActionPrincipale extends StatelessWidget {
   /// la vitrine n'ont pas de bouton plein : celui-ci est la signature de la
   /// carte, pas une action principale d'ecran.
   final bool sombre;
+
+  /// VT-F : une icone apres le libelle (le chevron de « Tous les details »).
+  final AppIcon? iconeFin;
 
   /// Vrai pour poser le LIBELLE au bord de debut du contenu (lot K, point
   /// 3) : un bouton texte ([NiveauAction.tertiaire]) seul en debut de ligne
@@ -417,6 +421,16 @@ class ActionPrincipale extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              if (iconeFin != null) ...<Widget>[
+                                Ecart.hXs,
+                                Icon(
+                                  iconeFin!.repos,
+                                  size: AppSpacing.lg,
+                                  color: peinture
+                                      .encre(const TextStyle())
+                                      .color,
+                                ),
+                              ],
                               if (fleche) ...<Widget>[
                                 Ecart.hSm,
                                 IconTheme(

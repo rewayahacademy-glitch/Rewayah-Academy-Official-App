@@ -20,6 +20,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/port_vitrine.dart';
@@ -520,10 +521,32 @@ class _Corps extends ConsumerWidget {
         ? null
         : etat._phrasePrerequis(premier);
     final bool peutChoisir = !horsLigne && !etat._envoi;
+    // « Garcons de 10 a 13 ans, en peul · heures de Conakry » : le public
+    // vient du serveur (`cote`), la ville du fuseau de la famille. Aucune
+    // seconde langue n'est inventee.
+    final String? public = phrasePublic(cartes.first.cote);
+    final String? tranche = etat.widget.tranche;
+    final String premiere = public == null
+        ? (tranche ?? '')
+        : tranche == null
+        ? public
+        : t.vitrine.publicDe(public: public, tranche: tranche);
+    final String? enLangue = langue == null
+        ? null
+        : t.vitrine.enLangue(langue: langue);
     final List<String> sousTitre = <String>[
-      ?etat.widget.tranche,
-      if (langue != null) t.vitrine.enLangue(langue: langue),
+      if (premiere.isNotEmpty) premiere,
+      if (enLangue != null)
+        premiere.isEmpty
+            ? enLangue
+            : '${enLangue[0].toLowerCase()}${enLangue.substring(1)}',
     ];
+    final String ligneSousTitre = <String>[
+      sousTitre.join(', '),
+      t.vitrine.heuresDe(
+        deVille: deDevant(villeDuFuseauLibelle(etat.widget.fuseau)),
+      ),
+    ].where((String x) => x.isNotEmpty).join(' · ');
     final int n = cartes.length;
 
     return Column(
@@ -537,8 +560,7 @@ class _Corps extends ConsumerWidget {
             style: textes.headlineSmall,
           ),
         ),
-        if (sousTitre.isNotEmpty)
-          Text(sousTitre.join(' · '), style: textes.bodyMedium),
+        Text(ligneSousTitre, style: textes.bodyMedium),
         Ecart.vMd,
         if (prerequis != null) ...<Widget>[
           _Prerequis(

@@ -87,3 +87,13 @@ String phraseRefus(RefusChoixVitrine refus, String prenom) => switch (refus) {
   RefusChoixVitrine.cleDejaUtilisee => t.vitrine.refus.cleDejaUtilisee,
   RefusChoixVitrine.autre => t.vitrine.refus.autre,
 };
+
+/// Le public d'une carte, comme la maquette le dit en tete de page (« Garcons »,
+/// « Filles », « Hommes », « Femmes ») ; `null` pour une classe mixte.
+String? phrasePublic(CoteVitrine? cote) => switch (cote) {
+  CoteVitrine.filles => t.vitrine.publicFilles,
+  CoteVitrine.garcons => t.vitrine.publicGarcons,
+  CoteVitrine.femmes => t.vitrine.publicFemmes,
+  CoteVitrine.hommes => t.vitrine.publicHommes,
+  CoteVitrine.mixte || null => null,
+};

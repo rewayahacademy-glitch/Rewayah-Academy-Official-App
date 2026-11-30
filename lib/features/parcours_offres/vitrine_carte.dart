@@ -25,6 +25,7 @@ import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/raccourci_tactile.dart';
 import '../../core/widgets/status_pill.dart';
@@ -210,7 +211,9 @@ class CarteVitrineVue extends ConsumerWidget {
                 ? palette.inkAccent.asBorderSide(width: choisie ? 2 : 1)
                 : palette.contourCarte.asBorderSide(),
           ),
-          boxShadow: AppElevation.niveau1(palette.ombre),
+          boxShadow: carte.conseillee && !lectureSeule
+              ? AppElevation.lueurConseillee(palette.lueurAccent)
+              : AppElevation.niveau1(palette.ombre),
         ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
@@ -256,7 +259,12 @@ class CarteVitrineVue extends ConsumerWidget {
                           children: <Widget>[
                             Text(
                               heuresDeCarte(carte.creneaux),
-                              style: textes.displayLarge?.merge(encre),
+                              style: textes.displayLarge
+                                  ?.copyWith(
+                                    fontSize: AppTypography.tailleHeureCarte,
+                                    height: 1,
+                                  )
+                                  .merge(encre),
                             ),
                             Text(
                               carte.creneaux.any(
@@ -347,6 +355,10 @@ class CarteVitrineVue extends ConsumerWidget {
                                 ? t.vitrine.moinsDetails
                                 : t.vitrine.plusDetails,
                             niveau: NiveauAction.tertiaire,
+                            margeHorizontaleReduite: true,
+                            iconeFin: ouvert
+                                ? AppIcons.replierHaut
+                                : AppIcons.deplier,
                             pleineLargeur: false,
                             onPress: onBasculer,
                           ),

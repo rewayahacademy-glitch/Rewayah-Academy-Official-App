@@ -2700,7 +2700,13 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Choose the class';
+	@override String get titre => 'Choose a slot';
+	@override String get publicGarcons => 'Boys';
+	@override String get publicFilles => 'Girls';
+	@override String get publicHommes => 'Men';
+	@override String get publicFemmes => 'Women';
+	@override String publicDe({required Object public, required Object tranche}) => '${public}, ${tranche}';
+	@override String heuresDe({required Object deVille}) => 'times in ${deVille}';
 	@override String contexte({required Object prenom}) => 'Here are the slots that suit ${prenom}. Pick one: the administration then confirms the class.';
 	@override String get indisponible => 'Choosing a class is not open yet. There is nothing to do for now.';
 	@override String get erreur => 'The slots could not be read. Try again in a moment.';
@@ -14716,7 +14722,7 @@ class _Traductions$vitrine$langues$en extends Traductions$vitrine$langues$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get poular => 'Poular';
+	@override String get poular => 'Fula';
 	@override String get francais => 'French';
 	@override String get english => 'English';
 	@override String get man => 'Malinke';
@@ -50241,7 +50247,13 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.lien.grandParent' => 'grandparent',
 			'nomsDoubles.verif.lien.oncleTante' => 'uncle or aunt',
 			'nomsDoubles.verif.lien.frereSoeur' => 'brother or sister',
-			'vitrine.titre' => 'Choose the class',
+			'vitrine.titre' => 'Choose a slot',
+			'vitrine.publicGarcons' => 'Boys',
+			'vitrine.publicFilles' => 'Girls',
+			'vitrine.publicHommes' => 'Men',
+			'vitrine.publicFemmes' => 'Women',
+			'vitrine.publicDe' => ({required Object public, required Object tranche}) => '${public}, ${tranche}',
+			'vitrine.heuresDe' => ({required Object deVille}) => 'times in ${deVille}',
 			'vitrine.contexte' => ({required Object prenom}) => 'Here are the slots that suit ${prenom}. Pick one: the administration then confirms the class.',
 			'vitrine.indisponible' => 'Choosing a class is not open yet. There is nothing to do for now.',
 			'vitrine.erreur' => 'The slots could not be read. Try again in a moment.',
@@ -50345,14 +50357,14 @@ extension on TraductionsEn {
 			'vitrine.detEnsuite' => 'Next',
 			'vitrine.detEnsuiteTexte' => 'You can change slot until the class is confirmed.',
 			'vitrine.surPlace' => 'The class exists, with its own teacher.',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.surBientot' => 'Enough families chose this slot to form a class.',
 			'vitrine.surFormation' => 'This slot is published: it is waiting for other families.',
 			'vitrine.pasPlace' => 'Your choice does not reserve the place: the management confirms the placement.',
 			'vitrine.pasPlace2' => 'You are given the date of the first lesson at placement.',
 			'vitrine.pasBientot' => 'The opening date: the management still has to create the class.',
 			'vitrine.pasFormation' => 'Other families are still needed to form the class; the date is not known.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.delaiPlace' => 'The management sees your choice today.',
 			'vitrine.delaiAutre' => 'After 14 days without an opening, the management answers you itself.',
 			'vitrine.vosChoixTitre' => 'Your choices',
@@ -50373,7 +50385,7 @@ extension on TraductionsEn {
 			'vitrine.aucuneTitre' => 'We are looking for a teacher for this class. Tell us your hours.',
 			'vitrine.aucuneDetail' => 'No slot is possible yet. Your hours help us find the right teacher; we let you know as soon as a class is possible.',
 			'vitrine.prerequisPhotoCarte' => ({required Object dePrenom}) => 'The photo ${dePrenom} is missing. Add it: without it, the choice cannot be sent.',
-			'vitrine.langues.poular' => 'Poular',
+			'vitrine.langues.poular' => 'Fula',
 			'vitrine.langues.francais' => 'French',
 			'vitrine.langues.english' => 'English',
 			'vitrine.langues.man' => 'Malinke',
