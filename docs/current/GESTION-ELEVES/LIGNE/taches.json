@@ -878,6 +878,75 @@
       "branche": "claude/student-management-redesign-c8uhaq-equipe-entree",
       "pr": null,
       "preuve": "Constat du pilote en production le 30/11, après le message du directeur (« un parcours de combattant […] je pense qu'il y a un doublon quelque part ») : aucune invitation enregistrée pour le compte de test ; une mission accordée directement le 30/11 à 00 h 01 UTC par « Accorder une mission » (liste de tous les comptes, sans acceptation ni avis) ; un enseignant porteur de mission n'a aucun chemin vers les Candidatures (mes_capacites ignore les missions, le routeur n'ouvre la direction que par les capacités). Agent lancé le 30/11 ; relecture indépendante prévue (droits)."
+    },
+    {
+      "id": "OF-E0",
+      "vague": 1,
+      "lot": "OF-E0",
+      "titre": "L'écran « Entretiens à faire en premier » (Candidatures, menu « File ») sur la lecture serveur OF-S1",
+      "zone": "écrans",
+      "modele": "opus",
+      "depend_de": [
+        "OF-S1"
+      ],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-of-e0",
+      "pr": 765,
+      "preuve": "CI verte sur 5b43939498 après correction de quatre textes (règles K-59, élision, insécable, graphie arabe) ; fusion simulée sur main à jour, slang sans écart. Fusionnée le 30/11 (f2684335ab). Aucune migration. À prouver par le directeur en production."
+    },
+    {
+      "id": "F0",
+      "vague": 1,
+      "lot": "F0",
+      "titre": "Les menus d'heure des classes proposent 0 h à 23 h (nuit comprise), affichées « 17:00 »",
+      "zone": "écrans",
+      "modele": "sonnet",
+      "depend_de": [],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-f0",
+      "pr": 766,
+      "preuve": "CI verte sur 714dd62303 (le test du formulaire L2 lit désormais le libellé du menu au lieu de « 17 h » recopié). Fusionnée le 30/11 (afa5fdcf10). Aucune migration. Les minutes attendent H1 (serveur)."
+    },
+    {
+      "id": "PORTRAIT-LIENS",
+      "vague": 1,
+      "lot": "PORTRAIT-LIENS",
+      "titre": "Au téléphone en portrait, le tiroir Menu montre toutes les pages de chaque domaine ; une seule liste des pages par domaine, portée par la coquille",
+      "zone": "écrans",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "fusionnee",
+      "branche": "claude/student-management-redesign-c8uhaq-portrait-liens",
+      "pr": 768,
+      "preuve": "Cause globale : en portrait la coquille n'affiche pas le panneau, chaque page recopiait sa liste (Classes et Communications divergeaient). CI verte sur 3dc2a43615 ; fusion simulée sur main à jour, 227 tests de navigation et du nouvel écran verts. Tests de rendu par rôle (élève, élève adulte, tuteur, enseignant, contrôleur, comptable, direction, associé, bureau restreint). Fusionnée le 30/11 (4f794131ac). RESTE : 53 poses manuelles de la sous-navigation (elles lisent la même table) ; compte candidat non testé (pas de coquille de domaine)."
+    },
+    {
+      "id": "PERF-C",
+      "vague": 1,
+      "lot": "PERF-C",
+      "titre": "Performance côté application : onglet caché sans relecture, non-lus légers, liste des fils par pages, photos regroupées",
+      "zone": "écrans et adaptateurs",
+      "modele": "opus",
+      "depend_de": [
+        "PERF-S"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-perf-c",
+      "pr": 769,
+      "preuve": "PR en brouillon ; captures R3 et branchement de com_lister_fils_resume et des photos demandés le 30/11. Relevé en production (29/11) : 96 personnes avec une session active en 24 h, 91 candidats sur 93 lecteurs de la messagerie."
+    },
+    {
+      "id": "LIVRES-1",
+      "vague": 1,
+      "lot": "LIVRES-1",
+      "titre": "Moteur des livres : ressources lourdes (polices du Coran, pages, documents) téléchargées au bon moment, gardées sur l'appareil, hors ligne, sans charge sur la base",
+      "zone": "écrans",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-livres",
+      "pr": null,
+      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur."
     }
   ]
 }
