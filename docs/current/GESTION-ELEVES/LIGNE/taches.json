@@ -971,10 +971,10 @@
       "depend_de": [
         "LIVRES-1"
       ],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-ouverture",
-      "pr": null,
-      "preuve": "Accord du directeur le 30/11 (« on peut avancer maintenant », condition : changer de compte sur le même appareil continue de marcher). Agent lancé le 30/11."
+      "pr": 774,
+      "preuve": "Accord du directeur le 30/11 (« on peut avancer maintenant », condition : changer de compte sur le même appareil continue de marcher). Agent lancé le 30/11. PR #774 relue par le pilote (même origine, GET, sans Range ni Authorization, jamais Supabase ni le site public ni /livres/, ne supprime que ses caches, push inchangé, interrupteurs doux et total). Mesures locales (téléphone ralenti) : 2e ouverture 5,0 → 3,8 s, hors ligne 3,3 s, 1re ouverture inchangée (30 s) et sans rechargement. Choix du pilote : la 1re ouverture après une mise en production sert la nouvelle version (le directeur prouve juste après chaque fusion). Fusionnée le 30/11 (c0f7c43114) après CI entièrement verte sur 6441086f2e. Non prouvé : Safari, Firefox, vrais comptes, vrai push."
     },
     {
       "id": "LIVRES-2",
