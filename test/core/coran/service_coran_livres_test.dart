@@ -14,7 +14,6 @@ import 'package:rewayah_academy/core/coran/corpus_tanzil.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/livre_tranches.dart';
-import 'package:rewayah_academy/core/livres/moteur_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
