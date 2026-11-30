@@ -471,12 +471,26 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       for (final (String id, ActionAnticipee lecture) in confirmees) {
         if (identical(_lectures[id], lecture)) _lectures.remove(id)?.dispose();
       }
-      // PERF-C : la premiere page est relue ; une autre page montree reste a
-      // l'ecran (elle se relit quand on y revient par les fleches).
-      if (_pageMontree > 0 && _pages.isNotEmpty) {
+      // PERF-C : la premiere page est relue. Quand d'autres pages sont deja
+      // lues (fleches, filtre, recherche), elles restent : la nouvelle
+      // premiere page passe devant l'ancienne, dont les fils absents de la
+      // nouvelle sont gardes (un fil pousse plus bas par un message recu ne
+      // disparait pas entre deux pages), et le curseur qui suit reste celui
+      // des pages deja lues. Une autre page montree reste a l'ecran.
+      if (_pages.length > 1 || _pageMontree > 0) {
+        final Set<String> nouveaux = <String>{
+          for (final ResumeFil f in fils) f.id,
+        };
+        final List<ResumeFil> premiere = <ResumeFil>[
+          ...fils,
+          for (final ResumeFil f in _pages.first)
+            if (!nouveaux.contains(f.id)) f,
+        ];
         setState(() {
-          _pages[0] = fils;
-          _apres[0] = suivante;
+          _pages[0] = premiere;
+          if (_pageMontree == 0) {
+            _liste = AsyncValue<List<ResumeFil>>.data(premiere);
+          }
         });
         return;
       }

@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/communications/veille_messages.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/recherche/modeles_recherche.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
@@ -282,6 +283,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(ListeFils.cleLigne('fil-590')), findsOneWidget);
       expect(port.pages, hasLength(12));
+    });
+
+    testWidgets('un signal des messages pendant une recherche relit la '
+        'premiere page sans perdre le fil trouve', (WidgetTester tester) async {
+      final _Port600 port = _Port600();
+      await monterMessages(tester, port: port);
+      await tester.enterText(find.byKey(ClesRechercheFils.champ), '590');
+      await tester.pumpAndSettle();
+      expect(find.byKey(ListeFils.cleLigne('fil-590')), findsOneWidget);
+      final int lues = port.pages.length;
+      ProviderScope.containerOf(tester.element(find.byType(ListeFils)))
+          .read(etatVeilleMessagesProvider.notifier)
+          .relire();
+      await tester.pumpAndSettle();
+      // La premiere page seule est relue ; le fil 590 reste trouve.
+      expect(port.pages.length, lues + 1);
+      expect(find.byKey(ListeFils.cleLigne('fil-590')), findsOneWidget);
     });
 
     testWidgets('« Tous » ne lit que la page montree ; le total n est dit '
