@@ -874,10 +874,10 @@
       "depend_de": [
         "PERF-S"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-equipe-entree",
-      "pr": null,
-      "preuve": "Constat du pilote en production le 30/11, après le message du directeur (« un parcours de combattant […] je pense qu'il y a un doublon quelque part ») : aucune invitation enregistrée pour le compte de test ; une mission accordée directement le 30/11 à 00 h 01 UTC par « Accorder une mission » (liste de tous les comptes, sans acceptation ni avis) ; un enseignant porteur de mission n'a aucun chemin vers les Candidatures (mes_capacites ignore les missions, le routeur n'ouvre la direction que par les capacités). Agent lancé le 30/11 ; relecture indépendante prévue (droits)."
+      "pr": 770,
+      "preuve": "Constat du pilote en production le 30/11, après le message du directeur (« un parcours de combattant […] je pense qu'il y a un doublon quelque part ») : aucune invitation enregistrée pour le compte de test ; une mission accordée directement le 30/11 à 00 h 01 UTC par « Accorder une mission » (liste de tous les comptes, sans acceptation ni avis) ; un enseignant porteur de mission n'a aucun chemin vers les Candidatures (mes_capacites ignore les missions, le routeur n'ouvre la direction que par les capacités). Agent lancé le 30/11 ; relecture indépendante prévue (droits). Fusionnée (#770) puis installée en production le 30/11 (version 20261130103914) : table privée des invitations à mission (RLS, aucun droit d'API), 22 fonctions dont 3 publiques, 8 retouchées, déclencheur sur invitations_associe ; empreintes md5 vérifiées en production (mes_capacites, lister_collaborateurs, repondre_invitation_equipe, ge_equipe_mission_accorder, ge_equipe_direction_valide). Reste la preuve du directeur en production."
     },
     {
       "id": "OF-E0",
@@ -945,8 +945,21 @@
       "depend_de": [],
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-livres",
-      "pr": null,
-      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur."
+      "pr": 771,
+      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur. Appliqué par le directeur le 30/11 (polices du Coran passées de fonts à assets) ; verifier_jetons accepte désormais un commentaire YAML en fin de ligne (deux tests). PR #771 en attente de la CI après FAC-C-DATE."
+    },
+    {
+      "id": "FAC-C-DATE",
+      "vague": 1,
+      "lot": "FAC-C-DATE",
+      "titre": "Construction de la base à partir du 01/12 : deux migrations installées datées par la date du jour, qui cassaient la CI dès le 01/12 ; dates figées à celles de la production (accord du directeur du 30/11)",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-fac-c-date",
+      "pr": 773,
+      "preuve": "Accord du directeur le 30/11 (« Oui, modifie-les »). Production inchangée : schema_migrations porte remb14 en 20261103034610 et paiement_famille_prix en 20261126235758, ces fichiers n'y sont jamais rejoués. CI « Migrations applicables » verte sur ceb28d7a67 ; scénario remb14_delai prouvé à 4 instants de mars."
     }
   ]
 }
