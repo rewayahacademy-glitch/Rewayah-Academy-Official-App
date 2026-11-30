@@ -94,6 +94,11 @@ FiltreCandidatures _etat(FiltreCandidatures f, EtatCandidature e) => f.avec(
   nouveau: () => null,
 );
 
+/// Le filtre de la liste complete des candidats qui attendent l'entretien
+/// (la file « Entretien a planifier »), meme quand la file n'est pas montree.
+FiltreCandidatures filtreEntretienAPlanifier(FiltreCandidatures f) =>
+    _etat(f, EtatCandidature.entretienAPlanifier);
+
 /// Les files, dans l'ordre de la rangee.
 ///
 /// [totalToutes] est le nombre de « Toutes » quand il est connu (lu sur une

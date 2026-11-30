@@ -49,7 +49,12 @@ const Set<String> clesAdresseCandidatures = <String>{
   'jours_min',
   'tri',
   'page',
+  // OF-E0 : la vue « Entretiens a faire en premier » (`vue=entretiens`).
+  'vue',
 };
+
+/// La valeur de `vue` qui ouvre « Entretiens a faire en premier ».
+const String vueEntretiensPremier = 'entretiens';
 
 /// Ce que l'adresse dit : la requete de la liste.
 RequeteCandidatures requeteDepuisAdresse(Map<String, String> q) {

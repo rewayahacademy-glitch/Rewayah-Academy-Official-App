@@ -4572,6 +4572,90 @@
       }
     },
     "candidatures": {
+      "entretiensPremier": {
+        "menu": "Entretiens en premier",
+        "titre": "Entretiens à faire en premier",
+        "bandeauTitre": "Aucun entretien n'a encore été planifié.",
+        "regleFemmes": "Une classe de filles ou de femmes ne s'ouvre qu'avec une enseignante recrutée\u00a0: l'entretien d'une candidate passe en premier.",
+        "sansCreneau": "Aucun créneau d'entretien n'est ouvert.",
+        "resume": "{candidats} ({femmes})\u00a0; {planifies}\u00a0; {creneaux}.",
+        "candidats": {
+          "one": "{n} candidat attend l'entretien",
+          "other": "{n} candidats attendent l'entretien"
+        },
+        "femmes": {
+          "one": "dont {n} femme",
+          "other": "dont {n} femmes"
+        },
+        "planifies": {
+          "one": "{n} entretien planifié",
+          "other": "{n} entretiens planifiés"
+        },
+        "creneaux": {
+          "one": "{n} créneau d'entretien libre",
+          "other": "{n} créneaux d'entretien libres"
+        },
+        "sansCandidate": "Aucune candidate n'est visible pour vous\u00a0: la direction ne lit que les candidats de son côté.",
+        "aucuneCandidate": "Aucune candidate n'attend l'entretien.",
+        "rangement": "Rangés par ce qu'ils débloquent\u00a0: d'abord les publics où des familles attendent sans aucun enseignant recruté (les candidates en premier pour les classes de filles et de femmes), puis les personnes qui attendent vraiment, puis le nombre de personnes débloquées, du plus grand au plus petit, puis les heures données par les familles, puis l'ancienneté de la candidature.",
+        "colonnes": {
+          "rang": "Rang",
+          "personne": "Personne",
+          "debloque": "Débloque",
+          "personnes": "Personnes",
+          "heures": "Heures"
+        },
+        "depuis": {
+          "one": "Dossier en attente depuis {n} jour",
+          "other": "Dossier en attente depuis {n} jours"
+        },
+        "aujourdhui": "Dossier reçu aujourd'hui",
+        "segment": "{cote} {tranche}, en {langue}",
+        "cotes": {
+          "garcons": "Garçons",
+          "filles": "Filles",
+          "hommes": "Hommes",
+          "femmes": "Femmes"
+        },
+        "tranches": {
+          "enfant_6_9": "de 6 à 9 ans",
+          "enfant_10_13": "de 10 à 13 ans",
+          "ado_14_17": "de 14 à 17 ans",
+          "adulte_18_plus": "de 18 ans et plus"
+        },
+        "autres": {
+          "one": "et {n} autre public",
+          "other": "et {n} autres publics"
+        },
+        "aucunSegment": "Aucune demande en attente dans ses langues.",
+        "heures": {
+          "toutes": "Ses heures couvrent toutes celles des familles",
+          "unePartie": "Ses heures couvrent une partie de celles des familles",
+          "nonDonnees": "Les familles n'ont pas donné d'heures",
+          "aucune": "Ses heures ne couvrent aucune de celles des familles"
+        },
+        "planifierDe": "Planifier l'entretien\u00a0: {nom}",
+        "nonPlanifiable": "Vous ne pouvez pas planifier cet entretien depuis ce dossier.",
+        "horsListe": {
+          "one": "{n} autre candidat prêt ne couvre aucune demande en attente\u00a0: il est dans la liste complète.",
+          "other": "{n} autres candidats prêts ne couvrent aucune demande en attente\u00a0: ils sont dans la liste complète."
+        },
+        "voirPlus": "Voir plus",
+        "voirTous": {
+          "one": "Voir le candidat en attente",
+          "other": "Voir les {n}"
+        },
+        "voirTousSansNombre": "Voir tous les candidats en attente",
+        "videAucuneDemande": "Aucune famille n'attend de classe pour l'instant\u00a0: aucun entretien ne débloque de demande.",
+        "videAucunPret": "Aucun candidat n'est prêt pour l'entretien\u00a0: les dossiers en cours n'ont pas encore passé toutes les vérifications.",
+        "videNeCouvrePas": "Des candidats attendent l'entretien, mais aucun ne peut enseigner dans une langue ou pour un public où des familles attendent.",
+        "videInconnue": "Aucun entretien à ranger pour le moment.",
+        "erreurTitre": "La liste des entretiens n'a pas pu être lue",
+        "erreurPhrase": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Réessayer\u00a0»\u00a0; si cela dure, ouvrez la liste complète des candidats.",
+        "sansDonnees": "La liste des entretiens n'a pas pu être chargée",
+        "curseurPerime": "La liste a changé depuis votre dernière lecture\u00a0: elle reprend au début.",
+        "plusEchec": "La suite de la liste n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Voir plus\u00a0» pour réessayer."
+      },
       "liste": {
         "titreGesteNonFait": "Geste non fait",
         "ouvrirDossier": "Ouvrir le dossier",
