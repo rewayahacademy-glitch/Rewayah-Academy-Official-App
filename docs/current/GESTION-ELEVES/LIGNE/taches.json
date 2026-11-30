@@ -956,10 +956,10 @@
       "zone": "serveur",
       "modele": "opus",
       "depend_de": [],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-fac-c-date",
       "pr": 773,
-      "preuve": "Accord du directeur le 30/11 (« Oui, modifie-les »). Production inchangée : schema_migrations porte remb14 en 20261103034610 et paiement_famille_prix en 20261126235758, ces fichiers n'y sont jamais rejoués. CI « Migrations applicables » verte sur ceb28d7a67 ; scénario remb14_delai prouvé à 4 instants de mars."
+      "preuve": "Accord du directeur le 30/11 (« Oui, modifie-les »). Production inchangée : schema_migrations porte remb14 en 20261103034610 et paiement_famille_prix en 20261126235758, ces fichiers n'y sont jamais rejoués. CI « Migrations applicables » verte sur ceb28d7a67 ; scénario remb14_delai prouvé à 4 instants de mars. Fusionnée le 30/11 (#773, faea1a6ec5) après CI entièrement verte sur ceb28d7a67 (migrations, 6 lots Flutter, build web, captures R3). Aucune installation en production : ces deux migrations y sont déjà, sous leurs versions horodatées."
     }
   ]
 }
