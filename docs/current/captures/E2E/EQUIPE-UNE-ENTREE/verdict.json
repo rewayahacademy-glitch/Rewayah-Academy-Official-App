@@ -1,0 +1,56 @@
+{
+  "lot": "EQUIPE-UNE-ENTREE",
+  "date": "2026-11-30",
+  "banc": "tests de widget sur le vrai routeur (coque d'administration comprise), ports factices ; aucune base de production",
+  "commande": "CAPTURE_DIR=docs/current/captures/E2E/EQUIPE-UNE-ENTREE flutter test --no-pub test/features/admin_equipe_direction/une_entree_test.dart test/router/bureau_mission_test.dart",
+  "largeurs": ["1440", "390"],
+  "captures": [
+    {
+      "fichier": "feuille-inviter-mission-{1440,390}.png",
+      "montre": "La feuille « Inviter une personne » (super administrateur) : le bloc « Candidatures des enseignants », une mission choisie, la phrase du côté, les langues.",
+      "texte_verifie": "Candidatures des enseignants",
+      "verdict": "vert"
+    },
+    {
+      "fichier": "feuille-recherche-{1440,390}.png",
+      "montre": "La recherche « Une personne déjà inscrite » : une personne déjà dans l'équipe le dit sur sa ligne, sans carte à choisir.",
+      "texte_verifie": "déjà dans l'équipe : changez ses droits depuis sa page.",
+      "verdict": "vert"
+    },
+    {
+      "fichier": "equipe-liste-{1440,390}.png",
+      "montre": "LA liste des collaborateurs : un enseignant porteur de mission avec « Mission : Candidatures des hommes » ; une invitation avec « Mission prévue » ; plus de « Accorder une mission ».",
+      "texte_verifie": "Mission : Candidatures des hommes",
+      "verdict": "vert"
+    },
+    {
+      "fichier": "collaborateur-mission-{1440,390}.png",
+      "montre": "La page d'un collaborateur : la section « Candidatures des enseignants » (sa mission, le côté, la salle, « sans fin », le menu Changer ou Retirer) et « Donner une mission ».",
+      "texte_verifie": "Candidatures des enseignants",
+      "verdict": "vert"
+    },
+    {
+      "fichier": "ligne-invitee-mission-{1440,390}.png",
+      "montre": "La ligne d'invitation que lit la personne invitée : la mission proposée (nom, gestes, salle) avant d'accepter ; aucune ligne de capacités pour une invitation « mission seule ».",
+      "texte_verifie": "Si vous acceptez, vous travaillerez sur les candidatures des enseignants",
+      "verdict": "vert"
+    },
+    {
+      "fichier": "bureau-enseignant-mission-{1440,390}.png",
+      "montre": "Un enseignant qui ne porte qu'une mission entre par /admin sur les Candidatures ; la barre ne montre que l'Équipe et son seul sous-lien « Candidatures ».",
+      "texte_verifie": "Candidat Essai",
+      "verdict": "vert"
+    },
+    {
+      "fichier": "bureau-enseignant-mission-entree-{1440,390}.png",
+      "montre": "Le menu du compte de cet enseignant (ordinateur) : « Bureau de la direction ».",
+      "texte_verifie": "Bureau de la direction (vérifié dans le test de navigation)",
+      "verdict": "vert"
+    }
+  ],
+  "limites": [
+    "Captures de tests de widget sur des ports factices : elles prouvent l'écran, pas le serveur. Le serveur est prouvé par supabase/tests/scenarios_equipe_une_entree.sql sur Postgres 16 neuf.",
+    "Au téléphone, la page des Candidatures d'un porteur de mission n'a pas de titre : la sous-navigation d'un seul onglet n'est pas montrée (même rendu que pour un associé aujourd'hui).",
+    "Aucune capture en arabe ni en thème sombre dans ce lot."
+  ]
+}

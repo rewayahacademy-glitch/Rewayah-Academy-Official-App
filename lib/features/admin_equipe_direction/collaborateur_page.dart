@@ -12,12 +12,20 @@
 // rend, et le serveur refuse ce qui n'est pas permis (`soi_meme`,
 // `capacite_non_delegable`...). Sans la capacite `equipe.capacites`, la liste
 // se lit sans case.
+//
+// EQUIPE-UNE-ENTREE (30/11/2026) : pour une personne deja dans l'equipe, sa
+// mission sur les candidatures des enseignants se donne, se change ou se retire
+// ici (le super administrateur seul, comme le serveur l'exige) ; « Accorder une
+// mission » et sa liste de tous les comptes n'existent plus.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/equipe/modeles_equipe.dart' show Attribution;
+import '../../core/equipe/port_equipe.dart'
+    show attributionsDeProvider, missionsProvider, portEquipeProvider;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/modeles_equipe_direction.dart';
 import '../../core/gestion_eleves/port_equipe_direction.dart';
@@ -40,6 +48,10 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
+import '../admin_equipe/feuilles_equipe.dart'
+    show FeuilleAMotif, FeuilleMissionPersonne, GesteAMotif;
+import '../admin_equipe/libelles_equipe.dart'
+    show libelleCoteEquipe, phraseDuree, phrasePerimetre;
 import 'equipe_direction_page.dart' show EquipeDirectionPage;
 import 'feuilles_equipe_direction.dart';
 import 'libelles_equipe_direction.dart';
@@ -63,6 +75,14 @@ class CollaborateurPage extends ConsumerStatefulWidget {
 
   /// La cle de « Annuler les changements ».
   static const Key cleAnnuler = ValueKey<String>('collaborateur-annuler');
+
+  /// La cle de la section des missions (EQUIPE-UNE-ENTREE).
+  static const Key cleMissions = ValueKey<String>('collaborateur-missions');
+
+  /// La cle de « Donner une mission ».
+  static const Key cleDonnerMission = ValueKey<String>(
+    'collaborateur-donner-mission',
+  );
 
   @override
   ConsumerState<CollaborateurPage> createState() => _EtatCollaborateur();
@@ -158,6 +178,61 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
       ..invalidate(equipeDirectionProvider);
     if (m != null) setState(() => _message = m);
   }
+
+  /// Ouvre une feuille de mission, puis relit la page (un geste dont la reponse
+  /// s'est perdue doit s'y voir : D5).
+  Future<void> _gesteMission(
+    String titre,
+    Widget Function(VoidCallback fermer, ValueChanged<String> fini) corps,
+  ) async {
+    final String? m = await AppBottomSheet.ouvrir<String>(
+      context,
+      titre: titre,
+      constructeur: (BuildContext contexte) => corps(
+        () => Navigator.of(contexte).pop(),
+        (String m) => Navigator.of(contexte).pop(m),
+      ),
+    );
+    if (!mounted) return;
+    ref
+      ..invalidate(attributionsDeProvider(widget.profilId))
+      ..invalidate(collaborateurProvider(widget.profilId))
+      ..invalidate(equipeDirectionProvider)
+      ..invalidate(missionsProvider);
+    if (m != null) setState(() => _message = m);
+  }
+
+  void _donnerMission(Collaborateur c) => _gesteMission(
+    t.ge.equipe.uneEntree.feuille.titreDonner,
+    (VoidCallback fermer, ValueChanged<String> fini) => FeuilleMissionPersonne(
+      profil: c.ligne.id,
+      nom: nomAffiche(c.ligne),
+      onFini: fini,
+      onAnnuler: fermer,
+    ),
+  );
+
+  void _changerMission(Collaborateur c, Attribution a) => _gesteMission(
+    t.ge.equipe.uneEntree.feuille.titreChanger,
+    (VoidCallback fermer, ValueChanged<String> fini) => FeuilleMissionPersonne(
+      profil: c.ligne.id,
+      nom: nomAffiche(c.ligne),
+      attribution: a,
+      onFini: fini,
+      onAnnuler: fermer,
+    ),
+  );
+
+  void _retirerMission(Collaborateur c, Attribution a) => _gesteMission(
+    t.admin.equipe.feuille.retirer.titre,
+    (VoidCallback fermer, ValueChanged<String> fini) => FeuilleAMotif(
+      geste: GesteAMotif.retirer,
+      cible: a.id,
+      nom: nomAffiche(c.ligne),
+      onFini: fini,
+      onAnnuler: fermer,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -343,6 +418,13 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        // EQUIPE-UNE-ENTREE : la mission sur les candidatures, au super
+        // administrateur seul (le serveur l'exige aussi).
+        if (caps.superAdministrateur &&
+            ref.watch(portEquipeProvider) != null) ...<Widget>[
+          _missions(c, modifiable),
+          Ecart.vXl,
+        ],
         // Ce que le super administrateur garde.
         SectionHeader(titre: r.garde.titre),
         Ecart.vSm,
@@ -377,6 +459,78 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
           EmptyState(message: r.historique.aucune, icone: AppIcons.dossiers)
         else
           _historique(c.historique),
+      ],
+    );
+  }
+
+  Widget _missions(Collaborateur c, bool modifiable) {
+    final r = t.ge.equipe.uneEntree.section;
+    final AsyncValue<List<Attribution>> attributions = ref.watch(
+      attributionsDeProvider(c.ligne.id),
+    );
+    return Column(
+      key: CollaborateurPage.cleMissions,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SectionHeader(titre: r.titre, compteur: attributions.value?.length),
+        Ecart.vSm,
+        Text(r.phraseCollaborateur),
+        Ecart.vMd,
+        BlocAsynchrone<List<Attribution>>(
+          valeur: attributions,
+          squelette: const Skeleton.texte(lignes: 2),
+          onReessayer: () => ref.invalidate(attributionsDeProvider(c.ligne.id)),
+          estVide: (List<Attribution> l) => l.isEmpty,
+          vide: EmptyState(message: r.aucune, icone: AppIcons.dossiers),
+          construire: (List<Attribution> l) => CarteLignes(
+            lignes: <Widget>[
+              for (final Attribution a in l)
+                SettingRow(
+                  key: ValueKey<String>('collaborateur-mission-${a.id}'),
+                  title: a.mission,
+                  description: <String>[
+                    if (libelleCoteEquipe(a.perimetre.cote)
+                        case final String cote)
+                      t.admin.equipe.cote.ligne(cote: cote),
+                    phrasePerimetre(a.perimetre),
+                    phraseDuree(a.fin),
+                  ].join(' · '),
+                  controle: modifiable
+                      ? MenuActions(
+                          points: true,
+                          libelle: r.menu(mission: a.mission),
+                          actions: <EntreeAction>[
+                            EntreeAction(
+                              libelle: r.changer,
+                              onChoix: () => _changerMission(c, a),
+                            ),
+                            EntreeAction(
+                              libelle: t.admin.equipe.menu.retirer,
+                              destructif: true,
+                              separateurAvant: true,
+                              onChoix: () => _retirerMission(c, a),
+                            ),
+                          ],
+                        )
+                      : null,
+                ),
+            ],
+          ),
+        ),
+        if (modifiable) ...<Widget>[
+          Ecart.vMd,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              key: CollaborateurPage.cleDonnerMission,
+              libelle: r.donner,
+              niveau: NiveauAction.tertiaire,
+              pleineLargeur: false,
+              compacte: true,
+              onPress: () => _donnerMission(c),
+            ),
+          ),
+        ],
       ],
     );
   }

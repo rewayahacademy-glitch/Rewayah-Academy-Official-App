@@ -1,9 +1,9 @@
 // BE-2b : l'adaptateur Supabase de l'ecran « Equipe ». Il transmet les portes de
 // BE-2a-1 (`creer_mission`, `archiver_mission`, `accorder_mission`,
 // `retirer_mission`, `lister_*`), celles de BE-2a-2 (`inviter_associe`,
-// `revoquer_invitation_associe`, `invitations_associe_admin`) et les lectures de
-// BE-2b (`lister_personnes_mission`, `lister_gestes_mission`). Il ne calcule
-// rien : le serveur decide. `42501` dit « non autorise » (la double verification
+// `revoquer_invitation_associe`, `invitations_associe_admin`), la lecture de
+// BE-2b (`lister_gestes_mission`) et `changer_mission` (EQUIPE-UNE-ENTREE). Il
+// ne calcule rien : le serveur decide. `42501` dit « non autorise » (la double verification
 // manque : l'ecran la demande puis rejoue), `PGRST202` / `42883` dit « pas
 // encore verse », `22023` dit « parametre refuse » (une cause nommee).
 library;
@@ -60,10 +60,13 @@ class EquipeSupabase implements PortEquipe {
   );
 
   @override
-  Future<List<PersonneMission>> personnes() async => _liste<PersonneMission>(
-    await _rpc('lister_personnes_mission'),
-    PersonneMission.depuisJson,
-  );
+  Future<List<Attribution>> attributionsDe(String profil) async =>
+      _liste<Attribution>(
+        await _rpc('lister_attributions', <String, dynamic>{
+          'p_filtre': <String, dynamic>{'profil': profil, 'actives': true},
+        }),
+        Attribution.depuisJson,
+      );
 
   @override
   Future<List<String>> gestesOuverts() async {
@@ -126,6 +129,26 @@ class EquipeSupabase implements PortEquipe {
       'p_perimetre': perimetreEnvoye(langues: langues, etapes: etapes),
       'p_debut': debut?.toUtc().toIso8601String(),
       'p_fin': fin?.toUtc().toIso8601String(),
+      'p_cle': cle,
+    });
+    if (id is! String) throw const FormatException('Identifiant attendu.');
+    return id;
+  }
+
+  @override
+  Future<String> changer({
+    required String attribution,
+    String? mission,
+    required List<String> langues,
+    required List<String> etapes,
+    required String motif,
+    required String cle,
+  }) async {
+    final Object? id = await _rpc('changer_mission', <String, dynamic>{
+      'p_attribution': attribution,
+      'p_mission': mission,
+      'p_perimetre': perimetreEnvoye(langues: langues, etapes: etapes),
+      'p_motif': motif,
       'p_cle': cle,
     });
     if (id is! String) throw const FormatException('Identifiant attendu.');

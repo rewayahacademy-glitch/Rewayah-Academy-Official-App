@@ -14179,6 +14179,7 @@ class _Traductions$ge$equipe$en extends Traductions$ge$equipe$fr {
 	@override late final _Traductions$ge$equipe$refus$en refus = _Traductions$ge$equipe$refus$en._(_root);
 	@override late final _Traductions$ge$equipe$capacites$en capacites = _Traductions$ge$equipe$capacites$en._(_root);
 	@override late final _Traductions$ge$equipe$monInvitation$en monInvitation = _Traductions$ge$equipe$monInvitation$en._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$en uneEntree = _Traductions$ge$equipe$uneEntree$en._(_root);
 }
 
 // Path: ge.antifuite
@@ -26457,6 +26458,10 @@ class _Traductions$ge$equipe$refus$en extends Traductions$ge$equipe$refus$fr {
 	@override String get capacite_non_detenue => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.';
 	@override String get invitation_close => 'This invitation is no longer pending. Reload the page to see what happened.';
 	@override String get invitation_expiree => 'This invitation has expired. Ask the management to invite you again.';
+	@override String get deja_equipe => 'This person is already on the team. Open their page to change what they can do.';
+	@override String get mission_reservee => 'Only the super administrator gives a mission on applications. Choose "No mission", or ask them.';
+	@override String get mission_indisponible => 'This mission no longer exists or was archived. Choose another one.';
+	@override String get genre_inconnu => 'This person\'s gender is unknown: a mission is held on their side. Complete their account first.';
 }
 
 // Path: ge.equipe.capacites
@@ -26487,6 +26492,22 @@ class _Traductions$ge$equipe$monInvitation$en extends Traductions$ge$equipe$monI
 	@override String get refuser => 'Decline the invitation';
 	@override String get accepte => 'You accepted: the management gave you the planned rights.';
 	@override String get refuse => 'Invitation declined. Nothing changed for you.';
+}
+
+// Path: ge.equipe.uneEntree
+class _Traductions$ge$equipe$uneEntree$en extends Traductions$ge$equipe$uneEntree$fr {
+	_Traductions$ge$equipe$uneEntree$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get rechercheAide => 'Type at least two letters of their name, their ID number or their full e-mail address. Only the people who match are shown.';
+	@override String get aucuneCapacite => 'No capability';
+	@override String get aucuneCapaciteAide => 'Choose this for a person who only helps with applications: they will have the mission only.';
+	@override late final _Traductions$ge$equipe$uneEntree$mission$en mission = _Traductions$ge$equipe$uneEntree$mission$en._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$section$en section = _Traductions$ge$equipe$uneEntree$section$en._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$feuille$en feuille = _Traductions$ge$equipe$uneEntree$feuille$en._(_root);
+	@override late final _Traductions$ge$equipe$uneEntree$monInvitation$en monInvitation = _Traductions$ge$equipe$uneEntree$monInvitation$en._(_root);
 }
 
 // Path: ge.antifuite.vues
@@ -31224,6 +31245,7 @@ class _Traductions$ge$equipe$invitation$raisons$en extends Traductions$ge$equipe
 	@override String get deja_invite => 'an invitation already awaits their answer.';
 	@override String get soi_meme => 'you cannot invite yourself.';
 	@override String get autre => 'they cannot be invited right now.';
+	@override String get deja_equipe => 'already on the team: change their rights from their page.';
 }
 
 // Path: ge.equipe.collaborateur.capacites
@@ -31364,6 +31386,74 @@ class _Traductions$ge$equipe$capacites$inconnue$en extends Traductions$ge$equipe
 	// Translations
 	@override String get titre => 'Another capability';
 	@override String get aide => 'This version of the app cannot describe it yet.';
+}
+
+// Path: ge.equipe.uneEntree.mission
+class _Traductions$ge$equipe$uneEntree$mission$en extends Traductions$ge$equipe$uneEntree$mission$fr {
+	_Traductions$ge$equipe$uneEntree$mission$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Teacher applications';
+	@override String get aide => 'Optional. A mission is the only right on teacher applications. It is given to the person only if they accept the invitation.';
+	@override String get aideObligatoire => 'A mission is the only right on teacher applications. Choose it, then its limits.';
+	@override String get aucune => 'No mission';
+	@override String get aucuneAide => 'The person will not see teacher applications.';
+	@override String get aucuneMissionCreee => 'No mission exists yet. Create one in "Recruitment missions", at the bottom of the team page.';
+	@override String get lectureEchec => 'The missions could not be read. Reload the page.';
+	@override String get manquante => 'Choose a mission.';
+	@override String get cote => 'The side is the person\'s own: they will only see the teacher applications of their side.';
+	@override String ligne({required Object noms}) => 'Mission: ${noms}';
+	@override String proposee({required Object nom}) => 'Planned mission: ${nom}';
+	@override String phrase({required Object nom, required Object gestes, required Object perimetre}) => '"${nom}": ${gestes}, on ${perimetre}';
+	@override String phraseCourte({required Object nom, required Object perimetre}) => '"${nom}", on ${perimetre}';
+}
+
+// Path: ge.equipe.uneEntree.section
+class _Traductions$ge$equipe$uneEntree$section$en extends Traductions$ge$equipe$uneEntree$section$fr {
+	_Traductions$ge$equipe$uneEntree$section$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Teacher applications';
+	@override String get phrase => 'The missions themselves. A mission is given to a person by inviting them, or from their page if they are already on the team.';
+	@override String get phraseCollaborateur => 'Their missions open the teacher applications of their side, within their limits, and nothing else.';
+	@override String get aucune => 'No mission.';
+	@override String get donner => 'Give a mission';
+	@override String get changer => 'Change the mission';
+	@override String menu({required Object mission}) => 'Other actions: ${mission}';
+}
+
+// Path: ge.equipe.uneEntree.feuille
+class _Traductions$ge$equipe$uneEntree$feuille$en extends Traductions$ge$equipe$uneEntree$feuille$fr {
+	_Traductions$ge$equipe$uneEntree$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titreDonner => 'Give a mission';
+	@override String get titreChanger => 'Change the mission';
+	@override String get consequenceDonner => 'This person is already on the team: the mission applies right away. Their account does not change.';
+	@override String get consequenceChanger => 'The old mission ends and the new one starts right away, in a single step. Their account does not change.';
+	@override String get donner => 'Give the mission';
+	@override String get changer => 'Save the change';
+	@override String get donnee => 'Mission given. It applies from their next action.';
+	@override String get changee => 'Mission changed. It applies from their next action.';
+	@override String get motifTropLong => '240 characters at most.';
+}
+
+// Path: ge.equipe.uneEntree.monInvitation
+class _Traductions$ge$equipe$uneEntree$monInvitation$en extends Traductions$ge$equipe$uneEntree$monInvitation$fr {
+	_Traductions$ge$equipe$uneEntree$monInvitation$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String mission({required Object mission}) => 'If you accept, you will also work on teacher applications: ${mission}.';
+	@override String get accepteMission => 'You accepted. The applications open from "Management office", in your account menu.';
+	@override String missionSeule({required Object mission}) => 'If you accept, you will work on teacher applications: ${mission}.';
 }
 
 // Path: ge.antifuite.ligne.types
@@ -48848,6 +48938,7 @@ extension on TraductionsEn {
 			'ge.equipe.invitation.raisons.deja_invite' => 'an invitation already awaits their answer.',
 			'ge.equipe.invitation.raisons.soi_meme' => 'you cannot invite yourself.',
 			'ge.equipe.invitation.raisons.autre' => 'they cannot be invited right now.',
+			'ge.equipe.invitation.raisons.deja_equipe' => 'already on the team: change their rights from their page.',
 			'ge.equipe.collaborateur.titre' => 'Collaborator',
 			'ge.equipe.collaborateur.retour' => 'Back to the team',
 			'ge.equipe.collaborateur.introuvableTitre' => 'This person is no longer in the team',
@@ -48934,6 +49025,10 @@ extension on TraductionsEn {
 			'ge.equipe.refus.capacite_non_detenue' => 'You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.',
 			'ge.equipe.refus.invitation_close' => 'This invitation is no longer pending. Reload the page to see what happened.',
 			'ge.equipe.refus.invitation_expiree' => 'This invitation has expired. Ask the management to invite you again.',
+			'ge.equipe.refus.deja_equipe' => 'This person is already on the team. Open their page to change what they can do.',
+			'ge.equipe.refus.mission_reservee' => 'Only the super administrator gives a mission on applications. Choose "No mission", or ask them.',
+			'ge.equipe.refus.mission_indisponible' => 'This mission no longer exists or was archived. Choose another one.',
+			'ge.equipe.refus.genre_inconnu' => 'This person\'s gender is unknown: a mission is held on their side. Complete their account first.',
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Registrations',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'See the requests',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Read registration requests, interrupted registrations and refusals.',
@@ -48972,13 +49067,13 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.classes.transferer.titre' => 'Transfer a student',
 			'ge.equipe.capacites.rubriques.classes.transferer.aide' => 'Move them to a parallel class.',
 			'ge.equipe.capacites.rubriques.classes.gerer.titre' => 'Manage the classes',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.classes.gerer.aide' => 'Create, close or merge a class, change the teacher or the time slot.',
 			'ge.equipe.capacites.rubriques.evaluation.titre' => 'Assessment',
 			'ge.equipe.capacites.rubriques.evaluation.organiser.titre' => 'Organise an assessment',
 			'ge.equipe.capacites.rubriques.evaluation.organiser.aide' => 'Create an assessment class, place students in it, name the assessors.',
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.titre' => 'Assess a student',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.evaluation.evaluer.aide' => 'Write the result of an assessment.',
 			'ge.equipe.capacites.rubriques.evaluation.publier.titre' => 'Publish a result',
 			'ge.equipe.capacites.rubriques.evaluation.publier.aide' => 'Make it visible to the family.',
@@ -49042,6 +49137,41 @@ extension on TraductionsEn {
 			'ge.equipe.monInvitation.refuser' => 'Decline the invitation',
 			'ge.equipe.monInvitation.accepte' => 'You accepted: the management gave you the planned rights.',
 			'ge.equipe.monInvitation.refuse' => 'Invitation declined. Nothing changed for you.',
+			'ge.equipe.uneEntree.rechercheAide' => 'Type at least two letters of their name, their ID number or their full e-mail address. Only the people who match are shown.',
+			'ge.equipe.uneEntree.aucuneCapacite' => 'No capability',
+			'ge.equipe.uneEntree.aucuneCapaciteAide' => 'Choose this for a person who only helps with applications: they will have the mission only.',
+			'ge.equipe.uneEntree.mission.titre' => 'Teacher applications',
+			'ge.equipe.uneEntree.mission.aide' => 'Optional. A mission is the only right on teacher applications. It is given to the person only if they accept the invitation.',
+			'ge.equipe.uneEntree.mission.aideObligatoire' => 'A mission is the only right on teacher applications. Choose it, then its limits.',
+			'ge.equipe.uneEntree.mission.aucune' => 'No mission',
+			'ge.equipe.uneEntree.mission.aucuneAide' => 'The person will not see teacher applications.',
+			'ge.equipe.uneEntree.mission.aucuneMissionCreee' => 'No mission exists yet. Create one in "Recruitment missions", at the bottom of the team page.',
+			'ge.equipe.uneEntree.mission.lectureEchec' => 'The missions could not be read. Reload the page.',
+			'ge.equipe.uneEntree.mission.manquante' => 'Choose a mission.',
+			'ge.equipe.uneEntree.mission.cote' => 'The side is the person\'s own: they will only see the teacher applications of their side.',
+			'ge.equipe.uneEntree.mission.ligne' => ({required Object noms}) => 'Mission: ${noms}',
+			'ge.equipe.uneEntree.mission.proposee' => ({required Object nom}) => 'Planned mission: ${nom}',
+			'ge.equipe.uneEntree.mission.phrase' => ({required Object nom, required Object gestes, required Object perimetre}) => '"${nom}": ${gestes}, on ${perimetre}',
+			'ge.equipe.uneEntree.mission.phraseCourte' => ({required Object nom, required Object perimetre}) => '"${nom}", on ${perimetre}',
+			'ge.equipe.uneEntree.section.titre' => 'Teacher applications',
+			'ge.equipe.uneEntree.section.phrase' => 'The missions themselves. A mission is given to a person by inviting them, or from their page if they are already on the team.',
+			'ge.equipe.uneEntree.section.phraseCollaborateur' => 'Their missions open the teacher applications of their side, within their limits, and nothing else.',
+			'ge.equipe.uneEntree.section.aucune' => 'No mission.',
+			'ge.equipe.uneEntree.section.donner' => 'Give a mission',
+			'ge.equipe.uneEntree.section.changer' => 'Change the mission',
+			'ge.equipe.uneEntree.section.menu' => ({required Object mission}) => 'Other actions: ${mission}',
+			'ge.equipe.uneEntree.feuille.titreDonner' => 'Give a mission',
+			'ge.equipe.uneEntree.feuille.titreChanger' => 'Change the mission',
+			'ge.equipe.uneEntree.feuille.consequenceDonner' => 'This person is already on the team: the mission applies right away. Their account does not change.',
+			'ge.equipe.uneEntree.feuille.consequenceChanger' => 'The old mission ends and the new one starts right away, in a single step. Their account does not change.',
+			'ge.equipe.uneEntree.feuille.donner' => 'Give the mission',
+			'ge.equipe.uneEntree.feuille.changer' => 'Save the change',
+			'ge.equipe.uneEntree.feuille.donnee' => 'Mission given. It applies from their next action.',
+			'ge.equipe.uneEntree.feuille.changee' => 'Mission changed. It applies from their next action.',
+			'ge.equipe.uneEntree.feuille.motifTropLong' => '240 characters at most.',
+			'ge.equipe.uneEntree.monInvitation.mission' => ({required Object mission}) => 'If you accept, you will also work on teacher applications: ${mission}.',
+			'ge.equipe.uneEntree.monInvitation.accepteMission' => 'You accepted. The applications open from "Management office", in your account menu.',
+			'ge.equipe.uneEntree.monInvitation.missionSeule' => ({required Object mission}) => 'If you accept, you will work on teacher applications: ${mission}.',
 			'ge.antifuite.masque' => 'Contact details hidden',
 			'ge.antifuite.masqueAide' => 'A number, an address or a link was masked in this message.',
 			'ge.antifuite.titre' => 'Masked contacts',
@@ -49451,6 +49581,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.placement.places' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No place available', one: '${n} place available', other: '${n} places available', ), 
 			'ge.eleves.dossier.placement.sansEnseignant' => 'Waiting for a teacher',
 			'ge.eleves.dossier.placement.enseignant' => ({required Object nom}) => 'With ${nom}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.placement.pourquoi' => 'Why?',
 			'ge.eleves.dossier.placement.reduire' => 'Collapse',
 			'ge.eleves.dossier.placement.placer' => 'Place here',
@@ -49491,8 +49623,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.signalements.clos' => 'Closed',
 			'ge.eleves.dossier.signalements.traiter' => 'A report is handled from the management alerts.',
 			'ge.eleves.dossier.journal.titre' => 'Action log',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.journal.aucun' => 'No action recorded for this student.',
 			'ge.eleves.dossier.journal.par' => ({required Object nom}) => 'by ${nom}',
 			'ge.eleves.dossier.journal.parAgent' => 'by the AI assistant',

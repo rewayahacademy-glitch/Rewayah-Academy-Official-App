@@ -4,6 +4,12 @@
 // reglage de qui recoit quelle alerte (C8). Cliquer une personne ouvre sa page,
 // ou se decident ses capacites une par une, par rubrique.
 //
+// EQUIPE-UNE-ENTREE (30/11/2026) : « Inviter une personne » est la seule porte
+// pour donner des droits a quelqu'un (capacites et, pour le super
+// administrateur, une mission sur les candidatures) ; les porteurs de mission
+// sont dans la liste des collaborateurs ; la section du bas ne garde que les
+// missions elles-memes, repliee.
+//
 // L'ecran lit une capacite, jamais un role : `equipe.voir` ouvre la page,
 // `equipe.inviter` montre « Inviter un collaborateur », `equipe.notifications`
 // rend les alertes reglables. Une commande que la personne ne peut pas
@@ -401,7 +407,14 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
               libelleRoleCollaborateur(p.role),
               r.capacites(n: p.capacites),
               r.dossiers(n: p.dossiers),
-              if (p.missions > 0) r.missions(n: p.missions),
+              // EQUIPE-UNE-ENTREE : les porteurs de mission sont dans cette
+              // liste, avec le nom de leurs missions.
+              if (p.missionsNoms.isNotEmpty)
+                t.ge.equipe.uneEntree.mission.ligne(
+                  noms: p.missionsNoms.join(', '),
+                )
+              else if (p.missions > 0)
+                r.missions(n: p.missions),
               if (p.compte.isNotEmpty && p.compte != 'active') r.compteInactif,
               if (p.depuisLe != null) r.depuis(date: dateCourte(p.depuisLe!)),
             ].join(' · '),
@@ -439,11 +452,13 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
                     : r.attendSaReponse,
               if (i.expireLe != null && !i.refusee)
                 r.expire(date: dateCourte(i.expireLe!)),
-              r.capacitesPrevues(n: i.capacitesPrevues.length),
+              if (i.capacitesPrevues.isNotEmpty || i.mission == null)
+                r.capacitesPrevues(n: i.capacitesPrevues.length),
+              if (i.mission case final MissionProposee m)
+                t.ge.equipe.uneEntree.mission.proposee(nom: m.nom),
             ].join(' · '),
-            controle: horsLigne ||
-                    i.refusee ||
-                    !c.a(CapaciteDirection.equipeInviter)
+            controle:
+                horsLigne || i.refusee || !c.a(CapaciteDirection.equipeInviter)
                 ? null
                 : MenuActions(
                     points: true,

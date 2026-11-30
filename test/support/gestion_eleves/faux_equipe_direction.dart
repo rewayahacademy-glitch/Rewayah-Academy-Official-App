@@ -592,6 +592,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
     String courriel,
     String nom, {
     List<String>? capacites,
+    MissionDemandee? mission,
     required String motif,
     required String cle,
   }) async {
@@ -599,6 +600,7 @@ class FauxEquipeDirection implements PortEquipeDirection {
       'courriel': courriel,
       'nom': nom,
       'capacites': capacites,
+      'mission': mission?.versJson(),
       'motif': motif,
       'cle': cle,
     });
@@ -623,11 +625,13 @@ class FauxEquipeDirection implements PortEquipeDirection {
   Future<ReponseGeste> inviterInscrit(
     String profil, {
     List<String>? capacites,
+    MissionDemandee? mission,
     required String motif,
     required String cle,
   }) => _geste('inviterInscrit', <String, Object?>{
     'profil': profil,
     'capacites': capacites,
+    'mission': mission?.versJson(),
     'motif': motif,
     'cle': cle,
   });
@@ -644,7 +648,8 @@ class FauxEquipeDirection implements PortEquipeDirection {
   });
 
   @override
-  Future<MonInvitationEquipe?> monInvitation() => _lire(() => monInvitationDeTest);
+  Future<MonInvitationEquipe?> monInvitation() =>
+      _lire(() => monInvitationDeTest);
 
   @override
   Future<ReponseGeste> repondreInvitation(

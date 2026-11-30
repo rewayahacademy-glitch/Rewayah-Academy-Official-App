@@ -1,4 +1,7 @@
 // Le faux port de l'ecran « Equipe » (BE-2b) et ses lignes de test.
+// EQUIPE-UNE-ENTREE : il garde les accords, changements et retraits recus
+// (`accords`, `changements`, `retraits`) pour que les tests lisent ce que la page
+// a envoye.
 
 import 'package:rewayah_academy/core/equipe/modeles_equipe.dart';
 import 'package:rewayah_academy/core/equipe/port_equipe.dart';
@@ -16,6 +19,15 @@ class FauxEquipe implements PortEquipe {
   final List<InvitationAssocie> invitationsRendues;
   final Exception? erreur;
 
+  /// Les accords recus (`accorder`).
+  final List<Map<String, Object?>> accords = <Map<String, Object?>>[];
+
+  /// Les changements recus (`changer`).
+  final List<Map<String, Object?>> changements = <Map<String, Object?>>[];
+
+  /// Les retraits recus (`retirer`).
+  final List<Map<String, Object?>> retraits = <Map<String, Object?>>[];
+
   Future<T> _lire<T>(T v) async {
     if (erreur != null) throw erreur!;
     return v;
@@ -28,12 +40,14 @@ class FauxEquipe implements PortEquipe {
   Future<List<Attribution>> attributions() => _lire(attributionsRendues);
 
   @override
-  Future<List<InvitationAssocie>> invitations() => _lire(invitationsRendues);
+  Future<List<Attribution>> attributionsDe(String profil) =>
+      _lire(<Attribution>[
+        for (final Attribution a in attributionsRendues)
+          if (a.profil == profil && a.active) a,
+      ]);
 
   @override
-  Future<List<PersonneMission>> personnes() => _lire(const <PersonneMission>[
-    PersonneMission(id: 'p1', nom: 'Karim', role: 'associe', cote: 'hommes'),
-  ]);
+  Future<List<InvitationAssocie>> invitations() => _lire(invitationsRendues);
 
   @override
   Future<List<String>> gestesOuverts() =>
@@ -62,14 +76,43 @@ class FauxEquipe implements PortEquipe {
     required DateTime? debut,
     required DateTime? fin,
     required String cle,
-  }) async => 'a-nouvelle';
+  }) async {
+    accords.add(<String, Object?>{
+      'profil': profil,
+      'mission': mission,
+      'langues': langues,
+      'etapes': etapes,
+    });
+    return 'a-nouvelle';
+  }
+
+  @override
+  Future<String> changer({
+    required String attribution,
+    String? mission,
+    required List<String> langues,
+    required List<String> etapes,
+    required String motif,
+    required String cle,
+  }) async {
+    changements.add(<String, Object?>{
+      'attribution': attribution,
+      'mission': mission,
+      'langues': langues,
+      'etapes': etapes,
+      'motif': motif,
+    });
+    return 'a-changee';
+  }
 
   @override
   Future<void> retirer({
     required String attribution,
     required String motif,
     required String cle,
-  }) async {}
+  }) async {
+    retraits.add(<String, Object?>{'attribution': attribution, 'motif': motif});
+  }
 
   @override
   Future<ResultatInvitation> inviter({

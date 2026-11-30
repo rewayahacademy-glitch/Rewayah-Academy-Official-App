@@ -19064,7 +19064,8 @@
           "compte_pas_actif": "their account is not open. Invite them once it is.",
           "deja_invite": "an invitation already awaits their answer.",
           "soi_meme": "you cannot invite yourself.",
-          "autre": "they cannot be invited right now."
+          "autre": "they cannot be invited right now.",
+          "deja_equipe": "already on the team: change their rights from their page."
         }
       },
       "collaborateur": {
@@ -19169,7 +19170,11 @@
         "compte_pas_actif": "This person's account is not open. Invite them once it is.",
         "capacite_non_detenue": "You can only give the capabilities you have yourself. Untick this one, or ask the management for it first.",
         "invitation_close": "This invitation is no longer pending. Reload the page to see what happened.",
-        "invitation_expiree": "This invitation has expired. Ask the management to invite you again."
+        "invitation_expiree": "This invitation has expired. Ask the management to invite you again.",
+        "deja_equipe": "This person is already on the team. Open their page to change what they can do.",
+        "mission_reservee": "Only the super administrator gives a mission on applications. Choose \"No mission\", or ask them.",
+        "mission_indisponible": "This mission no longer exists or was archived. Choose another one.",
+        "genre_inconnu": "This person's gender is unknown: a mission is held on their side. Complete their account first."
       },
       "capacites": {
         "rubriques": {
@@ -19388,6 +19393,51 @@
         "refuser": "Decline the invitation",
         "accepte": "You accepted: the management gave you the planned rights.",
         "refuse": "Invitation declined. Nothing changed for you."
+      },
+      "uneEntree": {
+        "rechercheAide": "Type at least two letters of their name, their ID number or their full e-mail address. Only the people who match are shown.",
+        "aucuneCapacite": "No capability",
+        "aucuneCapaciteAide": "Choose this for a person who only helps with applications: they will have the mission only.",
+        "mission": {
+          "titre": "Teacher applications",
+          "aide": "Optional. A mission is the only right on teacher applications. It is given to the person only if they accept the invitation.",
+          "aideObligatoire": "A mission is the only right on teacher applications. Choose it, then its limits.",
+          "aucune": "No mission",
+          "aucuneAide": "The person will not see teacher applications.",
+          "aucuneMissionCreee": "No mission exists yet. Create one in \"Recruitment missions\", at the bottom of the team page.",
+          "lectureEchec": "The missions could not be read. Reload the page.",
+          "manquante": "Choose a mission.",
+          "cote": "The side is the person's own: they will only see the teacher applications of their side.",
+          "ligne": "Mission: {noms}",
+          "proposee": "Planned mission: {nom}",
+          "phrase": "\"{nom}\": {gestes}, on {perimetre}",
+          "phraseCourte": "\"{nom}\", on {perimetre}"
+        },
+        "section": {
+          "titre": "Teacher applications",
+          "phrase": "The missions themselves. A mission is given to a person by inviting them, or from their page if they are already on the team.",
+          "phraseCollaborateur": "Their missions open the teacher applications of their side, within their limits, and nothing else.",
+          "aucune": "No mission.",
+          "donner": "Give a mission",
+          "changer": "Change the mission",
+          "menu": "Other actions: {mission}"
+        },
+        "feuille": {
+          "titreDonner": "Give a mission",
+          "titreChanger": "Change the mission",
+          "consequenceDonner": "This person is already on the team: the mission applies right away. Their account does not change.",
+          "consequenceChanger": "The old mission ends and the new one starts right away, in a single step. Their account does not change.",
+          "donner": "Give the mission",
+          "changer": "Save the change",
+          "donnee": "Mission given. It applies from their next action.",
+          "changee": "Mission changed. It applies from their next action.",
+          "motifTropLong": "240 characters at most."
+        },
+        "monInvitation": {
+          "mission": "If you accept, you will also work on teacher applications: {mission}.",
+          "accepteMission": "You accepted. The applications open from \"Management office\", in your account menu.",
+          "missionSeule": "If you accept, you will work on teacher applications: {mission}."
+        }
       }
     },
     "antifuite": {

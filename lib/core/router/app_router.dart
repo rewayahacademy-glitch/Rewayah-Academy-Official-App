@@ -3723,8 +3723,7 @@ class _CoquilleSecondaire extends ConsumerWidget {
         capsAssocie,
       );
       return AdminShell(
-        domaines:
-            domainesAssocie ?? const <AdminDomaine>[AdminDomaine.equipe],
+        domaines: domainesAssocie ?? const <AdminDomaine>[AdminDomaine.equipe],
         domaineActif: null,
         onAller: aller,
         onCompte: () => aller(Routes.compte),
@@ -4396,8 +4395,22 @@ class _CoquilleAdmin extends ConsumerWidget {
           // (navigation par role, la barriere reste la RLS) ; une page ne lit
           // jamais le role.
           entreeEspace: bureauExterne ? entreeMonEspace(roleDuBureau) : null,
+          // EQUIPE-UNE-ENTREE : les sous-navigations d'un enseignant ou d'un
+          // comptable ne montrent que les pages que ses droits ouvrent (une
+          // mission : les Candidatures, et rien de plus).
           child: bureauExterne
-              ? _BureauRestreint(child: child)
+              ? PagesOuvertesCoquille(
+                  chemins: capacites == null
+                      ? const <String>{}
+                      : <String>{
+                          for (final List<SousLien> liens in sousLiensDuBureau(
+                            capacites,
+                            sousLiensAdmin(),
+                          ).values)
+                            for (final SousLien l in liens) l.chemin,
+                        },
+                  child: _BureauRestreint(child: child),
+                )
               : associe
               ? PagesOuvertesCoquille(
                   chemins: const <String>{Routes.adminPersonnesCandidatures},
@@ -4421,9 +4434,7 @@ class _BureauRestreint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool renvoye =
-        adresseRouteurSur(
-          context,
-        )?.queryParameters[parametreBureauRestreint] ==
+        adresseRouteurSur(context)?.queryParameters[parametreBureauRestreint] ==
         '1';
     if (!renvoye) return child;
     return Column(
