@@ -19459,7 +19459,8 @@
             "invitant_indisponible": "the person who sent the invitation no longer had management rights. Give it from their page if needed",
             "parametre_invalide": "its limits were no longer valid. Give it again from their page",
             "autre": "it could not be given. Give it from their page if needed"
-          }
+          },
+          "invitationBloquee": "The invitation cannot be accepted: {raison}. Nothing changed for you: it is still waiting. Let the management know, or decline the invitation."
         }
       }
     },

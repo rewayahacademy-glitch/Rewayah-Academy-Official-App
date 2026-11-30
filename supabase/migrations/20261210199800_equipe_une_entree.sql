@@ -32,7 +32,11 @@
 --      meme transaction), reserve a la direction en double verification comme accorder_mission ;
 --   8. (relecture du 30/11, R7) la mission d'une invitation n'est accordee que si la personne qui a invite est encore
 --      direction au moment de l'accord (role admin, compte valide, non supprime, pas un compte officiel), comme la
---      garde de accorder_mission ; sinon rien n'est accorde et la reponse le dit (`invitant_indisponible`) ;
+--      garde de accorder_mission ; sinon rien n'est accorde et la reponse le dit (`invitant_indisponible`). De meme
+--      (demande du pilote du 30/11), repondre_invitation_equipe ne pose les capacites d'une invitation acceptee que si
+--      la personne qui a invite est encore direction : sinon rien n'est pose, l'invitation reste en attente (la personne
+--      peut refuser, la direction revoquer) et la reponse dit pourquoi (`invitation_bloquee`, raison
+--      `invitant_indisponible`) ;
 --   9. (relecture du 30/11, R4) une mission qui ne peut pas etre accordee a l'acceptation (invitant qui n'est plus
 --      direction, compte pas encore ouvert, mission archivee, genre inconnu) ne passe jamais a "acceptee" : rattachee a
 --      une invitation de capacites ou par adresse, elle passe a "non_accordee" avec sa raison (la personne la lit dans la
@@ -459,6 +463,24 @@ BEGIN
 END;
 $function$;
 
+-- Vrai : la personne est encore direction (role admin, compte valide, non supprime, pas un compte officiel), comme la
+-- garde de accorder_mission et ge_acteur. Rien n'est pose a l'acceptation d'une invitation au nom d'une direction dont
+-- le compte est ferme (relecture du 30/11 : R7, et les capacites de repondre_invitation_equipe).
+CREATE FUNCTION private.ge_equipe_direction_valide(p_profil uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM public.profiles d
+                  WHERE d.id = p_profil AND d.deleted_at IS NULL AND d.role = 'admin'::public.app_role
+                    AND d.account_status IN ('active'::public.account_status,
+                                             'provisional_active'::public.account_status)
+                    AND (d.access_until IS NULL OR d.access_until > pg_catalog.now())
+                    AND NOT EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = d.id));
+$function$;
+
 -- Accorde la mission d'une ligne d'invitation a la personne qui accepte (ou qui cree son compte), comme
 -- accorder_mission : attribution, mission_journal (evenement "accord"), log_sensitive_access. L'auteur de l'accord est
 -- la personne qui a invite (decide_par) : elle doit etre encore direction au moment de l'accord (role admin, compte
@@ -487,12 +509,7 @@ BEGIN
     RETURN pg_catalog.jsonb_build_object('accordee', false, 'raison', 'introuvable');
   END IF;
   -- L'auteur de l'accord est encore direction, comme la garde de accorder_mission au moment de l'accord.
-  IF NOT EXISTS (SELECT 1 FROM public.profiles d
-                  WHERE d.id = v_i.decide_par AND d.deleted_at IS NULL AND d.role = 'admin'::public.app_role
-                    AND d.account_status IN ('active'::public.account_status,
-                                             'provisional_active'::public.account_status)
-                    AND (d.access_until IS NULL OR d.access_until > v_debut)
-                    AND NOT EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = d.id)) THEN
+  IF NOT private.ge_equipe_direction_valide(v_i.decide_par) THEN
     RETURN pg_catalog.jsonb_build_object('accordee', false, 'raison', 'invitant_indisponible');
   END IF;
   IF NOT EXISTS (SELECT 1 FROM private.missions m WHERE m.id = v_i.mission_id AND m.archivee_le IS NULL) THEN
@@ -1177,7 +1194,8 @@ BEGIN
   PERFORM pg_temp.appliquer(v_f, v_def);
 
   -- 4.7 repondre_invitation_equipe : la mission rattachee est accordee a l'acceptation (ou refusee avec l'invitation),
-  -- dans la meme transaction que les capacites ; une invitation "mission seule" se repond aussi.
+  -- dans la meme transaction que les capacites ; une invitation "mission seule" se repond aussi ; rien n'est pose au nom
+  -- d'une direction dont le compte est ferme (relecture du 30/11).
   v_f := 'public.repondre_invitation_equipe(uuid,boolean,uuid)'::regprocedure;
   v_def := pg_catalog.pg_get_functiondef(v_f);
   v_def := pg_temp.remplacer(v_def,
@@ -1197,6 +1215,18 @@ BEGIN',
   END IF;
   IF NOT FOUND THEN',
     1, 'repondre.mission_seule');
+  v_def := pg_temp.remplacer(v_def,
+    '  IF p_accepter THEN
+    FOREACH v_c IN ARRAY v_i.capacites LOOP',
+    '  -- EQUIPE-UNE-ENTREE, relecture du 30/11 : rien n''est pose au nom d''une direction dont le compte est ferme ;
+  -- l''invitation reste en attente (la personne peut refuser, la direction revoquer) et la reponse dit pourquoi.
+  IF p_accepter AND NOT private.ge_equipe_direction_valide(v_i.decide_par) THEN
+    RETURN private.ge_refuser(v_geste, v_o, ''invitation_bloquee'',
+      pg_catalog.jsonb_build_object(''raison'', ''invitant_indisponible''), ''collaborateur'', v_moi);
+  END IF;
+  IF p_accepter THEN
+    FOREACH v_c IN ARRAY v_i.capacites LOOP',
+    1, 'repondre.invitant_valide');
   v_def := pg_temp.remplacer(v_def,
     '  UPDATE private.invitations_equipe_compte
      SET etat = CASE WHEN p_accepter THEN ''acceptee'' ELSE ''refusee'' END,',
@@ -1248,7 +1278,7 @@ DECLARE
 BEGIN
   FOREACH v_sig IN ARRAY ARRAY[
     'private.ge_equipe_porte_mission(uuid)', 'private.ge_equipe_membre(uuid)', 'private.ge_equipe_missions_noms(uuid)',
-    'private.ge_equipe_mission_non_donnee(uuid)',
+    'private.ge_equipe_mission_non_donnee(uuid)', 'private.ge_equipe_direction_valide(uuid)',
     'private.ge_equipe_mission_json(uuid)', 'private.ge_equipe_mission_prevue(uuid,uuid)',
     'private.ge_equipe_invitation_en_attente(uuid)', 'private.ge_equipe_ma_mission_seule(uuid)',
     'private.ge_equipe_missions_seules_listees()', 'private.ge_equipe_mission_preparer(jsonb)',
@@ -1300,7 +1330,7 @@ BEGIN
       ('public.lister_invitations_comptes_existants()', '630ac5c6048639d5331046e7286fd30c', 'ge_equipe_missions_seules_listees'),
       ('public.revoquer_invitation_equipe_compte(uuid,text,uuid)', '32d90da216d6cd08ddb5c858425c54ce', 'ge_equipe_mission_clore'),
       ('public.mon_invitation_equipe()', 'b8562b6071e432327cfc828166c01d98', 'ge_equipe_ma_mission_seule'),
-      ('public.repondre_invitation_equipe(uuid,boolean,uuid)', 'bde8f360c9637d24d849565f4e64b1e9', 'ge_equipe_mission_resoudre'),
+      ('public.repondre_invitation_equipe(uuid,boolean,uuid)', 'bde8f360c9637d24d849565f4e64b1e9', 'ge_equipe_direction_valide'),
       ('private.ge_equipe_inviter_compte(jsonb,text,uuid,text[],text,uuid,boolean)', '73fbaa147df37ce4b32e1e60b93e766c', 'invitations_equipe_mission')
     ) AS t(signature, avant, marque)
   LOOP
@@ -1320,7 +1350,8 @@ BEGIN
     SELECT p.oid::pg_catalog.regprocedure FROM pg_catalog.pg_proc p
       JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
      WHERE (n.nspname = 'private' AND p.proname IN ('ge_equipe_porte_mission', 'ge_equipe_membre',
-              'ge_equipe_missions_noms', 'ge_equipe_mission_non_donnee', 'ge_equipe_mission_json', 'ge_equipe_mission_prevue',
+              'ge_equipe_missions_noms', 'ge_equipe_mission_non_donnee', 'ge_equipe_direction_valide',
+              'ge_equipe_mission_json', 'ge_equipe_mission_prevue',
               'ge_equipe_invitation_en_attente', 'ge_equipe_ma_mission_seule', 'ge_equipe_missions_seules_listees',
               'ge_equipe_mission_preparer', 'ge_equipe_refus_invitable', 'ge_equipe_mission_accorder',
               'ge_equipe_mission_resoudre', 'ge_equipe_mission_clore', 'ge_equipe_repondre_mission_seule',

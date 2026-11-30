@@ -84,6 +84,17 @@ String messageErreurEquipeDirection(Object e) {
         ),
       );
     }
+    // Relecture du 30/11 : rien n'est pose au nom d'une direction dont le
+    // compte est ferme ; l'invitation reste en attente, la personne lit
+    // pourquoi.
+    if (e.code == 'invitation_bloquee') {
+      return t.ge.equipe.uneEntree.nonDonnee.invitationBloquee(
+        raison: raisonMissionNonDonnee(
+          e.params['raison'] as String?,
+          pourLaPersonne: true,
+        ),
+      );
+    }
     return _cle('ge.equipe.refus.${e.code}') ?? r.autre;
   }
   return switch (e) {

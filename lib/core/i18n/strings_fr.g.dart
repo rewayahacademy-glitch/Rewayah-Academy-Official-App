@@ -62885,6 +62885,9 @@ class Traductions$ge$equipe$uneEntree$nonDonnee$fr {
 
 	late final Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr pourVous = Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$fr.internal(_root);
 	late final Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr pourEquipe = Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr.internal(_root);
+
+	/// fr: 'L'invitation ne peut pas être acceptée : {raison}. Rien n'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l'invitation.'
+	String invitationBloquee({required Object raison}) => 'L\'invitation ne peut pas être acceptée : ${raison}. Rien n\'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l\'invitation.';
 }
 
 // Path: ge.antifuite.ligne.types
@@ -81867,6 +81870,7 @@ extension on Traductions {
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' => 'la personne qui a envoyé l\'invitation n\'avait plus de droits de direction. Donnez-la depuis sa page si besoin',
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' => 'ses limites n\'étaient plus valables. Donnez-la de nouveau depuis sa page',
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' => 'elle n\'a pas pu être donnée. Donnez-la depuis sa page si besoin',
+			'ge.equipe.uneEntree.nonDonnee.invitationBloquee' => ({required Object raison}) => 'L\'invitation ne peut pas être acceptée : ${raison}. Rien n\'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l\'invitation.',
 			'ge.antifuite.masque' => 'Coordonnées masquées',
 			'ge.antifuite.masqueAide' => 'Un numéro, une adresse ou un lien a été masqué dans ce message.',
 			'ge.antifuite.titre' => 'Contacts masqués',
@@ -82258,9 +82262,9 @@ extension on Traductions {
 			'ge.eleves.dossier.manque.rien' => 'Rien ne manque.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Parti le ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Départ prévu le ${date}',
-			'ge.eleves.dossier.placement.titre' => 'Placement',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'Cet élève est parti : il n\'est plus placé dans une classe.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Ouvrir la classe',
 			'ge.eleves.dossier.placement.transferer' => 'Transférer vers une classe parallèle',

@@ -31471,6 +31471,7 @@ class _Traductions$ge$equipe$uneEntree$nonDonnee$en extends Traductions$ge$equip
 	@override String ligne({required Object nom, required Object raison}) => 'Mission "${nom}" not given: ${raison}';
 	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$en pourVous = _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$en._(_root);
 	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en pourEquipe = _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en._(_root);
+	@override String invitationBloquee({required Object raison}) => 'The invitation cannot be accepted: ${raison}. Nothing changed for you: it is still waiting. Let the management know, or decline the invitation.';
 }
 
 // Path: ge.antifuite.ligne.types
@@ -49236,6 +49237,7 @@ extension on TraductionsEn {
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' => 'the person who sent the invitation no longer had management rights. Give it from their page if needed',
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' => 'its limits were no longer valid. Give it again from their page',
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' => 'it could not be given. Give it from their page if needed',
+			'ge.equipe.uneEntree.nonDonnee.invitationBloquee' => ({required Object raison}) => 'The invitation cannot be accepted: ${raison}. Nothing changed for you: it is still waiting. Let the management know, or decline the invitation.',
 			'ge.antifuite.masque' => 'Contact details hidden',
 			'ge.antifuite.masqueAide' => 'A number, an address or a link was masked in this message.',
 			'ge.antifuite.titre' => 'Masked contacts',
@@ -49627,9 +49629,9 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.manque.rien' => 'Nothing is missing.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Left on ${date}',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'Departure planned on ${date}',
-			'ge.eleves.dossier.placement.titre' => 'Placement',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.placement.titre' => 'Placement',
 			'ge.eleves.dossier.placement.parti' => 'This student has left: they are no longer placed in a class.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'Open the class',
 			'ge.eleves.dossier.placement.transferer' => 'Transfer to a parallel class',

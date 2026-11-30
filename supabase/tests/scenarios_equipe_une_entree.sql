@@ -18,7 +18,7 @@
 --  l : droits (anon n'a rien, aides privees fermees, table fermee) ;
 --  m : mutations : un mutant qui accorde au refus, ou qui ouvre les candidatures sans mission, est detecte ;
 --  n : relecture du 30/11 : R7 (l'invitant n'est plus direction : rien n'est accorde en son nom, sur les trois chemins,
---      et la reponse le dit), R4 (une mission non accordable a l'acceptation ne passe jamais a "acceptee" : elle passe a
+--      et la reponse le dit ; a l'acceptation, ni mission ni capacite : l'invitation reste en attente), R4 (une mission non accordable a l'acceptation ne passe jamais a "acceptee" : elle passe a
 --      "non_accordee" avec sa raison, lue par la personne et par la page de l'equipe), R10 (une attribution echue mais
 --      jamais retiree ne compte pas : la personne est invitable, et l'acceptation accorde la mission).
 -- Chaque controle leve 'UNE-ENTREE ROUGE : ...' s'il echoue. A rejouer sur une base NEUVE ; le scenario annule tout.
@@ -91,13 +91,14 @@ END $$;
 -- enseignante, t5 enseignant sans genre connu ; c1 comptable (homme), c2 comptable (femme) ; g1 tuteur ; x1 une
 -- nouvelle personne (session sans profil) ; k1 a k4 les candidats. Pour la relecture du 30/11 (n) : a3 une autre
 -- direction, dont le compte sera ferme ; t6 enseignante, t9 enseignant ; t7 enseignant au compte ouvert a titre
--- provisoire ; t8 enseignant qui porte une attribution echue ; x2 une autre nouvelle personne.
+-- provisoire ; t8 enseignant qui porte une attribution echue ; x2 une autre nouvelle personne ; c3 comptable invitee
+-- avec des capacites seulement.
 CREATE FUNCTION pg_temp.u(p_n text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$
   SELECT ('5e1e0000-0000-4000-8000-0000000000' || CASE p_n
     WHEN 'a1' THEN '01' WHEN 's2' THEN '02' WHEN 't1' THEN '03' WHEN 't2' THEN '04' WHEN 't3' THEN '05'
     WHEN 't4' THEN '06' WHEN 't5' THEN '07' WHEN 'c1' THEN '08' WHEN 'c2' THEN '09' WHEN 'g1' THEN '10'
     WHEN 'x1' THEN '11' WHEN 'a3' THEN '12' WHEN 't6' THEN '13' WHEN 't7' THEN '14' WHEN 't8' THEN '15'
-    WHEN 't9' THEN '16' WHEN 'x2' THEN '17'
+    WHEN 't9' THEN '16' WHEN 'x2' THEN '17' WHEN 'c3' THEN '18'
     WHEN 'k1' THEN '21' WHEN 'k2' THEN '22' WHEN 'k3' THEN '23' WHEN 'k4' THEN '24' END)::uuid $$;
 -- Les dossiers de candidature : M1 homme en prequalification, M2 homme en verifications, M3 homme confirme, F1 femme en
 -- verifications.
@@ -169,7 +170,7 @@ GRANT EXECUTE ON FUNCTION pg_temp.inv(uuid), pg_temp.invm(uuid), pg_temp.attribu
 -- ------------------------------------------------------------
 INSERT INTO auth.users (id, email) SELECT pg_temp.u(s), 'ue-' || s || '@test.invalid'
   FROM unnest(ARRAY['a1', 's2', 't1', 't2', 't3', 't4', 't5', 'c1', 'c2', 'g1', 'x1', 'k1', 'k2', 'k3', 'k4',
-                    'a3', 't6', 't7', 't8', 't9', 'x2']) AS s;
+                    'a3', 't6', 't7', 't8', 't9', 'x2', 'c3']) AS s;
 INSERT INTO public.households (id, timezone) VALUES ('5e1effff-0000-4000-8000-000000000001', 'Europe/Paris');
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender) VALUES
  (pg_temp.u('a1'), 'UE-ADM-0001', 'admin', NULL, 'Direction', 'Alpha', 'active', 'male'),
@@ -186,7 +187,8 @@ INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, l
  (pg_temp.u('t6'), 'UE-ENS-0006', 'teacher', NULL, 'Hiba', 'Essai', 'pending_kyc', 'female'),
  (pg_temp.u('t7'), 'UE-ENS-0007', 'teacher', NULL, 'Yanis', 'Essai', 'pending_kyc', 'male'),
  (pg_temp.u('t8'), 'UE-ENS-0008', 'teacher', NULL, 'Karim', 'Essai', 'pending_kyc', 'male'),
- (pg_temp.u('t9'), 'UE-ENS-0009', 'teacher', NULL, 'Ilyas', 'Essai', 'pending_kyc', 'male');
+ (pg_temp.u('t9'), 'UE-ENS-0009', 'teacher', NULL, 'Ilyas', 'Essai', 'pending_kyc', 'male'),
+ (pg_temp.u('c3'), 'UE-CPT-0003', 'accountant', NULL, 'Rania', 'Comptable', 'pending_kyc', 'female');
 INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status, gender)
 SELECT pg_temp.u(s), 'UE-CAN-' || s, 'teacher', 'Candidat', s, 'pending_kyc',
        CASE WHEN s = 'k4' THEN 'female'::public.gender ELSE 'male'::public.gender END
@@ -198,7 +200,7 @@ ON CONFLICT (profile_id) DO NOTHING;
 SET LOCAL session_replication_role = replica;
 UPDATE public.profiles SET account_status = 'active'
  WHERE id IN (pg_temp.u('t1'), pg_temp.u('t2'), pg_temp.u('t3'), pg_temp.u('t4'), pg_temp.u('t5'), pg_temp.u('c1'),
-              pg_temp.u('c2'), pg_temp.u('t6'), pg_temp.u('t8'), pg_temp.u('t9'));
+              pg_temp.u('c2'), pg_temp.u('t6'), pg_temp.u('t8'), pg_temp.u('t9'), pg_temp.u('c3'));
 UPDATE public.profiles SET account_status = 'provisional_active' WHERE id = pg_temp.u('t7');
 SET LOCAL session_replication_role = origin;
 UPDATE public.households SET primary_guardian_id = pg_temp.u('g1') WHERE id = '5e1effff-0000-4000-8000-000000000001';
@@ -533,8 +535,9 @@ SELECT pg_temp.vrai(pg_temp.inviter('a3', 'admin', pg_temp.u('t6'), 'ARRAY[]::te
   AND pg_temp.inviter('a3', 'admin', pg_temp.u('t9'), 'ARRAY[''inscriptions.voir'']', pg_temp.mission('m1'), 111)
     ->> 'code' = 'fait'
   AND pg_temp.inviter_adresse('a3', 'admin', 'ue-x2@test.invalid', 'ARRAY[]::text[]', pg_temp.mission('m1'), 112)
-    ->> 'code' = 'fait',
-  'n0 : a3 invite t6 (mission seule), t9 (capacite et mission) et une nouvelle personne par adresse (mission seule)');
+    ->> 'code' = 'fait'
+  AND pg_temp.inviter('a3', 'admin', pg_temp.u('c3'), 'ARRAY[''inscriptions.voir'']', 'NULL', 121) ->> 'code' = 'fait',
+  'n0 : a3 invite t6 (mission seule), t9 (capacite et mission), une nouvelle personne par adresse (mission seule) et c3 (capacite seule)');
 SET LOCAL session_replication_role = replica;
 UPDATE public.profiles SET account_status = 'disabled' WHERE id = pg_temp.u('a3');
 SET LOCAL session_replication_role = origin;
@@ -545,13 +548,27 @@ SELECT pg_temp.vrai(pg_temp.lu('n1') ->> 'code' = 'mission_non_donnee'
   AND (SELECT m.etat FROM private.invitations_equipe_mission m WHERE m.id = pg_temp.invm(pg_temp.u('t6'))) = 'en_attente',
   'n1 (R7) : mission seule, l''invitant n''est plus direction : rien n''est accorde, l''invitation reste en attente, la reponse dit pourquoi');
 SELECT pg_temp.garde('n2', pg_temp.repondre('t9', 'teacher', pg_temp.inv(pg_temp.u('t9')), true, 114));
-SELECT pg_temp.vrai(pg_temp.lu('n2') ->> 'code' = 'fait'
-  AND pg_temp.lu('n2') #>> '{donnees,mission,accordee}' = 'false'
-  AND pg_temp.lu('n2') #>> '{donnees,mission,raison}' = 'invitant_indisponible'
+SELECT pg_temp.vrai(pg_temp.lu('n2') ->> 'code' = 'invitation_bloquee'
+  AND pg_temp.lu('n2') #>> '{params,raison}' = 'invitant_indisponible'
   AND pg_temp.attributions(pg_temp.u('t9')) = 0
-  AND (SELECT m.etat || ':' || coalesce(pg_catalog.to_jsonb(m) ->> 'raison', '-') FROM private.invitations_equipe_mission m
-        WHERE m.invitation_compte = pg_temp.inv(pg_temp.u('t9'))) = 'non_accordee:invitant_indisponible',
-  'n2 (R7) : capacite et mission, l''invitant n''est plus direction : aucune mission accordee en son nom, la ligne passe a non_accordee');
+  AND pg_temp.capacites_de('t9', 'teacher') = ARRAY[]::text[]
+  AND (SELECT i.etat FROM private.invitations_equipe_compte i WHERE i.id = pg_temp.inv(pg_temp.u('t9'))) = 'en_attente'
+  AND (SELECT m.etat FROM private.invitations_equipe_mission m
+        WHERE m.invitation_compte = pg_temp.inv(pg_temp.u('t9'))) = 'en_attente',
+  'n2 (R7) : capacite et mission, l''invitant n''est plus direction : ni capacite ni mission posees en son nom, l''invitation reste en attente, la reponse dit pourquoi');
+SELECT pg_temp.garde('n2c', pg_temp.repondre('c3', 'accountant', pg_temp.inv(pg_temp.u('c3')), true, 122));
+SELECT pg_temp.vrai(pg_temp.lu('n2c') ->> 'code' = 'invitation_bloquee'
+  AND pg_temp.lu('n2c') #>> '{params,raison}' = 'invitant_indisponible'
+  AND pg_temp.capacites_de('c3', 'accountant') = ARRAY[]::text[]
+  AND NOT EXISTS (SELECT 1 FROM private.capacites_accordees g WHERE g.profile_id = pg_temp.u('c3'))
+  AND (SELECT i.etat FROM private.invitations_equipe_compte i WHERE i.id = pg_temp.inv(pg_temp.u('c3'))) = 'en_attente',
+  'n2c (voisin de R7) : capacite seule, l''invitant n''est plus direction : aucune capacite posee en son nom, l''invitation reste en attente, la reponse dit pourquoi');
+-- (instructions separees : une lecture dans la meme instruction ne verrait pas l'ecriture de la reponse)
+SELECT pg_temp.garde('n2d', pg_temp.repondre('c3', 'accountant', pg_temp.inv(pg_temp.u('c3')), false, 123));
+SELECT pg_temp.vrai(pg_temp.lu('n2d') ->> 'code' = 'fait'
+  AND (SELECT i.etat FROM private.invitations_equipe_compte i WHERE i.id = pg_temp.inv(pg_temp.u('c3'))) = 'refusee'
+  AND pg_temp.capacites_de('c3', 'accountant') = ARRAY[]::text[],
+  'n2d : la personne peut encore refuser cette invitation : rien n''est pose');
 SELECT pg_temp.garde('n3', pg_temp.en(pg_temp.u('x2'), NULL, pg_catalog.format(
   'SELECT public.inscrire_associe_invite(%L, ''Autre'', ''Personne'', ''female''::public.gender)',
   (SELECT i.code FROM public.invitations_associe i WHERE i.email = 'ue-x2@test.invalid')), 'aal1'));
@@ -585,10 +602,7 @@ SELECT pg_temp.vrai(pg_temp.lu('n5') ->> 'code' = 'fait'
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(
       pg_temp.en(pg_temp.u('a1'), 'admin', 'SELECT public.lister_collaborateurs()') -> 'collaborateurs') l
     WHERE l ->> 'id' = pg_temp.u('t7')::text AND l #>> '{missionNonDonnee,nom}' = 'Candidatures des hommes'
-      AND l #>> '{missionNonDonnee,raison}' = 'compte_pas_actif')
-  AND EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(
-      pg_temp.en(pg_temp.u('a1'), 'admin', 'SELECT public.lister_collaborateurs()') -> 'collaborateurs') l
-    WHERE l ->> 'id' = pg_temp.u('t9')::text AND l #>> '{missionNonDonnee,raison}' = 'invitant_indisponible'),
+      AND l #>> '{missionNonDonnee,raison}' = 'compte_pas_actif'),
   'n6 (R4) : la page de l''equipe lit, sur la ligne de la personne, la mission non donnee et pourquoi');
 SET LOCAL session_replication_role = replica;
 UPDATE public.profiles SET account_status = 'active' WHERE id = pg_temp.u('t7');

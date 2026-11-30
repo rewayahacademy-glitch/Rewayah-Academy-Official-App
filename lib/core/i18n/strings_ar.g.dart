@@ -32547,6 +32547,7 @@ class _Traductions$ge$equipe$uneEntree$nonDonnee$ar extends Traductions$ge$equip
 	@override String ligne({required Object nom, required Object raison}) => 'المهمة «⁨${nom}⁩» لم تُمنح: ⁨${raison}⁩';
 	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$ar pourVous = _Traductions$ge$equipe$uneEntree$nonDonnee$pourVous$ar._(_root);
 	@override late final _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar pourEquipe = _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar._(_root);
+	@override String invitationBloquee({required Object raison}) => 'لا يمكن قبول الدعوة: ⁨${raison}⁩. لم يتغيّر شيء بالنسبة إليك: ما زالت في الانتظار. أخبر الإدارة، أو ارفض الدعوة.';
 }
 
 // Path: ge.antifuite.ligne.types
@@ -50327,6 +50328,7 @@ extension on TraductionsAr {
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.invitant_indisponible' => 'الشخص الذي أرسل الدعوة لم تعد له حقوق الإدارة. امنحه إياها من صفحته عند الحاجة',
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.parametre_invalide' => 'حدودها لم تعد صالحة. امنحه إياها من جديد من صفحته',
 			'ge.equipe.uneEntree.nonDonnee.pourEquipe.autre' => 'تعذّر منحها. امنحه إياها من صفحته عند الحاجة',
+			'ge.equipe.uneEntree.nonDonnee.invitationBloquee' => ({required Object raison}) => 'لا يمكن قبول الدعوة: ⁨${raison}⁩. لم يتغيّر شيء بالنسبة إليك: ما زالت في الانتظار. أخبر الإدارة، أو ارفض الدعوة.',
 			'ge.antifuite.masque' => 'تم إخفاء بيانات الاتصال',
 			'ge.antifuite.masqueAide' => 'حُجب رقم أو عنوان أو رابط في هذه الرسالة.',
 			'ge.antifuite.titre' => 'بيانات التواصل المحجوبة',
@@ -50718,9 +50720,9 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.manque.rien' => 'لا ينقص شيء.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'غادر في ⁨${date}⁩',
 			'ge.eleves.dossier.depart.prevu' => ({required Object date}) => 'مغادرة مقرّرة في ⁨${date}⁩',
-			'ge.eleves.dossier.placement.titre' => 'الإدراج في حلقة',
 			_ => null,
 		} ?? switch (path) {
+			'ge.eleves.dossier.placement.titre' => 'الإدراج في حلقة',
 			'ge.eleves.dossier.placement.parti' => 'غادر هذا الطالب: لم يعد مدرجًا في حلقة.',
 			'ge.eleves.dossier.placement.ouvrirClasse' => 'فتح الحلقة',
 			'ge.eleves.dossier.placement.transferer' => 'النقل إلى حلقة موازية',

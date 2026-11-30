@@ -19447,7 +19447,8 @@
             "invitant_indisponible": "la personne qui a envoyé l'invitation n'avait plus de droits de direction. Donnez-la depuis sa page si besoin",
             "parametre_invalide": "ses limites n'étaient plus valables. Donnez-la de nouveau depuis sa page",
             "autre": "elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin"
-          }
+          },
+          "invitationBloquee": "L'invitation ne peut pas être acceptée : {raison}. Rien n'a changé pour vous : elle reste en attente. Prévenez la direction, ou refusez l'invitation."
         }
       }
     },

@@ -623,6 +623,35 @@ void main() {
       expect(find.textContaining('invitant_indisponible'), findsNothing);
       expect(find.textContaining('mission_non_donnee'), findsNothing);
     });
+
+    // Relecture du 30/11 (voisin de R7) : capacites seules, invitant sans
+    // droit : rien n'est pose, l'invitation reste en attente.
+    testWidgets('invitation bloquee : la personne lit pourquoi rien ne lui a '
+        'ete donne, et l\'invitation reste devant elle', (
+      WidgetTester tester,
+    ) async {
+      final FauxEquipeDirection port = FauxEquipeDirection(
+        monInvitationDeTest: const MonInvitationEquipe(
+          id: 'ic-2',
+          expireLe: null,
+          capacites: <String>['inscriptions.voir'],
+          invitePar: 'Direction D.',
+        ),
+        erreurGeste: const GesteRefuse('invitation_bloquee', <String, Object?>{
+          'raison': 'invitant_indisponible',
+        }),
+      );
+      await monterBandeau(tester, port);
+      await tester.tap(find.byKey(BandeauInvitationEquipe.cleAccepter));
+      await _pomper(tester);
+      final String attendu = t.ge.equipe.uneEntree.nonDonnee.invitationBloquee(
+        raison: t.ge.equipe.uneEntree.nonDonnee.pourVous.invitant_indisponible,
+      );
+      expect(find.textContaining(attendu), findsOneWidget);
+      expect(find.textContaining('invitation_bloquee'), findsNothing);
+      // L'invitation reste : la personne peut encore la refuser.
+      expect(find.byKey(BandeauInvitationEquipe.cleRefuser), findsOneWidget);
+    });
   });
 
   group('relecture du 30/11 (R4) : la page de l\'equipe dit la mission non '
