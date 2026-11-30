@@ -56,7 +56,6 @@ void main() {
                 serviceOffresProvider.overrideWithValue(
                   FauxServiceOffres(
                     parcoursRendu: <ParcoursApprenant>[ibrahim],
-                    offresRendues: <OffreHoraire>[offreDeTest()],
                   ),
                 ),
               ],

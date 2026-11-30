@@ -26,8 +26,6 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
-import 'package:rewayah_academy/core/tc_horloge/apercu_creneau.dart';
-import 'package:rewayah_academy/core/tc_horloge/apercu_offre.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/heure_double.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
@@ -88,21 +86,6 @@ class _PortVilles extends LieuAbsent {
   @override
   Future<EtatLieu> aFournir() async =>
       const EtatLieu(requis: true, reportsRestants: 2, reportsMax: 3);
-}
-
-class _PortApercu implements PortApercuOffre {
-  @override
-  Future<ApercuCreneau?> lire({
-    required String offreId,
-    required String fuseau,
-  }) async => ApercuCreneau.lire(<String, Object?>{
-    'jour_maintenant': 3,
-    'maintenant': '19:00',
-    'meme': false,
-    'date_changement': '2027-03-28',
-    'jour_apres': 3,
-    'heure_apres': '20:00',
-  });
 }
 
 class _PortInterlocuteurs implements PortInterlocuteurs {
@@ -210,18 +193,6 @@ void main() {
               ),
             ),
             () => <Override>[portLieuProvider.overrideWithValue(_PortVilles())],
-          ),
-          (
-            'apercu_offre',
-            () => const Scaffold(
-              body: Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: LigneApercuOffre(offreId: 'o1', fuseau: 'Europe/Paris'),
-              ),
-            ),
-            () => <Override>[
-              portApercuOffreProvider.overrideWithValue(_PortApercu()),
-            ],
           ),
           (
             'changements_heure',

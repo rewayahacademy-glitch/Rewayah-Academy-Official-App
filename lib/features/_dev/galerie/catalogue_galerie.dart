@@ -135,7 +135,6 @@ import '../../../core/widgets/rangee_filtres.dart';
 import '../../../core/widgets/resume_soldes.dart';
 import '../../../core/widgets/rosace_verset.dart';
 import '../../../core/widgets/scene_attente.dart';
-import '../../../core/widgets/schedule_option.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/selecteur_couleur_profil.dart';
 import '../../../core/widgets/selecteur_mois.dart';
@@ -3208,74 +3207,6 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
-  EntreeGalerie(
-    nom: 'ScheduleOption',
-    famille: FamilleComposant.carteCliquable,
-    etats: <EtatGalerie>[
-      EtatGalerie(
-        'default',
-        (BuildContext _) => const ScheduleOption(
-          day: 'Mardi',
-          hours: '17:00 - 17:45',
-          timeZone: 'Europe/Paris',
-          onSelected: _rien,
-        ),
-      ),
-      EtatGalerie(
-        'hover',
-        (BuildContext _) => const PressionForcee(
-          etat: EtatPression(survole: true),
-          child: ScheduleOption(
-            day: 'Mardi',
-            hours: '17:00 - 17:45',
-            onSelected: _rien,
-          ),
-        ),
-      ),
-      EtatGalerie(
-        'pressed',
-        (BuildContext _) => const PressionForcee(
-          etat: EtatPression(presse: true),
-          child: ScheduleOption(
-            day: 'Mardi',
-            hours: '17:00 - 17:45',
-            onSelected: _rien,
-          ),
-        ),
-      ),
-      EtatGalerie(
-        'focus',
-        (BuildContext _) => const PressionForcee(
-          etat: EtatPression(focus: true),
-          child: ScheduleOption(
-            day: 'Mardi',
-            hours: '17:00 - 17:45',
-            onSelected: _rien,
-          ),
-        ),
-      ),
-      EtatGalerie(
-        'selected',
-        (BuildContext _) => const ScheduleOption(
-          day: 'Mardi',
-          hours: '17:00 - 17:45',
-          recurrence: 'Chaque semaine',
-          selected: true,
-          onSelected: _rien,
-        ),
-      ),
-      EtatGalerie(
-        'disabled',
-        (BuildContext _) => const ScheduleOption(
-          day: 'Mardi',
-          hours: '17:00 - 17:45',
-          enabled: false,
-          onSelected: _rien,
-        ),
-      ),
-    ],
-  ),
-
   // --- Les composants d'administration ------------------------------------
   // Les cinq surnumeraires que le test de comptage signalait. `AdminShell`
   // vient en tete parce que c'est le seul a etre une coquille complete : les

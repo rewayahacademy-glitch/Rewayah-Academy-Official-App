@@ -389,6 +389,59 @@ class AppPalette extends ThemeExtension<AppPalette> {
           onBackground: Color(0xFFF1ECFA),
         );
 
+  /// VT-F : la couleur de la lueur douce de la carte conseillee (l'accent de
+  /// marque), pour [AppElevation.lueurConseillee].
+  AppShadowColor get lueurAccent => AppShadowColor(surfacePrimary.background);
+
+  /// VT-F (maquette de la vitrine, 29/11/2026) : la teinte d'une carte dit le
+  /// moment de la journee chez la famille. Un fond, son encre et la pastille
+  /// des jours, dans les deux themes.
+  AppMoment moment(MomentDuJour m) => estSombre
+      ? switch (m) {
+          MomentDuJour.matin => const AppMoment(
+            fond: Color(0xFF382A1F),
+            encre: Color(0xFFF7CDAF),
+            pastille: Color(0xFF4D3827),
+          ),
+          MomentDuJour.apresMidi => const AppMoment(
+            fond: Color(0xFF1B2A3A),
+            encre: Color(0xFFBEDDF7),
+            pastille: Color(0xFF263D55),
+          ),
+          MomentDuJour.soir => const AppMoment(
+            fond: Color(0xFF2C2442),
+            encre: Color(0xFFDCCAFD),
+            pastille: Color(0xFF3D325C),
+          ),
+          MomentDuJour.nuit => const AppMoment(
+            fond: Color(0xFF1E2139),
+            encre: Color(0xFFC9CCF5),
+            pastille: Color(0xFF2D3253),
+          ),
+        }
+      : switch (m) {
+          MomentDuJour.matin => const AppMoment(
+            fond: Color(0xFFFDF0E4),
+            encre: Color(0xFF6B3412),
+            pastille: Color(0xFFF8DCC3),
+          ),
+          MomentDuJour.apresMidi => const AppMoment(
+            fond: Color(0xFFE5F1FC),
+            encre: Color(0xFF0E2D4A),
+            pastille: Color(0xFFC9E1F7),
+          ),
+          MomentDuJour.soir => const AppMoment(
+            fond: Color(0xFFEEE6FA),
+            encre: Color(0xFF4E2983),
+            pastille: Color(0xFFDCCAFD),
+          ),
+          MomentDuJour.nuit => const AppMoment(
+            fond: Color(0xFFE6E8F7),
+            encre: Color(0xFF23265A),
+            pastille: Color(0xFFCDD2F1),
+          ),
+        };
+
   /// Le fond d'un fil de conversation : **le fond de la page** (`surfaceCanvas` :
   /// clair `#F1EFF4`, sombre `#16161E`), comme avant BULLES-MESSAGERIE.
   /// Decision du directeur du 16/11/2026 (« je prefere la couleur d'avant »),
@@ -1249,4 +1302,50 @@ abstract final class AppCouleursCouverture {
   /// Le filet du cadre et du medaillon du Coran : la lavande de la marque
   /// (`#E8D8FF`, celle de la scene de la porte), 7,9:1 sur [coran].
   static const AppInkColor filetCoran = AppInkColor(Color(0xFFE8D8FF));
+}
+
+/// VT-F : les quatre moments de la journee, chez la famille.
+enum MomentDuJour {
+  /// De 5 h a midi.
+  matin,
+
+  /// De midi a 17 h.
+  apresMidi,
+
+  /// De 17 h a 20 h.
+  soir,
+
+  /// De 20 h a 5 h.
+  nuit;
+
+  /// Le moment d'une heure (0 a 23), comme la maquette de la vitrine le dit.
+  static MomentDuJour deHeure(int heure) => heure < 5
+      ? MomentDuJour.nuit
+      : heure < 12
+      ? MomentDuJour.matin
+      : heure < 17
+      ? MomentDuJour.apresMidi
+      : heure < 20
+      ? MomentDuJour.soir
+      : MomentDuJour.nuit;
+}
+
+/// VT-F : la teinte d'un moment de la journee (fond, encre, pastille).
+@immutable
+class AppMoment {
+  /// Cree une teinte.
+  const AppMoment({
+    required this.fond,
+    required this.encre,
+    required this.pastille,
+  });
+
+  /// Le fond du panneau.
+  final Color fond;
+
+  /// L'encre posee sur le fond.
+  final Color encre;
+
+  /// La pastille d'un jour.
+  final Color pastille;
 }

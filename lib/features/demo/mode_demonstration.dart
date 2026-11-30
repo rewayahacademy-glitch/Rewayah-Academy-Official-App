@@ -51,6 +51,7 @@ import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/page_regroupements.dart'
     show portRegroupementsPagesProvider;
 import '../../core/offres/port_regroupements_admin.dart';
+import '../../core/offres/port_vitrine.dart';
 import '../../core/offres/service_offres.dart';
 import '../../core/planning/service_planning.dart';
 import '../../core/presence/service_presence.dart';
@@ -101,6 +102,7 @@ import 'regroupements_demo.dart';
 import 'services_admin_demo.dart';
 import 'suivi_demandes_demo.dart';
 import 'tirage_demo.dart';
+import 'vitrine_demo.dart';
 
 /// Parametre d'adresse qui demande la demonstration tuteur.
 const String parametreDemo = 'demo';
@@ -279,6 +281,8 @@ List<Override> surchargesDemoTuteur({
     // OFFRES-FAM-1 : le suivi des demandes du foyer de demonstration, et les
     // notifications de ses transitions (foyer de demonstration seulement).
     if (!avecDossier && eleves == null) ...surchargesSuiviDemandesDemo(),
+    // VT-F : la vitrine de demonstration (trois cartes, aucune donnee reelle).
+    portVitrineProvider.overrideWithValue(VitrineDemo()),
     seancesDuSuiviProvider.overrideWith((Ref ref) async => const <Seance>[]),
     mesGroupesProvider.overrideWith(
       (Ref ref) async => avecDossier

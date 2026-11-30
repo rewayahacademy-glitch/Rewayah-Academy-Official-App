@@ -1,33 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-// `FutureProviderFamily` n'est pas exporte par l'entree principale de
-// `flutter_riverpod` (meme convention que `service_groupes.dart`).
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'offre_horaire.dart';
-
-/// La cle d'une recherche d'offres : un apprenant et le fuseau d'affichage.
-@immutable
-class CleOffres {
-  /// Cree une cle.
-  const CleOffres({required this.membreId, required this.fuseau});
-
-  /// L'apprenant concerne.
-  final String membreId;
-
-  /// Le fuseau dans lequel les horaires doivent etre exprimes.
-  final String fuseau;
-
-  @override
-  bool operator ==(Object other) =>
-      other is CleOffres &&
-      other.membreId == membreId &&
-      other.fuseau == fuseau;
-
-  @override
-  int get hashCode => Object.hash(membreId, fuseau);
-}
 
 /// Les offres horaires vitrines, le profil d'apprentissage, et l'intention.
 ///
@@ -68,29 +42,6 @@ abstract interface class ServiceOffres {
     required NiveauDeclare niveau,
     required ObjectifApprentissage objectif,
     required String fuseau,
-  });
-
-  /// Les offres compatibles avec cet apprenant, exprimees dans [fuseau].
-  Future<List<OffreHoraire>> offresCompatibles(CleOffres cle);
-
-  /// Enregistre le choix d'une offre.
-  ///
-  /// **N'affecte aucun groupe, n'appelle aucun enseignant, ne reserve aucune
-  /// place.** Le libelle affiche apres cet appel doit le dire.
-  Future<String> choisirOffre(CleOffres cle, String offreId);
-
-  /// Renonce a la preference enregistree.
-  Future<void> renoncer({required String membreId, required String motif});
-
-  /// Signale qu'aucun horaire propose ne convient.
-  ///
-  /// Cree **un signal de demande non satisfaite**, rien de plus : ni groupe, ni
-  /// recherche d'enseignant, ni promesse d'horaire futur.
-  Future<void> signalerHoraireInsatisfait({
-    required String membreId,
-    required String fuseau,
-    String? langueCode,
-    String? cohorteCode,
   });
 }
 
@@ -177,63 +128,6 @@ class ServiceOffresSupabase implements ServiceOffres {
       'p_fuseau_iana': fuseau,
     },
   );
-
-  @override
-  Future<List<OffreHoraire>> offresCompatibles(CleOffres cle) async {
-    final List<dynamic> reponse = await _client.rpc<List<dynamic>>(
-      'offres_compatibles',
-      params: <String, dynamic>{
-        'p_membre_id': cle.membreId,
-        'p_fuseau_vue': cle.fuseau,
-      },
-    );
-    return reponse
-        .map(
-          (dynamic ligne) =>
-              OffreHoraire.depuisJson(ligne as Map<String, dynamic>),
-        )
-        .toList(growable: false);
-  }
-
-  @override
-  Future<String> choisirOffre(CleOffres cle, String offreId) =>
-      _client.rpc<String>(
-        'choisir_offre_horaire',
-        params: <String, dynamic>{
-          'p_membre_id': cle.membreId,
-          'p_offre_id': offreId,
-          'p_fuseau_vue': cle.fuseau,
-        },
-      );
-
-  @override
-  Future<void> renoncer({required String membreId, required String motif}) =>
-      _client.rpc<void>(
-        'renoncer_intention_horaire',
-        params: <String, dynamic>{'p_membre_id': membreId, 'p_motif': motif},
-      );
-
-  @override
-  Future<void> signalerHoraireInsatisfait({
-    required String membreId,
-    required String fuseau,
-    String? langueCode,
-    String? cohorteCode,
-  }) => _client.rpc<void>(
-    'signaler_horaire_insatisfait',
-    params: <String, dynamic>{
-      'p_membre_id': membreId,
-      // Le detail sert a l'academie pour lire la demande non satisfaite. Il ne
-      // porte AUCUN horaire souhaite : ce parcours ne demande jamais « quel
-      // horaire voulez-vous », et enregistrer un voeu ici creerait exactement
-      // l'attente que la mission interdit.
-      'p_detail': <String, dynamic>{
-        'fuseau': fuseau,
-        'langue': ?langueCode,
-        'cohorte': ?cohorteCode,
-      },
-    },
-  );
 }
 
 /// Le service des offres employe par l'application.
@@ -271,14 +165,6 @@ final FutureProvider<List<CohorteAge>> cohortesAgeProvider =
 final FutureProvider<List<ParcoursApprenant>> parcoursFoyerProvider =
     FutureProvider<List<ParcoursApprenant>>(
       (Ref ref) => ref.watch(serviceOffresProvider).parcours(),
-    );
-
-/// Les offres compatibles avec un apprenant, dans un fuseau donne.
-final FutureProviderFamily<List<OffreHoraire>, CleOffres>
-offresCompatiblesProvider =
-    FutureProvider.family<List<OffreHoraire>, CleOffres>(
-      (Ref ref, CleOffres cle) =>
-          ref.watch(serviceOffresProvider).offresCompatibles(cle),
     );
 
 /// Pourquoi une lecture du parcours a echoue, dit en termes d'ecran.

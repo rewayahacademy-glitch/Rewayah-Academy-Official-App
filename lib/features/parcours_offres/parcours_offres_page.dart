@@ -4,25 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
 import '../../core/router/routes.dart';
-import '../../core/tc_groupe/libelles_tc_groupe.dart';
-import '../../core/tc_horloge/apercu_offre.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
-import '../../core/widgets/schedule_option.dart';
-import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../foyer/choix_age.dart';
+import 'choisir_classe_page.dart';
 import 'libelles_parcours.dart';
 
 /// Le parcours de personnalisation, puis le choix d'un horaire vitrine.
@@ -64,7 +59,7 @@ class ParcoursOffresPage extends ConsumerStatefulWidget {
 }
 
 /// Les questions du parcours, dans l'ordre.
-enum _Question { age, langue, lieu, niveau, objectif, moments, offres }
+enum _Question { age, langue, lieu, niveau, objectif, moments }
 
 /// L'age choisi au repli (en annees), par apprenant, en memoire seulement :
 /// au retour sur la question, la puce touchee reste retenue. Le serveur ne
@@ -75,11 +70,6 @@ final Provider<Map<String, int>> _agesParcoursProvider =
 class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
   bool _envoi = false;
   String? _erreur;
-  bool _demandeEnregistree = false;
-
-  /// Vrai une fois un horaire choisi : la page dit alors ce qui a ete
-  /// enregistre et propose la suite, au lieu de renvoyer sans un mot.
-  bool _fini = false;
 
   /// Les reponses en cours, gardees hors de la page (retour sans perte).
   BrouillonParcours get _b => ref
@@ -99,10 +89,6 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
   // a ete retiree (REVUE LA-F) : 0043 ne rend aucune regle de branchement,
   // la question de l'objectif est donc posee a tous.
   ObjectifApprentissage? get _objectif => _b.objectif ?? _apprenant?.objectif;
-
-  Set<MomentJournee> get _moments => MomentJournee.values
-      .where((MomentJournee m) => _b.moments.contains(m.name))
-      .toSet();
 
   /// Le fuseau retenu, ou une suggestion d'apres l'horloge de l'appareil tant
   /// que la question n'est pas passee (jamais une valeur fixe : LA-F, constat
@@ -183,9 +169,18 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     return p != null &&
         p.profilRempli &&
         p.aUnePreference &&
-        (brouillon == null || brouillon.page == null) &&
-        !_fini &&
-        !_demandeEnregistree;
+        (brouillon == null || brouillon.page == null);
+  }
+
+  /// VT-F : apres la derniere question, l'ecran « Choisir la classe »
+  /// (`ChoisirClassePage`) prend la place de l'ancienne liste d'offres. On y
+  /// arrive en depassant la derniere question, ou en ouvrant un profil rempli.
+  bool get _surLaClasse {
+    final int? page = _b.page;
+    if (page != null) {
+      return page >= _total;
+    }
+    return _apprenant?.profilRempli ?? false;
   }
 
   int get _pageCourante {
@@ -193,7 +188,7 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     if (page != null) {
       return page.clamp(0, _total - 1);
     }
-    return (_apprenant?.profilRempli ?? false) ? _total - 1 : 0;
+    return 0;
   }
 
   /// Enregistre les reponses, puis passe aux horaires.
@@ -230,87 +225,6 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       ref.invalidate(parcoursFoyerProvider);
       if (mounted) {
         _avancer();
-      }
-    } on Object catch (e) {
-      if (mounted) {
-        setState(() => _erreur = _messagePanne(e));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _envoi = false);
-      }
-    }
-  }
-
-  /// Une preference encore vivante sur un AUTRE horaire est retiree avant le
-  /// nouveau choix (`renoncer_intention_horaire`, DB-ADM-08).
-  bool _doitRenoncer(String offreId) {
-    final ParcoursApprenant? p = _apprenant;
-    if (p == null) {
-      return false;
-    }
-    final EtatIntention? etat = p.intentionEtat;
-    return etat != null &&
-        etat != EtatIntention.retiree &&
-        p.offreId != null &&
-        p.offreId != offreId;
-  }
-
-  Future<void> _choisir(String offreId) async {
-    setState(() {
-      _envoi = true;
-      _erreur = null;
-    });
-    try {
-      final ServiceOffres service = ref.read(serviceOffresProvider);
-      if (_doitRenoncer(offreId)) {
-        await service.renoncer(
-          membreId: widget.eleveId,
-          motif: 'changement_horaire',
-        );
-      }
-      await service.choisirOffre(
-        CleOffres(membreId: widget.eleveId, fuseau: _fuseauVu),
-        offreId,
-      );
-      ref
-        ..invalidate(parcoursFoyerProvider)
-        ..invalidate(offresCompatiblesProvider);
-      _oublierBrouillon();
-      if (mounted) {
-        setState(() => _fini = true);
-      }
-    } on Object catch (e) {
-      if (mounted) {
-        setState(() => _erreur = _messagePanne(e));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _envoi = false);
-      }
-    }
-  }
-
-  Future<void> _signalerRefus() async {
-    setState(() {
-      _envoi = true;
-      _erreur = null;
-    });
-    try {
-      await ref
-          .read(serviceOffresProvider)
-          .signalerHoraireInsatisfait(
-            membreId: widget.eleveId,
-            fuseau: _fuseauVu,
-            langueCode: _langue,
-            cohorteCode: _cohorte,
-          );
-      // FOYER-PARCOURS (07/11/2026) : la demande est enregistree, le
-      // brouillon n'a plus lieu d'etre ; garde, il faisait reprendre le
-      // questionnaire a sa derniere page (et redemander l'age).
-      _oublierBrouillon();
-      if (mounted) {
-        setState(() => _demandeEnregistree = true);
       }
     } on Object catch (e) {
       if (mounted) {
@@ -362,12 +276,25 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       );
     }
 
-    if (_fini) {
-      return _pageFin();
-    }
-
     if (_recapitulatif) {
       return _pageRecapitulatif(_apprenant!);
+    }
+
+    if (_surLaClasse) {
+      return ChoisirClassePage(
+        eleveId: widget.eleveId,
+        fuseau: _fuseauVu,
+        prenom: _prenom,
+        langue: _langue,
+        tranche: ref
+            .watch(cohortesAgeProvider)
+            .value
+            ?.where((CohorteAge c) => c.code == _cohorte)
+            .firstOrNull
+            ?.nom,
+        onRetour: () => setState(() => _b.page = _total - 1),
+        onChoisi: _oublierBrouillon,
+      );
     }
 
     // Une cle par question : sans elle, Flutter reprend l'etat du groupe de
@@ -384,7 +311,6 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
         _Question.niveau => _pageNiveau(),
         _Question.objectif => _pageObjectif(),
         _Question.moments => _pageMoments(),
-        _Question.offres => _pageOffres(),
       },
     );
   }
@@ -481,7 +407,7 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
             // par ecran, zero en lecture ; socle plein-multiple inchange).
             niveau: NiveauAction.secondaire,
             // Les horaires : la derniere page du questionnaire.
-            onPress: () => setState(() => _b.page = _total - 1),
+            onPress: () => setState(() => _b.page = _total),
           ),
           Ecart.vMd,
         ],
@@ -495,44 +421,6 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
           libelle: t.parcours.retourFoyer,
           niveau: NiveauAction.secondaire,
           onPress: () => GoRouter.of(context).go(Routes.tuteurFoyer),
-        ),
-      ],
-    );
-  }
-
-  Widget _pageFin() {
-    final StatutDiagnostic? diagnostic = _apprenant?.diagnostic;
-    final String? reste = switch (diagnostic) {
-      StatutDiagnostic.aPlanifier => t.parcours.etatDiagnosticRequisDetail(
-        dePrenom: deDevant(_prenom),
-      ),
-      StatutDiagnostic.planifie => t.parcours.etatDiagnosticEnAttenteDetail(
-        dePrenom: deDevant(_prenom),
-      ),
-      StatutDiagnostic.nonRequis || StatutDiagnostic.fait || null => null,
-    };
-    return _EtatParcours(
-      titre: t.parcours.finTitre(prenom: _prenom),
-      detail: reste == null
-          ? t.parcours.finDetail
-          : '${t.parcours.finDetail}\n\n$reste',
-      onRetour: _quitter,
-      actions: <Widget>[
-        Text(
-          t.parcours.finAjouterDetail,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        Ecart.vMd,
-        ActionPrincipale(
-          libelle: t.parcours.finAjouterProfil,
-          // Par la route seule : le formulaire appartient au Foyer.
-          onPress: () => GoRouter.of(context).go(Routes.tuteurAjouterEnfant),
-        ),
-        Ecart.vMd,
-        ActionPrincipale(
-          libelle: t.parcours.retourAccueil,
-          niveau: NiveauAction.secondaire,
-          onPress: _quitter,
         ),
       ],
     );
@@ -784,116 +672,6 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       ),
     );
   }
-
-  // --- 7. Les offres vitrines ----------------------------------------------
-
-  Widget _pageOffres() {
-    final AsyncValue<List<OffreHoraire>> offres = ref.watch(
-      offresCompatiblesProvider(
-        CleOffres(membreId: widget.eleveId, fuseau: _fuseauVu),
-      ),
-    );
-    final int numero = _numero(_Question.offres);
-
-    if (!offres.hasValue) {
-      return PageParcours(
-        numero: numero,
-        total: _total,
-        question: t.parcours.offresQuestion(prenom: _prenom),
-        libelleAction: t.parcours.reessayer,
-        onAction: offres.hasError
-            ? () => ref.invalidate(offresCompatiblesProvider)
-            : null,
-        onRetour: _reculer,
-        souscription: offres.hasError
-            ? _Refus(message: _messagePanne(offres.error!))
-            : null,
-        enfant: const Skeleton.liste(lignes: 3),
-      );
-    }
-
-    final List<OffreHoraire> classees = classerOffres(
-      offres.requireValue,
-      _moments,
-    );
-
-    if (classees.isEmpty) {
-      return _pageAucuneOffre(numero);
-    }
-
-    final OffreHoraire recommandee = classees.first;
-    final List<OffreHoraire> autres = classees.skip(1).toList(growable: false);
-
-    return PageParcours(
-      numero: numero,
-      total: _total,
-      question: t.parcours.offresQuestion(prenom: _prenom),
-      explication: t.parcours.offresRaison,
-      libelleAction: t.parcours.retourAccueil,
-      onAction: _quitter,
-      onRetour: _reculer,
-      enCours: _envoi,
-      souscription: _erreur == null ? null : _Refus(message: _erreur!),
-      enfant: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // Une recommandation principale, puis les alternatives : c'est ce que
-          // la mission demande, et cela evite la liste plate ou tout se vaut.
-          SectionHeader(titre: t.parcours.offreRecommandee),
-          Ecart.vMd,
-          _CarteOffre(
-            offre: recommandee,
-            fuseauVu: _fuseauVu,
-            onChoisir: _envoi
-                ? null
-                : () => unawaited(_choisir(recommandee.id)),
-          ),
-          if (autres.isNotEmpty) ...<Widget>[
-            Ecart.vXl,
-            SectionHeader(
-              titre: t.parcours.offresAutres,
-              compteur: autres.length,
-            ),
-            Ecart.vMd,
-            for (final OffreHoraire o in autres)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                child: _CarteOffre(
-                  offre: o,
-                  fuseauVu: _fuseauVu,
-                  onChoisir: _envoi ? null : () => unawaited(_choisir(o.id)),
-                ),
-              ),
-          ],
-          Ecart.vXl,
-          _Repli(
-            enregistree: _demandeEnregistree,
-            enCours: _envoi,
-            onSignaler: () => unawaited(_signalerRefus()),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _pageAucuneOffre(int numero) {
-    return PageParcours(
-      numero: numero,
-      total: _total,
-      question: t.parcours.aucuneOffre,
-      explication: t.parcours.aucuneOffreDetail,
-      libelleAction: t.parcours.retourAccueil,
-      onAction: _quitter,
-      onRetour: _reculer,
-      enCours: _envoi,
-      souscription: _erreur == null ? null : _Refus(message: _erreur!),
-      enfant: _Repli(
-        enregistree: _demandeEnregistree,
-        enCours: _envoi,
-        onSignaler: () => unawaited(_signalerRefus()),
-      ),
-    );
-  }
 }
 
 /// Un etat hors questionnaire (indisponible, hors ligne, erreur, profil
@@ -933,135 +711,6 @@ class _EtatParcours extends StatelessWidget {
           ...actions,
         ],
       ),
-    );
-  }
-}
-
-/// Une offre vitrine, rendue par le composant d'horaire du produit.
-///
-/// **Ce que cette carte n'affiche pas, et ne peut pas afficher** : nom ou photo
-/// d'enseignant, badge, nombre d'inscrits, places restantes, identifiant de
-/// groupe. Ce ne sont pas des champs omis a l'affichage : `OffreHoraire` ne les
-/// porte pas, et `offres_horaires` n'a pas ces colonnes. A ce stade aucun vrai
-/// groupe n'est garanti, et les montrer serait une promesse que l'academie n'a
-/// pas faite.
-class _CarteOffre extends ConsumerWidget {
-  const _CarteOffre({
-    required this.offre,
-    required this.fuseauVu,
-    required this.onChoisir,
-  });
-
-  final OffreHoraire offre;
-  final String fuseauVu;
-  final VoidCallback? onChoisir;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<ReglesAcademie> regles = ref.watch(reglesAcademieProvider);
-    final int seances = regles.value?.seancesParSemaine ?? 0;
-
-    final String recurrence = offre.pauseMinutes > 0
-        ? LibellesGroupe.insecable(
-            t.parcours.offreRecurrencePause(
-              seances: seances,
-              duree: offre.dureeMinutes,
-              pause: offre.pauseMinutes,
-            ),
-          )
-        : LibellesGroupe.insecable(
-            t.parcours.offreRecurrence(
-              seances: seances,
-              duree: offre.dureeMinutes,
-            ),
-          );
-
-    final ScheduleOption carte = ScheduleOption(
-      day: libelleJours(offre.creneaux),
-      hours: libelleHeures(offre.creneaux),
-      // L'ecart d'heure est EXPLIQUE plutot que subi : une famille de Conakry
-      // qui voit « 19:00 » sur une offre parisienne de 18:00 doit savoir
-      // pourquoi, sinon elle croit a une erreur.
-      timeZone: offre.heureTraduite
-          ? t.parcours.offreTraduite
-          : t.parcours.offreFuseau(fuseau: fuseauVu),
-      recurrence:
-          '${t.parcours.offreLangue(langue: offre.langueNom)}\n'
-          '$recurrence',
-      selected: offre.dejaChoisie,
-      enabled: onChoisir != null && !offre.dejaChoisie,
-      onSelected: onChoisir,
-    );
-    // HORLOGE-ET-LIEU : ce que devient l'heure du cours chez la famille au
-    // prochain changement d'heure. Rien quand elle ne change jamais.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        carte,
-        LigneApercuOffre(offreId: offre.id, fuseau: fuseauVu),
-      ],
-    );
-  }
-}
-
-/// Le repli, quand aucun horaire ne convient.
-///
-/// **Exception assumee a ADR-013** (voir ADR-030) : la carte generique « Autre »
-/// de `ChoiceCardGroup` ouvrirait un champ libre, donc inviterait a ecrire un
-/// horaire souhaite. Ce parcours ne vend pas de cours sur mesure ; le repli dit
-/// donc qu'aucun horaire ne convient, et propose d'etre prevenu.
-///
-/// Ce que le bouton fait : un signal de demande non satisfaite, lu par
-/// l'academie en `ADM-06`. Ce qu'il ne fait pas : creer un groupe, chercher un
-/// enseignant, promettre un horaire. La phrase sous le bouton le dit, avant le
-/// clic et non apres.
-class _Repli extends StatelessWidget {
-  const _Repli({
-    required this.enregistree,
-    required this.enCours,
-    required this.onSignaler,
-  });
-
-  final bool enregistree;
-  final bool enCours;
-  final VoidCallback onSignaler;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-
-    if (enregistree) {
-      return Semantics(
-        liveRegion: true,
-        child: Row(
-          children: <Widget>[
-            IconTheme(
-              data: palette.inkAccent.asIconTheme(size: AppSpacing.xxl),
-              child: Icon(AppIcons.succes.actif),
-            ),
-            Ecart.hMd,
-            Expanded(
-              child: Text(t.parcours.refusEnregistre, style: textes.bodyMedium),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(t.parcours.refusAucun, style: textes.titleMedium),
-        Ecart.vSm,
-        Text(t.parcours.refusEffet, style: textes.bodySmall),
-        Ecart.vMd,
-        ActionPrincipale(
-          libelle: t.parcours.refusPrevenir,
-          niveau: NiveauAction.secondaire,
-          onPress: enCours ? null : onSignaler,
-        ),
-      ],
     );
   }
 }
