@@ -1,6 +1,7 @@
 // PUSH-1 (07/11/2026) : le pont entre l'application et le Web Push du
-// navigateur, lu par lib/core/push/navigateur_push_web.dart. Rien ne se fait
-// au demarrage : l'autorisation n'est demandee que par activer(), appelee
+// navigateur, lu par lib/core/push/navigateur_push_web.dart. Aucune
+// autorisation au demarrage (le worker, lui, s'inscrit apres la premiere
+// image : OUVERTURE-HORS-LIGNE, en bas de ce fichier) : elle n'est demandee que par activer(), appelee
 // depuis le geste de la personne (« Recevoir les notifications sur cet
 // appareil »), et c'est son premier appel, sans attente avant lui (Safari
 // exige que la demande suive directement le geste).
@@ -147,4 +148,48 @@
       }
     });
   }
+
+  // OUVERTURE-HORS-LIGNE (directeur, 30/11/2026) : le meme worker garde le
+  // code de l'application sur l'appareil (docs/current/OUVERTURE-HORS-LIGNE.md).
+  // Il s'inscrit APRES la premiere image de Flutter, et un peu plus tard
+  // encore : la premiere ouverture ne partage pas son reseau avec lui, et
+  // rien ne se recharge. L'inscription ne demande aucune autorisation (seul
+  // activer() le fait, pour le push). Puis la page lui dit ce qu'elle a deja
+  // charge et quel moteur de rendu elle utilise ; il remplit la version en
+  // arriere-plan.
+  var DELAI_PREPARATION = 5000;
+
+  // La variante du moteur que flutter.js choisit (meme test que web/index.html).
+  function moteur() {
+    var chromium = typeof Intl.v8BreakIterator !== 'undefined' &&
+      typeof Intl.Segmenter !== 'undefined' &&
+      typeof ImageDecoder !== 'undefined';
+    return chromium ? 'canvaskit/chromium/' : 'canvaskit/';
+  }
+
+  function fichiersCharges() {
+    try {
+      var origine = window.location.origin + '/';
+      return performance.getEntriesByType('resource').map(function (e) { return e.name; })
+        .filter(function (n) { return n.indexOf(origine) === 0; });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function preparerOuverture() {
+    if (!('serviceWorker' in navigator) || !('caches' in window)) return;
+    navigator.serviceWorker.register(WORKER, { scope: PORTEE })
+      .then(function () { return navigator.serviceWorker.ready; })
+      .then(function (r) {
+        if (r.active) {
+          r.active.postMessage({ type: 'rewayah-ouverture-preparer', moteur: moteur(), fichiers: fichiersCharges() });
+        }
+      })
+      .catch(function () { /* sans worker, l'application s'ouvre comme avant */ });
+  }
+
+  window.addEventListener('flutter-first-frame', function () {
+    setTimeout(preparerOuverture, DELAI_PREPARATION);
+  }, { once: true });
 })();

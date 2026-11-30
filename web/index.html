@@ -527,8 +527,11 @@
        charge et ne fait rien. -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <!-- PUSH-1 (07/11/2026) : le pont vers le Web Push du navigateur. Il ne
-       demande rien au chargement ; le worker push_worker.js ne s'inscrit
-       qu'apres le geste de la personne. -->
+       demande rien au chargement ; l'autorisation des notifications n'est
+       demandee qu'apres le geste de la personne. OUVERTURE-HORS-LIGNE
+       (30/11/2026) : il inscrit le seul worker, push_worker.js (push et code
+       de l'application garde sur l'appareil), apres la premiere image de
+       Flutter (docs/current/OUVERTURE-HORS-LIGNE.md). -->
   <script src="push_client.js" defer></script>
   <!-- flutter_bootstrap.js est ajoute par la lecture de main.dart.js, dans
        l'en-tete (CHARGEMENT, 03/11/2026). -->
