@@ -589,9 +589,9 @@
         "preuve": "Fusionnée 92ea90bfa3 (CI verte). Installées le 29/11 : ge_vitrine_reglages 20261129062822, ge_vitrine_source_classe 062833 (réécriture de 2 CHECK, table vide, aucune seconde confirmation), ge_vitrine_coeur 063017, ge_vitrine_portes 063147. 16 fonctions, md5 16/16 égaux ; portes publiques authenticated seul ; app_config 148 → 150 ; gestes 48 → 50. Nouveau md5 de classes_conseillees : c1570d52… Reste : preuve du directeur (avec VT-F et VT-D)."
       },
       "vt_f": {
-        "etat": "finitions",
+        "etat": "fusionnee",
         "pr": 778,
-        "raison": "Refaite d'après la maquette (b3388600bc) : 56 comparaisons côte à côte relues par le pilote (résultats 1440 et 390 conformes : panneaux teintés, heure en grand, puces, état, nombres, Choisir sombre). Finitions demandées : titre, taille de l'heure, « peul », sous-titre, halo, chevron. Nombres d'enseignants et de langues attendus d'OF-S4a."
+        "preuve": "Fusionnée le 30/11 (77a459f00d) après CI entièrement verte sur 9f219f41b0 : refaite d'après la maquette (comparaisons relues par le pilote), finitions faites, nombres d'OF-S4a branchés. Restent sans écran : « sorti d'une classe », « deux enfants », choix de rechange (serveur). Aucune offre publiée en production au 30/11 : la vitrine montre l'état « aucune carte » tant que des créneaux ne sont pas publiés."
       },
       "vt_d": {
         "etat": "en_prod",
@@ -1042,20 +1042,20 @@
       "titre": "Barre du domaine Classes (CL-E1) et page Classes conforme à la maquette (liste, grille, par horaire, projection) sur lister_classes ; anciennes listes supprimées et redirigées",
       "zone": "écrans",
       "modele": "sonnet",
-      "statut": "en_cours",
+      "statut": "pr_ouverte",
       "branche": "claude/student-management-redesign-c8uhaq-cl-e2",
-      "pr": null,
-      "preuve": null
+      "pr": 781,
+      "preuve": "PR #781 rendue le 30/11 ; écart majeur : 6 à 8 lignes visibles à 1280-1440 au lieu de 10 ; ADM-06 retirée de la barre (à confirmer par le directeur). Agent arrêté (rapport répété en boucle). Non fusionnée."
     },
     {
       "id": "OF-S4a",
       "titre": "Nombres de la carte de la vitrine (D9, D10) : nb_enseignants (recrutés et verifications ensemble), nb_langues, langues ; seuil D13 non touché",
       "zone": "serveur",
       "modele": "sonnet",
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-of-s4a",
-      "pr": null,
-      "preuve": null
+      "pr": 780,
+      "preuve": "Fusionnée le 30/11 (4e8b47438f) après CI entièrement verte sur 10787bc502 et rejeu du pilote sur Postgres 16 nu (656 migrations ; of_s4a, les 6 scénarios vitrine, moteurs_parite, of_s1_entretiens, af_liste_blanche_volatiles, cl_s3 verts). Installée le 30/11 (of_s4a_nombres_vitrine) : of_nombres_cartes et vitrine_projeter ont en production la même empreinte md5 que sur la base de rejeu ; aucun droit pour anon ni authenticated. Mesure : 61 à 110 ms par page de 24 cartes (fixture de 400 candidats). Le nombre compte des personnes déclarées, pas disponibles ; porte AR2 inchangée."
     }
   ]
 }
