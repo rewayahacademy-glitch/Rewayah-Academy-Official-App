@@ -943,10 +943,10 @@
       "zone": "écrans",
       "modele": "opus",
       "depend_de": [],
-      "statut": "en_cours",
+      "statut": "fusionnee",
       "branche": "claude/student-management-redesign-c8uhaq-livres",
       "pr": 771,
-      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur. Appliqué par le directeur le 30/11 (polices du Coran passées de fonts à assets) ; verifier_jetons accepte désormais un commentaire YAML en fin de ligne (deux tests). PR #771 en attente de la CI après FAC-C-DATE."
+      "preuve": "Accord du directeur le 30/11 (« ne supprime pas le mushaf […] télécharger tout cela sur l'appareil du user […] au bon moment »). Le fichier des dépendances Flutter est refusé aux agents par le garde-fou : le diff des polices sera appliqué par le directeur. Appliqué par le directeur le 30/11 (polices du Coran passées de fonts à assets) ; verifier_jetons accepte désormais un commentaire YAML en fin de ligne (deux tests). PR #771 en attente de la CI après FAC-C-DATE. Fusionnée le 30/11 (#771, 0c7b47e2ce) après CI entièrement verte sur 3179bd8bd8 (main fusionnée dedans, verifier_jetons, verifier_branchement et dart analyze relancés : 0 violation, 0 remarque)."
     },
     {
       "id": "FAC-C-DATE",
