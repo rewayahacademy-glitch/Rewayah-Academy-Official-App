@@ -19,7 +19,7 @@ import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
 import 'package:rewayah_academy/core/widgets/zone_saisie.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations_page.dart';
 
 import '../support/harnais.dart';
@@ -49,8 +49,8 @@ Future<void> _monter(
 }
 
 Future<void> _ouvrirCreation(WidgetTester tester, List<Override> s) async {
-  await _monter(tester, const GroupesPage(), s);
-  await _presser(tester, find.byKey(GroupesPage.cleCreer));
+  await _monter(tester, const ClassesPage(), s);
+  await _presser(tester, find.byKey(ClassesPage.cleCreer));
 }
 
 Finder _carte(String id) => find.byKey(ValueKey<String>('personne-$id'));
@@ -269,7 +269,7 @@ void main() {
         final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
         await _monter(
           tester,
-          const GroupesPage(),
+          const ClassesPage(),
           surchargesFormL2(
             comptes: FauxComptesFormL2(comptesFormL2),
             groupes: groupes,

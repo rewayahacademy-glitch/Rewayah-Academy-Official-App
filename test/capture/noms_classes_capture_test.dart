@@ -15,7 +15,7 @@ import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 
 import '../features/support_form_l2.dart';
 import '../support/harnais.dart' show FauxServiceReseau;
@@ -72,10 +72,10 @@ void main() {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
           fixerVueCapture(tester, vue, 1);
           await tester.pumpWidget(
-            hoteCapture(const GroupesPage(), surcharges: _surcharges()),
+            hoteCapture(const ClassesPage(), surcharges: _surcharges()),
           );
           await stabiliser(tester);
-          await _presser(tester, find.byKey(GroupesPage.cleCreer));
+          await _presser(tester, find.byKey(ClassesPage.cleCreer));
           await _presser(
             tester,
             find.byKey(const ValueKey<String>('classe-genre-femmes')),
@@ -93,7 +93,7 @@ void main() {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
           fixerVueCapture(tester, vue, 1);
           await tester.pumpWidget(
-            hoteCapture(const GroupesPage(), surcharges: _surcharges()),
+            hoteCapture(const ClassesPage(), surcharges: _surcharges()),
           );
           await stabiliser(tester);
           await _presser(tester, find.byType(MenuActions).first);

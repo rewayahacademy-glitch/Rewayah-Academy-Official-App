@@ -35,8 +35,8 @@ import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/duree_creneau.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/refus_creation_classe_libelles.dart';
 import 'package:rewayah_academy/features/suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau;
@@ -217,7 +217,7 @@ Widget _hote(
             .copyWith(textScaler: TextScaler.linear(echelle)),
         child: app!,
       ),
-      home: const GroupesPage(),
+      home: const ClassesPage(),
     ),
   ),
 );
@@ -262,7 +262,7 @@ Future<void> _ouvrir(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(_hote(surcharges, theme: theme, echelle: echelle));
   await tester.pumpAndSettle();
-  await _presser(tester, find.byKey(GroupesPage.cleCreer));
+  await _presser(tester, find.byKey(ClassesPage.cleCreer));
 }
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
@@ -494,8 +494,14 @@ void main() {
       await _ouvrir(tester, _surcharges());
       final f = t.admin.groupes.formulaire;
       expect(find.text(f.contexte), findsOneWidget);
-      expect(find.text(f.genreGarcons), findsOneWidget);
-      expect(find.text(f.genreFilles), findsOneWidget);
+      // La liste de la page, derriere la feuille, dit aussi « Garçons » ou
+      // « Filles » (public d'une classe) : on lit la feuille seulement.
+      Finder dansLaFeuille(String texte) => find.descendant(
+        of: find.byType(AppBottomSheet),
+        matching: find.text(texte),
+      );
+      expect(dansLaFeuille(f.genreGarcons), findsOneWidget);
+      expect(dansLaFeuille(f.genreFilles), findsOneWidget);
       // D1 (29/10/2026) : « Mixte » remplace « Non determine » pour une
       // classe nouvelle.
       expect(find.text(f.genreMixte), findsOneWidget);
@@ -918,7 +924,7 @@ void main() {
       expect(creees.genreDe(id), GenreClasse.femmes);
 
       // Reouverture : meme creneau, l'enseignante est prise.
-      await _presser(tester, find.byKey(GroupesPage.cleCreer));
+      await _presser(tester, find.byKey(ClassesPage.cleCreer));
       await _presser(tester, _cle('classe-genre-femmes'));
       await _presser(tester, _cle('classe-jour-1'));
       await _heure(tester, 17);
@@ -1034,7 +1040,7 @@ void main() {
       expect(_envoyer, findsNothing);
       expect(find.text(c1.abandonQuestion), findsNothing);
 
-      await _presser(tester, find.byKey(GroupesPage.cleCreer));
+      await _presser(tester, find.byKey(ClassesPage.cleCreer));
       await _presser(tester, _cle('classe-genre-femmes'));
       await _presser(tester, _cle('personne-f1'));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -1067,7 +1073,7 @@ void main() {
         tester,
         find.widgetWithText(ActionPrincipale, t.admin.groupes.cloturerEnvoyer),
       );
-      await _presser(tester, find.byKey(GroupesPage.cleCreer));
+      await _presser(tester, find.byKey(ClassesPage.cleCreer));
       expect(port.lectures, 2);
     });
 

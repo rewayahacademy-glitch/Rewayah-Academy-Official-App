@@ -2640,6 +2640,7 @@ class _Traductions$ge$en extends Traductions$ge$fr {
 	@override late final _Traductions$ge$antifuite$en antifuite = _Traductions$ge$antifuite$en._(_root);
 	@override late final _Traductions$ge$codes$en codes = _Traductions$ge$codes$en._(_root);
 	@override late final _Traductions$ge$barre$en barre = _Traductions$ge$barre$en._(_root);
+	@override late final _Traductions$ge$classes$en classes = _Traductions$ge$classes$en._(_root);
 	@override late final _Traductions$ge$inscriptions$en inscriptions = _Traductions$ge$inscriptions$en._(_root);
 	@override late final _Traductions$ge$placement$en placement = _Traductions$ge$placement$en._(_root);
 	@override late final _Traductions$ge$moteurs$en moteurs = _Traductions$ge$moteurs$en._(_root);
@@ -13939,7 +13940,7 @@ class _Traductions$onboarding$genre$en extends Traductions$onboarding$genre$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get dit => 'This is used to form suitable classes: they are not mixed by default.';
+	@override String get dit => 'This is used to form classes. The academy has both men and women teachers; from 6 to 13 years old, a class may bring girls and boys together.';
 	@override String get titreMoi => 'You are…';
 	@override String titre({required Object prenom}) => '${prenom} is…';
 	@override String get homme => 'A man';
@@ -14481,6 +14482,49 @@ class _Traductions$ge$barre$en extends Traductions$ge$barre$fr {
 	@override String get demandesFamilles => 'Family requests';
 	@override String get equipeDirection => 'Management team';
 	@override String get contactsMasques => 'Masked contacts';
+}
+
+// Path: ge.classes
+class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
+	_Traductions$ge$classes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$classes$barre$en barre = _Traductions$ge$classes$barre$en._(_root);
+	@override String compte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} class',
+		other: '${n} classes',
+	);
+	@override String get compteParHoraire => 'by schedule and category';
+	@override String get creer => 'Create a class';
+	@override String get rechercheAide => 'Name, number, teacher';
+	@override String get vues => 'Class views';
+	@override late final _Traductions$ge$classes$vue$en vue = _Traductions$ge$classes$vue$en._(_root);
+	@override String get affichage => 'Display';
+	@override late final _Traductions$ge$classes$presentation$en presentation = _Traductions$ge$classes$presentation$en._(_root);
+	@override late final _Traductions$ge$classes$projection$en projection = _Traductions$ge$classes$projection$en._(_root);
+	@override late final _Traductions$ge$classes$filtre$en filtre = _Traductions$ge$classes$filtre$en._(_root);
+	@override late final _Traductions$ge$classes$col$en col = _Traductions$ge$classes$col$en._(_root);
+	@override late final _Traductions$ge$classes$phase$en phase = _Traductions$ge$classes$phase$en._(_root);
+	@override late final _Traductions$ge$classes$public$en public = _Traductions$ge$classes$public$en._(_root);
+	@override String get sansEnseignant => 'No teacher';
+	@override String get langueAPoser => 'To set';
+	@override String elevesSur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} / ${cap} student',
+		other: '${n} / ${cap} students',
+	);
+	@override late final _Traductions$ge$classes$signal$en signal = _Traductions$ge$classes$signal$en._(_root);
+	@override String get vide => 'No open class';
+	@override String get videDetail => 'Classes come from the proposals in “To open”, or are created by hand.';
+	@override String get voirAOuvrir => 'See To open';
+	@override String get videFiltre => 'No class matches';
+	@override String get videFiltreDetail => 'Remove a filter or change the search.';
+	@override String get erreur => 'The class list could not be read. Try again.';
+	@override String get mention => 'Times for you, then Mecca time';
+	@override String ouvrirLigne({required Object nom}) => 'Open the class: ${nom}';
+	@override String get menuOuvrir => 'Open the class';
+	@override late final _Traductions$ge$classes$horaire$en horaire = _Traductions$ge$classes$horaire$en._(_root);
 }
 
 // Path: ge.inscriptions
@@ -26827,6 +26871,168 @@ class _Traductions$ge$antifuite$traiter$en extends Traductions$ge$antifuite$trai
 	@override String get envoyer => 'Save the decision';
 	@override String get ok => 'Decision made.';
 	@override String get choixManquant => 'Choose a decision.';
+}
+
+// Path: ge.classes.barre
+class _Traductions$ge$classes$barre$en extends Traductions$ge$classes$barre$fr {
+	_Traductions$ge$classes$barre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get classes => 'Classes';
+	@override String get aOuvrir => 'To open';
+	@override String get seances => 'Sessions';
+	@override String get creneaux => 'Showcase slots';
+}
+
+// Path: ge.classes.vue
+class _Traductions$ge$classes$vue$en extends Traductions$ge$classes$vue$fr {
+	_Traductions$ge$classes$vue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouvertes => 'Open';
+	@override String get aSurveiller => 'To watch';
+	@override String get sansEnseignant => 'No teacher';
+	@override String get placesLibres => 'Free places';
+	@override String get sousMinimum => 'Below the minimum';
+	@override String get fermees => 'Closed';
+	@override String get toutes => 'All';
+}
+
+// Path: ge.classes.presentation
+class _Traductions$ge$classes$presentation$en extends Traductions$ge$classes$presentation$fr {
+	_Traductions$ge$classes$presentation$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get liste => 'List';
+	@override String get grille => 'Grid';
+	@override String get parHoraire => 'By schedule';
+}
+
+// Path: ge.classes.projection
+class _Traductions$ge$classes$projection$en extends Traductions$ge$classes$projection$fr {
+	_Traductions$ge$classes$projection$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouvrir => 'Show on a big screen';
+	@override String get quitter => 'Leave the big screen';
+	@override String get quitterAide => 'Leave · Esc';
+	@override String get marque => 'Rewayah Academy';
+	@override String get prochaine => 'Next session';
+	@override String get aucuneSeance => 'no session planned';
+	@override String pied({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} open class · updated at ${heure}',
+		other: '${n} open classes · updated at ${heure}',
+	);
+	@override String get vide => 'No open class';
+	@override String get erreur => 'The classes could not be read. Try again.';
+}
+
+// Path: ge.classes.filtre
+class _Traductions$ge$classes$filtre$en extends Traductions$ge$classes$filtre$fr {
+	_Traductions$ge$classes$filtre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Filters';
+	@override String get langue => 'Language';
+	@override String get langueToutes => 'All languages';
+}
+
+// Path: ge.classes.col
+class _Traductions$ge$classes$col$en extends Traductions$ge$classes$col$fr {
+	_Traductions$ge$classes$col$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get classe => 'Class';
+	@override String get public => 'Audience';
+	@override String get horaire => 'Days and time';
+	@override String get enseignant => 'Teacher';
+	@override String get eleves => 'Students';
+	@override String get langue => 'Language';
+	@override String get signaux => 'Signals';
+}
+
+// Path: ge.classes.phase
+class _Traductions$ge$classes$phase$en extends Traductions$ge$classes$phase$fr {
+	_Traductions$ge$classes$phase$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansEnseignant => 'No teacher';
+	@override String get pasEncoreCommencee => 'Not started yet';
+	@override String get active => 'Active';
+	@override String get enPause => 'Paused';
+	@override String get fermee => 'Closed';
+}
+
+// Path: ge.classes.public
+class _Traductions$ge$classes$public$en extends Traductions$ge$classes$public$fr {
+	_Traductions$ge$classes$public$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get garcons => 'Boys';
+	@override String get filles => 'Girls';
+	@override String get hommes => 'Men';
+	@override String get femmes => 'Women';
+	@override String get enfants => 'Children';
+	@override String get adultes => 'Adults';
+	@override String get enfantsMixte => 'Children · mixed';
+	@override String get adultesMixte => 'Adults · mixed';
+}
+
+// Path: ge.classes.signal
+class _Traductions$ge$classes$signal$en extends Traductions$ge$classes$signal$fr {
+	_Traductions$ge$classes$signal$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pleine => 'Full';
+	@override String get vide => 'Empty';
+	@override String get sousMinimum => 'Below the minimum';
+	@override String get sansEnseignant => 'No teacher';
+	@override String get enseignantAbsent => 'Teacher absent, no replacement';
+	@override String aReprogrammer({required Object n}) => '${n} to reschedule';
+	@override String get genreARegler => 'Gender to set';
+	@override String get mixteEnfantsFerme => 'Mixed, closed to children';
+	@override String get langueAPoser => 'Language to set';
+	@override String get etapeAPoser => 'Stage to set';
+	@override String elevesSansEtape({required Object n}) => '${n} without a stage';
+	@override String choixFamilles({required Object n}) => '${n} family choices';
+	@override String horaireConteste({required Object n}) => 'Schedule disputed (${n})';
+	@override String get enseignantNonRecrute => 'Teacher not yet recruited';
+}
+
+// Path: ge.classes.horaire
+class _Traductions$ge$classes$horaire$en extends Traductions$ge$classes$horaire$fr {
+	_Traductions$ge$classes$horaire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get vide => 'No schedule to show';
+	@override String get videDetail => 'Schedules appear as soon as a class exists.';
+	@override String get erreur => 'The schedules could not be read. Try again.';
+	@override String get eleves => 'Students';
+	@override String get sansEnseignant => 'No teacher';
+	@override String get demandes => 'Pending requests';
+	@override String get libres => 'Free teachers';
+	@override String get manquants => 'Missing teachers';
+	@override String get resume => 'Overview';
 }
 
 // Path: ge.inscriptions.vues
@@ -48767,7 +48973,7 @@ extension on TraductionsEn {
 			'onboarding.age.reponse' => ({required Object n}) => '${n} years old: noted.',
 			'onboarding.age.adulte' => '18 or older',
 			'onboarding.age.adulteReponse' => 'A person aged 18 or older creates their own account. You can help them do it.',
-			'onboarding.genre.dit' => 'This is used to form suitable classes: they are not mixed by default.',
+			'onboarding.genre.dit' => 'This is used to form classes. The academy has both men and women teachers; from 6 to 13 years old, a class may bring girls and boys together.',
 			'onboarding.genre.titreMoi' => 'You are…',
 			'onboarding.genre.titre' => ({required Object prenom}) => '${prenom} is…',
 			'onboarding.genre.homme' => 'A man',
@@ -49605,6 +49811,93 @@ extension on TraductionsEn {
 			'ge.barre.demandesFamilles' => 'Family requests',
 			'ge.barre.equipeDirection' => 'Management team',
 			'ge.barre.contactsMasques' => 'Masked contacts',
+			'ge.classes.barre.classes' => 'Classes',
+			'ge.classes.barre.aOuvrir' => 'To open',
+			'ge.classes.barre.seances' => 'Sessions',
+			'ge.classes.barre.creneaux' => 'Showcase slots',
+			'ge.classes.compte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} class', other: '${n} classes', ), 
+			'ge.classes.compteParHoraire' => 'by schedule and category',
+			'ge.classes.creer' => 'Create a class',
+			'ge.classes.rechercheAide' => 'Name, number, teacher',
+			'ge.classes.vues' => 'Class views',
+			'ge.classes.vue.ouvertes' => 'Open',
+			'ge.classes.vue.aSurveiller' => 'To watch',
+			'ge.classes.vue.sansEnseignant' => 'No teacher',
+			'ge.classes.vue.placesLibres' => 'Free places',
+			'ge.classes.vue.sousMinimum' => 'Below the minimum',
+			'ge.classes.vue.fermees' => 'Closed',
+			'ge.classes.vue.toutes' => 'All',
+			'ge.classes.affichage' => 'Display',
+			'ge.classes.presentation.liste' => 'List',
+			'ge.classes.presentation.grille' => 'Grid',
+			'ge.classes.presentation.parHoraire' => 'By schedule',
+			'ge.classes.projection.ouvrir' => 'Show on a big screen',
+			'ge.classes.projection.quitter' => 'Leave the big screen',
+			'ge.classes.projection.quitterAide' => 'Leave · Esc',
+			'ge.classes.projection.marque' => 'Rewayah Academy',
+			'ge.classes.projection.prochaine' => 'Next session',
+			'ge.classes.projection.aucuneSeance' => 'no session planned',
+			'ge.classes.projection.pied' => ({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} open class · updated at ${heure}', other: '${n} open classes · updated at ${heure}', ), 
+			'ge.classes.projection.vide' => 'No open class',
+			'ge.classes.projection.erreur' => 'The classes could not be read. Try again.',
+			'ge.classes.filtre.titre' => 'Filters',
+			'ge.classes.filtre.langue' => 'Language',
+			'ge.classes.filtre.langueToutes' => 'All languages',
+			'ge.classes.col.classe' => 'Class',
+			'ge.classes.col.public' => 'Audience',
+			'ge.classes.col.horaire' => 'Days and time',
+			'ge.classes.col.enseignant' => 'Teacher',
+			'ge.classes.col.eleves' => 'Students',
+			'ge.classes.col.langue' => 'Language',
+			'ge.classes.col.signaux' => 'Signals',
+			'ge.classes.phase.sansEnseignant' => 'No teacher',
+			'ge.classes.phase.pasEncoreCommencee' => 'Not started yet',
+			'ge.classes.phase.active' => 'Active',
+			'ge.classes.phase.enPause' => 'Paused',
+			'ge.classes.phase.fermee' => 'Closed',
+			'ge.classes.public.garcons' => 'Boys',
+			'ge.classes.public.filles' => 'Girls',
+			'ge.classes.public.hommes' => 'Men',
+			'ge.classes.public.femmes' => 'Women',
+			'ge.classes.public.enfants' => 'Children',
+			'ge.classes.public.adultes' => 'Adults',
+			'ge.classes.public.enfantsMixte' => 'Children · mixed',
+			'ge.classes.public.adultesMixte' => 'Adults · mixed',
+			'ge.classes.sansEnseignant' => 'No teacher',
+			'ge.classes.langueAPoser' => 'To set',
+			'ge.classes.elevesSur' => ({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} / ${cap} student', other: '${n} / ${cap} students', ), 
+			'ge.classes.signal.pleine' => 'Full',
+			'ge.classes.signal.vide' => 'Empty',
+			'ge.classes.signal.sousMinimum' => 'Below the minimum',
+			'ge.classes.signal.sansEnseignant' => 'No teacher',
+			'ge.classes.signal.enseignantAbsent' => 'Teacher absent, no replacement',
+			'ge.classes.signal.aReprogrammer' => ({required Object n}) => '${n} to reschedule',
+			'ge.classes.signal.genreARegler' => 'Gender to set',
+			'ge.classes.signal.mixteEnfantsFerme' => 'Mixed, closed to children',
+			'ge.classes.signal.langueAPoser' => 'Language to set',
+			'ge.classes.signal.etapeAPoser' => 'Stage to set',
+			'ge.classes.signal.elevesSansEtape' => ({required Object n}) => '${n} without a stage',
+			'ge.classes.signal.choixFamilles' => ({required Object n}) => '${n} family choices',
+			'ge.classes.signal.horaireConteste' => ({required Object n}) => 'Schedule disputed (${n})',
+			'ge.classes.signal.enseignantNonRecrute' => 'Teacher not yet recruited',
+			'ge.classes.vide' => 'No open class',
+			'ge.classes.videDetail' => 'Classes come from the proposals in “To open”, or are created by hand.',
+			'ge.classes.voirAOuvrir' => 'See To open',
+			'ge.classes.videFiltre' => 'No class matches',
+			'ge.classes.videFiltreDetail' => 'Remove a filter or change the search.',
+			'ge.classes.erreur' => 'The class list could not be read. Try again.',
+			'ge.classes.mention' => 'Times for you, then Mecca time',
+			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'Open the class: ${nom}',
+			'ge.classes.menuOuvrir' => 'Open the class',
+			'ge.classes.horaire.vide' => 'No schedule to show',
+			'ge.classes.horaire.videDetail' => 'Schedules appear as soon as a class exists.',
+			'ge.classes.horaire.erreur' => 'The schedules could not be read. Try again.',
+			'ge.classes.horaire.eleves' => 'Students',
+			'ge.classes.horaire.sansEnseignant' => 'No teacher',
+			'ge.classes.horaire.demandes' => 'Pending requests',
+			'ge.classes.horaire.libres' => 'Free teachers',
+			'ge.classes.horaire.manquants' => 'Missing teachers',
+			'ge.classes.horaire.resume' => 'Overview',
 			'ge.inscriptions.titre' => 'Enrolments',
 			'ge.inscriptions.vuesLibelle' => 'Enrolment queues',
 			'ge.inscriptions.vues.aDecider' => 'To decide',
@@ -49767,6 +50060,8 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.age_inconnu' => 'The age is unknown',
 			'ge.moteurs.raisons.place_derniere' => 'The class\'s last place',
 			'ge.moteurs.raisons.classe_vide' => 'Class still empty',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.langue_identique' => 'Same course language',
 			'ge.moteurs.raisons.langue_inconnue' => 'The language is unknown',
 			'ge.moteurs.raisons.enseignant_en_place' => 'A teacher is in place',
@@ -49854,8 +50149,6 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.famille.ouvrirEleve' => ({required Object prenom}) => 'Open ${prenom}\'s file',
 			'ge.eleves.dossier.manque.titre' => 'What is missing',
 			'ge.eleves.dossier.manque.photo' => 'The child\'s photo is missing.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.manque.dossier' => 'The registration file is not finished.',
 			'ge.eleves.dossier.manque.rien' => 'Nothing is missing.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'Left on ${date}',
@@ -50281,6 +50574,8 @@ extension on TraductionsEn {
 			'vitrine.erreur' => 'The slots could not be read. Try again in a moment.',
 			'vitrine.sansDonnees' => 'The slots could not be loaded',
 			'vitrine.reessayer' => 'Try again',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.retourAccueil' => 'Back to home',
 			'vitrine.attenteReseau' => 'Choosing will be possible as soon as the network is back. The slots shown were already read.',
 			'vitrine.etatPlace' => 'A place is waiting for you',
@@ -50368,8 +50663,6 @@ extension on TraductionsEn {
 			'vitrine.envoyerChoix' => 'Send my choices',
 			'vitrine.resumeChoix' => 'Your choices',
 			'vitrine.resumePremier' => ({required Object creneau}) => '1st: ${creneau}',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.detQuand' => 'The days and the time',
 			'vitrine.detQuandTexte' => ({required Object jours, required Object heure}) => '${jours}, ${heure} in your time.',
 			'vitrine.detClasse' => 'The class',

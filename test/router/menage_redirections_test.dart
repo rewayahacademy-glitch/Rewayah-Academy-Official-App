@@ -60,8 +60,10 @@ void main() {
   final Map<String, String> anciennes = <String, String>{
     // L'Espace de traitement n'etait qu'une file de renvoi.
     Routes.adminOperationsTraitement: RoutesGestionEleves.inscriptions,
-    // La racine d'Operations ouvre sa premiere page de la barre.
-    Routes.adminOperations: Routes.adminOperationsOffres,
+    // La racine d'Operations ouvre sa premiere page de la barre (CL-E1 :
+    // les offres ont rejoint Classes, la premiere est maintenant les
+    // Communications).
+    Routes.adminOperations: Routes.adminCommunicationsAnnonces,
     // Les demandes d'admission (notifications deja envoyees).
     Routes.adminPersonnesAdmissions: RoutesGestionEleves.inscriptions,
   };

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
-import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/creation_classe_refusee.dart';
 import '../../core/admin/enseignants_classe.dart';
 import '../../core/admin/personnes_proposables.dart';
@@ -16,14 +15,13 @@ import '../../core/admin/service_plan_classe.dart';
 import '../../core/capacites/port_creation_classe.dart';
 import '../../core/capacites/port_enseignants_classe.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/affectation_refusee.dart';
 import '../../core/planning/heures_classe.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
-import '../../core/reseau/etat_sans_donnees.dart';
-import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/apercu_creneau.dart';
@@ -35,13 +33,9 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
-import '../../core/widgets/avatar_nom.dart';
-import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/champ_etiquete.dart';
-import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/confirm_destructive.dart';
-import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
@@ -49,15 +43,10 @@ import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
-import '../../core/widgets/pays_enseignant.dart';
-import '../../core/widgets/pied_de_liste.dart';
 import '../../core/widgets/pressable.dart';
-import '../../core/widgets/puce_filtre_actif.dart';
-import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_personne.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_fusion/feuilles_fusion.dart';
 import '../creneaux/plages.dart' show jourCapitalise, nommerHeure;
@@ -75,540 +64,6 @@ import 'refus_creation_classe_libelles.dart';
 import 'refus_deplacement_libelles.dart';
 import 'refus_serveur_libelles.dart';
 import 'reglage_partage.dart';
-
-/// Operations > Groupes : le noyau du produit depuis le pivot du 19
-/// septembre 2026.
-///
-/// **Un groupe, pas une affectation** : l'enseignant et jusqu'a
-/// [GroupeAdmin.seuilMax] eleves partagent un creneau commun, et c'est dans ce
-/// groupe que la visio se tiendra (migration `0017`). Cet ecran devient la
-/// fonction primaire du domaine Operations -- l'audit gele
-/// (`docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md`) y redirigeait jusqu'ici
-/// l'Attribution, qui reste atteignable comme fonction secondaire.
-///
-/// Meme squelette liste+filtre que `ADM-08` (Comptes) : `FilterPill` pour
-/// l'axe ferme (le public), `DataCollection` pour les lignes. Le clic sur une
-/// ligne ouvre le detail en feuille, comme le reste du produit
-/// (`AppBottomSheet`, jamais une boite de dialogue Material).
-class GroupesPage extends ConsumerStatefulWidget {
-  /// Cree l'ecran des groupes. [attenteInitiale] : s'ouvre filtre sur les
-  /// classes en attente d'enseignant (R7), depuis le tableau de pilotage.
-  const GroupesPage({super.key, this.attenteInitiale = false});
-
-  /// Vrai : le filtre d'etat part sur « En attente d'enseignant ».
-  final bool attenteInitiale;
-
-  /// « Nouvelle classe » : le bouton de tete au bureau, le disque flottant au
-  /// telephone (une seule des deux formes est rendue).
-  static const Key cleCreer = ValueKey<String>('classes-creer');
-
-  @override
-  ConsumerState<GroupesPage> createState() => _GroupesPageEtat();
-}
-
-class _GroupesPageEtat extends ConsumerState<GroupesPage> {
-  /// Le filtre courant (R17) : texte, public, etat, jour, heure, fuseau,
-  /// genre, enseignant.
-  late FiltreClasses _filtre = widget.attenteInitiale
-      ? const FiltreClasses(etat: EtatClasseListee.attenteEnseignant)
-      : _parDefaut;
-
-  /// L1 (directeur, 01/11/2026 : « il faut masquer les classes cloturees ») :
-  /// la liste s'ouvre sur les classes ouvertes, actives et en attente
-  /// d'enseignant ; « Cloturees » et « Toutes les classes » restent des
-  /// filtres. Rien n'est efface (`DECISION-LISTES-2026-10-23.md` §5 quater).
-  static const FiltreClasses _parDefaut = FiltreClasses(ouvertes: true);
-
-  /// LISTES-3 : au bureau, le panneau des filtres est deplie.
-  bool _filtresOuverts = false;
-
-  /// La page courante, a partir de 1. Revient a 1 a chaque changement de
-  /// filtre.
-  int _page = 1;
-
-  /// La derniere page lue : ses compteurs et ses valeurs de filtre restent
-  /// affiches pendant qu'une autre page se charge.
-  PageClasses? _derniere;
-
-  final TextEditingController _recherche = TextEditingController();
-
-  /// L'attente qui suit la derniere frappe : une page n'est demandee au
-  /// serveur qu'une fois la saisie posee (ECHELLE, anti-rebond).
-  Timer? _attenteSaisie;
-
-  /// Le delai entre la derniere frappe et la requete. Ce n'est pas un
-  /// mouvement (aucune animation), donc pas un jeton d'`AppMouvement`.
-  static const Duration _delaiSaisie = Duration(
-    microseconds: 300 * Duration.microsecondsPerMillisecond,
-  );
-
-  void _chercher(String texte) {
-    _attenteSaisie?.cancel();
-    _attenteSaisie = Timer(_delaiSaisie, () {
-      if (mounted) _filtrer(_filtre.avec(texte: texte));
-    });
-  }
-
-  @override
-  void dispose() {
-    _attenteSaisie?.cancel();
-    _recherche.dispose();
-    super.dispose();
-  }
-
-  void _filtrer(FiltreClasses filtre) => setState(() {
-    _filtre = filtre;
-    _page = 1;
-  });
-
-  void _relire() {
-    ref
-      ..invalidate(groupesProvider)
-      ..invalidate(pageClassesAdminProvider);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final RequeteClasses requete = RequeteClasses(filtre: _filtre, page: _page);
-    final AsyncValue<PageClasses> lecture = ref.watch(
-      pageClassesAdminProvider(requete),
-    );
-    if (lecture.hasValue) _derniere = lecture.requireValue;
-    final PageClasses? reference = lecture.value ?? _derniere;
-    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final bool bureau = DataCollection.enTableau(context);
-    final l = t.admin.groupes.liste;
-
-    final Widget creer = ActionPrincipale(
-      key: GroupesPage.cleCreer,
-      libelle: t.admin.groupes.creer,
-      pleineLargeur: false,
-      onPress: () => _ouvrirCreation(context, ref),
-    );
-    int? compte(EtatClasseListee e) => reference?.compteurs[e];
-    // FILTRES-1 : une seule rangee de puces et de menus, qui defile quand
-    // elle ne tient pas (porte par JONCTION-LIGNES-1 sur les onglets d'etat
-    // d'AD-X). R17 : etat, public, jour, heure, fuseau, genre, enseignant.
-    final List<Widget> puces = <Widget>[
-      FilterPill(
-        key: const ValueKey<String>('classes-filtre-ouvertes'),
-        libelle: l.filtreOuvertes,
-        compteur: reference == null
-            ? null
-            : (compte(EtatClasseListee.active) ?? 0) +
-                  (compte(EtatClasseListee.attenteEnseignant) ?? 0),
-        retenue: _filtre.etat == null && _filtre.ouvertes,
-        onPress: () => _filtrer(_filtre.avec(etat: () => null, ouvertes: true)),
-      ),
-      FilterPill(
-        libelle: t.admin.groupes.filtreActives,
-        compteur: compte(EtatClasseListee.active),
-        retenue: _filtre.etat == EtatClasseListee.active,
-        onPress: () => _filtrer(
-          _filtre.avec(etat: () => EtatClasseListee.active, ouvertes: false),
-        ),
-      ),
-      FilterPill(
-        key: const ValueKey<String>('classes-filtre-attente'),
-        libelle: l.filtreAttente,
-        compteur: compte(EtatClasseListee.attenteEnseignant),
-        retenue: _filtre.etat == EtatClasseListee.attenteEnseignant,
-        onPress: () => _filtrer(
-          _filtre.avec(
-            etat: () => EtatClasseListee.attenteEnseignant,
-            ouvertes: false,
-          ),
-        ),
-      ),
-      FilterPill(
-        key: const ValueKey<String>('classes-filtre-cloturees'),
-        libelle: t.admin.groupes.filtreCloturees,
-        compteur: compte(EtatClasseListee.cloturee),
-        retenue: _filtre.etat == EtatClasseListee.cloturee,
-        onPress: () => _filtrer(
-          _filtre.avec(etat: () => EtatClasseListee.cloturee, ouvertes: false),
-        ),
-      ),
-      FilterPill(
-        key: const ValueKey<String>('classes-filtre-toutes'),
-        libelle: t.admin.groupes.filtreToutes,
-        compteur: reference?.toutesEtats,
-        retenue: _filtre.etat == null && !_filtre.ouvertes,
-        onPress: () =>
-            _filtrer(_filtre.avec(etat: () => null, ouvertes: false)),
-      ),
-      MenuFiltre<TypePublicGroupe>(
-        libelle: t.admin.groupes.filtrePublic,
-        valeur: _filtre.type,
-        entrees: <EntreeFiltre<TypePublicGroupe>>[
-          EntreeFiltre<TypePublicGroupe>(
-            valeur: null,
-            libelle: t.admin.groupes.filtreTousTypes,
-          ),
-          for (final TypePublicGroupe valeur in TypePublicGroupe.values)
-            EntreeFiltre<TypePublicGroupe>(
-              valeur: valeur,
-              libelle: _nomType(valeur),
-            ),
-        ],
-        onChoix: (TypePublicGroupe? type) =>
-            _filtrer(_filtre.avec(type: () => type)),
-      ),
-      MenuFiltre<int>(
-        key: const ValueKey<String>('classes-filtre-jour'),
-        libelle: l.filtreJour,
-        valeur: _filtre.jour,
-        entrees: <EntreeFiltre<int>>[
-          EntreeFiltre<int>(valeur: null, libelle: l.filtreTousJours),
-          for (final int jour in reference?.jours ?? const <int>[])
-            EntreeFiltre<int>(valeur: jour, libelle: jourCapitalise(jour)),
-        ],
-        onChoix: (int? jour) => _filtrer(_filtre.avec(jour: () => jour)),
-      ),
-      MenuFiltre<int>(
-        key: const ValueKey<String>('classes-filtre-heure'),
-        libelle: l.filtreHeure,
-        valeur: _filtre.heure,
-        entrees: <EntreeFiltre<int>>[
-          EntreeFiltre<int>(valeur: null, libelle: l.filtreToutesHeures),
-          for (final int heure in reference?.heures ?? const <int>[])
-            EntreeFiltre<int>(valeur: heure, libelle: _heure(heure)),
-        ],
-        onChoix: (int? heure) => _filtrer(_filtre.avec(heure: () => heure)),
-      ),
-      MenuFiltre<String>(
-        key: const ValueKey<String>('classes-filtre-fuseau'),
-        libelle: l.filtreFuseau,
-        valeur: _filtre.fuseau,
-        entrees: <EntreeFiltre<String>>[
-          EntreeFiltre<String>(valeur: null, libelle: l.filtreTousFuseaux),
-          for (final String fuseau in reference?.fuseaux ?? const <String>[])
-            EntreeFiltre<String>(
-              valeur: fuseau,
-              libelle: nomFuseauClasse(fuseau),
-            ),
-        ],
-        onChoix: (String? fuseau) =>
-            _filtrer(_filtre.avec(fuseau: () => fuseau)),
-      ),
-      MenuFiltre<GenreClasse>(
-        key: const ValueKey<String>('classes-filtre-genre'),
-        libelle: l.filtreGenre,
-        valeur: _filtre.genre,
-        entrees: <EntreeFiltre<GenreClasse>>[
-          EntreeFiltre<GenreClasse>(valeur: null, libelle: l.filtreTousGenres),
-          for (final GenreClasse genre
-              in reference?.genres ?? const <GenreClasse>[])
-            EntreeFiltre<GenreClasse>(
-              valeur: genre,
-              libelle: _genre(genre, _filtre.type),
-            ),
-        ],
-        onChoix: (GenreClasse? genre) =>
-            _filtrer(_filtre.avec(genre: () => genre)),
-      ),
-      MenuFiltre<RemplissageClasse>(
-        key: const ValueKey<String>('classes-filtre-remplissage'),
-        libelle: l.filtreRemplissage,
-        valeur: _filtre.remplissage,
-        entrees: <EntreeFiltre<RemplissageClasse>>[
-          EntreeFiltre<RemplissageClasse>(
-            valeur: null,
-            libelle: l.filtreTousRemplissages,
-          ),
-          EntreeFiltre<RemplissageClasse>(
-            valeur: RemplissageClasse.pleine,
-            libelle: l.remplissagePleines,
-          ),
-          EntreeFiltre<RemplissageClasse>(
-            valeur: RemplissageClasse.avecPlaces,
-            libelle: l.remplissagePlaces,
-          ),
-        ],
-        onChoix: (RemplissageClasse? remplissage) =>
-            _filtrer(_filtre.avec(remplissage: () => remplissage)),
-      ),
-      MenuFiltre<String>(
-        key: const ValueKey<String>('classes-filtre-enseignant'),
-        libelle: l.filtreEnseignant,
-        valeur: _filtre.enseignantId,
-        entrees: <EntreeFiltre<String>>[
-          EntreeFiltre<String>(valeur: null, libelle: l.filtreTousEnseignants),
-          // R7 : les classes sans enseignant se retrouvent d'un geste.
-          EntreeFiltre<String>(
-            valeur: FiltreClasses.sansEnseignant,
-            libelle: l.sansEnseignant,
-          ),
-          for (final EnseignantFiltre e
-              in reference?.enseignants ?? const <EnseignantFiltre>[])
-            EntreeFiltre<String>(valeur: e.id, libelle: e.libelle),
-        ],
-        onChoix: (String? id) => _filtrer(_filtre.avec(enseignantId: () => id)),
-      ),
-    ];
-    final Widget recherche = ChampRecherche(
-      cleChamp: const ValueKey<String>('classes-recherche'),
-      controleur: _recherche,
-      libelle: l.rechercheLibelle,
-      aide: l.rechercheAide,
-      onChange: _chercher,
-    );
-
-    final List<FiltreActif> actifs = _filtresActifs(reference);
-    // LISTES-3 (bureau) : le titre, l'icone des filtres et UNE action en
-    // tete ; les filtres et la recherche en panneau replie, qui defile avec
-    // la liste. Au telephone, §5 ter : la recherche et la rangee de filtres
-    // defilent avec la liste, et « Nouvelle classe » flotte en bas.
-    final Widget tete = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (!bureau) ...<Widget>[
-          recherche,
-          Ecart.vMd,
-          RangeeFiltres(filtres: puces),
-          Ecart.vLg,
-        ] else if (_filtresOuverts) ...<Widget>[
-          recherche,
-          Ecart.vMd,
-          RangeeFiltres(
-            key: const ValueKey<String>('classes-panneau-filtres'),
-            enPanneau: true,
-            filtres: puces,
-          ),
-          Ecart.vLg,
-        ] else if (actifs.isNotEmpty) ...<Widget>[
-          FiltresActifs(
-            filtres: actifs,
-            onToutEffacer: () {
-              _recherche.clear();
-              _filtrer(_parDefaut);
-            },
-          ),
-          Ecart.vLg,
-        ],
-      ],
-    );
-
-    final Widget page = PageShell(
-      titre: t.admin.groupes.titre,
-      // AD-X : la sous-navigation Operations, Espace de traitement et
-      // Classes (`ongletsOperations()`), qui tient lieu de titre (§5 ter.2).
-      entete: SousNavigationDomaine(
-        onglets: pagesOperations(),
-        indexActif: pagesOperations().indexWhere(
-          (SousLien o) => o.chemin == Routes.adminOperationsGroupes,
-        ),
-      ),
-      // LISTES-2 et LISTES-3 : la tete defile avec la liste, qui prend toute
-      // la largeur au bureau, sans retour (la barre laterale navigue).
-      teteAvecLaListe: true,
-      listeBureau: true,
-      actionsEntete: <Widget>[
-        if (bureau) ...<Widget>[
-          RangeeFiltres.bascule(
-            key: const ValueKey<String>('classes-bascule-filtres'),
-            ouverts: _filtresOuverts,
-            retenus: actifs.length,
-            onBasculer: () =>
-                setState(() => _filtresOuverts = !_filtresOuverts),
-          ),
-          creer,
-        ],
-      ],
-      // `DataCollection` porte le defilement de la page (une seule barre).
-      defilante: false,
-      child: ColonneCorps(
-        children: <Widget>[
-          Expanded(
-            child: switch (lecture) {
-              AsyncValue<PageClasses>(hasValue: true) => _Corps(
-                page: lecture.requireValue,
-                tete: tete,
-                onPage: (int numero) => setState(() => _page = numero),
-                // L1 : la fiche est une page, au-dessus de la liste qui
-                // reste empilee (recherche, filtres, page, position gardes).
-                onSelectionner: (ClasseListee classe) => GoRouter.of(context)
-                    .push(
-                      Routes.adminOperationsGroupePour(classe.id),
-                      extra: classe,
-                    ),
-                onAjouter: (ClasseListee c) =>
-                    _ouvrirAjout(context, ref, c.groupe, nom: c.nom),
-                onModifierSeuil: (ClasseListee c) =>
-                    _ouvrirModifierSeuil(context, ref, c.groupe, nom: c.nom),
-                onChangerNom: (ClasseListee c) =>
-                    _ouvrirChangerNom(context, ref, c.groupe, nom: c.nom),
-                // D2 et D1 (29/10/2026) : creneaux de la semaine (ajout,
-                // modification, retrait) et genre de la classe.
-                onAjouterCreneau: (ClasseListee c) => ouvrirReglagesClasse(
-                  context,
-                  ref,
-                  c.groupe,
-                  nom: c.nom,
-                  genre: c.genre,
-                ),
-                onObservation: (ClasseListee c) =>
-                    _ouvrirObservation(context, ref, c.groupe, nom: c.nom),
-                onCloturer: (ClasseListee c) =>
-                    _ouvrirCloture(context, ref, c.groupe, nom: c.nom),
-              ),
-              _ when sansDonneesHorsLigne(lecture, horsLigne: horsLigne) =>
-                _SansListe(
-                  tete: tete,
-                  child: EtatSansDonnees(
-                    key: const ValueKey<String>('classes-sans-donnees'),
-                    quoi: t.admin.groupes.sansDonnees,
-                    onAction: _relire,
-                  ),
-                ),
-              AsyncValue<PageClasses>(hasError: true) => _SansListe(
-                tete: tete,
-                child: EmptyState(
-                  message: t.admin.groupes.erreur,
-                  icone: AppIcons.avertissement,
-                  libelleAction: t.commun.reessayer,
-                  onAction: _relire,
-                ),
-              ),
-              _ => _SansListe(
-                tete: tete,
-                child: const Skeleton.tableDense(lignes: 8),
-              ),
-            },
-          ),
-        ],
-      ),
-    );
-    if (bureau) return page;
-    // Au telephone, « Nouvelle classe » flotte en bas, au bord de fin : un
-    // disque plein de 48 (le standard des commandes d'appel, sans nouveau
-    // composant), au-dessus de la liste qui defile.
-    return Stack(
-      children: <Widget>[
-        page,
-        PositionedDirectional(
-          end: AppSpacing.lg,
-          bottom: AppSpacing.lg,
-          child: SafeArea(
-            child: BoutonIcone(
-              // Une seule des deux formes est rendue : meme cle.
-              key: GroupesPage.cleCreer,
-              icone: AppIcons.ajouter,
-              forme: FormeBoutonIcone.appel,
-              tonAppel: TonAppel.ouvert,
-              libelle: t.admin.groupes.creer,
-              onPress: () => _ouvrirCreation(context, ref),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// LISTES-3 : les filtres retenus, quand le panneau est replie (bureau) :
-  /// rien n'est cache sans le dire. La vue par defaut (classes ouvertes)
-  /// n'en est pas un.
-  List<FiltreActif> _filtresActifs(PageClasses? reference) {
-    final l = t.admin.groupes.liste;
-    String axe(String nomAxe, String valeurRetenue) =>
-        t.commun.filtres.axeValeur(axe: nomAxe, valeur: valeurRetenue);
-    final FiltreClasses f = _filtre;
-    return <FiltreActif>[
-      if (f.texte.trim().isNotEmpty)
-        FiltreActif(
-          libelle: axe(l.rechercheLibelle, f.texte.trim()),
-          onRetirer: () {
-            _recherche.clear();
-            _filtrer(f.avec(texte: ''));
-          },
-        ),
-      if (f.etat != null || !f.ouvertes)
-        FiltreActif(
-          libelle: axe(t.admin.groupes.colonneEtat, switch (f.etat) {
-            null => t.admin.groupes.filtreToutes,
-            EtatClasseListee.active => t.admin.groupes.filtreActives,
-            EtatClasseListee.attenteEnseignant => l.filtreAttente,
-            EtatClasseListee.cloturee => t.admin.groupes.filtreCloturees,
-          }),
-          onRetirer: () => _filtrer(f.avec(etat: () => null, ouvertes: true)),
-        ),
-      if (f.type case final TypePublicGroupe type)
-        FiltreActif(
-          libelle: axe(t.admin.groupes.filtrePublic, _nomType(type)),
-          onRetirer: () => _filtrer(f.avec(type: () => null)),
-        ),
-      if (f.jour case final int jour)
-        FiltreActif(
-          libelle: axe(l.filtreJour, jourCapitalise(jour)),
-          onRetirer: () => _filtrer(f.avec(jour: () => null)),
-        ),
-      if (f.heure case final int heure)
-        FiltreActif(
-          libelle: axe(l.filtreHeure, _heure(heure)),
-          onRetirer: () => _filtrer(f.avec(heure: () => null)),
-        ),
-      if (f.fuseau case final String fuseau)
-        FiltreActif(
-          libelle: axe(l.filtreFuseau, nomFuseauClasse(fuseau)),
-          onRetirer: () => _filtrer(f.avec(fuseau: () => null)),
-        ),
-      if (f.genre case final GenreClasse genre)
-        FiltreActif(
-          libelle: axe(l.filtreGenre, _genre(genre, f.type)),
-          onRetirer: () => _filtrer(f.avec(genre: () => null)),
-        ),
-      if (f.remplissage case final RemplissageClasse remplissage)
-        FiltreActif(
-          libelle: axe(l.filtreRemplissage, switch (remplissage) {
-            RemplissageClasse.pleine => l.remplissagePleines,
-            RemplissageClasse.avecPlaces => l.remplissagePlaces,
-          }),
-          onRetirer: () => _filtrer(f.avec(remplissage: () => null)),
-        ),
-      if (f.enseignantId case final String id)
-        FiltreActif(
-          libelle: axe(
-            l.filtreEnseignant,
-            id == FiltreClasses.sansEnseignant
-                ? l.sansEnseignant
-                : _nomEnseignant(reference, id) ?? l.filtreEnseignant,
-          ),
-          onRetirer: () => _filtrer(f.avec(enseignantId: () => null)),
-        ),
-    ];
-  }
-}
-
-/// Le nom d'un enseignant du filtre, par son identifiant.
-String? _nomEnseignant(PageClasses? page, String id) {
-  for (final (id: String cle, libelle: String nom)
-      in page?.enseignants ?? const <EnseignantFiltre>[]) {
-    if (cle == id) return nom;
-  }
-  return null;
-}
-
-/// LISTES-2 : sans liste (chargement, echec, sans donnees), la tete de la
-/// page et ce qui tient lieu de liste defilent ensemble, dans le seul
-/// defilement de la page.
-class _SansListe extends StatelessWidget {
-  const _SansListe({required this.tete, required this.child});
-
-  final Widget tete;
-  final Widget child;
-
-  // Sans preneur, `PageShell` fait defiler sa propre tete avec ce corps ; le
-  // corps defile aussi quand il ne tient pas (320 a 360 px, texte x2) : ce
-  // n'est pas un cadre de hauteur fixe, c'est le reste de la page.
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[tete, child],
-    ),
-  );
-}
 
 /// La fiche d'une classe (L1, directeur, 01/11/2026) : **une page** de la
 /// coquille, au-dessus de la liste, qui defile comme une page
@@ -883,206 +338,6 @@ class _CorpsFiche extends ConsumerWidget {
   }
 }
 
-/// Le tableau des classes : une page de la liste filtree (R17), chaque classe
-/// nommee sans ambiguite (R16), les classes sans enseignant visibles (R7).
-class _Corps extends ConsumerWidget {
-  const _Corps({
-    required this.page,
-    required this.tete,
-    required this.onPage,
-    required this.onSelectionner,
-    required this.onAjouter,
-    required this.onModifierSeuil,
-    required this.onChangerNom,
-    required this.onAjouterCreneau,
-    required this.onObservation,
-    required this.onCloturer,
-  });
-
-  final PageClasses page;
-
-  /// Ce qui defile avec les lignes (recherche, filtres) : LISTES-2.
-  final Widget tete;
-  final ValueChanged<int> onPage;
-  final void Function(ClasseListee classe) onSelectionner;
-  final void Function(ClasseListee classe) onAjouter;
-  final void Function(ClasseListee classe) onModifierSeuil;
-  final void Function(ClasseListee classe) onChangerNom;
-  final void Function(ClasseListee classe) onAjouterCreneau;
-  final void Function(ClasseListee classe) onObservation;
-  final void Function(ClasseListee classe) onCloturer;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final List<ClasseListee> visibles = page.lignes;
-    final l = t.admin.groupes.liste;
-    final bool bureau = DataCollection.enTableau(context);
-    // HORLOGE-ET-LIEU (B1) : l'heure de chaque creneau chez la personne, puis
-    // « Heure de La Mecque » en second, jamais l'heure enregistree brute.
-    final Map<String, FuseauVu?> fuseaux = fuseauxDesCreneaux(
-      ref,
-      visibles.map((ClasseListee c) => c.groupe.creneau.fuseau),
-    );
-
-    if (visibles.isEmpty) {
-      final bool aucune = page.totalSansFiltre == 0;
-      return _SansListe(
-        tete: tete,
-        child: EmptyState(
-          message: aucune
-              ? t.admin.groupes.aucun
-              : t.admin.groupes.aucunAvecCeFiltre,
-          invitation: aucune
-              ? t.admin.groupes.aucunDetail
-              : t.admin.groupes.aucunAvecCeFiltreDetail,
-          registre: RegistreVide.subi,
-          icone: AppIcons.rienAAfficher,
-        ),
-      );
-    }
-    return DataCollection<ClasseListee>(
-      key: ValueKey<String>('classes-table-${page.page}'),
-      // LISTES-2 et LISTES-3 (§5 quater) : la tete de la page et les filtres
-      // defilent avec les lignes ; au bureau, des cartes espacees sous des
-      // en-tetes discrets ; au telephone, des lignes denses.
-      prendTeteDePage: true,
-      tete: tete,
-      densiteTelephone: true,
-      lignesCartes: true,
-      lignes: visibles,
-      cle: (ClasseListee c) => ValueKey<String>(c.id),
-      onSelectionner: onSelectionner,
-      // Au telephone, la place du bouton flottant sous le pied : rien ne
-      // reste cache sous lui en bas de liste.
-      piedDePage: bureau
-          ? null
-          : const SizedBox(height: AppTouchTarget.standard + AppSpacing.lg),
-      // R17 : la position dans la liste et la navigation de page ; la taille
-      // de page est celle du serveur, dite et non proposee.
-      piedCollant: PiedDeListe(
-        key: const ValueKey<String>('classes-pagination'),
-        debut: page.debut,
-        fin: page.fin,
-        total: page.total,
-        onPrecedent: page.page > 1 ? () => onPage(page.page - 1) : null,
-        onSuivant: page.page < page.pages ? () => onPage(page.page + 1) : null,
-        mention: t.commun.listes.parPage(n: '${page.taille}'),
-      ),
-      actionsLigne: (BuildContext contexte, ClasseListee c) => c.groupe.actif
-          ? MenuActions(
-              // LISTES-1 : le menu d'une ligne ou d'un panneau, « ... ».
-              points: true,
-              objet: c.nom,
-              actions: <EntreeAction>[
-                EntreeAction(
-                  libelle: t.admin.groupes.actionAjouter,
-                  onChoix: () => onAjouter(c),
-                ),
-                EntreeAction(
-                  libelle: t.admin.groupes.actionModifierSeuil,
-                  onChoix: () => onModifierSeuil(c),
-                ),
-                EntreeAction(
-                  libelle: t.admin.groupes.nomClasse.action,
-                  onChoix: () => onChangerNom(c),
-                ),
-                EntreeAction(
-                  libelle: t.admin.groupes.reglagesClasse.action,
-                  onChoix: () => onAjouterCreneau(c),
-                ),
-                EntreeAction(
-                  libelle: t.admin.groupes.actionObservation,
-                  onChoix: () => onObservation(c),
-                ),
-                ..._actionsFusion(contexte, c),
-                EntreeAction(
-                  libelle: t.admin.groupes.actionCloturer,
-                  destructif: true,
-                  onChoix: () => onCloturer(c),
-                ),
-              ],
-            )
-          // Une classe cloturee n'a plus d'actions ; la colonne garde sa
-          // largeur (`DataCollection.actionsLigne`).
-          : const SizedBox.shrink(),
-      colonnes: <ColonneDonnees<ClasseListee>>[
-        ColonneDonnees<ClasseListee>(
-          titre: t.admin.groupes.colonneGroupe,
-          role: RoleColonne.identifiante,
-          // Largeurs en demi-parts. Au bureau (LISTES-3), la classe prend 5 :
-          // son nom tient sur une ligne (pilote, 01/11/2026), les membres 1 ;
-          // sinon, la classe 3, l'etat 3, les autres 2. Un nom trop long passe
-          // a la ligne entre ses mots, jamais tronque (COUPE-MOTS).
-          flex: bureau ? 5 : 3,
-          // R16 : numero dans la famille de classes, code ou enseignant.
-          texte: (ClasseListee c) => c.nom,
-          // LISTES-3 (bureau) : le cercle, le nom, l'etat en petit dessous.
-          rendu: bureau
-              ? (BuildContext _, ClasseListee c) => AvatarNom.enLigne(
-                  // Les initiales du nom de la classe, sans son numero.
-                  prenom: c.groupe.libelle,
-                  nom: c.nom,
-                  diametre: AppAvatar.petit,
-                  // La meme pastille d'etat qu'au telephone.
-                  roleWidget: _PastilleEtat(etat: c.etat),
-                )
-              : null,
-        ),
-        ColonneDonnees<ClasseListee>(
-          titre: t.admin.groupes.colonneEnseignant,
-          flex: 2,
-          texte: (ClasseListee c) => c.enseignant ?? l.sansEnseignant,
-        ),
-        // ENS-PAYS-1 : le pays de l'enseignant, seulement quand une
-        // ligne au moins le porte (pas de colonne vide avant BR-1).
-        if (visibles.any(
-          (ClasseListee c) =>
-              PaysEnseignant.nomAffichable(c.groupe.teacherPays) != null,
-        ))
-          ColonneDonnees<ClasseListee>(
-            titre: t.admin.groupes.colonnePays,
-            flex: 2,
-            // Sa propre ligne en carte (sous 1200), avec le drapeau :
-            // la ligne secondaire jointe ne rendrait que du texte.
-            role: RoleColonne.aPart,
-            texte: (ClasseListee c) =>
-                PaysEnseignant.nomAffichable(c.groupe.teacherPays) ?? '',
-            rendu: (BuildContext _, ClasseListee c) =>
-                PaysEnseignant(pays: c.groupe.teacherPays),
-          ),
-        ColonneDonnees<ClasseListee>(
-          titre: t.admin.groupes.colonneType,
-          flex: 2,
-          texte: (ClasseListee c) => _nomType(c.groupe.type),
-        ),
-        ColonneDonnees<ClasseListee>(
-          titre: t.admin.groupes.colonneCreneau,
-          flex: 2,
-          texte: (ClasseListee c) => _creneau(c.groupe, fuseaux),
-        ),
-        ColonneDonnees<ClasseListee>(
-          titre: t.admin.groupes.colonneMembres,
-          flex: bureau ? 1 : 2,
-          tabulaire: true,
-          texte: (ClasseListee c) => t.admin.groupes.membresSur(
-            actifs: '${c.groupe.nombreMembres}',
-            seuil: '${c.groupe.seuilMax}',
-          ),
-        ),
-        // Au bureau, l'etat est sous le nom (LISTES-3).
-        if (!bureau)
-          ColonneDonnees<ClasseListee>(
-            titre: t.admin.groupes.colonneEtat,
-            flex: 3,
-            texte: (ClasseListee c) => _libelleEtat(c.etat),
-            rendu: (BuildContext _, ClasseListee c) =>
-                _PastilleEtat(etat: c.etat),
-          ),
-      ],
-    );
-  }
-}
-
 /// ECHELLE-ADM-FUSION-1 : les actions de fusion (R9), de transfert (R10) et
 /// l'historique d'une classe. Une action n'est rendue que si le serveur dit
 /// que la personne connectee peut la faire (`peutFusionner`,
@@ -1130,22 +385,6 @@ String _libelleEtat(EtatClasseListee etat) => switch (etat) {
   EtatClasseListee.cloturee => t.admin.groupes.etatCloture,
 };
 
-/// « 18 h », insecable.
-String _heure(int heure) =>
-    LibellesGroupe.insecable(t.admin.regroupements.heure(heure: '$heure'));
-
-/// Le genre dit selon le public filtre ; sans public, les deux accords.
-String _genre(GenreClasse genre, TypePublicGroupe? type) {
-  if (type != null) return libelleGenreClasse(genre, type);
-  final l = t.admin.groupes.liste;
-  return switch (genre) {
-    GenreClasse.hommes => l.genreMasculin,
-    GenreClasse.femmes => l.genreFeminin,
-    GenreClasse.indetermine => t.admin.groupes.formulaire.genreIndetermine,
-    GenreClasse.mixte => t.admin.groupes.formulaire.genreMixte,
-  };
-}
-
 String _nomType(TypePublicGroupe type) => switch (type) {
   TypePublicGroupe.enfant => t.admin.groupes.typeEnfant,
   TypePublicGroupe.adulte => t.admin.groupes.typeAdulte,
@@ -1165,6 +404,54 @@ String _creneau(GroupeAdmin groupe, Map<String, FuseauVu?> fuseaux) =>
 /// de l'exception, ni un code (`P0001`), ni le mot interne « groupe ».
 String _message(Object erreur) => phraseEchecServeurClasse(erreur);
 
+/// La feuille « Nouvelle classe » (CL-E2 : la page Classes l'ouvre ; la
+/// feuille reste ici jusqu'au lot CL-E3).
+void ouvrirCreationClasse(BuildContext context, WidgetRef ref) =>
+    _ouvrirCreation(context, ref);
+
+/// Les gestes d'une ligne de la liste, ceux de l'ancienne liste, dans le meme
+/// ordre : ajouter un eleve, capacite, nom, reglages, observation, fusion,
+/// transfert et historique, puis fermer (destructif, en dernier). Le dossier
+/// d'une classe (CL-E3) les remplacera.
+List<EntreeAction> entreesGestesClasse(
+  BuildContext context,
+  WidgetRef ref,
+  ClasseListee c,
+) => <EntreeAction>[
+  EntreeAction(
+    libelle: t.admin.groupes.actionAjouter,
+    onChoix: () => _ouvrirAjout(context, ref, c.groupe, nom: c.nom),
+  ),
+  EntreeAction(
+    libelle: t.admin.groupes.actionModifierSeuil,
+    onChoix: () => _ouvrirModifierSeuil(context, ref, c.groupe, nom: c.nom),
+  ),
+  EntreeAction(
+    libelle: t.admin.groupes.nomClasse.action,
+    onChoix: () => _ouvrirChangerNom(context, ref, c.groupe, nom: c.nom),
+  ),
+  EntreeAction(
+    libelle: t.admin.groupes.reglagesClasse.action,
+    onChoix: () => ouvrirReglagesClasse(
+      context,
+      ref,
+      c.groupe,
+      nom: c.nom,
+      genre: c.genre,
+    ),
+  ),
+  EntreeAction(
+    libelle: t.admin.groupes.actionObservation,
+    onChoix: () => _ouvrirObservation(context, ref, c.groupe, nom: c.nom),
+  ),
+  ..._actionsFusion(context, c),
+  EntreeAction(
+    libelle: t.admin.groupes.actionCloturer,
+    destructif: true,
+    onChoix: () => _ouvrirCloture(context, ref, c.groupe, nom: c.nom),
+  ),
+];
+
 void _ouvrirCreation(BuildContext context, WidgetRef ref) {
   AppBottomSheet.ouvrir<void>(
     context,
@@ -1173,7 +460,9 @@ void _ouvrirCreation(BuildContext context, WidgetRef ref) {
       onCree: () {
         ref
           ..invalidate(groupesProvider)
-          ..invalidate(pageClassesAdminProvider);
+          ..invalidate(pageClassesAdminProvider)
+          ..invalidate(listeClassesProvider)
+          ..invalidate(horairesClassesProvider);
         // Toute la famille : la charge, les creneaux pris et les
         // creneaux libres de l'enseignant changent avec la classe creee
         // (sans cela, la collision D4 ne se verrait plus a la
@@ -1198,7 +487,9 @@ void _ouvrirAjout(
       onAjoute: () {
         ref
           ..invalidate(groupesProvider)
-          ..invalidate(pageClassesAdminProvider);
+          ..invalidate(pageClassesAdminProvider)
+          ..invalidate(listeClassesProvider)
+          ..invalidate(horairesClassesProvider);
         ref.invalidate(membresGroupeProvider(groupe.id));
       },
     ),
@@ -1233,7 +524,9 @@ void _ouvrirRetrait(
       onSucces: () {
         ref
           ..invalidate(groupesProvider)
-          ..invalidate(pageClassesAdminProvider);
+          ..invalidate(pageClassesAdminProvider)
+          ..invalidate(listeClassesProvider)
+          ..invalidate(horairesClassesProvider);
         ref.invalidate(membresGroupeProvider(groupe.id));
       },
     ),
@@ -1255,7 +548,9 @@ void _ouvrirModifierSeuil(
       groupe: groupe,
       onModifie: () => ref
         ..invalidate(groupesProvider)
-        ..invalidate(pageClassesAdminProvider),
+        ..invalidate(pageClassesAdminProvider)
+        ..invalidate(listeClassesProvider)
+        ..invalidate(horairesClassesProvider),
     ),
   );
 }
@@ -1276,7 +571,9 @@ void _ouvrirChangerNom(
       groupe: groupe,
       onModifie: () => ref
         ..invalidate(groupesProvider)
-        ..invalidate(pageClassesAdminProvider),
+        ..invalidate(pageClassesAdminProvider)
+        ..invalidate(listeClassesProvider)
+        ..invalidate(horairesClassesProvider),
     ),
   );
 }
@@ -1301,7 +598,9 @@ void _ouvrirObservation(
       groupeId: groupe.id,
       onEnregistre: () => ref
         ..invalidate(groupesProvider)
-        ..invalidate(pageClassesAdminProvider),
+        ..invalidate(pageClassesAdminProvider)
+        ..invalidate(listeClassesProvider)
+        ..invalidate(horairesClassesProvider),
     ),
   );
 }
@@ -1329,6 +628,8 @@ void _ouvrirCloture(
         ref
           ..invalidate(groupesProvider)
           ..invalidate(pageClassesAdminProvider)
+          ..invalidate(listeClassesProvider)
+          ..invalidate(horairesClassesProvider)
           // C1 (02/11/2026) : la classe close libere les creneaux de son
           // enseignant ; sans cela, « Nouvelle classe » le disait encore
           // « deja en classe a ce creneau » jusqu'au rechargement de la page.

@@ -125,7 +125,7 @@ class _AdminOffresPageEtat extends ConsumerState<AdminOffresPage> {
 
     return PageShell(
       entete: const SousNavigationDuDomaine(
-        domaine: AdminDomaine.operations,
+        domaine: AdminDomaine.classes,
         chemin: Routes.adminOperationsOffres,
       ),
       titre: o.titre,

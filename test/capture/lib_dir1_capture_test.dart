@@ -31,8 +31,8 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/cahier/vue_cahier.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
@@ -333,7 +333,7 @@ void main() {
           fixerVueCapture(tester, vue.$2, 1);
           await tester.pumpWidget(
             hoteCapture(
-              const GroupesPage(),
+              const ClassesPage(),
               surcharges: surchargesFormL2(
                 comptes: FauxComptesFormL2(comptesFormL2),
               ),

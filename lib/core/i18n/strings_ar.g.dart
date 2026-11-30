@@ -2711,6 +2711,7 @@ class _Traductions$ge$ar extends Traductions$ge$fr {
 	@override late final _Traductions$ge$antifuite$ar antifuite = _Traductions$ge$antifuite$ar._(_root);
 	@override late final _Traductions$ge$codes$ar codes = _Traductions$ge$codes$ar._(_root);
 	@override late final _Traductions$ge$barre$ar barre = _Traductions$ge$barre$ar._(_root);
+	@override late final _Traductions$ge$classes$ar classes = _Traductions$ge$classes$ar._(_root);
 	@override late final _Traductions$ge$inscriptions$ar inscriptions = _Traductions$ge$inscriptions$ar._(_root);
 	@override late final _Traductions$ge$placement$ar placement = _Traductions$ge$placement$ar._(_root);
 	@override late final _Traductions$ge$moteurs$ar moteurs = _Traductions$ge$moteurs$ar._(_root);
@@ -14500,7 +14501,7 @@ class _Traductions$onboarding$genre$ar extends Traductions$onboarding$genre$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get dit => 'يفيد هذا في تكوين فصول مناسبة: الفصول غير مختلطة.';
+	@override String get dit => 'يفيد هذا في تكوين الفصول. في الأكاديمية معلّمون ومعلّمات، ومن 6 إلى 13 سنة قد يجمع الفصل البنات والبنين.';
 	@override String get titreMoi => 'أنت…';
 	@override String titre({required Object prenom}) => 'جنس ⁨${prenom}⁩';
 	@override String get homme => 'رجل';
@@ -15042,6 +15043,57 @@ class _Traductions$ge$barre$ar extends Traductions$ge$barre$fr {
 	@override String get demandesFamilles => 'طلبات العائلات';
 	@override String get equipeDirection => 'فريق الإدارة';
 	@override String get contactsMasques => 'جهات اتصال مخفية';
+}
+
+// Path: ge.classes
+class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
+	_Traductions$ge$classes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$ge$classes$barre$ar barre = _Traductions$ge$classes$barre$ar._(_root);
+	@override String compte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا فصول',
+		one: 'فصل واحد',
+		two: 'فصلان',
+		few: '⁨${n}⁩ فصول',
+		many: '⁨${n}⁩ فصلًا',
+		other: '⁨${n}⁩ فصل',
+	);
+	@override String get compteParHoraire => 'حسب الموعد والفئة';
+	@override String get creer => 'إنشاء فصل';
+	@override String get rechercheAide => 'الاسم، الرقم، المعلم';
+	@override String get vues => 'طرق عرض الفصول';
+	@override late final _Traductions$ge$classes$vue$ar vue = _Traductions$ge$classes$vue$ar._(_root);
+	@override String get affichage => 'العرض';
+	@override late final _Traductions$ge$classes$presentation$ar presentation = _Traductions$ge$classes$presentation$ar._(_root);
+	@override late final _Traductions$ge$classes$projection$ar projection = _Traductions$ge$classes$projection$ar._(_root);
+	@override late final _Traductions$ge$classes$filtre$ar filtre = _Traductions$ge$classes$filtre$ar._(_root);
+	@override late final _Traductions$ge$classes$col$ar col = _Traductions$ge$classes$col$ar._(_root);
+	@override late final _Traductions$ge$classes$phase$ar phase = _Traductions$ge$classes$phase$ar._(_root);
+	@override late final _Traductions$ge$classes$public$ar public = _Traductions$ge$classes$public$ar._(_root);
+	@override String get sansEnseignant => 'بلا معلم';
+	@override String get langueAPoser => 'غير محددة';
+	@override String elevesSur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ / ⁨${cap}⁩ طالب',
+		one: '⁨${n}⁩ / ⁨${cap}⁩ طالب',
+		two: '⁨${n}⁩ / ⁨${cap}⁩ طالبان',
+		few: '⁨${n}⁩ / ⁨${cap}⁩ طلاب',
+		many: '⁨${n}⁩ / ⁨${cap}⁩ طالبًا',
+		other: '⁨${n}⁩ / ⁨${cap}⁩ طالب',
+	);
+	@override late final _Traductions$ge$classes$signal$ar signal = _Traductions$ge$classes$signal$ar._(_root);
+	@override String get vide => 'لا يوجد فصل مفتوح';
+	@override String get videDetail => 'تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.';
+	@override String get voirAOuvrir => 'عرض الفصول التي تنتظر الفتح';
+	@override String get videFiltre => 'لا يوجد فصل مطابق';
+	@override String get videFiltreDetail => 'أزل عامل تصفية أو غيّر البحث.';
+	@override String get erreur => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.';
+	@override String get mention => 'بتوقيتكم، ثم بتوقيت مكة المكرمة';
+	@override String ouvrirLigne({required Object nom}) => 'فتح الفصل: ⁨${nom}⁩';
+	@override String get menuOuvrir => 'فتح الفصل';
+	@override late final _Traductions$ge$classes$horaire$ar horaire = _Traductions$ge$classes$horaire$ar._(_root);
 }
 
 // Path: ge.inscriptions
@@ -27887,6 +27939,172 @@ class _Traductions$ge$antifuite$traiter$ar extends Traductions$ge$antifuite$trai
 	@override String get envoyer => 'حفظ القرار';
 	@override String get ok => 'اتُّخذ القرار.';
 	@override String get choixManquant => 'اختر قرارًا.';
+}
+
+// Path: ge.classes.barre
+class _Traductions$ge$classes$barre$ar extends Traductions$ge$classes$barre$fr {
+	_Traductions$ge$classes$barre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get classes => 'الفصول';
+	@override String get aOuvrir => 'تنتظر الفتح';
+	@override String get seances => 'الحصص';
+	@override String get creneaux => 'مواعيد الواجهة';
+}
+
+// Path: ge.classes.vue
+class _Traductions$ge$classes$vue$ar extends Traductions$ge$classes$vue$fr {
+	_Traductions$ge$classes$vue$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouvertes => 'المفتوحة';
+	@override String get aSurveiller => 'تحتاج متابعة';
+	@override String get sansEnseignant => 'بلا معلم';
+	@override String get placesLibres => 'مقاعد شاغرة';
+	@override String get sousMinimum => 'دون الحد الأدنى';
+	@override String get fermees => 'المغلقة';
+	@override String get toutes => 'الكل';
+}
+
+// Path: ge.classes.presentation
+class _Traductions$ge$classes$presentation$ar extends Traductions$ge$classes$presentation$fr {
+	_Traductions$ge$classes$presentation$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get liste => 'قائمة';
+	@override String get grille => 'شبكة';
+	@override String get parHoraire => 'حسب الموعد';
+}
+
+// Path: ge.classes.projection
+class _Traductions$ge$classes$projection$ar extends Traductions$ge$classes$projection$fr {
+	_Traductions$ge$classes$projection$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouvrir => 'العرض على شاشة كبيرة';
+	@override String get quitter => 'الخروج من العرض';
+	@override String get quitterAide => 'خروج · هروب';
+	@override String get marque => 'رواية';
+	@override String get prochaine => 'الحصة القادمة';
+	@override String get aucuneSeance => 'لا توجد حصة مقررة';
+	@override String pied({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا فصول مفتوحة · آخر تحديث ⁨${heure}⁩',
+		one: 'فصل واحد مفتوح · آخر تحديث ⁨${heure}⁩',
+		two: 'فصلان مفتوحان · آخر تحديث ⁨${heure}⁩',
+		few: '⁨${n}⁩ فصول مفتوحة · آخر تحديث ⁨${heure}⁩',
+		many: '⁨${n}⁩ فصلًا مفتوحًا · آخر تحديث ⁨${heure}⁩',
+		other: '⁨${n}⁩ فصل مفتوح · آخر تحديث ⁨${heure}⁩',
+	);
+	@override String get vide => 'لا يوجد فصل مفتوح';
+	@override String get erreur => 'تعذّرت قراءة الفصول. أعد المحاولة.';
+}
+
+// Path: ge.classes.filtre
+class _Traductions$ge$classes$filtre$ar extends Traductions$ge$classes$filtre$fr {
+	_Traductions$ge$classes$filtre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'عوامل التصفية';
+	@override String get langue => 'اللغة';
+	@override String get langueToutes => 'كل اللغات';
+}
+
+// Path: ge.classes.col
+class _Traductions$ge$classes$col$ar extends Traductions$ge$classes$col$fr {
+	_Traductions$ge$classes$col$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get classe => 'الفصل';
+	@override String get public => 'الفئة';
+	@override String get horaire => 'الأيام والساعة';
+	@override String get enseignant => 'المعلم';
+	@override String get eleves => 'الطلاب';
+	@override String get langue => 'اللغة';
+	@override String get signaux => 'تنبيهات';
+}
+
+// Path: ge.classes.phase
+class _Traductions$ge$classes$phase$ar extends Traductions$ge$classes$phase$fr {
+	_Traductions$ge$classes$phase$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansEnseignant => 'بلا معلم';
+	@override String get pasEncoreCommencee => 'لم يبدأ بعد';
+	@override String get active => 'نشط';
+	@override String get enPause => 'متوقف مؤقتًا';
+	@override String get fermee => 'مغلق';
+}
+
+// Path: ge.classes.public
+class _Traductions$ge$classes$public$ar extends Traductions$ge$classes$public$fr {
+	_Traductions$ge$classes$public$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get garcons => 'أولاد';
+	@override String get filles => 'بنات';
+	@override String get hommes => 'رجال';
+	@override String get femmes => 'نساء';
+	@override String get enfants => 'أطفال';
+	@override String get adultes => 'بالغون';
+	@override String get enfantsMixte => 'أطفال · مختلط';
+	@override String get adultesMixte => 'بالغون · مختلط';
+}
+
+// Path: ge.classes.signal
+class _Traductions$ge$classes$signal$ar extends Traductions$ge$classes$signal$fr {
+	_Traductions$ge$classes$signal$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pleine => 'مكتمل';
+	@override String get vide => 'فارغ';
+	@override String get sousMinimum => 'دون الحد الأدنى';
+	@override String get sansEnseignant => 'بلا معلم';
+	@override String get enseignantAbsent => 'المعلم غائب ولا بديل';
+	@override String aReprogrammer({required Object n}) => 'حصص بلا موعد: ⁨${n}⁩';
+	@override String get genreARegler => 'الجانب غير محدد';
+	@override String get mixteEnfantsFerme => 'مختلط ومغلق على الأطفال';
+	@override String get langueAPoser => 'لغة الدرس غير محددة';
+	@override String get etapeAPoser => 'المرحلة غير محددة';
+	@override String elevesSansEtape({required Object n}) => '⁨${n}⁩ بلا مرحلة';
+	@override String choixFamilles({required Object n}) => 'اختيارات العائلات: ⁨${n}⁩';
+	@override String horaireConteste({required Object n}) => 'الموعد لا يناسب عائلة (⁨${n}⁩)';
+	@override String get enseignantNonRecrute => 'معلم غير معتمد';
+}
+
+// Path: ge.classes.horaire
+class _Traductions$ge$classes$horaire$ar extends Traductions$ge$classes$horaire$fr {
+	_Traductions$ge$classes$horaire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get vide => 'لا توجد مواعيد للعرض';
+	@override String get videDetail => 'تظهر المواعيد بمجرد وجود فصل.';
+	@override String get erreur => 'تعذّرت قراءة المواعيد. أعد المحاولة.';
+	@override String get eleves => 'الطلاب';
+	@override String get sansEnseignant => 'بلا معلم';
+	@override String get demandes => 'طلبات في الانتظار';
+	@override String get libres => 'معلمون متاحون';
+	@override String get manquants => 'معلمون ناقصون';
+	@override String get resume => 'نظرة عامة';
 }
 
 // Path: ge.inscriptions.vues
@@ -49886,7 +50104,7 @@ extension on TraductionsAr {
 			'onboarding.age.reponse' => ({required Object n}) => '⁨${n}⁩ سنة: سُجّل.',
 			'onboarding.age.adulte' => '18 سنة فأكثر',
 			'onboarding.age.adulteReponse' => 'من بلغ 18 سنة فأكثر ينشئ حسابه بنفسه. يمكنك مساعدته في ذلك.',
-			'onboarding.genre.dit' => 'يفيد هذا في تكوين فصول مناسبة: الفصول غير مختلطة.',
+			'onboarding.genre.dit' => 'يفيد هذا في تكوين الفصول. في الأكاديمية معلّمون ومعلّمات، ومن 6 إلى 13 سنة قد يجمع الفصل البنات والبنين.',
 			'onboarding.genre.titreMoi' => 'أنت…',
 			'onboarding.genre.titre' => ({required Object prenom}) => 'جنس ⁨${prenom}⁩',
 			'onboarding.genre.homme' => 'رجل',
@@ -50724,6 +50942,93 @@ extension on TraductionsAr {
 			'ge.barre.demandesFamilles' => 'طلبات العائلات',
 			'ge.barre.equipeDirection' => 'فريق الإدارة',
 			'ge.barre.contactsMasques' => 'جهات اتصال مخفية',
+			'ge.classes.barre.classes' => 'الفصول',
+			'ge.classes.barre.aOuvrir' => 'تنتظر الفتح',
+			'ge.classes.barre.seances' => 'الحصص',
+			'ge.classes.barre.creneaux' => 'مواعيد الواجهة',
+			'ge.classes.compte' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا فصول', one: 'فصل واحد', two: 'فصلان', few: '⁨${n}⁩ فصول', many: '⁨${n}⁩ فصلًا', other: '⁨${n}⁩ فصل', ), 
+			'ge.classes.compteParHoraire' => 'حسب الموعد والفئة',
+			'ge.classes.creer' => 'إنشاء فصل',
+			'ge.classes.rechercheAide' => 'الاسم، الرقم، المعلم',
+			'ge.classes.vues' => 'طرق عرض الفصول',
+			'ge.classes.vue.ouvertes' => 'المفتوحة',
+			'ge.classes.vue.aSurveiller' => 'تحتاج متابعة',
+			'ge.classes.vue.sansEnseignant' => 'بلا معلم',
+			'ge.classes.vue.placesLibres' => 'مقاعد شاغرة',
+			'ge.classes.vue.sousMinimum' => 'دون الحد الأدنى',
+			'ge.classes.vue.fermees' => 'المغلقة',
+			'ge.classes.vue.toutes' => 'الكل',
+			'ge.classes.affichage' => 'العرض',
+			'ge.classes.presentation.liste' => 'قائمة',
+			'ge.classes.presentation.grille' => 'شبكة',
+			'ge.classes.presentation.parHoraire' => 'حسب الموعد',
+			'ge.classes.projection.ouvrir' => 'العرض على شاشة كبيرة',
+			'ge.classes.projection.quitter' => 'الخروج من العرض',
+			'ge.classes.projection.quitterAide' => 'خروج · هروب',
+			'ge.classes.projection.marque' => 'رواية',
+			'ge.classes.projection.prochaine' => 'الحصة القادمة',
+			'ge.classes.projection.aucuneSeance' => 'لا توجد حصة مقررة',
+			'ge.classes.projection.pied' => ({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا فصول مفتوحة · آخر تحديث ⁨${heure}⁩', one: 'فصل واحد مفتوح · آخر تحديث ⁨${heure}⁩', two: 'فصلان مفتوحان · آخر تحديث ⁨${heure}⁩', few: '⁨${n}⁩ فصول مفتوحة · آخر تحديث ⁨${heure}⁩', many: '⁨${n}⁩ فصلًا مفتوحًا · آخر تحديث ⁨${heure}⁩', other: '⁨${n}⁩ فصل مفتوح · آخر تحديث ⁨${heure}⁩', ), 
+			'ge.classes.projection.vide' => 'لا يوجد فصل مفتوح',
+			'ge.classes.projection.erreur' => 'تعذّرت قراءة الفصول. أعد المحاولة.',
+			'ge.classes.filtre.titre' => 'عوامل التصفية',
+			'ge.classes.filtre.langue' => 'اللغة',
+			'ge.classes.filtre.langueToutes' => 'كل اللغات',
+			'ge.classes.col.classe' => 'الفصل',
+			'ge.classes.col.public' => 'الفئة',
+			'ge.classes.col.horaire' => 'الأيام والساعة',
+			'ge.classes.col.enseignant' => 'المعلم',
+			'ge.classes.col.eleves' => 'الطلاب',
+			'ge.classes.col.langue' => 'اللغة',
+			'ge.classes.col.signaux' => 'تنبيهات',
+			'ge.classes.phase.sansEnseignant' => 'بلا معلم',
+			'ge.classes.phase.pasEncoreCommencee' => 'لم يبدأ بعد',
+			'ge.classes.phase.active' => 'نشط',
+			'ge.classes.phase.enPause' => 'متوقف مؤقتًا',
+			'ge.classes.phase.fermee' => 'مغلق',
+			'ge.classes.public.garcons' => 'أولاد',
+			'ge.classes.public.filles' => 'بنات',
+			'ge.classes.public.hommes' => 'رجال',
+			'ge.classes.public.femmes' => 'نساء',
+			'ge.classes.public.enfants' => 'أطفال',
+			'ge.classes.public.adultes' => 'بالغون',
+			'ge.classes.public.enfantsMixte' => 'أطفال · مختلط',
+			'ge.classes.public.adultesMixte' => 'بالغون · مختلط',
+			'ge.classes.sansEnseignant' => 'بلا معلم',
+			'ge.classes.langueAPoser' => 'غير محددة',
+			'ge.classes.elevesSur' => ({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ / ⁨${cap}⁩ طالب', one: '⁨${n}⁩ / ⁨${cap}⁩ طالب', two: '⁨${n}⁩ / ⁨${cap}⁩ طالبان', few: '⁨${n}⁩ / ⁨${cap}⁩ طلاب', many: '⁨${n}⁩ / ⁨${cap}⁩ طالبًا', other: '⁨${n}⁩ / ⁨${cap}⁩ طالب', ), 
+			'ge.classes.signal.pleine' => 'مكتمل',
+			'ge.classes.signal.vide' => 'فارغ',
+			'ge.classes.signal.sousMinimum' => 'دون الحد الأدنى',
+			'ge.classes.signal.sansEnseignant' => 'بلا معلم',
+			'ge.classes.signal.enseignantAbsent' => 'المعلم غائب ولا بديل',
+			'ge.classes.signal.aReprogrammer' => ({required Object n}) => 'حصص بلا موعد: ⁨${n}⁩',
+			'ge.classes.signal.genreARegler' => 'الجانب غير محدد',
+			'ge.classes.signal.mixteEnfantsFerme' => 'مختلط ومغلق على الأطفال',
+			'ge.classes.signal.langueAPoser' => 'لغة الدرس غير محددة',
+			'ge.classes.signal.etapeAPoser' => 'المرحلة غير محددة',
+			'ge.classes.signal.elevesSansEtape' => ({required Object n}) => '⁨${n}⁩ بلا مرحلة',
+			'ge.classes.signal.choixFamilles' => ({required Object n}) => 'اختيارات العائلات: ⁨${n}⁩',
+			'ge.classes.signal.horaireConteste' => ({required Object n}) => 'الموعد لا يناسب عائلة (⁨${n}⁩)',
+			'ge.classes.signal.enseignantNonRecrute' => 'معلم غير معتمد',
+			'ge.classes.vide' => 'لا يوجد فصل مفتوح',
+			'ge.classes.videDetail' => 'تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.',
+			'ge.classes.voirAOuvrir' => 'عرض الفصول التي تنتظر الفتح',
+			'ge.classes.videFiltre' => 'لا يوجد فصل مطابق',
+			'ge.classes.videFiltreDetail' => 'أزل عامل تصفية أو غيّر البحث.',
+			'ge.classes.erreur' => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.',
+			'ge.classes.mention' => 'بتوقيتكم، ثم بتوقيت مكة المكرمة',
+			'ge.classes.ouvrirLigne' => ({required Object nom}) => 'فتح الفصل: ⁨${nom}⁩',
+			'ge.classes.menuOuvrir' => 'فتح الفصل',
+			'ge.classes.horaire.vide' => 'لا توجد مواعيد للعرض',
+			'ge.classes.horaire.videDetail' => 'تظهر المواعيد بمجرد وجود فصل.',
+			'ge.classes.horaire.erreur' => 'تعذّرت قراءة المواعيد. أعد المحاولة.',
+			'ge.classes.horaire.eleves' => 'الطلاب',
+			'ge.classes.horaire.sansEnseignant' => 'بلا معلم',
+			'ge.classes.horaire.demandes' => 'طلبات في الانتظار',
+			'ge.classes.horaire.libres' => 'معلمون متاحون',
+			'ge.classes.horaire.manquants' => 'معلمون ناقصون',
+			'ge.classes.horaire.resume' => 'نظرة عامة',
 			'ge.inscriptions.titre' => 'التسجيلات',
 			'ge.inscriptions.vuesLibelle' => 'قوائم التسجيل',
 			'ge.inscriptions.vues.aDecider' => 'للبتّ',
@@ -50886,6 +51191,8 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.age_inconnu' => 'العمر غير معروف',
 			'ge.moteurs.raisons.place_derniere' => 'آخر مكان في الصف',
 			'ge.moteurs.raisons.classe_vide' => 'صف لا يزال فارغًا',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.langue_identique' => 'لغة الدرس نفسها',
 			'ge.moteurs.raisons.langue_inconnue' => 'اللغة غير معروفة',
 			'ge.moteurs.raisons.enseignant_en_place' => 'المعلّم موجود',
@@ -50973,8 +51280,6 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.famille.ouvrirEleve' => ({required Object prenom}) => 'فتح ملف ⁨${prenom}⁩',
 			'ge.eleves.dossier.manque.titre' => 'ما ينقص',
 			'ge.eleves.dossier.manque.photo' => 'صورة الطفل ناقصة.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.eleves.dossier.manque.dossier' => 'ملف التسجيل لم يكتمل.',
 			'ge.eleves.dossier.manque.rien' => 'لا ينقص شيء.',
 			'ge.eleves.dossier.depart.parti' => ({required Object date}) => 'غادر في ⁨${date}⁩',
@@ -51400,6 +51705,8 @@ extension on TraductionsAr {
 			'vitrine.erreur' => 'تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.',
 			'vitrine.sansDonnees' => 'تعذّر تحميل المواعيد',
 			'vitrine.reessayer' => 'أعد المحاولة',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.retourAccueil' => 'العودة إلى الرئيسية',
 			'vitrine.attenteReseau' => 'سيصبح الاختيار ممكنًا عند عودة الشبكة. المواعيد المعروضة قُرئت من قبل.',
 			'vitrine.etatPlace' => 'مقعد ينتظرك',
@@ -51487,8 +51794,6 @@ extension on TraductionsAr {
 			'vitrine.envoyerChoix' => 'إرسال اختياراتي',
 			'vitrine.resumeChoix' => 'اختياراتكم',
 			'vitrine.resumePremier' => ({required Object creneau}) => 'الأول: ⁨${creneau}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.detQuand' => 'الأيام والساعة',
 			'vitrine.detQuandTexte' => ({required Object jours, required Object heure}) => '⁨${jours}⁩، الساعة ⁨${heure}⁩ بتوقيتكم.',
 			'vitrine.detClasse' => 'الفصل',

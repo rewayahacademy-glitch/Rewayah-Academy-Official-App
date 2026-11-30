@@ -232,23 +232,18 @@ class Conseil {
       bande: bande,
       raisons: <RaisonConseil>[
         ...blocages.map(
-          (RaisonConseil r) => RaisonConseil(
-            code: r.code,
-            sens: 'bloque',
-            params: r.params,
-          ),
+          (RaisonConseil r) =>
+              RaisonConseil(code: r.code, sens: 'bloque', params: r.params),
         ),
         // Une reserve ne bloque pas, mais elle pese contre.
         ...lire(j['reserves'], 'moins').map(
-          (RaisonConseil r) => RaisonConseil(
-            code: r.code,
-            sens: 'moins',
-            params: r.params,
-          ),
+          (RaisonConseil r) =>
+              RaisonConseil(code: r.code, sens: 'moins', params: r.params),
         ),
-        ...lire(j['raisons'], 'plus').where(
-          (RaisonConseil r) => r.sens == 'plus' || r.sens == 'moins',
-        ),
+        ...lire(
+          j['raisons'],
+          'plus',
+        ).where((RaisonConseil r) => r.sens == 'plus' || r.sens == 'moins'),
       ],
       cible: CibleClasse(
         id: j['classe_id'] as String? ?? '',
