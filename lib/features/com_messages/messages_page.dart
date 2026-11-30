@@ -35,6 +35,7 @@ import '../../core/communications/capacites_communication.dart';
 import '../../core/communications/veille_messages.dart';
 import '../../core/fluidite/action_anticipee.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -277,6 +278,21 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
   final List<CurseurFils?> _apres = <CurseurFils?>[];
   int _pageMontree = 0;
   bool _suiteEnCours = false;
+
+  /// PERF-C : ce que la liste demande de plus (filtre ou recherche sur TOUS
+  /// les fils), et vrai pendant la lecture des pages qui y repondent.
+  BesoinListeFils _besoin = BesoinListeFils.rien;
+  bool _lectureBesoin = false;
+
+  /// Tous les fils deja lus, page apres page, sans doublon.
+  List<ResumeFil> get _tousLus {
+    final Set<String> vus = <String>{};
+    return <ResumeFil>[
+      for (final List<ResumeFil> page in _pages)
+        for (final ResumeFil f in page)
+          if (vus.add(f.id)) f,
+    ];
+  }
 
   PortMessagesMetier get _port => ref.read(portMessagesMetierProvider);
 
@@ -522,6 +538,71 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     });
   }
 
+  /// PERF-C (coordinateur, 30/11/2026 : « memes donnees affichees ») : un
+  /// filtre ou une recherche porte sur TOUS les fils. La page lit la suite,
+  /// page apres page (les resultats arrivent au fur et a mesure), et s'arrete
+  /// des que la reponse est complete :
+  /// - « Non lus » : quand chaque fil non lu (`com_non_lus_par_objet`, tous les
+  ///   fils, une lecture legere) est lu ;
+  /// - « Nouveaux » : quand l'activite atteinte depasse 7 jours (aucun fil
+  ///   plus ancien ne peut etre nouveau) ;
+  /// - une recherche : a la fin de la liste.
+  void _auBesoin(BesoinListeFils besoin) {
+    _besoin = besoin;
+    if (besoin != BesoinListeFils.rien && !_lectureBesoin) {
+      unawaited(_lirePourLeBesoin());
+    }
+  }
+
+  Future<void> _lirePourLeBesoin() async {
+    final PortMessagesMetier port = _port;
+    if (port is! PortPagesFils || _apres.isEmpty || _apres.last == null) {
+      return;
+    }
+    final PortPagesFils pages = port as PortPagesFils;
+    setState(() => _lectureBesoin = true);
+    Set<String>? nonLus;
+    try {
+      while (mounted && _besoin != BesoinListeFils.rien) {
+        final CurseurFils? curseur = _apres.isEmpty ? null : _apres.last;
+        if (curseur == null) break;
+        final BesoinListeFils besoin = _besoin;
+        if (besoin == BesoinListeFils.nonLus) {
+          nonLus ??= <String>{
+            for (final NonLusFil n in await lireNonLus(port)) n.filId,
+          };
+          final Set<String> lus = <String>{
+            for (final ResumeFil f in _tousLus) f.id,
+          };
+          if (lus.containsAll(nonLus)) break;
+        } else if (besoin == BesoinListeFils.nouveaux &&
+            plusAucunNouveauApres(curseur, widget.horloge())) {
+          break;
+        }
+        final PageFils page = await pages.pageFils(apres: curseur);
+        if (!mounted) return;
+        setState(() {
+          final List<ResumeFil> fils = <ResumeFil>[
+            for (final ResumeFil f in page.fils)
+              if (estFilMetier(f)) f,
+          ];
+          if (page.fils.isEmpty) {
+            _apres[_apres.length - 1] = null;
+          } else {
+            _pages.add(fils);
+            _apres.add(page.suivante);
+          }
+        });
+      }
+    } on Object catch (e) {
+      // La suite n'a pas pu etre lue : ce qui est lu reste montre ; changer
+      // de filtre ou de recherche relance la lecture.
+      journalDev('Suite de la liste illisible : ${e.runtimeType}');
+    } finally {
+      if (mounted) setState(() => _lectureBesoin = false);
+    }
+  }
+
   /// PERF-C : le pied de la liste quand elle a plus d'une page, sinon rien.
   /// Le total n'est dit qu'une fois la derniere page atteinte (le serveur ne
   /// le rend pas).
@@ -539,11 +620,21 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     final bool suite =
         _pageMontree < _pages.length - 1 ||
         (_pageMontree < _apres.length && _apres[_pageMontree] != null);
+    // Le total n'est dit que quand toute la liste est lue (derniere page
+    // atteinte, ou lue pour un filtre ou une recherche) : jamais un nombre
+    // faux avant.
+    int? total;
+    if (_apres.isNotEmpty && _apres.last == null) {
+      total = 0;
+      for (final List<ResumeFil> page in _pages) {
+        total = total! + page.length;
+      }
+    }
     return PiedDeListe(
       key: EspaceMessagesMetier.clePied,
       debut: avant + 1,
       fin: avant + nombre,
-      total: suite ? null : avant + nombre,
+      total: total,
       mention: t.commun.listes.parPage(n: PortPagesFils.taillePage),
       onPrecedent: _pageMontree > 0 && !_suiteEnCours
           ? () => unawaited(_allerPage(_pageMontree - 1))
@@ -701,6 +792,9 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
             recherche: recherche,
             pied: _piedDeListe(),
             page: _pageMontree,
+            tousLesFils: _pages.length > 1 ? _avecLectures(_tousLus) : null,
+            onBesoin: _auBesoin,
+            chargementSuite: _lectureBesoin,
           )
         : null;
     final Widget etatListe = _etatListe(horsLigne);

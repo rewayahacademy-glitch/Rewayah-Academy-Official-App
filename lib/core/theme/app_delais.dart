@@ -158,4 +158,10 @@ abstract final class AppDelais {
   static const Duration regroupementPhotos = Duration(
     microseconds: 32 * Duration.microsecondsPerMillisecond,
   );
+
+  /// NOUVEAU-FILS (regle du serveur, `com_fil_json`) : un fil n'est
+  /// « nouveau » que cree il y a moins de ce temps. PERF-C : la liste lue par
+  /// pages s'arrete de lire pour le filtre « Nouveaux » quand l'activite
+  /// atteinte est plus ancienne.
+  static const Duration ageFilNouveau = Duration(days: 7);
 }

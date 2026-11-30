@@ -24,6 +24,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/rangee_filtres.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/surface_recherche.dart';
 import '../accueil_famille/bloc_seance.dart' show heureDeLAppareil;
 import 'ligne_fil.dart';
@@ -60,6 +61,9 @@ class ListeFils extends StatefulWidget {
     this.recherche,
     this.pied,
     this.page = 0,
+    this.tousLesFils,
+    this.onBesoin,
+    this.chargementSuite = false,
   });
 
   /// Les fils autorises, le plus recent d'abord.
@@ -89,6 +93,19 @@ class ListeFils extends StatefulWidget {
   /// PERF-C : la page montree ; chaque page garde sa propre position de
   /// lecture (une nouvelle page s'ouvre en haut).
   final int page;
+
+  /// PERF-C : tous les fils deja lus (toutes les pages), sur lesquels portent
+  /// les filtres « Non lus », « Nouveaux » et la recherche ; `null` : [fils].
+  final List<ResumeFil>? tousLesFils;
+
+  /// PERF-C : appele quand un filtre ou une recherche demande plus de fils
+  /// que la page montree (la page qui lit par pages lit alors la suite).
+  final ValueChanged<BesoinListeFils>? onBesoin;
+
+  /// PERF-C : vrai pendant la lecture des pages suivantes pour un filtre ou
+  /// une recherche : les resultats arrivent au fur et a mesure, et l'etat
+  /// « aucun resultat » attend la fin.
+  final bool chargementSuite;
 
   /// La cle du lien qui ouvre la recherche sur telephone, pour les tests.
   static const ValueKey<String> cleOuvrirRecherche = ValueKey<String>(
@@ -121,6 +138,10 @@ class _ListeFilsState extends State<ListeFils> {
     super.initState();
     _etat = widget.recherche ?? (_propre = RechercheFilsControleur());
     _ecouter(_etat);
+    // Une recherche gardee d'une autre adresse demande deja toute la liste.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _direBesoin();
+    });
   }
 
   @override
@@ -153,6 +174,31 @@ class _ListeFilsState extends State<ListeFils> {
 
   void _auChangement() {
     if (mounted) setState(() {});
+    _direBesoin();
+  }
+
+  BesoinListeFils? _besoinDit;
+
+  /// PERF-C : dit a la page ce que la liste demande, a chaque changement de
+  /// filtre ou de recherche (jamais pendant une construction).
+  void _direBesoin() {
+    final ValueChanged<BesoinListeFils>? dire = widget.onBesoin;
+    if (dire == null) return;
+    final BesoinListeFils besoin = _recherche.text.trim().isNotEmpty
+        ? BesoinListeFils.recherche
+        : switch (_filtre) {
+            _FiltreFils.tous => BesoinListeFils.rien,
+            _FiltreFils.nonLus => BesoinListeFils.nonLus,
+            _FiltreFils.nouveaux => BesoinListeFils.nouveaux,
+          };
+    if (besoin == _besoinDit) return;
+    _besoinDit = besoin;
+    dire(besoin);
+  }
+
+  void _choisirFiltre(_FiltreFils filtre) {
+    setState(() => _filtre = filtre);
+    _direBesoin();
   }
 
   @override
@@ -221,7 +267,13 @@ class _ListeFilsState extends State<ListeFils> {
   Widget _resultats() {
     final r = t.com.messages.recherche;
     final String texte = _recherche.text.trim();
-    final List<ResumeFil> cherches = filtrerFils(widget.fils, texte);
+    // PERF-C : « Tous » montre la page ; un filtre ou une recherche porte sur
+    // tous les fils lus (la page lit la suite au fur et a mesure).
+    final bool surTout = texte.isNotEmpty || _filtre != _FiltreFils.tous;
+    final List<ResumeFil> source = surTout
+        ? (widget.tousLesFils ?? widget.fils)
+        : widget.fils;
+    final List<ResumeFil> cherches = filtrerFils(source, texte);
     final List<ResumeFil> vus = switch (_filtre) {
       _FiltreFils.tous => cherches,
       _FiltreFils.nonLus => <ResumeFil>[
@@ -240,23 +292,31 @@ class _ListeFilsState extends State<ListeFils> {
           FilterPill(
             libelle: t.com.messages.filtres.tous,
             retenue: _filtre == _FiltreFils.tous,
-            onPress: () => setState(() => _filtre = _FiltreFils.tous),
+            onPress: () => _choisirFiltre(_FiltreFils.tous),
           ),
           FilterPill(
             libelle: t.com.messages.filtres.nonLus,
             retenue: _filtre == _FiltreFils.nonLus,
-            onPress: () => setState(() => _filtre = _FiltreFils.nonLus),
+            onPress: () => _choisirFiltre(_FiltreFils.nonLus),
           ),
           FilterPill(
             key: ListeFils.cleFiltreNouveaux,
             libelle: t.com.messages.filtres.nouveaux,
             retenue: _filtre == _FiltreFils.nouveaux,
-            onPress: () => setState(() => _filtre = _FiltreFils.nouveaux),
+            onPress: () => _choisirFiltre(_FiltreFils.nouveaux),
           ),
         ],
       ),
     );
-    if (vus.isEmpty && (texte.isNotEmpty || _filtre != _FiltreFils.tous)) {
+    if (vus.isEmpty && surTout && widget.chargementSuite) {
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[filtres, const Skeleton.liste(lignes: 2)],
+        ),
+      );
+    }
+    if (vus.isEmpty && surTout) {
       return SingleChildScrollView(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: Column(
@@ -272,10 +332,6 @@ class _ListeFilsState extends State<ListeFils> {
                         : t.com.messages.filtres.aucunNonLu)
                   : r.aucun(texte: texte),
             ),
-            if (widget.pied case final Widget pied) ...<Widget>[
-              Ecart.vLg,
-              pied,
-            ],
           ],
         ),
       );
@@ -284,7 +340,12 @@ class _ListeFilsState extends State<ListeFils> {
     final int avant = 1 + (texte.isNotEmpty ? 1 : 0);
     // Construite A LA DEMANDE (le directeur a des centaines de conversations) :
     // chaque ligne peint son morceau de la carte blanche (`LigneDeCarte`).
-    final Widget? pied = widget.pied;
+    // Le pied dit les pages de « Tous » ; un filtre ou une recherche montre
+    // tous les fils lus, et, pendant la lecture de la suite, une ligne en
+    // attente au bout.
+    final Widget? pied = surTout
+        ? (widget.chargementSuite ? const Skeleton.liste(lignes: 1) : null)
+        : widget.pied;
     return ListView.builder(
       // La position de lecture survit a l'aller-retour de la recherche.
       key: PageStorageKey<String>(
@@ -348,3 +409,20 @@ class _ListeFilsState extends State<ListeFils> {
 
 /// Le filtre de la liste : tout, les non lus, les nouveaux (NOUVEAU-FILS).
 enum _FiltreFils { tous, nonLus, nouveaux }
+
+/// PERF-C (29/11/2026) : ce que la liste montree demande de plus a la page qui
+/// la lit par pages, pour que filtres et recherche portent sur TOUS les fils.
+enum BesoinListeFils {
+  /// La page montree suffit (« Tous », sans recherche).
+  rien,
+
+  /// Tous les fils non lus doivent etre lus.
+  nonLus,
+
+  /// Tous les fils qui peuvent encore etre nouveaux (crees il y a moins de
+  /// 7 jours) doivent etre lus.
+  nouveaux,
+
+  /// Toute la liste doit etre lue (une recherche).
+  recherche,
+}

@@ -32,8 +32,8 @@ import '../classes_supports/pagination_domaine.dart';
 /// du fil : c'est ce que l'adresse attend. Aucun canal du Studio, jamais.
 ///
 /// **Reserve** : filtre local sur la liste des fils deja autorises par le
-/// serveur (`com_lister_fils_resume`, par pages ; `com_lister_fils` avec un
-/// serveur d'avant). PERF-C : au plus [pagesCherchees] pages.
+/// serveur (`com_lister_fils_resume`, toutes les pages ; `com_lister_fils`
+/// avec un serveur d'avant).
 class MoteurFils implements MoteurRechercheDomaine {
   /// Cree le moteur sur les fils metier et, si le Studio est servi, ses canaux.
   const MoteurFils({
@@ -58,30 +58,6 @@ class MoteurFils implements MoteurRechercheDomaine {
   /// guidee exceptee.
   final Set<EspaceRecherche>? espaces;
 
-  /// PERF-C (29/11/2026) : avec une liste lue par pages
-  /// (`com_lister_fils_resume`), la recherche parcourt au plus ce nombre de
-  /// pages de 50 : les 500 conversations a l'activite la plus recente. Avant,
-  /// chaque recherche relisait tous les messages de tous les fils.
-  static const int pagesCherchees = 10;
-
-  /// Les fils ou chercher : toute la liste d'un port sans pages, sinon ses
-  /// [pagesCherchees] premieres pages.
-  Future<List<ResumeFil>> _filsCherchables() async {
-    final PortMessagesMetier port = messages;
-    if (port is! PortPagesFils) return port.fils();
-    final List<ResumeFil> tous = <ResumeFil>[];
-    CurseurFils? apres;
-    for (int i = 0; i < pagesCherchees; i++) {
-      final PageFils page = await (port as PortPagesFils).pageFils(
-        apres: apres,
-      );
-      tous.addAll(page.fils);
-      apres = page.suivante;
-      if (apres == null) break;
-    }
-    return tous;
-  }
-
   @override
   DomaineRecherche get domaine => DomaineRecherche.fils;
 
@@ -102,7 +78,9 @@ class MoteurFils implements MoteurRechercheDomaine {
       return ReponseEchec(domaine, StatutRecherche.contexteRevoque);
     }
     final String cle = normaliserPourRecherche(requete);
-    final List<ResumeFil> fils = await _filsCherchables();
+    // PERF-C (30/11/2026) : toute la liste, page apres page, sans limite. A
+    // des milliers de fils, il faudra une recherche au serveur.
+    final List<ResumeFil> fils = await lireTousLesFils(messages);
     final PortStudio? leStudio = espacesStudio.contains(contexte.espace)
         ? studio
         : null;

@@ -32,6 +32,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/communications/modeles_communication.dart';
 import '../../core/communications/port_pieces_jointes.dart';
+import '../../core/theme/app_delais.dart';
 
 export '../../core/communications/modeles_communication.dart';
 export '../../core/communications/port_pieces_jointes.dart'
@@ -423,6 +424,54 @@ abstract interface class PortPagesFils {
   /// Une page de la liste : la premiere sans [apres] (la meme lecture que
   /// [PortMessagesMetier.fils]), sinon celle qui suit le curseur.
   Future<PageFils> pageFils({CurseurFils? apres});
+}
+
+/// PERF-C : lit les pages qui suivent [depuis], une a une, jusqu'a ce que
+/// [assez] soit vrai ou que la liste soit finie ; [aChaquePage] recoit chaque
+/// page lue. Rend le curseur ou reprendre (`null` : la liste est finie).
+Future<CurseurFils?> lirePagesJusqua(
+  PortPagesFils port, {
+  required CurseurFils? depuis,
+  required bool Function() assez,
+  required void Function(PageFils page) aChaquePage,
+}) async {
+  CurseurFils? apres = depuis;
+  while (apres != null && !assez()) {
+    final PageFils page = await port.pageFils(apres: apres);
+    aChaquePage(page);
+    apres = page.fils.isEmpty ? null : page.suivante;
+  }
+  return apres;
+}
+
+/// PERF-C : toute la liste des fils, sans limite : toutes les pages d'un port
+/// par pages, sinon [PortMessagesMetier.fils]. Pour une recherche : a des
+/// milliers de fils, il faudra une recherche au serveur.
+Future<List<ResumeFil>> lireTousLesFils(PortMessagesMetier port) async {
+  if (port is! PortPagesFils) return port.fils();
+  final PortPagesFils pages = port as PortPagesFils;
+  final PageFils premiere = await pages.pageFils();
+  final List<ResumeFil> tous = <ResumeFil>[...premiere.fils];
+  await lirePagesJusqua(
+    pages,
+    depuis: premiere.suivante,
+    assez: () => false,
+    aChaquePage: (PageFils p) => tous.addAll(p.fils),
+  );
+  return tous;
+}
+
+/// PERF-C : vrai quand plus aucun fil a lire apres [curseur] ne peut etre
+/// « nouveau » : un fil n'est nouveau que cree il y a moins de
+/// [AppDelais.ageFilNouveau] (serveur, `com_fil_json`), et son activite
+/// (dernier message, sinon creation) n'est jamais anterieure a sa creation.
+/// La liste etant triee par activite decroissante, les fils suivants sont
+/// plus anciens que le curseur. Un curseur illisible ne permet pas de
+/// conclure : faux.
+bool plusAucunNouveauApres(CurseurFils curseur, DateTime maintenant) {
+  final DateTime? activite = DateTime.tryParse(curseur.activite);
+  if (activite == null) return false;
+  return activite.isBefore(maintenant.subtract(AppDelais.ageFilNouveau));
 }
 
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les

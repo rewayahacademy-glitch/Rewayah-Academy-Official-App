@@ -8,12 +8,19 @@
 // derniere page de la liste, 390 et 1440.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/recherche/modeles_recherche.dart';
+import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/pied_de_liste.dart';
+import 'package:rewayah_academy/features/admin_tableau/dernier_non_lu.dart';
 import 'package:rewayah_academy/features/com_messages/liste_fils.dart';
 import 'package:rewayah_academy/features/com_messages/messages_page.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
+import 'package:rewayah_academy/features/com_messages/recherche_fils.dart';
+import 'package:rewayah_academy/features/recherche/domaines/finance_communications/moteur_fils.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
@@ -52,6 +59,86 @@ class _PortParPages extends FauxMessagesMetier implements PortPagesFils {
   }
 }
 
+/// PERF-C (coordinateur, 30/11/2026) : 600 conversations, comme la direction
+/// en production (598 le 30/11). L'activite recule d'une heure par fil ; un
+/// seul fil non lu (position [nonLu]) et un seul nouveau (position
+/// [nouveau]). Compte les pages lues et les lectures des non-lus.
+class _Port600 extends FauxMessagesMetier
+    implements PortPagesFils, LectureNonLus {
+  /// La position du seul fil non lu.
+  static const int nonLu = 580;
+
+  /// La position du seul fil nouveau.
+  static const int nouveau = 60;
+
+  final DateTime maintenant = DateTime.now();
+
+  /// Les curseurs demandes, dans l'ordre (`null` : premiere page).
+  final List<CurseurFils?> pages = <CurseurFils?>[];
+  int lecturesNonLus = 0;
+
+  static String idDe(int i) => 'fil-${i.toString().padLeft(3, '0')}';
+
+  DateTime activite(int i) => maintenant.subtract(Duration(hours: i));
+
+  late final List<ResumeFil> _tous = <ResumeFil>[
+    for (int i = 0; i < 600; i++)
+      ResumeFil(
+        id: idDe(i),
+        objet: ObjetLie(
+          type: TypeObjetLie.classe,
+          id: 'an-nour',
+          libelle: 'Classe An-Nour',
+        ),
+        interlocuteurs: <Participant>[
+          Participant(id: 'autre-$i', nomAffiche: 'Personne $i'),
+        ],
+        apercu: 'Message $i',
+        dernierMessageLe: activite(i),
+        attention: i == nonLu
+            ? const IndicateurAttention(
+                nonLus: 1,
+                niveau: NiveauAttention.aLire,
+              )
+            : IndicateurAttention.aucun,
+        nouveau: i == nouveau,
+      ),
+  ];
+
+  @override
+  Future<List<ResumeFil>> fils() async => (await pageFils()).fils;
+
+  @override
+  Future<PageFils> pageFils({CurseurFils? apres}) async {
+    pages.add(apres);
+    final int debut = apres == null ? 0 : int.parse(apres.id.substring(4)) + 1;
+    final int fin = (debut + PortPagesFils.taillePage).clamp(0, _tous.length);
+    final List<ResumeFil> page = _tous.sublist(debut, fin);
+    return PageFils(
+      fils: page,
+      suivante: fin < _tous.length
+          ? CurseurFils(
+              activite: activite(fin - 1).toUtc().toIso8601String(),
+              id: page.last.id,
+            )
+          : null,
+    );
+  }
+
+  @override
+  Future<List<NonLusFil>> nonLus() async {
+    lecturesNonLus += 1;
+    return <NonLusFil>[
+      NonLusFil(
+        filId: idDe(nonLu),
+        type: TypeObjetLie.classe,
+        objetId: 'an-nour',
+        nonLus: 1,
+      ),
+    ];
+  }
+}
+
 Finder get _pied => find.byKey(EspaceMessagesMetier.clePied);
 
 Finder get _defilement => find
@@ -67,6 +154,20 @@ Finder get _defilement => find
 /// et a mesure : le pied, en dernier, n'existe qu'une fois atteint).
 Future<void> _jusqua(WidgetTester tester, Finder cible) async {
   await tester.scrollUntilVisible(cible, 400, scrollable: _defilement);
+  await tester.pumpAndSettle();
+}
+
+/// Choisit le filtre [libelle] : sa puce si elle tient, sinon sous « Plus »
+/// (la colonne de la liste est etroite).
+Future<void> _filtrer(WidgetTester tester, String libelle) async {
+  final Finder puce = find.widgetWithText(FilterPill, libelle).hitTestable();
+  if (puce.evaluate().isNotEmpty) {
+    await tester.tap(puce.first);
+  } else {
+    await tester.tap(find.text(t.commun.filtres.plus));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(libelle).last);
+  }
   await tester.pumpAndSettle();
 }
 
@@ -116,9 +217,10 @@ void main() {
       trois.onPrecedent!();
       await tester.pumpAndSettle();
       expect(port.pages.length, lues);
-      // La page precedente revient la ou on l'avait laissee.
+      // La page precedente revient la ou on l'avait laissee ; toute la liste
+      // est lue, le total est connu.
       final PiedDeListe retour = await _lePied(tester);
-      expect((retour.debut, retour.fin, retour.total), (51, 100, null));
+      expect((retour.debut, retour.fin, retour.total), (51, 100, 120));
     });
 
     testWidgets('une seule page : pas de pied, comme avant', (
@@ -146,6 +248,92 @@ void main() {
     });
   });
 
+  group('PERF-C : 600 conversations, memes donnees affichees', () {
+    testWidgets('« Non lus » trouve le fil non lu en position 580, puis la '
+        'lecture s arrete', (WidgetTester tester) async {
+      final _Port600 port = _Port600();
+      await monterMessages(tester, port: port);
+      expect(port.pages, hasLength(1));
+      await _filtrer(tester, t.com.messages.filtres.nonLus);
+      expect(find.byKey(ListeFils.cleLigne('fil-580')), findsOneWidget);
+      // Le fil 580 est dans la douzieme page : rien n'est lu au-dela.
+      expect(port.pages, hasLength(12));
+      expect(port.lecturesNonLus, 1);
+      expect(find.text(t.com.messages.filtres.aucunNonLu), findsNothing);
+    });
+
+    testWidgets('« Nouveaux » trouve le fil nouveau en position 60, et la '
+        'lecture s arrete apres 7 jours d activite', (
+      WidgetTester tester,
+    ) async {
+      final _Port600 port = _Port600();
+      await monterMessages(tester, port: port);
+      await _filtrer(tester, t.com.messages.filtres.nouveaux);
+      expect(find.byKey(ListeFils.cleLigne('fil-060')), findsOneWidget);
+      // 7 jours = 168 h : la quatrieme page (150 a 199 h) les depasse.
+      expect(port.pages, hasLength(4));
+    });
+
+    testWidgets('la recherche trouve le fil en position 590 (toute la liste '
+        'est lue, page apres page)', (WidgetTester tester) async {
+      final _Port600 port = _Port600();
+      await monterMessages(tester, port: port);
+      await tester.enterText(find.byKey(ClesRechercheFils.champ), '590');
+      await tester.pumpAndSettle();
+      expect(find.byKey(ListeFils.cleLigne('fil-590')), findsOneWidget);
+      expect(port.pages, hasLength(12));
+    });
+
+    testWidgets('« Tous » ne lit que la page montree ; le total n est dit '
+        'qu une fois toute la liste lue', (WidgetTester tester) async {
+      final _Port600 port = _Port600();
+      await monterMessages(tester, port: port);
+      final PiedDeListe avant = await _lePied(tester);
+      expect((avant.debut, avant.fin, avant.total), (1, 50, null));
+      await tester.enterText(find.byKey(ClesRechercheFils.champ), '590');
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(ClesRechercheFils.champ), '');
+      await tester.pumpAndSettle();
+      final PiedDeListe apres = await _lePied(tester);
+      expect((apres.debut, apres.fin, apres.total), (1, 50, 600));
+    });
+
+    test('l Accueil : le dernier non lu est le fil 580, trouve sans lire '
+        'toute la liste', () async {
+      final _Port600 port = _Port600();
+      final ProviderContainer c = ProviderContainer(
+        overrides: <Override>[
+          portMessagesMetierProvider.overrideWithValue(port),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(dernierNonLuProvider, (_, _) {});
+      final (String, String)? dernier = await c.read(
+        dernierNonLuProvider.future,
+      );
+      expect(dernier?.$2, 'Message 580');
+      expect(port.pages, hasLength(12));
+    });
+
+    test('la recherche generale trouve le fil en position 590', () async {
+      final _Port600 port = _Port600();
+      final ReponseDomaine reponse = await MoteurFils(messages: port)
+          .rechercher(
+            requete: 'Personne 590',
+            contexte: const ContexteRecherche(
+              espace: EspaceRecherche.administration,
+            ),
+          );
+      expect(reponse, isA<ReponseOk>());
+      expect(
+        (reponse as ReponseOk).elements.map(
+          (ResultatRecherche r) => r.reference,
+        ),
+        contains('fil-590'),
+      );
+    });
+  });
+
   group('Captures PERF-C (liste par pages)', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -153,6 +341,17 @@ void main() {
       const Size(390, 844),
       const Size(1440, 900),
     ]) {
+      // 600 conversations : « Non lus » montre le fil 580, lu page apres
+      // page jusqu'a lui.
+      final String nomNonLus =
+          'messages_liste_non_lus_600_'
+          '${taille.width.toInt()}x${taille.height.toInt()}';
+      testWidgets(nomNonLus, (WidgetTester tester) async {
+        final _Port600 port = _Port600();
+        await monterMessages(tester, port: port, taille: taille);
+        await _filtrer(tester, t.com.messages.filtres.nonLus);
+        debugPrint('PNG ${await capturerVue(tester, nomNonLus)}');
+      });
       for (final bool derniere in <bool>[false, true]) {
         final String nom =
             'messages_liste_${derniere ? 'derniere_page' : 'premiere_page'}_'

@@ -21,9 +21,44 @@ final FutureProvider<(String, String)?> dernierNonLuProvider =
         etatVeilleMessagesProvider.select((EtatVeilleMessages e) => e.rang),
       );
       try {
+        final PortMessagesMetier port = ref.watch(portMessagesMetierProvider);
+        // PERF-C (30/11/2026) : la liste se lit par pages, de l'activite la
+        // plus recente a la plus ancienne. Les fils non lus sont tous connus
+        // par la lecture legere (`com_non_lus_par_objet`) ; le plus recent
+        // d'entre eux est le premier rencontre : les pages se lisent jusqu'a
+        // lui, puis s'arretent. Meme fil qu'avant, sans lire toute la liste.
+        if (port is PortPagesFils) {
+          final Set<String> nonLus = <String>{
+            for (final NonLusFil n in await lireNonLus(port)) n.filId,
+          };
+          if (nonLus.isEmpty) return null;
+          ResumeFil? premier;
+          void chercher(PageFils page) {
+            for (final ResumeFil f in page.fils) {
+              if (premier == null && estFilMetier(f) && nonLus.contains(f.id)) {
+                premier = f;
+              }
+            }
+          }
+
+          final PageFils page = await (port as PortPagesFils).pageFils();
+          chercher(page);
+          await lirePagesJusqua(
+            port as PortPagesFils,
+            depuis: page.suivante,
+            assez: () => premier != null,
+            aChaquePage: chercher,
+          );
+          final ResumeFil? trouve = premier;
+          final String? apercu = trouve?.apercu?.trim();
+          if (trouve == null || apercu == null || apercu.isEmpty) return null;
+          return (
+            titreFil(trouve.interlocuteurs, trouve.objet.libelle),
+            apercu,
+          );
+        }
         ResumeFil? dernier;
-        for (final ResumeFil f
-            in await ref.watch(portMessagesMetierProvider).fils()) {
+        for (final ResumeFil f in await port.fils()) {
           if (!estFilMetier(f) || f.attention.nonLus <= 0) continue;
           final DateTime? le = f.dernierMessageLe;
           final DateTime? leDernier = dernier?.dernierMessageLe;
