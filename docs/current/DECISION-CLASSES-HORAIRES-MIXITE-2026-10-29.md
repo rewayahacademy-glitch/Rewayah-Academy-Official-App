@@ -4,6 +4,8 @@ Transmises par le pilote le 29/10/2026 ; les points ouverts de la fiche `FICHE-C
 
 ## D1. Mixité
 
+> **Amendement du 30/11/2026** : de 6 à 13 ans, une classe peut être mixte (filles et garçons, enseignant homme ou femme). Voir `DECISION-MIXITE-ENFANTS-2026-11-30.md`.
+
 - Par défaut, une classe est **non mixte** (décision du 10/10, `REGISTRE-RECONCILIATION-2026-10-14.md`), à tout âge.
 - La direction peut rendre une classe **mixte**, par un réglage explicite de la classe (motif : pas assez d'enseignants d'un genre). Une classe mixte accepte un enseignant des deux genres.
 - Le regroupement automatique respecte le réglage. Le genre reste demandé à l'onboarding, pour chaque apprenant et pour le titulaire.
