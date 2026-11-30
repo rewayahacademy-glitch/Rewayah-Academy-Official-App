@@ -106,25 +106,20 @@ flutter:
     - assets/flags/
     # Arabe d'interface, chargee a la demande en arabe seulement (lot 22 a,
     # regle du directeur du 05/11) : lib/core/theme/polices_differees.dart.
-    - assets/fonts/NotoSansArabic-Variable.ttf
+    - assets/fonts/NotoSansArabic-Variable.ttf    # Polices du Coran (lot LIVRES-1, directeur, 30/11/2026) : hors du
+    # demarrage, chargees a la demande par le moteur des livres et gardees sur
+    # l'appareil, hors ligne compris : lib/core/livres/catalogue_livres.dart.
+    - assets/fonts/UthmanTahaNaskh-Regular.otf
+    - assets/fonts/UthmanicHafs-v-3.0.ttf
 
   # Quatre familles de texte, pas une de plus : deux arabes, deux francaises
   # (decision du coordinateur du 24/09/2026, chantier Tuteur V1), plus les deux
   # graisses d'icones Phosphor. La liste est fermee et verifiee par
   # test/theme/typographie_test.dart.
-  # Fichiers versionnes dans le depot : aucune police n'est chargee au reseau,
-  # sinon le budget de demarrage a froid et le mode hors ligne tombent.
+  # Fichiers versionnes dans le depot : aucune police ne vient d'un autre
+  # site. Les polices du Coran ne sont plus ici (section assets plus haut) :
+  # le moteur des livres les charge a la demande et les garde sur l'appareil.
   fonts:
-    # Arabe, documents : Coran, hadiths, livres, lettres.
-    - family: UthmanTahaNaskh
-      fonts:
-        - asset: assets/fonts/UthmanTahaNaskh-Regular.otf
-
-    # Coran, mise en page du Mushaf de Medine en 15 lignes (MUSHAF-15L) : la
-    # police KFGQPC qui porte tous les codepoints du texte et ses signes de pause.
-    - family: UthmanicHafs
-      fonts:
-        - asset: assets/fonts/UthmanicHafs-v-3.0.ttf
 
     # Francais, corps : texte, libelles, navigation, boutons, champs, legendes,
     # statuts, et tous les chiffres (horaires, codes, PIN, chronometre).

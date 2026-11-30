@@ -26,6 +26,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/polices_livres.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/theme/polices_differees.dart';
 
@@ -69,10 +73,13 @@ Future<List<String>> chargerPolicesDuDepot() async {
   }
   // Polices differees (PR 265) : celles que le manifeste ne declare plus
   // (l'arabe d'interface) sont chargees depuis leur asset, sous leur nom de
-  // famille, comme le fait l'application.
+  // famille, comme le fait l'application ; celles du Coran, par le moteur
+  // des livres (LIVRES-1).
   chargees.addAll(
     await chargerPolicesDifferees(familles: policesDifferees.keys),
   );
+  await PolicesLivres(chargeur: ChargeurLivres(depot: DepotLivresMemoire()))
+      .preparer(policesCoran);
   return chargees;
 }
 

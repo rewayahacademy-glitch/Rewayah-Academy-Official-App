@@ -10,6 +10,7 @@ import '../../core/fraicheur/relectures_accueil.dart';
 import '../../core/i18n/cle_audio.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart';
 import '../../core/planning/cours_du_moment.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
@@ -182,6 +183,9 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // quand il arrive apres son premier rendu, ses heures se redessinent.
     ref.watch(monHorlogeProvider);
     final AsyncValue<List<Seance>> seances = ref.watch(seancesProvider);
+    // LIVRES-1 : une seance prevue, les polices du Coran se prechargent avant
+    // l'appel (tache de fond, appareil libre, jamais pendant l'appel).
+    if (seances.value?.isNotEmpty ?? false) prechargerLivresAvantSeance(ref);
     // Defaut du 30/10/2026 : le cours du moment d'une Classe dont la seance
     // n'existe pas encore (Classe nee pendant son creneau). Une lecture
     // absente ou en echec n'ajoute rien : les seances deja creees restent.

@@ -702,8 +702,11 @@ class _PiedDePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<bool> lecture = ref.watch(policeMushafDisponibleProvider);
+    // LIVRES-1 : pendant le chargement de la police, la composition n'est pas
+    // dite indisponible ; seul un echec le dit.
     final bool police =
-        ref.watch(policeMushafDisponibleProvider).value ?? false;
+        lecture.value ?? (!lecture.hasValue && !lecture.hasError);
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
 

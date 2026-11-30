@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../livres/polices_livres.dart' show demanderPolicesLivres;
+
 /// Les quatre familles de texte de l'application, pas une de plus.
 ///
 /// Deux arabes, inchangees depuis la refonte, et deux francaises, choisies le
@@ -258,6 +260,7 @@ abstract final class AppTypography {
   /// Le texte de la page du Mushaf de Medine (MUSHAF-15L), en UthmanicHafs,
   /// avec la police des documents en repli pour les glyphes qu'elle porte.
   static TextStyle mushaf15L({double taille = 100, double interligne = 1}) {
+    demanderPolicesLivres();
     return TextStyle(
       fontFamily: AppFontFamily.arabeMushaf,
       fontFamilyFallback: const <String>[AppFontFamily.arabeDocument],
@@ -277,21 +280,30 @@ abstract final class AppTypography {
   /// Reemployable par tout lot qui affiche un texte de document ; le choix de
   /// ce qui est du contenu se fait par `styleContenuArabe`
   /// (`lib/core/tc_bibliotheque/contenu_arabe.dart`).
-  static TextStyle arabeContenu([TextStyle? base]) =>
-      (base ?? const TextStyle()).copyWith(
-        fontFamily: AppFontFamily.arabeMushaf,
-        fontFamilyFallback: const <String>[
-          AppFontFamily.arabeDocument,
-          AppFontFamily.arabeInterface,
-          AppFontFamily.corps,
-        ],
-      );
+  ///
+  /// Les trois styles des polices du Coran ([mushaf15L], [arabeContenu],
+  /// [document]) demandent ces polices au moteur des livres (LIVRES-1) : sans
+  /// effet quand elles sont pretes ou declarees par le manifeste, sinon un
+  /// chargement en arriere-plan, une fois. Aucun texte de livre ne reste dans
+  /// une police de repli.
+  static TextStyle arabeContenu([TextStyle? base]) {
+    demanderPolicesLivres();
+    return (base ?? const TextStyle()).copyWith(
+      fontFamily: AppFontFamily.arabeMushaf,
+      fontFamilyFallback: const <String>[
+        AppFontFamily.arabeDocument,
+        AppFontFamily.arabeInterface,
+        AppFontFamily.corps,
+      ],
+    );
+  }
 
   /// Style de rendu d'un document arabe : Coran, hadith, livre, lettre.
   ///
   /// Volontairement hors du [TextTheme] : ce n'est pas un role d'interface,
   /// c'est un rendu de document, et sa taille se pilote au cas par cas.
   static TextStyle document({double taille = 28, double interligne = 2}) {
+    demanderPolicesLivres();
     return TextStyle(
       fontFamily: AppFontFamily.arabeDocument,
       fontSize: taille,
