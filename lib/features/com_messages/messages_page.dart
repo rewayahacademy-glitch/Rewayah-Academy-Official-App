@@ -78,7 +78,11 @@ class MemoireMessages {
   final RechercheFilsControleur recherche = RechercheFilsControleur();
 
   /// La derniere liste lue, ou `null` avant la premiere lecture reussie.
+  /// PERF-C : la premiere page, quand la liste se lit par pages.
   List<ResumeFil>? liste;
+
+  /// PERF-C : ou lire la page qui suit [liste] (`null` : rien apres).
+  CurseurFils? suivante;
 
   /// PERF-C : le rang de la veille des messages au depart de la lecture de
   /// [liste] (`-1` : inconnu), et l'instant de ce depart.
@@ -354,6 +358,8 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
       _chargerListe();
     } else {
       _liste = AsyncValue<List<ResumeFil>>.data(connue);
+      _pages.add(connue);
+      _apres.add(memoire.suivante);
       // PERF-C : relue seulement si un signal est arrive depuis, ou si elle
       // date ([MemoireMessages.aJour]).
       if (!memoire.aJour(
@@ -443,6 +449,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     if (lue.value case final List<ResumeFil> fils) {
       ref.read(memoireMessagesProvider)
         ..liste = fils
+        ..suivante = suivante
         ..rang = rang
         ..lueA = depart;
       for (final (String id, ActionAnticipee lecture) in confirmees) {
@@ -596,7 +603,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     // 1 s de base) en plus de la relecture que le signal de lecture du serveur
     // provoque deja. La memoire de la liste suit, pour un retour sur la page.
     if (!mounted) return;
-    if (_liste.value case final List<ResumeFil> fils) {
+    if (_liste.value case final List<ResumeFil> fils when _pageMontree == 0) {
       ref.read(memoireMessagesProvider).liste = _avecLectures(fils);
     }
   }
