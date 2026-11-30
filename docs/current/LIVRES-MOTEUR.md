@@ -165,8 +165,8 @@ produira le pubspec du §3 (simulation, faute de pouvoir écrire un `pubspec.yam
 
 | | Avant | Après, état 1 | Après, état 2 |
 | :-- | --: | --: | --: |
-| `main.dart.js`, brut | 11 965 512 o | 11 984 201 o (+18,7 Ko, le code du moteur) | idem état 1 |
-| `main.dart.js`, brotli | 2 456 Ko | 2 459 Ko | idem état 1 |
+| `main.dart.js`, brut | 11 965 512 o | 11 984 758 o (+19,2 Ko, le code du moteur) | idem état 1 |
+| `main.dart.js`, brotli | 2 456 Ko | 2 460 Ko | idem état 1 |
 | Polices du manifeste (avant la première image), brut | 0,96 Mo | 0,96 Mo | **0,50 Mo** |
 | Polices du manifeste, brotli | 396 Ko | 396 Ko | **193 Ko** |
 
@@ -176,11 +176,13 @@ must-revalidate`, ETag, brotli), trois ouvertures chacune, médiane.
 
 | | Avant | Après, état 1 | Après, état 2 |
 | :-- | --: | --: | --: |
-| Première image de Flutter (3 ouvertures) | 33,71 / 33,45 / 33,45 s | 33,45 / 33,44 / 33,35 s | **32,54 / 32,29 / 32,58 s** |
-| Octets reçus avant la première image (médiane) | 5 819 439 | 5 823 301 | **5 605 999** (−213 Ko) |
+| Première image de Flutter (3 ouvertures) | 33,57 / 33,55 / 33,68 s | 33,43 / 33,55 / 33,35 s | **32,80 / 32,67 / 32,68 s** |
+| Médiane | 33,57 s | 33,43 s | **32,68 s** |
+| Octets reçus avant la première image (médiane) | 5 819 439 | 5 823 297 | **5 606 051** (−213 Ko) |
 | Polices du Coran demandées | 1 fois chacune, avant la première image | 1 fois chacune, avant la première image (aucun double chargement) | **aucune**, ni avant ni dans les 10 s qui suivent |
 
-Gain mesuré : environ 0,9 s sur un téléphone lent en 4G lente, et 213 Ko de moins pour chaque ouverture, pour tout le
+Mesures refaites sur le build du dernier commit de la branche, machine au repos (un premier tour, sur un commit
+intermédiaire, avait donné 33,45 / 33,44 / 32,54 s). Gain mesuré : environ 0,9 s sur un téléphone lent en 4G lente, et 213 Ko de moins pour chaque ouverture, pour tout le
 monde. Le gros de l'attente reste `main.dart.js` (2,46 Mo brotli) et le moteur de rendu (1,54 Mo brotli), hors de ce
 lot.
 
@@ -189,14 +191,20 @@ lot.
 Coran, polices données par le moteur, lues, vérifiées, gardées) : **0 pixel différent** aux deux tailles. Plus l'attente
 (squelette, jamais le texte dans une autre police) et l'échec (« Réessayer ») en 390.
 
-**Tests** (`test/core/livres/`, 27) : téléchargée une fois puis servie depuis l'appareil ; hors ligne, une ressource
+**Tests** (`test/core/livres/`, 28) : téléchargée une fois puis servie depuis l'appareil ; hors ligne, une ressource
 gardée s'ouvre et une autre échoue ; nouvelle version retéléchargée, l'ancienne retirée ; deux demandes, un seul
 téléchargement ; copie abîmée retéléchargée ; fichier de R2 faux refusé et jamais gardé ; place limitée (les moins
 récentes partent, une police « à garder » reste) ; application installée (rien n'est recopié) ; les vraies polices du
 Coran passent la vérification ; manifeste qui les déclare, rien n'est chargé ; manifeste sans elles, chargées une seule
-fois, et le texte se dessine vraiment dans la police chargée ; échec puis nouvel essai ; préchargement : rien avant le
+fois, et le texte se dessine vraiment dans la police chargée ; échec puis nouvel essai ; les styles du Coran les
+demandent une fois, en arrière-plan ; préchargement : rien avant le
 premier écran, une seule fois après le délai, rien pendant un appel puis relance après l'appel, rien en économie de
 données, relances bornées hors ligne ; catalogue relu sur les fichiers.
+
+**Vérifications du dépôt** (30/11/2026, sur la branche) : `dart run slang` et `build_runner` sans diff ;
+`dart analyze --fatal-infos` sans remarque ; `flutter test` complet : 23 785 réussis, 9 819 sautés (captures sans
+`CAPTURE_DIR`), 0 échec ; `verifier_jetons` sans violation ; `verifier_branchement` : aucun fichier nouveau non atteint ;
+`verifier_conversations` sans écart. Les scénarios SQL ne sont pas concernés (aucune migration).
 
 ## 5. Autres gains repérés, non faits
 
