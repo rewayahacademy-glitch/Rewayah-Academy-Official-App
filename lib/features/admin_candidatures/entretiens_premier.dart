@@ -34,6 +34,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -643,7 +644,7 @@ class _Liste extends StatelessWidget {
             final String langues = languesDe(l);
             final String depuis = l.ancienneteJours <= 0
                 ? e.aujourdhui
-                : e.depuis(n: l.ancienneteJours);
+                : LibellesGroupe.insecable(e.depuis(n: l.ancienneteJours));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -753,7 +754,7 @@ class _CarteEntretien extends StatelessWidget {
     final String langues = languesDe(ligne);
     final String depuis = ligne.ancienneteJours <= 0
         ? e.aujourdhui
-        : e.depuis(n: ligne.ancienneteJours);
+        : LibellesGroupe.insecable(e.depuis(n: ligne.ancienneteJours));
     final SegmentDebloque? principal = ligne.principal;
     return AppCard(
       child: Column(

@@ -4634,7 +4634,7 @@
           "nonDonnees": "Les familles n'ont pas donné d'heures",
           "aucune": "Ses heures ne couvrent aucune de celles des familles"
         },
-        "planifierDe": "Planifier l'entretien de {nom}",
+        "planifierDe": "Planifier l'entretien\u00a0: {nom}",
         "nonPlanifiable": "Vous ne pouvez pas planifier cet entretien depuis ce dossier.",
         "horsListe": {
           "one": "{n} autre candidat prêt ne couvre aucune demande en attente\u00a0: il est dans la liste complète.",
@@ -4651,10 +4651,10 @@
         "videNeCouvrePas": "Des candidats attendent l'entretien, mais aucun ne peut enseigner dans une langue ou pour un public où des familles attendent.",
         "videInconnue": "Aucun entretien à ranger pour le moment.",
         "erreurTitre": "La liste des entretiens n'a pas pu être lue",
-        "erreurPhrase": "Le serveur n'a pas répondu comme prévu, peut-être à cause d'une coupure passagère. Touchez «\u00a0Réessayer\u00a0»\u00a0; si cela dure, ouvrez la liste complète des candidats.",
+        "erreurPhrase": "Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Réessayer\u00a0»\u00a0; si cela dure, ouvrez la liste complète des candidats.",
         "sansDonnees": "La liste des entretiens n'a pas pu être chargée",
         "curseurPerime": "La liste a changé depuis votre dernière lecture\u00a0: elle reprend au début.",
-        "plusEchec": "La suite de la liste n'a pas pu être lue. Vérifiez votre connexion puis touchez «\u00a0Voir plus\u00a0» pour réessayer."
+        "plusEchec": "La suite de la liste n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez «\u00a0Voir plus\u00a0» pour réessayer."
       },
       "liste": {
         "titreGesteNonFait": "Geste non fait",

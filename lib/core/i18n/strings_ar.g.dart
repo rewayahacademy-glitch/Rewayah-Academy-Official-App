@@ -18834,10 +18834,10 @@ class _Traductions$admin$candidatures$entretiensPremier$ar extends Traductions$a
 	@override String get videNeCouvrePas => 'هناك مرشحون ينتظرون المقابلة، لكن لا أحد منهم يستطيع التدريس بلغة أو لفئة تنتظر فيها أسر.';
 	@override String get videInconnue => 'لا توجد مقابلة لترتيبها الآن.';
 	@override String get erreurTitre => 'تعذّرت قراءة قائمة المقابلات';
-	@override String get erreurPhrase => 'لم يردّ الخادم كما هو متوقع، ربما بسبب انقطاع عابر. المس «إعادة المحاولة»؛ وإن استمر ذلك فافتح القائمة الكاملة للمرشحين.';
+	@override String get erreurPhrase => 'ربما لم يصل الطلب إلى الأكاديمية. المس «إعادة المحاولة»؛ وإن استمر ذلك فافتح القائمة الكاملة للمرشحين.';
 	@override String get sansDonnees => 'تعذّر تحميل قائمة المقابلات';
 	@override String get curseurPerime => 'تغيّرت القائمة منذ آخر قراءة لك: تبدأ من جديد من أولها.';
-	@override String get plusEchec => 'تعذّرت قراءة بقية القائمة. تحقّق من اتصالك ثم المس «عرض المزيد» للمحاولة من جديد.';
+	@override String get plusEchec => 'تعذّرت قراءة بقية القائمة: ربما لم يصل الطلب إلى الأكاديمية. المس «عرض المزيد» للمحاولة من جديد.';
 }
 
 // Path: admin.candidatures.liste
@@ -38981,10 +38981,10 @@ extension on TraductionsAr {
 			'admin.candidatures.entretiensPremier.videNeCouvrePas' => 'هناك مرشحون ينتظرون المقابلة، لكن لا أحد منهم يستطيع التدريس بلغة أو لفئة تنتظر فيها أسر.',
 			'admin.candidatures.entretiensPremier.videInconnue' => 'لا توجد مقابلة لترتيبها الآن.',
 			'admin.candidatures.entretiensPremier.erreurTitre' => 'تعذّرت قراءة قائمة المقابلات',
-			'admin.candidatures.entretiensPremier.erreurPhrase' => 'لم يردّ الخادم كما هو متوقع، ربما بسبب انقطاع عابر. المس «إعادة المحاولة»؛ وإن استمر ذلك فافتح القائمة الكاملة للمرشحين.',
+			'admin.candidatures.entretiensPremier.erreurPhrase' => 'ربما لم يصل الطلب إلى الأكاديمية. المس «إعادة المحاولة»؛ وإن استمر ذلك فافتح القائمة الكاملة للمرشحين.',
 			'admin.candidatures.entretiensPremier.sansDonnees' => 'تعذّر تحميل قائمة المقابلات',
 			'admin.candidatures.entretiensPremier.curseurPerime' => 'تغيّرت القائمة منذ آخر قراءة لك: تبدأ من جديد من أولها.',
-			'admin.candidatures.entretiensPremier.plusEchec' => 'تعذّرت قراءة بقية القائمة. تحقّق من اتصالك ثم المس «عرض المزيد» للمحاولة من جديد.',
+			'admin.candidatures.entretiensPremier.plusEchec' => 'تعذّرت قراءة بقية القائمة: ربما لم يصل الطلب إلى الأكاديمية. المس «عرض المزيد» للمحاولة من جديد.',
 			'admin.candidatures.liste.titreGesteNonFait' => 'لم يُنفَّذ الإجراء',
 			'admin.candidatures.liste.ouvrirDossier' => 'فتح الملف',
 			'admin.candidatures.liste.ouverture' => ({required Object nom}) => 'قراءة ملف ⁨${nom}⁩',

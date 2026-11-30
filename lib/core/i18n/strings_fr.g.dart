@@ -34116,8 +34116,8 @@ class Traductions$admin$candidatures$entretiensPremier$fr {
 
 	late final Traductions$admin$candidatures$entretiensPremier$heures$fr heures = Traductions$admin$candidatures$entretiensPremier$heures$fr.internal(_root);
 
-	/// fr: 'Planifier l'entretien de {nom}'
-	String planifierDe({required Object nom}) => 'Planifier l\'entretien de ${nom}';
+	/// fr: 'Planifier l'entretien : {nom}'
+	String planifierDe({required Object nom}) => 'Planifier l\'entretien : ${nom}';
 
 	/// fr: 'Vous ne pouvez pas planifier cet entretien depuis ce dossier.'
 	String get nonPlanifiable => 'Vous ne pouvez pas planifier cet entretien depuis ce dossier.';
@@ -34155,8 +34155,8 @@ class Traductions$admin$candidatures$entretiensPremier$fr {
 	/// fr: 'La liste des entretiens n'a pas pu être lue'
 	String get erreurTitre => 'La liste des entretiens n\'a pas pu être lue';
 
-	/// fr: 'Le serveur n'a pas répondu comme prévu, peut-être à cause d'une coupure passagère. Touchez « Réessayer » ; si cela dure, ouvrez la liste complète des candidats.'
-	String get erreurPhrase => 'Le serveur n\'a pas répondu comme prévu, peut-être à cause d\'une coupure passagère. Touchez « Réessayer » ; si cela dure, ouvrez la liste complète des candidats.';
+	/// fr: 'Il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez « Réessayer » ; si cela dure, ouvrez la liste complète des candidats.'
+	String get erreurPhrase => 'Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Touchez « Réessayer » ; si cela dure, ouvrez la liste complète des candidats.';
 
 	/// fr: 'La liste des entretiens n'a pas pu être chargée'
 	String get sansDonnees => 'La liste des entretiens n\'a pas pu être chargée';
@@ -34164,8 +34164,8 @@ class Traductions$admin$candidatures$entretiensPremier$fr {
 	/// fr: 'La liste a changé depuis votre dernière lecture : elle reprend au début.'
 	String get curseurPerime => 'La liste a changé depuis votre dernière lecture : elle reprend au début.';
 
-	/// fr: 'La suite de la liste n'a pas pu être lue. Vérifiez votre connexion puis touchez « Voir plus » pour réessayer.'
-	String get plusEchec => 'La suite de la liste n\'a pas pu être lue. Vérifiez votre connexion puis touchez « Voir plus » pour réessayer.';
+	/// fr: 'La suite de la liste n'a pas pu être lue : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Touchez « Voir plus » pour réessayer.'
+	String get plusEchec => 'La suite de la liste n\'a pas pu être lue : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Touchez « Voir plus » pour réessayer.';
 }
 
 // Path: admin.candidatures.liste
@@ -69676,7 +69676,7 @@ extension on Traductions {
 			'admin.candidatures.entretiensPremier.heures.unePartie' => 'Ses heures couvrent une partie de celles des familles',
 			'admin.candidatures.entretiensPremier.heures.nonDonnees' => 'Les familles n\'ont pas donné d\'heures',
 			'admin.candidatures.entretiensPremier.heures.aucune' => 'Ses heures ne couvrent aucune de celles des familles',
-			'admin.candidatures.entretiensPremier.planifierDe' => ({required Object nom}) => 'Planifier l\'entretien de ${nom}',
+			'admin.candidatures.entretiensPremier.planifierDe' => ({required Object nom}) => 'Planifier l\'entretien : ${nom}',
 			'admin.candidatures.entretiensPremier.nonPlanifiable' => 'Vous ne pouvez pas planifier cet entretien depuis ce dossier.',
 			'admin.candidatures.entretiensPremier.horsListe' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} autre candidat prêt ne couvre aucune demande en attente : il est dans la liste complète.', other: '${n} autres candidats prêts ne couvrent aucune demande en attente : ils sont dans la liste complète.', ), 
 			'admin.candidatures.entretiensPremier.voirPlus' => 'Voir plus',
@@ -69687,10 +69687,10 @@ extension on Traductions {
 			'admin.candidatures.entretiensPremier.videNeCouvrePas' => 'Des candidats attendent l\'entretien, mais aucun ne peut enseigner dans une langue ou pour un public où des familles attendent.',
 			'admin.candidatures.entretiensPremier.videInconnue' => 'Aucun entretien à ranger pour le moment.',
 			'admin.candidatures.entretiensPremier.erreurTitre' => 'La liste des entretiens n\'a pas pu être lue',
-			'admin.candidatures.entretiensPremier.erreurPhrase' => 'Le serveur n\'a pas répondu comme prévu, peut-être à cause d\'une coupure passagère. Touchez « Réessayer » ; si cela dure, ouvrez la liste complète des candidats.',
+			'admin.candidatures.entretiensPremier.erreurPhrase' => 'Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Touchez « Réessayer » ; si cela dure, ouvrez la liste complète des candidats.',
 			'admin.candidatures.entretiensPremier.sansDonnees' => 'La liste des entretiens n\'a pas pu être chargée',
 			'admin.candidatures.entretiensPremier.curseurPerime' => 'La liste a changé depuis votre dernière lecture : elle reprend au début.',
-			'admin.candidatures.entretiensPremier.plusEchec' => 'La suite de la liste n\'a pas pu être lue. Vérifiez votre connexion puis touchez « Voir plus » pour réessayer.',
+			'admin.candidatures.entretiensPremier.plusEchec' => 'La suite de la liste n\'a pas pu être lue : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Touchez « Voir plus » pour réessayer.',
 			'admin.candidatures.liste.titreGesteNonFait' => 'Geste non fait',
 			'admin.candidatures.liste.ouvrirDossier' => 'Ouvrir le dossier',
 			'admin.candidatures.liste.ouverture' => ({required Object nom}) => 'Lecture du dossier : ${nom}',

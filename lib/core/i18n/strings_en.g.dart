@@ -16700,10 +16700,10 @@ class _Traductions$admin$candidatures$entretiensPremier$en extends Traductions$a
 	@override String get videNeCouvrePas => 'Candidates are waiting for the interview, but none can teach in a language or for a group where families are waiting.';
 	@override String get videInconnue => 'No interview to rank for now.';
 	@override String get erreurTitre => 'The interview list could not be read';
-	@override String get erreurPhrase => 'The server did not answer as expected, perhaps because of a brief outage. Tap “Try again”; if it lasts, open the full list of candidates.';
+	@override String get erreurPhrase => 'Your request may not have reached Rewayah. Tap “Try again”; if it lasts, open the full list of candidates.';
 	@override String get sansDonnees => 'The interview list could not be loaded';
 	@override String get curseurPerime => 'The list changed since you last read it: it starts again from the top.';
-	@override String get plusEchec => 'The rest of the list could not be read. Check your connection, then tap “Show more” to try again.';
+	@override String get plusEchec => 'The rest of the list could not be read: your request may not have reached Rewayah. Tap “Show more” to try again.';
 }
 
 // Path: admin.candidatures.liste
@@ -37172,10 +37172,10 @@ extension on TraductionsEn {
 			'admin.candidatures.entretiensPremier.videNeCouvrePas' => 'Candidates are waiting for the interview, but none can teach in a language or for a group where families are waiting.',
 			'admin.candidatures.entretiensPremier.videInconnue' => 'No interview to rank for now.',
 			'admin.candidatures.entretiensPremier.erreurTitre' => 'The interview list could not be read',
-			'admin.candidatures.entretiensPremier.erreurPhrase' => 'The server did not answer as expected, perhaps because of a brief outage. Tap “Try again”; if it lasts, open the full list of candidates.',
+			'admin.candidatures.entretiensPremier.erreurPhrase' => 'Your request may not have reached Rewayah. Tap “Try again”; if it lasts, open the full list of candidates.',
 			'admin.candidatures.entretiensPremier.sansDonnees' => 'The interview list could not be loaded',
 			'admin.candidatures.entretiensPremier.curseurPerime' => 'The list changed since you last read it: it starts again from the top.',
-			'admin.candidatures.entretiensPremier.plusEchec' => 'The rest of the list could not be read. Check your connection, then tap “Show more” to try again.',
+			'admin.candidatures.entretiensPremier.plusEchec' => 'The rest of the list could not be read: your request may not have reached Rewayah. Tap “Show more” to try again.',
 			'admin.candidatures.liste.titreGesteNonFait' => 'Action not done',
 			'admin.candidatures.liste.ouvrirDossier' => 'Open the file',
 			'admin.candidatures.liste.ouverture' => ({required Object nom}) => 'Reading the file: ${nom}',

@@ -4651,10 +4651,10 @@
         "videNeCouvrePas": "Candidates are waiting for the interview, but none can teach in a language or for a group where families are waiting.",
         "videInconnue": "No interview to rank for now.",
         "erreurTitre": "The interview list could not be read",
-        "erreurPhrase": "The server did not answer as expected, perhaps because of a brief outage. Tap “Try again”; if it lasts, open the full list of candidates.",
+        "erreurPhrase": "Your request may not have reached Rewayah. Tap “Try again”; if it lasts, open the full list of candidates.",
         "sansDonnees": "The interview list could not be loaded",
         "curseurPerime": "The list changed since you last read it: it starts again from the top.",
-        "plusEchec": "The rest of the list could not be read. Check your connection, then tap “Show more” to try again."
+        "plusEchec": "The rest of the list could not be read: your request may not have reached Rewayah. Tap “Show more” to try again."
       },
       "liste": {
         "titreGesteNonFait": "Action not done",
