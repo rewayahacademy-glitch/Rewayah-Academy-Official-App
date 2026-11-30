@@ -529,8 +529,9 @@ BEGIN
                      AND (r #>> '{inscriptions,interrompues}')::int = 1, 'compteurs : inscriptions');
   PERFORM pg_temp.ok((r #>> '{eleves,sansClasse}')::int = 1 AND (r #>> '{eleves,enPause}')::int = 1
                      AND (r #>> '{eleves,suspendus}')::int = 1 AND (r #>> '{eleves,aSuivre}')::int >= 2, 'compteurs : eleves');
-  PERFORM pg_temp.ok(r #> '{classes,aOuvrir}' = 'null'::jsonb AND r #> '{classes,seancesReportees}' = 'null'::jsonb
-                     AND r ->> 'calculeLe' IS NOT NULL, 'compteurs : classes nulles en vague 1');
+  -- CL-S2 (30/11/2026) : les compteurs du domaine Classes ne sont plus nuls ; leurs valeurs sont prouvees par scenarios_cl_s2.sql.
+  PERFORM pg_temp.ok(r #> '{classes,aOuvrir}' <> 'null'::jsonb AND r #> '{classes,seancesReportees}' <> 'null'::jsonb
+                     AND r #> '{classes,aSurveiller}' <> 'null'::jsonb AND r ->> 'calculeLe' IS NOT NULL, 'compteurs : classes servies (CL-S2)');
 
   -- Journal
   r := public.journal_gestes('eleve', 'a0000000-0000-4000-8000-000000000021');
