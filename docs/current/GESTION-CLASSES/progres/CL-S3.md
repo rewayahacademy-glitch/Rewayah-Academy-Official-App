@@ -196,7 +196,7 @@ corps en production ; vérifier après installation que `anon` n'a toujours aucu
 
 ## Preuves (Postgres 16 nu, 30/11/2026)
 
-- `stub_auth.sql`, les 652 migrations (dont les quatre de ce lot), puis `scenarios_cl_s3.sql` : `CL-S3 OK 0, A, A bis, B, C, D, E, F`
+- `stub_auth.sql`, les 656 migrations (dont les quatre de ce lot), puis `scenarios_cl_s3.sql` : `CL-S3 OK 0, A, A bis, B, C, D, E, F`
   (une soixantaine de contrôles : nominal, refus anon, enseignant, tuteur, collaborateur sans la capacité, idempotence, journal,
   notifications, droits, anciennes fonctions).
 - `concurrence_cl_s3.sh` (sessions réelles) : `CONCURRENCE OK` (fermeture à deux clés : un fait et un `deja_decide` ; même clé deux
