@@ -11,7 +11,36 @@ Branche `claude/student-management-redesign-c8uhaq-ouverture`. Fichiers : `web/p
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
-MESURES_ICI_D_ABORD
+1. **Rien n'est prouvé en production.** Toutes les mesures viennent d'un build release local (`main`
+   `0c7b47e2ce`, LIVRES-1 compris, plus ce lot), servi par un serveur qui imite Vercel, dans Chromium 158. La
+   preuve, c'est le directeur, après fusion (dernière section).
+2. **Safari (iPhone, iPad) et Firefox ne sont pas essayés** : ce banc n'a que Chromium. Ce qui est connu : sans
+   l'API de routage statique, le filtre de `fetch` fait le même tri ; si un navigateur ne donne pas l'identifiant
+   de l'onglet qui s'ouvre, l'onglet n'a pas de version épinglée et tout va au réseau comme avant, le cache ne
+   servant qu'en cas d'échec du réseau.
+3. **La première ouverture après une mise en production n'est pas plus rapide** : 19,7 s avant comme après (le
+   cache du navigateur reprenait déjà en 304 les fichiers inchangés). Le gain est sur les ouvertures suivantes,
+   et hors ligne. Servir l'ancienne version à cette ouverture, puis la nouvelle à la suivante (ce que permet « au
+   plus tard à l'ouverture suivante »), la ramènerait vers 4 s ; mais le directeur, qui essaie en production
+   juste après chaque fusion, verrait d'abord l'ancienne version. **Non fait : à décider par le directeur.**
+4. **La deuxième ouverture n'est pas « instantanée » sur un téléphone lent** : 3,8 s au lieu de 5,0 s
+   (processeur ralenti 4 fois, 4G lent). Le réseau n'y pèse plus (cinq petites requêtes, 0,1 ko) ; le reste,
+   c'est Flutter qui démarre sur le processeur.
+5. **Abonnement push** : quand l'adresse du worker change (une par version), l'enregistrement reste le même et
+   la spécification garde son abonnement ; **non prouvé avec un vrai service de push** (ce Chromium n'y a pas
+   accès, comme pour PUSH-1). L'affichage d'un push et son étiquette sont prouvés sur le worker fondu, et le
+   test du toucher est rejoué dans le harnais.
+6. **L'interrupteur total retire aussi l'abonnement push** de chaque appareil (un worker désinscrit perd son
+   abonnement). L'interrupteur doux, non.
+7. **Changement de compte** : prouvé avec la démonstration (`?demo=admin`, puis `?demo=tuteur`, puis retour, dans
+   le même onglet) et avec le lien de connexion (`?code=`, fragment) qui arrive intact à la page ; **pas avec de
+   vrais comptes** (aucun compte de staging sur ce banc).
+8. **Première visite : 0,5 Mo de plus, en arrière-plan, après l'affichage** (base locale `sqlite3.wasm`,
+   `drift_worker.js`, icônes), pour pouvoir ouvrir hors ligne ; une fois, puis seulement s'ils changent.
+9. **Chaque ouverture en ligne attend `version.json` et un HEAD de `main.dart.js`**, en même temps que la page,
+   3 s au plus : sur un réseau qui ne répond plus, 3 s d'attente avant le cache.
+10. Aucune requête à Supabase, aucune migration, aucun fichier de `lib/`, aucune zone interdite : rien à faire par
+    le directeur avant la fusion.
 
 ## Ce que fait le lot
 
@@ -19,11 +48,18 @@ MESURES_ICI_D_ABORD
    déjà (PUSH-1). La mise en cache est donc **fondue dans `web/push_worker.js`** ; le code du push
    (`push`, `notificationclick`) est inchangé, octet pour octet. `flutter_bootstrap.js` n'inscrit toujours aucun
    worker de Flutter (le double chargement du 29/10 ne revient pas).
-2. **Inscription après la première image.** `web/push_client.js` inscrit `push_worker.js` 5 s après
-   l'événement `flutter-first-frame` : la première ouverture ne partage pas son réseau avec lui et **rien ne se
-   recharge**. L'inscription ne demande aucune autorisation ; la demande de notifications reste dans `activer()`,
-   après le geste de la personne. Puis la page envoie au worker la liste des fichiers qu'elle a chargés et la
-   variante du moteur de rendu (même test que `web/index.html`).
+2. **Inscription après la première image, une installation par version.** `web/push_client.js` inscrit le
+   worker 5 s après l'événement `flutter-first-frame` : la première ouverture ne partage pas son réseau avec lui
+   et **rien ne se recharge**. L'adresse porte la version servie et le moteur de rendu de l'appareil
+   (`push_worker.js?v=<version+build>-<ETag de main.dart.js>&m=chromium|complet`, lus dans `version.json` et par
+   une requête HEAD) : une nouvelle version donne une nouvelle adresse, donc une nouvelle installation, **pendant
+   laquelle le worker range cette version**. C'est voulu : Chromium ne prépare le code compilé d'un script (cache
+   de code V8) en arrière-plan que pour un script rangé pendant l'installation ; rangé plus tard, c'est la
+   première ouverture servie par le cache qui le compile et le range, plus lentement (mesuré : 5,2 s contre 3,0 s
+   au téléphone ralenti). Les scripts déjà rangés pendant que la page tournait sont rangés de nouveau, depuis le
+   cache, pendant l'installation. L'inscription ne demande aucune autorisation ; la demande de notifications
+   reste dans `activer()`, après le geste de la personne, qui garde le worker déjà inscrit. Puis la page envoie au
+   worker la liste des fichiers qu'elle a chargés.
 3. **Ce qui est gardé** : uniquement des fichiers statiques de l'application, de la **même origine**, en
    **GET**, sans paramètre (sauf `version.json`), sans en-tête `Range` ni `Authorization` : `index.html`,
    `flutter_bootstrap.js`, `main.dart.js`, ses morceaux différés `main.dart.js_N.part.js`, `canvaskit/`,
@@ -31,8 +67,10 @@ MESURES_ICI_D_ABORD
    `sqlite3.wasm`. **Jamais** Supabase, LiveKit, R2, Turnstile, Sentry ni un autre site (dans Chromium, ces
    requêtes ne réveillent même pas le worker : API de routage statique) ; jamais une page du site public servi par
    le même déploiement (`/fr/`, `/ar/`, `/en/`, `/es/`, `/pt/`, `/langue`, `robots.txt`, `sitemap.xml`,
-   `/.well-known/`) ; jamais une réponse de navigation (la page n'est rangée que par une demande explicite de
-   `index.html`). Le worker n'a accès ni aux cookies, ni à `localStorage`, ni à la session.
+   `/.well-known/`) ; jamais les données du moteur des livres (`/livres/`, LIVRES-2), qu'il garde lui-même dans
+   `rewayah-livres-v1`, ni ses polices hors manifeste ; jamais une réponse de navigation (la page n'est rangée que
+   par une demande explicite de `index.html`). Le worker ne lit ni cookie, ni `localStorage` (qu'un worker n'a
+   pas), ni la session.
 4. **La page (`index.html`) et `version.json` : réseau d'abord**, 3 s au plus, puis le cache. Le reste : **cache
    d'abord** pour la version de l'onglet.
 5. **Une version par cache**, `rewayah-ouverture-v-<version+build>-<ETag de main.dart.js>` (la même empreinte
@@ -49,7 +87,7 @@ MESURES_ICI_D_ABORD
    portent une empreinte (`deferredPartHashes` dans `main.dart.js`, `a["<empreinte>"]=a.current` à la fin du
    morceau) : **un morceau n'entre dans un cache que si son empreinte est celle qu'attend le `main.dart.js` de
    cette version**.
-7. **Remplir une version en arrière-plan** (priorité basse, trois à la fois) : la page, l'amorce, le code, le
+7. **Remplir une version en arrière-plan** (pendant l'installation ; priorité basse, trois à la fois) : la page, l'amorce, le code, le
    moteur de cet appareil, les polices du manifeste, puis les écrans que la personne a déjà ouverts (une
    bibliothèque différée, `deferredLibraryParts`, dont tous les morceaux étaient dans l'ancienne version est reprise
    dans la nouvelle). **Jamais les 261 morceaux pour tout le monde.** Un fichier inchangé n'est pas retéléchargé :
@@ -91,7 +129,39 @@ Les deux interrupteurs sont prouvés : harnais `test/web/worker_ouverture_harnai
 
 ## Mesures
 
-MESURES_ICI
+Build release (options du workflow, `SUPABASE_URL` factice en `.invalid` : aucune requête ne sort), servi avec
+les en-têtes de Vercel ; Chromium 158, écran 390 x 844, langue française, **processeur ralenti 4 fois** et
+**« 4G lent »** (150 ms par requête, 1,6 Mbit/s partagés), simulés par le serveur pour la page **et** le worker ;
+**médiane de 3** contextes neufs. Temps : de la navigation à la première image de Flutter.
+
+| | Avant (`main`, aucun worker) | Après (ce lot) |
+| :-- | --: | --: |
+| Première ouverture (appareil neuf) | 30,06 s | 30,00 s |
+| Rechargements à la première ouverture | aucun | aucun |
+| Octets jusqu'à la première image | 5,05 Mo | 5,05 Mo |
+| **Deuxième ouverture** | 5,03 s | **3,81 s** |
+| Troisième ouverture | 5,21 s | 3,82 s |
+| Quatrième ouverture | 4,88 s | 3,68 s |
+| **Ouverture hors ligne** | rien (`must-revalidate` interdit au navigateur sa copie sans le serveur ; non mesuré) | **3,30 s**, avec « Pas de réseau. Ce qui est déjà affiché reste consultable. » |
+| Première ouverture après une mise en production | 19,65 s | 19,76 s |
+| Deuxième ouverture de la nouvelle version | 5,40 s | 3,72 s |
+
+Valeurs brutes : 2e ouverture avant 5,03 / 4,90 / 5,40 s, après 3,81 / 3,27 / 3,95 s ; hors ligne 3,51 / 3,30 /
+2,91 s ; après une mise en production, 2e ouverture avant 8,69 / 5,40 / 5,18 s, après 3,31 / 3,72 / 4,18 s.
+
+Pourquoi la deuxième ouverture gagne alors que le réseau pesait peu : avant, chaque fichier était revalidé
+(`max-age=0, must-revalidate`, 304) et un fichier revalidé perd son code compilé ; les ouvertures ne
+s'accélèrent jamais (5,0, 5,2, 4,9 s). Rangés par le worker pendant son installation, `main.dart.js` et ses
+morceaux gardent leur code compilé. Sans le rangement pendant l'installation (premier essai de ce lot), la
+deuxième ouverture était **plus lente** qu'avant (5,2 s contre 4,2 s, même jour, build d'avant la fusion de
+LIVRES-1, une seule série), puis 4,1, 3,7, 3,6 s :
+c'est ce qui a fait choisir une installation par version.
+
+Sans ralentissement (Chromium seul) : deuxième ouverture, première image à 1,0 s ; hors ligne, 1,1 s.
+
+Après une mise en production, la page télécharge la nouvelle version comme avant (2,9 Mo de `main.dart.js`) ;
+le worker la range au passage et reprend en 304 les fichiers inchangés (30 réponses 304) : rien n'est téléchargé
+deux fois.
 
 ## Preuves et commandes
 
@@ -101,7 +171,8 @@ MESURES_ICI
   (Node 18 ou plus ; le test se déclare sauté sans Node) : routage, versions, hors ligne, morceaux à la mauvaise
   empreinte refusés, réutilisation sur 304, mise en production pendant le remplissage, ménage, push, deux
   interrupteurs.
-- `node tool/e2e/ouverture_hors_ligne.mjs --apres <build> --avant <build de main> --demo <build staging>` :
+- `node tool/e2e/ouverture_hors_ligne.mjs --apres <build> --avant <build de main> --demo <build staging>
+  --suivantes 3 --repetitions 3` (37 contrôles verts le 30/11 ; `--sans-mesures` pour les contrôles seuls) :
   Chromium réel, build release, serveur local aux en-têtes de Vercel (relevés sur la production le 30/11 :
   `public, max-age=0, must-revalidate`, ETag faible `W/"md5"` en brotli, chemin inconnu réécrit en
   `index.html` 200).
@@ -109,12 +180,13 @@ MESURES_ICI
 ## Ce que le directeur fait pour prouver le lot, après fusion
 
 1. Sur le téléphone, ouvrir https://app.rewayahacademy.com, attendre l'écran, rester 30 s, fermer.
-2. Rouvrir : l'écran arrive nettement plus vite qu'avant (le logo ne reste presque plus). Faux si l'attente est la
-   même : capture.
+2. Rouvrir : l'écran arrive un peu plus vite qu'avant (mesuré au téléphone ralenti : un quart de temps en moins)
+   et sans attente du réseau. Faux s'il est plus lent qu'avant : capture.
 3. Mode avion, rouvrir : l'application s'ouvre et dit « Pas de réseau ». Faux si page blanche ou erreur du
    navigateur : capture.
 4. Couper le mode avion. Après la mise en production suivante, rouvrir : la nouvelle version est là dès cette
-   ouverture (le bandeau « nouvelle version » ne reste pas). Faux si l'ancienne revient : capture.
+   ouverture (ce qui a changé se voit). Faux si l'ancienne revient : capture. En cas de doute sur une version,
+   Ctrl+Maj+R sur ordinateur contourne le worker ; et les interrupteurs ci-dessus coupent tout.
 5. Se déconnecter, se connecter avec un autre compte (lien reçu par courriel), puis revenir au premier : tout
    marche comme avant. Faux sinon : capture.
 6. Les notifications push activées avant le lot arrivent toujours.

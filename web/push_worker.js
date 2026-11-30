@@ -56,7 +56,8 @@ var DUREE_NAISSANCE = 60000;
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
-  if (MISE_EN_CACHE && event.addRoutes) {
+  if (!MISE_EN_CACHE) return;
+  if (event.addRoutes) {
     // Chromium : les requetes vers un autre site ou autres que GET ne
     // reveillent meme pas le worker (API de routage statique). Ailleurs, ou
     // si le navigateur refuse ces regles, le filtre de `fetch` fait le meme
@@ -65,6 +66,14 @@ self.addEventListener('install', function (event) {
       event.waitUntil(event.addRoutes(routesDirectes()).catch(function () {}));
     } catch (e) { /* le filtre de fetch suffit */ }
   }
+  // Une installation par version (web/push_client.js inscrit
+  // « push_worker.js?v=<version>&m=<moteur> ») : la version se range PENDANT
+  // l'installation. Chromium ne prepare le code compile d'un script (cache de
+  // code V8) en arriere-plan que pour un script range a ce moment-la ; sinon,
+  // la premiere ouverture servie par le cache le compile et le range, plus
+  // lentement (mesure : 5,2 s contre 3,0 s, processeur ralenti 4 fois). Jamais
+  // d'echec : sans reseau, le worker s'installe quand meme (le push en depend).
+  event.waitUntil(preparer(moteurDeLAdresse(), true).catch(function () {}));
 });
 
 self.addEventListener('activate', function (event) {
@@ -174,6 +183,14 @@ var UTILES = [
 ];
 var MORCEAU = /^main\.dart\.js_\d+\.part\.js$/;
 
+// La variante du moteur de rendu de cet appareil, donnee par la page dans
+// l'adresse du worker (« m=chromium » ou « m=complet »).
+function moteurDeLAdresse() {
+  var m = new URL(self.location.href).searchParams.get('m');
+  var base = m === 'chromium' ? 'canvaskit/chromium/' : m === 'complet' ? 'canvaskit/' : null;
+  return base ? [base + 'canvaskit.js', base + 'canvaskit.wasm'] : [];
+}
+
 function routesDirectes() {
   var ici = new URL(PORTEE);
   return [
@@ -223,7 +240,14 @@ function relatif(url) {
   return rel;
 }
 
+// Les donnees du moteur des livres (web/livres/ : texte du Coran, mise en
+// page ; LIVRES-2) ne sont jamais prechargees ni gardees par ce worker : le
+// moteur les garde lui-meme (« rewayah-livres-v1 »), au bon moment. Elles
+// passent au reseau sans lui.
+var RACINES_HORS = ['livres'];
+
 function estFichierApplication(rel) {
+  if (RACINES_HORS.indexOf(rel.split('/')[0]) >= 0) return false;
   if (FICHIERS.indexOf(rel) >= 0 || MORCEAU.test(rel)) return true;
   return /^(assets|canvaskit|icons)\/[^?#]+$/.test(rel);
 }
@@ -231,7 +255,7 @@ function estFichierApplication(rel) {
 function estPageApplication(rel) {
   if (rel === '' || rel === 'index.html') return true;
   var morceaux = rel.split('/');
-  if (RACINES_SITE.indexOf(morceaux[0]) >= 0) return false;
+  if (RACINES_SITE.indexOf(morceaux[0]) >= 0 || RACINES_HORS.indexOf(morceaux[0]) >= 0) return false;
   return morceaux[morceaux.length - 1].indexOf('.') < 0;
 }
 
@@ -595,11 +619,11 @@ if (MISE_EN_CACHE) {
 }
 
 // ---------------------------------------------------------------------------
-// Remplir une version en arriere-plan, une fois l'application affichee
-// (message de web/push_client.js, avec les fichiers que la page a charges).
-// La version n'est « prete » (servie hors ligne) que si version.json est le
-// meme avant et apres : une mise en production pendant le remplissage jette
-// tout, on recommencera a l'ouverture suivante.
+// Remplir une version en arriere-plan : pendant l'installation du worker
+// (une par version), puis au message de web/push_client.js, avec les fichiers
+// que la page a charges. La version n'est « prete » (servie hors ligne) que
+// si version.json et l'ETag de main.dart.js sont les memes avant et apres :
+// une mise en production pendant le remplissage jette tout, on recommencera.
 // ---------------------------------------------------------------------------
 
 var preparation = null;
@@ -624,7 +648,7 @@ self.addEventListener('message', function (event) {
   event.waitUntil(preparer(indices));
 });
 
-function remplir(nom, ancien, liste) {
+function remplir(nom, ancien, liste, poses) {
   var rang = 0;
   function suivant() {
     if (rang >= liste.length) return Promise.resolve();
@@ -632,7 +656,9 @@ function remplir(nom, ancien, liste) {
     return caches.match(cle(rel), { cacheName: nom, ignoreVary: true }).then(function (deja) {
       if (deja) return undefined;
       return telecharger(rel, ancien, 'low').then(function (r) {
-        return gardable(rel, r) ? ranger(nom, rel, r) : undefined;
+        return gardable(rel, r) ? ranger(nom, rel, r) : false;
+      }).then(function (range) {
+        if (range && poses) poses[rel] = true;
       });
     }).catch(function () {}).then(suivant);
   }
@@ -695,28 +721,56 @@ function anciensFichiers(ancien) {
   }).catch(function () { return []; });
 }
 
-function preparer(indices) {
+// Pendant l'installation, les scripts deja ranges hors installation (pendant
+// que la page tournait) sont ranges de nouveau, depuis le cache, sans
+// reseau : Chromium prepare alors leur code compile en arriere-plan.
+function recoder(nom, poses) {
+  return caches.open(nom).then(function (c) {
+    return c.keys().then(function (requetes) {
+      var scripts = requetes.map(function (q) { return relatif(new URL(q.url)); }).filter(function (r) {
+        return r !== null && /\.js$/.test(r) && !poses[r];
+      });
+      return scripts.reduce(function (suite, rel) {
+        return suite.then(function () {
+          return c.match(cle(rel), { ignoreVary: true }).then(function (r) {
+            return r ? c.put(cle(rel), r) : undefined;
+          }).catch(function () {});
+        });
+      }, Promise.resolve());
+    });
+  }).catch(function () {});
+}
+
+function preparer(indices, installation) {
   if (preparation) return preparation;
+  var poses = {};
   preparation = lireEtat().then(function (e) {
-    return lireVersionReseau(DELAI_PREPARATION, false).then(function (v1) {
+    return lireVersionReseau(DELAI_PREPARATION, !!installation).then(function (v1) {
       if (!v1) return undefined;
       if (e.reseau !== v1) e.reseau = v1;
-      if (e.pret === v1) return ecrireEtat();
       var nom = nomCache(v1);
+      if (e.pret === v1) {
+        // Deja prete : seulement les fichiers que la page vient d'utiliser.
+        return remplir(nom, null, indices.filter(function (r) { return !estPolice(r); }), poses).then(function () {
+          return installation ? recoder(nom, poses) : undefined;
+        }).then(ecrireEtat);
+      }
       var ancien = e.pret ? nomCache(e.pret) : null;
       return anciensFichiers(ancien).then(function (anciens) {
         var moteur = indices.concat(anciens).filter(function (r) { return /^canvaskit\//.test(r); });
         var essentiels = sansDoublon(ESSENTIELS.concat(moteur));
-        return remplir(nom, ancien, essentiels).then(function () {
+        return remplir(nom, ancien, essentiels, poses).then(function () {
           return polices(nom);
         }).then(function (p) {
           essentiels = sansDoublon(essentiels.concat(p));
-          return remplir(nom, ancien, p);
+          return remplir(nom, ancien, p, poses);
         }).then(function () {
           return morceauxUtiles(nom, ancien);
         }).then(function (morceaux) {
           var autres = UTILES.concat(indices, anciens, morceaux).filter(function (r) { return !estPolice(r); });
-          return remplir(nom, ancien, sansDoublon(autres));
+          return remplir(nom, ancien, sansDoublon(autres), poses);
+        }).then(function () {
+          return installation ? recoder(nom, poses) : undefined;
         }).then(function () {
           return Promise.all(essentiels.map(function (rel) {
             return caches.match(cle(rel), { cacheName: nom, ignoreVary: true });

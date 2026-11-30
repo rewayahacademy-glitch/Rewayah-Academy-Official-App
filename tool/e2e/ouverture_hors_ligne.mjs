@@ -54,6 +54,12 @@ const AVANT = arg('--avant') ? path.resolve(arg('--avant')) : null;
 const DEMO = arg('--demo') ? path.resolve(arg('--demo')) : null;
 const SORTIE = path.resolve(arg('--sortie', fs.mkdtempSync(path.join(os.tmpdir(), 'ouverture-'))));
 const MESURES = !args.includes('--sans-mesures');
+const SEULEMENT_MESURES = args.includes('--seulement-mesures');
+// Seulement les ouvertures apres une mise en production (sans les series).
+const SANS_SERIES = args.includes('--sans-series');
+// Nombre d'ouvertures mesurees apres la premiere (2e, 3e...), et de contextes neufs.
+const SUIVANTES = Number(arg('--suivantes', '1'));
+const REPETITIONS = Number(arg('--repetitions', '3'));
 fs.mkdirSync(SORTIE, { recursive: true });
 
 const PORT = 8097;
@@ -106,14 +112,15 @@ marquer(v102, '102');
 // morceau et dans main.dart.js), comme apres une vraie modification.
 const plan101 = plan(v101);
 const MORCEAU_CHANGE = Object.keys(plan101).find((u) => fs.statSync(path.join(v102, u)).size < 60000 && fs.statSync(path.join(v102, u)).size > 2000);
-{
+function changerMorceau(dossier) {
   const h = plan101[MORCEAU_CHANGE];
   const h2 = (h[0] === 'A' ? 'B' : 'A') + h.slice(1);
-  const pm = path.join(v102, 'main.dart.js');
+  const pm = path.join(dossier, 'main.dart.js');
   fs.writeFileSync(pm, fs.readFileSync(pm, 'utf8').replace(`"${h}"`, `"${h2}"`));
-  const pp = path.join(v102, MORCEAU_CHANGE);
+  const pp = path.join(dossier, MORCEAU_CHANGE);
   fs.writeFileSync(pp, fs.readFileSync(pp, 'utf8').replace(`["${h}"]`, `["${h2}"]`));
 }
+changerMorceau(v102);
 const doux = copier(v102, 'doux');
 {
   const p = path.join(doux, 'push_worker.js');
@@ -261,6 +268,8 @@ async function etatWorker(page) {
     const noms = await caches.keys();
     let etat = null;
     try {
+      // Ouvrir un cache le cree : on ne lit l'etat que s'il existe.
+      if (!noms.includes('rewayah-ouverture-etat')) throw new Error('absent');
       const c = await caches.open('rewayah-ouverture-etat');
       const r = await c.match(new URL('__rewayah_ouverture_etat', location.href).href);
       etat = r ? await r.json() : null;
@@ -285,6 +294,19 @@ async function attendrePret(page, version, maxMs = 240000) {
   return etatWorker(page);
 }
 
+// Attend qu'un etat du worker soit vrai (le navigateur relit le fichier du
+// worker apres la navigation, une fois le worker au calme) ; rend l'etat et
+// le temps mis.
+async function attendreEtat(page, predicat, maxMs = 60000) {
+  const debut = Date.now();
+  let e = await etatWorker(page);
+  while (!predicat(e) && Date.now() - debut < maxMs) {
+    await attendre(500);
+    e = await etatWorker(page);
+  }
+  return { e, ms: Date.now() - debut };
+}
+
 function octets(depuis) {
   return serveurEtat.journal.slice(depuis).reduce((s, e) => s + e.octets, 0);
 }
@@ -307,7 +329,7 @@ const resultats = {};
 // ------------------------------------------------------------- 1. parcours
 dire(`Build : ${APRES}`);
 dire(`Morceau qui change dans la 102 : ${MORCEAU_CHANGE}`);
-{
+if (!SEULEMENT_MESURES) {
   const ctx = await nouveauContexte();
   serveurEtat.dossier = v101;
   // Un cache etranger, comme celui du moteur des livres : jamais touche.
@@ -319,7 +341,7 @@ dire(`Morceau qui change dans la 102 : ${MORCEAU_CHANGE}`);
   await attendre(2000);
   ok(p1.navigations() === 1, `1re ouverture : un seul chargement de la page (${p1.navigations()})`);
   ok(e1.etat && e1.etat.pret === V101, `version ${V101} rangee et prete (${JSON.stringify(e1.etat && { pret: e1.etat.pret, reseau: e1.etat.reseau })})`);
-  ok(e1.inscrits.length === 1 && /push_worker\.js$/.test(e1.inscrits[0]), `un seul worker, push_worker.js (${e1.inscrits.join(', ')})`);
+  ok(e1.inscrits.length === 1 && /\/push_worker\.js\?v=[^&]+&m=chromium$/.test(e1.inscrits[0]), `un seul worker, push_worker.js a l'adresse de sa version (${e1.inscrits.join(', ')})`);
   ok(e1.caches.includes('rewayah-livres-v1'), 'le cache etranger est la');
   const reqPremiere = serveurEtat.journal.slice(j0);
   dire(`   requetes de la 1re ouverture et du remplissage : ${reqPremiere.length}, ${(octets(j0) / 1e6).toFixed(2)} Mo envoyes (dont ${reqPremiere.filter((e) => e.statut === 304).length} reponses 304)`);
@@ -421,9 +443,8 @@ dire(`Morceau qui change dans la 102 : ${MORCEAU_CHANGE}`);
   // 8a. Interrupteur doux.
   serveurEtat.dossier = doux;
   const pD = await ouvrir(ctx, '/');
-  await attendre(4000);
-  const eD = await etatWorker(pD.page);
-  ok(!eD.caches.some((n) => n.startsWith('rewayah-ouverture-')), `interrupteur doux : caches de l'ouverture vides (${eD.caches.join(', ')})`);
+  const { e: eD, ms: msD } = await attendreEtat(pD.page, (e) => !e.caches.some((n) => n.startsWith('rewayah-ouverture-')));
+  ok(!eD.caches.some((n) => n.startsWith('rewayah-ouverture-')), `interrupteur doux : caches de l'ouverture vides, ${msD} ms apres l'image (${eD.caches.join(', ')})`);
   ok(eD.inscrits.length === 1, 'interrupteur doux : le worker reste inscrit (push garde)');
   ok(eD.caches.includes('rewayah-livres-v1'), 'interrupteur doux : cache etranger intact');
   const cdp2 = await ctx.newCDPSession(pD.page);
@@ -440,11 +461,15 @@ dire(`Morceau qui change dans la 102 : ${MORCEAU_CHANGE}`);
   await attendrePret(pR.page, V102);
   await pR.page.close();
   serveurEtat.dossier = arret;
-  const pK = await ouvrir(ctx, '/', { attendreImage: false });
-  await attendre(3000);
-  const eK = await etatWorker(pK.page);
-  ok(!eK.caches.some((n) => n.startsWith('rewayah-ouverture-')), `interrupteur total : caches de l'ouverture vides (${eK.caches.join(', ')})`);
+  const pK = await ouvrir(ctx, '/');
+  const { e: eK, ms: msK } = await attendreEtat(pK.page, (e) => !e.caches.some((n) => n.startsWith('rewayah-ouverture-')) && e.inscrits.length === 0);
+  ok(!eK.caches.some((n) => n.startsWith('rewayah-ouverture-')), `interrupteur total : caches de l'ouverture vides, ${msK} ms apres l'image (${eK.caches.join(', ')})`);
   ok(eK.inscrits.length === 0, `interrupteur total : aucun worker inscrit (${eK.inscrits.join(', ')})`);
+  // La page reinscrit le worker (premiere image + 5 s) : c'est encore
+  // l'interrupteur, qui se desinscrit ; aucun cache de l'ouverture ne revient.
+  await attendre(12000);
+  const eK2 = await etatWorker(pK.page);
+  ok(!eK2.caches.some((n) => n.startsWith('rewayah-ouverture-')), `interrupteur total, 12 s plus tard : toujours aucun cache de l'ouverture (${eK2.caches.join(', ')}) ; inscrit : ${eK2.inscrits.join(', ') || 'aucun'}`);
   ok(eK.caches.includes('rewayah-livres-v1'), 'interrupteur total : cache etranger intact');
   await pK.page.close();
   await ctx.close();
@@ -452,6 +477,7 @@ dire(`Morceau qui change dans la 102 : ${MORCEAU_CHANGE}`);
 
 // Bilan des origines.
 const app = (u) => { try { return new URL(u).origin === ORIGINE; } catch (e) { return false; } };
+if (!SEULEMENT_MESURES) {
 const etrangeres = REPONSES_SW.filter((r) => !app(r.url) || r.methode !== 'GET');
 ok(etrangeres.length === 0, `reponses servies par le worker : ${REPONSES_SW.length}, toutes de la meme origine et en GET (${etrangeres.slice(0, 3).map((r) => r.url).join(', ')})`);
 const versionCode = (r) => r.methode === 'HEAD' && new URL(r.url).pathname === '/main.dart.js';
@@ -459,9 +485,10 @@ const sorties = REQUETES_DU_WORKER.filter((r) => !app(r.url) || (r.methode !== '
 ok(sorties.length === 0, `requetes envoyees par le worker : ${REQUETES_DU_WORKER.length}, toutes vers la meme origine, en GET (HEAD main.dart.js seulement, pour lire la version) (${sorties.slice(0, 3).map((r) => r.methode + ' ' + r.url).join(', ')})`);
 const cheminsSW = [...new Set(REPONSES_SW.map((r) => new URL(r.url).pathname.replace(/main\.dart\.js_\d+\.part\.js/, 'main.dart.js_N.part.js')))].sort();
 dire(`   chemins servis par le worker : ${cheminsSW.join(' ')}`);
+}
 
 // ------------------------------------------------- 2. changement de compte
-if (DEMO) {
+if (DEMO && !SEULEMENT_MESURES) {
   const demo = copier(DEMO, 'demo');
   fs.copyFileSync(path.join(DEPOT, 'web/push_worker.js'), path.join(demo, 'push_worker.js'));
   fs.copyFileSync(path.join(DEPOT, 'web/push_client.js'), path.join(demo, 'push_client.js'));
@@ -475,7 +502,9 @@ if (DEMO) {
   // Changer de compte dans le meme onglet : une autre demonstration.
   await a.page.goto(ORIGINE + '/?demo=tuteur', { waitUntil: 'commit' });
   await a.page.waitForFunction(() => typeof window.__ff === 'number', null, { timeout: 120000 });
-  await attendre(6000);
+  // La demonstration tuteur met une quinzaine de secondes a remplir son
+  // accueil, avec ou sans worker (verifie le 30/11).
+  await attendre(20000);
   ok(await a.page.evaluate(() => location.search) === '?demo=tuteur', 'changement de compte (demonstration) : la page charge le compte demande');
   await a.page.screenshot({ path: path.join(SORTIE, 'demo_tuteur_2.png') });
   await a.page.goto(ORIGINE + '/?demo=admin', { waitUntil: 'commit' });
@@ -488,14 +517,27 @@ if (DEMO) {
 }
 
 // ---------------------------------------------------------------- 3. mesures
-async function serie(dossier, nom, avecDeuxieme) {
+// Le detail d'une ouverture : fin de reception de main.dart.js et du moteur
+// (depuis le reseau, le cache HTTP ou le worker), premiere image.
+async function detail(page) {
+  return page.evaluate(() => {
+    const fin = (re) => {
+      const e = performance.getEntriesByType('resource').find((x) => re.test(x.name));
+      return e ? Math.round(e.responseEnd) : null;
+    };
+    return { code: fin(/\/main\.dart\.js$/), moteur: fin(/canvaskit\.wasm$/), image: Math.round(window.__ff) };
+  });
+}
+
+async function serie(dossier, nom) {
   serveurEtat.dossier = dossier;
   const premieres = [];
-  const deuxiemes = [];
+  const suivantes = Array.from({ length: SUIVANTES }, () => []);
+  const details = Array.from({ length: SUIVANTES }, () => []);
   const horsLigne = [];
   const octetsPremiere = [];
   const octetsDeuxieme = [];
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < REPETITIONS; i++) {
     const ctx = await nouveauContexte();
     lent(true);
     let j0 = serveurEtat.journal.length;
@@ -507,63 +549,87 @@ async function serie(dossier, nom, avecDeuxieme) {
     if (nom === 'apres') await attendrePret(p.page, V101);
     else await attendre(10000);
     await p.page.close();
-    if (avecDeuxieme) {
+    for (let k = 0; k < SUIVANTES; k++) {
       j0 = serveurEtat.journal.length;
       const q = await ouvrir(ctx, '/', { lent: true });
-      deuxiemes.push(q.image);
-      octetsDeuxieme.push(octets(j0));
+      suivantes[k].push(q.image);
+      details[k].push(await detail(q.page));
+      if (k === 0) octetsDeuxieme.push(octets(j0));
+      await attendre(3000);
       await q.page.close();
-      if (nom === 'apres') {
-        await arreter();
-        await ctx.setOffline(true);
-        const h = await ouvrir(ctx, '/', { lent: true });
-        horsLigne.push(h.image);
-        await h.page.close();
-        await ctx.setOffline(false);
-        await demarrer();
-      }
+    }
+    if (nom === 'apres') {
+      await arreter();
+      await ctx.setOffline(true);
+      const h = await ouvrir(ctx, '/', { lent: true });
+      horsLigne.push(h.image);
+      await h.page.close();
+      await ctx.setOffline(false);
+      await demarrer();
     }
     lent(false);
     await ctx.close();
   }
   const r = {
-    premiere: Math.round(mediane(premieres)), deuxieme: deuxiemes.length ? Math.round(mediane(deuxiemes)) : null,
+    premiere: Math.round(mediane(premieres)),
+    suivantes: suivantes.map((l) => Math.round(mediane(l))),
     horsLigne: horsLigne.length ? Math.round(mediane(horsLigne)) : null,
-    octetsPremiere: mediane(octetsPremiere), octetsDeuxieme: octetsDeuxieme.length ? mediane(octetsDeuxieme) : null,
-    brutes: { premieres, deuxiemes, horsLigne },
+    octetsPremiere: mediane(octetsPremiere), octetsDeuxieme: mediane(octetsDeuxieme),
+    brutes: { premieres, suivantes, horsLigne, details },
   };
-  dire(`Mesures ${nom} (CPU x4, 4G lent, mediane de 3) : 1re ouverture ${r.premiere} ms, 2e ouverture ${r.deuxieme} ms, hors ligne ${r.horsLigne ?? '-'} ms ; octets 1re ${(r.octetsPremiere / 1e6).toFixed(2)} Mo, 2e ${r.octetsDeuxieme == null ? '-' : (r.octetsDeuxieme / 1e6).toFixed(2) + ' Mo'}`);
+  dire(`Mesures ${nom} (CPU x4, 4G lent, mediane de ${REPETITIONS}) : 1re ouverture ${r.premiere} ms ; ouvertures suivantes ${r.suivantes.map((t, k) => (k + 2) + 'e ' + t + ' ms').join(', ')} ; hors ligne ${r.horsLigne ?? '-'} ms ; octets 1re ${(r.octetsPremiere / 1e6).toFixed(2)} Mo, 2e ${(r.octetsDeuxieme / 1e6).toFixed(2)} Mo`);
   dire(`   valeurs : ${JSON.stringify(r.brutes)}`);
   return r;
 }
 
-if (MESURES) {
-  if (AVANT) {
-    const avant = copier(AVANT, 'avant');
-    marquer(avant, '101');
-    resultats.avant = await serie(avant, 'avant', true);
-  }
-  resultats.apres = await serie(v101, 'apres', true);
-  // Premiere ouverture apres une mise en production (la 101 rangee, la 102
-  // en ligne) : le prix de la nouvelle version, comme aujourd'hui.
-  const apresMaj = [];
-  for (let i = 0; i < 3; i++) {
+// Premiere et deuxieme ouvertures apres une mise en production : la 101
+// ouverte (et rangee, avec le worker), puis la 102 en ligne.
+async function apresMiseAJour(d101, d102, nom, avecWorker) {
+  const premiere = [];
+  const deuxieme = [];
+  for (let i = 0; i < REPETITIONS; i++) {
     const ctx = await nouveauContexte();
-    serveurEtat.dossier = v101;
+    serveurEtat.dossier = d101;
     const p = await ouvrir(ctx, '/');
-    await attendrePret(p.page, V101);
+    if (avecWorker) await attendrePret(p.page, cleVersion(d101));
+    else await attendre(10000);
     await p.page.close();
-    serveurEtat.dossier = v102;
+    serveurEtat.dossier = d102;
     lent(true);
     const q = await ouvrir(ctx, '/', { lent: true });
-    apresMaj.push(q.image);
-    ok(await q.page.evaluate(() => window.__versionTest) === '102', `mesure ${i + 1} : la 102 est chargee des cette ouverture`);
+    premiere.push(q.image);
+    ok(await q.page.evaluate(() => window.__versionTest) === '102', `${nom}, mesure ${i + 1} : la 102 est chargee des cette ouverture`);
+    // La 102 se range (installation de son worker), puis 2e ouverture de la 102.
+    if (avecWorker) await attendrePret(q.page, cleVersion(d102));
+    else await attendre(10000);
     await q.page.close();
+    const q2 = await ouvrir(ctx, '/', { lent: true });
+    deuxieme.push(q2.image);
+    await q2.page.close();
     lent(false);
     await ctx.close();
   }
-  resultats.apresMiseAJour = Math.round(mediane(apresMaj));
-  dire(`Premiere ouverture apres une mise en production (CPU x4, 4G lent, mediane de 3) : ${resultats.apresMiseAJour} ms ; valeurs ${JSON.stringify(apresMaj)}`);
+  const r = { premiere: Math.round(mediane(premiere)), deuxieme: Math.round(mediane(deuxieme)), brutes: { premiere, deuxieme } };
+  dire(`Apres une mise en production, ${nom} (CPU x4, 4G lent, mediane de ${REPETITIONS}) : 1re ouverture de la nouvelle version ${r.premiere} ms, 2e ${r.deuxieme} ms ; valeurs ${JSON.stringify(r.brutes)}`);
+  return r;
+}
+
+if (MESURES) {
+  let avant = null;
+  let avant102 = null;
+  if (AVANT) {
+    avant = copier(AVANT, 'avant');
+    marquer(avant, '101');
+    avant102 = copier(AVANT, 'avant102');
+    marquer(avant102, '102');
+    changerMorceau(avant102);
+  }
+  if (!SANS_SERIES) {
+    if (avant) resultats.avant = await serie(avant, 'avant');
+    resultats.apres = await serie(v101, 'apres');
+  }
+  if (avant) resultats.avantMiseAJour = await apresMiseAJour(avant, avant102, 'avant', false);
+  resultats.apresMiseAJour = await apresMiseAJour(v101, v102, 'apres', true);
 }
 
 await navigateur.close();

@@ -18,14 +18,23 @@ void main() {
       '« ./ », et rien d\'autre n\'inscrit de worker', () {
     expect(client, contains("var WORKER = 'push_worker.js';"));
     expect(client, contains("var PORTEE = './';"));
-    // activer() (push) et preparerOuverture() (mise en cache), meme fichier,
+    // inscrire() (push : garde le worker deja inscrit) et preparerOuverture()
+    // (une adresse par version : push_worker.js?v=...&m=...), meme fichier,
     // meme portee.
+    final List<String> inscriptions = RegExp(
+      r'serviceWorker\.register\(([^)]*)\)',
+    ).allMatches(client).map((RegExpMatch m) => m.group(1)!).toList();
+    expect(inscriptions, <String>[
+      'adresseWorker || WORKER, { scope: PORTEE }',
+      'adresseWorker, { scope: PORTEE }',
+    ]);
     expect(
-      RegExp(r'serviceWorker\.register\(WORKER, \{ scope: PORTEE \}\)')
-          .allMatches(client)
-          .length,
-      2,
+      client,
+      contains("adresseWorker = WORKER + '?v=' + encodeURIComponent(v)"),
     );
+    // Le push reconnait le worker avec ou sans adresse versionnee.
+    expect(client, contains(r'/push_worker\.js(\?|$)/.test('));
+    expect(client, isNot(contains(r'/push_worker\.js$/')));
     for (final String f in <String>[
       'web/index.html',
       'web/flutter_bootstrap.js',
@@ -42,12 +51,29 @@ void main() {
     );
   });
 
+  test('chaque version se range pendant l\'installation du worker', () {
+    expect(
+      worker,
+      contains('event.waitUntil(preparer(moteurDeLAdresse(), true)'),
+    );
+    expect(worker, contains('function recoder('));
+  });
+
   test('l\'inscription attend la premiere image de Flutter', () {
     expect(client, contains("window.addEventListener('flutter-first-frame'"));
-    expect(client, contains('setTimeout(preparerOuverture, DELAI_PREPARATION)'));
+    expect(
+      client,
+      contains('setTimeout(preparerOuverture, DELAI_PREPARATION)'),
+    );
   });
 
   test('le worker ne lit ni n\'ecrit rien du compte', () {
+    // Le code seul : les commentaires peuvent nommer ce qu'il ne fait pas.
+    String code(String source) => source
+        .replaceAll(RegExp(r'/\*[\s\S]*?\*/'), '')
+        .replaceAll(RegExp(r'^\s*//.*$', multiLine: true), '');
+    final String codeWorker = code(worker);
+    final String codeArret = code(arret);
     for (final String interdit in <String>[
       'localStorage',
       'sessionStorage',
@@ -57,8 +83,8 @@ void main() {
       'eval(',
       'new Function',
     ]) {
-      expect(worker, isNot(contains(interdit)), reason: interdit);
-      expect(arret, isNot(contains(interdit)), reason: interdit);
+      expect(codeWorker, isNot(contains(interdit)), reason: interdit);
+      expect(codeArret, isNot(contains(interdit)), reason: interdit);
     }
   });
 
@@ -100,8 +126,10 @@ void main() {
 
   test('les pages du site public ne passent jamais par le worker', () {
     final String langues = File('site-public/langues.py').readAsStringSync();
-    final RegExpMatch? noms = RegExp(r'^NOMS = \{([^}]*)\}', multiLine: true)
-        .firstMatch(langues);
+    final RegExpMatch? noms = RegExp(
+      r'^NOMS = \{([^}]*)\}',
+      multiLine: true,
+    ).firstMatch(langues);
     expect(noms, isNotNull);
     final Iterable<String> codes = RegExp(r'"([a-z]{2})":')
         .allMatches(noms!.group(1)!)
@@ -126,32 +154,28 @@ void main() {
     expect(worker, contains('if (MISE_EN_CACHE) {'));
   });
 
-  test(
-    'harnais du worker (Node) : routage, versions, hors ligne, morceaux, '
-    'push, interrupteurs',
-    () async {
-      ProcessResult version;
-      try {
-        version = await Process.run('node', <String>['--version']);
-      } on ProcessException {
-        markTestSkipped('Node absent : harnais non rejoue ici.');
-        return;
-      }
-      final int majeure =
-          int.tryParse(
-            RegExp(r'v(\d+)').firstMatch('${version.stdout}')?.group(1) ?? '',
-          ) ??
-          0;
-      if (majeure < 18) {
-        markTestSkipped('Node $majeure : il faut 18 ou plus.');
-        return;
-      }
-      final ProcessResult r = await Process.run('node', <String>[
-        'test/web/worker_ouverture_harnais.mjs',
-      ]);
-      expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
-      expect('${r.stdout}', contains('TOUT VERT'));
-    },
-    timeout: const Timeout(Duration(minutes: 2)),
-  );
+  test('harnais du worker (Node) : routage, versions, hors ligne, morceaux, '
+      'push, interrupteurs', () async {
+    ProcessResult version;
+    try {
+      version = await Process.run('node', <String>['--version']);
+    } on ProcessException {
+      markTestSkipped('Node absent : harnais non rejoue ici.');
+      return;
+    }
+    final int majeure =
+        int.tryParse(
+          RegExp(r'v(\d+)').firstMatch('${version.stdout}')?.group(1) ?? '',
+        ) ??
+        0;
+    if (majeure < 18) {
+      markTestSkipped('Node $majeure : il faut 18 ou plus.');
+      return;
+    }
+    final ProcessResult r = await Process.run('node', <String>[
+      'test/web/worker_ouverture_harnais.mjs',
+    ]);
+    expect(r.exitCode, 0, reason: '${r.stdout}\n${r.stderr}');
+    expect('${r.stdout}', contains('TOUT VERT'));
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

@@ -26,6 +26,7 @@ function reponse(corps, { status = 200, type = 'application/javascript', etag = 
 // Un faux CacheStorage, fidele a ce que le worker utilise.
 function fauxCaches() {
   const magasins = new Map();
+  const poses = [];
   const cleDe = (q) => (typeof q === 'string' ? new URL(q, ORIGINE).href : q.url).split('#')[0];
   async function figer(r) {
     return { corps: await r.arrayBuffer(), status: r.status, entetes: [...r.headers] };
@@ -35,13 +36,14 @@ function fauxCaches() {
     const m = magasins.get(nom);
     return {
       match: async (q) => (m.has(cleDe(q)) ? rendre(m.get(cleDe(q))) : undefined),
-      put: async (q, r) => { m.set(cleDe(q), await figer(r)); },
+      put: async (q, r) => { poses.push(cleDe(q)); m.set(cleDe(q), await figer(r)); },
       keys: async () => [...m.keys()].map((url) => ({ url })),
       delete: async (q) => m.delete(cleDe(q)),
     };
   }
   return {
     magasins,
+    poses,
     open: async (nom) => { if (!magasins.has(nom)) magasins.set(nom, new Map()); return cache(nom); },
     has: async (nom) => magasins.has(nom),
     keys: async () => [...magasins.keys()],
@@ -81,7 +83,7 @@ function deploiement(build, { partieChangee = null } = {}) {
   return fichiers;
 }
 
-function environnement({ source, reseau, alive = [] }) {
+function environnement({ source, reseau, alive = [], adresse = '/push_worker.js' }) {
   const ecouteurs = {};
   const appels = { fetch: [], notifications: [], fenetres: [], desinscrit: 0, prechargement: null };
   const horloge = { t: 1_000_000 };
@@ -95,7 +97,7 @@ function environnement({ source, reseau, alive = [] }) {
     Request, Headers, URL, JSON, Promise, Array, Object, String, Error, Date: FausseDate,
     setTimeout, clearTimeout, console,
     navigator: {},
-    location: new URL(ORIGINE + '/push_worker.js'),
+    location: new URL(ORIGINE + adresse),
     skipWaiting: () => Promise.resolve(),
     registration: {
       scope: ORIGINE + '/',
@@ -184,6 +186,9 @@ const ETRANGERS = ['rewayah-livres-v1', 'flutter-app-cache', 'autre-cache'];
   await pas(env.requete('/rest/v1/x'), 'chemin hors application : pas servi');
   await pas(env.requete('/assets/assets/flags/fr.png?v=2'), 'fichier avec parametre : pas servi');
   await pas(env.requete('/push_worker.js'), 'le fichier du worker : pas servi');
+  await pas(env.requete('/livres/coran/medine.json'), 'donnees du moteur des livres (/livres/) : pas servies, laissees au reseau');
+  await pas(env.requete('/livres/coran/texte.bin', { mode: 'navigate' }), 'adresse /livres/ ouverte comme page : pas servie');
+  await pas(env.requete('/livres/coran', { mode: 'navigate' }), 'adresse /livres/ sans extension ouverte comme page : pas servie');
   ok(env.appels.fetch.length === 0, 'rien de tout cela n\'a declenche de requete du worker');
 }
 
@@ -201,7 +206,7 @@ const ETRANGERS = ['rewayah-livres-v1', 'flutter-app-cache', 'autre-cache'];
   ok((await texte(r)).includes('main 1'), 'onglet sans version : le reseau, comme avant');
 
   // La page demande le remplissage.
-  await env.evenement('message', { data: { type: 'rewayah-ouverture-preparer', moteur: 'canvaskit/chromium/', fichiers: [ORIGINE + '/main.dart.js_2.part.js', ORIGINE + '/assets/assets/fonts/Livre.ttf', 'https://autre.exemple/x.js', ORIGINE + '/main.dart.js?v=1'] } });
+  await env.evenement('message', { data: { type: 'rewayah-ouverture-preparer', moteur: 'canvaskit/chromium/', fichiers: [ORIGINE + '/main.dart.js_2.part.js', ORIGINE + '/assets/assets/fonts/Livre.ttf', ORIGINE + '/livres/coran/medine.json', 'https://autre.exemple/x.js', ORIGINE + '/main.dart.js?v=1'] } });
   let etat = await etatDe(env);
   ok(etat && etat.pret === VER1, `version 1 prete (${JSON.stringify(etat && etat.pret)})`);
   const v1 = env.caches.magasins.get(V1);
@@ -209,6 +214,7 @@ const ETRANGERS = ['rewayah-livres-v1', 'flutter-app-cache', 'autre-cache'];
   ok(['index.html', 'flutter_bootstrap.js', 'main.dart.js', 'version.json', 'manifest.json', 'assets/FontManifest.json', 'canvaskit/chromium/canvaskit.wasm', 'canvaskit/chromium/canvaskit.js'].every(dans), 'essentiels ranges (page, amorce, code, moteur de cet appareil)');
   ok(dans('assets/assets/fonts/A.ttf') && dans('assets/fonts/M.otf'), 'polices du manifeste rangees');
   ok(!dans('assets/assets/fonts/Livre.ttf'), 'police hors manifeste (moteur des livres) jamais rangee par le worker');
+  ok(![...v1.keys()].some((k) => k.includes('/livres/')) && !env.appels.fetch.some((f) => f.url.includes('/livres/')), 'donnees /livres/ annoncees par la page : ni telechargees ni rangees');
   ok(dans('main.dart.js_2.part.js'), 'morceau charge par la page range (empreinte verifiee)');
   ok(!dans('main.dart.js_3.part.js'), 'morceau jamais ouvert : pas telecharge');
   ok(env.appels.fetch.every((f) => new URL(f.url).origin === ORIGINE && (f.methode === 'GET' || (f.methode === 'HEAD' && new URL(f.url).pathname === '/main.dart.js'))), 'le worker n\'a demande que des fichiers de la meme origine, en GET (et HEAD main.dart.js pour la version)');
@@ -300,6 +306,26 @@ const ETRANGERS = ['rewayah-livres-v1', 'flutter-app-cache', 'autre-cache'];
   ok(etat.pret === VER2, `mise en production pendant le remplissage : la 3 n'est pas declaree prete (pret = ${etat.pret})`);
   ok(!(await env.caches.keys()).some((n) => n.startsWith('rewayah-ouverture-v-0.2.0+3-')), 'et son cache incomplet est jete');
   void reseauAvant; void fetchOrig;
+}
+
+// ------------------------------------------------ installation par version
+{
+  const reseau = { enLigne: true, fichiers: deploiement(1) };
+  const env = environnement({ source: SOURCE, reseau, alive: ['c1'], adresse: '/push_worker.js?v=0.2.0%2B1-abc&m=chromium' });
+  // Un script deja range pendant que la page tournait (hors installation).
+  await (await env.caches.open(V1)).put(ORIGINE + '/main.dart.js', reponse(deploiement(1)['main.dart.js'][0]));
+  const avant = env.caches.poses.length;
+  await env.evenement('install', {});
+  const etat = await etatDe(env);
+  ok(etat && etat.pret === VER1, `installation de « push_worker.js?v=...&m=chromium » : la version est prete a la fin de l'installation (${etat && etat.pret})`);
+  const v1 = env.caches.magasins.get(V1);
+  ok(v1.has(ORIGINE + '/canvaskit/chromium/canvaskit.wasm') && v1.has(ORIGINE + '/canvaskit/chromium/canvaskit.js'), 'le moteur de l\'adresse (m=chromium) est range pendant l\'installation');
+  const reposes = env.caches.poses.slice(avant).filter((u) => u === ORIGINE + '/main.dart.js');
+  ok(reposes.length === 1, `le script deja range est range de nouveau pendant l'installation, une fois (cache de code de Chromium) (${reposes.length})`);
+  const env2 = environnement({ source: SOURCE, reseau: { enLigne: false, fichiers: deploiement(1) }, adresse: '/push_worker.js?v=x&m=chromium' });
+  let echec = null;
+  try { await env2.evenement('install', {}); } catch (e) { echec = e; }
+  ok(echec === null, 'installation sans reseau : jamais d\'echec (le push en depend)');
 }
 
 // ------------------------------------------------------------ push inchange

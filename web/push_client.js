@@ -48,13 +48,26 @@
 
   function enregistrementActuel() {
     return navigator.serviceWorker.getRegistration(PORTEE).then(function (r) {
-      return r && r.active && /push_worker\.js$/.test(r.active.scriptURL) ? r : null;
+      return r && r.active && /push_worker\.js(\?|$)/.test(r.active.scriptURL) ? r : null;
     });
   }
 
   function abonnementActuel() {
     return enregistrementActuel().then(function (r) {
       return r ? r.pushManager.getSubscription() : null;
+    });
+  }
+
+  // L'adresse du worker : celle de la version servie, une fois lue
+  // (OUVERTURE-HORS-LIGNE, en bas), sinon le nom seul.
+  var adresseWorker = null;
+
+  // Garde le worker deja inscrit (sa version) ; sinon l'inscrit.
+  function inscrire() {
+    return navigator.serviceWorker.getRegistration(PORTEE).then(function (r) {
+      var w = r && (r.active || r.waiting || r.installing);
+      if (w && /push_worker\.js(\?|$)/.test(w.scriptURL)) return r;
+      return navigator.serviceWorker.register(adresseWorker || WORKER, { scope: PORTEE });
     });
   }
 
@@ -88,7 +101,7 @@
         if (permission !== 'granted') {
           return JSON.stringify({ erreur: permission === 'denied' ? 'refuse' : 'ignore' });
         }
-        return navigator.serviceWorker.register(WORKER, { scope: PORTEE })
+        return inscrire()
           .then(function () { return navigator.serviceWorker.ready; })
           .then(function (r) {
             return r.pushManager.getSubscription().then(function (a) {
@@ -154,9 +167,10 @@
   // Il s'inscrit APRES la premiere image de Flutter, et un peu plus tard
   // encore : la premiere ouverture ne partage pas son reseau avec lui, et
   // rien ne se recharge. L'inscription ne demande aucune autorisation (seul
-  // activer() le fait, pour le push). Puis la page lui dit ce qu'elle a deja
-  // charge et quel moteur de rendu elle utilise ; il remplit la version en
-  // arriere-plan.
+  // activer() le fait, pour le push). Son adresse porte la version servie et
+  // le moteur de rendu de l'appareil (« push_worker.js?v=...&m=... ») : une
+  // nouvelle version l'installe de nouveau, et il la range pendant cette
+  // installation. Puis la page lui dit ce qu'elle a deja charge.
   var DELAI_PREPARATION = 5000;
 
   // La variante du moteur que flutter.js choisit (meme test que web/index.html).
@@ -177,16 +191,53 @@
     }
   }
 
+  // La version servie : version.json et l'ETag de main.dart.js (meme
+  // empreinte que le worker et que lib/core/version/nouvelle_version.dart).
+  // Une nouvelle version donne une nouvelle adresse au worker, donc une
+  // installation, pendant laquelle il range cette version.
+  function versionServie() {
+    return Promise.all([
+      fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }),
+      fetch('main.dart.js', { method: 'HEAD', cache: 'no-store' }).then(function (r) { return r.ok ? r.headers.get('etag') : null; })
+    ]).then(function (r) {
+      var j = r[0];
+      var code = String(r[1] || '').replace(/[^A-Za-z0-9]/g, '').slice(-32);
+      if (!j || !code) return null;
+      return String(j.version == null ? '' : j.version) + '+' + String(j.build_number == null ? '' : j.build_number) + '-' + code;
+    }, function () { return null; });
+  }
+
+  // Le worker actif une fois l'installation finie (2 min au plus).
+  function actifApres(r) {
+    return new Promise(function (resoudre) {
+      var w = r.installing || r.waiting;
+      if (!w || w.state === 'activated') { resoudre(r.active); return; }
+      var fin = setTimeout(function () { resoudre(r.active); }, 120000);
+      w.addEventListener('statechange', function () {
+        if (w.state === 'activated' || w.state === 'redundant') {
+          clearTimeout(fin);
+          resoudre(r.active);
+        }
+      });
+    });
+  }
+
   function preparerOuverture() {
     if (!('serviceWorker' in navigator) || !('caches' in window)) return;
-    navigator.serviceWorker.register(WORKER, { scope: PORTEE })
-      .then(function () { return navigator.serviceWorker.ready; })
-      .then(function (r) {
-        if (r.active) {
-          r.active.postMessage({ type: 'rewayah-ouverture-preparer', moteur: moteur(), fichiers: fichiersCharges() });
-        }
-      })
-      .catch(function () { /* sans worker, l'application s'ouvre comme avant */ });
+    var variante = moteur();
+    versionServie().then(function (v) {
+      // Hors ligne ou version illisible : le worker deja inscrit reste.
+      if (!v) return navigator.serviceWorker.getRegistration(PORTEE);
+      adresseWorker = WORKER + '?v=' + encodeURIComponent(v) +
+        '&m=' + (variante === 'canvaskit/chromium/' ? 'chromium' : 'complet');
+      return navigator.serviceWorker.register(adresseWorker, { scope: PORTEE });
+    }).then(function (r) {
+      return r ? actifApres(r) : null;
+    }).then(function (actif) {
+      if (actif) {
+        actif.postMessage({ type: 'rewayah-ouverture-preparer', moteur: variante, fichiers: fichiersCharges() });
+      }
+    }).catch(function () { /* sans worker, l'application s'ouvre comme avant */ });
   }
 
   window.addEventListener('flutter-first-frame', function () {
