@@ -196,6 +196,7 @@ class _FeuilleReglagesClasseEtat extends ConsumerState<FeuilleReglagesClasse> {
       MotifRefusCreneau.classeFermee => r.refusClasseFermee,
       MotifRefusCreneau.conversionIndisponible => r.refusConversion,
       MotifRefusCreneau.rechargerApplication => r.refusRecharger,
+      MotifRefusCreneau.mixteTranche => r.refusMixteTranche,
     };
   }
 

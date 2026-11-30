@@ -46,6 +46,7 @@ void main() {
           'placement refuse : genre_classe_a_regler': c1.genreClasseARegler,
           'placement refuse : genre_eleve_inconnu': c1.genreEleveInconnu,
           'placement refuse : mixite_enfants_fermee': c1.mixiteEnfantsFermee,
+          'placement refuse : mixite_enfants_tranche': c1.mixiteEnfantsTranche,
           'un motif est requis pour cloturer un groupe': c1.motifManquant,
           "cloture de groupe reservee a l'administration": c1.reservee,
         };
