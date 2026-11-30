@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/theme/app_typography.dart';
 
@@ -339,13 +340,30 @@ void main() {
           reason: 'retiree de fonts:, elle doit rester un asset',
         );
       }
+      // LIVRES-1 (30/11/2026) : les deux polices du Coran peuvent quitter
+      // `fonts:` pour `assets:` ; le moteur des livres les charge alors a la
+      // demande (`lib/core/livres/catalogue_livres.dart`).
+      final Set<String> coranALaDemande = <String>{
+        for (final String famille in policesLivres.keys)
+          if (!familles.contains(famille)) famille,
+      };
+      for (final String famille in coranALaDemande) {
+        expect(
+          pubspec,
+          contains('- ${policesLivres[famille]}'),
+          reason: 'retiree de fonts:, elle doit rester un asset',
+        );
+      }
       expect(
         familles.toSet().difference(<String>{AppFontFamily.arabeMushaf}),
         <String>{...AppFontFamily.texte, 'Phosphor', 'PhosphorFill'}.difference(
-          <String>{if (arabeALaDemande) AppFontFamily.arabeInterface},
+          <String>{
+            if (arabeALaDemande) AppFontFamily.arabeInterface,
+            ...coranALaDemande,
+          },
         ),
       );
-      expect(familles.length, anyOf(5, 6, 7));
+      expect(familles.length, anyOf(4, 5, 6, 7));
       if (familles.length == 7) {
         expect(familles, contains(AppFontFamily.arabeMushaf));
       }
@@ -356,7 +374,7 @@ void main() {
           .allMatches(pubspec)
           .map((RegExpMatch m) => m.group(1)!)
           .where((String a) => a.startsWith('assets/fonts/'));
-      expect(assets.length, anyOf(5, 6, 7));
+      expect(assets.length, anyOf(4, 5, 6, 7));
       for (final String asset in assets) {
         expect(File(asset).existsSync(), isTrue, reason: asset);
       }

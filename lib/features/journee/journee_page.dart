@@ -57,6 +57,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
@@ -198,6 +199,9 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
     final List<SeanceEnseignant> seances =
         ref.watch(seancesEnseignantProvider).value ??
         const <SeanceEnseignant>[];
+    // LIVRES-1 : une seance prevue, les polices du Coran se prechargent avant
+    // l'appel (tache de fond, appareil libre, jamais pendant l'appel).
+    if (seances.isNotEmpty) prechargerLivresAvantSeance(ref);
     return CadenceSeance(
       lire: lire,
       instants: <DateTime>[

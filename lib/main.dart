@@ -192,6 +192,7 @@ import 'core/import_inscriptions/import_inscriptions_supabase.dart';
 import 'core/import_inscriptions/port_import_inscriptions.dart';
 import 'core/import_inscriptions/port_reclamation_preinscription.dart';
 import 'core/import_inscriptions/reclamation_preinscription_supabase.dart';
+import 'core/livres/prechargement_livres.dart';
 import 'core/mouvement/retour_navigateur.dart';
 import 'core/navigation/retour_ferme_feuille.dart';
 import 'core/nouveautes/nouveautes.dart';
@@ -268,7 +269,6 @@ import 'core/tc_parcours/port_travail_a_venir.dart';
 import 'core/tc_parcours/signalement_supabase.dart';
 import 'core/tc_telechargement/telechargement_supabase.dart';
 import 'core/theme/app_delais.dart';
-import 'core/theme/polices_differees.dart';
 import 'core/video/releve_qualite.dart';
 import 'core/video/releve_qualite_supabase.dart';
 import 'core/vus/vus_compte.dart' show VusSupabase, portVusProvider;
@@ -1320,12 +1320,12 @@ Future<void> main() async {
         ? RacineDemonstrable(surchargesReelles: _surchargesAppReelle())
         : RacineReelle(surcharges: _surchargesAppReelle()),
   );
-  // Les polices du Coran, apres la premiere image seulement ; la police
-  // arabe d'interface, seulement quand l'arabe est applique
-  // (`polices_differees.dart` ; sans effet tant que le pubspec les declare
-  // dans `fonts`).
+  // Lot LIVRES-1 : les polices du Coran se chargent a la demande et se
+  // prechargent avant une seance prevue, jamais avant le premier ecran
+  // (`lib/core/livres/`). La police arabe d'interface, seulement quand
+  // l'arabe est applique (`polices_differees.dart`).
   WidgetsBinding.instance.addPostFrameCallback(
-    (Duration _) => unawaited(chargerPolicesDifferees()),
+    (Duration _) => signalerPremierEcran(),
   );
 }
 

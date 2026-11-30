@@ -1,5 +1,7 @@
-// Lot ouverture rapide (29/10/2026) : les polices arabes et du Coran ne se
-// chargent a la demande que si le manifeste des polices ne les declare pas.
+// Lot ouverture rapide (29/10/2026) : la police arabe d'interface ne se
+// charge a la demande que si le manifeste des polices ne la declare pas. Les
+// polices du Coran passent par le moteur des livres (LIVRES-1,
+// test/core/livres/).
 
 import 'dart:convert';
 import 'dart:io';
@@ -33,20 +35,18 @@ void main() {
       for (final String famille in policesDifferees.keys)
         <String, Object?>{'family': famille},
     ]);
-    expect(await chargerPolicesDifferees(paquet: paquet), isEmpty);
+    expect(
+      await chargerPolicesDifferees(
+        paquet: paquet,
+        familles: policesDifferees.keys,
+      ),
+      isEmpty,
+    );
     expect(paquet.lus, <String>['FontManifest.json']);
   });
 
-  test('absentes du manifeste : celles du Coran apres la premiere image, '
-      'jamais la police arabe d interface', () async {
-    final _Paquet paquet = _Paquet(<Map<String, Object?>>[
-      <String, Object?>{'family': 'PlusJakartaSans'},
-    ]);
-    expect(await chargerPolicesDifferees(paquet: paquet), <String>[
-      'UthmanicHafs',
-      'UthmanTahaNaskh',
-    ]);
-    expect(paquet.lus, isNot(contains(policesDifferees[policeArabeInterface])));
+  test('les polices du Coran ne sont plus des polices differees', () {
+    expect(policesDifferees.keys, <String>[policeArabeInterface]);
   });
 
   test('la police arabe se charge a la demande, une seule fois', () async {

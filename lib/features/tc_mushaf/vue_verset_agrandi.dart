@@ -101,8 +101,13 @@ class ColonneContinueDeLaPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool police =
-        ref.watch(policeMushafDisponibleProvider).value ?? false;
+    final AsyncValue<bool> lecture = ref.watch(policeMushafDisponibleProvider);
+    // LIVRES-1 : tant que la police se charge, l'attente de la page ; jamais
+    // le texte simple puis le texte de l'edition sous les yeux du lecteur.
+    if (!lecture.hasValue && !lecture.hasError) {
+      return const Center(child: CircularProgressIndicator.adaptive());
+    }
+    final bool police = lecture.value ?? false;
     return ColonneContinueMushaf(
       versets: police ? versetsKfgqpc(vue) : versetsTanzil(vue),
       zoom: zoom,
