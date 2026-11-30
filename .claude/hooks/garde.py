@@ -600,12 +600,15 @@ def verifier_gh(c):
     if re.search(r"\bgh\s+(workflow\s+(run|enable)|run\s+rerun|release\s+(create|edit|delete)"
                  r"|repo\s+(delete|rename|edit|archive|sync)|secret\s+(set|delete)|variable\s+(set|delete))\b", c):
         refuser("fusion, déclenchement de workflow, release ou réglage de dépôt GitHub réservés au directeur")
-    if re.search(r"\bgh\s+api\b", c):
-        if re.search(r"(/merges?\b|/git/refs|/dispatches\b|/contents/|graphql)", c):
+        if re.search(r"\bgh\s+api\b", c):
+        # Directeur, 30/11/2026 : le pilote ouvre une PR, la passe en prete et la fusionne ; rien d'autre.
+        pr_permise = re.search(
+            r"repos/rewayahacademy-glitch/Rewayah-Academy-Official-App/pulls(/\d+/(merge|ccr/ready_for_review))?['\"]?(\s|$)", c)
+        if re.search(r"(/git/refs|/dispatches\b|/contents/|graphql)", c) or (re.search(r"/merges?\b", c) and not pr_permise):
             refuser("gh api sur fusion, références, contenu, dispatch ou GraphQL : réservé au directeur")
         ecrit = re.search(r"(\s(-X|--method)(=|\s*)['\"]?(POST|PUT|PATCH|DELETE)\b|\s(-f|-F|--field|--raw-field|--input)(=|\s))",
                           c, re.I)
-        if ecrit and not re.search(r"/(issues|pulls)/\d+/comments\b|/pulls/\d+/reviews\b|/pulls/comments/\d+/replies\b", c):
+        if ecrit and not (pr_permise or re.search(r"/(issues|pulls)/\d+/comments\b|/pulls/\d+/reviews\b|/pulls/comments/\d+/replies\b", c)):
             refuser("gh api en écriture interdit (seuls les commentaires de PR et d'issue sont permis)")
 
 
