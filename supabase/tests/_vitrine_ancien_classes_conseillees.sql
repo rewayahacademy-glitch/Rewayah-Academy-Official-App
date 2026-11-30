@@ -115,6 +115,13 @@ BEGIN
     IF v_c.mixte AND v_c.type_public = 'enfant' AND NOT v_mixite THEN
       v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'MIXITE_ENFANTS_FERMEE', 'valeurs', '{}'::jsonb);
     END IF;
+    -- MIX-S1 (30/11/2026, decision du directeur) : la seule difference voulue avec l'ancien corps. La mixite des enfants
+    -- s'arrete a 13 ans : un sujet enfant de 14 ans et plus est bloque par une classe mixte d'enfants, reglage allume ou non.
+    IF v_c.mixte AND v_c.type_public = 'enfant' AND v_s.type_public = 'enfant'
+       AND private.mix_ordre_hors_limite(v_s.cohorte_ordre) THEN
+      v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'MIXITE_ENFANTS_TRANCHE',
+        'valeurs', pg_catalog.jsonb_build_object('tranche_sujet', v_s.cohorte));
+    END IF;
     IF v_c.effectif >= v_c.seuil_max THEN
       v_bloc := v_bloc || pg_catalog.jsonb_build_object('code', 'CLASSE_PLEINE',
         'valeurs', pg_catalog.jsonb_build_object('effectif', v_c.effectif, 'capacite', v_c.seuil_max));

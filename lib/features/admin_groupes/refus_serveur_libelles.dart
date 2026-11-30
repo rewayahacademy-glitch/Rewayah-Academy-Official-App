@@ -33,6 +33,8 @@ List<(String, String Function())> get _refusConnus {
     ('placement refuse : genre_classe_a_regler', () => c1.genreClasseARegler),
     ('placement refuse : genre_eleve_inconnu', () => c1.genreEleveInconnu),
     ('placement refuse : mixite_enfants_fermee', () => c1.mixiteEnfantsFermee),
+    // MIX-S1 (30/11/2026) : la mixite des enfants s'arrete a 13 ans.
+    ('placement refuse : mixite_enfants_tranche', () => c1.mixiteEnfantsTranche),
     ('cet eleve n\'est pas membre actif', () => c1.eleveNonMembre),
     ('groupe introuvable ou deja cloture', () => c1.classeDejaClose),
     ('un motif est requis', () => c1.motifManquant),
