@@ -97,18 +97,42 @@ class SousNavigationCoquille extends InheritedWidget {
   /// fonctions des communications) garde la sienne. Une page qui reunit deux
   /// domaines (Classes montre aussi les pages d'Operations) garde les deux,
   /// dans l'ordre de ses onglets, chacun lu dans la table de la coquille.
-  List<SousLien>? domaineDe(Iterable<String> onglets) {
+  List<SousLien>? domaineDe(
+    Iterable<({String libelle, String chemin})> onglets,
+  ) {
     final List<List<SousLien>> retenues = <List<SousLien>>[];
-    for (final String o in onglets) {
+    for (final ({String libelle, String chemin}) o in onglets) {
       for (final List<SousLien> liens in domaines.values) {
         if (retenues.any((List<SousLien> r) => identical(r, liens))) continue;
-        if (liens.any((SousLien l) => l.chemin == o)) retenues.add(liens);
+        if (liens.any((SousLien l) => l.chemin == o.chemin)) {
+          retenues.add(liens);
+        }
       }
     }
     if (retenues.isEmpty) return null;
-    final List<SousLien> tout = <SousLien>[
+    final List<SousLien> table = <SousLien>[
       for (final List<SousLien> liens in retenues) ...liens,
     ];
+    // L'ordre de la page d'abord (elle suit celui du panneau), puis ce que la
+    // table porte et qu'elle ne portait pas (Classes : « Seances reportees »).
+    // Une page propre au domaine que la table ne porte pas (la politique de
+    // revue KYC de Configuration, que le panneau ne montre pas) reste a sa
+    // place dans le menu de la page : le panneau et la page ne se repetent pas.
+    final List<SousLien> tout = <SousLien>[];
+    for (final ({String libelle, String chemin}) o in onglets) {
+      final SousLien? dansTable = table
+          .where((SousLien l) => l.chemin == o.chemin)
+          .firstOrNull;
+      final bool horsTable = !domaines.values.any(
+        (List<SousLien> liens) =>
+            liens.any((SousLien l) => l.chemin == o.chemin),
+      );
+      final SousLien? garde = dansTable ?? (horsTable ? o : null);
+      if (garde != null && !tout.contains(garde)) tout.add(garde);
+    }
+    for (final SousLien l in table) {
+      if (!tout.contains(l)) tout.add(l);
+    }
     return sousLienCourant(tout, chemin) == null ? null : tout;
   }
 

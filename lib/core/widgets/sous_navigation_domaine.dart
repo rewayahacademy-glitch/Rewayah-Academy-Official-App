@@ -63,9 +63,7 @@ class SousNavigationDomaine extends StatelessWidget {
     // des pages du domaine, la meme que celle du panneau ; elle prime sur la
     // liste que la page recopie (une seule source par coquille).
     final SousNavigationCoquille? coquille = SousNavigationCoquille.de(context);
-    final List<SousLien>? duDomaine = coquille?.domaineDe(
-      onglets.map((({String libelle, String chemin}) o) => o.chemin),
-    );
+    final List<SousLien>? duDomaine = coquille?.domaineDe(onglets);
     final SousLien? courantDuDomaine = duDomaine == null
         ? null
         : sousLienCourant(duDomaine, coquille!.chemin);

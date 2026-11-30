@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
+import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
 import 'package:rewayah_academy/core/widgets/stat_tile.dart';
 import 'package:rewayah_academy/core/widgets/vue_etat_communication.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
@@ -231,7 +232,23 @@ void main() {
         // pastille etait repetee quatre fois.
         await monterAdministration(tester, taille: taille);
         final String lu = titre(tester);
-        expect(find.text('Communications'), findsNothing);
+        // Le menu des pages d'Operations (PORTRAIT-LIENS) porte le mot sur
+        // telephone : seul un TITRE « Communications » est refuse.
+        expect(
+          find
+              .text('Communications')
+              .evaluate()
+              .where(
+                (Element e) => find
+                    .ancestor(
+                      of: find.byElementPredicate((Element x) => x == e),
+                      matching: find.byType(SelecteurSection<int>),
+                    )
+                    .evaluate()
+                    .isEmpty,
+              ),
+          isEmpty,
+        );
         if (taille.width >= 1440) {
           expect(lu, 'Administration des communications');
         } else {
