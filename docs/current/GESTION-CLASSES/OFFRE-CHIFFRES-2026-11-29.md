@@ -25,7 +25,15 @@ classe de filles ni de femmes ne peut s'ouvrir aujourd'hui.** Un seul entretien 
 - Créneaux : les 72 ont des hommes (13 à 45 classes en même temps) ; 71 sur 72 ont des femmes (1 à 9). Seul trou :
   mardi-jeudi-samedi à 16 h, aucune femme.
 - Sur la semaine : 681 classes au plus (595 tenues par des hommes, 86 par des femmes), plafond des classes que chacun
-  veut tenir, soit 3 400 à 4 000 élèves à 5 ou 6 par classe.
+  veut tenir (le réglage `enseignant.classes_max` vaut 6, personne n'en demande plus). **Correction du 30/11, 20 h UTC :**
+  la première version disait « 3 400 à 4 000 élèves à 5 ou 6 par classe » ; les réglages de production sont 4 pour une
+  classe de débutants, 5 pour des enfants, 6 pour des adultes, et presque tous les nouveaux élèves sont débutants. Le
+  bon ordre de grandeur est **2 700 à 3 400 élèves**.
+- **Si la moitié seulement des 263 est confirmée** (question du directeur, 30/11) : environ 130 enseignants (113 hommes,
+  18 femmes), 340 classes (297 de garçons ou d'hommes, 43 de filles ou de femmes), soit **environ 1 400 à 1 700
+  élèves**. En français seulement : environ 57 classes de garçons ou d'hommes (230 à 280 élèves) et 4 ou 5 de filles ou
+  de femmes (une vingtaine) ; en peul : 6 classes (25 à 30 garçons ou hommes, aucune fille). Une moitié choisie (les
+  francophones et les candidates d'abord) ferait mieux qu'une moitié au hasard.
 - Par langue de famille : **français**, hommes sur les 72 créneaux (1 à 11 par créneau), femmes sur 28 seulement (1 ou
   2 ; 4 enseignantes francophones en tout) ; **peul**, 6 hommes, 36 créneaux (de 15 h à 2 h), aucun de 3 h à 14 h,
   **aucune femme** ; **anglais**, hommes sur les 72, femmes sur 58.
