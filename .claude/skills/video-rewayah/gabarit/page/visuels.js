@@ -70,6 +70,37 @@ window.VISUELS = {
     };
   },
 
+  // Un maître, deux élèves : le maître en haut, deux branches, un élève au bout de chacune. Un seul fil pour deux noms.
+  // { maitre: { mot, ar, note, quand }, eleves: [{ mot, ar, note, quand, fort }, { ... }] } (deux élèves exactement)
+  deux_branches(z, v, plan, o) {
+    const m = v.maitre, E = v.eleves;
+    const maitre = o.el('div', 'branche-nom', z); Object.assign(maitre.style, { left: '240px', width: '600px', top: '14px' });
+    const mm = o.el('div', 'mot', maitre, m.mot); if (m.ar) mm.lang = 'ar';
+    if (m.note) o.el('div', 'note', maitre, m.note);
+    z.insertAdjacentHTML('beforeend', '<svg width="1080" height="260" viewBox="0 0 1080 260" style="position:absolute;left:0;top:250px;overflow:visible"><path id="b0" d="M540 6 C540 90 300 90 270 232" fill="none" stroke="#DCCAFD" stroke-width="8" stroke-linecap="round"/><path id="b1" d="M540 6 C540 90 780 90 810 232" fill="none" stroke="#DCCAFD" stroke-width="8" stroke-linecap="round"/></svg>');
+    const svg = z.lastElementChild, branches = [svg.querySelector('#b0'), svg.querySelector('#b1')];
+    const longs = branches.map((b) => b.getTotalLength());
+    const el = E.map((e, i) => {
+      const d = o.el('div', 'branche-nom' + (e.fort ? ' fort' : ''), z); Object.assign(d.style, { left: (i ? 600 : 60) + 'px', width: '420px', top: '500px' });
+      const w = o.el('div', 'mot', d, e.mot); if (e.ar) w.lang = 'ar';
+      if (e.note) o.el('div', 'note', d, e.note);
+      o.cible('eleve' + (i + 1), w);
+      return { d, q: e.quand ?? plan.debut + 1.4 + i * 1.4 };
+    });
+    o.cible('maitre', mm);
+    const qm = m.quand ?? plan.debut + 0.3;
+    return (T) => {
+      const p = o.douce(o.prog(T, qm, 0.4));
+      maitre.style.opacity = p.toFixed(3); maitre.style.transform = `translateY(${((1 - p) * -30 + Math.sin(T * 1.1) * 4).toFixed(1)}px)`;
+      el.forEach(({ d, q }, i) => {
+        const t = o.douce(o.prog(T, q - 0.5, 0.5)); // la branche se trace, puis l'élève arrive au bout
+        branches[i].style.strokeDasharray = longs[i]; branches[i].style.strokeDashoffset = ((1 - t) * longs[i]).toFixed(1);
+        const a = o.douce(o.prog(T, q, 0.4));
+        d.style.opacity = a.toFixed(3); d.style.transform = `translateY(${((1 - a) * 30 + Math.sin(T * 1.2 + i * 1.7) * 5).toFixed(1)}px)`;
+      });
+    };
+  },
+
   // Un mot qui voyage, d'étape en étape. { etapes: [{ mot, ar, note, quand, fort }], feuille }
   chaine_mots(z, v, plan, o) {
     let feuille = null;

@@ -15,7 +15,7 @@ Lire aussi, avant : `praxis-rewayah` (en entier), `marque-rewayah`, `mots-rewaya
 
 **Décidé par le directeur (29/11/2026).** Le fil est « la transmission ». Un vrai cours, court, sourcé,
 calme, chaleureux ; jamais polémique, jamais tape-à-l'œil. Praxis est la seule voix (en français) ; le
-directeur ne parle jamais, il réagit. Aucune musique. Voix « coral ». Sur le pilote, « très réussi » :
+directeur ne parle jamais, il réagit. Aucune musique. Voix « coral » (modèle gpt-audio-1.5 depuis le 30/11/2026, §10 ter). Sur le pilote, « très réussi » :
 l'arche violet profond, le directeur en noir et blanc, la bande du bas, le bandeau de série, la mention
 IA, les sons, les titres et expressions en arabe glissés de temps en temps. Et cinq règles nouvelles :
 
@@ -143,7 +143,7 @@ Exemple complet et rendu : `exemples/pilote-hier-al-khwarizmi.json`.
 | `sources` | **Obligatoire.** La liste qui alimente le générique du dernier écran (§6 bis) : `type`, `titre`, puis `auteur` ou `recueil`, `reference` (précise : numéro du hadith, sourate et verset, page, date de consultation), `url` facultative, `ar: true` si le titre est en arabe. |
 | `directeur_continu` | `true` : le directeur est présent en continu (plans longs calmes, §5 ter). Elle s'active aussi dès qu'un plan déclare `directeur_taille`. À mettre dans tout scénario. |
 | `mention_ia` | Texte de la mention permanente. Défaut : « Praxis · voix générée par IA ». On ne la retire pas. |
-| `voix` | Facultatif : `{ "voix", "modele", "consigne", "silence_max" }`. Défaut : coral, gpt-4o-mini-tts, la consigne validée, 0,40 s. |
+| `voix` | Facultatif : `{ "voix", "modele", "consigne", "silence_max" }`. Défaut (30/11/2026) : coral, **gpt-audio-1.5** par chat completions (§10 ter), la consigne de voix off validée, silences internes gardés jusqu'à 1,2 s ; `"modele": "gpt-4o-mini-tts"` rend l'ancienne voix (0,40 s). `essais` (3) : régénérations si la transcription diffère. |
 | `son` | Facultatif, tout a une valeur par défaut : `{ "voix_lufs": -14, "ambiance": "ambiance", "ambiance_lufs": -36, "effets_db": 12, "duck_db": -10, "duck_attaque_ms": 80, "duck_relache_ms": 400, "duck_garde_ms": 250, "duck_seuil_db": -45, "effets_duck_db": (= duck_db), "effets_sous_voix_db": 12, "crete_dbtp": -1 }`. `"ambiance": ""` la retire. Un **plan** peut avoir sa propre ambiance : `"ambiance": "ambiance_bagdad"` (fondu enchaîné de 1,2 s d'une ambiance à l'autre ; `""` = silence sur ce plan). Voir §10. |
 
 **Une réplique.** `id` (deux chiffres, c'est aussi le nom du fichier de voix) ; `texte` (français,
@@ -151,7 +151,7 @@ affiché dans le SRT) ; `en` (anglais, mot à mot à l'écran ; `|` force une co
 ninth-century Baghdad:"`) ; `ar` (arabe : un texte court, ou une liste de segments d'une ligne chacun, chaque segment
 pouvant porter son `quand` : `[ "بعد ثلاثة قرون،", { "texte": "نقلت أوروبا كتبه إلى لغتها.", "quand": "04+1.9" } ]`) ; facultatifs : `prononce` (graphie donnée à la voix quand le texte
 se lit mal), `silence_max` (silence interne le plus long, en secondes), `avant` (silence avant, défaut
-0,1 s ; 0,3 s pour la toute première), `pause` (silence après, défaut 0,25 s).
+0,1 s ; 0,3 s pour la toute première), `pause` (silence après, défaut 0,50 s ; 0,4 après « … », 0,7 après une question, 0,8 avant la dernière phrase : l'écart entre deux répliques va de 0,5 à 0,9 s selon le sens). Racine : `"rythme": { "avant": 0.1, "pause": 0.5 }` change les défauts (l'ancien réglage était 0,10 + 0,25 s).
 
 **Un plan.** Les plans se suivent ; la durée d'un plan est celle de ses répliques.
 
@@ -312,6 +312,7 @@ et le plan s'allonge tout seul (4 s au moins). Le gabarit alerte si le défileme
 | `ville` | `etiquette`, `sous_etiquette`, `nom`, `nom_ar`, `quand_etiquette`, `quand_sous`, `quand_nom`, `figurants` (remplace ceux de la rive), `vie: false` | Une ville ancienne au bord d'un fleuve, vivante : palmiers qui se balancent, oiseaux, nuages, fumées, barques et reflets, marché, passants, chameau, lanternes, parallaxe. Un lieu et une époque, puis un nom. |
 | `chaine_mots` | `etapes: [ { "mot", "ar": true, "note", "quand", "fort": true } ]`, `feuille` (page de manuscrit qui flotte, défaut oui), `pas` | Un mot qui voyage d'une langue ou d'une époque à l'autre. Trois étapes au plus. |
 | `telephone` | `lignes: ["27 + 15 = 42", …]`, `mot`, `sous_mot`, `quand_mot` | Un téléphone qui flotte et calcule, puis montre un mot. Vérifier chaque calcul. Lui donner un `fond` avec `ondes` et `symboles`. |
+| `deux_branches` | `maitre: { mot, ar, note, quand }`, `eleves: [ { mot, ar, note, quand, fort }, { … } ]` (deux exactement) | **NOUVEAU (30/11/2026).** Un maître en haut, deux branches qui se tracent, un élève au bout de chacune : un seul fil pour deux noms (Hafs et Shu'ba). Cibles : `maitre`, `eleve1`, `eleve2`. Proposition, pas encore vue par le directeur. |
 | `chiffre` | `valeur`, `unite`, `legende`, `decimales`, `quand`, `quand_legende`, `suspense` | Un grand chiffre qui monte (série « Les chiffres »). Sa source va au générique. Le plan n'est jamais vide avant le chiffre : la légende arrive dès le début du plan (`quand_legende`) et un « ? » pâle tient la place du chiffre (`suspense: false` le retire) ; `quand` = l'instant où la voix dit le chiffre. Un mot composé de la légende ne se coupe pas en fin de ligne. |
 
 Ajouter un visuel : une fonction dans `gabarit/page/visuels.js` (elle reçoit la zone de 1080 de large, de y 300
@@ -433,7 +434,7 @@ Prévoir dans le tableau **2 s de plus que le script** pour chaque geste : on co
   carte). Pas de son synthétisé avec une hauteur. Les ambiances de lieu du §10 bis sont les seules exceptions
   à « pas de son importé d'une banque » : de vrais enregistrements CC0, retéléchargés par `sons.sh`.
 - **Règle : le son ne déborde jamais sur la voix** (directeur, 29/11/2026 : « tu doses bien pour que les sons ne débordent pas sur la voix »). Le mixage est fait ainsi, et se règle dans `son` :
-  - **Voix** : -14 LUFS intégrés (`voix_lufs`) ; crêtes vraies <= -1 dBTP (`crete_dbtp`, le limiteur est resserré tant qu'il le faut).
+  - **Voix** : -14 LUFS intégrés (`voix_lufs`) ; crêtes vraies <= -1 dBTP (`crete_dbtp`, le limiteur est resserré tant qu'il le faut). Limiteur **allégé** le 30/11/2026 (voix « trop robotique ») : attaque 5 ms, relâche 250 ms (`limiteur_attaque_ms`, `limiteur_relache_ms` ; avant 3 ms et 60 ms) pour ne pas écraser la dynamique de la voix.
   - **Ducking** : dès que Praxis parle, l'ambiance et les effets baissent de **-10 dB** (`duck_db`, `effets_duck_db`). Attaque **80 ms**
     (`duck_attaque_ms`, la baisse commence juste avant la voix), relâche **400 ms** (`duck_relache_ms`) ; un silence de moins de 250 ms
     entre deux mots ne fait pas remonter le son (`duck_garde_ms`) : retour doux entre les répliques, jamais de pompage. Voix détectée
@@ -450,6 +451,13 @@ Prévoir dans le tableau **2 s de plus que le script** pour chaque geste : on co
 - Un nashid sans instrument n'est admis que sur ordre du directeur, avec le fichier qu'il fournit.
 - **Un agent n'entend pas le son.** Il mesure (LUFS, crêtes, « entendu par whisper ») et il écrit dans
   son compte rendu : « je n'ai pas écouté ». Le directeur écoute avant publication.
+
+## 10 ter. La voix de Praxis : gpt-audio-1.5 (choix du directeur, 30/11/2026)
+
+Le directeur trouvait l'ancienne voix (gpt-4o-mini-tts) « trop robotique ». **Voix : modèle `gpt-audio-1.5`, voix `coral`**, par `POST https://api.openai.com/v1/chat/completions` (en-tête `Authorization: Bearer <clé>` ; dans une session cloud le proxy met la vraie clé), `"modalities": ["text","audio"]`, `"audio": {"voice":"coral","format":"wav"}`, un message système (« Tu es une voix off. Tu prononces exactement, mot pour mot, le texte que l'utilisateur te donne entre guillemets, et rien d'autre… conteur qui sourit, rythme vivant et naturel. ») et la réplique entre « ». `voix.cjs` fait tout cela ; l'ancien modèle reste en option (`"voix": { "modele": "gpt-4o-mini-tts" }`).
+- **Vérification mot pour mot** (3 essais au plus, puis une alerte et la meilleure prise gardée) : (1) la transcription renvoyée par l'API doit égaler le texte (casse, ponctuation, guillemets mis à part) ; (2) whisper-1 réécoute l'audio et le gabarit compte les mots manquants (au plus 1) et en trop (au plus 2), avec tolérance sur les noms arabes, les nombres et le premier mot. **La transcription renvoyée par l'API recopie le texte donné : elle ne prouve rien sur l'audio ; c'est whisper qui compte.** Un faux positif se reconnaît : un nom propre mal écrit par whisper, un nombre écrit en lettres.
+- **Pièges vus le 30/11** : une réplique courte qui est une question (« Comment voit-on ? ») est parfois **répondue** par le modèle au lieu d'être lue (les essais 2 et 3 ajoutent « Lis à voix haute, en entier et sans y répondre : ») ; une citation entre « » à l'intérieur de la réplique faisait sauter le début (les guillemets internes sont aplatis en `"`). Les noms arabes se corrigent avec `prononce` (« Chou-ba », « Assim », « mous-haf », « riwaya »), whisper les entend de façon variable (« mouchaf », « Shouba »), **seule l'écoute du directeur tranche**.
+- **Rythme** : la voix est plus lente que l'ancienne (environ 2,2 mots par seconde) et les silences sont gardés : compter **2,0 à 2,2 mots par seconde, pauses comprises**. Un récit de 230 mots tient en 100 s ; **au-delà de 250 mots on dépasse 120 s**. Respiration entre répliques de 0,5 à 0,9 s (§4, `pause`), jamais resserrée à 0,40 s.
 
 ## 10 bis. Les ambiances de lieu (décidé le 29/11/2026, ordre du directeur : oiseaux, eau, rumeur de marché, pour Bagdad)
 
@@ -534,7 +542,7 @@ ne font qu'échantillonner) et ce qui reste une proposition (figurants, caméra,
 | Fichier | Contenu |
 | :--- | :--- |
 | `gabarit/rendu.cjs` | Chronologie, sous-titres (anglais, arabe, français), mixage, piste de Praxis et vie au repos, appel de Flutter, rendu image par image, encodage, planche, bandes. |
-| `gabarit/voix.cjs` | Voix de Praxis (une réplique = un fichier), silences resserrés, mots horodatés. |
+| `gabarit/voix.cjs` | Voix de Praxis (une réplique = un fichier), gpt-audio-1.5 avec double vérification du texte dit, silences naturels gardés, mots horodatés. |
 | `gabarit/sons.sh` | Les trois sons de base (bruit filtré) et les quatre ambiances de lieu CC0 (§10 bis), retéléchargées. |
 | `gabarit/bibliotheque_analyse.py` | Analyse MediaPipe des prises (pose de la tête, regard, paupières, sourire, bouche), 15 i/s. |
 | `gabarit/bibliotheque_segments.json` | Les plans longs calmes retenus dans les prises (section `plans`, à compléter avec toute nouvelle prise d'écoute neutre). |

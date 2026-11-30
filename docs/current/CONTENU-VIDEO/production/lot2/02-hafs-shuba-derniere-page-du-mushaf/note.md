@@ -3,27 +3,31 @@
 Série « Nos héros » (Les gardiens de la récitation), pilier 5. Écrit le 29/11/2026 ; **valeur ajoutée et rendu le 29-30/11/2026**.
 Voix « coral » générée (≈ 105 s), `quand` recalés, rendu 121 s générique compris (récit ≈ 115 s : sous les 120 s du §5 de `histoires-rewayah`, mais long ; la réplique 07, la plus faible en source, est la première à sauter si le directeur veut raccourcir). **Non validé, voix non écoutée.**
 
-## Résumé
+## Version du 30/11/2026 : une seule histoire (verdict du directeur : « la transition vers Shu'ba n'est pas fluide […] deux vidéos collées »)
 
-À la dernière page du mushaf, un mot (riwâya) et deux noms (Hafs, 'Âsim). À Koufa, il y a près de treize siècles,
-'Âsim enseigne le Coran comme il l'a reçu. Deux élèves restent : Hafs, le fils de sa femme, qui lit devant lui encore
-et encore ; et Shu'ba, qui raconte avoir appris « cinq versets à la fois, près de trois ans, dans la chaleur, le froid
-et la pluie ». D'où deux riwâyas : le même Coran, quelques centaines de mots prononcés autrement. Celle de Hafs est la
-plus répandue ; Warsh domine souvent au Maghreb et en Afrique de l'Ouest. La vidéo finit par trois vérifications.
+Ancienne structure : 'Âsim, Hafs, puis Shu'ba arrivait à la réplique 05 (« Et Shu'ba »), sans lien avec les trois vérifications. **Nouveau fil, une question posée à l'accroche : « Pourquoi ces deux noms, Hafs et 'Âsim, sur la dernière page ? »**
+
+1. Accroche (01-02) : le mushaf, la dernière page, « riwâya », Hafs, 'Âsim, et la question.
+2. Koufa (03) : 'Âsim enseigne le Coran de vive voix, par une chaîne de maîtres.
+3. **Deux élèves dès le début** (04, visuel `deux_branches` : un maître, deux branches) : Hafs, le fils de sa femme, et Shu'ba.
+4. Shu'ba raconte sa façon d'apprendre (05, « cinq versets à la fois, près de trois ans »).
+5. Un maître, un Coran, deux élèves : deux riwâyas, quelques centaines d'endroits dits autrement (06).
+6. **La réponse à la question** (07) : Hafs est sur le mushaf de votre enfant parce que c'est la riwâya la plus répandue aujourd'hui.
+7. **Le geste** (08-11) : trois vérifications (mushaf, enseignant, récitateur de la maison) ; si elles diffèrent, l'enseignant dit laquelle suivre.
+8. **Les deux élèves servent le geste** (12) : la même riwâya partout (la voix de Hafs sur la page) et, pour l'apprendre, le rythme de Shu'ba (peu de versets, à chaque fois).
+9. **Valeur** (13) : de 'Âsim à Hafs et à Shu'ba, des maîtres se transmettent le Coran ; la chaîne continue ; votre enfant y entre.
+
+Retiré par rapport à la version du 29/11 : la phrase sur Warsh (source faible, Wikipédia) ; « qui lui récite le Coran encore et encore » (Hafs, adh-Dhahabî : « قرأ على عاصم مرارا », vrai mais coupé pour tenir sous 120 s). « Quelques centaines d'**endroits** » (et non « de mots ») : adh-Dhahabî via Wikipédia arabe parle de « plus de cinq cents endroits », lu de seconde main. Récit écrit en français oral, anglais et arabe réécrits de zéro. Voix gpt-audio-1.5 ; durée du rendu ≈ 118 s (récit ≈ 112 s). **Non validé, voix non écoutée.**
 
 ## Après cette vidéo, le spectateur saura
 
-**Lire la riwâya sur la dernière page du mushaf de son enfant, et vérifier trois choses** : le mushaf, l'enseignant
-(« quelle riwâya enseignez-vous ? ») et le récitateur écouté à la maison ont la même. Et un rythme : peu de versets, à
-chaque fois. En une phrase : « un mushaf, un enseignant, une écoute : la même riwâya ».
+**Lire la riwâya sur la dernière page du mushaf de son enfant, et vérifier trois choses** : le mushaf, l'enseignant (« quelle riwâya enseignez-vous ? ») et le récitateur écouté à la maison ont la même. Et un rythme : peu de versets, à chaque fois. En une phrase : « un mushaf, un enseignant, une écoute : la même riwâya ».
 
 ## Valeur (consigne du directeur, 29/11/2026)
 
 - **Après cette vidéo, le spectateur pensera** : « le Coran que mon enfant apprend se transmet de maître à élève depuis treize siècles et continue : mon enfant entre dans cette chaîne. »
-- **Phrase (réplique 13, plan `duo`)** : « Depuis treize siècles, des maîtres se transmettent le Coran de bouche à oreille, et la chaîne continue jusqu'à aujourd'hui. Votre enfant n'apprend pas seul : il entre dans cette chaîne. » Titre : « Une chaîne de maîtres, et votre enfant y entre. »
-- **Ce que la source permet de dire** : adh-Dhahabî donne Hafs élève direct de 'Âsim (mort en 127 H) et le récit de Shu'ba (transmission orale, de vive voix) ; la réplique 03 dit déjà « une chaîne de maîtres qui remonte au Prophète ﷺ ». **Je n'ai pas ouvert de chaîne de transmission complète jusqu'à aujourd'hui** : le texte dit seulement que « la chaîne continue » (vrai : elle continue, les ijâzât existent), pas qu'elle n'a jamais été rompue, mot que le directeur a employé (« ininterrompue ») et que je n'affirme pas sans source. À valider par le directeur, qui détient des ijâzât.
-- **Garde-fous** : aucun jugement sur une autre lecture ni sur un courant ; le Prophète ﷺ n'est pas représenté.
-- Ordre : trois vérifications (8 à 11), rappel pédagogique (12), puis valeur (13).
+- **Ce que la source permet de dire** : adh-Dhahabî donne Hafs et Shu'ba élèves directs de 'Âsim (mort en 127 H) et le récit de Shu'ba ; la réplique 03 dit « une chaîne de maîtres qui remonte au Prophète ﷺ ». **Aucune chaîne complète jusqu'à aujourd'hui n'a été ouverte** : « la chaîne continue » (vrai : les ijâzât existent), pas « ininterrompue ». À valider par le directeur, qui détient des ijâzât.
+- **Garde-fous** : aucun jugement sur une autre lecture ; le Prophète ﷺ n'est pas représenté.
 
 ## Sources ouvertes le 29/11/2026
 

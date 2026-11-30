@@ -8,7 +8,7 @@ Ouvert le 29/11/2026 sur demande du directeur. Hors Boucle 1 et hors code de l'a
   `.claude/skills/video-rewayah/` (conçue par Fable le 29/11, à appliquer par les petits modèles).
 
 Décisions du directeur, 29/11/2026 :
-- Voix de Praxis : OpenAI gpt-4o-mini-tts, voix « coral ».
+- Voix de Praxis : OpenAI **gpt-audio-1.5**, voix « coral » (choix du directeur, 30/11/2026, l'ancienne voix gpt-4o-mini-tts était « trop robotique »), chat completions, texte vérifié mot pour mot ; silences naturels de 0,5 à 0,9 s, limiteur allégé. Voir `.claude/skills/video-rewayah/SKILL.md` §10 ter.
 - Son : aucun instrument, aucun rythme, ni battement ni tapotement ; ambiances douces, parfois un nashid
   sans instrument ; effets discrets, jamais brutaux.
 - Le directeur ne parle pas : présence silencieuse, expressions et gestes simples donnés par une fiche.

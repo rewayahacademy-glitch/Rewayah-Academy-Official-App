@@ -63,6 +63,9 @@ function quand(q, t0, defaut = 0) {
   if (!r || r.debut === undefined) throw new Error(`quand « ${q} » : réplique inconnue ou pas encore placée`);
   return r.debut + Number(m[2] || 0);
 }
+// Respiration entre répliques (directeur, 30/11/2026, voix « trop robotique ») : avant + pause = 0,6 s par défaut, 0,5 à 0,9 s
+// selon le sens (`pause` de la réplique qui précède). L'ancien réglage (0,10 + 0,25 s) se retrouve avec "rythme": { "avant": 0.1, "pause": 0.25 }.
+const AVANT_DEF = (sc.rythme && sc.rythme.avant) ?? 0.1, PAUSE_DEF = (sc.rythme && sc.rythme.pause) ?? 0.5;
 let curseur = 0, finVoixGlobale = 0;
 const plans = [];
 for (const [i, p] of sc.plans.entries()) {
@@ -72,9 +75,9 @@ for (const [i, p] of sc.plans.entries()) {
     const r = rep[id];
     if (!r) throw new Error(`plan ${i + 1} : réplique « ${id} » absente de "repliques"`);
     if (r.debut !== undefined) throw new Error(`réplique « ${id} » placée dans deux plans`);
-    r.debut = c + (r.avant ?? (plans.length === 0 && c === debut ? 0.3 : 0.1));
+    r.debut = c + (r.avant ?? (plans.length === 0 && c === debut ? 0.3 : AVANT_DEF));
     r.fin = r.debut + r.duree;
-    c = r.debut + r.finVoix + (r.pause ?? 0.25);
+    c = r.debut + r.finVoix + (r.pause ?? PAUSE_DEF);
     finVoixGlobale = Math.max(finVoixGlobale, r.debut + r.finVoix);
   }
   // Le dernier écran porte le générique des sources : au moins 4 s, davantage si les sources doivent défiler
@@ -226,6 +229,7 @@ const SON = Object.assign({
   voix_lufs: -14, ambiance: 'ambiance', ambiance_lufs: -36, effets_db: 12,
   duck_db: -10, duck_attaque_ms: 80, duck_relache_ms: 400, duck_garde_ms: 250, duck_seuil_db: -45,
   effets_duck_db: null, effets_sous_voix_db: 12, crete_dbtp: -1,
+  limiteur_attaque_ms: 5, limiteur_relache_ms: 250, // limiteur allégé : relâche lente, la dynamique de la voix n'est pas écrasée
 }, sc.son || {});
 if (SON.effets_duck_db === null || SON.effets_duck_db === undefined) SON.effets_duck_db = SON.duck_db;
 const voixBrute = path.join(travail, 'voix_brute.wav'), voixBus = path.join(travail, 'voix_bus.wav'), mixe = path.join(travail, 'mixe.wav');
@@ -332,7 +336,7 @@ let mesuresSon = '';
   const crete = (f) => { const t = ffTexte(['-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-']); const x = [...t.matchAll(/Peak:\s+(-?[\d.]+) dBFS/g)]; return x.length ? Number(x[x.length - 1][1]) : NaN; };
   let lim = Math.pow(10, (SON.crete_dbtp - 0.5) / 20), tp = NaN;
   for (let essai = 0; essai < 6; essai++) {
-    ff(['-i', brutMixe, '-af', `alimiter=limit=${lim.toFixed(4)}:level=false:attack=3:release=60`, '-ar', '48000', '-ac', '2', mixe]);
+    ff(['-i', brutMixe, '-af', `alimiter=limit=${lim.toFixed(4)}:level=false:attack=${SON.limiteur_attaque_ms}:release=${SON.limiteur_relache_ms}`, '-ar', '48000', '-ac', '2', mixe]);
     tp = crete(mixe);
     if (tp <= SON.crete_dbtp) break;
     lim *= Math.pow(10, -(tp - SON.crete_dbtp + 0.2) / 20);

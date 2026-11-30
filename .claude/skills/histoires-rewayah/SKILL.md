@@ -178,6 +178,8 @@ Ordres admis : « méthode, puis valeur, puis rappel » (az-Zarnûjî, Hafs et S
 dernière chose dite) ; « valeur, puis méthode, puis rappel » (Ibn al-Haytham : le héros d'abord, puis la petite expérience).
 Le rappel finit toujours la vidéo.
 
+**Un seul fil (directeur, 30/11/2026, sur « Hafs et Shu'ba » : « vers la fin, la transition vers Shu'ba n'est pas fluide, aucune logique, on dirait deux vidéos différentes collées l'une à l'autre »).** Quand une histoire a deux personnages, **les deux sont posés dès le début** (accroche et premier tiers) et **chaque étape répond à la même question** posée à l'accroche ; aucun personnage n'arrive en appendice, aucun « et aussi » : le second doit servir le geste ou la valeur (Hafs donne la voix du mushaf, Shu'ba donne le rythme pour l'apprendre). Test : retirer le second personnage ; si la vidéo tient encore entière, c'était une vidéo collée.
+
 Erreurs de structure vues ou à prévoir : un récit qui prend 80 % du temps et un geste ou une valeur expédiés en une phrase ; une valeur qui arrive en tout début comme un sermon ; deux
 personnages et deux tournants ; un geste qui arrive sans le mot « ce soir » ; une fin qui redit la morale au lieu du geste.
 
