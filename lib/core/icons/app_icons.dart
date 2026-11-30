@@ -121,6 +121,50 @@ abstract final class AppIcons {
     IconData(0xe4c2, fontFamily: _actif),
   );
 
+  // --- VT-F (30/11/2026) : la vitrine des classes ---------------------------
+
+  /// Le matin et le soir d'une carte : Phosphor `sun-horizon` (0xe5b6).
+  static const AppIcon momentHorizon = AppIcon._(
+    IconData(0xe5b6, fontFamily: _repos),
+    IconData(0xe5b6, fontFamily: _actif),
+  );
+
+  /// L'apres-midi d'une carte : Phosphor `sun` (0xe472).
+  static const AppIcon momentSoleil = AppIcon._(
+    IconData(0xe472, fontFamily: _repos),
+    IconData(0xe472, fontFamily: _actif),
+  );
+
+  /// La nuit d'une carte : Phosphor `moon-stars` (0xe58e).
+  static const AppIcon momentNuit = AppIcon._(
+    IconData(0xe58e, fontFamily: _repos),
+    IconData(0xe58e, fontFamily: _actif),
+  );
+
+  /// Une personne (les enseignants d'un creneau) : Phosphor `user` (0xe4c2).
+  static const AppIcon personne = AppIcon._(
+    IconData(0xe4c2, fontFamily: _repos),
+    IconData(0xe4c2, fontFamily: _actif),
+  );
+
+  /// Les langues possibles d'un creneau : Phosphor `chat-centered` (0xe160).
+  static const AppIcon bulle = AppIcon._(
+    IconData(0xe160, fontFamily: _repos),
+    IconData(0xe160, fontFamily: _actif),
+  );
+
+  /// Deplier un detail : Phosphor `caret-down` (0xe136).
+  static const AppIcon deplier = AppIcon._(
+    IconData(0xe136, fontFamily: _repos),
+    IconData(0xe136, fontFamily: _actif),
+  );
+
+  /// Replier un detail : Phosphor `caret-up` (0xe13c).
+  static const AppIcon replierHaut = AppIcon._(
+    IconData(0xe13c, fontFamily: _repos),
+    IconData(0xe13c, fontFamily: _actif),
+  );
+
   /// Langue du compte (globe).
   static const AppIcon langue = AppIcon._(
     IconData(0xe288, fontFamily: _repos),

@@ -135,6 +135,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$whatsapp$en whatsapp = _Traductions$whatsapp$en._(_root);
 	@override late final _Traductions$ge$en ge = _Traductions$ge$en._(_root);
 	@override late final _Traductions$nomsDoubles$en nomsDoubles = _Traductions$nomsDoubles$en._(_root);
+	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 }
 
 // Path: commun
@@ -2691,6 +2692,174 @@ class _Traductions$nomsDoubles$en extends Traductions$nomsDoubles$fr {
 	@override String nomAChoisir({required Object prenom}) => 'Choose ${prenom}\'s family name.';
 	@override String lienAChoisir({required Object prenom}) => 'Choose your relationship with ${prenom}.';
 	@override late final _Traductions$nomsDoubles$verif$en verif = _Traductions$nomsDoubles$verif$en._(_root);
+}
+
+// Path: vitrine
+class _Traductions$vitrine$en extends Traductions$vitrine$fr {
+	_Traductions$vitrine$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get plusDe20Enseignants => 'More than 20 teachers for this slot';
+	@override String get plusDe20Enseignantes => 'More than 20 teachers for this slot';
+	@override String get etapePlusDe20 => 'More than 20 teachers';
+	@override String get detLangues => 'The languages';
+	@override String detLanguesTexte({required Object langues}) => 'This slot also exists in ${langues}.';
+	@override String get et => 'and';
+	@override String get titre => 'Choose a slot';
+	@override String get publicGarcons => 'Boys';
+	@override String get publicFilles => 'Girls';
+	@override String get publicHommes => 'Men';
+	@override String get publicFemmes => 'Women';
+	@override String publicDe({required Object public, required Object tranche}) => '${public}, ${tranche}';
+	@override String heuresDe({required Object deVille}) => 'times in ${deVille}';
+	@override String contexte({required Object prenom}) => 'Here are the slots that suit ${prenom}. Pick one: the administration then confirms the class.';
+	@override String get indisponible => 'Choosing a class is not open yet. There is nothing to do for now.';
+	@override String get erreur => 'The slots could not be read. Try again in a moment.';
+	@override String get sansDonnees => 'The slots could not be loaded';
+	@override String get reessayer => 'Try again';
+	@override String get retourAccueil => 'Back to home';
+	@override String get attenteReseau => 'Choosing will be possible as soon as the network is back. The slots shown were already read.';
+	@override String get etatPlace => 'A place is waiting for you';
+	@override String get etatOuvre => 'Opening soon';
+	@override String get etatFormation => 'Being formed';
+	@override String get conseillee => 'We recommend';
+	@override String get coteFilles => 'Girls\' class';
+	@override String get coteGarcons => 'Boys\' class';
+	@override String get coteFemmes => 'Women\'s class';
+	@override String get coteHommes => 'Men\'s class';
+	@override String avecEnseignant({required Object titre}) => 'With ${titre}';
+	@override String langue({required Object langue}) => 'Taught in ${langue}';
+	@override String duree({required Object duree}) => '${duree} min per session';
+	@override String get saison => 'The time changes with daylight saving time.';
+	@override String get heureChezVous => 'Time where you are';
+	@override String get raisonHoraireIdentique => 'The days and time you gave';
+	@override String get raisonHoraireProche => 'A time close to your request';
+	@override String get raisonHoraireMoments => 'The time of day you chose';
+	@override String get raisonHoraireDisponibilites => 'Your availability';
+	@override String get raisonNiveau => 'Suited to the level';
+	@override String get raisonEtape => 'Suited to the stage';
+	@override String get choisir => 'Choose this slot';
+	@override String get aucunNeConvient => 'None of these slots suits me';
+	@override String get voirPlus => 'See more slots';
+	@override String get voeuQuestion => 'Which days and at what time?';
+	@override String get voeuContexte => 'Pick the days and the time that suit you, in your own time. Nothing is saved: this only sorts the slots.';
+	@override String get voeuRappel => 'The days and time you gave';
+	@override String get voeuChanger => 'Change my days and time';
+	@override String get voeuAppliquer => 'See the slots';
+	@override String get voeuManque => 'Pick at least one day and one time.';
+	@override String get jours => 'Days';
+	@override String get heure => 'Time';
+	@override String get persoTitre => 'Another slot';
+	@override String get persoContexte => 'Tell us which days and at what time you are available. This slot only opens if other families choose it and fill the class.';
+	@override String get persoEnvoyer => 'Ask for this slot';
+	@override String get videTitre => 'Slots open soon';
+	@override String videDetail({required Object prenom}) => 'No slot is published yet. You can tell us when ${prenom} is available: we read it to decide which ones to open.';
+	@override String get envoyeeTitre => 'Request sent';
+	@override String get envoyeeDetail => 'We let you know at every step: class confirmed, teacher assigned, first lesson.';
+	@override String get envoyeeAction => 'Follow my request';
+	@override String get erreurEnvoi => 'Your choice was not confirmed. Try again in a moment.';
+	@override late final _Traductions$vitrine$prerequis$en prerequis = _Traductions$vitrine$prerequis$en._(_root);
+	@override late final _Traductions$vitrine$refus$en refus = _Traductions$vitrine$refus$en._(_root);
+	@override String accueilTitre({required Object prenom}) => 'Let\'s find the best slot for ${prenom}';
+	@override String accueilIntro({required Object prenom}) => 'In a few seconds, we look at what suits ${prenom}:';
+	@override String get accueilHeures => 'Your hours, where you are';
+	@override String accueilLangue({required Object langue}) => 'Course language: ${langue}';
+	@override String accueilTranche({required Object tranche}) => 'Age group: ${tranche}';
+	@override String get accueilEnseignants => 'The academy\'s teachers';
+	@override String get accueilAction => 'Find the best slots';
+	@override String rechercheTitre({required Object prenom}) => 'We are looking for the best slots for ${prenom}';
+	@override String get etapeHeures => 'Your hours, where you are';
+	@override String get etapeHeuresSous => 'in your time';
+	@override String etapeEnseignants({required Object langue}) => 'Teachers who speak ${langue}';
+	@override String get etapeClasses => 'Classes for your age group';
+	@override String get etapeClassesSous => 'open classes and slots being formed';
+	@override String get etapeCreneaux => 'The best slots, ranked for you';
+	@override String get passer => 'Skip';
+	@override String resultatsTitre({required Object prenom}) => 'The best slots for ${prenom}';
+	@override String get heureToutAnnee => 'your time · all year';
+	@override String get heureSaison => 'your time · changes in summer';
+	@override String enLangue({required Object langue}) => 'In ${langue}';
+	@override String get classeOuverte => 'An open class, with its teacher';
+	@override String get choisirCourt => 'Choose';
+	@override String get plusDetails => 'All details';
+	@override String get moinsDetails => 'Fewer details';
+	@override String get premierChoix => '1st choice';
+	@override String get retirerChoix => 'Remove this choice';
+	@override String get envoyerChoix => 'Send my choices';
+	@override String get resumeChoix => 'Your choices';
+	@override String resumePremier({required Object creneau}) => '1st: ${creneau}';
+	@override String get detQuand => 'The days and the time';
+	@override String detQuandTexte({required Object jours, required Object heure}) => '${jours}, ${heure} in your time.';
+	@override String get detClasse => 'The class';
+	@override String detClasseTexte({required Object duree}) => 'Sessions of ${duree}, always with the class\'s own teacher.';
+	@override String get detSur => 'What is certain';
+	@override String get detPas => 'What is not certain yet';
+	@override String get detDelai => 'The wait';
+	@override String get detPourquoi => 'Why we recommend it';
+	@override String get detEnsuite => 'Next';
+	@override String get detEnsuiteTexte => 'You can change slot until the class is confirmed.';
+	@override String get surPlace => 'The class exists, with its own teacher.';
+	@override String get surBientot => 'Enough families chose this slot to form a class.';
+	@override String get surFormation => 'This slot is published: it is waiting for other families.';
+	@override String get pasPlace => 'Your choice does not reserve the place: the management confirms the placement.';
+	@override String get pasPlace2 => 'You are given the date of the first lesson at placement.';
+	@override String get pasBientot => 'The opening date: the management still has to create the class.';
+	@override String get pasFormation => 'Other families are still needed to form the class; the date is not known.';
+	@override String get delaiPlace => 'The management sees your choice today.';
+	@override String get delaiAutre => 'After 14 days without an opening, the management answers you itself.';
+	@override String get vosChoixTitre => 'Your choices';
+	@override String vosChoixPour({required Object prenom}) => 'for ${prenom}';
+	@override String get changerChoix => 'Change my choices';
+	@override String get ouEnEst => 'Where your choice stands';
+	@override String get saClasseBadge => 'Their class';
+	@override String saClasseTitre({required Object dePrenom}) => '${dePrenom}\'s class';
+	@override String saClasseNote({required Object prenom}) => '${prenom} is placed: the showcase closes.';
+	@override String premierCoursLe({required Object quand}) => 'First lesson: ${quand}';
+	@override String get j7Titre => 'Your choice has been waiting for 7 days';
+	@override String get j7Detail => 'You can choose another slot; the management follows your request.';
+	@override String get j14Titre => 'The management answers you itself';
+	@override String get j14Detail => 'Your choice has been waiting for 14 days. The management is looking at your request and will write to you.';
+	@override String get disparuTitre => 'One of your slots is no longer offered';
+	@override String get disparuDetail => 'This slot no longer has a teacher. Choose another one: we have notified you.';
+	@override String get autresCreneaux => 'See other slots';
+	@override String get aucuneTitre => 'We are looking for a teacher for this class. Tell us your hours.';
+	@override String get aucuneDetail => 'No slot is possible yet. Your hours help us find the right teacher; we let you know as soon as a class is possible.';
+	@override String prerequisPhotoCarte({required Object dePrenom}) => 'The photo ${dePrenom} is missing. Add it: without it, the choice cannot be sent.';
+	@override late final _Traductions$vitrine$langues$en langues = _Traductions$vitrine$langues$en._(_root);
+	@override String get momentMatin => 'Morning';
+	@override String get momentApresMidi => 'Afternoon';
+	@override String get momentSoir => 'Evening';
+	@override String get momentNuit => 'Night';
+	@override String accueilGrille({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} hour of the week to look at',
+		other: '${n} hours of the week to look at',
+	);
+	@override String etapeEnseignantsSous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} teacher',
+		other: '${n} teachers',
+	);
+	@override String etapeCreneauxSous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} slot',
+		other: '${n} slots',
+	);
+	@override String rechercheHeuresVues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} slot found in the week',
+		other: '${n} slots found in the week',
+	);
+	@override String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} teacher for this slot',
+		other: '${n} teachers for this slot',
+	);
+	@override String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} teacher for this slot',
+		other: '${n} teachers for this slot',
+	);
+	@override String nbLangues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} possible language',
+		other: '${n} possible languages',
+	);
 }
 
 // Path: commun.langue
@@ -14558,6 +14727,57 @@ class _Traductions$nomsDoubles$verif$en extends Traductions$nomsDoubles$verif$fr
 	@override late final _Traductions$nomsDoubles$verif$vue$en vue = _Traductions$nomsDoubles$verif$vue$en._(_root);
 	@override late final _Traductions$nomsDoubles$verif$dossier$en dossier = _Traductions$nomsDoubles$verif$dossier$en._(_root);
 	@override late final _Traductions$nomsDoubles$verif$lien$en lien = _Traductions$nomsDoubles$verif$lien$en._(_root);
+}
+
+// Path: vitrine.prerequis
+class _Traductions$vitrine$prerequis$en extends Traductions$vitrine$prerequis$fr {
+	_Traductions$vitrine$prerequis$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String photo({required Object prenom}) => 'The photo for ${prenom} is missing. Add it, then pick a slot.';
+	@override String get photoAction => 'Add the photo';
+	@override String get dette => 'A payment from the family is pending. Settle it, then pick a slot.';
+	@override String get detteAction => 'See payments';
+	@override String get compte => 'The account is not validated yet. The administration lets you know as soon as it is.';
+	@override String fiche({required Object prenom}) => 'The profile for ${prenom} needs completing. Complete it to see the matching classes.';
+	@override String get ficheAction => 'Complete the profile';
+	@override String get dossier => 'The administration is checking the file. It will write to you if needed.';
+	@override String nonAccepte({required Object prenom}) => '${prenom} has not been accepted yet. Classes are chosen after acceptance.';
+	@override String dejaClasse({required Object prenom}) => '${prenom} already has a class. Find it on the home page.';
+	@override String get fuseau => 'The place is not known yet. Go back to the home page, then restart the steps.';
+	@override String get autre => 'Some information is missing to choose. Write to the administration.';
+}
+
+// Path: vitrine.refus
+class _Traductions$vitrine$refus$en extends Traductions$vitrine$refus$fr {
+	_Traductions$vitrine$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get cartePerimee => 'The slots have changed. Choose again among the up-to-date slots.';
+	@override String get placePrise => 'The last place was just taken. Choose another slot.';
+	@override String get demandeEnCours => 'A request is already confirmed by the administration. It cannot be replaced here: write to the administration to change it.';
+	@override String get cleDejaUtilisee => 'This submission was already used. Choose again.';
+	@override String get langueInconnue => 'The course language is not known. Edit your answers, then choose again.';
+	@override String get autre => 'This slot is no longer offered. Choose another slot.';
+}
+
+// Path: vitrine.langues
+class _Traductions$vitrine$langues$en extends Traductions$vitrine$langues$fr {
+	_Traductions$vitrine$langues$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get poular => 'Fula';
+	@override String get francais => 'French';
+	@override String get english => 'English';
+	@override String get man => 'Malinke';
+	@override String get ar => 'Arabic';
+	@override String get pt => 'Portuguese';
 }
 
 // Path: commun.etats.recharge1
@@ -50326,6 +50546,167 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.lien.grandParent' => 'grandparent',
 			'nomsDoubles.verif.lien.oncleTante' => 'uncle or aunt',
 			'nomsDoubles.verif.lien.frereSoeur' => 'brother or sister',
+			'vitrine.plusDe20Enseignants' => 'More than 20 teachers for this slot',
+			'vitrine.plusDe20Enseignantes' => 'More than 20 teachers for this slot',
+			'vitrine.etapePlusDe20' => 'More than 20 teachers',
+			'vitrine.detLangues' => 'The languages',
+			'vitrine.detLanguesTexte' => ({required Object langues}) => 'This slot also exists in ${langues}.',
+			'vitrine.et' => 'and',
+			'vitrine.titre' => 'Choose a slot',
+			'vitrine.publicGarcons' => 'Boys',
+			'vitrine.publicFilles' => 'Girls',
+			'vitrine.publicHommes' => 'Men',
+			'vitrine.publicFemmes' => 'Women',
+			'vitrine.publicDe' => ({required Object public, required Object tranche}) => '${public}, ${tranche}',
+			'vitrine.heuresDe' => ({required Object deVille}) => 'times in ${deVille}',
+			'vitrine.contexte' => ({required Object prenom}) => 'Here are the slots that suit ${prenom}. Pick one: the administration then confirms the class.',
+			'vitrine.indisponible' => 'Choosing a class is not open yet. There is nothing to do for now.',
+			'vitrine.erreur' => 'The slots could not be read. Try again in a moment.',
+			'vitrine.sansDonnees' => 'The slots could not be loaded',
+			'vitrine.reessayer' => 'Try again',
+			'vitrine.retourAccueil' => 'Back to home',
+			'vitrine.attenteReseau' => 'Choosing will be possible as soon as the network is back. The slots shown were already read.',
+			'vitrine.etatPlace' => 'A place is waiting for you',
+			'vitrine.etatOuvre' => 'Opening soon',
+			'vitrine.etatFormation' => 'Being formed',
+			_ => null,
+		} ?? switch (path) {
+			'vitrine.conseillee' => 'We recommend',
+			'vitrine.coteFilles' => 'Girls\' class',
+			'vitrine.coteGarcons' => 'Boys\' class',
+			'vitrine.coteFemmes' => 'Women\'s class',
+			'vitrine.coteHommes' => 'Men\'s class',
+			'vitrine.avecEnseignant' => ({required Object titre}) => 'With ${titre}',
+			'vitrine.langue' => ({required Object langue}) => 'Taught in ${langue}',
+			'vitrine.duree' => ({required Object duree}) => '${duree} min per session',
+			'vitrine.saison' => 'The time changes with daylight saving time.',
+			'vitrine.heureChezVous' => 'Time where you are',
+			'vitrine.raisonHoraireIdentique' => 'The days and time you gave',
+			'vitrine.raisonHoraireProche' => 'A time close to your request',
+			'vitrine.raisonHoraireMoments' => 'The time of day you chose',
+			'vitrine.raisonHoraireDisponibilites' => 'Your availability',
+			'vitrine.raisonNiveau' => 'Suited to the level',
+			'vitrine.raisonEtape' => 'Suited to the stage',
+			'vitrine.choisir' => 'Choose this slot',
+			'vitrine.aucunNeConvient' => 'None of these slots suits me',
+			'vitrine.voirPlus' => 'See more slots',
+			'vitrine.voeuQuestion' => 'Which days and at what time?',
+			'vitrine.voeuContexte' => 'Pick the days and the time that suit you, in your own time. Nothing is saved: this only sorts the slots.',
+			'vitrine.voeuRappel' => 'The days and time you gave',
+			'vitrine.voeuChanger' => 'Change my days and time',
+			'vitrine.voeuAppliquer' => 'See the slots',
+			'vitrine.voeuManque' => 'Pick at least one day and one time.',
+			'vitrine.jours' => 'Days',
+			'vitrine.heure' => 'Time',
+			'vitrine.persoTitre' => 'Another slot',
+			'vitrine.persoContexte' => 'Tell us which days and at what time you are available. This slot only opens if other families choose it and fill the class.',
+			'vitrine.persoEnvoyer' => 'Ask for this slot',
+			'vitrine.videTitre' => 'Slots open soon',
+			'vitrine.videDetail' => ({required Object prenom}) => 'No slot is published yet. You can tell us when ${prenom} is available: we read it to decide which ones to open.',
+			'vitrine.envoyeeTitre' => 'Request sent',
+			'vitrine.envoyeeDetail' => 'We let you know at every step: class confirmed, teacher assigned, first lesson.',
+			'vitrine.envoyeeAction' => 'Follow my request',
+			'vitrine.erreurEnvoi' => 'Your choice was not confirmed. Try again in a moment.',
+			'vitrine.prerequis.photo' => ({required Object prenom}) => 'The photo for ${prenom} is missing. Add it, then pick a slot.',
+			'vitrine.prerequis.photoAction' => 'Add the photo',
+			'vitrine.prerequis.dette' => 'A payment from the family is pending. Settle it, then pick a slot.',
+			'vitrine.prerequis.detteAction' => 'See payments',
+			'vitrine.prerequis.compte' => 'The account is not validated yet. The administration lets you know as soon as it is.',
+			'vitrine.prerequis.fiche' => ({required Object prenom}) => 'The profile for ${prenom} needs completing. Complete it to see the matching classes.',
+			'vitrine.prerequis.ficheAction' => 'Complete the profile',
+			'vitrine.prerequis.dossier' => 'The administration is checking the file. It will write to you if needed.',
+			'vitrine.prerequis.nonAccepte' => ({required Object prenom}) => '${prenom} has not been accepted yet. Classes are chosen after acceptance.',
+			'vitrine.prerequis.dejaClasse' => ({required Object prenom}) => '${prenom} already has a class. Find it on the home page.',
+			'vitrine.prerequis.fuseau' => 'The place is not known yet. Go back to the home page, then restart the steps.',
+			'vitrine.prerequis.autre' => 'Some information is missing to choose. Write to the administration.',
+			'vitrine.refus.cartePerimee' => 'The slots have changed. Choose again among the up-to-date slots.',
+			'vitrine.refus.placePrise' => 'The last place was just taken. Choose another slot.',
+			'vitrine.refus.demandeEnCours' => 'A request is already confirmed by the administration. It cannot be replaced here: write to the administration to change it.',
+			'vitrine.refus.cleDejaUtilisee' => 'This submission was already used. Choose again.',
+			'vitrine.refus.langueInconnue' => 'The course language is not known. Edit your answers, then choose again.',
+			'vitrine.refus.autre' => 'This slot is no longer offered. Choose another slot.',
+			'vitrine.accueilTitre' => ({required Object prenom}) => 'Let\'s find the best slot for ${prenom}',
+			'vitrine.accueilIntro' => ({required Object prenom}) => 'In a few seconds, we look at what suits ${prenom}:',
+			'vitrine.accueilHeures' => 'Your hours, where you are',
+			'vitrine.accueilLangue' => ({required Object langue}) => 'Course language: ${langue}',
+			'vitrine.accueilTranche' => ({required Object tranche}) => 'Age group: ${tranche}',
+			'vitrine.accueilEnseignants' => 'The academy\'s teachers',
+			'vitrine.accueilAction' => 'Find the best slots',
+			'vitrine.rechercheTitre' => ({required Object prenom}) => 'We are looking for the best slots for ${prenom}',
+			'vitrine.etapeHeures' => 'Your hours, where you are',
+			'vitrine.etapeHeuresSous' => 'in your time',
+			'vitrine.etapeEnseignants' => ({required Object langue}) => 'Teachers who speak ${langue}',
+			'vitrine.etapeClasses' => 'Classes for your age group',
+			'vitrine.etapeClassesSous' => 'open classes and slots being formed',
+			'vitrine.etapeCreneaux' => 'The best slots, ranked for you',
+			'vitrine.passer' => 'Skip',
+			'vitrine.resultatsTitre' => ({required Object prenom}) => 'The best slots for ${prenom}',
+			'vitrine.heureToutAnnee' => 'your time · all year',
+			'vitrine.heureSaison' => 'your time · changes in summer',
+			'vitrine.enLangue' => ({required Object langue}) => 'In ${langue}',
+			'vitrine.classeOuverte' => 'An open class, with its teacher',
+			'vitrine.choisirCourt' => 'Choose',
+			'vitrine.plusDetails' => 'All details',
+			'vitrine.moinsDetails' => 'Fewer details',
+			'vitrine.premierChoix' => '1st choice',
+			'vitrine.retirerChoix' => 'Remove this choice',
+			'vitrine.envoyerChoix' => 'Send my choices',
+			'vitrine.resumeChoix' => 'Your choices',
+			'vitrine.resumePremier' => ({required Object creneau}) => '1st: ${creneau}',
+			'vitrine.detQuand' => 'The days and the time',
+			'vitrine.detQuandTexte' => ({required Object jours, required Object heure}) => '${jours}, ${heure} in your time.',
+			'vitrine.detClasse' => 'The class',
+			'vitrine.detClasseTexte' => ({required Object duree}) => 'Sessions of ${duree}, always with the class\'s own teacher.',
+			'vitrine.detSur' => 'What is certain',
+			'vitrine.detPas' => 'What is not certain yet',
+			'vitrine.detDelai' => 'The wait',
+			'vitrine.detPourquoi' => 'Why we recommend it',
+			'vitrine.detEnsuite' => 'Next',
+			'vitrine.detEnsuiteTexte' => 'You can change slot until the class is confirmed.',
+			'vitrine.surPlace' => 'The class exists, with its own teacher.',
+			'vitrine.surBientot' => 'Enough families chose this slot to form a class.',
+			'vitrine.surFormation' => 'This slot is published: it is waiting for other families.',
+			'vitrine.pasPlace' => 'Your choice does not reserve the place: the management confirms the placement.',
+			'vitrine.pasPlace2' => 'You are given the date of the first lesson at placement.',
+			'vitrine.pasBientot' => 'The opening date: the management still has to create the class.',
+			'vitrine.pasFormation' => 'Other families are still needed to form the class; the date is not known.',
+			'vitrine.delaiPlace' => 'The management sees your choice today.',
+			'vitrine.delaiAutre' => 'After 14 days without an opening, the management answers you itself.',
+			'vitrine.vosChoixTitre' => 'Your choices',
+			'vitrine.vosChoixPour' => ({required Object prenom}) => 'for ${prenom}',
+			'vitrine.changerChoix' => 'Change my choices',
+			'vitrine.ouEnEst' => 'Where your choice stands',
+			'vitrine.saClasseBadge' => 'Their class',
+			'vitrine.saClasseTitre' => ({required Object dePrenom}) => '${dePrenom}\'s class',
+			'vitrine.saClasseNote' => ({required Object prenom}) => '${prenom} is placed: the showcase closes.',
+			'vitrine.premierCoursLe' => ({required Object quand}) => 'First lesson: ${quand}',
+			'vitrine.j7Titre' => 'Your choice has been waiting for 7 days',
+			'vitrine.j7Detail' => 'You can choose another slot; the management follows your request.',
+			'vitrine.j14Titre' => 'The management answers you itself',
+			'vitrine.j14Detail' => 'Your choice has been waiting for 14 days. The management is looking at your request and will write to you.',
+			'vitrine.disparuTitre' => 'One of your slots is no longer offered',
+			'vitrine.disparuDetail' => 'This slot no longer has a teacher. Choose another one: we have notified you.',
+			'vitrine.autresCreneaux' => 'See other slots',
+			'vitrine.aucuneTitre' => 'We are looking for a teacher for this class. Tell us your hours.',
+			'vitrine.aucuneDetail' => 'No slot is possible yet. Your hours help us find the right teacher; we let you know as soon as a class is possible.',
+			'vitrine.prerequisPhotoCarte' => ({required Object dePrenom}) => 'The photo ${dePrenom} is missing. Add it: without it, the choice cannot be sent.',
+			'vitrine.langues.poular' => 'Fula',
+			'vitrine.langues.francais' => 'French',
+			'vitrine.langues.english' => 'English',
+			'vitrine.langues.man' => 'Malinke',
+			'vitrine.langues.ar' => 'Arabic',
+			'vitrine.langues.pt' => 'Portuguese',
+			'vitrine.momentMatin' => 'Morning',
+			'vitrine.momentApresMidi' => 'Afternoon',
+			'vitrine.momentSoir' => 'Evening',
+			'vitrine.momentNuit' => 'Night',
+			'vitrine.accueilGrille' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour of the week to look at', other: '${n} hours of the week to look at', ), 
+			'vitrine.etapeEnseignantsSous' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} teacher', other: '${n} teachers', ), 
+			'vitrine.etapeCreneauxSous' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} slot', other: '${n} slots', ), 
+			'vitrine.rechercheHeuresVues' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} slot found in the week', other: '${n} slots found in the week', ), 
+			'vitrine.nbEnseignants' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} teacher for this slot', other: '${n} teachers for this slot', ), 
+			'vitrine.nbEnseignantes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} teacher for this slot', other: '${n} teachers for this slot', ), 
+			'vitrine.nbLangues' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} possible language', other: '${n} possible languages', ), 
 			_ => null,
 		};
 	}

@@ -112,6 +112,13 @@ abstract final class AppElevation {
     lueur.asBoxShadow(y: 0, flou: 6, opacite: 0.22),
   ];
 
+  /// VT-F (maquette de la vitrine) : le contour et la lumiere douce de la
+  /// carte conseillee : un liseré d'un point et un halo large et leger.
+  static List<BoxShadow> lueurConseillee(AppShadowColor lueur) => <BoxShadow>[
+    lueur.asBoxShadow(y: 0, flou: 0, opacite: 0.45, etalement: 1),
+    lueur.asBoxShadow(y: 10, flou: 32, opacite: 0.18),
+  ];
+
   /// NAV-REFONTE (09/11/2026) : la tuile Compte du Mode Accessibilite, qui
   /// n'est pas un cercle : une lueur fixe, sans rotation (decision du
   /// directeur du 09/11).

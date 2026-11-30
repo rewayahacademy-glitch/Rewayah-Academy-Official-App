@@ -207,8 +207,10 @@ import 'core/offres/port_frise_demande.dart';
 import 'core/offres/port_offres_admin.dart';
 import 'core/offres/port_regroupements_admin.dart';
 import 'core/offres/port_suivi_demandes.dart';
+import 'core/offres/port_vitrine.dart';
 import 'core/offres/regroupements_c11bis_supabase.dart';
 import 'core/offres/regroupements_pages_supabase.dart';
+import 'core/offres/vitrine_supabase.dart';
 import 'core/partage_offre/genre_partageur_supabase.dart';
 import 'core/partage_offre/port_genre_partageur.dart';
 import 'core/pause_seance/pause_seance_supabase.dart';
@@ -652,6 +654,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   portSuiviDemandesProvider.overrideWithValue(
     DemandesSuiviSupabase(Supabase.instance.client),
+  ),
+  // VT-F : « Choisir la classe », la vitrine des classes pour la famille.
+  portVitrineProvider.overrideWithValue(
+    VitrineSupabase(Supabase.instance.client),
   ),
   // SUIVI-ATTENTE (12/11/2026) : le suivi de l'attente de la classe, cinq
   // etapes, et le reglage de l'enseignant (ce que les familles voient de lui).

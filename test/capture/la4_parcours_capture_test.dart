@@ -17,10 +17,11 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/core/widgets/schedule_option.dart';
+import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
 import 'package:rewayah_academy/features/parcours_offres/bloc_parcours.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -217,16 +218,18 @@ void main() {
               onboardingFaitLe: DateTime(2026, 9, 20, 10),
             ),
           ],
-          offresRendues: <OffreHoraire>[offreDeTest()],
         );
         await _monter(
           tester,
           routes: _routesParcours(),
           depart: '${Routes.tuteurParcours}/e1',
           mode: mode,
-          surcharges: <Override>[serviceOffresProvider.overrideWithValue(faux)],
+          surcharges: <Override>[
+            serviceOffresProvider.overrideWithValue(faux),
+            portVitrineProvider.overrideWithValue(VitrineDemo()),
+          ],
         );
-        expect(find.byType(ScheduleOption), findsOneWidget);
+        expect(find.text(t.vitrine.choisir), findsWidgets);
         debugPrint(
           'PNG ${await capturer(tester, 'la4_offres_390x844_${mode.name}')}',
         );
@@ -241,7 +244,6 @@ void main() {
               onboardingFaitLe: DateTime(2026, 9, 20, 10),
             ),
           ],
-          offresRendues: <OffreHoraire>[offreDeTest()],
         );
         await _monter(
           tester,
@@ -249,9 +251,12 @@ void main() {
           depart: '${Routes.tuteurParcours}/e1',
           mode: mode,
           taille: const Size(1440, 900),
-          surcharges: <Override>[serviceOffresProvider.overrideWithValue(faux)],
+          surcharges: <Override>[
+            serviceOffresProvider.overrideWithValue(faux),
+            portVitrineProvider.overrideWithValue(VitrineDemo()),
+          ],
         );
-        expect(find.byType(ScheduleOption), findsOneWidget);
+        expect(find.text(t.vitrine.choisir), findsWidgets);
         debugPrint(
           'PNG ${await capturer(tester, 'la4_offres_1440x900_${mode.name}')}',
         );

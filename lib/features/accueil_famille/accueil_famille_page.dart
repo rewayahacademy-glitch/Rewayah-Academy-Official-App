@@ -28,10 +28,7 @@ import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/port_suivi_demandes.dart'
     show portSuiviDemandesProvider, suiviDemandesProvider;
 import '../../core/offres/service_offres.dart'
-    show
-        offresCompatiblesProvider,
-        parcoursFoyerProvider,
-        reglesAcademieProvider;
+    show parcoursFoyerProvider, reglesAcademieProvider;
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
@@ -75,8 +72,8 @@ import '../suivi_foyer/bloc_compte_rendu.dart' show compteRenduFamilleProvider;
 import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
 import 'bloc_seance.dart';
+import 'carte_choisir_classe.dart';
 import 'carte_classe_seance.dart';
-import 'carte_horaire.dart';
 import 'feuille_autre_appareil.dart';
 import 'ligne_bibliotheque_classe.dart';
 import 'ligne_derniere_seance.dart';
@@ -345,33 +342,7 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
     final bool sansClasse =
         classe.value == null &&
         ref.watch(prochaineSeanceProvider(eleveId)).value == null;
-    if (sansClasse && !_lecturesCarteHoraire(eleveId)) return false;
     return !sansClasse || _arrivee(ref.watch(reglesAcademieProvider));
-  }
-
-  /// DEFAUT DU 11/11/2026 (directeur) : la carte « Horaire a choisir » decide
-  /// de son geste (« Voir les horaires », « Me prevenir », ou rien une fois la
-  /// demande faite) avec deux lectures qu'elle faisait seule : les offres du
-  /// profil, puis, si aucune, la demande deja faite. Elles sont dans la porte :
-  /// la carte arrive avec son geste definitif, jamais un bouton retire ensuite.
-  /// Les memes providers et la meme cle que la carte : aucune lecture en plus.
-  bool _lecturesCarteHoraire(String eleveId) {
-    final ParcoursApprenant? aChoisir = ref
-        .watch(parcoursFoyerProvider)
-        .value
-        ?.where(
-          (ParcoursApprenant p) =>
-              p.eleveId == eleveId &&
-              etapeParcours(p) == EtapeParcours.horaireAChoisir,
-        )
-        .firstOrNull;
-    if (aChoisir == null) return true;
-    final AsyncValue<List<OffreHoraire>> offres = ref.watch(
-      offresCompatiblesProvider(cleOffresCarteHoraire(aChoisir)),
-    );
-    if (!_arrivee(offres)) return false;
-    final bool aucune = offres.hasValue && offres.requireValue.isEmpty;
-    return !aucune || _arrivee(ref.watch(demandesHoraireProvider));
   }
 
   @override
@@ -515,7 +486,7 @@ class _CorpsAccueil extends ConsumerWidget {
         prochaine.hasValue &&
         prochaine.value == null;
     // ACCUEIL-HORAIRE (05/11/2026) : l'enfant choisi a un horaire a choisir ;
-    // une seule carte le dit (CarteHoraireAccueil), a la place du bloc du
+    // une seule carte le dit (CarteChoisirClasse), a la place du bloc du
     // parcours et de « Aucune classe pour ... », qui disaient la meme chose.
     final ParcoursApprenant? horaireAChoisir = ref
         .watch(parcoursFoyerProvider)
@@ -571,7 +542,7 @@ class _CorpsAccueil extends ConsumerWidget {
         // gardee tant que Fiche > Inscription (lot B) n'est pas integree.
         // Silencieuse quand aucun apprenant n'a de parcours a suivre.
         if (horaireAChoisir != null)
-          CarteHoraireAccueil(apprenant: horaireAChoisir)
+          CarteChoisirClasse(apprenant: horaireAChoisir)
         else ...<Widget>[
           ParcoursDuProfilChoisi(eleveId: eleveId),
           EtatSysteme(

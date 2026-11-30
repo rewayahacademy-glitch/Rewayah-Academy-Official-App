@@ -362,6 +362,33 @@ abstract final class AppMouvement {
   /// reste lisible ce temps en tete de la salle, puis s'efface seul.
   static const Duration annonceGesteMaintien = Duration(seconds: 6);
 
+  /// VT-F (maquette de la vitrine, 29/11/2026) : la recherche animee des
+  /// creneaux dure environ trois secondes ; ses etapes se cochent toutes les
+  /// 700 ms, la semaine s'allume case par case, un balayage la parcourt.
+  static const Duration vitrineRecherche = Duration(milliseconds: 3000);
+
+  /// VT-F : l'ecart entre deux etapes de la recherche.
+  static const Duration vitrineEtape = Duration(milliseconds: 700);
+
+  /// VT-F : le balayage de la semaine pendant la recherche.
+  static const Duration vitrineBalayage = Duration(milliseconds: 2400);
+
+  /// VT-F : une carte monte (opacite et 28 points), 400 ms.
+  static const Duration vitrineMontee = Duration(milliseconds: 400);
+
+  /// VT-F : l'ecart entre l'arrivee de deux cartes ; la conseillee arrive en
+  /// derniere, avec une lumiere douce ([vitrineLueur]).
+  static const Duration vitrineEchelonCarte = Duration(milliseconds: 110);
+
+  /// VT-F : la lumiere douce de la carte conseillee.
+  static const Duration vitrineLueur = Duration(milliseconds: 1200);
+
+  /// VT-F : le fondu court quand le mouvement est reduit.
+  static const Duration vitrineFondu = Duration(milliseconds: 180);
+
+  /// VT-F : la montee d'une carte, en points.
+  static const double vitrineMonteeDistance = 28;
+
   /// Delai avant qu'un squelette de chargement apparaisse.
   ///
   /// **Sous ce delai, on n'affiche rien du tout** : un squelette qui clignote
