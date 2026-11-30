@@ -1,4 +1,77 @@
-# Ce que l'offre permet, chiffres de production du 29/11/2026
+# Ce que l'offre permet, chiffres de production
+
+## Mise à jour du 30/11/2026, 19 h UTC : créneau par créneau, aujourd'hui et après les entretiens
+
+Question du directeur (30/11, 18 h 50 UTC) : « combien de créneaux l'académie est en mesure d'assurer en ce moment, en
+fonction des candidats, leurs créneaux, fuseaux horaires, compétences, tranches d'âge ? 24 heures sur 24 et 7 jours sur
+7 ? Et pour chaque créneau, combien de cours ? » Le 29/11, le pilote avait répondu par heure (section plus bas), sans
+le détail par créneau ni la différence entre aujourd'hui et après les entretiens : c'est ce qui manquait.
+
+Calcul du pilote en lecture seule (SELECT seulement) sur la production, le 30/11 vers 19 h UTC. Mêmes règles que le
+29/11 (section « Sur quoi porte le calcul ») : un créneau = un rythme (lundi-mercredi-vendredi, mardi-jeudi-samedi,
+mercredi-samedi-dimanche) à une heure de début de La Mecque, soit 72 créneaux ; une personne compte pour un créneau si
+elle a déclaré l'heure les trois jours (60 min pour les enfants, deux heures de suite pour les adultes, 90 min), pour
+un public qu'elle a choisi ; une personne = une classe à la fois. Les chiffres de base n'ont pas bougé depuis le 29/11.
+
+**Aujourd'hui, avec les seuls enseignants recrutés : non, pas 24 heures sur 24.** 5 enseignants recrutés, tous des
+hommes : 1 importé sans candidature (tient 3 classes, aucune heure déclarée dans l'application) et 4 candidatures
+confirmées (l'un tient 1 classe ; à eux quatre, ils veulent tenir 6 classes, donc 5 nouvelles au plus). Ils couvrent
+les créneaux de 15 h à 2 h (La Mecque), 1 à 3 par créneau, et **aucun de 3 h à 14 h**. Aucune femme recrutée : **aucune
+classe de filles ni de femmes ne peut s'ouvrir aujourd'hui.** Un seul entretien a été tenu, au total.
+
+**Après les entretiens des 263 personnes qui n'attendent que lui (227 hommes, 36 femmes, arabe seul exclu) :**
+
+- Chaque heure des 7 jours a au moins 16 hommes et 1 femme qui peuvent enseigner.
+- Créneaux : les 72 ont des hommes (13 à 45 classes en même temps) ; 71 sur 72 ont des femmes (1 à 9). Seul trou :
+  mardi-jeudi-samedi à 16 h, aucune femme.
+- Sur la semaine : 681 classes au plus (595 tenues par des hommes, 86 par des femmes), plafond des classes que chacun
+  veut tenir, soit 3 400 à 4 000 élèves à 5 ou 6 par classe.
+- Par langue de famille : **français**, hommes sur les 72 créneaux (1 à 11 par créneau), femmes sur 28 seulement (1 ou
+  2 ; 4 enseignantes francophones en tout) ; **peul**, 6 hommes, 36 créneaux (de 15 h à 2 h), aucun de 3 h à 14 h,
+  **aucune femme** ; **anglais**, hommes sur les 72, femmes sur 58.
+- Compétences (déclarées) : 249 sur 263 ont déjà enseigné à des débutants, 218 enseignent le tajwid, 206 savent tout
+  le Coran, 132 ont une ijaza (99 de plus se disent prêts à la passer). Personne n'est écarté pour une classe de
+  débutants ; pour un niveau qui exige l'ijaza, compter à peu près la moitié des nombres ci-dessous.
+
+Nombre de classes qui peuvent tourner **en même temps** à chaque créneau (H = enseignants hommes, pour garçons et
+hommes ; F = enseignantes, pour filles et femmes ; dernière colonne : les recrutés d'aujourd'hui seulement). Heure de
+Dakar = La Mecque − 3 h ; heure de Paris en hiver = La Mecque − 2 h.
+
+| Heure de début (La Mecque) | Lun-Mer-Ven H / F | Mar-Jeu-Sam H / F | Mer-Sam-Dim H / F | Recrutés aujourd'hui (LMV · MJS · MSD) |
+| :-: | :-: | :-: | :-: | :-: |
+| 00 h | 39 / 7 | 43 / 7 | 39 / 8 | 2 · 1 · 1 |
+| 01 h | 26 / 2 | 37 / 3 | 26 / 4 | 2 · 1 · 1 |
+| 02 h | 23 / 2 | 31 / 3 | 23 / 4 | 3 · 1 · 1 |
+| 03 h | 13 / 2 | 22 / 1 | 16 / 1 | 0 |
+| 04 h | 13 / 2 | 18 / 1 | 15 / 1 | 0 |
+| 05 h | 14 / 1 | 18 / 2 | 16 / 1 | 0 |
+| 06 h | 19 / 3 | 22 / 2 | 23 / 2 | 0 |
+| 07 h | 19 / 2 | 25 / 3 | 23 / 2 | 0 |
+| 08 h | 24 / 2 | 31 / 4 | 27 / 2 | 0 |
+| 09 h | 24 / 1 | 30 / 4 | 27 / 2 | 0 |
+| 10 h | 23 / 3 | 29 / 5 | 24 / 3 | 0 |
+| 11 h | 23 / 2 | 27 / 4 | 21 / 3 | 0 |
+| 12 h | 20 / 4 | 19 / 4 | 18 / 4 | 0 |
+| 13 h | 23 / 4 | 25 / 3 | 25 / 4 | 0 |
+| 14 h | 25 / 6 | 30 / 3 | 29 / 4 | 0 |
+| 15 h | 25 / 4 | 33 / 2 | 28 / 4 | 1 |
+| 16 h | 29 / 2 | 29 / **0** | 25 / 2 | 1 |
+| 17 h | 23 / 3 | 24 / 1 | 22 / 3 | 1 |
+| 18 h | 31 / 4 | 29 / 3 | 25 / 4 | 1 |
+| 19 h | 31 / 4 | 27 / 4 | 23 / 6 | 1 |
+| 20 h | 32 / 3 | 33 / 4 | 28 / 6 | 1 |
+| 21 h | 37 / 5 | 38 / 4 | 36 / 6 | 1 |
+| 22 h | 45 / 5 | 43 / 6 | 42 / 7 | 1 |
+| 23 h | 41 / 5 | 41 / 7 | 38 / 9 | 1 |
+
+La demande reste la limite : 15 élèves, 4 en classe, 11 sans classe ; une seule classe possible tout de suite (les
+garçons de 12 et 13 ans en peul), et seulement si le directeur accepte d'ouvrir une classe à 2 élèves (D13).
+
+Ce qui n'est pas prouvé : les heures sont déclarées au questionnaire, jamais vérifiées ; le décalage d'été n'est pas
+compté ; les 310 candidatures en préqualification ne sont pas comptées ; un fuseau à demi-heure est arrondi à l'heure
+inférieure.
+
+## Chiffres du 29/11/2026 (par heure)
 
 Question du directeur (29/11, 19 h 30 UTC) : « selon les données, combien de classes on peut avoir, combien de
 combinaisons, peut-on couvrir toute la journée ? »

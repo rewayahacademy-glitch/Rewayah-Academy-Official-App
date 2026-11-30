@@ -589,8 +589,8 @@
         "preuve": "Fusionnée 92ea90bfa3 (CI verte). Installées le 29/11 : ge_vitrine_reglages 20261129062822, ge_vitrine_source_classe 062833 (réécriture de 2 CHECK, table vide, aucune seconde confirmation), ge_vitrine_coeur 063017, ge_vitrine_portes 063147. 16 fonctions, md5 16/16 égaux ; portes publiques authenticated seul ; app_config 148 → 150 ; gestes 48 → 50. Nouveau md5 de classes_conseillees : c1570d52… Reste : preuve du directeur (avec VT-F et VT-D)."
       },
       "vt_f": {
-        "etat": "bloque",
-        "raison": "Garde-fou zones_apres.sh : lib/features/parcours_offres encore interdit (levée décidée le 17/10, jamais appliquée) ; ordre du directeur demandé le 29/11 à 9 h 35 UTC. Parties hors zone poussées sur la branche vt-f (1956a28522)."
+        "etat": "en_cours",
+        "raison": "Zone levée par le directeur (#761, 29/11 18 h 37 UTC). Relancé le 30/11 vers 19 h UTC depuis la branche vt-f (1956a28522), ordre du directeur du 30/11 : « on se concentre sur les chantiers initiaux »."
       },
       "vt_d": {
         "etat": "en_prod",
@@ -817,7 +817,7 @@
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq",
       "pr": null,
-      "preuve": "Écrite (d6e7f2891f) ; relecture Fable en cours ; décisions D1-D12 au directeur après relecture."
+      "preuve": "Écrite (d6e7f2891f) ; relecture Fable en cours ; décisions D1-D12 au directeur après relecture. 30/11 : relecture Fable faite (82fcd84622), corrections retenues ; D7, D9, D10 décidés ; D1-D6, D8, D11-D14 attendent le directeur. Chiffres créneau par créneau : OFFRE-CHIFFRES-2026-11-29.md (section du 30/11)."
     },
     {
       "id": "CL-S1",
@@ -1003,6 +1003,28 @@
       "branche": null,
       "pr": null,
       "preuve": "Constaté le 30/11 avec #775 (CI verte, déploiement rouge). Correction : ajouter « python3 -m unittest discover -s site-public/tests » à ci.yml, zone interdite ; le directeur ne touche plus à GitHub. En attendant, le pilote lance ces tests lui-même avant de fusionner toute PR qui touche web/livres, site-public ou le Coran."
+    },
+    {
+      "id": "CL-S2",
+      "vague": 1,
+      "lot": "CL-S2 LECTURES",
+      "titre": "Phase et signaux d'une classe, lister_classes à curseur, dossier_classe, compteurs de la barre, moteur inverse eleves_conseilles_classe (ETUDE-DOMAINE classes §2, §4, §6)",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "depend_de": [
+        "CL-S1"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-s2",
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "LIVRES-3",
+      "titre": "Bibliothèque gardée sur l'appareil sous bail de 7 jours (DECISION-ACCES-RESSOURCES-2026-11-30.md)",
+      "statut": "suspendu",
+      "pr": null,
+      "preuve": "Suspendu le 30/11 : le directeur demande de se concentrer sur les chantiers initiaux (classes et inscriptions). Aucune fuite aujourd'hui : les documents ne restent pas sur l'appareil."
     }
   ]
 }
