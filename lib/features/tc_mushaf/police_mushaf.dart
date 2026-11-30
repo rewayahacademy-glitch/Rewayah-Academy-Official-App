@@ -1,36 +1,34 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart';
+import '../../core/livres/catalogue_livres.dart';
+import '../../core/livres/moteur_livres.dart';
 import '../../core/tc_coran/layout_madina_15.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 
-/// Vrai quand la famille UthmanicHafs est declaree par l'application
-/// (`FontManifest.json`, produit par `pubspec.yaml`).
+/// Vrai quand les polices du Coran (UthmanicHafs, et UthmanTahaNaskh en
+/// repli) sont pretes, faux quand elles n'ont pas pu se charger.
+///
+/// Lot LIVRES-1 (30/11/2026) : c'est le moteur des livres qui repond. Une
+/// famille declaree par `FontManifest.json` (section `fonts` de
+/// `pubspec.yaml`) est deja chargee : la reponse est immediate, comme avant.
+/// Sinon le moteur la donne a la demande (gardee sur l'appareil, ou
+/// telechargee puis gardee) et l'enregistre ; pendant ce temps l'ecran montre
+/// son etat de chargement, jamais le texte dans une autre police.
+/// « Reessayer » invalide ce provider et retente.
 ///
 /// **Le texte et la police vont toujours ensemble** (MUSHAF-MODES) : le texte
 /// KFGQPC v3.0 porte des signes propres a l'ecriture uthmanie (waqf, petite
 /// alif suscrite, mim et sin hauts, tanwin decales) que seule UthmanicHafs
 /// dessine ; rendu en police generique, il sort en glyphes detaches ou mal
 /// places. Quand la police manque, on rend donc le texte Tanzil simple, en
-/// police arabe de l'application, jamais le texte KFGQPC.
+/// police arabe de l'application, jamais le texte KFGQPC
+/// ([FamilleMushaf15L]).
 final FutureProvider<bool> policeMushafDisponibleProvider =
-    FutureProvider<bool>((Ref ref) async {
-      try {
-        final String brut = await rootBundle.loadString('FontManifest.json');
-        final Object? liste = json.decode(brut);
-        if (liste is! List<Object?>) return false;
-        return liste.any(
-          (Object? f) =>
-              f is Map<String, Object?> && f['family'] == FamilleMushaf15L.nom,
-        );
-      } on Object {
-        return false;
-      }
-    });
+    FutureProvider<bool>(
+      (Ref ref) => ref.watch(policesLivresProvider).preparer(policesCoran),
+    );
 
 /// Un verset a rendre en texte continu : sa reference et son texte.
 class VersetTexte {

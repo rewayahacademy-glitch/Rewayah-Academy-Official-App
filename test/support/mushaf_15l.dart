@@ -3,6 +3,7 @@
 // visible : il ne sert qu'a la semantique), la police KFGQPC chargee depuis le
 // fichier (pubspec ne la declare pas encore), et le montage d'une page.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -158,6 +159,8 @@ List<Override> surchargesMadina15({
   double zoom = 1,
   bool tanzilSimple = false,
   bool policeMushaf = true,
+  bool policeParLeMoteur = false,
+  bool policeEnAttente = false,
   ContentRange? plageFocus,
 }) {
   final LayoutMadina15 source = LayoutMadina15();
@@ -168,9 +171,14 @@ List<Override> surchargesMadina15({
     portCorpusCoranProvider.overrideWithValue(
       CorpusDepuisLayout(source, tanzilSimple: tanzilSimple),
     ),
-    policeMushafDisponibleProvider.overrideWith(
-      (Ref ref) async => policeMushaf,
-    ),
+    // LIVRES-1 : `policeParLeMoteur`, le moteur des livres repond (aucune
+    // surcharge) ; `policeEnAttente`, la police se charge encore.
+    if (!policeParLeMoteur)
+      policeMushafDisponibleProvider.overrideWith(
+        (Ref ref) => policeEnAttente
+            ? Completer<bool>().future
+            : Future<bool>.value(policeMushaf),
+      ),
     lectureCoranProvider.overrideWith(
       () => _LecteurALaPage(page, mode, zoom, plageFocus),
     ),
@@ -189,6 +197,8 @@ Future<void> monterPageMadina15(
   double zoom = 1,
   bool tanzilSimple = false,
   bool policeMushaf = true,
+  bool policeParLeMoteur = false,
+  bool policeEnAttente = false,
   ContentRange? plageFocus,
   bool ecranComplet = false,
   Widget Function(Widget vue)? enrober,
@@ -212,6 +222,8 @@ Future<void> monterPageMadina15(
           zoom: zoom,
           tanzilSimple: tanzilSimple,
           policeMushaf: policeMushaf,
+          policeParLeMoteur: policeParLeMoteur,
+          policeEnAttente: policeEnAttente,
           plageFocus: plageFocus,
         ),
         if (ecranComplet)

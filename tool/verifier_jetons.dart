@@ -320,9 +320,13 @@ const Set<String> _fichiersDialogue = <String>{
 /// déclarer dans `flutter.fonts`, avec l'asset qui les remplace : la police
 /// arabe d'interface n'est chargée qu'en arabe, après la première image (lot
 /// 22 a, règle du directeur du 05/11/2026,
-/// `lib/core/theme/polices_differees.dart`).
+/// `lib/core/theme/polices_differees.dart`) ; les deux polices du Coran, par
+/// le moteur des livres, à la demande (lot LIVRES-1, 30/11/2026,
+/// `lib/core/livres/catalogue_livres.dart`).
 const Map<String, String> famillesDifferables = <String, String>{
   'NotoSansArabic': 'assets/fonts/NotoSansArabic-Variable.ttf',
+  'UthmanicHafs': 'assets/fonts/UthmanicHafs-v-3.0.ttf',
+  'UthmanTahaNaskh': 'assets/fonts/UthmanTahaNaskh-Regular.otf',
 };
 
 /// Les familles autorisées que la configuration ne déclare pas, une violation
@@ -330,9 +334,10 @@ const Map<String, String> famillesDifferables = <String, String>{
 ///
 /// Une famille de [famillesDifferables] peut manquer à `flutter.fonts`
 /// **seulement si** la configuration déclare son asset dans `flutter.assets` ET
-/// si `polices_differees.dart` ([sourcePolicesDifferees]) la charge, sous son
-/// nom de famille, depuis ce même asset. Sinon la violation reste : on garde la
-/// protection.
+/// si `polices_differees.dart` ou le catalogue des livres
+/// ([sourcePolicesDifferees], les deux sources mises bout à bout) la charge,
+/// sous son nom de famille, depuis ce même asset. Sinon la violation reste : on
+/// garde la protection.
 List<Violation> violationsFamillesAbsentes({
   required List<String> lignesPubspec,
   required String? sourcePolicesDifferees,
@@ -655,15 +660,16 @@ void main() {
         );
       }
     }
-    final File differees = File(
-      '${racine.path}/lib/core/theme/polices_differees.dart',
-    );
+    final List<File> chargeurs = <File>[
+      File('${racine.path}/lib/core/theme/polices_differees.dart'),
+      File('${racine.path}/lib/core/livres/catalogue_livres.dart'),
+    ].where((File f) => f.existsSync()).toList();
     violations.addAll(
       violationsFamillesAbsentes(
         lignesPubspec: lignes,
-        sourcePolicesDifferees: differees.existsSync()
-            ? differees.readAsStringSync()
-            : null,
+        sourcePolicesDifferees: chargeurs.isEmpty
+            ? null
+            : chargeurs.map((File f) => f.readAsStringSync()).join('\n'),
       ),
     );
   }
