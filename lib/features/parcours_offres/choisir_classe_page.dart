@@ -259,9 +259,8 @@ class _Corps extends ConsumerWidget {
               Ecart.vSm,
               Text(t.vitrine.envoyeeDetail, style: textes.bodyLarge),
               Ecart.vXl,
-              ActionPrincipale(
+              _BoutonPlein(
                 libelle: t.vitrine.envoyeeAction,
-                pleineLargeur: false,
                 onPress: () => GoRouter.of(context).go(Routes.tuteurAccueil),
               ),
             ],
@@ -760,13 +759,25 @@ class _EditeurVoeuState extends State<_EditeurVoeu> {
             ),
             Ecart.vMd,
           ],
-          ActionPrincipale(
-            libelle: widget.libelleAction,
-            pleineLargeur: false,
-            onPress: _valider,
-          ),
+          _BoutonPlein(libelle: widget.libelleAction, onPress: _valider),
         ],
       ),
     );
   }
+}
+
+/// Le seul bouton plein de l'ecran (K-56), pose en bas de la confirmation ou de
+/// l'editeur : jamais les deux a la fois.
+class _BoutonPlein extends StatelessWidget {
+  const _BoutonPlein({required this.libelle, required this.onPress});
+
+  final String libelle;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) => ActionPrincipale(
+    libelle: libelle,
+    pleineLargeur: false,
+    onPress: onPress,
+  );
 }
