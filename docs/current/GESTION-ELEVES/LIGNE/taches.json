@@ -818,7 +818,7 @@
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq",
       "pr": null,
-      "preuve": "Écrite (d6e7f2891f) ; relecture Fable en cours ; décisions D1-D12 au directeur après relecture. 30/11 : relecture Fable faite (82fcd84622), corrections retenues ; D7, D9, D10 décidés ; D1-D6, D8, D11-D14 attendent le directeur. Chiffres créneau par créneau : OFFRE-CHIFFRES-2026-11-29.md (section du 30/11)."
+      "preuve": "Écrite (d6e7f2891f) ; relecture Fable en cours ; décisions D1-D12 au directeur après relecture. 30/11 : relecture Fable faite (82fcd84622), corrections retenues ; D7, D9, D10 décidés ; D1-D6, D8, D11-D14 attendent le directeur. Chiffres créneau par créneau : OFFRE-CHIFFRES-2026-11-29.md (section du 30/11). 30/11 vers 20 h UTC, directeur : « tu te trompes quelque part sur les combinaisons des classes. laisse tomber, et continue sur les implémentations. […] beaucoup de choses sur les classes sont déjà en place » : les chiffres d'OFFRE-CHIFFRES sont contestés par le directeur et laissés en l'état."
     },
     {
       "id": "CL-S1",
@@ -1026,6 +1026,26 @@
       "statut": "suspendu",
       "pr": null,
       "preuve": "Suspendu le 30/11 : le directeur demande de se concentrer sur les chantiers initiaux (classes et inscriptions). Aucune fuite aujourd'hui : les documents ne restent pas sur l'appareil."
+    },
+    {
+      "id": "CL-S3",
+      "titre": "Gestes au socle qui enveloppent l'existant : creer_classe, changer_enseignant_classe, regler_classe, modifier_creneaux_classe, fermer_classe, fixer_date_seance, designer_remplacant, capacité seances.gerer",
+      "zone": "serveur",
+      "modele": "sonnet",
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-s3",
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "CL-E2",
+      "titre": "Barre du domaine Classes (CL-E1) et page Classes conforme à la maquette (liste, grille, par horaire, projection) sur lister_classes ; anciennes listes supprimées et redirigées",
+      "zone": "écrans",
+      "modele": "sonnet",
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-cl-e2",
+      "pr": null,
+      "preuve": null
     }
   ]
 }
