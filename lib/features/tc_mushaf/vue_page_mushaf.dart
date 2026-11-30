@@ -713,19 +713,19 @@ class _PiedDePage extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        // LIVRES-2 : la composition ne se dit que d'une page qui se lit.
-        // Pendant que sa tranche arrive, ou si elle n'a pas pu arriver, la page
-        // n'est pas « approchee » : elle n'est pas encore la.
-        if (vue.etat == EtatLecteur.lecture) ...<Widget>[
-          NoticeComposition(
-            // Sans la police, la page est composee d'apres le texte Tanzil :
-            // la composition n'est pas celle de l'edition.
-            fidelite: vue.estMadina15 && !police
-                ? DisponibiliteLayout.indisponible
-                : vue.fidelite,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+        NoticeComposition(
+          // LIVRES-2 : pendant que la tranche de la page arrive, ou si elle
+          // n'a pas pu arriver, la page attendue est celle de l'edition :
+          // elle n'est pas dite « approchee ».
+          fidelite: vue.etat != EtatLecteur.lecture && vue.lignesPromises
+              ? DisponibiliteLayout.fidele
+              // Sans la police, la page est composee d'apres le texte Tanzil :
+              // la composition n'est pas celle de l'edition.
+              : vue.estMadina15 && !police
+              ? DisponibiliteLayout.indisponible
+              : vue.fidelite,
+        ),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           <String>[
             t.commun.formats.pageSur(

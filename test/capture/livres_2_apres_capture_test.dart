@@ -32,6 +32,7 @@ import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
 import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
+import '../support/livres_du_site.dart';
 import '../support/mushaf_15l.dart' show chargerPoliceMadina15;
 import '../teaching_core/c/faux/faux_corpus_coran.dart'
     show FauxNavigationCoran;
@@ -93,6 +94,8 @@ Future<void> _monter(
 }
 
 void main() {
+  // Les captures lisent le texte du Coran : il est demande au site des tests.
+  servirLeTexteDuCoran();
   group('Capture : LIVRES-2 apres', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();

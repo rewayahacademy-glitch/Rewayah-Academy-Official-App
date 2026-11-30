@@ -116,6 +116,7 @@ class PageMushafVM {
     this.quartsDebutes = const <int>[],
     this.nomsSourates = const <int, String>{},
     this.basmala,
+    this.lignesPromises = false,
   });
 
   /// Calcule ce qu'une page doit montrer.
@@ -165,6 +166,7 @@ class PageMushafVM {
       quartsDebutes: lignesReelles ? layout.quartsDebutes : const <int>[],
       nomsSourates: lignesReelles ? layout.nomsSourates : const <int, String>{},
       basmala: lignesReelles ? layout.basmala : null,
+      lignesPromises: fidelite == DisponibiliteLayout.fidele,
     );
   }
 
@@ -204,6 +206,12 @@ class PageMushafVM {
 
   /// La basmala imprimee de l'edition, quand la page vient d'elle.
   final String? basmala;
+
+  /// Vrai quand la source de mise en page promet les lignes de l'edition,
+  /// meme si cette page ne les a pas encore (LIVRES-2 : sa tranche est en
+  /// route, ou n'a pas pu arriver). La page attendue est alors celle de
+  /// l'edition, pas une composition approchee.
+  final bool lignesPromises;
 
   /// Le nom de la sourate [numero] tel que l'edition l'ecrit, ou une chaine
   /// vide quand la page ne la montre pas.

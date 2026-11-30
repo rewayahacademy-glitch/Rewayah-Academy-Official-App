@@ -299,8 +299,9 @@ dans l'application (feuille « À propos de cette édition »).
   supprimés ; leur `LISEZMOI.md` devient `docs/current/coran/DONNEES-MUSHAF-MADINA-15.md`.
 - `pageMushafProvider` : tant que la tranche de mise en page n'est pas là, la page est **en chargement** (squelette),
   jamais composée en texte continu pour sauter ensuite en page de Médine ; si elle n'a pas pu arriver, la page est
-  **indisponible** (« Réessayer », qui relit chacune des sources : `relireSourcesDeLaPage`). La mention de composition
-  ne se dit que d'une page qui se lit.
+  **indisponible** (« Réessayer », qui relit chacune des sources : `relireSourcesDeLaPage`, aussi dans la salle et le
+  panneau de l'enseignant). Pendant l'attente ou l'échec de la tranche, la mention de composition dit « Composition de
+  l'édition » (la page attendue), jamais « approchée » ; sans mise en page promise, elle reste celle d'avant.
 - `ServiceCoran.rechercher` (recherche `ilike` sur `verset`) est retirée : aucun écran ne l'appelait.
 
 ### 6.2 Ce qui n'est plus lu en base, et ce qui reste
@@ -389,3 +390,10 @@ alors 66 entrées (64 fichiers et les deux polices). La page 300, d'une tranche 
   catalogues relus sur les fichiers, aucun fichier orphelin, licences présentes.
 - **Écran** (`test/features/tc_mushaf/mushaf_livres_test.dart`) : tranche en route, squelette et jamais le texte
   continu ; tranche illisible, « Réessayer » qui relit la mise en page.
+- **Environnement des tests** (`test/support/livres_du_site.dart`, posé par `test/flutter_test_config.dart`) : sous
+  `flutter test`, les fichiers de `web/livres/` sont lus sur le disque. **Par défaut, la mise en page est servie et le
+  texte du Coran ne l'est pas**, comme avant ce lot (la mise en page était compilée, le texte venait de Supabase,
+  jamais initialisé dans les tests). Des tests de la salle et du cahier posent ainsi, sans le dire, « page
+  illisible » ou « liste des sourates illisible » : ils gardent ce qu'ils vérifient, et l'échec passe maintenant par
+  le chemin d'échec du moteur des livres (fichier refusé, page « je ne sais pas », état d'erreur et « Réessayer »).
+  Un test qui veut le texte le demande (`servirLeTexteDuCoran()`).

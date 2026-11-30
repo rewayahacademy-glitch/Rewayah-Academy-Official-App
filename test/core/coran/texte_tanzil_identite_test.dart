@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/livres/livre_tranches.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 
 import '../../../tool/corpus_tanzil_sql.dart';
+import '../../support/livres_du_site.dart';
 
 /// L'empreinte du texte de la migration, relevee le 30/11/2026 (6 236
 /// versets, `sourate:verset:page`, tabulation, texte, saut de ligne), par ce
@@ -27,6 +28,8 @@ const String _empreinteDuTexte =
     '4bdc7a81968f7960ae8645f76a9a0cbd0b14f363a07b757201f8b7ae40ee86cd';
 
 void main() {
+  // Ce fichier lit le texte du Coran : il le demande au site des tests.
+  servirLeTexteDuCoran();
   final CorpusTanzilSql migration = CorpusTanzilSql.lire();
   final List<VersetSql> versetsDuLivre = <VersetSql>[];
   late SommaireTanzil sommaire;

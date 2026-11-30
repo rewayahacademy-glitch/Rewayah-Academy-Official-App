@@ -19,6 +19,8 @@ import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/livres_du_site.dart';
+
 http.Response _reponse(http.Request r, Object corps, [int statut = 200]) =>
     http.Response(
       jsonEncode(corps),
@@ -63,6 +65,8 @@ class _BaseComptee {
 }
 
 void main() {
+  // Ce fichier lit le texte du Coran : il le demande au site des tests.
+  servirLeTexteDuCoran();
   late _BaseComptee base;
   late ServiceCoranLivres service;
 

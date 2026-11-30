@@ -15,6 +15,8 @@ import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/livre_tranches.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 
+import '../../support/livres_du_site.dart';
+
 Uint8List _json(Object o) => Uint8List.fromList(utf8.encode(jsonEncode(o)));
 
 RessourceLivre _ressource(String id, String chemin, Uint8List contenu) =>
@@ -43,6 +45,8 @@ class _Site {
 }
 
 void main() {
+  // Le dernier test lit le vrai texte du Coran : il le demande au site.
+  servirLeTexteDuCoran();
   late _Site site;
   late DepotLivresMemoire depot;
 
