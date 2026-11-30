@@ -140,13 +140,13 @@ INSERT INTO public.politiques_commerciales
 SELECT (pg_catalog.jsonb_populate_record(NULL::public.politiques_commerciales,
           pg_catalog.to_jsonb(p) || pg_catalog.jsonb_build_object(
             'version', 'v2.1.0',
-            'date_effet', pg_catalog.least(private.fac_aujourdhui(), DATE '2026-11-03'),
+            'date_effet', LEAST(private.fac_aujourdhui(), DATE '2026-11-03'),
             'remboursement_delai_jours', 14,
             'publiee_par', NULL,
             'publiee_le', pg_catalog.clock_timestamp()))).*
   FROM public.politiques_commerciales p
  WHERE p.version = 'v2.0.0'
-   AND pg_catalog.least(private.fac_aujourdhui(), DATE '2026-11-03') > (SELECT max(q.date_effet) FROM public.politiques_commerciales q)
+   AND LEAST(private.fac_aujourdhui(), DATE '2026-11-03') > (SELECT max(q.date_effet) FROM public.politiques_commerciales q)
 ON CONFLICT DO NOTHING;
 -- Les deux tables lues par version de politique suivent : sans elles, la
 -- part de l'enseignant (private.cand_part_enseignant_*, lue par version) se
