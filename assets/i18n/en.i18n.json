@@ -19623,6 +19623,124 @@
       "equipeDirection": "Management team",
       "contactsMasques": "Masked contacts"
     },
+    "classes": {
+      "barre": {
+        "classes": "Classes",
+        "aOuvrir": "To open",
+        "seances": "Sessions",
+        "creneaux": "Showcase slots"
+      },
+      "compte(plural)": {
+        "one": "{n} class",
+        "other": "{n} classes"
+      },
+      "compteParHoraire": "by schedule and category",
+      "creer": "Create a class",
+      "rechercheAide": "Name, number, teacher",
+      "vues": "Class views",
+      "vue": {
+        "ouvertes": "Open",
+        "aSurveiller": "To watch",
+        "sansEnseignant": "No teacher",
+        "placesLibres": "Free places",
+        "sousMinimum": "Below the minimum",
+        "fermees": "Closed",
+        "toutes": "All"
+      },
+      "affichage": "Display",
+      "presentation": {
+        "liste": "List",
+        "grille": "Grid",
+        "parHoraire": "By schedule"
+      },
+      "projection": {
+        "ouvrir": "Show on a big screen",
+        "quitter": "Leave the big screen",
+        "quitterAide": "Leave · Esc",
+        "marque": "Rewayah Academy",
+        "prochaine": "Next session",
+        "aucuneSeance": "no session planned",
+        "pied(plural)": {
+          "one": "{n} open class · updated at {heure}",
+          "other": "{n} open classes · updated at {heure}"
+        },
+        "vide": "No open class",
+        "erreur": "The classes could not be read. Try again."
+      },
+      "filtre": {
+        "titre": "Filters",
+        "langue": "Language",
+        "langueToutes": "All languages"
+      },
+      "col": {
+        "classe": "Class",
+        "public": "Audience",
+        "horaire": "Days and time",
+        "enseignant": "Teacher",
+        "eleves": "Students",
+        "langue": "Language",
+        "signaux": "Signals"
+      },
+      "phase": {
+        "sansEnseignant": "No teacher",
+        "pasEncoreCommencee": "Not started yet",
+        "active": "Active",
+        "enPause": "Paused",
+        "fermee": "Closed"
+      },
+      "public": {
+        "garcons": "Boys",
+        "filles": "Girls",
+        "hommes": "Men",
+        "femmes": "Women",
+        "enfants": "Children",
+        "adultes": "Adults",
+        "enfantsMixte": "Children · mixed",
+        "adultesMixte": "Adults · mixed"
+      },
+      "sansEnseignant": "No teacher",
+      "langueAPoser": "To set",
+      "elevesSur(plural)": {
+        "one": "{n} / {cap} student",
+        "other": "{n} / {cap} students"
+      },
+      "signal": {
+        "pleine": "Full",
+        "vide": "Empty",
+        "sousMinimum": "Below the minimum",
+        "sansEnseignant": "No teacher",
+        "enseignantAbsent": "Teacher absent, no replacement",
+        "aReprogrammer": "{n} to reschedule",
+        "genreARegler": "Gender to set",
+        "mixteEnfantsFerme": "Mixed, closed to children",
+        "langueAPoser": "Language to set",
+        "etapeAPoser": "Stage to set",
+        "elevesSansEtape": "{n} without a stage",
+        "choixFamilles": "{n} family choices",
+        "horaireConteste": "Schedule disputed ({n})",
+        "enseignantNonRecrute": "Teacher not yet recruited"
+      },
+      "vide": "No open class",
+      "videDetail": "Classes come from the proposals in “To open”, or are created by hand.",
+      "voirAOuvrir": "See To open",
+      "videFiltre": "No class matches",
+      "videFiltreDetail": "Remove a filter or change the search.",
+      "erreur": "The class list could not be read. Try again.",
+      "mention": "Times for you, then Mecca time",
+      "ouvrirLigne": "Open the class: {nom}",
+      "menuOuvrir": "Open the class",
+      "horaire": {
+        "vide": "No schedule to show",
+        "videDetail": "Schedules appear as soon as a class exists.",
+        "erreur": "The schedules could not be read. Try again.",
+        "eleves": "Students",
+        "sansEnseignant": "No teacher",
+        "demandes": "Pending requests",
+        "libres": "Free teachers",
+        "manquants": "Missing teachers",
+        "resume": "Overview"
+      }
+    },
     "inscriptions": {
       "titre": "Enrolments",
       "vuesLibelle": "Enrolment queues",

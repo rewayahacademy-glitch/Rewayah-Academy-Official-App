@@ -17,20 +17,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart'
+    show LigneClasse;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
-import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
+import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart'
+    show FicheClasseAdminPage;
 
 import '../../support/garde_interface.dart';
+import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/harnais.dart';
 import '../../support/routes_classes_admin.dart';
 
@@ -131,16 +134,22 @@ Future<void> _monter(
   WidgetTester tester,
   Size taille, {
   _Groupes? service,
+  String? vue,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     hoteRoutant(
-      depart: Routes.adminOperationsGroupes,
+      depart: vue == null
+          ? Routes.adminOperationsGroupes
+          : '${Routes.adminOperationsGroupes}?vue=$vue',
       routes: routesClassesAdmin(),
       surcharges: <Override>[
         serviceGroupesProvider.overrideWithValue(service ?? _Groupes()),
+        // CL-E2 : la liste lit `lister_classes` ; le faux serveur tient la
+        // meme liste que le faux service des groupes.
+        portClassesDepuisGroupes(),
       ],
     ),
   );
@@ -162,37 +171,35 @@ Future<void> _ouvrirFiltres(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets(
-    'vue par defaut : les classes ouvertes, cloturees par le filtre',
-    (WidgetTester tester) async {
-      await _monter(tester, const Size(1440, 900));
-      expect(find.text('Classes'), findsWidgets);
-      expect(find.text('Classe An-Nour'), findsOneWidget);
-      expect(find.text('Classe Al-Furqan'), findsOneWidget);
-      // Rien n'est efface : la classe cloturee attend son filtre.
-      expect(find.text('Classe As-Sabr'), findsNothing);
-      verifierUnSeulBoutonPlein(tester);
-      // Les filtres sont replies derriere l'icone (§5 quater).
-      expect(find.text(t.admin.groupes.liste.filtreOuvertes), findsNothing);
-
-      await _ouvrirFiltres(tester);
-      expect(find.text(t.admin.groupes.liste.filtreOuvertes), findsOneWidget);
-      expect(find.text(t.admin.groupes.filtreActives), findsOneWidget);
-      expect(find.text(t.admin.groupes.filtreCloturees), findsOneWidget);
-      expect(find.text(t.admin.groupes.filtreToutes), findsOneWidget);
-      await tester.tap(find.text(t.admin.groupes.filtreCloturees));
-      await tester.pumpAndSettle();
-      expect(find.text('Classe As-Sabr'), findsOneWidget);
-      expect(find.text('Classe An-Nour'), findsNothing);
-    },
-  );
+  testWidgets('vue par defaut : les classes ouvertes, fermees par leur vue', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, const Size(1440, 900));
+    expect(find.text('Classes'), findsWidgets);
+    expect(find.text('Classe An-Nour'), findsOneWidget);
+    expect(find.text('Classe Al-Furqan'), findsOneWidget);
+    // Rien n'est efface : la classe fermee attend sa vue.
+    expect(find.text('Classe As-Sabr'), findsNothing);
+    verifierUnSeulBoutonPlein(tester);
+    // Les filtres sont replies derriere l'icone (§5 quater).
+    expect(find.text(t.admin.groupes.liste.filtreJour), findsNothing);
+    await _ouvrirFiltres(tester);
+    expect(find.text(t.admin.groupes.liste.filtreJour), findsOneWidget);
+    await _ouvrirFiltres(tester);
+    // La vue « Fermees » montre la classe fermee.
+    await _monter(tester, const Size(1440, 900), vue: 'fermees');
+    expect(find.text('Classe As-Sabr'), findsOneWidget);
+    expect(find.text('Classe An-Nour'), findsNothing);
+  });
 
   testWidgets('filtre Public : Adultes, dit panneau replie', (
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
     await _ouvrirFiltres(tester);
-    await tester.tap(find.byType(MenuFiltre<TypePublicGroupe>));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('classes-filtre-public')),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(t.admin.groupes.typeAdulte).last);
     await tester.pumpAndSettle();
@@ -213,7 +220,9 @@ void main() {
       await _monter(tester, const Size(1440, 900));
       // Un filtre, pour verifier qu'il est garde au retour.
       await _ouvrirFiltres(tester);
-      await tester.tap(find.byType(MenuFiltre<TypePublicGroupe>));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('classes-filtre-public')),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text(t.admin.groupes.typeAdulte).last);
       await tester.pumpAndSettle();
@@ -222,7 +231,7 @@ void main() {
       await tester.pumpAndSettle();
       final Finder fiche = find.byKey(FicheClasseAdminPage.cleFiche);
       expect(fiche, findsOneWidget);
-      expect(find.byType(GroupesPage), findsNothing);
+      expect(find.byType(ClassesPage), findsNothing);
       // Nom en titre, membres reels, action d'ajout (secondaire).
       expect(find.text('Classe Al-Furqan'), findsWidgets);
       expect(
@@ -341,11 +350,11 @@ void main() {
     );
   });
 
-  testWidgets('390 : la meme fiche-page ; « Nouvelle classe » flotte', (
+  testWidgets('390 : la meme fiche-page ; « Créer une classe » flotte', (
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(390, 844));
-    expect(find.byKey(GroupesPage.cleCreer), findsOneWidget);
+    expect(find.byKey(ClassesPage.cleCreer), findsOneWidget);
     await tester.tap(find.text('Classe An-Nour'));
     await tester.pumpAndSettle();
     expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
@@ -355,15 +364,15 @@ void main() {
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    expect(find.text(t.admin.groupes.creer), findsOneWidget);
-    expect(t.admin.groupes.creer, 'Nouvelle classe');
+    expect(find.text(t.ge.classes.creer), findsOneWidget);
+    expect(t.ge.classes.creer, 'Créer une classe');
     expect(
       _textesVisibles(tester).where((String x) => x.contains('groupe')),
       isEmpty,
     );
 
     // La feuille de creation non plus.
-    await tester.tap(find.byKey(GroupesPage.cleCreer));
+    await tester.tap(find.byKey(ClassesPage.cleCreer));
     await tester.pumpAndSettle();
     // NOMS-CLASSES (08/11/2026) : la feuille ne demande plus de nom ; sa
     // phrase « nom choisi automatiquement » sert de repere.
@@ -389,7 +398,7 @@ void main() {
 
   testWidgets('vide : « Aucune classe créée »', (WidgetTester tester) async {
     await _monter(tester, const Size(1440, 900), service: _GroupesVides());
-    expect(find.text(t.admin.groupes.aucun), findsOneWidget);
+    expect(find.text(t.ge.classes.vide), findsOneWidget);
     expect(
       _textesVisibles(tester).where((String x) => x.contains('groupe')),
       isEmpty,
@@ -399,11 +408,8 @@ void main() {
   testWidgets('1440 : la ligne cloturee reste alignee sur les autres', (
     WidgetTester tester,
   ) async {
-    await _monter(tester, const Size(1440, 900));
-    await _ouvrirFiltres(tester);
-    await tester.tap(find.text(t.admin.groupes.filtreToutes));
-    await tester.pumpAndSettle();
-    final Finder tableau = find.byType(DataCollection<ClasseListee>);
+    await _monter(tester, const Size(1440, 900), vue: 'toutes');
+    final Finder tableau = find.byType(DataCollection<LigneClasse>);
     // Le nom de chaque classe commence au meme bord, la cloturee (sans menu)
     // comme les actives (avec menu).
     final List<double> bords = <double>[

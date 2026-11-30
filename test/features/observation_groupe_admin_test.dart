@@ -11,9 +11,11 @@ import 'package:rewayah_academy/core/tc_observation/echec_observation.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_observation_policy.dart';
 import 'package:rewayah_academy/core/tc_observation/port_politique_observation.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/feuille_observation_groupe.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 
+import '../support/gestion_eleves/faux_classes.dart'
+    show portClassesDepuisGroupes;
 import '../support/harnais.dart';
 import '../teaching_core/g/faux/faux_observation.dart';
 
@@ -112,6 +114,7 @@ class _FauxGroupes implements ServiceGroupes {
 }
 
 List<Override> _surcharges(FauxPortPolitique port) => <Override>[
+  portClassesDepuisGroupes(),
   serviceGroupesProvider.overrideWithValue(_FauxGroupes()),
   serviceConfigurationProvider.overrideWithValue(_FauxConfiguration()),
   portPolitiqueObservationProvider.overrideWithValue(port),
@@ -137,7 +140,7 @@ Future<void> _ouvrirDepuisLaListe(
   addTearDown(tester.view.reset);
 
   await tester.pumpWidget(
-    hote(const GroupesPage(), surcharges: _surcharges(port)),
+    hote(const ClassesPage(), surcharges: _surcharges(port)),
   );
   await tester.pumpAndSettle();
   await _presser(tester, find.byType(MenuActions).first);

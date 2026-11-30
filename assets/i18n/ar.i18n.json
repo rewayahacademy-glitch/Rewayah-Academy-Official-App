@@ -20655,6 +20655,136 @@
       "equipeDirection": "فريق الإدارة",
       "contactsMasques": "جهات اتصال مخفية"
     },
+    "classes": {
+      "barre": {
+        "classes": "الفصول",
+        "aOuvrir": "تنتظر الفتح",
+        "seances": "الحصص",
+        "creneaux": "مواعيد الواجهة"
+      },
+      "compte(plural)": {
+        "zero": "لا فصول",
+        "one": "فصل واحد",
+        "two": "فصلان",
+        "few": "⁨{n}⁩ فصول",
+        "many": "⁨{n}⁩ فصلًا",
+        "other": "⁨{n}⁩ فصل"
+      },
+      "compteParHoraire": "حسب الموعد والفئة",
+      "creer": "إنشاء فصل",
+      "rechercheAide": "الاسم، الرقم، المعلم",
+      "vues": "طرق عرض الفصول",
+      "vue": {
+        "ouvertes": "المفتوحة",
+        "aSurveiller": "تحتاج متابعة",
+        "sansEnseignant": "بلا معلم",
+        "placesLibres": "مقاعد شاغرة",
+        "sousMinimum": "دون الحد الأدنى",
+        "fermees": "المغلقة",
+        "toutes": "الكل"
+      },
+      "affichage": "العرض",
+      "presentation": {
+        "liste": "قائمة",
+        "grille": "شبكة",
+        "parHoraire": "حسب الموعد"
+      },
+      "projection": {
+        "ouvrir": "العرض على شاشة كبيرة",
+        "quitter": "الخروج من العرض",
+        "quitterAide": "خروج · هروب",
+        "marque": "رواية",
+        "prochaine": "الحصة القادمة",
+        "aucuneSeance": "لا توجد حصة مقررة",
+        "pied(plural)": {
+          "zero": "لا فصول مفتوحة · آخر تحديث ⁨{heure}⁩",
+          "one": "فصل واحد مفتوح · آخر تحديث ⁨{heure}⁩",
+          "two": "فصلان مفتوحان · آخر تحديث ⁨{heure}⁩",
+          "few": "⁨{n}⁩ فصول مفتوحة · آخر تحديث ⁨{heure}⁩",
+          "many": "⁨{n}⁩ فصلًا مفتوحًا · آخر تحديث ⁨{heure}⁩",
+          "other": "⁨{n}⁩ فصل مفتوح · آخر تحديث ⁨{heure}⁩"
+        },
+        "vide": "لا يوجد فصل مفتوح",
+        "erreur": "تعذّرت قراءة الفصول. أعد المحاولة."
+      },
+      "filtre": {
+        "titre": "عوامل التصفية",
+        "langue": "اللغة",
+        "langueToutes": "كل اللغات"
+      },
+      "col": {
+        "classe": "الفصل",
+        "public": "الفئة",
+        "horaire": "الأيام والساعة",
+        "enseignant": "المعلم",
+        "eleves": "الطلاب",
+        "langue": "اللغة",
+        "signaux": "تنبيهات"
+      },
+      "phase": {
+        "sansEnseignant": "بلا معلم",
+        "pasEncoreCommencee": "لم يبدأ بعد",
+        "active": "نشط",
+        "enPause": "متوقف مؤقتًا",
+        "fermee": "مغلق"
+      },
+      "public": {
+        "garcons": "أولاد",
+        "filles": "بنات",
+        "hommes": "رجال",
+        "femmes": "نساء",
+        "enfants": "أطفال",
+        "adultes": "بالغون",
+        "enfantsMixte": "أطفال · مختلط",
+        "adultesMixte": "بالغون · مختلط"
+      },
+      "sansEnseignant": "بلا معلم",
+      "langueAPoser": "غير محددة",
+      "elevesSur(plural)": {
+        "zero": "⁨{n}⁩ / ⁨{cap}⁩ طالب",
+        "one": "⁨{n}⁩ / ⁨{cap}⁩ طالب",
+        "two": "⁨{n}⁩ / ⁨{cap}⁩ طالبان",
+        "few": "⁨{n}⁩ / ⁨{cap}⁩ طلاب",
+        "many": "⁨{n}⁩ / ⁨{cap}⁩ طالبًا",
+        "other": "⁨{n}⁩ / ⁨{cap}⁩ طالب"
+      },
+      "signal": {
+        "pleine": "مكتمل",
+        "vide": "فارغ",
+        "sousMinimum": "دون الحد الأدنى",
+        "sansEnseignant": "بلا معلم",
+        "enseignantAbsent": "المعلم غائب ولا بديل",
+        "aReprogrammer": "حصص بلا موعد: ⁨{n}⁩",
+        "genreARegler": "الجانب غير محدد",
+        "mixteEnfantsFerme": "مختلط ومغلق على الأطفال",
+        "langueAPoser": "لغة الدرس غير محددة",
+        "etapeAPoser": "المرحلة غير محددة",
+        "elevesSansEtape": "⁨{n}⁩ بلا مرحلة",
+        "choixFamilles": "اختيارات العائلات: ⁨{n}⁩",
+        "horaireConteste": "الموعد لا يناسب عائلة (⁨{n}⁩)",
+        "enseignantNonRecrute": "معلم غير معتمد"
+      },
+      "vide": "لا يوجد فصل مفتوح",
+      "videDetail": "تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.",
+      "voirAOuvrir": "عرض الفصول التي تنتظر الفتح",
+      "videFiltre": "لا يوجد فصل مطابق",
+      "videFiltreDetail": "أزل عامل تصفية أو غيّر البحث.",
+      "erreur": "تعذّرت قراءة قائمة الفصول. أعد المحاولة.",
+      "mention": "بتوقيتكم، ثم بتوقيت مكة المكرمة",
+      "ouvrirLigne": "فتح الفصل: ⁨{nom}⁩",
+      "menuOuvrir": "فتح الفصل",
+      "horaire": {
+        "vide": "لا توجد مواعيد للعرض",
+        "videDetail": "تظهر المواعيد بمجرد وجود فصل.",
+        "erreur": "تعذّرت قراءة المواعيد. أعد المحاولة.",
+        "eleves": "الطلاب",
+        "sansEnseignant": "بلا معلم",
+        "demandes": "طلبات في الانتظار",
+        "libres": "معلمون متاحون",
+        "manquants": "معلمون ناقصون",
+        "resume": "نظرة عامة"
+      }
+    },
     "inscriptions": {
       "titre": "التسجيلات",
       "vuesLibelle": "قوائم التسجيل",

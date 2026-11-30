@@ -17,7 +17,7 @@ import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 
 import '../features/support_form_l2.dart';
 import '../support/harnais.dart';
@@ -60,7 +60,7 @@ Future<void> _ouvrir(
     serviceConfigurationProvider.overrideWithValue(_Configuration()),
   ];
   final Widget page = switch (ecran) {
-    _Ecran.cloture => const GroupesPage(),
+    _Ecran.cloture => const ClassesPage(),
     _Ecran.configuration => Scaffold(
       body: SafeArea(
         child: ConfigLigneEntiere(

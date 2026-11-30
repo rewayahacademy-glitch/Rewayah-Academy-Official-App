@@ -79,6 +79,9 @@ bool _horsDefinition(String modele) =>
     modele == Routes.salle ||
     // La salle d'observation (§7, exception permanente, plein ecran).
     modele.startsWith('/tc/observation') ||
+    // La projection des classes sur grand ecran (CL-E2, maquette : plein
+    // ecran, sortie par Echap), sans coque par construction.
+    modele == Routes.adminClassesProjection ||
     modele.startsWith('/connexion') ||
     modele.startsWith('/commencer') ||
     modele.startsWith('/inscription') ||

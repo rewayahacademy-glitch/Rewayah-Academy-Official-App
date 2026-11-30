@@ -240,7 +240,8 @@ class TableauDeBordPage extends ConsumerWidget {
         cle: const ValueKey<String>('tableau-pilotage'),
         icone: AppIcons.tableauDeBord,
         libelle: t.admin.tableau.outilsPilotage,
-        adresse: Routes.adminOperationsPilotage,
+        // CL-E2 : le pilotage est la vue « Par horaire » de la page Classes.
+        adresse: '${Routes.adminOperationsGroupes}?vue=par_horaire',
       ),
       // DASH-ADM-PLANNING : les seances de la semaine, toutes classes.
       (

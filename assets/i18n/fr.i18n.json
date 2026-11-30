@@ -19611,6 +19611,124 @@
       "equipeDirection": "Équipe de la direction",
       "contactsMasques": "Contacts masqués"
     },
+    "classes": {
+      "barre": {
+        "classes": "Classes",
+        "aOuvrir": "À ouvrir",
+        "seances": "Séances",
+        "creneaux": "Créneaux vitrine"
+      },
+      "compte(plural)": {
+        "one": "{n} classe",
+        "other": "{n} classes"
+      },
+      "compteParHoraire": "par horaire et catégorie",
+      "creer": "Créer une classe",
+      "rechercheAide": "Nom, numéro, enseignant",
+      "vues": "Vues des classes",
+      "vue": {
+        "ouvertes": "Ouvertes",
+        "aSurveiller": "À surveiller",
+        "sansEnseignant": "Sans enseignant",
+        "placesLibres": "Places libres",
+        "sousMinimum": "Sous le minimum",
+        "fermees": "Fermées",
+        "toutes": "Toutes"
+      },
+      "affichage": "Affichage",
+      "presentation": {
+        "liste": "Liste",
+        "grille": "Grille",
+        "parHoraire": "Par horaire"
+      },
+      "projection": {
+        "ouvrir": "Projection sur grand écran",
+        "quitter": "Quitter la projection",
+        "quitterAide": "Quitter · Échap",
+        "marque": "Rewayah Academy",
+        "prochaine": "Prochaine séance",
+        "aucuneSeance": "aucune séance prévue",
+        "pied(plural)": {
+          "one": "{n} classe ouverte · mis à jour à {heure}",
+          "other": "{n} classes ouvertes · mis à jour à {heure}"
+        },
+        "vide": "Aucune classe ouverte",
+        "erreur": "Les classes n’ont pas pu être lues. Réessayez."
+      },
+      "filtre": {
+        "titre": "Filtres",
+        "langue": "Langue",
+        "langueToutes": "Toutes les langues"
+      },
+      "col": {
+        "classe": "Classe",
+        "public": "Public",
+        "horaire": "Jours et heure",
+        "enseignant": "Enseignant",
+        "eleves": "Élèves",
+        "langue": "Langue",
+        "signaux": "Signaux"
+      },
+      "phase": {
+        "sansEnseignant": "Sans enseignant",
+        "pasEncoreCommencee": "Pas encore commencée",
+        "active": "Active",
+        "enPause": "En pause",
+        "fermee": "Fermée"
+      },
+      "public": {
+        "garcons": "Garçons",
+        "filles": "Filles",
+        "hommes": "Hommes",
+        "femmes": "Femmes",
+        "enfants": "Enfants",
+        "adultes": "Adultes",
+        "enfantsMixte": "Enfants · mixte",
+        "adultesMixte": "Adultes · mixte"
+      },
+      "sansEnseignant": "Sans enseignant",
+      "langueAPoser": "À poser",
+      "elevesSur(plural)": {
+        "one": "{n} / {cap} élève",
+        "other": "{n} / {cap} élèves"
+      },
+      "signal": {
+        "pleine": "Pleine",
+        "vide": "Vide",
+        "sousMinimum": "Sous le minimum",
+        "sansEnseignant": "Sans enseignant",
+        "enseignantAbsent": "Enseignant absent, sans remplaçant",
+        "aReprogrammer": "{n} à reprogrammer",
+        "genreARegler": "Genre à régler",
+        "mixteEnfantsFerme": "Mixte fermée aux enfants",
+        "langueAPoser": "Langue à poser",
+        "etapeAPoser": "Étape à poser",
+        "elevesSansEtape": "{n} sans étape",
+        "choixFamilles": "{n} choix de familles",
+        "horaireConteste": "Horaire contesté ({n})",
+        "enseignantNonRecrute": "Enseignant non recruté"
+      },
+      "vide": "Aucune classe ouverte",
+      "videDetail": "Les classes naissent des propositions de « À ouvrir », ou se créent à la main.",
+      "voirAOuvrir": "Voir À ouvrir",
+      "videFiltre": "Aucune classe ne correspond",
+      "videFiltreDetail": "Retirez un filtre ou changez la recherche.",
+      "erreur": "La liste des classes n’a pas pu être lue. Réessayez.",
+      "mention": "Heures chez vous, puis heure de La Mecque",
+      "ouvrirLigne": "Ouvrir la classe : {nom}",
+      "menuOuvrir": "Ouvrir la classe",
+      "horaire": {
+        "vide": "Aucun horaire à afficher",
+        "videDetail": "Les horaires apparaissent dès qu’une classe existe.",
+        "erreur": "Les horaires n’ont pas pu être lus. Réessayez.",
+        "eleves": "Élèves",
+        "sansEnseignant": "Sans enseignant",
+        "demandes": "Demandes en attente",
+        "libres": "Enseignants libres",
+        "manquants": "Enseignants manquants",
+        "resume": "Vue d’ensemble"
+      }
+    },
     "inscriptions": {
       "titre": "Inscriptions",
       "vuesLibelle": "Files d'inscriptions",

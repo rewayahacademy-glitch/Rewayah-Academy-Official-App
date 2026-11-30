@@ -19,7 +19,7 @@ import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 
 import '../support/harnais.dart';
 import 'support_form_l2.dart';
@@ -357,7 +357,7 @@ void main() {
   group('Classes : motifs en puces, aucun bouton grise', () {
     Future<void> monter(WidgetTester tester, List<Override> s) async {
       _fenetre(tester, const Size(1440, 1600));
-      await tester.pumpWidget(hote(const GroupesPage(), surcharges: s));
+      await tester.pumpWidget(hote(const ClassesPage(), surcharges: s));
       await tester.pumpAndSettle();
     }
 

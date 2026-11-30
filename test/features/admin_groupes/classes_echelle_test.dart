@@ -5,12 +5,15 @@
 // Ce que le test prouve :
 // - 30 classes de meme cle (Garcons debutants, lundi 18 h, Paris) portent 30
 //   noms distincts (numero dans la famille de classes) ;
-// - la liste est paginee (25 par page), avec un grand volume simule ;
+// - la liste est paginee par curseur (50 par page), avec un grand volume
+//   simule ;
 // - recherche et filtres : jour, heure, fuseau, genre, enseignant, etat ;
 // - les classes sans enseignant sont visibles et se retrouvent d'un geste ;
 // - les etats : chargement, contenu, vide, vide avec ce filtre, erreur ;
 // - 320 px, texte a 200 %, LTR et RTL : aucun debordement, un seul bouton
 //   plein.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -18,6 +21,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
+import 'package:rewayah_academy/core/classes/nom_classe_distinct.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
@@ -25,13 +31,15 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart'
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/core/widgets/pied_de_liste.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/demo/classes_admin_demo.dart';
 import '../../support/garde_interface.dart';
+import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/harnais.dart';
+import '../../support/rangee_plus.dart';
 
 List<ClasseListee> _tout() => <ClasseListee>[...familleDemo(), ...volumeDemo()];
 
@@ -57,7 +65,7 @@ const FiltreClasses _famille = FiltreClasses(
 
 Future<void> _monter(
   WidgetTester tester, {
-  required PortClassesAdmin port,
+  required FauxClasses port,
   Size taille = const Size(1440, 1600),
   double echelle = 1,
   TextDirection direction = TextDirection.ltr,
@@ -75,12 +83,12 @@ Future<void> _monter(
           builder: (BuildContext contexte) => MediaQuery(
             data: MediaQuery.of(contexte)
                 .copyWith(textScaler: TextScaler.linear(echelle)),
-            child: const GroupesPage(),
+            child: const ClassesPage(),
           ),
         ),
       ),
       surcharges: <Override>[
-        portClassesAdminProvider.overrideWithValue(port),
+        portClassesProvider.overrideWithValue(port),
         if (horsLigneReseau)
           horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
       ],
@@ -88,6 +96,13 @@ Future<void> _monter(
   );
   if (attendre) await tester.pumpAndSettle();
 }
+
+/// Les 630 classes de demonstration, servies comme `lister_classes` les sert.
+FauxClasses _serveur() => FauxClasses(
+  lignes: <LigneClasse>[
+    for (final ClasseListee c in _tout()) ligneDeClasseListee(c),
+  ],
+);
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
 
@@ -223,26 +238,22 @@ void main() {
   });
 
   group('Ecran Classes, a l echelle', () {
-    testWidgets('page de 25, suivante, recherche, classes sans enseignant', (
+    testWidgets('page de 50, suivante, recherche, classes sans enseignant', (
       WidgetTester tester,
     ) async {
-      final ClassesAdminDemo port = ClassesAdminDemo(classes: _tout());
-      // Assez haut pour que les 25 lignes et le pied de liste soient poses.
-      await _monter(tester, port: port, taille: const Size(1440, 4000));
-      // L1 (01/11/2026) : la vue par defaut montre les classes ouvertes
-      // (actives et en attente d'enseignant), rien n'est efface.
-      final int ouvertes = paginerClasses(
-        _tout(),
-        const FiltreClasses(ouvertes: true),
-        page: 1,
-        taille: taillePageClasses,
-      ).total;
+      final FauxClasses port = _serveur();
+      // Assez haut pour que les 50 lignes et le pied de liste soient poses.
+      await _monter(tester, port: port, taille: const Size(1440, 8000));
+      // La vue par defaut montre les classes ouvertes : rien n'est efface.
+      final int ouvertes = port.lignes
+          .where((LigneClasse c) => !c.fermee)
+          .length;
       expect(ouvertes, lessThan(630));
       PiedDeListe pied() =>
           tester.widget<PiedDeListe>(find.byType(PiedDeListe));
-      expect((pied().debut, pied().fin, pied().total), (1, 25, ouvertes));
+      expect((pied().debut, pied().fin, pied().total), (1, 50, ouvertes));
 
-      // Page suivante.
+      // Page suivante : le curseur du serveur, jamais un decalage.
       final Finder suivante = _cle('nav-suivant');
       // Premiere page : pas de fleche « precedente » (elle disparait, jamais
       // grisee, NAV-FLECHES-1).
@@ -250,52 +261,54 @@ void main() {
       await tester.ensureVisible(suivante.first);
       await tester.tap(suivante.first);
       await tester.pumpAndSettle();
-      expect((pied().debut, pied().fin), (26, 50));
+      expect((pied().debut, pied().fin), (51, 100));
+      expect(port.appels.last.curseur, '50');
 
-      // Au bureau, recherche et filtres sont replies derriere l'icone.
-      await tester.tap(_cle('classes-bascule-filtres'));
-      await tester.pumpAndSettle();
-      await tester.tap(_cle('classes-filtre-toutes'));
-      await tester.pumpAndSettle();
+      // La vue « Toutes » : les 630 classes.
+      await toucherFiltre(tester, _cle('classes-vue-toutes'));
       expect(pied().total, 630);
-      // Recherche : la famille de 30, sur deux pages, 30 noms distincts.
+      // Recherche : la famille de 30, sur une page, 30 noms distincts.
       await tester.enterText(_cle('classes-recherche'), libelleFamilleDemo);
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
-      expect((pied().debut, pied().fin, pied().total), (1, 25, 30));
-      for (int n = 1; n <= 25; n++) {
+      expect((pied().debut, pied().fin, pied().total), (1, 30, 30));
+      expect(port.appels.last.recherche, libelleFamilleDemo);
+      expect(find.text(libelleFamilleDemo), findsWidgets);
+      for (int n = 2; n <= 30; n++) {
         expect(
-          find.text('$libelleFamilleDemo · n° $n'),
+          find.text(nomClasseDistinct(libelleFamilleDemo, numero: n)),
           findsOneWidget,
           reason: 'n° $n',
         );
       }
 
-      // « En attente d'enseignant » : les classes sans enseignant.
-      await tester.tap(_cle('classes-filtre-attente'));
-      await tester.pumpAndSettle();
+      // « Sans enseignant » : le serveur filtre, les trois classes se lisent.
+      await toucherFiltre(tester, _cle('classes-vue-sans_enseignant'));
+      expect(port.appels.last.vue, VueClasses.sansEnseignant);
       expect((pied().debut, pied().fin, pied().total), (1, 3, 3));
       for (final int n in numerosSansEnseignantDemo) {
-        expect(find.text('$libelleFamilleDemo · n° $n'), findsOneWidget);
+        expect(
+          find.text(
+            n == 1
+                ? libelleFamilleDemo
+                : nomClasseDistinct(libelleFamilleDemo, numero: n),
+          ),
+          findsOneWidget,
+        );
       }
-      expect(find.text(t.admin.groupes.liste.sansEnseignant), findsWidgets);
-      // Au bureau, l'etat se lit sous le nom.
-      expect(find.text(t.admin.groupes.liste.etatAttente), findsWidgets);
+      expect(find.text(t.ge.classes.sansEnseignant), findsWidgets);
+      // Au bureau, la phase se lit sous le nom.
+      expect(find.text(t.ge.classes.phase.sansEnseignant), findsWidgets);
       verifierUnSeulBoutonPlein(tester);
       await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('chargement : le squelette', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        port: ClassesAdminDemo(
-          classes: _tout(),
-          latence: const Duration(seconds: 1),
-        ),
-        attendre: false,
-      );
+      final FauxClasses port = _serveur()..attente = Completer<void>();
+      await _monter(tester, port: port, attendre: false);
       await tester.pump();
       expect(find.byType(Skeleton), findsWidgets);
-      await tester.pump(const Duration(seconds: 2));
+      port.attente!.complete();
       await tester.pumpAndSettle();
       expect(find.byType(Skeleton), findsNothing);
       await tester.pumpWidget(const SizedBox());
@@ -304,73 +317,63 @@ void main() {
     testWidgets('erreur : une phrase et « Reessayer »', (
       WidgetTester tester,
     ) async {
-      final ClassesAdminDemo port = ClassesAdminDemo(
-        classes: _tout(),
-        horsLigne: true,
-      );
+      final FauxClasses port = _serveur()..erreur = Exception('x');
       await _monter(tester, port: port);
-      expect(find.text(t.admin.groupes.erreur), findsOneWidget);
-      port.horsLigne = false;
+      expect(find.text(t.ge.classes.erreur), findsOneWidget);
+      port.erreur = null;
+      final int avant = port.appels.length;
       await tester.tap(find.text(t.commun.reessayer));
       await tester.pumpAndSettle();
-      expect(find.text(t.admin.groupes.erreur), findsNothing);
-      expect(port.pagesDemandees, greaterThanOrEqualTo(2));
+      expect(find.text(t.ge.classes.erreur), findsNothing);
+      expect(port.appels.length, greaterThan(avant));
       await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('hors ligne sans donnees : ce qui manque, une relecture', (
       WidgetTester tester,
     ) async {
-      final ClassesAdminDemo port = ClassesAdminDemo(
-        classes: _tout(),
-        horsLigne: true,
-      );
+      final FauxClasses port = _serveur()..erreur = Exception('x');
       await _monter(tester, port: port, horsLigneReseau: true);
       expect(_cle('classes-sans-donnees'), findsOneWidget);
       expect(find.text(t.admin.groupes.sansDonnees), findsOneWidget);
       // Le bandeau dit l'absence de reseau ; le bloc ne la redit pas.
-      expect(find.text(t.admin.groupes.erreur), findsNothing);
+      expect(find.text(t.ge.classes.erreur), findsNothing);
       expect(find.byType(EtatSansDonnees), findsOneWidget);
-      port.horsLigne = false;
+      port.erreur = null;
       await tester.tap(find.text(t.commun.reessayer));
       await tester.pumpAndSettle();
       expect(_cle('classes-sans-donnees'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('recherche : une seule requete, 300 ms apres la derniere '
-        'frappe', (WidgetTester tester) async {
-      final ClassesAdminDemo port = ClassesAdminDemo(classes: _tout());
+    testWidgets('recherche : une seule requete, apres la derniere frappe', (
+      WidgetTester tester,
+    ) async {
+      final FauxClasses port = _serveur();
       await _monter(tester, port: port);
-      await tester.tap(_cle('classes-bascule-filtres'));
-      await tester.pumpAndSettle();
-      final int avant = port.pagesDemandees;
-      for (final String texte in <String>['a', 'am', 'ama']) {
+      final int avant = port.appels.length;
+      for (final String texte in <String>['sa', 'say', 'sayy']) {
         await tester.enterText(_cle('classes-recherche'), texte);
         await tester.pump(const Duration(milliseconds: 100));
       }
       // 200 ms depuis la premiere frappe, 100 depuis la derniere : rien.
-      expect(port.pagesDemandees, avant);
-      await tester.pump(const Duration(milliseconds: 250));
+      expect(port.appels.length, avant);
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
-      expect(port.pagesDemandees, avant + 1);
+      expect(port.appels.length, avant + 1);
       await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('vide, et vide avec ce filtre', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        port: ClassesAdminDemo(classes: const <ClasseListee>[]),
-      );
-      expect(find.text(t.admin.groupes.aucun), findsOneWidget);
+      await _monter(tester, port: FauxClasses());
+      expect(find.text(t.ge.classes.vide), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
 
-      await _monter(tester, port: ClassesAdminDemo(classes: _tout()));
-      await tester.tap(_cle('classes-bascule-filtres'));
-      await tester.pumpAndSettle();
+      await _monter(tester, port: _serveur());
       await tester.enterText(_cle('classes-recherche'), 'zzz');
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.pumpAndSettle();
-      expect(find.text(t.admin.groupes.aucunAvecCeFiltre), findsOneWidget);
+      expect(find.text(t.ge.classes.videFiltre), findsOneWidget);
       expect(find.byType(EmptyState), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
@@ -383,7 +386,7 @@ void main() {
         ) async {
           await _monter(
             tester,
-            port: ClassesAdminDemo(classes: _tout()),
+            port: _serveur(),
             taille: const Size(320, 2400),
             echelle: 2,
             direction: direction,
@@ -398,7 +401,7 @@ void main() {
             // (meme exception dans classe_form_1_test).
             exceptions: <String>{
               t.admin.groupes.liste.rechercheLibelle,
-              t.admin.groupes.liste.rechercheAide,
+              t.ge.classes.rechercheAide,
             },
           );
           verifierUnSeulBoutonPlein(tester);
