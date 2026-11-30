@@ -21,11 +21,17 @@ Sans mixité, les filles de 6 à 13 ans ne pouvaient être confiées qu'à 44 en
 258 enseignants (214 hommes, 44 femmes), soit jusqu'à **642 classes** par semaine, d'après leurs disponibilités déclarées et le
 nombre de classes que chacun souhaite. Ce sont des déclarations, aucun entretien n'est encore fait.
 
-## Ce qui n'est pas encore fait (état au 30/11/2026)
+## Ce qui existe, ce qui manque (état au 30/11/2026)
 
-- **Code : rien.** Aujourd'hui la direction peut déjà rendre une classe mixte à la main (`groupes.mixte`, D1). Le regroupement
-  automatique ne propose pas encore de lui-même une classe mixte pour les 6 à 13 ans : c'est un lot à part, qui n'est pas lancé.
-- Question ouverte au directeur : une classe mixte de 6 à 13 ans est-elle mixte **par défaut**, ou seulement **quand il manque
-  une enseignante** ? Tant que ce n'est pas tranché, le réglage reste manuel, classe par classe.
-- Texte aux familles : la page d'inscription annonce des « classes non mixtes » ; elle doit dire que les classes de 6 à 13 ans
-  peuvent être mixtes avant qu'une première classe mixte soit créée pour une famille qui ne l'a pas su.
+- **Texte aux familles corrigé le 30/11** (« Ce que le directeur a dit », second message du jour : faire savoir qu'on a des
+  enseignantes, sans dire qu'il n'y a pas de mixité) : `onboarding.genre.dit`, en français, anglais et arabe, à la question du
+  genre de l'inscription. L'ancien texte disait « elles ne sont pas mixtes par défaut ».
+- **Réglage déjà présent** : la direction peut ouvrir « les classes mixtes pour les enfants » (`classes.mixite_enfants`, écran
+  Réglages) et rendre une classe mixte à la main (`groupes.mixte`). **Écart** : ce réglage vaut pour **tous les enfants, de 6 à
+  17 ans** ; rien ne limite aujourd'hui la mixité à 13 ans. L'activer tel quel permettrait des classes mixtes de 14 à 17 ans,
+  contraire à cette décision. Ne pas l'activer avant le lot qui ajoute la limite de 13 ans.
+- Le regroupement automatique ne propose pas de lui-même une classe mixte : lot à part, non lancé.
+- Question ouverte au directeur : une classe de 6 à 13 ans est-elle mixte **par défaut**, ou seulement **quand il manque une
+  enseignante** ?
+- Les textes de la direction (`genreContexte`, `genreMixteDetailEnfants`) décrivent le réglage actuel et restent tels quels
+  jusqu'au lot qui ajoute la limite de 13 ans.
