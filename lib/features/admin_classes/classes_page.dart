@@ -492,12 +492,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
 
   // ----------------------------------------------------------- commandes
 
-  Widget _champRecherche() => KeyedSubtree(
+  Widget _champRecherche({bool compact = false}) => KeyedSubtree(
     key: _cleChampRecherche,
     child: ChampRecherche(
       cleChamp: ClassesPage.cleRecherche,
       cleEffacer: const ValueKey<String>('classes-recherche-effacer'),
       controleur: _saisie,
+      compact: compact,
       libelle: t.admin.groupes.liste.rechercheLibelle,
       aide: t.ge.classes.rechercheAide,
       onChange: _chercher,
@@ -659,12 +660,15 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               if (!_horaire)
-                SizedBox(width: _largeurRecherche, child: _champRecherche()),
+                SizedBox(
+                  width: _largeurRecherche,
+                  child: _champRecherche(compact: true),
+                ),
               _presentations(),
             ],
           ),
-          Ecart.vMd,
-          if (aVues) ...<Widget>[_vues(true, compteurs), Ecart.vMd],
+          Ecart.vSm,
+          if (aVues) ...<Widget>[_vues(true, compteurs), Ecart.vSm],
         ],
         if (bureau && _filtresOuverts) ...<Widget>[
           panneau,
@@ -749,7 +753,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   ];
 
   /// La largeur de la recherche, sur sa ligne avec le choix de presentation.
-  static const double _largeurRecherche = 260;
+  static const double _largeurRecherche = 360;
 
   /// Hors ligne, sans lecture a montrer : ce qui manque et une relecture, sans
   /// redire l'absence de reseau que le bandeau de la page porte deja.
@@ -1039,7 +1043,7 @@ class _Tableau extends ConsumerWidget {
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.classe,
           role: RoleColonne.identifiante,
-          flex: bureau ? 4 : 3,
+          flex: bureau ? 6 : 3,
           texte: nomDeClasse,
           // Au bureau : le cercle, le nom, la phase dessous.
           rendu: bureau
@@ -1047,7 +1051,7 @@ class _Tableau extends ConsumerWidget {
                   prenom: c.libelle,
                   nom: nomDeClasse(c),
                   diametre: AppAvatar.petit,
-                  roleWidget: PastillePhase(phase: c.phase),
+                  fin: PastillePhase(phase: c.phase),
                 )
               : null,
         ),
@@ -1058,7 +1062,7 @@ class _Tableau extends ConsumerWidget {
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.horaire,
-          flex: 4,
+          flex: 5,
           texte: (LigneClasse c) =>
               c.fermee ? (c.motifFin ?? '') : horaireDeClasse(c, fuseaux),
         ),
@@ -1068,22 +1072,21 @@ class _Tableau extends ConsumerWidget {
           texte: (LigneClasse c) => c.fermee
               ? ''
               : (nomEnseignantClasse(c) ?? t.ge.classes.sansEnseignant),
-          // Au telephone, le texte seul : une pastille a cote du nom ne tient
-          // pas a 320.
-          rendu: !bureau
-              ? null
-              : (BuildContext _, LigneClasse c) {
-                  if (c.fermee) return const SizedBox.shrink();
-                  final String? ens = nomEnseignantClasse(c);
-                  if (ens != null) return Text(ens);
-                  return Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: StatusPill(
-                      libelle: t.ge.classes.sansEnseignant,
-                      ton: TonEtat.alerte,
-                    ),
-                  );
-                },
+          // Au telephone, le texte et le pays : une pastille a cote du nom ne
+          // tient pas a 320.
+          rendu: (BuildContext _, LigneClasse c) {
+            if (c.fermee) return const SizedBox.shrink();
+            final String? ens = nomEnseignantClasse(c);
+            if (ens != null) return EnseignantEtPays(classe: c);
+            if (!bureau) return Text(t.ge.classes.sansEnseignant);
+            return Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: StatusPill(
+                libelle: t.ge.classes.sansEnseignant,
+                ton: TonEtat.alerte,
+              ),
+            );
+          },
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.eleves,
@@ -1117,10 +1120,11 @@ class _Tableau extends ConsumerWidget {
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.signaux,
           role: RoleColonne.aPart,
-          flex: 8,
+          flex: 7,
           texte: (LigneClasse c) =>
               signauxDeClasse(c).map((SignalDit s) => s.libelle).join(', '),
-          rendu: (BuildContext _, LigneClasse c) => PastillesSignaux(classe: c),
+          rendu: (BuildContext _, LigneClasse c) =>
+              PastillesSignaux(classe: c, max: bureau ? 2 : 3),
         ),
       ],
     );

@@ -260,6 +260,7 @@ class EnseignantLigneClasse {
     this.prenom,
     this.nom,
     this.titre,
+    this.pays,
   });
 
   /// Lit un enseignant.
@@ -269,10 +270,14 @@ class EnseignantLigneClasse {
         prenom: j['prenom'] as String?,
         nom: j['nom'] as String?,
         titre: j['titre'] as String?,
+        pays: j['pays'] as String?,
       );
 
   /// L'identifiant.
   final String id;
+
+  /// Le pays de l'enseignant, quand le serveur le rend (ENS-PAYS-1).
+  final String? pays;
 
   /// Le prenom ; nul sous identite masquee.
   final String? prenom;

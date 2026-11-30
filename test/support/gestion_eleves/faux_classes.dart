@@ -29,6 +29,8 @@ LigneClasse ligneClasse(
   int numero = 1,
   String? langue = 'Français',
   String? enseignant = 'Idrissa Kone',
+  String? enseignantId,
+  String? enseignantPays,
   List<CreneauLigneClasse> creneaux = const <CreneauLigneClasse>[
     CreneauLigneClasse(jour: 3, heure: 18, duree: 60),
   ],
@@ -55,9 +57,10 @@ LigneClasse ligneClasse(
   enseignant: enseignant == null
       ? null
       : EnseignantLigneClasse(
-          id: 't-$id',
+          id: enseignantId ?? 't-$id',
           prenom: enseignant.split(' ').first,
           nom: enseignant.split(' ').last,
+          pays: enseignantPays,
         ),
   mesures: mesures,
   motifFin: motifFin,
@@ -80,6 +83,7 @@ LigneClasse ligneDeGroupe(GroupeAdmin g, {int numero = 1}) => ligneClasse(
   enseignant: g.teacherId.isEmpty
       ? null
       : '${g.teacherPrenom ?? ''} ${g.teacherNom ?? ''}'.trim(),
+  enseignantId: g.teacherId,
   creneaux: <CreneauLigneClasse>[
     CreneauLigneClasse(jour: g.creneau.jour, heure: g.creneau.heure, duree: 60),
   ],

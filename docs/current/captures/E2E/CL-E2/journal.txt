@@ -35,9 +35,11 @@ Reproduire les références :
   (ouvre `classes.html#ecran=classes&w=1440&etat=contenu&lang=fr&theme=light&nu=1`, capture l'élément `#cadre` ; la grille,
   « Par horaire » et les filtres se choisissent par clic sur `[data-aff]` et `[data-act="filtres"]`).
 
-Mesures (coque complète, 900 de haut, vingt classes ouvertes, `classes_volume_*`) : lignes de classe ENTIÈRES visibles
-  1280 : 6 · 1366 : 8 · 1440 : 8. La règle d'étude (au moins 10 à 1440 × 900) n'est PAS tenue : la maquette met deux lignes
-  par classe (nom, phase dessous) et deux lignes d'horaire (heure chez la personne, puis La Mecque).
+Mesures (coque complète, 900 de haut, vingt classes ouvertes, `classes_volume_*`), après densification (30/11/2026) :
+  vingt classes ordinaires (un créneau, au plus un signal) : 10 lignes entières à 1280, 1366 et 1440 : la règle du directeur est tenue.
+  vingt classes dont les quatre de la maquette en tête (deux signaux et « +1 », parfois deux créneaux) : 9 à 1280, 1366 et 1440.
+  Moyens : recherche compacte de 48 sur la ligne des vues, phase à droite du nom (une ligne par classe), au plus deux pastilles de
+  signal puis « +n » au bureau, écarts de barre d'outils réduits. Le pays de l'enseignant est sous son nom (ENS-PAYS-1).
 
 Écarts restants avec la maquette (liste honnête, avec leur raison) :
   1. Recherche et choix Liste / Grille / Par horaire sont sur une ligne sous le titre, pas sur la ligne du titre : la coque

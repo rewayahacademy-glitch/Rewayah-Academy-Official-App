@@ -62,11 +62,7 @@ abstract final class RoutesGestionEleves {
   /// seules candidatures.
   static bool estPageGestion(String chemin) {
     bool sous(String base) => chemin == base || chemin.startsWith('$base/');
-    return sous(inscriptions) ||
-        sous(eleves) ||
-        sous(familles) ||
-        sous(equipe) ||
-        sous(classes);
+    return sous(inscriptions) || sous(eleves) || sous(familles) || sous(equipe);
   }
 
   /// L'adresse de la page Inscriptions ouverte sur une file.

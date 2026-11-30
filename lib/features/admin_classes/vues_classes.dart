@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/admin/service_groupes.dart'
+    show GroupeAdmin, groupesProvider;
 import '../../core/gestion_eleves/modeles_classes.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -16,6 +18,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
+import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_classes.dart';
@@ -124,7 +127,7 @@ class PastillesSignaux extends StatelessWidget {
           StatusPill(libelle: s.libelle, ton: s.ton),
         if (tous.length > vus.length)
           Text(
-            t.ge.eleves.plusSignaux(n: '${tous.length - vus.length}'),
+            '+${tous.length - vus.length}',
             style: Theme.of(context).textTheme.labelMedium,
           ),
       ],
@@ -243,10 +246,15 @@ class CarteClasse extends StatelessWidget {
               spacing: AppSpacing.md,
               children: <Widget>[
                 Expanded(
-                  child: Text(
-                    ens ?? t.ge.classes.sansEnseignant,
-                    style: textes.bodyMedium,
-                  ),
+                  child: ens == null
+                      ? Text(
+                          t.ge.classes.sansEnseignant,
+                          style: textes.bodyMedium,
+                        )
+                      : EnseignantEtPays(
+                          classe: classe,
+                          style: textes.bodyMedium,
+                        ),
                 ),
                 EffectifSur(classe: classe),
               ],
@@ -335,4 +343,53 @@ class MentionHeures extends StatelessWidget {
           .applyTo(Theme.of(context).textTheme.bodySmall!),
     ),
   );
+}
+
+/// Le pays de chaque enseignant, par son identifiant. `lister_classes` ne le
+/// rend pas encore : on le lit dans la lecture des classes de la direction
+/// (ENS-PAYS-1). Une lecture qui echoue ne rend rien : jamais un pays invente.
+final FutureProvider<Map<String, String>> paysDesEnseignantsProvider =
+    FutureProvider<Map<String, String>>((Ref ref) async {
+      try {
+        final List<GroupeAdmin> groupes = await ref.watch(
+          groupesProvider.future,
+        );
+        return <String, String>{
+          for (final GroupeAdmin g in groupes)
+            if (g.teacherId.isNotEmpty && (g.teacherPays ?? '').isNotEmpty)
+              g.teacherId: g.teacherPays!,
+        };
+      } on Object {
+        return const <String, String>{};
+      }
+    });
+
+/// Le nom de l'enseignant d'une classe et, dessous, son pays (ENS-PAYS-1).
+class EnseignantEtPays extends ConsumerWidget {
+  /// Cree le bloc.
+  const EnseignantEtPays({required this.classe, this.style, super.key});
+
+  /// La classe.
+  final LigneClasse classe;
+
+  /// Le style du nom.
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final EnseignantLigneClasse? e = classe.enseignant;
+    final String? nom = nomEnseignantClasse(classe);
+    if (e == null || nom == null) return const SizedBox.shrink();
+    final String? pays =
+        e.pays ?? ref.watch(paysDesEnseignantsProvider).value?[e.id];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(nom, style: style),
+        if (PaysEnseignant.nomAffichable(pays) != null)
+          PaysEnseignant(pays: pays),
+      ],
+    );
+  }
 }

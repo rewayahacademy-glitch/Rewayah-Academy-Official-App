@@ -258,7 +258,42 @@ void main() {
       ),
   ];
 
+  /// Vingt classes ordinaires : un creneau, au plus un signal.
+  List<LigneClasse> volumeOrdinaire() => <LigneClasse>[
+    for (int i = 0; i < 20; i++)
+      ligneClasse(
+        'o$i',
+        'Classe ${String.fromCharCode(65 + i)}',
+        effectif: i % 5,
+        signaux: i.isEven ? <String>['sous_minimum'] : const <String>[],
+        enseignant: 'Prof ${String.fromCharCode(65 + i)}',
+      ),
+  ];
+
   for (final double largeur in <double>[1280, 1366, 1440]) {
+    testWidgets('coque complete : lignes ordinaires visibles a $largeur', (
+      WidgetTester tester,
+    ) async {
+      final List<LigneClasse> lignes = volumeOrdinaire();
+      await _monter(
+        tester,
+        largeur: largeur,
+        faux: FauxClasses(lignes: lignes),
+      );
+      int visibles = 0;
+      for (final LigneClasse c in lignes) {
+        final Finder f = find.byKey(ClassesPage.cleLigne(c.id));
+        if (f.evaluate().isEmpty) continue;
+        final Rect r = tester.getRect(f.first);
+        if (r.top >= 0 && r.bottom <= 900) visibles++;
+      }
+      // ignore: avoid_print
+      print('LIGNES-ORDINAIRES $largeur x 900 : $visibles');
+      expect(tester.takeException(), isNull);
+      // La regle du directeur : au moins dix a 1440 x 900.
+      if (largeur >= 1440) expect(visibles, greaterThanOrEqualTo(10));
+    });
+
     testWidgets('coque complete : lignes visibles a $largeur x 900', (
       WidgetTester tester,
     ) async {
@@ -282,7 +317,7 @@ void main() {
       expect(tester.takeException(), isNull);
       // La regle d'etude vise dix lignes ; avec deux lignes de texte par
       // classe (la maquette), la mesure est dite dans la PR.
-      expect(visibles, greaterThanOrEqualTo(6));
+      expect(visibles, greaterThanOrEqualTo(9));
     });
   }
 
