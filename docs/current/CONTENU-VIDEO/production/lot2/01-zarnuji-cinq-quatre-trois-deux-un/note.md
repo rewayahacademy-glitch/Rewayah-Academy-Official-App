@@ -1,7 +1,8 @@
 # Note · Lot 2, n° 01 · « Il oublie sa sourate : la règle d'az-Zarnûjî »
 
-Série « Nos héros », pilier 5. Récit estimé à 87 s (216 mots), plus 6 s de générique. Écrit le 29/11/2026.
-**Non validé par le directeur. Aucune voix, aucun rendu. Tous les `quand` sont estimés, à recaler après la voix.**
+Série « Nos héros », pilier 5. Écrit le 29/11/2026 ; **valeur ajoutée et rendu le 29-30/11/2026** (consigne « valeur » du directeur).
+Voix « coral » générée (≈ 102 s), `quand` recalés sur la voix, rendu 118,5 s générique compris. **Non validé par le directeur, voix non écoutée.**
+Réplique 11 reformulée (« un peu moins chaque soir ») : « de moins en moins » était entendu « de mois en mois » par whisper.
 
 ## Résumé
 
@@ -16,6 +17,14 @@ La vidéo finit par la méthode à faire le soir même.
 **Faire réviser son enfant en 5-4-3-2-1** : le dernier passage appris cinq fois, le précédent quatre, puis trois, deux,
 une ; le lendemain tout se décale d'un cran, donc chaque passage revient cinq soirs de suite ; puis une vraie nuit.
 En une phrase : « peu, souvent, puis une vraie nuit ».
+
+## Valeur (consigne du directeur, 29/11/2026)
+
+- **Après cette vidéo, le spectateur pensera** : « notre tradition savait apprendre ; pour la mémoire de mon enfant, une réponse est déjà chez nous. »
+- **Phrase (réplique 13, plan `duo`, le directeur grand)** : « Cette règle a huit siècles, écrite par un maître musulman. Notre tradition savait apprendre. Pour la mémoire de vos enfants, une réponse est déjà chez nous. » Titre : « Notre tradition savait apprendre : une réponse est déjà chez nous. »
+- **Ce que la source permet de dire** : az-Zarnûjî a écrit la règle 5-4-3-2-1 (texte lu) ; « une réponse », pas « la réponse » ; la recherche citée (2006) « va dans le même sens », elle ne prouve rien sur le Coran ni sur les enfants.
+- **Garde-fous** : aucune comparaison avec un autre peuple ou une autre pédagogie ; ni « avant l'Occident » ni « il l'avait découvert » ; fierté tranquille, pas de prêche.
+- Ordre : méthode (répliques 10 à 12), puis valeur (13), puis le rappel du plan `fin` (« Notre tradition savait apprendre. »).
 
 ## Sources ouvertes le 29/11/2026
 

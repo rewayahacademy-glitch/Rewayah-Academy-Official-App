@@ -1,7 +1,7 @@
 # Note · Lot 2, n° 03 · « Avant le cours : ce que la mère de l'imam Mâlik faisait »
 
-Série « Nos héros », pilier 1. Récit estimé à 80 s (197 mots), plus 6 s de générique. Écrit le 29/11/2026.
-**Non validé par le directeur. Aucune voix, aucun rendu. `quand` estimés.**
+Série « Nos héros », pilier 1. Écrit le 29/11/2026 ; **valeur ajoutée et rendu le 29-30/11/2026**.
+Voix « coral » générée (≈ 90 s), `quand` recalés, rendu 102 s générique compris. Réplique 10 reformulée (« quand le cours est fini ») : « et après le cours » était entendu « et apprends le cours » par whisper. **Non validé, voix non écoutée.**
 
 ## Résumé
 
@@ -16,6 +16,15 @@ choses : elle l'a préparé, et elle lui a dit quoi regarder. La vidéo finit pa
 **Préparer son enfant en cinq minutes avant le cours** (tenue propre, place calme, mushaf ouvert), **lui dire une
 phrase** (« regarde comment ton enseignant se tient, comment il écoute, comment il parle ») et **lui poser une question
 après** (« qu'as-tu remarqué chez lui ? »). En une phrase : « d'abord la tenue, ensuite la leçon ».
+
+## Valeur (consigne du directeur, 29/11/2026)
+
+- **Après cette vidéo, le spectateur pensera** : « l'éducation que nous recevons de l'islam forme d'abord la personne ; devant la pression de la réussite, une mère d'il y a treize siècles m'indique l'ordre. »
+- **Phrase (réplique 12, plan `duo`)** : « Notre éducation forme d'abord le caractère, avant les notes. Quand tout presse votre enfant de réussir vite, cette mère nous rappelle l'ordre : d'abord la personne. » Titre : « D'abord le caractère, avant les notes. »
+- **Ce que la source permet de dire** : la mère de Mâlik, selon le récit rapporté, l'habille et lui dit d'apprendre l'adab de Rabî'a avant sa science ; « cette mère nous rappelle l'ordre » est une **lecture de Praxis**, pas une parole de la mère (la vidéo ne lui prête aucun mot qu'elle n'ait dit selon la source). « Notre éducation » est une phrase d'identité, pas un fait historique : elle ne désigne aucune autre éducation.
+- **Garde-fous** : « avant les notes » n'attaque aucune école ; pas de reproche aux parents.
+- Ordre : trois gestes (8 à 10), rappel (11), puis valeur (12).
+- **« Adab » reste rendu par « sa façon d'être »** (le directeur n'a pas répondu ; point resté tel quel).
 
 ## Sources ouvertes le 29/11/2026
 

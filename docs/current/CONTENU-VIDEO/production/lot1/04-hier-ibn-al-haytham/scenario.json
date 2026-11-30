@@ -1,6 +1,6 @@
 {
  "serie": "Hier",
- "titre": "Ibn al-Haytham et la lumière",
+ "titre": "Ibn al-Haytham, un héros à nous",
  "numero": "Épisode 2",
  "sources": [
   {
@@ -9,6 +9,13 @@
    "auteur": "Encyclopædia Britannica",
    "reference": "naissance et mort vers 965 et vers 1040, Kitāb al-manāẓir, influence ; consulté le 29/11/2026",
    "url": "britannica.com/biography/Ibn-al-Haytham"
+  },
+  {
+   "type": "Encyclopédie",
+   "titre": "« Ibn al-Haytham »",
+   "auteur": "Wikipédia (en anglais)",
+   "reference": "a écrit un traité de théologie islamique et un traité sur la direction de la qibla ; consulté le 30/11/2026",
+   "url": "en.wikipedia.org/wiki/Ibn_al-Haytham"
   },
   {
    "type": "Encyclopédie",
@@ -104,13 +111,98 @@
   },
   {
    "id": "07",
-   "texte": "Quand vous ouvrez les yeux, la lumière entre : il l'avait compris.",
-   "en": "Open your eyes, and light comes in. | He understood that.",
+   "texte": "Vos enfants connaissent Messi, LeBron, les héros de leurs mangas. Ils ont aussi des héros à eux : Ibn al-Haytham en est un.",
+   "prononce": "Vos enfants connaissent Messi, Lé-Bronne, les héros de leurs mangas. Ils ont aussi des héros à eux : Ibn al-Haytham en est un.",
+   "en": "Your kids know Messi, LeBron, | the heroes of their manga. | They have heroes of their own: | Ibn al-Haytham is one.",
    "ar": [
-    "كلّما فتحتم أعينكم دخل الضوء إليها…",
+    "أبناؤكم يعرفون ميسي وليبرون،",
     {
-     "texte": "وقد فهم ذلك.",
-     "quand": "07+3.4"
+     "texte": "وأبطال المانغا التي يحبّونها.",
+     "quand": "07+3.66"
+    },
+    {
+     "texte": "لكنّ لهم أبطالًا منّا:",
+     "quand": "07+4.66"
+    },
+    {
+     "texte": "ابن الهيثم واحدٌ منهم.",
+     "quand": "07+6.45"
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "texte": "Un savant musulman, dont le travail a servi à des chercheurs d'Europe.",
+   "en": "A Muslim scholar, | whose work served | researchers in Europe.",
+   "ar": [
+    "عالمٌ مسلم، خدم عملُه",
+    {
+     "texte": "باحثين في أوروبا.",
+     "quand": "08+2.99"
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "texte": "Les musulmans ne sont pas en retard, comme on le croit parfois : ils ont pris part à la science. Elle fait partie de notre héritage.",
+   "en": "Muslims aren't behind, | as people sometimes think: | they took part in science. | It is part of our heritage.",
+   "ar": [
+    "المسلمون ليسوا متأخّرين،",
+    {
+     "texte": "كما يُظنّ أحيانًا:",
+     "quand": "09+1.79"
+    },
+    {
+     "texte": "لقد شاركوا في العلم.",
+     "quand": "09+3.43"
+    },
+    {
+     "texte": "إنّه جزءٌ من تراثنا.",
+     "quand": "09+5.07"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "texte": "Pour voir ce qu'il décrivait : en plein jour, dans une pièce sombre, couvrez la fenêtre d'un carton percé d'un petit trou. Regardez le mur d'en face.",
+   "en": "To see what he described: | in daylight, in a dark room, | cover the window with card | pierced by a tiny hole. | Watch the wall opposite.",
+   "ar": [
+    "ولترَوا ما وصفه:",
+    {
+     "texte": "في النهار، في غرفةٍ مظلمة،",
+     "quand": "10+0.98"
+    },
+    {
+     "texte": "غطّوا النافذة بكرتونةٍ",
+     "quand": "10+3.44"
+    },
+    {
+     "texte": "فيها ثقبٌ صغير،",
+     "quand": "10+5.13"
+    },
+    {
+     "texte": "وانظروا إلى الجدار المقابل.",
+     "quand": "10+6.73"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "texte": "Le dehors s'y dessine, renversé. Un petit trou, un mur clair, et un savant de chez nous.",
+   "en": "The outside draws itself there, | upside down. | A tiny hole, a pale wall, | and a scholar of our own.",
+   "ar": [
+    "يرتسم العالم الخارجيّ هناك",
+    {
+     "texte": "مقلوبًا.",
+     "quand": "11+1.32"
+    },
+    {
+     "texte": "ثقبٌ صغير، وجدارٌ فاتح،",
+     "quand": "11+2.47"
+    },
+    {
+     "texte": "وعالمٌ من أهلنا.",
+     "quand": "11+4.52"
     }
    ]
   }
@@ -169,18 +261,13 @@
      }
     ]
    },
-   "directeur": {
-    "de": 0.0,
-    "a": 7.033,
-    "vitesse": 1.024,
-    "miroir": true
-   },
    "titre": {
     "fin": "Une question de lumière :",
     "fort": "comment voit-on ?",
     "petit": true,
     "quand": "01+0.3"
-   }
+   },
+   "directeur_taille": "grand"
   },
   {
    "decor": "visuel",
@@ -224,7 +311,8 @@
     "quand_etiquette": "03+1.5",
     "quand_sous": "03+2.1",
     "quand_nom": "03+0.1"
-   }
+   },
+   "directeur_taille": "medaillon"
   },
   {
    "decor": "visuel",
@@ -315,7 +403,8 @@
      "texte": "Il y discute de la *chambre noire*, connue depuis l'*Antiquité*.",
      "quand": "04+0.3"
     }
-   ]
+   ],
+   "directeur_taille": "medaillon"
   },
   {
    "decor": "visuel",
@@ -397,7 +486,8 @@
     "fort": "la méthode scientifique ?",
     "petit": true,
     "largeur": 880,
-    "quand": "05+0.1"
+    "quand": "05+0.1",
+    "haut": 410
    },
    "cartes": [
     {
@@ -407,7 +497,8 @@
      "quand": "05+3.0",
      "position": "bas"
     }
-   ]
+   ],
+   "directeur_taille": "medaillon"
   },
   {
    "decor": "praxis",
@@ -467,12 +558,14 @@
      "quand": "06+0.3",
      "haut": 470
     }
-   ]
+   ],
+   "directeur_taille": "medaillon"
   },
   {
    "decor": "duo",
    "repliques": [
-    "07"
+    "07",
+    "08"
    ],
    "fond": [
     {
@@ -487,61 +580,259 @@
     },
     {
      "type": "oiseaux",
-     "n": 2,
-     "y": 280,
-     "vitesse": 60
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
     }
    ],
+   "titre": {
+    "fin": "Un héros à nous :",
+    "fort": "Ibn al-Haytham",
+    "petit": true,
+    "quand": "07+5.58"
+   },
    "praxis": {
     "actions": [
      {
-      "quand": "07+0.2",
+      "quand": "07+0.00",
       "action": "regarder",
       "cible": "camera",
-      "duree": 1.2
+      "duree": 1.0
      },
      {
-      "quand": "07+2.1",
+      "quand": "07+2.64",
+      "action": "geste",
+      "geste": "joie",
+      "duree": 1.0
+     },
+     {
+      "quand": "07+5.30",
       "action": "bras_ouverts",
       "duree": 1.2
      },
      {
-      "quand": "07+3.5",
-      "action": "regarder",
-      "cible": "directeur",
-      "duree": 1.1
+      "quand": "07+5.77",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
      },
      {
-      "quand": "07+3.5",
-      "action": "incliner",
-      "angle": 0.1,
+      "quand": "07+7.45",
+      "action": "regarder",
+      "cible": "directeur",
       "duree": 1.0
      },
      {
-      "quand": "07+3.9",
+      "quand": "07+7.45",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "09"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "feuillets",
+     "n": 5,
+     "zone": [
+      60,
+      560,
+      1020,
+      940
+     ],
+     "echelle": 0.6
+    },
+    {
+     "type": "nuages",
+     "y": 540,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    }
+   ],
+   "cartes": [
+    {
+     "type": "fait",
+     "sur": "Notre héritage",
+     "texte": "Les musulmans ont *pris part* à la science.",
+     "quand": "09+3.43",
+     "haut": 430
+    }
+   ],
+   "praxis": {
+    "largeur": 560,
+    "actions": [
+     {
+      "quand": "09+0.00",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.0
+     },
+     {
+      "quand": "09+3.43",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.4
+     },
+     {
+      "quand": "09+5.07",
       "action": "geste",
       "geste": "coeur",
       "duree": 1.2
      },
      {
-      "quand": "07+3.9",
+      "quand": "09+5.07",
+      "action": "expression",
+      "expression": "paisible",
+      "duree": 1.1
+     }
+    ]
+   }
+  },
+  {
+   "decor": "praxis",
+   "repliques": [
+    "10"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "feuillets",
+     "n": 5,
+     "zone": [
+      60,
+      560,
+      1020,
+      940
+     ],
+     "echelle": 0.6
+    },
+    {
+     "type": "nuages",
+     "y": 540,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    }
+   ],
+   "cartes": [
+    {
+     "type": "fait",
+     "sur": "À faire en plein jour",
+     "texte": "Pièce sombre, carton percé d'un *petit trou* : regardez le mur d'en face.",
+     "quand": "10+0.98",
+     "haut": 430
+    }
+   ],
+   "praxis": {
+    "largeur": 560,
+    "actions": [
+     {
+      "quand": "10+0.00",
+      "action": "geste",
+      "geste": "suivre",
+      "duree": 1.2
+     },
+     {
+      "quand": "10+1.57",
+      "action": "pointer",
+      "cible": "carte",
+      "duree": 1.4
+     },
+     {
+      "quand": "10+5.13",
+      "action": "geste",
+      "geste": "compte",
+      "duree": 1.4
+     },
+     {
+      "quand": "10+6.73",
+      "action": "regarder",
+      "cible": "carte",
+      "duree": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "decor": "duo",
+   "repliques": [
+    "11"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
+    }
+   ],
+   "titre": {
+    "fin": "Un petit trou, un mur clair,",
+    "fort": "un savant de chez nous.",
+    "petit": true,
+    "quand": "11+2.47"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "11+0.00",
+      "action": "geste",
+      "geste": "un",
+      "duree": 1.0
+     },
+     {
+      "quand": "11+1.32",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
+     },
+     {
+      "quand": "11+4.88",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.1
+     },
+     {
+      "quand": "11+4.88",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.0
+     },
+     {
+      "quand": "11+5.71",
+      "action": "geste",
+      "geste": "coeur",
+      "duree": 1.2
+     },
+     {
+      "quand": "11+5.71",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.0
      }
     ]
-   },
-   "directeur": {
-    "de": 7.033,
-    "a": 12.067,
-    "vitesse": 1.071,
-    "miroir": true
-   },
-   "titre": {
-    "fin": "La lumière entre.",
-    "fort": "Il l'avait compris.",
-    "petit": true,
-    "quand": "07+2.0"
    }
   },
   {
@@ -585,8 +876,10 @@
     ]
    },
    "fin_video": {
-    "appel": "Ce que nous devons à ceux d'hier."
-   }
+    "appel": "Des héros à nous."
+   },
+   "directeur_taille": "medaillon_bas"
   }
- ]
+ ],
+ "directeur_continu": true
 }

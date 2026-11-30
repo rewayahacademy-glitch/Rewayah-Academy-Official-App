@@ -127,31 +127,21 @@ for (const p of plans) {
     if (gel > 0.35) alerte(`plan ${p.n} : le directeur reste figé ${gel.toFixed(1)} s (images ${d.de} à ${d.a} s pour un plan de ${(p.fin - d.quand).toFixed(1)} s)`);
   }
 }
-// Présence continue du directeur (29/11/2026 : « toujours en vue, jamais d'apparition brusque ») : dès qu'un plan déclare
-// "directeur_etat" ou "directeur_taille" (ou la racine "directeur_continu": true), le directeur est à l'écran du début à la fin,
-// dans tous les plans, y compris `visuel` et `fin` où il devient un médaillon ; composer_directeur.py assemble la séquence.
-const ETATS_DIR = ['ecoute', 'sourire', 'surprise', 'regarde_praxis', 'hoche', 'reflechit'];
+// Présence continue du directeur (29/11/2026, deux règles du directeur) : il est à l'écran du début à la fin, dans tous les plans, y compris
+// `visuel` et `fin` où il devient un médaillon. Ce sont des PLANS LONGS CALMES (écoute neutre, sans geste), changés net de 10 à 20 s,
+// SANS FONDU ni état à choisir : composer_directeur.py les choisit seul. Le scénario ne dit que la taille (`directeur_taille`).
+// Les anciens champs `directeur_etat` / `directeur_etats` (six états, fondus enchaînés) sont supprimés : ignorés avec une alerte.
 const TAILLES_DIR = ['grand', 'medaillon', 'medaillon_bas'];
-// Deux formes pour "directeur_etat" : un texte (un état pour tout le plan) ou une liste [{ "quand", "etat" }] (changements dans le plan).
-// La liste est ramenée à : directeur_etat = le premier état (vaut dès le début du plan), directeur_etats = les suivants.
-for (const p of plans) if (Array.isArray(p.directeur_etat)) {
-  const l = p.directeur_etat.map((x) => ({ etat: x.etat, quand: quand(x.quand, p.debut) })).sort((u, v) => u.quand - v.quand);
-  p.directeur_etat = l.length ? l[0].etat : undefined;
-  p.directeur_etats = [...(p.directeur_etats || []).map((x) => ({ etat: x.etat, quand: x.quand })), ...l.slice(1)].sort((u, v) => u.quand - v.quand);
-  p.directeur_etats = p.directeur_etats.map((x) => ({ etat: x.etat, quand: x.quand, _abs: true }));
-}
-const continu = sc.directeur_continu === true || plans.some((p) => p.directeur_etat !== undefined || p.directeur_taille !== undefined || p.directeur_etats !== undefined);
+const continu = sc.directeur_continu === true || plans.some((p) => p.directeur_taille !== undefined || p.directeur_etat !== undefined || p.directeur_etats !== undefined);
 const TAILLE_DEFAUT = { duo: 'grand', fin: 'medaillon_bas' };
 if (continu) {
   for (const p of plans) {
     if (p.directeur === false) alerte(`plan ${p.n} : "directeur": false en présence continue : il reste toujours en vue (taille "medaillon" au besoin)`);
-    if (p.directeur && typeof p.directeur === 'object') alerte(`plan ${p.n} : fenêtre "directeur" {de, a} ignorée en présence continue : utiliser "directeur_etat" (ou une vraie prise ajoutée à la bibliothèque)`);
+    if (p.directeur && typeof p.directeur === 'object') alerte(`plan ${p.n} : fenêtre "directeur" {de, a} ignorée en présence continue (les plans longs sont choisis seuls)`);
     delete p.directeur;
-    p.directeur_etat = p.directeur_etat ?? 'ecoute';
+    if (p.directeur_etat !== undefined || p.directeur_etats !== undefined) { alerte(`plan ${p.n} : "directeur_etat" supprimé (règle du 29/11/2026 : plans longs calmes, sans états ni fondus) : retirer le champ du scénario`); delete p.directeur_etat; delete p.directeur_etats; }
     p.directeur_taille = p.directeur_taille ?? TAILLE_DEFAUT[p.decor] ?? 'medaillon';
-    if (!ETATS_DIR.includes(p.directeur_etat)) alerte(`plan ${p.n} : directeur_etat « ${p.directeur_etat} » inconnu (${ETATS_DIR.join(', ')})`);
     if (!TAILLES_DIR.includes(p.directeur_taille)) alerte(`plan ${p.n} : directeur_taille « ${p.directeur_taille} » inconnue (${TAILLES_DIR.join(', ')})`);
-    if (p.directeur_etats) p.directeur_etats = p.directeur_etats.map((x) => { if (!ETATS_DIR.includes(x.etat)) alerte(`plan ${p.n} : état « ${x.etat} » inconnu`); return { etat: x.etat, quand: x._abs ? x.quand : quand(x.quand, p.debut) }; });
   }
 }
 // Règle du directeur (29/11/2026) : aucune vidéo sans générique des sources ; chaque fait, verset ou hadith cité y figure.
@@ -389,7 +379,7 @@ for (const p of plans) {
     chrono += `  réplique ${id} : ${r.debut.toFixed(2)} à ${(r.debut + r.finVoix).toFixed(2)} s   « ${r.texte} »\n`;
     if (mots[id]) chrono += '    ' + mots[id].mots.map((w) => `${w.mot} ${id}+${w.debut}`).join(' | ') + '\n';
   }
-  if (continu) chrono += `  directeur : ${p.directeur_etat}, ${p.directeur_taille}${p.directeur_etats ? ' ; puis ' + p.directeur_etats.map((x) => x.etat + ' à ' + x.quand.toFixed(2) + ' s').join(', ') : ''}\n`;
+  if (continu) chrono += `  directeur : taille ${p.directeur_taille}\n`;
   else if (p.directeur) chrono += `  directeur : images de ${p.directeur.de} à ${p.directeur.a} s de la prise\n`;
 }
 if (arg('sans-video', false)) chrono += mesuresSon; // le niveau des effets se règle sans rendre la vidéo
@@ -501,7 +491,9 @@ function performance(cibles) {
     const r = spawnSync('python3', ['-I', path.join(__dirname, 'composer_directeur.py'), projet, bib, ...imgs, '--graine', sc.titre || ''], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 });
     process.stdout.write(r.stdout.toString().slice(-4000));
     if (r.status !== 0) { console.error(r.stderr.toString().slice(-3000)); throw new Error('l\'assemblage du directeur a échoué'); }
-    fs.appendFileSync(path.join(sortie, 'chronologie.txt'), '\nDirecteur (journal des raccords) :\n' + r.stdout.toString().split('\n').filter((l) => l.startsWith('image ')).map((l) => '  ' + l).join('\n') + '\n');
+    const lignes = r.stdout.toString().split('\n');
+    fs.appendFileSync(path.join(sortie, 'chronologie.txt'), '\nDirecteur (plans longs, coupes nettes, aucun fondu) :\n' + lignes.filter((l) => l.startsWith('plan ')).map((l) => '  ' + l).join('\n') + '\n' + lignes.filter((l) => l.startsWith('ALERTE')).map((l) => ' - ' + l).join('\n') + '\n');
+    for (const l of lignes) if (l.startsWith('ALERTE')) console.warn(l);
   }
   await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
   const port = serveur.address().port;

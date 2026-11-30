@@ -2,7 +2,6 @@
  "serie": "Nos héros",
  "titre": "Pourquoi le mushaf de votre enfant porte « Hafs, d'après 'Âsim »",
  "numero": "Épisode 2",
- "_a_caler": "Tous les « quand » sont ESTIMÉS à 2,6 mots par seconde, sans voix générée. Après voix.cjs, lire chronologie.txt et recaler chaque « quand » sur le mot dit (video-rewayah §3, étapes 6 et 7). Le champ directeur_etat est lu par la bibliothèque d'états du directeur (autre équipe) ; il n'y a aucune fenêtre de prise.",
  "sources": [
   {
    "type": "Ouvrage",
@@ -50,15 +49,15 @@
     "…على صفحته الأخيرة.",
     {
      "texte": "قلّ من يقرؤها.",
-     "quand": "02+1.9"
+     "quand": "02+2.85"
     },
     {
      "texte": "فيها كلمة «رواية»",
-     "quand": "02+3.9"
+     "quand": "02+4.46"
     },
     {
      "texte": "واسمان: حفص، وعاصم.",
-     "quand": "02+6.1"
+     "quand": "02+6.58"
     }
    ]
   },
@@ -71,19 +70,19 @@
     "الكوفة، قبل نحو ثلاثة عشر قرنًا.",
     {
      "texte": "عاصمٌ يُقرئ الناسَ القرآن",
-     "quand": "03+3.5"
+     "quand": "03+4.12"
     },
     {
      "texte": "كما تلقّاه عن شيوخه،",
-     "quand": "03+6.2"
+     "quand": "03+5.94"
     },
     {
      "texte": "مشافهةً، بسندٍ متّصل",
-     "quand": "03+8.6"
+     "quand": "03+8.35"
     },
     {
      "texte": "إلى النبيّ ﷺ.",
-     "quand": "03+11.3"
+     "quand": "03+11.19"
     }
    ]
   },
@@ -96,11 +95,11 @@
     "من تلاميذه اسمان بقيا.",
     {
      "texte": "حفص، ابنُ زوجته،",
-     "quand": "04+2.4"
+     "quand": "04+2.51"
     },
     {
      "texte": "قرأ عليه القرآن مرارًا.",
-     "quand": "04+5.3"
+     "quand": "04+5.65"
     }
    ]
   },
@@ -113,15 +112,15 @@
     "وشعبة، وهو القائل:",
     {
      "texte": "«تعلّمتُ من عاصم خمسًا خمسًا،",
-     "quand": "05+2.9"
+     "quand": "05+2.58"
     },
     {
      "texte": "نحوًا من ثلاث سنين،",
-     "quand": "05+5.8"
+     "quand": "05+5.33"
     },
     {
      "texte": "في الحرّ والشتاء والأمطار».",
-     "quand": "05+7.5"
+     "quand": "05+6.59"
     }
    ]
   },
@@ -134,15 +133,15 @@
     "فخرجت عن عاصم روايتان.",
     {
      "texte": "القرآن واحد،",
-     "quand": "06+2.6"
+     "quand": "06+3.76"
     },
     {
      "texte": "وبضع مئاتٍ من الكلمات",
-     "quand": "06+3.8"
+     "quand": "06+5.26"
     },
     {
      "texte": "يختلف أداؤها بينهما.",
-     "quand": "06+5.0"
+     "quand": "06+6.32"
     }
    ]
   },
@@ -155,11 +154,11 @@
     "رواية حفص اليوم أوسعُ انتشارًا.",
     {
      "texte": "وفي المغرب العربي وغرب إفريقيا",
-     "quand": "07+2.9"
+     "quand": "07+2.95"
     },
     {
      "texte": "تشيع رواية ورش عن نافع.",
-     "quand": "07+5.5"
+     "quand": "07+5.44"
     }
    ]
   },
@@ -172,11 +171,11 @@
     "فالليلةَ تحقّقوا من ثلاثة أمور.",
     {
      "texte": "الأوّل: آخرُ صفحةٍ في مصحفه.",
-     "quand": "08+2.2"
+     "quand": "08+2.78"
     },
     {
      "texte": "بأيّ روايةٍ هو؟",
-     "quand": "08+4.3"
+     "quand": "08+5.13"
     }
    ]
   },
@@ -189,7 +188,7 @@
     "الثاني: معلّمه. اسألوه:",
     {
      "texte": "«بأيّ روايةٍ تُقرئ؟»",
-     "quand": "09+1.7"
+     "quand": "09+2.38"
     }
    ]
   },
@@ -201,7 +200,7 @@
     "الثالث: القارئ الذي يسمعه",
     {
      "texte": "في البيت. أهي الرواية نفسها؟",
-     "quand": "10+2.3"
+     "quand": "10+2.21"
     }
    ]
   },
@@ -213,23 +212,23 @@
     "فإن اختلفت الثلاثة،",
     {
      "texte": "سمع ولدكم الكلمة على وجه،",
-     "quand": "11+1.7"
+     "quand": "11+2.01"
     },
     {
      "texte": "وقرأها على وجهٍ آخر،",
-     "quand": "11+3.7"
+     "quand": "11+4.46"
     },
     {
      "texte": "فظنّ أنّه أخطأ.",
-     "quand": "11+5.4"
+     "quand": "11+6.19"
     },
     {
      "texte": "فأيَّها يتّبع؟",
-     "quand": "11+7.1"
+     "quand": "11+7.54"
     },
     {
      "texte": "معلّمه هو من يدلّكم.",
-     "quand": "11+8.6"
+     "quand": "11+9.75"
     }
    ]
   },
@@ -242,15 +241,43 @@
     "مصحفٌ ومعلّمٌ وسماع:",
     {
      "texte": "روايةٌ واحدة.",
-     "quand": "12+2.4"
+     "quand": "12+3.32"
     },
     {
      "texte": "وعلى طريقة شعبة:",
-     "quand": "12+4.0"
+     "quand": "12+4.66"
     },
     {
      "texte": "آياتٌ قليلة، في كلّ مرّة.",
-     "quand": "12+5.8"
+     "quand": "12+6.23"
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "texte": "Depuis treize siècles, des maîtres se transmettent le Coran de bouche à oreille, et la chaîne continue jusqu'à aujourd'hui. Votre enfant n'apprend pas seul : il entre dans cette chaîne.",
+   "en": "For thirteen centuries, | teachers have handed down | the Quran by word of mouth, | and the chain goes on today. | Your child isn't alone: | they step into that chain.",
+   "ar": [
+    "منذ ثلاثة عشر قرنًا",
+    {
+     "texte": "يتناقل المعلّمون القرآن",
+     "quand": "13+2.35"
+    },
+    {
+     "texte": "مشافهةً، وما زالت السلسلة",
+     "quand": "13+4.99"
+    },
+    {
+     "texte": "ممتدّةً إلى يومنا.",
+     "quand": "13+7.46"
+    },
+    {
+     "texte": "وولدكم لا يتعلّم وحده،",
+     "quand": "13+8.50"
+    },
+    {
+     "texte": "بل يدخل في هذه السلسلة.",
+     "quand": "13+11.14"
     }
    ]
   }
@@ -261,20 +288,6 @@
    "repliques": [
     "01",
     "02"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "01+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "02+2.4",
-     "etat": "reflechit"
-    },
-    {
-     "quand": "02+6.1",
-     "etat": "regarde_praxis"
-    }
    ],
    "fond": [
     {
@@ -303,43 +316,43 @@
     "fin": "La dernière page du mushaf :",
     "fort": "Hafs, 'Âsim",
     "petit": true,
-    "quand": "02+0.3"
+    "quand": "02+0.21"
    },
    "praxis": {
     "entree": true,
     "actions": [
      {
-      "quand": "01+0.1",
+      "quand": "01+0.20",
       "action": "geste",
       "geste": "porte",
       "duree": 1.2
      },
      {
-      "quand": "02+0.0",
+      "quand": "02+0.00",
       "action": "geste",
       "geste": "cherche",
       "duree": 1.3
      },
      {
-      "quand": "02+2.1",
+      "quand": "02+3.20",
       "action": "geste",
       "geste": "non",
       "duree": 1.0
      },
      {
-      "quand": "02+4.0",
+      "quand": "02+4.49",
       "action": "geste",
       "geste": "un",
       "duree": 1.0
      },
      {
-      "quand": "02+6.0",
+      "quand": "02+6.50",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.5
      },
      {
-      "quand": "02+7.4",
+      "quand": "02+7.84",
       "action": "regarder",
       "x": 748,
       "y": 790,
@@ -353,16 +366,6 @@
    "repliques": [
     "03"
    ],
-   "directeur_etat": [
-    {
-     "quand": "03+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "03+10.8",
-     "etat": "hoche"
-    }
-   ],
    "ambiance": "ambiance_bagdad",
    "visuel": {
     "type": "ville",
@@ -370,56 +373,56 @@
     "sous_etiquette": "VIIIᵉ siècle",
     "nom": "'Âsim",
     "nom_ar": "عاصم",
-    "quand_etiquette": "03+0.1",
-    "quand_sous": "03+1.6",
-    "quand_nom": "03+3.8"
+    "quand_etiquette": "03+0.24",
+    "quand_sous": "03+2.11",
+    "quand_nom": "03+4.31"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "03+0.0",
+      "quand": "03+0.00",
       "action": "regarder",
       "cible": "ville",
       "duree": 1.2
      },
      {
-      "quand": "03+1.3",
+      "quand": "03+1.97",
       "action": "pointer",
       "cible": "etiquette",
       "duree": 1.4
      },
      {
-      "quand": "03+4.0",
+      "quand": "03+4.55",
       "action": "pointer",
       "cible": "nom",
       "duree": 1.4
      },
      {
-      "quand": "03+6.7",
+      "quand": "03+6.64",
       "action": "geste",
       "geste": "suivre",
       "duree": 1.4
      },
      {
-      "quand": "03+9.2",
+      "quand": "03+8.85",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.2
      },
      {
-      "quand": "03+11.3",
+      "quand": "03+11.19",
       "action": "geste",
       "geste": "coeur",
       "duree": 1.6
      },
      {
-      "quand": "03+11.3",
+      "quand": "03+11.19",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.6
      },
      {
-      "quand": "03+11.6",
+      "quand": "03+11.37",
       "action": "incliner",
       "angle": 0.0,
       "avant": 0.8,
@@ -432,16 +435,6 @@
    "decor": "visuel",
    "repliques": [
     "04"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "04+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "04+3.6",
-     "etat": "sourire"
-    }
    ],
    "fond": [
     {
@@ -461,13 +454,13 @@
       "mot": "عاصم",
       "ar": true,
       "note": "'Âsim, le maître",
-      "quand": "04+0.2"
+      "quand": "04+0.23"
      },
      {
       "mot": "حفص",
       "ar": true,
       "note": "Hafs, le fils de sa femme",
-      "quand": "04+2.6",
+      "quand": "04+2.63",
       "fort": true
      }
     ],
@@ -476,37 +469,37 @@
    "praxis": {
     "actions": [
      {
-      "quand": "04+0.0",
+      "quand": "04+0.00",
       "action": "pointer",
       "cible": "etape1",
       "duree": 1.3
      },
      {
-      "quand": "04+1.6",
+      "quand": "04+2.22",
       "action": "geste",
       "geste": "compte",
       "duree": 1.2
      },
      {
-      "quand": "04+2.9",
+      "quand": "04+3.22",
       "action": "pointer",
       "cible": "etape2",
       "duree": 1.5
      },
      {
-      "quand": "04+4.8",
+      "quand": "04+5.01",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.1
      },
      {
-      "quand": "04+5.8",
+      "quand": "04+5.96",
       "action": "geste",
       "geste": "suivre",
       "duree": 1.3
      },
      {
-      "quand": "04+7.3",
+      "quand": "04+7.23",
       "action": "geste",
       "geste": "hoche",
       "duree": 0.9
@@ -518,20 +511,6 @@
    "decor": "visuel",
    "repliques": [
     "05"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "05+0.0",
-     "etat": "regarde_praxis"
-    },
-    {
-     "quand": "05+3.8",
-     "etat": "surprise"
-    },
-    {
-     "quand": "05+7.2",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -570,49 +549,49 @@
     "valeur": 5,
     "unite": "versets",
     "legende": "à la fois, pendant près de trois ans : Shu'ba, élève de 'Âsim",
-    "quand": "05+3.8",
-    "quand_legende": "05+0.2"
+    "quand": "05+3.33",
+    "quand_legende": "05+0.16"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "05+0.0",
+      "quand": "05+0.00",
       "action": "geste",
       "geste": "un",
       "duree": 1.1
      },
      {
-      "quand": "05+1.7",
+      "quand": "05+1.94",
       "action": "regarder",
       "cible": "legende",
       "duree": 1.1
      },
      {
-      "quand": "05+3.7",
+      "quand": "05+3.21",
       "action": "pointer",
       "cible": "chiffre",
       "duree": 1.6
      },
      {
-      "quand": "05+5.4",
+      "quand": "05+4.65",
       "action": "expression",
       "expression": "etonne",
       "duree": 1.0
      },
      {
-      "quand": "05+6.3",
+      "quand": "05+5.49",
       "action": "geste",
       "geste": "montre",
       "duree": 1.2
      },
      {
-      "quand": "05+7.9",
+      "quand": "05+6.78",
       "action": "geste",
       "geste": "etire",
       "duree": 1.3
      },
      {
-      "quand": "05+9.1",
+      "quand": "05+8.05",
       "action": "expression",
       "expression": "paisible",
       "duree": 0.9
@@ -624,16 +603,6 @@
    "decor": "praxis",
    "repliques": [
     "06"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "06+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "06+2.8",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -661,35 +630,35 @@
    "titre": {
     "fin": "Un maître, deux riwâyas :",
     "fort": "Hafs · Shu'ba",
-    "quand": "06+0.4"
+    "quand": "06+0.42"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "06+0.0",
+      "quand": "06+0.00",
       "action": "bras_ouverts",
       "duree": 1.3
      },
      {
-      "quand": "06+1.2",
+      "quand": "06+1.89",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.4
      },
      {
-      "quand": "06+2.7",
+      "quand": "06+3.79",
       "action": "geste",
       "geste": "coeur",
       "duree": 1.2
      },
      {
-      "quand": "06+4.1",
+      "quand": "06+5.68",
       "action": "geste",
       "geste": "presque",
       "duree": 1.3
      },
      {
-      "quand": "06+5.4",
+      "quand": "06+6.88",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.0
@@ -701,16 +670,6 @@
    "decor": "praxis",
    "repliques": [
     "07"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "07+0.0",
-     "etat": "reflechit"
-    },
-    {
-     "quand": "07+4.8",
-     "etat": "regarde_praxis"
-    }
    ],
    "fond": [
     {
@@ -751,7 +710,7 @@
      "type": "fait",
      "sur": "Aujourd'hui",
      "texte": "*Hafs* : la plus répandue. *Warsh* : souvent au Maghreb et en Afrique de l'Ouest.",
-     "quand": "07+0.3",
+     "quand": "07+0.44",
      "haut": 430
     }
    ],
@@ -759,32 +718,32 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "07+0.0",
+      "quand": "07+0.00",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.4
      },
      {
-      "quand": "07+1.8",
+      "quand": "07+2.16",
       "action": "geste",
       "geste": "hoche",
       "duree": 1.0
      },
      {
-      "quand": "07+3.2",
+      "quand": "07+3.66",
       "action": "tourner",
       "vers": "gauche",
       "angle": 0.4,
       "duree": 1.3
      },
      {
-      "quand": "07+4.8",
+      "quand": "07+4.72",
       "action": "geste",
       "geste": "envoie",
       "duree": 1.3
      },
      {
-      "quand": "07+6.6",
+      "quand": "07+6.07",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.2
@@ -796,16 +755,6 @@
    "decor": "praxis",
    "repliques": [
     "08"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "08+0.0",
-     "etat": "regarde_praxis"
-    },
-    {
-     "quand": "08+2.7",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -837,7 +786,7 @@
      "ar": "رواية حفص عن عاصم",
      "texte": "La dernière page de son mushaf : quelle *riwâya* ?",
      "source": "le mot à chercher : رواية (riwâya)",
-     "quand": "08+1.6",
+     "quand": "08+2.13",
      "haut": 380
     }
    ],
@@ -845,25 +794,25 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "08+0.0",
+      "quand": "08+0.00",
       "action": "geste",
       "geste": "compte",
       "duree": 1.2
      },
      {
-      "quand": "08+1.6",
+      "quand": "08+2.13",
       "action": "geste",
       "geste": "un",
       "duree": 1.0
      },
      {
-      "quand": "08+2.7",
+      "quand": "08+3.95",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.5
      },
      {
-      "quand": "08+4.6",
+      "quand": "08+5.35",
       "action": "expression",
       "expression": "reflexion",
       "duree": 1.0
@@ -875,16 +824,6 @@
    "decor": "duo",
    "repliques": [
     "09"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "09+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "09+1.7",
-     "etat": "sourire"
-    }
    ],
    "fond": [
     {
@@ -908,31 +847,31 @@
     "fin": "2 sur 3 · Son enseignant :",
     "fort": "« Quelle riwâya ? »",
     "petit": true,
-    "quand": "09+0.3"
+    "quand": "09+0.56"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "09+0.0",
+      "quand": "09+0.00",
       "action": "regarder",
       "x": 748,
       "y": 790,
       "duree": 1.2
      },
      {
-      "quand": "09+0.0",
+      "quand": "09+0.00",
       "action": "incliner",
       "angle": 0.1,
       "duree": 1.1
      },
      {
-      "quand": "09+1.4",
+      "quand": "09+1.91",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.5
      },
      {
-      "quand": "09+2.8",
+      "quand": "09+3.20",
       "action": "geste",
       "geste": "hoche",
       "duree": 0.9
@@ -944,16 +883,6 @@
    "decor": "praxis",
    "repliques": [
     "10"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "10+0.0",
-     "etat": "reflechit"
-    },
-    {
-     "quand": "10+3.2",
-     "etat": "ecoute"
-    }
    ],
    "fond": [
     {
@@ -987,7 +916,7 @@
      "type": "fait",
      "sur": "3 sur 3 · Ce qu'il écoute",
      "texte": "Le récitateur de la maison : *la même riwâya* ?",
-     "quand": "10+0.3",
+     "quand": "10+0.39",
      "haut": 430
     }
    ],
@@ -995,19 +924,19 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "10+0.0",
+      "quand": "10+0.00",
       "action": "geste",
       "geste": "cherche",
       "duree": 1.2
      },
      {
-      "quand": "10+1.8",
+      "quand": "10+1.95",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.4
      },
      {
-      "quand": "10+3.7",
+      "quand": "10+2.74",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.0
@@ -1019,16 +948,6 @@
    "decor": "praxis",
    "repliques": [
     "11"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "11+0.0",
-     "etat": "reflechit"
-    },
-    {
-     "quand": "11+6.5",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -1065,7 +984,7 @@
      "type": "fait",
      "sur": "Le choix",
      "texte": "Laquelle suivre ? *Son enseignant* vous le dira.",
-     "quand": "11+8.2",
+     "quand": "11+8.91",
      "haut": 430
     }
    ],
@@ -1073,49 +992,49 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "11+0.0",
+      "quand": "11+0.00",
       "action": "geste",
       "geste": "non",
       "duree": 1.1
      },
      {
-      "quand": "11+1.7",
+      "quand": "11+2.01",
       "action": "geste",
       "geste": "suivre",
       "duree": 1.2
      },
      {
-      "quand": "11+3.4",
+      "quand": "11+4.16",
       "action": "geste",
       "geste": "cherche",
       "duree": 1.2
      },
      {
-      "quand": "11+5.2",
+      "quand": "11+5.98",
       "action": "expression",
       "expression": "gene",
       "duree": 1.2
      },
      {
-      "quand": "11+5.4",
+      "quand": "11+6.19",
       "action": "geste",
       "geste": "gene",
       "duree": 1.2
      },
      {
-      "quand": "11+7.1",
+      "quand": "11+7.54",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.1
      },
      {
-      "quand": "11+8.4",
+      "quand": "11+9.49",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.6
      },
      {
-      "quand": "11+10.1",
+      "quand": "11+11.77",
       "action": "geste",
       "geste": "hoche",
       "duree": 0.9
@@ -1127,16 +1046,6 @@
    "decor": "duo",
    "repliques": [
     "12"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "12+0.0",
-     "etat": "sourire"
-    },
-    {
-     "quand": "12+4.4",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -1160,52 +1069,128 @@
     "fin": "Mushaf, enseignant, écoute :",
     "fort": "la même riwâya",
     "petit": true,
-    "quand": "12+0.2"
+    "quand": "12+0.20"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "12+0.0",
+      "quand": "12+0.00",
       "action": "geste",
       "geste": "compte",
       "duree": 1.4
      },
      {
-      "quand": "12+2.4",
+      "quand": "12+3.32",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.4
      },
      {
-      "quand": "12+4.2",
+      "quand": "12+4.87",
       "action": "regarder",
       "x": 748,
       "y": 790,
       "duree": 1.1
      },
      {
-      "quand": "12+4.2",
+      "quand": "12+4.87",
       "action": "incliner",
       "angle": 0.1,
       "duree": 1.0
      },
      {
-      "quand": "12+6.0",
+      "quand": "12+6.43",
       "action": "geste",
       "geste": "presque",
       "duree": 1.1
      },
      {
-      "quand": "12+7.3",
+      "quand": "12+7.52",
       "action": "geste",
       "geste": "coeur",
       "duree": 1.1
      },
      {
-      "quand": "12+7.3",
+      "quand": "12+7.52",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "decor": "duo",
+   "repliques": [
+    "13"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
+    }
+   ],
+   "titre": {
+    "fin": "Une chaîne de maîtres,",
+    "fort": "et votre enfant y entre.",
+    "petit": true,
+    "quand": "13+8.50"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "13+0.00",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.3
+     },
+     {
+      "quand": "13+0.00",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.1
+     },
+     {
+      "quand": "13+4.64",
+      "action": "geste",
+      "geste": "coeur",
+      "duree": 1.2
+     },
+     {
+      "quand": "13+4.64",
+      "action": "expression",
+      "expression": "paisible",
+      "duree": 1.0
+     },
+     {
+      "quand": "13+9.11",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
+     },
+     {
+      "quand": "13+11.14",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.0
+     },
+     {
+      "quand": "13+11.57",
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 0.9
      }
     ]
    }
@@ -1257,5 +1242,6 @@
     ]
    }
   }
- ]
+ ],
+ "directeur_continu": true
 }

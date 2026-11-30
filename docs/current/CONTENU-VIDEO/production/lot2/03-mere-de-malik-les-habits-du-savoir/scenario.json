@@ -2,7 +2,6 @@
  "serie": "Nos héros",
  "titre": "Avant le cours : ce que la mère de l'imam Mâlik faisait",
  "numero": "Épisode 3",
- "_a_caler": "Tous les « quand » sont ESTIMÉS à 2,6 mots par seconde, sans voix générée. Après voix.cjs, lire chronologie.txt et recaler chaque « quand » sur le mot dit (video-rewayah §3, étapes 6 et 7). Le champ directeur_etat est lu par la bibliothèque d'états du directeur (autre équipe) ; il n'y a aucune fenêtre de prise.",
  "sources": [
   {
    "type": "Ouvrage",
@@ -43,15 +42,15 @@
     "…ماذا تقولون لولدكم؟",
     {
      "texte": "«أسرِع»؟ «شغِّل الكاميرا»؟",
-     "quand": "02+1.9"
+     "quand": "02+1.12"
     },
     {
      "texte": "في المدينة المنوّرة،",
-     "quand": "02+4.3"
+     "quand": "02+3.54"
     },
     {
      "texte": "أمٌّ كانت تقول غير ذلك.",
-     "quand": "02+5.4"
+     "quand": "02+4.14"
     }
    ]
   },
@@ -63,11 +62,11 @@
     "نحن في القرن الثامن الميلادي.",
     {
      "texte": "صبيٌّ يسأل أمّه:",
-     "quand": "03+2.5"
+     "quand": "03+2.77"
     },
     {
      "texte": "«أذهب فأكتب العلم؟»",
-     "quand": "03+4.6"
+     "quand": "03+4.31"
     }
    ]
   },
@@ -79,15 +78,15 @@
     "فقالت: «تعالَ فالبس ثياب العلم».",
     {
      "texte": "ألبسته، ووضعت قلنسوته،",
-     "quand": "04+3.2"
+     "quand": "04+2.36"
     },
     {
      "texte": "وعمّمته فوقها،",
-     "quand": "04+5.3"
+     "quand": "04+3.83"
     },
     {
      "texte": "ثمّ قالت: «اذهب فاكتب الآن».",
-     "quand": "04+7.1"
+     "quand": "04+5.88"
     }
    ]
   },
@@ -100,11 +99,11 @@
     "وكانت تقول له:",
     {
      "texte": "«اذهب إلى ربيعة،",
-     "quand": "05+1.5"
+     "quand": "05+1.03"
     },
     {
      "texte": "فتعلّم من أدبه قبل علمه».",
-     "quand": "05+3.0"
+     "quand": "05+2.86"
     }
    ]
   },
@@ -117,11 +116,11 @@
     "ذلك الصبيّ هو مالك بن أنس،",
     {
      "texte": "إمام دار الهجرة فيما بعد.",
-     "quand": "06+2.7"
+     "quand": "06+3.04"
     },
     {
      "texte": "وهو نفسه من روى هذه الذكرى.",
-     "quand": "06+5.3"
+     "quand": "06+5.84"
     }
    ]
   },
@@ -133,15 +132,15 @@
     "تأمّلوا ما صنعته.",
     {
      "texte": "لم تقل له: «اجتهد».",
-     "quand": "07+1.8"
+     "quand": "07+1.84"
     },
     {
      "texte": "هيّأته من رأسه إلى قدميه،",
-     "quand": "07+4.2"
+     "quand": "07+3.02"
     },
     {
      "texte": "ودلّته على ما ينظر إليه.",
-     "quand": "07+6.9"
+     "quand": "07+5.54"
     }
    ]
   },
@@ -153,19 +152,19 @@
     "فالليلةَ، قبل درس القرآن،",
     {
      "texte": "افعلوا مثلها.",
-     "quand": "08+1.7"
+     "quand": "08+1.72"
     },
     {
      "texte": "قبله بخمس دقائق:",
-     "quand": "08+3.0"
+     "quand": "08+3.12"
     },
     {
      "texte": "ثيابٌ نظيفة، ومكانٌ هادئ،",
-     "quand": "08+4.7"
+     "quand": "08+4.65"
     },
     {
      "texte": "ومصحفٌ مفتوح.",
-     "quand": "08+6.9"
+     "quand": "08+7.12"
     }
    ]
   },
@@ -177,27 +176,27 @@
     "ثمّ جملةٌ واحدة:",
     {
      "texte": "«انظر كيف يجلس معلّمك،",
-     "quand": "09+1.4"
+     "quand": "09+1.19"
     },
     {
      "texte": "وكيف يُصغي، وكيف يتكلّم».",
-     "quand": "09+3.9"
+     "quand": "09+3.68"
     }
    ]
   },
   {
    "id": "10",
-   "texte": "Et après le cours, une question de plus. Pas seulement « Qu'as-tu appris ? » Mais : « Qu'as-tu remarqué chez lui ? »",
+   "texte": "Et quand le cours est fini, une question de plus. Pas seulement « Qu'as-tu appris ? » Mais : « Qu'as-tu remarqué chez lui ? »",
    "en": "And after class, | one more question. | Not only “What did you learn?” | But: “What did you notice | about him?”",
    "ar": [
     "وبعد الدرس، سؤالٌ آخر.",
     {
      "texte": "لا «ماذا تعلّمت؟» فقط،",
-     "quand": "10+2.3"
+     "quand": "10+2.13"
     },
     {
      "texte": "بل: «ماذا لاحظتَ في معلّمك؟»",
-     "quand": "10+4.5"
+     "quand": "10+4.44"
     }
    ]
   },
@@ -209,11 +208,35 @@
     "الهيئة أوّلًا، ثمّ الدرس.",
     {
      "texte": "فهمت ذلك أمٌّ",
-     "quand": "11+2.4"
+     "quand": "11+3.25"
     },
     {
      "texte": "قبل ثلاثة عشر قرنًا.",
-     "quand": "11+3.8"
+     "quand": "11+4.02"
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "texte": "Notre éducation forme d'abord le caractère, avant les notes. Quand tout presse votre enfant de réussir vite, cette mère nous rappelle l'ordre : d'abord la personne.",
+   "en": "Our way of raising children | shapes character first, | before grades. | When everything pushes | your child to succeed fast, | this mother reminds us | of the order: person first.",
+   "ar": [
+    "تربيتنا تبني الخُلُق أوّلًا",
+    {
+     "texte": "قبل الدرجات والعلامات.",
+     "quand": "12+3.11"
+    },
+    {
+     "texte": "وحين يضغط كلّ شيءٍ على ولدكم",
+     "quand": "12+4.66"
+    },
+    {
+     "texte": "لينجح سريعًا، تذكّرنا هذه الأمّ",
+     "quand": "12+6.37"
+    },
+    {
+     "texte": "بالترتيب: الإنسان أوّلًا.",
+     "quand": "12+9.07"
     }
    ]
   }
@@ -224,20 +247,6 @@
    "repliques": [
     "01",
     "02"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "01+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "02+1.4",
-     "etat": "sourire"
-    },
-    {
-     "quand": "02+4.5",
-     "etat": "regarde_praxis"
-    }
    ],
    "fond": [
     {
@@ -261,50 +270,50 @@
     "fin": "Juste avant son cours,",
     "fort": "que lui dites-vous ?",
     "petit": true,
-    "quand": "01+0.3"
+    "quand": "01+0.44"
    },
    "praxis": {
     "entree": true,
     "actions": [
      {
-      "quand": "01+0.1",
+      "quand": "01+0.15",
       "action": "geste",
       "geste": "montre",
       "duree": 1.2
      },
      {
-      "quand": "02+0.0",
+      "quand": "02+0.00",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.3
      },
      {
-      "quand": "02+1.8",
+      "quand": "02+1.05",
       "action": "geste",
       "geste": "pied",
       "duree": 1.2
      },
      {
-      "quand": "02+3.2",
+      "quand": "02+2.30",
       "action": "geste",
       "geste": "allume",
       "duree": 1.1
      },
      {
-      "quand": "02+4.4",
+      "quand": "02+3.54",
       "action": "regarder",
       "x": 748,
       "y": 790,
       "duree": 1.2
      },
      {
-      "quand": "02+5.4",
+      "quand": "02+4.14",
       "action": "geste",
       "geste": "un",
       "duree": 1.1
      },
      {
-      "quand": "02+5.5",
+      "quand": "02+4.27",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.0
@@ -316,16 +325,6 @@
    "decor": "praxis",
    "repliques": [
     "03"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "03+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "03+4.6",
-     "etat": "sourire"
-    }
    ],
    "fond": [
     {
@@ -370,43 +369,43 @@
    "titre": {
     "fin": "Médine,",
     "fort": "VIIIᵉ siècle",
-    "quand": "03+0.1"
+    "quand": "03+0.08"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "03+0.0",
+      "quand": "03+0.00",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.3
      },
      {
-      "quand": "03+1.7",
+      "quand": "03+1.78",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.1
      },
      {
-      "quand": "03+3.1",
+      "quand": "03+3.34",
       "action": "tourner",
       "vers": "gauche",
       "angle": 0.4,
       "duree": 1.2
      },
      {
-      "quand": "03+4.6",
+      "quand": "03+4.31",
       "action": "geste",
       "geste": "un",
       "duree": 1.2
      },
      {
-      "quand": "03+4.8",
+      "quand": "03+4.66",
       "action": "expression",
       "expression": "attente",
       "duree": 1.4
      },
      {
-      "quand": "03+6.8",
+      "quand": "03+5.21",
       "action": "geste",
       "geste": "porte",
       "duree": 1.2
@@ -418,20 +417,6 @@
    "decor": "praxis",
    "repliques": [
     "04"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "04+0.0",
-     "etat": "regarde_praxis"
-    },
-    {
-     "quand": "04+3.5",
-     "etat": "sourire"
-    },
-    {
-     "quand": "04+7.1",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -472,7 +457,7 @@
      "ar": "تعالَ فالبس ثياب العلم",
      "texte": "« Viens d'abord mettre les habits du savoir. »",
      "source": "la mère de Mâlik, d'après son fils",
-     "quand": "04+0.7",
+     "quand": "04+0.49",
      "haut": 380
     }
    ],
@@ -480,44 +465,44 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "04+0.0",
+      "quand": "04+0.00",
       "action": "regarder",
       "cible": "carte",
       "duree": 1.1
      },
      {
-      "quand": "04+0.9",
+      "quand": "04+0.78",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.5
      },
      {
-      "quand": "04+3.0",
+      "quand": "04+2.20",
       "action": "geste",
       "geste": "range",
       "duree": 1.4
      },
      {
-      "quand": "04+4.4",
+      "quand": "04+3.57",
       "action": "geste",
       "geste": "chapeau",
       "duree": 1.3
      },
      {
-      "quand": "04+5.7",
+      "quand": "04+4.28",
       "action": "tourner",
       "vers": "droite",
       "angle": 0.35,
       "duree": 1.2
      },
      {
-      "quand": "04+7.1",
+      "quand": "04+5.88",
       "action": "geste",
       "geste": "envoie",
       "duree": 1.3
      },
      {
-      "quand": "04+8.1",
+      "quand": "04+6.47",
       "action": "expression",
       "expression": "joie",
       "duree": 1.0
@@ -529,16 +514,6 @@
    "decor": "praxis",
    "repliques": [
     "05"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "05+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "05+2.7",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -579,7 +554,7 @@
      "ar": "تعلَّمْ من أدبه قبل علمه",
      "texte": "« Apprends sa façon d'être, avant sa science. »",
      "source": "rapporté par Ibn Farhûn et al-Qâdî 'Iyâd",
-     "quand": "05+1.6",
+     "quand": "05+1.21",
      "haut": 380
     }
    ],
@@ -587,31 +562,31 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "05+0.0",
+      "quand": "05+0.00",
       "action": "geste",
       "geste": "un",
       "duree": 1.1
      },
      {
-      "quand": "05+1.4",
+      "quand": "05+0.90",
       "action": "geste",
       "geste": "envoie",
       "duree": 1.2
      },
      {
-      "quand": "05+2.7",
+      "quand": "05+2.10",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.6
      },
      {
-      "quand": "05+4.2",
+      "quand": "05+3.82",
       "action": "geste",
       "geste": "coeur",
       "duree": 1.3
      },
      {
-      "quand": "05+4.2",
+      "quand": "05+3.82",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.3
@@ -623,20 +598,6 @@
    "decor": "praxis",
    "repliques": [
     "06"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "06+0.0",
-     "etat": "surprise"
-    },
-    {
-     "quand": "06+3.2",
-     "etat": "hoche"
-    },
-    {
-     "quand": "06+6.1",
-     "etat": "sourire"
-    }
    ],
    "fond": [
     {
@@ -664,14 +625,14 @@
    "titre": {
     "fin": "Ce garçon :",
     "fort": "Mâlik ibn Anas",
-    "quand": "06+0.8"
+    "quand": "06+1.27"
    },
    "cartes": [
     {
      "type": "fait",
      "sur": "Médine, vers 711-795",
      "texte": "L'*imam de Médine*. Il racontera lui-même ce souvenir.",
-     "quand": "06+2.9",
+     "quand": "06+3.40",
      "haut": 520
     }
    ],
@@ -679,38 +640,38 @@
     "largeur": 500,
     "actions": [
      {
-      "quand": "06+0.0",
+      "quand": "06+0.00",
       "action": "incliner",
       "angle": 0.0,
       "avant": 0.7,
       "duree": 1.3
      },
      {
-      "quand": "06+1.0",
+      "quand": "06+1.36",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.5
      },
      {
-      "quand": "06+2.9",
+      "quand": "06+3.40",
       "action": "geste",
       "geste": "coeur",
       "duree": 1.3
      },
      {
-      "quand": "06+2.9",
+      "quand": "06+3.40",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.3
      },
      {
-      "quand": "06+4.8",
+      "quand": "06+5.33",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.4
      },
      {
-      "quand": "06+6.8",
+      "quand": "06+7.06",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.1
@@ -722,20 +683,6 @@
    "decor": "duo",
    "repliques": [
     "07"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "07+0.0",
-     "etat": "reflechit"
-    },
-    {
-     "quand": "07+4.6",
-     "etat": "regarde_praxis"
-    },
-    {
-     "quand": "07+7.4",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -760,43 +707,43 @@
     "fort": "Elle lui dit quoi regarder.",
     "petit": true,
     "largeur": 880,
-    "quand": "07+3.9"
+    "quand": "07+2.88"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "07+0.0",
+      "quand": "07+0.00",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.1
      },
      {
-      "quand": "07+1.7",
+      "quand": "07+1.66",
       "action": "geste",
       "geste": "non",
       "duree": 1.1
      },
      {
-      "quand": "07+3.9",
+      "quand": "07+2.88",
       "action": "geste",
       "geste": "range",
       "duree": 1.3
      },
      {
-      "quand": "07+5.5",
+      "quand": "07+4.30",
       "action": "regarder",
       "x": 748,
       "y": 790,
       "duree": 1.1
      },
      {
-      "quand": "07+6.8",
+      "quand": "07+5.54",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.4
      },
      {
-      "quand": "07+8.5",
+      "quand": "07+6.63",
       "action": "geste",
       "geste": "hoche",
       "duree": 0.9
@@ -808,16 +755,6 @@
    "decor": "praxis",
    "repliques": [
     "08"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "08+0.0",
-     "etat": "regarde_praxis"
-    },
-    {
-     "quand": "08+3.8",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -847,7 +784,7 @@
      "type": "fait",
      "sur": "Ce soir · 1 sur 3 · Cinq minutes avant",
      "texte": "*Tenue propre*, *place calme*, *mushaf ouvert*.",
-     "quand": "08+3.0",
+     "quand": "08+3.12",
      "haut": 430
     }
    ],
@@ -855,31 +792,31 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "08+0.0",
+      "quand": "08+0.00",
       "action": "regarder",
       "cible": "camera",
       "duree": 1.1
      },
      {
-      "quand": "08+1.4",
+      "quand": "08+1.49",
       "action": "geste",
       "geste": "un",
       "duree": 1.0
      },
      {
-      "quand": "08+3.0",
+      "quand": "08+3.12",
       "action": "geste",
       "geste": "montre",
       "duree": 1.2
      },
      {
-      "quand": "08+4.7",
+      "quand": "08+4.65",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.4
      },
      {
-      "quand": "08+6.6",
+      "quand": "08+6.99",
       "action": "geste",
       "geste": "compte",
       "duree": 1.4
@@ -891,20 +828,6 @@
    "decor": "duo",
    "repliques": [
     "09"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "09+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "09+2.6",
-     "etat": "sourire"
-    },
-    {
-     "quand": "09+5.2",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -929,37 +852,37 @@
     "fort": "« Regarde comment il se tient. »",
     "petit": true,
     "largeur": 880,
-    "quand": "09+1.3"
+    "quand": "09+1.05"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "09+0.0",
+      "quand": "09+0.00",
       "action": "geste",
       "geste": "un",
       "duree": 1.0
      },
      {
-      "quand": "09+1.6",
+      "quand": "09+1.64",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.5
      },
      {
-      "quand": "09+3.4",
+      "quand": "09+3.29",
       "action": "regarder",
       "x": 748,
       "y": 790,
       "duree": 1.2
      },
      {
-      "quand": "09+3.4",
+      "quand": "09+3.29",
       "action": "incliner",
       "angle": 0.1,
       "duree": 1.1
      },
      {
-      "quand": "09+5.2",
+      "quand": "09+4.90",
       "action": "geste",
       "geste": "suivre",
       "duree": 1.2
@@ -971,16 +894,6 @@
    "decor": "praxis",
    "repliques": [
     "10"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "10+0.0",
-     "etat": "ecoute"
-    },
-    {
-     "quand": "10+5.1",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -1010,7 +923,7 @@
      "type": "fait",
      "sur": "3 sur 3 · Après le cours",
      "texte": "« Qu'as-tu *remarqué* chez ton enseignant ? »",
-     "quand": "10+4.4",
+     "quand": "10+4.37",
      "haut": 430
     }
    ],
@@ -1018,25 +931,25 @@
     "largeur": 560,
     "actions": [
      {
-      "quand": "10+0.0",
+      "quand": "10+0.00",
       "action": "geste",
       "geste": "un",
       "duree": 1.0
      },
      {
-      "quand": "10+2.2",
+      "quand": "10+2.10",
       "action": "geste",
       "geste": "non",
       "duree": 1.0
      },
      {
-      "quand": "10+4.2",
+      "quand": "10+4.21",
       "action": "pointer",
       "cible": "carte",
       "duree": 1.5
      },
      {
-      "quand": "10+6.1",
+      "quand": "10+5.38",
       "action": "expression",
       "expression": "attente",
       "duree": 1.1
@@ -1048,16 +961,6 @@
    "decor": "duo",
    "repliques": [
     "11"
-   ],
-   "directeur_etat": [
-    {
-     "quand": "11+0.0",
-     "etat": "sourire"
-    },
-    {
-     "quand": "11+2.9",
-     "etat": "hoche"
-    }
    ],
    "fond": [
     {
@@ -1081,43 +984,43 @@
     "fin": "D'abord la tenue,",
     "fort": "ensuite la leçon.",
     "petit": true,
-    "quand": "11+0.2"
+    "quand": "11+0.18"
    },
    "praxis": {
     "actions": [
      {
-      "quand": "11+0.0",
+      "quand": "11+0.00",
       "action": "geste",
       "geste": "chapeau",
       "duree": 1.1
      },
      {
-      "quand": "11+1.4",
+      "quand": "11+2.05",
       "action": "pointer",
       "cible": "titre",
       "duree": 1.3
      },
      {
-      "quand": "11+2.9",
+      "quand": "11+3.53",
       "action": "regarder",
       "x": 748,
       "y": 790,
       "duree": 1.1
      },
      {
-      "quand": "11+2.9",
+      "quand": "11+3.53",
       "action": "incliner",
       "angle": 0.1,
       "duree": 1.0
      },
      {
-      "quand": "11+4.2",
+      "quand": "11+4.52",
       "action": "geste",
       "geste": "coeur",
       "duree": 1.3
      },
      {
-      "quand": "11+4.2",
+      "quand": "11+4.52",
       "action": "expression",
       "expression": "paisible",
       "duree": 1.2
@@ -1126,10 +1029,86 @@
    }
   },
   {
+   "decor": "duo",
+   "repliques": [
+    "12"
+   ],
+   "fond": [
+    {
+     "type": "lueurs"
+    },
+    {
+     "type": "nuages",
+     "y": 520,
+     "n": 2,
+     "opacite": 0.1,
+     "etendue": 500
+    },
+    {
+     "type": "oiseaux",
+     "n": 3,
+     "y": 260,
+     "vitesse": 70
+    }
+   ],
+   "titre": {
+    "fin": "D'abord le caractère,",
+    "fort": "avant les notes.",
+    "petit": true,
+    "quand": "12+0.00"
+   },
+   "praxis": {
+    "actions": [
+     {
+      "quand": "12+0.00",
+      "action": "regarder",
+      "cible": "camera",
+      "duree": 1.0
+     },
+     {
+      "quand": "12+1.95",
+      "action": "pointer",
+      "cible": "titre",
+      "duree": 1.4
+     },
+     {
+      "quand": "12+4.66",
+      "action": "regarder",
+      "cible": "directeur",
+      "duree": 1.1
+     },
+     {
+      "quand": "12+4.66",
+      "action": "incliner",
+      "angle": 0.1,
+      "duree": 1.1
+     },
+     {
+      "quand": "12+7.90",
+      "action": "geste",
+      "geste": "coeur",
+      "duree": 1.2
+     },
+     {
+      "quand": "12+7.90",
+      "action": "expression",
+      "expression": "paisible",
+      "duree": 1.1
+     },
+     {
+      "quand": "12+10.02",
+      "action": "geste",
+      "geste": "hoche",
+      "duree": 0.9
+     }
+    ]
+   }
+  },
+  {
    "decor": "fin",
    "duree_min": 6.0,
    "fin_video": {
-    "appel": "Sa tenue, avant sa science."
+    "appel": "D'abord la personne."
    },
    "praxis": {
     "actions": [
@@ -1172,5 +1151,6 @@
     ]
    }
   }
- ]
+ ],
+ "directeur_continu": true
 }

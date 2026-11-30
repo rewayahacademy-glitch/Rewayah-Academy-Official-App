@@ -122,10 +122,6 @@
           }
         ]
       },
-      "directeur": {
-        "de": 0,
-        "a": 5.6
-      },
       "titre": {
         "fin": "D'où vient le mot",
         "fort": "« algorithme » ?",
@@ -376,10 +372,6 @@
     {
       "decor": "duo",
       "duree_min": 2.6,
-      "directeur": {
-        "de": 5.6,
-        "a": 8.2
-      },
       "praxis": {
         "actions": [
           {
@@ -458,5 +450,6 @@
         "appel": "Ce que nous devons à ceux d'hier."
       }
     }
-  ]
+  ],
+  "directeur_continu": true
 }

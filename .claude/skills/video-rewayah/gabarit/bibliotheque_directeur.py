@@ -1,14 +1,14 @@
-"""Bibliothèque d'états du directeur : reconstruit, depuis les prises, tous les segments propres, détourés une fois (cache).
+"""Bibliothèque des plans longs calmes du directeur : reconstruit, depuis les prises, les passages retenus, détourés une fois (cache).
 
     python3 -I bibliotheque_directeur.py construire --prises <dossier> [<dossier> ...] --sortie <bibliotheque> [--fils 4] [--partie 1/2]
-    python3 -I bibliotheque_directeur.py proposer --sortie <bibliotheque>      (propose des segments propres depuis l'analyse ; à regarder avant de les retenir)
+    python3 -I bibliotheque_directeur.py candidats --sortie <bibliotheque> [--min 3]   (liste les passages calmes de l'analyse ; à regarder avant de les retenir)
 
-- Les segments retenus sont dans bibliotheque_segments.json (à côté de ce script) : une ligne par segment, regardé à la main.
+- Les plans retenus sont dans bibliotheque_segments.json (à côté de ce script) : une ligne par plan, regardé à la main.
 - <bibliotheque> (hors du dépôt, par exemple $S/bibliotheque_directeur) reçoit :
     analyse.json      l'analyse MediaPipe de chaque prise, à 15 i/s (bibliotheque_analyse.py, lancée si elle manque)
     cache/<prise>/%06d.png   les images détourées (RGBA 1080 x 1920), numérotées par l'indice absolu à 30 i/s dans la prise : un détourage ne se refait jamais
-    index.json        la bibliothèque : une entrée par (état, segment) avec source, de, a, miroir, qualité, regard, tête (place et taille du visage), luminosité
-    controle/<état>.jpg   une planche par état, sur violet, pour juger le détourage
+    index.json        la bibliothèque : une entrée par plan avec source, de, a, qualité, tête (place et taille du visage), luminosité
+    controle/plans.jpg    une planche, sur violet, pour juger le détourage
 - Détourage : RobustVideoMatting (voir detourer_directeur.py pour l'installation), RVM_DEPOT et RVM_POIDS.
 """
 import glob, hashlib, json, os, subprocess, sys, time
@@ -48,7 +48,7 @@ def construire():
     if not os.path.exists(fa):
         subprocess.run([sys.executable, "-I", os.path.join(AICI, "bibliotheque_analyse.py"), fa, *chemins.values()], check=True)
     analyse = json.load(open(fa))
-    segs = cfg["segments"]
+    segs = cfg["plans"]
     if arg("partie"):
         i, n = map(int, arg("partie").split("/")); segs = [s for k, s in enumerate(segs) if k % n == i - 1]
     import torch
@@ -85,11 +85,31 @@ def construire():
     index(sortie, cfg, noms, analyse)
 
 
+def candidats():
+    """Passages calmes de l'analyse (tête de face, pas de regard bas, bouche fermée), du plus long au plus court : à regarder avant de les retenir."""
+    import numpy as np
+    sortie = os.path.abspath(arg("sortie")); mini = float(arg("min", "3"))
+    analyse = json.load(open(os.path.join(sortie, "analyse.json")))
+    for cle, a in analyse.items():
+        v = lambda q: np.array([x[q] if x["face"] else 9 for x in a])
+        yaw, pit, bou, gx, pa = v("yaw"), v("pitch"), v("bouche"), v("gx"), v("paup")
+        k = np.ones(8) / 8
+        ok = (abs(yaw) < 16) & (np.convolve(pit, k, "same") < 23) & (np.convolve(pa, k, "same") < 0.35) & (bou < 0.2) & (abs(gx) < 0.6)
+        runs, s0 = [], None
+        for i, o in enumerate(ok):
+            if o and s0 is None: s0 = i
+            if not o and s0 is not None: runs.append((s0 / 15, i / 15)); s0 = None
+        if s0 is not None: runs.append((s0 / 15, len(a) / 15))
+        runs = [r for r in sorted(runs, key=lambda r: r[0] - r[1]) if r[1] - r[0] >= mini]
+        print(cle, [f"{r[0]:.1f}-{r[1]:.1f} ({r[1] - r[0]:.1f} s)" for r in runs])
+    print("Les mains dans le cadre ne se voient pas dans l'analyse : regarder chaque passage (planche à 2 i/s) avant de l'inscrire dans bibliotheque_segments.json.")
+
+
 def index(sortie, cfg, noms, analyse):
     import numpy as np
     from PIL import Image
     ent = []
-    for s in cfg["segments"]:
+    for s in cfg["plans"]:
         cle = noms[s["prise"]]; a = analyse[cle]
         xs = [x for x in a if s["de"] <= x["t"] < s["a"] and x["face"]]
         if not xs: print("ALERTE : aucune analyse de visage pour", s["id"]); continue
@@ -105,29 +125,26 @@ def index(sortie, cfg, noms, analyse):
             if msk.any(): lum.append(float((im[..., :3].mean(-1)[msk]).mean()))
         qa = {"regard_bas": round(float(np.mean([x["bas"] > 0.55 for x in xs])), 2), "bouche_ouverte": round(float(np.mean([x["bouche"] > 0.2 for x in xs])), 2),
               "tete_basse_max": round(max(x["pitch"] for x in xs), 1)}
-        for etat in s["etats"]:
-            miroir = bool(etat == "regarde_praxis" and s.get("regard") == "droite")  # Praxis est à gauche de l'écran
-            ent.append({"id": s["id"], "etat": etat, "source": noms[s["prise"]], "prise": s["prise"], "de": s["de"], "a": s["a"], "k0": k0, "images": n,
-                        "miroir": miroir, "role": s.get("role"), "tourne": bool(s.get("tourne")), "qualite": s["qualite"], "regard": s.get("regard", "camera"), "note": s.get("note", ""),
+        if True:
+            ent.append({"id": s["id"], "source": noms[s["prise"]], "prise": s["prise"], "de": s["de"], "a": s["a"], "k0": k0, "images": n,
+                        "qualite": s["qualite"], "note": s.get("note", ""),
                         "tete": {"nx": round(moy("nx"), 4), "ny": round(moy("ny"), 4), "ipd": round(moy("ipd"), 4), "yaw": round(moy("yaw"), 1), "pitch": round(moy("pitch"), 1)},
                         "luminosite": round(float(np.mean(lum)), 1) if lum else None, "qa": qa})
-    json.dump({"fps": FPS, "cache": "cache", "segments": ent}, open(os.path.join(sortie, "index.json"), "w"), indent=1, ensure_ascii=False)
+    json.dump({"fps": FPS, "cache": "cache", "plans": ent}, open(os.path.join(sortie, "index.json"), "w"), indent=1, ensure_ascii=False)
     os.makedirs(os.path.join(sortie, "controle"), exist_ok=True)
-    for etat in sorted({e["etat"] for e in ent}):
-        L = [e for e in ent if e["etat"] == etat]
-        pl = Image.new("RGB", (108 * 8, 192 * len(L)), (134, 82, 230))
-        for r, e in enumerate(L):
-            for c in range(8):
-                k = e["k0"] + int((e["images"] - 1) * c / 7)
-                im = Image.open(os.path.join(sortie, "cache", e["source"], f"{k:06d}.png")).resize((108, 192))
-                if e["miroir"]: im = im.transpose(Image.FLIP_LEFT_RIGHT)
-                pl.paste(im, (c * 108, r * 192), im)
-        pl.save(os.path.join(sortie, "controle", etat + ".jpg"), quality=86)
-    print(len(ent), "entrées ; index :", os.path.join(sortie, "index.json"))
-    for e in ent: print(" ", e["etat"].ljust(14), e["id"], e["source"][-6:], f'{e["de"]}-{e["a"]}', "miroir" if e["miroir"] else "      ", e["qualite"], "lum", e["luminosite"], e["qa"])
+    pl = Image.new("RGB", (108 * 8, 192 * len(ent)), (134, 82, 230))
+    for r, e in enumerate(ent):
+        for c in range(8):
+            k = e["k0"] + int((e["images"] - 1) * c / 7)
+            im = Image.open(os.path.join(sortie, "cache", e["source"], f"{k:06d}.png")).resize((108, 192))
+            pl.paste(im, (c * 108, r * 192), im)
+    pl.save(os.path.join(sortie, "controle", "plans.jpg"), quality=86)
+    print(len(ent), "plans ; index :", os.path.join(sortie, "index.json"))
+    for e in ent: print(" ", e["id"], e["source"][-6:], f'{e["de"]}-{e["a"]}', f'{e["a"] - e["de"]:.1f} s', e["qualite"], "lum", e["luminosite"], e["qa"])
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "construire": construire()
+    elif cmd == "candidats": candidats()
     else: raise SystemExit(__doc__)

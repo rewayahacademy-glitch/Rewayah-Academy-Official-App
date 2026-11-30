@@ -1,7 +1,7 @@
 # Note · Lot 2, n° 02 · « Pourquoi le mushaf de votre enfant porte "Hafs, d'après 'Âsim" »
 
-Série « Nos héros » (Les gardiens de la récitation), pilier 5. Récit estimé à 91 s (226 mots), plus 6 s de générique.
-Écrit le 29/11/2026. **Non validé par le directeur. Aucune voix, aucun rendu. `quand` estimés.**
+Série « Nos héros » (Les gardiens de la récitation), pilier 5. Écrit le 29/11/2026 ; **valeur ajoutée et rendu le 29-30/11/2026**.
+Voix « coral » générée (≈ 105 s), `quand` recalés, rendu 121 s générique compris (récit ≈ 115 s : sous les 120 s du §5 de `histoires-rewayah`, mais long ; la réplique 07, la plus faible en source, est la première à sauter si le directeur veut raccourcir). **Non validé, voix non écoutée.**
 
 ## Résumé
 
@@ -16,6 +16,14 @@ plus répandue ; Warsh domine souvent au Maghreb et en Afrique de l'Ouest. La vi
 **Lire la riwâya sur la dernière page du mushaf de son enfant, et vérifier trois choses** : le mushaf, l'enseignant
 (« quelle riwâya enseignez-vous ? ») et le récitateur écouté à la maison ont la même. Et un rythme : peu de versets, à
 chaque fois. En une phrase : « un mushaf, un enseignant, une écoute : la même riwâya ».
+
+## Valeur (consigne du directeur, 29/11/2026)
+
+- **Après cette vidéo, le spectateur pensera** : « le Coran que mon enfant apprend se transmet de maître à élève depuis treize siècles et continue : mon enfant entre dans cette chaîne. »
+- **Phrase (réplique 13, plan `duo`)** : « Depuis treize siècles, des maîtres se transmettent le Coran de bouche à oreille, et la chaîne continue jusqu'à aujourd'hui. Votre enfant n'apprend pas seul : il entre dans cette chaîne. » Titre : « Une chaîne de maîtres, et votre enfant y entre. »
+- **Ce que la source permet de dire** : adh-Dhahabî donne Hafs élève direct de 'Âsim (mort en 127 H) et le récit de Shu'ba (transmission orale, de vive voix) ; la réplique 03 dit déjà « une chaîne de maîtres qui remonte au Prophète ﷺ ». **Je n'ai pas ouvert de chaîne de transmission complète jusqu'à aujourd'hui** : le texte dit seulement que « la chaîne continue » (vrai : elle continue, les ijâzât existent), pas qu'elle n'a jamais été rompue, mot que le directeur a employé (« ininterrompue ») et que je n'affirme pas sans source. À valider par le directeur, qui détient des ijâzât.
+- **Garde-fous** : aucun jugement sur une autre lecture ni sur un courant ; le Prophète ﷺ n'est pas représenté.
+- Ordre : trois vérifications (8 à 11), rappel pédagogique (12), puis valeur (13).
 
 ## Sources ouvertes le 29/11/2026
 
