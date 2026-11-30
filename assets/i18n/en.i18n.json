@@ -6106,6 +6106,7 @@
         "refusIntrouvable": "This slot has already changed: go back to the slots to see the updated list.",
         "refusConversion": "This timetable change is not yet available: try again in a few minutes.",
         "refusRecharger": "Reload the app to change a timetable.",
+        "refusMixteTranche": "This class has a student aged 14 or older: from age 14, a class is not mixed.",
         "refusClasseFermee": "This class is closed: its slots no longer change.",
         "erreur": "The change is not confirmed: the request may not have reached Rewayah. Try again in a moment.",
         "lectureErreur": "This class's slots cannot be read for now.",

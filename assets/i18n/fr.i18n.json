@@ -6106,6 +6106,7 @@
         "refusIntrouvable": "Ce créneau a déjà changé\u00a0: revenez aux créneaux pour voir la liste à jour.",
         "refusConversion": "Ce changement d'horaire n'est pas encore disponible\u00a0: réessayez dans quelques minutes.",
         "refusRecharger": "Rechargez l'application pour modifier un horaire.",
+        "refusMixteTranche": "Cette classe compte un élève de 14 ans ou plus : à partir de 14 ans, une classe n'est pas mixte.",
         "refusClasseFermee": "Cette classe est fermée\u00a0: ses créneaux ne changent plus.",
         "erreur": "Le changement n'est pas confirmé\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
         "lectureErreur": "Les créneaux de cette classe ne se lisent pas pour le moment.",

@@ -1,0 +1,28 @@
+MIX-S1, captures R3 (30/11/2026)
+
+Decision du directeur (30/11/2026) : « pour le mixage on peut monter jusqu'a 13 ans pour les filles et garcons ».
+Une classe d'enfants peut etre mixte de 6 a 13 ans ; a partir de 14 ans elle ne l'est pas.
+
+Rendu : tests de widgets sous le VRAI routeur de l'application (routeurProvider), polices du depot, theme clair,
+densite 1. Donnees de test seulement (classe « An-Nour », enseignante « Amina Diallo »). Le serveur est une fixture :
+le refus est celui que le serveur rend (`MixiteTrancheHorsLimite`, traduit en MotifRefusCreneau.mixteTranche).
+Commande (le test est saute sans CAPTURE_DIR) :
+  CAPTURE_DIR=docs/current/captures/E2E/MIX-S1 \
+    flutter test test/capture/mix_s1_capture_test.dart
+Methode : celle de test/capture/horloge_lieu_direction_capture_test.dart (Classes de la direction, menu de la classe,
+« Creneaux et genre », « Modifier le genre »).
+
+Ce que chaque image montre :
+  mix_s1_genre_390_fr / _1440_fr / _390_ar / _1440_ar
+      La feuille « Creneaux et genre » ouverte sur le choix du genre : la phrase de contexte (genreContexte : classe
+      d'enfants de 6 a 13 ans mixte, pas mixte des 14 ans, classe d'adultes par reglage de la direction) et les trois
+      cartes ; la carte « Mixte » porte genreMixteDetailEnfants.
+  mix_s1_genre_refus_390_fr / _1440_fr / _390_ar / _1440_ar
+      La meme feuille apres « Mixte » choisi, un motif saisi et « Enregistrer le genre » : le serveur refuse (la classe
+      compte un eleve de 14 ans ou plus) et la feuille dit la phrase refusMixteTranche, en rouge, au-dessus du bouton.
+
+NE MONTRE PAS : un vrai serveur (le refus est une fixture ; la preuve du refus serveur est supabase/tests/scenarios_mix_s1.sql
+sur Postgres nu) ; la phrase du refus a l'AJOUT d'un eleve a une classe (placement refuse : mixite_enfants_tranche), qui
+n'est lue que par un test unitaire (test/features/admin_groupes/refus_serveur_libelles_test.dart), pas par une capture ;
+les captures sombres. Le directeur doit le voir en production apres installation des migrations 20261210204000 et
+20261210204100 et fusion. Aucune maquette n'existe pour ces phrases.
