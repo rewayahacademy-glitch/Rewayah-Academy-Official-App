@@ -33,12 +33,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_agrandi.dart';
 import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/communications/capacites_communication.dart';
 import '../../core/communications/moderation.dart';
 import '../../core/communications/titre_administration.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -176,7 +178,25 @@ class _AdministrationCommunicationsPageState
         teteAvecLaListe:
             AppGabarit.de(contexte) == Gabarit.mobile &&
             widget.onglet != OngletCommunications.moderation,
-        child: _onglet(),
+        // PORTRAIT-LIENS (30/11/2026) : au telephone, les pages d'Operations
+        // en tete du contenu (lues dans la table de la coquille), sous la
+        // rangee du retour et d'Annonces / Messages, qu'elles ne decalent
+        // pas ; sur tablette et ordinateur, le panneau les porte.
+        child:
+            AppGabarit.de(contexte) == Gabarit.mobile &&
+                widget.onglet != OngletCommunications.moderation
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const SousNavigationDuDomaine(
+                    domaine: AdminDomaine.operations,
+                    chemin: Routes.adminOperationsCommunications,
+                  ),
+                  Ecart.vMd,
+                  _onglet(),
+                ],
+              )
+            : _onglet(),
       ),
     );
   }
