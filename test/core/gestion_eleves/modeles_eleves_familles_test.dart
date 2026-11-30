@@ -55,48 +55,53 @@ void main() {
     expect(e.classe!.numero, 2);
   });
 
-  test("l'arbre d'une famille garde l'adulte qui apprend dans le titulaire", () {
-    final Famille f = Famille.depuisJson(<String, Object?>{
-      'id': 'f',
-      'nom': 'B',
-      'etat': 'active_signal',
-      'couleur': 4,
-      'titulaire': <String, Object?>{
-        'id': 't',
-        'prenom': 'P',
+  test(
+    "l'arbre d'une famille garde l'adulte qui apprend dans le titulaire",
+    () {
+      final Famille f = Famille.depuisJson(<String, Object?>{
+        'id': 'f',
         'nom': 'B',
-        'courriel': null,
-        'apprend': true,
-        'eleve': <String, Object?>{
-          'id': 'et',
-          'phase': 'en_classe',
-          'signaux': <String>[],
-        },
-      },
-      'secondAdulte': <String, Object?>{
-        'id': 's',
-        'prenom': 'S',
-        'nom': 'B',
-        'invitation': <String, Object?>{'statut': 'envoyee'},
-      },
-      'enfants': <Object?>[
-        <String, Object?>{
-          'id': 'k',
-          'prenom': 'K',
+        'etat': 'active_signal',
+        'couleur': 4,
+        'titulaire': <String, Object?>{
+          'id': 't',
+          'prenom': 'P',
           'nom': 'B',
-          'phase': 'accepte_sans_classe',
-          'signaux': <String>['photo_manquante'],
+          'courriel': null,
+          'apprend': true,
+          'eleve': <String, Object?>{
+            'id': 'et',
+            'phase': 'en_classe',
+            'signaux': <String>[],
+          },
         },
-      ],
-      'echangesEnseignant': <String, Object?>{'nombre': 0, 'dernierLe': null},
-      'journal': <Object?>[],
-    })!;
-    expect(f.etat, EtatFamille.activeSignal);
-    expect(f.titulaire.apprend, isTrue);
-    expect(f.titulaire.eleve!.phase, PhaseEleve.enClasse);
-    expect(f.titulaire.courriel, isNull);
-    expect(f.secondAdulte!.invitationStatut, 'envoyee');
-    expect(f.enfants.single.signaux, <SignalEleve>[SignalEleve.photoManquante]);
-    expect(Famille.depuisJson(null), isNull);
-  });
+        'secondAdulte': <String, Object?>{
+          'id': 's',
+          'prenom': 'S',
+          'nom': 'B',
+          'invitation': <String, Object?>{'statut': 'envoyee'},
+        },
+        'enfants': <Object?>[
+          <String, Object?>{
+            'id': 'k',
+            'prenom': 'K',
+            'nom': 'B',
+            'phase': 'accepte_sans_classe',
+            'signaux': <String>['photo_manquante'],
+          },
+        ],
+        'echangesEnseignant': <String, Object?>{'nombre': 0, 'dernierLe': null},
+        'journal': <Object?>[],
+      })!;
+      expect(f.etat, EtatFamille.activeSignal);
+      expect(f.titulaire.apprend, isTrue);
+      expect(f.titulaire.eleve!.phase, PhaseEleve.enClasse);
+      expect(f.titulaire.courriel, isNull);
+      expect(f.secondAdulte!.invitationStatut, 'envoyee');
+      expect(f.enfants.single.signaux, <SignalEleve>[
+        SignalEleve.photoManquante,
+      ]);
+      expect(Famille.depuisJson(null), isNull);
+    },
+  );
 }

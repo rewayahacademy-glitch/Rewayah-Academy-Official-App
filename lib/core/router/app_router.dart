@@ -31,6 +31,10 @@ import '../../features/admin_chiffres/chiffres_academie_page.dart'
     deferred as d_chiffres_page;
 import '../../features/admin_classes/classes_page.dart'
     deferred as d_classes_page;
+import '../../features/admin_classes/dossier_classe_page.dart'
+    deferred as d_dossier_classe;
+import '../../features/admin_classes/geste/geste_classe_page.dart'
+    deferred as d_geste_classe;
 import '../../features/admin_classes/projection_classes.dart'
     deferred as d_classes_projection;
 import '../../features/admin_comptes/comptes_page.dart'
@@ -66,8 +70,6 @@ import '../../features/admin_familles/familles_page.dart'
     deferred as d_familles_page;
 import '../../features/admin_finance/finance_page.dart'
     deferred as d_finance_page;
-import '../../features/admin_groupes/groupes_page.dart'
-    deferred as d_groupes_page;
 import '../../features/admin_guide/commentaires_guide_page.dart';
 import '../../features/admin_import_formulaires/routes_candidats_flux.dart';
 import '../../features/admin_import_inscriptions/import_inscriptions_page.dart'
@@ -302,7 +304,6 @@ import '../../features/tc_observation_ui/routes_tc_g.dart';
 import '../../features/ville/ville_page.dart';
 import '../accessibilite/mode_accessibilite.dart';
 import '../admin/admin_domaine.dart';
-import '../admin/port_classes_admin.dart' as classes_admin show ClasseListee;
 import '../admin/sous_liens_coquille.dart';
 import '../admission/port_admissions_direction.dart'
     show DemandeAdmissionAOuvrir, PopulationAdmission;
@@ -406,7 +407,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_fil_profil_paiement_page', d_fil_profil_paiement_page.loadLibrary),
   ('d_finance_page', d_finance_page.loadLibrary),
   ('d_fonctionnalites_page', d_fonctionnalites_page.loadLibrary),
-  ('d_groupes_page', d_groupes_page.loadLibrary),
+  ('d_dossier_classe', d_dossier_classe.loadLibrary),
+  ('d_geste_classe', d_geste_classe.loadLibrary),
   ('d_import_inscriptions_page', d_import_inscriptions_page.loadLibrary),
   ('d_import_page', d_import_page.loadLibrary),
   ('d_incidents_page', d_incidents_page.loadLibrary),
@@ -2308,21 +2310,50 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           construire: () => d_classes_projection.ProjectionClassesPage(),
         ),
       ),
-      // L1 (01/11/2026) : la fiche d'une classe, une page au-dessus de la
-      // liste, qui garde son etat au retour. Declaree apres les pages
+      // CL-E3 (30/11/2026) : « Creer une classe », une page de geste (origine :
+      // a la main). Avant le dossier : `nouvelle` n'est pas un identifiant.
+      GoRouteSure(
+        path: RoutesGestionEleves.nouvelleClasse,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.classes,
+          child: PageDifferee(
+            cle: 'd_geste_classe',
+            charger: d_geste_classe.loadLibrary,
+            construire: () => d_geste_classe.GesteCreerClassePage(),
+          ),
+        ),
+      ),
+      // CL-E3 : la page d'un geste sur une classe (placer, retirer, changer
+      // d'enseignant, regler, creneaux, fermer, date, remplacant).
+      GoRouteSure(
+        path: RoutesGestionEleves.classeGeste,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.classes,
+          child: PageDifferee(
+            cle: 'd_geste_classe',
+            charger: d_geste_classe.loadLibrary,
+            construire: () => d_geste_classe.GesteClassePage(
+              classeId: etat.pathParameters['groupeId']!,
+              geste: etat.pathParameters['geste']!,
+              eleve: etat.uri.queryParameters['eleve'],
+              report: etat.uri.queryParameters['report'],
+              seance: etat.uri.queryParameters['seance'],
+            ),
+          ),
+        ),
+      ),
+      // CL-E3 : le dossier d'une classe, une page de la coquille au-dessus de
+      // la liste, qui garde son etat au retour. Declaree apres les pages
       // statiques de `/admin/classes/...` (a-ouvrir, seances, creneaux).
       GoRouteSure(
         path: Routes.adminOperationsGroupePourMotif,
         builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
           domaine: AdminDomaine.classes,
           child: PageDifferee(
-            cle: 'd_groupes_page',
-            charger: d_groupes_page.loadLibrary,
-            construire: () => d_groupes_page.FicheClasseAdminPage(
-              groupeId: etat.pathParameters['groupeId']!,
-              classe: etat.extra is classes_admin.ClasseListee
-                  ? etat.extra! as classes_admin.ClasseListee
-                  : null,
+            cle: 'd_dossier_classe',
+            charger: d_dossier_classe.loadLibrary,
+            construire: () => d_dossier_classe.DossierClassePage(
+              classeId: etat.pathParameters['groupeId']!,
             ),
           ),
         ),

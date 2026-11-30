@@ -14459,6 +14459,32 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get historique_a_fusionner => 'This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.';
 	@override String get facture_sans_equivalent => 'A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.';
 	@override String get bourse_a_reporter => 'This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again.';
+	@override String get langue_inconnue => 'This course language does not exist or is no longer offered.';
+	@override String capacite_debutant({required Object capacite}) => 'A beginners’ class has exactly ${capacite} places.';
+	@override String get capacite_sous_effectif => 'The capacity cannot be below the number of students already in the class.';
+	@override String get creneaux_invalides => 'The slots are not valid: day, hour or duration out of bounds.';
+	@override String get creneau_existant => 'This slot already exists in the class.';
+	@override String get creneau_introuvable => 'This slot does not exist in the class.';
+	@override String get dernier_creneau => 'A class keeps at least one slot: the last one cannot be removed.';
+	@override String get genre_invalide => 'This gender is not valid for this class.';
+	@override String get nom_deja_pris => 'Another class already has this name.';
+	@override String get classe_indisponible => 'This class cannot be changed right now.';
+	@override String get enseignant_incompatible => 'This teacher does not suit the class: gender, language or number of classes.';
+	@override String get enseignant_indisponible => 'This teacher is not free at these hours.';
+	@override String get chevauchement => 'This slot overlaps another session already planned.';
+	@override String get remplacant_incompatible => 'This substitute does not suit: gender, or it is the teacher themself.';
+	@override String get remplacement_deja_pris => 'This session already has a substitute.';
+	@override String get seance_indisponible => 'This session no longer accepts a substitute.';
+	@override String get date_invalide => 'This date is not valid: it must be in the future.';
+	@override String get date_fermee => 'The class has no lesson that day: a calendar closing applies.';
+	@override String get date_deja_fixee => 'This session already has a new date.';
+	@override String get regroupement_introuvable => 'This grouping no longer exists.';
+	@override String get regroupement_incoherent => 'This grouping has changed: read it again before creating the class.';
+	@override String get offre_introuvable => 'This offer no longer exists.';
+	@override String get effectif_offre_invalide => 'The number of students does not fit this offer.';
+	@override String get eleve_sans_preference => 'A student has not given schedule preferences yet.';
+	@override String get placement_impossible => 'A student could not be placed: the class was not created.';
+	@override String get regle_refusee => 'A server rule refuses this action. Nothing has changed.';
 }
 
 // Path: ge.barre
@@ -14524,6 +14550,8 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 	@override String ouvrirLigne({required Object nom}) => 'Open the class: ${nom}';
 	@override String get menuOuvrir => 'Open the class';
 	@override late final _Traductions$ge$classes$horaire$en horaire = _Traductions$ge$classes$horaire$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$en dossier = _Traductions$ge$classes$dossier$en._(_root);
+	@override late final _Traductions$ge$classes$geste$en geste = _Traductions$ge$classes$geste$en._(_root);
 }
 
 // Path: ge.inscriptions
@@ -27032,6 +27060,75 @@ class _Traductions$ge$classes$horaire$en extends Traductions$ge$classes$horaire$
 	@override String get resume => 'Overview';
 }
 
+// Path: ge.classes.dossier
+class _Traductions$ge$classes$dossier$en extends Traductions$ge$classes$dossier$fr {
+	_Traductions$ge$classes$dossier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Class';
+	@override String get erreur => 'The class file could not be read. Try again.';
+	@override String get introuvable => 'This class does not exist or no longer exists.';
+	@override String get retourListe => 'See the classes';
+	@override String get droitManquant => 'You are not allowed to open a class file. Ask the management.';
+	@override String numero({required Object n}) => 'no. ${n}';
+	@override String creeeLe({required Object date}) => 'created on ${date}';
+	@override String get langueAPoser => 'language to set';
+	@override late final _Traductions$ge$classes$dossier$faits$en faits = _Traductions$ge$classes$dossier$faits$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$signal$en signal = _Traductions$ge$classes$dossier$signal$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$presence$en presence = _Traductions$ge$classes$dossier$presence$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$eleves$en eleves = _Traductions$ge$classes$dossier$eleves$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$conseilles$en conseilles = _Traductions$ge$classes$dossier$conseilles$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$enseignant$en enseignant = _Traductions$ge$classes$dossier$enseignant$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$seances$en seances = _Traductions$ge$classes$dossier$seances$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$demandes$en demandes = _Traductions$ge$classes$dossier$demandes$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$pedagogie$en pedagogie = _Traductions$ge$classes$dossier$pedagogie$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$reglages$en reglages = _Traductions$ge$classes$dossier$reglages$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$journal$en journal = _Traductions$ge$classes$dossier$journal$en._(_root);
+}
+
+// Path: ge.classes.geste
+class _Traductions$ge$classes$geste$en extends Traductions$ge$classes$geste$fr {
+	_Traductions$ge$classes$geste$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get apercu => 'What will happen';
+	@override String get annuler => 'Cancel';
+	@override String get motifTitre => 'Reason';
+	@override String get motifFacultatif => 'Reason (optional)';
+	@override String get motifAide => 'Written in the class log. Families do not see it.';
+	@override String get motifManque => 'Give the reason: it is written in the class log.';
+	@override String get comprisManque => 'Tick the box: this action cannot be undone.';
+	@override String get refuse => 'The server refused the action';
+	@override String get nonConfirmeTitre => 'Not confirmed';
+	@override String get nonConfirme => 'The action could not be confirmed: nothing has changed. Try again in a moment.';
+	@override String sansReseau({required Object geste}) => '${geste} can be done once the device is back online. Your choices stay displayed.';
+	@override String get enCours => 'In progress';
+	@override String classeNommee({required Object nom}) => 'Class ${nom}';
+	@override String get convient => 'Suits:';
+	@override String get neConvientPas => 'Does not suit:';
+	@override String get conseille => 'Recommended';
+	@override String get possible => 'Possible';
+	@override String get neConvientPasBande => 'Does not suit';
+	@override String get lectureEchouee => 'The list could not be read. Try again.';
+	@override String get leNouvelEnseignant => 'the new teacher';
+	@override String get leRemplacant => 'the substitute';
+	@override String get aucunAncien => 'none';
+	@override String get apercuJournal => 'The action is written in the class log, with the reason.';
+	@override late final _Traductions$ge$classes$geste$enseignant$en enseignant = _Traductions$ge$classes$geste$enseignant$en._(_root);
+	@override late final _Traductions$ge$classes$geste$placer$en placer = _Traductions$ge$classes$geste$placer$en._(_root);
+	@override late final _Traductions$ge$classes$geste$retirer$en retirer = _Traductions$ge$classes$geste$retirer$en._(_root);
+	@override late final _Traductions$ge$classes$geste$fermer$en fermer = _Traductions$ge$classes$geste$fermer$en._(_root);
+	@override late final _Traductions$ge$classes$geste$regler$en regler = _Traductions$ge$classes$geste$regler$en._(_root);
+	@override late final _Traductions$ge$classes$geste$creneaux$en creneaux = _Traductions$ge$classes$geste$creneaux$en._(_root);
+	@override late final _Traductions$ge$classes$geste$date$en date = _Traductions$ge$classes$geste$date$en._(_root);
+	@override late final _Traductions$ge$classes$geste$remplacant$en remplacant = _Traductions$ge$classes$geste$remplacant$en._(_root);
+	@override late final _Traductions$ge$classes$geste$creer$en creer = _Traductions$ge$classes$geste$creer$en._(_root);
+}
+
 // Path: ge.inscriptions.vues
 class _Traductions$ge$inscriptions$vues$en extends Traductions$ge$inscriptions$vues$fr {
 	_Traductions$ge$inscriptions$vues$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -31914,6 +32011,445 @@ class _Traductions$ge$antifuite$ligne$types$en extends Traductions$ge$antifuite$
 	@override String get autre => 'Other contact';
 }
 
+// Path: ge.classes.dossier.faits
+class _Traductions$ge$classes$dossier$faits$en extends Traductions$ge$classes$dossier$faits$fr {
+	_Traductions$ge$classes$dossier$faits$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get horaire => 'Days and time';
+	@override String get aucunCreneau => 'No slot';
+	@override String get enseignant => 'Teacher';
+	@override String get aucunAffecte => 'no recruited teacher assigned';
+	@override String get eleves => 'Students';
+	@override String get sousMinimum => 'below the minimum';
+	@override String get auDessusMinimum => 'above the minimum';
+	@override String get prochaine => 'Next session';
+	@override String get aucuneSeance => 'no session planned';
+	@override String get classeSansEleve => 'class with no student';
+}
+
+// Path: ge.classes.dossier.signal
+class _Traductions$ge$classes$dossier$signal$en extends Traductions$ge$classes$dossier$signal$fr {
+	_Traductions$ge$classes$dossier$signal$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'What needs an action';
+	@override String placesLibres({required Object n}) => 'Free places: ${n}';
+	@override String get premierEleve => 'The first student will set the gender';
+	@override String get fixerDates => 'Set the dates';
+	@override String get placer => 'Place a student';
+	@override String get choisirEnseignant => 'Choose a teacher';
+	@override String get changerEnseignant => 'Change the teacher';
+	@override String get designerRemplacant => 'Name a substitute';
+	@override String get poserLangue => 'Set the language';
+	@override String get reglerGenre => 'Set the gender';
+	@override String get modifierCreneaux => 'Change the slots';
+}
+
+// Path: ge.classes.dossier.presence
+class _Traductions$ge$classes$dossier$presence$en extends Traductions$ge$classes$dossier$presence$fr {
+	_Traductions$ge$classes$dossier$presence$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Attendance at the last four sessions';
+	@override String get aucune => 'No session held yet';
+	@override String get presente => 'present';
+	@override String get absente => 'absent';
+	@override String get decision => 'decided by the management';
+}
+
+// Path: ge.classes.dossier.eleves
+class _Traductions$ge$classes$dossier$eleves$en extends Traductions$ge$classes$dossier$eleves$fr {
+	_Traductions$ge$classes$dossier$eleves$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Students';
+	@override String get aucun => 'No student in this class. The recommended students below can be placed in it.';
+	@override String get masque => 'Student';
+	@override String get adulte => 'Adult';
+	@override String get enfant => 'Child';
+	@override String ouvrirDossier({required Object nom}) => 'Open the file: ${nom}';
+	@override String get ouvrirDossierAction => 'Open the student file';
+	@override String famille({required Object nom, required Object n}) => 'Family ${nom} · ${n}';
+	@override String get etapeAPoser => 'Stage to set';
+}
+
+// Path: ge.classes.dossier.conseilles
+class _Traductions$ge$classes$dossier$conseilles$en extends Traductions$ge$classes$dossier$conseilles$fr {
+	_Traductions$ge$classes$dossier$conseilles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Students recommended for this class';
+	@override String get aucun => 'No student without a class suits this class.';
+	@override String get erreur => 'The recommended students could not be read. Try again.';
+	@override String get tronque => 'Other students without a class have not been examined yet.';
+	@override String get moinsDeRaisons => 'Show only those who suit';
+	@override String voirLesAutres({required Object n}) => 'See the ${n} who do not suit, with the reason';
+	@override String get sansClasse => 'no class';
+	@override String get placer => 'Place';
+}
+
+// Path: ge.classes.dossier.enseignant
+class _Traductions$ge$classes$dossier$enseignant$en extends Traductions$ge$classes$dossier$enseignant$fr {
+	_Traductions$ge$classes$dossier$enseignant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Teacher';
+	@override String get aucun => 'No teacher. The class does not start before one is assigned.';
+	@override String get charge => 'Load';
+	@override String chargeValeur({required Object n, required Object max}) => 'Classes: ${n} out of ${max}';
+	@override String get prochaine => 'Next session';
+	@override String get remplacements => 'Recent substitutions';
+	@override String get aucunRemplacement => 'none';
+	@override String remplacementPris({required Object date, required Object nom}) => '${date}: replaced by ${nom}';
+	@override String absenceDeclaree({required Object date}) => '${date}: absence declared';
+	@override String get regle => 'A substitute is named per session, by the single rule: the whole team is alerted.';
+}
+
+// Path: ge.classes.dossier.seances
+class _Traductions$ge$classes$dossier$seances$en extends Traductions$ge$classes$dossier$seances$fr {
+	_Traductions$ge$classes$dossier$seances$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Sessions';
+	@override String aReprogrammerN({required Object n}) => 'To reschedule: ${n}';
+	@override String get aReprogrammer => 'To reschedule';
+	@override String attendDepuis({required Object date}) => 'waiting since ${date}';
+	@override String get aVenir => 'Next four weeks';
+	@override String get aucuneAVenir => 'No session planned.';
+	@override String get passees => 'Past';
+	@override String get aucunePassee => 'No past session.';
+	@override String tenue({required Object n}) => 'Held · present: ${n}';
+	@override String get nonTenue => 'Not held';
+	@override String get annulee => 'Cancelled';
+	@override String get absencePrevenue => 'Absence announced';
+	@override String get remplacee => 'Substitute named';
+	@override String get fermee => 'Closed by the calendar';
+	@override String get prevue => 'Planned';
+}
+
+// Path: ge.classes.dossier.demandes
+class _Traductions$ge$classes$dossier$demandes$en extends Traductions$ge$classes$dossier$demandes$fr {
+	_Traductions$ge$classes$dossier$demandes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Requests and showcase';
+	@override String get aucune => 'No family has chosen this class in the showcase.';
+	@override String get choix => 'Family choices';
+	@override String get horaire => 'Families for whom the schedule does not fit';
+}
+
+// Path: ge.classes.dossier.pedagogie
+class _Traductions$ge$classes$dossier$pedagogie$en extends Traductions$ge$classes$dossier$pedagogie$fr {
+	_Traductions$ge$classes$dossier$pedagogie$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Teaching';
+}
+
+// Path: ge.classes.dossier.reglages
+class _Traductions$ge$classes$dossier$reglages$en extends Traductions$ge$classes$dossier$reglages$fr {
+	_Traductions$ge$classes$dossier$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Settings';
+	@override String get nom => 'Name';
+	@override String get capacite => 'Capacity';
+	@override String get creneaux => 'Slots';
+	@override String get genre => 'Gender';
+	@override String get genreAPoser => 'to set';
+	@override String get langue => 'Language';
+	@override String get langueAPoser => 'to set';
+}
+
+// Path: ge.classes.dossier.journal
+class _Traductions$ge$classes$dossier$journal$en extends Traductions$ge$classes$dossier$journal$fr {
+	_Traductions$ge$classes$dossier$journal$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Log';
+	@override String get sousTitre => 'actions, author, reason';
+	@override String get aucun => 'No action is written in the log.';
+	@override String get refuse => 'refused';
+	@override late final _Traductions$ge$classes$dossier$journal$gestes$en gestes = _Traductions$ge$classes$dossier$journal$gestes$en._(_root);
+	@override late final _Traductions$ge$classes$dossier$journal$mouvements$en mouvements = _Traductions$ge$classes$dossier$journal$mouvements$en._(_root);
+}
+
+// Path: ge.classes.geste.enseignant
+class _Traductions$ge$classes$geste$enseignant$en extends Traductions$ge$classes$geste$enseignant$fr {
+	_Traductions$ge$classes$geste$enseignant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Change the teacher';
+	@override String get titrePremier => 'Choose a teacher';
+	@override String get bouton => 'Change the teacher';
+	@override String get boutonPremier => 'Assign the teacher';
+	@override String get champ => '1. The new teacher';
+	@override String get aide => 'Only recruited teachers are offered. A candidate who has not finished recruitment is not.';
+	@override String get aucun => 'No recruited teacher can take this class: gender, language, hours or load.';
+	@override String charge({required Object n}) => 'Classes: ${n}';
+	@override String get choisir => 'Choose the new teacher.';
+	@override String get motifDepart => 'Teacher leaving';
+	@override String get motifAbsences => 'Repeated absences';
+	@override String get motifDemandeEnseignant => 'Teacher’s request';
+	@override String get motifDemandeFamilles => 'Families’ request';
+	@override String apercuSeances({required Object nom}) => 'Upcoming sessions go to ${nom}.';
+	@override String apercuPrevenus({required Object ancien, required Object nouveau, required Object n}) => 'Notified: ${ancien} (former), ${nouveau} (new), the families of the ${n} students.';
+	@override String get apercuFamilles => 'Families read “your teacher is changing”; the reason is never shown to them.';
+	@override String fait({required Object nom, required Object classe}) => 'Teacher changed: ${nom} takes class ${classe}.';
+}
+
+// Path: ge.classes.geste.placer
+class _Traductions$ge$classes$geste$placer$en extends Traductions$ge$classes$geste$placer$fr {
+	_Traductions$ge$classes$geste$placer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Place a student';
+	@override String get champ => '1. The student';
+	@override String get aide => 'Students without a class that the engine recommends for this class. The server checks again when you confirm.';
+	@override String get lEleve => 'the student';
+	@override String get eleveMasque => 'Student';
+	@override String get adulte => 'Adult';
+	@override String get aucunTitre => 'No student without a class suits';
+	@override String get aucunDetail => 'The engine finds no student without a class that placement would accept today: photo, age group, gender or language.';
+	@override String get tronque => 'Other students without a class have not been examined yet.';
+	@override String bouton({required Object prenom}) => 'Place ${prenom}';
+	@override String get choisir => 'Choose the student to place.';
+	@override String apercuEffectif({required Object classe, required Object n, required Object cap}) => 'Class ${classe}: ${n} / ${cap} students.';
+	@override String get apercuFamille => 'The family receives “student enrolled”, with the schedule at their time.';
+	@override String get apercuEnseignant => 'The teacher is notified; the student appears in their list.';
+	@override String get apercuServeur => 'Checked again by the server when you confirm: gender, age group, language, siblings, photo, overlap, place.';
+	@override String get motifParDefaut => 'Placement from the class file';
+	@override String fait({required Object prenom, required Object classe}) => '${prenom} is placed in class ${classe}.';
+}
+
+// Path: ge.classes.geste.retirer
+class _Traductions$ge$classes$geste$retirer$en extends Traductions$ge$classes$geste$retirer$fr {
+	_Traductions$ge$classes$geste$retirer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Remove from the class';
+	@override String get champ => 'The student';
+	@override String get absent => 'This student is no longer in the class.';
+	@override String get bouton => 'Remove from the class';
+	@override String apercuSansClasse({required Object nom}) => '${nom} goes back to “accepted, no class”.';
+	@override String get apercuFamille => 'The family and the teacher are notified.';
+	@override String fait({required Object nom, required Object classe}) => '${nom} is removed from class ${classe}.';
+}
+
+// Path: ge.classes.geste.fermer
+class _Traductions$ge$classes$geste$fermer$en extends Traductions$ge$classes$geste$fermer$fr {
+	_Traductions$ge$classes$geste$fermer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Close the class';
+	@override String get champ => '1. The nature of the closing';
+	@override String get laNature => 'the chosen nature';
+	@override String get fauteEleves => 'Not enough students';
+	@override String get fauteElevesDetail => 'The class no longer has enough students.';
+	@override String get fusionnee => 'Merged';
+	@override String get fusionneeDetail => 'Its students go to a class with the same schedule (use “Merge” instead).';
+	@override String get scindee => 'Split';
+	@override String get scindeeDetail => 'The class is replaced by several others.';
+	@override String get fin => 'End';
+	@override String get finDetail => 'The class has finished its course.';
+	@override String get parErreur => 'Mistake';
+	@override String get parErreurDetail => 'Created by mistake; it does not reopen.';
+	@override String contexteEleves({required Object n}) => 'Students: ${n}';
+	@override String contexteReports({required Object n}) => 'Sessions to reschedule: ${n}';
+	@override String get compris => 'I understand: a closed class does not reopen.';
+	@override String get bouton => 'Close the class';
+	@override String get choisir => 'Choose the nature of the closing.';
+	@override String apercuSeances({required Object nature}) => 'Upcoming sessions are cancelled with the reason “class closed: ${nature}”.';
+	@override String apercuReports({required Object n}) => 'Sessions to reschedule are cancelled too: ${n}.';
+	@override String get apercuSansEnseignant => 'No teacher to notify.';
+	@override String apercuEnseignant({required Object nom}) => '${nom} is notified and freed from this slot.';
+	@override String get apercuAucunEleve => 'No student to notify.';
+	@override String apercuEleves({required Object n}) => 'Students who go back to “no class”: ${n}. Families are notified.';
+	@override String get apercuDefinitif => 'A closed class does not reopen: you will have to create another and place the students again.';
+	@override String fait({required Object classe}) => 'Class ${classe} is closed.';
+}
+
+// Path: ge.classes.geste.regler
+class _Traductions$ge$classes$geste$regler$en extends Traductions$ge$classes$geste$regler$fr {
+	_Traductions$ge$classes$geste$regler$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Set up the class';
+	@override String get nom => '1. The name';
+	@override String get nomChamp => 'Class name';
+	@override String get nomAide => 'The server names the class from the name bank; you can rename it.';
+	@override String get capacite => '2. The capacity';
+	@override String get capaciteAide => 'Never below the number of students already in the class.';
+	@override String get langue => '3. The language of the course';
+	@override String get langueAide => 'The engine and the showcase cannot use a class without a language.';
+	@override String get genre => '4. The gender';
+	@override String get genreAide => 'A mixed class of children stays closed until the management opens it.';
+	@override String get mixte => 'Mixed';
+	@override String get motifCorrection => 'Correction';
+	@override String get motifDemandeFamilles => 'Families’ request';
+	@override String get motifOrganisation => 'Organisation';
+	@override String get bouton => 'Set up the class';
+	@override String get rienAChanger => 'Nothing has changed: edit at least one field.';
+	@override String get apercuRien => 'No change for now.';
+	@override String apercuNom({required Object avant, required Object apres}) => 'Name: ${avant} becomes ${apres}.';
+	@override String apercuCapacite({required Object avant, required Object apres}) => 'Capacity: ${avant} becomes ${apres}.';
+	@override String get apercuLangue => 'The course language is set; the engine and the showcase use it.';
+	@override String get apercuGenre => 'The gender changes: the server checks the students already placed and the teacher.';
+	@override String get apercuSeances => 'Sessions and schedules do not move.';
+	@override String fait({required Object classe}) => 'Class ${classe} is set up.';
+}
+
+// Path: ge.classes.geste.creneaux
+class _Traductions$ge$classes$geste$creneaux$en extends Traductions$ge$classes$geste$creneaux$fr {
+	_Traductions$ge$classes$geste$creneaux$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Change the slots';
+	@override String get champ => '1. The slots';
+	@override String get aide => 'Each slot can be changed or removed. All operations are sent together: the server applies all of them, or none.';
+	@override String get heure => 'Start time';
+	@override String get duree => 'Duration';
+	@override String minutes({required Object n}) => '${n} min';
+	@override String get ajouter => 'Add a slot';
+	@override String get retirer => 'Remove this slot';
+	@override String get garder => 'Keep this slot';
+	@override String seraRetire({required Object creneau}) => 'This slot will be removed: ${creneau}.';
+	@override String get bouton => 'Change the slots';
+	@override String get motifEnseignant => 'Teacher’s schedule';
+	@override String get motifFamilles => 'Families’ request';
+	@override String get motifOrganisation => 'Organisation';
+	@override String get rienAChanger => 'Nothing has changed: change, add or remove a slot.';
+	@override String get dernier => 'A class keeps at least one slot.';
+	@override String get apercuRien => 'No change for now.';
+	@override String apercuAjoutes({required Object n}) => 'Slots added: ${n}.';
+	@override String apercuModifies({required Object n}) => 'Slots changed: ${n}. Their upcoming sessions are cancelled then regenerated.';
+	@override String apercuRetires({required Object n}) => 'Slots removed: ${n}.';
+	@override String get apercuPrevenus => 'Families and the teacher are notified (“the slot is changing”).';
+	@override String get apercuToutOuRien => 'The server checks the teacher’s overlaps; if one operation is refused, none applies.';
+	@override String fait({required Object classe}) => 'The slots of class ${classe} are changed.';
+}
+
+// Path: ge.classes.geste.date
+class _Traductions$ge$classes$geste$date$en extends Traductions$ge$classes$geste$date$fr {
+	_Traductions$ge$classes$geste$date$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Set the new date';
+	@override String contexte({required Object date, required Object classe}) => 'Session of ${date} · class ${classe}';
+	@override String get plusARepro => 'No session to reschedule: every session not held has a new date.';
+	@override String get champ => '1. The new date';
+	@override String aide({required Object fuseau}) => 'Start day and time. ${fuseau}.';
+	@override String get jour => 'Day';
+	@override String get heure => 'Hour';
+	@override String get minutes => 'Minutes';
+	@override String get bouton => 'Set the new date';
+	@override String apercuSeance({required Object quand}) => 'The session is rescheduled: ${quand}.';
+	@override String apercuPrevenus({required Object n}) => 'Notified: the families of the ${n} students and the teacher.';
+	@override String get apercuFamilles => 'Families read “session postponed”, with the new date at their time.';
+	@override String get apercuServeur => 'The server refuses a past date, a closing day or an overlap.';
+	@override String fait({required Object classe, required Object quand}) => 'New date set for class ${classe}: ${quand}.';
+}
+
+// Path: ge.classes.geste.remplacant
+class _Traductions$ge$classes$geste$remplacant$en extends Traductions$ge$classes$geste$remplacant$fr {
+	_Traductions$ge$classes$geste$remplacant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Name a substitute';
+	@override String contexte({required Object date, required Object classe}) => 'Session of ${date} · class ${classe}';
+	@override String get seanceAbsente => 'This session is no longer upcoming.';
+	@override String get champ => '1. The substitute';
+	@override String get aide => 'Teachers the engine recommends for this class. The substitution rule is single: the server checks again.';
+	@override String get aucun => 'No teacher can substitute for this session.';
+	@override String get choisir => 'Choose the substitute.';
+	@override String get bouton => 'Name the substitute';
+	@override String apercuSeance({required Object nom}) => '${nom} replaces the teacher for this session only.';
+	@override String apercuPrevenus({required Object n}) => 'The families of the ${n} students are notified.';
+	@override String get apercuRegle => 'No second circuit: this is the single substitution rule.';
+	@override String fait({required Object nom, required Object classe}) => '${nom} replaces the teacher of class ${classe} for this session.';
+}
+
+// Path: ge.classes.geste.creer
+class _Traductions$ge$classes$geste$creer$en extends Traductions$ge$classes$geste$creer$fr {
+	_Traductions$ge$classes$geste$creer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Create a class';
+	@override String get contexte => 'A class created by hand starts with its teacher; it receives its students afterwards, from its file.';
+	@override String get public => '1. The audience';
+	@override String get publicAide => 'A mixed class of children stays closed: choose boys or girls.';
+	@override String get langue => '2. The language of the course';
+	@override String get langueAide => 'Required: the engine and the showcase use it.';
+	@override String get horaire => '3. The days';
+	@override String get horaireAide => 'Choose one or more days: the class meets at the same time on each chosen day.';
+	@override String get aucunJour => 'No day chosen.';
+	@override String heure({required Object fuseau}) => 'Start time: ${fuseau}';
+	@override String get duree => 'Duration';
+	@override String get niveau => '4. The level (optional)';
+	@override String get niveauAide => 'A beginners’ level limits the class to the beginners’ capacity.';
+	@override late final _Traductions$ge$classes$geste$creer$niveaux$en niveaux = _Traductions$ge$classes$geste$creer$niveaux$en._(_root);
+	@override String get enseignant => '5. The teacher';
+	@override String get enseignantAide => 'Only recruited teachers who are free at these hours and of the right gender can be chosen.';
+	@override String get aucunEnseignant => 'No teacher to offer for this audience.';
+	@override String get genreIncompatible => 'Gender not compatible with the class';
+	@override String get dejaEnClasse => 'Already teaching at this hour';
+	@override String get motifFamilles => 'Families waiting';
+	@override String get motifCreneau => 'New slot';
+	@override String get motifOrganisation => 'Organisation';
+	@override String get bouton => 'Create the class';
+	@override String apercuClasse({required Object public, required Object enseignant}) => 'A class is born: ${public}, with ${enseignant}, “not started yet”.';
+	@override String get leChoisi => 'the chosen teacher';
+	@override String get apercuNom => 'The server gives it the first free name from the name bank.';
+	@override String get apercuAucunEleve => 'No student: it generates no session before the first placement.';
+	@override String get apercuSeances => 'Sessions are generated; the teacher is notified.';
+	@override String get apercuDebutants => 'Beginners’ class: its capacity is the beginners’ setting.';
+	@override String get choisirLangue => 'Choose the course language.';
+	@override String get choisirJour => 'Choose at least one day.';
+	@override String get choisirEnseignant => 'Choose the teacher.';
+	@override String fait({required Object classe}) => 'Class ${classe} is created.';
+}
+
 // Path: ge.eleves.dossier.indisponible
 class _Traductions$ge$eleves$dossier$indisponible$en extends Traductions$ge$eleves$dossier$indisponible$fr {
 	_Traductions$ge$eleves$dossier$indisponible$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -33101,6 +33637,53 @@ class _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$en extends Traductio
 	@override String get invitant_indisponible => 'the person who sent the invitation no longer had management rights. Give it from their page if needed';
 	@override String get parametre_invalide => 'its limits were no longer valid. Give it again from their page';
 	@override String get autre => 'it could not be given. Give it from their page if needed';
+}
+
+// Path: ge.classes.dossier.journal.gestes
+class _Traductions$ge$classes$dossier$journal$gestes$en extends Traductions$ge$classes$dossier$journal$gestes$fr {
+	_Traductions$ge$classes$dossier$journal$gestes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get creerClasse => 'Class created';
+	@override String get changerEnseignant => 'Teacher changed';
+	@override String get reglerClasse => 'Class set';
+	@override String get modifierCreneaux => 'Slots changed';
+	@override String get fermerClasse => 'Class closed';
+	@override String get fixerDate => 'New date set';
+	@override String get designerRemplacant => 'Substitute named';
+	@override String get placerEleve => 'Student placed';
+	@override String get retirerEleve => 'Student removed';
+	@override String get autre => 'Action on the class';
+}
+
+// Path: ge.classes.dossier.journal.mouvements
+class _Traductions$ge$classes$dossier$journal$mouvements$en extends Traductions$ge$classes$dossier$journal$mouvements$fr {
+	_Traductions$ge$classes$dossier$journal$mouvements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get placement => 'Student placed';
+	@override String get retrait => 'Student removed';
+	@override String get transfert => 'Student transferred';
+	@override String get fusion => 'Classes merged';
+	@override String get autre => 'Student movement';
+}
+
+// Path: ge.classes.geste.creer.niveaux
+class _Traductions$ge$classes$geste$creer$niveaux$en extends Traductions$ge$classes$geste$creer$niveaux$fr {
+	_Traductions$ge$classes$geste$creer$niveaux$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get debutLettres => 'Starting the letters';
+	@override String get lettresAvecAide => 'Letters with help';
+	@override String get lectureLente => 'Slow reading';
+	@override String get lectureCourante => 'Fluent reading';
+	@override String get memorisationPartielle => 'Partial memorisation';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -49790,6 +50373,32 @@ extension on TraductionsEn {
 			'ge.codes.historique_a_fusionner' => 'This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.',
 			'ge.codes.facture_sans_equivalent' => 'A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.',
 			'ge.codes.bourse_a_reporter' => 'This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again.',
+			'ge.codes.langue_inconnue' => 'This course language does not exist or is no longer offered.',
+			'ge.codes.capacite_debutant' => ({required Object capacite}) => 'A beginners’ class has exactly ${capacite} places.',
+			'ge.codes.capacite_sous_effectif' => 'The capacity cannot be below the number of students already in the class.',
+			'ge.codes.creneaux_invalides' => 'The slots are not valid: day, hour or duration out of bounds.',
+			'ge.codes.creneau_existant' => 'This slot already exists in the class.',
+			'ge.codes.creneau_introuvable' => 'This slot does not exist in the class.',
+			'ge.codes.dernier_creneau' => 'A class keeps at least one slot: the last one cannot be removed.',
+			'ge.codes.genre_invalide' => 'This gender is not valid for this class.',
+			'ge.codes.nom_deja_pris' => 'Another class already has this name.',
+			'ge.codes.classe_indisponible' => 'This class cannot be changed right now.',
+			'ge.codes.enseignant_incompatible' => 'This teacher does not suit the class: gender, language or number of classes.',
+			'ge.codes.enseignant_indisponible' => 'This teacher is not free at these hours.',
+			'ge.codes.chevauchement' => 'This slot overlaps another session already planned.',
+			'ge.codes.remplacant_incompatible' => 'This substitute does not suit: gender, or it is the teacher themself.',
+			'ge.codes.remplacement_deja_pris' => 'This session already has a substitute.',
+			'ge.codes.seance_indisponible' => 'This session no longer accepts a substitute.',
+			'ge.codes.date_invalide' => 'This date is not valid: it must be in the future.',
+			'ge.codes.date_fermee' => 'The class has no lesson that day: a calendar closing applies.',
+			'ge.codes.date_deja_fixee' => 'This session already has a new date.',
+			'ge.codes.regroupement_introuvable' => 'This grouping no longer exists.',
+			'ge.codes.regroupement_incoherent' => 'This grouping has changed: read it again before creating the class.',
+			'ge.codes.offre_introuvable' => 'This offer no longer exists.',
+			'ge.codes.effectif_offre_invalide' => 'The number of students does not fit this offer.',
+			'ge.codes.eleve_sans_preference' => 'A student has not given schedule preferences yet.',
+			'ge.codes.placement_impossible' => 'A student could not be placed: the class was not created.',
+			'ge.codes.regle_refusee' => 'A server rule refuses this action. Nothing has changed.',
 			'ge.barre.aDecider' => 'To decide',
 			'ge.barre.aCompleter' => 'To complete',
 			'ge.barre.interrompues' => 'Interrupted sign-ups',
@@ -49890,6 +50499,315 @@ extension on TraductionsEn {
 			'ge.classes.horaire.libres' => 'Free teachers',
 			'ge.classes.horaire.manquants' => 'Missing teachers',
 			'ge.classes.horaire.resume' => 'Overview',
+			'ge.classes.dossier.titre' => 'Class',
+			'ge.classes.dossier.erreur' => 'The class file could not be read. Try again.',
+			'ge.classes.dossier.introuvable' => 'This class does not exist or no longer exists.',
+			'ge.classes.dossier.retourListe' => 'See the classes',
+			'ge.classes.dossier.droitManquant' => 'You are not allowed to open a class file. Ask the management.',
+			'ge.classes.dossier.numero' => ({required Object n}) => 'no. ${n}',
+			'ge.classes.dossier.creeeLe' => ({required Object date}) => 'created on ${date}',
+			'ge.classes.dossier.langueAPoser' => 'language to set',
+			'ge.classes.dossier.faits.horaire' => 'Days and time',
+			'ge.classes.dossier.faits.aucunCreneau' => 'No slot',
+			'ge.classes.dossier.faits.enseignant' => 'Teacher',
+			'ge.classes.dossier.faits.aucunAffecte' => 'no recruited teacher assigned',
+			'ge.classes.dossier.faits.eleves' => 'Students',
+			'ge.classes.dossier.faits.sousMinimum' => 'below the minimum',
+			'ge.classes.dossier.faits.auDessusMinimum' => 'above the minimum',
+			'ge.classes.dossier.faits.prochaine' => 'Next session',
+			'ge.classes.dossier.faits.aucuneSeance' => 'no session planned',
+			'ge.classes.dossier.faits.classeSansEleve' => 'class with no student',
+			'ge.classes.dossier.signal.titre' => 'What needs an action',
+			'ge.classes.dossier.signal.placesLibres' => ({required Object n}) => 'Free places: ${n}',
+			'ge.classes.dossier.signal.premierEleve' => 'The first student will set the gender',
+			'ge.classes.dossier.signal.fixerDates' => 'Set the dates',
+			'ge.classes.dossier.signal.placer' => 'Place a student',
+			'ge.classes.dossier.signal.choisirEnseignant' => 'Choose a teacher',
+			'ge.classes.dossier.signal.changerEnseignant' => 'Change the teacher',
+			'ge.classes.dossier.signal.designerRemplacant' => 'Name a substitute',
+			'ge.classes.dossier.signal.poserLangue' => 'Set the language',
+			'ge.classes.dossier.signal.reglerGenre' => 'Set the gender',
+			'ge.classes.dossier.signal.modifierCreneaux' => 'Change the slots',
+			'ge.classes.dossier.presence.titre' => 'Attendance at the last four sessions',
+			'ge.classes.dossier.presence.aucune' => 'No session held yet',
+			'ge.classes.dossier.presence.presente' => 'present',
+			'ge.classes.dossier.presence.absente' => 'absent',
+			'ge.classes.dossier.presence.decision' => 'decided by the management',
+			'ge.classes.dossier.eleves.titre' => 'Students',
+			'ge.classes.dossier.eleves.aucun' => 'No student in this class. The recommended students below can be placed in it.',
+			'ge.classes.dossier.eleves.masque' => 'Student',
+			'ge.classes.dossier.eleves.adulte' => 'Adult',
+			'ge.classes.dossier.eleves.enfant' => 'Child',
+			'ge.classes.dossier.eleves.ouvrirDossier' => ({required Object nom}) => 'Open the file: ${nom}',
+			'ge.classes.dossier.eleves.ouvrirDossierAction' => 'Open the student file',
+			'ge.classes.dossier.eleves.famille' => ({required Object nom, required Object n}) => 'Family ${nom} · ${n}',
+			'ge.classes.dossier.eleves.etapeAPoser' => 'Stage to set',
+			'ge.classes.dossier.conseilles.titre' => 'Students recommended for this class',
+			'ge.classes.dossier.conseilles.aucun' => 'No student without a class suits this class.',
+			'ge.classes.dossier.conseilles.erreur' => 'The recommended students could not be read. Try again.',
+			'ge.classes.dossier.conseilles.tronque' => 'Other students without a class have not been examined yet.',
+			'ge.classes.dossier.conseilles.moinsDeRaisons' => 'Show only those who suit',
+			'ge.classes.dossier.conseilles.voirLesAutres' => ({required Object n}) => 'See the ${n} who do not suit, with the reason',
+			'ge.classes.dossier.conseilles.sansClasse' => 'no class',
+			'ge.classes.dossier.conseilles.placer' => 'Place',
+			'ge.classes.dossier.enseignant.titre' => 'Teacher',
+			'ge.classes.dossier.enseignant.aucun' => 'No teacher. The class does not start before one is assigned.',
+			'ge.classes.dossier.enseignant.charge' => 'Load',
+			'ge.classes.dossier.enseignant.chargeValeur' => ({required Object n, required Object max}) => 'Classes: ${n} out of ${max}',
+			'ge.classes.dossier.enseignant.prochaine' => 'Next session',
+			'ge.classes.dossier.enseignant.remplacements' => 'Recent substitutions',
+			'ge.classes.dossier.enseignant.aucunRemplacement' => 'none',
+			'ge.classes.dossier.enseignant.remplacementPris' => ({required Object date, required Object nom}) => '${date}: replaced by ${nom}',
+			'ge.classes.dossier.enseignant.absenceDeclaree' => ({required Object date}) => '${date}: absence declared',
+			'ge.classes.dossier.enseignant.regle' => 'A substitute is named per session, by the single rule: the whole team is alerted.',
+			'ge.classes.dossier.seances.titre' => 'Sessions',
+			'ge.classes.dossier.seances.aReprogrammerN' => ({required Object n}) => 'To reschedule: ${n}',
+			'ge.classes.dossier.seances.aReprogrammer' => 'To reschedule',
+			'ge.classes.dossier.seances.attendDepuis' => ({required Object date}) => 'waiting since ${date}',
+			'ge.classes.dossier.seances.aVenir' => 'Next four weeks',
+			'ge.classes.dossier.seances.aucuneAVenir' => 'No session planned.',
+			'ge.classes.dossier.seances.passees' => 'Past',
+			'ge.classes.dossier.seances.aucunePassee' => 'No past session.',
+			'ge.classes.dossier.seances.tenue' => ({required Object n}) => 'Held · present: ${n}',
+			'ge.classes.dossier.seances.nonTenue' => 'Not held',
+			'ge.classes.dossier.seances.annulee' => 'Cancelled',
+			'ge.classes.dossier.seances.absencePrevenue' => 'Absence announced',
+			'ge.classes.dossier.seances.remplacee' => 'Substitute named',
+			'ge.classes.dossier.seances.fermee' => 'Closed by the calendar',
+			'ge.classes.dossier.seances.prevue' => 'Planned',
+			'ge.classes.dossier.demandes.titre' => 'Requests and showcase',
+			'ge.classes.dossier.demandes.aucune' => 'No family has chosen this class in the showcase.',
+			'ge.classes.dossier.demandes.choix' => 'Family choices',
+			'ge.classes.dossier.demandes.horaire' => 'Families for whom the schedule does not fit',
+			'ge.classes.dossier.pedagogie.titre' => 'Teaching',
+			'ge.classes.dossier.reglages.titre' => 'Settings',
+			'ge.classes.dossier.reglages.nom' => 'Name',
+			'ge.classes.dossier.reglages.capacite' => 'Capacity',
+			'ge.classes.dossier.reglages.creneaux' => 'Slots',
+			'ge.classes.dossier.reglages.genre' => 'Gender',
+			'ge.classes.dossier.reglages.genreAPoser' => 'to set',
+			'ge.classes.dossier.reglages.langue' => 'Language',
+			'ge.classes.dossier.reglages.langueAPoser' => 'to set',
+			'ge.classes.dossier.journal.titre' => 'Log',
+			'ge.classes.dossier.journal.sousTitre' => 'actions, author, reason',
+			'ge.classes.dossier.journal.aucun' => 'No action is written in the log.',
+			'ge.classes.dossier.journal.refuse' => 'refused',
+			'ge.classes.dossier.journal.gestes.creerClasse' => 'Class created',
+			'ge.classes.dossier.journal.gestes.changerEnseignant' => 'Teacher changed',
+			'ge.classes.dossier.journal.gestes.reglerClasse' => 'Class set',
+			'ge.classes.dossier.journal.gestes.modifierCreneaux' => 'Slots changed',
+			'ge.classes.dossier.journal.gestes.fermerClasse' => 'Class closed',
+			'ge.classes.dossier.journal.gestes.fixerDate' => 'New date set',
+			'ge.classes.dossier.journal.gestes.designerRemplacant' => 'Substitute named',
+			'ge.classes.dossier.journal.gestes.placerEleve' => 'Student placed',
+			'ge.classes.dossier.journal.gestes.retirerEleve' => 'Student removed',
+			'ge.classes.dossier.journal.gestes.autre' => 'Action on the class',
+			'ge.classes.dossier.journal.mouvements.placement' => 'Student placed',
+			'ge.classes.dossier.journal.mouvements.retrait' => 'Student removed',
+			'ge.classes.dossier.journal.mouvements.transfert' => 'Student transferred',
+			'ge.classes.dossier.journal.mouvements.fusion' => 'Classes merged',
+			'ge.classes.dossier.journal.mouvements.autre' => 'Student movement',
+			'ge.classes.geste.apercu' => 'What will happen',
+			'ge.classes.geste.annuler' => 'Cancel',
+			'ge.classes.geste.motifTitre' => 'Reason',
+			'ge.classes.geste.motifFacultatif' => 'Reason (optional)',
+			'ge.classes.geste.motifAide' => 'Written in the class log. Families do not see it.',
+			'ge.classes.geste.motifManque' => 'Give the reason: it is written in the class log.',
+			'ge.classes.geste.comprisManque' => 'Tick the box: this action cannot be undone.',
+			'ge.classes.geste.refuse' => 'The server refused the action',
+			'ge.classes.geste.nonConfirmeTitre' => 'Not confirmed',
+			'ge.classes.geste.nonConfirme' => 'The action could not be confirmed: nothing has changed. Try again in a moment.',
+			'ge.classes.geste.sansReseau' => ({required Object geste}) => '${geste} can be done once the device is back online. Your choices stay displayed.',
+			'ge.classes.geste.enCours' => 'In progress',
+			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'Class ${nom}',
+			'ge.classes.geste.convient' => 'Suits:',
+			'ge.classes.geste.neConvientPas' => 'Does not suit:',
+			'ge.classes.geste.conseille' => 'Recommended',
+			'ge.classes.geste.possible' => 'Possible',
+			'ge.classes.geste.neConvientPasBande' => 'Does not suit',
+			'ge.classes.geste.lectureEchouee' => 'The list could not be read. Try again.',
+			'ge.classes.geste.leNouvelEnseignant' => 'the new teacher',
+			'ge.classes.geste.leRemplacant' => 'the substitute',
+			'ge.classes.geste.aucunAncien' => 'none',
+			'ge.classes.geste.apercuJournal' => 'The action is written in the class log, with the reason.',
+			'ge.classes.geste.enseignant.titre' => 'Change the teacher',
+			'ge.classes.geste.enseignant.titrePremier' => 'Choose a teacher',
+			'ge.classes.geste.enseignant.bouton' => 'Change the teacher',
+			'ge.classes.geste.enseignant.boutonPremier' => 'Assign the teacher',
+			'ge.classes.geste.enseignant.champ' => '1. The new teacher',
+			'ge.classes.geste.enseignant.aide' => 'Only recruited teachers are offered. A candidate who has not finished recruitment is not.',
+			'ge.classes.geste.enseignant.aucun' => 'No recruited teacher can take this class: gender, language, hours or load.',
+			'ge.classes.geste.enseignant.charge' => ({required Object n}) => 'Classes: ${n}',
+			_ => null,
+		} ?? switch (path) {
+			'ge.classes.geste.enseignant.choisir' => 'Choose the new teacher.',
+			'ge.classes.geste.enseignant.motifDepart' => 'Teacher leaving',
+			'ge.classes.geste.enseignant.motifAbsences' => 'Repeated absences',
+			'ge.classes.geste.enseignant.motifDemandeEnseignant' => 'Teacher’s request',
+			'ge.classes.geste.enseignant.motifDemandeFamilles' => 'Families’ request',
+			'ge.classes.geste.enseignant.apercuSeances' => ({required Object nom}) => 'Upcoming sessions go to ${nom}.',
+			'ge.classes.geste.enseignant.apercuPrevenus' => ({required Object ancien, required Object nouveau, required Object n}) => 'Notified: ${ancien} (former), ${nouveau} (new), the families of the ${n} students.',
+			'ge.classes.geste.enseignant.apercuFamilles' => 'Families read “your teacher is changing”; the reason is never shown to them.',
+			'ge.classes.geste.enseignant.fait' => ({required Object nom, required Object classe}) => 'Teacher changed: ${nom} takes class ${classe}.',
+			'ge.classes.geste.placer.titre' => 'Place a student',
+			'ge.classes.geste.placer.champ' => '1. The student',
+			'ge.classes.geste.placer.aide' => 'Students without a class that the engine recommends for this class. The server checks again when you confirm.',
+			'ge.classes.geste.placer.lEleve' => 'the student',
+			'ge.classes.geste.placer.eleveMasque' => 'Student',
+			'ge.classes.geste.placer.adulte' => 'Adult',
+			'ge.classes.geste.placer.aucunTitre' => 'No student without a class suits',
+			'ge.classes.geste.placer.aucunDetail' => 'The engine finds no student without a class that placement would accept today: photo, age group, gender or language.',
+			'ge.classes.geste.placer.tronque' => 'Other students without a class have not been examined yet.',
+			'ge.classes.geste.placer.bouton' => ({required Object prenom}) => 'Place ${prenom}',
+			'ge.classes.geste.placer.choisir' => 'Choose the student to place.',
+			'ge.classes.geste.placer.apercuEffectif' => ({required Object classe, required Object n, required Object cap}) => 'Class ${classe}: ${n} / ${cap} students.',
+			'ge.classes.geste.placer.apercuFamille' => 'The family receives “student enrolled”, with the schedule at their time.',
+			'ge.classes.geste.placer.apercuEnseignant' => 'The teacher is notified; the student appears in their list.',
+			'ge.classes.geste.placer.apercuServeur' => 'Checked again by the server when you confirm: gender, age group, language, siblings, photo, overlap, place.',
+			'ge.classes.geste.placer.motifParDefaut' => 'Placement from the class file',
+			'ge.classes.geste.placer.fait' => ({required Object prenom, required Object classe}) => '${prenom} is placed in class ${classe}.',
+			'ge.classes.geste.retirer.titre' => 'Remove from the class',
+			'ge.classes.geste.retirer.champ' => 'The student',
+			'ge.classes.geste.retirer.absent' => 'This student is no longer in the class.',
+			'ge.classes.geste.retirer.bouton' => 'Remove from the class',
+			'ge.classes.geste.retirer.apercuSansClasse' => ({required Object nom}) => '${nom} goes back to “accepted, no class”.',
+			'ge.classes.geste.retirer.apercuFamille' => 'The family and the teacher are notified.',
+			'ge.classes.geste.retirer.fait' => ({required Object nom, required Object classe}) => '${nom} is removed from class ${classe}.',
+			'ge.classes.geste.fermer.titre' => 'Close the class',
+			'ge.classes.geste.fermer.champ' => '1. The nature of the closing',
+			'ge.classes.geste.fermer.laNature' => 'the chosen nature',
+			'ge.classes.geste.fermer.fauteEleves' => 'Not enough students',
+			'ge.classes.geste.fermer.fauteElevesDetail' => 'The class no longer has enough students.',
+			'ge.classes.geste.fermer.fusionnee' => 'Merged',
+			'ge.classes.geste.fermer.fusionneeDetail' => 'Its students go to a class with the same schedule (use “Merge” instead).',
+			'ge.classes.geste.fermer.scindee' => 'Split',
+			'ge.classes.geste.fermer.scindeeDetail' => 'The class is replaced by several others.',
+			'ge.classes.geste.fermer.fin' => 'End',
+			'ge.classes.geste.fermer.finDetail' => 'The class has finished its course.',
+			'ge.classes.geste.fermer.parErreur' => 'Mistake',
+			'ge.classes.geste.fermer.parErreurDetail' => 'Created by mistake; it does not reopen.',
+			'ge.classes.geste.fermer.contexteEleves' => ({required Object n}) => 'Students: ${n}',
+			'ge.classes.geste.fermer.contexteReports' => ({required Object n}) => 'Sessions to reschedule: ${n}',
+			'ge.classes.geste.fermer.compris' => 'I understand: a closed class does not reopen.',
+			'ge.classes.geste.fermer.bouton' => 'Close the class',
+			'ge.classes.geste.fermer.choisir' => 'Choose the nature of the closing.',
+			'ge.classes.geste.fermer.apercuSeances' => ({required Object nature}) => 'Upcoming sessions are cancelled with the reason “class closed: ${nature}”.',
+			'ge.classes.geste.fermer.apercuReports' => ({required Object n}) => 'Sessions to reschedule are cancelled too: ${n}.',
+			'ge.classes.geste.fermer.apercuSansEnseignant' => 'No teacher to notify.',
+			'ge.classes.geste.fermer.apercuEnseignant' => ({required Object nom}) => '${nom} is notified and freed from this slot.',
+			'ge.classes.geste.fermer.apercuAucunEleve' => 'No student to notify.',
+			'ge.classes.geste.fermer.apercuEleves' => ({required Object n}) => 'Students who go back to “no class”: ${n}. Families are notified.',
+			'ge.classes.geste.fermer.apercuDefinitif' => 'A closed class does not reopen: you will have to create another and place the students again.',
+			'ge.classes.geste.fermer.fait' => ({required Object classe}) => 'Class ${classe} is closed.',
+			'ge.classes.geste.regler.titre' => 'Set up the class',
+			'ge.classes.geste.regler.nom' => '1. The name',
+			'ge.classes.geste.regler.nomChamp' => 'Class name',
+			'ge.classes.geste.regler.nomAide' => 'The server names the class from the name bank; you can rename it.',
+			'ge.classes.geste.regler.capacite' => '2. The capacity',
+			'ge.classes.geste.regler.capaciteAide' => 'Never below the number of students already in the class.',
+			'ge.classes.geste.regler.langue' => '3. The language of the course',
+			'ge.classes.geste.regler.langueAide' => 'The engine and the showcase cannot use a class without a language.',
+			'ge.classes.geste.regler.genre' => '4. The gender',
+			'ge.classes.geste.regler.genreAide' => 'A mixed class of children stays closed until the management opens it.',
+			'ge.classes.geste.regler.mixte' => 'Mixed',
+			'ge.classes.geste.regler.motifCorrection' => 'Correction',
+			'ge.classes.geste.regler.motifDemandeFamilles' => 'Families’ request',
+			'ge.classes.geste.regler.motifOrganisation' => 'Organisation',
+			'ge.classes.geste.regler.bouton' => 'Set up the class',
+			'ge.classes.geste.regler.rienAChanger' => 'Nothing has changed: edit at least one field.',
+			'ge.classes.geste.regler.apercuRien' => 'No change for now.',
+			'ge.classes.geste.regler.apercuNom' => ({required Object avant, required Object apres}) => 'Name: ${avant} becomes ${apres}.',
+			'ge.classes.geste.regler.apercuCapacite' => ({required Object avant, required Object apres}) => 'Capacity: ${avant} becomes ${apres}.',
+			'ge.classes.geste.regler.apercuLangue' => 'The course language is set; the engine and the showcase use it.',
+			'ge.classes.geste.regler.apercuGenre' => 'The gender changes: the server checks the students already placed and the teacher.',
+			'ge.classes.geste.regler.apercuSeances' => 'Sessions and schedules do not move.',
+			'ge.classes.geste.regler.fait' => ({required Object classe}) => 'Class ${classe} is set up.',
+			'ge.classes.geste.creneaux.titre' => 'Change the slots',
+			'ge.classes.geste.creneaux.champ' => '1. The slots',
+			'ge.classes.geste.creneaux.aide' => 'Each slot can be changed or removed. All operations are sent together: the server applies all of them, or none.',
+			'ge.classes.geste.creneaux.heure' => 'Start time',
+			'ge.classes.geste.creneaux.duree' => 'Duration',
+			'ge.classes.geste.creneaux.minutes' => ({required Object n}) => '${n} min',
+			'ge.classes.geste.creneaux.ajouter' => 'Add a slot',
+			'ge.classes.geste.creneaux.retirer' => 'Remove this slot',
+			'ge.classes.geste.creneaux.garder' => 'Keep this slot',
+			'ge.classes.geste.creneaux.seraRetire' => ({required Object creneau}) => 'This slot will be removed: ${creneau}.',
+			'ge.classes.geste.creneaux.bouton' => 'Change the slots',
+			'ge.classes.geste.creneaux.motifEnseignant' => 'Teacher’s schedule',
+			'ge.classes.geste.creneaux.motifFamilles' => 'Families’ request',
+			'ge.classes.geste.creneaux.motifOrganisation' => 'Organisation',
+			'ge.classes.geste.creneaux.rienAChanger' => 'Nothing has changed: change, add or remove a slot.',
+			'ge.classes.geste.creneaux.dernier' => 'A class keeps at least one slot.',
+			'ge.classes.geste.creneaux.apercuRien' => 'No change for now.',
+			'ge.classes.geste.creneaux.apercuAjoutes' => ({required Object n}) => 'Slots added: ${n}.',
+			'ge.classes.geste.creneaux.apercuModifies' => ({required Object n}) => 'Slots changed: ${n}. Their upcoming sessions are cancelled then regenerated.',
+			'ge.classes.geste.creneaux.apercuRetires' => ({required Object n}) => 'Slots removed: ${n}.',
+			'ge.classes.geste.creneaux.apercuPrevenus' => 'Families and the teacher are notified (“the slot is changing”).',
+			'ge.classes.geste.creneaux.apercuToutOuRien' => 'The server checks the teacher’s overlaps; if one operation is refused, none applies.',
+			'ge.classes.geste.creneaux.fait' => ({required Object classe}) => 'The slots of class ${classe} are changed.',
+			'ge.classes.geste.date.titre' => 'Set the new date',
+			'ge.classes.geste.date.contexte' => ({required Object date, required Object classe}) => 'Session of ${date} · class ${classe}',
+			'ge.classes.geste.date.plusARepro' => 'No session to reschedule: every session not held has a new date.',
+			'ge.classes.geste.date.champ' => '1. The new date',
+			'ge.classes.geste.date.aide' => ({required Object fuseau}) => 'Start day and time. ${fuseau}.',
+			'ge.classes.geste.date.jour' => 'Day',
+			'ge.classes.geste.date.heure' => 'Hour',
+			'ge.classes.geste.date.minutes' => 'Minutes',
+			'ge.classes.geste.date.bouton' => 'Set the new date',
+			'ge.classes.geste.date.apercuSeance' => ({required Object quand}) => 'The session is rescheduled: ${quand}.',
+			'ge.classes.geste.date.apercuPrevenus' => ({required Object n}) => 'Notified: the families of the ${n} students and the teacher.',
+			'ge.classes.geste.date.apercuFamilles' => 'Families read “session postponed”, with the new date at their time.',
+			'ge.classes.geste.date.apercuServeur' => 'The server refuses a past date, a closing day or an overlap.',
+			'ge.classes.geste.date.fait' => ({required Object classe, required Object quand}) => 'New date set for class ${classe}: ${quand}.',
+			'ge.classes.geste.remplacant.titre' => 'Name a substitute',
+			'ge.classes.geste.remplacant.contexte' => ({required Object date, required Object classe}) => 'Session of ${date} · class ${classe}',
+			'ge.classes.geste.remplacant.seanceAbsente' => 'This session is no longer upcoming.',
+			'ge.classes.geste.remplacant.champ' => '1. The substitute',
+			'ge.classes.geste.remplacant.aide' => 'Teachers the engine recommends for this class. The substitution rule is single: the server checks again.',
+			'ge.classes.geste.remplacant.aucun' => 'No teacher can substitute for this session.',
+			'ge.classes.geste.remplacant.choisir' => 'Choose the substitute.',
+			'ge.classes.geste.remplacant.bouton' => 'Name the substitute',
+			'ge.classes.geste.remplacant.apercuSeance' => ({required Object nom}) => '${nom} replaces the teacher for this session only.',
+			'ge.classes.geste.remplacant.apercuPrevenus' => ({required Object n}) => 'The families of the ${n} students are notified.',
+			'ge.classes.geste.remplacant.apercuRegle' => 'No second circuit: this is the single substitution rule.',
+			'ge.classes.geste.remplacant.fait' => ({required Object nom, required Object classe}) => '${nom} replaces the teacher of class ${classe} for this session.',
+			'ge.classes.geste.creer.titre' => 'Create a class',
+			'ge.classes.geste.creer.contexte' => 'A class created by hand starts with its teacher; it receives its students afterwards, from its file.',
+			'ge.classes.geste.creer.public' => '1. The audience',
+			'ge.classes.geste.creer.publicAide' => 'A mixed class of children stays closed: choose boys or girls.',
+			'ge.classes.geste.creer.langue' => '2. The language of the course',
+			'ge.classes.geste.creer.langueAide' => 'Required: the engine and the showcase use it.',
+			'ge.classes.geste.creer.horaire' => '3. The days',
+			'ge.classes.geste.creer.horaireAide' => 'Choose one or more days: the class meets at the same time on each chosen day.',
+			'ge.classes.geste.creer.aucunJour' => 'No day chosen.',
+			'ge.classes.geste.creer.heure' => ({required Object fuseau}) => 'Start time: ${fuseau}',
+			'ge.classes.geste.creer.duree' => 'Duration',
+			'ge.classes.geste.creer.niveau' => '4. The level (optional)',
+			'ge.classes.geste.creer.niveauAide' => 'A beginners’ level limits the class to the beginners’ capacity.',
+			'ge.classes.geste.creer.niveaux.debutLettres' => 'Starting the letters',
+			'ge.classes.geste.creer.niveaux.lettresAvecAide' => 'Letters with help',
+			'ge.classes.geste.creer.niveaux.lectureLente' => 'Slow reading',
+			'ge.classes.geste.creer.niveaux.lectureCourante' => 'Fluent reading',
+			'ge.classes.geste.creer.niveaux.memorisationPartielle' => 'Partial memorisation',
+			'ge.classes.geste.creer.enseignant' => '5. The teacher',
+			'ge.classes.geste.creer.enseignantAide' => 'Only recruited teachers who are free at these hours and of the right gender can be chosen.',
+			'ge.classes.geste.creer.aucunEnseignant' => 'No teacher to offer for this audience.',
+			'ge.classes.geste.creer.genreIncompatible' => 'Gender not compatible with the class',
+			'ge.classes.geste.creer.dejaEnClasse' => 'Already teaching at this hour',
+			'ge.classes.geste.creer.motifFamilles' => 'Families waiting',
+			'ge.classes.geste.creer.motifCreneau' => 'New slot',
+			'ge.classes.geste.creer.motifOrganisation' => 'Organisation',
+			'ge.classes.geste.creer.bouton' => 'Create the class',
+			'ge.classes.geste.creer.apercuClasse' => ({required Object public, required Object enseignant}) => 'A class is born: ${public}, with ${enseignant}, “not started yet”.',
+			'ge.classes.geste.creer.leChoisi' => 'the chosen teacher',
+			'ge.classes.geste.creer.apercuNom' => 'The server gives it the first free name from the name bank.',
+			'ge.classes.geste.creer.apercuAucunEleve' => 'No student: it generates no session before the first placement.',
+			'ge.classes.geste.creer.apercuSeances' => 'Sessions are generated; the teacher is notified.',
+			'ge.classes.geste.creer.apercuDebutants' => 'Beginners’ class: its capacity is the beginners’ setting.',
+			'ge.classes.geste.creer.choisirLangue' => 'Choose the course language.',
+			'ge.classes.geste.creer.choisirJour' => 'Choose at least one day.',
+			'ge.classes.geste.creer.choisirEnseignant' => 'Choose the teacher.',
+			'ge.classes.geste.creer.fait' => ({required Object classe}) => 'Class ${classe} is created.',
 			'ge.inscriptions.titre' => 'Enrolments',
 			'ge.inscriptions.vuesLibelle' => 'Enrolment queues',
 			'ge.inscriptions.vues.aDecider' => 'To decide',
@@ -50055,8 +50973,6 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.langue_inconnue' => 'The language is unknown',
 			'ge.moteurs.raisons.enseignant_en_place' => 'A teacher is in place',
 			'ge.moteurs.raisons.en_attente_enseignant' => 'Class waiting for a teacher',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'The same teacher as the sibling',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'A different teacher from the sibling',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'The sibling\'s teacher is unknown',
@@ -50236,6 +51152,8 @@ extension on TraductionsEn {
 			'ge.eleves.dossier.raisons.horaireParMoments' => 'Schedule estimated from the chosen times of day',
 			'ge.eleves.dossier.raisons.horaireParDisponibilites' => 'Schedule estimated from availability',
 			'ge.eleves.dossier.raisons.horaireDecaleSelonSaison' => 'The schedule shifts with the season',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.fuseauInconnu' => 'Time zone unknown',
 			'ge.eleves.dossier.raisons.niveauIdentique' => 'Same level',
 			'ge.eleves.dossier.raisons.niveauVoisin' => 'Neighbouring level',
@@ -50569,8 +51487,6 @@ extension on TraductionsEn {
 			'vitrine.etatPlace' => 'A place is waiting for you',
 			'vitrine.etatOuvre' => 'Opening soon',
 			'vitrine.etatFormation' => 'Being formed',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.conseillee' => 'We recommend',
 			'vitrine.coteFilles' => 'Girls\' class',
 			'vitrine.coteGarcons' => 'Boys\' class',

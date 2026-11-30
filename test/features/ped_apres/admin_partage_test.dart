@@ -14,30 +14,40 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/admin/service_plan_classe.dart'
+    show etapeClasseProvider;
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_dossier_classe.dart'
+    show EleveDossierClasse;
+import 'package:rewayah_academy/core/gestion_eleves/port_dossier_classe.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
+import 'package:rewayah_academy/core/priere/lieu_priere.dart'
+    show LectureCreneauPriere;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
     show horsLigneProvider;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/admin_classes/dossier_classe_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/apercu_familial.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/reglage_partage.dart';
 import 'package:rewayah_academy/features/classe_tuteur/contexte_classe.dart'
     show nomClasseInsecable;
+import 'package:rewayah_academy/features/priere_serveur/bloc_priere_classe.dart'
+    show lectureClassePriereProvider;
 
 import '../../fixtures/ped_apres/faux_partage_pedagogique.dart';
 import '../../support/garde_interface.dart';
 import '../../support/gestion_eleves/faux_classes.dart'
     show portClassesDepuisGroupes;
+import '../../support/gestion_eleves/faux_dossier_classe.dart';
 import '../../support/harnais.dart';
 import '../../support/routes_classes_admin.dart';
 
@@ -849,6 +859,7 @@ void main() {
           routes: routesClassesAdmin(),
           surcharges: <Override>[
             portClassesDepuisGroupes(),
+            ..._dossierDeLaClasse(),
             serviceGroupesProvider.overrideWithValue(_Groupes()),
             ..._surcharges(serveur),
           ],
@@ -858,10 +869,10 @@ void main() {
       await tester.tap(find.text('Classe An-Nour').first);
       await tester.pumpAndSettle();
       // L1 (01/11/2026) : la fiche est une page (l'inspecteur est retire).
-      expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
+      expect(find.byKey(DossierClassePage.clePage), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byKey(FicheClasseAdminPage.cleFiche),
+          of: find.byKey(DossierClassePage.clePage),
           matching: find.text(p.titre),
         ),
         findsOneWidget,
@@ -882,6 +893,7 @@ void main() {
           routes: routesClassesAdmin(),
           surcharges: <Override>[
             portClassesDepuisGroupes(),
+            ..._dossierDeLaClasse(),
             serviceGroupesProvider.overrideWithValue(_Groupes()),
             ..._surcharges(_serveur()),
           ],
@@ -894,8 +906,8 @@ void main() {
       expect(find.byType(Switch), findsOneWidget);
       expect(find.text(t.admin.groupes.cahiers.lien), findsOneWidget);
       // L'observation existante et le partage sont deux reglages distincts.
-      // La fiche-page dit aussi « Membres » dans ses informations generales.
-      expect(find.text(t.admin.groupes.detailMembres), findsWidgets);
+      // Le dossier dit ses eleves dans sa propre section.
+      expect(find.text(t.ge.classes.dossier.eleves.titre), findsWidgets);
     });
   });
 
@@ -904,6 +916,22 @@ void main() {
     expect(LienFleche, isNotNull);
   });
 }
+
+/// CL-E3 : le dossier d'une classe est lu par `dossier_classe` ; le faux tient
+/// la classe du faux service des groupes, et les blocs voisins du partage
+/// (etape, priere) rendent un etat vide.
+List<Override> _dossierDeLaClasse() => <Override>[
+  portDossierClasseProvider.overrideWithValue(
+    FauxDossierClasse.depuisGroupes(
+      <GroupeAdmin>[_Groupes()._g('a', 'Classe An-Nour')],
+      eleves: <EleveDossierClasse>[eleveDossier('s1', 'Mariam', 'Exemple')],
+    ),
+  ),
+  etapeClasseProvider.overrideWith((Ref ref, String id) async => null),
+  lectureClassePriereProvider.overrideWith(
+    (Ref ref, String id) async => const <LectureCreneauPriere>[],
+  ),
+];
 
 String _date(DateTime d) => t.historique.dateCourte(
   jour: d.day,

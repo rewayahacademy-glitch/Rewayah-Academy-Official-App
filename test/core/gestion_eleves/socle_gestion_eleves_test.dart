@@ -194,7 +194,11 @@ void main() {
 
     test('la derniere page n\'a pas de suivant', () {
       final PageCurseur<String> p = PageCurseur<String>.depuisJson(
-        const <String, Object?>{'lignes': <Object?>[], 'total': 0, 'suivant': null},
+        const <String, Object?>{
+          'lignes': <Object?>[],
+          'total': 0,
+          'suivant': null,
+        },
         (Map<String, Object?> l) => '',
       );
       expect(p.aSuite, isFalse);

@@ -2599,7 +2599,7 @@
       "incoherenceFuseauCompte": "{prenom}\u00a0: le fuseau du compte et celui du lieu de prière diffèrent ({detail}).",
       "incoherenceFuseauLieu": "{prenom}\u00a0: le fuseau du lieu de prière ne correspond pas à sa longitude ({detail}).",
       "incoherencePays": "{prenom}\u00a0: le pays du compte ({detail}) ne correspond pas au lieu de prière.",
-    "incoherencePaysFuseau": "{prenom}\u00a0: le pays du compte et son fuseau ne se correspondent pas ({detail}).",
+      "incoherencePaysFuseau": "{prenom}\u00a0: le pays du compte et son fuseau ne se correspondent pas ({detail}).",
       "feuille": {
         "titre": "Lieu et heures de prière {dePrenom}",
         "avance": "Réglage avancé",
@@ -2857,7 +2857,11 @@
       "reglage": "Passer au suivant après une décision"
     },
     "dossier3": {
-      "pastille": {"bon": "Bon", "aVoir": "À voir", "manque": "Manque"},
+      "pastille": {
+        "bon": "Bon",
+        "aVoir": "À voir",
+        "manque": "Manque"
+      },
       "situation": {
         "reste": "Il reste\u00a0: {liste}.",
         "aFaire": {
@@ -2892,13 +2896,39 @@
         "disponibilites": "Disponibilités",
         "versement": "Versement",
         "public": "Public",
-        "jours": {"j1": "Lun", "j2": "Mar", "j3": "Mer", "j4": "Jeu", "j5": "Ven", "j6": "Sam", "j7": "Dim"},
+        "jours": {
+          "j1": "Lun",
+          "j2": "Mar",
+          "j3": "Mer",
+          "j4": "Jeu",
+          "j5": "Ven",
+          "j6": "Sam",
+          "j7": "Dim"
+        },
         "heuresDe": "{jours}\u00a0: {heures}",
-        "memorisationValeurs": {"aucune": "Aucune", "moins_10_juz": "Moins de 10 juz", "de_10_a_29_juz": "10 à 29 juz", "coran_entier": "Coran entier"},
-        "ijazaValeurs": {"oui": "Oui", "pret_test": "Non, prêt pour un test", "non": "Non"},
-        "publicValeurs": {"6_9": "6-9 ans", "10_13": "10-13 ans", "14_17": "14-17 ans", "adultes": "Adultes"},
+        "memorisationValeurs": {
+          "aucune": "Aucune",
+          "moins_10_juz": "Moins de 10 juz",
+          "de_10_a_29_juz": "10 à 29 juz",
+          "coran_entier": "Coran entier"
+        },
+        "ijazaValeurs": {
+          "oui": "Oui",
+          "pret_test": "Non, prêt pour un test",
+          "non": "Non"
+        },
+        "publicValeurs": {
+          "6_9": "6-9 ans",
+          "10_13": "10-13 ans",
+          "14_17": "14-17 ans",
+          "adultes": "Adultes"
+        },
         "age": "Âge",
-        "ageValeurs": {"attestee": "18 ans ou plus, attesté le {date}", "moins18": "Moins de 18 ans\u00a0: candidature en pause", "nonAttestee": "Âge pas encore attesté"}
+        "ageValeurs": {
+          "attestee": "18 ans ou plus, attesté le {date}",
+          "moins18": "Moins de 18 ans\u00a0: candidature en pause",
+          "nonAttestee": "Âge pas encore attesté"
+        }
       },
       "demanderAccord": "Demander un accord",
       "raison": {
@@ -3220,10 +3250,20 @@
       "termine": "L'heure de votre entretien est passée. L'académie vous écrit la suite.",
       "pasEncore": "L'entretien n'est pas encore ouvert pour votre candidature.",
       "portailChoisir": "Choisir le moment de notre entretien",
-      "commenceDans(param=n)": {"one": "Votre entretien commence dans {n}\u00a0minute.", "other": "Votre entretien commence dans {n}\u00a0minutes."},
+      "commenceDans(param=n)": {
+        "one": "Votre entretien commence dans {n}\u00a0minute.",
+        "other": "Votre entretien commence dans {n}\u00a0minutes."
+      },
       "aCommence": "Votre entretien a commencé\u00a0: on vous attend. Rejoignez-le maintenant.",
       "prevu": "Votre entretien est fixé\u00a0: {horaire}.",
-      "jour": {"titre": "Entretiens du jour", "intro": "Les entretiens que vous menez aujourd'hui. Le bouton pour rejoindre apparaît 10\u00a0minutes avant le début, dans la même salle que le candidat.", "candidat": "Candidat", "rejoindreAvec": "Rejoindre l'entretien avec {nom}", "ouvreA": "Vous pourrez rejoindre à partir de {heure}.", "voirFiche": "Voir la candidature {deNom}"},
+      "jour": {
+        "titre": "Entretiens du jour",
+        "intro": "Les entretiens que vous menez aujourd'hui. Le bouton pour rejoindre apparaît 10\u00a0minutes avant le début, dans la même salle que le candidat.",
+        "candidat": "Candidat",
+        "rejoindreAvec": "Rejoindre l'entretien avec {nom}",
+        "ouvreA": "Vous pourrez rejoindre à partir de {heure}.",
+        "voirFiche": "Voir la candidature {deNom}"
+      },
       "portailVoir": "Voir mon entretien",
       "notifications": {
         "reserve": "Votre entretien est fixé. Le jour et l'heure sont dans «\u00a0Faisons connaissance\u00a0».",
@@ -3330,10 +3370,23 @@
       "messages": {
         "intro": "Écrivez à l'académie : elle vous répond ici.",
         "vide": "La messagerie s'ouvrira ici dès que votre candidature sera enregistrée.",
-        "sections": {"libelle": "Rubriques des messages", "messages": "Messages", "annonces": "Annonces", "savoir": "À savoir"},
-        "nonLus(plural, param=n)": {"one": "{n} message non lu", "other": "{n} messages non lus"},
-        "annonces": {"lire": "Lire l'annonce\u00a0: {titre}", "vide": "Aucune annonce pour l'instant. Les annonces de la direction s'afficheront ici."},
-        "savoir": {"intro": "Les réponses aux questions des candidats, quand la direction les publiera."}
+        "sections": {
+          "libelle": "Rubriques des messages",
+          "messages": "Messages",
+          "annonces": "Annonces",
+          "savoir": "À savoir"
+        },
+        "nonLus(plural, param=n)": {
+          "one": "{n} message non lu",
+          "other": "{n} messages non lus"
+        },
+        "annonces": {
+          "lire": "Lire l'annonce\u00a0: {titre}",
+          "vide": "Aucune annonce pour l'instant. Les annonces de la direction s'afficheront ici."
+        },
+        "savoir": {
+          "intro": "Les réponses aux questions des candidats, quand la direction les publiera."
+        }
       },
       "academie": {
         "titre": "L'académie",
@@ -4904,9 +4957,18 @@
         "relacher": "Tout relâcher",
         "horsLigne": "Les actions pourront être lancées quand la connexion reviendra.",
         "page": "Sélectionner la page",
-        "pageRetenue": {"one": "La candidature de cette page est sélectionnée.", "other": "Les {n} candidatures de cette page sont sélectionnées."},
-        "tous": {"one": "Sélectionner le résultat", "other": "Sélectionner les {n} résultats"},
-        "tousRetenus": {"one": "Le résultat du filtre est sélectionné.", "other": "Les {n} résultats du filtre sont sélectionnés."},
+        "pageRetenue": {
+          "one": "La candidature de cette page est sélectionnée.",
+          "other": "Les {n} candidatures de cette page sont sélectionnées."
+        },
+        "tous": {
+          "one": "Sélectionner le résultat",
+          "other": "Sélectionner les {n} résultats"
+        },
+        "tousRetenus": {
+          "one": "Le résultat du filtre est sélectionné.",
+          "other": "Les {n} résultats du filtre sont sélectionnés."
+        },
         "tousPlafond": "Les {plafond} premiers résultats sur {n} sont sélectionnés.",
         "lectureTous": "Lecture de tous les résultats.",
         "echecTous": "Les résultats n'ont pas pu être lus. La sélection n'a pas changé."
@@ -5299,8 +5361,16 @@
         "refaireEntretien": "Entretien à refaire. La candidature attend un nouvel entretien.",
         "rejoue": "Ce geste avait déjà été fait : rien n'a été écrit une seconde fois."
       },
-      "genres": {"male": "Homme", "female": "Femme"},
-      "decision": {"accepter": "Accepter", "refuser": "Refuser", "preciser": "Demander une précision", "nePasAccueillir": "Ne pas accueillir"},
+      "genres": {
+        "male": "Homme",
+        "female": "Femme"
+      },
+      "decision": {
+        "accepter": "Accepter",
+        "refuser": "Refuser",
+        "preciser": "Demander une précision",
+        "nePasAccueillir": "Ne pas accueillir"
+      },
       "creneaux": {
         "lien": "Créneaux d'entretien",
         "titre": "Créneaux d'entretien",
@@ -5361,7 +5431,22 @@
         "sortie": "Sortie de \u2068{nom}\u2069 à {heure}",
         "autreIssue": "Autre issue (annulé, absence)",
         "deplacer": "Déplacer l'entretien",
-        "resultat": {"titre": "Résultat de l'entretien", "concluant": "Concluant", "nonConcluant": "Non concluant", "aRefaire": "À refaire", "texteConcluant": "Entretien concluant.", "texteNonConcluant": "Entretien non concluant.", "motifARefaire": "Entretien à refaire.", "retourConcluant": "Entretien concluant. Vous pouvez l'accueillir dans l'équipe.", "retourNonConcluant": "Entretien non concluant. Vous pouvez ne pas l’accueillir.", "retourARefaire": "Entretien à refaire. La personne choisit un nouveau moment.", "refusNonParticipant": "Seule une personne qui a mené l'entretien peut en donner le résultat. Demandez-lui de le faire depuis cette fiche.", "refusPasCommence": "L'entretien n'a pas encore commencé. Revenez à l'heure de début.", "refusDejaConsigne": "Le résultat est déjà enregistré. Rechargez la fiche.", "refusAutre": "Le résultat n'est pas confirmé. Réessayez dans un instant."},
+        "resultat": {
+          "titre": "Résultat de l'entretien",
+          "concluant": "Concluant",
+          "nonConcluant": "Non concluant",
+          "aRefaire": "À refaire",
+          "texteConcluant": "Entretien concluant.",
+          "texteNonConcluant": "Entretien non concluant.",
+          "motifARefaire": "Entretien à refaire.",
+          "retourConcluant": "Entretien concluant. Vous pouvez l'accueillir dans l'équipe.",
+          "retourNonConcluant": "Entretien non concluant. Vous pouvez ne pas l’accueillir.",
+          "retourARefaire": "Entretien à refaire. La personne choisit un nouveau moment.",
+          "refusNonParticipant": "Seule une personne qui a mené l'entretien peut en donner le résultat. Demandez-lui de le faire depuis cette fiche.",
+          "refusPasCommence": "L'entretien n'a pas encore commencé. Revenez à l'heure de début.",
+          "refusDejaConsigne": "Le résultat est déjà enregistré. Rechargez la fiche.",
+          "refusAutre": "Le résultat n'est pas confirmé. Réessayez dans un instant."
+        },
         "consigner": "Consigner l'issue",
         "dernier": "Dernier entretien\u00a0: {date}. {issue}.",
         "lectureEchec": "L'entretien n'a pas pu être lu.",
@@ -5795,7 +5880,15 @@
         "piecePrecedente": "Pièce précédente",
         "pieceSuivante": "Pièce suivante",
         "piecePosition": "{rang} sur {total}",
-        "joursInitiales": ["L", "M", "M", "J", "V", "S", "D"]
+        "joursInitiales": [
+          "L",
+          "M",
+          "M",
+          "J",
+          "V",
+          "S",
+          "D"
+        ]
       },
       "titre": "Centre de commande",
       "dossiers": "Dossiers à valider",
@@ -6490,7 +6583,10 @@
       "creer": "Créer la classe",
       "choisirEnseignant": "Choisir l'enseignant",
       "voirClasse": "Voir la classe",
-      "manquentCourt": {"one": "Il manque {n} demande.", "other": "Il manque {n} demandes."},
+      "manquentCourt": {
+        "one": "Il manque {n} demande.",
+        "other": "Il manque {n} demandes."
+      },
       "contexte": {
         "one": "L'élève de ces demandes sera intégré à la classe dès sa création. Vous confirmerez ensuite l'enseignant proposé.",
         "other": "Les {n} élèves de ces demandes seront intégrés à la classe dès sa création. Vous confirmerez ensuite l'enseignant proposé."
@@ -6670,7 +6766,7 @@
         "rattacherErreur": "Le rattachement n'est pas confirmé\u00a0: {message}",
         "rattacherFait": "Rattachement fait\u00a0: la liste est à jour.",
         "erreurLecture": "La liste des élèves sans étape n'a pas pu être lue. Réessayez dans un instant.",
-      "relire": "Relire la liste",
+        "relire": "Relire la liste",
         "toutPlace": "Chaque élève membre d'une classe a son étape."
       },
       "brouillon": {
@@ -10295,7 +10391,10 @@
     "gestePrendreSeance": "Prendre la séance",
     "gesteRecharger": "Recharger",
     "ecartNonConfirme": "L'écart n'est pas encore confirmé. Réessayez dans un instant.",
-    "repetitions": {"one": "{n} fois", "other": "{n} fois"},
+    "repetitions": {
+      "one": "{n} fois",
+      "other": "{n} fois"
+    },
     "nonLue": "Non lue",
     "nonLueSemantique": "non lue",
     "lectureNonConfirmee": "La lecture n'est pas encore confirmée. Réessayez dans un instant.",
@@ -10552,7 +10651,10 @@
       "coursDans": "Cours dans {duree}",
       "coursImminent": "Cours dans moins d'une minute",
       "coursDemainA": "Cours demain à {heure}",
-      "coursDansJours(param=jours)": {"one": "Cours dans {jours} jour", "other": "Cours dans {jours} jours"},
+      "coursDansJours(param=jours)": {
+        "one": "Cours dans {jours} jour",
+        "other": "Cours dans {jours} jours"
+      },
       "revenirAvant": "Ce cours ne vous est pas ouvert en ce moment. Revenez 20 minutes avant l'heure du cours.",
       "rejoindre": "Rejoindre",
       "rejoindreLecteur": "Rejoindre la séance {deClasse}",
@@ -10918,7 +11020,10 @@
       "minuteurMinutes": "Dans {minutes} min",
       "minuteurImminent": "Ça commence",
       "minuteurDemain": "Demain à {heure}",
-      "minuteurJours(param=jours)": {"one": "Dans {jours} jour", "other": "Dans {jours} jours"},
+      "minuteurJours(param=jours)": {
+        "one": "Dans {jours} jour",
+        "other": "Dans {jours} jours"
+      },
       "jusqua": "Jusqu'à {heure}",
       "unAutreJour": "{jour}, à {heure}",
       "lancementPlusTard": "Le lancement s'ouvre dix minutes avant l'heure du cours.",
@@ -11026,9 +11131,9 @@
     },
     "remplacements": {
       "titre": "Remplacements",
-        "enTete": "Vous êtes en tête, confirmation dans quelques secondes.",
-        "attente": "Un collègue a aussi accepté\u00a0: confirmation dans quelques secondes.",
-        "secondes": "{n}\u00a0s",
+      "enTete": "Vous êtes en tête, confirmation dans quelques secondes.",
+      "attente": "Un collègue a aussi accepté\u00a0: confirmation dans quelques secondes.",
+      "secondes": "{n}\u00a0s",
       "contexte": "Priorité à un enseignant du même genre que la classe, puis qui parle sa langue\u00a0; sinon, le premier disponible, car un remplacement est temporaire.",
       "urgentTitre": "Remplacement urgent\u00a0: {jour} {heure}",
       "urgentPhrase": "Un enseignant est absent. Assurez cette séance à sa place\u00a0: elle vous sera payée après validation en fin de mois.",
@@ -18257,45 +18362,45 @@
         "phrase": "Pendant ces jours, aucune nouvelle séance n'est créée et la date limite de l'étape de chaque élève concerné recule d'autant. Les séances qui n'ont pas encore commencé ces jours-là sont mises de côté, sans être supprimées\u00a0; une séance déjà commencée continue. Retirer la fermeture avant son début rétablit les séances de côté, si l'enseignant n'a pas pris un autre cours à la même heure entre-temps. Une fois commencée, la fermeture ne peut plus être retirée ni raccourcie.",
         "confirmer": "Publier la fermeture"
       },
-        "notification": {
-          "conflit": {
-            "generale": "Une séance n'est plus sous une fermeture mais ne peut pas être rétablie\u00a0: l'enseignant a pris un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.",
-            "avecNom": "La séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), n'est plus sous une fermeture mais ne peut pas être rétablie\u00a0: {enseignant} a un autre cours à la même heure. Libérez l'enseignant, la séance sera rétablie la nuit suivante.",
-            "sansNom": "La séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), n'est plus sous une fermeture mais ne peut pas être rétablie\u00a0: l'enseignant a un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.",
-            "rappelGenerale": "Rappel : une séance qui n'est plus sous une fermeture ne peut toujours pas être rétablie : l'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir.",
-            "rappelAvecNom": "Rappel : la séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), ne peut toujours pas être rétablie : {enseignant} a un autre cours à la même heure. Libérez l'enseignant pour la rétablir.",
-            "rappelSansNom": "Rappel : la séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), ne peut toujours pas être rétablie : l'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir."
-          },
-          "quandLocal": "{local} ({mecque}, heure de La Mecque)",
-          "quandMecque": "{jour} à {heure}, heure de La Mecque",
-          "annoncee": {
-            "une": "L'académie est fermée du {du} au {au}. La séance du {quand} n'aura pas lieu.",
-            "plusieurs": "L'académie est fermée du {du} au {au}. Séances qui n'auront pas lieu\u00a0: {n}, dont celle du {quand}."
-          },
-          "levee": {
-            "une": "La fermeture de l'académie est retirée. La séance du {quand} est rétablie.",
-            "plusieurs": "La fermeture de l'académie est retirée. Séances rétablies\u00a0: {n}, dont celle du {quand}.",
-            "abandonUne": "La fermeture de l'académie est retirée, mais la séance du {quand} n'aura pas lieu.",
-            "abandonPlusieurs": "La fermeture de l'académie est retirée, mais des séances n'auront pas lieu\u00a0: {n}, dont celle du {quand}.",
-            "mixte": "La fermeture de l'académie est retirée. Séances rétablies\u00a0: {retablies}. Séances qui n'auront pas lieu\u00a0: {abandonnees}. Ouvrez la classe pour les voir."
-          }
+      "notification": {
+        "conflit": {
+          "generale": "Une séance n'est plus sous une fermeture mais ne peut pas être rétablie\u00a0: l'enseignant a pris un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.",
+          "avecNom": "La séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), n'est plus sous une fermeture mais ne peut pas être rétablie\u00a0: {enseignant} a un autre cours à la même heure. Libérez l'enseignant, la séance sera rétablie la nuit suivante.",
+          "sansNom": "La séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), n'est plus sous une fermeture mais ne peut pas être rétablie\u00a0: l'enseignant a un autre cours à la même heure. Libérez-le, la séance sera rétablie la nuit suivante.",
+          "rappelGenerale": "Rappel : une séance qui n'est plus sous une fermeture ne peut toujours pas être rétablie : l'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir.",
+          "rappelAvecNom": "Rappel : la séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), ne peut toujours pas être rétablie : {enseignant} a un autre cours à la même heure. Libérez l'enseignant pour la rétablir.",
+          "rappelSansNom": "Rappel : la séance de la classe {classe}, le {jour} à {heure} (heure de La Mecque), ne peut toujours pas être rétablie : l'enseignant a un autre cours à la même heure. Libérez-le pour la rétablir."
         },
-        "concernees": {
-          "titre": "Séances concernées",
-          "heureMecque": "Les jours et les heures sont ceux de La Mecque.",
-          "ligne": "{classe}, {quand}, {enseignant}",
-          "deCote": "mise de côté",
-          "autres": "Et {n} autres séances.",
-          "erreur": "Les séances concernées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
+        "quandLocal": "{local} ({mecque}, heure de La Mecque)",
+        "quandMecque": "{jour} à {heure}, heure de La Mecque",
+        "annoncee": {
+          "une": "L'académie est fermée du {du} au {au}. La séance du {quand} n'aura pas lieu.",
+          "plusieurs": "L'académie est fermée du {du} au {au}. Séances qui n'auront pas lieu\u00a0: {n}, dont celle du {quand}."
         },
-        "conflits": {
-          "titre": "Séances qui ne peuvent pas être rétablies",
-          "intro": "Ces séances ont été mises de côté par la fermeture, mais l'enseignant a pris un autre cours à la même heure. Libérez l'enseignant puis réessayez, ou confirmez l'abandon de ces séances\u00a0: elles ne seront jamais rétablies. Les heures sont celles de La Mecque.",
-          "ligne": "{classe}, {quand}, {enseignant}",
-          "autre": "Autre cours\u00a0: {cours}, {quand}",
-          "autreSansNom": "Autre cours à la même heure, {quand}",
-          "abandonner": "Retirer la fermeture et abandonner ces séances ({n})"
-        },
+        "levee": {
+          "une": "La fermeture de l'académie est retirée. La séance du {quand} est rétablie.",
+          "plusieurs": "La fermeture de l'académie est retirée. Séances rétablies\u00a0: {n}, dont celle du {quand}.",
+          "abandonUne": "La fermeture de l'académie est retirée, mais la séance du {quand} n'aura pas lieu.",
+          "abandonPlusieurs": "La fermeture de l'académie est retirée, mais des séances n'auront pas lieu\u00a0: {n}, dont celle du {quand}.",
+          "mixte": "La fermeture de l'académie est retirée. Séances rétablies\u00a0: {retablies}. Séances qui n'auront pas lieu\u00a0: {abandonnees}. Ouvrez la classe pour les voir."
+        }
+      },
+      "concernees": {
+        "titre": "Séances concernées",
+        "heureMecque": "Les jours et les heures sont ceux de La Mecque.",
+        "ligne": "{classe}, {quand}, {enseignant}",
+        "deCote": "mise de côté",
+        "autres": "Et {n} autres séances.",
+        "erreur": "Les séances concernées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
+      },
+      "conflits": {
+        "titre": "Séances qui ne peuvent pas être rétablies",
+        "intro": "Ces séances ont été mises de côté par la fermeture, mais l'enseignant a pris un autre cours à la même heure. Libérez l'enseignant puis réessayez, ou confirmez l'abandon de ces séances\u00a0: elles ne seront jamais rétablies. Les heures sont celles de La Mecque.",
+        "ligne": "{classe}, {quand}, {enseignant}",
+        "autre": "Autre cours\u00a0: {cours}, {quand}",
+        "autreSansNom": "Autre cours à la même heure, {quand}",
+        "abandonner": "Retirer la fermeture et abandonner ces séances ({n})"
+      },
       "refus": {
         "fermetureTropLongue": "Cette fermeture est plus longue que le maximum permis (Ramadan\u00a0: 20 jours, Aïd al-Adha\u00a0: 10 jours). Raccourcissez-la.",
         "fermetureCommencee": "Cette fermeture a déjà commencé ou est passée\u00a0: elle ne peut plus être retirée, raccourcie ni déplacée. Vous pouvez seulement la prolonger.",
@@ -19594,7 +19699,33 @@
       "garde_pas_eleve": "Le profil à garder n'est pas élève : choisissez un autre profil de la famille.",
       "historique_a_fusionner": "Ce profil porte de l'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n'existe pas encore.",
       "facture_sans_equivalent": "Une facture d'un mois passé ou du mois en cours n'existe que sur ce profil : c'est une vraie dette, elle ne disparaît pas. Elle doit d'abord être réglée ; recommencez ensuite.",
-      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez."
+      "bourse_a_reporter": "Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez.",
+      "langue_inconnue": "Cette langue de cours n’existe pas ou n’est plus proposée.",
+      "capacite_debutant": "Une classe de débutants a exactement {capacite} places.",
+      "capacite_sous_effectif": "La capacité ne peut pas être sous le nombre d’élèves déjà dans la classe.",
+      "creneaux_invalides": "Les créneaux ne sont pas valides : jour, heure ou durée hors des limites.",
+      "creneau_existant": "Ce créneau existe déjà dans la classe.",
+      "creneau_introuvable": "Ce créneau n’existe pas dans la classe.",
+      "dernier_creneau": "Une classe garde au moins un créneau : le dernier ne se retire pas.",
+      "genre_invalide": "Ce genre n’est pas valide pour cette classe.",
+      "nom_deja_pris": "Une autre classe porte déjà ce nom.",
+      "classe_indisponible": "Cette classe ne peut pas être modifiée maintenant.",
+      "enseignant_incompatible": "Cet enseignant ne convient pas à la classe : genre, langue ou nombre de classes.",
+      "enseignant_indisponible": "Cet enseignant n’est pas libre à ces heures.",
+      "chevauchement": "Ce créneau chevauche une autre séance déjà prévue.",
+      "remplacant_incompatible": "Ce remplaçant ne convient pas : genre, ou c’est le titulaire lui-même.",
+      "remplacement_deja_pris": "Cette séance a déjà un remplaçant.",
+      "seance_indisponible": "Cette séance n’accepte plus de remplaçant.",
+      "date_invalide": "Cette date n’est pas valide : elle doit être à venir.",
+      "date_fermee": "La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.",
+      "date_deja_fixee": "Cette séance a déjà une nouvelle date.",
+      "regroupement_introuvable": "Ce regroupement n’existe plus.",
+      "regroupement_incoherent": "Ce regroupement a changé : relisez-le avant de créer la classe.",
+      "offre_introuvable": "Cette offre n’existe plus.",
+      "effectif_offre_invalide": "Le nombre d’élèves ne convient pas à cette offre.",
+      "eleve_sans_preference": "Un élève n’a pas encore donné ses préférences d’horaire.",
+      "placement_impossible": "Un élève n’a pas pu être placé : la classe n’a pas été créée.",
+      "regle_refusee": "Une règle du serveur refuse ce geste. Rien n’a changé."
     },
     "barre": {
       "aDecider": "À décider",
@@ -19727,6 +19858,363 @@
         "libres": "Enseignants libres",
         "manquants": "Enseignants manquants",
         "resume": "Vue d’ensemble"
+      },
+      "dossier": {
+        "titre": "Classe",
+        "erreur": "Le dossier de la classe n’a pas pu être lu. Réessayez.",
+        "introuvable": "Cette classe n’existe pas ou n’existe plus.",
+        "retourListe": "Voir les classes",
+        "droitManquant": "Vous n’avez pas le droit d’ouvrir le dossier d’une classe. Demandez-le à la direction.",
+        "numero": "n° {n}",
+        "creeeLe": "créée le {date}",
+        "langueAPoser": "langue à poser",
+        "faits": {
+          "horaire": "Jours et heure",
+          "aucunCreneau": "Aucun créneau",
+          "enseignant": "Enseignant",
+          "aucunAffecte": "aucun enseignant recruté affecté",
+          "eleves": "Élèves",
+          "sousMinimum": "sous le minimum",
+          "auDessusMinimum": "au-dessus du minimum",
+          "prochaine": "Prochaine séance",
+          "aucuneSeance": "aucune séance prévue",
+          "classeSansEleve": "classe sans élève"
+        },
+        "signal": {
+          "titre": "Ce qui demande un geste",
+          "placesLibres": "Places libres : {n}",
+          "premierEleve": "Le premier élève fixera le genre",
+          "fixerDates": "Fixer les dates",
+          "placer": "Placer un élève",
+          "choisirEnseignant": "Choisir un enseignant",
+          "changerEnseignant": "Changer d’enseignant",
+          "designerRemplacant": "Désigner un remplaçant",
+          "poserLangue": "Poser la langue",
+          "reglerGenre": "Régler le genre",
+          "modifierCreneaux": "Modifier les créneaux"
+        },
+        "presence": {
+          "titre": "Présence aux quatre dernières séances",
+          "aucune": "Pas encore de séance tenue",
+          "presente": "présent",
+          "absente": "absent",
+          "decision": "décision de la direction"
+        },
+        "eleves": {
+          "titre": "Élèves",
+          "aucun": "Aucun élève dans cette classe. Les élèves conseillés ci-dessous peuvent y être placés.",
+          "masque": "Élève",
+          "adulte": "Adulte",
+          "enfant": "Enfant",
+          "ouvrirDossier": "Ouvrir le dossier : {nom}",
+          "ouvrirDossierAction": "Ouvrir le dossier de l’élève",
+          "famille": "Famille {nom} · {n}",
+          "etapeAPoser": "Étape à poser"
+        },
+        "conseilles": {
+          "titre": "Élèves conseillés pour cette classe",
+          "aucun": "Aucun élève sans classe ne convient à cette classe.",
+          "erreur": "Les élèves conseillés n’ont pas pu être lus. Réessayez.",
+          "tronque": "D’autres élèves sans classe n’ont pas encore été examinés.",
+          "moinsDeRaisons": "Ne montrer que ceux qui conviennent",
+          "voirLesAutres": "Voir les {n} qui ne conviennent pas, avec la raison",
+          "sansClasse": "sans classe",
+          "placer": "Placer"
+        },
+        "enseignant": {
+          "titre": "Enseignant",
+          "aucun": "Aucun enseignant. La classe ne commence pas avant son affectation.",
+          "charge": "Charge",
+          "chargeValeur": "Classes : {n} sur {max}",
+          "prochaine": "Prochaine séance",
+          "remplacements": "Remplacements récents",
+          "aucunRemplacement": "aucun",
+          "remplacementPris": "{date} : remplacé par {nom}",
+          "absenceDeclaree": "{date} : absence déclarée",
+          "regle": "Un remplaçant se désigne par séance, selon la règle unique : toute l’équipe est alertée."
+        },
+        "seances": {
+          "titre": "Séances",
+          "aReprogrammerN": "À reprogrammer : {n}",
+          "aReprogrammer": "À reprogrammer",
+          "attendDepuis": "attend depuis le {date}",
+          "aVenir": "Quatre prochaines semaines",
+          "aucuneAVenir": "Aucune séance prévue.",
+          "passees": "Passées",
+          "aucunePassee": "Aucune séance passée.",
+          "tenue": "Tenue · présents : {n}",
+          "nonTenue": "Non tenue",
+          "annulee": "Annulée",
+          "absencePrevenue": "Absence prévenue",
+          "remplacee": "Remplaçant désigné",
+          "fermee": "Fermée par le calendrier",
+          "prevue": "Prévue"
+        },
+        "demandes": {
+          "titre": "Demandes et vitrine",
+          "aucune": "Aucune famille n’a choisi cette classe dans la vitrine.",
+          "choix": "Choix de familles",
+          "horaire": "Familles pour qui l’horaire ne convient pas"
+        },
+        "pedagogie": {
+          "titre": "Pédagogie"
+        },
+        "reglages": {
+          "titre": "Réglages",
+          "nom": "Nom",
+          "capacite": "Capacité",
+          "creneaux": "Créneaux",
+          "genre": "Genre",
+          "genreAPoser": "à régler",
+          "langue": "Langue",
+          "langueAPoser": "à poser"
+        },
+        "journal": {
+          "titre": "Journal",
+          "sousTitre": "gestes, auteur, motif",
+          "aucun": "Aucun geste n’est écrit au journal.",
+          "refuse": "refusé",
+          "gestes": {
+            "creerClasse": "Classe créée",
+            "changerEnseignant": "Enseignant changé",
+            "reglerClasse": "Classe réglée",
+            "modifierCreneaux": "Créneaux modifiés",
+            "fermerClasse": "Classe fermée",
+            "fixerDate": "Nouvelle date fixée",
+            "designerRemplacant": "Remplaçant désigné",
+            "placerEleve": "Élève placé",
+            "retirerEleve": "Élève retiré",
+            "autre": "Geste sur la classe"
+          },
+          "mouvements": {
+            "placement": "Élève placé",
+            "retrait": "Élève retiré",
+            "transfert": "Élève transféré",
+            "fusion": "Classes fusionnées",
+            "autre": "Mouvement d’élèves"
+          }
+        }
+      },
+      "geste": {
+        "apercu": "Ce qui va se passer",
+        "annuler": "Annuler",
+        "motifTitre": "Motif",
+        "motifFacultatif": "Motif (facultatif)",
+        "motifAide": "Écrit au journal de la classe. Les familles ne le voient pas.",
+        "motifManque": "Indiquez le motif : il est écrit au journal de la classe.",
+        "comprisManque": "Cochez la case : ce geste ne se défait pas.",
+        "refuse": "Le serveur a refusé le geste",
+        "nonConfirmeTitre": "Non confirmé",
+        "nonConfirme": "Le geste n’a pas pu être confirmé : rien n’a changé. Réessayez dans un instant.",
+        "sansReseau": "{geste} se fera dès que l’appareil sera de nouveau en ligne. Vos choix restent affichés.",
+        "enCours": "En cours",
+        "classeNommee": "Classe {nom}",
+        "convient": "Convient :",
+        "neConvientPas": "Ne convient pas :",
+        "conseille": "Conseillé",
+        "possible": "Possible",
+        "neConvientPasBande": "Ne convient pas",
+        "lectureEchouee": "La liste n’a pas pu être lue. Réessayez.",
+        "leNouvelEnseignant": "le nouvel enseignant",
+        "leRemplacant": "le remplaçant",
+        "aucunAncien": "aucun",
+        "apercuJournal": "Le geste est écrit au journal de la classe, avec le motif.",
+        "enseignant": {
+          "titre": "Changer d’enseignant",
+          "titrePremier": "Choisir un enseignant",
+          "bouton": "Changer d’enseignant",
+          "boutonPremier": "Affecter l’enseignant",
+          "champ": "1. Le nouvel enseignant",
+          "aide": "Seuls les enseignants recrutés sont proposés. Un candidat qui n’a pas fini son recrutement ne l’est pas.",
+          "aucun": "Aucun enseignant recruté ne peut prendre cette classe : genre, langue, heures ou charge.",
+          "charge": "Classes : {n}",
+          "choisir": "Choisissez le nouvel enseignant.",
+          "motifDepart": "Départ de l’enseignant",
+          "motifAbsences": "Absences répétées",
+          "motifDemandeEnseignant": "Demande de l’enseignant",
+          "motifDemandeFamilles": "Demande des familles",
+          "apercuSeances": "Les séances à venir passent à {nom}.",
+          "apercuPrevenus": "Prévenus : {ancien} (ancien), {nouveau} (nouveau), les familles des {n} élèves.",
+          "apercuFamilles": "Les familles lisent « votre enseignant change » ; le motif ne leur est jamais montré.",
+          "fait": "Enseignant changé : {nom} prend la classe {classe}."
+        },
+        "placer": {
+          "titre": "Placer un élève",
+          "champ": "1. L’élève",
+          "aide": "Élèves sans classe que le moteur conseille pour cette classe. Le serveur revérifie au moment du geste.",
+          "lEleve": "l’élève",
+          "eleveMasque": "Élève",
+          "adulte": "Adulte",
+          "aucunTitre": "Aucun élève sans classe ne convient",
+          "aucunDetail": "Le moteur ne trouve aucun élève sans classe que la porte du placement accepterait aujourd’hui : photo, tranche d’âge, genre ou langue.",
+          "tronque": "D’autres élèves sans classe n’ont pas encore été examinés.",
+          "bouton": "Placer {prenom}",
+          "choisir": "Choisissez l’élève à placer.",
+          "apercuEffectif": "Classe {classe} : {n} / {cap} élèves.",
+          "apercuFamille": "La famille reçoit « élève inscrit », avec l’horaire chez elle.",
+          "apercuEnseignant": "L’enseignant est prévenu ; l’élève apparaît dans sa liste.",
+          "apercuServeur": "Revérifié par le serveur au moment du geste : genre, tranche, langue, fratrie, photo, chevauchement, place.",
+          "motifParDefaut": "Placement depuis le dossier de la classe",
+          "fait": "{prenom} est placé dans la classe {classe}."
+        },
+        "retirer": {
+          "titre": "Retirer de la classe",
+          "champ": "L’élève",
+          "absent": "Cet élève n’est plus dans la classe.",
+          "bouton": "Retirer de la classe",
+          "apercuSansClasse": "{nom} redevient « accepté, sans classe ».",
+          "apercuFamille": "La famille et l’enseignant sont prévenus.",
+          "fait": "{nom} est retiré de la classe {classe}."
+        },
+        "fermer": {
+          "titre": "Fermer la classe",
+          "champ": "1. La nature de la fermeture",
+          "laNature": "la nature choisie",
+          "fauteEleves": "Faute d’élèves",
+          "fauteElevesDetail": "La classe n’a plus assez d’élèves pour vivre.",
+          "fusionnee": "Fusionnée",
+          "fusionneeDetail": "Ses élèves vont dans une classe de même horaire (passez plutôt par « Fusionner »).",
+          "scindee": "Scindée",
+          "scindeeDetail": "La classe est remplacée par plusieurs autres.",
+          "fin": "Fin",
+          "finDetail": "La classe a fini son parcours.",
+          "parErreur": "Erreur",
+          "parErreurDetail": "Créée par erreur ; elle ne se rouvre pas.",
+          "contexteEleves": "Élèves : {n}",
+          "contexteReports": "Séances à reprogrammer : {n}",
+          "compris": "J’ai compris : une classe fermée ne se rouvre pas.",
+          "bouton": "Fermer la classe",
+          "choisir": "Choisissez la nature de la fermeture.",
+          "apercuSeances": "Les séances à venir sont annulées avec le motif « classe fermée : {nature} ».",
+          "apercuReports": "Les séances à reprogrammer sont annulées aussi : {n}.",
+          "apercuSansEnseignant": "Aucun enseignant à prévenir.",
+          "apercuEnseignant": "{nom} est prévenu et libéré de ce créneau.",
+          "apercuAucunEleve": "Aucun élève à prévenir.",
+          "apercuEleves": "Élèves qui redeviennent « sans classe » : {n}. Les familles sont prévenues.",
+          "apercuDefinitif": "Une classe fermée ne se rouvre pas : il faudra en créer une autre et replacer les élèves.",
+          "fait": "La classe {classe} est fermée."
+        },
+        "regler": {
+          "titre": "Régler la classe",
+          "nom": "1. Le nom",
+          "nomChamp": "Nom de la classe",
+          "nomAide": "Le serveur nomme la classe d’après la banque des noms ; vous pouvez la renommer.",
+          "capacite": "2. La capacité",
+          "capaciteAide": "Jamais sous le nombre d’élèves déjà dans la classe.",
+          "langue": "3. La langue de cours",
+          "langueAide": "Le moteur et la vitrine ne peuvent pas utiliser une classe sans langue.",
+          "genre": "4. Le genre",
+          "genreAide": "Une classe d’enfants mixte reste fermée tant que la direction ne l’a pas ouverte.",
+          "mixte": "Mixte",
+          "motifCorrection": "Correction",
+          "motifDemandeFamilles": "Demande des familles",
+          "motifOrganisation": "Organisation",
+          "bouton": "Régler la classe",
+          "rienAChanger": "Rien n’a changé : modifiez au moins un champ.",
+          "apercuRien": "Aucun changement pour le moment.",
+          "apercuNom": "Nom : {avant} devient {apres}.",
+          "apercuCapacite": "Capacité : {avant} devient {apres}.",
+          "apercuLangue": "La langue de cours est posée ; elle sert au moteur et à la vitrine.",
+          "apercuGenre": "Le genre change : le serveur vérifie les élèves déjà placés et l’enseignant.",
+          "apercuSeances": "Les séances et les horaires ne bougent pas.",
+          "fait": "La classe {classe} est réglée."
+        },
+        "creneaux": {
+          "titre": "Modifier les créneaux",
+          "champ": "1. Les créneaux",
+          "aide": "Chaque créneau se modifie ou se retire. Toutes les opérations partent ensemble : le serveur les applique toutes, ou aucune.",
+          "heure": "Heure de début",
+          "duree": "Durée",
+          "minutes": "{n} min",
+          "ajouter": "Ajouter un créneau",
+          "retirer": "Retirer ce créneau",
+          "garder": "Garder ce créneau",
+          "seraRetire": "Ce créneau sera retiré : {creneau}.",
+          "bouton": "Modifier les créneaux",
+          "motifEnseignant": "Horaire de l’enseignant",
+          "motifFamilles": "Demande des familles",
+          "motifOrganisation": "Organisation",
+          "rienAChanger": "Rien n’a changé : modifiez, ajoutez ou retirez un créneau.",
+          "dernier": "Une classe garde au moins un créneau.",
+          "apercuRien": "Aucun changement pour le moment.",
+          "apercuAjoutes": "Créneaux ajoutés : {n}.",
+          "apercuModifies": "Créneaux modifiés : {n}. Leurs séances à venir sont annulées puis régénérées.",
+          "apercuRetires": "Créneaux retirés : {n}.",
+          "apercuPrevenus": "Les familles et l’enseignant sont prévenus (« le créneau change »).",
+          "apercuToutOuRien": "Le serveur vérifie les chevauchements de l’enseignant ; si une opération est refusée, aucune ne s’applique.",
+          "fait": "Les créneaux de la classe {classe} sont modifiés."
+        },
+        "date": {
+          "titre": "Fixer la nouvelle date",
+          "contexte": "Séance du {date} · classe {classe}",
+          "plusARepro": "Aucune séance à reprogrammer : toutes les séances non tenues ont une nouvelle date.",
+          "champ": "1. La nouvelle date",
+          "aide": "Jour et heure de début. {fuseau}.",
+          "jour": "Jour",
+          "heure": "Heure",
+          "minutes": "Minutes",
+          "bouton": "Fixer la nouvelle date",
+          "apercuSeance": "La séance est reprogrammée : {quand}.",
+          "apercuPrevenus": "Prévenus : les familles des {n} élèves et l’enseignant.",
+          "apercuFamilles": "Les familles lisent « séance reportée », avec la nouvelle date à leur heure.",
+          "apercuServeur": "Le serveur refuse une date passée, un jour de fermeture ou un chevauchement.",
+          "fait": "Nouvelle date fixée pour la classe {classe} : {quand}."
+        },
+        "remplacant": {
+          "titre": "Désigner un remplaçant",
+          "contexte": "Séance du {date} · classe {classe}",
+          "seanceAbsente": "Cette séance n’est plus à venir.",
+          "champ": "1. Le remplaçant",
+          "aide": "Enseignants que le moteur conseille pour cette classe. La règle du remplacement est unique : le serveur revérifie.",
+          "aucun": "Aucun enseignant ne peut remplacer cette séance.",
+          "choisir": "Choisissez le remplaçant.",
+          "bouton": "Désigner le remplaçant",
+          "apercuSeance": "{nom} remplace l’enseignant pour cette séance seulement.",
+          "apercuPrevenus": "Les familles des {n} élèves sont prévenues.",
+          "apercuRegle": "Aucun second circuit : c’est la règle unique du remplacement.",
+          "fait": "{nom} remplace l’enseignant de la classe {classe} pour cette séance."
+        },
+        "creer": {
+          "titre": "Créer une classe",
+          "contexte": "Une classe créée à la main naît avec son enseignant ; elle reçoit ses élèves ensuite, depuis son dossier.",
+          "public": "1. Le public",
+          "publicAide": "Une classe d’enfants mixte reste fermée : choisissez garçons ou filles.",
+          "langue": "2. La langue de cours",
+          "langueAide": "Obligatoire : le moteur et la vitrine l’utilisent.",
+          "horaire": "3. Les jours",
+          "horaireAide": "Choisissez un ou plusieurs jours : la classe a la même heure chaque jour choisi.",
+          "aucunJour": "Aucun jour choisi.",
+          "heure": "Heure de début : {fuseau}",
+          "duree": "Durée",
+          "niveau": "4. Le niveau (facultatif)",
+          "niveauAide": "Un niveau de débutants limite la classe à la capacité des débutants.",
+          "niveaux": {
+            "debutLettres": "Début des lettres",
+            "lettresAvecAide": "Lettres avec aide",
+            "lectureLente": "Lecture lente",
+            "lectureCourante": "Lecture courante",
+            "memorisationPartielle": "Mémorisation partielle"
+          },
+          "enseignant": "5. L’enseignant",
+          "enseignantAide": "Seuls les enseignants recrutés, libres à ces heures et du bon genre se choisissent.",
+          "aucunEnseignant": "Aucun enseignant à proposer pour ce public.",
+          "genreIncompatible": "Genre incompatible avec la classe",
+          "dejaEnClasse": "Déjà en classe à cette heure",
+          "motifFamilles": "Familles en attente",
+          "motifCreneau": "Nouveau créneau",
+          "motifOrganisation": "Organisation",
+          "bouton": "Créer la classe",
+          "apercuClasse": "Une classe naît : {public}, avec {enseignant}, « pas encore commencée ».",
+          "leChoisi": "l’enseignant choisi",
+          "apercuNom": "Le serveur lui donne le premier nom libre de la banque des noms.",
+          "apercuAucunEleve": "Aucun élève : elle ne génère pas de séance avant le premier placement.",
+          "apercuSeances": "Les séances sont générées ; l’enseignant est prévenu.",
+          "apercuDebutants": "Classe de débutants : sa capacité est celle du réglage des débutants.",
+          "choisirLangue": "Choisissez la langue de cours.",
+          "choisirJour": "Choisissez au moins un jour.",
+          "choisirEnseignant": "Choisissez l’enseignant.",
+          "fait": "La classe {classe} est créée."
+        }
       }
     },
     "inscriptions": {

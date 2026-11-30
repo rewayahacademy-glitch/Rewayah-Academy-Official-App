@@ -152,8 +152,14 @@ void main() {
         );
         await _monter(tester, const SectionChoixClasse(), port: port);
         expect(find.text('Yasmine Exemple'), findsOneWidget);
-        expect(find.text('Classe choisie\u00a0: Filles du lundi'), findsOneWidget);
-        expect(find.text('Classe choisie\u00a0: Filles du jeudi'), findsOneWidget);
+        expect(
+          find.text('Classe choisie\u00a0: Filles du lundi'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Classe choisie\u00a0: Filles du jeudi'),
+          findsOneWidget,
+        );
         expect(find.byKey(SectionChoixClasse.clePlacer('d1')), findsOneWidget);
         expect(find.byKey(SectionChoixClasse.clePlacer('d2')), findsOneWidget);
         expect(find.text('3 sur 5 places prises'), findsNWidgets(2));

@@ -34,6 +34,28 @@ abstract final class RoutesGestionEleves {
   /// Le motif de la fiche d'une classe. Capacite : `classes.voir`.
   static const String classe = '/admin/classes/:groupeId';
 
+  /// CL-E3 : « Creer une classe » (origine : a la main), une page de geste.
+  /// Declaree avant la fiche d'une classe : `nouvelle` n'est pas un identifiant.
+  static const String nouvelleClasse = '/admin/classes/nouvelle';
+
+  /// CL-E3 : le motif de la page d'un geste sur une classe
+  /// (`/admin/classes/:groupeId/:geste`).
+  static const String classeGeste = '/admin/classes/:groupeId/:geste';
+
+  /// Les gestes d'une classe qui ont leur page : placer et retirer un eleve,
+  /// changer l'enseignant, regler, modifier les creneaux, fermer, fixer la
+  /// nouvelle date d'une seance, designer un remplacant.
+  static const Set<String> gestesClasse = <String>{
+    'placer',
+    'retirer',
+    'enseignant',
+    'regler',
+    'creneaux',
+    'fermer',
+    'date',
+    'remplacant',
+  };
+
   /// « A ouvrir » : les classes que les demandes permettent d'ouvrir.
   static const String aOuvrir = '/admin/classes/a-ouvrir';
 
@@ -94,6 +116,17 @@ abstract final class RoutesGestionEleves {
   /// L'adresse de la fiche d'une classe.
   static String classePour(String classeId) =>
       '$classes/${Uri.encodeComponent(classeId)}';
+
+  /// L'adresse de la page d'un geste sur une classe ; [query] : l'eleve
+  /// (`eleve`), le report (`report`) ou la seance (`seance`) vise.
+  static String classeGestePour(
+    String classeId,
+    String geste, {
+    Map<String, String> query = const <String, String>{},
+  }) => Uri(
+    path: '$classes/${Uri.encodeComponent(classeId)}/$geste',
+    queryParameters: query.isEmpty ? null : query,
+  ).toString();
 
   /// L'adresse du dossier d'un eleve.
   static String elevePour(String eleveId) =>

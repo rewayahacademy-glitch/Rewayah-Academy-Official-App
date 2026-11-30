@@ -31,8 +31,6 @@ import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart'
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
-import 'package:rewayah_academy/features/admin_groupes/refus_serveur_libelles.dart'
-    show phraseEchecServeurClasse;
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthClientOptions, PostgrestException, SupabaseClient;
 
@@ -165,18 +163,18 @@ void main() {
   late _FauxPostgrest serveur;
   late ProviderContainer conteneur;
 
-  /// La creation telle que la feuille Classes la lit : le fournisseur de
-  /// production, avec le seul service des groupes pointe sur le faux serveur.
-  PortCreationClasse creation() => conteneur.read(portCreationClasseProvider);
-
-  Future<String> creer() => creation().creer(
-    teacherId: 'enseignante-1',
-    type: TypePublicGroupe.adulte,
-    genre: GenreClasse.femmes,
-    libelle: 'Tajwid du mardi',
-    creneau: _mardi17,
-    seuilMax: 6,
-  );
+  /// CL-E3 : la creation d'une classe passe par le geste `creer_classe` ; le
+  /// service des groupes (`creer_groupe`) garde son adaptateur, que ce test
+  /// tient : il est appele directement, sur le faux serveur.
+  Future<String> creer() => conteneur
+      .read(serviceGroupesProvider)
+      .creer(
+        teacherId: 'enseignante-1',
+        type: TypePublicGroupe.adulte,
+        libelle: 'Tajwid du mardi',
+        creneau: _mardi17,
+        seuilMax: 6,
+      );
 
   setUp(() async {
     serveur = _FauxPostgrest();
@@ -193,10 +191,6 @@ void main() {
   tearDown(() async {
     conteneur.dispose();
     await serveur.arreter();
-  });
-
-  test('le fournisseur de production delegue a l\'adaptateur Supabase', () {
-    expect(creation(), isA<CreationClasseParServiceGroupes>());
   });
 
   test('creation acceptee : l\'identifiant rendu, et la RPC part avec ses '
@@ -440,10 +434,6 @@ void main() {
       expect(
         (leve! as CreneauRefuse).motif,
         MotifRefusCreneau.rechargerApplication,
-      );
-      expect(
-        phraseEchecServeurClasse(leve),
-        "rechargez l'application pour modifier un horaire.",
       );
     },
   );

@@ -30285,6 +30285,84 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Ce profil a une bourse ou un tarif particulier que le profil gardé n'a pas à l'identique. Reportez d'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez.'
 	String get bourse_a_reporter => 'Ce profil a une bourse ou un tarif particulier que le profil gardé n\'a pas à l\'identique. Reportez d\'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez.';
+
+	/// fr: 'Cette langue de cours n’existe pas ou n’est plus proposée.'
+	String get langue_inconnue => 'Cette langue de cours n’existe pas ou n’est plus proposée.';
+
+	/// fr: 'Une classe de débutants a exactement {capacite} places.'
+	String capacite_debutant({required Object capacite}) => 'Une classe de débutants a exactement ${capacite} places.';
+
+	/// fr: 'La capacité ne peut pas être sous le nombre d’élèves déjà dans la classe.'
+	String get capacite_sous_effectif => 'La capacité ne peut pas être sous le nombre d’élèves déjà dans la classe.';
+
+	/// fr: 'Les créneaux ne sont pas valides : jour, heure ou durée hors des limites.'
+	String get creneaux_invalides => 'Les créneaux ne sont pas valides : jour, heure ou durée hors des limites.';
+
+	/// fr: 'Ce créneau existe déjà dans la classe.'
+	String get creneau_existant => 'Ce créneau existe déjà dans la classe.';
+
+	/// fr: 'Ce créneau n’existe pas dans la classe.'
+	String get creneau_introuvable => 'Ce créneau n’existe pas dans la classe.';
+
+	/// fr: 'Une classe garde au moins un créneau : le dernier ne se retire pas.'
+	String get dernier_creneau => 'Une classe garde au moins un créneau : le dernier ne se retire pas.';
+
+	/// fr: 'Ce genre n’est pas valide pour cette classe.'
+	String get genre_invalide => 'Ce genre n’est pas valide pour cette classe.';
+
+	/// fr: 'Une autre classe porte déjà ce nom.'
+	String get nom_deja_pris => 'Une autre classe porte déjà ce nom.';
+
+	/// fr: 'Cette classe ne peut pas être modifiée maintenant.'
+	String get classe_indisponible => 'Cette classe ne peut pas être modifiée maintenant.';
+
+	/// fr: 'Cet enseignant ne convient pas à la classe : genre, langue ou nombre de classes.'
+	String get enseignant_incompatible => 'Cet enseignant ne convient pas à la classe : genre, langue ou nombre de classes.';
+
+	/// fr: 'Cet enseignant n’est pas libre à ces heures.'
+	String get enseignant_indisponible => 'Cet enseignant n’est pas libre à ces heures.';
+
+	/// fr: 'Ce créneau chevauche une autre séance déjà prévue.'
+	String get chevauchement => 'Ce créneau chevauche une autre séance déjà prévue.';
+
+	/// fr: 'Ce remplaçant ne convient pas : genre, ou c’est le titulaire lui-même.'
+	String get remplacant_incompatible => 'Ce remplaçant ne convient pas : genre, ou c’est le titulaire lui-même.';
+
+	/// fr: 'Cette séance a déjà un remplaçant.'
+	String get remplacement_deja_pris => 'Cette séance a déjà un remplaçant.';
+
+	/// fr: 'Cette séance n’accepte plus de remplaçant.'
+	String get seance_indisponible => 'Cette séance n’accepte plus de remplaçant.';
+
+	/// fr: 'Cette date n’est pas valide : elle doit être à venir.'
+	String get date_invalide => 'Cette date n’est pas valide : elle doit être à venir.';
+
+	/// fr: 'La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.'
+	String get date_fermee => 'La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.';
+
+	/// fr: 'Cette séance a déjà une nouvelle date.'
+	String get date_deja_fixee => 'Cette séance a déjà une nouvelle date.';
+
+	/// fr: 'Ce regroupement n’existe plus.'
+	String get regroupement_introuvable => 'Ce regroupement n’existe plus.';
+
+	/// fr: 'Ce regroupement a changé : relisez-le avant de créer la classe.'
+	String get regroupement_incoherent => 'Ce regroupement a changé : relisez-le avant de créer la classe.';
+
+	/// fr: 'Cette offre n’existe plus.'
+	String get offre_introuvable => 'Cette offre n’existe plus.';
+
+	/// fr: 'Le nombre d’élèves ne convient pas à cette offre.'
+	String get effectif_offre_invalide => 'Le nombre d’élèves ne convient pas à cette offre.';
+
+	/// fr: 'Un élève n’a pas encore donné ses préférences d’horaire.'
+	String get eleve_sans_preference => 'Un élève n’a pas encore donné ses préférences d’horaire.';
+
+	/// fr: 'Un élève n’a pas pu être placé : la classe n’a pas été créée.'
+	String get placement_impossible => 'Un élève n’a pas pu être placé : la classe n’a pas été créée.';
+
+	/// fr: 'Une règle du serveur refuse ce geste. Rien n’a changé.'
+	String get regle_refusee => 'Une règle du serveur refuse ce geste. Rien n’a changé.';
 }
 
 // Path: ge.barre
@@ -30416,6 +30494,8 @@ class Traductions$ge$classes$fr {
 	String get menuOuvrir => 'Ouvrir la classe';
 
 	late final Traductions$ge$classes$horaire$fr horaire = Traductions$ge$classes$horaire$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$fr dossier = Traductions$ge$classes$dossier$fr.internal(_root);
+	late final Traductions$ge$classes$geste$fr geste = Traductions$ge$classes$geste$fr.internal(_root);
 }
 
 // Path: ge.inscriptions
@@ -54774,6 +54854,139 @@ class Traductions$ge$classes$horaire$fr {
 	String get resume => 'Vue d’ensemble';
 }
 
+// Path: ge.classes.dossier
+class Traductions$ge$classes$dossier$fr {
+	Traductions$ge$classes$dossier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classe'
+	String get titre => 'Classe';
+
+	/// fr: 'Le dossier de la classe n’a pas pu être lu. Réessayez.'
+	String get erreur => 'Le dossier de la classe n’a pas pu être lu. Réessayez.';
+
+	/// fr: 'Cette classe n’existe pas ou n’existe plus.'
+	String get introuvable => 'Cette classe n’existe pas ou n’existe plus.';
+
+	/// fr: 'Voir les classes'
+	String get retourListe => 'Voir les classes';
+
+	/// fr: 'Vous n’avez pas le droit d’ouvrir le dossier d’une classe. Demandez-le à la direction.'
+	String get droitManquant => 'Vous n’avez pas le droit d’ouvrir le dossier d’une classe. Demandez-le à la direction.';
+
+	/// fr: 'n° {n}'
+	String numero({required Object n}) => 'n° ${n}';
+
+	/// fr: 'créée le {date}'
+	String creeeLe({required Object date}) => 'créée le ${date}';
+
+	/// fr: 'langue à poser'
+	String get langueAPoser => 'langue à poser';
+
+	late final Traductions$ge$classes$dossier$faits$fr faits = Traductions$ge$classes$dossier$faits$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$signal$fr signal = Traductions$ge$classes$dossier$signal$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$presence$fr presence = Traductions$ge$classes$dossier$presence$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$eleves$fr eleves = Traductions$ge$classes$dossier$eleves$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$conseilles$fr conseilles = Traductions$ge$classes$dossier$conseilles$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$enseignant$fr enseignant = Traductions$ge$classes$dossier$enseignant$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$seances$fr seances = Traductions$ge$classes$dossier$seances$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$demandes$fr demandes = Traductions$ge$classes$dossier$demandes$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$pedagogie$fr pedagogie = Traductions$ge$classes$dossier$pedagogie$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$reglages$fr reglages = Traductions$ge$classes$dossier$reglages$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$journal$fr journal = Traductions$ge$classes$dossier$journal$fr.internal(_root);
+}
+
+// Path: ge.classes.geste
+class Traductions$ge$classes$geste$fr {
+	Traductions$ge$classes$geste$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce qui va se passer'
+	String get apercu => 'Ce qui va se passer';
+
+	/// fr: 'Annuler'
+	String get annuler => 'Annuler';
+
+	/// fr: 'Motif'
+	String get motifTitre => 'Motif';
+
+	/// fr: 'Motif (facultatif)'
+	String get motifFacultatif => 'Motif (facultatif)';
+
+	/// fr: 'Écrit au journal de la classe. Les familles ne le voient pas.'
+	String get motifAide => 'Écrit au journal de la classe. Les familles ne le voient pas.';
+
+	/// fr: 'Indiquez le motif : il est écrit au journal de la classe.'
+	String get motifManque => 'Indiquez le motif : il est écrit au journal de la classe.';
+
+	/// fr: 'Cochez la case : ce geste ne se défait pas.'
+	String get comprisManque => 'Cochez la case : ce geste ne se défait pas.';
+
+	/// fr: 'Le serveur a refusé le geste'
+	String get refuse => 'Le serveur a refusé le geste';
+
+	/// fr: 'Non confirmé'
+	String get nonConfirmeTitre => 'Non confirmé';
+
+	/// fr: 'Le geste n’a pas pu être confirmé : rien n’a changé. Réessayez dans un instant.'
+	String get nonConfirme => 'Le geste n’a pas pu être confirmé : rien n’a changé. Réessayez dans un instant.';
+
+	/// fr: '{geste} se fera dès que l’appareil sera de nouveau en ligne. Vos choix restent affichés.'
+	String sansReseau({required Object geste}) => '${geste} se fera dès que l’appareil sera de nouveau en ligne. Vos choix restent affichés.';
+
+	/// fr: 'En cours'
+	String get enCours => 'En cours';
+
+	/// fr: 'Classe {nom}'
+	String classeNommee({required Object nom}) => 'Classe ${nom}';
+
+	/// fr: 'Convient :'
+	String get convient => 'Convient :';
+
+	/// fr: 'Ne convient pas :'
+	String get neConvientPas => 'Ne convient pas :';
+
+	/// fr: 'Conseillé'
+	String get conseille => 'Conseillé';
+
+	/// fr: 'Possible'
+	String get possible => 'Possible';
+
+	/// fr: 'Ne convient pas'
+	String get neConvientPasBande => 'Ne convient pas';
+
+	/// fr: 'La liste n’a pas pu être lue. Réessayez.'
+	String get lectureEchouee => 'La liste n’a pas pu être lue. Réessayez.';
+
+	/// fr: 'le nouvel enseignant'
+	String get leNouvelEnseignant => 'le nouvel enseignant';
+
+	/// fr: 'le remplaçant'
+	String get leRemplacant => 'le remplaçant';
+
+	/// fr: 'aucun'
+	String get aucunAncien => 'aucun';
+
+	/// fr: 'Le geste est écrit au journal de la classe, avec le motif.'
+	String get apercuJournal => 'Le geste est écrit au journal de la classe, avec le motif.';
+
+	late final Traductions$ge$classes$geste$enseignant$fr enseignant = Traductions$ge$classes$geste$enseignant$fr.internal(_root);
+	late final Traductions$ge$classes$geste$placer$fr placer = Traductions$ge$classes$geste$placer$fr.internal(_root);
+	late final Traductions$ge$classes$geste$retirer$fr retirer = Traductions$ge$classes$geste$retirer$fr.internal(_root);
+	late final Traductions$ge$classes$geste$fermer$fr fermer = Traductions$ge$classes$geste$fermer$fr.internal(_root);
+	late final Traductions$ge$classes$geste$regler$fr regler = Traductions$ge$classes$geste$regler$fr.internal(_root);
+	late final Traductions$ge$classes$geste$creneaux$fr creneaux = Traductions$ge$classes$geste$creneaux$fr.internal(_root);
+	late final Traductions$ge$classes$geste$date$fr date = Traductions$ge$classes$geste$date$fr.internal(_root);
+	late final Traductions$ge$classes$geste$remplacant$fr remplacant = Traductions$ge$classes$geste$remplacant$fr.internal(_root);
+	late final Traductions$ge$classes$geste$creer$fr creer = Traductions$ge$classes$geste$creer$fr.internal(_root);
+}
+
 // Path: ge.inscriptions.vues
 class Traductions$ge$inscriptions$vues$fr {
 	Traductions$ge$inscriptions$vues$fr.internal(this._root);
@@ -63838,6 +64051,959 @@ class Traductions$ge$antifuite$ligne$types$fr {
 	String get autre => 'Autre contact';
 }
 
+// Path: ge.classes.dossier.faits
+class Traductions$ge$classes$dossier$faits$fr {
+	Traductions$ge$classes$dossier$faits$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Jours et heure'
+	String get horaire => 'Jours et heure';
+
+	/// fr: 'Aucun créneau'
+	String get aucunCreneau => 'Aucun créneau';
+
+	/// fr: 'Enseignant'
+	String get enseignant => 'Enseignant';
+
+	/// fr: 'aucun enseignant recruté affecté'
+	String get aucunAffecte => 'aucun enseignant recruté affecté';
+
+	/// fr: 'Élèves'
+	String get eleves => 'Élèves';
+
+	/// fr: 'sous le minimum'
+	String get sousMinimum => 'sous le minimum';
+
+	/// fr: 'au-dessus du minimum'
+	String get auDessusMinimum => 'au-dessus du minimum';
+
+	/// fr: 'Prochaine séance'
+	String get prochaine => 'Prochaine séance';
+
+	/// fr: 'aucune séance prévue'
+	String get aucuneSeance => 'aucune séance prévue';
+
+	/// fr: 'classe sans élève'
+	String get classeSansEleve => 'classe sans élève';
+}
+
+// Path: ge.classes.dossier.signal
+class Traductions$ge$classes$dossier$signal$fr {
+	Traductions$ge$classes$dossier$signal$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce qui demande un geste'
+	String get titre => 'Ce qui demande un geste';
+
+	/// fr: 'Places libres : {n}'
+	String placesLibres({required Object n}) => 'Places libres : ${n}';
+
+	/// fr: 'Le premier élève fixera le genre'
+	String get premierEleve => 'Le premier élève fixera le genre';
+
+	/// fr: 'Fixer les dates'
+	String get fixerDates => 'Fixer les dates';
+
+	/// fr: 'Placer un élève'
+	String get placer => 'Placer un élève';
+
+	/// fr: 'Choisir un enseignant'
+	String get choisirEnseignant => 'Choisir un enseignant';
+
+	/// fr: 'Changer d’enseignant'
+	String get changerEnseignant => 'Changer d’enseignant';
+
+	/// fr: 'Désigner un remplaçant'
+	String get designerRemplacant => 'Désigner un remplaçant';
+
+	/// fr: 'Poser la langue'
+	String get poserLangue => 'Poser la langue';
+
+	/// fr: 'Régler le genre'
+	String get reglerGenre => 'Régler le genre';
+
+	/// fr: 'Modifier les créneaux'
+	String get modifierCreneaux => 'Modifier les créneaux';
+}
+
+// Path: ge.classes.dossier.presence
+class Traductions$ge$classes$dossier$presence$fr {
+	Traductions$ge$classes$dossier$presence$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Présence aux quatre dernières séances'
+	String get titre => 'Présence aux quatre dernières séances';
+
+	/// fr: 'Pas encore de séance tenue'
+	String get aucune => 'Pas encore de séance tenue';
+
+	/// fr: 'présent'
+	String get presente => 'présent';
+
+	/// fr: 'absent'
+	String get absente => 'absent';
+
+	/// fr: 'décision de la direction'
+	String get decision => 'décision de la direction';
+}
+
+// Path: ge.classes.dossier.eleves
+class Traductions$ge$classes$dossier$eleves$fr {
+	Traductions$ge$classes$dossier$eleves$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élèves'
+	String get titre => 'Élèves';
+
+	/// fr: 'Aucun élève dans cette classe. Les élèves conseillés ci-dessous peuvent y être placés.'
+	String get aucun => 'Aucun élève dans cette classe. Les élèves conseillés ci-dessous peuvent y être placés.';
+
+	/// fr: 'Élève'
+	String get masque => 'Élève';
+
+	/// fr: 'Adulte'
+	String get adulte => 'Adulte';
+
+	/// fr: 'Enfant'
+	String get enfant => 'Enfant';
+
+	/// fr: 'Ouvrir le dossier : {nom}'
+	String ouvrirDossier({required Object nom}) => 'Ouvrir le dossier : ${nom}';
+
+	/// fr: 'Ouvrir le dossier de l’élève'
+	String get ouvrirDossierAction => 'Ouvrir le dossier de l’élève';
+
+	/// fr: 'Famille {nom} · {n}'
+	String famille({required Object nom, required Object n}) => 'Famille ${nom} · ${n}';
+
+	/// fr: 'Étape à poser'
+	String get etapeAPoser => 'Étape à poser';
+}
+
+// Path: ge.classes.dossier.conseilles
+class Traductions$ge$classes$dossier$conseilles$fr {
+	Traductions$ge$classes$dossier$conseilles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élèves conseillés pour cette classe'
+	String get titre => 'Élèves conseillés pour cette classe';
+
+	/// fr: 'Aucun élève sans classe ne convient à cette classe.'
+	String get aucun => 'Aucun élève sans classe ne convient à cette classe.';
+
+	/// fr: 'Les élèves conseillés n’ont pas pu être lus. Réessayez.'
+	String get erreur => 'Les élèves conseillés n’ont pas pu être lus. Réessayez.';
+
+	/// fr: 'D’autres élèves sans classe n’ont pas encore été examinés.'
+	String get tronque => 'D’autres élèves sans classe n’ont pas encore été examinés.';
+
+	/// fr: 'Ne montrer que ceux qui conviennent'
+	String get moinsDeRaisons => 'Ne montrer que ceux qui conviennent';
+
+	/// fr: 'Voir les {n} qui ne conviennent pas, avec la raison'
+	String voirLesAutres({required Object n}) => 'Voir les ${n} qui ne conviennent pas, avec la raison';
+
+	/// fr: 'sans classe'
+	String get sansClasse => 'sans classe';
+
+	/// fr: 'Placer'
+	String get placer => 'Placer';
+}
+
+// Path: ge.classes.dossier.enseignant
+class Traductions$ge$classes$dossier$enseignant$fr {
+	Traductions$ge$classes$dossier$enseignant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enseignant'
+	String get titre => 'Enseignant';
+
+	/// fr: 'Aucun enseignant. La classe ne commence pas avant son affectation.'
+	String get aucun => 'Aucun enseignant. La classe ne commence pas avant son affectation.';
+
+	/// fr: 'Charge'
+	String get charge => 'Charge';
+
+	/// fr: 'Classes : {n} sur {max}'
+	String chargeValeur({required Object n, required Object max}) => 'Classes : ${n} sur ${max}';
+
+	/// fr: 'Prochaine séance'
+	String get prochaine => 'Prochaine séance';
+
+	/// fr: 'Remplacements récents'
+	String get remplacements => 'Remplacements récents';
+
+	/// fr: 'aucun'
+	String get aucunRemplacement => 'aucun';
+
+	/// fr: '{date} : remplacé par {nom}'
+	String remplacementPris({required Object date, required Object nom}) => '${date} : remplacé par ${nom}';
+
+	/// fr: '{date} : absence déclarée'
+	String absenceDeclaree({required Object date}) => '${date} : absence déclarée';
+
+	/// fr: 'Un remplaçant se désigne par séance, selon la règle unique : toute l’équipe est alertée.'
+	String get regle => 'Un remplaçant se désigne par séance, selon la règle unique : toute l’équipe est alertée.';
+}
+
+// Path: ge.classes.dossier.seances
+class Traductions$ge$classes$dossier$seances$fr {
+	Traductions$ge$classes$dossier$seances$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Séances'
+	String get titre => 'Séances';
+
+	/// fr: 'À reprogrammer : {n}'
+	String aReprogrammerN({required Object n}) => 'À reprogrammer : ${n}';
+
+	/// fr: 'À reprogrammer'
+	String get aReprogrammer => 'À reprogrammer';
+
+	/// fr: 'attend depuis le {date}'
+	String attendDepuis({required Object date}) => 'attend depuis le ${date}';
+
+	/// fr: 'Quatre prochaines semaines'
+	String get aVenir => 'Quatre prochaines semaines';
+
+	/// fr: 'Aucune séance prévue.'
+	String get aucuneAVenir => 'Aucune séance prévue.';
+
+	/// fr: 'Passées'
+	String get passees => 'Passées';
+
+	/// fr: 'Aucune séance passée.'
+	String get aucunePassee => 'Aucune séance passée.';
+
+	/// fr: 'Tenue · présents : {n}'
+	String tenue({required Object n}) => 'Tenue · présents : ${n}';
+
+	/// fr: 'Non tenue'
+	String get nonTenue => 'Non tenue';
+
+	/// fr: 'Annulée'
+	String get annulee => 'Annulée';
+
+	/// fr: 'Absence prévenue'
+	String get absencePrevenue => 'Absence prévenue';
+
+	/// fr: 'Remplaçant désigné'
+	String get remplacee => 'Remplaçant désigné';
+
+	/// fr: 'Fermée par le calendrier'
+	String get fermee => 'Fermée par le calendrier';
+
+	/// fr: 'Prévue'
+	String get prevue => 'Prévue';
+}
+
+// Path: ge.classes.dossier.demandes
+class Traductions$ge$classes$dossier$demandes$fr {
+	Traductions$ge$classes$dossier$demandes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Demandes et vitrine'
+	String get titre => 'Demandes et vitrine';
+
+	/// fr: 'Aucune famille n’a choisi cette classe dans la vitrine.'
+	String get aucune => 'Aucune famille n’a choisi cette classe dans la vitrine.';
+
+	/// fr: 'Choix de familles'
+	String get choix => 'Choix de familles';
+
+	/// fr: 'Familles pour qui l’horaire ne convient pas'
+	String get horaire => 'Familles pour qui l’horaire ne convient pas';
+}
+
+// Path: ge.classes.dossier.pedagogie
+class Traductions$ge$classes$dossier$pedagogie$fr {
+	Traductions$ge$classes$dossier$pedagogie$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pédagogie'
+	String get titre => 'Pédagogie';
+}
+
+// Path: ge.classes.dossier.reglages
+class Traductions$ge$classes$dossier$reglages$fr {
+	Traductions$ge$classes$dossier$reglages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Réglages'
+	String get titre => 'Réglages';
+
+	/// fr: 'Nom'
+	String get nom => 'Nom';
+
+	/// fr: 'Capacité'
+	String get capacite => 'Capacité';
+
+	/// fr: 'Créneaux'
+	String get creneaux => 'Créneaux';
+
+	/// fr: 'Genre'
+	String get genre => 'Genre';
+
+	/// fr: 'à régler'
+	String get genreAPoser => 'à régler';
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'à poser'
+	String get langueAPoser => 'à poser';
+}
+
+// Path: ge.classes.dossier.journal
+class Traductions$ge$classes$dossier$journal$fr {
+	Traductions$ge$classes$dossier$journal$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Journal'
+	String get titre => 'Journal';
+
+	/// fr: 'gestes, auteur, motif'
+	String get sousTitre => 'gestes, auteur, motif';
+
+	/// fr: 'Aucun geste n’est écrit au journal.'
+	String get aucun => 'Aucun geste n’est écrit au journal.';
+
+	/// fr: 'refusé'
+	String get refuse => 'refusé';
+
+	late final Traductions$ge$classes$dossier$journal$gestes$fr gestes = Traductions$ge$classes$dossier$journal$gestes$fr.internal(_root);
+	late final Traductions$ge$classes$dossier$journal$mouvements$fr mouvements = Traductions$ge$classes$dossier$journal$mouvements$fr.internal(_root);
+}
+
+// Path: ge.classes.geste.enseignant
+class Traductions$ge$classes$geste$enseignant$fr {
+	Traductions$ge$classes$geste$enseignant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Changer d’enseignant'
+	String get titre => 'Changer d’enseignant';
+
+	/// fr: 'Choisir un enseignant'
+	String get titrePremier => 'Choisir un enseignant';
+
+	/// fr: 'Changer d’enseignant'
+	String get bouton => 'Changer d’enseignant';
+
+	/// fr: 'Affecter l’enseignant'
+	String get boutonPremier => 'Affecter l’enseignant';
+
+	/// fr: '1. Le nouvel enseignant'
+	String get champ => '1. Le nouvel enseignant';
+
+	/// fr: 'Seuls les enseignants recrutés sont proposés. Un candidat qui n’a pas fini son recrutement ne l’est pas.'
+	String get aide => 'Seuls les enseignants recrutés sont proposés. Un candidat qui n’a pas fini son recrutement ne l’est pas.';
+
+	/// fr: 'Aucun enseignant recruté ne peut prendre cette classe : genre, langue, heures ou charge.'
+	String get aucun => 'Aucun enseignant recruté ne peut prendre cette classe : genre, langue, heures ou charge.';
+
+	/// fr: 'Classes : {n}'
+	String charge({required Object n}) => 'Classes : ${n}';
+
+	/// fr: 'Choisissez le nouvel enseignant.'
+	String get choisir => 'Choisissez le nouvel enseignant.';
+
+	/// fr: 'Départ de l’enseignant'
+	String get motifDepart => 'Départ de l’enseignant';
+
+	/// fr: 'Absences répétées'
+	String get motifAbsences => 'Absences répétées';
+
+	/// fr: 'Demande de l’enseignant'
+	String get motifDemandeEnseignant => 'Demande de l’enseignant';
+
+	/// fr: 'Demande des familles'
+	String get motifDemandeFamilles => 'Demande des familles';
+
+	/// fr: 'Les séances à venir passent à {nom}.'
+	String apercuSeances({required Object nom}) => 'Les séances à venir passent à ${nom}.';
+
+	/// fr: 'Prévenus : {ancien} (ancien), {nouveau} (nouveau), les familles des {n} élèves.'
+	String apercuPrevenus({required Object ancien, required Object nouveau, required Object n}) => 'Prévenus : ${ancien} (ancien), ${nouveau} (nouveau), les familles des ${n} élèves.';
+
+	/// fr: 'Les familles lisent « votre enseignant change » ; le motif ne leur est jamais montré.'
+	String get apercuFamilles => 'Les familles lisent « votre enseignant change » ; le motif ne leur est jamais montré.';
+
+	/// fr: 'Enseignant changé : {nom} prend la classe {classe}.'
+	String fait({required Object nom, required Object classe}) => 'Enseignant changé : ${nom} prend la classe ${classe}.';
+}
+
+// Path: ge.classes.geste.placer
+class Traductions$ge$classes$geste$placer$fr {
+	Traductions$ge$classes$geste$placer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Placer un élève'
+	String get titre => 'Placer un élève';
+
+	/// fr: '1. L’élève'
+	String get champ => '1. L’élève';
+
+	/// fr: 'Élèves sans classe que le moteur conseille pour cette classe. Le serveur revérifie au moment du geste.'
+	String get aide => 'Élèves sans classe que le moteur conseille pour cette classe. Le serveur revérifie au moment du geste.';
+
+	/// fr: 'l’élève'
+	String get lEleve => 'l’élève';
+
+	/// fr: 'Élève'
+	String get eleveMasque => 'Élève';
+
+	/// fr: 'Adulte'
+	String get adulte => 'Adulte';
+
+	/// fr: 'Aucun élève sans classe ne convient'
+	String get aucunTitre => 'Aucun élève sans classe ne convient';
+
+	/// fr: 'Le moteur ne trouve aucun élève sans classe que la porte du placement accepterait aujourd’hui : photo, tranche d’âge, genre ou langue.'
+	String get aucunDetail => 'Le moteur ne trouve aucun élève sans classe que la porte du placement accepterait aujourd’hui : photo, tranche d’âge, genre ou langue.';
+
+	/// fr: 'D’autres élèves sans classe n’ont pas encore été examinés.'
+	String get tronque => 'D’autres élèves sans classe n’ont pas encore été examinés.';
+
+	/// fr: 'Placer {prenom}'
+	String bouton({required Object prenom}) => 'Placer ${prenom}';
+
+	/// fr: 'Choisissez l’élève à placer.'
+	String get choisir => 'Choisissez l’élève à placer.';
+
+	/// fr: 'Classe {classe} : {n} / {cap} élèves.'
+	String apercuEffectif({required Object classe, required Object n, required Object cap}) => 'Classe ${classe} : ${n} / ${cap} élèves.';
+
+	/// fr: 'La famille reçoit « élève inscrit », avec l’horaire chez elle.'
+	String get apercuFamille => 'La famille reçoit « élève inscrit », avec l’horaire chez elle.';
+
+	/// fr: 'L’enseignant est prévenu ; l’élève apparaît dans sa liste.'
+	String get apercuEnseignant => 'L’enseignant est prévenu ; l’élève apparaît dans sa liste.';
+
+	/// fr: 'Revérifié par le serveur au moment du geste : genre, tranche, langue, fratrie, photo, chevauchement, place.'
+	String get apercuServeur => 'Revérifié par le serveur au moment du geste : genre, tranche, langue, fratrie, photo, chevauchement, place.';
+
+	/// fr: 'Placement depuis le dossier de la classe'
+	String get motifParDefaut => 'Placement depuis le dossier de la classe';
+
+	/// fr: '{prenom} est placé dans la classe {classe}.'
+	String fait({required Object prenom, required Object classe}) => '${prenom} est placé dans la classe ${classe}.';
+}
+
+// Path: ge.classes.geste.retirer
+class Traductions$ge$classes$geste$retirer$fr {
+	Traductions$ge$classes$geste$retirer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Retirer de la classe'
+	String get titre => 'Retirer de la classe';
+
+	/// fr: 'L’élève'
+	String get champ => 'L’élève';
+
+	/// fr: 'Cet élève n’est plus dans la classe.'
+	String get absent => 'Cet élève n’est plus dans la classe.';
+
+	/// fr: 'Retirer de la classe'
+	String get bouton => 'Retirer de la classe';
+
+	/// fr: '{nom} redevient « accepté, sans classe ».'
+	String apercuSansClasse({required Object nom}) => '${nom} redevient « accepté, sans classe ».';
+
+	/// fr: 'La famille et l’enseignant sont prévenus.'
+	String get apercuFamille => 'La famille et l’enseignant sont prévenus.';
+
+	/// fr: '{nom} est retiré de la classe {classe}.'
+	String fait({required Object nom, required Object classe}) => '${nom} est retiré de la classe ${classe}.';
+}
+
+// Path: ge.classes.geste.fermer
+class Traductions$ge$classes$geste$fermer$fr {
+	Traductions$ge$classes$geste$fermer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fermer la classe'
+	String get titre => 'Fermer la classe';
+
+	/// fr: '1. La nature de la fermeture'
+	String get champ => '1. La nature de la fermeture';
+
+	/// fr: 'la nature choisie'
+	String get laNature => 'la nature choisie';
+
+	/// fr: 'Faute d’élèves'
+	String get fauteEleves => 'Faute d’élèves';
+
+	/// fr: 'La classe n’a plus assez d’élèves pour vivre.'
+	String get fauteElevesDetail => 'La classe n’a plus assez d’élèves pour vivre.';
+
+	/// fr: 'Fusionnée'
+	String get fusionnee => 'Fusionnée';
+
+	/// fr: 'Ses élèves vont dans une classe de même horaire (passez plutôt par « Fusionner »).'
+	String get fusionneeDetail => 'Ses élèves vont dans une classe de même horaire (passez plutôt par « Fusionner »).';
+
+	/// fr: 'Scindée'
+	String get scindee => 'Scindée';
+
+	/// fr: 'La classe est remplacée par plusieurs autres.'
+	String get scindeeDetail => 'La classe est remplacée par plusieurs autres.';
+
+	/// fr: 'Fin'
+	String get fin => 'Fin';
+
+	/// fr: 'La classe a fini son parcours.'
+	String get finDetail => 'La classe a fini son parcours.';
+
+	/// fr: 'Erreur'
+	String get parErreur => 'Erreur';
+
+	/// fr: 'Créée par erreur ; elle ne se rouvre pas.'
+	String get parErreurDetail => 'Créée par erreur ; elle ne se rouvre pas.';
+
+	/// fr: 'Élèves : {n}'
+	String contexteEleves({required Object n}) => 'Élèves : ${n}';
+
+	/// fr: 'Séances à reprogrammer : {n}'
+	String contexteReports({required Object n}) => 'Séances à reprogrammer : ${n}';
+
+	/// fr: 'J’ai compris : une classe fermée ne se rouvre pas.'
+	String get compris => 'J’ai compris : une classe fermée ne se rouvre pas.';
+
+	/// fr: 'Fermer la classe'
+	String get bouton => 'Fermer la classe';
+
+	/// fr: 'Choisissez la nature de la fermeture.'
+	String get choisir => 'Choisissez la nature de la fermeture.';
+
+	/// fr: 'Les séances à venir sont annulées avec le motif « classe fermée : {nature} ».'
+	String apercuSeances({required Object nature}) => 'Les séances à venir sont annulées avec le motif « classe fermée : ${nature} ».';
+
+	/// fr: 'Les séances à reprogrammer sont annulées aussi : {n}.'
+	String apercuReports({required Object n}) => 'Les séances à reprogrammer sont annulées aussi : ${n}.';
+
+	/// fr: 'Aucun enseignant à prévenir.'
+	String get apercuSansEnseignant => 'Aucun enseignant à prévenir.';
+
+	/// fr: '{nom} est prévenu et libéré de ce créneau.'
+	String apercuEnseignant({required Object nom}) => '${nom} est prévenu et libéré de ce créneau.';
+
+	/// fr: 'Aucun élève à prévenir.'
+	String get apercuAucunEleve => 'Aucun élève à prévenir.';
+
+	/// fr: 'Élèves qui redeviennent « sans classe » : {n}. Les familles sont prévenues.'
+	String apercuEleves({required Object n}) => 'Élèves qui redeviennent « sans classe » : ${n}. Les familles sont prévenues.';
+
+	/// fr: 'Une classe fermée ne se rouvre pas : il faudra en créer une autre et replacer les élèves.'
+	String get apercuDefinitif => 'Une classe fermée ne se rouvre pas : il faudra en créer une autre et replacer les élèves.';
+
+	/// fr: 'La classe {classe} est fermée.'
+	String fait({required Object classe}) => 'La classe ${classe} est fermée.';
+}
+
+// Path: ge.classes.geste.regler
+class Traductions$ge$classes$geste$regler$fr {
+	Traductions$ge$classes$geste$regler$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Régler la classe'
+	String get titre => 'Régler la classe';
+
+	/// fr: '1. Le nom'
+	String get nom => '1. Le nom';
+
+	/// fr: 'Nom de la classe'
+	String get nomChamp => 'Nom de la classe';
+
+	/// fr: 'Le serveur nomme la classe d’après la banque des noms ; vous pouvez la renommer.'
+	String get nomAide => 'Le serveur nomme la classe d’après la banque des noms ; vous pouvez la renommer.';
+
+	/// fr: '2. La capacité'
+	String get capacite => '2. La capacité';
+
+	/// fr: 'Jamais sous le nombre d’élèves déjà dans la classe.'
+	String get capaciteAide => 'Jamais sous le nombre d’élèves déjà dans la classe.';
+
+	/// fr: '3. La langue de cours'
+	String get langue => '3. La langue de cours';
+
+	/// fr: 'Le moteur et la vitrine ne peuvent pas utiliser une classe sans langue.'
+	String get langueAide => 'Le moteur et la vitrine ne peuvent pas utiliser une classe sans langue.';
+
+	/// fr: '4. Le genre'
+	String get genre => '4. Le genre';
+
+	/// fr: 'Une classe d’enfants mixte reste fermée tant que la direction ne l’a pas ouverte.'
+	String get genreAide => 'Une classe d’enfants mixte reste fermée tant que la direction ne l’a pas ouverte.';
+
+	/// fr: 'Mixte'
+	String get mixte => 'Mixte';
+
+	/// fr: 'Correction'
+	String get motifCorrection => 'Correction';
+
+	/// fr: 'Demande des familles'
+	String get motifDemandeFamilles => 'Demande des familles';
+
+	/// fr: 'Organisation'
+	String get motifOrganisation => 'Organisation';
+
+	/// fr: 'Régler la classe'
+	String get bouton => 'Régler la classe';
+
+	/// fr: 'Rien n’a changé : modifiez au moins un champ.'
+	String get rienAChanger => 'Rien n’a changé : modifiez au moins un champ.';
+
+	/// fr: 'Aucun changement pour le moment.'
+	String get apercuRien => 'Aucun changement pour le moment.';
+
+	/// fr: 'Nom : {avant} devient {apres}.'
+	String apercuNom({required Object avant, required Object apres}) => 'Nom : ${avant} devient ${apres}.';
+
+	/// fr: 'Capacité : {avant} devient {apres}.'
+	String apercuCapacite({required Object avant, required Object apres}) => 'Capacité : ${avant} devient ${apres}.';
+
+	/// fr: 'La langue de cours est posée ; elle sert au moteur et à la vitrine.'
+	String get apercuLangue => 'La langue de cours est posée ; elle sert au moteur et à la vitrine.';
+
+	/// fr: 'Le genre change : le serveur vérifie les élèves déjà placés et l’enseignant.'
+	String get apercuGenre => 'Le genre change : le serveur vérifie les élèves déjà placés et l’enseignant.';
+
+	/// fr: 'Les séances et les horaires ne bougent pas.'
+	String get apercuSeances => 'Les séances et les horaires ne bougent pas.';
+
+	/// fr: 'La classe {classe} est réglée.'
+	String fait({required Object classe}) => 'La classe ${classe} est réglée.';
+}
+
+// Path: ge.classes.geste.creneaux
+class Traductions$ge$classes$geste$creneaux$fr {
+	Traductions$ge$classes$geste$creneaux$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Modifier les créneaux'
+	String get titre => 'Modifier les créneaux';
+
+	/// fr: '1. Les créneaux'
+	String get champ => '1. Les créneaux';
+
+	/// fr: 'Chaque créneau se modifie ou se retire. Toutes les opérations partent ensemble : le serveur les applique toutes, ou aucune.'
+	String get aide => 'Chaque créneau se modifie ou se retire. Toutes les opérations partent ensemble : le serveur les applique toutes, ou aucune.';
+
+	/// fr: 'Heure de début'
+	String get heure => 'Heure de début';
+
+	/// fr: 'Durée'
+	String get duree => 'Durée';
+
+	/// fr: '{n} min'
+	String minutes({required Object n}) => '${n} min';
+
+	/// fr: 'Ajouter un créneau'
+	String get ajouter => 'Ajouter un créneau';
+
+	/// fr: 'Retirer ce créneau'
+	String get retirer => 'Retirer ce créneau';
+
+	/// fr: 'Garder ce créneau'
+	String get garder => 'Garder ce créneau';
+
+	/// fr: 'Ce créneau sera retiré : {creneau}.'
+	String seraRetire({required Object creneau}) => 'Ce créneau sera retiré : ${creneau}.';
+
+	/// fr: 'Modifier les créneaux'
+	String get bouton => 'Modifier les créneaux';
+
+	/// fr: 'Horaire de l’enseignant'
+	String get motifEnseignant => 'Horaire de l’enseignant';
+
+	/// fr: 'Demande des familles'
+	String get motifFamilles => 'Demande des familles';
+
+	/// fr: 'Organisation'
+	String get motifOrganisation => 'Organisation';
+
+	/// fr: 'Rien n’a changé : modifiez, ajoutez ou retirez un créneau.'
+	String get rienAChanger => 'Rien n’a changé : modifiez, ajoutez ou retirez un créneau.';
+
+	/// fr: 'Une classe garde au moins un créneau.'
+	String get dernier => 'Une classe garde au moins un créneau.';
+
+	/// fr: 'Aucun changement pour le moment.'
+	String get apercuRien => 'Aucun changement pour le moment.';
+
+	/// fr: 'Créneaux ajoutés : {n}.'
+	String apercuAjoutes({required Object n}) => 'Créneaux ajoutés : ${n}.';
+
+	/// fr: 'Créneaux modifiés : {n}. Leurs séances à venir sont annulées puis régénérées.'
+	String apercuModifies({required Object n}) => 'Créneaux modifiés : ${n}. Leurs séances à venir sont annulées puis régénérées.';
+
+	/// fr: 'Créneaux retirés : {n}.'
+	String apercuRetires({required Object n}) => 'Créneaux retirés : ${n}.';
+
+	/// fr: 'Les familles et l’enseignant sont prévenus (« le créneau change »).'
+	String get apercuPrevenus => 'Les familles et l’enseignant sont prévenus (« le créneau change »).';
+
+	/// fr: 'Le serveur vérifie les chevauchements de l’enseignant ; si une opération est refusée, aucune ne s’applique.'
+	String get apercuToutOuRien => 'Le serveur vérifie les chevauchements de l’enseignant ; si une opération est refusée, aucune ne s’applique.';
+
+	/// fr: 'Les créneaux de la classe {classe} sont modifiés.'
+	String fait({required Object classe}) => 'Les créneaux de la classe ${classe} sont modifiés.';
+}
+
+// Path: ge.classes.geste.date
+class Traductions$ge$classes$geste$date$fr {
+	Traductions$ge$classes$geste$date$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fixer la nouvelle date'
+	String get titre => 'Fixer la nouvelle date';
+
+	/// fr: 'Séance du {date} · classe {classe}'
+	String contexte({required Object date, required Object classe}) => 'Séance du ${date} · classe ${classe}';
+
+	/// fr: 'Aucune séance à reprogrammer : toutes les séances non tenues ont une nouvelle date.'
+	String get plusARepro => 'Aucune séance à reprogrammer : toutes les séances non tenues ont une nouvelle date.';
+
+	/// fr: '1. La nouvelle date'
+	String get champ => '1. La nouvelle date';
+
+	/// fr: 'Jour et heure de début. {fuseau}.'
+	String aide({required Object fuseau}) => 'Jour et heure de début. ${fuseau}.';
+
+	/// fr: 'Jour'
+	String get jour => 'Jour';
+
+	/// fr: 'Heure'
+	String get heure => 'Heure';
+
+	/// fr: 'Minutes'
+	String get minutes => 'Minutes';
+
+	/// fr: 'Fixer la nouvelle date'
+	String get bouton => 'Fixer la nouvelle date';
+
+	/// fr: 'La séance est reprogrammée : {quand}.'
+	String apercuSeance({required Object quand}) => 'La séance est reprogrammée : ${quand}.';
+
+	/// fr: 'Prévenus : les familles des {n} élèves et l’enseignant.'
+	String apercuPrevenus({required Object n}) => 'Prévenus : les familles des ${n} élèves et l’enseignant.';
+
+	/// fr: 'Les familles lisent « séance reportée », avec la nouvelle date à leur heure.'
+	String get apercuFamilles => 'Les familles lisent « séance reportée », avec la nouvelle date à leur heure.';
+
+	/// fr: 'Le serveur refuse une date passée, un jour de fermeture ou un chevauchement.'
+	String get apercuServeur => 'Le serveur refuse une date passée, un jour de fermeture ou un chevauchement.';
+
+	/// fr: 'Nouvelle date fixée pour la classe {classe} : {quand}.'
+	String fait({required Object classe, required Object quand}) => 'Nouvelle date fixée pour la classe ${classe} : ${quand}.';
+}
+
+// Path: ge.classes.geste.remplacant
+class Traductions$ge$classes$geste$remplacant$fr {
+	Traductions$ge$classes$geste$remplacant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Désigner un remplaçant'
+	String get titre => 'Désigner un remplaçant';
+
+	/// fr: 'Séance du {date} · classe {classe}'
+	String contexte({required Object date, required Object classe}) => 'Séance du ${date} · classe ${classe}';
+
+	/// fr: 'Cette séance n’est plus à venir.'
+	String get seanceAbsente => 'Cette séance n’est plus à venir.';
+
+	/// fr: '1. Le remplaçant'
+	String get champ => '1. Le remplaçant';
+
+	/// fr: 'Enseignants que le moteur conseille pour cette classe. La règle du remplacement est unique : le serveur revérifie.'
+	String get aide => 'Enseignants que le moteur conseille pour cette classe. La règle du remplacement est unique : le serveur revérifie.';
+
+	/// fr: 'Aucun enseignant ne peut remplacer cette séance.'
+	String get aucun => 'Aucun enseignant ne peut remplacer cette séance.';
+
+	/// fr: 'Choisissez le remplaçant.'
+	String get choisir => 'Choisissez le remplaçant.';
+
+	/// fr: 'Désigner le remplaçant'
+	String get bouton => 'Désigner le remplaçant';
+
+	/// fr: '{nom} remplace l’enseignant pour cette séance seulement.'
+	String apercuSeance({required Object nom}) => '${nom} remplace l’enseignant pour cette séance seulement.';
+
+	/// fr: 'Les familles des {n} élèves sont prévenues.'
+	String apercuPrevenus({required Object n}) => 'Les familles des ${n} élèves sont prévenues.';
+
+	/// fr: 'Aucun second circuit : c’est la règle unique du remplacement.'
+	String get apercuRegle => 'Aucun second circuit : c’est la règle unique du remplacement.';
+
+	/// fr: '{nom} remplace l’enseignant de la classe {classe} pour cette séance.'
+	String fait({required Object nom, required Object classe}) => '${nom} remplace l’enseignant de la classe ${classe} pour cette séance.';
+}
+
+// Path: ge.classes.geste.creer
+class Traductions$ge$classes$geste$creer$fr {
+	Traductions$ge$classes$geste$creer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Créer une classe'
+	String get titre => 'Créer une classe';
+
+	/// fr: 'Une classe créée à la main naît avec son enseignant ; elle reçoit ses élèves ensuite, depuis son dossier.'
+	String get contexte => 'Une classe créée à la main naît avec son enseignant ; elle reçoit ses élèves ensuite, depuis son dossier.';
+
+	/// fr: '1. Le public'
+	String get public => '1. Le public';
+
+	/// fr: 'Une classe d’enfants mixte reste fermée : choisissez garçons ou filles.'
+	String get publicAide => 'Une classe d’enfants mixte reste fermée : choisissez garçons ou filles.';
+
+	/// fr: '2. La langue de cours'
+	String get langue => '2. La langue de cours';
+
+	/// fr: 'Obligatoire : le moteur et la vitrine l’utilisent.'
+	String get langueAide => 'Obligatoire : le moteur et la vitrine l’utilisent.';
+
+	/// fr: '3. Les jours'
+	String get horaire => '3. Les jours';
+
+	/// fr: 'Choisissez un ou plusieurs jours : la classe a la même heure chaque jour choisi.'
+	String get horaireAide => 'Choisissez un ou plusieurs jours : la classe a la même heure chaque jour choisi.';
+
+	/// fr: 'Aucun jour choisi.'
+	String get aucunJour => 'Aucun jour choisi.';
+
+	/// fr: 'Heure de début : {fuseau}'
+	String heure({required Object fuseau}) => 'Heure de début : ${fuseau}';
+
+	/// fr: 'Durée'
+	String get duree => 'Durée';
+
+	/// fr: '4. Le niveau (facultatif)'
+	String get niveau => '4. Le niveau (facultatif)';
+
+	/// fr: 'Un niveau de débutants limite la classe à la capacité des débutants.'
+	String get niveauAide => 'Un niveau de débutants limite la classe à la capacité des débutants.';
+
+	late final Traductions$ge$classes$geste$creer$niveaux$fr niveaux = Traductions$ge$classes$geste$creer$niveaux$fr.internal(_root);
+
+	/// fr: '5. L’enseignant'
+	String get enseignant => '5. L’enseignant';
+
+	/// fr: 'Seuls les enseignants recrutés, libres à ces heures et du bon genre se choisissent.'
+	String get enseignantAide => 'Seuls les enseignants recrutés, libres à ces heures et du bon genre se choisissent.';
+
+	/// fr: 'Aucun enseignant à proposer pour ce public.'
+	String get aucunEnseignant => 'Aucun enseignant à proposer pour ce public.';
+
+	/// fr: 'Genre incompatible avec la classe'
+	String get genreIncompatible => 'Genre incompatible avec la classe';
+
+	/// fr: 'Déjà en classe à cette heure'
+	String get dejaEnClasse => 'Déjà en classe à cette heure';
+
+	/// fr: 'Familles en attente'
+	String get motifFamilles => 'Familles en attente';
+
+	/// fr: 'Nouveau créneau'
+	String get motifCreneau => 'Nouveau créneau';
+
+	/// fr: 'Organisation'
+	String get motifOrganisation => 'Organisation';
+
+	/// fr: 'Créer la classe'
+	String get bouton => 'Créer la classe';
+
+	/// fr: 'Une classe naît : {public}, avec {enseignant}, « pas encore commencée ».'
+	String apercuClasse({required Object public, required Object enseignant}) => 'Une classe naît : ${public}, avec ${enseignant}, « pas encore commencée ».';
+
+	/// fr: 'l’enseignant choisi'
+	String get leChoisi => 'l’enseignant choisi';
+
+	/// fr: 'Le serveur lui donne le premier nom libre de la banque des noms.'
+	String get apercuNom => 'Le serveur lui donne le premier nom libre de la banque des noms.';
+
+	/// fr: 'Aucun élève : elle ne génère pas de séance avant le premier placement.'
+	String get apercuAucunEleve => 'Aucun élève : elle ne génère pas de séance avant le premier placement.';
+
+	/// fr: 'Les séances sont générées ; l’enseignant est prévenu.'
+	String get apercuSeances => 'Les séances sont générées ; l’enseignant est prévenu.';
+
+	/// fr: 'Classe de débutants : sa capacité est celle du réglage des débutants.'
+	String get apercuDebutants => 'Classe de débutants : sa capacité est celle du réglage des débutants.';
+
+	/// fr: 'Choisissez la langue de cours.'
+	String get choisirLangue => 'Choisissez la langue de cours.';
+
+	/// fr: 'Choisissez au moins un jour.'
+	String get choisirJour => 'Choisissez au moins un jour.';
+
+	/// fr: 'Choisissez l’enseignant.'
+	String get choisirEnseignant => 'Choisissez l’enseignant.';
+
+	/// fr: 'La classe {classe} est créée.'
+	String fait({required Object classe}) => 'La classe ${classe} est créée.';
+}
+
 // Path: ge.eleves.dossier.indisponible
 class Traductions$ge$eleves$dossier$indisponible$fr {
 	Traductions$ge$eleves$dossier$indisponible$fr.internal(this._root);
@@ -65774,6 +66940,93 @@ class Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$fr {
 
 	/// fr: 'elle n'a pas pu être donnée. Donnez-la depuis sa page si besoin'
 	String get autre => 'elle n\'a pas pu être donnée. Donnez-la depuis sa page si besoin';
+}
+
+// Path: ge.classes.dossier.journal.gestes
+class Traductions$ge$classes$dossier$journal$gestes$fr {
+	Traductions$ge$classes$dossier$journal$gestes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classe créée'
+	String get creerClasse => 'Classe créée';
+
+	/// fr: 'Enseignant changé'
+	String get changerEnseignant => 'Enseignant changé';
+
+	/// fr: 'Classe réglée'
+	String get reglerClasse => 'Classe réglée';
+
+	/// fr: 'Créneaux modifiés'
+	String get modifierCreneaux => 'Créneaux modifiés';
+
+	/// fr: 'Classe fermée'
+	String get fermerClasse => 'Classe fermée';
+
+	/// fr: 'Nouvelle date fixée'
+	String get fixerDate => 'Nouvelle date fixée';
+
+	/// fr: 'Remplaçant désigné'
+	String get designerRemplacant => 'Remplaçant désigné';
+
+	/// fr: 'Élève placé'
+	String get placerEleve => 'Élève placé';
+
+	/// fr: 'Élève retiré'
+	String get retirerEleve => 'Élève retiré';
+
+	/// fr: 'Geste sur la classe'
+	String get autre => 'Geste sur la classe';
+}
+
+// Path: ge.classes.dossier.journal.mouvements
+class Traductions$ge$classes$dossier$journal$mouvements$fr {
+	Traductions$ge$classes$dossier$journal$mouvements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève placé'
+	String get placement => 'Élève placé';
+
+	/// fr: 'Élève retiré'
+	String get retrait => 'Élève retiré';
+
+	/// fr: 'Élève transféré'
+	String get transfert => 'Élève transféré';
+
+	/// fr: 'Classes fusionnées'
+	String get fusion => 'Classes fusionnées';
+
+	/// fr: 'Mouvement d’élèves'
+	String get autre => 'Mouvement d’élèves';
+}
+
+// Path: ge.classes.geste.creer.niveaux
+class Traductions$ge$classes$geste$creer$niveaux$fr {
+	Traductions$ge$classes$geste$creer$niveaux$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Début des lettres'
+	String get debutLettres => 'Début des lettres';
+
+	/// fr: 'Lettres avec aide'
+	String get lettresAvecAide => 'Lettres avec aide';
+
+	/// fr: 'Lecture lente'
+	String get lectureLente => 'Lecture lente';
+
+	/// fr: 'Lecture courante'
+	String get lectureCourante => 'Lecture courante';
+
+	/// fr: 'Mémorisation partielle'
+	String get memorisationPartielle => 'Mémorisation partielle';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -82921,6 +84174,32 @@ extension on Traductions {
 			'ge.codes.historique_a_fusionner' => 'Ce profil porte de l\'argent ou un suivi pédagogique : il ne se retire pas, il se fusionne. Laissez les deux profils tels quels : la fusion des comptes n\'existe pas encore.',
 			'ge.codes.facture_sans_equivalent' => 'Une facture d\'un mois passé ou du mois en cours n\'existe que sur ce profil : c\'est une vraie dette, elle ne disparaît pas. Elle doit d\'abord être réglée ; recommencez ensuite.',
 			'ge.codes.bourse_a_reporter' => 'Ce profil a une bourse ou un tarif particulier que le profil gardé n\'a pas à l\'identique. Reportez d\'abord la bourse sur le profil gardé (même nature, au moins les mêmes mois, une remise au moins égale), puis recommencez.',
+			'ge.codes.langue_inconnue' => 'Cette langue de cours n’existe pas ou n’est plus proposée.',
+			'ge.codes.capacite_debutant' => ({required Object capacite}) => 'Une classe de débutants a exactement ${capacite} places.',
+			'ge.codes.capacite_sous_effectif' => 'La capacité ne peut pas être sous le nombre d’élèves déjà dans la classe.',
+			'ge.codes.creneaux_invalides' => 'Les créneaux ne sont pas valides : jour, heure ou durée hors des limites.',
+			'ge.codes.creneau_existant' => 'Ce créneau existe déjà dans la classe.',
+			'ge.codes.creneau_introuvable' => 'Ce créneau n’existe pas dans la classe.',
+			'ge.codes.dernier_creneau' => 'Une classe garde au moins un créneau : le dernier ne se retire pas.',
+			'ge.codes.genre_invalide' => 'Ce genre n’est pas valide pour cette classe.',
+			'ge.codes.nom_deja_pris' => 'Une autre classe porte déjà ce nom.',
+			'ge.codes.classe_indisponible' => 'Cette classe ne peut pas être modifiée maintenant.',
+			'ge.codes.enseignant_incompatible' => 'Cet enseignant ne convient pas à la classe : genre, langue ou nombre de classes.',
+			'ge.codes.enseignant_indisponible' => 'Cet enseignant n’est pas libre à ces heures.',
+			'ge.codes.chevauchement' => 'Ce créneau chevauche une autre séance déjà prévue.',
+			'ge.codes.remplacant_incompatible' => 'Ce remplaçant ne convient pas : genre, ou c’est le titulaire lui-même.',
+			'ge.codes.remplacement_deja_pris' => 'Cette séance a déjà un remplaçant.',
+			'ge.codes.seance_indisponible' => 'Cette séance n’accepte plus de remplaçant.',
+			'ge.codes.date_invalide' => 'Cette date n’est pas valide : elle doit être à venir.',
+			'ge.codes.date_fermee' => 'La classe ne fait pas cours ce jour-là : une fermeture du calendrier la vise.',
+			'ge.codes.date_deja_fixee' => 'Cette séance a déjà une nouvelle date.',
+			'ge.codes.regroupement_introuvable' => 'Ce regroupement n’existe plus.',
+			'ge.codes.regroupement_incoherent' => 'Ce regroupement a changé : relisez-le avant de créer la classe.',
+			'ge.codes.offre_introuvable' => 'Cette offre n’existe plus.',
+			'ge.codes.effectif_offre_invalide' => 'Le nombre d’élèves ne convient pas à cette offre.',
+			'ge.codes.eleve_sans_preference' => 'Un élève n’a pas encore donné ses préférences d’horaire.',
+			'ge.codes.placement_impossible' => 'Un élève n’a pas pu être placé : la classe n’a pas été créée.',
+			'ge.codes.regle_refusee' => 'Une règle du serveur refuse ce geste. Rien n’a changé.',
 			'ge.barre.aDecider' => 'À décider',
 			'ge.barre.aCompleter' => 'À compléter',
 			'ge.barre.interrompues' => 'Inscriptions interrompues',
@@ -83021,6 +84300,315 @@ extension on Traductions {
 			'ge.classes.horaire.libres' => 'Enseignants libres',
 			'ge.classes.horaire.manquants' => 'Enseignants manquants',
 			'ge.classes.horaire.resume' => 'Vue d’ensemble',
+			'ge.classes.dossier.titre' => 'Classe',
+			'ge.classes.dossier.erreur' => 'Le dossier de la classe n’a pas pu être lu. Réessayez.',
+			'ge.classes.dossier.introuvable' => 'Cette classe n’existe pas ou n’existe plus.',
+			'ge.classes.dossier.retourListe' => 'Voir les classes',
+			'ge.classes.dossier.droitManquant' => 'Vous n’avez pas le droit d’ouvrir le dossier d’une classe. Demandez-le à la direction.',
+			'ge.classes.dossier.numero' => ({required Object n}) => 'n° ${n}',
+			'ge.classes.dossier.creeeLe' => ({required Object date}) => 'créée le ${date}',
+			'ge.classes.dossier.langueAPoser' => 'langue à poser',
+			'ge.classes.dossier.faits.horaire' => 'Jours et heure',
+			'ge.classes.dossier.faits.aucunCreneau' => 'Aucun créneau',
+			'ge.classes.dossier.faits.enseignant' => 'Enseignant',
+			'ge.classes.dossier.faits.aucunAffecte' => 'aucun enseignant recruté affecté',
+			'ge.classes.dossier.faits.eleves' => 'Élèves',
+			'ge.classes.dossier.faits.sousMinimum' => 'sous le minimum',
+			'ge.classes.dossier.faits.auDessusMinimum' => 'au-dessus du minimum',
+			'ge.classes.dossier.faits.prochaine' => 'Prochaine séance',
+			'ge.classes.dossier.faits.aucuneSeance' => 'aucune séance prévue',
+			'ge.classes.dossier.faits.classeSansEleve' => 'classe sans élève',
+			'ge.classes.dossier.signal.titre' => 'Ce qui demande un geste',
+			'ge.classes.dossier.signal.placesLibres' => ({required Object n}) => 'Places libres : ${n}',
+			'ge.classes.dossier.signal.premierEleve' => 'Le premier élève fixera le genre',
+			'ge.classes.dossier.signal.fixerDates' => 'Fixer les dates',
+			'ge.classes.dossier.signal.placer' => 'Placer un élève',
+			'ge.classes.dossier.signal.choisirEnseignant' => 'Choisir un enseignant',
+			'ge.classes.dossier.signal.changerEnseignant' => 'Changer d’enseignant',
+			'ge.classes.dossier.signal.designerRemplacant' => 'Désigner un remplaçant',
+			'ge.classes.dossier.signal.poserLangue' => 'Poser la langue',
+			'ge.classes.dossier.signal.reglerGenre' => 'Régler le genre',
+			'ge.classes.dossier.signal.modifierCreneaux' => 'Modifier les créneaux',
+			'ge.classes.dossier.presence.titre' => 'Présence aux quatre dernières séances',
+			'ge.classes.dossier.presence.aucune' => 'Pas encore de séance tenue',
+			'ge.classes.dossier.presence.presente' => 'présent',
+			'ge.classes.dossier.presence.absente' => 'absent',
+			'ge.classes.dossier.presence.decision' => 'décision de la direction',
+			'ge.classes.dossier.eleves.titre' => 'Élèves',
+			'ge.classes.dossier.eleves.aucun' => 'Aucun élève dans cette classe. Les élèves conseillés ci-dessous peuvent y être placés.',
+			'ge.classes.dossier.eleves.masque' => 'Élève',
+			'ge.classes.dossier.eleves.adulte' => 'Adulte',
+			'ge.classes.dossier.eleves.enfant' => 'Enfant',
+			'ge.classes.dossier.eleves.ouvrirDossier' => ({required Object nom}) => 'Ouvrir le dossier : ${nom}',
+			'ge.classes.dossier.eleves.ouvrirDossierAction' => 'Ouvrir le dossier de l’élève',
+			'ge.classes.dossier.eleves.famille' => ({required Object nom, required Object n}) => 'Famille ${nom} · ${n}',
+			'ge.classes.dossier.eleves.etapeAPoser' => 'Étape à poser',
+			'ge.classes.dossier.conseilles.titre' => 'Élèves conseillés pour cette classe',
+			'ge.classes.dossier.conseilles.aucun' => 'Aucun élève sans classe ne convient à cette classe.',
+			'ge.classes.dossier.conseilles.erreur' => 'Les élèves conseillés n’ont pas pu être lus. Réessayez.',
+			'ge.classes.dossier.conseilles.tronque' => 'D’autres élèves sans classe n’ont pas encore été examinés.',
+			'ge.classes.dossier.conseilles.moinsDeRaisons' => 'Ne montrer que ceux qui conviennent',
+			'ge.classes.dossier.conseilles.voirLesAutres' => ({required Object n}) => 'Voir les ${n} qui ne conviennent pas, avec la raison',
+			'ge.classes.dossier.conseilles.sansClasse' => 'sans classe',
+			'ge.classes.dossier.conseilles.placer' => 'Placer',
+			'ge.classes.dossier.enseignant.titre' => 'Enseignant',
+			'ge.classes.dossier.enseignant.aucun' => 'Aucun enseignant. La classe ne commence pas avant son affectation.',
+			'ge.classes.dossier.enseignant.charge' => 'Charge',
+			'ge.classes.dossier.enseignant.chargeValeur' => ({required Object n, required Object max}) => 'Classes : ${n} sur ${max}',
+			'ge.classes.dossier.enseignant.prochaine' => 'Prochaine séance',
+			'ge.classes.dossier.enseignant.remplacements' => 'Remplacements récents',
+			'ge.classes.dossier.enseignant.aucunRemplacement' => 'aucun',
+			'ge.classes.dossier.enseignant.remplacementPris' => ({required Object date, required Object nom}) => '${date} : remplacé par ${nom}',
+			'ge.classes.dossier.enseignant.absenceDeclaree' => ({required Object date}) => '${date} : absence déclarée',
+			'ge.classes.dossier.enseignant.regle' => 'Un remplaçant se désigne par séance, selon la règle unique : toute l’équipe est alertée.',
+			'ge.classes.dossier.seances.titre' => 'Séances',
+			'ge.classes.dossier.seances.aReprogrammerN' => ({required Object n}) => 'À reprogrammer : ${n}',
+			'ge.classes.dossier.seances.aReprogrammer' => 'À reprogrammer',
+			'ge.classes.dossier.seances.attendDepuis' => ({required Object date}) => 'attend depuis le ${date}',
+			'ge.classes.dossier.seances.aVenir' => 'Quatre prochaines semaines',
+			'ge.classes.dossier.seances.aucuneAVenir' => 'Aucune séance prévue.',
+			'ge.classes.dossier.seances.passees' => 'Passées',
+			'ge.classes.dossier.seances.aucunePassee' => 'Aucune séance passée.',
+			'ge.classes.dossier.seances.tenue' => ({required Object n}) => 'Tenue · présents : ${n}',
+			'ge.classes.dossier.seances.nonTenue' => 'Non tenue',
+			'ge.classes.dossier.seances.annulee' => 'Annulée',
+			'ge.classes.dossier.seances.absencePrevenue' => 'Absence prévenue',
+			'ge.classes.dossier.seances.remplacee' => 'Remplaçant désigné',
+			'ge.classes.dossier.seances.fermee' => 'Fermée par le calendrier',
+			'ge.classes.dossier.seances.prevue' => 'Prévue',
+			'ge.classes.dossier.demandes.titre' => 'Demandes et vitrine',
+			'ge.classes.dossier.demandes.aucune' => 'Aucune famille n’a choisi cette classe dans la vitrine.',
+			'ge.classes.dossier.demandes.choix' => 'Choix de familles',
+			'ge.classes.dossier.demandes.horaire' => 'Familles pour qui l’horaire ne convient pas',
+			'ge.classes.dossier.pedagogie.titre' => 'Pédagogie',
+			'ge.classes.dossier.reglages.titre' => 'Réglages',
+			'ge.classes.dossier.reglages.nom' => 'Nom',
+			'ge.classes.dossier.reglages.capacite' => 'Capacité',
+			'ge.classes.dossier.reglages.creneaux' => 'Créneaux',
+			'ge.classes.dossier.reglages.genre' => 'Genre',
+			'ge.classes.dossier.reglages.genreAPoser' => 'à régler',
+			'ge.classes.dossier.reglages.langue' => 'Langue',
+			'ge.classes.dossier.reglages.langueAPoser' => 'à poser',
+			'ge.classes.dossier.journal.titre' => 'Journal',
+			'ge.classes.dossier.journal.sousTitre' => 'gestes, auteur, motif',
+			'ge.classes.dossier.journal.aucun' => 'Aucun geste n’est écrit au journal.',
+			'ge.classes.dossier.journal.refuse' => 'refusé',
+			'ge.classes.dossier.journal.gestes.creerClasse' => 'Classe créée',
+			'ge.classes.dossier.journal.gestes.changerEnseignant' => 'Enseignant changé',
+			'ge.classes.dossier.journal.gestes.reglerClasse' => 'Classe réglée',
+			'ge.classes.dossier.journal.gestes.modifierCreneaux' => 'Créneaux modifiés',
+			'ge.classes.dossier.journal.gestes.fermerClasse' => 'Classe fermée',
+			'ge.classes.dossier.journal.gestes.fixerDate' => 'Nouvelle date fixée',
+			'ge.classes.dossier.journal.gestes.designerRemplacant' => 'Remplaçant désigné',
+			'ge.classes.dossier.journal.gestes.placerEleve' => 'Élève placé',
+			'ge.classes.dossier.journal.gestes.retirerEleve' => 'Élève retiré',
+			'ge.classes.dossier.journal.gestes.autre' => 'Geste sur la classe',
+			'ge.classes.dossier.journal.mouvements.placement' => 'Élève placé',
+			'ge.classes.dossier.journal.mouvements.retrait' => 'Élève retiré',
+			'ge.classes.dossier.journal.mouvements.transfert' => 'Élève transféré',
+			'ge.classes.dossier.journal.mouvements.fusion' => 'Classes fusionnées',
+			'ge.classes.dossier.journal.mouvements.autre' => 'Mouvement d’élèves',
+			'ge.classes.geste.apercu' => 'Ce qui va se passer',
+			'ge.classes.geste.annuler' => 'Annuler',
+			'ge.classes.geste.motifTitre' => 'Motif',
+			'ge.classes.geste.motifFacultatif' => 'Motif (facultatif)',
+			'ge.classes.geste.motifAide' => 'Écrit au journal de la classe. Les familles ne le voient pas.',
+			'ge.classes.geste.motifManque' => 'Indiquez le motif : il est écrit au journal de la classe.',
+			'ge.classes.geste.comprisManque' => 'Cochez la case : ce geste ne se défait pas.',
+			'ge.classes.geste.refuse' => 'Le serveur a refusé le geste',
+			'ge.classes.geste.nonConfirmeTitre' => 'Non confirmé',
+			'ge.classes.geste.nonConfirme' => 'Le geste n’a pas pu être confirmé : rien n’a changé. Réessayez dans un instant.',
+			'ge.classes.geste.sansReseau' => ({required Object geste}) => '${geste} se fera dès que l’appareil sera de nouveau en ligne. Vos choix restent affichés.',
+			'ge.classes.geste.enCours' => 'En cours',
+			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'Classe ${nom}',
+			'ge.classes.geste.convient' => 'Convient :',
+			'ge.classes.geste.neConvientPas' => 'Ne convient pas :',
+			'ge.classes.geste.conseille' => 'Conseillé',
+			'ge.classes.geste.possible' => 'Possible',
+			'ge.classes.geste.neConvientPasBande' => 'Ne convient pas',
+			'ge.classes.geste.lectureEchouee' => 'La liste n’a pas pu être lue. Réessayez.',
+			'ge.classes.geste.leNouvelEnseignant' => 'le nouvel enseignant',
+			'ge.classes.geste.leRemplacant' => 'le remplaçant',
+			'ge.classes.geste.aucunAncien' => 'aucun',
+			'ge.classes.geste.apercuJournal' => 'Le geste est écrit au journal de la classe, avec le motif.',
+			'ge.classes.geste.enseignant.titre' => 'Changer d’enseignant',
+			'ge.classes.geste.enseignant.titrePremier' => 'Choisir un enseignant',
+			'ge.classes.geste.enseignant.bouton' => 'Changer d’enseignant',
+			'ge.classes.geste.enseignant.boutonPremier' => 'Affecter l’enseignant',
+			'ge.classes.geste.enseignant.champ' => '1. Le nouvel enseignant',
+			'ge.classes.geste.enseignant.aide' => 'Seuls les enseignants recrutés sont proposés. Un candidat qui n’a pas fini son recrutement ne l’est pas.',
+			'ge.classes.geste.enseignant.aucun' => 'Aucun enseignant recruté ne peut prendre cette classe : genre, langue, heures ou charge.',
+			'ge.classes.geste.enseignant.charge' => ({required Object n}) => 'Classes : ${n}',
+			_ => null,
+		} ?? switch (path) {
+			'ge.classes.geste.enseignant.choisir' => 'Choisissez le nouvel enseignant.',
+			'ge.classes.geste.enseignant.motifDepart' => 'Départ de l’enseignant',
+			'ge.classes.geste.enseignant.motifAbsences' => 'Absences répétées',
+			'ge.classes.geste.enseignant.motifDemandeEnseignant' => 'Demande de l’enseignant',
+			'ge.classes.geste.enseignant.motifDemandeFamilles' => 'Demande des familles',
+			'ge.classes.geste.enseignant.apercuSeances' => ({required Object nom}) => 'Les séances à venir passent à ${nom}.',
+			'ge.classes.geste.enseignant.apercuPrevenus' => ({required Object ancien, required Object nouveau, required Object n}) => 'Prévenus : ${ancien} (ancien), ${nouveau} (nouveau), les familles des ${n} élèves.',
+			'ge.classes.geste.enseignant.apercuFamilles' => 'Les familles lisent « votre enseignant change » ; le motif ne leur est jamais montré.',
+			'ge.classes.geste.enseignant.fait' => ({required Object nom, required Object classe}) => 'Enseignant changé : ${nom} prend la classe ${classe}.',
+			'ge.classes.geste.placer.titre' => 'Placer un élève',
+			'ge.classes.geste.placer.champ' => '1. L’élève',
+			'ge.classes.geste.placer.aide' => 'Élèves sans classe que le moteur conseille pour cette classe. Le serveur revérifie au moment du geste.',
+			'ge.classes.geste.placer.lEleve' => 'l’élève',
+			'ge.classes.geste.placer.eleveMasque' => 'Élève',
+			'ge.classes.geste.placer.adulte' => 'Adulte',
+			'ge.classes.geste.placer.aucunTitre' => 'Aucun élève sans classe ne convient',
+			'ge.classes.geste.placer.aucunDetail' => 'Le moteur ne trouve aucun élève sans classe que la porte du placement accepterait aujourd’hui : photo, tranche d’âge, genre ou langue.',
+			'ge.classes.geste.placer.tronque' => 'D’autres élèves sans classe n’ont pas encore été examinés.',
+			'ge.classes.geste.placer.bouton' => ({required Object prenom}) => 'Placer ${prenom}',
+			'ge.classes.geste.placer.choisir' => 'Choisissez l’élève à placer.',
+			'ge.classes.geste.placer.apercuEffectif' => ({required Object classe, required Object n, required Object cap}) => 'Classe ${classe} : ${n} / ${cap} élèves.',
+			'ge.classes.geste.placer.apercuFamille' => 'La famille reçoit « élève inscrit », avec l’horaire chez elle.',
+			'ge.classes.geste.placer.apercuEnseignant' => 'L’enseignant est prévenu ; l’élève apparaît dans sa liste.',
+			'ge.classes.geste.placer.apercuServeur' => 'Revérifié par le serveur au moment du geste : genre, tranche, langue, fratrie, photo, chevauchement, place.',
+			'ge.classes.geste.placer.motifParDefaut' => 'Placement depuis le dossier de la classe',
+			'ge.classes.geste.placer.fait' => ({required Object prenom, required Object classe}) => '${prenom} est placé dans la classe ${classe}.',
+			'ge.classes.geste.retirer.titre' => 'Retirer de la classe',
+			'ge.classes.geste.retirer.champ' => 'L’élève',
+			'ge.classes.geste.retirer.absent' => 'Cet élève n’est plus dans la classe.',
+			'ge.classes.geste.retirer.bouton' => 'Retirer de la classe',
+			'ge.classes.geste.retirer.apercuSansClasse' => ({required Object nom}) => '${nom} redevient « accepté, sans classe ».',
+			'ge.classes.geste.retirer.apercuFamille' => 'La famille et l’enseignant sont prévenus.',
+			'ge.classes.geste.retirer.fait' => ({required Object nom, required Object classe}) => '${nom} est retiré de la classe ${classe}.',
+			'ge.classes.geste.fermer.titre' => 'Fermer la classe',
+			'ge.classes.geste.fermer.champ' => '1. La nature de la fermeture',
+			'ge.classes.geste.fermer.laNature' => 'la nature choisie',
+			'ge.classes.geste.fermer.fauteEleves' => 'Faute d’élèves',
+			'ge.classes.geste.fermer.fauteElevesDetail' => 'La classe n’a plus assez d’élèves pour vivre.',
+			'ge.classes.geste.fermer.fusionnee' => 'Fusionnée',
+			'ge.classes.geste.fermer.fusionneeDetail' => 'Ses élèves vont dans une classe de même horaire (passez plutôt par « Fusionner »).',
+			'ge.classes.geste.fermer.scindee' => 'Scindée',
+			'ge.classes.geste.fermer.scindeeDetail' => 'La classe est remplacée par plusieurs autres.',
+			'ge.classes.geste.fermer.fin' => 'Fin',
+			'ge.classes.geste.fermer.finDetail' => 'La classe a fini son parcours.',
+			'ge.classes.geste.fermer.parErreur' => 'Erreur',
+			'ge.classes.geste.fermer.parErreurDetail' => 'Créée par erreur ; elle ne se rouvre pas.',
+			'ge.classes.geste.fermer.contexteEleves' => ({required Object n}) => 'Élèves : ${n}',
+			'ge.classes.geste.fermer.contexteReports' => ({required Object n}) => 'Séances à reprogrammer : ${n}',
+			'ge.classes.geste.fermer.compris' => 'J’ai compris : une classe fermée ne se rouvre pas.',
+			'ge.classes.geste.fermer.bouton' => 'Fermer la classe',
+			'ge.classes.geste.fermer.choisir' => 'Choisissez la nature de la fermeture.',
+			'ge.classes.geste.fermer.apercuSeances' => ({required Object nature}) => 'Les séances à venir sont annulées avec le motif « classe fermée : ${nature} ».',
+			'ge.classes.geste.fermer.apercuReports' => ({required Object n}) => 'Les séances à reprogrammer sont annulées aussi : ${n}.',
+			'ge.classes.geste.fermer.apercuSansEnseignant' => 'Aucun enseignant à prévenir.',
+			'ge.classes.geste.fermer.apercuEnseignant' => ({required Object nom}) => '${nom} est prévenu et libéré de ce créneau.',
+			'ge.classes.geste.fermer.apercuAucunEleve' => 'Aucun élève à prévenir.',
+			'ge.classes.geste.fermer.apercuEleves' => ({required Object n}) => 'Élèves qui redeviennent « sans classe » : ${n}. Les familles sont prévenues.',
+			'ge.classes.geste.fermer.apercuDefinitif' => 'Une classe fermée ne se rouvre pas : il faudra en créer une autre et replacer les élèves.',
+			'ge.classes.geste.fermer.fait' => ({required Object classe}) => 'La classe ${classe} est fermée.',
+			'ge.classes.geste.regler.titre' => 'Régler la classe',
+			'ge.classes.geste.regler.nom' => '1. Le nom',
+			'ge.classes.geste.regler.nomChamp' => 'Nom de la classe',
+			'ge.classes.geste.regler.nomAide' => 'Le serveur nomme la classe d’après la banque des noms ; vous pouvez la renommer.',
+			'ge.classes.geste.regler.capacite' => '2. La capacité',
+			'ge.classes.geste.regler.capaciteAide' => 'Jamais sous le nombre d’élèves déjà dans la classe.',
+			'ge.classes.geste.regler.langue' => '3. La langue de cours',
+			'ge.classes.geste.regler.langueAide' => 'Le moteur et la vitrine ne peuvent pas utiliser une classe sans langue.',
+			'ge.classes.geste.regler.genre' => '4. Le genre',
+			'ge.classes.geste.regler.genreAide' => 'Une classe d’enfants mixte reste fermée tant que la direction ne l’a pas ouverte.',
+			'ge.classes.geste.regler.mixte' => 'Mixte',
+			'ge.classes.geste.regler.motifCorrection' => 'Correction',
+			'ge.classes.geste.regler.motifDemandeFamilles' => 'Demande des familles',
+			'ge.classes.geste.regler.motifOrganisation' => 'Organisation',
+			'ge.classes.geste.regler.bouton' => 'Régler la classe',
+			'ge.classes.geste.regler.rienAChanger' => 'Rien n’a changé : modifiez au moins un champ.',
+			'ge.classes.geste.regler.apercuRien' => 'Aucun changement pour le moment.',
+			'ge.classes.geste.regler.apercuNom' => ({required Object avant, required Object apres}) => 'Nom : ${avant} devient ${apres}.',
+			'ge.classes.geste.regler.apercuCapacite' => ({required Object avant, required Object apres}) => 'Capacité : ${avant} devient ${apres}.',
+			'ge.classes.geste.regler.apercuLangue' => 'La langue de cours est posée ; elle sert au moteur et à la vitrine.',
+			'ge.classes.geste.regler.apercuGenre' => 'Le genre change : le serveur vérifie les élèves déjà placés et l’enseignant.',
+			'ge.classes.geste.regler.apercuSeances' => 'Les séances et les horaires ne bougent pas.',
+			'ge.classes.geste.regler.fait' => ({required Object classe}) => 'La classe ${classe} est réglée.',
+			'ge.classes.geste.creneaux.titre' => 'Modifier les créneaux',
+			'ge.classes.geste.creneaux.champ' => '1. Les créneaux',
+			'ge.classes.geste.creneaux.aide' => 'Chaque créneau se modifie ou se retire. Toutes les opérations partent ensemble : le serveur les applique toutes, ou aucune.',
+			'ge.classes.geste.creneaux.heure' => 'Heure de début',
+			'ge.classes.geste.creneaux.duree' => 'Durée',
+			'ge.classes.geste.creneaux.minutes' => ({required Object n}) => '${n} min',
+			'ge.classes.geste.creneaux.ajouter' => 'Ajouter un créneau',
+			'ge.classes.geste.creneaux.retirer' => 'Retirer ce créneau',
+			'ge.classes.geste.creneaux.garder' => 'Garder ce créneau',
+			'ge.classes.geste.creneaux.seraRetire' => ({required Object creneau}) => 'Ce créneau sera retiré : ${creneau}.',
+			'ge.classes.geste.creneaux.bouton' => 'Modifier les créneaux',
+			'ge.classes.geste.creneaux.motifEnseignant' => 'Horaire de l’enseignant',
+			'ge.classes.geste.creneaux.motifFamilles' => 'Demande des familles',
+			'ge.classes.geste.creneaux.motifOrganisation' => 'Organisation',
+			'ge.classes.geste.creneaux.rienAChanger' => 'Rien n’a changé : modifiez, ajoutez ou retirez un créneau.',
+			'ge.classes.geste.creneaux.dernier' => 'Une classe garde au moins un créneau.',
+			'ge.classes.geste.creneaux.apercuRien' => 'Aucun changement pour le moment.',
+			'ge.classes.geste.creneaux.apercuAjoutes' => ({required Object n}) => 'Créneaux ajoutés : ${n}.',
+			'ge.classes.geste.creneaux.apercuModifies' => ({required Object n}) => 'Créneaux modifiés : ${n}. Leurs séances à venir sont annulées puis régénérées.',
+			'ge.classes.geste.creneaux.apercuRetires' => ({required Object n}) => 'Créneaux retirés : ${n}.',
+			'ge.classes.geste.creneaux.apercuPrevenus' => 'Les familles et l’enseignant sont prévenus (« le créneau change »).',
+			'ge.classes.geste.creneaux.apercuToutOuRien' => 'Le serveur vérifie les chevauchements de l’enseignant ; si une opération est refusée, aucune ne s’applique.',
+			'ge.classes.geste.creneaux.fait' => ({required Object classe}) => 'Les créneaux de la classe ${classe} sont modifiés.',
+			'ge.classes.geste.date.titre' => 'Fixer la nouvelle date',
+			'ge.classes.geste.date.contexte' => ({required Object date, required Object classe}) => 'Séance du ${date} · classe ${classe}',
+			'ge.classes.geste.date.plusARepro' => 'Aucune séance à reprogrammer : toutes les séances non tenues ont une nouvelle date.',
+			'ge.classes.geste.date.champ' => '1. La nouvelle date',
+			'ge.classes.geste.date.aide' => ({required Object fuseau}) => 'Jour et heure de début. ${fuseau}.',
+			'ge.classes.geste.date.jour' => 'Jour',
+			'ge.classes.geste.date.heure' => 'Heure',
+			'ge.classes.geste.date.minutes' => 'Minutes',
+			'ge.classes.geste.date.bouton' => 'Fixer la nouvelle date',
+			'ge.classes.geste.date.apercuSeance' => ({required Object quand}) => 'La séance est reprogrammée : ${quand}.',
+			'ge.classes.geste.date.apercuPrevenus' => ({required Object n}) => 'Prévenus : les familles des ${n} élèves et l’enseignant.',
+			'ge.classes.geste.date.apercuFamilles' => 'Les familles lisent « séance reportée », avec la nouvelle date à leur heure.',
+			'ge.classes.geste.date.apercuServeur' => 'Le serveur refuse une date passée, un jour de fermeture ou un chevauchement.',
+			'ge.classes.geste.date.fait' => ({required Object classe, required Object quand}) => 'Nouvelle date fixée pour la classe ${classe} : ${quand}.',
+			'ge.classes.geste.remplacant.titre' => 'Désigner un remplaçant',
+			'ge.classes.geste.remplacant.contexte' => ({required Object date, required Object classe}) => 'Séance du ${date} · classe ${classe}',
+			'ge.classes.geste.remplacant.seanceAbsente' => 'Cette séance n’est plus à venir.',
+			'ge.classes.geste.remplacant.champ' => '1. Le remplaçant',
+			'ge.classes.geste.remplacant.aide' => 'Enseignants que le moteur conseille pour cette classe. La règle du remplacement est unique : le serveur revérifie.',
+			'ge.classes.geste.remplacant.aucun' => 'Aucun enseignant ne peut remplacer cette séance.',
+			'ge.classes.geste.remplacant.choisir' => 'Choisissez le remplaçant.',
+			'ge.classes.geste.remplacant.bouton' => 'Désigner le remplaçant',
+			'ge.classes.geste.remplacant.apercuSeance' => ({required Object nom}) => '${nom} remplace l’enseignant pour cette séance seulement.',
+			'ge.classes.geste.remplacant.apercuPrevenus' => ({required Object n}) => 'Les familles des ${n} élèves sont prévenues.',
+			'ge.classes.geste.remplacant.apercuRegle' => 'Aucun second circuit : c’est la règle unique du remplacement.',
+			'ge.classes.geste.remplacant.fait' => ({required Object nom, required Object classe}) => '${nom} remplace l’enseignant de la classe ${classe} pour cette séance.',
+			'ge.classes.geste.creer.titre' => 'Créer une classe',
+			'ge.classes.geste.creer.contexte' => 'Une classe créée à la main naît avec son enseignant ; elle reçoit ses élèves ensuite, depuis son dossier.',
+			'ge.classes.geste.creer.public' => '1. Le public',
+			'ge.classes.geste.creer.publicAide' => 'Une classe d’enfants mixte reste fermée : choisissez garçons ou filles.',
+			'ge.classes.geste.creer.langue' => '2. La langue de cours',
+			'ge.classes.geste.creer.langueAide' => 'Obligatoire : le moteur et la vitrine l’utilisent.',
+			'ge.classes.geste.creer.horaire' => '3. Les jours',
+			'ge.classes.geste.creer.horaireAide' => 'Choisissez un ou plusieurs jours : la classe a la même heure chaque jour choisi.',
+			'ge.classes.geste.creer.aucunJour' => 'Aucun jour choisi.',
+			'ge.classes.geste.creer.heure' => ({required Object fuseau}) => 'Heure de début : ${fuseau}',
+			'ge.classes.geste.creer.duree' => 'Durée',
+			'ge.classes.geste.creer.niveau' => '4. Le niveau (facultatif)',
+			'ge.classes.geste.creer.niveauAide' => 'Un niveau de débutants limite la classe à la capacité des débutants.',
+			'ge.classes.geste.creer.niveaux.debutLettres' => 'Début des lettres',
+			'ge.classes.geste.creer.niveaux.lettresAvecAide' => 'Lettres avec aide',
+			'ge.classes.geste.creer.niveaux.lectureLente' => 'Lecture lente',
+			'ge.classes.geste.creer.niveaux.lectureCourante' => 'Lecture courante',
+			'ge.classes.geste.creer.niveaux.memorisationPartielle' => 'Mémorisation partielle',
+			'ge.classes.geste.creer.enseignant' => '5. L’enseignant',
+			'ge.classes.geste.creer.enseignantAide' => 'Seuls les enseignants recrutés, libres à ces heures et du bon genre se choisissent.',
+			'ge.classes.geste.creer.aucunEnseignant' => 'Aucun enseignant à proposer pour ce public.',
+			'ge.classes.geste.creer.genreIncompatible' => 'Genre incompatible avec la classe',
+			'ge.classes.geste.creer.dejaEnClasse' => 'Déjà en classe à cette heure',
+			'ge.classes.geste.creer.motifFamilles' => 'Familles en attente',
+			'ge.classes.geste.creer.motifCreneau' => 'Nouveau créneau',
+			'ge.classes.geste.creer.motifOrganisation' => 'Organisation',
+			'ge.classes.geste.creer.bouton' => 'Créer la classe',
+			'ge.classes.geste.creer.apercuClasse' => ({required Object public, required Object enseignant}) => 'Une classe naît : ${public}, avec ${enseignant}, « pas encore commencée ».',
+			'ge.classes.geste.creer.leChoisi' => 'l’enseignant choisi',
+			'ge.classes.geste.creer.apercuNom' => 'Le serveur lui donne le premier nom libre de la banque des noms.',
+			'ge.classes.geste.creer.apercuAucunEleve' => 'Aucun élève : elle ne génère pas de séance avant le premier placement.',
+			'ge.classes.geste.creer.apercuSeances' => 'Les séances sont générées ; l’enseignant est prévenu.',
+			'ge.classes.geste.creer.apercuDebutants' => 'Classe de débutants : sa capacité est celle du réglage des débutants.',
+			'ge.classes.geste.creer.choisirLangue' => 'Choisissez la langue de cours.',
+			'ge.classes.geste.creer.choisirJour' => 'Choisissez au moins un jour.',
+			'ge.classes.geste.creer.choisirEnseignant' => 'Choisissez l’enseignant.',
+			'ge.classes.geste.creer.fait' => ({required Object classe}) => 'La classe ${classe} est créée.',
 			'ge.inscriptions.titre' => 'Inscriptions',
 			'ge.inscriptions.vuesLibelle' => 'Files d\'inscriptions',
 			'ge.inscriptions.vues.aDecider' => 'À décider',
@@ -83186,8 +84774,6 @@ extension on Traductions {
 			'ge.moteurs.raisons.langue_inconnue' => 'La langue n\'est pas connue',
 			'ge.moteurs.raisons.enseignant_en_place' => 'Un enseignant est en place',
 			'ge.moteurs.raisons.en_attente_enseignant' => 'Classe en attente d\'enseignant',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'Le même enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.enseignant_different_de_la_fratrie' => 'Un autre enseignant que le frère ou la sœur',
 			'ge.moteurs.raisons.fratrie_enseignant_inconnu' => 'L\'enseignant de la fratrie n\'est pas connu',
@@ -83367,6 +84953,8 @@ extension on Traductions {
 			'ge.eleves.dossier.raisons.horaireParMoments' => 'Horaire estimé d\'après les moments choisis',
 			'ge.eleves.dossier.raisons.horaireParDisponibilites' => 'Horaire estimé d\'après les disponibilités',
 			'ge.eleves.dossier.raisons.horaireDecaleSelonSaison' => 'L\'horaire se décale selon la saison',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.fuseauInconnu' => 'Fuseau horaire inconnu',
 			'ge.eleves.dossier.raisons.niveauIdentique' => 'Même niveau',
 			'ge.eleves.dossier.raisons.niveauVoisin' => 'Niveau voisin',
@@ -83700,8 +85288,6 @@ extension on Traductions {
 			'vitrine.etatPlace' => 'Une place vous attend',
 			'vitrine.etatOuvre' => 'Ouvre bientôt',
 			'vitrine.etatFormation' => 'En formation',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.conseillee' => 'Nous vous conseillons',
 			'vitrine.coteFilles' => 'Classe de filles',
 			'vitrine.coteGarcons' => 'Classe de garçons',

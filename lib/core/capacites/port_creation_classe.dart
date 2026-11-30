@@ -44,54 +44,9 @@ abstract interface class PortCreationClasse {
   });
 }
 
-/// L'adaptateur reel : delegue a [ServiceGroupes.creer] avec les champs que
-/// la RPC `creer_groupe` accepte aujourd'hui (enseignant, public, libelle,
-/// jour, heure, seuil). Le genre et le fuseau ne partent pas : lignes
-/// Backend/Contrats de CLASSE-FORM-1.
-class CreationClasseParServiceGroupes implements PortCreationClasse {
-  /// Cree l'adaptateur.
-  const CreationClasseParServiceGroupes(this._service);
-
-  final ServiceGroupes _service;
-
-  @override
-  bool get retientGenre => false;
-
-  @override
-  bool get retientFuseau => false;
-
-  /// Un seul creneau : [autresCreneaux] et [durees] ne partent pas avec
-  /// `creer_groupe`.
-  @override
-  Future<String> creer({
-    required String teacherId,
-    required TypePublicGroupe type,
-    required GenreClasse genre,
-    required String libelle,
-    required Creneau creneau,
-    required int seuilMax,
-    List<Creneau> autresCreneaux = const <Creneau>[],
-    List<int?> durees = const <int?>[],
-  }) => _service.creer(
-    teacherId: teacherId,
-    type: type,
-    libelle: libelle,
-    creneau: creneau,
-    seuilMax: seuilMax,
-  );
-}
-
 /// La creation employee par l'application : `creer_classe_creneaux_admin`
 /// (29/10/2026), qui retient le genre, le fuseau et tous les creneaux.
 final Provider<PortCreationClasse> portCreationClasseProvider =
-    Provider<PortCreationClasse>((Ref ref) {
-      try {
-        return CreationClasseSupabase(Supabase.instance.client);
-      } on Object {
-        // Hors du demarrage applicatif (tests, apercu isole) : l'ancien
-        // chemin, qui dit lui-meme ne retenir ni genre ni fuseau.
-        return CreationClasseParServiceGroupes(
-          ref.watch(serviceGroupesProvider),
-        );
-      }
-    });
+    Provider<PortCreationClasse>(
+      (Ref ref) => CreationClasseSupabase(Supabase.instance.client),
+    );

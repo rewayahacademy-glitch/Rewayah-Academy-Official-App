@@ -32,7 +32,10 @@ Conseil conseilClasseDeTest({
 /// Un faux des conseils.
 class FauxConseils implements PortConseils {
   /// Cree le faux.
-  FauxConseils(this.classes);
+  FauxConseils(this.classes, {this.enseignants = const <Conseil>[]});
+
+  /// Les enseignants conseilles, quelle que soit la classe.
+  final List<Conseil> enseignants;
 
   /// Les classes conseillees, quel que soit l'eleve.
   final List<Conseil> classes;
@@ -43,13 +46,12 @@ class FauxConseils implements PortConseils {
   /// Une erreur a lever a la lecture.
   Exception? erreurLecture;
 
-  PageCurseur<Conseil> get _page =>
-      PageCurseur<Conseil>(
-        lignes: classes,
-        total: classes.length,
-        suivant: null,
-        taille: 20,
-      );
+  PageCurseur<Conseil> get _page => PageCurseur<Conseil>(
+    lignes: classes,
+    total: classes.length,
+    suivant: null,
+    taille: 20,
+  );
 
   @override
   Future<PageCurseur<Conseil>> classesConseillees({
@@ -68,13 +70,12 @@ class FauxConseils implements PortConseils {
     String classe, {
     String? curseur,
     int taille = 20,
-  }) async =>
-      const PageCurseur<Conseil>(
-        lignes: <Conseil>[],
-        total: 0,
-        suivant: null,
-        taille: 20,
-      );
+  }) async => PageCurseur<Conseil>(
+    lignes: enseignants,
+    total: enseignants.length,
+    suivant: null,
+    taille: 20,
+  );
 
   @override
   Future<PageCurseur<Conseil>> profilsSemblables({
@@ -83,11 +84,10 @@ class FauxConseils implements PortConseils {
     Map<String, Object?> filtre = const <String, Object?>{},
     String? curseur,
     int taille = 50,
-  }) async =>
-      const PageCurseur<Conseil>(
-        lignes: <Conseil>[],
-        total: 0,
-        suivant: null,
-        taille: 50,
-      );
+  }) async => const PageCurseur<Conseil>(
+    lignes: <Conseil>[],
+    total: 0,
+    suivant: null,
+    taille: 50,
+  );
 }

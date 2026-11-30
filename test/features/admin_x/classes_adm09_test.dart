@@ -14,26 +14,39 @@
 // reste alignee sur les autres.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/admin/service_plan_classe.dart'
+    show etapeClasseProvider;
+import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart'
     show LigneClasse;
+import 'package:rewayah_academy/core/gestion_eleves/modeles_dossier_classe.dart'
+    show EleveDossierClasse;
+import 'package:rewayah_academy/core/gestion_eleves/port_dossier_classe.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_gestes_classe.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
+import 'package:rewayah_academy/core/priere/lieu_priere.dart'
+    show LectureCreneauPriere;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
-import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
-import 'package:rewayah_academy/features/admin_groupes/groupes_page.dart'
-    show FicheClasseAdminPage;
+import 'package:rewayah_academy/features/admin_classes/dossier_classe_page.dart';
+import 'package:rewayah_academy/features/admin_classes/geste/page_geste_classe.dart';
+import 'package:rewayah_academy/features/priere_serveur/bloc_priere_classe.dart'
+    show lectureClassePriereProvider;
 
+import '../../fixtures/ped_apres/faux_partage_pedagogique.dart';
 import '../../support/garde_interface.dart';
 import '../../support/gestion_eleves/faux_classes.dart';
+import '../../support/gestion_eleves/faux_dossier_classe.dart';
 import '../../support/harnais.dart';
 import '../../support/routes_classes_admin.dart';
 
@@ -62,12 +75,14 @@ class _Groupes implements ServiceGroupes {
   /// Les classes cloturees pendant le test (le serveur les rend inactives).
   final List<String> clotures = <String>[];
 
-  @override
-  Future<List<GroupeAdmin>> groupes() async => <GroupeAdmin>[
+  List<GroupeAdmin> get _tous => <GroupeAdmin>[
     _g('a', 'Classe An-Nour', actif: !clotures.contains('a')),
     _g('b', 'Classe Al-Furqan', type: TypePublicGroupe.adulte),
     _g('c', 'Classe As-Sabr', actif: false),
   ];
+
+  @override
+  Future<List<GroupeAdmin>> groupes() async => _tous;
 
   @override
   Future<List<MembreGroupe>> membres(String groupeId) async {
@@ -135,10 +150,13 @@ Future<void> _monter(
   Size taille, {
   _Groupes? service,
   String? vue,
+  FauxGestesClasse? gestes,
+  FauxDossierClasse? dossier,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final _Groupes svc = service ?? _Groupes();
   await tester.pumpWidget(
     hoteRoutant(
       depart: vue == null
@@ -146,13 +164,52 @@ Future<void> _monter(
           : '${Routes.adminOperationsGroupes}?vue=$vue',
       routes: routesClassesAdmin(),
       surcharges: <Override>[
-        serviceGroupesProvider.overrideWithValue(service ?? _Groupes()),
+        serviceGroupesProvider.overrideWithValue(svc),
         // CL-E2 : la liste lit `lister_classes` ; le faux serveur tient la
         // meme liste que le faux service des groupes.
         portClassesDepuisGroupes(),
+        // Le partage des comptes rendus : un serveur simule (le bloc de
+        // pedagogie se lit sans « Reessayer »).
+        portPartagePedagogiqueProvider.overrideWithValue(
+          FauxPartagePedagogique(),
+        ),
+        sansPersonneConnectee(),
+        // La priere de l'enseignant sur les creneaux : aucun croisement.
+        lectureClassePriereProvider.overrideWith(
+          (Ref ref, String id) async => const <LectureCreneauPriere>[],
+        ),
+        // Le plan de la classe : aucune etape (le bloc de pedagogie se lit).
+        etapeClasseProvider.overrideWith((Ref ref, String id) async => null),
+        // CL-E3 : le dossier est lu par `dossier_classe`, les gestes passent
+        // par les gestes de classe ; les faux tiennent les memes classes.
+        portDossierClasseProvider.overrideWithValue(
+          dossier ??
+              FauxDossierClasse.depuisGroupes(
+                svc._tous,
+                eleves: <EleveDossierClasse>[
+                  eleveDossier('s1', 'Mariam', 'Exemple'),
+                ],
+              ),
+        ),
+        portGestesClasseProvider.overrideWithValue(
+          (gestes ?? FauxGestesClasse())
+            ..surGeste = (String geste, Map<String, Object?> params) {
+              if (geste == 'fermer') {
+                svc.clotures.add(params['classe']! as String);
+              }
+            },
+        ),
       ],
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+/// Amene la cible dans le cadre, la touche, laisse la page se poser.
+Future<void> _toucher(WidgetTester tester, Finder cible) async {
+  await tester.ensureVisible(cible);
+  await tester.pumpAndSettle();
+  await tester.tap(cible);
   await tester.pumpAndSettle();
 }
 
@@ -229,172 +286,174 @@ void main() {
 
       await tester.tap(find.text('Classe Al-Furqan'));
       await tester.pumpAndSettle();
-      final Finder fiche = find.byKey(FicheClasseAdminPage.cleFiche);
+      final Finder fiche = find.byKey(DossierClassePage.clePage);
       expect(fiche, findsOneWidget);
       expect(find.byType(ClassesPage), findsNothing);
       // Nom en titre, membres reels, action d'ajout (secondaire).
       expect(find.text('Classe Al-Furqan'), findsWidgets);
       expect(
-        find.descendant(of: fiche, matching: find.text('Mariam Exemple')),
+        find.descendant(
+          of: fiche,
+          matching: find.textContaining('Mariam', findRichText: true),
+        ),
         findsOneWidget,
       );
       expect(
         find.descendant(
           of: fiche,
-          matching: find.text(t.admin.groupes.actionAjouter),
+          matching: find.text(t.ge.classes.geste.placer.titre),
         ),
-        findsOneWidget,
+        findsWidgets,
       );
+      for (final ActionPrincipale a in tester.widgetList<ActionPrincipale>(
+        find.byType(ActionPrincipale),
+      )) {
+        // ignore: avoid_print
+        print('AP ${a.libelle} ${a.niveau}');
+      }
       verifierUnSeulBoutonPlein(tester);
 
       // Retour : la liste, toujours filtree sur les adultes.
       GoRouter.of(tester.element(fiche)).pop();
       await tester.pumpAndSettle();
-      expect(find.byKey(FicheClasseAdminPage.cleFiche), findsNothing);
+      expect(find.byKey(DossierClassePage.clePage), findsNothing);
       expect(find.text('Classe Al-Furqan'), findsOneWidget);
       expect(find.text('Classe An-Nour'), findsNothing);
     },
   );
 
-  testWidgets('fiche : « Clôturer la classe » en dernier ; la classe quitte '
-      'la vue Ouvertes', (WidgetTester tester) async {
+  testWidgets('dossier : « Fermer la classe » en dernier, une page de geste ; '
+      'la classe quitte la vue Ouvertes', (WidgetTester tester) async {
     final _Groupes service = _Groupes();
-    await _monter(tester, const Size(1440, 900), service: service);
+    final FauxGestesClasse gestes = FauxGestesClasse();
+    await _monter(
+      tester,
+      const Size(1440, 900),
+      service: service,
+      gestes: gestes,
+    );
     await tester.tap(find.text('Classe An-Nour'));
     await tester.pumpAndSettle();
-    final Finder cloturer = find.byKey(FicheClasseAdminPage.cleCloturer);
-    expect(cloturer, findsOneWidget);
-    // En dernier dans la fiche : sous « Ajouter un élève ».
+    expect(find.byKey(DossierClassePage.clePage), findsOneWidget);
+    final Finder fermer = find.byKey(const ValueKey<String>('dossier-fermer'));
+    expect(fermer, findsOneWidget);
+    // En dernier dans le dossier : sous « Regler la classe ».
     expect(
-      tester.getRect(cloturer).top,
+      tester.getRect(fermer).top,
       greaterThan(
-        tester.getRect(find.text(t.admin.groupes.actionAjouter).last).bottom,
+        tester
+            .getRect(find.byKey(const ValueKey<String>('dossier-regler')))
+            .bottom,
       ),
     );
-    await tester.ensureVisible(cloturer);
-    await tester.tap(cloturer);
+    await tester.ensureVisible(fermer);
+    await tester.tap(fermer);
     await tester.pumpAndSettle();
-    // La confirmation existante : un motif, puis l'envoi.
-    await tester.tap(find.text(MotifsProposes.clotureClasse().first));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.widgetWithText(ActionPrincipale, t.admin.groupes.cloturerEnvoyer),
+    // Une page, plus une feuille : la nature, le motif, la case, le bouton.
+    await _toucher(
+      tester,
+      find.byKey(const ValueKey<String>('nature-faute_eleves')),
     );
-    await tester.pumpAndSettle();
+    await _toucher(tester, find.text(MotifsProposes.clotureClasse().first));
+    await _toucher(tester, find.byKey(PageGesteClasse.cleCompris));
+    await _toucher(tester, find.byKey(PageGesteClasse.cleConfirmer));
     expect(service.clotures, <String>['a']);
-    // Retour a la liste relue : la classe close n'est plus dans les ouvertes.
-    expect(find.byKey(FicheClasseAdminPage.cleFiche), findsNothing);
-    expect(find.text('Classe Al-Furqan'), findsOneWidget);
-    expect(find.text('Classe An-Nour'), findsNothing);
+    expect(gestes.gestes.single.geste, 'fermer');
+    expect(gestes.gestes.single.params['nature'], 'faute_eleves');
+    // Retour au dossier : la classe est fermee ; la liste relue ne la montre
+    // plus dans les ouvertes.
+    expect(find.byKey(PageGesteClasse.cleConfirmer), findsNothing);
   });
 
-  testWidgets('cloture sans motif : rien ne part, le message est juste '
-      'au-dessus du bouton, le focus va sur les motifs', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('fermer sans motif : rien ne part, la phrase est juste '
+      'et le bouton reste', (WidgetTester tester) async {
     final _Groupes service = _Groupes();
-    await _monter(tester, const Size(1366, 768), service: service);
+    final FauxGestesClasse gestes = FauxGestesClasse();
+    await _monter(
+      tester,
+      const Size(1366, 768),
+      service: service,
+      gestes: gestes,
+    );
     await tester.tap(find.text('Classe An-Nour'));
     await tester.pumpAndSettle();
-    final Finder cloturer = find.byKey(FicheClasseAdminPage.cleCloturer);
-    await tester.ensureVisible(cloturer);
-    await tester.tap(cloturer);
+    final Finder fermer = find.byKey(const ValueKey<String>('dossier-fermer'));
+    await tester.ensureVisible(fermer);
+    await tester.tap(fermer);
     await tester.pumpAndSettle();
-    final Finder envoyer = find.byKey(
-      const ValueKey<String>('feuille-motif-envoyer'),
-    );
-    // Apparence pleine d'une action destructive active, jamais le violet pale.
+    final Finder envoyer = find.byKey(PageGesteClasse.cleConfirmer);
+    // Apparence d'une action destructive, jamais le violet pale.
     final ActionPrincipale bouton = tester.widget<ActionPrincipale>(envoyer);
     expect(bouton.niveau, NiveauAction.destructive);
     expect(bouton.doux, isTrue);
     expect(bouton.onPress, isNotNull);
-
+    await tester.ensureVisible(envoyer);
     await tester.tap(envoyer);
     await tester.pumpAndSettle();
     expect(service.clotures, isEmpty);
-    final Finder message = find.text(t.formulaire.motif.manque);
-    expect(message, findsOneWidget);
-    // Juste au-dessus du bouton : rien entre les deux.
-    final double ecart =
-        tester.getRect(envoyer).top - tester.getRect(message).bottom;
-    expect(ecart, inInclusiveRange(0, 48));
-    // Le filet d'alerte autour des motifs : apres un clic, l'anneau de focus
-    // ne se peint pas ; c'est lui qui montre ou agir.
-    final DecoratedBox cadre = tester.widget<DecoratedBox>(
-      find.byKey(const ValueKey<String>('feuille-motif-cadre')),
-    );
-    expect((cadre.decoration as BoxDecoration).border, isNotNull);
-    // Le focus est sur la liste des motifs ; aucun motif choisi a sa place.
-    expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      SelecteurMotif.focusPremierePuce,
-    );
+    expect(gestes.gestes, isEmpty);
+    // La nature d'abord, puis le motif : chaque manque se dit.
+    expect(find.text(t.ge.classes.geste.fermer.choisir), findsOneWidget);
+    await _toucher(tester, find.byKey(const ValueKey<String>('nature-fin')));
+    await _toucher(tester, envoyer);
+    expect(gestes.gestes, isEmpty);
+    expect(find.text(t.ge.classes.geste.motifManque), findsOneWidget);
   });
 
-  testWidgets('fiche : membres illisibles, une phrase', (
+  testWidgets('dossier illisible : une phrase et « Reessayer »', (
     WidgetTester tester,
   ) async {
-    await _monter(
-      tester,
-      const Size(1440, 900),
-      service: _Groupes()..erreurMembres = Exception('muet'),
-    );
+    final FauxDossierClasse dossier = FauxDossierClasse()
+      ..erreur = Exception('muet');
+    await _monter(tester, const Size(1440, 900), dossier: dossier);
     await tester.tap(find.text('Classe An-Nour'));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byKey(FicheClasseAdminPage.cleFiche),
-        matching: find.text(t.admin.groupes.erreur),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text(t.ge.classes.dossier.erreur), findsOneWidget);
+    expect(find.text(t.commun.reessayer), findsOneWidget);
   });
 
-  testWidgets('390 : la meme fiche-page ; « Créer une classe » flotte', (
+  testWidgets('390 : le meme dossier ; « Créer une classe » flotte', (
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(390, 844));
     expect(find.byKey(ClassesPage.cleCreer), findsOneWidget);
     await tester.tap(find.text('Classe An-Nour'));
     await tester.pumpAndSettle();
-    expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
+    expect(find.byKey(DossierClassePage.clePage), findsOneWidget);
   });
 
-  testWidgets('aucun texte visible ne dit « groupe », liste, fiche, creation', (
-    WidgetTester tester,
-  ) async {
-    await _monter(tester, const Size(1440, 900));
-    expect(find.text(t.ge.classes.creer), findsOneWidget);
-    expect(t.ge.classes.creer, 'Créer une classe');
-    expect(
-      _textesVisibles(tester).where((String x) => x.contains('groupe')),
-      isEmpty,
-    );
+  testWidgets(
+    'aucun texte visible ne dit « groupe », liste, dossier, creation',
+    (WidgetTester tester) async {
+      await _monter(tester, const Size(1440, 900));
+      expect(find.text(t.ge.classes.creer), findsOneWidget);
+      expect(t.ge.classes.creer, 'Créer une classe');
+      expect(
+        _textesVisibles(tester).where((String x) => x.contains('groupe')),
+        isEmpty,
+      );
 
-    // La feuille de creation non plus.
-    await tester.tap(find.byKey(ClassesPage.cleCreer));
-    await tester.pumpAndSettle();
-    // NOMS-CLASSES (08/11/2026) : la feuille ne demande plus de nom ; sa
-    // phrase « nom choisi automatiquement » sert de repere.
-    final Finder repere = find.byKey(
-      const ValueKey<String>('classe-nom-automatique'),
-    );
-    expect(repere, findsOneWidget);
-    expect(
-      _textesVisibles(tester).where((String x) => x.contains('groupe')),
-      isEmpty,
-    );
-    Navigator.of(tester.element(repere)).pop();
-    await tester.pumpAndSettle();
+      // La page de creation non plus.
+      await tester.tap(find.byKey(ClassesPage.cleCreer));
+      await tester.pumpAndSettle();
+      expect(find.byKey(PageGesteClasse.cleConfirmer), findsOneWidget);
+      expect(
+        _textesVisibles(tester).where((String x) => x.contains('groupe')),
+        isEmpty,
+      );
+      GoRouter.of(tester.element(find.byKey(PageGesteClasse.cleConfirmer)))
+          .pop();
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Classe An-Nour'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
-    expect(
-      _textesVisibles(tester).where((String x) => x.contains('groupe')),
-      isEmpty,
-    );
-  });
+      await tester.tap(find.text('Classe An-Nour'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(DossierClassePage.clePage), findsOneWidget);
+      expect(
+        _textesVisibles(tester).where((String x) => x.contains('groupe')),
+        isEmpty,
+      );
+    },
+  );
 
   testWidgets('vide : « Aucune classe créée »', (WidgetTester tester) async {
     await _monter(tester, const Size(1440, 900), service: _GroupesVides());

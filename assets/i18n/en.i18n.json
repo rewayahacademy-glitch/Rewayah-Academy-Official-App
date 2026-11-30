@@ -2857,7 +2857,11 @@
       "reglage": "Move to the next file after a decision"
     },
     "dossier3": {
-      "pastille": {"bon": "Good", "aVoir": "To check", "manque": "Missing"},
+      "pastille": {
+        "bon": "Good",
+        "aVoir": "To check",
+        "manque": "Missing"
+      },
       "situation": {
         "reste": "Left to do: {liste}.",
         "aFaire": {
@@ -2892,13 +2896,39 @@
         "disponibilites": "Availability",
         "versement": "Payment",
         "public": "Audience",
-        "jours": {"j1": "Mon", "j2": "Tue", "j3": "Wed", "j4": "Thu", "j5": "Fri", "j6": "Sat", "j7": "Sun"},
+        "jours": {
+          "j1": "Mon",
+          "j2": "Tue",
+          "j3": "Wed",
+          "j4": "Thu",
+          "j5": "Fri",
+          "j6": "Sat",
+          "j7": "Sun"
+        },
         "heuresDe": "{jours}: {heures}",
-        "memorisationValeurs": {"aucune": "None", "moins_10_juz": "Under 10 juz", "de_10_a_29_juz": "10 to 29 juz", "coran_entier": "Whole Quran"},
-        "ijazaValeurs": {"oui": "Yes", "pret_test": "No, ready for a test", "non": "No"},
-        "publicValeurs": {"6_9": "6-9 years", "10_13": "10-13 years", "14_17": "14-17 years", "adultes": "Adults"},
+        "memorisationValeurs": {
+          "aucune": "None",
+          "moins_10_juz": "Under 10 juz",
+          "de_10_a_29_juz": "10 to 29 juz",
+          "coran_entier": "Whole Quran"
+        },
+        "ijazaValeurs": {
+          "oui": "Yes",
+          "pret_test": "No, ready for a test",
+          "non": "No"
+        },
+        "publicValeurs": {
+          "6_9": "6-9 years",
+          "10_13": "10-13 years",
+          "14_17": "14-17 years",
+          "adultes": "Adults"
+        },
         "age": "Age",
-        "ageValeurs": {"attestee": "18 or older, confirmed on {date}", "moins18": "Under 18: application on hold", "nonAttestee": "Age not confirmed yet"}
+        "ageValeurs": {
+          "attestee": "18 or older, confirmed on {date}",
+          "moins18": "Under 18: application on hold",
+          "nonAttestee": "Age not confirmed yet"
+        }
       },
       "demanderAccord": "Ask for an agreement",
       "raison": {
@@ -3220,10 +3250,20 @@
       "termine": "The time of your interview has passed. The academy will write to you with what comes next.",
       "pasEncore": "The interview is not open yet for your application.",
       "portailChoisir": "Choose a time for our interview",
-      "commenceDans(param=n)": {"one": "Your interview starts in {n} minute.", "other": "Your interview starts in {n} minutes."},
+      "commenceDans(param=n)": {
+        "one": "Your interview starts in {n} minute.",
+        "other": "Your interview starts in {n} minutes."
+      },
       "aCommence": "Your interview has started: we are waiting for you. Join it now.",
       "prevu": "Your interview is set: {horaire}.",
-      "jour": {"titre": "Today's interviews", "intro": "The interviews you lead today. The join button appears 10 minutes before the start, in the same room as the candidate.", "candidat": "Candidate", "rejoindreAvec": "Join the interview with {nom}", "ouvreA": "You can join from {heure}.", "voirFiche": "See {deNom}'s application"},
+      "jour": {
+        "titre": "Today's interviews",
+        "intro": "The interviews you lead today. The join button appears 10 minutes before the start, in the same room as the candidate.",
+        "candidat": "Candidate",
+        "rejoindreAvec": "Join the interview with {nom}",
+        "ouvreA": "You can join from {heure}.",
+        "voirFiche": "See {deNom}'s application"
+      },
       "portailVoir": "See my interview",
       "notifications": {
         "reserve": "Your interview is set. The day and time are in \"Let's get to know each other\".",
@@ -3330,10 +3370,23 @@
       "messages": {
         "intro": "Write to the academy: it answers you here.",
         "vide": "Messaging will open here as soon as your application is recorded.",
-        "sections": {"libelle": "Message sections", "messages": "Messages", "annonces": "Announcements", "savoir": "Good to know"},
-        "nonLus(plural, param=n)": {"one": "{n} unread message", "other": "{n} unread messages"},
-        "annonces": {"lire": "Read the announcement: {titre}", "vide": "No announcement for now. The management's announcements will appear here."},
-        "savoir": {"intro": "Answers to candidates' questions, once the management publishes them."}
+        "sections": {
+          "libelle": "Message sections",
+          "messages": "Messages",
+          "annonces": "Announcements",
+          "savoir": "Good to know"
+        },
+        "nonLus(plural, param=n)": {
+          "one": "{n} unread message",
+          "other": "{n} unread messages"
+        },
+        "annonces": {
+          "lire": "Read the announcement: {titre}",
+          "vide": "No announcement for now. The management's announcements will appear here."
+        },
+        "savoir": {
+          "intro": "Answers to candidates' questions, once the management publishes them."
+        }
       },
       "academie": {
         "titre": "The academy",
@@ -4904,9 +4957,18 @@
         "relacher": "Release all",
         "horsLigne": "Actions can be run when the connection returns.",
         "page": "Select this page",
-        "pageRetenue": {"one": "The application on this page is selected.", "other": "The {n} applications on this page are selected."},
-        "tous": {"one": "Select the result", "other": "Select all {n} results"},
-        "tousRetenus": {"one": "The filter's result is selected.", "other": "All {n} results of the filter are selected."},
+        "pageRetenue": {
+          "one": "The application on this page is selected.",
+          "other": "The {n} applications on this page are selected."
+        },
+        "tous": {
+          "one": "Select the result",
+          "other": "Select all {n} results"
+        },
+        "tousRetenus": {
+          "one": "The filter's result is selected.",
+          "other": "All {n} results of the filter are selected."
+        },
         "tousPlafond": "The first {plafond} results out of {n} are selected.",
         "lectureTous": "Reading all results.",
         "echecTous": "The results could not be read. The selection has not changed."
@@ -5299,8 +5361,16 @@
         "refaireEntretien": "Interview to redo. The application is waiting for a new interview.",
         "rejoue": "This action had already been done: nothing was written a second time."
       },
-      "genres": {"male": "Man", "female": "Woman"},
-      "decision": {"accepter": "Accept", "refuser": "Refuse", "preciser": "Ask for a clarification", "nePasAccueillir": "Do not welcome"},
+      "genres": {
+        "male": "Man",
+        "female": "Woman"
+      },
+      "decision": {
+        "accepter": "Accept",
+        "refuser": "Refuse",
+        "preciser": "Ask for a clarification",
+        "nePasAccueillir": "Do not welcome"
+      },
       "creneaux": {
         "lien": "Interview slots",
         "titre": "Interview slots",
@@ -5361,7 +5431,22 @@
         "sortie": "{nom} left at {heure}",
         "autreIssue": "Other outcome (cancelled, absence)",
         "deplacer": "Move the interview",
-        "resultat": {"titre": "Interview result", "concluant": "Conclusive", "nonConcluant": "Not conclusive", "aRefaire": "To redo", "texteConcluant": "Conclusive interview.", "texteNonConcluant": "Interview not conclusive.", "motifARefaire": "Interview to redo.", "retourConcluant": "Conclusive interview. You can welcome them into the team.", "retourNonConcluant": "Interview not conclusive. You can choose not to welcome them.", "retourARefaire": "Interview to redo. The person chooses a new time.", "refusNonParticipant": "Only a person who led the interview can give its result. Ask them to do it from this file.", "refusPasCommence": "The interview has not started yet. Come back at the start time.", "refusDejaConsigne": "The result is already recorded. Reload the file.", "refusAutre": "The result is not confirmed. Try again in a moment."},
+        "resultat": {
+          "titre": "Interview result",
+          "concluant": "Conclusive",
+          "nonConcluant": "Not conclusive",
+          "aRefaire": "To redo",
+          "texteConcluant": "Conclusive interview.",
+          "texteNonConcluant": "Interview not conclusive.",
+          "motifARefaire": "Interview to redo.",
+          "retourConcluant": "Conclusive interview. You can welcome them into the team.",
+          "retourNonConcluant": "Interview not conclusive. You can choose not to welcome them.",
+          "retourARefaire": "Interview to redo. The person chooses a new time.",
+          "refusNonParticipant": "Only a person who led the interview can give its result. Ask them to do it from this file.",
+          "refusPasCommence": "The interview has not started yet. Come back at the start time.",
+          "refusDejaConsigne": "The result is already recorded. Reload the file.",
+          "refusAutre": "The result is not confirmed. Try again in a moment."
+        },
         "consigner": "Record the outcome",
         "dernier": "Last interview: {date}. {issue}.",
         "lectureEchec": "The interview could not be read.",
@@ -5795,7 +5880,15 @@
         "piecePrecedente": "Previous document",
         "pieceSuivante": "Next document",
         "piecePosition": "{rang} of {total}",
-        "joursInitiales": ["M", "T", "W", "T", "F", "S", "S"]
+        "joursInitiales": [
+          "M",
+          "T",
+          "W",
+          "T",
+          "F",
+          "S",
+          "S"
+        ]
       },
       "titre": "Command centre",
       "dossiers": "Files to validate",
@@ -19606,7 +19699,33 @@
       "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
       "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
       "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.",
-      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again."
+      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again.",
+      "langue_inconnue": "This course language does not exist or is no longer offered.",
+      "capacite_debutant": "A beginners’ class has exactly {capacite} places.",
+      "capacite_sous_effectif": "The capacity cannot be below the number of students already in the class.",
+      "creneaux_invalides": "The slots are not valid: day, hour or duration out of bounds.",
+      "creneau_existant": "This slot already exists in the class.",
+      "creneau_introuvable": "This slot does not exist in the class.",
+      "dernier_creneau": "A class keeps at least one slot: the last one cannot be removed.",
+      "genre_invalide": "This gender is not valid for this class.",
+      "nom_deja_pris": "Another class already has this name.",
+      "classe_indisponible": "This class cannot be changed right now.",
+      "enseignant_incompatible": "This teacher does not suit the class: gender, language or number of classes.",
+      "enseignant_indisponible": "This teacher is not free at these hours.",
+      "chevauchement": "This slot overlaps another session already planned.",
+      "remplacant_incompatible": "This substitute does not suit: gender, or it is the teacher themself.",
+      "remplacement_deja_pris": "This session already has a substitute.",
+      "seance_indisponible": "This session no longer accepts a substitute.",
+      "date_invalide": "This date is not valid: it must be in the future.",
+      "date_fermee": "The class has no lesson that day: a calendar closing applies.",
+      "date_deja_fixee": "This session already has a new date.",
+      "regroupement_introuvable": "This grouping no longer exists.",
+      "regroupement_incoherent": "This grouping has changed: read it again before creating the class.",
+      "offre_introuvable": "This offer no longer exists.",
+      "effectif_offre_invalide": "The number of students does not fit this offer.",
+      "eleve_sans_preference": "A student has not given schedule preferences yet.",
+      "placement_impossible": "A student could not be placed: the class was not created.",
+      "regle_refusee": "A server rule refuses this action. Nothing has changed."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19739,6 +19858,363 @@
         "libres": "Free teachers",
         "manquants": "Missing teachers",
         "resume": "Overview"
+      },
+      "dossier": {
+        "titre": "Class",
+        "erreur": "The class file could not be read. Try again.",
+        "introuvable": "This class does not exist or no longer exists.",
+        "retourListe": "See the classes",
+        "droitManquant": "You are not allowed to open a class file. Ask the management.",
+        "numero": "no. {n}",
+        "creeeLe": "created on {date}",
+        "langueAPoser": "language to set",
+        "faits": {
+          "horaire": "Days and time",
+          "aucunCreneau": "No slot",
+          "enseignant": "Teacher",
+          "aucunAffecte": "no recruited teacher assigned",
+          "eleves": "Students",
+          "sousMinimum": "below the minimum",
+          "auDessusMinimum": "above the minimum",
+          "prochaine": "Next session",
+          "aucuneSeance": "no session planned",
+          "classeSansEleve": "class with no student"
+        },
+        "signal": {
+          "titre": "What needs an action",
+          "placesLibres": "Free places: {n}",
+          "premierEleve": "The first student will set the gender",
+          "fixerDates": "Set the dates",
+          "placer": "Place a student",
+          "choisirEnseignant": "Choose a teacher",
+          "changerEnseignant": "Change the teacher",
+          "designerRemplacant": "Name a substitute",
+          "poserLangue": "Set the language",
+          "reglerGenre": "Set the gender",
+          "modifierCreneaux": "Change the slots"
+        },
+        "presence": {
+          "titre": "Attendance at the last four sessions",
+          "aucune": "No session held yet",
+          "presente": "present",
+          "absente": "absent",
+          "decision": "decided by the management"
+        },
+        "eleves": {
+          "titre": "Students",
+          "aucun": "No student in this class. The recommended students below can be placed in it.",
+          "masque": "Student",
+          "adulte": "Adult",
+          "enfant": "Child",
+          "ouvrirDossier": "Open the file: {nom}",
+          "ouvrirDossierAction": "Open the student file",
+          "famille": "Family {nom} · {n}",
+          "etapeAPoser": "Stage to set"
+        },
+        "conseilles": {
+          "titre": "Students recommended for this class",
+          "aucun": "No student without a class suits this class.",
+          "erreur": "The recommended students could not be read. Try again.",
+          "tronque": "Other students without a class have not been examined yet.",
+          "moinsDeRaisons": "Show only those who suit",
+          "voirLesAutres": "See the {n} who do not suit, with the reason",
+          "sansClasse": "no class",
+          "placer": "Place"
+        },
+        "enseignant": {
+          "titre": "Teacher",
+          "aucun": "No teacher. The class does not start before one is assigned.",
+          "charge": "Load",
+          "chargeValeur": "Classes: {n} out of {max}",
+          "prochaine": "Next session",
+          "remplacements": "Recent substitutions",
+          "aucunRemplacement": "none",
+          "remplacementPris": "{date}: replaced by {nom}",
+          "absenceDeclaree": "{date}: absence declared",
+          "regle": "A substitute is named per session, by the single rule: the whole team is alerted."
+        },
+        "seances": {
+          "titre": "Sessions",
+          "aReprogrammerN": "To reschedule: {n}",
+          "aReprogrammer": "To reschedule",
+          "attendDepuis": "waiting since {date}",
+          "aVenir": "Next four weeks",
+          "aucuneAVenir": "No session planned.",
+          "passees": "Past",
+          "aucunePassee": "No past session.",
+          "tenue": "Held · present: {n}",
+          "nonTenue": "Not held",
+          "annulee": "Cancelled",
+          "absencePrevenue": "Absence announced",
+          "remplacee": "Substitute named",
+          "fermee": "Closed by the calendar",
+          "prevue": "Planned"
+        },
+        "demandes": {
+          "titre": "Requests and showcase",
+          "aucune": "No family has chosen this class in the showcase.",
+          "choix": "Family choices",
+          "horaire": "Families for whom the schedule does not fit"
+        },
+        "pedagogie": {
+          "titre": "Teaching"
+        },
+        "reglages": {
+          "titre": "Settings",
+          "nom": "Name",
+          "capacite": "Capacity",
+          "creneaux": "Slots",
+          "genre": "Gender",
+          "genreAPoser": "to set",
+          "langue": "Language",
+          "langueAPoser": "to set"
+        },
+        "journal": {
+          "titre": "Log",
+          "sousTitre": "actions, author, reason",
+          "aucun": "No action is written in the log.",
+          "refuse": "refused",
+          "gestes": {
+            "creerClasse": "Class created",
+            "changerEnseignant": "Teacher changed",
+            "reglerClasse": "Class set",
+            "modifierCreneaux": "Slots changed",
+            "fermerClasse": "Class closed",
+            "fixerDate": "New date set",
+            "designerRemplacant": "Substitute named",
+            "placerEleve": "Student placed",
+            "retirerEleve": "Student removed",
+            "autre": "Action on the class"
+          },
+          "mouvements": {
+            "placement": "Student placed",
+            "retrait": "Student removed",
+            "transfert": "Student transferred",
+            "fusion": "Classes merged",
+            "autre": "Student movement"
+          }
+        }
+      },
+      "geste": {
+        "apercu": "What will happen",
+        "annuler": "Cancel",
+        "motifTitre": "Reason",
+        "motifFacultatif": "Reason (optional)",
+        "motifAide": "Written in the class log. Families do not see it.",
+        "motifManque": "Give the reason: it is written in the class log.",
+        "comprisManque": "Tick the box: this action cannot be undone.",
+        "refuse": "The server refused the action",
+        "nonConfirmeTitre": "Not confirmed",
+        "nonConfirme": "The action could not be confirmed: nothing has changed. Try again in a moment.",
+        "sansReseau": "{geste} can be done once the device is back online. Your choices stay displayed.",
+        "enCours": "In progress",
+        "classeNommee": "Class {nom}",
+        "convient": "Suits:",
+        "neConvientPas": "Does not suit:",
+        "conseille": "Recommended",
+        "possible": "Possible",
+        "neConvientPasBande": "Does not suit",
+        "lectureEchouee": "The list could not be read. Try again.",
+        "leNouvelEnseignant": "the new teacher",
+        "leRemplacant": "the substitute",
+        "aucunAncien": "none",
+        "apercuJournal": "The action is written in the class log, with the reason.",
+        "enseignant": {
+          "titre": "Change the teacher",
+          "titrePremier": "Choose a teacher",
+          "bouton": "Change the teacher",
+          "boutonPremier": "Assign the teacher",
+          "champ": "1. The new teacher",
+          "aide": "Only recruited teachers are offered. A candidate who has not finished recruitment is not.",
+          "aucun": "No recruited teacher can take this class: gender, language, hours or load.",
+          "charge": "Classes: {n}",
+          "choisir": "Choose the new teacher.",
+          "motifDepart": "Teacher leaving",
+          "motifAbsences": "Repeated absences",
+          "motifDemandeEnseignant": "Teacher’s request",
+          "motifDemandeFamilles": "Families’ request",
+          "apercuSeances": "Upcoming sessions go to {nom}.",
+          "apercuPrevenus": "Notified: {ancien} (former), {nouveau} (new), the families of the {n} students.",
+          "apercuFamilles": "Families read “your teacher is changing”; the reason is never shown to them.",
+          "fait": "Teacher changed: {nom} takes class {classe}."
+        },
+        "placer": {
+          "titre": "Place a student",
+          "champ": "1. The student",
+          "aide": "Students without a class that the engine recommends for this class. The server checks again when you confirm.",
+          "lEleve": "the student",
+          "eleveMasque": "Student",
+          "adulte": "Adult",
+          "aucunTitre": "No student without a class suits",
+          "aucunDetail": "The engine finds no student without a class that placement would accept today: photo, age group, gender or language.",
+          "tronque": "Other students without a class have not been examined yet.",
+          "bouton": "Place {prenom}",
+          "choisir": "Choose the student to place.",
+          "apercuEffectif": "Class {classe}: {n} / {cap} students.",
+          "apercuFamille": "The family receives “student enrolled”, with the schedule at their time.",
+          "apercuEnseignant": "The teacher is notified; the student appears in their list.",
+          "apercuServeur": "Checked again by the server when you confirm: gender, age group, language, siblings, photo, overlap, place.",
+          "motifParDefaut": "Placement from the class file",
+          "fait": "{prenom} is placed in class {classe}."
+        },
+        "retirer": {
+          "titre": "Remove from the class",
+          "champ": "The student",
+          "absent": "This student is no longer in the class.",
+          "bouton": "Remove from the class",
+          "apercuSansClasse": "{nom} goes back to “accepted, no class”.",
+          "apercuFamille": "The family and the teacher are notified.",
+          "fait": "{nom} is removed from class {classe}."
+        },
+        "fermer": {
+          "titre": "Close the class",
+          "champ": "1. The nature of the closing",
+          "laNature": "the chosen nature",
+          "fauteEleves": "Not enough students",
+          "fauteElevesDetail": "The class no longer has enough students.",
+          "fusionnee": "Merged",
+          "fusionneeDetail": "Its students go to a class with the same schedule (use “Merge” instead).",
+          "scindee": "Split",
+          "scindeeDetail": "The class is replaced by several others.",
+          "fin": "End",
+          "finDetail": "The class has finished its course.",
+          "parErreur": "Mistake",
+          "parErreurDetail": "Created by mistake; it does not reopen.",
+          "contexteEleves": "Students: {n}",
+          "contexteReports": "Sessions to reschedule: {n}",
+          "compris": "I understand: a closed class does not reopen.",
+          "bouton": "Close the class",
+          "choisir": "Choose the nature of the closing.",
+          "apercuSeances": "Upcoming sessions are cancelled with the reason “class closed: {nature}”.",
+          "apercuReports": "Sessions to reschedule are cancelled too: {n}.",
+          "apercuSansEnseignant": "No teacher to notify.",
+          "apercuEnseignant": "{nom} is notified and freed from this slot.",
+          "apercuAucunEleve": "No student to notify.",
+          "apercuEleves": "Students who go back to “no class”: {n}. Families are notified.",
+          "apercuDefinitif": "A closed class does not reopen: you will have to create another and place the students again.",
+          "fait": "Class {classe} is closed."
+        },
+        "regler": {
+          "titre": "Set up the class",
+          "nom": "1. The name",
+          "nomChamp": "Class name",
+          "nomAide": "The server names the class from the name bank; you can rename it.",
+          "capacite": "2. The capacity",
+          "capaciteAide": "Never below the number of students already in the class.",
+          "langue": "3. The language of the course",
+          "langueAide": "The engine and the showcase cannot use a class without a language.",
+          "genre": "4. The gender",
+          "genreAide": "A mixed class of children stays closed until the management opens it.",
+          "mixte": "Mixed",
+          "motifCorrection": "Correction",
+          "motifDemandeFamilles": "Families’ request",
+          "motifOrganisation": "Organisation",
+          "bouton": "Set up the class",
+          "rienAChanger": "Nothing has changed: edit at least one field.",
+          "apercuRien": "No change for now.",
+          "apercuNom": "Name: {avant} becomes {apres}.",
+          "apercuCapacite": "Capacity: {avant} becomes {apres}.",
+          "apercuLangue": "The course language is set; the engine and the showcase use it.",
+          "apercuGenre": "The gender changes: the server checks the students already placed and the teacher.",
+          "apercuSeances": "Sessions and schedules do not move.",
+          "fait": "Class {classe} is set up."
+        },
+        "creneaux": {
+          "titre": "Change the slots",
+          "champ": "1. The slots",
+          "aide": "Each slot can be changed or removed. All operations are sent together: the server applies all of them, or none.",
+          "heure": "Start time",
+          "duree": "Duration",
+          "minutes": "{n} min",
+          "ajouter": "Add a slot",
+          "retirer": "Remove this slot",
+          "garder": "Keep this slot",
+          "seraRetire": "This slot will be removed: {creneau}.",
+          "bouton": "Change the slots",
+          "motifEnseignant": "Teacher’s schedule",
+          "motifFamilles": "Families’ request",
+          "motifOrganisation": "Organisation",
+          "rienAChanger": "Nothing has changed: change, add or remove a slot.",
+          "dernier": "A class keeps at least one slot.",
+          "apercuRien": "No change for now.",
+          "apercuAjoutes": "Slots added: {n}.",
+          "apercuModifies": "Slots changed: {n}. Their upcoming sessions are cancelled then regenerated.",
+          "apercuRetires": "Slots removed: {n}.",
+          "apercuPrevenus": "Families and the teacher are notified (“the slot is changing”).",
+          "apercuToutOuRien": "The server checks the teacher’s overlaps; if one operation is refused, none applies.",
+          "fait": "The slots of class {classe} are changed."
+        },
+        "date": {
+          "titre": "Set the new date",
+          "contexte": "Session of {date} · class {classe}",
+          "plusARepro": "No session to reschedule: every session not held has a new date.",
+          "champ": "1. The new date",
+          "aide": "Start day and time. {fuseau}.",
+          "jour": "Day",
+          "heure": "Hour",
+          "minutes": "Minutes",
+          "bouton": "Set the new date",
+          "apercuSeance": "The session is rescheduled: {quand}.",
+          "apercuPrevenus": "Notified: the families of the {n} students and the teacher.",
+          "apercuFamilles": "Families read “session postponed”, with the new date at their time.",
+          "apercuServeur": "The server refuses a past date, a closing day or an overlap.",
+          "fait": "New date set for class {classe}: {quand}."
+        },
+        "remplacant": {
+          "titre": "Name a substitute",
+          "contexte": "Session of {date} · class {classe}",
+          "seanceAbsente": "This session is no longer upcoming.",
+          "champ": "1. The substitute",
+          "aide": "Teachers the engine recommends for this class. The substitution rule is single: the server checks again.",
+          "aucun": "No teacher can substitute for this session.",
+          "choisir": "Choose the substitute.",
+          "bouton": "Name the substitute",
+          "apercuSeance": "{nom} replaces the teacher for this session only.",
+          "apercuPrevenus": "The families of the {n} students are notified.",
+          "apercuRegle": "No second circuit: this is the single substitution rule.",
+          "fait": "{nom} replaces the teacher of class {classe} for this session."
+        },
+        "creer": {
+          "titre": "Create a class",
+          "contexte": "A class created by hand starts with its teacher; it receives its students afterwards, from its file.",
+          "public": "1. The audience",
+          "publicAide": "A mixed class of children stays closed: choose boys or girls.",
+          "langue": "2. The language of the course",
+          "langueAide": "Required: the engine and the showcase use it.",
+          "horaire": "3. The days",
+          "horaireAide": "Choose one or more days: the class meets at the same time on each chosen day.",
+          "aucunJour": "No day chosen.",
+          "heure": "Start time: {fuseau}",
+          "duree": "Duration",
+          "niveau": "4. The level (optional)",
+          "niveauAide": "A beginners’ level limits the class to the beginners’ capacity.",
+          "niveaux": {
+            "debutLettres": "Starting the letters",
+            "lettresAvecAide": "Letters with help",
+            "lectureLente": "Slow reading",
+            "lectureCourante": "Fluent reading",
+            "memorisationPartielle": "Partial memorisation"
+          },
+          "enseignant": "5. The teacher",
+          "enseignantAide": "Only recruited teachers who are free at these hours and of the right gender can be chosen.",
+          "aucunEnseignant": "No teacher to offer for this audience.",
+          "genreIncompatible": "Gender not compatible with the class",
+          "dejaEnClasse": "Already teaching at this hour",
+          "motifFamilles": "Families waiting",
+          "motifCreneau": "New slot",
+          "motifOrganisation": "Organisation",
+          "bouton": "Create the class",
+          "apercuClasse": "A class is born: {public}, with {enseignant}, “not started yet”.",
+          "leChoisi": "the chosen teacher",
+          "apercuNom": "The server gives it the first free name from the name bank.",
+          "apercuAucunEleve": "No student: it generates no session before the first placement.",
+          "apercuSeances": "Sessions are generated; the teacher is notified.",
+          "apercuDebutants": "Beginners’ class: its capacity is the beginners’ setting.",
+          "choisirLangue": "Choose the course language.",
+          "choisirJour": "Choose at least one day.",
+          "choisirEnseignant": "Choose the teacher.",
+          "fait": "Class {classe} is created."
+        }
       }
     },
     "inscriptions": {
