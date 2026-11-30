@@ -1056,6 +1056,39 @@
       "branche": "claude/student-management-redesign-c8uhaq-of-s4a",
       "pr": 780,
       "preuve": "Fusionnée le 30/11 (4e8b47438f) après CI entièrement verte sur 10787bc502 et rejeu du pilote sur Postgres 16 nu (656 migrations ; of_s4a, les 6 scénarios vitrine, moteurs_parite, of_s1_entretiens, af_liste_blanche_volatiles, cl_s3 verts). Installée le 30/11 (of_s4a_nombres_vitrine) : of_nombres_cartes et vitrine_projeter ont en production la même empreinte md5 que sur la base de rejeu ; aucun droit pour anon ni authenticated. Mesure : 61 à 110 ms par page de 24 cartes (fixture de 400 candidats). Le nombre compte des personnes déclarées, pas disponibles ; porte AR2 inchangée."
+    },
+    {
+      "id": "VITRINE-CRENEAUX-1",
+      "titre": "Cinq premiers créneaux vitrine publiés (enfants, peul et français, heure de Paris), ordre du directeur du 30/11",
+      "zone": "données",
+      "statut": "en_prod",
+      "pr": 782,
+      "preuve": "Fusionnée le 30/11 (ab9c0ef8fc) après CI verte ; installée (vitrine_premiers_creneaux) : 5 offres publiées (peul mer-sam-dim 17 h, mar-jeu-dim 18 h ; français lun-mar-dim 19 h, mer-sam-dim 17 h, mar-ven-dim 20 h), 5 familles en attente prévenues par le déclencheur (5 avis, 5 demandes). Non vu chez une famille par le pilote (la porte exige un compte de famille). 8 élèves sur 11 sans photo : le choix leur demandera d'abord la photo."
+    },
+    {
+      "id": "MIXITE-TEXTES",
+      "titre": "Reprise de la session Combinaisons : décision mixité 6-13, texte aux familles, décision vidéo, étude de capacité",
+      "zone": "doc+i18n",
+      "statut": "pr_ouverte",
+      "pr": 783,
+      "preuve": "slang sans écart ; test/i18n et ponctuation : 937 réussis."
+    },
+    {
+      "id": "MIX-S1",
+      "titre": "Mixité des enfants limitée à 6-13 ans (porte, gestes, moteurs, textes de la direction) ; réglage laissé éteint",
+      "zone": "serveur",
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-mix-s1",
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "VIDEO-SOBRE",
+      "titre": "Règles vidéo du 30/11 (420p, caméras fermées hors parole, désabonnement des pistes) : lot à faire après, sans code",
+      "zone": "salle",
+      "statut": "a_faire",
+      "pr": null,
+      "preuve": "docs/current/DECISION-VIDEO-SOBRE-2026-11-30.md (PR #783). Questions au directeur : 360p ou 420p ; caméra de l'élève fermée par défaut."
     }
   ]
 }
