@@ -106,8 +106,7 @@ flutter:
     - assets/flags/
     # Arabe d'interface, chargee a la demande en arabe seulement (lot 22 a,
     # regle du directeur du 05/11) : lib/core/theme/polices_differees.dart.
-        - assets/fonts/NotoSansArabic-Variable.ttf
-    # Polices du Coran (lot LIVRES-1, directeur, 30/11/2026) : hors du
+    - assets/fonts/NotoSansArabic-Variable.ttf    # Polices du Coran (lot LIVRES-1, directeur, 30/11/2026) : hors du
     # demarrage, chargees a la demande par le moteur des livres et gardees sur
     # l'appareil, hors ligne compris : lib/core/livres/catalogue_livres.dart.
     - assets/fonts/UthmanTahaNaskh-Regular.otf
