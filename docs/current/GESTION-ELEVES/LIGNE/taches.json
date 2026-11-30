@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-29",
+  "mis_a_jour": "2026-11-30",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -848,6 +848,36 @@
       "branche": "claude/student-management-redesign-c8uhaq-of-s1",
       "pr": 764,
       "preuve": "Relecture indépendante en trois passes (29/11) : performance corrigée (460 ms puis 48 à 68 ms par page, 400 candidats et 50 élèves), porte des missions (lire ET planifier_entretien), recrutés au plafond par les aides de la porte, ordre arbitré par le pilote (personnes débloquées avant l'ancienneté), mêmes résultats que la v1. CI verte. Fusionnée le 29/11 (4d0a5b5cf3) ; migration 20261210198600 installée le 29/11 (version 20261129223010) : entretiens_a_faire bb144d572ea5d2a51d89a0dcd37ffba6, of_cote 7bb5a726a2b1efd246a817670f33d9ce, STABLE, anon refusé. Reste : scénario à ajouter à ci.yml (zone du directeur) ; écran OF-E0."
+    },
+    {
+      "id": "PERF-S",
+      "vague": 1,
+      "lot": "PERF-S",
+      "titre": "Performance côté serveur avant l'ouverture : messagerie (liste des fils, non-lus, conversations d'un objet, liste par pages), listes de la direction (comptes par rôle, dossiers en attente, indicateurs, enseignants, élèves) et moteur des enseignants ; mêmes réponses en moins de temps",
+      "zone": "serveur",
+      "modele": "opus",
+      "depend_de": [
+        "OF-S1"
+      ],
+      "statut": "en_prod",
+      "branche": "claude/student-management-redesign-c8uhaq-perf-s",
+      "pr": 767,
+      "preuve": "Ordre du directeur du 29/11 (22 h 50). Relecture indépendante (30/11) : 0 écart de réponse sur les trois migrations (messagerie : 29 personnes et 28 fils des 6 types, puis 11 003 comptes, 5 000 fils, 50 000 messages ; listes : 11 003 comptes, ordre complet comparé ; moteur : 73 appels, puis 7 fuseaux dont un invalide), 0 mot d'effacement, droits et attributs inchangés. CI verte. Fusionnée le 30/11 (3407c1fb5e) ; migrations 20261210199500, 199600 et 199700 installées le 30/11 (versions 20261130010809, 20261130011027, 20261130011232) ; 16 md5 vérifiés en production après installation, index com_fils_activite_idx présent. NON PROUVÉ : aucune mesure de temps en production (base presque vide) ; restent au-dessus du budget com_lister_fils pour la direction (contrat : tous les messages), comptes_admin_par_role (toute la liste) et enseignants_conseilles (attend OF-S2). La liste par pages com_lister_fils_resume n'est lue par aucun écran tant que PERF-C n'est pas fusionnée. Le lot H1 part du nouveau corps d'enseignants_conseilles (dd531a9f)."
+    },
+    {
+      "id": "EQUIPE-UNE-ENTREE",
+      "vague": 1,
+      "lot": "EQUIPE-UNE-ENTREE",
+      "titre": "Une seule porte pour donner des droits à l'équipe : « Inviter une personne » porte aussi la mission de recrutement (donnée à l'acceptation) ; « Accorder une mission » et sa liste de tous les comptes disparaissent ; une seule liste de l'équipe ; un enseignant ou un comptable porteur de mission ouvre les Candidatures de sa mission",
+      "zone": "serveur et écrans",
+      "modele": "opus",
+      "depend_de": [
+        "PERF-S"
+      ],
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-equipe-entree",
+      "pr": null,
+      "preuve": "Constat du pilote en production le 30/11, après le message du directeur (« un parcours de combattant […] je pense qu'il y a un doublon quelque part ») : aucune invitation enregistrée pour le compte de test ; une mission accordée directement le 30/11 à 00 h 01 UTC par « Accorder une mission » (liste de tous les comptes, sans acceptation ni avis) ; un enseignant porteur de mission n'a aucun chemin vers les Candidatures (mes_capacites ignore les missions, le routeur n'ouvre la direction que par les capacités). Agent lancé le 30/11 ; relecture indépendante prévue (droits)."
     }
   ]
 }
