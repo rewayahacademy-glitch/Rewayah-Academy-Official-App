@@ -29,6 +29,18 @@ classe de filles ni de femmes ne peut s'ouvrir aujourd'hui.** Un seul entretien 
   la première version disait « 3 400 à 4 000 élèves à 5 ou 6 par classe » ; les réglages de production sont 4 pour une
   classe de débutants, 5 pour des enfants, 6 pour des adultes, et presque tous les nouveaux élèves sont débutants. Le
   bon ordre de grandeur est **2 700 à 3 400 élèves**.
+- **Seconde correction du 30/11, 20 h 15 UTC : les classes qu'une personne peut vraiment tenir.** Le total de 681
+  additionnait les classes souhaitées, sans regarder si les heures déclarées le permettent. Une classe d'enfants occupe
+  la même heure trois jours de suite d'un rythme ; une personne peut tenir, au plus, le nombre de créneaux de ce type
+  que ses heures couvrent sans chevauchement (lun-mer-ven et mar-jeu-sam se cumulent à la même heure ; mer-sam-dim
+  chevauche les deux). Classes tenables = le plus petit de ce nombre et du souhait. Résultat : **405 classes** (361
+  tenues par des hommes, 44 par des femmes), soit **1 600 à 2 000 élèves** ; la moitié des 263 : environ 200 classes,
+  **800 à 1 000 élèves**. 125 personnes (107 hommes, 18 femmes) n'ont aucun créneau : leurs heures ne tombent jamais
+  trois jours d'un même rythme à la même heure (un autre rythme, ou deux séances par semaine, les rendrait utiles).
+  En français : 48 hommes, 113 classes souhaitées, **51 tenables** (26 n'ont aucun créneau) ; 4 femmes, **6 tenables**
+  (l'une peut tenir 5 classes de filles de 6 à 13 ans, une autre 1, deux n'ont aucun créneau). En peul : 6 hommes,
+  **7 tenables** (3 n'ont aucun créneau). Les paragraphes ci-dessous qui disent 681, 2 700 à 3 400 et 1 400 à 1 700
+  sont remplacés par ces chiffres.
 - **Si la moitié seulement des 263 est confirmée** (question du directeur, 30/11) : environ 130 enseignants (113 hommes,
   18 femmes), 340 classes (297 de garçons ou d'hommes, 43 de filles ou de femmes), soit **environ 1 400 à 1 700
   élèves**. En français seulement : environ 57 classes de garçons ou d'hommes (230 à 280 élèves) et 4 ou 5 de filles ou

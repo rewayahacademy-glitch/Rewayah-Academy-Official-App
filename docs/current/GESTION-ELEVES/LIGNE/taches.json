@@ -589,8 +589,9 @@
         "preuve": "Fusionnée 92ea90bfa3 (CI verte). Installées le 29/11 : ge_vitrine_reglages 20261129062822, ge_vitrine_source_classe 062833 (réécriture de 2 CHECK, table vide, aucune seconde confirmation), ge_vitrine_coeur 063017, ge_vitrine_portes 063147. 16 fonctions, md5 16/16 égaux ; portes publiques authenticated seul ; app_config 148 → 150 ; gestes 48 → 50. Nouveau md5 de classes_conseillees : c1570d52… Reste : preuve du directeur (avec VT-F et VT-D)."
       },
       "vt_f": {
-        "etat": "en_cours",
-        "raison": "Zone levée par le directeur (#761, 29/11 18 h 37 UTC). Relancé le 30/11 vers 19 h UTC depuis la branche vt-f (1956a28522), ordre du directeur du 30/11 : « on se concentre sur les chantiers initiaux »."
+        "etat": "a_refaire",
+        "pr": 778,
+        "raison": "Refusé par le directeur le 30/11 vers 20 h UTC (« tu as jeté les maquettes des vitrines […] immonde ») : l'écran de la PR #778 ne suit pas la maquette v2 (accueil, recherche animée, cartes teintées, heure en grand, 14 cas). Le pilote ne l'avait pas comparé à la maquette avant. Rien n'est fusionné. Relancé le même soir avec la maquette comme critère d'acceptation et une comparaison capture par capture."
       },
       "vt_d": {
         "etat": "en_prod",
@@ -1014,10 +1015,10 @@
       "depend_de": [
         "CL-S1"
       ],
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-cl-s2",
-      "pr": null,
-      "preuve": null
+      "pr": 777,
+      "preuve": "Fusionnée le 30/11 (20282d3a28) après CI entièrement verte sur b90affe615 et rejeu du pilote sur Postgres 16 nu (651 migrations, scenarios_cl_s2, cl_s1, moteurs_parite verts). Installée le 30/11 : cl_s2_phase_signaux (20261130194123), cl_s2_lectures (20261130194349), cl_s2_compteurs (un premier envoi perdu sur une erreur 502 du connecteur : vérifié non installé, puis installé), cl_s2_moteur_inverse. Les 10 fonctions ont en production la même empreinte md5 de corps que sur la base de rejeu ; anon sans droit, authenticated sur les 4 fonctions publiques seulement. Serveur seul : rien de visible avant les écrans CL-E1 à CL-E3. Limites : moteur inverse environ 250 ms par élève balayé à 500 classes (balayage 25) ; aSurveiller lu à chaque page (à mesurer)."
     },
     {
       "id": "LIVRES-3",
