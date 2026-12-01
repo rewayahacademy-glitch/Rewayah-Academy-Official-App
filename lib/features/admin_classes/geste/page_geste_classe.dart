@@ -358,9 +358,16 @@ class _PageGesteClasseEtat extends ConsumerState<PageGesteClasse> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (widget.contexte != null) ...<Widget>[
-              Text(
-                widget.contexte!,
-                style: p.inkMuted.applyTo(textes.bodyMedium!),
+              // Un texte suivi ne depasse pas 720 : lisible, jamais etire.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Text(
+                    widget.contexte!,
+                    style: p.inkMuted.applyTo(textes.bodyMedium!),
+                  ),
+                ),
               ),
               Ecart.vLg,
             ],

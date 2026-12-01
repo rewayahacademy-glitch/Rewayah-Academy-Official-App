@@ -143,9 +143,13 @@ class TitreChampGeste extends StatelessWidget {
           Text(titre, style: textes.titleSmall),
           if (aide != null) ...<Widget>[
             Ecart.vXs,
-            Text(
-              aide!,
-              style: AppPalette.of(context).inkMuted.applyTo(textes.bodySmall!),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Text(
+                aide!,
+                style: AppPalette.of(context).inkMuted
+                    .applyTo(textes.bodySmall!),
+              ),
             ),
           ],
         ],
