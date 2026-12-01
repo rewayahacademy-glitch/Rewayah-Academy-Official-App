@@ -68,3 +68,21 @@ retours, règles), **avec ces corrections du 01/12** :
 Le pilote fait le parcours entier sur la pile locale avec des comptes fictifs (enfant sans genre, sans photo, adulte,
 heure sans place), en clair et en sombre, en français et en arabe, à 390, 1280 et 1440, et envoie au directeur une
 capture par écran. Le directeur fait l'essai en production après fusion.
+
+## Commentaires du directeur sur la page du parcours (01/12/2026, 00 h 29 et 00 h 31 UTC)
+
+- **Les jours en trois temps.** « Le fait de cocher les jours doit être à trois temps. Sinon, les gens ne vont pas
+  savoir qu'ils doivent cocher 3 jours. » L'écran demande « Choisissez votre premier jour », puis « votre deuxième
+  jour », puis « votre troisième jour » ; les jours déjà choisis restent affichés ; Retour retire le dernier ; au
+  troisième, on passe à l'heure. Jamais un bouton « Continuer » grisé sans explication.
+- **Le paiement à l'envoi (garantie).** « c'est pas mieux de payer, d'exiger le paiement là, sur cet écran, tout en
+  leur disant pourquoi […] on reçoit beaucoup de spam et de faux comptes […] on exige une garantie de paiement. Et vous
+  ne serez facturé que lorsque vous allez commencer réellement les cours. […] à toi de voir c'est quoi le plus
+  optimal. » Arbitrage du pilote : le premier mois se paie sur l'écran « Vérifier et envoyer », par le formulaire de
+  paiement existant ; la somme est un crédit gardé pour l'élève, qui ne commence à être consommé qu'au premier cours ;
+  si la classe ne commence pas ou si la famille annule avant le premier cours, remboursement intégral. Une
+  préautorisation bancaire est écartée (elle expire au bout de 7 jours chez Stripe, avant l'ouverture de beaucoup de
+  classes). L'écran donne la synthèse en trois phrases (le texte « faux comptes » de `DECISION-TARIFS-2026-10-18.md`
+  et `PAIEMENT/STRATEGIE-PAIEMENT-2026-11-23.md`) et un lien vers le texte complet existant. **Dépendance serveur** : la
+  règle « pas d'avance sans classe » (V0-DIAG-PAIEMENT) doit admettre un élève qui a une demande vivante de la
+  vitrine, et le remboursement automatique doit exister : lot VT-PAIEMENT, après VT-STOCK.
