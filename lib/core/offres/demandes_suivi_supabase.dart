@@ -68,6 +68,17 @@ class DemandesSuiviSupabase implements PortSuiviDemandes {
       motif: _motifDepuisCode(row['motif'] as String?),
       peutChoisirAutreCreneau:
           row['peut_choisir_autre_creneau'] as bool? ?? false,
+      // CY-S1 : lus seulement si le serveur les rend (cles facultatives).
+      priseEnCharge:
+          row['pris_en_charge'] == true ||
+          row['pris_en_charge'] is Map ||
+          row['prise_en_charge_le'] is String,
+      contreProposition: etape == EtapeDemande.envoyee
+          ? ContrePropositionFamille.depuisJson(
+              row['contre_proposition'],
+              echeance: row['contre_proposition_echeance'],
+            )
+          : null,
     );
   }
 

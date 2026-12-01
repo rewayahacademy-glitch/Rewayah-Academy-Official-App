@@ -124,17 +124,14 @@ class NotificationsPage extends ConsumerWidget {
 /// « Reessayer » aurait de plus ete inerte (`BlocAsynchrone` le tient pour
 /// « en cours »).
 final FutureProvider<List<NotificationTuteur>> notificationsTuteurProvider =
-    FutureProvider<List<NotificationTuteur>>(
-      (Ref ref) async {
-        final List<NotificationTuteur> liste = await ref
-            .watch(notificationsPagePortProvider)
-            .liste();
-        // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
-        surNotificationsDeSession(ref, liste);
-        return liste;
-      },
-      retry: (int _, Object _) => null,
-    );
+    FutureProvider<List<NotificationTuteur>>((Ref ref) async {
+      final List<NotificationTuteur> liste = await ref
+          .watch(notificationsPagePortProvider)
+          .liste();
+      // CONTRAT-V1 §4.6 : une correction de compte renouvelle la session.
+      surNotificationsDeSession(ref, liste);
+      return liste;
+    }, retry: (int _, Object _) => null);
 
 /// L'horloge du centre de notifications : l'instant de reference de la date
 /// compacte des lignes (sans l'annee en cours, N-10). Surchargee par les
@@ -255,6 +252,16 @@ class LigneNotification extends StatelessWidget {
       'admission_recue' ||
       'candidature_enseignant_a_examiner' ||
       'demande_horaire_recue' => gestes.examiner,
+      // CY-S1 : la direction traite les demandes de creneaux ; la famille
+      // repond a un autre creneau, ou choisit dans la vitrine.
+      'creneaux_nouvelles_demandes' ||
+      'creneaux_classe_peut_ouvrir' ||
+      'creneaux_demande_attend' ||
+      'creneaux_resume_matin' ||
+      'creneaux_reponse_famille' ||
+      'creneaux_demande_annulee' => t.cy.gestes.traiter,
+      'creneau_contre_propose' => mots.gesteRepondre,
+      'places_disponibles' => t.cy.gestes.voirVitrine,
       'piece_identite_deposee' => gestes.verifierPiece,
       'signalement_eleve_recu' => gestes.traiterSignalement,
       'suppression_compte_demandee' => gestes.traiterDemande,

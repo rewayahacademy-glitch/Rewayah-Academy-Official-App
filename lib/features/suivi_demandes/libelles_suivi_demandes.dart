@@ -138,6 +138,10 @@ bool estRetiree(MotifCloture motif) => switch (motif) {
 /// « Demande close » (motif inconnu ou eleve deja en classe : ni retrait ni
 /// refus suppose).
 String etatCourtDemande(SuiviDemande d) => switch (d.etape) {
+  // CY-S1 : l'autre creneau propose, puis la prise en charge.
+  EtapeDemande.envoyee when d.contreProposition != null =>
+    t.cy.famille.etatProposee,
+  EtapeDemande.envoyee when d.priseEnCharge => t.cy.famille.etatEtudiee,
   EtapeDemande.envoyee => t.suiviDemandes.etapes.envoyee,
   EtapeDemande.listeAttente => t.suiviDemandes.etapes.listeAttente,
   EtapeDemande.classeValidee => t.suiviDemandes.etapes.classeValidee,

@@ -97,6 +97,14 @@ class CarteVitrineVue extends ConsumerWidget {
                 libelle: t.vitrine.placeDisponible,
                 ton: TonEtat.succes,
               ),
+              // CY-E1 : moins d'une classe de places restantes (le serveur
+              // le dit).
+              if (carte.dernieresPlaces)
+                StatusPill(
+                  key: const ValueKey<String>('carte-dernieres-places'),
+                  libelle: t.cy.vitrine.dernieresPlaces,
+                  ton: TonEtat.avertissement,
+                ),
               if (choisie)
                 StatusPill(
                   key: const ValueKey<String>('carte-choisie'),

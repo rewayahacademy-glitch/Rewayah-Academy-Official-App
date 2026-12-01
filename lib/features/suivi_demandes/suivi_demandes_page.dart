@@ -54,6 +54,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import 'carte_contre_proposition.dart';
 import 'libelles_suivi_demandes.dart';
 
 /// Les demandes en cours d'abord, les demandes closes ensuite ; l'ordre du
@@ -284,6 +285,20 @@ class CarteDemande extends StatelessWidget {
   List<Widget> _prochaine(SuiviDemande d, TextStyle corps) {
     switch (d.etape) {
       case EtapeDemande.envoyee:
+        // CY-S1 : un autre creneau propose passe avant tout ; sinon, la
+        // prise en charge par la direction se dit.
+        if (d.contreProposition != null) {
+          return <Widget>[BlocContreProposition(demande: d)];
+        }
+        if (d.priseEnCharge) {
+          return <Widget>[
+            Text(
+              t.cy.famille.etudiee,
+              key: ValueKey<String>('demande-etudiee-${d.demandeId}'),
+              style: corps,
+            ),
+          ];
+        }
         return <Widget>[Text(t.suiviDemandes.prochaine.envoyee, style: corps)];
       case EtapeDemande.listeAttente:
         return <Widget>[

@@ -107,6 +107,19 @@ const Set<String> evenementsNotificationConnus = <String>{
   // ANNONCES-SIMPLES (14/11/2026, migration 20261126900000) : une annonce de
   // la direction, aux adultes seulement (jamais un mineur).
   'annonce_direction',
+  // CY-S1 (01/12/2026, migration 20261210207000) : les demandes de creneaux.
+  // La direction : regroupee, seuil d'ouverture, attente, resume du matin,
+  // reponse et retrait de la famille. La famille : prise en charge, autre
+  // creneau propose, places disponibles dans la vitrine.
+  'creneaux_nouvelles_demandes',
+  'creneaux_classe_peut_ouvrir',
+  'creneaux_demande_attend',
+  'creneaux_resume_matin',
+  'creneaux_reponse_famille',
+  'creneaux_demande_annulee',
+  'demande_prise_en_charge',
+  'creneau_contre_propose',
+  'places_disponibles',
 };
 
 const Set<String> _destinationsAutorisees = <String>{
@@ -135,6 +148,9 @@ const Set<String> _destinationsAutorisees = <String>{
   '/admin/personnes/candidatures',
   '/admin/personnes/demandes',
   '/admin/operations/demandes',
+  // CY-S1 : toutes les notifications de la direction sur les demandes de
+  // creneaux ouvrent cette page.
+  '/admin/operations/demandes-creneaux',
   '/admin/personnes/dossiers',
   '/admin/alertes',
   '/admin/personnes/suppressions',
@@ -153,6 +169,12 @@ final RegExp _destinationClasse = RegExp(
   r'^/tuteur/classes/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(/planning)?$',
 );
 
+/// CY-S1 : « places disponibles » ouvre la vitrine de l'enfant,
+/// `/tuteur/parcours/<uuid>` (la meme forme que la contrainte SQL).
+final RegExp _destinationVitrine = RegExp(
+  r'^/tuteur/parcours/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+);
+
 /// MESSAGERIE-PUSH (14/11/2026) : les Messages de la direction, ou un de leurs
 /// fils (la meme forme que la contrainte SQL, migration 20261125850000).
 final RegExp _destinationMessagesDirection = RegExp(
@@ -165,6 +187,7 @@ bool destinationNotificationAutorisee(String? destination) =>
     destination != null &&
     (_destinationsAutorisees.contains(destination) ||
         _destinationClasse.hasMatch(destination) ||
+        _destinationVitrine.hasMatch(destination) ||
         _destinationMessagesDirection.hasMatch(destination));
 
 /// DOSSIER-DIRECTION (PE-C1, migration 20261130965000) : une notification
@@ -625,7 +648,18 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'demande_horaire_recue' ||
   'creneau_personnalise_demande' ||
   'piece_identite_deposee' ||
-  'suppression_compte_demandee' => TypeNotification.decisionDossier,
+  'suppression_compte_demandee' ||
+  // CY-S1 : les demandes de creneaux, cote direction.
+  'creneaux_nouvelles_demandes' ||
+  'creneaux_classe_peut_ouvrir' ||
+  'creneaux_demande_attend' ||
+  'creneaux_resume_matin' ||
+  'creneaux_reponse_famille' ||
+  'creneaux_demande_annulee' => TypeNotification.decisionDossier,
+  // CY-S1 : la famille suit sa demande.
+  'demande_prise_en_charge' ||
+  'creneau_contre_propose' ||
+  'places_disponibles' => TypeNotification.messageMetier,
   'message_candidat_recu' => TypeNotification.messageMetier,
   'annonce_direction' => TypeNotification.annonceDirection,
   'remplacement_personne_en_salle' => TypeNotification.remplacement,
