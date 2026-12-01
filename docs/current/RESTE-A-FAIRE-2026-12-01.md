@@ -48,6 +48,15 @@ d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION
    plus de 48 h »), comme pour les nouvelles demandes. Au 01/12, une seule demande de la vitrine existe en production :
    celle du compte d'essai du directeur.
 
+7. **Faire remonter les créneaux déjà choisis et dire « Ce créneau ouvre plus vite ».** Directeur, 01/12 : « plus un
+   créneau est choisi plus il remonte dans la file des vitrines ? […] est-ce que le créneau signale que "ce créneau ouvre
+   plus vite" pour inciter à compléter ? » Constaté au 01/12 : non. Le classement suit le vœu de la famille (jours, heure)
+   puis le nombre d'enseignants ; les demandes déjà reçues ne font que retirer des places (« Dernières places » près du
+   plein). Le badge « ouvre bientôt » des créneaux publiés a été retiré le 01/12 (VT-ADMIN, « aucune différence entre
+   vitrine de la main et d'autres vitrines »). Attendu : à pertinence égale, un créneau qui a déjà des demandes vivantes
+   passe devant (après les vraies classes), et sa carte dit « Ce créneau ouvre plus vite », sans jamais donner un nombre de
+   familles (R11). Réglage serveur pour le poids de ce critère. But : remplir les classes plus vite au lieu d'éparpiller.
+
 ## 2. Prochains chantiers annoncés par le directeur (01/12)
 
 1. **La salle et la vidéo, pour réduire les coûts** : `docs/current/DECISION-VIDEO-SOBRE-2026-11-30.md` (caméras fermées
