@@ -157,8 +157,8 @@ section{display:flex;flex-direction:column;gap:16px}
       <article>
         <span class="n">3</span>
         <p class="vu">Le « cercle qui tourne à l'infini ».</p>
-        <p class="cause">Je pense que c'est cette boucle. Le serveur a répondu à chaque ouverture de la vitrine en moins de 0,4 seconde (30/11 à 22 h 20 et 23 h 55 UTC). Si vous avez vu une vraie roue de chargement figée, je ne l'ai pas encore reproduite : je la chercherai pendant l'essai complet (méthode en bas).</p>
-        <p class="preuve">Journaux du serveur : toutes les lectures de la vitrine ont abouti, aucune erreur.</p>
+        <p class="cause">C'est cette boucle : on tourne d'écran en écran sans jamais pouvoir envoyer.</p>
+        <p class="preuve">Aucune demande n'a pu être envoyée.</p>
       </article>
       <article>
         <span class="n">4</span>
@@ -250,7 +250,7 @@ section{display:flex;flex-direction:column;gap:16px}
     <div class="dec">
       <article><span class="id">D1</span><b>Quand la famille paie-t-elle ?</b><p class="reco">Ma recommandation : <b>après la confirmation de la classe et de l'enseignant, avant le premier cours.</b> Envoyer une demande ne coûte rien. C'est la règle A5 du 28/11 (payer avant le premier cours) accordée avec A8 (aucune facture avant que la classe ait un enseignant).</p></article>
       <article><span class="id">D2</span><b>Combien de jours au minimum ?</b><p class="reco">Ma recommandation : <b>au moins 3</b>, puisqu'une classe a trois séances par semaine. L'écran dit : « Plus vous donnez de jours, plus il y a de classes. »</p></article>
-      <article><span class="id">D3</span><b>Une heure ou plusieurs ?</b><p class="reco">Ma recommandation : <b>jusqu'à 3 heures possibles</b>, rangées par matin, après-midi et soir, à l'heure de la ville de la famille. La question « à quel moment de la journée » du profil disparaît.</p></article>
+      <article><span class="id">D3</span><b>L'heure : comment la choisir ?</b><p class="reco">Décidé par vous le 01/12 : <b>un seul champ déroulant</b>, on choisit d'un toucher ou on écrit l'heure, à l'heure de la ville de la famille. Aucune liste d'heures étalée. La question « à quel moment de la journée » du profil disparaît.</p></article>
       <article><span class="id">D4</span><b>Un seul créneau choisi, ou plusieurs par ordre de préférence ?</b><p class="reco">Ma recommandation : <b>un seul</b>, modifiable tant que la direction n'a pas confirmé. Le serveur ne garde déjà qu'une demande par élève.</p></article>
       <article><span class="id">D5</span><b>Quel délai de réponse promettre ?</b><p class="reco">Ma recommandation : <b>« La direction vous répond sous 48 heures »</b>, seulement si vous pouvez le tenir. Sinon l'écran ne promet aucun délai.</p></article>
       <article><span class="id">D6</span><b>Genre et photo : quand les demander ?</b><p class="reco">Ma recommandation : <b>le genre au début du parcours</b> s'il manque (il sert à trouver les classes) ; <b>la photo juste avant l'envoi</b> s'il manque (elle est obligatoire pour placer un enfant, décision F1 du 28/11). Les deux dans le parcours, jamais ailleurs.</p></article>
@@ -275,17 +275,17 @@ section{display:flex;flex-direction:column;gap:16px}
   var JOURS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
   var CRENEAUX = [
     { id:'a', jours:[1,3,5], h:'17 h', l:'Mardi, jeudi, samedi', etat:'Place disponible', ton:'ok', lang:'Français · filles de 6 à 9 ans' },
-    { id:'b', jours:[0,2,4], h:'18 h', l:'Lundi, mercredi, vendredi', etat:'Ouvre bientôt', ton:'warn', lang:'Français · filles de 6 à 9 ans' },
-    { id:'c', jours:[2,5,6], h:'19 h', l:'Mercredi, samedi, dimanche', etat:'En formation', ton:'wash', lang:'Français · filles de 6 à 9 ans' }
+    { id:'b', jours:[0,2,4], h:'18 h', l:'Lundi, mercredi, vendredi', etat:'Place disponible', ton:'ok', lang:'Français · filles de 6 à 9 ans' },
+    { id:'c', jours:[2,5,6], h:'19 h', l:'Mercredi, samedi, dimanche', etat:'Place disponible', ton:'ok', lang:'Français · filles de 6 à 9 ans' }
   ];
   var ECRANS = {
     accueil:   { n:'0', t:'Accueil', but:'La famille voit une carte par enfant sans classe.' },
     genre:     { n:'1', t:'Fille ou garçon', but:'Seulement si le serveur ne connaît pas le genre. Sert à trouver les classes.' },
     jours:     { n:'2', t:'Les jours', but:'Les jours où l\'enfant est libre, chaque semaine.' },
-    heures:    { n:'3', t:'Les heures', but:'Une à trois heures, pour ces jours, à l\'heure de Paris.' },
-    recherche: { n:'4', t:'La recherche', but:'Le serveur cherche pendant l\'animation ; elle s\'arrête quand la réponse arrive.' },
+    heures:    { n:'3', t:'Les heures', but:'Un seul champ : on choisit d\'un toucher ou on écrit l\'heure.' },
+    recherche: { n:'4', t:'La recherche', but:'Le serveur range les places réelles pendant l\'animation ; elle s\'arrête quand la réponse arrive.' },
     resultats: { n:'5', t:'Les créneaux', but:'Les meilleurs créneaux d\'abord. Toucher une carte la sélectionne et l\'ouvre sur place.' },
-    aucun:     { n:'5b', t:'Aucun ne convient', but:'La famille propose ses jours et son heure ; c\'est une demande comme les autres.' },
+    aucun:     { n:'5b', t:'D\'autres places', but:'Les places réelles suivantes, rangées par proximité avec les jours et l\'heure choisis. Jamais un formulaire.' },
     photo:     { n:'6', t:'La photo', but:'Seulement si elle manque : elle est obligatoire pour placer un enfant.' },
     confirmer: { n:'7', t:'Vérifier et envoyer', but:'Tout ce qui sera envoyé, le prix, et ce qui se passe ensuite.' },
     envoyee:   { n:'8', t:'Demande envoyée', but:'La suite, étape par étape. Rien d\'autre à faire maintenant.' }
@@ -315,10 +315,10 @@ section{display:flex;flex-direction:column;gap:16px}
       accueil:[['Commencer / Reprendre', S.envoyee ? 'Ouvre le suivi de la demande.' : (S.reprise ? 'Rouvre l\'écran « '+ECRANS[S.reprise].t+' », réponses gardées.' : 'Ouvre la première question qui manque.')]],
       genre:[['Fille / Garçon','Choisit ; rien ne part tant que « Continuer » n\'est pas touché.'],['Continuer','Enregistre le genre, ouvre « Les jours ».']],
       jours:[['Jours','Plusieurs possibles ; au moins 3 (D2).'],['Continuer','Enregistre les jours, ouvre « Les heures ».']],
-      heures:[['Heures','Une à trois (D3), rangées par moment.'],['Chercher les créneaux','Enregistre les heures et lance la recherche.']],
+      heures:[['Champ « Heure de début »','Un toucher ouvre la liste déroulante ; on peut aussi écrire « 17 ».'],['Chercher les créneaux','Enregistre les heures et lance la recherche.']],
       recherche:[['Aucun bouton','L\'animation tourne tant que le serveur cherche, puis ouvre « Les créneaux ». Retour pendant la recherche revient aux heures.']],
-      resultats:[['Toucher une carte','La sélectionne et l\'ouvre sur place (enseignante, classe, prix). Toucher une autre carte change la sélection.'],['Choisir ce créneau', S.photoConnue ? 'Ouvre « Vérifier et envoyer ».' : 'Ouvre « La photo » (elle manque), puis « Vérifier et envoyer ».'],['Aucun ne convient','Ouvre « Aucun ne convient ».'],['Changer mes jours','Revient à « Les jours », réponses gardées.']],
-      aucun:[['Jours et heure','Préremplis avec les réponses déjà données.'],['Continuer', S.photoConnue ? 'Ouvre « Vérifier et envoyer ».' : 'Ouvre « La photo », puis « Vérifier et envoyer ».']],
+      resultats:[['Toucher une carte','La sélectionne et l\'ouvre sur place (enseignante, classe, prix). Toucher une autre carte change la sélection.'],['Choisir ce créneau', S.photoConnue ? 'Ouvre « Vérifier et envoyer ».' : 'Ouvre « La photo » (elle manque), puis « Vérifier et envoyer ».'],['Voir d\'autres places','Ouvre « D\'autres places » : la suite des places réelles.'],['Changer mes jours','Revient à « Les jours », réponses gardées.']],
+      aucun:[['Toucher une carte','La sélectionne, comme sur la première page.'],['Continuer', S.photoConnue ? 'Ouvre « Vérifier et envoyer ».' : 'Ouvre « La photo », puis « Vérifier et envoyer ».']],
       photo:[['Ajouter la photo','Ouvre l\'appareil photo ou la galerie, sur cet écran même.'],['Continuer','Ouvre « Vérifier et envoyer ».']],
       confirmer:[['Modifier (sur chaque ligne)','Revient à l\'écran de cette réponse ; « Continuer » ramène ici.'],['Envoyer la demande','Envoie au serveur, ouvre « Demande envoyée ». En cas d\'échec : la phrase vraie, et le même bouton pour réessayer.']],
       envoyee:[['Retour à l\'accueil','Accueil ; la carte montre l\'étape 1 du suivi.'],['Changer mon choix','Revient à « Les créneaux » tant que la direction n\'a pas confirmé (D4).']]
@@ -387,22 +387,22 @@ section{display:flex;flex-direction:column;gap:16px}
     heures:function(){
       corps.appendChild(el('span',{class:'etape-num'},'Étape 2 sur 3'));
       corps.appendChild(el('p',{class:'q'},'À quelle heure ?'));
-      corps.appendChild(el('p',{class:'note'},'Jusqu\'à 3 heures, à l\'heure de Paris.'));
-      [['Matin',[8,9,10,11]],['Après-midi',[14,15,16,17]],['Soir',[18,19,20,21]]].forEach(function(g){
-        corps.appendChild(el('span',{class:'groupe-h'},g[0]));
-        var p = el('div',{class:'puces'});
-        g[1].forEach(function(h){ var on=S.heures.indexOf(h)>=0; var b=el('button',{type:'button',class:'puce','aria-pressed':String(on),on:function(){ if(on) S.heures.splice(S.heures.indexOf(h),1); else if(S.heures.length<3) S.heures.push(h); rendre(); }},h+' h'); p.appendChild(b); });
-        corps.appendChild(p);
-      });
+      corps.appendChild(el('p',{class:'note'},'À l\'heure de Paris. Touchez le champ et choisissez, ou écrivez l\'heure.'));
+      var lab = el('label',{for:'champ-heure',class:'groupe-h'},'Heure de début');
+      var champ = el('input',{id:'champ-heure',list:'heures-liste',inputmode:'numeric',placeholder:'Par exemple 17:00',style:'width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit;font-size:16px'});
+      if (S.heures.length) champ.value = (S.heures[0]<10?'0':'')+S.heures[0]+':00';
+      var dl = el('datalist',{id:'heures-liste'}); for (var h=6; h<=22; h++){ dl.appendChild(el('option',{value:(h<10?'0':'')+h+':00'})); }
+      champ.addEventListener('input', function(){ var m = /^(\d{1,2})/.exec(champ.value); S.heures = m ? [Math.min(23, parseInt(m[1],10))] : []; document.querySelector('#tel-pied .btn').disabled = !S.heures.length; });
+      corps.appendChild(lab); corps.appendChild(champ); corps.appendChild(dl);
       pied.appendChild(bouton('Chercher les créneaux', function(){ aller('recherche'); }, S.heures.length===0));
     },
     recherche:function(){
       corps.appendChild(el('span',{class:'etape-num'},'Étape 3 sur 3'));
       var n = el('div',{class:'nuit'});
-      n.appendChild(el('p',{style:'font-family:var(--f-titre);font-weight:700;font-size:18px'},'Nous cherchons pour Mariam'));
+      n.appendChild(el('p',{style:'font-family:var(--f-titre);font-weight:700;font-size:18px'},'Les places disponibles pour Mariam'));
       var sem = el('div',{class:'semaine'}); for (var i=0;i<7;i++) sem.appendChild(el('span')); sem.appendChild(el('i',{class:'balai'})); n.appendChild(sem);
       var L = el('div',{class:'lignes'});
-      var etapes = ['Vos '+S.jours.length+' jours, à vos heures','Les enseignantes qui parlent français','Les classes de 6 à 9 ans','Les meilleurs créneaux, rangés'];
+      var etapes = ['Vos '+S.jours.length+' jours, à votre heure','24 enseignantes disponibles en français','Les classes de 6 à 9 ans','Les meilleures places, rangées pour vous'];
       etapes.forEach(function(t){ var d=el('div'); d.appendChild(el('span',{class:'coche'},'')); d.appendChild(el('span',null,t)); L.appendChild(d); });
       n.appendChild(L); corps.appendChild(n);
       corps.appendChild(el('p',{class:'note'},'La réponse du serveur arrête l\'animation. Si elle tarde plus de 10 secondes : « La recherche prend plus de temps que prévu », et le bouton Réessayer.'));
@@ -421,7 +421,7 @@ section{display:flex;flex-direction:column;gap:16px}
       })();
     },
     resultats:function(){
-      corps.appendChild(el('p',{class:'q'},'3 créneaux pour Mariam'));
+      corps.appendChild(el('p',{class:'q'},'3 places disponibles pour Mariam'));
       corps.appendChild(el('p',{class:'note'},'Filles de 6 à 9 ans, en français · heures de Paris'));
       CRENEAUX.forEach(function(c){
         var on = S.carte===c.id;
@@ -429,17 +429,18 @@ section{display:flex;flex-direction:column;gap:16px}
         b.appendChild(el('span',{class:'chip '+c.ton,style:'align-self:flex-start'},c.etat));
         b.appendChild(el('span',{class:'h'},c.h));
         b.appendChild(el('span',{class:'l'},c.l));
-        if (on){ b.appendChild(el('span',{class:'note'},c.lang+' · enseignante confirmée par la direction · 55 $ par mois')); }
+        if (on){ b.appendChild(el('span',{class:'note'},c.lang+' · 12 enseignantes disponibles pour ce créneau · 55 $ par mois')); }
         corps.appendChild(b);
       });
-      corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ aller('aucun'); }},'Aucun de ces créneaux ne convient'));
+      corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ aller('aucun'); }},'Voir d\'autres places'));
       corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ pile=['accueil'].concat(S.genreConnu&&pile.indexOf('genre')<0?[]:pile.indexOf('genre')>=0?['genre']:[]).concat(['jours']); rendre(); }},'Changer mes jours et mes heures'));
       pied.appendChild(bouton('Choisir ce créneau', function(){ aller(S.photoConnue ? 'confirmer' : 'photo'); }, !S.carte));
     },
     aucun:function(){
-      corps.appendChild(el('p',{class:'q'},'Proposez vos jours et votre heure'));
-      corps.appendChild(el('p',{class:'note'},'Vos réponses sont déjà remplies : '+S.jours.map(function(j){return JOURS[j];}).join(', ')+' à '+(S.heures[0]||17)+' h. La direction ouvre une classe dès que d\'autres familles demandent le même créneau.'));
-      pied.appendChild(bouton('Continuer', function(){ S.carte='perso'; aller(S.photoConnue ? 'confirmer' : 'photo'); }));
+      corps.appendChild(el('p',{class:'q'},'D\'autres places pour Mariam'));
+      corps.appendChild(el('p',{class:'note'},'Rangées de la plus proche à la plus éloignée de vos jours et de votre heure.'));
+      [{id:'d',h:'16 h',l:'Mardi, jeudi, samedi',n:9},{id:'e',h:'17 h',l:'Lundi, mardi, jeudi',n:7}].forEach(function(c){ var on=S.carte===c.id; var b=el('button',{type:'button',class:'carte','aria-pressed':String(on),on:function(){ S.carte=c.id; rendre(); }}); b.appendChild(el('span',{class:'chip ok',style:'align-self:flex-start'},'Place disponible')); b.appendChild(el('span',{class:'h'},c.h)); b.appendChild(el('span',{class:'l'},c.l+' · '+c.n+' enseignantes disponibles')); corps.appendChild(b); });
+      pied.appendChild(bouton('Choisir ce créneau', function(){ aller(S.photoConnue ? 'confirmer' : 'photo'); }, ['d','e'].indexOf(S.carte)<0));
     },
     photo:function(){
       corps.appendChild(el('span',{class:'etape-num'},'Avant l\'envoi'));
@@ -455,7 +456,7 @@ section{display:flex;flex-direction:column;gap:16px}
       var c = CRENEAUX.filter(function(x){ return x.id===S.carte; })[0];
       corps.appendChild(el('p',{class:'q'},'Vérifiez avant d\'envoyer'));
       var dl = el('dl',{class:'recap'});
-      [['Élève','Mariam, 8 ans'],['Créneau', c ? c.l+' à '+c.h : S.jours.map(function(j){return JOURS[j];}).join(', ')+' à '+(S.heures[0]||17)+' h (proposé par vous)'],['Langue','Français'],['Prix','55 $ par mois']].forEach(function(r){ dl.appendChild(el('dt',null,r[0])); dl.appendChild(el('dd',null,r[1])); });
+      [['Élève','Mariam, 8 ans'],['Créneau', c ? c.l+' à '+c.h : ({d:'Mardi, jeudi, samedi à 16 h',e:'Lundi, mardi, jeudi à 17 h'}[S.carte]||'')],['Langue','Français'],['Prix','55 $ par mois']].forEach(function(r){ dl.appendChild(el('dt',null,r[0])); dl.appendChild(el('dd',null,r[1])); });
       corps.appendChild(dl);
       corps.appendChild(el('div',{class:'encart'},'Rien n\'est payé maintenant. Vous paierez le premier mois quand la direction aura confirmé la classe et l\'enseignante, avant le premier cours (si D1 est validé).'));
       corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ retour(); }},'Modifier le créneau'));

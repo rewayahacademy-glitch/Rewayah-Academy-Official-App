@@ -1112,9 +1112,27 @@
       "id": "PARCOURS-FAMILLE",
       "titre": "Refaire le parcours famille du choix de la classe, de bout en bout : jours, puis heures, puis vraie recherche, créneaux, envoi, suivi jusqu'au premier cours ; ce qui manque (genre, photo) demandé sur place ; Retour d'un pas, rien ne se perd",
       "zone": "écrans",
-      "statut": "attente_directeur",
+      "statut": "en_cours",
       "pr": null,
-      "preuve": "Directeur, 01/12 : « il faudra refaire le parcours complet pour voir où ça mène, chaque bouton […] Il faut avoir une vision globale ». Constat et parcours proposé : docs/current/GESTION-CLASSES/maquettes/parcours-famille.html. Causes prouvées dans le code : bandeau « fiche à compléter » = genre manquant, envoyé vers « Informations » sans champ genre, par un go() qui perd la vitrine ; jours et heure gardés seulement dans l'écran ; recherche décorative (opacité seule, rien au téléphone, rond vert illisible en sombre) ; tranche d'âge en français dans l'arabe. Aucune demande envoyée en production en 3 jours. Attend D1 à D6 du directeur."
+      "preuve": "Directeur, 01/12 : « il faudra refaire le parcours complet pour voir où ça mène, chaque bouton […] Il faut avoir une vision globale ». Constat et parcours proposé : docs/current/GESTION-CLASSES/maquettes/parcours-famille.html. Causes prouvées dans le code : bandeau « fiche à compléter » = genre manquant, envoyé vers « Informations » sans champ genre, par un go() qui perd la vitrine ; jours et heure gardés seulement dans l'écran ; recherche décorative (opacité seule, rien au téléphone, rond vert illisible en sombre) ; tranche d'âge en français dans l'arabe. Aucune demande envoyée en production en 3 jours. Directeur, 01/12 (second message) : publier les 35 combinaisons, activer le moteur, champs déroulants seulement, langage du stock ; repris par VT-STOCK-S et VT-STOCK-E (docs/current/GESTION-CLASSES/VT-STOCK.md)."
+    },
+    {
+      "id": "VT-STOCK-S",
+      "titre": "Moteur de la vitrine : les 35 triplets × heures déclarées par les enseignants, comptés et rangés par pertinence ; choix d'une cellule ; genre renseigné par la famille ; réglage d'activation",
+      "zone": "serveur",
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-vt-stock-s",
+      "pr": null,
+      "preuve": null
+    },
+    {
+      "id": "VT-STOCK-E",
+      "titre": "Écrans du parcours famille : genre sur place, jours, heure en un champ déroulant, vraie recherche, places disponibles, photo sur place, envoi, suivi ; anciens écrans supprimés",
+      "zone": "écrans",
+      "statut": "en_cours",
+      "branche": "claude/student-management-redesign-c8uhaq-vt-stock-e",
+      "pr": null,
+      "preuve": null
     }
   ]
 }
