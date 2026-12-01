@@ -13,8 +13,11 @@ notifications, la capacité, le paiement. Un lot qui n'en couvre qu'un bout dit 
 
 1. **La direction ne voit pas les demandes.** La première vraie demande (01/12, 03 h 47 UTC, une place de la vitrine)
    n'apparaît sur aucune page : la seule file (`choix_classe_vitrine`) ne lit que les demandes pour une classe existante.
-2. **La direction n'est prévenue de rien.** `private.notifier_direction` existe (notifications par rôle), aucune demande
-   ne l'appelle.
+2. **La direction est prévenue dans le vide.** Correction du 01/12 (vérifié en base) : la demande de 03 h 47 a bien créé une
+   notification dans l'application pour la direction (`demande_horaire_recue`, une par demande, sans courriel), mais son
+   lien ouvre l'ancienne page « Demandes » (`/admin/operations/demandes`, retirée de la barre latérale), qui lit une autre
+   file (`demandes_en_attente`) : la demande n'y est pas prouvée. La famille, elle, reçoit deux notifications (application
+   et courriel), constaté par le directeur.
 3. **La vitrine peut vendre dix fois la même place.** Une cellule « 1 enseignant disponible » reste affichée même si 30
    familles l'ont déjà demandée : le moteur ne retire pas les demandes en cours de la capacité.
 4. **Rien ne dit qui traite, ni depuis quand une demande attend.**
@@ -66,10 +69,12 @@ Places d'une cellule = enseignants libres sur ce créneau × taille de classe (r
 − demandes vivantes sur ce créneau. À zéro, la cellule sort de la vitrine ; en dessous d'une classe restante, la carte dit
 « Dernières places ». Un enseignant proposé pour une classe en formation est réservé sur ce créneau.
 
-## 4. La famille est prévenue à chaque étape
+## 4. La famille est prévenue à chaque étape, dans l'application ET par courriel
 
-Demande reçue (application et courriel), prise en charge, classe confirmée avec la date, enseignant affecté,
+Comme aujourd'hui pour « demande reçue » (directeur, 01/12 : « la famille elle, reçoit deux notifs in app et e-mail »),
+chaque étape part par les deux canaux : prise en charge, classe confirmée avec la date, enseignant affecté,
 contre-proposition (à accepter ou refuser), paiement reçu, rappel la veille du premier cours, fermeture avec la raison.
+La direction aussi : notification dans l'application (regroupée) et courriel (résumé du matin, et alerte de seuil).
 
 ## 5. Ce qui existe déjà et ce qui manque
 
@@ -82,7 +87,7 @@ contre-proposition (à accepter ou refuser), paiement reçu, rappel la veille du
 | Entretiens à faire en premier (candidats d'un créneau) | existe (OF-S1, OF-E0) |
 | Placer, créer une classe, affecter un enseignant, fixer la date | existent (CL-S3) ; écrans en cours (CL-E3, #786, en pause) |
 | Suivi de la famille en cinq étapes | existe ; états « prise en charge » et « contre-proposée » à ajouter |
-| Notifications à la direction | **manque** (outil existant, jamais appelé) |
+| Notifications à la direction | une par demande, application seulement, lien vers une page qui ne la montre pas : **à refaire** (regroupée, courriel, lien vers la nouvelle page) |
 | Capacité déduite des demandes | **manque** |
 | Lecture serveur de toutes les demandes | **manque** |
 | Paiement à l'envoi, remboursement | **manque** (VT-PAIEMENT) |
