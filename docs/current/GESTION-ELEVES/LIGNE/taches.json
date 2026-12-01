@@ -1,5 +1,5 @@
 {
-  "mis_a_jour": "2026-11-30",
+  "mis_a_jour": "2026-12-01",
   "regle": "Le pilote seul change un statut, avec la preuve. Statuts : a_faire, en_cours, pr_ouverte, fusionnee, en_prod, prouvee, bloquee.",
   "taches": [
     {
@@ -1099,6 +1099,22 @@
       "branche": "claude/student-management-redesign-c8uhaq-cl-e3",
       "pr": null,
       "preuve": null
+    },
+    {
+      "id": "OF-CRENEAUX-ADULTES",
+      "titre": "Quatre créneaux vitrine pour adultes (français et peul, heure de Paris)",
+      "zone": "serveur",
+      "statut": "fait",
+      "pr": 785,
+      "preuve": "Migration 20261210203100 installée le 30/11, vérifiée : 9 offres publiées en production."
+    },
+    {
+      "id": "PARCOURS-FAMILLE",
+      "titre": "Refaire le parcours famille du choix de la classe, de bout en bout : jours, puis heures, puis vraie recherche, créneaux, envoi, suivi jusqu'au premier cours ; ce qui manque (genre, photo) demandé sur place ; Retour d'un pas, rien ne se perd",
+      "zone": "écrans",
+      "statut": "attente_directeur",
+      "pr": null,
+      "preuve": "Directeur, 01/12 : « il faudra refaire le parcours complet pour voir où ça mène, chaque bouton […] Il faut avoir une vision globale ». Constat et parcours proposé : docs/current/GESTION-CLASSES/maquettes/parcours-famille.html. Causes prouvées dans le code : bandeau « fiche à compléter » = genre manquant, envoyé vers « Informations » sans champ genre, par un go() qui perd la vitrine ; jours et heure gardés seulement dans l'écran ; recherche décorative (opacité seule, rien au téléphone, rond vert illisible en sombre) ; tranche d'âge en français dans l'arabe. Aucune demande envoyée en production en 3 jours. Attend D1 à D6 du directeur."
     }
   ]
 }
