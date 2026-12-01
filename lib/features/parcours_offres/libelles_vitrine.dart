@@ -4,6 +4,7 @@
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/vitrine.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 
 /// Le cote d'une classe ; `null` pour une classe mixte (la carte ne le dit pas).
 String? phraseCote(CoteVitrine? cote) => switch (cote) {
@@ -32,10 +33,14 @@ String? libelleTranche(String? code) {
   if (code == null) return null;
   final RegExpMatch? entre = RegExp(r'_(\d+)_(\d+)$').firstMatch(code);
   if (entre != null) {
-    return t.vitrine.trancheEntre(de: entre.group(1)!, a: entre.group(2)!);
+    return LibellesGroupe.insecable(
+      t.vitrine.trancheEntre(de: entre.group(1)!, a: entre.group(2)!),
+    );
   }
   final RegExpMatch? plus = RegExp(r'_(\d+)_plus$').firstMatch(code);
-  if (plus != null) return t.vitrine.tranchePlus(de: plus.group(1)!);
+  if (plus != null) {
+    return LibellesGroupe.insecable(t.vitrine.tranchePlus(de: plus.group(1)!));
+  }
   return null;
 }
 

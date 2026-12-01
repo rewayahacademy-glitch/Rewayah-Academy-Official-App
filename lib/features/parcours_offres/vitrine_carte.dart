@@ -17,6 +17,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
 import '../../core/offres/vitrine.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
@@ -73,7 +74,10 @@ class CarteVitrineVue extends ConsumerWidget {
       if (classe.isNotEmpty) (AppIcons.langue.repos, classe.join(' · ')),
       if (enseignants != null) (AppIcons.personne.repos, enseignants),
       if (duree != null)
-        (AppIcons.horloge.repos, t.vitrine.duree(duree: duree)),
+        (
+          AppIcons.horloge.repos,
+          LibellesGroupe.insecable(t.vitrine.duree(duree: duree)),
+        ),
     ];
 
     return AppCard(
