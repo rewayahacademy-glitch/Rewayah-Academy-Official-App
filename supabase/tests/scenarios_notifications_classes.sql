@@ -528,17 +528,23 @@ SELECT pg_temp.vrai(
 -- table ne part plus que dans l'application. classe_supprimee (section 7)
 -- n'y figure pas : aucune ligne courriels_sortants ; classe_creee foyer y
 -- figure : le courriel part toujours.
+-- Remplace le 01/12/2026 (directeur, docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md section 4 : « garder l'e-mail
+-- pour le plus important : l'affectation et le debut des cours » ; migration 20261210207300, PR #792) : la famille ne
+-- recoit plus que deux courriels sur le parcours d'une demande (tout_est_pret et premier_cours_demain) ; classe_creee
+-- (portees soi et foyer) part desormais dans l'application seulement, comme classe_supprimee.
 SELECT pg_temp.vrai(
   pg_temp.nombre('f27b0000-0000-0000-0000-000000000205', 'classe_supprimee') > 0
   AND NOT EXISTS (
     SELECT 1 FROM public.courriels_sortants c
       JOIN public.notifications n ON c.cle_idempotence = 'notification:' || n.id::text
      WHERE n.evenement = 'classe_supprimee')
-  AND EXISTS (
+  AND EXISTS (SELECT 1 FROM public.notifications n
+               WHERE n.evenement = 'classe_creee' AND n.params ->> 'portee' IN ('soi', 'foyer'))
+  AND NOT EXISTS (
     SELECT 1 FROM public.courriels_sortants c
       JOIN public.notifications n ON c.cle_idempotence = 'notification:' || n.id::text
      WHERE n.evenement = 'classe_creee' AND n.params ->> 'portee' IN ('soi', 'foyer')),
-  '8.3 classe fermee : application seulement ; classe creee : courriel a la famille');
+  '8.3 classe fermee et classe creee (famille) : application seulement (decision du 01/12/2026)');
 
 -- ------------------------------------------------------------------
 -- 9. RLS, identite de replication, publication (ligne 12 et 14).
