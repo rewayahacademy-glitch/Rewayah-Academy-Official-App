@@ -17,16 +17,22 @@ import '../../core/offres/port_offres_admin.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../admin_groupes/bas_de_feuille.dart';
-import 'offres_libelles.dart';
 
 /// La feuille de retrait d'une offre. Se ferme sur `true` si l'offre est
 /// retiree.
 class FeuilleRetraitOffre extends ConsumerStatefulWidget {
   /// Cree la feuille.
-  const FeuilleRetraitOffre({required this.offre, super.key});
+  const FeuilleRetraitOffre({
+    required this.offre,
+    required this.resume,
+    super.key,
+  });
 
-  /// L'offre a retirer.
-  final OffreAdmin offre;
+  /// L'identifiant du creneau publie a retirer.
+  final String offre;
+
+  /// Le creneau en une phrase (« Mardi, jeudi, samedi a 17:00 »).
+  final String resume;
 
   @override
   ConsumerState<FeuilleRetraitOffre> createState() =>
@@ -75,7 +81,7 @@ class _FeuilleRetraitOffreEtat extends ConsumerState<FeuilleRetraitOffre> {
     try {
       await ref
           .read(portOffresAdminProvider)
-          .retirer(widget.offre.id, motif: motif);
+          .retirer(widget.offre, motif: motif);
       return null;
     } on OffreAdminRefusee catch (e) {
       return t.admin.offres.refusee(motif: e.message);
@@ -93,7 +99,7 @@ class _FeuilleRetraitOffreEtat extends ConsumerState<FeuilleRetraitOffre> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         TexteSansCoupure(
-          resumeOffre(widget.offre),
+          widget.resume,
           key: const ValueKey<String>('retrait-resume'),
           style: textes.titleMedium,
         ),

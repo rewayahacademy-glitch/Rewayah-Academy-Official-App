@@ -29,6 +29,7 @@ class OptionChoix {
     this.illustration,
     this.disponible = true,
     this.raisonIndisponible,
+    this.dejaPris,
     this.cle,
   });
 
@@ -71,6 +72,14 @@ class OptionChoix {
   /// Pourquoi l'option est indisponible, affiche sous elle. A defaut, la
   /// carte dit seulement « Indisponible ».
   final String? raisonIndisponible;
+
+  /// VT-CARTES-E (directeur, 01/12/2026 : « la couleur d'une journée choisie
+  /// change de couleur, ou adopte un signe qui montre vraiment que c'est
+  /// indispo car déjà choisi ») : la marque d'une option indisponible parce
+  /// que deja prise (le rang d'un jour choisi : « 1er »). La carte passe en
+  /// sourdine (surface enfoncee, filet fin), une coche et cette marque
+  /// remplacent le repere. Sans effet sur une option disponible.
+  final String? dejaPris;
 }
 
 /// L'illustration d'une carte de choix, dessinee en code avec les jetons du
@@ -339,6 +348,7 @@ class _ChoiceCardGroupState extends State<ChoiceCardGroup> {
     raisonIndisponible: option.disponible
         ? null
         : option.raisonIndisponible ?? t.commun.choix.indisponible,
+    dejaPris: option.disponible ? null : option.dejaPris,
     retenue: _selection.contains(option.valeur),
     radio: !widget.selectionMultiple,
     verticale: verticale,
@@ -627,6 +637,7 @@ class _Carte extends StatelessWidget {
     this.exemple,
     this.illustration,
     this.raisonIndisponible,
+    this.dejaPris,
     this.verticale = false,
     this.compacte = false,
     this.bento,
@@ -677,6 +688,9 @@ class _Carte extends StatelessWidget {
   /// Non nul quand l'option est indisponible : la phrase affichee.
   final String? raisonIndisponible;
 
+  /// Non nul quand l'option est deja prise : la marque (« 1er »).
+  final String? dejaPris;
+
   bool get _disponible => raisonIndisponible == null;
 
   @override
@@ -693,7 +707,11 @@ class _Carte extends StatelessWidget {
     // (`docs/archive/2026-09-pre-remise-a-plat/design/01-systeme-visuel.md` section 3). La selection se dit
     // maintenant par la teinte douce et par le contour fort, qui est la seule
     // bordure porteuse de sens.
-    final AppColorPair paire = retenue ? page.washAccent : page.surfaceRaised;
+    final AppColorPair paire = retenue
+        ? page.washAccent
+        : dejaPris != null
+        ? page.surfaceSunken
+        : page.surfaceRaised;
     // QUESTIONNAIRE-FIN (directeur, 04/11/2026) : sur la marque, la carte
     // retenue est blanche, mais la description, l'anneau et le point
     // gardaient l'encre blanche de la page et disparaissaient. La carte lit
@@ -709,6 +727,7 @@ class _Carte extends StatelessWidget {
     // raison d'indisponibilite.
     final String lu = <String>[
       libelle,
+      ?dejaPris,
       ?description,
       ?explication,
       if (exemple != null) t.choix.exemple(texte: exemple!),
@@ -762,6 +781,8 @@ class _Carte extends StatelessWidget {
                   // porte le sens ; survol et pression : le filet fort.
                   filet: retenue
                       ? palette.inkAccent
+                      : dejaPris != null
+                      ? palette.borderHairline
                       : interaction
                       ? palette.borderStrong
                       : palette.borderResting,
@@ -848,7 +869,33 @@ extension on _Carte {
   /// cote `start` : radio en selection unique, case en selection multiple.
   /// Il double la teinte : une selection qui ne se lirait qu'a la couleur
   /// n'existerait pas pour un daltonien.
-  Widget get _repere => radio
+  ///
+  /// Une option deja prise montre a la place une coche et sa marque.
+  Widget get _repere => dejaPris != null
+      ? Builder(
+          builder: (BuildContext context) {
+            final AppPalette palette = AppPalette.of(context);
+            return Row(
+              key: const ValueKey<String>('choix-deja-pris'),
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  AppIcons.succes.actif,
+                  size: AppSpacing.xxl,
+                  color: palette.inkMuted.asIconTheme().color,
+                ),
+                Ecart.hXs,
+                Text(
+                  dejaPris!,
+                  style: palette.inkMuted.applyTo(
+                    Theme.of(context).textTheme.labelLarge ?? const TextStyle(),
+                  ),
+                ),
+              ],
+            );
+          },
+        )
+      : radio
       ? RadioChoix(retenue: retenue, disponible: _disponible)
       : CaseChoix(retenue: retenue, disponible: _disponible);
 
