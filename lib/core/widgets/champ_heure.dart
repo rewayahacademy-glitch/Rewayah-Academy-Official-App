@@ -93,6 +93,7 @@ class _ChampHeureState extends State<ChampHeure> {
   }
 
   bool _illisible = false;
+  final MenuController _menu = MenuController();
 
   /// Le texte a change : l'heure lue part a l'ecran, seulement si elle
   /// differe de celle qu'il connait (le menu reecrit le texte de l'heure
@@ -102,6 +103,11 @@ class _ChampHeureState extends State<ChampHeure> {
     final int? h = ChampHeure.lire(texte);
     final bool illisible = texte.isNotEmpty && h == null;
     if (illisible != _illisible) setState(() => _illisible = illisible);
+    // Une heure ecrite en entier (« 17 », « 09 ») ferme la liste : le bouton
+    // de la page reste a un toucher.
+    if (h != null && RegExp(r'\d{2}').hasMatch(texte) && _menu.isOpen) {
+      _menu.close();
+    }
     if (h != widget.valeur) widget.onChange(h);
   }
 
@@ -117,6 +123,7 @@ class _ChampHeureState extends State<ChampHeure> {
   Widget build(BuildContext context) => DropdownMenu<int>(
     key: ChampHeure.champKey,
     controller: _texte,
+    menuController: _menu,
     initialSelection: widget.valeur,
     requestFocusOnTap: true,
     enableFilter: true,

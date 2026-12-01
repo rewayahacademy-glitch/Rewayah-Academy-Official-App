@@ -678,7 +678,10 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     return <String>[
       joindre(<String>[
         if (premiere.isNotEmpty) premiere,
-        if (langue != null) t.vitrine.enLangue(langue: langue),
+        if (langue != null)
+          premiere.isEmpty
+              ? t.vitrine.enLangue(langue: langue)
+              : minuscule(t.vitrine.enLangue(langue: langue)),
       ]),
       t.vitrine.heuresDe(
         deVille: deDevant(villeDuFuseauLibelle(widget.fuseau)),

@@ -51,9 +51,19 @@ String libelleJourVitrine(int jour) =>
 /// virgule latine).
 String joindre(Iterable<String> mots) => mots.join(t.vitrine.virgule);
 
+/// La premiere lettre en majuscule (« Mardi, jeudi »), sans effet en arabe.
+String majuscule(String texte) =>
+    texte.isEmpty ? texte : '${texte[0].toUpperCase()}${texte.substring(1)}';
+
+/// La premiere lettre en minuscule, pour un groupe pose apres une virgule
+/// (« Garcons de 6 a 9 ans, en francais »).
+String minuscule(String texte) =>
+    texte.isEmpty ? texte : '${texte[0].toLowerCase()}${texte.substring(1)}';
+
 /// Les jours d'une carte, en toutes lettres, dans l'ordre du serveur.
-String joursDeCarte(List<CreneauVitrine> creneaux) =>
-    joindre(creneaux.map((CreneauVitrine c) => libelleJourVitrine(c.jour)));
+String joursDeCarte(List<CreneauVitrine> creneaux) => majuscule(
+  joindre(creneaux.map((CreneauVitrine c) => libelleJourVitrine(c.jour))),
+);
 
 /// Les heures d'une carte : une seule quand elles coincident, sinon chacune.
 String heuresDeCarte(List<CreneauVitrine> creneaux) {

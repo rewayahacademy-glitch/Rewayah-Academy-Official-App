@@ -324,9 +324,11 @@ class _Semaine extends StatelessWidget {
                         child: Text(
                           LocaleSettings.currentLocale == AppLocale.ar
                               ? libelleJourVitrine(j)
-                              : libelleJourVitrine(
-                                  j,
-                                ).characters.take(3).toString(),
+                              : majuscule(
+                                  libelleJourVitrine(
+                                    j,
+                                  ).characters.take(3).toString(),
+                                ),
                           style: palette.inkMuted.applyTo(
                             textes.labelSmall ?? const TextStyle(),
                           ),

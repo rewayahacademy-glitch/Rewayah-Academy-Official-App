@@ -11,6 +11,8 @@ import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
@@ -45,27 +47,53 @@ ParcoursApprenant _personnalise({
   fuseauChange: fuseauChange,
 );
 
-/// « Trouver les meilleurs creneaux » puis la recherche jusqu'aux cartes.
+/// VT-STOCK-E : les trois jours un par un, l'heure (« 17 »), la recherche,
+/// jusqu'aux places.
 Future<void> _versCartes(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1280, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text(t.vitrine.accueilAction));
+  for (final int j in <int>[2, 4, 6]) {
+    final Finder jour = find.byKey(ValueKey<String>('vitrine-jour-$j'));
+    await tester.ensureVisible(jour);
+    await tester.pumpAndSettle();
+    await tester.tap(jour);
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(ChampHeure.champKey),
+      matching: find.byType(TextField),
+    ),
+    '17',
+  );
   await tester.pumpAndSettle();
-  await tester.tap(find.text(t.vitrine.accueilAction));
+  await tester.ensureVisible(find.text(t.vitrine.chercher));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(t.vitrine.chercher));
+  // La recherche tourne en boucle tant que le serveur cherche : pas de
+  // pumpAndSettle avant la fin.
+  await tester.pump();
+  await tester.pump(AppMouvement.vitrineRechercheMin);
+  await tester.pump();
   await tester.pumpAndSettle();
 }
 
-/// Choisit la premiere carte, puis « Envoyer mes choix ».
+/// Touche la premiere place, « Choisir ce creneau », puis « Envoyer la
+/// demande ».
 Future<void> _choisirEtEnvoyer(WidgetTester tester) async {
-  await tester.ensureVisible(find.text(t.vitrine.choisirCourt).first);
+  await tester.ensureVisible(find.byKey(const ValueKey<String>('carte-demo-a')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(t.vitrine.choisirCourt).first);
+  await tester.tap(find.byKey(const ValueKey<String>('carte-demo-a')));
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text(t.vitrine.envoyerChoix));
+  await tester.ensureVisible(find.text(t.vitrine.choisir));
   await tester.pumpAndSettle();
-  await tester.tap(find.text(t.vitrine.envoyerChoix));
+  await tester.tap(find.text(t.vitrine.choisir));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text(t.vitrine.envoyer));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(t.vitrine.envoyer));
   await tester.pumpAndSettle();
 }
 
@@ -365,7 +393,7 @@ void main() {
       await _versCartes(tester);
       await _choisirEtEnvoyer(tester);
 
-      expect(vitrine.choix, <String>['demo-1']);
+      expect(vitrine.choix, <String>['demo-a']);
       // La page relit un brouillon NEUF : ni page retenue, ni age repondu.
       final BrouillonParcours? apres = conteneur.read(
         brouillonsParcoursProvider,
@@ -373,11 +401,11 @@ void main() {
       expect(apres?.page, isNull);
       expect(apres?.cohorte, isNull);
       // La confirmation reste lisible pendant cette visite.
-      expect(find.text(t.vitrine.vosChoixTitre), findsOneWidget);
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
     });
 
-    testWidgets('aucune carte : « les creneaux ouvrent bientot », pas un ecran '
-        'vide, et le lien d un autre creneau reste', (
+    testWidgets('aucune place : une phrase vraie, jamais un formulaire de '
+        'creneau', (
       WidgetTester tester,
     ) async {
       final FauxServiceOffres faux = FauxServiceOffres(
@@ -393,10 +421,10 @@ void main() {
           ],
         ),
       );
-      await tester.pumpAndSettle();
+      await _versCartes(tester);
 
-      expect(find.text(t.vitrine.aucuneTitre), findsOneWidget);
-      expect(find.text(t.vitrine.choisirCourt), findsNothing);
+      expect(find.text(t.vitrine.videTitre), findsOneWidget);
+      expect(find.text(t.vitrine.choisir), findsNothing);
     });
 
     testWidgets('choisir un creneau envoie une DEMANDE, jamais une place', (
@@ -432,8 +460,9 @@ void main() {
       await _choisirEtEnvoyer(tester);
 
       expect(vitrine.choix.length, 1);
-      // « Vos choix » : les etapes sont dites, jamais une place reservee.
-      expect(find.text(t.vitrine.vosChoixTitre), findsOneWidget);
+      // « Demande envoyee » : les etapes sont dites, jamais une place
+      // reservee.
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
       expect(find.textContaining('place est réservée'), findsNothing);
     });
 
@@ -469,8 +498,7 @@ void main() {
       await tester.tap(find.text(t.parcours.changerHoraire));
       await tester.pumpAndSettle();
 
-      expect(find.text(t.vitrine.titre), findsWidgets);
-      expect(find.text(t.vitrine.accueilAction), findsOneWidget);
+      expect(find.text(t.vitrine.jours1), findsOneWidget);
     });
 
     testWidgets('backend du parcours absent : indisponible honnete', (
@@ -631,7 +659,7 @@ void main() {
       expect(find.text(t.choix.autre), findsNothing);
     });
 
-    testWidgets('les six reponses partent ENSEMBLE, jamais a moitie', (
+    testWidgets('les cinq reponses partent ENSEMBLE, jamais a moitie', (
       WidgetTester tester,
     ) async {
       final FauxServiceOffres faux = FauxServiceOffres(
@@ -668,11 +696,11 @@ void main() {
       // Aucune branche cote client : l'objectif est demande aussi au
       // debutant (REVUE LA-F, branches serveur seulement).
       expect(find.text(t.parcours.objectifQuestion), findsOneWidget);
-      await repondre(libelleObjectif(ObjectifApprentissage.apprendreALire));
       // Rien n'est parti avant la derniere question.
       expect(faux.profilsEnregistres, isEmpty);
-
-      await toucher(find.text(t.commun.continuer));
+      // VT-STOCK-E : la question des moments a disparu ; l'objectif est la
+      // derniere question, son « Continuer » enregistre le profil.
+      await repondre(libelleObjectif(ObjectifApprentissage.apprendreALire));
 
       expect(faux.profilsEnregistres.length, 1);
       expect(faux.profilsEnregistres.single.cohorteCode, 'enfant_8_10');
@@ -731,10 +759,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // On ouvre directement sur « Choisir la classe » : ne jamais
+        // On ouvre directement sur le parcours de la vitrine : ne jamais
         // redemander ce que l'on sait deja.
-        expect(find.text(t.vitrine.titre), findsWidgets);
-        expect(find.text(t.vitrine.accueilAction), findsOneWidget);
+        expect(find.text(t.vitrine.jours1), findsOneWidget);
         expect(
           find.text(t.parcours.ageQuestion(prenom: 'Amina')),
           findsNothing,
@@ -830,7 +857,7 @@ void main() {
           await tester.tap(find.text(t.parcours.voirHoraires));
           await tester.pumpAndSettle();
 
-          expect(find.text(t.vitrine.accueilAction), findsOneWidget);
+          expect(find.text(t.vitrine.jours1), findsOneWidget);
         },
       );
     },
@@ -964,18 +991,17 @@ void main() {
         // Le premier geste part, mais son envoi reste en attente : un second
         // toucher pendant cette fenetre n'a aucune prise.
         await _versCartes(tester);
-        await tester.ensureVisible(find.text(t.vitrine.choisirCourt).first);
+        await tester.tap(find.byKey(const ValueKey<String>('carte-demo-a')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text(t.vitrine.choisirCourt).first);
+        await tester.ensureVisible(find.text(t.vitrine.choisir));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text(t.vitrine.envoyerChoix));
+        await tester.tap(find.text(t.vitrine.choisir));
         await tester.pumpAndSettle();
-        await tester.tap(find.text(t.vitrine.envoyerChoix));
+        await tester.ensureVisible(find.text(t.vitrine.envoyer));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.vitrine.envoyer));
         await tester.pump();
-        await tester.tap(
-          find.text(t.vitrine.envoyerChoix),
-          warnIfMissed: false,
-        );
+        await tester.tap(find.text(t.vitrine.envoyer), warnIfMissed: false);
         await tester.pump();
 
         attente.complete();
@@ -1099,7 +1125,6 @@ class _VitrineLente extends VitrineDemo {
     required String carte,
     required String fuseau,
     required String cle,
-    VoeuVitrine? voeu,
   }) async {
     await _attente.future;
     return super.choisir(
@@ -1107,7 +1132,6 @@ class _VitrineLente extends VitrineDemo {
       carte: carte,
       fuseau: fuseau,
       cle: cle,
-      voeu: voeu,
     );
   }
 }
