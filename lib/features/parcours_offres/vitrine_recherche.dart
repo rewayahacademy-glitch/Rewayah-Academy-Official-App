@@ -336,6 +336,7 @@ class _Semaine extends StatelessWidget {
                       ),
                       Ecart.vXs,
                       SizedBox(
+                        width: double.infinity,
                         height: AppSpacing.section,
                         child: ClipRRect(
                           borderRadius: AppRadius.arrondiSm,

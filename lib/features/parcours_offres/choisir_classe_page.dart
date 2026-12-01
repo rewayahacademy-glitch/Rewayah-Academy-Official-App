@@ -183,7 +183,17 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       );
       return;
     }
-    if (b.pile.length <= 1 || b.courante == EtapeVitrine.envoyee) {
+    // Le genre, une fois confirme par le serveur, ne se redemande pas : le
+    // pas d'avant est alors l'Accueil.
+    final SujetVitrine? s = _sujet;
+    final bool versGenreConnu =
+        b.pile.length == 2 &&
+        b.pile.first == EtapeVitrine.genre &&
+        s != null &&
+        !_genreInconnu(s);
+    if (b.pile.length <= 1 ||
+        b.courante == EtapeVitrine.envoyee ||
+        versGenreConnu) {
       _quitter();
       return;
     }
@@ -929,16 +939,13 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       enfant: CarteLignes(
         key: const ValueKey<String>('vitrine-recap'),
         lignes: <Widget>[
-          LigneCleValeur(cle: t.vitrine.recapEleve, valeur: c.prenom),
+          _Ligne(cle: t.vitrine.recapEleve, valeur: c.prenom),
           if (carte != null)
-            LigneCleValeur(
-              cle: t.vitrine.recapCreneau,
-              valeur: creneauDeCarte(carte),
-            ),
+            _Ligne(cle: t.vitrine.recapCreneau, valeur: creneauDeCarte(carte)),
           if (langue != null)
-            LigneCleValeur(cle: t.vitrine.recapLangue, valeur: langue),
+            _Ligne(cle: t.vitrine.recapLangue, valeur: langue),
           if (classe != null)
-            LigneCleValeur(cle: t.vitrine.recapClasse, valeur: classe),
+            _Ligne(cle: t.vitrine.recapClasse, valeur: classe),
         ],
       ),
     );
@@ -980,7 +987,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           if (carte != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
-                LigneCleValeur(
+                _Ligne(
                   cle: t.vitrine.recapCreneau,
                   valeur: creneauDeCarte(carte),
                 ),
@@ -992,7 +999,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             key: const ValueKey<String>('vitrine-suite'),
             lignes: <Widget>[
               for (int i = 0; i < etapes.length; i++)
-                LigneCleValeur(
+                _Ligne(
                   cle: etapes[i].$1,
                   valeur: etapes[i].$2
                       ? t.vitrine.suiteFait
@@ -1045,6 +1052,25 @@ class _Contexte {
   final int total;
   final bool horsLigne;
   final EleveDuFoyer? eleve;
+}
+
+/// Une ligne cle et valeur d'une [CarteLignes], a la marge de la carte.
+class _Ligne extends StatelessWidget {
+  const _Ligne({
+    required this.cle,
+    required this.valeur,
+    this.valeurForte = false,
+  });
+
+  final String cle;
+  final String valeur;
+  final bool valeurForte;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    child: LigneCleValeur(cle: cle, valeur: valeur, valeurForte: valeurForte),
+  );
 }
 
 /// Un refus ou un echec, dit en une phrase au-dessus du bouton.
