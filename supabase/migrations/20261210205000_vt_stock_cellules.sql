@@ -234,14 +234,15 @@ BEGIN
     SELECT ARRAY(SELECT b + 1 FROM pg_catalog.generate_series(0, 6) b WHERE (t.n >> b) & 1 = 1 ORDER BY b) AS jours
       FROM pg_catalog.generate_series(1, 127) t(n)
   ),
+  -- Les minutes a plat d'une cellule (seance par seance, puis semaine par semaine), en une jointure.
   brut AS (
-    SELECT tr.jours, hh.h,
-           (SELECT pg_catalog.array_agg(w.v ORDER BY u.o, w.o)
-              FROM pg_catalog.unnest(tr.jours) WITH ORDINALITY u(j, o)
-              JOIN jour_ok ON jour_ok.d = u.j AND jour_ok.h = hh.h
-              CROSS JOIN LATERAL pg_catalog.unnest(jour_ok.m) WITH ORDINALITY w(v, o)) AS m
-      FROM tr CROSS JOIN pg_catalog.generate_series(0, 23) hh(h)
+    SELECT tr.jours, jour_ok.h, pg_catalog.array_agg(w.v ORDER BY u.o, w.o) AS m
+      FROM tr
+      CROSS JOIN LATERAL pg_catalog.unnest(tr.jours) WITH ORDINALITY u(j, o)
+      JOIN jour_ok ON jour_ok.d = u.j
+      CROSS JOIN LATERAL pg_catalog.unnest(jour_ok.m) WITH ORDINALITY w(v, o)
      WHERE pg_catalog.cardinality(tr.jours) = v_k
+     GROUP BY tr.jours, jour_ok.h
   ),
   -- Une cellule n'existe que si ses v_k seances passent la regle de nuit. Jeton : celui des autres cartes (type|langue|signature).
   cel AS MATERIALIZED (
@@ -255,20 +256,21 @@ BEGIN
              WHERE pg_catalog.cardinality(b.m) = 4 * v_k) q
      ORDER BY q.jeton, q.jours, q.h
   ),
-  -- UN SEUL appel, en ensembles, pour toutes les cellules (OF-S4a).
+  -- UN SEUL appel, en ensembles, pour toutes les cellules (OF-S4a) ; sa reponse est depliee une fois en lignes.
   nb AS MATERIALIZED (
-    SELECT private.of_nombres_cartes(p_eleve,
+    SELECT x.key AS jeton, (x.value ->> 'nb_enseignants')::integer AS n, (x.value ->> 'nb_langues')::integer AS nl,
+           x.value -> 'langues' AS ls
+      FROM pg_catalog.jsonb_each(private.of_nombres_cartes(p_eleve,
              (SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
                        'jeton', c.jeton, 'langue', v_s.langue, 'groupe', NULL, 'creneaux', c.cren)), '[]'::jsonb)
-                FROM cel c)) AS o
+                FROM cel c))) x
   ),
   garde AS (
-    SELECT c.*, (nb.o -> c.jeton ->> 'nb_enseignants')::integer AS n,
-           (nb.o -> c.jeton ->> 'nb_langues')::integer AS nl, nb.o -> c.jeton -> 'langues' AS ls,
+    SELECT c.*, nb.n, nb.nl, nb.ls,
            coalesce((SELECT pg_catalog.count(*)::integer FROM pg_catalog.unnest(c.jours) j WHERE j = ANY (v_vj)), 0) AS communs,
            coalesce((SELECT pg_catalog.min(pg_catalog.abs(c.h - x)) FROM pg_catalog.unnest(v_vh) x), 0) AS ecart
-      FROM cel c CROSS JOIN nb
-     WHERE (nb.o -> c.jeton ->> 'nb_enseignants')::integer >= v_min
+      FROM cel c JOIN nb ON nb.jeton = c.jeton
+     WHERE nb.n >= v_min
   )
   SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
            'jeton', g.jeton,

@@ -383,19 +383,20 @@ DO $cas$ DECLARE adm uuid; e uuid; i integer; r jsonb; t0 timestamptz; ms numeri
     PERFORM pg_temp.mk_offre(adm, 'enfant', 'francais',
       CASE i % 3 WHEN 0 THEN ARRAY[1, 3, 5] WHEN 1 THEN ARRAY[2, 4, 6] ELSE ARRAY[3, 6, 7] END, 16 + i % 5);
   END LOOP;
-  -- Chaque candidat : quatre a six plages de deux a quatre heures, le soir en semaine et le jour le week-end, dans quatre fuseaux.
+  -- Trois profils d'heures declarees (le cas le plus lourd : presque toutes les cellules existent, comme en production ou
+  -- les 35 triplets sont couverts) : tous les jours de 8 h a 22 h ; la semaine de 17 h a 22 h et le week-end de 9 h a 13 h ;
+  -- quatre jours tournants de 16 h a 20 h. Deux genres, cinq jeux de langues, quatre publics, quatre fuseaux.
   FOR i IN 1 .. 400 LOOP
     PERFORM pg_temp.cand((ARRAY['male', 'female'])[1 + i % 2],
       CASE i % 5 WHEN 0 THEN ARRAY['francais'] WHEN 1 THEN ARRAY['english'] WHEN 2 THEN ARRAY['francais', 'english'] WHEN 3 THEN ARRAY['ar', 'francais'] ELSE ARRAY['poular'] END,
       CASE i % 4 WHEN 0 THEN ARRAY['6_9', '10_13'] WHEN 1 THEN ARRAY['10_13', '14_17'] WHEN 2 THEN ARRAY['6_9'] ELSE ARRAY['adultes', '6_9'] END,
-      pg_catalog.jsonb_build_array(
-        pg_catalog.jsonb_build_object('jour', 1 + i % 5, 'debut', lpad((16 + i % 4)::text, 2, '0') || ':00', 'fin', lpad((19 + i % 4)::text, 2, '0') || ':00'),
-        pg_catalog.jsonb_build_object('jour', 1 + (i + 2) % 5, 'debut', lpad((17 + i % 3)::text, 2, '0') || ':00', 'fin', lpad((20 + i % 3)::text, 2, '0') || ':00'),
-        pg_catalog.jsonb_build_object('jour', 1 + (i + 4) % 5, 'debut', lpad((16 + i % 4)::text, 2, '0') || ':00', 'fin', lpad((19 + i % 4)::text, 2, '0') || ':00'),
-        pg_catalog.jsonb_build_object('jour', 6, 'debut', lpad((8 + i % 6)::text, 2, '0') || ':00', 'fin', lpad((12 + i % 6)::text, 2, '0') || ':00'),
-        pg_catalog.jsonb_build_object('jour', 7, 'debut', lpad((9 + i % 5)::text, 2, '0') || ':00', 'fin', lpad((13 + i % 5)::text, 2, '0') || ':00'),
-        pg_catalog.jsonb_build_object('jour', 1 + (i + 1) % 5, 'debut', '18:00', 'fin', '21:00')),
-      (ARRAY['Europe/Paris', 'Africa/Dakar', 'Europe/London', 'Africa/Casablanca'])[1 + i % 4]);
+      CASE i % 3
+        WHEN 0 THEN pg_temp.disp(ARRAY[1, 2, 3, 4, 5, 6, 7], '08:00', '22:00')
+        WHEN 1 THEN pg_temp.disp(ARRAY[1, 2, 3, 4, 5], '17:00', '22:00') || pg_temp.disp(ARRAY[6, 7], '09:00', '13:00')
+        ELSE pg_temp.disp(ARRAY[1 + i % 7, 1 + (i + 2) % 7, 1 + (i + 4) % 7, 1 + (i + 5) % 7], '16:00', '20:00') END,
+      -- Le fuseau ne suit ni le genre ni le public (i / 7) ; Dakar et Casablanca ne changent pas d'heure comme Paris : leurs
+      -- candidats ne comptent pas pour une famille de Paris (regle des quatre semaines d'OF-S4a), Londres compte.
+      (ARRAY['Europe/Paris', 'Africa/Dakar', 'Europe/London', 'Africa/Casablanca'])[1 + (i / 7) % 4]);
   END LOOP;
   FOR i IN 1 .. 8 LOOP
     PERFORM pg_temp.mk_dispo(pg_temp.mk_ens('female', ARRAY['francais', 'english'], 'Recrute'), ARRAY[1, 3, 5], ARRAY[8 + i, 8 + i, 8 + i]);
