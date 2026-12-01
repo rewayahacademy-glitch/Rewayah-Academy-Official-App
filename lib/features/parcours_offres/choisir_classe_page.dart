@@ -220,11 +220,17 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       _erreur = null;
     });
     try {
-      await port.renseignerGenre(
-        eleveId: widget.eleveId,
-        genre: genre,
-        cle: _b.cle,
-      );
+      try {
+        await port.renseignerGenre(
+          eleveId: widget.eleveId,
+          genre: genre,
+          cle: _b.cle,
+        );
+      } on GenreNonConfirme catch (e) {
+        // Deja connu du serveur (pose ailleurs entre-temps) : rien a redire,
+        // le parcours continue.
+        if (e.code != 'genre_deja_renseigne') rethrow;
+      }
       if (!mounted) return;
       ref.invalidate(vitrineProvider);
       _changer(
