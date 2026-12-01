@@ -156,7 +156,7 @@ class _EtatDetail extends ConsumerState<FeuilleDetailDemande> {
             ? k.aucunCreneau
             : creneauDeuxHeures(l.creneauParis, l.creneauFamille),
       ),
-      if (l.sourceMots case final String s) (k.origine, s),
+      (k.origine, sourceEnMots(l)),
       (k.attente, attenteEnMots(l.attenteMinutes)),
       if (l.priseEnCharge case final PriseEnCharge p when p.nom.isNotEmpty)
         (

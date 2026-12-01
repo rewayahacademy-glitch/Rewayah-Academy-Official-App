@@ -772,7 +772,7 @@ class _TableFile extends StatelessWidget {
         ColonneDonnees<LigneDemandeCreneau>(
           titre: k.origine,
           flex: 2,
-          texte: (LigneDemandeCreneau l) => l.sourceMots ?? '',
+          texte: sourceEnMots,
         ),
         ColonneDonnees<LigneDemandeCreneau>(
           titre: k.attente,

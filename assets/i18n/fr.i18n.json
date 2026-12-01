@@ -20700,6 +20700,12 @@
     }
   },
   "cy": {
+    "sources": {
+      "personnalisee": "Une place de la vitrine",
+      "offre": "Un créneau publié",
+      "classe": "Une classe existante",
+      "avantVitrine": "Aucun horaire ne convenait, avant la vitrine"
+    },
     "barre": "Demandes de créneaux",
     "titre": "Demandes de créneaux",
     "contexte": "Les demandes des familles pour des jours et une heure, des plus anciennes aux plus récentes.",

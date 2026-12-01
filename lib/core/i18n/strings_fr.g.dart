@@ -5386,6 +5386,7 @@ class Traductions$cy$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$cy$sources$fr sources = Traductions$cy$sources$fr.internal(_root);
 
 	/// fr: 'Demandes de créneaux'
 	String get barre => 'Demandes de créneaux';
@@ -30997,6 +30998,27 @@ class Traductions$vitrine$refus$fr {
 
 	/// fr: 'Cette place n'est plus proposée. Choisissez une autre place.'
 	String get autre => 'Cette place n\'est plus proposée. Choisissez une autre place.';
+}
+
+// Path: cy.sources
+class Traductions$cy$sources$fr {
+	Traductions$cy$sources$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une place de la vitrine'
+	String get personnalisee => 'Une place de la vitrine';
+
+	/// fr: 'Un créneau publié'
+	String get offre => 'Un créneau publié';
+
+	/// fr: 'Une classe existante'
+	String get classe => 'Une classe existante';
+
+	/// fr: 'Aucun horaire ne convenait, avant la vitrine'
+	String get avantVitrine => 'Aucun horaire ne convenait, avant la vitrine';
 }
 
 // Path: cy.creneau
@@ -84475,6 +84497,10 @@ extension on Traductions {
 			'vitrine.refus.langueInconnue' => 'La langue du cours n\'est pas connue. Modifiez vos réponses, puis choisissez de nouveau.',
 			'vitrine.refus.creneauManquant' => 'Choisissez trois jours et une heure, puis cherchez de nouveau.',
 			'vitrine.refus.autre' => 'Cette place n\'est plus proposée. Choisissez une autre place.',
+			'cy.sources.personnalisee' => 'Une place de la vitrine',
+			'cy.sources.offre' => 'Un créneau publié',
+			'cy.sources.classe' => 'Une classe existante',
+			'cy.sources.avantVitrine' => 'Aucun horaire ne convenait, avant la vitrine',
 			'cy.barre' => 'Demandes de créneaux',
 			'cy.titre' => 'Demandes de créneaux',
 			'cy.contexte' => 'Les demandes des familles pour des jours et une heure, des plus anciennes aux plus récentes.',

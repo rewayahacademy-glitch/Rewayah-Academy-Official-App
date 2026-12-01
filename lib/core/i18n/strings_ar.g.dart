@@ -2910,6 +2910,7 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$cy$sources$ar sources = _Traductions$cy$sources$ar._(_root);
 	@override String get barre => 'طلبات المواعيد';
 	@override String get titre => 'طلبات المواعيد';
 	@override String get contexte => 'طلبات الأسر لأيام وساعة، من الأقدم إلى الأحدث.';
@@ -15388,6 +15389,19 @@ class _Traductions$vitrine$refus$ar extends Traductions$vitrine$refus$fr {
 	@override String get langueInconnue => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.';
 	@override String get creneauManquant => 'اختر ثلاثة أيام وساعة، ثم ابحث من جديد.';
 	@override String get autre => 'هذا المقعد لم يعد متاحًا. اختر مقعدًا آخر.';
+}
+
+// Path: cy.sources
+class _Traductions$cy$sources$ar extends Traductions$cy$sources$fr {
+	_Traductions$cy$sources$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get personnalisee => 'مقعد من الواجهة';
+	@override String get offre => 'موعد منشور';
+	@override String get classe => 'فصل قائم';
+	@override String get avantVitrine => 'لم يناسبهم أي موعد، قبل الواجهة';
 }
 
 // Path: cy.creneau
@@ -52157,6 +52171,10 @@ extension on TraductionsAr {
 			'vitrine.refus.langueInconnue' => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.',
 			'vitrine.refus.creneauManquant' => 'اختر ثلاثة أيام وساعة، ثم ابحث من جديد.',
 			'vitrine.refus.autre' => 'هذا المقعد لم يعد متاحًا. اختر مقعدًا آخر.',
+			'cy.sources.personnalisee' => 'مقعد من الواجهة',
+			'cy.sources.offre' => 'موعد منشور',
+			'cy.sources.classe' => 'فصل قائم',
+			'cy.sources.avantVitrine' => 'لم يناسبهم أي موعد، قبل الواجهة',
 			'cy.barre' => 'طلبات المواعيد',
 			'cy.titre' => 'طلبات المواعيد',
 			'cy.contexte' => 'طلبات الأسر لأيام وساعة، من الأقدم إلى الأحدث.',

@@ -2827,6 +2827,7 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$cy$sources$en sources = _Traductions$cy$sources$en._(_root);
 	@override String get barre => 'Slot requests';
 	@override String get titre => 'Slot requests';
 	@override String get contexte => 'Families\' requests for days and a time, oldest first.';
@@ -14827,6 +14828,19 @@ class _Traductions$vitrine$refus$en extends Traductions$vitrine$refus$fr {
 	@override String get langueInconnue => 'The course language is not known. Edit your answers, then choose again.';
 	@override String get creneauManquant => 'Choose three days and a time, then search again.';
 	@override String get autre => 'This place is no longer offered. Choose another place.';
+}
+
+// Path: cy.sources
+class _Traductions$cy$sources$en extends Traductions$cy$sources$fr {
+	_Traductions$cy$sources$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get personnalisee => 'A place in the showcase';
+	@override String get offre => 'A published slot';
+	@override String get classe => 'An existing class';
+	@override String get avantVitrine => 'No time suited them, before the showcase';
 }
 
 // Path: cy.creneau
@@ -51042,6 +51056,10 @@ extension on TraductionsEn {
 			'vitrine.refus.langueInconnue' => 'The course language is not known. Edit your answers, then choose again.',
 			'vitrine.refus.creneauManquant' => 'Choose three days and a time, then search again.',
 			'vitrine.refus.autre' => 'This place is no longer offered. Choose another place.',
+			'cy.sources.personnalisee' => 'A place in the showcase',
+			'cy.sources.offre' => 'A published slot',
+			'cy.sources.classe' => 'An existing class',
+			'cy.sources.avantVitrine' => 'No time suited them, before the showcase',
 			'cy.barre' => 'Slot requests',
 			'cy.titre' => 'Slot requests',
 			'cy.contexte' => 'Families\' requests for days and a time, oldest first.',

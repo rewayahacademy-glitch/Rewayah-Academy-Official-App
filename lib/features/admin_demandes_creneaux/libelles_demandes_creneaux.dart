@@ -69,9 +69,19 @@ String publicEnMots(PublicDemande p) {
       };
 }
 
-/// Le nom de la langue, jamais son code.
+/// Le nom de la langue, jamais son code (« Français »).
 String langueEnMots(String? code, List<LangueCours> lues) =>
-    nomLangueVitrine(code, lues) ?? '';
+    majuscule(nomLangueVitrine(code, lues) ?? '');
+
+/// D'ou vient la demande, dans la langue de l'ecran (le serveur ne rend ses
+/// mots qu'en francais : ils ne servent que pour une source inconnue).
+String sourceEnMots(LigneDemandeCreneau l) => switch (l.source) {
+  'personnalisee' => t.cy.sources.personnalisee,
+  'offre' => t.cy.sources.offre,
+  'classe' => t.cy.sources.classe,
+  'avant_vitrine' => t.cy.sources.avantVitrine,
+  _ => l.sourceMots ?? '',
+};
 
 /// L'attente : « 35 min », « 5 h », « 3 j ».
 String attenteEnMots(int? minutes) {

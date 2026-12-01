@@ -20712,6 +20712,12 @@
     }
   },
   "cy": {
+    "sources": {
+      "personnalisee": "A place in the showcase",
+      "offre": "A published slot",
+      "classe": "An existing class",
+      "avantVitrine": "No time suited them, before the showcase"
+    },
     "barre": "Slot requests",
     "titre": "Slot requests",
     "contexte": "Families' requests for days and a time, oldest first.",
