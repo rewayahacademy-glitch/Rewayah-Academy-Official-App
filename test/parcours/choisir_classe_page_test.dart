@@ -17,7 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+
 import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
@@ -140,7 +140,9 @@ class _Port implements PortVitrine {
       ),
       cartes: curseur == null
           ? cartes
-          : <CarteVitrine>[_cellule('k-suite', <int>[1, 3, 5], 17, n: 4)],
+          : <CarteVitrine>[
+              _cellule('k-suite', <int>[1, 3, 5], 17, n: 4),
+            ],
       suite: SuiteVitrine.autres,
       curseurSuivant: curseur == null ? this.curseur : null,
     );
@@ -552,9 +554,8 @@ void main() {
       expect(find.text('accueil'), findsNothing);
       // La photo est posee (l'editeur relit le foyer) : Continuer paraît.
       _eleves = <EleveDuFoyer>[_eleve(cleAvatar: 'photo-1')];
-      ProviderScope.containerOf(
-        tester.element(find.byType(ChoisirClassePage)),
-      ).invalidate(elevesDuFoyerProvider);
+      ProviderScope.containerOf(tester.element(find.byType(ChoisirClassePage)))
+          .invalidate(elevesDuFoyerProvider);
       await tester.pumpAndSettle();
       await _toucher(tester, find.text(t.commun.continuer));
 
@@ -579,7 +580,9 @@ void main() {
         'formulaire', (WidgetTester tester) async {
       _vue(tester, 390, 844);
       final _Port port = _Port(
-        cartes: <CarteVitrine>[_cellule('k-p', <int>[2, 4, 6], 6)],
+        cartes: <CarteVitrine>[
+          _cellule('k-p', <int>[2, 4, 6], 6),
+        ],
       );
       await tester.pumpWidget(_ecran(port: port));
       await tester.pumpAndSettle();
@@ -737,11 +740,8 @@ void main() {
       for (final String langue in <String>['fr', 'en', 'ar']) {
         final Map<String, dynamic> vitrine =
             (jsonDecode(
-                      File(
-                        'assets/i18n/$langue.i18n.json',
-                      ).readAsStringSync(),
-                    )
-                    as Map<String, dynamic>)['vitrine']
+                  File('assets/i18n/$langue.i18n.json').readAsStringSync(),
+                ) as Map<String, dynamic>)['vitrine']
                 as Map<String, dynamic>;
         for (final String cle in clesRetirees) {
           expect(vitrine.containsKey(cle), isFalse, reason: '$langue : $cle');

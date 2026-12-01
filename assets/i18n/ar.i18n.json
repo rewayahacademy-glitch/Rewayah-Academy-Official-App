@@ -12274,6 +12274,7 @@
     "titre": "مسار ⁨{dePrenom}⁩",
     "intro": "بعض الأسئلة لتخصيص مسارك. لن ترى بعدها إلا المواعيد والخيارات المناسبة لوضعك.",
     "reprendre": "استئناف",
+    "commencer": "تخصيص المسار",
     "modifier": "تعديل إجاباتي",
     "recapNiveau": "المستوى المُعلَن: ⁨{niveau}⁩",
     "recapObjectif": "الهدف: ⁨{objectif}⁩",
@@ -21733,7 +21734,6 @@
     "suiteAVenir": "لاحقًا",
     "changerChoix": "تغيير اختياري",
     "reprendre": "متابعة",
-    "commencer": "البدء",
     "carteReprise": "توقفت عند «⁨{etape}⁩». إجاباتك محفوظة.",
     "etapes": {
       "genre": "الجنس",

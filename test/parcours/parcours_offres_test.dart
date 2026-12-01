@@ -83,7 +83,9 @@ Future<void> _versCartes(WidgetTester tester) async {
 /// Touche la premiere place, « Choisir ce creneau », puis « Envoyer la
 /// demande ».
 Future<void> _choisirEtEnvoyer(WidgetTester tester) async {
-  await tester.ensureVisible(find.byKey(const ValueKey<String>('carte-demo-a')));
+  await tester.ensureVisible(
+    find.byKey(const ValueKey<String>('carte-demo-a')),
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey<String>('carte-demo-a')));
   await tester.pumpAndSettle();
@@ -405,9 +407,7 @@ void main() {
     });
 
     testWidgets('aucune place : une phrase vraie, jamais un formulaire de '
-        'creneau', (
-      WidgetTester tester,
-    ) async {
+        'creneau', (WidgetTester tester) async {
       final FauxServiceOffres faux = FauxServiceOffres(
         parcoursRendu: <ParcoursApprenant>[_personnalise()],
       );

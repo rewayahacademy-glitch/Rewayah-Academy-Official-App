@@ -80,12 +80,7 @@ class VitrineDemo implements PortVitrine {
       nbEnseignants: n,
       creneaux: <CreneauVitrine>[
         for (final int x in j)
-          CreneauVitrine(
-            jour: x,
-            heure: h,
-            duree: 60,
-            varieSelonSaison: fille,
-          ),
+          CreneauVitrine(jour: x, heure: h, duree: 60, varieSelonSaison: fille),
       ],
     );
     final List<int> voisin = <int>[

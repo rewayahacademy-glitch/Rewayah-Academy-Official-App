@@ -141,9 +141,8 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
   BrouillonVitrine _amorce(BrouillonVitrine b) {
     final SujetVitrine? s = _sujet;
     if (b.pile.isNotEmpty || s == null) return b;
-    final List<int> jours = <int>{
-      for (final CreneauVoeu c in s.voeu) c.jour,
-    }.toList();
+    final List<int> jours = <int>{for (final CreneauVoeu c in s.voeu) c.jour}
+        .toList();
     final bool connu = b.jours.isEmpty && jours.length == 3;
     return b.copie(
       pile: _pileDeDepart(s),
@@ -157,17 +156,14 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     setState(() => _erreur = null);
   }
 
-  void _aller(EtapeVitrine e) =>
-      _changer((BrouillonVitrine b) => b.copie(pile: <EtapeVitrine>[
-        ...b.pile,
-        e,
-      ]));
+  void _aller(EtapeVitrine e) => _changer(
+    (BrouillonVitrine b) => b.copie(pile: <EtapeVitrine>[...b.pile, e]),
+  );
 
-  void _remplacer(EtapeVitrine e) =>
-      _changer((BrouillonVitrine b) => b.copie(pile: <EtapeVitrine>[
-        ...b.pile.take(b.pile.length - 1),
-        e,
-      ]));
+  void _remplacer(EtapeVitrine e) => _changer(
+    (BrouillonVitrine b) =>
+        b.copie(pile: <EtapeVitrine>[...b.pile.take(b.pile.length - 1), e]),
+  );
 
   /// Retour : un pas en arriere, reponses gardees. Aux jours, retire le
   /// dernier jour choisi ; a la premiere etape, l'Accueil.
@@ -375,9 +371,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         _Bloque(
           texte: bloque,
           dette: sujet.prerequis.contains(PrerequisVitrine.familleEnDette),
-          onPaiements: () => GoRouter.of(
-            context,
-          ).push(Routes.ficheEleveSousPage(widget.eleveId, 'finances')),
+          onPaiements: () =>
+              GoRouter.of(context)
+                  .push(Routes.ficheEleveSousPage(widget.eleveId, 'finances')),
         ),
       );
     }
@@ -786,7 +782,8 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     }
     final int heure = c.b.heure ?? 0;
     final bool aLHeure = cartes.any(
-      (CarteVitrine k) => k.creneaux.any((CreneauVitrine x) => x.heure == heure),
+      (CarteVitrine k) =>
+          k.creneaux.any((CreneauVitrine x) => x.heure == heure),
     );
     final String? curseur = page.curseurSuivant;
     return _pageListe(
@@ -896,9 +893,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           : LienFleche(
               libelle: t.vitrine.prerequis.photo(prenom: c.prenom),
               alignerEnDebut: true,
-              onPress: () => GoRouter.of(context).push(
-                Routes.ficheEleveSousPage(widget.eleveId, 'informations'),
-              ),
+              onPress: () => GoRouter.of(
+                context,
+              ).push(Routes.ficheEleveSousPage(widget.eleveId, 'informations')),
             ),
     );
   }

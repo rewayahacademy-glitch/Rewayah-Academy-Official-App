@@ -25,8 +25,7 @@ String nomEtapeVitrine(EtapeVitrine e) => switch (e) {
   EtapeVitrine.heure || EtapeVitrine.recherche => t.vitrine.etapes.heure,
   EtapeVitrine.places || EtapeVitrine.autres => t.vitrine.etapes.places,
   EtapeVitrine.photo => t.vitrine.etapes.photo,
-  EtapeVitrine.verifier ||
-  EtapeVitrine.envoyee => t.vitrine.etapes.verifier,
+  EtapeVitrine.verifier || EtapeVitrine.envoyee => t.vitrine.etapes.verifier,
 };
 
 /// La carte « Choisir un creneau » de l'enfant choisi, a l'Accueil du tuteur.

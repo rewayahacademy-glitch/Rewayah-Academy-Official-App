@@ -86,9 +86,8 @@ void main() {
                 (Ref _) => Stream<bool>.value(false),
               ),
               suivisAttenteProvider.overrideWith(
-                (Ref _) => Stream<List<SuiviAttente>>.value(
-                  const <SuiviAttente>[],
-                ),
+                (Ref _) =>
+                    Stream<List<SuiviAttente>>.value(const <SuiviAttente>[]),
               ),
               elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
               photoPersonneProvider.overrideWith(
@@ -111,7 +110,9 @@ void main() {
         }
 
         await capture('1_genre');
-        await toucher(find.byKey(const ValueKey<String>('vitrine-genre-female')));
+        await toucher(
+          find.byKey(const ValueKey<String>('vitrine-genre-female')),
+        );
         await toucher(find.text(t.commun.continuer));
         await toucher(find.byKey(const ValueKey<String>('vitrine-jour-2')));
         await capture('2_jours');
@@ -129,9 +130,7 @@ void main() {
         await tester.tap(find.text(t.vitrine.chercher));
         await tester.pump();
         await tester.pump(AppMouvement.vitrineEtape * 2);
-        debugPrint(
-          'PNG ${await capturerVue(tester, '4_recherche_$suffixe')}',
-        );
+        debugPrint('PNG ${await capturerVue(tester, '4_recherche_$suffixe')}');
         await tester.pump(AppMouvement.vitrineRechercheMin);
         await tester.pump();
         await tester.pumpAndSettle();
