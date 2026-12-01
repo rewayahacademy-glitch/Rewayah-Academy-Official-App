@@ -63,18 +63,35 @@ Gestes en lot (plusieurs demandes d'un coup). Pagination serveur.
 **La page « Vitrines et vraies classes »** (onglet de Classes) : la vitrine telle que la voit une famille d'un profil
 choisi ; pour chaque place, les enseignants disponibles, les demandes déjà reçues et les places restantes.
 
-## 3. La capacité réelle (ne jamais vendre une place qui n'existe pas)
+## 3. La capacité réelle, lue en temps réel (ne jamais vendre une place qui n'existe pas)
+
+Directeur, 01/12 : « il faut que ces vitrines puissent lire les données en temps réel pour mettre à jour le nombre des
+enseignants par exemple ; à toi de voir quel niveau du recrutement elles lisent. » Arbitrage du pilote :
+- **Ce qui compte comme enseignant disponible** : un enseignant recruté qui a encore de la place (sous
+  `enseignant.classes_max`, ni absent ni en pause), et un candidat **prêt** (dossier complet, étape « vérifications »,
+  entretien à planifier, ni en pause ni indisponible), qui a déclaré l'heure les trois jours. Pas les dossiers à
+  compléter, ni les candidatures en examen ou refusées. Chacun compte au plus pour ses « classes souhaitées » moins les
+  classes qu'il tient ou pour lesquelles il est proposé.
+- **Temps réel** : le serveur recalcule à chaque lecture (aucun nombre gardé en cache) ; l'écran relit quand on revient
+  sur la page et toutes les 60 secondes tant qu'elle est ouverte ; un choix est vérifié de nouveau au serveur au moment
+  de l'envoi.
+
 
 Places d'une cellule = enseignants libres sur ce créneau × taille de classe (réglages : 4 débutants, 5 enfants, 6 adultes)
 − demandes vivantes sur ce créneau. À zéro, la cellule sort de la vitrine ; en dessous d'une classe restante, la carte dit
 « Dernières places ». Un enseignant proposé pour une classe en formation est réservé sur ce créneau.
 
-## 4. La famille est prévenue à chaque étape, dans l'application ET par courriel
+## 4. Les notifications (décision du directeur, 01/12/2026)
 
-Comme aujourd'hui pour « demande reçue » (directeur, 01/12 : « la famille elle, reçoit deux notifs in app et e-mail »),
-chaque étape part par les deux canaux : prise en charge, classe confirmée avec la date, enseignant affecté,
-contre-proposition (à accepter ou refuser), paiement reçu, rappel la veille du premier cours, fermeture avec la raison.
-La direction aussi : notification dans l'application (regroupée) et courriel (résumé du matin, et alerte de seuil).
+« il faut garder l'e-mail pour le plus important (l'affectation et le début des cours) car il y a un chantier qui vient
+après qui porte sur l'optimisation des ressources y compris diminuer les e-mails envoyés au strict nécessaire. »
+
+- **Famille, dans l'application** : chaque étape (demande reçue, prise en charge, classe confirmée, enseignant affecté,
+  autre créneau proposé, paiement reçu, rappel la veille, fermeture avec la raison).
+- **Famille, par courriel** : seulement l'**affectation** (classe et enseignant, avec la date du premier cours) et le
+  **début des cours** (rappel du premier cours). Le courriel « demande reçue » d'aujourd'hui s'arrête.
+- **Direction** : dans l'application seulement (notification regroupée, seuil atteint, attente de 48 h, résumé du
+  matin), compteur en direct ; aucun courriel.
 
 ## 5. Ce qui existe déjà et ce qui manque
 
@@ -96,7 +113,7 @@ La direction aussi : notification dans l'application (regroupée) et courriel (r
 
 1. **CY-S1 (serveur)** : états « prise en charge », « contre-proposée », « fermée avec motif » ; lecture de toutes les
    demandes (une par une et par créneau) ; notifications à la direction (regroupées, seuil, 48 h, résumé du matin) ;
-   capacité déduite des demandes dans la vitrine.
+   capacité déduite des demandes dans la vitrine ; courriels réduits à l'affectation et au début des cours.
 2. **CY-E1 (écran)** : page « Demandes de créneaux » (Par créneau, Une par une, gestes en lot), qui remplace « À ouvrir »
    et la file actuelle ; compteur dans la barre latérale.
 3. VT-ADMIN-S et VT-CARTES-E (en cours) : vitrine vue par la direction, cartes complètes.
