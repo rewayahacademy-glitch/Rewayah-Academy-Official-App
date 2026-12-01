@@ -33,6 +33,8 @@ import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dar
 import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/vitrine_recherche.dart';
 
+import '../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
 import '../support/tarifs_faux.dart';
@@ -757,6 +759,46 @@ void main() {
         findsOneWidget,
       );
     });
+  });
+
+  // Captures R3 du lot VT-CARTES-E (CAPTURE_DIR=docs/current/captures/E2E/
+  // VT-CARTES-E/<date>) : les jours avec deux jours pris, puis les places ;
+  // 390 et 1440, clair en francais, sombre en arabe.
+  group('Capture : VT-CARTES-E', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final (double, double, bool) v in <(double, double, bool)>[
+      (390, 1500, false),
+      (1440, 1100, false),
+      (390, 1500, true),
+      (1440, 1100, true),
+    ]) {
+      final String nom = '${v.$3 ? 'ar_sombre' : 'fr_clair'}_${v.$1.toInt()}';
+      testWidgets('jours et places, $nom', (WidgetTester tester) async {
+        masquerRubanDebug();
+        if (v.$3) {
+          await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        }
+        _vue(tester, v.$1, v.$2);
+        await tester.pumpWidget(
+          _ecran(
+            port: _Port(),
+            direction: v.$3 ? TextDirection.rtl : null,
+            themeMode: v.$3 ? ThemeMode.dark : ThemeMode.light,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _jour(tester, 2);
+        await _jour(tester, 4);
+        await tester.pumpAndSettle();
+        debugPrint('PNG ${await capturerVue(tester, 'jours_$nom')}');
+        await _jour(tester, 6);
+        await _heure(tester, '17');
+        await _chercher(tester);
+        await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+        debugPrint('PNG ${await capturerVue(tester, 'places_$nom')}');
+      });
+    }
   });
 
   group('les places a 390 et 1440, en clair et en sombre', () {

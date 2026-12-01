@@ -123,4 +123,30 @@ void main() {
       ),
     );
   });
+
+  // Captures R3 du lot VT-CARTES-E : la vitrine vue par la direction, 390 et
+  // 1440, clair en francais, sombre en arabe.
+  group('Capture : VT-CARTES-E', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    for (final (double, double, bool) v in <(double, double, bool)>[
+      (390, 1600, false),
+      (1440, 1000, false),
+      (390, 1600, true),
+      (1440, 1000, true),
+    ]) {
+      final String nom =
+          'direction_${v.$3 ? 'ar_sombre' : 'fr_clair'}_${v.$1.toInt()}';
+      testWidgets(
+        nom,
+        (WidgetTester t) => _prendre(
+          t,
+          nom: nom,
+          largeur: v.$1,
+          hauteur: v.$2,
+          arabe: v.$3,
+          sombre: v.$3,
+        ),
+      );
+    }
+  });
 }

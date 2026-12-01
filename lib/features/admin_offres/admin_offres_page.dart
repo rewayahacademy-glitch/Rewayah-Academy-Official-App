@@ -327,8 +327,11 @@ class ChampsProfilVitrine extends ConsumerWidget {
       ...fuseauxProposes,
       if (!fuseauxProposes.contains(profil.fuseau)) profil.fuseau,
     ];
+    // En panneau : les quatre champs toujours visibles, a la ligne si la
+    // place manque, jamais derriere « Plus » (un toucher chacun).
     return RangeeFiltres(
       key: const ValueKey<String>('offres-profil'),
+      enPanneau: true,
       filtres: <Widget>[
         MenuFiltre<String>(
           key: const ValueKey<String>('profil-tranche'),
