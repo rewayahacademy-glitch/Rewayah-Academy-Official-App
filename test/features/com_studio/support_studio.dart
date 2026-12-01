@@ -42,7 +42,7 @@ StudioDemo portDemo({
 const List<String> modulesTemoins = <String>[
   Routes.adminPersonnesDossiers,
   Routes.adminOperationsGroupes,
-  Routes.adminOperationsDemandes,
+  Routes.adminOperationsDemandesCreneaux,
   Routes.adminCommunicationsAnnonces,
   Routes.adminCommunicationsMessages,
 ];

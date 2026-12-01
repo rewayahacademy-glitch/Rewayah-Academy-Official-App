@@ -14915,9 +14915,18 @@ class _Traductions$cy$ligne$en extends Traductions$cy$ligne$fr {
 	@override String get prisePar => 'Taken on';
 	@override String get sansNom => 'Student without a name';
 	@override String get personne => 'Nobody';
-	@override String minutes({required Object n}) => '${n} min';
-	@override String heures({required Object n}) => '${n} h';
-	@override String jours({required Object n}) => '${n} d';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} min',
+		other: '${n} min',
+	);
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} h',
+		other: '${n} h',
+	);
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} d',
+		other: '${n} d',
+	);
 	@override String priseParLe({required Object nom, required Object date}) => '${nom}, on ${date}';
 	@override String get aucunCreneau => 'No slot chosen';
 	@override String attenteDepassee({required Object heures}) => 'Waiting for more than ${heures} hours';
@@ -14983,7 +14992,7 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object prenom}) => '${prenom}\'s request';
+	@override String titre({required Object dePrenom}) => '${dePrenom}\'s request';
 	@override String get prise => 'You are following this request. The family knows the administration is looking at it.';
 	@override String priseAutre({required Object nom}) => 'Taken on by ${nom}.';
 	@override String get priseNonConfirmee => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.';
@@ -15141,7 +15150,7 @@ class _Traductions$cy$regles$en extends Traductions$cy$regles$fr {
 
 	// Translations
 	@override String get lien => 'Student\'s rules';
-	@override String titre({required Object prenom}) => '${prenom}\'s rules';
+	@override String titre({required Object dePrenom}) => '${dePrenom}\'s rules';
 	@override String get fermer => 'Close';
 }
 
@@ -51143,9 +51152,9 @@ extension on TraductionsEn {
 			'cy.ligne.prisePar' => 'Taken on',
 			'cy.ligne.sansNom' => 'Student without a name',
 			'cy.ligne.personne' => 'Nobody',
-			'cy.ligne.minutes' => ({required Object n}) => '${n} min',
-			'cy.ligne.heures' => ({required Object n}) => '${n} h',
-			'cy.ligne.jours' => ({required Object n}) => '${n} d',
+			'cy.ligne.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} min', other: '${n} min', ), 
+			'cy.ligne.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} h', other: '${n} h', ), 
+			'cy.ligne.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} d', other: '${n} d', ), 
 			'cy.ligne.priseParLe' => ({required Object nom, required Object date}) => '${nom}, on ${date}',
 			'cy.ligne.aucunCreneau' => 'No slot chosen',
 			'cy.ligne.attenteDepassee' => ({required Object heures}) => 'Waiting for more than ${heures} hours',
@@ -51175,7 +51184,7 @@ extension on TraductionsEn {
 			'cy.actions.inviter' => 'Invite to choose in the showcase',
 			'cy.actions.placer' => 'Place in the chosen class',
 			'cy.actions.vitrine' => 'See what the family sees',
-			'cy.detail.titre' => ({required Object prenom}) => '${prenom}\'s request',
+			'cy.detail.titre' => ({required Object dePrenom}) => '${dePrenom}\'s request',
 			'cy.detail.prise' => 'You are following this request. The family knows the administration is looking at it.',
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Taken on by ${nom}.',
 			'cy.detail.priseNonConfirmee' => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.',
@@ -51249,7 +51258,7 @@ extension on TraductionsEn {
 			'cy.famille.nonConfirme' => 'Your answer is not confirmed: the server did not answer. Try again in a moment.',
 			'cy.vitrine.dernieresPlaces' => 'Last places',
 			'cy.regles.lien' => 'Student\'s rules',
-			'cy.regles.titre' => ({required Object prenom}) => '${prenom}\'s rules',
+			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
 			_ => null,
 		};

@@ -4,6 +4,7 @@
 library;
 
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
+import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/offres/vitrine.dart' show CoteVitrine;
@@ -87,23 +88,23 @@ String sourceEnMots(LigneDemandeCreneau l) => switch (l.source) {
 String attenteEnMots(int? minutes) {
   if (minutes == null) return '';
   if (minutes < 60) {
-    return LibellesGroupe.insecable(t.cy.ligne.minutes(n: '$minutes'));
+    return LibellesGroupe.insecable(t.cy.ligne.minutes(n: minutes));
   }
   if (minutes < 48 * 60) {
-    return LibellesGroupe.insecable(t.cy.ligne.heures(n: '${minutes ~/ 60}'));
+    return LibellesGroupe.insecable(t.cy.ligne.heures(n: minutes ~/ 60));
   }
-  return LibellesGroupe.insecable(
-    t.cy.ligne.jours(n: '${minutes ~/ (24 * 60)}'),
-  );
+  return LibellesGroupe.insecable(t.cy.ligne.jours(n: minutes ~/ (24 * 60)));
 }
 
 /// Une date courte, a l'heure de l'appareil : « mardi 1 decembre ».
 String dateCourte(DateTime d) {
   final DateTime l = d.toLocal();
-  return t.commun.dates.jourDate(
-    jour: t.commun.dates.jours[l.weekday - 1],
-    numero: l.day,
-    mois: t.commun.dates.mois[l.month - 1],
+  return enTeteArabe(
+    t.commun.dates.jourDate(
+      jour: t.commun.dates.jours[l.weekday - 1],
+      numero: l.day,
+      mois: t.commun.dates.mois[l.month - 1],
+    ),
   );
 }
 

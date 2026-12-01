@@ -20791,9 +20791,18 @@
       "prisePar": "Taken on",
       "sansNom": "Student without a name",
       "personne": "Nobody",
-      "minutes": "{n} min",
-      "heures": "{n} h",
-      "jours": "{n} d",
+      "minutes": {
+        "one": "{n} min",
+        "other": "{n} min"
+      },
+      "heures": {
+        "one": "{n} h",
+        "other": "{n} h"
+      },
+      "jours": {
+        "one": "{n} d",
+        "other": "{n} d"
+      },
       "priseParLe": "{nom}, on {date}",
       "aucunCreneau": "No slot chosen",
       "attenteDepassee": "Waiting for more than {heures} hours",
@@ -20831,7 +20840,7 @@
       "vitrine": "See what the family sees"
     },
     "detail": {
-      "titre": "{prenom}'s request",
+      "titre": "{dePrenom}'s request",
       "prise": "You are following this request. The family knows the administration is looking at it.",
       "priseAutre": "Taken on by {nom}.",
       "priseNonConfirmee": "Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.",
@@ -20929,7 +20938,7 @@
     },
     "regles": {
       "lien": "Student's rules",
-      "titre": "{prenom}'s rules",
+      "titre": "{dePrenom}'s rules",
       "fermer": "Close"
     }
   }

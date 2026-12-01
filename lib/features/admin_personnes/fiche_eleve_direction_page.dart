@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart'
@@ -197,7 +198,12 @@ class _Corps extends ConsumerWidget {
           onPress: () => unawaited(
             AppBottomSheet.ouvrir<void>(
               context,
-              titre: t.cy.regles.titre(prenom: f.prenom ?? f.libelle),
+              titre: t.cy.regles.titre(
+                dePrenom: deDevant(
+                  f.prenom ?? f.libelle,
+                  cle: 'cy.regles.titre',
+                ),
+              ),
               libelleFermer: t.cy.regles.fermer,
               constructeur: (BuildContext _) =>
                   FeuilleRegles(profilId: f.id, prenom: f.prenom ?? f.libelle),

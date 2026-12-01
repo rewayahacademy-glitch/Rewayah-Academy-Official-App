@@ -15,6 +15,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/offres/service_offres.dart';
@@ -71,7 +72,9 @@ Future<void> ouvrirDemande(
   required VoidCallback onChange,
 }) => AppBottomSheet.ouvrir<void>(
   context,
-  titre: t.cy.detail.titre(prenom: prenomEleve(ligne)),
+  titre: t.cy.detail.titre(
+    dePrenom: deDevant(prenomEleve(ligne), cle: 'cy.detail.titre'),
+  ),
   constructeur: (BuildContext _) =>
       FeuilleDetailDemande(ligne: ligne, onChange: onChange),
 );

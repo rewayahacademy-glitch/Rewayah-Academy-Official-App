@@ -2936,9 +2936,9 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override String get suite => 'عرض الطلبات التالية';
 	@override String get suiteCreneaux => 'عرض المواعيد التالية';
 	@override String get suiteErreur => 'لم تُحمَّل البقية: لم يُجب الخادم. أعد المحاولة.';
-	@override String aParis({required Object creneau}) => '${creneau} بتوقيت باريس';
-	@override String chezFamille({required Object creneau}) => '${creneau} بتوقيت الأسرة';
-	@override String jourHeure({required Object jours, required Object heure}) => '${jours} الساعة ${heure}';
+	@override String aParis({required Object creneau}) => '⁨${creneau}⁩ بتوقيت باريس';
+	@override String chezFamille({required Object creneau}) => '⁨${creneau}⁩ بتوقيت الأسرة';
+	@override String jourHeure({required Object jours, required Object heure}) => '⁨${jours}⁩ الساعة ⁨${heure}⁩';
 	@override late final _Traductions$cy$creneau$ar creneau = _Traductions$cy$creneau$ar._(_root);
 	@override late final _Traductions$cy$creer$ar creer = _Traductions$cy$creer$ar._(_root);
 	@override late final _Traductions$cy$ligne$ar ligne = _Traductions$cy$ligne$ar._(_root);
@@ -15430,15 +15430,15 @@ class _Traductions$cy$creneau$ar extends Traductions$cy$creneau$fr {
 	@override String get langue => 'اللغة';
 	@override String get creneau => 'الموعد';
 	@override String get demandes => 'الطلبات';
-	@override String nbSurSeuil({required Object nb, required Object seuil}) => '${nb} من ${seuil} لفتح الفصل';
+	@override String nbSurSeuil({required Object nb, required Object seuil}) => '⁨${nb}⁩ من ⁨${seuil}⁩ لفتح الفصل';
 	@override String get enseignants => 'المعلمون الممكنون';
 	@override String get places => 'المقاعد المتبقية';
 	@override String get pret => 'جاهز للفتح';
 	@override String get seuilAtteint => 'الطلبات كافية، ولا معلم متاح';
 	@override String get enAttente => 'بانتظار طلبات أخرى';
-	@override String demandeDe({required Object prenom, required Object date}) => '${prenom}، يوم ${date}';
+	@override String demandeDe({required Object prenom, required Object date}) => '⁨${prenom}⁩، يوم ⁨${date}⁩';
 	@override String get creer => 'إنشاء الفصل بهذه الطلبات';
-	@override String creerPour({required Object creneau}) => 'إنشاء الفصل بطلبات ${creneau}';
+	@override String creerPour({required Object creneau}) => 'إنشاء الفصل بطلبات ⁨${creneau}⁩';
 }
 
 // Path: cy.creer
@@ -15449,11 +15449,11 @@ class _Traductions$cy$creer$ar extends Traductions$cy$creer$fr {
 
 	// Translations
 	@override String get titre => 'إنشاء الفصل';
-	@override String contexte({required Object nb}) => 'يجمع الفصل هذه الطلبات الـ${nb}. تُبلَّغ كل أسرة في التطبيق.';
+	@override String contexte({required Object nb}) => 'يجمع الفصل هذه الطلبات الـ⁨${nb}⁩. تُبلَّغ كل أسرة في التطبيق.';
 	@override String get enseignant => 'المعلم';
 	@override String get sansEnseignant => 'دون معلم في الوقت الحالي';
 	@override String get sansEnseignantDetail => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.';
-	@override String possibles({required Object nb}) => '${nb} معلمين متاحون في هذا الموعد.';
+	@override String possibles({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.';
 	@override String get motif => 'فصل أُنشئ من طلبات المواعيد';
 	@override String get envoyer => 'إنشاء الفصل';
 	@override String get fait => 'أُنشئ الفصل. أُبلغت الأسر.';
@@ -15476,15 +15476,36 @@ class _Traductions$cy$ligne$ar extends Traductions$cy$ligne$fr {
 	@override String get prisePar => 'التكفّل';
 	@override String get sansNom => 'طالب دون اسم';
 	@override String get personne => 'لا أحد';
-	@override String minutes({required Object n}) => '${n} دقيقة';
-	@override String heures({required Object n}) => '${n} ساعة';
-	@override String jours({required Object n}) => '${n} يوم';
-	@override String priseParLe({required Object nom, required Object date}) => '${nom}، يوم ${date}';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ دقيقة',
+		one: 'دقيقة واحدة',
+		two: 'دقيقتان',
+		few: '⁨${n}⁩ دقائق',
+		many: '⁨${n}⁩ دقيقةً',
+		other: '⁨${n}⁩ دقيقة',
+	);
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ ساعة',
+		one: 'ساعة واحدة',
+		two: 'ساعتان',
+		few: '⁨${n}⁩ ساعات',
+		many: '⁨${n}⁩ ساعةً',
+		other: '⁨${n}⁩ ساعة',
+	);
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ يوم',
+		one: 'يوم واحد',
+		two: 'يومان',
+		few: '⁨${n}⁩ أيام',
+		many: '⁨${n}⁩ يومًا',
+		other: '⁨${n}⁩ يوم',
+	);
+	@override String priseParLe({required Object nom, required Object date}) => '⁨${nom}⁩، يوم ⁨${date}⁩';
 	@override String get aucunCreneau => 'لم يُختر أي موعد';
-	@override String attenteDepassee({required Object heures}) => 'ينتظر منذ أكثر من ${heures} ساعة';
+	@override String attenteDepassee({required Object heures}) => 'تجاوز الانتظار الحد المحدد (⁨${heures}⁩ س)';
 	@override String get reponseAcceptee => 'قبلت الأسرة الموعد المقترح.';
 	@override String get reponseRefusee => 'رفضت الأسرة الموعد المقترح.';
-	@override String echeance({required Object date}) => 'الرد منتظر قبل ${date}';
+	@override String echeance({required Object date}) => 'الرد منتظر قبل ⁨${date}⁩';
 }
 
 // Path: cy.etats
@@ -15544,9 +15565,9 @@ class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object prenom}) => 'طلب ${prenom}';
+	@override String titre({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩';
 	@override String get prise => 'أنت تتابع هذا الطلب. تعلم الأسرة أن الإدارة تدرسه.';
-	@override String priseAutre({required Object nom}) => 'يتابعه ${nom}.';
+	@override String priseAutre({required Object nom}) => 'يتابعه ⁨${nom}⁩.';
 	@override String get priseNonConfirmee => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.';
 	@override String get raison => 'ما قالته الأسرة';
 }
@@ -15559,8 +15580,8 @@ class _Traductions$cy$proposer$ar extends Traductions$cy$proposer$fr {
 
 	// Translations
 	@override String get titre => 'اقتراح موعد آخر';
-	@override String contexte({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (${fuseau}).';
-	@override String jourRang({required Object rang, required Object total}) => 'اليوم ${rang} من ${total}';
+	@override String contexte({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (⁨${fuseau}⁩).';
+	@override String jourRang({required Object rang, required Object total}) => 'اليوم ⁨${rang}⁩ من ⁨${total}⁩';
 	@override String get joursChoisis => 'الأيام المختارة';
 	@override String get joursRetour => 'زر الرجوع يحذف آخر يوم.';
 	@override String get retirerJour => 'حذف آخر يوم';
@@ -15574,7 +15595,7 @@ class _Traductions$cy$proposer$ar extends Traductions$cy$proposer$fr {
 	@override String get delai => 'أمام الأسرة 72 ساعة للقبول أو الرفض.';
 	@override String get envoyer => 'اقتراح هذا الموعد';
 	@override String get fait => 'اقتُرح الموعد. أُبلغت الأسرة.';
-	@override String incomplet({required Object total}) => 'اختر ${total} أيام وساعة.';
+	@override String incomplet({required Object total}) => 'اختر الأيام (العدد: ⁨${total}⁩) والساعة.';
 }
 
 // Path: cy.fermer
@@ -15632,23 +15653,23 @@ class _Traductions$cy$notifications$ar extends Traductions$cy$notifications$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String nouvellesDemandes({required Object nb}) => '${nb} طلبات مواعيد جديدة للمعالجة.';
+	@override String nouvellesDemandes({required Object nb}) => 'طلبات مواعيد جديدة للمعالجة: ⁨${nb}⁩.';
 	@override String get nouvelleDemande => 'طلب موعد جديد بانتظار المعالجة.';
 	@override String get classePeutOuvrir => 'لموعدٍ طلبات كافية: يمكن فتح الفصل.';
-	@override String classePeutOuvrirNb({required Object nb}) => '${nb} طلبات على الموعد نفسه: يمكن فتح الفصل.';
-	@override String demandeAttend({required Object heures}) => 'طلب ينتظر التكفّل منذ أكثر من ${heures} ساعة.';
+	@override String classePeutOuvrirNb({required Object nb}) => 'طلبات على الموعد نفسه: ⁨${nb}⁩. يمكن فتح الفصل.';
+	@override String demandeAttend({required Object heures}) => 'طلب ينتظر التكفّل منذ أكثر من ⁨${heures}⁩ س.';
 	@override String get demandeAttendSans => 'طلب ينتظر التكفّل منذ مدة طويلة.';
-	@override String resumeMatin({required Object aTraiter, required Object nouvelles}) => 'هذا الصباح: ${aTraiter} طلبات للمعالجة، و${nouvelles} جديدة خلال 24 ساعة.';
+	@override String resumeMatin({required Object aTraiter, required Object nouvelles}) => 'هذا الصباح: للمعالجة ⁨${aTraiter}⁩، والجديدة خلال 24 ساعة ⁨${nouvelles}⁩.';
 	@override String get resumeMatinSans => 'ملخص الصباح لطلبات المواعيد جاهز.';
 	@override String get reponseAcceptee => 'قبلت أسرة الموعد المقترح.';
 	@override String get reponseRefusee => 'رفضت أسرة الموعد المقترح.';
-	@override String get reponse => 'ردّت أسرة على الموعد المقترح.';
+	@override String get reponse => 'أجابت أسرة عن الموعد المقترح.';
 	@override String get demandeAnnulee => 'سحبت أسرة طلبًا كان قيد المتابعة.';
 	@override String get priseEnCharge => 'تدرس الإدارة طلب الموعد الخاص بكم.';
 	@override String get contrePropose => 'تقترح عليكم الإدارة موعدًا آخر. أجيبوا في التطبيق.';
-	@override String contreProposeCreneau({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ${creneau}. أجيبوا في التطبيق.';
+	@override String contreProposeCreneau({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.';
 	@override String get placesDisponibles => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.';
-	@override String placesDisponiblesPour({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ${prenom}. اختاروا موعدًا.';
+	@override String placesDisponiblesPour({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.';
 }
 
 // Path: cy.gestes
@@ -15672,12 +15693,12 @@ class _Traductions$cy$famille$ar extends Traductions$cy$famille$fr {
 	@override String get etudiee => 'تدرس الإدارة طلبكم.';
 	@override String get etatEtudiee => 'قيد دراسة الإدارة';
 	@override String get etatProposee => 'اقتُرح موعد آخر';
-	@override String propose({required Object creneau}) => 'تقترح عليكم الإدارة: ${creneau}';
-	@override String echeance({required Object date}) => 'أجيبوا قبل ${date}.';
+	@override String propose({required Object creneau}) => 'تقترح عليكم الإدارة: ⁨${creneau}⁩';
+	@override String echeance({required Object date}) => 'أجيبوا قبل ⁨${date}⁩.';
 	@override String get accepter => 'قبول هذا الموعد';
 	@override String get refuser => 'رفض هذا الموعد';
-	@override String accepterPour({required Object prenom}) => 'قبول الموعد المقترح لـ${prenom}';
-	@override String refuserPour({required Object prenom}) => 'رفض الموعد المقترح لـ${prenom}';
+	@override String accepterPour({required Object prenom}) => 'قبول الموعد المقترح لـ⁨${prenom}⁩';
+	@override String refuserPour({required Object prenom}) => 'رفض الموعد المقترح لـ⁨${prenom}⁩';
 	@override String get acceptee => 'قُبل الموعد. يتابع الطلب مساره بهذا الموعد.';
 	@override String get refusee => 'رُفض الموعد. أُبلغت الإدارة.';
 	@override String get echeanceDepassee => 'انقضت مهلة الرد. أُبلغت الإدارة.';
@@ -15702,7 +15723,7 @@ class _Traductions$cy$regles$ar extends Traductions$cy$regles$fr {
 
 	// Translations
 	@override String get lien => 'قواعد الطالب';
-	@override String titre({required Object prenom}) => 'قواعد ${prenom}';
+	@override String titre({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩';
 	@override String get fermer => 'إغلاق';
 }
 
@@ -52223,28 +52244,28 @@ extension on TraductionsAr {
 			'cy.suite' => 'عرض الطلبات التالية',
 			'cy.suiteCreneaux' => 'عرض المواعيد التالية',
 			'cy.suiteErreur' => 'لم تُحمَّل البقية: لم يُجب الخادم. أعد المحاولة.',
-			'cy.aParis' => ({required Object creneau}) => '${creneau} بتوقيت باريس',
-			'cy.chezFamille' => ({required Object creneau}) => '${creneau} بتوقيت الأسرة',
-			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} الساعة ${heure}',
+			'cy.aParis' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت باريس',
+			'cy.chezFamille' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت الأسرة',
+			'cy.jourHeure' => ({required Object jours, required Object heure}) => '⁨${jours}⁩ الساعة ⁨${heure}⁩',
 			'cy.creneau.public' => 'الفئة',
 			'cy.creneau.langue' => 'اللغة',
 			'cy.creneau.creneau' => 'الموعد',
 			'cy.creneau.demandes' => 'الطلبات',
-			'cy.creneau.nbSurSeuil' => ({required Object nb, required Object seuil}) => '${nb} من ${seuil} لفتح الفصل',
+			'cy.creneau.nbSurSeuil' => ({required Object nb, required Object seuil}) => '⁨${nb}⁩ من ⁨${seuil}⁩ لفتح الفصل',
 			'cy.creneau.enseignants' => 'المعلمون الممكنون',
 			'cy.creneau.places' => 'المقاعد المتبقية',
 			'cy.creneau.pret' => 'جاهز للفتح',
 			'cy.creneau.seuilAtteint' => 'الطلبات كافية، ولا معلم متاح',
 			'cy.creneau.enAttente' => 'بانتظار طلبات أخرى',
-			'cy.creneau.demandeDe' => ({required Object prenom, required Object date}) => '${prenom}، يوم ${date}',
+			'cy.creneau.demandeDe' => ({required Object prenom, required Object date}) => '⁨${prenom}⁩، يوم ⁨${date}⁩',
 			'cy.creneau.creer' => 'إنشاء الفصل بهذه الطلبات',
-			'cy.creneau.creerPour' => ({required Object creneau}) => 'إنشاء الفصل بطلبات ${creneau}',
+			'cy.creneau.creerPour' => ({required Object creneau}) => 'إنشاء الفصل بطلبات ⁨${creneau}⁩',
 			'cy.creer.titre' => 'إنشاء الفصل',
-			'cy.creer.contexte' => ({required Object nb}) => 'يجمع الفصل هذه الطلبات الـ${nb}. تُبلَّغ كل أسرة في التطبيق.',
+			'cy.creer.contexte' => ({required Object nb}) => 'يجمع الفصل هذه الطلبات الـ⁨${nb}⁩. تُبلَّغ كل أسرة في التطبيق.',
 			'cy.creer.enseignant' => 'المعلم',
 			'cy.creer.sansEnseignant' => 'دون معلم في الوقت الحالي',
 			'cy.creer.sansEnseignantDetail' => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.',
-			'cy.creer.possibles' => ({required Object nb}) => '${nb} معلمين متاحون في هذا الموعد.',
+			'cy.creer.possibles' => ({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.',
 			'cy.creer.motif' => 'فصل أُنشئ من طلبات المواعيد',
 			'cy.creer.envoyer' => 'إنشاء الفصل',
 			'cy.creer.fait' => 'أُنشئ الفصل. أُبلغت الأسر.',
@@ -52258,15 +52279,15 @@ extension on TraductionsAr {
 			'cy.ligne.prisePar' => 'التكفّل',
 			'cy.ligne.sansNom' => 'طالب دون اسم',
 			'cy.ligne.personne' => 'لا أحد',
-			'cy.ligne.minutes' => ({required Object n}) => '${n} دقيقة',
-			'cy.ligne.heures' => ({required Object n}) => '${n} ساعة',
-			'cy.ligne.jours' => ({required Object n}) => '${n} يوم',
-			'cy.ligne.priseParLe' => ({required Object nom, required Object date}) => '${nom}، يوم ${date}',
+			'cy.ligne.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ دقيقة', one: 'دقيقة واحدة', two: 'دقيقتان', few: '⁨${n}⁩ دقائق', many: '⁨${n}⁩ دقيقةً', other: '⁨${n}⁩ دقيقة', ), 
+			'cy.ligne.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ ساعة', one: 'ساعة واحدة', two: 'ساعتان', few: '⁨${n}⁩ ساعات', many: '⁨${n}⁩ ساعةً', other: '⁨${n}⁩ ساعة', ), 
+			'cy.ligne.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ يوم', one: 'يوم واحد', two: 'يومان', few: '⁨${n}⁩ أيام', many: '⁨${n}⁩ يومًا', other: '⁨${n}⁩ يوم', ), 
+			'cy.ligne.priseParLe' => ({required Object nom, required Object date}) => '⁨${nom}⁩، يوم ⁨${date}⁩',
 			'cy.ligne.aucunCreneau' => 'لم يُختر أي موعد',
-			'cy.ligne.attenteDepassee' => ({required Object heures}) => 'ينتظر منذ أكثر من ${heures} ساعة',
+			'cy.ligne.attenteDepassee' => ({required Object heures}) => 'تجاوز الانتظار الحد المحدد (⁨${heures}⁩ س)',
 			'cy.ligne.reponseAcceptee' => 'قبلت الأسرة الموعد المقترح.',
 			'cy.ligne.reponseRefusee' => 'رفضت الأسرة الموعد المقترح.',
-			'cy.ligne.echeance' => ({required Object date}) => 'الرد منتظر قبل ${date}',
+			'cy.ligne.echeance' => ({required Object date}) => 'الرد منتظر قبل ⁨${date}⁩',
 			'cy.etats.aTraiter' => 'للمعالجة',
 			'cy.etats.priseEnCharge' => 'قيد المتابعة',
 			'cy.etats.contreProposee' => 'اقتُرح موعد آخر',
@@ -52290,14 +52311,14 @@ extension on TraductionsAr {
 			'cy.actions.inviter' => 'دعوة إلى الاختيار من الواجهة',
 			'cy.actions.placer' => 'الإلحاق بالفصل المختار',
 			'cy.actions.vitrine' => 'رؤية ما تراه الأسرة',
-			'cy.detail.titre' => ({required Object prenom}) => 'طلب ${prenom}',
+			'cy.detail.titre' => ({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩',
 			'cy.detail.prise' => 'أنت تتابع هذا الطلب. تعلم الأسرة أن الإدارة تدرسه.',
-			'cy.detail.priseAutre' => ({required Object nom}) => 'يتابعه ${nom}.',
+			'cy.detail.priseAutre' => ({required Object nom}) => 'يتابعه ⁨${nom}⁩.',
 			'cy.detail.priseNonConfirmee' => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.',
 			'cy.detail.raison' => 'ما قالته الأسرة',
 			'cy.proposer.titre' => 'اقتراح موعد آخر',
-			'cy.proposer.contexte' => ({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (${fuseau}).',
-			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'اليوم ${rang} من ${total}',
+			'cy.proposer.contexte' => ({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (⁨${fuseau}⁩).',
+			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'اليوم ⁨${rang}⁩ من ⁨${total}⁩',
 			'cy.proposer.joursChoisis' => 'الأيام المختارة',
 			'cy.proposer.joursRetour' => 'زر الرجوع يحذف آخر يوم.',
 			'cy.proposer.retirerJour' => 'حذف آخر يوم',
@@ -52309,7 +52330,7 @@ extension on TraductionsAr {
 			'cy.proposer.delai' => 'أمام الأسرة 72 ساعة للقبول أو الرفض.',
 			'cy.proposer.envoyer' => 'اقتراح هذا الموعد',
 			'cy.proposer.fait' => 'اقتُرح الموعد. أُبلغت الأسرة.',
-			'cy.proposer.incomplet' => ({required Object total}) => 'اختر ${total} أيام وساعة.',
+			'cy.proposer.incomplet' => ({required Object total}) => 'اختر الأيام (العدد: ⁨${total}⁩) والساعة.',
 			'cy.fermer.titre' => 'إغلاق الطلب',
 			'cy.fermer.contexte' => 'تقرأ الأسرة هذا السبب. لا يُحذف الطلب أبدًا.',
 			'cy.fermer.motif' => 'سبب الإغلاق',
@@ -52330,41 +52351,41 @@ extension on TraductionsAr {
 			'cy.motifRequis' => 'اكتب سببًا من 3 إلى 500 حرف.',
 			'cy.nonConfirme' => 'لم يتأكد الإجراء: لم يُجب الخادم. أعد تحميل القائمة وتحقق من الطلب قبل المحاولة من جديد.',
 			'cy.droitGeste' => 'لا يملك حسابك حق هذا الإجراء. اطلبه من الإدارة.',
-			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => '${nb} طلبات مواعيد جديدة للمعالجة.',
+			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => 'طلبات مواعيد جديدة للمعالجة: ⁨${nb}⁩.',
 			'cy.notifications.nouvelleDemande' => 'طلب موعد جديد بانتظار المعالجة.',
 			'cy.notifications.classePeutOuvrir' => 'لموعدٍ طلبات كافية: يمكن فتح الفصل.',
-			'cy.notifications.classePeutOuvrirNb' => ({required Object nb}) => '${nb} طلبات على الموعد نفسه: يمكن فتح الفصل.',
-			'cy.notifications.demandeAttend' => ({required Object heures}) => 'طلب ينتظر التكفّل منذ أكثر من ${heures} ساعة.',
+			'cy.notifications.classePeutOuvrirNb' => ({required Object nb}) => 'طلبات على الموعد نفسه: ⁨${nb}⁩. يمكن فتح الفصل.',
+			'cy.notifications.demandeAttend' => ({required Object heures}) => 'طلب ينتظر التكفّل منذ أكثر من ⁨${heures}⁩ س.',
 			'cy.notifications.demandeAttendSans' => 'طلب ينتظر التكفّل منذ مدة طويلة.',
-			'cy.notifications.resumeMatin' => ({required Object aTraiter, required Object nouvelles}) => 'هذا الصباح: ${aTraiter} طلبات للمعالجة، و${nouvelles} جديدة خلال 24 ساعة.',
+			'cy.notifications.resumeMatin' => ({required Object aTraiter, required Object nouvelles}) => 'هذا الصباح: للمعالجة ⁨${aTraiter}⁩، والجديدة خلال 24 ساعة ⁨${nouvelles}⁩.',
 			'cy.notifications.resumeMatinSans' => 'ملخص الصباح لطلبات المواعيد جاهز.',
 			'cy.notifications.reponseAcceptee' => 'قبلت أسرة الموعد المقترح.',
 			'cy.notifications.reponseRefusee' => 'رفضت أسرة الموعد المقترح.',
-			'cy.notifications.reponse' => 'ردّت أسرة على الموعد المقترح.',
+			'cy.notifications.reponse' => 'أجابت أسرة عن الموعد المقترح.',
 			'cy.notifications.demandeAnnulee' => 'سحبت أسرة طلبًا كان قيد المتابعة.',
 			'cy.notifications.priseEnCharge' => 'تدرس الإدارة طلب الموعد الخاص بكم.',
 			'cy.notifications.contrePropose' => 'تقترح عليكم الإدارة موعدًا آخر. أجيبوا في التطبيق.',
-			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ${creneau}. أجيبوا في التطبيق.',
+			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.',
 			'cy.notifications.placesDisponibles' => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.',
-			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ${prenom}. اختاروا موعدًا.',
+			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.',
 			'cy.gestes.traiter' => 'معالجة الطلبات',
 			'cy.gestes.voirVitrine' => 'عرض الواجهة',
 			'cy.famille.etudiee' => 'تدرس الإدارة طلبكم.',
 			'cy.famille.etatEtudiee' => 'قيد دراسة الإدارة',
 			'cy.famille.etatProposee' => 'اقتُرح موعد آخر',
-			'cy.famille.propose' => ({required Object creneau}) => 'تقترح عليكم الإدارة: ${creneau}',
-			'cy.famille.echeance' => ({required Object date}) => 'أجيبوا قبل ${date}.',
+			'cy.famille.propose' => ({required Object creneau}) => 'تقترح عليكم الإدارة: ⁨${creneau}⁩',
+			'cy.famille.echeance' => ({required Object date}) => 'أجيبوا قبل ⁨${date}⁩.',
 			'cy.famille.accepter' => 'قبول هذا الموعد',
 			'cy.famille.refuser' => 'رفض هذا الموعد',
-			'cy.famille.accepterPour' => ({required Object prenom}) => 'قبول الموعد المقترح لـ${prenom}',
-			'cy.famille.refuserPour' => ({required Object prenom}) => 'رفض الموعد المقترح لـ${prenom}',
+			'cy.famille.accepterPour' => ({required Object prenom}) => 'قبول الموعد المقترح لـ⁨${prenom}⁩',
+			'cy.famille.refuserPour' => ({required Object prenom}) => 'رفض الموعد المقترح لـ⁨${prenom}⁩',
 			'cy.famille.acceptee' => 'قُبل الموعد. يتابع الطلب مساره بهذا الموعد.',
 			'cy.famille.refusee' => 'رُفض الموعد. أُبلغت الإدارة.',
 			'cy.famille.echeanceDepassee' => 'انقضت مهلة الرد. أُبلغت الإدارة.',
 			'cy.famille.nonConfirme' => 'لم يتأكد ردكم: لم يُجب الخادم. أعيدوا المحاولة بعد لحظة.',
 			'cy.vitrine.dernieresPlaces' => 'آخر المقاعد',
 			'cy.regles.lien' => 'قواعد الطالب',
-			'cy.regles.titre' => ({required Object prenom}) => 'قواعد ${prenom}',
+			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
 			_ => null,
 		};

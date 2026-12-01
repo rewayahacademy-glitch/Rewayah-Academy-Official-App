@@ -5445,8 +5445,8 @@ class Traductions$cy$fr {
 	/// fr: 'Changez un filtre pour voir les autres demandes.'
 	String get videFiltreDetail => 'Changez un filtre pour voir les autres demandes.';
 
-	/// fr: 'Les demandes ne sont pas chargées : le serveur n'a pas répondu. Réessayez dans un instant.'
-	String get erreur => 'Les demandes ne sont pas chargées : le serveur n\'a pas répondu. Réessayez dans un instant.';
+	/// fr: 'Les demandes n'ont pas pu être chargées : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
+	String get erreur => 'Les demandes n\'ont pas pu être chargées : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 
 	/// fr: 'les demandes de créneaux'
 	String get sansDonnees => 'les demandes de créneaux';
@@ -5460,8 +5460,8 @@ class Traductions$cy$fr {
 	/// fr: 'Voir les créneaux suivants'
 	String get suiteCreneaux => 'Voir les créneaux suivants';
 
-	/// fr: 'La suite n'est pas chargée : le serveur n'a pas répondu. Réessayez.'
-	String get suiteErreur => 'La suite n\'est pas chargée : le serveur n\'a pas répondu. Réessayez.';
+	/// fr: 'La suite n'a pas pu être chargée : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez.'
+	String get suiteErreur => 'La suite n\'a pas pu être chargée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.';
 
 	/// fr: '{creneau} à Paris'
 	String aParis({required Object creneau}) => '${creneau} à Paris';
@@ -5487,8 +5487,8 @@ class Traductions$cy$fr {
 	/// fr: 'Écrivez une raison de 3 à 500 signes.'
 	String get motifRequis => 'Écrivez une raison de 3 à 500 signes.';
 
-	/// fr: 'Le geste n'est pas confirmé : le serveur n'a pas répondu. Rechargez la liste et vérifiez la demande avant de recommencer.'
-	String get nonConfirme => 'Le geste n\'est pas confirmé : le serveur n\'a pas répondu. Rechargez la liste et vérifiez la demande avant de recommencer.';
+	/// fr: 'Le geste n'est pas confirmé : il est possible qu'il ne soit pas parvenu jusqu'à Rewayah. Rechargez la liste et vérifiez la demande avant de recommencer.'
+	String get nonConfirme => 'Le geste n\'est pas confirmé : il est possible qu\'il ne soit pas parvenu jusqu\'à Rewayah. Rechargez la liste et vérifiez la demande avant de recommencer.';
 
 	/// fr: 'Votre compte n'a pas le droit de faire ce geste. Demandez-le à la direction.'
 	String get droitGeste => 'Votre compte n\'a pas le droit de faire ce geste. Demandez-le à la direction.';
@@ -30094,34 +30094,34 @@ class Traductions$ge$codes$fr {
 	// Translations
 
 	/// fr: 'Cette classe est complète : choisissez un autre créneau.'
-	String get classe_complete => 'Cette classe est complète : choisissez un autre créneau.';
+	String get classe_complete => 'Cette classe est complète : choisissez un autre créneau.';
 
 	/// fr: 'Cet élève ne peut pas entrer dans cette classe. Choisissez un autre créneau.'
 	String get placement_impossible => 'Cet élève ne peut pas entrer dans cette classe. Choisissez un autre créneau.';
 
 	/// fr: 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.'
-	String get creneaux_invalides => 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.';
+	String get creneaux_invalides => 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.';
 
 	/// fr: 'C'est le créneau que la famille a déjà demandé : choisissez-en un autre.'
-	String get creneau_identique => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.';
+	String get creneau_identique => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.';
 
 	/// fr: 'Aucun enseignant n'est libre sur ce créneau : choisissez-en un autre.'
-	String get aucun_enseignant => 'Aucun enseignant n\'est libre sur ce créneau : choisissez-en un autre.';
+	String get aucun_enseignant => 'Aucun enseignant n\'est libre sur ce créneau : choisissez-en un autre.';
 
 	/// fr: 'Ce créneau n'a plus de place : choisissez-en un autre.'
-	String get creneau_complet => 'Ce créneau n\'a plus de place : choisissez-en un autre.';
+	String get creneau_complet => 'Ce créneau n\'a plus de place : choisissez-en un autre.';
 
 	/// fr: 'La famille n'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l'élève.'
 	String get famille_injoignable => 'La famille n\'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l\'élève.';
 
 	/// fr: 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.'
-	String get creneaux_differents => 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.';
+	String get creneaux_differents => 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.';
 
 	/// fr: 'Une classe réunit au plus 6 demandes : retirez-en.'
-	String get trop_de_demandes => 'Une classe réunit au plus 6 demandes : retirez-en.';
+	String get trop_de_demandes => 'Une classe réunit au plus 6 demandes : retirez-en.';
 
 	/// fr: 'La classe n'est pas créée : le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.'
-	String get creation_impossible => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.';
+	String get creation_impossible => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.';
 
 	/// fr: 'Aucun autre créneau n'est proposé pour cette demande.'
 	String get aucune_contre_proposition => 'Aucun autre créneau n\'est proposé pour cette demande.';
@@ -31135,7 +31135,7 @@ class Traductions$cy$creer$fr {
 	String get sansEnseignant => 'Sans enseignant pour l\'instant';
 
 	/// fr: 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.'
-	String get sansEnseignantDetail => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.';
+	String get sansEnseignantDetail => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.';
 
 	/// fr: '{nb} enseignants sont libres sur ce créneau.'
 	String possibles({required Object nb}) => '${nb} enseignants sont libres sur ce créneau.';
@@ -31188,14 +31188,23 @@ class Traductions$cy$ligne$fr {
 	/// fr: 'Personne'
 	String get personne => 'Personne';
 
-	/// fr: '{n} min'
-	String minutes({required Object n}) => '${n} min';
+	/// fr: '(one) {{n} min} (other) {{n} min}'
+	String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} min',
+		other: '${n} min',
+	);
 
-	/// fr: '{n} h'
-	String heures({required Object n}) => '${n} h';
+	/// fr: '(one) {{n} h} (other) {{n} h}'
+	String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} h',
+		other: '${n} h',
+	);
 
-	/// fr: '{n} j'
-	String jours({required Object n}) => '${n} j';
+	/// fr: '(one) {{n} j} (other) {{n} j}'
+	String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} j',
+		other: '${n} j',
+	);
 
 	/// fr: '{nom}, le {date}'
 	String priseParLe({required Object nom, required Object date}) => '${nom}, le ${date}';
@@ -31320,8 +31329,8 @@ class Traductions$cy$detail$fr {
 
 	// Translations
 
-	/// fr: 'Demande de {prenom}'
-	String titre({required Object prenom}) => 'Demande de ${prenom}';
+	/// fr: 'Demande {dePrenom}'
+	String titre({required Object dePrenom}) => 'Demande ${dePrenom}';
 
 	/// fr: 'Vous suivez cette demande. La famille sait que la direction l'étudie.'
 	String get prise => 'Vous suivez cette demande. La famille sait que la direction l\'étudie.';
@@ -31329,8 +31338,8 @@ class Traductions$cy$detail$fr {
 	/// fr: 'Prise en charge par {nom}.'
 	String priseAutre({required Object nom}) => 'Prise en charge par ${nom}.';
 
-	/// fr: 'La prise en charge n'est pas confirmée : le serveur n'a pas répondu. Elle sera refaite à la prochaine ouverture.'
-	String get priseNonConfirmee => 'La prise en charge n\'est pas confirmée : le serveur n\'a pas répondu. Elle sera refaite à la prochaine ouverture.';
+	/// fr: 'La prise en charge n'est pas confirmée : il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Elle sera refaite à la prochaine ouverture.'
+	String get priseNonConfirmee => 'La prise en charge n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Elle sera refaite à la prochaine ouverture.';
 
 	/// fr: 'Ce que la famille a dit'
 	String get raison => 'Ce que la famille a dit';
@@ -31476,10 +31485,10 @@ class Traductions$cy$notifications$fr {
 	String get nouvelleDemande => 'Une nouvelle demande de créneau est à traiter.';
 
 	/// fr: 'Un créneau a assez de demandes : la classe peut ouvrir.'
-	String get classePeutOuvrir => 'Un créneau a assez de demandes : la classe peut ouvrir.';
+	String get classePeutOuvrir => 'Un créneau a assez de demandes : la classe peut ouvrir.';
 
 	/// fr: '{nb} demandes sur un même créneau : la classe peut ouvrir.'
-	String classePeutOuvrirNb({required Object nb}) => '${nb} demandes sur un même créneau : la classe peut ouvrir.';
+	String classePeutOuvrirNb({required Object nb}) => '${nb} demandes sur un même créneau : la classe peut ouvrir.';
 
 	/// fr: 'Une demande attend sa prise en charge depuis plus de {heures} heures.'
 	String demandeAttend({required Object heures}) => 'Une demande attend sa prise en charge depuis plus de ${heures} heures.';
@@ -31488,7 +31497,7 @@ class Traductions$cy$notifications$fr {
 	String get demandeAttendSans => 'Une demande attend sa prise en charge depuis longtemps.';
 
 	/// fr: 'Ce matin : {aTraiter} demandes à traiter, {nouvelles} nouvelles en 24 heures.'
-	String resumeMatin({required Object aTraiter, required Object nouvelles}) => 'Ce matin : ${aTraiter} demandes à traiter, ${nouvelles} nouvelles en 24 heures.';
+	String resumeMatin({required Object aTraiter, required Object nouvelles}) => 'Ce matin : ${aTraiter} demandes à traiter, ${nouvelles} nouvelles en 24 heures.';
 
 	/// fr: 'Le point du matin sur les demandes de créneaux est prêt.'
 	String get resumeMatinSans => 'Le point du matin sur les demandes de créneaux est prêt.';
@@ -31512,7 +31521,7 @@ class Traductions$cy$notifications$fr {
 	String get contrePropose => 'La direction vous propose un autre créneau. Répondez dans l\'application.';
 
 	/// fr: 'La direction vous propose un autre créneau : {creneau}. Répondez dans l'application.'
-	String contreProposeCreneau({required Object creneau}) => 'La direction vous propose un autre créneau : ${creneau}. Répondez dans l\'application.';
+	String contreProposeCreneau({required Object creneau}) => 'La direction vous propose un autre créneau : ${creneau}. Répondez dans l\'application.';
 
 	/// fr: 'Des places sont libres dans la vitrine. Choisissez un créneau.'
 	String get placesDisponibles => 'Des places sont libres dans la vitrine. Choisissez un créneau.';
@@ -31554,7 +31563,7 @@ class Traductions$cy$famille$fr {
 	String get etatProposee => 'Autre créneau proposé';
 
 	/// fr: 'La direction vous propose : {creneau}'
-	String propose({required Object creneau}) => 'La direction vous propose : ${creneau}';
+	String propose({required Object creneau}) => 'La direction vous propose : ${creneau}';
 
 	/// fr: 'Répondez avant le {date}.'
 	String echeance({required Object date}) => 'Répondez avant le ${date}.';
@@ -31580,8 +31589,8 @@ class Traductions$cy$famille$fr {
 	/// fr: 'Le délai pour répondre est passé. La direction en est prévenue.'
 	String get echeanceDepassee => 'Le délai pour répondre est passé. La direction en est prévenue.';
 
-	/// fr: 'Votre réponse n'est pas confirmée : le serveur n'a pas répondu. Réessayez dans un instant.'
-	String get nonConfirme => 'Votre réponse n\'est pas confirmée : le serveur n\'a pas répondu. Réessayez dans un instant.';
+	/// fr: 'Votre réponse n'est pas confirmée : il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
+	String get nonConfirme => 'Votre réponse n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 }
 
 // Path: cy.vitrine
@@ -31607,8 +31616,8 @@ class Traductions$cy$regles$fr {
 	/// fr: 'Règles de l'élève'
 	String get lien => 'Règles de l\'élève';
 
-	/// fr: 'Règles de {prenom}'
-	String titre({required Object prenom}) => 'Règles de ${prenom}';
+	/// fr: 'Règles {dePrenom}'
+	String titre({required Object dePrenom}) => 'Règles ${dePrenom}';
 
 	/// fr: 'Fermer'
 	String get fermer => 'Fermer';
@@ -83561,16 +83570,16 @@ extension on Traductions {
 			'ge.antifuite.traiter.envoyer' => 'Enregistrer la décision',
 			'ge.antifuite.traiter.ok' => 'Décision prise.',
 			'ge.antifuite.traiter.choixManquant' => 'Choisissez une décision.',
-			'ge.codes.classe_complete' => 'Cette classe est complète : choisissez un autre créneau.',
+			'ge.codes.classe_complete' => 'Cette classe est complète : choisissez un autre créneau.',
 			'ge.codes.placement_impossible' => 'Cet élève ne peut pas entrer dans cette classe. Choisissez un autre créneau.',
-			'ge.codes.creneaux_invalides' => 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.',
-			'ge.codes.creneau_identique' => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.',
-			'ge.codes.aucun_enseignant' => 'Aucun enseignant n\'est libre sur ce créneau : choisissez-en un autre.',
-			'ge.codes.creneau_complet' => 'Ce créneau n\'a plus de place : choisissez-en un autre.',
+			'ge.codes.creneaux_invalides' => 'Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.',
+			'ge.codes.creneau_identique' => 'C\'est le créneau que la famille a déjà demandé : choisissez-en un autre.',
+			'ge.codes.aucun_enseignant' => 'Aucun enseignant n\'est libre sur ce créneau : choisissez-en un autre.',
+			'ge.codes.creneau_complet' => 'Ce créneau n\'a plus de place : choisissez-en un autre.',
 			'ge.codes.famille_injoignable' => 'La famille n\'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l\'élève.',
-			'ge.codes.creneaux_differents' => 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.',
-			'ge.codes.trop_de_demandes' => 'Une classe réunit au plus 6 demandes : retirez-en.',
-			'ge.codes.creation_impossible' => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.',
+			'ge.codes.creneaux_differents' => 'Ces demandes ne sont pas sur le même créneau : rechargez la liste.',
+			'ge.codes.trop_de_demandes' => 'Une classe réunit au plus 6 demandes : retirez-en.',
+			'ge.codes.creation_impossible' => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.',
 			'ge.codes.aucune_contre_proposition' => 'Aucun autre créneau n\'est proposé pour cette demande.',
 			'ge.codes.deja_repondu' => 'Vous avez déjà répondu à ce créneau.',
 			'ge.codes.echeance_depassee' => 'Le délai pour répondre est passé. La direction en est prévenue.',
@@ -84573,12 +84582,12 @@ extension on Traductions {
 			'cy.videCreneauDetail' => 'Les demandes d\'un même créneau se regroupent ici dès qu\'une famille en envoie une.',
 			'cy.videFiltre' => 'Aucune demande avec ces filtres.',
 			'cy.videFiltreDetail' => 'Changez un filtre pour voir les autres demandes.',
-			'cy.erreur' => 'Les demandes ne sont pas chargées : le serveur n\'a pas répondu. Réessayez dans un instant.',
+			'cy.erreur' => 'Les demandes n\'ont pas pu être chargées : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'cy.sansDonnees' => 'les demandes de créneaux',
 			'cy.droit' => 'Votre compte n\'a pas le droit de voir les demandes de créneaux. Demandez ce droit à la direction.',
 			'cy.suite' => 'Voir les demandes suivantes',
 			'cy.suiteCreneaux' => 'Voir les créneaux suivants',
-			'cy.suiteErreur' => 'La suite n\'est pas chargée : le serveur n\'a pas répondu. Réessayez.',
+			'cy.suiteErreur' => 'La suite n\'a pas pu être chargée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.',
 			'cy.aParis' => ({required Object creneau}) => '${creneau} à Paris',
 			'cy.chezFamille' => ({required Object creneau}) => '${creneau} chez la famille',
 			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} à ${heure}',
@@ -84599,7 +84608,7 @@ extension on Traductions {
 			'cy.creer.contexte' => ({required Object nb}) => 'La classe réunit ces ${nb} demandes. Chaque famille est prévenue dans l\'application.',
 			'cy.creer.enseignant' => 'Enseignant',
 			'cy.creer.sansEnseignant' => 'Sans enseignant pour l\'instant',
-			'cy.creer.sansEnseignantDetail' => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.',
+			'cy.creer.sansEnseignantDetail' => 'Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.',
 			'cy.creer.possibles' => ({required Object nb}) => '${nb} enseignants sont libres sur ce créneau.',
 			'cy.creer.motif' => 'Classe créée depuis les demandes de créneaux',
 			'cy.creer.envoyer' => 'Créer la classe',
@@ -84614,9 +84623,9 @@ extension on Traductions {
 			'cy.ligne.prisePar' => 'Prise en charge',
 			'cy.ligne.sansNom' => 'Élève sans nom',
 			'cy.ligne.personne' => 'Personne',
-			'cy.ligne.minutes' => ({required Object n}) => '${n} min',
-			'cy.ligne.heures' => ({required Object n}) => '${n} h',
-			'cy.ligne.jours' => ({required Object n}) => '${n} j',
+			'cy.ligne.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} min', other: '${n} min', ), 
+			'cy.ligne.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} h', other: '${n} h', ), 
+			'cy.ligne.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} j', other: '${n} j', ), 
 			'cy.ligne.priseParLe' => ({required Object nom, required Object date}) => '${nom}, le ${date}',
 			'cy.ligne.aucunCreneau' => 'Aucun créneau choisi',
 			'cy.ligne.attenteDepassee' => ({required Object heures}) => 'Attend depuis plus de ${heures} heures',
@@ -84646,10 +84655,10 @@ extension on Traductions {
 			'cy.actions.inviter' => 'Inviter à choisir dans la vitrine',
 			'cy.actions.placer' => 'Placer dans la classe choisie',
 			'cy.actions.vitrine' => 'Voir ce que la famille voit',
-			'cy.detail.titre' => ({required Object prenom}) => 'Demande de ${prenom}',
+			'cy.detail.titre' => ({required Object dePrenom}) => 'Demande ${dePrenom}',
 			'cy.detail.prise' => 'Vous suivez cette demande. La famille sait que la direction l\'étudie.',
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Prise en charge par ${nom}.',
-			'cy.detail.priseNonConfirmee' => 'La prise en charge n\'est pas confirmée : le serveur n\'a pas répondu. Elle sera refaite à la prochaine ouverture.',
+			'cy.detail.priseNonConfirmee' => 'La prise en charge n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Elle sera refaite à la prochaine ouverture.',
 			'cy.detail.raison' => 'Ce que la famille a dit',
 			'cy.proposer.titre' => 'Proposer un autre créneau',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choisissez les jours un par un, puis l\'heure. L\'heure est celle de la famille (${fuseau}).',
@@ -84684,15 +84693,15 @@ extension on Traductions {
 			'cy.placer.motif' => 'Placement dans la classe choisie par la famille',
 			'cy.placer.fait' => 'Élève placé dans la classe choisie.',
 			'cy.motifRequis' => 'Écrivez une raison de 3 à 500 signes.',
-			'cy.nonConfirme' => 'Le geste n\'est pas confirmé : le serveur n\'a pas répondu. Rechargez la liste et vérifiez la demande avant de recommencer.',
+			'cy.nonConfirme' => 'Le geste n\'est pas confirmé : il est possible qu\'il ne soit pas parvenu jusqu\'à Rewayah. Rechargez la liste et vérifiez la demande avant de recommencer.',
 			'cy.droitGeste' => 'Votre compte n\'a pas le droit de faire ce geste. Demandez-le à la direction.',
 			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => '${nb} nouvelles demandes de créneaux à traiter.',
 			'cy.notifications.nouvelleDemande' => 'Une nouvelle demande de créneau est à traiter.',
-			'cy.notifications.classePeutOuvrir' => 'Un créneau a assez de demandes : la classe peut ouvrir.',
-			'cy.notifications.classePeutOuvrirNb' => ({required Object nb}) => '${nb} demandes sur un même créneau : la classe peut ouvrir.',
+			'cy.notifications.classePeutOuvrir' => 'Un créneau a assez de demandes : la classe peut ouvrir.',
+			'cy.notifications.classePeutOuvrirNb' => ({required Object nb}) => '${nb} demandes sur un même créneau : la classe peut ouvrir.',
 			'cy.notifications.demandeAttend' => ({required Object heures}) => 'Une demande attend sa prise en charge depuis plus de ${heures} heures.',
 			'cy.notifications.demandeAttendSans' => 'Une demande attend sa prise en charge depuis longtemps.',
-			'cy.notifications.resumeMatin' => ({required Object aTraiter, required Object nouvelles}) => 'Ce matin : ${aTraiter} demandes à traiter, ${nouvelles} nouvelles en 24 heures.',
+			'cy.notifications.resumeMatin' => ({required Object aTraiter, required Object nouvelles}) => 'Ce matin : ${aTraiter} demandes à traiter, ${nouvelles} nouvelles en 24 heures.',
 			'cy.notifications.resumeMatinSans' => 'Le point du matin sur les demandes de créneaux est prêt.',
 			'cy.notifications.reponseAcceptee' => 'Une famille a accepté le créneau proposé.',
 			'cy.notifications.reponseRefusee' => 'Une famille a refusé le créneau proposé.',
@@ -84700,7 +84709,7 @@ extension on Traductions {
 			'cy.notifications.demandeAnnulee' => 'Une famille a retiré une demande déjà prise en charge.',
 			'cy.notifications.priseEnCharge' => 'La direction étudie votre demande de créneau.',
 			'cy.notifications.contrePropose' => 'La direction vous propose un autre créneau. Répondez dans l\'application.',
-			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'La direction vous propose un autre créneau : ${creneau}. Répondez dans l\'application.',
+			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'La direction vous propose un autre créneau : ${creneau}. Répondez dans l\'application.',
 			'cy.notifications.placesDisponibles' => 'Des places sont libres dans la vitrine. Choisissez un créneau.',
 			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Des places sont libres dans la vitrine pour ${prenom}. Choisissez un créneau.',
 			'cy.gestes.traiter' => 'Traiter les demandes',
@@ -84708,7 +84717,7 @@ extension on Traductions {
 			'cy.famille.etudiee' => 'La direction étudie votre demande.',
 			'cy.famille.etatEtudiee' => 'Étudiée par la direction',
 			'cy.famille.etatProposee' => 'Autre créneau proposé',
-			'cy.famille.propose' => ({required Object creneau}) => 'La direction vous propose : ${creneau}',
+			'cy.famille.propose' => ({required Object creneau}) => 'La direction vous propose : ${creneau}',
 			'cy.famille.echeance' => ({required Object date}) => 'Répondez avant le ${date}.',
 			'cy.famille.accepter' => 'Accepter ce créneau',
 			'cy.famille.refuser' => 'Refuser ce créneau',
@@ -84717,10 +84726,10 @@ extension on Traductions {
 			'cy.famille.acceptee' => 'Créneau accepté. La demande suit son cours avec ce créneau.',
 			'cy.famille.refusee' => 'Créneau refusé. La direction en est prévenue.',
 			'cy.famille.echeanceDepassee' => 'Le délai pour répondre est passé. La direction en est prévenue.',
-			'cy.famille.nonConfirme' => 'Votre réponse n\'est pas confirmée : le serveur n\'a pas répondu. Réessayez dans un instant.',
+			'cy.famille.nonConfirme' => 'Votre réponse n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'cy.vitrine.dernieresPlaces' => 'Dernières places',
 			'cy.regles.lien' => 'Règles de l\'élève',
-			'cy.regles.titre' => ({required Object prenom}) => 'Règles de ${prenom}',
+			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
 			_ => null,
 		};

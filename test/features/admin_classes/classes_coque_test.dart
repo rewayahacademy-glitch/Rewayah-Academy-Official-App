@@ -334,7 +334,8 @@ void main() {
     (WidgetTester tester) async {
       await _monter(tester, largeur: 1440);
       expect(find.text(t.ge.classes.barre.classes), findsWidgets);
-      expect(find.text(t.ge.classes.barre.aOuvrir), findsWidgets);
+      // CY-E1 : « Demandes de creneaux » remplace « A ouvrir ».
+      expect(find.text(t.cy.barre), findsWidgets);
       expect(find.text(t.ge.classes.barre.seances), findsWidgets);
       expect(find.text(t.ge.classes.barre.creneaux), findsWidgets);
       // Les compteurs servis par le serveur : a surveiller, a ouvrir, seances
