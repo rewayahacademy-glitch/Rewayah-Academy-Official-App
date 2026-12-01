@@ -35,6 +35,7 @@ import 'package:rewayah_academy/features/parcours_offres/vitrine_recherche.dart'
 
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
+import '../support/tarifs_faux.dart';
 import 'faux_service_offres.dart';
 
 /// Une table qui note chaque cle lue : un champ du serveur que le client lirait
@@ -198,6 +199,7 @@ Widget _ecran({
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
     elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
     photoPersonneProvider.overrideWith((Ref _, String _) async => null),
+    surchargeTarifs(),
   ],
   routes: <RouteBase>[
     GoRoute(
@@ -650,6 +652,108 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.text(t.vitrine.placesTitre(prenom: 'Mariam')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('VT-CARTES-E : un jour pris, des cartes identiques', () {
+    testWidgets('un jour pris est en sourdine, coche, avec son rang, et ne se '
+        'touche plus', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port()));
+      await tester.pumpAndSettle();
+      await _jour(tester, 2);
+      await _jour(tester, 4);
+      final Finder pris = find.descendant(
+        of: find.byKey(const ValueKey<String>('vitrine-jour-2')),
+        matching: find.byKey(const ValueKey<String>('choix-deja-pris')),
+      );
+      expect(pris, findsOneWidget);
+      expect(
+        find.descendant(of: pris, matching: find.text(t.vitrine.rang1)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('vitrine-jour-4')),
+          matching: find.text(t.vitrine.rang2),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(t.vitrine.jourDejaChoisi), findsNWidgets(2));
+      // Un jour libre n'a ni coche ni rang.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('vitrine-jour-6')),
+          matching: find.byKey(const ValueKey<String>('choix-deja-pris')),
+        ),
+        findsNothing,
+      );
+      // Le toucher ne fait rien : la question reste la troisieme.
+      await _jour(tester, 2);
+      expect(find.text(t.vitrine.jours3), findsOneWidget);
+    });
+
+    testWidgets('chaque carte donne langue, public, enseignants, duree et '
+        'prix, choisie ou non', (WidgetTester tester) async {
+      _vue(tester, 1440);
+      await tester.pumpWidget(_ecran(port: _Port()));
+      await _versPlaces(tester);
+      void tout() {
+        for (final String k in <String>['k-a', 'k-b']) {
+          for (final String quoi in <String>[
+            'langue',
+            'public',
+            'enseignants',
+            'duree',
+            'prix',
+          ]) {
+            expect(
+              find.byKey(ValueKey<String>('carte-$quoi-$k')),
+              findsOneWidget,
+              reason: '$k : $quoi',
+            );
+          }
+        }
+        expect(find.text('55\u00a0\$ par mois, hors taxes'), findsNWidgets(2));
+      }
+
+      tout();
+      await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+      expect(find.text(t.vitrine.placeChoisie), findsOneWidget);
+      tout();
+    });
+
+    testWidgets('une vraie classe dit « Classe ouverte », le reste « Place '
+        'disponible »', (WidgetTester tester) async {
+      _vue(tester, 1440);
+      final CarteVitrine classe = CarteVitrine(
+        jeton: 'k-c',
+        sorte: SorteCarteVitrine.classe,
+        etat: EtatCarteVitrine.place,
+        langue: 'francais',
+        cote: CoteVitrine.filles,
+        creneaux: <CreneauVitrine>[
+          for (final int j in <int>[2, 4, 6])
+            CreneauVitrine(jour: j, heure: 17, duree: 60),
+        ],
+      );
+      await tester.pumpWidget(
+        _ecran(
+          port: _Port(
+            cartes: <CarteVitrine>[
+              classe,
+              _cellule('k-a', <int>[2, 4, 6], 18),
+            ],
+          ),
+        ),
+      );
+      await _versPlaces(tester);
+      expect(find.text(t.vitrine.classeOuverteF), findsOneWidget);
+      expect(find.text(t.vitrine.placeDisponible), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('carte-prix-k-c')),
         findsOneWidget,
       );
     });

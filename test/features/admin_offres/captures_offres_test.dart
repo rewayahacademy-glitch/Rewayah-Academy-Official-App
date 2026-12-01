@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_vitrine_direction.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offres_admin_demo.dart';
 import 'package:rewayah_academy/core/offres/port_offres_admin.dart';
@@ -12,6 +13,8 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/features/admin_offres/admin_offres_page.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/demo/vitrine_direction_demo.dart';
+import '../../support/tarifs_faux.dart';
 
 Future<void> _prendre(
   WidgetTester tester, {
@@ -40,6 +43,12 @@ Future<void> _prendre(
           OffresAdminDemo(offres: vide ? <OffreAdmin>[] : null),
         ),
         horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+        portVitrineDirectionProvider.overrideWithValue(
+          VitrineDirectionFausse(
+            cartesProfil: vide ? const <Map<String, Object?>>[] : null,
+          ),
+        ),
+        surchargeTarifs(),
       ],
     ),
   );

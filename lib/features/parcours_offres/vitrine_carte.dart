@@ -171,9 +171,9 @@ class CarteVitrineVue extends ConsumerWidget {
             ],
           ),
           Ecart.vSm,
-          Text(
+          TexteSansCoupure(
             heuresDeCarte(carte.creneaux),
-            style: textes.displayLarge?.copyWith(
+            style: (textes.displayLarge ?? const TextStyle()).copyWith(
               fontSize: AppTypography.tailleHeureCarte,
               height: 1,
             ),

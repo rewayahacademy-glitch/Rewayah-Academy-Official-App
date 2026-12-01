@@ -334,7 +334,6 @@ class ChampsProfilVitrine extends ConsumerWidget {
           key: const ValueKey<String>('profil-tranche'),
           libelle: o.profilTranche,
           valeur: profil.cohorte,
-          selecteurDeSection: true,
           entrees: <EntreeFiltre<String>>[
             for (final String c in tranchesProgramme)
               EntreeFiltre<String>(
@@ -350,7 +349,6 @@ class ChampsProfilVitrine extends ConsumerWidget {
           key: const ValueKey<String>('profil-cote'),
           libelle: o.profilCote,
           valeur: profil.genre,
-          selecteurDeSection: true,
           entrees: <EntreeFiltre<String>>[
             EntreeFiltre<String>(
               valeur: 'female',
@@ -373,7 +371,6 @@ class ChampsProfilVitrine extends ConsumerWidget {
           key: const ValueKey<String>('profil-langue'),
           libelle: o.profilLangue,
           valeur: profil.langue,
-          selecteurDeSection: true,
           entrees: <EntreeFiltre<String>>[
             for (final (String code, String nom) in langues)
               EntreeFiltre<String>(valeur: code, libelle: nom),
@@ -386,7 +383,6 @@ class ChampsProfilVitrine extends ConsumerWidget {
           key: const ValueKey<String>('profil-ville'),
           libelle: o.profilVille,
           valeur: profil.fuseau,
-          selecteurDeSection: true,
           entrees: <EntreeFiltre<String>>[
             for (final String f in villes)
               EntreeFiltre<String>(valeur: f, libelle: villeDuFuseauLibelle(f)),
