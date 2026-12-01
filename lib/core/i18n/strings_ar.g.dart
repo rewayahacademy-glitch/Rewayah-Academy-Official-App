@@ -15021,6 +15021,32 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get historique_a_fusionner => 'يحمل هذا الملف أموالًا أو متابعة تعليمية: لا يُزال بل يُدمج. اتركوا الملفين كما هما: دمج الحسابات غير متاح بعد.';
 	@override String get facture_sans_equivalent => 'توجد فاتورة لشهر سابق أو للشهر الحالي على هذا الملف وحده: إنها دين حقيقي لا يزول. يجب تسديدها أولًا، ثم أعيدوا المحاولة.';
 	@override String get bourse_a_reporter => 'لهذا الملف منحة أو سعر خاص لا يملكه الملف الذي يبقى بالشكل نفسه. انقلوا المنحة أولًا إلى الملف الذي يبقى (النوع نفسه، والأشهر نفسها على الأقل، وخصم مساوٍ أو أكبر)، ثم أعيدوا المحاولة.';
+	@override String get langue_inconnue => 'لغة الدرس هذه غير موجودة أو لم تعد متاحة.';
+	@override String capacite_debutant({required Object capacite}) => 'لفصل المبتدئين ⁨${capacite}⁩ أماكن بالضبط.';
+	@override String get capacite_sous_effectif => 'لا يمكن أن تقلّ السعة عن عدد الطلاب الموجودين في الفصل.';
+	@override String get creneaux_invalides => 'المواعيد غير صالحة: اليوم أو الساعة أو المدّة خارج الحدود.';
+	@override String get creneau_existant => 'هذا الموعد موجود في الفصل.';
+	@override String get creneau_introuvable => 'هذا الموعد غير موجود في الفصل.';
+	@override String get dernier_creneau => 'يحتفظ الفصل بموعد واحد على الأقل: لا يُسحب الأخير.';
+	@override String get genre_invalide => 'هذا النوع غير صالح لهذا الفصل.';
+	@override String get nom_deja_pris => 'يحمل فصل آخر هذا الاسم.';
+	@override String get classe_indisponible => 'لا يمكن تعديل هذا الفصل الآن.';
+	@override String get enseignant_incompatible => 'هذا المعلّم لا يناسب الفصل: النوع أو اللغة أو عدد الفصول.';
+	@override String get enseignant_indisponible => 'هذا المعلّم غير متفرّغ في هذه الساعات.';
+	@override String get chevauchement => 'يتداخل هذا الموعد مع حصة أخرى مجدولة.';
+	@override String get remplacant_incompatible => 'هذا البديل لا يناسب: النوع، أو هو المعلّم نفسه.';
+	@override String get remplacement_deja_pris => 'لهذه الحصة بديل بالفعل.';
+	@override String get seance_indisponible => 'لم تعد هذه الحصة تقبل بديلًا.';
+	@override String get date_invalide => 'هذا الموعد غير صالح: يجب أن يكون في المستقبل.';
+	@override String get date_fermee => 'لا درس للفصل في ذلك اليوم: يشمله إغلاق في التقويم.';
+	@override String get date_deja_fixee => 'لهذه الحصة موعد جديد بالفعل.';
+	@override String get regroupement_introuvable => 'هذا التجميع لم يعد موجودًا.';
+	@override String get regroupement_incoherent => 'تغيّر هذا التجميع: أعد قراءته قبل إنشاء الفصل.';
+	@override String get offre_introuvable => 'هذا العرض لم يعد موجودًا.';
+	@override String get effectif_offre_invalide => 'عدد الطلاب لا يناسب هذا العرض.';
+	@override String get eleve_sans_preference => 'لم يحدّد أحد الطلاب تفضيلاته للمواعيد بعد.';
+	@override String get placement_impossible => 'تعذّر توزيع أحد الطلاب: لم يُنشأ الفصل.';
+	@override String get regle_refusee => 'تمنع قاعدة في الخادم هذا الإجراء. لم يتغيّر شيء.';
 }
 
 // Path: ge.barre
@@ -15094,6 +15120,8 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 	@override String ouvrirLigne({required Object nom}) => 'فتح الفصل: ⁨${nom}⁩';
 	@override String get menuOuvrir => 'فتح الفصل';
 	@override late final _Traductions$ge$classes$horaire$ar horaire = _Traductions$ge$classes$horaire$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$ar dossier = _Traductions$ge$classes$dossier$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$ar geste = _Traductions$ge$classes$geste$ar._(_root);
 }
 
 // Path: ge.inscriptions
@@ -28107,6 +28135,75 @@ class _Traductions$ge$classes$horaire$ar extends Traductions$ge$classes$horaire$
 	@override String get resume => 'نظرة عامة';
 }
 
+// Path: ge.classes.dossier
+class _Traductions$ge$classes$dossier$ar extends Traductions$ge$classes$dossier$fr {
+	_Traductions$ge$classes$dossier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الفصل';
+	@override String get erreur => 'تعذّرت قراءة ملف الفصل. أعد المحاولة.';
+	@override String get introuvable => 'هذا الفصل غير موجود أو لم يعد موجودًا.';
+	@override String get retourListe => 'عرض الفصول';
+	@override String get droitManquant => 'ليس لديك صلاحية فتح ملف فصل. اطلبها من الإدارة.';
+	@override String numero({required Object n}) => 'رقم ⁨${n}⁩';
+	@override String creeeLe({required Object date}) => 'أُنشئ في ⁨${date}⁩';
+	@override String get langueAPoser => 'اللغة غير محدّدة';
+	@override late final _Traductions$ge$classes$dossier$faits$ar faits = _Traductions$ge$classes$dossier$faits$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$signal$ar signal = _Traductions$ge$classes$dossier$signal$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$presence$ar presence = _Traductions$ge$classes$dossier$presence$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$eleves$ar eleves = _Traductions$ge$classes$dossier$eleves$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$conseilles$ar conseilles = _Traductions$ge$classes$dossier$conseilles$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$enseignant$ar enseignant = _Traductions$ge$classes$dossier$enseignant$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$seances$ar seances = _Traductions$ge$classes$dossier$seances$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$demandes$ar demandes = _Traductions$ge$classes$dossier$demandes$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$pedagogie$ar pedagogie = _Traductions$ge$classes$dossier$pedagogie$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$reglages$ar reglages = _Traductions$ge$classes$dossier$reglages$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$journal$ar journal = _Traductions$ge$classes$dossier$journal$ar._(_root);
+}
+
+// Path: ge.classes.geste
+class _Traductions$ge$classes$geste$ar extends Traductions$ge$classes$geste$fr {
+	_Traductions$ge$classes$geste$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get apercu => 'ما سيحدث';
+	@override String get annuler => 'إلغاء';
+	@override String get motifTitre => 'السبب';
+	@override String get motifFacultatif => 'السبب (اختياري)';
+	@override String get motifAide => 'يُكتب في سجل الفصل. لا تراه الأسر.';
+	@override String get motifManque => 'اذكر السبب: يُكتب في سجل الفصل.';
+	@override String get comprisManque => 'ضع علامة في المربع: لا يمكن التراجع عن هذا الإجراء.';
+	@override String get refuse => 'رفض الخادم الإجراء';
+	@override String get nonConfirmeTitre => 'غير مؤكَّد';
+	@override String get nonConfirme => 'تعذّر تأكيد الإجراء: لم يتغيّر شيء. أعد المحاولة بعد قليل.';
+	@override String sansReseau({required Object geste}) => 'يمكن تنفيذ «⁨${geste}⁩» عند عودة الجهاز إلى الاتصال. تبقى اختياراتك معروضة.';
+	@override String get enCours => 'جارٍ التنفيذ';
+	@override String classeNommee({required Object nom}) => 'فصل ⁨${nom}⁩';
+	@override String get convient => 'يناسب:';
+	@override String get neConvientPas => 'لا يناسب:';
+	@override String get conseille => 'مقترح';
+	@override String get possible => 'ممكن';
+	@override String get neConvientPasBande => 'لا يناسب';
+	@override String get lectureEchouee => 'تعذّرت قراءة القائمة. أعد المحاولة.';
+	@override String get leNouvelEnseignant => 'المعلّم الجديد';
+	@override String get leRemplacant => 'البديل';
+	@override String get aucunAncien => 'لا أحد';
+	@override String get apercuJournal => 'يُكتب الإجراء في سجل الفصل مع السبب.';
+	@override late final _Traductions$ge$classes$geste$enseignant$ar enseignant = _Traductions$ge$classes$geste$enseignant$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$placer$ar placer = _Traductions$ge$classes$geste$placer$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$retirer$ar retirer = _Traductions$ge$classes$geste$retirer$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$fermer$ar fermer = _Traductions$ge$classes$geste$fermer$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$regler$ar regler = _Traductions$ge$classes$geste$regler$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$creneaux$ar creneaux = _Traductions$ge$classes$geste$creneaux$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$date$ar date = _Traductions$ge$classes$geste$date$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$remplacant$ar remplacant = _Traductions$ge$classes$geste$remplacant$ar._(_root);
+	@override late final _Traductions$ge$classes$geste$creer$ar creer = _Traductions$ge$classes$geste$creer$ar._(_root);
+}
+
 // Path: ge.inscriptions.vues
 class _Traductions$ge$inscriptions$vues$ar extends Traductions$ge$inscriptions$vues$fr {
 	_Traductions$ge$inscriptions$vues$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -33034,6 +33131,445 @@ class _Traductions$ge$antifuite$ligne$types$ar extends Traductions$ge$antifuite$
 	@override String get autre => 'بيانات تواصل أخرى';
 }
 
+// Path: ge.classes.dossier.faits
+class _Traductions$ge$classes$dossier$faits$ar extends Traductions$ge$classes$dossier$faits$fr {
+	_Traductions$ge$classes$dossier$faits$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get horaire => 'الأيام والساعة';
+	@override String get aucunCreneau => 'لا موعد';
+	@override String get enseignant => 'المعلّم';
+	@override String get aucunAffecte => 'لم يُعيَّن أي معلّم';
+	@override String get eleves => 'الطلاب';
+	@override String get sousMinimum => 'دون الحدّ الأدنى';
+	@override String get auDessusMinimum => 'فوق الحدّ الأدنى';
+	@override String get prochaine => 'الحصة القادمة';
+	@override String get aucuneSeance => 'لا حصة مجدولة';
+	@override String get classeSansEleve => 'فصل بلا طلاب';
+}
+
+// Path: ge.classes.dossier.signal
+class _Traductions$ge$classes$dossier$signal$ar extends Traductions$ge$classes$dossier$signal$fr {
+	_Traductions$ge$classes$dossier$signal$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ما يتطلّب إجراءً';
+	@override String placesLibres({required Object n}) => 'أماكن شاغرة: ⁨${n}⁩';
+	@override String get premierEleve => 'سيحدّد أول طالب نوع الفصل';
+	@override String get fixerDates => 'تحديد المواعيد';
+	@override String get placer => 'توزيع طالب';
+	@override String get choisirEnseignant => 'اختيار معلّم';
+	@override String get changerEnseignant => 'تغيير المعلّم';
+	@override String get designerRemplacant => 'تعيين بديل';
+	@override String get poserLangue => 'تحديد اللغة';
+	@override String get reglerGenre => 'ضبط النوع';
+	@override String get modifierCreneaux => 'تعديل المواعيد';
+}
+
+// Path: ge.classes.dossier.presence
+class _Traductions$ge$classes$dossier$presence$ar extends Traductions$ge$classes$dossier$presence$fr {
+	_Traductions$ge$classes$dossier$presence$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الحضور في آخر أربع حصص';
+	@override String get aucune => 'لا حصة منعقدة بعد';
+	@override String get presente => 'حاضر';
+	@override String get absente => 'غائب';
+	@override String get decision => 'بقرار من الإدارة';
+}
+
+// Path: ge.classes.dossier.eleves
+class _Traductions$ge$classes$dossier$eleves$ar extends Traductions$ge$classes$dossier$eleves$fr {
+	_Traductions$ge$classes$dossier$eleves$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الطلاب';
+	@override String get aucun => 'لا طالب في هذا الفصل. يمكن توزيع الطلاب المقترحين أدناه عليه.';
+	@override String get masque => 'طالب';
+	@override String get adulte => 'بالغ';
+	@override String get enfant => 'طفل';
+	@override String ouvrirDossier({required Object nom}) => 'فتح الملف: ⁨${nom}⁩';
+	@override String get ouvrirDossierAction => 'فتح ملف الطالب';
+	@override String famille({required Object nom, required Object n}) => 'أسرة ⁨${nom}⁩ · ⁨${n}⁩';
+	@override String get etapeAPoser => 'المرحلة غير محدّدة';
+}
+
+// Path: ge.classes.dossier.conseilles
+class _Traductions$ge$classes$dossier$conseilles$ar extends Traductions$ge$classes$dossier$conseilles$fr {
+	_Traductions$ge$classes$dossier$conseilles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الطلاب المقترحون لهذا الفصل';
+	@override String get aucun => 'لا يناسب هذا الفصل أي طالب بلا فصل.';
+	@override String get erreur => 'تعذّرت قراءة الطلاب المقترحين. أعد المحاولة.';
+	@override String get tronque => 'لم يُفحص بعد طلاب آخرون بلا فصل.';
+	@override String get moinsDeRaisons => 'عرض المناسبين فقط';
+	@override String voirLesAutres({required Object n}) => 'عرض غير المناسبين (⁨${n}⁩) مع السبب';
+	@override String get sansClasse => 'بلا فصل';
+	@override String get placer => 'توزيع';
+}
+
+// Path: ge.classes.dossier.enseignant
+class _Traductions$ge$classes$dossier$enseignant$ar extends Traductions$ge$classes$dossier$enseignant$fr {
+	_Traductions$ge$classes$dossier$enseignant$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'المعلّم';
+	@override String get aucun => 'لا معلّم. لا يبدأ الفصل قبل تعيين معلّم.';
+	@override String get charge => 'العبء';
+	@override String chargeValeur({required Object n, required Object max}) => 'الفصول: ⁨${n}⁩ من أصل ⁨${max}⁩';
+	@override String get prochaine => 'الحصة القادمة';
+	@override String get remplacements => 'البدلاء الأخيرون';
+	@override String get aucunRemplacement => 'لا أحد';
+	@override String remplacementPris({required Object date, required Object nom}) => '⁨${date}⁩: استُبدل بـ ⁨${nom}⁩';
+	@override String absenceDeclaree({required Object date}) => '⁨${date}⁩: غياب مُعلَن';
+	@override String get regle => 'يُعيَّن البديل لكل حصة وفق القاعدة الواحدة: يُنبَّه كل الفريق.';
+}
+
+// Path: ge.classes.dossier.seances
+class _Traductions$ge$classes$dossier$seances$ar extends Traductions$ge$classes$dossier$seances$fr {
+	_Traductions$ge$classes$dossier$seances$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الحصص';
+	@override String aReprogrammerN({required Object n}) => 'لإعادة الجدولة: ⁨${n}⁩';
+	@override String get aReprogrammer => 'لإعادة الجدولة';
+	@override String attendDepuis({required Object date}) => 'في الانتظار منذ ⁨${date}⁩';
+	@override String get aVenir => 'الأسابيع الأربعة القادمة';
+	@override String get aucuneAVenir => 'لا حصة مجدولة.';
+	@override String get passees => 'السابقة';
+	@override String get aucunePassee => 'لا حصة سابقة.';
+	@override String tenue({required Object n}) => 'منعقدة · الحاضرون: ⁨${n}⁩';
+	@override String get nonTenue => 'لم تنعقد';
+	@override String get annulee => 'ملغاة';
+	@override String get absencePrevenue => 'غياب مُعلَن';
+	@override String get remplacee => 'بديل معيَّن';
+	@override String get fermee => 'مغلقة بالتقويم';
+	@override String get prevue => 'مجدولة';
+}
+
+// Path: ge.classes.dossier.demandes
+class _Traductions$ge$classes$dossier$demandes$ar extends Traductions$ge$classes$dossier$demandes$fr {
+	_Traductions$ge$classes$dossier$demandes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الطلبات والواجهة';
+	@override String get aucune => 'لم تختر أي أسرة هذا الفصل في الواجهة.';
+	@override String get choix => 'اختيارات الأسر';
+	@override String get horaire => 'أسر لا يناسبها الموعد';
+}
+
+// Path: ge.classes.dossier.pedagogie
+class _Traductions$ge$classes$dossier$pedagogie$ar extends Traductions$ge$classes$dossier$pedagogie$fr {
+	_Traductions$ge$classes$dossier$pedagogie$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'التعليم';
+}
+
+// Path: ge.classes.dossier.reglages
+class _Traductions$ge$classes$dossier$reglages$ar extends Traductions$ge$classes$dossier$reglages$fr {
+	_Traductions$ge$classes$dossier$reglages$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الإعدادات';
+	@override String get nom => 'الاسم';
+	@override String get capacite => 'السعة';
+	@override String get creneaux => 'المواعيد';
+	@override String get genre => 'النوع';
+	@override String get genreAPoser => 'غير محدّد';
+	@override String get langue => 'اللغة';
+	@override String get langueAPoser => 'غير محدّدة';
+}
+
+// Path: ge.classes.dossier.journal
+class _Traductions$ge$classes$dossier$journal$ar extends Traductions$ge$classes$dossier$journal$fr {
+	_Traductions$ge$classes$dossier$journal$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'السجل';
+	@override String get sousTitre => 'الإجراءات، الفاعل، السبب';
+	@override String get aucun => 'لا إجراء مكتوب في السجل.';
+	@override String get refuse => 'مرفوض';
+	@override late final _Traductions$ge$classes$dossier$journal$gestes$ar gestes = _Traductions$ge$classes$dossier$journal$gestes$ar._(_root);
+	@override late final _Traductions$ge$classes$dossier$journal$mouvements$ar mouvements = _Traductions$ge$classes$dossier$journal$mouvements$ar._(_root);
+}
+
+// Path: ge.classes.geste.enseignant
+class _Traductions$ge$classes$geste$enseignant$ar extends Traductions$ge$classes$geste$enseignant$fr {
+	_Traductions$ge$classes$geste$enseignant$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تغيير المعلّم';
+	@override String get titrePremier => 'اختيار معلّم';
+	@override String get bouton => 'تغيير المعلّم';
+	@override String get boutonPremier => 'تعيين المعلّم';
+	@override String get champ => '1. المعلّم الجديد';
+	@override String get aide => 'لا يُقترح إلا المعلّمون المُعيَّنون. لا يُقترح مرشّح لم ينهِ توظيفه.';
+	@override String get aucun => 'لا يستطيع أي معلّم معيَّن تولّي هذا الفصل: النوع أو اللغة أو الساعات أو العبء.';
+	@override String charge({required Object n}) => 'الفصول: ⁨${n}⁩';
+	@override String get choisir => 'اختر المعلّم الجديد.';
+	@override String get motifDepart => 'رحيل المعلّم';
+	@override String get motifAbsences => 'غيابات متكرّرة';
+	@override String get motifDemandeEnseignant => 'طلب المعلّم';
+	@override String get motifDemandeFamilles => 'طلب الأسر';
+	@override String apercuSeances({required Object nom}) => 'تنتقل الحصص القادمة إلى ⁨${nom}⁩.';
+	@override String apercuPrevenus({required Object ancien, required Object nouveau, required Object n}) => 'يُبلَّغ: ⁨${ancien}⁩ (السابق)، ⁨${nouveau}⁩ (الجديد)، أسر الطلاب (⁨${n}⁩).';
+	@override String get apercuFamilles => 'تقرأ الأسر «معلّمكم يتغيّر»؛ ولا يُعرض عليها السبب أبدًا.';
+	@override String fait({required Object nom, required Object classe}) => 'تغيّر المعلّم: ⁨${nom}⁩ يتولّى فصل ⁨${classe}⁩.';
+}
+
+// Path: ge.classes.geste.placer
+class _Traductions$ge$classes$geste$placer$ar extends Traductions$ge$classes$geste$placer$fr {
+	_Traductions$ge$classes$geste$placer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'توزيع طالب';
+	@override String get champ => '1. الطالب';
+	@override String get aide => 'طلاب بلا فصل يقترحهم المحرّك لهذا الفصل. يعيد الخادم التحقق عند التأكيد.';
+	@override String get lEleve => 'الطالب';
+	@override String get eleveMasque => 'طالب';
+	@override String get adulte => 'بالغ';
+	@override String get aucunTitre => 'لا يناسب أي طالب بلا فصل';
+	@override String get aucunDetail => 'لا يجد المحرّك أي طالب بلا فصل يقبله التوزيع اليوم: الصورة أو الفئة العمرية أو النوع أو اللغة.';
+	@override String get tronque => 'لم يُفحص بعد طلاب آخرون بلا فصل.';
+	@override String bouton({required Object prenom}) => 'توزيع ⁨${prenom}⁩';
+	@override String get choisir => 'اختر الطالب المراد توزيعه.';
+	@override String apercuEffectif({required Object classe, required Object n, required Object cap}) => 'فصل ⁨${classe}⁩: ⁨${n}⁩ / ⁨${cap}⁩ طالبًا.';
+	@override String get apercuFamille => 'تتلقّى الأسرة «تسجيل الطالب» مع الموعد بتوقيتها.';
+	@override String get apercuEnseignant => 'يُبلَّغ المعلّم ويظهر الطالب في قائمته.';
+	@override String get apercuServeur => 'يعيد الخادم التحقق عند التأكيد: النوع والفئة واللغة والإخوة والصورة والتداخل والمكان.';
+	@override String get motifParDefaut => 'توزيع من ملف الفصل';
+	@override String fait({required Object prenom, required Object classe}) => 'وُزّع ⁨${prenom}⁩ في فصل ⁨${classe}⁩.';
+}
+
+// Path: ge.classes.geste.retirer
+class _Traductions$ge$classes$geste$retirer$ar extends Traductions$ge$classes$geste$retirer$fr {
+	_Traductions$ge$classes$geste$retirer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'سحب من الفصل';
+	@override String get champ => 'الطالب';
+	@override String get absent => 'لم يعد هذا الطالب في الفصل.';
+	@override String get bouton => 'سحب من الفصل';
+	@override String apercuSansClasse({required Object nom}) => 'يعود ⁨${nom}⁩ إلى «مقبول بلا فصل».';
+	@override String get apercuFamille => 'تُبلَّغ الأسرة والمعلّم.';
+	@override String fait({required Object nom, required Object classe}) => 'سُحب ⁨${nom}⁩ من فصل ⁨${classe}⁩.';
+}
+
+// Path: ge.classes.geste.fermer
+class _Traductions$ge$classes$geste$fermer$ar extends Traductions$ge$classes$geste$fermer$fr {
+	_Traductions$ge$classes$geste$fermer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إغلاق الفصل';
+	@override String get champ => '1. طبيعة الإغلاق';
+	@override String get laNature => 'الطبيعة المختارة';
+	@override String get fauteEleves => 'قلّة الطلاب';
+	@override String get fauteElevesDetail => 'لم يعد في الفصل طلاب كفاية.';
+	@override String get fusionnee => 'مدموج';
+	@override String get fusionneeDetail => 'ينتقل طلابه إلى فصل بالموعد نفسه (استخدم «دمج» بدلًا من ذلك).';
+	@override String get scindee => 'مقسوم';
+	@override String get scindeeDetail => 'يُستبدل الفصل بعدّة فصول أخرى.';
+	@override String get fin => 'انتهاء';
+	@override String get finDetail => 'أنهى الفصل مساره.';
+	@override String get parErreur => 'خطأ';
+	@override String get parErreurDetail => 'أُنشئ بالخطأ؛ ولا يُعاد فتحه.';
+	@override String contexteEleves({required Object n}) => 'الطلاب: ⁨${n}⁩';
+	@override String contexteReports({required Object n}) => 'حصص لإعادة الجدولة: ⁨${n}⁩';
+	@override String get compris => 'فهمت: لا يُعاد فتح فصل مغلق.';
+	@override String get bouton => 'إغلاق الفصل';
+	@override String get choisir => 'اختر طبيعة الإغلاق.';
+	@override String apercuSeances({required Object nature}) => 'تُلغى الحصص القادمة بسبب «فصل مغلق: ⁨${nature}⁩».';
+	@override String apercuReports({required Object n}) => 'تُلغى أيضًا الحصص المنتظرة لإعادة الجدولة: ⁨${n}⁩.';
+	@override String get apercuSansEnseignant => 'لا معلّم لتبليغه.';
+	@override String apercuEnseignant({required Object nom}) => 'يُبلَّغ ⁨${nom}⁩ ويتحرّر من هذا الموعد.';
+	@override String get apercuAucunEleve => 'لا طالب لتبليغه.';
+	@override String apercuEleves({required Object n}) => 'طلاب يعودون إلى «بلا فصل»: ⁨${n}⁩. تُبلَّغ الأسر.';
+	@override String get apercuDefinitif => 'لا يُعاد فتح فصل مغلق: ستحتاج إلى إنشاء فصل آخر وتوزيع الطلاب من جديد.';
+	@override String fait({required Object classe}) => 'أُغلق فصل ⁨${classe}⁩.';
+}
+
+// Path: ge.classes.geste.regler
+class _Traductions$ge$classes$geste$regler$ar extends Traductions$ge$classes$geste$regler$fr {
+	_Traductions$ge$classes$geste$regler$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'ضبط الفصل';
+	@override String get nom => '1. الاسم';
+	@override String get nomChamp => 'اسم الفصل';
+	@override String get nomAide => 'يسمّي الخادم الفصل من بنك الأسماء؛ ويمكنك إعادة تسميته.';
+	@override String get capacite => '2. السعة';
+	@override String get capaciteAide => 'ليست أقل من عدد الطلاب الموجودين في الفصل.';
+	@override String get langue => '3. لغة الدرس';
+	@override String get langueAide => 'لا يستطيع المحرّك والواجهة استخدام فصل بلا لغة.';
+	@override String get genre => '4. النوع';
+	@override String get genreAide => 'يبقى فصل الأطفال المختلط مغلقًا حتى تفتحه الإدارة.';
+	@override String get mixte => 'مختلط';
+	@override String get motifCorrection => 'تصحيح';
+	@override String get motifDemandeFamilles => 'طلب الأسر';
+	@override String get motifOrganisation => 'تنظيم';
+	@override String get bouton => 'ضبط الفصل';
+	@override String get rienAChanger => 'لم يتغيّر شيء: عدّل حقلًا واحدًا على الأقل.';
+	@override String get apercuRien => 'لا تغيير حاليًا.';
+	@override String apercuNom({required Object avant, required Object apres}) => 'الاسم: ⁨${avant}⁩ يصبح ⁨${apres}⁩.';
+	@override String apercuCapacite({required Object avant, required Object apres}) => 'السعة: ⁨${avant}⁩ تصبح ⁨${apres}⁩.';
+	@override String get apercuLangue => 'تُحدَّد لغة الدرس ويستخدمها المحرّك والواجهة.';
+	@override String get apercuGenre => 'يتغيّر النوع: يتحقّق الخادم من الطلاب الموزّعين ومن المعلّم.';
+	@override String get apercuSeances => 'لا تتغيّر الحصص ولا المواعيد.';
+	@override String fait({required Object classe}) => 'ضُبط فصل ⁨${classe}⁩.';
+}
+
+// Path: ge.classes.geste.creneaux
+class _Traductions$ge$classes$geste$creneaux$ar extends Traductions$ge$classes$geste$creneaux$fr {
+	_Traductions$ge$classes$geste$creneaux$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تعديل المواعيد';
+	@override String get champ => '1. المواعيد';
+	@override String get aide => 'يمكن تعديل كل موعد أو سحبه. تُرسل كل العمليات معًا: يطبّقها الخادم كلها أو لا يطبّق أيًّا منها.';
+	@override String get heure => 'ساعة البدء';
+	@override String get duree => 'المدّة';
+	@override String minutes({required Object n}) => '⁨${n}⁩ د';
+	@override String get ajouter => 'إضافة موعد';
+	@override String get retirer => 'سحب هذا الموعد';
+	@override String get garder => 'إبقاء هذا الموعد';
+	@override String seraRetire({required Object creneau}) => 'سيُسحب هذا الموعد: ⁨${creneau}⁩.';
+	@override String get bouton => 'تعديل المواعيد';
+	@override String get motifEnseignant => 'جدول المعلّم';
+	@override String get motifFamilles => 'طلب الأسر';
+	@override String get motifOrganisation => 'تنظيم';
+	@override String get rienAChanger => 'لم يتغيّر شيء: عدّل موعدًا أو أضفه أو اسحبه.';
+	@override String get dernier => 'يحتفظ الفصل بموعد واحد على الأقل.';
+	@override String get apercuRien => 'لا تغيير حاليًا.';
+	@override String apercuAjoutes({required Object n}) => 'مواعيد مضافة: ⁨${n}⁩.';
+	@override String apercuModifies({required Object n}) => 'مواعيد معدّلة: ⁨${n}⁩. تُلغى حصصها القادمة ثم تُعاد إنشاؤها.';
+	@override String apercuRetires({required Object n}) => 'مواعيد مسحوبة: ⁨${n}⁩.';
+	@override String get apercuPrevenus => 'تُبلَّغ الأسر والمعلّم («الموعد يتغيّر»).';
+	@override String get apercuToutOuRien => 'يتحقّق الخادم من تداخلات المعلّم؛ وإن رُفضت عملية لم تُطبَّق أي عملية.';
+	@override String fait({required Object classe}) => 'عُدّلت مواعيد فصل ⁨${classe}⁩.';
+}
+
+// Path: ge.classes.geste.date
+class _Traductions$ge$classes$geste$date$ar extends Traductions$ge$classes$geste$date$fr {
+	_Traductions$ge$classes$geste$date$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تحديد الموعد الجديد';
+	@override String contexte({required Object date, required Object classe}) => 'حصة ⁨${date}⁩ · فصل ⁨${classe}⁩';
+	@override String get plusARepro => 'لا حصة لإعادة الجدولة: لكل حصة لم تنعقد موعد جديد.';
+	@override String get champ => '1. الموعد الجديد';
+	@override String aide({required Object fuseau}) => 'يوم البدء وساعته. ⁨${fuseau}⁩.';
+	@override String get jour => 'اليوم';
+	@override String get heure => 'الساعة';
+	@override String get minutes => 'الدقائق';
+	@override String get bouton => 'تحديد الموعد الجديد';
+	@override String apercuSeance({required Object quand}) => 'أُعيدت جدولة الحصة: ⁨${quand}⁩.';
+	@override String apercuPrevenus({required Object n}) => 'يُبلَّغ: أسر الطلاب (⁨${n}⁩) والمعلّم.';
+	@override String get apercuFamilles => 'تقرأ الأسر «حصة مؤجَّلة» مع الموعد الجديد بتوقيتها.';
+	@override String get apercuServeur => 'يرفض الخادم موعدًا ماضيًا أو يوم إغلاق أو تداخلًا.';
+	@override String fait({required Object classe, required Object quand}) => 'حُدّد موعد جديد لفصل ⁨${classe}⁩: ⁨${quand}⁩.';
+}
+
+// Path: ge.classes.geste.remplacant
+class _Traductions$ge$classes$geste$remplacant$ar extends Traductions$ge$classes$geste$remplacant$fr {
+	_Traductions$ge$classes$geste$remplacant$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تعيين بديل';
+	@override String contexte({required Object date, required Object classe}) => 'حصة ⁨${date}⁩ · فصل ⁨${classe}⁩';
+	@override String get seanceAbsente => 'لم تعد هذه الحصة قادمة.';
+	@override String get champ => '1. البديل';
+	@override String get aide => 'معلّمون يقترحهم المحرّك لهذا الفصل. قاعدة الاستبدال واحدة: يعيد الخادم التحقق.';
+	@override String get aucun => 'لا يستطيع أي معلّم استبدال هذه الحصة.';
+	@override String get choisir => 'اختر البديل.';
+	@override String get bouton => 'تعيين البديل';
+	@override String apercuSeance({required Object nom}) => 'يحلّ ⁨${nom}⁩ محلّ المعلّم في هذه الحصة فقط.';
+	@override String apercuPrevenus({required Object n}) => 'تُبلَّغ أسر الطلاب (⁨${n}⁩).';
+	@override String get apercuRegle => 'لا مسار ثانٍ: هذه قاعدة الاستبدال الواحدة.';
+	@override String fait({required Object nom, required Object classe}) => 'يحلّ ⁨${nom}⁩ محلّ معلّم فصل ⁨${classe}⁩ في هذه الحصة.';
+}
+
+// Path: ge.classes.geste.creer
+class _Traductions$ge$classes$geste$creer$ar extends Traductions$ge$classes$geste$creer$fr {
+	_Traductions$ge$classes$geste$creer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إنشاء فصل';
+	@override String get contexte => 'يولد الفصل المنشأ يدويًا مع معلّمه؛ ثم يستقبل طلابه من ملفه.';
+	@override String get public => '1. الفئة';
+	@override String get publicAide => 'يبقى فصل الأطفال المختلط مغلقًا: اختر بنين أو بنات.';
+	@override String get langue => '2. لغة الدرس';
+	@override String get langueAide => 'إلزامية: يستخدمها المحرّك والواجهة.';
+	@override String get horaire => '3. الأيام';
+	@override String get horaireAide => 'اختر يومًا أو أكثر: للفصل الساعة نفسها في كل يوم مختار.';
+	@override String get aucunJour => 'لم يُختر أي يوم.';
+	@override String heure({required Object fuseau}) => 'ساعة البدء: ⁨${fuseau}⁩';
+	@override String get duree => 'المدّة';
+	@override String get niveau => '4. المستوى (اختياري)';
+	@override String get niveauAide => 'يحدّ مستوى المبتدئين الفصل بسعة المبتدئين.';
+	@override late final _Traductions$ge$classes$geste$creer$niveaux$ar niveaux = _Traductions$ge$classes$geste$creer$niveaux$ar._(_root);
+	@override String get enseignant => '5. المعلّم';
+	@override String get enseignantAide => 'لا يُختار إلا المعلّمون المعيَّنون المتفرّغون في هذه الساعات من النوع المناسب.';
+	@override String get aucunEnseignant => 'لا معلّم لاقتراحه لهذه الفئة.';
+	@override String get genreIncompatible => 'النوع لا يناسب الفصل';
+	@override String get dejaEnClasse => 'لديه فصل في هذه الساعة';
+	@override String get motifFamilles => 'أسر في الانتظار';
+	@override String get motifCreneau => 'موعد جديد';
+	@override String get motifOrganisation => 'تنظيم';
+	@override String get bouton => 'إنشاء الفصل';
+	@override String apercuClasse({required Object public, required Object enseignant}) => 'يُنشأ فصل: ⁨${public}⁩، مع ⁨${enseignant}⁩، «لم يبدأ بعد».';
+	@override String get leChoisi => 'المعلّم المختار';
+	@override String get apercuNom => 'يمنحه الخادم أول اسم شاغر من بنك الأسماء.';
+	@override String get apercuAucunEleve => 'لا طالب: لا تُنشأ حصص قبل أول توزيع.';
+	@override String get apercuSeances => 'تُنشأ الحصص ويُبلَّغ المعلّم.';
+	@override String get apercuDebutants => 'فصل مبتدئين: سعته هي سعة المبتدئين في الإعدادات.';
+	@override String get choisirLangue => 'اختر لغة الدرس.';
+	@override String get choisirJour => 'اختر يومًا واحدًا على الأقل.';
+	@override String get choisirEnseignant => 'اختر المعلّم.';
+	@override String fait({required Object classe}) => 'أُنشئ فصل ⁨${classe}⁩.';
+}
+
 // Path: ge.eleves.dossier.indisponible
 class _Traductions$ge$eleves$dossier$indisponible$ar extends Traductions$ge$eleves$dossier$indisponible$fr {
 	_Traductions$ge$eleves$dossier$indisponible$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -34237,6 +34773,53 @@ class _Traductions$ge$equipe$uneEntree$nonDonnee$pourEquipe$ar extends Traductio
 	@override String get invitant_indisponible => 'الشخص الذي أرسل الدعوة لم تعد له حقوق الإدارة. امنحه إياها من صفحته عند الحاجة';
 	@override String get parametre_invalide => 'حدودها لم تعد صالحة. امنحه إياها من جديد من صفحته';
 	@override String get autre => 'تعذّر منحها. امنحه إياها من صفحته عند الحاجة';
+}
+
+// Path: ge.classes.dossier.journal.gestes
+class _Traductions$ge$classes$dossier$journal$gestes$ar extends Traductions$ge$classes$dossier$journal$gestes$fr {
+	_Traductions$ge$classes$dossier$journal$gestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get creerClasse => 'أُنشئ الفصل';
+	@override String get changerEnseignant => 'تغيّر المعلّم';
+	@override String get reglerClasse => 'ضُبط الفصل';
+	@override String get modifierCreneaux => 'عُدّلت المواعيد';
+	@override String get fermerClasse => 'أُغلق الفصل';
+	@override String get fixerDate => 'حُدّد موعد جديد';
+	@override String get designerRemplacant => 'عُيّن بديل';
+	@override String get placerEleve => 'وُزّع طالب';
+	@override String get retirerEleve => 'سُحب طالب';
+	@override String get autre => 'إجراء على الفصل';
+}
+
+// Path: ge.classes.dossier.journal.mouvements
+class _Traductions$ge$classes$dossier$journal$mouvements$ar extends Traductions$ge$classes$dossier$journal$mouvements$fr {
+	_Traductions$ge$classes$dossier$journal$mouvements$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get placement => 'وُزّع طالب';
+	@override String get retrait => 'سُحب طالب';
+	@override String get transfert => 'نُقل طالب';
+	@override String get fusion => 'دُمجت الفصول';
+	@override String get autre => 'حركة طلاب';
+}
+
+// Path: ge.classes.geste.creer.niveaux
+class _Traductions$ge$classes$geste$creer$niveaux$ar extends Traductions$ge$classes$geste$creer$niveaux$fr {
+	_Traductions$ge$classes$geste$creer$niveaux$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get debutLettres => 'بداية الحروف';
+	@override String get lettresAvecAide => 'الحروف بمساعدة';
+	@override String get lectureLente => 'قراءة بطيئة';
+	@override String get lectureCourante => 'قراءة سلسة';
+	@override String get memorisationPartielle => 'حفظ جزئي';
 }
 
 // Path: ge.eleves.dossier.journal.gestes
@@ -50929,6 +51512,32 @@ extension on TraductionsAr {
 			'ge.codes.historique_a_fusionner' => 'يحمل هذا الملف أموالًا أو متابعة تعليمية: لا يُزال بل يُدمج. اتركوا الملفين كما هما: دمج الحسابات غير متاح بعد.',
 			'ge.codes.facture_sans_equivalent' => 'توجد فاتورة لشهر سابق أو للشهر الحالي على هذا الملف وحده: إنها دين حقيقي لا يزول. يجب تسديدها أولًا، ثم أعيدوا المحاولة.',
 			'ge.codes.bourse_a_reporter' => 'لهذا الملف منحة أو سعر خاص لا يملكه الملف الذي يبقى بالشكل نفسه. انقلوا المنحة أولًا إلى الملف الذي يبقى (النوع نفسه، والأشهر نفسها على الأقل، وخصم مساوٍ أو أكبر)، ثم أعيدوا المحاولة.',
+			'ge.codes.langue_inconnue' => 'لغة الدرس هذه غير موجودة أو لم تعد متاحة.',
+			'ge.codes.capacite_debutant' => ({required Object capacite}) => 'لفصل المبتدئين ⁨${capacite}⁩ أماكن بالضبط.',
+			'ge.codes.capacite_sous_effectif' => 'لا يمكن أن تقلّ السعة عن عدد الطلاب الموجودين في الفصل.',
+			'ge.codes.creneaux_invalides' => 'المواعيد غير صالحة: اليوم أو الساعة أو المدّة خارج الحدود.',
+			'ge.codes.creneau_existant' => 'هذا الموعد موجود في الفصل.',
+			'ge.codes.creneau_introuvable' => 'هذا الموعد غير موجود في الفصل.',
+			'ge.codes.dernier_creneau' => 'يحتفظ الفصل بموعد واحد على الأقل: لا يُسحب الأخير.',
+			'ge.codes.genre_invalide' => 'هذا النوع غير صالح لهذا الفصل.',
+			'ge.codes.nom_deja_pris' => 'يحمل فصل آخر هذا الاسم.',
+			'ge.codes.classe_indisponible' => 'لا يمكن تعديل هذا الفصل الآن.',
+			'ge.codes.enseignant_incompatible' => 'هذا المعلّم لا يناسب الفصل: النوع أو اللغة أو عدد الفصول.',
+			'ge.codes.enseignant_indisponible' => 'هذا المعلّم غير متفرّغ في هذه الساعات.',
+			'ge.codes.chevauchement' => 'يتداخل هذا الموعد مع حصة أخرى مجدولة.',
+			'ge.codes.remplacant_incompatible' => 'هذا البديل لا يناسب: النوع، أو هو المعلّم نفسه.',
+			'ge.codes.remplacement_deja_pris' => 'لهذه الحصة بديل بالفعل.',
+			'ge.codes.seance_indisponible' => 'لم تعد هذه الحصة تقبل بديلًا.',
+			'ge.codes.date_invalide' => 'هذا الموعد غير صالح: يجب أن يكون في المستقبل.',
+			'ge.codes.date_fermee' => 'لا درس للفصل في ذلك اليوم: يشمله إغلاق في التقويم.',
+			'ge.codes.date_deja_fixee' => 'لهذه الحصة موعد جديد بالفعل.',
+			'ge.codes.regroupement_introuvable' => 'هذا التجميع لم يعد موجودًا.',
+			'ge.codes.regroupement_incoherent' => 'تغيّر هذا التجميع: أعد قراءته قبل إنشاء الفصل.',
+			'ge.codes.offre_introuvable' => 'هذا العرض لم يعد موجودًا.',
+			'ge.codes.effectif_offre_invalide' => 'عدد الطلاب لا يناسب هذا العرض.',
+			'ge.codes.eleve_sans_preference' => 'لم يحدّد أحد الطلاب تفضيلاته للمواعيد بعد.',
+			'ge.codes.placement_impossible' => 'تعذّر توزيع أحد الطلاب: لم يُنشأ الفصل.',
+			'ge.codes.regle_refusee' => 'تمنع قاعدة في الخادم هذا الإجراء. لم يتغيّر شيء.',
 			'ge.barre.aDecider' => 'للبتّ',
 			'ge.barre.aCompleter' => 'للاستكمال',
 			'ge.barre.interrompues' => 'تسجيلات متوقفة',
@@ -51029,6 +51638,315 @@ extension on TraductionsAr {
 			'ge.classes.horaire.libres' => 'معلمون متاحون',
 			'ge.classes.horaire.manquants' => 'معلمون ناقصون',
 			'ge.classes.horaire.resume' => 'نظرة عامة',
+			'ge.classes.dossier.titre' => 'الفصل',
+			'ge.classes.dossier.erreur' => 'تعذّرت قراءة ملف الفصل. أعد المحاولة.',
+			'ge.classes.dossier.introuvable' => 'هذا الفصل غير موجود أو لم يعد موجودًا.',
+			'ge.classes.dossier.retourListe' => 'عرض الفصول',
+			'ge.classes.dossier.droitManquant' => 'ليس لديك صلاحية فتح ملف فصل. اطلبها من الإدارة.',
+			'ge.classes.dossier.numero' => ({required Object n}) => 'رقم ⁨${n}⁩',
+			'ge.classes.dossier.creeeLe' => ({required Object date}) => 'أُنشئ في ⁨${date}⁩',
+			'ge.classes.dossier.langueAPoser' => 'اللغة غير محدّدة',
+			'ge.classes.dossier.faits.horaire' => 'الأيام والساعة',
+			'ge.classes.dossier.faits.aucunCreneau' => 'لا موعد',
+			'ge.classes.dossier.faits.enseignant' => 'المعلّم',
+			'ge.classes.dossier.faits.aucunAffecte' => 'لم يُعيَّن أي معلّم',
+			'ge.classes.dossier.faits.eleves' => 'الطلاب',
+			'ge.classes.dossier.faits.sousMinimum' => 'دون الحدّ الأدنى',
+			'ge.classes.dossier.faits.auDessusMinimum' => 'فوق الحدّ الأدنى',
+			'ge.classes.dossier.faits.prochaine' => 'الحصة القادمة',
+			'ge.classes.dossier.faits.aucuneSeance' => 'لا حصة مجدولة',
+			'ge.classes.dossier.faits.classeSansEleve' => 'فصل بلا طلاب',
+			'ge.classes.dossier.signal.titre' => 'ما يتطلّب إجراءً',
+			'ge.classes.dossier.signal.placesLibres' => ({required Object n}) => 'أماكن شاغرة: ⁨${n}⁩',
+			'ge.classes.dossier.signal.premierEleve' => 'سيحدّد أول طالب نوع الفصل',
+			'ge.classes.dossier.signal.fixerDates' => 'تحديد المواعيد',
+			'ge.classes.dossier.signal.placer' => 'توزيع طالب',
+			'ge.classes.dossier.signal.choisirEnseignant' => 'اختيار معلّم',
+			'ge.classes.dossier.signal.changerEnseignant' => 'تغيير المعلّم',
+			'ge.classes.dossier.signal.designerRemplacant' => 'تعيين بديل',
+			'ge.classes.dossier.signal.poserLangue' => 'تحديد اللغة',
+			'ge.classes.dossier.signal.reglerGenre' => 'ضبط النوع',
+			'ge.classes.dossier.signal.modifierCreneaux' => 'تعديل المواعيد',
+			'ge.classes.dossier.presence.titre' => 'الحضور في آخر أربع حصص',
+			'ge.classes.dossier.presence.aucune' => 'لا حصة منعقدة بعد',
+			'ge.classes.dossier.presence.presente' => 'حاضر',
+			'ge.classes.dossier.presence.absente' => 'غائب',
+			'ge.classes.dossier.presence.decision' => 'بقرار من الإدارة',
+			'ge.classes.dossier.eleves.titre' => 'الطلاب',
+			'ge.classes.dossier.eleves.aucun' => 'لا طالب في هذا الفصل. يمكن توزيع الطلاب المقترحين أدناه عليه.',
+			'ge.classes.dossier.eleves.masque' => 'طالب',
+			'ge.classes.dossier.eleves.adulte' => 'بالغ',
+			'ge.classes.dossier.eleves.enfant' => 'طفل',
+			'ge.classes.dossier.eleves.ouvrirDossier' => ({required Object nom}) => 'فتح الملف: ⁨${nom}⁩',
+			'ge.classes.dossier.eleves.ouvrirDossierAction' => 'فتح ملف الطالب',
+			'ge.classes.dossier.eleves.famille' => ({required Object nom, required Object n}) => 'أسرة ⁨${nom}⁩ · ⁨${n}⁩',
+			'ge.classes.dossier.eleves.etapeAPoser' => 'المرحلة غير محدّدة',
+			'ge.classes.dossier.conseilles.titre' => 'الطلاب المقترحون لهذا الفصل',
+			'ge.classes.dossier.conseilles.aucun' => 'لا يناسب هذا الفصل أي طالب بلا فصل.',
+			'ge.classes.dossier.conseilles.erreur' => 'تعذّرت قراءة الطلاب المقترحين. أعد المحاولة.',
+			'ge.classes.dossier.conseilles.tronque' => 'لم يُفحص بعد طلاب آخرون بلا فصل.',
+			'ge.classes.dossier.conseilles.moinsDeRaisons' => 'عرض المناسبين فقط',
+			'ge.classes.dossier.conseilles.voirLesAutres' => ({required Object n}) => 'عرض غير المناسبين (⁨${n}⁩) مع السبب',
+			'ge.classes.dossier.conseilles.sansClasse' => 'بلا فصل',
+			'ge.classes.dossier.conseilles.placer' => 'توزيع',
+			'ge.classes.dossier.enseignant.titre' => 'المعلّم',
+			'ge.classes.dossier.enseignant.aucun' => 'لا معلّم. لا يبدأ الفصل قبل تعيين معلّم.',
+			'ge.classes.dossier.enseignant.charge' => 'العبء',
+			'ge.classes.dossier.enseignant.chargeValeur' => ({required Object n, required Object max}) => 'الفصول: ⁨${n}⁩ من أصل ⁨${max}⁩',
+			'ge.classes.dossier.enseignant.prochaine' => 'الحصة القادمة',
+			'ge.classes.dossier.enseignant.remplacements' => 'البدلاء الأخيرون',
+			'ge.classes.dossier.enseignant.aucunRemplacement' => 'لا أحد',
+			'ge.classes.dossier.enseignant.remplacementPris' => ({required Object date, required Object nom}) => '⁨${date}⁩: استُبدل بـ ⁨${nom}⁩',
+			'ge.classes.dossier.enseignant.absenceDeclaree' => ({required Object date}) => '⁨${date}⁩: غياب مُعلَن',
+			'ge.classes.dossier.enseignant.regle' => 'يُعيَّن البديل لكل حصة وفق القاعدة الواحدة: يُنبَّه كل الفريق.',
+			'ge.classes.dossier.seances.titre' => 'الحصص',
+			'ge.classes.dossier.seances.aReprogrammerN' => ({required Object n}) => 'لإعادة الجدولة: ⁨${n}⁩',
+			'ge.classes.dossier.seances.aReprogrammer' => 'لإعادة الجدولة',
+			'ge.classes.dossier.seances.attendDepuis' => ({required Object date}) => 'في الانتظار منذ ⁨${date}⁩',
+			'ge.classes.dossier.seances.aVenir' => 'الأسابيع الأربعة القادمة',
+			'ge.classes.dossier.seances.aucuneAVenir' => 'لا حصة مجدولة.',
+			'ge.classes.dossier.seances.passees' => 'السابقة',
+			'ge.classes.dossier.seances.aucunePassee' => 'لا حصة سابقة.',
+			'ge.classes.dossier.seances.tenue' => ({required Object n}) => 'منعقدة · الحاضرون: ⁨${n}⁩',
+			'ge.classes.dossier.seances.nonTenue' => 'لم تنعقد',
+			'ge.classes.dossier.seances.annulee' => 'ملغاة',
+			'ge.classes.dossier.seances.absencePrevenue' => 'غياب مُعلَن',
+			'ge.classes.dossier.seances.remplacee' => 'بديل معيَّن',
+			'ge.classes.dossier.seances.fermee' => 'مغلقة بالتقويم',
+			'ge.classes.dossier.seances.prevue' => 'مجدولة',
+			'ge.classes.dossier.demandes.titre' => 'الطلبات والواجهة',
+			'ge.classes.dossier.demandes.aucune' => 'لم تختر أي أسرة هذا الفصل في الواجهة.',
+			'ge.classes.dossier.demandes.choix' => 'اختيارات الأسر',
+			'ge.classes.dossier.demandes.horaire' => 'أسر لا يناسبها الموعد',
+			'ge.classes.dossier.pedagogie.titre' => 'التعليم',
+			'ge.classes.dossier.reglages.titre' => 'الإعدادات',
+			'ge.classes.dossier.reglages.nom' => 'الاسم',
+			'ge.classes.dossier.reglages.capacite' => 'السعة',
+			'ge.classes.dossier.reglages.creneaux' => 'المواعيد',
+			'ge.classes.dossier.reglages.genre' => 'النوع',
+			'ge.classes.dossier.reglages.genreAPoser' => 'غير محدّد',
+			'ge.classes.dossier.reglages.langue' => 'اللغة',
+			'ge.classes.dossier.reglages.langueAPoser' => 'غير محدّدة',
+			'ge.classes.dossier.journal.titre' => 'السجل',
+			'ge.classes.dossier.journal.sousTitre' => 'الإجراءات، الفاعل، السبب',
+			'ge.classes.dossier.journal.aucun' => 'لا إجراء مكتوب في السجل.',
+			'ge.classes.dossier.journal.refuse' => 'مرفوض',
+			'ge.classes.dossier.journal.gestes.creerClasse' => 'أُنشئ الفصل',
+			'ge.classes.dossier.journal.gestes.changerEnseignant' => 'تغيّر المعلّم',
+			'ge.classes.dossier.journal.gestes.reglerClasse' => 'ضُبط الفصل',
+			'ge.classes.dossier.journal.gestes.modifierCreneaux' => 'عُدّلت المواعيد',
+			'ge.classes.dossier.journal.gestes.fermerClasse' => 'أُغلق الفصل',
+			'ge.classes.dossier.journal.gestes.fixerDate' => 'حُدّد موعد جديد',
+			'ge.classes.dossier.journal.gestes.designerRemplacant' => 'عُيّن بديل',
+			'ge.classes.dossier.journal.gestes.placerEleve' => 'وُزّع طالب',
+			'ge.classes.dossier.journal.gestes.retirerEleve' => 'سُحب طالب',
+			'ge.classes.dossier.journal.gestes.autre' => 'إجراء على الفصل',
+			'ge.classes.dossier.journal.mouvements.placement' => 'وُزّع طالب',
+			'ge.classes.dossier.journal.mouvements.retrait' => 'سُحب طالب',
+			'ge.classes.dossier.journal.mouvements.transfert' => 'نُقل طالب',
+			'ge.classes.dossier.journal.mouvements.fusion' => 'دُمجت الفصول',
+			'ge.classes.dossier.journal.mouvements.autre' => 'حركة طلاب',
+			'ge.classes.geste.apercu' => 'ما سيحدث',
+			'ge.classes.geste.annuler' => 'إلغاء',
+			'ge.classes.geste.motifTitre' => 'السبب',
+			'ge.classes.geste.motifFacultatif' => 'السبب (اختياري)',
+			'ge.classes.geste.motifAide' => 'يُكتب في سجل الفصل. لا تراه الأسر.',
+			'ge.classes.geste.motifManque' => 'اذكر السبب: يُكتب في سجل الفصل.',
+			'ge.classes.geste.comprisManque' => 'ضع علامة في المربع: لا يمكن التراجع عن هذا الإجراء.',
+			'ge.classes.geste.refuse' => 'رفض الخادم الإجراء',
+			'ge.classes.geste.nonConfirmeTitre' => 'غير مؤكَّد',
+			'ge.classes.geste.nonConfirme' => 'تعذّر تأكيد الإجراء: لم يتغيّر شيء. أعد المحاولة بعد قليل.',
+			'ge.classes.geste.sansReseau' => ({required Object geste}) => 'يمكن تنفيذ «⁨${geste}⁩» عند عودة الجهاز إلى الاتصال. تبقى اختياراتك معروضة.',
+			'ge.classes.geste.enCours' => 'جارٍ التنفيذ',
+			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'فصل ⁨${nom}⁩',
+			'ge.classes.geste.convient' => 'يناسب:',
+			'ge.classes.geste.neConvientPas' => 'لا يناسب:',
+			'ge.classes.geste.conseille' => 'مقترح',
+			'ge.classes.geste.possible' => 'ممكن',
+			'ge.classes.geste.neConvientPasBande' => 'لا يناسب',
+			'ge.classes.geste.lectureEchouee' => 'تعذّرت قراءة القائمة. أعد المحاولة.',
+			'ge.classes.geste.leNouvelEnseignant' => 'المعلّم الجديد',
+			'ge.classes.geste.leRemplacant' => 'البديل',
+			'ge.classes.geste.aucunAncien' => 'لا أحد',
+			'ge.classes.geste.apercuJournal' => 'يُكتب الإجراء في سجل الفصل مع السبب.',
+			'ge.classes.geste.enseignant.titre' => 'تغيير المعلّم',
+			'ge.classes.geste.enseignant.titrePremier' => 'اختيار معلّم',
+			'ge.classes.geste.enseignant.bouton' => 'تغيير المعلّم',
+			'ge.classes.geste.enseignant.boutonPremier' => 'تعيين المعلّم',
+			'ge.classes.geste.enseignant.champ' => '1. المعلّم الجديد',
+			_ => null,
+		} ?? switch (path) {
+			'ge.classes.geste.enseignant.aide' => 'لا يُقترح إلا المعلّمون المُعيَّنون. لا يُقترح مرشّح لم ينهِ توظيفه.',
+			'ge.classes.geste.enseignant.aucun' => 'لا يستطيع أي معلّم معيَّن تولّي هذا الفصل: النوع أو اللغة أو الساعات أو العبء.',
+			'ge.classes.geste.enseignant.charge' => ({required Object n}) => 'الفصول: ⁨${n}⁩',
+			'ge.classes.geste.enseignant.choisir' => 'اختر المعلّم الجديد.',
+			'ge.classes.geste.enseignant.motifDepart' => 'رحيل المعلّم',
+			'ge.classes.geste.enseignant.motifAbsences' => 'غيابات متكرّرة',
+			'ge.classes.geste.enseignant.motifDemandeEnseignant' => 'طلب المعلّم',
+			'ge.classes.geste.enseignant.motifDemandeFamilles' => 'طلب الأسر',
+			'ge.classes.geste.enseignant.apercuSeances' => ({required Object nom}) => 'تنتقل الحصص القادمة إلى ⁨${nom}⁩.',
+			'ge.classes.geste.enseignant.apercuPrevenus' => ({required Object ancien, required Object nouveau, required Object n}) => 'يُبلَّغ: ⁨${ancien}⁩ (السابق)، ⁨${nouveau}⁩ (الجديد)، أسر الطلاب (⁨${n}⁩).',
+			'ge.classes.geste.enseignant.apercuFamilles' => 'تقرأ الأسر «معلّمكم يتغيّر»؛ ولا يُعرض عليها السبب أبدًا.',
+			'ge.classes.geste.enseignant.fait' => ({required Object nom, required Object classe}) => 'تغيّر المعلّم: ⁨${nom}⁩ يتولّى فصل ⁨${classe}⁩.',
+			'ge.classes.geste.placer.titre' => 'توزيع طالب',
+			'ge.classes.geste.placer.champ' => '1. الطالب',
+			'ge.classes.geste.placer.aide' => 'طلاب بلا فصل يقترحهم المحرّك لهذا الفصل. يعيد الخادم التحقق عند التأكيد.',
+			'ge.classes.geste.placer.lEleve' => 'الطالب',
+			'ge.classes.geste.placer.eleveMasque' => 'طالب',
+			'ge.classes.geste.placer.adulte' => 'بالغ',
+			'ge.classes.geste.placer.aucunTitre' => 'لا يناسب أي طالب بلا فصل',
+			'ge.classes.geste.placer.aucunDetail' => 'لا يجد المحرّك أي طالب بلا فصل يقبله التوزيع اليوم: الصورة أو الفئة العمرية أو النوع أو اللغة.',
+			'ge.classes.geste.placer.tronque' => 'لم يُفحص بعد طلاب آخرون بلا فصل.',
+			'ge.classes.geste.placer.bouton' => ({required Object prenom}) => 'توزيع ⁨${prenom}⁩',
+			'ge.classes.geste.placer.choisir' => 'اختر الطالب المراد توزيعه.',
+			'ge.classes.geste.placer.apercuEffectif' => ({required Object classe, required Object n, required Object cap}) => 'فصل ⁨${classe}⁩: ⁨${n}⁩ / ⁨${cap}⁩ طالبًا.',
+			'ge.classes.geste.placer.apercuFamille' => 'تتلقّى الأسرة «تسجيل الطالب» مع الموعد بتوقيتها.',
+			'ge.classes.geste.placer.apercuEnseignant' => 'يُبلَّغ المعلّم ويظهر الطالب في قائمته.',
+			'ge.classes.geste.placer.apercuServeur' => 'يعيد الخادم التحقق عند التأكيد: النوع والفئة واللغة والإخوة والصورة والتداخل والمكان.',
+			'ge.classes.geste.placer.motifParDefaut' => 'توزيع من ملف الفصل',
+			'ge.classes.geste.placer.fait' => ({required Object prenom, required Object classe}) => 'وُزّع ⁨${prenom}⁩ في فصل ⁨${classe}⁩.',
+			'ge.classes.geste.retirer.titre' => 'سحب من الفصل',
+			'ge.classes.geste.retirer.champ' => 'الطالب',
+			'ge.classes.geste.retirer.absent' => 'لم يعد هذا الطالب في الفصل.',
+			'ge.classes.geste.retirer.bouton' => 'سحب من الفصل',
+			'ge.classes.geste.retirer.apercuSansClasse' => ({required Object nom}) => 'يعود ⁨${nom}⁩ إلى «مقبول بلا فصل».',
+			'ge.classes.geste.retirer.apercuFamille' => 'تُبلَّغ الأسرة والمعلّم.',
+			'ge.classes.geste.retirer.fait' => ({required Object nom, required Object classe}) => 'سُحب ⁨${nom}⁩ من فصل ⁨${classe}⁩.',
+			'ge.classes.geste.fermer.titre' => 'إغلاق الفصل',
+			'ge.classes.geste.fermer.champ' => '1. طبيعة الإغلاق',
+			'ge.classes.geste.fermer.laNature' => 'الطبيعة المختارة',
+			'ge.classes.geste.fermer.fauteEleves' => 'قلّة الطلاب',
+			'ge.classes.geste.fermer.fauteElevesDetail' => 'لم يعد في الفصل طلاب كفاية.',
+			'ge.classes.geste.fermer.fusionnee' => 'مدموج',
+			'ge.classes.geste.fermer.fusionneeDetail' => 'ينتقل طلابه إلى فصل بالموعد نفسه (استخدم «دمج» بدلًا من ذلك).',
+			'ge.classes.geste.fermer.scindee' => 'مقسوم',
+			'ge.classes.geste.fermer.scindeeDetail' => 'يُستبدل الفصل بعدّة فصول أخرى.',
+			'ge.classes.geste.fermer.fin' => 'انتهاء',
+			'ge.classes.geste.fermer.finDetail' => 'أنهى الفصل مساره.',
+			'ge.classes.geste.fermer.parErreur' => 'خطأ',
+			'ge.classes.geste.fermer.parErreurDetail' => 'أُنشئ بالخطأ؛ ولا يُعاد فتحه.',
+			'ge.classes.geste.fermer.contexteEleves' => ({required Object n}) => 'الطلاب: ⁨${n}⁩',
+			'ge.classes.geste.fermer.contexteReports' => ({required Object n}) => 'حصص لإعادة الجدولة: ⁨${n}⁩',
+			'ge.classes.geste.fermer.compris' => 'فهمت: لا يُعاد فتح فصل مغلق.',
+			'ge.classes.geste.fermer.bouton' => 'إغلاق الفصل',
+			'ge.classes.geste.fermer.choisir' => 'اختر طبيعة الإغلاق.',
+			'ge.classes.geste.fermer.apercuSeances' => ({required Object nature}) => 'تُلغى الحصص القادمة بسبب «فصل مغلق: ⁨${nature}⁩».',
+			'ge.classes.geste.fermer.apercuReports' => ({required Object n}) => 'تُلغى أيضًا الحصص المنتظرة لإعادة الجدولة: ⁨${n}⁩.',
+			'ge.classes.geste.fermer.apercuSansEnseignant' => 'لا معلّم لتبليغه.',
+			'ge.classes.geste.fermer.apercuEnseignant' => ({required Object nom}) => 'يُبلَّغ ⁨${nom}⁩ ويتحرّر من هذا الموعد.',
+			'ge.classes.geste.fermer.apercuAucunEleve' => 'لا طالب لتبليغه.',
+			'ge.classes.geste.fermer.apercuEleves' => ({required Object n}) => 'طلاب يعودون إلى «بلا فصل»: ⁨${n}⁩. تُبلَّغ الأسر.',
+			'ge.classes.geste.fermer.apercuDefinitif' => 'لا يُعاد فتح فصل مغلق: ستحتاج إلى إنشاء فصل آخر وتوزيع الطلاب من جديد.',
+			'ge.classes.geste.fermer.fait' => ({required Object classe}) => 'أُغلق فصل ⁨${classe}⁩.',
+			'ge.classes.geste.regler.titre' => 'ضبط الفصل',
+			'ge.classes.geste.regler.nom' => '1. الاسم',
+			'ge.classes.geste.regler.nomChamp' => 'اسم الفصل',
+			'ge.classes.geste.regler.nomAide' => 'يسمّي الخادم الفصل من بنك الأسماء؛ ويمكنك إعادة تسميته.',
+			'ge.classes.geste.regler.capacite' => '2. السعة',
+			'ge.classes.geste.regler.capaciteAide' => 'ليست أقل من عدد الطلاب الموجودين في الفصل.',
+			'ge.classes.geste.regler.langue' => '3. لغة الدرس',
+			'ge.classes.geste.regler.langueAide' => 'لا يستطيع المحرّك والواجهة استخدام فصل بلا لغة.',
+			'ge.classes.geste.regler.genre' => '4. النوع',
+			'ge.classes.geste.regler.genreAide' => 'يبقى فصل الأطفال المختلط مغلقًا حتى تفتحه الإدارة.',
+			'ge.classes.geste.regler.mixte' => 'مختلط',
+			'ge.classes.geste.regler.motifCorrection' => 'تصحيح',
+			'ge.classes.geste.regler.motifDemandeFamilles' => 'طلب الأسر',
+			'ge.classes.geste.regler.motifOrganisation' => 'تنظيم',
+			'ge.classes.geste.regler.bouton' => 'ضبط الفصل',
+			'ge.classes.geste.regler.rienAChanger' => 'لم يتغيّر شيء: عدّل حقلًا واحدًا على الأقل.',
+			'ge.classes.geste.regler.apercuRien' => 'لا تغيير حاليًا.',
+			'ge.classes.geste.regler.apercuNom' => ({required Object avant, required Object apres}) => 'الاسم: ⁨${avant}⁩ يصبح ⁨${apres}⁩.',
+			'ge.classes.geste.regler.apercuCapacite' => ({required Object avant, required Object apres}) => 'السعة: ⁨${avant}⁩ تصبح ⁨${apres}⁩.',
+			'ge.classes.geste.regler.apercuLangue' => 'تُحدَّد لغة الدرس ويستخدمها المحرّك والواجهة.',
+			'ge.classes.geste.regler.apercuGenre' => 'يتغيّر النوع: يتحقّق الخادم من الطلاب الموزّعين ومن المعلّم.',
+			'ge.classes.geste.regler.apercuSeances' => 'لا تتغيّر الحصص ولا المواعيد.',
+			'ge.classes.geste.regler.fait' => ({required Object classe}) => 'ضُبط فصل ⁨${classe}⁩.',
+			'ge.classes.geste.creneaux.titre' => 'تعديل المواعيد',
+			'ge.classes.geste.creneaux.champ' => '1. المواعيد',
+			'ge.classes.geste.creneaux.aide' => 'يمكن تعديل كل موعد أو سحبه. تُرسل كل العمليات معًا: يطبّقها الخادم كلها أو لا يطبّق أيًّا منها.',
+			'ge.classes.geste.creneaux.heure' => 'ساعة البدء',
+			'ge.classes.geste.creneaux.duree' => 'المدّة',
+			'ge.classes.geste.creneaux.minutes' => ({required Object n}) => '⁨${n}⁩ د',
+			'ge.classes.geste.creneaux.ajouter' => 'إضافة موعد',
+			'ge.classes.geste.creneaux.retirer' => 'سحب هذا الموعد',
+			'ge.classes.geste.creneaux.garder' => 'إبقاء هذا الموعد',
+			'ge.classes.geste.creneaux.seraRetire' => ({required Object creneau}) => 'سيُسحب هذا الموعد: ⁨${creneau}⁩.',
+			'ge.classes.geste.creneaux.bouton' => 'تعديل المواعيد',
+			'ge.classes.geste.creneaux.motifEnseignant' => 'جدول المعلّم',
+			'ge.classes.geste.creneaux.motifFamilles' => 'طلب الأسر',
+			'ge.classes.geste.creneaux.motifOrganisation' => 'تنظيم',
+			'ge.classes.geste.creneaux.rienAChanger' => 'لم يتغيّر شيء: عدّل موعدًا أو أضفه أو اسحبه.',
+			'ge.classes.geste.creneaux.dernier' => 'يحتفظ الفصل بموعد واحد على الأقل.',
+			'ge.classes.geste.creneaux.apercuRien' => 'لا تغيير حاليًا.',
+			'ge.classes.geste.creneaux.apercuAjoutes' => ({required Object n}) => 'مواعيد مضافة: ⁨${n}⁩.',
+			'ge.classes.geste.creneaux.apercuModifies' => ({required Object n}) => 'مواعيد معدّلة: ⁨${n}⁩. تُلغى حصصها القادمة ثم تُعاد إنشاؤها.',
+			'ge.classes.geste.creneaux.apercuRetires' => ({required Object n}) => 'مواعيد مسحوبة: ⁨${n}⁩.',
+			'ge.classes.geste.creneaux.apercuPrevenus' => 'تُبلَّغ الأسر والمعلّم («الموعد يتغيّر»).',
+			'ge.classes.geste.creneaux.apercuToutOuRien' => 'يتحقّق الخادم من تداخلات المعلّم؛ وإن رُفضت عملية لم تُطبَّق أي عملية.',
+			'ge.classes.geste.creneaux.fait' => ({required Object classe}) => 'عُدّلت مواعيد فصل ⁨${classe}⁩.',
+			'ge.classes.geste.date.titre' => 'تحديد الموعد الجديد',
+			'ge.classes.geste.date.contexte' => ({required Object date, required Object classe}) => 'حصة ⁨${date}⁩ · فصل ⁨${classe}⁩',
+			'ge.classes.geste.date.plusARepro' => 'لا حصة لإعادة الجدولة: لكل حصة لم تنعقد موعد جديد.',
+			'ge.classes.geste.date.champ' => '1. الموعد الجديد',
+			'ge.classes.geste.date.aide' => ({required Object fuseau}) => 'يوم البدء وساعته. ⁨${fuseau}⁩.',
+			'ge.classes.geste.date.jour' => 'اليوم',
+			'ge.classes.geste.date.heure' => 'الساعة',
+			'ge.classes.geste.date.minutes' => 'الدقائق',
+			'ge.classes.geste.date.bouton' => 'تحديد الموعد الجديد',
+			'ge.classes.geste.date.apercuSeance' => ({required Object quand}) => 'أُعيدت جدولة الحصة: ⁨${quand}⁩.',
+			'ge.classes.geste.date.apercuPrevenus' => ({required Object n}) => 'يُبلَّغ: أسر الطلاب (⁨${n}⁩) والمعلّم.',
+			'ge.classes.geste.date.apercuFamilles' => 'تقرأ الأسر «حصة مؤجَّلة» مع الموعد الجديد بتوقيتها.',
+			'ge.classes.geste.date.apercuServeur' => 'يرفض الخادم موعدًا ماضيًا أو يوم إغلاق أو تداخلًا.',
+			'ge.classes.geste.date.fait' => ({required Object classe, required Object quand}) => 'حُدّد موعد جديد لفصل ⁨${classe}⁩: ⁨${quand}⁩.',
+			'ge.classes.geste.remplacant.titre' => 'تعيين بديل',
+			'ge.classes.geste.remplacant.contexte' => ({required Object date, required Object classe}) => 'حصة ⁨${date}⁩ · فصل ⁨${classe}⁩',
+			'ge.classes.geste.remplacant.seanceAbsente' => 'لم تعد هذه الحصة قادمة.',
+			'ge.classes.geste.remplacant.champ' => '1. البديل',
+			'ge.classes.geste.remplacant.aide' => 'معلّمون يقترحهم المحرّك لهذا الفصل. قاعدة الاستبدال واحدة: يعيد الخادم التحقق.',
+			'ge.classes.geste.remplacant.aucun' => 'لا يستطيع أي معلّم استبدال هذه الحصة.',
+			'ge.classes.geste.remplacant.choisir' => 'اختر البديل.',
+			'ge.classes.geste.remplacant.bouton' => 'تعيين البديل',
+			'ge.classes.geste.remplacant.apercuSeance' => ({required Object nom}) => 'يحلّ ⁨${nom}⁩ محلّ المعلّم في هذه الحصة فقط.',
+			'ge.classes.geste.remplacant.apercuPrevenus' => ({required Object n}) => 'تُبلَّغ أسر الطلاب (⁨${n}⁩).',
+			'ge.classes.geste.remplacant.apercuRegle' => 'لا مسار ثانٍ: هذه قاعدة الاستبدال الواحدة.',
+			'ge.classes.geste.remplacant.fait' => ({required Object nom, required Object classe}) => 'يحلّ ⁨${nom}⁩ محلّ معلّم فصل ⁨${classe}⁩ في هذه الحصة.',
+			'ge.classes.geste.creer.titre' => 'إنشاء فصل',
+			'ge.classes.geste.creer.contexte' => 'يولد الفصل المنشأ يدويًا مع معلّمه؛ ثم يستقبل طلابه من ملفه.',
+			'ge.classes.geste.creer.public' => '1. الفئة',
+			'ge.classes.geste.creer.publicAide' => 'يبقى فصل الأطفال المختلط مغلقًا: اختر بنين أو بنات.',
+			'ge.classes.geste.creer.langue' => '2. لغة الدرس',
+			'ge.classes.geste.creer.langueAide' => 'إلزامية: يستخدمها المحرّك والواجهة.',
+			'ge.classes.geste.creer.horaire' => '3. الأيام',
+			'ge.classes.geste.creer.horaireAide' => 'اختر يومًا أو أكثر: للفصل الساعة نفسها في كل يوم مختار.',
+			'ge.classes.geste.creer.aucunJour' => 'لم يُختر أي يوم.',
+			'ge.classes.geste.creer.heure' => ({required Object fuseau}) => 'ساعة البدء: ⁨${fuseau}⁩',
+			'ge.classes.geste.creer.duree' => 'المدّة',
+			'ge.classes.geste.creer.niveau' => '4. المستوى (اختياري)',
+			'ge.classes.geste.creer.niveauAide' => 'يحدّ مستوى المبتدئين الفصل بسعة المبتدئين.',
+			'ge.classes.geste.creer.niveaux.debutLettres' => 'بداية الحروف',
+			'ge.classes.geste.creer.niveaux.lettresAvecAide' => 'الحروف بمساعدة',
+			'ge.classes.geste.creer.niveaux.lectureLente' => 'قراءة بطيئة',
+			'ge.classes.geste.creer.niveaux.lectureCourante' => 'قراءة سلسة',
+			'ge.classes.geste.creer.niveaux.memorisationPartielle' => 'حفظ جزئي',
+			'ge.classes.geste.creer.enseignant' => '5. المعلّم',
+			'ge.classes.geste.creer.enseignantAide' => 'لا يُختار إلا المعلّمون المعيَّنون المتفرّغون في هذه الساعات من النوع المناسب.',
+			'ge.classes.geste.creer.aucunEnseignant' => 'لا معلّم لاقتراحه لهذه الفئة.',
+			'ge.classes.geste.creer.genreIncompatible' => 'النوع لا يناسب الفصل',
+			'ge.classes.geste.creer.dejaEnClasse' => 'لديه فصل في هذه الساعة',
+			'ge.classes.geste.creer.motifFamilles' => 'أسر في الانتظار',
+			'ge.classes.geste.creer.motifCreneau' => 'موعد جديد',
+			'ge.classes.geste.creer.motifOrganisation' => 'تنظيم',
+			'ge.classes.geste.creer.bouton' => 'إنشاء الفصل',
+			'ge.classes.geste.creer.apercuClasse' => ({required Object public, required Object enseignant}) => 'يُنشأ فصل: ⁨${public}⁩، مع ⁨${enseignant}⁩، «لم يبدأ بعد».',
+			'ge.classes.geste.creer.leChoisi' => 'المعلّم المختار',
+			'ge.classes.geste.creer.apercuNom' => 'يمنحه الخادم أول اسم شاغر من بنك الأسماء.',
+			'ge.classes.geste.creer.apercuAucunEleve' => 'لا طالب: لا تُنشأ حصص قبل أول توزيع.',
+			'ge.classes.geste.creer.apercuSeances' => 'تُنشأ الحصص ويُبلَّغ المعلّم.',
+			'ge.classes.geste.creer.apercuDebutants' => 'فصل مبتدئين: سعته هي سعة المبتدئين في الإعدادات.',
+			'ge.classes.geste.creer.choisirLangue' => 'اختر لغة الدرس.',
+			'ge.classes.geste.creer.choisirJour' => 'اختر يومًا واحدًا على الأقل.',
+			'ge.classes.geste.creer.choisirEnseignant' => 'اختر المعلّم.',
+			'ge.classes.geste.creer.fait' => ({required Object classe}) => 'أُنشئ فصل ⁨${classe}⁩.',
 			'ge.inscriptions.titre' => 'التسجيلات',
 			'ge.inscriptions.vuesLibelle' => 'قوائم التسجيل',
 			'ge.inscriptions.vues.aDecider' => 'للبتّ',
@@ -51191,8 +52109,6 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.age_inconnu' => 'العمر غير معروف',
 			'ge.moteurs.raisons.place_derniere' => 'آخر مكان في الصف',
 			'ge.moteurs.raisons.classe_vide' => 'صف لا يزال فارغًا',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.langue_identique' => 'لغة الدرس نفسها',
 			'ge.moteurs.raisons.langue_inconnue' => 'اللغة غير معروفة',
 			'ge.moteurs.raisons.enseignant_en_place' => 'المعلّم موجود',
@@ -51372,6 +52288,8 @@ extension on TraductionsAr {
 			'ge.eleves.dossier.raisons.horaireIdentique' => 'الموعد نفسه',
 			'ge.eleves.dossier.raisons.horaireProche' => 'موعد قريب',
 			'ge.eleves.dossier.raisons.horaireEloigne' => 'موعد بعيد',
+			_ => null,
+		} ?? switch (path) {
 			'ge.eleves.dossier.raisons.horaireInconnu' => 'الموعد المفضّل غير معروف',
 			'ge.eleves.dossier.raisons.horaireParMoments' => 'الموعد مقدَّر من الأوقات المختارة',
 			'ge.eleves.dossier.raisons.horaireParDisponibilites' => 'الموعد مقدَّر من الأوقات المتاحة',
@@ -51705,8 +52623,6 @@ extension on TraductionsAr {
 			'vitrine.erreur' => 'تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.',
 			'vitrine.sansDonnees' => 'تعذّر تحميل المواعيد',
 			'vitrine.reessayer' => 'أعد المحاولة',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.retourAccueil' => 'العودة إلى الرئيسية',
 			'vitrine.attenteReseau' => 'سيصبح الاختيار ممكنًا عند عودة الشبكة. المواعيد المعروضة قُرئت من قبل.',
 			'vitrine.etatPlace' => 'مقعد ينتظرك',

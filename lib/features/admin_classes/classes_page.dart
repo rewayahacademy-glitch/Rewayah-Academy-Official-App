@@ -33,6 +33,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
 import '../../core/theme/app_metriques.dart';
@@ -58,11 +59,9 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
-import '../admin_groupes/groupes_page.dart'
-    show entreesGestesClasse, ouvrirCreationClasse;
 import '../creneaux/plages.dart' show jourCapitalise;
+import 'gestes_gardes.dart';
 import 'libelles_classes.dart';
-import 'ligne_vers_classe.dart';
 import 'par_horaire_classes.dart';
 import 'vues_classes.dart';
 
@@ -215,15 +214,12 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   RequeteHorairesClasses get _requeteHoraires =>
       RequeteHorairesClasses(filtre: _filtre, curseur: _curseurs[_index]);
 
-  CapacitesDirection get _capacites =>
-      ref.read(capacitesDirectionProvider).value ?? CapacitesDirection.aucune;
+  void _ouvrir(LigneClasse c) =>
+      unawaited(context.push<void>(RoutesGestionEleves.classePour(c.id)));
 
-  void _ouvrir(LigneClasse c) => unawaited(
-    context.push<void>(
-      Routes.adminOperationsGroupePour(c.id),
-      extra: classeListeDeLigne(c, _capacites),
-    ),
-  );
+  /// CL-E3 : « Creer une classe » est une page de geste, plus une feuille.
+  void _creer() =>
+      unawaited(context.push<void>(RoutesGestionEleves.nouvelleClasse));
 
   void _relire() => relireListesClasses(ref);
 
@@ -614,7 +610,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     key: ClassesPage.cleCreer,
     libelle: t.ge.classes.creer,
     pleineLargeur: false,
-    onPress: () => ouvrirCreationClasse(context, ref),
+    onPress: _creer,
   );
 
   /// Ce qui defile avec la liste : les vues, le panneau des filtres, les
@@ -704,7 +700,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
               forme: FormeBoutonIcone.appel,
               tonAppel: TonAppel.ouvert,
               libelle: t.ge.classes.creer,
-              onPress: () => ouvrirCreationClasse(context, ref),
+              onPress: _creer,
             ),
           ),
         ),
@@ -1032,11 +1028,7 @@ class _Tableau extends ConsumerWidget {
                   libelle: t.ge.classes.menuOuvrir,
                   onChoix: () => onOuvrir(c),
                 ),
-                ...entreesGestesClasse(
-                  contexte,
-                  ref,
-                  classeListeDeLigne(c, capacites),
-                ),
+                ...entreesGestesLigne(contexte, ref, c, capacites),
               ],
             ),
       colonnes: <ColonneDonnees<LigneClasse>>[

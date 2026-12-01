@@ -33,7 +33,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
-import '../../core/admin/port_classes_admin.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
@@ -46,6 +45,7 @@ import '../../core/offres/port_regroupements_admin.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -244,35 +244,11 @@ class _RegroupementsPageEtat extends ConsumerState<RegroupementsPage> {
     );
   }
 
-  /// « Voir la classe » : la fiche de la classe, comme une page (L1). La
-  /// ligne de Classes est relue d'abord (nom et etat « en attente
-  /// d'enseignant ») et passee a la fiche : sans elle, la fiche relit
-  /// `groupes_admin`, qui ne rend pas une classe sans enseignant.
-  Future<void> _voirClasse(ClasseSansEnseignant c) async {
-    final GoRouter routeur = GoRouter.of(context);
-    ClasseListee? ligne;
-    try {
-      final PageClasses page = await ref.read(
-        pageClassesAdminProvider(
-          RequeteClasses(
-            filtre: FiltreClasses(
-              texte: c.libelle,
-              etat: EtatClasseListee.attenteEnseignant,
-            ),
-          ),
-        ).future,
-      );
-      ligne = page.lignes
-          .where((ClasseListee l) => l.id == c.classeId)
-          .firstOrNull;
-    } on Object {
-      ligne = null;
-    }
-    if (!mounted) return;
-    unawaited(
-      routeur.push(Routes.adminOperationsGroupePour(c.classeId), extra: ligne),
-    );
-  }
+  /// CL-E3 : le dossier de la classe, que `dossier_classe` lit lui-meme (une
+  /// classe sans enseignant y est aussi) ; plus de ligne a passer.
+  void _voirClasse(ClasseSansEnseignant c) => unawaited(
+    GoRouter.of(context).push<void>(RoutesGestionEleves.classePour(c.classeId)),
+  );
 
   /// LISTES-3 : les filtres retenus, quand le panneau est replie (bureau) :
   /// rien n'est cache sans le dire.
@@ -427,8 +403,7 @@ class _RegroupementsPageEtat extends ConsumerState<RegroupementsPage> {
                 bureau: bureau,
                 onPage: (int numero) => setState(() => _page = numero),
                 onAgir: (RegroupementDemandes g) => unawaited(_ouvrir(g)),
-                onVoirClasse: (ClasseSansEnseignant c) =>
-                    unawaited(_voirClasse(c)),
+                onVoirClasse: _voirClasse,
                 onPublier: (RegroupementDemandes g) =>
                     unawaited(FeuillePublierCreneau.ouvrir(context, g)),
               ),

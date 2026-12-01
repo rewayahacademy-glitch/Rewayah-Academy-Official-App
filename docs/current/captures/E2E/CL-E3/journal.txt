@@ -1,0 +1,57 @@
+CL-E3 DOSSIER D'UNE CLASSE ET SES GESTES, captures R3 (30/11/2026)
+
+Ordre du directeur (30/11/2026) : « continue sur les implémentations, beaucoup de choses sur les classes sont déjà en
+place » ; maquette rejetée quand elle n'est pas suivie (« immonde »). Critère d'acceptation : la maquette
+docs/current/GESTION-CLASSES/maquettes/classes.html, écrans « Dossier » et « Geste ».
+
+Rendu : tests de widgets dans la VRAIE coque d'administration (barre latérale et barre du haut), polices du dépôt,
+densité 1. Données de test seulement (« Al-Fajr », « Oumar K. » de la maquette : noms inventés ; aucun nom réel).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/CL-E3 flutter test test/features/admin_classes/dossier_classe_capture_test.dart -j 1
+
+Dossiers :
+  reference/    la maquette ouverte dans Chromium (Playwright) : dossier et cinq gestes (changer, placer, date, creer,
+                fermer), à 1280, 1440 et 390, arabe, sombre, cinq états. Script :
+                PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers NODE_PATH=/opt/node22/lib/node_modules node ref.js <sortie> <classes.html>
+                (URL `classes.html#ecran=dossier|geste&w=..&etat=..&lang=..&theme=..&cas=..&nu=1&dossier=c1`, capture de `#cadre`).
+  .             les captures de l'application, mêmes noms que la maquette. Gestes sans équivalent dans la maquette
+                (regler, creneaux, remplacant, retirer) : captures de l'application seulement.
+  comparaison/  une planche par image de référence : maquette à gauche, application à droite.
+
+NE MONTRE PAS : la production (le serveur est un faux ; la preuve est celle du directeur après fusion) ; l'heure de la
+personne autrement que par le faux `mon_horloge` (Paris) ; la coque a sa propre barre du haut (titre de page, thème,
+messages) que la maquette ne dessine pas.
+
+Écarts restants avec la maquette (liste honnête, chacun avec sa raison) :
+  1. Le titre de la page est dit deux fois (barre de la coque, puis carte d'en-tête) : la coque pose son titre ; la carte
+     d'en-tête de la maquette reste. Avatar rond de la classe de la maquette absent de la carte d'en-tête.
+  2. « n° k » du nom ne s'écrit qu'à partir de la deuxième classe de la famille (même règle que la liste, CL-E2).
+  3. Faits : une seule carte à quatre colonnes ; la maquette en dessine quatre petites. Le fuseau de la classe et l'heure de
+     La Mecque se disent comme dans la liste (une ligne par créneau).
+  4. « Titulaire depuis le … », « Langues » de l'enseignant, lien vers son dossier et « Écrire » : `dossier_classe` ne rend ni la
+     date d'affectation, ni les langues de l'enseignant ; aucun écran de dossier d'enseignant ni message vers lui n'est
+     branché à la direction ici. Non inventés.
+  5. « Créée le … » : `dossier_classe` rend `creeLe` ; la ligne le dit seulement quand le serveur le rend.
+  6. Les élèves portent leur âge seulement par « Enfant » / « Adulte » : le dossier ne rend pas l'âge exact. Quatre pastilles de
+     présence : l'icône (coche, croix, info), pas des points colorés.
+  7. Gestes de ligne d'un élève : « changer de classe » n'existe pas (geste CL-S4, pas encore au serveur). « Dater l'entrée
+     d'étape » garde sa feuille (aucun geste CL-S3 ne la remplace).
+  8. « À partir de la prochaine séance / une autre date » des pages « Changer d'enseignant » et « Placer un élève » : les
+     gestes `changer_enseignant_classe` et `placer_eleve` n'ont aucun paramètre de date d'effet. Non inventé.
+  9. « Fixer la nouvelle date » : la maquette propose trois dates que « le serveur » aurait calculées (enseignant et élèves
+     libres) ; aucune lecture de ce genre n'existe (CL-S2 et CL-S3). La page demande un jour et une heure (déduits :
+     demain, à l'heure habituelle de la classe) ; le serveur refuse une date passée, fermée ou qui chevauche.
+  10. « Désigner un remplaçant » liste les enseignants du moteur `enseignants_conseilles` (mode affectation) : le contrat
+      n'expose pas son mode « remplacement ».
+  11. « Créer la classe » : origine `main` seulement (les origines proposition, regroupement et offre sont à « À ouvrir »,
+      CL-E5). Pas de champ nom (le serveur nomme d'après la banque) ni de capacité (réglage serveur). Choix des élèves :
+      aucun (les placer depuis le dossier), comme la maquette pour « à la main ».
+  12. « Fermer la classe » propose cinq natures (le contrat en a cinq : fusionnée, faute d'élèves, scindée, fin, erreur) ; la
+      maquette en montre quatre.
+  13. Le bouton plein est la pilule lilas du système de design (`ActionPrincipale`), pas le violet saturé de la maquette.
+  14. Le champ de motif est le sélecteur du système de design (puces puis « Autre » qui ouvre la zone de texte), pas une zone de
+      texte toujours ouverte.
+  15. Au téléphone, les boutons de la page d'un geste suivent le contenu (pas de barre collée en bas).
+  16. Colonne d'aperçu « Ce qui va se passer » : un tiers de la largeur utile, à droite des champs, sticky non repris.
+  17. Le journal montre les gestes et les mouvements récents (20 lignes de chaque au plus : borne du serveur) et pas la suite
+      (`journal_gestes` avec curseur : pas branché).
