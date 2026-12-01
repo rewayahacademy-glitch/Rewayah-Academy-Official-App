@@ -35,6 +35,19 @@ d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION
    choisisse une salle différente). Levier prêt : éteindre `vitrine.source_cellules` (réversible) ; ou proposer un autre
    créneau depuis la page des demandes, une fois le point 2 livré. Décision du directeur à demander.
 
+5. **Voir qui a fait la demande, en entier, depuis la notification.** Directeur, 01/12 : « quand je clique sur la notif elle
+   montre bien une carte qui affiche des infos et un CTA pour créer la salle, mais c'est encore incomplet ; ça ne permet
+   pas de visualiser totalement ». Attendu : le détail d'une demande montre l'enfant (photo, âge, genre, niveau), la
+   famille (titulaire, contact, fuseau), le créneau demandé (heure de la famille et de Paris), la date et l'origine, ce
+   qui a déjà été fait (prise en charge, propositions), un lien vers le dossier de l'élève et celui de la famille, et le
+   bon geste selon l'origine (« Inviter à choisir dans la vitrine » pour une demande d'avant la vitrine, jamais « Créer la
+   classe » pour une famille seule).
+6. **Regrouper les alertes « demande en attente ».** Constaté le 01/12 : le premier passage de la tâche horaire a envoyé 5
+   notifications séparées « une demande attend depuis plus de 48 h », une par famille d'avant la vitrine (demandes du 23
+   au 26/11), au seul membre de la direction. Attendu : une seule notification regroupée (« 5 demandes attendent depuis
+   plus de 48 h »), comme pour les nouvelles demandes. Au 01/12, une seule demande de la vitrine existe en production :
+   celle du compte d'essai du directeur.
+
 ## 2. Prochains chantiers annoncés par le directeur (01/12)
 
 1. **La salle et la vidéo, pour réduire les coûts** : `docs/current/DECISION-VIDEO-SOBRE-2026-11-30.md` (caméras fermées
