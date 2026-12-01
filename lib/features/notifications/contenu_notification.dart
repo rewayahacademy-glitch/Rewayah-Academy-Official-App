@@ -14,6 +14,7 @@ import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
     show creneauEnMots;
 import '../suivi_foyer/filtres_historique.dart'
@@ -437,7 +438,9 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
       _ => k.classePeutOuvrir,
     },
     'creneaux_demande_attend' => switch (entier('heures')) {
-      final int h when h > 0 => k.demandeAttend(heures: '$h'),
+      final int h when h > 0 => LibellesGroupe.insecable(
+        k.demandeAttend(heures: '$h'),
+      ),
       _ => k.demandeAttendSans,
     },
     'creneaux_resume_matin' => switch ((

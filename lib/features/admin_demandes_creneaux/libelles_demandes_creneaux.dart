@@ -86,9 +86,15 @@ String sourceEnMots(LigneDemandeCreneau l) => switch (l.source) {
 /// L'attente : « 35 min », « 5 h », « 3 j ».
 String attenteEnMots(int? minutes) {
   if (minutes == null) return '';
-  if (minutes < 60) return t.cy.ligne.minutes(n: '$minutes');
-  if (minutes < 48 * 60) return t.cy.ligne.heures(n: '${minutes ~/ 60}');
-  return t.cy.ligne.jours(n: '${minutes ~/ (24 * 60)}');
+  if (minutes < 60) {
+    return LibellesGroupe.insecable(t.cy.ligne.minutes(n: '$minutes'));
+  }
+  if (minutes < 48 * 60) {
+    return LibellesGroupe.insecable(t.cy.ligne.heures(n: '${minutes ~/ 60}'));
+  }
+  return LibellesGroupe.insecable(
+    t.cy.ligne.jours(n: '${minutes ~/ (24 * 60)}'),
+  );
 }
 
 /// Une date courte, a l'heure de l'appareil : « mardi 1 decembre ».

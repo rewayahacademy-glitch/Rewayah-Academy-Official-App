@@ -46,6 +46,7 @@ import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -784,7 +785,9 @@ class _TableFile extends StatelessWidget {
             // Passe le seuil : le rouge, l'icone et la phrase lue (jamais la
             // couleur seule).
             return Semantics(
-              label: k.attenteDepassee(heures: '$alerteHeures'),
+              label: LibellesGroupe.insecable(
+                k.attenteDepassee(heures: '$alerteHeures'),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[

@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
 
 String _titre(String evenement, Map<String, dynamic> params) =>
@@ -48,7 +49,7 @@ void main() {
     );
     expect(
       _titre('creneaux_demande_attend', <String, dynamic>{'heures': 49}),
-      k.demandeAttend(heures: '49'),
+      LibellesGroupe.insecable(k.demandeAttend(heures: '49')),
     );
     expect(
       _titre('creneaux_demande_attend', <String, dynamic>{}),

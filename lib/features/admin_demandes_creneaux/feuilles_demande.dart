@@ -25,6 +25,7 @@ import '../../core/i18n/villes_fuseau.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../core/offres/service_offres.dart';
 import '../../core/router/routes.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -525,7 +526,7 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
         if (_tente && (_jours.length != _total || _heure == null))
           _echec(
             context,
-            k.incomplet(total: '$_total'),
+            LibellesGroupe.insecable(k.incomplet(total: '$_total')),
             'cy-proposer-incomplet-$id',
           ),
         Ecart.vXxl,
