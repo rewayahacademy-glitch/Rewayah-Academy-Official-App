@@ -141,6 +141,11 @@ export const TEXTES: Record<string, Ligne> = {
   },
   // SUIVI-ATTENTE (S8) : « Tout est pret », a la famille ou a l'eleve adulte ; jamais
   // a un enfant, aucun prenom.
+  // CY-S1 (01/12/2026) : la veille du premier cours, a la famille ou a l'eleve adulte ; jamais a un enfant.
+  premier_cours_demain: {
+    fr: 'Le premier cours a lieu demain : retrouvez l\'heure dans l\'application.',
+    ar: 'الحصة الأولى غدًا: اطّلعوا على الموعد في التطبيق.',
+  },
   tout_est_pret: {
     fr: 'Tout est prêt pour le premier cours : consultez le suivi dans l\'application.',
     ar: 'كل شيء جاهز للحصة الأولى: اطّلعوا على المتابعة في التطبيق.',

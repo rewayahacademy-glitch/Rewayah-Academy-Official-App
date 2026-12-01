@@ -12,6 +12,8 @@
 --  G. les notifications de la direction sans empilement : regroupee, seuil une fois, 48 h une fois, resume une fois.
 --  H. les courriels : aucun pour les etapes de la demande, toujours pour l'affectation (temoin).
 --  K. la mesure : 400 candidats, 200 demandes vivantes.
+--  I, J, L, M (amendement 20261210207300) : deux courriels exactement, verrou de la derniere place, enseignant pose sur
+--     une classe qui attend, file du quota.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Doit TOMBER sans les migrations CY-S1.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
@@ -139,7 +141,10 @@ DO $cas$ DECLARE v_code text; BEGIN
     AND NOT private.notification_avec_courriel('demande_close', NULL)
     AND NOT private.notification_avec_courriel('classe_validee', 'foyer')
     AND NOT private.notification_avec_courriel('creneaux_nouvelles_demandes', 'direction')
-    AND private.notification_avec_courriel('enseignant_affecte', 'foyer')
+    AND NOT private.notification_avec_courriel('enseignant_affecte', 'foyer')
+    AND NOT private.notification_avec_courriel('eleve_inscrit', 'foyer')
+    AND NOT private.notification_avec_courriel('classe_creee', 'soi')
+    AND private.notification_avec_courriel('premier_cours_demain', 'foyer')
     AND private.notification_avec_courriel('tout_est_pret', 'foyer'), 'courriels de la decision du 01/12');
   PERFORM pg_temp.verifier(
     NOT has_function_privilege('anon', 'public.demandes_creneaux_direction(text,text,integer)', 'EXECUTE')
@@ -505,6 +510,120 @@ DO $cas$ DECLARE adm uuid; e uuid; i integer; r jsonb; t0 timestamptz; ms_v nume
     'une lecture de la direction depasse 2 s : ' || v_p);
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('K-mesure', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== I. (amendement) Exactement deux courriels pour la famille : l'affectation (tout_est_pret) et la veille du premier cours
+DO $cas$ DECLARE adm uuid; e uuid; g uuid; d uuid; t uuid; c uuid; r jsonb; n integer; BEGIN
+  adm := pg_temp.admin();
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp(ARRAY[1,2,3,4,5,6,7], '08:00', '22:00'));
+  e := pg_temp.fam(); g := pg_temp.tuteur_de(e);
+  d := pg_temp.dem(e, ARRAY[1, 3, 5], 18);
+  PERFORM pg_temp.q(pg_catalog.format('SELECT public.prendre_en_charge(%L, %L)', d, gen_random_uuid()));
+  t := pg_temp.mk_ens('female', ARRAY['francais'], 'Titulaire');
+  PERFORM pg_temp.mk_dispo(t, ARRAY[1, 3, 5], ARRAY[18, 18, 18]);
+  r := pg_temp.q(pg_catalog.format('SELECT public.creer_classe_depuis_demandes(%L, %L, NULL, %L, %L)',
+         ARRAY[d], t, 'classe avec son enseignante', gen_random_uuid()));
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'classe creee : ' || r::text);
+  c := (r -> 'donnees' -> 'classe' ->> 'id')::uuid;
+  -- Premiere seance dans trois jours : l'affectation part (tout_est_pret), pas encore le rappel.
+  PERFORM pg_temp.mk_session(c, t, now() + interval '3 days');
+  PERFORM private.suivi_attente_notifier_pret(c);
+  n := private.cy_rappel_premier_cours();
+  PERFORM pg_temp.verifier(n = 0, 'trois jours avant : pas de rappel (' || n || ')');
+  -- Une seance demain : le rappel part une fois, meme si la tache tourne deux fois.
+  PERFORM pg_temp.mk_session(c, t, now() + interval '20 hours');
+  n := private.cy_rappel_premier_cours();
+  PERFORM pg_temp.verifier(n = 1 AND private.cy_rappel_premier_cours() = 0, 'veille : un rappel, une seule fois (' || n || ')');
+  PERFORM pg_temp.verifier((SELECT destination FROM public.notifications WHERE destinataire = g AND evenement = 'premier_cours_demain')
+    = '/tuteur/classes/' || c::text, 'le rappel ouvre la classe');
+  PERFORM pg_temp.verifier((SELECT array_agg(s.modele ORDER BY s.modele) FROM public.courriels_sortants s WHERE s.destinataire_profil = g)
+    = ARRAY['premier_cours_demain', 'tout_est_pret'],
+    'exactement deux courriels pour la famille : ' || coalesce((SELECT string_agg(s.modele, ', ') FROM public.courriels_sortants s
+                                                                WHERE s.destinataire_profil = g), 'aucun'));
+  PERFORM pg_temp.verifier((SELECT count(*) FROM public.notifications WHERE destinataire = g) >= 4,
+    'les autres etapes restent dans l''application');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('I-deux-courriels', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== J. (amendement) La derniere place : verrou par carte, la seconde famille recoit carte_perimee
+-- (deux vraies sessions simultanees : supabase/tests/concurrence_cy_s1.sh)
+DO $cas$ DECLARE adm uuid; ea uuid; eb uuid; i integer; k text; r jsonb; v_cle bigint; BEGIN
+  adm := pg_temp.admin();
+  PERFORM pg_temp.cand('female', ARRAY['francais'], ARRAY['6_9'], pg_temp.disp(ARRAY[1, 3, 5], '18:00', '19:00'));
+  FOR i IN 1 .. 4 LOOP
+    PERFORM pg_temp.dem(pg_temp.fam(), ARRAY[1, 3, 5], 18);
+  END LOOP;
+  ea := pg_temp.fam(); eb := pg_temp.fam();
+  k := pg_temp.cellule(ea, ARRAY[1, 3, 5], 18) ->> 'jeton';
+  PERFORM pg_temp.verifier(k IS NOT NULL AND (pg_temp.cellule(ea, ARRAY[1, 3, 5], 18) ->> 'places_restantes')::integer = 1,
+    'une derniere place');
+  PERFORM pg_temp.etre_tuteur(pg_temp.tuteur_de(ea), pg_temp.foyer(ea));
+  r := pg_temp.choisir(ea, k);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee', 'A prend la derniere place : ' || r::text);
+  v_cle := pg_catalog.hashtextextended('vitrine:carte:' || k, 0);
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM pg_catalog.pg_locks l
+                                    WHERE l.locktype = 'advisory' AND l.pid = pg_catalog.pg_backend_pid() AND l.granted
+                                      AND l.classid = ((v_cle >> 32) & 4294967295)::oid AND l.objid = (v_cle & 4294967295)::oid),
+    'le verrou de la carte est tenu jusqu''a la fin de la transaction');
+  PERFORM pg_temp.etre_tuteur(pg_temp.tuteur_de(eb), pg_temp.foyer(eb));
+  r := pg_temp.choisir(eb, k);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'carte_perimee', 'B recoit carte_perimee : ' || r::text);
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM public.demandes_horaires_famille WHERE eleve_id = eb), 'aucune demande pour B');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('J-derniere-place', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== L. (amendement) Un enseignant pose sur une classe qui attend occupe ce creneau
+DO $cas$ DECLARE adm uuid; e uuid; t uuid; c uuid; BEGIN
+  adm := pg_temp.admin();
+  t := pg_temp.mk_ens('female', ARRAY['francais'], 'Recrutee');
+  PERFORM pg_temp.mk_dispo(t, ARRAY[1, 3, 5], ARRAY[18, 18, 18]);
+  e := pg_temp.fam();
+  PERFORM pg_temp.verifier((pg_temp.cellule(e, ARRAY[1, 3, 5], 18) ->> 'nb_enseignants')::integer = 1, 'une enseignante libre');
+  c := pg_temp.mk_classe('Attend', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18], 'Europe/Paris', 5, t);
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.groupes SET etat = 'en_attente_enseignant' WHERE id = c;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier(pg_temp.cellule(e, ARRAY[1, 3, 5], 18) IS NULL, 'posee sur une classe qui attend : le creneau est occupe');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('L-enseignant-reserve', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== M. (amendement) La file du quota (avant la vitrine) : listee, fermee, invitee ; sa notification vers la page nouvelle
+DO $cas$ DECLARE adm uuid; e1 uuid; e2 uuid; q1 uuid := gen_random_uuid(); q2 uuid := gen_random_uuid(); q3 uuid; r jsonb; l jsonb; BEGIN
+  adm := pg_temp.admin();
+  e1 := pg_temp.fam(); e2 := pg_temp.fam();
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.demandes_creneau_personnalise (id, eleve_id, type_public, langue_code, fuseau_iana, jours, heure_locale, etat, created_at)
+  VALUES (q1, e1, 'enfant', 'francais', 'Europe/Paris', ARRAY[1, 3, 5]::smallint[], 17, 'en_attente_quota', now() - interval '9 days'),
+         (q2, e2, 'enfant', 'francais', 'Europe/Paris', ARRAY[2, 4, 6]::smallint[], 18, 'en_attente_quota', now() - interval '8 days');
+  PERFORM set_config('session_replication_role', 'origin', true);
+  r := pg_temp.file('toutes');
+  l := pg_temp.ligne_de(r, q1);
+  PERFORM pg_temp.verifier(l ->> 'origine' = 'avant_vitrine' AND l ->> 'source' = 'creneau_quota'
+    AND l ->> 'source_mots' = U&'Cr\00E9neau demand\00E9, avant la vitrine' AND l ->> 'etat' = 'a_traiter'
+    AND l -> 'eleve' ->> 'id' = e1::text AND l -> 'famille' -> 'titulaire' ->> 'prenom' = 'Tuteur'
+    AND l -> 'creneau_famille' -> 'creneaux' -> 0 ->> 'heure' = '17' AND l -> 'creneau_paris' -> 0 ->> 'heure' = '17'
+    AND l -> 'gestes' = '["inviter_vitrine", "fermer_demande"]'::jsonb AND (r -> 'compteurs' ->> 'avant_vitrine')::integer = 2,
+    'ligne du quota : ' || coalesce(l::text, 'absente'));
+  PERFORM pg_temp.verifier(r -> 'lignes' -> 0 ->> 'id' = q1::text, 'la plus ancienne d''abord');
+  r := pg_temp.q(pg_catalog.format('SELECT public.fermer_demande(%L, %L, %L)', q1, 'Plus de place a cette heure', gen_random_uuid()));
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (SELECT etat = 'retiree' FROM public.demandes_creneau_personnalise WHERE id = q1),
+    'fermee, jamais effacee : ' || r::text);
+  r := pg_temp.q(pg_catalog.format('SELECT public.inviter_vitrine(%L, %L, %L)', q2, 'La vitrine est ouverte', gen_random_uuid()));
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND pg_temp.nb_notif(pg_temp.tuteur_de(e2), 'places_disponibles') = 1, 'invitee : ' || r::text);
+  r := pg_temp.file('fermee');
+  PERFORM pg_temp.verifier(pg_temp.ligne_de(r, q1) -> 'fermeture' ->> 'raison' = 'Plus de place a cette heure'
+    AND pg_temp.ligne_de(r, q1) -> 'fermeture' ->> 'motif' = 'refus_direction'
+    AND pg_temp.ligne_de(r, q2) -> 'fermeture' ->> 'motif' = 'invitee_vitrine', 'fermeture lue au journal : ' || r::text);
+  -- Une demande nouvelle de cette file : sa notification ouvre la page nouvelle.
+  INSERT INTO public.demandes_creneau_personnalise (eleve_id, type_public, langue_code, fuseau_iana, jours, heure_locale)
+  VALUES (pg_temp.fam(), 'enfant', 'francais', 'Europe/Paris', ARRAY[1, 3, 5]::smallint[], 19) RETURNING id INTO q3;
+  PERFORM pg_temp.verifier((SELECT destination FROM public.notifications WHERE destinataire = adm AND evenement = 'creneau_personnalise_demande'
+                              AND params ->> 'demande_id' = q3::text) = '/admin/operations/demandes-creneaux', 'notification du quota vers la page nouvelle');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('M-file-du-quota', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 SELECT cas, ok, detail FROM pg_temp.resultats ORDER BY cas;

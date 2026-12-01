@@ -606,11 +606,17 @@ SELECT pg_temp.vrai(
       AND p.prosrc ~* 'insert\s+into\s+(public\.)?groupes\s*\(') =
   -- 29/10/2026 : creer_classe_creneaux_admin insere aussi une classe SANS
   -- enseignant, puis passe le predicat avant de l'affecter.
+  -- 01/12/2026 (CY-S1, PR #792) : creer_classe_depuis_demandes insere une classe SANS enseignant (etat
+  -- en_attente_enseignant, teacher_id NULL) quand la direction cree la classe d'un creneau avant d'avoir son enseignant :
+  -- aucune fonction existante ne le permet hors d'un regroupement plein (creer_groupe et creer_classe_creneaux_admin
+  -- exigent un enseignant ; creer_classe_depuis_regroupement exige une classe complete). Avec un enseignant, elle passe
+  -- par public.creer_classe, donc par le predicat. Elle n'ecrit jamais groupes.teacher_id.
   ARRAY['creer_classe_creneaux_admin(uuid,text,text,smallint,text,jsonb,text,smallint)',
+        'creer_classe_depuis_demandes(uuid[],uuid,text,text,uuid)',
         'creer_classe_depuis_regroupement(uuid,uuid,text)',
         'creer_groupe(uuid,text,text,smallint,smallint,smallint)',
         'creer_groupe(uuid,text,text,smallint,smallint,smallint,text,smallint)'],
-  '(j) quatre fonctions seulement inserent dans groupes');
+  '(j) cinq fonctions seulement inserent dans groupes');
 SELECT pg_temp.vrai(
   NOT EXISTS (SELECT 1 FROM unnest(ARRAY['anon', 'authenticated', 'service_role', 'agent_ro']) r
                WHERE has_function_privilege(r, 'public.creer_groupe(uuid,text,text,smallint,smallint,smallint)'::regprocedure, 'EXECUTE')),
@@ -621,6 +627,10 @@ SELECT pg_temp.vrai(
   AND (SELECT prosrc LIKE '%(null, ''en_attente_enseignant'',%' FROM pg_proc
     WHERE oid = 'public.creer_groupe(uuid,text,text,smallint,smallint,smallint,text,smallint)'::regprocedure),
   '(j) creer_classe_depuis_regroupement et creer_groupe (8 arguments) inserent une classe sans enseignant');
+SELECT pg_temp.vrai(
+  (SELECT prosrc LIKE '%(NULL, ''en_attente_enseignant'',%' AND prosrc LIKE '%public.creer_classe(%' FROM pg_proc
+    WHERE oid = 'public.creer_classe_depuis_demandes(uuid[],uuid,text,text,uuid)'::regprocedure),
+  '(j) creer_classe_depuis_demandes insere une classe sans enseignant ; avec un enseignant, elle passe par creer_classe');
 -- publier_groupe_depuis_offre passe par creer_groupe ; il n'est de toute facon
 -- pas executable par un client.
 SELECT pg_temp.vrai(

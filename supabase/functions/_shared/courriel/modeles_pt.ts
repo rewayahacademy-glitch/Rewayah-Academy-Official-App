@@ -89,6 +89,19 @@ const MODELES: Record<string, Fabrique> = {
   },
   // SUIVI-ATTENTE (12/11/2026): «Tudo pronto» (etapa 5), para a família ou o aluno
   // adulto, nunca para uma criança.
+  // CY-S1 (01/12/2026) : la veille du premier cours, le second et dernier courriel de la famille sur le parcours
+  // d'une demande (directeur : l'affectation et le debut des cours).
+  premier_cours_demain: (d) => {
+    const P = PRECISIONS_PT
+    if (d.portee === 'soi') {
+      return avis(d, 'A sua primeira aula é amanhã', 'A sua primeira aula é amanhã',
+        avec('É amanhã: a sua primeira aula.', precisions(d, P, { premiere: true })) + ' Lembre-se de entrar alguns minutos antes pela aplicação.',
+        'Ver a minha turma', '/eleve')
+    }
+    return avis(d, 'A primeira aula é amanhã', 'A primeira aula é amanhã',
+      avec('É amanhã: a primeira aula.', precisions(d, P, { premiere: true })) + ' Lembre-se de entrar alguns minutos antes pela aplicação.',
+      'Ver a turma', '/tuteur')
+  },
   tout_est_pret: (d) => {
     const P = PRECISIONS_PT
     if (d.portee === 'soi') {
