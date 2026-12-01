@@ -1146,17 +1146,25 @@
       "id": "VT-CARTES-E",
       "titre": "Cartes identiques avec le prix, jour pris visible, onglet direction de la vitrine",
       "zone": "écrans",
-      "statut": "en_cours",
+      "statut": "fusionne",
       "pr": 791,
-      "preuve": null
+      "preuve": "Fusionnée le 01/12 (92521f16), CI verte. Cartes identiques avec prix, jour pris grisé, onglet Créneaux vitrine de la direction."
     },
     {
       "id": "CY-S1",
       "titre": "Cycle des demandes, serveur : états, lectures direction, gestes, notifications, capacité réelle, anciennes demandes matching_requests",
       "zone": "serveur",
-      "statut": "en_cours",
-      "pr": null,
-      "preuve": "docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md"
+      "statut": "en_prod",
+      "pr": 792,
+      "preuve": "Fusionnée le 01/12 (5b2d51e6), CI verte ; migrations 20261210207000 à 207300 installées (versions 20261201082355/082630/083002/083155), 36 fonctions identiques au rejeu (md5 prosrc), 2 tâches cron, 3 réglages. Aucune fonction appelée en production."
+    },
+    {
+      "id": "CY-E1",
+      "titre": "CY-E1",
+      "zone": "écrans",
+      "statut": "fusionne",
+      "pr": 793,
+      "preuve": "Fusionnée le 01/12 (79241a23), CI verte. Page Demandes de créneaux (Par créneau, Une par une), remplace À ouvrir et Demandes et règles ; règles par élève dans le dossier. Manque : suivi famille sans prise en charge ni contre-proposition (lecture serveur), push des 9 événements, gestes en lot, filtres côté serveur."
     }
   ]
 }
