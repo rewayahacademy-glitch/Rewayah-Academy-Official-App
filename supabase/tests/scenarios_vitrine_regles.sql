@@ -196,6 +196,8 @@ EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('4-mixite', SQL
 END $cas$;
 
 -- ===== 4e : « Ouvre bientot » / « En formation » (VT-10) : calcule par le serveur, jamais un nombre ; le minimum est groupe.minimum_lancement
+-- VT-ADMIN (directeur, 01/12/2026 : pas de difference entre vitrine de la main et d'autres vitrines) : un creneau publie est
+-- toujours une place, comme une cellule, quel que soit le nombre de demandes (20261210206000).
 DO $cas$ DECLARE adm uuid; o uuid; f uuid; e uuid; g uuid; r jsonb; v_min integer; i integer; x uuid; v_txt text; BEGIN
   adm := pg_temp.admin();
   o := pg_temp.mk_offre(adm, 'enfant', 'francais', ARRAY[6], 10);
@@ -203,7 +205,7 @@ DO $cas$ DECLARE adm uuid; o uuid; f uuid; e uuid; g uuid; r jsonb; v_min intege
   f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
   PERFORM pg_temp.etre_tuteur(g, f);
   r := pg_temp.vitrine(e);
-  PERFORM pg_temp.verifier(r -> 'cartes' -> 0 ->> 'etat' = 'en_formation', 'aucune demande : en_formation');
+  PERFORM pg_temp.verifier(r -> 'cartes' -> 0 ->> 'etat' = 'place', 'aucune demande : place');
   -- minimum - 1 demandes vivantes sur le creneau : toujours en formation ; une de plus : ouvre bientot
   PERFORM pg_temp.admin();
   FOR i IN 1 .. v_min LOOP
@@ -214,7 +216,7 @@ DO $cas$ DECLARE adm uuid; o uuid; f uuid; e uuid; g uuid; r jsonb; v_min intege
     PERFORM set_config('session_replication_role', 'origin', true);
     PERFORM pg_temp.etre_tuteur(g, f);
     r := pg_temp.vitrine(e);
-    PERFORM pg_temp.verifier(r -> 'cartes' -> 0 ->> 'etat' = CASE WHEN i < v_min THEN 'en_formation' ELSE 'ouvre_bientot' END,
+    PERFORM pg_temp.verifier(r -> 'cartes' -> 0 ->> 'etat' = 'place',
                              'apres ' || i || ' demandes sur ' || v_min || ' : ' || (r -> 'cartes' -> 0 ->> 'etat'));
     PERFORM pg_temp.admin();
   END LOOP;

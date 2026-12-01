@@ -161,11 +161,13 @@ DO $cas$ DECLARE adm uuid; ens uuid; c uuid; o uuid; f uuid; e uuid; g uuid; r j
   -- la demande de depart (source personnalisee) est retiree : la vitrine remplace, c'est le choix de la famille qui prevaut
   PERFORM pg_temp.etre_tuteur(g, f);
   r := pg_temp.vitrine(e);
-  t1 := pg_temp.carte_de(r, 'place'); t2 := pg_temp.carte_de(r, 'en_formation');
-  PERFORM pg_temp.verifier(t1 IS NOT NULL AND t2 IS NOT NULL, 'une carte place et une carte en_formation');
+  -- VT-ADMIN (01/12/2026) : le creneau publie est une place, comme une cellule ; on reconnait la classe a ses trois jours.
+  t1 := (SELECT q.x ->> 'carte' FROM pg_catalog.jsonb_array_elements(r -> 'cartes') q(x) WHERE q.x ->> 'etat' = 'place' AND pg_catalog.jsonb_array_length(q.x -> 'creneaux') = 3 LIMIT 1);
+  t2 := (SELECT q.x ->> 'carte' FROM pg_catalog.jsonb_array_elements(r -> 'cartes') q(x) WHERE q.x ->> 'etat' = 'place' AND pg_catalog.jsonb_array_length(q.x -> 'creneaux') = 1 LIMIT 1);
+  PERFORM pg_temp.verifier(t1 IS NOT NULL AND t2 IS NOT NULL, 'une classe et un creneau publie, tous deux des places');
   -- 1. la carte du creneau publie : demande source offre, intention enregistree, diagnostic a planifier
   r := pg_temp.choisir(e, t2);
-  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r -> 'donnees' ->> 'etat' = 'en_formation', 'le creneau publie : ' || r::text);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r -> 'donnees' ->> 'etat' = 'place', 'le creneau publie : ' || r::text);
   SELECT * INTO v_d FROM public.demandes_horaires_famille WHERE eleve_id = e AND etat = 'envoyee';
   PERFORM pg_temp.verifier(v_d.source = 'offre' AND v_d.offre_id = o AND v_d.groupe_souhaite_id IS NULL AND v_d.jours = ARRAY[6]::smallint[] AND v_d.heures_locales = ARRAY[10]::smallint[],
                            'demande sur le creneau : ' || row_to_json(v_d)::text);

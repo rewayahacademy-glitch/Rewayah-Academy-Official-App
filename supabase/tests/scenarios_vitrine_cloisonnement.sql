@@ -65,7 +65,7 @@ BEGIN
   -- les trois etats en mots : une classe avec enseignant, une classe en attente, un creneau publie
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c WHERE c ->> 'etat' = 'place'), 'un etat place');
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c WHERE c ->> 'etat' = 'ouvre_bientot'), 'un etat ouvre_bientot (classe en attente d''enseignant)');
-  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c WHERE c ->> 'etat' = 'en_formation'), 'un etat en_formation (creneau publie)');
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c WHERE c ->> 'etat' = 'place' AND c -> 'enseignant' = 'null'::jsonb), 'un creneau publie : une place sans enseignant (VT-ADMIN, 01/12/2026)');
   -- les cartes sont des creneaux : jamais deux cartes pour le meme creneau, jamais la classe de garcons, jamais l'offre des adultes
   PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(r -> 'cartes') = 3, 'trois cartes exactement : ' || pg_catalog.jsonb_array_length(r -> 'cartes'));
   PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c WHERE c ->> 'cote' IN ('garcons', 'hommes')), 'aucune carte de garcons');
