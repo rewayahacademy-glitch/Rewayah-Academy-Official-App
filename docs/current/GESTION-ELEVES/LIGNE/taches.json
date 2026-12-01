@@ -1133,6 +1133,30 @@
       "branche": "claude/student-management-redesign-c8uhaq-vt-stock-e",
       "pr": 788,
       "preuve": "Fusionnée le 01/12 (0939a6f999), CI verte sur 052bf3a940. Captures docs/current/captures/E2E/VT-STOCK-E/2026-12-01 (32). Revue du pilote : jours un par un, heure en champ déroulant, places disponibles avec le nombre d'enseignants, virgule arabe. Non prouvé : essai du directeur en production ; parcours de bout en bout sur la pile locale non fait (redémarrage du conteneur, agent perdu avant son rapport)."
+    },
+    {
+      "id": "VT-ADMIN-S",
+      "titre": "Vitrine d'un profil vue par la direction (vitrine_profil_direction), créneau publié = place comme une cellule",
+      "zone": "serveur",
+      "statut": "en_prod",
+      "pr": 790,
+      "preuve": "Fusionnée le 01/12 (e44003ef), CI verte sauf un lot (téléchargement sqlite corrompu, fusion autorisée par le directeur). Migration 20261210206000 installée : fichier identique (md5 e672bbfa…), corps vitrine_sujet et vitrine_profil_direction identiques en production, of_nombres_profil vérifié par le bloc déplacé mot pour mot (postflight)."
+    },
+    {
+      "id": "VT-CARTES-E",
+      "titre": "Cartes identiques avec le prix, jour pris visible, onglet direction de la vitrine",
+      "zone": "écrans",
+      "statut": "en_cours",
+      "pr": 791,
+      "preuve": null
+    },
+    {
+      "id": "CY-S1",
+      "titre": "Cycle des demandes, serveur : états, lectures direction, gestes, notifications, capacité réelle, anciennes demandes matching_requests",
+      "zone": "serveur",
+      "statut": "en_cours",
+      "pr": null,
+      "preuve": "docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md"
     }
   ]
 }
