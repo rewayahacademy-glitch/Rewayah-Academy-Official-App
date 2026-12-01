@@ -47,8 +47,8 @@ import '../../features/admin_configuration_regles/regles_page.dart'
     deferred as d_regles_page;
 import '../../features/admin_courriels/courriels_page.dart'
     deferred as d_courriels_page;
-import '../../features/admin_demandes/demandes_page.dart'
-    deferred as d_demandes_page;
+import '../../features/admin_demandes_creneaux/demandes_creneaux_page.dart'
+    deferred as d_demandes_creneaux_page;
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
 import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
@@ -114,8 +114,6 @@ import '../../features/admin_personnes/fiche_eleve_direction_page.dart'
     deferred as d_fiche_eleve_direction_page;
 import '../../features/admin_planning/planning_page.dart'
     deferred as d_planning_page;
-import '../../features/admin_regroupements/regroupements_page.dart'
-    deferred as d_regroupements_page;
 import '../../features/admin_reprises/reprises_page.dart'
     deferred as d_reprises_page;
 import '../../features/admin_suppressions/suppressions_page.dart'
@@ -324,6 +322,8 @@ import '../gestion_eleves/capacites_effectives.dart';
 import '../gestion_eleves/garde_capacite.dart';
 import '../gestion_eleves/port_arrivees.dart' show VueArrivees;
 import '../gestion_eleves/port_compteurs.dart';
+import '../gestion_eleves/port_demandes_creneaux.dart'
+    show nombreDemandesCreneauxATraiterProvider;
 import '../gestion_eleves/porte_bureau.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
@@ -392,7 +392,7 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_conservation_donnees_page', d_conservation_donnees_page.loadLibrary),
   ('d_contractuels_page', d_contractuels_page.loadLibrary),
   ('d_courriels_page', d_courriels_page.loadLibrary),
-  ('d_demandes_page', d_demandes_page.loadLibrary),
+  ('d_demandes_creneaux_page', d_demandes_creneaux_page.loadLibrary),
   ('d_detail_encaissement_page', d_detail_encaissement_page.loadLibrary),
   ('d_detail_paiement_page', d_detail_paiement_page.loadLibrary),
   ('d_diagnostics_page', d_diagnostics_page.loadLibrary),
@@ -437,7 +437,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_regles_page', d_regles_page.loadLibrary),
   ('d_lieux_priere_page', d_lieux_priere_page.loadLibrary),
   ('d_priere_enseignant_page', d_priere_enseignant_page.loadLibrary),
-  ('d_regroupements_page', d_regroupements_page.loadLibrary),
   ('d_reprises_page', d_reprises_page.loadLibrary),
   ('d_salle_page', d_salle_page.loadLibrary),
   ('d_suppressions_page', d_suppressions_page.loadLibrary),
@@ -2049,7 +2048,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsRegroupementsAncienne,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsRegroupements,
+            Routes.adminOperationsDemandesCreneaux,
       ),
       GoRouteSure(
         path: Routes.adminOperationsOffresNouvelleAncienne,
@@ -2104,19 +2103,23 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // La reaffectation (demandes) reste atteinte depuis l'Accueil, jamais
-      // depuis un second niveau de la sidebar
-      // (docs/archive/2026-09-pre-remise-a-plat/architecture/ADMIN_IA_AUDIT.md).
+      // CY-E1 (01/12/2026) : « Demandes de creneaux » remplace « Demandes et
+      // regles » ; l'ancienne adresse y mene (une page par chose).
       GoRouteSure(
-        path: Routes.adminOperationsDemandes,
+        path: Routes.adminOperationsDemandesCreneaux,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
           domaine: AdminDomaine.classes,
           child: PageDifferee(
-            cle: 'd_demandes_page',
-            charger: d_demandes_page.loadLibrary,
-            construire: () => d_demandes_page.DemandesPage(),
+            cle: 'd_demandes_creneaux_page',
+            charger: d_demandes_creneaux_page.loadLibrary,
+            construire: () => d_demandes_creneaux_page.DemandesCreneauxPage(),
           ),
         ),
+      ),
+      GoRouteSure(
+        path: Routes.adminOperationsDemandes,
+        redirect: (BuildContext _, GoRouterState _) =>
+            Routes.adminOperationsDemandesCreneaux,
       ),
       // COM-F : l'Administration des communications, sous Operations
       // (QUESTIONS Q4), jamais un neuvieme domaine. Trois onglets pairs
@@ -2239,18 +2242,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           child: StudioPage(canalId: _parametre(etat, 'canalId')),
         ),
       ),
-      // OFFRES-ADM-1 : atteinte depuis l'Accueil (raccourci « Classes a
-      // ouvrir »), comme les Demandes.
+      // CY-E1 : « A ouvrir » est fondue dans « Demandes de creneaux » (vue
+      // Par creneau) ; son adresse y mene.
       GoRouteSure(
         path: Routes.adminOperationsRegroupements,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.classes,
-          child: PageDifferee(
-            cle: 'd_regroupements_page',
-            charger: d_regroupements_page.loadLibrary,
-            construire: () => d_regroupements_page.RegroupementsPage(),
-          ),
-        ),
+        redirect: (BuildContext _, GoRouterState _) =>
+            Routes.adminOperationsDemandesCreneaux,
       ),
       // L2-05 : les offres vitrine (creer, publier, retirer), atteintes depuis
       // l'Accueil comme les Classes a ouvrir.
@@ -3205,12 +3202,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // liens menent a la creation des classes.
         path: '/admin/attribution',
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsRegroupements,
+            Routes.adminOperationsDemandesCreneaux,
       ),
       GoRouteSure(
         path: '/admin/demandes',
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandes,
+            Routes.adminOperationsDemandesCreneaux,
       ),
       GoRouteSure(
         path: '/admin/journal',
@@ -4241,6 +4238,15 @@ class _CoquilleAdmin extends ConsumerWidget {
     final CompteursGestion? compteurs = ref
         .watch(compteursGestionProvider)
         .value;
+    // CY-E1 : « Demandes de creneaux » a son compteur, lu au serveur
+    // (`compteurs.a_traiter`), seulement pour qui voit les classes.
+    final int? creneauxATraiter =
+        (capacites?.a(CapaciteDirection.classesVoir) ?? false)
+        ? ref.watch(nombreDemandesCreneauxATraiterProvider).value
+        : null;
+    int? compteSousLien(String cle) => cle == 'creneaux.aTraiter'
+        ? creneauxATraiter
+        : compteurs?.pourSousLien(cle);
     // BE-2b : l'associe ne voit qu'une page, les candidatures ; ni les autres
     // domaines, ni les alertes, ni les messages, ni le Studio, ni la cloche.
     final bool associe = ref.watch(
@@ -4325,8 +4331,8 @@ class _CoquilleAdmin extends ConsumerWidget {
           compteursSousLiens: <String, int>{
             for (final MapEntry<String, String> e
                 in compteurDuSousLien().entries)
-              if ((compteurs?.pourSousLien(e.value) ?? 0) > 0)
-                e.key: compteurs!.pourSousLien(e.value)!,
+              if ((compteSousLien(e.value) ?? 0) > 0)
+                e.key: compteSousLien(e.value)!,
           },
           compteursDomaines: <AdminDomaine, int>{
             for (final AdminDomaine d in AdminDomaine.values)

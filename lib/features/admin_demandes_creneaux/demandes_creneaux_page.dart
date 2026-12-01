@@ -1,0 +1,878 @@
+/// CY-E1 (01/12/2026) : « Demandes de creneaux », la page de la direction qui
+/// voit et traite toutes les demandes des familles
+/// (`docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md` §2).
+///
+/// Deux vues des memes demandes, par `SelecteurSection` (ONGLETS-1) :
+///   * **Par creneau** (la vue par defaut, le travail principal) : un groupe par
+///     creneau compatible, son public, sa langue, l'heure de Paris et celle de
+///     la famille, les demandes face au seuil, les enseignants possibles, les
+///     places restantes, « Prete a ouvrir », et « Creer la classe avec ces
+///     demandes ». Elle remplace « A ouvrir » (une page par chose) ;
+///   * **Une par une** : toutes les demandes, les plus anciennes d'abord, filtres
+///     en champs deroulants (etat, « Avant la vitrine » compris, langue,
+///     public), attente en rouge passe le seuil (avec une icone : jamais la
+///     couleur seule), qui l'a prise ; gestes : voir (qui prend en charge une
+///     fois), dossier, prendre en charge, proposer un autre creneau, placer dans
+///     la classe choisie, inviter a choisir dans la vitrine, fermer.
+/// Elle remplace aussi l'ancienne page « Demandes et regles »
+/// (`/admin/operations/demandes`) et la file « choix de classe » d'« A ouvrir ».
+///
+/// Rien n'est calcule ici : l'etat, l'attente, le seuil et les nombres viennent
+/// du serveur (CY-S1). Les filtres de langue et de public trient les lignes deja
+/// lues (le serveur ne filtre que l'etat) : la page le dit par ses compteurs.
+///
+/// Etats : chargement (`Skeleton`), contenu, vide (`EmptyState`), erreur
+/// (`EtatSysteme`, « Reessayer »), droit manquant, hors ligne
+/// (`EtatSansDonnees`), pages suivantes par curseur.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:uuid/uuid.dart';
+
+import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/gestion_eleves/port_demandes_creneaux.dart';
+import '../../core/gestion_eleves/port_vitrine_direction.dart';
+import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
+import '../../core/offres/offre_horaire.dart' show LangueCours;
+import '../../core/offres/service_offres.dart';
+import '../../core/reseau/etat_sans_donnees.dart';
+import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes.dart';
+import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/controle_segmente.dart';
+import '../../core/widgets/data_collection.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/menu_actions.dart';
+import '../../core/widgets/menu_filtre.dart';
+import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/rangee_filtres.dart';
+import '../../core/widgets/selecteur_section.dart';
+import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/status_pill.dart';
+import '../admin_regroupements/apercu_vitrine_feuille.dart';
+import 'feuilles_demande.dart';
+import 'libelles_demandes_creneaux.dart';
+
+/// Les deux vues de la page.
+enum VueDemandes {
+  /// Un groupe par creneau compatible.
+  parCreneau,
+
+  /// Une demande par ligne.
+  uneParUne,
+}
+
+/// La page « Demandes de creneaux ».
+class DemandesCreneauxPage extends ConsumerStatefulWidget {
+  /// Cree la page.
+  const DemandesCreneauxPage({
+    super.key,
+    this.vueInitiale = VueDemandes.parCreneau,
+  });
+
+  /// La vue ouverte d'abord.
+  final VueDemandes vueInitiale;
+
+  @override
+  ConsumerState<DemandesCreneauxPage> createState() =>
+      _DemandesCreneauxPageEtat();
+}
+
+class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
+  late VueDemandes _vue = widget.vueInitiale;
+
+  FiltreEtatDemandes _etat = FiltreEtatDemandes.aTraiter;
+  String? _langue;
+  String? _public;
+
+  // Les pages suivantes, apres la premiere (lue par le fournisseur).
+  final List<LigneDemandeCreneau> _lignesSuite = <LigneDemandeCreneau>[];
+  final List<GroupeCreneau> _groupesSuite = <GroupeCreneau>[];
+  bool _suiteLue = false;
+  String? _curseurSuite;
+  bool _suiteEnCours = false;
+  bool _suiteEchec = false;
+
+  /// La phrase du dernier geste (retour local).
+  String? _retour;
+
+  void _oublierSuite() {
+    _lignesSuite.clear();
+    _groupesSuite.clear();
+    _suiteLue = false;
+    _curseurSuite = null;
+    _suiteEchec = false;
+  }
+
+  void _relire() {
+    setState(_oublierSuite);
+    ref
+      ..invalidate(demandesCreneauxProvider)
+      ..invalidate(groupesCreneauxProvider)
+      ..invalidate(nombreDemandesCreneauxATraiterProvider);
+  }
+
+  void _apresGeste(String? retour) {
+    if (retour == null || !mounted) return;
+    setState(() => _retour = retour);
+    _relire();
+  }
+
+  Future<void> _lireSuite(String curseur) async {
+    setState(() {
+      _suiteEnCours = true;
+      _suiteEchec = false;
+    });
+    final PortDemandesCreneaux port = ref.read(portDemandesCreneauxProvider);
+    try {
+      if (_vue == VueDemandes.uneParUne) {
+        final PageDemandesCreneaux p = await port.uneParUne(
+          etat: _etat.sql,
+          curseur: curseur,
+        );
+        if (!mounted) return;
+        setState(() {
+          _lignesSuite.addAll(p.lignes);
+          _curseurSuite = p.curseurSuivant;
+          _suiteLue = true;
+        });
+      } else {
+        final PageGroupesCreneaux p = await port.parCreneau(curseur: curseur);
+        if (!mounted) return;
+        setState(() {
+          _groupesSuite.addAll(p.groupes);
+          _curseurSuite = p.curseurSuivant;
+          _suiteLue = true;
+        });
+      }
+    } on Object {
+      if (mounted) setState(() => _suiteEchec = true);
+    } finally {
+      if (mounted) setState(() => _suiteEnCours = false);
+    }
+  }
+
+  Widget _piedSuite(String? curseurPremiere) {
+    final String? curseur = _suiteLue ? _curseurSuite : curseurPremiere;
+    if (curseur == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (_suiteEchec)
+            Text(
+              t.cy.suiteErreur,
+              style: AppPalette.of(context).inkAlert.applyTo(
+                Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          LienFleche(
+            key: const ValueKey<String>('cy-suite'),
+            libelle: _vue == VueDemandes.uneParUne
+                ? t.cy.suite
+                : t.cy.suiteCreneaux,
+            onPress: _suiteEnCours
+                ? null
+                : () => unawaited(_lireSuite(curseur)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// L'etat d'une lecture en echec : droit manquant, hors ligne, serveur.
+  Widget _erreur(Object erreur, bool horsLigne) {
+    if (erreur is PostgrestException && erreur.code == '42501') {
+      return EtatSysteme(
+        key: const ValueKey<String>('cy-droit'),
+        nature: NatureEtat.accesRefuse,
+        phrase: t.cy.droit,
+      );
+    }
+    return horsLigne
+        ? EtatSansDonnees(
+            key: const ValueKey<String>('cy-sans-donnees'),
+            quoi: t.cy.sansDonnees,
+            onAction: _relire,
+          )
+        : EtatSysteme(
+            key: const ValueKey<String>('cy-erreur'),
+            nature: NatureEtat.echecServeur,
+            phrase: t.cy.erreur,
+            onAction: _relire,
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final bool bureau = DataCollection.enTableau(context);
+    final List<LangueCours> lues =
+        ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
+
+    final AsyncValue<PageDemandesCreneaux>? file = _vue == VueDemandes.uneParUne
+        ? ref.watch(demandesCreneauxProvider(_etat.sql))
+        : null;
+    final AsyncValue<PageGroupesCreneaux>? groupes =
+        _vue == VueDemandes.parCreneau
+        ? ref.watch(groupesCreneauxProvider)
+        : null;
+
+    final Widget tete = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SelecteurSection<VueDemandes>(
+            key: const ValueKey<String>('cy-vues'),
+            libelle: t.cy.vue,
+            menuAuContenu: true,
+            sections: <Segment<VueDemandes>>[
+              Segment<VueDemandes>(
+                valeur: VueDemandes.parCreneau,
+                libelle: t.cy.parCreneau,
+              ),
+              Segment<VueDemandes>(
+                valeur: VueDemandes.uneParUne,
+                libelle: t.cy.uneParUne,
+                compteur: file?.value?.compteurs['a_traiter'],
+              ),
+            ],
+            valeur: _vue,
+            onChange: (VueDemandes v) => setState(() {
+              _vue = v;
+              _oublierSuite();
+            }),
+          ),
+        ),
+        if (_retour case final String r) ...<Widget>[
+          Ecart.vMd,
+          Semantics(
+            liveRegion: true,
+            child: Text(r, key: const ValueKey<String>('cy-retour')),
+          ),
+        ],
+        if (_vue == VueDemandes.uneParUne &&
+            (file?.hasValue ?? false)) ...<Widget>[
+          Ecart.vLg,
+          _filtres(file!.requireValue, lues),
+        ],
+        Ecart.vLg,
+      ],
+    );
+
+    final Widget corps = switch (_vue) {
+      VueDemandes.parCreneau => _corpsCreneaux(groupes!, tete, horsLigne, lues),
+      VueDemandes.uneParUne => _corpsFile(file!, tete, horsLigne, lues),
+    };
+
+    return PageShell(
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.classes,
+        chemin: Routes.adminOperationsDemandesCreneaux,
+      ),
+      titre: t.cy.titre,
+      sousTitre: t.cy.contexte,
+      teteAvecLaListe: true,
+      listeBureau: bureau,
+      defilante: false,
+      child: ColonneCorps(children: <Widget>[Expanded(child: corps)]),
+    );
+  }
+
+  // --- Les filtres de la vue une par une ------------------------------------
+
+  Widget _filtres(PageDemandesCreneaux page, List<LangueCours> lues) {
+    final k = t.cy.filtres;
+    final Map<FiltreEtatDemandes, String> compteurs =
+        <FiltreEtatDemandes, String>{
+          FiltreEtatDemandes.aTraiter: 'a_traiter',
+          FiltreEtatDemandes.avantVitrine: 'avant_vitrine',
+          FiltreEtatDemandes.priseEnCharge: 'prise_en_charge',
+          FiltreEtatDemandes.contreProposee: 'contre_proposee',
+          FiltreEtatDemandes.vivantes: 'vivantes',
+          FiltreEtatDemandes.placee: 'placee',
+          FiltreEtatDemandes.fermee: 'fermee',
+          FiltreEtatDemandes.toutes: 'toutes',
+        };
+    String libelleEtat(FiltreEtatDemandes f) {
+      final int? n = page.compteurs[compteurs[f]];
+      return n == null ? filtreEnMots(f) : '${filtreEnMots(f)} · $n';
+    }
+
+    final Set<String> langues = <String>{
+      for (final LigneDemandeCreneau l in <LigneDemandeCreneau>[
+        ...page.lignes,
+        ..._lignesSuite,
+      ])
+        if (l.langue != null) l.langue!,
+    };
+    return RangeeFiltres(
+      filtres: <Widget>[
+        MenuFiltre<FiltreEtatDemandes>(
+          key: const ValueKey<String>('cy-filtre-etat'),
+          libelle: k.etat,
+          valeur: _etat,
+          entrees: <EntreeFiltre<FiltreEtatDemandes>>[
+            for (final FiltreEtatDemandes f in FiltreEtatDemandes.values)
+              EntreeFiltre<FiltreEtatDemandes>(
+                valeur: f,
+                libelle: libelleEtat(f),
+              ),
+          ],
+          onChoix: (FiltreEtatDemandes? f) => setState(() {
+            _etat = f ?? FiltreEtatDemandes.aTraiter;
+            _oublierSuite();
+          }),
+        ),
+        MenuFiltre<String>(
+          key: const ValueKey<String>('cy-filtre-langue'),
+          libelle: k.langue,
+          valeur: _langue,
+          entrees: <EntreeFiltre<String>>[
+            EntreeFiltre<String>(valeur: null, libelle: k.toutesLangues),
+            for (final String code in langues)
+              EntreeFiltre<String>(
+                valeur: code,
+                libelle: langueEnMots(code, lues),
+              ),
+          ],
+          onChoix: (String? code) => setState(() => _langue = code),
+        ),
+        MenuFiltre<String>(
+          key: const ValueKey<String>('cy-filtre-public'),
+          libelle: k.public,
+          valeur: _public,
+          entrees: <EntreeFiltre<String>>[
+            EntreeFiltre<String>(valeur: null, libelle: k.tousPublics),
+            EntreeFiltre<String>(valeur: 'enfant', libelle: k.enfants),
+            EntreeFiltre<String>(valeur: 'adulte', libelle: k.adultes),
+          ],
+          onChoix: (String? p) => setState(() => _public = p),
+        ),
+      ],
+    );
+  }
+
+  // --- Par creneau ----------------------------------------------------------
+
+  Widget _corpsCreneaux(
+    AsyncValue<PageGroupesCreneaux> lecture,
+    Widget tete,
+    bool horsLigne,
+    List<LangueCours> lues,
+  ) {
+    if (lecture.hasValue) {
+      final PageGroupesCreneaux page = lecture.requireValue;
+      final List<GroupeCreneau> groupes = <GroupeCreneau>[
+        ...page.groupes,
+        ..._groupesSuite,
+      ];
+      if (groupes.isEmpty) {
+        return _SansListe(
+          tete: tete,
+          child: EmptyState(
+            key: const ValueKey<String>('cy-vide-creneaux'),
+            message: t.cy.videCreneau,
+            invitation: t.cy.videCreneauDetail,
+            icone: AppIcons.creneaux,
+          ),
+        );
+      }
+      return _TableCreneaux(
+        groupes: groupes,
+        tete: tete,
+        lues: lues,
+        pied: _piedSuite(page.curseurSuivant),
+        onCreer: (GroupeCreneau g) async =>
+            _apresGeste(await ouvrirCreerClasse(context, groupe: g)),
+      );
+    }
+    if (lecture.hasError) {
+      return _SansListe(tete: tete, child: _erreur(lecture.error!, horsLigne));
+    }
+    return _SansListe(tete: tete, child: const Skeleton.tableDense(lignes: 6));
+  }
+
+  // --- Une par une ----------------------------------------------------------
+
+  Widget _corpsFile(
+    AsyncValue<PageDemandesCreneaux> lecture,
+    Widget tete,
+    bool horsLigne,
+    List<LangueCours> lues,
+  ) {
+    if (lecture.hasValue) {
+      final PageDemandesCreneaux page = lecture.requireValue;
+      final List<LigneDemandeCreneau> toutes = <LigneDemandeCreneau>[
+        ...page.lignes,
+        ..._lignesSuite,
+      ];
+      final List<LigneDemandeCreneau> lignes = <LigneDemandeCreneau>[
+        for (final LigneDemandeCreneau l in toutes)
+          if ((_etat != FiltreEtatDemandes.avantVitrine ||
+                  l.origine == OrigineDemande.avantVitrine) &&
+              (_langue == null || l.langue == _langue) &&
+              (_public == null || l.public.typePublic == _public))
+            l,
+      ];
+      if (toutes.isEmpty) {
+        return _SansListe(
+          tete: tete,
+          child: EmptyState(
+            key: const ValueKey<String>('cy-vide'),
+            message: t.cy.vide,
+            invitation: t.cy.videDetail,
+            icone: AppIcons.creneaux,
+          ),
+        );
+      }
+      if (lignes.isEmpty) {
+        return _SansListe(
+          tete: tete,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              EmptyState(
+                key: const ValueKey<String>('cy-vide-filtre'),
+                message: t.cy.videFiltre,
+                invitation: t.cy.videFiltreDetail,
+                registre: RegistreVide.subi,
+                icone: AppIcons.rienAAfficher,
+              ),
+              _piedSuite(page.curseurSuivant),
+            ],
+          ),
+        );
+      }
+      return _TableFile(
+        lignes: lignes,
+        tete: tete,
+        lues: lues,
+        alerteHeures: page.alerteHeures,
+        pied: _piedSuite(page.curseurSuivant),
+        onVoir: (LigneDemandeCreneau l) =>
+            unawaited(ouvrirDemande(context, ligne: l, onChange: _relire)),
+        onGeste: _geste,
+      );
+    }
+    if (lecture.hasError) {
+      return _SansListe(tete: tete, child: _erreur(lecture.error!, horsLigne));
+    }
+    return _SansListe(tete: tete, child: const Skeleton.tableDense(lignes: 6));
+  }
+
+  /// Un geste du menu d'une ligne.
+  Future<void> _geste(LigneDemandeCreneau l, String geste) async {
+    switch (geste) {
+      case 'voir':
+        await ouvrirDemande(context, ligne: l, onChange: _relire);
+      case 'dossier':
+        unawaited(
+          GoRouter.of(context).push(Routes.adminPersonnesElevePour(l.eleveId)),
+        );
+      case 'vitrine':
+        await ApercuVitrineFeuille.ouvrir(
+          context,
+          eleveId: l.eleveId,
+          prenom: prenomEleve(l),
+        );
+      case 'prendre_en_charge':
+        await ouvrirDemande(context, ligne: l, onChange: _relire);
+      case 'contre_proposer':
+        _apresGeste(await ouvrirContreProposer(context, ligne: l));
+      case 'fermer_demande':
+        _apresGeste(
+          await ouvrirGesteAMotif(
+            context,
+            ligne: l,
+            geste: GesteAMotifDemande.fermer,
+          ),
+        );
+      case 'inviter_vitrine':
+        _apresGeste(
+          await ouvrirGesteAMotif(
+            context,
+            ligne: l,
+            geste: GesteAMotifDemande.inviter,
+          ),
+        );
+      case 'placer_choix_classe':
+        try {
+          await ref
+              .read(portVitrineDirectionProvider)
+              .placer(l.id, motif: t.cy.placer.motif, cle: const Uuid().v4());
+          _apresGeste(t.cy.placer.fait);
+        } on Object catch (e) {
+          if (mounted) setState(() => _retour = messageEchec(e));
+        }
+    }
+  }
+}
+
+/// Sans ligne, pas de liste pour prendre la tete : la page fait defiler sa
+/// tete et ce corps ensemble (jamais un cadre de hauteur fixe).
+class _SansListe extends StatelessWidget {
+  const _SansListe({required this.tete, required this.child});
+
+  final Widget tete;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[tete, child],
+    ),
+  );
+}
+
+/// Un texte attenue d'une cellule.
+TextStyle _muet(BuildContext context) =>
+    AppPalette.of(context).inkMuted
+        .applyTo(Theme.of(context).textTheme.bodySmall ?? const TextStyle());
+
+// ---------------------------------------------------------------------------
+// La table des creneaux
+// ---------------------------------------------------------------------------
+
+class _TableCreneaux extends StatelessWidget {
+  const _TableCreneaux({
+    required this.groupes,
+    required this.tete,
+    required this.lues,
+    required this.pied,
+    required this.onCreer,
+  });
+
+  final List<GroupeCreneau> groupes;
+  final Widget tete;
+  final List<LangueCours> lues;
+  final Widget pied;
+  final Future<void> Function(GroupeCreneau g) onCreer;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.cy.creneau;
+    return DataCollection<GroupeCreneau>(
+      key: const ValueKey<String>('cy-table-creneaux'),
+      prendTeteDePage: true,
+      tete: tete,
+      densiteTelephone: false,
+      lignesCartes: true,
+      lignes: groupes,
+      cle: (GroupeCreneau g) => ValueKey<String>('cy-creneau-${g.cle}'),
+      colonnes: <ColonneDonnees<GroupeCreneau>>[
+        ColonneDonnees<GroupeCreneau>(
+          titre: k.creneau,
+          role: RoleColonne.identifiante,
+          flex: 4,
+          texte: (GroupeCreneau g) =>
+              t.cy.aParis(creneau: creneauEnMots(g.creneauParis)),
+          rendu: (BuildContext c, GroupeCreneau g) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TexteSansCoupure(
+                t.cy.aParis(creneau: creneauEnMots(g.creneauParis)),
+                style: Theme.of(c).textTheme.titleSmall,
+              ),
+              if (g.creneauFamille.isNotEmpty)
+                TexteSansCoupure(
+                  t.cy.chezFamille(creneau: creneauEnMots(g.creneauFamille)),
+                  style: _muet(c),
+                ),
+              Ecart.vXs,
+              StatusPill(
+                key: ValueKey<String>('cy-creneau-etat-${g.cle}'),
+                libelle: g.pretAOuvrir
+                    ? k.pret
+                    : g.seuilAtteint
+                    ? k.seuilAtteint
+                    : k.enAttente,
+                ton: g.pretAOuvrir
+                    ? TonEtat.succes
+                    : g.seuilAtteint
+                    ? TonEtat.avertissement
+                    : TonEtat.neutre,
+              ),
+            ],
+          ),
+        ),
+        ColonneDonnees<GroupeCreneau>(
+          titre: k.public,
+          flex: 2,
+          texte: (GroupeCreneau g) => publicEnMots(g.public),
+        ),
+        ColonneDonnees<GroupeCreneau>(
+          titre: k.langue,
+          flex: 2,
+          texte: (GroupeCreneau g) => langueEnMots(g.langue, lues),
+        ),
+        ColonneDonnees<GroupeCreneau>(
+          titre: k.demandes,
+          flex: 3,
+          texte: (GroupeCreneau g) =>
+              k.nbSurSeuil(nb: '${g.nbDemandes}', seuil: '${g.seuil}'),
+          rendu: (BuildContext c, GroupeCreneau g) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TexteSansCoupure(
+                k.nbSurSeuil(nb: '${g.nbDemandes}', seuil: '${g.seuil}'),
+              ),
+              for (final DemandeDuCreneau d in g.demandes)
+                TexteSansCoupure(
+                  d.creeLe == null
+                      ? (d.prenom ?? t.cy.ligne.sansNom)
+                      : k.demandeDe(
+                          prenom: d.prenom ?? t.cy.ligne.sansNom,
+                          date: dateCourte(d.creeLe!),
+                        ),
+                  key: ValueKey<String>('cy-creneau-demande-${d.id}'),
+                  style: _muet(c),
+                ),
+            ],
+          ),
+        ),
+        ColonneDonnees<GroupeCreneau>(
+          titre: k.enseignants,
+          flex: 2,
+          tabulaire: true,
+          texte: (GroupeCreneau g) => '${g.enseignantsPossibles}',
+        ),
+        ColonneDonnees<GroupeCreneau>(
+          titre: k.places,
+          flex: 2,
+          tabulaire: true,
+          texte: (GroupeCreneau g) => '${g.placesRestantes}',
+        ),
+        ColonneDonnees<GroupeCreneau>(
+          titre: t.commun.listes.actions,
+          flex: 4,
+          action: true,
+          texte: (GroupeCreneau g) => g.demandes.isEmpty ? '' : k.creer,
+          rendu: (BuildContext c, GroupeCreneau g) => g.demandes.isEmpty
+              ? const SizedBox.shrink()
+              : ActionPrincipale(
+                  key: ValueKey<String>('cy-creer-${g.cle}'),
+                  libelle: k.creer,
+                  libelleSemantique: k.creerPour(
+                    creneau: creneauEnMots(g.creneauParis),
+                  ),
+                  compacte: true,
+                  pleineLargeur: false,
+                  // K-56 : un seul bouton plein par ecran, jamais un par
+                  // ligne.
+                  niveau: NiveauAction.secondaire,
+                  onPress: () => unawaited(onCreer(g)),
+                ),
+        ),
+      ],
+      piedCollant: pied,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// La table des demandes, une par une
+// ---------------------------------------------------------------------------
+
+class _TableFile extends StatelessWidget {
+  const _TableFile({
+    required this.lignes,
+    required this.tete,
+    required this.lues,
+    required this.alerteHeures,
+    required this.pied,
+    required this.onVoir,
+    required this.onGeste,
+  });
+
+  final List<LigneDemandeCreneau> lignes;
+  final int alerteHeures;
+  final Widget tete;
+  final List<LangueCours> lues;
+  final Widget pied;
+  final ValueChanged<LigneDemandeCreneau> onVoir;
+  final Future<void> Function(LigneDemandeCreneau l, String geste) onGeste;
+
+  static String _etat(LigneDemandeCreneau l) => <String>[
+    etatEnMots(l.etat),
+    if (l.priseEnCharge case final PriseEnCharge p when p.nom.isNotEmpty) p.nom,
+  ].join(' · ');
+
+  @override
+  Widget build(BuildContext context) {
+    final k = t.cy.ligne;
+    final a = t.cy.actions;
+    final AppPalette palette = AppPalette.of(context);
+    return DataCollection<LigneDemandeCreneau>(
+      key: const ValueKey<String>('cy-table-file'),
+      prendTeteDePage: true,
+      tete: tete,
+      densiteTelephone: false,
+      lignesCartes: true,
+      lignes: lignes,
+      cle: (LigneDemandeCreneau l) => ValueKey<String>('cy-demande-${l.id}'),
+      onSelectionner: onVoir,
+      colonnes: <ColonneDonnees<LigneDemandeCreneau>>[
+        ColonneDonnees<LigneDemandeCreneau>(
+          titre: k.eleve,
+          role: RoleColonne.identifiante,
+          flex: 3,
+          texte: nomEleve,
+          rendu: (BuildContext c, LigneDemandeCreneau l) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TexteSansCoupure(
+                nomEleve(l),
+                nomsComposesEntiers: true,
+                style: Theme.of(c).textTheme.titleSmall,
+              ),
+              if (l.titulaire case final String f)
+                TexteSansCoupure(f, style: _muet(c)),
+            ],
+          ),
+        ),
+        ColonneDonnees<LigneDemandeCreneau>(
+          titre: k.public,
+          flex: 2,
+          texte: (LigneDemandeCreneau l) => publicEnMots(l.public),
+        ),
+        ColonneDonnees<LigneDemandeCreneau>(
+          titre: k.langue,
+          flex: 2,
+          texte: (LigneDemandeCreneau l) => langueEnMots(l.langue, lues),
+        ),
+        ColonneDonnees<LigneDemandeCreneau>(
+          titre: k.creneau,
+          flex: 4,
+          texte: (LigneDemandeCreneau l) =>
+              l.creneauParis.isEmpty && l.creneauFamille.isEmpty
+              ? k.aucunCreneau
+              : creneauDeuxHeures(l.creneauParis, l.creneauFamille),
+        ),
+        ColonneDonnees<LigneDemandeCreneau>(
+          titre: k.origine,
+          flex: 2,
+          texte: (LigneDemandeCreneau l) => l.sourceMots ?? '',
+        ),
+        ColonneDonnees<LigneDemandeCreneau>(
+          titre: k.attente,
+          flex: 2,
+          texte: (LigneDemandeCreneau l) => attenteEnMots(l.attenteMinutes),
+          rendu: (BuildContext c, LigneDemandeCreneau l) {
+            final String attente = attenteEnMots(l.attenteMinutes);
+            if (!l.attenteDepassee) return TexteSansCoupure(attente);
+            // Passe le seuil : le rouge, l'icone et la phrase lue (jamais la
+            // couleur seule).
+            return Semantics(
+              label: k.attenteDepassee(heures: '$alerteHeures'),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ExcludeSemantics(
+                    child: Icon(
+                      AppIcons.avertissement.repos,
+                      size: AppSpacing.lg,
+                      color: palette.inkAlert.asIconTheme().color,
+                    ),
+                  ),
+                  Ecart.hXs,
+                  Flexible(
+                    child: TexteSansCoupure(
+                      attente,
+                      key: ValueKey<String>('cy-attente-depassee-${l.id}'),
+                      style: palette.inkAlert.applyTo(
+                        Theme.of(c).textTheme.bodyMedium ?? const TextStyle(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+        ColonneDonnees<LigneDemandeCreneau>(
+          titre: k.prisePar,
+          flex: 3,
+          texte: _etat,
+        ),
+      ],
+      actionsLigne: (BuildContext c, LigneDemandeCreneau l) => MenuActions(
+        key: ValueKey<String>('cy-menu-${l.id}'),
+        points: true,
+        objet: nomEleve(l),
+        actions: <EntreeAction>[
+          EntreeAction(
+            libelle: a.voir,
+            icone: AppIcons.oeil,
+            onChoix: () => unawaited(onGeste(l, 'voir')),
+          ),
+          if (l.eleveId.isNotEmpty)
+            EntreeAction(
+              libelle: a.dossier,
+              icone: AppIcons.dossiers,
+              onChoix: () => unawaited(onGeste(l, 'dossier')),
+            ),
+          if (l.etat == EtatCycle.aTraiter && l.peut('prendre_en_charge'))
+            EntreeAction(
+              libelle: a.prendre,
+              icone: AppIcons.personne,
+              onChoix: () => unawaited(onGeste(l, 'prendre_en_charge')),
+            ),
+          if (l.peut('placer_choix_classe'))
+            EntreeAction(
+              libelle: a.placer,
+              icone: AppIcons.classes,
+              onChoix: () => unawaited(onGeste(l, 'placer_choix_classe')),
+            ),
+          if (l.peut('contre_proposer'))
+            EntreeAction(
+              libelle: a.proposer,
+              icone: AppIcons.calendrier,
+              onChoix: () => unawaited(onGeste(l, 'contre_proposer')),
+            ),
+          if (l.peut('inviter_vitrine'))
+            EntreeAction(
+              libelle: a.inviter,
+              icone: AppIcons.envoyerMessage,
+              onChoix: () => unawaited(onGeste(l, 'inviter_vitrine')),
+            ),
+          if (l.eleveId.isNotEmpty)
+            EntreeAction(
+              libelle: a.vitrine,
+              icone: AppIcons.creneaux,
+              onChoix: () => unawaited(onGeste(l, 'vitrine')),
+            ),
+          if (l.peut('fermer_demande'))
+            EntreeAction(
+              libelle: a.fermer,
+              icone: AppIcons.fermer,
+              destructif: true,
+              separateurAvant: true,
+              onChoix: () => unawaited(onGeste(l, 'fermer_demande')),
+            ),
+        ],
+      ),
+      piedCollant: pied,
+    );
+  }
+}

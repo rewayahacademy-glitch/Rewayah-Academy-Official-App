@@ -107,7 +107,7 @@ bool pageBureauPermise(CapacitesDirection capacites, String chemin) {
     return capacites.a(CapaciteDirection.elevesVoir);
   }
   if (_sous(c, Routes.adminOperationsGroupes) ||
-      _sous(c, Routes.adminOperationsRegroupements) ||
+      _sous(c, Routes.adminOperationsDemandesCreneaux) ||
       _sous(c, Routes.adminOperationsPlanning)) {
     return capacites.a(CapaciteDirection.classesVoir);
   }

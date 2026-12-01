@@ -392,11 +392,15 @@ class PaiementFiche {
       );
     }
     RemiseFiche? remise;
-    if (r is Map && mois(r['mois_fin']) != null && _texte(r['nature']) != null) {
+    if (r is Map &&
+        mois(r['mois_fin']) != null &&
+        _texte(r['nature']) != null) {
       remise = RemiseFiche(
         nature: _texte(r['nature'])!,
         moisFin: mois(r['mois_fin'])!,
-        pourMille: r['pour_mille'] is num ? (r['pour_mille'] as num).toInt() : null,
+        pourMille: r['pour_mille'] is num
+            ? (r['pour_mille'] as num).toInt()
+            : null,
         montantMineur: r['montant_mineur'] is num
             ? (r['montant_mineur'] as num).toInt()
             : null,

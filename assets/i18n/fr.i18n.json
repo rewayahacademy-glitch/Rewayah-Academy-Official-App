@@ -19518,6 +19518,20 @@
       }
     },
     "codes": {
+      "classe_complete": "Cette classe est complète : choisissez un autre créneau.",
+      "placement_impossible": "Cet élève ne peut pas entrer dans cette classe. Choisissez un autre créneau.",
+      "creneaux_invalides": "Ce créneau ne se lit pas : il faut autant de jours que dans la demande, et une heure de 0 à 23.",
+      "creneau_identique": "C'est le créneau que la famille a déjà demandé : choisissez-en un autre.",
+      "aucun_enseignant": "Aucun enseignant n'est libre sur ce créneau : choisissez-en un autre.",
+      "creneau_complet": "Ce créneau n'a plus de place : choisissez-en un autre.",
+      "famille_injoignable": "La famille n'a aucun compte à prévenir. Écrivez-lui depuis le dossier de l'élève.",
+      "creneaux_differents": "Ces demandes ne sont pas sur le même créneau : rechargez la liste.",
+      "trop_de_demandes": "Une classe réunit au plus 6 demandes : retirez-en.",
+      "creation_impossible": "La classe n'est pas créée : le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.",
+      "aucune_contre_proposition": "Aucun autre créneau n'est proposé pour cette demande.",
+      "deja_repondu": "Vous avez déjà répondu à ce créneau.",
+      "echeance_depassee": "Le délai pour répondre est passé. La direction en est prévenue.",
+      "plus_de_place": "Cette classe n'a plus de place. La direction vous proposera autre chose.",
       "fait": "C'est fait.",
       "deja_fait": "C'était déjà fait : rien n'a été changé.",
       "deja_decide": "Une autre personne a déjà décidé : {par}, le {le}.",
@@ -20683,6 +20697,207 @@
       "langueInconnue": "La langue du cours n'est pas connue. Modifiez vos réponses, puis choisissez de nouveau.",
       "creneauManquant": "Choisissez trois jours et une heure, puis cherchez de nouveau.",
       "autre": "Cette place n'est plus proposée. Choisissez une autre place."
+    }
+  },
+  "cy": {
+    "barre": "Demandes de créneaux",
+    "titre": "Demandes de créneaux",
+    "contexte": "Les demandes des familles pour des jours et une heure, des plus anciennes aux plus récentes.",
+    "vue": "Vue des demandes",
+    "parCreneau": "Par créneau",
+    "uneParUne": "Une par une",
+    "vide": "Aucune demande à traiter.",
+    "videDetail": "Chaque nouvelle demande d'une famille arrive ici, et une notification vous prévient.",
+    "videCreneau": "Aucun créneau n'a de demande en cours.",
+    "videCreneauDetail": "Les demandes d'un même créneau se regroupent ici dès qu'une famille en envoie une.",
+    "videFiltre": "Aucune demande avec ces filtres.",
+    "videFiltreDetail": "Changez un filtre pour voir les autres demandes.",
+    "erreur": "Les demandes ne sont pas chargées : le serveur n'a pas répondu. Réessayez dans un instant.",
+    "sansDonnees": "les demandes de créneaux",
+    "droit": "Votre compte n'a pas le droit de voir les demandes de créneaux. Demandez ce droit à la direction.",
+    "suite": "Voir les demandes suivantes",
+    "suiteCreneaux": "Voir les créneaux suivants",
+    "suiteErreur": "La suite n'est pas chargée : le serveur n'a pas répondu. Réessayez.",
+    "aParis": "{creneau} à Paris",
+    "chezFamille": "{creneau} chez la famille",
+    "jourHeure": "{jours} à {heure}",
+    "creneau": {
+      "public": "Public",
+      "langue": "Langue",
+      "creneau": "Créneau",
+      "demandes": "Demandes",
+      "nbSurSeuil": "{nb} sur {seuil} pour ouvrir",
+      "enseignants": "Enseignants possibles",
+      "places": "Places restantes",
+      "pret": "Prête à ouvrir",
+      "seuilAtteint": "Assez de demandes, aucun enseignant libre",
+      "enAttente": "En attente d'autres demandes",
+      "demandeDe": "{prenom}, le {date}",
+      "creer": "Créer la classe avec ces demandes",
+      "creerPour": "Créer la classe avec les demandes de {creneau}"
+    },
+    "creer": {
+      "titre": "Créer la classe",
+      "contexte": "La classe réunit ces {nb} demandes. Chaque famille est prévenue dans l'application.",
+      "enseignant": "Enseignant",
+      "sansEnseignant": "Sans enseignant pour l'instant",
+      "sansEnseignantDetail": "Sans enseignant, la classe attend le sien : vous le choisirez depuis la classe.",
+      "possibles": "{nb} enseignants sont libres sur ce créneau.",
+      "motif": "Classe créée depuis les demandes de créneaux",
+      "envoyer": "Créer la classe",
+      "fait": "Classe créée. Les familles sont prévenues."
+    },
+    "ligne": {
+      "eleve": "Élève",
+      "famille": "Famille",
+      "public": "Public",
+      "langue": "Langue",
+      "creneau": "Créneau",
+      "origine": "Origine",
+      "attente": "Attente",
+      "prisePar": "Prise en charge",
+      "sansNom": "Élève sans nom",
+      "personne": "Personne",
+      "minutes": "{n} min",
+      "heures": "{n} h",
+      "jours": "{n} j",
+      "priseParLe": "{nom}, le {date}",
+      "aucunCreneau": "Aucun créneau choisi",
+      "attenteDepassee": "Attend depuis plus de {heures} heures",
+      "reponseAcceptee": "La famille a accepté le créneau proposé.",
+      "reponseRefusee": "La famille a refusé le créneau proposé.",
+      "echeance": "Réponse attendue avant le {date}"
+    },
+    "etats": {
+      "aTraiter": "À traiter",
+      "priseEnCharge": "Prise en charge",
+      "contreProposee": "Autre créneau proposé",
+      "placee": "Placée",
+      "fermee": "Fermée",
+      "avantVitrine": "Avant la vitrine",
+      "vivantes": "En cours",
+      "toutes": "Toutes"
+    },
+    "filtres": {
+      "etat": "État",
+      "langue": "Langue",
+      "toutesLangues": "Toutes les langues",
+      "public": "Public",
+      "tousPublics": "Tous les publics",
+      "enfants": "Enfants",
+      "adultes": "Adultes"
+    },
+    "actions": {
+      "voir": "Voir la demande",
+      "dossier": "Ouvrir le dossier de l'élève",
+      "prendre": "Prendre en charge",
+      "proposer": "Proposer un autre créneau",
+      "fermer": "Fermer la demande",
+      "inviter": "Inviter à choisir dans la vitrine",
+      "placer": "Placer dans la classe choisie",
+      "vitrine": "Voir ce que la famille voit"
+    },
+    "detail": {
+      "titre": "Demande de {prenom}",
+      "prise": "Vous suivez cette demande. La famille sait que la direction l'étudie.",
+      "priseAutre": "Prise en charge par {nom}.",
+      "priseNonConfirmee": "La prise en charge n'est pas confirmée : le serveur n'a pas répondu. Elle sera refaite à la prochaine ouverture.",
+      "raison": "Ce que la famille a dit"
+    },
+    "proposer": {
+      "titre": "Proposer un autre créneau",
+      "contexte": "Choisissez les jours un par un, puis l'heure. L'heure est celle de la famille ({fuseau}).",
+      "jourRang": "Jour {rang} sur {total}",
+      "joursChoisis": "Jours choisis",
+      "joursRetour": "Toucher Retour retire le dernier jour.",
+      "retirerJour": "Retirer le dernier jour",
+      "heure": "Heure chez la famille",
+      "motif": "Pourquoi ce créneau",
+      "motifs": [
+        "Un enseignant est libre sur ce créneau",
+        "Une classe a de la place à cette heure",
+        "Le créneau demandé n'a aucun enseignant"
+      ],
+      "delai": "La famille a 72 heures pour accepter ou refuser.",
+      "envoyer": "Proposer ce créneau",
+      "fait": "Créneau proposé. La famille est prévenue.",
+      "incomplet": "Choisissez {total} jours et une heure."
+    },
+    "fermer": {
+      "titre": "Fermer la demande",
+      "contexte": "La famille lit cette raison. La demande n'est jamais effacée.",
+      "motif": "Raison de la fermeture",
+      "motifs": [
+        "Aucun enseignant n'est libre sur ce créneau",
+        "La famille a choisi un autre créneau",
+        "La famille ne répond plus"
+      ],
+      "envoyer": "Fermer la demande",
+      "fait": "Demande fermée. La famille est prévenue."
+    },
+    "inviter": {
+      "titre": "Inviter à choisir dans la vitrine",
+      "contexte": "La famille reçoit une notification qui ouvre la vitrine de son enfant, avec les places libres.",
+      "motif": "Pourquoi cette invitation",
+      "motifs": [
+        "Des places sont libres dans la vitrine",
+        "Un nouvel enseignant a des créneaux libres"
+      ],
+      "envoyer": "Inviter la famille",
+      "fait": "Invitation envoyée. La famille est prévenue."
+    },
+    "placer": {
+      "motif": "Placement dans la classe choisie par la famille",
+      "fait": "Élève placé dans la classe choisie."
+    },
+    "motifRequis": "Écrivez une raison de 3 à 500 signes.",
+    "nonConfirme": "Le geste n'est pas confirmé : le serveur n'a pas répondu. Rechargez la liste et vérifiez la demande avant de recommencer.",
+    "droitGeste": "Votre compte n'a pas le droit de faire ce geste. Demandez-le à la direction.",
+    "notifications": {
+      "nouvellesDemandes": "{nb} nouvelles demandes de créneaux à traiter.",
+      "nouvelleDemande": "Une nouvelle demande de créneau est à traiter.",
+      "classePeutOuvrir": "Un créneau a assez de demandes : la classe peut ouvrir.",
+      "classePeutOuvrirNb": "{nb} demandes sur un même créneau : la classe peut ouvrir.",
+      "demandeAttend": "Une demande attend sa prise en charge depuis plus de {heures} heures.",
+      "demandeAttendSans": "Une demande attend sa prise en charge depuis longtemps.",
+      "resumeMatin": "Ce matin : {aTraiter} demandes à traiter, {nouvelles} nouvelles en 24 heures.",
+      "resumeMatinSans": "Le point du matin sur les demandes de créneaux est prêt.",
+      "reponseAcceptee": "Une famille a accepté le créneau proposé.",
+      "reponseRefusee": "Une famille a refusé le créneau proposé.",
+      "reponse": "Une famille a répondu au créneau proposé.",
+      "demandeAnnulee": "Une famille a retiré une demande déjà prise en charge.",
+      "priseEnCharge": "La direction étudie votre demande de créneau.",
+      "contrePropose": "La direction vous propose un autre créneau. Répondez dans l'application.",
+      "contreProposeCreneau": "La direction vous propose un autre créneau : {creneau}. Répondez dans l'application.",
+      "placesDisponibles": "Des places sont libres dans la vitrine. Choisissez un créneau.",
+      "placesDisponiblesPour": "Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau."
+    },
+    "gestes": {
+      "traiter": "Traiter les demandes",
+      "voirVitrine": "Voir la vitrine"
+    },
+    "famille": {
+      "etudiee": "La direction étudie votre demande.",
+      "etatEtudiee": "Étudiée par la direction",
+      "etatProposee": "Autre créneau proposé",
+      "propose": "La direction vous propose : {creneau}",
+      "echeance": "Répondez avant le {date}.",
+      "accepter": "Accepter ce créneau",
+      "refuser": "Refuser ce créneau",
+      "accepterPour": "Accepter le créneau proposé pour {prenom}",
+      "refuserPour": "Refuser le créneau proposé pour {prenom}",
+      "acceptee": "Créneau accepté. La demande suit son cours avec ce créneau.",
+      "refusee": "Créneau refusé. La direction en est prévenue.",
+      "echeanceDepassee": "Le délai pour répondre est passé. La direction en est prévenue.",
+      "nonConfirme": "Votre réponse n'est pas confirmée : le serveur n'a pas répondu. Réessayez dans un instant."
+    },
+    "vitrine": {
+      "dernieresPlaces": "Dernières places"
+    },
+    "regles": {
+      "lien": "Règles de l'élève",
+      "titre": "Règles de {prenom}",
+      "fermer": "Fermer"
     }
   }
 }

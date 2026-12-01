@@ -1,0 +1,126 @@
+/// CY-E1 : les mots de la page « Demandes de creneaux ». Rien n'est calcule :
+/// les jours, les heures, l'attente et les nombres viennent du serveur ; ces
+/// fonctions ne font que les dire.
+library;
+
+import '../../core/gestion_eleves/port_demandes_creneaux.dart';
+import '../../core/i18n/strings.g.dart';
+import '../../core/offres/offre_horaire.dart' show LangueCours;
+import '../../core/offres/vitrine.dart' show CoteVitrine;
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../parcours_offres/libelles_vitrine.dart'
+    show
+        joindre,
+        libelleHeureVitrine,
+        libelleJourVitrine,
+        libelleTranche,
+        majuscule,
+        nomLangueVitrine,
+        phrasePublic;
+
+/// « Mardi, jeudi, samedi à 19:00 » ; des heures differentes : « Mardi
+/// 19:00, jeudi 20:00 ». Vide sans creneau.
+String creneauEnMots(List<JourHeure> creneau) {
+  if (creneau.isEmpty) return '';
+  final bool memeHeure = creneau.every(
+    (JourHeure c) =>
+        c.heure == creneau.first.heure && c.minute == creneau.first.minute,
+  );
+  if (memeHeure) {
+    return LibellesGroupe.insecable(
+      t.cy.jourHeure(
+        jours: majuscule(
+          joindre(creneau.map((JourHeure c) => libelleJourVitrine(c.jour))),
+        ),
+        heure: libelleHeureVitrine(creneau.first.heure, creneau.first.minute),
+      ),
+    );
+  }
+  return majuscule(
+    joindre(
+      creneau.map(
+        (JourHeure c) =>
+            '${libelleJourVitrine(c.jour)} ${libelleHeureVitrine(c.heure, c.minute)}',
+      ),
+    ),
+  );
+}
+
+/// Le creneau a Paris, puis chez la famille, sur deux lignes.
+String creneauDeuxHeures(List<JourHeure> paris, List<JourHeure> famille) =>
+    <String>[
+      if (paris.isNotEmpty) t.cy.aParis(creneau: creneauEnMots(paris)),
+      if (famille.isNotEmpty) t.cy.chezFamille(creneau: creneauEnMots(famille)),
+    ].join('\n');
+
+/// « Filles de 6 a 9 ans », « Adultes » : le cote, puis la tranche.
+String publicEnMots(PublicDemande p) {
+  final String? cote = phrasePublic(CoteVitrine.depuisSql(p.cote));
+  final String? tranche = libelleTranche(p.tranche);
+  if (cote != null && tranche != null) {
+    return t.vitrine.publicDe(public: cote, tranche: tranche);
+  }
+  return cote ??
+      tranche ??
+      switch (p.typePublic) {
+        'adulte' => t.cy.filtres.adultes,
+        'enfant' => t.cy.filtres.enfants,
+        _ => '',
+      };
+}
+
+/// Le nom de la langue, jamais son code.
+String langueEnMots(String? code, List<LangueCours> lues) =>
+    nomLangueVitrine(code, lues) ?? '';
+
+/// L'attente : « 35 min », « 5 h », « 3 j ».
+String attenteEnMots(int? minutes) {
+  if (minutes == null) return '';
+  if (minutes < 60) return t.cy.ligne.minutes(n: '$minutes');
+  if (minutes < 48 * 60) return t.cy.ligne.heures(n: '${minutes ~/ 60}');
+  return t.cy.ligne.jours(n: '${minutes ~/ (24 * 60)}');
+}
+
+/// Une date courte, a l'heure de l'appareil : « mardi 1 decembre ».
+String dateCourte(DateTime d) {
+  final DateTime l = d.toLocal();
+  return t.commun.dates.jourDate(
+    jour: t.commun.dates.jours[l.weekday - 1],
+    numero: l.day,
+    mois: t.commun.dates.mois[l.month - 1],
+  );
+}
+
+/// L'etat du cycle, en mots.
+String etatEnMots(EtatCycle e) => switch (e) {
+  EtatCycle.aTraiter => t.cy.etats.aTraiter,
+  EtatCycle.priseEnCharge => t.cy.etats.priseEnCharge,
+  EtatCycle.contreProposee => t.cy.etats.contreProposee,
+  EtatCycle.placee => t.cy.etats.placee,
+  EtatCycle.fermee => t.cy.etats.fermee,
+};
+
+/// Le filtre d'etat, en mots.
+String filtreEnMots(FiltreEtatDemandes f) => switch (f) {
+  FiltreEtatDemandes.aTraiter => t.cy.etats.aTraiter,
+  FiltreEtatDemandes.avantVitrine => t.cy.etats.avantVitrine,
+  FiltreEtatDemandes.priseEnCharge => t.cy.etats.priseEnCharge,
+  FiltreEtatDemandes.contreProposee => t.cy.etats.contreProposee,
+  FiltreEtatDemandes.vivantes => t.cy.etats.vivantes,
+  FiltreEtatDemandes.placee => t.cy.etats.placee,
+  FiltreEtatDemandes.fermee => t.cy.etats.fermee,
+  FiltreEtatDemandes.toutes => t.cy.etats.toutes,
+};
+
+/// Le nom de l'eleve d'une ligne, ou « Eleve sans nom ».
+String nomEleve(LigneDemandeCreneau l) {
+  final String nom = <String>[
+    if (l.prenom case final String p when p.trim().isNotEmpty) p.trim(),
+    if (l.nom case final String n when n.trim().isNotEmpty) n.trim(),
+  ].join(' ');
+  return nom.isEmpty ? t.cy.ligne.sansNom : nom;
+}
+
+/// Le prenom seul, pour les phrases (« Demande de Yusuf »).
+String prenomEleve(LigneDemandeCreneau l) =>
+    (l.prenom ?? '').trim().isEmpty ? t.cy.ligne.sansNom : l.prenom!.trim();

@@ -595,10 +595,9 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
         libelle: t.ge.classes.barre.classes,
         chemin: Routes.adminOperationsGroupes,
       ),
-      (
-        libelle: t.ge.classes.barre.aOuvrir,
-        chemin: Routes.adminOperationsRegroupements,
-      ),
+      // CY-E1 (01/12/2026) : « Demandes de creneaux » remplace « A ouvrir »
+      // (vue Par creneau) et l'ancienne « Demandes et regles ».
+      (libelle: t.cy.barre, chemin: Routes.adminOperationsDemandesCreneaux),
       (
         libelle: t.ge.classes.barre.seances,
         chemin: Routes.adminOperationsPlanning,
@@ -706,7 +705,7 @@ Map<String, String> compteurDuSousLien() => <String, String>{
   RoutesGestionEleves.inscriptionsVue('interrompues'):
       'inscriptions.interrompues',
   Routes.adminOperationsGroupes: 'classes.aSurveiller',
-  Routes.adminOperationsRegroupements: 'classes.aOuvrir',
+  Routes.adminOperationsDemandesCreneaux: 'creneaux.aTraiter',
   Routes.adminOperationsPlanning: 'classes.seances',
   Routes.adminOperationsOffres: 'classes.creneauxBrouillon',
 };

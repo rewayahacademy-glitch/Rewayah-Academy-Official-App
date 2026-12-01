@@ -136,6 +136,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$ge$en ge = _Traductions$ge$en._(_root);
 	@override late final _Traductions$nomsDoubles$en nomsDoubles = _Traductions$nomsDoubles$en._(_root);
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
+	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
 }
 
 // Path: commun
@@ -2817,6 +2818,55 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	@override late final _Traductions$vitrine$etapes$en etapes = _Traductions$vitrine$etapes$en._(_root);
 	@override late final _Traductions$vitrine$prerequis$en prerequis = _Traductions$vitrine$prerequis$en._(_root);
 	@override late final _Traductions$vitrine$refus$en refus = _Traductions$vitrine$refus$en._(_root);
+}
+
+// Path: cy
+class _Traductions$cy$en extends Traductions$cy$fr {
+	_Traductions$cy$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get barre => 'Slot requests';
+	@override String get titre => 'Slot requests';
+	@override String get contexte => 'Families\' requests for days and a time, oldest first.';
+	@override String get vue => 'Request view';
+	@override String get parCreneau => 'By slot';
+	@override String get uneParUne => 'One by one';
+	@override String get vide => 'No request to handle.';
+	@override String get videDetail => 'Every new request from a family arrives here, and a notification tells you.';
+	@override String get videCreneau => 'No slot has an open request.';
+	@override String get videCreneauDetail => 'Requests for the same slot are grouped here as soon as a family sends one.';
+	@override String get videFiltre => 'No request with these filters.';
+	@override String get videFiltreDetail => 'Change a filter to see the other requests.';
+	@override String get erreur => 'Requests are not loaded: the server did not answer. Try again in a moment.';
+	@override String get sansDonnees => 'slot requests';
+	@override String get droit => 'Your account is not allowed to see slot requests. Ask the administration for this right.';
+	@override String get suite => 'See the next requests';
+	@override String get suiteCreneaux => 'See the next slots';
+	@override String get suiteErreur => 'The next page is not loaded: the server did not answer. Try again.';
+	@override String aParis({required Object creneau}) => '${creneau} in Paris';
+	@override String chezFamille({required Object creneau}) => '${creneau} for the family';
+	@override String jourHeure({required Object jours, required Object heure}) => '${jours} at ${heure}';
+	@override late final _Traductions$cy$creneau$en creneau = _Traductions$cy$creneau$en._(_root);
+	@override late final _Traductions$cy$creer$en creer = _Traductions$cy$creer$en._(_root);
+	@override late final _Traductions$cy$ligne$en ligne = _Traductions$cy$ligne$en._(_root);
+	@override late final _Traductions$cy$etats$en etats = _Traductions$cy$etats$en._(_root);
+	@override late final _Traductions$cy$filtres$en filtres = _Traductions$cy$filtres$en._(_root);
+	@override late final _Traductions$cy$actions$en actions = _Traductions$cy$actions$en._(_root);
+	@override late final _Traductions$cy$detail$en detail = _Traductions$cy$detail$en._(_root);
+	@override late final _Traductions$cy$proposer$en proposer = _Traductions$cy$proposer$en._(_root);
+	@override late final _Traductions$cy$fermer$en fermer = _Traductions$cy$fermer$en._(_root);
+	@override late final _Traductions$cy$inviter$en inviter = _Traductions$cy$inviter$en._(_root);
+	@override late final _Traductions$cy$placer$en placer = _Traductions$cy$placer$en._(_root);
+	@override String get motifRequis => 'Write a reason of 3 to 500 characters.';
+	@override String get nonConfirme => 'The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.';
+	@override String get droitGeste => 'Your account is not allowed to do this. Ask the administration for it.';
+	@override late final _Traductions$cy$notifications$en notifications = _Traductions$cy$notifications$en._(_root);
+	@override late final _Traductions$cy$gestes$en gestes = _Traductions$cy$gestes$en._(_root);
+	@override late final _Traductions$cy$famille$en famille = _Traductions$cy$famille$en._(_root);
+	@override late final _Traductions$cy$vitrine$en vitrine = _Traductions$cy$vitrine$en._(_root);
+	@override late final _Traductions$cy$regles$en regles = _Traductions$cy$regles$en._(_root);
 }
 
 // Path: commun.langue
@@ -14339,6 +14389,20 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get classe_complete => 'This class is full: choose another slot.';
+	@override String get placement_impossible => 'This student cannot join this class. Choose another slot.';
+	@override String get creneaux_invalides => 'This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.';
+	@override String get creneau_identique => 'This is the slot the family already asked for: choose another one.';
+	@override String get aucun_enseignant => 'No teacher is free for this slot: choose another one.';
+	@override String get creneau_complet => 'This slot has no place left: choose another one.';
+	@override String get famille_injoignable => 'The family has no account to tell. Write to them from the student\'s file.';
+	@override String get creneaux_differents => 'These requests are not for the same slot: reload the list.';
+	@override String get trop_de_demandes => 'A class brings together 6 requests at most: remove some.';
+	@override String get creation_impossible => 'The class is not created: the server refused it. Reload the list and check the requests.';
+	@override String get aucune_contre_proposition => 'No other slot is proposed for this request.';
+	@override String get deja_repondu => 'You already answered this slot.';
+	@override String get echeance_depassee => 'The time to answer has passed. The administration is told.';
+	@override String get plus_de_place => 'This class has no place left. The administration will propose something else.';
 	@override String get fait => 'Done.';
 	@override String get deja_fait => 'This was already done: nothing was changed.';
 	@override String deja_decide({required Object par, required Object le}) => 'Someone else has already decided: ${par}, on ${le}.';
@@ -14763,6 +14827,293 @@ class _Traductions$vitrine$refus$en extends Traductions$vitrine$refus$fr {
 	@override String get langueInconnue => 'The course language is not known. Edit your answers, then choose again.';
 	@override String get creneauManquant => 'Choose three days and a time, then search again.';
 	@override String get autre => 'This place is no longer offered. Choose another place.';
+}
+
+// Path: cy.creneau
+class _Traductions$cy$creneau$en extends Traductions$cy$creneau$fr {
+	_Traductions$cy$creneau$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get public => 'Audience';
+	@override String get langue => 'Language';
+	@override String get creneau => 'Slot';
+	@override String get demandes => 'Requests';
+	@override String nbSurSeuil({required Object nb, required Object seuil}) => '${nb} of ${seuil} to open';
+	@override String get enseignants => 'Possible teachers';
+	@override String get places => 'Places left';
+	@override String get pret => 'Ready to open';
+	@override String get seuilAtteint => 'Enough requests, no free teacher';
+	@override String get enAttente => 'Waiting for more requests';
+	@override String demandeDe({required Object prenom, required Object date}) => '${prenom}, on ${date}';
+	@override String get creer => 'Create the class with these requests';
+	@override String creerPour({required Object creneau}) => 'Create the class with the requests for ${creneau}';
+}
+
+// Path: cy.creer
+class _Traductions$cy$creer$en extends Traductions$cy$creer$fr {
+	_Traductions$cy$creer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Create the class';
+	@override String contexte({required Object nb}) => 'The class brings these ${nb} requests together. Each family is told in the app.';
+	@override String get enseignant => 'Teacher';
+	@override String get sansEnseignant => 'No teacher for now';
+	@override String get sansEnseignantDetail => 'Without a teacher, the class waits for one: you will choose them from the class.';
+	@override String possibles({required Object nb}) => '${nb} teachers are free for this slot.';
+	@override String get motif => 'Class created from slot requests';
+	@override String get envoyer => 'Create the class';
+	@override String get fait => 'Class created. The families are told.';
+}
+
+// Path: cy.ligne
+class _Traductions$cy$ligne$en extends Traductions$cy$ligne$fr {
+	_Traductions$cy$ligne$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleve => 'Student';
+	@override String get famille => 'Family';
+	@override String get public => 'Audience';
+	@override String get langue => 'Language';
+	@override String get creneau => 'Slot';
+	@override String get origine => 'Origin';
+	@override String get attente => 'Waiting';
+	@override String get prisePar => 'Taken on';
+	@override String get sansNom => 'Student without a name';
+	@override String get personne => 'Nobody';
+	@override String minutes({required Object n}) => '${n} min';
+	@override String heures({required Object n}) => '${n} h';
+	@override String jours({required Object n}) => '${n} d';
+	@override String priseParLe({required Object nom, required Object date}) => '${nom}, on ${date}';
+	@override String get aucunCreneau => 'No slot chosen';
+	@override String attenteDepassee({required Object heures}) => 'Waiting for more than ${heures} hours';
+	@override String get reponseAcceptee => 'The family accepted the proposed slot.';
+	@override String get reponseRefusee => 'The family declined the proposed slot.';
+	@override String echeance({required Object date}) => 'Answer expected before ${date}';
+}
+
+// Path: cy.etats
+class _Traductions$cy$etats$en extends Traductions$cy$etats$fr {
+	_Traductions$cy$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aTraiter => 'To handle';
+	@override String get priseEnCharge => 'Taken on';
+	@override String get contreProposee => 'Other slot proposed';
+	@override String get placee => 'Placed';
+	@override String get fermee => 'Closed';
+	@override String get avantVitrine => 'Before the showcase';
+	@override String get vivantes => 'Open';
+	@override String get toutes => 'All';
+}
+
+// Path: cy.filtres
+class _Traductions$cy$filtres$en extends Traductions$cy$filtres$fr {
+	_Traductions$cy$filtres$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get etat => 'Status';
+	@override String get langue => 'Language';
+	@override String get toutesLangues => 'All languages';
+	@override String get public => 'Audience';
+	@override String get tousPublics => 'All audiences';
+	@override String get enfants => 'Children';
+	@override String get adultes => 'Adults';
+}
+
+// Path: cy.actions
+class _Traductions$cy$actions$en extends Traductions$cy$actions$fr {
+	_Traductions$cy$actions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'See the request';
+	@override String get dossier => 'Open the student\'s file';
+	@override String get prendre => 'Take on';
+	@override String get proposer => 'Propose another slot';
+	@override String get fermer => 'Close the request';
+	@override String get inviter => 'Invite to choose in the showcase';
+	@override String get placer => 'Place in the chosen class';
+	@override String get vitrine => 'See what the family sees';
+}
+
+// Path: cy.detail
+class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
+	_Traductions$cy$detail$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object prenom}) => '${prenom}\'s request';
+	@override String get prise => 'You are following this request. The family knows the administration is looking at it.';
+	@override String priseAutre({required Object nom}) => 'Taken on by ${nom}.';
+	@override String get priseNonConfirmee => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.';
+	@override String get raison => 'What the family said';
+}
+
+// Path: cy.proposer
+class _Traductions$cy$proposer$en extends Traductions$cy$proposer$fr {
+	_Traductions$cy$proposer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Propose another slot';
+	@override String contexte({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).';
+	@override String jourRang({required Object rang, required Object total}) => 'Day ${rang} of ${total}';
+	@override String get joursChoisis => 'Chosen days';
+	@override String get joursRetour => 'Back removes the last day.';
+	@override String get retirerJour => 'Remove the last day';
+	@override String get heure => 'Time for the family';
+	@override String get motif => 'Why this slot';
+	@override List<String> get motifs => [
+		'A teacher is free for this slot',
+		'A class has room at this time',
+		'The requested slot has no teacher',
+	];
+	@override String get delai => 'The family has 72 hours to accept or decline.';
+	@override String get envoyer => 'Propose this slot';
+	@override String get fait => 'Slot proposed. The family is told.';
+	@override String incomplet({required Object total}) => 'Choose ${total} days and a time.';
+}
+
+// Path: cy.fermer
+class _Traductions$cy$fermer$en extends Traductions$cy$fermer$fr {
+	_Traductions$cy$fermer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Close the request';
+	@override String get contexte => 'The family reads this reason. The request is never deleted.';
+	@override String get motif => 'Reason for closing';
+	@override List<String> get motifs => [
+		'No teacher is free for this slot',
+		'The family chose another slot',
+		'The family no longer answers',
+	];
+	@override String get envoyer => 'Close the request';
+	@override String get fait => 'Request closed. The family is told.';
+}
+
+// Path: cy.inviter
+class _Traductions$cy$inviter$en extends Traductions$cy$inviter$fr {
+	_Traductions$cy$inviter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Invite to choose in the showcase';
+	@override String get contexte => 'The family gets a notification that opens their child\'s showcase, with the free places.';
+	@override String get motif => 'Why this invitation';
+	@override List<String> get motifs => [
+		'Places are free in the showcase',
+		'A new teacher has free slots',
+	];
+	@override String get envoyer => 'Invite the family';
+	@override String get fait => 'Invitation sent. The family is told.';
+}
+
+// Path: cy.placer
+class _Traductions$cy$placer$en extends Traductions$cy$placer$fr {
+	_Traductions$cy$placer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get motif => 'Placement in the class chosen by the family';
+	@override String get fait => 'Student placed in the chosen class.';
+}
+
+// Path: cy.notifications
+class _Traductions$cy$notifications$en extends Traductions$cy$notifications$fr {
+	_Traductions$cy$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String nouvellesDemandes({required Object nb}) => '${nb} new slot requests to handle.';
+	@override String get nouvelleDemande => 'A new slot request is waiting to be handled.';
+	@override String get classePeutOuvrir => 'A slot has enough requests: the class can open.';
+	@override String classePeutOuvrirNb({required Object nb}) => '${nb} requests for the same slot: the class can open.';
+	@override String demandeAttend({required Object heures}) => 'A request has been waiting to be taken on for more than ${heures} hours.';
+	@override String get demandeAttendSans => 'A request has been waiting to be taken on for a long time.';
+	@override String resumeMatin({required Object aTraiter, required Object nouvelles}) => 'This morning: ${aTraiter} requests to handle, ${nouvelles} new in 24 hours.';
+	@override String get resumeMatinSans => 'The morning summary of slot requests is ready.';
+	@override String get reponseAcceptee => 'A family accepted the proposed slot.';
+	@override String get reponseRefusee => 'A family declined the proposed slot.';
+	@override String get reponse => 'A family answered the proposed slot.';
+	@override String get demandeAnnulee => 'A family withdrew a request that was already taken on.';
+	@override String get priseEnCharge => 'The administration is looking at your slot request.';
+	@override String get contrePropose => 'The administration proposes another slot. Answer in the app.';
+	@override String contreProposeCreneau({required Object creneau}) => 'The administration proposes another slot: ${creneau}. Answer in the app.';
+	@override String get placesDisponibles => 'Places are free in the showcase. Choose a slot.';
+	@override String placesDisponiblesPour({required Object prenom}) => 'Places are free in the showcase for ${prenom}. Choose a slot.';
+}
+
+// Path: cy.gestes
+class _Traductions$cy$gestes$en extends Traductions$cy$gestes$fr {
+	_Traductions$cy$gestes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get traiter => 'Handle the requests';
+	@override String get voirVitrine => 'See the showcase';
+}
+
+// Path: cy.famille
+class _Traductions$cy$famille$en extends Traductions$cy$famille$fr {
+	_Traductions$cy$famille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get etudiee => 'The administration is looking at your request.';
+	@override String get etatEtudiee => 'Being reviewed by the administration';
+	@override String get etatProposee => 'Other slot proposed';
+	@override String propose({required Object creneau}) => 'The administration proposes: ${creneau}';
+	@override String echeance({required Object date}) => 'Answer before ${date}.';
+	@override String get accepter => 'Accept this slot';
+	@override String get refuser => 'Decline this slot';
+	@override String accepterPour({required Object prenom}) => 'Accept the slot proposed for ${prenom}';
+	@override String refuserPour({required Object prenom}) => 'Decline the slot proposed for ${prenom}';
+	@override String get acceptee => 'Slot accepted. The request goes on with this slot.';
+	@override String get refusee => 'Slot declined. The administration is told.';
+	@override String get echeanceDepassee => 'The time to answer has passed. The administration is told.';
+	@override String get nonConfirme => 'Your answer is not confirmed: the server did not answer. Try again in a moment.';
+}
+
+// Path: cy.vitrine
+class _Traductions$cy$vitrine$en extends Traductions$cy$vitrine$fr {
+	_Traductions$cy$vitrine$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get dernieresPlaces => 'Last places';
+}
+
+// Path: cy.regles
+class _Traductions$cy$regles$en extends Traductions$cy$regles$fr {
+	_Traductions$cy$regles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get lien => 'Student\'s rules';
+	@override String titre({required Object prenom}) => '${prenom}\'s rules';
+	@override String get fermer => 'Close';
 }
 
 // Path: commun.etats.recharge1
@@ -49702,6 +50053,20 @@ extension on TraductionsEn {
 			'ge.antifuite.traiter.envoyer' => 'Save the decision',
 			'ge.antifuite.traiter.ok' => 'Decision made.',
 			'ge.antifuite.traiter.choixManquant' => 'Choose a decision.',
+			'ge.codes.classe_complete' => 'This class is full: choose another slot.',
+			'ge.codes.placement_impossible' => 'This student cannot join this class. Choose another slot.',
+			'ge.codes.creneaux_invalides' => 'This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.',
+			'ge.codes.creneau_identique' => 'This is the slot the family already asked for: choose another one.',
+			'ge.codes.aucun_enseignant' => 'No teacher is free for this slot: choose another one.',
+			'ge.codes.creneau_complet' => 'This slot has no place left: choose another one.',
+			'ge.codes.famille_injoignable' => 'The family has no account to tell. Write to them from the student\'s file.',
+			'ge.codes.creneaux_differents' => 'These requests are not for the same slot: reload the list.',
+			'ge.codes.trop_de_demandes' => 'A class brings together 6 requests at most: remove some.',
+			'ge.codes.creation_impossible' => 'The class is not created: the server refused it. Reload the list and check the requests.',
+			'ge.codes.aucune_contre_proposition' => 'No other slot is proposed for this request.',
+			'ge.codes.deja_repondu' => 'You already answered this slot.',
+			'ge.codes.echeance_depassee' => 'The time to answer has passed. The administration is told.',
+			'ge.codes.plus_de_place' => 'This class has no place left. The administration will propose something else.',
 			'ge.codes.fait' => 'Done.',
 			'ge.codes.deja_fait' => 'This was already done: nothing was changed.',
 			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'Someone else has already decided: ${par}, on ${le}.',
@@ -50030,6 +50395,8 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.public_different' => 'The class\'s audience is different',
 			'ge.moteurs.raisons.genre_classe_a_regler' => 'The class\'s gender is to be set',
 			'ge.moteurs.raisons.mixite_enfants_fermee' => 'Mixed classes for children are switched off',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.mixite_enfants_tranche' => 'A mixed class of children only takes ages 6 to 13',
 			'ge.moteurs.raisons.tranche_age_trop_eloignee' => 'The age group is too far apart',
 			'ge.moteurs.raisons.horaire_de_nuit' => 'A night-time slot for this person',
@@ -50044,8 +50411,6 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.classe_vide' => 'Class still empty',
 			'ge.moteurs.raisons.langue_identique' => 'Same course language',
 			'ge.moteurs.raisons.langue_inconnue' => 'The language is unknown',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.enseignant_en_place' => 'A teacher is in place',
 			'ge.moteurs.raisons.en_attente_enseignant' => 'Class waiting for a teacher',
 			'ge.moteurs.raisons.meme_enseignant_que_la_fratrie' => 'The same teacher as the sibling',
@@ -50544,6 +50909,8 @@ extension on TraductionsEn {
 			'vitrine.publicHommes' => 'Men',
 			'vitrine.publicFemmes' => 'Women',
 			'vitrine.heuresDe' => ({required Object deVille}) => 'times in ${deVille}',
+			_ => null,
+		} ?? switch (path) {
 			'vitrine.indisponible' => 'Choosing a class is not open yet. There is nothing to do for now.',
 			'vitrine.erreur' => 'The slots could not be read. Try again in a moment.',
 			'vitrine.sansDonnees' => 'The slots could not be loaded',
@@ -50558,8 +50925,6 @@ extension on TraductionsEn {
 			'vitrine.choisir' => 'Choose this slot',
 			'vitrine.erreurEnvoi' => 'Your choice was not confirmed. Try again in a moment.',
 			'vitrine.heureToutAnnee' => 'your time · all year',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.heureSaison' => 'your time · changes in summer',
 			'vitrine.enLangue' => ({required Object langue}) => 'In ${langue}',
 			'vitrine.langues.poular' => 'Fula',
@@ -50677,6 +51042,167 @@ extension on TraductionsEn {
 			'vitrine.refus.langueInconnue' => 'The course language is not known. Edit your answers, then choose again.',
 			'vitrine.refus.creneauManquant' => 'Choose three days and a time, then search again.',
 			'vitrine.refus.autre' => 'This place is no longer offered. Choose another place.',
+			'cy.barre' => 'Slot requests',
+			'cy.titre' => 'Slot requests',
+			'cy.contexte' => 'Families\' requests for days and a time, oldest first.',
+			'cy.vue' => 'Request view',
+			'cy.parCreneau' => 'By slot',
+			'cy.uneParUne' => 'One by one',
+			'cy.vide' => 'No request to handle.',
+			'cy.videDetail' => 'Every new request from a family arrives here, and a notification tells you.',
+			'cy.videCreneau' => 'No slot has an open request.',
+			'cy.videCreneauDetail' => 'Requests for the same slot are grouped here as soon as a family sends one.',
+			'cy.videFiltre' => 'No request with these filters.',
+			'cy.videFiltreDetail' => 'Change a filter to see the other requests.',
+			'cy.erreur' => 'Requests are not loaded: the server did not answer. Try again in a moment.',
+			'cy.sansDonnees' => 'slot requests',
+			'cy.droit' => 'Your account is not allowed to see slot requests. Ask the administration for this right.',
+			'cy.suite' => 'See the next requests',
+			'cy.suiteCreneaux' => 'See the next slots',
+			'cy.suiteErreur' => 'The next page is not loaded: the server did not answer. Try again.',
+			'cy.aParis' => ({required Object creneau}) => '${creneau} in Paris',
+			'cy.chezFamille' => ({required Object creneau}) => '${creneau} for the family',
+			'cy.jourHeure' => ({required Object jours, required Object heure}) => '${jours} at ${heure}',
+			'cy.creneau.public' => 'Audience',
+			'cy.creneau.langue' => 'Language',
+			'cy.creneau.creneau' => 'Slot',
+			'cy.creneau.demandes' => 'Requests',
+			'cy.creneau.nbSurSeuil' => ({required Object nb, required Object seuil}) => '${nb} of ${seuil} to open',
+			'cy.creneau.enseignants' => 'Possible teachers',
+			'cy.creneau.places' => 'Places left',
+			'cy.creneau.pret' => 'Ready to open',
+			'cy.creneau.seuilAtteint' => 'Enough requests, no free teacher',
+			'cy.creneau.enAttente' => 'Waiting for more requests',
+			'cy.creneau.demandeDe' => ({required Object prenom, required Object date}) => '${prenom}, on ${date}',
+			'cy.creneau.creer' => 'Create the class with these requests',
+			'cy.creneau.creerPour' => ({required Object creneau}) => 'Create the class with the requests for ${creneau}',
+			'cy.creer.titre' => 'Create the class',
+			'cy.creer.contexte' => ({required Object nb}) => 'The class brings these ${nb} requests together. Each family is told in the app.',
+			'cy.creer.enseignant' => 'Teacher',
+			'cy.creer.sansEnseignant' => 'No teacher for now',
+			'cy.creer.sansEnseignantDetail' => 'Without a teacher, the class waits for one: you will choose them from the class.',
+			'cy.creer.possibles' => ({required Object nb}) => '${nb} teachers are free for this slot.',
+			'cy.creer.motif' => 'Class created from slot requests',
+			'cy.creer.envoyer' => 'Create the class',
+			'cy.creer.fait' => 'Class created. The families are told.',
+			'cy.ligne.eleve' => 'Student',
+			'cy.ligne.famille' => 'Family',
+			'cy.ligne.public' => 'Audience',
+			'cy.ligne.langue' => 'Language',
+			'cy.ligne.creneau' => 'Slot',
+			'cy.ligne.origine' => 'Origin',
+			'cy.ligne.attente' => 'Waiting',
+			'cy.ligne.prisePar' => 'Taken on',
+			'cy.ligne.sansNom' => 'Student without a name',
+			'cy.ligne.personne' => 'Nobody',
+			'cy.ligne.minutes' => ({required Object n}) => '${n} min',
+			'cy.ligne.heures' => ({required Object n}) => '${n} h',
+			'cy.ligne.jours' => ({required Object n}) => '${n} d',
+			'cy.ligne.priseParLe' => ({required Object nom, required Object date}) => '${nom}, on ${date}',
+			'cy.ligne.aucunCreneau' => 'No slot chosen',
+			'cy.ligne.attenteDepassee' => ({required Object heures}) => 'Waiting for more than ${heures} hours',
+			'cy.ligne.reponseAcceptee' => 'The family accepted the proposed slot.',
+			'cy.ligne.reponseRefusee' => 'The family declined the proposed slot.',
+			'cy.ligne.echeance' => ({required Object date}) => 'Answer expected before ${date}',
+			'cy.etats.aTraiter' => 'To handle',
+			'cy.etats.priseEnCharge' => 'Taken on',
+			'cy.etats.contreProposee' => 'Other slot proposed',
+			'cy.etats.placee' => 'Placed',
+			'cy.etats.fermee' => 'Closed',
+			'cy.etats.avantVitrine' => 'Before the showcase',
+			'cy.etats.vivantes' => 'Open',
+			'cy.etats.toutes' => 'All',
+			'cy.filtres.etat' => 'Status',
+			'cy.filtres.langue' => 'Language',
+			'cy.filtres.toutesLangues' => 'All languages',
+			'cy.filtres.public' => 'Audience',
+			'cy.filtres.tousPublics' => 'All audiences',
+			'cy.filtres.enfants' => 'Children',
+			'cy.filtres.adultes' => 'Adults',
+			'cy.actions.voir' => 'See the request',
+			'cy.actions.dossier' => 'Open the student\'s file',
+			'cy.actions.prendre' => 'Take on',
+			'cy.actions.proposer' => 'Propose another slot',
+			'cy.actions.fermer' => 'Close the request',
+			'cy.actions.inviter' => 'Invite to choose in the showcase',
+			'cy.actions.placer' => 'Place in the chosen class',
+			'cy.actions.vitrine' => 'See what the family sees',
+			'cy.detail.titre' => ({required Object prenom}) => '${prenom}\'s request',
+			'cy.detail.prise' => 'You are following this request. The family knows the administration is looking at it.',
+			'cy.detail.priseAutre' => ({required Object nom}) => 'Taken on by ${nom}.',
+			'cy.detail.priseNonConfirmee' => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.',
+			'cy.detail.raison' => 'What the family said',
+			'cy.proposer.titre' => 'Propose another slot',
+			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).',
+			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Day ${rang} of ${total}',
+			'cy.proposer.joursChoisis' => 'Chosen days',
+			'cy.proposer.joursRetour' => 'Back removes the last day.',
+			'cy.proposer.retirerJour' => 'Remove the last day',
+			'cy.proposer.heure' => 'Time for the family',
+			'cy.proposer.motif' => 'Why this slot',
+			'cy.proposer.motifs.0' => 'A teacher is free for this slot',
+			'cy.proposer.motifs.1' => 'A class has room at this time',
+			'cy.proposer.motifs.2' => 'The requested slot has no teacher',
+			'cy.proposer.delai' => 'The family has 72 hours to accept or decline.',
+			'cy.proposer.envoyer' => 'Propose this slot',
+			'cy.proposer.fait' => 'Slot proposed. The family is told.',
+			'cy.proposer.incomplet' => ({required Object total}) => 'Choose ${total} days and a time.',
+			'cy.fermer.titre' => 'Close the request',
+			'cy.fermer.contexte' => 'The family reads this reason. The request is never deleted.',
+			'cy.fermer.motif' => 'Reason for closing',
+			'cy.fermer.motifs.0' => 'No teacher is free for this slot',
+			'cy.fermer.motifs.1' => 'The family chose another slot',
+			'cy.fermer.motifs.2' => 'The family no longer answers',
+			'cy.fermer.envoyer' => 'Close the request',
+			'cy.fermer.fait' => 'Request closed. The family is told.',
+			'cy.inviter.titre' => 'Invite to choose in the showcase',
+			'cy.inviter.contexte' => 'The family gets a notification that opens their child\'s showcase, with the free places.',
+			'cy.inviter.motif' => 'Why this invitation',
+			'cy.inviter.motifs.0' => 'Places are free in the showcase',
+			'cy.inviter.motifs.1' => 'A new teacher has free slots',
+			'cy.inviter.envoyer' => 'Invite the family',
+			'cy.inviter.fait' => 'Invitation sent. The family is told.',
+			'cy.placer.motif' => 'Placement in the class chosen by the family',
+			'cy.placer.fait' => 'Student placed in the chosen class.',
+			'cy.motifRequis' => 'Write a reason of 3 to 500 characters.',
+			'cy.nonConfirme' => 'The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.',
+			'cy.droitGeste' => 'Your account is not allowed to do this. Ask the administration for it.',
+			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => '${nb} new slot requests to handle.',
+			'cy.notifications.nouvelleDemande' => 'A new slot request is waiting to be handled.',
+			'cy.notifications.classePeutOuvrir' => 'A slot has enough requests: the class can open.',
+			'cy.notifications.classePeutOuvrirNb' => ({required Object nb}) => '${nb} requests for the same slot: the class can open.',
+			'cy.notifications.demandeAttend' => ({required Object heures}) => 'A request has been waiting to be taken on for more than ${heures} hours.',
+			'cy.notifications.demandeAttendSans' => 'A request has been waiting to be taken on for a long time.',
+			'cy.notifications.resumeMatin' => ({required Object aTraiter, required Object nouvelles}) => 'This morning: ${aTraiter} requests to handle, ${nouvelles} new in 24 hours.',
+			'cy.notifications.resumeMatinSans' => 'The morning summary of slot requests is ready.',
+			'cy.notifications.reponseAcceptee' => 'A family accepted the proposed slot.',
+			'cy.notifications.reponseRefusee' => 'A family declined the proposed slot.',
+			'cy.notifications.reponse' => 'A family answered the proposed slot.',
+			'cy.notifications.demandeAnnulee' => 'A family withdrew a request that was already taken on.',
+			'cy.notifications.priseEnCharge' => 'The administration is looking at your slot request.',
+			'cy.notifications.contrePropose' => 'The administration proposes another slot. Answer in the app.',
+			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'The administration proposes another slot: ${creneau}. Answer in the app.',
+			'cy.notifications.placesDisponibles' => 'Places are free in the showcase. Choose a slot.',
+			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Places are free in the showcase for ${prenom}. Choose a slot.',
+			'cy.gestes.traiter' => 'Handle the requests',
+			'cy.gestes.voirVitrine' => 'See the showcase',
+			'cy.famille.etudiee' => 'The administration is looking at your request.',
+			'cy.famille.etatEtudiee' => 'Being reviewed by the administration',
+			'cy.famille.etatProposee' => 'Other slot proposed',
+			'cy.famille.propose' => ({required Object creneau}) => 'The administration proposes: ${creneau}',
+			'cy.famille.echeance' => ({required Object date}) => 'Answer before ${date}.',
+			'cy.famille.accepter' => 'Accept this slot',
+			'cy.famille.refuser' => 'Decline this slot',
+			'cy.famille.accepterPour' => ({required Object prenom}) => 'Accept the slot proposed for ${prenom}',
+			'cy.famille.refuserPour' => ({required Object prenom}) => 'Decline the slot proposed for ${prenom}',
+			'cy.famille.acceptee' => 'Slot accepted. The request goes on with this slot.',
+			'cy.famille.refusee' => 'Slot declined. The administration is told.',
+			'cy.famille.echeanceDepassee' => 'The time to answer has passed. The administration is told.',
+			'cy.famille.nonConfirme' => 'Your answer is not confirmed: the server did not answer. Try again in a moment.',
+			'cy.vitrine.dernieresPlaces' => 'Last places',
+			'cy.regles.lien' => 'Student\'s rules',
+			'cy.regles.titre' => ({required Object prenom}) => '${prenom}\'s rules',
+			'cy.regles.fermer' => 'Close',
 			_ => null,
 		};
 	}
