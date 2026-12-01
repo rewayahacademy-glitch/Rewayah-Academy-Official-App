@@ -35,6 +35,8 @@ class CreneauxClasseSupabase implements ServiceCreneauxClasse {
           ? MotifRefusCreneau.introuvable
           : message.startsWith('ClasseIndisponible')
           ? MotifRefusCreneau.classeFermee
+          : message.startsWith('MixiteTrancheHorsLimite')
+          ? MotifRefusCreneau.mixteTranche
           : null;
       if (geste != null) throw CreneauRefuse(geste);
       final MotifRefusAffectation? motif = motifRefusDeplacementClasse(

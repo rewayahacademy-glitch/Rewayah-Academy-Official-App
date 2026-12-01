@@ -46,6 +46,10 @@ enum MotifRefusCreneau {
   /// Une version de l'application sans fuseau explicite a voulu deplacer une
   /// heure : le serveur la refuse (« Rechargez l'application »).
   rechargerApplication,
+
+  /// MIX-S1 (30/11/2026) : la classe compte un eleve de 14 ans ou plus ; une
+  /// classe d'enfants ne devient pas mixte au-dela de 13 ans.
+  mixteTranche,
 }
 
 /// Un refus du serveur sur un creneau, en motif ferme.
