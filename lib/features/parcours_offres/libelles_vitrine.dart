@@ -2,6 +2,7 @@
 // Aucune logique de classement ici : l'ordre et les places viennent du serveur.
 
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/vitrine.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -15,15 +16,42 @@ String? phraseCote(CoteVitrine? cote) => switch (cote) {
   CoteVitrine.mixte || null => null,
 };
 
-/// Le public d'une carte (« Garcons », « Filles », « Hommes », « Femmes ») ;
-/// `null` pour une classe mixte.
+/// Le public d'une carte (« Garcons », « Filles », « Hommes », « Femmes »,
+/// « Classe mixte ») ; `null` quand le serveur ne rend pas de cote.
 String? phrasePublic(CoteVitrine? cote) => switch (cote) {
   CoteVitrine.filles => t.vitrine.publicFilles,
   CoteVitrine.garcons => t.vitrine.publicGarcons,
   CoteVitrine.femmes => t.vitrine.publicFemmes,
   CoteVitrine.hommes => t.vitrine.publicHommes,
-  CoteVitrine.mixte || null => null,
+  CoteVitrine.mixte => t.vitrine.publicMixte,
+  null => null,
 };
+
+/// Le rang court d'un jour deja choisi (« 1er », « 2e », « 3e »).
+String rangCourt(int rang) => switch (rang) {
+  0 => t.vitrine.rang1,
+  1 => t.vitrine.rang2,
+  _ => t.vitrine.rang3,
+};
+
+/// Le moment de la journee d'une heure, dit (maquette `carteV`, icone du
+/// moment) : nuit avant 6 h et des 21 h, matin avant midi, apres-midi
+/// jusqu'a 17 h, soir ensuite.
+String libelleMoment(int heure) => heure < 6 || heure >= 21
+    ? t.vitrine.momentNuit
+    : heure < 12
+    ? t.vitrine.momentMatin
+    : heure < 17
+    ? t.vitrine.momentApresMidi
+    : t.vitrine.momentSoir;
+
+/// L'icone du moment de la journee d'une heure : l'horizon pour le matin et
+/// le soir, le soleil l'apres-midi, la lune la nuit.
+AppIcon iconeMoment(int heure) => heure < 6 || heure >= 21
+    ? AppIcons.momentNuit
+    : heure >= 12 && heure < 17
+    ? AppIcons.momentSoleil
+    : AppIcons.momentHorizon;
 
 /// La tranche d'age dite avec les textes de l'application, depuis le **code**
 /// de la cohorte (`enfant_6_9`, `adulte_18_plus`), jamais avec le nom francais

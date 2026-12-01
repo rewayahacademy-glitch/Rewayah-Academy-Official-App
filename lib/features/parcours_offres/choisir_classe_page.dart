@@ -620,6 +620,12 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
                     libelle: libelleJourVitrine(j),
                     disponible: !jours.contains(j),
                     raisonIndisponible: t.vitrine.jourDejaChoisi,
+                    // VT-CARTES-E (directeur, 01/12/2026 : « adopte un signe
+                    // qui montre vraiment que c'est indispo ») : un jour pris
+                    // est en sourdine, porte une coche et son rang.
+                    dejaPris: jours.contains(j)
+                        ? rangCourt(jours.indexOf(j))
+                        : null,
                     cle: ValueKey<String>('vitrine-jour-$j'),
                   ),
               ],
@@ -777,6 +783,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             cartes: cartes,
             choisie: choisie?.jeton,
             tranche: widget.tranche,
+            adulte: c.sujet.typePublic == 'adulte',
             onChoisir: (CarteVitrine k) =>
                 _changer((BrouillonVitrine b) => b.copie(choisie: k)),
           ),

@@ -45,6 +45,25 @@ class VitrineDirectionSupabase implements PortVitrineDirection {
       );
 
   @override
+  Future<PageVitrineDirection> vitrineProfil(
+    ProfilVitrine profil, {
+    String? curseur,
+  }) async => PageVitrineDirection.depuisJson(
+    await _client.rpc<Object?>(
+      'vitrine_profil_direction',
+      params: <String, Object?>{
+        'p_cohorte': profil.cohorte,
+        'p_genre': profil.genre,
+        'p_langue': profil.langue,
+        'p_fuseau': profil.fuseau,
+        'p_voeu': null,
+        'p_curseur': curseur,
+        'p_taille': 24,
+      },
+    ),
+  );
+
+  @override
   Future<ReglagesVitrine> reglages() async => ReglagesVitrine.depuisJson(
     await _client.rpc<Object?>('lire_reglages_vitrine'),
   );

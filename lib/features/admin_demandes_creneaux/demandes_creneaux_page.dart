@@ -63,6 +63,8 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_regroupements/apercu_vitrine_feuille.dart';
+import 'feuille_contre_proposer.dart';
+import 'feuille_creer_classe.dart';
 import 'feuilles_demande.dart';
 import 'libelles_demandes_creneaux.dart';
 
@@ -186,9 +188,9 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
             libelle: _vue == VueDemandes.uneParUne
                 ? t.cy.suite
                 : t.cy.suiteCreneaux,
-            onPress: _suiteEnCours
-                ? null
-                : () => unawaited(_lireSuite(curseur)),
+            onPress: () {
+              if (!_suiteEnCours) unawaited(_lireSuite(curseur));
+            },
           ),
         ],
       ),

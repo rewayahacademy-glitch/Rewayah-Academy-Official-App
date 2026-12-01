@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../offres/vitrine.dart' as vitrine;
 import 'reponse_geste.dart';
 import 'vitrine_direction_supabase.dart';
 
@@ -361,6 +362,114 @@ class ReglagesVitrine {
   final int cartesMax;
 }
 
+/// VT-CARTES-E (directeur, 01/12/2026 : « Les vitrines doivent être visibles
+/// sinon on navigue à l'aveugle ») : le profil d'une famille, choisi par la
+/// direction pour voir la vitrine comme elle la voit. Rien n'est ecrit.
+@immutable
+class ProfilVitrine {
+  /// Cree un profil.
+  const ProfilVitrine({
+    required this.cohorte,
+    required this.genre,
+    required this.langue,
+    required this.fuseau,
+  });
+
+  /// Le code de la tranche d'age (`enfant_6_9`, `adulte_18_plus`).
+  final String cohorte;
+
+  /// `female` ou `male`.
+  final String genre;
+
+  /// Le code de la langue du cours.
+  final String langue;
+
+  /// Le fuseau de la famille (IANA).
+  final String fuseau;
+
+  /// Vrai pour une tranche d'adultes (le prix lu est celui d'un adulte).
+  bool get adulte => cohorte.startsWith('adulte');
+
+  /// Le meme profil, un champ change.
+  ProfilVitrine copie({
+    String? cohorte,
+    String? genre,
+    String? langue,
+    String? fuseau,
+  }) => ProfilVitrine(
+    cohorte: cohorte ?? this.cohorte,
+    genre: genre ?? this.genre,
+    langue: langue ?? this.langue,
+    fuseau: fuseau ?? this.fuseau,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProfilVitrine &&
+      other.cohorte == cohorte &&
+      other.genre == genre &&
+      other.langue == langue &&
+      other.fuseau == fuseau;
+
+  @override
+  int get hashCode => Object.hash(cohorte, genre, langue, fuseau);
+}
+
+/// Une carte de la vitrine vue par la direction : **la meme carte que la
+/// famille** (meme lecture, meme liste blanche), et d'ou elle vient.
+@immutable
+class CarteVitrineDirection {
+  /// Cree la carte.
+  const CarteVitrineDirection({required this.carte, this.offre, this.groupe});
+
+  /// La carte, lue comme chez la famille.
+  final vitrine.CarteVitrine carte;
+
+  /// L'identifiant du creneau publie a la main, ou `null` (classe, cellule).
+  final String? offre;
+
+  /// L'identifiant de la classe, ou `null`.
+  final String? groupe;
+}
+
+/// Une page de la vitrine d'un profil, vue par la direction.
+@immutable
+class PageVitrineDirection {
+  /// Cree une page.
+  const PageVitrineDirection({required this.cartes, this.curseurSuivant});
+
+  /// Lit `vitrine_profil_direction` : les cartes de la famille, plus
+  /// `offre` et `groupe`.
+  factory PageVitrineDirection.depuisJson(Object? brut) {
+    if (brut is! Map) throw const FormatException('Vitrine illisible');
+    final Object? cartes = brut['cartes'];
+    final Object? page = brut['page'];
+    return PageVitrineDirection(
+      cartes: <CarteVitrineDirection>[
+        if (cartes is List<dynamic>)
+          for (final Object? c in cartes)
+            if (c is Map)
+              CarteVitrineDirection(
+                carte: vitrine.CarteVitrine.depuisJson(
+                  c.cast<String, dynamic>(),
+                ),
+                offre: c['offre'] as String?,
+                groupe: c['groupe'] as String?,
+              ),
+      ],
+      curseurSuivant: page is Map && page['fin'] != true
+          ? page['curseur_suivant'] as String?
+          : null,
+    );
+  }
+
+  /// Les cartes, dans l'ordre du serveur.
+  final List<CarteVitrineDirection> cartes;
+
+  /// Le curseur de la page suivante ; `null` a la fin.
+  final String? curseurSuivant;
+}
+
 /// Ce que la direction lit et fait sur la vitrine.
 abstract interface class PortVitrineDirection {
   /// La file des classes choisies par les familles, en attente.
@@ -377,6 +486,13 @@ abstract interface class PortVitrineDirection {
 
   /// La vitrine de [eleve], comme sa famille la voit.
   Future<ApercuVitrine> apercu(String eleve, {String? curseur});
+
+  /// La vitrine telle qu'une famille de [profil] la voit
+  /// (`vitrine_profil_direction`), page par page.
+  Future<PageVitrineDirection> vitrineProfil(
+    ProfilVitrine profil, {
+    String? curseur,
+  });
 
   /// Les reglages de la vitrine.
   Future<ReglagesVitrine> reglages();
@@ -410,4 +526,12 @@ final apercuVitrineProvider = FutureProvider.autoDispose
     .family<ApercuVitrine, String>(
       (Ref ref, String eleve) =>
           ref.watch(portVitrineDirectionProvider).apercu(eleve),
+    );
+
+/// Une page de la vitrine d'un profil (le curseur `null` : la premiere).
+final vitrineProfilProvider = FutureProvider.autoDispose
+    .family<PageVitrineDirection, (ProfilVitrine, String?)>(
+      (Ref ref, (ProfilVitrine, String?) cle) => ref
+          .watch(portVitrineDirectionProvider)
+          .vitrineProfil(cle.$1, curseur: cle.$2),
     );
