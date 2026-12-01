@@ -445,7 +445,7 @@ BEGIN
                   ELSE pg_catalog.jsonb_build_array('prendre_en_charge', 'contre_proposer', 'fermer_demande',
                          'creer_classe_depuis_demandes')
                        || CASE WHEN d.source = 'classe' THEN '["placer_choix_classe"]'::jsonb ELSE '[]'::jsonb END END) AS x
-        FROM pg_catalog.unnest(v_ids, v_origines) WITH ORDINALITY u(id, origine, o)
+        FROM ROWS FROM (pg_catalog.unnest(v_ids), pg_catalog.unnest(v_origines)) WITH ORDINALITY u(id, origine, o)
         JOIN public.demandes_horaires_famille d ON d.id = u.id AND u.origine = 'demande'
         JOIN public.profiles p ON p.id = d.eleve_id
         LEFT JOIN public.student_profiles sp ON sp.profile_id = d.eleve_id AND sp.deleted_at IS NULL
@@ -489,7 +489,9 @@ BEGIN
                'pris_en_charge', NULL,
                'contre_proposition', NULL,
                'fermeture', CASE WHEN m.status = 'pending' THEN NULL ELSE pg_catalog.jsonb_build_object(
-                  'qui', 'direction', 'motif', m.status, 'raison', m.decision_reason,
+                  'qui', 'direction',
+                  'motif', CASE m.status WHEN 'approved' THEN 'invitee_vitrine' ELSE 'refus_direction' END,
+                  'raison', m.decision_reason,
                   'par', private.cy_personne(m.decided_by), 'le', private.cy_iso(m.decided_at)) END,
                'classe', NULL,
                'enseignants_disponibles', NULL,
@@ -500,7 +502,7 @@ BEGIN
                'detail', m.rule_value,
                'gestes', CASE WHEN m.status = 'pending' THEN '["inviter_vitrine", "fermer_demande"]'::jsonb
                               ELSE '[]'::jsonb END) AS x
-        FROM pg_catalog.unnest(v_ids, v_origines) WITH ORDINALITY u(id, origine, o)
+        FROM ROWS FROM (pg_catalog.unnest(v_ids), pg_catalog.unnest(v_origines)) WITH ORDINALITY u(id, origine, o)
         JOIN public.matching_requests m ON m.id = u.id AND u.origine = 'avant_vitrine'
         JOIN public.profiles p ON p.id = m.subject_profile_id
         LEFT JOIN public.student_profiles sp ON sp.profile_id = m.subject_profile_id AND sp.deleted_at IS NULL
