@@ -372,7 +372,7 @@ class _EtatBentoVivant extends State<BentoVivant> {
           ind.demandesEnAttente,
           tb.demandes,
           AppIcons.attribution,
-          Routes.adminOperationsDemandes,
+          Routes.adminOperationsDemandesCreneaux,
           compacte: compacte,
           motif: MotifDirection.demandes,
         );
@@ -381,7 +381,7 @@ class _EtatBentoVivant extends State<BentoVivant> {
           ind.foyersSansEnseignant,
           tb.foyers,
           AppIcons.classes,
-          Routes.adminOperationsRegroupements,
+          Routes.adminOperationsDemandesCreneaux,
           compacte: compacte,
         );
         Widget cahiers({bool compacte = false}) => chiffre(

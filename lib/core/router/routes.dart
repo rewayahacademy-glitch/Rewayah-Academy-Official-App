@@ -818,8 +818,15 @@ abstract final class Routes {
   static const String adminOperationsTraitement =
       '/admin/operations/traitement';
 
-  /// Demandes et regles (`ADM-06`), sous Operations.
+  /// L'ancienne adresse de « Demandes et regles » (`ADM-06`), redirigee vers
+  /// [adminOperationsDemandesCreneaux] (CY-E1, une page par chose).
   static const String adminOperationsDemandes = '/admin/operations/demandes';
+
+  /// CY-E1 (01/12/2026) : « Demandes de creneaux », toutes les demandes des
+  /// familles, par creneau et une par une (domaine Classes). Elle remplace
+  /// « Demandes et regles » et « A ouvrir ».
+  static const String adminOperationsDemandesCreneaux =
+      '/admin/operations/demandes-creneaux';
 
   /// L'Administration des communications (COM-W04), sous Operations
   /// (QUESTIONS Q4) : jamais un neuvieme domaine. La racine renvoie a son

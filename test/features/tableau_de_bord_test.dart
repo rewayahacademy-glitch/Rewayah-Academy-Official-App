@@ -331,11 +331,10 @@ void main() {
                   Scaffold(body: Text('ADM-02 ${etat.extra}')),
             ),
             for (final (String route, String code) in <(String, String)>[
-              (Routes.adminOperationsDemandes, 'ADM-06'),
+              (Routes.adminOperationsDemandesCreneaux, 'CY-E1'),
               (Routes.adminPedagogieQualite, 'ADM-14'),
               (Routes.adminOperationsGroupes, 'GROUPES'),
               (Routes.adminSecuriteAuditAccesAgents, 'ADM-07'),
-              (Routes.adminOperationsRegroupements, 'OFFRES-ADM-1'),
             ])
               GoRoute(
                 path: route,
@@ -412,14 +411,14 @@ void main() {
 
     for (final (String Function() libelle, String code) cas
         in <(String Function(), String)>[
-          (() => t.admin.tableau.demandes, 'ADM-06'),
-          (() => t.admin.tableau.foyers, 'OFFRES-ADM-1'),
+          (() => t.admin.tableau.demandes, 'CY-E1'),
+          (() => t.admin.tableau.foyers, 'CY-E1'),
           (() => t.admin.tableau.rapports, 'ADM-14'),
           (() => t.admin.groupes.titre, 'GROUPES'),
           (() => t.admin.tableau.outilsComptes, 'ADM-08'),
           (() => t.admin.tableau.outilsAccesAgents, 'ADM-07'),
           // OFFRES-ADM-1 : le point d'entree des demandes reunies.
-          (() => t.admin.tableau.outilsRegroupements, 'OFFRES-ADM-1'),
+          (() => t.admin.tableau.outilsRegroupements, 'CY-E1'),
           // ECHELLE-ADM-PILOTAGE-1, puis CL-E2 : le tableau de pilotage est la
           // vue « Par horaire » de la page Classes.
           (() => t.admin.tableau.outilsPilotage, 'GROUPES'),

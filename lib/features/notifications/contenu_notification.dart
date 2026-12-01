@@ -11,8 +11,12 @@ import '../../core/calendrier/libelles_calendrier.dart'
     show jourEnMots, moisDepuisCle;
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
+import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../admin_demandes_creneaux/libelles_demandes_creneaux.dart'
+    show creneauEnMots;
 import '../suivi_foyer/filtres_historique.dart'
     show dateLongueHistorique, heureMinute;
 
@@ -362,6 +366,17 @@ NotificationContenu contenuNotificationPour(
     'admission_recue' => push1.admissionRecue,
     'candidature_enseignant_a_examiner' => push1.candidatureEnseignant,
     'demande_horaire_recue' => push1.demandeHoraireRecue,
+    // CY-S1 (01/12/2026) : les demandes de creneaux. Aucun nom d'eleve cote
+    // direction : le detail est dans la page de destination.
+    'creneaux_nouvelles_demandes' ||
+    'creneaux_classe_peut_ouvrir' ||
+    'creneaux_demande_attend' ||
+    'creneaux_resume_matin' ||
+    'creneaux_reponse_famille' ||
+    'creneaux_demande_annulee' ||
+    'demande_prise_en_charge' ||
+    'creneau_contre_propose' ||
+    'places_disponibles' => texteDemandeCreneau(evenement, params),
     'creneau_personnalise_demande' => push1.creneauPersonnalise,
     'piece_identite_deposee' => push1.pieceIdentite,
     // MESSAGERIE-PUSH (14/11/2026) : un candidat a ecrit a la direction.
@@ -401,6 +416,83 @@ NotificationContenu contenuNotificationPour(
     _ => evenements.inconnu,
   };
   return NotificationContenu(titre: titre);
+}
+
+/// CY-S1 (01/12/2026) : le texte d'une notification des demandes de
+/// creneaux, d'apres ce que le serveur a pose dans `params`. Un nombre absent
+/// ou illisible donne la phrase sans nombre, jamais un nombre invente. Pure.
+String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
+  final k = t.cy.notifications;
+  int? entier(String cle) => switch (params[cle]) {
+    final num n => n.toInt(),
+    final String s => int.tryParse(s),
+    _ => null,
+  };
+  return switch (evenement) {
+    'creneaux_nouvelles_demandes' => switch (entier('nb')) {
+      final int nb when nb > 1 => k.nouvellesDemandes(nb: '$nb'),
+      _ => k.nouvelleDemande,
+    },
+    'creneaux_classe_peut_ouvrir' => switch (entier('nb')) {
+      final int nb when nb > 0 => k.classePeutOuvrirNb(nb: '$nb'),
+      _ => k.classePeutOuvrir,
+    },
+    'creneaux_demande_attend' => switch (entier('heures')) {
+      final int h when h > 0 => LibellesGroupe.insecable(
+        k.demandeAttend(heures: '$h'),
+      ),
+      _ => k.demandeAttendSans,
+    },
+    'creneaux_resume_matin' => switch ((
+      entier('a_traiter'),
+      entier('nouvelles_24h'),
+    )) {
+      (final int a, final int n) => k.resumeMatin(
+        aTraiter: '$a',
+        nouvelles: '$n',
+      ),
+      _ => k.resumeMatinSans,
+    },
+    'creneaux_reponse_famille' => switch (params['reponse']) {
+      'acceptee' => k.reponseAcceptee,
+      'refusee' => k.reponseRefusee,
+      _ => k.reponse,
+    },
+    'creneaux_demande_annulee' => k.demandeAnnulee,
+    'demande_prise_en_charge' => k.priseEnCharge,
+    'creneau_contre_propose' => switch (creneauDeNotification(
+      params['creneau'],
+    )) {
+      final String c => k.contreProposeCreneau(creneau: c),
+      null => k.contrePropose,
+    },
+    'places_disponibles' => switch ('${params['prenom'] ?? ''}'.trim()) {
+      final String p when p.isNotEmpty => k.placesDisponiblesPour(prenom: p),
+      _ => k.placesDisponibles,
+    },
+    _ => t.notifications.evenements.inconnu,
+  };
+}
+
+/// « Mardi, jeudi, samedi a 19:00 » depuis le creneau d'une
+/// contre-proposition (`jours`, `heures_locales`), a l'heure de la famille ;
+/// `null` s'il ne se lit pas.
+String? creneauDeNotification(Object? brut) {
+  if (brut is! Map) return null;
+  final Object? jours = brut['jours'];
+  final Object? heures = brut['heures_locales'];
+  if (jours is! List || heures is! List || jours.isEmpty) return null;
+  if (jours.length != heures.length) return null;
+  final List<JourHeure> c = <JourHeure>[
+    for (int i = 0; i < jours.length; i++)
+      if (jours[i] is num && heures[i] is num)
+        JourHeure(
+          jour: (jours[i] as num).toInt(),
+          heure: (heures[i] as num).toInt(),
+        ),
+  ];
+  if (c.length != jours.length) return null;
+  return creneauEnMots(c);
 }
 
 /// FN-028 : le texte de l'avis de fin de seance, d'apres ce que le serveur a

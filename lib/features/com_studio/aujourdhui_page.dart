@@ -129,7 +129,7 @@ List<AccesRapideStudio> accesRapidesStudio() {
       detail: x.demandesDetail,
       icone: AppIcons.reaffectation,
       destination: const DestinationStudio(
-        chemin: Routes.adminOperationsDemandes,
+        chemin: Routes.adminOperationsDemandesCreneaux,
         module: ModuleCanonique.demandes,
       ),
     ),

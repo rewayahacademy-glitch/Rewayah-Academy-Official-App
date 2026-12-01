@@ -413,7 +413,7 @@ Future<void> _pilotage(WidgetTester tester, _Montage m) =>
     _monterAdminDemo(tester, m, Routes.adminOperationsPilotage);
 
 Future<void> _regroupements(WidgetTester tester, _Montage m) =>
-    _monterAdminDemo(tester, m, Routes.adminOperationsRegroupements);
+    _monterAdminDemo(tester, m, Routes.adminOperationsDemandesCreneaux);
 
 Future<void> _monterComptes(WidgetTester tester, _Montage m) async {
   await monterRouteur(

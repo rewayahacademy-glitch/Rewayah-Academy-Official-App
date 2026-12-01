@@ -136,6 +136,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$ge$ar ge = _Traductions$ge$ar._(_root);
 	@override late final _Traductions$nomsDoubles$ar nomsDoubles = _Traductions$nomsDoubles$ar._(_root);
 	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
+	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
 }
 
 // Path: notifications
@@ -2907,6 +2908,56 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	@override late final _Traductions$vitrine$etapes$ar etapes = _Traductions$vitrine$etapes$ar._(_root);
 	@override late final _Traductions$vitrine$prerequis$ar prerequis = _Traductions$vitrine$prerequis$ar._(_root);
 	@override late final _Traductions$vitrine$refus$ar refus = _Traductions$vitrine$refus$ar._(_root);
+}
+
+// Path: cy
+class _Traductions$cy$ar extends Traductions$cy$fr {
+	_Traductions$cy$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$cy$sources$ar sources = _Traductions$cy$sources$ar._(_root);
+	@override String get barre => 'طلبات المواعيد';
+	@override String get titre => 'طلبات المواعيد';
+	@override String get contexte => 'طلبات الأسر لأيام وساعة، من الأقدم إلى الأحدث.';
+	@override String get vue => 'عرض الطلبات';
+	@override String get parCreneau => 'حسب الموعد';
+	@override String get uneParUne => 'طلبًا طلبًا';
+	@override String get vide => 'لا يوجد طلب للمعالجة.';
+	@override String get videDetail => 'يصل إلى هنا كل طلب جديد من أسرة، ويُعلمك إشعار بذلك.';
+	@override String get videCreneau => 'لا يوجد موعد عليه طلب جارٍ.';
+	@override String get videCreneauDetail => 'تُجمع هنا طلبات الموعد نفسه فور أن ترسل أسرة طلبًا.';
+	@override String get videFiltre => 'لا يوجد طلب بهذه المرشِّحات.';
+	@override String get videFiltreDetail => 'غيّر مرشِّحًا لرؤية الطلبات الأخرى.';
+	@override String get erreur => 'لم تُحمَّل الطلبات: لم يُجب الخادم. أعد المحاولة بعد لحظة.';
+	@override String get sansDonnees => 'طلبات المواعيد';
+	@override String get droit => 'لا يملك حسابك حق رؤية طلبات المواعيد. اطلب هذا الحق من الإدارة.';
+	@override String get suite => 'عرض الطلبات التالية';
+	@override String get suiteCreneaux => 'عرض المواعيد التالية';
+	@override String get suiteErreur => 'لم تُحمَّل البقية: لم يُجب الخادم. أعد المحاولة.';
+	@override String aParis({required Object creneau}) => '⁨${creneau}⁩ بتوقيت باريس';
+	@override String chezFamille({required Object creneau}) => '⁨${creneau}⁩ بتوقيت الأسرة';
+	@override String jourHeure({required Object jours, required Object heure}) => '⁨${jours}⁩ الساعة ⁨${heure}⁩';
+	@override late final _Traductions$cy$creneau$ar creneau = _Traductions$cy$creneau$ar._(_root);
+	@override late final _Traductions$cy$creer$ar creer = _Traductions$cy$creer$ar._(_root);
+	@override late final _Traductions$cy$ligne$ar ligne = _Traductions$cy$ligne$ar._(_root);
+	@override late final _Traductions$cy$etats$ar etats = _Traductions$cy$etats$ar._(_root);
+	@override late final _Traductions$cy$filtres$ar filtres = _Traductions$cy$filtres$ar._(_root);
+	@override late final _Traductions$cy$actions$ar actions = _Traductions$cy$actions$ar._(_root);
+	@override late final _Traductions$cy$detail$ar detail = _Traductions$cy$detail$ar._(_root);
+	@override late final _Traductions$cy$proposer$ar proposer = _Traductions$cy$proposer$ar._(_root);
+	@override late final _Traductions$cy$fermer$ar fermer = _Traductions$cy$fermer$ar._(_root);
+	@override late final _Traductions$cy$inviter$ar inviter = _Traductions$cy$inviter$ar._(_root);
+	@override late final _Traductions$cy$placer$ar placer = _Traductions$cy$placer$ar._(_root);
+	@override String get motifRequis => 'اكتب سببًا من 3 إلى 500 حرف.';
+	@override String get nonConfirme => 'لم يتأكد الإجراء: لم يُجب الخادم. أعد تحميل القائمة وتحقق من الطلب قبل المحاولة من جديد.';
+	@override String get droitGeste => 'لا يملك حسابك حق هذا الإجراء. اطلبه من الإدارة.';
+	@override late final _Traductions$cy$notifications$ar notifications = _Traductions$cy$notifications$ar._(_root);
+	@override late final _Traductions$cy$gestes$ar gestes = _Traductions$cy$gestes$ar._(_root);
+	@override late final _Traductions$cy$famille$ar famille = _Traductions$cy$famille$ar._(_root);
+	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
+	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -14899,6 +14950,20 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get classe_complete => 'هذا الفصل مكتمل: اختر موعدًا آخر.';
+	@override String get placement_impossible => 'لا يمكن إلحاق هذا الطالب بهذا الفصل. اختر موعدًا آخر.';
+	@override String get creneaux_invalides => 'لا يُقرأ هذا الموعد: يلزم عدد أيام الطلب نفسه، وساعة من 0 إلى 23.';
+	@override String get creneau_identique => 'هذا هو الموعد الذي طلبته الأسرة: اختر موعدًا آخر.';
+	@override String get aucun_enseignant => 'لا معلم متاح في هذا الموعد: اختر موعدًا آخر.';
+	@override String get creneau_complet => 'لم يبق مقعد في هذا الموعد: اختر موعدًا آخر.';
+	@override String get famille_injoignable => 'ليس للأسرة حساب يُبلَّغ. راسلها من ملف الطالب.';
+	@override String get creneaux_differents => 'هذه الطلبات ليست على الموعد نفسه: أعد تحميل القائمة.';
+	@override String get trop_de_demandes => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.';
+	@override String get creation_impossible => 'لم يُنشأ الفصل: رفضه الخادم. أعد تحميل القائمة وتحقق من الطلبات.';
+	@override String get aucune_contre_proposition => 'لم يُقترح موعد آخر لهذا الطلب.';
+	@override String get deja_repondu => 'سبق أن أجبتم عن هذا الموعد.';
+	@override String get echeance_depassee => 'انقضت مهلة الرد. أُبلغت الإدارة.';
+	@override String get plus_de_place => 'لم يبق مقعد في هذا الفصل. ستقترح عليكم الإدارة غيره.';
 	@override String get fait => 'تم.';
 	@override String get deja_fait => 'تم ذلك سابقًا ولم يتغيّر شيء.';
 	@override String deja_decide({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ⁨${par}⁩، في ⁨${le}⁩.';
@@ -15042,7 +15107,7 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 	@override late final _Traductions$ge$classes$signal$ar signal = _Traductions$ge$classes$signal$ar._(_root);
 	@override String get vide => 'لا يوجد فصل مفتوح';
 	@override String get videDetail => 'تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.';
-	@override String get voirAOuvrir => 'عرض الفصول التي تنتظر الفتح';
+	@override String get voirAOuvrir => 'عرض طلبات المواعيد';
 	@override String get videFiltre => 'لا يوجد فصل مطابق';
 	@override String get videFiltreDetail => 'أزل عامل تصفية أو غيّر البحث.';
 	@override String get erreur => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.';
@@ -15339,6 +15404,327 @@ class _Traductions$vitrine$refus$ar extends Traductions$vitrine$refus$fr {
 	@override String get langueInconnue => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.';
 	@override String get creneauManquant => 'اختر ثلاثة أيام وساعة، ثم ابحث من جديد.';
 	@override String get autre => 'هذا المقعد لم يعد متاحًا. اختر مقعدًا آخر.';
+}
+
+// Path: cy.sources
+class _Traductions$cy$sources$ar extends Traductions$cy$sources$fr {
+	_Traductions$cy$sources$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get personnalisee => 'مقعد من الواجهة';
+	@override String get offre => 'موعد منشور';
+	@override String get classe => 'فصل قائم';
+	@override String get avantVitrine => 'لم يناسبهم أي موعد، قبل الواجهة';
+}
+
+// Path: cy.creneau
+class _Traductions$cy$creneau$ar extends Traductions$cy$creneau$fr {
+	_Traductions$cy$creneau$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get public => 'الفئة';
+	@override String get langue => 'اللغة';
+	@override String get creneau => 'الموعد';
+	@override String get demandes => 'الطلبات';
+	@override String nbSurSeuil({required Object nb, required Object seuil}) => '⁨${nb}⁩ من ⁨${seuil}⁩ لفتح الفصل';
+	@override String get enseignants => 'المعلمون الممكنون';
+	@override String get places => 'المقاعد المتبقية';
+	@override String get pret => 'جاهز للفتح';
+	@override String get seuilAtteint => 'الطلبات كافية، ولا معلم متاح';
+	@override String get enAttente => 'بانتظار طلبات أخرى';
+	@override String demandeDe({required Object prenom, required Object date}) => '⁨${prenom}⁩، يوم ⁨${date}⁩';
+	@override String get creer => 'إنشاء الفصل بهذه الطلبات';
+	@override String creerPour({required Object creneau}) => 'إنشاء الفصل بطلبات ⁨${creneau}⁩';
+}
+
+// Path: cy.creer
+class _Traductions$cy$creer$ar extends Traductions$cy$creer$fr {
+	_Traductions$cy$creer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إنشاء الفصل';
+	@override String contexte({required Object nb}) => 'يجمع الفصل هذه الطلبات الـ⁨${nb}⁩. تُبلَّغ كل أسرة في التطبيق.';
+	@override String get enseignant => 'المعلم';
+	@override String get sansEnseignant => 'دون معلم في الوقت الحالي';
+	@override String get sansEnseignantDetail => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.';
+	@override String possibles({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.';
+	@override String get motif => 'فصل أُنشئ من طلبات المواعيد';
+	@override String get envoyer => 'إنشاء الفصل';
+	@override String get fait => 'أُنشئ الفصل. أُبلغت الأسر.';
+}
+
+// Path: cy.ligne
+class _Traductions$cy$ligne$ar extends Traductions$cy$ligne$fr {
+	_Traductions$cy$ligne$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleve => 'الطالب';
+	@override String get famille => 'الأسرة';
+	@override String get public => 'الفئة';
+	@override String get langue => 'اللغة';
+	@override String get creneau => 'الموعد';
+	@override String get origine => 'المصدر';
+	@override String get attente => 'الانتظار';
+	@override String get prisePar => 'التكفّل';
+	@override String get sansNom => 'طالب دون اسم';
+	@override String get personne => 'لا أحد';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ دقيقة',
+		one: 'دقيقة واحدة',
+		two: 'دقيقتان',
+		few: '⁨${n}⁩ دقائق',
+		many: '⁨${n}⁩ دقيقةً',
+		other: '⁨${n}⁩ دقيقة',
+	);
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ ساعة',
+		one: 'ساعة واحدة',
+		two: 'ساعتان',
+		few: '⁨${n}⁩ ساعات',
+		many: '⁨${n}⁩ ساعةً',
+		other: '⁨${n}⁩ ساعة',
+	);
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ يوم',
+		one: 'يوم واحد',
+		two: 'يومان',
+		few: '⁨${n}⁩ أيام',
+		many: '⁨${n}⁩ يومًا',
+		other: '⁨${n}⁩ يوم',
+	);
+	@override String priseParLe({required Object nom, required Object date}) => '⁨${nom}⁩، يوم ⁨${date}⁩';
+	@override String get aucunCreneau => 'لم يُختر أي موعد';
+	@override String attenteDepassee({required Object heures}) => 'تجاوز الانتظار الحد المحدد (⁨${heures}⁩ س)';
+	@override String get reponseAcceptee => 'قبلت الأسرة الموعد المقترح.';
+	@override String get reponseRefusee => 'رفضت الأسرة الموعد المقترح.';
+	@override String echeance({required Object date}) => 'الرد منتظر قبل ⁨${date}⁩';
+}
+
+// Path: cy.etats
+class _Traductions$cy$etats$ar extends Traductions$cy$etats$fr {
+	_Traductions$cy$etats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aTraiter => 'للمعالجة';
+	@override String get priseEnCharge => 'قيد المتابعة';
+	@override String get contreProposee => 'اقتُرح موعد آخر';
+	@override String get placee => 'أُلحق بفصل';
+	@override String get fermee => 'مغلق';
+	@override String get avantVitrine => 'قبل الواجهة';
+	@override String get vivantes => 'جارية';
+	@override String get toutes => 'الكل';
+}
+
+// Path: cy.filtres
+class _Traductions$cy$filtres$ar extends Traductions$cy$filtres$fr {
+	_Traductions$cy$filtres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get etat => 'الحالة';
+	@override String get langue => 'اللغة';
+	@override String get toutesLangues => 'كل اللغات';
+	@override String get public => 'الفئة';
+	@override String get tousPublics => 'كل الفئات';
+	@override String get enfants => 'الأطفال';
+	@override String get adultes => 'البالغون';
+}
+
+// Path: cy.actions
+class _Traductions$cy$actions$ar extends Traductions$cy$actions$fr {
+	_Traductions$cy$actions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'عرض الطلب';
+	@override String get dossier => 'فتح ملف الطالب';
+	@override String get prendre => 'التكفّل بالطلب';
+	@override String get proposer => 'اقتراح موعد آخر';
+	@override String get fermer => 'إغلاق الطلب';
+	@override String get inviter => 'دعوة إلى الاختيار من الواجهة';
+	@override String get placer => 'الإلحاق بالفصل المختار';
+	@override String get vitrine => 'رؤية ما تراه الأسرة';
+}
+
+// Path: cy.detail
+class _Traductions$cy$detail$ar extends Traductions$cy$detail$fr {
+	_Traductions$cy$detail$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩';
+	@override String get prise => 'أنت تتابع هذا الطلب. تعلم الأسرة أن الإدارة تدرسه.';
+	@override String priseAutre({required Object nom}) => 'يتابعه ⁨${nom}⁩.';
+	@override String get priseNonConfirmee => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.';
+	@override String get raison => 'ما قالته الأسرة';
+}
+
+// Path: cy.proposer
+class _Traductions$cy$proposer$ar extends Traductions$cy$proposer$fr {
+	_Traductions$cy$proposer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'اقتراح موعد آخر';
+	@override String contexte({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (⁨${fuseau}⁩).';
+	@override String jourRang({required Object rang, required Object total}) => 'اليوم ⁨${rang}⁩ من ⁨${total}⁩';
+	@override String get joursChoisis => 'الأيام المختارة';
+	@override String get joursRetour => 'زر الرجوع يحذف آخر يوم.';
+	@override String get retirerJour => 'حذف آخر يوم';
+	@override String get heure => 'الساعة بتوقيت الأسرة';
+	@override String get motif => 'سبب هذا الموعد';
+	@override List<String> get motifs => [
+		'معلم متاح في هذا الموعد',
+		'فصل فيه مكان في هذه الساعة',
+		'الموعد المطلوب ليس له معلم',
+	];
+	@override String get delai => 'أمام الأسرة 72 ساعة للقبول أو الرفض.';
+	@override String get envoyer => 'اقتراح هذا الموعد';
+	@override String get fait => 'اقتُرح الموعد. أُبلغت الأسرة.';
+	@override String incomplet({required Object total}) => 'اختر الأيام (العدد: ⁨${total}⁩) والساعة.';
+}
+
+// Path: cy.fermer
+class _Traductions$cy$fermer$ar extends Traductions$cy$fermer$fr {
+	_Traductions$cy$fermer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إغلاق الطلب';
+	@override String get contexte => 'تقرأ الأسرة هذا السبب. لا يُحذف الطلب أبدًا.';
+	@override String get motif => 'سبب الإغلاق';
+	@override List<String> get motifs => [
+		'لا معلم متاح في هذا الموعد',
+		'اختارت الأسرة موعدًا آخر',
+		'لم تعد الأسرة ترد',
+	];
+	@override String get envoyer => 'إغلاق الطلب';
+	@override String get fait => 'أُغلق الطلب. أُبلغت الأسرة.';
+}
+
+// Path: cy.inviter
+class _Traductions$cy$inviter$ar extends Traductions$cy$inviter$fr {
+	_Traductions$cy$inviter$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'دعوة إلى الاختيار من الواجهة';
+	@override String get contexte => 'تتلقى الأسرة إشعارًا يفتح واجهة طفلها، مع المقاعد المتاحة.';
+	@override String get motif => 'سبب هذه الدعوة';
+	@override List<String> get motifs => [
+		'توجد مقاعد متاحة في الواجهة',
+		'لمعلم جديد مواعيد متاحة',
+	];
+	@override String get envoyer => 'دعوة الأسرة';
+	@override String get fait => 'أُرسلت الدعوة. أُبلغت الأسرة.';
+}
+
+// Path: cy.placer
+class _Traductions$cy$placer$ar extends Traductions$cy$placer$fr {
+	_Traductions$cy$placer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get motif => 'إلحاق بالفصل الذي اختارته الأسرة';
+	@override String get fait => 'أُلحق الطالب بالفصل المختار.';
+}
+
+// Path: cy.notifications
+class _Traductions$cy$notifications$ar extends Traductions$cy$notifications$fr {
+	_Traductions$cy$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String nouvellesDemandes({required Object nb}) => 'طلبات مواعيد جديدة للمعالجة: ⁨${nb}⁩.';
+	@override String get nouvelleDemande => 'طلب موعد جديد بانتظار المعالجة.';
+	@override String get classePeutOuvrir => 'لموعدٍ طلبات كافية: يمكن فتح الفصل.';
+	@override String classePeutOuvrirNb({required Object nb}) => 'طلبات على الموعد نفسه: ⁨${nb}⁩. يمكن فتح الفصل.';
+	@override String demandeAttend({required Object heures}) => 'طلب ينتظر التكفّل منذ أكثر من ⁨${heures}⁩ س.';
+	@override String get demandeAttendSans => 'طلب ينتظر التكفّل منذ مدة طويلة.';
+	@override String resumeMatin({required Object aTraiter, required Object nouvelles}) => 'هذا الصباح: للمعالجة ⁨${aTraiter}⁩، والجديدة خلال 24 ساعة ⁨${nouvelles}⁩.';
+	@override String get resumeMatinSans => 'ملخص الصباح لطلبات المواعيد جاهز.';
+	@override String get reponseAcceptee => 'قبلت أسرة الموعد المقترح.';
+	@override String get reponseRefusee => 'رفضت أسرة الموعد المقترح.';
+	@override String get reponse => 'أجابت أسرة عن الموعد المقترح.';
+	@override String get demandeAnnulee => 'سحبت أسرة طلبًا كان قيد المتابعة.';
+	@override String get priseEnCharge => 'تدرس الإدارة طلب الموعد الخاص بكم.';
+	@override String get contrePropose => 'تقترح عليكم الإدارة موعدًا آخر. أجيبوا في التطبيق.';
+	@override String contreProposeCreneau({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.';
+	@override String get placesDisponibles => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.';
+	@override String placesDisponiblesPour({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.';
+}
+
+// Path: cy.gestes
+class _Traductions$cy$gestes$ar extends Traductions$cy$gestes$fr {
+	_Traductions$cy$gestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get traiter => 'معالجة الطلبات';
+	@override String get voirVitrine => 'عرض الواجهة';
+}
+
+// Path: cy.famille
+class _Traductions$cy$famille$ar extends Traductions$cy$famille$fr {
+	_Traductions$cy$famille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get etudiee => 'تدرس الإدارة طلبكم.';
+	@override String get etatEtudiee => 'قيد دراسة الإدارة';
+	@override String get etatProposee => 'اقتُرح موعد آخر';
+	@override String propose({required Object creneau}) => 'تقترح عليكم الإدارة: ⁨${creneau}⁩';
+	@override String echeance({required Object date}) => 'أجيبوا قبل ⁨${date}⁩.';
+	@override String get accepter => 'قبول هذا الموعد';
+	@override String get refuser => 'رفض هذا الموعد';
+	@override String accepterPour({required Object prenom}) => 'قبول الموعد المقترح لـ⁨${prenom}⁩';
+	@override String refuserPour({required Object prenom}) => 'رفض الموعد المقترح لـ⁨${prenom}⁩';
+	@override String get acceptee => 'قُبل الموعد. يتابع الطلب مساره بهذا الموعد.';
+	@override String get refusee => 'رُفض الموعد. أُبلغت الإدارة.';
+	@override String get echeanceDepassee => 'انقضت مهلة الرد. أُبلغت الإدارة.';
+	@override String get nonConfirme => 'لم يتأكد ردكم: لم يُجب الخادم. أعيدوا المحاولة بعد لحظة.';
+}
+
+// Path: cy.vitrine
+class _Traductions$cy$vitrine$ar extends Traductions$cy$vitrine$fr {
+	_Traductions$cy$vitrine$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get dernieresPlaces => 'آخر المقاعد';
+}
+
+// Path: cy.regles
+class _Traductions$cy$regles$ar extends Traductions$cy$regles$fr {
+	_Traductions$cy$regles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get lien => 'قواعد الطالب';
+	@override String titre({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩';
+	@override String get fermer => 'إغلاق';
 }
 
 // Path: commun.etats.recharge1
@@ -50840,6 +51226,20 @@ extension on TraductionsAr {
 			'ge.antifuite.traiter.envoyer' => 'حفظ القرار',
 			'ge.antifuite.traiter.ok' => 'اتُّخذ القرار.',
 			'ge.antifuite.traiter.choixManquant' => 'اختر قرارًا.',
+			'ge.codes.classe_complete' => 'هذا الفصل مكتمل: اختر موعدًا آخر.',
+			'ge.codes.placement_impossible' => 'لا يمكن إلحاق هذا الطالب بهذا الفصل. اختر موعدًا آخر.',
+			'ge.codes.creneaux_invalides' => 'لا يُقرأ هذا الموعد: يلزم عدد أيام الطلب نفسه، وساعة من 0 إلى 23.',
+			'ge.codes.creneau_identique' => 'هذا هو الموعد الذي طلبته الأسرة: اختر موعدًا آخر.',
+			'ge.codes.aucun_enseignant' => 'لا معلم متاح في هذا الموعد: اختر موعدًا آخر.',
+			'ge.codes.creneau_complet' => 'لم يبق مقعد في هذا الموعد: اختر موعدًا آخر.',
+			'ge.codes.famille_injoignable' => 'ليس للأسرة حساب يُبلَّغ. راسلها من ملف الطالب.',
+			'ge.codes.creneaux_differents' => 'هذه الطلبات ليست على الموعد نفسه: أعد تحميل القائمة.',
+			'ge.codes.trop_de_demandes' => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.',
+			'ge.codes.creation_impossible' => 'لم يُنشأ الفصل: رفضه الخادم. أعد تحميل القائمة وتحقق من الطلبات.',
+			'ge.codes.aucune_contre_proposition' => 'لم يُقترح موعد آخر لهذا الطلب.',
+			'ge.codes.deja_repondu' => 'سبق أن أجبتم عن هذا الموعد.',
+			'ge.codes.echeance_depassee' => 'انقضت مهلة الرد. أُبلغت الإدارة.',
+			'ge.codes.plus_de_place' => 'لم يبق مقعد في هذا الفصل. ستقترح عليكم الإدارة غيره.',
 			'ge.codes.fait' => 'تم.',
 			'ge.codes.deja_fait' => 'تم ذلك سابقًا ولم يتغيّر شيء.',
 			'ge.codes.deja_decide' => ({required Object par, required Object le}) => 'قرّر شخص آخر من قبل: ⁨${par}⁩، في ⁨${le}⁩.',
@@ -51002,7 +51402,7 @@ extension on TraductionsAr {
 			'ge.classes.signal.enseignantNonRecrute' => 'معلم غير معتمد',
 			'ge.classes.vide' => 'لا يوجد فصل مفتوح',
 			'ge.classes.videDetail' => 'تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.',
-			'ge.classes.voirAOuvrir' => 'عرض الفصول التي تنتظر الفتح',
+			'ge.classes.voirAOuvrir' => 'عرض طلبات المواعيد',
 			'ge.classes.videFiltre' => 'لا يوجد فصل مطابق',
 			'ge.classes.videFiltreDetail' => 'أزل عامل تصفية أو غيّر البحث.',
 			'ge.classes.erreur' => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.',
@@ -51160,6 +51560,8 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.fratrie_meme_classe' => 'أخ أو أخت في هذا الصف بالفعل',
 			'ge.moteurs.raisons.genre_incompatible' => 'نوع الصف لا يناسب',
 			'ge.moteurs.raisons.type_incompatible' => 'فئة الصف لا تناسب',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_impossible' => 'يتزامن مع حصة مقرّرة',
 			'ge.moteurs.raisons.horaire_eloigne' => 'موعد بعيد عن المطلوب',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'فارق الموعد يتغير بحسب الموسم',
@@ -51174,8 +51576,6 @@ extension on TraductionsAr {
 			'ge.moteurs.raisons.etape_voisine' => 'مرحلة مجاورة من البرنامج',
 			'ge.moteurs.raisons.etape_eloignee' => 'مرحلة بعيدة من البرنامج',
 			'ge.moteurs.raisons.niveau_eloigne' => 'مستوى بعيد',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.age_meme_tranche' => 'الفئة العمرية نفسها',
 			'ge.moteurs.raisons.age_tranche_voisine' => 'فئة عمرية مجاورة',
 			'ge.moteurs.raisons.age_classe_vide' => 'الصف فارغ: لا يُعتدّ بالعمر',
@@ -51674,6 +52074,8 @@ extension on TraductionsAr {
 			'nomsDoubles.verif.lien.titre' => ({required Object lien}) => 'الصلة بصاحب الحساب: ⁨${lien}⁩',
 			'nomsDoubles.verif.lien.parent' => 'والد أو والدة',
 			'nomsDoubles.verif.lien.grandParent' => 'جد أو جدة',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.lien.oncleTante' => 'عم أو عمة أو خال أو خالة',
 			'nomsDoubles.verif.lien.frereSoeur' => 'أخ أو أخت',
 			'vitrine.titre' => 'اختيار موعد',
@@ -51688,8 +52090,6 @@ extension on TraductionsAr {
 			'vitrine.heuresDe' => ({required Object deVille}) => 'بتوقيت ⁨${deVille}⁩',
 			'vitrine.indisponible' => 'اختيار الفصل لم يُفتح بعد. لا شيء عليك فعله الآن.',
 			'vitrine.erreur' => 'تعذّرت قراءة المواعيد. أعد المحاولة بعد قليل.',
-			_ => null,
-		} ?? switch (path) {
 			'vitrine.sansDonnees' => 'تعذّر تحميل المواعيد',
 			'vitrine.reessayer' => 'أعد المحاولة',
 			'vitrine.retourAccueil' => 'العودة إلى الرئيسية',
@@ -51822,6 +52222,171 @@ extension on TraductionsAr {
 			'vitrine.refus.langueInconnue' => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.',
 			'vitrine.refus.creneauManquant' => 'اختر ثلاثة أيام وساعة، ثم ابحث من جديد.',
 			'vitrine.refus.autre' => 'هذا المقعد لم يعد متاحًا. اختر مقعدًا آخر.',
+			'cy.sources.personnalisee' => 'مقعد من الواجهة',
+			'cy.sources.offre' => 'موعد منشور',
+			'cy.sources.classe' => 'فصل قائم',
+			'cy.sources.avantVitrine' => 'لم يناسبهم أي موعد، قبل الواجهة',
+			'cy.barre' => 'طلبات المواعيد',
+			'cy.titre' => 'طلبات المواعيد',
+			'cy.contexte' => 'طلبات الأسر لأيام وساعة، من الأقدم إلى الأحدث.',
+			'cy.vue' => 'عرض الطلبات',
+			'cy.parCreneau' => 'حسب الموعد',
+			'cy.uneParUne' => 'طلبًا طلبًا',
+			'cy.vide' => 'لا يوجد طلب للمعالجة.',
+			'cy.videDetail' => 'يصل إلى هنا كل طلب جديد من أسرة، ويُعلمك إشعار بذلك.',
+			'cy.videCreneau' => 'لا يوجد موعد عليه طلب جارٍ.',
+			'cy.videCreneauDetail' => 'تُجمع هنا طلبات الموعد نفسه فور أن ترسل أسرة طلبًا.',
+			'cy.videFiltre' => 'لا يوجد طلب بهذه المرشِّحات.',
+			'cy.videFiltreDetail' => 'غيّر مرشِّحًا لرؤية الطلبات الأخرى.',
+			'cy.erreur' => 'لم تُحمَّل الطلبات: لم يُجب الخادم. أعد المحاولة بعد لحظة.',
+			'cy.sansDonnees' => 'طلبات المواعيد',
+			'cy.droit' => 'لا يملك حسابك حق رؤية طلبات المواعيد. اطلب هذا الحق من الإدارة.',
+			'cy.suite' => 'عرض الطلبات التالية',
+			'cy.suiteCreneaux' => 'عرض المواعيد التالية',
+			'cy.suiteErreur' => 'لم تُحمَّل البقية: لم يُجب الخادم. أعد المحاولة.',
+			'cy.aParis' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت باريس',
+			'cy.chezFamille' => ({required Object creneau}) => '⁨${creneau}⁩ بتوقيت الأسرة',
+			'cy.jourHeure' => ({required Object jours, required Object heure}) => '⁨${jours}⁩ الساعة ⁨${heure}⁩',
+			'cy.creneau.public' => 'الفئة',
+			'cy.creneau.langue' => 'اللغة',
+			'cy.creneau.creneau' => 'الموعد',
+			'cy.creneau.demandes' => 'الطلبات',
+			'cy.creneau.nbSurSeuil' => ({required Object nb, required Object seuil}) => '⁨${nb}⁩ من ⁨${seuil}⁩ لفتح الفصل',
+			'cy.creneau.enseignants' => 'المعلمون الممكنون',
+			'cy.creneau.places' => 'المقاعد المتبقية',
+			'cy.creneau.pret' => 'جاهز للفتح',
+			'cy.creneau.seuilAtteint' => 'الطلبات كافية، ولا معلم متاح',
+			'cy.creneau.enAttente' => 'بانتظار طلبات أخرى',
+			'cy.creneau.demandeDe' => ({required Object prenom, required Object date}) => '⁨${prenom}⁩، يوم ⁨${date}⁩',
+			'cy.creneau.creer' => 'إنشاء الفصل بهذه الطلبات',
+			'cy.creneau.creerPour' => ({required Object creneau}) => 'إنشاء الفصل بطلبات ⁨${creneau}⁩',
+			'cy.creer.titre' => 'إنشاء الفصل',
+			'cy.creer.contexte' => ({required Object nb}) => 'يجمع الفصل هذه الطلبات الـ⁨${nb}⁩. تُبلَّغ كل أسرة في التطبيق.',
+			'cy.creer.enseignant' => 'المعلم',
+			'cy.creer.sansEnseignant' => 'دون معلم في الوقت الحالي',
+			'cy.creer.sansEnseignantDetail' => 'دون معلم، ينتظر الفصل معلمه: ستختاره من صفحة الفصل.',
+			'cy.creer.possibles' => ({required Object nb}) => 'عدد المعلمين المتاحين في هذا الموعد: ⁨${nb}⁩.',
+			'cy.creer.motif' => 'فصل أُنشئ من طلبات المواعيد',
+			'cy.creer.envoyer' => 'إنشاء الفصل',
+			'cy.creer.fait' => 'أُنشئ الفصل. أُبلغت الأسر.',
+			'cy.ligne.eleve' => 'الطالب',
+			'cy.ligne.famille' => 'الأسرة',
+			'cy.ligne.public' => 'الفئة',
+			'cy.ligne.langue' => 'اللغة',
+			'cy.ligne.creneau' => 'الموعد',
+			'cy.ligne.origine' => 'المصدر',
+			'cy.ligne.attente' => 'الانتظار',
+			'cy.ligne.prisePar' => 'التكفّل',
+			'cy.ligne.sansNom' => 'طالب دون اسم',
+			'cy.ligne.personne' => 'لا أحد',
+			'cy.ligne.minutes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ دقيقة', one: 'دقيقة واحدة', two: 'دقيقتان', few: '⁨${n}⁩ دقائق', many: '⁨${n}⁩ دقيقةً', other: '⁨${n}⁩ دقيقة', ), 
+			'cy.ligne.heures' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ ساعة', one: 'ساعة واحدة', two: 'ساعتان', few: '⁨${n}⁩ ساعات', many: '⁨${n}⁩ ساعةً', other: '⁨${n}⁩ ساعة', ), 
+			'cy.ligne.jours' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: '⁨${n}⁩ يوم', one: 'يوم واحد', two: 'يومان', few: '⁨${n}⁩ أيام', many: '⁨${n}⁩ يومًا', other: '⁨${n}⁩ يوم', ), 
+			'cy.ligne.priseParLe' => ({required Object nom, required Object date}) => '⁨${nom}⁩، يوم ⁨${date}⁩',
+			'cy.ligne.aucunCreneau' => 'لم يُختر أي موعد',
+			'cy.ligne.attenteDepassee' => ({required Object heures}) => 'تجاوز الانتظار الحد المحدد (⁨${heures}⁩ س)',
+			'cy.ligne.reponseAcceptee' => 'قبلت الأسرة الموعد المقترح.',
+			'cy.ligne.reponseRefusee' => 'رفضت الأسرة الموعد المقترح.',
+			'cy.ligne.echeance' => ({required Object date}) => 'الرد منتظر قبل ⁨${date}⁩',
+			'cy.etats.aTraiter' => 'للمعالجة',
+			'cy.etats.priseEnCharge' => 'قيد المتابعة',
+			'cy.etats.contreProposee' => 'اقتُرح موعد آخر',
+			'cy.etats.placee' => 'أُلحق بفصل',
+			'cy.etats.fermee' => 'مغلق',
+			'cy.etats.avantVitrine' => 'قبل الواجهة',
+			'cy.etats.vivantes' => 'جارية',
+			'cy.etats.toutes' => 'الكل',
+			'cy.filtres.etat' => 'الحالة',
+			'cy.filtres.langue' => 'اللغة',
+			'cy.filtres.toutesLangues' => 'كل اللغات',
+			'cy.filtres.public' => 'الفئة',
+			'cy.filtres.tousPublics' => 'كل الفئات',
+			'cy.filtres.enfants' => 'الأطفال',
+			'cy.filtres.adultes' => 'البالغون',
+			'cy.actions.voir' => 'عرض الطلب',
+			'cy.actions.dossier' => 'فتح ملف الطالب',
+			'cy.actions.prendre' => 'التكفّل بالطلب',
+			'cy.actions.proposer' => 'اقتراح موعد آخر',
+			'cy.actions.fermer' => 'إغلاق الطلب',
+			'cy.actions.inviter' => 'دعوة إلى الاختيار من الواجهة',
+			'cy.actions.placer' => 'الإلحاق بالفصل المختار',
+			'cy.actions.vitrine' => 'رؤية ما تراه الأسرة',
+			'cy.detail.titre' => ({required Object dePrenom}) => 'طلب ⁨${dePrenom}⁩',
+			'cy.detail.prise' => 'أنت تتابع هذا الطلب. تعلم الأسرة أن الإدارة تدرسه.',
+			'cy.detail.priseAutre' => ({required Object nom}) => 'يتابعه ⁨${nom}⁩.',
+			'cy.detail.priseNonConfirmee' => 'لم يتأكد التكفّل: لم يُجب الخادم. سيُعاد عند الفتح القادم.',
+			'cy.detail.raison' => 'ما قالته الأسرة',
+			'cy.proposer.titre' => 'اقتراح موعد آخر',
+			'cy.proposer.contexte' => ({required Object fuseau}) => 'اختر الأيام واحدًا تلو الآخر، ثم الساعة. الساعة بتوقيت الأسرة (⁨${fuseau}⁩).',
+			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'اليوم ⁨${rang}⁩ من ⁨${total}⁩',
+			'cy.proposer.joursChoisis' => 'الأيام المختارة',
+			'cy.proposer.joursRetour' => 'زر الرجوع يحذف آخر يوم.',
+			'cy.proposer.retirerJour' => 'حذف آخر يوم',
+			'cy.proposer.heure' => 'الساعة بتوقيت الأسرة',
+			'cy.proposer.motif' => 'سبب هذا الموعد',
+			'cy.proposer.motifs.0' => 'معلم متاح في هذا الموعد',
+			'cy.proposer.motifs.1' => 'فصل فيه مكان في هذه الساعة',
+			'cy.proposer.motifs.2' => 'الموعد المطلوب ليس له معلم',
+			'cy.proposer.delai' => 'أمام الأسرة 72 ساعة للقبول أو الرفض.',
+			'cy.proposer.envoyer' => 'اقتراح هذا الموعد',
+			'cy.proposer.fait' => 'اقتُرح الموعد. أُبلغت الأسرة.',
+			'cy.proposer.incomplet' => ({required Object total}) => 'اختر الأيام (العدد: ⁨${total}⁩) والساعة.',
+			'cy.fermer.titre' => 'إغلاق الطلب',
+			'cy.fermer.contexte' => 'تقرأ الأسرة هذا السبب. لا يُحذف الطلب أبدًا.',
+			'cy.fermer.motif' => 'سبب الإغلاق',
+			'cy.fermer.motifs.0' => 'لا معلم متاح في هذا الموعد',
+			'cy.fermer.motifs.1' => 'اختارت الأسرة موعدًا آخر',
+			'cy.fermer.motifs.2' => 'لم تعد الأسرة ترد',
+			'cy.fermer.envoyer' => 'إغلاق الطلب',
+			'cy.fermer.fait' => 'أُغلق الطلب. أُبلغت الأسرة.',
+			'cy.inviter.titre' => 'دعوة إلى الاختيار من الواجهة',
+			'cy.inviter.contexte' => 'تتلقى الأسرة إشعارًا يفتح واجهة طفلها، مع المقاعد المتاحة.',
+			'cy.inviter.motif' => 'سبب هذه الدعوة',
+			'cy.inviter.motifs.0' => 'توجد مقاعد متاحة في الواجهة',
+			'cy.inviter.motifs.1' => 'لمعلم جديد مواعيد متاحة',
+			'cy.inviter.envoyer' => 'دعوة الأسرة',
+			'cy.inviter.fait' => 'أُرسلت الدعوة. أُبلغت الأسرة.',
+			'cy.placer.motif' => 'إلحاق بالفصل الذي اختارته الأسرة',
+			'cy.placer.fait' => 'أُلحق الطالب بالفصل المختار.',
+			'cy.motifRequis' => 'اكتب سببًا من 3 إلى 500 حرف.',
+			'cy.nonConfirme' => 'لم يتأكد الإجراء: لم يُجب الخادم. أعد تحميل القائمة وتحقق من الطلب قبل المحاولة من جديد.',
+			'cy.droitGeste' => 'لا يملك حسابك حق هذا الإجراء. اطلبه من الإدارة.',
+			'cy.notifications.nouvellesDemandes' => ({required Object nb}) => 'طلبات مواعيد جديدة للمعالجة: ⁨${nb}⁩.',
+			'cy.notifications.nouvelleDemande' => 'طلب موعد جديد بانتظار المعالجة.',
+			'cy.notifications.classePeutOuvrir' => 'لموعدٍ طلبات كافية: يمكن فتح الفصل.',
+			'cy.notifications.classePeutOuvrirNb' => ({required Object nb}) => 'طلبات على الموعد نفسه: ⁨${nb}⁩. يمكن فتح الفصل.',
+			'cy.notifications.demandeAttend' => ({required Object heures}) => 'طلب ينتظر التكفّل منذ أكثر من ⁨${heures}⁩ س.',
+			'cy.notifications.demandeAttendSans' => 'طلب ينتظر التكفّل منذ مدة طويلة.',
+			'cy.notifications.resumeMatin' => ({required Object aTraiter, required Object nouvelles}) => 'هذا الصباح: للمعالجة ⁨${aTraiter}⁩، والجديدة خلال 24 ساعة ⁨${nouvelles}⁩.',
+			'cy.notifications.resumeMatinSans' => 'ملخص الصباح لطلبات المواعيد جاهز.',
+			'cy.notifications.reponseAcceptee' => 'قبلت أسرة الموعد المقترح.',
+			'cy.notifications.reponseRefusee' => 'رفضت أسرة الموعد المقترح.',
+			'cy.notifications.reponse' => 'أجابت أسرة عن الموعد المقترح.',
+			'cy.notifications.demandeAnnulee' => 'سحبت أسرة طلبًا كان قيد المتابعة.',
+			'cy.notifications.priseEnCharge' => 'تدرس الإدارة طلب الموعد الخاص بكم.',
+			'cy.notifications.contrePropose' => 'تقترح عليكم الإدارة موعدًا آخر. أجيبوا في التطبيق.',
+			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'تقترح عليكم الإدارة موعدًا آخر: ⁨${creneau}⁩. أجيبوا في التطبيق.',
+			'cy.notifications.placesDisponibles' => 'توجد مقاعد متاحة في الواجهة. اختاروا موعدًا.',
+			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'توجد مقاعد متاحة في الواجهة لـ⁨${prenom}⁩. اختاروا موعدًا.',
+			'cy.gestes.traiter' => 'معالجة الطلبات',
+			'cy.gestes.voirVitrine' => 'عرض الواجهة',
+			'cy.famille.etudiee' => 'تدرس الإدارة طلبكم.',
+			'cy.famille.etatEtudiee' => 'قيد دراسة الإدارة',
+			'cy.famille.etatProposee' => 'اقتُرح موعد آخر',
+			'cy.famille.propose' => ({required Object creneau}) => 'تقترح عليكم الإدارة: ⁨${creneau}⁩',
+			'cy.famille.echeance' => ({required Object date}) => 'أجيبوا قبل ⁨${date}⁩.',
+			'cy.famille.accepter' => 'قبول هذا الموعد',
+			'cy.famille.refuser' => 'رفض هذا الموعد',
+			'cy.famille.accepterPour' => ({required Object prenom}) => 'قبول الموعد المقترح لـ⁨${prenom}⁩',
+			'cy.famille.refuserPour' => ({required Object prenom}) => 'رفض الموعد المقترح لـ⁨${prenom}⁩',
+			'cy.famille.acceptee' => 'قُبل الموعد. يتابع الطلب مساره بهذا الموعد.',
+			'cy.famille.refusee' => 'رُفض الموعد. أُبلغت الإدارة.',
+			'cy.famille.echeanceDepassee' => 'انقضت مهلة الرد. أُبلغت الإدارة.',
+			'cy.famille.nonConfirme' => 'لم يتأكد ردكم: لم يُجب الخادم. أعيدوا المحاولة بعد لحظة.',
+			'cy.vitrine.dernieresPlaces' => 'آخر المقاعد',
+			'cy.regles.lien' => 'قواعد الطالب',
+			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
+			'cy.regles.fermer' => 'إغلاق',
 			_ => null,
 		};
 	}

@@ -211,7 +211,7 @@ class TableauDeBordPage extends ConsumerWidget {
         cle: null,
         icone: AppIcons.classes,
         libelle: t.admin.tableau.outilsRegroupements,
-        adresse: Routes.adminOperationsRegroupements,
+        adresse: Routes.adminOperationsDemandesCreneaux,
       ),
       // L2-05 : les creneaux de la vitrine.
       (

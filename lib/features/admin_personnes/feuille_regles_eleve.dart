@@ -1,20 +1,24 @@
+/// ADM-06 : la feuille de regles d'un eleve (duree, minimum payable, pause,
+/// plafond), defaut de la plateforme et valeur qui s'applique cote a cote, et
+/// les deux gestes (poser une regle, clore une surcharge), chacun avec un
+/// motif.
+///
+/// CY-E1 (01/12/2026) : sortie de l'ancienne page « Demandes et regles »
+/// (supprimee, son adresse mene a « Demandes de creneaux ») ; elle s'ouvre
+/// depuis le dossier de l'eleve (« Regles de l'eleve »).
+library;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
-import '../../core/admin/admin_domaine.dart';
-import '../../core/admin/service_admin.dart';
-import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/domain/enums.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/icons/app_icons.dart';
-import '../../core/matching/service_matching.dart';
 import '../../core/regles/service_regles.dart';
-import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -22,300 +26,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/bento_tile.dart';
 import '../../core/widgets/choice_card_group.dart';
-import '../../core/widgets/empty_state.dart';
-import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/selecteur_motif.dart';
-import '../../core/widgets/skeleton.dart';
-
-/// `ADM-06` : les demandes des quatre parties, et les regles d'un eleve.
-///
-/// **Une demande a la fois**, dans le registre de `ADM-02` : la file se prend
-/// par le haut, la plus ancienne d'abord, et les deux verdicts sont en bas de
-/// l'ecran, apres ce qui permet de juger. Un refus exige un motif, ici comme en
-/// base.
-///
-/// Entre le constat et le jugement, **la feuille de regles de l'eleve
-/// concerne** : chaque valeur y montre cote a cote le defaut de la plateforme et
-/// ce qui s'applique, pour que l'ecart se voie sans calcul mental. C'est aussi
-/// depuis cette feuille que l'administration change une regle **a la volee**,
-/// sans qu'aucune demande existe : une demande n'est qu'un des deux chemins
-/// (ADR-017).
-class DemandesPage extends ConsumerStatefulWidget {
-  /// Cree l'ecran des demandes.
-  const DemandesPage({super.key});
-
-  @override
-  ConsumerState<DemandesPage> createState() => _DemandesPageEtat();
-}
-
-class _DemandesPageEtat extends ConsumerState<DemandesPage> {
-  final TextEditingController _motif = TextEditingController();
-  bool _refusEnCours = false;
-  bool _envoi = false;
-  String? _erreur;
-
-  /// Vrai quand le motif du refus manque : il se dit sous les puces (drapeau,
-  /// jamais une comparaison de textes).
-  bool _motifManquant = false;
-
-  @override
-  void dispose() {
-    _motif.dispose();
-    super.dispose();
-  }
-
-  void _reinitialiser() => setState(() {
-    _motif.clear();
-    _refusEnCours = false;
-    _erreur = null;
-    _motifManquant = false;
-  });
-
-  Future<void> _decider(Demande demande, {required bool accepte}) async {
-    setState(() {
-      _envoi = true;
-      _erreur = null;
-      _motifManquant = false;
-    });
-    try {
-      await ref
-          .read(serviceAdminProvider)
-          .decider(
-            demandeId: demande.id,
-            accepte: accepte,
-            motif: accepte ? null : _motif.text.trim(),
-          );
-      ref
-        ..invalidate(demandesProvider)
-        // Les compteurs du centre de commande comptent cette demande : les
-        // laisser tels quels afficherait un chiffre que l'ecran vient de
-        // dementir.
-        ..invalidate(indicateursProvider)
-        // Une demande accordee pose une regle en base : la feuille affichee
-        // juste au-dessus doit la relire.
-        ..invalidate(reglesProfilProvider(demande.sujetId))
-        ..invalidate(historiqueReglesProvider(demande.sujetId));
-      if (mounted) {
-        _reinitialiser();
-      }
-    } on Object catch (erreur) {
-      if (mounted) {
-        setState(() => _erreur = _message(erreur));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _envoi = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AsyncValue<List<Demande>> file = ref.watch(demandesProvider);
-
-    return PageShell(
-      entete: const SousNavigationDuDomaine(
-        domaine: AdminDomaine.classes,
-        chemin: Routes.adminOperationsDemandes,
-      ),
-      titre: t.admin.demandes.titre,
-      // Les getters, jamais le type d'execution : Riverpod 3 relance un
-      // provider en echec tout seul, et l'etat repasse par `AsyncLoading` en
-      // conservant `hasError`.
-      child: switch (file) {
-        AsyncValue<List<Demande>>(hasValue: true) =>
-          file.requireValue.isEmpty
-              ? EmptyState(
-                  message: t.admin.demandes.aucune,
-                  invitation: t.admin.demandes.aucuneDetail,
-                  icone: AppIcons.attribution,
-                )
-              : _Demande(
-                  demande: file.requireValue.first,
-                  restantes: file.requireValue.length,
-                  motif: _motif,
-                  refusEnCours: _refusEnCours,
-                  envoi: _envoi,
-                  erreur: _erreur,
-                  motifManquant: _motifManquant,
-                  onOuvrirRefus: () => setState(() => _refusEnCours = true),
-                  onMotifChange: (String _) => setState(() {
-                    _erreur = null;
-                    _motifManquant = false;
-                  }),
-                  onAccorder: () => unawaited(
-                    _decider(file.requireValue.first, accepte: true),
-                  ),
-                  // Bouton jamais grise (K-56) : sans motif, il dit ce qui
-                  // manque au lieu de partir.
-                  onRefuser: () => _motif.text.trim().isEmpty
-                      ? setState(() {
-                          _erreur = null;
-                          _motifManquant = true;
-                        })
-                      : unawaited(
-                          _decider(file.requireValue.first, accepte: false),
-                        ),
-                ),
-        AsyncValue<List<Demande>>(hasError: true) => EmptyState(
-          message: t.admin.demandes.erreurFile,
-          icone: AppIcons.avertissement,
-          libelleAction: t.commun.reessayer,
-          onAction: () => ref.invalidate(demandesProvider),
-        ),
-        _ => const Skeleton.liste(lignes: 4),
-      },
-    );
-  }
-}
-
-/// Une demande, la feuille de regles de son sujet, puis les deux verdicts.
-class _Demande extends StatelessWidget {
-  const _Demande({
-    required this.demande,
-    required this.restantes,
-    required this.motif,
-    required this.refusEnCours,
-    required this.envoi,
-    required this.erreur,
-    required this.motifManquant,
-    required this.onOuvrirRefus,
-    required this.onAccorder,
-    required this.onRefuser,
-    required this.onMotifChange,
-  });
-
-  final Demande demande;
-  final int restantes;
-  final TextEditingController motif;
-  final bool refusEnCours;
-  final bool envoi;
-  final String? erreur;
-
-  /// Vrai quand le motif du refus manque : il se dit sous les puces.
-  final bool motifManquant;
-  final VoidCallback onOuvrirRefus;
-  final VoidCallback onAccorder;
-  final VoidCallback onRefuser;
-  final void Function(String motif) onMotifChange;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(
-          restantes == 1
-              ? t.admin.demandes.restanteUne
-              : t.admin.demandes.restantes(n: restantes),
-          style: textes.bodySmall,
-        ),
-        Ecart.vXl,
-
-        // 1. LE CONSTAT : qui demande, en quelle qualite, quand, sur qui, et
-        // ce qui est reclame.
-        BentoTile(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(demande.sujetLibelle, style: textes.titleLarge),
-              // Masque, le libelle **est** l'identifiant : le repeter sous lui
-              // n'apprend rien.
-              if (demande.sujetPrenomConnu)
-                Text(demande.sujetIdentifiant, style: textes.bodySmall),
-              Ecart.vSm,
-              Text(
-                t.admin.demandes.faitePar(
-                  date: _jour(demande.creeeLe),
-                  role: _role(demande.roleDemandeur),
-                ),
-                style: textes.bodySmall,
-              ),
-              Ecart.vLg,
-              Text(t.admin.demandes.reclame, style: textes.bodyMedium),
-              Ecart.vXs,
-              Text(_reclame(demande), style: textes.titleMedium),
-              Ecart.vLg,
-              Text(t.admin.demandes.motifDemande, style: textes.bodyMedium),
-              Ecart.vXs,
-              Text(demande.motif, style: textes.bodyLarge),
-            ],
-          ),
-        ),
-        Ecart.vXxl,
-
-        // 2. CE QUI PERMET DE JUGER : la regle de la plateforme et celle qui
-        // s'applique, cote a cote.
-        FeuilleRegles(profilId: demande.sujetId, prenom: demande.sujetLibelle),
-        Ecart.vXxl,
-
-        // 3. LE JUGEMENT, en dernier et jamais melange au reste.
-        Text(t.admin.demandes.verdict, style: textes.titleMedium),
-        Ecart.vMd,
-        if (refusEnCours) ...<Widget>[
-          Text(t.admin.demandes.motifRequis, style: textes.bodySmall),
-          Ecart.vSm,
-          SelecteurMotif(
-            motifs: MotifsProposes.refusDemande(),
-            controleur: motif,
-            libelleChamp: t.admin.demandes.motif,
-            // Le motif manquant se dit sous les puces, pas sous les boutons.
-            erreur: motifManquant ? t.formulaire.motif.manque : null,
-            onChange: onMotifChange,
-          ),
-          Ecart.vMd,
-          ActionPrincipale(
-            libelle: t.admin.demandes.refuser,
-            enCours: envoi,
-            niveau: NiveauAction.destructive,
-            onPress: onRefuser,
-          ),
-        ] else ...<Widget>[
-          ActionPrincipale(
-            libelle: t.admin.demandes.accorder,
-            enCours: envoi,
-            onPress: onAccorder,
-          ),
-          Ecart.vMd,
-          ActionPrincipale(
-            libelle: t.admin.demandes.refuser,
-            onPress: onOuvrirRefus,
-            niveau: NiveauAction.secondaire,
-          ),
-        ],
-        if (erreur != null) ...<Widget>[
-          Ecart.vMd,
-          Text(
-            erreur!,
-            textAlign: TextAlign.center,
-            // L'encre d'alerte, jamais la paire : `surfaceAlert` ecrit en
-            // blanc, illisible sur la page.
-            style: palette.inkAlert.applyTo(
-              textes.bodyMedium ?? const TextStyle(),
-            ),
-          ),
-        ],
-        Ecart.vMd,
-        Text(
-          t.admin.demandes.effet,
-          textAlign: TextAlign.center,
-          style: textes.bodySmall,
-        ),
-        Ecart.vSm,
-        // Rappelee en toutes lettres sous les boutons de decision, comme sur
-        // `ADM-02`, et pas dans une page d'aide.
-        Text(
-          t.admin.demandes.journalisation,
-          textAlign: TextAlign.center,
-          style: textes.bodySmall,
-        ),
-      ],
-    );
-  }
-}
 
 /// La feuille de regles d'un profil.
 ///
@@ -749,40 +460,6 @@ String _libelleRegle(CleRegle? cle) => switch (cle) {
 String _valeur(CleRegle? cle, int valeur) => cle == CleRegle.plafondEleves
     ? t.admin.demandes.eleves(valeur: valeur)
     : LibellesGroupe.insecable(t.admin.demandes.minutes(valeur: valeur));
-
-/// Ce que la demande reclame, dit en clair.
-String _reclame(Demande demande) => switch (demande.sorte) {
-  SorteDemande.reaffectation => t.admin.demandes.reclameReaffectation(
-    dePrenom: deDevant(demande.sujetLibelle),
-  ),
-  SorteDemande.plafond => switch (demande.valeurDemandee) {
-    null => t.admin.demandes.reclameRegleSansValeur(
-      regle: t.admin.demandes.reglePlafond,
-    ),
-    final int valeur => t.admin.demandes.reclamePlafond(valeur: valeur),
-  },
-  _ =>
-    demande.valeurDemandee == null
-        ? t.admin.demandes.reclameRegleSansValeur(
-            regle: _libelleRegle(demande.cleRegle),
-          )
-        : LibellesGroupe.insecable(
-            t.admin.demandes.reclameRegle(
-              regle: _libelleRegle(demande.cleRegle),
-              valeur: '${demande.valeurDemandee}',
-            ),
-          ),
-};
-
-/// En quelle qualite la demande a ete faite.
-String _role(AppRole? role) => switch (role) {
-  AppRole.guardian => t.admin.demandes.roleGuardian,
-  AppRole.teacher => t.admin.demandes.roleTeacher,
-  AppRole.student => t.admin.demandes.roleStudent,
-  AppRole.admin => t.admin.demandes.roleAdmin,
-  AppRole.controller => t.admin.demandes.roleController,
-  _ => t.admin.demandes.roleInconnu,
-};
 
 /// Une date civile, telle que les autres ecrans d'administration l'ecrivent.
 ///

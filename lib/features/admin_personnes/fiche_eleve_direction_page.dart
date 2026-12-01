@@ -19,11 +19,14 @@
 // l'etat introuvable ramene a la page Eleves (la page Personnes s'en va).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart'
@@ -37,10 +40,12 @@ import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
@@ -63,6 +68,7 @@ import 'dossier/section_placement_dossier.dart';
 import 'dossier/section_signalements_dossier.dart';
 import 'dossier/suppression_compte_dossier.dart';
 import 'dossier/tete_dossier.dart';
+import 'feuille_regles_eleve.dart';
 import 'section_paiement_fiche.dart';
 
 /// La fiche d'un eleve, lue par la direction (`/admin/personnes/eleves/:id`).
@@ -183,6 +189,27 @@ class _Corps extends ConsumerWidget {
         _SectionFamille(fiche: f),
         Ecart.vXxl,
         _SectionClasse(fiche: f),
+        // CY-E1 (01/12/2026) : les regles de l'eleve (ADM-06), sorties de
+        // l'ancienne page « Demandes et regles », s'ouvrent ici.
+        Ecart.vMd,
+        LienFleche(
+          key: const ValueKey<String>('fiche-eleve-regles'),
+          libelle: t.cy.regles.lien,
+          onPress: () => unawaited(
+            AppBottomSheet.ouvrir<void>(
+              context,
+              titre: t.cy.regles.titre(
+                dePrenom: deDevant(
+                  f.prenom ?? f.libelle,
+                  cle: 'cy.regles.titre',
+                ),
+              ),
+              libelleFermer: t.cy.regles.fermer,
+              constructeur: (BuildContext _) =>
+                  FeuilleRegles(profilId: f.id, prenom: f.prenom ?? f.libelle),
+            ),
+          ),
+        ),
         Ecart.vXxl,
         _SectionPresences(fiche: f),
         Ecart.vXxl,

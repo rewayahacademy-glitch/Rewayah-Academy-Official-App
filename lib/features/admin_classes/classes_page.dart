@@ -846,7 +846,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
                 invitation: t.ge.classes.videDetail,
                 libelleAction: t.ge.classes.voirAOuvrir,
                 onAction: () => unawaited(
-                  context.push<void>(Routes.adminOperationsRegroupements),
+                  context.push<void>(Routes.adminOperationsDemandesCreneaux),
                 ),
                 registre: RegistreVide.actionnable,
                 icone: AppIcons.classes,

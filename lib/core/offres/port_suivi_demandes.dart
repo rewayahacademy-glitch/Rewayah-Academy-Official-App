@@ -212,6 +212,56 @@ class ChangementClasse {
   final CreneauDemande creneau;
 }
 
+/// CY-S1 (01/12/2026) : un autre creneau propose par la direction, que la
+/// famille accepte ou refuse avant [echeance]. Les jours ISO et les heures sont
+/// ceux de la famille (son fuseau).
+@immutable
+class ContrePropositionFamille {
+  /// Cree la contre-proposition.
+  const ContrePropositionFamille({
+    required this.jours,
+    required this.heures,
+    this.echeance,
+    this.echeanceDepassee = false,
+  });
+
+  /// Lit la contre-proposition du serveur ; `null` sans jours lisibles, ou
+  /// deja repondue.
+  static ContrePropositionFamille? depuisJson(
+    Object? brut, {
+    Object? echeance,
+  }) {
+    if (brut is! Map || brut['reponse'] != null) return null;
+    final Object? jours = brut['jours'];
+    final Object? heures = brut['heures_locales'];
+    if (jours is! List || heures is! List || jours.isEmpty) return null;
+    if (jours.length != heures.length) return null;
+    if (jours.any((Object? j) => j is! num) ||
+        heures.any((Object? h) => h is! num)) {
+      return null;
+    }
+    final Object? fin = brut['echeance'] ?? echeance;
+    return ContrePropositionFamille(
+      jours: <int>[for (final Object? j in jours) (j! as num).toInt()],
+      heures: <int>[for (final Object? h in heures) (h! as num).toInt()],
+      echeance: fin is String ? DateTime.tryParse(fin) : null,
+      echeanceDepassee: brut['echeance_depassee'] == true,
+    );
+  }
+
+  /// Les jours ISO proposes.
+  final List<int> jours;
+
+  /// L'heure de chaque jour, chez la famille.
+  final List<int> heures;
+
+  /// Avant quand repondre (instant du serveur).
+  final DateTime? echeance;
+
+  /// Vrai quand le delai est passe.
+  final bool echeanceDepassee;
+}
+
 /// Une demande de creneau d'un eleve du foyer, et ou elle en est.
 @immutable
 class SuiviDemande {
@@ -238,6 +288,8 @@ class SuiviDemande {
     this.peutChoisirAutreCreneau = false,
     Map<EtapeDemande, DateTime> jalons = const <EtapeDemande, DateTime>{},
     this.changement,
+    this.priseEnCharge = false,
+    this.contreProposition,
   }) : assert(
          debutCours == null || !debutCours.isUtc,
          'debutCours est une heure murale du fuseau du foyer, jamais UTC',
@@ -301,6 +353,14 @@ class SuiviDemande {
   /// Ce qui a change dans la classe de l'eleve (fusion, transfert), s'il y a
   /// lieu.
   final ChangementClasse? changement;
+
+  /// CY-S1 : vrai quand la direction a pris la demande en charge (« La
+  /// direction etudie votre demande »).
+  final bool priseEnCharge;
+
+  /// CY-S1 : un autre creneau propose par la direction, en attente de la
+  /// reponse de la famille.
+  final ContrePropositionFamille? contreProposition;
 }
 
 /// Le port du suivi des demandes de creneau du foyer connecte.

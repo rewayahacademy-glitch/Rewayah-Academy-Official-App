@@ -99,7 +99,7 @@ enum ModuleCanonique {
     ModuleCanonique.dossiers => Routes.adminPersonnes,
     ModuleCanonique.classes => Routes.adminOperationsGroupes,
     ModuleCanonique.admissions => Routes.adminPersonnesDossiers,
-    ModuleCanonique.demandes => Routes.adminOperationsDemandes,
+    ModuleCanonique.demandes => Routes.adminOperationsDemandesCreneaux,
     ModuleCanonique.communications => Routes.adminOperationsCommunications,
   };
 }

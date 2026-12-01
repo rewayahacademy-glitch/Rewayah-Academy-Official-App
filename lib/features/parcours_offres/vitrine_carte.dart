@@ -160,6 +160,16 @@ class CarteVitrineVue extends ConsumerWidget {
                   child: Icon(iconeMoment(heure).repos),
                 ),
               ),
+              // CY-E1 : moins d'une classe de places restantes (le serveur
+              // le dit) ; la seule ligne ajoutee a la carte de #791.
+              if (carte.dernieresPlaces) ...<Widget>[
+                Ecart.hSm,
+                StatusPill(
+                  key: const ValueKey<String>('carte-dernieres-places'),
+                  libelle: t.cy.vitrine.dernieresPlaces,
+                  ton: TonEtat.avertissement,
+                ),
+              ],
               const Spacer(),
               if (choisie)
                 StatusPill(

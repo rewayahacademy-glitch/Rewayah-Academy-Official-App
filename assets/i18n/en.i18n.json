@@ -19538,6 +19538,20 @@
       }
     },
     "codes": {
+      "classe_complete": "This class is full: choose another slot.",
+      "placement_impossible": "This student cannot join this class. Choose another slot.",
+      "creneaux_invalides": "This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.",
+      "creneau_identique": "This is the slot the family already asked for: choose another one.",
+      "aucun_enseignant": "No teacher is free for this slot: choose another one.",
+      "creneau_complet": "This slot has no place left: choose another one.",
+      "famille_injoignable": "The family has no account to tell. Write to them from the student's file.",
+      "creneaux_differents": "These requests are not for the same slot: reload the list.",
+      "trop_de_demandes": "A class brings together 6 requests at most: remove some.",
+      "creation_impossible": "The class is not created: the server refused it. Reload the list and check the requests.",
+      "aucune_contre_proposition": "No other slot is proposed for this request.",
+      "deja_repondu": "You already answered this slot.",
+      "echeance_depassee": "The time to answer has passed. The administration is told.",
+      "plus_de_place": "This class has no place left. The administration will propose something else.",
       "fait": "Done.",
       "deja_fait": "This was already done: nothing was changed.",
       "deja_decide": "Someone else has already decided: {par}, on {le}.",
@@ -19731,7 +19745,7 @@
       },
       "vide": "No open class",
       "videDetail": "Classes come from the proposals in “To open”, or are created by hand.",
-      "voirAOuvrir": "See To open",
+      "voirAOuvrir": "See the slot requests",
       "videFiltre": "No class matches",
       "videFiltreDetail": "Remove a filter or change the search.",
       "erreur": "The class list could not be read. Try again.",
@@ -20710,6 +20724,222 @@
       "langueInconnue": "The course language is not known. Edit your answers, then choose again.",
       "creneauManquant": "Choose three days and a time, then search again.",
       "autre": "This place is no longer offered. Choose another place."
+    }
+  },
+  "cy": {
+    "sources": {
+      "personnalisee": "A place in the showcase",
+      "offre": "A published slot",
+      "classe": "An existing class",
+      "avantVitrine": "No time suited them, before the showcase"
+    },
+    "barre": "Slot requests",
+    "titre": "Slot requests",
+    "contexte": "Families' requests for days and a time, oldest first.",
+    "vue": "Request view",
+    "parCreneau": "By slot",
+    "uneParUne": "One by one",
+    "vide": "No request to handle.",
+    "videDetail": "Every new request from a family arrives here, and a notification tells you.",
+    "videCreneau": "No slot has an open request.",
+    "videCreneauDetail": "Requests for the same slot are grouped here as soon as a family sends one.",
+    "videFiltre": "No request with these filters.",
+    "videFiltreDetail": "Change a filter to see the other requests.",
+    "erreur": "Requests are not loaded: the server did not answer. Try again in a moment.",
+    "sansDonnees": "slot requests",
+    "droit": "Your account is not allowed to see slot requests. Ask the administration for this right.",
+    "suite": "See the next requests",
+    "suiteCreneaux": "See the next slots",
+    "suiteErreur": "The next page is not loaded: the server did not answer. Try again.",
+    "aParis": "{creneau} in Paris",
+    "chezFamille": "{creneau} for the family",
+    "jourHeure": "{jours} at {heure}",
+    "creneau": {
+      "public": "Audience",
+      "langue": "Language",
+      "creneau": "Slot",
+      "demandes": "Requests",
+      "nbSurSeuil": "{nb} of {seuil} to open",
+      "enseignants": "Possible teachers",
+      "places": "Places left",
+      "pret": "Ready to open",
+      "seuilAtteint": "Enough requests, no free teacher",
+      "enAttente": "Waiting for more requests",
+      "demandeDe": "{prenom}, on {date}",
+      "creer": "Create the class with these requests",
+      "creerPour": "Create the class with the requests for {creneau}"
+    },
+    "creer": {
+      "titre": "Create the class",
+      "contexte": "The class brings these {nb} requests together. Each family is told in the app.",
+      "enseignant": "Teacher",
+      "sansEnseignant": "No teacher for now",
+      "sansEnseignantDetail": "Without a teacher, the class waits for one: you will choose them from the class.",
+      "possibles": "{nb} teachers are free for this slot.",
+      "motif": "Class created from slot requests",
+      "envoyer": "Create the class",
+      "fait": "Class created. The families are told."
+    },
+    "ligne": {
+      "eleve": "Student",
+      "famille": "Family",
+      "public": "Audience",
+      "langue": "Language",
+      "creneau": "Slot",
+      "origine": "Origin",
+      "attente": "Waiting",
+      "prisePar": "Taken on",
+      "sansNom": "Student without a name",
+      "personne": "Nobody",
+      "minutes": {
+        "one": "{n} min",
+        "other": "{n} min"
+      },
+      "heures": {
+        "one": "{n} h",
+        "other": "{n} h"
+      },
+      "jours": {
+        "one": "{n} d",
+        "other": "{n} d"
+      },
+      "priseParLe": "{nom}, on {date}",
+      "aucunCreneau": "No slot chosen",
+      "attenteDepassee": "Waiting for more than {heures} hours",
+      "reponseAcceptee": "The family accepted the proposed slot.",
+      "reponseRefusee": "The family declined the proposed slot.",
+      "echeance": "Answer expected before {date}"
+    },
+    "etats": {
+      "aTraiter": "To handle",
+      "priseEnCharge": "Taken on",
+      "contreProposee": "Other slot proposed",
+      "placee": "Placed",
+      "fermee": "Closed",
+      "avantVitrine": "Before the showcase",
+      "vivantes": "Open",
+      "toutes": "All"
+    },
+    "filtres": {
+      "etat": "Status",
+      "langue": "Language",
+      "toutesLangues": "All languages",
+      "public": "Audience",
+      "tousPublics": "All audiences",
+      "enfants": "Children",
+      "adultes": "Adults"
+    },
+    "actions": {
+      "voir": "See the request",
+      "dossier": "Open the student's file",
+      "prendre": "Take on",
+      "proposer": "Propose another slot",
+      "fermer": "Close the request",
+      "inviter": "Invite to choose in the showcase",
+      "placer": "Place in the chosen class",
+      "vitrine": "See what the family sees"
+    },
+    "detail": {
+      "titre": "{dePrenom}'s request",
+      "prise": "You are following this request. The family knows the administration is looking at it.",
+      "priseAutre": "Taken on by {nom}.",
+      "priseNonConfirmee": "Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.",
+      "raison": "What the family said"
+    },
+    "proposer": {
+      "titre": "Propose another slot",
+      "contexte": "Choose the days one by one, then the time. The time is the family's ({fuseau}).",
+      "jourRang": "Day {rang} of {total}",
+      "joursChoisis": "Chosen days",
+      "joursRetour": "Back removes the last day.",
+      "retirerJour": "Remove the last day",
+      "heure": "Time for the family",
+      "motif": "Why this slot",
+      "motifs": [
+        "A teacher is free for this slot",
+        "A class has room at this time",
+        "The requested slot has no teacher"
+      ],
+      "delai": "The family has 72 hours to accept or decline.",
+      "envoyer": "Propose this slot",
+      "fait": "Slot proposed. The family is told.",
+      "incomplet": "Choose {total} days and a time."
+    },
+    "fermer": {
+      "titre": "Close the request",
+      "contexte": "The family reads this reason. The request is never deleted.",
+      "motif": "Reason for closing",
+      "motifs": [
+        "No teacher is free for this slot",
+        "The family chose another slot",
+        "The family no longer answers"
+      ],
+      "envoyer": "Close the request",
+      "fait": "Request closed. The family is told."
+    },
+    "inviter": {
+      "titre": "Invite to choose in the showcase",
+      "contexte": "The family gets a notification that opens their child's showcase, with the free places.",
+      "motif": "Why this invitation",
+      "motifs": [
+        "Places are free in the showcase",
+        "A new teacher has free slots"
+      ],
+      "envoyer": "Invite the family",
+      "fait": "Invitation sent. The family is told."
+    },
+    "placer": {
+      "motif": "Placement in the class chosen by the family",
+      "fait": "Student placed in the chosen class."
+    },
+    "motifRequis": "Write a reason of 3 to 500 characters.",
+    "nonConfirme": "The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.",
+    "droitGeste": "Your account is not allowed to do this. Ask the administration for it.",
+    "notifications": {
+      "nouvellesDemandes": "{nb} new slot requests to handle.",
+      "nouvelleDemande": "A new slot request is waiting to be handled.",
+      "classePeutOuvrir": "A slot has enough requests: the class can open.",
+      "classePeutOuvrirNb": "{nb} requests for the same slot: the class can open.",
+      "demandeAttend": "A request has been waiting to be taken on for more than {heures} hours.",
+      "demandeAttendSans": "A request has been waiting to be taken on for a long time.",
+      "resumeMatin": "This morning: {aTraiter} requests to handle, {nouvelles} new in 24 hours.",
+      "resumeMatinSans": "The morning summary of slot requests is ready.",
+      "reponseAcceptee": "A family accepted the proposed slot.",
+      "reponseRefusee": "A family declined the proposed slot.",
+      "reponse": "A family answered the proposed slot.",
+      "demandeAnnulee": "A family withdrew a request that was already taken on.",
+      "priseEnCharge": "The administration is looking at your slot request.",
+      "contrePropose": "The administration proposes another slot. Answer in the app.",
+      "contreProposeCreneau": "The administration proposes another slot: {creneau}. Answer in the app.",
+      "placesDisponibles": "Places are free in the showcase. Choose a slot.",
+      "placesDisponiblesPour": "Places are free in the showcase for {prenom}. Choose a slot."
+    },
+    "gestes": {
+      "traiter": "Handle the requests",
+      "voirVitrine": "See the showcase"
+    },
+    "famille": {
+      "etudiee": "The administration is looking at your request.",
+      "etatEtudiee": "Being reviewed by the administration",
+      "etatProposee": "Other slot proposed",
+      "propose": "The administration proposes: {creneau}",
+      "echeance": "Answer before {date}.",
+      "accepter": "Accept this slot",
+      "refuser": "Decline this slot",
+      "accepterPour": "Accept the slot proposed for {prenom}",
+      "refuserPour": "Decline the slot proposed for {prenom}",
+      "acceptee": "Slot accepted. The request goes on with this slot.",
+      "refusee": "Slot declined. The administration is told.",
+      "echeanceDepassee": "The time to answer has passed. The administration is told.",
+      "nonConfirme": "Your answer is not confirmed: the server did not answer. Try again in a moment."
+    },
+    "vitrine": {
+      "dernieresPlaces": "Last places"
+    },
+    "regles": {
+      "lien": "Student's rules",
+      "titre": "{dePrenom}'s rules",
+      "fermer": "Close"
     }
   }
 }

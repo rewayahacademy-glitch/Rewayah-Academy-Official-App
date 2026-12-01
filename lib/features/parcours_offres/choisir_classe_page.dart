@@ -26,6 +26,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/attente_classe/modele_attente.dart';
+import '../../core/communications/visibilite_onglet.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -116,6 +117,44 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
 
   CleVitrine get _cleBase =>
       CleVitrine(eleveId: widget.eleveId, fuseau: widget.fuseau);
+
+  // CY-E1 (`CYCLE-DEMANDE-CRENEAU.md` §3) : la vitrine se relit quand la page
+  // revient (retour sur la page, application de nouveau vue) et toutes les
+  // 60 secondes tant qu'elle est ouverte et vue. Le serveur recalcule les
+  // places a chaque lecture.
+  Timer? _relecture;
+  StreamSubscription<bool>? _retourVue;
+
+  void _relireVitrine() {
+    if (!mounted) return;
+    ref
+      ..invalidate(vitrineProvider)
+      ..invalidate(vitrineSuiteProvider);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final PortVisibilite visibilite = ref.read(portVisibiliteProvider);
+    // Deja lue a une visite precedente : relue a l'arrivee.
+    if (ref.exists(vitrineProvider(_cleBase))) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _relireVitrine());
+    }
+    _relecture = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (visibilite.visible) _relireVitrine();
+    });
+    _retourVue = visibilite
+        .changements()
+        .where((bool vue) => vue)
+        .listen((bool _) => _relireVitrine());
+  }
+
+  @override
+  void dispose() {
+    _relecture?.cancel();
+    unawaited(_retourVue?.cancel());
+    super.dispose();
+  }
 
   CleVitrine _cleVoeu(BrouillonVitrine b) => CleVitrine(
     eleveId: widget.eleveId,
