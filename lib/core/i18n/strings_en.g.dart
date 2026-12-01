@@ -14538,7 +14538,7 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 	@override late final _Traductions$ge$classes$signal$en signal = _Traductions$ge$classes$signal$en._(_root);
 	@override String get vide => 'No open class';
 	@override String get videDetail => 'Classes come from the proposals in “To open”, or are created by hand.';
-	@override String get voirAOuvrir => 'See To open';
+	@override String get voirAOuvrir => 'See the slot requests';
 	@override String get videFiltre => 'No class matches';
 	@override String get videFiltreDetail => 'Remove a filter or change the search.';
 	@override String get erreur => 'The class list could not be read. Try again.';
@@ -50229,7 +50229,7 @@ extension on TraductionsEn {
 			'ge.classes.signal.enseignantNonRecrute' => 'Teacher not yet recruited',
 			'ge.classes.vide' => 'No open class',
 			'ge.classes.videDetail' => 'Classes come from the proposals in “To open”, or are created by hand.',
-			'ge.classes.voirAOuvrir' => 'See To open',
+			'ge.classes.voirAOuvrir' => 'See the slot requests',
 			'ge.classes.videFiltre' => 'No class matches',
 			'ge.classes.videFiltreDetail' => 'Remove a filter or change the search.',
 			'ge.classes.erreur' => 'The class list could not be read. Try again.',

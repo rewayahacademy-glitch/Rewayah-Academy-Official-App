@@ -15091,7 +15091,7 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 	@override late final _Traductions$ge$classes$signal$ar signal = _Traductions$ge$classes$signal$ar._(_root);
 	@override String get vide => 'لا يوجد فصل مفتوح';
 	@override String get videDetail => 'تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.';
-	@override String get voirAOuvrir => 'عرض الفصول التي تنتظر الفتح';
+	@override String get voirAOuvrir => 'عرض طلبات المواعيد';
 	@override String get videFiltre => 'لا يوجد فصل مطابق';
 	@override String get videFiltreDetail => 'أزل عامل تصفية أو غيّر البحث.';
 	@override String get erreur => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.';
@@ -51344,7 +51344,7 @@ extension on TraductionsAr {
 			'ge.classes.signal.enseignantNonRecrute' => 'معلم غير معتمد',
 			'ge.classes.vide' => 'لا يوجد فصل مفتوح',
 			'ge.classes.videDetail' => 'تنشأ الفصول من اقتراحات «تنتظر الفتح»، أو تُنشأ يدويًا.',
-			'ge.classes.voirAOuvrir' => 'عرض الفصول التي تنتظر الفتح',
+			'ge.classes.voirAOuvrir' => 'عرض طلبات المواعيد',
 			'ge.classes.videFiltre' => 'لا يوجد فصل مطابق',
 			'ge.classes.videFiltreDetail' => 'أزل عامل تصفية أو غيّر البحث.',
 			'ge.classes.erreur' => 'تعذّرت قراءة قائمة الفصول. أعد المحاولة.',

@@ -30431,8 +30431,8 @@ class Traductions$ge$classes$fr {
 	/// fr: 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.'
 	String get videDetail => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.';
 
-	/// fr: 'Voir À ouvrir'
-	String get voirAOuvrir => 'Voir À ouvrir';
+	/// fr: 'Voir les demandes de créneaux'
+	String get voirAOuvrir => 'Voir les demandes de créneaux';
 
 	/// fr: 'Aucune classe ne correspond'
 	String get videFiltre => 'Aucune classe ne correspond';
@@ -83662,7 +83662,7 @@ extension on Traductions {
 			'ge.classes.signal.enseignantNonRecrute' => 'Enseignant non recruté',
 			'ge.classes.vide' => 'Aucune classe ouverte',
 			'ge.classes.videDetail' => 'Les classes naissent des propositions de « À ouvrir », ou se créent à la main.',
-			'ge.classes.voirAOuvrir' => 'Voir À ouvrir',
+			'ge.classes.voirAOuvrir' => 'Voir les demandes de créneaux',
 			'ge.classes.videFiltre' => 'Aucune classe ne correspond',
 			'ge.classes.videFiltreDetail' => 'Retirez un filtre ou changez la recherche.',
 			'ge.classes.erreur' => 'La liste des classes n’a pas pu être lue. Réessayez.',

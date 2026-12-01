@@ -436,6 +436,7 @@ void main() {
         '/admin/personnes/candidatures',
         '/admin/personnes/demandes',
         '/admin/operations/demandes',
+        '/admin/operations/demandes-creneaux',
         '/admin/personnes/dossiers',
         '/admin/alertes',
         '/admin/personnes/suppressions',

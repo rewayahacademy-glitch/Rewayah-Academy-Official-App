@@ -55,7 +55,7 @@ void main() {
       Routes.controleur,
       Routes.admin,
       Routes.adminPersonnesDossiers,
-      Routes.adminOperationsRegroupements,
+      Routes.adminOperationsDemandesCreneaux,
       Routes.adminOperationsOffres,
       Routes.adminOperationsPilotage,
       Routes.adminSecuriteAuditJournal,

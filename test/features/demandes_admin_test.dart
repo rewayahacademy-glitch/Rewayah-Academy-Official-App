@@ -1,11 +1,9 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
@@ -13,8 +11,7 @@ import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/bento_tile.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
-import 'package:rewayah_academy/core/widgets/skeleton.dart';
-import 'package:rewayah_academy/features/admin_demandes/demandes_page.dart';
+import 'package:rewayah_academy/features/admin_personnes/feuille_regles_eleve.dart';
 
 import '../support/harnais.dart';
 
@@ -77,9 +74,18 @@ Future<void> _monter(
   required FauxServiceAdmin admin,
   FauxServiceRegles? regles,
 }) async {
+  // CY-E1 : la feuille de regles s'ouvre depuis le dossier de l'eleve ; elle
+  // se monte seule, pour le sujet de la premiere demande de la file.
   await tester.pumpWidget(
     hote(
-      const DemandesPage(),
+      Scaffold(
+        body: SingleChildScrollView(
+          child: FeuilleRegles(
+            profilId: admin.file.first.sujetId,
+            prenom: admin.file.first.sujetPrenom,
+          ),
+        ),
+      ),
       surcharges: <Override>[
         serviceAdminProvider.overrideWithValue(admin),
         serviceReglesProvider.overrideWithValue(regles ?? _regles()),
@@ -90,208 +96,6 @@ Future<void> _monter(
 }
 
 void main() {
-  testWidgets('la premiere lecture montre un squelette', (
-    WidgetTester tester,
-  ) async {
-    final Completer<List<Demande>> reponse = Completer<List<Demande>>();
-
-    await tester.pumpWidget(
-      hote(
-        const DemandesPage(),
-        surcharges: <Override>[
-          serviceAdminProvider.overrideWithValue(FauxServiceAdmin()),
-          serviceReglesProvider.overrideWithValue(_regles()),
-          demandesProvider.overrideWith((_) => reponse.future),
-        ],
-      ),
-    );
-    await tester.pump();
-
-    expect(find.byType(Skeleton), findsOneWidget);
-    expect(find.text(t.commun.chargement), findsNothing);
-
-    reponse.complete(const <Demande>[]);
-    await tester.pumpAndSettle();
-  });
-
-  group('ADM-06 : une demande a la fois, et le verdict en dernier', () {
-    testWidgets('une seule demande est presentee, jamais une grille', (
-      WidgetTester tester,
-    ) async {
-      _fenetreHaute(tester);
-      await _monter(
-        tester,
-        admin: FauxServiceAdmin()
-          ..file = <Demande>[
-            _demande(),
-            _demande(id: 'req2', prenom: 'Moussa'),
-          ],
-      );
-
-      expect(find.text('Aissatou'), findsOneWidget);
-      expect(find.text('Moussa'), findsNothing);
-      expect(find.text(t.admin.demandes.restantes(n: 2)), findsOneWidget);
-    });
-
-    testWidgets('le constat, puis les regles, puis le jugement', (
-      WidgetTester tester,
-    ) async {
-      _fenetreHaute(tester);
-      await _monter(
-        tester,
-        admin: FauxServiceAdmin()..file = <Demande>[_demande()],
-      );
-
-      // Meme ordre qu'a `ADM-02` : ce qui permet de juger est au-dessus du
-      // jugement, et la feuille de regles en fait partie.
-      final double yConstat = tester
-          .getTopLeft(find.text(t.admin.demandes.reclame))
-          .dy;
-      final double yRegles = tester
-          .getTopLeft(
-            find.text(t.admin.demandes.feuille(dePrenom: deDevant('Aissatou'))),
-          )
-          .dy;
-      final double yVerdict = tester
-          .getTopLeft(find.text(t.admin.demandes.verdict))
-          .dy;
-
-      expect(yConstat, lessThan(yRegles));
-      expect(yRegles, lessThan(yVerdict));
-    });
-
-    testWidgets('la demande dit qui, quand, sur qui et ce qu elle reclame', (
-      WidgetTester tester,
-    ) async {
-      _fenetreHaute(tester);
-      await _monter(
-        tester,
-        admin: FauxServiceAdmin()..file = <Demande>[_demande()],
-      );
-
-      expect(
-        find.text(
-          t.admin.demandes.faitePar(
-            date: '06/09/2026',
-            role: t.admin.demandes.roleGuardian,
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          LibellesGroupe.insecable(
-            t.admin.demandes.reclameRegle(
-              regle: t.admin.demandes.regleDuree,
-              valeur: '30',
-            ),
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Elle decroche apres quarante minutes.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('accorder ne demande pas de motif', (
-      WidgetTester tester,
-    ) async {
-      _fenetreHaute(tester);
-      final FauxServiceAdmin admin = FauxServiceAdmin()
-        ..file = <Demande>[_demande()];
-      await _monter(tester, admin: admin);
-
-      await tester.tap(
-        find.widgetWithText(ActionPrincipale, t.admin.demandes.accorder),
-      );
-      await tester.pumpAndSettle();
-
-      expect(admin.verdicts, hasLength(1));
-      expect(admin.verdicts.single.demandeId, 'req1');
-      expect(admin.verdicts.single.accepte, isTrue);
-      expect(admin.verdicts.single.motif, isNull);
-    });
-
-    testWidgets('un refus sans motif ne part pas', (WidgetTester tester) async {
-      _fenetreHaute(tester);
-      final FauxServiceAdmin admin = FauxServiceAdmin()
-        ..file = <Demande>[_demande()];
-      await _monter(tester, admin: admin);
-
-      await tester.tap(
-        find.widgetWithText(ActionPrincipale, t.admin.demandes.refuser),
-      );
-      await tester.pumpAndSettle();
-
-      // La base refuse aussi un verdict negatif sans motif : l'ecran ne fait
-      // que l'annoncer plus tot.
-      expect(find.text(t.admin.demandes.motifRequis), findsOneWidget);
-      final Finder refuser = find.widgetWithText(
-        ActionPrincipale,
-        t.admin.demandes.refuser,
-      );
-      // Jamais grise (K-56) : presse sans motif, il dit ce qui manque.
-      expect(tester.widget<ActionPrincipale>(refuser).onPress, isNotNull);
-      await tester.tap(refuser);
-      await tester.pumpAndSettle();
-      expect(find.text(t.formulaire.motif.manque), findsOneWidget);
-      expect(admin.verdicts, isEmpty);
-
-      // FORM-L1 : « Autre » ouvre le champ libre.
-      await tester.tap(find.byKey(SelecteurMotif.cleAutre));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byType(TextField),
-        'La duree actuelle a ete posee la semaine derniere.',
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(refuser);
-      await tester.pumpAndSettle();
-
-      expect(admin.verdicts.single.accepte, isFalse);
-      expect(
-        admin.verdicts.single.motif,
-        'La duree actuelle a ete posee la semaine derniere.',
-      );
-    });
-
-    testWidgets('une file vide est une invitation, pas un ecran mort', (
-      WidgetTester tester,
-    ) async {
-      await _monter(tester, admin: FauxServiceAdmin());
-
-      expect(find.text(t.admin.demandes.aucune), findsOneWidget);
-      expect(find.text(t.admin.demandes.aucuneDetail), findsOneWidget);
-    });
-
-    testWidgets('une panne laisse reessayer', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        admin: FauxServiceAdmin()..erreurFile = StateError('reseau'),
-      );
-
-      expect(find.text(t.commun.reessayer), findsOneWidget);
-    });
-
-    // EA-HORS-LIGNE-1b : une panne quelconque, en ligne, n'est pas « Pas de
-    // reseau », et une file qui n'a pas charge n'a rien de consultable.
-    testWidgets(
-      'une panne dit que la file n a pas charge, pas « Pas de reseau »',
-      (WidgetTester tester) async {
-        await _monter(
-          tester,
-          admin: FauxServiceAdmin()..erreurFile = StateError('reseau'),
-        );
-
-        expect(find.text(t.admin.demandes.erreurFile), findsOneWidget);
-        expect(find.textContaining(t.reseau.horsLigne), findsNothing);
-        expect(find.textContaining('consultable'), findsNothing);
-      },
-    );
-  });
-
   group('La feuille de regles : la plateforme et l applique, cote a cote', () {
     testWidgets('les deux valeurs sont lisibles sans calcul mental', (
       WidgetTester tester,

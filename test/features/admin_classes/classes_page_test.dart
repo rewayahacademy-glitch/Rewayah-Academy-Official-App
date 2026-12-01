@@ -122,7 +122,7 @@ Future<void> _monter(
   ecran: (_) => ClassesPage(vueInitiale: vue, presentationInitiale: aff),
   autres: <String>[
     '/admin/classes/projection',
-    '/admin/classes/a-ouvrir',
+    '/admin/operations/demandes-creneaux',
     '/admin/classes/:groupeId',
   ],
   surcharges: _surcharges(faux ?? FauxClasses(lignes: _classes())),
@@ -322,7 +322,10 @@ void main() {
       expect(find.text(c.vide), findsOneWidget);
       await tester.tap(find.text(c.voirAOuvrir));
       await laisser(tester);
-      expect(find.text('temoin:/admin/classes/a-ouvrir'), findsOneWidget);
+      expect(
+        find.text('temoin:/admin/operations/demandes-creneaux'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('erreur : phrase et « Reessayer »', (tester) async {

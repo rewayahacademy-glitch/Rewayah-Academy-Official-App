@@ -499,8 +499,12 @@ void main() {
       (BentoVivant.cleMessages, 'messages', Routes.adminCommunicationsMessages),
       (BentoVivant.cleCourriels, 'courriels', Routes.adminOperationsCourriels),
       (BentoVivant.cleDossiers, 'dossiers', Routes.adminPersonnesDossiers),
-      (BentoVivant.cleDemandes, 'demandes', Routes.adminOperationsDemandes),
-      (BentoVivant.cleEleves, 'eleves', Routes.adminOperationsRegroupements),
+      (
+        BentoVivant.cleDemandes,
+        'demandes',
+        Routes.adminOperationsDemandesCreneaux,
+      ),
+      (BentoVivant.cleEleves, 'eleves', Routes.adminOperationsDemandesCreneaux),
       (BentoVivant.cleCahiers, 'cahiers', Routes.adminPedagogieQualite),
       (
         BentoVivant.cleIncidents,

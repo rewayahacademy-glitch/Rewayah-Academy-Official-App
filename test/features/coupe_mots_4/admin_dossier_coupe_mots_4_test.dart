@@ -13,7 +13,7 @@ import 'package:rewayah_academy/core/dossier/selecteur_fichier.dart';
 import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
-import 'package:rewayah_academy/features/admin_demandes/demandes_page.dart';
+import 'package:rewayah_academy/features/admin_personnes/feuille_regles_eleve.dart';
 import 'package:rewayah_academy/features/dossier/depot_piece_page.dart';
 
 import '../../support/aucun_mot_coupe.dart';

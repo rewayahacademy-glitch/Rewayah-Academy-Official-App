@@ -30,7 +30,6 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
-import 'package:rewayah_academy/features/admin_demandes/demandes_page.dart';
 import 'package:rewayah_academy/features/admin_dossiers/dossiers_page.dart';
 import 'package:rewayah_academy/features/admin_tableau/tableau_de_bord_page.dart';
 import 'package:rewayah_academy/features/appareils/ajouter_enfant_page.dart';
@@ -580,16 +579,6 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
       _enveloppe(const DossiersPage(), direction: d, echelleTexte: e),
       surcharges: <Override>[
         serviceValidationProvider.overrideWithValue(FauxServiceValidation()),
-      ],
-    ),
-  ),
-  _EcranAVerifier(
-    'ADM-06',
-    (TextDirection d, double e) => hote(
-      _enveloppe(const DemandesPage(), direction: d, echelleTexte: e),
-      surcharges: <Override>[
-        serviceAdminProvider.overrideWithValue(FauxServiceAdmin()),
-        serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
       ],
     ),
   ),
