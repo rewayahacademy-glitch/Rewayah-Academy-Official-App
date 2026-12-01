@@ -229,7 +229,8 @@ void main() {
             portVitrineProvider.overrideWithValue(VitrineDemo()),
           ],
         );
-        expect(find.text(t.vitrine.choisir), findsWidgets);
+        // VT-STOCK-E : le parcours de la vitrine s'ouvre sur les jours.
+        expect(find.text(t.vitrine.jours1), findsOneWidget);
         debugPrint(
           'PNG ${await capturer(tester, 'la4_offres_390x844_${mode.name}')}',
         );
@@ -256,7 +257,8 @@ void main() {
             portVitrineProvider.overrideWithValue(VitrineDemo()),
           ],
         );
-        expect(find.text(t.vitrine.choisir), findsWidgets);
+        // VT-STOCK-E : le parcours de la vitrine s'ouvre sur les jours.
+        expect(find.text(t.vitrine.jours1), findsOneWidget);
         debugPrint(
           'PNG ${await capturer(tester, 'la4_offres_1440x900_${mode.name}')}',
         );

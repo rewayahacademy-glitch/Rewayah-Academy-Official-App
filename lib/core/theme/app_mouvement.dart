@@ -362,16 +362,20 @@ abstract final class AppMouvement {
   /// reste lisible ce temps en tete de la salle, puis s'efface seul.
   static const Duration annonceGesteMaintien = Duration(seconds: 6);
 
-  /// VT-F (maquette de la vitrine, 29/11/2026) : la recherche animee des
-  /// creneaux dure environ trois secondes ; ses etapes se cochent toutes les
-  /// 700 ms, la semaine s'allume case par case, un balayage la parcourt.
-  static const Duration vitrineRecherche = Duration(milliseconds: 3000);
+  /// VT-STOCK-E (directeur, 01/12/2026) : la recherche des places tourne
+  /// tant que le serveur repond, et au moins ce temps, pour qu'on la voie.
+  static const Duration vitrineRechercheMin = Duration(milliseconds: 1500);
 
-  /// VT-F : l'ecart entre deux etapes de la recherche.
-  static const Duration vitrineEtape = Duration(milliseconds: 700);
+  /// VT-STOCK-E : au-dela de ce temps sans reponse, la recherche le dit et
+  /// propose « Reessayer ».
+  static const Duration vitrineRechercheTrop = Duration(seconds: 10);
 
-  /// VT-F : le balayage de la semaine pendant la recherche.
-  static const Duration vitrineBalayage = Duration(milliseconds: 2400);
+  /// VT-STOCK-E : l'ecart entre deux coches de la recherche.
+  static const Duration vitrineEtape = Duration(milliseconds: 350);
+
+  /// VT-STOCK-E : un passage du balayage sur la semaine, en boucle tant que
+  /// le serveur cherche.
+  static const Duration vitrineBalayage = Duration(milliseconds: 1200);
 
   /// VT-F : une carte monte (opacite et 28 points), 400 ms.
   static const Duration vitrineMontee = Duration(milliseconds: 400);

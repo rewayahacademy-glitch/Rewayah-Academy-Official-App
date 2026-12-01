@@ -44,6 +44,9 @@ class PageParcours extends StatelessWidget {
     super.key,
     this.explication,
     this.onRetour,
+    this.onQuitter,
+    this.pourquoiInactif,
+    this.colonneLarge = false,
     this.enCours = false,
     this.minutesRestantes,
     this.souscription,
@@ -73,11 +76,26 @@ class PageParcours extends StatelessWidget {
   /// Le retour a la page precedente. `null` sur la premiere.
   final VoidCallback? onRetour;
 
+  /// Quitter le parcours sans rien perdre (la croix de la rangee d'etape).
+  final VoidCallback? onQuitter;
+
+  /// VT-STOCK-E (directeur, 01/12/2026 : « jamais un bouton Continuer grise
+  /// sans explication ») : tant que [onAction] est nul, cette phrase dit ce
+  /// qu'il reste a faire et **remplace** le bouton, qui n'est pas rendu
+  /// grise. Nulle : le comportement d'avant (bouton inerte).
+  final String? pourquoiInactif;
+
+  /// Vrai pour une etape de choix : la colonne large de [PageEtape].
+  final bool colonneLarge;
+
   /// Vrai pendant un envoi.
   final bool enCours;
 
   /// Le temps restant estime, en minutes.
   final int? minutesRestantes;
+
+  /// La phrase qui remplace le bouton tant qu'il ne peut pas aboutir.
+  static const Key attenteKey = ValueKey<String>('page-parcours-attente');
 
   /// Une ligne sous le bouton, pour un refus ou une precision.
   final Widget? souscription;
@@ -88,10 +106,13 @@ class PageParcours extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
 
+    final String? attente = onAction == null ? pourquoiInactif : null;
     return PageEtape(
       numero: numero,
       total: total,
       onRetour: onRetour,
+      onQuitter: onQuitter,
+      colonneLarge: colonneLarge,
       action: Column(
         // Telephone : le bouton prend la bande du pouce. Ailleurs : chaque
         // ligne garde sa largeur, rangee au bord de fin (voir [PageEtape]).
@@ -101,13 +122,26 @@ class PageParcours extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (souscription != null) ...<Widget>[souscription!, Ecart.vMd],
-          ActionPrincipale(
-            libelle: libelleAction,
-            onPress: onAction,
-            enCours: enCours,
-            pilule: true,
-            fleche: true,
-          ),
+          if (attente != null)
+            Semantics(
+              liveRegion: true,
+              child: TexteSansCoupure(
+                attente,
+                key: PageParcours.attenteKey,
+                textAlign: telephone ? TextAlign.center : TextAlign.end,
+                style: palette.inkMuted.applyTo(
+                  textes.bodyMedium ?? const TextStyle(),
+                ),
+              ),
+            )
+          else
+            ActionPrincipale(
+              libelle: libelleAction,
+              onPress: onAction,
+              enCours: enCours,
+              pilule: true,
+              fleche: true,
+            ),
           if (minutesRestantes != null) ...<Widget>[
             Ecart.vSm,
             Text(

@@ -1,15 +1,10 @@
-// VT-F : les phrases de l'ecran « Choisir la classe ». Aucune logique de
-// classement ici : l'ordre, les etats et les raisons viennent du serveur.
+// VT-STOCK-E (01/12/2026) : les phrases du parcours « Choisir un creneau ».
+// Aucune logique de classement ici : l'ordre et les places viennent du serveur.
 
 import '../../core/i18n/strings.g.dart';
+import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/vitrine.dart';
-
-/// L'etat d'une carte, en mots (jamais un nombre).
-String phraseEtat(EtatCarteVitrine etat) => switch (etat) {
-  EtatCarteVitrine.place => t.vitrine.etatPlace,
-  EtatCarteVitrine.ouvreBientot => t.vitrine.etatOuvre,
-  EtatCarteVitrine.enFormation => t.vitrine.etatFormation,
-};
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 
 /// Le cote d'une classe ; `null` pour une classe mixte (la carte ne le dit pas).
 String? phraseCote(CoteVitrine? cote) => switch (cote) {
@@ -20,17 +15,34 @@ String? phraseCote(CoteVitrine? cote) => switch (cote) {
   CoteVitrine.mixte || null => null,
 };
 
-/// Une raison du classement, dite sans chiffre ; `null` pour un code que cette
-/// version ne sait pas dire (la raison n'est alors pas affichee).
-String? phraseRaison(RaisonVitrine raison) => switch (raison.code) {
-  'HORAIRE_IDENTIQUE' => t.vitrine.raisonHoraireIdentique,
-  'HORAIRE_PROCHE' => t.vitrine.raisonHoraireProche,
-  'HORAIRE_PAR_MOMENTS' => t.vitrine.raisonHoraireMoments,
-  'HORAIRE_PAR_DISPONIBILITES' => t.vitrine.raisonHoraireDisponibilites,
-  'NIVEAU_IDENTIQUE' => t.vitrine.raisonNiveau,
-  'ETAPE_IDENTIQUE' => t.vitrine.raisonEtape,
-  _ => null,
+/// Le public d'une carte (« Garcons », « Filles », « Hommes », « Femmes ») ;
+/// `null` pour une classe mixte.
+String? phrasePublic(CoteVitrine? cote) => switch (cote) {
+  CoteVitrine.filles => t.vitrine.publicFilles,
+  CoteVitrine.garcons => t.vitrine.publicGarcons,
+  CoteVitrine.femmes => t.vitrine.publicFemmes,
+  CoteVitrine.hommes => t.vitrine.publicHommes,
+  CoteVitrine.mixte || null => null,
 };
+
+/// La tranche d'age dite avec les textes de l'application, depuis le **code**
+/// de la cohorte (`enfant_6_9`, `adulte_18_plus`), jamais avec le nom francais
+/// rendu par le serveur (l'arabe affichait « a 9 ans 6 »). `null` pour un code
+/// qui ne se lit pas : aucune tranche n'est alors ecrite.
+String? libelleTranche(String? code) {
+  if (code == null) return null;
+  final RegExpMatch? entre = RegExp(r'_(\d+)_(\d+)$').firstMatch(code);
+  if (entre != null) {
+    return LibellesGroupe.insecable(
+      t.vitrine.trancheEntre(de: entre.group(1)!, a: entre.group(2)!),
+    );
+  }
+  final RegExpMatch? plus = RegExp(r'_(\d+)_plus$').firstMatch(code);
+  if (plus != null) {
+    return LibellesGroupe.insecable(t.vitrine.tranchePlus(de: plus.group(1)!));
+  }
+  return null;
+}
 
 /// Une heure, telle qu'elle se lit chez la famille.
 String libelleHeureVitrine(int heure, [int minute = 0]) =>
@@ -40,18 +52,23 @@ String libelleHeureVitrine(int heure, [int minute = 0]) =>
 String libelleJourVitrine(int jour) =>
     jour >= 1 && jour <= 7 ? t.disponibilites.joursLongs[jour - 1] : '';
 
-/// Le jour d'une puce, comme la maquette le dit : « Mer. », « Sam. » (trois
-/// lettres et un point, majuscule) ; en arabe, le nom entier.
-String libellePuceJour(int jour) {
-  final String long = libelleJourVitrine(jour);
-  if (long.isEmpty || LocaleSettings.currentLocale == AppLocale.ar) return long;
-  final String court = long.length <= 3 ? long : long.substring(0, 3);
-  return '${court[0].toUpperCase()}${court.substring(1)}.';
-}
+/// Des mots joints par la virgule de la langue (« ، » en arabe, jamais la
+/// virgule latine).
+String joindre(Iterable<String> mots) => mots.join(t.vitrine.virgule);
+
+/// La premiere lettre en majuscule (« Mardi, jeudi »), sans effet en arabe.
+String majuscule(String texte) =>
+    texte.isEmpty ? texte : '${texte[0].toUpperCase()}${texte.substring(1)}';
+
+/// La premiere lettre en minuscule, pour un groupe pose apres une virgule
+/// (« Garcons de 6 a 9 ans, en francais »).
+String minuscule(String texte) =>
+    texte.isEmpty ? texte : '${texte[0].toLowerCase()}${texte.substring(1)}';
 
 /// Les jours d'une carte, en toutes lettres, dans l'ordre du serveur.
-String joursDeCarte(List<CreneauVitrine> creneaux) =>
-    creneaux.map((CreneauVitrine c) => libelleJourVitrine(c.jour)).join(', ');
+String joursDeCarte(List<CreneauVitrine> creneaux) => majuscule(
+  joindre(creneaux.map((CreneauVitrine c) => libelleJourVitrine(c.jour))),
+);
 
 /// Les heures d'une carte : une seule quand elles coincident, sinon chacune.
 String heuresDeCarte(List<CreneauVitrine> creneaux) {
@@ -63,9 +80,18 @@ String heuresDeCarte(List<CreneauVitrine> creneaux) {
   return heures.join(' / ');
 }
 
-/// Le titre public de l'enseignant, ecrit avec une majuscule.
-String titrePublicEcrit(String titre) =>
-    titre.isEmpty ? titre : '${titre[0].toUpperCase()}${titre.substring(1)}';
+/// « Mardi, jeudi, samedi a 17:00 » : le creneau d'une carte en une phrase.
+String creneauDeCarte(CarteVitrine c) => t.vitrine.creneauTexte(
+  jours: joursDeCarte(c.creneaux),
+  heure: heuresDeCarte(c.creneaux),
+);
+
+/// Le rang d'un jour choisi : « 1er : mardi ».
+String rangJour(int rang, int jour) => switch (rang) {
+  0 => t.vitrine.jourRang1(jour: libelleJourVitrine(jour)),
+  1 => t.vitrine.jourRang2(jour: libelleJourVitrine(jour)),
+  _ => t.vitrine.jourRang3(jour: libelleJourVitrine(jour)),
+};
 
 /// La phrase d'un choix refuse : une phrase par code, qui dit quoi faire.
 String phraseRefus(RefusChoixVitrine refus, String prenom) => switch (refus) {
@@ -80,7 +106,7 @@ String phraseRefus(RefusChoixVitrine refus, String prenom) => switch (refus) {
   RefusChoixVitrine.photoManquante => t.vitrine.prerequis.photo(prenom: prenom),
   RefusChoixVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
   RefusChoixVitrine.langueInconnue => t.vitrine.refus.langueInconnue,
-  RefusChoixVitrine.creneauManquant => t.vitrine.voeuManque,
+  RefusChoixVitrine.creneauManquant => t.vitrine.refus.creneauManquant,
   RefusChoixVitrine.cartePerimee => t.vitrine.refus.cartePerimee,
   RefusChoixVitrine.placePrise => t.vitrine.refus.placePrise,
   RefusChoixVitrine.demandeEnCours => t.vitrine.refus.demandeEnCours,
@@ -88,19 +114,29 @@ String phraseRefus(RefusChoixVitrine refus, String prenom) => switch (refus) {
   RefusChoixVitrine.autre => t.vitrine.refus.autre,
 };
 
-/// Le public d'une carte, comme la maquette le dit en tete de page (« Garcons »,
-/// « Filles », « Hommes », « Femmes ») ; `null` pour une classe mixte.
-String? phrasePublic(CoteVitrine? cote) => switch (cote) {
-  CoteVitrine.filles => t.vitrine.publicFilles,
-  CoteVitrine.garcons => t.vitrine.publicGarcons,
-  CoteVitrine.femmes => t.vitrine.publicFemmes,
-  CoteVitrine.hommes => t.vitrine.publicHommes,
-  CoteVitrine.mixte || null => null,
-};
+/// La phrase d'un prerequis qui bloque le choix et que le parcours ne regle
+/// pas sur place (le genre et la photo se demandent sur place) ; `null` pour
+/// ceux-la.
+String? phrasePrerequisBloquant(PrerequisVitrine p, String prenom) =>
+    switch (p) {
+      PrerequisVitrine.ficheACompleter ||
+      PrerequisVitrine.photoManquante => null,
+      PrerequisVitrine.familleEnDette => t.vitrine.prerequis.dette,
+      PrerequisVitrine.compteNonValide => t.vitrine.prerequis.compte,
+      PrerequisVitrine.dossierAVerifier => t.vitrine.prerequis.dossier,
+      PrerequisVitrine.pasEncoreAccepte => t.vitrine.prerequis.nonAccepte(
+        prenom: prenom,
+      ),
+      PrerequisVitrine.dejaEnClasse => t.vitrine.prerequis.dejaClasse(
+        prenom: prenom,
+      ),
+      PrerequisVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
+      PrerequisVitrine.autre => t.vitrine.prerequis.autre,
+    };
 
-/// La ligne « N enseignants pour ce creneau » : `null` (aucune ligne) quand le
-/// serveur ne rend rien ou rend 0 ; « Plus de 20 » pour 21 ; « enseignantes »
-/// pour une classe de filles ou de femmes.
+/// La ligne « N enseignants disponibles pour ce creneau » : `null` (aucune
+/// ligne) quand le serveur ne rend rien ou rend 0 ; « Plus de 20 » pour 21 ;
+/// « enseignantes » pour une classe de filles ou de femmes.
 String? phraseEnseignants(int? n, {required bool feminin}) {
   if (n == null || n <= 0) return null;
   if (n >= 21) {
@@ -113,9 +149,23 @@ String? phraseEnseignants(int? n, {required bool feminin}) {
       : t.vitrine.nbEnseignants(n: n);
 }
 
-/// Les noms traduits de langues, separes par des virgules et « et » (jamais un
-/// code).
-String listeLangues(List<String> noms) {
-  if (noms.length < 2) return noms.join();
-  return '${noms.sublist(0, noms.length - 1).join(', ')} ${t.vitrine.et} ${noms.last}';
+/// Le nom d'une langue de cours, dans la langue de l'application, en
+/// minuscule dans une phrase (jamais un code a l'ecran). `null` quand la
+/// langue est inconnue.
+String? nomLangueVitrine(String? code, List<LangueCours> lues) {
+  final String? connu = switch (code) {
+    'poular' => t.vitrine.langues.poular,
+    'francais' => t.vitrine.langues.francais,
+    'english' => t.vitrine.langues.english,
+    'man' => t.vitrine.langues.man,
+    'ar' => t.vitrine.langues.ar,
+    'pt' => t.vitrine.langues.pt,
+    _ => null,
+  };
+  if (connu != null) return connu;
+  final String? lu = lues
+      .where((LangueCours x) => x.code == code)
+      .firstOrNull
+      ?.nom;
+  return lu == null || lu.isEmpty ? null : lu.toLowerCase();
 }

@@ -44,6 +44,7 @@ abstract final class ClesVitrine {
   /// Une carte.
   static const Set<String> carte = <String>{
     'carte',
+    'sorte',
     'etat',
     'conseillee',
     'creneaux',
@@ -100,23 +101,49 @@ abstract final class ClesVitrine {
   };
 }
 
-/// L'etat d'une carte, en trois mots (VT-4) : jamais un nombre.
+/// L'etat d'une carte tel que le serveur le rend. VT-STOCK (directeur,
+/// 01/12/2026 : « une vitrine veut dire qu'on a ca en stock ») : l'ecran dit
+/// « Place disponible » pour toute carte rendue ; l'etat ne sert qu'a lire le
+/// serveur, jamais a dire qu'on cherche.
 enum EtatCarteVitrine {
-  /// Une classe ouverte, avec enseignant, a une place a ce creneau.
+  /// Une place : classe ouverte, ou cellule de la vitrine (VT-STOCK-S).
   place,
 
-  /// Le minimum de demandes est atteint, ou une classe attend son enseignant.
+  /// Une classe dont la direction prepare l'ouverture.
   ouvreBientot,
 
-  /// Le creneau est publie et attend d'autres familles.
-  enFormation;
+  /// Un creneau publie par la direction.
+  publie;
 
-  /// Lit la valeur du serveur ; un mot inconnu se lit comme « en formation »,
-  /// l'etat qui ne promet rien.
+  /// Lit la valeur du serveur ; un mot inconnu se lit comme [publie].
   static EtatCarteVitrine depuisSql(Object? valeur) => switch (valeur) {
     'place' => EtatCarteVitrine.place,
     'ouvre_bientot' => EtatCarteVitrine.ouvreBientot,
-    _ => EtatCarteVitrine.enFormation,
+    _ => EtatCarteVitrine.publie,
+  };
+}
+
+/// D'ou vient une carte (cle `sorte`) : une classe, un creneau publie, ou une
+/// cellule produite par le moteur a la lecture (VT-STOCK-S, `sorte: 'cellule'`).
+enum SorteCarteVitrine {
+  /// Une classe ouverte.
+  classe,
+
+  /// Un creneau publie.
+  offre,
+
+  /// Une cellule : un triplet de jours, une heure, des enseignants prets.
+  cellule,
+
+  /// Une sorte que cette version ne connait pas : la carte reste lisible.
+  autre;
+
+  /// Lit la valeur du serveur.
+  static SorteCarteVitrine depuisSql(Object? valeur) => switch (valeur) {
+    'classe' => SorteCarteVitrine.classe,
+    'offre' || 'creneau' => SorteCarteVitrine.offre,
+    'cellule' => SorteCarteVitrine.cellule,
+    _ => SorteCarteVitrine.autre,
   };
 }
 
@@ -231,6 +258,7 @@ class CarteVitrine {
     required this.jeton,
     required this.etat,
     required this.creneaux,
+    this.sorte = SorteCarteVitrine.autre,
     this.conseillee = false,
     this.langue,
     this.cote,
@@ -244,8 +272,11 @@ class CarteVitrine {
   /// Le pointeur opaque de la carte (cle `carte`).
   final String jeton;
 
-  /// L'etat, en mots.
+  /// L'etat lu du serveur.
   final EtatCarteVitrine etat;
+
+  /// D'ou vient la carte (une cellule du moteur, une classe, un creneau).
+  final SorteCarteVitrine sorte;
 
   /// Vrai quand le serveur conseille cette carte.
   final bool conseillee;
@@ -283,6 +314,7 @@ class CarteVitrine {
     final Object? enseignant = json['enseignant'];
     return CarteVitrine(
       jeton: json['carte'] as String? ?? '',
+      sorte: SorteCarteVitrine.depuisSql(json['sorte']),
       etat: EtatCarteVitrine.depuisSql(json['etat']),
       conseillee: json['conseillee'] == true,
       creneaux: <CreneauVitrine>[
@@ -372,8 +404,8 @@ enum ModeVoeuVitrine {
   /// Un voeu simule (rien n'est ecrit).
   simule,
 
-  /// Le serveur ne connait aucun voeu : la premiere question est « Quels
-  /// jours et a quelle heure ? ».
+  /// Le serveur ne connait aucun voeu : le parcours demande les jours et
+  /// l'heure.
   inconnu;
 
   /// Lit la valeur du serveur ; un mot inconnu se lit comme « inconnu ».
@@ -412,7 +444,8 @@ class CreneauVoeu {
   int get hashCode => Object.hash(jour, heure);
 }
 
-/// Le voeu simule : « et si je voulais mercredi 20 h ? » Rien n'est ecrit.
+/// Le voeu de la recherche : les trois jours et l'heure choisis dans le
+/// parcours. Rien n'est ecrit : il sert au serveur a ranger les places.
 @immutable
 class VoeuVitrine {
   /// Cree un voeu.
@@ -491,18 +524,18 @@ class SujetVitrine {
   }
 }
 
-/// Ce que le serveur dit de la liste vide.
+/// Ce que le serveur dit apres la liste.
 enum SuiteVitrine {
-  /// Aucune offre n'est publiee : « Les creneaux ouvrent bientot ».
+  /// Aucune place n'existe pour cet eleve.
   aucunCreneauPublie,
 
-  /// Des cartes existent ; le lien « Aucun de ces creneaux » reste offert.
-  voeuPersonnalisePossible;
+  /// D'autres places peuvent suivre (page suivante).
+  autres;
 
   /// Lit le code du serveur.
   static SuiteVitrine depuisSql(Object? code) => code == 'AUCUN_CRENEAU_PUBLIE'
       ? SuiteVitrine.aucunCreneauPublie
-      : SuiteVitrine.voeuPersonnalisePossible;
+      : SuiteVitrine.autres;
 }
 
 /// Une page de la vitrine, telle que le serveur la rend.
@@ -576,7 +609,7 @@ enum RefusChoixVitrine {
   /// La langue du cours n'est pas connue.
   langueInconnue,
 
-  /// Un creneau personnalise sans jour ni heure.
+  /// Le serveur n'a recu ni jours ni heure.
   creneauManquant,
 
   /// La carte n'existe plus (les cartes ont change).

@@ -1,557 +1,362 @@
-// VT-F : l'accueil de la vitrine (un seul bouton plein, « Trouver les meilleurs
-// creneaux ») et la recherche animee d'environ trois secondes, comme la
-// maquette `classes.html` (6. Vitrine, v2 du 29/11) les dessine.
-//
-// Les etapes montrent ce que le serveur regarde vraiment : les heures de la
-// famille, les enseignants qui parlent sa langue, les classes de sa tranche
-// d'age, puis les creneaux rendus. Le nombre d'enseignants n'est dit que si le
-// serveur le rend. Sous « reduire les animations » : aucune attente, les
-// resultats directs (le fondu court est pose par `MonteVitrine`).
+// VT-STOCK-E (directeur, 01/12/2026) : la recherche des places. Elle tourne
+// PENDANT que le serveur range les places (`vitrine_pour_eleve` avec les jours
+// et l'heure), au moins [AppMouvement.vitrineRechercheMin] pour qu'on la voie,
+// et s'arrete quand le serveur repond. Au-dela de
+// [AppMouvement.vitrineRechercheTrop] sans reponse : la phrase vraie et
+// « Reessayer ». Le mouvement : un balayage passe sur les sept jours de la
+// semaine (les trois jours choisis allumes), les lignes se cochent. Sous
+// « reduire les animations » : aucun balayage, aucune attente minimale, les
+// coches s'affichent fixes.
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/offres/port_vitrine.dart';
 import '../../core/offres/vitrine.dart';
-import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/reseau/etat_sans_donnees.dart';
+import '../../core/reseau/service_reseau.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/etat_systeme.dart';
 import 'libelles_vitrine.dart';
-import 'vitrine_carte.dart';
 
-const List<int> _heuresGrille = <int>[10, 13, 15, 17, 19, 21];
-
-/// Le cadre des deux premieres phases : une carte blanche, un panneau teinte
-/// (le soir) et, dessous, l'action.
-class _CadrePhase extends StatelessWidget {
-  const _CadrePhase({required this.panneau, required this.pied, super.key});
-
-  final Widget panneau;
-  final Widget pied;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.surfaceRaised.background,
-        borderRadius: AppRadius.arrondiLg,
-        border: Border.fromBorderSide(palette.contourCarte.asBorderSide()),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.moment(MomentDuJour.soir).fond,
-                borderRadius: AppRadius.arrondiMd,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xxl),
-                child: panneau,
-              ),
-            ),
-            Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: pied),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// La semaine chez la famille : sept jours, six heures. Pendant la recherche,
-/// un balayage la parcourt et les cases s'allument ; les creneaux rendus par
-/// le serveur ressortent a la fin.
-class SemaineVitrine extends StatelessWidget {
-  /// Cree la grille. [avance] va de 0 a 1 ; [cartes] sont les creneaux rendus.
-  const SemaineVitrine({
-    required this.avance,
-    this.cartes = const <CarteVitrine>[],
-    super.key,
-  });
-
-  /// L'avancement du balayage.
-  final double avance;
-
-  /// Les creneaux du serveur, une fois lus.
-  final List<CarteVitrine> cartes;
-
-  bool _retenue(int jour, int ligne) {
-    final int debut = _heuresGrille[ligne];
-    final int fin = ligne == _heuresGrille.length - 1
-        ? 24
-        : _heuresGrille[ligne + 1];
-    return cartes.any(
-      (CarteVitrine k) => k.creneaux.any(
-        (CreneauVitrine c) =>
-            c.jour == jour && c.heure >= debut && c.heure < fin,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppMoment soir = palette.moment(MomentDuJour.soir);
-    final TextStyle legende = (textes.labelSmall ?? const TextStyle()).copyWith(
-      color: soir.encre,
-    );
-    return Semantics(
-      label: t.vitrine.accueilHeures,
-      child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: palette.surfaceRaised.background,
-            borderRadius: AppRadius.arrondiMd,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    const SizedBox(width: AppSpacing.xxxl + AppSpacing.md),
-                    for (int j = 1; j <= 7; j++)
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            libelleJourVitrine(j).substring(0, 3),
-                            style: legende,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                for (int r = 0; r < _heuresGrille.length; r++)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: Row(
-                      children: <Widget>[
-                        SizedBox(
-                          width: AppSpacing.xxxl + AppSpacing.md,
-                          child: Text(
-                            libelleHeureVitrine(_heuresGrille[r]),
-                            style: legende,
-                          ),
-                        ),
-                        for (int j = 1; j <= 7; j++)
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.xs / 2,
-                              ),
-                              child: SizedBox(
-                                height: AppSpacing.xl,
-                                child: ClipRRect(
-                                  borderRadius: AppRadius.arrondiXs,
-                                  child: ColoredBox(
-                                    color: avance >= 1 && _retenue(j, r)
-                                        ? palette.surfacePrimary.background
-                                        : avance > j / 8
-                                        ? soir.pastille
-                                        : palette.surfaceSunken.background,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Ligne extends StatelessWidget {
-  const _Ligne({required this.icone, required this.titre});
-
-  final IconData icone;
-  final String titre;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppMoment soir = AppPalette.of(context).moment(MomentDuJour.soir);
-    return Row(
-      children: <Widget>[
-        DisqueVitrine(icone: icone, encre: soir.encre, petit: true),
-        Ecart.hMd,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              TexteSansCoupure(
-                titre,
-                style: textes.titleSmall?.copyWith(color: soir.encre),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// L'accueil : « Trouvons le meilleur creneau pour [prenom] ».
-class AccueilVitrine extends StatelessWidget {
-  /// Cree l'accueil.
-  const AccueilVitrine({
+/// La recherche des places d'un eleve.
+class RechercheVitrine extends ConsumerStatefulWidget {
+  /// Cree la recherche. [onTrouve] est appele une fois, quand le serveur a
+  /// repondu et que l'attente minimale est passee.
+  const RechercheVitrine({
+    required this.cle,
     required this.prenom,
-    required this.onTrouver,
+    required this.jours,
+    required this.heure,
+    required this.onTrouve,
     this.langue,
     this.tranche,
     super.key,
   });
 
+  /// La lecture : l'eleve, le fuseau, le voeu (trois jours, une heure).
+  final CleVitrine cle;
+
   /// Le prenom de l'eleve.
   final String prenom;
+
+  /// Les jours choisis (ISO).
+  final List<int> jours;
+
+  /// L'heure choisie, ecrite (« 17:00 »).
+  final String heure;
 
   /// Le nom de la langue du cours, si connu.
   final String? langue;
 
-  /// La tranche d'age, si connue.
+  /// La tranche d'age, ecrite par l'application, si connue.
   final String? tranche;
 
-  /// Lance la recherche.
-  final VoidCallback onTrouver;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppMoment soir = AppPalette.of(context).moment(MomentDuJour.soir);
-    final bool large = MediaQuery.sizeOf(context).width >= 720;
-    final List<Widget> lignes = <Widget>[
-      _Ligne(icone: AppIcons.horloge.repos, titre: t.vitrine.accueilHeures),
-      if (langue != null)
-        _Ligne(
-          icone: AppIcons.langue.repos,
-          titre: t.vitrine.accueilLangue(langue: langue!),
-        ),
-      if (tranche != null)
-        _Ligne(
-          icone: AppIcons.classes.repos,
-          titre: t.vitrine.accueilTranche(tranche: tranche!),
-        ),
-      _Ligne(
-        icone: AppIcons.personne.repos,
-        titre: t.vitrine.accueilEnseignants,
-      ),
-    ];
-    final Widget texte = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        DisqueVitrine(icone: AppIcons.etoile.repos, encre: soir.encre),
-        Ecart.vMd,
-        Semantics(
-          header: true,
-          child: Text(
-            t.vitrine.accueilTitre(prenom: prenom),
-            style: textes.headlineSmall?.copyWith(color: soir.encre),
-          ),
-        ),
-        Ecart.vSm,
-        Text(
-          t.vitrine.accueilIntro(prenom: prenom),
-          style: textes.bodyMedium?.copyWith(color: soir.encre),
-        ),
-        Ecart.vLg,
-        for (final Widget l in lignes) ...<Widget>[l, Ecart.vMd],
-      ],
-    );
-    return _CadrePhase(
-      key: const ValueKey<String>('vitrine-accueil'),
-      panneau: large
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Expanded(child: texte),
-                Ecart.hXxl,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const SemaineVitrine(avance: 0),
-                      Ecart.vMd,
-                      Text(
-                        LibellesGroupe.insecable(
-                          t.vitrine.accueilGrille(n: _heuresGrille.length * 7),
-                        ),
-                        style: textes.bodyMedium?.copyWith(color: soir.encre),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            )
-          : texte,
-      pied: Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: ActionPrincipale(
-          libelle: t.vitrine.accueilAction,
-          affirmee: true,
-          fleche: true,
-          pleineLargeur: !large,
-          onPress: onTrouver,
-        ),
-      ),
-    );
-  }
-}
-
-/// La recherche : quatre etapes qui se cochent, la semaine qui s'allume, un
-/// balayage. [onTermine] est appele une fois, a la fin ou tout de suite sous
-/// mouvement reduit ; « Passer » l'appelle aussi.
-class RechercheVitrine extends StatefulWidget {
-  /// Cree la recherche.
-  const RechercheVitrine({
-    required this.prenom,
-    required this.cartes,
-    required this.onTermine,
-    this.langue,
-    this.enseignants,
-    super.key,
-  });
-
-  /// Le prenom de l'eleve.
-  final String prenom;
-
-  /// Le nom de la langue du cours, si connu.
-  final String? langue;
-
-  /// Les creneaux rendus par le serveur (la recherche est deja faite).
-  final List<CarteVitrine> cartes;
-
-  /// La phrase du nombre d'enseignants (« 12 enseignants », « Plus de 20 »),
-  /// **seulement si le serveur la rend** ; sinon, aucune ligne.
-  final String? enseignants;
-
   /// La fin de la recherche.
-  final VoidCallback onTermine;
+  final VoidCallback onTrouve;
+
+  /// La cle du message « La recherche prend plus de temps que prevu ».
+  static const Key longueKey = ValueKey<String>('vitrine-recherche-longue');
 
   @override
-  State<RechercheVitrine> createState() => _RechercheVitrineState();
+  ConsumerState<RechercheVitrine> createState() => _RechercheVitrineState();
 }
 
-class _RechercheVitrineState extends State<RechercheVitrine>
+class _RechercheVitrineState extends ConsumerState<RechercheVitrine>
     with SingleTickerProviderStateMixin {
-  AnimationController? _c;
+  AnimationController? _balayage;
+  Timer? _min;
+  Timer? _trop;
+  Timer? _coches;
+  bool _minPasse = false;
+  bool _tropLong = false;
+  int _cochees = 0;
   bool _fini = false;
-
-  void _terminer() {
-    if (_fini) return;
-    _fini = true;
-    widget.onTermine();
-  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_c != null) return;
-    if (AppMouvement.mouvementReduit(context)) {
-      _c = AnimationController(vsync: this);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _terminer();
-      });
-      return;
-    }
+    if (_balayage != null) return;
+    final bool reduit = AppMouvement.mouvementReduit(context);
     final AnimationController c = AnimationController(
       vsync: this,
-      duration: AppMouvement.vitrineRecherche,
+      duration: AppMouvement.vitrineBalayage,
     );
-    _c = c;
-    unawaited(
-      c.forward().whenComplete(() {
-        if (mounted) _terminer();
-      }),
-    );
+    _balayage = c;
+    if (!reduit) unawaited(c.repeat());
+    _armer(reduit: reduit);
+  }
+
+  void _armer({required bool reduit}) {
+    _min?.cancel();
+    _trop?.cancel();
+    _coches?.cancel();
+    _minPasse = reduit;
+    _tropLong = false;
+    _cochees = reduit ? 3 : 0;
+    if (!reduit) {
+      _min = Timer(AppMouvement.vitrineRechercheMin, () {
+        if (mounted) setState(() => _minPasse = true);
+      });
+      _coches = Timer.periodic(AppMouvement.vitrineEtape, (Timer x) {
+        if (!mounted) return;
+        setState(() => _cochees++);
+        if (_cochees >= 3) x.cancel();
+      });
+    }
+    _trop = Timer(AppMouvement.vitrineRechercheTrop, () {
+      if (mounted) setState(() => _tropLong = true);
+    });
+  }
+
+  void _reessayer() {
+    ref.invalidate(vitrineProvider(widget.cle));
+    setState(() => _armer(reduit: AppMouvement.mouvementReduit(context)));
   }
 
   @override
   void dispose() {
-    _c?.dispose();
+    _min?.cancel();
+    _trop?.cancel();
+    _coches?.cancel();
+    _balayage?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppMoment soir = AppPalette.of(context).moment(MomentDuJour.soir);
-    final AppPalette palette = AppPalette.of(context);
+    final AsyncValue<PageVitrine> lecture = ref.watch(
+      vitrineProvider(widget.cle),
+    );
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final bool repondu = lecture.hasValue && !lecture.isLoading;
+    if (repondu && _minPasse && !_fini) {
+      _fini = true;
+      _trop?.cancel();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onTrouve();
+      });
+    }
+    if (lecture.hasError && !lecture.isLoading) {
+      final Object e = lecture.error!;
+      if (e is VitrineIndisponible) {
+        return EmptyState(
+          key: const ValueKey<String>('vitrine-indisponible'),
+          message: t.vitrine.indisponible,
+          icone: AppIcons.creneaux,
+          registre: RegistreVide.subi,
+        );
+      }
+      return horsLigne
+          ? EtatSansDonnees(
+              key: const ValueKey<String>('vitrine-sans-donnees'),
+              quoi: t.vitrine.sansDonnees,
+              onAction: _reessayer,
+            )
+          : EtatSysteme(
+              key: const ValueKey<String>('vitrine-erreur'),
+              nature: NatureEtat.echecServeur,
+              phrase: t.vitrine.erreur,
+              onAction: _reessayer,
+            );
+    }
+    if (_tropLong && !repondu) {
+      return EtatSysteme(
+        key: RechercheVitrine.longueKey,
+        nature: NatureEtat.echecServeur,
+        phrase: t.vitrine.rechercheLongue,
+        onAction: _reessayer,
+      );
+    }
+    final List<String> lignes = <String>[
+      t.vitrine.rechercheJours(heure: widget.heure),
+      if (widget.langue != null)
+        t.vitrine.rechercheEnseignants(langue: widget.langue!)
+      else
+        t.vitrine.rechercheEnseignantsTous,
+      if (widget.tranche != null)
+        t.vitrine.rechercheClasses(tranche: widget.tranche!)
+      else
+        t.vitrine.rechercheClassesAge,
+      t.vitrine.rechercheRangees,
+    ];
+    final AnimationController c = _balayage!;
     final bool large = MediaQuery.sizeOf(context).width >= 720;
-    final String? ens = widget.enseignants;
-    final List<(IconData, String, String?)> etapes =
-        <(IconData, String, String?)>[
-          (
-            AppIcons.horloge.repos,
-            t.vitrine.etapeHeures,
-            t.vitrine.etapeHeuresSous,
-          ),
-          if (widget.langue != null)
-            (
-              AppIcons.personne.repos,
-              t.vitrine.etapeEnseignants(langue: widget.langue!),
-              ens,
+    final Widget liste = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        for (int i = 0; i < lignes.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: _LigneRecherche(
+              texte: lignes[i],
+              // La derniere ligne ne se coche qu'a la reponse du serveur.
+              cochee: i < lignes.length - 1
+                  ? _cochees > i
+                  : repondu && _minPasse,
+              enCours:
+                  (i < lignes.length - 1 ? _cochees == i : _cochees >= i) &&
+                  !(repondu && _minPasse),
+              balayage: c,
             ),
-          (
-            AppIcons.classes.repos,
-            t.vitrine.etapeClasses,
-            t.vitrine.etapeClassesSous,
           ),
-          (
-            AppIcons.etoile.repos,
-            t.vitrine.etapeCreneaux,
-            t.vitrine.etapeCreneauxSous(n: widget.cartes.length),
-          ),
-        ];
-    final AnimationController c = _c!;
-    return AnimatedBuilder(
-      animation: c,
-      builder: (BuildContext context, Widget? _) {
-        final double ms =
-            c.value * AppMouvement.vitrineRecherche.inMilliseconds;
-        final Widget liste = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Semantics(
-              header: true,
-              child: Text(
-                t.vitrine.rechercheTitre(prenom: widget.prenom),
-                style: textes.headlineSmall?.copyWith(color: soir.encre),
+      ],
+    );
+    final Widget semaine = _Semaine(jours: widget.jours, balayage: c);
+    return Semantics(
+      key: const ValueKey<String>('vitrine-recherche'),
+      liveRegion: true,
+      label: t.vitrine.rechercheTitre(prenom: widget.prenom),
+      child: AppCard(
+        child: large
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(child: liste),
+                  Ecart.hXxl,
+                  Expanded(child: semaine),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[semaine, Ecart.vXl, liste],
               ),
+      ),
+    );
+  }
+}
+
+/// Une ligne de la recherche : une coche (ou un disque qui tourne) et sa
+/// phrase. La coche se lit en clair comme en sombre : paire du theme, jamais
+/// une couleur seule (l'icone change aussi).
+class _LigneRecherche extends StatelessWidget {
+  const _LigneRecherche({
+    required this.texte,
+    required this.cochee,
+    required this.enCours,
+    required this.balayage,
+  });
+
+  final String texte;
+  final bool cochee;
+  final bool enCours;
+  final Animation<double> balayage;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final Widget disque = SizedBox.square(
+      dimension: AppSpacing.xxxl,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: cochee
+              ? palette.surfaceSuccess.background
+              : palette.surfaceSunken.background,
+        ),
+        child: Icon(
+          cochee ? AppIcons.succes.repos : AppIcons.horloge.repos,
+          size: AppSpacing.lg,
+          color: cochee
+              ? palette.surfaceSuccess.onBackground
+              : palette.inkMuted.asIconTheme().color,
+        ),
+      ),
+    );
+    return Row(
+      children: <Widget>[
+        ExcludeSemantics(
+          child: enCours && !cochee
+              ? RotationTransition(turns: balayage, child: disque)
+              : disque,
+        ),
+        Ecart.hMd,
+        Expanded(
+          child: TexteSansCoupure(
+            texte,
+            style: (cochee ? palette.inkStrong : palette.inkMuted).applyTo(
+              textes.titleSmall ?? const TextStyle(),
             ),
-            Ecart.vLg,
-            for (int i = 0; i < etapes.length; i++) ...<Widget>[
-              Opacity(
-                opacity: ms >= i * AppMouvement.vitrineEtape.inMilliseconds
-                    ? 1
-                    : 0.35,
-                child: Row(
-                  children: <Widget>[
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color:
-                            ms >=
-                                    i *
-                                            AppMouvement
-                                                .vitrineEtape
-                                                .inMilliseconds +
-                                        AppMouvement
-                                                .vitrineFondu
-                                                .inMilliseconds *
-                                            3 &&
-                                i < etapes.length - 1
-                            ? palette.surfaceSuccess.background
-                            : palette.surfaceRaised.background,
-                      ),
-                      child: SizedBox.square(
-                        dimension: AppSpacing.section,
-                        child: Icon(
-                          ms >=
-                                      i *
-                                              AppMouvement
-                                                  .vitrineEtape
-                                                  .inMilliseconds +
-                                          AppMouvement
-                                                  .vitrineFondu
-                                                  .inMilliseconds *
-                                              3 &&
-                                  i < etapes.length - 1
-                              ? AppIcons.succes.repos
-                              : etapes[i].$1,
-                          size: AppSpacing.xl,
-                          color: soir.encre,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// La semaine : sept jours, les trois choisis allumes, un balayage qui passe
+/// tant que le serveur cherche.
+class _Semaine extends StatelessWidget {
+  const _Semaine({required this.jours, required this.balayage});
+
+  final List<int> jours;
+  final Animation<double> balayage;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: balayage,
+        builder: (BuildContext context, Widget? _) {
+          final double position = balayage.value * 7;
+          return Row(
+            children: <Widget>[
+              for (int j = 1; j <= 7; j++) ...<Widget>[
+                if (j > 1) Ecart.hXs,
+                Expanded(
+                  child: Column(
+                    children: <Widget>[
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          LocaleSettings.currentLocale == AppLocale.ar
+                              ? libelleJourVitrine(j)
+                              : majuscule(
+                                  libelleJourVitrine(j).characters
+                                      .take(3)
+                                      .toString(),
+                                ),
+                          style: palette.inkMuted.applyTo(
+                            textes.labelSmall ?? const TextStyle(),
+                          ),
                         ),
                       ),
-                    ),
-                    Ecart.hMd,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          TexteSansCoupure(
-                            etapes[i].$2,
-                            style: textes.titleSmall?.copyWith(
-                              color: soir.encre,
-                            ),
+                      Ecart.vXs,
+                      SizedBox(
+                        width: double.infinity,
+                        height: AppSpacing.section,
+                        child: ClipRRect(
+                          borderRadius: AppRadius.arrondiSm,
+                          child: ColoredBox(
+                            color: jours.contains(j)
+                                ? palette.surfacePrimary.background
+                                : (position - (j - 1)).abs() < 1
+                                ? palette.surfaceSuccess.background
+                                : palette.surfaceSunken.background,
                           ),
-                          if (etapes[i].$3 != null)
-                            TexteSansCoupure(
-                              etapes[i].$3!,
-                              style: textes.bodySmall?.copyWith(
-                                color: soir.encre,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Ecart.vMd,
-            ],
-          ],
-        );
-        return _CadrePhase(
-          key: const ValueKey<String>('vitrine-recherche'),
-          panneau: Semantics(
-            liveRegion: true,
-            child: large
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      Expanded(child: liste),
-                      Ecart.hXxl,
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            SemaineVitrine(
-                              avance: c.value,
-                              cartes: widget.cartes,
-                            ),
-                            Ecart.vMd,
-                            Text(
-                              t.vitrine.rechercheHeuresVues(
-                                n: widget.cartes.length,
-                              ),
-                              style: textes.titleSmall?.copyWith(
-                                color: soir.encre,
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ],
-                  )
-                : liste,
-          ),
-          pied: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ActionPrincipale(
-              libelle: t.vitrine.passer,
-              niveau: NiveauAction.tertiaire,
-              pleineLargeur: false,
-              onPress: _terminer,
-            ),
-          ),
-        );
-      },
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -1,26 +1,41 @@
-// VT-F : l'ecran « Choisir la classe ». Cinq etats, la liste blanche des cles
-// lues, le choix sans photo (aucun appel), le creneau personnalise, l'ordre du
-// serveur, 320 / 390 / 1280 / 1440, texte x2, arabe de droite a gauche.
+// VT-STOCK-E : le parcours « Choisir un creneau ». La liste blanche des cles
+// lues (la carte `sorte: 'cellule'` comprise), le genre demande sur place, les
+// jours en trois temps, l'heure en un seul champ, Retour qui garde les
+// reponses, Quitter puis Reprendre, la photo demandee sur place avant l'envoi,
+// les places les plus proches, la recherche trop longue, les textes interdits
+// absents des trois langues, 390 et 1440, l'arabe.
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
+import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+
 import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
+import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
-import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/widgets/champ_heure.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart';
+import 'package:rewayah_academy/core/widgets/page_etape.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
+import 'package:rewayah_academy/features/parcours_offres/brouillon_vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dart';
 import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
+import 'package:rewayah_academy/features/parcours_offres/vitrine_recherche.dart';
 
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
+import 'faux_service_offres.dart';
 
 /// Une table qui note chaque cle lue : un champ du serveur que le client lirait
 /// sans l'avoir declare dans [ClesVitrine] fait echouer le test.
@@ -63,29 +78,43 @@ Object? _espionner(Object? v, Set<String> lues) {
   return v;
 }
 
-/// Un port de test : des pages fixees, un echec possible, les appels notes.
+/// Une cellule de la vitrine, aux jours [jours] et a l'heure [heure].
+CarteVitrine _cellule(String id, List<int> jours, int heure, {int n = 12}) =>
+    CarteVitrine(
+      jeton: id,
+      sorte: SorteCarteVitrine.cellule,
+      etat: EtatCarteVitrine.place,
+      langue: 'francais',
+      cote: CoteVitrine.filles,
+      nbEnseignants: n,
+      creneaux: <CreneauVitrine>[
+        for (final int j in jours)
+          CreneauVitrine(jour: j, heure: heure, duree: 60),
+      ],
+    );
+
+/// Un port de test : des places fixees, les appels notes.
 class _Port implements PortVitrine {
   _Port({
-    this.cartes = const <CarteVitrine>[],
-    this.prerequis = const <PrerequisVitrine>[],
-    this.mode = ModeVoeuVitrine.demande,
-    this.suite = SuiteVitrine.voeuPersonnalisePossible,
-  });
+    List<CarteVitrine>? cartes,
+    this.genreInconnu = false,
+    this.photoManquante = false,
+  }) : cartes =
+           cartes ??
+           <CarteVitrine>[
+             _cellule('k-a', <int>[2, 4, 6], 17),
+             _cellule('k-b', <int>[2, 4, 6], 18, n: 9),
+           ];
 
   List<CarteVitrine> cartes;
-  List<PrerequisVitrine> prerequis;
-  ModeVoeuVitrine mode;
-  SuiteVitrine suite;
+  bool genreInconnu;
+  bool photoManquante;
   String? curseur;
   RefusChoixVitrine? refus;
-
-  Object? erreurLecture;
-  Object? erreurChoix;
   Completer<void>? attenteLecture;
-  int lectures = 0;
   final List<String> choix = <String>[];
+  final List<String> genres = <String>[];
   final List<VoeuVitrine?> voeux = <VoeuVitrine?>[];
-  final List<String> cles = <String>[];
 
   @override
   Future<PageVitrine> lire({
@@ -94,25 +123,27 @@ class _Port implements PortVitrine {
     VoeuVitrine? voeu,
     String? curseur,
   }) async {
-    lectures++;
+    voeux.add(voeu);
     final Completer<void>? a = attenteLecture;
-    if (a != null) await a.future;
-    final Object? e = erreurLecture;
-    // ignore: only_throw_errors
-    if (e != null) throw e;
+    if (a != null && voeu != null) await a.future;
     return PageVitrine(
       sujet: SujetVitrine(
-        prenom: 'Amina',
+        prenom: 'Mariam',
         typePublic: 'enfant',
         fuseau: fuseau ?? 'Europe/Paris',
-        modeVoeu: mode,
-        voeu: mode == ModeVoeuVitrine.inconnu
-            ? const <CreneauVoeu>[]
-            : const <CreneauVoeu>[CreneauVoeu(jour: 1, heure: 18)],
-        prerequis: prerequis,
+        modeVoeu: ModeVoeuVitrine.inconnu,
+        voeu: const <CreneauVoeu>[],
+        prerequis: <PrerequisVitrine>[
+          if (genreInconnu) PrerequisVitrine.ficheACompleter,
+          if (photoManquante) PrerequisVitrine.photoManquante,
+        ],
       ),
-      cartes: cartes,
-      suite: suite,
+      cartes: curseur == null
+          ? cartes
+          : <CarteVitrine>[
+              _cellule('k-suite', <int>[1, 3, 5], 17, n: 4),
+            ],
+      suite: SuiteVitrine.autres,
       curseurSuivant: curseur == null ? this.curseur : null,
     );
   }
@@ -123,84 +154,91 @@ class _Port implements PortVitrine {
     required String carte,
     required String fuseau,
     required String cle,
-    VoeuVitrine? voeu,
   }) async {
-    final Object? e = erreurChoix;
-    // ignore: only_throw_errors
-    if (e != null) throw e;
     choix.add(carte);
-    voeux.add(voeu);
-    cles.add(cle);
     final RefusChoixVitrine? r = refus;
     return r == null ? const ChoixVitrine.reussi() : ChoixVitrine.refuse(r);
   }
+
+  @override
+  Future<void> renseignerGenre({
+    required String eleveId,
+    required String genre,
+    required String cle,
+  }) async {
+    genres.add(genre);
+    genreInconnu = false;
+  }
 }
 
-const CarteVitrine _a = CarteVitrine(
-  jeton: 'k-a',
-  etat: EtatCarteVitrine.place,
-  conseillee: true,
-  langue: 'francais',
-  cote: CoteVitrine.filles,
-  titrePublic: 'sayyida',
-  creneaux: <CreneauVitrine>[
-    CreneauVitrine(jour: 1, heure: 18, duree: 60),
-    CreneauVitrine(jour: 3, heure: 18, duree: 60),
-  ],
-  raisons: <RaisonVitrine>[RaisonVitrine(code: 'HORAIRE_IDENTIQUE')],
-);
-const CarteVitrine _b = CarteVitrine(
-  jeton: 'k-b',
-  etat: EtatCarteVitrine.ouvreBientot,
-  langue: 'francais',
-  creneaux: <CreneauVitrine>[
-    CreneauVitrine(jour: 2, heure: 17, duree: 60, varieSelonSaison: true),
-  ],
-);
-const CarteVitrine _c = CarteVitrine(
-  jeton: 'k-c',
-  etat: EtatCarteVitrine.enFormation,
-  langue: 'francais',
-  creneaux: <CreneauVitrine>[CreneauVitrine(jour: 6, heure: 10, duree: 60)],
+/// La liste du foyer, que la photo lit : mutable, relue par invalidation.
+List<EleveDuFoyer> _eleves = <EleveDuFoyer>[];
+
+EleveDuFoyer _eleve({String? cleAvatar}) => EleveDuFoyer(
+  id: 'e1',
+  prenom: 'Mariam',
+  identifiantImmuable: 'RA-26-0001',
+  mode: InterfaceMode.standard,
+  camera: CameraPolicy.allowed,
+  cleAvatar: cleAvatar,
 );
 
 Widget _ecran({
-  required _Port? port,
-  bool horsLigne = false,
-  List<RouteBase> routes = const <RouteBase>[],
+  required _Port port,
   double echelle = 1,
   TextDirection? direction,
+  ThemeMode themeMode = ThemeMode.light,
 }) => hoteRoutant(
   depart: '/c',
   echelle: echelle,
   direction: direction,
+  themeMode: themeMode,
   surcharges: <Override>[
     portVitrineProvider.overrideWithValue(port),
-    horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
+    horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+    elevesDuFoyerProvider.overrideWith((Ref _) async => _eleves),
+    photoPersonneProvider.overrideWith((Ref _, String _) async => null),
   ],
   routes: <RouteBase>[
     GoRoute(
       path: '/c',
-      builder: (BuildContext _, GoRouterState _) => ChoisirClassePage(
+      builder: (BuildContext context, GoRouterState _) => ChoisirClassePage(
         eleveId: 'e1',
         fuseau: 'Europe/Paris',
-        prenom: 'Amina',
-        langue: 'poular',
-        tranche: '8 à 10 ans',
-        onRetour: () {},
+        prenom: 'Mariam',
+        langue: 'francais',
+        tranche: libelleTranche('enfant_6_9'),
+        onQuitter: () => GoRouter.of(context).go(Routes.tuteurAccueil),
       ),
     ),
     GoRoute(
       path: Routes.tuteurAccueil,
-      builder: (BuildContext _, GoRouterState _) =>
-          const Scaffold(body: Text('accueil')),
+      builder: (BuildContext context, GoRouterState _) => Scaffold(
+        body: Column(
+          children: <Widget>[
+            const Text('accueil'),
+            CarteChoisirClasse(
+              apprenant: apprenantDeTest(
+                cohorte: 'enfant_6_9',
+                langue: 'francais',
+                onboardingFaitLe: DateTime(2026, 9, 20),
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
     GoRoute(
-      path: Routes.ficheEleveSousPage('e1', 'informations'),
-      builder: (BuildContext _, GoRouterState _) =>
-          const Scaffold(body: Text('informations')),
+      path: Routes.parcoursPour('e1'),
+      builder: (BuildContext context, GoRouterState _) => ChoisirClassePage(
+        eleveId: 'e1',
+        fuseau: 'Europe/Paris',
+        prenom: 'Mariam',
+        langue: 'francais',
+        tranche: libelleTranche('enfant_6_9'),
+        onQuitter: () => GoRouter.of(context).go(Routes.tuteurAccueil),
+      ),
     ),
-    ...routes,
   ],
 );
 
@@ -210,102 +248,118 @@ void _vue(WidgetTester tester, double largeur, [double hauteur = 900]) {
   addTearDown(tester.view.reset);
 }
 
-/// L'accueil, « Trouver les meilleurs creneaux », puis la recherche jusqu'au
-/// bout : les cartes.
-Future<void> _cartes(WidgetTester tester) async {
+Future<void> _toucher(WidgetTester tester, Finder cible) async {
+  await tester.ensureVisible(cible);
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text(t.vitrine.accueilAction));
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(t.vitrine.accueilAction));
+  await tester.tap(cible);
   await tester.pumpAndSettle();
 }
 
-Future<void> _toucher(WidgetTester tester, String texte) async {
-  await tester.ensureVisible(find.text(texte).first);
+Future<void> _jour(WidgetTester tester, int j) =>
+    _toucher(tester, find.byKey(ValueKey<String>('vitrine-jour-$j')));
+
+Finder get _champ => find.descendant(
+  of: find.byKey(ChampHeure.champKey),
+  matching: find.byType(TextField),
+);
+
+Future<void> _heure(WidgetTester tester, String texte) async {
+  await tester.enterText(_champ, texte);
   await tester.pumpAndSettle();
-  await tester.tap(find.text(texte).first);
+}
+
+/// « Chercher les places », puis la recherche jusqu'aux places.
+Future<void> _chercher(WidgetTester tester) async {
+  await tester.ensureVisible(find.text(t.vitrine.chercher));
   await tester.pumpAndSettle();
+  await tester.tap(find.text(t.vitrine.chercher));
+  await tester.pump();
+  await tester.pump(AppMouvement.vitrineRechercheMin);
+  await tester.pump();
+  await tester.pumpAndSettle();
+}
+
+/// Les trois jours (mardi, jeudi, samedi), 17 h, la recherche : les places.
+Future<void> _versPlaces(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  for (final int j in <int>[2, 4, 6]) {
+    await _jour(tester, j);
+  }
+  await _heure(tester, '17');
+  await _chercher(tester);
 }
 
 void main() {
+  setUp(() => _eleves = <EleveDuFoyer>[_eleve(cleAvatar: 'photo-1')]);
+
   group('la liste blanche : seules les cles declarees sont lues', () {
-    test('une reponse pleine de cles piegees : aucune lecture hors liste', () {
+    test('une cellule pleine de cles piegees : aucune lecture hors liste', () {
       final Set<String> lues = <String>{};
       final Map<String, dynamic> json = <String, dynamic>{
         'version': 1,
         'classe_id': 'piege',
-        'effectif': 7,
-        'score': 0.9,
         'sujet': <String, dynamic>{
-          'prenom': 'Amina',
+          'prenom': 'Mariam',
           'type_public': 'enfant',
           'fuseau': 'Europe/Paris',
           'foyer_id': 'piege',
           'voeu': <String, dynamic>{
-            'mode': 'demande',
+            'mode': 'simule',
             'creneaux': <Object>[
-              <String, dynamic>{'jour': 1, 'heure': 18},
+              <String, dynamic>{'jour': 2, 'heure': 17},
             ],
           },
           'prerequis': <Object>[
-            <String, dynamic>{'code': 'PHOTO_ENFANT_MANQUANTE', 'rang': 3},
+            <String, dynamic>{'code': 'GENRE_INCONNU', 'rang': 3},
           ],
         },
         'cartes': <Object>[
           <String, dynamic>{
             'carte': 'k1',
+            'sorte': 'cellule',
             'etat': 'place',
-            'conseillee': true,
+            'conseillee': false,
             'classe_id': 'piege',
-            'offre_id': 'piege',
-            'effectif': 4,
-            'places': 1,
             'score': 0.8,
-            'rang': 1,
             'creneaux': <Object>[
-              <String, dynamic>{
-                'jour': 1,
-                'heure': 18,
-                'minute': 0,
-                'duree': 60,
-                'varie_selon_saison': false,
-                'instant_utc': 'piege',
-              },
+              for (final int j in <int>[2, 4, 6])
+                <String, dynamic>{
+                  'jour': j,
+                  'heure': 17,
+                  'minute': 0,
+                  'duree': 60,
+                  'varie_selon_saison': false,
+                  'instant_utc': 'piege',
+                },
             ],
             'langue': 'francais',
             'cote': 'filles',
-            'nb_enseignants': 21,
-            'nb_langues': 2,
-            'langues': <Object>['english', 'francais'],
-            'enseignant': <String, dynamic>{
-              'titre_public': 'sayyida',
-              'nom': 'piege',
-              'teacher_id': 'piege',
-            },
-            'raisons': <Object>[
-              <String, dynamic>{
-                'code': 'HORAIRE_IDENTIQUE',
-                'sens': 'plus',
-                'ecart_minutes': 30,
-              },
-            ],
+            'nb_enseignants': 12,
+            'nb_langues': 1,
+            'langues': <Object>['francais'],
+            'enseignants_ids': <Object>['piege'],
           },
         ],
-        'suite': <String, dynamic>{'code': 'VOEU_PERSONNALISE_POSSIBLE'},
+        'suite': <String, dynamic>{'code': 'AUTRES'},
         'page': <String, dynamic>{
           'taille': 12,
-          'fin': true,
-          'curseur_suivant': null,
+          'fin': false,
+          'curseur_suivant': 'c2',
           'total': 40,
         },
       };
       final PageVitrine page = PageVitrine.depuisJson(
         _espionner(json, lues)! as Map<String, dynamic>,
       );
-      expect(page.cartes.single.jeton, 'k1');
-      expect(page.cartes.single.titrePublic, 'sayyida');
-      expect(page.cartes.single.nbEnseignants, 21);
-      expect(page.cartes.single.langues, <String>['english', 'francais']);
+      final CarteVitrine c = page.cartes.single;
+      expect(c.sorte, SorteCarteVitrine.cellule);
+      expect(c.etat, EtatCarteVitrine.place);
+      expect(c.creneaux.length, 3);
+      expect(c.nbEnseignants, 12);
+      expect(page.curseurSuivant, 'c2');
+      expect(page.sujet.prerequis, <PrerequisVitrine>[
+        PrerequisVitrine.ficheACompleter,
+      ]);
       expect(
         lues.difference(ClesVitrine.toutes),
         isEmpty,
@@ -313,569 +367,394 @@ void main() {
       );
       for (final String piege in <String>[
         'classe_id',
-        'offre_id',
-        'effectif',
-        'places',
         'score',
-        'rang',
         'foyer_id',
-        'nom',
-        'teacher_id',
-        'ecart_minutes',
+        'rang',
         'total',
         'instant_utc',
+        'enseignants_ids',
       ]) {
         expect(lues.contains(piege), isFalse, reason: 'lu : $piege');
       }
     });
-
-    test('la reponse d un choix ne lit que ok, code, donnees', () {
-      final Set<String> lues = <String>{};
-      ChoixVitrine.depuisJson(
-        _espionner(<String, dynamic>{
-              'ok': false,
-              'code': 'place_prise',
-              'donnees': <String, dynamic>{'classe_id': 'piege'},
-              'classe_id': 'piege',
-            }, lues)!
-            as Map<String, dynamic>,
-      );
-      expect(lues.difference(ClesVitrine.toutes), isEmpty);
-    });
   });
 
-  group('les cinq etats', () {
-    testWidgets('chargement : un squelette', (WidgetTester tester) async {
-      final _Port port = _Port(cartes: <CarteVitrine>[_a])
-        ..attenteLecture = Completer<void>();
+  group('le parcours, dans l ordre', () {
+    testWidgets('genre manquant : demande sur place, puis les jours', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      final _Port port = _Port(genreInconnu: true);
       await tester.pumpWidget(_ecran(port: port));
-      await tester.pump();
-      expect(find.byType(Skeleton), findsWidgets);
-      expect(find.text(t.vitrine.accueilAction), findsNothing);
-      port.attenteLecture!.complete();
       await tester.pumpAndSettle();
-      expect(find.byType(Skeleton), findsNothing);
-    });
 
-    testWidgets('l accueil : un seul bouton plein, « Trouver les meilleurs '
-        'creneaux »', (WidgetTester tester) async {
-      _vue(tester, 1280);
-      await tester.pumpWidget(_ecran(port: _Port(cartes: <CarteVitrine>[_a])));
-      await tester.pumpAndSettle();
       expect(
-        find.text(t.vitrine.accueilTitre(prenom: 'Amina')),
+        find.text(t.vitrine.genreQuestion(prenom: 'Mariam')),
         findsOneWidget,
       );
-      expect(find.text(t.vitrine.accueilAction), findsOneWidget);
-      expect(find.text(t.vitrine.choisirCourt), findsNothing);
+      // Aucun bouton grise : une phrase dit quoi faire.
+      expect(find.text(t.vitrine.genreAttente), findsOneWidget);
+      expect(find.text(t.commun.continuer), findsNothing);
+      // Jamais une autre page : on reste sur le parcours.
+      expect(find.text('accueil'), findsNothing);
+
+      await _toucher(
+        tester,
+        find.byKey(const ValueKey<String>('vitrine-genre-female')),
+      );
+      await _toucher(tester, find.text(t.commun.continuer));
+
+      expect(port.genres, <String>['female']);
+      expect(find.text(t.vitrine.jours1), findsOneWidget);
       verifierUnSeulBoutonPlein(tester);
     });
 
-    testWidgets('la recherche : des etapes vraies, puis les cartes', (
+    testWidgets('les jours en trois temps ; un jour choisi ne se reprend pas ; '
+        'Retour retire le dernier', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port()));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.vitrine.jours1), findsOneWidget);
+      expect(find.text(t.vitrine.joursAttente), findsOneWidget);
+      await _jour(tester, 2);
+      expect(find.text(t.vitrine.jours2), findsOneWidget);
+      expect(
+        find.text(rangJour(0, 2)),
+        findsOneWidget,
+        reason: '« 1er : mardi » reste affiche',
+      );
+      // Mardi est deja choisi : le toucher ne fait rien.
+      await _jour(tester, 2);
+      expect(find.text(t.vitrine.jours2), findsOneWidget);
+      await _jour(tester, 4);
+      expect(find.text(t.vitrine.jours3), findsOneWidget);
+
+      // Retour retire le dernier jour, la question revient d'un temps.
+      await _toucher(tester, find.byType(DisqueRetour).first);
+      expect(find.text(t.vitrine.jours2), findsOneWidget);
+      expect(find.text(rangJour(0, 2)), findsOneWidget);
+
+      await _jour(tester, 4);
+      await _jour(tester, 6);
+      // Au troisieme jour, l'heure s'ouvre seule.
+      expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
+    });
+
+    testWidgets('l heure : un seul champ deroulant, aucune liste d heures sur '
+        'la page ; « 17 » s ecrit', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port()));
+      await tester.pumpAndSettle();
+      for (final int j in <int>[2, 4, 6]) {
+        await _jour(tester, j);
+      }
+
+      expect(find.byType(DropdownMenu<int>), findsOneWidget);
+      expect(find.byKey(ChampHeure.champKey), findsOneWidget);
+      // Aucune heure posee sur la page tant que le menu est ferme.
+      for (final String h in <String>['06:00', '12:00', '18:00', '22:00']) {
+        expect(find.text(h), findsNothing, reason: '$h affiche sur la page');
+      }
+      expect(find.text(t.vitrine.heureAttente), findsOneWidget);
+      expect(find.text(t.vitrine.chercher), findsNothing);
+
+      await _heure(tester, '25');
+      expect(find.text(t.vitrine.heureInvalide), findsOneWidget);
+      await _heure(tester, '17');
+      expect(find.text(t.vitrine.chercher), findsOneWidget);
+      expect(ChampHeure.lire('١٧'), 17);
+      expect(ChampHeure.lire('9 h'), 9);
+      expect(ChampHeure.lire('17:00'), 17);
+    });
+
+    testWidgets('Retour depuis l heure : les jours, gardes', (
       WidgetTester tester,
     ) async {
-      _vue(tester, 1280);
-      final _Port port = _Port(cartes: <CarteVitrine>[_a, _b]);
-      await tester.pumpWidget(_ecran(port: port));
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port()));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(t.vitrine.accueilAction));
-      await tester.pump(const Duration(milliseconds: 500));
+      for (final int j in <int>[2, 4, 6]) {
+        await _jour(tester, j);
+      }
+      await _heure(tester, '17');
+      await _toucher(tester, find.byType(DisqueRetour).first);
+
+      expect(find.text(t.vitrine.joursPrets), findsOneWidget);
       expect(
-        find.byKey(const ValueKey<String>('vitrine-recherche')),
+        find.text(
+          <String>[rangJour(0, 2), rangJour(1, 4), rangJour(2, 6)].join(' · '),
+        ),
         findsOneWidget,
       );
-      expect(find.text(t.vitrine.etapeHeures), findsOneWidget);
-      expect(find.text(t.vitrine.etapeClasses), findsOneWidget);
-      // Aucun nombre d'enseignants que le serveur ne rend pas.
-      expect(find.textContaining(RegExp(r'^\d+ enseignant')), findsNothing);
-      expect(find.text(t.vitrine.etapeCreneauxSous(n: 2)), findsOneWidget);
+      // Continuer rouvre l'heure, toujours remplie.
+      await _toucher(tester, find.text(t.commun.continuer));
+      expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
+      expect(find.text('17:00'), findsOneWidget);
+    });
+
+    testWidgets('Quitter puis Reprendre : la meme etape, reponses gardees', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(_ecran(port: _Port()));
       await tester.pumpAndSettle();
+      for (final int j in <int>[2, 4, 6]) {
+        await _jour(tester, j);
+      }
+      await _heure(tester, '18');
+      await _toucher(tester, find.byKey(RangeeEtape.quitterKey));
+
+      expect(find.text('accueil'), findsOneWidget);
       expect(
-        find.byKey(const ValueKey<String>('vitrine-contenu')),
+        find.text(t.vitrine.carteReprise(etape: t.vitrine.etapes.heure)),
         findsOneWidget,
       );
-    });
+      await _toucher(tester, find.byKey(CarteChoisirClasse.boutonKey));
 
-    testWidgets('« Passer » mene aux cartes tout de suite', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280);
-      await tester.pumpWidget(_ecran(port: _Port(cartes: <CarteVitrine>[_a])));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.vitrine.accueilAction));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text(t.vitrine.passer));
-      await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.choisirCourt), findsOneWidget);
-    });
-
-    testWidgets('mouvement reduit : les resultats directs, sans attente', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280);
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      expect(find.text(t.vitrine.heureQuestion), findsOneWidget);
+      expect(find.text('18:00'), findsOneWidget);
+      final ProviderContainer conteneur = ProviderScope.containerOf(
+        tester.element(find.byType(ChoisirClassePage)),
       );
-      await tester.pumpWidget(_ecran(port: _Port(cartes: <CarteVitrine>[_a])));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.vitrine.accueilAction));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(t.vitrine.choisirCourt), findsOneWidget);
-    });
-
-    testWidgets('contenu : les cartes dans l ordre du serveur, sans chiffre '
-        'inventé', (WidgetTester tester) async {
-      _vue(tester, 1280);
-      await tester.pumpWidget(
-        _ecran(port: _Port(cartes: <CarteVitrine>[_c, _a, _b])),
-      );
-      await _cartes(tester);
-      final Offset c = tester.getTopLeft(
-        find.byKey(const ValueKey<String>('carte-k-c')),
-      );
-      final Offset a = tester.getTopLeft(
-        find.byKey(const ValueKey<String>('carte-k-a')),
-      );
-      final Offset b = tester.getTopLeft(
-        find.byKey(const ValueKey<String>('carte-k-b')),
-      );
-      // Deux colonnes : de gauche a droite puis de haut en bas, l'ordre du
-      // serveur.
-      expect(c.dx < a.dx, isTrue);
-      expect(c.dy, a.dy);
-      expect(b.dy > c.dy, isTrue);
-      expect(find.text(t.vitrine.etatPlace), findsOneWidget);
-      expect(find.text(t.vitrine.etatOuvre), findsOneWidget);
-      expect(find.text(t.vitrine.etatFormation), findsOneWidget);
-      expect(find.text(t.vitrine.conseillee), findsOneWidget);
-      expect(find.text(t.vitrine.classeOuverte), findsOneWidget);
-      expect(find.text(t.vitrine.heureSaison), findsOneWidget);
-      expect(find.text(t.vitrine.choisirCourt), findsNWidgets(3));
-      // Les nombres que le serveur ne rend pas n'ont pas de ligne.
-      expect(find.textContaining('enseignants pour'), findsNothing);
-      expect(find.textContaining('langues possibles'), findsNothing);
-      verifierUnSeulBoutonPlein(tester);
-    });
-
-    testWidgets('les nombres rendus par le serveur ont leur ligne', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280);
-      await tester.pumpWidget(
-        _ecran(
-          port: _Port(
-            cartes: <CarteVitrine>[
-              const CarteVitrine(
-                jeton: 'k-n',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'poular',
-                creneaux: <CreneauVitrine>[
-                  CreneauVitrine(jour: 2, heure: 17, duree: 60),
-                ],
-                nbEnseignants: 12,
-                nbLangues: 3,
-              ),
-            ],
-          ),
-        ),
-      );
-      await _cartes(tester);
-      expect(find.text(t.vitrine.nbEnseignants(n: 12)), findsOneWidget);
-      expect(find.text(t.vitrine.nbLangues(n: 3)), findsOneWidget);
-      // Jamais un code de langue a l'ecran.
-      expect(
-        find.text(t.vitrine.enLangue(langue: t.vitrine.langues.poular)),
-        findsOneWidget,
-      );
-      expect(find.textContaining('poular'), findsNothing);
-      expect(find.textContaining('francais'), findsNothing);
-    });
-
-    testWidgets('enseignants : « Plus de 20 » pour 21, « enseignantes » pour '
-        'les filles, rien pour 0 ni pour null', (WidgetTester tester) async {
-      _vue(tester, 1280, 1600);
-      await tester.pumpWidget(
-        _ecran(
-          port: _Port(
-            cartes: <CarteVitrine>[
-              const CarteVitrine(
-                jeton: 'k-21',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'francais',
-                cote: CoteVitrine.garcons,
-                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 1, heure: 17)],
-                nbEnseignants: 21,
-              ),
-              const CarteVitrine(
-                jeton: 'k-f',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'francais',
-                cote: CoteVitrine.filles,
-                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 2, heure: 17)],
-                nbEnseignants: 21,
-              ),
-              const CarteVitrine(
-                jeton: 'k-0',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'francais',
-                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 3, heure: 17)],
-                nbEnseignants: 0,
-              ),
-              const CarteVitrine(
-                jeton: 'k-null',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'francais',
-                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 4, heure: 17)],
-              ),
-            ],
-          ),
-        ),
-      );
-      await _cartes(tester);
-      expect(find.text(t.vitrine.plusDe20Enseignants), findsOneWidget);
-      expect(find.text(t.vitrine.plusDe20Enseignantes), findsOneWidget);
-      // 0 et null : aucune ligne d'enseignants.
-      expect(find.textContaining(RegExp(r'^0 enseignant')), findsNothing);
-      expect(find.textContaining('enseignant'), findsNWidgets(2));
-    });
-
-    testWidgets('le detail nomme les autres langues, jamais les codes', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280, 1600);
-      await tester.pumpWidget(
-        _ecran(
-          port: _Port(
-            cartes: <CarteVitrine>[
-              const CarteVitrine(
-                jeton: 'k-l',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'poular',
-                creneaux: <CreneauVitrine>[CreneauVitrine(jour: 1, heure: 17)],
-                langues: <String>['english', 'francais', 'poular'],
-              ),
-            ],
-          ),
-        ),
-      );
-      await _cartes(tester);
-      await _toucher(tester, t.vitrine.plusDetails);
-      final String noms = listeLangues(<String>[
-        t.vitrine.langues.english,
-        t.vitrine.langues.francais,
+      expect(conteneur.read(brouillonsVitrineProvider)['e1']!.jours, <int>[
+        2,
+        4,
+        6,
       ]);
-      expect(
-        find.text(t.vitrine.detLanguesTexte(langues: noms)),
-        findsOneWidget,
-      );
-      expect(find.textContaining('english'), findsNothing);
-      expect(find.textContaining('francais'), findsNothing);
     });
 
-    testWidgets('le detail s ouvre DANS la carte, jamais dans une fenetre', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280, 1600);
-      await tester.pumpWidget(_ecran(port: _Port(cartes: <CarteVitrine>[_b])));
-      await _cartes(tester);
-      expect(
-        find.byKey(const ValueKey<String>('vitrine-detail')),
-        findsNothing,
-      );
-      await _toucher(tester, t.vitrine.plusDetails);
-      expect(
-        find.byKey(const ValueKey<String>('vitrine-detail')),
-        findsOneWidget,
-      );
-      expect(find.text(t.vitrine.surBientot), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(BottomSheet), findsNothing);
-    });
-
-    testWidgets('vide : on demande les heures, sans compteur ni liste vide', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280, 1600);
-      await tester.pumpWidget(
-        _ecran(port: _Port(suite: SuiteVitrine.aucunCreneauPublie)),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.aucuneTitre), findsOneWidget);
-    });
-
-    testWidgets('erreur : une phrase qui dit quoi faire, et Reessayer relit', (
-      WidgetTester tester,
-    ) async {
-      final _Port port = _Port(cartes: <CarteVitrine>[_a])
-        ..erreurLecture = StateError('serveur');
+    testWidgets('choisir une place, la photo manque : demandee sur place, '
+        'puis verifier et envoyer', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
+      _eleves = <EleveDuFoyer>[_eleve()];
+      final _Port port = _Port(photoManquante: true);
       await tester.pumpWidget(_ecran(port: port));
-      await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.erreur), findsOneWidget);
-      port.erreurLecture = null;
-      final int avant = port.lectures;
-      await tester.tap(find.text(t.vitrine.reessayer));
-      await tester.pumpAndSettle();
-      expect(port.lectures, greaterThan(avant));
-      expect(find.text(t.vitrine.accueilAction), findsOneWidget);
-    });
+      await _versPlaces(tester);
 
-    testWidgets('hors ligne, rien de lu : l etat sans donnees', (
-      WidgetTester tester,
-    ) async {
-      final _Port port = _Port()..erreurLecture = StateError('reseau');
-      await tester.pumpWidget(_ecran(port: port, horsLigne: true));
-      await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.sansDonnees), findsOneWidget);
-      expect(find.text(t.vitrine.erreur), findsNothing);
-    });
-
-    testWidgets('hors ligne, cartes lues : le choix n est pas rendu et la '
-        'phrase le dit', (WidgetTester tester) async {
-      _vue(tester, 1280);
-      await tester.pumpWidget(
-        _ecran(port: _Port(cartes: <CarteVitrine>[_a, _b]), horsLigne: true),
-      );
-      await _cartes(tester);
-      expect(find.text(t.vitrine.etatPlace), findsOneWidget);
-      expect(find.text(t.vitrine.choisirCourt), findsNothing);
       expect(
-        find.byKey(const ValueKey<String>('vitrine-attente-reseau')),
+        find.text(t.vitrine.placesTitre(prenom: 'Mariam')),
         findsOneWidget,
       );
-    });
-
-    testWidgets('port absent : « le choix n est pas encore ouvert »', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(_ecran(port: null));
-      await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.indisponible), findsOneWidget);
-    });
-  });
-
-  group('le choix', () {
-    testWidgets('« Envoyer mes choix » reste en bas et envoie le jeton', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280);
-      final _Port port = _Port(cartes: <CarteVitrine>[_a, _b]);
-      await tester.pumpWidget(_ecran(port: port));
-      await _cartes(tester);
-      expect(find.text(t.vitrine.envoyerChoix), findsNothing);
-      await _toucher(tester, t.vitrine.choisirCourt);
-      expect(find.text(t.vitrine.envoyerChoix), findsOneWidget);
-      expect(find.text(t.vitrine.retirerChoix), findsOneWidget);
+      expect(find.text(t.vitrine.placeDisponible), findsWidgets);
+      // Aucune carte choisie : une phrase, pas de bouton grise.
+      expect(find.text(t.vitrine.placesAttente), findsOneWidget);
+      await _toucher(tester, find.byKey(const ValueKey<String>('carte-k-a')));
+      // La carte choisie s'ouvre sur place : les enseignants disponibles.
+      expect(find.byKey(const ValueKey<String>('carte-choisie')), findsOne);
+      expect(find.text(t.vitrine.nbEnseignantes(n: 12)), findsOneWidget);
       verifierUnSeulBoutonPlein(tester);
-      expect(port.choix, isEmpty);
-      await tester.tap(find.text(t.vitrine.envoyerChoix));
+      await _toucher(tester, find.text(t.vitrine.choisir));
+
+      expect(
+        find.text(t.vitrine.photoQuestion(dePrenom: 'de Mariam')),
+        findsOneWidget,
+      );
+      expect(find.text(t.vitrine.photoAttente), findsOneWidget);
+      expect(find.text('accueil'), findsNothing);
+      // La photo est posee (l'editeur relit le foyer) : Continuer paraît.
+      _eleves = <EleveDuFoyer>[_eleve(cleAvatar: 'photo-1')];
+      ProviderScope.containerOf(tester.element(find.byType(ChoisirClassePage)))
+          .invalidate(elevesDuFoyerProvider);
       await tester.pumpAndSettle();
+      await _toucher(tester, find.text(t.commun.continuer));
+
+      expect(find.text(t.vitrine.verifierQuestion), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('vitrine-recap')), findsOne);
+      await _toucher(tester, find.text(t.vitrine.envoyer));
+
       expect(port.choix, <String>['k-a']);
-      expect(port.cles.single, isNotEmpty);
-      // « Vos choix » : aucune promesse de place.
-      expect(find.text(t.vitrine.vosChoixTitre), findsOneWidget);
-      expect(find.textContaining('place est réservée'), findsNothing);
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
+      for (final String etape in <String>[
+        t.vitrine.suite.recue,
+        t.vitrine.suite.confirmee,
+        t.vitrine.suite.enseignant,
+        t.vitrine.suite.mois,
+        t.vitrine.suite.pret,
+      ]) {
+        expect(find.text(etape), findsOneWidget);
+      }
     });
 
-    testWidgets('retirer le choix referme le resume', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280);
-      await tester.pumpWidget(_ecran(port: _Port(cartes: <CarteVitrine>[_a])));
-      await _cartes(tester);
-      await _toucher(tester, t.vitrine.choisirCourt);
-      await _toucher(tester, t.vitrine.retirerChoix);
-      expect(find.text(t.vitrine.envoyerChoix), findsNothing);
-    });
-
-    testWidgets('un refus « place prise » dit quoi faire et relit les cartes', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280);
-      final _Port port = _Port(cartes: <CarteVitrine>[_a])
-        ..refus = RefusChoixVitrine.placePrise;
-      await tester.pumpWidget(_ecran(port: port));
-      await _cartes(tester);
-      await _toucher(tester, t.vitrine.choisirCourt);
-      final int avant = port.lectures;
-      await tester.tap(find.text(t.vitrine.envoyerChoix));
-      await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.refus.placePrise), findsOneWidget);
-      expect(port.lectures, greaterThan(avant));
-      expect(find.text(t.vitrine.vosChoixTitre), findsNothing);
-    });
-
-    testWidgets('un echec reseau garde la cle pour le nouvel essai', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, 1280);
-      final _Port port = _Port(cartes: <CarteVitrine>[_a])
-        ..erreurChoix = StateError('reseau');
-      await tester.pumpWidget(_ecran(port: port));
-      await _cartes(tester);
-      await _toucher(tester, t.vitrine.choisirCourt);
-      await tester.tap(find.text(t.vitrine.envoyerChoix));
-      await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.erreurEnvoi), findsOneWidget);
-      port.erreurChoix = null;
-      await tester.tap(find.text(t.vitrine.envoyerChoix));
-      await tester.pumpAndSettle();
-      expect(port.choix, <String>['k-a']);
-    });
-  });
-
-  group('ce qui manque, dit une fois, en tete', () {
-    testWidgets('la photo : une phrase, un geste, et AUCUN appel serveur a '
-        'l envoi', (WidgetTester tester) async {
-      _vue(tester, 1280);
+    testWidgets('aucune place a l heure choisie : les plus proches, jamais un '
+        'formulaire', (WidgetTester tester) async {
+      _vue(tester, 390, 844);
       final _Port port = _Port(
-        cartes: <CarteVitrine>[_a, _b],
-        prerequis: <PrerequisVitrine>[
-          PrerequisVitrine.photoManquante,
-          PrerequisVitrine.familleEnDette,
+        cartes: <CarteVitrine>[
+          _cellule('k-p', <int>[2, 4, 6], 6),
         ],
       );
       await tester.pumpWidget(_ecran(port: port));
-      await _cartes(tester);
+      await tester.pumpAndSettle();
+      for (final int j in <int>[2, 4, 6]) {
+        await _jour(tester, j);
+      }
+      await _heure(tester, '03');
+      await _chercher(tester);
+
       expect(
-        find.text(t.vitrine.prerequisPhotoCarte(dePrenom: deDevant('Amina'))),
+        find.text(t.vitrine.placesProches(heure: '03:00')),
         findsOneWidget,
       );
-      // Premier prerequis seulement.
-      expect(find.text(t.vitrine.prerequis.dette), findsNothing);
-      // On peut choisir, mais l'envoi dit la photo et ne part pas.
-      await _toucher(tester, t.vitrine.choisirCourt);
-      final int lectures = port.lectures;
-      await tester.tap(find.text(t.vitrine.envoyerChoix));
-      await tester.pumpAndSettle();
-      expect(port.choix, isEmpty);
-      expect(port.lectures, lectures);
+      expect(find.byKey(const ValueKey<String>('carte-k-p')), findsOneWidget);
+      expect(find.byType(DropdownMenu<int>), findsNothing);
+    });
+
+    testWidgets('Voir d autres places : les places reelles suivantes', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      final _Port port = _Port()..curseur = 'c2';
+      await tester.pumpWidget(_ecran(port: port));
+      await _versPlaces(tester);
+      await _toucher(
+        tester,
+        find.byKey(const ValueKey<String>('vitrine-voir-autres')),
+      );
+
       expect(
-        find.text(t.vitrine.prerequisPhotoCarte(dePrenom: deDevant('Amina'))),
-        findsWidgets,
+        find.text(t.vitrine.autresTitre(prenom: 'Mariam')),
+        findsOneWidget,
       );
-      await _toucher(tester, t.vitrine.prerequis.photoAction);
-      expect(find.text('informations'), findsOneWidget);
-      expect(port.choix, isEmpty);
+      expect(
+        find.byKey(const ValueKey<String>('carte-k-suite')),
+        findsOneWidget,
+      );
+      // Retour : les premieres places.
+      await _toucher(tester, find.byType(DisqueRetour).first);
+      expect(find.byKey(const ValueKey<String>('carte-k-a')), findsOneWidget);
     });
 
-    testWidgets('la dette mene aux paiements', (WidgetTester tester) async {
-      _vue(tester, 1280);
-      await tester.pumpWidget(
-        _ecran(
-          port: _Port(
-            cartes: <CarteVitrine>[_a],
-            prerequis: <PrerequisVitrine>[PrerequisVitrine.familleEnDette],
-          ),
-          routes: <RouteBase>[
-            GoRoute(
-              path: Routes.ficheEleveSousPage('e1', 'finances'),
-              builder: (BuildContext _, GoRouterState _) =>
-                  const Scaffold(body: Text('finances')),
-            ),
-          ],
-        ),
-      );
-      await _cartes(tester);
-      await _toucher(tester, t.vitrine.prerequis.detteAction);
-      expect(find.text('finances'), findsOneWidget);
-    });
-  });
-
-  group('jours et heure', () {
-    testWidgets('la premiere question quand le serveur ne connait aucun voeu : '
-        'rien n est ecrit', (WidgetTester tester) async {
-      _vue(tester, 1280, 1600);
-      final _Port port = _Port(
-        cartes: <CarteVitrine>[_a],
-        mode: ModeVoeuVitrine.inconnu,
-      );
+    testWidgets('la recherche trop longue : la phrase vraie et Reessayer', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      final _Port port = _Port()..attenteLecture = Completer<void>();
       await tester.pumpWidget(_ecran(port: port));
       await tester.pumpAndSettle();
-      expect(find.text(t.vitrine.voeuQuestion), findsOneWidget);
-      // Sans jour ni heure : le message en ligne, aucune lecture de plus.
-      await _toucher(tester, t.vitrine.voeuAppliquer);
-      expect(find.text(t.vitrine.voeuManque), findsOneWidget);
-      await _toucher(tester, 'lundi');
-      await _toucher(tester, '18:00');
-      await _toucher(tester, t.vitrine.voeuAppliquer);
-      expect(find.text(t.vitrine.accueilAction), findsOneWidget);
-      // Un voeu simule : aucun choix n'est ecrit.
-      expect(port.choix, isEmpty);
-    });
-
-    testWidgets('« aucun de ces creneaux » : jour et heure obligatoires, sans '
-        'appel tant qu il manque l un des deux', (WidgetTester tester) async {
-      _vue(tester, 1280, 1600);
-      final _Port port = _Port(cartes: <CarteVitrine>[_a]);
-      await tester.pumpWidget(_ecran(port: port));
-      await _cartes(tester);
-      await _toucher(tester, t.vitrine.aucunNeConvient);
-      expect(find.text(t.vitrine.persoTitre), findsOneWidget);
-      // Le bouton est actif : il dit ce qui manque, sans appel.
-      await _toucher(tester, t.vitrine.persoEnvoyer);
-      expect(find.text(t.vitrine.voeuManque), findsOneWidget);
-      expect(port.choix, isEmpty);
-      // Un jour sans heure : toujours refuse.
-      await _toucher(tester, 'mardi');
-      await _toucher(tester, t.vitrine.persoEnvoyer);
-      expect(port.choix, isEmpty);
-      await _toucher(tester, '20:00');
-      await _toucher(tester, t.vitrine.persoEnvoyer);
-      expect(port.choix, <String>[carteCreneauPersonnalise]);
-      expect(port.voeux.single!.creneaux.single.jour, 2);
-      expect(port.voeux.single!.creneaux.single.heure, 20);
-      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
+      for (final int j in <int>[2, 4, 6]) {
+        await _jour(tester, j);
+      }
+      await _heure(tester, '17');
+      await tester.tap(find.text(t.vitrine.chercher));
+      await tester.pump();
+      expect(find.byType(RechercheVitrine), findsOneWidget);
+      await tester.pump(AppMouvement.vitrineRechercheTrop);
+      await tester.pump();
+      expect(find.byKey(RechercheVitrine.longueKey), findsOneWidget);
+      expect(find.text(t.vitrine.rechercheLongue), findsOneWidget);
+      port.attenteLecture!.complete();
+      port.attenteLecture = null;
+      await tester.pump();
+      await tester.pump(AppMouvement.vitrineRechercheMin);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(t.vitrine.placesTitre(prenom: 'Mariam')),
+        findsOneWidget,
+      );
     });
   });
 
-  group('mesures : 320, 390, 1280, 1440, texte x2, arabe', () {
-    for (final (double, double, bool) v in <(double, double, bool)>[
-      (320, 1, false),
-      (320, 2, false),
-      (390, 1, false),
-      (1280, 1, false),
-      (1440, 1, false),
-      (390, 1, true),
-      (1440, 1, true),
+  group('les places a 390 et 1440, en clair et en sombre', () {
+    for (final (double, ThemeMode) v in <(double, ThemeMode)>[
+      (390, ThemeMode.light),
+      (1440, ThemeMode.dark),
     ]) {
-      testWidgets('largeur ${v.$1}, texte x${v.$2}, arabe ${v.$3}', (
-        WidgetTester tester,
-      ) async {
-        _vue(tester, v.$1, 1600);
-        await tester.pumpWidget(
-          _ecran(
-            port: _Port(cartes: <CarteVitrine>[_a, _b, _c]),
-            echelle: v.$2,
-            direction: v.$3 ? TextDirection.rtl : null,
-          ),
-        );
-        await _cartes(tester);
-        expect(tester.takeException(), isNull);
-        expect(find.text(t.vitrine.choisirCourt), findsNWidgets(3));
-        // Jamais une carte de telephone etiree : deux colonnes au bureau, une
-        // seule au telephone.
-        final double ya = tester
-            .getTopLeft(find.byKey(const ValueKey<String>('carte-k-a')))
-            .dy;
-        final double yb = tester
-            .getTopLeft(find.byKey(const ValueKey<String>('carte-k-b')))
-            .dy;
+      testWidgets('${v.$1.toInt()} ${v.$2.name}', (WidgetTester tester) async {
+        _vue(tester, v.$1);
+        await tester.pumpWidget(_ecran(port: _Port(), themeMode: v.$2));
+        await _versPlaces(tester);
+        final double largeur = tester
+            .getSize(find.byKey(const ValueKey<String>('carte-k-a')))
+            .width;
         if (v.$1 >= 1280) {
+          // Jamais une colonne de telephone etiree.
+          expect(largeur, lessThan(480));
           expect(
             tester
-                .getSize(find.byKey(const ValueKey<String>('carte-k-a')))
-                .width,
-            lessThan(480),
+                .getTopLeft(find.byKey(const ValueKey<String>('carte-k-a')))
+                .dy,
+            tester
+                .getTopLeft(find.byKey(const ValueKey<String>('carte-k-b')))
+                .dy,
           );
-          expect(ya, yb);
-        } else {
-          expect(yb > ya, isTrue);
         }
-        verifierUnSeulBoutonPlein(tester);
+        expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('l arabe', () {
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+    testWidgets('droite a gauche, la virgule arabe, la tranche traduite', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      _vue(tester, 390, 844);
+      await tester.pumpWidget(
+        _ecran(port: _Port(), direction: TextDirection.rtl),
+      );
+      await _versPlaces(tester);
+      expect(tester.takeException(), isNull);
+      final String jours = joursDeCarte(
+        _cellule('x', <int>[2, 4, 6], 17).creneaux,
+      );
+      expect(jours, contains('، '));
+      expect(jours, isNot(contains(', ')));
+      final String tranche = libelleTranche('enfant_6_9')!;
+      expect(tranche, isNot(contains('ans')));
+      expect(tranche, contains('6'));
+      expect(find.textContaining(jours), findsWidgets);
+    });
+  });
+
+  group('les textes interdits ont quitte les trois langues', () {
+    test('aucune phrase de recherche ou de formulaire de creneau', () {
+      const List<String> clesRetirees = <String>[
+        'aucuneTitre',
+        'aucuneDetail',
+        'aucunNeConvient',
+        'etatFormation',
+        'surFormation',
+        'pasFormation',
+        'persoTitre',
+        'persoContexte',
+        'persoEnvoyer',
+        'voeuQuestion',
+        'videTitre_ancien',
+      ];
+      final List<RegExp> interdits = <RegExp>[
+        RegExp('Nous cherchons', caseSensitive: false),
+        RegExp('En formation', caseSensitive: false),
+        RegExp("attend d'autres familles", caseSensitive: false),
+        RegExp('Dites-nous vos heures', caseSensitive: false),
+        RegExp("Aucun créneau n'est encore possible", caseSensitive: false),
+        RegExp('Aucun de ces créneaux', caseSensitive: false),
+        RegExp('We are looking', caseSensitive: false),
+        RegExp('in formation', caseSensitive: false),
+        RegExp('other families', caseSensitive: false),
+        RegExp('نبحث'),
+        RegExp('قيد التكوين'),
+      ];
+      for (final String langue in <String>['fr', 'en', 'ar']) {
+        final Map<String, dynamic> vitrine =
+            (jsonDecode(
+                  File('assets/i18n/$langue.i18n.json').readAsStringSync(),
+                ) as Map<String, dynamic>)['vitrine']
+                as Map<String, dynamic>;
+        for (final String cle in clesRetirees) {
+          expect(vitrine.containsKey(cle), isFalse, reason: '$langue : $cle');
+        }
+        final String texte = jsonEncode(vitrine);
+        for (final RegExp r in interdits) {
+          expect(
+            r.hasMatch(texte),
+            isFalse,
+            reason: '$langue : « ${r.pattern} » reste dans vitrine',
+          );
+        }
+      }
+    });
   });
 }

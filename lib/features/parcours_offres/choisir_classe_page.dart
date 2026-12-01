@@ -1,14 +1,20 @@
-// VT-F (30/11/2026) : « Choisir la classe », l'ecran de la vitrine cote famille,
-// refait a l'identique de la maquette `classes.html` (6. Vitrine, v2 du 29/11).
+// VT-STOCK-E (directeur, 01/12/2026) : « Choisir un creneau », la vitrine des
+// places en stock, en un parcours ordonne. Chaque etape est une page du
+// gabarit des parcours (`PageParcours` : une question, une action, retour,
+// progression, croix) :
 //
-// Il REMPLACE la liste des offres du parcours (`_Question.offres`) et la carte
-// d'horaire de l'Accueil. Les phases : l'accueil (« Trouver les meilleurs
-// creneaux »), la recherche animee, les cartes, puis « Vos choix » (le suivi du
-// serveur). Ce qu'il montre vient du serveur et de lui seul : l'ordre des
-// cartes, leur etat, leurs raisons (`vitrine_pour_eleve`, VT-S1). Ce fichier ne
-// trie, ne filtre et ne calcule rien. Le choix ecrit une demande
-// (`choisir_carte_vitrine`) : la direction place ensuite ; l'ecran ne promet
-// jamais une place.
+//   (genre, s'il manque) -> trois jours, un par un -> l'heure (un seul champ)
+//   -> la recherche (pendant que le serveur range) -> les places (toucher une
+//   carte la choisit et l'ouvre) -> « Voir d'autres places » (les places
+//   reelles suivantes) -> (photo, si elle manque) -> verifier et envoyer ->
+//   demande envoyee (la suite en cinq etapes).
+//
+// Retour revient d'un pas, reponses gardees ; la croix ramene a l'Accueil, qui
+// dit « Reprendre » ; tout vit dans `brouillonsVitrineProvider`, hors de
+// l'ecran. Aucune navigation ne remplace la pile a l'interieur du parcours.
+// Ce fichier ne trie, ne filtre et ne calcule rien : l'ordre et les places
+// viennent du serveur (`vitrine_pour_eleve`), le choix ecrit une demande
+// (`choisir_carte_vitrine`), la direction place ensuite.
 
 import 'dart:async';
 
@@ -17,7 +23,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/appairage/service_appairage.dart';
 import '../../core/attente_classe/modele_attente.dart';
+import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
@@ -29,64 +38,61 @@ import '../../core/offres/vitrine.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
-import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
-import '../../core/widgets/bloc_asynchrone.dart';
+import '../../core/widgets/carte_lignes.dart';
+import '../../core/widgets/champ_heure.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/ligne_cle_valeur.dart';
+import '../../core/widgets/page_etape.dart';
+import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../foyer/photo_eleve.dart';
+import 'brouillon_vitrine.dart';
 import 'libelles_vitrine.dart';
 import 'vitrine_carte.dart';
 import 'vitrine_recherche.dart';
-import 'vitrine_vos_choix.dart';
 
-/// Ce que l'ecran est en train de faire.
-enum _Mode { cartes, voeu, personnalise, envoyee }
-
-/// Les phases avant les cartes.
-enum _Phase { accueil, recherche, cartes }
-
-/// L'ecran « Choisir la classe » d'un apprenant.
+/// Le parcours « Choisir un creneau » d'un eleve.
 class ChoisirClassePage extends ConsumerStatefulWidget {
-  /// Cree l'ecran de [eleveId]. [fuseau] est celui que la famille a confirme ;
-  /// [prenom] sert au titre avant la lecture ; [onRetour] ramene au pas
-  /// precedent du parcours.
+  /// Cree le parcours de [eleveId]. [fuseau] est celui que la famille a
+  /// confirme ; [tranche] la tranche d'age ecrite par l'application
+  /// ([libelleTranche]) ; [onQuitter] ramene a l'Accueil sans rien perdre.
   const ChoisirClassePage({
     required this.eleveId,
     required this.fuseau,
     required this.prenom,
-    required this.onRetour,
+    required this.onQuitter,
     this.langue,
     this.tranche,
     this.onChoisi,
     super.key,
   });
 
-  /// L'apprenant.
+  /// L'eleve.
   final String eleveId;
 
   /// Le fuseau d'affichage confirme.
   final String fuseau;
 
-  /// Le prenom de l'apprenant.
+  /// Le prenom, avant la lecture du serveur.
   final String prenom;
 
-  /// Le code de la langue du cours de l'apprenant, si la fiche le sait.
+  /// Le code de la langue du cours, si la fiche le sait.
   final String? langue;
 
-  /// La tranche d'age de l'apprenant, ecrite, si la fiche la sait.
+  /// La tranche d'age, ecrite par l'application.
   final String? tranche;
 
-  /// Le retour.
-  final VoidCallback onRetour;
+  /// Quitter : l'Accueil, le brouillon reste.
+  final VoidCallback onQuitter;
 
-  /// Appele quand une demande est envoyee (le parcours oublie son brouillon).
+  /// Appele quand la demande est envoyee.
   final VoidCallback? onChoisi;
 
   @override
@@ -94,830 +100,1034 @@ class ChoisirClassePage extends ConsumerStatefulWidget {
 }
 
 class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
-  _Mode _mode = _Mode.cartes;
-  _Phase _phase = _Phase.accueil;
-  VoeuVitrine? _voeu;
-  bool _voeuDonne = false;
+  late final BrouillonVitrine _vide = BrouillonVitrine();
   bool _envoi = false;
-  bool _changer = false;
-  String? _refus;
-  bool _erreurEnvoi = false;
+  String? _erreur;
 
-  /// La carte retenue (son jeton) : un seul choix part au serveur, qui ne garde
-  /// qu'une demande vivante par eleve.
-  CarteVitrine? _choisie;
+  /// Ce que le serveur sait de l'eleve, lu a la derniere construction : sert
+  /// a amorcer le brouillon (jours et heure deja connus).
+  SujetVitrine? _sujet;
+  SuiviAttente? _suivi;
 
-  /// La carte dont le detail est ouvert, dans la carte.
-  String? _ouvert;
+  BrouillonsVitrine get _brouillons =>
+      ref.read(brouillonsVitrineProvider.notifier);
 
-  /// Les pages suivantes, lues par curseur et ajoutees apres la premiere.
-  final List<CarteVitrine> _suite = <CarteVitrine>[];
-  String? _curseur;
-  bool _curseurPris = false;
+  BrouillonVitrine get _b => _brouillons.de(widget.eleveId);
 
-  /// La cle d'idempotence : gardee tant que l'envoi n'a pas de reponse
-  /// definitive du serveur.
-  String _cle = const Uuid().v4();
+  CleVitrine get _cleBase =>
+      CleVitrine(eleveId: widget.eleveId, fuseau: widget.fuseau);
 
-  CleVitrine get _cleLecture =>
-      CleVitrine(eleveId: widget.eleveId, fuseau: widget.fuseau, voeu: _voeu);
+  CleVitrine _cleVoeu(BrouillonVitrine b) => CleVitrine(
+    eleveId: widget.eleveId,
+    fuseau: widget.fuseau,
+    voeu: b.voeu(widget.fuseau),
+  );
 
-  void _aller(_Mode mode) => setState(() => _mode = mode);
+  bool _genreInconnu(SujetVitrine s) =>
+      s.prerequis.contains(PrerequisVitrine.ficheACompleter);
 
-  /// Un changement d'etat demande par le corps de l'ecran.
-  void maj(VoidCallback f) => setState(f);
+  /// La premiere etape, quand rien n'est commence.
+  List<EtapeVitrine> _pileDeDepart(SujetVitrine s) => <EtapeVitrine>[
+    if (_suivi != null)
+      EtapeVitrine.envoyee
+    else if (_genreInconnu(s))
+      EtapeVitrine.genre
+    else
+      EtapeVitrine.jours,
+  ];
 
-  void _relire() {
-    setState(() {
-      _suite.clear();
-      _curseur = null;
-      _curseurPris = false;
-    });
-    ref.invalidate(vitrineProvider);
+  /// Le brouillon tel qu'il s'affiche : la pile de depart et les jours et
+  /// l'heure que le serveur connait deja, tant que rien n'est commence.
+  BrouillonVitrine _amorce(BrouillonVitrine b) {
+    final SujetVitrine? s = _sujet;
+    if (b.pile.isNotEmpty || s == null) return b;
+    final List<int> jours = <int>{for (final CreneauVoeu c in s.voeu) c.jour}
+        .toList();
+    final bool connu = b.jours.isEmpty && jours.length == 3;
+    return b.copie(
+      pile: _pileDeDepart(s),
+      jours: connu ? jours : null,
+      heure: connu && b.heure == null ? s.voeu.first.heure : b.heure,
+    );
   }
 
-  Future<void> _voirPlus(String curseur) async {
-    final PortVitrine? port = ref.read(portVitrineProvider);
-    if (port == null) return;
-    try {
-      final PageVitrine page = await port.lire(
-        eleveId: widget.eleveId,
-        fuseau: widget.fuseau,
-        voeu: _voeu,
-        curseur: curseur,
+  void _changer(BrouillonVitrine Function(BrouillonVitrine b) f) {
+    _brouillons.changer(widget.eleveId, (BrouillonVitrine b) => f(_amorce(b)));
+    setState(() => _erreur = null);
+  }
+
+  void _aller(EtapeVitrine e) => _changer(
+    (BrouillonVitrine b) => b.copie(pile: <EtapeVitrine>[...b.pile, e]),
+  );
+
+  void _remplacer(EtapeVitrine e) => _changer(
+    (BrouillonVitrine b) =>
+        b.copie(pile: <EtapeVitrine>[...b.pile.take(b.pile.length - 1), e]),
+  );
+
+  /// Retour : un pas en arriere, reponses gardees. Aux jours, retire le
+  /// dernier jour choisi ; a la premiere etape, l'Accueil.
+  void _retour() {
+    final BrouillonVitrine b = _amorce(_b);
+    if (b.courante == EtapeVitrine.jours && b.jours.isNotEmpty) {
+      _changer(
+        (BrouillonVitrine x) => x.copie(
+          jours: x.jours.sublist(0, x.jours.length - 1),
+          choisie: null,
+          curseurs: const <String>[],
+        ),
       );
-      if (!mounted) return;
-      setState(() {
-        _suite.addAll(page.cartes);
-        _curseur = page.curseurSuivant;
-        _curseurPris = true;
-      });
-    } on Object {
-      // Un curseur perime ou en echec : on relit depuis le debut.
-      if (mounted) _relire();
+      return;
     }
+    // Le genre, une fois confirme par le serveur, ne se redemande pas : le
+    // pas d'avant est alors l'Accueil.
+    final SujetVitrine? s = _sujet;
+    final bool versGenreConnu =
+        b.pile.length == 2 &&
+        b.pile.first == EtapeVitrine.genre &&
+        s != null &&
+        !_genreInconnu(s);
+    if (b.pile.length <= 1 ||
+        b.courante == EtapeVitrine.envoyee ||
+        versGenreConnu) {
+      _quitter();
+      return;
+    }
+    _changer(
+      (BrouillonVitrine x) =>
+          x.copie(pile: x.pile.sublist(0, x.pile.length - 1)),
+    );
   }
 
-  Future<void> _choisir(String carte, {VoeuVitrine? voeu}) async {
+  /// Quitter : l'Accueil ; la carte y dira « Reprendre » a cette etape. La
+  /// recherche n'est pas une etape ou l'on reprend : on reprend a l'heure.
+  void _quitter() {
+    final BrouillonVitrine b = _amorce(_b);
+    _brouillons.changer(
+      widget.eleveId,
+      (BrouillonVitrine _) => b.courante == EtapeVitrine.recherche
+          ? b.copie(pile: b.pile.sublist(0, b.pile.length - 1))
+          : b,
+    );
+    widget.onQuitter();
+  }
+
+  Future<void> _envoyerGenre(String genre) async {
     final PortVitrine? port = ref.read(portVitrineProvider);
     if (port == null || _envoi) return;
     setState(() {
       _envoi = true;
-      _refus = null;
-      _erreurEnvoi = false;
+      _erreur = null;
     });
     try {
-      final ChoixVitrine choix = await port.choisir(
-        eleveId: widget.eleveId,
-        carte: carte,
-        fuseau: widget.fuseau,
-        cle: _cle,
-        voeu: voeu,
-      );
-      if (!mounted) return;
-      _cle = const Uuid().v4();
-      if (choix.reussi) {
-        ref
-          ..invalidate(parcoursFoyerProvider)
-          ..invalidate(suivisAttenteProvider);
-        widget.onChoisi?.call();
-        setState(() {
-          _mode = _Mode.envoyee;
-          _changer = false;
-        });
-      } else {
-        final RefusChoixVitrine refus = choix.refus!;
-        final bool relire =
-            refus == RefusChoixVitrine.cartePerimee ||
-            refus == RefusChoixVitrine.placePrise ||
-            refus == RefusChoixVitrine.autre;
-        setState(() {
-          _refus = phraseRefus(refus, widget.prenom);
-          if (relire) {
-            _mode = _Mode.cartes;
-            _choisie = null;
-          }
-        });
-        if (relire) _relire();
+      try {
+        await port.renseignerGenre(
+          eleveId: widget.eleveId,
+          genre: genre,
+          cle: _b.cle,
+        );
+      } on GenreNonConfirme catch (e) {
+        // Deja connu du serveur (pose ailleurs entre-temps) : rien a redire,
+        // le parcours continue.
+        if (e.code != 'genre_deja_renseigne') rethrow;
       }
+      if (!mounted) return;
+      ref.invalidate(vitrineProvider);
+      _changer(
+        (BrouillonVitrine b) => b.copie(
+          cle: const Uuid().v4(),
+          pile: <EtapeVitrine>[...b.pile, EtapeVitrine.jours],
+        ),
+      );
     } on Object {
-      // Pas de reponse definitive : la cle est gardee pour le nouvel essai.
-      if (mounted) setState(() => _erreurEnvoi = true);
+      if (mounted) setState(() => _erreur = t.vitrine.genreErreur);
     } finally {
       if (mounted) setState(() => _envoi = false);
     }
   }
 
-  void _appliquerVoeu(List<CreneauVoeu> creneaux) => setState(() {
-    _voeu = VoeuVitrine(creneaux: creneaux, fuseau: widget.fuseau);
-    _voeuDonne = true;
-    _mode = _Mode.cartes;
-    _phase = _Phase.accueil;
-    _suite.clear();
-    _curseur = null;
-    _curseurPris = false;
+  void _choisirJour(int jour) => _changer((BrouillonVitrine b) {
+    if (b.jours.contains(jour) || b.jours.length >= 3) return b;
+    final List<int> jours = <int>[...b.jours, jour];
+    return b.copie(
+      jours: jours,
+      choisie: null,
+      curseurs: const <String>[],
+      // Au troisieme jour, l'heure s'ouvre seule.
+      pile: jours.length == 3
+          ? <EtapeVitrine>[...b.pile, EtapeVitrine.heure]
+          : null,
+    );
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final bool enCartes = _mode == _Mode.cartes || _mode == _Mode.envoyee;
-    return PageShell(
-      titre: t.vitrine.titre,
-      onRetour: enCartes ? widget.onRetour : () => _aller(_Mode.cartes),
-      // La page porte son propre defilement : le resume « Envoyer mes choix »
-      // reste sous le corps (SANS-BARRE-FIXE, exception des pages a defilement
-      // propre).
-      defilante: false,
-      actions: _resume(),
-      child: SingleChildScrollView(
-        child: Align(
-          alignment: AlignmentDirectional.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 960),
-            child: BlocAsynchrone<PageVitrine>(
-              key: const ValueKey<String>('vitrine-bloc'),
-              valeur: ref.watch(vitrineProvider(_cleLecture)),
-              squelette: const Skeleton.liste(lignes: 4),
-              onReessayer: _relire,
-              erreurVersEtat: (Object erreur, VoidCallback? reessayer) {
-                if (erreur is VitrineIndisponible) {
-                  return EmptyState(
-                    key: const ValueKey<String>('vitrine-indisponible'),
-                    message: t.vitrine.indisponible,
-                    icone: AppIcons.creneaux,
-                    registre: RegistreVide.subi,
-                  );
-                }
-                return horsLigne
-                    ? EtatSansDonnees(
-                        key: const ValueKey<String>('vitrine-sans-donnees'),
-                        quoi: t.vitrine.sansDonnees,
-                        onAction: reessayer,
-                      )
-                    : EtatSysteme(
-                        key: const ValueKey<String>('vitrine-erreur'),
-                        nature: NatureEtat.echecServeur,
-                        phrase: t.vitrine.erreur,
-                        onAction: reessayer,
-                      );
-              },
-              construire: (PageVitrine page) =>
-                  _Corps(page: page, etat: this, horsLigne: horsLigne),
-            ),
-          ),
-        ),
-      ),
-    );
+  /// Apres le choix d'une place : la photo si elle manque, sinon verifier.
+  void _apresChoix(SujetVitrine s, EleveDuFoyer? eleve) {
+    final bool photo =
+        s.prerequis.contains(PrerequisVitrine.photoManquante) &&
+        eleve?.cleAvatar == null;
+    _aller(photo ? EtapeVitrine.photo : EtapeVitrine.verifier);
   }
 
-  /// Le resume « Vos choix · 1er : lundi 18:00 » et « Envoyer mes choix », qui
-  /// reste en bas de l'ecran des cartes des qu'une carte est choisie.
-  Widget? _resume() {
-    final CarteVitrine? c = _choisie;
-    if (c == null || _mode != _Mode.cartes || _phase != _Phase.cartes) {
-      return null;
-    }
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 960),
-        child: DecoratedBox(
-          key: const ValueKey<String>('vitrine-resume'),
-          decoration: palette.surfaceRaised.decoration(
-            borderRadius: AppRadius.arrondiLg,
-            side: palette.contourCarte.asBorderSide(),
+  Future<void> _envoyer(CarteVitrine carte, String prenom) async {
+    final PortVitrine? port = ref.read(portVitrineProvider);
+    if (port == null || _envoi) return;
+    setState(() {
+      _envoi = true;
+      _erreur = null;
+    });
+    try {
+      final ChoixVitrine choix = await port.choisir(
+        eleveId: widget.eleveId,
+        carte: carte.jeton,
+        fuseau: widget.fuseau,
+        cle: _b.cle,
+      );
+      if (!mounted) return;
+      if (choix.reussi) {
+        ref
+          ..invalidate(parcoursFoyerProvider)
+          ..invalidate(suivisAttenteProvider);
+        _changer(
+          (BrouillonVitrine b) => b.copie(
+            cle: const Uuid().v4(),
+            pile: const <EtapeVitrine>[EtapeVitrine.envoyee],
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.md,
-              children: <Widget>[
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: t.vitrine.resumeChoix,
-                        style: textes.titleSmall,
-                      ),
-                      TextSpan(
-                        text:
-                            ' · ${t.vitrine.resumePremier(creneau: '${joursDeCarte(c.creneaux)} ${heuresDeCarte(c.creneaux)}')}',
-                        style: textes.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-                _BoutonPlein(
-                  libelle: t.vitrine.envoyerChoix,
-                  onPress: () => _envoyer(c),
+        );
+        widget.onChoisi?.call();
+        return;
+      }
+      final RefusChoixVitrine refus = choix.refus!;
+      final String phrase = phraseRefus(refus, prenom);
+      switch (refus) {
+        case RefusChoixVitrine.cartePerimee ||
+            RefusChoixVitrine.placePrise ||
+            RefusChoixVitrine.autre:
+          // Les places ont change : retour aux places a jour.
+          ref
+            ..invalidate(vitrineProvider)
+            ..invalidate(vitrineSuiteProvider);
+          _changer(
+            (BrouillonVitrine b) => b.copie(
+              cle: const Uuid().v4(),
+              choisie: null,
+              curseurs: const <String>[],
+              pile: <EtapeVitrine>[
+                ...b.pile.takeWhile(
+                  (EtapeVitrine e) =>
+                      e != EtapeVitrine.autres &&
+                      e != EtapeVitrine.photo &&
+                      e != EtapeVitrine.verifier,
                 ),
               ],
             ),
+          );
+        case RefusChoixVitrine.photoManquante:
+          _changer(
+            (BrouillonVitrine b) => b.copie(
+              cle: const Uuid().v4(),
+              pile: <EtapeVitrine>[...b.pile, EtapeVitrine.photo],
+            ),
+          );
+        default:
+          _changer((BrouillonVitrine b) => b.copie(cle: const Uuid().v4()));
+      }
+      setState(() => _erreur = phrase);
+    } on Object {
+      // Pas de reponse definitive : la cle est gardee pour le nouvel essai.
+      if (mounted) setState(() => _erreur = t.vitrine.erreurEnvoi);
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final BrouillonVitrine brut =
+        ref.watch(brouillonsVitrineProvider)[widget.eleveId] ?? _vide;
+    final AsyncValue<PageVitrine> base = ref.watch(vitrineProvider(_cleBase));
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    _suivi = ref
+        .watch(suivisAttenteProvider)
+        .value
+        ?.where((SuiviAttente s) => s.eleveId == widget.eleveId && !s.close)
+        .firstOrNull;
+
+    if (!base.hasValue) {
+      return _pageEtat(
+        base.hasError && !base.isLoading
+            ? _etatErreur(base.error!, horsLigne, _cleBase)
+            : const Skeleton.liste(lignes: 4),
+      );
+    }
+    final SujetVitrine sujet = base.requireValue.sujet;
+    _sujet = sujet;
+    final BrouillonVitrine b = _amorce(brut);
+    final String prenom = sujet.prenom.isEmpty ? widget.prenom : sujet.prenom;
+
+    // Ce que le parcours ne regle pas sur place (un paiement, le compte) :
+    // dit une fois, avec le geste quand il y en a un.
+    final String? bloque = b.courante == EtapeVitrine.envoyee
+        ? null
+        : sujet.prerequis
+              .map((PrerequisVitrine p) => phrasePrerequisBloquant(p, prenom))
+              .whereType<String>()
+              .firstOrNull;
+    if (bloque != null) {
+      return _pageEtat(
+        _Bloque(
+          texte: bloque,
+          dette: sujet.prerequis.contains(PrerequisVitrine.familleEnDette),
+          onPaiements: () =>
+              GoRouter.of(context)
+                  .push(Routes.ficheEleveSousPage(widget.eleveId, 'finances')),
+        ),
+      );
+    }
+
+    final EleveDuFoyer? eleve = ref
+        .watch(elevesDuFoyerProvider)
+        .value
+        ?.where((EleveDuFoyer e) => e.id == widget.eleveId)
+        .firstOrNull;
+    final List<EtapeVitrine> numerotees = <EtapeVitrine>[
+      if (b.pile.contains(EtapeVitrine.genre) || _genreInconnu(sujet))
+        EtapeVitrine.genre,
+      EtapeVitrine.jours,
+      EtapeVitrine.heure,
+      EtapeVitrine.places,
+      if (b.pile.contains(EtapeVitrine.photo) ||
+          (sujet.prerequis.contains(PrerequisVitrine.photoManquante) &&
+              eleve?.cleAvatar == null))
+        EtapeVitrine.photo,
+      EtapeVitrine.verifier,
+    ];
+    final int total = numerotees.length;
+    int numero(EtapeVitrine e) => switch (e) {
+      EtapeVitrine.recherche ||
+      EtapeVitrine.autres => numerotees.indexOf(EtapeVitrine.places) + 1,
+      EtapeVitrine.envoyee => total,
+      _ => numerotees.indexOf(e) + 1,
+    };
+    final EtapeVitrine courante = b.courante ?? EtapeVitrine.jours;
+    final _Contexte ctx = _Contexte(
+      b: b,
+      sujet: sujet,
+      prenom: prenom,
+      numero: numero(courante).clamp(1, total),
+      total: total,
+      horsLigne: horsLigne,
+      eleve: eleve,
+    );
+
+    final Widget page = KeyedSubtree(
+      key: ValueKey<String>('vitrine-etape-${courante.name}'),
+      child: switch (courante) {
+        EtapeVitrine.genre => _pageGenre(ctx),
+        EtapeVitrine.jours => _pageJours(ctx),
+        EtapeVitrine.heure => _pageHeure(ctx),
+        EtapeVitrine.recherche => _pageRecherche(ctx),
+        EtapeVitrine.places => _pagePlaces(ctx),
+        EtapeVitrine.autres => _pageAutres(ctx),
+        EtapeVitrine.photo => _pagePhoto(ctx),
+        EtapeVitrine.verifier => _pageVerifier(ctx),
+        EtapeVitrine.envoyee => _pageEnvoyee(ctx),
+      },
+    );
+    // Le retour du systeme (geste, touche) recule d'un pas, comme le disque.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool fait, Object? _) {
+        if (!fait) _retour();
+      },
+      child: page,
+    );
+  }
+
+  // --- Etats hors etape ------------------------------------------------------
+
+  Widget _pageEtat(Widget corps) => PageShell(
+    titre: t.vitrine.titre,
+    onRetour: _quitter,
+    actionsCoquille: false,
+    child: corps,
+  );
+
+  Widget _etatErreur(Object erreur, bool horsLigne, CleVitrine cle) {
+    void reessayer() => ref.invalidate(vitrineProvider(cle));
+    if (erreur is VitrineIndisponible) {
+      return EmptyState(
+        key: const ValueKey<String>('vitrine-indisponible'),
+        message: t.vitrine.indisponible,
+        icone: AppIcons.creneaux,
+        registre: RegistreVide.subi,
+      );
+    }
+    return horsLigne
+        ? EtatSansDonnees(
+            key: const ValueKey<String>('vitrine-sans-donnees'),
+            quoi: t.vitrine.sansDonnees,
+            onAction: reessayer,
+          )
+        : EtatSysteme(
+            key: const ValueKey<String>('vitrine-erreur'),
+            nature: NatureEtat.echecServeur,
+            phrase: t.vitrine.erreur,
+            onAction: reessayer,
+          );
+  }
+
+  Widget? _message() {
+    final String? e = _erreur;
+    return e == null ? null : _Message(texte: e);
+  }
+
+  // --- 1. Le genre, s'il manque ---------------------------------------------
+
+  Widget _pageGenre(_Contexte c) {
+    final bool adulte = c.sujet.typePublic == 'adulte';
+    final String? genre = c.b.genre;
+    return PageParcours(
+      numero: c.numero,
+      total: c.total,
+      question: t.vitrine.genreQuestion(prenom: c.prenom),
+      explication: t.vitrine.genreRaison,
+      libelleAction: t.commun.continuer,
+      onAction: genre == null ? null : () => unawaited(_envoyerGenre(genre)),
+      pourquoiInactif: t.vitrine.genreAttente,
+      enCours: _envoi,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      souscription: _message(),
+      enfant: ChoiceCardGroup(
+        coteACote: true,
+        choixEgaux: true,
+        autoriserSaisieLibre: false,
+        valeurInitiale: genre == null
+            ? null
+            : ReponseChoix(valeurs: <String>{genre}),
+        options: <OptionChoix>[
+          OptionChoix(
+            valeur: 'female',
+            libelle: adulte ? t.vitrine.genreFemme : t.vitrine.genreFille,
+            cle: const ValueKey<String>('vitrine-genre-female'),
           ),
+          OptionChoix(
+            valeur: 'male',
+            libelle: adulte ? t.vitrine.genreHomme : t.vitrine.genreGarcon,
+            cle: const ValueKey<String>('vitrine-genre-male'),
+          ),
+        ],
+        onChange: (ReponseChoix r) => _changer(
+          (BrouillonVitrine b) => b.copie(genre: r.valeurs.firstOrNull),
         ),
       ),
     );
   }
 
-  /// Envoie le choix. Si quelque chose manque (la photo, un paiement), la
-  /// phrase le dit et AUCUN appel ne part : le serveur refuserait.
-  void _envoyer(CarteVitrine c) {
-    final PrerequisVitrine? manque = ref
-        .read(vitrineProvider(_cleLecture))
-        .value
-        ?.sujet
-        .prerequis
-        .firstOrNull;
-    if (manque != null) {
-      setState(() => _refus = _phrasePrerequis(manque).$1);
-      return;
-    }
-    unawaited(_choisir(c.jeton));
-  }
+  // --- 2. Les trois jours, un par un ----------------------------------------
 
-  (String, String?, String?) _phrasePrerequis(PrerequisVitrine p) =>
-      switch (p) {
-        PrerequisVitrine.photoManquante => (
-          t.vitrine.prerequisPhotoCarte(dePrenom: deDevant(widget.prenom)),
-          t.vitrine.prerequis.photoAction,
-          'informations',
-        ),
-        PrerequisVitrine.familleEnDette => (
-          t.vitrine.prerequis.dette,
-          t.vitrine.prerequis.detteAction,
-          'finances',
-        ),
-        PrerequisVitrine.ficheACompleter => (
-          t.vitrine.prerequis.fiche(prenom: widget.prenom),
-          t.vitrine.prerequis.ficheAction,
-          'informations',
-        ),
-        PrerequisVitrine.compteNonValide => (
-          t.vitrine.prerequis.compte,
-          null,
-          null,
-        ),
-        PrerequisVitrine.dossierAVerifier => (
-          t.vitrine.prerequis.dossier,
-          null,
-          null,
-        ),
-        PrerequisVitrine.pasEncoreAccepte => (
-          t.vitrine.prerequis.nonAccepte(prenom: widget.prenom),
-          null,
-          null,
-        ),
-        PrerequisVitrine.dejaEnClasse => (
-          t.vitrine.prerequis.dejaClasse(prenom: widget.prenom),
-          t.vitrine.retourAccueil,
-          'accueil',
-        ),
-        PrerequisVitrine.fuseauInconnu => (
-          t.vitrine.prerequis.fuseau,
-          null,
-          null,
-        ),
-        PrerequisVitrine.autre => (t.vitrine.prerequis.autre, null, null),
-      };
-}
-
-/// Le corps : l'une des phases, ou l'un des modes de l'ecran.
-class _Corps extends ConsumerWidget {
-  const _Corps({
-    required this.page,
-    required this.etat,
-    required this.horsLigne,
-  });
-
-  final PageVitrine page;
-  final _ChoisirClassePageState etat;
-  final bool horsLigne;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget _pageJours(_Contexte c) {
+    final List<int> jours = c.b.jours;
+    final int rang = jours.length.clamp(0, 3);
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
+    return PageParcours(
+      numero: c.numero,
+      total: c.total,
+      question: switch (rang) {
+        0 => t.vitrine.jours1,
+        1 => t.vitrine.jours2,
+        2 => t.vitrine.jours3,
+        _ => t.vitrine.joursPrets,
+      },
+      explication: t.vitrine.joursRaison(prenom: c.prenom),
+      libelleAction: t.commun.continuer,
+      onAction: rang == 3 ? () => _aller(EtapeVitrine.heure) : null,
+      pourquoiInactif: t.vitrine.joursAttente,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      enfant: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (jours.isNotEmpty) ...<Widget>[
+            Semantics(
+              liveRegion: true,
+              child: TexteSansCoupure(
+                <String>[
+                  for (int i = 0; i < jours.length; i++) rangJour(i, jours[i]),
+                ].join(' · '),
+                key: const ValueKey<String>('vitrine-jours-choisis'),
+                style: textes.titleMedium,
+              ),
+            ),
+            Ecart.vXs,
+            Text(
+              t.vitrine.joursRetour,
+              style: palette.inkMuted.applyTo(
+                textes.bodySmall ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vXl,
+          ],
+          if (rang < 3)
+            ChoiceCardGroup(
+              key: ValueKey<String>('vitrine-jours-$rang'),
+              compacte: true,
+              autoriserSaisieLibre: false,
+              options: <OptionChoix>[
+                for (int j = 1; j <= 7; j++)
+                  OptionChoix(
+                    valeur: '$j',
+                    libelle: libelleJourVitrine(j),
+                    disponible: !jours.contains(j),
+                    raisonIndisponible: t.vitrine.jourDejaChoisi,
+                    cle: ValueKey<String>('vitrine-jour-$j'),
+                  ),
+              ],
+              onChange: (ReponseChoix r) {
+                final String? v = r.valeurs.firstOrNull;
+                if (v != null) _choisirJour(int.parse(v));
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  // --- 3. L'heure, un seul champ --------------------------------------------
+
+  Widget _pageHeure(_Contexte c) => PageParcours(
+    numero: c.numero,
+    total: c.total,
+    question: t.vitrine.heureQuestion,
+    explication: t.vitrine.heureRaison(
+      deVille: deDevant(villeDuFuseauLibelle(widget.fuseau)),
+    ),
+    libelleAction: t.vitrine.chercher,
+    onAction: c.b.heure == null
+        ? null
+        : () => _changer(
+            (BrouillonVitrine b) => b.copie(
+              choisie: null,
+              curseurs: const <String>[],
+              pile: <EtapeVitrine>[...b.pile, EtapeVitrine.recherche],
+            ),
+          ),
+    pourquoiInactif: t.vitrine.heureAttente,
+    onRetour: _retour,
+    onQuitter: _quitter,
+    enfant: ChampHeure(
+      libelle: t.vitrine.heureChamp,
+      valeur: c.b.heure,
+      indice: t.vitrine.heureIndice,
+      erreurIllisible: t.vitrine.heureInvalide,
+      libelleHeure: libelleHeureVitrine,
+      onChange: (int? h) =>
+          _changer((BrouillonVitrine b) => b.copie(heure: h, choisie: null)),
+    ),
+  );
+
+  // --- 4. La recherche, pendant que le serveur range ------------------------
+
+  Widget _corpsRecherche(_Contexte c, {required VoidCallback onTrouve}) {
     final List<LangueCours> lues =
         ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
-    final String? langue = nomLangueVitrine(etat.widget.langue, lues);
-
-    // Une demande vivante : « Vos choix », conduit par le suivi du serveur.
-    final SuiviAttente? suivi = ref
-        .watch(suivisAttenteProvider)
-        .value
-        ?.where(
-          (SuiviAttente s) => s.eleveId == etat.widget.eleveId && !s.close,
-        )
-        .firstOrNull;
-    if (etat._mode == _Mode.envoyee ||
-        (suivi != null && !etat._changer && etat._mode == _Mode.cartes)) {
-      final CarteVitrine? carte = etat._choisie;
-      if (carte == null && suivi == null) {
-        // Un creneau personnalise : les heures sont envoyees, rien d'autre a
-        // montrer que ce qui va se passer.
-        return Semantics(
-          liveRegion: true,
-          child: Column(
-            key: const ValueKey<String>('vitrine-heures-envoyees'),
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(t.vitrine.envoyeeTitre, style: textes.headlineSmall),
-              Ecart.vSm,
-              Text(t.vitrine.envoyeeDetail, style: textes.bodyLarge),
-              Ecart.vLg,
-              ActionPrincipale(
-                libelle: t.vitrine.envoyeeAction,
-                niveau: NiveauAction.secondaire,
-                pleineLargeur: false,
-                onPress: () => _aller(context, 'accueil'),
-              ),
-            ],
-          ),
-        );
-      }
-      if (carte != null || suivi != null) {
-        return VosChoixVitrine(
-          suivi: suivi,
-          carte: suivi != null && suivi.creneau != null
-              ? carteDeSuivi(suivi)
-              : carte!,
-          quand: suivi?.premierCours == null
-              ? null
-              : MaterialLocalizations.of(context)
-                    .formatFullDate(suivi!.premierCours!),
-          onChanger: () => etat.maj(() {
-            etat._changer = true;
-            etat._mode = _Mode.cartes;
-            etat._phase = _Phase.cartes;
-          }),
-        );
-      }
-    }
-
-    // La premiere question : le serveur ne connait aucun voeu de cet eleve.
-    final bool questionInitiale =
-        page.sujet.modeVoeu == ModeVoeuVitrine.inconnu && !etat._voeuDonne;
-    if (etat._mode == _Mode.voeu || questionInitiale) {
-      return _EditeurVoeu(
-        cle: const ValueKey<String>('vitrine-voeu'),
-        titre: t.vitrine.voeuQuestion,
-        contexte: t.vitrine.voeuContexte,
-        libelleAction: t.vitrine.voeuAppliquer,
-        initial: page.sujet.voeu,
-        onValider: etat._appliquerVoeu,
-      );
-    }
-    final List<CarteVitrine> cartes = <CarteVitrine>[
-      ...page.cartes,
-      ...etat._suite,
-    ];
-    if (etat._mode == _Mode.personnalise || cartes.isEmpty) {
-      final bool aucune = cartes.isEmpty;
-      return _EditeurVoeu(
-        cle: const ValueKey<String>('vitrine-perso'),
-        titre: aucune ? t.vitrine.aucuneTitre : t.vitrine.persoTitre,
-        contexte: aucune ? t.vitrine.aucuneDetail : t.vitrine.persoContexte,
-        libelleAction: t.vitrine.persoEnvoyer,
-        initial: const <CreneauVoeu>[],
-        message:
-            etat._refus ?? (etat._erreurEnvoi ? t.vitrine.erreurEnvoi : null),
-        onValider: (List<CreneauVoeu> c) => unawaited(
-          etat._choisir(
-            carteCreneauPersonnalise,
-            voeu: VoeuVitrine(creneaux: c, fuseau: etat.widget.fuseau),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: TexteSansCoupure(
+            t.vitrine.rechercheTitre(prenom: c.prenom),
+            style:
+                Theme.of(context).textTheme.headlineSmall ?? const TextStyle(),
           ),
         ),
-      );
-    }
+        Ecart.vXl,
+        RechercheVitrine(
+          cle: _cleVoeu(c.b),
+          prenom: c.prenom,
+          jours: c.b.jours,
+          heure: libelleHeureVitrine(c.b.heure ?? 0),
+          langue: nomLangueVitrine(widget.langue, lues),
+          tranche: widget.tranche,
+          onTrouve: onTrouve,
+        ),
+      ],
+    );
+  }
 
-    if (etat._phase == _Phase.accueil) {
-      return AccueilVitrine(
-        prenom: page.sujet.prenom,
-        langue: langue,
-        tranche: etat.widget.tranche,
-        onTrouver: () => etat.maj(() => etat._phase = _Phase.recherche),
-      );
-    }
-    if (etat._phase == _Phase.recherche) {
-      return RechercheVitrine(
-        prenom: page.sujet.prenom,
-        langue: langue,
-        cartes: cartes,
-        enseignants: _plusGrandNombre(cartes),
-        onTermine: () => etat.maj(() => etat._phase = _Phase.cartes),
-      );
-    }
+  Widget _pageRecherche(_Contexte c) => PageEtape(
+    numero: c.numero,
+    total: c.total,
+    colonneLarge: true,
+    onRetour: _retour,
+    onQuitter: _quitter,
+    child: _corpsRecherche(
+      c,
+      onTrouve: () {
+        if (_b.courante == EtapeVitrine.recherche) {
+          _remplacer(EtapeVitrine.places);
+        }
+      },
+    ),
+  );
 
-    final String? curseurSuivant = etat._curseurPris
-        ? etat._curseur
-        : page.curseurSuivant;
-    final PrerequisVitrine? premier = page.sujet.prerequis.firstOrNull;
-    final (String, String?, String?)? prerequis = premier == null
-        ? null
-        : etat._phrasePrerequis(premier);
-    final bool peutChoisir = !horsLigne && !etat._envoi;
-    // « Garcons de 10 a 13 ans, en peul · heures de Conakry » : le public
-    // vient du serveur (`cote`), la ville du fuseau de la famille. Aucune
-    // seconde langue n'est inventee.
-    final String? public = phrasePublic(cartes.first.cote);
-    final String? tranche = etat.widget.tranche;
+  // --- 5. Les places ----------------------------------------------------------
+
+  /// La ligne « Filles de 6 a 9 ans, en francais · heures de Paris ».
+  String _sousTitre(List<CarteVitrine> cartes) {
+    final List<LangueCours> lues =
+        ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
+    final String? langue = nomLangueVitrine(widget.langue, lues);
+    final String? public = phrasePublic(cartes.firstOrNull?.cote);
+    final String? tranche = widget.tranche;
     final String premiere = public == null
         ? (tranche ?? '')
         : tranche == null
         ? public
         : t.vitrine.publicDe(public: public, tranche: tranche);
-    final String? enLangue = langue == null
-        ? null
-        : t.vitrine.enLangue(langue: langue);
-    final List<String> sousTitre = <String>[
-      if (premiere.isNotEmpty) premiere,
-      if (enLangue != null)
-        premiere.isEmpty
-            ? enLangue
-            : '${enLangue[0].toLowerCase()}${enLangue.substring(1)}',
-    ];
-    final String ligneSousTitre = <String>[
-      sousTitre.join(', '),
+    return <String>[
+      joindre(<String>[
+        if (premiere.isNotEmpty) premiere,
+        if (langue != null)
+          premiere.isEmpty
+              ? t.vitrine.enLangue(langue: langue)
+              : minuscule(t.vitrine.enLangue(langue: langue)),
+      ]),
       t.vitrine.heuresDe(
-        deVille: deDevant(villeDuFuseauLibelle(etat.widget.fuseau)),
+        deVille: deDevant(villeDuFuseauLibelle(widget.fuseau)),
       ),
     ].where((String x) => x.isNotEmpty).join(' · ');
-    final int n = cartes.length;
-
-    return Column(
-      key: const ValueKey<String>('vitrine-contenu'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            t.vitrine.resultatsTitre(prenom: page.sujet.prenom),
-            style: textes.headlineSmall,
-          ),
-        ),
-        Text(ligneSousTitre, style: textes.bodyMedium),
-        Ecart.vMd,
-        if (prerequis != null) ...<Widget>[
-          _Prerequis(
-            texte: prerequis.$1,
-            action: prerequis.$2,
-            onAction: prerequis.$3 == null
-                ? null
-                : () => _aller(context, prerequis.$3!),
-          ),
-          Ecart.vLg,
-        ],
-        if (etat._refus != null) ...<Widget>[
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              etat._refus!,
-              key: const ValueKey<String>('vitrine-refus'),
-              style: palette.inkAlert.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          ),
-          Ecart.vLg,
-        ],
-        if (etat._erreurEnvoi) ...<Widget>[
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              t.vitrine.erreurEnvoi,
-              style: palette.inkAlert.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          ),
-          Ecart.vLg,
-        ],
-        if (horsLigne) ...<Widget>[
-          Text(
-            t.vitrine.attenteReseau,
-            key: const ValueKey<String>('vitrine-attente-reseau'),
-            style: textes.bodyMedium,
-          ),
-          Ecart.vLg,
-        ],
-        _Grille(
-          cartes: cartes,
-          choisie: etat._choisie?.jeton,
-          ouvert: etat._ouvert,
-          peutChoisir: peutChoisir,
-          onBasculer: (CarteVitrine c) => etat.maj(
-            () => etat._ouvert = etat._ouvert == c.jeton ? null : c.jeton,
-          ),
-          onChoisir: (CarteVitrine c) => etat.maj(() {
-            etat._choisie = c;
-            etat._refus = null;
-          }),
-          onRetirer: () => etat.maj(() => etat._choisie = null),
-          // La carte conseillee arrive en derniere, avec une lumiere douce ;
-          // l'ordre de la grille reste celui du serveur.
-          rangMonte: (CarteVitrine c, int i) => c.conseillee ? n : i,
-        ),
-        if (curseurSuivant != null) ...<Widget>[
-          Ecart.vLg,
-          LienFleche(
-            libelle: t.vitrine.voirPlus,
-            alignerEnDebut: true,
-            onPress: () => unawaited(etat._voirPlus(curseurSuivant)),
-          ),
-        ],
-        if (premier != PrerequisVitrine.dejaEnClasse) ...<Widget>[
-          Ecart.vSm,
-          ActionPrincipale(
-            key: const ValueKey<String>('vitrine-aucun'),
-            libelle: t.vitrine.aucunNeConvient,
-            niveau: NiveauAction.tertiaire,
-            pleineLargeur: false,
-            onPress: () => etat._aller(_Mode.personnalise),
-          ),
-        ],
-        Ecart.vSm,
-        ActionPrincipale(
-          libelle: t.vitrine.voeuChanger,
-          niveau: NiveauAction.tertiaire,
-          pleineLargeur: false,
-          onPress: () => etat._aller(_Mode.voeu),
-        ),
-        Ecart.vLg,
-      ],
-    );
   }
 
-  void _aller(BuildContext context, String cible) {
-    final GoRouter routeur = GoRouter.of(context);
-    routeur.go(
-      cible == 'accueil'
-          ? Routes.tuteurAccueil
-          : Routes.ficheEleveSousPage(etat.widget.eleveId, cible),
-    );
-  }
-}
-
-/// Ce qui manque : le bandeau doux de la maquette, dit une fois, en tete.
-class _Prerequis extends StatelessWidget {
-  const _Prerequis({required this.texte, this.action, this.onAction});
-
-  final String texte;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
+  Widget _pageListe(
+    _Contexte c, {
+    required String question,
+    required List<CarteVitrine> cartes,
+    required Widget? avant,
+    required Widget? apres,
+  }) {
     final TextTheme textes = Theme.of(context).textTheme;
-    return DecoratedBox(
-      key: const ValueKey<String>('vitrine-prerequis'),
-      decoration: palette.washWarning.decoration(
-        borderRadius: AppRadius.arrondiMd,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.lg,
-          runSpacing: AppSpacing.sm,
-          children: <Widget>[
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  texte,
-                  style: palette.washWarning.applyTo(textes.bodyMedium!),
-                ),
-              ),
-            ),
-            if (action != null && onAction != null)
-              ActionPrincipale(
-                libelle: action!,
-                niveau: NiveauAction.secondaire,
-                pleineLargeur: false,
-                onPress: onAction,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Les cartes, en grille : une colonne au telephone, deux des 600 points,
-/// jamais une colonne de telephone etiree. L'ordre est celui du serveur.
-class _Grille extends StatelessWidget {
-  const _Grille({
-    required this.cartes,
-    required this.choisie,
-    required this.ouvert,
-    required this.peutChoisir,
-    required this.onBasculer,
-    required this.onChoisir,
-    required this.onRetirer,
-    required this.rangMonte,
-  });
-
-  final List<CarteVitrine> cartes;
-  final String? choisie;
-  final String? ouvert;
-  final bool peutChoisir;
-  final void Function(CarteVitrine carte) onBasculer;
-  final void Function(CarteVitrine carte) onChoisir;
-  final VoidCallback onRetirer;
-  final int Function(CarteVitrine carte, int index) rangMonte;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints c) {
-      final int colonnes = c.maxWidth < 600 ? 1 : 2;
-      const double ecart = AppSpacing.lg;
-      final double largeur = (c.maxWidth - ecart * (colonnes - 1)) / colonnes;
-      return Wrap(
-        spacing: ecart,
-        runSpacing: ecart,
-        children: <Widget>[
-          for (int i = 0; i < cartes.length; i++)
-            SizedBox(
-              key: ValueKey<String>('place-${cartes[i].jeton}'),
-              width: ouvert == cartes[i].jeton ? c.maxWidth : largeur,
-              child: MonteVitrine(
-                key: ValueKey<String>('monte-${cartes[i].jeton}'),
-                delai:
-                    AppMouvement.vitrineEchelonCarte * rangMonte(cartes[i], i),
-                child: CarteVitrineVue(
-                  key: ValueKey<String>('carte-${cartes[i].jeton}'),
-                  carte: cartes[i],
-                  ouvert: ouvert == cartes[i].jeton,
-                  rang: choisie == cartes[i].jeton ? 0 : null,
-                  onBasculer: () => onBasculer(cartes[i]),
-                  onChoisir: peutChoisir && choisie != cartes[i].jeton
-                      ? () => onChoisir(cartes[i])
-                      : null,
-                  onRetirer: choisie == cartes[i].jeton ? onRetirer : null,
-                ),
-              ),
-            ),
-        ],
-      );
-    },
-  );
-}
-
-/// L'editeur « jours et heure » : la question initiale, le changement de voeu
-/// et le creneau personnalise. Jours et heure sont obligatoires.
-class _EditeurVoeu extends StatefulWidget {
-  const _EditeurVoeu({
-    required this.cle,
-    required this.titre,
-    required this.contexte,
-    required this.libelleAction,
-    required this.initial,
-    required this.onValider,
-    this.message,
-  });
-
-  final Key cle;
-  final String titre;
-  final String contexte;
-  final String libelleAction;
-  final List<CreneauVoeu> initial;
-  final String? message;
-  final void Function(List<CreneauVoeu> creneaux) onValider;
-
-  @override
-  State<_EditeurVoeu> createState() => _EditeurVoeuState();
-}
-
-class _EditeurVoeuState extends State<_EditeurVoeu> {
-  late Set<String> _jours = <String>{
-    for (final CreneauVoeu c in widget.initial) '${c.jour}',
-  };
-  late String? _heure = widget.initial.isEmpty
-      ? null
-      : '${widget.initial.first.heure}';
-  bool _manque = false;
-
-  void _valider() {
-    final String? heure = _heure;
-    if (_jours.isEmpty || heure == null) {
-      setState(() => _manque = true);
-      return;
-    }
-    final int h = int.parse(heure);
-    final List<int> jours = _jours.map(int.parse).toList()..sort();
-    widget.onValider(<CreneauVoeu>[
-      for (final int j in jours) CreneauVoeu(jour: j, heure: h),
-    ]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-    final String? message = _manque ? t.vitrine.voeuManque : widget.message;
-    return ConstrainedBox(
-      key: widget.cle,
-      constraints: const BoxConstraints(maxWidth: AppPage.largeurFormulaire),
-      child: Column(
+    final CarteVitrine? choisie = c.b.choisie;
+    final bool choisieVue =
+        choisie != null &&
+        cartes.any((CarteVitrine k) => k.jeton == choisie.jeton);
+    return PageParcours(
+      numero: c.numero,
+      total: c.total,
+      colonneLarge: true,
+      question: question,
+      explication: cartes.isEmpty ? null : _sousTitre(cartes),
+      libelleAction: t.vitrine.choisir,
+      onAction: choisieVue && !c.horsLigne
+          ? () => _apresChoix(c.sujet, c.eleve)
+          : null,
+      pourquoiInactif: c.horsLigne
+          ? t.vitrine.attenteReseau
+          : t.vitrine.placesAttente,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      souscription: _message(),
+      enfant: Column(
+        key: const ValueKey<String>('vitrine-contenu'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(widget.titre, style: textes.titleLarge),
+          if (avant != null) ...<Widget>[avant, Ecart.vLg],
+          GrilleVitrine(
+            cartes: cartes,
+            choisie: choisie?.jeton,
+            tranche: widget.tranche,
+            onChoisir: (CarteVitrine k) =>
+                _changer((BrouillonVitrine b) => b.copie(choisie: k)),
           ),
-          Ecart.vSm,
-          Text(widget.contexte, style: textes.bodyMedium),
-          Ecart.vXl,
-          Text(t.vitrine.jours, style: textes.titleMedium),
-          Ecart.vSm,
-          ChoiceCardGroup(
-            selectionMultiple: true,
-            autoriserSaisieLibre: false,
-            compacte: true,
-            valeurInitiale: ReponseChoix(valeurs: Set<String>.of(_jours)),
-            options: <OptionChoix>[
-              for (int j = 1; j <= 7; j++)
-                OptionChoix(valeur: '$j', libelle: libelleJourVitrine(j)),
-            ],
-            onChange: (ReponseChoix r) => setState(() {
-              _jours = Set<String>.of(r.valeurs);
-              _manque = false;
-            }),
-          ),
-          Ecart.vXl,
-          Text(t.vitrine.heure, style: textes.titleMedium),
-          Ecart.vSm,
-          ChoiceCardGroup(
-            autoriserSaisieLibre: false,
-            compacte: true,
-            valeurInitiale: _heure == null
-                ? null
-                : ReponseChoix(valeurs: <String>{_heure!}),
-            options: <OptionChoix>[
-              for (int h = 6; h <= 22; h++)
-                OptionChoix(valeur: '$h', libelle: libelleHeureVitrine(h)),
-            ],
-            onChange: (ReponseChoix r) => setState(() {
-              _heure = r.valeurs.firstOrNull;
-              _manque = false;
-            }),
-          ),
-          Ecart.vXl,
-          if (message != null) ...<Widget>[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                message,
-                style: palette.inkAlert.applyTo(
-                  textes.bodyMedium ?? const TextStyle(),
+          if (apres != null) ...<Widget>[Ecart.vLg, apres],
+          if (cartes.isEmpty)
+            Text(t.vitrine.autresAucune, style: textes.bodyMedium),
+        ],
+      ),
+    );
+  }
+
+  Widget _pagePlaces(_Contexte c) {
+    final CleVitrine cle = _cleVoeu(c.b);
+    final AsyncValue<PageVitrine> lu = ref.watch(vitrineProvider(cle));
+    if (!lu.hasValue || cle.voeu == null) {
+      // Une lecture perdue (relance de l'application) : la recherche reprend.
+      return PageEtape(
+        numero: c.numero,
+        total: c.total,
+        colonneLarge: true,
+        onRetour: _retour,
+        onQuitter: _quitter,
+        child: cle.voeu == null
+            ? Text(t.vitrine.refus.creneauManquant)
+            : _corpsRecherche(c, onTrouve: () => setState(() {})),
+      );
+    }
+    final PageVitrine page = lu.requireValue;
+    final List<CarteVitrine> cartes = page.cartes;
+    final TextTheme textes = Theme.of(context).textTheme;
+    if (cartes.isEmpty) {
+      return PageParcours(
+        numero: c.numero,
+        total: c.total,
+        question: t.vitrine.placesTitre(prenom: c.prenom),
+        libelleAction: t.vitrine.choisir,
+        onAction: null,
+        pourquoiInactif: t.vitrine.videDetail,
+        onRetour: _retour,
+        onQuitter: _quitter,
+        enfant: EmptyState(
+          key: const ValueKey<String>('vitrine-vide'),
+          message: t.vitrine.videTitre,
+          icone: AppIcons.creneaux,
+          registre: RegistreVide.subi,
+        ),
+      );
+    }
+    final int heure = c.b.heure ?? 0;
+    final bool aLHeure = cartes.any(
+      (CarteVitrine k) =>
+          k.creneaux.any((CreneauVitrine x) => x.heure == heure),
+    );
+    final String? curseur = page.curseurSuivant;
+    return _pageListe(
+      c,
+      question: t.vitrine.placesTitre(prenom: c.prenom),
+      cartes: cartes,
+      avant: aLHeure
+          ? null
+          : Text(
+              t.vitrine.placesProches(heure: libelleHeureVitrine(heure)),
+              key: const ValueKey<String>('vitrine-proches'),
+              style: textes.titleSmall,
+            ),
+      apres: curseur == null
+          ? null
+          : LienFleche(
+              key: const ValueKey<String>('vitrine-voir-autres'),
+              libelle: t.vitrine.voirAutres,
+              alignerEnDebut: true,
+              onPress: () => _changer(
+                (BrouillonVitrine b) => b.copie(
+                  curseurs: <String>[curseur],
+                  pile: <EtapeVitrine>[...b.pile, EtapeVitrine.autres],
                 ),
               ),
             ),
-            Ecart.vMd,
+    );
+  }
+
+  // --- 5 bis. D'autres places ------------------------------------------------
+
+  Widget _pageAutres(_Contexte c) {
+    final CleVitrine cle = _cleVoeu(c.b);
+    final List<CarteVitrine> cartes = <CarteVitrine>[];
+    bool enCours = false;
+    bool echec = false;
+    String? suivant;
+    for (final String curseur in c.b.curseurs) {
+      final AsyncValue<PageVitrine> p = ref.watch(
+        vitrineSuiteProvider(CleSuiteVitrine(lecture: cle, curseur: curseur)),
+      );
+      if (p.hasValue) {
+        cartes.addAll(p.requireValue.cartes);
+        suivant = p.requireValue.curseurSuivant;
+      } else if (p.hasError && !p.isLoading) {
+        echec = true;
+      } else {
+        enCours = true;
+      }
+    }
+    final TextTheme textes = Theme.of(context).textTheme;
+    final String? prochain = suivant;
+    final Widget? apres = enCours
+        ? const Skeleton.liste(lignes: 2)
+        : echec
+        ? EtatSysteme(
+            nature: NatureEtat.echecServeur,
+            phrase: t.vitrine.erreur,
+            onAction: () => ref.invalidate(vitrineSuiteProvider),
+          )
+        : prochain != null
+        ? LienFleche(
+            key: const ValueKey<String>('vitrine-voir-autres'),
+            libelle: t.vitrine.voirAutres,
+            alignerEnDebut: true,
+            onPress: () => _changer(
+              (BrouillonVitrine b) =>
+                  b.copie(curseurs: <String>[...b.curseurs, prochain]),
+            ),
+          )
+        : cartes.isEmpty
+        ? null
+        : Text(t.vitrine.autresFin, style: textes.bodyMedium);
+    return _pageListe(
+      c,
+      question: t.vitrine.autresTitre(prenom: c.prenom),
+      cartes: enCours && cartes.isEmpty ? const <CarteVitrine>[] : cartes,
+      avant: Text(t.vitrine.autresDetail, style: textes.bodyMedium),
+      apres: apres,
+    );
+  }
+
+  // --- 6. La photo, si elle manque ------------------------------------------
+
+  Widget _pagePhoto(_Contexte c) {
+    final EleveDuFoyer? eleve = c.eleve;
+    final bool lu = ref.watch(elevesDuFoyerProvider).hasValue;
+    return PageParcours(
+      numero: c.numero,
+      total: c.total,
+      question: t.vitrine.photoQuestion(dePrenom: deDevant(c.prenom)),
+      explication: t.vitrine.photoRaison,
+      libelleAction: t.commun.continuer,
+      onAction: eleve?.cleAvatar == null
+          ? null
+          : () => _aller(EtapeVitrine.verifier),
+      pourquoiInactif: t.vitrine.photoAttente,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      souscription: _message(),
+      enfant: eleve != null
+          ? EditeurPhotoEleve(profil: ProfilEleveFoyer.depuis(eleve))
+          : !lu
+          ? const Skeleton.liste(lignes: 2)
+          // Un profil hors de la liste du foyer : sa fiche porte la photo.
+          // On y va par-dessus le parcours, qui reste derriere.
+          : LienFleche(
+              libelle: t.vitrine.prerequis.photo(prenom: c.prenom),
+              alignerEnDebut: true,
+              onPress: () => GoRouter.of(
+                context,
+              ).push(Routes.ficheEleveSousPage(widget.eleveId, 'informations')),
+            ),
+    );
+  }
+
+  // --- 7. Verifier et envoyer ------------------------------------------------
+
+  Widget _pageVerifier(_Contexte c) {
+    final CarteVitrine? carte = c.b.choisie;
+    final List<LangueCours> lues =
+        ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
+    final String? langue = nomLangueVitrine(
+      carte?.langue ?? widget.langue,
+      lues,
+    );
+    final String? public = phrasePublic(carte?.cote);
+    final String? tranche = widget.tranche;
+    final String? classe = public == null
+        ? tranche
+        : tranche == null
+        ? public
+        : t.vitrine.publicDe(public: public, tranche: tranche);
+    return PageParcours(
+      numero: c.numero,
+      total: c.total,
+      question: t.vitrine.verifierQuestion,
+      explication: t.vitrine.verifierRaison,
+      libelleAction: t.vitrine.envoyer,
+      onAction: carte == null || c.horsLigne
+          ? null
+          : () => unawaited(_envoyer(carte, c.prenom)),
+      pourquoiInactif: c.horsLigne
+          ? t.vitrine.attenteReseau
+          : t.vitrine.placesAttente,
+      enCours: _envoi,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      souscription: _message(),
+      enfant: CarteLignes(
+        key: const ValueKey<String>('vitrine-recap'),
+        lignes: <Widget>[
+          _Ligne(cle: t.vitrine.recapEleve, valeur: c.prenom),
+          if (carte != null)
+            _Ligne(cle: t.vitrine.recapCreneau, valeur: creneauDeCarte(carte)),
+          if (langue != null)
+            _Ligne(cle: t.vitrine.recapLangue, valeur: langue),
+          if (classe != null)
+            _Ligne(cle: t.vitrine.recapClasse, valeur: classe),
+        ],
+      ),
+    );
+  }
+
+  // --- 8. Demande envoyee ------------------------------------------------------
+
+  Widget _pageEnvoyee(_Contexte c) {
+    final SuiviAttente? s = _suivi;
+    bool fait(int n) =>
+        s != null &&
+        s.etapes.length >= n &&
+        s.etape(n).etat == EtatEtapeAttente.fait;
+    // Les cinq etapes demandees par le directeur ; l'etat vient du suivi du
+    // serveur quand il est lu (1 recue, 3 confirmee, 4 enseignant, 5 pret).
+    final List<(String, bool)> etapes = <(String, bool)>[
+      (t.vitrine.suite.recue, true),
+      (t.vitrine.suite.confirmee, fait(3)),
+      (t.vitrine.suite.enseignant, fait(4)),
+      (t.vitrine.suite.mois, fait(5)),
+      (t.vitrine.suite.pret, fait(5)),
+    ];
+    final int enCours = etapes.indexWhere(((String, bool) e) => !e.$2);
+    final bool peutChanger = !fait(3);
+    final CarteVitrine? carte = c.b.choisie;
+    return PageParcours(
+      numero: c.total,
+      total: c.total,
+      question: t.vitrine.envoyeeTitre,
+      explication: t.vitrine.envoyeeDetail,
+      libelleAction: t.vitrine.retourAccueil,
+      onAction: widget.onQuitter,
+      onRetour: _quitter,
+      onQuitter: _quitter,
+      enfant: Column(
+        key: const ValueKey<String>('vitrine-envoyee'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (carte != null) ...<Widget>[
+            CarteLignes(
+              lignes: <Widget>[
+                _Ligne(
+                  cle: t.vitrine.recapCreneau,
+                  valeur: creneauDeCarte(carte),
+                ),
+              ],
+            ),
+            Ecart.vLg,
           ],
-          _BoutonPlein(libelle: widget.libelleAction, onPress: _valider),
+          CarteLignes(
+            key: const ValueKey<String>('vitrine-suite'),
+            lignes: <Widget>[
+              for (int i = 0; i < etapes.length; i++)
+                _Ligne(
+                  cle: etapes[i].$1,
+                  valeur: etapes[i].$2
+                      ? t.vitrine.suiteFait
+                      : i == enCours
+                      ? t.vitrine.suiteEnCours
+                      : t.vitrine.suiteAVenir,
+                  valeurForte: i == enCours,
+                ),
+            ],
+          ),
+          if (peutChanger) ...<Widget>[
+            Ecart.vLg,
+            LienFleche(
+              key: const ValueKey<String>('vitrine-changer'),
+              libelle: t.vitrine.changerChoix,
+              alignerEnDebut: true,
+              onPress: () => _changer(
+                (BrouillonVitrine b) => b.copie(
+                  pile: const <EtapeVitrine>[
+                    EtapeVitrine.jours,
+                    EtapeVitrine.heure,
+                    EtapeVitrine.places,
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// Le seul bouton plein de l'ecran (K-56), pose en bas de la confirmation ou de
-/// l'editeur : jamais les deux a la fois.
-class _BoutonPlein extends StatelessWidget {
-  const _BoutonPlein({required this.libelle, required this.onPress});
+/// Ce que chaque etape lit.
+class _Contexte {
+  const _Contexte({
+    required this.b,
+    required this.sujet,
+    required this.prenom,
+    required this.numero,
+    required this.total,
+    required this.horsLigne,
+    required this.eleve,
+  });
 
-  final String libelle;
-  final VoidCallback onPress;
+  final BrouillonVitrine b;
+  final SujetVitrine sujet;
+  final String prenom;
+  final int numero;
+  final int total;
+  final bool horsLigne;
+  final EleveDuFoyer? eleve;
+}
+
+/// Une ligne cle et valeur d'une [CarteLignes], a la marge de la carte.
+class _Ligne extends StatelessWidget {
+  const _Ligne({
+    required this.cle,
+    required this.valeur,
+    this.valeurForte = false,
+  });
+
+  final String cle;
+  final String valeur;
+  final bool valeurForte;
 
   @override
-  Widget build(BuildContext context) => ActionPrincipale(
-    libelle: libelle,
-    affirmee: true,
-    fleche: true,
-    pleineLargeur: false,
-    onPress: onPress,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+    child: LigneCleValeur(cle: cle, valeur: valeur, valeurForte: valeurForte),
   );
 }
 
-/// Le plus grand nombre d'enseignants que le serveur rend pour les cartes, dit
-/// en une phrase ; `null` (aucune ligne) s'il n'en rend aucun.
-String? _plusGrandNombre(List<CarteVitrine> cartes) {
-  int max = 0;
-  for (final CarteVitrine c in cartes) {
-    final int n = c.nbEnseignants ?? 0;
-    if (n > max) max = n;
+/// Un refus ou un echec, dit en une phrase au-dessus du bouton.
+class _Message extends StatelessWidget {
+  const _Message({required this.texte});
+
+  final String texte;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: TexteSansCoupure(
+        texte,
+        key: const ValueKey<String>('vitrine-message'),
+        style: palette.inkAlert.applyTo(
+          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+        ),
+      ),
+    );
   }
-  if (max <= 0) return null;
-  return max >= 21
-      ? t.vitrine.etapePlusDe20
-      : t.vitrine.etapeEnseignantsSous(n: max);
+}
+
+/// Ce que le parcours ne regle pas sur place, dit une fois, avec le geste.
+class _Bloque extends StatelessWidget {
+  const _Bloque({
+    required this.texte,
+    required this.dette,
+    required this.onPaiements,
+  });
+
+  final String texte;
+  final bool dette;
+  final VoidCallback onPaiements;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey<String>('vitrine-prerequis'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Semantics(
+        liveRegion: true,
+        child: Text(texte, style: Theme.of(context).textTheme.bodyLarge),
+      ),
+      if (dette) ...<Widget>[
+        Ecart.vLg,
+        ActionPrincipale(
+          libelle: t.vitrine.prerequis.detteAction,
+          niveau: NiveauAction.secondaire,
+          pleineLargeur: false,
+          onPress: onPaiements,
+        ),
+      ],
+    ],
+  );
 }

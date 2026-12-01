@@ -1,25 +1,41 @@
 import '../../core/offres/port_vitrine.dart';
 import '../../core/offres/vitrine.dart';
 
-/// La vitrine de demonstration : quatre cartes (les donnees de la maquette
-/// `classes.html`, prenoms inventes), un choix qui aboutit. Aucune donnee
-/// reelle. **Les nombres d'enseignants et de langues sont des valeurs de
-/// demonstration** : le serveur de production ne les rend pas encore (OF-S4,
-/// OF-E2).
+/// La vitrine de demonstration (VT-STOCK-E) : des places en stock, rangees
+/// comme le moteur du serveur les range (le triplet et l'heure choisis
+/// d'abord, puis les plus proches), deux pages, un choix qui aboutit. Prenoms
+/// inventes, aucune donnee reelle ; les nombres d'enseignants sont des valeurs
+/// de demonstration.
 class VitrineDemo implements PortVitrine {
   /// Cree la demonstration.
-  VitrineDemo({this.sansCarte = false, this.fille = false});
+  VitrineDemo({
+    this.sansCarte = false,
+    this.fille = false,
+    this.genreInconnu = false,
+    this.photoManquante = false,
+  });
 
-  /// Vrai : la vitrine est vide (« Les creneaux ouvrent bientot »).
+  /// Vrai : aucune place pour cet eleve.
   final bool sansCarte;
 
-  /// Vrai : l'eleve est une fille d'un foyer a l'heure d'ete (le cas « Une
-  /// fille » de la maquette) : les heures changent en ete, la classe est de
-  /// filles.
+  /// Vrai : l'eleve est une fille (classe de filles, heures d'ete).
   final bool fille;
+
+  /// Vrai : la photo manque (prerequis `PHOTO_ENFANT_MANQUANTE`).
+  bool photoManquante;
+
+  /// Vrai : le genre manque (prerequis `GENRE_INCONNU`), jusqu'a ce que le
+  /// parcours le pose.
+  bool genreInconnu;
 
   /// Les choix recus, pour les tests.
   final List<String> choix = <String>[];
+
+  /// Les genres poses, pour les tests.
+  final List<String> genres = <String>[];
+
+  /// Le curseur de la seconde page.
+  static const String curseurSuite = 'demo-suite';
 
   @override
   Future<PageVitrine> lire({
@@ -29,14 +45,15 @@ class VitrineDemo implements PortVitrine {
     String? curseur,
   }) async {
     final SujetVitrine sujet = SujetVitrine(
-      prenom: fille ? 'Rokia' : 'Bocar',
+      prenom: fille ? 'Mariam' : 'Bocar',
       typePublic: 'enfant',
       fuseau: fuseau ?? 'Europe/Paris',
-      modeVoeu: voeu == null ? ModeVoeuVitrine.demande : ModeVoeuVitrine.simule,
-      voeu:
-          voeu?.creneaux ??
-          const <CreneauVoeu>[CreneauVoeu(jour: 3, heure: 17)],
-      prerequis: const <PrerequisVitrine>[],
+      modeVoeu: voeu == null ? ModeVoeuVitrine.inconnu : ModeVoeuVitrine.simule,
+      voeu: voeu?.creneaux ?? const <CreneauVoeu>[],
+      prerequis: <PrerequisVitrine>[
+        if (genreInconnu) PrerequisVitrine.ficheACompleter,
+        if (photoManquante) PrerequisVitrine.photoManquante,
+      ],
     );
     if (sansCarte) {
       return PageVitrine(
@@ -45,165 +62,51 @@ class VitrineDemo implements PortVitrine {
         suite: SuiteVitrine.aucunCreneauPublie,
       );
     }
+    final List<int> jours = <int>{
+      for (final CreneauVoeu c in voeu?.creneaux ?? const <CreneauVoeu>[])
+        c.jour,
+    }.toList()..sort();
+    final List<int> triplet = jours.length == 3 ? jours : const <int>[2, 4, 6];
+    final int voulue = voeu?.creneaux.firstOrNull?.heure ?? 17;
+    // La regle de nuit du moteur : aucune place avant 6 h ni apres 22 h.
+    final int heure = voulue.clamp(6, 22);
     final CoteVitrine cote = fille ? CoteVitrine.filles : CoteVitrine.garcons;
+    CarteVitrine cellule(String id, List<int> j, int h, int n) => CarteVitrine(
+      jeton: 'demo-$id',
+      sorte: SorteCarteVitrine.cellule,
+      etat: EtatCarteVitrine.place,
+      langue: 'francais',
+      cote: cote,
+      nbEnseignants: n,
+      creneaux: <CreneauVitrine>[
+        for (final int x in j)
+          CreneauVitrine(jour: x, heure: h, duree: 60, varieSelonSaison: fille),
+      ],
+    );
+    final List<int> voisin = <int>[
+      triplet[0],
+      triplet[1],
+      triplet[2] == 7 ? 1 : triplet[2] + 1,
+    ]..sort();
+    if (curseur == curseurSuite) {
+      return PageVitrine(
+        sujet: sujet,
+        suite: SuiteVitrine.autres,
+        cartes: <CarteVitrine>[
+          cellule('d', voisin, heure, 7),
+          cellule('e', triplet, heure == 22 ? 20 : heure + 2, 5),
+        ],
+      );
+    }
     return PageVitrine(
       sujet: sujet,
-      suite: SuiteVitrine.voeuPersonnalisePossible,
-      cartes: fille
-          ? <CarteVitrine>[
-              CarteVitrine(
-                jeton: 'demo-1',
-                etat: EtatCarteVitrine.enFormation,
-                conseillee: true,
-                langue: 'francais',
-                cote: cote,
-                nbEnseignants: 3,
-                nbLangues: 2,
-                langues: const <String>['english', 'francais'],
-                creneaux: const <CreneauVitrine>[
-                  CreneauVitrine(
-                    jour: 1,
-                    heure: 18,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                  CreneauVitrine(
-                    jour: 3,
-                    heure: 18,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                  CreneauVitrine(
-                    jour: 5,
-                    heure: 18,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                ],
-                raisons: const <RaisonVitrine>[
-                  RaisonVitrine(code: 'HORAIRE_IDENTIQUE'),
-                ],
-              ),
-              CarteVitrine(
-                jeton: 'demo-2',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'francais',
-                cote: cote,
-                nbEnseignants: 4,
-                creneaux: const <CreneauVitrine>[
-                  CreneauVitrine(
-                    jour: 3,
-                    heure: 10,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                  CreneauVitrine(
-                    jour: 6,
-                    heure: 10,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                  CreneauVitrine(
-                    jour: 7,
-                    heure: 10,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                ],
-              ),
-              CarteVitrine(
-                jeton: 'demo-3',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'francais',
-                cote: cote,
-                nbEnseignants: 2,
-                nbLangues: 2,
-                langues: const <String>['english', 'francais'],
-                creneaux: const <CreneauVitrine>[
-                  CreneauVitrine(
-                    jour: 2,
-                    heure: 20,
-                    minute: 30,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                  CreneauVitrine(
-                    jour: 4,
-                    heure: 20,
-                    minute: 30,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                  CreneauVitrine(
-                    jour: 6,
-                    heure: 20,
-                    minute: 30,
-                    duree: 60,
-                    varieSelonSaison: true,
-                  ),
-                ],
-              ),
-            ]
-          : <CarteVitrine>[
-              CarteVitrine(
-                jeton: 'demo-1',
-                etat: EtatCarteVitrine.place,
-                conseillee: true,
-                langue: 'poular',
-                cote: cote,
-                nbLangues: 2,
-                langues: const <String>['francais', 'poular'],
-                creneaux: const <CreneauVitrine>[
-                  CreneauVitrine(jour: 3, heure: 17, duree: 60),
-                  CreneauVitrine(jour: 6, heure: 17, duree: 60),
-                ],
-                raisons: const <RaisonVitrine>[
-                  RaisonVitrine(code: 'HORAIRE_IDENTIQUE'),
-                ],
-              ),
-              CarteVitrine(
-                jeton: 'demo-2',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'poular',
-                cote: cote,
-                nbEnseignants: 12,
-                nbLangues: 3,
-                langues: const <String>['english', 'francais', 'poular'],
-                creneaux: const <CreneauVitrine>[
-                  CreneauVitrine(jour: 2, heure: 17, duree: 60),
-                  CreneauVitrine(jour: 4, heure: 17, duree: 60),
-                  CreneauVitrine(jour: 6, heure: 17, duree: 60),
-                ],
-              ),
-              CarteVitrine(
-                jeton: 'demo-3',
-                etat: EtatCarteVitrine.ouvreBientot,
-                langue: 'poular',
-                cote: cote,
-                nbEnseignants: 6,
-                nbLangues: 2,
-                langues: const <String>['francais', 'poular'],
-                creneaux: const <CreneauVitrine>[
-                  CreneauVitrine(jour: 1, heure: 15, duree: 60),
-                  CreneauVitrine(jour: 3, heure: 15, duree: 60),
-                  CreneauVitrine(jour: 5, heure: 15, duree: 60),
-                ],
-              ),
-              CarteVitrine(
-                jeton: 'demo-4',
-                etat: EtatCarteVitrine.enFormation,
-                langue: 'francais',
-                cote: cote,
-                nbEnseignants: 21,
-                nbLangues: 3,
-                langues: const <String>['english', 'francais', 'poular'],
-                creneaux: const <CreneauVitrine>[
-                  CreneauVitrine(jour: 3, heure: 10, duree: 60),
-                  CreneauVitrine(jour: 6, heure: 10, duree: 60),
-                  CreneauVitrine(jour: 7, heure: 10, duree: 60),
-                ],
-              ),
-            ],
+      suite: SuiteVitrine.autres,
+      curseurSuivant: curseurSuite,
+      cartes: <CarteVitrine>[
+        cellule('a', triplet, heure, 12),
+        cellule('b', triplet, heure == 22 ? 21 : heure + 1, 9),
+        cellule('c', triplet, heure == 6 ? 7 : heure - 1, 8),
+      ],
     );
   }
 
@@ -213,9 +116,19 @@ class VitrineDemo implements PortVitrine {
     required String carte,
     required String fuseau,
     required String cle,
-    VoeuVitrine? voeu,
   }) async {
     choix.add(carte);
+    photoManquante = false;
     return const ChoixVitrine.reussi();
+  }
+
+  @override
+  Future<void> renseignerGenre({
+    required String eleveId,
+    required String genre,
+    required String cle,
+  }) async {
+    genres.add(genre);
+    genreInconnu = false;
   }
 }

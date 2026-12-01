@@ -4,48 +4,6 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart';
 
-/// Un moment de la journee, tel qu'une famille le dit.
-///
-/// **Ce n'est pas un generateur d'horaire prive.** Ces trois reponses ne
-/// filtrent rien et n'ecrivent rien : elles servent uniquement a mettre en
-/// avant, parmi les offres que l'academie publie deja, celle qui tombe le mieux
-/// (voir [classerOffres]). Toutes les autres restent visibles juste en dessous.
-///
-/// C'est la lecture retenue de l'etape « disponibilite generale » de la
-/// mission. Poser la question sans s'en servir aurait ete une question
-/// decorative ; s'en servir pour filtrer aurait cache des horaires ouverts ;
-/// s'en servir pour promettre un creneau aurait viole l'interdiction du
-/// sur-mesure. Classer est la seule lecture qui ne fasse aucun des trois.
-enum MomentJournee {
-  /// Avant midi.
-  matin(6, 12),
-
-  /// De midi a dix-huit heures.
-  apresMidi(12, 18),
-
-  /// A partir de dix-huit heures.
-  soir(18, 24);
-
-  const MomentJournee(this.premiereHeure, this.apresDerniereHeure);
-
-  /// Premiere heure locale incluse.
-  final int premiereHeure;
-
-  /// Premiere heure locale exclue.
-  final int apresDerniereHeure;
-
-  /// Vrai quand [heure] tombe dans ce moment.
-  bool contient(int heure) =>
-      heure >= premiereHeure && heure < apresDerniereHeure;
-
-  /// Le libelle affiche.
-  String get libelle => switch (this) {
-    MomentJournee.matin => t.parcours.momentMatin,
-    MomentJournee.apresMidi => t.parcours.momentApresMidi,
-    MomentJournee.soir => t.parcours.momentSoir,
-  };
-}
-
 /// Un fuseau propose a la confirmation.
 ///
 /// **Liste fermee, et c'est deliberé.** La question « ou etes-vous » se repond

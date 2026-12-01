@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../i18n/strings.g.dart';
+import '../icons/app_icons.dart';
 import '../theme/app_gabarit.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'bouton_icone.dart';
 import 'entete_page.dart';
 import 'offline_banner.dart';
 import 'page_shell.dart';
@@ -49,6 +51,7 @@ class PageEtape extends StatelessWidget {
     required this.child,
     super.key,
     this.onRetour,
+    this.onQuitter,
     this.action,
     this.defilante = true,
     this.colonneLarge = false,
@@ -66,6 +69,10 @@ class PageEtape extends StatelessWidget {
   /// dont la sortie est ailleurs) : pas de disque, la rangee reste (demande
   /// A-5.1).
   final VoidCallback? onRetour;
+
+  /// VT-STOCK-E (directeur, 01/12/2026) : quitter le parcours (la croix en fin
+  /// de rangee), sans rien perdre ; `null` : pas de croix.
+  final VoidCallback? onQuitter;
 
   /// Le contenu de l'etape (question, consigne, choix, champs).
   final Widget child;
@@ -126,7 +133,12 @@ class PageEtape extends StatelessWidget {
       actionsCoquille: false,
       entete: _ColonneEtape(
         largeur: largeur,
-        child: RangeeEtape(numero: numero, total: total, onRetour: onRetour),
+        child: RangeeEtape(
+          numero: numero,
+          total: total,
+          onRetour: onRetour,
+          onQuitter: onQuitter,
+        ),
       ),
       actions: zoneAction,
       defilante: defilante,
@@ -169,6 +181,7 @@ class RangeeEtape extends StatelessWidget {
     required this.total,
     super.key,
     this.onRetour,
+    this.onQuitter,
     this.libelleComplet = false,
   });
 
@@ -183,8 +196,14 @@ class RangeeEtape extends StatelessWidget {
   /// Le nombre d'etapes.
   final int total;
 
+  /// La croix qui quitte le parcours.
+  static const Key quitterKey = ValueKey<String>('rangee-etape-quitter');
+
   /// Le retour ; `null` : pas de disque, progression et rang gardes.
   final VoidCallback? onRetour;
+
+  /// Quitter le parcours : la croix en fin de rangee ; `null` : aucune croix.
+  final VoidCallback? onQuitter;
 
   @override
   Widget build(BuildContext context) {
@@ -236,20 +255,39 @@ class RangeeEtape extends StatelessWidget {
         ],
       );
     }
+    final bool avecCroix = onQuitter != null;
+    final Widget rang = ExcludeSemantics(
+      child: Text(
+        t.commun.etape.sur(n: numero, total: total),
+        style: style,
+      ),
+    );
     return Row(
       children: <Widget>[
         if (onRetour case final VoidCallback retour) ...<Widget>[
           DisqueRetour(onPress: retour),
-          Ecart.hXl,
+          if (avecCroix) Ecart.hMd else Ecart.hXl,
         ],
         Expanded(child: barre),
-        Ecart.hXl,
-        ExcludeSemantics(
-          child: Text(
-            t.commun.etape.sur(n: numero, total: total),
-            style: style,
+        if (avecCroix) Ecart.hMd else Ecart.hXl,
+        // Avec la croix, deux disques encadrent la rangee : a 320 en texte x2
+        // (Interface guidee, cibles de 72), le rang se reduit plutot que de
+        // deborder ; il reste lu par la barre (« Etape n sur N »).
+        if (avecCroix)
+          Flexible(
+            child: FittedBox(fit: BoxFit.scaleDown, child: rang),
+          )
+        else
+          rang,
+        if (onQuitter case final VoidCallback quitter) ...<Widget>[
+          Ecart.hMd,
+          BoutonIcone(
+            key: RangeeEtape.quitterKey,
+            icone: AppIcons.fermer,
+            libelle: t.commun.fermer,
+            onPress: quitter,
           ),
-        ),
+        ],
       ],
     );
   }

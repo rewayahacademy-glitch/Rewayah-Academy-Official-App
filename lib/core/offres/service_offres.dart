@@ -230,9 +230,6 @@ class BrouillonParcours {
 
   /// Objectif touche.
   ObjectifApprentissage? objectif;
-
-  /// Moments de la journee retenus (noms d'enum).
-  final Set<String> moments = <String>{};
 }
 
 /// Les brouillons du questionnaire, par apprenant, pour la duree de la

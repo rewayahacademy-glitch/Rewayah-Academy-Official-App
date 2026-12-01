@@ -61,6 +61,7 @@ import '../../../core/widgets/case_a_cocher.dart';
 import '../../../core/widgets/cercle_selectionnable.dart';
 import '../../../core/widgets/champ_date.dart';
 import '../../../core/widgets/champ_etiquete.dart';
+import '../../../core/widgets/champ_heure.dart';
 import '../../../core/widgets/champ_recherche.dart';
 import '../../../core/widgets/chargement_avec_delais.dart';
 import '../../../core/widgets/choice_card_group.dart';
@@ -4007,6 +4008,38 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
+  // VT-STOCK-E (directeur, 01/12/2026) : une heure en un seul champ deroulant,
+  // choisie d'un toucher ou ecrite ; jamais une grille d'heures.
+  EntreeGalerie(
+    nom: 'ChampHeure',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'vide',
+        (BuildContext _) => _surfaceMaterielle(
+          const ChampHeure(
+            libelle: 'Heure de debut',
+            valeur: null,
+            indice: 'Par exemple 17:00',
+            libelleHeure: _heureGalerie,
+            onChange: _heureIgnoree,
+          ),
+        ),
+      ),
+      EtatGalerie(
+        'heure choisie',
+        (BuildContext _) => _surfaceMaterielle(
+          const ChampHeure(
+            libelle: 'Heure de debut',
+            valeur: 17,
+            indice: 'Par exemple 17:00',
+            libelleHeure: _heureGalerie,
+            onChange: _heureIgnoree,
+          ),
+        ),
+      ),
+    ],
+  ),
   // FORM-CORR-1 : un champ de texte a etiquette au-dessus, sur plusieurs lignes.
   EntreeGalerie(
     nom: 'ChampEtiquete',
@@ -5134,6 +5167,10 @@ void _personneIgnoree(PersonneProposee personne) {}
 void _nombreIgnore(int _) {}
 
 void _dateIgnoree(DateTime jour) {}
+
+void _heureIgnoree(int? heure) {}
+
+String _heureGalerie(int heure) => '${heure.toString().padLeft(2, '0')}:00';
 
 /// Sept personnes factices : une de plus que `maximumAffiche`, pour que la
 /// phrase « et N autres » se voie. Identifiants au format `[ROLE]-[INITIALES]-[SEQ]`.
