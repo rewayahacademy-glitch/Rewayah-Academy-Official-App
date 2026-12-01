@@ -244,7 +244,7 @@ BEGIN
     E'          ''/admin/operations/demandes'', NULL, NEW.id::text);\n' ||
     E'      END IF;\n',
     E'      -- CY-S1 (01/12/2026) : une notification regroupee pour la direction (plus une par demande, ni l''ancienne page),\n' ||
-    E'      -- et l''alerte « la classe peut ouvrir » quand le creneau atteint le seuil.\n' ||
+    E'      -- et l''alerte "la classe peut ouvrir" quand le creneau atteint le seuil.\n' ||
     E'      IF TG_OP = ''INSERT'' THEN\n' ||
     E'        PERFORM private.cy_nouvelle_demande(NEW.id);\n' ||
     E'        PERFORM private.cy_verifier_seuil(NEW.id);\n' ||

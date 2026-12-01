@@ -75,7 +75,7 @@ $preflight$;
 -- 1. Les etats du cycle, en colonnes (toutes nulles pour les lignes existantes)
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.demandes_horaires_famille
-  ADD COLUMN prise_en_charge_par uuid REFERENCES public.profiles (id) ON DELETE SET NULL,
+  ADD COLUMN prise_en_charge_par uuid REFERENCES public.profiles (id),
   ADD COLUMN prise_en_charge_le timestamptz,
   ADD COLUMN contre_proposition jsonb,
   ADD COLUMN contre_proposee_le timestamptz,
@@ -83,7 +83,7 @@ ALTER TABLE public.demandes_horaires_famille
   ADD COLUMN contre_proposition_reponse text,
   ADD COLUMN contre_proposition_repondue_le timestamptz,
   ADD COLUMN fermeture_raison text,
-  ADD COLUMN fermee_par uuid REFERENCES public.profiles (id) ON DELETE SET NULL,
+  ADD COLUMN fermee_par uuid REFERENCES public.profiles (id),
   ADD COLUMN fermee_le timestamptz;
 
 ALTER TABLE public.demandes_horaires_famille
@@ -235,7 +235,7 @@ INSERT INTO private.gestes_catalogue (nom, capacite, rubrique, description, para
    false, 'jamais', 'CY-S1'),
   ('fermer_demande', 'classes.placer', 'classes',
    'Fermer une demande de creneau avec une raison ecrite, lue par la famille ; la demande n''est jamais effacee',
-   '[{"nom":"p_demande","type":"uuid","requis":true,"sens":"la demande, ou une demande « aucun horaire ne convenait »"},{"nom":"p_motif","type":"text","requis":true,"sens":"la raison, de 3 a 500 signes"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d''idempotence"}]'::jsonb,
+   '[{"nom":"p_demande","type":"uuid","requis":true,"sens":"la demande, ou une demande ''aucun horaire ne convenait''"},{"nom":"p_motif","type":"text","requis":true,"sens":"la raison, de 3 a 500 signes"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d''idempotence"}]'::jsonb,
    false, 'jamais', 'CY-S1'),
   ('creer_classe_depuis_demandes', 'classes.gerer', 'classes',
    'Creer la classe avec les demandes d''un meme creneau ; l''enseignant est facultatif (la classe attend alors son enseignant)',
@@ -243,7 +243,7 @@ INSERT INTO private.gestes_catalogue (nom, capacite, rubrique, description, para
    false, 'jamais', 'CY-S1'),
   ('inviter_vitrine', 'classes.placer', 'classes',
    'Inviter une famille dont aucun horaire ne convenait (avant la vitrine) a choisir une place de la vitrine',
-   '[{"nom":"p_demande","type":"uuid","requis":true,"sens":"la demande « aucun horaire ne convenait »"},{"nom":"p_motif","type":"text","requis":true,"sens":"pourquoi, de 3 a 500 signes"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d''idempotence"}]'::jsonb,
+   '[{"nom":"p_demande","type":"uuid","requis":true,"sens":"la demande ''aucun horaire ne convenait''"},{"nom":"p_motif","type":"text","requis":true,"sens":"pourquoi, de 3 a 500 signes"},{"nom":"p_cle","type":"uuid","requis":true,"sens":"cle d''idempotence"}]'::jsonb,
    false, 'jamais', 'CY-S1');
 
 -- ---------------------------------------------------------------------------
@@ -270,7 +270,7 @@ BEGIN
 END
 $droits_table$;
 COMMENT ON TABLE private.cy_seuils IS
-  'CY-S1 (01/12/2026) : un creneau compatible (cle de regroupement) deja signale « la classe peut ouvrir » ; actif tant que le seuil reste atteint. Aucune lecture client.';
+  'CY-S1 (01/12/2026) : un creneau compatible (cle de regroupement) deja signale "la classe peut ouvrir" ; actif tant que le seuil reste atteint. Aucune lecture client.';
 
 -- ---------------------------------------------------------------------------
 -- 7. Postflight

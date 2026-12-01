@@ -746,7 +746,7 @@ END
 $droits$;
 
 COMMENT ON FUNCTION public.demandes_creneaux_direction(text,text,integer) IS
-  'CY-S1: guard_type=CAPACITE:classes.voir; owner=postgres; search_path=""; STABLE, lecture seule; date=2026-12-01. Une ligne par demande de creneau, toutes sources et les demandes « aucun horaire ne convenait » d''avant la vitrine, les plus anciennes d''abord ; compteurs par etat du cycle.';
+  'CY-S1: guard_type=CAPACITE:classes.voir; owner=postgres; search_path=""; STABLE, lecture seule; date=2026-12-01. Une ligne par demande de creneau, toutes sources et les demandes "aucun horaire ne convenait" d''avant la vitrine, les plus anciennes d''abord ; compteurs par etat du cycle.';
 COMMENT ON FUNCTION public.demandes_par_creneau_direction(text,integer) IS
   'CY-S1: guard_type=CAPACITE:classes.voir; owner=postgres; search_path=""; STABLE, lecture seule; date=2026-12-01. Les demandes vivantes par creneau compatible : nombre, seuil d''ouverture, enseignants possibles, places restantes, pret a ouvrir.';
 
