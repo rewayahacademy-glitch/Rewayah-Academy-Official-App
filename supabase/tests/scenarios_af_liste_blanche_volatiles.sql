@@ -184,6 +184,10 @@ declare
     -- private.exiger_capacite('classes.placer') via private.ge_ouvrir ; la porte du placement (private.ge_pl_placer) decide ; une
     -- ecriture de groupe_membres, la demande passe a classe_validee, le journal ; cle d'idempotence. Relue par l'agent du lot le 30/11/2026.
     'placer_choix_classe(uuid,text,uuid)',
+    -- VT-STOCK-S (01/12/2026) : la famille renseigne le genre d'un eleve qui n'en a pas. Garde positive : app_account_valid() ET
+    -- role guardian ou student ET peut_decrire_apprenant (comme choisir_carte_vitrine) ; seule ecriture : profiles.gender quand
+    -- il est vide ; cle d'idempotence ; journal. Relue par l'agent du lot le 01/12/2026.
+    'renseigner_genre_eleve(uuid,text,uuid)',
     -- GE-CORRECTIFS-FAMILLE (29/11/2026, pilote) : lire une famille ecrit le journal des acces sensibles
     -- (public.log_sensitive_access), elle est donc VOLATILE (STABLE, PostgREST la rejouait en lecture seule : HTTP 405).
     -- Garde positive : private.exiger_capacite. Lecture seule des donnees de la famille ; seule ecriture, le journal.
