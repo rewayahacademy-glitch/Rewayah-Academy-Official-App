@@ -1120,10 +1120,10 @@
       "id": "VT-STOCK-S",
       "titre": "Moteur de la vitrine : les 35 triplets × heures déclarées par les enseignants, comptés et rangés par pertinence ; choix d'une cellule ; genre renseigné par la famille ; réglage d'activation",
       "zone": "serveur",
-      "statut": "en_cours",
+      "statut": "en_prod",
       "branche": "claude/student-management-redesign-c8uhaq-vt-stock-s",
-      "pr": null,
-      "preuve": null
+      "pr": 787,
+      "preuve": "Fusionnée le 01/12 (ccad3038). Migrations 20261210205000, 205100, 205200 installées le 01/12 : fichiers identiques à la PR (md5), corps des fonctions vitrine_cellules, vitrine_completer et renseigner_genre_eleve identiques en production (md5 de prosrc) ; vitrine.source_cellules = true. 10/10 cas du scénario sur Postgres nu ; temps 0,38 à 0,49 s sur Postgres nu, non mesuré en production. Scénario pas encore rejoué par la CI : le fichier de la CI est interdit aux agents par le garde-fou."
     },
     {
       "id": "VT-STOCK-E",
@@ -1131,7 +1131,7 @@
       "zone": "écrans",
       "statut": "en_cours",
       "branche": "claude/student-management-redesign-c8uhaq-vt-stock-e",
-      "pr": null,
+      "pr": 788,
       "preuve": null
     }
   ]
