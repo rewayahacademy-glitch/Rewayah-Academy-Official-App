@@ -118,7 +118,10 @@ class _NouvelleOffrePageEtat extends ConsumerState<NouvelleOffrePage> {
   Future<String?> _creer(ReglesCreationOffre? regles, String langue) async {
     final PortOffresAdmin port = ref.read(portOffresAdminProvider);
     try {
-      await port.creer(
+      // VT-CARTES-E (01/12/2026) : la page « Creneaux de la vitrine » montre
+      // la vitrine telle que la famille la voit, sans liste de brouillons a
+      // part : un creneau cree est donc publie dans le meme geste.
+      final String id = await port.creer(
         typePublic: _public.valeurSql,
         langueCode: langue,
         fuseauIana: _fuseau,
@@ -126,6 +129,7 @@ class _NouvelleOffrePageEtat extends ConsumerState<NouvelleOffrePage> {
         heureLocale: _heure,
         dureeMinutes: _duree ?? regles?.dureeParDefaut(_public),
       );
+      await port.publier(id);
       return null;
     } on OffreAdminRefusee catch (e) {
       return t.admin.offres.refusee(motif: e.message);

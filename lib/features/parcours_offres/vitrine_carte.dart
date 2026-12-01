@@ -1,17 +1,33 @@
-// VT-STOCK-E (directeur, 01/12/2026) : la carte d'une place. Toute la carte se
-// touche (K-58) : le toucher la choisit et l'ouvre sur place (langue, public,
-// enseignants disponibles, duree). L'etat choisi se voit sur toute la carte
-// (`AppCard.selectionnee`) et par le mot « Choisie », jamais par la couleur
-// seule. Aucun bouton dans la carte : l'unique bouton « Choisir ce creneau »
-// est celui de la page (PageParcours).
+// VT-CARTES-E (directeur, 01/12/2026 : « sur les choix les détails différents
+// d'un choix à l'autre. Tu as abandonné la maquette » ; « il faut donner tous
+// les détails nécessaires y compris le prix ») : la carte d'une place, la meme
+// pour la famille et pour la direction, qui suit la maquette validee
+// (`docs/current/GESTION-CLASSES/maquettes/classes.html`, `carteV`) : le moment
+// de la journee, la grande heure, « chez vous · toute l'annee », les jours,
+// l'etat, puis **toujours** la langue, le public, les enseignants, la duree et
+// le prix. Choisir la carte ne fait qu'ajouter « Choisie » et la bordure.
+//
+// Deux sortes seulement a l'ecran (directeur : « S'il doit y en avoir c'est
+// entre les vraies salles avec enseignant et les échantillons ») : une classe
+// ouverte dit « Classe ouverte, avec son enseignant » ; un creneau publie a la
+// main et une cellule du moteur disent « Place disponible », meme carte.
+//
+// Toute la carte se touche (K-58). Aucun bouton de choix dans la carte :
+// l'unique bouton « Choisir ce creneau » est celui de la page (PageParcours).
+// La direction peut y poser une petite action ([action]) : retirer un creneau
+// publie a la main.
 //
 // Rien n'est calcule ici : l'ordre, les jours, l'heure et les nombres viennent
-// du serveur. Un nombre que le serveur ne rend pas n'a pas de ligne.
+// du serveur, le prix de `tarifs_publics()`. Un nombre que le serveur ne rend
+// pas n'a pas de ligne.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/finance/format_montant.dart';
+import '../../core/finance/montant.dart';
+import '../../core/finance/tarifs_publics.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/offre_horaire.dart';
@@ -25,6 +41,58 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_vitrine.dart';
 
+/// Les lignes de detail d'une carte, dans l'ordre de la maquette : langue,
+/// public, enseignants, duree, prix. Une ligne que le serveur ne permet pas
+/// d'ecrire est absente. Pure, pour que la famille et la direction lisent les
+/// memes lignes.
+List<(AppIcon, String, String)> lignesCarteVitrine({
+  required CarteVitrine carte,
+  required List<LangueCours> langues,
+  required String? tranche,
+  required Montant? prix,
+}) {
+  final String? langue = nomLangueVitrine(carte.langue, langues);
+  final bool feminin =
+      carte.cote == CoteVitrine.filles || carte.cote == CoteVitrine.femmes;
+  final String? public = phrasePublic(carte.cote);
+  final String? ligneTranche = public == null
+      ? (tranche == null ? null : majuscule(tranche))
+      : tranche == null
+      ? public
+      : t.vitrine.publicDe(public: public, tranche: tranche);
+  final String? enseignants = carte.sorte == SorteCarteVitrine.classe
+      ? null
+      : phraseEnseignants(carte.nbEnseignants, feminin: feminin);
+  final int? duree = carte.creneaux.firstOrNull?.duree;
+  return <(AppIcon, String, String)>[
+    if (langue != null)
+      (AppIcons.langue, 'langue', t.vitrine.enLangue(langue: langue)),
+    if (ligneTranche != null) (AppIcons.eleves, 'public', ligneTranche),
+    if (enseignants != null) (AppIcons.personne, 'enseignants', enseignants),
+    if (duree != null)
+      (
+        AppIcons.horloge,
+        'duree',
+        LibellesGroupe.insecable(t.vitrine.duree(duree: duree)),
+      ),
+    if (prix != null)
+      (
+        AppIcons.paiements,
+        'prix',
+        t.vitrine.prixMois(prix: formaterMontant(prix)),
+      ),
+  ];
+}
+
+/// L'etat d'une carte, dit : « Classe ouverte, avec son enseignant » pour une
+/// vraie classe, « Place disponible » pour tout le reste.
+String etatCarteVitrine(CarteVitrine carte) {
+  if (carte.sorte != SorteCarteVitrine.classe) return t.vitrine.placeDisponible;
+  final bool feminin =
+      carte.cote == CoteVitrine.filles || carte.cote == CoteVitrine.femmes;
+  return feminin ? t.vitrine.classeOuverteF : t.vitrine.classeOuverte;
+}
+
 /// La carte d'une place.
 class CarteVitrineVue extends ConsumerWidget {
   /// Cree la carte.
@@ -33,70 +101,66 @@ class CarteVitrineVue extends ConsumerWidget {
     required this.choisie,
     required this.onChoisir,
     this.tranche,
+    this.adulte = false,
+    this.action,
     super.key,
   });
 
   /// La carte du serveur.
   final CarteVitrine carte;
 
-  /// Vrai quand la famille l'a choisie : elle est alors ouverte.
+  /// Vrai quand la famille l'a choisie : « Choisie » et la bordure.
   final bool choisie;
 
-  /// Choisit la carte ; `null` : la carte se lit seulement (hors ligne).
+  /// Choisit la carte ; `null` : la carte se lit seulement (hors ligne,
+  /// direction).
   final VoidCallback? onChoisir;
 
   /// La tranche d'age de l'eleve, ecrite par l'application.
   final String? tranche;
 
+  /// Vrai pour un public adulte : le prix lu est celui d'un adulte.
+  final bool adulte;
+
+  /// Une petite action de la direction, en bas de la carte (retirer un
+  /// creneau publie a la main) ; `null` chez la famille.
+  final Widget? action;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    final List<LangueCours> lues =
-        ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
-    final String? langue = nomLangueVitrine(carte.langue, lues);
-    final bool feminin =
-        carte.cote == CoteVitrine.filles || carte.cote == CoteVitrine.femmes;
-    final String? public = phrasePublic(carte.cote);
-    final String? enseignants = phraseEnseignants(
-      carte.nbEnseignants,
-      feminin: feminin,
+    final List<(AppIcon, String, String)> details = lignesCarteVitrine(
+      carte: carte,
+      langues: ref.watch(languesCoursProvider).value ?? const <LangueCours>[],
+      tranche: tranche,
+      prix: ref.watch(prixPublicsProvider).value?.pour(adulte: adulte),
     );
-    final int? duree = carte.creneaux.firstOrNull?.duree;
-    final List<String> classe = <String>[
-      if (langue != null) t.vitrine.enLangue(langue: langue),
-      if (public != null)
-        tranche == null
-            ? public
-            : t.vitrine.publicDe(public: public, tranche: tranche!),
-    ];
-    final List<(IconData, String)> details = <(IconData, String)>[
-      if (classe.isNotEmpty) (AppIcons.langue.repos, classe.join(' · ')),
-      if (enseignants != null) (AppIcons.personne.repos, enseignants),
-      if (duree != null)
-        (
-          AppIcons.horloge.repos,
-          LibellesGroupe.insecable(t.vitrine.duree(duree: duree)),
-        ),
-    ];
+    final int heure = carte.creneaux.firstOrNull?.heure ?? 12;
+    final IconThemeData encreDouce = palette.inkMuted.asIconTheme(
+      size: AppSpacing.xl,
+    );
 
     return AppCard(
       key: ValueKey<String>('carte-${carte.jeton}'),
       onPress: onChoisir,
       selectionnee: choisie,
       libelleSemantique: creneauDeCarte(carte),
+      actions: action,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+          Row(
             children: <Widget>[
-              StatusPill(
-                libelle: t.vitrine.placeDisponible,
-                ton: TonEtat.succes,
+              Semantics(
+                label: libelleMoment(heure),
+                child: IconTheme(
+                  data: encreDouce,
+                  child: Icon(iconeMoment(heure).repos),
+                ),
               ),
+              const Spacer(),
               if (choisie)
                 StatusPill(
                   key: const ValueKey<String>('carte-choisie'),
@@ -106,7 +170,7 @@ class CarteVitrineVue extends ConsumerWidget {
                 ),
             ],
           ),
-          Ecart.vMd,
+          Ecart.vSm,
           Text(
             heuresDeCarte(carte.creneaux),
             style: textes.displayLarge?.copyWith(
@@ -115,10 +179,6 @@ class CarteVitrineVue extends ConsumerWidget {
             ),
           ),
           Ecart.vXs,
-          TexteSansCoupure(
-            joursDeCarte(carte.creneaux),
-            style: textes.titleMedium,
-          ),
           Text(
             carte.creneaux.any((CreneauVitrine c) => c.varieSelonSaison)
                 ? t.vitrine.heureSaison
@@ -127,16 +187,28 @@ class CarteVitrineVue extends ConsumerWidget {
               textes.bodySmall ?? const TextStyle(),
             ),
           ),
-          if (choisie && details.isNotEmpty) ...<Widget>[
-            Ecart.vMd,
-            for (final (IconData icone, String texte) in details)
+          Ecart.vSm,
+          TexteSansCoupure(
+            joursDeCarte(carte.creneaux),
+            style: textes.titleMedium,
+          ),
+          Ecart.vMd,
+          StatusPill(
+            key: ValueKey<String>('carte-etat-${carte.jeton}'),
+            libelle: etatCarteVitrine(carte),
+            ton: TonEtat.succes,
+          ),
+          if (details.isNotEmpty) ...<Widget>[
+            Ecart.vSm,
+            for (final (AppIcon icone, String quoi, String texte) in details)
               Padding(
+                key: ValueKey<String>('carte-$quoi-${carte.jeton}'),
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
                 child: Row(
                   children: <Widget>[
                     ExcludeSemantics(
                       child: Icon(
-                        icone,
+                        icone.repos,
                         size: AppSpacing.lg,
                         color: palette.inkMuted.asIconTheme().color,
                       ),
@@ -165,6 +237,8 @@ class GrilleVitrine extends StatelessWidget {
     required this.choisie,
     required this.onChoisir,
     this.tranche,
+    this.adulte = false,
+    this.actionDe,
     super.key,
   });
 
@@ -179,6 +253,12 @@ class GrilleVitrine extends StatelessWidget {
 
   /// La tranche d'age de l'eleve.
   final String? tranche;
+
+  /// Vrai pour un public adulte (le prix lu).
+  final bool adulte;
+
+  /// La petite action de la direction sur une carte, ou `null`.
+  final Widget? Function(CarteVitrine carte)? actionDe;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -201,6 +281,8 @@ class GrilleVitrine extends StatelessWidget {
                 carte: carte,
                 choisie: choisie == carte.jeton,
                 tranche: tranche,
+                adulte: adulte,
+                action: actionDe?.call(carte),
                 onChoisir: onChoisir == null ? null : () => onChoisir!(carte),
               ),
             ),
