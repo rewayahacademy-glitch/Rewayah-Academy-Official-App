@@ -5201,22 +5201,22 @@ class Traductions$vitrine$fr {
 	String get joursRetour => 'Retour retire le dernier jour choisi.';
 
 	/// fr: '1er : {jour}'
-	String jourRang1({required Object jour}) => '1er : ${jour}';
+	String jourRang1({required Object jour}) => '1er : ${jour}';
 
 	/// fr: '2e : {jour}'
-	String jourRang2({required Object jour}) => '2e : ${jour}';
+	String jourRang2({required Object jour}) => '2e : ${jour}';
 
 	/// fr: '3e : {jour}'
-	String jourRang3({required Object jour}) => '3e : ${jour}';
+	String jourRang3({required Object jour}) => '3e : ${jour}';
 
 	/// fr: 'Déjà choisi'
 	String get jourDejaChoisi => 'Déjà choisi';
 
 	/// fr: 'Touchez un jour : la question suivante s'ouvre seule.'
-	String get joursAttente => 'Touchez un jour : la question suivante s\'ouvre seule.';
+	String get joursAttente => 'Touchez un jour : la question suivante s\'ouvre seule.';
 
 	/// fr: 'À quelle heure ?'
-	String get heureQuestion => 'À quelle heure ?';
+	String get heureQuestion => 'À quelle heure ?';
 
 	/// fr: 'À l'heure {deVille}. Touchez le champ et choisissez, ou écrivez l'heure.'
 	String heureRaison({required Object deVille}) => 'À l\'heure ${deVille}. Touchez le champ et choisissez, ou écrivez l\'heure.';
@@ -5257,14 +5257,14 @@ class Traductions$vitrine$fr {
 	/// fr: 'Les meilleures places, rangées pour vous'
 	String get rechercheRangees => 'Les meilleures places, rangées pour vous';
 
-	/// fr: 'La recherche prend plus de temps que prévu. Vérifiez la connexion, puis réessayez.'
-	String get rechercheLongue => 'La recherche prend plus de temps que prévu. Vérifiez la connexion, puis réessayez.';
+	/// fr: 'La recherche prend plus de temps que prévu. Réessayez dans un instant.'
+	String get rechercheLongue => 'La recherche prend plus de temps que prévu. Réessayez dans un instant.';
 
 	/// fr: 'Voici les places disponibles pour {prenom}'
 	String placesTitre({required Object prenom}) => 'Voici les places disponibles pour ${prenom}';
 
 	/// fr: 'Pas de place à {heure} ; voici les plus proches.'
-	String placesProches({required Object heure}) => 'Pas de place à ${heure} ; voici les plus proches.';
+	String placesProches({required Object heure}) => 'Pas de place à ${heure} ; voici les plus proches.';
 
 	/// fr: 'Touchez une place pour la choisir.'
 	String get placesAttente => 'Touchez une place pour la choisir.';
@@ -5324,7 +5324,7 @@ class Traductions$vitrine$fr {
 	String photoQuestion({required Object dePrenom}) => 'Ajoutez la photo ${dePrenom}';
 
 	/// fr: 'Elle est obligatoire pour placer un élève dans une classe : l'enseignant reconnaît ainsi chaque élève.'
-	String get photoRaison => 'Elle est obligatoire pour placer un élève dans une classe : l\'enseignant reconnaît ainsi chaque élève.';
+	String get photoRaison => 'Elle est obligatoire pour placer un élève dans une classe : l\'enseignant reconnaît ainsi chaque élève.';
 
 	/// fr: 'Ajoutez la photo pour continuer.'
 	String get photoAttente => 'Ajoutez la photo pour continuer.';
@@ -5371,7 +5371,7 @@ class Traductions$vitrine$fr {
 	String get reprendre => 'Reprendre';
 
 	/// fr: 'Vous en étiez à « {etape} ». Vos réponses sont gardées.'
-	String carteReprise({required Object etape}) => 'Vous en étiez à « ${etape} ». Vos réponses sont gardées.';
+	String carteReprise({required Object etape}) => 'Vous en étiez à « ${etape} ». Vos réponses sont gardées.';
 
 	late final Traductions$vitrine$etapes$fr etapes = Traductions$vitrine$etapes$fr.internal(_root);
 	late final Traductions$vitrine$prerequis$fr prerequis = Traductions$vitrine$prerequis$fr.internal(_root);
@@ -30842,7 +30842,7 @@ class Traductions$vitrine$refus$fr {
 	String get placePrise => 'La dernière place vient d\'être prise. Choisissez une autre place.';
 
 	/// fr: 'Une demande est déjà validée par la direction. Elle ne se remplace pas ici : écrivez à la direction pour la changer.'
-	String get demandeEnCours => 'Une demande est déjà validée par la direction. Elle ne se remplace pas ici : écrivez à la direction pour la changer.';
+	String get demandeEnCours => 'Une demande est déjà validée par la direction. Elle ne se remplace pas ici : écrivez à la direction pour la changer.';
 
 	/// fr: 'Cet envoi a déjà servi. Choisissez de nouveau.'
 	String get cleDejaUtilisee => 'Cet envoi a déjà servi. Choisissez de nouveau.';
@@ -83689,12 +83689,12 @@ extension on Traductions {
 			'vitrine.joursPrets' => 'Vos trois jours',
 			'vitrine.joursRaison' => ({required Object prenom}) => 'Une classe a trois séances par semaine, à la même heure. Choisissez, un par un, trois jours où ${prenom} est libre.',
 			'vitrine.joursRetour' => 'Retour retire le dernier jour choisi.',
-			'vitrine.jourRang1' => ({required Object jour}) => '1er : ${jour}',
-			'vitrine.jourRang2' => ({required Object jour}) => '2e : ${jour}',
-			'vitrine.jourRang3' => ({required Object jour}) => '3e : ${jour}',
+			'vitrine.jourRang1' => ({required Object jour}) => '1er : ${jour}',
+			'vitrine.jourRang2' => ({required Object jour}) => '2e : ${jour}',
+			'vitrine.jourRang3' => ({required Object jour}) => '3e : ${jour}',
 			'vitrine.jourDejaChoisi' => 'Déjà choisi',
-			'vitrine.joursAttente' => 'Touchez un jour : la question suivante s\'ouvre seule.',
-			'vitrine.heureQuestion' => 'À quelle heure ?',
+			'vitrine.joursAttente' => 'Touchez un jour : la question suivante s\'ouvre seule.',
+			'vitrine.heureQuestion' => 'À quelle heure ?',
 			'vitrine.heureRaison' => ({required Object deVille}) => 'À l\'heure ${deVille}. Touchez le champ et choisissez, ou écrivez l\'heure.',
 			'vitrine.heureChamp' => 'Heure de début',
 			'vitrine.heureIndice' => 'Par exemple 17:00',
@@ -83708,9 +83708,9 @@ extension on Traductions {
 			'vitrine.rechercheClasses' => ({required Object tranche}) => 'Les classes ${tranche}',
 			'vitrine.rechercheClassesAge' => 'Les classes de son âge',
 			'vitrine.rechercheRangees' => 'Les meilleures places, rangées pour vous',
-			'vitrine.rechercheLongue' => 'La recherche prend plus de temps que prévu. Vérifiez la connexion, puis réessayez.',
+			'vitrine.rechercheLongue' => 'La recherche prend plus de temps que prévu. Réessayez dans un instant.',
 			'vitrine.placesTitre' => ({required Object prenom}) => 'Voici les places disponibles pour ${prenom}',
-			'vitrine.placesProches' => ({required Object heure}) => 'Pas de place à ${heure} ; voici les plus proches.',
+			'vitrine.placesProches' => ({required Object heure}) => 'Pas de place à ${heure} ; voici les plus proches.',
 			'vitrine.placesAttente' => 'Touchez une place pour la choisir.',
 			'vitrine.placeDisponible' => 'Place disponible',
 			'vitrine.placeChoisie' => 'Choisie',
@@ -83728,7 +83728,7 @@ extension on Traductions {
 			'vitrine.plusDe20Enseignantes' => 'Plus de 20 enseignantes disponibles pour ce créneau',
 			'vitrine.photoEtape' => 'Avant l\'envoi',
 			'vitrine.photoQuestion' => ({required Object dePrenom}) => 'Ajoutez la photo ${dePrenom}',
-			'vitrine.photoRaison' => 'Elle est obligatoire pour placer un élève dans une classe : l\'enseignant reconnaît ainsi chaque élève.',
+			'vitrine.photoRaison' => 'Elle est obligatoire pour placer un élève dans une classe : l\'enseignant reconnaît ainsi chaque élève.',
 			'vitrine.photoAttente' => 'Ajoutez la photo pour continuer.',
 			'vitrine.verifierQuestion' => 'Vérifiez avant d\'envoyer',
 			'vitrine.verifierRaison' => 'La direction confirme ensuite la classe et l\'enseignant.',
@@ -83748,7 +83748,7 @@ extension on Traductions {
 			'vitrine.suiteAVenir' => 'À venir',
 			'vitrine.changerChoix' => 'Changer mon choix',
 			'vitrine.reprendre' => 'Reprendre',
-			'vitrine.carteReprise' => ({required Object etape}) => 'Vous en étiez à « ${etape} ». Vos réponses sont gardées.',
+			'vitrine.carteReprise' => ({required Object etape}) => 'Vous en étiez à « ${etape} ». Vos réponses sont gardées.',
 			'vitrine.etapes.genre' => 'Le genre',
 			'vitrine.etapes.jours' => 'Les jours',
 			'vitrine.etapes.heure' => 'L\'heure',
@@ -83766,7 +83766,7 @@ extension on Traductions {
 			'vitrine.prerequis.autre' => 'Une information manque pour choisir. Écrivez à la direction.',
 			'vitrine.refus.cartePerimee' => 'Les places ont changé. Choisissez de nouveau parmi les places à jour.',
 			'vitrine.refus.placePrise' => 'La dernière place vient d\'être prise. Choisissez une autre place.',
-			'vitrine.refus.demandeEnCours' => 'Une demande est déjà validée par la direction. Elle ne se remplace pas ici : écrivez à la direction pour la changer.',
+			'vitrine.refus.demandeEnCours' => 'Une demande est déjà validée par la direction. Elle ne se remplace pas ici : écrivez à la direction pour la changer.',
 			'vitrine.refus.cleDejaUtilisee' => 'Cet envoi a déjà servi. Choisissez de nouveau.',
 			'vitrine.refus.langueInconnue' => 'La langue du cours n\'est pas connue. Modifiez vos réponses, puis choisissez de nouveau.',
 			'vitrine.refus.creneauManquant' => 'Choisissez trois jours et une heure, puis cherchez de nouveau.',

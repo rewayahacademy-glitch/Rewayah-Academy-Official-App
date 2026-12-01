@@ -2771,7 +2771,7 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	@override String rechercheClasses({required Object tranche}) => 'Classes ${tranche}';
 	@override String get rechercheClassesAge => 'Classes for this age';
 	@override String get rechercheRangees => 'The best places, ranked for you';
-	@override String get rechercheLongue => 'The search is taking longer than expected. Check the connection, then try again.';
+	@override String get rechercheLongue => 'The search is taking longer than expected. Try again in a moment.';
 	@override String placesTitre({required Object prenom}) => 'Here are the places available for ${prenom}';
 	@override String placesProches({required Object heure}) => 'No place at ${heure}; here are the nearest ones.';
 	@override String get placesAttente => 'Tap a place to choose it.';
@@ -50614,7 +50614,7 @@ extension on TraductionsEn {
 			'vitrine.rechercheClasses' => ({required Object tranche}) => 'Classes ${tranche}',
 			'vitrine.rechercheClassesAge' => 'Classes for this age',
 			'vitrine.rechercheRangees' => 'The best places, ranked for you',
-			'vitrine.rechercheLongue' => 'The search is taking longer than expected. Check the connection, then try again.',
+			'vitrine.rechercheLongue' => 'The search is taking longer than expected. Try again in a moment.',
 			'vitrine.placesTitre' => ({required Object prenom}) => 'Here are the places available for ${prenom}',
 			'vitrine.placesProches' => ({required Object heure}) => 'No place at ${heure}; here are the nearest ones.',
 			'vitrine.placesAttente' => 'Tap a place to choose it.',

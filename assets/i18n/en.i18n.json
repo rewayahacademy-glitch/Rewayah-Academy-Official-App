@@ -20619,7 +20619,7 @@
     "rechercheClasses": "Classes {tranche}",
     "rechercheClassesAge": "Classes for this age",
     "rechercheRangees": "The best places, ranked for you",
-    "rechercheLongue": "The search is taking longer than expected. Check the connection, then try again.",
+    "rechercheLongue": "The search is taking longer than expected. Try again in a moment.",
     "placesTitre": "Here are the places available for {prenom}",
     "placesProches": "No place at {heure}; here are the nearest ones.",
     "placesAttente": "Tap a place to choose it.",

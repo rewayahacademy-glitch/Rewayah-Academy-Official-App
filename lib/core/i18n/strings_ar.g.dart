@@ -2846,7 +2846,7 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	@override String rechercheClasses({required Object tranche}) => 'الفصول ⁨${tranche}⁩';
 	@override String get rechercheClassesAge => 'فصول هذا العمر';
 	@override String get rechercheRangees => 'أفضل المقاعد، مرتبة لك';
-	@override String get rechercheLongue => 'يستغرق البحث وقتًا أطول من المتوقع. تحقّق من الاتصال ثم أعد المحاولة.';
+	@override String get rechercheLongue => 'يستغرق البحث وقتًا أطول من المتوقع. أعد المحاولة بعد قليل.';
 	@override String placesTitre({required Object prenom}) => 'هذه هي المقاعد المتاحة لـ⁨${prenom}⁩';
 	@override String placesProches({required Object heure}) => 'لا مقعد في الساعة ⁨${heure}⁩؛ هذه أقرب المقاعد.';
 	@override String get placesAttente => 'المس مقعدًا لتختاره.';
@@ -2889,7 +2889,7 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	@override String get recapLangue => 'لغة الدرس';
 	@override String get recapClasse => 'الفصل';
 	@override String get envoyer => 'إرسال الطلب';
-	@override String get envoyeeDetail => 'ستردّ عليك الإدارة. يصلك إشعار عند كل خطوة، داخل التطبيق.';
+	@override String get envoyeeDetail => 'سترد عليك الإدارة. يصلك إشعار عند كل خطوة، داخل التطبيق.';
 	@override late final _Traductions$vitrine$suite$ar suite = _Traductions$vitrine$suite$ar._(_root);
 	@override String get suiteFait => 'تم';
 	@override String get suiteEnCours => 'جارٍ';
@@ -51729,7 +51729,7 @@ extension on TraductionsAr {
 			'vitrine.rechercheClasses' => ({required Object tranche}) => 'الفصول ⁨${tranche}⁩',
 			'vitrine.rechercheClassesAge' => 'فصول هذا العمر',
 			'vitrine.rechercheRangees' => 'أفضل المقاعد، مرتبة لك',
-			'vitrine.rechercheLongue' => 'يستغرق البحث وقتًا أطول من المتوقع. تحقّق من الاتصال ثم أعد المحاولة.',
+			'vitrine.rechercheLongue' => 'يستغرق البحث وقتًا أطول من المتوقع. أعد المحاولة بعد قليل.',
 			'vitrine.placesTitre' => ({required Object prenom}) => 'هذه هي المقاعد المتاحة لـ⁨${prenom}⁩',
 			'vitrine.placesProches' => ({required Object heure}) => 'لا مقعد في الساعة ⁨${heure}⁩؛ هذه أقرب المقاعد.',
 			'vitrine.placesAttente' => 'المس مقعدًا لتختاره.',
@@ -51758,7 +51758,7 @@ extension on TraductionsAr {
 			'vitrine.recapLangue' => 'لغة الدرس',
 			'vitrine.recapClasse' => 'الفصل',
 			'vitrine.envoyer' => 'إرسال الطلب',
-			'vitrine.envoyeeDetail' => 'ستردّ عليك الإدارة. يصلك إشعار عند كل خطوة، داخل التطبيق.',
+			'vitrine.envoyeeDetail' => 'سترد عليك الإدارة. يصلك إشعار عند كل خطوة، داخل التطبيق.',
 			'vitrine.suite.recue' => 'تم استلام الطلب',
 			'vitrine.suite.confirmee' => 'تأكيد الفصل',
 			'vitrine.suite.enseignant' => 'تعيين المعلم',

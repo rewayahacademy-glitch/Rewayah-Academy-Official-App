@@ -226,6 +226,9 @@ const List<String> composantsDuCatalogue = <String>[
   'SelecteurPersonne',
   // FORM-L4 : le champ date a choisir dans un calendrier, jamais a taper.
   'ChampDate',
+  // VT-STOCK-E (directeur, 01/12/2026) : une heure en un seul champ
+  // deroulant, choisie d'un toucher ou ecrite.
+  'ChampHeure',
   // Point 10 du 17/10 : un nombre choisi au pas a pas, jamais au clavier.
   'ChoixNombre',
   // ENS-PAYS-1 : le pays de l'enseignant sur sa carte, pour tous les roles.

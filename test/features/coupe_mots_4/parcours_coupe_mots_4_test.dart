@@ -1,6 +1,6 @@
 // COUPE-MOTS-4 (1), appelant `ParcoursOffresPage` de `ChoiceCardGroup` : les
 // cinq questions du parcours en cartes de choix (langue, lieu, niveau,
-// objectif, moments). L'age n'y est plus repose quand le serveur connait la
+// objectif, puis le premier jour de la vitrine). L'age n'y est plus repose quand le serveur connait la
 // tranche (lot L8) ; au repli il se choisit en puces, pas en cartes. 320 px, texte x2, francais (LTR) et arabe
 // (RTL), Interface standard et guidee : aucun mot coupe a aucune etape.
 
@@ -9,9 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/offres/port_vitrine.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/widgets/choice_card_group.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
+import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
 
 import '../../parcours/faux_service_offres.dart';
@@ -41,7 +43,13 @@ void main() {
           () => const ParcoursOffresPage(eleveId: 'e1'),
           langue: langue,
           interface: interface,
-          surcharges: <Override>[serviceOffresProvider.overrideWithValue(faux)],
+          // VT-STOCK-E : la question des moments a disparu ; apres l'objectif,
+          // le parcours de la vitrine pose le premier jour (une carte de
+          // choix de plus a verifier).
+          surcharges: <Override>[
+            serviceOffresProvider.overrideWithValue(faux),
+            portVitrineProvider.overrideWithValue(VitrineDemo()),
+          ],
         );
         await tester.pumpAndSettle();
         int etapes = 0;

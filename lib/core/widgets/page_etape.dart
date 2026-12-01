@@ -255,20 +255,30 @@ class RangeeEtape extends StatelessWidget {
         ],
       );
     }
+    final bool avecCroix = onQuitter != null;
+    final Widget rang = ExcludeSemantics(
+      child: Text(
+        t.commun.etape.sur(n: numero, total: total),
+        style: style,
+      ),
+    );
     return Row(
       children: <Widget>[
         if (onRetour case final VoidCallback retour) ...<Widget>[
           DisqueRetour(onPress: retour),
-          Ecart.hXl,
+          if (avecCroix) Ecart.hMd else Ecart.hXl,
         ],
         Expanded(child: barre),
-        Ecart.hXl,
-        ExcludeSemantics(
-          child: Text(
-            t.commun.etape.sur(n: numero, total: total),
-            style: style,
-          ),
-        ),
+        if (avecCroix) Ecart.hMd else Ecart.hXl,
+        // Avec la croix, deux disques encadrent la rangee : a 320 en texte x2
+        // (Interface guidee, cibles de 72), le rang se reduit plutot que de
+        // deborder ; il reste lu par la barre (« Etape n sur N »).
+        if (avecCroix)
+          Flexible(
+            child: FittedBox(fit: BoxFit.scaleDown, child: rang),
+          )
+        else
+          rang,
         if (onQuitter case final VoidCallback quitter) ...<Widget>[
           Ecart.hMd,
           BoutonIcone(
