@@ -86,3 +86,23 @@ capture par écran. Le directeur fait l'essai en production après fusion.
   et `PAIEMENT/STRATEGIE-PAIEMENT-2026-11-23.md`) et un lien vers le texte complet existant. **Dépendance serveur** : la
   règle « pas d'avance sans classe » (V0-DIAG-PAIEMENT) doit admettre un élève qui a une demande vivante de la
   vitrine, et le remboursement automatique doit exister : lot VT-PAIEMENT, après VT-STOCK.
+
+## Retours du directeur sur la vitrine en production (01/12/2026, 06 h 47 heure du téléphone)
+
+- **Jour déjà choisi** : « la couleur d'une journée choisie change de couleur, ou adopte un signe qui montre vraiment que
+  c'est indispo car déjà choisi en plus du petit texte ». Un jour pris est grisé, porte une coche et son rang (« 1er »),
+  et ne se touche plus.
+- **Toutes les cartes donnent les mêmes détails** : « sur les choix les détails différents d'un choix à l'autre. Tu as
+  abandonné la maquette ». La carte suit la maquette validée (`maquettes/classes.html`, `carteV`) : heure, « chez vous
+  · toute l'année / l'heure change en été », les jours, l'état, la langue, le public (tranche et côté), le nombre
+  d'enseignants, la durée de séance, **et le prix**. Choisir une carte ne fait qu'ajouter l'état « choisie ».
+- **Le prix est montré (décision du 01/12/2026, qui remplace « Ce que la famille ne voit jamais : un prix » de la
+  maquette des classes)** : « Il faut donner tous les détails nécessaires y compris le prix ». Prix lus au serveur
+  (`tarifs_publics`, `DECISION-TARIFS-2026-10-18.md`), jamais écrits en dur.
+- **Une seule différence entre les cartes** : « il ne doit pas y avoir une différence entre vitrine de la main et
+  d'autres vitrines. S'il doit y en avoir c'est entre les vraies salles avec enseignant et les échantillons. » Deux
+  sortes à l'écran : « Classe ouverte, avec son enseignant » et « Place disponible » (créneau publié ou cellule, même
+  carte).
+- **La direction voit les vitrines** : « Les vitrines doivent être visibles sinon on navigue à l'aveugle ». L'onglet
+  « Créneaux de la vitrine » montre la vitrine telle que la famille la voit, pour un profil choisi (tranche, côté,
+  langue, ville), avec les mêmes cartes ; les créneaux publiés à la main y sont des places comme les autres.
