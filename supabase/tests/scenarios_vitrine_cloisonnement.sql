@@ -14,7 +14,7 @@ DO $cas$ DECLARE
     'cartes', 'cartes[].carte', 'cartes[].conseillee', 'cartes[].cote', 'cartes[].creneaux', 'cartes[].creneaux[].duree',
     'cartes[].creneaux[].heure', 'cartes[].creneaux[].jour', 'cartes[].creneaux[].minute', 'cartes[].creneaux[].varie_selon_saison',
     'cartes[].enseignant', 'cartes[].enseignant.titre_public', 'cartes[].etat', 'cartes[].langue', 'cartes[].langues',
-    'cartes[].nb_enseignants', 'cartes[].nb_langues', 'cartes[].raisons',
+    'cartes[].nb_enseignants', 'cartes[].nb_langues', 'cartes[].raisons', 'cartes[].dernieres_places', -- CY-S1 (01/12/2026) : booleen, moins d'une classe de places
     'cartes[].raisons[].code', 'cartes[].raisons[].sens',
     'page', 'page.curseur_suivant', 'page.fin', 'page.taille',
     'suite', 'suite.code',

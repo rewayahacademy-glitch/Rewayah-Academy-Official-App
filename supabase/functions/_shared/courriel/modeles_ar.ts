@@ -188,6 +188,19 @@ const MODELES: Record<string, Fabrique> = {
   },
   // SUIVI-ATTENTE (12/11/2026) : « Tout est pret » (etape 5), a la famille ou a l'eleve
   // adulte, jamais a un enfant.
+  // CY-S1 (01/12/2026) : la veille du premier cours, le second et dernier courriel de la famille sur le parcours
+  // d'une demande (directeur : l'affectation et le debut des cours).
+  premier_cours_demain: (d) => {
+    const P = PRECISIONS_AR
+    if (d.portee === 'soi') {
+      return avis(d, 'حصتك الأولى غدًا', 'حصتك الأولى غدًا',
+        avec('غدًا حصتك الأولى.', precisions(d, P, { premiere: true })) + ' احرص على الدخول من التطبيق قبل الموعد ببضع دقائق.',
+        'عرض فصلي', '/eleve')
+    }
+    return avis(d, 'الحصة الأولى غدًا', 'الحصة الأولى غدًا',
+      avec('غدًا الحصة الأولى.', precisions(d, P, { premiere: true })) + ' احرصوا على الدخول من التطبيق قبل الموعد ببضع دقائق.',
+      'عرض الفصل', '/tuteur')
+  },
   tout_est_pret: (d) => {
     const P = PRECISIONS_AR
     if (d.portee === 'soi') {

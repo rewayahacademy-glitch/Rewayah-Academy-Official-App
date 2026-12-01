@@ -188,6 +188,18 @@ declare
     -- role guardian ou student ET peut_decrire_apprenant (comme choisir_carte_vitrine) ; seule ecriture : profiles.gender quand
     -- il est vide ; cle d'idempotence ; journal. Relue par l'agent du lot le 01/12/2026.
     'renseigner_genre_eleve(uuid,text,uuid)',
+    -- CY-S1 (01/12/2026) : le cycle d'une demande de creneau. Gestes de la direction : garde positive
+    -- private.exiger_capacite (classes.placer ; classes.gerer et classes.placer pour creer_classe_depuis_demandes) via
+    -- private.ge_ouvrir ; motif de 3 a 500 signes (facultatif pour prendre_en_charge) ; cle d'idempotence ; verrous foyer puis
+    -- eleve ; journal ; jamais d'effacement. Geste de la famille (repondre_contre_proposition) : garde positive
+    -- app_account_valid() ET role guardian ou student ET peut_decrire_apprenant ; cle d'idempotence ; journal.
+    -- Relues par l'agent du lot le 01/12/2026.
+    'prendre_en_charge(uuid,uuid,text)',
+    'contre_proposer(uuid,jsonb,text,uuid,integer)',
+    'fermer_demande(uuid,text,uuid)',
+    'inviter_vitrine(uuid,text,uuid)',
+    'creer_classe_depuis_demandes(uuid[],uuid,text,text,uuid)',
+    'repondre_contre_proposition(uuid,boolean,uuid)',
     -- GE-CORRECTIFS-FAMILLE (29/11/2026, pilote) : lire une famille ecrit le journal des acces sensibles
     -- (public.log_sensitive_access), elle est donc VOLATILE (STABLE, PostgREST la rejouait en lecture seule : HTTP 405).
     -- Garde positive : private.exiger_capacite. Lecture seule des donnees de la famille ; seule ecriture, le journal.

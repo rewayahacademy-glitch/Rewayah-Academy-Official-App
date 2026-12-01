@@ -88,6 +88,19 @@ const MODELES: Record<string, Fabrique> = {
   },
   // SUIVI-ATTENTE (12/11/2026): "Everything is ready" (step 5), to the family or the adult
   // student, never to a child.
+  // CY-S1 (01/12/2026) : la veille du premier cours, le second et dernier courriel de la famille sur le parcours
+  // d'une demande (directeur : l'affectation et le debut des cours).
+  premier_cours_demain: (d) => {
+    const P = PRECISIONS_EN
+    if (d.portee === 'soi') {
+      return avis(d, 'Your first class is tomorrow', 'Your first class is tomorrow',
+        avec('It is tomorrow: your first class.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
+        'See my class', '/eleve')
+    }
+    return avis(d, 'The first class is tomorrow', 'The first class is tomorrow',
+      avec('It is tomorrow: the first class.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
+      'See the class', '/tuteur')
+  },
   tout_est_pret: (d) => {
     const P = PRECISIONS_EN
     if (d.portee === 'soi') {

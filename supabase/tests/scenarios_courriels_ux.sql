@@ -131,22 +131,28 @@ SET CONSTRAINTS ALL IMMEDIATE;
 
 -- La premiere seance attendue : la plus proche des seances prevues de la
 -- classe (la materialisation peut en poser d'autres), dans le fuseau de H1.
+-- Remplace le 01/12/2026 (directeur, docs/current/GESTION-CLASSES/CYCLE-DEMANDE-CRENEAU.md section 4 : « garder l'e-mail
+-- pour le plus important : l'affectation et le debut des cours » ; migration 20261210207300, PR #792) : classe_creee
+-- (portees soi et foyer) part dans l'application seulement ; la famille y lit le meme contenu (classe, enfants, premiere
+-- seance, fuseau du foyer). Ses deux seuls courriels du parcours : tout_est_pret et premier_cours_demain.
 SELECT pg_temp.vrai(
-  (SELECT pg_catalog.count(*) FROM pg_temp.courriels('classe_creee', pg_temp.u('201'))
-    WHERE destinataire_profil = pg_temp.u('11')) = 1
-  AND (SELECT c.donnees ->> 'classe' FROM pg_temp.courriels('classe_creee', pg_temp.u('201')) c
-        WHERE c.destinataire_profil = pg_temp.u('11')) = 'CUX Les bases, lundi'
-  AND (SELECT c.donnees -> 'eleves' FROM pg_temp.courriels('classe_creee', pg_temp.u('201')) c
-        WHERE c.destinataire_profil = pg_temp.u('11')) = '["Lina", "Yanis"]'::jsonb
-  AND (SELECT c.donnees ->> 'fuseau' FROM pg_temp.courriels('classe_creee', pg_temp.u('201')) c
-        WHERE c.destinataire_profil = pg_temp.u('11')) = 'America/Toronto'
-  AND (SELECT c.donnees ->> 'prochaine_local' FROM pg_temp.courriels('classe_creee', pg_temp.u('201')) c
-        WHERE c.destinataire_profil = pg_temp.u('11'))
+  NOT EXISTS (SELECT 1 FROM pg_temp.courriels('classe_creee', pg_temp.u('201')) WHERE destinataire_profil = pg_temp.u('11'))
+  AND (SELECT pg_catalog.count(*) FROM public.notifications n
+        WHERE n.evenement = 'classe_creee' AND n.destinataire = pg_temp.u('11')
+          AND n.params ->> 'groupe_id' = pg_temp.u('201')::text) = 1
+  AND (SELECT n.params ->> 'classe' FROM public.notifications n
+        WHERE n.evenement = 'classe_creee' AND n.destinataire = pg_temp.u('11')) = 'CUX Les bases, lundi'
+  AND (SELECT n.params -> 'eleves' FROM public.notifications n
+        WHERE n.evenement = 'classe_creee' AND n.destinataire = pg_temp.u('11')) = '["Lina", "Yanis"]'::jsonb
+  AND (SELECT n.params ->> 'fuseau' FROM public.notifications n
+        WHERE n.evenement = 'classe_creee' AND n.destinataire = pg_temp.u('11')) = 'America/Toronto'
+  AND (SELECT n.params ->> 'prochaine_local' FROM public.notifications n
+        WHERE n.evenement = 'classe_creee' AND n.destinataire = pg_temp.u('11'))
       = (SELECT pg_catalog.to_char(pg_catalog.min(s.started_at) AT TIME ZONE 'America/Toronto', 'YYYY-MM-DD"T"HH24:MI:SS')
            FROM public.sessions s
           WHERE s.groupe_id = pg_temp.u('201') AND s.status = 'planned'
             AND s.deleted_at IS NULL AND s.started_at > pg_catalog.now()),
-  '1.1 classe creee : un courriel a la famille, avec la classe, Lina et Yanis, la premiere seance et le fuseau du foyer');
+  '1.1 classe creee : la famille, dans l''application seulement (decision du 01/12/2026), avec la classe, Lina et Yanis, la premiere seance et le fuseau du foyer');
 -- SUIVI-ATTENTE (13/11/2026, revue B1) : un mineur n'est jamais destinataire
 -- d'un courriel, quel que soit le modele ; son tuteur recoit le sien (1.1).
 -- L'eleve garde sa notification dans l'application.
@@ -171,28 +177,31 @@ SET CONSTRAINTS ALL DEFERRED;
 -- ------------------------------------------------------------------
 INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (pg_temp.u('202'), pg_temp.u('22'));
 SET CONSTRAINTS ALL IMMEDIATE;
+-- Remplace le 01/12/2026 (meme decision du directeur, CYCLE-DEMANDE-CRENEAU.md section 4 ; migration 20261210207300) :
+-- eleve_inscrit (portees soi et foyer) part dans l'application seulement ; le tuteur de Sami y lit le meme contenu.
 SELECT pg_temp.vrai(
-  (SELECT pg_catalog.array_agg(c.destinataire_profil ORDER BY c.destinataire_profil)
-     FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')) c)
-    = ARRAY[pg_temp.u('21')]
+  NOT EXISTS (SELECT 1 FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')))
+  AND EXISTS (SELECT 1 FROM public.notifications n
+               WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('21')
+                 AND n.params ->> 'groupe_id' = pg_temp.u('202')::text)
   AND EXISTS (SELECT 1 FROM public.notifications n
                WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('1')
                  AND n.params ->> 'groupe_id' = pg_temp.u('202')::text),
-  -- SUIVI-ATTENTE (13/11/2026, revue B1) : Sami est mineur, son tuteur recoit le courriel.
-  '2.1 eleve inscrit : courriel au tuteur de Sami (mineur : aucun pour lui), jamais a l''enseignant (application seulement)');
+  -- SUIVI-ATTENTE (13/11/2026, revue B1) : Sami est mineur, son tuteur est prevenu.
+  '2.1 eleve inscrit : le tuteur de Sami et l''enseignant, dans l''application seulement (decision du 01/12/2026) ; aucun courriel');
 SELECT pg_temp.vrai(
-  (SELECT c.donnees ->> 'portee' FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')) c
-    WHERE c.destinataire_profil = pg_temp.u('21')) = 'foyer'
-  AND (SELECT c.donnees -> 'eleves' FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')) c
-        WHERE c.destinataire_profil = pg_temp.u('21')) = '["Sami"]'::jsonb
-  AND (SELECT c.donnees ->> 'classe' FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')) c
-        WHERE c.destinataire_profil = pg_temp.u('21')) = 'CUX Classe du mardi'
-  AND (SELECT c.donnees ->> 'fuseau' FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')) c
-        WHERE c.destinataire_profil = pg_temp.u('21')) = 'Europe/Paris'
-  AND (SELECT c.donnees ->> 'prochaine_local' FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')) c
-        WHERE c.destinataire_profil = pg_temp.u('21')) IS NOT NULL
-  AND (SELECT c.donnees ->> 'destination' FROM pg_temp.courriels('eleve_inscrit', pg_temp.u('202')) c
-        WHERE c.destinataire_profil = pg_temp.u('21')) = '/tuteur/classes/' || pg_temp.u('202')::text,
+  (SELECT n.params ->> 'portee' FROM public.notifications n
+    WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('21')) = 'foyer'
+  AND (SELECT n.params -> 'eleves' FROM public.notifications n
+        WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('21')) = '["Sami"]'::jsonb
+  AND (SELECT n.params ->> 'classe' FROM public.notifications n
+        WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('21')) = 'CUX Classe du mardi'
+  AND (SELECT n.params ->> 'fuseau' FROM public.notifications n
+        WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('21')) = 'Europe/Paris'
+  AND (SELECT n.params ->> 'prochaine_local' FROM public.notifications n
+        WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('21')) IS NOT NULL
+  AND (SELECT n.destination FROM public.notifications n
+        WHERE n.evenement = 'eleve_inscrit' AND n.destinataire = pg_temp.u('21')) = '/tuteur/classes/' || pg_temp.u('202')::text,
   '2.2 eleve inscrit : la famille lit sa portee, Sami seul, la classe, la premiere seance, son lien');
 SELECT pg_temp.vrai(
   NOT EXISTS (SELECT 1 FROM public.courriels_sortants c
