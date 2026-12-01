@@ -17,8 +17,10 @@ import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../foyer/choix_age.dart';
+import 'brouillon_vitrine.dart';
 import 'choisir_classe_page.dart';
 import 'libelles_parcours.dart';
+import 'libelles_vitrine.dart';
 
 /// Le parcours de personnalisation, puis le choix d'un horaire vitrine.
 ///
@@ -59,7 +61,7 @@ class ParcoursOffresPage extends ConsumerStatefulWidget {
 }
 
 /// Les questions du parcours, dans l'ordre.
-enum _Question { age, langue, lieu, niveau, objectif, moments }
+enum _Question { age, langue, lieu, niveau, objectif }
 
 /// L'age choisi au repli (en annees), par apprenant, en memoire seulement :
 /// au retour sur la question, la puce touchee reste retenue. Le serveur ne
@@ -166,9 +168,15 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
     // Seulement quand une demande vit deja : « horaire a choisir » ouvre
     // directement les horaires, comme le promet « Voir les horaires » de
     // l'Accueil.
+    // VT-STOCK-E : un parcours de la vitrine ouvert (jusqu'a « Demande
+    // envoyee ») garde sa page ; le recapitulatif ne la remplace pas.
+    final bool vitrineOuverte =
+        ref.watch(brouillonsVitrineProvider)[widget.eleveId]?.pile.isNotEmpty ??
+        false;
     return p != null &&
         p.profilRempli &&
         p.aUnePreference &&
+        !vitrineOuverte &&
         (brouillon == null || brouillon.page == null);
   }
 
@@ -286,13 +294,10 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
         fuseau: _fuseauVu,
         prenom: _prenom,
         langue: _langue,
-        tranche: ref
-            .watch(cohortesAgeProvider)
-            .value
-            ?.where((CohorteAge c) => c.code == _cohorte)
-            .firstOrNull
-            ?.nom,
-        onRetour: () => setState(() => _b.page = _total - 1),
+        // La tranche s'ecrit avec les textes de l'application, depuis le code
+        // de la cohorte : jamais le nom francais du serveur.
+        tranche: libelleTranche(_cohorte),
+        onQuitter: _quitter,
         onChoisi: _oublierBrouillon,
       );
     }
@@ -310,7 +315,6 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
         _Question.lieu => _pageLieu(),
         _Question.niveau => _pageNiveau(),
         _Question.objectif => _pageObjectif(),
-        _Question.moments => _pageMoments(),
       },
     );
   }
@@ -617,8 +621,15 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
       question: t.parcours.objectifQuestion,
       explication: _pour(t.parcours.objectifRaison),
       libelleAction: t.commun.continuer,
-      onAction: _objectif == null ? null : _avancer,
+      // VT-STOCK-E : la question des moments de la journee a disparu (les
+      // jours et l'heure du parcours de la vitrine la remplacent) ; la
+      // derniere question enregistre le profil.
+      onAction: _objectif == null
+          ? null
+          : () => unawaited(_enregistrerProfil()),
       onRetour: _reculer,
+      enCours: _envoi,
+      souscription: _erreur == null ? null : _Refus(message: _erreur!),
       enfant: ChoiceCardGroup(
         // « Je ne sais pas encore » est une reponse de la liste, pas un repli
         // en saisie libre : c'est une reponse legitime, et elle s'enregistre.
@@ -635,40 +646,6 @@ class _ParcoursOffresPageState extends ConsumerState<ParcoursOffresPage> {
             r.valeurs.isEmpty ? null : r.valeurs.first,
           ),
         ),
-      ),
-    );
-  }
-
-  // --- 6. Les moments, qui CLASSENT et ne filtrent pas ---------------------
-
-  Widget _pageMoments() {
-    return PageParcours(
-      numero: _numero(_Question.moments),
-      total: _total,
-      minutesRestantes: 1,
-      question: t.parcours.momentsQuestion,
-      explication: _pour(t.parcours.momentsRaison),
-      libelleAction: t.commun.continuer,
-      // Repondre est facultatif : sans reponse, les horaires s'affichent dans
-      // l'ordre publie par l'academie. Exiger une reponse a une question qui ne
-      // sert qu'a classer serait un barrage sans contrepartie.
-      onAction: () => unawaited(_enregistrerProfil()),
-      onRetour: _reculer,
-      enCours: _envoi,
-      souscription: _erreur == null ? null : _Refus(message: _erreur!),
-      enfant: ChoiceCardGroup(
-        selectionMultiple: true,
-        autoriserSaisieLibre: false,
-        valeurInitiale: ReponseChoix(valeurs: Set<String>.of(_b.moments)),
-        options: <OptionChoix>[
-          for (final MomentJournee m in MomentJournee.values)
-            OptionChoix(valeur: m.name, libelle: m.libelle),
-        ],
-        onChange: (ReponseChoix r) => setState(() {
-          _b.moments
-            ..clear()
-            ..addAll(r.valeurs);
-        }),
       ),
     );
   }
