@@ -57,6 +57,15 @@ d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION
    passe devant (après les vraies classes), et sa carte dit « Ce créneau ouvre plus vite », sans jamais donner un nombre de
    familles (R11). Réglage serveur pour le poids de ce critère. But : remplir les classes plus vite au lieu d'éparpiller.
 
+8. **Les minutes dans les horaires (demandé explicitement, jamais livré).** Directeur, 01/12 : « Je veux changer un créneau
+   et choisir 21h 30 mais je ne vois nulle part où choisir les minutes alors que je l'avais explicitement demandé. »
+   Constaté : le lot « horaires souples » (minutes, nuit, prière) n'a jamais été livré ; les créneaux publiés
+   (`offres_horaires.heure_locale`), les places de la vitrine (cellules) et le champ `ChampHeure` ne connaissent que des
+   heures entières, alors que les cartes de classe portent déjà une `minute`. Attendu, partout où l'on choisit une heure
+   (créer ou changer un créneau, créer ou régler une classe, proposer un autre créneau, vœu de la famille) : un seul champ
+   où l'on choisit ou écrit « 21:30 » (pas de 15 minutes au moins), stocké et comparé en minutes par le serveur et le
+   moteur. À faire en premier parmi les points de ce paragraphe, avec le point 1.
+
 ## 2. Prochains chantiers annoncés par le directeur (01/12)
 
 1. **La salle et la vidéo, pour réduire les coûts** : `docs/current/DECISION-VIDEO-SOBRE-2026-11-30.md` (caméras fermées
