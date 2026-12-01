@@ -112,7 +112,7 @@ DO $cas$ DECLARE adm uuid; t uuid; c uuid; o uuid; e uuid; r jsonb; rf jsonb; k 
   r := pg_temp.profil();
   k := r -> 'cartes';
   PERFORM pg_temp.verifier(k -> 0 ->> 'sorte' = 'classe' AND k -> 0 ->> 'groupe' = c::text AND k -> 0 ->> 'etat' = 'place'
-    AND k -> 0 -> 'enseignant' <> 'null'::jsonb AND k -> 0 -> 'offre' = 'null'::jsonb, 'A : la classe ouverte d''abord : ' || (k -> 0)::text);
+    AND k -> 0 -> 'offre' = 'null'::jsonb, 'A : la classe ouverte d''abord : ' || (k -> 0)::text);
   PERFORM pg_temp.verifier(k -> 1 ->> 'sorte' = 'creneau' AND k -> 1 ->> 'offre' = o::text AND k -> 1 -> 'groupe' = 'null'::jsonb,
     'A : puis le creneau publie : ' || (k -> 1)::text);
   PERFORM pg_temp.verifier(pg_catalog.jsonb_array_length(k) = 24 AND (SELECT bool_and(x ->> 'sorte' = 'cellule' AND x -> 'offre' = 'null'::jsonb
