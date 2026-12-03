@@ -66,6 +66,16 @@ Quand L1 (et, si besoin, L2 et L3 de l'audit A1) est fusionné et que le directe
 2. Il écrit un message court dans la langue de la personne : excuse, ce qui a été réparé, le lien pour reprendre, et « ouvrez le lien dans Chrome ou Safari ». Le texte suit `voix-directeur` et `mots-rewayah`, et ne promet aucun délai.
 3. Il l'envoie par le canal de courriel existant de l'application, puis rend compte : nombre de personnes relancées, et combien finissent leur inscription dans les 48 heures.
 
+## Après toutes les tâches : harmonisation globale (directeur, 03/12/2026, nuit)
+
+> « quand tu auras fini toutes tâches, tu lances une harmonisation globales des parties enseingants et famille, sans oublié l'interface guidé qui a été laissé pour compte depuis le début et l'interface qui permet de scanner un autre appareil via la page de connexion... »
+
+Lot H (harmonisation), lancé quand les lots du 03/12 sont rendus. Modèles : Sonnet ou Opus, pas Fable.
+- Une seule grammaire pour les espaces enseignant et famille : en-tête, actions d'en-tête, cartes, piles « À faire » ou « À terminer », pastilles, drapeaux, états, à partir des maquettes D1 et D2 reprises.
+- **L'Interface guidée**, laissée de côté depuis le début : chaque écran de la famille et de l'élève a sa version guidée, avec un inventaire de ce qui existe dans le code (`interfaceGuidee`).
+- **L'écran qui permet de scanner un autre appareil depuis la page de connexion** (connexion par un second appareil) : inventaire de l'existant, parcours complet, états.
+- Règles : `DECISION-ANTI-GENERIQUE-2026-12-03.md` (aucune lèvre, rien ne bouge sans source), une seule page par chose, vérification à 412, 1280 et 1440.
+
 ## Suivi
 
 La liste de suivi vit dans la session du pilote (visible par le directeur) ; chaque lot livré est écrit ici avec
