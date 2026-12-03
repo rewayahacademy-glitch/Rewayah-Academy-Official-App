@@ -98,9 +98,17 @@ void main() {
       }
     }
 
-    test("direction : les domaines de l'administration", () {
+    // Coque de la direction : les domaines ET le bouton Compte du pied
+    // (`AppIcons.profil`, « Mon compte », admin_shell.dart). « Equipe » ne
+    // reprend donc pas la silhouette.
+    //
+    // Exception commentee : la pastille « mention » de `badge_non_lu.dart`
+    // porte aussi `AppIcons.profil`. Ce n'est pas une destination, elle ne
+    // figure dans aucune coque.
+    test('direction : les domaines et le bouton Compte du pied', () {
       _sansDoublon('direction', <(String, AppIcon)>[
         for (final AdminDomaine d in AdminDomaine.values) (d.name, d.icone),
+        ('compte (pied)', AppIcons.profil),
       ]);
     });
 

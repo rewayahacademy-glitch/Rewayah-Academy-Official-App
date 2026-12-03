@@ -212,6 +212,16 @@ abstract final class AppIcons {
 
   // --- Navigation, domaines admin (lot IA-01) -----------------------------
 
+  /// Domaine Equipe : le personnel de l'academie. Phosphor `identification-badge`
+  /// (0xe6f6, present dans Regular et Fill, inutilise ; `briefcase` est deja
+  /// `studio` et `contractuel`). Distinct de [profil] (« Mon compte ») et de
+  /// [dossiers] (une carte avec une personne, « Inscriptions ») : un sens, un
+  /// glyphe (C5-ICONES, 03/12/2026).
+  static const AppIcon equipe = AppIcon._(
+    IconData(0xe6f6, fontFamily: _repos),
+    IconData(0xe6f6, fontFamily: _actif),
+  );
+
   /// Domaine Pedagogie : feuille de regles par eleve. Phosphor `exam` (0xe742,
   /// present dans Regular et Fill, inutilise). Ni la toque (0xe62c, « Classes »),
   /// ni un tableau (`chalkboard-simple` se lisait comme un ordinateur portable),
@@ -220,7 +230,6 @@ abstract final class AppIcons {
     IconData(0xe742, fontFamily: _repos),
     IconData(0xe742, fontFamily: _actif),
   );
-
 
   /// Domaine Finance. Reserve, aucun ecran construit (ADR-003).
   static const AppIcon finance = AppIcon._(
