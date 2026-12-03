@@ -11,13 +11,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/admin_domaine.dart';
+import 'package:rewayah_academy/core/candidature/modeles_autres_competences.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/choice_card_group.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
+
+import 'package:rewayah_academy/features/talents/libelles_talents.dart';
 
 import '../support/harnais.dart' show sansPersonneConnectee;
 import 'outil_capture.dart';
@@ -72,6 +77,57 @@ Widget _page() => Builder(
   ),
 );
 
+/// Les icones des barres (eleve, direction) et l'illustration Pedagogie des
+/// talents, lues dans les vraies tables.
+Widget _planche() => PageShell(
+  titre: 'Icônes',
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: AppSpacing.xl,
+    children: <Widget>[
+      Wrap(
+        spacing: AppSpacing.xl,
+        runSpacing: AppSpacing.lg,
+        children: <Widget>[
+          for (final Destination d in destinationsPour(
+            role: AppRole.student,
+            mode: InterfaceMode.standard,
+          ))
+            Column(
+              children: <Widget>[
+                Icon(d.icone.repos, size: AppSpacing.xxxl),
+                Text(d.libelle),
+              ],
+            ),
+          Column(
+            children: <Widget>[
+              Icon(AppIcons.coran.repos, size: AppSpacing.xxxl),
+              const Text('Coran'),
+            ],
+          ),
+        ],
+      ),
+      Wrap(
+        spacing: AppSpacing.xl,
+        runSpacing: AppSpacing.lg,
+        children: <Widget>[
+          for (final AdminDomaine d in AdminDomaine.values)
+            Column(
+              children: <Widget>[
+                Icon(d.icone.repos, size: AppSpacing.xxxl),
+                Text(d.name),
+              ],
+            ),
+        ],
+      ),
+      VueIllustrationChoix(
+        illustration: illustrationFamille(FamilleCompetence.pedagogie),
+        taille: VueIllustrationChoix.tailleLarge,
+      ),
+    ],
+  ),
+);
+
 void main() {
   group('Capture : C5-ICONES', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -113,5 +169,19 @@ void main() {
         debugPrint('PNG ${await capturer(tester, 'c5_$nom')}');
       });
     }
+    testWidgets('planche_1280_clair', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(1280, 800), 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          _planche(),
+          surcharges: <Override>[sansPersonneConnectee()],
+        ),
+      );
+      await stabiliser(tester);
+      expect(tester.takeException(), isNull);
+      debugPrint(
+        'PNG ${await capturer(tester, 'c5_barres_talents_1280_clair')}',
+      );
+    });
   });
 }

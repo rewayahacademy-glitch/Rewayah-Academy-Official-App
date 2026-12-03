@@ -213,11 +213,12 @@ abstract final class AppIcons {
   // --- Navigation, domaines admin (lot IA-01) -----------------------------
 
   /// Domaine Pedagogie : feuille de regles par eleve. Phosphor
-  /// `book-open-text` (0xe8f2) : la toque (0xe62c) est celle de « Classes »,
-  /// dans la meme barre de la direction (C5-ICONES, 03/12/2026).
+  /// `chalkboard-teacher` (0xe600, present dans Regular et Fill) : la toque
+  /// (0xe62c) est celle de « Classes », dans la meme barre de la direction
+  /// (C5-ICONES, 03/12/2026). Alias declare de [cours] dans le test des glyphes.
   static const AppIcon pedagogie = AppIcon._(
-    IconData(0xe8f2, fontFamily: _repos),
-    IconData(0xe8f2, fontFamily: _actif),
+    IconData(0xe600, fontFamily: _repos),
+    IconData(0xe600, fontFamily: _actif),
   );
 
   /// Domaine Finance. Reserve, aucun ecran construit (ADR-003).
@@ -1220,13 +1221,13 @@ abstract final class AppIcons {
 
   // --- ESPACE-APPRENDRE (lot 5, 12/11/2026) : la planche de documents -----
 
-  /// La destination « Apprendre » de la barre de l'eleve : Phosphor
-  /// `book-open-text` (0xe8f2, present dans les deux polices embarquees,
-  /// verifie le 03/12/2026). La toque (0xe62c) reste a « Ma classe » : deux
-  /// destinations d'une meme barre ne partagent jamais un glyphe.
+  /// La destination « Apprendre » de la barre de l'eleve : Phosphor `student`
+  /// (0xe73e, present dans Regular et Fill, verifie le 03/12/2026). La toque
+  /// (0xe62c) reste a « Ma classe » et le livre ouvert au Coran : une icone,
+  /// un sens.
   static const AppIcon apprendre = AppIcon._(
-    IconData(0xe8f2, fontFamily: _repos),
-    IconData(0xe8f2, fontFamily: _actif),
+    IconData(0xe73e, fontFamily: _repos),
+    IconData(0xe73e, fontFamily: _actif),
   );
 
   /// Affichage en grille : Phosphor `squares-four` (0xe464).
