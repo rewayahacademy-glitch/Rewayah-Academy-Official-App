@@ -252,40 +252,64 @@ class CoordinationSobre {
   /// Toute la politique : la camera locale, puis les videos recues.
   final Future<void> Function() appliquerTout;
 
+  /// Le temps maximal d'une application : une camera qui ne repond pas
+  /// (permission redemandee, materiel bloque) ne fige jamais la file.
+  static const Duration delaiMaxTache = Duration(seconds: 8);
+
   Future<void> _fin = Future<void>.value();
   bool _enAttente = false;
+  bool _voixEnCours = false;
 
   /// Vrai quand une application attend la reouverture du lien.
   bool get enAttente => _enAttente;
 
-  /// Passe [tache] dans la file, ou la retient si le lien est ferme quand
-  /// vient son tour.
+  /// Passe [tache] dans la file, ou la retient si le lien est ferme (ou la
+  /// voix en train de reprendre) quand vient son tour. Une tache en echec
+  /// ou trop longue ([delaiMaxTache]) est abandonnee ; la file continue.
   Future<void> faire(Future<void> Function() tache) {
     final Future<void> suite = _fin.then((_) async {
-      if (!lienOuvert()) {
+      if (!lienOuvert() || _voixEnCours) {
         _enAttente = true;
         return;
       }
-      await tache();
+      try {
+        await tache().timeout(delaiMaxTache);
+      } catch (_) {
+        // Camera refusee ou muette, abonnement manque : la prochaine
+        // application reessaie ; la voix n'en depend jamais.
+      }
     });
-    _fin = suite.catchError((Object _) {});
+    _fin = suite;
     return suite;
   }
 
   /// Le lien vient de s'ouvrir (connecte, retabli) : ce qui attendait est
-  /// applique, en entier.
+  /// applique, en entier ; pendant la reprise de la voix, c'est elle qui
+  /// l'appliquera a sa fin ([voixDAbord]).
   Future<void> lienRouvert() {
-    if (!_enAttente) return Future<void>.value();
+    if (!_enAttente || _voixEnCours) return Future<void>.value();
     _enAttente = false;
     return faire(appliquerTout);
   }
 
-  /// Retour au premier plan : [reprendreVoix] part tout de suite, et la
-  /// video n'est appliquee qu'apres elle.
-  Future<void> auRetour(Future<void> Function() reprendreVoix) async {
-    await reprendreVoix();
+  /// La voix d'abord : [reprendreVoix] part tout de suite ; tant qu'elle
+  /// n'a pas fini, aucune application ne touche la camera (le SDK publie
+  /// une piste a la fois : une camera ouverte avant ferait attendre le
+  /// micro) ; ensuite seulement, toute la politique est appliquee.
+  Future<void> voixDAbord(Future<void> Function() reprendreVoix) async {
+    _voixEnCours = true;
+    try {
+      await reprendreVoix();
+    } finally {
+      _voixEnCours = false;
+    }
+    _enAttente = false;
     await faire(appliquerTout);
   }
+
+  /// Retour au premier plan : la voix d'abord ([voixDAbord]).
+  Future<void> auRetour(Future<void> Function() reprendreVoix) =>
+      voixDAbord(reprendreVoix);
 
   /// Sortie de la salle : rien n'attend plus.
   void remettre() => _enAttente = false;
@@ -344,14 +368,18 @@ class PiloteCameraSobre {
       return IssueCameraSobre.rien;
     }
     if (!_coupeeAuto) return IssueCameraSobre.rien;
-    _coupeeAuto = false;
-    _raison = null;
     // Sans camera (salle en train de se rouvrir) : la coupure est levee ici,
     // et la reprise rend la camera ([IssueCameraSobre.renduePlusTard]).
     if (camera == null || !reouverturePermise) {
+      _coupeeAuto = false;
+      _raison = null;
       return IssueCameraSobre.renduePlusTard;
     }
+    // La coupure n'est levee qu'une fois la camera rouverte : un refus la
+    // garde, et la prochaine application reessaie.
     await camera.regler(allumee: true);
+    _coupeeAuto = false;
+    _raison = null;
     return IssueCameraSobre.rendue;
   }
 

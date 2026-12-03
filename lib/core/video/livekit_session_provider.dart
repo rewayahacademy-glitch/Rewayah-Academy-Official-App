@@ -837,24 +837,27 @@ class LiveKitSessionProvider
         // `retabli` et non `connecte` : le protocole exige que le retour d'une
         // coupure se distingue d'une premiere connexion, faute de quoi l'ecran
         // ne peut ni le dire ni rien en deduire.
-        _poser(EtatSalle.retabli);
-        _publierParticipants();
-        // CAMARADES : les abonnements video suivent la regle apres la
-        // reprise (le serveur a pu rabonner les pistes).
-        unawaited(_accorderVideos());
+        // VIDEO-SOBRE : la voix d'abord ([CoordinationSobre.voixDAbord]) ;
+        // la politique (camera, abonnements video, que le serveur a pu
+        // rabonner) n'est relue qu'apres elle.
+        unawaited(
+          _sobre.voixDAbord(() async {
+            _poser(EtatSalle.retabli);
+            _publierParticipants();
+            // HORS-SALLE-1 : le son recu est relance apres la reprise, meme
+            // page cachee ; un refus du navigateur se dit (« Activer le
+            // son »).
+            await _relancerSon();
+            // ECRAN-EVEILLE : une piste perdue pendant la coupure est
+            // rendue.
+            await _restaurerMedias();
+          }),
+        );
         // **La reconnexion sans perte de l'etat pedagogique.** Le serveur n'a
         // garde aucun paquet de donnees : si l'on presentait, il faut le
         // republier, sinon les eleves qui se reconnectent restent sur une salle
         // sans page. Un recepteur, lui, garde simplement ce qu'il avait.
         unawaited(_republierContenu());
-        // ECRAN-EVEILLE : une piste perdue pendant la coupure est rendue.
-        unawaited(_restaurerMedias());
-        // VIDEO-SOBRE : LA politique est relue apres la reprise (une coupure
-        // finie pendant la reconnexion rend la camera).
-        unawaited(_appliquerSobre());
-        // HORS-SALLE-1 : le son recu est relance apres la reprise, meme page
-        // cachee ; un refus du navigateur se dit (« Activer le son »).
-        unawaited(_relancerSon());
       })
       ..on<lk.RoomDisconnectedEvent>((lk.RoomDisconnectedEvent e) {
         // Lot salle 3 (audit reseau du 25/10/2026) : `quitter` cesse
@@ -895,7 +898,12 @@ class LiveKitSessionProvider
         _publierParticipants();
         unawaited(_accorderVideos());
       })
-      ..on<lk.TrackUnpublishedEvent>((_) => _publierParticipants())
+      ..on<lk.TrackUnpublishedEvent>((lk.TrackUnpublishedEvent e) {
+        if (e.publication.kind == lk.TrackType.VIDEO) {
+          _rendus.oublier(e.participant.identity);
+        }
+        _publierParticipants();
+      })
       ..on<lk.TrackSubscribedEvent>((lk.TrackSubscribedEvent e) {
         _diagnostic?.suivrePiste(e.track);
         _publierParticipants();
@@ -915,7 +923,12 @@ class LiveKitSessionProvider
         _publierParticipants();
         unawaited(_accorderVideos());
       })
-      ..on<lk.TrackUnsubscribedEvent>((_) => _publierParticipants())
+      ..on<lk.TrackUnsubscribedEvent>((lk.TrackUnsubscribedEvent e) {
+        if (e.publication.kind == lk.TrackType.VIDEO) {
+          _rendus.oublier(e.participant.identity);
+        }
+        _publierParticipants();
+      })
       ..on<lk.LocalTrackPublishedEvent>((lk.LocalTrackPublishedEvent e) {
         final lk.Track? piste = e.publication.track;
         if (piste != null) _diagnostic?.suivrePiste(piste);
@@ -1197,7 +1210,7 @@ class LiveKitSessionProvider
     // Les videos recues : couche basse, puis plus rien, puis le retour,
     // par LA politique ([qualiteVideoRecue], plafonnee par le repli) : le
     // retour ne rabonne jamais une camera que personne ne doit recevoir.
-    await _accorderVideos();
+    unawaited(_accorderVideos());
     journalDev('salle : repli ${avant.name} -> ${apres.name}');
     _publierParticipants();
   }
@@ -1378,7 +1391,7 @@ class LiveKitSessionProvider
     // moitie du gain. Une salle de six coute autant en reception qu'en
     // emission, et c'est la reception qui vide un forfait mobile. La fin de
     // l'« audio seul » ne rabonne que ce que LA politique permet.
-    await _accorderVideos();
+    unawaited(_accorderVideos());
   }
 
   // ---------------------------------------------------------------------
@@ -1571,7 +1584,11 @@ class LiveKitSessionProvider
     }
     try {
       await accorderAbonnementsVideo(
-        qualite: (PisteDistante p) => _qualiteVoulue(p.identite, p.role),
+        qualite: (PisteDistante p) {
+          final QualiteVideoRecue q = _qualiteVoulue(p.identite, p.role);
+          if (q == QualiteVideoRecue.aucune) _rendus.oublier(p.identite);
+          return q;
+        },
         pistes: <PisteDistante>[
           for (final lk.RemoteParticipant distant
               in salle.remoteParticipants.values)
@@ -1624,9 +1641,12 @@ class LiveKitSessionProvider
         // locale -- se voir a l'envers de son miroir est desorientant.
         //
         // Revue de la PR 806 (03/12/2026) : le meme rendu tant que la piste
-        // ne change pas ; un rendu neuf a chaque dessin relancerait
-        // l'initialisation du lecteur natif (source et ecouteur reposes),
-        // une douzaine de fois pendant un changement de theme.
+        // (le meme objet) ne change pas ; un rendu neuf a chaque dessin
+        // relancerait l'initialisation du lecteur natif (source et ecouteur
+        // reposes), une douzaine de fois pendant un changement de theme. La
+        // cle `sid` ne distingue PAS un reabonnement (meme sid, piste
+        // neuve) : c'est le `didUpdateWidget` du lecteur du SDK qui y
+        // rattache la nouvelle piste.
         return _rendus.rendu(
           identite,
           piste,
@@ -1643,7 +1663,11 @@ class LiveKitSessionProvider
   }
 
   /// Le rendu video garde par identite ([CacheRendus]).
-  final CacheRendus<lk.VideoTrack> _rendus = CacheRendus<lk.VideoTrack>();
+  final CacheRendus<Object> _rendus = CacheRendus<Object>();
+
+  /// Le nombre de rendus gardes (tests).
+  @visibleForTesting
+  CacheRendus<Object> get rendusGardes => _rendus;
 
   /// Retrouve un participant par son identite, soi-meme comprise.
   lk.Participant? _participant(lk.Room salle, String identite) {
@@ -1982,6 +2006,10 @@ class LiveKitSessionProvider
 
   /// Ferme la salle tombee sans rien oublier de la seance (contenu, acces,
   /// memoire du micro) : ce n'est pas une sortie.
+  /// [_fermerSalleSeule] pour les tests.
+  @visibleForTesting
+  Future<void> fermerSalleSeule() => _fermerSalleSeule();
+
   Future<void> _fermerSalleSeule() async {
     _battementRepli?.cancel();
     _battementRepli = null;
@@ -1994,6 +2022,8 @@ class LiveKitSessionProvider
     await diagnostic?.arreter();
     final lk.Room? salle = _salle;
     _salle = null;
+    // Revue de la PR 804 : les rendus de l'ancienne salle sont oublies.
+    _rendus.vider();
     if (salle != null) {
       try {
         await salle.disconnect();
@@ -2047,17 +2077,23 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
-    // `retabli`, comme apres une reprise du SDK : la salle et la barre
-    // « Seance toujours en direct » le lisent deja.
-    _poser(EtatSalle.retabli);
-    _publierParticipants();
-    // HORS-SALLE-1 : la salle neuve relance le son recu tout de suite, sans
-    // attendre le retour a l'ecran.
-    await _relancerSon();
-    await _restaurerMedias();
-    // VIDEO-SOBRE : la salle neuve relit LA politique ; une coupure finie
-    // pendant la reprise rend la camera ([PiloteCameraSobre.appliquer]).
-    unawaited(_appliquerSobre());
+    // VIDEO-SOBRE : la voix d'abord ([CoordinationSobre.voixDAbord]) : tant
+    // que le son et le micro ne sont pas rendus, aucune application ne
+    // touche la camera (le SDK publie une piste a la fois). Ensuite la
+    // salle neuve relit LA politique ; une coupure finie pendant la reprise
+    // rend la camera ([PiloteCameraSobre.appliquer]).
+    unawaited(
+      _sobre.voixDAbord(() async {
+        // `retabli`, comme apres une reprise du SDK : la salle et la barre
+        // « Seance toujours en direct » le lisent deja.
+        _poser(EtatSalle.retabli);
+        _publierParticipants();
+        // HORS-SALLE-1 : la salle neuve relance le son recu tout de suite,
+        // sans attendre le retour a l'ecran.
+        await _relancerSon();
+        await _restaurerMedias();
+      }),
+    );
     unawaited(_republierContenu());
     return true;
   }

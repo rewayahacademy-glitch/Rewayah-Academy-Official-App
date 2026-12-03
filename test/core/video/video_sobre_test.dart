@@ -10,7 +10,7 @@
 
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
@@ -115,6 +115,44 @@ const QualiteVideoRecue _h = QualiteVideoRecue.haute;
 const QualiteVideoRecue _b = QualiteVideoRecue.basse;
 
 /// Une fausse camera locale.
+/// Une camera que le navigateur refuse de rouvrir, a la demande.
+class _CameraQuiRefuse implements CameraLocale {
+  @override
+  bool allumee = true;
+
+  bool refuse = false;
+
+  @override
+  Future<void> regler({required bool allumee}) async {
+    if (allumee && refuse) throw StateError('permission redemandee');
+    this.allumee = allumee;
+  }
+}
+
+/// Un lecteur qui compte ses naissances et ses dessins.
+class _Lecteur extends StatefulWidget {
+  const _Lecteur({required this.compte, super.key});
+
+  final ({int naissances, int dessins}) Function(bool naissance) compte;
+
+  @override
+  State<_Lecteur> createState() => _LecteurEtat();
+}
+
+class _LecteurEtat extends State<_Lecteur> {
+  @override
+  void initState() {
+    super.initState();
+    widget.compte(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    widget.compte(false);
+    return const SizedBox.expand();
+  }
+}
+
 class _Camera implements CameraLocale {
   _Camera({this.allumee = true});
 
@@ -711,12 +749,73 @@ void main() {
         appliquerTout: () async {},
       );
       bool suivante = false;
-      await expectLater(
-        c.faire(() async => throw StateError('camera refusee')),
-        throwsStateError,
-      );
+      // L'erreur est captee : elle ne remonte pas, la file continue.
+      await c.faire(() async => throw StateError('camera refusee'));
       await c.faire(() async => suivante = true);
       expect(suivante, isTrue);
+    });
+
+    testWidgets('une tache qui ne finit jamais est abandonnee apres '
+        '8 s ; la file continue', (WidgetTester tester) async {
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: () async {},
+      );
+      bool suivante = false;
+      unawaited(c.faire(() => Completer<void>().future));
+      unawaited(c.faire(() async => suivante = true));
+      await tester.pump(const Duration(seconds: 7));
+      expect(suivante, isFalse);
+      await tester.pump(const Duration(seconds: 2));
+      expect(suivante, isTrue);
+    });
+
+    test('reprise sans geste, camera coupee par le pilote, micro voulu : le '
+        'micro d\'abord, la camera ensuite', () async {
+      // Le chemin de `_connecterSansGeste` : `retabli` est pose (le lien se
+      // rouvre, une application attendait), puis la voix (son, micro), et
+      // seulement apres, la camera rendue par le pilote.
+      final List<String> journal = <String>[];
+      final PiloteCameraSobre pilote = PiloteCameraSobre();
+      final _Camera camera = _Camera();
+      await pilote.appliquer(
+        roleLocal: 'teacher',
+        partage: false,
+        horsEcran: true,
+        camera: camera,
+      );
+      expect(pilote.coupeeAuto, isTrue);
+      camera.appels.clear();
+      bool ouvert = false;
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => ouvert,
+        appliquerTout: () async {
+          final IssueCameraSobre issue = await pilote.appliquer(
+            roleLocal: 'teacher',
+            partage: false,
+            horsEcran: false,
+            camera: camera,
+          );
+          if (issue == IssueCameraSobre.rendue) journal.add('camera');
+        },
+      );
+      // Pendant la reconnexion : retenue.
+      await c.faire(c.appliquerTout);
+      expect(c.enAttente, isTrue);
+      await c.voixDAbord(() async {
+        ouvert = true;
+        // `_poser(retabli)` : le lien rouvert ne passe pas avant la voix.
+        unawaited(c.lienRouvert());
+        // Une camera publiee pendant ce temps ne passe pas non plus.
+        unawaited(c.faire(c.appliquerTout));
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        journal.add('son');
+        await Future<void>.delayed(Duration.zero);
+        journal.add('micro');
+      });
+      expect(journal, <String>['son', 'micro', 'camera']);
+      expect(camera.appels, <bool>[true]);
     });
 
     test('pendant une reconnexion, ni camera ni abonnements ; tout passe au '
@@ -777,6 +876,41 @@ void main() {
       ouvert = true;
       await c.lienRouvert();
       expect(journal, <String>['voix', 'video']);
+    });
+
+    test('un refus de rouvrir garde la coupure : la prochaine application '
+        'reessaie', () async {
+      final PiloteCameraSobre pilote = PiloteCameraSobre();
+      final _CameraQuiRefuse camera = _CameraQuiRefuse();
+      await pilote.appliquer(
+        roleLocal: 'teacher',
+        partage: true,
+        horsEcran: false,
+        camera: camera,
+      );
+      camera.refuse = true;
+      await expectLater(
+        pilote.appliquer(
+          roleLocal: 'teacher',
+          partage: false,
+          horsEcran: false,
+          camera: camera,
+        ),
+        throwsStateError,
+      );
+      expect(pilote.coupeeAuto, isTrue);
+      camera.refuse = false;
+      expect(
+        await pilote.appliquer(
+          roleLocal: 'teacher',
+          partage: false,
+          horsEcran: false,
+          camera: camera,
+        ),
+        IssueCameraSobre.rendue,
+      );
+      expect(pilote.coupeeAuto, isFalse);
+      expect(camera.allumee, isTrue);
     });
 
     test('la sortie oublie ce qui attendait', () async {
@@ -851,6 +985,68 @@ void main() {
       expect(cache.taille, 1);
       cache.vider();
       expect(cache.taille, 0);
+    });
+  });
+
+  group('le rendu garde dans le moteur et a l\'ecran (revue des PR 804 et '
+      '806)', () {
+    test('la sortie de la salle et la fermeture de la salle seule vident les '
+        'rendus', () async {
+      final LiveKitSessionProvider moteur = LiveKitSessionProvider();
+      moteur.rendusGardes.rendu('e1', Object(), () => const SizedBox());
+      expect(moteur.rendusGardes.taille, 1);
+      await moteur.fermerSalleSeule();
+      expect(moteur.rendusGardes.taille, 0);
+      moteur.rendusGardes.rendu('e1', Object(), () => const SizedBox());
+      await moteur.quitter();
+      expect(moteur.rendusGardes.taille, 0);
+    });
+
+    testWidgets('un changement de theme ne refait ni la naissance ni le '
+        'dessin du lecteur', (WidgetTester tester) async {
+      final CacheRendus<Object> cache = CacheRendus<Object>();
+      final Object piste = Object();
+      int naissances = 0;
+      int dessins = 0;
+      ({int naissances, int dessins}) compter(bool naissance) {
+        if (naissance) {
+          naissances++;
+        } else {
+          dessins++;
+        }
+        return (naissances: naissances, dessins: dessins);
+      }
+
+      // Le meme chemin que l'ecran : chaque dessin redemande le rendu.
+      Widget salle(Brightness clarte) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: AnimatedTheme(
+          data: ThemeData(brightness: clarte),
+          child: Builder(
+            builder: (BuildContext context) {
+              Theme.of(context);
+              return cache.rendu(
+                'e1',
+                piste,
+                () => _Lecteur(
+                  key: const ValueKey<String>('sid-e1'),
+                  compte: compter,
+                ),
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(salle(Brightness.light));
+      await tester.pumpWidget(salle(Brightness.dark));
+      // Toute l'animation du theme : une douzaine d'images.
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pumpAndSettle();
+      expect(naissances, 1);
+      expect(dessins, 1);
     });
   });
 }

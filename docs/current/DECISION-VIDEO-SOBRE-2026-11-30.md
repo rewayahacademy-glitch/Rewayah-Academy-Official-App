@@ -105,12 +105,18 @@ Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent d�
 - **La voix d'abord** : au retour au premier plan, la reprise de la voix (`_reprendreAuRetour`) part tout de suite ; la politique
   vidéo n'est appliquée qu'après elle, et seulement salle **connectée ou rétablie** (`CoordinationSobre.auRetour`). Pendant une
   reconnexion, ni la caméra ni les abonnements ne sont touchés : l'application est retenue et passe au retour du lien.
+- **La voix d'abord aussi pendant une reprise** (seconde revue) : après `RoomReconnectedEvent` et à la fin d'une reprise complète,
+  le son et le micro sont rendus avant qu'aucune application ne touche la caméra (`CoordinationSobre.voixDAbord`) : le SDK publie
+  une piste à la fois, une caméra ouverte avant ferait attendre le micro. Une application dure 8 s au plus ; une coupure n'est levée
+  qu'après une caméra effectivement rouverte.
 - **La caméra rendue après une reconnexion complète** : une coupure qui finit sans salle est levée par le pilote
   (`IssueCameraSobre.renduePlusTard`), et la politique est relue à la fin de la reprise et après `RoomReconnectedEvent`.
 - **La sortie remet tout** : la scène revient à l'ordinaire avec la coupure ; l'écran compare sa scène à celle du moteur.
 - **Une application à la fois** : toutes passent par une file (`CoordinationSobre.faire`).
-- **Le rendu vidéo gardé** (revue de la PR #806) : `renduVideo` rend le même widget tant que la piste d'une identité ne change pas
-  (`CacheRendus`, clé `piste.sid`) ; il est oublié au départ du participant et à la sortie de la salle. Avant, chaque dessin recréait
+- **Le rendu vidéo gardé** (revue de la PR #806) : `renduVideo` rend le même widget tant que la piste d'une identité est le même
+  objet (`CacheRendus`) ; il est oublié au départ du participant, quand sa piste vidéo est dépubliée ou désabonnée, quand la
+  politique ne la fait plus recevoir, à la fermeture de la salle (reprise) et à la sortie. La clé `piste.sid` ne distingue pas un
+  réabonnement (même sid, piste neuve) : c'est le `didUpdateWidget` du lecteur du SDK qui y rattache la nouvelle piste. Avant, chaque dessin recréait
   le lecteur natif (une douzaine de fois pendant un changement de thème) : cause plausible du plantage, non prouvée.
 - **« Instable » compte comme ouvert** : la salle y est connectée, seul le lien est mauvais (le SDK ne se reconnecte pas), et c'est
   précisément là que le repli du réseau baisse les vidéos ; le retenir aurait bloqué ce repli. Seuls `reconnexion`, la reprise
@@ -157,3 +163,9 @@ l'enseignant et le récitant) ; ce n'est donc pas la ligne « Actuel » de l'ét
 Sur le forfait Ship (250 Go descendants par mois) : ≈ 65 séances avant, ≈ 115 après. Non comptés : l'arrière-plan et les autres
 écrans (gain en plus), les élèves au téléphone dont la vignette montre l'enseignant et non le récitant (`adaptiveStream` suspend
 alors la piste du récitant : gain en plus), un enseignant qui rallume sa caméra pendant le support (gain en moins).
+
+## Non prouvé, à vérifier sur appareil (03/12/2026)
+
+- Safari (WebKit, iPhone et Mac) : couper puis rouvrir la caméra pendant un partage et au retour d'arrière-plan.
+- Safari et Firefox : la permission de la caméra redemandée à la réouverture (`setCameraEnabled(true)` après une coupure).
+- `rePublishAllTracks` du SDK (reprise complète du lien) avec la caméra coupée par le pilote : elle ne doit pas revenir seule.
