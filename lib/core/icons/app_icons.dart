@@ -212,14 +212,15 @@ abstract final class AppIcons {
 
   // --- Navigation, domaines admin (lot IA-01) -----------------------------
 
-  /// Domaine Pedagogie : feuille de regles par eleve. Phosphor `chalkboard-simple`
-  /// (0xe5fe, present dans Regular et Fill, inutilise) : la toque (0xe62c) est celle
-  /// de « Classes », dans la meme barre de la direction (C5-ICONES, 03/12/2026). Ce
-  /// n'est pas le tableau de [cours] (`chalkboard-teacher`) : un sens, un glyphe.
+  /// Domaine Pedagogie : feuille de regles par eleve. Phosphor `exam` (0xe742,
+  /// present dans Regular et Fill, inutilise). Ni la toque (0xe62c, « Classes »),
+  /// ni un tableau (`chalkboard-simple` se lisait comme un ordinateur portable),
+  /// ni `books` (deja la bibliotheque) : un sens, un glyphe (C5-ICONES, 03/12/2026).
   static const AppIcon pedagogie = AppIcon._(
-    IconData(0xe5fe, fontFamily: _repos),
-    IconData(0xe5fe, fontFamily: _actif),
+    IconData(0xe742, fontFamily: _repos),
+    IconData(0xe742, fontFamily: _actif),
   );
+
 
   /// Domaine Finance. Reserve, aucun ecran construit (ADR-003).
   static const AppIcon finance = AppIcon._(
