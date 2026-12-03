@@ -5,12 +5,16 @@
 //   test/capture/capture_levre_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
+import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
 import 'package:rewayah_academy/core/widgets/ligne_conversation.dart';
+import 'package:rewayah_academy/features/tc_espace_groupe/espace_groupe_page.dart';
 import 'package:rewayah_academy/features/tc_mes_groupes/carte_groupe.dart';
 
+import '../teaching_core/a/support/hote_tc_a.dart' show surchargesDemonstration;
 import 'outil_capture.dart';
 
 Widget _cadre(Widget enfant) => Scaffold(
@@ -97,10 +101,7 @@ void main() {
               groupe: const GroupSummaryVM(
                 groupeId: 'g-1',
                 libelle: 'Classe Al-Fatiha',
-                couleurJeton: JetonCouleurGroupe(
-                  index: 0,
-                  codeStable: 'g04',
-                ),
+                couleurJeton: JetonCouleurGroupe(index: 0, codeStable: 'g04'),
                 enseignant: EnseignantVM(
                   enseignantId: 'e-1',
                   titre: TitreEnseignant.sayyid,
@@ -120,6 +121,22 @@ void main() {
       );
       await tester.pump();
       await capturer(tester, 'carte-groupe');
+    });
+
+    testWidgets('Espace Groupe, titre', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(390, 700), 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          const EspaceGroupePage(
+            groupeId: GroupesDemonstration.alFatiha,
+            role: RoleEspaceGroupe.eleve,
+          ),
+          surcharges: surchargesDemonstration(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await capturer(tester, 'espace-groupe');
     });
   });
 }

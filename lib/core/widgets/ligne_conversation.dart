@@ -110,16 +110,21 @@ class LigneConversation extends StatelessWidget {
       constructeur: (BuildContext context, EtatPression etat) => DecoratedBox(
         // MESSAGERIE-COULEURS (directeur, 16/11/2026) : la ligne est blanche
         // (la carte qui la porte), sans teinte lavande. La conversation
-        // ouverte se repere par un fond entier un peu plus soutenu (jamais une
-        // barre sur un seul cote, DECISION-ANTI-GENERIQUE du 03/12/2026) et
-        // par `selected` pour les technologies d'assistance ; au survol ou a
-        // l'appui, un calque tres leger.
+        // ouverte se repere par son propre fond entier (`surfaceMiseEnAvant`,
+        // distinct des etats d'interaction), un titre en graisse moyenne et
+        // `selected` pour les technologies d'assistance, jamais par une barre
+        // sur un seul cote (DECISION-ANTI-GENERIQUE du 03/12/2026) ; au
+        // survol ou a l'appui, un calque tres leger par-dessus.
         decoration: BoxDecoration(
-          color: etat.survole || etat.presse || choisie
+          color: etat.survole || etat.presse
               ? Color.alphaBlend(
-                  palette.calqueInteraction(presse: etat.presse || choisie),
-                  palette.surfaceRaised.background,
+                  palette.calqueInteraction(presse: etat.presse),
+                  choisie
+                      ? palette.surfaceMiseEnAvant.background
+                      : palette.surfaceRaised.background,
                 )
+              : choisie
+              ? palette.surfaceMiseEnAvant.background
               : null,
           borderRadius: LigneDansCarte.de(context) ? null : AppRadius.arrondiSm,
         ),
@@ -153,10 +158,15 @@ class LigneConversation extends StatelessWidget {
                                 textDirection: sensDuContenu(context, titre),
                                 // Gras (600) tant qu'il y a des non lus.
                                 style: palette.inkStrong.applyTo(
-                                  (aLire
-                                          ? textes.labelLarge
-                                          : textes.bodyLarge) ??
-                                      const TextStyle(),
+                                  ((aLire
+                                              ? textes.labelLarge
+                                              : textes.bodyLarge) ??
+                                          const TextStyle())
+                                      .copyWith(
+                                        fontWeight: choisie && !aLire
+                                            ? FontWeight.w500
+                                            : null,
+                                      ),
                                 ),
                               ),
                             ),
