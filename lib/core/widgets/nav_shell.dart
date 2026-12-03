@@ -1000,7 +1000,7 @@ class _BarreFlottante extends StatelessWidget {
                 ),
               )
             : null,
-        boxShadow: AppElevation.niveau1(palette.ombre),
+        boxShadow: AppElevation.barreBasse(palette.ombre),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -1109,7 +1109,7 @@ class _BarreFlottante extends StatelessWidget {
       // une meme matiere, sans contour ; le cou qui les relie en a le fond et
       // l'ombre, jamais la couleur de selection.
       matiere: palette.surfaceMatiere.background,
-      ombres: AppElevation.niveau1(palette.ombre),
+      ombres: AppElevation.barreBasse(palette.ombre),
       rapportDisque:
           MesuresCercle.compte.rondRepos / MesuresCercle.compte.rondChoisi,
       child: rangee,
