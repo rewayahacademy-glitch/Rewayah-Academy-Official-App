@@ -15,6 +15,7 @@ import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
 import 'badge_non_lu.dart';
 import 'badge_nouveau.dart';
 import 'carte_lignes.dart' show LigneDansCarte;
@@ -158,15 +159,15 @@ class LigneConversation extends StatelessWidget {
                                 textDirection: sensDuContenu(context, titre),
                                 // Gras (600) tant qu'il y a des non lus.
                                 style: palette.inkStrong.applyTo(
-                                  ((aLire
-                                              ? textes.labelLarge
-                                              : textes.bodyLarge) ??
-                                          const TextStyle())
-                                      .copyWith(
-                                        fontWeight: choisie && !aLire
-                                            ? FontWeight.w500
-                                            : null,
-                                      ),
+                                  choisie && !aLire
+                                      ? AppTypography.graisse(
+                                          textes.bodyLarge ?? const TextStyle(),
+                                          FontWeight.w500,
+                                        )
+                                      : (aLire
+                                                ? textes.labelLarge
+                                                : textes.bodyLarge) ??
+                                            const TextStyle(),
                                 ),
                               ),
                             ),
