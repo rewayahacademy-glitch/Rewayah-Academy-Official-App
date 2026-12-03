@@ -63,7 +63,11 @@ svg.i.s{width:16px;height:16px}svg.i.l{width:24px;height:24px}
   .nav{display:flex;flex-direction:column;width:80px;flex:none;background:var(--nav);border-inline-end:1px solid var(--hair);position:sticky;top:0;height:100vh;padding:16px 8px;gap:4px}
   .nav .brand{height:48px;display:grid;place-items:center;margin-bottom:12px}
   .nav .brand b{display:none}
-  .nav .logo{width:36px;height:36px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font:700 16px "DM Sans"}
+  .nav .logo{width:36px;height:36px;display:grid;place-items:center}
+  .nav .logo svg{width:32px;height:auto}
+  .nav .logo-h{display:none}
+  .nav .lb,[data-theme="sombre"] .nav .lv{display:none}
+  [data-theme="sombre"] .nav .lb{display:block}
   .nav .fold{display:none}
   .nav a.d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:16px;font-size:11px;font-weight:500;color:var(--muted);position:relative;transition:background-color .2s ease}
   .nav a.d:hover{background:var(--sunken)}
@@ -80,11 +84,13 @@ svg.i.s{width:16px;height:16px}svg.i.l{width:24px;height:24px}
   .main{padding:24px 32px 64px}
   .app:not(.plie) .nav{width:256px;padding:16px 12px}
   .app:not(.plie) .nav .brand{display:flex;align-items:center;gap:10px;padding:0 8px;place-items:initial}
-  .app:not(.plie) .nav .brand b{display:block;font:700 18px "DM Sans";flex:1}
+  .app:not(.plie) .nav .brand b{display:none}
+  .app:not(.plie) .nav .brand .logo{display:none}
+  .app:not(.plie) .nav .brand .logo-h{display:block;flex:1;min-width:0}
+  .app:not(.plie) .nav .brand .logo-h svg{height:32px;width:auto}
   .nav .fold{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;color:var(--muted);cursor:pointer;border:0;background:none}
   .nav .fold:hover{background:var(--sunken)}
   .app.plie .nav .brand{display:grid;height:auto;gap:8px}
-  .app.plie .nav .brand .logo{display:none}
   .app:not(.plie) .nav a.d{flex-direction:row;gap:12px;padding:12px 12px;font-size:14px;line-height:20px}
   .app:not(.plie) .nav a.d .n{display:grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:12px;font-weight:700;padding:0 6px}
   .app:not(.plie) .nav a.d .dot{display:none}

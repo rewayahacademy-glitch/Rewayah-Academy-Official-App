@@ -10,7 +10,7 @@
 - Sources : les pages Material 3 citées ont été ouvertes (recherche du 03/12). Les articles de NN/g sont cités par
   leur titre ; **je n'ai pas ouvert leurs adresses exactes**. Les lois de Hick et de Fitts sont citées de mémoire.
 - Praxis n'est pas dessiné (la compétence `praxis-rewayah` n'a pas été chargée) : l'écran de chargement avec Praxis
-  est le lot C6. Les drapeaux sont des dégradés simplifiés : le vrai composant vient d'une autre session.
+  est le lot C6.
 
 Maquettes : `maquettes/index.html`. Captures : `captures/`. Inventaire : `INVENTAIRE.md`.
 
@@ -34,7 +34,7 @@ n'ai pas relu le message d'origine en entier. Les images sont celles de `scratch
 | Avant d'entrer : préparation, document, élèves attendus | Dispersés : préparation et élèves dans la fiche de classe, bibliothèque dans Classes → **repris en résumé** dans la carte « Prochaine séance » d'Aujourd'hui (ils restent aussi à leur place d'origine) | Directeur, 03/12 : « tout est éparpillé » ; message du 03/12 relayé par le pilote (la bibliothèque, la liste des élèves, etc. dispersés autour de la salle) ; images 9, 11 et 14 (carte de séance avec « votre heure », durée, compte à rebours, avant et après) ; PE-E1 |
 | Contenu de la carte « Prochaine séance » | Carte courte (`journee_page.dart`, `_CarteProchaineSeance`) → même place, même rang, contenu enrichi | Directeur, 03/12 (PDF) : « la page Aujourd'hui est moche » ; images 9, 11, 14 ; PE-E1 |
 | Liste « Tous mes élèves », « Historique des séances », « Annoncer à mes classes » | N'existent pas comme entrées communes → lignes de la colonne « Commun » (**ajouts**, pas des déplacements) | Même phrase : « les choses communes à toute classe » ; PE-E2 (liste des élèves, bibliothèque) |
-| Drapeaux sur les avatars | Absents → pastille au coin de chaque avatar (**ajout**) | Directeur, 03/12 (relayé deux fois par le coordinateur) |
+| Drapeaux | Absents → voir `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (directeur, 03/12/2026) : aucun drapeau sur un avatar ; un seul drapeau, dans le détail d'un profil, avec le nom du pays écrit ; un seul pays, celui du fuseau horaire. | Directeur, 03/12 |
 | Fiche d'un élève en cinq questions | `BlocEtapeEleve`, `BlocObservationsEleve` → mêmes informations rangées sous cinq titres ; « vitesse » et « mesure » sont des **ajouts** | `VISION-ECOLE-2026-11-05.md` (les questions du suivi) ; mandat D2 |
 
 ### 0.2 Ce qui est revenu à sa place (reprise)
@@ -69,8 +69,7 @@ feuille, qui flottent, gardent une ombre) ; la **lueur** du point « maintenant 
 squelette de chargement (remplacé par une variation d'opacité) ; le **contour** rouge du bandeau urgent ; les **puces
 violettes saturées à texte blanc** des compteurs (pâles à texte foncé) ; les **pastilles décoratives** de l'en-tête de
 classe (texte simple) ; le **petit titre au-dessus du titre** de la carte de séance.
-Reste, à dire : les drapeaux sont dessinés par des bandes CSS (`linear-gradient` à arrêts nets, sans fondu) faute du
-vrai composant ; les prénoms et les chiffres sont fictifs, comme l'exige un dépôt public.
+Reste, à dire : les prénoms et les chiffres sont fictifs, comme l'exige un dépôt public.
 
 ## 1. Le principe : la classe d'abord, le reste autour
 
@@ -121,10 +120,7 @@ Vocabulaire décidé le 09/11/2026, **conservé** : Aujourd'hui · Classes · Me
    principale + volet de 360 dès 1200, lecture ≤ 800 (B4). Mesuré : `captures/MESURES.txt`.
 8. **Une seule barre de défilement**, celle de la page (`DECISION-DEFILEMENT`). Les sections du dossier sont des
    ancres dans la page, pas des cadres.
-9. **Chaque avatar porte son drapeau** (directeur, 03/12) : une pastille au coin bas-début, origine ; deux pastilles
-   quand la résidence diffère (origine puis résidence). Le coin bas-fin reste à l'indicateur d'état, le pourtour au
-   halo de notification. L'origine est obligatoire : quand elle manque, on la demande (ligne dans Compte, et dans
-   « À savoir »).
+9. **Drapeaux** : voir `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (directeur, 03/12/2026) : aucun drapeau sur un avatar ; un seul drapeau, dans le détail d'un profil, avec le nom du pays écrit ; un seul pays, celui du fuseau horaire.
 
 ## 4. Aujourd'hui (`aujourdhui.html`)
 
@@ -133,10 +129,10 @@ Question à laquelle la page répond en deux secondes : **« qu'est-ce que je fa
 | Zone | Contenu | Nature |
 | :-- | :-- | :-- |
 | Bandeau (seulement s'il existe) | Remplacement urgent : classe, heure, « Voir » | OCCASIONNEL urgent |
-| **Principal 1 : la séance** | Identité de la classe (pastille de couleur, nom, catégorie), état (« Salle ouverte »), date, votre heure puis « à La Mecque », durée, compte à rebours, **« Rejoindre la salle »**, « Signaler mon absence ». Puis « Avant de rentrer » : ce qui est prévu, document de la séance, caméra et micro, élèves attendus (visages et drapeaux), une note ambre s'il y a un fait à connaître | TEMPORAIRE |
+| **Principal 1 : la séance** | Identité de la classe (pastille de couleur, nom, catégorie), état (« Salle ouverte »), date, votre heure puis « à La Mecque », durée, compte à rebours, **« Rejoindre la salle »**, « Signaler mon absence ». Puis « Avant de rentrer » : ce qui est prévu, document de la séance, caméra et micro, élèves attendus (visages), une note ambre s'il y a un fait à connaître | TEMPORAIRE |
 | Principal 2 : À terminer | Les points de fin de séance à faire, 3 au plus, « Tout voir » | OCCASIONNEL obligatoire |
 | Appui 1 : Ma journée | Frise des cours, pauses et prières du jour | PERMANENT |
-| Appui 2 : À savoir | Élève nouveau, annonce de la direction, pays d'origine à renseigner | OCCASIONNEL information |
+| Appui 2 : À savoir | Élève nouveau, annonce de la direction | OCCASIONNEL information |
 | Appui 3 | Une ligne : revenus estimés du mois | PERMANENT, discret |
 
 Au téléphone, l'ordre est le même de haut en bas. De 700 à 1199, le volet passe sous le principal en deux colonnes.
@@ -170,7 +166,7 @@ d'e-commerce », « en grille et en liste », « une autre partie à droite qui 
    Google Classroom cité dans `DEFINITION-PAGE-ORDINATEUR`, mais en ancres pour garder une seule page qui défile).
 3. **Colonne principale** (le travail) : prochaine séance et préparation ; progression (où en est la classe, repère
    « là où elle devrait être », date limite) ; historique des trois dernières séances.
-4. **Volet d'appui** (ce qui accompagne) : élèves (visages, drapeaux, état du suivi) ; annonces ; échanges
+4. **Volet d'appui** (ce qui accompagne) : élèves (visages, état du suivi) ; annonces ; échanges
    (raccourci) ; documents.
 5. « Réglages de la classe » : menu en haut à droite.
 
@@ -213,7 +209,7 @@ ne sont **pas tranchées ici** : la maquette suit `DECISION-TARIFS`.
 ## 9. En-tête commun (à rapprocher de D1)
 
 De gauche à droite : titre de la page ou fil d'Ariane · recherche · cloche (une seule, panneau de 400 sur ordinateur,
-feuille au téléphone, `DECISION-ANNONCES-NOTIFS`) · avatar avec drapeau (ouvre Compte). Rien d'autre. La date et
+feuille au téléphone, `DECISION-ANNONCES-NOTIFS`) · avatar (ouvre Compte). Rien d'autre. La date et
 l'heure ne sont dites qu'une fois, dans le sous-titre d'Aujourd'hui.
 
 ## 10. États (`etat-*.html`)
@@ -232,8 +228,8 @@ l'heure ne sont dites qu'une fois, dans le sous-titre d'Aujourd'hui.
 
 | Écran | Lecture unique | Elle rend | Listes |
 | :-- | :-- | :-- | :-- |
-| En-tête (toutes pages) | `entete_enseignant` | Identité, drapeaux, compteurs (cloche, messages, à terminer) | Aucune ; rafraîchie par événement, pas par page |
-| Aujourd'hui | `journee_enseignant` | Prochaine séance complète (classe, heures, fenêtre, prévu, document, élèves attendus avec drapeaux), journée, 3 « à terminer » + total, « à savoir », remplacement urgent, revenu estimé | Aucune (tout est borné) |
+| En-tête (toutes pages) | `entete_enseignant` | Identité, compteurs (cloche, messages, à terminer) | Aucune ; rafraîchie par événement, pas par page |
+| Aujourd'hui | `journee_enseignant` | Prochaine séance complète (classe, heures, fenêtre, prévu, document, élèves attendus), journée, 3 « à terminer » + total, « à savoir », remplacement urgent, revenu estimé | Aucune (tout est borné) |
 | Remplacement | compris dans `journee_enseignant` ; `accepter_remplacement` est une écriture | Détail de l'offre | Aucune |
 | Classes | `classes_enseignant` | Toutes les cartes avec leurs agrégats (prochaine séance, 5 visages + total, étape, progression, à faire) et le bloc « Commun » | Curseur, 20 par page (un enseignant en a rarement plus de 10) |
 | Dossier d'une classe | `dossier_classe(classe)` | En-tête, séance et préparation, progression, élèves (≤ 6), 3 séances d'historique, 3 annonces, compteur de messages, 3 documents | Historique complet et annonces : curseur, à la demande |
@@ -242,8 +238,7 @@ l'heure ne sont dites qu'une fois, dans le sous-titre d'Aujourd'hui.
 | Messages | `fils(filtre, curseur)` puis `fil(id, curseur)` | Liste des fils avec dernier message, contexte, non-lus | Curseur, 20 ; les messages d'un fil par curseur |
 | Revenus | `revenus_enseignant(mois)` | Total, par classe, versements | Séances du mois : curseur |
 
-Interdits : une requête par carte de classe, par visage, par drapeau ou par compteur. Les drapeaux arrivent avec la
-personne (deux codes de pays), sans image à télécharger.
+Interdits : une requête par carte de classe, par visage ou par compteur.
 
 ## 12. Ce que les maquettes montrent et que le serveur ne fournit pas (à vérifier)
 
@@ -255,7 +250,7 @@ personne (deux codes de pays), sans image à télécharger.
 | « À quelle vitesse », « Comment on le mesure » | Aucun écran ni source aujourd'hui |
 | Repère « là où la classe devrait être » | Non fourni |
 | Niveau, langue de la classe sur la carte | `DetailClasse` sans source serveur |
-| Drapeaux, pays d'origine obligatoire | Décision du 03/12, composant sur une autre branche |
+| Drapeaux | `DECISION-DRAPEAUX-2026-12-03.md` |
 | « Tous mes élèves », page Compte | Non dessinés dans ce lot |
 | Mot « Point de fin de séance » | Le code dit encore « Cahier de transmission » |
 

@@ -8,27 +8,27 @@ Données fictives : aucun nom réel.
 from pathlib import Path
 
 ICI = Path(__file__).parent
+_LOGO = ICI.parents[3].parent / "assets" / "brand" / "logo"  # fichiers du depot, jamais redessines
+
+
+def _svg(couleur, nom, cls):
+    t = (_LOGO / couleur / nom).read_text(encoding="utf-8").strip()
+    return t.replace("<svg ", f'<svg class="{cls}" aria-hidden="true" focusable="false" ', 1)
+
+
+# Symbole (barre etroite) et logo horizontal (barre large) : violet sur fond clair, blanc sur fond sombre.
+LOGO_SYMBOLE = _svg("violet", "symbole-plein.svg", "lv") + _svg("blanc", "symbole-plein.svg", "lb")
+LOGO_HORIZ = _svg("violet", "logo-horizontal.svg", "lv") + _svg("blanc", "logo-horizontal.svg", "lb")
 CSS = (ICI / "_style.css").read_text(encoding="utf-8")
 
 DRAPEAUX_CSS = """
-/* Drapeau accolé à chaque personne (directeur, 03/12/2026) : pastille au coin bas-début de l'avatar ;
-   le coin bas-fin reste à l'indicateur d'état, le haut-fin au halo de notification. */
+/* Aucun drapeau sur un avatar (DECISION-DRAPEAUX-2026-12-03). Un seul drapeau, dans le détail d'un profil,
+   avec le nom du pays écrit à côté (pays du fuseau horaire). */
 .av{position:relative}
-.fl{position:absolute;bottom:-3px;inset-inline-start:-3px;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--raised);box-sizing:content-box;background:#ccc}
-.av.lg .fl{width:18px;height:18px;bottom:-2px;inset-inline-start:-2px}
-.fl.f2{inset-inline-start:6px}.av.lg .fl.f2{inset-inline-start:12px}
 .avs .av{margin-inline-start:2px!important}
 .av .on-l{position:absolute;bottom:-2px;inset-inline-end:-2px;width:10px;height:10px;border-radius:50%;background:var(--i-ok);border:2px solid var(--raised);box-sizing:content-box}
-.fl.fr{background:linear-gradient(90deg,#1F3A93 33%,#fff 33% 66%,#D52B1E 66%)}
-.fl.sn{background:linear-gradient(90deg,#00853F 33%,#FDEF42 33% 66%,#E31B23 66%)}
-.fl.gn{background:linear-gradient(90deg,#CE1126 33%,#FCD116 33% 66%,#009460 66%)}
-.fl.ci{background:linear-gradient(90deg,#F77F00 33%,#fff 33% 66%,#009E60 66%)}
-.fl.be{background:linear-gradient(90deg,#000 33%,#FDDA24 33% 66%,#EF3340 66%)}
-.fl.it{background:linear-gradient(90deg,#009246 33%,#fff 33% 66%,#CE2B37 66%)}
-.fl.de{background:linear-gradient(180deg,#000 33%,#DD0000 33% 66%,#FFCE00 66%)}
-.fl.nl{background:linear-gradient(180deg,#AE1C28 33%,#fff 33% 66%,#21468B 66%)}
-.fl.ml{background:linear-gradient(90deg,#14B53A 33%,#FCD116 33% 66%,#CE1126 66%)}
-.fl.id{background:linear-gradient(180deg,#CE1126 50%,#fff 50%)}
+.pays{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.pays .fl{display:inline-block;width:20px;height:14px;border-radius:3px;border:1px solid var(--hair);background:linear-gradient(90deg,#1F3A93 33%,#fff 33% 66%,#D52B1E 66%)}
 """
 
 IC = {
@@ -80,9 +80,8 @@ def i(n, c=""):
 
 def av(lettre, k="", drapeau="fr", cls="", etat=False):
     e = '<i class="on-l"></i>' if etat else ""
-    # Origine puis résidence : deux pastilles quand elles diffèrent (« gn+fr »), une seule sinon.
-    f = "".join(f'<i class="fl {d}{" f2" if n else ""}"></i>' for n, d in enumerate(drapeau.split("+")))
-    return f'<span class="av {k} {cls}">{lettre}{f}{e}</span>'
+    # Le paramètre « drapeau » est ignoré : aucun drapeau sur un avatar (décision du 03/12/2026).
+    return f'<span class="av {k} {cls}">{lettre}{e}</span>'
 
 
 NAV = [("aujourdhui.html", "cal", "Aujourd'hui", "aujourdhui", "1"),
@@ -127,7 +126,7 @@ def page(fichier, titre, actif, corps, sous_titre="", miettes=None, extra="", ou
 <body>
 <div class="app">
 <aside class="nav" aria-label="Navigation">
-  <div class="brand"><span class="logo">R</span><b>Rewayah</b><button class="fold" aria-label="Replier la barre">{i("panel")}</button></div>
+  <div class="brand"><span class="logo" role="img" aria-label="Rewayah Academy">{LOGO_SYMBOLE}</span><span class="logo-h" role="img" aria-label="Rewayah Academy">{LOGO_HORIZ}</span><b>Rewayah</b><button class="fold" aria-label="Replier la barre">{i("panel")}</button></div>
   {nav}
   <a class="me" href="#">{av("I", "k2", "sn+fr")}<span class="lbl">Compte</span><span class="who"><b>Sayyid Idriss</b><br><span class="muted small">Compte · Enseignant</span></span></a>
 </aside>
@@ -201,10 +200,9 @@ A_TERMINER = f"""
 
 A_SAVOIR = f"""
 <section aria-label="Alertes utiles">
-  <div class="sec"><h2>Alertes utiles</h2><span class="cnt">2</span><a class="more" href="#">Tout voir {i("arrow", "s")}</a></div>
+  <div class="sec"><h2>Alertes utiles</h2><span class="cnt">1</span><a class="more" href="#">Tout voir {i("arrow", "s")}</a></div>
   <div class="card" style="padding:4px 20px"><div class="rows">
     <a class="row" href="eleve.html"><span class="ic acc">{i("user")}</span><span class="g"><b>Nouvel élève : Bilal</b><span>Il rejoint la Classe An-Nour ce soir.</span></span>{i("chev", "s")}</a>
-    <a class="row" href="#"><span class="ic">{i("pin")}</span><span class="g"><b>Votre pays d'origine manque</b><span>Il sert à afficher votre drapeau. À renseigner dans Compte.</span></span>{i("chev", "s")}</a>
   </div></div>
 </section>"""
 
@@ -402,7 +400,7 @@ page("classe.html", "Classe An-Nour", "classes", CLASSE, miettes=[("Classes", "c
 ELEVE = f"""
 <div class="cols">
  <div class="q">
-  <div class="card full c1"><div class="ident">{av("Y", "k1", "fr", "lg")}<div style="flex:1;min-width:0"><h1>Yusuf</h1><div class="muted num">RA-26-4817 · 8 ans · Classe An-Nour</div></div><span class="pill warn">Un cours à rattraper</span></div></div>
+  <div class="card full c1"><div class="ident">{av("Y", "k1", "fr", "lg")}<div style="flex:1;min-width:0"><h1>Yusuf</h1><div class="muted num">RA-26-4817 · 8 ans · Classe An-Nour</div><div style="margin-top:4px"><span class="pays"><i class="fl"></i>France</span></div></div><span class="pill warn">Un cours à rattraper</span></div></div>
   <div class="card"><h3><span class="ic acc">{i("pin")}</span>Où il en est</h3>
    <div class="big">Étape 2 · Lire avec les voyelles</div><p class="muted">Arrêt : Livre de lecture, page 23, ligne 6 (la classe est page 24, ligne 3).</p>
    <div class="chips" style="margin-top:12px"><span class="pill ok">Fatha · Acquis</span><span class="pill ok">Kasra · Acquis</span><span class="pill warn">Brève ou longue · À renforcer</span></div></div>

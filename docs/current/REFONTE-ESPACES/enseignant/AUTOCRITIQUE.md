@@ -59,7 +59,7 @@ sur les captures Playwright de `captures/`, à 412, 820, 1280 et 1440.
 2. **Mode sombre** : seulement Aujourd'hui.
 3. **Défaut de capture** : sur les captures pleine page d'ordinateur, le fond de la barre latérale s'arrête à 900 px
    (elle fait la hauteur de l'écran, pas de la page). Dans un navigateur elle reste collée ; ce n'est pas le rendu réel.
-4. **Drapeaux** : dégradés CSS approximatifs ; certains pays ne se reconnaissent pas à cette taille.
+4. **Drapeaux** : voir `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (directeur, 03/12/2026) : aucun drapeau sur un avatar ; un seul drapeau, dans le détail d'un profil, avec le nom du pays écrit ; un seul pays, celui du fuseau horaire.
 5. **Accessibilité** : cibles de 44 px au moins sur les lignes et les boutons ; les pastilles de filtre font 36 px de
    haut : à porter à 44 dans le code. Présence par la couleur seule (voir la fiche de l'élève).
 6. **Données** : plusieurs informations montrées n'ont pas de source serveur (`ARCHITECTURE.md` §12).
