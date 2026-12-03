@@ -82,6 +82,21 @@ Lot H (harmonisation), lancé quand les lots du 03/12 sont rendus. Modèles : So
 - **Paie** : 45 % pour un enfant, 47 % pour un adulte, et la moitié pour un élève absent à une séance (`DECISION-TARIFS` §03/12). Reste à coder dans le lot PAIE, sur ordre.
 - **Cahier de transmission** (Point de fin de séance) : précisé. La page des versets faits montre le numéro et les deux ou trois premiers mots de chaque verset ; un clic confirme. Un moteur de révision dynamique propose la nouvelle leçon, puis le « un peu ancien » et le « très ancien », sur le modèle d'az-Zarnūjī à vérifier. Le pilote arbitre deux choix après étude : demander le dernier verset seul ou le début et la fin ; ouvrir la révision dans le mushaf avec les versets marqués ou la donner en numéros. « C'est pour ce système qu'on a créé l'application. » Transmis à l'agent PFS.
 
+## Arbitrages du pilote, nuit du 03/12/2026 (consigne 34 : le pilote tranche, décisions réversibles)
+
+**Famille d'icônes (PE-F1, Q7) : on garde Phosphor.** Régulier au repos, plein à l'état actif. Trois juges indépendants ont voté : Phosphor 2, Tabler 1, Lucide 0.
+- Phosphor a une version pleine pour 165 des 165 états actifs.
+- Le cahier visuel l'impose déjà (A.5 et C.5, « Phosphor uniquement »).
+- Lucide est la famille de tous les gabarits génériques.
+- Le changement ne coûte rien.
+
+Le lot C5 ne fait donc que fermer PE-F1 :
+- il ajoute l'icône dans les quatre boutons du tableau de bord qui n'en ont pas (Accueillir, Écrire, Planifier l'entretien, Épingler) ;
+- il contrôle la barre du bas (plein si actif, 20 px au moins) ;
+- il retire la lèvre de la planche (`.reco{border-inline-start:4px …}`).
+
+Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui touche `pubspec.yaml`, avec l'accord du directeur.
+
 ## Suivi
 
 La liste de suivi vit dans la session du pilote (visible par le directeur) ; chaque lot livré est écrit ici avec
