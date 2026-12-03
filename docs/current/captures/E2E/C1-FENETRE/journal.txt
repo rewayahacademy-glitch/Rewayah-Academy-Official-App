@@ -1,0 +1,19 @@
+C1-FENETRE, captures de l'avant-salle (03/12/2026)
+
+Ordre du directeur (03/12/2026) : « Elle doit ouvrir 5 minutes avant. [...] les 20 minutes avant, on ne permet
+pas de rentrer dans la classe, mais tu dois permettre aux utilisateurs de tester leur caméra et leur micro. »
+
+Rendu : tests de widgets, polices du dépôt, densité 1, données fictives. Ce ne sont PAS des captures Playwright
+(voir verdict.json). Commande :
+  CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE \
+    flutter test test/capture/c1_avant_salle_capture_test.dart
+
+Pour chaque taille (412x915, 1280x800, 1440x900) et chaque langue (fr, ar) :
+  *_1_attente.png  : « La classe ouvre à 16:55 », « Dans 7 min », l'essai à lancer, le conseil de Praxis.
+  *_2_essai.png    : l'essai ouvert ; l'aperçu est SIMULÉ (cadre vide), la barre du micro à 60 %, « Changer de
+                     caméra » (deux caméras), « Arrêter l'essai ».
+  *_3_ouverte.png  : la classe est ouverte : « Rejoindre la salle », seul bouton plein de l'écran.
+Sur 1280 et 1440 : deux colonnes bornées (heure et essai, Praxis), jamais une carte de téléphone étirée.
+
+Ce que les images ne prouvent pas : l'image réelle de la caméra, le mouvement réel de la barre du micro dans un
+navigateur, le passage réel à T-5 en production (avant_salle_test.dart le prouve sur l'horloge simulée).

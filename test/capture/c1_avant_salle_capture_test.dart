@@ -73,6 +73,10 @@ void main() {
   group('Capture : C1-FENETRE, avant-salle', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
+      // La langue arabe est chargee a la demande : on la charge ici, hors du
+      // temps simule du test.
+      await LocaleSettings.setLocale(AppLocale.ar);
+      await LocaleSettings.setLocale(AppLocale.fr);
     });
 
     for (final (Size taille, double densite) vue in <(Size, double)>[
