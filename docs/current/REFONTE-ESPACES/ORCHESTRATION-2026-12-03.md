@@ -142,6 +142,15 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
     - à la fin + 15 minutes, la coupure faite par le serveur, même si l'enseignant est là, en même temps que la fin du chrono.
   - Ce travail est le lot FERMETURE-15. Il remplace l'arbitrage A3 de C1.
 
+- **Observation à T-5** (C1, PR #813, revue adversariale du 03/12). Un tuteur ou la direction qui observe entre aussi à T-5 : personne n'est dans la salle avant. Si on essaie trop tôt, l'écran dit « La salle ouvre à HH:MM », avec l'heure donnée par le serveur, et jamais un refus sec.
+- **Halo du compte** (C7, PR #806). Tant que le halo n'a qu'une destination, un toucher y mène directement, quel que soit le nombre de nouveautés. La feuille « En ce moment » ne s'ouvre que si les destinations sont différentes.
+- **FERMETURE-15, exigences de l'adjoint retenues.**
+  - Après une coupure par le serveur, l'enseignant arrive directement sur son point de fin de séance, pour que sa paie ne reste pas en attente.
+  - Une seule horloge : la grâce rendue par le serveur, sans aucune constante dans l'application.
+  - La coupure s'applique à toutes les salles et arrête vraiment la salle de vidéo.
+  - La raison « fermée par l'académie » est annoncée avant la coupure.
+  - Aucune minute de présence n'est perdue.
+
 ## Blocages à annoncer au directeur (règle « Vérité d'abord »)
 
 - **03/12, en production, seul le Coran se partage en salle.** Aucun document de la Bibliothèque ne peut y être partagé : `supportsDeSalleProvider` est vide hors démonstration (`lib/features/salle_seance/lecteur_support.dart:199-207`). L'élève ne voit pas non plus qu'une page arrive au moment où l'on tourne la page (`EtatSupportRecu` n'est branché que dans la démonstration). Source : revue de la PR #809. La correction est prévue dans le lot de code de CHARGEMENT-SUPPORTS.
