@@ -142,3 +142,24 @@ Aucun de ces chemins ne regarde depuis combien de temps l'enseignant enseigne, n
 - **Timing** : le cahier est proposé après une minute, et même à un enseignant resté seul, sans élève.
 - **Paie** : elle est liée au fait d'avoir rempli le cahier (attente), et le cahier peut la modifier
   (exception de présence).
+
+## 7. La vidéo du directeur (03/12/2026, `SVID_20261203_215019`, 29 s, téléphone)
+
+Le directeur : le cahier actuel « ne mène nulle part d'utile ». Horodatage relevé image par image (une
+par seconde). La vidéo n'est pas versée au dépôt (données personnelles : nom d'un élève visible). La
+réponse de la nouvelle conception à chaque constat est dans `SPEC.md` §1.6.
+
+| Temps | Constat | Cause dans le code |
+| :--- | :--- | :--- |
+| 00:00 | L'accueil dit « Obligatoire : le cahier de transmission […] se remplit **une fois par semaine** pour chaque élève » | `assets/i18n/fr.i18n.json:10994` (`cahierObligatoire`) |
+| 00:01 | Le cahier dit « Obligatoire **après chaque séance** » : deux règles contraires pour le même geste | texte du cahier, `cahier_page.dart` |
+| 00:01 à 00:03 | « 120 min de cours », « 1 élève », « Présents 0 · Absents 1 » : le cahier est demandé pour une séance où aucun élève n'est venu | déclencheur sans condition de présence (§2, `salle_page.dart:1248-1249`) |
+| 00:01 à 00:03 | « La classe s'est arrêtée page 457 du Mushaf » est connu ; après « Corriger » (00:04), le champ redevient vide, « Choisir la sourate et le verset » | la page présentée n'est pas convertie en sourate et verset |
+| 00:06 à 00:08, 00:16 | La liste des sourates s'arrête à 6 : « Encore 108 sourates : précisez la recherche » | `selecteur_reprise.dart:132` (`maximum = 6`) et `:244` (`take`) |
+| 00:12 et 00:13 | « Fo » puis « Fou » : « Aucune sourate ne correspond » | `selecteur_reprise.dart:190-197` : recherche par `contains` sur le seul nom translittéré (« Al-Furqaan ») ; ni « ou » pour « u », ni nom arabe, ni article retiré |
+| 00:14 et 00:15 | La feuille du bas monte avec le clavier puis redescend : l'écran saute | `FeuilleReprise` en feuille modale au-dessus du cahier |
+| 00:16 et 00:17 | La sourate touchée (6, Al-An'aam) saute en tête de liste, au-dessus de 1 | `selecteur_reprise.dart:237-244` : la retenue est placée en premier |
+| 00:18 et 00:19 | Une grille de numéros de versets, jusqu'à 155 cases visibles (165 pour Al-An'aam), sans le texte | `selecteur_reprise.dart:346-354` (`Wrap` de 1 au nombre de versets) |
+| 00:20 à 00:24 | Retour à la liste : aucune position retenue, la 6 toujours en tête | même cause |
+| 00:25 à 00:27 | « Valider » refusé : « Indiquez où la classe s'est arrêtée : un remplaçant reprendra ici », alors que la page 457 était connue et qu'aucun élève n'était là | validation qui exige sourate et verset |
+| 00:28 | Retour à l'accueil, le cahier toujours « à remplir » | rien n'a été enregistré |

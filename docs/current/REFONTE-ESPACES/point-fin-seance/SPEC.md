@@ -75,7 +75,8 @@ s'étire pas sur toute la largeur (règle du 21/11). Il n'a qu'une barre de déf
    - de la page du dernier arrêt jusqu'à la dernière page présentée dans la salle
      (`classe_position_reprise`), plus une page après ;
    - « Voir la page d'avant » et « Voir la page suivante » (`LienFleche`) en bas de liste, si l'arrêt
-     est ailleurs ;
+     est ailleurs, et « Choisir une autre sourate » quand l'arrêt est loin (§1.5 : une page, la liste
+     complète, une recherche tolérante, jamais de grille) ;
    - pas d'arrêt connu (première séance) : la page présentée, sinon la page de début de l'étape ;
    - aucune page présentée pendant la séance : la page du dernier arrêt et la suivante.
 6. **Un lien discret** sous la liste : « Rien de nouveau aujourd'hui, seulement de la révision ». Il
@@ -120,6 +121,51 @@ s'étire pas sur toute la largeur (règle du 21/11). Il n'a qu'une barre de déf
 | Erreur | « Le point n'a pas pu être lu. » La cause en mots simples, puis « Réessayer » |
 | Hors ligne | « Sans réseau, le point attend. Il vous sera proposé au retour du réseau. » Rien n'est mis en file : il faut la réponse du serveur pour la page et la révision |
 | Classe au livre de lecture | Pas de point tant que le livre n'est pas numéroté (A5) |
+
+### 1.5 Choisir une autre sourate (rare)
+
+Le chemin normal ne cherche rien : la page faite est déjà affichée (§1.1). Quand l'arrêt est loin de
+cette page, le lien « Choisir une autre sourate » (§1.1, point 5) ouvre **une page**, jamais une feuille
+du bas (maquette, écrans `#sourates` et `#recherche`).
+
+- **Liste complète, sans coupure** : les 114 sourates, dans l'ordre du Mushaf, défilent avec la page.
+  Pas de « Encore 108 sourates ». La sourate en cours reste **à sa place**, surlignée ; rien ne remonte
+  en tête quand on touche une ligne.
+- **Une ligne** : le numéro, le nom en lettres latines, le nombre de versets, le nom arabe.
+- **Le champ de recherche** filtre la même liste, dans le même ordre, sans rien retirer d'autre. Il
+  tolère les façons d'écrire :
+  - le numéro (« 25 ») ;
+  - l'arabe, sans voyelles ni article, alifs confondus, ة = ه, ى = ي (« فرقان », « الفرقان ») ;
+  - les lettres latines : sans accents ni apostrophes ni traits d'union, sans article (al, an, ar, as,
+    at, az, ad, adh, ash, el, l'), lettres doublées réduites, « ou » et « o » = « u », « ch » = « sh »,
+    « q » = « k », « e » = « a », « e » final muet et « h » final retirés. Ainsi « Fo », « Fou »,
+    « Fourqane » trouvent Al-Furqān ; « Yassine » trouve Yā-Sīn ; « Youssouf », « Younous », « Houd »,
+    « Al-Mâ'ida », « Kadr », « Al-Fatihah » trouvent la leur (essayé sur les 114 noms du sommaire
+    Tanzil, `web/livres/tanzil-sommaire-*.json`) ;
+  - **non couvert** : les titres traduits (« L'Aube », « La Vache ») : le dépôt n'a pas de liste
+    validée de ces titres, et l'agent n'en invente pas. À ajouter quand la direction la fournit.
+  - Aucun résultat : « Aucune sourate ne porte ce nom. Essayez son numéro, de 1 à 114. » et la liste
+    complète reste dessous.
+- **Toucher une sourate** ouvre ses versets **en aperçu, page par page** (numéro et trois premiers mots,
+  comme §1.1), à partir de la page où se trouve son verset 1. **Jamais une grille de numéros.** Al-Baqara
+  (286 versets) s'y lit en pages successives avec « Voir la page suivante » ; aucune page ne dépasse
+  une quinzaine de lignes.
+- Toucher un verset enregistre, comme §1.2. Le retour ramène au point, à la même position.
+
+### 1.6 Réponse aux constats de la vidéo du 03/12 (`ETAT-ACTUEL.md` §7)
+
+| Temps | Constat | Réponse de cette spécification |
+| :--- | :--- | :--- |
+| 00:00 / 00:01 | « une fois par semaine » à l'accueil, « après chaque séance » dans le cahier | Une seule règle : un point **après chaque séance tenue** (§4). Le texte `cahierObligatoire` change avec le lot PFS-1 ; plus aucun « une fois par semaine » |
+| 00:01 | « 120 min de cours », « Présents 0 » : point demandé sans élève | Pas de séance tenue sans un élève présent et 15 min de l'enseignant : l'état « Pas de séance tenue » (§1.4) remplace le point. La durée affichée est la durée **tenue** mesurée, jamais la durée prévue |
+| 00:01 à 00:04 | Page 457 connue, puis champ vide après « Corriger » | La page présentée devient la liste de ses versets (§1.1, point 5) : on part de ce que le serveur sait, on ne vide jamais |
+| 00:06 / 00:16 | Liste coupée à 6, « Encore 108 sourates » | §1.5 : les 114, sans coupure, et le plus souvent aucune liste de sourates à parcourir |
+| 00:12 / 00:13 | « Fo », « Fou » : rien | §1.5 : recherche tolérante (français, arabe, numéro) ; « fou » trouve Al-Furqān et Fuṣṣilat |
+| 00:14 / 00:15 | La feuille du bas saute avec le clavier | Une page, pas une feuille du bas ; le champ est en haut de la page et la liste défile avec elle (DECISION-DEFILEMENT) |
+| 00:16 / 00:17 | La sourate choisie saute en tête | §1.5 : chaque ligne garde sa place, l'état choisi est un fond et un cercle plein |
+| 00:18 / 00:19 | Grille de 155 cases | Aucune grille : des versets en aperçu, page par page (§1.1, §1.5) |
+| 00:25 à 00:27 | « Valider » refusé, champ vide | Pas de bouton « Valider » : toucher un verset enregistre (§1.2). Sans élève, pas de point du tout. « Rien de nouveau aujourd'hui » couvre la séance sans leçon nouvelle |
+| 00:28 | Rien d'enregistré, cahier toujours à remplir | Le point ne bloque ni la journée ni la paie (arbitrages A1 et A10 : un oubli donne un rappel puis un arrêt estimé, jamais une retenue) |
 
 ## 2. La révision : le moteur (règles dans `ETUDE-REVISION.md` §3)
 
@@ -386,6 +432,8 @@ migration destructive. Ces arbitrages sont ceux de l'agent de conception, pas du
 | :--- | :--- | :--- |
 | Écran après la séance | Écran de fin CLV-10 puis cahier en plusieurs sections → une page : liste des versets, un toucher | « il faut que le système affiche la page qui a été faite avec une liste de versets » |
 | Position de reprise | Recherche de la sourate et numéro tapé → toucher sur un verset en aperçu (numéro et 2 ou 3 premiers mots) | « quand il aura juste à cliquer » ; « Les premiers mots, 2 ou 3 mots de chaque verset, en plus du numéro » (03/12 au soir) |
+| Choix d'une autre sourate | Feuille du bas coupée à 6 sourates, recherche stricte, sourate choisie remontée en tête, grille de numéros → une page, les 114 sourates, recherche tolérante, rien ne bouge, versets en aperçu | Vidéo du 03/12 (relayée par le pilote) : le cahier « ne mène nulle part d'utile » |
+| Texte de l'accueil | « se remplit une fois par semaine » → « après chaque séance tenue » | même vidéo : deux règles contraires à l'écran |
 | Révision de l'élève | Devoir en texte libre → trois tranches calculées, cliquables vers le Mushaf marqué | « l'élève doit savoir […] qu'est-ce qu'il doit réviser comme nouvelle leçon, comme un peu ancien, comme très ancien » (03/12 au soir) |
 | Notes par élève (niveau, faiblesses, devoir) | Obligatoires dans le cahier → retirées ; « À renforcer » facultatif | « en un clic, après la classe, le prof a fini ses obligations » ; « son style […] tellement difficile » |
 | Moment de l'ouverture | À toute sortie → séance tenue et fin prévue moins la marge | « il faut étudier le bon timing » |
