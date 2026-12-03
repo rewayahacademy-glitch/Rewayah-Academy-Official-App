@@ -3308,7 +3308,7 @@
         "cadreDetail": "Le cadre dit ce que l'académie enseigne et comment. Vous le lisez en entier, puis vous l'acceptez.",
         "accordsDetail": "Le contrat d'enseignant, l'avis sur les visites de contrôle et le code de conduite. Vous les lisez et vous les acceptez sur une seule page.",
         "pieceDetail": "Une photo nette de votre passeport ou de votre carte d'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.",
-        "photoDetail": "Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.",
+        "photoDetail": "Une photo de vous, de face. Dans l'application, elle vous présente aux familles et aux élèves, sur la page «\u00a0Nos enseignants\u00a0». Hors de l'application, seulement avec votre accord.",
         "reponsesDetail": "Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard."
       },
       "praxis": {
@@ -10902,7 +10902,7 @@
     },
     "photo": {
       "titre": "Photo professionnelle",
-      "aide": "Votre photo est obligatoire\u00a0: les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.",
+      "aide": "Votre photo est obligatoire\u00a0: les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l'application, elle est visible des familles et des élèves, sur la page «\u00a0Nos enseignants\u00a0» et dans vos classes.",
       "obligatoireLecteur": "Photo obligatoire",
       "voile": "Une photo avec le niqab est acceptée.",
       "notice": "N'utilisez pas votre pièce d'identité.",
@@ -18095,7 +18095,7 @@
     },
     "presentation": {
       "titre": "Ce que les familles voient de vous",
-      "phrase": "Les familles de vos classes voient déjà, comme partout dans l'application, votre civilité, votre prénom, la langue du cours, votre photo et votre pays, s'il est renseigné. Ce réglage ne concerne que la carte du suivi de leur demande\u00a0: vous choisissez d'y montrer aussi vos deux pays et un mot de présentation, quand vous les avez saisis.",
+      "phrase": "Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours, votre photo et votre pays, s'il est renseigné. Les familles et les élèves de l'académie voient aussi, sur la page «\u00a0Nos enseignants\u00a0», votre prénom et l'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande\u00a0: vous choisissez d'y montrer aussi vos deux pays et un mot de présentation, quand vous les avez saisis.",
       "montrer": "Montrer mes pays et mon mot sur la carte du suivi",
       "paysOrigine": "Pays d'origine",
       "paysResidence": "Pays de résidence",
@@ -20929,6 +20929,66 @@
       "lien": "Règles de l'élève",
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
+    }
+  },
+  "nosEnseignants": {
+    "titre": "Nos enseignants",
+    "intro": "Les enseignants de l'académie, et les personnes en cours de recrutement. Touchez une personne pour lire sa présentation.",
+    "ligne": "Nos enseignants",
+    "ligneDetail": "Les enseignants de l'académie et ceux en recrutement",
+    "recherche": "Chercher un prénom",
+    "filtres": {
+      "genre": "Genre",
+      "tousGenres": "Tous",
+      "femmes": "Femmes",
+      "hommes": "Hommes",
+      "langue": "Langue",
+      "toutesLangues": "Toutes les langues",
+      "pays": "Pays",
+      "tousPays": "Tous les pays"
+    },
+    "statut": {
+      "academie": "Enseignant de l'académie",
+      "academieF": "Enseignante de l'académie",
+      "recrutement": "En recrutement"
+    },
+    "col": {
+      "personne": "Prénom",
+      "statut": "Statut",
+      "langues": "Langues"
+    },
+    "suite": "Voir les enseignants suivants",
+    "suiteErreur": "Les enseignants suivants n'ont pas pu être lus. Réessayez dans un instant.",
+    "vide": "Aucun enseignant à présenter pour l'instant",
+    "videDetail": "La page se remplit quand un enseignant rejoint l'académie ou qu'une candidature avance.",
+    "videRecherche": "Personne ne correspond à ces critères",
+    "videRechercheDetail": "Changez la recherche ou retirez un filtre.",
+    "effacer": "Tout effacer",
+    "erreur": "La liste des enseignants n'a pas pu être lue. Réessayez dans un instant.",
+    "indisponible": "Cette page est réservée aux familles, aux élèves et à la direction.",
+    "fiche": {
+      "titre": "Présentation",
+      "langues": "Langues",
+      "pays": "Pays",
+      "genre": "Genre",
+      "femme": "Femme",
+      "homme": "Homme",
+      "mot": "Mot de présentation",
+      "parcours": "Parcours coranique déclaré",
+      "parcoursDetail": "Ce que la personne a déclaré à sa candidature.",
+      "memorisation": "Mémorisation",
+      "lecture": "Lecture et tajwid",
+      "riwayat": "Riwayat",
+      "ijaza": "Ijaza",
+      "lectureValeurs": {
+        "lecture_sans_regles_tajwid": "Lit sans appliquer les règles du tajwid",
+        "tajwid_applique": "Applique les règles du tajwid",
+        "tajwid_enseigne": "Applique le tajwid et sait l'enseigner"
+      },
+      "introuvable": "Cette personne n'est plus présentée sur la page.",
+      "introuvableDetail": "Elle a peut-être quitté l'académie, ou sa candidature s'est arrêtée.",
+      "retour": "Revenir à Nos enseignants",
+      "erreur": "La présentation n'a pas pu être lue. Réessayez dans un instant."
     }
   }
 }

@@ -225,6 +225,8 @@ void main() {
       // Le composant lui-meme.
       'lib/core/widgets/pays_enseignant.dart',
       'lib/features/compte/informations_page.dart',
+      // NOS-ENSEIGNANTS : la fiche d'une personne (detail de profil).
+      'lib/features/nos_enseignants/fiche_enseignant_vitrine_page.dart',
     };
 
     test('PaysEnseignant.duFuseau n est pose que dans un detail', () {
