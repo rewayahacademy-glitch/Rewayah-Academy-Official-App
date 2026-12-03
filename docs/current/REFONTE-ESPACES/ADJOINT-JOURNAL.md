@@ -18,3 +18,12 @@ Conflit prévu : #804 × #805 sur la fin des `assets/i18n/*.json` et `strings*.g
 Arbitrages proposés au pilote (consigne 34) : A1 Q1 à Q6, D4 §10 Q1 à Q6, D3 (témoin du micro, « +1 », « Ajouter 2 min »,
 appui long), D2 (onglet Élèves, Communauté), PFS A6 à reporter dans `DECISION-TARIFS`. Détail dans le message au pilote ;
 le pilote les écrit dans leurs sources.
+
+## 03/12/2026, 23 h 20
+
+- **Erreur de l'adjoint, corrigée auprès du pilote** : j'avais proposé U+202F pour l'espace avant « : » ; la règle du dépôt
+  est U+00A0 (`test/core/i18n/typographie_fr_test.dart:40-42`, et le test de :66 refuse U+202F).
+- #805 : deux rouges de plus. `ar_domaines_test.dart:605` signale le domaine `guideCandidat` sans arabe.
+  `garde/ponctuation_fr_test.dart` relève la même chaîne que le test de typographie.
+- #808 : le rouge « Flutter (web) » vient d'une annulation par un envoi plus récent (9ca3601a), pas d'un échec.
+- Pilote : icônes **Phosphor** (vote 2 contre 1), et non Tabler ; arbitrages A1, D2, D3 et D4 repris dans l'ORCHESTRATION.
