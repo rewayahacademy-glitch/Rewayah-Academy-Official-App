@@ -9919,6 +9919,7 @@
         "fuseau": "Time zone of sessions",
         "fuseauIndisponible": "Not loaded",
         "fuseauAppareil": "This device's time",
+        "pays": "Country",
         "note": "This information is held by the academy. It cannot yet be changed from the app.",
         "modifier": "Edit my information",
         "enregistrer": "Save",

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../accessibilite/texte_sans_coupure.dart';
+import '../i18n/pays_du_fuseau.dart';
 import '../i18n/pays_iso.dart';
 import '../i18n/strings.g.dart';
 import '../theme/app_palette.dart';
@@ -49,7 +50,8 @@ class PaysEnseignant extends StatelessWidget {
     super.key,
     this.style,
     this.centre = false,
-  }) : codeIso = null;
+  }) : codeIso = null,
+       fuseau = null;
 
   /// Cree la ligne du pays d'un **code ISO 3166-1 alpha-2** (« GN »), ou rien
   /// si le code est nul ou n'est pas de deux lettres. Le nom est celui de la
@@ -60,10 +62,33 @@ class PaysEnseignant extends StatelessWidget {
     super.key,
     this.style,
     this.centre = false,
-  }) : pays = null;
+  }) : pays = null,
+       fuseau = null;
+
+  /// Cree la ligne du pays du **fuseau horaire IANA** de la personne
+  /// (« Europe/Paris » donne la France), ou rien quand le fuseau est absent,
+  /// generique (UTC) ou sert plusieurs pays ([paysDuFuseau], table standard
+  /// embarquee, aucun appel au serveur).
+  ///
+  /// DRAPEAUX-ENSEIGNANTS, decision du directeur du 03/12/2026 : un seul
+  /// pays, celui du fuseau ; le drapeau **seulement dans le detail d'un
+  /// profil** (le profil de chacun, le dossier ou la fiche d'une personne),
+  /// toujours a cote du nom du pays ; jamais sur un avatar, jamais dans une
+  /// liste. Les lignes de pays deja posees sous les noms (ENS-PAYS-1) ne
+  /// changent pas ici.
+  const PaysEnseignant.duFuseau({
+    required this.fuseau,
+    super.key,
+    this.style,
+    this.centre = false,
+  }) : pays = null,
+       codeIso = null;
 
   /// Le code ISO du pays ([PaysEnseignant.parCode]), ou nul.
   final String? codeIso;
+
+  /// Le fuseau IANA de la personne ([PaysEnseignant.duFuseau]), ou nul.
+  final String? fuseau;
 
   /// Le pays declare par l'enseignant (`teacher_profiles.country`, nom en
   /// clair depuis FORM-L8), ou nul.
@@ -109,11 +134,15 @@ class PaysEnseignant extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? codePropre = codeValide(codeIso);
+    // Un fuseau se lit par son pays (code ISO), puis comme un code.
+    final bool parCodeIso = codeIso != null || fuseau != null;
+    final String? codePropre = codeValide(
+      fuseau != null ? paysDuFuseau(fuseau) : codeIso,
+    );
     // DRAPEAUX-bis (FINITION 22 b) : un nom stocke en clair (francais, depuis
     // FORM-L8) se lit dans la langue de l'ecran quand le pays est reconnu ;
     // un nom inconnu (ecrit dans « Autre ») reste tel quel.
-    final String? nom = codeIso != null
+    final String? nom = parCodeIso
         ? (codePropre == null ? null : nomDuPays(codePropre))
         : nomPaysDansLaLangue(nomAffichable(pays));
     if (nom == null) return const SizedBox.shrink();
@@ -122,7 +151,7 @@ class PaysEnseignant extends StatelessWidget {
         style ??
         AppPalette.of(context).inkMuted
             .applyTo(textes.bodySmall ?? const TextStyle());
-    final String? code = codeIso != null
+    final String? code = parCodeIso
         ? (aUnDrapeau(codePropre) ? codePropre : null)
         : codeIsoDuPays(nomAffichable(pays));
     return Semantics(
