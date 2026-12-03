@@ -71,6 +71,8 @@ class _FauxCoran implements ServiceCoran {
       await Future<void>.delayed(delai);
     }
     final Object? erreur = erreurs[numero];
+    // Les vraies erreurs du chargeur (EchecLivre, ClientException).
+    // ignore: only_throw_errors
     if (erreur != null) throw erreur;
     final List<VersetCoran>? versets = pages[numero];
     return versets == null ? null : PageCoran(numero: numero, versets: versets);

@@ -105,6 +105,8 @@ class _MiseEnPagePilotable extends LayoutMadina15 {
     final Completer<void>? r = retenue;
     if (r != null) await r.future;
     final Object? p = panne;
+    // Les vraies erreurs du chargeur, telles quelles.
+    // ignore: only_throw_errors
     if (p != null) throw p;
     return super.layoutDe(numeroPage);
   }
