@@ -147,6 +147,13 @@ abstract final class AppIcons {
     IconData(0xe4c2, fontFamily: _actif),
   );
 
+  /// Le bouton « Ecrire » (C5-ICONES, 03/12/2026) : Phosphor `chat-circle`
+  /// (0xe168, releve dans la table des ligatures des deux polices embarquees).
+  static const AppIcon ecrire = AppIcon._(
+    IconData(0xe168, fontFamily: _repos),
+    IconData(0xe168, fontFamily: _actif),
+  );
+
   /// Les langues possibles d'un creneau : Phosphor `chat-centered` (0xe160).
   static const AppIcon bulle = AppIcon._(
     IconData(0xe160, fontFamily: _repos),
@@ -974,8 +981,8 @@ abstract final class AppIcons {
   /// Envoyer un message : Phosphor `paper-plane-right` (0xe396, releve dans
   /// les ligatures de la police embarquee). Bouton d'envoi du fil (CT-6).
   static const AppIcon envoyerMessage = AppIcon._(
-    IconData(0xe396, fontFamily: _repos),
-    IconData(0xe396, fontFamily: _actif),
+    IconData(0xe396, fontFamily: _repos, matchTextDirection: true),
+    IconData(0xe396, fontFamily: _actif, matchTextDirection: true),
   );
 
   /// Information, aide : Phosphor `info` (0xe2ce, releve dans
