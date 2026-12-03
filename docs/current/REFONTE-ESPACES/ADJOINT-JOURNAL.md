@@ -27,3 +27,12 @@ le pilote les écrit dans leurs sources.
   `garde/ponctuation_fr_test.dart` relève la même chaîne que le test de typographie.
 - #808 : le rouge « Flutter (web) » vient d'une annulation par un envoi plus récent (9ca3601a), pas d'un échec.
 - Pilote : icônes **Phosphor** (vote 2 contre 1), et non Tabler ; arbitrages A1, D2, D3 et D4 repris dans l'ORCHESTRATION.
+
+## 03/12/2026, 23 h 25
+
+- #797 en conflit avec main (REGISTRE-LOTS.md seul) après la fusion de #803 : signalé.
+- #806 d881ce62 : le test retouché est légitime ; écart signalé, l'avatar cerclé du halo ouvre encore la feuille « En ce moment »
+  (`nav_shell.dart:1742-1752`) alors que le menu mène tout droit.
+- #795 5ce505e1 : DECISION-TARIFS points 5 à 9 contredisent le SPEC PFS §8 (#808) sur A1 (retenue), A6 (seuil de 10 min) et
+  A11 (départ de la contestation). Proposé : DECISION-TARIFS seule source, le SPEC y renvoie.
+- Rouges sans cause nouvelle : #795 et #808 (annulations par un envoi plus récent), #805 (échecs déjà signalés).
