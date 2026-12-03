@@ -118,78 +118,88 @@ Future<GoRouter> _monter(
 
 String _chemin(GoRouter routeur) =>
     routeur.routerDelegate.currentConfiguration.uri.path;
-
-// Consigne 34 du pilote (C7-BUGS 3) : une seule nouveaute, le toucher y va
-// tout droit ; plusieurs, la feuille « En ce moment » s'ouvre et sa ligne
-// « Lire » mene tout droit a la page. Au telephone, le cercle de la barre du
-// bas ; sur ordinateur, le pied de la colonne et son menu.
+// Arbitrage du pilote du 03/12 (C7-BUGS 3) : le halo n'a qu'une destination,
+// donc un seul toucher y mene tout droit, quel que soit le nombre de
+// nouveautes ; jamais de feuille « En ce moment » d'une seule ligne. Au
+// telephone, le cercle de la barre du bas ; sur ordinateur, le pied de la
+// colonne et son menu.
 void main() {
-  testWidgets('412, une nouveaute : toucher le cercle au halo ouvre tout '
-      'droit les notifications', (WidgetTester tester) async {
-    final GoRouter routeur = await _monter(tester, const Size(412, 915));
-    expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
+  for (final int nonLues in <int>[1, 3]) {
+    testWidgets('412, $nonLues nouveaute(s) : un seul toucher du cercle au '
+        'halo ouvre les notifications, sans feuille', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _monter(
+        tester,
+        const Size(412, 915),
+        nonLues: nonLues,
+      );
+      expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
+
+      await tester.tap(find.byKey(HaloCompte.pastilleKey));
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      expect(_chemin(routeur), Routes.enseignantNotifications);
+    });
+
+    testWidgets('1280, $nonLues nouveaute(s) : l entree du halo au menu du '
+        'pied mene tout droit aux notifications', (WidgetTester tester) async {
+      final GoRouter routeur = await _monter(
+        tester,
+        const Size(1280, 800),
+        nonLues: nonLues,
+      );
+      expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
+
+      await tester.tap(find.byKey(NavShell.piedCompteKey));
+      await tester.pumpAndSettle();
+      final String titre = t.nav.halo.nouveauTitre(n: nonLues, nombre: nonLues);
+      await tester.tap(find.text(titre).last);
+      await tester.pumpAndSettle();
+
+      expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      expect(_chemin(routeur), Routes.enseignantNotifications);
+    });
+  }
+
+  // Le cas exact de l'arbitrage, sur le cercle seul.
+  testWidgets('EtatHaloCompte.nouveau(nombre: 3) : un seul toucher mene a '
+      '/notifications, sans feuille', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final List<String> allers = <String>[];
+    final List<Destination> destinations = destinationsPour(
+      role: AppRole.guardian,
+      mode: InterfaceMode.standard,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[sansPersonneConnectee()],
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            home: NavShell(
+              destinations: destinations,
+              indexActif: 0,
+              onAller: allers.add,
+              halo: EtatHaloCompte.nouveau(
+                nombre: 3,
+                chemin: '/notifications',
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(HaloCompte.pastilleKey));
     await tester.pumpAndSettle();
 
     expect(find.text(t.nav.halo.enCeMoment), findsNothing);
-    expect(_chemin(routeur), Routes.enseignantNotifications);
-  });
-
-  testWidgets('412, deux nouveautes : la feuille « En ce moment », puis '
-      '« Lire » ouvre les notifications', (WidgetTester tester) async {
-    final GoRouter routeur = await _monter(
-      tester,
-      const Size(412, 915),
-      nonLues: 2,
-    );
-    await tester.tap(find.byKey(HaloCompte.pastilleKey));
-    await tester.pumpAndSettle();
-    expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
-    expect(_chemin(routeur), Routes.enseignantJournee);
-
-    await tester.tap(find.text(t.nav.halo.lire));
-    await tester.pumpAndSettle();
-
-    expect(find.text(t.nav.halo.enCeMoment), findsNothing);
-    expect(_chemin(routeur), Routes.enseignantNotifications);
-  });
-
-  testWidgets('1280, une nouveaute : le pied de la colonne mene tout droit '
-      'a ce qui est a lire', (WidgetTester tester) async {
-    final GoRouter routeur = await _monter(tester, const Size(1280, 800));
-    expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
-
-    await tester.tap(find.byKey(NavShell.piedCompteKey));
-    await tester.pumpAndSettle();
-    final String titre = t.nav.halo.nouveauTitre(n: 1, nombre: 1);
-    await tester.tap(find.text(titre).last);
-    await tester.pumpAndSettle();
-
-    expect(find.text(t.nav.halo.enCeMoment), findsNothing);
-    expect(_chemin(routeur), Routes.enseignantNotifications);
-  });
-
-  testWidgets('1280, deux nouveautes : le menu du pied ouvre « En ce '
-      'moment », puis « Lire » ouvre les notifications', (
-    WidgetTester tester,
-  ) async {
-    final GoRouter routeur = await _monter(
-      tester,
-      const Size(1280, 800),
-      nonLues: 2,
-    );
-    await tester.tap(find.byKey(NavShell.piedCompteKey));
-    await tester.pumpAndSettle();
-    final String titre = t.nav.halo.nouveauTitre(n: 2, nombre: 2);
-    await tester.tap(find.text(titre).last);
-    await tester.pumpAndSettle();
-    expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
-
-    await tester.tap(find.text(t.nav.halo.lire));
-    await tester.pumpAndSettle();
-
-    expect(find.text(t.nav.halo.enCeMoment), findsNothing);
-    expect(_chemin(routeur), Routes.enseignantNotifications);
+    expect(allers, <String>['/notifications']);
   });
 }

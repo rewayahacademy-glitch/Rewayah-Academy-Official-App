@@ -2430,8 +2430,8 @@ class PiedComptePanneau extends ConsumerWidget {
 
     final List<EntreeAction> actions = <EntreeAction>[
       // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
-      // part ») : la premiere entree porte le titre du halo ; une seule chose
-      // y mene tout droit, plusieurs ouvrent « En ce moment » (toucherHalo).
+      // part ») : la premiere entree porte le titre du halo et y mene tout
+      // droit, quel que soit le nombre de nouveautes (toucherHalo).
       if (etat != null)
         EntreeAction(
           libelle: etat.titre,

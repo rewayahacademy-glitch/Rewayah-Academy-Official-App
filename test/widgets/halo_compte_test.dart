@@ -3,6 +3,8 @@
 // la feuille « En ce moment », le mouvement reduit et la tuile du Mode
 // Accessibilite.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -238,8 +240,10 @@ void main() {
       expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
     });
 
-    testWidgets('au toucher : la feuille « En ce moment », l action mene a '
-        'son chemin', (WidgetTester tester) async {
+    // Arbitrage du pilote du 03/12 (C7-BUGS 3) : deux nouveautes menent a la
+    // meme page ; un seul toucher y va, sans feuille d'une seule ligne.
+    testWidgets('au toucher : deux nouveautes, tout droit a leur chemin, '
+        'sans feuille', (WidgetTester tester) async {
       _vue(tester, const Size(390, 844));
       String? alle;
       await tester.pumpWidget(
@@ -252,33 +256,41 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
-      expect(find.text(nouveau.titre), findsOneWidget);
-      expect(find.text(t.nav.halo.lire), findsOneWidget);
-      expect(find.text(t.nav.halo.monCompte), findsOneWidget);
-      expect(alle, isNull);
-      await tester.tap(find.text(t.nav.halo.lire));
-      await tester.pumpAndSettle();
-      expect(alle, Routes.tuteurNotifications);
       expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      expect(alle, Routes.tuteurNotifications);
     });
 
-    testWidgets('« Mon compte » mene au Compte', (WidgetTester tester) async {
+    // La feuille « En ce moment » reste pour un halo a plusieurs
+    // destinations (que le modele ne produit pas encore) : ses deux lignes
+    // menent chacune a leur page, jamais une impasse.
+    testWidgets('la feuille « En ce moment » : « Lire » et « Mon compte » '
+        'menent a leur page', (WidgetTester tester) async {
       _vue(tester, const Size(390, 844));
-      String? alle;
-      await tester.pumpWidget(
-        _barre(halo: nouveau, onAller: (String c) => alle = c),
-      );
+      final List<String> allers = <String>[];
+      await tester.pumpWidget(_barre(halo: nouveau));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.bySemanticsLabel(
-          t.nav.halo.nouveauNom(n: 2, compte: t.nav.tuteur.compte, nombre: 2),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.nav.halo.monCompte));
-      await tester.pumpAndSettle();
-      expect(alle, Routes.tuteurCompte);
+      for (final String ligne in <String>[
+        t.nav.halo.lire,
+        t.nav.halo.monCompte,
+      ]) {
+        unawaited(
+          ouvrirFeuilleEnCeMoment(
+            tester.element(find.byType(NavShell)),
+            etat: nouveau,
+            cheminCompte: Routes.tuteurCompte,
+            onAller: allers.add,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
+        await tester.tap(find.text(ligne));
+        await tester.pumpAndSettle();
+        expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      }
+      expect(allers, <String>[
+        Routes.tuteurNotifications,
+        Routes.tuteurCompte,
+      ]);
     });
 
     // Consigne 34 du pilote (C7-BUGS 3) : une seule chose a signaler (ici une

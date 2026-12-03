@@ -102,9 +102,12 @@ class EtatHaloCompte {
   /// Le nombre de nouveautes, pour [NatureHalo.nouveau].
   final int? nombre;
 
-  /// Plus d'une nouveaute : le toucher ouvre la feuille « En ce moment » au
-  /// lieu d'aller tout droit (consigne 34, voir [toucherHalo]).
-  bool get plusieurs => (nombre ?? 0) > 1;
+  /// Le halo mene-t-il a plusieurs destinations differentes ? Seul ce cas
+  /// ouvre la feuille « En ce moment » (arbitrage du pilote, 03/12/2026, voir
+  /// [toucherHalo]). Le modele n'a aujourd'hui qu'un seul [chemin] : jamais,
+  /// quel que soit le [nombre] de nouveautes (trois nouveautes menent toutes
+  /// a la meme page des notifications).
+  bool get plusieursDestinations => false;
 
   /// Les notifications non lues que ce halo signale, pour
   /// [NatureHalo.nouveau] : toucher le cercle les marque vues, et le halo
@@ -475,17 +478,20 @@ Future<void> ouvrirFeuilleEnCeMoment(
 /// bas et du rail, menu du pied du panneau). Consigne 34 du pilote
 /// (C7-BUGS 3, directeur, 01/12/2026 : le halo « ne mene nulle part ») :
 ///
-/// - une seule chose (une alerte, la salle, une nouveaute) : on y va tout
-///   droit, sans feuille ([EtatHaloCompte.agir], sinon [onAller] du chemin) ;
-/// - plusieurs nouveautes : la feuille « En ce moment » s'ouvre, et chacune de
-///   ses lignes mene tout droit a sa page.
+/// - une seule destination (une alerte, la salle, une ou plusieurs
+///   nouveautes, qui menent toutes a la page des notifications) : on y va
+///   tout droit, sans feuille ([EtatHaloCompte.agir], sinon [onAller] du
+///   chemin). Arbitrage du pilote du 03/12 : « 2 nouveautes a lire » ne passe
+///   plus par une feuille d'une seule ligne ;
+/// - des destinations differentes ([EtatHaloCompte.plusieursDestinations],
+///   que le modele ne produit pas encore) : la feuille « En ce moment ».
 void toucherHalo(
   BuildContext context, {
   required EtatHaloCompte etat,
   required String cheminCompte,
   required void Function(String chemin) onAller,
 }) {
-  if (!etat.plusieurs) {
+  if (!etat.plusieursDestinations) {
     final void Function(BuildContext contexte)? agir = etat.agir;
     if (agir != null) {
       agir(context);
