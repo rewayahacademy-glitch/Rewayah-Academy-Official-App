@@ -137,6 +137,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$en nomsDoubles = _Traductions$nomsDoubles$en._(_root);
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
+	@override late final _Traductions$chargementPraxis$en chargementPraxis = _Traductions$chargementPraxis$en._(_root);
 }
 
 // Path: commun
@@ -2875,6 +2876,22 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$en famille = _Traductions$cy$famille$en._(_root);
 	@override late final _Traductions$cy$vitrine$en vitrine = _Traductions$cy$vitrine$en._(_root);
 	@override late final _Traductions$cy$regles$en regles = _Traductions$cy$regles$en._(_root);
+}
+
+// Path: chargementPraxis
+class _Traductions$chargementPraxis$en extends Traductions$chargementPraxis$fr {
+	_Traductions$chargementPraxis$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Opening the app';
+	@override String get lent => 'Opening is taking longer than usual';
+	@override String get miseAJourTitre => 'Updating the app';
+	@override String get scene => 'Praxis in front of the Rewayah door';
+	@override String get ditOuverture => 'I\'m opening your space.';
+	@override String get ditLent => 'One more moment, almost there.';
+	@override String get ditMiseAJour => 'Here we go. I\'ll take care of it.';
 }
 
 // Path: commun.langue
@@ -51260,6 +51277,13 @@ extension on TraductionsEn {
 			'cy.regles.lien' => 'Student\'s rules',
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
+			'chargementPraxis.titre' => 'Opening the app',
+			'chargementPraxis.lent' => 'Opening is taking longer than usual',
+			'chargementPraxis.miseAJourTitre' => 'Updating the app',
+			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
+			'chargementPraxis.ditOuverture' => 'I\'m opening your space.',
+			'chargementPraxis.ditLent' => 'One more moment, almost there.',
+			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
 			_ => null,
 		};
 	}

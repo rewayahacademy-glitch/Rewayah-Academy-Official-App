@@ -20929,5 +20929,14 @@
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
     }
+  },
+  "chargementPraxis": {
+    "titre": "Ouverture de l'application",
+    "lent": "Ouverture plus longue que d'habitude",
+    "miseAJourTitre": "Mise à jour de l'application",
+    "scene": "Praxis devant la porte de Rewayah",
+    "ditOuverture": "J'ouvre votre espace.",
+    "ditLent": "Encore un instant, ça arrive.",
+    "ditMiseAJour": "C'est parti. Je m'en occupe."
   }
 }

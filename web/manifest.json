@@ -8,7 +8,7 @@
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#6538E4",
+    "background_color": "#E4D7FC",
     "theme_color": "#8652E6",
     "orientation": "any",
     "prefer_related_applications": false,

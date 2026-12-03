@@ -79,12 +79,10 @@ void main() {
         await _monterDemarrage(tester);
         expect(find.byType(OrnementMarque), findsNothing);
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        // Lot ouverture rapide (29/10/2026) : le logo seul, plus de porte.
+        // C6-CHARGEMENT (03/12/2026) : Praxis devant la porte, plus le
+        // logo seul ni la porte du logo.
         expect(find.byType(PorteLumiere), findsNothing);
-        expect(
-          find.byKey(const ValueKey<String>('demarrage-logo')),
-          findsOneWidget,
-        );
+        expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
       },
     );
 
@@ -131,7 +129,7 @@ void main() {
       await _monterDemarrage(tester, taille: etroit, echelle: 2);
       expect(tester.takeException(), isNull);
       final Rect porte = tester.getRect(
-        find.byKey(const ValueKey<String>('demarrage-logo')),
+        find.byKey(const ValueKey<String>('scene-pleine-titre')),
       );
       expect(porte.left, greaterThanOrEqualTo(0));
       expect(porte.right, lessThanOrEqualTo(etroit.width));

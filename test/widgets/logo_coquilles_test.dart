@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/brand_logo.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
@@ -216,29 +217,32 @@ void main() {
     });
   }
 
-  testWidgets('demarrage : le logo vertical blanc, centre, comme l ouverture', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      hoteTheme(
-        const EcranDemarrage(),
-        defilant: false,
-        surcharges: <Override>[
-          sourceSessionProvider.overrideWithValue(FausseSourceSession()),
-        ],
-      ),
-    );
-    await tester.pump();
-    final BrandLogo logo = tester.widget(
-      find.byKey(const ValueKey<String>('demarrage-logo')),
-    );
-    expect(logo.variante, VarianteLogo.vertical);
-    expect(logo.fond, FondLogo.violet);
-    final Rect r = tester.getRect(
-      find.byKey(const ValueKey<String>('demarrage-logo')),
-    );
-    final Rect page = tester.getRect(find.byType(EcranDemarrage));
-    expect(r.center.dx, closeTo(page.center.dx, 1));
-    expect(r.center.dy, closeTo(page.center.dy, 1));
-  });
+  // C6-CHARGEMENT (directeur, 03/12/2026) : le demarrage ne montre plus le
+  // logo vertical blanc sur violet, mais Praxis devant la porte du logo, au
+  // milieu, comme l'ouverture HTML.
+  testWidgets(
+    'demarrage : Praxis devant la porte, au milieu, comme l ouverture',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        hoteTheme(
+          const EcranDemarrage(),
+          defilant: false,
+          surcharges: <Override>[
+            sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(EcranDemarrage),
+          matching: find.byType(BrandLogo),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
+      final Rect page = tester.getRect(find.byType(EcranDemarrage));
+      expect(mesuresOuverture(page.size).pied.dx, closeTo(page.width / 2, 1));
+    },
+  );
 }

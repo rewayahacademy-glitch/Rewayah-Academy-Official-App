@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../agent/recharger_adresse.dart';
 import '../fraicheur/avis_flottant.dart';
 import '../i18n/strings.g.dart';
 import '../widgets/action_principale.dart';
+import 'ecran_mise_a_jour.dart';
 import 'nouvelle_version.dart';
 
 /// L'avis « nouvelle version » (lot demarrage, 25/10/2026 ; PE-D9, directeur,
@@ -17,19 +17,31 @@ import 'nouvelle_version.dart';
 /// au retour au premier plan apres une vraie absence
 /// ([absenceAvantMiseAJour]), jamais pendant une seance. Rien tant que la
 /// version servie est celle du demarrage.
+///
+/// C6-CHARGEMENT (directeur, 03/12/2026) : « Mettre a jour » ne recharge plus
+/// sec. Il pose l'ecran de mise a jour avec Praxis ([CoucheMiseAJour]), qui
+/// recharge ensuite. Et l'avis ne se montre pas pendant une seance ([enSeance],
+/// relu a chaque changement d'adresse par [ecoute]) : on ne propose pas de
+/// recharger au milieu d'un appel.
 class BandeauNouvelleVersion extends ConsumerStatefulWidget {
   /// Cree l'avis. [recharger] et [maintenant] se fixent dans les tests ;
   /// [enSeance] dit si la personne est dans la salle (aucune mise a jour
   /// automatique alors).
   const BandeauNouvelleVersion({
     super.key,
-    this.recharger = rechargerAdresse,
+    this.recharger,
     this.enSeance = _jamais,
+    this.ecoute,
     this.maintenant = DateTime.now,
   });
 
-  /// Le rechargement de la page.
-  final VoidCallback recharger;
+  /// Ce que fait la mise a jour ; nul (en production) : l'ecran de mise a
+  /// jour avec Praxis, qui recharge la page ([miseAJourEnCoursProvider]).
+  final VoidCallback? recharger;
+
+  /// Ce qui change quand la personne change d'ecran (le routeur) : l'avis se
+  /// relit alors, pour se cacher en seance.
+  final Listenable? ecoute;
 
   /// Vrai quand recharger couperait une seance.
   final bool Function() enSeance;
@@ -81,15 +93,35 @@ class _EtatBandeauNouvelleVersion
       absence: widget.maintenant().difference(depuis),
       enSeance: widget.enSeance(),
     )) {
-      widget.recharger();
+      _mettreAJour();
+    }
+  }
+
+  void _mettreAJour() {
+    final VoidCallback? recharger = widget.recharger;
+    if (recharger != null) {
+      recharger();
+    } else {
+      ref.read(miseAJourEnCoursProvider.notifier).lancer();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final Listenable? ecoute = widget.ecoute;
+    if (ecoute == null) return _avis(context);
+    return ListenableBuilder(
+      listenable: ecoute,
+      builder: (BuildContext context, Widget? _) => _avis(context),
+    );
+  }
+
+  Widget _avis(BuildContext context) {
     final bool montrer =
         ref.watch(nouvelleVersionProvider) &&
-        !ref.watch(miseAJourRemiseProvider);
+        !ref.watch(miseAJourRemiseProvider) &&
+        !ref.watch(miseAJourEnCoursProvider) &&
+        !widget.enSeance();
     final VoidCallback remettre = ref
         .read(miseAJourRemiseProvider.notifier)
         .remettre;
@@ -104,7 +136,7 @@ class _EtatBandeauNouvelleVersion
                 ActionPrincipale(
                   key: BandeauNouvelleVersion.cleMettre,
                   libelle: t.racine.miseAJour.mettre,
-                  onPress: widget.recharger,
+                  onPress: _mettreAJour,
                   niveau: NiveauAction.secondaire,
                   pleineLargeur: false,
                   // Dans la pilule de l'avis : une petite pilule, pas un

@@ -22020,5 +22020,14 @@
       "titre": "قواعد \u2068{dePrenom}\u2069",
       "fermer": "إغلاق"
     }
+  },
+  "chargementPraxis": {
+    "titre": "فتح التطبيق",
+    "lent": "الفتح يستغرق وقتًا أطول من المعتاد",
+    "miseAJourTitre": "تحديث التطبيق",
+    "scene": "Praxis أمام باب Rewayah",
+    "ditOuverture": "أفتح لك مساحتك",
+    "ditLent": "لحظة من فضلك، اقتربنا",
+    "ditMiseAJour": "بدأنا. اترك الأمر لي"
   }
 }

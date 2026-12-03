@@ -1,13 +1,14 @@
-// Demarrage et connexion (lot ouverture rapide, 29/10/2026) : le demarrage
-// montre le logo d'ouverture, immobile, sans porte ; la connexion qui suit
-// joue sa porte une fois ; mouvement reduit : fondus seuls ; le message des
-// 8 s sous le logo. Avant ce lot, le demarrage jouait la porte
-// (`docs/current/PARCOURS-ENTREE-2026-10-25.md` §3 A et C).
+// Demarrage et connexion. C6-CHARGEMENT (directeur, 03/12/2026) : le
+// demarrage montre Praxis devant la porte (la scene pleine, la meme que
+// l'ouverture HTML), plus le logo seul du lot ouverture rapide (29/10/2026) ;
+// la connexion qui suit joue sa porte une fois ; mouvement reduit : fondus
+// seuls ; a 8 s, le message au-dessus de la phrase du bas.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/etats_routeur.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -55,7 +56,7 @@ Finder _symboleQuiSeDessine() => find.descendant(
 const Duration _apresLogo = Duration(milliseconds: 200);
 
 void main() {
-  testWidgets('demarrage : le logo seul, aucune porte, aucune animation', (
+  testWidgets('demarrage : Praxis devant la porte, sans la porte du logo', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -63,14 +64,15 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(PorteLumiere), findsNothing);
+    expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
     expect(
-      find.byKey(const ValueKey<String>('demarrage-logo')),
+      find.byKey(const ValueKey<String>('scene-pleine-praxis')),
       findsOneWidget,
     );
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.text(t.chargementPraxis.titre), findsOneWidget);
   });
 
-  testWidgets('session deja active : toujours le logo seul', (
+  testWidgets('session deja active : toujours la scene de Praxis', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -81,7 +83,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(PorteLumiere), findsNothing);
-    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.byKey(EcranDemarrage.cleScene), findsOneWidget);
   });
 
   testWidgets('connexion apres le demarrage : la porte joue une fois', (
@@ -144,7 +146,7 @@ void main() {
     await tester.pump(AppMouvement.entreeIllustration);
   });
 
-  testWidgets('a 8 s, le message sous le logo, qui reste', (
+  testWidgets('a 8 s, le message au-dessus de la phrase du bas, qui reste', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -156,12 +158,16 @@ void main() {
       (Widget w) =>
           w is EtatSysteme && w.nature == NatureEtat.chargementProlonge,
     );
-    final Finder logo = find.byKey(const ValueKey<String>('demarrage-logo'));
-    expect(message, findsOneWidget);
-    expect(logo, findsOneWidget);
-    expect(
-      tester.getRect(message).top,
-      greaterThanOrEqualTo(tester.getRect(logo).bottom),
+    final Finder titre = find.byKey(
+      const ValueKey<String>('scene-pleine-titre'),
     );
+    expect(message, findsOneWidget);
+    expect(find.text(t.chargementPraxis.lent), findsOneWidget);
+    expect(
+      tester.getRect(message).bottom,
+      lessThanOrEqualTo(tester.getRect(titre).top),
+    );
+    await tester.pump(const Duration(seconds: 6));
+    expect(message, findsOneWidget);
   });
 }

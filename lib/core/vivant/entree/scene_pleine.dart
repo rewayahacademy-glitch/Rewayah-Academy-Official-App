@@ -1,0 +1,307 @@
+// C6-CHARGEMENT (directeur, 03/12/2026 : « les pages de chargement, tout ce
+// qui est lie a Praxis concernant les pages de chargement, et la page de mise
+// a jour » ; PDF du 01/12 : « les pages se chargent brusquement sans aucune
+// fluidite, on dirait quelque chose qui se detache d'un mur »).
+//
+// La scene pleine de Praxis : les ecrans de chargement et de mise a jour de la
+// maquette « Praxis vous accueille » (confirmee le 20/11/2026), sur tout
+// l'ecran, sans formulaire. Elle reprend le theatre de la page d'entree
+// (`scene_entree.dart`), sans rien redessiner.
+//
+// Le passage depuis l'ouverture HTML (`web/index.html`) ne se voit pas :
+//
+// 1. **Meme ciel.** Le ciel de la scene ([CielPeintre]) est peint seul, des la
+//    premiere image ; l'ouverture HTML peint le meme degrade, aux memes
+//    hauteurs (meme calcul que [Geo] en cadre plein, camera posee).
+// 2. **Meme Praxis, meme place.** Praxis est pose au premier plan, de face,
+//    souriant, des la premiere image ([RegiePraxis.poser]) ; l'ouverture HTML
+//    montre le meme Praxis (enregistre depuis `peindrePraxis`), aux memes
+//    pieds, a la meme largeur.
+// 3. **Puis la porte s'allume.** La porte du logo, sa lumiere et la route
+//    apparaissent en fondu derriere lui ; rien ne saute.
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../../theme/app_gabarit.dart';
+import '../../theme/app_mouvement.dart';
+import '../../theme/app_spacing.dart';
+import 'lumiere_entree.dart';
+import 'outils_entree.dart';
+import 'regie_praxis.dart';
+import 'scene_entree.dart';
+
+/// Le cadre plein qui convient a [taille] : l'ordinateur des 840 points de
+/// large (Material 3, fenetre « expanded »), le telephone en dessous. Meme
+/// seuil que l'ouverture HTML.
+CadreScene cadrePlein(Size taille) => taille.width >= AppGabarit.seuilEtendu
+    ? CadreScene.largePlein
+    : CadreScene.telPlein;
+
+/// Les couleurs du ciel de la scene, du haut au sol, et leurs positions dans
+/// le degrade (meme degrade que le decor, `DecorPeintre`, etape 1).
+List<Color> couleursCiel() => <Color>[
+  Teinte.cielHaut,
+  melange(Teinte.cielHaut, Teinte.cielHorizon, 0.5),
+  Teinte.cielHorizon,
+  melange(Teinte.cielHorizon, Teinte.solProche, 0.55),
+  Teinte.solProche,
+];
+
+/// Les positions des couleurs de [couleursCiel].
+const List<double> positionsCiel = <double>[0, 0.2, 0.375, 0.5, 1];
+
+/// Le ciel seul : le degrade du decor, cale sur l'horizon de [geo]. Il ne
+/// bouge pas ; la porte et la route se posent dessus en fondu.
+class CielPeintre extends CustomPainter {
+  /// Peint le ciel de [geo] ; [sombre] distingue les deux themes.
+  CielPeintre(this.geo, {required this.sombre});
+
+  /// La geometrie de la scene.
+  final Geo geo;
+
+  /// Vrai en theme sombre.
+  final bool sombre;
+
+  @override
+  void paint(Canvas c, Size taille) {
+    final double hz = geo.horizon, h = geo.H;
+    c.drawRect(
+      Offset.zero & taille,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, hz - 0.9 * h),
+          Offset(0, hz + 1.5 * h),
+          couleursCiel(),
+          positionsCiel,
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(CielPeintre o) =>
+      o.geo.taille != geo.taille ||
+      o.geo.cadre != geo.cadre ||
+      o.sombre != sombre;
+}
+
+/// La scene pleine : ciel, porte, route, Praxis, et en bas [pied].
+class ScenePleinePraxis extends StatefulWidget {
+  /// Pose Praxis au premier plan, puis joue [scene] s'il y en a une.
+  const ScenePleinePraxis({
+    required this.pied,
+    this.scene,
+    this.libelle,
+    super.key,
+  });
+
+  /// Ce qui se lit en bas de l'ecran : ou on en est, et au besoin une action.
+  final Widget pied;
+
+  /// Ce que Praxis fait une fois la porte allumee.
+  final ScenePraxis? scene;
+
+  /// L'annonce de la scene aux lecteurs d'ecran.
+  final String? libelle;
+
+  @override
+  State<ScenePleinePraxis> createState() => ScenePleinePraxisState();
+}
+
+/// L'etat de la scene ; public pour que les ecrans y jouent d'autres scenes.
+class ScenePleinePraxisState extends State<ScenePleinePraxis>
+    with TickerProviderStateMixin<ScenePleinePraxis> {
+  /// La regie du theatre.
+  late final RegiePraxis regie = RegiePraxis(this);
+
+  /// La porte, sa lumiere et la route : elles apparaissent derriere Praxis.
+  late final AnimationController _porte = AnimationController(
+    vsync: this,
+    duration: AppMouvement.entreeArche,
+  );
+
+  Size _taille = Size.zero;
+  bool _rtl = false;
+  bool _pose = false;
+
+  @override
+  void initState() {
+    super.initState();
+    regie.cadrage = _cadrer;
+    RegiePraxis.preparerLumiere();
+  }
+
+  @override
+  void dispose() {
+    _porte.dispose();
+    regie.fermer();
+    super.dispose();
+  }
+
+  Geo _cadrer(double cam) => Geo(
+    _taille.isEmpty ? const Size(390, 844) : _taille,
+    cadrePlein(_taille),
+    _rtl,
+    _taille.isEmpty ? 844 : _taille.height,
+    Rect.zero,
+    cam: cam,
+  );
+
+  /// Pose Praxis des la premiere image : il est la ou l'ouverture HTML le
+  /// montrait. La porte s'allume ensuite, et la scene commence.
+  void _poser() {
+    if (_pose) return;
+    _pose = true;
+    regie.poser();
+    if (regie.reduit) {
+      _porte.value = 1;
+    } else {
+      unawaited(_porte.forward());
+    }
+    final ScenePraxis? scene = widget.scene;
+    if (scene != null) {
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (mounted) unawaited(regie.jouer(scene));
+      });
+    }
+  }
+
+  /// Joue [scene] la ou se trouve Praxis.
+  Future<void> jouer(ScenePraxis scene) => regie.jouer(scene);
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    T.s = theme.brightness == Brightness.dark;
+    _rtl = Directionality.of(context) == TextDirection.rtl;
+    regie
+      ..reduit = AppMouvement.mouvementReduit(context)
+      ..th.arabe = _rtl
+      ..th.styleBase = theme.textTheme.headlineSmall ?? const TextStyle();
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints contraintes) {
+        _taille = contraintes.biggest;
+        regie.th.geo = _cadrer(regie.th.cam.x);
+        _poser();
+        final Geo geo = regie.th.geo;
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            ExcludeSemantics(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: CielPeintre(geo, sombre: T.s),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+            ExcludeSemantics(
+              child: FadeTransition(
+                opacity: _porte,
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: DecorPeintre(regie.th),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+            Semantics(
+              image: true,
+              label: widget.libelle,
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    key: const ValueKey<String>('scene-pleine-praxis'),
+                    painter: ScenePeintre(regie.th),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              start: 0,
+              end: 0,
+              bottom: 0,
+              child: SafeArea(top: false, child: widget.pied),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// La geometrie de l'ouverture HTML, pour le test qui la compare : les pieds
+/// de Praxis, sa largeur, et le haut et le bas du degrade du ciel.
+({Offset pied, double largeur, double cielHaut, double cielBas})
+mesuresOuverture(Size taille) {
+  final Geo g = Geo(
+    taille,
+    cadrePlein(taille),
+    false,
+    taille.height,
+    Rect.zero,
+    cam: 1,
+  );
+  return (
+    pied: Offset(g.xProche, g.yProche),
+    largeur: g.largeur(1),
+    cielHaut: g.horizon - 0.9 * g.H,
+    cielBas: g.horizon + 1.5 * g.H,
+  );
+}
+
+/// Le bas d'une scene pleine : ou on en est (meme place, meme corps et meme
+/// encre que la phrase de l'ouverture HTML : 24 points au-dessus du bord,
+/// 16 points, demi-gras), puis au besoin un etat et son action au-dessus.
+class PiedScenePraxis extends StatelessWidget {
+  /// Dit [titre] ; [suite] vient au-dessus (un etat, une relance).
+  const PiedScenePraxis({required this.titre, this.suite, super.key});
+
+  /// Ou on en est.
+  final String titre;
+
+  /// Ce qui s'ajoute quand l'attente dure.
+  final Widget? suite;
+
+  @override
+  Widget build(BuildContext context) {
+    // 16 points, demi-gras : le libelle de l'echelle (`labelLarge`).
+    final TextStyle base =
+        Theme.of(context).textTheme.labelLarge ?? const TextStyle();
+    final Widget? s = suite;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.xxl,
+        0,
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (s != null) ...<Widget>[
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppPage.largeurDialogue,
+              ),
+              child: s,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              titre,
+              key: const ValueKey<String>('scene-pleine-titre'),
+              textAlign: TextAlign.center,
+              style: base.copyWith(color: T.encre),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

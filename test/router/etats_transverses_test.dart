@@ -408,27 +408,28 @@ void main() {
       await monterRouteur(tester, null, source: source);
 
       expect(find.byType(EcranDemarrage), findsOneWidget);
-      // Lot ouverture rapide (29/10/2026) : le logo d'ouverture seul sur la
-      // surface de marque, ni porte ni roue.
-      final Finder logo = find.byKey(const ValueKey<String>('demarrage-logo'));
-      expect(logo, findsOneWidget);
+      // C6-CHARGEMENT (03/12/2026) : Praxis devant la porte, la scene de
+      // l'ouverture HTML, ni porte du logo ni roue.
+      final Finder scene = find.byKey(EcranDemarrage.cleScene);
+      expect(scene, findsOneWidget);
       expect(find.byType(PorteLumiere), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(
-        find.bySemanticsLabel(t.commun.demarrage.ouverture),
-        findsOneWidget,
-      );
+      expect(find.bySemanticsLabel(t.chargementPraxis.scene), findsOneWidget);
       expect(find.text(t.aConstruire.titre), findsNothing);
       expect(etat(NatureEtat.chargementProlonge), findsNothing);
 
       await tester.pump(AppDelais.chargementProlonge);
       await tester.pump();
       expect(etat(NatureEtat.chargementProlonge), findsOneWidget);
-      // Le message arrive sous le logo, qui reste.
-      expect(logo, findsOneWidget);
+      // Le message arrive au-dessus de la phrase du bas ; la scene reste.
+      expect(scene, findsOneWidget);
       expect(
-        tester.getRect(etat(NatureEtat.chargementProlonge)).top,
-        greaterThanOrEqualTo(tester.getRect(logo).bottom),
+        tester.getRect(etat(NatureEtat.chargementProlonge)).bottom,
+        lessThanOrEqualTo(
+          tester
+              .getRect(find.byKey(const ValueKey<String>('scene-pleine-titre')))
+              .top,
+        ),
       );
       await tester.tap(find.text(t.commun.etats.actions.reessayer));
       await tester.pump();

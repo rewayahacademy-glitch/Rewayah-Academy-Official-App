@@ -139,6 +139,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nomsDoubles$fr nomsDoubles = Traductions$nomsDoubles$fr.internal(_root);
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
+	late final Traductions$chargementPraxis$fr chargementPraxis = Traductions$chargementPraxis$fr.internal(_root);
 }
 
 // Path: commun
@@ -5498,6 +5499,36 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+}
+
+// Path: chargementPraxis
+class Traductions$chargementPraxis$fr {
+	Traductions$chargementPraxis$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ouverture de l'application'
+	String get titre => 'Ouverture de l\'application';
+
+	/// fr: 'Ouverture plus longue que d'habitude'
+	String get lent => 'Ouverture plus longue que d\'habitude';
+
+	/// fr: 'Mise à jour de l'application'
+	String get miseAJourTitre => 'Mise à jour de l\'application';
+
+	/// fr: 'Praxis devant la porte de Rewayah'
+	String get scene => 'Praxis devant la porte de Rewayah';
+
+	/// fr: 'J'ouvre votre espace.'
+	String get ditOuverture => 'J\'ouvre votre espace.';
+
+	/// fr: 'Encore un instant, ça arrive.'
+	String get ditLent => 'Encore un instant, ça arrive.';
+
+	/// fr: 'C'est parti. Je m'en occupe.'
+	String get ditMiseAJour => 'C\'est parti. Je m\'en occupe.';
 }
 
 // Path: commun.langue
@@ -84731,6 +84762,13 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
+			'chargementPraxis.titre' => 'Ouverture de l\'application',
+			'chargementPraxis.lent' => 'Ouverture plus longue que d\'habitude',
+			'chargementPraxis.miseAJourTitre' => 'Mise à jour de l\'application',
+			'chargementPraxis.scene' => 'Praxis devant la porte de Rewayah',
+			'chargementPraxis.ditOuverture' => 'J\'ouvre votre espace.',
+			'chargementPraxis.ditLent' => 'Encore un instant, ça arrive.',
+			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
 			_ => null,
 		};
 	}

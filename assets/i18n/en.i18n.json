@@ -20941,5 +20941,14 @@
       "titre": "{dePrenom}'s rules",
       "fermer": "Close"
     }
+  },
+  "chargementPraxis": {
+    "titre": "Opening the app",
+    "lent": "Opening is taking longer than usual",
+    "miseAJourTitre": "Updating the app",
+    "scene": "Praxis in front of the Rewayah door",
+    "ditOuverture": "I'm opening your space.",
+    "ditLent": "One more moment, almost there.",
+    "ditMiseAJour": "Here we go. I'll take care of it."
   }
 }

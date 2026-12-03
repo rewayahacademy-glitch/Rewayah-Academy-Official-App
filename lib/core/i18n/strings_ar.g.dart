@@ -137,6 +137,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$ar nomsDoubles = _Traductions$nomsDoubles$ar._(_root);
 	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
 	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
+	@override late final _Traductions$chargementPraxis$ar chargementPraxis = _Traductions$chargementPraxis$ar._(_root);
 }
 
 // Path: notifications
@@ -2958,6 +2959,22 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$ar famille = _Traductions$cy$famille$ar._(_root);
 	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
+}
+
+// Path: chargementPraxis
+class _Traductions$chargementPraxis$ar extends Traductions$chargementPraxis$fr {
+	_Traductions$chargementPraxis$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'فتح التطبيق';
+	@override String get lent => 'الفتح يستغرق وقتًا أطول من المعتاد';
+	@override String get miseAJourTitre => 'تحديث التطبيق';
+	@override String get scene => 'Praxis أمام باب Rewayah';
+	@override String get ditOuverture => 'أفتح لك مساحتك';
+	@override String get ditLent => 'لحظة من فضلك، اقتربنا';
+	@override String get ditMiseAJour => 'بدأنا. اترك الأمر لي';
 }
 
 // Path: notifications.cloche
@@ -52387,6 +52404,13 @@ extension on TraductionsAr {
 			'cy.regles.lien' => 'قواعد الطالب',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
+			'chargementPraxis.titre' => 'فتح التطبيق',
+			'chargementPraxis.lent' => 'الفتح يستغرق وقتًا أطول من المعتاد',
+			'chargementPraxis.miseAJourTitre' => 'تحديث التطبيق',
+			'chargementPraxis.scene' => 'Praxis أمام باب Rewayah',
+			'chargementPraxis.ditOuverture' => 'أفتح لك مساحتك',
+			'chargementPraxis.ditLent' => 'لحظة من فضلك، اقتربنا',
+			'chargementPraxis.ditMiseAJour' => 'بدأنا. اترك الأمر لي',
 			_ => null,
 		};
 	}

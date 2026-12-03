@@ -449,6 +449,30 @@ class Theatre extends ChangeNotifier {
   double get largeurPraxis => geo.largeur(px.q);
   Offset versEcran(Offset unite) => piedPraxis + (unite - const Offset(100, 206)) * (largeurPraxis / 200);
   Offset get bouchePraxis => versEcran(px.bouche);
+
+  /// La place de la toque a l'ecran, large (plateau, cordon, pompon, et ce
+  /// qu'elle se souleve) : aucun mot ne passe dessus ([trajetMot]).
+  Rect get toquePraxis {
+    final double leve = math.min(0, px.chapeau.x) * 0.9 + px.hauteurCorps;
+    return Rect.fromPoints(
+      versEcran(Offset(20, -14 + leve)),
+      versEcran(Offset(180, 70 + leve)),
+    );
+  }
+
+  /// La toque et le haut du visage, jusqu'au bas des yeux (ovales de 36 de
+  /// haut centres a 128) : ce que le vol d'un mot contourne. Le mot sort de
+  /// la bouche, plus bas.
+  Rect get zoneSansMots {
+    final Rect toque = toquePraxis;
+    return Rect.fromLTRB(
+      toque.left,
+      toque.top,
+      toque.right,
+      versEcran(Offset(100, 146 + px.hauteurCorps)).dy,
+    );
+  }
+
   Offset get centrePraxis => versEcran(Offset(100, 108 + px.hauteurCorps));
 
   /// Ce que Praxis montre quand il pointe : le champ de l'adresse (ou, sans champ, la carte du
@@ -1146,8 +1170,11 @@ class ScenePeintre extends CustomPainter {
           o = cl(t) * (1 - e);
         } else {
           final double tt = cl(t, 0, 1.2);
-          pos = Offset.lerp(m.naissance, m.fin, tt)! + Offset(0, -math.sin(math.pi * cl(tt)) * 14);
+          // PE-F8 (defaut vu en production le 21/11/2026 : « un mot passe sur
+          // la toque de Praxis ») : le mot sort de sa bouche, passe a cote de
+          // lui et monte a sa place sans jamais croiser la toque.
           sc = 0.12 + 0.88 * tt;
+          pos = trajetMot(m.naissance, m.fin, tt, th.zoneSansMots, m.taille);
           o = cl(tt * 4);
           pos += (g.lueur - m.fin) * (e * e * 0.78) + Offset(0, -22 * math.sin(e * math.pi));
           sc *= 1 - 0.62 * e;
@@ -1179,4 +1206,59 @@ class ScenePeintre extends CustomPainter {
 
   @override
   bool shouldRepaint(ScenePeintre o) => true;
+}
+
+/// PE-F8 : le chemin d'un mot, de la bouche de Praxis ([naissance]) a sa place
+/// dans la phrase ([fin]), a l'avancement [tt] (0 a la bouche, 1 pose ; au-dela
+/// de 1, le mot reste pose). Le mot, de taille [taille] une fois pose (il grandit
+/// pendant son vol, comme le peint `ScenePeintre`), ne passe jamais sur
+/// [toque] (la toque et le haut du visage, jusque sous les yeux).
+///
+/// Le chemin a trois traits, chacun hors de [toque] par construction, calcule
+/// pour le mot a sa taille pleine : de la bouche, il glisse de cote sous les
+/// yeux jusqu'au couloir (a cote de Praxis, du cote de sa place) ; il monte
+/// dans le couloir au-dessus de la toque ; puis il rejoint sa place par le
+/// haut. Le mot avance le long du chemin a proportion de [tt], qui est deja
+/// un ressort (le depart et l'arrivee sont doux) : sur chaque trait, sa
+/// position et sa taille varient ensemble, donc s'il est hors de la toque aux
+/// deux bouts d'un trait, il l'est tout du long. **Pure.**
+Offset trajetMot(
+  Offset naissance,
+  Offset fin,
+  double tt,
+  Rect toque,
+  Size taille,
+) {
+  const double marge = 2;
+  // Le ressort grossit le mot jusqu'a 1,18 fois sa taille, un instant.
+  final Size mot = taille * 1.2;
+  final double cote = fin.dx >= toque.center.dx ? 1 : -1;
+  final double couloir = cote > 0
+      ? math.max(fin.dx, toque.right + mot.width / 2 + marge)
+      : math.min(fin.dx, toque.left - mot.width / 2 - marge);
+  final Offset a = naissance;
+  final Offset b = Offset(
+    couloir,
+    math.max(naissance.dy, toque.bottom + mot.height / 2 + marge),
+  );
+  final Offset c = Offset(
+    couloir,
+    math.min(fin.dy, toque.top - mot.height / 2 - marge),
+  );
+  final Offset d = fin;
+  // Une place sous les yeux : tout droit.
+  if (fin.dy - mot.height / 2 >= toque.bottom + marge) {
+    return Offset.lerp(a, d, cl(tt))!;
+  }
+  final double l1 = (b - a).distance,
+      l2 = (c - b).distance,
+      l3 = (d - c).distance;
+  final double total = l1 + l2 + l3;
+  if (total <= 0) return fin;
+  double s = cl(tt) * total;
+  if (s <= l1) return l1 == 0 ? b : Offset.lerp(a, b, s / l1)!;
+  s -= l1;
+  if (s <= l2) return l2 == 0 ? c : Offset.lerp(b, c, s / l2)!;
+  s -= l2;
+  return l3 == 0 ? d : Offset.lerp(c, d, s / l3)!;
 }
