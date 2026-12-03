@@ -2431,19 +2431,15 @@ class PiedComptePanneau extends ConsumerWidget {
     final List<EntreeAction> actions = <EntreeAction>[
       // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
       // part ») : la premiere entree porte le titre du halo et y mene tout
-      // droit, quel que soit le nombre de nouveautes (toucherHalo).
+      // droit, alerte comprise : le Compte est l'entree suivante de ce menu,
+      // aucune feuille n'est utile ici (allerAuHalo).
       if (etat != null)
         EntreeAction(
           libelle: etat.titre,
           icone: AppIcons.notifications,
           onChoix: () {
             onHaloTouche?.call(etat);
-            toucherHalo(
-              context,
-              etat: etat,
-              cheminCompte: destination.chemin,
-              onAller: onAller,
-            );
+            allerAuHalo(context, etat: etat, onAller: onAller);
           },
         ),
       EntreeAction(

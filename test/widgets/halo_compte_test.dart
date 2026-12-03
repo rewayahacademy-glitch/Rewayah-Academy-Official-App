@@ -242,9 +242,9 @@ void main() {
 
     // Arbitrage du pilote du 03/12 (C7-BUGS 3) : deux nouveautes menent a la
     // meme page ; un seul toucher y va, sans feuille d'une seule ligne.
-    testWidgets('au toucher : deux nouveautes, tout droit a leur chemin, '
+    testWidgets('412, au toucher : deux nouveautes, tout droit a leur chemin, '
         'sans feuille', (WidgetTester tester) async {
-      _vue(tester, const Size(390, 844));
+      _vue(tester, const Size(412, 915));
       String? alle;
       await tester.pumpWidget(
         _barre(halo: nouveau, onAller: (String c) => alle = c),
@@ -260,9 +260,8 @@ void main() {
       expect(alle, Routes.tuteurNotifications);
     });
 
-    // La feuille « En ce moment » reste pour un halo a plusieurs
-    // destinations (que le modele ne produit pas encore) : ses deux lignes
-    // menent chacune a leur page, jamais une impasse.
+    // La feuille « En ce moment » elle-meme : ses deux lignes menent chacune
+    // a leur page, jamais une impasse.
     testWidgets('la feuille « En ce moment » : « Lire » et « Mon compte » '
         'menent a leur page', (WidgetTester tester) async {
       _vue(tester, const Size(390, 844));
@@ -293,26 +292,42 @@ void main() {
       ]);
     });
 
-    // Consigne 34 du pilote (C7-BUGS 3) : une seule chose a signaler (ici une
-    // alerte), le toucher y va tout droit, sans feuille intermediaire.
-    testWidgets('une alerte : le toucher mene tout droit a l alerte', (
-      WidgetTester tester,
-    ) async {
-      _vue(tester, const Size(390, 844));
-      String? alle;
-      await tester.pumpWidget(
-        _barre(halo: urgent, onAller: (String c) => alle = c),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.bySemanticsLabel(
-          t.nav.halo.urgentNom(compte: t.nav.tuteur.compte),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text(t.nav.halo.enCeMoment), findsNothing);
-      expect(alle, Routes.tuteurFoyer);
-    });
+    // Arbitrage du pilote du 03/12 (C7-BUGS 3) : une alerte urgente reste
+    // allumee ; le cercle a deux destinations reelles, l'alerte et le Compte.
+    // La feuille montre deux lignes, l'alerte d'abord, et chacune y mene.
+    for (final bool versCompte in <bool>[false, true]) {
+      testWidgets('412, alerte allumee : la feuille a deux lignes, '
+          '${versCompte ? '« Mon compte » mene au Compte' : 'l alerte mene a l alerte'}', (
+        WidgetTester tester,
+      ) async {
+        _vue(tester, const Size(412, 915));
+        String? alle;
+        await tester.pumpWidget(
+          _barre(halo: urgent, onAller: (String c) => alle = c),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.bySemanticsLabel(
+            t.nav.halo.urgentNom(compte: t.nav.tuteur.compte),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
+        final Finder alerte = find.text(t.nav.halo.ouvrirAlerte);
+        final Finder compte = find.text(t.nav.halo.monCompte);
+        expect(alerte, findsOneWidget);
+        expect(compte, findsOneWidget);
+        expect(
+          tester.getTopLeft(alerte).dy,
+          lessThan(tester.getTopLeft(compte).dy),
+        );
+        expect(alle, isNull);
+        await tester.tap(versCompte ? compte : alerte);
+        await tester.pumpAndSettle();
+        expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+        expect(alle, versCompte ? Routes.tuteurCompte : Routes.tuteurFoyer);
+      });
+    }
 
     testWidgets('sans halo : le toucher ouvre directement le Compte', (
       WidgetTester tester,

@@ -243,6 +243,34 @@ void main() {
       expect(find.text(t.nav.halo.enCeMoment), findsNothing);
       expect(allers, contains('/notifications'));
     });
+
+    // Arbitrage du pilote du 03/12 : sur ordinateur, une alerte allumee ne
+    // passe pas par la feuille ; le Compte reste une entree du menu du pied.
+    testWidgets('alerte allumee : l entree mene tout droit a l alerte, le '
+        'Compte reste au menu', (WidgetTester tester) async {
+      final List<String> allers = <String>[];
+      final EtatHaloCompte halo = EtatHaloCompte.urgent(
+        titre: 'Remplacement a confirmer',
+        chemin: '/alerte',
+      );
+      await _monter(
+        tester,
+        taille: const Size(1440, 900),
+        halo: halo,
+        onAller: allers.add,
+      );
+      await tester.tap(_pied());
+      await tester.pumpAndSettle();
+      final Destination compte = _enseignant().firstWhere(
+        (Destination x) => x.compte,
+      );
+      // L'entree du Compte, dans le menu (le pied porte aussi son nom).
+      expect(find.text(compte.libelle), findsNWidgets(2));
+      await tester.tap(find.text(halo.titre));
+      await tester.pumpAndSettle();
+      expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      expect(allers, <String>['/alerte']);
+    });
   });
 
   group('rail replie', () {

@@ -102,12 +102,18 @@ class EtatHaloCompte {
   /// Le nombre de nouveautes, pour [NatureHalo.nouveau].
   final int? nombre;
 
-  /// Le halo mene-t-il a plusieurs destinations differentes ? Seul ce cas
-  /// ouvre la feuille « En ce moment » (arbitrage du pilote, 03/12/2026, voir
-  /// [toucherHalo]). Le modele n'a aujourd'hui qu'un seul [chemin] : jamais,
-  /// quel que soit le [nombre] de nouveautes (trois nouveautes menent toutes
-  /// a la meme page des notifications).
-  bool get plusieursDestinations => false;
+  /// Le toucher du cercle a-t-il deux destinations reelles ? Seul ce cas
+  /// ouvre la feuille « En ce moment » (arbitrages du pilote du 03/12/2026,
+  /// voir [toucherHalo]) :
+  ///
+  /// - une alerte urgente reste allumee tant que la situation dure : le
+  ///   cercle mene a l'alerte ET au Compte, qui sinon serait inaccessible au
+  ///   telephone. La feuille : l'alerte d'abord, puis « Mon compte » ;
+  /// - une ou plusieurs nouveautes : une seule destination (la page des
+  ///   notifications) ; le toucher les marque vues, le halo s'eteint, et le
+  ///   toucher suivant ouvre le Compte ;
+  /// - la salle ouverte : une seule destination (entrer).
+  bool get plusieursDestinations => _sorte == _SorteCercle.urgent;
 
   /// Les notifications non lues que ce halo signale, pour
   /// [NatureHalo.nouveau] : toucher le cercle les marque vues, et le halo
@@ -478,13 +484,12 @@ Future<void> ouvrirFeuilleEnCeMoment(
 /// bas et du rail, menu du pied du panneau). Consigne 34 du pilote
 /// (C7-BUGS 3, directeur, 01/12/2026 : le halo « ne mene nulle part ») :
 ///
-/// - une seule destination (une alerte, la salle, une ou plusieurs
-///   nouveautes, qui menent toutes a la page des notifications) : on y va
-///   tout droit, sans feuille ([EtatHaloCompte.agir], sinon [onAller] du
-///   chemin). Arbitrage du pilote du 03/12 : « 2 nouveautes a lire » ne passe
-///   plus par une feuille d'une seule ligne ;
-/// - des destinations differentes ([EtatHaloCompte.plusieursDestinations],
-///   que le modele ne produit pas encore) : la feuille « En ce moment ».
+/// - une seule destination (la salle, une ou plusieurs nouveautes, qui menent
+///   toutes a la page des notifications) : on y va tout droit, sans feuille
+///   ([allerAuHalo]). Arbitrage du pilote du 03/12 : « 2 nouveautes a lire »
+///   ne passe plus par une feuille d'une seule ligne ;
+/// - deux destinations ([EtatHaloCompte.plusieursDestinations] : l'alerte
+///   urgente et le Compte) : la feuille « En ce moment », l'alerte d'abord.
 void toucherHalo(
   BuildContext context, {
   required EtatHaloCompte etat,
@@ -492,12 +497,7 @@ void toucherHalo(
   required void Function(String chemin) onAller,
 }) {
   if (!etat.plusieursDestinations) {
-    final void Function(BuildContext contexte)? agir = etat.agir;
-    if (agir != null) {
-      agir(context);
-    } else {
-      onAller(etat.chemin);
-    }
+    allerAuHalo(context, etat: etat, onAller: onAller);
     return;
   }
   unawaited(
@@ -508,6 +508,23 @@ void toucherHalo(
       onAller: onAller,
     ),
   );
+}
+
+/// Va tout droit a ce que le halo signale : son geste ([EtatHaloCompte.agir],
+/// entrer dans la salle), sinon son chemin. Le menu du pied de la colonne
+/// (ordinateur) l'emploie directement : le Compte y est deja une entree du
+/// menu, la feuille n'y ajouterait rien.
+void allerAuHalo(
+  BuildContext context, {
+  required EtatHaloCompte etat,
+  required void Function(String chemin) onAller,
+}) {
+  final void Function(BuildContext contexte)? agir = etat.agir;
+  if (agir != null) {
+    agir(context);
+  } else {
+    onAller(etat.chemin);
+  }
 }
 
 /// Ce que la feuille rend quand son bouton est un geste et non un chemin (un
