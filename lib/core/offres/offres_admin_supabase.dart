@@ -40,11 +40,15 @@ class OffresAdminSupabase implements PortOffresAdmin {
 
   @override
   Future<List<OffreAdmin>> lister() async {
+    // Seules les colonnes accordees a `authenticated` par `0049` (GRANT
+    // SELECT par colonne) peuvent etre demandees : une colonne en plus et
+    // toute la requete tombe en 403. `retrait_motif` n'en fait pas partie,
+    // le motif de retrait n'est donc pas lu ici (restriction voulue).
     final List<Map<String, dynamic>> lignes = await _client
         .from('offres_horaires')
         .select(
           'id, type_public, langue_code, fuseau_iana, jours, heure_locale, '
-          'duree_minutes, etat, retrait_motif, langues_cours(nom_humain)',
+          'duree_minutes, etat, langues_cours(nom_humain)',
         );
     final List<OffreAdmin> offres = lignes
         .map(_depuisLigne)
@@ -80,7 +84,6 @@ class OffresAdminSupabase implements PortOffresAdmin {
       heureLocale: (ligne['heure_locale'] as num?)?.toInt() ?? 0,
       dureeMinutes: (ligne['duree_minutes'] as num?)?.toInt() ?? 0,
       etat: EtatOffreAdmin.depuisSql(ligne['etat'] as String?),
-      motifRetrait: ligne['retrait_motif'] as String?,
     );
   }
 
