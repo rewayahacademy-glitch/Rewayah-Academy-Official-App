@@ -263,7 +263,8 @@ class _CorpsFiche extends ConsumerWidget {
           valeur: classe.enseignant ?? t.admin.groupes.liste.sansEnseignant,
         ),
         if (onAffecter case final VoidCallback affecter) ...<Widget>[
-          Ecart.vSm,
+          // DESIGN-GOV §4 bis : de l'objet au geste qui agit dessus, 16.
+          Ecart.vLg,
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: ActionPrincipale(

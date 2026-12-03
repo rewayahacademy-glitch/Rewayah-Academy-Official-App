@@ -1438,4 +1438,66 @@ void main() {
       }
     }
   });
+
+  // CL-SANS-PROF (directeur, 03/12/2026 : « je ne vais pas avoir un prof pour
+  // l'instant ») : l'enseignant devient facultatif a la creation.
+  group('CL-SANS-PROF : une classe sans enseignant pour l\'instant', () {
+    final f = t.admin.groupes.formulaire;
+
+    testWidgets('« Sans enseignant pour l\'instant » : la liste des '
+        'enseignants s\'efface, une phrase dit la suite, et le port recoit '
+        'une classe sans enseignant, au fuseau de l\'academie', (
+      WidgetTester tester,
+    ) async {
+      final FauxCreationClasse creation = FauxCreationClasse();
+      await _ouvrir(tester, _surcharges(creation: creation));
+      // Les deux choix disent leur consequence (K-58).
+      expect(_texteLu(f.avecEnseignantDetail), findsOneWidget);
+      expect(_texteLu(f.sansEnseignantDetail), findsOneWidget);
+      expect(find.byType(SelecteurPersonne), findsOneWidget);
+
+      await _presser(tester, _cle('classe-genre-hommes'));
+      await _presser(tester, _cle('classe-enseignant-sans'));
+      expect(find.byType(SelecteurPersonne), findsNothing);
+      expect(_cle('classe-sans-enseignant-phrase'), findsOneWidget);
+      expect(find.text(t.admin.groupes.c1.fuseauAcademie), findsOneWidget);
+
+      await _presser(tester, _cle('classe-jour-3'));
+      await _heure(tester, 19);
+      await _unSeulCreneau(tester);
+      await _presser(tester, _envoyer);
+
+      final CreationRecue c = creation.creations.single;
+      expect(c.teacherId, isNull);
+      expect(c.genre, GenreClasse.hommes);
+      expect(c.creneau.jour, 3);
+      expect(c.creneau.heure, 19);
+      expect(_envoyer, findsNothing);
+    });
+
+    testWidgets('revenir a « Avec son enseignant » le redemande : rien ne '
+        'part sans lui', (WidgetTester tester) async {
+      final FauxCreationClasse creation = FauxCreationClasse();
+      await _ouvrir(tester, _surcharges(creation: creation));
+      await _presser(tester, _cle('classe-genre-hommes'));
+      await _presser(tester, _cle('classe-enseignant-sans'));
+      await _presser(tester, _cle('classe-enseignant-avec'));
+      expect(find.byType(SelecteurPersonne), findsOneWidget);
+      await _presser(tester, _cle('classe-jour-3'));
+      await _heure(tester, 19);
+      await _presser(tester, _envoyer);
+      expect(creation.creations, isEmpty);
+      expect(find.text(t.admin.groupes.manqueEnseignant), findsOneWidget);
+    });
+
+    testWidgets('un adaptateur qui exige un enseignant ne propose pas le '
+        'choix', (WidgetTester tester) async {
+      await _ouvrir(
+        tester,
+        _surcharges(creation: FauxCreationClasse(accepteSansEnseignant: false)),
+      );
+      expect(_cle('classe-enseignant-sans'), findsNothing);
+      expect(find.byType(SelecteurPersonne), findsOneWidget);
+    });
+  });
 }

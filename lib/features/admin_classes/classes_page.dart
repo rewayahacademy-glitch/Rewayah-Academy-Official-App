@@ -1081,13 +1081,15 @@ class _Tableau extends ConsumerWidget {
           role: RoleColonne.identifiante,
           flex: bureau ? 6 : 3,
           texte: nomDeClasse,
-          // Au bureau : le cercle, le nom, la phase dessous.
+          // Au bureau : le cercle, le nom, la phase dessous. CL-SANS-PROF :
+          // a cote du nom, « En attente d'enseignant » debordait la colonne
+          // a 1280 et 1366 (14 pouces) ; dessous, elle tient.
           rendu: bureau
               ? (BuildContext _, LigneClasse c) => AvatarNom.enLigne(
                   prenom: c.libelle,
                   nom: nomDeClasse(c),
                   diametre: AppAvatar.petit,
-                  fin: PastillePhase(phase: c.phase),
+                  roleWidget: PastillePhase(phase: c.phase),
                 )
               : null,
         ),

@@ -548,11 +548,31 @@ class _CorpsAccueil extends ConsumerWidget {
         const LigneWhatsappFamille(),
         // CL-SANS-PROF (03/12/2026) : place dans une classe qui attend son
         // enseignant, l'eleve a sa classe ; « Aucune classe » serait faux.
+        // Sur ordinateur, la carte prend la place de la carte de la classe
+        // (une demi-grille, meme regle que la grille des inscrits), jamais
+        // toute la largeur (directeur, 21/11/2026). Une grille a une seule
+        // tuile la remplirait : la largeur se pose ici.
         if (blocAttenteARendre(attente, eleveId))
-          BlocClasseAttente(
-            attente: attente!,
-            eleveId: eleveId,
-            prenom: profil.prenom,
+          LayoutBuilder(
+            builder: (BuildContext _, BoxConstraints contraintes) {
+              final double demi =
+                  (contraintes.maxWidth - GrilleBento.ecart) / 2;
+              final bool coteACote =
+                  demi >=
+                  largeurMinCarteClasse *
+                      math.max(1, MediaQuery.textScalerOf(context).scale(1));
+              return Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  width: coteACote ? demi : contraintes.maxWidth,
+                  child: BlocClasseAttente(
+                    attente: attente!,
+                    eleveId: eleveId,
+                    prenom: profil.prenom,
+                  ),
+                ),
+              );
+            },
           )
         // Entree transitoire du questionnaire (revue C, M3 ; demande C-7) :
         // gardee tant que Fiche > Inscription (lot B) n'est pas integree.

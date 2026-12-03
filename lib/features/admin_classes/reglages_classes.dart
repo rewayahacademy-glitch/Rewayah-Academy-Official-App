@@ -32,8 +32,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
-import '../admin_groupes/affecter_enseignant_classe.dart'
-    show phraseEchecGeste;
+import '../admin_groupes/affecter_enseignant_classe.dart' show phraseEchecGeste;
 import '../admin_groupes/niveau_classe.dart' show FeuilleGesteDirection;
 import '../admin_regroupements/feuille_classe_regroupement.dart'
     show nouvelleCleEnvoi;
@@ -193,9 +192,10 @@ class _FeuilleReglagesClassesEtat
           Ecart.vSm,
           FeuilleGesteDirection(
             // Un nouveau changement repart d'un motif vide.
-            key: ValueKey<String>(
-              'reglages-classes-geste-${attente.reglage.name}-${attente.valeur}',
-            ),
+            key: ValueKey<(ReglageClasses, bool)>((
+              attente.reglage,
+              attente.valeur,
+            )),
             intro: _consequence(attente.reglage, attente.valeur),
             champs: const <Widget>[],
             manque: () => null,
