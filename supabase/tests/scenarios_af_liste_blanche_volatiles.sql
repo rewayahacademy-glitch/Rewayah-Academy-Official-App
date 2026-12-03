@@ -718,6 +718,9 @@ declare
     'refuser_invitation_sans_compte(uuid)',
     -- NOUVEAUTES (07/11) : la personne a ouvert une fonctionnalite signalee
     -- (garde positive app_account_valid() et role de la ligne ; idempotent).
+    -- C4 CANDIDATS (03/12/2026) : compte une ouverture du guide de l'enseignant (garde : le serveur rend le
+    -- guide a ce compte, lire_lettre_candidats ; upsert sur la ligne du compte, d'ou VOLATILE).
+    'marquer_guide_lu()',
     'marquer_nouveaute_vue(text)',
     -- VU-UNE-FOIS (16/11) : la personne a vu une aide ou une explication, une fois pour toute la vie
     -- du compte (garde positive app_account_valid(), cle au format borne, 200 cles au plus ; idempotent).

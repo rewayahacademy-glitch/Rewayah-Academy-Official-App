@@ -3330,18 +3330,14 @@
       "messages": {
         "intro": "Écrivez à l'académie : elle vous répond ici.",
         "vide": "La messagerie s'ouvrira ici dès que votre candidature sera enregistrée.",
-        "sections": {"libelle": "Rubriques des messages", "messages": "Messages", "annonces": "Annonces", "savoir": "À savoir"},
+        "sections": {"libelle": "Rubriques des messages", "messages": "Messages", "annonces": "Annonces"},
         "nonLus(plural, param=n)": {"one": "{n} message non lu", "other": "{n} messages non lus"},
-        "annonces": {"lire": "Lire l'annonce\u00a0: {titre}", "vide": "Aucune annonce pour l'instant. Les annonces de la direction s'afficheront ici."},
-        "savoir": {"intro": "Les réponses aux questions des candidats, quand la direction les publiera."}
+        "annonces": {"lire": "Lire l'annonce\u00a0: {titre}", "vide": "Aucune annonce pour l'instant. Les annonces de la direction s'afficheront ici."}
       },
       "academie": {
         "titre": "L'académie",
         "annoncesVide": "Aucune annonce pour l'instant. Les annonces de l'académie s'afficheront ici.",
         "savoirTitre": "Ce qu'il faut savoir",
-        "cours": "Le déroulement des cours",
-        "entretiens": "L'organisation des entretiens",
-        "bientot": "S'affichera ici quand la direction le rendra public.",
         "reglages": "Réglages",
         "reglagesLegende": "Langue, versement, retrait de la candidature"
       },
@@ -20932,7 +20928,7 @@
   },
   "guideCandidat": {
     "titre": "Le guide de l'enseignant",
-    "phrase": "À lire en premier : la paie, les heures, l'attente d'une classe et nos règles. Environ 15 minutes.",
+    "phrase": "À lire en premier\u00a0: la paie, les heures, l'attente d'une classe et nos règles. Environ 15 minutes.",
     "lu": "Lu",
     "pasLu": "Pas encore lu",
     "lire": "Lire le guide",

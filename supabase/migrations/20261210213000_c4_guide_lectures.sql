@@ -8,6 +8,9 @@
 --   1. private.guide_lectures : une ligne par lecteur du guide (premiere et derniere lecture, nombre d'ouvertures). Schema
 --      prive, RLS activee, AUCUNE politique, aucun droit aux roles clients. Aucune donnee de personne au-dela de l'identifiant
 --      du profil et de trois horodatages ; aucune ligne n'est ecrite a l'installation.
+--      LE COMPTEUR PART DE ZERO (arbitrage du pilote, 03/12/2026) : aucune trace des lectures d'avant n'existe, les lectures
+--      sont comptees a partir du jour d'installation. Un candidat qui a lu le guide avant voit « Pas encore lu » jusqu'a sa
+--      prochaine ouverture : c'est accepte et dit au directeur.
 --   2. public.marquer_guide_lu() -> jsonb, SECURITY DEFINER, search_path vide, executable par authenticated seul. Elle
 --      n'ecrit que pour l'appelant, et seulement si public.lire_lettre_candidats() lui ouvre le guide (meme regle d'acces,
 --      lue a la source, jamais recopiee) : un compte qui ne peut pas lire le guide ne peut pas se dire lecteur.
@@ -18,7 +21,9 @@
 --      a l'envoi par le candidat (type 'transition', details.transition = 6), met en file le courriel « candidature_recue »
 --      (supabase/functions/_shared/courriel/modeles_*.ts) par public.courriel_enfiler, UNE fois par candidature (cle
 --      d'idempotence 'candidature_recue:<id>'). Une adresse absente ou un echec de la file n'empeche JAMAIS l'envoi de la
---      candidature (avertissement seulement). Rien n'est envoye aux candidatures deja envoyees avant l'installation.
+--      candidature (avertissement seulement). Rien n'est envoye aux candidatures deja envoyees avant l'installation, et
+--      AUCUN INSERT retroactif. Consequence acceptee (arbitrage du pilote, 03/12/2026) : une candidature envoyee avant
+--      l'installation recoit l'accuse de reception a son prochain renvoi (transition 6 apres un complement demande).
 --   5. private.courriel_hors_plafond : « candidature_recue » rejoint les messages individuels du recrutement servis hors
 --      plafond (20261126100000), retouche par ANCRE trouvee exactement une fois ; volatilite, search_path, proprietaire et
 --      droits gardes ; postflight.

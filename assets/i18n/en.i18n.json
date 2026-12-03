@@ -3330,18 +3330,14 @@
       "messages": {
         "intro": "Write to the academy: it answers you here.",
         "vide": "Messaging will open here as soon as your application is recorded.",
-        "sections": {"libelle": "Message sections", "messages": "Messages", "annonces": "Announcements", "savoir": "Good to know"},
+        "sections": {"libelle": "Message sections", "messages": "Messages", "annonces": "Announcements"},
         "nonLus(plural, param=n)": {"one": "{n} unread message", "other": "{n} unread messages"},
-        "annonces": {"lire": "Read the announcement: {titre}", "vide": "No announcement for now. The management's announcements will appear here."},
-        "savoir": {"intro": "Answers to candidates' questions, once the management publishes them."}
+        "annonces": {"lire": "Read the announcement: {titre}", "vide": "No announcement for now. The management's announcements will appear here."}
       },
       "academie": {
         "titre": "The academy",
         "annoncesVide": "No announcement for now. The academy's announcements will appear here.",
         "savoirTitre": "What you need to know",
-        "cours": "How lessons run",
-        "entretiens": "How interviews are organised",
-        "bientot": "Will appear here when the management makes it public.",
         "reglages": "Settings",
         "reglagesLegende": "Language, payout, withdrawing the application"
       },

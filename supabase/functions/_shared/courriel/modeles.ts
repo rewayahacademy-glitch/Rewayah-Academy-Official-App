@@ -76,10 +76,14 @@ export const modelesConnus = Object.keys(MODELES)
 /// (`candidature_recue`, dont le guide est le bouton) ne la recoit pas une seconde fois.
 /// Hors liste, et pourquoi : `attente_candidat` (texte valide mot pour mot le 24/10, campagne close le 29/10, plus
 /// aucun envoi) ; `entretien_rappel_direction` et `message_candidat_recu` (ecrits a la direction).
+//
+// Revue du 03/12/2026 (arbitrage du pilote) : lien_inscription, invitation_candidat_importe et invitation_enseignant n'ont
+// PAS le guide. Leurs destinataires n'ont pas encore de compte : le guide ne leur ouvre pas (connexion et accords exiges),
+// et le lien leur ferait perdre leur code d'invitation (l'adresse du guide ne porte ni code ni candidature=1). Le guide
+// reviendra dans ces trois courriels quand public.lire_guide_public sera allumee, avec un lien public.
 export const MODELES_CANDIDAT: readonly string[] = [
   'candidature_recue', 'retenu_entretien', 'entretien_creneau_ouvert', 'entretien_reserve', 'entretien_rappel',
-  'entretien_tenu', 'entretien_a_replanifier', 'lien_inscription', 'invitation_candidat_importe', 'invitation_enseignant',
-  'compte_enseignant_valide',
+  'entretien_tenu', 'entretien_a_replanifier', 'compte_enseignant_valide',
 ]
 
 /// Ajoute la ligne du guide a un courriel de candidat : avant la premiere note qui suit le bouton (le geste principal reste

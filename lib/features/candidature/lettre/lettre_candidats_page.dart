@@ -86,9 +86,28 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     MomentLettre.accueil,
   );
   final ValueNotifier<int> _secousses = ValueNotifier<int>(0);
-  // C4 CANDIDATS (03/12/2026) : une ouverture comptee par visite de la page,
-  // seulement quand le serveur a rendu le guide.
+  // C4 CANDIDATS (03/12/2026, revue) : une ouverture comptee UNE fois par
+  // ouverture de la page, hors de build : l'ecoute part de initState et ne
+  // compte que quand le serveur a rendu le guide (acces vrai).
   bool _ouvertureComptee = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted) return;
+      final String langue = TranslationProvider.of(
+        context,
+      ).locale.languageCode;
+      ref.listenManual<AsyncValue<LectureLettre>>(
+        lettreProvider(langue),
+        (AsyncValue<LectureLettre>? _, AsyncValue<LectureLettre> suite) {
+          if (suite.hasValue && suite.requireValue.acces) _compterOuverture();
+        },
+        fireImmediately: true,
+      );
+    });
+  }
 
   void _compterOuverture() {
     if (_ouvertureComptee) return;
@@ -214,7 +233,6 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
               ),
       );
     }
-    _compterOuverture();
     return _page(
       guide: true,
       corps: ContenuLettre(

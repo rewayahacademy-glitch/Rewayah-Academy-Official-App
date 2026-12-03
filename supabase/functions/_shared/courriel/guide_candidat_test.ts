@@ -42,7 +42,9 @@ Deno.test('C4 : chaque courriel de candidat porte le lien du guide, une fois, da
 })
 
 Deno.test('C4 : les courriels qui ne sont pas pour un candidat ne recoivent pas le guide', () => {
-  for (const m of ['message_candidat_recu', 'entretien_rappel_direction', 'paiement_recu', 'attente_candidat', 'demande_recue']) {
+  // Les invitations et le lien d'inscription : personne sans compte, le guide ne lui ouvre pas encore (revue du 03/12).
+  for (const m of ['message_candidat_recu', 'entretien_rappel_direction', 'paiement_recu', 'attente_candidat', 'demande_recue',
+    'lien_inscription', 'invitation_candidat_importe', 'invitation_enseignant']) {
     const { html } = composer(rendre(ligne(m), 'fr').contenu)
     assert(!html.includes(GUIDE), m)
   }
@@ -63,8 +65,8 @@ Deno.test('C4 : accuse de reception, cinq langues, sans delai chiffre ni accepta
       es: 'aún no está aceptada', pt: 'ainda não está aceite' }
     assert(texte.includes(pasEncore[l]), `${l} : pas encore acceptee`)
     // Comment joindre l'academie : l'onglet Messages.
-    const messages: Record<string, string> = { fr: 'onglet Messages', en: 'Messages tab', ar: '«الرسائل»', es: 'pestaña Mensajes',
-      pt: 'separador Mensagens' }
+    const messages: Record<string, string> = { fr: 'onglet Messages', en: 'Messages tab', ar: '«الرسائل»', es: 'pestaña «Messages»',
+      pt: 'separador «Messages»' }
     assert(texte.includes(messages[l]), `${l} : contact`)
     assert(new TextEncoder().encode(html).length / 1024 < 15, `${l} : trop gros`)
   }
