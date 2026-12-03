@@ -137,6 +137,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$ar nomsDoubles = _Traductions$nomsDoubles$ar._(_root);
 	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
 	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
+	@override late final _Traductions$videoSobre$ar videoSobre = _Traductions$videoSobre$ar._(_root);
 }
 
 // Path: notifications
@@ -2958,6 +2959,17 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$ar famille = _Traductions$cy$famille$ar._(_root);
 	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
+}
+
+// Path: videoSobre
+class _Traductions$videoSobre$ar extends Traductions$videoSobre$fr {
+	_Traductions$videoSobre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get cameraCoupeeTitre => 'الكاميرا مطفأة أثناء المشاركة';
+	@override String get cameraCoupeePartage => 'للحفاظ على اتصال خفيف، تنطفئ كاميرتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لتشغيلها من جديد.';
 }
 
 // Path: notifications.cloche
@@ -52387,6 +52399,8 @@ extension on TraductionsAr {
 			'cy.regles.lien' => 'قواعد الطالب',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
+			'videoSobre.cameraCoupeeTitre' => 'الكاميرا مطفأة أثناء المشاركة',
+			'videoSobre.cameraCoupeePartage' => 'للحفاظ على اتصال خفيف، تنطفئ كاميرتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لتشغيلها من جديد.',
 			_ => null,
 		};
 	}

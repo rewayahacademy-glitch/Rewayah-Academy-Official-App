@@ -20929,5 +20929,9 @@
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
     }
+  },
+  "videoSobre": {
+    "cameraCoupeeTitre": "Caméra éteinte pendant le partage",
+    "cameraCoupeePartage": "Pour garder une connexion légère, votre caméra s'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer."
   }
 }

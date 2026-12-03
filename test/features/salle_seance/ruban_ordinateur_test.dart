@@ -406,13 +406,13 @@ void main() {
 
       await _presenter(tester, moteur);
       expect(tester.takeException(), isNull);
-      // Document : la page, et les memes trois images, toutes dans le panneau.
+      // Document : la page, et les trois cadres, tous dans le panneau.
+      // VIDEO-SOBRE (directeur, 03/12/2026, regle 7) : support a l'ecran,
+      // les eleves sont en avatar et halo, jamais en video ; seule reste
+      // l'image de l'enseignant (le faux moteur ne coupe pas sa camera).
       expect(find.byKey(TelephonePleinEcran.clePage), findsOneWidget);
-      expect(_images, findsNWidgets(3));
-      expect(
-        find.descendant(of: _panneau, matching: _images),
-        findsNWidgets(3),
-      );
+      expect(_images, findsOneWidget);
+      expect(find.descendant(of: _panneau, matching: _images), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('cadre-ruban-RA-26-e1')),
         findsOneWidget,
@@ -458,10 +458,8 @@ void main() {
       await tester.tap(revenir);
       await tester.pumpAndSettle();
       expect(find.byKey(TelephonePleinEcran.clePage), findsOneWidget);
-      expect(
-        find.descendant(of: _panneau, matching: _images),
-        findsNWidgets(3),
-      );
+      // VIDEO-SOBRE : de retour sur la page, les eleves repassent en avatar.
+      expect(find.descendant(of: _panneau, matching: _images), findsOneWidget);
     });
 
     testWidgets('le passage Classe vers Document : la grille part vers le '

@@ -20941,5 +20941,9 @@
       "titre": "{dePrenom}'s rules",
       "fermer": "Close"
     }
+  },
+  "videoSobre": {
+    "cameraCoupeeTitre": "Camera off while sharing",
+    "cameraCoupeePartage": "To keep the connection light, your camera turns off when you show a document or the whiteboard. Tap Camera to turn it back on."
   }
 }

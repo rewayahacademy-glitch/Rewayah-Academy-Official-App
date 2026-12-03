@@ -139,6 +139,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nomsDoubles$fr nomsDoubles = Traductions$nomsDoubles$fr.internal(_root);
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
+	late final Traductions$videoSobre$fr videoSobre = Traductions$videoSobre$fr.internal(_root);
 }
 
 // Path: commun
@@ -5498,6 +5499,21 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+}
+
+// Path: videoSobre
+class Traductions$videoSobre$fr {
+	Traductions$videoSobre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Caméra éteinte pendant le partage'
+	String get cameraCoupeeTitre => 'Caméra éteinte pendant le partage';
+
+	/// fr: 'Pour garder une connexion légère, votre caméra s'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.'
+	String get cameraCoupeePartage => 'Pour garder une connexion légère, votre caméra s\'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.';
 }
 
 // Path: commun.langue
@@ -84731,6 +84747,8 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
+			'videoSobre.cameraCoupeeTitre' => 'Caméra éteinte pendant le partage',
+			'videoSobre.cameraCoupeePartage' => 'Pour garder une connexion légère, votre caméra s\'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.',
 			_ => null,
 		};
 	}

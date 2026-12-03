@@ -137,6 +137,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$en nomsDoubles = _Traductions$nomsDoubles$en._(_root);
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
+	@override late final _Traductions$videoSobre$en videoSobre = _Traductions$videoSobre$en._(_root);
 }
 
 // Path: commun
@@ -2875,6 +2876,17 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$en famille = _Traductions$cy$famille$en._(_root);
 	@override late final _Traductions$cy$vitrine$en vitrine = _Traductions$cy$vitrine$en._(_root);
 	@override late final _Traductions$cy$regles$en regles = _Traductions$cy$regles$en._(_root);
+}
+
+// Path: videoSobre
+class _Traductions$videoSobre$en extends Traductions$videoSobre$fr {
+	_Traductions$videoSobre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get cameraCoupeeTitre => 'Camera off while sharing';
+	@override String get cameraCoupeePartage => 'To keep the connection light, your camera turns off when you show a document or the whiteboard. Tap Camera to turn it back on.';
 }
 
 // Path: commun.langue
@@ -51260,6 +51272,8 @@ extension on TraductionsEn {
 			'cy.regles.lien' => 'Student\'s rules',
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
+			'videoSobre.cameraCoupeeTitre' => 'Camera off while sharing',
+			'videoSobre.cameraCoupeePartage' => 'To keep the connection light, your camera turns off when you show a document or the whiteboard. Tap Camera to turn it back on.',
 			_ => null,
 		};
 	}
