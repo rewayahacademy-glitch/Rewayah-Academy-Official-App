@@ -54,7 +54,7 @@ class LisereGroupe extends StatelessWidget {
 ///
 /// Ce que la carte montre, et pourquoi :
 ///
-/// - un repere de couleur **et** le nom du groupe, jamais la couleur seule ;
+/// - le nom du groupe (le liseré de couleur est retire, 03/12/2026) ;
 /// - la photo de l'enseignant, obligatoire, dont l'absence est **dite** ;
 /// - le titre Sayyid ou Sayyida, jamais Ustaz (decision `D-02`) ;
 /// - le cours et le niveau en langage humain, jamais un code interne ;
@@ -305,7 +305,9 @@ class _Entete extends StatelessWidget {
         final Widget ligneNom = Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            LisereGroupe(jeton: groupe.couleurJeton),
+            // Le liseré de couleur est retire (DECISION-ANTI-GENERIQUE,
+            // 03/12/2026) ; sa place reste, le nom ne bouge pas.
+            Ecart.hXs,
             Ecart.hMd,
             Expanded(child: nom),
             if (aCote) ...<Widget>[Ecart.hMd, valeur],

@@ -195,15 +195,27 @@ void main() {
     });
   }
 
-  testWidgets('la conversation ouverte : un trait au bord de debut, sans '
-      'teinte (1440, clair)', (WidgetTester tester) async {
+  testWidgets('la conversation ouverte : fond entier plus soutenu et '
+      'selected, aucune barre laterale (1440, clair)', (WidgetTester tester) async {
     await monterMessages(
       tester,
       port: _portBulles(),
       depart: cheminFilTest('fil-bulles'),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(LigneConversation.cleRepereSelection), findsOneWidget);
+    final Finder ouverte = find.byWidgetPredicate(
+      (Widget w) => w is Semantics && w.properties.selected == true,
+    );
+    expect(ouverte, findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(LigneConversation),
+        matching: find.byWidgetPredicate(
+          (Widget w) => w is PositionedDirectional,
+        ),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('500 conversations : la liste reste construite a la demande '

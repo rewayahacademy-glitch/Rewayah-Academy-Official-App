@@ -76,11 +76,6 @@ class LigneConversation extends StatelessWidget {
   /// L'ouverture de la conversation.
   final VoidCallback onPress;
 
-  /// La cle du trait de la conversation ouverte, pour les tests.
-  static const Key cleRepereSelection = ValueKey<String>(
-    'ligne-conversation-repere',
-  );
-
   /// La cle de la pastille du nombre de non lus, pour les tests.
   static const Key cleNonLus = ValueKey<String>('ligne-conversation-non-lus');
 
@@ -115,12 +110,14 @@ class LigneConversation extends StatelessWidget {
       constructeur: (BuildContext context, EtatPression etat) => DecoratedBox(
         // MESSAGERIE-COULEURS (directeur, 16/11/2026) : la ligne est blanche
         // (la carte qui la porte), sans teinte lavande. La conversation
-        // ouverte se repere par un trait de 4 au bord de debut, jamais par la
-        // couleur seule ; au survol ou a l'appui, un calque tres leger.
+        // ouverte se repere par un fond entier un peu plus soutenu (jamais une
+        // barre sur un seul cote, DECISION-ANTI-GENERIQUE du 03/12/2026) et
+        // par `selected` pour les technologies d'assistance ; au survol ou a
+        // l'appui, un calque tres leger.
         decoration: BoxDecoration(
-          color: etat.survole || etat.presse
+          color: etat.survole || etat.presse || choisie
               ? Color.alphaBlend(
-                  palette.calqueInteraction(presse: etat.presse),
+                  palette.calqueInteraction(presse: etat.presse || choisie),
                   palette.surfaceRaised.background,
                 )
               : null,
@@ -129,19 +126,6 @@ class LigneConversation extends StatelessWidget {
         position: DecorationPosition.background,
         child: Stack(
           children: <Widget>[
-            if (choisie)
-              PositionedDirectional(
-                start: 0,
-                top: 0,
-                bottom: 0,
-                width: AppSpacing.xs,
-                child: DecoratedBox(
-                  key: cleRepereSelection,
-                  decoration: BoxDecoration(
-                    color: palette.inkAccent.asBorderSide().color,
-                  ),
-                ),
-              ),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,

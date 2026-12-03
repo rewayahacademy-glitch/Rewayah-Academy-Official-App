@@ -116,8 +116,8 @@ void main() {
     expect(find.text('4 / 5'), findsOneWidget);
     expect(find.text('Sayyid Youssouf'), findsOneWidget);
     expect(find.text('Lecture du Coran · Niveau 2'), findsOneWidget);
-    // Le repere de couleur existe, mais il n'est jamais seul : le nom est la.
-    expect(find.byType(LisereGroupe), findsOneWidget);
+    // Le liseré de couleur est retire (03/12/2026) : le nom reste l'identifiant.
+    expect(find.byType(LisereGroupe), findsNothing);
   });
 
   testWidgets('une capacite de 3 sur 4 s affiche telle quelle', (
