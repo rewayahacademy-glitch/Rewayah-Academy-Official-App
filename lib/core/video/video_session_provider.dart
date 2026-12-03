@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'video_sobre.dart' show SituationVideo;
+
 /// Le fournisseur qui sert une seance. Decide en base, jamais ici.
 ///
 /// Les deux coexistent par decision de l'operateur du 12 septembre 2026 :
@@ -323,7 +325,8 @@ enum QualiteLien {
 }
 
 /// Vrai si [a] et [b] ne different que par `parle` (qui parle en ce moment) :
-/// memes personnes, dans le meme ordre, memes micro, camera et qualite.
+/// memes personnes, dans le meme ordre, memes micro, camera, image recue
+/// (VIDEO-SOBRE) et qualite.
 bool memesHorsParole(List<ParticipantSalle> a, List<ParticipantSalle> b) {
   if (a.length != b.length) return false;
   for (int i = 0; i < a.length; i++) {
@@ -335,6 +338,7 @@ bool memesHorsParole(List<ParticipantSalle> a, List<ParticipantSalle> b) {
         x.estLocal != y.estLocal ||
         x.micro != y.micro ||
         x.camera != y.camera ||
+        x.videoRecue != y.videoRecue ||
         x.qualite != y.qualite) {
       return false;
     }
@@ -361,6 +365,7 @@ class ParticipantSalle {
     required this.parle,
     required this.qualite,
     this.clePhotoEnseignant,
+    this.videoRecue = false,
   });
 
   /// L'identifiant de profil. C'est le backend qui l'a inscrit dans le jeton.
@@ -389,6 +394,7 @@ class ParticipantSalle {
         parle: parle,
         qualite: qualite,
         clePhotoEnseignant: clePhotoEnseignant,
+        videoRecue: videoRecue,
       );
 
   /// Le role porte dans la seance.
@@ -412,6 +418,16 @@ class ParticipantSalle {
 
   /// La qualite de son lien.
   final QualiteLien qualite;
+
+  /// VIDEO-SOBRE (directeur, 30/11/2026) : une image de cette personne est
+  /// reellement recue par cet appareil (abonnement en place, piste arrivee,
+  /// camera non coupee) ; pour soi-meme, sa camera publie.
+  ///
+  /// Le moteur ne recoit que les videos affichees : quand la scene des
+  /// visages revient, l'abonnement repris arrive un instant plus tard. Ce
+  /// champ change alors, et le cadre se redessine avec l'image au lieu de
+  /// rester sur la photo jusqu'a la prochaine parole. Il ne decide de rien.
+  final bool videoRecue;
 }
 
 /// Le suffixe qui marque un sujet comme ephemere (non fiable) a la reception.
@@ -831,6 +847,21 @@ abstract interface class RecitantDeLaSalle {
 
   /// Chaque changement de [recitantCourant] (sans repetition).
   Stream<String?> get recitantChange;
+}
+
+/// VIDEO-SOBRE (directeur, 30/11/2026, `DECISION-VIDEO-SOBRE-2026-11-30.md`) :
+/// payer le strict minimum a LiveKit. L'ecran de la salle dit au moteur ce
+/// qui est a l'ecran ([SituationVideo]) ; le moteur ne recoit que les videos
+/// montrees et ferme la camera quand une action n'en a pas besoin (regles 4
+/// a 7, `video_sobre.dart`). Meme principe que [MotifEchecSalle] : seul le
+/// moteur qui sait le faire l'implemente ; ailleurs (demonstration, doubles
+/// de test), rien ne change.
+abstract interface class SobrieteVideo {
+  /// La situation de la salle vue de cet appareil, a chaque changement ;
+  /// [SituationVideo.horsSalle] quand l'ecran de la salle se ferme et que
+  /// l'appel continue. Une sortie de la salle ([VideoSessionProvider.quitter])
+  /// l'oublie : la seance suivante repart de rien.
+  void poserSituation(SituationVideo situation);
 }
 
 /// ENTREE-ROBUSTE : l'entree en salle a ete interrompue par une sortie (ou une

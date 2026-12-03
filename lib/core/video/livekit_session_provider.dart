@@ -13,6 +13,7 @@ import 'repli_audio.dart';
 import 'service_video.dart';
 import 'video_camarades.dart';
 import 'video_session_provider.dart';
+import 'video_sobre.dart';
 
 /// Le debit maximal de la video publiee, en bits par seconde : 1,2 Mbit/s
 /// pour une capture 720p. Mesure LiveKit du test K4 du directeur du
@@ -20,11 +21,31 @@ import 'video_session_provider.dart';
 /// 25/10 n'avait rien gagne sur le retard et degradait l'image ; le 720p de
 /// D15 (24/10/2026) est retabli, les couches basses servent les liens
 /// faibles.
-const int debitMaxVideo = 1200000;
+///
+/// VIDEO-SOBRE (directeur, 30/11/2026, regle 1) : lu dans LE point unique de
+/// la taille, [tailleVideoSalle] (`video_sobre.dart`), qui attend la
+/// decision du directeur et garde la valeur de D15 d'ici la.
+int get debitMaxVideo => tailleVideoSalle.debitMax;
 
 /// Le nombre d'images par seconde maximal de la video publiee (D15, retabli
-/// le 26/10/2026).
-const int imagesParSecondeMax = 30;
+/// le 26/10/2026), lu dans [tailleVideoSalle] (VIDEO-SOBRE, regle 1).
+int get imagesParSecondeMax => tailleVideoSalle.imagesParSeconde;
+
+/// VIDEO-SOBRE (regle 1) : la capture de la camera pour [taille]. Les tailles
+/// toutes pretes gardent le prereglage du SDK (dimensions et images par
+/// seconde de capture) ; 748 x 420 est pose sur mesure.
+lk.VideoParameters captureVideo(TailleVideoSalle taille) => switch (taille) {
+  TailleVideoSalle.p720 => lk.VideoParametersPresets.h720_169,
+  TailleVideoSalle.p540 => lk.VideoParametersPresets.h540_169,
+  TailleVideoSalle.p360 => lk.VideoParametersPresets.h360_169,
+  TailleVideoSalle.p420SurMesure => lk.VideoParameters(
+    dimensions: lk.VideoDimensions(taille.largeur, taille.hauteur),
+    encoding: lk.VideoEncoding(
+      maxBitrate: taille.debitMax,
+      maxFramerate: taille.imagesParSeconde,
+    ),
+  ),
+};
 
 /// Les reglages de la salle pour les reseaux faibles (decision du directeur
 /// du 25/10/2026, audit reseau, `docs/current/maquettes/salle/LOT-3-2026-10-25.md`
@@ -58,35 +79,44 @@ const int imagesParSecondeMax = 30;
 ///   l'attaque du mot qui suit. Une recitation ne se rogne pas.
 ///
 /// La voix passe aussi devant la video pour le debit (`bitratePriority`).
-lk.RoomOptions optionsSalle() => const lk.RoomOptions(
-  adaptiveStream: true,
-  dynacast: true,
-  defaultAudioCaptureOptions: lk.AudioCaptureOptions(),
-  defaultAudioPublishOptions: lk.AudioPublishOptions(
-    encoding: lk.AudioEncoding(
-      maxBitrate: debitVoix,
-      bitratePriority: lk.Priority.high,
-      networkPriority: lk.Priority.high,
-    ),
-    dtx: false,
-    red: redPourLeSdk,
-  ),
-  defaultCameraCaptureOptions: lk.CameraCaptureOptions(
-    params: lk.VideoParametersPresets.h720_169,
-  ),
-  defaultVideoPublishOptions: lk.VideoPublishOptions(
-    simulcast: true,
-    videoEncoding: lk.VideoEncoding(
-      maxBitrate: debitMaxVideo,
-      maxFramerate: imagesParSecondeMax,
-    ),
-    videoSimulcastLayers: <lk.VideoParameters>[
-      lk.VideoParametersPresets.h180_169,
-      lk.VideoParametersPresets.h360_169,
-    ],
-    degradationPreference: lk.DegradationPreference.maintainResolution,
-  ),
-);
+///
+/// **VIDEO-SOBRE (directeur, 30/11/2026)** : la voix ne change pas (tout le
+/// bloc audio est constant). Seule la couche haute de la video suit
+/// [taille], LE point unique de la regle 1 ([tailleVideoSalle], en attente de
+/// la decision : 720p d'ici la). `adaptiveStream` (chaque appareil ne recoit
+/// que la couche a la taille ou il l'affiche, et rien pour une piste qu'il
+/// n'affiche pas) et `dynacast` (une couche que personne ne recoit n'est plus
+/// encodee) restent actifs pour tous.
+lk.RoomOptions optionsSalle({TailleVideoSalle taille = tailleVideoSalle}) =>
+    lk.RoomOptions(
+      adaptiveStream: true,
+      dynacast: true,
+      defaultAudioCaptureOptions: const lk.AudioCaptureOptions(),
+      defaultAudioPublishOptions: const lk.AudioPublishOptions(
+        encoding: lk.AudioEncoding(
+          maxBitrate: debitVoix,
+          bitratePriority: lk.Priority.high,
+          networkPriority: lk.Priority.high,
+        ),
+        dtx: false,
+        red: redPourLeSdk,
+      ),
+      defaultCameraCaptureOptions: lk.CameraCaptureOptions(
+        params: captureVideo(taille),
+      ),
+      defaultVideoPublishOptions: lk.VideoPublishOptions(
+        simulcast: true,
+        videoEncoding: lk.VideoEncoding(
+          maxBitrate: taille.debitMax,
+          maxFramerate: taille.imagesParSeconde,
+        ),
+        videoSimulcastLayers: const <lk.VideoParameters>[
+          lk.VideoParametersPresets.h180_169,
+          lk.VideoParametersPresets.h360_169,
+        ],
+        degradationPreference: lk.DegradationPreference.maintainResolution,
+      ),
+    );
 
 /// Le debit de la voix, en bit/s (hors redondance).
 const int debitVoix = 32000;
@@ -349,7 +379,8 @@ class LiveKitSessionProvider
         DroitsPublicationVivants,
         FermetureParLeServeur,
         SonRecuBloque,
-        RecitantDeLaSalle {
+        RecitantDeLaSalle,
+        SobrieteVideo {
   /// Cree le fournisseur. [retablirPublication] est l'appel au serveur du
   /// filet de MICRO-AVANT-ENSEIGNANT ([FiletPublication]) ; sans lui, seul le
   /// webhook du serveur rend ses droits a l'eleve. [verifierSalle] est
@@ -1223,7 +1254,24 @@ class LiveKitSessionProvider
         camera: p.isCameraEnabled(),
         parle: p.isSpeaking,
         qualite: _traduireQualite(p.connectionQuality),
+        // VIDEO-SOBRE : l'image reellement recue, pour que le cadre se
+        // redessine quand un abonnement repris arrive ([_imageRecue]).
+        videoRecue: local ? p.isCameraEnabled() : _imageRecue(p),
       );
+
+  /// VIDEO-SOBRE : une camera de [p] est recue par cet appareil (abonnement
+  /// en place, piste arrivee, camera non coupee).
+  static bool _imageRecue(lk.Participant p) {
+    for (final lk.TrackPublication<lk.Track> publication
+        in p.videoTrackPublications) {
+      if (publication.subscribed &&
+          publication.track != null &&
+          !publication.muted) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   void _publierParticipants() {
     final lk.Room? salle = _salle;
@@ -1241,6 +1289,10 @@ class LiveKitSessionProvider
     ];
     _derniersParticipants = liste;
     _participants.add(liste);
+    // VIDEO-SOBRE, regle 3 (en attente) : la derniere parole de cet appareil.
+    if (salle.localParticipant?.isSpeaking ?? false) {
+      _derniereParole = DateTime.now();
+    }
     // MICRO-AVANT-ENSEIGNANT : l'enseignant est la et mon droit est encore
     // ferme ? Le filet le redemande au serveur.
     final bool enseignantPresent = enseignantDansLaSalle(liste);
@@ -1392,13 +1444,18 @@ class LiveKitSessionProvider
   }
 
   /// La regle ([videoRecue]) pour la camera de [distant].
-  bool _videoVoulue(lk.RemoteParticipant distant) => videoRecue(
-    regardEleve: roleEleve(_acces?.role),
-    local: false,
-    roleDistant: _roleDe(distant),
-    identite: distant.identity,
-    recitant: _recitant,
-  );
+  ///
+  /// VIDEO-SOBRE : et seulement si l'ecran de la salle montre des visages
+  /// ([videosAfficheesDe]) ; quand il n'a rien dit, la regle d'avant.
+  bool _videoVoulue(lk.RemoteParticipant distant) =>
+      (_videosAffichees ?? true) &&
+      videoRecue(
+        regardEleve: roleEleve(_acces?.role),
+        local: false,
+        roleDistant: _roleDe(distant),
+        identite: distant.identity,
+        recitant: _recitant,
+      );
 
   /// Aligne les abonnements video sur la regle ([accorderAbonnementsVideo]).
   /// Le son n'est jamais touche.
@@ -1413,10 +1470,20 @@ class LiveKitSessionProvider
   /// ET l'image de l'eleve ; et un participant qui arrive n'entendrait plus
   /// l'eleve tant que la liste n'est pas renvoyee. La regle tient donc par
   /// l'abonnement de qui regarde, pas par la publication.
+  ///
+  /// VIDEO-SOBRE (directeur, 30/11/2026) : des que l'ecran de la salle a dit
+  /// ce qu'il montre ([poserSituation]), la regle vaut pour TOUS les roles :
+  /// support ou tableau a l'ecran, autre ecran, arriere-plan, plus aucune
+  /// camera n'est recue ; les visages reviennent, les cameras voulues sont
+  /// rabonnees. Sans situation (observation, demonstration), l'enseignant et
+  /// l'observateur gardent le comportement d'avant.
   Future<void> _accorderVideos() async {
     final lk.Room? salle = _salle;
     final AccesSalle? acces = _acces;
-    if (salle == null || acces == null || !roleEleve(acces.role)) {
+    final bool? affichees = _videosAffichees;
+    if (salle == null ||
+        acces == null ||
+        (!roleEleve(acces.role) && affichees == null)) {
       return;
     }
     try {
@@ -1424,6 +1491,7 @@ class LiveKitSessionProvider
         roleLocal: acces.role,
         recitant: _recitant,
         videoSuspendue: _audioSeul || _repli.niveau == NiveauRepli.audioSeul,
+        videosAffichees: affichees,
         pistes: <PisteDistante>[
           for (final lk.RemoteParticipant distant
               in salle.remoteParticipants.values)
@@ -1440,6 +1508,102 @@ class LiveKitSessionProvider
       journalDev('salle : abonnements video non alignes : $e');
     }
     _publierParticipants();
+  }
+
+  // ---------------------------------------------------------------------
+  // VIDEO-SOBRE (directeur, 30/11/2026) : ne recevoir que les videos
+  // montrees, fermer la camera quand une action n'en a pas besoin.
+  // ---------------------------------------------------------------------
+
+  /// Ce que l'ecran de la salle a dit en dernier, ou `null` (rien depuis
+  /// l'entree : la regle d'avant ce lot).
+  SituationVideo? _situation;
+
+  /// Les videos des autres sont-elles recues ([videosAfficheesDe]) ?
+  bool? get _videosAffichees =>
+      videosAfficheesDe(_situation, auPremierPlan: _auPremierPlan);
+
+  /// Regle 3 (en attente) : la derniere parole de cet appareil, ou
+  /// l'ouverture de sa camera ; le silence se compte depuis.
+  DateTime? _derniereParole;
+
+  @override
+  void poserSituation(SituationVideo situation) {
+    final SituationVideo? avant = _situation;
+    if (avant == situation) {
+      return;
+    }
+    _situation = situation;
+    // Regles 4, 5 et 6 : un support partage, le tableau ouvert, la salle
+    // qui quitte l'ecran ferment la camera, une fois.
+    final RaisonCameraFermee? raison = fermetureCamera(
+      avant: avant,
+      apres: situation,
+    );
+    if (raison != null) {
+      unawaited(_fermerCamera(raison));
+    }
+    // Regle 7 et regle technique : ne recevoir que ce qui est montre.
+    unawaited(_accorderVideos());
+  }
+
+  /// Ferme la camera de cet appareil, sans geste de la personne.
+  ///
+  /// Elle n'est plus « voulue » : ni la reprise apres une coupure, ni la fin
+  /// d'un repli du reseau, ni la fin de l'« audio seul » ne la rouvriront.
+  /// **Elle ne se rallume jamais seule** (decision du 25/10/2026 : la camera
+  /// ne s'allume que d'un appui) ; la personne la rallume quand elle veut.
+  /// Le micro n'est jamais touche.
+  Future<void> _fermerCamera(RaisonCameraFermee raison) async {
+    _cameraAvantDegradation = false;
+    final lk.LocalParticipant? local = _salle?.localParticipant;
+    if (local == null || !local.isCameraEnabled()) {
+      return;
+    }
+    try {
+      await local.setCameraEnabled(false);
+    } catch (e) {
+      journalDev('salle : camera non fermee (${raison.name}) : $e');
+      return;
+    }
+    journalDev('salle : camera fermee (${raison.name})');
+    _publierParticipants();
+  }
+
+  /// Vrai quand l'eleve de cet appareil a la parole : le serveur dit qu'il
+  /// recite (metadonnees de la salle).
+  bool get _jAiLaParole {
+    final String? moi = _salle?.localParticipant?.identity;
+    return moi != null && moi.isNotEmpty && moi == _recitant;
+  }
+
+  /// Regle 3 (en attente de la decision, [regleEleveSilencieux]) : ferme la
+  /// camera de l'eleve qui ne parle pas, selon la voie choisie. Tant que la
+  /// decision n'est pas transmise, ne fait rien.
+  void _veillerEleveSilencieux() {
+    if (regleEleveSilencieux == RegleEleveSilencieux.enAttente) {
+      return;
+    }
+    final lk.LocalParticipant? local = _salle?.localParticipant;
+    if (local == null) {
+      return;
+    }
+    final DateTime maintenant = DateTime.now();
+    if (cameraEleveAFermer(
+      eleve: roleEleve(_acces?.role),
+      cameraOuverte: local.isCameraEnabled(),
+      aLaParole: _jAiLaParole,
+      silence: maintenant.difference(_derniereParole ?? maintenant),
+    )) {
+      unawaited(_fermerCamera(RaisonCameraFermee.eleveSilencieux));
+    }
+  }
+
+  /// Le battement regulier de la salle ouverte : le repli du reseau, et la
+  /// regle 3 quand elle sera decidee.
+  void _battre() {
+    unawaited(_battreRepli());
+    _veillerEleveSilencieux();
   }
 
   @override

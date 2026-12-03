@@ -103,25 +103,41 @@ abstract interface class PisteDistante {
 ///   suspendue ([videoSuspendue] : « audio seul » demande, ou repli d'un lien
 ///   mauvais) ; ailleurs, rien n'est rabonne ici : l'enseignant et
 ///   l'observateur gardent exactement le comportement d'avant ce lot.
+///
+/// VIDEO-SOBRE (directeur, 30/11/2026) : [videosAffichees] dit si l'ecran de
+/// la salle montre des visages (`videosAfficheesDe`, `video_sobre.dart`) :
+///
+/// - `null` : l'ecran n'a rien dit, la regle ci-dessus, inchangee ;
+/// - faux (support ou tableau a l'ecran, autre ecran, arriere-plan) :
+///   TOUTES les cameras recues sont desabonnees, quel que soit le role ;
+/// - vrai (mode Classe) : la regle des camarades, et, pour tout role, une
+///   camera voulue que la sobriete avait desabonnee est rabonnee (sauf
+///   image suspendue).
 Future<void> accorderAbonnementsVideo({
   required String roleLocal,
   required String? recitant,
   required Iterable<PisteDistante> pistes,
   bool videoSuspendue = false,
+  bool? videosAffichees,
 }) async {
   final bool eleve = roleEleve(roleLocal);
+  // Qui peut rabonner ici : l'eleve (regle des camarades), et tout role
+  // quand l'ecran de la salle dit que les visages sont montres.
+  final bool rabonne = (eleve || videosAffichees == true) && !videoSuspendue;
   for (final PisteDistante piste in pistes.toList()) {
     if (!piste.estVideo) continue;
-    final bool voulue = videoRecue(
-      regardEleve: eleve,
-      local: false,
-      roleDistant: piste.role,
-      identite: piste.identite,
-      recitant: recitant,
-    );
+    final bool voulue =
+        videosAffichees != false &&
+        videoRecue(
+          regardEleve: eleve,
+          local: false,
+          roleDistant: piste.role,
+          identite: piste.identite,
+          recitant: recitant,
+        );
     if (!voulue && piste.abonnee) {
       await piste.desabonner();
-    } else if (voulue && !piste.abonnee && eleve && !videoSuspendue) {
+    } else if (voulue && !piste.abonnee && rabonne) {
       await piste.abonner();
     }
   }
