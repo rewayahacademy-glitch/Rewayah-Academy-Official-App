@@ -104,7 +104,7 @@
     const W = hote.clientWidth, H = hote.clientHeight;
     const serree = opts.marges === 'serree';
     // Cotes en corps (em) : marge de papier, bandes de tete et de pied.
-    const mx = serree ? 0.62 : 1.65, my = serree ? 0.35 : 0.6, tete = 1.5, pied = 1.55, hl = 1.95;
+    const mx = serree ? 0.62 : 2.0, my = serree ? 0.35 : 0.6, tete = 1.5, pied = 1.55, hl = 1.95;
     const nb = 15;
     const wEm = ref + 2 * mx, hEm = nb * hl + tete + pied + 2 * my;
     let em = opts.em || Math.min(W / wEm, H ? H / hEm : Infinity);
@@ -124,6 +124,7 @@
     el.style.setProperty('--hl', hlFin + 'em');
     el.dataset.page = numero;
     const cote = opts.cote || (numero % 2 ? 'droite' : 'gauche');
+    const orn = () => '<s class="orn-c"></s><s class="orn-p"></s><s class="orn-c"></s>';
 
     const hizbQ = page.quarts.length ? page.quarts[0] : null;
     const nomQuart = (q) => ['الحزب', 'ربع الحزب', 'نصف الحزب', 'ثلاثة أرباع الحزب'][(q - 1) % 4] + ' ' + ar(Math.floor((q - 1) / 4) + 1);
@@ -144,7 +145,7 @@
       d.className = 'mp-l';
       if (l.type === 'H') {
         d.classList.add('mp-sourate');
-        d.innerHTML = '<span class="mp-cartouche"><i></i><b>سُورَةُ ' + D.noms[l.sourate - 1] + '</b><i></i></span>';
+        d.innerHTML = '<span class="mp-cartouche"><s class="orn-p"></s><i></i><b>سُورَةُ ' + D.noms[l.sourate - 1] + '</b><i></i><s class="orn-p"></s></span>';
       } else if (l.type === 'B') {
         d.classList.add('mp-basmala');
         d.textContent = D.basmala;
@@ -181,6 +182,13 @@
     p.className = 'mp-pied';
     p.innerHTML = '<span class="mp-num">' + ar(numero) + '</span>';
     el.appendChild(p);
+    // L'ornement de la marque de l'application, au milieu du cadre en haut et en bas (CadreMushaf).
+    for (const pos of ['haut', 'bas']) {
+      const o = document.createElement('div');
+      o.className = 'mp-orn mp-orn-' + pos;
+      o.innerHTML = orn();
+      el.appendChild(o);
+    }
 
     // Les bornes dans la marge exterieure, a la hauteur de la ligne qui porte le signe.
     const bornes = [];
@@ -193,18 +201,17 @@
     if (hizbQ != null && rangSigne >= 0) {
       const q = (hizbQ - 1) % 4, h = Math.floor((hizbQ - 1) / 4) + 1;
       const debutJuz = q === 0 && h % 2 === 1;
+      // Le signe reste dans la ligne ; l'indication ecrite va dans la marge exterieure, hors du cadre.
       bornes.push({ rang: rangSigne, classe: debutJuz ? 'mp-borne-juz' : '',
-        html: debutJuz ? '<b>الجزء</b><em>' + ar(page.juz) + '</em>'
-          : '<b>' + ['حزب', 'ربع', 'نصف', 'ثلاثة أرباع'][q] + '</b><em>' + ar(h) + '</em>' });
+        html: debutJuz ? 'الجزء <em>' + ar(page.juz) + '</em>' : nomQuart(hizbQ).replace(/ (\S+)$/, ' <em>$1</em>') });
     }
-    if (rangSajda >= 0) bornes.push({ rang: rangSajda, classe: 'mp-borne-sajda', html: '<b>سجدة</b>' });
+    if (rangSajda >= 0) bornes.push({ rang: rangSajda, classe: 'mp-borne-sajda', html: 'سجدة' });
     // Les pages 1 et 2 (ouverture) n'ont pas de borne dans la marge : leur bande de tete dit le juz.
-    for (const b of (page.numero <= 2 ? [] : bornes)) {
+    // Au telephone la marge est trop etroite : le signe reste dans la ligne et le nom du quart est dans la tete.
+    for (const b of (page.numero <= 2 || serree ? [] : bornes)) {
       const m = document.createElement('div');
       m.className = 'mp-borne mp-borne-' + cote + ' ' + b.classe;
-      m.innerHTML = serree ? '<span>۞</span>' : b.html;
-      if (serree && b.classe === 'mp-borne-sajda') m.innerHTML = '<span>۩</span>';
-      const nbLignes = lignesPage.length;
+      m.innerHTML = '<span>' + b.html + '</span>';
       m.style.top = 'calc(var(--my) + ' + tete + 'em + ' + (b.rang + 0.5) + ' * var(--hl))';
       el.appendChild(m);
     }
@@ -225,7 +232,7 @@
       if (l.type === 'H') {
         const h = document.createElement('div');
         h.className = 'la-sourate';
-        h.innerHTML = '<span class="mp-cartouche"><i></i><b>سُورَةُ ' + D.noms[l.sourate - 1] + '</b><i></i></span>';
+        h.innerHTML = '<span class="mp-cartouche"><s class="orn-p"></s><i></i><b>سُورَةُ ' + D.noms[l.sourate - 1] + '</b><i></i><s class="orn-p"></s></span>';
         hote.appendChild(h); par = null;
       } else if (l.type === 'B') {
         const b = document.createElement('div'); b.className = 'la-basmala'; b.textContent = D.basmala; hote.appendChild(b); par = null;

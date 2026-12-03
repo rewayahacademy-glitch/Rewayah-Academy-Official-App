@@ -24,8 +24,8 @@ Une ligne sans phrase du directeur n'existe pas. Tout ce qui n'est pas dans ce t
 | Élément | Avant → après | Phrase du directeur (PDF du 01/12) |
 | :-- | :-- | :-- |
 | Papier de la page | Même couleur que le fond → papier blanc (`surfaceRaised`) sur le fond de l'application, bord net. Aucune ombre | p. 1 : « il faut que la page du coran se détache un peu de l'arrière plan » ; « adopter un arrière plan plus claire pour la page du coran » ; p. 11 : « il est fondu avec l'arrière plan » |
-| Cadre de la page | Un ornement en haut et un en bas → un cadre fermé sur les quatre côtés, deux filets | p. 1 : « ajoute aussi un cadre plus solide » |
-| Bornes de juz, de hizb, de quart, de sajda | Seulement le juz et le quart en petit dans la tête de page → la tête de page garde sourate et juz ; une borne dans la marge extérieure à la hauteur de la ligne ; au téléphone un petit signe sur le cadre et le nom du quart dans la tête | p. 1 : « il faut que les bornes de juz/hizb et autres aient une place (n'oublie pas la version mobile "plus délicat") » |
+| Cadre de la page | Un ornement en haut et un en bas → un cadre fermé sur les quatre côtés, deux filets, avec l'ornement de la marque de l'application conservé en haut et en bas | p. 1 : « ajoute aussi un cadre plus solide » |
+| Bornes de juz, de hizb, de quart, de sajda | Seulement le juz et le quart en petit dans la tête de page → le signe ۞ reste dans la ligne ; l'indication écrite va dans la marge extérieure, hors du cadre, à la hauteur de la ligne, sans fond ni médaillon ; au téléphone le signe reste dans la ligne et le nom du quart est dans la tête de page | p. 1 : « il faut que les bornes de juz/hizb et autres aient une place (n'oublie pas la version mobile "plus délicat") » ; 03/12, capture 20 annotée : « C'est mal fait pour la borne » ; « ne supprime pas non plus tout le branding de marque, l'arche, le logo quand c'est nécessaire » |
 | Encre du texte | Inchangée par défaut (le papier plus clair suffit à monter le contraste) ; un essai d'encre renforcée est montré à côté, au choix du directeur | p. 1 : « rendre le texte plus lisible en ajoutant plus d'opacité, ou couleur plus sombre "à modérer" et proposer une maquette avant » |
 | Lignes de la page 2 et lignes trop vides | Mots écartelés → lignes centrées, mots élargis de 4 % au plus | p. 1 : « corriger les quelques erreurs d'encodages qui persistent et force les mots parfois à s'étirer comme le verset 5 de la 2ème sourate » |
 | Choix du rendu (même place : début de la rangée sous le titre ; au téléphone, replié sous la même icône) | « Page du mushaf · Lecture agrandie », deux pages automatiques → « Une page · Deux pages · Lecture agrandie » ; « Deux pages » n'est offert que là où deux pages tiennent | p. 12 : « l'affichage à deux page doit resté, mais à combiner avec celui d'une page par écran et améliorer les deux » |
@@ -72,9 +72,11 @@ Le choix est gardé par personne et par appareil. Une page reçue de la classe s
   `surfaceCanvas`, la même couleur que le fond : c'est la cause du « fondu ».
 - **Bord** : un filet net autour du papier. **Aucune ombre** : la page est posée, elle ne flotte pas.
 - **Cadre** : deux filets `surfacePrimary` fermés sur les quatre côtés (1,5 point et 0,75 point à 55 %), dans la marge
-  du papier. Il remplace l'ornement du haut et du bas (`CadreMushaf`). Deux traits, aucun motif (décision du
-  11/10/2026 : « plus c'est simple et moins chargé mieux c'est »). Le logo n'entre pas dans la page.
-- **Marges du papier**, en corps du texte : 1,65 de chaque côté sur tablette et ordinateur (la place des bornes),
+  du papier. Il garde l'ornement de la marque de l'application (`CadreMushaf` : un plein entre deux contours, au milieu du cadre en
+  haut et en bas) et celui du cartouche des sourates (`FiletsCartoucheMushaf`), tels qu'ils sont dessinés aujourd'hui
+  (03/12 : « ne supprime pas non plus tout le branding de marque, l'arche »). Seuls les filets latéraux sont ajoutés.
+  Le logo lui-même n'entre jamais sur une page du Coran.
+- **Marges du papier**, en corps du texte : 2,0 de chaque côté sur tablette et ordinateur (la place des bornes, hors du cadre),
   0,62 au téléphone ; 0,6 en haut et en bas.
 - **Tête de page** (1,5 corps) : nom de la sourate à droite, juz à gauche, en `inkMuted`, comme aujourd'hui ; un filet
   la sépare du texte d'un bord du cadre à l'autre.
@@ -88,14 +90,25 @@ Le choix est gardé par personne et par appareil. Une page reçue de la classe s
 | Borne | Sur tablette et ordinateur | Au téléphone |
 | :-- | :-- | :-- |
 | Sourate, juz de la page | Tête de page | Tête de page |
-| Début d'un quart de hizb (ربع, نصف, ثلاثة أرباع), d'un hizb | Médaillon `washAccent` à filet, dans la marge extérieure, à la hauteur de la ligne qui porte le signe ۞ : le mot et le numéro du hizb | Petit signe rond à cheval sur le cadre, à la hauteur de la ligne ; le nom entier (« نصف الحزب ٤٧ ») au centre de la tête de page, en `inkAccent` |
-| Début d'un juz | Le même médaillon, à double filet : « الجزء » et son numéro. Pas d'aplat saturé | Signe rond à double filet ; « الجزء » dans la tête |
-| Sajda | Médaillon « سجدة » à la hauteur du signe ۩ | Signe rond ۩ |
+| Début d'un quart de hizb (ربع الحزب, نصف الحزب, ثلاثة أرباع الحزب), d'un hizb (الحزب) | Le signe ۞ reste dans la ligne, à l'endroit où commence le quart. L'indication écrite et le numéro du hizb sont dans la marge extérieure, hors du cadre, à la hauteur de la ligne du signe : petit texte `surfacePrimary`, sans fond, sans trait | Le signe ۞ reste dans la ligne ; le nom entier (« نصف الحزب ٤٧ ») est au centre de la tête de page, à côté du juz, en `inkAccent`. Rien sur le cadre |
+| Début d'un juz | « الجزء » et son numéro, même place, un peu plus grand | Le nom du hizb dans la tête ; le juz y est déjà |
+| Sajda | « سجدة » dans la marge, à la hauteur du signe ۩ | Le signe ۩ reste dans la ligne |
 | Numéro de page | Pied de page | Pied de page |
 
-Marge extérieure : à droite pour une page impaire, à gauche pour une page paire, comme dans le livre. Quand un quart
-commence avec une sourate (pas de signe dans le texte), la borne se pose sur la première ligne de la sourate. Les
-pages 1 et 2 n'ont pas de borne de marge.
+**La règle de la borne (03/12, après « C'est mal fait pour la borne »).** Elle suit l'usage du Mushaf de Médine
+(Complexe du roi Fahd) : le signe ۞ est dans le texte, à l'endroit exact où commence le quart, la moitié ou le hizb ;
+la mention (« ربع الحزب », « نصف الحزب », « ثلاثة أرباع الحزب », « الحزب n ») est écrite dans la marge extérieure,
+en face de la ligne du signe, entièrement hors du cadre. Elle ne touche ni le cadre ni le texte. L'ancien médaillon à
+cheval sur le cadre est supprimé. Marge extérieure : à droite pour une page impaire, à gauche pour une page paire ;
+en une seule page, le bord de fin de la ligne (à gauche en arabe). Au téléphone la marge (0,62 corps) est trop étroite :
+le signe reste dans la ligne et la mention va dans la tête de page. **Non vérifié sur un exemplaire imprimé** : cette
+règle vient de ma connaissance de l'usage, pas d'un Mushaf de Médine ouvert devant moi ; le directeur, qui en a un,
+tranche. Autre limite : le texte de ces maquettes ne porte le signe ۞ que sur deux des quinze pages ; quand le signe
+manque (la page 467, par exemple), la mention est posée sur la première ligne de texte après le cadre de la sourate,
+ce qui est une position choisie, pas celle de l'édition. Aucun signe n'est inventé dans la ligne.
+
+Quand un quart commence avec une sourate (pas de signe dans le texte), la borne se pose sur la première ligne de
+texte après la sourate. Les pages 1 et 2 n'ont pas de borne de marge.
 
 Donnée : tout est déjà dans la page (`juz;hizb;rub;quarts`, signes U+06DE et U+06E9 dans le texte). Rien à demander
 au serveur.

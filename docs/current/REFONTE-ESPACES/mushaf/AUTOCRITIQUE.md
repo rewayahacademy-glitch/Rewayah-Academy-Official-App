@@ -70,7 +70,7 @@ Motifs interdits retirés :
 | Motif | Où il était | Remplacé par |
 | :-- | :-- | :-- |
 | Ombre sur ce qui ne flotte pas | Le papier de la page, le papier de la lecture agrandie, les flèches, le segment choisi, la barre de l'élève | Un bord net, aucune ombre. Les ombres restent sur la feuille, la boîte, le menu du verset et la languette, qui flottent |
-| Puce saturée à texte blanc | La borne de juz (médaillon violet plein), le juz lu dans la grille, le numéro de la sourate lue | Fond doux, texte foncé, filet (double pour le juz) |
+| Puce saturée à texte blanc | La borne de juz (médaillon violet plein, remplacé le 03/12 par un petit texte dans la marge, sans fond), le juz lu dans la grille, le numéro de la sourate lue | Fond doux, texte foncé, filet (double pour le juz) |
 | Pastille teintée répétée sur chaque ligne du sommaire | Le numéro de chaque sourate dans un rond teinté | Un numéro nu |
 | Barre de couleur sur un seul côté | La barre du bas avait un filet et une ombre sur son seul bord haut | Barre retirée |
 
@@ -94,7 +94,7 @@ sur une table et non à un texte flottant. La planche `40-…` montre la différ
 
 ### Hiérarchie
 Titre (nom de la sourate), position, page : trois niveaux nets. Le choix de l'affichage est à sa place actuelle. Les bornes de marge sont discrètes : c'est voulu (elles ne doivent pas concurrencer le texte), mais
-à 1280 le mot dans le médaillon reste petit.
+à 1280 le mot de la borne, dans la marge, reste petit (corrigé le 03/12 : marge de 2,0 corps, texte hors du cadre).
 
 ### Cohérence
 Couleurs, rayons et espacements pris dans la palette et l'échelle du dépôt (4 à 64). Un seul violet. Icônes dessinées

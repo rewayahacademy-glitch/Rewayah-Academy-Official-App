@@ -180,7 +180,7 @@ function peindre() {
     return;
   }
   const hotes = [...document.querySelectorAll('.hote')];
-  const o = { regle: 'proposee', marges: gabarit === 'tel' ? 'serree' : 'large', surlignes, encre, pleineHauteur: gabarit === 'tel' };
+  const o = { cote: hotes.length === 1 ? 'gauche' : undefined, regle: 'proposee', marges: gabarit === 'tel' ? 'serree' : 'large', surlignes, encre, pleineHauteur: gabarit === 'tel' };
   // Deux pages en vis-a-vis ont le meme corps : le plus petit des deux.
   const ems = hotes.map((h) => (composerPageMushaf(h, +h.dataset.page, o) || {}).em).filter(Boolean);
   if (hotes.length > 1) hotes.forEach((h) => composerPageMushaf(h, +h.dataset.page, Object.assign({ em: Math.min(...ems) }, o)));
