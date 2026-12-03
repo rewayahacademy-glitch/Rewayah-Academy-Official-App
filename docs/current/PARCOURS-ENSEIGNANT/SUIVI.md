@@ -105,7 +105,7 @@ directeur du 19/11 : **l'espace de l'élève**, qui viendra après.
 
 | | Lot | Contenu | Dépend de | Statut |
 | :-- | :--- | :--- | :--- | :--- |
-| [ ] | PE-F1 | Nouvelle famille d'icônes fixes, dans le seul fichier `app_icons.dart` | Q7 | pas commencé |
+| [ ] | PE-F1 | Nouvelle famille d'icônes fixes, dans le seul fichier `app_icons.dart` | Q7 | 03/12 : planche de choix remise (`docs/current/REFONTE-ESPACES/icones/planche-familles.html` : A Tabler, B Lucide, Phosphor en référence ; recommandation A, trait 1,75), branche `claude/jolly-turing-urmofs-c5-icones` ; **attend le choix du directeur** et son accord pour déclarer la police dans `pubspec.yaml` |
 | [ ] | PE-F2 | Une quinzaine d'icônes animées (barre du bas, cloche, envoyer, succès, épingler) | Q7 (paquet Lottie, `pubspec.yaml`) ; licence à vérifier | pas commencé |
 | [ ] | PE-F3 | Le langage de mouvement : ressort, rebond, élastique, liquide, reflet ; décision datée qui amende `DECISION-MOUVEMENT`, puis les composants communs (§12.3) | références du directeur ; PE-P1 | en partie : ressorts dans `AppMouvement` (#642, #648) ; la décision datée n'est pas écrite |
 | [ ] | PE-F4 | Les coins justes : courbe continue et rayon intérieur = rayon extérieur − marge, dans `AppRadius` et les composants communs (§13.2) | dans main (#642) ; non prouvé en production |
