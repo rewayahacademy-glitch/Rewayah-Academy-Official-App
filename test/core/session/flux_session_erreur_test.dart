@@ -5,6 +5,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -145,6 +146,35 @@ void main() {
   });
 
   group('estRetourAuthentification', () {
+    test('main.dart branche le predicat a l initialisation de Supabase', () {
+      final String main = File('lib/main.dart').readAsStringSync();
+      final int debut = main.indexOf('Future<void> _initialiserSupabase()');
+      expect(debut, greaterThan(0));
+      final int ligne = main.indexOf(
+        'detectSessionInUriPredicate: estRetourAuthentification',
+      );
+      expect(ligne, greaterThan(debut), reason: 'le predicat n est pas pose');
+    });
+
+    test('code PKCE dans la requete, route dans le fragment : un retour', () {
+      expect(
+        estRetourAuthentification(Uri.parse('https://app/?code=X#/connexion')),
+        isTrue,
+      );
+    });
+
+    test(
+      'invitation de foyer : son code est dans le fragment, pas un retour',
+      () {
+        expect(
+          estRetourAuthentification(
+            Uri.parse('https://app/#/connexion?mode=creer&foyer=1&code=ABCD'),
+          ),
+          isFalse,
+        );
+      },
+    );
+
     test('le lien d\'invitation n\'est pas un retour d\'authentification', () {
       expect(
         estRetourAuthentification(

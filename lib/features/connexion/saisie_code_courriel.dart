@@ -17,13 +17,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
+import '../../core/agent/recharger_adresse.dart';
 import '../../core/auth/service_auth.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/observabilite/journal_dev.dart';
+import '../../core/observabilite/supervision.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/lien_fleche.dart';
 import 'coquille_entree.dart';
 
 /// Le nombre de chiffres du code du courriel de connexion.
@@ -60,6 +64,10 @@ class SaisieCodeCourriel extends ConsumerStatefulWidget {
   /// La cle du bouton de validation (tests).
   static const Key cleBouton = ValueKey<String>('connexion-code-valider');
 
+  /// La cle du lien « Recharger la page », apres un code accepte resté sans
+  /// suite (tests).
+  static const Key cleRecharger = ValueKey<String>('connexion-code-recharger');
+
   @override
   ConsumerState<SaisieCodeCourriel> createState() => _SaisieCodeState();
 }
@@ -70,8 +78,15 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
   bool _accepte = false;
   String? _erreur;
 
+  /// Vrai quand le code a ete accepte mais que l'ecran est encore la
+  /// [AppDelais.chargementProlonge] plus tard (relecture en echec et aucun
+  /// evenement de connexion) : la phrase et « Recharger la page » s'affichent.
+  bool _sansSuite = false;
+  Timer? _attenteSortie;
+
   @override
   void dispose() {
+    _attenteSortie?.cancel();
     _code.dispose();
     super.dispose();
   }
@@ -109,6 +124,13 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
           .read(serviceAuthProvider)
           .verifierCodeCourriel(widget.courriel, code);
       _accepte = true;
+      // L1-SESSION : si l'ecran est encore la dans 8 s, la personne n'attend
+      // pas un bouton qui tourne sans fin ; on lui dit quoi faire.
+      _attenteSortie = Timer(AppDelais.chargementProlonge, () {
+        if (mounted) {
+          setState(() => _sansSuite = true);
+        }
+      });
       await _sortirApresCodeAccepte();
     } on AuthException {
       if (mounted) {
@@ -136,8 +158,13 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
     try {
       await ref.read(sessionProvider.notifier).relireSession();
     } on Object catch (e) {
-      journalDev(
-        'Code accepte, relecture de session en echec (${e.runtimeType}).',
+      // Le type seul : ni adresse, ni code, ni jeton.
+      final String type = e.runtimeType.toString();
+      journalDev('Code accepte, relecture de session en echec ($type).');
+      Supervision.miette(
+        categorie: 'session',
+        message: 'code_accepte_relecture_echec',
+        donnees: <String, Object?>{'type': type},
       );
     }
     if (mounted) {
@@ -185,6 +212,22 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
           affirmee: widget.surCarte,
           pleineLargeur: true,
         ),
+        if (_sansSuite) ...<Widget>[
+          Ecart.vLg,
+          Semantics(
+            liveRegion: true,
+            child: Text(t.connexion.code.sansSuite, style: textes.bodyMedium),
+          ),
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: SaisieCodeCourriel.cleRecharger,
+              libelle: t.connexion.controle.rechargerPage,
+              onPress: rechargerAdresse,
+            ),
+          ),
+        ],
       ],
     );
   }

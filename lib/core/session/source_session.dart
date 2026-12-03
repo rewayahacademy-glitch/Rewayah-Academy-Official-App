@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/enums.dart';
 import '../observabilite/journal_dev.dart';
+import '../observabilite/supervision.dart';
 import '../theme/app_delais.dart';
 import 'claims_jwt.dart';
 import 'session_state.dart';
@@ -38,10 +39,18 @@ final ValueNotifier<bool> sessionTermineeParLeServeur = ValueNotifier<bool>(
 
 /// Journalise une erreur du flux de session, sans le fermer (L1-SESSION).
 ///
-/// Seul le type est ecrit : le message d'une erreur d'authentification peut
-/// porter une adresse ou un code.
+/// En production aussi : une miette de supervision (categorie `session`),
+/// jointe a la prochaine erreur envoyee. Seul le TYPE de l'erreur est ecrit :
+/// le message d'une erreur d'authentification peut porter une adresse, un
+/// code ou un jeton, et rien de cela ne quitte l'appareil.
 void journaliserErreurFluxSession(Object erreur, [StackTrace? _]) {
-  journalDev('Flux de session : erreur ignoree (${erreur.runtimeType}).');
+  final String type = erreur.runtimeType.toString();
+  journalDev('Flux de session : erreur ignoree ($type).');
+  Supervision.miette(
+    categorie: 'session',
+    message: 'flux_auth_erreur_ignoree',
+    donnees: <String, Object?>{'type': type},
+  );
 }
 
 /// La source reelle : Supabase.

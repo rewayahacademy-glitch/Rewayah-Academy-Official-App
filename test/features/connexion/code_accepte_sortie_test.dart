@@ -133,6 +133,41 @@ void main() {
     expect(auth.codesVerifies, hasLength(1));
   });
 
+  testWidgets(
+    'code accepte sans suite 8 s : la phrase et « Recharger la page »',
+    (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1200);
+      addTearDown(tester.view.reset);
+      final FauxServiceAuth auth = FauxServiceAuth();
+      await tester.pumpWidget(
+        hote(
+          const ConnexionPage(mode: ModeConnexion.connexion),
+          surcharges: <Override>[
+            serviceAuthProvider.overrideWithValue(auth),
+            demoAuthActiveProvider.overrideWithValue(false),
+            environnementConnexionProvider.overrideWithValue('production'),
+            // La relecture rend toujours « deconnecte » et aucun evenement
+            // n'arrive : l'ecran reste.
+            sansPersonneConnectee(),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _jusquAuCode(tester);
+      await tester.tap(find.byKey(SaisieCodeCourriel.cleBouton));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 7));
+      expect(find.text(t.connexion.code.sansSuite), findsNothing);
+      expect(find.byKey(SaisieCodeCourriel.cleRecharger), findsNothing);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text(t.connexion.code.sansSuite), findsOneWidget);
+      expect(find.byKey(SaisieCodeCourriel.cleRecharger), findsOneWidget);
+      expect(auth.codesVerifies, hasLength(1));
+    },
+  );
+
   // R3 : la preuve en image (CAPTURE_DIR, sinon sautee), 390 de large.
   group('captures L1-SESSION', skip: capture.sautSansCapture, () {
     setUpAll(capture.chargerPolicesDuDepot);
