@@ -177,288 +177,436 @@ mark.m { background: #E7DAFB; color: var(--inkFort); border-radius: 6px; padding
 .v.s .txt { flex: 0 0 auto; font-size: 24px; }
 .v.s + .v.s { border-top: 1px solid var(--filet); }
 
+
+/* Revue du 03/12 : barre du bas au telephone (navigation actuelle), Mushaf ligne par ligne, Interface guidee. */
+.barre-bas { display: flex; background: var(--raised); border-top: 1px solid var(--filet); }
+.barre-bas .bb { flex: 1; text-align: center; padding: 12px 4px; min-height: 56px; font-size: 13px; color: var(--inkMuted); font-weight: 500; }
+.barre-bas .bb.actif { color: var(--inkWashAccent); font-weight: 700; }
+.barre-bas .bb.actif::before { content: ''; display: block; width: 32px; height: 4px; margin: 0 auto 6px; border-radius: 2px; background: var(--primaire); }
+@media (min-width: 840px) { .barre-bas { display: none; } }
+.lm { font-family: 'UthmanicHafs'; font-size: 25px; line-height: 2.1; text-align: justify; text-align-last: justify; white-space: nowrap; }
+.lm.centre { text-align: center; text-align-last: center; }
+@media (max-width: 480px) { .lm { font-size: 17px; } .mushaf { padding: 12px; } }
+.ar-in { font-family: "UthmanicHafs"; font-size: 18px; }
+.lg.ch { cursor: pointer; } .lg.ch.fait { background: var(--washAccent); }
+.praxis-bulle { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.praxis { width: 96px; height: 96px; border-radius: 50%; flex: 0 0 96px; }
+.bulle { background: var(--raised); border: 1px solid var(--filet); border-radius: 20px; padding: 16px 20px; }
+.bulle p { margin: 0 0 8px; font-family: 'DMSans'; font-size: 22px; font-weight: 700; }
+.ecouter { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 700; }
+.chemin { display: flex; flex-direction: column; gap: 16px; }
+.etape { display: block; background: var(--raised); border: 1px solid var(--filet); border-radius: 20px; padding: 20px; color: inherit; }
+.etape.ouverte { text-align: center; border: 2px solid var(--primaire); }
+.etape-tete { display: flex; align-items: center; gap: 16px; text-align: start; }
+.etape-tete > div { flex: 1; }
+.etape .quoi { font-family: 'DMSans'; font-size: 22px; font-weight: 700; }
+.etape .det { color: var(--inkMuted); }
+.etape .det.petit { font-size: 14px; margin-top: 12px; }
+.img-page { width: 56px; height: 64px; flex: 0 0 56px; }
+.etape .ar-g { font-family: 'UthmanicHafs'; font-size: 34px; line-height: 1.8; margin: 8px 0 0; }
+.parts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; margin-top: 16px; }
+.parts .ronds { justify-content: flex-start; margin: 0; }
+.etape:not(.ouverte) .rond { width: 32px; height: 32px; font-size: 13px; }
+.etape:not(.ouverte) > .ronds { justify-content: flex-start; margin-top: 12px; }
 </style>
 </head>
 <body>
 
-<!-- 1. ENSEIGNANT : la page faite, en aperçu -->
-<section class="ecran" id="liste"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+<section class="ecran" id="liste"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Aujourd'hui</a><a class="nav">Classes</a><a class="nav">Messages</a><a class="nav">Compte</a></nav>
   <main class="principal">
-    <header class="haut"><button class="retour" aria-label="Retour à ma journée">&#8249;</button><span class="titre">Point de fin de séance</span></header>
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Point de fin de séance</span></header>
     <div class="colonne">
       <div class="contexte"><strong>Classe Nour</strong> · mardi 3 décembre, 17 h
         <div class="faits"><span class="fait">Séance tenue · 58 min</span><span class="fait">4 élèves présents</span><span class="fait">Reprise au début : Al-ʿĀdiyāt 6</span></div></div>
       <h1 class="grand-titre">Quel est le dernier verset appris ?</h1>
       <p class="aide">Touchez-le : c'est enregistré tout de suite, et vous pourrez annuler.</p>
       <div class="feuille">
-<div class="page-tete">Page 599 du Mushaf</div>
-<div class="sourate suite"><span class="snl">Al-Bayyina · suite</span></div>
-<button class="v " aria-label="Al-Bayyina, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">جَزَآؤُهُمْ عِندَ رَبِّهِمْ …</span></button>
-<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</span><span class="snl">Az-Zalzala · sourate 99 · 8 versets</span></div>
-<button class="v " aria-label="Az-Zalzala, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">إِذَا زُلْزِلَتِ ٱلْأَرْضُ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَقَالَ ٱلْإِنسَٰنُ مَا …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">بِأَنَّ رَبَّكَ أَوْحَىٰ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَمَن يَعْمَلْ مِثْقَالَ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَمَن يَعْمَلْ مِثْقَالَ …</span></button>
-<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ العَادِيَات</span><span class="snl">Al-ʿĀdiyāt · sourate 100 · 11 versets</span></div>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">وَٱلْعَٰدِيَٰتِ ضَبْحًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُورِيَٰتِ قَدْحًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُغِيرَٰتِ صُبْحًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">فَأَثَرْنَ بِهِۦ نَقْعًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">فَوَسَطْنَ بِهِۦ جَمْعًا</span></button>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ …</span></button>
+<div class="page-tete">Page 600 du Mushaf · reprise : Al-ʿĀdiyāt 6</div>
+<div class="sourate suite"><span class="snl">Al-ʿĀdiyāt · sourate 100 · suite</span></div>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلۡإِنسَٰنَ لِرَبِّهِۦ …</span></button>
 <button class="v " aria-label="Al-ʿĀdiyāt, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ …</span></button>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ …</span></button>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">أَفَلَا يَعْلَمُ إِذَا …</span></button>
-<div class="page-tete">Page 600 du Mushaf</div>
-<div class="sourate suite"><span class="snl">Al-ʿĀdiyāt · suite</span></div>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَحُصِّلَ مَا فِى …</span></button>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">إِنَّ رَبَّهُم بِهِمْ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ لِحُبِّ ٱلۡخَيۡرِ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">أَفَلَا يَعۡلَمُ إِذَا …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَحُصِّلَ مَا فِي …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">إِنَّ رَبَّهُم بِهِمۡ …</span></button>
 <div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ القَارِعَة</span><span class="snl">Al-Qāriʿa · sourate 101 · 11 versets</span></div>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">ٱلْقَارِعَةُ</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">مَا ٱلْقَارِعَةُ</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَ يَكُونُ ٱلنَّاسُ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">فَأَمَّا مَن ثَقُلَتْ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَهُوَ فِى عِيشَةٍ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَأَمَّا مَنْ خَفَّتْ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">فَأُمُّهُۥ هَاوِيَةٌ</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">نَارٌ حَامِيَةٌۢ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">ٱلۡقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">مَا ٱلۡقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوۡمَ يَكُونُ ٱلنَّاسُ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">وَتَكُونُ ٱلۡجِبَالُ كَٱلۡعِهۡنِ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">فَأَمَّا مَن ثَقُلَتۡ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَهُوَ فِي عِيشَةࣲ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَأَمَّا مَنۡ خَفَّتۡ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">فَأُمُّهُۥ هَاوِيَةࣱ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">نَارٌ حَامِيَةُۢ</span></button>
 <div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ التَّكَاثُر</span><span class="snl">At-Takāthur · sourate 102 · 8 versets</span></div>
-<button class="v vu" aria-label="At-Takāthur, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">أَلْهَىٰكُمُ ٱلتَّكَاثُرُ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">كَلَّا سَوْفَ تَعْلَمُونَ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">ثُمَّ كَلَّا سَوْفَ …</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">كَلَّا لَوْ تَعْلَمُونَ …</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">لَتَرَوُنَّ ٱلْجَحِيمَ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتَرَوُنَّهَا عَيْنَ …</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ …</span></button>
-<div class="liens"><a class="lf">Voir la page suivante <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Rien de nouveau aujourd'hui, seulement de la révision <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Choisir une autre sourate <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf discret">La séance n'a pas commencé ici ? Changer le début <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+<button class="v vu" aria-label="At-Takāthur, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">حَتَّىٰ زُرۡتُمُ ٱلۡمَقَابِرَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">كَلَّا سَوۡفَ تَعۡلَمُونَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">ثُمَّ كَلَّا سَوۡفَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">كَلَّا لَوۡ تَعۡلَمُونَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">لَتَرَوُنَّ ٱلۡجَحِيمَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتَرَوُنَّهَا عَيۡنَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتُسۡـَٔلُنَّ يَوۡمَئِذٍ …</span></button>
+<div class="page-tete">Page 599 du Mushaf · suite du programme : Az-Zalzala</div>
+<div class="sourate suite"><span class="snl">Al-Bayyina · sourate 98 · suite</span></div>
+<button class="v " aria-label="Al-Bayyina, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ كَفَرُواْ …</span></button>
+<button class="v " aria-label="Al-Bayyina, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ ءَامَنُواْ …</span></button>
+<button class="v " aria-label="Al-Bayyina, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">جَزَآؤُهُمۡ عِندَ رَبِّهِمۡ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</span><span class="snl">Az-Zalzala · sourate 99 · 8 versets</span></div>
+<button class="v " aria-label="Az-Zalzala, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">إِذَا زُلۡزِلَتِ ٱلۡأَرۡضُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">وَأَخۡرَجَتِ ٱلۡأَرۡضُ أَثۡقَالَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَقَالَ ٱلۡإِنسَٰنُ مَا …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوۡمَئِذࣲ تُحَدِّثُ أَخۡبَارَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">بِأَنَّ رَبَّكَ أَوۡحَىٰ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">يَوۡمَئِذࣲ يَصۡدُرُ ٱلنَّاسُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَمَن يَعۡمَلۡ مِثۡقَالَ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَمَن يَعۡمَلۡ مِثۡقَالَ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ العَادِيَات</span><span class="snl">Al-ʿĀdiyāt · sourate 100 · 11 versets</span></div>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">وَٱلۡعَٰدِيَٰتِ ضَبۡحࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">فَٱلۡمُورِيَٰتِ قَدۡحࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">فَٱلۡمُغِيرَٰتِ صُبۡحࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">فَأَثَرۡنَ بِهِۦ نَقۡعࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">فَوَسَطۡنَ بِهِۦ جَمۡعًا</span></button>
+<div class="liens"><a class="lf">Voir la suite du programme <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Choisir une autre sourate <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Rien de nouveau aujourd'hui, seulement de la révision <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf discret">La séance n'a pas commencé ici ? Changer le début <span class="fl" aria-hidden="true">&#8250;</span></a></div>
       </div>
-      <p class="maq">Maquette PFS du 03/12/2026, non codée. Aperçu : numéro et trois premiers mots ; texte Tanzil (Uthmani 1.1) tel quel. Grisé : déjà vu.</p>
+      <p class="maq">Maquette PFS revue le 03/12/2026, non codée. Texte du Mushaf de Médine en 15 lignes (KFGQPC), pages de ce Mushaf. Pages dans l'ordre du programme (Al-ʿĀdiyāt puis Az-Zalzala), jamais la page 601 déjà apprise. Grisé : déjà vu, touchable (recul permis).</p>
     </div>
+    <nav class="barre-bas"><a class="bb actif">Aujourd'hui</a><a class="bb">Classes</a><a class="bb">Messages</a><a class="bb">Compte</a></nav>
   </main></div></section>
 
-<!-- 2. ENSEIGNANT : verset touché, attente du serveur -->
-<section class="ecran" id="choisi"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+
+<section class="ecran" id="choisi"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Aujourd'hui</a><a class="nav">Classes</a><a class="nav">Messages</a><a class="nav">Compte</a></nav>
   <main class="principal">
-    <header class="haut"><button class="retour" aria-label="Retour à ma journée">&#8249;</button><span class="titre">Point de fin de séance</span></header>
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Point de fin de séance</span></header>
     <div class="colonne">
       <div class="contexte"><strong>Classe Nour</strong> · mardi 3 décembre, 17 h
         <div class="faits"><span class="fait">Séance tenue · 58 min</span><span class="fait">4 élèves présents</span><span class="fait">Reprise au début : Al-ʿĀdiyāt 6</span></div></div>
       <h1 class="grand-titre">Quel est le dernier verset appris ?</h1>
       <p class="aide">Touchez-le : c'est enregistré tout de suite, et vous pourrez annuler.</p>
       <div class="feuille">
-<div class="page-tete">Page 599 du Mushaf</div>
-<div class="sourate suite"><span class="snl">Al-Bayyina · suite</span></div>
-<button class="v " aria-label="Al-Bayyina, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">جَزَآؤُهُمْ عِندَ رَبِّهِمْ …</span></button>
-<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</span><span class="snl">Az-Zalzala · sourate 99 · 8 versets</span></div>
-<button class="v " aria-label="Az-Zalzala, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">إِذَا زُلْزِلَتِ ٱلْأَرْضُ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَقَالَ ٱلْإِنسَٰنُ مَا …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">بِأَنَّ رَبَّكَ أَوْحَىٰ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَمَن يَعْمَلْ مِثْقَالَ …</span></button>
-<button class="v " aria-label="Az-Zalzala, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَمَن يَعْمَلْ مِثْقَالَ …</span></button>
-<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ العَادِيَات</span><span class="snl">Al-ʿĀdiyāt · sourate 100 · 11 versets</span></div>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">وَٱلْعَٰدِيَٰتِ ضَبْحًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُورِيَٰتِ قَدْحًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُغِيرَٰتِ صُبْحًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">فَأَثَرْنَ بِهِۦ نَقْعًا</span></button>
-<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">فَوَسَطْنَ بِهِۦ جَمْعًا</span></button>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ …</span></button>
+<div class="page-tete">Page 600 du Mushaf · reprise : Al-ʿĀdiyāt 6</div>
+<div class="sourate suite"><span class="snl">Al-ʿĀdiyāt · sourate 100 · suite</span></div>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلۡإِنسَٰنَ لِرَبِّهِۦ …</span></button>
 <button class="v " aria-label="Al-ʿĀdiyāt, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ …</span></button>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ …</span></button>
-<button class="v choisi attente" aria-label="Al-ʿĀdiyāt, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">أَفَلَا يَعْلَمُ إِذَا …</span><span class="attente"><span class="pt"></span><span class="pt"></span><span class="pt"></span> Enregistrement</span></button>
-<div class="page-tete">Page 600 du Mushaf</div>
-<div class="sourate suite"><span class="snl">Al-ʿĀdiyāt · suite</span></div>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَحُصِّلَ مَا فِى …</span></button>
-<button class="v " aria-label="Al-ʿĀdiyāt, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">إِنَّ رَبَّهُم بِهِمْ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ لِحُبِّ ٱلۡخَيۡرِ …</span></button>
+<button class="v choisi attente" aria-label="Al-ʿĀdiyāt, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">أَفَلَا يَعۡلَمُ إِذَا …</span><span class="attente"><span class="pt"></span><span class="pt"></span><span class="pt"></span> Enregistrement</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَحُصِّلَ مَا فِي …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">إِنَّ رَبَّهُم بِهِمۡ …</span></button>
 <div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ القَارِعَة</span><span class="snl">Al-Qāriʿa · sourate 101 · 11 versets</span></div>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">ٱلْقَارِعَةُ</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">مَا ٱلْقَارِعَةُ</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَ يَكُونُ ٱلنَّاسُ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">فَأَمَّا مَن ثَقُلَتْ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَهُوَ فِى عِيشَةٍ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَأَمَّا مَنْ خَفَّتْ …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">فَأُمُّهُۥ هَاوِيَةٌ</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
-<button class="v vu" aria-label="Al-Qāriʿa, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">نَارٌ حَامِيَةٌۢ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">ٱلۡقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">مَا ٱلۡقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوۡمَ يَكُونُ ٱلنَّاسُ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">وَتَكُونُ ٱلۡجِبَالُ كَٱلۡعِهۡنِ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">فَأَمَّا مَن ثَقُلَتۡ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَهُوَ فِي عِيشَةࣲ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَأَمَّا مَنۡ خَفَّتۡ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">فَأُمُّهُۥ هَاوِيَةࣱ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">نَارٌ حَامِيَةُۢ</span></button>
 <div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ التَّكَاثُر</span><span class="snl">At-Takāthur · sourate 102 · 8 versets</span></div>
-<button class="v vu" aria-label="At-Takāthur, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">أَلْهَىٰكُمُ ٱلتَّكَاثُرُ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">كَلَّا سَوْفَ تَعْلَمُونَ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">ثُمَّ كَلَّا سَوْفَ …</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">كَلَّا لَوْ تَعْلَمُونَ …</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">لَتَرَوُنَّ ٱلْجَحِيمَ</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتَرَوُنَّهَا عَيْنَ …</span></button>
-<button class="v vu" aria-label="At-Takāthur, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ …</span></button>
-<div class="liens"><a class="lf">Voir la page suivante <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Rien de nouveau aujourd'hui, seulement de la révision <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Choisir une autre sourate <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf discret">La séance n'a pas commencé ici ? Changer le début <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+<button class="v vu" aria-label="At-Takāthur, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">حَتَّىٰ زُرۡتُمُ ٱلۡمَقَابِرَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">كَلَّا سَوۡفَ تَعۡلَمُونَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">ثُمَّ كَلَّا سَوۡفَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">كَلَّا لَوۡ تَعۡلَمُونَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">لَتَرَوُنَّ ٱلۡجَحِيمَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتَرَوُنَّهَا عَيۡنَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتُسۡـَٔلُنَّ يَوۡمَئِذٍ …</span></button>
+<div class="page-tete">Page 599 du Mushaf · suite du programme : Az-Zalzala</div>
+<div class="sourate suite"><span class="snl">Al-Bayyina · sourate 98 · suite</span></div>
+<button class="v " aria-label="Al-Bayyina, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ كَفَرُواْ …</span></button>
+<button class="v " aria-label="Al-Bayyina, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ ءَامَنُواْ …</span></button>
+<button class="v " aria-label="Al-Bayyina, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">جَزَآؤُهُمۡ عِندَ رَبِّهِمۡ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</span><span class="snl">Az-Zalzala · sourate 99 · 8 versets</span></div>
+<button class="v " aria-label="Az-Zalzala, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">إِذَا زُلۡزِلَتِ ٱلۡأَرۡضُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">وَأَخۡرَجَتِ ٱلۡأَرۡضُ أَثۡقَالَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَقَالَ ٱلۡإِنسَٰنُ مَا …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوۡمَئِذࣲ تُحَدِّثُ أَخۡبَارَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">بِأَنَّ رَبَّكَ أَوۡحَىٰ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">يَوۡمَئِذࣲ يَصۡدُرُ ٱلنَّاسُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَمَن يَعۡمَلۡ مِثۡقَالَ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَمَن يَعۡمَلۡ مِثۡقَالَ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ العَادِيَات</span><span class="snl">Al-ʿĀdiyāt · sourate 100 · 11 versets</span></div>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">وَٱلۡعَٰدِيَٰتِ ضَبۡحࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">فَٱلۡمُورِيَٰتِ قَدۡحࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">فَٱلۡمُغِيرَٰتِ صُبۡحࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">فَأَثَرۡنَ بِهِۦ نَقۡعࣰا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">فَوَسَطۡنَ بِهِۦ جَمۡعًا</span></button>
+<div class="liens"><a class="lf">Voir la suite du programme <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Choisir une autre sourate <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Rien de nouveau aujourd'hui, seulement de la révision <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf discret">La séance n'a pas commencé ici ? Changer le début <span class="fl" aria-hidden="true">&#8250;</span></a></div>
       </div>
       <p class="maq">Attente du serveur : la ligne garde sa place ; rien n'est dit « enregistré » avant la réponse.</p>
     </div>
+    <nav class="barre-bas"><a class="bb actif">Aujourd'hui</a><a class="bb">Classes</a><a class="bb">Messages</a><a class="bb">Compte</a></nav>
   </main></div></section>
 
-<!-- 3. ENSEIGNANT : confirmation -->
-<section class="ecran" id="confirmation"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+
+<section class="ecran" id="confirmation"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Aujourd'hui</a><a class="nav">Classes</a><a class="nav">Messages</a><a class="nav">Compte</a></nav>
   <main class="principal">
-    <header class="haut"><button class="retour" aria-label="Retour à ma journée">&#8249;</button><span class="titre">Point de fin de séance</span></header>
-    <div class="colonne"><div class="pile">
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Point de fin de séance</span></header>
+    <div class="colonne">
+
+      <div class="pile">
       <div class="reussite">
         <h1>C'est enregistré. Vos obligations de la séance sont faites.</h1>
-        <p>La classe s'est arrêtée à <strong>Al-ʿĀdiyāt, verset 9</strong> · page 599 du Mushaf.</p>
-        <div class="extrait" lang="ar" dir="rtl">أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا …</div>
+        <p>La classe s'est arrêtée à <strong>Al-ʿĀdiyāt, verset 9</strong> · page 600 du Mushaf.</p>
+        <div class="extrait" lang="ar" dir="rtl">أَفَلَا يَعۡلَمُ إِذَا بُعۡثِرَ مَا …</div>
         <p class="reprise">La prochaine séance reprend à Al-ʿĀdiyāt, verset 10.</p>
       </div>
       <div class="carte">
         <h2>Révision donnée aux élèves</h2>
-        <p class="sous">Calculée par l'académie à chaque séance, la même pour toute la classe.</p>
+        <p class="sous">Classe qui mémorise · calculée par l'académie à chaque séance.</p>
         <div class="lignes">
-          <div class="lg"><span class="nom">Nouvelle leçon</span><span class="fois">5 fois<small>par jour</small></span><span class="det">Al-ʿĀdiyāt, versets 6 à 9 · page 599</span></div>
-          <div class="lg"><span class="nom">Un peu ancien</span><span class="fois">4 · 3 · 2 · 1<small>fois par jour</small></span><span class="det">Al-ʿĀdiyāt 1 à 5 · Al-Qāriʿa 6 à 11 · Al-Qāriʿa 1 à 5 · At-Takāthur</span></div>
-          <div class="lg"><span class="nom">Très ancien</span><span class="fois">1 fois<small>par jour</small></span><span class="det">Al-Masad, An-Naṣr, Al-Kāfirūn · page 603</span></div>
+          <div class="lg"><span class="nom">Nouvelle leçon</span><span class="fois">5 fois<small>par jour</small></span><span class="det">Al-ʿĀdiyāt, versets 6 à 9 · page 600</span></div>
+          <div class="lg"><span class="nom">Un peu ancien</span><span class="fois">4 · 3 · 2 · 1<small>fois par jour</small></span><span class="det">Al-ʿĀdiyāt 1 à 5 (p. 599) · Al-Qāriʿa 6 à 11 · Al-Qāriʿa 1 à 5 · At-Takāthur (p. 600)</span></div>
+          <div class="lg"><span class="nom">Très ancien</span><span class="fois">1 fois<small>par jour</small></span><span class="det">Une portion de ce que chaque élève a appris, la sienne</span></div>
+        </div>
+      </div>
+      <div class="carte">
+        <h2>Une sourate de la matière secondaire apprise aujourd'hui ?</h2>
+        <p class="sous">Facultatif. Touchez-la : elle entre dans la révision des élèves présents.</p>
+        <div class="lignes choix">
+          <div class="lg ch fait"><span class="nom">Al-Fātiḥa</span><span class="fois"><span class="pastille p-suc">Enregistrée</span></span><span class="det">Apprise aujourd'hui · Annuler</span></div>
+          <div class="lg ch"><span class="nom">An-Nās</span><span class="det">Pas encore apprise par la classe</span></div>
+          <div class="lg ch"><span class="nom">Al-Falaq</span><span class="det">Pas encore apprise par la classe</span></div>
+          <div class="lg ch"><span class="nom">Al-Ikhlāṣ</span><span class="det">Pas encore apprise par la classe</span></div>
+          <div class="lg ch"><span class="nom">Autre</span><span class="det">Choisir une autre sourate</span></div>
         </div>
       </div>
       <div class="carte"><div class="replie"><span>Un élève à renforcer ? <span class="facult">facultatif</span></span><span class="fl" aria-hidden="true">&#8250;</span></div></div>
       <div class="carte">
         <h2>Ce que cette séance vous rapporte</h2>
-        <p class="sous">Le montant sera écrit à la clôture, vers 18 h 15. Il ne dépend que de la présence mesurée, jamais de ce point.</p>
+        <p class="sous">Le point est fait : la séance n'est plus en attente. Le montant sera écrit à la clôture, vers 18 h 15.</p>
         <div class="lignes"><a class="lf">Voir le tableau de la séance <span class="fl" aria-hidden="true">&#8250;</span></a></div>
       </div>
+      </div>
+      <div class="liens" style="border:0;margin-top:8px"><a class="lf">Annuler ce choix (jusqu'à demain 18 h) <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+      <div class="bas"><button class="bouton">Retour à ma journée</button></div>
     </div>
-    <div class="liens" style="border:0;margin-top:8px"><a class="lf">Annuler ce choix (jusqu'à demain 18 h) <span class="fl" aria-hidden="true">&#8250;</span></a></div>
-    <div class="bas"><button class="bouton">Retour à ma journée</button></div>
-    </div>
+    <nav class="barre-bas"><a class="bb actif">Aujourd'hui</a><a class="bb">Classes</a><a class="bb">Messages</a><a class="bb">Compte</a></nav>
   </main></div></section>
 
-<!-- 4. ENSEIGNANT : tableau de paie (aucun montant inventé) -->
-<section class="ecran" id="paie"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav actif">Revenus</a></nav>
+
+<section class="ecran" id="paie"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Aujourd'hui</a><a class="nav">Classes</a><a class="nav">Messages</a><a class="nav">Compte</a></nav>
   <main class="principal">
     <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Paie de la séance</span></header>
     <div class="colonne">
+
       <div class="contexte"><strong>Classe Nour</strong> · mardi 3 décembre, 17 h · classe d'enfants</div>
       <h1 class="grand-titre" style="font-size:28px">Ce que cette séance vous rapporte</h1>
       <div class="pile">
         <div class="carte"><table class="tab">
-          <tr><th>Présents, payés en entier</th><td><span class="grand">4</span>
+          <tr><th>Présents (10 min et plus), payés en entier</th><td><span class="grand">4</span>
             <ul class="eleves"><li><span>Yasmine</span><span>58 min</span></li><li><span>Adam</span><span>52 min</span></li><li><span>Inès</span><span>31 min</span></li><li><span>Sami</span><span>12 min · présence partielle</span></li></ul></td></tr>
-          <tr><th>Absents, mois payé : moitié</th><td><span class="grand">1</span><ul class="eleves"><li><span>Lina</span><span>absente · mois payé</span></li></ul></td></tr>
-          <tr><th>Absents, mois non payé : rien</th><td><span class="grand">1</span><ul class="eleves"><li><span>Omar</span><span>absent · mois non payé</span></li></ul><span class="expl">On ne verse jamais un argent qui n'a pas été reçu. La famille a reçu « Séance manquée ».</span></td></tr>
+          <tr><th>Absents, mois payé : moitié</th><td><span class="grand">2</span><ul class="eleves"><li><span>Lina</span><span>absente · mois payé</span></li><li><span>Nour</span><span>connectée 4 min, moins de 10 : comptée absente · mois payé</span></li></ul></td></tr>
+          <tr><th>Absents, mois non payé : rien</th><td><span class="grand">1</span><ul class="eleves"><li><span>Omar</span><span>absent · mois non payé</span></li></ul><span class="expl">La famille a reçu « Séance manquée ».</span></td></tr>
           <tr><th>Durée retenue</th><td><span class="grand">60 min</span><span class="expl">Vous avez tenu 58 min. La durée due (45 min) est atteinte : toute la séance est payée.</span></td></tr>
-          <tr><th>Par élève et par heure</th><td><span class="lu">taux de la classe d'enfants</span><span class="expl">Lu dans la politique en vigueur : 45 % du prix pour un enfant, 47 % pour un adulte.</span></td></tr>
-          <tr><th>Calcul</th><td><span class="grand">(4 + ½ + 0) × taux × 1 h</span></td></tr>
-          <tr class="total"><th>Total de la séance</th><td><span class="lu">montant écrit par le serveur</span><span class="expl"><span class="pastille p-suc">Écrit le 3 décembre à 18 h 15</span> · versé du 1er au 10 janvier</span></td></tr>
-        </table>
-        <p class="note">Le point de fin de séance n'entre pas dans ce calcul : seule la présence mesurée dans la salle compte.</p></div>
-        <div class="carte"><div class="replie"><span>Contester ce calcul <span class="facult">jusqu'au 2 janvier</span></span><span class="fl" aria-hidden="true">&#8250;</span></div></div>
+          <tr><th>Par élève et par heure</th><td><span class="lu">taux de la classe d'enfants</span><span class="expl">Lu dans la politique en vigueur (DECISION-TARIFS).</span></td></tr>
+          <tr><th>Calcul</th><td><span class="grand">(4 + ½ × 2 + 0) × taux × 1 h</span></td></tr>
+          <tr class="total"><th>Total de la séance</th><td><span class="lu">montant écrit par le serveur</span><span class="expl"><span class="pastille p-suc">Écrit le 3 décembre à 18 h 15</span> · relevé mensuel le 1er janvier</span></td></tr>
+        </table></div>
+        <div class="carte">
+          <h2>Séances récentes</h2>
+          <div class="lignes">
+            <div class="lg"><span class="nom">Jeudi 28 novembre · Classe Nour</span><span class="fois"><span class="pastille p-att">En attente</span></span><span class="det">En attente : point de fin de séance à faire. Versée dès que le point est fait.</span><a class="ouvrir">Faire le point de la séance du jeudi 28 novembre &#8250;</a></div>
+            <div class="lg"><span class="nom">Mardi 26 novembre · Classe Nour</span><span class="fois"><span class="pastille p-suc">Écrite</span></span><span class="det">Point fait · montant écrit</span></div>
+          </div>
+        </div>
+        <div class="carte"><div class="replie"><span>Contester ce calcul <span class="facult">jusqu'au 31 janvier, 30 jours après le relevé</span></span><span class="fl" aria-hidden="true">&#8250;</span></div></div>
       </div>
-      <p class="maq">Aucun montant dans la maquette : les sources sont DECISION-TARIFS et REGLES-NOUVELLES (mises à jour par le pilote le 03/12). Règles du pilote du 03/12 (absent payé à moitié si le mois est payé ; classe entière absente due si l'enseignant a été là 15 min). Prénoms fictifs.</p>
+      <p class="maq">Aucun montant dans la maquette : la seule source est DECISION-TARIFS (décision du 03/12, points 1 à 9). Prénoms fictifs. Atteint depuis le point et par « Mes revenus » de la journée : la barre ne change pas.</p>
     </div>
+    <nav class="barre-bas"><a class="bb actif">Aujourd'hui</a><a class="bb">Classes</a><a class="bb">Messages</a><a class="bb">Compte</a></nav>
   </main></div></section>
 
-<!-- 5. ÉLÈVE (10 ans et plus) ou TUTEUR -->
-<section class="ecran" id="eleve"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav actif">Accueil</a><a class="nav">Apprendre</a><a class="nav">Messages</a><a class="nav">Profil</a></nav>
+
+<section class="ecran" id="eleve"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Accueil</a><a class="nav">Ma classe</a><a class="nav">Apprendre</a><a class="nav">Mon espace</a></nav>
   <main class="principal">
     <header class="haut"><span class="titre" style="padding-inline-start:8px">Accueil</span></header>
-    <div class="colonne"><div class="pile">
+    <div class="colonne">
+
+      <div class="pile">
       <div class="carte">
-        <h2>Où en est ta classe</h2>
+        <h2>Où en est votre classe</h2>
         <p class="sous">Classe Nour · séance du mardi 3 décembre</p>
         <div class="lignes">
-          <div class="lg"><span class="nom">Dernière leçon</span><span class="det">Al-ʿĀdiyāt, versets 6 à 9 · page 599</span></div>
+          <div class="lg"><span class="nom">Dernière leçon</span><span class="det">Al-ʿĀdiyāt, versets 6 à 9 · page 600</span></div>
           <div class="lg"><span class="nom">La classe s'est arrêtée à</span><span class="det">Al-ʿĀdiyāt, verset 9</span></div>
           <div class="lg"><span class="nom">Elle reprend à</span><span class="det">Al-ʿĀdiyāt, verset 10 · jeudi 5 décembre, 17 h</span></div>
         </div>
       </div>
       <div class="carte">
-        <h2>Ta révision jusqu'à la prochaine séance</h2>
-        <p class="sous">Elle change après chaque séance. Touche une tranche pour la lire dans le Mushaf.</p>
+        <h2>Votre révision jusqu'à la prochaine séance</h2>
+        <p class="sous">Elle change après chaque séance. Touchez une ligne pour la lire dans le Mushaf.</p>
         <div class="lignes">
-          <div class="lg"><span class="nom">Nouvelle leçon</span><span class="fois">5 fois<small>par jour</small></span><span class="det">Al-ʿĀdiyāt 6 à 9 · page 599</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="lg"><span class="nom">Nouvelle leçon</span><span class="fois">5 fois<small>par jour</small></span><span class="det">Al-ʿĀdiyāt 6 à 9 · page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
           <div class="tranche-t">Un peu ancien</div>
           <div class="lg sous-l"><span class="nom">Al-ʿĀdiyāt 1 à 5</span><span class="fois">4 fois</span><span class="det">page 599</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
           <div class="lg sous-l"><span class="nom">Al-Qāriʿa 6 à 11</span><span class="fois">3 fois</span><span class="det">page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
           <div class="lg sous-l"><span class="nom">Al-Qāriʿa 1 à 5</span><span class="fois">2 fois</span><span class="det">page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
           <div class="lg sous-l"><span class="nom">At-Takāthur</span><span class="fois">1 fois</span><span class="det">page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
-          <div class="lg"><span class="nom">Très ancien</span><span class="fois">1 fois<small>par jour</small></span><span class="det">Al-Masad, An-Naṣr, Al-Kāfirūn · page 603</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="lg"><span class="nom">Très ancien</span><span class="fois">1 fois<small>par jour</small></span><span class="det">Al-Fātiḥa (p. 1) · Al-Masad, An-Naṣr (p. 603) : ce que vous avez appris</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
         </div>
         <p class="estim">Environ 14 minutes par jour.</p>
       </div>
       <div class="carte">
         <h2>Historique des séances</h2>
         <div class="lignes">
-          <div class="lg"><span class="nom">Mardi 3 décembre</span><span class="fois" style="font-size:14px">4 versets</span><span class="det">Arrêt : Al-ʿĀdiyāt 9 · page 599</span></div>
+          <div class="lg"><span class="nom">Mardi 3 décembre</span><span class="fois" style="font-size:14px">4 versets</span><span class="det">Arrêt : Al-ʿĀdiyāt 9 · page 600</span></div>
           <div class="lg"><span class="nom">Jeudi 28 novembre</span><span class="fois" style="font-size:14px">5 versets</span><span class="det">Arrêt : Al-ʿĀdiyāt 5 · page 599</span></div>
-          <div class="lg"><span class="nom">Mardi 26 novembre</span><span class="fois"><span class="pastille p-att">Tu étais absent</span></span><span class="det">Arrêt : Al-Qāriʿa 11 · page 600 · Rattraper ce cours</span></div>
+          <div class="lg"><span class="nom">Mardi 26 novembre</span><span class="fois"><span class="pastille p-att">Vous étiez absent</span></span><span class="det">Arrêt : Al-Qāriʿa 11 · page 600 · Rattraper ce cours</span></div>
         </div>
       </div>
+      </div>
+      <p class="maq">Élève de 10 ans et plus, interface standard : vouvoiement (mots-rewayah). Barre actuelle du mineur ; l'adulte garde la sienne (Aujourd'hui · Apprendre · Suivi · Profil).</p>
     </div>
-    <p class="maq">Le tuteur voit la même chose au nom de son enfant.</p></div>
+    <nav class="barre-bas"><a class="bb actif">Accueil</a><a class="bb">Ma classe</a><a class="bb">Apprendre</a><a class="bb">Mon espace</a></nav>
   </main></div></section>
 
-<!-- 6. ÉLÈVE : le Mushaf ouvert, versets marqués -->
-<section class="ecran" id="mushaf"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav">Accueil</a><a class="nav actif">Apprendre</a><a class="nav">Messages</a><a class="nav">Profil</a></nav>
+
+<section class="ecran" id="tuteur"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Accueil</a><a class="nav">Foyer</a><a class="nav">Historique</a><a class="nav">Compte</a></nav>
   <main class="principal">
-    <header class="haut"><button class="retour" aria-label="Retour à ma révision">&#8249;</button><span class="titre">Nouvelle leçon</span></header>
+    <header class="haut"><span class="titre" style="padding-inline-start:8px">Accueil</span></header>
     <div class="colonne">
-      <div class="barre-lecture"><span class="quoi">Al-ʿĀdiyāt 6 à 9 · à lire 5 fois</span><span class="pastille p-neu">Versets marqués</span></div>
-      <div class="mushaf"><p class="texte-m" lang="ar" dir="rtl">جَزَآؤُهُمْ عِندَ رَبِّهِمْ جَنَّٰتُ عَدْنٍ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ خَٰلِدِينَ فِيهَآ أَبَدًا رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span> </p><div class="cartouche" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</div><div class="basm-m" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><p class="texte-m" lang="ar" dir="rtl">إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا <span class="fin-v">&#xFD3F;١&#xFD3E;</span> وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا <span class="fin-v">&#xFD3F;٢&#xFD3E;</span> وَقَالَ ٱلْإِنسَٰنُ مَا لَهَا <span class="fin-v">&#xFD3F;٣&#xFD3E;</span> يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا <span class="fin-v">&#xFD3F;٤&#xFD3E;</span> بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا <span class="fin-v">&#xFD3F;٥&#xFD3E;</span> يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًا لِّيُرَوْا۟ أَعْمَٰلَهُمْ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span> فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span> </p><div class="cartouche" lang="ar" dir="rtl">سُورَةُ العَادِيَات</div><div class="basm-m" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><p class="texte-m" lang="ar" dir="rtl">وَٱلْعَٰدِيَٰتِ ضَبْحًا <span class="fin-v">&#xFD3F;١&#xFD3E;</span> فَٱلْمُورِيَٰتِ قَدْحًا <span class="fin-v">&#xFD3F;٢&#xFD3E;</span> فَٱلْمُغِيرَٰتِ صُبْحًا <span class="fin-v">&#xFD3F;٣&#xFD3E;</span> فَأَثَرْنَ بِهِۦ نَقْعًا <span class="fin-v">&#xFD3F;٤&#xFD3E;</span> فَوَسَطْنَ بِهِۦ جَمْعًا <span class="fin-v">&#xFD3F;٥&#xFD3E;</span> <mark class="m mdeb">إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ لَكَنُودٌ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span> </mark><mark class="m">وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> </mark><mark class="m">وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span> </mark><mark class="m mfin">أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِى ٱلْقُبُورِ <span class="fin-v">&#xFD3F;٩&#xFD3E;</span> </mark></p><div class="pagenum">599</div></div>
-      <p class="maq">Le lecteur existant ouvre la page ; seul le marquage d'une plage est nouveau. Le texte n'est jamais modifié, aucun logo dans la page.</p>
+
+      <div class="pile">
+      <div class="carte">
+        <h2>Où en est la classe de Yasmine</h2>
+        <p class="sous">Classe Nour · 7 ans · prochaine séance jeudi 5 décembre, 17 h</p>
+        <div class="lignes">
+          <div class="lg"><span class="nom">La classe s'est arrêtée à</span><span class="det">Al-ʿĀdiyāt, verset 9 · page 600</span></div>
+          <div class="lg"><span class="nom">Elle reprend à</span><span class="det">Al-ʿĀdiyāt, verset 10</span></div>
+        </div>
+      </div>
+      <div class="carte">
+        <h2>La révision de Yasmine</h2>
+        <p class="sous">Vous pouvez l'accompagner : écoutez-la lire la nouvelle leçon.</p>
+        <div class="lignes">
+          <div class="lg"><span class="nom">Nouvelle leçon</span><span class="fois">5 fois<small>par jour</small></span><span class="det">Al-ʿĀdiyāt 6 à 9 · page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="lg"><span class="nom">Un peu ancien</span><span class="fois">4 · 3 · 2 · 1</span><span class="det">Al-ʿĀdiyāt 1 à 5 · Al-Qāriʿa 6 à 11 · Al-Qāriʿa 1 à 5 · At-Takāthur</span><a class="ouvrir">Voir les quatre parts &#8250;</a></div>
+          <div class="lg"><span class="nom">Très ancien</span><span class="fois">1 fois</span><span class="det">Al-Masad, An-Naṣr · page 603</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+        </div>
+        <p class="estim">Environ 9 minutes par jour.</p>
+      </div>
+      <div class="carte">
+        <h2>Où en est la classe d'Adam</h2>
+        <p class="sous">Classe Iqra · 12 ans · prochaine séance mercredi 4 décembre, 18 h</p>
+        <div class="lignes"><a class="lf">Voir la révision d'Adam <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+      </div>
+      </div>
+      <p class="maq">Vue du tuteur : vouvoiement, une carte par enfant, au nom de l'enfant, dates comprises. Aucun compteur de l'enfant. Barre actuelle du tuteur. Prénoms fictifs.</p>
     </div>
+    <nav class="barre-bas"><a class="bb actif">Accueil</a><a class="bb">Foyer</a><a class="bb">Historique</a><a class="bb">Compte</a></nav>
   </main></div></section>
 
-<!-- 7. ENFANT 6-9 ANS : Interface guidée, une tranche à la fois -->
+
+<section class="ecran" id="mushaf"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav">Accueil</a><a class="nav">Ma classe</a><a class="nav actif">Apprendre</a><a class="nav">Mon espace</a></nav>
+  <main class="principal">
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Nouvelle leçon</span></header>
+    <div class="colonne">
+
+      <div class="barre-lecture"><span class="quoi">Al-ʿĀdiyāt 6 à 9 · à lire 5 fois</span><span class="pastille p-neu">Versets marqués</span></div>
+      <div class="mushaf"><div class="lm" lang="ar" dir="rtl"><mark class="m">إِنَّ ٱلۡإِنسَٰنَ لِرَبِّهِۦ لَكَنُودࣱ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span></mark> <mark class="m">وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدࣱ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span></mark> <mark class="m">وَإِنَّهُۥ لِحُبِّ</mark></div>
+<div class="lm" lang="ar" dir="rtl"><mark class="m">ٱلۡخَيۡرِ لَشَدِيدٌ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span></mark> <mark class="m">۞ أَفَلَا يَعۡلَمُ إِذَا بُعۡثِرَ مَا فِي ٱلۡقُبُورِ <span class="fin-v">&#xFD3F;٩&#xFD3E;</span></mark></div>
+<div class="lm centre" lang="ar" dir="rtl">وَحُصِّلَ مَا فِي ٱلصُّدُورِ <span class="fin-v">&#xFD3F;١٠&#xFD3E;</span> إِنَّ رَبَّهُم بِهِمۡ يَوۡمَئِذࣲ لَّخَبِيرُۢ <span class="fin-v">&#xFD3F;١١&#xFD3E;</span></div>
+<div class="cartouche" lang="ar" dir="rtl">سُورَةُ القَارِعَة</div>
+<div class="basm-m" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>
+<div class="lm" lang="ar" dir="rtl">ٱلۡقَارِعَةُ <span class="fin-v">&#xFD3F;١&#xFD3E;</span> مَا ٱلۡقَارِعَةُ <span class="fin-v">&#xFD3F;٢&#xFD3E;</span> وَمَآ أَدۡرَىٰكَ مَا ٱلۡقَارِعَةُ <span class="fin-v">&#xFD3F;٣&#xFD3E;</span> يَوۡمَ</div>
+<div class="lm" lang="ar" dir="rtl">يَكُونُ ٱلنَّاسُ كَٱلۡفَرَاشِ ٱلۡمَبۡثُوثِ <span class="fin-v">&#xFD3F;٤&#xFD3E;</span> وَتَكُونُ ٱلۡجِبَالُ كَٱلۡعِهۡنِ</div>
+<div class="lm" lang="ar" dir="rtl">ٱلۡمَنفُوشِ <span class="fin-v">&#xFD3F;٥&#xFD3E;</span> فَأَمَّا مَن ثَقُلَتۡ مَوَٰزِينُهُۥ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span> فَهُوَ فِي عِيشَةࣲ</div>
+<div class="lm" lang="ar" dir="rtl">رَّاضِيَةࣲ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> وَأَمَّا مَنۡ خَفَّتۡ مَوَٰزِينُهُۥ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span> فَأُمُّهُۥ هَاوِيَةࣱ <span class="fin-v">&#xFD3F;٩&#xFD3E;</span></div>
+<div class="lm centre" lang="ar" dir="rtl">وَمَآ أَدۡرَىٰكَ مَا هِيَهۡ <span class="fin-v">&#xFD3F;١٠&#xFD3E;</span> نَارٌ حَامِيَةُۢ <span class="fin-v">&#xFD3F;١١&#xFD3E;</span></div>
+<div class="cartouche" lang="ar" dir="rtl">سُورَةُ التَّكَاثُر</div>
+<div class="basm-m" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>
+<div class="lm" lang="ar" dir="rtl">أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ <span class="fin-v">&#xFD3F;١&#xFD3E;</span> حَتَّىٰ زُرۡتُمُ ٱلۡمَقَابِرَ <span class="fin-v">&#xFD3F;٢&#xFD3E;</span> كَلَّا سَوۡفَ تَعۡلَمُونَ <span class="fin-v">&#xFD3F;٣&#xFD3E;</span> ثُمَّ</div>
+<div class="lm" lang="ar" dir="rtl">كَلَّا سَوۡفَ تَعۡلَمُونَ <span class="fin-v">&#xFD3F;٤&#xFD3E;</span> كَلَّا لَوۡ تَعۡلَمُونَ عِلۡمَ ٱلۡيَقِينِ <span class="fin-v">&#xFD3F;٥&#xFD3E;</span> لَتَرَوُنَّ ٱلۡجَحِيمَ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span></div>
+<div class="lm centre" lang="ar" dir="rtl">ثُمَّ لَتَرَوُنَّهَا عَيۡنَ ٱلۡيَقِينِ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> ثُمَّ لَتُسۡـَٔلُنَّ يَوۡمَئِذٍ عَنِ ٱلنَّعِيمِ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span></div><div class="pagenum">600</div></div>
+      <p class="maq">Page 600 du Mushaf de Médine en 15 lignes, ligne par ligne, texte KFGQPC et police UthmanicHafs (le couple de la police). Aucun logo dans la page.</p>
+    </div>
+    <nav class="barre-bas"><a class="bb">Accueil</a><a class="bb">Ma classe</a><a class="bb actif">Apprendre</a><a class="bb">Mon espace</a></nav>
+  </main></div></section>
+
+
+<section class="ecran" id="mushaf599"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav">Accueil</a><a class="nav">Ma classe</a><a class="nav actif">Apprendre</a><a class="nav">Mon espace</a></nav>
+  <main class="principal">
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Un peu ancien</span></header>
+    <div class="colonne">
+
+      <div class="barre-lecture"><span class="quoi">Al-ʿĀdiyāt 1 à 5 · à lire 4 fois</span><span class="pastille p-neu">Versets marqués</span></div>
+      <div class="mushaf"><div class="lm" lang="ar" dir="rtl">إِنَّ ٱلَّذِينَ كَفَرُواْ مِنۡ أَهۡلِ ٱلۡكِتَٰبِ وَٱلۡمُشۡرِكِينَ فِي نَارِ جَهَنَّمَ</div>
+<div class="lm" lang="ar" dir="rtl">خَٰلِدِينَ فِيهَآۚ أُوْلَٰٓئِكَ هُمۡ شَرُّ ٱلۡبَرِيَّةِ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span> إِنَّ ٱلَّذِينَ ءَامَنُواْ</div>
+<div class="lm" lang="ar" dir="rtl">وَعَمِلُواْ ٱلصَّٰلِحَٰتِ أُوْلَٰٓئِكَ هُمۡ خَيۡرُ ٱلۡبَرِيَّةِ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> جَزَآؤُهُمۡ</div>
+<div class="lm" lang="ar" dir="rtl">عِندَ رَبِّهِمۡ جَنَّٰتُ عَدۡنࣲ تَجۡرِي مِن تَحۡتِهَا ٱلۡأَنۡهَٰرُ خَٰلِدِينَ</div>
+<div class="lm centre" lang="ar" dir="rtl">فِيهَآ أَبَدࣰاۖ رَّضِيَ ٱللَّهُ عَنۡهُمۡ وَرَضُواْ عَنۡهُۚ ذَٰلِكَ لِمَنۡ خَشِيَ رَبَّهُۥ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span></div>
+<div class="cartouche" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</div>
+<div class="basm-m" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>
+<div class="lm" lang="ar" dir="rtl">إِذَا زُلۡزِلَتِ ٱلۡأَرۡضُ زِلۡزَالَهَا <span class="fin-v">&#xFD3F;١&#xFD3E;</span> وَأَخۡرَجَتِ ٱلۡأَرۡضُ أَثۡقَالَهَا <span class="fin-v">&#xFD3F;٢&#xFD3E;</span> وَقَالَ</div>
+<div class="lm" lang="ar" dir="rtl">ٱلۡإِنسَٰنُ مَا لَهَا <span class="fin-v">&#xFD3F;٣&#xFD3E;</span> يَوۡمَئِذࣲ تُحَدِّثُ أَخۡبَارَهَا <span class="fin-v">&#xFD3F;٤&#xFD3E;</span> بِأَنَّ رَبَّكَ أَوۡحَىٰ لَهَا <span class="fin-v">&#xFD3F;٥&#xFD3E;</span></div>
+<div class="lm" lang="ar" dir="rtl">يَوۡمَئِذࣲ يَصۡدُرُ ٱلنَّاسُ أَشۡتَاتࣰا لِّيُرَوۡاْ أَعۡمَٰلَهُمۡ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span> فَمَن يَعۡمَلۡ</div>
+<div class="lm centre" lang="ar" dir="rtl">مِثۡقَالَ ذَرَّةٍ خَيۡرࣰا يَرَهُۥ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> وَمَن يَعۡمَلۡ مِثۡقَالَ ذَرَّةࣲ شَرࣰّا يَرَهُۥ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span></div>
+<div class="cartouche" lang="ar" dir="rtl">سُورَةُ العَادِيَات</div>
+<div class="basm-m" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>
+<div class="lm" lang="ar" dir="rtl"><mark class="m">وَٱلۡعَٰدِيَٰتِ ضَبۡحࣰا <span class="fin-v">&#xFD3F;١&#xFD3E;</span></mark> <mark class="m">فَٱلۡمُورِيَٰتِ قَدۡحࣰا <span class="fin-v">&#xFD3F;٢&#xFD3E;</span></mark> <mark class="m">فَٱلۡمُغِيرَٰتِ</mark></div>
+<div class="lm" lang="ar" dir="rtl"><mark class="m">صُبۡحࣰا <span class="fin-v">&#xFD3F;٣&#xFD3E;</span></mark> <mark class="m">فَأَثَرۡنَ بِهِۦ نَقۡعࣰا <span class="fin-v">&#xFD3F;٤&#xFD3E;</span></mark> <mark class="m">فَوَسَطۡنَ بِهِۦ جَمۡعًا <span class="fin-v">&#xFD3F;٥&#xFD3E;</span></mark></div><div class="pagenum">599</div></div>
+      <p class="maq">Page 599 : <span class="ar-in" lang="ar">وَرَضُواْ</span> (Al-Bayyina 8) et <span class="ar-in" lang="ar">لِّيُرَوۡاْ</span> (Az-Zalzala 6) sans rond pointillé. Le texte Tanzil portait U+06DF ; ce texte n'en a aucun, et tous ses caractères sont dans la police (contrôle du 03/12).</p>
+    </div>
+    <nav class="barre-bas"><a class="bb">Accueil</a><a class="bb">Ma classe</a><a class="bb actif">Apprendre</a><a class="bb">Mon espace</a></nav>
+  </main></div></section>
+
+
 <section class="ecran" id="guide"><div class="coquille guide">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav actif">Accueil</a><a class="nav">Apprendre</a></nav>
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Accueil</a><a class="nav">Ma classe</a><a class="nav">Apprendre</a><a class="nav">Mon espace</a></nav>
   <main class="principal">
     <header class="haut"><span class="titre" style="padding-inline-start:8px">Ma révision</span></header>
     <div class="colonne">
-      <h1 class="grand-titre">Ta révision</h1>
-      <p class="aide">D'abord la nouvelle leçon.</p>
-      <div class="tranche-g">
-        <div class="quoi">Nouvelle leçon</div>
-        <div class="ar-g" lang="ar" dir="rtl">سُورَةُ العَادِيَات</div>
-        <div class="det">Al-ʿĀdiyāt, versets 6 à 9</div>
-        <button class="bouton geant">Lire</button>
-        <div class="det">Lis-la 5 fois. Touche un rond après chaque lecture.</div>
-        <div class="ronds"><span class="rond fait">1</span><span class="rond fait">2</span><span class="rond">3</span><span class="rond">4</span><span class="rond">5</span></div>
+
+      <div class="praxis-bulle">
+        <img class="praxis" src="../../../../../assets/brand/praxis/praxis-profil-clair.png" alt="Praxis">
+        <div class="bulle"><p>Aujourd'hui, on relit la nouvelle leçon.</p><a class="ecouter"><span aria-hidden="true">&#9654;</span> Écouter</a></div>
       </div>
-      <div class="suivantes"><span>Ensuite :</span><span class="pastille p-neu">Un peu ancien</span><span class="pastille p-neu">Très ancien</span></div>
-      <p class="maq">De 6 à 9 ans : ni date, ni échéance, ni notification. Le compteur reste sur l'appareil (ni note, ni série). Arbitrage A9 du 03/12/2026.</p>
+      <div class="chemin">
+        <div class="etape ouverte">
+          <div class="etape-tete"><svg class="img-page" viewBox="0 0 64 72" aria-hidden="true"><rect x="2" y="2" width="60" height="68" rx="6" fill="#F3EAD9" stroke="#C9B48A" stroke-width="2"/><rect x="10" y="12" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="21" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="30" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="39" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="48" width="44" height="4" rx="2" fill="#D8C9A8"/><rect x="10" y="57" width="44" height="4" rx="2" fill="#D8C9A8"/></svg><div><div class="quoi">1. Nouvelle leçon</div><div class="det">Al-ʿĀdiyāt, versets 6 à 9</div></div></div>
+          <div class="ar-g" lang="ar" dir="rtl">سُورَةُ العَادِيَات</div>
+          <button class="bouton geant">Lire</button>
+          <div class="ronds"><span class="rond fait">1</span><span class="rond fait">2</span><span class="rond">3</span><span class="rond">4</span><span class="rond">5</span></div>
+          <div class="det petit">Les ronds t'aident à compter. Tu peux lire sans les toucher.</div>
+        </div>
+        <a class="etape">
+          <div class="etape-tete"><svg class="img-page" viewBox="0 0 64 72" aria-hidden="true"><rect x="2" y="2" width="60" height="68" rx="6" fill="#F3EAD9" stroke="#C9B48A" stroke-width="2"/><rect x="10" y="12" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="21" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="30" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="39" width="44" height="4" rx="2" fill="#D8C9A8"/><rect x="10" y="48" width="44" height="4" rx="2" fill="#D8C9A8"/><rect x="10" y="57" width="44" height="4" rx="2" fill="#D8C9A8"/></svg><div><div class="quoi">2. Un peu ancien</div><div class="det">4 parts</div></div><span class="fl" aria-hidden="true">&#8250;</span></div>
+          <div class="parts"><span>Al-ʿĀdiyāt 1-5</span><div class="ronds"><span class="rond">1</span><span class="rond">2</span><span class="rond">3</span><span class="rond">4</span></div><span>Al-Qāriʿa 6-11</span><div class="ronds"><span class="rond">1</span><span class="rond">2</span><span class="rond">3</span></div><span>Al-Qāriʿa 1-5</span><div class="ronds"><span class="rond">1</span><span class="rond">2</span></div><span>At-Takāthur</span><div class="ronds"><span class="rond">1</span></div></div>
+        </a>
+        <a class="etape">
+          <div class="etape-tete"><svg class="img-page" viewBox="0 0 64 72" aria-hidden="true"><rect x="2" y="2" width="60" height="68" rx="6" fill="#F3EAD9" stroke="#C9B48A" stroke-width="2"/><rect x="10" y="12" width="44" height="4" rx="2" fill="#B994F4"/><rect x="10" y="21" width="44" height="4" rx="2" fill="#D8C9A8"/><rect x="10" y="30" width="44" height="4" rx="2" fill="#D8C9A8"/><rect x="10" y="39" width="44" height="4" rx="2" fill="#D8C9A8"/><rect x="10" y="48" width="44" height="4" rx="2" fill="#D8C9A8"/><rect x="10" y="57" width="44" height="4" rx="2" fill="#D8C9A8"/></svg><div><div class="quoi">3. Très ancien</div><div class="det">Al-Masad, An-Naṣr</div></div><span class="fl" aria-hidden="true">&#8250;</span></div>
+          <div class="ronds"><span class="rond">1</span></div>
+        </a>
+      </div>
+      <p class="maq">De 6 à 9 ans, Interface guidée, tutoiement. « Écouter » lit la consigne par la synthèse vocale du système, jamais le Coran. Après le dernier rond, l'étape suivante s'ouvre et Praxis dit « Bravo. Maintenant : Un peu ancien ». Ni date, ni échéance, ni notification ; le compteur reste sur l'appareil. Praxis : image de référence du dépôt.</p>
     </div>
+    <nav class="barre-bas"><a class="bb actif">Accueil</a><a class="bb">Ma classe</a><a class="bb">Apprendre</a><a class="bb">Mon espace</a></nav>
   </main></div></section>
 
-<!-- sourates : choisir une autre sourate (SPEC 1.6) -->
-<section class="ecran" id="sourates"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+
+<section class="ecran" id="sourates"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Aujourd'hui</a><a class="nav">Classes</a><a class="nav">Messages</a><a class="nav">Compte</a></nav>
   <main class="principal">
-    <header class="haut"><button class="retour" aria-label="Retour au point de fin de séance">&#8249;</button><span class="titre">Choisir une autre sourate</span></header>
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Choisir une autre sourate</span></header>
     <div class="colonne">
+
       <h1 class="grand-titre">Dans quelle sourate ?</h1>
       <p class="aide">Écrivez le nom comme vous le dites, en français ou en arabe, ou son numéro.</p>
-      <div class="champ" role="search"><span aria-hidden="true">&#9906;</span><span class="val vide">Fatiha, Fourqane, Yassine, الكهف, 25…</span></div>
+      <div class="champ" role="search"><span aria-hidden="true">&#9906;</span><span class="val vide">Fatiha, Fourqane, Yassine, 25…</span></div>
       <p class="compte">Les 114 sourates, dans l'ordre du Mushaf.</p>
       <div class="feuille">
 <button class="v s" aria-label="Al-Faatiha, sourate 1"><span class="num">1</span><span class="sn"><span class="snl2">Al-Faatiha</span><span class="nv">7 versets</span></span><span class="txt" lang="ar" dir="rtl">الفاتحة</span></button>
@@ -576,17 +724,18 @@ mark.m { background: #E7DAFB; color: var(--inkFort); border-radius: 6px; padding
 <button class="v s" aria-label="Al-Falaq, sourate 113"><span class="num">113</span><span class="sn"><span class="snl2">Al-Falaq</span><span class="nv">5 versets</span></span><span class="txt" lang="ar" dir="rtl">الفلق</span></button>
 <button class="v s" aria-label="An-Naas, sourate 114"><span class="num">114</span><span class="sn"><span class="snl2">An-Naas</span><span class="nv">6 versets</span></span><span class="txt" lang="ar" dir="rtl">الناس</span></button>
       </div>
-      <p class="maq">Liste complète, sans coupure : elle défile avec la page. La sourate en cours (100) reste à sa place, surlignée. Toucher une sourate ouvre ses versets en aperçu, page par page, comme l'écran 1 : jamais une grille de numéros.</p>
+      <p class="maq">Liste complète, sans coupure : elle défile avec la page. La sourate en cours (100) reste à sa place, surlignée. Toucher une sourate ouvre ses versets en aperçu, page par page : jamais une grille de numéros.</p>
     </div>
+    <nav class="barre-bas"><a class="bb actif">Aujourd'hui</a><a class="bb">Classes</a><a class="bb">Messages</a><a class="bb">Compte</a></nav>
   </main></div></section>
 
-<!-- recherche : choisir une autre sourate (SPEC 1.6) -->
-<section class="ecran" id="recherche"><div class="coquille">
-  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
-    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+
+<section class="ecran" id="recherche"><div class="coquille ">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div><a class="nav actif">Aujourd'hui</a><a class="nav">Classes</a><a class="nav">Messages</a><a class="nav">Compte</a></nav>
   <main class="principal">
-    <header class="haut"><button class="retour" aria-label="Retour au point de fin de séance">&#8249;</button><span class="titre">Choisir une autre sourate</span></header>
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Choisir une autre sourate</span></header>
     <div class="colonne">
+
       <h1 class="grand-titre">Dans quelle sourate ?</h1>
       <p class="aide">Écrivez le nom comme vous le dites, en français ou en arabe, ou son numéro.</p>
       <div class="champ" role="search"><span aria-hidden="true">&#9906;</span><span class="val">fou</span></div>
@@ -595,8 +744,9 @@ mark.m { background: #E7DAFB; color: var(--inkFort); border-radius: 6px; padding
 <button class="v s" aria-label="Al-Furqaan, sourate 25"><span class="num">25</span><span class="sn"><span class="snl2">Al-Furqaan</span><span class="nv">77 versets</span></span><span class="txt" lang="ar" dir="rtl">الفرقان</span></button>
 <button class="v s" aria-label="Fussilat, sourate 41"><span class="num">41</span><span class="sn"><span class="snl2">Fussilat</span><span class="nv">54 versets</span></span><span class="txt" lang="ar" dir="rtl">فصلت</span></button>
       </div>
-      <p class="maq">« fou » trouve Al-Furqān et Fuṣṣilat : ou = u, sans article, sans accents, sans lettres doublées. « فرقان » trouve aussi Al-Furqān. Aucun saut : les lignes gardent l'ordre du Mushaf.</p>
+      <p class="maq">« fou » trouve Al-Furqān et Fuṣṣilat : ou = u, sans article, sans accents, sans lettres doublées. <span class="ar-in" lang="ar">فرقان</span> trouve aussi Al-Furqān. Aucun saut : les lignes gardent l'ordre du Mushaf.</p>
     </div>
+    <nav class="barre-bas"><a class="bb actif">Aujourd'hui</a><a class="bb">Classes</a><a class="bb">Messages</a><a class="bb">Compte</a></nav>
   </main></div></section>
 
 <script>

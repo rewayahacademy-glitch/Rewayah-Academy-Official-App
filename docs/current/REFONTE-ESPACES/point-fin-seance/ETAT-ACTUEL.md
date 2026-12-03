@@ -34,6 +34,11 @@
    a 6 236 lignes et `public.page_mushaf` 604. Exemples contrôlés : 99:1 en page 599, 100:10 en
    page 600, 2:255 en page 42. Ce sont les mêmes pages que le corpus de l'application
    (`web/livres/tanzil-*.json`). La colonne `verset.ligne` est vide partout.
+   **Correction du 03/12, après la revue** : ce corpus Tanzil n'a pas les pages du Mushaf de Médine en
+   15 lignes que le lecteur affiche (`web/livres/madina15-*.json`, texte KFGQPC). 56 versets sur 6 236
+   tombent sur une autre page (Al-ʿĀdiyāt 6-9 : page 599 chez Tanzil, 600 dans le Mushaf ouvert).
+   Les pages de `public.verset` sont donc à vérifier contre `madina15` avant tout calcul de page
+   (`SPEC.md` §8, A16).
 7. **Rien ne mesure la « page faite » d'une séance.** Seule la **dernière** page présentée est gardée,
    une ligne par classe (`classe_position_reprise`, 3 lignes en production). Les pages parcourues
    pendant la séance ne sont pas gardées.
