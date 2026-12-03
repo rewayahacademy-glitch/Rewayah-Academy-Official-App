@@ -133,7 +133,7 @@ void main() {
     expect(concierge.appels, <String>[_classe]);
     expect(find.byType(SallePage), findsNothing);
     expect(find.byKey(BoutonRejoindreClasseAvecEleve.cleRefus), findsOneWidget);
-    expect(find.text(t.classe.entree.revenirAvant), findsWidgets);
+    expect(find.text(t.avantSalle.revenirAvant), findsWidgets);
   });
 
   testWidgets('carte de la Classe, porte fermee : aucun bouton, « aucune '

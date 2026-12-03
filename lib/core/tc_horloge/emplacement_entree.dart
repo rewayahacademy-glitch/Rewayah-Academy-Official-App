@@ -4,6 +4,7 @@ import '../i18n/elision.dart';
 import '../i18n/isolat_bidi.dart';
 import '../i18n/strings.g.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
+import '../video/pre_vol.dart' show seuilEntreeSalle;
 import 'mon_horloge.dart';
 import 'session_clock_vm.dart';
 
@@ -229,6 +230,13 @@ class EmplacementEntree {
         nomClasse,
         detail: imminent
             ? t.classe.entree.salleOuverteImminent
+            // C1-FENETRE (03/12/2026) : avant T-5, c'est l'avant-salle (essai
+            // de la camera et du micro) ; la classe ouvre 5 minutes avant.
+            : reste > seuilEntreeSalle
+            ? phraseAvecValeur(
+                (String d) => t.avantSalle.entreeEssai(duree: d),
+                duree,
+              )
             : phraseAvecValeur(
                 (String d) => t.classe.entree.salleOuverte(duree: d),
                 duree,

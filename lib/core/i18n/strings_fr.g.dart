@@ -139,6 +139,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nomsDoubles$fr nomsDoubles = Traductions$nomsDoubles$fr.internal(_root);
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
+	late final Traductions$avantSalle$fr avantSalle = Traductions$avantSalle$fr.internal(_root);
 }
 
 // Path: commun
@@ -5498,6 +5499,107 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+}
+
+// Path: avantSalle
+class Traductions$avantSalle$fr {
+	Traductions$avantSalle$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avant la classe'
+	String get titre => 'Avant la classe';
+
+	/// fr: 'Essai de la caméra et du micro dès {heure}. La classe ouvre à {classe}.'
+	String carteOuvre({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La classe ouvre à ${classe}.';
+
+	/// fr: 'Vous pouvez essayer votre caméra et votre micro. La classe ouvre 5 minutes avant ; la séance commence dans {duree}.'
+	String entreeEssai({required Object duree}) => 'Vous pouvez essayer votre caméra et votre micro. La classe ouvre 5 minutes avant ; la séance commence dans ${duree}.';
+
+	/// fr: 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé : personne ne vous voit ni ne vous entend.'
+	String get intro => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé : personne ne vous voit ni ne vous entend.';
+
+	/// fr: 'La classe n'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.'
+	String get introSansEssai => 'La classe n\'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.';
+
+	/// fr: 'Retour'
+	String get retour => 'Retour';
+
+	/// fr: 'La classe ouvre à {heure}'
+	String ouvreA({required Object heure}) => 'La classe ouvre à ${heure}';
+
+	/// fr: 'Dans moins d'une minute'
+	String get dansUneMinute => 'Dans moins d\'une minute';
+
+	/// fr: 'Dans {n} min'
+	String dansMinutes({required Object n}) => 'Dans ${n} min';
+
+	/// fr: 'La classe est ouverte.'
+	String get ouverte => 'La classe est ouverte.';
+
+	/// fr: 'Rejoindre la salle'
+	String get rejoindre => 'Rejoindre la salle';
+
+	/// fr: 'Vous êtes hors ligne. La classe ne pourra pas s'ouvrir sur cet appareil tant que la connexion n'est pas revenue.'
+	String get horsLigne => 'Vous êtes hors ligne. La classe ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.';
+
+	/// fr: 'Ce cours ne vous est pas encore ouvert. Revenez jusqu'à 20 minutes avant l'heure du cours pour essayer votre caméra et votre micro ; la classe ouvre 5 minutes avant.'
+	String get revenirAvant => 'Ce cours ne vous est pas encore ouvert. Revenez jusqu\'à 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la classe ouvre 5 minutes avant.';
+
+	/// fr: 'Votre caméra et votre micro'
+	String get essaiTitre => 'Votre caméra et votre micro';
+
+	/// fr: 'L'essai reste sur cet appareil. Le navigateur peut vous demander l'accès à la caméra et au micro : acceptez.'
+	String get essaiRien => 'L\'essai reste sur cet appareil. Le navigateur peut vous demander l\'accès à la caméra et au micro : acceptez.';
+
+	/// fr: 'Essayer ma caméra et mon micro'
+	String get essayer => 'Essayer ma caméra et mon micro';
+
+	/// fr: 'Ouverture de la caméra et du micro…'
+	String get essaiOuverture => 'Ouverture de la caméra et du micro…';
+
+	/// fr: 'Le navigateur refuse l'accès à la caméra ou au micro. Autorisez-le dans les réglages du site (l'icône à gauche de l'adresse), puis réessayez.'
+	String get essaiRefus => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorisez-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez.';
+
+	/// fr: 'Aucun micro ne s'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.'
+	String get essaiAucunMicro => 'Aucun micro ne s\'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.';
+
+	/// fr: 'Réessayer'
+	String get reessayer => 'Réessayer';
+
+	/// fr: 'Aucune caméra ne s'ouvre. Vous pourrez suivre le cours à la voix.'
+	String get cameraAucune => 'Aucune caméra ne s\'ouvre. Vous pourrez suivre le cours à la voix.';
+
+	/// fr: 'Niveau de votre micro'
+	String get microTitre => 'Niveau de votre micro';
+
+	/// fr: 'Parlez : la barre bouge si votre micro vous entend.'
+	String get microParlez => 'Parlez : la barre bouge si votre micro vous entend.';
+
+	/// fr: 'Changer de caméra'
+	String get changerCamera => 'Changer de caméra';
+
+	/// fr: 'Changer de micro'
+	String get changerMicro => 'Changer de micro';
+
+	/// fr: 'Caméra {n}'
+	String cameraNumero({required Object n}) => 'Caméra ${n}';
+
+	/// fr: 'Micro {n}'
+	String microNumero({required Object n}) => 'Micro ${n}';
+
+	/// fr: 'Arrêter l'essai'
+	String get arreter => 'Arrêter l\'essai';
+
+	/// fr: 'Le conseil de Praxis'
+	String get conseilTitre => 'Le conseil de Praxis';
+
+	/// fr: 'Conseil suivant'
+	String get conseilSuivant => 'Conseil suivant';
+
+	late final Traductions$avantSalle$conseils$fr conseils = Traductions$avantSalle$conseils$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -31621,6 +31723,48 @@ class Traductions$cy$regles$fr {
 
 	/// fr: 'Fermer'
 	String get fermer => 'Fermer';
+}
+
+// Path: avantSalle.conseils
+class Traductions$avantSalle$conseils$fr {
+	Traductions$avantSalle$conseils$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Installez-vous dans un endroit calme, loin de la télévision et des bruits de la maison.'
+	String get calme => 'Installez-vous dans un endroit calme, loin de la télévision et des bruits de la maison.';
+
+	/// fr: 'Avec des écouteurs, vous entendez mieux l'enseignant, et la classe n'entend pas d'écho.'
+	String get ecouteurs => 'Avec des écouteurs, vous entendez mieux l\'enseignant, et la classe n\'entend pas d\'écho.';
+
+	/// fr: 'Gardez un verre d'eau près de vous : réciter longtemps fatigue la voix.'
+	String get eau => 'Gardez un verre d\'eau près de vous : réciter longtemps fatigue la voix.';
+
+	/// fr: 'Asseyez-vous le dos droit, l'écran à hauteur des yeux : votre voix porte mieux.'
+	String get posture => 'Asseyez-vous le dos droit, l\'écran à hauteur des yeux : votre voix porte mieux.';
+
+	/// fr: 'Placez la lumière devant vous, pas derrière : l'enseignant voit votre visage.'
+	String get lumiere => 'Placez la lumière devant vous, pas derrière : l\'enseignant voit votre visage.';
+
+	/// fr: 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.'
+	String get batterie => 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.';
+
+	/// fr: 'Ouvrez votre page avant l'heure : le cours commence plus vite.'
+	String get page => 'Ouvrez votre page avant l\'heure : le cours commence plus vite.';
+
+	/// fr: 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.'
+	String get chaqueJour => 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.';
+
+	/// fr: 'Réciter à voix haute ce que l'on révise aide à le retenir.'
+	String get voixHaute => 'Réciter à voix haute ce que l\'on révise aide à le retenir.';
+
+	/// fr: 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.'
+	String get deMemoire => 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.';
+
+	/// fr: 'Le sommeil aide à fixer ce que l'on a appris dans la journée.'
+	String get sommeil => 'Le sommeil aide à fixer ce que l\'on a appris dans la journée.';
 }
 
 // Path: commun.etats.recharge1
@@ -84731,6 +84875,47 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
+			'avantSalle.titre' => 'Avant la classe',
+			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La classe ouvre à ${classe}.',
+			'avantSalle.entreeEssai' => ({required Object duree}) => 'Vous pouvez essayer votre caméra et votre micro. La classe ouvre 5 minutes avant ; la séance commence dans ${duree}.',
+			'avantSalle.intro' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé : personne ne vous voit ni ne vous entend.',
+			'avantSalle.introSansEssai' => 'La classe n\'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.',
+			'avantSalle.retour' => 'Retour',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'La classe ouvre à ${heure}',
+			'avantSalle.dansUneMinute' => 'Dans moins d\'une minute',
+			'avantSalle.dansMinutes' => ({required Object n}) => 'Dans ${n} min',
+			'avantSalle.ouverte' => 'La classe est ouverte.',
+			'avantSalle.rejoindre' => 'Rejoindre la salle',
+			'avantSalle.horsLigne' => 'Vous êtes hors ligne. La classe ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
+			'avantSalle.revenirAvant' => 'Ce cours ne vous est pas encore ouvert. Revenez jusqu\'à 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la classe ouvre 5 minutes avant.',
+			'avantSalle.essaiTitre' => 'Votre caméra et votre micro',
+			'avantSalle.essaiRien' => 'L\'essai reste sur cet appareil. Le navigateur peut vous demander l\'accès à la caméra et au micro : acceptez.',
+			'avantSalle.essayer' => 'Essayer ma caméra et mon micro',
+			'avantSalle.essaiOuverture' => 'Ouverture de la caméra et du micro…',
+			'avantSalle.essaiRefus' => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorisez-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez.',
+			'avantSalle.essaiAucunMicro' => 'Aucun micro ne s\'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.',
+			'avantSalle.reessayer' => 'Réessayer',
+			'avantSalle.cameraAucune' => 'Aucune caméra ne s\'ouvre. Vous pourrez suivre le cours à la voix.',
+			'avantSalle.microTitre' => 'Niveau de votre micro',
+			'avantSalle.microParlez' => 'Parlez : la barre bouge si votre micro vous entend.',
+			'avantSalle.changerCamera' => 'Changer de caméra',
+			'avantSalle.changerMicro' => 'Changer de micro',
+			'avantSalle.cameraNumero' => ({required Object n}) => 'Caméra ${n}',
+			'avantSalle.microNumero' => ({required Object n}) => 'Micro ${n}',
+			'avantSalle.arreter' => 'Arrêter l\'essai',
+			'avantSalle.conseilTitre' => 'Le conseil de Praxis',
+			'avantSalle.conseilSuivant' => 'Conseil suivant',
+			'avantSalle.conseils.calme' => 'Installez-vous dans un endroit calme, loin de la télévision et des bruits de la maison.',
+			'avantSalle.conseils.ecouteurs' => 'Avec des écouteurs, vous entendez mieux l\'enseignant, et la classe n\'entend pas d\'écho.',
+			'avantSalle.conseils.eau' => 'Gardez un verre d\'eau près de vous : réciter longtemps fatigue la voix.',
+			'avantSalle.conseils.posture' => 'Asseyez-vous le dos droit, l\'écran à hauteur des yeux : votre voix porte mieux.',
+			'avantSalle.conseils.lumiere' => 'Placez la lumière devant vous, pas derrière : l\'enseignant voit votre visage.',
+			'avantSalle.conseils.batterie' => 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.',
+			'avantSalle.conseils.page' => 'Ouvrez votre page avant l\'heure : le cours commence plus vite.',
+			'avantSalle.conseils.chaqueJour' => 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.',
+			'avantSalle.conseils.voixHaute' => 'Réciter à voix haute ce que l\'on révise aide à le retenir.',
+			'avantSalle.conseils.deMemoire' => 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.',
+			'avantSalle.conseils.sommeil' => 'Le sommeil aide à fixer ce que l\'on a appris dans la journée.',
 			_ => null,
 		};
 	}

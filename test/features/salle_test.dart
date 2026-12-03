@@ -1760,7 +1760,6 @@ void main() {
     // FN-025 (lot « Fin de seance », etape 2) : a qui avait droit a la salle,
     // le serveur dit pourquoi elle est fermee, avec ses heures.
     final DateTime finServeur = DateTime.utc(2026, 11, 1, 18);
-    final DateTime ouvertureServeur = DateTime.utc(2026, 11, 2, 16, 40);
     for (final (DetailRefusSalle detail, String titre, String phrase) cas
         in <(DetailRefusSalle, String, String)>[
           (
@@ -1771,16 +1770,6 @@ void main() {
             ),
             t.salle.fin.titre,
             t.salle.refusTerminee(heure: DepuisSalle.heure(finServeur)),
-          ),
-          (
-            DetailRefusSalle(
-              motif: MotifServeurSalle.pasEncoreOuverte,
-              ouvertureUtc: ouvertureServeur,
-            ),
-            t.salle.refusAcces,
-            t.salle.refusPasEncoreOuverte(
-              heure: DepuisSalle.heure(ouvertureServeur),
-            ),
           ),
           (
             const DetailRefusSalle(motif: MotifServeurSalle.annulee),
@@ -1844,6 +1833,41 @@ void main() {
         expect(find.text(t.commun.reessayer), findsNothing);
       });
     }
+
+    // C1-FENETRE (directeur, 03/12/2026) : « pas encore ouverte » n'est plus
+    // une impasse. De T-20 a T-5, la salle montre l'avant-salle (heure
+    // d'ouverture, essai de la camera et du micro), sans aucune connexion.
+    testWidgets('C1-FENETRE : pas encore ouverte ouvre l avant-salle, '
+        'sans connexion', (WidgetTester tester) async {
+      final DateTime ouverture = DateTime.now().toUtc().add(
+        const Duration(minutes: 10),
+      );
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: ouverture,
+        ),
+      );
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: video,
+          moteur: moteur,
+          preVol: FauxServicePreVol(),
+        ),
+      );
+      expect(find.text(t.avantSalle.titre), findsOneWidget);
+      expect(find.byKey(const Key('avant-salle-heure')), findsOneWidget);
+      // Avant l'heure, aucun bouton pour entrer ; aucune impasse non plus.
+      expect(find.byKey(const Key('avant-salle-rejoindre')), findsNothing);
+      expect(find.text(t.salle.refusAcces), findsNothing);
+      expect(find.text(t.commun.reessayer), findsNothing);
+      // Une seule demande au serveur, aucune connexion a la salle.
+      expect(video.demandes, hasLength(1));
+      expect(moteur.etatCourant, isNot(EtatSalle.connecte));
+    });
 
     testWidgets('FN-025 : sans motif du serveur, le refus reste generique', (
       WidgetTester tester,

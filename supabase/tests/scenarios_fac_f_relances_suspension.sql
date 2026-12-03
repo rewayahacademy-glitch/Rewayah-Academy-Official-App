@@ -269,10 +269,11 @@ RESET ROLE;
 -- le test prouve (le jeton d'un eleve suspendu pour paiement) ne depend ni de ces seances ni de l'heure.
 DELETE FROM public.sessions
  WHERE groupe_id IN ('f6000000-0000-4000-8000-000000000c01', 'f6000000-0000-4000-8000-000000000c02')
-   AND tstzrange(started_at, ended_at) && tstzrange(clock_timestamp() + interval '10 minutes', clock_timestamp() + interval '70 minutes');
+   AND tstzrange(started_at, ended_at) && tstzrange(clock_timestamp() + interval '4 minutes', clock_timestamp() + interval '64 minutes');
+-- C1-FENETRE : la salle d'un cours ouvre 5 minutes avant le debut (seance a +4 min, plus +10).
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, session_type, groupe_id, join_opens_at)
 VALUES ('f6000000-0000-4000-8000-000000000501','f6000000-0000-4000-8000-0000000000b1',
-        clock_timestamp() + interval '10 minutes', clock_timestamp() + interval '70 minutes',
+        clock_timestamp() + interval '4 minutes', clock_timestamp() + interval '64 minutes',
         'planned','standard','f6000000-0000-4000-8000-000000000c01', clock_timestamp() - interval '1 hour');
 INSERT INTO public.session_participants(session_id, profile_id, role) VALUES
  ('f6000000-0000-4000-8000-000000000501','f6000000-0000-4000-8000-0000000000e1','student'),

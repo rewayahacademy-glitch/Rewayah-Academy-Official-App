@@ -137,6 +137,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$en nomsDoubles = _Traductions$nomsDoubles$en._(_root);
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
+	@override late final _Traductions$avantSalle$en avantSalle = _Traductions$avantSalle$en._(_root);
 }
 
 // Path: commun
@@ -2875,6 +2876,46 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$en famille = _Traductions$cy$famille$en._(_root);
 	@override late final _Traductions$cy$vitrine$en vitrine = _Traductions$cy$vitrine$en._(_root);
 	@override late final _Traductions$cy$regles$en regles = _Traductions$cy$regles$en._(_root);
+}
+
+// Path: avantSalle
+class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
+	_Traductions$avantSalle$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Before class';
+	@override String carteOuvre({required Object heure, required Object classe}) => 'Camera and microphone test from ${heure}. The class opens at ${classe}.';
+	@override String entreeEssai({required Object duree}) => 'You can try your camera and microphone. The class opens 5 minutes before; the session starts in ${duree}.';
+	@override String get intro => 'You can already try your camera and microphone. Nothing is shared: no one sees or hears you.';
+	@override String get introSansEssai => 'The class is not open yet. You will be able to join it as soon as it opens.';
+	@override String get retour => 'Back';
+	@override String ouvreA({required Object heure}) => 'The class opens at ${heure}';
+	@override String get dansUneMinute => 'In less than a minute';
+	@override String dansMinutes({required Object n}) => 'In ${n} min';
+	@override String get ouverte => 'The class is open.';
+	@override String get rejoindre => 'Join the room';
+	@override String get horsLigne => 'You are offline. The class cannot open on this device until the connection is back.';
+	@override String get revenirAvant => 'This class is not open to you yet. Come back up to 20 minutes before the class time to try your camera and microphone; the class opens 5 minutes before.';
+	@override String get essaiTitre => 'Your camera and microphone';
+	@override String get essaiRien => 'The test stays on this device. Your browser may ask for access to the camera and microphone: accept.';
+	@override String get essayer => 'Try my camera and microphone';
+	@override String get essaiOuverture => 'Opening the camera and microphone…';
+	@override String get essaiRefus => 'Your browser refuses access to the camera or microphone. Allow it in the site settings (the icon to the left of the address), then try again.';
+	@override String get essaiAucunMicro => 'No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.';
+	@override String get reessayer => 'Try again';
+	@override String get cameraAucune => 'No camera opens. You will be able to follow the class by voice.';
+	@override String get microTitre => 'Your microphone level';
+	@override String get microParlez => 'Speak: the bar moves if your microphone hears you.';
+	@override String get changerCamera => 'Change camera';
+	@override String get changerMicro => 'Change microphone';
+	@override String cameraNumero({required Object n}) => 'Camera ${n}';
+	@override String microNumero({required Object n}) => 'Microphone ${n}';
+	@override String get arreter => 'Stop the test';
+	@override String get conseilTitre => 'Praxis\'s tip';
+	@override String get conseilSuivant => 'Next tip';
+	@override late final _Traductions$avantSalle$conseils$en conseils = _Traductions$avantSalle$conseils$en._(_root);
 }
 
 // Path: commun.langue
@@ -15152,6 +15193,26 @@ class _Traductions$cy$regles$en extends Traductions$cy$regles$fr {
 	@override String get lien => 'Student\'s rules';
 	@override String titre({required Object dePrenom}) => '${dePrenom}\'s rules';
 	@override String get fermer => 'Close';
+}
+
+// Path: avantSalle.conseils
+class _Traductions$avantSalle$conseils$en extends Traductions$avantSalle$conseils$fr {
+	_Traductions$avantSalle$conseils$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get calme => 'Sit in a quiet place, away from the television and household noise.';
+	@override String get ecouteurs => 'With headphones, you hear the teacher better, and the class hears no echo.';
+	@override String get eau => 'Keep a glass of water nearby: reciting for a long time tires the voice.';
+	@override String get posture => 'Sit up straight, with the screen at eye level: your voice carries better.';
+	@override String get lumiere => 'Put the light in front of you, not behind: the teacher sees your face.';
+	@override String get batterie => 'Plug in your device, or check its battery, before the class starts.';
+	@override String get page => 'Open your page before the time: the class starts sooner.';
+	@override String get chaqueJour => 'Revising a little every day helps more than revising for a long time all at once.';
+	@override String get voixHaute => 'Reciting aloud what you revise helps you remember it.';
+	@override String get deMemoire => 'Reciting from memory, without looking, helps you remember better than rereading.';
+	@override String get sommeil => 'Sleep helps fix what you learned during the day.';
 }
 
 // Path: commun.etats.recharge1
@@ -51260,6 +51321,47 @@ extension on TraductionsEn {
 			'cy.regles.lien' => 'Student\'s rules',
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
+			'avantSalle.titre' => 'Before class',
+			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'Camera and microphone test from ${heure}. The class opens at ${classe}.',
+			'avantSalle.entreeEssai' => ({required Object duree}) => 'You can try your camera and microphone. The class opens 5 minutes before; the session starts in ${duree}.',
+			'avantSalle.intro' => 'You can already try your camera and microphone. Nothing is shared: no one sees or hears you.',
+			'avantSalle.introSansEssai' => 'The class is not open yet. You will be able to join it as soon as it opens.',
+			'avantSalle.retour' => 'Back',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'The class opens at ${heure}',
+			'avantSalle.dansUneMinute' => 'In less than a minute',
+			'avantSalle.dansMinutes' => ({required Object n}) => 'In ${n} min',
+			'avantSalle.ouverte' => 'The class is open.',
+			'avantSalle.rejoindre' => 'Join the room',
+			'avantSalle.horsLigne' => 'You are offline. The class cannot open on this device until the connection is back.',
+			'avantSalle.revenirAvant' => 'This class is not open to you yet. Come back up to 20 minutes before the class time to try your camera and microphone; the class opens 5 minutes before.',
+			'avantSalle.essaiTitre' => 'Your camera and microphone',
+			'avantSalle.essaiRien' => 'The test stays on this device. Your browser may ask for access to the camera and microphone: accept.',
+			'avantSalle.essayer' => 'Try my camera and microphone',
+			'avantSalle.essaiOuverture' => 'Opening the camera and microphone…',
+			'avantSalle.essaiRefus' => 'Your browser refuses access to the camera or microphone. Allow it in the site settings (the icon to the left of the address), then try again.',
+			'avantSalle.essaiAucunMicro' => 'No microphone opens on this device. Plug in headphones with a microphone, or try another device, then try again.',
+			'avantSalle.reessayer' => 'Try again',
+			'avantSalle.cameraAucune' => 'No camera opens. You will be able to follow the class by voice.',
+			'avantSalle.microTitre' => 'Your microphone level',
+			'avantSalle.microParlez' => 'Speak: the bar moves if your microphone hears you.',
+			'avantSalle.changerCamera' => 'Change camera',
+			'avantSalle.changerMicro' => 'Change microphone',
+			'avantSalle.cameraNumero' => ({required Object n}) => 'Camera ${n}',
+			'avantSalle.microNumero' => ({required Object n}) => 'Microphone ${n}',
+			'avantSalle.arreter' => 'Stop the test',
+			'avantSalle.conseilTitre' => 'Praxis\'s tip',
+			'avantSalle.conseilSuivant' => 'Next tip',
+			'avantSalle.conseils.calme' => 'Sit in a quiet place, away from the television and household noise.',
+			'avantSalle.conseils.ecouteurs' => 'With headphones, you hear the teacher better, and the class hears no echo.',
+			'avantSalle.conseils.eau' => 'Keep a glass of water nearby: reciting for a long time tires the voice.',
+			'avantSalle.conseils.posture' => 'Sit up straight, with the screen at eye level: your voice carries better.',
+			'avantSalle.conseils.lumiere' => 'Put the light in front of you, not behind: the teacher sees your face.',
+			'avantSalle.conseils.batterie' => 'Plug in your device, or check its battery, before the class starts.',
+			'avantSalle.conseils.page' => 'Open your page before the time: the class starts sooner.',
+			'avantSalle.conseils.chaqueJour' => 'Revising a little every day helps more than revising for a long time all at once.',
+			'avantSalle.conseils.voixHaute' => 'Reciting aloud what you revise helps you remember it.',
+			'avantSalle.conseils.deMemoire' => 'Reciting from memory, without looking, helps you remember better than rereading.',
+			'avantSalle.conseils.sommeil' => 'Sleep helps fix what you learned during the day.',
 			_ => null,
 		};
 	}

@@ -134,6 +134,7 @@ import '../tc_flux_academique/carte_feedback_seance.dart';
 import '../tc_mes_groupes/chemins_tc_a.dart';
 import '../tc_observation_ui/indicateur_observation.dart';
 import 'annuaire_seance.dart';
+import 'avant_salle.dart';
 import 'camarades_salle.dart';
 import 'fiche_seance.dart';
 import 'memoire_page_classe.dart';
@@ -443,6 +444,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// La preparation de l'enseignant est a l'ecran : rien n'est connecte.
   bool _enPreparation = false;
+
+  /// C1-FENETRE (directeur, 03/12/2026) : l'heure d'ouverture que le serveur
+  /// a donnee en refusant le jeton (`pas_encore_ouverte`). Non nulle :
+  /// l'avant-salle est a l'ecran, rien n'est connecte a LiveKit, et plus rien
+  /// n'est demande au serveur avant « Rejoindre la salle ».
+  DateTime? _avantSalle;
+
+  /// Qui essaie sa camera et son micro dans l'avant-salle : qui parlera
+  /// (pas l'observateur, D-14, CTRL-PREVOL-1).
+  bool _essaiAvantSalle = true;
 
   /// Vrai pour qui suit le cours : l'eleve, et le compte adulte dont le
   /// serveur sert la capacite « eleve autonome » (EA-ROLE-1, C-24). Un
@@ -921,6 +932,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         compte != null &&
         !_suitLesCours(ref.read(sessionProvider)) &&
         compte != AppRole.teacher;
+    // L'enfant qui rejoint depuis l'appareil de son tuteur (D6) parlera.
+    _essaiAvantSalle = !observateur || widget.eleveId != null;
     if (!observateur) {
       final ResultatPreVol mesure = await ref.refresh(preVolProvider.future);
       if (!mounted) {
@@ -947,6 +960,19 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // SITUATIONS-GRAVES : un refus du serveur ne se reprend pas au
       // prochain rechargement.
       if (echec.motif == MotifRefusSalle.acces) RepriseSalle.oublier();
+      // C1-FENETRE : avant T-5, le serveur refuse le jeton et donne l'heure
+      // d'ouverture. Ce n'est pas une impasse : l'avant-salle l'attend, sans
+      // rien redemander au serveur.
+      final DateTime? ouverture = echec.detail?.ouvertureUtc;
+      if (mounted &&
+          echec.detail?.motif == MotifServeurSalle.pasEncoreOuverte &&
+          ouverture != null) {
+        setState(() {
+          _materielPret = false;
+          _avantSalle = ouverture;
+        });
+        return;
+      }
       if (mounted) {
         setState(() {
           _impasse = CauseImpasse.depuis(echec.motif);
@@ -2797,7 +2823,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// TRANSITIONS-SALLE : l'etape de l'ecran, lue sur l'etat deja tenu.
   _EtapeSalle _etape() {
     if (_finEnseignant != null || _sortieEleve != null) return _EtapeSalle.fin;
-    if (_enPreparation) return _EtapeSalle.preparation;
+    if (_enPreparation || _avantSalle != null) return _EtapeSalle.preparation;
     final PhaseSalle phase = VueSalle.depuis(
       materielPret: _materielPret,
       acces: _acces,
@@ -2900,6 +2926,26 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 : Routes.groupePour(groupe),
           );
         },
+      );
+    }
+
+    // C1-FENETRE : l'avant-salle, de T-20 a T-5 (aucune connexion).
+    final DateTime? ouvertureSalle = _avantSalle;
+    if (ouvertureSalle != null) {
+      return PageShell(
+        defilante: false,
+        actionsCoquille: false,
+        // L'avant-salle porte son propre message hors ligne.
+        bandeauHorsLigne: const SizedBox.shrink(),
+        child: AvantSalle(
+          ouvertureUtc: ouvertureSalle,
+          testerMateriel: _essaiAvantSalle,
+          onRejoindre: () {
+            setState(() => _avantSalle = null);
+            unawaited(_entrer());
+          },
+          onRetour: _rentrer,
+        ),
       );
     }
 

@@ -343,7 +343,14 @@ class CarteSeanceClasse extends ConsumerWidget {
     if (etat == EtatSeanceFamille.aVenir && ouvre != null) {
       return <Widget>[
         Ecart.vSm,
-        Text(t.classe.seance.salleOuvreA(heure: ouvre), style: discret),
+        // C1-FENETRE : l'avant-salle d'abord, la classe 5 minutes avant.
+        Text(
+          t.avantSalle.carteOuvre(
+            heure: ouvre,
+            classe: heureOuvertureClasse(laSeance) ?? ouvre,
+          ),
+          style: discret,
+        ),
       ];
     }
     return const <Widget>[];

@@ -21,7 +21,8 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
+import '../../core/video/pre_vol.dart'
+    show seuilEntreeSalle, seuilOuvertureSalle;
 import '../../core/widgets/action_principale.dart';
 
 /// Vrai quand la salle est ouverte ou la seance en direct : l'enfant peut la
@@ -49,19 +50,26 @@ DateTime ouvertureSalle(SeanceFamille seance) => seance.debutUtc.subtract(
 /// `null` si l'heure du foyer ne se lit pas : la ligne se tait plutot que de
 /// changer de fuseau. Un changement d'heure dans la fenetre (vers 2 h du
 /// matin) decalerait d'une heure : aucun cours n'est place a cette heure.
-String? heureOuvertureSalle(SeanceFamille seance) {
+String? heureOuvertureSalle(SeanceFamille seance) =>
+    _heureAvantDebut(seance, ouvertureSalle(seance));
+
+/// C1-FENETRE (directeur, 03/12/2026) : l'heure ou la classe elle-meme ouvre
+/// (le debut moins [seuilEntreeSalle]), dans le meme fuseau que
+/// [heureOuvertureSalle], qui dit desormais l'ouverture de l'avant-salle.
+String? heureOuvertureClasse(SeanceFamille seance) =>
+    _heureAvantDebut(seance, seance.debutUtc.subtract(seuilEntreeSalle));
+
+String? _heureAvantDebut(SeanceFamille seance, DateTime instant) {
   final HorlogeAffichee? foyer = seance.heureFoyer;
   if (foyer == null) {
-    return heureChezMoi(ouvertureSalle(seance));
+    return heureChezMoi(instant);
   }
   final RegExpMatch? lue = RegExp(r'^(\d{2}):(\d{2})$')
       .firstMatch(foyer.heureLocaleRendue);
   if (lue == null) return null;
   const int jour = 24 * 60;
   final int debut = int.parse(lue.group(1)!) * 60 + int.parse(lue.group(2)!);
-  final int avance = seance.debutUtc
-      .difference(ouvertureSalle(seance))
-      .inMinutes;
+  final int avance = seance.debutUtc.difference(instant).inMinutes;
   final int ouverture = ((debut - avance) % jour + jour) % jour;
   return '${(ouverture ~/ 60).toString().padLeft(2, '0')}:'
       '${(ouverture % 60).toString().padLeft(2, '0')}';
@@ -156,7 +164,7 @@ bool classeRejoignableSansSeance(SessionClockVM? horloge) =>
 /// « Rejoindre la salle avec {prenom} » depuis l'horloge de la Classe : la
 /// seance connue de l'horloge, sinon celle que le concierge rend (creee si
 /// elle manquait, tuteur du foyer accepte par le serveur) ; refus ou rien :
-/// K-59, « … Revenez 20 minutes avant l'heure du cours. ».
+/// K-59, `avantSalle.revenirAvant` (avant-salle a T-20, classe a T-5).
 class BoutonRejoindreClasseAvecEleve extends ConsumerWidget {
   /// Cree le bouton.
   const BoutonRejoindreClasseAvecEleve({

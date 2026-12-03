@@ -1,0 +1,122 @@
+// C1-FENETRE (directeur, 03/12/2026) : captures de l'avant-salle, de T-20 a
+// T-5, a 412x915, 1280x800 et 1440x900 (voir LISEZ-MOI.md du meme dossier).
+//
+// Saute sans CAPTURE_DIR : la CI ne l'execute jamais et n'ecrit rien.
+//
+// L'apercu de la camera est simule (aucune camera sous `flutter test`) : le
+// cadre montre sa place et sa taille, pas une image.
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/features/salle/avant_salle.dart';
+import 'package:rewayah_academy/features/salle/essai_materiel.dart';
+
+import 'outil_capture.dart';
+
+class _Pistes implements PistesEssai {
+  final ValueNotifier<double> _niveau = ValueNotifier<double>(0.6);
+
+  @override
+  Widget? apercu() => const SizedBox.expand();
+
+  @override
+  ValueListenable<double> get niveau => _niveau;
+
+  @override
+  String? get cameraId => 'c1';
+
+  @override
+  String? get microId => 'm1';
+
+  @override
+  Future<void> fermer() async {}
+}
+
+class _Essai implements EssaiMateriel {
+  @override
+  Future<List<AppareilEssai>> appareils() async => const <AppareilEssai>[
+    AppareilEssai(id: 'c1', libelle: '', camera: true),
+    AppareilEssai(id: 'c2', libelle: '', camera: true),
+    AppareilEssai(id: 'm1', libelle: '', camera: false),
+  ];
+
+  @override
+  Future<PistesEssai> ouvrir({String? cameraId, String? microId}) async =>
+      _Pistes();
+}
+
+final DateTime _maintenant = DateTime.utc(2026, 12, 3, 16, 48);
+
+Widget _ecran({required bool ouverte}) => Scaffold(
+  body: AvantSalle(
+    ouvertureUtc: ouverte
+        ? _maintenant.subtract(const Duration(seconds: 1))
+        : _maintenant.add(const Duration(minutes: 7)),
+    testerMateriel: true,
+    onRejoindre: () {},
+    onRetour: () {},
+    horloge: () => _maintenant,
+  ),
+);
+
+List<Override> _surcharges() => <Override>[
+  essaiMaterielProvider.overrideWithValue(_Essai()),
+  horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+];
+
+void main() {
+  group('Capture : C1-FENETRE, avant-salle', skip: sautSansCapture, () {
+    setUpAll(() async {
+      await chargerPolicesDuDepot();
+    });
+
+    for (final (Size taille, double densite) vue in <(Size, double)>[
+      (const Size(412, 915), 1),
+      (const Size(1280, 800), 1),
+      (const Size(1440, 900), 1),
+    ]) {
+      final String l = '${vue.$1.width.toInt()}x${vue.$1.height.toInt()}';
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        testWidgets('$l ${langue.languageCode} : attente, essai, ouverte', (
+          WidgetTester tester,
+        ) async {
+          LocaleSettings.setLocaleSync(langue);
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          fixerVueCapture(tester, vue.$1, vue.$2);
+          final String code = langue.languageCode;
+
+          await tester.pumpWidget(
+            hoteCapture(_ecran(ouverte: false), surcharges: _surcharges()),
+          );
+          await stabiliser(tester);
+          await capturer(tester, 'c1_avant_salle_${code}_${l}_1_attente');
+
+          final Finder essayer = find.byKey(
+            const ValueKey<String>('avant-salle-essayer'),
+          );
+          await tester.ensureVisible(essayer);
+          await tester.tap(essayer);
+          await stabiliser(tester);
+          await tester.ensureVisible(
+            find.byKey(const ValueKey<String>('avant-salle-heure')),
+          );
+          await stabiliser(tester);
+          await capturer(tester, 'c1_avant_salle_${code}_${l}_2_essai');
+
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(_ecran(ouverte: true), surcharges: _surcharges()),
+          );
+          await stabiliser(tester);
+          await capturer(tester, 'c1_avant_salle_${code}_${l}_3_ouverte');
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+  });
+}

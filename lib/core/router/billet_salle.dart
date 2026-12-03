@@ -20,8 +20,9 @@ import 'routes.dart';
 /// la nature du transport choisi.
 ///
 /// La vraie barriere reste serveur : le jeton LiveKit n'est emis que dans la
-/// fenetre que la base regle (20 minutes avant, jusqu'a la fin plus 15 minutes
-/// par defaut), apres verification de l'appartenance a la seance.
+/// fenetre que la base regle (5 minutes avant un cours, C1-FENETRE du
+/// 03/12/2026, jusqu'a la fin plus 15 minutes au plus), apres verification de
+/// l'appartenance a la seance.
 ///
 /// SITUATIONS-GRAVES (11/11/2026) : un rechargement de la page pendant la
 /// seance retrouve la salle par [RepriseSalle], qui ne garde jamais de droit.

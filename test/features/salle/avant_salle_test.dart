@@ -1,0 +1,329 @@
+// C1-FENETRE (directeur, 03/12/2026) : l'avant-salle, de T-20 a T-5, sans
+// aucune connexion a LiveKit.
+//
+// Ce que ces tests prouvent :
+// - avant l'ouverture, aucun bouton pour entrer ; a l'heure, « Rejoindre la
+//   salle » apparait SANS recharger et sans aucune requete (un minuteur local) ;
+// - l'essai de la camera et du micro : ouvert, refuse, sans micro, arrete ;
+// - qui entre muet (tuteur, controle) n'a pas d'essai ;
+// - les conseils de Praxis tournent ;
+// - un seul bouton plein, aucun debordement, de 320 a 1440, texte x1 et x2.
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/features/salle/avant_salle.dart';
+import 'package:rewayah_academy/features/salle/essai_materiel.dart';
+
+import '../../support/garde_interface.dart';
+import '../../support/harnais.dart';
+
+/// Des pistes d'essai en memoire.
+class _FaussesPistes implements PistesEssai {
+  _FaussesPistes({required this.avecCamera, this.cameraId, this.microId});
+
+  final bool avecCamera;
+  bool fermee = false;
+  final ValueNotifier<double> _niveau = ValueNotifier<double>(0);
+
+  @override
+  final String? cameraId;
+
+  @override
+  final String? microId;
+
+  @override
+  Widget? apercu() => avecCamera
+      ? const SizedBox.expand(key: ValueKey<String>('faux-apercu'))
+      : null;
+
+  @override
+  ValueListenable<double> get niveau => _niveau;
+
+  /// Le micro « entend ».
+  set entendre(double v) => _niveau.value = v;
+
+  @override
+  Future<void> fermer() async {
+    fermee = true;
+  }
+}
+
+/// Un essai en memoire : il rend des pistes, ou leve la cause donnee.
+class _FauxEssai implements EssaiMateriel {
+  _FauxEssai({this.echec, this.avecCamera = true, this.liste});
+
+  final EchecEssai? echec;
+  final bool avecCamera;
+  final List<AppareilEssai>? liste;
+  final List<_FaussesPistes> ouvertes = <_FaussesPistes>[];
+
+  @override
+  Future<List<AppareilEssai>> appareils() async =>
+      liste ?? const <AppareilEssai>[];
+
+  @override
+  Future<PistesEssai> ouvrir({String? cameraId, String? microId}) async {
+    final EchecEssai? cause = echec;
+    if (cause != null) throw EssaiImpossible(cause);
+    final _FaussesPistes p = _FaussesPistes(
+      avecCamera: avecCamera,
+      cameraId: cameraId,
+      microId: microId,
+    );
+    ouvertes.add(p);
+    return p;
+  }
+}
+
+final DateTime _maintenant = DateTime.utc(2026, 12, 3, 17, 30);
+
+Future<void> _monter(
+  WidgetTester tester, {
+  required _FauxEssai essai,
+  DateTime? ouverture,
+  bool testerMateriel = true,
+  VoidCallback? onRejoindre,
+  Size taille = const Size(412, 915),
+  double echelle = 1,
+  bool horsLigne = false,
+}) async {
+  tester.view.physicalSize = taille;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  // L'horloge du widget avance avec le temps simule du test.
+  final DateTime zero = _horlogeZero;
+  DateTime horloge() =>
+      _maintenant.add(tester.binding.clock.now().difference(zero));
+  await tester.pumpWidget(
+    hote(
+      MediaQuery.withClampedTextScaling(
+        minScaleFactor: echelle,
+        maxScaleFactor: echelle,
+        child: Scaffold(
+          body: AvantSalle(
+            ouvertureUtc:
+                ouverture ?? _maintenant.add(const Duration(minutes: 10)),
+            testerMateriel: testerMateriel,
+            onRejoindre: onRejoindre ?? () {},
+            onRetour: () {},
+            horloge: horloge,
+          ),
+        ),
+      ),
+      surcharges: <Override>[
+        essaiMaterielProvider.overrideWithValue(essai),
+        horsLigneProvider.overrideWith(
+          (Ref _) => Stream<bool>.value(horsLigne),
+        ),
+      ],
+    ),
+  );
+  await tester.pump();
+}
+
+/// Touche un element de l'avant-salle, apres l'avoir fait venir a l'ecran (la
+/// page defile).
+Future<void> _toucher(WidgetTester tester, String cle) async {
+  final Finder f = find.byKey(ValueKey<String>(cle));
+  await tester.ensureVisible(f);
+  await tester.pump();
+  await tester.tap(f);
+}
+
+/// L'instant zero de l'horloge simulee, pris au premier montage.
+late DateTime _horlogeZero;
+
+void main() {
+  setUp(() {
+    LocaleSettings.setLocaleSync(AppLocale.fr);
+  });
+
+  testWidgets('avant l heure : l heure d ouverture, aucun bouton pour entrer', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(tester, essai: _FauxEssai());
+    expect(find.text(t.avantSalle.titre), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-heure')),
+      findsOneWidget,
+    );
+    expect(find.text(t.avantSalle.dansMinutes(n: 10)), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a l heure : « Rejoindre la salle » apparait sans recharger', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    int entrees = 0;
+    final _FauxEssai essai = _FauxEssai();
+    await _monter(
+      tester,
+      essai: essai,
+      ouverture: _maintenant.add(const Duration(minutes: 2)),
+      onRejoindre: () => entrees++,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsNothing,
+    );
+    // L'essai est ouvert pendant l'attente.
+    await _toucher(tester, 'avant-salle-essayer');
+    await tester.pump();
+    await tester.pump();
+    expect(essai.ouvertes, hasLength(1));
+    await tester.pump(const Duration(minutes: 2, seconds: 1));
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsOneWidget,
+    );
+    expect(find.text(t.avantSalle.ouverte), findsOneWidget);
+    await _toucher(tester, 'avant-salle-rejoindre');
+    await tester.pump();
+    await tester.pump();
+    // La camera et le micro sont liberes AVANT d'entrer dans la salle.
+    expect(essai.ouvertes.single.fermee, isTrue);
+    expect(entrees, 1);
+  });
+
+  testWidgets('essai ouvert : l apercu, la barre du micro, « Arreter »', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    final _FauxEssai essai = _FauxEssai(
+      liste: const <AppareilEssai>[
+        AppareilEssai(id: 'c1', libelle: 'Camera A', camera: true),
+        AppareilEssai(id: 'c2', libelle: 'Camera B', camera: true),
+        AppareilEssai(id: 'm1', libelle: 'Micro A', camera: false),
+      ],
+    );
+    await _monter(tester, essai: essai);
+    await _toucher(tester, 'avant-salle-essayer');
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const ValueKey<String>('faux-apercu')), findsOneWidget);
+    expect(find.text(t.avantSalle.microParlez), findsOneWidget);
+    // Deux cameras : on peut changer ; un seul micro : rien a choisir.
+    expect(find.text(t.avantSalle.changerCamera), findsOneWidget);
+    expect(find.text(t.avantSalle.changerMicro), findsNothing);
+    essai.ouvertes.single.entendre = 0.8;
+    await tester.pump();
+    await _toucher(tester, 'avant-salle-arreter');
+    await tester.pump();
+    await tester.pump();
+    expect(essai.ouvertes.single.fermee, isTrue);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-essayer')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sans camera : l essai continue a la voix', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(tester, essai: _FauxEssai(avecCamera: false));
+    await _toucher(tester, 'avant-salle-essayer');
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-sans-camera')),
+      findsOneWidget,
+    );
+    expect(find.text(t.avantSalle.microParlez), findsOneWidget);
+  });
+
+  for (final (EchecEssai cause, String phrase) cas in <(EchecEssai, String)>[
+    (EchecEssai.refus, t.avantSalle.essaiRefus),
+    (EchecEssai.aucunMicro, t.avantSalle.essaiAucunMicro),
+  ]) {
+    testWidgets(
+      'essai impossible (${cas.$1.name}) : la cause et « Reessayer »',
+      (WidgetTester tester) async {
+        _horlogeZero = tester.binding.clock.now();
+        await _monter(tester, essai: _FauxEssai(echec: cas.$1));
+        await _toucher(tester, 'avant-salle-essayer');
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(cas.$2), findsOneWidget);
+        expect(find.text(t.avantSalle.reessayer), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets('qui entre muet n a pas d essai', (WidgetTester tester) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(tester, essai: _FauxEssai(), testerMateriel: false);
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-essayer')),
+      findsNothing,
+    );
+    expect(find.text(t.avantSalle.introSansEssai), findsOneWidget);
+  });
+
+  testWidgets('hors ligne : la phrase le dit', (WidgetTester tester) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(tester, essai: _FauxEssai(), horsLigne: true);
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-hors-ligne')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('les conseils de Praxis tournent, et « Conseil suivant »', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(tester, essai: _FauxEssai());
+    final List<String> conseils = conseilsAvantSalle();
+    expect(find.text(conseils[0]), findsOneWidget);
+    await tester.pump(AvantSalle.rythmeConseils);
+    expect(find.text(conseils[1]), findsOneWidget);
+    await _toucher(tester, 'avant-salle-conseil-suivant');
+    await tester.pump();
+    expect(find.text(conseils[2]), findsOneWidget);
+  });
+
+  for (final Size taille in const <Size>[
+    Size(320, 800),
+    Size(412, 915),
+    Size(1280, 800),
+    Size(1440, 900),
+  ]) {
+    for (final double echelle in const <double>[1, 2]) {
+      testWidgets('${taille.width.toInt()} px, texte x$echelle : un seul '
+          'bouton plein, aucun debordement', (WidgetTester tester) async {
+        _horlogeZero = tester.binding.clock.now();
+        await _monter(
+          tester,
+          essai: _FauxEssai(),
+          taille: taille,
+          echelle: echelle,
+        );
+        expect(tester.takeException(), isNull);
+        verifierUnSeulBoutonPlein(tester);
+        // Sur ordinateur, jamais une colonne de telephone etiree : le contenu
+        // reste borne.
+        final double largeur = tester
+            .getSize(find.byKey(const ValueKey<String>('avant-salle-heure')))
+            .width;
+        expect(largeur, lessThan(taille.width));
+        // Ouvert : toujours un seul bouton plein (« Rejoindre la salle »).
+        await tester.pump(const Duration(minutes: 11));
+        expect(tester.takeException(), isNull);
+        verifierUnSeulBoutonPlein(tester);
+      });
+    }
+  }
+}

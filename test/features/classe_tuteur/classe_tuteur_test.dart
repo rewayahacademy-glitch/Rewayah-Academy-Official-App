@@ -549,9 +549,10 @@ void main() {
         seances: <SeanceFamille>[aVenir],
       );
       expect(
-        find.text(t.classe.seance.salleOuvreA(heure: '17:40')),
+        // C1-FENETRE : l'essai de la camera et du micro a T-20, la classe a T-5.
+        find.text(t.avantSalle.carteOuvre(heure: '17:40', classe: '17:55')),
         findsOneWidget,
-        reason: 'l heure du foyer (18:00) moins la fenetre de 20 min',
+        reason: 'l heure du foyer (18:00) moins 20 min, puis moins 5 min',
       );
       expect(
         find.text(t.classe.seance.rejoindreAvec(prenom: 'Élève A1')),

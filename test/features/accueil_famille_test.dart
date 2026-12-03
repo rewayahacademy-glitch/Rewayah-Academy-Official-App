@@ -1547,21 +1547,27 @@ void main() {
           ],
         );
         expect(
-          find.text(t.classe.seance.salleOuvreA(heure: '17:40')),
+          // C1-FENETRE : l'essai a T-20, la classe a T-5.
+          find.text(t.avantSalle.carteOuvre(heure: '17:40', classe: '17:55')),
           findsOneWidget,
         );
         // Sur un appareil en UTC (CI), l'heure de l'appareil serait 16:40.
         final String appareil = heureDeLAppareil(
           debut.subtract(const Duration(minutes: 20)).toLocal(),
         );
+        final String classeAppareil = heureDeLAppareil(
+          debut.subtract(const Duration(minutes: 5)).toLocal(),
+        );
         if (appareil != '17:40') {
           expect(
-            find.text(t.classe.seance.salleOuvreA(heure: appareil)),
+            find.text(
+              t.avantSalle.carteOuvre(heure: appareil, classe: classeAppareil),
+            ),
             findsNothing,
           );
         }
         expect(
-          find.text(t.classe.seance.salleOuvreA(heure: '16:40')),
+          find.text(t.avantSalle.carteOuvre(heure: '16:40', classe: '16:55')),
           findsNothing,
         );
         await tester.pumpWidget(const SizedBox());

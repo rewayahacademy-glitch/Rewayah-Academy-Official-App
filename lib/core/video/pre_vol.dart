@@ -29,7 +29,20 @@ import 'permission_micro_natif.dart'
 /// du serveur (`app_config_int('join_window_minutes', 20)`, qui pose
 /// `sessions.join_opens_at`). A dix, l'enseignant et le tuteur voyaient la
 /// salle fermee dix minutes de trop alors que le serveur l'ouvrait deja.
+///
+/// C1-FENETRE (directeur, 03/12/2026) : ces vingt minutes ouvrent desormais
+/// l'AVANT-SALLE (essai de la camera et du micro sur l'appareil, Praxis),
+/// sans aucune connexion a LiveKit ; la salle elle-meme ouvre a
+/// [seuilEntreeSalle].
 const Duration seuilOuvertureSalle = Duration(minutes: 20);
+
+/// C1-FENETRE (directeur, 03/12/2026 : « Elle doit ouvrir 5 minutes
+/// avant ») : la salle d'un cours (le jeton LiveKit) s'ouvre cinq minutes
+/// avant le debut. Le meme chiffre que le serveur
+/// (`private.salle_ouverture`, migration 20261210211000), qui seul decide ;
+/// ici il ne sert qu'a dire l'heure juste sur les cartes, et l'avant-salle
+/// lit l'heure exacte que le serveur rend en refusant le jeton.
+const Duration seuilEntreeSalle = Duration(minutes: 5);
 
 /// Ce que le pre-vol a trouve.
 ///
