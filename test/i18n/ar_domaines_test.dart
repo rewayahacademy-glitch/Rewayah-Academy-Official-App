@@ -178,6 +178,8 @@ const Map<String, int> _domaines = <String, int>{
   // CY-E1 (01/12/2026) : « Demandes de creneaux », ses gestes, ses
   // notifications, la contre-proposition de la famille.
   'cy': 150,
+  // VIDEO-SOBRE (directeur, 03/12/2026) : la camera eteinte pendant le partage.
+  'videoSobre': 1,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

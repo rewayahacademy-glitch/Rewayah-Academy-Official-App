@@ -30,7 +30,13 @@ class _Piste implements PisteDistante {
 
   int abonnements = 0;
   int desabonnements = 0;
-  QualiteVideoRecue? qualite;
+
+  /// La couche recue : haute par defaut, comme dans le SDK.
+  @override
+  QualiteVideoRecue qualite = QualiteVideoRecue.haute;
+
+  /// Le nombre de couches demandees au serveur.
+  int reglages = 0;
 
   @override
   Future<void> abonner() async {
@@ -45,7 +51,10 @@ class _Piste implements PisteDistante {
   }
 
   @override
-  Future<void> reglerQualite(QualiteVideoRecue q) async => qualite = q;
+  Future<void> reglerQualite(QualiteVideoRecue q) async {
+    reglages++;
+    qualite = q;
+  }
 
   @override
   String toString() => '$identite/${estVideo ? 'video' : 'son'}';
@@ -71,7 +80,7 @@ void _sonIntact(List<_Piste> pistes) {
   for (final _Piste p in pistes.where((_Piste p) => !p.estVideo)) {
     expect(p.desabonnements, 0, reason: 'le son de $p a ete desabonne');
     expect(p.abonnee, isTrue, reason: 'le son de $p n\'est plus recu');
-    expect(p.qualite, isNull, reason: 'le son de $p a ete touche');
+    expect(p.reglages, 0, reason: 'le son de $p a ete touche');
   }
 }
 
@@ -193,14 +202,31 @@ void main() {
       },
     );
 
-    test('une piste deja dans le bon etat n\'est pas rabonnee', () async {
+    test('une piste deja dans le bon etat n\'est pas touchee', () async {
       final List<_Piste> pistes = _salle();
       await _aligner(pistes, roleLocal: 'student');
+      final Map<String, int> apresPremier = <String, int>{
+        for (final _Piste p in pistes) '$p': p.reglages,
+      };
       await _aligner(pistes, roleLocal: 'student');
       for (final _Piste p in pistes) {
         expect(p.desabonnements, lessThanOrEqualTo(1));
         expect(p.abonnements, 0);
+        // La camera de l'enseignant est deja en couche haute : aucune
+        // demande au serveur, ni au premier passage ni au second.
+        expect(p.reglages, apresPremier['$p'], reason: '$p');
+        expect(p.reglages, 0, reason: '$p');
       }
+    });
+
+    test('une couche deja bonne n\'est jamais redemandee', () async {
+      final List<_Piste> pistes = _salle();
+      await _aligner(pistes, roleLocal: 'teacher');
+      final int premier = pistes.fold(0, (int n, _Piste p) => n + p.reglages);
+      // Trois eleves passes en basse : trois demandes, pas une de plus.
+      expect(premier, 3);
+      await _aligner(pistes, roleLocal: 'teacher');
+      expect(pistes.fold(0, (int n, _Piste p) => n + p.reglages), premier);
     });
   });
 

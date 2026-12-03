@@ -89,6 +89,33 @@ Ces arbitrages tranchent les deux questions ouvertes ci-dessus. Chacun se défai
 6. **La voix ne change pas** : `defaultAudioCaptureOptions`, `defaultAudioPublishOptions` (32 kbit/s, priorité haute, sans DTX, RED
    actif) et `debitVoix` sont intacts (diff vide sur ces lignes).
 
+## Décisions du pilote du 03/12/2026 (consigne 34 : plus de question au directeur, le pilote arbitre)
+
+Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent décision jusqu'à un ordre contraire du directeur.
+
+- **D-VS-1, retenue** : l'élève qui a la parole (récitation ou main levée acceptée) **garde sa vidéo pendant un partage**, support
+  ou tableau à l'écran (écart assumé à la règle 7 ; point 4 ci-dessus).
+- **D-VS-2, retenue** : l'enseignant (et le tuteur, le contrôleur) voit les élèves **en couche basse** dans la grille (180p) ;
+  l'élève qui a la parole et l'enseignant restent en couche haute (point 2 ci-dessus).
+- **D-VS-3, retenue** : la **couche basse** est la couche du bas de la diffusion (`VideoQuality.LOW`), avec le **plafond voulu** de
+  l'envoi (540p, 600 kbit/s, 24 images par seconde ; point 1 ci-dessus). Une couche déjà reçue n'est jamais redemandée au serveur.
+
+## Reprise du 03/12/2026 (revue du pilote, PR #804)
+
+- **La voix d'abord** : au retour au premier plan, la reprise de la voix (`_reprendreAuRetour`) part tout de suite ; la politique
+  vidéo n'est appliquée qu'après elle, et seulement salle **connectée ou rétablie** (`CoordinationSobre.auRetour`). Pendant une
+  reconnexion, ni la caméra ni les abonnements ne sont touchés : l'application est retenue et passe au retour du lien.
+- **La caméra rendue après une reconnexion complète** : une coupure qui finit sans salle est levée par le pilote
+  (`IssueCameraSobre.renduePlusTard`), et la politique est relue à la fin de la reprise et après `RoomReconnectedEvent`.
+- **La sortie remet tout** : la scène revient à l'ordinaire avec la coupure ; l'écran compare sa scène à celle du moteur.
+- **Une application à la fois** : toutes passent par une file (`CoordinationSobre.faire`).
+- **Le rendu vidéo gardé** (revue de la PR #806) : `renduVideo` rend le même widget tant que la piste d'une identité ne change pas
+  (`CacheRendus`, clé `piste.sid`) ; il est oublié au départ du participant et à la sortie de la salle. Avant, chaque dessin recréait
+  le lecteur natif (une douzaine de fois pendant un changement de thème) : cause plausible du plantage, non prouvée.
+- **« Instable » compte comme ouvert** : la salle y est connectée, seul le lien est mauvais (le SDK ne se reconnecte pas), et c'est
+  précisément là que le repli du réseau baisse les vidéos ; le retenir aurait bloqué ce repli. Seuls `reconnexion`, la reprise
+  complète et l'échec retiennent l'application.
+
 ## Ce qui est codé le 03/12/2026 (lot C2, branche `claude/jolly-turing-urmofs-c2-video`)
 
 État : **présent dans le code, testé localement**. Pas testé sur staging, pas déployé, pas prouvé par le directeur.

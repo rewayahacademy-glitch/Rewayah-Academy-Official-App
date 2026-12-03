@@ -49,6 +49,7 @@ import 'package:rewayah_academy/core/video/livekit_session_provider.dart'
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/core/video/video_sobre.dart';
 
 import 'sens_et_echelle.dart';
 
@@ -1228,7 +1229,40 @@ class FauxServicePresence implements ServicePresence {
 /// a dire trois flux et une liste. C'est tout ce dont la salle depend, et c'est
 /// pourquoi elle se verifie sans SDK, sans reseau et sans compte LiveKit --
 /// lequel n'existe pas encore.
-class FauxMoteurSalle implements VideoSessionProvider, SonRecuBloque {
+class FauxMoteurSalle
+    implements VideoSessionProvider, SonRecuBloque, VideoSobreDeLaSalle {
+  // VIDEO-SOBRE (03/12/2026) : la scene posee par l'ecran et la coupure
+  // automatique de la camera, comme le vrai moteur.
+  SceneVideo _sceneVideo = SceneVideo.ordinaire;
+  RaisonCoupureCamera? _raisonCoupure;
+  final StreamController<RaisonCoupureCamera?> _coupure =
+      StreamController<RaisonCoupureCamera?>.broadcast();
+
+  /// Les scenes video posees par l'ecran, dans l'ordre (sans doublon).
+  final List<SceneVideo> scenesVideo = <SceneVideo>[];
+
+  @override
+  SceneVideo get sceneVideo => _sceneVideo;
+
+  @override
+  void reglerSceneVideo(SceneVideo scene) {
+    if (scene == _sceneVideo) return;
+    _sceneVideo = scene;
+    scenesVideo.add(scene);
+  }
+
+  @override
+  RaisonCoupureCamera? get raisonCoupureCamera => _raisonCoupure;
+
+  @override
+  Stream<RaisonCoupureCamera?> get coupureCameraChange => _coupure.stream;
+
+  /// Le moteur dit une coupure automatique de la camera (ou sa fin).
+  void direCoupureCamera(RaisonCoupureCamera? raison) {
+    _raisonCoupure = raison;
+    _coupure.add(raison);
+  }
+
   final StreamController<EtatSalle> _etats =
       StreamController<EtatSalle>.broadcast();
   final StreamController<List<ParticipantSalle>> _participants =
@@ -1482,6 +1516,9 @@ class FauxMoteurSalle implements VideoSessionProvider, SonRecuBloque {
     // Comme le vrai moteur : quitter efface l'etat pedagogique, une coupure ne
     // l'efface pas.
     _dernierContenu = null;
+    // VIDEO-SOBRE : ni la scene ni la coupure ne survivent a la sortie.
+    _sceneVideo = SceneVideo.ordinaire;
+    _raisonCoupure = null;
     poser(EtatSalle.absent);
   }
 
@@ -1518,6 +1555,7 @@ class FauxMoteurSalle implements VideoSessionProvider, SonRecuBloque {
     await _contenus.close();
     await _donnees.close();
     await _sonBloque.close();
+    await _coupure.close();
   }
 }
 

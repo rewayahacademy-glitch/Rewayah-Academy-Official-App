@@ -256,6 +256,32 @@ Future<void> _panneauSeul(
   await tester.pumpAndSettle();
 }
 
+/// VIDEO-SOBRE (directeur, 03/12/2026, regle 7) : avec un document a
+/// l'ecran, le cadre de chaque eleve de [ids] est rendu, sans image (avatar
+/// et halo de la parole), dans le panneau.
+void _enAvatar(WidgetTester tester, List<String> ids) {
+  for (final String id in ids) {
+    final Finder cadre = find.descendant(
+      of: find.descendant(
+        of: _panneau,
+        matching: find.byKey(ValueKey<String>('cadre-ruban-RA-26-$id')),
+      ),
+      matching: find.byType(CadreVisage),
+    );
+    expect(cadre, findsOneWidget, reason: 'cadre de $id');
+    expect(
+      tester.widget<CadreVisage>(cadre).image,
+      isNull,
+      reason: '$id doit etre en avatar, pas en video',
+    );
+    expect(
+      find.descendant(of: cadre, matching: _images),
+      findsNothing,
+      reason: 'image de $id',
+    );
+  }
+}
+
 Widget? _image(String id) =>
     id == 'e3' ? null : SizedBox.expand(key: ValueKey<String>('img-$id'));
 
@@ -417,6 +443,10 @@ void main() {
         find.byKey(const ValueKey<String>('cadre-ruban-RA-26-e1')),
         findsOneWidget,
       );
+      _enAvatar(tester, <String>['e1', 'e2']);
+      // Et le moteur l'a recu : support a l'ecran, vignettes seulement.
+      expect(moteur.sceneVideo.partage, isTrue);
+      expect(moteur.sceneVideo.vignettesSeulement, isTrue);
       // La page garde sa pleine hauteur (CORAN-GRAND) : le ruban ne la
       // reduit pas.
       final Rect page = tester.getRect(find.byKey(TelephonePleinEcran.clePage));
@@ -460,6 +490,7 @@ void main() {
       expect(find.byKey(TelephonePleinEcran.clePage), findsOneWidget);
       // VIDEO-SOBRE : de retour sur la page, les eleves repassent en avatar.
       expect(find.descendant(of: _panneau, matching: _images), findsOneWidget);
+      _enAvatar(tester, <String>['e1', 'e2']);
     });
 
     testWidgets('le passage Classe vers Document : la grille part vers le '

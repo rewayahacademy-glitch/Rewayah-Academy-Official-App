@@ -108,6 +108,10 @@ abstract interface class PisteDistante {
   /// Se desabonner de la piste.
   Future<void> desabonner();
 
+  /// VIDEO-SOBRE : la couche recue maintenant ([QualiteVideoRecue.basse] ou
+  /// [QualiteVideoRecue.haute]) ; elle n'est redemandee que si elle change.
+  QualiteVideoRecue get qualite;
+
   /// VIDEO-SOBRE : demander au serveur la couche [qualite] d'une piste
   /// recue ([QualiteVideoRecue.basse] ou [QualiteVideoRecue.haute]).
   Future<void> reglerQualite(QualiteVideoRecue qualite);
@@ -120,7 +124,7 @@ abstract interface class PisteDistante {
 /// - une camera qui ne doit pas etre recue est desabonnee : rien ne
 ///   descend plus, rien n'est paye ;
 /// - une camera qui doit l'etre est rabonnee si besoin, puis recue a la
-///   couche voulue (basse ou haute).
+///   couche voulue (basse ou haute), demandee seulement si elle change.
 Future<void> accorderAbonnementsVideo({
   required QualiteVideoRecue Function(PisteDistante piste) qualite,
   required Iterable<PisteDistante> pistes,
@@ -133,6 +137,6 @@ Future<void> accorderAbonnementsVideo({
       continue;
     }
     if (!piste.abonnee) await piste.abonner();
-    await piste.reglerQualite(voulue);
+    if (piste.qualite != voulue) await piste.reglerQualite(voulue);
   }
 }

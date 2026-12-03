@@ -18,6 +18,8 @@
 // Le son n'est jamais concerne : aucune fonction de ce fichier ne touche une
 // piste de son ni le micro.
 
+import 'package:flutter/widgets.dart' show Widget;
+
 import 'publication_differee.dart' show roleQuiConduit;
 import 'video_session_provider.dart' show AccesSalle;
 
@@ -192,6 +194,10 @@ abstract interface class VideoSobreDeLaSalle {
   /// la camera et aligne les abonnements en consequence.
   void reglerSceneVideo(SceneVideo scene);
 
+  /// La scene tenue par le moteur ([SceneVideo.ordinaire] apres la sortie de
+  /// la salle) : l'ecran ne repose que ce qui change.
+  SceneVideo get sceneVideo;
+
   /// La raison de la coupure automatique de la camera locale en cours, ou
   /// `null` (camera allumee, ou fermee par la personne).
   RaisonCoupureCamera? get raisonCoupureCamera;
@@ -222,8 +228,67 @@ enum IssueCameraSobre {
 
   /// La coupure est finie, mais la camera ne peut pas etre rendue tout de
   /// suite (« audio seul », repli du reseau, droit retire) : le moteur la
-  /// rendra a son heure.
+  /// rendra a son heure. Aussi quand la coupure finit sans camera (salle
+  /// en train de se rouvrir) : la reprise la rend.
   renduePlusTard,
+}
+
+/// Les applications de LA politique, une a une, et jamais pendant une
+/// reconnexion (reprise du pilote, PR 804, 03/12/2026).
+///
+/// - [faire] met une tache dans la file : deux applications ne se croisent
+///   jamais (camera coupee par l'une, rendue par l'autre) ;
+/// - lien ferme ([lienOuvert] faux : reconnexion, salle en train de se
+///   rouvrir), la tache ne touche ni la camera ni les abonnements : elle est
+///   retenue, et [lienRouvert] applique tout ([appliquerTout]) au retour ;
+/// - [auRetour] : au retour au premier plan, la voix d'abord, ensuite
+///   seulement la video.
+class CoordinationSobre {
+  CoordinationSobre({required this.lienOuvert, required this.appliquerTout});
+
+  /// Vrai quand la salle est connectee ou retablie.
+  final bool Function() lienOuvert;
+
+  /// Toute la politique : la camera locale, puis les videos recues.
+  final Future<void> Function() appliquerTout;
+
+  Future<void> _fin = Future<void>.value();
+  bool _enAttente = false;
+
+  /// Vrai quand une application attend la reouverture du lien.
+  bool get enAttente => _enAttente;
+
+  /// Passe [tache] dans la file, ou la retient si le lien est ferme quand
+  /// vient son tour.
+  Future<void> faire(Future<void> Function() tache) {
+    final Future<void> suite = _fin.then((_) async {
+      if (!lienOuvert()) {
+        _enAttente = true;
+        return;
+      }
+      await tache();
+    });
+    _fin = suite.catchError((Object _) {});
+    return suite;
+  }
+
+  /// Le lien vient de s'ouvrir (connecte, retabli) : ce qui attendait est
+  /// applique, en entier.
+  Future<void> lienRouvert() {
+    if (!_enAttente) return Future<void>.value();
+    _enAttente = false;
+    return faire(appliquerTout);
+  }
+
+  /// Retour au premier plan : [reprendreVoix] part tout de suite, et la
+  /// video n'est appliquee qu'apres elle.
+  Future<void> auRetour(Future<void> Function() reprendreVoix) async {
+    await reprendreVoix();
+    await faire(appliquerTout);
+  }
+
+  /// Sortie de la salle : rien n'attend plus.
+  void remettre() => _enAttente = false;
 }
 
 /// Le pilote de la camera locale : il la coupe d'elle-meme quand
@@ -256,7 +321,7 @@ class PiloteCameraSobre {
     required String roleLocal,
     required bool partage,
     required bool horsEcran,
-    required CameraLocale camera,
+    required CameraLocale? camera,
     bool reouverturePermise = true,
   }) async {
     if (!partage) _rallumeePendantPartage = false;
@@ -267,7 +332,7 @@ class PiloteCameraSobre {
       rallumeeParGeste: _rallumeePendantPartage,
     );
     if (raison != null) {
-      if (camera.allumee) {
+      if (camera != null && camera.allumee) {
         // Poser l'etat AVANT de couper : le moteur reconnait sa propre
         // coupure quand le SDK la lui annonce.
         _coupeeAuto = true;
@@ -281,7 +346,11 @@ class PiloteCameraSobre {
     if (!_coupeeAuto) return IssueCameraSobre.rien;
     _coupeeAuto = false;
     _raison = null;
-    if (!reouverturePermise) return IssueCameraSobre.renduePlusTard;
+    // Sans camera (salle en train de se rouvrir) : la coupure est levee ici,
+    // et la reprise rend la camera ([IssueCameraSobre.renduePlusTard]).
+    if (camera == null || !reouverturePermise) {
+      return IssueCameraSobre.renduePlusTard;
+    }
     await camera.regler(allumee: true);
     return IssueCameraSobre.rendue;
   }
@@ -321,4 +390,34 @@ class PiloteCameraSobre {
     _rallumeePendantPartage = false;
     _raison = null;
   }
+}
+
+/// Le rendu video de chaque identite, garde tant que sa piste ne change pas
+/// (revue de la PR 806, 03/12/2026) : un rendu recree a chaque dessin
+/// relance l'initialisation du lecteur natif (source et ecouteur reposes) ;
+/// pendant un changement de theme, une douzaine de fois de suite.
+///
+/// [rendu] rend LE MEME widget pour la meme piste (comparee par identite),
+/// et un neuf ([creer]) quand la piste change.
+class CacheRendus<P extends Object> {
+  final Map<String, ({P piste, Widget rendu})> _rendus =
+      <String, ({P piste, Widget rendu})>{};
+
+  /// Le rendu de [piste] pour [identite].
+  Widget rendu(String identite, P piste, Widget Function() creer) {
+    final ({P piste, Widget rendu})? garde = _rendus[identite];
+    if (garde != null && identical(garde.piste, piste)) return garde.rendu;
+    final Widget neuf = creer();
+    _rendus[identite] = (piste: piste, rendu: neuf);
+    return neuf;
+  }
+
+  /// Oublie le rendu de [identite] (participant parti, plus de piste).
+  void oublier(String identite) => _rendus.remove(identite);
+
+  /// Oublie tout (sortie de la salle).
+  void vider() => _rendus.clear();
+
+  /// Le nombre de rendus gardes.
+  int get taille => _rendus.length;
 }

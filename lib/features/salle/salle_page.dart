@@ -292,18 +292,22 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : la coupure automatique
   /// de la camera (`VideoSobreDeLaSalle` du moteur), dite par une annonce
-  /// discrete ; et la derniere scene video posee au moteur.
+  /// discrete.
   StreamSubscription<RaisonCoupureCamera?>? _sCoupureCamera;
-  SceneVideo? _sceneVideoPosee;
 
   /// Pose au moteur ce que la salle montre ([SceneVideo]) : LA politique
   /// video (`video_sobre.dart`) coupe la camera et les abonnements. Pose
-  /// hors du dessin (le moteur publie ensuite ses participants).
+  /// hors du dessin (le moteur publie ensuite ses participants). La scene
+  /// de reference est celle du moteur : remise a l'ordinaire a la sortie,
+  /// elle est reposee a la prochaine entree.
   void _poserSceneVideo(SceneVideo scene) {
-    if (scene == _sceneVideoPosee) return;
-    _sceneVideoPosee = scene;
     if (_moteur case final VideoSobreDeLaSalle sobre) {
-      scheduleMicrotask(() => sobre.reglerSceneVideo(scene));
+      if (sobre.sceneVideo == scene) return;
+      // Jamais apres la fermeture de l'ecran : la scene « salle fermee »
+      // posee par [dispose] ne doit pas etre ecrasee.
+      scheduleMicrotask(() {
+        if (mounted) sobre.reglerSceneVideo(scene);
+      });
     }
   }
 
@@ -904,10 +908,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // VIDEO-SOBRE (directeur, 30/11/2026, regle 6) : l'appel continue sur
       // un autre ecran ; la camera s'arrete et plus aucune video n'est
       // recue, la voix continue. La salle rouverte repose sa scene.
+      final SceneVideo derniere = sobre.sceneVideo;
       sobre.reglerSceneVideo(
         SceneVideo(
-          partage: _sceneVideoPosee?.partage ?? false,
-          paroleDonnee: _sceneVideoPosee?.paroleDonnee,
+          partage: derniere.partage,
+          paroleDonnee: derniere.paroleDonnee,
           salleAffichee: false,
         ),
       );

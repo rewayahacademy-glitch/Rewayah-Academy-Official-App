@@ -8,7 +8,12 @@
 // l'est par `regler(allumee: false)` (la capture s'arrete). Le son n'est
 // jamais touche.
 
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:livekit_client/livekit_client.dart' as lk;
+import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/video_camarades.dart';
 import 'package:rewayah_academy/core/video/video_sobre.dart';
 
@@ -28,7 +33,13 @@ class _Piste implements PisteDistante {
   bool abonnee = true;
 
   int desabonnements = 0;
-  QualiteVideoRecue? qualite;
+
+  /// La couche recue : haute par defaut, comme dans le SDK.
+  @override
+  QualiteVideoRecue qualite = QualiteVideoRecue.haute;
+
+  /// Le nombre de couches demandees au serveur.
+  int reglages = 0;
 
   @override
   Future<void> abonner() async => abonnee = true;
@@ -40,7 +51,10 @@ class _Piste implements PisteDistante {
   }
 
   @override
-  Future<void> reglerQualite(QualiteVideoRecue q) async => qualite = q;
+  Future<void> reglerQualite(QualiteVideoRecue q) async {
+    reglages++;
+    qualite = q;
+  }
 }
 
 /// L'enseignant t1 et six eleves e1 a e6, chacun camera et micro.
@@ -57,14 +71,14 @@ List<_Piste> _salle() => <_Piste>[
 Map<String, QualiteVideoRecue> _recues(List<_Piste> pistes) =>
     <String, QualiteVideoRecue>{
       for (final _Piste p in pistes)
-        if (p.estVideo && p.abonnee) p.identite: p.qualite!,
+        if (p.estVideo && p.abonnee) p.identite: p.qualite,
     };
 
 void _sonIntact(List<_Piste> pistes) {
   for (final _Piste p in pistes.where((_Piste p) => !p.estVideo)) {
     expect(p.abonnee, isTrue, reason: 'son de ${p.identite} coupe');
     expect(p.desabonnements, 0);
-    expect(p.qualite, isNull);
+    expect(p.reglages, 0);
   }
 }
 
@@ -595,6 +609,248 @@ void main() {
       expect(pilote.coupeeAuto, isFalse);
       expect(pilote.raison, isNull);
       expect(pilote.rallumeePendantPartage, isFalse);
+    });
+  });
+
+  group(
+    'la camera rendue apres une reconnexion complete (PR 804, point 2)',
+    () {
+      test('la coupure finit pendant que la salle se rouvre : la coupure est '
+          'levee, et la reprise rendra la camera', () async {
+        final PiloteCameraSobre pilote = PiloteCameraSobre();
+        final _Camera avant = _Camera();
+        await pilote.appliquer(
+          roleLocal: 'teacher',
+          partage: true,
+          horsEcran: false,
+          camera: avant,
+        );
+        expect(pilote.raison, RaisonCoupureCamera.partage);
+        // Plus de salle (reprise complete en cours), le partage est fini.
+        expect(
+          await pilote.appliquer(
+            roleLocal: 'teacher',
+            partage: false,
+            horsEcran: false,
+            camera: null,
+          ),
+          IssueCameraSobre.renduePlusTard,
+        );
+        expect(pilote.coupeeAuto, isFalse);
+        expect(pilote.raison, isNull);
+      });
+
+      test('la coupure tient encore sans salle : rien n\'est leve ; la salle '
+          'neuve, partage fini, rend la camera', () async {
+        final PiloteCameraSobre pilote = PiloteCameraSobre();
+        await pilote.appliquer(
+          roleLocal: 'teacher',
+          partage: false,
+          horsEcran: true,
+          camera: _Camera(),
+        );
+        expect(
+          await pilote.appliquer(
+            roleLocal: 'teacher',
+            partage: false,
+            horsEcran: true,
+            camera: null,
+          ),
+          IssueCameraSobre.rien,
+        );
+        expect(pilote.coupeeAuto, isTrue);
+        // La salle neuve : sa camera est fermee, la coupure est finie.
+        final _Camera neuve = _Camera(allumee: false);
+        expect(
+          await pilote.appliquer(
+            roleLocal: 'teacher',
+            partage: false,
+            horsEcran: false,
+            camera: neuve,
+          ),
+          IssueCameraSobre.rendue,
+        );
+        expect(neuve.appels, <bool>[true]);
+        expect(pilote.raison, isNull);
+      });
+    },
+  );
+
+  group('la file et le lien (PR 804, points 1 et 4)', () {
+    test('deux applications ne se croisent jamais', () async {
+      final List<String> journal = <String>[];
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: () async {},
+      );
+      Future<void> tache(String nom) async {
+        journal.add('debut $nom');
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        journal.add('fin $nom');
+      }
+
+      await Future.wait(<Future<void>>[
+        c.faire(() => tache('a')),
+        c.faire(() => tache('b')),
+        c.faire(() => tache('c')),
+      ]);
+      expect(journal, <String>[
+        'debut a',
+        'fin a',
+        'debut b',
+        'fin b',
+        'debut c',
+        'fin c',
+      ]);
+    });
+
+    test('une tache en echec ne bloque pas la file', () async {
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: () async {},
+      );
+      bool suivante = false;
+      await expectLater(
+        c.faire(() async => throw StateError('camera refusee')),
+        throwsStateError,
+      );
+      await c.faire(() async => suivante = true);
+      expect(suivante, isTrue);
+    });
+
+    test('pendant une reconnexion, ni camera ni abonnements ; tout passe au '
+        'retour du lien', () async {
+      bool ouvert = false;
+      int toutes = 0;
+      int touches = 0;
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => ouvert,
+        appliquerTout: () async => toutes++,
+      );
+      await c.faire(() async => touches++);
+      await c.faire(() async => touches++);
+      expect(touches, 0);
+      expect(c.enAttente, isTrue);
+      ouvert = true;
+      await c.lienRouvert();
+      expect(toutes, 1);
+      expect(c.enAttente, isFalse);
+      // Rien n'attendait plus : un second retour du lien ne refait rien.
+      await c.lienRouvert();
+      expect(toutes, 1);
+    });
+
+    test(
+      'retour au premier plan : la voix d\'abord, la video ensuite',
+      () async {
+        final List<String> journal = <String>[];
+        final Completer<void> voix = Completer<void>();
+        final CoordinationSobre c = CoordinationSobre(
+          lienOuvert: () => true,
+          appliquerTout: () async => journal.add('video'),
+        );
+        final Future<void> retour = c.auRetour(() {
+          journal.add('voix lancee');
+          return voix.future;
+        });
+        // La voix part tout de suite, sans attendre la video.
+        expect(journal, <String>['voix lancee']);
+        await Future<void>.delayed(Duration.zero);
+        expect(journal, <String>['voix lancee']);
+        voix.complete();
+        await retour;
+        expect(journal, <String>['voix lancee', 'video']);
+      },
+    );
+
+    test('retour au premier plan pendant une reconnexion : la voix reprend, '
+        'la video attend le lien', () async {
+      bool ouvert = false;
+      final List<String> journal = <String>[];
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => ouvert,
+        appliquerTout: () async => journal.add('video'),
+      );
+      await c.auRetour(() async => journal.add('voix'));
+      expect(journal, <String>['voix']);
+      ouvert = true;
+      await c.lienRouvert();
+      expect(journal, <String>['voix', 'video']);
+    });
+
+    test('la sortie oublie ce qui attendait', () async {
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => false,
+        appliquerTout: () async {},
+      );
+      await c.faire(() async {});
+      c.remettre();
+      expect(c.enAttente, isFalse);
+    });
+  });
+
+  group('le moteur (PR 804, points 3 et 5)', () {
+    test('basse demande la couche LOW du SDK, haute la couche HIGH', () {
+      expect(qualiteSdk(QualiteVideoRecue.basse), lk.VideoQuality.LOW);
+      expect(qualiteSdk(QualiteVideoRecue.haute), lk.VideoQuality.HIGH);
+      expect(qualiteDuSdk(lk.VideoQuality.LOW), QualiteVideoRecue.basse);
+      expect(qualiteDuSdk(lk.VideoQuality.HIGH), QualiteVideoRecue.haute);
+      expect(qualiteDuSdk(lk.VideoQuality.MEDIUM), QualiteVideoRecue.haute);
+    });
+
+    test('la scene posee est tenue, et la sortie de la salle la remet a '
+        'l\'ordinaire', () async {
+      final LiveKitSessionProvider moteur = LiveKitSessionProvider();
+      expect(moteur, isA<VideoSobreDeLaSalle>());
+      const SceneVideo partage = SceneVideo(
+        partage: true,
+        vignettesSeulement: true,
+      );
+      moteur.reglerSceneVideo(partage);
+      expect(moteur.sceneVideo, partage);
+      await moteur.quitter();
+      expect(moteur.sceneVideo, SceneVideo.ordinaire);
+      expect(moteur.raisonCoupureCamera, isNull);
+    });
+
+    test('sans salle, premier plan et arriere-plan ne touchent rien', () async {
+      final LiveKitSessionProvider moteur = LiveKitSessionProvider();
+      moteur
+        ..premierPlan(visible: false)
+        ..premierPlan(visible: true);
+      await Future<void>.delayed(Duration.zero);
+      expect(moteur.raisonCoupureCamera, isNull);
+      expect(moteur.sceneVideo, SceneVideo.ordinaire);
+    });
+  });
+
+  group('le rendu video garde (revue de la PR 806)', () {
+    test('deux appels pour la meme piste rendent le meme widget ; une piste '
+        'neuve, un rendu neuf ; le depart et la sortie oublient', () {
+      final CacheRendus<Object> cache = CacheRendus<Object>();
+      final Object piste = Object();
+      int crees = 0;
+      Widget creer() {
+        crees++;
+        return SizedBox.expand(key: ValueKey<int>(crees));
+      }
+
+      final Widget a = cache.rendu('e1', piste, creer);
+      final Widget b = cache.rendu('e1', piste, creer);
+      expect(identical(a, b), isTrue);
+      expect(crees, 1);
+
+      final Widget c = cache.rendu('e1', Object(), creer);
+      expect(identical(a, c), isFalse);
+      expect(crees, 2);
+
+      cache.rendu('e2', piste, creer);
+      expect(cache.taille, 2);
+      cache.oublier('e1');
+      expect(cache.taille, 1);
+      cache.vider();
+      expect(cache.taille, 0);
     });
   });
 }
