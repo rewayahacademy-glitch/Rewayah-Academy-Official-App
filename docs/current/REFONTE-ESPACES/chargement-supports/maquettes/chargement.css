@@ -7,12 +7,10 @@
 
 :root {
   --barre: #E1DBEA;          /* la barre d'attente : un pas au-dessus de surfaceSunken sur le papier blanc */
-  --reflet: rgba(255, 255, 255, .72);
   --encre-schema: rgba(17, 14, 32, .72);
 }
 [data-theme="sombre"] {
   --barre: #3A3A4A;
-  --reflet: rgba(245, 242, 250, .07);
   --encre-schema: rgba(245, 242, 250, .72);
 }
 body.ar { font-family: "Noto Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif; }
@@ -25,15 +23,7 @@ body.defile #app { height: auto; min-height: 100vh; }
 .mw { height: .62em; border-radius: .31em; background: var(--barre); flex: none; }
 .mp-att .mp-tete span.tb { display: block; height: .5em; border-radius: .25em; background: var(--barre); width: 3.4em; margin-top: .1em; }
 .mp-att .mp-tete span.tb.long { width: 2.4em; }
-/* Le reflet : une bande pleine, a bords nets, qui traverse la page dans le sens de lecture (de droite a gauche pour
-   le mushaf). Translation seule. Sous « reduire les animations » : aucune bande, la forme seule. */
-.mp-att.mp-vit .mp-corps::after {
-  content: ""; position: absolute; top: 0; bottom: 0; right: -22%; width: 22%; background: var(--reflet);
-  animation: passe 1.8s linear infinite;
-}
-@keyframes passe { from { transform: translateX(0); } to { transform: translateX(-560%); } }
-@media (prefers-reduced-motion: reduce) { .mp-att.mp-vit .mp-corps::after { animation: none; display: none; } }
-body.fige .mp-att.mp-vit .mp-corps::after { animation: none; transform: translateX(-250%); }
+/* Pas de reflet ici : l'attente reutilise le Skeleton de lib/core, dont le reflet n'est pas touche par ce lot. */
 body.fige .tourne { animation: none; }
 
 /* Un texte posé sur la page (lecture schema : les barres sombres tiennent la place du texte d'une page deja lue). */
@@ -82,12 +72,6 @@ body.fige .barre-prep i { animation: none; left: 38%; }
 /* En-tete : la ligne de position dit le chargement avec des mots */
 .titre p .att { color: var(--encre-douce); }
 
-/* La notice de l'enseignant : la languette de reprise (D4), meme forme, meme place, qui porte un etat */
-.notice-ens { position: absolute; z-index: 5; top: 12px; left: 72px; min-height: 48px; display: inline-flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 24px; background: var(--inverse); color: var(--sur-inverse); font-weight: 600; font-size: 14px; max-width: calc(100% - 96px); box-shadow: 0 6px 20px rgba(var(--ombre), .25); }
-.tel .notice-ens { left: 8px; max-width: calc(100% - 16px); }
-.notice-ens .rond { color: var(--sur-inverse); }
-.notice-ens .lien-n { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; color: inherit; }
-.notice-ens span.t { line-height: 1.35; }
 
 /* Planches de comparaison (storyboards) */
 .planches { padding: 16px 24px 32px; display: grid; gap: 24px; }
@@ -108,9 +92,6 @@ body.fige .barre-prep i { animation: none; left: 38%; }
 .la-att .ligne { height: 2.25em; display: flex; align-items: center; justify-content: center; }
 .la-att .mw { height: .6em; }
 .la-att .para { margin-bottom: .4em; }
-.la-att.mp-vit { position: relative; overflow: hidden; }
-.la-att.mp-vit::after { content: ""; position: absolute; top: 0; bottom: 0; right: -22%; width: 22%; background: var(--reflet); animation: passe 1.8s linear infinite; }
-body.fige .la-att.mp-vit::after { animation: none; transform: translateX(-250%); }
 .la-msg { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 8%; direction: ltr; }
 .ar .la-msg { direction: rtl; }
 .la-papier .la-att { flex: 1; }
@@ -128,11 +109,6 @@ body.fige .la-att.mp-vit::after { animation: none; transform: translateX(-250%);
 .doc-carte h2 { font-family: "DM Sans"; font-size: 18px; font-weight: 700; }
 .doc-carte .sous { font-size: 13px; color: var(--encre-douce); margin-top: -12px; }
 .rendu-img { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: var(--creux); box-shadow: 0 0 0 1px var(--filet); position: relative; overflow: hidden; }
-.rendu-img.mp-vit::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22%; width: 22%; background: var(--reflet-doc, rgba(255,255,255,.7)); animation: passe-ltr 1.8s linear infinite; }
-[data-theme="sombre"] .rendu-img.mp-vit::after { --reflet-doc: rgba(245,242,250,.07); }
-@keyframes passe-ltr { from { transform: translateX(0); } to { transform: translateX(560%); } }
-body.fige .rendu-img.mp-vit::after { animation: none; transform: translateX(160%); }
-@media (prefers-reduced-motion: reduce) { .rendu-img.mp-vit::after { animation: none; display: none; } }
 .legende { font-size: 13px; color: var(--encre-douce); display: flex; align-items: center; gap: 8px; }
 .phrase-ligne { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.45; }
 .phrase-ligne .ic { width: 20px; height: 20px; margin-top: 1px; color: var(--encre-douce); }
@@ -159,6 +135,28 @@ body.fige .rendu-img.mp-vit::after { animation: none; transform: translateX(160%
 body.defile .note-maq { position: static; padding: 0 24px 16px; max-width: none; text-align: start; }
 .tel .note-maq { display: none; }
 .ar .haut, .ar .seg, .ar .doc-haut { direction: rtl; }
-[data-theme="sombre"] { --reflet: rgba(245,242,250,.05); }
 .tel .planches { grid-template-columns: minmax(0, 1fr); }
 .tel .planche-fig .hote { max-width: 300px; }
+
+/* ---------- Le mushaf de l'application : un ornement en haut et en bas entre deux filets, sans bords lateraux ---------- */
+.cadre-app .mp-att::before { inset: auto; left: .5em; right: .5em; top: calc(var(--my) * .45); height: 0; border: 0; border-top: max(.75px, .03em) solid var(--marque); border-radius: 0; opacity: 1; }
+.cadre-app .mp-att::after { inset: auto; left: .5em; right: .5em; bottom: calc(var(--my) * .45); top: auto; height: 0; border: 0; border-top: max(.75px, .03em) solid var(--marque); border-radius: 0; opacity: 1; }
+.cadre-app .mp-tete, .cadre-app .mp-pied { height: .4em; padding: 0; }
+.cadre-app .mp-tete::after, .cadre-app .mp-pied::before { display: none; }
+/* Variante D4 : pas de barres de tete avant les lignes, ni sous un echec */
+.cadre-d4 .mp-sans .tb { visibility: hidden; }
+/* Lecture agrandie : pas de cadre, pas d'ombre, pas de coupure : la page defile */
+.la-papier::before { display: none; }
+.la-papier { overflow: visible; box-shadow: 0 0 0 1px var(--bord); }
+/* Interface guidee : memes etats, tutoiement, textes plus grands */
+.guidee .msg h2 { font-size: 20px; } .guidee .msg p, .guidee .pastille p { font-size: 16px; } .guidee .pastille h2 { font-size: 17px; }
+/* Panneau du Coran de l'enseignant (existant) : il porte le message */
+.pan-ens .etat-pan { font-size: 14px; }
+.pan-ens { margin-top: 16px; margin-right: 16px; }
+body.ens .note-maq { display: none; }
+.la-papier { min-height: 60vh; }
+.doc-carte > .bt-plein { align-self: flex-start; }
+.tel .salle-centre .milieu { flex-direction: column; }
+.tel .pan-ens { flex: none; width: auto; margin: 0 8px 8px; }
+.tel .pan-ens .pousse-bas { margin-top: 8px; }
+.la-papier .la-corps { display: flex; flex-direction: column; }

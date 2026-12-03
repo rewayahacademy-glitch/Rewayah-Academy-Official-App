@@ -15,6 +15,7 @@
  * Rien ici n'est une donnee de l'application : les barres tiennent la place d'un texte qui n'est pas la. */
 const Q = new URLSearchParams(location.search);
 const S = Q.get('s') || 'm-charge';
+const PAGE = S === 'm-fatiha' ? 1 : 467;
 const LANG = Q.get('lang') === 'ar' ? 'ar' : 'fr';
 const W = innerWidth, H = innerHeight;
 const gabarit = W < 600 ? 'tel' : 'large';
@@ -22,6 +23,12 @@ document.body.dataset.theme = Q.get('theme') || 'clair';
 document.body.classList.add(gabarit);
 if (LANG === 'ar') { document.documentElement.lang = 'ar'; document.body.classList.add('ar'); }
 if (Q.get('fige')) document.body.classList.add('fige');
+/* cadre = app (defaut : le mushaf de l'application, ornement en haut et en bas, sans cadre ferme) | d4 (variante « si D4 est valide ») */
+const CADRE = Q.get('cadre') === 'd4' ? 'd4' : 'app';
+document.body.classList.add('cadre-' + CADRE);
+/* ton = tu : l'Interface guidee tutoie (la cle de base tutoie, la cle ...Vous vouvoie) */
+const TU = Q.get('ton') === 'tu';
+if (TU) document.body.classList.add('guidee');
 
 const I = {
   prec: '<path d="M15 5l-7 7 7 7"/>', suiv: '<path d="M9 5l7 7-7 7"/>', retour: '<path d="M15 5l-7 7 7 7"/>',
@@ -49,15 +56,17 @@ const T = {
     titre: 'Le Coran', pos: (p, c) => 'Page ' + p + ' sur 604' + (c ? ' · chargement' : ''),
     lentT: (p) => 'La page ' + p + ' met du temps à arriver', lentD: 'Patientez : elle s’affichera dès qu’elle est là. Si elle n’arrive pas, vous pourrez réessayer ici.',
     resT: (p) => 'La page ' + p + ' n’est pas arrivée', resD: 'Votre appareil n’a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessayez.',
-    serT: (p) => 'La page ' + p + ' ne s’ouvre pas pour l’instant', serD: 'Rewayah a reçu votre demande mais n’a pas pu donner la page. Ce n’est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.',
+    serT: (p) => 'La page ' + p + ' ne s’ouvre pas pour l’instant', serD: 'L’académie a reçu votre demande mais n’a pas pu donner la page. Ce n’est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.',
     ecrT: 'L’écriture du Coran n’est pas installée sur cet appareil', ecrD: 'Son téléchargement n’a pas abouti. Réessayez.',
-    horT: (p) => 'La page ' + p + ' n’est pas encore gardée sur cet appareil', horD: 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Réessayez quand le réseau est revenu.',
+    horT: (p) => 'La page ' + p + ' n’est pas encore gardée sur cet appareil', horD: 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s’ouvrira d’elle-même quand le réseau reviendra.',
+    integT: (p) => 'La page ' + p + ' n’a pas pu être vérifiée', integD: 'Le fichier reçu n’est pas celui attendu ; il n’a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.',
+    inconT: (p) => 'La page ' + p + ' n’est pas arrivée', inconD: 'Réessayez.',
     re: 'Réessayer',
     arrT: (p) => 'La page ' + p + ' arrive…',
     sLentT: (p) => 'La page ' + p + ' met du temps à arriver', sLentD: 'Le cours continue. Elle s’affichera dès qu’elle est là.',
     sResT: (p) => 'La page ' + p + ' n’est pas arrivée', sResD: 'Votre appareil n’a pas pu la recevoir. Le cours continue. Réessayez.',
-    sSerT: (p) => 'La page ' + p + ' ne s’ouvre pas', sSerD: 'Rewayah n’a pas pu la donner. Ce n’est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.',
-    sHorT: 'Vous êtes hors ligne', sHorD: (p) => 'La page ' + p + ' s’affichera quand le réseau reviendra. Réessayez à ce moment-là.',
+    sSerT: (p) => 'La page ' + p + ' ne s’ouvre pas', sSerD: 'L’académie n’a pas pu la donner. Ce n’est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.',
+    sHorT: 'Vous êtes hors ligne', sHorD: (p) => 'La page ' + p + ' s’affichera d’elle-même quand le réseau reviendra.',
     lisT: (p) => 'Lecture de la page ' + p + ' pour la classe…',
     refT: (p) => 'La page ' + p + ' n’a pas pu être lue. Rien n’a été envoyé à la classe.',
   },
@@ -67,17 +76,31 @@ const T = {
     resT: (p) => 'لم تصل الصفحة ' + ar(p), resD: 'لم يتمكن جهازك من استلامها، فقد تكون الشبكة بطيئة أو منقطعة. أعد المحاولة.',
     serT: (p) => 'تعذّر فتح الصفحة ' + ar(p) + ' الآن', serD: 'وصل طلبك إلى الأكاديمية لكنها لم تستطع تقديم الصفحة. الشبكة ليست السبب. أعد المحاولة بعد قليل، وإن لم يتغيّر شيء فأخبر الإدارة.',
     ecrT: 'خط المصحف غير مثبَّت على هذا الجهاز', ecrD: 'لم يكتمل تنزيله. أعد المحاولة.',
-    horT: (p) => 'الصفحة ' + ar(p) + ' غير محفوظة بعد على هذا الجهاز', horD: 'أنت غير متصل. الصفحات التي فتحتها سابقاً تبقى قابلة للقراءة. أعد المحاولة عندما تعود الشبكة.',
+    horT: (p) => 'الصفحة ' + ar(p) + ' غير محفوظة بعد على هذا الجهاز', horD: 'أنت غير متصل. الصفحات التي فتحتها سابقاً تبقى قابلة للقراءة. وستُفتح هذه تلقائياً عندما تعود الشبكة.',
+    integT: (p) => 'تعذّر التحقق من الصفحة ' + ar(p), integD: 'الملف الذي وصل ليس الملف المنتظر، ولم يُستعمل. أعد المحاولة، وإن لم يتغيّر شيء فأخبر الإدارة.',
+    inconT: (p) => 'لم تصل الصفحة ' + ar(p), inconD: 'أعد المحاولة.',
     re: 'إعادة المحاولة',
     arrT: (p) => 'الصفحة ' + ar(p) + ' في الطريق…',
     sLentT: (p) => 'الصفحة ' + ar(p) + ' تستغرق وقتاً أطول من المعتاد', sLentD: 'الدرس مستمر. ستظهر فور وصولها.',
     sResT: (p) => 'لم تصل الصفحة ' + ar(p), sResD: 'لم يتمكن جهازك من استلامها. الدرس مستمر. أعد المحاولة.',
     sSerT: (p) => 'تعذّر فتح الصفحة ' + ar(p), sSerD: 'لم تستطع الأكاديمية تقديمها. الشبكة ليست السبب. الدرس مستمر. أعد المحاولة، وإن لم يتغيّر شيء فأخبر معلمك.',
-    sHorT: 'أنت غير متصل', sHorD: (p) => 'ستظهر الصفحة ' + ar(p) + ' عندما تعود الشبكة. أعد المحاولة حينها.',
+    sHorT: 'أنت غير متصل', sHorD: (p) => 'ستظهر الصفحة ' + ar(p) + ' تلقائياً عندما تعود الشبكة.',
     lisT: (p) => 'جارٍ قراءة الصفحة ' + ar(p) + ' للصف…',
     refT: (p) => 'تعذّرت قراءة الصفحة ' + ar(p) + '. لم يُرسَل شيء إلى الصف.',
   },
 }[LANG];
+if (TU && LANG === 'fr') Object.assign(T, {
+  lentD: 'Patiente : elle s’affichera dès qu’elle est là. Si elle n’arrive pas, tu pourras réessayer ici.',
+  resD: 'Ton appareil n’a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessaie.',
+  serD: 'L’académie a reçu ta demande mais n’a pas pu donner la page. Ce n’est pas ton réseau. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.',
+  horD: 'Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s’ouvrira d’elle-même quand le réseau reviendra.',
+  integD: 'Le fichier reçu n’est pas celui attendu ; il n’a pas été utilisé. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+  inconD: 'Réessaie.', re: 'Réessayer',
+  sLentD: 'Le cours continue. Elle s’affichera dès qu’elle est là.',
+  sResD: 'Ton appareil n’a pas pu la recevoir. Le cours continue. Réessaie.',
+  sSerD: 'L’académie n’a pas pu la donner. Ce n’est pas ton réseau. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+  sHorT: 'Tu es hors ligne',
+});
 
 /* ---------- Une page de Medine qui attend, a la geometrie de D4 (cadre, ornement, tete, pied, quinze lignes) ---------- */
 function motsLigne(n, i) {
@@ -90,22 +113,23 @@ function motsLigne(n, i) {
 function pageAttente(hote, n, o) {
   o = o || {};
   const serree = o.marges === 'serree';
-  const ref = 16.5, mx = serree ? 0.62 : 2.0, my = serree ? 0.35 : 0.6, tete = 1.5, pied = 1.55, hl = 1.95, nb = 15;
+  const d4 = CADRE === 'd4';
+  const ref = 16.5, mx = serree ? 0.62 : 2.0, my = serree ? 0.35 : 0.6, tete = d4 ? 1.5 : 0.4, pied = d4 ? 1.55 : 0.4, hl = 1.95, nb = n <= 2 ? 8 : 15;
   const wEm = ref + 2 * mx, hEm = nb * hl + tete + pied + 2 * my;
   const w = hote.clientWidth, h = hote.clientHeight;
   const em = Math.min(w / wEm, h ? h / hEm : Infinity);
   const libre = h / em - (tete + pied + 2 * my);
   const hlFin = Math.min(o.pleineHauteur ? 99 : hl * 1.3, Math.max(hl, libre / nb));
   const el = document.createElement('div');
-  el.className = 'mp mp-att' + (serree ? ' mp-serree' : '') + (o.vit ? ' mp-vit' : '') + (o.schema ? ' mp-schema' : '') + (o.voile ? ' mp-voile' : '');
+  el.className = 'mp mp-att' + (serree ? ' mp-serree' : '') + (o.vit ? ' mp-vit' : '') + (o.schema ? ' mp-schema' : '') + (o.voile ? ' mp-voile' : '') + (o.sansLignes ? ' mp-sans' : '');
   el.style.fontSize = em + 'px'; el.style.width = wEm + 'em';
   el.style.setProperty('--mx', mx + 'em'); el.style.setProperty('--my', my + 'em'); el.style.setProperty('--hl', hlFin + 'em');
   let lignes = '';
   if (!o.sansLignes) for (let i = 0; i < nb; i++) lignes += '<div class="mp-l">' + motsLigne(n, i) + '</div>';
   const orn = '<s class="orn-c"></s><s class="orn-p"></s><s class="orn-c"></s>';
-  el.innerHTML = '<div class="mp-tete"><span class="tb"></span><span class="mp-tete-centre"></span><span class="tb long"></span></div>' +
-    '<div class="mp-corps" style="width:' + ref + 'em;height:calc(15 * var(--hl));--hll:' + hlFin + 'em">' + lignes + (o.msg || '') + '</div>' +
-    '<div class="mp-pied"><span class="mp-num">' + ar(n) + '</span></div>' +
+  el.innerHTML = '<div class="mp-tete">' + (d4 ? '<span class="tb"></span><span class="mp-tete-centre"></span><span class="tb long"></span>' : '') + '</div>' +
+    '<div class="mp-corps" style="width:' + ref + 'em;height:calc(' + nb + ' * var(--hl));--hll:' + hlFin + 'em">' + lignes + (o.msg || '') + '</div>' +
+    '<div class="mp-pied">' + (d4 ? '<span class="mp-num">' + ar(n) + '</span>' : '') + '</div>' +
     '<div class="mp-orn mp-orn-haut">' + orn + '</div><div class="mp-orn mp-orn-bas">' + orn + '</div>' + (o.pastille || '');
   hote.innerHTML = ''; hote.appendChild(el);
 }
@@ -125,13 +149,15 @@ function optsEtat(etat, p, base) {
     case 'reseau': return Object.assign({ sansLignes: true, msg: msg(T.resT(num(p)), T.resD) }, base);
     case 'serveur': return Object.assign({ sansLignes: true, msg: msg(T.serT(num(p)), T.serD) }, base);
     case 'ecriture': return Object.assign({ sansLignes: true, msg: msg(T.ecrT, T.ecrD) }, base);
-    case 'hors': return Object.assign({ sansLignes: true, msg: msg(T.horT(num(p)), T.horD, { icone: 'horsligne' }) }, base);
+    case 'hors': return Object.assign({ sansLignes: true, msg: msg(T.horT(num(p)), T.horD, { icone: 'horsligne', bouton: false }) }, base);
+    case 'integrite': return Object.assign({ sansLignes: true, msg: msg(T.integT(num(p)), T.integD) }, base);
+    case 'inconnue': return Object.assign({ sansLignes: true, msg: msg(T.inconT(num(p)), T.inconD) }, base);
     case 'instant': return Object.assign({ sansLignes: true }, base);
     case 'arrive': return Object.assign({ vit: true, pastille: pastille(T.arrT(num(p))) }, base);
     case 's-lent': return Object.assign({ vit: true, pastille: pastille(T.sLentT(num(p)), T.sLentD) }, base);
     case 's-reseau': return Object.assign({ sansLignes: true, msg: msg(T.sResT(num(p)), T.sResD) }, base);
     case 's-serveur': return Object.assign({ sansLignes: true, msg: msg(T.sSerT(num(p)), T.sSerD) }, base);
-    case 's-hors': return Object.assign({ sansLignes: true, msg: msg(T.sHorT, T.sHorD(num(p)), { icone: 'horsligne' }) }, base);
+    case 's-hors': return Object.assign({ sansLignes: true, msg: msg(T.sHorT, T.sHorD(num(p)), { icone: 'horsligne', bouton: false }) }, base);
   }
   return base;
 }
@@ -156,7 +182,7 @@ function sceneLecteur(deux, flechesAttend) {
   const fl = gabarit !== 'tel';
   const f = (cls, i, att) => '<button class="fleche ' + cls + (att ? ' attend' : '') + '">' + (att ? rond() : ic(i)) + '</button>';
   return '<div class="scene">' + (fl ? f('', 'prec', flechesAttend === 'suivante') : '') +
-    '<div class="planche' + (deux ? ' deux' : '') + '"><div class="hote" data-page="' + (deux ? 467 : 467) + '"></div>' + (deux ? '<div class="hote" data-page="468"></div>' : '') + '</div>' +
+    '<div class="planche' + (deux ? ' deux' : '') + '"><div class="hote" data-page="' + PAGE + '"></div>' + (deux ? '<div class="hote" data-page="468"></div>' : '') + '</div>' +
     (fl ? f('', 'suiv', false) : '') + '</div>';
 }
 function peindreHotes(etat, o) {
@@ -175,15 +201,15 @@ function agrandieAttente(etat, p) {
       for (let j = 0; j < 3; j++) corps += '<div class="ligne" style="gap:' + (gabarit === 'tel' ? 8 : 12) + 'px">' + motsLigne(p + i, j).replace(/width:[\d.]+%/g, (m) => 'width:' + (parseFloat(m.slice(6)) * 0.9).toFixed(1) + '%') + '</div>';
       corps += '</div>';
     }
-    corps = '<div class="la-att mp-vit" style="font-size:' + (gabarit === 'tel' ? 22 : 26) + 'px">' + corps + '</div>';
+    corps = '<div class="la-att" style="font-size:' + (gabarit === 'tel' ? 22 : 26) + 'px">' + corps + '</div>';
   } else {
     const d = { reseau: [T.resT(num(p)), T.resD], hors: [T.horT(num(p)), T.horD, 'horsligne'] }[etat];
-    corps = '<div class="la-msg"><div class="msg">' + (d[2] ? ic(d[2]) : '') + '<h2>' + d[0] + '</h2><p>' + d[1] + '</p><button class="bt-plein">' + T.re + '</button></div></div>';
+    corps = '<div class="la-msg"><div class="msg">' + (d[2] ? ic(d[2]) : '') + '<h2>' + d[0] + '</h2><p>' + d[1] + '</p>' + (etat === 'hors' ? '' : '<button class="bt-plein">' + T.re + '</button>') + '</div></div>';
   }
   const fl = gabarit !== 'tel';
   return '<div class="la-scene">' + (fl ? '<button class="fleche">' + ic('prec') + '</button>' : '') +
-    '<div class="la-papier" style="min-height:0"><div class="la-corps">' + corps + '</div>' +
-    '<div class="la-pied" style="display:flex"><span class="mp-num" style="font-size:15px;margin:0">' + ar(p) + '</span></div></div>' +
+    '<div class="la-papier"><div class="la-corps">' + corps + '</div>' +
+    '</div>' +
     (fl ? '<button class="fleche">' + ic('suiv') + '</button>' : '') + '</div>';
 }
 
@@ -200,46 +226,50 @@ function salleEnseignant(mode, p) {
   const t = (i, l, c) => '<button class="tuile ' + (c || '') + '">' + ic(i) + l + '</button>';
   const col = '<nav class="colonne"><div class="col-tete"><b>Classe</b><span>Le Coran</span></div><div class="ile">24:10</div>' + t('micro', 'Micro') + t('camera', 'Caméra') + '<hr>' + t('eleves', 'Élèves') + '<hr>' + t('biblio', 'Bibliothèque') + t('tableau', 'Tableau') + '<hr>' + t('pointeur', 'Pointeur') + t('ecrire', 'Écrire') + t('quitter', 'Quitter', 'quitter') + '</nav>';
   const ruban = gabarit === 'large' ? '<aside class="ruban"><h2>Élèves · 3</h2>' + ['A', 'B', 'C'].map((x, i) => '<div class="visage"><i>' + x + '</i><span>Élève ' + (i + 1) + '</span></div>').join('') + '</aside>' : '';
-  let notice = '';
-  if (mode === 'partage') notice = '<div class="notice-ens" role="status">' + rond() + '<span class="t">' + T_fr.lisT(p) + '</span></div>';
-  if (mode === 'refus') notice = '<div class="notice-ens" role="status"><span class="t">' + T_fr.refT(p) + '</span><button class="lien-n">Réessayer</button></div>';
+  const panneau = '<aside class="pan-biblio pan-ens"><div class="lab">Le Coran</div><h3>' + (LANG === 'ar' ? ar(469) : '469') + ' / 604</h3>' +
+    '<div class="typ">Page présentée à la classe : 468</div>' +
+    (mode === 'partage' ? '<div class="dtl etat-pan" role="status" style="color:var(--encre)">' + T_fr.lisT(p) + '</div>' : '') +
+    (mode === 'refus' ? '<div class="alerte" role="alert">' + T_fr.refT(p) + '</div><div class="dtl" style="color:var(--encre)">' + T_fr.refD + '</div>' : '') +
+    (mode === 'partage' ? '' : '') +
+    '<button class="bt-plein plein-larg pousse-bas">' + (mode === 'refus' ? 'Réessayer' : 'Partager la page 469') + '</button></aside>';
   const prep = mode === 'partage' ? '<div class="barre-prep"><i></i></div>' : '';
   const fl = (cls, i, att) => '<button class="fleche ' + cls + (att ? ' attend' : '') + '">' + (att ? rond() : ic(i)) + '</button>';
-  const sc = '<div class="scene">' + (gabarit === 'large' ? fl('', 'prec', mode === 'partage') : '') + '<div class="planche"><div class="hote" data-page="' + (p - 1) + '">' + '</div>' + prep + '</div>' + (gabarit === 'large' ? fl('', 'suiv', false) : '') + notice + '</div>';
-  return (gabarit === 'large' ? col : '') + '<div class="salle-centre"><div class="milieu">' + sc + ruban + '</div></div>';
+  const sc = '<div class="scene">' + (gabarit === 'large' ? fl('', 'prec', false) : '') + '<div class="planche"><div class="hote" data-page="' + (p - 1) + '">' + '</div>' + prep + '</div>' + (gabarit === 'large' ? fl('', 'suiv', false) : '') + '</div>';
+  return (gabarit === 'large' ? col : '') + '<div class="salle-centre"><div class="milieu">' + sc + panneau + '</div></div>';
 }
 const T_fr = {
   lisT: (p) => T.lisT(num(p)), refT: (p) => T.refT(num(p)),
+  refD: 'La page 468 reste montrée à la classe. Le fichier de la page n’est pas arrivé : réessayez ; si rien ne change, prévenez la direction.',
 };
 
 /* ---------- Documents de la Bibliotheque ---------- */
 const FR = {
   imgCharge: 'Chargement de l’image…',
   imgLent: 'L’image met du temps à arriver. Patientez ou réessayez.',
-  imgRes: 'L’image n’est pas arrivée : le réseau est peut-être lent ou coupé.',
-  imgSer: 'Rewayah n’a pas pu donner l’image. Ce n’est pas votre réseau. Réessayez ; si rien ne change, prévenez la direction.',
+  imgEchec: 'L’image n’a pas pu s’afficher. Réessayez ; si rien ne change, prévenez la direction.',
+  imgHors: 'Vous êtes hors ligne. L’image s’affichera quand le réseau reviendra.',
   ouv: 'Ouvrir', ouvEnCours: 'Ouverture du document…',
   lienLent: 'Le lien de lecture met du temps à arriver. Patientez ou réessayez.',
   lienRes: 'Le lien de lecture n’est pas arrivé : le réseau est peut-être lent ou coupé.',
-  lienSer: 'Rewayah n’a pas pu donner le lien de lecture. Ce n’est pas votre réseau. Réessayez ; si rien ne change, prévenez la direction.',
+  lienSer: 'L’académie n’a pas pu donner le lien de lecture. Ce n’est pas votre réseau. Réessayez ; si rien ne change, prévenez la direction.',
   lienHors: 'L’ouverture pourra se faire quand la connexion reviendra.',
   re: 'Réessayer',
 };
 function documentScene(s) {
   const haut = '<div class="doc-haut"><button class="bi">' + ic('retour') + '</button><h1>Document</h1></div>';
-  const titre = '<h2>Les 28 lettres</h2><p class="sous">Document PDF</p>';
+  const titre = '<h2>Les 28 lettres</h2><p class="sous">' + (s.startsWith('d-image') ? 'Image' : 'Document PDF') + '</p>';
   let rendu = '';
   const phrase = (t) => '<div class="phrase-ligne">' + ic('avert') + '<span>' + t + '</span></div>';
   switch (s) {
-    case 'd-image': rendu = '<div class="rendu-img mp-vit" aria-busy="true"></div><div class="legende">' + rond() + FR.imgCharge + '</div>'; break;
-    case 'd-image-lent': rendu = '<div class="rendu-img mp-vit" aria-busy="true"></div><div class="legende">' + rond() + FR.imgLent + '</div>'; break;
-    case 'd-image-reseau': rendu = phrase(FR.imgRes) + '<button class="bt-sec">' + FR.re + '</button>'; break;
-    case 'd-image-serveur': rendu = phrase(FR.imgSer) + '<button class="bt-sec">' + FR.re + '</button>'; break;
-    case 'd-pdf': rendu = '<div class="pdf-zone"><button class="bt-sec">' + rond() + FR.ouvEnCours + '</button></div>'; break;
-    case 'd-pdf-lent': rendu = '<div class="pdf-zone"><button class="bt-sec">' + rond() + FR.ouvEnCours + '</button><p class="aide">' + FR.lienLent + '</p></div>'; break;
-    case 'd-pdf-reseau': rendu = '<div class="pdf-zone">' + phrase(FR.lienRes) + '<button class="bt-sec">' + FR.re + '</button></div>'; break;
-    case 'd-pdf-serveur': rendu = '<div class="pdf-zone">' + phrase(FR.lienSer) + '<button class="bt-sec">' + FR.re + '</button></div>'; break;
-    case 'd-pdf-hors': rendu = '<div class="pdf-zone"><div class="phrase-ligne">' + ic('horsligne') + '<span>' + FR.lienHors + '</span></div><button class="bt-sec">' + FR.re + '</button></div>'; break;
+    case 'd-image': rendu = '<div class="rendu-img mp-vit" aria-busy="true"></div><div class="legende">' + FR.imgCharge + '</div>'; break;
+    case 'd-image-lent': rendu = '<div class="rendu-img mp-vit" aria-busy="true"></div><div class="legende">' + FR.imgLent + '</div>'; break;
+    case 'd-image-echec': rendu = phrase(FR.imgEchec) + '<button class="bt-plein">' + FR.re + '</button>'; break;
+    case 'd-image-hors': rendu = '<div class="phrase-ligne">' + ic('horsligne') + '<span>' + FR.imgHors + '</span></div><button class="bt-plein">' + FR.re + '</button>'; break;
+    case 'd-pdf': rendu = '<div class="pdf-zone"><button class="bt-plein">' + rond() + FR.ouvEnCours + '</button></div>'; break;
+    case 'd-pdf-lent': rendu = '<div class="pdf-zone"><button class="bt-plein">' + rond() + FR.ouvEnCours + '</button><p class="aide">' + FR.lienLent + '</p></div>'; break;
+    case 'd-pdf-reseau': rendu = '<div class="pdf-zone">' + phrase(FR.lienRes) + '<button class="bt-plein">' + FR.re + '</button></div>'; break;
+    case 'd-pdf-serveur': rendu = '<div class="pdf-zone">' + phrase(FR.lienSer) + '<button class="bt-plein">' + FR.re + '</button></div>'; break;
+    case 'd-pdf-hors': rendu = '<div class="pdf-zone"><div class="phrase-ligne">' + ic('horsligne') + '<span>' + FR.lienHors + '</span></div><button class="bt-plein">' + FR.re + '</button></div>'; break;
   }
   return '<div class="docpage">' + haut + '<div class="doc-col"><div class="doc-carte">' + titre + rendu + '</div></div></div>';
 }
@@ -249,16 +279,16 @@ function biblioEnseignant(s) {
     'b-ouverture': { btn: rond() + 'Ouverture du document…', lib: true },
     'b-lent': { btn: rond() + 'Ouverture du document…', dtl: 'Le fichier met du temps à arriver. La séance et le son continuent.' },
     'b-reseau': { alerte: 'Fichier non ouvert.', dtl: 'Le fichier n’est pas arrivé : le réseau est peut-être lent ou coupé. Réessayez : la séance et le son continuent.', btn: 'Réessayer' },
-    'b-serveur': { alerte: 'Fichier non ouvert.', dtl: 'Rewayah n’a pas pu donner le fichier. Ce n’est pas votre réseau. Réessayez ; si rien ne change, prévenez la direction.', btn: 'Réessayer' },
+    'b-serveur': { alerte: 'Fichier non ouvert.', dtl: 'L’académie n’a pas pu donner le fichier. Ce n’est pas votre réseau. Réessayez ; si rien ne change, prévenez la direction.', btn: 'Réessayer' },
     'b-hors': { alerte: 'Vous êtes hors ligne.', dtl: 'Ce document s’ouvrira quand le réseau reviendra. Réessayez à ce moment-là : la séance continue.', btn: 'Réessayer' },
   }[s];
   const t = (i, l, c) => '<button class="tuile ' + (c || '') + '">' + ic(i) + l + '</button>';
   const col = '<nav class="colonne"><div class="col-tete"><b>Classe</b><span>Bibliothèque</span></div><div class="ile">24:10</div>' + t('micro', 'Micro') + t('camera', 'Caméra') + '<hr>' + t('eleves', 'Élèves') + '<hr>' + t('biblio', 'Bibliothèque', 'retenu') + t('tableau', 'Tableau') + '<hr>' + t('pointeur', 'Pointeur') + t('ecrire', 'Écrire') + t('quitter', 'Quitter', 'quitter') + '</nav>';
   const pan = '<aside class="pan-biblio"><button class="lien">' + ic('retour') + 'Revenir à la bibliothèque</button>' +
     (st.alerte ? '<div class="alerte" role="alert">' + st.alerte + '</div>' : '') +
+    (st.dtl ? '<div class="dtl" style="color:var(--encre)">' + st.dtl + '</div>' : '') +
     '<div class="lab">Aperçu personnel</div><h3>Les 28 lettres</h3><div class="typ">Document PDF</div>' +
     '<div class="apercu-a4">Les 28 lettres</div><div class="dtl">Les élèves voient toujours le document actuel.</div>' +
-    (st.dtl ? '<div class="dtl" style="color:var(--encre)">' + st.dtl + '</div>' : '') +
     '<button class="bt-plein plein-larg pousse-bas">' + st.btn + '</button></aside>';
   return (gabarit === 'large' ? col : '') + '<div class="salle-centre"><div class="milieu"><div class="salle-biblio-scene">' + pan + '</div></div></div>';
 }
@@ -275,17 +305,17 @@ let note = '';
 function monter() {
   const S0 = S;
   if (S0.startsWith('m-') && !['m-tour', 'm-temps', 'm-agrandie', 'm-agrandie-reseau', 'm-agrandie-hors'].includes(S0)) {
-    const etat = { 'm-charge': 'charge', 'm-lent': 'lent', 'm-reseau': 'reseau', 'm-serveur': 'serveur', 'm-ecriture': 'ecriture', 'm-hors': 'hors', 'm-charge-deux': 'charge' }[S0];
+    const etat = { 'm-charge': 'charge', 'm-lent': 'lent', 'm-reseau': 'reseau', 'm-serveur': 'serveur', 'm-ecriture': 'ecriture', 'm-hors': 'hors', 'm-integrite': 'integrite', 'm-inconnue': 'inconnue', 'm-charge-deux': 'charge', 'm-fatiha': 'charge' }[S0];
     const deux = S0 === 'm-charge-deux' && gabarit === 'large';
     CHG = (etat === 'charge' || etat === 'lent');
-    app.innerHTML = hautHors(deux ? 'deux' : 'une', 467) + '<div class="milieu">' + sceneLecteur(deux) + '</div>';
+    app.innerHTML = hautHors(deux ? 'deux' : 'une', PAGE) + '<div class="milieu">' + sceneLecteur(deux) + '</div>';
     peindreHotes(etat);
-    note = 'Le lecteur hors salle, élève ou enseignant : les mêmes états. Cadre, ornement, tête et pied de D4 ; les barres tiennent la place du texte.';
+    note = 'Le lecteur hors salle, élève ou enseignant : les mêmes états. Le mushaf de l’application : ornement en haut et en bas, sans cadre fermé ; les barres tiennent la place du texte.';
   } else if (S0.startsWith('m-agrandie')) {
     const etat = S0 === 'm-agrandie' ? 'charge' : (S0 === 'm-agrandie-reseau' ? 'reseau' : 'hors');
     CHG = etat === 'charge';
     app.innerHTML = hautHors('agrandie', 467) + '<div class="milieu">' + agrandieAttente(etat, 467) + '</div>';
-    note = 'Lecture agrandie : le texte continu n’a pas de cadre aujourd’hui ; il n’en prend pas.';
+    note = 'Lecture agrandie : le texte continu n’a pas de cadre aujourd’hui ; il n’en prend pas, et la page défile.';
   } else if (S0 === 'm-tour') {
     app.innerHTML = planche('Tourner la page', 'Le lecteur lit la page voisine avant le geste. Trois situations quand on tourne vers la page 467.', [
       ['pret', 'Page voisine lue à l’avance', 'Rien à voir : le tour est immédiat. C’est le cas courant.'],
@@ -302,9 +332,9 @@ function monter() {
   } else if (S0 === 'm-temps') {
     app.innerHTML = planche('Le temps d’une attente', 'Ce que voit le lecteur, du premier instant à la perte de la page. Les seuils sont ceux de l’application : 180 ms, 8 s, 20 s.', [
       ['instant', '0 ms', 'Le cadre, l’ornement et le numéro de la page demandée sont déjà posés. Jamais un écran blanc.'],
-      ['charge', '180 ms', 'Les barres apparaissent, avec le reflet. Pas avant : un squelette qui clignote coûte plus cher qu’il ne rassure.'],
+      ['charge', '180 ms', 'Les barres apparaissent (le Skeleton partagé, avec son reflet actuel). Pas avant : un squelette qui clignote coûte plus cher qu’il ne rassure.'],
       ['lent', '8 s', 'Une phrase vraie : la page met du temps. Rien n’est dit de la cause, on ne la connaît pas encore.'],
-      ['reseau', '20 s', 'La page est tenue pour perdue : la phrase dit la cause connue, avec « Réessayer ».'],
+      ['inconnue', '20 s', 'Sans réponse : la page est tenue pour perdue, et la phrase ne donne aucune cause. Seule une cause connue du chargeur (réseau, refus, intégrité) est nommée.'],
     ], 'q4');
     document.body.classList.add('defile');
     [...document.querySelectorAll('.hote[data-etat]')].forEach((h) => pageAttente(h, 467, optsEtat(h.dataset.etat, 467, { marges: 'large' })));
@@ -320,7 +350,7 @@ function monter() {
     app.innerHTML = salleEnseignant(S0 === 'en-partage' ? 'partage' : 'refus', 469);
     peindreHotes('instant', { schema: true, sansLignes: false, marges: gabarit === 'tel' ? 'serree' : 'large', pleineHauteur: gabarit === 'tel' });
     document.querySelectorAll('.hote[data-page]').forEach((h) => { pageAttente(h, 468, { schema: true, marges: gabarit === 'tel' ? 'serree' : 'large', pleineHauteur: gabarit === 'tel' }); });
-    note = 'La page 468 reste à l’écran de l’enseignant pendant la lecture de la 469. La notice reprend la forme et la place de la languette de reprise de D4.';
+    note = 'La page 468 reste à l’écran de l’enseignant pendant la lecture de la 469. Le message est dans le panneau du Coran de l’enseignant, qui existe déjà : aucun élément n’est ajouté à la salle.';
   } else if (S0.startsWith('d-')) {
     app.innerHTML = documentScene(S0);
     note = 'Schéma du détail d’un document : seule la zone du rendu est proposée, la mise en page autour est celle d’aujourd’hui.';
