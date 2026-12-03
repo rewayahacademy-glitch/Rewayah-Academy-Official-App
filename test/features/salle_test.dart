@@ -5359,6 +5359,90 @@ void main() {
       }
     }
   }, skip: sautSansCapture);
+
+  // C7-BUGS 1 (directeur, 01/12/2026 : « j'ai change le theme de l'appareil
+  // en plein cours et l'app a plante ») : la salle suit le theme du systeme ;
+  // le passage clair vers sombre, puis retour, ne jette rien.
+  group('C7-BUGS 1 : changer le theme de l appareil en pleine seance', () {
+    for (final String role in <String>['teacher', 'student']) {
+      for (final Size taille in <Size>[
+        const Size(1280, 800),
+        const Size(412, 915),
+      ]) {
+        for (final bool page in <bool>[false, true]) {
+          testWidgets('$role, ${taille.width.toInt()}, page $page : clair, '
+              'sombre, clair', (WidgetTester tester) async {
+            tester.view.physicalSize = taille;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            tester.platformDispatcher.platformBrightnessTestValue =
+                Brightness.light;
+            addTearDown(
+              tester.platformDispatcher.clearPlatformBrightnessTestValue,
+            );
+            final FauxMoteurSalle moteur = FauxMoteurSalle();
+            await _monterSalle(
+              tester,
+              themeMode: ThemeMode.system,
+              surcharges: <Override>[
+                ..._surcharges(
+                  video: FauxServiceVideo(acces0: _acces(role)),
+                  moteur: moteur,
+                  preVol: FauxServicePreVol(),
+                  role: role == 'teacher' ? AppRole.teacher : AppRole.student,
+                ),
+                ...surchargesMadina15(page: 43),
+                pageCoranProvider.overrideWith(
+                  (Ref _, int n) async => PageCoran(
+                    numero: n,
+                    versets: <VersetCoran>[
+                      VersetCoran(
+                        sourateNumero: 2,
+                        numero: 1,
+                        texte: 'verset',
+                        pageNumero: n,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+            if (page) await moteur.presenterContenu(_contenu());
+            moteur.publier(<ParticipantSalle>[
+              _personne(
+                identite: 't1',
+                role: 'teacher',
+                nom: 'Omar',
+                local: role == 'teacher',
+              ),
+              _personne(
+                identite: 'e1',
+                role: 'student',
+                nom: 'Khadija',
+                local: role == 'student',
+              ),
+            ]);
+            await tester.pumpAndSettle();
+            expect(find.byType(SalleSeance), findsOneWidget);
+            for (final Brightness b in <Brightness>[
+              Brightness.dark,
+              Brightness.light,
+              Brightness.dark,
+            ]) {
+              tester.platformDispatcher.platformBrightnessTestValue = b;
+              for (int i = 0; i < 12; i++) {
+                await tester.pump(const Duration(milliseconds: 25));
+                expect(tester.takeException(), isNull, reason: '$b image $i');
+              }
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull);
+              expect(find.byType(SalleSeance), findsOneWidget);
+            }
+          });
+        }
+      }
+    }
+  });
 }
 
 /// TRANSITIONS-SALLE : un moteur dont l'entree attend qu'on lui ouvre la
