@@ -33,9 +33,6 @@ const List<List<String>> _glyphesPartages = <List<String>>[
   <String>['document', 'noter', 'supports'],
   <String>['retablir', 'revision'],
   <String>['avatarSansPhoto', 'beneficiaire', 'personne', 'profil'],
-  // « Pedagogie » (domaine de la direction) prend `chalkboard-teacher`, le
-  // glyphe d'un cours (pilote, 03/12/2026) : alias declare.
-  <String>['cours', 'pedagogie'],
   // --- Sens differents : dette ---
   <String>['eleves', 'foyer'],
   <String>['momentSoleil', 'themeClair'],

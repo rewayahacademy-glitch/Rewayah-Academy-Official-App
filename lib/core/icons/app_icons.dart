@@ -212,13 +212,13 @@ abstract final class AppIcons {
 
   // --- Navigation, domaines admin (lot IA-01) -----------------------------
 
-  /// Domaine Pedagogie : feuille de regles par eleve. Phosphor
-  /// `chalkboard-teacher` (0xe600, present dans Regular et Fill) : la toque
-  /// (0xe62c) est celle de « Classes », dans la meme barre de la direction
-  /// (C5-ICONES, 03/12/2026). Alias declare de [cours] dans le test des glyphes.
+  /// Domaine Pedagogie : feuille de regles par eleve. Phosphor `chalkboard-simple`
+  /// (0xe5fe, present dans Regular et Fill, inutilise) : la toque (0xe62c) est celle
+  /// de « Classes », dans la meme barre de la direction (C5-ICONES, 03/12/2026). Ce
+  /// n'est pas le tableau de [cours] (`chalkboard-teacher`) : un sens, un glyphe.
   static const AppIcon pedagogie = AppIcon._(
-    IconData(0xe600, fontFamily: _repos),
-    IconData(0xe600, fontFamily: _actif),
+    IconData(0xe5fe, fontFamily: _repos),
+    IconData(0xe5fe, fontFamily: _actif),
   );
 
   /// Domaine Finance. Reserve, aucun ecran construit (ADR-003).
@@ -1221,13 +1221,13 @@ abstract final class AppIcons {
 
   // --- ESPACE-APPRENDRE (lot 5, 12/11/2026) : la planche de documents -----
 
-  /// La destination « Apprendre » de la barre de l'eleve : Phosphor `student`
-  /// (0xe73e, present dans Regular et Fill, verifie le 03/12/2026). La toque
-  /// (0xe62c) reste a « Ma classe » et le livre ouvert au Coran : une icone,
-  /// un sens.
+  /// La destination « Apprendre » de la barre de l'eleve : Phosphor `pencil-line`
+  /// (0xe3b2, present dans Regular et Fill, inutilise ; `notebook` est deja le cahier
+  /// de transmission). La toque (0xe62c) reste a « Ma classe » et le livre ouvert au
+  /// Coran : une icone, un sens.
   static const AppIcon apprendre = AppIcon._(
-    IconData(0xe73e, fontFamily: _repos),
-    IconData(0xe73e, fontFamily: _actif),
+    IconData(0xe3b2, fontFamily: _repos),
+    IconData(0xe3b2, fontFamily: _actif),
   );
 
   /// Affichage en grille : Phosphor `squares-four` (0xe464).
