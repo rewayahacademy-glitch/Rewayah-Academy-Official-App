@@ -695,7 +695,8 @@ void main() {
       expect(find.text(t.admin.fusion.actionFusionner), findsNothing);
       expect(find.text(t.admin.fusion.actionTransferer), findsNothing);
       expect(find.text(t.admin.fusion.actionHistorique), findsNothing);
-      expect(find.text(t.admin.groupes.actionAjouter), findsOneWidget);
+      // Le menu garde ce que la capacite de voir permet : l'observation.
+      expect(find.text(t.admin.groupes.actionObservation), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   });

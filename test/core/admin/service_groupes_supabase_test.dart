@@ -25,9 +25,6 @@ import 'package:rewayah_academy/core/admin/creation_classe_refusee.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart'
     show CreneauRefuse, MotifRefusCreneau;
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
-import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart'
-    show GenreClasse;
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;

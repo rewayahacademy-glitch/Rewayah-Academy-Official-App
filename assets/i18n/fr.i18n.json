@@ -20011,7 +20011,7 @@
         "nonConfirme": "Le geste n’a pas pu être confirmé : rien n’a changé. Réessayez dans un instant.",
         "sansReseau": "{geste} se fera dès que l’appareil sera de nouveau en ligne. Vos choix restent affichés.",
         "enCours": "En cours",
-        "classeNommee": "Classe {nom}",
+        "classeNommee": "Classe : {nom}",
         "convient": "Convient :",
         "neConvientPas": "Ne convient pas :",
         "conseille": "Conseillé",

@@ -193,7 +193,7 @@ class _CreerEtat extends ConsumerState<GesteCreerClasse> {
           proposees: const <int>[8, 10, 12, 14, 16, 17, 18, 19, 20, 21],
           min: 0,
           max: 23,
-          affichage: (int v) => t.admin.regroupements.heure(heure: '$v'),
+          affichage: heureEnMots,
           valeurInitiale: _heure,
           onChange: (int? v) => setState(() {
             _heure = v ?? _heure;

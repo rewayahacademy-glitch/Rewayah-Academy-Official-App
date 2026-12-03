@@ -18,6 +18,7 @@ import '../../../core/gestion_eleves/retour_geste.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
 import '../../../core/router/routes_gestion_eleves.dart';
+import '../../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/action_principale.dart';
@@ -333,7 +334,10 @@ String jourEnMots(int jour) {
 /// Les creneaux d'une ligne de classe, en mots : « mardi 18 h, jeudi 18 h ».
 String creneauxEnMots(LigneClasse c) => c.creneaux
     .map(
-      (CreneauLigneClasse k) =>
-          '${jourEnMots(k.jour)} ${t.admin.regroupements.heure(heure: '${k.heure}')}',
+      (CreneauLigneClasse k) => '${jourEnMots(k.jour)} ${heureEnMots(k.heure)}',
     )
     .join(', ');
+
+/// Une heure en mots : « 18 h », sans coupure entre le nombre et l'unite.
+String heureEnMots(int heure) =>
+    LibellesGroupe.insecable(t.admin.regroupements.heure(heure: '$heure'));

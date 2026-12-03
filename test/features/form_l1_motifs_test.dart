@@ -10,19 +10,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/config_edition.dart';
 import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart'
+    show LigneClasse;
+import 'package:rewayah_academy/core/gestion_eleves/modeles_dossier_classe.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_dossier_classe.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_gestes_classe.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
-import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
-import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/geste/geste_classe_page.dart';
+import 'package:rewayah_academy/features/admin_classes/geste/page_geste_classe.dart';
 
+import '../support/gestion_eleves/faux_classes.dart' show ligneClasse;
+import '../support/gestion_eleves/faux_dossier_classe.dart';
+import '../support/gestion_eleves/faux_placement.dart';
 import '../support/harnais.dart';
-import 'support_form_l2.dart';
 
 Future<void> _presser(WidgetTester tester, Finder cible) async {
   await tester.ensureVisible(cible);
@@ -52,17 +61,6 @@ Widget _hoteTexte(Widget enfant, {double echelle = 1}) => hote(
     ),
   ),
 );
-
-/// Les classes : retient aussi les clotures.
-class _Groupes extends FauxGroupesFormL2 {
-  final List<String> clotures = <String>[];
-
-  @override
-  Future<void> cloturer({
-    required String groupeId,
-    required String motif,
-  }) async => clotures.add(motif);
-}
 
 class _Configuration implements ServiceConfiguration {
   final List<(String, Object)> ecrits = <(String, Object)>[];
@@ -355,77 +353,89 @@ void main() {
   });
 
   group('Classes : motifs en puces, aucun bouton grise', () {
-    Future<void> monter(WidgetTester tester, List<Override> s) async {
+    // CL-E3 : retirer un eleve et fermer une classe sont des pages de geste ;
+    // les puces de motif et « Autre » y sont les memes.
+    final FauxPlacement placement = FauxPlacement();
+    Future<FauxGestesClasse> monter(WidgetTester tester, String geste) async {
       _fenetre(tester, const Size(1440, 1600));
-      await tester.pumpWidget(hote(const ClassesPage(), surcharges: s));
+      final FauxGestesClasse gestes = FauxGestesClasse();
+      final LigneClasse c = ligneClasse('c1', 'Al-Fajr');
+      await tester.pumpWidget(
+        hoteRoutant(
+          depart: '/geste',
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/geste',
+              builder: (BuildContext _, GoRouterState _) =>
+                  GesteClassePage(classeId: 'c1', geste: geste, eleve: 'e1'),
+            ),
+            // Le dossier, ou le geste revient apres son succes.
+            GoRoute(
+              path: '/admin/classes/:id',
+              builder: (BuildContext _, GoRouterState _) =>
+                  const SizedBox(key: ValueKey<String>('retour-dossier')),
+            ),
+          ],
+          surcharges: <Override>[
+            portDossierClasseProvider.overrideWithValue(
+              FauxDossierClasse(
+                dossiers: <String, DossierClasse>{
+                  'c1': dossierDeTest(
+                    c,
+                    eleves: <EleveDossierClasse>[
+                      eleveDossier('e1', 'Mariam', 'Exemple'),
+                    ],
+                  ),
+                },
+              ),
+            ),
+            portGestesClasseProvider.overrideWithValue(gestes),
+            portPlacementProvider.overrideWithValue(placement),
+          ],
+        ),
+      );
       await tester.pumpAndSettle();
+      return gestes;
     }
 
-    testWidgets('ajouter : la puce part telle quelle vers la meme RPC', (
-      WidgetTester tester,
-    ) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
-      await monter(
-        tester,
-        surchargesFormL2(
-          comptes: FauxComptesFormL2(comptesFormL2),
-          groupes: groupes,
-        ),
-      );
-      await _presser(tester, find.byType(MenuActions).first);
-      await _presser(tester, find.text(t.admin.groupes.actionAjouter).last);
-      await _presser(
-        tester,
-        find.byKey(const ValueKey<String>('personne-e-ines')),
-      );
-
-      final Finder envoyer = find.widgetWithText(
-        ActionPrincipale,
-        t.admin.groupes.ajouterEnvoyer,
-      );
+    testWidgets('retirer : sans motif rien ne part, la puce part telle '
+        'quelle', (WidgetTester tester) async {
+      await monter(tester, 'retirer');
+      final Finder envoyer = find.byKey(PageGesteClasse.cleConfirmer);
       expect(tester.widget<ActionPrincipale>(envoyer).onPress, isNotNull);
-      // Sans motif : la raison, rien ne part.
+      for (final String m in MotifsProposes.retraitEleve()) {
+        expect(find.text(m), findsOneWidget);
+      }
       await _presser(tester, envoyer);
-      expect(find.text(t.formulaire.motif.manque), findsOneWidget);
-      expect(groupes.ajouts, isEmpty);
-
-      await _presser(tester, find.text(t.motifs.ajoutEleve.attente));
+      expect(find.text(t.ge.classes.geste.motifManque), findsOneWidget);
+      await _presser(tester, find.text(MotifsProposes.retraitEleve().first));
       await _presser(tester, envoyer);
-      expect(groupes.ajouts, <(String, String)>[
-        ('e-ines', t.motifs.ajoutEleve.attente),
-      ]);
+      expect(placement.gestes.single.geste, 'retirerDeClasse');
+      expect(
+        find.byKey(const ValueKey<String>('retour-dossier')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('clore : « Autre » vide n aboutit pas, son texte part', (
+    testWidgets('fermer : « Autre » vide n aboutit pas, son texte part', (
       WidgetTester tester,
     ) async {
-      final _Groupes groupes = _Groupes();
-      await monter(
-        tester,
-        surchargesFormL2(
-          comptes: FauxComptesFormL2(comptesFormL2),
-          groupes: groupes,
-        ),
-      );
-      await _presser(tester, find.byType(MenuActions).first);
-      await _presser(tester, find.text(t.admin.groupes.actionCloturer).last);
-      final Finder envoyer = find.widgetWithText(
-        ActionPrincipale,
-        t.admin.groupes.cloturerEnvoyer,
-      );
+      final FauxGestesClasse gestes = await monter(tester, 'fermer');
+      final Finder envoyer = find.byKey(PageGesteClasse.cleConfirmer);
       expect(tester.widget<ActionPrincipale>(envoyer).onPress, isNotNull);
       for (final String m in MotifsProposes.clotureClasse()) {
         expect(find.text(m), findsOneWidget);
       }
-
+      await _presser(tester, find.byKey(const ValueKey<String>('nature-fin')));
+      await _presser(tester, find.byKey(PageGesteClasse.cleCompris));
       await _presser(tester, find.byKey(SelecteurMotif.cleAutre));
       await _presser(tester, envoyer);
       expect(find.text(t.formulaire.motif.autreVide), findsOneWidget);
-      expect(groupes.clotures, isEmpty);
+      expect(gestes.gestes, isEmpty);
 
       await tester.enterText(find.byType(TextField).last, 'Fusion des deux');
       await _presser(tester, envoyer);
-      expect(groupes.clotures, <String>['Fusion des deux']);
+      expect(gestes.gestes.single.params['motif'], 'Fusion des deux');
     });
   });
 

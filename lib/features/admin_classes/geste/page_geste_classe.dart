@@ -264,6 +264,7 @@ class _PageGesteClasseEtat extends ConsumerState<PageGesteClasse> {
       facultatif: widget.motif == ModeMotif.facultatif,
       motifs: widget.motifs,
       controleur: _motif,
+      erreur: _manque == l.motifManque ? l.motifManque : null,
       onChange: (String _) => setState(() => _manque = null),
     );
     final Widget compris = widget.confirmation == null
@@ -286,7 +287,8 @@ class _PageGesteClasseEtat extends ConsumerState<PageGesteClasse> {
             titre: _refus ? l.refuse : l.nonConfirmeTitre,
             texte: _echec!,
           ),
-        if (_manque != null)
+        // Le manque de motif se dit dans le champ du motif lui-meme.
+        if (_manque != null && _manque != l.motifManque)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Semantics(
@@ -397,7 +399,10 @@ class _ChampMotif extends StatelessWidget {
     required this.motifs,
     required this.controleur,
     required this.onChange,
+    this.erreur,
   });
+
+  final String? erreur;
 
   final int numero;
   final bool facultatif;
@@ -426,6 +431,7 @@ class _ChampMotif extends StatelessWidget {
           motifs: motifs,
           controleur: controleur,
           onChange: onChange,
+          erreur: erreur,
         ),
       ],
     );

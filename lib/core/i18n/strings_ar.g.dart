@@ -28182,7 +28182,7 @@ class _Traductions$ge$classes$geste$ar extends Traductions$ge$classes$geste$fr {
 	@override String get nonConfirme => 'تعذّر تأكيد الإجراء: لم يتغيّر شيء. أعد المحاولة بعد قليل.';
 	@override String sansReseau({required Object geste}) => 'يمكن تنفيذ «⁨${geste}⁩» عند عودة الجهاز إلى الاتصال. تبقى اختياراتك معروضة.';
 	@override String get enCours => 'جارٍ التنفيذ';
-	@override String classeNommee({required Object nom}) => 'فصل ⁨${nom}⁩';
+	@override String classeNommee({required Object nom}) => 'فصل: ⁨${nom}⁩';
 	@override String get convient => 'يناسب:';
 	@override String get neConvientPas => 'لا يناسب:';
 	@override String get conseille => 'مقترح';
@@ -51758,7 +51758,7 @@ extension on TraductionsAr {
 			'ge.classes.geste.nonConfirme' => 'تعذّر تأكيد الإجراء: لم يتغيّر شيء. أعد المحاولة بعد قليل.',
 			'ge.classes.geste.sansReseau' => ({required Object geste}) => 'يمكن تنفيذ «⁨${geste}⁩» عند عودة الجهاز إلى الاتصال. تبقى اختياراتك معروضة.',
 			'ge.classes.geste.enCours' => 'جارٍ التنفيذ',
-			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'فصل ⁨${nom}⁩',
+			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'فصل: ⁨${nom}⁩',
 			'ge.classes.geste.convient' => 'يناسب:',
 			'ge.classes.geste.neConvientPas' => 'لا يناسب:',
 			'ge.classes.geste.conseille' => 'مقترح',

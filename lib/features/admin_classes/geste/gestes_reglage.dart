@@ -12,6 +12,7 @@ import '../../../core/i18n/strings.g.dart';
 import '../../../core/offres/offre_horaire.dart' show LangueCours;
 import '../../../core/offres/service_offres.dart' show languesCoursProvider;
 import '../../../core/router/routes_gestion_eleves.dart';
+import '../../../core/tc_horloge/creneau_chez_moi.dart' show legendeFuseauSaisie;
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/action_principale.dart';
 import '../../../core/widgets/app_card.dart';
@@ -274,7 +275,7 @@ class _CreneauxEtat extends ConsumerState<GesteModifierCreneaux> {
                     Text(
                       l.creneaux.seraRetire(
                         creneau:
-                            '${jourEnMots(_lignes[i].jour)} ${t.admin.regroupements.heure(heure: '${_lignes[i].heure}')}',
+                            '${jourEnMots(_lignes[i].jour)} ${heureEnMots(_lignes[i].heure)}',
                       ),
                     )
                   else ...<Widget>[
@@ -286,7 +287,8 @@ class _CreneauxEtat extends ConsumerState<GesteModifierCreneaux> {
                     ),
                     Ecart.vSm,
                     SelecteurEntier(
-                      libelleChamp: l.creneaux.heure,
+                      libelleChamp:
+                          '${l.creneaux.heure} · ${legendeFuseauSaisie(d.classe.fuseau)}',
                       proposees: const <int>[
                         8,
                         10,
@@ -301,8 +303,7 @@ class _CreneauxEtat extends ConsumerState<GesteModifierCreneaux> {
                       ],
                       min: 0,
                       max: 23,
-                      affichage: (int v) =>
-                          t.admin.regroupements.heure(heure: '$v'),
+                      affichage: heureEnMots,
                       valeurInitiale: _lignes[i].heure,
                       onChange: (int? v) => setState(
                         () => _lignes[i].heure = v ?? _lignes[i].heure,

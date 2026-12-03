@@ -27110,7 +27110,7 @@ class _Traductions$ge$classes$geste$en extends Traductions$ge$classes$geste$fr {
 	@override String get nonConfirme => 'The action could not be confirmed: nothing has changed. Try again in a moment.';
 	@override String sansReseau({required Object geste}) => '${geste} can be done once the device is back online. Your choices stay displayed.';
 	@override String get enCours => 'In progress';
-	@override String classeNommee({required Object nom}) => 'Class ${nom}';
+	@override String classeNommee({required Object nom}) => 'Class: ${nom}';
 	@override String get convient => 'Suits:';
 	@override String get neConvientPas => 'Does not suit:';
 	@override String get conseille => 'Recommended';
@@ -50627,7 +50627,7 @@ extension on TraductionsEn {
 			'ge.classes.geste.nonConfirme' => 'The action could not be confirmed: nothing has changed. Try again in a moment.',
 			'ge.classes.geste.sansReseau' => ({required Object geste}) => '${geste} can be done once the device is back online. Your choices stay displayed.',
 			'ge.classes.geste.enCours' => 'In progress',
-			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'Class ${nom}',
+			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'Class: ${nom}',
 			'ge.classes.geste.convient' => 'Suits:',
 			'ge.classes.geste.neConvientPas' => 'Does not suit:',
 			'ge.classes.geste.conseille' => 'Recommended',

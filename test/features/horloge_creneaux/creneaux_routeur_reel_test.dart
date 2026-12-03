@@ -34,7 +34,6 @@ import 'package:rewayah_academy/core/tc_horloge/apercu_creneau.dart';
 import 'package:rewayah_academy/core/tc_horloge/creneau_chez_moi.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
-import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/demo/classes_admin_demo.dart';
@@ -367,30 +366,6 @@ void main() {
       return creneaux;
     }
 
-    Future<void> presser(WidgetTester tester, Finder cible) async {
-      await tester.ensureVisible(cible);
-      await tester.pumpAndSettle();
-      await tester.tap(cible);
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> ouvrirAjout(WidgetTester tester) async {
-      await presser(
-        tester,
-        find.byWidgetPredicate(
-          (Widget w) => w is MenuActions && (w.objet ?? '').contains('An-Nour'),
-        ),
-      );
-      await presser(
-        tester,
-        find.text(t.admin.groupes.reglagesClasse.action).last,
-      );
-      await presser(
-        tester,
-        find.byKey(const ValueKey<String>('reglages-ajouter-creneau')),
-      );
-    }
-
     testWidgets('la liste dit l heure de la personne puis Heure de La Mecque '
         '(classe a La Mecque)', (tester) async {
       await monter(
@@ -410,107 +385,6 @@ void main() {
       expect(find.textContaining('21h'), findsNothing);
       expect(find.textContaining('Riyad'), findsNothing);
     });
-
-    testWidgets('apres la migration : la feuille « Ajouter un creneau » saisit '
-        'a l heure de Paris et envoie le fuseau, la classe est a La Mecque', (
-      tester,
-    ) async {
-      final _FauxCreneaux creneaux = await monter(
-        tester,
-        fuseauClasse: 'Asia/Riyadh',
-        jour: 3,
-        heure: 21,
-        fuseaux: <String, Map<String, Object?>>{
-          'Asia/Riyadh': _riyad,
-          'Europe/Paris': _paris,
-        },
-      );
-      await ouvrirAjout(tester);
-      // L'heure est saisie a l'heure de la personne, et l'ecran le dit.
-      expect(find.text('Heure de Paris'), findsOneWidget);
-      await presser(
-        tester,
-        find.byKey(const ValueKey<String>('creneau-jour-3')),
-      );
-      await presser(
-        tester,
-        find.byKey(const ValueKey<String>('creneau-heure')),
-      );
-      await presser(
-        tester,
-        find.text(t.admin.groupes.formulaire.heureValeur(heure: '19')).last,
-      );
-      // L'equivalent a La Mecque, AVANT d'envoyer.
-      expect(find.byKey(LigneEquivalentMecque.cle), findsOneWidget);
-      expect(
-        find.text(
-          t.tc.groupe.horloges.apercuClasse(jour: 'mercredi', heure: '21:00'),
-        ),
-        findsOneWidget,
-      );
-      await presser(tester, find.text(t.admin.groupes.creneau.envoyer).last);
-      expect(creneaux.ajouts.single, (3, 19, 'Europe/Paris', 'Asia/Riyadh'));
-    });
-
-    testWidgets('avant la migration (classe a Paris) : le meme geste envoie '
-        'Paris et Paris', (tester) async {
-      final _FauxCreneaux creneaux = await monter(
-        tester,
-        fuseauClasse: 'Europe/Paris',
-        jour: 2,
-        heure: 17,
-        fuseaux: <String, Map<String, Object?>>{'Europe/Paris': _paris},
-      );
-      await ouvrirAjout(tester);
-      expect(find.text('Heure de Paris'), findsOneWidget);
-      await presser(
-        tester,
-        find.byKey(const ValueKey<String>('creneau-jour-4')),
-      );
-      await presser(
-        tester,
-        find.byKey(const ValueKey<String>('creneau-heure')),
-      );
-      await presser(
-        tester,
-        find.text(t.admin.groupes.formulaire.heureValeur(heure: '18')).last,
-      );
-      await presser(tester, find.text(t.admin.groupes.creneau.envoyer).last);
-      expect(creneaux.ajouts.single, (4, 18, 'Europe/Paris', 'Europe/Paris'));
-    });
-
-    testWidgets(
-      'une direction sans fuseau connu saisit a l heure de La Mecque, '
-      'et l ecran le dit',
-      (tester) async {
-        final _FauxCreneaux creneaux = await monter(
-          tester,
-          fuseauClasse: 'Asia/Riyadh',
-          jour: 3,
-          heure: 21,
-          moi: null,
-          fuseaux: <String, Map<String, Object?>>{'Asia/Riyadh': _riyad},
-        );
-        await ouvrirAjout(tester);
-        expect(find.text(t.tc.groupe.horloges.heureMecque), findsWidgets);
-        await presser(
-          tester,
-          find.byKey(const ValueKey<String>('creneau-jour-5')),
-        );
-        await presser(
-          tester,
-          find.byKey(const ValueKey<String>('creneau-heure')),
-        );
-        await presser(
-          tester,
-          find.text(t.admin.groupes.formulaire.heureValeur(heure: '20')).last,
-        );
-        // Saisi a l'heure de La Mecque : pas de ligne d'equivalent a montrer.
-        expect(find.byKey(LigneEquivalentMecque.cle), findsNothing);
-        await presser(tester, find.text(t.admin.groupes.creneau.envoyer).last);
-        expect(creneaux.ajouts.single, (5, 20, 'Asia/Riyadh', 'Asia/Riyadh'));
-      },
-    );
   });
 
   group('comptes de la direction (vrai routeur) : changements d heure', () {

@@ -20011,7 +20011,7 @@
         "nonConfirme": "The action could not be confirmed: nothing has changed. Try again in a moment.",
         "sansReseau": "{geste} can be done once the device is back online. Your choices stay displayed.",
         "enCours": "In progress",
-        "classeNommee": "Class {nom}",
+        "classeNommee": "Class: {nom}",
         "convient": "Suits:",
         "neConvientPas": "Does not suit:",
         "conseille": "Recommended",

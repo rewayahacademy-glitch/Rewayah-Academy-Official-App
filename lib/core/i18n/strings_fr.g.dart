@@ -54952,8 +54952,8 @@ class Traductions$ge$classes$geste$fr {
 	/// fr: 'En cours'
 	String get enCours => 'En cours';
 
-	/// fr: 'Classe {nom}'
-	String classeNommee({required Object nom}) => 'Classe ${nom}';
+	/// fr: 'Classe : {nom}'
+	String classeNommee({required Object nom}) => 'Classe : ${nom}';
 
 	/// fr: 'Convient :'
 	String get convient => 'Convient :';
@@ -84438,7 +84438,7 @@ extension on Traductions {
 			'ge.classes.geste.nonConfirme' => 'Le geste n’a pas pu être confirmé : rien n’a changé. Réessayez dans un instant.',
 			'ge.classes.geste.sansReseau' => ({required Object geste}) => '${geste} se fera dès que l’appareil sera de nouveau en ligne. Vos choix restent affichés.',
 			'ge.classes.geste.enCours' => 'En cours',
-			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'Classe ${nom}',
+			'ge.classes.geste.classeNommee' => ({required Object nom}) => 'Classe : ${nom}',
 			'ge.classes.geste.convient' => 'Convient :',
 			'ge.classes.geste.neConvientPas' => 'Ne convient pas :',
 			'ge.classes.geste.conseille' => 'Conseillé',
