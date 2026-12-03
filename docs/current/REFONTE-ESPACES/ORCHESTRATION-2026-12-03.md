@@ -124,6 +124,12 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
 - **C2, vidéo** : sur le web, quand l'enseignant change d'onglet, sa caméra s'éteint, puis revient seule à son retour (règle 6 du 30/11). Ce sera dit au directeur dans le bilan.
 - **Icônes** : l'adjoint proposait Tabler. Le jury de trois juges a choisi Phosphor : c'est Phosphor qui est retenu.
 
+## Blocages à annoncer au directeur (règle « Vérité d'abord »)
+
+- **03/12, en production, seul le Coran se partage en salle.** Aucun document de la Bibliothèque ne peut y être partagé : `supportsDeSalleProvider` est vide hors démonstration (`lib/features/salle_seance/lecteur_support.dart:199-207`). L'élève ne voit pas non plus qu'une page arrive au moment où l'on tourne la page (`EtatSupportRecu` n'est branché que dans la démonstration). Source : revue de la PR #809. La correction est prévue dans le lot de code de CHARGEMENT-SUPPORTS.
+- **03/12, toute page du mushaf qui échoue est affichée comme une panne de réseau**, même quand c'est le serveur qui refuse : c'est contraire à K-59. De plus, quatre chemins de partage de l'enseignant échouent sans aucun message. Même source, même lot.
+- **03/12, le scénario SQL du lot C4 (`scenarios_c4_guide_lectures.sql`) n'est pas rejoué par la CI.** Il faut l'ajouter à `.github/workflows/ci.yml`, une zone interdite aux agents : il faut l'accord du directeur.
+
 ## Suivi
 
 La liste de suivi vit dans la session du pilote (visible par le directeur) ; chaque lot livré est écrit ici avec
