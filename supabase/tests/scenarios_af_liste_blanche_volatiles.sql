@@ -200,6 +200,11 @@ declare
     'inviter_vitrine(uuid,text,uuid)',
     'creer_classe_depuis_demandes(uuid[],uuid,text,text,uuid)',
     'repondre_contre_proposition(uuid,boolean,uuid)',
+    -- CY-S2 (03/12/2026) : une demande de creneau en entier pour la direction. Lecture : garde positive
+    -- private.moteur_garde('classes.voir') (comme demandes_creneaux_direction) ; les coordonnees de la famille seulement avec
+    -- eleves.voir_contact et jamais sous masquage d'agent. VOLATILE parce que sa seule ecriture est le journal des acces
+    -- sensibles (public.log_sensitive_access), comme lire_famille. Relue par l'agent du lot le 03/12/2026.
+    'demande_creneau_direction(uuid)',
     -- GE-CORRECTIFS-FAMILLE (29/11/2026, pilote) : lire une famille ecrit le journal des acces sensibles
     -- (public.log_sensitive_access), elle est donc VOLATILE (STABLE, PostgREST la rejouait en lecture seule : HTTP 405).
     -- Garde positive : private.exiger_capacite. Lecture seule des donnees de la famille ; seule ecriture, le journal.
