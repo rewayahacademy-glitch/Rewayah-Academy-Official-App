@@ -212,10 +212,12 @@ abstract final class AppIcons {
 
   // --- Navigation, domaines admin (lot IA-01) -----------------------------
 
-  /// Domaine Pedagogie : feuille de regles par eleve.
+  /// Domaine Pedagogie : feuille de regles par eleve. Phosphor
+  /// `book-open-text` (0xe8f2) : la toque (0xe62c) est celle de « Classes »,
+  /// dans la meme barre de la direction (C5-ICONES, 03/12/2026).
   static const AppIcon pedagogie = AppIcon._(
-    IconData(0xe62c, fontFamily: _repos),
-    IconData(0xe62c, fontFamily: _actif),
+    IconData(0xe8f2, fontFamily: _repos),
+    IconData(0xe8f2, fontFamily: _actif),
   );
 
   /// Domaine Finance. Reserve, aucun ecran construit (ADR-003).
@@ -1219,10 +1221,12 @@ abstract final class AppIcons {
   // --- ESPACE-APPRENDRE (lot 5, 12/11/2026) : la planche de documents -----
 
   /// La destination « Apprendre » de la barre de l'eleve : Phosphor
-  /// `graduation-cap` (0xe62c).
+  /// `book-open-text` (0xe8f2, present dans les deux polices embarquees,
+  /// verifie le 03/12/2026). La toque (0xe62c) reste a « Ma classe » : deux
+  /// destinations d'une meme barre ne partagent jamais un glyphe.
   static const AppIcon apprendre = AppIcon._(
-    IconData(0xe62c, fontFamily: _repos),
-    IconData(0xe62c, fontFamily: _actif),
+    IconData(0xe8f2, fontFamily: _repos),
+    IconData(0xe8f2, fontFamily: _actif),
   );
 
   /// Affichage en grille : Phosphor `squares-four` (0xe464).
