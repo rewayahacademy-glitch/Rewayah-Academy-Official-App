@@ -203,6 +203,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // C7-BUGS 3 (directeur, 01/12/2026 : « la bordure du cercle de profil se
+    // met sur l'icone ») : deux points de couleur au moins entre le cerclage
+    // et l'icone, et la pastille posee sur le bord du cercle, pas dedans.
+    testWidgets('C7-BUGS 3 : le cerclage ne touche jamais l icone, la pastille '
+        'deborde du cercle', (WidgetTester tester) async {
+      _vue(tester, const Size(390, 844));
+      await tester.pumpWidget(_barre(halo: nouveau, reduit: true));
+      await tester.pump();
+      final Finder pastille = find.byKey(HaloCompte.pastilleKey);
+      final Rect boite = tester.getRect(pastille);
+      final Rect icone = tester.getRect(
+        find.descendant(of: pastille, matching: find.byType(Icon)),
+      );
+      final Rect disque = boite.deflate(HaloCompte.epaisseurCerclage);
+      // L'icone, carree, tient dans le disque de couleur avec 3 de marge.
+      expect(icone.width, lessThanOrEqualTo(disque.width - 2 * 3));
+      expect(disque.center.dx, closeTo(icone.center.dx, 0.5));
+      expect(disque.center.dy, closeTo(icone.center.dy, 0.5));
+      final Rect cercle = tester.getRect(
+        find.ancestor(of: pastille, matching: find.byType(HaloCompte)).first,
+      );
+      expect(boite.bottom, greaterThan(cercle.bottom));
+    });
+
     testWidgets('mouvement reduit : la lueur fixe d emblee, aucune rotation', (
       WidgetTester tester,
     ) async {

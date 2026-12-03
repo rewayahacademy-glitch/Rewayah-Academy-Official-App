@@ -2432,20 +2432,21 @@ class PiedComptePanneau extends ConsumerWidget {
     );
 
     final List<EntreeAction> actions = <EntreeAction>[
+      // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
+      // part ») : la premiere entree mene tout droit a ce qui est a lire (ou
+      // ouvre l'alerte, ou entre dans la salle), sans feuille intermediaire.
       if (etat != null)
         EntreeAction(
-          libelle: t.nav.halo.enCeMoment,
+          libelle: etat.titre,
           icone: AppIcons.notifications,
           onChoix: () {
             onHaloTouche?.call(etat);
-            unawaited(
-              ouvrirFeuilleEnCeMoment(
-                context,
-                etat: etat,
-                cheminCompte: destination.chemin,
-                onAller: onAller,
-              ),
-            );
+            final void Function(BuildContext contexte)? agir = etat.agir;
+            if (agir != null) {
+              agir(context);
+            } else {
+              onAller(etat.chemin);
+            }
           },
         ),
       EntreeAction(

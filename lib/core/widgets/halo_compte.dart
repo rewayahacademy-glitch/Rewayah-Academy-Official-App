@@ -187,8 +187,18 @@ class HaloCompte extends StatefulWidget {
   /// La cle de la lueur fixe (tests) : celle de [HaloLumiere].
   static const Key lueurKey = HaloLumiere.lueurKey;
 
-  /// Diametre de la pastille d'etat.
-  static const double diametrePastille = 18;
+  /// Diametre de la pastille d'etat, cerclage compris.
+  ///
+  /// C7-BUGS 3 (directeur, 01/12/2026 : « la bordure du cercle de profil se
+  /// met sur l'icone ») : a 18, le cerclage de 2 laissait un disque de 14
+  /// pour une icone de 12, un seul point de couleur autour : la bordure
+  /// touchait la cloche. A 22, trois points de couleur entourent l'icone.
+  static const double diametrePastille = 22;
+
+  /// Le debord de la pastille hors de la boite du cercle : son centre se pose
+  /// sur le bord du cercle (comme un badge), au lieu de couvrir le visage et
+  /// le contour de la photo.
+  static const double debordPastille = AppSpacing.xs;
 
   /// Le cerclage de la pastille, de la couleur de la surface : il la detache
   /// de la photo.
@@ -310,8 +320,8 @@ class _EtatHaloCompte extends State<HaloCompte>
               child: widget.child,
             ),
           PositionedDirectional(
-            end: 0,
-            bottom: 0,
+            end: -HaloCompte.debordPastille,
+            bottom: -HaloCompte.debordPastille,
             child: _Pastille(etat: etat, cerclage: palette.surfaceRaised),
           ),
         ],
