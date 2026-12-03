@@ -151,6 +151,13 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   - La raison « fermée par l'académie » est annoncée avant la coupure.
   - Aucune minute de présence n'est perdue.
 
+- **Ciel en dégradé de l'écran de chargement** (C6, PR #810).
+  - Exception à DECISION-ANTI-GENERIQUE (aucun dégradé sur un fond) : le ciel fait partie de la scène de Praxis, déjà en production sur la page de connexion (lumière validée le 20/11). Il ne vaut que derrière Praxis, nulle part ailleurs.
+  - Le logo vertical reste à sa place à l'ouverture (même décision, ligne 49).
+  - Limite connue : une application installée en thème sombre montre un instant un fond lilas au lancement à froid (couleur fixe du manifeste).
+- **Icônes : une icône, un sens dans toute l'application** (C5, PR #797). Le Coran garde le livre ouvert, « Apprendre » prend l'élève (student) et « Pédagogie » l'enseignant au tableau (chalkboard-teacher). Un test interdit qu'un même glyphe porte deux sens.
+- **Alerte urgente et compte au téléphone** (C7, PR #806). Quand une alerte urgente est allumée, l'avatar ouvre une feuille de deux lignes : l'alerte, puis « Mon compte ». Pour une simple nouveauté, un toucher y mène directement.
+
 ## Blocages à annoncer au directeur (règle « Vérité d'abord »)
 
 - **03/12, en production, seul le Coran se partage en salle.** Aucun document de la Bibliothèque ne peut y être partagé : `supportsDeSalleProvider` est vide hors démonstration (`lib/features/salle_seance/lecteur_support.dart:199-207`). L'élève ne voit pas non plus qu'une page arrive au moment où l'on tourne la page (`EtatSupportRecu` n'est branché que dans la démonstration). Source : revue de la PR #809. La correction est prévue dans le lot de code de CHARGEMENT-SUPPORTS.
