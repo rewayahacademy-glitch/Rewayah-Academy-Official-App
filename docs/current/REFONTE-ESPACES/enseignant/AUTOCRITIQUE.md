@@ -64,3 +64,17 @@ sur les captures Playwright de `captures/`, à 412, 820, 1280 et 1440.
    haut : à porter à 44 dans le code. Présence par la couleur seule (voir la fiche de l'élève).
 6. **Données** : plusieurs informations montrées n'ont pas de source serveur (`ARCHITECTURE.md` §12).
 7. **Sources** : articles de NN/g cités par titre, adresses non ouvertes.
+
+## 5. Reprise du 03/12/2026 (21 h 25, puis interdits visuels)
+
+Deux fautes de ma part, corrigées : j'avais **déplacé des éléments sans demande** (barre latérale, en-tête, colonne de
+droite du dossier de classe, Communauté) et j'avais employé des **tics génériques** que le directeur interdit (lèvre,
+icônes dans un carré teinté, ombres partout). Détail : `ARCHITECTURE.md` §0.2 et §0.4. Les sections 2 à 4 ci-dessus
+décrivent l'état d'avant la reprise sur ces points ; les captures et `MESURES.txt` sont ceux d'après.
+
+Après la reprise : 58 mesures, aucun débordement ; carte la plus large à 1280 et 1440 : 800 (état d'erreur).
+Regardés après la reprise : Aujourd'hui (412, 1440), Classes (1440), dossier de classe (1280), fiche élève (1440) ;
+les autres écrans n'ont pas été regardés de nouveau un à un.
+
+Conséquence assumée : au dossier de classe, la colonne principale redevient longue et la colonne de droite courte
+(les élèves seuls), comme dans l'application. Le dossier se distingue par son en-tête, plus par ses deux régions.

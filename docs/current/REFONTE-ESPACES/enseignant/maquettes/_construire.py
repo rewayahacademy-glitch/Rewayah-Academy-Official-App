@@ -108,10 +108,6 @@ def page(fichier, titre, actif, corps, sous_titre="", miettes=None, extra="", ou
         on = " on" if cle == actif else ""
         badge = f'<span class="n">{n}</span><span class="dot"></span>' if n else ""
         nav += f'<a class="d{on}" href="{href}">{i(ic, "l")}<span>{lib}</span>{badge}</a>'
-    nav += '<div class="sep"></div><div class="grp">Commun à toutes vos classes</div>'
-    for href, ic, lib, cle in NAV2:
-        on = " on" if cle == actif else ""
-        nav += f'<a class="d{on}" href="{href}">{i(ic, "l")}<span>{lib}</span></a>'
     bar = ""
     for href, ic, lib, cle, n in NAV:
         on = " on" if cle == actif else ""
@@ -138,6 +134,7 @@ def page(fichier, titre, actif, corps, sous_titre="", miettes=None, extra="", ou
 <main class="main"><div class="inner">
   {mi}
   <header class="top">{retour}<div class="tt">{"" if sans_h1 else "<h1>" + titre + "</h1>"}{st}</div>{outils}
+    <a class="tool lg" href="#" aria-label="Thème clair ou sombre">{i("moon")}</a>
     <a class="tool" href="#" aria-label="Rechercher">{i("search")}</a>
     <a class="tool" href="#" aria-label="Notifications et annonces">{i("bell")}<span class="pt">3</span></a>
   </header>
@@ -159,7 +156,7 @@ HERO = f"""
 <section class="card hero c1" aria-label="Prochaine séance">
   <div class="hero-h">
     <span class="tile">AN</span>
-    <div class="g"><div class="small muted">Prochaine séance</div><h2>Classe An-Nour</h2>
+    <div class="g"><h2>Classe An-Nour</h2>
       <div class="muted">Enfants 6-9 ans · Étape 2 · Lire avec les voyelles</div></div>
     <span class="pill ok">Salle ouverte</span>
   </div>
@@ -203,11 +200,11 @@ A_TERMINER = f"""
 </section>"""
 
 A_SAVOIR = f"""
-<section aria-label="À savoir">
-  <div class="sec"><h2>À savoir</h2><span class="cnt">2</span><a class="more" href="#">Tout voir {i("arrow", "s")}</a></div>
+<section aria-label="Alertes utiles">
+  <div class="sec"><h2>Alertes utiles</h2><span class="cnt">2</span><a class="more" href="#">Tout voir {i("arrow", "s")}</a></div>
   <div class="card" style="padding:4px 20px"><div class="rows">
     <a class="row" href="eleve.html"><span class="ic acc">{i("user")}</span><span class="g"><b>Nouvel élève : Bilal</b><span>Il rejoint la Classe An-Nour ce soir.</span></span>{i("chev", "s")}</a>
-    <a class="row" href="#"><span class="ic">{i("horn")}</span><span class="g"><b>Annonce de la direction</b><span>Dates de fermeture de l'académie pour l'Aïd.</span></span>{i("chev", "s")}</a>
+    <a class="row" href="#"><span class="ic">{i("pin")}</span><span class="g"><b>Votre pays d'origine manque</b><span>Il sert à afficher votre drapeau. À renseigner dans Compte.</span></span>{i("chev", "s")}</a>
   </div></div>
 </section>"""
 
@@ -219,6 +216,10 @@ JOURNEE = f"""
     <div class="e pause"><span class="h">18:10</span><span class="p"></span><div><b>Pause de prière</b><span>20 min</span></div></div>
     <div class="e now"><span class="h">19:00</span><span class="p"></span><div><b>Classe An-Nour</b><span>1 h · 4 élèves attendus · dans 13 min</span></div></div>
     <div class="e"><span class="h">21:00</span><span class="p"></span><div><b>Classe As-Safa</b><span>1 h 30 · 6 élèves</span></div></div>
+  </div>
+  <div class="rows" style="margin-top:8px;border-top:1px solid var(--hair)">
+   <a class="row" href="#"><span class="ic">{i("users")}</span><span class="g"><b>Communauté des enseignants</b><span>Les échanges entre enseignants</span></span>{i("chev", "s")}</a>
+   <a class="row" href="revenus.html"><span class="ic">{i("wallet")}</span><span class="g"><b>Mes revenus de décembre</b><span>Estimation du mois, classe par classe</span></span>{i("chev", "s")}</a>
   </div></div>
 </section>"""
 
@@ -238,7 +239,7 @@ URGENT = f"""
 def aujourdhui(urgent=False):
     u = URGENT if urgent else ""
     return f"""{u}<div class="cols"><div class="stack">{HERO}{A_TERMINER}</div>
-<aside class="side" aria-label="En appui">{JOURNEE}{A_SAVOIR}<div class="wide">{REVENUS_LIGNE}</div></aside></div>"""
+<aside class="side" aria-label="En appui">{JOURNEE}{A_SAVOIR}</aside></div>"""
 
 
 page("aujourdhui.html", "Aujourd'hui", "aujourdhui", aujourdhui(), "Lundi 7 décembre · 18:47")
@@ -355,6 +356,12 @@ CLASSE = f"""
     </div>
    </div>
   </section>
+  <section id="reglages"><div class="sec"><h2>Réglages de la classe</h2></div>
+   <div class="card" style="padding:4px 20px"><div class="rows">
+    <a class="row" href="#"><span class="ic">{i("book")}</span><span class="g"><b>Sourates à retirer</b><span>Aucune sourate retirée</span></span>{i("chev", "s")}</a>
+    <a class="row" href="#"><span class="ic">{i("doc")}</span><span class="g"><b>Cartes de la classe</b><span>2 cartes</span></span>{i("chev", "s")}</a>
+    <a class="row" href="#"><span class="ic">{i("refresh")}</span><span class="g"><b>Pause pendant la séance</b><span>5 minutes, proposée au milieu du cours</span></span>{i("chev", "s")}</a>
+   </div></div></section>
   <section id="progression"><div class="sec"><h2>Progression de la classe</h2><span class="pill ok">Dans les temps</span></div>
    <div class="card">
     <div class="kv"><div><div class="k">Où en est la classe</div><div class="v">Étape 2 sur 4</div><div class="small muted">Lire avec les voyelles</div></div>
@@ -371,10 +378,11 @@ CLASSE = f"""
     <div class="row"><span class="g"><b>Lundi 30 novembre · séance de consolidation</b><span>Vu comme prévu</span></span><span class="st ok">5 présents sur 5</span></div>
    </div></div>
   </section>
- </div>
- <aside class="side" aria-label="Autour de la classe">
-  <section id="eleves" class="wide"><div class="sec"><h2>Élèves</h2><span class="cnt">5</span><a class="more" href="#">Revue de la classe {i("arrow", "s")}</a></div>
-   <div class="card" style="padding:4px 20px"><div class="rows">{roster}</div></div></section>
+  <section id="documents"><div class="sec"><h2>Documents de la classe</h2><a class="more" href="bibliotheque.html">Bibliothèque {i("arrow", "s")}</a></div>
+   <div class="card" style="padding:4px 20px"><div class="rows">
+    <a class="row" href="bibliotheque.html"><span class="ic">{i("book")}</span><span class="g"><b>Livre de lecture de Rewayah</b><span>Document de l'étape 2 · page 24</span></span></a>
+    <a class="row" href="bibliotheque.html"><span class="ic">{i("doc")}</span><span class="g"><b>Al-Fatiha, verset par verset</b><span>Matière secondaire</span></span></a>
+   </div></div></section>
   <section id="annonces"><div class="sec"><h2>Annonces de la classe</h2><a class="more" href="#">{i("plus", "s")} Publier</a></div>
    <div class="card" style="padding:4px 20px"><div class="rows"><a class="row" href="#"><span class="ic">{i("horn")}</span><span class="g"><b>Pas de cours le samedi 19 décembre</b><span>Publiée le 1er décembre · lue par 4 familles sur 5</span></span></a></div></div></section>
   <section id="echanges"><div class="sec"><h2>Échanges</h2><span class="cnt">2 non lus</span></div>
@@ -382,11 +390,10 @@ CLASSE = f"""
     <a class="row" href="messages.html"><span class="ic acc">{i("chat")}</span><span class="g"><b>Messages de cette classe</b><span>Ouvre Messages, filtré sur la Classe An-Nour</span></span><span class="unread" style="margin:0">2</span></a>
     <a class="row" href="messages.html"><span class="ic">{i("send")}</span><span class="g"><b>Écrire à la direction</b><span>À propos de cette classe</span></span>{i("chev", "s")}</a>
    </div></div></section>
-  <section id="documents" class="wide"><div class="sec"><h2>Documents de la classe</h2><a class="more" href="bibliotheque.html">Bibliothèque {i("arrow", "s")}</a></div>
-   <div class="card" style="padding:4px 20px"><div class="rows">
-    <a class="row" href="bibliotheque.html"><span class="ic">{i("book")}</span><span class="g"><b>Livre de lecture de Rewayah</b><span>Document de l'étape 2 · page 24</span></span></a>
-    <a class="row" href="bibliotheque.html"><span class="ic">{i("doc")}</span><span class="g"><b>Al-Fatiha, verset par verset</b><span>Matière secondaire</span></span></a>
-   </div></div></section>
+ </div>
+ <aside class="side" aria-label="Autour de la classe">
+  <section id="eleves" class="wide"><div class="sec"><h2>Élèves</h2><span class="cnt">5</span><a class="more" href="#">Revue de la classe {i("arrow", "s")}</a></div>
+   <div class="card" style="padding:4px 20px"><div class="rows">{roster}</div></div></section>
  </aside>
 </div>"""
 page("classe.html", "Classe An-Nour", "classes", CLASSE, miettes=[("Classes", "classes.html"), ("Classe An-Nour", "")], sans_h1=True)
@@ -508,7 +515,7 @@ VIDE_CL = f"""<div class="cols"><section><div class="card"><div class="state" st
 </div></div></section></aside></div>"""
 page("etat-aucune-classe.html", "Classes", "classes", VIDE_CL, "Aucune classe pour l'instant", outils=bascule("grille"))
 
-VIDE_J = f"""<div class="cols"><div class="stack"><section class="card hero c2"><div class="hero-h"><span class="ic acc" style="width:56px;height:56px;border-radius:16px">{i("cal", "l")}</span><div class="g"><div class="small muted">Prochaine séance</div><h2>Rien de prévu aujourd'hui</h2><div class="muted">Votre prochain cours est demain à 17:00 : Classe Al-Fajr.</div></div></div>
+VIDE_J = f"""<div class="cols"><div class="stack"><section class="card hero c2"><div class="hero-h"><span class="ic acc" style="width:56px;height:56px;border-radius:16px">{i("cal", "l")}</span><div class="g"><h2>Rien de prévu aujourd'hui</h2><div class="muted">Votre prochain cours est demain à 17:00 : Classe Al-Fajr.</div></div></div>
 <div class="cta"><a class="btn sec2 sm" href="classe.html">Préparer la séance de demain</a><a class="btn ghost sm" href="classes.html">Voir mes classes</a></div></section>{A_TERMINER}</div>
 <aside class="side"><section><div class="sec"><h2>Ma journée</h2><span class="cnt">mardi 8 décembre</span></div><div class="card"><p class="muted">Aucun cours aujourd'hui.</p></div></section>{A_SAVOIR}</aside></div>"""
 page("etat-aucune-seance.html", "Aujourd'hui", "aujourdhui", VIDE_J, "Mardi 8 décembre · 09:12")

@@ -331,6 +331,30 @@ table.tb .nm small{display:block;font-weight:400;color:var(--muted);font-size:12
 .cap .mock{display:none}
 /* Capture pleine page : la barre du bas est montrée en fin de page (dans l'application elle flotte, fixe). */
 @media (max-width:599px){.cap .bar{position:static;margin:-88px 16px 24px}}
+
+.tool.lg{display:none}@media (min-width:840px){.tool.lg{display:grid}}
+
+/* Interdits du directeur (03/12/2026) : ni levre, ni icone dans un carre teinte, ni ombre sur ce qui ne flotte pas,
+   ni lueur, ni degrade d'ornement, ni puce saturee a texte blanc, ni pastille decorative. */
+.oblig{border-inline-start:0;background:var(--w-alert)}
+.oblig .row .g span{color:var(--w-alert-ink)}
+.ic,.sunk .ic,.ic.w,.ic.ok,.ic.warn,.ic.alert,.ic.acc{background:none;width:24px;height:24px;border-radius:0;color:var(--muted)}
+.ic.alert{color:var(--w-alert-ink)}.ic.warn{color:var(--w-warn-ink)}
+.state .ic{width:40px;height:40px;border-radius:0}
+.q h3 .ic{display:none}
+.card,.cc,.tablewrap,.doc,.ld,.seg a.on{box-shadow:none}
+@media (hover:hover) and (pointer:fine){.cc:hover{box-shadow:none;transform:none}}
+.tl .e.now .p{box-shadow:none}
+.sk:after,[data-theme="sombre"] .sk:after{background:none;animation:none}
+.sk{animation:skp 1.4s ease-in-out infinite}
+@keyframes skp{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.app:not(.plie) .nav a.d .n,.tool .pt{background:var(--w-accent);color:var(--w-accent-ink)}
+.klass .meta .pill{background:none;padding:0;height:auto;font-weight:500;font-size:13px}
+.klass .meta{gap:0 6px}
+.klass .meta .pill:not(:last-child):after{content:"\00b7";margin-inline-start:6px}
+.urgent{border:0}
+.unread{background:var(--w-accent);color:var(--w-accent-ink)}
 body{padding:32px 16px}.w{max-width:800px;margin:0 auto}td{padding:10px 12px;border-bottom:1px solid var(--hair);vertical-align:top}td a{color:var(--accent)}</style></head><body><div class="w stack">
 <h1>Espace enseignant : maquettes (lot D2, 03/12/2026)</h1>
 <p class="muted">Maquettes HTML autonomes, à ouvrir dans un navigateur et à redimensionner : téléphone (412), tablette (820), ordinateur (1280, 1440). Rien n'est codé dans l'application. Données fictives. Lire d'abord <a class="more" href="../ARCHITECTURE.md">ARCHITECTURE.md</a>, puis <a class="more" href="../INVENTAIRE.md">INVENTAIRE.md</a> et <a class="more" href="../AUTOCRITIQUE.md">AUTOCRITIQUE.md</a>.</p>

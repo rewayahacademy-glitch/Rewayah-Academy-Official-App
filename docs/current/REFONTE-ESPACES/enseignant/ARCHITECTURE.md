@@ -14,6 +14,64 @@
 
 Maquettes : `maquettes/index.html`. Captures : `captures/`. Inventaire : `INVENTAIRE.md`.
 
+## 0. Reprise du 03/12/2026, 21 h 25 : ce qui bouge, et seulement ce qui a une source
+
+**Cette section prévaut sur toutes les autres de ce fichier.** Le directeur : « sur les maquettes je commence à voir
+que tu déplaces des choses que je n'ai pas dit de déplacer comme la barre des actions sur web, son emplacement actuel
+est bon ; ce sont les détails que j'ai cités qui grincent. » J'avais déplacé des éléments sans demande : c'était une
+erreur. Tout déplacement sans source est revenu à sa place dans les maquettes ; l'idée reste au §0.3, non dessinée.
+
+Réserve : les phrases du directeur citées ci-dessous sont des **fragments, tels que relayés dans mon mandat** ; je
+n'ai pas relu le message d'origine en entier. Les images sont celles de `scratchpad/refs/` (hors dépôt).
+
+### 0.1 Ce qui bouge par rapport à l'application actuelle
+
+| Élément | Emplacement actuel (code de `lib/`) → emplacement dans la maquette | Source qui le demande |
+| :-- | :-- | :-- |
+| Entrée de la Bibliothèque | Une ligne en tête de « Mes classes » (`enseignant_classes/entree_bibliotheque.dart`) → première ligne d'une colonne de droite « Commun à toutes vos classes » | Directeur, 03/12 (PDF) : « une autre partie à droite qui affiche les choses communes à toute classe comme la bibliothèque » |
+| Classes | Une liste de lignes dans une seule carte (`mes_classes_page.dart`) → une carte par classe, avec bascule grille / liste | Directeur, 03/12 (PDF) : « de vraies cartes comme un catalogue d'e-commerce », « en grille et en liste » |
+| Entrée de messagerie dans l'onglet Classes | Rangées « Écrire à… » dans « Mes classes » (`entree_messages_contexte.dart`) → retirée de l'onglet Classes ; la boîte reste l'onglet Messages | Directeur, 03/12 (PDF) : « pourquoi messagerie dans l'onglet Classes », « définir une stratégie pour qu'il n'y ait pas de doublons » |
+| Avant d'entrer : préparation, document, élèves attendus | Dispersés : préparation et élèves dans la fiche de classe, bibliothèque dans Classes → **repris en résumé** dans la carte « Prochaine séance » d'Aujourd'hui (ils restent aussi à leur place d'origine) | Directeur, 03/12 : « tout est éparpillé » ; message du 03/12 relayé par le pilote (la bibliothèque, la liste des élèves, etc. dispersés autour de la salle) ; images 9, 11 et 14 (carte de séance avec « votre heure », durée, compte à rebours, avant et après) ; PE-E1 |
+| Contenu de la carte « Prochaine séance » | Carte courte (`journee_page.dart`, `_CarteProchaineSeance`) → même place, même rang, contenu enrichi | Directeur, 03/12 (PDF) : « la page Aujourd'hui est moche » ; images 9, 11, 14 ; PE-E1 |
+| Liste « Tous mes élèves », « Historique des séances », « Annoncer à mes classes » | N'existent pas comme entrées communes → lignes de la colonne « Commun » (**ajouts**, pas des déplacements) | Même phrase : « les choses communes à toute classe » ; PE-E2 (liste des élèves, bibliothèque) |
+| Drapeaux sur les avatars | Absents → pastille au coin de chaque avatar (**ajout**) | Directeur, 03/12 (relayé deux fois par le coordinateur) |
+| Fiche d'un élève en cinq questions | `BlocEtapeEleve`, `BlocObservationsEleve` → mêmes informations rangées sous cinq titres ; « vitesse » et « mesure » sont des **ajouts** | `VISION-ECOLE-2026-11-05.md` (les questions du suivi) ; mandat D2 |
+
+### 0.2 Ce qui est revenu à sa place (reprise)
+
+| Élément | Ce que j'avais fait | Maintenant, comme dans l'application |
+| :-- | :-- | :-- |
+| Barre latérale sur ordinateur | Section ajoutée « Commun à toutes vos classes » avec Bibliothèque et Revenus | Les quatre destinations seulement (`nav_shell.dart`, `destinationsPour`) ; Compte au pied ; aucune entrée secondaire (`secondairesPour` est vide) |
+| Barre des actions de l'en-tête | Loupe et cloche | Bascule de thème (grand écran), loupe, cloche, à droite du titre (`app_router.dart`, `ActionsEnteteCoquille`) |
+| Communauté des enseignants | Retirée d'Aujourd'hui | Ligne à la fin de « Ma journée » (`EntreeCommunaute`) |
+| Revenus dans Aujourd'hui | Carte à part sous le volet | Ligne à la fin de « Ma journée » (`EntreeRevenus`) |
+| « Alertes utiles » | Renommé « À savoir », avec une annonce de la direction | Garde son nom ; l'annonce reste dans la cloche |
+| Dossier de classe : annonces, échanges, documents | Déplacés dans la colonne de droite | Dans le flux principal, dans l'ordre du code : documents, annonces, messages (`fiche_groupe_page.dart`) ; la colonne de droite ne porte que les élèves et la revue, comme aujourd'hui |
+| Dossier de classe : sourates à retirer, cartes, pause | Cachés derrière un menu « Réglages » | Visibles dans le flux principal, après la préparation |
+
+Non vérifié : je n'ai pas lancé l'application ; « emplacement actuel » est lu dans le code. La largeur exacte où la
+bascule de thème apparaît et l'état replié ou déplié par défaut de la barre latérale ne sont pas vérifiés.
+
+### 0.3 Propositions non dessinées (à ne faire que sur ordre)
+
+1. Bibliothèque et Revenus comme entrées de la barre latérale sur ordinateur.
+2. Dossier de classe en deux régions : le travail à gauche, ce qui accompagne (annonces, échanges, documents) à droite.
+3. Réglages rares de la classe derrière un menu.
+4. Communauté des enseignants comme second segment de Messages.
+5. Les annonces de la direction non fermées rappelées dans Aujourd'hui.
+
+### 0.4 Interdits visuels (directeur, 03/12 : « cette lèvre est interdite dans toute l'app. je ne veux pas de générique IA. »)
+
+Retiré des 14 écrans : la **lèvre** rouge de « À terminer » (remplacée par un fond entier très pâle) ; le **carré
+teinté derrière chaque icône** de ligne (icône simple, sans fond ; aucune icône en tête des cinq cartes de la fiche de
+l'élève) ; les **ombres** des cartes, tables et vignettes (il reste un pas de teinte ; seules la barre du bas et la
+feuille, qui flottent, gardent une ombre) ; la **lueur** du point « maintenant » de la frise ; le **dégradé** du
+squelette de chargement (remplacé par une variation d'opacité) ; le **contour** rouge du bandeau urgent ; les **puces
+violettes saturées à texte blanc** des compteurs (pâles à texte foncé) ; les **pastilles décoratives** de l'en-tête de
+classe (texte simple) ; le **petit titre au-dessus du titre** de la carte de séance.
+Reste, à dire : les drapeaux sont dessinés par des bandes CSS (`linear-gradient` à arrêts nets, sans fondu) faute du
+vrai composant ; les prénoms et les chiffres sont fictifs, comme l'exige un dépôt public.
+
 ## 1. Le principe : la classe d'abord, le reste autour
 
 Le directeur (03/12) : « aucune logique dans le layout », « tout est éparpillé ». La cause, lue dans le code : chaque
@@ -36,7 +94,7 @@ Vocabulaire décidé le 09/11/2026, **conservé** : Aujourd'hui · Classes · Me
 | :-- | :-- | :-- |
 | < 600 | Barre du bas flottante, **avec ombre** (demande du directeur) | Aujourd'hui · Classes · Messages · Compte |
 | 600 à 1199 | Rail de 80 | Les mêmes quatre |
-| ≥ 1200 | Barre latérale de 256, repliable en rail | Les trois onglets ; puis une section « Commun à toutes vos classes » : Bibliothèque, Revenus ; Compte en bas |
+| ≥ 1200 | Barre latérale de 256, repliable en rail | Les mêmes quatre, Compte au pied : **inchangé** par rapport à l'application (§0.2) |
 
 - **Pas d'onglet « Élèves ».** Un enseignant pense par classe ; quatre choix au plus au téléphone (loi de Hick ;
   Material 3, barre de navigation : trois à cinq destinations ; `DEFINITION-PAGE-ORDINATEUR` B1). Les élèves

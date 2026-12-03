@@ -10,7 +10,7 @@ revenus 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=
 remplacement 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=340
 etat-chargement 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=0
 etat-aucune-classe 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=183
-etat-aucune-seance 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=336
+etat-aucune-seance 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=340
 etat-erreur 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=130
 etat-hors-ligne 412 : débordement=non ; carte la plus large=380 ; bouton le plus large=340
 aujourdhui 820 : débordement=non ; carte la plus large=692 ; bouton le plus large=240

@@ -334,6 +334,30 @@ table.tb .nm small{display:block;font-weight:400;color:var(--muted);font-size:12
 /* Capture pleine page : la barre du bas est montrée en fin de page (dans l'application elle flotte, fixe). */
 @media (max-width:599px){.cap .bar{position:static;margin:-88px 16px 24px}}
 
+.tool.lg{display:none}@media (min-width:840px){.tool.lg{display:grid}}
+
+/* Interdits du directeur (03/12/2026) : ni levre, ni icone dans un carre teinte, ni ombre sur ce qui ne flotte pas,
+   ni lueur, ni degrade d'ornement, ni puce saturee a texte blanc, ni pastille decorative. */
+.oblig{border-inline-start:0;background:var(--w-alert)}
+.oblig .row .g span{color:var(--w-alert-ink)}
+.ic,.sunk .ic,.ic.w,.ic.ok,.ic.warn,.ic.alert,.ic.acc{background:none;width:24px;height:24px;border-radius:0;color:var(--muted)}
+.ic.alert{color:var(--w-alert-ink)}.ic.warn{color:var(--w-warn-ink)}
+.state .ic{width:40px;height:40px;border-radius:0}
+.q h3 .ic{display:none}
+.card,.cc,.tablewrap,.doc,.ld,.seg a.on{box-shadow:none}
+@media (hover:hover) and (pointer:fine){.cc:hover{box-shadow:none;transform:none}}
+.tl .e.now .p{box-shadow:none}
+.sk:after,[data-theme="sombre"] .sk:after{background:none;animation:none}
+.sk{animation:skp 1.4s ease-in-out infinite}
+@keyframes skp{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.app:not(.plie) .nav a.d .n,.tool .pt{background:var(--w-accent);color:var(--w-accent-ink)}
+.klass .meta .pill{background:none;padding:0;height:auto;font-weight:500;font-size:13px}
+.klass .meta{gap:0 6px}
+.klass .meta .pill:not(:last-child):after{content:"\00b7";margin-inline-start:6px}
+.urgent{border:0}
+.unread{background:var(--w-accent);color:var(--w-accent-ink)}
+
 /* Drapeau accolé à chaque personne (directeur, 03/12/2026) : pastille au coin bas-début de l'avatar ;
    le coin bas-fin reste à l'indicateur d'état, le haut-fin au halo de notification. */
 .av{position:relative}
@@ -365,12 +389,13 @@ var t=document.getElementById('th');if(t)t.onclick=function(e){e.preventDefault(
 <div class="app">
 <aside class="nav" aria-label="Navigation">
   <div class="brand"><span class="logo">R</span><b>Rewayah</b><button class="fold" aria-label="Replier la barre"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
-  <a class="d on" href="aujourdhui.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M8.5 15l2.3 2.3 4.7-4.6"/></svg><span>Aujourd'hui</span><span class="n">1</span><span class="dot"></span></a><a class="d" href="classes.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9.5 12 5 2 9.5l10 4.5 10-4.5zM6 11.6V16c3 2.6 9 2.6 12 0v-4.4M22 9.5V15"/></svg><span>Classes</span></a><a class="d" href="messages.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L4 20.5l1-4.4A8.5 8.5 0 1 1 21 12z"/></svg><span>Messages</span><span class="n">2</span><span class="dot"></span></a><div class="sep"></div><div class="grp">Commun à toutes vos classes</div><a class="d" href="bibliotheque.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.2 6.6l3.3-.9 3 13.4-3.3.9z"/></svg><span>Bibliothèque</span></a><a class="d" href="revenus.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.500h2"/></svg><span>Revenus</span></a>
+  <a class="d on" href="aujourdhui.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M8.5 15l2.3 2.3 4.7-4.6"/></svg><span>Aujourd'hui</span><span class="n">1</span><span class="dot"></span></a><a class="d" href="classes.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9.5 12 5 2 9.5l10 4.5 10-4.5zM6 11.6V16c3 2.6 9 2.6 12 0v-4.4M22 9.5V15"/></svg><span>Classes</span></a><a class="d" href="messages.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L4 20.5l1-4.4A8.5 8.5 0 1 1 21 12z"/></svg><span>Messages</span><span class="n">2</span><span class="dot"></span></a>
   <a class="me" href="#"><span class="av k2 ">I<i class="fl sn"></i><i class="fl fr f2"></i></span><span class="lbl">Compte</span><span class="who"><b>Sayyid Idriss</b><br><span class="muted small">Compte · Enseignant</span></span></a>
 </aside>
 <main class="main"><div class="inner">
   
   <header class="top"><div class="tt"><h1>Aujourd'hui</h1><div class="sub">Lundi 7 décembre · 18:47</div></div>
+    <a class="tool lg" href="#" aria-label="Thème clair ou sombre"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z"/></svg></a>
     <a class="tool" href="#" aria-label="Rechercher"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
     <a class="tool" href="#" aria-label="Notifications et annonces"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5a6 6 0 1 1 12 0c0 5 2 6 2 7.5H4c0-1.5 2-2.500 2-7.5zM10 20.500a2 2 0 0 0 4 0"/></svg><span class="pt">3</span></a>
   </header>
@@ -378,7 +403,7 @@ var t=document.getElementById('th');if(t)t.onclick=function(e){e.preventDefault(
 <section class="card hero c1" aria-label="Prochaine séance">
   <div class="hero-h">
     <span class="tile">AN</span>
-    <div class="g"><div class="small muted">Prochaine séance</div><h2>Classe An-Nour</h2>
+    <div class="g"><h2>Classe An-Nour</h2>
       <div class="muted">Enfants 6-9 ans · Étape 2 · Lire avec les voyelles</div></div>
     <span class="pill ok">Salle ouverte</span>
   </div>
@@ -426,18 +451,19 @@ var t=document.getElementById('th');if(t)t.onclick=function(e){e.preventDefault(
     <div class="e pause"><span class="h">18:10</span><span class="p"></span><div><b>Pause de prière</b><span>20 min</span></div></div>
     <div class="e now"><span class="h">19:00</span><span class="p"></span><div><b>Classe An-Nour</b><span>1 h · 4 élèves attendus · dans 13 min</span></div></div>
     <div class="e"><span class="h">21:00</span><span class="p"></span><div><b>Classe As-Safa</b><span>1 h 30 · 6 élèves</span></div></div>
+  </div>
+  <div class="rows" style="margin-top:8px;border-top:1px solid var(--hair)">
+   <a class="row" href="#"><span class="ic"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.6 3-5.5 7-5.5s7 1.9 7 5.5M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.9c2.2.7 3.5 2.4 3.5 5.1"/></svg></span><span class="g"><b>Communauté des enseignants</b><span>Les échanges entre enseignants</span></span><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+   <a class="row" href="revenus.html"><span class="ic"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.500h2"/></svg></span><span class="g"><b>Mes revenus de décembre</b><span>Estimation du mois, classe par classe</span></span><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div></div>
 </section>
-<section aria-label="À savoir">
-  <div class="sec"><h2>À savoir</h2><span class="cnt">2</span><a class="more" href="#">Tout voir <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<section aria-label="Alertes utiles">
+  <div class="sec"><h2>Alertes utiles</h2><span class="cnt">2</span><a class="more" href="#">Tout voir <svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <div class="card" style="padding:4px 20px"><div class="rows">
     <a class="row" href="eleve.html"><span class="ic acc"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><span class="g"><b>Nouvel élève : Bilal</b><span>Il rejoint la Classe An-Nour ce soir.</span></span><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-    <a class="row" href="#"><span class="ic"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l8 4V5L7 9H5a1 1 0 0 0-1 1zM18.500 9a4 4 0 0 1 0 6"/></svg></span><span class="g"><b>Annonce de la direction</b><span>Dates de fermeture de l'académie pour l'Aïd.</span></span><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    <a class="row" href="#"><span class="ic"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></span><span class="g"><b>Votre pays d'origine manque</b><span>Il sert à afficher votre drapeau. À renseigner dans Compte.</span></span><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
   </div></div>
-</section><div class="wide">
-<section aria-label="Revenus">
-  <a class="card row" href="revenus.html" style="padding:12px 20px"><span class="ic"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.500h2"/></svg></span><span class="g"><b>Mes revenus de décembre</b><span>Estimation du mois, classe par classe</span></span><svg class="i s" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-</section></div></aside></div>
+</section></aside></div>
 </div></main>
 </div>
 <nav class="bar" aria-label="Navigation"><a class="on" href="aujourdhui.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18M8.5 15l2.3 2.3 4.7-4.6"/></svg>Aujourd'hui<span class="dot"></span></a><a class="" href="classes.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9.5 12 5 2 9.5l10 4.5 10-4.5zM6 11.6V16c3 2.6 9 2.6 12 0v-4.4M22 9.5V15"/></svg>Classes</a><a class="" href="messages.html"><svg class="i l" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L4 20.5l1-4.4A8.5 8.5 0 1 1 21 12z"/></svg>Messages<span class="dot"></span></a><a href="#"><span class="av k2 ">I<i class="fl sn"></i><i class="fl fr f2"></i></span>Compte</a></nav>
