@@ -19,6 +19,7 @@ import 'core/session/session_controleur.dart';
 import 'core/session/session_state.dart';
 import 'core/source_inscription/source_inscription.dart';
 import 'core/tc_horloge/mon_horloge.dart';
+import 'core/theme/app_defilement.dart';
 import 'core/theme/app_palette.dart';
 import 'core/theme/app_theme.dart';
 import 'core/version/bandeau_nouvelle_version.dart';
@@ -93,6 +94,9 @@ class RewayahApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Rewayah Academy',
       debugShowCheckedModeBanner: false,
+      // FLUIDITE-1 (03/12/2026) : une seule physique de defilement pour
+      // toute l'application, posee ici une fois (`AppDefilement`).
+      scrollBehavior: const AppDefilement(),
       theme: AppTheme.pour(presentation, Brightness.light),
       darkTheme: AppTheme.pour(presentation, Brightness.dark),
       themeMode: mode,
