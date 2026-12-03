@@ -133,6 +133,15 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
 - **Entretiens et fenêtre de la salle** (C1, PR #813). Rien ne change pour les entretiens : l'ordre du directeur vise les classes. Un enseignant entre dans la salle à T-5, même pour s'installer. Dès T-20, il a l'avant-salle pour essayer sa caméra et son micro.
 - **Conversation ouverte** (LÈVRE, PR #811). Le fond « choisi » est distinct du fond « appuyé » ou « survolé », et le titre passe en graisse moyenne. Toujours sans barre (Material 3, élément choisi dans une liste).
 
+- **Fermeture de la salle (directeur, 03/12/2026, vers minuit)** : « la fermeture ne marche pas. Les 15 minutes, on les atteint. Mais la salle continue. […] Il faut que le chrono et la coupure coïncident. Mais avant la coupure, il faut peut-être un compte à rebours ou bien un signal fort pour signaler à l'enseignant que c'est bon. Il faut aussi la cloche qui sonne. On l'a promis sur le guide des enseignants. »
+  - Cause dans le code : la règle 5 de D-018 interdisait de couper une séance où l'enseignant est encore présent (`FERMER_A_LA_CLOTURE_MEME_AVEC_ENSEIGNANT = false`). Et la tâche planifiée ne passait que sur les salles observées par un tuteur.
+  - Arbitrage du pilote :
+    - à la fin prévue, une cloche pour tous, avec « La séance est finie. La salle ferme à HH:MM. » ;
+    - à la fin + 10 minutes, un bandeau pour l'enseignant ;
+    - pendant les 60 dernières secondes, un compte à rebours visible de tous ;
+    - à la fin + 15 minutes, la coupure faite par le serveur, même si l'enseignant est là, en même temps que la fin du chrono.
+  - Ce travail est le lot FERMETURE-15. Il remplace l'arbitrage A3 de C1.
+
 ## Blocages à annoncer au directeur (règle « Vérité d'abord »)
 
 - **03/12, en production, seul le Coran se partage en salle.** Aucun document de la Bibliothèque ne peut y être partagé : `supportsDeSalleProvider` est vide hors démonstration (`lib/features/salle_seance/lecteur_support.dart:199-207`). L'élève ne voit pas non plus qu'une page arrive au moment où l'on tourne la page (`EtatSupportRecu` n'est branché que dans la démonstration). Source : revue de la PR #809. La correction est prévue dans le lot de code de CHARGEMENT-SUPPORTS.
