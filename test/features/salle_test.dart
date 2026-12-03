@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5363,6 +5364,50 @@ void main() {
   // C7-BUGS 1 (directeur, 01/12/2026 : « j'ai change le theme de l'appareil
   // en plein cours et l'app a plante ») : la salle suit le theme du systeme ;
   // le passage clair vers sombre, puis retour, ne jette rien.
+  // C7-BUGS 4 (directeur, 01/12/2026 : « j'ai interdit ces elements mobiles
+  // qui s'etirent sur web ») : l'impasse de la salle (« Vous continuez sur
+  // l'autre appareil », lien coupe...) garde ses boutons a la largeur d'un
+  // ecran resultat, jamais celle de la fenetre.
+  for (final Size taille in <Size>[
+    const Size(412, 915),
+    const Size(1280, 800),
+    const Size(1440, 900),
+  ]) {
+    testWidgets('C7-BUGS 4 : l impasse ne s etire pas a '
+        '${taille.width.toInt()}', (WidgetTester tester) async {
+      if (dossierCapture != null) {
+        await tester.runAsync(chargerPolicesDuDepot);
+        masquerRubanDebug();
+      }
+      tester.view.physicalSize = taille;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: FauxServiceVideo(acces0: _acces('student')),
+          moteur: FauxMoteurSalle()..erreurEntree = StateError('lien coupe'),
+          preVol: FauxServicePreVol(),
+        ),
+      );
+      if (dossierCapture != null) {
+        await capturerVue(
+          tester,
+          'c7_${Platform.environment['C7_PHASE'] ?? 'apres'}_impasse_'
+          '${taille.width.toInt()}',
+        );
+      }
+      final Finder boutons = find.byType(ActionPrincipale);
+      expect(boutons, findsWidgets);
+      for (final Element e in boutons.evaluate()) {
+        expect(
+          tester.getSize(find.byWidget(e.widget)).width,
+          lessThanOrEqualTo(AppPage.largeurEtatVide),
+        );
+      }
+    });
+  }
+
   group('C7-BUGS 1 : changer le theme de l appareil en pleine seance', () {
     for (final String role in <String>['teacher', 'student']) {
       for (final Size taille in <Size>[
