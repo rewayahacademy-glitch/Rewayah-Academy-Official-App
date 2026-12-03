@@ -107,8 +107,10 @@ Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent d�
   reconnexion, ni la caméra ni les abonnements ne sont touchés : l'application est retenue et passe au retour du lien.
 - **La voix d'abord aussi pendant une reprise** (seconde revue) : après `RoomReconnectedEvent` et à la fin d'une reprise complète,
   le son et le micro sont rendus avant qu'aucune application ne touche la caméra (`CoordinationSobre.voixDAbord`) : le SDK publie
-  une piste à la fois, une caméra ouverte avant ferait attendre le micro. Une application dure 8 s au plus ; une coupure n'est levée
-  qu'après une caméra effectivement rouverte.
+  une piste à la fois, une caméra ouverte avant ferait attendre le micro. Une voix qui échoue ou dépasse 8 s ne fige jamais la vidéo ;
+  deux reprises qui se chevauchent n'appliquent qu'à la fin de la dernière (compteur). Une application de plus de 8 s n'est pas
+  annulée : la file attend sa fin réelle (30 s au plus, le temps d'une demande de permission), puis relit l'état voulu ; deux
+  applications ne se croisent jamais. Une coupure n'est levée qu'après une caméra effectivement rouverte.
 - **La caméra rendue après une reconnexion complète** : une coupure qui finit sans salle est levée par le pilote
   (`IssueCameraSobre.renduePlusTard`), et la politique est relue à la fin de la reprise et après `RoomReconnectedEvent`.
 - **La sortie remet tout** : la scène revient à l'ordinaire avec la coupure ; l'écran compare sa scène à celle du moteur.

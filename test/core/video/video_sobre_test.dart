@@ -755,8 +755,8 @@ void main() {
       expect(suivante, isTrue);
     });
 
-    testWidgets('une tache qui ne finit jamais est abandonnee apres '
-        '8 s ; la file continue', (WidgetTester tester) async {
+    testWidgets('une tache qui ne finit jamais garde la file 30 s au plus, '
+        'puis la file continue', (WidgetTester tester) async {
       final CoordinationSobre c = CoordinationSobre(
         lienOuvert: () => true,
         appliquerTout: () async {},
@@ -764,10 +764,97 @@ void main() {
       bool suivante = false;
       unawaited(c.faire(() => Completer<void>().future));
       unawaited(c.faire(() async => suivante = true));
-      await tester.pump(const Duration(seconds: 7));
+      await tester.pump(const Duration(seconds: 9));
+      // Le delai de 8 s n'annule pas la tache : rien ne la croise.
+      expect(suivante, isFalse);
+      await tester.pump(const Duration(seconds: 20));
       expect(suivante, isFalse);
       await tester.pump(const Duration(seconds: 2));
       expect(suivante, isTrue);
+    });
+
+    testWidgets('une tache finie a 12 s, la scene changee a 9 s : rien ne se '
+        'croise, et l\'etat final suit la scene', (WidgetTester tester) async {
+      // La camera : une rouverture lente (permission) qui finit a 12 s.
+      bool partage = false;
+      bool camera = false;
+      int enCours = 0;
+      int croisements = 0;
+      Future<void> appliquer({Duration? duree}) async {
+        enCours++;
+        if (enCours > 1) croisements++;
+        final bool voulue = !partage;
+        if (duree != null) await Future<void>.delayed(duree);
+        camera = voulue;
+        enCours--;
+      }
+
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: appliquer,
+      );
+      unawaited(c.faire(() => appliquer(duree: const Duration(seconds: 12))));
+      await tester.pump(const Duration(seconds: 9));
+      // La scene change : partage, la camera doit etre coupee.
+      partage = true;
+      unawaited(c.faire(appliquer));
+      await tester.pump(const Duration(seconds: 2));
+      expect(camera, isFalse, reason: 'la lente n\'a pas fini');
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      await tester.pump();
+      // La lente a rouvert a 12 s, puis la file a relu la scene.
+      expect(camera, isFalse);
+      expect(croisements, 0);
+    });
+
+    testWidgets('une voix qui leve : la politique est appliquee quand meme', (
+      WidgetTester tester,
+    ) async {
+      int toutes = 0;
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: () async => toutes++,
+      );
+      await c.voixDAbord(() async => throw StateError('NotAllowedError'));
+      expect(toutes, 1);
+    });
+
+    testWidgets('une voix qui ne finit jamais : apres 8 s, la politique est '
+        'appliquee', (WidgetTester tester) async {
+      int toutes = 0;
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: () async => toutes++,
+      );
+      unawaited(c.voixDAbord(() => Completer<void>().future));
+      await tester.pump(const Duration(seconds: 7));
+      expect(toutes, 0);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(toutes, 1);
+    });
+
+    test('deux reprises de la voix entrelacees : rien ne passe avant la fin '
+        'des deux, et une seule application', () async {
+      final List<String> journal = <String>[];
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: () async => journal.add('tout'),
+      );
+      final Completer<void> premiere = Completer<void>();
+      final Completer<void> seconde = Completer<void>();
+      final Future<void> a = c.voixDAbord(() => premiere.future);
+      final Future<void> b = c.voixDAbord(() => seconde.future);
+      unawaited(c.faire(() async => journal.add('camera')));
+      unawaited(c.lienRouvert());
+      premiere.complete();
+      await a;
+      await Future<void>.delayed(Duration.zero);
+      expect(journal, isEmpty, reason: 'la seconde voix tourne encore');
+      seconde.complete();
+      await b;
+      expect(journal, <String>['tout']);
     });
 
     test('reprise sans geste, camera coupee par le pilote, micro voulu : le '

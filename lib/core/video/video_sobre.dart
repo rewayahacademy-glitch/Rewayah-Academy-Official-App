@@ -18,6 +18,8 @@
 // Le son n'est jamais concerne : aucune fonction de ce fichier ne touche une
 // piste de son ni le micro.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart' show Widget;
 
 import 'publication_differee.dart' show roleQuiConduit;
@@ -244,7 +246,15 @@ enum IssueCameraSobre {
 /// - [auRetour] : au retour au premier plan, la voix d'abord, ensuite
 ///   seulement la video.
 class CoordinationSobre {
-  CoordinationSobre({required this.lienOuvert, required this.appliquerTout});
+  CoordinationSobre({
+    required this.lienOuvert,
+    required this.appliquerTout,
+    this.journal,
+  });
+
+  /// Le journal de developpement (le type de l'erreur seul, jamais son
+  /// texte).
+  final void Function(String ligne)? journal;
 
   /// Vrai quand la salle est connectee ou retablie.
   final bool Function() lienOuvert;
@@ -256,9 +266,17 @@ class CoordinationSobre {
   /// (permission redemandee, materiel bloque) ne fige jamais la file.
   static const Duration delaiMaxTache = Duration(seconds: 8);
 
+  /// Le temps qu'une tache trop longue garde encore la file : une demande
+  /// de permission (camera) peut attendre la personne. Au-dela, la file
+  /// reprend, et l'etat voulu est relu a la fin reelle de la tache.
+  static const Duration delaiPermission = Duration(seconds: 30);
+
   Future<void> _fin = Future<void>.value();
   bool _enAttente = false;
-  bool _voixEnCours = false;
+
+  /// Le nombre de reprises de la voix en cours (deux reconnexions peuvent
+  /// se chevaucher) : seule la derniere qui finit applique.
+  int _voixEnCours = 0;
 
   /// Vrai quand une application attend la reouverture du lien.
   bool get enAttente => _enAttente;
@@ -268,15 +286,30 @@ class CoordinationSobre {
   /// ou trop longue ([delaiMaxTache]) est abandonnee ; la file continue.
   Future<void> faire(Future<void> Function() tache) {
     final Future<void> suite = _fin.then((_) async {
-      if (!lienOuvert() || _voixEnCours) {
+      if (!lienOuvert() || _voixEnCours > 0) {
         _enAttente = true;
         return;
       }
+      final Future<void> f = Future<void>.sync(tache);
       try {
-        await tache().timeout(delaiMaxTache);
-      } catch (_) {
-        // Camera refusee ou muette, abonnement manque : la prochaine
-        // application reessaie ; la voix n'en depend jamais.
+        await f.timeout(delaiMaxTache);
+      } on TimeoutException {
+        // Le delai n'annule pas la tache (un getUserMedia continue) : la
+        // file attend sa fin reelle, [delaiPermission] au plus, pour que
+        // deux applications ne se croisent jamais ; a sa fin reelle, l'etat
+        // voulu est relu (la scene a pu changer entre-temps).
+        journal?.call('video sobre : tache longue');
+        final Future<void> finReelle = f.catchError((Object _) {});
+        unawaited(finReelle.whenComplete(() => faire(appliquerTout)));
+        try {
+          await finReelle.timeout(delaiPermission - delaiMaxTache);
+        } on TimeoutException {
+          journal?.call('video sobre : tache abandonnee');
+        }
+      } catch (e) {
+        // Camera refusee, abonnement manque : la prochaine application
+        // reessaie ; la voix n'en depend jamais.
+        journal?.call('video sobre : echec ${e.runtimeType}');
       }
     });
     _fin = suite;
@@ -287,7 +320,7 @@ class CoordinationSobre {
   /// applique, en entier ; pendant la reprise de la voix, c'est elle qui
   /// l'appliquera a sa fin ([voixDAbord]).
   Future<void> lienRouvert() {
-    if (!_enAttente || _voixEnCours) return Future<void>.value();
+    if (!_enAttente || _voixEnCours > 0) return Future<void>.value();
     _enAttente = false;
     return faire(appliquerTout);
   }
@@ -296,13 +329,21 @@ class CoordinationSobre {
   /// n'a pas fini, aucune application ne touche la camera (le SDK publie
   /// une piste a la fois : une camera ouverte avant ferait attendre le
   /// micro) ; ensuite seulement, toute la politique est appliquee.
+  ///
+  /// Une voix qui leve (permission refusee) ou qui ne finit pas
+  /// ([delaiMaxTache]) ne fige jamais la video : la politique est appliquee
+  /// quand meme. Deux reprises qui se chevauchent : seule la derniere qui
+  /// finit applique.
   Future<void> voixDAbord(Future<void> Function() reprendreVoix) async {
-    _voixEnCours = true;
+    _voixEnCours++;
     try {
-      await reprendreVoix();
+      await Future<void>.sync(reprendreVoix).timeout(delaiMaxTache);
+    } catch (e) {
+      journal?.call('video sobre : voix ${e.runtimeType}');
     } finally {
-      _voixEnCours = false;
+      _voixEnCours--;
     }
+    if (_voixEnCours > 0) return;
     _enAttente = false;
     await faire(appliquerTout);
   }

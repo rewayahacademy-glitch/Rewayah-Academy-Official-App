@@ -1451,6 +1451,7 @@ class LiveKitSessionProvider
   late final CoordinationSobre _sobre = CoordinationSobre(
     lienOuvert: () => _lienOuvert,
     appliquerTout: _appliquerSobreMaintenant,
+    journal: journalDev,
   );
 
   /// Vrai quand la salle est connectee ou retablie (« instable » compris :
