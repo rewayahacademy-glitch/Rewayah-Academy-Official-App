@@ -83,4 +83,12 @@ sa PR le jour même.
 
 | Lot | État | PR |
 | :-- | :-- | :-- |
-| (rempli par le pilote) | | |
+| Orchestration et décisions du 03/12 | documents, en attente de fusion | #795 |
+| D1 FAMILLE | maquettes reprises (rien ne bouge sans source, aucune lèvre, aucun drapeau sur avatar, vrai logo) ; à montrer au directeur | #801 |
+| D2 ENSEIGNANT | maquettes reprises ; à montrer au directeur | #799 |
+| D3 SALLE | maquettes reprises : disposition actuelle remise, table « Ce qui bouge » avec citations du PDF ; 6 questions | #798 |
+| D4 MUSHAF | maquettes reprises ; borne dans la marge extérieure, hors du cadre ; ornement de la marque rétabli ; non vérifié sur un exemplaire imprimé | #802 |
+| A1 AUDIT-AUTH | spec P0-P3 rendue, CI verte | #800 |
+| C5 ICONES | attend le choix du jeu d'icônes par le directeur | #797 |
+| LÈVRE | lot lancé (3 lèvres confirmées par l'audit) | à venir |
+| L1, C1, C2, C3, C4, C6, C7, PFS | en cours ou en vérification par le pilote | à venir |
