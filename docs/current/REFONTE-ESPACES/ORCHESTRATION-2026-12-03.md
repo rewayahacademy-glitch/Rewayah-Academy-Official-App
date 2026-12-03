@@ -97,6 +97,33 @@ Le lot C5 ne fait donc que fermer PE-F1 :
 
 Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui touche `pubspec.yaml`, avec l'accord du directeur.
 
+**Questions encore ouvertes des lots, tranchées le 03/12/2026 au soir.** Chaque décision est datée et réversible. Elle s'écrit dans la source de chaque lot au moment de sa reprise.
+
+- **A1, connexion et courriels** (08-SPEC-ET-PLAN §5) :
+  - Q1 : le code à usage unique figure dans l'objet du courriel. C'est ce qui débloque les personnes venues du navigateur de Facebook ou d'Instagram (P0-B).
+  - Q2 : on garde la traduction automatique des messages libres, dans les deux sens. Le plafond existant reste (DECISION-ANNONCES-NOTIFS du 21/11).
+  - Q3 : on garde les courriels en espagnol et en portugais. Le peul reste une langue de compte ; ses courriels partent en français tant qu'il n'a pas de modèles. Rien n'est supprimé.
+  - Q4 : aucun délai chiffré. La phrase est : « nous lisons chaque candidature ; la réponse arrive par courriel et dans l'application ».
+  - Q5 : rien n'est ajouté pour l'instant.
+  - Q6 : le pilote lit en lecture seule ce qu'il peut ; le reste figure « non vérifié » dans le bilan.
+- **D4, mushaf** (SPEC §10) :
+  - encre normale, renforcée seulement quand le système demande d'« augmenter le contraste » ;
+  - étirement des mots de 4 % au plus (justification arabe usuelle) ; les polices QCF viendront plus tard, après vérification écrite de leur licence ;
+  - un seul marque-page ; le menu du verset est retenu, il servira au marquage des versets du point de fin de séance ;
+  - pas d'écoute dans ce lot (pas de récitation sans licence écrite) ;
+  - tablette tenue debout : une page seule ;
+  - cadre : deux filets simples et l'ornement de la marque.
+- **D3, salle** :
+  - un petit témoin du micro reste visible à sa place actuelle quand la barre s'efface (comme iOS et Android ; WCAG 4.1.3) ;
+  - pas de « +1 » chez l'élève ; le décompte reste dans le détail ;
+  - « Ajouter 2 min » est hors lot : le contrat serveur ne le prévoit pas ;
+  - l'appui long reste un raccourci, mais chaque action existe aussi dans le menu visible de la capsule.
+- **D2, enseignant** :
+  - pas d'onglet « Élèves » (Material 3 : de 3 à 5 destinations) ;
+  - la Communauté reste à sa place actuelle, `/enseignant/communaute`.
+- **C2, vidéo** : sur le web, quand l'enseignant change d'onglet, sa caméra s'éteint, puis revient seule à son retour (règle 6 du 30/11). Ce sera dit au directeur dans le bilan.
+- **Icônes** : l'adjoint proposait Tabler. Le jury de trois juges a choisi Phosphor : c'est Phosphor qui est retenu.
+
 ## Suivi
 
 La liste de suivi vit dans la session du pilote (visible par le directeur) ; chaque lot livré est écrit ici avec
