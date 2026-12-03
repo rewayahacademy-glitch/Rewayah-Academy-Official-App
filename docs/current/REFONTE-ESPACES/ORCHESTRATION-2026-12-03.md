@@ -21,7 +21,7 @@ en-têtes. « C'est toi qui dispatches, qui écris les mandats, qui vérifies, q
    critère de fin), ne construit pas lui-même, relit tout et décide « terminé » ou « à reprendre ».
 2. Un agent = un lot = une branche `claude/jolly-turing-urmofs-<lot>` = un worktree isolé = une PR brouillon.
 3. Conception avant code : les lots d'interface passent par une maquette vue par le directeur.
-4. Modèles : Fable pour la conception (maquettes, architecture de l'information) et les audits sensibles
+4. **Modèles, révisé le 03/12 au soir par le directeur** (« Quand fable aura fini ses tâches préliminaires tu changes de modèles car en 30 minutes vous avez consommé presque 15% de tokens hebdo ») : Fable termine seulement les reprises des maquettes D1 à D4 déjà en cours ; aucun nouvel agent Fable ensuite. Construction : Sonnet par défaut, Opus seulement pour un lot délicat (connexion, salle, argent) ; Haiku pour le mécanique (recherches, captures, relevés). Mandats courts, pas de relecture en double, pas de grandes recherches multi-agents sans nécessité. Règle d'origine : Fable pour la conception (maquettes, architecture de l'information) et les audits sensibles
    (connexion, sécurité) ; Opus pour la construction ; un petit modèle pour les tâches mécaniques.
 5. Vérification indépendante : le pilote rejoue les vérifications et regarde les captures ; un test vert n'est
    pas une preuve ; « fait » = prouvé par le directeur en production.
