@@ -13,8 +13,8 @@
 > cliquant, ça confirme. » Il demande aussi un moteur de révision « dynamique, qui change et qui s'adapte
 > à chaque séance », sur le motif d'az-Zarnūjī (étude : `ETUDE-REVISION.md`).
 >
-> Statut : **spécifié, non codé, non validé par le directeur.** Les valeurs marquées « à valider »
-> sont des propositions. L'état de départ est dans `ETAT-ACTUEL.md` ; l'étude et le moteur sont dans
+> Statut : **spécifié, non codé.** Les points ouverts sont arbitrés par l'agent le 03/12/2026 (§8,
+> consigne n° 34 : plus aucune question au directeur). Ce sont des décisions réversibles. L'état de départ est dans `ETAT-ACTUEL.md` ; l'étude et le moteur sont dans
 > `ETUDE-REVISION.md` ; les maquettes sont dans `maquettes/`.
 
 ## 0. D'abord : ce qui contredit une règle écrite
@@ -23,10 +23,10 @@
    rend obligatoire un toucher pour l'élève tiré au sort (« Acquis » ou « À renforcer »). L'ordre du
    03/12 veut un seul clic, sur le verset. La demande la plus récente du directeur prévaut
    (`CLAUDE.md`, invariants). Cette spec rend donc le verset obligatoire, et tout le reste facultatif.
-   Il faut une décision datée pour corriger la compétence (Q2).
-2. **La paie se découple du point.** Le point ne doit plus libérer la paie ni la modifier (Q1). Cela
+   Arbitrage A2 (§8). La compétence est à corriger.
+2. **La paie se découple du point.** Le point ne doit plus libérer la paie ni la modifier (arbitrage A1, §8). Cela
    touche la règle « paie en attente si le cahier manque » (DECISION-TARIFS, 18/10 et 19/10 ; coupure
-   C3 du 12/11). C'est au directeur de trancher. La spec le recommande, et ne l'impose pas.
+   C3 du 12/11). Arbitré le 03/12 : découplés (A1).
 2 bis. **La paie a changé le 03/12 au soir, et le code ne le sait pas encore.** Le directeur a tranché
    P1 et P2 (relayé par le pilote) : on garde le guide, soit 45 % du prix pour un élève enfant et 47 %
    pour un adulte. Un élève absent à une séance est payé à moitié. Ce n'est pas le cas d'un élève qui
@@ -39,7 +39,7 @@
    voyelles, fin du livre) se font sur le livre Rewayah, dont les pages ne sont pas encore numérotées
    (`20261110600000_cahier_c2_programme_donnees.sql`). Le choix d'un verset vaut pour les classes qui
    lisent dans le Mushaf : fin de l'étape 3, étape 4 (les 17 sourates) et tout ce qui suit les bases.
-   Pour les autres, voir Q5.
+   Pour les autres : arbitrage A5 (§8).
 
 ## 1. Le parcours en un clic (enseignant)
 
@@ -119,7 +119,7 @@ s'étire pas sur toute la largeur (règle du 21/11). Il n'a qu'une barre de déf
 | Pas de séance tenue | « Cette séance n'a pas de point à faire : vous êtes resté moins de 15 minutes, ou aucun élève n'était là. » Puis « Retour à ma journée » |
 | Erreur | « Le point n'a pas pu être lu. » La cause en mots simples, puis « Réessayer » |
 | Hors ligne | « Sans réseau, le point attend. Il vous sera proposé au retour du réseau. » Rien n'est mis en file : il faut la réponse du serveur pour la page et la révision |
-| Classe au livre de lecture | Voir Q5 |
+| Classe au livre de lecture | Pas de point tant que le livre n'est pas numéroté (A5) |
 
 ## 2. La révision : le moteur (règles dans `ETUDE-REVISION.md` §3)
 
@@ -145,8 +145,8 @@ et plafonné selon l'âge par les minutes de `REGLAGES.md`.
   5 lectures) se calcule à la lecture.
 - **Mots** : « Nouvelle leçon », « Un peu ancien » et « Très ancien » sont les mots du directeur
   (03/12). Ils sont à inscrire dans `mots-rewayah`. « Programme de révision personnalisé » y est interdit.
-- Toutes les valeurs (motif, jours, secondes par mot, plafond) sont des réglages de la direction, à
-  valider (Q3).
+- Toutes les valeurs (motif, jours, secondes par mot, plafond) sont des réglages de la direction
+  (arbitrage A3).
 
 ## 3. Ce que voit chacun
 
@@ -186,7 +186,7 @@ et plafonné selon l'âge par les minutes de `REGLAGES.md`.
   autant de petits ronds que de lectures (5, 4…), que l'enfant touche après chaque lecture. Le compteur
   reste sur l'appareil : ni note, ni classement, ni série.
 - Le serveur du lot 6 refusait le compte d'un enfant de 6 à 9 ans. La proposition est de lui montrer sa
-  révision sans date, ce qui est à valider (Q9).
+  révision sans date, ce qui est arbitré en A9.
 
 ### 3.4 La direction
 
@@ -201,8 +201,8 @@ Elle voit tout. Elle corrige un arrêt après le délai, et chaque correction es
 | Minutes de l'enseignant effectif dans la fenêtre payable | `private.pai_minutes_enseignant`, `private.pai_fenetre`, `c29_enseignant_effectif_session` | mesurées |
 | Au moins un élève connecté en même temps que lui | `private.presence_temps_reel` | mesuré |
 | Fin prévue | `sessions`, fenêtre de `20261124900000` | 60 min enfant, 90 min adulte |
-| Durée minimale pour qu'une séance soit « tenue » | **neuf** : `point_seance.minutes_min` | **15 min** (à valider) |
-| Marge avant la fin | **neuf** : `point_seance.marge_fin_minutes` | **10 min** (à valider) |
+| Durée minimale pour qu'une séance soit « tenue » | **neuf** : `point_seance.minutes_min` | **15 min** (arbitrage A4) |
+| Marge avant la fin | **neuf** : `point_seance.marge_fin_minutes` | **10 min** (arbitrage A4) |
 | Sortie volontaire ou coupure | `session_events.left` avec `source = user_action` (`quitter_salle`), sinon webhook | mesuré |
 
 **Une séance est « tenue »** quand l'enseignant a été connecté au moins 15 min dans la fenêtre **et**
@@ -218,10 +218,10 @@ point.
 | **Sortie volontaire avant la fin moins la marge**, séance tenue | Pas de point tout de suite (c'est peut-être une pause, une prière ou une coupure). L'écran affiche « Vous êtes sorti avant la fin » et « Revenir dans la salle » (bouton plein), avec un lien « La séance est finie ? Faire le point maintenant ». Sans retour, le point devient « à faire » à la fin prévue (rappel ci-dessous) |
 | **Salle fermée par le serveur** (FERMETURE-SALLE), séance tenue | La page du point s'ouvre tout de suite (aujourd'hui, c'est l'écran de fin puis le cahier) |
 | **Coupure de réseau** (webhook `left` sans `quitter_salle`) | Rien ne s'affiche. Au retour, la salle se rouvre comme aujourd'hui. Si l'enseignant ne revient pas avant la fin prévue, le point devient « à faire » |
-| **Enseignant seul, aucun élève** | Pas de point. La séance n'est pas tenue |
+| **Enseignant seul, aucun élève** (classe entière absente) | Pas de point, puisque rien n'a été appris. La paie suit sa propre règle (pilote, 03/12) : la séance est due si le journal de la salle prouve au moins 15 min de présence de l'enseignant, et chaque absent compte la moitié si son mois est payé, zéro sinon. L'écran le dit : « Aucun élève n'est venu. Votre présence de 32 min est enregistrée : la séance compte dans votre paie. » |
 | **Remplaçant** | Le point est demandé à l'enseignant **effectif** (C-29), et à lui seul. Le titulaire voit le résultat dans sa fiche de classe. Si le remplacement commence en cours de séance, c'est celui qui est effectif à la fin qui fait le point |
 | **Oubli** | Un rappel dans l'application à la fin prévue plus 15 min, une seule fois (pas de push la nuit). La séance reste en tête de « À faire » dans la journée, et sa carte dit « Faire le point de fin de séance » (CTA-FIN-1, nouveau libellé) |
-| **Échéance** | Avant la séance suivante de la classe, ou au plus 24 h après la fin, selon ce qui arrive en premier. Passé ce délai, le serveur pose un arrêt **estimé** : la fin de la dernière page présentée. Il porte la mention « estimé, non confirmé par l'enseignant », pour que les élèves aient leur révision. L'enseignant peut le confirmer ou le corriger pendant encore 24 h. C'est à valider (Q10) |
+| **Échéance** | Avant la séance suivante de la classe, ou au plus 24 h après la fin, selon ce qui arrive en premier. Passé ce délai, le serveur pose un arrêt **estimé** : la fin de la dernière page présentée. Il porte la mention « estimé, non confirmé par l'enseignant », pour que les élèves aient leur révision. L'enseignant peut le confirmer ou le corriger pendant encore 24 h. Arbitrage A10. |
 
 ### 4.3 Pourquoi ces valeurs
 
@@ -245,13 +245,13 @@ serveur seul calcule, et Flutter n'affiche que des montants écrits.
 
 | N° | Risque | Où | Proposition |
 | :--- | :--- | :--- | :--- |
-| L1 | La paie d'une séance attend le cahier (`attente = 'cahier'`). L'enseignant voit son argent bloqué pour une raison administrative | C3, coupure du 12/11 | **Découpler** : le montant et son versement ne dépendent que de la présence mesurée. Un point oublié donne un rappel, puis un indicateur pour la direction, jamais une retenue. Décision du directeur (Q1) |
+| L1 | La paie d'une séance attend le cahier (`attente = 'cahier'`). L'enseignant voit son argent bloqué pour une raison administrative | C3, coupure du 12/11 | **Découpler** : le montant et son versement ne dépendent que de la présence mesurée. Un point oublié donne un rappel, puis un indicateur pour la direction, jamais une retenue. Arbitré en A1 |
 | L2 | Le cahier corrige la présence (`corrigee_manuel`), donc la paie, sur la seule parole de l'enseignant | `20261103200000_cahier_exception_presence.sql` | Le point ne touche **jamais** la présence. Une présence contestée passe par la contestation (§5.4), et la direction tranche |
-| L3 | Un élève connecté 1 minute est `partielle`, donc compté payé pour toute la durée retenue | `20261102900000_presence_minutes.sql:197` | Question au directeur (Q6). Le tableau montre les minutes de chaque élève, pour que personne ne soit surpris |
+| L3 | Un élève connecté 1 minute est `partielle`, donc compté payé pour toute la durée retenue | `20261102900000_presence_minutes.sql:197` | Arbitré en A6 (inchangé). Le tableau montre les minutes de chaque élève, pour que personne ne soit surpris |
 | L4 | Effet de seuil : 44 min tenues donnent 44 min payées, 45 min tenues en donnent 60 | `20261124900000_paie_fenetre.sql:443` | Le tableau dit la règle en une phrase, avec les minutes tenues |
 | L5 | Une présence corrigée par la direction **après** l'écriture du montant | `mes_durees_payees_enseignant`, garde de cohérence | **Non vérifié** : le montant est-il récrit ? À lire dans `pai_due_seance` et la clôture avant le lot 4. Le tableau affiche « durée non affirmée » quand la garde échoue (c'est déjà le cas) |
-| L6 | Le code ne suit pas encore la décision du 03/12 au soir : 45 % pour un enfant, absent payé à moitié. Il paie 47 % pour tous et 0 pour un absent | `20261019130000`, `20261102900000:184-197` | Un lot de paie à part (PFS-3 bis), sur les sources que le pilote met à jour (`DECISION-TARIFS`, `REGLES-NOUVELLES`). P3 à P5 restent ouverts (Q8). Ce qui reste à définir : qui est « absent payé à moitié » (inscrit à la séance et mois payé ?) et qui est l'élève qui « abandonne le mois entier sans payer » |
-| L7 | Montants affichés alors que la règle du 22/10 dit « pourcentages seulement » | DECISION-TARIFS (22/10) | Cette règle vise les candidats et la page de transparence. L'écran des revenus montre déjà des montants à l'enseignant. Question Q7 |
+| L6 | Le code ne suit pas encore la décision du 03/12 au soir : 45 % pour un enfant, absent payé à moitié. Il paie 47 % pour tous et 0 pour un absent | `20261019130000`, `20261102900000:184-197` | Un lot de paie à part (PFS-3 bis), sur les sources que le pilote met à jour (`DECISION-TARIFS`, `REGLES-NOUVELLES`). P3 à P5 : hors du lot (A8). Ce qui reste à définir : qui est « absent payé à moitié » (inscrit à la séance et mois payé ?) et qui est l'élève qui « abandonne le mois entier sans payer » |
+| L7 | Montants affichés alors que la règle du 22/10 dit « pourcentages seulement » | DECISION-TARIFS (22/10) | Cette règle vise les candidats et la page de transparence. L'écran des revenus montre déjà des montants à l'enseignant. Arbitré en A7 |
 
 ### 5.3 Le tableau de la séance (enseignant)
 
@@ -280,7 +280,7 @@ Le point de fin de séance n'apparaît **pas** dans ce tableau : il ne compte pa
 
 ### 5.4 La contestation
 
-- Lien « Contester ce calcul », sous le tableau, pendant 30 jours (réglage, à valider, Q11).
+- Lien « Contester ce calcul », sous le tableau, pendant 30 jours (réglage, arbitrage A11).
 - Une feuille avec `ChoiceCardGroup` : « Un élève présent est compté absent », « La durée retenue est
   trop courte », « Autre ». Une phrase libre est obligatoire pour « Autre ».
 - Le serveur enregistre la demande (séance, motif, texte, auteur, heure), la journalise et la met dans
@@ -334,48 +334,51 @@ Chaque lot est une PR. Aucun ne démarre avant les réponses aux questions qui l
 
 | # | Lot | Contenu | Attend |
 | :--- | :--- | :--- | :--- |
-| PFS-0 | Décisions | Réponses datées du directeur à Q1 à Q11 ; corriger `programme-rewayah` et `mots-rewayah` | le directeur |
-| PFS-1 | Serveur du point | Reprendre `claude/point-de-seance` (fusionner `main` dans la branche, sans rebase), puis ajouter l'arrêt, la page, le lot de révision et l'annulation, plus `private.point_seance_moment`. Les notes d'élèves deviennent facultatives. Scénarios SQL (une séance d'une minute, un enseignant seul, un remplaçant, une annulation, une estimation) | Q2, Q3, Q4 |
-| PFS-2 | Écran de l'enseignant et déclencheur | La page du point (maquette). La sortie de la salle passe par `point_seance_moment`. L'écran de fin CLV-10 et la page du cahier sont **supprimés dans la même PR**, et `/enseignant/seance/:id/cahier` redirige vers le point (invariant du 29/11). Le libellé de la carte de séance change | PFS-1, Q1 (le cahier qui libère la paie ne peut pas disparaître avant) |
-| PFS-3 | Paie découplée | Si Q1 = découpler : `cahier_semaine_couvert` ne retient plus la paie (nouvelle migration, jamais de retouche d'une ancienne). Le point ne touche plus la présence | Q1 |
-| PFS-3 bis | Paie du 03/12 au soir | 45 % pour un enfant, 47 % pour un adulte, absent payé à moitié : nouvelle politique publiée et `pai_due_seance` / `pai_eleves_presents` mis à jour par une nouvelle migration, sur les sources du pilote | les sources écrites par le pilote, et la définition de l'absent et de l'abandon (Q8) |
-| PFS-M | Moteur de révision | Le plan figé de la classe à l'enregistrement du point (`L0` à `L4`, tour du très ancien, lectures, estimation), le plan de l'élève à la lecture, les réglages `revision.*`, des scénarios (plafond, absent, « À renforcer », séance sans nouveau) | PFS-1, Q3 |
-| PFS-4 | Élève, famille, enseignant | `ou_en_est_ma_classe` ; carte d'accueil, livret, fiche de classe, historique ; « Lire dans le Mushaf » avec les versets marqués (lecteur existant, marquage d'une plage à ajouter) ; Interface guidée avec une tranche à la fois | PFS-M, Q9 |
-| PFS-5 | Tableau de paie et contestation | `paie_seance_lire`, `contester_paie_seance`, file de la direction ; vérifier L5 d'abord | Q6, Q7, Q11 |
-| PFS-6 | Rappel et échéance | Rappel unique, arrêt estimé à l'échéance, état « À faire » | Q10 |
+| PFS-0 | Décisions | Arbitrages A1 à A11 écrits (§8) ; corriger `programme-rewayah` et `mots-rewayah` en conséquence | rien |
+| PFS-1 | Serveur du point | Reprendre `claude/point-de-seance` (fusionner `main` dans la branche, sans rebase), puis ajouter l'arrêt, la page, le lot de révision et l'annulation, plus `private.point_seance_moment`. Les notes d'élèves deviennent facultatives. Scénarios SQL (une séance d'une minute, un enseignant seul, un remplaçant, une annulation, une estimation) | A2, A3, A4 |
+| PFS-2 | Écran de l'enseignant et déclencheur | La page du point (maquette). La sortie de la salle passe par `point_seance_moment`. L'écran de fin CLV-10 et la page du cahier sont **supprimés dans la même PR**, et `/enseignant/seance/:id/cahier` redirige vers le point (invariant du 29/11). Le libellé de la carte de séance change | PFS-1, PFS-3 (le cahier qui libère la paie ne disparaît pas avant) |
+| PFS-3 | Paie découplée | `cahier_semaine_couvert` ne retient plus la paie (nouvelle migration, jamais de retouche d'une ancienne). Le point ne touche plus la présence | A1 |
+| PFS-3 bis | Paie du 03/12 au soir | 45 % pour un enfant, 47 % pour un adulte, absent payé à moitié : nouvelle politique publiée et `pai_due_seance` / `pai_eleves_presents` mis à jour par une nouvelle migration, sur les sources du pilote | les sources écrites par le pilote, et la définition de l'absent et de l'abandon (règles du pilote du 03/12, §8) |
+| PFS-M | Moteur de révision | Le plan figé de la classe à l'enregistrement du point (`L0` à `L4`, tour du très ancien, lectures, estimation), le plan de l'élève à la lecture, les réglages `revision.*`, des scénarios (plafond, absent, « À renforcer », séance sans nouveau) | PFS-1, A3 |
+| PFS-4 | Élève, famille, enseignant | `ou_en_est_ma_classe` ; carte d'accueil, livret, fiche de classe, historique ; « Lire dans le Mushaf » avec les versets marqués (lecteur existant, marquage d'une plage à ajouter) ; Interface guidée avec une tranche à la fois | PFS-M, A9 |
+| PFS-5 | Tableau de paie et contestation | `paie_seance_lire`, `contester_paie_seance`, file de la direction ; vérifier L5 d'abord | A6, A7, A11, PFS-3 bis |
+| PFS-6 | Rappel et échéance | Rappel unique, arrêt estimé à l'échéance, état « À faire » | A10 |
 
 Le lot 9 du programme (RETRAIT-CAHIER) se fond dans PFS-2 et PFS-3. Le lot 5 (plan de classe) n'est pas
 requis : l'arrêt réel remplace le plan pour le moment.
 
-## 8. Questions au directeur
+## 8. Arbitrages du 03/12/2026 (décisions réversibles)
 
-1. **Q1, paie et point.** La paie d'une séance attend aujourd'hui le cahier (depuis le 12/11). Proposition :
-   la paie ne dépend plus que de la présence mesurée, et un point oublié donne seulement un rappel puis
-   un signal à la direction. Ou bien on garde l'attente, levée par le clic sur le verset ?
-2. **Q2, un seul clic.** Le point du 13/11 rendait obligatoire de noter l'élève tiré au sort. On le rend
-   facultatif (« Un élève à renforcer ? », replié), et le verset devient le seul geste obligatoire ?
-3. **Q3, révision.** Le moteur d'az-Zarnūjī vous convient-il (`ETUDE-REVISION.md` §3) ? La nouvelle
-   leçon 5 fois par jour, puis les quatre leçons d'avant 4, 3, 2 et 1 fois, plus une portion du très
-   ancien. Il avance d'un cran à chaque séance, et il est plafonné à 10, 15 ou 20 min par jour selon l'âge
-   (6 jours sur 7). Si le temps manque, on raccourcit d'abord le très ancien.
-4. **Q4, timing.** Est-ce que ces valeurs vous conviennent : séance tenue à partir de 15 min avec au
-   moins un élève ; point tout de suite à partir de la fin prévue moins 10 min ; plus tôt, « Revenir dans
-   la salle » d'abord ?
-5. **Q5, livre de lecture.** Pour les classes des étapes 1 à 3 (livre Rewayah, pages non numérotées),
-   que faire : pas de point pour l'instant, ou un point par page du livre dès qu'il sera numéroté ?
-6. **Q6, présence partielle.** Un élève connecté 1 minute est compté payé pour toute la séance. Faut-il
-   un seuil (par exemple 50 %, la valeur de « présente ») ?
-7. **Q7, montants.** L'enseignant voit-il le taux par élève et par heure (1,99 $ ou 1,57 $) dans le
-   tableau de sa séance, ou seulement le total ?
-8. **Q8, guide de l'enseignant.** P1 et P2 sont tranchés le 03/12 au soir (45 % pour un enfant, 47 %
-   pour un adulte ; absent payé à moitié), et le pilote les écrit. Restent ouverts, non tranchés ici :
-   P3 (montants donnés aux candidats), P4 (100 % au remplaçant, non vérifié) et P5 (montant minimum
-   versé au remplaçant). Pour P2, il faut aussi dire qui est « absent » (inscrit à la séance et mois
-   payé ?) et qui est l'élève qui « abandonne le mois entier sans payer ».
-9. **Q9, enfant de 6 à 9 ans.** Voit-il sa révision dans l'Interface guidée, sans date ni échéance ?
-10. **Q10, oubli.** Si le point n'est pas fait à l'échéance, le système pose-t-il un arrêt estimé (la fin
-    de la dernière page présentée), marqué « non confirmé », pour que les élèves aient leur révision ?
-11. **Q11, contestation.** Peut-on contester pendant 30 jours après la séance ?
+Consigne n° 34 du directeur (03/12/2026, nuit, relayée par le pilote) : plus aucune question au
+directeur. L'agent arbitre chaque point ouvert en choisissant ce qui est le meilleur pour l'élève,
+l'enseignant et la famille, et écrit chaque arbitrage daté et justifié. Chacun est **réversible** : une
+décision datée du directeur, ou un réglage de la direction quand c'en est un, le remplace sans
+migration destructive. Ces arbitrages sont ceux de l'agent de conception, pas du directeur.
+
+| N° | Point | Arbitrage (03/12/2026) | Pourquoi | Comment revenir en arrière |
+| :--- | :--- | :--- | :--- | :--- |
+| A1 | Paie et point | **Découplés.** La paie ne dépend que de la présence mesurée. Un point oublié donne un rappel, puis un signal dans la file de la direction, jamais une retenue d'argent. La coupure C3 cesse de retenir la paie (PFS-3) | C'est la solution la moins litigieuse (consigne du pilote). L'enseignant n'est jamais privé d'un argent reçu pour une raison administrative, et le point reste un geste pédagogique, pas un guichet de paie | Une fonction de règle (`private.cahier_semaine_couvert`) se remplace à signature égale |
+| A2 | Un seul clic | Le **dernier verset** est le seul geste obligatoire. « Un élève à renforcer ? » reste facultatif et replié. Le tirage obligatoire du 13/11 est retiré | C'est l'ordre du 03/12 (« en un clic, le prof a fini ses obligations »), qui prévaut sur la règle du 13/11. Le principe de Hick va dans le même sens (`ETUDE-REVISION.md` §1) | Réglage `point_seance.tirage_obligatoire` (éteint) |
+| A3 | Révision | Le moteur 5-4-3-2-1 par séance, plus un tour du très ancien, plafonné à 10, 15 ou 20 min par jour selon l'âge, sur 6 jours (`ETUDE-REVISION.md` §3) | C'est le texte relu d'az-Zarnūjī, demandé par le directeur, et la répétition espacée va dans le même sens. Le temps vient des réglages déjà arbitrés | Réglages `revision.*` |
+| A4 | Timing | Une séance est tenue à partir de 15 min de présence de l'enseignant, avec au moins un élève. Le point s'ouvre à partir de la fin prévue moins 10 min ; plus tôt, l'écran propose d'abord « Revenir dans la salle » (§4) | Plus de point après une minute. Une coupure ou une prière n'est pas prise pour une fin | Réglages `point_seance.minutes_min` et `.marge_fin_minutes` |
+| A5 | Classes au livre de lecture (étapes 1 à 3) | **Pas de point** tant que le livre Rewayah n'a pas de pages numérotées. L'élève garde son étape et « Rattraper ce cours ». Dès que le livre est numéroté (`CONTENUS-ATTENDUS.md`), le même écran propose les lignes du livre au lieu des versets | Ne pas inventer une saisie sans support. Aucune corvée pour l'enseignant. Le jour où le livre est numéroté, le même geste vaut pour lui | Le support s'élargit dans `classe_position_reprise.support` (contrainte prévue par C1) |
+| A6 | Présence partielle | **Inchangée** : un élève connecté moins de 50 % de la séance reste payé en entier. Le tableau montre ses minutes et le mot « présence partielle » | L'argent de la famille est reçu, et l'enseignant a fait cours. Baisser cette règle créerait un litige avec les enseignants pour un gain faible. La transparence suffit à éviter la surprise | Réglage `presence.seuil_present_pourcentage` et règle de `pai_eleves_presents` |
+| A7 | Montants à l'enseignant | L'enseignant voit **le taux de sa classe** et le calcul de **sa** séance dans son tableau. Le public et les candidats ne voient que des pourcentages (règle du 22/10, inchangée) | Être transparent sur son propre argent est ce qui évite le mieux un litige. La règle du 22/10 vise les candidats et les pages publiques | Une ligne du tableau à masquer |
+| A8 | P3, P4, P5 du guide | **Hors du lot PFS.** Ils restent dans `REGLES-NOUVELLES.md`, que tient le pilote | Ils touchent le recrutement et le remplacement, pas le point de fin de séance | Sans objet |
+| A9 | Enfant de 6 à 9 ans | Il **voit sa révision** dans l'Interface guidée : une tranche à la fois, un gros bouton « Lire », un compteur sur l'appareil. Ni date, ni échéance, ni notification. Le tuteur voit tout, dates comprises | C'est lui qui révise. La protection des mineurs interdit les dates et les messages, pas l'accès à son travail | Garde de `ou_en_est_ma_classe` |
+| A10 | Oubli | À l'échéance (avant la séance suivante, ou au plus 24 h après la fin), le serveur pose un arrêt **estimé** : la fin de la dernière page présentée. Il est marqué « estimé, non confirmé par l'enseignant », et l'enseignant peut le corriger encore 24 h | Les élèves ne restent jamais sans révision à cause d'un oubli, et l'estimation se dit comme telle | Réglage `point_seance.estimation_auto` |
+| A11 | Contestation | On peut contester pendant **30 jours** après la séance. La direction répond par une nouvelle écriture ou une explication | Un mois couvre le versement du mois suivant (du 1er au 10), donc l'enseignant voit son relevé avant la fin du délai | Réglage `paie.contestation_jours` |
+
+**Paie, règles du pilote du 03/12/2026** (`DECISION-TARIFS-2026-10-18.md` §03/12, sur la branche
+`claude/jolly-turing-urmofs`), reprises telles quelles par ce lot :
+1. Un absent compte pour la moitié **seulement si son mois est payé**. Si le mois n'est pas payé, il
+   compte pour zéro.
+2. Une classe entière absente n'est due que si le serveur prouve que l'enseignant a été là au moins
+   15 minutes, d'après le journal de la salle. Le point n'est pas demandé (rien n'a été appris), mais la
+   paie suit cette règle, à part.
+3. Les parties sont informées. Chaque élève du tableau porte son motif : « présent », « absent, mois
+   payé : moitié » ou « absent, mois non payé : rien ». La famille reçoit, le jour même, la notification
+   « Séance manquée ».
 
 ## 9. Ce qui bouge par rapport à l'application actuelle (DECISION-ANTI-GENERIQUE §3)
 

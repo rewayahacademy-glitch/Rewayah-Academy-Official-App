@@ -3,8 +3,8 @@
 > Demande du directeur du 03/12/2026 au soir (relayée par le pilote). « C'est pour ce système qu'on a créé
 > l'application. » Le critère qu'il donne : l'élève, enfant comme adulte, Interface guidée comprise, et
 > un seul geste pour l'enseignant.
-> Statut : **arbitré par l'agent de conception, à valider par le directeur sur la maquette.** Rien n'est
-> codé. Les valeurs chiffrées sont des réglages proposés.
+> Statut : **arbitré par l'agent de conception le 03/12/2026 (consigne n° 34 : plus aucune question au directeur), décision réversible par réglage ou par décision datée du directeur.** Rien n'est
+> codé. Les valeurs chiffrées sont des réglages de la direction.
 
 ## 0. D'abord : ce qui est faux, inconnu ou non prouvé
 
@@ -138,10 +138,10 @@ fatihsyuhud.org (`/2013/04/jidd-muwadzabah-himmah.html`), teachyourselfwell.blog
 **Le plafond, selon l'âge**, tiré du temps de révision par semaine de `REGLAGES.md` (1 h de 6 à 9 ans ;
 1 h 30 de 10 à 13 ans ; 2 h de 14 à 17 ans et pour les adultes) :
 - **Minutes par jour** = temps de la semaine ÷ 6 jours, soit 10, 15 et 20 min (réglage
-  `revision.jours_par_semaine` = 6, à valider : un jour de repos).
+  `revision.jours_par_semaine` = 6 : un jour de repos, arbitré).
 - **Durée d'une lecture** = nombre de mots de la plage × secondes par mot. Le nombre de mots se compte
   dans `public.verset.texte`, sans la basmala. Les secondes par mot sont un réglage : 1,5 s de 6 à 9 ans,
-  1,2 s de 10 à 13 ans, 1 s ensuite (à valider).
+  1,2 s de 10 à 13 ans, 1 s ensuite (arbitré, réglable).
 - **Si le plan du jour dépasse le plafond**, on retire **d'abord** le très ancien jusqu'à une seule
   sourate courte, puis `L4`, puis `L3`. On ne retire **jamais** `L0`, ni la part de 5 lectures. Le motif
   garde sa forme : on raccourcit la queue, pas la tête.
@@ -161,7 +161,7 @@ fatihsyuhud.org (`/2013/04/jidd-muwadzabah-himmah.html`), teachyourselfwell.blog
 - **Pause, ou absence longue** : le plan de reprise de 2 semaines déjà arbitré (`REGLAGES.md:63`). Il
   reprend `L0` à `L4` de la classe, puis le tour.
 - **Leçon trop longue** : quand `L0` dépasse ce qu'une lecture de 2 min permet (proxy de « ce qui se fixe
-  en deux répétitions », à valider), l'enseignant voit dans le point « Leçon longue : la révision de
+  en deux répétitions », arbitré et réglable), l'enseignant voit dans le point « Leçon longue : la révision de
   demain sera chargée ». C'est un signal, jamais un refus.
 
 **Ce que l'élève voit**, recalculé à chaque séance :
