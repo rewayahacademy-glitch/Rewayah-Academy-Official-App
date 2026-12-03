@@ -49,3 +49,18 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
   clients ; seuls `standard` et `child` sont des cours. Cas des entretiens à arbitrer : proposé de ne pas y toucher.
 - **#812 L1** : sain à la relecture. Preuve attendue du directeur en production.
 - **#809, #797** : aucun motif interdit dans le HTML et le CSS.
+
+## 04/12/2026, 00 h 20 (heure de Paris) : tour programmé
+
+- **Arbitrages de la nuit, repris par le pilote** : règles communes des mandats (arabe, U+00A0, R3, liste blanche) ;
+  entretiens hors de la règle T-5 ; observation à T-5 ; halo à destination unique ; trois exigences pour FERMETURE-15.
+- **#813 C1** : deux vrais rouges (`avantSalle` sans arabe ; `avantSalle.horsLigne` hors `_permises`). Revue du pilote :
+  9 points, reprise attendue.
+- **#812 L1** : CI verte sur ad5a29c9, puis reprise 3eddb8f8 saine. Preuve attendue du directeur en production.
+- **#806 C7** : halo à destination unique, conforme (bb05f733). Le plantage au changement de thème reste NON reproduit.
+- **#811 LÈVRE** : corrigé (pastille ronde, fond propre de la conversation ouverte).
+- **#810 C6** : captures R3 ajoutées, `chargementPraxis` déclaré.
+- **#805 C4** : reprise 5586630d relue. Guide retiré des invitations, comptage unique, `guideCandidat: 5` conforme à la
+  règle stricte du test. CI en cours.
+- **#797 C5** : glyphe 0xe8f2 partagé par Coran, Apprendre et Pédagogie. Doublon visible dans l'illustration
+  Pédagogie (`libelles_talents.dart:164`). Conflit REGISTRE-LOTS deux fois.
