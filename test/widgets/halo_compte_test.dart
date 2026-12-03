@@ -286,47 +286,99 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(t.nav.halo.enCeMoment), findsNothing);
       }
-      expect(allers, <String>[
-        Routes.tuteurNotifications,
-        Routes.tuteurCompte,
-      ]);
+      expect(allers, <String>[Routes.tuteurNotifications, Routes.tuteurCompte]);
     });
 
     // Arbitrage du pilote du 03/12 (C7-BUGS 3) : une alerte urgente reste
     // allumee ; le cercle a deux destinations reelles, l'alerte et le Compte.
     // La feuille montre deux lignes, l'alerte d'abord, et chacune y mene.
     for (final bool versCompte in <bool>[false, true]) {
-      testWidgets('412, alerte allumee : la feuille a deux lignes, '
-          '${versCompte ? '« Mon compte » mene au Compte' : 'l alerte mene a l alerte'}', (
-        WidgetTester tester,
-      ) async {
-        _vue(tester, const Size(412, 915));
-        String? alle;
-        await tester.pumpWidget(
-          _barre(halo: urgent, onAller: (String c) => alle = c),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.bySemanticsLabel(
-            t.nav.halo.urgentNom(compte: t.nav.tuteur.compte),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
-        final Finder alerte = find.text(t.nav.halo.ouvrirAlerte);
-        final Finder compte = find.text(t.nav.halo.monCompte);
-        expect(alerte, findsOneWidget);
-        expect(compte, findsOneWidget);
-        expect(
-          tester.getTopLeft(alerte).dy,
-          lessThan(tester.getTopLeft(compte).dy),
-        );
-        expect(alle, isNull);
-        await tester.tap(versCompte ? compte : alerte);
-        await tester.pumpAndSettle();
-        expect(find.text(t.nav.halo.enCeMoment), findsNothing);
-        expect(alle, versCompte ? Routes.tuteurCompte : Routes.tuteurFoyer);
-      });
+      testWidgets(
+        '412, alerte allumee : la feuille a deux lignes, '
+        '${versCompte ? '« Mon compte » mene au Compte' : 'l alerte mene a l alerte'}',
+        (WidgetTester tester) async {
+          _vue(tester, const Size(412, 915));
+          String? alle;
+          await tester.pumpWidget(
+            _barre(halo: urgent, onAller: (String c) => alle = c),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.bySemanticsLabel(
+              t.nav.halo.urgentNom(compte: t.nav.tuteur.compte),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
+          final Finder alerte = find.text(t.nav.halo.ouvrirAlerte);
+          final Finder compte = find.text(t.nav.halo.monCompte);
+          expect(alerte, findsOneWidget);
+          expect(compte, findsOneWidget);
+          expect(
+            tester.getTopLeft(alerte).dy,
+            lessThan(tester.getTopLeft(compte).dy),
+          );
+          expect(alle, isNull);
+          await tester.tap(versCompte ? compte : alerte);
+          await tester.pumpAndSettle();
+          expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+          expect(alle, versCompte ? Routes.tuteurCompte : Routes.tuteurFoyer);
+        },
+      );
+    }
+
+    // Arbitrage du pilote du 03/12 (C7-BUGS 3, suite) : la salle ouverte
+    // reste allumee toute la seance, comme l'alerte. La feuille montre deux
+    // lignes, « Rejoindre la salle » d'abord, et chacune y mene : le geste
+    // de l'ecran pour la salle, le Compte pour « Mon compte ».
+    for (final bool versCompte in <bool>[false, true]) {
+      testWidgets(
+        '412, salle ouverte : la feuille a deux lignes, la salle '
+        'd abord, ${versCompte ? '« Mon compte » mene au Compte' : 'la salle fait le geste d entrer'}',
+        (WidgetTester tester) async {
+          _vue(tester, const Size(412, 915));
+          int gestes = 0;
+          String? alle;
+          final EtatHaloCompte salle = EtatHaloCompte.salle(
+            action: t.classe.seance.rejoindreAvec(prenom: 'Yasmine'),
+            chemin: Routes.tuteurFoyer,
+            agir: (BuildContext _) => gestes++,
+          );
+          await tester.pumpWidget(
+            _barre(halo: salle, onAller: (String c) => alle = c),
+          );
+          await tester.pump();
+          await tester.tap(
+            find.bySemanticsLabel(
+              t.nav.halo.salleNom(compte: t.nav.tuteur.compte),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
+          final Finder entrer = find.text(
+            t.classe.seance.rejoindreAvec(prenom: 'Yasmine'),
+          );
+          final Finder compte = find.text(t.nav.halo.monCompte);
+          expect(entrer, findsOneWidget);
+          expect(compte, findsOneWidget);
+          expect(
+            tester.getTopLeft(entrer).dy,
+            lessThan(tester.getTopLeft(compte).dy),
+          );
+          expect(gestes, 0);
+          expect(alle, isNull);
+          await tester.tap(versCompte ? compte : entrer);
+          await tester.pumpAndSettle();
+          expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+          if (versCompte) {
+            expect(alle, Routes.tuteurCompte);
+            expect(gestes, 0);
+          } else {
+            expect(gestes, 1);
+            expect(alle, isNull);
+          }
+        },
+      );
     }
 
     testWidgets('sans halo : le toucher ouvre directement le Compte', (

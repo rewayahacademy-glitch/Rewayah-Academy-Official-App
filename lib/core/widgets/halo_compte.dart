@@ -112,8 +112,12 @@ class EtatHaloCompte {
   /// - une ou plusieurs nouveautes : une seule destination (la page des
   ///   notifications) ; le toucher les marque vues, le halo s'eteint, et le
   ///   toucher suivant ouvre le Compte ;
-  /// - la salle ouverte : une seule destination (entrer).
-  bool get plusieursDestinations => _sorte == _SorteCercle.urgent;
+  /// - la salle ouverte reste allumee toute la seance, comme l'alerte : le
+  ///   cercle mene a la salle ET au Compte. La feuille : « Rejoindre la
+  ///   salle » d'abord, puis « Mon compte » (pilote, 03/12/2026). On entre
+  ///   toujours en un toucher par la carte de la seance sur l'accueil.
+  bool get plusieursDestinations =>
+      _sorte == _SorteCercle.urgent || _sorte == _SorteCercle.salle;
 
   /// Les notifications non lues que ce halo signale, pour
   /// [NatureHalo.nouveau] : toucher le cercle les marque vues, et le halo
@@ -484,12 +488,13 @@ Future<void> ouvrirFeuilleEnCeMoment(
 /// bas et du rail, menu du pied du panneau). Consigne 34 du pilote
 /// (C7-BUGS 3, directeur, 01/12/2026 : le halo « ne mene nulle part ») :
 ///
-/// - une seule destination (la salle, une ou plusieurs nouveautes, qui menent
-///   toutes a la page des notifications) : on y va tout droit, sans feuille
+/// - une seule destination (une ou plusieurs nouveautes, qui menent toutes a
+///   la page des notifications) : on y va tout droit, sans feuille
 ///   ([allerAuHalo]). Arbitrage du pilote du 03/12 : « 2 nouveautes a lire »
 ///   ne passe plus par une feuille d'une seule ligne ;
 /// - deux destinations ([EtatHaloCompte.plusieursDestinations] : l'alerte
-///   urgente et le Compte) : la feuille « En ce moment », l'alerte d'abord.
+///   urgente ou la salle ouverte, et le Compte) : la feuille « En ce
+///   moment », l'alerte ou la salle d'abord.
 void toucherHalo(
   BuildContext context, {
   required EtatHaloCompte etat,
