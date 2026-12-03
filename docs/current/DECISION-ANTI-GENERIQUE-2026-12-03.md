@@ -46,6 +46,8 @@ arbitrer les choix d'interface. On a retenu son registre des tics des écrans g�
 | Une salutation avec emoji, une bannière illustrée en tête d'accueil | Un titre nominal ; la chose à faire d'abord |
 | Des chiffres et des noms bidons (« 10 000+ », John Doe) | Des données vraisemblables, issues du produit |
 
+**La marque reste (directeur, 03/12/2026 : « ne supprime pas non plus tout le branding de marque, l'arche, le logo quand c'est nécessaire »).** Retirer les motifs génériques ne veut pas dire retirer l'identité. Le logo, le symbole, l'arche et l'ornement (`assets/brand/logo/`, compétence `marque-rewayah`) restent à leur place : en tête de la barre latérale, sur les écrans d'accueil, de chargement et de connexion, et dans les états vides quand ils aident. Ils ne sont jamais redessinés à la main : on prend le vrai fichier, jamais un « R » dans un carré. Seule exception, de la marque elle-même : aucun logo dans une page du Coran ; l'ornement propre du mushaf (cadre, cartouche, bornes) reste celui de l'application.
+
 **Le violet et la lavande sont la marque de Rewayah** (`marque-rewayah`). La compétence les déconseille par
 goût de son auteur, mais la marque prévaut : ils ne sont pas visés.
 
