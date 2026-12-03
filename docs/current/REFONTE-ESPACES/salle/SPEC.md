@@ -13,30 +13,77 @@ d'abord »), `CAHIER-SALLE.md`, `salle/MESSAGES-DE-LA-SALLE.md`, `DECISION-VIDEO
 barre nouvelle. Il étend ce qui existe : `DynamiqueChrono` et `PiloteDynamique` (file d'alertes, « +1 », pause Oui / Non),
 `SuiviReseau` (seuils), `masquageSalle` (3 s), le relais de pause par la visio, `EtagereSupports`, `PraxisVivant`.
 
+**Reprise du 03/12 au soir (ordre du directeur : « tu déplaces des choses que je n'ai pas dit de déplacer comme la barre des
+actions sur web, son emplacement actuel est bon ; ce sont les détails que j'ai cités qui grincent »).** Ma première version
+déplaçait l'île, la barre d'actions de l'ordinateur, la liste des personnes et le bouton de la bibliothèque : c'était une
+faute. Tout est remis à sa place actuelle (`EMPLACEMENTS-ACTUELS.md`) ; seul ce que le directeur a cité change (§0).
+
 Maquettes : `maquettes/index.html`. Captures : `captures/` (60 images : téléphone 412, ordinateur 1280 et 1440, clair et
 sombre, enseignant et élève).
 
 ---
 
+## 0. Ce qui bouge par rapport à l'application actuelle
+
+Une ligne sans phrase du directeur n'a pas le droit d'exister. « PDF » = « programme du jeudi 01/12 ».
+
+| Élément | Avant → après | Phrase du directeur |
+| :-- | :-- | :-- |
+| Barre du chrono au téléphone, quand un événement arrive | Une carte qui s'ouvre vers le bas, sur une partie de la largeur → elle se déplie **horizontalement sur toute la largeur**, puis se replie | PDF p. 2 : « sur mobile elle doit se déplier horizontalement pour prendre toute la largeur de l'écran et afficher les infos non permanentes » |
+| Nombre de présents, entrées, sorties | « +2 élèves entrent dans la salle » chez l'enseignant, rien pour une sortie → « +1 », « −1 » et « 4 sur 5 » dans la barre | PDF p. 2 : « comme le nombre d'élèves présents, quand quelqu'un rentre elle affiche "+1" elle signale aussi quand quelqu'un sort » |
+| Pause proche | Un point dans la barre → la barre se déplie pour le dire | PDF p. 2 : « prévenir quand il y'a du nouveau "exemple heure de la pause est proche" » |
+| Pause en cours | La salle reste telle quelle, avec un mot → micros et caméras fermés, Praxis, compte à rebours, annonce du retour | PDF p. 2 : « ça prévient tous les participants et ça coupe toutes les caméras, les micros, et affiche Praxis avec des geste de relaxe et des mots drôles » ; « lui faire tenir le compte à rebour de la pose […] et quand c'est l'heure de revenir il le dit et informe que les micros disponibles » |
+| Entrée et attente | L'arche puis une route et des anneaux → l'arche (inchangée), puis Praxis et sa pancarte ; le symbole reste | PDF p. 2 : « il faut que praxis arrive avec un pancart sur ses mains qui donne le contexte » |
+| Bouton Micro, micro ouvert | Le violet disparaît, rien d'autre → un anneau et trois barres qui suivent la voix | PDF p. 2 : « ajouter un petit effet quand le micro est allumé pour permettre de le voir d'un coup en plus de la couleur violette qui disparait » |
+| Île de l'enseignant (téléphone) | **Même place, même contenu.** Elle s'efface après 3 s → elle s'efface **aussi au toucher** | PDF p. 3 : « il faut faire en sorte qu'elle disparaisse au clique en plus de la disparition automatique rapide comme ça on va avoir le coran et les gestes » |
+| Barre d'actions du bas (téléphone) | **Même place.** → elle s'efface aussi au toucher | PDF p. 3 : « C'est valable aussi pour la barre des actions en bas » |
+| Connexion perdue, rétablie, réseau faible | Bandeaux à part → dans la barre du haut, dépliée sur la largeur | PDF p. 3 : « les notifs qui s'affiche pour dire que la connexion est perdue ou retablie, actuellement elles sont moche, pourquoi pas intégrer tout ça dans la barre du haut qui la déclenche toujours horizontalement au besoin pour dire qu'il y'a réseau ou pas? » |
+| Détail de la barre | S'ouvre comme aujourd'hui, au toucher : inchangé ; son contenu est rangé ligne par ligne | PDF p. 3 : « cette barre elle peut toujours être agrandie verticalement pour afficher plus de détails comme actuellement mais c'est au clique » |
+| Point vert et mot « En ligne » | Affichés → **retirés** ; les barres de réseau restent sur l'île ; mon propre réseau va dans la barre | PDF p. 3 : « elle affiche 3 éléments qui montre tous que l'enseignant est connecté (les barres du réseau, le point vert à côté, et la notice "en ligne" en haut). alors il faut en garder le nécessaire sans doublon. les barres réseau sont importantes maitenant » |
+| « La caméra ne s'allume pas » | Bandeau sur toute la largeur → dans la barre, détail au toucher | PDF p. 3 : « ces éléments hubs comme "les barres" il faut penser à comment va s'afficher et se comporter leurs contenus comme les petites consignes à l'intérieur » ; la capture de la p. 6 montre ce bandeau **sans phrase** : à confirmer par le directeur |
+| « Vous continuez sur l'autre appareil » sur ordinateur | Deux boutons étirés sur toute la largeur → une fenêtre centrée | PDF p. 4 : « j'ai interdit ces éléments mobiles qui s'étirent sur web des dizaines de fois » |
+| Bibliothèque : ouvrir pour soi | « Afficher » ne montre que des numéros de page → le document s'ouvre vraiment pour l'enseignant seul | PDF p. 4 : « pourquoi d'ailleurs ne pas permettre au prof d'afficher le mushaf pour lui sans qu'il le partage? » |
+| Bibliothèque : partager | Fiche, deux boutons, « Partager à partir d'un autre endroit » → un bouton « Partager » accroché au document | PDF p. 4 et 5 : « il affiche la page, il fait toutes les actions qu'il veut, et en un clique sur "partager" les élèves reçoivent le signale » ; « diminuer les actions unitiles » |
+| États du partage | Non montrés → pour moi seul, partagé, écart, caché, échec | PDF p. 5 : « n'oublie pas ses autres états "partager, cacher" etc. » |
+| Dernier document | Absent → en tête de la bibliothèque | PDF p. 5 : « Le système doit toujours aussi proposer le dernier document à être utilisé » |
+| Vignettes quand un document est à l'écran | La vidéo → l'avatar ou la photo, avec le halo | Décision du 30/11 : « la vignette doit afficher l'avatar ou la photo avec le halo actuel pour dire qu'il parle mais pas la vidéo elle-même » |
+| Avant-salle | N'existe pas → écran de préparation de 20 à 5 minutes avant | Ordre du 03/12, **dont je n'ai que le résumé du pilote**, pas les mots du directeur : à citer par le pilote |
+
+**Drapeaux : aucun dans la salle.** Le directeur a d'abord demandé un drapeau près de chacun (03/12), puis l'a retiré le même
+soir : « on va limiter un peu l'affichage des drapeaux je pense que c'est les avatars ça marche pas, il faut peut-être les
+laisser dans les détails des profils, et aussi se limiter à un seul pays (celui du fuseau horaire du user) ». La salle n'a pas
+de détail de profil : les pastilles sont retirées des maquettes, et la règle des deux drapeaux aussi.
+
+**La marque reste** (directeur, 03/12 : « ne supprime pas non plus tout le branding de marque, l'arche, le logo quand c'est
+nécessaire »). Le moment de l'arche (`EntreeArche`) reste à l'entrée, tel quel ; Praxis et sa pancarte arrivent ensuite.
+Pendant l'attente, le symbole reste sous la pancarte. Toujours par `BrandLogo` et les fichiers de `assets/brand/logo/`,
+jamais un dessin refait, jamais sur une page du Coran.
+
+**Ce qui ne bouge pas** (remis en place) : la barre d'actions de l'ordinateur (colonne au bord de début, mêmes groupes, même
+ordre) ; le panneau des Élèves et la vidéo de l'enseignant en tête ; le panneau de la Bibliothèque à droite ; la page au
+centre ; la barre du chrono en tête de la colonne (ordinateur) et en haut à gauche (téléphone) ; l'île flottante en haut au
+centre de la page (téléphone) ; les six cases de la barre du bas ; la Bibliothèque sous « Plus » au téléphone ; la ligne
+« Visite de contrôle possible. » et le mot « En salle » de l'élève sous la barre ; « Démarrer la pause » dans la barre.
+
+---
+
 ## 1. La barre dynamique
 
-Une seule barre d'état dans la salle. Elle a quatre tailles ; elle n'en montre qu'une à la fois.
+Une seule barre d'état dans la salle, **à sa place actuelle**. Trois tailles ; elle n'en montre qu'une à la fois.
 
 | Taille | Quand | Ce qu'elle montre | Téléphone | Ordinateur |
 | :-- | :-- | :-- | :-- | :-- |
-| **Réduite** | Pendant la lecture (les commandes sont effacées) | L'anneau du temps, mes barres de réseau, et le témoin « micro ouvert » si mon micro l'est | Une pastille de 96 points au plus, à 72 % d'opacité | N'existe pas (rien ne s'efface) |
-| **Repliée** | Au repos | Anneau, « Reste 1:26:22 », œil du contrôle, mes barres de réseau | À gauche de la rangée du haut, 210 points au plus | Tête de la colonne |
-| **Dépliée sur la largeur** | Un événement arrive | Le temps (sans le mot « Reste »), un trait, l'icône et la phrase de l'événement, parfois deux boutons | **Toute la largeur de l'écran** ; l'île des personnes s'efface le temps de l'événement | La phrase s'ajoute sous le temps, dans la tête de la colonne |
-| **Agrandie vers le bas** | Un toucher sur la barre | Le détail, ligne par ligne (§1.3) | Elle recouvre le haut de la page le temps du geste | Elle pousse la liste des personnes |
+| **Repliée** | Au repos | Anneau, « Reste 1:26:22 », mes barres de réseau | En haut à gauche, comme aujourd'hui | Tête de la colonne, comme aujourd'hui |
+| **Dépliée sur la largeur** | Un événement arrive | Le temps (sans le mot « Reste »), un trait, l'icône et la phrase de l'événement, parfois deux boutons | **Toute la largeur de l'écran**, dans la rangée du haut | L'événement s'écrit au-dessus du temps dans la carte, comme aujourd'hui |
+| **Agrandie vers le bas** | Un toucher sur la barre | Le détail, ligne par ligne (§1.3) | Elle recouvre le haut de la page le temps du geste, comme aujourd'hui | Dans la tête de la colonne, comme aujourd'hui |
 
 Règles :
 
 - Un toucher sur la barre l'agrandit ; un second toucher, un toucher ailleurs ou 5 s sans geste la replient
   (`AppMouvement.dynamiqueChronoDepliee`, inchangé).
-- Elle se déplie sur la largeur **d'elle-même** ; elle ne s'agrandit vers le bas **que sur un toucher**. Rien ne recouvre la
-  page sans un geste de la personne.
-- La rangée du haut reste réservée (56 points) : c'est le « vide au-dessus du mushaf » du PDF, désormais occupé par la barre,
-  ses dépliements et l'île. **La page ne change ni de taille ni de place** quand la barre change de taille.
+- Elle se déplie sur la largeur **d'elle-même** ; elle ne s'agrandit vers le bas **que sur un toucher**.
+- La barre ne change ni de place ni de taille quand l'île et la barre du bas s'effacent. La ligne « Visite de contrôle
+  possible. » reste sous elle.
 - Mouvement : la largeur suit le ressort sans rebond de la salle (`AppMouvement.ressortDeplacement`) ; le texte entre en
   fondu avec 80 ms de retard ; un nombre qui change roule (`nombre_rouleaux.dart`, existant). Mouvement réduit : la barre
   change de taille d'un coup, le texte reste.
@@ -52,7 +99,7 @@ anciens passages sont jetés). Un passage devenu faux avant d'être montré est 
 | :-- | :-- | :-- | :-- | :-- |
 | 0 | **Ce qui empêche d'entendre** | Reconnexion en cours | Tant que c'est vrai | aucun |
 | 1 | **Ce qui attend un geste** | Pause proposée (E) ; « La caméra ne s'allume pas » ; « Le micro est bloqué sur cet appareil » ; « Votre enseignant vous appelle » | Jusqu'au geste (pause : 60 s puis repli, rappel selon `rappel_minutes` du serveur) | Oui / Non ; Détails ; Annuler |
-| 2 | **Ce qui dure** | Réseau faible ; pause en cours ; « Amina récite » | 6 s déplié, puis un signe reste dans la barre repliée tant que c'est vrai | aucun |
+| 2 | **Ce qui dure** | Réseau faible ; pause en cours ; « Un élève récite » | 6 s déplié, puis un signe reste dans la barre repliée tant que c'est vrai | aucun |
 | 3 | **Ce qui passe** | +1, −1, connexion rétablie, page partagée, page cachée, micro fermé par l'enseignant, pause dans 5 min, la pause est finie | 4 s ; 6 s au-delà de 40 caractères | aucun |
 
 - Pendant qu'un élève récite, la priorité 3 attend chez lui et chez l'enseignant (règle existante de `MESSAGES-DE-LA-SALLE`).
@@ -63,9 +110,9 @@ anciens passages sont jetés). Un passage devenu faux avant d'être montré est 
 
 | Cas | Enseignant | Élève |
 | :-- | :-- | :-- |
-| Une entrée | « +1 Amina », « 4 sur 5 » | « +1 Un élève », « 4 sur 5 » |
+| Une entrée | « +1 » et le prénom, « 4 sur 5 » | « +1 Un élève », « 4 sur 5 » |
 | Plusieurs entrées en moins de 4 s | Le nombre roule : « +2 », « +3 », sans prénom | idem |
-| Une sortie | « −1 Idris », « 3 sur 5 », **après 8 s d'absence** | « −1 Un élève » |
+| Une sortie | « −1 » et le prénom, « 3 sur 5 », **après 8 s d'absence** | « −1 Un élève » |
 | L'enseignant entre ou sort | sans objet | « Votre enseignant est là » ; sa sortie est une situation (priorité 2), pas un passage |
 
 - Pas d'effet, pas de son : « juste du simple affichage » (PDF).
@@ -79,37 +126,35 @@ anciens passages sont jetés). Un passage devenu faux avant d'être montré est 
 Lignes, dans cet ordre ; une ligne absente quand elle n'a rien à dire :
 
 1. Fin prévue à 18:30, commencée à 16:30.
-2. 4 élèves sur 5 présents, avec les avatars (l'absent estompé) ; chez l'enseignant, « Yasmine n'est pas encore arrivée ».
+2. 4 élèves sur 5 présents, avec les avatars (l'absent estompé) ; chez l'enseignant, le prénom de qui n'est pas encore arrivé.
 3. Pause : « Pause de prière à 17:40, 10 min » ; chez l'enseignant, le bouton **« Démarrer la pause »**.
 4. Réseau : « Votre connexion : bonne » ; chez l'élève, « Votre enseignant : bonne connexion » ; chez l'enseignant, « Tous vos
-   élèves vous entendent bien » ou « Amina entend peut-être mal ».
-5. « Visite de contrôle possible. » ; chez l'élève, « Votre présence est comptée. »
+   élèves vous entendent bien » ou « (prénom) entend peut-être mal ».
+5. « Visite de contrôle possible. » (la ligne sous la barre est recouverte pendant le détail : elle est redite ici).
 
 Quand la barre est ouverte depuis une alerte (réseau, caméra), le détail ne montre que les lignes de cette alerte : la cause,
 quoi faire, et un bouton s'il y en a un (« Réessayer »).
 
 ---
 
-## 2. L'île des personnes et la barre d'actions (PDF p. 3)
+## 2. L'île et la barre d'actions (PDF p. 3)
 
-**L'île ne flotte plus sur la page.** Elle prend la droite de la rangée du haut, qui était vide :
-
-- chez l'élève : l'avatar de l'enseignant, son drapeau, son nom, le halo quand il parle ;
-- chez l'enseignant : la pile des avatars des élèves présents, « 4 sur 5 », le halo sur celui qui parle ; un toucher ouvre la
-  feuille « Élèves ».
+**L'île garde sa place** (flottante, en haut au centre de la page) **et son contenu** (retour, la capsule de l'enseignant avec
+ses barres de réseau et son micro, l'œil côté enseignant). Deux retouches seulement : le point vert disparaît (doublon cité),
+et le halo dit qui parle quand la vidéo est remplacée par l'avatar (30/11).
 
 Document à l'écran : l'île et les vignettes montrent **l'avatar ou la photo avec le halo, jamais la vidéo** (décision du
-30/11), et la piste vidéo n'est plus reçue. Sans document, la vidéo de la personne qui parle prend la scène.
+30/11), et la piste vidéo n'est plus reçue.
 
 **Effacement (téléphone et tablette sans colonne) :**
 
 | Geste | Effet |
 | :-- | :-- |
-| Un toucher sur la page | L'île, la barre d'actions et la capsule du partage s'effacent **tout de suite** ; la barre passe en taille réduite |
+| Un toucher sur la page | L'île, la barre d'actions et la capsule du partage s'effacent **tout de suite** ; la barre du haut ne bouge pas |
 | 3 s sans geste (`masquageSalle`, inchangé) | Même effet, seul |
-| Un toucher sur la page, ou sur la barre réduite | Tout revient ; le minuteur de 3 s repart |
+| Un toucher sur la page | Tout revient ; le minuteur de 3 s repart |
 | Glisser, pincer | Tourne la page, zoome : n'efface ni ne rappelle rien |
-| L'enseignant, pointeur actif | Le toucher sur la page pointe ; il efface et rappelle par la barre réduite ou par un toucher dans la marge |
+| L'enseignant, pointeur actif | Le toucher sur la page pointe ; il efface et rappelle par un toucher dans la marge |
 
 Rien ne s'efface tant que : mon micro est bloqué, une alerte de priorité 0 ou 1 est montrée, une feuille est ouverte, le
 lecteur d'écran est actif, ou la personne n'a encore aucun document à l'écran.
@@ -117,15 +162,16 @@ lecteur d'écran est actif, ou la personne n'a encore aucun document à l'écran
 Mouvement : la barre d'actions descend de sa hauteur et s'estompe (sortie plus courte que l'entrée) ; l'île monte de 12
 points et s'estompe ; ce sont des déplacements et des opacités seulement.
 
-**Sur ordinateur, rien ne s'efface** : la colonne et la barre d'actions ont leur place hors de la page.
+**Sur ordinateur, rien ne change** : la colonne des commandes et les panneaux gardent leur place et leur comportement.
+Chez l'élève sur ordinateur (île et barre flottantes, comme au téléphone), le toucher vaut un clic sur la page.
 
 ---
 
 ## 3. Le réseau : un seul indicateur (PDF p. 3)
 
 **Ma connexion** se lit à un seul endroit : les trois barres de la barre dynamique. Le point vert et le mot « En ligne »
-disparaissent. **La connexion d'une autre personne** ne s'affiche que quand elle est mauvaise : des barres au coin de sa
-vignette, et une phrase dans le détail.
+disparaissent. **La connexion de l'enseignant** garde ses barres sur l'île, comme aujourd'hui (« les barres réseau sont
+importantes »). Celle d'un élève s'affiche sur sa carte quand elle est mauvaise, avec une phrase dans le détail.
 
 | État | Barres | La barre dynamique | Détail |
 | :-- | :-- | :-- | :-- |
@@ -166,8 +212,8 @@ Aujourd'hui le violet veut dire « fermé » et disparaît à l'ouverture : rien
 | Bloqué par l'appareil | Micro barré, point d'alerte ; la barre dynamique dit quoi faire |
 | Fermé par l'enseignant ou par la pause | Bouton estompé ; un passage le dit (« Votre enseignant a fermé votre micro ») |
 
-- Quand la barre d'actions est effacée, « micro ouvert » passe dans la barre réduite (trois barres lavande) : on sait toujours
-  que son micro est ouvert, même en lisant.
+- Quand la barre d'actions est effacée, l'effet n'est plus visible : **question au directeur** (faut-il un rappel du micro
+  ouvert dans la barre du haut ?). Rien n'est ajouté sans sa réponse.
 - Le niveau est lu sur l'appareil ; rien n'est envoyé.
 - Mouvement réduit : l'anneau et les barres sont fixes ; l'information reste.
 - La caméra garde ses deux états actuels.
@@ -223,12 +269,12 @@ textes sont des propositions : le directeur les valide avant d'entrer dans `TEXT
 
 ## 6. L'entrée en salle et l'attente (PDF p. 2)
 
-À la place du logo et de la route : **Praxis arrive avec une pancarte** qui dit où en est la classe.
+Le moment de l'arche (`EntreeArche`, le symbole de la marque) reste tel quel. Ensuite, à la place de la route et des anneaux : **Praxis arrive avec une pancarte** qui dit où en est la classe.
 
 - La scène joue **pendant le vrai délai de connexion, jamais plus** (cahier de la salle, 11/11) ; dès que la salle est prête
   elle s'efface. Elle ne se rejoue ni à une reconnexion ni au retour de veille.
 - La pancarte porte une phrase et une ligne de précision. Quand la situation change, elle se retourne.
-- Si personne n'est encore là, Praxis reste au centre de la scène, **dans la salle**, avec sa pancarte, à la place du logo
+- Si personne n'est encore là, Praxis reste au centre de la scène, **dans la salle**, avec sa pancarte, le symbole de la marque dessous, à la place de la route
   et des anneaux ; la barre dynamique et la barre d'actions sont là. Un document ouvert le remplace.
 
 | Situation (lue sur le serveur à l'entrée, puis suivie par la visio) | Élève | Enseignant |
@@ -259,7 +305,7 @@ De 20 à 5 minutes avant le début, on ne peut pas entrer ; on peut se préparer
 | :-- | :-- |
 | En-tête | La classe, l'heure, l'enseignant (ou le nombre d'élèves inscrits) |
 | Le compte | « La salle ouvre dans 7 min » ; à 5 minutes : « La salle est ouverte » |
-| L'aperçu | Ma caméra (ou mon avatar et mon drapeau si elle est fermée), deux boutons : micro, caméra |
+| L'aperçu | Ma caméra (ou mon avatar si elle est fermée), deux boutons : micro, caméra |
 | Micro | Une jauge qui suit ma voix ; « On vous entend » ou « On ne vous entend pas : touchez pour régler » |
 | Haut-parleur | « Écouter un son » |
 | Connexion | Les trois barres et un mot ; faible : « La voix passera avant l'image » |
@@ -282,7 +328,8 @@ De 20 à 5 minutes avant le début, on ne peut pas entrer ; on peut se préparer
 
 Le parcours, pour l'enseignant :
 
-1. **« Bibliothèque »** (barre d'actions). En tête, le dernier document utilisé par cette classe : « Reprendre : Coran,
+1. **La Bibliothèque, là où elle s'ouvre aujourd'hui** (« Plus » au téléphone, le bouton « Bibliothèque » de la colonne et
+   son panneau de droite sur ordinateur). En tête, le dernier document utilisé par cette classe : « Reprendre : Coran,
    mushaf de Médine. La classe s'était arrêtée page 457. » **Ouvrir**. En dessous, l'étagère.
 2. Un toucher sur « Ouvrir » ou sur une couverture : le document s'ouvre **pour lui seul**, à la page d'arrêt. Il feuillette,
    pointe, écrit : la classe ne voit rien.
@@ -291,8 +338,9 @@ Le parcours, pour l'enseignant :
 La fiche intermédiaire, « Afficher », la liste de numéros de page et « Partager à partir d'un autre endroit » disparaissent :
 on ouvre, on va où l'on veut, on partage. Du bouton à la classe : **deux touchers** pour reprendre, contre trois ou quatre aujourd'hui (compte fait sur les captures du PDF, pas mesuré dans l'application).
 
-**Où est le geste.** Dans une capsule accrochée au document, toujours au même endroit : au téléphone, juste au-dessus de la
-barre d'actions ; sur ordinateur, à gauche de la barre d'actions. Elle dit l'état et porte le seul geste utile :
+**Où est le geste** (élément nouveau, demandé p. 4 et 5 : « attention sur "où" tu vas mettre cette action »). Dans une capsule
+accrochée au document : au téléphone, juste au-dessus de la barre d'actions (elle s'efface et revient avec elle) ; sur
+ordinateur, en tête de la colonne, **sous le titre du document** (« Coran · Page 457 »), qui y est déjà. Elle dit l'état et porte le seul geste utile :
 
 | État | La capsule dit | Geste | Ce que voit la classe |
 | :-- | :-- | :-- | :-- |
@@ -305,7 +353,6 @@ barre d'actions ; sur ordinateur, à gauche de la barre d'actions. Elle dit l'é
 | Document non partageable | « Ce document ne se partage pas encore en classe » | aucun | |
 
 - Fermer le document chez l'enseignant arrête le partage, après confirmation si la classe le voit.
-- Quand la capsule s'efface avec les commandes, l'état « partagé » reste lisible par un petit signe dans la barre réduite.
 - Partager est une action instantanée (affichée tout de suite, retour en arrière et « Réessayer » en cas d'échec).
 - La page d'arrêt est enregistrée comme aujourd'hui (une écriture groupée, pas une par page tournée).
 - Élève : il ne voit jamais la bibliothèque de l'enseignant ; « Reprendre la lecture » reste un passage de 6 s.
@@ -370,7 +417,7 @@ l'appareil. **Aucune écoute de la base en temps réel dans la salle, aucune lec
 | Appel | Fréquence | Remarque |
 | :-- | :-- | :-- |
 | Billet d'entrée (jeton de la visio, droits) | 1 à l'entrée, 1 par reconnexion complète | nécessaire |
-| Contexte de la séance (heures, liste de la classe, drapeaux, état de la pause, situation de l'enseignant) | **1 à l'entrée** | à regrouper en une seule lecture |
+| Contexte de la séance (heures, liste de la classe, état de la pause, situation de l'enseignant) | **1 à l'entrée** | à regrouper en une seule lecture |
 | État de la pause pour qui entre en retard | 0 : l'enseignant le renvoie par la visio à chaque arrivée (existant) | |
 | Démarrer, refuser, finir la pause | 2 à 4 par séance, enseignant seul | action sensible |
 | Dernier document et page d'arrêt | 1 lecture à l'ouverture de la bibliothèque ; écritures groupées | |

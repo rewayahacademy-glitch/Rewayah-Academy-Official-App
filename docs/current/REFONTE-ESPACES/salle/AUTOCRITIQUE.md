@@ -7,11 +7,45 @@ donne n'est pas une preuve** : seul le directeur dit si c'est bon.
 Non fait : les compétences `motion-design` et `animation-vocabulary` n'ont pas été chargées ; les références Meet, Zoom et
 Teams sont citées de mémoire, sans capture du jour.
 
-## Premier passage : 6,5 sur 10
+## Reprise du 03/12 au soir : ma première version était fausse sur le fond
+
+Le directeur : « tu déplaces des choses que je n'ai pas dit de déplacer comme la barre des actions sur web, son emplacement
+actuel est bon ; ce sont les détails que j'ai cités qui grincent ». Il a raison : j'avais redessiné la disposition au lieu de
+corriger les détails. Les notes ci-dessous (6,5 puis 8) portaient sur cette version et **ne valent plus**. Je ne me redonne
+pas de note : la seule mesure est la table de `SPEC.md` §0, où chaque changement a sa phrase.
+
+**Remis à sa place actuelle** (détail dans `EMPLACEMENTS-ACTUELS.md`) : la colonne des commandes de l'ordinateur, le panneau
+« Élèves », le panneau de la Bibliothèque à droite, l'île flottante en haut au centre au téléphone, les six cases de la barre
+du bas avec la Bibliothèque sous « Plus », la ligne « Visite de contrôle possible. », « En salle » chez l'élève, la barre du
+chrono qui ne rétrécit plus pendant la lecture, le moment de l'arche à l'entrée.
+
+**Retiré pour l'interdit du 03/12 (« pas de générique IA »)**, vérifié par recherche dans le CSS (plus aucun `gradient`,
+`box-shadow` ni `blur(` hors du dessin de Praxis) puis à l'œil sur les captures :
+
+| Motif interdit | Ce que j'ai retiré |
+| :-- | :-- |
+| Dégradés | Sur les avatars, les couvertures des documents, l'aperçu de l'avant-salle |
+| Lueurs, flou, ombres sur ce qui ne flotte pas | Ombres de la page, de la pancarte, du cadre, de la barre du chrono ; lueur du pointeur ; lueur derrière Praxis ; flou du texte d'un événement |
+| Pastille saturée à texte blanc | « partagé » en violet plein : teinte pâle, texte sombre |
+| Icône répétée sur chaque ligne, cartes identiques à icône en tête | Icônes des lignes du détail de la barre ; icônes des trois vérifications de l'avant-salle (une seule liste à filets) |
+| Petit titre au-dessus d'un titre | « Le saviez-vous ? » au-dessus de l'anecdote : dans la phrase |
+| Faux noms | Les prénoms inventés : « Élève A » à « Élève E », « votre enseignant » |
+| La lèvre (bord coloré sur un côté) | Aucune trouvée ; rien à retirer |
+
+**Drapeaux** : posés puis retirés le même soir sur décision du directeur (aucun dans la salle).
+
+**Marque** (« ne supprime pas non plus tout le branding de marque, l'arche, le logo quand c'est nécessaire ») : le moment de
+l'arche revient à l'entrée, et le symbole reste sous la pancarte pendant l'attente. Les tracés sont ceux de
+`assets/brand/logo/violet/symbole-plein.svg`, copiés mot pour mot ; aucun logo sur une page du Coran.
+
+**Non prouvé** : je n'ai pas fait tourner l'application ; l'écran actuel de l'élève sur ordinateur vient d'une capture du
+11/11.
+
+## Premier passage (version déplacée, caduque) : 6,5 sur 10
 
 | Constat (sur les captures) | Gravité | Correction faite |
 | :-- | :-- | :-- |
-| La phrase d'un événement était coupée au téléphone (« Un élève rejoint la s… », « Pause de 10 … ») | Forte | Formes courtes : « +1 Amina », « −1 Idris », « Pause 10 min ? », « Reconnexion en cours… » |
+| La phrase d'un événement était coupée au téléphone (« Un élève rejoint la s… », « Pause de 10 … ») | Forte | Formes courtes : « +1 » et le prénom, « −1 » et le prénom, « Pause 10 min ? », « Reconnexion en cours… » |
 | Pendant la pause, la page se voyait encore sous le voile et la barre était estompée | Forte | Voile opaque ; la barre passe au-dessus de la scène de pause |
 | La pancarte cachait la bouche de Praxis | Moyenne | Pancarte descendue ; les mains sur son bord, les pieds derrière |
 | Sur ordinateur, l'en-tête de l'avant-salle collait l'heure et le nom | Moyenne | En-tête sur deux lignes |
@@ -19,7 +53,7 @@ Teams sont citées de mémoire, sans capture du jour.
 | La légende des maquettes recouvrait la barre d'actions | Faible | Légende hors du cadre |
 | Deux drapeaux par personne (précision du 03/12) absents | Moyenne | Deux pastilles, origine puis résidence |
 
-## Second passage : 8 sur 10
+## Second passage (version déplacée, caduque) : 8 sur 10
 
 **Première impression.** L'œil va à la page, puis à la rangée du haut : c'est l'ordre voulu. Le « vide » au-dessus du
 mushaf est occupé. Aucune information n'est dite deux fois sur un même écran.
@@ -28,7 +62,6 @@ mushaf est occupé. Aucune information n'est dite deux fois sur un même écran.
 
 | Constat | Gravité | Suite |
 | :-- | :-- | :-- |
-| La barre réduite (pendant la lecture) est petite : la personne peut ne pas deviner qu'un toucher ramène tout | Moyenne | Le toucher sur la page ramène tout aussi ; à essayer sur un vrai téléphone avec un enfant |
 | « Amener la classe ici » et « Revenir à la page de la classe » : le second geste est sur un appui long, peu découvrable | Moyenne | Question au directeur : deux boutons dans la capsule en état d'écart ? |
 | Chez l'élève, « +1 Un élève » est peu utile | Faible | Question 1 au directeur |
 | Sur ordinateur, la barre dynamique dans la colonne est moins vivante qu'au téléphone | Faible | Assumé : sur ordinateur rien ne manque de place, donc rien ne se déplie par-dessus |
