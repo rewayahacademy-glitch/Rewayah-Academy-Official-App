@@ -67,6 +67,11 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
   final TextEditingController _motif = TextEditingController();
   final List<int> _jours = <int>[];
   int? _heure;
+
+  /// CY-S2 : la minute (0, 15, 30 ou 45), a l'heure pile par defaut. Le
+  /// champ de l'heure (`ChampHeure`, composant partage hors de ce lot) ne
+  /// prend que l'heure : la minute est un choix a part, apres l'heure.
+  int _minute = 0;
   bool _enCours = false;
   bool _tente = false;
   String? _echecTexte;
@@ -108,6 +113,7 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
             widget.ligne.id,
             jours: List<int>.of(_jours)..sort(),
             heure: _heure!,
+            minute: _minute,
             fuseau: widget.ligne.fuseauFamille,
             motif: _motif.text.trim(),
             cle: _cle,
@@ -194,6 +200,34 @@ class _EtatContreProposer extends ConsumerState<FeuilleContreProposer> {
           onChange: (int? h) => setState(() => _heure = h),
         ),
         Ecart.vLg,
+        if (_heure case final int h) ...<Widget>[
+          Semantics(
+            header: true,
+            child: TexteSansCoupure(k.minute, style: textes.titleSmall),
+          ),
+          Ecart.vXs,
+          contexteFeuille(context, k.minuteContexte),
+          Ecart.vSm,
+          ChoiceCardGroup(
+            key: ValueKey<String>('cy-proposer-minutes-$h'),
+            compacte: true,
+            autoriserSaisieLibre: false,
+            valeurInitiale: ReponseChoix(valeurs: <String>{'$_minute'}),
+            options: <OptionChoix>[
+              for (final int m in const <int>[0, 15, 30, 45])
+                OptionChoix(
+                  valeur: '$m',
+                  libelle: libelleHeureVitrine(h, m),
+                  cle: ValueKey<String>('cy-proposer-minute-$m'),
+                ),
+            ],
+            onChange: (ReponseChoix r) {
+              final int? m = int.tryParse(r.valeurs.firstOrNull ?? '');
+              if (m != null) setState(() => _minute = m);
+            },
+          ),
+          Ecart.vLg,
+        ],
         SelecteurMotif(
           motifs: k.motifs,
           controleur: _motif,
