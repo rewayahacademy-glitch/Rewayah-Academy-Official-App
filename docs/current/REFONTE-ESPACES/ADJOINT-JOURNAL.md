@@ -36,3 +36,16 @@ le pilote les écrit dans leurs sources.
 - #795 5ce505e1 : DECISION-TARIFS points 5 à 9 contredisent le SPEC PFS §8 (#808) sur A1 (retenue), A6 (seuil de 10 min) et
   A11 (départ de la contestation). Proposé : DECISION-TARIFS seule source, le SPEC y renvoie.
 - Rouges sans cause nouvelle : #795 et #808 (annulations par un envoi plus récent), #805 (échecs déjà signalés).
+
+## 03/12/2026, 23 h 50 : tour programmé
+
+Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 L1, #813 C1.
+
+- **#810 C6** : vrais échecs. R3 sans captures, et `chargementPraxis` sans arabe (AR-COMPLET-1). C'est le 3e lot avec cet oubli :
+  proposé d'ajouter la règle aux mandats communs.
+- **#811 lèvre** : `LisereGroupe` reste dans `espace_groupe_page.dart:694`. La conversation ouverte a le même fond qu'un appui
+  (`ligne_conversation.dart`).
+- **#813 C1** : migration `20261210211000` saine. 0 mot d'effacement, 4 portes retouchées par ancre, calcul pur fermé aux
+  clients ; seuls `standard` et `child` sont des cours. Cas des entretiens à arbitrer : proposé de ne pas y toucher.
+- **#812 L1** : sain à la relecture. Preuve attendue du directeur en production.
+- **#809, #797** : aucun motif interdit dans le HTML et le CSS.
