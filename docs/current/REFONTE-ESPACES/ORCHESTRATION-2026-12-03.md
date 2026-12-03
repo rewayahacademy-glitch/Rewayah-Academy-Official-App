@@ -1,0 +1,60 @@
+# Refonte des espaces et chantiers du 03/12/2026 : plan d'orchestration
+
+Ordre du directeur, 03/12/2026 (message vocal + PDF « programme du jeudi 01/12 », 35 pages) : refaire les
+interfaces de l'élève, de la famille et de l'enseignant ; réduire le coût de LiveKit ; simplifier l'espace des
+candidats (guide) ; réparer les photos du chat ; lancer les icônes, les écrans de chargement avec Praxis et les
+en-têtes. « C'est toi qui dispatches, qui écris les mandats, qui vérifies, qui dis que c'est terminé. »
+
+## Ce qui est vrai avant de commencer (vérité d'abord)
+
+- Depuis trois mois, les maquettes du directeur (Accueil famille, Famille, Classe, Historique) n'ont pas été
+  appliquées : c'est la faute du pilote, pas une question de goût.
+- La règle « quatre agents de construction au plus » (`DECISION-QUATRE-AGENTS-2026-11-02.md`) est dépassée sur
+  ordre explicite du directeur du 03/12 (« lance autant d'agents que tu peux gérer »). Le pilote garde les autres
+  règles de cette décision (zones, numéros de migration, ajout seulement dans les fichiers partagés).
+- Flutter n'était pas installé dans le conteneur au démarrage : installé par le pilote (3.47.9, comme la CI).
+- Rien de la refonte des espaces n'est codé avant que le directeur ait vu les maquettes.
+
+## Méthode (orchestrateur et exécutants, recommandée par Anthropic pour Claude Code)
+
+1. Un orchestrateur (le pilote) découpe, écrit un mandat complet par agent (but, sources, zone, livrable,
+   critère de fin), ne construit pas lui-même, relit tout et décide « terminé » ou « à reprendre ».
+2. Un agent = un lot = une branche `claude/jolly-turing-urmofs-<lot>` = un worktree isolé = une PR brouillon.
+3. Conception avant code : les lots d'interface passent par une maquette vue par le directeur.
+4. Modèles : Fable pour la conception (maquettes, architecture de l'information) et les audits sensibles
+   (connexion, sécurité) ; Opus pour la construction ; un petit modèle pour les tâches mécaniques.
+5. Vérification indépendante : le pilote rejoue les vérifications et regarde les captures ; un test vert n'est
+   pas une preuve ; « fait » = prouvé par le directeur en production.
+
+## Les lots
+
+| Lot | Agent | Zone d'écriture | Livrable |
+| :-- | :-- | :-- | :-- |
+| D1 FAMILLE | Fable | `docs/current/REFONTE-ESPACES/famille/` | inventaire, architecture, maquettes HTML |
+| D2 ENSEIGNANT | Fable | `docs/current/REFONTE-ESPACES/enseignant/` | idem, avec l'en-tête commun |
+| D3 SALLE | Fable | `docs/current/REFONTE-ESPACES/salle/` | barre dynamique, île, réseau, Praxis, bibliothèque |
+| D4 MUSHAF | Fable | `docs/current/REFONTE-ESPACES/mushaf/` | page, cadre, bornes, une/deux pages, sommaire |
+| A1 AUDIT-AUTH | Fable | `docs/current/AUDIT-AUTH-EMAILS-2026-12/` | diagnostic production (lecture), spec P0-P3 |
+| C1 FENETRE | Opus | migrations `20261203100000`-`20261203199999`, avant-salle | 5 min avant, 15 après, test caméra/micro |
+| C2 VIDEO | Opus | `lib/core/video/`, abonnements de `lib/features/salle/` | ~500p, coupures automatiques |
+| C3 PHOTOS | Opus | messagerie ; migrations `20261203200000`-`…299999` | photos du chat réparées |
+| C4 CANDIDATS | Opus | espace candidat, courriels ; migrations `20261203300000`-`…399999` | guide visible et partageable |
+| C5 ICONES | Opus | `lib/core/icones/` (ou l'existant) | PE-F1 |
+| C6 CHARGEMENT | Opus | écrans de démarrage et de mise à jour | PE-F8 |
+| C7 BUGS | Opus | fichiers des bugs nommés ; migrations `20261203400000`-`…499999` | thème, éclair, halo, étirement, ombre |
+
+## Règles communes (copiées dans chaque mandat)
+
+Celles de `DECISION-QUATRE-AGENTS-2026-11-02.md` §3, plus : aucune page neuve à côté d'une ancienne (invariant
+du 29/11) ; jamais une carte de téléphone étirée sur ordinateur (vérifier à 1280 et 1440) ; une seule barre de
+défilement ; états chargement, contenu, vide, erreur, hors ligne ; aucun nom réel ni adresse dans le dépôt
+(public) ; bilan en `spécifié / présent dans le code / testé localement / déployé`.
+
+## Suivi
+
+La liste de suivi vit dans la session du pilote (visible par le directeur) ; chaque lot livré est écrit ici avec
+sa PR le jour même.
+
+| Lot | État | PR |
+| :-- | :-- | :-- |
+| (rempli par le pilote) | | |
