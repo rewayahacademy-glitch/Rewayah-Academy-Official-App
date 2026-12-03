@@ -147,59 +147,63 @@ class PreCours extends StatelessWidget {
     }
     final TextTheme textes = Theme.of(context).textTheme;
 
+    // C7-BUGS 4 : meme largeur qu'un ecran resultat, jamais toute la fenetre.
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              t.tc.classe.prevol.titre,
-              textAlign: TextAlign.center,
-              style: styleDuFond(context, textes.titleMedium),
-            ),
-            Ecart.vLg,
-            if (vue.detail == DetailPreCours.complet) ...<Widget>[
-              StatusPill(
-                libelle: vue.microPresent
-                    ? t.tc.classe.prevol.microOk
-                    : t.tc.classe.prevol.microAbsent,
-                ton: vue.microPresent ? TonEtat.succes : TonEtat.alerte,
-              ),
-              Ecart.vSm,
-              // La camera n'est **jamais** bloquante : un cours de Coran se suit
-              // a la voix. Son absence est donc un avertissement, pas une
-              // alerte.
-              StatusPill(
-                libelle: vue.cameraPresente
-                    ? t.tc.classe.prevol.cameraOk
-                    : t.tc.classe.prevol.cameraAbsente,
-                ton: vue.cameraPresente
-                    ? TonEtat.succes
-                    : TonEtat.avertissement,
-              ),
-              Ecart.vLg,
-            ],
-            if (vue.motif case final MotifPreCours motif) ...<Widget>[
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppPage.largeurEtatVide),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
               Text(
-                switch (motif) {
-                  MotifPreCours.permissionRefusee =>
-                    t.tc.classe.prevol.permissionRefusee,
-                  MotifPreCours.microAbsent => t.tc.classe.prevol.microAbsent,
-                },
+                t.tc.classe.prevol.titre,
                 textAlign: TextAlign.center,
-                style: styleDuFond(context, textes.bodyMedium),
+                style: styleDuFond(context, textes.titleMedium),
               ),
               Ecart.vLg,
-              ActionPrincipale(
-                libelle: t.tc.classe.prevol.reessayer,
-                onPress: onReessayer,
-                niveau: NiveauAction.secondaire,
-              ),
+              if (vue.detail == DetailPreCours.complet) ...<Widget>[
+                StatusPill(
+                  libelle: vue.microPresent
+                      ? t.tc.classe.prevol.microOk
+                      : t.tc.classe.prevol.microAbsent,
+                  ton: vue.microPresent ? TonEtat.succes : TonEtat.alerte,
+                ),
+                Ecart.vSm,
+                // La camera n'est **jamais** bloquante : un cours de Coran se suit
+                // a la voix. Son absence est donc un avertissement, pas une
+                // alerte.
+                StatusPill(
+                  libelle: vue.cameraPresente
+                      ? t.tc.classe.prevol.cameraOk
+                      : t.tc.classe.prevol.cameraAbsente,
+                  ton: vue.cameraPresente
+                      ? TonEtat.succes
+                      : TonEtat.avertissement,
+                ),
+                Ecart.vLg,
+              ],
+              if (vue.motif case final MotifPreCours motif) ...<Widget>[
+                Text(
+                  switch (motif) {
+                    MotifPreCours.permissionRefusee =>
+                      t.tc.classe.prevol.permissionRefusee,
+                    MotifPreCours.microAbsent => t.tc.classe.prevol.microAbsent,
+                  },
+                  textAlign: TextAlign.center,
+                  style: styleDuFond(context, textes.bodyMedium),
+                ),
+                Ecart.vLg,
+                ActionPrincipale(
+                  libelle: t.tc.classe.prevol.reessayer,
+                  onPress: onReessayer,
+                  niveau: NiveauAction.secondaire,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
