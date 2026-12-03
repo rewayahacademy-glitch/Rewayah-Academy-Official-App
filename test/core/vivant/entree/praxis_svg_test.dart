@@ -123,36 +123,7 @@ String praxisSvg() {
   final Corps px = Corps()
     ..placer(1)
     ..poser(Expr.sourire);
-  for (int i = 0; i < 600; i++) {
-    px.pas(1 / 120);
-  }
-  // Le repos exact : aucun clignement, regard droit, souffle au milieu.
-  px
-    ..clin = 0
-    ..temps = 0
-    ..pend = 0;
-  for (final R r in <R>[
-    px.gx,
-    px.gy,
-    px.bob,
-    px.ecrase,
-    px.etire,
-    px.chapeau,
-    px.toqueRoulis,
-    px.penche,
-    px.roulis,
-    px.tangage,
-    px.hoche,
-    px.secoue,
-    px.pupille,
-    px.sourire,
-    px.large,
-    px.ouvert,
-  ]) {
-    r
-      ..x = r.cible
-      ..v = 0;
-  }
+  reposerPraxis(px);
   final _ToileSvg toile = _ToileSvg();
   peindrePraxis(
     toile,

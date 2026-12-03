@@ -553,7 +553,9 @@ class Theatre extends ChangeNotifier {
     final TextStyle st = styleMots(corps);
     final Offset pied = piedPraxis;
     final double l = largeurPraxis;
-    final double tete = pied.dy - l * (1.06 - 0.08 * cl(px.assis.x)) - 10;
+    // PE-F8 : la ligne finit au-dessus de la toque, meme quand le ressort
+    // grossit un mot (x 1,18) et avec le halo du mot (6 de chaque cote).
+    final double tete = math.min(pied.dy - l * (1.06 - 0.08 * cl(px.assis.x)) - 10, toquePraxis.top - 0.1 * tout.height - 8);
     final double cx = cl(pied.dx, gauche + tout.width / 2, math.max(gauche + tout.width / 2, droite - tout.width / 2));
     final double haut = math.max(g.champ.top + (g.grand ? 14 : 48), tete - tout.height);
     final Offset origine = Offset(cx - tout.width / 2, haut);

@@ -310,7 +310,11 @@
       display: flex; flex-direction: column; align-items: center; gap: 12px;
       padding: 0 24px;
     }
+    /* Le code recu, la barre s'efface : l'ecran Flutter qui suit n'en a pas,
+       seule la phrase reste, a la meme place. */
+    #ouverture[data-etat="recue"] .ouverture-barre { opacity: 0; }
     #ouverture .ouverture-barre {
+      transition: opacity 300ms ease-out;
       width: 160px; height: 4px; border-radius: 2px; overflow: hidden;
       background-color: color-mix(in srgb, var(--ciel-accent) 22%, transparent);
     }
@@ -340,7 +344,7 @@
     }
     #ouverture button:focus-visible { outline: 2px solid var(--ciel-accent); outline-offset: 4px; }
     @media (prefers-reduced-motion: reduce) {
-      #ouverture .ouverture-barre span { transition: none; }
+      #ouverture .ouverture-barre, #ouverture .ouverture-barre span { transition: none; }
       #ouverture { transition: none; }
     }
   </style>

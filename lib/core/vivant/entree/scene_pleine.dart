@@ -29,6 +29,7 @@ import '../../theme/app_mouvement.dart';
 import '../../theme/app_spacing.dart';
 import 'lumiere_entree.dart';
 import 'outils_entree.dart';
+import 'praxis_reference.dart';
 import 'regie_praxis.dart';
 import 'scene_entree.dart';
 
@@ -154,6 +155,7 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
     if (_pose) return;
     _pose = true;
     regie.poser();
+    reposerPraxis(regie.th.px);
     if (regie.reduit) {
       _porte.value = 1;
     } else {
@@ -303,5 +305,43 @@ class PiedScenePraxis extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Met Praxis au repos exact de sa pose : ses ressorts (corps, toque, mains,
+/// sourire) arrives, aucun clignement, regard droit, souffle au milieu. C'est
+/// la pose que l'ouverture HTML montre (le SVG est enregistre depuis elle,
+/// `test/core/vivant/entree/praxis_svg_test.dart`) : la premiere image de
+/// Flutter la reprend telle quelle, sans que la bouche ni les mains bougent
+/// au passage.
+void reposerPraxis(Corps px) {
+  for (int i = 0; i < 600; i++) {
+    px.pas(1 / 120);
+  }
+  px
+    ..clin = 0
+    ..temps = 0
+    ..pend = 0;
+  for (final R r in <R>[
+    px.gx,
+    px.gy,
+    px.bob,
+    px.ecrase,
+    px.etire,
+    px.chapeau,
+    px.toqueRoulis,
+    px.penche,
+    px.roulis,
+    px.tangage,
+    px.hoche,
+    px.secoue,
+    px.pupille,
+    px.sourire,
+    px.large,
+    px.ouvert,
+  ]) {
+    r
+      ..x = r.cible
+      ..v = 0;
   }
 }
