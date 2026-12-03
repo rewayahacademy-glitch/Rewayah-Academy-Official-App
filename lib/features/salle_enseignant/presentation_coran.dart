@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/tc_coran/corpus_service_coran.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/port_corpus_coran.dart';
 import '../../core/video/livekit_session_provider.dart';
@@ -123,7 +124,18 @@ class PresentateurCoran {
         pageEnPreparationProvider.notifier,
       )..commencer(page);
       try {
-        lue = await _ref.read(pageCorpusProvider(page).future);
+        if (deja.hasError) {
+          // CHARGEMENT-CODE-1 : une page deja en echec (souvent la voisine
+          // prechargee) est en cours de relance par Riverpod, et sa relance
+          // suivante s'arrete faute d'ecoute : attendre son `future` ne
+          // finissait jamais, le panneau restait « en cours », fleches
+          // inertes. On relit la page une fois, directement ; lue, le rendu
+          // la reprend.
+          lue = await _ref.read(portCorpusCoranProvider).page(page);
+          _ref.invalidate(pageCorpusProvider(page));
+        } else {
+          lue = await _ref.read(pageCorpusProvider(page).future);
+        }
       } on Object {
         // La lecture a echoue : on ne sait pas situer la page, rien ne part.
         return SortPresentation.introuvable;

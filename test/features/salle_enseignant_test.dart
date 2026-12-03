@@ -674,6 +674,41 @@ void main() {
       );
     });
 
+    // CHARGEMENT-CODE-1 : la voisine prechargee a echoue (le reseau), puis le
+    // reseau revient ; le toucher relit la page et la presente. Avant, le
+    // panneau attendait une relance arretee et restait « en cours ».
+    testWidgets('une page voisine en echec se relit au toucher, et part', (
+      WidgetTester tester,
+    ) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await moteur.rejoindre(_acces());
+      final Map<int, Object> erreurs = <int, Object>{
+        43: http.ClientException('coupure'),
+      };
+      final _FauxCoran coran = _FauxCoran(
+        pages: <int, List<VersetCoran>>{
+          42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+          43: <VersetCoran>[_verset(sourate: 2, numero: 257, page: 43)],
+        },
+        catalogue: const <Sourate>[_baqara],
+        erreurs: erreurs,
+      );
+      await _monter(
+        tester,
+        surcharges: _surcharges(moteur: moteur, coran: coran),
+      );
+      moteur.publierContenu(_contenu());
+      await tester.pumpAndSettle();
+
+      erreurs.clear();
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes.length, 1);
+      expect(moteur.contenusPresentesDemandes.single.page, 43);
+      expect(find.textContaining("n'a pas pu être lue"), findsNothing);
+    });
+
     testWidgets('le texte qui arrive se dit par un squelette', (
       WidgetTester tester,
     ) async {
