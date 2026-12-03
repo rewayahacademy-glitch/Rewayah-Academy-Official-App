@@ -139,6 +139,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nomsDoubles$fr nomsDoubles = Traductions$nomsDoubles$fr.internal(_root);
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
+	late final Traductions$guideCandidat$fr guideCandidat = Traductions$guideCandidat$fr.internal(_root);
 }
 
 // Path: commun
@@ -712,8 +713,8 @@ class Traductions$attente$fr {
 	/// fr: 'Déposé le {date}'
 	String deposeLe({required Object date}) => 'Déposé le ${date}';
 
-	/// fr: 'La vérification prend en général moins de 48 heures.'
-	String get delai => 'La vérification prend en général moins de 48 heures.';
+	/// fr: 'La direction vous écrit dès que la vérification est faite.'
+	String get delai => 'La direction vous écrit dès que la vérification est faite.';
 
 	/// fr: 'À fournir'
 	String get aFournir => 'À fournir';
@@ -5498,6 +5499,33 @@ class Traductions$cy$fr {
 	late final Traductions$cy$famille$fr famille = Traductions$cy$famille$fr.internal(_root);
 	late final Traductions$cy$vitrine$fr vitrine = Traductions$cy$vitrine$fr.internal(_root);
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
+}
+
+// Path: guideCandidat
+class Traductions$guideCandidat$fr {
+	Traductions$guideCandidat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le guide de l'enseignant'
+	String get titre => 'Le guide de l\'enseignant';
+
+	/// fr: 'À lire en premier : la paie, les heures, l'attente d'une classe et nos règles. Environ 15 minutes.'
+	String get phrase => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.';
+
+	/// fr: 'Lu'
+	String get lu => 'Lu';
+
+	/// fr: 'Pas encore lu'
+	String get pasLu => 'Pas encore lu';
+
+	/// fr: 'Lire le guide'
+	String get lire => 'Lire le guide';
+
+	/// fr: 'Relire le guide'
+	String get relire => 'Relire le guide';
 }
 
 // Path: commun.langue
@@ -68938,7 +68966,7 @@ extension on Traductions {
 			'attente.suspendu' => 'Votre compte est suspendu.',
 			'attente.contacterAcademie' => 'Contacter l\'académie',
 			'attente.deposeLe' => ({required Object date}) => 'Déposé le ${date}',
-			'attente.delai' => 'La vérification prend en général moins de 48 heures.',
+			'attente.delai' => 'La direction vous écrit dès que la vérification est faite.',
 			'attente.aFournir' => 'À fournir',
 			'attente.pieceIdentite' => 'Une pièce d\'identité',
 			'attente.signatureContrat' => 'La signature du contrat',
@@ -84731,6 +84759,12 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
+			'guideCandidat.titre' => 'Le guide de l\'enseignant',
+			'guideCandidat.phrase' => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.',
+			'guideCandidat.lu' => 'Lu',
+			'guideCandidat.pasLu' => 'Pas encore lu',
+			'guideCandidat.lire' => 'Lire le guide',
+			'guideCandidat.relire' => 'Relire le guide',
 			_ => null,
 		};
 	}

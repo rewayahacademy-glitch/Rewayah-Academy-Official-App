@@ -137,6 +137,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$ar nomsDoubles = _Traductions$nomsDoubles$ar._(_root);
 	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
 	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
+	@override late final _Traductions$guideCandidat$ar guideCandidat = _Traductions$guideCandidat$ar._(_root);
 }
 
 // Path: notifications
@@ -1243,7 +1244,7 @@ class _Traductions$attente$ar extends Traductions$attente$fr {
 	@override String get suspendu => 'حسابك موقوف.';
 	@override String get contacterAcademie => 'التواصل مع الأكاديمية';
 	@override String deposeLe({required Object date}) => 'أُودع في ⁨${date}⁩';
-	@override String get delai => 'يستغرق التحقق عادة أقل من 48 ساعة.';
+	@override String get delai => 'ستكتب إليك الإدارة حين ينتهي التحقق.';
 	@override String get aFournir => 'للتقديم';
 	@override String get pieceIdentite => 'وثيقة هوية';
 	@override String get signatureContrat => 'توقيع العقد';
@@ -2958,6 +2959,21 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$ar famille = _Traductions$cy$famille$ar._(_root);
 	@override late final _Traductions$cy$vitrine$ar vitrine = _Traductions$cy$vitrine$ar._(_root);
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
+}
+
+// Path: guideCandidat
+class _Traductions$guideCandidat$ar extends Traductions$guideCandidat$fr {
+	_Traductions$guideCandidat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'دليل المعلّم';
+	@override String get phrase => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.';
+	@override String get lu => 'مقروء';
+	@override String get pasLu => 'لم يُقرأ بعد';
+	@override String get lire => 'اقرأ الدليل';
+	@override String get relire => 'أعد قراءة الدليل';
 }
 
 // Path: notifications.cloche
@@ -45821,7 +45837,7 @@ extension on TraductionsAr {
 			'attente.suspendu' => 'حسابك موقوف.',
 			'attente.contacterAcademie' => 'التواصل مع الأكاديمية',
 			'attente.deposeLe' => ({required Object date}) => 'أُودع في ⁨${date}⁩',
-			'attente.delai' => 'يستغرق التحقق عادة أقل من 48 ساعة.',
+			'attente.delai' => 'ستكتب إليك الإدارة حين ينتهي التحقق.',
 			'attente.aFournir' => 'للتقديم',
 			'attente.pieceIdentite' => 'وثيقة هوية',
 			'attente.signatureContrat' => 'توقيع العقد',
@@ -52387,6 +52403,12 @@ extension on TraductionsAr {
 			'cy.regles.lien' => 'قواعد الطالب',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
+			'guideCandidat.titre' => 'دليل المعلّم',
+			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',
+			'guideCandidat.lu' => 'مقروء',
+			'guideCandidat.pasLu' => 'لم يُقرأ بعد',
+			'guideCandidat.lire' => 'اقرأ الدليل',
+			'guideCandidat.relire' => 'أعد قراءة الدليل',
 			_ => null,
 		};
 	}

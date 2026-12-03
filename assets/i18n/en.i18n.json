@@ -1208,7 +1208,7 @@
     "suspendu": "Your account is suspended.",
     "contacterAcademie": "Contact the academy",
     "deposeLe": "Submitted on {date}",
-    "delai": "Review usually takes less than 48 hours.",
+    "delai": "The management will write to you as soon as the check is done.",
     "aFournir": "To provide",
     "pieceIdentite": "An ID document",
     "signatureContrat": "Signing the contract",
@@ -20941,5 +20941,13 @@
       "titre": "{dePrenom}'s rules",
       "fermer": "Close"
     }
+  },
+  "guideCandidat": {
+    "titre": "The teacher's guide",
+    "phrase": "Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.",
+    "lu": "Read",
+    "pasLu": "Not read yet",
+    "lire": "Read the guide",
+    "relire": "Read the guide again"
   }
 }

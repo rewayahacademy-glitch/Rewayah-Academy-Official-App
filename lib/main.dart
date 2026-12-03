@@ -66,6 +66,7 @@ import 'core/candidature/import_candidatures_supabase.dart';
 import 'core/candidature/inscription_candidat_supabase.dart';
 import 'core/candidature/interactions_guide_supabase.dart';
 import 'core/candidature/invitations_personnelles_supabase.dart';
+import 'core/candidature/lecture_guide_supabase.dart';
 import 'core/candidature/lettre_supabase.dart';
 import 'core/candidature/ma_candidature_supabase.dart';
 import 'core/candidature/nom_latin_supabase.dart';
@@ -282,6 +283,7 @@ import 'features/admin_invitations/familles_importees.dart';
 import 'features/admin_invitations/familles_importees_supabase.dart';
 import 'features/bienvenue_enseignant/prerequis_enseignant_supabase.dart';
 import 'features/candidature/lettre/port_interactions_guide.dart';
+import 'features/candidature/lettre/port_lecture_guide.dart';
 import 'features/candidature/lettre/port_lettre.dart';
 import 'features/com_annonces/annonces_direction_supabase.dart';
 import 'features/com_annonces/annonces_supabase.dart';
@@ -631,6 +633,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // serveur a qui a le droit de la lire (`lire_lettre_candidats`).
   portLettreProvider.overrideWithValue(
     LettreSupabase(Supabase.instance.client),
+  ),
+  // C4 CANDIDATS (03/12/2026) : « Lu » / « Pas encore lu » du guide, pose
+  // par le serveur (`guide_lecture_etat`, `marquer_guide_lu`).
+  portLectureGuideProvider.overrideWithValue(
+    LectureGuideSupabase(Supabase.instance.client),
   ),
   // GUIDE-AVIS (21/11/2026) : les « J'aime » et « Pas clair » du guide, servis
   // par le serveur (`lire_interactions_guide`, `donner_avis_guide`).

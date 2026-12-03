@@ -1208,7 +1208,7 @@
     "suspendu": "Votre compte est suspendu.",
     "contacterAcademie": "Contacter l'académie",
     "deposeLe": "Déposé le {date}",
-    "delai": "La vérification prend en général moins de 48 heures.",
+    "delai": "La direction vous écrit dès que la vérification est faite.",
     "aFournir": "À fournir",
     "pieceIdentite": "Une pièce d'identité",
     "signatureContrat": "La signature du contrat",
@@ -20929,5 +20929,13 @@
       "titre": "Règles {dePrenom}",
       "fermer": "Fermer"
     }
+  },
+  "guideCandidat": {
+    "titre": "Le guide de l'enseignant",
+    "phrase": "À lire en premier : la paie, les heures, l'attente d'une classe et nos règles. Environ 15 minutes.",
+    "lu": "Lu",
+    "pasLu": "Pas encore lu",
+    "lire": "Lire le guide",
+    "relire": "Relire le guide"
   }
 }

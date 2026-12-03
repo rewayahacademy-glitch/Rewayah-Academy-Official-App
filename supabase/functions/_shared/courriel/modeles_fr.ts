@@ -11,6 +11,7 @@
 
 import { APP } from './gabarit.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
+import { GUIDE, GUIDE_FR } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Donnees, type Fabrique, type LangueEcrite, libre, PAROLE_FR, montantLisible,
   precisions, type Precisions, quandLocal, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 
@@ -143,6 +144,29 @@ export const MODELES: Record<string, Fabrique> = {
       ? 'La direction a lu votre candidature et vous propose un entretien en visio, pour faire connaissance. Choisissez dans l’application le créneau qui vous convient.'
       : 'La direction a lu votre candidature et vous propose un entretien en visio, pour faire connaissance. Nous vous écrirons dès que les moments d’entretien seront ouverts ; vous n’avez rien à faire pour l’instant.',
     'Voir ma candidature', '/attente'),
+  // C4 CANDIDATS (03/12/2026, migration 20261210213000 ; PDF du directeur du 01/12, §8) : l'accuse de reception d'une
+  // candidature d'enseignant, une fois, a l'envoi. Il confirme et remercie, dit que le dossier va etre lu, donne les
+  // etapes suivantes SANS DELAI CHIFFRE (aucun n'est garanti), ouvre le guide (le seul bouton), dit comment joindre
+  // l'academie, et ne laisse jamais croire que la candidature est acceptee.
+  candidature_recue: (d) => ({
+    sujet: 'Votre candidature est bien reçue',
+    apercu: 'Merci. La direction va lire votre dossier.',
+    titre: 'Votre candidature est bien reçue',
+    blocs: [
+      { type: 'texte', texte: bonjour(d) },
+      { type: 'texte', texte: 'Nous avons bien reçu votre candidature pour enseigner le Coran à Rewayah Academy. Merci de votre confiance.' },
+      { type: 'texte', texte: 'La direction lit chaque dossier, un par un. Votre candidature n’est pas encore acceptée : nous ne pouvons pas vous donner de délai, car il dépend du nombre de dossiers et des classes à ouvrir.' },
+      { type: 'texte', texte: 'La suite :\n' +
+        '1. La direction examine votre dossier.\n' +
+        '2. Si votre profil correspond aux classes à ouvrir, elle vous propose un entretien en visio, « Faisons connaissance ». Vous recevrez alors un courriel, et vous choisirez votre moment dans l’application.\n' +
+        '3. Vous suivez votre candidature à tout moment dans l’application, onglet Dossier.' },
+      { type: 'texte', texte: 'En attendant, lisez le guide de l’enseignant : la paie, les heures, l’attente d’une classe et nos règles. Il répond à la plupart des questions.' },
+      { type: 'bouton', libelle: 'Lire le guide de l’enseignant', href: GUIDE },
+      { type: 'texte', texte: 'Une question ou une difficulté ? Écrivez à la direction depuis l’onglet Messages de l’application.' },
+      { type: 'texte', texte: 'Il n’y a rien à payer, à aucune étape.' },
+      { type: 'note', texte: 'Le guide s’ouvre dans l’application, une fois connecté avec cette adresse.' },
+    ],
+  }),
   // PE-A7 (20/11/2026, migration 20261130941000) : un moment d'entretien vient de s'ouvrir pour un candidat qui
   // attend le sien (R22 : la promesse « nous vous ecrirons » de retenu_entretien). Aucune date : elle se lit
   // dans l'application, ou le moment peut deja etre pris.
@@ -670,4 +694,5 @@ export const FRANCAIS: LangueEcrite = {
   modeles: MODELES,
   raisons: RAISON,
   desinscription: 'Ne plus recevoir ces e-mails',
+  guide: GUIDE_FR,
 }

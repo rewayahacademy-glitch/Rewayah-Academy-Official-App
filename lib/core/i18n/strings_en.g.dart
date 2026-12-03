@@ -137,6 +137,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$en nomsDoubles = _Traductions$nomsDoubles$en._(_root);
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
+	@override late final _Traductions$guideCandidat$en guideCandidat = _Traductions$guideCandidat$en._(_root);
 }
 
 // Path: commun
@@ -412,7 +413,7 @@ class _Traductions$attente$en extends Traductions$attente$fr {
 	@override String get suspendu => 'Your account is suspended.';
 	@override String get contacterAcademie => 'Contact the academy';
 	@override String deposeLe({required Object date}) => 'Submitted on ${date}';
-	@override String get delai => 'Review usually takes less than 48 hours.';
+	@override String get delai => 'The management will write to you as soon as the check is done.';
 	@override String get aFournir => 'To provide';
 	@override String get pieceIdentite => 'An ID document';
 	@override String get signatureContrat => 'Signing the contract';
@@ -2875,6 +2876,21 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	@override late final _Traductions$cy$famille$en famille = _Traductions$cy$famille$en._(_root);
 	@override late final _Traductions$cy$vitrine$en vitrine = _Traductions$cy$vitrine$en._(_root);
 	@override late final _Traductions$cy$regles$en regles = _Traductions$cy$regles$en._(_root);
+}
+
+// Path: guideCandidat
+class _Traductions$guideCandidat$en extends Traductions$guideCandidat$fr {
+	_Traductions$guideCandidat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The teacher\'s guide';
+	@override String get phrase => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.';
+	@override String get lu => 'Read';
+	@override String get pasLu => 'Not read yet';
+	@override String get lire => 'Read the guide';
+	@override String get relire => 'Read the guide again';
 }
 
 // Path: commun.langue
@@ -35467,7 +35483,7 @@ extension on TraductionsEn {
 			'attente.suspendu' => 'Your account is suspended.',
 			'attente.contacterAcademie' => 'Contact the academy',
 			'attente.deposeLe' => ({required Object date}) => 'Submitted on ${date}',
-			'attente.delai' => 'Review usually takes less than 48 hours.',
+			'attente.delai' => 'The management will write to you as soon as the check is done.',
 			'attente.aFournir' => 'To provide',
 			'attente.pieceIdentite' => 'An ID document',
 			'attente.signatureContrat' => 'Signing the contract',
@@ -51260,6 +51276,12 @@ extension on TraductionsEn {
 			'cy.regles.lien' => 'Student\'s rules',
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
+			'guideCandidat.titre' => 'The teacher\'s guide',
+			'guideCandidat.phrase' => 'Read it first: pay, hours, waiting for a class, and our rules. About 15 minutes.',
+			'guideCandidat.lu' => 'Read',
+			'guideCandidat.pasLu' => 'Not read yet',
+			'guideCandidat.lire' => 'Read the guide',
+			'guideCandidat.relire' => 'Read the guide again',
 			_ => null,
 		};
 	}

@@ -38,6 +38,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
 import '../com_annonces/port_annonces_direction.dart';
 import 'carte_entretien_proche.dart';
+import 'carte_guide_candidat.dart';
 import 'carte_reprise.dart';
 import 'lecture_dossier.dart';
 import 'ligne_etapes.dart';
@@ -157,6 +158,14 @@ class OngletDossier extends ConsumerWidget {
         Ecart.vSm,
         if (perime) ...<Widget>[
           _AvisPerime(horsLigne: horsLigne, onRelire: onRelire),
+          Ecart.vLg,
+        ],
+        // C4 CANDIDATS (directeur, 03/12/2026) : le guide de l'enseignant en
+        // premier, au-dessus de la ligne de flottaison (il etait a trois
+        // gestes, dans Messages puis « A savoir »). Une candidature retiree
+        // ou fermee garde sa propre suite en tete (reprise, ou rien).
+        if (!lu.retiree && !lu.fermee) ...<Widget>[
+          const CarteGuideCandidat(),
           Ecart.vLg,
         ],
         // MAJEUR (directeur, 16/11/2026) : l'age a attester, la ou le

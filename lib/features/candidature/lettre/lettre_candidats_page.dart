@@ -42,6 +42,7 @@ import '../../../core/widgets/page_shell.dart';
 import '../../../core/widgets/setting_row.dart';
 import '../../../core/widgets/skeleton.dart';
 import 'interactions_guide.dart';
+import 'port_lecture_guide.dart';
 import 'port_lettre.dart';
 import 'praxis_lettre.dart';
 import 'texte_lettre.dart';
@@ -85,6 +86,23 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
     MomentLettre.accueil,
   );
   final ValueNotifier<int> _secousses = ValueNotifier<int>(0);
+  // C4 CANDIDATS (03/12/2026) : une ouverture comptee par visite de la page,
+  // seulement quand le serveur a rendu le guide.
+  bool _ouvertureComptee = false;
+
+  void _compterOuverture() {
+    if (_ouvertureComptee) return;
+    _ouvertureComptee = true;
+    final PortLectureGuide port = ref.read(portLectureGuideProvider);
+    // L'etat de la carte de l'accueil est relu apres le compte ; un echec ne
+    // gene jamais la lecture.
+    port.marquerLu().then<void>(
+      (EtatLectureGuide _) {
+        if (mounted) ref.invalidate(etatLectureGuideProvider);
+      },
+      onError: (Object _) {},
+    );
+  }
 
   @override
   void dispose() {
@@ -196,6 +214,7 @@ class _EtatLettre extends ConsumerState<LettreCandidatsPage> {
               ),
       );
     }
+    _compterOuverture();
     return _page(
       guide: true,
       corps: ContenuLettre(
