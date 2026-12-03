@@ -28,21 +28,20 @@ const i = (n, c = '') => `<i class="ic ${c}" aria-hidden="true">&#x${IC[n]};</i>
 
 // ---------- Personnes (prenoms fictifs) ----------
 const P = {
-  mariam: { n: 'Mariam', l: 'M', c: 3, dr: ['ci', 'fr'], age: 10, classe: 'Classe An-Nour' },
-  yusuf: { n: 'Yusuf', l: 'Y', c: 2, dr: ['manque', 'fr'], age: 8, classe: 'Classe Al-Fajr' },
-  aicha: { n: 'Aïcha', l: 'A', c: 1, dr: ['sn', 'fr'], age: 13, classe: 'Classe Al-Badr' },
-  adam: { n: 'Adam', l: 'A', c: 4, dr: ['ml', 'fr'], age: 6, classe: null },
-  amina: { n: 'Sayyida Amina', l: 'A', c: 1, dr: ['gn'] },
-  fatimah: { n: 'Fatimah', l: 'F', c: 3, dr: ['ci', 'fr'] },
-  salam: { n: 'Salam', l: 'S', c: 2, dr: ['sn', 'be'] },
+  mariam: { n: 'Mariam', l: 'M', c: 3, age: 10, classe: 'Classe An-Nour' },
+  yusuf: { n: 'Yusuf', l: 'Y', c: 2, age: 8, classe: 'Classe Al-Fajr' },
+  aicha: { n: 'Aïcha', l: 'A', c: 1, age: 13, classe: 'Classe Al-Badr' },
+  adam: { n: 'Adam', l: 'A', c: 4, age: 6, classe: null },
+  amina: { n: 'Sayyida Amina', l: 'A', c: 1 },
+  fatimah: { n: 'Fatimah', l: 'F', c: 3 },
+  salam: { n: 'Salam', l: 'S', c: 2 },
 };
-/** Avatar : disque, anneau de selection (hors de la photo), un ou deux drapeaux
- * (origine puis residence) en bas a gauche, point d'etat en bas a droite. */
+/** Avatar : disque, anneau de selection (hors de la photo), point d'etat en bas a droite.
+ * Aucun drapeau sur un avatar (DECISION-DRAPEAUX-2026-12-03). */
 function av(p, { t = 64, pt = '', sel = false, plus = false } = {}) {
   if (plus) return `<span class="av plus" style="--t:${t}px"><span class="disque">${i('plus')}</span></span>`;
-  const drs = (p.dr || []).map((d) => `<span class="dr ${d}"><i></i><i></i><i></i></span>`).join('');
   return `<span class="av${sel ? ' sel' : ''}" style="--t:${t}px"><span class="disque c${p.c}">${p.l}</span>` +
-    `<span class="drs">${drs}</span>${pt ? `<span class="pt ${pt}"></span>` : ''}</span>`;
+    `${pt ? `<span class="pt ${pt}"></span>` : ''}</span>`;
 }
 
 // ---------- Coquille ----------
@@ -134,12 +133,11 @@ function carteSeance({ etat = 'ouverte', p = P.mariam, vue = 'accueil', photo = 
 }
 const afaire = (cls, ic, t, s, bouton, clsB = 'doux') => `<div class="afaire ${cls}"><span class="puce">${i(ic)}</span><div class="txt"><b>${t}</b><span>${s}</span></div><a class="btn petit ${clsB}" href="#">${bouton}</a></div>`;
 function pileAFaire({ complet = true } = {}) {
-  return `<section class="pile" style="gap:8px" id="a-faire"><h2 class="titre-sec">À faire <span class="compte">${complet ? 3 : 1}</span></h2>` +
+  return `<section class="pile" style="gap:8px" id="a-faire"><h2 class="titre-sec">À faire <span class="compte">${complet ? 2 : 1}</span></h2>` +
     afaire('bloquant', 'alerte', 'Aucun appareil prêt pour Mariam', 'Sa séance commence dans 13 min.', 'Connecter', 'ambre') +
-    (complet ? afaire('', 'paiement', 'Paiement de décembre', 'À régler avant le 5 décembre.', 'Payer') + pileSuite() : '') +
+    (complet ? afaire('', 'paiement', 'Paiement de décembre', 'À régler avant le 5 décembre.', 'Payer') : '') +
     `</section>`;
 }
-const pileSuite = () => afaire('', 'langue', 'Pays d’origine de Yusuf', 'Indiquez-le pour afficher son drapeau.', 'Indiquer');
 function carteAvant() {
   return `<section class="carte"><div class="carte-tete">${i('livre')}<h2>Avant le prochain cours<small>Travail à préparer</small></h2></div>` +
     `<div class="tache"><i class="case"></i><div>Réviser les lettres 12 à 17<small>Bibliothèque · Les 28 lettres, page 9</small></div></div>` +
@@ -204,7 +202,7 @@ function ficheEnfant(theme, l) {
     `<a class="btn petit doux" href="#">${i('image')}${l < 600 ? 'Photo' : 'Ajouter une photo'}</a></div></section>` +
     `<div class="groupe-nom">Paramètres de Mariam</div><section class="carte serre">` +
     lg('toque', 'Classe', 'Classe An-Nour · Sayyida Amina') + lg('enfant', 'Interface', 'Interface guidée') + lg('video', 'Caméra', 'Autorisée à la séance suivante') +
-    lg('bouclier', 'Accès Rewayah', 'Actif jusqu’au 31 décembre') + lg('langue', 'Pays et drapeaux', 'Origine : Côte d’Ivoire · Résidence : France') + lg('paiement', 'Finances de Mariam', 'À jour · prochain paiement le 5 janvier') + `</section></div>` +
+    lg('bouclier', 'Accès Rewayah', 'Actif jusqu’au 31 décembre') + `<div class="ligne">${i('langue')}<div class="txt"><b>Pays</b><span><span class="dr fr"><i></i><i></i><i></i></span>France · fuseau horaire de Mariam</span></div></div>` + lg('paiement', 'Finances de Mariam', 'À jour · prochain paiement le 5 janvier') + `</section></div>` +
     `<div class="cote pile"><section class="carte${l >= 600 && l < 840 ? ' plein-l' : ''}"><div class="carte-tete">${i('ecrans')}<h2>Appareils<small>Les appareils autorisés pour Mariam</small></h2></div>` +
     `<div class="ligne">${i('appareil')}<div class="txt"><b>Tablette du salon</b><span>Appareil familial · prêt pour Mariam</span></div><span class="pastille ok petit">Cet appareil</span></div>` +
     `<div class="ligne">${i('appareil')}<div class="txt"><b>Téléphone de Mariam</b><span>Dernière utilisation : 30 novembre, 14:20</span></div><a class="btn petit contour" href="#">Retirer</a></div>` +

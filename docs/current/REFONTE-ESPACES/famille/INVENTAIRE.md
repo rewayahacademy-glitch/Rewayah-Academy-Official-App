@@ -26,7 +26,7 @@ Un élément ne change de place que si une image ou une phrase du directeur le d
 
 | Fonctionnalité | Rôle | Besoins (données, actions) | Fréquence | Imp. | Nature | Placement retenu | Route actuelle |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Choisir le profil regardé | T | Liste des profils du foyer, état court de chacun (« Salle ouverte », « À 18:00 », « Samedi », « Demande »), drapeaux ; un toucher | À chaque ouverture | 1 | PERMANENT | Accueil, première rangée sous le titre ; même rangée sur Famille | `/tuteur` (sélecteur) |
+| Choisir le profil regardé | T | Liste des profils du foyer, état court de chacun (« Salle ouverte », « À 18:00 », « Samedi », « Demande ») ; un toucher | À chaque ouverture | 1 | PERMANENT | Accueil, première rangée sous le titre ; même rangée sur Famille | `/tuteur` (sélecteur) |
 | Voir la prochaine séance | T, E, A | Date, heure chez soi puis heure de La Mecque, durée, classe, enseignant, étape du programme | À chaque séance | 1 | PERMANENT | Accueil, carte de la séance (première carte) ; E et A : carte unique de leur accueil | `/tuteur`, `/eleve`, `/eleve/adulte` |
 | Rejoindre la salle | T, E, A | État « rejoignable » venu du serveur ; bouton plein « Rejoindre avec Mariam » (T), « Rejoindre » (E, A) | À chaque séance | 1 | TEMPORAIRE | Dans la carte de la séance, à la place du bouton « Voir la classe », seulement quand la salle est ouverte | `/salle` |
 | Compte à rebours et pastille « Salle ouverte » | T, E, A | Heure de début, état de la salle | À chaque séance | 1 | TEMPORAIRE | Dans la carte de la séance, ligne du décompte ; la pastille du profil reprend l'état en deux mots | `/tuteur` (signal vert) |
@@ -41,7 +41,6 @@ Un élément ne change de place que si une image ou une phrase du directeur le d
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Aucun appareil prêt pour un enfant | T | Appareils appairés du profil ; « Connecter » | Rare | 1 | OCCASIONNEL | Pile « À faire », première ligne quand une séance approche | `/tuteur/foyer/appairer/:eleveId`, `/tuteur/foyer/appareils` |
 | Paiement du mois | T, A | Montant dû, date limite ; « Payer » | Chaque mois | 1 | OCCASIONNEL | Pile « À faire » ; le détail vit dans Compte, Finances | `/tuteur/foyer/recharge`, `/tuteur/compte/paiements`, `/eleve/finances` |
-| Pays d'origine manquant | T, A | Profil sans pays d'origine ; « Indiquer » | Une fois | 2 | OCCASIONNEL | Pile « À faire », jamais bloquant ; la pastille du drapeau reste en pointillés tant que c'est vide | aucune |
 | Photo à fournir | T, A | Profil sans photo ; « Ajouter la photo » | Une fois | 3 | OCCASIONNEL | Puce sur l'identité de la carte de la séance et de la fiche (comme sur les maquettes du directeur) ; pas dans la pile | `/tuteur/foyer/:eleveId/informations` |
 | Inscription à reprendre | T, A | Étape où l'on s'est arrêté ; « Reprendre » | Une fois | 1 | OCCASIONNEL | Pile « À faire », en tête tant que le dossier n'est pas complet | `/tuteur/inscription-reprise` |
 | Consentement d'observation à donner | T | Demande en attente ; « Lire et répondre » | Rare | 3 | OCCASIONNEL | Pile « À faire » | `/tuteur/compte/consentements` |
@@ -56,7 +55,7 @@ Un élément ne change de place que si une image ou une phrase du directeur le d
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Page de la classe d'un profil | T, E, A | Nom, enseignant, horaire de la semaine, effectif, étape, prochaine séance | Chaque semaine | 2 | PERMANENT | Niveau 2 sous Accueil (« Voir la classe ») et sous Famille (ligne du membre) | `/tuteur/classes/:classeId`, `/tc/groupes` |
 | Horaire de la semaine | T, E, A | Jours, heure chez soi et à La Mecque | Rare | 2 | PERMANENT | Page Classe, colonne de droite | `/tuteur/classes/:classeId/planning` |
-| Camarades de la classe | T, E, A | Prénoms, drapeaux ; rien d'autre | Rare | 3 | PERMANENT | Page Classe (non dessiné dans les maquettes de ce lot). Une classe d'enfants de 6 à 13 ans peut réunir filles et garçons (mixité allumée en production) ; à partir de 14 ans, jamais | aucune |
+| Camarades de la classe | T, E, A | Prénoms ; rien d'autre | Rare | 3 | PERMANENT | Page Classe (non dessiné dans les maquettes de ce lot). Une classe d'enfants de 6 à 13 ans peut réunir filles et garçons (mixité allumée en production) ; à partir de 14 ans, jamais | aucune |
 | Documents de la classe | T, E, A | Documents des cours, page en cours | Chaque semaine | 2 | PERMANENT | Inchangé : ligne « Bibliothèque » sur l'Accueil, sous la carte de la classe ; aussi dans la page Classe ; E et A : Apprendre, onglet Bibliothèque | `/tuteur/classes/:classeId/ressources`, `/tc/bibliotheque` |
 | Progression dans le programme | T, E, A | Étape, lettres, règles, sourates vues | Chaque mois | 2 | PERMANENT | Page Classe, section « Où en est Mariam » ; E et A : Apprendre, onglet Programme | `/tuteur/classes/:classeId/progression`, `/tuteur/parcours/:eleveId`, `/eleve/apprendre` |
 | Dernière séance | T, A | Présence, point de fin de séance de l'enseignant, qualité du réseau si elle est mesurée | À chaque séance | 2 | PERMANENT | Inchangé : Accueil, sous la carte de la classe et le travail ; lien « Voir l'historique » | `/tuteur/seances/:seanceId` |
@@ -80,13 +79,13 @@ Un élément ne change de place que si une image ou une phrase du directeur le d
 | Fonctionnalité | Rôle | Besoins (données, actions) | Fréquence | Imp. | Nature | Placement retenu | Route actuelle |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Voir tous les profils du foyer | T | Membres, classe ou demande de chacun, prochain cours, ce qui manque | Chaque semaine | 2 | PERMANENT | Onglet Famille : résumé en trois chiffres, puis une ligne par membre | `/tuteur/foyer` |
-| Ajouter un profil élève | T | Prénom, date de naissance, pays d'origine et de résidence | Rare | 2 | PERMANENT | Dernière case de la rangée des profils ; bouton « Ajouter » de l'en-tête de Famille | `/tuteur/foyer/ajouter` |
+| Ajouter un profil élève | T | Prénom, date de naissance | Rare | 2 | PERMANENT | Dernière case de la rangée des profils ; bouton « Ajouter » de l'en-tête de Famille | `/tuteur/foyer/ajouter` |
 | Fiche d'un enfant | T | Identité, matricule, classe, progression, appareils, paiement | Chaque mois | 2 | PERMANENT | Niveau 2 sous Famille | `/tuteur/foyer/:eleveId` |
 | Modifier l'identité (photo, pays, date de naissance) | T, A | Champs du profil | Rare | 3 | PERMANENT | Fiche enfant, carte « Identité », bouton « Modifier » | `/tuteur/foyer/:eleveId/informations`, `/tuteur/foyer/:eleveId/inscription` |
 | Interface guidée, couleur du profil, caméra | T | Réglages par profil | Rare | 3 | PERMANENT | Fiche enfant, « Paramètres de Mariam » | `/tuteur/foyer/:eleveId/interface`, `/couleur`, `/camera` |
 | Accès de l'enfant : code PIN, appareils | T | Appareils appairés, code ; « Changer le code », « Retirer » | Rare | 2 | PERMANENT | Fiche enfant, carte « Appareils » ; vue d'ensemble dans Famille, « Appareil familial » | `/tuteur/foyer/:eleveId/acces`, `/tuteur/foyer/:eleveId/appareils`, `/tuteur/foyer/appareils` |
 | Ouvrir l'espace de l'élève sur cet appareil | T, E | Choix du profil, code PIN | Chaque semaine (appareil partagé) | 1 | PERMANENT | Famille, carte « Appareil familial » ; sur l'appareil partagé, écran « Qui apprend aujourd'hui ? » puis code PIN | `/connexion/eleve`, `/connexion/eleve/code`, `/connexion/eleve/scanner` |
-| Drapeaux de chaque personne | T, E, A | Pays d'origine, pays de résidence | Toujours | 2 | PERMANENT | Une ou deux pastilles en bas à gauche de chaque avatar (origine, puis résidence si elle diffère) | aucune (composant unique à venir dans `lib/core`) |
+| Drapeau d'une personne | T, E, A | Un seul pays, celui du fuseau horaire | Rare | 3 | PERMANENT | Détail d'un profil seulement, avec le nom du pays écrit ; jamais sur un avatar. Drapeaux : voir `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (directeur, 03/12/2026) : aucun drapeau sur un avatar ; un seul drapeau, dans le détail d'un profil, avec le nom du pays écrit ; un seul pays, celui du fuseau horaire. | aucune |
 
 ## 6. Messages, compte, argent
 

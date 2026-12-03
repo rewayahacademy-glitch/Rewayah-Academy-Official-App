@@ -48,13 +48,12 @@ entraîné une correction puis une nouvelle capture.
 ## 3. Défauts restants, connus et acceptés
 
 1. Fiche enfant à 412 : « 10 ans · Classe An-Nour » passe à la ligne à côté du bouton « Photo ».
-2. Les drapeaux sont gros sur les avatars de 28 (enseignant dans la carte) : à régler avec le composant
-   réel.
+2. Drapeaux : voir `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (directeur, 03/12/2026) : aucun drapeau sur un avatar ; un seul drapeau, dans le détail d'un profil, avec le nom du pays écrit ; un seul pays, celui du fuseau horaire.
 3. Le pavé du code PIN emploie une croix pour effacer, faute de l'icône d'effacement dans la police
    embarquée.
 4. À l'ordinateur, un écran court (suivi d'une demande, états) laisse un grand vide sous le contenu.
    C'est préférable à des cartes étirées, mais cela reste vide.
-5. Les drapeaux sont trois bandes de couleur simplifiées, pas les vrais drapeaux.
+5. Le drapeau de la fiche d'un enfant est un dessin simplifié en trois bandes, pas le vrai drapeau.
 6. Les cadres ont une hauteur fixe par format : le trait pointillé marque le pli, le contenu continue
    dessous.
 7. La liste des camarades de la classe (avec la mixité des 6 à 13 ans) est dans l'inventaire mais n'est
@@ -72,7 +71,7 @@ est dans `ARCHITECTURE.md` §9. Il reste ces écarts de détail :
 | 3 | Second fuseau : Abidjan (image 5) | « À La Mecque » en second | Décision HORLOGE-ET-LIEU du 12/11/2026 |
 | 4 | « Avant / Après la séance » | « Avant le prochain cours · Travail à préparer » | `mots-rewayah` et le titre de l'écran actuel |
 | 5 | « Ajouter un enfant » | « Ajouter un profil élève » | `mots-rewayah` |
-| 6 | Une alerte | Une pile « À faire » de trois lignes au plus | La même place ; elle accueille aussi le paiement et le pays d'origine |
+| 6 | Une alerte | Une pile « À faire » de trois lignes au plus | La même place ; elle accueille aussi le paiement |
 | 7 | Icônes dans des carrés teintés (image 1, résumé de Famille) | Chiffres seuls, sans carré | Interdit du directeur du 03/12 (voir §6) |
 | 8 | Réseau affiché | Affiché, mais **non mesuré aujourd'hui** | À trancher |
 | 9 | Ni Bibliothèque ni Finances sur l'Accueil (images 8, 11, 12) | Les deux y sont, à leur place actuelle | Il n'a pas dit de les retirer |
@@ -109,7 +108,7 @@ Ce qui a été retiré :
    entier ambre très pâle avec un mot.
 2. **Icônes dans un rond teinté** : les ronds lilas de chaque ligne de la pile « À faire » ; l'icône reste
    seule, sans fond.
-3. **Dégradés** : les six drapeaux étaient peints par dégradé à paliers ; ils sont faits de trois bandes
+3. **Dégradés** : le drapeau était peint par dégradé à paliers ; il est fait de trois bandes
    pleines.
 4. **Ombres et lueurs** : le reflet intérieur des cartes ; le halo lilas de l'étape en cours de la frise ;
    les anneaux faits par ombre (badges, points d'état, drapeaux, boutons à contour) sont de simples

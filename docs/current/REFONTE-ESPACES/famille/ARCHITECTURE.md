@@ -75,23 +75,13 @@ nulle part, et l'anneau passe sur l'icône.
 2. **Les notifications n'ont qu'une place : la cloche.** Le cercle Compte ne porte ni halo ni point.
 3. **Un compteur ne compte qu'une chose** : celui de la cloche, les notifications non lues.
 4. **L'anneau de sélection d'un profil** se dessine à l'extérieur de la photo, avec un espace de 2 points
-   entre les deux. Il ne recouvre jamais le visage ni les drapeaux.
-5. **Trois signes autour d'un avatar, trois places fixes** : l'anneau (sélection) tout autour, les
-   drapeaux en bas à gauche, le point d'état en bas à droite. Ils ne se touchent pas.
+   entre les deux. Il ne recouvre jamais le visage.
+5. **Deux signes autour d'un avatar, deux places fixes** : l'anneau (sélection) tout autour, le point
+   d'état en bas à droite. Ils ne se touchent pas. Aucun drapeau sur un avatar.
 
-### Les drapeaux (directeur, 03/12/2026)
+### Les drapeaux
 
-Chaque personne porte son drapeau partout : enfants, enseignant, titulaire, camarades.
-
-- Une pastille : le pays d'origine. Deux pastilles quand le pays de résidence diffère : origine puis
-  résidence, la seconde chevauchant un peu la première.
-- Toujours en bas à gauche de l'avatar. Taille proportionnelle à l'avatar, jamais moins de 12 points.
-- Le pays d'origine est obligatoire. Quand il manque, la pastille est un cercle en pointillés, et la pile
-  « À faire » porte la ligne « Pays d'origine de Yusuf · Indiquer ». Cette ligne ne bloque jamais
-  l'accueil ni la séance.
-- Le lecteur d'écran dit le nom du pays (« Mariam, Côte d'Ivoire, vit en France »).
-- Le composant réel sera unique et construit dans `lib/core` par une autre session ; les drapeaux des
-  maquettes sont des dessins simplifiés.
+Drapeaux : voir `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (directeur, 03/12/2026) : aucun drapeau sur un avatar ; un seul drapeau, dans le détail d'un profil, avec le nom du pays écrit ; un seul pays, celui du fuseau horaire.
 
 ## 3. Les règles de placement
 
@@ -123,13 +113,13 @@ cours ». 6. « Dernière séance ». 7. « Finances de Mariam ». Sur grand éc
 les deux colonnes.
 
 **Famille.** 1. Résumé en trois chiffres (profils élèves, appareil familial, à traiter). 2. « Profils
-élèves » : une ligne par membre (avatar et drapeaux, âge et classe, appareils, état, chevron).
+élèves » : une ligne par membre (avatar, âge et classe, appareils, état, chevron).
 3. [droite] « Appareil familial » (l'appareil partagé, « Gérer »). 4. [droite] « Actions utiles »
 (connecter un appareil, demander une classe, inviter un second parent, demander une pause d'un mois).
 « Ajouter » est le bouton de l'en-tête.
 
 **Fiche enfant.** 1. Identité (photo, prénom, âge, classe, matricule, bouton « Photo »).
-2. « Paramètres de Mariam » : classe, Interface guidée, caméra, accès, pays et drapeaux, finances du
+2. « Paramètres de Mariam » : classe, Interface guidée, caméra, accès, pays (un drapeau et son nom), finances du
 profil, une ligne chacun. 3. [droite] « Appareils » (liste, « Retirer », « Connecter un appareil »).
 4. [droite] Note sur le choix du profil et le code PIN.
 
@@ -190,10 +180,10 @@ profils. Les noms sont des propositions, aucune de ces fonctions n'existe.
 
 | Écran | Lecture unique attendue | Elle rend |
 | :--- | :--- | :--- |
-| Accueil famille | `accueil_famille` | Pour chaque profil : identité, drapeaux, état court, situation (séance, salle, demande), enseignant, travail à préparer, dernière séance ; pour le foyer : la pile « À faire » triée, le compteur de la cloche |
+| Accueil famille | `accueil_famille` | Pour chaque profil : identité, état court, situation (séance, salle, demande), enseignant, travail à préparer, dernière séance ; pour le foyer : la pile « À faire » triée, le compteur de la cloche |
 | Famille | `foyer_resume` | Les trois chiffres, une ligne par membre avec ses appareils et son état, l'appareil familial |
 | Fiche enfant | `fiche_eleve(eleve)` | Identité, progression, classe et prochaine séance, appareils et réglages, paiement du profil |
-| Classe | `classe_famille(classe, eleve)` | En-tête, prochaine séance, travail, documents des cours, horaire, camarades avec drapeaux |
+| Classe | `classe_famille(classe, eleve)` | En-tête, prochaine séance, travail, documents des cours, horaire, camarades |
 | Historique | `historique_famille(profil, mois, page)` | Une page de vingt séances, déjà jointe à la classe, à l'enseignant et au point de fin de séance |
 | Compte | `compte_titulaire` | Identité, solde et dernier paiement, appareils, préférences |
 | Suivi d'une demande | `suivi_demande(demande)` | Étape, phrase, proposition éventuelle, rappel de la demande |
@@ -206,7 +196,6 @@ Règles qui vont avec :
   l'écran.
 - L'état « Salle ouverte » arrive par l'abonnement temps réel déjà ouvert, pas par un nouvel appel
   périodique.
-- Les drapeaux sont des images locales : le serveur ne rend que deux codes de pays.
 - Hors ligne, on montre la dernière charge connue avec son heure.
 
 ## 7. Grammaire commune avec l'enseignant (D2)
@@ -220,7 +209,7 @@ Pour que les deux espaces se ressemblent, D1 propose à D2 de partager :
 3. La même première carte : « ce qui vient maintenant » (la séance), avec le temporaire dedans.
 4. La même pile « À faire », triée par gravité, un bouton par ligne.
 5. Les mêmes seuils et la même colonne (80, puis 256), la même colonne de droite (320, puis 360).
-6. Le même avatar : anneau dehors, drapeaux en bas à gauche, point d'état en bas à droite.
+6. Le même avatar : anneau dehors, point d'état en bas à droite, aucun drapeau.
 
 D1 n'a pas lu le travail de D2 : cette liste est une offre, pas un accord.
 
@@ -254,8 +243,7 @@ pilote sont marquées « rapportée ».
 | Barre du bas au téléphone | Barre flottante (`_BarreFlottante`) → barre posée en bas, avec une ombre légère | Images 1, 3, 8, 12 ; remarque du PDF, rapportée : la barre du bas a besoin d'une petite ombre |
 | Halo du cercle Compte | Halo de notification sur le cercle Compte (`EtatHaloCompte`) → retiré ; les notifications ne sont que dans la cloche | Remarque du PDF, rapportée : le halo du profil annonce une notification et ne mène nulle part, l'anneau passe sur l'icône |
 | Alerte « Aucun appareil prêt » et les autres demandes de geste | Bandeau en pleine largeur au-dessus des cartes, et cartes empilées avant la grille (`CarteSuiviAttente`, `CarteDemandePresentation`, `InviteConsentementObservation`, `LigneWhatsappFamille`) → une seule pile « À faire » : sous la carte de la séance au téléphone, en tête de la colonne de droite sur grand écran | Images 8 et 12 (l'alerte sous la carte), image 11 (l'alerte en tête de la colonne de droite) ; « tout est éparpillé » ; demande rapportée : classer le temporaire, l'occasionnel et le permanent, l'important d'abord |
-| Pays d'origine manquant | Nulle part → une ligne de la pile « À faire » | Précision du directeur du 03/12 à 21 h 05, rapportée : le pays d'origine est obligatoire, on le demande dans la pile des choses à faire, sans bloquer l'accueil |
-| Drapeaux | Nulle part chez la famille → une ou deux pastilles en bas à gauche de chaque avatar | « Chacun doit avoir son drapeau affiché à côté de lui dans toute l'app. » |
+| Drapeaux | Nulle part chez la famille | Voir `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (directeur, 03/12/2026) : aucun drapeau sur un avatar ; un seul drapeau, dans le détail d'un profil, avec le nom du pays écrit ; un seul pays, celui du fuseau horaire. |
 | Demande de classe d'un profil sans classe | Carte à part au-dessus de la grille (`CarteSuiviAttente`) → à la place de la carte de la séance de ce profil | « tout est éparpillé ». **Source faible** : aucune image ne montre ce cas. À confirmer par le directeur ; sinon la carte revient au-dessus |
 | Tablette en portrait | Même grille que le paysage, rétrécie → une colonne pleine largeur, deux cartes côte à côte en bas | Image 14 et remarque du PDF, rapportée : la tablette en portrait est trop étroite, c'est un paysage rétréci |
 | « Dernière séance » et « Finances » sur grand écran | Chacune sur toute la largeur → côte à côte, même rang, même ordre | Règle du directeur : jamais une carte de téléphone étirée sur toute la largeur. L'ordre et la place ne changent pas, seule la largeur |
