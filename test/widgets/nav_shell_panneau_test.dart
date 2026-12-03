@@ -211,25 +211,36 @@ void main() {
       expect(find.text(t.compte.deconnexion), findsNothing);
     });
 
-    testWidgets('avec un halo : « En ce moment » en tete du menu', (
+    // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
+    // part ») : l'entree du halo reste en tete du menu, a la meme place, mais
+    // porte le titre du halo (« 2 nouveautes a lire ») et mene tout droit a
+    // sa page, au lieu d'ouvrir la feuille intermediaire « En ce moment ».
+    testWidgets('avec un halo : son titre en tete du menu, et il y mene', (
       WidgetTester tester,
     ) async {
-      final List<EtatHaloCompte> touches = <EtatHaloCompte>[];
+      final List<String> allers = <String>[];
       tester.view.physicalSize = const Size(1440, 900);
+      final EtatHaloCompte halo = EtatHaloCompte.nouveau(
+        nombre: 2,
+        chemin: '/notifications',
+      );
       await _monter(
         tester,
         taille: const Size(1440, 900),
-        halo: EtatHaloCompte.nouveau(nombre: 2, chemin: '/notifications'),
+        halo: halo,
+        onAller: allers.add,
       );
-      expect(touches, isEmpty);
       await tester.tap(_pied());
       await tester.pumpAndSettle();
-      final Finder enCeMoment = find.text(t.nav.halo.enCeMoment);
-      expect(enCeMoment, findsOneWidget);
+      final Finder entree = find.text(halo.titre);
+      expect(entree, findsOneWidget);
       expect(
-        tester.getTopLeft(enCeMoment).dy,
+        tester.getTopLeft(entree).dy,
         lessThan(tester.getTopLeft(find.text(t.commun.theme.sombre)).dy),
       );
+      await tester.tap(entree);
+      await tester.pumpAndSettle();
+      expect(allers, contains('/notifications'));
     });
   });
 
