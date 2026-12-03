@@ -24,6 +24,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
 import 'page_madina_15.dart';
+import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
 import 'textes_lecteur_coran.dart';
 
@@ -424,15 +425,21 @@ class _ContenuDePage extends ConsumerWidget {
     return switch (vue.etat) {
       // LIVRES-2 : la page (texte et mise en page) arrive du moteur des
       // livres ; pendant l'attente, le squelette, comme pour la police.
-      EtatLecteur.chargement => const Skeleton.texte(lignes: 6),
+      // CHARGEMENT-CODE-1 : passe 20 s sans reponse, la page est dite « pas
+      // arrivee », sans cause (A8).
+      EtatLecteur.chargement => AttentePageCoran(
+        page: vue.numero,
+        attente: const Skeleton.texte(lignes: 6),
+        onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+        registre: registrePageNonArrivee(enrobage),
+      ),
+      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
       EtatLecteur.indisponible => EtatSansTexteLecteur(
-        EmptyState(
-          message: t.eleve.coran.indisponible,
-          invitation:
-              enrobage?.indisponibleDetail ?? t.eleve.coran.indisponibleDetail,
-          icone: AppIcons.horsLigne,
-          libelleAction: t.eleve.coran.reessayer,
-          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
+        PageNonArrivee(
+          page: vue.numero,
+          cause: vue.causeEchec ?? CauseEchecPage.inconnue,
+          onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+          registre: registrePageNonArrivee(enrobage),
         ),
       ),
       EtatLecteur.corpusAbsent => EtatSansTexteLecteur(

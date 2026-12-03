@@ -13,13 +13,54 @@ import 'plateforme_livres_autre.dart'
 import 'ressource_livre.dart';
 
 /// Pourquoi une ressource n'a pas pu etre donnee.
+///
+/// CHARGEMENT-CODE-1 (03/12/2026, K-59, LOT-DEPOT-SIMPLE : « jamais
+/// « connexion » pour un refus du serveur ») : une cause par fait prouve, et
+/// [inconnue] quand on ne sait pas. Avant ce lot, tout echec du telechargement
+/// etait range en [reseau], refus du serveur compris.
 enum MotifEchecLivre {
-  /// Le fichier n'a pas pu etre telecharge (hors ligne, serveur).
+  /// Aucune reponse n'est arrivee : le transport a echoue (appareil hors
+  /// ligne, reseau coupe ou trop lent).
   reseau,
+
+  /// Le serveur a repondu, par un refus (un statut autre que 200).
+  serveur,
 
   /// Le fichier recu n'est pas celui du catalogue.
   integrite,
+
+  /// La lecture a echoue sans cause connue : on ne la devine pas.
+  inconnue,
 }
+
+/// Le serveur a repondu, mais par un refus : le fichier n'est pas venu.
+class RefusServeurLivre implements Exception {
+  /// Cree le refus.
+  const RefusServeurLivre(this.statut, this.adresse);
+
+  /// Le statut HTTP rendu.
+  final int statut;
+
+  /// L'adresse demandee.
+  final Uri adresse;
+
+  @override
+  String toString() => 'RefusServeurLivre($statut, $adresse)';
+}
+
+/// La cause d'un echec de lecture, d'apres l'erreur levee.
+///
+/// - [EchecLivre] : sa cause ;
+/// - [RefusServeurLivre] : le serveur a refuse ;
+/// - `http.ClientException` : le transport a echoue (le paquet `http` y range
+///   l'erreur de socket sur l'appareil et l'erreur de requete du navigateur) ;
+/// - tout le reste : [MotifEchecLivre.inconnue], jamais une cause devinee.
+MotifEchecLivre motifEchecDe(Object? erreur) => switch (erreur) {
+  EchecLivre(:final MotifEchecLivre motif) => motif,
+  RefusServeurLivre() => MotifEchecLivre.serveur,
+  http.ClientException() => MotifEchecLivre.reseau,
+  _ => MotifEchecLivre.inconnue,
+};
 
 /// Une ressource qui n'a pas pu etre donnee.
 class EchecLivre implements Exception {
@@ -151,7 +192,7 @@ class ChargeurLivres {
           await _telecharger(await resoudre()),
       };
     } on Object catch (erreur) {
-      throw EchecLivre(MotifEchecLivre.reseau, '${r.id} : $erreur');
+      throw EchecLivre(motifEchecDe(erreur), '${r.id} : $erreur');
     }
     if (!await _intacte(r, recus)) {
       if (r.source is SourceApplication) {
@@ -232,7 +273,8 @@ class ChargeurLivres {
   static Future<Uint8List> _telechargerParDefaut(Uri adresse) async {
     final http.Response r = await http.get(adresse);
     if (r.statusCode != 200) {
-      throw http.ClientException('statut ${r.statusCode}', adresse);
+      // Une reponse est arrivee : le reseau a marche, le serveur a refuse.
+      throw RefusServeurLivre(r.statusCode, adresse);
     }
     return r.bodyBytes;
   }

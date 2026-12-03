@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -27,6 +28,7 @@ class _FauxCoran implements ServiceCoran {
     this.catalogue,
     this.pagesDeReference = const <String, int>{},
     this.delai = Duration.zero,
+    this.erreurs = const <int, Object>{},
   });
 
   /// Le temps que met une page a arriver.
@@ -35,6 +37,9 @@ class _FauxCoran implements ServiceCoran {
   /// vide, et **l'etat de chargement n'existe jamais** : c'est la meme raison
   /// qui fait exister `FauxServiceEnseignant.delai` dans le harnais.
   final Duration delai;
+
+  /// CHARGEMENT-CODE-1 : les pages dont la lecture leve cette erreur.
+  final Map<int, Object> erreurs;
 
   /// Les versets par page. Une page absente rend `null` : lecture impossible.
   /// Une page presente et vide dit que le corpus n'est pas importe.
@@ -65,6 +70,8 @@ class _FauxCoran implements ServiceCoran {
     if (delai > Duration.zero) {
       await Future<void>.delayed(delai);
     }
+    final Object? erreur = erreurs[numero];
+    if (erreur != null) throw erreur;
     final List<VersetCoran>? versets = pages[numero];
     return versets == null ? null : PageCoran(numero: numero, versets: versets);
   }
@@ -627,6 +634,44 @@ void main() {
       expect(find.text(t.enseignant.salle.echecPresentation), findsOneWidget);
     });
 
+    // CHARGEMENT-CODE-1 : une PAGE qui n'a pas pu etre lue parle d'une page,
+    // et dit sa cause ; « ce verset » ne vaut que pour un verset choisi.
+    // Phrases en clair : ce test se compile aussi sur `main`, ou il echoue.
+    testWidgets('une page suivante illisible se dit comme une page, avec sa '
+        'cause, et rien ne part', (WidgetTester tester) async {
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await moteur.rejoindre(_acces());
+      final _FauxCoran coran = _FauxCoran(
+        pages: <int, List<VersetCoran>>{
+          42: <VersetCoran>[_verset(sourate: 2, numero: 255, page: 42)],
+        },
+        catalogue: const <Sourate>[_baqara],
+        erreurs: <int, Object>{43: http.ClientException('coupure')},
+      );
+      await _monter(
+        tester,
+        surcharges: _surcharges(moteur: moteur, coran: coran),
+      );
+      moteur.publierContenu(_contenu());
+      await tester.pumpAndSettle();
+
+      await tester.tap(_fleche('nav-suivant'));
+      await tester.pumpAndSettle();
+
+      expect(moteur.contenusPresentesDemandes, isEmpty);
+      expect(find.text(t.enseignant.salle.echecPresentation), findsNothing);
+      expect(
+        find.textContaining(
+          "La page 43 n'a pas pu être lue. Rien n'a été envoyé à votre classe.",
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('le réseau est peut-être lent ou coupé'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('le texte qui arrive se dit par un squelette', (
       WidgetTester tester,
     ) async {
@@ -683,7 +728,10 @@ void main() {
       moteur.publierContenu(_contenu());
       await tester.pumpAndSettle();
 
-      expect(find.text(t.enseignant.salle.pageIndisponible), findsOneWidget);
+      expect(
+        find.text(t.tc.coran.echecPage.titreArrivee(page: 42)),
+        findsOneWidget,
+      );
       expect(find.text(t.commun.reessayer), findsOneWidget);
       // La reference reste : le groupe voit toujours cette page, meme si le
       // texte n'est pas arrive jusqu'ici.

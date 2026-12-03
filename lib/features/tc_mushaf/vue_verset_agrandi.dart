@@ -18,6 +18,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
+import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
 import 'texte_continu_mushaf.dart';
 import 'textes_lecteur_coran.dart';
@@ -139,14 +140,13 @@ class _EtatNonLisible extends ConsumerWidget {
           icone: AppIcons.rienAAfficher,
         ),
       ),
+      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
       EtatLecteur.indisponible || EtatLecteur.lecture => EtatSansTexteLecteur(
-        EmptyState(
-          message: t.eleve.coran.indisponible,
-          invitation:
-              enrobage?.indisponibleDetail ?? t.eleve.coran.indisponibleDetail,
-          icone: AppIcons.horsLigne,
-          libelleAction: t.eleve.coran.reessayer,
-          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
+        PageNonArrivee(
+          page: vue.numero,
+          cause: vue.causeEchec ?? CauseEchecPage.inconnue,
+          onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
+          registre: registrePageNonArrivee(enrobage),
         ),
       ),
     };

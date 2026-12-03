@@ -1,0 +1,409 @@
+// CHARGEMENT-CODE-1 (03/12/2026) : une page du Coran qui n'arrive pas dit sa
+// vraie cause (K-59 ; LOT-DEPOT-SIMPLE : « jamais « connexion » pour un refus
+// du serveur »). Phrases : `REFONTE-ESPACES/chargement-supports/SPEC.md` §3.2
+// a §3.4, arbitrages A4, A5, A8, A13.
+//
+// Les erreurs sont fabriquees par le VRAI chargeur des livres (reponse 403,
+// coupure du transport, fichier qui ne correspond pas a son empreinte), puis
+// levees par la mise en page : le chemin est celui de l'application, de la
+// reponse du serveur jusqu'a la phrase a l'ecran.
+//
+// Les phrases attendues sont ecrites en clair (francais) : ces tests se
+// compilent aussi sur `main`, ou ils echouent, ce qui prouve le defaut.
+//
+// Ce que ces tests ne prouvent pas : la production (seul le directeur la
+// prouve), un vrai reseau, un vrai navigateur.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
+import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
+import 'package:rewayah_academy/core/widgets/skeleton.dart';
+import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
+import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
+import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
+
+import '../../capture/outil_capture.dart';
+import '../../support/mushaf_15l.dart';
+
+const int _page = 544;
+
+/// Une ressource qu'on va chercher a une adresse (le telechargement reel du
+/// chargeur, `http.get`).
+RessourceLivre _aAdresse() => RessourceLivre(
+  id: 'madina15-test',
+  nature: NatureRessource.donnees,
+  source: SourceAdresse(
+    () async => Uri.parse('https://livres.invalid/madina15.json'),
+  ),
+  empreinte: 'a' * 64,
+  taille: 4,
+);
+
+/// L'erreur que le vrai chargeur leve quand le client HTTP repond par
+/// [reponse].
+Future<Object> _erreurDuChargeur(MockClientHandler reponse) async {
+  try {
+    await http.runWithClient(
+      () => ChargeurLivres(depot: DepotLivresMemoire()).obtenir(_aAdresse()),
+      () => MockClient(reponse),
+    );
+  } on Object catch (erreur) {
+    return erreur;
+  }
+  throw StateError('le chargeur aurait du echouer');
+}
+
+/// L'erreur que le vrai chargeur leve pour un fichier du site qui ne
+/// correspond pas a son empreinte.
+Future<Object> _erreurIntegrite() async {
+  try {
+    await ChargeurLivres(
+      depot: DepotLivresMemoire(),
+      lireWeb: (String _) async => Uint8List.fromList(utf8.encode('faux')),
+    ).obtenir(
+      RessourceLivre(
+        id: 'madina15-p541',
+        nature: NatureRessource.donnees,
+        source: const SourceWeb('livres/madina15-p541.json'),
+        empreinte: 'b' * 64,
+        taille: 4,
+      ),
+    );
+  } on Object catch (erreur) {
+    return erreur;
+  }
+  throw StateError('le chargeur aurait du refuser le fichier');
+}
+
+late Object _refus;
+late Object _coupure;
+late Object _integrite;
+
+/// La mise en page de l'application, en panne a la demande, ou retenue.
+class _MiseEnPagePilotable extends LayoutMadina15 {
+  _MiseEnPagePilotable({this.panne})
+    : super(chargeur: ChargeurLivres(depot: DepotLivresMemoire()));
+
+  Object? panne;
+  Completer<void>? retenue;
+
+  @override
+  Future<LayoutPage?> layoutDe(int numeroPage) async {
+    final Completer<void>? r = retenue;
+    if (r != null) await r.future;
+    final Object? p = panne;
+    if (p != null) throw p;
+    return super.layoutDe(numeroPage);
+  }
+}
+
+/// Le reseau de l'appareil, que le test coupe et retablit.
+final class _Reseau {
+  final StreamController<bool> flux = StreamController<bool>.broadcast();
+  bool horsLigne = false;
+
+  Override get surcharge => horsLigneProvider.overrideWith((Ref _) async* {
+    yield horsLigne;
+    yield* flux.stream;
+  });
+
+  void poser({required bool horsLigne}) {
+    this.horsLigne = horsLigne;
+    flux.add(horsLigne);
+  }
+}
+
+/// Monte le lecteur (`VuePageMushaf`) ou la page de la salle.
+Future<void> _monter(
+  WidgetTester tester, {
+  required PortLayoutMushaf miseEnPage,
+  bool salle = false,
+  bool police = true,
+  _Reseau? reseau,
+  Size taille = const Size(412, 915),
+}) async {
+  fixerVueCapture(tester, taille, 1);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    hoteCapture(
+      Scaffold(
+        body: SizedBox(
+          height: taille.height,
+          child: salle
+              ? const PageCoranSalle(numero: _page, surCarte: true)
+              : const VuePageMushaf(),
+        ),
+      ),
+      surcharges: <Override>[
+        ...surchargesMadina15(
+          page: _page,
+          layout: miseEnPage,
+          policeMushaf: police,
+        ),
+        (reseau ?? _Reseau()).surcharge,
+      ],
+    ),
+  );
+  for (int i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Le texte de [finder] qui contient [extrait], pour un message d'echec.
+Finder _contient(String extrait) => find.textContaining(extrait);
+
+const String _phraseReseauDAvant = 'Dès que le réseau revient';
+const String _reessayer = 'Réessayer';
+
+void main() {
+  setUpAll(() async {
+    await chargerPoliceMadina15();
+    _refus = await _erreurDuChargeur(
+      (http.Request _) async => http.Response('refus', 403),
+    );
+    _coupure = await _erreurDuChargeur(
+      (http.Request _) async => throw http.ClientException('coupure'),
+    );
+    _integrite = await _erreurIntegrite();
+  });
+
+  setUp(() => LocaleSettings.setLocale(AppLocale.fr));
+
+  group('Le chargeur des livres range chaque echec sous sa vraie cause', () {
+    test('un refus du serveur (403) est un refus, jamais le reseau', () {
+      expect(_refus, isA<EchecLivre>());
+      expect((_refus as EchecLivre).motif.name, 'serveur');
+    });
+
+    test('une coupure du transport est le reseau', () {
+      expect((_coupure as EchecLivre).motif.name, 'reseau');
+    });
+
+    test('un fichier qui ne correspond pas a son empreinte est refuse', () {
+      expect((_integrite as EchecLivre).motif.name, 'integrite');
+    });
+  });
+
+  group('Le lecteur dit une phrase vraie par cause', () {
+    testWidgets('reseau : la page n est pas arrivee, le reseau est peut-etre '
+        'lent ou coupe, et « Reessayer »', (WidgetTester tester) async {
+      await _monter(tester, miseEnPage: _MiseEnPagePilotable(panne: _coupure));
+      expect(find.text("La page $_page n'est pas arrivée"), findsOneWidget);
+      expect(
+        _contient('le réseau est peut-être lent ou coupé'),
+        findsOneWidget,
+      );
+      expect(find.text(_reessayer), findsOneWidget);
+      expect(_contient(_phraseReseauDAvant), findsNothing);
+    });
+
+    testWidgets('refus du serveur : jamais le reseau de l eleve', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, miseEnPage: _MiseEnPagePilotable(panne: _refus));
+      expect(
+        find.text("La page $_page ne s'ouvre pas pour l'instant"),
+        findsOneWidget,
+      );
+      expect(_contient("Ce n'est pas ton réseau"), findsOneWidget);
+      expect(_contient(_phraseReseauDAvant), findsNothing);
+      expect(_contient('lent ou coupé'), findsNothing);
+      expect(find.text(_reessayer), findsOneWidget);
+    });
+
+    testWidgets('integrite : le fichier recu n a pas ete utilise', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panne: _integrite),
+      );
+      expect(
+        find.text("La page $_page n'a pas pu être vérifiée"),
+        findsOneWidget,
+      );
+      expect(_contient("il n'a pas été utilisé"), findsOneWidget);
+      expect(_contient(_phraseReseauDAvant), findsNothing);
+      expect(find.text(_reessayer), findsOneWidget);
+    });
+
+    testWidgets('20 s sans reponse : la page n est pas arrivee, sans cause, '
+        'et « Reessayer » relit la page', (WidgetTester tester) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+        ..retenue = Completer<void>();
+      await _monter(tester, miseEnPage: miseEnPage);
+      expect(find.byType(Skeleton), findsWidgets);
+
+      await tester.pump(const Duration(seconds: 19));
+      expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text("La page $_page n'est pas arrivée"), findsOneWidget);
+      // Aucune cause : on ne la connait pas (A8).
+      expect(find.text('Réessaie.'), findsOneWidget);
+      expect(_contient('réseau'), findsNothing);
+      expect(_contient('académie'), findsNothing);
+
+      miseEnPage.retenue = null;
+      await tester.tap(find.text(_reessayer));
+      await stabiliser(tester);
+      expect(find.byType(PageMadina15), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('hors ligne : pas de bouton, et la page se rouvre d elle-meme '
+        'au retour du reseau', (WidgetTester tester) async {
+      final _Reseau reseau = _Reseau()..horsLigne = true;
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+        panne: _coupure,
+      );
+      await _monter(tester, miseEnPage: miseEnPage, reseau: reseau);
+      expect(
+        find.text("La page $_page n'est pas encore gardée sur cet appareil"),
+        findsOneWidget,
+      );
+      expect(find.text(_reessayer), findsNothing);
+
+      miseEnPage.panne = null;
+      reseau.poser(horsLigne: false);
+      await stabiliser(tester);
+      expect(find.byType(PageMadina15), findsOneWidget);
+      await tester.pump(const Duration(seconds: 30));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('La salle', () {
+    testWidgets('police : sa phrase seulement quand c est la police qui '
+        'manque ; une page refusee dit sa cause', (WidgetTester tester) async {
+      // La police manque, la page est la : la phrase de l'ecriture.
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(),
+        salle: true,
+        police: false,
+      );
+      expect(find.text(t.salle.coran.indisponible), findsOneWidget);
+
+      // La police est la, la page est refusee : la cause de la page, jamais
+      // la phrase de l'ecriture (le defaut de `page_coran_salle.dart`).
+      await tester.pumpWidget(const SizedBox());
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panne: _refus),
+        salle: true,
+      );
+      expect(find.text(t.salle.coran.indisponible), findsNothing);
+      expect(
+        find.text("La page $_page ne s'ouvre pas pour l'instant"),
+        findsOneWidget,
+      );
+      expect(_contient('Le cours continue'), findsOneWidget);
+      expect(find.text(_reessayer), findsOneWidget);
+    });
+  });
+
+  group('Captures CHARGEMENT-CODE-1', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+
+    final Map<String, Object> pannes = <String, Object>{};
+    setUpAll(() {
+      pannes
+        ..['reseau'] = _coupure
+        ..['serveur'] = _refus
+        ..['integrite'] = _integrite;
+    });
+
+    for (final Size taille in const <Size>[Size(412, 915), Size(1280, 800)]) {
+      final int l = taille.width.toInt();
+      for (final String cause in <String>['reseau', 'serveur', 'integrite']) {
+        testWidgets('lecteur $cause $l', (WidgetTester tester) async {
+          await _monter(
+            tester,
+            miseEnPage: _MiseEnPagePilotable(panne: pannes[cause]),
+            taille: taille,
+          );
+          await capturer(tester, 'lecteur-${cause}_$l');
+        });
+      }
+      testWidgets('lecteur sans reponse $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable()..retenue = Completer<void>(),
+          taille: taille,
+        );
+        await tester.pump(const Duration(seconds: 21));
+        await capturer(tester, 'lecteur-sans-reponse_$l');
+      });
+      testWidgets('lecteur hors ligne $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _coupure),
+          reseau: _Reseau()..horsLigne = true,
+          taille: taille,
+        );
+        await capturer(tester, 'lecteur-hors-ligne_$l');
+      });
+      testWidgets('salle serveur $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _refus),
+          salle: true,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-serveur_$l');
+      });
+      testWidgets('salle police $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(),
+          salle: true,
+          police: false,
+          taille: taille,
+        );
+        await capturer(tester, 'salle-police_$l');
+      });
+    }
+
+    group('en arabe', () {
+      // La langue se charge hors du `FakeAsync` de `testWidgets`.
+      setUp(() => LocaleSettings.setLocale(AppLocale.ar));
+      tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+      for (final Size taille in const <Size>[Size(412, 915), Size(1280, 800)]) {
+        final int l = taille.width.toInt();
+        testWidgets('lecteur serveur arabe $l', (WidgetTester tester) async {
+          await _monter(
+            tester,
+            miseEnPage: _MiseEnPagePilotable(panne: _refus),
+            taille: taille,
+          );
+          await capturer(tester, 'lecteur-serveur_${l}_ar');
+        });
+        testWidgets('salle hors ligne arabe $l', (WidgetTester tester) async {
+          await _monter(
+            tester,
+            miseEnPage: _MiseEnPagePilotable(panne: _coupure),
+            salle: true,
+            reseau: _Reseau()..horsLigne = true,
+            taille: taille,
+          );
+          await capturer(tester, 'salle-hors-ligne_${l}_ar');
+        });
+      }
+    });
+  });
+}

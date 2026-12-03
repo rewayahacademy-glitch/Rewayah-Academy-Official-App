@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../coran/service_coran.dart' show pagesMushafMedine;
+import '../coran/vue_lecteur.dart' show CauseEchecPage;
+import '../livres/chargeur_livres.dart' show MotifEchecLivre, motifEchecDe;
 import 'corpus_service_coran.dart';
 import 'layout_lignes_indisponible.dart';
 import 'page_mushaf_vm.dart';
@@ -89,7 +91,15 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
   final bool layoutEnEchec =
       lignesPromises && layout.hasError && !layout.hasValue;
 
+  // CHARGEMENT-CODE-1 (K-59) : la cause de l'echec n'est plus perdue ici.
+  // La mise en page d'abord (c'est elle qui rend la page indisponible quand
+  // elle manque), puis le texte.
+  final Object? erreur = layoutEnEchec
+      ? layout.error
+      : (page.hasError && !page.hasValue ? page.error : null);
+
   return PageMushafVM.depuis(
+    causeEchec: erreur == null ? null : causeEchecDe(erreur),
     pageDemandee: numero,
     page: page.hasValue && !layoutEnLecture && !layoutEnEchec
         ? page.value
@@ -104,6 +114,25 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
     layout: layout.hasValue ? layout.value : null,
   );
 });
+
+/// La cause d'un echec de lecture d'une page, d'apres l'erreur levee par le
+/// corpus ou la mise en page (CHARGEMENT-CODE-1, 03/12/2026, K-59).
+///
+/// Une erreur dont on ne connait pas la cause rend
+/// [CauseEchecPage.inconnue] : la phrase ne devine jamais le reseau.
+CauseEchecPage causeEchecDe(Object? erreur) {
+  final MotifEchecLivre motif = switch (erreur) {
+    EchecCorpusCoran(:final MotifEchecLivre? cause) =>
+      cause ?? MotifEchecLivre.inconnue,
+    _ => motifEchecDe(erreur),
+  };
+  return switch (motif) {
+    MotifEchecLivre.reseau => CauseEchecPage.reseau,
+    MotifEchecLivre.serveur => CauseEchecPage.serveur,
+    MotifEchecLivre.integrite => CauseEchecPage.integrite,
+    MotifEchecLivre.inconnue => CauseEchecPage.inconnue,
+  };
+}
 
 /// « Reessayer » sur la page [numero] : relit chacune de ses sources (corpus,
 /// sourates, mise en page), pas seulement celle qui a echoue (RECHARGE-1,

@@ -1,0 +1,255 @@
+// CHARGEMENT-CODE-1 (03/12/2026) : une page du Coran qui n'est pas arrivee
+// dit sa vraie cause (K-59 ; LOT-DEPOT-SIMPLE : « jamais « connexion » pour un
+// refus du serveur »). Phrases : `REFONTE-ESPACES/chargement-supports/SPEC.md`
+// §3.2 a §3.4 (A4, A5, A8, A13).
+//
+// Un seul endroit pour ces phrases et ce comportement : le lecteur, la lecture
+// agrandie, la vue de la classe, la page de la salle et le panneau de
+// l'enseignant le lisent ici. On l'ameliore, on ne le recopie pas.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/coran/vue_lecteur.dart' show CauseEchecPage;
+import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
+import '../../core/reseau/service_reseau.dart';
+import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_delais.dart';
+import '../../core/widgets/empty_state.dart';
+import 'textes_lecteur_coran.dart';
+
+/// A qui la phrase s'adresse.
+enum RegistrePageNonArrivee {
+  /// L'eleve de l'Interface guidee, et le lecteur par defaut (la cle de base
+  /// tutoie).
+  tutoiement,
+
+  /// L'adulte (cle `...Vous`).
+  vouvoiement,
+
+  /// La salle : vouvoiement, et « le cours continue ».
+  salle,
+}
+
+/// Le registre du lecteur : celui de son enrobage (MA-TUTOIEMENT-1), sinon
+/// le tutoiement de la cle de base.
+RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
+    enrobage?.vouvoiement ?? false
+    ? RegistrePageNonArrivee.vouvoiement
+    : RegistrePageNonArrivee.tutoiement;
+
+/// Le titre et la phrase d'une page qui n'est pas arrivee.
+///
+/// [horsLigne] l'emporte sur la cause : l'appareil n'a aucun reseau, c'est le
+/// seul fait que l'on dit (sans bouton, la page se rouvre seule).
+({String titre, String phrase}) textesPageNonArrivee({
+  required int page,
+  required CauseEchecPage cause,
+  required bool horsLigne,
+  required RegistrePageNonArrivee registre,
+}) {
+  final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
+  final bool vous = registre == RegistrePageNonArrivee.vouvoiement;
+  if (horsLigne) {
+    return registre == RegistrePageNonArrivee.salle
+        ? (titre: e.salleTitreHorsLigne, phrase: e.salleHorsLigne(page: page))
+        : (
+            titre: e.titreHorsLigne(page: page),
+            phrase: vous ? e.horsLigneVous : e.horsLigne,
+          );
+  }
+  final String titre = switch (cause) {
+    CauseEchecPage.reseau ||
+    CauseEchecPage.inconnue => e.titreArrivee(page: page),
+    CauseEchecPage.serveur => e.titreServeur(page: page),
+    CauseEchecPage.integrite => e.titreIntegrite(page: page),
+  };
+  return (titre: titre, phrase: phraseCausePage(cause, registre));
+}
+
+/// La phrase de la cause seule (sans titre) : aussi lue par le panneau de
+/// l'enseignant quand une page qu'il voulait presenter n'a pas pu etre lue.
+String phraseCausePage(CauseEchecPage cause, RegistrePageNonArrivee registre) {
+  final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
+  return switch (registre) {
+    RegistrePageNonArrivee.salle => switch (cause) {
+      CauseEchecPage.reseau => e.salleReseau,
+      CauseEchecPage.serveur => e.salleServeur,
+      CauseEchecPage.integrite => e.salleIntegrite,
+      CauseEchecPage.inconnue => e.salleInconnue,
+    },
+    RegistrePageNonArrivee.vouvoiement => switch (cause) {
+      CauseEchecPage.reseau => e.reseauVous,
+      CauseEchecPage.serveur => e.serveurVous,
+      CauseEchecPage.integrite => e.integriteVous,
+      CauseEchecPage.inconnue => e.inconnueVous,
+    },
+    RegistrePageNonArrivee.tutoiement => switch (cause) {
+      CauseEchecPage.reseau => e.reseau,
+      CauseEchecPage.serveur => e.serveur,
+      CauseEchecPage.integrite => e.integrite,
+      CauseEchecPage.inconnue => e.inconnue,
+    },
+  };
+}
+
+/// L'etat d'une page du Coran qui n'est pas arrivee.
+///
+/// - Hors ligne (le fait vient de [horsLigneProvider], jamais d'une
+///   supposition) : la phrase, **sans bouton** ; au retour du reseau, la page
+///   est relue **une fois**, d'elle-meme (A4, A13), jamais en boucle.
+/// - Sinon : la phrase de la cause et un seul « Reessayer » (K-56).
+class PageNonArrivee extends ConsumerStatefulWidget {
+  /// Cree l'etat.
+  const PageNonArrivee({
+    required this.page,
+    required this.cause,
+    required this.onReessayer,
+    this.registre = RegistrePageNonArrivee.tutoiement,
+    this.encre,
+    super.key,
+  });
+
+  /// Le numero de la page demandee.
+  final int page;
+
+  /// Pourquoi elle n'est pas arrivee.
+  final CauseEchecPage cause;
+
+  /// Relit la page (et ses sources).
+  final VoidCallback onReessayer;
+
+  /// A qui la phrase s'adresse.
+  final RegistrePageNonArrivee registre;
+
+  /// L'encre de la surface ou l'etat se pose (salle).
+  final AppColorPair? encre;
+
+  @override
+  ConsumerState<PageNonArrivee> createState() => _PageNonArriveeEtat();
+}
+
+class _PageNonArriveeEtat extends ConsumerState<PageNonArrivee> {
+  /// Vrai une fois la relecture du retour du reseau faite.
+  bool _relue = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? avant,
+      AsyncValue<bool> apres,
+    ) {
+      final bool etaitHorsLigne = avant?.value ?? false;
+      final bool estHorsLigne = apres.value ?? false;
+      if (etaitHorsLigne && !estHorsLigne && !_relue) {
+        _relue = true;
+        widget.onReessayer();
+      }
+    });
+    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    final ({String titre, String phrase}) textes = textesPageNonArrivee(
+      page: widget.page,
+      cause: widget.cause,
+      horsLigne: horsLigne,
+      registre: widget.registre,
+    );
+    return EmptyState(
+      message: textes.titre,
+      invitation: textes.phrase,
+      icone: horsLigne ? AppIcons.horsLigne : AppIcons.rienAAfficher,
+      libelleAction: horsLigne ? null : t.commun.reessayer,
+      onAction: horsLigne ? null : widget.onReessayer,
+      encre: widget.encre,
+    );
+  }
+}
+
+/// L'attente d'une page, bornee a [AppDelais.requeteMax] : passe ce delai sans
+/// reponse, la page est dite « pas arrivee », **sans cause** (A8 : on ne la
+/// connait pas), avec « Reessayer ». Avant, [attente] (le squelette) reste.
+///
+/// Une reponse qui arrive ensuite remplace ce composant par la page : rien
+/// n'est annule, la lecture continue en dessous.
+class AttentePageCoran extends StatefulWidget {
+  /// Cree l'attente.
+  const AttentePageCoran({
+    required this.page,
+    required this.attente,
+    required this.onReessayer,
+    this.registre = RegistrePageNonArrivee.tutoiement,
+    this.encre,
+    super.key,
+  });
+
+  /// Le numero de la page attendue.
+  final int page;
+
+  /// Ce qui se montre pendant l'attente.
+  final Widget attente;
+
+  /// Relit la page.
+  final VoidCallback onReessayer;
+
+  /// A qui la phrase s'adresse.
+  final RegistrePageNonArrivee registre;
+
+  /// L'encre de la surface (salle).
+  final AppColorPair? encre;
+
+  @override
+  State<AttentePageCoran> createState() => _AttentePageCoranEtat();
+}
+
+class _AttentePageCoranEtat extends State<AttentePageCoran> {
+  Timer? _perte;
+  bool _perdue = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _armer();
+  }
+
+  @override
+  void didUpdateWidget(AttentePageCoran ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.page != widget.page) {
+      _armer();
+    }
+  }
+
+  @override
+  void dispose() {
+    _perte?.cancel();
+    super.dispose();
+  }
+
+  void _armer() {
+    _perte?.cancel();
+    _perdue = false;
+    _perte = Timer(AppDelais.requeteMax, () {
+      if (mounted) {
+        setState(() => _perdue = true);
+      }
+    });
+  }
+
+  void _reessayer() {
+    setState(_armer);
+    widget.onReessayer();
+  }
+
+  @override
+  Widget build(BuildContext context) => _perdue
+      ? PageNonArrivee(
+          page: widget.page,
+          cause: CauseEchecPage.inconnue,
+          onReessayer: _reessayer,
+          registre: widget.registre,
+          encre: widget.encre,
+        )
+      : widget.attente;
+}

@@ -9,6 +9,7 @@ import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/widgets/empty_state.dart';
+import 'page_non_arrivee.dart';
 import 'vue_verset_agrandi.dart';
 
 /// Le rendu « focus », pret pour la classe.
@@ -41,12 +42,11 @@ class VueFocusClasse extends ConsumerWidget {
 
     if (vue.etat == EtatLecteur.indisponible) {
       return Center(
-        child: EmptyState(
-          message: t.eleve.coran.indisponible,
-          invitation: t.eleve.coran.indisponibleDetail,
-          icone: AppIcons.horsLigne,
-          libelleAction: t.eleve.coran.reessayer,
-          onAction: () => relireSourcesDeLaPage(ref, vue.numero),
+        // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause.
+        child: PageNonArrivee(
+          page: vue.numero,
+          cause: vue.causeEchec ?? CauseEchecPage.inconnue,
+          onReessayer: () => relireSourcesDeLaPage(ref, vue.numero),
         ),
       );
     }

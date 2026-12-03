@@ -22253,6 +22253,7 @@ class Traductions$tc$coran$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$tc$coran$echecPage$fr echecPage = Traductions$tc$coran$echecPage$fr.internal(_root);
 	late final Traductions$tc$coran$modes$fr modes = Traductions$tc$coran$modes$fr.internal(_root);
 	late final Traductions$tc$coran$mushaf$fr mushaf = Traductions$tc$coran$mushaf$fr.internal(_root);
 	late final Traductions$tc$coran$fidelite$fr fidelite = Traductions$tc$coran$fidelite$fr.internal(_root);
@@ -44468,6 +44469,81 @@ class Traductions$tc$bibliotheque$actif$fr {
 
 	/// fr: 'Votre enseignant a retiré ce document de la séance. Il n'est plus accessible.'
 	String get retireDetail => 'Votre enseignant a retiré ce document de la séance. Il n\'est plus accessible.';
+}
+
+// Path: tc.coran.echecPage
+class Traductions$tc$coran$echecPage$fr {
+	Traductions$tc$coran$echecPage$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La page {page} n'est pas arrivée'
+	String titreArrivee({required Object page}) => 'La page ${page} n\'est pas arrivée';
+
+	/// fr: 'La page {page} ne s'ouvre pas pour l'instant'
+	String titreServeur({required Object page}) => 'La page ${page} ne s\'ouvre pas pour l\'instant';
+
+	/// fr: 'La page {page} n'a pas pu être vérifiée'
+	String titreIntegrite({required Object page}) => 'La page ${page} n\'a pas pu être vérifiée';
+
+	/// fr: 'La page {page} n'est pas encore gardée sur cet appareil'
+	String titreHorsLigne({required Object page}) => 'La page ${page} n\'est pas encore gardée sur cet appareil';
+
+	/// fr: 'Ton appareil n'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessaie.'
+	String get reseau => 'Ton appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessaie.';
+
+	/// fr: 'Votre appareil n'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessayez.'
+	String get reseauVous => 'Votre appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessayez.';
+
+	/// fr: 'L'académie a reçu ta demande mais n'a pas pu donner la page. Ce n'est pas ton réseau. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.'
+	String get serveur => 'L\'académie a reçu ta demande mais n\'a pas pu donner la page. Ce n\'est pas ton réseau. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.'
+	String get serveurVous => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessaie ; si rien ne change, dis-le à ton enseignant.'
+	String get integrite => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessaie ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.'
+	String get integriteVous => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Réessaie.'
+	String get inconnue => 'Réessaie.';
+
+	/// fr: 'Réessayez.'
+	String get inconnueVous => 'Réessayez.';
+
+	/// fr: 'Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
+	String get horsLigne => 'Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
+
+	/// fr: 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
+	String get horsLigneVous => 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
+
+	/// fr: 'Votre appareil n'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.'
+	String get salleReseau => 'Votre appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.';
+
+	/// fr: 'L'académie a reçu la demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, prévenez la direction.'
+	String get salleServeur => 'L\'académie a reçu la demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.'
+	String get salleIntegrite => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le cours continue. Réessayez.'
+	String get salleInconnue => 'Le cours continue. Réessayez.';
+
+	/// fr: 'Vous êtes hors ligne'
+	String get salleTitreHorsLigne => 'Vous êtes hors ligne';
+
+	/// fr: 'La page {page} s'affichera d'elle-même quand le réseau reviendra.'
+	String salleHorsLigne({required Object page}) => 'La page ${page} s\'affichera d\'elle-même quand le réseau reviendra.';
+
+	/// fr: 'La page {page} n'a pas pu être lue. Rien n'a été envoyé à votre classe.'
+	String presentation({required Object page}) => 'La page ${page} n\'a pas pu être lue. Rien n\'a été envoyé à votre classe.';
+
+	/// fr: 'La page {page} n'a pas de texte installé. Rien n'a été envoyé à votre classe.'
+	String presentationVide({required Object page}) => 'La page ${page} n\'a pas de texte installé. Rien n\'a été envoyé à votre classe.';
 }
 
 // Path: tc.coran.modes
@@ -77798,6 +77874,28 @@ extension on Traductions {
 			'tc.bibliotheque.actif.ouvrirCoran' => 'Ouvrir dans le lecteur du Coran',
 			'tc.bibliotheque.actif.retire' => ({required Object titre}) => '« ${titre} » a été retiré',
 			'tc.bibliotheque.actif.retireDetail' => 'Votre enseignant a retiré ce document de la séance. Il n\'est plus accessible.',
+			'tc.coran.echecPage.titreArrivee' => ({required Object page}) => 'La page ${page} n\'est pas arrivée',
+			'tc.coran.echecPage.titreServeur' => ({required Object page}) => 'La page ${page} ne s\'ouvre pas pour l\'instant',
+			'tc.coran.echecPage.titreIntegrite' => ({required Object page}) => 'La page ${page} n\'a pas pu être vérifiée',
+			'tc.coran.echecPage.titreHorsLigne' => ({required Object page}) => 'La page ${page} n\'est pas encore gardée sur cet appareil',
+			'tc.coran.echecPage.reseau' => 'Ton appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessaie.',
+			'tc.coran.echecPage.reseauVous' => 'Votre appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessayez.',
+			'tc.coran.echecPage.serveur' => 'L\'académie a reçu ta demande mais n\'a pas pu donner la page. Ce n\'est pas ton réseau. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.serveurVous' => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.integrite' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.integriteVous' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.inconnue' => 'Réessaie.',
+			'tc.coran.echecPage.inconnueVous' => 'Réessayez.',
+			'tc.coran.echecPage.horsLigne' => 'Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.horsLigneVous' => 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.salleReseau' => 'Votre appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.',
+			'tc.coran.echecPage.salleServeur' => 'L\'académie a reçu la demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.salleIntegrite' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.salleInconnue' => 'Le cours continue. Réessayez.',
+			'tc.coran.echecPage.salleTitreHorsLigne' => 'Vous êtes hors ligne',
+			'tc.coran.echecPage.salleHorsLigne' => ({required Object page}) => 'La page ${page} s\'affichera d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.presentation' => ({required Object page}) => 'La page ${page} n\'a pas pu être lue. Rien n\'a été envoyé à votre classe.',
+			'tc.coran.echecPage.presentationVide' => ({required Object page}) => 'La page ${page} n\'a pas de texte installé. Rien n\'a été envoyé à votre classe.',
 			'tc.coran.modes.mushaf' => 'Page du mushaf',
 			'tc.coran.modes.verset' => 'Lecture agrandie',
 			'tc.coran.modes.focus' => 'Focus',
@@ -78228,6 +78326,8 @@ extension on Traductions {
 			'adulte.recharge.formules.trimestriel' => ({required Object montant}) => '${montant} pour 3 mois, payés d\'avance',
 			'adulte.recharge.formules.annuel' => ({required Object montant}) => '${montant} pour 12 mois, payés d\'avance',
 			'adulte.recharge.detteFamilleLigne' => 'Frais dus par la famille',
+			_ => null,
+		} ?? switch (path) {
 			'adulte.recharge.fraisDusPhrase' => ({required Object montant}) => 'Votre famille doit ${montant}. Aucun mois d\'avance n\'est possible pour le moment : vous pouvez régler seulement ces frais.',
 			'adulte.recharge.fraisDusRegler' => ({required Object montant}) => 'Régler les frais dus (${montant})',
 			'adulte.recharge.fraisDusRetenus' => ({required Object montant}) => 'Frais dus retenus : ${montant}',
@@ -78250,8 +78350,6 @@ extension on Traductions {
 			'adulte.recharge.explication.mois.separateur' => ', ',
 			'adulte.recharge.explication.mois.et' => ({required Object liste, required Object dernier}) => '${liste} et ${dernier}',
 			'adulte.recharge.explication.mois.plage' => ({required Object debut, required Object fin}) => 'de ${debut} à ${fin}',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.recharge.explication.ligne.prix' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Prix du mois', other: 'Prix de ${n} mois', ), 
 			'adulte.recharge.explication.ligne.remiseFamille' => ({required Object rang, required Object taux}) => 'Remise de famille, ${rang}ᵉ inscrit (${taux})',
 			'adulte.recharge.explication.ligne.remisePrepaiement' => ({required Object taux}) => 'Remise de paiement d\'avance (${taux})',
@@ -78742,6 +78840,8 @@ extension on Traductions {
 			'suiviFamille.etapes.enseignantAffecte' => 'Enseignant affecté',
 			'suiviFamille.etapes.eleveIntegre' => 'Élève intégré',
 			'suiviFamille.etapes.premiereSeance' => 'Première séance',
+			_ => null,
+		} ?? switch (path) {
 			'suiviFamille.etats.fait' => 'Fait',
 			'suiviFamille.etats.enCours' => 'En cours',
 			'suiviFamille.etats.aVenir' => 'À venir',
@@ -78764,8 +78864,6 @@ extension on Traductions {
 			'suiviFamille.close.motif.retraitFamille' => 'Vous avez retiré cette demande.',
 			'suiviFamille.close.motif.offreRetiree' => 'Ce créneau n\'est plus proposé.',
 			'suiviFamille.close.motif.classeNonConstituee' => 'La classe de ce créneau n\'a pas pu être constituée.',
-			_ => null,
-		} ?? switch (path) {
 			'suiviFamille.close.motif.refusDirection' => 'La direction n\'a pas retenu cette demande.',
 			'suiviFamille.close.motif.dejaEnClasse' => ({required Object prenom}) => '${prenom} a déjà une place en classe : cette demande n\'est plus nécessaire.',
 			'suiviFamille.close.motif.inconnu' => 'Cette demande est close.',
@@ -79256,6 +79354,8 @@ extension on Traductions {
 			'com.messages.images.refus.limiteHoraire' => 'Vous avez envoyé 20 images dans l\'heure : c\'est la limite. Réessayez dans une heure.',
 			'com.messages.images.refus.dejaUneImage' => 'Ce message a déjà reçu son image, ou son dépôt a été abandonné. Écrivez un nouveau message pour joindre une image.',
 			'com.messages.images.refus.depotIndisponible' => 'Le dépôt de cette image n\'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l\'image.',
+			_ => null,
+		} ?? switch (path) {
 			'com.messages.images.refus.contenuDifferent' => 'Ce fichier n\'est pas une image du type annoncé. Choisissez une vraie photo.',
 			'com.messages.images.refus.objetIntrouvable' => 'L\'image n\'est pas arrivée entière sur le serveur. Réessayez.',
 			'com.messages.images.refus.stockageIndisponible' => 'Le stockage des images n\'a pas pris l\'envoi pour le moment : ce n\'est pas votre appareil. Réessayez dans quelques minutes.',
@@ -79278,8 +79378,6 @@ extension on Traductions {
 			'com.messages.demo.vue' => ({required Object role}) => 'Point de vue : ${role}',
 			'com.messages.demo.f.ahmed' => 'Ahmed',
 			'com.messages.demo.f.parentAdam' => 'Parent d\'Adam',
-			_ => null,
-		} ?? switch (path) {
 			'com.messages.demo.f.enseignanteNour' => 'Enseignante de la classe An-Nour',
 			'com.messages.demo.f.fatima' => 'Fatima',
 			'com.messages.demo.f.parentYasmine' => 'Parent de Yasmine',
@@ -79770,6 +79868,8 @@ extension on Traductions {
 			'com.annonces.simple.champTexte' => 'Message',
 			'com.annonces.simple.options' => 'Options',
 			'com.annonces.simple.programmer' => 'Programmer l\'envoi',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.simple.programmerDetail' => 'Choisissez un moment : l\'annonce l\'attend.',
 			'com.annonces.simple.courriel' => 'Envoyer aussi par courriel',
 			'com.annonces.simple.courrielDetail' => 'En plus de l\'application. Chacun peut se désinscrire de ces courriels.',
@@ -79792,8 +79892,6 @@ extension on Traductions {
 			'com.annonces.simple.confirmerTitre' => 'Envoyer cette annonce ?',
 			'com.annonces.simple.confirmerTexte' => ({required num n, required Object publics}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Elle part vers ${publics} : ${n} personne. Elle ne pourra plus être modifiée.', other: 'Elle part vers ${publics} : ${n} personnes. Elle ne pourra plus être modifiée.', ), 
 			'com.annonces.simple.confirmerProgrammee' => ({required Object date, required Object heure}) => 'Elle partira le ${date} à ${heure}.',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.simple.confirmerCourriel' => 'Un courriel part aussi à chacun.',
 			'com.annonces.simple.revenir' => 'Revenir au message',
 			'com.annonces.simple.envoyee' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Annonce envoyée à ${n} personne.', other: 'Annonce envoyée à ${n} personnes.', ), 
@@ -80284,6 +80382,8 @@ extension on Traductions {
 			'comptable.paiements.filtres.periode' => 'Période',
 			'comptable.paiements.filtres.toutesPeriodes' => 'Toutes les périodes',
 			'comptable.paiements.filtres.effacer' => 'Effacer les filtres',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.paiements.colonnes.beneficiaire' => 'Bénéficiaire',
 			'comptable.paiements.colonnes.type' => 'Type',
 			'comptable.paiements.colonnes.periode' => 'Période / objet',
@@ -80306,8 +80406,6 @@ extension on Traductions {
 			'comptable.paiements.actions.viderSelection' => 'Vider la sélection',
 			'comptable.paiements.actions.voirProfil' => 'Voir le profil de paiement',
 			'comptable.paiements.selection' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Un paiement sélectionné', other: '${n} paiements sélectionnés', ), 
-			_ => null,
-		} ?? switch (path) {
 			'comptable.paiements.selectionPhrase' => 'Le total et les exclusions sont rendus par le contrôle, avant tout envoi.',
 			'comptable.paiements.horsLigneCourt' => 'Paiement impossible maintenant',
 			'comptable.paiements.vide.message' => 'Aucun paiement à effectuer.',
@@ -80798,6 +80896,8 @@ extension on Traductions {
 			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'Demandée par ${demandeur} le ${date}',
 			'comptable.validation.valideePar' => ({required Object decideur, required Object date}) => 'Validée par ${decideur} le ${date}',
 			'comptable.validation.refuseePar' => ({required Object decideur, required Object date}) => 'Refusée par ${decideur} le ${date}',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.validation.motif' => ({required Object motif}) => 'Motif : ${motif}',
 			'comptable.validation.ouvrir' => ({required Object objet}) => 'Voir la demande : ${objet}',
 			'comptable.validation.votreDemandeTitre' => 'Votre propre demande',
@@ -80820,8 +80920,6 @@ extension on Traductions {
 			'comptable.validation.fermer' => 'Fermer',
 			'comptable.validation.confirmerRefus' => 'Confirmer le refus',
 			'comptable.validation.motifTitre' => 'Motif du refus',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.validation.motifPhrase' => 'Le Comptable lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.',
 			'comptable.validation.motifs.coordonnees' => 'Coordonnées du bénéficiaire à vérifier',
 			'comptable.validation.motifs.montant' => 'Montant à vérifier à la source',
@@ -81312,6 +81410,8 @@ extension on Traductions {
 			'juridique.confidentialite.s9.blocs.0' => 'Les règles d\'accès sont appliquées par le serveur. Les pièces d\'identité sont dans un espace privé, séparé des photos. Aucune protection n\'est absolue : si vous voyez un problème, écrivez-nous.',
 			'juridique.confidentialite.s10.titre' => '10. Les enfants',
 			'juridique.confidentialite.s10.blocs.0' => 'Les informations d\'un enfant sont données et gérées par son tuteur. Voir le texte Protection des enfants.',
+			_ => null,
+		} ?? switch (path) {
 			'juridique.cookies.titre' => 'Cookies',
 			'juridique.cookies.resume' => 'Ce que l\'application et le site gardent sur votre appareil.',
 			'juridique.cookies.intro' => 'L\'application et le site gardent peu de choses sur votre appareil. Voici lesquelles.',
@@ -81334,8 +81434,6 @@ extension on Traductions {
 			'juridique.enfants.titre' => 'Protection des enfants',
 			'juridique.enfants.resume' => 'Comment nous protégeons les élèves mineurs.',
 			'juridique.enfants.intro' => 'Les élèves mineurs suivent leurs cours sous la responsabilité d\'un adulte. Voici les règles que nous appliquons et comment nous faire part d\'une inquiétude.',
-			_ => null,
-		} ?? switch (path) {
 			'juridique.enfants.s1.titre' => '1. Un adulte responsable',
 			'juridique.enfants.s1.blocs.0' => 'Un enfant n\'accède pas aux cours sans tuteur adulte autorisé. L\'inscription, les accords et les paiements relèvent du tuteur.',
 			'juridique.enfants.s1.blocs.1' => 'La formule enfant va de 6 à 17 ans. Aucun mineur n\'est placé dans une Classe d\'adultes.',
@@ -81826,6 +81924,8 @@ extension on Traductions {
 			'snt.planning.refusDatePassee' => 'La date n\'est pas fixée : ce moment est déjà passé. Choisissez un jour et une heure à venir.',
 			'snt.planning.refusDejaFixee' => 'La nouvelle date de cette séance est déjà fixée, peut-être depuis un autre appareil. Fermez cette fenêtre : la séance est dans le planning.',
 			'snt.planning.refusClasseClose' => 'La date n\'est pas fixée : la classe est close. Aucune séance ne peut plus y être prévue.',
+			_ => null,
+		} ?? switch (path) {
 			'snt.planning.refusNonAutorisee' => 'La date n\'est pas fixée : ce compte ne peut pas fixer de date. Connectez-vous avec un compte de la direction.',
 			'snt.planning.erreur' => 'La date n\'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'a3bis.salle.titulaireEntreTitre' => 'L\'enseignant de la classe est arrivé',
@@ -81848,8 +81948,6 @@ extension on Traductions {
 			'payUx.rassurance' => 'Le paiement est traité par Stripe. Les données de votre carte vont directement chez Stripe : Rewayah Academy ne les voit pas et ne les garde pas.',
 			'payUx.precedentOuvertTitre' => 'Le paiement commencé tout à l\'heure n\'a pas pu être fermé',
 			'payUx.precedentOuvertPhrase' => 'Rien n\'est payé deux fois et aucun nouveau formulaire ne s\'ouvre. Réessayez dans un instant : si ce paiement vient de passer, il apparaîtra dans vos paiements.',
-			_ => null,
-		} ?? switch (path) {
 			'payUx.payer' => 'Payer',
 			'payUx.ouCarte' => 'Ou payez par carte',
 			'payUx.enCours' => 'Paiement en cours',
@@ -82340,6 +82438,8 @@ extension on Traductions {
 			'suiviPedagogique.depuis' => 'Dans cette étape depuis le',
 			'suiviPedagogique.dateJour' => ({required Object numero, required Object mois, required Object annee}) => '${numero} ${mois} ${annee}',
 			'suiviPedagogique.dureePrevue' => 'Durée de l\'étape',
+			_ => null,
+		} ?? switch (path) {
 			'suiviPedagogique.chemin' => ({required Object niveau}) => '${niveau}, étape par étape',
 			'suiviPedagogique.dureesEtape' => ({required Object prevue, required Object limite}) => '${prevue} semaines prévues, ${limite} au plus',
 			'suiviPedagogique.horizonNiveau' => ({required Object niveau}) => '${niveau} : fin au plus tard le',
@@ -82362,8 +82462,6 @@ extension on Traductions {
 			'apprendre.bibliotheque.affichage.grille' => 'Grille',
 			'apprendre.bibliotheque.affichage.liste' => 'Liste',
 			'apprendre.bibliotheque.filtres.libelle' => 'Type de document',
-			_ => null,
-		} ?? switch (path) {
 			'apprendre.bibliotheque.type.document' => 'Document',
 			'apprendre.bibliotheque.type.audio' => 'Audio',
 			'apprendre.bibliotheque.type.video' => 'Vidéo',
@@ -82854,6 +82952,8 @@ extension on Traductions {
 			'onboarding.niveau.il.memo' => 'Il a déjà mémorisé une partie',
 			'onboarding.niveau.elle.debut' => 'Elle débute avec les lettres',
 			'onboarding.niveau.elle.aide' => 'Elle reconnaît les lettres',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.niveau.elle.lente' => 'Elle lit lentement',
 			'onboarding.niveau.elle.courante' => 'Elle lit déjà le Coran',
 			'onboarding.niveau.elle.memo' => 'Elle a déjà mémorisé une partie',
@@ -82876,8 +82976,6 @@ extension on Traductions {
 			'onboarding.lecture.warsh' => 'Lecture de Warsh',
 			'onboarding.lecture.warshDesc' => 'Nous la notons pour la direction',
 			'onboarding.lecture.autre' => 'Une autre lecture',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.lecture.autreDesc' => 'À préciser',
 			'onboarding.lecture.autreEtiquette' => 'Laquelle ?',
 			'onboarding.lecture.autreIndice' => 'Par exemple : Qalun',
@@ -83368,6 +83466,8 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Décider une inscription',
 			'ge.equipe.capacites.rubriques.inscriptions.decider.aide' => 'Accepter, refuser, annuler une décision, ou accepter et placer dans une classe.',
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.titre' => 'Écrire aux familles en demande',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.inscriptions.contacter.aide' => 'Envoyer un e-mail, demander des précisions, ouvrir le WhatsApp d\'une famille.',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.titre' => 'Inviter une famille',
 			'ge.equipe.capacites.rubriques.inscriptions.inviter.aide' => 'Envoyer ou relancer une invitation à s\'inscrire.',
@@ -83390,8 +83490,6 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.eleves.suspendre.aide' => 'Suspendre par décision de la direction.',
 			'ge.equipe.capacites.rubriques.eleves.radier.titre' => 'Radier un élève',
 			'ge.equipe.capacites.rubriques.eleves.radier.aide' => 'Radier un élève, ou le réinscrire.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.changer_titulaire.titre' => 'Changer le titulaire d\'une famille',
 			'ge.equipe.capacites.rubriques.eleves.changer_titulaire.aide' => 'Désigner un autre adulte comme titulaire du compte de la famille.',
 			'ge.equipe.capacites.rubriques.classes.titre' => 'Classes',
@@ -83882,6 +83980,8 @@ extension on Traductions {
 			'ge.moteurs.raisons.horaire_different' => 'Horaire éloigné de la demande',
 			'ge.moteurs.raisons.horaire_inconnu' => 'L\'horaire voulu n\'est pas connu',
 			'ge.moteurs.raisons.niveau_identique' => 'Même niveau',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.niveau_voisin' => 'Niveau voisin',
 			'ge.moteurs.raisons.niveau_different' => 'Niveau éloigné',
 			'ge.moteurs.raisons.niveau_inconnu' => 'Le niveau n\'est pas connu',
@@ -83904,8 +84004,6 @@ extension on Traductions {
 			'ge.moteurs.raisons.fratrie_meme_classe' => 'Un frère ou une sœur est déjà dans cette classe',
 			'ge.moteurs.raisons.genre_incompatible' => 'Le genre de la classe ne convient pas',
 			'ge.moteurs.raisons.type_incompatible' => 'Le public de la classe ne convient pas',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.horaire_impossible' => 'Chevauche une séance déjà prévue',
 			'ge.moteurs.raisons.horaire_eloigne' => 'Horaire éloigné de la demande',
 			'ge.moteurs.raisons.horaire_decale_selon_saison' => 'L\'écart d\'horaire change avec la saison',
@@ -84396,6 +84494,8 @@ extension on Traductions {
 			'nomsDoubles.verif.motif.nomSuppose' => 'Le nom de famille de l\'enfant a été repris du titulaire sans que la famille l\'ait confirmé.',
 			'nomsDoubles.verif.motif.autre' => 'Ce nom demande un regard de la direction.',
 			'nomsDoubles.verif.role.student' => 'Élève',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.role.guardian' => 'Titulaire',
 			'nomsDoubles.verif.vue.titre' => 'Noms à vérifier',
 			'nomsDoubles.verif.vue.intro' => 'Ces noms ont un mot en double ou n\'ont pas été confirmés par la famille. Ouvrez le dossier, puis confirmez le nom ou corrigez-le : rien n\'est corrigé tout seul.',
@@ -84418,8 +84518,6 @@ extension on Traductions {
 			'nomsDoubles.verif.lien.titre' => ({required Object lien}) => 'Lien avec le titulaire : ${lien}',
 			'nomsDoubles.verif.lien.parent' => 'parent',
 			'nomsDoubles.verif.lien.grandParent' => 'grand-parent',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.lien.oncleTante' => 'oncle ou tante',
 			'nomsDoubles.verif.lien.frereSoeur' => 'frère ou sœur',
 			'vitrine.titre' => 'Choisir un créneau',

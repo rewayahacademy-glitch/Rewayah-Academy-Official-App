@@ -14,6 +14,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/coran/vue_lecteur.dart' show CauseEchecPage, EtatLecteur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_salle.dart' show FonduAuChangement;
@@ -29,6 +30,7 @@ import '../../core/widgets/skeleton.dart';
 import '../salle_seance/telephone_plein_ecran.dart'
     show arrondiPageSalle, pleinEcranSalle;
 import '../tc_mushaf/page_madina_15.dart';
+import '../tc_mushaf/page_non_arrivee.dart';
 import '../tc_mushaf/police_mushaf.dart';
 
 /// Vrai quand la page [numero] se compose vraiment (mise en page Madina et
@@ -190,24 +192,52 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
       final PageMushafVM? ancienne = _montree;
       return ancienne != null
           ? _composee(context, ancienne)
-          : _squelette(context);
+          : AttentePageCoran(
+              // CHARGEMENT-CODE-1 : passe 20 s sans reponse, la page est dite
+              // « pas arrivee », sans cause (A8).
+              page: numero,
+              attente: _squelette(context),
+              onReessayer: () => _relire(numero),
+              registre: RegistrePageNonArrivee.salle,
+              encre: salle,
+            );
     }
     _montree = null;
-    return EmptyState(
+    // CHARGEMENT-CODE-1 (K-59) : la phrase de la police seulement quand c'est
+    // la police qui manque ; une page qui n'est pas arrivee dit sa cause.
+    final bool pageEnDefaut = vue == null || vue.numero != numero
+        ? page.hasError
+        : vue.etat == EtatLecteur.indisponible;
+    final bool policeEnDefaut = police.hasError || police.value == false;
+    if (policeEnDefaut && !pageEnDefaut) {
+      return EmptyState(
+        key: PageCoranSalle.cleIndisponible,
+        message: t.salle.coran.indisponible,
+        invitation: t.salle.coran.indisponibleDetail,
+        icone: AppIcons.rienAAfficher,
+        libelleAction: t.commun.reessayer,
+        onAction: () => _relire(numero),
+        encre: salle,
+      );
+    }
+    return PageNonArrivee(
       key: PageCoranSalle.cleIndisponible,
-      message: t.salle.coran.indisponible,
-      invitation: t.salle.coran.indisponibleDetail,
-      icone: AppIcons.rienAAfficher,
-      libelleAction: t.commun.reessayer,
-      // RECHARGE-1 (03/11/2026) : la page se calcule a partir de quatre
-      // lectures ; une source en echec restait en echec si on n'invalidait
-      // que la page. On relit tout, police comprise.
-      onAction: () {
-        ref.invalidate(policeMushafDisponibleProvider);
-        relireSourcesDeLaPage(ref, numero);
-      },
+      page: numero,
+      cause: vue != null && vue.numero == numero
+          ? vue.causeEchec ?? CauseEchecPage.inconnue
+          : causeEchecDe(page.error),
+      onReessayer: () => _relire(numero),
+      registre: RegistrePageNonArrivee.salle,
       encre: salle,
     );
+  }
+
+  /// RECHARGE-1 (03/11/2026) : la page se calcule a partir de quatre
+  /// lectures ; une source en echec restait en echec si on n'invalidait que
+  /// la page. On relit tout, police comprise.
+  void _relire(int numero) {
+    ref.invalidate(policeMushafDisponibleProvider);
+    relireSourcesDeLaPage(ref, numero);
   }
 
   /// PAGES-FLUIDES : le premier affichage, a la forme d'une page entiere

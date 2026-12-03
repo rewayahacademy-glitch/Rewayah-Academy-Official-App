@@ -132,6 +132,7 @@ class PageMushafVM {
     required DisponibiliteLayout fidelite,
     LayoutPage? layout,
     int nombrePages = pagesMushafMedine,
+    CauseEchecPage? causeEchec,
   }) {
     final int bornee = pageDemandee.clamp(1, nombrePages);
     final VueLecteur lecteur = VueLecteur.depuis(
@@ -141,6 +142,7 @@ class PageMushafVM {
       sourates: sourates == null ? null : _versSourates(sourates),
       position: null,
       nombrePages: nombrePages,
+      causeEchec: causeEchec,
     );
 
     // Une source qui se dit fidele mais ne rend aucune ligne pour cette page
@@ -219,6 +221,10 @@ class PageMushafVM {
 
   /// L'etat du lecteur : chargement, lecture, corpus absent, indisponible.
   EtatLecteur get etat => lecteur.etat;
+
+  /// Pourquoi la page est indisponible (CHARGEMENT-CODE-1) ; `null` dans les
+  /// autres etats.
+  CauseEchecPage? get causeEchec => lecteur.causeEchec;
 
   /// Le contenu de la page, decoupe par sourate.
   List<SectionSourate> get sections => lecteur.sections;

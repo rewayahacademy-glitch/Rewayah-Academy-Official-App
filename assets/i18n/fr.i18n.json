@@ -11990,6 +11990,30 @@
       }
     },
     "coran": {
+      "echecPage": {
+        "titreArrivee": "La page {page} n'est pas arrivée",
+        "titreServeur": "La page {page} ne s'ouvre pas pour l'instant",
+        "titreIntegrite": "La page {page} n'a pas pu être vérifiée",
+        "titreHorsLigne": "La page {page} n'est pas encore gardée sur cet appareil",
+        "reseau": "Ton appareil n'a pas pu la recevoir\u00a0: le réseau est peut-être lent ou coupé. Réessaie.",
+        "reseauVous": "Votre appareil n'a pas pu la recevoir\u00a0: le réseau est peut-être lent ou coupé. Réessayez.",
+        "serveur": "L'académie a reçu ta demande mais n'a pas pu donner la page. Ce n'est pas ton réseau. Réessaie dans un instant\u00a0; si rien ne change, dis-le à ton enseignant.",
+        "serveurVous": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant\u00a0; si rien ne change, prévenez la direction.",
+        "integrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessaie\u00a0; si rien ne change, dis-le à ton enseignant.",
+        "integriteVous": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+        "inconnue": "Réessaie.",
+        "inconnueVous": "Réessayez.",
+        "horsLigne": "Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
+        "horsLigneVous": "Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
+        "salleReseau": "Votre appareil n'a pas pu recevoir la page\u00a0: le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.",
+        "salleServeur": "L'académie a reçu la demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Le cours continue. Réessayez dans un instant\u00a0; si rien ne change, prévenez la direction.",
+        "salleIntegrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Le cours continue. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+        "salleInconnue": "Le cours continue. Réessayez.",
+        "salleTitreHorsLigne": "Vous êtes hors ligne",
+        "salleHorsLigne": "La page {page} s'affichera d'elle-même quand le réseau reviendra.",
+        "presentation": "La page {page} n'a pas pu être lue. Rien n'a été envoyé à votre classe.",
+        "presentationVide": "La page {page} n'a pas de texte installé. Rien n'a été envoyé à votre classe."
+      },
       "modes": {
         "mushaf": "Page du mushaf",
         "verset": "Lecture agrandie",

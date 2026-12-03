@@ -12002,6 +12002,30 @@
       }
     },
     "coran": {
+      "echecPage": {
+        "titreArrivee": "Page {page} did not arrive",
+        "titreServeur": "Page {page} cannot open right now",
+        "titreIntegrite": "Page {page} could not be verified",
+        "titreHorsLigne": "Page {page} is not saved on this device yet",
+        "reseau": "Your device could not receive it: the network may be slow or down. Try again.",
+        "reseauVous": "Your device could not receive it: the network may be slow or down. Try again.",
+        "serveur": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.",
+        "serveurVous": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell the management.",
+        "integrite": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
+        "integriteVous": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.",
+        "inconnue": "Try again.",
+        "inconnueVous": "Try again.",
+        "horsLigne": "You are offline. Pages already opened stay readable. This one will open by itself when the network comes back.",
+        "horsLigneVous": "You are offline. Pages already opened stay readable. This one will open by itself when the network comes back.",
+        "salleReseau": "Your device could not receive the page: the network may be slow or down. The lesson continues. Try again.",
+        "salleServeur": "The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell the management.",
+        "salleIntegrite": "The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell the management.",
+        "salleInconnue": "The lesson continues. Try again.",
+        "salleTitreHorsLigne": "You are offline",
+        "salleHorsLigne": "Page {page} will appear by itself when the network comes back.",
+        "presentation": "Page {page} could not be read. Nothing was sent to your class.",
+        "presentationVide": "Page {page} has no text installed. Nothing was sent to your class."
+      },
       "modes": {
         "mushaf": "Mushaf page",
         "verset": "Enlarged reading",

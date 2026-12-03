@@ -11,6 +11,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
+import '../../core/tc_coran/port_corpus_coran.dart' show PageCorpus;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -21,6 +22,7 @@ import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/local_feedback.dart';
+import '../tc_mushaf/page_non_arrivee.dart';
 import 'page_coran_salle.dart';
 import 'presentation_coran.dart';
 import 'vue_presentation.dart';
@@ -144,8 +146,24 @@ class _CorpsEtat extends ConsumerState<_Corps> {
   String? _echec;
 
   /// Presente une page, et dit ce qui s'est passe si rien n'est parti.
-  Future<void> _presenterPage(int page) =>
-      _demander(() => ref.read(presentateurCoranProvider).presenterPage(page));
+  ///
+  /// CHARGEMENT-CODE-1 : l'echec d'une page parle d'une page, et dit la
+  /// cause (K-59) ; « ce verset » ne vaut que pour un verset choisi.
+  Future<void> _presenterPage(int page) => _demander(
+    () => ref.read(presentateurCoranProvider).presenterPage(page),
+    echec: () => _echecPage(page),
+  );
+
+  /// La phrase d'une page qui n'a pas pu etre presentee, d'apres la lecture
+  /// que le presentateur vient de faire (le meme cache).
+  String _echecPage(int page) {
+    final AsyncValue<PageCorpus?> lue = ref.read(pageCorpusProvider(page));
+    if (!lue.hasError) {
+      return t.tc.coran.echecPage.presentationVide(page: page);
+    }
+    return '${t.tc.coran.echecPage.presentation(page: page)} '
+        '${phraseCausePage(causeEchecDe(lue.error), RegistrePageNonArrivee.salle)}';
+  }
 
   /// Ouvre la bibliotheque, puis presente ce qui y a ete choisi.
   Future<void> _ouvrirBibliotheque() async {
@@ -162,7 +180,10 @@ class _CorpsEtat extends ConsumerState<_Corps> {
     );
   }
 
-  Future<void> _demander(Future<SortPresentation> Function() geste) async {
+  Future<void> _demander(
+    Future<SortPresentation> Function() geste, {
+    String Function()? echec,
+  }) async {
     // Un seul geste a la fois : deux tours de page qui se croisent feraient
     // reculer la classe d'une page, et le moteur ne peut pas les remettre en
     // ordre a notre place.
@@ -180,7 +201,7 @@ class _CorpsEtat extends ConsumerState<_Corps> {
     setState(() {
       _enCours = false;
       _echec = sort == SortPresentation.introuvable
-          ? t.enseignant.salle.echecPresentation
+          ? (echec?.call() ?? t.enseignant.salle.echecPresentation)
           : null;
     });
   }
@@ -318,6 +339,11 @@ EtatLecteur etatPagePresentee(WidgetRef ref, int numero) {
   return vue.etat;
 }
 
+/// CHARGEMENT-CODE-1 : pourquoi la page presentee [numero] est indisponible.
+CauseEchecPage causePagePresentee(WidgetRef ref, int numero) =>
+    ref.watch(pageMushafProvider(numero)).value?.causeEchec ??
+    CauseEchecPage.inconnue;
+
 /// K-56 (pilote, 26/10/2026) : vrai quand la page presentee [numero] montre
 /// un etat d'erreur avec « Reessayer » (page du Coran injoignable, ou page
 /// lue mais qui ne se compose pas) : « Reessayer » reste alors le seul bouton
@@ -367,13 +393,14 @@ class PageCoranPresentee extends ConsumerWidget {
     // ephemere, il n'a rien a voir avec le marque-page de qui que ce soit, et
     // l'enseignant n'a donc aucune reprise a se voir proposer.
     return switch (etatPagePresentee(ref, contenu.page)) {
-      EtatLecteur.indisponible => EmptyState(
-        message: t.enseignant.salle.pageIndisponible,
-        invitation: t.enseignant.salle.pageIndisponibleDetail,
-        icone: AppIcons.horsLigne,
-        libelleAction: t.commun.reessayer,
+      // CHARGEMENT-CODE-1 (K-59) : une phrase vraie par cause, plus l'icone
+      // hors ligne pour tout.
+      EtatLecteur.indisponible => PageNonArrivee(
+        page: contenu.page,
+        cause: causePagePresentee(ref, contenu.page),
         // LIVRES-2 : relit aussi la mise en page (sa tranche du moteur).
-        onAction: () => relireSourcesDeLaPage(ref, contenu.page),
+        onReessayer: () => relireSourcesDeLaPage(ref, contenu.page),
+        registre: RegistrePageNonArrivee.salle,
         encre: salle,
       ),
       EtatLecteur.corpusAbsent => EmptyState(
