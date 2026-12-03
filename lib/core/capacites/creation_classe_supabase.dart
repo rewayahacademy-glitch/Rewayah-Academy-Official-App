@@ -39,9 +39,14 @@ class CreationClasseSupabase implements PortCreationClasse {
   @override
   bool get retientFuseau => true;
 
+  /// CL-SANS-PROF (migration 20261210208000) : sans enseignant, la classe
+  /// nait « en attente d'enseignant ».
+  @override
+  bool get accepteSansEnseignant => true;
+
   @override
   Future<String> creer({
-    required String teacherId,
+    required String? teacherId,
     required TypePublicGroupe type,
     required GenreClasse genre,
     required String libelle,

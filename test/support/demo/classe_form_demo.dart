@@ -166,8 +166,11 @@ class CreationClasseDemo implements PortCreationClasse {
   bool get retientFuseau => true;
 
   @override
+  bool get accepteSansEnseignant => true;
+
+  @override
   Future<String> creer({
-    required String teacherId,
+    required String? teacherId,
     required TypePublicGroupe type,
     required GenreClasse genre,
     required String libelle,
@@ -176,9 +179,10 @@ class CreationClasseDemo implements PortCreationClasse {
     List<Creneau> autresCreneaux = const <Creneau>[],
     List<int?> durees = const <int?>[],
   }) async {
-    final _EnseignantDemo e = _enseignants.firstWhere(
-      (_EnseignantDemo e) => e.id == teacherId,
-    );
+    // CL-SANS-PROF : sans enseignant, la classe attend le sien.
+    final _EnseignantDemo? e = teacherId == null
+        ? null
+        : _enseignants.firstWhere((_EnseignantDemo e) => e.id == teacherId);
     final String id = 'demo-classe-creee-${_creees._groupes.length + 1}';
     _creees._groupes.insert(
       0,
@@ -187,10 +191,10 @@ class CreationClasseDemo implements PortCreationClasse {
         libelle: libelle,
         type: type,
         seuilMax: seuilMax,
-        teacherId: e.id,
-        teacherIdentifiant: e.identifiant,
-        teacherPrenom: e.prenom,
-        teacherNom: e.nom,
+        teacherId: e?.id ?? '',
+        teacherIdentifiant: e?.identifiant ?? '',
+        teacherPrenom: e?.prenom,
+        teacherNom: e?.nom,
         creneau: creneau,
         nombreMembres: 0,
         actif: true,

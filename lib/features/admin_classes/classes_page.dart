@@ -48,6 +48,7 @@ import '../../core/widgets/controle_segmente.dart' show Segment;
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
@@ -64,6 +65,7 @@ import '../creneaux/plages.dart' show jourCapitalise;
 import 'libelles_classes.dart';
 import 'ligne_vers_classe.dart';
 import 'par_horaire_classes.dart';
+import 'reglages_classes.dart';
 import 'vues_classes.dart';
 
 /// La presentation de la page : la meme liste vue de trois facons.
@@ -110,6 +112,9 @@ class ClassesPage extends ConsumerStatefulWidget {
 
   /// La cle du bouton de la projection.
   static const Key cleProjection = ValueKey<String>('classes-projection');
+
+  /// « Reglages des classes » (CL-SANS-PROF), avec la capacite seulement.
+  static const Key cleReglages = ValueKey<String>('classes-reglages');
 
   /// La cle de la recherche.
   static const Key cleRecherche = ValueKey<String>('classes-recherche');
@@ -610,6 +615,23 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     onPress: () => unawaited(context.push<void>(Routes.adminClassesProjection)),
   );
 
+  /// « Reglages des classes » (CL-SANS-PROF) : rendu seulement avec la
+  /// capacite que les deux gestes exigent.
+  bool get _peutRegler =>
+      ref
+          .watch(capacitesDirectionProvider)
+          .value
+          ?.a(CapaciteDirection.reglagesMixiteEnfants) ??
+      false;
+
+  Widget _boutonReglages() => BoutonIcone(
+    key: ClassesPage.cleReglages,
+    icone: AppIcons.reglages,
+    forme: FormeBoutonIcone.carre,
+    libelle: t.ge.classes.reglages.action,
+    onPress: () => ouvrirReglagesClasses(context),
+  );
+
   Widget _boutonCreer() => ActionPrincipale(
     key: ClassesPage.cleCreer,
     libelle: t.ge.classes.creer,
@@ -650,6 +672,19 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           Ecart.vMd,
           if (actifs.isNotEmpty) ...<Widget>[
             FiltresActifs(filtres: actifs, onToutEffacer: _toutEffacer),
+            Ecart.vMd,
+          ],
+          // Au telephone, « Reglages des classes » en lien, sous les filtres.
+          if (_peutRegler) ...<Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: ClassesPage.cleReglages,
+                libelle: t.ge.classes.reglages.action,
+                alignerEnDebut: true,
+                onPress: () => ouvrirReglagesClasses(context),
+              ),
+            ),
             Ecart.vMd,
           ],
         ] else ...<Widget>[
@@ -747,6 +782,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   List<Widget> _actionsEntete(bool bureau, int retenus) => <Widget>[
     if (bureau) ...<Widget>[
       _boutonFiltres(retenus),
+      if (_peutRegler) _boutonReglages(),
       _boutonProjection(),
       _boutonCreer(),
     ],
