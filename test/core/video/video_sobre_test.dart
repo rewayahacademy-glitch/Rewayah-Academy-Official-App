@@ -808,6 +808,57 @@ void main() {
       expect(croisements, 0);
     });
 
+    testWidgets('une camera qui echoue toujours a 10 s, sans changement de '
+        'scene : aucune relecture, aucune boucle', (WidgetTester tester) async {
+      int essais = 0;
+      Future<void> appliquer() async {
+        essais++;
+        await Future<void>.delayed(const Duration(seconds: 10));
+        throw StateError('NotReadableError');
+      }
+
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: appliquer,
+      );
+      unawaited(c.faire(appliquer));
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(seconds: 10));
+      }
+      expect(essais, 1);
+    });
+
+    testWidgets('la scene change pendant une tache longue : une seule '
+        'relecture', (WidgetTester tester) async {
+      int lectures = 0;
+      Future<void> appliquer({Duration duree = Duration.zero}) async {
+        lectures++;
+        await Future<void>.delayed(duree);
+      }
+
+      final CoordinationSobre c = CoordinationSobre(
+        lienOuvert: () => true,
+        appliquerTout: appliquer,
+      );
+      unawaited(c.faire(() => appliquer(duree: const Duration(seconds: 10))));
+      await tester.pump(const Duration(seconds: 5));
+      // La scene change et son application attend la fin de la longue.
+      c.changement();
+      unawaited(c.faire(appliquer));
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 30));
+      expect(lectures, 2, reason: 'la longue, puis une seule relecture');
+
+      // Un changement du lien seul (aucune tache posee) : une relecture.
+      lectures = 0;
+      unawaited(c.faire(() => appliquer(duree: const Duration(seconds: 10))));
+      await tester.pump(const Duration(seconds: 5));
+      c.changement();
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pump(const Duration(seconds: 30));
+      expect(lectures, 2);
+    });
+
     testWidgets('une voix qui leve : la politique est appliquee quand meme', (
       WidgetTester tester,
     ) async {

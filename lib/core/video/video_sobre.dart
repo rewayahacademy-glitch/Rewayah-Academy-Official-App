@@ -274,6 +274,16 @@ class CoordinationSobre {
   Future<void> _fin = Future<void>.value();
   bool _enAttente = false;
 
+  /// Le numero de l'etat voulu : il change a chaque changement de scene ou
+  /// d'etat du lien ([changement]).
+  int _generation = 0;
+
+  /// Les taches posees dans la file et pas encore commencees.
+  int _enFile = 0;
+
+  /// La scene ou l'etat du lien a change : l'etat voulu n'est plus le meme.
+  void changement() => _generation++;
+
   /// Le nombre de reprises de la voix en cours (deux reconnexions peuvent
   /// se chevaucher) : seule la derniere qui finit applique.
   int _voixEnCours = 0;
@@ -285,7 +295,10 @@ class CoordinationSobre {
   /// voix en train de reprendre) quand vient son tour. Une tache en echec
   /// ou trop longue ([delaiMaxTache]) est abandonnee ; la file continue.
   Future<void> faire(Future<void> Function() tache) {
+    _enFile++;
     final Future<void> suite = _fin.then((_) async {
+      _enFile--;
+      final int generation = _generation;
       if (!lienOuvert() || _voixEnCours > 0) {
         _enAttente = true;
         return;
@@ -296,11 +309,20 @@ class CoordinationSobre {
       } on TimeoutException {
         // Le delai n'annule pas la tache (un getUserMedia continue) : la
         // file attend sa fin reelle, [delaiPermission] au plus, pour que
-        // deux applications ne se croisent jamais ; a sa fin reelle, l'etat
-        // voulu est relu (la scene a pu changer entre-temps).
+        // deux applications ne se croisent jamais. A sa fin reelle, l'etat
+        // voulu n'est relu que s'il a change depuis son lancement et
+        // qu'aucune tache n'attend deja de le faire : une camera qui echoue
+        // toujours lentement (prise par une autre application) n'est pas
+        // retentee en boucle.
         journal?.call('video sobre : tache longue');
         final Future<void> finReelle = f.catchError((Object _) {});
-        unawaited(finReelle.whenComplete(() => faire(appliquerTout)));
+        unawaited(
+          finReelle.whenComplete(() {
+            if (_generation != generation && _enFile == 0) {
+              unawaited(faire(appliquerTout));
+            }
+          }),
+        );
         try {
           await finReelle.timeout(delaiPermission - delaiMaxTache);
         } on TimeoutException {

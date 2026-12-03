@@ -689,6 +689,7 @@ class LiveKitSessionProvider
       return;
     }
     _etat = etat;
+    _sobre.changement();
     if (!_etats.isClosed) {
       _etats.add(etat);
     }
@@ -1467,6 +1468,7 @@ class LiveKitSessionProvider
   void reglerSceneVideo(SceneVideo scene) {
     if (scene == _scene) return;
     _scene = scene;
+    _sobre.changement();
     unawaited(_appliquerSobre());
   }
 
@@ -1695,6 +1697,7 @@ class LiveKitSessionProvider
   @override
   void premierPlan({required bool visible}) {
     _auPremierPlan = visible;
+    _sobre.changement();
     if (!visible) {
       // Le moteur ne coupe rien de la voix en arriere-plan : ni micro, ni son
       // recu, ni connexion. VIDEO-SOBRE (directeur, 30/11/2026, regle 6) :
