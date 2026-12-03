@@ -736,7 +736,16 @@ export interface BilanFermeture {
 export async function tenirFermeture(
   route: RouteSalle,
   seance: SeanceVue | null,
-  options: { departEnseignant?: boolean; maintenantMs?: number } = {},
+  options: {
+    departEnseignant?: boolean
+    maintenantMs?: number
+    /// FERMETURE-15 (directeur, 03/12/2026) : appele juste avant `deleteRoom`
+    /// pour inscrire en base la fin de la presence de chacun, avec la source
+    /// `server` (`annoncer_fermeture_salle`), sur le modele de « Quitter »
+    /// (`quitter_salle`) : le webhook de sortie qui suit ne note alors
+    /// personne « deconnecte ». Un echec n'empeche jamais la fermeture.
+    annoncerFermeture?: (salle: string) => Promise<void>
+  } = {},
 ): Promise<BilanFermeture> {
   const service = serviceSalle(route)
   const participants = await participantsDe(service, route.room_name)
@@ -778,6 +787,16 @@ export async function tenirFermeture(
     }
     case 'fermer_salle':
       bilan.motif = decision.motif
+      if (options.annoncerFermeture) {
+        try {
+          await options.annoncerFermeture(route.room_name)
+        } catch (e) {
+          console.error('annonce de la fermeture non ecrite', {
+            salle: route.room_name,
+            erreur: (e as Error).message,
+          })
+        }
+      }
       try {
         // `DeleteRoom` deconnecte tous les participants (raison
         // `ROOM_DELETED` chez chacun) : c'est ce que l'application lit pour
@@ -847,6 +866,7 @@ export interface BilanSurveillance {
 export async function surveillerSalles(
   salles: readonly SalleASurveiller[],
   maintenantMs = Date.now(),
+  annoncerFermeture?: (salle: string) => Promise<void>,
 ): Promise<BilanSurveillance> {
   const bilan: BilanSurveillance = { examinees: 0, microsFermes: 0, sallesFermees: 0, echecs: 0 }
   const parServeur = new Map<string, SalleASurveiller[]>()
@@ -871,7 +891,7 @@ export async function surveillerSalles(
       if (!ouvertes.has(s.room_name)) continue
       bilan.examinees++
       try {
-        const r = await tenirFermeture(s, s.seance, { maintenantMs })
+        const r = await tenirFermeture(s, s.seance, { maintenantMs, annoncerFermeture })
         if (r.action === 'fermer_micros' && r.fermes.length > 0) bilan.microsFermes++
         if (r.action === 'fermer_salle' && r.echecs.length === 0) bilan.sallesFermees++
         if (r.echecs.length > 0) bilan.echecs++

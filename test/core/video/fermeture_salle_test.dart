@@ -321,7 +321,7 @@ void main() {
         veille.finPorteUtc = debut.add(const Duration(minutes: 10));
         temps.elapse(const Duration(minutes: 10));
         expect(demandes, 0);
-        temps.elapse(VeilleFermeture.delaiPremiereDemande);
+        temps.elapse(VeilleFermeture.margeFin);
         expect(demandes, 1);
         temps.elapse(VeilleFermeture.ecartApresLaFin);
         expect(demandes, 2);
@@ -329,6 +329,30 @@ void main() {
         veille.arreter();
         temps.elapse(const Duration(minutes: 10));
         expect(demandes, 2);
+      });
+    });
+
+    test('FERMETURE-15 : demandee trop tot (horloge en avance), la '
+        'verification revient a l\'heure que le serveur annonce', () {
+      fakeAsync((FakeAsync temps) {
+        final List<Duration> instants = <Duration>[];
+        final DateTime debut = DateTime.utc(2026, 11, 11, 12);
+        int appels = 0;
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          instants.add(temps.elapsed);
+          appels++;
+          // Premier appel : le serveur dit qu'il reste 3 s avant la coupure.
+          return appels == 1 ? 3 : null;
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('student'), enseignantPresent: true);
+        veille.finPorteUtc = debut.add(const Duration(minutes: 1));
+        temps.elapse(const Duration(minutes: 1) + VeilleFermeture.margeFin);
+        expect(instants, <Duration>[
+          const Duration(minutes: 1) + VeilleFermeture.margeFin,
+        ]);
+        temps.elapse(const Duration(seconds: 3) + VeilleFermeture.margeFin);
+        expect(instants.length, 2, reason: 'redemandee a l\'heure annoncee');
+        veille.arreter();
       });
     });
 

@@ -1798,6 +1798,17 @@
       "seanceTerminee": "انتهت الحصة.",
       "seanceTermineeDetail": "أُغلقت القاعة. يمكنك العودة إلى الصفحة الرئيسية."
     },
+    "finSeance": {
+      "finieTitre": "انتهت الحصة.",
+      "fermeA": "تُغلق القاعة الساعة ⁨{heure}⁩.",
+      "fermeDansCinqTitre": "تُغلق القاعة بعد 5 دقائق",
+      "fermeDansCinq": "في الساعة ⁨{heure}⁩ تُغلق القاعة للجميع.",
+      "compteTitre": "تُغلق القاعة بعد ⁨{secondes}⁩ ثانية",
+      "compteEnseignant": "بعدها تُفتح شاشة نهاية الحصة.",
+      "compteClasse": "الحصة تنتهي.",
+      "compteSemantique": "تُغلق القاعة بعد أقل من دقيقة.",
+      "coupureTitre": "القاعة تُغلق الآن."
+    },
     "gestes": {
       "menu": "إجراءات خاصة بـ\u2068{prenom}\u2069",
       "couperMicro": "إغلاق ميكروفون \u2068{dePrenom}\u2069",

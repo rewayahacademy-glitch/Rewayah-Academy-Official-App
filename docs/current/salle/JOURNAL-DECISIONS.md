@@ -641,7 +641,9 @@ s'entendent ; on ne coupe jamais une classe par erreur. Chaque choix ci-dessous 
    séance non tenue). Après le dépassement, l'enseignant doit être absent depuis deux minutes (une
    coupure de son réseau ne ferme pas la salle à la seconde) ; séance close en base, la salle
    ferme sans attendre.
-5. **Un cours qui se tient encore avec son enseignant n'est jamais coupé**, même après le
+5. **REMPLACÉE le 03/12/2026 (lot FERMETURE-15, voir « Réponse du directeur du 03/12 » plus bas) :
+   la salle se coupe à la fin prévue + dépassement, même avec l'enseignant.** Texte d'origine :
+   **Un cours qui se tient encore avec son enseignant n'est jamais coupé**, même après le
    dépassement, même après la clôture en base. D-003 borne le chrono et ferme la porte d'entrée ;
    aucune règle écrite ne dit de couper un cours en train de se tenir. **Question posée au
    directeur** (plus bas) ; l'interrupteur est une constante
@@ -777,6 +779,42 @@ la minute, les micros fermés trois à quatre minutes après le départ. Au mieu
    classe retrouve son enseignant sans que personne ait rien à toucher. Contre : D-008 dit que
    rien ne s'ouvre seul. Recommandation : le garder (l'élève l'avait ouvert, devant son
    enseignant), mais le vérifier d'abord dans la vraie application.
+
+### Réponse du directeur du 03/12/2026 à la question 1 (lot FERMETURE-15)
+
+Constat du directeur en production, le 03/12/2026, mot pour mot : « la fermeture ne marche pas. Les
+15 minutes, on les atteint. Mais la salle continue. Le chrono, seulement le chrono s'arrête. Mais la
+salle continue à l'infini. Ça, c'est pas bon. Il faut que le chrono et la coupure coïncident. Mais
+avant la coupure, il faut peut-être un compte à rebours ou bien un signal fort pour signaler à
+l'enseignant que c'est bon. Il faut aussi la cloche qui sonne. On l'a promis sur le guide des
+enseignants. Il faut une cloche qui sonne après la fin de séance pour toutes les parties. »
+
+Cause prouvée en production (lecture seule, 03/12) : la règle 5 ne coupait jamais une salle avec
+son enseignant, et la tâche planifiée ne passait que lorsqu'un tuteur observait (la correction B4
+ci-dessus, jamais traitée). Le chrono s'arrêtait à fin + 15 ; rien ne coupait.
+
+Décision appliquée (consigne 34 du pilote, 03/12) ; **remplace l'arbitrage A3 de C1 (PR #813)** :
+
+1. **Une seule heure** : fin prévue + `grace_after_end_minutes` (15 en production ; C1 le borne
+   de 0 à 15). C'est l'arrêt du chrono, et c'est la coupure : `deleteRoom` par le serveur, **même
+   avec l'enseignant** (`FERMER_A_LA_FIN_MEME_AVEC_ENSEIGNANT`, `_shared/fermeture_salle.ts`).
+   L'heure passée, une salle sans enseignant ferme aussitôt (sans les deux minutes).
+2. **Toutes les salles de cours** : la tâche planifiée passe chaque minute dès qu'une séance de
+   cours est dans sa fenêtre (`private.fermeture_salles_a_passer`, migration `20261210215000`).
+   Entretiens et réunions : inchangés.
+3. **Avant de couper**, le serveur inscrit la sortie de chacun (`annoncer_fermeture_salle`, source
+   `server`) : personne n'est marqué « déconnecté » ; la présence payée ne perd aucune minute
+   (scénario `scenarios_fermeture_15.sql`, F6).
+4. **À l'écran** (`lib/features/salle/fin_seance_salle.dart`) : à la fin prévue, la cloche sonne
+   une fois chez tous (jamais rejouée à la reconnexion ; son refusé par l'appareil : la phrase
+   reste à l'écran) avec « La séance est finie. La salle ferme à HH:MM. » ; cinq minutes avant la
+   coupure, l'enseignant lit « La salle ferme dans 5 minutes » ; la dernière minute, compte à
+   rebours chez tous, en grand chez l'enseignant ; à la coupure, l'élève arrive sur « Séance
+   terminée », l'enseignant sur son écran de fin et le cahier de transmission, sans « Retourner
+   dans la salle ». Le « point de fin de séance » (`point_seance_moment`) n'est pas sur `main`
+   (branche `claude/point-de-seance`, jamais fusionnée) : l'écran de fin actuel en tient lieu.
+
+**État : codé, testé localement, pas déployé, pas prouvé en production.**
 
 ## DÉCISIONS DU DIRECTEUR du 11/11 (fin de matinée) : « il faut partir avec tes recommandations, sauf pour la couleur de la couverture »
 

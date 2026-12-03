@@ -43,7 +43,7 @@ import {
   verificationPermise,
 } from '../_shared/motif_salle.ts'
 import { doitDifferer, ROLE_QUI_ATTEND } from '../_shared/publication_differee.ts'
-import { seanceDeLaSalle } from '../_shared/seance_salle.ts'
+import { annonceurDeFermeture, seanceDeLaSalle } from '../_shared/seance_salle.ts'
 
 /// Le mode « filet » de MICRO-AVANT-ENSEIGNANT : voir plus bas.
 const ACTION_RETABLIR = 'retablir_publication'
@@ -57,12 +57,11 @@ const ACTION_RETABLIR = 'retablir_publication'
 /// client honnete suffit donc a fermer les micros de tous ; aucun client ne
 /// peut ni avancer ni retarder l'echeance.
 ///
-/// VRAI AU 11/11/2026 (revue du garde-cap, B4) : si tous les clients se
-/// taisent, il ne reste que le webhook (un evenement de la salle). La tache
-/// planifiee de production n'appelle `observation-coupure` que lorsqu'un
-/// tuteur observe une seance (clause WHERE de la migration 20261105500000) :
-/// elle ne fait donc PAS ce passage chaque minute tant que cette clause n'est
-/// pas elargie (lot FERMETURE-CRON, a venir).
+/// FERMETURE-15 (directeur, 03/12/2026) : a la fin prevue plus le
+/// depassement, la salle est fermee pour tous, enseignant compris. Cette voie
+/// le fait a la seconde (l'application demande a l'heure du chrono) ; la tache
+/// planifiee `observation-coupure`, elargie a toutes les salles de cours par
+/// la migration 20261210215000, le fait au plus une minute apres.
 const ACTION_VERIFIER = 'verifier_salle'
 
 Deno.serve(async (requete: Request) => {
@@ -222,7 +221,9 @@ Deno.serve(async (requete: Request) => {
         try {
           const { route, seance: vue } = await seanceDeLaSalle(service, { seanceId: seance })
           if (route) {
-            const bilan = await tenirFermeture(route, vue)
+            const bilan = await tenirFermeture(route, vue, {
+              annoncerFermeture: annonceurDeFermeture(service),
+            })
             salleFermee = bilan.action === 'fermer_salle' && bilan.echecs.length === 0
           }
         } catch (e) {
@@ -260,12 +261,16 @@ Deno.serve(async (requete: Request) => {
   if (action === ACTION_VERIFIER) {
     try {
       const { seance: vue } = await seanceDeLaSalle(service, { seanceId: seance })
-      const bilan = await tenirFermeture(route, vue)
+      const bilan = await tenirFermeture(route, vue, {
+        annoncerFermeture: annonceurDeFermeture(service),
+      })
       return json({
         salle: bilan.action === 'fermer_salle' && bilan.echecs.length === 0 ? 'fermee' : 'ouverte',
         micros_fermes: bilan.fermes.length,
         // Le temps avant l'echeance, quand un delai court : l'application
-        // redemande la verification a ce moment-la.
+        // redemande la verification a ce moment-la. FERMETURE-15 : avec
+        // l'enseignant present, c'est le temps avant l'heure de la coupure
+        // (fin prevue + depassement), la meme heure que le chrono.
         reste_s: bilan.resteMs === undefined ? null : Math.ceil(bilan.resteMs / 1000),
       })
     } catch (e) {

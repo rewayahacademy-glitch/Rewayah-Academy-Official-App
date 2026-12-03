@@ -111,6 +111,7 @@ import '../salle_enseignant/presentation_coran.dart'
 import '../salle_seance/actions_seance.dart';
 import '../salle_seance/annonce_geste.dart';
 import '../salle_seance/bornes_salle.dart';
+import '../salle_seance/chrono_salle.dart' show horlogeChronoProvider;
 import '../salle_seance/depuis_salle.dart';
 import '../salle_seance/ecriture_seance.dart'
     show
@@ -136,6 +137,7 @@ import '../tc_observation_ui/indicateur_observation.dart';
 import 'annuaire_seance.dart';
 import 'camarades_salle.dart';
 import 'fiche_seance.dart';
+import 'fin_seance_salle.dart';
 import 'memoire_page_classe.dart';
 import 'passage_second_appareil.dart';
 import 'position_reprise.dart';
@@ -2788,11 +2790,31 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                   ? FaconPassage.depuisIle
                   : FaconPassage.aucune,
               choisir: _passage,
-              child: _construireSalle(context),
+              child: _finDeSeance(_construireSalle(context)),
             ),
           ),
         ),
       );
+
+  /// FERMETURE-15 (directeur, 03/12/2026) : la cloche a la fin prevue, puis
+  /// l'avertissement et le compte a rebours, sur l'heure de la coupure servie
+  /// par le serveur (`fin_seance_salle.dart`). Rien hors de la salle.
+  Widget _finDeSeance(Widget salle) {
+    final RoleSalle role = RoleSalle.depuis(_acces?.role);
+    return CoucheFinSeance(
+      seanceId: widget.seanceId,
+      enseignant: role == RoleSalle.enseignant,
+      actif: _etape() == _EtapeSalle.salle,
+      bornes: ref.watch(
+        bornesSalleProvider((
+          seanceId: widget.seanceId,
+          groupeId: widget.groupeId,
+          enseignant: role == RoleSalle.enseignant,
+        )),
+      ),
+      child: salle,
+    );
+  }
 
   /// TRANSITIONS-SALLE : l'etape de l'ecran, lue sur l'etat deja tenu.
   _EtapeSalle _etape() {
@@ -3225,7 +3247,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // (servie par le serveur) ; a ce moment, il demande au serveur de
       // relire la regle. Il ne ferme rien lui-meme.
       if (_moteur case final FermetureParLeServeur fermeture) {
-        fermeture.finPorteUtc = seance?.chrono?.finDepassementUtc;
+        // FERMETURE-15 : l'heure du serveur, dite sur l'horloge de l'appareil
+        // (la veille compte sur celle-ci, le chrono sur celle du serveur).
+        fermeture.finPorteUtc = heureServeurSurAppareil(
+          seance?.chrono?.finDepassementUtc,
+          ref.read(horlogeChronoProvider),
+        );
       }
       if (seance != null) {
         return _salleDeSeance(

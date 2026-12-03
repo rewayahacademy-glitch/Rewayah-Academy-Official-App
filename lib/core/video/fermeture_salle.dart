@@ -64,8 +64,13 @@ class VeilleFermeture {
   static const Duration ecartSansReponse = Duration(seconds: 30);
 
   /// L'ecart entre deux demandes apres la fin du depassement autorise, tant
-  /// que la salle reste ouverte (l'enseignant y est encore).
+  /// que la salle reste ouverte (reponse manquee, LiveKit lent).
   static const Duration ecartApresLaFin = Duration(seconds: 60);
+
+  /// FERMETURE-15 (directeur, 03/12/2026 : « Il faut que le chrono et la
+  /// coupure coincident ») : la demande part une seconde apres l'heure de la
+  /// coupure (celle ou le chrono s'arrete), plus cinq.
+  static const Duration margeFin = Duration(seconds: 1);
 
   AccesSalle? _acces;
   bool _sansEnseignant = false;
@@ -119,7 +124,7 @@ class VeilleFermeture {
     final DateTime? fin = _finPorteUtc;
     if (fin == null || _acces == null || _minuterieFin != null) return;
     final Duration attente =
-        dans ?? fin.difference(_maintenant().toUtc()) + delaiPremiereDemande;
+        dans ?? fin.difference(_maintenant().toUtc()) + margeFin;
     _minuterieFin = Timer(
       attente.isNegative ? Duration.zero : attente,
       () => unawaited(_demanderFin()),
@@ -146,10 +151,15 @@ class VeilleFermeture {
   Future<void> _demanderFin() async {
     _minuterieFin = null;
     if (_acces == null || _finPorteUtc == null) return;
-    await _demander();
+    final int? reste = await _demander();
     // Salle fermee : LiveKit deconnecte, le moteur sort et [arreter] passe.
-    // Encore ouverte (l'enseignant est la) : on redemande plus tard.
-    _armerFin(dans: ecartApresLaFin);
+    // Encore ouverte : le serveur dit combien de temps reste avant l'heure de
+    // la coupure (horloge de l'appareil en avance) ; sinon, plus tard.
+    _armerFin(
+      dans: reste != null && reste > 0
+          ? Duration(seconds: reste) + margeFin
+          : ecartApresLaFin,
+    );
   }
 
   Future<int?> _demander() async {

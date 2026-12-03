@@ -1064,6 +1064,17 @@
       "seanceTerminee": "The session is over.",
       "seanceTermineeDetail": "The room is closed. You can go back to home."
     },
+    "finSeance": {
+      "finieTitre": "The session is over.",
+      "fermeA": "The room closes at {heure}.",
+      "fermeDansCinqTitre": "The room closes in 5 minutes",
+      "fermeDansCinq": "At {heure}, the room closes for the whole class.",
+      "compteTitre": "The room closes in {secondes} s",
+      "compteEnseignant": "Then your end-of-session screen opens.",
+      "compteClasse": "The session is ending.",
+      "compteSemantique": "The room closes in less than a minute.",
+      "coupureTitre": "The room is closing."
+    },
     "gestes": {
       "menu": "Actions for {prenom}",
       "couperMicro": "Mute {dePrenom}'s microphone",

@@ -2579,6 +2579,38 @@ void main() {
       expect(video.demandes, hasLength(1));
     });
 
+    // FERMETURE-15 (directeur, 03/12/2026) : a l'heure de la coupure, le
+    // serveur ferme la salle meme avec l'enseignant ; il arrive sur son ecran
+    // de fin et le cahier, jamais sur « Retourner dans la salle ».
+    testWidgets('FERMETURE-15 : salle coupee par le serveur, l enseignant '
+        'arrive sur son ecran de fin, sans retour dans la salle', (
+      WidgetTester tester,
+    ) async {
+      final _MoteurFermeture moteur = _MoteurFermeture();
+      final FauxServiceVideo video = FauxServiceVideo(
+        acces0: _acces('teacher'),
+      );
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: video,
+          moteur: moteur,
+          preVol: FauxServicePreVol(),
+          role: AppRole.teacher,
+        ),
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      moteur.salleFermee = true;
+      moteur.poser(EtatSalle.echec);
+      await tester.pumpAndSettle();
+      expect(find.byType(FinSeanceEnseignant), findsOneWidget);
+      expect(find.text(t.salle.retourner), findsNothing);
+      expect(find.text(t.salle.perdue), findsNothing);
+      expect(find.text(t.commun.reessayer), findsNothing);
+      expect(video.demandes, hasLength(1));
+    });
+
     testWidgets('FERMETURE-SALLE : en Interface guidee, l eleve lit « La '
         'seance est terminee. »', (WidgetTester tester) async {
       final _MoteurFermeture moteur = _MoteurFermeture();
