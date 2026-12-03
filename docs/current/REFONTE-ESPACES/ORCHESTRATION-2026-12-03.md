@@ -76,6 +76,12 @@ Lot H (harmonisation), lancé quand les lots du 03/12 sont rendus. Modèles : So
 - **L'écran qui permet de scanner un autre appareil depuis la page de connexion** (connexion par un second appareil) : inventaire de l'existant, parcours complet, états.
 - Règles : `DECISION-ANTI-GENERIQUE-2026-12-03.md` (aucune lèvre, rien ne bouge sans source), une seule page par chose, vérification à 412, 1280 et 1440.
 
+## Réponses du directeur, 03/12/2026 au soir
+
+- **Le mot « classe » devant le nom** (maquette D1 : « classe Nour ») : validé. « Bien vu, c'est très bien parce que actuellement c'est difficile les noms sans le mot classe. » À appliquer partout où le nom d'une classe s'affiche, dans le lot H.
+- **Paie** : 45 % pour un enfant, 47 % pour un adulte, et la moitié pour un élève absent à une séance (`DECISION-TARIFS` §03/12). Reste à coder dans le lot PAIE, sur ordre.
+- **Cahier de transmission** (Point de fin de séance) : précisé. La page des versets faits montre le numéro et les deux ou trois premiers mots de chaque verset ; un clic confirme. Un moteur de révision dynamique propose la nouvelle leçon, puis le « un peu ancien » et le « très ancien », sur le modèle d'az-Zarnūjī à vérifier. Le pilote arbitre deux choix après étude : demander le dernier verset seul ou le début et la fin ; ouvrir la révision dans le mushaf avec les versets marqués ou la donner en numéros. « C'est pour ce système qu'on a créé l'application. » Transmis à l'agent PFS.
+
 ## Suivi
 
 La liste de suivi vit dans la session du pilote (visible par le directeur) ; chaque lot livré est écrit ici avec

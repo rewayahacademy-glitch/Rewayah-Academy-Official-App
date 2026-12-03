@@ -19,8 +19,8 @@ l'application) ; **non vérifié** (peut exister, personne ne l'a lu dans le cod
 
 | # | Ce que dit la lettre | État | Source à changer |
 | --- | --- | --- | --- |
-| P1 | Part de l'enseignant : 47 % pour les adultes, **environ 45 % pour les enfants** (suivi des enfants après le cours) | contraire : 47 % pour tous (décision du 19/10, base) | `DECISION-TARIFS-2026-10-18.md`, `tarifs-2026-10-18.json`, politique commerciale en base |
-| P2 | Élève absent : l'enseignant reçoit **la moitié de sa part** pour la séance | contraire : `absence_eleve_payee: false` | mêmes sources, calcul de la paie |
+| P1 | Part de l'enseignant : 47 % pour les adultes, **environ 45 % pour les enfants** (suivi des enfants après le cours) | **tranché le 03/12/2026 : le guide a raison** (45 % enfant, 47 % adulte, `DECISION-TARIFS` §03/12) ; reste à coder (lot PAIE) | `DECISION-TARIFS-2026-10-18.md`, `tarifs-2026-10-18.json`, politique commerciale en base |
+| P2 | Élève absent : l'enseignant reçoit **la moitié de sa part** pour la séance | **tranché le 03/12/2026 : le guide a raison** (moitié pour une séance manquée, jamais pour un mois abandonné sans payer) ; reste à coder (lot PAIE) | mêmes sources, calcul de la paie |
 | P3 | Les **montants** en dollars sont donnés aux candidats inscrits | contraire : pourcentages seulement (décision du 22/10) | `DECISION-TARIFS` (§22/10), `savoir-rewayah` §4 |
 | P4 | Le remplaçant reçoit **100 %** de la paie de la séance | non vérifié | calcul de la paie, remplacements |
 | P5 | Les gains d'un remplaçant sont versés à partir d'un **montant minimum** fixé par la direction | absent ; montant non fixé | décision à prendre |

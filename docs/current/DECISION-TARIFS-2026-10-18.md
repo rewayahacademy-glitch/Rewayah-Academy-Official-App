@@ -162,7 +162,7 @@ Toute valeur ci-dessous est **caduque** ; ne pas la reprendre, même si elle fig
 
 ## Points ouverts du document, valeurs par défaut appliquées
 
-Le document laisse cinq points au directeur, chacun avec une valeur par défaut. Elles sont appliquées telles quelles tant qu'il ne dit pas autre chose : pause adulte 10 min et séance due à 70 min sur 90 ; observation du parent : deux visites de deux minutes au plus par séance (règle du 31/10, `08` §5 bis) ; élève absent jamais payé ; taux de 1,99 et 1,57 $ (47 %, décision du 19/10) ; groupes adultes séparés hommes et femmes (déjà la règle de l'application).
+Le document laisse cinq points au directeur, chacun avec une valeur par défaut. Elles sont appliquées telles quelles tant qu'il ne dit pas autre chose : pause adulte 10 min et séance due à 70 min sur 90 ; observation du parent : deux visites de deux minutes au plus par séance (règle du 31/10, `08` §5 bis) ; élève absent jamais payé (remplacé le 03/12/2026 : payé à moitié) ; taux de 1,99 et 1,57 $ (47 %, décision du 19/10 ; remplacé le 03/12/2026 : 45 % enfant, 47 % adulte) ; groupes adultes séparés hommes et femmes (déjà la règle de l'application).
 
 ## Où chaque valeur vit
 
@@ -177,3 +177,20 @@ Le document laisse cinq points au directeur, chacun avec une valeur par défaut.
 3. Pages `/fr/cours` et `/fr/familles` : `encart_enfant` et `encart_adulte` tels quels. Page `/fr/recrutement` : `encart_enseignant` tel quel.
 4. Simulateur (`site-public/styles/site.js`, « Le calcul est momentanément indisponible ») : calculer le total d'un mois complet à partir du fichier. Rang dans le foyer : le 1er inscrit paie le plein tarif, le 2e -8 %, le 3e et suivants -15 % (`remises.foyer`, depuis le 23/11/2026 ; -17 % avant). Le rang suit l'ordre d'inscription : pour un foyer qui mêle enfants et adultes, afficher la fourchette entre l'ordre le plus favorable et le moins favorable. Vérifications : 2 enfants = 105,60 $ ; 3 enfants = 152,35 $ (151,25 $ avant le 23/11/2026) ; 2 adultes = 124,80 $. Toujours « hors taxes ».
 5. Le statut des pages (`status: "blocked"`) ne change que sur décision du directeur : les conditions de vente restent à faire confirmer par un conseil (document, section « Règles de paiement »).
+
+## Décision du directeur du 03/12/2026 : 45 % pour les enfants, 47 % pour les adultes, absence payée à moitié
+
+Elle remplace, pour la paie, la décision du 19/10 (« 47 % pour tous ») et la valeur par défaut « élève absent jamais payé ». Le guide de l'enseignant en ligne depuis le 21/11 devient la référence. Les lignes P1 et P2 de `CANDIDATURES/LETTRE-CANDIDATS/REGLES-NOUVELLES.md` sont fermées par cette décision. Il reste à les coder.
+
+> « Pour la paie, il faut garder ce qui est sur le guide, 45% pour un élève enfant et 47% pour un adulte. Et quand l'élève s'absente, c'est à moitié prix. C'est quand il s'absente, juste, comment dirais-je, une séance, pas quand il abandonne le mois entier sans payer. » (directeur, 03/12/2026)
+
+| | Enfant | Adulte |
+| :--- | ---: | ---: |
+| Part de l'enseignant | 45 % du prix | 47 % du prix |
+| Par élève présent et par heure | 55 × 0,45 / 13 ≈ 1,90 $ (1,99 $ avant) | 65 × 0,47 / 19,5 ≈ 1,57 $ (inchangé) |
+| Élève absent à une séance | moitié du montant de cette séance | moitié du montant de cette séance |
+
+- **L'absence payée à moitié** ne vaut que pour une séance manquée par un élève inscrit et à jour de son mois. Un élève qui abandonne le mois sans payer ne compte pas : rien n'est dû à l'enseignant pour ses séances.
+- **L'arrondi des montants** suit la règle déjà appliquée par le serveur. Le calcul de référence reste côté serveur, jamais dans Flutter.
+- **Ce qui reste à changer, dans un seul lot PAIE** : `tarifs-2026-10-18.json` (part enfant, `absence_eleve_payee`), la politique commerciale et la règle de rémunération en base (nouvelle version, migration installée par le pilote), les écrans qui montrent la paie, les tests qui lisent le fichier (`test/features/finance/`, `test/features/foyer/`, `site-public/tests/`) et `savoir-rewayah` §4. Ce lot n'est lancé que sur ordre, sans toucher au mois déjà versé.
+- **Non tranché** : quand aucun élève ne vient et que l'enseignant attend seul toute la séance, chaque absent est-il payé à moitié ? Question au directeur.
