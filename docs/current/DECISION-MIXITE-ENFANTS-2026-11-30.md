@@ -46,6 +46,6 @@ doit être activé par défaut. »
   6 à 13 ans peut être mixte par défaut, pas seulement faute d'enseignante.
 - Migration `20261210207400_mix_activer_enfants.sql` : `classes.mixite_enfants` passe à vrai. La limite des 13 ans (MIX-S1)
   reste aux portes et dans les moteurs : à partir de 14 ans, jamais de classe mixte. La règle actuelle compte **13 ans inclus**
-  (tranches `enfant_6_9` et `enfant_10_13`) ; le directeur a dit « moins de 13 ans » : à confirmer si 13 ans doit sortir.
+  (tranches `enfant_6_9` et `enfant_10_13`). Confirmé par le directeur le 03/12/2026 : « Oui, garde mixité » (13 ans inclus).
 - Constat du 03/12 : la phrase « écran Réglages » plus haut était fausse. Le geste `regler_mixite_enfants` et son adaptateur
   existent, mais aucun écran ne l'appelait ; l'interrupteur est confié au lot CL-SANS-PROF (Classes).
