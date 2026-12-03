@@ -432,11 +432,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               child: ActionPrincipale(
                 key: const ValueKey<String>('avant-salle-essayer'),
                 libelle: t.avantSalle.essayer,
-                // Un seul bouton plein a l'ecran (K-56) : a l'ouverture,
-                // « Rejoindre la salle » le devient.
-                niveau: _ouverte
-                    ? NiveauAction.secondaire
-                    : NiveauAction.principale,
+                // Un seul bouton plein a l'ecran (K-56), et c'est « Rejoindre
+                // la salle » : l'essai reste une action secondaire.
+                niveau: NiveauAction.secondaire,
                 onPress: () => unawaited(_ouvrirEssai()),
                 pleineLargeur: false,
               ),

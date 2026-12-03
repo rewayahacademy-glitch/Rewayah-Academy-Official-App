@@ -62,9 +62,16 @@ void main() {
           expect(e.forme, FormeEntree.bouton);
           expect(e.libelle, 'Rejoindre');
           expect(e.libelleLecteur, 'Rejoindre la séance de Classe An-Nour');
+          // C1-FENETRE : a T-8, l'essai de la camera et du micro ; la classe
+          // ouvre a T-5.
           expect(
             e.detail,
-            'La salle est ouverte. La séance commence dans 8\u00A0min.',
+            'Vous pouvez essayer votre caméra et votre micro. La classe ouvre '
+            '5\u00A0minutes avant\u00A0; la séance commence dans 8\u00A0min.',
+          );
+          expect(
+            a(t0.subtract(const Duration(minutes: 4)), role: role).detail,
+            'La salle est ouverte. La séance commence dans 4\u00A0min.',
           );
         }
         final EmplacementEntree ens = a(m, role: RoleEntree.enseignant);
