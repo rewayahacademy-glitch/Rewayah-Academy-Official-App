@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes du mushaf (D4)</title>
+<link rel="stylesheet" href="mushaf.css">
+<style>
+  body { overflow: auto; padding: 40px 32px 80px; }
+  .tete { max-width: 960px; margin-bottom: 40px; }
+  h1 { font-family: "DM Sans"; font-size: 40px; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 12px; }
+  .tete p { font-size: 16px; color: var(--encre-douce); max-width: 760px; }
+  .tete p + p { margin-top: 8px; }
+  h2 { font-family: "DM Sans"; font-size: 24px; letter-spacing: -.02em; margin: 56px 0 20px; }
+  .rang { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+  .ecran h3 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .ecran a { color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; display: inline-block; margin-bottom: 10px; }
+  .cadre { background: var(--papier); border-radius: 12px; box-shadow: 0 0 0 1px var(--bord); overflow: hidden; }
+  .cadre iframe { border: 0; transform-origin: 0 0; display: block; }
+  .cadre img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div class="tete">
+  <h1>Le mushaf : maquettes à valider</h1>
+  <p>Lot D4. Rien n'est codé dans l'application. Chaque écran est une vraie page du Mushaf de Médine, composée avec la police et le texte de l'application. Chaque vignette s'ouvre seule, à sa taille ; les mêmes écrans sont en images dans le dossier <code>captures/</code>.</p>
+  <p>À lire avec <code>SPEC.md</code> (ce que chaque écran décide) et <code>DIAGNOSTIC-ENCODAGE.md</code> (les mots étirés).</p>
+</div>
+<div id="groupes"></div>
+<script src="ecrans.js"></script>
+<script>
+const groupes = new Map();
+for (const e of ECRANS_MUSHAF) { if (!groupes.has(e[1])) groupes.set(e[1], []); groupes.get(e[1]).push(e); }
+const racine = document.getElementById('groupes');
+for (const [nom, ecrans] of groupes) {
+  const h = document.createElement('h2'); h.textContent = nom; racine.appendChild(h);
+  const r = document.createElement('div'); r.className = 'rang'; racine.appendChild(r);
+  for (const [cap, , titre, url, w, hh, planche] of ecrans) {
+    const k = planche ? 0 : (w < 600 ? .62 : w < 900 ? .42 : w < 1200 ? .44 : .42);
+    const d = document.createElement('div'); d.className = 'ecran';
+    d.innerHTML = '<h3>' + titre + '</h3><a href="' + url + '" target="_blank">Ouvrir seul (' + w + ' × ' + hh + ')</a>' +
+      (planche ? '<div class="cadre" style="width:620px"><a href="' + url + '" target="_blank" style="margin:0;display:block"><img loading="lazy" src="../captures/' + cap + '.png" alt="' + titre + '"></a></div>'
+        : '<div class="cadre" style="width:' + w * k + 'px;height:' + hh * k + 'px"><iframe loading="lazy" title="' + titre + '" src="' + url + '" width="' + w + '" height="' + hh + '" style="transform:scale(' + k + ')"></iframe></div>');
+    r.appendChild(d);
+  }
+}
+document.body.dataset.pret = '1';
+</script>
+</body>
+</html>

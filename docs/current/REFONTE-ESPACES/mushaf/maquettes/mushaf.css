@@ -1,0 +1,132 @@
+/* Maquettes D4 MUSHAF. Couleurs : celles de lib/core/theme/app_palette.dart, sans exception.
+   Polices : celles du depot (assets/fonts), lues par chemin relatif. */
+@font-face { font-family: "UthmanicHafs"; src: url("../../../../../assets/fonts/UthmanicHafs-v-3.0.ttf"); font-display: block; }
+@font-face { font-family: "DM Sans"; src: url("../../../../../assets/fonts/DMSans-Variable.ttf"); font-weight: 100 1000; }
+@font-face { font-family: "Plus Jakarta Sans"; src: url("../../../../../assets/fonts/PlusJakartaSans-Variable.ttf"); font-weight: 200 800; }
+
+:root {
+  /* clair */
+  --canvas: #F1EFF4;        /* surfaceCanvas */
+  --papier: #FFFFFF;        /* surfaceRaised : le papier de la page */
+  --encre: #110E20;         /* inkStrong */
+  --encre-douce: #655E70;   /* inkMuted */
+  --encre-faible: #6A687E;  /* inkFaint */
+  --accent: #6538E4;        /* inkAccent */
+  --marque: #8652E6;        /* surfacePrimary */
+  --sur-marque: #FFFFFF;
+  --lave: #EEE6FA;          /* washAccent */
+  --sur-lave: #4E2983;
+  --filet: #E3DEE9;         /* borderHairline */
+  --bord: #84798F;          /* borderStrong */
+  --inverse: #211E28;       /* surfaceInverse */
+  --sur-inverse: #F5F2FA;
+  --alerte: #B01B3C;        /* surfaceAlert */
+  --surligne: #FEF5E4;      /* washWarning : le verset choisi */
+  --ombre: 17, 14, 32;
+  --creux: #F0EDF4;         /* surfaceSunken */
+}
+[data-theme="sombre"] {
+  --canvas: #16161E;
+  --papier: #272734;        /* surfaceRaised sombre : plus clair que le fond */
+  --encre: #F5F2FA;
+  --encre-douce: #AEB1CE;
+  --encre-faible: #9194B0;
+  --accent: #C9AEFF;
+  --marque: #BA98FB;
+  --sur-marque: #25113F;
+  --lave: #332643;
+  --sur-lave: #E8D8FF;
+  --filet: #32323F;
+  --bord: #95899F;
+  --inverse: #F5F2FA;
+  --sur-inverse: #211E28;
+  --alerte: #FFB1BD;
+  --surligne: #44361A;
+  --ombre: 0, 0, 0;
+  --creux: #262534;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--canvas); color: var(--encre); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, p { margin: 0; }
+
+/* ---------- La page du mushaf ---------- */
+.mp {
+  position: relative; direction: rtl; flex: none;
+  background: var(--papier); color: var(--encre);
+  font-family: "UthmanicHafs", serif; line-height: 1;
+  padding: var(--my) var(--mx);
+  border-radius: 0.35em;
+  /* Le papier se detache : un bord net et une ombre courte, pas de flou large. */
+  box-shadow: 0 0 0 1px var(--filet), 0 0.08em 0.2em rgba(var(--ombre), .06), 0 0.6em 1.6em rgba(var(--ombre), .10);
+}
+[data-theme="sombre"] .mp { box-shadow: 0 0 0 1px #3A3A4A, 0 0.6em 1.6em rgba(0, 0, 0, .45); }
+/* Le cadre : deux filets fermes sur les quatre cotes, dans la marge du papier. */
+.mp::before, .mp::after { content: ""; position: absolute; pointer-events: none; border-radius: 0.2em; }
+.mp::before { inset: calc(var(--my) * .45) calc(var(--mx) - .5em); border: max(1.5px, .07em) solid var(--marque); }
+.mp::after { inset: calc(var(--my) * .45 + .16em) calc(var(--mx) - .34em); border: max(.75px, .03em) solid var(--marque); opacity: .55; }
+.mp-serree::before { inset: calc(var(--my) * .4) .14em; }
+.mp-serree::after { inset: calc(var(--my) * .4 + .13em) .27em; }
+
+.mp-tete, .mp-pied { display: flex; align-items: center; justify-content: space-between; color: var(--encre-douce); position: relative; z-index: 1; }
+.mp-tete { height: 1.5em; padding: .12em .25em 0; }
+.mp-tete span { font-size: .6em; white-space: nowrap; }
+.mp-tete-centre { color: var(--accent); }
+/* Le filet qui separe les reperes du texte, comme la bande de tete de l'edition. */
+.mp-tete::after { content: ""; position: absolute; left: -.16em; right: -.16em; bottom: .12em; border-bottom: max(.75px, .03em) solid var(--marque); opacity: .55; }
+.mp-pied { height: 1.55em; justify-content: center; }
+.mp-pied::before { content: ""; position: absolute; left: -.16em; right: -.16em; top: .12em; border-top: max(.75px, .03em) solid var(--marque); opacity: .55; }
+.mp-serree .mp-tete::after, .mp-serree .mp-pied::before { left: -.33em; right: -.33em; }
+.mp-num { font-family: "UthmanicHafs"; font-size: .62em; min-width: 2.6em; text-align: center; color: var(--sur-lave); background: var(--lave); border-radius: 1em; padding: .22em .5em .12em; margin-top: .22em; }
+
+.mp-corps { margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
+.mp-l { height: var(--hll); display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
+.mp-centree { justify-content: center; gap: .3em; }
+.mp-actuelle .mp-centree { gap: .22em; }
+.mp-m { display: inline-block; flex: none; }
+.mp-m > span { display: inline-block; transform-origin: right center; white-space: nowrap; }
+.mp-encre-forte .mp-m, .mp-encre-forte .mp-basmala { -webkit-text-stroke: .012em currentColor; }
+.mp-signe { color: var(--accent); }
+.mp-sur { position: relative; z-index: 1; }
+.mp-bande { position: absolute; top: 12%; bottom: 12%; background: var(--surligne); border-radius: .2em; z-index: 0; }
+.mp-ros { flex: none; width: .9em; height: .9em; display: inline-flex; align-items: center; justify-content: center; border: max(1px, .045em) solid var(--accent); border-radius: 50%; color: var(--accent); vertical-align: middle; }
+.mp-ros b { font-family: "UthmanicHafs"; font-weight: 400; font-size: .5em; line-height: 1; padding-top: .28em; }
+.mp-basmala { justify-content: center; font-size: 1.05em; height: calc(var(--hll) / 1.05); }
+.mp-sourate { justify-content: stretch; }
+.mp-cartouche { flex: 1; display: flex; align-items: center; gap: .4em; height: 1.5em; background: var(--lave); color: var(--sur-lave); border-block: max(1px, .045em) solid var(--marque); padding: 0 .3em; }
+.mp-cartouche b { font-weight: 400; font-size: 1.02em; padding-top: .1em; }
+.mp-cartouche i { flex: 1; height: .5em; border-block: max(.75px, .03em) solid var(--marque); opacity: .6; }
+
+/* Les bornes : juz, hizb, quart, sajda, dans la marge exterieure. */
+.mp-borne { position: absolute; z-index: 2; transform: translateY(-50%); width: 1.5em; min-height: 1.5em; padding: .22em 0 .1em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .08em; background: var(--lave); color: var(--sur-lave); border: max(1px, .045em) solid var(--marque); border-radius: .75em; text-align: center; }
+.mp-borne b { font-weight: 400; font-size: .5em; line-height: 1.25; max-width: 3em; white-space: normal; }
+.mp-borne em { font-style: normal; font-size: .6em; line-height: 1; }
+.mp-borne-droite { right: calc(var(--mx) - 1.6em); }
+.mp-borne-gauche { left: calc(var(--mx) - 1.6em); }
+.mp-borne-juz { background: var(--marque); color: var(--sur-marque); }
+.mp-borne-sajda b { font-size: .42em; }
+/* Telephone : la marge est trop etroite pour un medaillon ecrit ; un petit signe a cheval sur le cadre,
+   et le nom du quart au centre de la bande de tete. */
+.mp-serree .mp-borne { width: .92em; min-height: .92em; padding: 0; border-radius: 50%; }
+.mp-serree .mp-borne span { font-size: .5em; line-height: 1; padding-top: .2em; }
+.mp-serree .mp-borne-droite { right: -.32em; }
+.mp-serree .mp-borne-gauche { left: -.32em; }
+
+/* ---------- Lecture agrandie ---------- */
+.la { direction: rtl; font-family: "UthmanicHafs", serif; color: var(--encre); }
+.la-par { text-align: center; line-height: 2.25; margin: 0 0 .4em; text-wrap: pretty; }
+.la-v { border-radius: .12em; padding: .1em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.la-sur { background: var(--surligne); }
+.la .mp-ros { width: .86em; height: .86em; margin: 0 .12em; position: relative; top: -.06em; }
+.la-sourate { display: flex; margin: .5em 0 .1em; }
+.la-sourate .mp-cartouche { height: 1.7em; justify-content: center; }
+.la-basmala { text-align: center; line-height: 2.2; }
+
+/* L'etat d'aujourd'hui, pour la planche de comparaison : papier de la couleur du fond, cadre en haut et en bas seulement. */
+.mp-ancien { background: var(--canvas); box-shadow: none; border-radius: 0; }
+.mp-ancien::before { border-width: max(1.5px, .07em) 0; border-radius: 0; }
+.mp-ancien::after, .mp-ancien .mp-tete::after, .mp-ancien .mp-pied::before { display: none; }
+.mp-ancien .mp-borne { display: none; }
+[data-theme="sombre"] .mp-ancien { box-shadow: none; }
