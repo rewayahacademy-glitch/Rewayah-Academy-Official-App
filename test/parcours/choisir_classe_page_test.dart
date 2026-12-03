@@ -464,12 +464,41 @@ void main() {
       expect(find.text(t.vitrine.chercher), findsNothing);
 
       await _heure(tester, '25');
-      expect(find.text(t.vitrine.heureInvalide), findsOneWidget);
+      expect(find.text(t.horairesMinutes.invalide), findsOneWidget);
       await _heure(tester, '17');
       expect(find.text(t.vitrine.chercher), findsOneWidget);
       expect(ChampHeure.lire('١٧'), 17);
       expect(ChampHeure.lire('9 h'), 9);
       expect(ChampHeure.lire('17:00'), 17);
+    });
+
+    // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : le voeu
+    // part au serveur avec sa minute ; sans place a 17:30, la phrase des
+    // places proches dit 17:30, jamais 17:00.
+    testWidgets('« 17:30 » : le voeu porte la minute', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, 390, 844);
+      final _Port port = _Port();
+      await tester.pumpWidget(_ecran(port: port));
+      await tester.pumpAndSettle();
+      for (final int j in <int>[2, 4, 6]) {
+        await _jour(tester, j);
+      }
+      await _heure(tester, '17:20');
+      expect(find.text(t.horairesMinutes.invalide), findsOneWidget);
+      expect(find.text(t.vitrine.chercher), findsNothing);
+      await _heure(tester, '17:30');
+      await _chercher(tester);
+
+      final VoeuVitrine voeu = port.voeux.whereType<VoeuVitrine>().last;
+      expect(voeu.creneaux.map((CreneauVoeu c) => c.minute).toSet(), <int>{30});
+      expect(voeu.creneaux.map((CreneauVoeu c) => c.heure).toSet(), <int>{17});
+      expect(voeu.creneaux.first.versJson()['minute'], 30);
+      expect(
+        find.text(t.vitrine.placesProches(heure: '17:30')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Retour depuis l heure : les jours, gardes', (
