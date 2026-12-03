@@ -212,9 +212,11 @@ void main() {
     });
 
     // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
-    // part ») : l'entree du halo reste en tete du menu, a la meme place, mais
-    // porte le titre du halo (« 2 nouveautes a lire ») et mene tout droit a
-    // sa page, au lieu d'ouvrir la feuille intermediaire « En ce moment ».
+    // part ») et consigne 34 du pilote : l'entree du halo reste en tete du
+    // menu, a la meme place, et porte le titre du halo (« 2 nouveautes a
+    // lire »). Deux nouveautes : elle ouvre « En ce moment », dont « Lire »
+    // mene a la page (une seule nouveaute y va tout droit :
+    // test/router/halo_compte_mene_test.dart).
     testWidgets('avec un halo : son titre en tete du menu, et il y mene', (
       WidgetTester tester,
     ) async {
@@ -239,6 +241,9 @@ void main() {
         lessThan(tester.getTopLeft(find.text(t.commun.theme.sombre)).dy),
       );
       await tester.tap(entree);
+      await tester.pumpAndSettle();
+      expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
+      await tester.tap(find.text(t.nav.halo.lire));
       await tester.pumpAndSettle();
       expect(allers, contains('/notifications'));
     });

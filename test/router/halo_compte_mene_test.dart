@@ -38,7 +38,7 @@ import 'package:rewayah_academy/features/notifications/notifications_page.dart'
 import '../support/demo/enseignant_demo.dart';
 import '../support/harnais.dart';
 
-List<Override> _surcharges() => <Override>[
+List<Override> _surcharges({int nonLues = 1}) => <Override>[
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(
       const SessionState(
@@ -69,30 +69,35 @@ List<Override> _surcharges() => <Override>[
   profilEnseignantProvider.overrideWith(
     (Ref _) async => DonneesEnseignantDemo.profil,
   ),
-  // Une nouveaute non lue : le halo « A lire » s'allume.
+  // [nonLues] nouveautes non lues : le halo « A lire » s'allume.
   notificationsTuteurProvider.overrideWith(
     (Ref _) async => <NotificationTuteur>[
-      NotificationTuteur(
-        id: 'n1',
-        titre: 'Nouvelle annonce',
-        date: DateTime.utc(2026, 12, 1),
-        niveau: NiveauAttention.information,
-        lue: false,
-        gesteEnAttente: false,
-        texte: 'Texte',
-      ),
+      for (int i = 1; i <= nonLues; i++)
+        NotificationTuteur(
+          id: 'n$i',
+          titre: 'Nouvelle annonce $i',
+          date: DateTime.utc(2026, 12, 1),
+          niveau: NiveauAttention.information,
+          lue: false,
+          gesteEnAttente: false,
+          texte: 'Texte',
+        ),
     ],
   ),
 ];
 
-Future<GoRouter> _monter(WidgetTester tester, Size taille) async {
+Future<GoRouter> _monter(
+  WidgetTester tester,
+  Size taille, {
+  int nonLues = 1,
+}) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   late GoRouter routeur;
   await tester.pumpWidget(
     ProviderScope(
-      overrides: _surcharges(),
+      overrides: _surcharges(nonLues: nonLues),
       child: TranslationProvider(
         child: Consumer(
           builder: (BuildContext _, WidgetRef ref, Widget? _) {
@@ -114,23 +119,44 @@ Future<GoRouter> _monter(WidgetTester tester, Size taille) async {
 String _chemin(GoRouter routeur) =>
     routeur.routerDelegate.currentConfiguration.uri.path;
 
+// Consigne 34 du pilote (C7-BUGS 3) : une seule nouveaute, le toucher y va
+// tout droit ; plusieurs, la feuille « En ce moment » s'ouvre et sa ligne
+// « Lire » mene tout droit a la page. Au telephone, le cercle de la barre du
+// bas ; sur ordinateur, le pied de la colonne et son menu.
 void main() {
-  testWidgets('telephone : toucher le cercle au halo, puis « Lire », ouvre '
-      'les notifications', (WidgetTester tester) async {
+  testWidgets('412, une nouveaute : toucher le cercle au halo ouvre tout '
+      'droit les notifications', (WidgetTester tester) async {
     final GoRouter routeur = await _monter(tester, const Size(412, 915));
     expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
 
     await tester.tap(find.byKey(HaloCompte.pastilleKey));
     await tester.pumpAndSettle();
-    expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
-    await tester.tap(find.text(t.nav.halo.lire));
-    await tester.pumpAndSettle();
 
+    expect(find.text(t.nav.halo.enCeMoment), findsNothing);
     expect(_chemin(routeur), Routes.enseignantNotifications);
   });
 
-  testWidgets('ordinateur : le pied de la colonne mene tout droit a ce qui '
-      'est a lire', (WidgetTester tester) async {
+  testWidgets('412, deux nouveautes : la feuille « En ce moment », puis '
+      '« Lire » ouvre les notifications', (WidgetTester tester) async {
+    final GoRouter routeur = await _monter(
+      tester,
+      const Size(412, 915),
+      nonLues: 2,
+    );
+    await tester.tap(find.byKey(HaloCompte.pastilleKey));
+    await tester.pumpAndSettle();
+    expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
+    expect(_chemin(routeur), Routes.enseignantJournee);
+
+    await tester.tap(find.text(t.nav.halo.lire));
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+    expect(_chemin(routeur), Routes.enseignantNotifications);
+  });
+
+  testWidgets('1280, une nouveaute : le pied de la colonne mene tout droit '
+      'a ce qui est a lire', (WidgetTester tester) async {
     final GoRouter routeur = await _monter(tester, const Size(1280, 800));
     expect(find.byKey(HaloCompte.pastilleKey), findsOneWidget);
 
@@ -140,6 +166,30 @@ void main() {
     await tester.tap(find.text(titre).last);
     await tester.pumpAndSettle();
 
+    expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+    expect(_chemin(routeur), Routes.enseignantNotifications);
+  });
+
+  testWidgets('1280, deux nouveautes : le menu du pied ouvre « En ce '
+      'moment », puis « Lire » ouvre les notifications', (
+    WidgetTester tester,
+  ) async {
+    final GoRouter routeur = await _monter(
+      tester,
+      const Size(1280, 800),
+      nonLues: 2,
+    );
+    await tester.tap(find.byKey(NavShell.piedCompteKey));
+    await tester.pumpAndSettle();
+    final String titre = t.nav.halo.nouveauTitre(n: 2, nombre: 2);
+    await tester.tap(find.text(titre).last);
+    await tester.pumpAndSettle();
+    expect(find.text(t.nav.halo.enCeMoment), findsOneWidget);
+
+    await tester.tap(find.text(t.nav.halo.lire));
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.nav.halo.enCeMoment), findsNothing);
     expect(_chemin(routeur), Routes.enseignantNotifications);
   });
 }

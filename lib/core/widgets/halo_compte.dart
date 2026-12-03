@@ -15,6 +15,7 @@
 // Jamais la couleur seule : la vitesse (rapide, un seul tour), la pastille
 // d'icone de 18 sur le bord, et le nom lu (« Compte, une alerte urgente »).
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -100,6 +101,10 @@ class EtatHaloCompte {
 
   /// Le nombre de nouveautes, pour [NatureHalo.nouveau].
   final int? nombre;
+
+  /// Plus d'une nouveaute : le toucher ouvre la feuille « En ce moment » au
+  /// lieu d'aller tout droit (consigne 34, voir [toucherHalo]).
+  bool get plusieurs => (nombre ?? 0) > 1;
 
   /// Les notifications non lues que ce halo signale, pour
   /// [NatureHalo.nouveau] : toucher le cercle les marque vues, et le halo
@@ -464,6 +469,39 @@ Future<void> ouvrirFeuilleEnCeMoment(
   } else if (aller != null) {
     onAller(aller);
   }
+}
+
+/// Le toucher d'un halo, partout ou il apparait (cercle Compte de la barre du
+/// bas et du rail, menu du pied du panneau). Consigne 34 du pilote
+/// (C7-BUGS 3, directeur, 01/12/2026 : le halo « ne mene nulle part ») :
+///
+/// - une seule chose (une alerte, la salle, une nouveaute) : on y va tout
+///   droit, sans feuille ([EtatHaloCompte.agir], sinon [onAller] du chemin) ;
+/// - plusieurs nouveautes : la feuille « En ce moment » s'ouvre, et chacune de
+///   ses lignes mene tout droit a sa page.
+void toucherHalo(
+  BuildContext context, {
+  required EtatHaloCompte etat,
+  required String cheminCompte,
+  required void Function(String chemin) onAller,
+}) {
+  if (!etat.plusieurs) {
+    final void Function(BuildContext contexte)? agir = etat.agir;
+    if (agir != null) {
+      agir(context);
+    } else {
+      onAller(etat.chemin);
+    }
+    return;
+  }
+  unawaited(
+    ouvrirFeuilleEnCeMoment(
+      context,
+      etat: etat,
+      cheminCompte: cheminCompte,
+      onAller: onAller,
+    ),
+  );
 }
 
 /// Ce que la feuille rend quand son bouton est un geste et non un chemin (un

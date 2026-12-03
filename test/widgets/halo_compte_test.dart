@@ -267,6 +267,28 @@ void main() {
       _vue(tester, const Size(390, 844));
       String? alle;
       await tester.pumpWidget(
+        _barre(halo: nouveau, onAller: (String c) => alle = c),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.bySemanticsLabel(
+          t.nav.halo.nouveauNom(n: 2, compte: t.nav.tuteur.compte, nombre: 2),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.nav.halo.monCompte));
+      await tester.pumpAndSettle();
+      expect(alle, Routes.tuteurCompte);
+    });
+
+    // Consigne 34 du pilote (C7-BUGS 3) : une seule chose a signaler (ici une
+    // alerte), le toucher y va tout droit, sans feuille intermediaire.
+    testWidgets('une alerte : le toucher mene tout droit a l alerte', (
+      WidgetTester tester,
+    ) async {
+      _vue(tester, const Size(390, 844));
+      String? alle;
+      await tester.pumpWidget(
         _barre(halo: urgent, onAller: (String c) => alle = c),
       );
       await tester.pumpAndSettle();
@@ -276,10 +298,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Classe de tajwid, 18 h'), findsOneWidget);
-      await tester.tap(find.text(t.nav.halo.monCompte));
-      await tester.pumpAndSettle();
-      expect(alle, Routes.tuteurCompte);
+      expect(find.text(t.nav.halo.enCeMoment), findsNothing);
+      expect(alle, Routes.tuteurFoyer);
     });
 
     testWidgets('sans halo : le toucher ouvre directement le Compte', (

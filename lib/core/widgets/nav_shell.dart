@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1743,13 +1742,11 @@ class _CercleCompte extends StatelessWidget {
             ? () => onAller(destination.chemin)
             : () {
                 onHaloTouche?.call(etat);
-                unawaited(
-                  ouvrirFeuilleEnCeMoment(
-                    context,
-                    etat: etat,
-                    cheminCompte: destination.chemin,
-                    onAller: onAller,
-                  ),
+                toucherHalo(
+                  context,
+                  etat: etat,
+                  cheminCompte: destination.chemin,
+                  onAller: onAller,
                 );
               },
         libelleSemantique: etat == null
@@ -2433,20 +2430,20 @@ class PiedComptePanneau extends ConsumerWidget {
 
     final List<EntreeAction> actions = <EntreeAction>[
       // C7-BUGS 3 (directeur, 01/12/2026 : « le halo [...] ne mene nulle
-      // part ») : la premiere entree mene tout droit a ce qui est a lire (ou
-      // ouvre l'alerte, ou entre dans la salle), sans feuille intermediaire.
+      // part ») : la premiere entree porte le titre du halo ; une seule chose
+      // y mene tout droit, plusieurs ouvrent « En ce moment » (toucherHalo).
       if (etat != null)
         EntreeAction(
           libelle: etat.titre,
           icone: AppIcons.notifications,
           onChoix: () {
             onHaloTouche?.call(etat);
-            final void Function(BuildContext contexte)? agir = etat.agir;
-            if (agir != null) {
-              agir(context);
-            } else {
-              onAller(etat.chemin);
-            }
+            toucherHalo(
+              context,
+              etat: etat,
+              cheminCompte: destination.chemin,
+              onAller: onAller,
+            );
           },
         ),
       EntreeAction(
