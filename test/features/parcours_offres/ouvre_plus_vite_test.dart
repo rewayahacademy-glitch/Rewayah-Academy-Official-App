@@ -5,17 +5,17 @@
 // "ce creneau ouvre plus vite" pour inciter a completer ? »
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart'
     show LangueCours;
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/features/parcours_offres/vitrine_carte.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../support/tarifs_faux.dart';
 
@@ -77,7 +77,10 @@ void main() {
       expect(CarteVitrine.depuisJson(_json()).ouvrePlusVite, isFalse);
       // Un nombre (de familles) n'est jamais lu comme un badge.
       expect(CarteVitrine.depuisJson(_json(ouvre: 3)).ouvrePlusVite, isFalse);
-      expect(CarteVitrine.depuisJson(_json(ouvre: 'oui')).ouvrePlusVite, isFalse);
+      expect(
+        CarteVitrine.depuisJson(_json(ouvre: 'oui')).ouvrePlusVite,
+        isFalse,
+      );
     });
 
     test('la cle est dans la liste blanche', () {
@@ -125,7 +128,7 @@ void main() {
         'avec « Dernieres places » et « Choisie »',
         (WidgetTester tester) async {
           if (v.$2 == TextDirection.rtl) {
-            LocaleSettings.setLocaleSync(AppLocale.ar);
+            await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
           }
           tester.view.physicalSize = const Size(320, 900);
           tester.view.devicePixelRatio = 1;

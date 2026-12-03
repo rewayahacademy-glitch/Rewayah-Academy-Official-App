@@ -165,7 +165,26 @@ void main() {
           }
           await tester.pump(AppMouvement.vitrineRechercheMin);
           await tester.pump();
-          await tester.pumpAndSettle();
+          if (etat == 'erreur') {
+            // La lecture en echec est relancee (Riverpod) et l'etat d'echec
+            // s'anime : on avance l'horloge jusqu'a la phrase de l'echec.
+            for (
+              int i = 0;
+              i < 400 && find.text(t.vitrine.erreur).evaluate().isEmpty;
+              i++
+            ) {
+              await tester.pump(AppMouvement.vitrineEtape);
+            }
+            expect(find.text(t.vitrine.erreur), findsOneWidget);
+            expect(
+              find.byKey(
+                const ValueKey<String>('carte-ouvre-plus-vite-demo-b'),
+              ),
+              findsNothing,
+            );
+          } else {
+            await tester.pumpAndSettle();
+          }
           final Finder badge = find.byKey(
             const ValueKey<String>('carte-ouvre-plus-vite-demo-b'),
           );
@@ -219,7 +238,11 @@ void main() {
                       groupe: 'g1',
                     ),
                     <String, Object?>{
-                      ...carteProfilJson('k-offre', sorte: 'offre', offre: 'o1'),
+                      ...carteProfilJson(
+                        'k-offre',
+                        sorte: 'offre',
+                        offre: 'o1',
+                      ),
                       'ouvre_plus_vite': true,
                     },
                     <String, Object?>{
@@ -230,7 +253,11 @@ void main() {
                       ),
                       'ouvre_plus_vite': true,
                     },
-                    carteProfilJson('k-autre', jours: <int>[1, 3, 5], heure: 20),
+                    carteProfilJson(
+                      'k-autre',
+                      jours: <int>[1, 3, 5],
+                      heure: 20,
+                    ),
                   ],
                 ),
               ),
