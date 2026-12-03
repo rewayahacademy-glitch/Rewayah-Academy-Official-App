@@ -57,6 +57,12 @@ du 29/11) ; jamais une carte de téléphone étirée sur ordinateur (vérifier �
 défilement ; états chargement, contenu, vide, erreur, hors ligne ; aucun nom réel ni adresse dans le dépôt
 (public) ; bilan en `spécifié / présent dans le code / testé localement / déployé`.
 
+Règles ajoutées le 03/12/2026 au soir. Trois lots sur quatre les avaient oubliées, ce qui a mis leur CI au rouge.
+- **Arabe** : tout nouveau domaine i18n a sa tranche arabe complète, et sa ligne dans `_domaines` de `test/i18n/ar_domaines_test.dart` (AR-COMPLET-1).
+- **Typographie française** : une espace insécable U+00A0 avant « : ? ! ; », jamais U+202F.
+- **Captures** : tout changement dans `lib/` a ses captures dans `docs/current/captures/E2E/<lot>/` (R3).
+- **CI** : une fonction VOLATILE ouverte à `authenticated` entre dans la liste blanche de `scenarios_af_liste_blanche_volatiles.sql`. Tout nouveau scénario SQL est signalé au pilote pour `ci.yml`.
+
 ## Relance des comptes bloqués (directeur, 03/12/2026)
 
 > « Pour les comptes bloqués alors il faudra les relancer quand le problème sera réglé »
@@ -123,6 +129,9 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   - la Communauté reste à sa place actuelle, `/enseignant/communaute`.
 - **C2, vidéo** : sur le web, quand l'enseignant change d'onglet, sa caméra s'éteint, puis revient seule à son retour (règle 6 du 30/11). Ce sera dit au directeur dans le bilan.
 - **Icônes** : l'adjoint proposait Tabler. Le jury de trois juges a choisi Phosphor : c'est Phosphor qui est retenu.
+
+- **Entretiens et fenêtre de la salle** (C1, PR #813). Rien ne change pour les entretiens : l'ordre du directeur vise les classes. Un enseignant entre dans la salle à T-5, même pour s'installer. Dès T-20, il a l'avant-salle pour essayer sa caméra et son micro.
+- **Conversation ouverte** (LÈVRE, PR #811). Le fond « choisi » est distinct du fond « appuyé » ou « survolé », et le titre passe en graisse moyenne. Toujours sans barre (Material 3, élément choisi dans une liste).
 
 ## Blocages à annoncer au directeur (règle « Vérité d'abord »)
 
