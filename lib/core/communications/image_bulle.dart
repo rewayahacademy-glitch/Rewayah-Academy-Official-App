@@ -81,6 +81,12 @@ Color? couleurDepuisHex(String? hex) {
 /// - si la miniature est en echec (adresse refusee, objet illisible) ou si le
 ///   serveur n'en a pas rendu, [repli] va chercher l'image complete : jamais un
 ///   aplat muet.
+///
+/// C3 PHOTOS DU CHAT (03/12/2026) : quand l'adresse signee ne se lit pas dans
+/// le navigateur (plus aucune photo ne se peignait, constat du directeur),
+/// [secours] demande les OCTETS au serveur, une seule fois : une miniature en
+/// echec essaie le secours avant le repli ; une image sans miniature essaie le
+/// repli, puis le secours.
 class ImageDeBulle extends StatefulWidget {
   /// La cle du reflet d'attente, pour les tests.
   static const Key cleReflet = ValueKey<String>('image-bulle-reflet');
@@ -94,6 +100,7 @@ class ImageDeBulle extends StatefulWidget {
     this.progression,
     this.enPreparation = false,
     this.repli,
+    this.secours,
     this.adresseIntrouvable = false,
     this.attend = true,
   });
@@ -117,6 +124,10 @@ class ImageDeBulle extends StatefulWidget {
   /// repli.
   final Future<AdresseImage?> Function()? repli;
 
+  /// C3 : les octets de l'image lus par le serveur (une [AdresseImage] qui
+  /// porte ses `octets`), quand l'adresse ne se lit pas ; `null` : aucun.
+  final Future<AdresseImage?> Function()? secours;
+
   /// Vrai quand la lecture des miniatures est finie et n'a rien rendu pour
   /// cette image : le repli part sans attendre une erreur.
   final bool adresseIntrouvable;
@@ -138,6 +149,10 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
   AdresseImage? _repli;
   bool _repliDemande = false;
   bool _repliEchoue = false;
+
+  AdresseImage? _secours;
+  bool _secoursDemande = false;
+  bool _secoursEchoue = false;
 
   void _signaler(VoidCallback fait) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -163,6 +178,24 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     );
   }
 
+  void _chercherSecours() {
+    final Future<AdresseImage?> Function()? secours = widget.secours;
+    if (secours == null || _secoursDemande) return;
+    _secoursDemande = true;
+    secours().then<void>(
+      (AdresseImage? a) {
+        if (!mounted) return;
+        setState(() {
+          _secours = a?.octets == null ? null : a;
+          _secoursEchoue = _secours == null;
+        });
+      },
+      onError: (Object _) {
+        if (mounted) setState(() => _secoursEchoue = true);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
@@ -172,15 +205,29 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
         palette.surfaceSunken.background;
     final double pixels = MediaQuery.devicePixelRatioOf(context);
     final int cache = (w.taille.largeur * pixels).round();
-    final bool sansMiniature =
-        w.adresse == null && w.adresseIntrouvable || _echecMiniature;
-    if (sansMiniature && !_repliDemande) {
+    final bool introuvable = w.adresse == null && w.adresseIntrouvable;
+    final bool sansMiniature = introuvable || _echecMiniature;
+    final bool avecSecours = w.secours != null;
+    // L'ordre des essais : miniature en echec -> secours -> repli ; aucune
+    // miniature -> repli -> secours. Chacun une seule fois.
+    final bool veutRepli =
+        introuvable || _echecMiniature && (!avecSecours || _secoursEchoue);
+    final bool veutSecours =
+        avecSecours &&
+        (_echecMiniature || introuvable && (_repliEchoue || w.repli == null));
+    if (veutRepli && !_repliDemande) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _chercherRepli();
       });
     }
-    // Les pixels affiches : le repli s'il est arrive, sinon la miniature.
-    final AdresseImage? a = _repli ?? (_echecMiniature ? null : w.adresse);
+    if (veutSecours && !_secoursDemande) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _chercherSecours();
+      });
+    }
+    // Les pixels affiches : le secours, sinon le repli, sinon la miniature.
+    final AdresseImage? a =
+        _secours ?? _repli ?? (_echecMiniature ? null : w.adresse);
     final Duration fondu = Mouvement.duree(context, Mouvement.moyen);
     Widget? pixelsImage;
     if (a != null) {
@@ -203,10 +250,13 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
       Widget absente(BuildContext _, Object _, StackTrace? _) {
         // La miniature echoue : le repli prend le relais. Le repli lui-meme
         // en echec laisse la couleur moyenne, sans reflet.
-        if (_repli == null && !_echecMiniature) {
+        // C3 : chaque echec est dit une fois, pour l'etape qui l'a produit.
+        if (_secours != null && identical(a, _secours)) {
+          if (!_secoursEchoue) _signaler(() => _secoursEchoue = true);
+        } else if (_repli != null && identical(a, _repli)) {
+          if (!_repliEchoue) _signaler(() => _repliEchoue = true);
+        } else if (!_echecMiniature) {
           _signaler(() => _echecMiniature = true);
-        } else if (_repli != null && !_repliEchoue) {
-          _signaler(() => _repliEchoue = true);
         }
         return const SizedBox.shrink();
       }
@@ -239,7 +289,10 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     }
     // Le reflet tourne tant que les pixels n'arrivent pas, et s'arrete des la
     // premiere image, ou quand tout a echoue.
-    final bool abandonne = _repliEchoue || (sansMiniature && w.repli == null);
+    final bool abandonne =
+        sansMiniature &&
+        (w.repli == null || _repliEchoue) &&
+        (!avecSecours || _secoursEchoue);
     final bool reflet = w.attend && !_cadre && !abandonne;
     final bool sombre = Theme.of(context).brightness == Brightness.dark;
     final Widget surface = ColoredBox(color: fond);

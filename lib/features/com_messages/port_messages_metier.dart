@@ -474,6 +474,19 @@ bool plusAucunNouveauApres(CurseurFils curseur, DateTime maintenant) {
   return activite.isBefore(maintenant.subtract(AppDelais.ageFilNouveau));
 }
 
+/// C3 PHOTOS DU CHAT (03/12/2026) : un port qui sait rendre les OCTETS des
+/// images d'un fil, lus par le serveur, quand le navigateur ne lit pas
+/// l'adresse signee. Facultatif (teste par `is`) : les autres ports gardent
+/// le comportement d'avant. L'[AdresseImage] rendue porte ses `octets`.
+abstract interface class OctetsImagesMessages {
+  /// Les octets de la miniature [imageId] du fil [filId] ; les demandes d'un
+  /// meme fil arrivees ensemble partent en UN appel. `null` : rien a rendre.
+  Future<AdresseImage?> octetsMiniature(String filId, String imageId);
+
+  /// Les octets de l'image complete [imageId] ; `null` : rien a rendre.
+  Future<AdresseImage?> octetsImage(String filId, String imageId);
+}
+
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les
 /// ports qui ne portent pas encore le lot.
 mixin SansImagesMessages {

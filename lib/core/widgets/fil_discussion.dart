@@ -1462,6 +1462,9 @@ class _FilDiscussionState extends State<FilDiscussion> {
         context,
         image: image,
         adresseComplete: () => source.image(image.id),
+        secoursComplet: source is SecoursImagesFil
+            ? () => (source as SecoursImagesFil).octetsImage(image.id)
+            : null,
         miniature: _miniatures[image.id],
         texte: _texteAffiche(m),
       ),
@@ -1864,6 +1867,16 @@ class _FilDiscussionState extends State<FilDiscussion> {
         repli: widget.images == null || m.image == null
             ? null
             : () => widget.images!.image(m.image!.id),
+        // C3 PHOTOS DU CHAT : les octets par le serveur, si l'adresse ne se
+        // lit pas dans le navigateur.
+        secours: m.image == null
+            ? null
+            : switch (widget.images) {
+                final SecoursImagesFil s => () => s.octetsMiniature(
+                  m.image!.id,
+                ),
+                _ => null,
+              },
         adresseIntrouvable:
             _miniaturesLues &&
             m.image != null &&
@@ -2586,6 +2599,7 @@ class _Bulle extends StatelessWidget {
     this.progression,
     this.enPreparation = false,
     this.repli,
+    this.secours,
     this.adresseIntrouvable = false,
     this.attendImage = true,
     this.coeurs = 0,
@@ -2604,6 +2618,7 @@ class _Bulle extends StatelessWidget {
   final ValueListenable<double>? progression;
   final bool enPreparation;
   final Future<AdresseImage?> Function()? repli;
+  final Future<AdresseImage?> Function()? secours;
   final bool adresseIntrouvable;
   final bool attendImage;
 
@@ -2794,6 +2809,7 @@ class _Bulle extends StatelessWidget {
                         progression: progression,
                         enPreparation: enPreparation,
                         repli: repli,
+                        secours: secours,
                         adresseIntrouvable: adresseIntrouvable,
                         attend: attendImage,
                       ),

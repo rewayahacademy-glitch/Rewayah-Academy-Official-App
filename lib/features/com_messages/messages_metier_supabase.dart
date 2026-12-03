@@ -11,6 +11,7 @@
 // fournis (voir le rapport COM-BACK-1).
 
 import 'dart:async';
+import 'dart:convert' show base64Decode;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -23,6 +24,7 @@ import '../../core/communications/phrases_images.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/theme/app_delais.dart';
+import '../../core/theme/app_mouvement.dart';
 import '../../core/widgets/fil_discussion.dart'
     show EnvoiCoupe, EnvoiNonConfirme, EnvoiRefuse;
 import 'fonctions_images_messages.dart';
@@ -56,7 +58,12 @@ class _ListeBrute {
 
 /// Les Messages metier servis par Supabase.
 class MessagesMetierSupabase
-    implements PortMessagesMetier, PortPagesFil, PortPagesFils, LectureNonLus {
+    implements
+        PortMessagesMetier,
+        PortPagesFil,
+        PortPagesFils,
+        LectureNonLus,
+        OctetsImagesMessages {
   /// Cree l'adaptateur sur un appel RPC (le client de l'application, par
   /// [appelRpcSupabase], ou un faux dans les tests).
   MessagesMetierSupabase(
@@ -91,6 +98,21 @@ class MessagesMetierSupabase
   final Map<String, Future<Map<String, AdresseImage>>> _miniatures =
       <String, Future<Map<String, AdresseImage>>>{};
   static const int _filsGardes = 6;
+
+  /// C3 PHOTOS DU CHAT : les octets deja lus par le serveur, par image
+  /// (`m:` miniature, `c:` complete), gardes pour la session : une bulle qui
+  /// revient a l'ecran ne redemande rien. Au plus [_octetsGardes] miniatures
+  /// (100 Ko chacune) et [_completesGardees] images completes (2 Mo).
+  final Map<String, Future<AdresseImage?>> _octets =
+      <String, Future<AdresseImage?>>{};
+  static const int _octetsGardes = 60;
+  static const int _completesGardees = 3;
+
+  /// Les miniatures en attente d'un appel groupe, par fil.
+  final Map<String, _LotOctets> _lots = <String, _LotOctets>{};
+
+  /// Au plus 12 miniatures par appel (borne du serveur, `SECOURS_MINIATURES_MAX`).
+  static const int secoursMiniaturesMax = 12;
 
   /// Les mots composes a partir des donnees du serveur.
   final LibellesCommunication libelles;
@@ -701,6 +723,140 @@ class MessagesMetierSupabase
     return lues[imageId];
   }
 
+  @override
+  Future<AdresseImage?> octetsMiniature(String filId, String imageId) {
+    final AppelFonction? fonctions = _fonctions;
+    if (fonctions == null || !estUuid(filId) || !estUuid(imageId)) {
+      return Future<AdresseImage?>.value();
+    }
+    final String cle = 'm:$imageId';
+    final Future<AdresseImage?>? garde = _octets[cle];
+    if (garde != null) return garde;
+    final _LotOctets lot = _lots.putIfAbsent(filId, () {
+      final _LotOctets neuf = _LotOctets();
+      neuf.minuterie = Timer(
+        AppMouvement.regroupementSecoursImages,
+        () => _envoyerLot(fonctions, filId, neuf),
+      );
+      return neuf;
+    });
+    final Completer<AdresseImage?> attente = Completer<AdresseImage?>();
+    lot.attentes[imageId] = attente;
+    _garder(cle, attente.future);
+    if (lot.attentes.length >= secoursMiniaturesMax) {
+      _envoyerLot(fonctions, filId, lot);
+    }
+    return attente.future;
+  }
+
+  @override
+  Future<AdresseImage?> octetsImage(String filId, String imageId) {
+    final AppelFonction? fonctions = _fonctions;
+    if (fonctions == null || !estUuid(filId) || !estUuid(imageId)) {
+      return Future<AdresseImage?>.value();
+    }
+    final String cle = 'c:$imageId';
+    final Future<AdresseImage?>? garde = _octets[cle];
+    if (garde != null) return garde;
+    final Future<AdresseImage?> lecture = _lireOctets(
+      fonctions,
+      <String, dynamic>{'fil_id': filId, 'octets': true, 'image_id': imageId},
+      'c',
+    ).then((Map<String, AdresseImage> m) => m[imageId]);
+    _garder(cle, lecture);
+    return lecture;
+  }
+
+  /// Garde [lecture] sous [cle] ; un echec ou un vide ne reste pas en memoire
+  /// (la prochaine ouverture du fil redemandera, jamais une boucle ici).
+  void _garder(String cle, Future<AdresseImage?> lecture) {
+    final bool complete = cle.startsWith('c:');
+    final int max = complete ? _completesGardees : _octetsGardes;
+    final List<String> memes = <String>[
+      for (final String k in _octets.keys)
+        if (k.startsWith(complete ? 'c:' : 'm:')) k,
+    ];
+    for (int i = 0; i <= memes.length - max; i++) {
+      _octets.remove(memes[i]);
+    }
+    _octets[cle] = lecture;
+    unawaited(
+      lecture.then<void>(
+        (AdresseImage? a) {
+          if (a == null && identical(_octets[cle], lecture)) {
+            _octets.remove(cle);
+          }
+        },
+        onError: (Object _) {
+          if (identical(_octets[cle], lecture)) _octets.remove(cle);
+        },
+      ),
+    );
+  }
+
+  void _envoyerLot(AppelFonction fonctions, String filId, _LotOctets lot) {
+    if (identical(_lots[filId], lot)) _lots.remove(filId);
+    lot.minuterie?.cancel();
+    if (lot.envoye) return;
+    lot.envoye = true;
+    final Map<String, Completer<AdresseImage?>> attentes = lot.attentes;
+    unawaited(
+      _lireOctets(fonctions, <String, dynamic>{
+        'fil_id': filId,
+        'octets': true,
+        'image_ids': attentes.keys.toList(),
+      }, 'm').then<void>(
+        (Map<String, AdresseImage> lues) {
+          attentes.forEach(
+            (String id, Completer<AdresseImage?> c) => c.complete(lues[id]),
+          );
+        },
+        onError: (Object _) {
+          for (final Completer<AdresseImage?> c in attentes.values) {
+            c.complete();
+          }
+        },
+      ),
+    );
+  }
+
+  /// Un appel de secours : `{ images: [{ id, mime, octets_base64 }] }`.
+  Future<Map<String, AdresseImage>> _lireOctets(
+    AppelFonction fonctions,
+    Map<String, dynamic> corps,
+    String sorte,
+  ) async {
+    final Stopwatch chrono = Stopwatch()..start();
+    final Map<String, dynamic> reponse = await fonctions(
+      'message-images-lecture',
+      corps,
+    );
+    final DateTime garde = DateTime.now().add(const Duration(hours: 12));
+    final Map<String, AdresseImage> rendues = <String, AdresseImage>{};
+    for (final Map<String, dynamic> l in listeJson(reponse['images'])) {
+      final Object? id = l['id'];
+      final Object? b64 = l['octets_base64'];
+      if (id is! String || b64 is! String || b64.isEmpty) continue;
+      final Uint8List octets;
+      try {
+        octets = base64Decode(b64);
+      } on FormatException {
+        continue;
+      }
+      rendues[id] = AdresseImage(
+        url: 'octets:$sorte:$id',
+        expireLe: garde,
+        octets: octets,
+      );
+    }
+    journalDev(
+      '[images-secours] ${rendues.length} image(s) lues par le serveur '
+      '(${sorte == 'c' ? 'complete' : 'miniatures'}) : '
+      '${chrono.elapsedMilliseconds} ms',
+    );
+    return rendues;
+  }
+
   Future<Map<String, AdresseImage>> _lireAdresses(
     AppelFonction fonctions,
     Map<String, dynamic> corps,
@@ -913,4 +1069,12 @@ FilMetier filMetierJson(
     luParAutresLe: instantOptionnel(fil, 'lu_par_autres_le'),
     plusAnciens: fil['plus_anciens'] == true,
   );
+}
+
+/// C3 PHOTOS DU CHAT : les miniatures d'un fil en attente d'un appel groupe.
+class _LotOctets {
+  final Map<String, Completer<AdresseImage?>> attentes =
+      <String, Completer<AdresseImage?>>{};
+  Timer? minuterie;
+  bool envoye = false;
 }

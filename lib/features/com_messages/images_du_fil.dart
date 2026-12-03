@@ -9,7 +9,10 @@ import 'port_messages_metier.dart';
 
 /// Les adresses d'images d'un fil, lues par le port : les miniatures en UNE
 /// demande par fil, l'image complete a l'ouverture.
-class SourceImagesPort implements SourceImagesFil {
+///
+/// C3 PHOTOS DU CHAT (03/12/2026) : elle rend aussi les octets par le serveur
+/// quand le port le sait ([OctetsImagesMessages]) ; sinon `null`.
+class SourceImagesPort implements SourceImagesFil, SecoursImagesFil {
   /// Cree la source du fil [filId].
   const SourceImagesPort(this._port, this.filId);
 
@@ -24,6 +27,22 @@ class SourceImagesPort implements SourceImagesFil {
 
   @override
   Future<AdresseImage?> image(String imageId) => _port.urlImage(filId, imageId);
+
+  @override
+  Future<AdresseImage?> octetsMiniature(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).octetsMiniature(filId, imageId)
+        : Future<AdresseImage?>.value();
+  }
+
+  @override
+  Future<AdresseImage?> octetsImage(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).octetsImage(filId, imageId)
+        : Future<AdresseImage?>.value();
+  }
 }
 
 /// Les trois branchements d'un fil : adresses, coeurs, envoi d'une image.

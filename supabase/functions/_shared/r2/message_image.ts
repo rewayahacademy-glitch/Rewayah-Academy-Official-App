@@ -269,3 +269,76 @@ export async function purger(dep: DependancesPurge): Promise<BilanPurge> {
   }
   return bilan
 }
+
+// ============================================================
+// C3 PHOTOS DU CHAT (03/12/2026) : les octets par le serveur, en secours
+// ============================================================
+//
+// Constat du directeur en production : plus aucune photo du chat ne se peint,
+// ni chez l'expediteur ni chez le destinataire, anciennes comprises. Le serveur
+// rend bien les URL signees (`message-images-lecture` 200, objets confirmes) et
+// la bulle peint une image servie par un autre site, avec ou sans en-tete CORS
+// (Chromium, build release) : c'est le GET du NAVIGATEUR vers R2 qui n'aboutit
+// pas. Le secours lit l'objet cote serveur (meme chemin que la confirmation,
+// qui marche) et rend ses octets ; la premiere lecture de chaque appel sonde
+// aussi l'URL signee depuis le serveur, avec l'origine du navigateur, et
+// journalise la reponse de R2 (statut, code d'erreur, en-tete CORS) : la cause
+// exacte se lit ensuite dans les journaux de la fonction.
+
+/// Au plus 12 miniatures par appel de secours : 12 x 100 Ko = 1,2 Mo d'octets
+/// (1,6 Mo en base64), une seule demande pour toutes les bulles visibles.
+export const SECOURS_MINIATURES_MAX = 12
+
+export interface DemandeOctets {
+  /// Les images demandees (miniatures), ou une seule image complete.
+  readonly ids: readonly string[]
+  readonly complete: boolean
+}
+
+/// Lit `{ fil_id, octets: true, image_ids: [...] }` (miniatures) ou
+/// `{ fil_id, octets: true, image_id }` (image complete). Rend `null` pour
+/// une demande invalide (liste vide, trop longue, identifiant mal forme).
+export function lireDemandeOctets(corps: Record<string, unknown>): DemandeOctets | null {
+  if (corps.octets !== true) return null
+  if (corps.image_id !== undefined && corps.image_id !== null) {
+    const id = typeof corps.image_id === 'string' ? corps.image_id.trim().toLowerCase() : ''
+    return estUuid(id) ? { ids: [id], complete: true } : null
+  }
+  const liste = corps.image_ids
+  if (!Array.isArray(liste) || liste.length < 1 || liste.length > SECOURS_MINIATURES_MAX) return null
+  const ids: string[] = []
+  for (const v of liste) {
+    const id = typeof v === 'string' ? v.trim().toLowerCase() : ''
+    if (!estUuid(id)) return null
+    if (!ids.includes(id)) ids.push(id)
+  }
+  return { ids, complete: false }
+}
+
+/// Le `<Code>` d'une reponse d'erreur S3 / R2 (`SignatureDoesNotMatch`,
+/// `AccessDenied`, `NoSuchKey`...), ou `null`. Seulement des lettres, 64 au
+/// plus : rien d'autre de la reponse n'est journalise.
+export function codeErreurR2(xml: string): string | null {
+  const m = /<Code>([A-Za-z]{1,64})<\/Code>/.exec(xml)
+  return m ? m[1] : null
+}
+
+/// Une origine de navigateur sure a rejouer vers R2 (`https://hote[:port]`,
+/// ou `http://localhost[:port]`), sinon `null` : jamais un en-tete arbitraire.
+export function origineSure(origine: string | null): string | null {
+  if (!origine) return null
+  return /^https:\/\/[a-z0-9.-]{1,253}(:\d{1,5})?$/i.test(origine) ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/i.test(origine)
+    ? origine
+    : null
+}
+
+/// Base64, par tranches (jamais `String.fromCharCode` sur 2 Mo d'un coup).
+export function enBase64(octets: Uint8Array): string {
+  let binaire = ''
+  const tranche = 0x8000
+  for (let i = 0; i < octets.length; i += tranche) {
+    binaire += String.fromCharCode(...octets.subarray(i, i + tranche))
+  }
+  return btoa(binaire)
+}

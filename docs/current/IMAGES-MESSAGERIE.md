@@ -328,3 +328,32 @@ le prouve pas.** Tant qu'elle manque, aucun envoi d'image n'aboutit.
   elle passe par une balise `<img>`, qui n'exige aucun en-tête CORS. Limites : la copie « Enregistrer l'image »
   lit toujours les octets (`http.readBytes`) et exige donc le CORS ; le rendu par balise `<img>` ne passe pas par
   le décodage à la taille d'affichage.
+
+## 11. Secours par le serveur et sonde de R2 (lot C3, 03/12/2026)
+
+**Constat du directeur (03/12)** : plus aucune photo du chat ne se peint, ni envoyée ni reçue,
+anciennes comprises. **Cause localisée, pas encore prouvée jusqu'au bout** : le serveur rend bien les
+adresses signées et lit les objets (voir `RETOURS-TERRAIN-INSCRIPTIONS.md`, R48) ; c'est le GET du
+navigateur vers R2 qui ne rend pas d'image. La réponse exacte de R2 se lira dans la sonde ci-dessous.
+
+- **Contrat ajouté** à `message-images-lecture` (même jeton, mêmes droits par
+  `message_images_a_signer`, UNE requête à la base par appel) :
+  - `{ fil_id, octets: true, image_ids: [1 à 12 uuid] }` : les miniatures demandées ;
+  - `{ fil_id, octets: true, image_id }` : l'image complète ;
+  - réponse `{ images: [{ id, mime, octets_base64 }] }` ; une image absente, retirée ou d'un autre fil
+    n'y figure pas. Taille bornée à la lecture (100 Ko par miniature, 2 Mo par image).
+- **Sonde** : pour la première image de chaque appel de secours, le serveur signe l'adresse comme pour
+  le navigateur, la rejoue avec l'en-tête `Origin` du navigateur (seulement une origine `https://` ou
+  `localhost`) et journalise `images-secours sonde` : `statut`, `code_r2` (seul le `<Code>` de la
+  réponse d'erreur), `cors` (`access-control-allow-origin`), `type`, `origine`. Aucune adresse signée
+  dans les journaux. **À lire après la première photo en échec** (journaux de la fonction Edge).
+- **Client** : `ImageDeBulle(secours:)`. Miniature en échec : secours, puis repli vers l'image complète ;
+  aucune miniature : repli, puis secours. Chacun une seule fois, jamais une boucle. Les demandes de
+  miniatures d'un même fil arrivées en 32 ms partent en UN appel (`AppMouvement.regroupementSecoursImages`,
+  12 au plus) ; les octets sont gardés en mémoire pour la session (60 miniatures, 3 images complètes).
+  La visionneuse et « Enregistrer l'image » prennent les octets du serveur quand l'adresse ne se lit pas.
+- **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
+  appel groupé (la même RPC que la lecture des adresses, déjà mesurée), et les octets passent par la
+  fonction Edge au lieu de R2 directement.
+- **À déployer** : la fonction `message-images-lecture` (aucune migration).
+

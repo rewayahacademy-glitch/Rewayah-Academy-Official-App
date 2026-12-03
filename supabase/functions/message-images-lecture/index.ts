@@ -4,6 +4,10 @@
 //
 //   { fil_id }                  -> TOUTES les miniatures du fil, en un appel
 //   { fil_id, image_id }        -> l'image complete demandee
+//   { fil_id, octets: true, image_ids | image_id }
+//                               -> C3 (03/12/2026) : les OCTETS, en secours,
+//                                  quand le navigateur ne lit pas l'URL
+//                                  signee (voir `secours` plus bas)
 //
 // Reponse : { images: [{ id, message_id, etat, url?, mime?, expire_dans_secondes? }] }
 // Les URL sont des GET signes valables 1 heure. Une image « supprimee » (retiree
@@ -12,14 +16,20 @@
 import { enTetesCors, json } from '../_shared/clients.ts'
 import { appelantR2 } from '../_shared/r2/client_appelant.ts'
 import { stockageConfigure } from '../_shared/r2/domaines.ts'
-import { journaliser, signerLecture } from '../_shared/r2/signature.ts'
+import { journaliser, lireObjetBorne, signerLecture, sonderLectureSignee } from '../_shared/r2/signature.ts'
 import {
   cleImageValide,
+  codeErreurR2,
   DUREE_LECTURE_IMAGE_S,
+  enBase64,
   estUuid,
+  lireDemandeOctets,
+  origineSure,
   refusBase,
   refusDe,
   type Refus,
+  TAILLE_IMAGE_MAX_OCTETS,
+  TAILLE_MINIATURE_MAX_OCTETS,
 } from '../_shared/r2/message_image.ts'
 
 const DOMAINE = 'pieceJointeMessage' as const
@@ -61,6 +71,10 @@ Deno.serve(async (requete: Request) => {
     return refuser(refusDe('demande_invalide'))
   }
 
+  // C3 PHOTOS DU CHAT (03/12/2026) : les octets en secours, quand le
+  // navigateur ne lit pas l'URL signee.
+  if (corps.octets === true) return await secours(compte, filId, corps, requete.headers.get('origin'))
+
   const { data, error } = await compte.sql.rpc('message_images_a_signer', {
     p_fil_id: filId,
     p_image_id: imageId,
@@ -97,3 +111,78 @@ Deno.serve(async (requete: Request) => {
     return refuser(refusDe('stockage_indisponible'))
   }
 })
+
+/// C3 PHOTOS DU CHAT (03/12/2026) : `{ fil_id, octets: true, image_ids }`
+/// (miniatures, 12 au plus) ou `{ fil_id, octets: true, image_id }` (image
+/// complete). Memes droits que la lecture des URL (`message_images_a_signer`,
+/// UNE requete a la base). Reponse : `{ images: [{ id, mime, octets_base64 }] }`
+/// ; une image absente ou retiree n'y figure pas.
+///
+/// La premiere image de chaque appel sonde aussi l'URL signee depuis le
+/// serveur, avec l'origine du navigateur : le journal dit ce que R2 repond
+/// au navigateur (statut, code d'erreur, CORS). C'est la preuve de la cause.
+async function secours(
+  compte: NonNullable<Awaited<ReturnType<typeof appelantR2>>>,
+  filId: string,
+  corps: Record<string, unknown>,
+  origine: string | null,
+): Promise<Response> {
+  const demande = lireDemandeOctets(corps)
+  if (!demande) return refuser(refusDe('demande_invalide'))
+  const { data, error } = await compte.sql.rpc('message_images_a_signer', {
+    p_fil_id: filId,
+    p_image_id: demande.complete ? demande.ids[0] : null,
+  })
+  if (error) return refuser(refusBase(error))
+  const voulues = new Set(demande.ids)
+  const lignes = (Array.isArray(data) ? data as Record<string, unknown>[] : [])
+    .filter((l) => typeof l.id === 'string' && voulues.has(l.id) && typeof l.cle === 'string')
+  if (lignes.length === 0) return json({ images: [] })
+  if (!stockageConfigure(DOMAINE)) return refuser(refusDe('stockage_indisponible'))
+
+  const debut = Date.now()
+  try {
+    const premiere = cleImageValide(lignes[0].cle, filId, !demande.complete)
+    if (premiere) {
+      try {
+        const signee = await signerLecture(DOMAINE, premiere, { dureeSecondes: DUREE_LECTURE_IMAGE_S })
+        const sonde = await sonderLectureSignee(signee.url, origineSure(origine), codeErreurR2)
+        console.log('images-secours sonde', {
+          statut: sonde.statut,
+          code_r2: sonde.codeR2,
+          cors: sonde.corsAutorise,
+          type: sonde.typeContenu,
+          origine: origineSure(origine),
+        })
+      } catch (e) {
+        console.log('images-secours sonde impossible', { classe: (e as Error)?.name ?? 'inconnue' })
+      }
+    }
+    const max = demande.complete ? TAILLE_IMAGE_MAX_OCTETS : TAILLE_MINIATURE_MAX_OCTETS
+    const images = (await Promise.all(lignes.map(async (l) => {
+      const cle = cleImageValide(l.cle, filId, !demande.complete)
+      if (!cle) return null
+      // Une image illisible ou trop lourde ne prive pas les autres du lot.
+      const objet = await lireObjetBorne(DOMAINE, cle, max).catch(() => null)
+      if (!objet || objet.octets.length === 0) return null
+      return { id: l.id, mime: l.mime, octets_base64: enBase64(objet.octets) }
+    }))).filter((x) => x !== null)
+    journaliser({
+      domaine: DOMAINE,
+      operation: 'lecture',
+      statut: 'accorde',
+      ressource: filId,
+      dureeMs: Date.now() - debut,
+    })
+    return json({ images })
+  } catch (erreur) {
+    journaliser({
+      domaine: DOMAINE,
+      operation: 'lecture',
+      statut: 'echec',
+      ressource: filId,
+      classeErreur: (erreur as Error)?.name ?? 'inconnue',
+    })
+    return refuser(refusDe('stockage_indisponible'))
+  }
+}

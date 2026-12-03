@@ -280,6 +280,20 @@ abstract interface class SourceImagesFil {
   Future<AdresseImage?> image(String imageId);
 }
 
+/// C3 PHOTOS DU CHAT (03/12/2026) : une source qui sait AUSSI rendre les
+/// octets d'une image, lus par le serveur, quand le navigateur ne lit pas
+/// l'adresse signee (constat du directeur : plus aucune photo ne se peignait).
+/// Facultatif, on le teste par `is` : les sources qui ne l'ont pas gardent le
+/// comportement d'avant. L'[AdresseImage] rendue porte ses `octets`.
+abstract interface class SecoursImagesFil {
+  /// Les octets de la miniature [imageId] (regroupes avec ceux des autres
+  /// bulles en echec du meme fil) ; `null` si le serveur ne les a pas.
+  Future<AdresseImage?> octetsMiniature(String imageId);
+
+  /// Les octets de l'image complete [imageId] ; `null` s'il ne les a pas.
+  Future<AdresseImage?> octetsImage(String imageId);
+}
+
 /// Le coeur d'un message apres un geste : son compte et si j'ai le mien.
 @immutable
 class EtatCoeur {

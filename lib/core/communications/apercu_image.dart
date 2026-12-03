@@ -29,6 +29,7 @@ Future<void> ouvrirApercuImage(
   BuildContext context, {
   required ImageMessage image,
   required Future<AdresseImage?> Function() adresseComplete,
+  Future<AdresseImage?> Function()? secoursComplet,
   AdresseImage? miniature,
   String texte = '',
 }) {
@@ -40,6 +41,7 @@ Future<void> ouvrirApercuImage(
       builder: (BuildContext _) => ApercuImage(
         image: image,
         adresseComplete: adresseComplete,
+        secoursComplet: secoursComplet,
         miniature: miniature,
         texte: texte,
       ),
@@ -54,6 +56,7 @@ class ApercuImage extends ConsumerStatefulWidget {
     required this.image,
     required this.adresseComplete,
     super.key,
+    this.secoursComplet,
     this.miniature,
     this.texte = '',
   });
@@ -63,6 +66,11 @@ class ApercuImage extends ConsumerStatefulWidget {
 
   /// Demande l'adresse de l'image complete (a l'ouverture seulement).
   final Future<AdresseImage?> Function() adresseComplete;
+
+  /// C3 PHOTOS DU CHAT : les octets de l'image complete lus par le serveur,
+  /// quand son adresse ne se lit pas (affichage et « Enregistrer ») ; `null` :
+  /// aucun secours.
+  final Future<AdresseImage?> Function()? secoursComplet;
 
   /// La miniature deja connue.
   final AdresseImage? miniature;
@@ -123,8 +131,18 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     try {
       final AdresseImage? a = _adresse ?? await _complete;
       if (a == null) throw StateError('image retiree');
-      final Uint8List octets =
-          a.octets ?? (await http.readBytes(Uri.parse(a.url)));
+      Uint8List? octets = a.octets;
+      if (octets == null) {
+        try {
+          octets = await http.readBytes(Uri.parse(a.url));
+        } on Object {
+          // C3 : l'adresse ne se lit pas ici, les octets viennent du serveur.
+          final Future<AdresseImage?> Function()? secours =
+              widget.secoursComplet;
+          octets = secours == null ? null : (await secours())?.octets;
+          if (octets == null) rethrow;
+        }
+      }
       final String? destination = await ref
           .read(portEnregistrementFichierProvider)
           .enregistrerCopie(
@@ -180,6 +198,7 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
                                       c.maxHeight,
                                     ),
                                     adresse: source,
+                                    secours: widget.secoursComplet,
                                   ),
                             ),
                           ),

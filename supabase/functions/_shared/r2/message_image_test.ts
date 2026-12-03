@@ -8,6 +8,11 @@ import { signerDepot, signerLecture } from './signature.ts'
 import { signatureConfirmationUpload } from './confirmation_hmac.ts'
 import {
   cleImageValide,
+  codeErreurR2,
+  enBase64,
+  lireDemandeOctets,
+  origineSure,
+  SECOURS_MINIATURES_MAX,
   DOMAINE_CONFIRMATION_IMAGE,
   enteteConforme,
   estRefus,
@@ -305,4 +310,51 @@ Deno.test('image messagerie : un lot sans aucune reussite arrete la boucle', asy
   })
   assertEquals(lus, 1)
   assertEquals(bilan, { retirees: 0, echecs: LOT_PURGE, lots: 1 })
+})
+
+// C3 PHOTOS DU CHAT (03/12/2026) : le secours par octets.
+
+const U1 = '11111111-1111-4111-8111-111111111111'
+const U2 = '22222222-2222-4222-8222-222222222222'
+
+Deno.test('C3 secours : miniatures groupees, dedoublonnees, bornees a 12', () => {
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: [U1, U2, U1.toUpperCase()] }), {
+    ids: [U1, U2],
+    complete: false,
+  })
+  const trop = Array.from({ length: SECOURS_MINIATURES_MAX + 1 }, () => U1)
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: trop }), null)
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: [] }), null)
+  assertEquals(lireDemandeOctets({ octets: true, image_ids: ['pas-un-uuid'] }), null)
+  assertEquals(lireDemandeOctets({ image_ids: [U1] }), null)
+})
+
+Deno.test('C3 secours : image complete par image_id', () => {
+  assertEquals(lireDemandeOctets({ octets: true, image_id: U2 }), { ids: [U2], complete: true })
+  assertEquals(lireDemandeOctets({ octets: true, image_id: 'x' }), null)
+})
+
+Deno.test('C3 sonde : seul le code R2 est extrait, jamais le reste', () => {
+  assertEquals(
+    codeErreurR2('<?xml version="1.0"?><Error><Code>SignatureDoesNotMatch</Code><Message>x</Message></Error>'),
+    'SignatureDoesNotMatch',
+  )
+  assertEquals(codeErreurR2('<Code>a b</Code>'), null)
+  assertEquals(codeErreurR2('rien'), null)
+})
+
+Deno.test('C3 sonde : origine du navigateur rejouee seulement si sure', () => {
+  assertEquals(origineSure('https://app.rewayahacademy.com'), 'https://app.rewayahacademy.com')
+  assertEquals(origineSure('http://localhost:8080'), 'http://localhost:8080')
+  assertEquals(origineSure('http://evil.example'), null)
+  assertEquals(origineSure('https://a.com/chemin'), null)
+  assertEquals(origineSure(null), null)
+})
+
+Deno.test('C3 secours : base64 par tranches, identique a btoa', () => {
+  const petit = new Uint8Array([0, 1, 2, 250, 255])
+  assertEquals(enBase64(petit), btoa(String.fromCharCode(...petit)))
+  const gros = new Uint8Array(100_000).map((_, i) => i % 256)
+  const attendu = btoa(Array.from(gros, (o) => String.fromCharCode(o)).join(''))
+  assertEquals(enBase64(gros), attendu)
 })
