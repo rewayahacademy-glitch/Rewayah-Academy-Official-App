@@ -1,0 +1,110 @@
+// FLUIDITE-0 (03/12/2026) : captures de preuve de la ligne d'etat du
+// mouvement reduit, dans la feuille Accessibilite du Compte, a 412 (telephone)
+// et 1280 (ordinateur), clair : sans demande, demande du systeme, preference
+// locale. Saute sans CAPTURE_DIR (test/capture/LISEZ-MOI.md).
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/mode_accessibilite.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
+import 'package:rewayah_academy/core/widgets/page_shell.dart';
+import 'package:rewayah_academy/features/compte/lignes_compte.dart';
+
+import 'outil_capture.dart';
+
+class _Session extends SessionControleur {
+  @override
+  SessionState build() =>
+      const SessionState(resolue: true, role: AppRole.teacher);
+}
+
+/// Comme `hoteCapture`, avec le VRAI `ReglageMouvement` sous
+/// `MaterialApp.builder` (comme `RewayahApp`) : la feuille ouverte au-dessus
+/// de la page lit les memes sources que dans l'application.
+Widget _hote(ProviderContainer c) => UncontrolledProviderScope(
+  container: c,
+  child: TranslationProvider(
+    child: RepaintBoundary(
+      key: cadreCapture,
+      child: Builder(
+        builder: (BuildContext context) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          locale: TranslationProvider.of(context).flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (BuildContext _, Widget? app) =>
+              ReglageMouvement(child: app!),
+          home: Builder(
+            builder: (BuildContext contexte) => PageShell(
+              titre: t.compte.reglagesTitre,
+              child: GroupeReglages(
+                lignes: <LigneRubrique>[ligneAccessibiliteCompte(contexte)],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+void main() {
+  setUpAll(() async {
+    if (dossierCapture != null) await chargerPolicesDuDepot();
+  });
+
+  group('FLUIDITE-0 : ligne d etat du mouvement reduit', () {
+    for (final Size taille in const <Size>[Size(412, 915), Size(1280, 800)]) {
+      for (final String cas in const <String>[
+        'aucune',
+        'systeme',
+        'preference',
+      ]) {
+        final String nom =
+            'FLUIDITE-0_accessibilite_${taille.width.toInt()}_$cas';
+        testWidgets(nom, (WidgetTester tester) async {
+          fixerVueCapture(tester, taille, 1);
+          if (cas == 'systeme') {
+            tester.platformDispatcher.accessibilityFeaturesTestValue =
+                const FakeAccessibilityFeatures(disableAnimations: true);
+            addTearDown(
+              tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+            );
+          }
+          final ProviderContainer c = ProviderContainer(
+            overrides: <Override>[
+              stockagePreferencesProvider.overrideWithValue(
+                StockagePreferencesMemoire(),
+              ),
+              sessionProvider.overrideWith(_Session.new),
+            ],
+          );
+          if (cas == 'preference') {
+            c.read(preferencesLocalesProvider.notifier).animations(true);
+          }
+          await tester.pumpWidget(_hote(c));
+          await stabiliser(tester);
+          await tester.tap(find.text(t.compte.accessibilite).first);
+          await stabiliser(tester);
+          expect(find.byKey(cleEtatMouvement), findsOneWidget);
+          await capturer(tester, nom);
+          // Rien ne reste en attente : l'arbre puis le conteneur sont
+          // fermes avant la verification des minuteries du test.
+          await tester.pumpWidget(const SizedBox.shrink());
+          c.dispose();
+          await tester.pump(const Duration(seconds: 1));
+        });
+      }
+    }
+  }, skip: sautSansCapture);
+}

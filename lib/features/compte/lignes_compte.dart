@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/accessibilite/mode_accessibilite.dart';
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/capacites/port_support.dart';
 import '../../core/i18n/strings.g.dart';
@@ -192,7 +193,29 @@ LigneRubrique ligneAccessibiliteCompte(BuildContext context) => LigneRubrique(
   ),
 );
 
-/// Les deux interrupteurs de l'accessibilite.
+/// FLUIDITE-0 (03/12/2026) : la phrase d'etat du mouvement reduit, qui
+/// nomme sa source (systeme, `reduceMotion`, preference locale), lue dans
+/// `mode_accessibilite.dart`. Elle ne force rien : elle dit seulement ce que
+/// l'appareil ou la personne a demande, et ce que l'application en fait.
+String texteEtatMouvement(BuildContext context) {
+  final List<SourceMouvement> sources = SourcesMouvement.de(context);
+  if (sources.isEmpty) return t.compte.mouvementEtat.aucune;
+  return sources
+      .map(
+        (SourceMouvement s) => switch (s) {
+          SourceMouvement.systeme => t.compte.mouvementEtat.systeme,
+          SourceMouvement.reduceMotion => t.compte.mouvementEtat.reduceMotion,
+          SourceMouvement.preference => t.compte.mouvementEtat.preference,
+        },
+      )
+      .join(' ');
+}
+
+/// La cle de la ligne d'etat du mouvement reduit (FLUIDITE-0), sur la
+/// feuille Accessibilite et sur la page des reglages.
+const Key cleEtatMouvement = ValueKey<String>('compte-etat-mouvement');
+
+/// Les interrupteurs de l'accessibilite, et l'etat du mouvement reduit.
 class FeuilleAccessibiliteCompte extends ConsumerWidget {
   /// Cree la feuille.
   const FeuilleAccessibiliteCompte({super.key});
@@ -225,6 +248,12 @@ class FeuilleAccessibiliteCompte extends ConsumerWidget {
             value: preferences.animationsReduites,
             onChanged: controleur.animations,
           ),
+        ),
+        // FLUIDITE-0 : d'ou vient le mouvement reduit, s'il y en a un.
+        LigneRubrique(
+          cle: cleEtatMouvement,
+          icone: AppIcons.appareil,
+          libelle: texteEtatMouvement(context),
         ),
         // Coupe les lumieres (EffetsReduits, garde-cap, 11/11/2026).
         LigneRubrique(

@@ -304,6 +304,12 @@ class ReglagesComptePage extends ConsumerWidget {
                   onChanged: controleur.animations,
                 ),
               ),
+              // FLUIDITE-0 : d'ou vient le mouvement reduit, s'il y en a un.
+              SettingRow(
+                key: cleEtatMouvement,
+                title: texteEtatMouvement(context),
+                icon: AppIcons.appareil,
+              ),
               // « Reduire les effets » coupe les lumieres (EffetsReduits,
               // garde-cap, 11/11/2026) : il agit, il est donc montre partout.
               SettingRow(

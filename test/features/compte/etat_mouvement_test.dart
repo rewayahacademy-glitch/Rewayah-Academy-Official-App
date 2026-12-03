@@ -1,0 +1,222 @@
+// FLUIDITE-0 (03/12/2026) : la page Accessibilite du Compte dit si le
+// mouvement est reduit, et par quelle source (systeme, reduceMotion,
+// preference locale). Rien n'est force : la preference de la personne garde
+// sa valeur, et le reglage du systeme n'est pas contredit.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/mode_accessibilite.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/compte/lignes_compte.dart';
+
+class _Session extends SessionControleur {
+  @override
+  SessionState build() =>
+      const SessionState(resolue: true, role: AppRole.student);
+}
+
+/// La feuille seule, sous le VRAI `ReglageMouvement`, comme dans
+/// `RewayahApp` (`MaterialApp.builder`).
+Future<ProviderContainer> _monter(
+  WidgetTester tester, {
+  bool systeme = false,
+  bool reduceMotion = false,
+  bool preference = false,
+}) async {
+  tester.view
+    ..physicalSize = const Size(412, 915)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  if (systeme || reduceMotion) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        FakeAccessibilityFeatures(
+          disableAnimations: systeme,
+          reduceMotion: reduceMotion,
+        );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
+  final ProviderContainer c = ProviderContainer(
+    overrides: <Override>[
+      stockagePreferencesProvider.overrideWithValue(
+        StockagePreferencesMemoire(),
+      ),
+      sessionProvider.overrideWith(_Session.new),
+    ],
+  );
+  addTearDown(c.dispose);
+  if (preference) {
+    c.read(preferencesLocalesProvider.notifier).animations(true);
+  }
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: c,
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          builder: (BuildContext context, Widget? child) =>
+              ReglageMouvement(child: child!),
+          home: const Scaffold(
+            body: SingleChildScrollView(child: FeuilleAccessibiliteCompte()),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  return c;
+}
+
+String _ligne(WidgetTester tester) {
+  final Finder ligne = find.byKey(cleEtatMouvement);
+  expect(ligne, findsOneWidget);
+  final Iterable<Text> textes = tester.widgetList<Text>(
+    find.descendant(of: ligne, matching: find.byType(Text)),
+  );
+  return textes.map((Text x) => x.data ?? '').join(' ');
+}
+
+void main() {
+  group('regle pure', () {
+    test('le systeme englobe reduceMotion (le web pose les deux)', () {
+      expect(
+        sourcesMouvementActives(
+          systeme: true,
+          reduceMotion: true,
+          preference: false,
+        ),
+        <SourceMouvement>[SourceMouvement.systeme],
+      );
+    });
+
+    test('chaque source se lit seule, la preference toujours a part', () {
+      expect(
+        sourcesMouvementActives(
+          systeme: false,
+          reduceMotion: true,
+          preference: false,
+        ),
+        <SourceMouvement>[SourceMouvement.reduceMotion],
+      );
+      expect(
+        sourcesMouvementActives(
+          systeme: true,
+          reduceMotion: false,
+          preference: true,
+        ),
+        <SourceMouvement>[SourceMouvement.systeme, SourceMouvement.preference],
+      );
+      expect(
+        sourcesMouvementActives(
+          systeme: false,
+          reduceMotion: false,
+          preference: false,
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  group('ligne d etat dans Compte > Accessibilite', () {
+    testWidgets('systeme (disableAnimations) : la ligne nomme le systeme', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer c = await _monter(tester, systeme: true);
+      expect(_ligne(tester), t.compte.mouvementEtat.systeme);
+      // Rien n'est force : la preference de la personne reste la sienne.
+      expect(c.read(preferencesLocalesProvider).animationsReduites, isFalse);
+      final Switch interrupteur = tester.widget<Switch>(
+        find.byKey(FeuilleAccessibiliteCompte.animationsKey),
+      );
+      expect(interrupteur.value, isFalse);
+      // Et le systeme reste obei : le mouvement est bien reduit dessous.
+      expect(
+        MediaQuery.disableAnimationsOf(
+          tester.element(find.byKey(cleEtatMouvement)),
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('preference seule : la ligne nomme la preference', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, preference: true);
+      expect(_ligne(tester), t.compte.mouvementEtat.preference);
+    });
+
+    testWidgets('reduceMotion seul (iOS) : la ligne le nomme', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, reduceMotion: true);
+      expect(_ligne(tester), t.compte.mouvementEtat.reduceMotion);
+    });
+
+    testWidgets('systeme et reduceMotion ensemble (web) : une seule phrase', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, systeme: true, reduceMotion: true);
+      expect(_ligne(tester), t.compte.mouvementEtat.systeme);
+    });
+
+    testWidgets('systeme et preference : les deux phrases', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, systeme: true, preference: true);
+      final String texte = _ligne(tester);
+      expect(texte, contains(t.compte.mouvementEtat.systeme));
+      expect(texte, contains(t.compte.mouvementEtat.preference));
+    });
+
+    testWidgets('aucune source : la ligne dit que les animations jouent', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester);
+      expect(_ligne(tester), t.compte.mouvementEtat.aucune);
+      expect(
+        MediaQuery.disableAnimationsOf(
+          tester.element(find.byKey(cleEtatMouvement)),
+        ),
+        isFalse,
+      );
+    });
+
+    testWidgets('l interrupteur change la ligne sans toucher au systeme', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer c = await _monter(tester);
+      await tester.tap(find.byKey(FeuilleAccessibiliteCompte.animationsKey));
+      await tester.pump();
+      expect(c.read(preferencesLocalesProvider).animationsReduites, isTrue);
+      expect(_ligne(tester), t.compte.mouvementEtat.preference);
+    });
+  });
+
+  test('les quatre phrases existent dans chaque langue, espace insecable '
+      'avant les deux-points en francais', () async {
+    for (final AppLocale langue in AppLocale.values) {
+      final Traductions tr = await langue.build();
+      final List<String> phrases = <String>[
+        tr.compte.mouvementEtat.systeme,
+        tr.compte.mouvementEtat.reduceMotion,
+        tr.compte.mouvementEtat.preference,
+        tr.compte.mouvementEtat.aucune,
+      ];
+      for (final String p in phrases) {
+        expect(p.trim(), isNotEmpty, reason: '$langue');
+      }
+      if (langue == AppLocale.fr) {
+        for (final String p in phrases) {
+          expect(p, isNot(contains(' :')), reason: p);
+          expect(p, contains(' :'), reason: p);
+        }
+      }
+    }
+  });
+}
