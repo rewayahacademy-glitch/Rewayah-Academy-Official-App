@@ -36,5 +36,18 @@ connaître les enseignants.
   seulement avec votre accord. » Cette phrase contredit la règle 1 et change avec ce lot. Le pilote n'a pas trouvé, dans le
   texte du contrat lisible dans le dépôt, la clause d'affichage dont parle le directeur : elle est peut-être dans un texte
   validé hors du dépôt.
-- Question au directeur : le drapeau d'une personne est-il celui de son **pays d'origine** ou de son **pays de résidence** ?
-  Recommandation du pilote : l'origine quand elle est connue, sinon la résidence.
+
+## Décision du directeur, 03/12/2026, vers 21 h 05 UTC : quel drapeau
+
+> « Oui pour le drapeau (d'ailleurs je pense qu'il faut exiger le pays d'origine) quand il n'existe pas on le demande. Quand
+> les deux sont présents alors on les affiche tous. Mais fais en sorte que tout ça n'use pas les capacités de la BD. Tout ce
+> qu'on fait on pense d'abord à performance et optimisation BD. »
+
+- Le **pays d'origine est exigé** pour tous les rôles : obligatoire à l'inscription ; demandé à la prochaine ouverture pour
+  les comptes qui ne l'ont pas, avec un rappel tant qu'il manque. Arbitrage du pilote : ce rappel ne bloque jamais l'entrée
+  dans une salle de cours ni un paiement.
+- Origine et résidence connues et différentes : **les deux drapeaux** (origine d'abord). Identiques : un seul. Résidence seule,
+  en attendant l'origine : la résidence.
+- **Performance** (consigne 29 de `docs/orchestration/CONSIGNES-DIRECTEUR-EN-VIGUEUR.md`) : drapeaux embarqués dans
+  l'application (aucun téléchargement) ; une lecture groupée par écran, jamais une par avatar ; aucune jointure ajoutée aux
+  lectures existantes ; aucun temps réel ; cache en mémoire et sur l'appareil ; `EXPLAIN` mesuré dans la PR.
