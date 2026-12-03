@@ -57,6 +57,15 @@ du 29/11) ; jamais une carte de téléphone étirée sur ordinateur (vérifier �
 défilement ; états chargement, contenu, vide, erreur, hors ligne ; aucun nom réel ni adresse dans le dépôt
 (public) ; bilan en `spécifié / présent dans le code / testé localement / déployé`.
 
+## Relance des comptes bloqués (directeur, 03/12/2026)
+
+> « Pour les comptes bloqués alors il faudra les relancer quand le problème sera réglé »
+
+Quand L1 (et, si besoin, L2 et L3 de l'audit A1) est fusionné et que le directeur a prouvé la connexion en production :
+1. Le pilote dresse la liste en lisant la production (lecture seule) : les comptes créés depuis le 01/12 qui sont connectés sans profil, confirmés sans connexion, ou jamais confirmés, sans les doublons ni les adresses mal tapées. La liste ne va jamais dans le dépôt.
+2. Il écrit un message court dans la langue de la personne : excuse, ce qui a été réparé, le lien pour reprendre, et « ouvrez le lien dans Chrome ou Safari ». Le texte suit `voix-directeur` et `mots-rewayah`, et ne promet aucun délai.
+3. Il l'envoie par le canal de courriel existant de l'application, puis rend compte : nombre de personnes relancées, et combien finissent leur inscription dans les 48 heures.
+
 ## Suivi
 
 La liste de suivi vit dans la session du pilote (visible par le directeur) ; chaque lot livré est écrit ici avec
