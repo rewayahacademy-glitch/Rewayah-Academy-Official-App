@@ -6,13 +6,14 @@ indépendant, le directeur et le pilote jugent.
 
 ## En premier
 
-- **Note finale : 8 sur 10**, après deux tours de correction. Elle vaut pour la page et le lecteur hors salle. Les
+- **Le tour 3 (ci-dessous) corrige une faute de fond des deux premiers : j'avais déplacé des éléments que le directeur
+  n'avait pas cités, et employé des motifs qu'il interdit.** Les tableaux des tours 1 et 2 décrivent l'ancienne version.
+- **Note finale : 8 sur 10**, après trois tours de correction. Elle vaut pour la page et le lecteur hors salle. Les
   écrans de salle valent moins (7) : leur habillage n'est pas de ce lot.
 - La compétence `design-taste-frontend` a été lue ; elle vise des pages de présentation et impose sa propre palette.
   Ici la marque fixe les couleurs et les polices : je n'ai gardé que ses règles d'écran de travail (pas de dégradé,
   pas de verre, pas d'étiquette en capitales, une seule couleur d'accent, les surfaces séparées par un pas de ton).
-  Je n'ai pas lancé ses scripts de mesure. Écart assumé à sa règle « pas d'ombre au repos » : le directeur demande
-  que la page se détache, le papier garde une ombre courte.
+  Je n'ai pas lancé ses scripts de mesure.
 - Références étudiées : Quran.com et l'application du Complexe du roi Fahd (page exacte par polices page par page,
   bornes dans la marge, bande de tête sourate et juz), Tarteel (lecteur page par page, feuille de navigation basse),
   Ayah (une page par écran, habillage qui s'efface). Je n'ai pas pu ouvrir ces applications depuis cette session : je
@@ -42,24 +43,57 @@ indépendant, le directeur et le pilote jugent.
 | Feuille « Aller à » de la tablette avec un grand vide sous la grille des juz | Mineure | Hauteur à son contenu |
 | Texte des bornes trop petit sur ordinateur | Mineure | Agrandi (environ 11 points à 1440) |
 
+## Tour 3 : consignes du directeur du 03/12 au soir (corrigé)
+
+« Tu déplaces des choses que je n'ai pas dit de déplacer […] son emplacement actuel est bon ; ce sont les détails que
+j'ai cités qui grincent. » Puis : « cette lèvre est interdite dans toute l'app. je ne veux pas de générique IA. »
+
+Remis à sa place actuelle :
+
+| Ce que j'avais déplacé ou inventé | Retour à l'existant |
+| :-- | :-- |
+| Barre du bas du lecteur (Aller à, page, Affichage, Marque-pages) au téléphone et sur tablette debout | Retirée : le lecteur n'a pas de barre du bas |
+| Bouton de retour dans une barre du haut | Retiré |
+| Choix de l'affichage au centre d'une barre | Au début de la rangée sous le titre, comme aujourd'hui ; au téléphone, replié sous l'icône des réglages |
+| Bouton « Aller à » à libellé | Le bouton rond du menu, au bord de fin |
+| Curseur de taille « A A », flottant au téléphone | « Réduire le texte · 100 % · Agrandir le texte » à leur place ; deux icônes au téléphone |
+| « Aller à » en panneau de côté, ouvert d'office | La feuille du bas (téléphone, tablette debout) et la boîte (840 et plus), plus légères |
+| Carte « Sur cette page » et carte « Marque-pages » à droite de la page | Retirées |
+| Feuille « Affichage », « À propos » déplacé dedans | Retirée ; « À propos de cette édition » reste dans « Aller à » |
+| Languette de reprise au centre | En haut, au bord de début |
+| En salle, enseignant : rangée du haut (titre, pastille « Présenté à la classe », pilule Aller à, une ou deux pages, zoom) | Retirée : titre en tête de la colonne, ranger, focus et zoom dans la marge de la page |
+| En salle, élève : titre et pastille « Page de la classe » | Retirés |
+| Captures « enseignant, deux pages » et « verset montré à la classe » | Retirées (rien ne les demandait) |
+
+Motifs interdits retirés :
+
+| Motif | Où il était | Remplacé par |
+| :-- | :-- | :-- |
+| Ombre sur ce qui ne flotte pas | Le papier de la page, le papier de la lecture agrandie, les flèches, le segment choisi, la barre de l'élève | Un bord net, aucune ombre. Les ombres restent sur la feuille, la boîte, le menu du verset et la languette, qui flottent |
+| Puce saturée à texte blanc | La borne de juz (médaillon violet plein), le juz lu dans la grille, le numéro de la sourate lue | Fond doux, texte foncé, filet (double pour le juz) |
+| Pastille teintée répétée sur chaque ligne du sommaire | Le numéro de chaque sourate dans un rond teinté | Un numéro nu |
+| Barre de couleur sur un seul côté | La barre du bas avait un filet et une ombre sur son seul bord haut | Barre retirée |
+
+Vérifiés absents : dégradé, lueur, verre, flou, petites capitales espacées, emoji. Restent, et je les signale : les
+deux filets qui séparent la tête et le pied de page du texte (ils vont d'un bord du cadre à l'autre) et les deux
+filets du cartouche de sourate (déjà dans l'application) ; ce ne sont pas des lèvres sur un élément actif, au
+directeur de dire s'ils gênent.
+
 ## Critique finale
 
 ### Première impression
-L'œil va à la page : papier blanc, cadre violet net, texte noir. C'est le bon ordre. La page ressemble à un livre posé
+L'œil va à la page : papier blanc au bord net, cadre violet, texte noir. C'est le bon ordre. La page ressemble à un livre posé
 sur une table et non à un texte flottant. La planche `40-…` montre la différence avec aujourd'hui sans commentaire.
 
 ### Usage
 | Constat | Gravité | Recommandation |
 | :-- | :-- | :-- |
 | La languette « Reprendre » couvre la bande de tête de la page pendant quelques secondes | Mineure | Acceptable (comportement actuel, elle s'efface) ; sinon la poser dans la barre du haut |
-| Sur ordinateur en une page, « Sur cette page » redit la ligne sous le titre | Mineure | Garder la carte, retirer la ligne sous le titre en une page |
-| En lecture agrandie sur ordinateur, le côté gauche est vide tant que « Aller à » est fermé | Modérée | Ouvrir « Aller à » d'office, comme en une page |
-| La feuille « Affichage » du téléphone n'est pas maquettée | Modérée | À dessiner avant de coder ce bouton |
+| Sur ordinateur, « Une page » laisse du vide de chaque côté | Mineure | C'est le prix d'un affichage sans élément déplacé ; « Deux pages » reste le défaut là où elles tiennent |
 | Aucun état de chargement, d'erreur ni hors ligne n'est maquetté | Modérée | Décrits dans `SPEC.md` §9 ; à maquetter si le directeur le demande |
 
 ### Hiérarchie
-Titre (nom de la sourate), position, page : trois niveaux nets. Le choix de l'affichage est au centre de la barre,
-visible sans menu. Les bornes de marge sont discrètes : c'est voulu (elles ne doivent pas concurrencer le texte), mais
+Titre (nom de la sourate), position, page : trois niveaux nets. Le choix de l'affichage est à sa place actuelle. Les bornes de marge sont discrètes : c'est voulu (elles ne doivent pas concurrencer le texte), mais
 à 1280 le mot dans le médaillon reste petit.
 
 ### Cohérence
@@ -78,10 +112,10 @@ de la salle suit la règle du 11/11.
 ### Ce qui marche
 - Une page entière par écran au téléphone et sur tablette debout, sans perte de place.
 - Deux pages qui se regardent, même corps, sur tablette couchée et ordinateur.
-- « Aller à » ne cache plus la page ; les juz en une grille de 30, sans défiler.
+- « Aller à » ne prend plus tout l'écran ; les juz en une grille de 30, sans défiler.
 - La lecture agrandie a le même papier et le même cadre que la page : elle n'a plus l'air d'un brouillon.
 
 ### Les trois priorités restantes
-1. Maquetter la feuille « Affichage » et les états (chargement, erreur, hors ligne) avant le code.
+1. Maquetter les états (chargement, erreur, hors ligne) avant le code.
 2. Faire juger l'étirement restant (23 lignes au-dessus d'un corps) et décider des polices page par page.
 3. Reprendre les écrans de salle avec le lot D3, pour que la page et son habillage soient dessinés ensemble.

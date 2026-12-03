@@ -12,6 +12,7 @@
   --encre-douce: #655E70;   /* inkMuted */
   --encre-faible: #6A687E;  /* inkFaint */
   --accent: #6538E4;        /* inkAccent */
+  --bord-papier: #CFC8D8;
   --marque: #8652E6;        /* surfacePrimary */
   --sur-marque: #FFFFFF;
   --lave: #EEE6FA;          /* washAccent */
@@ -32,6 +33,7 @@
   --encre-douce: #AEB1CE;
   --encre-faible: #9194B0;
   --accent: #C9AEFF;
+  --bord-papier: #3A3A4A;
   --marque: #BA98FB;
   --sur-marque: #25113F;
   --lave: #332643;
@@ -59,10 +61,9 @@ h1, h2, h3, p { margin: 0; }
   font-family: "UthmanicHafs", serif; line-height: 1;
   padding: var(--my) var(--mx);
   border-radius: 0.35em;
-  /* Le papier se detache : un bord net et une ombre courte, pas de flou large. */
-  box-shadow: 0 0 0 1px var(--filet), 0 0.08em 0.2em rgba(var(--ombre), .06), 0 0.6em 1.6em rgba(var(--ombre), .10);
+  /* Le papier se detache par sa couleur et un bord net. Aucune ombre : la page ne flotte pas. */
+  box-shadow: 0 0 0 1px var(--bord-papier);
 }
-[data-theme="sombre"] .mp { box-shadow: 0 0 0 1px #3A3A4A, 0 0.6em 1.6em rgba(0, 0, 0, .45); }
 /* Le cadre : deux filets fermes sur les quatre cotes, dans la marge du papier. */
 .mp::before, .mp::after { content: ""; position: absolute; pointer-events: none; border-radius: 0.2em; }
 .mp::before { inset: calc(var(--my) * .45) calc(var(--mx) - .5em); border: max(1.5px, .07em) solid var(--marque); }
@@ -105,7 +106,7 @@ h1, h2, h3, p { margin: 0; }
 .mp-borne em { font-style: normal; font-size: .6em; line-height: 1; }
 .mp-borne-droite { right: calc(var(--mx) - 1.6em); }
 .mp-borne-gauche { left: calc(var(--mx) - 1.6em); }
-.mp-borne-juz { background: var(--marque); color: var(--sur-marque); }
+.mp-borne-juz { outline: max(1px, .045em) solid var(--marque); outline-offset: max(1.5px, .06em); }
 .mp-borne-sajda b { font-size: .42em; }
 /* Telephone : la marge est trop etroite pour un medaillon ecrit ; un petit signe a cheval sur le cadre,
    et le nom du quart au centre de la bande de tete. */

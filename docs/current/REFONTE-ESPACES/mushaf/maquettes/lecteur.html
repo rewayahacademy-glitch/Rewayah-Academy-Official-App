@@ -35,6 +35,11 @@ const I = {
   grand: '<path d="M4 7V4.500h13V7M10.500 4.500v15M8 19.500h5"/><path d="M19 11v8M16 16l3 3 3-3"/>',
   loupe: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+  reglages: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  focus: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  zoomP: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/>',
+  zoomM: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5"/>',
   micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>',
   camera: '<rect x="2.500" y="6.500" width="13" height="11" rx="2"/><path d="M15.500 10.500l6-3v9l-6-3"/>',
   eleves: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.8-3.300 3.400-5 6.500-5s5.700 1.700 6.500 5M16 5.200a3.500 3.500 0 0 1 0 6.600M18.500 14.800c1.600.8 2.600 2.300 3 4.700"/>',
@@ -73,8 +78,9 @@ function infos(n) {
 function droite(n) { return n % 2 ? n : n - 1; } // en deux pages, la page de droite est impaire
 
 function segAffichage() {
-  const b = (m, i, l) => '<button aria-pressed="' + (mode === m) + '" data-mode="' + m + '">' + ic(i) + l + '</button>';
-  return '<div class="seg" role="group" aria-label="Affichage">' + b('une', 'une', 'Une page') + b('deux', 'deux', 'Deux pages') + b('agrandie', 'grand', 'Lecture agrandie') + '</div>';
+  // Le choix du rendu, a sa place actuelle. « Deux pages » ne s'offre que la ou deux pages tiennent.
+  const b = (m, l) => '<button aria-pressed="' + (mode === m) + '" data-mode="' + m + '">' + l + '</button>';
+  return '<div class="seg" role="group" aria-label="Choisir l\'affichage">' + b('une', 'Une page') + (gabarit === 'large' ? b('deux', 'Deux pages') : '') + b('agrandie', 'Lecture agrandie') + '</div>';
 }
 
 function panneauAller(onglet) {
@@ -93,7 +99,8 @@ function panneauAller(onglet) {
   }
   const o = (id, l) => '<button aria-pressed="' + (onglet === id) + '">' + l + '</button>';
   return '<div class="aller"><div class="aller-tete"><h2>Aller à<button class="bi" aria-label="Fermer" style="margin:-12px -12px -12px 0">' + ic('x') + '</button></h2>' +
-    '<div class="champ">' + ic('loupe') + 'Page, sourate, juz ou 2:255</div>' +
+    '<div class="champ">' + ic('loupe') + 'Page, sourate, juz ou référence</div>' +
+    '<button class="lien apropos">À propos de cette édition</button>' +
     '<div class="seg" role="group">' + o('sourates', 'Sourates') + o('juz', 'Juz') + o('marques', 'Marque-pages') + '</div></div>' + corps + '</div>';
 }
 function marques() {
@@ -102,21 +109,21 @@ function marques() {
 }
 
 function hautHors(inf) {
-  const signet = '<button class="bi' + (Q.get('marque') ? ' actif' : '') + '" aria-label="Poser un marque-page sur la page ' + page + '">' + ic('signet', Q.get('marque') ? 'plein' : '') + '</button>';
-  if (gabarit === 'large') {
-    return '<header class="haut"><button class="bi" aria-label="Retour à Apprendre">' + ic('retour') + '</button>' +
-      '<div class="titre"><h1>' + inf.nom + '</h1><p>' + inf.sous + '</p></div>' + segAffichage() +
-      '<div class="haut-fin">' + signet + '<button class="bt" aria-expanded="' + (Q.get('feuille') === 'aller' || mode === 'une') + '">' + ic('liste') + 'Aller à</button></div></header>';
+  // Les memes elements qu'aujourd'hui, aux memes places. Seul ajout : « Deux pages » dans le choix du rendu.
+  const pose = Q.get('marque');
+  const signet = '<button class="bi' + (pose ? ' actif' : '') + '" aria-label="Marque-pages">' + ic('signet', pose ? 'plein' : '') + '</button>';
+  if (gabarit !== 'tel') {
+    const taille = mode === 'agrandie' ? '<div class="reglage"><button class="lien">Réduire le texte</button><span>100 %</span><button class="lien">Agrandir le texte</button></div>' : '';
+    return '<header class="haut"><div class="titre"><h1>' + inf.nom + '</h1><p>Page ' + page + ' sur 604 . Juz ' + inf.juz + '</p></div>' +
+      '<div class="haut-rang">' + segAffichage() + '<span class="pousse"></span>' + signet + taille +
+      '<button class="bi cercle" aria-label="Aller à">' + ic('menu') + '</button></div></header>';
   }
-  return '<header class="haut"><button class="bi" aria-label="Retour à Apprendre">' + ic('retour') + '</button>' +
-    '<div class="titre"><h1>' + inf.nom + '</h1><p>' + (gabarit === 'tel' ? 'Juz ' + inf.juz + ' · Hizb ' + inf.hizb : inf.sous) + '</p></div>' +
-    (gabarit === 'tabp' ? segAffichage().replace(/<button[^>]*data-mode="deux".*?<\/button>/, '') : '') + signet + '</header>';
-}
-function basHors() {
-  const aff = gabarit === 'tel' ? '<button aria-pressed="' + (mode === 'agrandie') + '">' + ic('aa') + 'Affichage' + '</button>' : '';
-  return '<nav class="bas"><button aria-expanded="' + (Q.get('feuille') === 'aller') + '">' + ic('liste') + 'Aller à</button>' +
-    '<div class="pos"><b>Page ' + page + '</b><span>sur 604</span></div>' + aff +
-    '<button>' + ic('signet') + 'Marque-pages</button></nav>';
+  const zoom = mode === 'agrandie' ? '<button class="bi" aria-label="Réduire le texte">' + ic('zoomM') + '</button><button class="bi" aria-label="Agrandir le texte">' + ic('zoomP') + '</button>' : '';
+  const deplie = Q.get('options') === '1';
+  return '<header class="haut"><div class="titre"><h1>' + inf.nom + '</h1></div>' + zoom + signet +
+    '<button class="bi" aria-label="Aller à">' + ic('menu') + '</button>' +
+    '<button class="bi" aria-label="Choisir l\'affichage" aria-expanded="' + deplie + '">' + ic('reglages') + '</button></header>' +
+    (deplie ? '<div class="deplie">' + segAffichage() + (mode === 'agrandie' ? '<p>100 %</p>' : '<p>Pour grossir le texte, passez en lecture agrandie.</p>') + '</div>' : '');
 }
 
 function scene(optsPage) {
@@ -133,18 +140,10 @@ function scene(optsPage) {
 function sceneAgrandie() {
   const inf = infos(page);
   const fl = gabarit !== 'tel';
-  const taille = '<div class="taille' + (gabarit === 'tel' ? ' taille-flottante' : '') + '" role="group" aria-label="Taille du texte"><button aria-label="Réduire le texte">A</button><i></i><button aria-label="Agrandir le texte">A</button></div>';
   return '<div class="la-scene">' + (fl ? '<button class="fleche" aria-label="Page suivante">' + ic('prec') + '</button>' : '') +
     '<div class="la-papier"><div class="la-reperes"><span>سُورَةُ ' + D.noms[inf.p.sourate - 1] + '</span><span>الجزء ' + chiffresArabes(inf.juz) + '</span></div><div class="la" id="la"></div>' +
     '<div class="la-pied"><span class="mp-num" style="font-size:15px;margin:0">' + chiffresArabes(page) + '</span></div></div>' +
-    (fl ? '<button class="fleche" aria-label="Page précédente">' + ic('suiv') + '</button>' : '') + (gabarit === 'tel' ? taille : '') + '</div>';
-}
-
-function colonneFin(inf) {
-  return '<aside class="pan fin"><div class="carte"><h2>Sur cette page</h2><div class="reperes">' +
-    '<div><span>Sourate</span><b>' + inf.nom + '</b></div><div><span>Page</span><b>' + page + ' sur 604</b></div>' +
-    '<div><span>Juz</span><b>' + inf.juz + ' sur 30</b></div><div><span>Hizb</span><b>' + inf.hizb + ' sur 60</b></div></div></div>' +
-    '<div class="carte"><h2>Marque-pages</h2>' + marques() + '<button class="lien">Poser un marque-page ici ' + ic('suiv') + '</button></div></aside>';
+    (fl ? '<button class="fleche" aria-label="Page précédente">' + ic('suiv') + '</button>' : '') + '</div>';
 }
 
 function construire() {
@@ -152,22 +151,21 @@ function construire() {
   let html = '';
   if (ctx === 'hors') {
     html += hautHors(inf);
-    const dock = gabarit === 'large' && (Q.get('feuille') === 'aller' || (mode === 'une' && Q.get('feuille') !== 'non'));
-    html += '<div class="milieu">' + (dock ? '<aside class="pan">' + panneauAller(Q.get('onglet')) + '</aside>' : '') +
-      (mode === 'agrandie' ? sceneAgrandie() : scene()) + (gabarit === 'large' && mode !== 'deux' ? colonneFin(inf) : '') + '</div>';
-    if (gabarit !== 'large') html += basHors();
-    if (gabarit !== 'large' && Q.get('feuille') === 'aller') html += '<div class="voile"></div><div class="feuille"><div class="poignee"></div>' + panneauAller(Q.get('onglet')) + '</div>';
+    html += '<div class="milieu">' + (mode === 'agrandie' ? sceneAgrandie() : scene()) + '</div>';
+    // « Aller a » garde sa forme actuelle (feuille du bas sous 840, boite au-dela), en plus leger.
+    if (Q.get('feuille') === 'aller') {
+      const boite = W >= 840;
+      html += '<div class="voile"></div><div class="feuille' + (boite ? ' boite' : '') + '">' + (boite ? '' : '<div class="poignee"></div>') + panneauAller(Q.get('onglet')) + '</div>';
+    }
   } else if (ctx === 'ens') {
     const t = (i, l, c) => '<button class="tuile ' + (c || '') + '">' + ic(i) + l + '</button>';
-    html += '<nav class="colonne"><div class="ile">24:10</div>' + t('micro', 'Micro') + t('camera', 'Caméra') + '<hr>' + t('eleves', 'Élèves') + '<hr>' + t('biblio', 'Bibliothèque') + t('tableau', 'Tableau') + '<hr>' + t('pointeur', 'Pointeur') + t('surligner', 'Surligner', 'retenu') + t('ecrire', 'Écrire') + t('quitter', 'Quitter', 'quitter') + '</nav>';
-    html += '<div class="salle-centre"><div class="salle-haut"><div class="titre"><h1>Le Coran · ' + inf.nom + '</h1><p>' + inf.sous + '</p></div><span class="etat">Présenté à la classe</span>' +
-      '<div class="outils" role="group" aria-label="Page">' +
-      '<button aria-label="Aller à">' + ic('liste') + '</button><hr><button aria-label="Une page" class="' + (mode === 'une' ? 'retenu' : '') + '">' + ic('une') + '</button><button aria-label="Deux pages" class="' + (mode === 'deux' ? 'retenu' : '') + '">' + ic('deux') + '</button><hr>' +
-      '<button aria-label="Réduire">' + ic('moins') + '</button><span>100 %</span><button aria-label="Agrandir">' + ic('plus') + '</button></div></div>' +
-      '<div class="milieu">' + scene() + '<aside class="ruban"><h2>Élèves · 3</h2>' +
+    html += '<nav class="colonne"><div class="col-tete"><b>Classe</b><span>Le Coran</span></div><div class="ile">24:10</div>' + t('micro', 'Micro') + t('camera', 'Caméra') + '<hr>' + t('eleves', 'Élèves') + '<hr>' + t('biblio', 'Bibliothèque') + t('tableau', 'Tableau') + '<hr>' + t('pointeur', 'Pointeur') + t('ecrire', 'Écrire', 'retenu') + t('quitter', 'Quitter', 'quitter') + '</nav>';
+    const outilsPage = '<div class="outils-page"><button aria-label="Ranger le document">' + ic('x') + '</button><button aria-label="Focus">' + ic('focus') + '</button><button aria-label="Agrandir">' + ic('zoomP') + '</button></div>';
+    html += '<div class="salle-centre">' +
+      '<div class="milieu">' + scene().replace(/<\/div>$/, outilsPage + '</div>') + '<aside class="ruban"><h2>Élèves · 3</h2>' +
       ['A', 'B', 'C'].map((x, i) => '<div class="visage"><i>' + x + '</i><span>Élève ' + (i + 1) + '</span></div>').join('') + '</aside></div></div>';
   } else {
-    html += '<div class="salle-tete-eleve">' + (gabarit === 'large' ? '' : '<div class="capsule"><i>S</i></div>') + '<div class="titre"><h1>' + inf.nom + '</h1><p>Page ' + page + ' · Juz ' + inf.juz + '</p></div><span class="etat">Page de la classe</span></div>';
+    html += '<div class="salle-tete-eleve">' + (gabarit === 'large' ? '' : '<div class="capsule"><i>S</i></div>') + '</div>';
     html += '<div class="milieu">' + scene() + (gabarit === 'large' ? '<aside class="ruban"><h2>La classe</h2><div class="visage"><i>S</i><span>Votre enseignant</span></div><div class="visage"><i>A</i><span>Vous</span></div></aside>' : '') + '</div>';
     html += '<div class="barre-appel"><button aria-label="Micro coupé" class="coupe">' + ic('micro') + '</button><button aria-label="Caméra allumée">' + ic('camera') + '</button><button aria-label="Quitter" class="quitter">' + ic('quitter') + '</button></div>';
   }
