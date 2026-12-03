@@ -64,3 +64,19 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
   règle stricte du test. CI en cours.
 - **#797 C5** : glyphe 0xe8f2 partagé par Coran, Apprendre et Pédagogie. Doublon visible dans l'illustration
   Pédagogie (`libelles_talents.dart:164`). Conflit REGISTRE-LOTS deux fois.
+
+## 04/12/2026, 00 h 52 (Paris) : tour programmé
+
+- **#804 C2** : la reprise corrige les trois défauts de la coordination vidéo (voix bornée et protégée, compteur des
+  reprises, attente de la fin réelle d'une tâche). La boucle de relecture est corrigée par une génération (f2c4d2be).
+  CI en attente.
+- **#805 C4** : CI entièrement verte, sans conflit. Prête de mon côté. Restent : `ci.yml` (accord du directeur), l'installation
+  de la migration et la preuve en production.
+- **#812 L1** : CI entièrement verte, sans conflit. Prête de mon côté. Preuve attendue du directeur en production.
+- **#797 C5** : Apprendre prend le crayon, Pédagogie la copie notée, Équipe le badge. Le test vérifie un glyphe pour un
+  sens, coque de la direction comprise.
+- **#811 LÈVRE** : capture « avant » ajoutée. La seule différence au pixel est la pastille de 8 × 24.
+- **#806 C7** : feuille à deux lignes au téléphone quand une alerte urgente ou une salle ouverte se combine avec le Compte.
+  Une nouveauté mène tout droit.
+- **Nouvelles PR** : #814 C3 (rouge R3 ; la sécurité de la lecture est saine ; la cause du CORS reste à prouver), #815
+  FLUIDITÉ-0 (rouge B4 : la phrase dépasse 800 px à 1440), #816 FERMETURE-15 (relu, conforme, CI en cours).
