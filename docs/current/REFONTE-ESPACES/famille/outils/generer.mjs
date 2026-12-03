@@ -40,14 +40,14 @@ const P = {
  * (origine puis residence) en bas a gauche, point d'etat en bas a droite. */
 function av(p, { t = 64, pt = '', sel = false, plus = false } = {}) {
   if (plus) return `<span class="av plus" style="--t:${t}px"><span class="disque">${i('plus')}</span></span>`;
-  const drs = (p.dr || []).map((d) => `<span class="dr ${d}"></span>`).join('');
+  const drs = (p.dr || []).map((d) => `<span class="dr ${d}"><i></i><i></i><i></i></span>`).join('');
   return `<span class="av${sel ? ' sel' : ''}" style="--t:${t}px"><span class="disque c${p.c}">${p.l}</span>` +
     `<span class="drs">${drs}</span>${pt ? `<span class="pt ${pt}"></span>` : ''}</span>`;
 }
 
 // ---------- Coquille ----------
 const NAV = {
-  famille: [['accueil', 'Accueil'], ['famille', 'Famille'], ['messages', 'Messages', 1], ['compte', 'Compte']],
+  famille: [['accueil', 'Accueil'], ['famille', 'Famille'], ['compte', 'Compte']],
   guide: [['accueil', 'Accueil'], ['toque', 'Ma classe'], ['livre', 'Apprendre'], ['compte', 'Mon espace']],
   adulte: [['accueil', 'Aujourd’hui'], ['livre', 'Apprendre'], ['barres', 'Suivi'], ['compte', 'Profil']],
 };
@@ -67,7 +67,7 @@ function entete({ titre, sous = '', retour = false, fil = '', cloche = 3, rech =
   return (fil ? `<div class="fil">${fil}</div>` : '') +
     `<header class="entete">${retour ? `<a class="rond retour" href="#" title="Retour">${i('retour')}</a>` : ''}` +
     `<h1>${titre}${sous ? `<div class="sous">${sous}</div>` : ''}</h1>${action}` +
-    (rech ? `<span class="champ-rech">${i('recherche')}Rechercher</span><a class="rond rech" href="#" title="Rechercher">${i('recherche')}</a>` : '') +
+    `<a class="rond theme" href="#" title="Thème clair ou sombre">${i('lune')}</a>` + (rech ? `<a class="rond rech" href="#" title="Rechercher">${i('recherche')}</a>` : '') +
     (cloche !== null ? `<a class="rond" href="#" title="Notifications">${i('cloche')}${cloche ? `<span class="badge">${cloche}</span>` : ''}</a>` : '') +
     `</header>`;
 }
@@ -161,13 +161,19 @@ function accueilAdam(theme, l) {
     `<div class="bloc"><div class="seance-tete"><h3>Étape 2 sur 5</h3><span class="pastille acc">En cours</span></div><div class="jauge" style="margin-top:0"><i style="width:40%"></i></div>` +
     `<div class="decompte" style="font-size:18px;line-height:26px;padding-bottom:0">${i('chemin')}La direction étudie votre demande</div><p style="color:var(--muted);font-size:13px;line-height:18px;margin-top:6px">Rien à faire pour l’instant : nous vous prévenons à chaque étape.</p></div>` +
     `<div class="actions"><a class="btn doux" href="demande.html">Suivre la demande ${i('fleche')}</a></div></section>`;
-  const corps = entete({ titre: 'Accueil' }) + profils('adam') + `<div class="deux"><div class="pile">${c}</div><div class="cote pile">${l >= 600 && l < 840 ? `<div class="plein-l">${pileAFaire()}</div>` : pileAFaire()}</div></div>`;
+  const corps = entete({ titre: 'Accueil' }) + profils('adam') + `<div class="deux"><div class="pile">${c}</div><div class="pile">${pileAFaire()}</div></div>`;
   return ecran({ actif: 'Accueil', theme, corps });
 }
+const ligneBiblio = () => `<section class="carte serre"><a class="ligne" href="#">${i('livre')}<div class="txt"><b>Bibliothèque</b><span>Les documents des cours</span></div>${i('chevron', 'fin')}</a></section>`;
+const carteFinances = (p = P.mariam) => `<section class="carte serre"><a class="ligne" href="fiche-enfant.html">${i('paiement')}<div class="txt"><b>Finances de ${p.n}</b><span>Solde, prochain paiement, mouvements</span></div>${i('chevron', 'fin')}</a></section>`;
+/** Meme ordre que l'ecran actuel (lib/features/accueil_famille) et que la
+ * maquette 11 du directeur : carte de la classe et Bibliotheque a gauche,
+ * alerte et travail a droite, derniere seance puis finances dessous. */
 function accueil(theme, l, { etat = 'ouverte' } = {}) {
   const corps = entete({ titre: 'Accueil' }) + profils() +
-    `<div class="deux"><div class="pile">${carteSeance({ etat })}${l >= 840 ? carteDerniere() : ''}</div>` +
-    `<div class="cote pile">${l >= 600 && l < 840 ? `<div class="plein-l">${pileAFaire()}</div>` : pileAFaire()}${carteAvant()}${l < 840 ? carteDerniere() : ''}</div></div>`;
+    `<div class="deux"><div class="pile">${carteSeance({ etat })}${ligneBiblio()}</div>` +
+    `<div class="pile">${pileAFaire()}${carteAvant()}</div></div>` +
+    `<div class="deux-egales pleine" style="margin-top:16px">${carteDerniere()}${carteFinances()}</div>`;
   return ecran({ actif: 'Accueil', theme, corps });
 }
 const ETATS_M = [
@@ -303,7 +309,7 @@ function etat(nom) {
       return ecran({ actif: 'Accueil', theme, corps: tete + ronds + `<div class="deux"><div class="pile">${carte}</div><div class="cote pile">${petite}${petite}</div></div>` });
     }
     if (nom === 'aucun-enfant') {
-      return ecran({ actif: 'Accueil', theme, corps: entete({ titre: 'Accueil', cloche: 0 }) + `<div class="vide">${E.praxis ? `<img alt="Praxis" src="data:image/png;base64,${E.praxis}">` : ''}<h2>Bienvenue, Fatimah</h2><p>Ajoutez un premier profil élève. Vous choisirez ensuite ses jours et son heure de cours.</p><a class="btn" href="#">${i('plus')}Ajouter un profil élève</a><a class="lienf" href="#">Je veux suivre des cours moi-même ${i('fleche')}</a></div>` });
+      return ecran({ actif: 'Accueil', theme, corps: entete({ titre: 'Accueil', cloche: 0 }) + `<div class="vide"><h2>Bienvenue, Fatimah</h2><p>Ajoutez un premier profil élève. Vous choisirez ensuite ses jours et son heure de cours.</p><a class="btn" href="#">${i('plus')}Ajouter un profil élève</a><a class="lienf" href="#">Je veux suivre des cours moi-même ${i('fleche')}</a></div>` });
     }
     if (nom === 'aucune-classe') {
       const c = `<section class="carte"><div class="ident">${av(P.adam, { t: 64 })}<div class="txt"><h2>Adam</h2><div class="classe">Pas encore de classe</div><div class="etape">6 ans · classe d’enfants de 6 à 13 ans</div></div></div><div class="bloc"><div class="seance-tete"><h3>Choisissez ses jours et son heure</h3></div><p style="color:var(--muted);font-size:14px;line-height:20px">Vous voyez les créneaux ouverts et leur prix. La direction confirme ensuite la classe et son enseignant.</p></div><div class="actions"><a class="btn" href="#">Choisir une classe pour Adam ${i('fleche')}</a></div></section>`;
@@ -339,7 +345,7 @@ doc('eleve', 'Espace de l’élève', `<p>L’enfant sur un appareil partagé (c
   sec('Appareil partagé : choix du profil') + planche('eleve-choix', eleveChoix) + sec('Appareil partagé : code PIN') + planche('eleve-pin', elevePin, { tailles: [TAILLES[0], TAILLES[1]] }) +
   sec('Enfant en Interface guidée : Accueil') + planche('eleve-guide', eleveGuide) + sec('Adulte apprenant : Aujourd’hui') + planche('eleve-adulte', adulte));
 doc('etats', 'États de l’Accueil', `<p>Chargement, vide, erreur, hors ligne, au téléphone et à 1280.</p>`,
-  [['chargement', 'Chargement', 'Un seul squelette, à la forme de la page ; puis un seul rendu.'], ['aucun-enfant', 'Vide : aucun profil élève', 'Praxis accueille ; une seule action.'], ['aucune-classe', 'Vide : un profil sans classe', 'La carte de la séance devient l’invitation à choisir une classe.'], ['enseignant-a-venir', 'Classe confirmée, enseignant à venir', 'La date du premier cours est vraie ; le nom de l’enseignant n’est jamais inventé.'], ['erreur', 'Erreur', 'Ce qui a échoué, ce qui n’est pas touché, et « Réessayer ».'], ['hors-ligne', 'Hors ligne', 'Le dernier contenu lu reste visible, estompé ; aucune action qui demande le réseau.']]
+  [['chargement', 'Chargement', 'Un seul squelette, à la forme de la page ; puis un seul rendu.'], ['aucun-enfant', 'Vide : aucun profil élève', 'Une phrase, une seule action.'], ['aucune-classe', 'Vide : un profil sans classe', 'La carte de la séance devient l’invitation à choisir une classe.'], ['enseignant-a-venir', 'Classe confirmée, enseignant à venir', 'La date du premier cours est vraie ; le nom de l’enseignant n’est jamais inventé.'], ['erreur', 'Erreur', 'Ce qui a échoué, ce qui n’est pas touché, et « Réessayer ».'], ['hors-ligne', 'Hors ligne', 'Le dernier contenu lu reste visible, estompé ; aucune action qui demande le réseau.']]
     .map(([n, t, note]) => sec(t, note) + planche('etat-' + n, etat(n), { tailles: P2 })).join(''));
 
 // Sommaire

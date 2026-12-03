@@ -60,36 +60,68 @@ entraîné une correction puis une nouvelle capture.
 7. La liste des camarades de la classe (avec la mixité des 6 à 13 ans) est dans l'inventaire mais n'est
    pas dessinée.
 
-## 4. Écarts assumés par rapport aux maquettes du directeur
+## 4. Écarts par rapport aux maquettes du directeur, après la reprise du 03/12 au soir
 
-Ses maquettes restent la base : la rangée de profils ronds, la carte d'identité avec la puce « Photo à
-fournir », la carte de la séance avec ses trois faits et son décompte, « Dernière séance » avec le
-réseau, la barre du bas, le fond sombre et le violet. Ce qui change :
+Ses maquettes restent la base. Les déplacements sans source sont revenus à leur place : le tableau complet
+est dans `ARCHITECTURE.md` §9. Il reste ces écarts de détail :
 
-| # | Sa maquette | La proposition | Pourquoi |
+| # | Sa maquette | La maquette D1 | Pourquoi |
 | :--- | :--- | :--- | :--- |
-| 1 | Trois onglets : Accueil · Famille · Compte | Quatre : Messages s'ajoute | Un message non lu a besoin d'une place fixe ; même barre que l'enseignant. **À trancher par le directeur.** |
-| 2 | « Famille » | « Famille » gardé, alors que `mots-rewayah` dit « Foyer » | Je suis ses maquettes et sa demande du 03/12. **Le vocabulaire ne change que sur sa décision datée.** |
-| 3 | « Session » | « Séance » | Mot décidé dans `mots-rewayah` |
-| 4 | Bouton « Rejoindre » | « Rejoindre avec Mariam » quand la salle est ouverte ; « Voir la classe » sinon | Avec plusieurs enfants, le bouton dit pour qui ; hors de la fenêtre, pas de bouton qui ne marche pas |
-| 5 | Second fuseau : Abidjan | « À La Mecque » en second | Décision HORLOGE-ET-LIEU du 12/11/2026 |
-| 6 | Un autre titre pour le travail de la semaine | « Avant le prochain cours · Travail à préparer » | `mots-rewayah` |
-| 7 | « Dernière séance » sur toute la largeur à l'ordinateur | Dans la colonne principale, large de 750 au plus | Règle du directeur : jamais une carte étirée |
-| 8 | Halo sur le cercle de profil | Aucun halo ; la cloche seule compte les notifications | Sa remarque : le halo ne mène nulle part et passe sur l'icône |
-| 9 | Lignes « Bibliothèque » et « Finances » sur l'Accueil | Retirées : Bibliothèque dans la Classe, Finances dans Compte ; une ligne « Paiement » dans la pile s'il y a à payer | « Tout est éparpillé » : l'Accueil ne garde que ce qui sert aujourd'hui |
-| 10 | Rien | Pile « À faire » | Sa demande : classer l'occasionnel, l'important d'abord |
-| 11 | Rien | Drapeaux sur chaque avatar, un ou deux | Sa règle du 03/12 |
-| 12 | Réseau de l'élève et de l'enseignant affichés | Affichés dans la maquette, mais **l'application ne les mesure pas** : l'écran réel dira « Non mesuré » ou retirera la ligne | Ne pas montrer une mesure qui n'existe pas |
-| 13 | Historique en onglet (code actuel) ou en page (sa maquette) | Niveau 2 sous Accueil, comme sa maquette | Consulté une fois par mois |
-| 14 | Rien | Praxis dans l'état « aucun enfant » | Proposition, à valider ; retirable sans rien casser |
-| 15 | Barre du bas sans relief | Filet et ombre légère vers le haut, coins hauts arrondis | Sa remarque sur le PDF |
+| 1 | « Session » | « Séance » | Mot décidé dans `mots-rewayah` |
+| 2 | Bouton « Voir la classe » même quand la salle est ouverte | « Rejoindre avec Mariam » quand la salle est ouverte, « Voir la classe » sinon | L'écran actuel a déjà un bouton « Rejoindre » à ce moment ; le bouton dit pour qui. **À confirmer** |
+| 3 | Second fuseau : Abidjan (image 5) | « À La Mecque » en second | Décision HORLOGE-ET-LIEU du 12/11/2026 |
+| 4 | « Avant / Après la séance » | « Avant le prochain cours · Travail à préparer » | `mots-rewayah` et le titre de l'écran actuel |
+| 5 | « Ajouter un enfant » | « Ajouter un profil élève » | `mots-rewayah` |
+| 6 | Une alerte | Une pile « À faire » de trois lignes au plus | La même place ; elle accueille aussi le paiement et le pays d'origine |
+| 7 | Icônes dans des carrés teintés (image 1, résumé de Famille) | Chiffres seuls, sans carré | Interdit du directeur du 03/12 (voir §6) |
+| 8 | Réseau affiché | Affiché, mais **non mesuré aujourd'hui** | À trancher |
+| 9 | Ni Bibliothèque ni Finances sur l'Accueil (images 8, 11, 12) | Les deux y sont, à leur place actuelle | Il n'a pas dit de les retirer |
 
 ## 5. Vérification du critère de fin
 
 | Critère | État |
 | :--- | :--- |
 | Les maquettes du directeur sont reconnaissables et appliquées | Oui selon moi ; à confirmer par lui |
-| Aucune carte étirée à 1280 et 1440 | Vérifié sur les captures : la plus large fait environ 750 |
+| Aucune carte étirée à 1280 et 1440 | Regardé sur les captures refaites : « Dernière séance » et « Finances » se partagent la largeur |
 | Chaque élément de l'inventaire a une place et une nature | Oui ; un élément n'est pas dessiné (camarades) |
 | `maquettes/index.html` ouvre tout | Oui : neuf pages et les trois documents |
-| PR en brouillon ouverte | Voir le rapport final |
+| PR en brouillon ouverte | n° 801 |
+
+## 6. Contrôle « pas de générique IA » (ordre du directeur, 03/12/2026)
+
+« cette lèvre est interdite dans toute l'app. je ne veux pas de générique IA. »
+
+Contrôle fait par recherche dans `outils/style.css` puis par un regard sur les captures refaites.
+
+| Recherche | Résultat après correction |
+| :--- | :--- |
+| `border-left`, `border-right` | 0 |
+| `gradient` | 0 |
+| `box-shadow` | 1 : l'ombre de la barre du bas, demandée par le directeur |
+| `letter-spacing`, `uppercase` | 0 |
+| `blur`, `backdrop` | 0 |
+
+Ce qui a été retiré :
+
+1. **Lèvres** : le trait vertical entre deux colonnes de la ligne d'historique au téléphone ; le trait de
+   bord de la colonne de navigation (remplacé par un pas de teinte) ; le filet du haut de la barre du bas.
+   Aucune carte, ligne ou alerte n'avait de barre de couleur sur un côté ; l'alerte de la pile est un fond
+   entier ambre très pâle avec un mot.
+2. **Icônes dans un rond teinté** : les ronds lilas de chaque ligne de la pile « À faire » ; l'icône reste
+   seule, sans fond.
+3. **Dégradés** : les six drapeaux étaient peints par dégradé à paliers ; ils sont faits de trois bandes
+   pleines.
+4. **Ombres et lueurs** : le reflet intérieur des cartes ; le halo lilas de l'étape en cours de la frise ;
+   les anneaux faits par ombre (badges, points d'état, drapeaux, boutons à contour) sont de simples
+   contours.
+5. **Espacement des lettres** : retiré partout.
+6. **Numéros décoratifs** : les chiffres 2 à 5 dans les ronds de la frise d'une demande ; « Étape 2 sur
+   5 » reste écrit en toutes lettres.
+7. **Puces saturées à texte blanc** : en thème clair, les compteurs étaient violets à texte blanc ; ils
+   sont lilas pâle à texte foncé.
+8. **Bannière illustrée** : Praxis au-dessus de « Bienvenue, Fatimah » dans l'état « aucun enfant ».
+
+Ce qui reste et pourquoi : les libellés au-dessus d'une valeur dans la carte de la séance (« Chez vous »,
+« Durée ») viennent de ses images 8 et 11 ; les icônes sans fond en tête des lignes de réglages de Compte
+et de la fiche viennent de son image 2 ; les prénoms sont fictifs par règle du dépôt public ; les valeurs
+de réseau « Bon » ne correspondent à aucune mesure réelle (voir §4, ligne 8).

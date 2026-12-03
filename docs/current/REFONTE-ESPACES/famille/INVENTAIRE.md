@@ -19,7 +19,8 @@ proposition de placement, à valider par le directeur avant tout code.
 
 Navigation d'aujourd'hui dans le code : Accueil · Foyer · Historique · Compte (tuteur) ; Accueil · Ma
 classe · Apprendre · Mon espace (enfant guidé) ; Aujourd'hui · Apprendre · Suivi · Profil (adulte).
-Navigation proposée : voir `ARCHITECTURE.md` §1.
+Navigation des maquettes : Accueil · Famille · Compte (images du directeur) ; voir `ARCHITECTURE.md` §1 et §9.
+Un élément ne change de place que si une image ou une phrase du directeur le demande.
 
 ## 1. Avant et pendant la séance
 
@@ -56,10 +57,10 @@ Navigation proposée : voir `ARCHITECTURE.md` §1.
 | Page de la classe d'un profil | T, E, A | Nom, enseignant, horaire de la semaine, effectif, étape, prochaine séance | Chaque semaine | 2 | PERMANENT | Niveau 2 sous Accueil (« Voir la classe ») et sous Famille (ligne du membre) | `/tuteur/classes/:classeId`, `/tc/groupes` |
 | Horaire de la semaine | T, E, A | Jours, heure chez soi et à La Mecque | Rare | 2 | PERMANENT | Page Classe, colonne de droite | `/tuteur/classes/:classeId/planning` |
 | Camarades de la classe | T, E, A | Prénoms, drapeaux ; rien d'autre | Rare | 3 | PERMANENT | Page Classe (non dessiné dans les maquettes de ce lot). Une classe d'enfants de 6 à 13 ans peut réunir filles et garçons (mixité allumée en production) ; à partir de 14 ans, jamais | aucune |
-| Documents de la classe | T, E, A | Documents des cours, page en cours | Chaque semaine | 2 | PERMANENT | Page Classe, section « Documents des cours » ; E et A : Apprendre, onglet Bibliothèque. Plus de ligne « Bibliothèque » sur l'Accueil | `/tuteur/classes/:classeId/ressources`, `/tc/bibliotheque` |
+| Documents de la classe | T, E, A | Documents des cours, page en cours | Chaque semaine | 2 | PERMANENT | Inchangé : ligne « Bibliothèque » sur l'Accueil, sous la carte de la classe ; aussi dans la page Classe ; E et A : Apprendre, onglet Bibliothèque | `/tuteur/classes/:classeId/ressources`, `/tc/bibliotheque` |
 | Progression dans le programme | T, E, A | Étape, lettres, règles, sourates vues | Chaque mois | 2 | PERMANENT | Page Classe, section « Où en est Mariam » ; E et A : Apprendre, onglet Programme | `/tuteur/classes/:classeId/progression`, `/tuteur/parcours/:eleveId`, `/eleve/apprendre` |
-| Dernière séance | T, A | Présence, point de fin de séance de l'enseignant, qualité du réseau si elle est mesurée | À chaque séance | 2 | PERMANENT | Accueil, seconde carte de la colonne principale ; lien « Voir l'historique » | `/tuteur/seances/:seanceId` |
-| Historique des séances | T, A | Liste par date, classe, enseignant, présence, filtre par profil et par mois | Chaque mois | 2 | PERMANENT | Niveau 2 sous Accueil (ce n'est plus un onglet) ; aussi depuis la fiche enfant | `/tuteur/suivi`, `/eleve/suivi` |
+| Dernière séance | T, A | Présence, point de fin de séance de l'enseignant, qualité du réseau si elle est mesurée | À chaque séance | 2 | PERMANENT | Inchangé : Accueil, sous la carte de la classe et le travail ; lien « Voir l'historique » | `/tuteur/seances/:seanceId` |
+| Historique des séances | T, A | Liste par date, classe, enseignant, présence, filtre par profil et par mois | Chaque mois | 2 | PERMANENT | Niveau 2 sous Accueil (ce n'est plus un onglet : images 1, 3, 8, 11) ; aussi depuis la page Classe | `/tuteur/suivi`, `/eleve/suivi` |
 | Observations de l'enseignant | T, A | Notes transmises par la direction | Rare | 2 | OCCASIONNEL | Dans la séance concernée de l'Historique ; une nouvelle note arrive par la cloche | `/tuteur/suivi/observations`, `/tuteur/seances/:seanceId/observations` |
 | Mon livret (résultats, attestations) | T, E, A | Bilans, attestations | Rare | 2 | PERMANENT | Page Classe, lien « Programme » ; E et A : Apprendre, onglet Mon livret | `/eleve/apprendre` |
 | Coran et lecture | E, A | Document de la Bibliothèque | Chaque semaine | 2 | PERMANENT | Apprendre, onglet Bibliothèque | `/eleve/coran` |
@@ -91,37 +92,35 @@ Navigation proposée : voir `ARCHITECTURE.md` §1.
 
 | Fonctionnalité | Rôle | Besoins (données, actions) | Fréquence | Imp. | Nature | Placement retenu | Route actuelle |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Messages avec la direction et l'enseignant | T, A | Fils, non lus, écrire | Chaque semaine | 2 | PERMANENT | Onglet Messages (proposé : quatrième destination, à trancher par le directeur) | `/tuteur/messages`, `/tuteur/messages/:filId` |
-| Écrire sur WhatsApp à l'académie | T, A | Lien | Rare | 3 | PERMANENT | Compte, section Aide ; plus sur l'Accueil | `/tuteur` (ligne) |
-| Finances : ce qui est dû, ce qui est payé | T, A | Solde, prochaine date, mouvements, reçus | Chaque mois | 2 | PERMANENT | Compte, première section ; par enfant dans sa fiche. Sur l'Accueil : seulement la ligne « Paiement » de la pile quand il y a à payer | `/tuteur/compte/paiements`, `/tuteur/foyer/:eleveId/finances`, `/tuteur/foyer/:eleveId/mouvements`, `/eleve/finances` |
+| Messages avec la direction et l'enseignant | T, A | Fils, non lus, écrire | Chaque semaine | 2 | PERMANENT | Inchangé : depuis la Classe (« Écrire à Sayyida Amina ») et depuis Compte (« Écrire à la direction ») | `/tuteur/messages`, `/tuteur/messages/:filId` |
+| Donner son numéro WhatsApp | T, A | Numéro | Une fois | 3 | OCCASIONNEL | Inchangé : ligne sur l'Accueil, pour les comptes sans numéro seulement | `/tuteur` (ligne) |
+| Finances : ce qui est dû, ce qui est payé | T, A | Solde, prochaine date, mouvements, reçus | Chaque mois | 2 | PERMANENT | Inchangé : carte « Finances de Mariam » sur l'Accueil, après « Dernière séance » ; Compte, « Paiements » ; par enfant dans sa fiche. Ce qui est à payer est en plus dans la pile | `/tuteur/compte/paiements`, `/tuteur/foyer/:eleveId/finances`, `/tuteur/foyer/:eleveId/mouvements`, `/eleve/finances` |
 | Nos prix, en toute transparence | T, A | Prix, répartition en pourcentages | Rare | 3 | PERMANENT | Compte, Finances, lien | `/tuteur/foyer/prix` |
 | Informations du titulaire | T, A | Nom, courriel, téléphone, pays | Rare | 3 | PERMANENT | Compte, section « Mon compte » | `/tuteur/compte/informations` |
 | Sécurité et accès | T, A | Mot de passe, appareils connectés, sorties | Rare | 2 | PERMANENT | Compte, section « Sécurité » | `/tuteur/compte/securite`, `/acces`, `/sorties` |
 | Préférences : langue, apparence, notifications | T, A | Réglages | Rare | 3 | PERMANENT | Compte, section « Préférences » | `/tuteur/compte/preferences`, `/preferences/apparence` |
 | Aide | T, E, A | Questions, contact | Rare | 3 | PERMANENT | Compte, section « Aide » ; E : bouton « Aide » de son accueil | `/tuteur/compte/aide`, `/eleve/aide` |
 | Consentements, informations légales, mes données | T, A | Textes, export, retrait | Rare | 3 | PERMANENT | Compte, dernière section | `/tuteur/compte/consentements`, `/informations-legales`, `/mes-donnees` |
-| Recherche | T, A | Tout le contenu de la famille | Rare | 3 | PERMANENT | En-tête : loupe au téléphone, champ à partir de 840 | `/recherche` |
+| Recherche | T, A | Tout le contenu de la famille | Rare | 3 | PERMANENT | Inchangé : loupe en icône dans les actions d'en-tête, à côté de la cloche | `/recherche` |
 
 ## 7. États de tout écran
 
 | État | Rôle | Ce qu'on montre | Nature | Placement retenu |
 | :--- | :--- | :--- | :--- | :--- |
 | Chargement | tous | La forme de l'écran en gris, à la place exacte du contenu | TEMPORAIRE | L'écran lui-même |
-| Vide, aucun enfant | T | Une phrase, un seul bouton « Ajouter un profil élève » ; Praxis (proposition) | OCCASIONNEL | Accueil, à la place des cartes |
+| Vide, aucun enfant | T | Une phrase, un seul bouton « Ajouter un profil élève » | OCCASIONNEL | Accueil, à la place des cartes |
 | Aucune classe | T, A | « Choisir une classe » à la place de la carte de la séance | OCCASIONNEL | Accueil, même place |
 | Classe confirmée, enseignant à venir | T, A | La carte de la séance sans nom d'enseignant | TEMPORAIRE | Accueil, même place |
 | Erreur | tous | Une phrase vraie sur la cause, « Réessayer » | TEMPORAIRE | À la place du contenu qui a échoué, jamais toute la page si le reste est lisible |
 | Hors ligne | tous | Bandeau en haut du contenu, dernières données connues avec leur heure | TEMPORAIRE | Sous l'en-tête |
 
-## 8. Ce que l'inventaire retire de l'Accueil d'aujourd'hui
+## 8. Ce qui change sur l'Accueil, et ce qui ne change pas
 
-L'Accueil du code actuel empile jusqu'à douze blocs. La proposition en garde quatre et déplace le reste :
+Depuis la consigne du directeur du 03/12 à 21 h 25, l'Accueil garde tous ses blocs à leur place. Deux
+choses seulement changent, chacune avec sa source (`ARCHITECTURE.md` §9) :
 
-| Bloc d'aujourd'hui | Devient |
+| Bloc d'aujourd'hui | Dans la maquette |
 | :--- | :--- |
-| Lien « Ouvrir mon espace élève », « Utiliser un autre appareil » | Famille, carte « Appareil familial » et « Connecter un appareil » |
-| Carte de suivi d'attente, carte de demande de présentation, carte « Choisir une classe » | La carte de la séance du profil concerné, dans un autre état |
-| Invite de consentement, bandeau de blocage, bandeau de paiement | Lignes de la pile « À faire » |
-| Ligne WhatsApp | Compte, Aide |
-| Ligne Bibliothèque | Page Classe |
-| Carte Finances | Compte ; une ligne dans la pile seulement s'il y a à payer |
+| Bandeau de blocage ou de paiement, invite de consentement, ligne WhatsApp, empilés au-dessus des cartes | Lignes d'une seule pile « À faire », là où ses images 8, 11 et 12 posent l'alerte |
+| Carte de suivi d'attente au-dessus de la grille | La carte de la situation du profil concerné (source faible, à confirmer) |
+| Carte de la classe, ligne Bibliothèque, « Avant le prochain cours », « Dernière séance », carte Finances | Inchangés, même ordre |
