@@ -70,9 +70,11 @@ CREATE FUNCTION pg_temp.est_membre(p_classe uuid, p_eleve uuid) RETURNS boolean 
 -- ============================================================================ G (au depart). Le reglage est a faux, intact.
 DO $g$
 BEGIN
-  PERFORM pg_temp.ok((SELECT value FROM public.app_config WHERE key = 'classes.mixite_enfants') = 'false'::jsonb,
-    'G1 le reglage classes.mixite_enfants vaut faux apres les migrations (ce lot ne l''allume pas)');
-  RAISE NOTICE 'MIX-S1 OK G1 : le reglage reste a faux';
+  -- MIX-ACTIVER (20261210207400, 03/12/2026) l'allume ; la suite du scenario part d'un reglage eteint, comme avant.
+  PERFORM pg_temp.ok((SELECT value FROM public.app_config WHERE key = 'classes.mixite_enfants') = 'true'::jsonb,
+    'G1 le reglage classes.mixite_enfants vaut vrai apres les migrations (MIX-ACTIVER)');
+  UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants';
+  RAISE NOTICE 'MIX-S1 OK G1 : le reglage est allume par MIX-ACTIVER, remis a faux pour la suite';
 END
 $g$;
 
