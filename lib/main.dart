@@ -235,6 +235,7 @@ import 'core/router/routes.dart';
 import 'core/session/client_http_garde.dart';
 import 'core/session/port_capacite_eleve.dart';
 import 'core/session/port_capacite_eleve_supabase.dart';
+import 'core/session/retour_auth.dart';
 import 'core/session/session_controleur.dart';
 import 'core/session/session_state.dart';
 import 'core/session/source_session.dart' show terminerSessionRefusee;
@@ -1348,6 +1349,11 @@ Future<void> _initialiserSupabase() async {
     await Supabase.initialize(
       url: Env.supabaseUrl,
       publishableKey: Env.supabaseAnonKey,
+      // L1-SESSION (P0-A) : seul un vrai retour PKCE est echange ; le code
+      // d'une invitation, dans le fragment, ne l'est plus.
+      authOptions: const FlutterAuthClientOptions(
+        detectSessionInUriPredicate: estRetourAuthentification,
+      ),
       // Une session finie cote serveur ramene a « Se connecter » (prod du
       // 01/11/2026 : 401 en boucle, ecran sans issue).
       httpClient: ClientHttpGarde(

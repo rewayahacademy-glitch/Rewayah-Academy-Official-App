@@ -6,18 +6,21 @@
 // echoue et les reponses du questionnaire, gardees dans l'appareil, n'y sont
 // pas ; la personne repartait du debut. Le courriel porte aussi un code a 6
 // chiffres : saisi ici, dans le MEME navigateur, il ouvre la session sans
-// passer par un autre. La session ouverte, le routeur fait le reste (aucun
-// retour a l'ecran d'avant).
+// passer par un autre. La session ouverte, l'ecran la relit lui-meme et
+// demande au routeur la suite (L1-SESSION : sans attendre le flux).
 library;
 
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
 import '../../core/auth/service_auth.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/observabilite/journal_dev.dart';
+import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -64,6 +67,7 @@ class SaisieCodeCourriel extends ConsumerStatefulWidget {
 class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
   final TextEditingController _code = TextEditingController();
   bool _enCours = false;
+  bool _accepte = false;
   String? _erreur;
 
   @override
@@ -86,7 +90,9 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
   }
 
   Future<void> _valider() async {
-    if (_enCours) {
+    // L1-SESSION : apres un code accepte, plus aucun envoi. Le code a servi ;
+    // le renvoyer, c'est se le faire refuser (U08, 01/12/2026).
+    if (_enCours || _accepte) {
       return;
     }
     final String code = chiffresDuCode(_code.text);
@@ -102,7 +108,8 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       await ref
           .read(serviceAuthProvider)
           .verifierCodeCourriel(widget.courriel, code);
-      // Session ouverte : le routeur emmene la personne la ou elle allait.
+      _accepte = true;
+      await _sortirApresCodeAccepte();
     } on AuthException {
       if (mounted) {
         setState(() => _erreur = t.connexion.code.erreurCode);
@@ -112,9 +119,29 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
         setState(() => _erreur = t.connexion.code.erreurReseau);
       }
     } finally {
-      if (mounted) {
+      // Un code accepte garde le bouton en cours : il ne redevient jamais
+      // actif, l'ecran s'en va.
+      if (mounted && !_accepte) {
         setState(() => _enCours = false);
       }
+    }
+  }
+
+  /// L1-SESSION (audit A1, P0-A, 03/12/2026) : le code est accepte, la
+  /// session existe dans ce navigateur. On ne compte plus sur un evenement du
+  /// flux d'authentification pour quitter l'ecran (il pouvait ne jamais
+  /// venir) : la session est relue et publiee tout de suite, puis le routeur
+  /// redecide de la page (il emmene la personne la ou elle allait).
+  Future<void> _sortirApresCodeAccepte() async {
+    try {
+      await ref.read(sessionProvider.notifier).relireSession();
+    } on Object catch (e) {
+      journalDev(
+        'Code accepte, relecture de session en echec (${e.runtimeType}).',
+      );
+    }
+    if (mounted) {
+      GoRouter.maybeOf(context)?.refresh();
     }
   }
 
