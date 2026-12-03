@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point de fin de séance · maquette PFS (03/12/2026)</title>
+<style>
+/* Polices du dépôt (assets/fonts), aucun appel réseau. */
+@font-face { font-family: 'UthmanicHafs'; src: url('../../../../../assets/fonts/UthmanicHafs-v-3.0.ttf') format('truetype'); }
+@font-face { font-family: 'DMSans'; src: url('../../../../../assets/fonts/DMSans-Variable.ttf') format('truetype'); font-weight: 100 1000; }
+@font-face { font-family: 'PlusJakartaSans'; src: url('../../../../../assets/fonts/PlusJakartaSans-Variable.ttf') format('truetype'); font-weight: 200 800; }
+
+/* Jetons de lib/core/theme/app_palette.dart (thème clair). */
+:root {
+  --canvas: #F1EFF4; --raised: #FFFFFF; --sunken: #F0EDF4; --miseEnAvant: #F7F5FE;
+  --primaire: #8652E6; --surPrimaire: #FFFFFF; --lavande: #DCCAFD;
+  --washAccent: #EEE6FA; --inkWashAccent: #4E2983;
+  --washSucces: #E4F4EB; --inkSucces: #175D3A;
+  --washAttention: #FEF5E4; --inkAttention: #755200;
+  --coran: #F3EAD9;
+  --filet: #E3DEE9; --bordFort: #84798F;
+  --inkFort: #110E20; --inkMuted: #655E70; --inkFaint: #6A687E; --inkAccent: #6538E4;
+  --r-md: 12px; --r-lg: 16px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--canvas); color: var(--inkFort);
+  font-family: 'PlusJakartaSans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { font-family: 'DMSans', system-ui, sans-serif; margin: 0; }
+button { font: inherit; color: inherit; }
+a { color: var(--inkAccent); text-decoration: none; }
+.ecran { display: none; } .ecran.actif { display: block; }
+
+/* Coquille : barre latérale à 840 et plus, barre du haut en dessous. */
+.coquille { min-height: 100vh; display: flex; }
+.laterale { display: none; }
+.haut { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px;
+  height: 56px; padding: 0 8px; background: var(--raised); border-bottom: 1px solid var(--filet); }
+.haut .retour { width: 48px; height: 48px; display: grid; place-items: center; border: 0; background: none; font-size: 28px; }
+.haut .titre { font-family: 'DMSans'; font-weight: 600; font-size: 18px; }
+.principal { flex: 1; min-width: 0; }
+.colonne { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+@media (min-width: 840px) {
+  .haut { display: none; }
+  .laterale { display: flex; flex-direction: column; gap: 4px; width: 240px; flex: 0 0 240px; padding: 24px 12px;
+    background: var(--raised); border-right: 1px solid var(--filet); min-height: 100vh; position: sticky; top: 0; align-self: flex-start; }
+  .laterale .marque { display: flex; align-items: center; gap: 12px; padding: 0 12px 24px; font-family: 'DMSans'; font-weight: 700; font-size: 18px; }
+  .laterale .marque img { width: 32px; height: 32px; }
+  .laterale .nav { display: block; padding: 12px; border-radius: var(--r-md); color: var(--inkMuted); font-weight: 500; }
+  .laterale .nav.actif { background: var(--washAccent); color: var(--inkWashAccent); font-weight: 700; }
+  .colonne { padding: 40px 32px 64px; }
+}
+
+.contexte { color: var(--inkMuted); font-size: 14px; margin-bottom: 16px; }
+.contexte strong { color: var(--inkFort); font-weight: 600; }
+.faits { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fait { background: var(--raised); border: 1px solid var(--filet); border-radius: 999px; padding: 4px 12px; font-size: 14px; color: var(--inkFort); }
+.grand-titre { font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; margin: 8px 0; }
+.aide { color: var(--inkMuted); margin: 0 0 24px; }
+@media (max-width: 480px) { .grand-titre { font-size: 28px; } }
+
+/* La liste en aperçu : une carte, lignes fines. */
+.feuille { background: var(--raised); border: 1px solid var(--filet); border-radius: var(--r-lg); overflow: hidden; }
+.page-tete { padding: 12px 16px; background: var(--sunken); color: var(--inkMuted); font-size: 14px; font-weight: 600; border-top: 1px solid var(--filet); }
+.page-tete:first-child { border-top: 0; }
+.sourate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+  padding: 8px 16px; background: var(--coran); border-top: 1px solid var(--filet); }
+.sourate.suite { justify-content: flex-start; }
+.snar { font-family: 'UthmanicHafs'; font-size: 24px; line-height: 1.7; order: 2; }
+.snl { color: var(--inkMuted); font-size: 14px; }
+.v { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 16px; border: 0;
+  border-top: 1px solid var(--filet); background: var(--raised); text-align: start; cursor: pointer; }
+.v:hover { background: var(--miseEnAvant); }
+.v .num { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--bordFort); display: grid; place-items: center;
+  font-family: 'DMSans'; font-weight: 600; font-size: 16px; }
+.v .txt { flex: 1; font-family: 'UthmanicHafs'; font-size: 28px; line-height: 1.8; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.v.vu .txt { color: var(--inkFaint); }
+.v.vu .num { border-color: var(--filet); color: var(--inkFaint); }
+.v.choisi { background: var(--washAccent); flex-wrap: wrap; }
+.v.choisi .num { background: var(--primaire); border-color: var(--primaire); color: var(--surPrimaire); }
+.v .etiq, .v .attente { flex-basis: 100%; text-align: end; font-size: 14px; font-weight: 700; color: var(--inkWashAccent); margin-top: -4px; }
+.v .attente { display: inline-flex; justify-content: flex-end; align-items: center; gap: 4px; font-weight: 600; }
+.pt { width: 6px; height: 6px; border-radius: 50%; background: var(--primaire); animation: pt 1.2s infinite ease-in-out; }
+.pt:nth-child(2) { animation-delay: .2s; } .pt:nth-child(3) { animation-delay: .4s; }
+@keyframes pt { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pt { animation: none; opacity: 1; } }
+.liens { display: flex; flex-direction: column; border-top: 1px solid var(--filet); }
+.lf { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; font-weight: 600; }
+.lf + .lf { border-top: 1px solid var(--filet); }
+.lf.discret { color: var(--inkMuted); font-weight: 500; }
+.fl { font-size: 22px; }
+.legende { display: flex; flex-wrap: wrap; gap: 16px; color: var(--inkMuted); font-size: 14px; margin: 0 0 12px; }
+
+/* Cartes */
+.pile { display: flex; flex-direction: column; gap: 16px; }
+.carte { background: var(--raised); border: 1px solid var(--filet); border-radius: var(--r-lg); padding: 20px; }
+.carte h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.carte .sous { color: var(--inkMuted); font-size: 14px; margin: 0; }
+.reussite { background: var(--washSucces); border-radius: var(--r-lg); padding: 20px; }
+.reussite h1 { font-size: 26px; line-height: 1.25; color: var(--inkSucces); }
+.reussite p { margin: 8px 0 0; }
+.extrait { margin-top: 12px; background: var(--raised); border-radius: var(--r-md); padding: 8px 16px;
+  font-family: 'UthmanicHafs'; font-size: 28px; line-height: 1.9; text-align: right; }
+.reprise { margin-top: 12px; font-weight: 600; }
+.lignes { margin: 12px -20px -20px; }
+.lg { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 14px 20px; border-top: 1px solid var(--filet); align-items: center; }
+.lg .nom { font-weight: 700; }
+.lg .det { color: var(--inkMuted); font-size: 14px; grid-column: 1; }
+.lg .fois { grid-row: 1 / span 2; grid-column: 2; font-family: 'DMSans'; font-weight: 700; font-size: 18px; text-align: end; white-space: nowrap; }
+.lg .fois small { display: block; font-family: 'PlusJakartaSans'; font-weight: 500; font-size: 12px; color: var(--inkMuted); }
+.lg .ouvrir { grid-column: 1 / -1; font-weight: 600; font-size: 14px; min-height: 32px; display: inline-flex; align-items: center; }
+.lg.sous-l { padding-top: 8px; }
+.tranche-t { padding: 12px 20px 0; font-family: 'DMSans'; font-weight: 700; border-top: 1px solid var(--filet); }
+.pastille { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
+.p-att { background: var(--washAttention); color: var(--inkAttention); }
+.p-suc { background: var(--washSucces); color: var(--inkSucces); }
+.p-neu { background: var(--sunken); color: var(--inkMuted); }
+.replie { display: flex; justify-content: space-between; align-items: center; min-height: 48px; font-weight: 600; }
+.replie .facult { color: var(--inkMuted); font-weight: 400; font-size: 14px; }
+.bas { display: flex; justify-content: flex-end; margin-top: 24px; }
+.bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px;
+  border: 0; border-radius: 999px; background: var(--primaire); color: var(--surPrimaire); font-weight: 700; }
+@media (max-width: 480px) { .bas .bouton { width: 100%; } }
+.estim { color: var(--inkMuted); font-size: 14px; padding: 12px 20px 0; border-top: 1px solid var(--filet); margin: 0 -20px; }
+
+/* Paie */
+.tab { width: 100%; border-collapse: collapse; margin-top: 4px; }
+.tab th, .tab td { text-align: start; padding: 14px 0; border-top: 1px solid var(--filet); vertical-align: top; }
+.tab tr:first-child th, .tab tr:first-child td { border-top: 0; }
+.tab th { width: 36%; font-weight: 600; color: var(--inkMuted); font-size: 15px; padding-inline-end: 16px; }
+.grand { font-family: 'DMSans'; font-weight: 700; font-size: 20px; }
+.expl { display: block; color: var(--inkMuted); font-size: 14px; margin-top: 2px; }
+.lu { display: inline-block; background: var(--sunken); color: var(--inkMuted); border-radius: var(--r-md); padding: 2px 10px; font-size: 14px; font-weight: 600; }
+.tab tr.total th, .tab tr.total td { border-top: 2px solid var(--inkFort); }
+.eleves { list-style: none; margin: 6px 0 0; padding: 0; }
+.eleves li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 15px; }
+.eleves li span:last-child { color: var(--inkMuted); white-space: nowrap; }
+@media (max-width: 600px) {
+  .tab th, .tab td { display: block; width: 100%; padding: 4px 0; border: 0; }
+  .tab tr { display: block; border-top: 1px solid var(--filet); padding: 12px 0; }
+  .tab tr:first-child { border-top: 0; }
+  .tab tr.total { border-top: 2px solid var(--inkFort); }
+  .tab tr.total th, .tab tr.total td { border: 0; }
+}
+.note { color: var(--inkMuted); font-size: 14px; margin: 12px 0 0; }
+
+/* Mushaf marqué */
+.mushaf { background: var(--coran); border: 2px solid #C9B48A; border-radius: var(--r-md); padding: 16px 20px; }
+.cartouche { text-align: center; font-family: 'UthmanicHafs'; font-size: 24px; border: 1px solid #C9B48A; border-radius: var(--r-md); margin: 8px 0 4px; padding: 2px 0; }
+.basm-m { text-align: center; font-family: 'UthmanicHafs'; font-size: 24px; line-height: 2; }
+.texte-m { margin: 0; font-family: 'UthmanicHafs'; font-size: 26px; line-height: 2.2; text-align: justify; text-align-last: center; }
+.fin-v { color: #8A6D2F; }
+mark.m { background: #E7DAFB; color: var(--inkFort); border-radius: 6px; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pagenum { text-align: center; color: var(--inkMuted); font-size: 14px; margin-top: 8px; }
+.barre-lecture { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.barre-lecture .quoi { font-weight: 700; }
+
+/* Interface guidée */
+.guide .grand-titre { font-size: 30px; }
+.tranche-g { background: var(--raised); border: 1px solid var(--filet); border-radius: 20px; padding: 24px; text-align: center; }
+.tranche-g .quoi { font-family: 'DMSans'; font-size: 24px; font-weight: 700; }
+.tranche-g .ar-g { font-family: 'UthmanicHafs'; font-size: 34px; line-height: 1.8; margin: 8px 0; }
+.tranche-g .det { color: var(--inkMuted); }
+.bouton.geant { min-height: 72px; font-size: 22px; padding: 16px 48px; margin: 16px 0; }
+.ronds { display: flex; justify-content: center; gap: 16px; margin-top: 8px; }
+.rond { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--bordFort); background: var(--raised); display: grid; place-items: center; font-weight: 700; }
+.rond.fait { background: var(--primaire); border-color: var(--primaire); color: var(--surPrimaire); }
+.suivantes { display: flex; justify-content: center; gap: 8px; margin-top: 20px; color: var(--inkMuted); font-size: 15px; flex-wrap: wrap; }
+
+.maq { font-size: 12px; color: var(--inkMuted); text-align: center; padding: 8px; }
+</style>
+</head>
+<body>
+
+<!-- 1. ENSEIGNANT : la page faite, en aperçu -->
+<section class="ecran" id="liste"><div class="coquille">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
+    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+  <main class="principal">
+    <header class="haut"><button class="retour" aria-label="Retour à ma journée">&#8249;</button><span class="titre">Point de fin de séance</span></header>
+    <div class="colonne">
+      <div class="contexte"><strong>Classe Nour</strong> · mardi 3 décembre, 17 h
+        <div class="faits"><span class="fait">Séance tenue · 58 min</span><span class="fait">4 élèves présents</span><span class="fait">Reprise au début : Al-ʿĀdiyāt 6</span></div></div>
+      <h1 class="grand-titre">Quel est le dernier verset appris ?</h1>
+      <p class="aide">Touchez-le : c'est enregistré tout de suite, et vous pourrez annuler.</p>
+      <div class="feuille">
+<div class="page-tete">Page 599 du Mushaf</div>
+<div class="sourate suite"><span class="snl">Al-Bayyina · suite</span></div>
+<button class="v " aria-label="Al-Bayyina, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">جَزَآؤُهُمْ عِندَ رَبِّهِمْ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</span><span class="snl">Az-Zalzala · sourate 99 · 8 versets</span></div>
+<button class="v " aria-label="Az-Zalzala, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">إِذَا زُلْزِلَتِ ٱلْأَرْضُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَقَالَ ٱلْإِنسَٰنُ مَا …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">بِأَنَّ رَبَّكَ أَوْحَىٰ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَمَن يَعْمَلْ مِثْقَالَ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَمَن يَعْمَلْ مِثْقَالَ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ العَادِيَات</span><span class="snl">Al-ʿĀdiyāt · sourate 100 · 11 versets</span></div>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">وَٱلْعَٰدِيَٰتِ ضَبْحًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُورِيَٰتِ قَدْحًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُغِيرَٰتِ صُبْحًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">فَأَثَرْنَ بِهِۦ نَقْعًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">فَوَسَطْنَ بِهِۦ جَمْعًا</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">أَفَلَا يَعْلَمُ إِذَا …</span></button>
+<div class="page-tete">Page 600 du Mushaf</div>
+<div class="sourate suite"><span class="snl">Al-ʿĀdiyāt · suite</span></div>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَحُصِّلَ مَا فِى …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">إِنَّ رَبَّهُم بِهِمْ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ القَارِعَة</span><span class="snl">Al-Qāriʿa · sourate 101 · 11 versets</span></div>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">ٱلْقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">مَا ٱلْقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَ يَكُونُ ٱلنَّاسُ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">فَأَمَّا مَن ثَقُلَتْ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَهُوَ فِى عِيشَةٍ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَأَمَّا مَنْ خَفَّتْ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">فَأُمُّهُۥ هَاوِيَةٌ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">نَارٌ حَامِيَةٌۢ</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ التَّكَاثُر</span><span class="snl">At-Takāthur · sourate 102 · 8 versets</span></div>
+<button class="v vu" aria-label="At-Takāthur, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">أَلْهَىٰكُمُ ٱلتَّكَاثُرُ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">كَلَّا سَوْفَ تَعْلَمُونَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">ثُمَّ كَلَّا سَوْفَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">كَلَّا لَوْ تَعْلَمُونَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">لَتَرَوُنَّ ٱلْجَحِيمَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتَرَوُنَّهَا عَيْنَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ …</span></button>
+<div class="liens"><a class="lf">Voir la page suivante <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Rien de nouveau aujourd'hui, seulement de la révision <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf discret">La séance n'a pas commencé ici ? Changer le début <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+      </div>
+      <p class="maq">Maquette PFS du 03/12/2026, non codée. Aperçu : numéro et trois premiers mots ; texte Tanzil (Uthmani 1.1) tel quel. Grisé : déjà vu.</p>
+    </div>
+  </main></div></section>
+
+<!-- 2. ENSEIGNANT : verset touché, attente du serveur -->
+<section class="ecran" id="choisi"><div class="coquille">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
+    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+  <main class="principal">
+    <header class="haut"><button class="retour" aria-label="Retour à ma journée">&#8249;</button><span class="titre">Point de fin de séance</span></header>
+    <div class="colonne">
+      <div class="contexte"><strong>Classe Nour</strong> · mardi 3 décembre, 17 h
+        <div class="faits"><span class="fait">Séance tenue · 58 min</span><span class="fait">4 élèves présents</span><span class="fait">Reprise au début : Al-ʿĀdiyāt 6</span></div></div>
+      <h1 class="grand-titre">Quel est le dernier verset appris ?</h1>
+      <p class="aide">Touchez-le : c'est enregistré tout de suite, et vous pourrez annuler.</p>
+      <div class="feuille">
+<div class="page-tete">Page 599 du Mushaf</div>
+<div class="sourate suite"><span class="snl">Al-Bayyina · suite</span></div>
+<button class="v " aria-label="Al-Bayyina, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">جَزَآؤُهُمْ عِندَ رَبِّهِمْ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</span><span class="snl">Az-Zalzala · sourate 99 · 8 versets</span></div>
+<button class="v " aria-label="Az-Zalzala, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">إِذَا زُلْزِلَتِ ٱلْأَرْضُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَقَالَ ٱلْإِنسَٰنُ مَا …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">بِأَنَّ رَبَّكَ أَوْحَىٰ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَمَن يَعْمَلْ مِثْقَالَ …</span></button>
+<button class="v " aria-label="Az-Zalzala, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَمَن يَعْمَلْ مِثْقَالَ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ العَادِيَات</span><span class="snl">Al-ʿĀdiyāt · sourate 100 · 11 versets</span></div>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">وَٱلْعَٰدِيَٰتِ ضَبْحًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُورِيَٰتِ قَدْحًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">فَٱلْمُغِيرَٰتِ صُبْحًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">فَأَثَرْنَ بِهِۦ نَقْعًا</span></button>
+<button class="v vu" aria-label="Al-ʿĀdiyāt, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">فَوَسَطْنَ بِهِۦ جَمْعًا</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ …</span></button>
+<button class="v choisi attente" aria-label="Al-ʿĀdiyāt, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">أَفَلَا يَعْلَمُ إِذَا …</span><span class="attente"><span class="pt"></span><span class="pt"></span><span class="pt"></span> Enregistrement</span></button>
+<div class="page-tete">Page 600 du Mushaf</div>
+<div class="sourate suite"><span class="snl">Al-ʿĀdiyāt · suite</span></div>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَحُصِّلَ مَا فِى …</span></button>
+<button class="v " aria-label="Al-ʿĀdiyāt, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">إِنَّ رَبَّهُم بِهِمْ …</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ القَارِعَة</span><span class="snl">Al-Qāriʿa · sourate 101 · 11 versets</span></div>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">ٱلْقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">مَا ٱلْقَارِعَةُ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">يَوْمَ يَكُونُ ٱلنَّاسُ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">وَتَكُونُ ٱلْجِبَالُ كَٱلْعِهْنِ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">فَأَمَّا مَن ثَقُلَتْ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">فَهُوَ فِى عِيشَةٍ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">وَأَمَّا مَنْ خَفَّتْ …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 9"><span class="num">9</span><span class="txt" lang="ar" dir="rtl">فَأُمُّهُۥ هَاوِيَةٌ</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 10"><span class="num">10</span><span class="txt" lang="ar" dir="rtl">وَمَآ أَدْرَىٰكَ مَا …</span></button>
+<button class="v vu" aria-label="Al-Qāriʿa, verset 11"><span class="num">11</span><span class="txt" lang="ar" dir="rtl">نَارٌ حَامِيَةٌۢ</span></button>
+<div class="sourate"><span class="snar" lang="ar" dir="rtl">سُورَةُ التَّكَاثُر</span><span class="snl">At-Takāthur · sourate 102 · 8 versets</span></div>
+<button class="v vu" aria-label="At-Takāthur, verset 1"><span class="num">1</span><span class="txt" lang="ar" dir="rtl">أَلْهَىٰكُمُ ٱلتَّكَاثُرُ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 2"><span class="num">2</span><span class="txt" lang="ar" dir="rtl">حَتَّىٰ زُرْتُمُ ٱلْمَقَابِرَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 3"><span class="num">3</span><span class="txt" lang="ar" dir="rtl">كَلَّا سَوْفَ تَعْلَمُونَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 4"><span class="num">4</span><span class="txt" lang="ar" dir="rtl">ثُمَّ كَلَّا سَوْفَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 5"><span class="num">5</span><span class="txt" lang="ar" dir="rtl">كَلَّا لَوْ تَعْلَمُونَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 6"><span class="num">6</span><span class="txt" lang="ar" dir="rtl">لَتَرَوُنَّ ٱلْجَحِيمَ</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 7"><span class="num">7</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتَرَوُنَّهَا عَيْنَ …</span></button>
+<button class="v vu" aria-label="At-Takāthur, verset 8"><span class="num">8</span><span class="txt" lang="ar" dir="rtl">ثُمَّ لَتُسْـَٔلُنَّ يَوْمَئِذٍ …</span></button>
+<div class="liens"><a class="lf">Voir la page suivante <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf">Rien de nouveau aujourd'hui, seulement de la révision <span class="fl" aria-hidden="true">&#8250;</span></a><a class="lf discret">La séance n'a pas commencé ici ? Changer le début <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+      </div>
+      <p class="maq">Attente du serveur : la ligne garde sa place ; rien n'est dit « enregistré » avant la réponse.</p>
+    </div>
+  </main></div></section>
+
+<!-- 3. ENSEIGNANT : confirmation -->
+<section class="ecran" id="confirmation"><div class="coquille">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
+    <a class="nav actif">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav">Revenus</a></nav>
+  <main class="principal">
+    <header class="haut"><button class="retour" aria-label="Retour à ma journée">&#8249;</button><span class="titre">Point de fin de séance</span></header>
+    <div class="colonne"><div class="pile">
+      <div class="reussite">
+        <h1>C'est enregistré. Vos obligations de la séance sont faites.</h1>
+        <p>La classe s'est arrêtée à <strong>Al-ʿĀdiyāt, verset 9</strong> · page 599 du Mushaf.</p>
+        <div class="extrait" lang="ar" dir="rtl">أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا …</div>
+        <p class="reprise">La prochaine séance reprend à Al-ʿĀdiyāt, verset 10.</p>
+      </div>
+      <div class="carte">
+        <h2>Révision donnée aux élèves</h2>
+        <p class="sous">Calculée par l'académie à chaque séance, la même pour toute la classe.</p>
+        <div class="lignes">
+          <div class="lg"><span class="nom">Nouvelle leçon</span><span class="fois">5 fois<small>par jour</small></span><span class="det">Al-ʿĀdiyāt, versets 6 à 9 · page 599</span></div>
+          <div class="lg"><span class="nom">Un peu ancien</span><span class="fois">4 · 3 · 2 · 1<small>fois par jour</small></span><span class="det">Al-ʿĀdiyāt 1 à 5 · Al-Qāriʿa 6 à 11 · Al-Qāriʿa 1 à 5 · At-Takāthur</span></div>
+          <div class="lg"><span class="nom">Très ancien</span><span class="fois">1 fois<small>par jour</small></span><span class="det">Al-Masad, An-Naṣr, Al-Kāfirūn · page 603</span></div>
+        </div>
+      </div>
+      <div class="carte"><div class="replie"><span>Un élève à renforcer ? <span class="facult">facultatif</span></span><span class="fl" aria-hidden="true">&#8250;</span></div></div>
+      <div class="carte">
+        <h2>Ce que cette séance vous rapporte</h2>
+        <p class="sous">Le montant sera écrit à la clôture, vers 18 h 15. Il ne dépend que de la présence mesurée, jamais de ce point.</p>
+        <div class="lignes"><a class="lf">Voir le tableau de la séance <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+      </div>
+    </div>
+    <div class="liens" style="border:0;margin-top:8px"><a class="lf">Annuler ce choix (jusqu'à demain 18 h) <span class="fl" aria-hidden="true">&#8250;</span></a></div>
+    <div class="bas"><button class="bouton">Retour à ma journée</button></div>
+    </div>
+  </main></div></section>
+
+<!-- 4. ENSEIGNANT : tableau de paie (aucun montant inventé) -->
+<section class="ecran" id="paie"><div class="coquille">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
+    <a class="nav">Ma journée</a><a class="nav">Mes classes</a><a class="nav">Messages</a><a class="nav actif">Revenus</a></nav>
+  <main class="principal">
+    <header class="haut"><button class="retour" aria-label="Retour">&#8249;</button><span class="titre">Paie de la séance</span></header>
+    <div class="colonne">
+      <div class="contexte"><strong>Classe Nour</strong> · mardi 3 décembre, 17 h · classe d'enfants</div>
+      <h1 class="grand-titre" style="font-size:28px">Ce que cette séance vous rapporte</h1>
+      <div class="pile">
+        <div class="carte"><table class="tab">
+          <tr><th>Présents, payés en entier</th><td><span class="grand">4</span>
+            <ul class="eleves"><li><span>Yasmine</span><span>58 min</span></li><li><span>Adam</span><span>52 min</span></li><li><span>Inès</span><span>31 min</span></li><li><span>Sami</span><span>12 min · présence partielle</span></li></ul></td></tr>
+          <tr><th>Absents, payés à moitié</th><td><span class="grand">1</span><ul class="eleves"><li><span>Lina</span><span>absente</span></li></ul></td></tr>
+          <tr><th>Durée retenue</th><td><span class="grand">60 min</span><span class="expl">Vous avez tenu 58 min. La durée due (45 min) est atteinte : toute la séance est payée.</span></td></tr>
+          <tr><th>Par élève et par heure</th><td><span class="lu">taux de la classe d'enfants</span><span class="expl">Lu dans la politique en vigueur : 45 % du prix pour un enfant, 47 % pour un adulte.</span></td></tr>
+          <tr><th>Calcul</th><td><span class="grand">(4 + ½) × taux × 1 h</span></td></tr>
+          <tr class="total"><th>Total de la séance</th><td><span class="lu">montant écrit par le serveur</span><span class="expl"><span class="pastille p-suc">Écrit le 3 décembre à 18 h 15</span> · versé du 1er au 10 janvier</span></td></tr>
+        </table>
+        <p class="note">Le point de fin de séance n'entre pas dans ce calcul : seule la présence mesurée dans la salle compte.</p></div>
+        <div class="carte"><div class="replie"><span>Contester ce calcul <span class="facult">jusqu'au 2 janvier</span></span><span class="fl" aria-hidden="true">&#8250;</span></div></div>
+      </div>
+      <p class="maq">Aucun montant dans la maquette : les sources sont DECISION-TARIFS et REGLES-NOUVELLES (mises à jour par le pilote le 03/12). Prénoms fictifs.</p>
+    </div>
+  </main></div></section>
+
+<!-- 5. ÉLÈVE (10 ans et plus) ou TUTEUR -->
+<section class="ecran" id="eleve"><div class="coquille">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
+    <a class="nav actif">Accueil</a><a class="nav">Apprendre</a><a class="nav">Messages</a><a class="nav">Profil</a></nav>
+  <main class="principal">
+    <header class="haut"><span class="titre" style="padding-inline-start:8px">Accueil</span></header>
+    <div class="colonne"><div class="pile">
+      <div class="carte">
+        <h2>Où en est ta classe</h2>
+        <p class="sous">Classe Nour · séance du mardi 3 décembre</p>
+        <div class="lignes">
+          <div class="lg"><span class="nom">Dernière leçon</span><span class="det">Al-ʿĀdiyāt, versets 6 à 9 · page 599</span></div>
+          <div class="lg"><span class="nom">La classe s'est arrêtée à</span><span class="det">Al-ʿĀdiyāt, verset 9</span></div>
+          <div class="lg"><span class="nom">Elle reprend à</span><span class="det">Al-ʿĀdiyāt, verset 10 · jeudi 5 décembre, 17 h</span></div>
+        </div>
+      </div>
+      <div class="carte">
+        <h2>Ta révision jusqu'à la prochaine séance</h2>
+        <p class="sous">Elle change après chaque séance. Touche une tranche pour la lire dans le Mushaf.</p>
+        <div class="lignes">
+          <div class="lg"><span class="nom">Nouvelle leçon</span><span class="fois">5 fois<small>par jour</small></span><span class="det">Al-ʿĀdiyāt 6 à 9 · page 599</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="tranche-t">Un peu ancien</div>
+          <div class="lg sous-l"><span class="nom">Al-ʿĀdiyāt 1 à 5</span><span class="fois">4 fois</span><span class="det">page 599</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="lg sous-l"><span class="nom">Al-Qāriʿa 6 à 11</span><span class="fois">3 fois</span><span class="det">page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="lg sous-l"><span class="nom">Al-Qāriʿa 1 à 5</span><span class="fois">2 fois</span><span class="det">page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="lg sous-l"><span class="nom">At-Takāthur</span><span class="fois">1 fois</span><span class="det">page 600</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+          <div class="lg"><span class="nom">Très ancien</span><span class="fois">1 fois<small>par jour</small></span><span class="det">Al-Masad, An-Naṣr, Al-Kāfirūn · page 603</span><a class="ouvrir">Lire dans le Mushaf &#8250;</a></div>
+        </div>
+        <p class="estim">Environ 14 minutes par jour.</p>
+      </div>
+      <div class="carte">
+        <h2>Historique des séances</h2>
+        <div class="lignes">
+          <div class="lg"><span class="nom">Mardi 3 décembre</span><span class="fois" style="font-size:14px">4 versets</span><span class="det">Arrêt : Al-ʿĀdiyāt 9 · page 599</span></div>
+          <div class="lg"><span class="nom">Jeudi 28 novembre</span><span class="fois" style="font-size:14px">5 versets</span><span class="det">Arrêt : Al-ʿĀdiyāt 5 · page 599</span></div>
+          <div class="lg"><span class="nom">Mardi 26 novembre</span><span class="fois"><span class="pastille p-att">Tu étais absent</span></span><span class="det">Arrêt : Al-Qāriʿa 11 · page 600 · Rattraper ce cours</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="maq">Le tuteur voit la même chose au nom de son enfant.</p></div>
+  </main></div></section>
+
+<!-- 6. ÉLÈVE : le Mushaf ouvert, versets marqués -->
+<section class="ecran" id="mushaf"><div class="coquille">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
+    <a class="nav">Accueil</a><a class="nav actif">Apprendre</a><a class="nav">Messages</a><a class="nav">Profil</a></nav>
+  <main class="principal">
+    <header class="haut"><button class="retour" aria-label="Retour à ma révision">&#8249;</button><span class="titre">Nouvelle leçon</span></header>
+    <div class="colonne">
+      <div class="barre-lecture"><span class="quoi">Al-ʿĀdiyāt 6 à 9 · à lire 5 fois</span><span class="pastille p-neu">Versets marqués</span></div>
+      <div class="mushaf"><p class="texte-m" lang="ar" dir="rtl">جَزَآؤُهُمْ عِندَ رَبِّهِمْ جَنَّٰتُ عَدْنٍ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ خَٰلِدِينَ فِيهَآ أَبَدًا رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ ذَٰلِكَ لِمَنْ خَشِىَ رَبَّهُۥ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span> </p><div class="cartouche" lang="ar" dir="rtl">سُورَةُ الزَّلزَلَة</div><div class="basm-m" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><p class="texte-m" lang="ar" dir="rtl">إِذَا زُلْزِلَتِ ٱلْأَرْضُ زِلْزَالَهَا <span class="fin-v">&#xFD3F;١&#xFD3E;</span> وَأَخْرَجَتِ ٱلْأَرْضُ أَثْقَالَهَا <span class="fin-v">&#xFD3F;٢&#xFD3E;</span> وَقَالَ ٱلْإِنسَٰنُ مَا لَهَا <span class="fin-v">&#xFD3F;٣&#xFD3E;</span> يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا <span class="fin-v">&#xFD3F;٤&#xFD3E;</span> بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا <span class="fin-v">&#xFD3F;٥&#xFD3E;</span> يَوْمَئِذٍ يَصْدُرُ ٱلنَّاسُ أَشْتَاتًا لِّيُرَوْا۟ أَعْمَٰلَهُمْ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span> فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُۥ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُۥ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span> </p><div class="cartouche" lang="ar" dir="rtl">سُورَةُ العَادِيَات</div><div class="basm-m" lang="ar" dir="rtl">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><p class="texte-m" lang="ar" dir="rtl">وَٱلْعَٰدِيَٰتِ ضَبْحًا <span class="fin-v">&#xFD3F;١&#xFD3E;</span> فَٱلْمُورِيَٰتِ قَدْحًا <span class="fin-v">&#xFD3F;٢&#xFD3E;</span> فَٱلْمُغِيرَٰتِ صُبْحًا <span class="fin-v">&#xFD3F;٣&#xFD3E;</span> فَأَثَرْنَ بِهِۦ نَقْعًا <span class="fin-v">&#xFD3F;٤&#xFD3E;</span> فَوَسَطْنَ بِهِۦ جَمْعًا <span class="fin-v">&#xFD3F;٥&#xFD3E;</span> <mark class="m mdeb">إِنَّ ٱلْإِنسَٰنَ لِرَبِّهِۦ لَكَنُودٌ <span class="fin-v">&#xFD3F;٦&#xFD3E;</span> </mark><mark class="m">وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدٌ <span class="fin-v">&#xFD3F;٧&#xFD3E;</span> </mark><mark class="m">وَإِنَّهُۥ لِحُبِّ ٱلْخَيْرِ لَشَدِيدٌ <span class="fin-v">&#xFD3F;٨&#xFD3E;</span> </mark><mark class="m mfin">أَفَلَا يَعْلَمُ إِذَا بُعْثِرَ مَا فِى ٱلْقُبُورِ <span class="fin-v">&#xFD3F;٩&#xFD3E;</span> </mark></p><div class="pagenum">599</div></div>
+      <p class="maq">Le lecteur existant ouvre la page ; seul le marquage d'une plage est nouveau. Le texte n'est jamais modifié, aucun logo dans la page.</p>
+    </div>
+  </main></div></section>
+
+<!-- 7. ENFANT 6-9 ANS : Interface guidée, une tranche à la fois -->
+<section class="ecran" id="guide"><div class="coquille guide">
+  <nav class="laterale"><div class="marque"><img src="../../../../../assets/brand/logo/violet/symbole-plein.svg" alt="">Rewayah</div>
+    <a class="nav actif">Accueil</a><a class="nav">Apprendre</a></nav>
+  <main class="principal">
+    <header class="haut"><span class="titre" style="padding-inline-start:8px">Ma révision</span></header>
+    <div class="colonne">
+      <h1 class="grand-titre">Ta révision</h1>
+      <p class="aide">D'abord la nouvelle leçon.</p>
+      <div class="tranche-g">
+        <div class="quoi">Nouvelle leçon</div>
+        <div class="ar-g" lang="ar" dir="rtl">سُورَةُ العَادِيَات</div>
+        <div class="det">Al-ʿĀdiyāt, versets 6 à 9</div>
+        <button class="bouton geant">Lire</button>
+        <div class="det">Lis-la 5 fois. Touche un rond après chaque lecture.</div>
+        <div class="ronds"><span class="rond fait">1</span><span class="rond fait">2</span><span class="rond">3</span><span class="rond">4</span><span class="rond">5</span></div>
+      </div>
+      <div class="suivantes"><span>Ensuite :</span><span class="pastille p-neu">Un peu ancien</span><span class="pastille p-neu">Très ancien</span></div>
+      <p class="maq">De 6 à 9 ans : ni date, ni échéance, ni notification. Le compteur reste sur l'appareil (ni note, ni série). À valider (Q9).</p>
+    </div>
+  </main></div></section>
+
+<script>
+  function montrer() {
+    const id = (location.hash || '#liste').slice(1);
+    document.querySelectorAll('.ecran').forEach(e => e.classList.toggle('actif', e.id === id));
+  }
+  window.addEventListener('hashchange', montrer); montrer();
+</script>
+</body>
+</html>
