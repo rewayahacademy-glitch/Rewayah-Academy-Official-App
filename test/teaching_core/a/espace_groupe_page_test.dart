@@ -23,6 +23,10 @@ import 'faux/faux_groupes.dart';
 import 'faux/faux_reseau.dart';
 import 'support/hote_tc_a.dart';
 
+/// Le haut de la carte Session, mesure sur main (liseré de 32 de haut) a 390
+/// de large : le titre ne doit rien deplacer.
+const double hauteurSousTitreMesureeSurMain = 312;
+
 Future<void> _poser(
   WidgetTester tester, {
   String groupeId = GroupesDemonstration.alFatiha,
@@ -118,6 +122,16 @@ void main() {
           ),
           findsNothing,
         );
+      });
+    });
+
+    testWidgets('LEVRE : la ligne du titre garde la hauteur mesuree sur main', (
+      WidgetTester tester,
+    ) async {
+      await avecLargeur(tester, largeurMobile, () async {
+        await _poser(tester);
+        final double haut = tester.getTopLeft(find.byType(CarteSession)).dy;
+        expect(haut, hauteurSousTitreMesureeSurMain);
       });
     });
 
