@@ -35,13 +35,20 @@ en-têtes. « C'est toi qui dispatches, qui écris les mandats, qui vérifies, q
 | D3 SALLE | Fable | `docs/current/REFONTE-ESPACES/salle/` | barre dynamique, île, réseau, Praxis, bibliothèque |
 | D4 MUSHAF | Fable | `docs/current/REFONTE-ESPACES/mushaf/` | page, cadre, bornes, une/deux pages, sommaire |
 | A1 AUDIT-AUTH | Fable | `docs/current/AUDIT-AUTH-EMAILS-2026-12/` | diagnostic production (lecture), spec P0-P3 |
-| C1 FENETRE | Opus | migrations `20261203100000`-`20261203199999`, avant-salle | 5 min avant, 15 après, test caméra/micro |
+| C1 FENETRE | Opus | migrations `20261210211000`-`…211900`, avant-salle | 5 min avant, 15 après, test caméra/micro |
 | C2 VIDEO | Opus | `lib/core/video/`, abonnements de `lib/features/salle/` | ~500p, coupures automatiques |
-| C3 PHOTOS | Opus | messagerie ; migrations `20261203200000`-`…299999` | photos du chat réparées |
-| C4 CANDIDATS | Opus | espace candidat, courriels ; migrations `20261203300000`-`…399999` | guide visible et partageable |
+| C3 PHOTOS | Opus | messagerie ; migrations `20261210212000`-`…212900` | photos du chat réparées |
+| C4 CANDIDATS | Opus | espace candidat, courriels ; migrations `20261210213000`-`…213900` | guide visible et partageable |
 | C5 ICONES | Opus | `lib/core/icones/` (ou l'existant) | PE-F1 |
 | C6 CHARGEMENT | Opus | écrans de démarrage et de mise à jour | PE-F8 |
-| C7 BUGS | Opus | fichiers des bugs nommés ; migrations `20261203400000`-`…499999` | thème, éclair, halo, étirement, ombre |
+| C7 BUGS | Opus | fichiers des bugs nommés ; migrations `20261210214000`-`…214900` | thème, éclair, halo, étirement, ombre |
+
+## Coordination avec l'autre pilote (session « Refonte gestion des élèves »)
+
+Il occupe les migrations `20261210208000`-`…210900` et les zones `creer_classe*`, `offres_horaires`, `vitrine_*`, fonctions CY,
+`push/textes.ts`, `parcours_offres`, `admin_demandes_creneaux`, `champ_heure.dart`. Il a remis la vidéo sobre à ce chantier (03/12) ;
+réponses du directeur relayées : caméra de l'élève fermée par défaut ; taille « 300 c'est petit, à toi de voir » (ici : vers 500p,
+consigne directe du 03/12). Chacun fusionne ses seules PR.
 
 ## Règles communes (copiées dans chaque mandat)
 
