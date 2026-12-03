@@ -232,3 +232,54 @@ demande ; ses enfants en héritent parce que le système leur donne le nom du ti
   supposé » jusqu'à ce que la direction le confirme ou le corrige. La migration ne modifie aucune donnée existante.
 - **N4. Les trois profils de production au nom répété** sont corrigés par le geste, par la direction, une fois le
   lot installé. Le pilote prépare la correction, le directeur la valide d'un geste.
+
+## Composition de la famille (K7), arbitrée le 29/11 à 14 h UTC
+
+Directeur (29/11, capture d'une famille) : une titulaire voulait être tutrice seulement et apparaît « Apprend aussi » ;
+« le système ne permet pas de changer son statut. Il faut ajouter cette fonction […] et vois ce qui manque pour que la
+direction puisse bien tout gérer. Et attention au bricolage par-ci par-là. »
+
+Constat (lecture seule) : la titulaire a touché « Je suivrai aussi des cours » à l'inscription et a répondu à ses
+propres questions. Le serveur sait déjà retirer ce profil (K2 accepte son cas) ; l'écran ne l'offre que dans le dossier
+d'élève, sous « Corriger le compte », et l'arbre montre son profil d'élève comme une seconde personne sans nom.
+Sept titulaires ont un profil d'élève (cinq avec des enfants, deux dans une classe).
+
+- **K7. Une personne, une carte.** Dans l'arbre, le profil d'élève d'un adulte se lit dans la carte de cet adulte ;
+  aucune carte sans nom.
+- **K8. Les gestes de comptes se font depuis la page Famille**, sur la carte de la personne, et depuis le dossier
+  d'élève, par la même feuille (champs, aperçu, motif, confirmation). Seuls les gestes qui s'appliquent à la personne
+  sont proposés ; le serveur fournit l'état qui permet de les choisir (rôle, profil d'élève retiré).
+- **K9. Un adulte de la famille peut devenir élève par la direction** (inverse de K2), sauf s'il a un profil retiré :
+  on le rétablit alors, jamais deux gestes pour la même chose.
+- **K10. L'inscription dit sans ambiguïté qu'un adulte qui s'ajoute devient lui-même élève**, et le lui redit avant
+  l'envoi, avec un retour en arrière.
+- Restent hors de ces lots, déjà décidés : F4 (changer de titulaire) et K6 (fusionner deux comptes, vague 2).
+- **K11. Profil en double** (directeur, 29/11 : « je dois pouvoir supprimer l'un de ses profils […] garder un seul
+  profil pour l'enfant »), arbitré le 29/11 à 14 h 30 UTC. Un profil en double n'est pas une personne : le geste
+  « Profil en double » retire le double au profit d'un profil gardé de la même famille ; le double quitte ses classes,
+  ses factures non financées sont annulées, **celle du mois courant comprise** (motif `profil_double`), son historique
+  de séances reste où il est (rien sur la paie), rien n'est anonymisé, et le geste se défait. S'il porte de l'argent
+  (facture financée, paiement, portefeuille, bourse) ou un historique pédagogique, le geste est refusé : ce cas attend
+  la vraie fusion (K6, vague 2). « Supprimer ce compte » n'est pas le bon geste pour un double : il n'annule aucune
+  facture et anonymise après 30 jours.
+  **Précisé le 29/11 à 15 h UTC après relecture :** une facture non financée du double pour un mois M n'est annulée
+  que si le profil gardé a une facture non annulée pour ce même mois (double facturation), ou si M est un mois à venir ;
+  sinon le geste est refusé (une vraie dette ne disparaît jamais). Le double est toujours un profil de rôle élève, jamais
+  un compte de la direction, un tuteur ou l'auteur du geste ; un paiement en cours sur lui bloque le geste. La remise
+  de fratrie n'est pas recalculée : l'aperçu le dit.
+  **Précisé le 29/11 à 17 h 45 UTC (essai du directeur, famille au profil enfant en double) :** une bourse active du
+  double ne bloque pas le geste si le profil gardé porte une bourse active de même nature, couvrant au moins les mêmes
+  mois, d'un taux au moins égal (ou du même montant) ; le geste ferme alors la bourse du double, l'inverse la rouvre.
+  Sinon, refus « bourse à reporter » : la direction reporte d'abord la bourse sur le profil gardé.
+
+## Garde-fou et vitrine, 29/11 à 19 h UTC
+
+- **Directeur : « oui, retire parcours_offres du garde-fou. »** Le garde-fou principal (`garde.py`) ne protège déjà plus
+  `lib/features/parcours_offres` ; seuls `zones_apres.sh` (qui bloque après chaque commande) et le rappel de
+  `demarrage.sh` le citent encore. Le pilote a tenté la modification : le garde-fou la refuse, il refuse toute écriture
+  dans `.claude/hooks`, quel que soit l'ordre. Le pilote ne le contourne pas ; le directeur fait la modification d'une
+  ligne lui-même (instructions données dans la conversation), puis VT-F reprend.
+- **Classes et vitrine** : le directeur demande une étude « optimale », qui peut contredire son idée des classes
+  vitrines « échantillons » ; un moteur d'offre (toutes les combinaisons possibles à partir des enseignants et des
+  candidats prêts : créneau, langue, genre, tranche d'âge), le choix entre les deux langues de la famille, des cartes
+  qui vendent sans tromper. Étude en cours : `docs/current/GESTION-CLASSES/`.
