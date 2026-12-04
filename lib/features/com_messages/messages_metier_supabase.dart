@@ -986,25 +986,30 @@ class MessagesMetierSupabase
   }
 
   /// Revue adverse finale du 04/12, point 2 : l'age du depot, calcule par la
-  /// base (`message_image_lire_depot` rend `age_s`). Un depot que la base ne
-  /// rend plus (`ImageIntentionIndisponible` : plus d'un jour, ou plus en
-  /// attente) est hors delai : « Supprimer » relira son etat. Toute autre
-  /// erreur : `null`, l'age est inconnu et l'abandon n'est pas declare.
+  /// base (`message_image_lire_depot` rend `age_s`, depuis le dernier lien
+  /// signe). Revue adverse finale 2, point 5 : un depot que la base ne rend
+  /// plus (`ImageIntentionIndisponible`) n'est JAMAIS lu comme abandonne sans
+  /// relire son etat : confirme entre-temps, l'age est inconnu (`null`, la
+  /// photo arrive a la relecture du fil) ; encore en attente (plus d'un jour)
+  /// ou deja retire, il est hors delai. Etat illisible, toute autre erreur :
+  /// `null`, l'abandon n'est pas declare.
   @override
   Future<Duration?> ageDepotImage(String imageId) async {
     if (!estUuid(imageId)) return null;
     try {
-      final Object? r = await _appel('message_image_lire_depot', <
-        String,
-        dynamic
-      >{'p_image_id': imageId}).timeout(AppDelais.requeteMax);
+      final Object? r = await _appel(
+        'message_image_lire_depot',
+        <String, dynamic>{'p_image_id': imageId},
+      ).timeout(AppDelais.requeteMax);
       final Object? age = r is Map ? r['age_s'] : null;
       return age is num && age >= 0 ? Duration(seconds: age.floor()) : null;
     } on PostgrestException catch (e) {
-      if (e.message.contains('ImageIntentionIndisponible')) {
-        return AppDelais.depotImageAbandonne;
-      }
-      return null;
+      if (!e.message.contains('ImageIntentionIndisponible')) return null;
+      final ({String etat, DateTime? creeLe})? lu = await _lireDepot(imageId);
+      return switch (lu?.etat) {
+        'en_attente' || 'supprimee' => AppDelais.depotImageAbandonne,
+        _ => null,
+      };
     } on Object {
       return null;
     }
@@ -1020,12 +1025,78 @@ class MessagesMetierSupabase
     }
   }
 
+  /// Revue adverse finale 2 du 04/12, point 1 : « Supprimer » pose d'abord
+  /// l'intention d'abandon EN BASE (`message_image_poser_abandon`), a tout
+  /// age : le message n'est plus rendu a son auteur, a aucune lecture et sur
+  /// aucun appareil, le depot ne peut plus etre confirme, et la purge de nuit
+  /// retire ses objets une fois son dernier lien expire. La RPC rend l'etat
+  /// lu sous le verrou de la ligne : confirmee, l'image s'affiche ; retiree,
+  /// le message n'est plus montre. Puis l'abandon par la fonction Edge
+  /// (`annuler`) n'est qu'une acceleration : sous 10 minutes il est refuse
+  /// (`depot_en_cours`, le fil le relancera a la borne) ; tout autre echec est
+  /// sans suite, l'intention etant deja enregistree. Sans la migration
+  /// 20261210212000 (fonction absente), seul l'abandon par la fonction Edge
+  /// reste, comme avant.
   @override
   Future<IssueAbandon> abandonnerDepotImage(String imageId) async {
     final AppelFonction? fonctions = _fonctions;
     if (fonctions == null || !estUuid(imageId)) {
       throw const EchecImage(RefusImage.demandeInvalide);
     }
+    final Object? intention;
+    try {
+      intention = await _appel('message_image_poser_abandon', <String, dynamic>{
+        'p_image_id': imageId,
+      }).timeout(AppDelais.requeteMax);
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST202' || e.code == '42883') {
+        return _annulerParFonction(fonctions, imageId);
+      }
+      throw EchecImage(_refusIntention(e));
+    }
+    final Object? etat = intention is Map ? intention['etat'] : null;
+    switch (etat) {
+      case 'confirmee':
+        return IssueAbandon.confirmee;
+      case 'supprimee':
+        return IssueAbandon.retiree;
+      case 'en_attente'
+          when intention is Map && intention['abandon_demande'] == true:
+        break;
+      default:
+        throw const EchecImage(RefusImage.depotImpossible);
+    }
+    try {
+      return await _annulerParFonction(fonctions, imageId);
+    } on EchecImage catch (e) {
+      if (e.refus == RefusImage.depotEnCours) rethrow;
+      return IssueAbandon.abandonne;
+    } on Object {
+      return IssueAbandon.abandonne;
+    }
+  }
+
+  /// Le refus de `message_image_poser_abandon`, par cause ; jamais
+  /// « connexion » pour un refus du serveur.
+  static RefusImage _refusIntention(PostgrestException e) {
+    final String m = e.message;
+    if (m.contains('ImageIntentionIndisponible')) {
+      return RefusImage.depotIndisponible;
+    }
+    if (m.contains('ImageParametresInvalides')) {
+      return RefusImage.demandeInvalide;
+    }
+    if (m.contains('ImageNonAutorise')) return RefusImage.nonAutorise;
+    return RefusImage.depotImpossible;
+  }
+
+  /// L'abandon par la fonction Edge (`annuler`) : apres 10 minutes, la RPC
+  /// d'abandon passe la ligne a « supprimee » sous son verrou, puis les objets
+  /// sont retires (revue adverse finale 2, point 3).
+  Future<IssueAbandon> _annulerParFonction(
+    AppelFonction fonctions,
+    String imageId,
+  ) async {
     try {
       final Map<String, dynamic> r = await fonctions(
         'message-image-depot',

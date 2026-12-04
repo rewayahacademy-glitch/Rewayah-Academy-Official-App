@@ -99,11 +99,14 @@ Après les deux `PUT`. Le serveur lit **les 16 premiers octets** de chaque objet
 type annoncé (JPEG, PNG, WebP), signe en HMAC et la base passe l'image à `confirmee`. Réponse 200 :
 `{ "phase": "pret", "image_id": "...", "etat": "confirmee" }`. Les autres parties du fil reçoivent
 le signal temps réel « message » (`com_signaux`) et relisent le fil. Si le contenu n'est pas du type
-annoncé, les deux objets sont retirés, puis le dépôt est abandonné (`supprimee`) **sans le délai de 10
-minutes** par `message_image_abandonner_contenu_refuse(image_id, auteur)`, exécutable par `service_role`
-seulement (revue adverse finale du 04/12, point 1) ; la réponse est `contenu_different`. Un échec du
-retrait laisse la ligne « en attente » (la purge de nuit la reprend) ; un échec de la RPC est journalisé
-avec son code et son message.
+annoncé, le dépôt est abandonné (`supprimee`) **sans le délai de 10 minutes** par
+`message_image_abandonner_contenu_refuse(image_id, auteur)`, exécutable par `service_role` seulement
+(revue adverse finale du 04/12, point 1), **puis**, seulement si elle rend vrai, les deux objets sont
+retirés (revue adverse finale 2, point 3) ; la réponse est `contenu_different`. Un échec de la RPC est
+journalisé avec son code et son message, et rien n'est retiré. Les liens PUT restent valables 600 s
+après ce retrait : un envoi arrivé entre-temps laisserait un objet ; la purge de nuit repasse donc sur la
+ligne une fois le dernier lien expiré, et aussi quand le retrait échoue (§6). Un dépôt dont l'auteur a
+demandé l'abandon (`abandon_demande` dans `message_image_lire_depot`) est refusé `depot_indisponible`.
 
 ### 3.3 `annuler`
 
@@ -111,8 +114,27 @@ avec son code et son message.
 { "action": "annuler", "image_id": "<uuid>" }
 ```
 
-Abandonne un dépôt en attente : retire les objets, passe la ligne à `supprimee`. Réponse
-`{ "annule": true|false }`. Le message ne peut plus recevoir d'image : voir §1.
+Abandonne un dépôt en attente. Revue adverse finale 2 du 04/12, point 3 : d'abord la RPC
+`message_image_annuler`, qui verrouille la ligne, refuse `depot_en_cours` (409) tant que le **dernier**
+lien signé a moins de 10 minutes, et passe la ligne à `supprimee` ; les objets ne sont retirés que si
+elle rend vrai. Une confirmation passée avant la fait rendre faux (rien n'est retiré) ; une confirmation
+tardive trouve une ligne qui n'est plus en attente. Un retrait qui échoue est journalisé, la réponse
+reste `annule: true` et la purge de nuit repasse (§6). Réponse `{ "annule": true|false }`. Le message ne
+peut plus recevoir d'image : voir §1. **Sans la migration `20261210212000`** : le `message_image_annuler`
+de production abandonne à tout âge ; rien ne refuse un abandon récent, comme sur `main`.
+
+### 3.3 bis Intention d'abandon : RPC `message_image_poser_abandon(p_image_id)`
+
+Revue adverse finale 2 du 04/12, point 1. « Supprimer » sur un dépôt en attente l'appelle d'abord,
+directement (droit `authenticated`, porte de l'auteur : `auteur = auth.uid()`, compte valide ou candidat
+de MESSAGES-CANDIDAT ; un autre auteur reçoit `ImageIntentionIndisponible`, 42501). Elle ne retire
+rien : elle pose `abandon_demande_le` (une fois) et rend l'état lu sous le verrou de la ligne,
+`{ image_id, etat, abandon_demande }`. Dès lors, à toute lecture et sur tout appareil, le message n'est
+plus rendu à son auteur (`com_fil_json`) ; le dépôt ne peut plus être confirmé
+(`message_image_confirmer` : `ImageIntentionIndisponible`) ni recevoir un nouveau lien
+(`message_image_demander` : `ImageDejaPourMessage`) ; la purge retire ses objets dès que son dernier
+lien a expiré. `annuler` (§3.3) n'est plus qu'une accélération. Sans la migration (fonction absente,
+`PGRST202`), le client ne fait que l'`annuler` d'avant.
 
 ### 3.4 Refus
 
@@ -215,8 +237,15 @@ suppression de ligne n'existe nulle part dans ce lot.
   `x-courriels-secret`). Par lots de 200, au plus 25 lots par appel : lit les images dues, supprime
   les deux objets R2, puis marque la ligne `supprimee` (`supprimee_le = maintenant`). **La ligne
   reste.** Une ligne n'est marquée que si les deux objets sont partis ; sinon la nuit suivante la
-  reprend. Sont dus : toute image non supprimée dont `expire_le` est passé, et tout dépôt jamais
-  confirmé depuis plus d'un jour.
+  reprend. Sont dus (revue adverse finale 2 du 04/12, points 1 et 4) : toute image non supprimée
+  dont `expire_le` est passé ; tout dépôt en attente dont le **dernier lien signé** a expiré (10 min,
+  `derniere_demande_le`, sinon `cree_le`) et dont l'abandon est demandé ou qui a plus d'un jour ; et,
+  **une fois**, toute ligne `supprimee` jamais confirmée dont le dernier lien a expiré et dont la purge
+  n'a pas encore retiré les objets (`objets_retires_le` vide) : contenu refusé, abandon dont le retrait
+  a échoué, abandon réussi (retrait refait sans effet), et les lignes de ce type déjà en base. Retirer un
+  objet absent n'est pas une erreur (R2 rend 204 ou 404) : repasser deux fois est sans danger.
+  `message_images_purge_marquer` pose `objets_retires_le` et garde l'heure d'une ligne déjà supprimée.
+  Aucune ligne dont un lien de dépôt est encore valable n'est lue.
 - La tâche n'est planifiée que sur un projet Supabase (pg_cron, pg_net et le coffre présents) ; elle
   suppose le secret du coffre `courriels_envoi_url` (déjà posé pour `push-envoi`) dont elle déduit
   l'adresse.
@@ -517,6 +546,8 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     `message_image_lire_depot` rend `age_s`. La fonction Edge `annuler` refuse `depot_en_cours` (409)
     **avant** de retirer les objets de R2 (elle les retire avant d'appeler la RPC, et la purge ne prend
     que les lignes non supprimées : le refus de la RPC seul ne protégerait pas un dépôt en cours).
+    *Remplacé par la revue adverse finale 2, points 2 à 4 : la RPC passe d'abord, sous verrou, l'âge part
+    du dernier lien, et la purge repasse sur les lignes supprimées.*
     Migration `20261210212000` (non installée au 04/12 : réécrite, `CREATE OR REPLACE` à signature
     identique, porte candidat de `20261129500000` conservée, aucun DROP, DELETE ni TRUNCATE). Côté client,
     l'âge vient de la base (remplacé par la revue adverse finale du 04/12, point 2 : l'ancre de
@@ -553,9 +584,9 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     masquée chez l'auteur (`_inaboutisSupprimes`). Sur `depot_en_cours` (409), l'âge est lu à la base et
     l'abandon repart quand il passe la borne (illisible : 1 min plus tard) ; abandonné, le message reste
     masqué ; image confirmée entre-temps, elle revient ; échec vrai (réseau, refus du serveur, délai), la
-    bulle revient avec sa phrase et « Supprimer ». Plus aucune erreur avalée sur ce chemin. **Limite** :
-    la relance vit dans le fil ouvert ; fil fermé avant la borne, le message en attente revient à la
-    lecture suivante, « pas encore arrivée » puis « n'a pas abouti » avec « Supprimer » (point 2) ;
+    bulle revient avec sa phrase et « Supprimer ». Plus aucune erreur avalée sur ce chemin. La limite
+    d'alors (fil fermé avant la borne : le message revenait) est levée par la revue adverse finale 2,
+    point 1 (intention posée en base) ;
   - *point 4, la liste des miniatures en échec* (délai de 20 s, 5xx, réseau) : chaque photo confirmée sans
     adresse lance son repli et le secours du serveur au lieu du reflet sans fin ; si tout échoue, la bulle
     dit sa phrase avec « Réessayer ». La liste est relue au retour du réseau (`horsLigneProvider`). Captures R3 `liste-en-echec-*` (390 et 1440, fr et ar) ;
@@ -574,14 +605,42 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
   - *non joués par la CI* : `scenarios_images_messagerie.sql`, `scenarios_image_candidat.sql` et
     `scenarios_c3_photos_octets_debit.sql` ne sont pas nommés dans `ci.yml` (liste du directeur) : rejoués
     à la main sur un Postgres nu (stub, toutes les migrations, puis chaque scénario).
+- **Revue adverse finale 2 du 04/12 (tête 1081b4ab, 8 points), ce qui change** :
+  - *point 1, une photo supprimée revenait quand le fil était fermé* : l'intention d'abandon est posée en
+    base (§3.3 bis), colonne `abandon_demande_le` ; le message n'est plus rendu à son auteur, ni
+    confirmable, ni redemandable, et la purge retire ses objets après l'expiration de son dernier lien ;
+  - *point 2, la garde des 10 min ne couvrait pas une relance* : `message_image_demander` (branche de
+    redemande) pose `derniere_demande_le = clock_timestamp()` ; `age_s`, le refus d'`annuler` et la purge
+    partent de ce dernier lien (`cree_le` ne bouge pas : la limite de 20 par heure et le délai d'un jour
+    restent comptés depuis la première demande) ;
+  - *point 3, course entre annuler et une confirmation tardive* : RPC d'abord, sous verrou, retrait R2
+    seulement si elle rend vrai (§3.2, §3.3) ;
+  - *point 4, objets orphelins* : la purge repasse une fois sur les lignes `supprimee` jamais confirmées
+    après l'expiration de leur dernier lien (§6), colonne `objets_retires_le`, index partiel
+    `com_message_images_a_repasser` ;
+  - *point 5* : un dépôt que la base ne rend plus n'est lu comme abandonné qu'après relecture de son état
+    (confirmé entre-temps : jamais « n'a pas abouti ») ; l'âge n'est jamais lu pour un message qui n'est
+    pas de soi ;
+  - *point 6* : ce document et le commentaire de `annuler` disent ce que fait le code sans la migration
+    (500 `depot_impossible` pour le secours ; aucun refus d'un abandon récent, comme sur `main`) ;
+  - *point 7* : le test de la liste en échec vérifie l'image peinte (un `Image` à `MemoryImage` portant
+    les octets du secours, décodée, sans `cleEchec`), avec une contre-épreuve (d'autres octets ne passent
+    pas pour la photo) ;
+  - *point 8* : captures en thème sombre de la bulle violette et des états nouveaux, à 390 et 1440 ;
+  - scénarios : `scenarios_images_messagerie.sql` §8 bis (intention puis confirmation refusée, intention
+    puis purge après 10 min, un autre auteur refusé, relance après 10 min puis abandon refusé tant que le
+    nouveau lien est valable, contenu refusé puis purge après l'expiration du lien), 109 contrôles ;
+    `scenarios_image_candidat.sql` vieillit aussi `derniere_demande_le` ; la liste blanche des fonctions
+    volatiles nomme `message_image_poser_abandon`. Migration : 0 DELETE, 0 DROP, 0 TRUNCATE.
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
 - **À installer par le pilote** : la migration `20261210212000_c3_photos_octets_debit.sql` **avant** de
-  redéployer `message-images-lecture` (sans elle, le secours répond 503) **et** `message-image-depot`
-  (vérification du 04/12, point 2 : sans la migration, `age_s` manque et seule la RPC refuse, après le
-  retrait des objets ; revue adverse finale, point 1 : sans la migration,
-  `message_image_abandonner_contenu_refuse` manque et l'abandon d'un contenu refusé est journalisé en
-  échec, la ligne restant « en attente » jusqu'à la purge). Le client lit `age_s` directement : sans la
-  migration, l'âge est illisible et l'abandon n'est jamais dit. Le scénario
+  redéployer `message-images-lecture` (sans elle, `message_images_octets_debit` manque et le secours
+  répond **500 `depot_impossible`**, pas 503) **et** `message-image-depot` (sans la migration : le
+  `message_image_annuler` de production abandonne à tout âge, rien ne refuse un abandon récent, comme sur
+  `main` ; `message_image_abandonner_contenu_refuse` manque, l'abandon d'un contenu refusé est journalisé
+  en échec, rien n'est retiré et la ligne reste « en attente » jusqu'à la purge d'un jour). Le client lit
+  `age_s` directement : sans la migration, l'âge est illisible et l'abandon n'est jamais dit ; « Supprimer »
+  ne trouve pas `message_image_poser_abandon` et ne fait que l'`annuler` d'avant. Le scénario
   `supabase/tests/scenarios_c3_photos_octets_debit.sql` est à nommer dans `ci.yml`.

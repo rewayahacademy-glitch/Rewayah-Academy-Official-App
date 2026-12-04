@@ -13,6 +13,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -46,16 +47,19 @@ const ImageMessage _enAttente = ImageMessage(
   etat: EtatImageMessage.enAttente,
 );
 
-MessageFil _message({String id = 'm-attente', ImageMessage? image}) =>
-    MessageFil(
-      id: id,
-      auteur: 'Vous',
-      texte: '[image]',
-      horodatage: '10:04',
-      deSoi: true,
-      instant: DateTime.utc(2026, 12, 4, 10, 4),
-      image: image ?? _enAttente,
-    );
+MessageFil _message({
+  String id = 'm-attente',
+  ImageMessage? image,
+  bool deSoi = true,
+}) => MessageFil(
+  id: id,
+  auteur: deSoi ? 'Vous' : 'Amina',
+  texte: '[image]',
+  horodatage: '10:04',
+  deSoi: deSoi,
+  instant: DateTime.utc(2026, 12, 4, 10, 4),
+  image: image ?? _enAttente,
+);
 
 /// Le fil tel que les ecrans le posent : la source et l'annulation viennent
 /// de `imagesDuFil`, donc du port de production.
@@ -99,15 +103,18 @@ Future<void> _attendreMoteur(WidgetTester tester) async {
 
 void main() {
   late Uint8List png;
+  late Uint8List autre;
 
   setUpAll(() async {
     png = await fabriquerPng(160, 100);
+    autre = await fabriquerPng(40, 40);
   });
 
   group('point 2 : l\'age du depot vient de la base, par les providers de '
       'production', () {
     late List<String> rpc;
     late Object ageRendu;
+    String? etatLu;
 
     MessagesMetierSupabase port() => MessagesMetierSupabase(
       (String f, Map<String, dynamic> p) async {
@@ -123,13 +130,18 @@ void main() {
       libelles: const LibellesCommunicationSlang(),
       fonctions: (String f, Map<String, dynamic> corps) async =>
           <String, dynamic>{'images': <Object>[]},
+      lireDepot: (String id) async {
+        rpc.add('lire_etat');
+        final String? e = etatLu;
+        return e == null ? null : (etat: e, creeLe: null);
+      },
     );
 
-    Future<void> monter(WidgetTester tester) async {
+    Future<void> monter(WidgetTester tester, {bool deSoi = true}) async {
       fixerVue(tester, const Size(390, 844));
       await tester.pumpWidget(
         hoteTheme(
-          _FilDeProduction(<MessageFil>[_message()]),
+          _FilDeProduction(<MessageFil>[_message(deSoi: deSoi)]),
           surcharges: <Override>[
             portMessagesMetierProvider.overrideWithValue(port()),
           ],
@@ -140,7 +152,10 @@ void main() {
       await tester.pump();
     }
 
-    setUp(() => rpc = <String>[]);
+    setUp(() {
+      rpc = <String>[];
+      etatLu = null;
+    });
 
     testWidgets('la base dit 11 min : « n\'a pas abouti » et « Supprimer »', (
       WidgetTester tester,
@@ -173,15 +188,59 @@ void main() {
       expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
     });
 
-    testWidgets('la base ne rend plus le depot (plus d\'un jour) : « n\'a '
-        'pas abouti » et « Supprimer »', (WidgetTester tester) async {
+    testWidgets('la base ne rend plus le depot (plus d\'un jour) : l\'etat '
+        'relu dit « en attente », « n\'a pas abouti » et « Supprimer »', (
+      WidgetTester tester,
+    ) async {
+      ageRendu = const PostgrestException(
+        message: 'ImageIntentionIndisponible',
+        code: '42501',
+      );
+      etatLu = 'en_attente';
+      await monter(tester);
+      expect(rpc, contains('lire_etat'));
+      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
+    });
+
+    // Revue adverse finale 2 du 04/12, point 5 : un depot confirme entre la
+    // lecture du fil et celle de l'age n'est jamais lu comme abandonne.
+    testWidgets('la base ne rend plus le depot parce qu\'il est confirme : '
+        'jamais « n\'a pas abouti » ni « Supprimer »', (
+      WidgetTester tester,
+    ) async {
+      ageRendu = const PostgrestException(
+        message: 'ImageIntentionIndisponible',
+        code: '42501',
+      );
+      etatLu = 'confirmee';
+      await monter(tester);
+      await tester.pump(const Duration(minutes: 30));
+      expect(rpc, contains('lire_etat'));
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
+
+    testWidgets('etat illisible apres le refus : jamais l\'abandon', (
+      WidgetTester tester,
+    ) async {
       ageRendu = const PostgrestException(
         message: 'ImageIntentionIndisponible',
         code: '42501',
       );
       await monter(tester);
-      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
-      expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
+
+    testWidgets('message d\'un autre : l\'age du depot n\'est jamais lu', (
+      WidgetTester tester,
+    ) async {
+      ageRendu = 660;
+      await monter(tester, deSoi: false);
+      await tester.pump(const Duration(minutes: 30));
+      expect(rpc, isNot(contains('message_image_lire_depot')));
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
     });
 
     testWidgets('age illisible (panne de la base) : l\'attente seule, '
@@ -233,7 +292,8 @@ void main() {
       return source;
     }
 
-    Finder copieServeur() => find.byKey(const ValueKey<String>('message-srv-1'));
+    Finder copieServeur() =>
+        find.byKey(const ValueKey<String>('message-srv-1'));
 
     testWidgets('le serveur differe (depot_en_cours) : la copie du serveur '
         'reste masquee, l\'abandon repart a la borne et aboutit', (
@@ -329,6 +389,27 @@ void main() {
       expect(source.listes, 1);
       expect(source.secours, isNotEmpty);
       expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+      // Revue adverse finale 2 du 04/12, point 7 : l'image est vraiment
+      // peinte, avec les octets du secours, et aucune phrase d'echec.
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+      expect(_imagePeinte(png), findsOne);
+      expect(
+        find.byWidgetPredicate((Widget w) => w is RawImage && w.image != null),
+        findsOne,
+        reason: 'les octets sont decodes et peints',
+      );
+    });
+
+    // Contre-epreuve du point 7 : un secours qui rend d'autres octets ne
+    // passe pas pour la photo attendue.
+    testWidgets('contre-epreuve : d\'autres octets ne passent pas pour la '
+        'photo', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      final _ListeEnPanne source = _ListeEnPanne(autre);
+      await tester.pumpWidget(fil(source, const <Override>[]));
+      await _laisserCharger(tester);
+      expect(_imagePeinte(png), findsNothing);
+      expect(_imagePeinte(autre), findsOne);
     });
 
     testWidgets('la liste et les secours echouent : la phrase et '
@@ -347,16 +428,166 @@ void main() {
       await _laisserCharger(tester);
       expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
       expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      expect(_imagePeinte(png), findsNothing);
       expect(find.text(t.commun.reessayer), findsOne);
       expect(source.listes, 1);
       reseau.etat(true);
       await _laisserCharger(tester);
       reseau.etat(false);
       await _laisserCharger(tester);
-      expect(source.listes, 2, reason: 'la liste est relue au retour du reseau');
+      expect(
+        source.listes,
+        2,
+        reason: 'la liste est relue au retour du reseau',
+      );
+    });
+  });
+
+  // Revue adverse finale 2 du 04/12, point 1 : « Supprimer » pose d'abord
+  // l'intention en base ; l'abandon par la fonction Edge n'est plus qu'une
+  // acceleration.
+  group('point 1 (revue 2) : l\'intention d\'abandon est posee en base', () {
+    late List<String> appels;
+
+    MessagesMetierSupabase port({
+      required Object intention,
+      Object? annuler,
+      String? etatLu,
+    }) => MessagesMetierSupabase(
+      (String f, Map<String, dynamic> p) async {
+        appels.add(f);
+        if (f == 'message_image_poser_abandon') {
+          expect(p['p_image_id'], _imageId);
+          final Object i = intention;
+          if (i is PostgrestException) throw i;
+          return i;
+        }
+        return <String, dynamic>{};
+      },
+      libelles: const LibellesCommunicationSlang(),
+      fonctions: (String f, Map<String, dynamic> corps) async {
+        appels.add('edge:${corps['action']}');
+        final Object? a = annuler;
+        if (a is EchecImage) throw a;
+        return (a as Map<String, dynamic>?) ??
+            <String, dynamic>{'annule': true};
+      },
+      lireDepot: (String id) async =>
+          etatLu == null ? null : (etat: etatLu, creeLe: null),
+    );
+
+    setUp(() => appels = <String>[]);
+
+    const Map<String, dynamic> posee = <String, dynamic>{
+      'image_id': _imageId,
+      'etat': 'en_attente',
+      'abandon_demande': true,
+    };
+
+    test('intention posee puis retrait accepte : abandonne, l\'intention '
+        'part avant la fonction Edge', () async {
+      final IssueAbandon issue = await port(intention: posee)
+          .abandonnerDepotImage(_imageId);
+      expect(issue, IssueAbandon.abandonne);
+      expect(appels, <String>['message_image_poser_abandon', 'edge:annuler']);
+    });
+
+    test('intention posee, retrait differe sous 10 min : depot_en_cours, le '
+        'fil relancera (acceleration)', () async {
+      await expectLater(
+        port(
+          intention: posee,
+          annuler: const EchecImage(RefusImage.depotEnCours),
+        ).abandonnerDepotImage(_imageId),
+        throwsA(
+          isA<EchecImage>().having(
+            (EchecImage e) => e.refus,
+            'refus',
+            RefusImage.depotEnCours,
+          ),
+        ),
+      );
+    });
+
+    test('intention posee, retrait en panne : abandonne quand meme (la purge '
+        'retirera les objets)', () async {
+      final IssueAbandon issue = await port(
+        intention: posee,
+        annuler: const EchecImage(RefusImage.stockageIndisponible),
+      ).abandonnerDepotImage(_imageId);
+      expect(issue, IssueAbandon.abandonne);
+    });
+
+    test(
+      'l\'image etait confirmee : elle s\'affiche, rien n\'est retire',
+      () async {
+        final IssueAbandon issue = await port(
+          intention: <String, dynamic>{
+            'image_id': _imageId,
+            'etat': 'confirmee',
+            'abandon_demande': false,
+          },
+        ).abandonnerDepotImage(_imageId);
+        expect(issue, IssueAbandon.confirmee);
+        expect(appels, <String>['message_image_poser_abandon']);
+      },
+    );
+
+    test('deja retiree : le message n\'est plus montre', () async {
+      final IssueAbandon issue = await port(
+        intention: <String, dynamic>{
+          'image_id': _imageId,
+          'etat': 'supprimee',
+          'abandon_demande': true,
+        },
+      ).abandonnerDepotImage(_imageId);
+      expect(issue, IssueAbandon.retiree);
+      expect(appels, <String>['message_image_poser_abandon']);
+    });
+
+    test('intention refusee par la base : la cause vraie, jamais la '
+        'connexion, et rien n\'est retire', () async {
+      await expectLater(
+        port(
+          intention: const PostgrestException(
+            message: 'ImageIntentionIndisponible',
+            code: '42501',
+          ),
+        ).abandonnerDepotImage(_imageId),
+        throwsA(
+          isA<EchecImage>().having(
+            (EchecImage e) => e.refus,
+            'refus',
+            RefusImage.depotIndisponible,
+          ),
+        ),
+      );
+      expect(appels, <String>['message_image_poser_abandon']);
+    });
+
+    test('sans la migration (fonction absente) : l\'abandon par la fonction '
+        'Edge seul, comme avant', () async {
+      final IssueAbandon issue = await port(
+        intention: const PostgrestException(
+          message: 'Could not find the function',
+          code: 'PGRST202',
+        ),
+      ).abandonnerDepotImage(_imageId);
+      expect(issue, IssueAbandon.abandonne);
+      expect(appels, <String>['message_image_poser_abandon', 'edge:annuler']);
     });
   });
 }
+
+/// Une image peinte depuis les octets [octets] (jamais une adresse). La bulle
+/// decode a sa taille (`cacheWidth`) : la `MemoryImage` est dans une
+/// `ResizeImage`.
+Finder _imagePeinte(Uint8List octets) => find.byWidgetPredicate((Widget w) {
+  if (w is! Image) return false;
+  ImageProvider<Object> p = w.image;
+  if (p is ResizeImage) p = p.imageProvider;
+  return p is MemoryImage && listEquals(p.bytes, octets);
+});
 
 /// Une source dont l'abandon repond, dans l'ordre, [reponses], et dont la
 /// base rend [age] pour le depot.

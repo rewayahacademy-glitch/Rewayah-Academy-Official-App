@@ -283,9 +283,19 @@ void main() {
     setUp(masquerRubanDebug);
 
     for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
-      for (final double largeur in <double>[390, 1440]) {
+      // Revue adverse finale 2 du 04/12, point 8 : le theme sombre (bulle
+      // violette, etats en attente et en echec), a 390 et 1440, en francais.
+      for (final (double largeur, bool sombre) in <(double, bool)>[
+        (390, false),
+        (1440, false),
+        (390, true),
+        (1440, true),
+      ]) {
+        if (sombre && langue == AppLocale.ar) continue;
         final bool ar = langue == AppLocale.ar;
-        final String suffixe = '${largeur.toInt()}-${langue.languageCode}';
+        final String suffixe =
+            '${largeur.toInt()}-${langue.languageCode}${sombre ? '-sombre' : ''}';
+        final ThemeMode theme = sombre ? ThemeMode.dark : ThemeMode.light;
         testWidgets('fil et apercu $suffixe', (WidgetTester tester) async {
           fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
@@ -296,6 +306,7 @@ void main() {
           });
           await tester.pumpWidget(
             hoteCapture(
+              themeMode: theme,
               Scaffold(
                 body: SafeArea(
                   child: Column(
@@ -374,106 +385,112 @@ void main() {
           await capturerVue(tester, 'C3-PHOTOS/apercu-$suffixe');
         });
 
-        testWidgets('etats en echec $suffixe', (WidgetTester tester) async {
-          fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
-          await tester.runAsync(() => LocaleSettings.setLocale(langue));
-          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
-          int choix = 0;
-          await tester.pumpWidget(
-            hoteCapture(
-              Scaffold(
-                body: SafeArea(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      BarreConversation.libre(
-                        titre: 'Amina',
-                        ligne: ar ? 'ولية أمر' : 'Parent',
-                      ),
-                      Expanded(
-                        child: FilDiscussion(
-                          pleinEcran: true,
-                          messages: <MessageFil>[
-                            MessageFil(
-                              id: 'm2',
-                              auteur: 'Amina',
-                              texte: '[image]',
-                              horodatage: '10:02',
-                              deSoi: false,
-                              instant: DateTime.utc(2026, 12, 3, 10, 2),
-                              image: _recue,
-                            ),
-                            MessageFil(
-                              id: 'm3',
-                              auteur: 'Vous',
-                              texte: '[image]',
-                              horodatage: '10:04',
-                              deSoi: true,
-                              instant: DateTime.utc(2026, 12, 3, 10, 4),
-                              image: _envoyee,
-                            ),
-                          ],
-                          textes: textesFilCommunication(),
-                          onEnvoyer: (String _) async {},
-                          images: _SourceEnEchec(<String>[
-                            _recue.id,
-                            _envoyee.id,
-                          ], plafond: _envoyee.id),
-                          deuxChoixPhoto: false,
-                          // Le premier choix : acces refuse ; le second : un
-                          // selecteur deja ouvert.
-                          choisirImage: (SourceImage _) async {
-                            choix++;
-                            throw PlatformException(
-                              code: choix == 1
-                                  ? 'photo_access_denied'
-                                  : 'already_active',
-                            );
-                          },
-                          onEnvoyerImage: (
-                            String _,
-                            String _,
-                            ImagePrete _,
-                            ProgressionImage _,
-                          ) async {},
+        if (!sombre) {
+          testWidgets('etats en echec $suffixe', (WidgetTester tester) async {
+            fixerVueCapture(
+              tester,
+              Size(largeur, largeur < 600 ? 844 : 900),
+              1,
+            );
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+            int choix = 0;
+            await tester.pumpWidget(
+              hoteCapture(
+                Scaffold(
+                  body: SafeArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        BarreConversation.libre(
+                          titre: 'Amina',
+                          ligne: ar ? 'ولية أمر' : 'Parent',
                         ),
-                      ),
-                    ],
+                        Expanded(
+                          child: FilDiscussion(
+                            pleinEcran: true,
+                            messages: <MessageFil>[
+                              MessageFil(
+                                id: 'm2',
+                                auteur: 'Amina',
+                                texte: '[image]',
+                                horodatage: '10:02',
+                                deSoi: false,
+                                instant: DateTime.utc(2026, 12, 3, 10, 2),
+                                image: _recue,
+                              ),
+                              MessageFil(
+                                id: 'm3',
+                                auteur: 'Vous',
+                                texte: '[image]',
+                                horodatage: '10:04',
+                                deSoi: true,
+                                instant: DateTime.utc(2026, 12, 3, 10, 4),
+                                image: _envoyee,
+                              ),
+                            ],
+                            textes: textesFilCommunication(),
+                            onEnvoyer: (String _) async {},
+                            images: _SourceEnEchec(<String>[
+                              _recue.id,
+                              _envoyee.id,
+                            ], plafond: _envoyee.id),
+                            deuxChoixPhoto: false,
+                            // Le premier choix : acces refuse ; le second : un
+                            // selecteur deja ouvert.
+                            choisirImage: (SourceImage _) async {
+                              choix++;
+                              throw PlatformException(
+                                code: choix == 1
+                                    ? 'photo_access_denied'
+                                    : 'already_active',
+                              );
+                            },
+                            onEnvoyerImage: (
+                              String _,
+                              String _,
+                              ImagePrete _,
+                              ProgressionImage _,
+                            ) async {},
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-          await _laisserCharger(tester);
-          await _laisserCharger(tester);
-          expect(find.byKey(ImageDeBulle.cleEchec), findsNWidgets(2));
-          await capturerVue(tester, 'C3-PHOTOS/echec-fil-$suffixe');
+            );
+            await _laisserCharger(tester);
+            await _laisserCharger(tester);
+            expect(find.byKey(ImageDeBulle.cleEchec), findsNWidgets(2));
+            await capturerVue(tester, 'C3-PHOTOS/echec-fil-$suffixe');
 
-          // L'apercu en grand de la photo envoyee : ni adresse ni octets.
-          final Finder bulle = find.byType(ImageDeBulle).first;
-          await tester.tapAt(tester.getTopLeft(bulle) + const Offset(16, 16));
-          await tester.pump();
-          await stabiliser(tester);
-          await _laisserCharger(tester);
-          await tester.pump(AppDelais.requeteMax);
-          await _laisserCharger(tester);
-          expect(find.byKey(ImageDeBulle.cleEchec), findsWidgets);
-          await capturerVue(tester, 'C3-PHOTOS/echec-apercu-$suffixe');
-          tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-          await tester.pump();
-          await stabiliser(tester);
+            // L'apercu en grand de la photo envoyee : ni adresse ni octets.
+            final Finder bulle = find.byType(ImageDeBulle).first;
+            await tester.tapAt(tester.getTopLeft(bulle) + const Offset(16, 16));
+            await tester.pump();
+            await stabiliser(tester);
+            await _laisserCharger(tester);
+            await tester.pump(AppDelais.requeteMax);
+            await _laisserCharger(tester);
+            expect(find.byKey(ImageDeBulle.cleEchec), findsWidgets);
+            await capturerVue(tester, 'C3-PHOTOS/echec-apercu-$suffixe');
+            tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+            await tester.pump();
+            await stabiliser(tester);
 
-          await tester.tap(find.byKey(FilDiscussion.cleImage));
-          await tester.pump();
-          await tester.pump();
-          expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
-          await capturerVue(tester, 'C3-PHOTOS/choix-refuse-$suffixe');
-          await tester.tap(find.byKey(FilDiscussion.cleImage));
-          await tester.pump();
-          await tester.pump();
-          expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
-          await capturerVue(tester, 'C3-PHOTOS/choix-echec-$suffixe');
-        });
+            await tester.tap(find.byKey(FilDiscussion.cleImage));
+            await tester.pump();
+            await tester.pump();
+            expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
+            await capturerVue(tester, 'C3-PHOTOS/choix-refuse-$suffixe');
+            await tester.tap(find.byKey(FilDiscussion.cleImage));
+            await tester.pump();
+            await tester.pump();
+            expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
+            await capturerVue(tester, 'C3-PHOTOS/choix-echec-$suffixe');
+          });
+        }
 
         testWidgets('envoi non abouti $suffixe', (WidgetTester tester) async {
           fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
@@ -494,6 +511,7 @@ void main() {
           );
           await tester.pumpWidget(
             hoteCapture(
+              themeMode: theme,
               Scaffold(
                 body: SafeArea(
                   child: Column(
@@ -576,6 +594,7 @@ void main() {
           );
           await tester.pumpWidget(
             hoteCapture(
+              themeMode: theme,
               Scaffold(
                 body: SafeArea(
                   child: Column(
@@ -618,92 +637,8 @@ void main() {
           await capturerVue(tester, 'C3-PHOTOS/liste-en-echec-$suffixe');
         });
 
-        testWidgets('cadre d\'erreur sur miniature peinte $suffixe', (
-          WidgetTester tester,
-        ) async {
-          fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
-          await tester.runAsync(() => LocaleSettings.setLocale(langue));
-          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
-          // Le composant de l'apercu, ImageDeBulle, isole : dans l'apercu reel
-          // ce cadre ne dure que le temps du repli (la miniature deja lue,
-          // rendue aussitot) ; ici le repli ne repond pas, pour le montrer.
-          final double l = largeur < 600 ? largeur - 32 : 640;
-          Widget monter(AdresseImage adresse) => hoteCapture(
-            Scaffold(
-              body: Center(
-                child: ImageDeBulle(
-                  image: _envoyee,
-                  taille: TailleImageBulle(l, l * 3 / 4),
-                  adresse: adresse,
-                  secoursComplet: () async =>
-                      throw const EchecImage(RefusImage.reseau),
-                  repli: () => Completer<AdresseImage?>().future,
-                ),
-              ),
-            ),
-          );
-          await tester.pumpWidget(
-            monter(
-              AdresseImage(
-                url: 'https://r2.test/fil/img-envoyee/miniature.webp',
-                expireLe: DateTime.utc(2099),
-                octets: jour,
-              ),
-            ),
-          );
-          await _laisserCharger(tester);
-          // L'image complete (un autre objet) ne se lit pas, et le serveur ne
-          // la rend pas.
-          await tester.pumpWidget(
-            monter(_illisible('https://r2.test/fil/img-envoyee/image.webp')),
-          );
-          await _laisserCharger(tester);
-          await _laisserCharger(tester);
-          expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
-          expect(
-            find.byKey(const ValueKey<String>('image-bulle-dessous')),
-            findsOne,
-          );
-          await capturerVue(
-            tester,
-            'C3-PHOTOS/cadre-erreur-miniature-$suffixe',
-          );
-        });
-
-        // Une capture par phrase d'« Enregistrer » : le nom, le secours du
-        // serveur, le refus du navigateur, hors ligne.
-        for (final (String, Future<AdresseImage?> Function(), bool, bool) c
-            in <(String, Future<AdresseImage?> Function(), bool, bool)>[
-              (
-                'limite',
-                () async => throw const EchecImage(RefusImage.limiteLecture),
-                false,
-                false,
-              ),
-              (
-                'serveur',
-                () async =>
-                    throw const EchecImage(RefusImage.stockageIndisponible),
-                false,
-                false,
-              ),
-              (
-                'delai',
-                () async => throw TimeoutException('lecture'),
-                false,
-                false,
-              ),
-              (
-                'hors-ligne',
-                () async =>
-                    throw const EchecImage(RefusImage.stockageIndisponible),
-                false,
-                true,
-              ),
-              ('absente', () async => null, false, false),
-              ('appareil', () async => _peinte(jour), true, false),
-            ]) {
-          testWidgets('enregistrer ${c.$1} $suffixe', (
+        if (!sombre) {
+          testWidgets('cadre d\'erreur sur miniature peinte $suffixe', (
             WidgetTester tester,
           ) async {
             fixerVueCapture(
@@ -713,29 +648,124 @@ void main() {
             );
             await tester.runAsync(() => LocaleSettings.setLocale(langue));
             addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
-            await tester.pumpWidget(
-              hoteCapture(
-                ApercuImage(
-                  image: _envoyee,
-                  miniature: _peinte(jour),
-                  adresseComplete: () async => null,
-                  secoursComplet: c.$2,
+            // Le composant de l'apercu, ImageDeBulle, isole : dans l'apercu reel
+            // ce cadre ne dure que le temps du repli (la miniature deja lue,
+            // rendue aussitot) ; ici le repli ne repond pas, pour le montrer.
+            final double l = largeur < 600 ? largeur - 32 : 640;
+            Widget monter(AdresseImage adresse) => hoteCapture(
+              Scaffold(
+                body: Center(
+                  child: ImageDeBulle(
+                    image: _envoyee,
+                    taille: TailleImageBulle(l, l * 3 / 4),
+                    adresse: adresse,
+                    secoursComplet: () async =>
+                        throw const EchecImage(RefusImage.reseau),
+                    repli: () => Completer<AdresseImage?>().future,
+                  ),
                 ),
-                surcharges: <Override>[
-                  portEnregistrementFichierProvider.overrideWithValue(
-                    _Enregistrement(refuse: c.$3),
-                  ),
-                  horsLigneProvider.overrideWith(
-                    (Ref _) => Stream<bool>.value(c.$4),
-                  ),
-                ],
+              ),
+            );
+            await tester.pumpWidget(
+              monter(
+                AdresseImage(
+                  url: 'https://r2.test/fil/img-envoyee/miniature.webp',
+                  expireLe: DateTime.utc(2099),
+                  octets: jour,
+                ),
               ),
             );
             await _laisserCharger(tester);
-            await tester.tap(find.byKey(ApercuImage.cleEnregistrer));
+            // L'image complete (un autre objet) ne se lit pas, et le serveur ne
+            // la rend pas.
+            await tester.pumpWidget(
+              monter(_illisible('https://r2.test/fil/img-envoyee/image.webp')),
+            );
             await _laisserCharger(tester);
-            await capturerVue(tester, 'C3-PHOTOS/enregistrer-${c.$1}-$suffixe');
+            await _laisserCharger(tester);
+            expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+            expect(
+              find.byKey(const ValueKey<String>('image-bulle-dessous')),
+              findsOne,
+            );
+            await capturerVue(
+              tester,
+              'C3-PHOTOS/cadre-erreur-miniature-$suffixe',
+            );
           });
+        }
+
+        // Une capture par phrase d'« Enregistrer » : le nom, le secours du
+        // serveur, le refus du navigateur, hors ligne.
+        if (!sombre) {
+          for (final (String, Future<AdresseImage?> Function(), bool, bool) c
+              in <(String, Future<AdresseImage?> Function(), bool, bool)>[
+                (
+                  'limite',
+                  () async => throw const EchecImage(RefusImage.limiteLecture),
+                  false,
+                  false,
+                ),
+                (
+                  'serveur',
+                  () async =>
+                      throw const EchecImage(RefusImage.stockageIndisponible),
+                  false,
+                  false,
+                ),
+                (
+                  'delai',
+                  () async => throw TimeoutException('lecture'),
+                  false,
+                  false,
+                ),
+                (
+                  'hors-ligne',
+                  () async =>
+                      throw const EchecImage(RefusImage.stockageIndisponible),
+                  false,
+                  true,
+                ),
+                ('absente', () async => null, false, false),
+                ('appareil', () async => _peinte(jour), true, false),
+              ]) {
+            testWidgets('enregistrer ${c.$1} $suffixe', (
+              WidgetTester tester,
+            ) async {
+              fixerVueCapture(
+                tester,
+                Size(largeur, largeur < 600 ? 844 : 900),
+                1,
+              );
+              await tester.runAsync(() => LocaleSettings.setLocale(langue));
+              addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+              await tester.pumpWidget(
+                hoteCapture(
+                  ApercuImage(
+                    image: _envoyee,
+                    miniature: _peinte(jour),
+                    adresseComplete: () async => null,
+                    secoursComplet: c.$2,
+                  ),
+                  surcharges: <Override>[
+                    portEnregistrementFichierProvider.overrideWithValue(
+                      _Enregistrement(refuse: c.$3),
+                    ),
+                    horsLigneProvider.overrideWith(
+                      (Ref _) => Stream<bool>.value(c.$4),
+                    ),
+                  ],
+                ),
+              );
+              await _laisserCharger(tester);
+              await tester.tap(find.byKey(ApercuImage.cleEnregistrer));
+              await _laisserCharger(tester);
+              await capturerVue(
+                tester,
+                'C3-PHOTOS/enregistrer-${c.$1}-$suffixe',
+              );
+            });
+          }
         }
       }
     }

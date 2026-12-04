@@ -41,6 +41,7 @@ import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/com_messages/images_du_fil.dart';
 import 'package:rewayah_academy/features/com_messages/messages_metier_supabase.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/hote_theme.dart';
 import '../../support/image_png.dart';
@@ -1774,7 +1775,10 @@ void main() {
       expect(find.byType(ImageDeBulle), findsNothing);
     });
 
-    testWidgets('point 1 : chez un autre que l\'auteur, l\'envoi non abouti '
+    // Revue adverse finale 2, point 5 : l'age d'un message qui n'est pas a
+    // soi n'est jamais lu ; la bulle garde l'attente (le fil du serveur ne
+    // rend d'ailleurs pas le depot en attente d'un autre).
+    testWidgets('point 1 : chez un autre que l\'auteur, l\'attente seule, '
         'sans « Supprimer »', (WidgetTester tester) async {
       await monter(
         tester,
@@ -1784,7 +1788,8 @@ void main() {
         ),
         deSoi: false,
       );
-      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
+      expect(find.text(t.com.messages.images.envoiAttente), findsOne);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
       expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
     });
 
@@ -2316,14 +2321,22 @@ void main() {
     });
 
     // Verification du 04/12, point 1 : `depot_indisponible` (410) n'est pas
-    // une panne ; l'etat de l'image est relu.
+    // une panne ; l'etat de l'image est relu. Revue adverse finale 2 : ces
+    // cas sont ceux de l'abandon par la fonction Edge seule, sans la fonction
+    // d'intention (`message_image_poser_abandon` absente : PGRST202).
     group('verification point 1, l\'adaptateur', () {
       const String img = '7c400000-0000-4000-8000-0000000000a1';
       MessagesMetierSupabase adaptateur(
         Future<Map<String, dynamic>> Function() annuler,
         ({String etat, DateTime? creeLe})? lu,
       ) => MessagesMetierSupabase(
-        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        (String f, Map<String, dynamic> x) async =>
+            f == 'message_image_poser_abandon'
+            ? throw const PostgrestException(
+                message: 'Could not find the function',
+                code: 'PGRST202',
+              )
+            : <String, dynamic>{},
         libelles: const LibellesCommunicationSlang(),
         fonctions: (String f, Map<String, dynamic> corps) => annuler(),
         lireDepot: (String id) async => lu,

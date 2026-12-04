@@ -1806,10 +1806,12 @@ class _FilDiscussionState extends State<FilDiscussion> {
     final DepotsEnAttenteFil? depots = _depots;
     if (depots == null || _agesDepots.containsKey(i.id)) return;
     _agesDepots[i.id] = null;
-    depots.ageDepot(i.id).then<void>(
-      (Duration? age) => _ageLu(i.id, age),
-      onError: (Object _) => _ageLu(i.id, null),
-    );
+    depots
+        .ageDepot(i.id)
+        .then<void>(
+          (Duration? age) => _ageLu(i.id, age),
+          onError: (Object _) => _ageLu(i.id, null),
+        );
   }
 
   void _ageLu(String imageId, Duration? age) {
@@ -1865,11 +1867,12 @@ class _FilDiscussionState extends State<FilDiscussion> {
   }
 
   /// Revue adverse finale du 04/12, point 3 : abandonne le depot [imageId]
-  /// du message [idMessage] et en tire la suite. Le serveur differe un
-  /// abandon de moins de 10 minutes (`depot_en_cours`) : le message reste
-  /// masque pour son auteur et l'abandon est relance quand l'age rendu par la
-  /// base passe la borne. Un echec vrai fait revenir la bulle, avec sa phrase
-  /// et « Supprimer ».
+  /// du message [idMessage] et en tire la suite. La source pose d'abord
+  /// l'intention en base (revue adverse finale 2, point 1) ; le serveur
+  /// differe le retrait d'un depot de moins de 10 minutes (`depot_en_cours`) :
+  /// le message reste masque pour son auteur et l'abandon est relance quand
+  /// l'age rendu par la base passe la borne. Un echec vrai (intention non
+  /// enregistree) fait revenir la bulle, avec sa phrase et « Supprimer ».
   Future<void> _abandonnerDepot(String idMessage, String imageId) async {
     final Future<IssueAbandon> Function(String)? abandonner = _abandonner;
     if (abandonner == null) return;
@@ -1900,9 +1903,13 @@ class _FilDiscussionState extends State<FilDiscussion> {
     }
   }
 
-  /// Le serveur a differe l'abandon : le message reste masque, et l'abandon
-  /// repart quand l'age du depot rendu par la base passe la borne ; age
-  /// illisible, apres [AppDelais.relectureAgeDepot].
+  /// Le serveur a differe le retrait (`depot_en_cours`) : l'intention
+  /// d'abandon est deja posee EN BASE (revue adverse finale 2, point 1), le
+  /// message n'est plus rendu a son auteur, fil ferme ou non, et la purge
+  /// retirera les objets. Le message reste masque ici, et l'abandon repart
+  /// quand l'age du depot rendu par la base passe la borne, pour retirer les
+  /// objets plus tot : une acceleration, rien de plus. Age illisible : apres
+  /// [AppDelais.relectureAgeDepot].
   Future<void> _differerAbandon(String idMessage, String imageId) async {
     if (!mounted) return;
     setState(() {
@@ -2207,7 +2214,9 @@ class _FilDiscussionState extends State<FilDiscussion> {
       final ImageMessage? enAttente = image?.etat == EtatImageMessage.enAttente
           ? image
           : null;
-      if (enAttente != null) _lireAgeDepot(enAttente);
+      // Revue adverse finale 2 du 04/12, point 5 : l'age d'un depot ne se lit
+      // que pour un message de soi (la base ne le rend qu'a son auteur).
+      if (enAttente != null && m.deSoi) _lireAgeDepot(enAttente);
       // Revue adverse finale du 04/12, point 3 : une suppression qui a
       // echoue pour une cause vraie rend la bulle et « Supprimer ».
       final bool inaboutie =

@@ -260,6 +260,8 @@ declare
     'message_image_demander(uuid,text,bigint,text,bigint,integer,integer,text)',
     'message_image_confirmer(uuid,text,text,text,text)',
     'message_image_annuler(uuid)',
+    -- C3 (revue adverse finale 2 du 04/12/2026, 20261210212000) : l'auteur pose l'intention d'abandon de SON depot en attente. Garde positive app_account_valid() ou candidat de MESSAGES-CANDIDAT, et auteur = auth.uid() (42501 sinon). Ce qu'elle ecrit : abandon_demande_le de cette seule ligne, une fois.
+    'message_image_poser_abandon(uuid)',
     'aimer_message(uuid)',
     'ne_plus_aimer_message(uuid)',
     'com_fil_pour_objet(text,uuid)',
