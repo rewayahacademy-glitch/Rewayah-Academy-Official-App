@@ -20945,7 +20945,9 @@
     "miseAJourTitre": "Updating the app",
     "scene": "Praxis in front of the Rewayah door",
     "ditLent": "One more moment, almost there.",
-    "ditMiseAJour": "Here we go. I'll take care of it."
+    "ditMiseAJour": "Here we go. I'll take care of it.",
+    "miseAJourLente": "Loading is slow…",
+    "recharger": "Reload"
   },
   "horairesMinutes": {
     "indice": "For example 21:30",

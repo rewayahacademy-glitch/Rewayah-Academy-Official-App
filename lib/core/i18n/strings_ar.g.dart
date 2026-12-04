@@ -2974,6 +2974,8 @@ class _Traductions$chargementPraxis$ar extends Traductions$chargementPraxis$fr {
 	@override String get scene => 'Praxis أمام باب Rewayah';
 	@override String get ditLent => 'لحظة من فضلك، اقتربنا';
 	@override String get ditMiseAJour => 'بدأنا. اترك الأمر لي';
+	@override String get miseAJourLente => 'التحميل بطيء…';
+	@override String get recharger => 'إعادة التحميل';
 }
 
 // Path: horairesMinutes
@@ -52412,6 +52414,8 @@ extension on TraductionsAr {
 			'chargementPraxis.scene' => 'Praxis أمام باب Rewayah',
 			'chargementPraxis.ditLent' => 'لحظة من فضلك، اقتربنا',
 			'chargementPraxis.ditMiseAJour' => 'بدأنا. اترك الأمر لي',
+			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
+			'chargementPraxis.recharger' => 'إعادة التحميل',
 			'horairesMinutes.indice' => 'مثلًا 21:30',
 			'horairesMinutes.invalide' => 'اكتب الساعة ودقائقها (00 أو 15 أو 30 أو 45)، مثلًا 21:30.',
 			'horairesMinutes.minuteRefusee' => 'لا يقبل الخادم إلا الدقائق 00 أو 15 أو 30 أو 45. اختر واحدة منها.',

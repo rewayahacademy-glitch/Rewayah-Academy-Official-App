@@ -14,14 +14,15 @@
 //
 // Jamais pendant une seance : l'avis ne se montre pas dans la salle ni
 // pendant un appel ([BandeauNouvelleVersion]), et la mise a jour au retour
-// l'exclut ([miseAJourAuRetour]). Et si le navigateur refuse tout de meme de
-// recharger (sa question « Quitter le site ? », reponse « Rester »), aucune
-// page ne part : sans `pagehide` [attenteDepartPage] apres le rechargement
-// (12 s, plus que le pire cas du service worker), l'ecran se retire
-// ([MiseAJourEnCours.annuler]) ; l'application reste utilisable, jamais
-// figee derriere Praxis. Tant que l'ecran est pose, l'application dessous ne
-// recoit ni toucher ni clavier : rien ne s'ouvre (une classe rejointe serait
-// coupee par le rechargement encore en vol).
+// l'exclut ([miseAJourAuRetour]). Sans `pagehide` [attenteDepartPage] apres
+// le rechargement (12 s, plus que le pire cas du service worker), l'ecran
+// reste (revue finale du 04/12/2026 : un rechargement lent est peut-etre
+// encore en vol, rendre la main serait faux) : « Le chargement est lent… »
+// et « Recharger », qui relance le rechargement. Le navigateur ne donne aucun
+// signal fiable d'une navigation echouee : l'ecran ne se retire donc jamais
+// de lui-meme. Tant qu'il est pose, l'application dessous ne recoit ni
+// toucher ni clavier : rien ne s'ouvre (une classe rejointe serait coupee
+// par le rechargement encore en vol).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ import '../theme/app_palette.dart';
 import '../vivant/entree/gestes_praxis.dart';
 import '../vivant/entree/scene_entree.dart';
 import '../vivant/entree/scene_pleine.dart';
+import '../widgets/action_principale.dart';
 import 'page_quittee.dart';
 
 /// Le temps le plus long que l'ecran de mise a jour attend Praxis avant de
@@ -42,7 +44,8 @@ import 'page_quittee.dart';
 const Duration attenteMiseAJourMax = Duration(seconds: 4);
 
 /// Le temps laisse a la page pour partir apres le rechargement ; passe ce
-/// delai sans `pagehide`, le rechargement a ete refuse ([AppDelais.departPage]).
+/// delai sans `pagehide`, le chargement est lent : l'ecran le dit et propose
+/// « Recharger » ([AppDelais.departPage]).
 const Duration attenteDepartPage = AppDelais.departPage;
 
 /// Vrai une fois la mise a jour lancee : l'ecran de mise a jour est pose et
@@ -57,9 +60,6 @@ class MiseAJourEnCours extends Notifier<bool> {
 
   /// Lance la mise a jour : l'ecran se pose, puis la page se recharge.
   void lancer() => state = true;
-
-  /// Retire l'ecran : le rechargement n'a pas eu lieu.
-  void annuler() => state = false;
 }
 
 /// La couche de la mise a jour, posee une fois au-dessus de tous les ecrans
@@ -88,17 +88,18 @@ class CoucheMiseAJour extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        // Ecran pose : l'application dessous ne recoit plus le clavier (le
-        // toucher, l'ecran le prend : [AbsorbPointer]).
-        ExcludeFocus(excluding: enCours, child: child),
+        // Ecran pose : l'application dessous ne recoit ni toucher ni clavier ;
+        // l'ecran garde les siens (« Recharger », quand le chargement est
+        // lent).
+        AbsorbPointer(
+          absorbing: enCours,
+          child: ExcludeFocus(excluding: enCours, child: child),
+        ),
         if (enCours)
           Positioned.fill(
-            child: AbsorbPointer(
-              child: EcranMiseAJourPraxis(
-                recharger: recharger,
-                ecouterDepart: ecouterDepart,
-                surRefus: ref.read(miseAJourEnCoursProvider.notifier).annuler,
-              ),
+            child: EcranMiseAJourPraxis(
+              recharger: recharger,
+              ecouterDepart: ecouterDepart,
             ),
           ),
       ],
@@ -112,7 +113,6 @@ class EcranMiseAJourPraxis extends StatefulWidget {
   const EcranMiseAJourPraxis({
     required this.recharger,
     this.ecouterDepart = ecouterPageQuittee,
-    this.surRefus,
     super.key,
   });
 
@@ -122,12 +122,11 @@ class EcranMiseAJourPraxis extends StatefulWidget {
   /// L'ecoute du depart de la page (`pagehide`) ; rend de quoi l'oublier.
   final void Function() Function(void Function()) ecouterDepart;
 
-  /// Appele quand la page n'est pas partie [attenteDepartPage] apres le
-  /// rechargement : l'ecran se retire.
-  final VoidCallback? surRefus;
-
   /// La cle de l'ecran.
   static const Key cle = ValueKey<String>('ecran-mise-a-jour');
+
+  /// La cle de « Recharger », quand le chargement est lent.
+  static const Key cleRecharger = ValueKey<String>('mise-a-jour-recharger');
 
   @override
   State<EcranMiseAJourPraxis> createState() => _EtatEcranMiseAJour();
@@ -143,6 +142,10 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
   Timer? _depart;
   bool _recharge = false;
   bool _partie = false;
+
+  /// Vrai quand la page n'est pas partie [attenteDepartPage] apres le
+  /// rechargement : « Le chargement est lent… » et « Recharger ».
+  bool _lent = false;
   late final void Function() _oublierDepart;
 
   @override
@@ -176,12 +179,22 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
     if (_recharge) return;
     _recharge = true;
     _garde?.cancel();
+    _lancerRechargement();
+  }
+
+  void _lancerRechargement() {
     widget.recharger();
-    // Rechargement refuse (question du navigateur, « Rester ») : rien ne
-    // part, l'ecran se retire.
+    // Toujours la sans `pagehide` : le chargement est lent (ou refuse, sans
+    // signal pour le savoir). L'ecran reste et propose de recharger.
+    _depart?.cancel();
     _depart = Timer(attenteDepartPage, () {
-      if (!_partie && mounted) widget.surRefus?.call();
+      if (!_partie && mounted) setState(() => _lent = true);
     });
+  }
+
+  void _rechargerEncore() {
+    setState(() => _lent = false);
+    _lancerRechargement();
   }
 
   Future<void> _scene(Theatre th, int g) async {
@@ -207,7 +220,19 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
       child: ScenePleinePraxis(
         libelle: t.chargementPraxis.scene,
         scene: _scene,
-        pied: PiedScenePraxis(titre: t.chargementPraxis.miseAJourTitre),
+        pied: PiedScenePraxis(
+          titre: _lent
+              ? t.chargementPraxis.miseAJourLente
+              : t.chargementPraxis.miseAJourTitre,
+          suite: _lent
+              ? ActionPrincipale(
+                  key: EcranMiseAJourPraxis.cleRecharger,
+                  libelle: t.chargementPraxis.recharger,
+                  onPress: _rechargerEncore,
+                  pleineLargeur: false,
+                )
+              : null,
+        ),
       ),
     ),
   );

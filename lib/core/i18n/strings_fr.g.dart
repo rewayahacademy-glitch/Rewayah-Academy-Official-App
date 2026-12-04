@@ -5526,6 +5526,12 @@ class Traductions$chargementPraxis$fr {
 
 	/// fr: 'C'est parti. Je m'en occupe.'
 	String get ditMiseAJour => 'C\'est parti. Je m\'en occupe.';
+
+	/// fr: 'Le chargement est lent…'
+	String get miseAJourLente => 'Le chargement est lent…';
+
+	/// fr: 'Recharger'
+	String get recharger => 'Recharger';
 }
 
 // Path: horairesMinutes
@@ -84776,6 +84782,8 @@ extension on Traductions {
 			'chargementPraxis.scene' => 'Praxis devant la porte de Rewayah',
 			'chargementPraxis.ditLent' => 'Encore un instant, ça arrive.',
 			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
+			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
+			'chargementPraxis.recharger' => 'Recharger',
 			'horairesMinutes.indice' => 'Par exemple 21:30',
 			'horairesMinutes.invalide' => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.',
 			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',

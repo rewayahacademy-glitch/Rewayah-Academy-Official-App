@@ -155,7 +155,8 @@ void main() {
     expect(recharges, 0);
   });
 
-  testWidgets('rechargement refuse par le navigateur : l ecran se retire', (
+  testWidgets('pas de pagehide apres le delai : l ecran reste, « Le '
+      'chargement est lent… » et « Recharger », qui recharge encore', (
     WidgetTester tester,
   ) async {
     final _Serveur serveur = _Serveur();
@@ -167,21 +168,29 @@ void main() {
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
     await tester.pump(attenteMiseAJourMax);
     expect(recharges, 1);
-    // Aucun `pagehide` : la page n'est pas partie (« Rester »).
+    // Aucun `pagehide` : la page n'est pas encore partie.
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsNothing);
     await tester.pump(attenteDepartPage);
     await tester.pump();
-    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
-    // L'application reste utilisable : l'avis revient, rien ne recharge seul.
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text(t.racine.miseAJour.mettre), findsOneWidget);
+    // Revue finale du 04/12/2026 : l'ecran ne rend jamais la main, il dit
+    // que c'est lent et propose de recharger.
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    expect(find.text(t.chargementPraxis.miseAJourLente), findsOneWidget);
+    expect(find.text(t.racine.miseAJour.mettre), findsNothing);
     expect(recharges, 1);
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    expect(recharges, 1, reason: 'rien ne recharge seul une seconde fois');
+    await tester.tap(find.byKey(EcranMiseAJourPraxis.cleRecharger));
+    await tester.pump();
+    expect(recharges, 2);
+    expect(find.text(t.chargementPraxis.miseAJourTitre), findsOneWidget);
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsNothing);
   });
 
-  testWidgets('reseau lent : le rechargement en vol ne rend jamais la main '
-      'avant le pire cas du service worker, et rien ne se touche dessous', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('reseau lent : le rechargement en vol ne rend jamais la main, '
+      'et rien ne se touche dessous', (WidgetTester tester) async {
     // Revue du 04/12/2026 : `surNavigation` (web/push_worker.js) attend deux
     // fois `DELAI_RESEAU` (3 s) ; l'ecran retire avant, une classe rejointe
     // entre-temps serait coupee par le rechargement qui arrive.
@@ -238,13 +247,18 @@ void main() {
       await tester.pump();
       expect(touches, 0, reason: 'rien ne se touche sous l ecran');
     }
-    // Le delai passe sans `pagehide` : refuse, l'ecran se retire.
+    // Le delai passe sans `pagehide` : le rechargement est peut-etre encore
+    // en vol, l'ecran reste et rien ne se touche dessous.
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump();
-    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
-    await tester.tap(find.byKey(const ValueKey<String>('rejoindre')));
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('rejoindre')),
+      warnIfMissed: false,
+    );
     await tester.pump();
-    expect(touches, 1);
+    expect(touches, 0);
   });
 
   testWidgets('rechargement accepte (pagehide) : l ecran reste', (

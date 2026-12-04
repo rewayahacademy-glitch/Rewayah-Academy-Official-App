@@ -2891,6 +2891,8 @@ class _Traductions$chargementPraxis$en extends Traductions$chargementPraxis$fr {
 	@override String get scene => 'Praxis in front of the Rewayah door';
 	@override String get ditLent => 'One more moment, almost there.';
 	@override String get ditMiseAJour => 'Here we go. I\'ll take care of it.';
+	@override String get miseAJourLente => 'Loading is slow…';
+	@override String get recharger => 'Reload';
 }
 
 // Path: horairesMinutes
@@ -51285,6 +51287,8 @@ extension on TraductionsEn {
 			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
 			'chargementPraxis.ditLent' => 'One more moment, almost there.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
+			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
+			'chargementPraxis.recharger' => 'Reload',
 			'horairesMinutes.indice' => 'For example 21:30',
 			'horairesMinutes.invalide' => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.',
 			'horairesMinutes.minuteRefusee' => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.',

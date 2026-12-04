@@ -22024,7 +22024,9 @@
     "miseAJourTitre": "تحديث التطبيق",
     "scene": "Praxis أمام باب Rewayah",
     "ditLent": "لحظة من فضلك، اقتربنا",
-    "ditMiseAJour": "بدأنا. اترك الأمر لي"
+    "ditMiseAJour": "بدأنا. اترك الأمر لي",
+    "miseAJourLente": "التحميل بطيء…",
+    "recharger": "إعادة التحميل"
   },
   "horairesMinutes": {
     "indice": "مثلًا 21:30",

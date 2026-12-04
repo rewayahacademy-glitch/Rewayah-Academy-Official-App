@@ -20933,7 +20933,9 @@
     "miseAJourTitre": "Mise à jour de l'application",
     "scene": "Praxis devant la porte de Rewayah",
     "ditLent": "Encore un instant, ça arrive.",
-    "ditMiseAJour": "C'est parti. Je m'en occupe."
+    "ditMiseAJour": "C'est parti. Je m'en occupe.",
+    "miseAJourLente": "Le chargement est lent…",
+    "recharger": "Recharger"
   },
   "horairesMinutes": {
     "indice": "Par exemple 21:30",
