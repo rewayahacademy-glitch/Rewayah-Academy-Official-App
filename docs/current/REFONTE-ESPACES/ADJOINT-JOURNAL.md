@@ -426,3 +426,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 23:08Z (pilote) : migration 20261210216000 (#840) installée en production vers 23:00Z et vérifiée (16 fonctions au md5 « après », mes_groupes_v c020cec3, 2 colonnes minute_local).
 
 - 23:13Z : e1b248ce (#840) : Vercel success (23:11Z). #842 c9708bea (docs seulement) LIVRABLE. Signalé.
+
+## 04/12 23:41Z (tour)
+- main 4815f555 (#842 fusionnée, docs). #843 f538ec40 (brouillon) : nouvelle tête, CI en cours. Rien d autre. Tour vide n° 1.
