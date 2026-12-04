@@ -416,15 +416,19 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.bySemanticsLabel(t.chargementPraxis.scene), findsOneWidget);
       expect(find.text(t.aConstruire.titre), findsNothing);
-      expect(etat(NatureEtat.chargementProlonge), findsNothing);
+      expect(find.byKey(EcranDemarrage.cleRelancer), findsNothing);
 
       await tester.pump(AppDelais.chargementProlonge);
       await tester.pump();
-      expect(etat(NatureEtat.chargementProlonge), findsOneWidget);
-      // Le message arrive au-dessus de la phrase du bas ; la scene reste.
+      // Revue finale du 04/12/2026 : une seule phrase, celle du pied, sans
+      // accuser la connexion ; « Reessayer » au-dessus d'elle ; la scene
+      // reste.
+      expect(etat(NatureEtat.chargementProlonge), findsNothing);
+      expect(find.text(t.commun.etats.chargementProlonge.titre), findsNothing);
+      expect(find.text(t.chargementPraxis.lent), findsOneWidget);
       expect(scene, findsOneWidget);
       expect(
-        tester.getRect(etat(NatureEtat.chargementProlonge)).bottom,
+        tester.getRect(find.byKey(EcranDemarrage.cleRelancer)).bottom,
         lessThanOrEqualTo(
           tester
               .getRect(find.byKey(const ValueKey<String>('scene-pleine-titre')))

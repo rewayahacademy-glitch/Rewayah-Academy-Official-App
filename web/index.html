@@ -614,7 +614,7 @@
       <span class="ouverture-annonce" id="ouverture-annonce">Ouverture de l'application</span>
       <div class="ouverture-lent">
         <p><strong data-ar="لم يصل أي شيء منذ قليل" data-en="Nothing has arrived for a while">Plus rien n'arrive depuis un moment</strong>
-        <span data-ar="تحقّق من اتصالك ثم أعد تحميل الصفحة." data-en="Check your connection, then reload the page.">Vérifiez votre connexion, puis rechargez la page.</span></p>
+        <span id="ouverture-lent-phrase" data-ar="أعد تحميل الصفحة ليبدأ التحميل من جديد." data-en="Reload the page to start loading again.">Rechargez la page pour relancer le chargement.</span></p>
         <button type="button" id="ouverture-recharger" data-ar="إعادة التحميل" data-en="Reload">Recharger</button>
       </div>
       <div class="ouverture-echec">
@@ -838,6 +838,26 @@
         code: 'L\'application a rencontré une erreur au démarrage.',
         codeSuite: 'Réessayez.'
       };
+      // L'attente longue (30 s sans rien recevoir) : la connexion n'est
+      // citee que si le navigateur se dit hors ligne ; sinon une phrase
+      // neutre et vraie (revue finale du 04/12/2026, arbitrage du pilote : le
+      // serveur peut tarder, ou le moteur se preparer, reseau en marche).
+      var L = arabe ? {
+        neutre: 'أعد تحميل الصفحة ليبدأ التحميل من جديد.',
+        horsLigne: 'تحقّق من اتصالك ثم أعد تحميل الصفحة.'
+      } : langue === 'en' ? {
+        neutre: 'Reload the page to start loading again.',
+        horsLigne: 'Check your connection, then reload the page.'
+      } : {
+        neutre: 'Rechargez la page pour relancer le chargement.',
+        horsLigne: 'Vérifiez votre connexion, puis rechargez la page.'
+      };
+      function direLent() {
+        document.getElementById('ouverture-lent-phrase').textContent =
+          navigator.onLine === false ? L.horsLigne : L.neutre;
+      }
+      window.addEventListener('online', direLent);
+      window.addEventListener('offline', direLent);
       function direEchec() {
         var code = etat.cause === 'code';
         var horsLigne = navigator.onLine === false;
@@ -863,6 +883,7 @@
       var tour = setInterval(function () { montrer(true); }, TOUR);
       var veille = setInterval(function () {
         if (Date.now() - etat.derniereActivite >= BLOCAGE && !ouverture.classList.contains('lent')) {
+          direLent();
           ouverture.classList.add('lent');
           replacer();
         }

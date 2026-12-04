@@ -24,6 +24,7 @@ import '../version/marque_mise_a_jour.dart';
 import '../vivant/entree/gestes_praxis.dart';
 import '../vivant/entree/scene_entree.dart';
 import '../vivant/entree/scene_pleine.dart';
+import '../widgets/action_principale.dart';
 import '../widgets/etat_systeme.dart';
 import '../widgets/page_shell.dart';
 import '../widgets/porte_lumiere.dart';
@@ -202,8 +203,9 @@ class _PageHorsLigneState extends ConsumerState<PageHorsLigne> {
 /// Aucun eclair, aucun saut (PDF du directeur, 01/12 : « on dirait quelque
 /// chose qui se detache d'un mur »).
 ///
-/// Passe [AppDelais.chargementProlonge], Praxis le dit, et la phrase « La
-/// connexion prend plus de temps que prevu » et une relance arrivent en bas.
+/// Passe [AppDelais.chargementProlonge], Praxis le dit, et le pied dit
+/// « Ouverture plus longue que d'habitude » (« Vous etes hors ligne » si
+/// l'appareil se dit hors ligne), avec « Reessayer ».
 /// Remplace l'ecran du logo violet (lot ouverture rapide, 29/10/2026), qui
 /// n'existe plus.
 class EcranDemarrage extends ConsumerStatefulWidget {
@@ -212,6 +214,10 @@ class EcranDemarrage extends ConsumerStatefulWidget {
 
   /// La cle de la scene.
   static const Key cleScene = ValueKey<String>('demarrage-scene');
+
+  /// La cle de « Reessayer », quand l'ouverture est plus longue que
+  /// d'habitude.
+  static const Key cleRelancer = ValueKey<String>('demarrage-relancer');
 
   @override
   ConsumerState<EcranDemarrage> createState() => _EcranDemarrageState();
@@ -288,14 +294,23 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
         libelle: t.chargementPraxis.scene,
         pied: PiedScenePraxis(
           titre: _prolonge
-              ? t.chargementPraxis.lent
+              ? (ref.watch(horsLigneProvider).value ?? false)
+                    ? t.commun.etats.horsLigne.titre
+                    : t.chargementPraxis.lent
               : _miseAJour
               ? t.chargementPraxis.miseAJourTitre
               : t.chargementPraxis.titre,
+          // Revue finale du 04/12/2026 (arbitrage du pilote) : une seule
+          // phrase pour cet etat, celle du pied, et Praxis qui parle ; la
+          // carte qui accusait « la connexion » sans preuve est retiree, sa
+          // relance reste a la meme place. La connexion n'est nommee que
+          // si l'appareil se dit hors ligne.
           suite: _prolonge
-              ? EtatSysteme(
-                  nature: NatureEtat.chargementProlonge,
-                  onAction: () => unawaited(_relancer()),
+              ? ActionPrincipale(
+                  key: EcranDemarrage.cleRelancer,
+                  libelle: t.commun.etats.actions.reessayer,
+                  onPress: () => unawaited(_relancer()),
+                  pleineLargeur: false,
                 )
               : null,
         ),

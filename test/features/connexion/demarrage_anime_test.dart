@@ -34,11 +34,14 @@ class _SessionActive extends SessionControleur {
   );
 }
 
-List<Override> _surcharges({bool active = false}) => <Override>[
-  serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-  sourceSessionProvider.overrideWithValue(FausseSourceSession()),
-  if (active) sessionProvider.overrideWith(_SessionActive.new),
-];
+List<Override> _surcharges({bool active = false, bool horsLigne = false}) =>
+    <Override>[
+      serviceReseauProvider.overrideWithValue(
+        FauxServiceReseau(horsLigneRendu: horsLigne),
+      ),
+      sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+      if (active) sessionProvider.overrideWith(_SessionActive.new),
+    ];
 
 final Widget _connexion = CoquilleEntree(
   formulaire: (bool _) => const SizedBox.shrink(),
@@ -146,7 +149,8 @@ void main() {
     await tester.pump(AppMouvement.entreeIllustration);
   });
 
-  testWidgets('a 8 s, le message au-dessus de la phrase du bas, qui reste', (
+  testWidgets('a 8 s, une seule phrase (le pied) et « Reessayer » au-dessus, '
+      'qui restent ; la connexion n est pas accusee', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -154,20 +158,36 @@ void main() {
     );
     await tester.pump(AppDelais.chargementProlonge);
     await tester.pump();
-    final Finder message = find.byWidgetPredicate(
-      (Widget w) =>
-          w is EtatSysteme && w.nature == NatureEtat.chargementProlonge,
-    );
+    final Finder relancer = find.byKey(EcranDemarrage.cleRelancer);
     final Finder titre = find.byKey(
       const ValueKey<String>('scene-pleine-titre'),
     );
-    expect(message, findsOneWidget);
+    expect(relancer, findsOneWidget);
+    expect(find.byType(EtatSysteme), findsNothing);
     expect(find.text(t.chargementPraxis.lent), findsOneWidget);
+    expect(find.text(t.commun.etats.chargementProlonge.titre), findsNothing);
+    expect(find.text(t.commun.etats.horsLigne.titre), findsNothing);
     expect(
-      tester.getRect(message).bottom,
+      tester.getRect(relancer).bottom,
       lessThanOrEqualTo(tester.getRect(titre).top),
     );
     await tester.pump(const Duration(seconds: 6));
-    expect(message, findsOneWidget);
+    expect(relancer, findsOneWidget);
+  });
+
+  testWidgets('a 8 s hors ligne : le pied dit « Vous etes hors ligne », '
+      'seule phrase', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      hoteCapture(
+        const EcranDemarrage(),
+        surcharges: _surcharges(horsLigne: true),
+      ),
+    );
+    await tester.pump(AppDelais.chargementProlonge);
+    await tester.pump();
+    expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
+    expect(find.text(t.chargementPraxis.lent), findsNothing);
+    expect(find.byKey(EcranDemarrage.cleRelancer), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
   });
 }

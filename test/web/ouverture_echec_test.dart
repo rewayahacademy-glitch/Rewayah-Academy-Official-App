@@ -208,4 +208,62 @@ console.log(JSON.stringify({
     );
     expect(v('simple')['adresse'], 'https://app.example/accueil');
   });
+
+  test('attente longue (30 s) : « Verifiez votre connexion » seulement '
+      'hors ligne, sinon une phrase neutre, en fr, en et ar', () async {
+    if (!await _nodePresent()) {
+      markTestSkipped('Node absent : harnais non rejoue ici.');
+      return;
+    }
+    final String bloc = _bloc(page, '      var L = arabe ? {', '      };\n');
+    final String fonction = _bloc(
+      page,
+      'function direLent() {',
+      'L.horsLigne : L.neutre;\n      }',
+    );
+    final String script =
+        '''
+function essai(langue, enLigne) {
+  const arabe = langue === 'ar';
+  const span = { textContent: '' };
+  const document = { getElementById() { return span; } };
+  const navigator = { onLine: enLigne };
+  $bloc
+  $fonction
+  direLent();
+  return span.textContent;
+}
+const r = {};
+for (const l of ['fr', 'en', 'ar']) {
+  r[l + '-en-ligne'] = essai(l, true);
+  r[l + '-hors-ligne'] = essai(l, false);
+}
+console.log(JSON.stringify(r));
+''';
+    final Map<String, Object?> r = await _rejouer(script);
+    expect(r['fr-en-ligne'], 'Rechargez la page pour relancer le chargement.');
+    expect(
+      r['fr-hors-ligne'],
+      'Vérifiez votre connexion, puis rechargez la page.',
+    );
+    expect(r['en-en-ligne'], 'Reload the page to start loading again.');
+    expect(r['en-hors-ligne'], 'Check your connection, then reload the page.');
+    expect(r['ar-en-ligne'], 'أعد تحميل الصفحة ليبدأ التحميل من جديد.');
+    expect(r['ar-hors-ligne'], 'تحقّق من اتصالك ثم أعد تحميل الصفحة.');
+    // Avant tout script, le HTML porte deja la phrase neutre.
+    expect(
+      page,
+      contains(
+        'id="ouverture-lent-phrase" data-ar="أعد تحميل الصفحة ليبدأ '
+        'التحميل من جديد." data-en="Reload the page to start loading again.">'
+        'Rechargez la page pour relancer le chargement.</span>',
+      ),
+    );
+    expect(
+      page,
+      contains(
+        "          direLent();\n          ouverture.classList.add('lent');",
+      ),
+    );
+  });
 }
