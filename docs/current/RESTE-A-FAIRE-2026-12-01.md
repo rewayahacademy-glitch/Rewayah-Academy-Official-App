@@ -19,6 +19,17 @@ Ce qui est faux, bloqué ou non prouvé, d'abord :
 - Décision attendue du directeur, facturation d'une classe créée sans enseignant : installé, aucune facture tant
   qu'elle n'a pas d'enseignant, puis facture avant le premier cours ; ses décisions A5 et A8 du 28/11 se contredisent
   (voir plus bas). À confirmer, ou « facture après la première séance » (nouveau lot).
+- **Mise à jour du 04/12/2026 (soir), pilote :**
+  - « Nos enseignants » LIVRÉE : #830 fusionnée et migration installée en production (détail dans REGISTRE-LOTS).
+  - Lot ADULTE-STANDARD-PAR-DEFAUT (porté par la session pilote « Refonte du 3 décembre ») : directeur, 04/12 : « il
+    ne doit [pas] être activé par défaut pour un adulte ». Fait prouvé : `student_profiles.interface_mode` a pour
+    défaut `'child'` en base ; tout profil élève créé sans valeur part en Interface guidée, adulte compris. L'Interface
+    guidée reste appliquée à toute l'interface du compte qui l'active (directeur, 04/12). Aujourd'hui : 8 adultes, tous
+    en standard. Ne réécrire aucune donnée existante sans décision du directeur.
+  - PR #789, #786 et #739 en conflit avec `main` depuis le 04/12 au soir ; #789 est remplacée, à fermer ; #786 et #739
+    ne sont reprises que sur ordre du directeur.
+  - Facturation d'une classe sans enseignant : la question a été posée au directeur en clair le 04/12 (voir plus bas) ;
+    sa réponse se consigne ici, datée.
 - La page « Nos enseignants » (PR #830) : **réponse du directeur, 04/12/2026** : on installe sans les personnes qui
   n'ont pas de photo (125 écartées), et **plus aucun « En recrutement »** : « ces personnes ne sont pas à recruter, elles
   sont déjà recrutées » ; le recrutement est un terme interne à la direction. Le directeur les garde volontairement à
