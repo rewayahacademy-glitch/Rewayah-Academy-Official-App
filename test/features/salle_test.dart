@@ -65,7 +65,7 @@ import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
-    show AncreServeur, ancreServeurMesureeProvider;
+    show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
@@ -1937,15 +1937,21 @@ void main() {
     // salle », second jeton accorde, connecte. Le service video est un faux.
     testWidgets('C1-FENETRE : de l avant-salle a la salle, second jeton, '
         'connecte', (WidgetTester tester) async {
+      // L'horloge de l'appareil avance avec le temps simule du test
+      // (revue du pilote, 04/12/2026 : `pump` n'avance pas DateTime.now ;
+      // l'avant-salle lit `ancre.a(horloge())`).
+      final DateTime maintenant = DateTime.utc(2026, 12, 4, 15, 50);
+      final DateTime zero = tester.binding.clock.now();
+      DateTime horloge() =>
+          maintenant.add(tester.binding.clock.now().difference(zero));
       final FauxServiceVideo video = FauxServiceVideo(
         motifARefuser: MotifRefusSalle.acces,
         detailARefuser: DetailRefusSalle(
           motif: MotifServeurSalle.pasEncoreOuverte,
-          ouvertureUtc: DateTime.now().toUtc().add(const Duration(seconds: 40)),
+          ouvertureUtc: maintenant.add(const Duration(seconds: 40)),
         ),
       );
       final FauxMoteurSalle moteur = FauxMoteurSalle();
-      final DateTime maintenant = DateTime.now();
       await _monterSalle(
         tester,
         surcharges: <Override>[
@@ -1954,12 +1960,11 @@ void main() {
             moteur: moteur,
             preVol: FauxServicePreVol(),
           ),
+          horlogeAppareilProvider.overrideWithValue(horloge),
           // L'heure du serveur se lit (sans elle : « Demander a entrer »).
           ancreServeurMesureeProvider.overrideWith(
-            (Ref _) async => AncreServeur(
-              serveurUtc: maintenant.toUtc(),
-              appareil: maintenant,
-            ),
+            (Ref _) async =>
+                AncreServeur(serveurUtc: maintenant, appareil: maintenant),
           ),
         ],
       );

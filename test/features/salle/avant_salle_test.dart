@@ -204,6 +204,43 @@ void main() {
     );
   });
 
+  // Revue du pilote (04/12/2026) : en production, l'avant-salle bascule
+  // seule a l'ouverture, sans geste. L'ouverture ne tombe pas sur une minute
+  // pleine : un reveil de minute relit l'heure avant (rien ne s'ouvre), puis
+  // le minuteur de l'ouverture ouvre la salle a la seconde pres. L'horloge
+  // avance avec le temps simule ; l'ancre suit un chronometre.
+  testWidgets('l avant-salle bascule seule a l ouverture, sans geste, a la '
+      'seconde pres', (WidgetTester tester) async {
+    final DateTime base = DateTime.utc(2026, 12, 3, 17, 29, 50);
+    final DateTime zero = tester.binding.clock.now();
+    Duration ecoule() => tester.binding.clock.now().difference(zero);
+    final _ChronoTest chrono = _ChronoTest(ecoule);
+    await _monterAncree(
+      tester,
+      // Ouverture a 17:30:40 : un reveil de minute a 17:30:00 d'abord.
+      ouverture: base.add(const Duration(seconds: 50)),
+      horloge: () => base.add(ecoule()),
+      reseau: Stream<bool>.value(false),
+      lire: (DateTime appareil) =>
+          AncreServeur(serveurUtc: base, appareil: appareil, chrono: chrono),
+    );
+    final Finder rejoindre = find.byKey(
+      const ValueKey<String>('avant-salle-rejoindre'),
+    );
+    expect(rejoindre, findsNothing);
+    // 17:30:00 : le reveil de minute relit l'heure ; pas encore ouverte.
+    await tester.pump(const Duration(seconds: 15));
+    expect(rejoindre, findsNothing);
+    // 17:30:39 : toujours pas.
+    await tester.pump(const Duration(seconds: 34));
+    expect(rejoindre, findsNothing);
+    // 17:30:40 : la salle s'ouvre seule.
+    await tester.pump(const Duration(seconds: 1));
+    expect(rejoindre, findsOneWidget);
+    expect(find.text(t.avantSalle.ouverte), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a l heure : « Rejoindre la salle » apparait sans recharger', (
     WidgetTester tester,
   ) async {
@@ -706,4 +743,17 @@ void main() {
       });
     }
   }
+}
+
+/// Un chronometre monotone qui suit le temps simule du test.
+class _ChronoTest implements Stopwatch {
+  _ChronoTest(this._ecoule);
+
+  final Duration Function() _ecoule;
+
+  @override
+  Duration get elapsed => _ecoule();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
