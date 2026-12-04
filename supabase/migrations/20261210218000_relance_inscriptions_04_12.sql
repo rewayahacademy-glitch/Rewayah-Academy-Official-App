@@ -15,7 +15,8 @@
 --  3. L'envoi reel est celui de la file existante (`courriels-envoi`), verifie apres installation.
 --
 -- Additif : aucune donnee existante modifiee hors la colonne `langue` des lignes creees ici ; idempotent
--- (cle `relance-inscription-0412:<compte>`).
+-- (cle `relance-inscription-0412:<compte>`). Installee en production le 04/12/2026 a 22:18 UTC : 11 courriels
+-- mis en file, envoyes a 22:19 UTC (2 en anglais, 9 en francais).
 
 DO $relance$
 DECLARE
@@ -28,6 +29,14 @@ DECLARE
 BEGIN
   IF pg_catalog.to_regprocedure('public.courriel_enfiler(text,text,text,uuid,jsonb,text,text,uuid)') IS NULL THEN
     RAISE EXCEPTION 'RELANCE : courriel_enfiler manque';
+  END IF;
+  -- Base nue de la CI (stub auth sans metadonnees) : rien a relancer.
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'auth' AND table_name = 'users'
+                    AND column_name IN ('raw_user_meta_data', 'raw_app_meta_data')
+                 HAVING pg_catalog.count(*) = 2) THEN
+    RAISE NOTICE 'RELANCE : auth.users sans metadonnees, rien a faire';
+    RETURN;
   END IF;
 
   FOR r IN
