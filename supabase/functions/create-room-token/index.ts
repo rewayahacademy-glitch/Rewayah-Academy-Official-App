@@ -27,6 +27,7 @@
 import { appelant, clientService, enTetesCors, json, refus } from '../_shared/clients.ts'
 import {
   type AutorisationVideo,
+  JetonSansDuree,
   presenceEnseignant,
   retablirPublication,
   type RouteSalle,
@@ -41,6 +42,7 @@ import {
   lireMotifSalle,
   motifHorsSeance,
   motifPersonnel,
+  refusSalleFermee,
   verificationPermise,
 } from '../_shared/motif_salle.ts'
 import { doitDifferer, ROLE_QUI_ATTEND } from '../_shared/publication_differee.ts'
@@ -332,6 +334,13 @@ Deno.serve(async (requete: Request) => {
   try {
     jeton = await signerJeton(autorisation, differe)
   } catch (e) {
+    // FERMETURE-15 (arbitrage du 04/12) : un jeton de moins d'une seconde
+    // n'est jamais signe ; la salle est fermee a cet instant, et le refus le
+    // dit avec son motif, comme la porte de la base.
+    if (e instanceof JetonSansDuree) {
+      console.error('jeton sans duree refuse', { seance, ttl: autorisation.ttl_seconds })
+      return json({ error: 'acces a la salle refuse', ...refusSalleFermee(data as Record<string, unknown>) }, 403)
+    }
     console.error('signature du jeton impossible', {
       fournisseur: autorisation.provider,
       erreur: (e as Error).message,

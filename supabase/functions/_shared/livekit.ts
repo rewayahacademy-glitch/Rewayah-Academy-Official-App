@@ -72,6 +72,16 @@ export interface AutorisationVideo {
   }
 }
 
+/// FERMETURE-15 (arbitrage du 04/12/2026) : la base a rendu une duree de
+/// jeton absente, fractionnaire ou inferieure a une seconde. L'appelant en
+/// fait un refus propre (salle fermee), jamais une panne muette.
+export class JetonSansDuree extends Error {
+  constructor() {
+    super('jeton sans duree')
+    this.name = 'JetonSansDuree'
+  }
+}
+
 interface Trousseau {
   cle: string
   secret: string
@@ -119,6 +129,12 @@ export function videoConfiguree(): boolean {
 /// ne fait que l'ecrire dans le jeton. Les droits que l'eleve retrouvera
 /// voyagent dans les metadonnees signees (`pub`).
 export async function signerJeton(a: AutorisationVideo, differe = false): Promise<string> {
+  // FERMETURE-15, arbitrage du 04/12/2026 : livekit-server-sdk 2.13.1 remplace
+  // un ttl nul par six heures (`options?.ttl || defaultTTL`). Un jeton sans
+  // duree entiere d'au moins une seconde n'est jamais signe.
+  if (!Number.isInteger(a.ttl_seconds) || a.ttl_seconds < 1) {
+    throw new JetonSansDuree()
+  }
   const { cle, secret } = trousseau(a.provider)
 
   const jeton = new AccessToken(cle, secret, {
