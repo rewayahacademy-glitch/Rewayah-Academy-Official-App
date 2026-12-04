@@ -1,7 +1,9 @@
 // C6-CHARGEMENT (directeur, 03/12/2026) : captures de la premiere image de
-// l'ecran de demarrage et de l'ecran de mise a jour, a 412 x 915,
-// 1280 x 800 et 1440 x 900, en clair et en sombre, et en arabe (de droite a
-// gauche) a 412. Elles se comparent a l'ouverture HTML
+// l'ecran de demarrage et de l'ecran de mise a jour, a 390 x 844, 412 x 915,
+// 1280 x 800 et 1440 x 900, en clair et en sombre, en francais et en arabe
+// (de droite a gauche). Revue finale du 04/12/2026 (arbitrage du pilote) :
+// le demarrage prolonge a toutes ces tailles, et l'ecran de mise a jour lente
+// (« Le chargement est lent… » et « Recharger »). Elles se comparent a l'ouverture HTML
 // (`web/index.html`) capturee aux memes tailles : meme ciel, meme Praxis a la
 // meme place.
 //
@@ -28,6 +30,7 @@ void main() {
     final List<(Size, ThemeMode, AppLocale)> cas =
         <(Size, ThemeMode, AppLocale)>[
           for (final Size taille in const <Size>[
+            Size(390, 844),
             Size(412, 915),
             Size(1280, 800),
             Size(1440, 900),
@@ -41,8 +44,17 @@ void main() {
               ThemeMode.dark,
             ])
               (taille, theme, AppLocale.fr),
-          (const Size(412, 915), ThemeMode.light, AppLocale.ar),
-          (const Size(412, 915), ThemeMode.dark, AppLocale.ar),
+          for (final Size taille in const <Size>[
+            Size(390, 844),
+            Size(412, 915),
+            Size(1280, 800),
+            Size(1440, 900),
+          ])
+            for (final ThemeMode theme in <ThemeMode>[
+              ThemeMode.light,
+              ThemeMode.dark,
+            ])
+              (taille, theme, AppLocale.ar),
         ];
     for (final (Size taille, ThemeMode theme, AppLocale langue) in cas) {
       {
@@ -77,18 +89,17 @@ void main() {
           debugPrint(
             'PNG ${await capturer(tester, 'flutter-demarrage-1200ms-$n')}',
           );
-          if (taille.height < 700) {
-            // L'attente longue : la relance s'ajoute au pied, le logo et
-            // Praxis glissent au-dessus.
-            await tester.pump(AppDelais.chargementProlonge);
-            for (int i = 0; i < 40; i++) {
-              await tester.pump(const Duration(milliseconds: 16));
-            }
-            expect(tester.takeException(), isNull);
-            debugPrint(
-              'PNG ${await capturer(tester, 'flutter-demarrage-lent-$n')}',
-            );
+          // L'attente longue, a toutes les tailles : une seule phrase au
+          // pied, « Reessayer » au-dessus, Praxis qui parle.
+          await tester.pump(AppDelais.chargementProlonge);
+          for (int i = 0; i < 90; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
           }
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(EcranDemarrage.cleRelancer), findsOneWidget);
+          debugPrint(
+            'PNG ${await capturer(tester, 'flutter-demarrage-lent-$n')}',
+          );
         });
 
         testWidgets('mise a jour $n', (WidgetTester tester) async {
@@ -97,7 +108,12 @@ void main() {
           fixerVueCapture(tester, taille, 1);
           await tester.pumpWidget(
             hoteCapture(
-              EcranMiseAJourPraxis(recharger: () {}),
+              EcranMiseAJourPraxis(
+                recharger: () {},
+                // La page ne part jamais : le chargement est lent.
+                ecouterDepart: (void Function() _) => () {},
+                poserMarque: () {},
+              ),
               themeMode: theme,
             ),
           );
@@ -109,6 +125,15 @@ void main() {
           debugPrint('PNG ${await capturer(tester, 'flutter-mise-a-jour-$n')}');
           await tester.pump(attenteMiseAJourMax);
           await tester.pump(attenteDepartPage);
+          for (int i = 0; i < 40; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          expect(tester.takeException(), isNull);
+          expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsOneWidget);
+          expect(find.text(t.chargementPraxis.miseAJourLente), findsOneWidget);
+          debugPrint(
+            'PNG ${await capturer(tester, 'flutter-mise-a-jour-lente-$n')}',
+          );
         });
       }
     }

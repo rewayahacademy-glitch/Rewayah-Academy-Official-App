@@ -19,9 +19,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/vivant/entree/gestes_praxis.dart';
-import 'package:rewayah_academy/core/vivant/entree/lumiere_entree.dart';
 import 'package:rewayah_academy/core/vivant/entree/outils_entree.dart';
 import 'package:rewayah_academy/core/vivant/entree/praxis_reference.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_entree.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 
 const bool _reecrire = bool.fromEnvironment('REECRIRE_PRAXIS_SVG');
@@ -36,11 +36,64 @@ const String _cielDebut =
     '/* ciel:debut (genere par test/core/vivant/entree/praxis_svg_test.dart) */';
 const String _cielFin = '/* ciel:fin */';
 
-/// La force du contre-jour au premier plan, porte allumee : celle de
-/// `Theatre.eclairage` pour q = 1 et une lumiere de 1 (0,9).
-const double _force = 0.9;
+/// Les tailles de l'ouverture : la premiere image de Flutter doit y peindre
+/// le meme Praxis, sous la meme lumiere.
+const List<Size> _tailles = <Size>[
+  Size(390, 844),
+  Size(412, 915),
+  Size(740, 360),
+  Size(1280, 600),
+  Size(1280, 800),
+  Size(1440, 900),
+];
+
+/// Le theatre de la premiere image d'une scene pleine a [taille] : ce que
+/// font `ScenePleinePraxisState._poser` (`RegiePraxis.poser`, puis
+/// [reposerPraxis]) et le cadrage de la scene ([mesuresOuverture]).
+Theatre premiereImage(Size taille, {bool reduit = false}) {
+  Geo geo() => Geo(
+    taille,
+    cadrePlein(taille),
+    false,
+    solOuverture(taille, reservePiedOuverture),
+    Rect.zero,
+    cam: 1,
+  );
+  final Theatre th = Theatre()
+    ..reduit = reduit
+    ..geo = geo();
+  th.initial();
+  th.px
+    ..placer(1)
+    ..poser(Expr.sourire);
+  th.px.fondu.x = th.px.fondu.cible = 1;
+  th.eclat.x = th.eclat.cible = 1;
+  th.cam.x = th.cam.cible = 1;
+  th.geo = geo();
+  reposerPraxis(th.px);
+  return th;
+}
 
 void main() {
+  test('premiere image : a toutes les tailles de l ouverture, Flutter peint '
+      'le meme Praxis sous la meme lumiere (un seul SVG pour toutes)', () {
+    for (final bool sombre in <bool>[false, true]) {
+      final String svg = praxisSvg(sombre: sombre);
+      for (final Size taille in _tailles) {
+        // La direction de la porte vue de Praxis varie d'un cadre a l'autre
+        // de moins d'un centieme de radian (le centre du contre-jour bouge de
+        // moins de 0,005 rayon, un cinquieme de point a l'ecran) : meme
+        // dessin, memes couleurs, a cet ecart pres.
+        final String ecart = _ecartSvg(
+          praxisSvg(sombre: sombre, taille: taille),
+          svg,
+          0.005,
+        );
+        expect(ecart, isEmpty, reason: '$taille, sombre : $sombre');
+      }
+    }
+  });
+
   test('le Praxis et le ciel de web/index.html sont ceux de la scene', () {
     // Deux Praxis : celui du theme clair et celui du theme sombre, dont le
     // contre-jour change avec la lumiere (revue du 04/12/2026).
@@ -90,10 +143,31 @@ void main() {
       ciel.trim(),
       reason: 'relancer avec --dart-define=REECRIRE_PRAXIS_SVG=true',
     );
-    // Leger : quelques kilo-octets chacun, pas une image.
-    expect(clair.length, lessThan(14 * 1024));
-    expect(sombreSvg.length, lessThan(14 * 1024));
+    // Leger : quelques kilo-octets chacun, pas une image (16 Kio depuis que
+    // les degrades viennent tels quels de DegradePraxis, 04/12/2026).
+    expect(clair.length, lessThan(16 * 1024));
+    expect(sombreSvg.length, lessThan(16 * 1024));
   });
+}
+
+/// Vide si [a] et [b] ne different que par des nombres a [tol] pres ; sinon
+/// le premier endroit ou ils different.
+String _ecartSvg(String a, String b, double tol) {
+  final RegExp nombre = RegExp(r'-?\d+(\.\d+)?');
+  final List<RegExpMatch> na = nombre.allMatches(a).toList(),
+      nb = nombre.allMatches(b).toList();
+  if (a.replaceAll(nombre, '#') != b.replaceAll(nombre, '#')) {
+    return 'le dessin differe (formes, couleurs ou nombre d elements)';
+  }
+  for (int i = 0; i < na.length; i++) {
+    final double x = double.parse(na[i].group(0)!),
+        y = double.parse(nb[i].group(0)!);
+    if ((x - y).abs() > tol) {
+      return '${na[i].group(0)} au lieu de ${nb[i].group(0)} : '
+          '${a.substring(math.max(0, na[i].start - 60), na[i].end)}';
+    }
+  }
+  return '';
 }
 
 /// Les couleurs du ciel de la scene (clair, sombre) et l'encre de ses mots,
@@ -122,20 +196,11 @@ String cielCss() {
 /// Praxis au repos, de face, souriant, porte allumee au-dessus de lui : la
 /// pose de l'ouverture, celle que l'ecran Flutter qui suit reprend
 /// (`RegiePraxis.poser`).
-String praxisSvg({bool sombre = false}) {
+String praxisSvg({bool sombre = false, Size? taille}) {
   T.s = sombre;
-  final Corps px = Corps()
-    ..placer(1)
-    ..poser(Expr.sourire);
-  reposerPraxis(px);
+  final Theatre th = premiereImage(taille ?? _tailles.first);
   final _ToileSvg toile = _ToileSvg(sombre: sombre);
-  peindrePraxis(
-    toile,
-    px,
-    const Offset(100, 206),
-    200,
-    Eclairage(couleur: Teinte.coeur, dir: const Offset(0, -1), contre: _force),
-  );
+  peindrePraxis(toile, th.px, const Offset(100, 206), 200, th.eclairage);
   final String svg = toile.svg();
   T.s = false;
   return svg;
@@ -281,7 +346,19 @@ class _ToileSvg implements Canvas {
           : '';
       return ' fill="none" stroke="${_hex(p.color)}"$op stroke-width="${_n(p.strokeWidth)}"$cap$join';
     }
-    if (s != null) return ' fill="url(#${_degrades[s] ??= _nouveauDegrade()})"';
+    if (s != null) {
+      final DegradePraxis? d = descriptionDegradePraxis[s];
+      if (d == null) {
+        throw StateError(
+          'un degrade de Praxis sans description (DegradePraxis) : le '
+          'dessin a change, le decrire dans praxis_reference.dart',
+        );
+      }
+      final String op = p.color.a < 0.999
+          ? ' fill-opacity="${_n4(p.color.a)}"'
+          : '';
+      return ' fill="url(#${_degrades[s] ??= _nouveauDegrade(d)})"$op';
+    }
     final String op = p.color.a < 0.999
         ? ' fill-opacity="${_n4(p.color.a)}"'
         : '';
@@ -290,111 +367,52 @@ class _ToileSvg implements Canvas {
 
   static String _n4(double v) => _Affine._n4(v);
 
-  /// Les degrades du dessin, dans l'ordre ou il les emploie au repos, porte
-  /// au-dessus de lui : volume d'encre et contre-jour des pieds, volume lilas
-  /// et contre-jour du corps, ombre sous la toque, contre-jour de la calotte,
-  /// dessus du plateau, contre-jour des mains. Memes parametres que `_volume`,
-  /// `_contreJour` et l'ombre de `peindrePraxis`.
-  String _nouveauDegrade() {
-    final int rang = _degrades.length;
-    final String id = '${_p}g$rang';
-    final Color lilas = T.lilas,
-        nuit = T.nuit,
-        blanc = T.blanc,
-        lum = Teinte.coeur;
-    String volume(Color clair, Color base, Color mi, Color ombre) {
-      final List<Color> cs = <Color>[
-        clair,
-        melange(clair, base, 0.6),
-        base,
-        melange(base, mi, 0.6),
-        mi,
-        ombre,
-      ];
-      const List<double> ss = <double>[0, 0.2, 0.40, 0.58, 0.76, 1];
-      return '<radialGradient id="$id" gradientUnits="userSpaceOnUse" cx="-0.24" cy="-0.4" r="1.78">'
-          '${<String>[for (int i = 0; i < 6; i++) '<stop offset="${_n4(ss[i])}" stop-color="${_hex(cs[i])}"/>'].join()}</radialGradient>';
-    }
-
-    // `_contreJour`, direction de la porte (0, -1).
-    String contre(Color ombre, double force, double epais) {
-      const double d = 0.10;
-      final double a = (math.atan2(-1, 0) * 60).round() / 60;
-      final double cx = -math.cos(a) * d, cy = -math.sin(a) * d;
-      const int n = 22;
-      final double t0 = 0.74, debut = 1 - epais;
-      final StringBuffer b = StringBuffer(
-        '<radialGradient id="$id" gradientUnits="userSpaceOnUse" cx="${_n4(cx)}" cy="${_n4(cy)}" r="${_n4(1 + d)}">',
-      );
+  /// Ecrit le degrade [d] tel que `peindrePraxis` l'a decrit
+  /// ([DegradePraxis], la source du shader) : memes centres, rayons, axes,
+  /// couleurs et arrets, dans le repere local de l'element (coordonnees
+  /// `userSpaceOnUse`, comme le shader de Flutter). Le dessus du plateau va
+  /// du coin le plus loin au plus proche, en diagonale (revue finale du
+  /// 04/12/2026). Seuls sont omis les arrets qu'une interpolation lineaire
+  /// entre leurs voisins redonne a un demi-niveau de couleur pres.
+  String _nouveauDegrade(DegradePraxis d) {
+    final String id = '${_p}g${_degrades.length}';
+    final Offset? fin = d.fin;
+    final String ouverture = fin != null
+        ? '<linearGradient id="$id" gradientUnits="userSpaceOnUse" x1="${_n4(d.debut.dx)}" y1="${_n4(d.debut.dy)}" x2="${_n4(fin.dx)}" y2="${_n4(fin.dy)}">'
+        : '<radialGradient id="$id" gradientUnits="userSpaceOnUse" cx="${_n4(d.debut.dx)}" cy="${_n4(d.debut.dy)}" r="${_n4(d.rayon)}">';
+    final StringBuffer b = StringBuffer(ouverture);
+    for (final int i in _arretsUtiles(d.couleurs, d.arrets)) {
+      final Color c = d.couleurs[i];
+      final String op = c.a < 0.999 ? ' stop-opacity="${_n4(c.a)}"' : '';
       b.write(
-        '<stop offset="${_n4(t0)}" stop-color="${_hex(ombre)}" stop-opacity="0"/>',
+        '<stop offset="${_n4(d.arrets[i])}" stop-color="${_hex(c)}"$op/>',
       );
-      for (int i = 2; i <= n; i += 2) {
-        final double t = t0 + (1 - t0) * i / n;
-        final double bande =
-            math.sin(math.pi * cl((t - t0) / (debut + 0.03 - t0))) *
-            0.34 *
-            math.min(1, force);
-        final double lis = math.pow(lisse2(debut, 1.0, t), 1.25) * cl(force);
-        final double al = bande * (1 - lis) + lis;
-        final Color teinte = al < 0.001
-            ? ombre
-            : Color.lerp(ombre, lum, cl(lis / al))!;
-        b.write(
-          '<stop offset="${_n4(t)}" stop-color="${_hex(teinte)}" stop-opacity="${_n4(cl(al))}"/>',
-        );
-      }
-      b.write('</radialGradient>');
-      return b.toString();
     }
-
-    final Color cClair = melange(lilas, blanc, 0.34),
-        cMi = melange(lilas, nuit, 0.10),
-        cOmbre = melange(lilas, nuit, 0.24);
-    switch (rang) {
-      case 0:
-        _defs.write(volume(melange(nuit, lilas, 0.22), nuit, nuit, nuit));
-      case 1:
-        _defs.write(contre(nuit, _force * 0.8, 0.2));
-      case 2:
-        _defs.write(volume(cClair, lilas, cMi, cOmbre));
-      case 3:
-        _defs.write(contre(cOmbre, _force, 0.085));
-      case 4:
-        const int n = 24;
-        _defs.write(
-          '<radialGradient id="$id" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1">',
-        );
-        for (int i = 0; i <= n; i++) {
-          final double al =
-              0.42 * math.exp(-math.pow((i / n - 0.735) / 0.085, 2));
-          final bool voisin = <int>[i - 1, i + 1].any(
-            (int j) =>
-                0.42 * math.exp(-math.pow((j / n - 0.735) / 0.085, 2)) >= 0.002,
-          );
-          if (al < 0.002 && !voisin) continue;
-          _defs.write(
-            '<stop offset="${_n4(i / n)}" stop-color="${_hex(nuit)}" stop-opacity="${_n4(al)}"/>',
-          );
-        }
-        _defs.write('</radialGradient>');
-      case 5:
-        _defs.write(contre(nuit, _force * 1.25, 0.10));
-      case 6:
-        // Le dessus du plateau : du coin le plus loin (en haut, vers la
-        // porte, plus clair) au plus pres.
-        _defs.write(
-          '<linearGradient id="$id" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${_hex(melange(lilas, lum, 0.55 * _force))}"/>'
-          '<stop offset="0.55" stop-color="${_hex(lilas)}"/><stop offset="1" stop-color="${_hex(melange(lilas, cMi, 0.7))}"/></linearGradient>',
-        );
-      case 7:
-        _defs.write(contre(cOmbre, _force, 0.16));
-      default:
-        throw StateError(
-          'degrade inattendu ($rang) : le dessin de Praxis a change, revoir ce test',
-        );
-    }
+    b.write(fin != null ? '</linearGradient>' : '</radialGradient>');
+    _defs.write(b.toString());
     return id;
+  }
+
+  /// Les rangs des arrets a ecrire : le premier, le dernier, et chaque arret
+  /// que l'interpolation entre le dernier garde et le suivant ne redonne pas
+  /// (ecart de plus d'un demi-niveau sur 255, couleur premultipliee).
+  static List<int> _arretsUtiles(List<Color> cs, List<double> ss) {
+    List<double> pm(Color c) => <double>[c.r * c.a, c.g * c.a, c.b * c.a, c.a];
+    final List<int> garde = <int>[0];
+    for (int i = 1; i < cs.length - 1; i++) {
+      final int g = garde.last;
+      final double t = ss[i + 1] == ss[g]
+          ? 0
+          : (ss[i] - ss[g]) / (ss[i + 1] - ss[g]);
+      final List<double> a = pm(cs[g]), z = pm(cs[i + 1]), v = pm(cs[i]);
+      bool utile = false;
+      for (int k = 0; k < 4; k++) {
+        if ((a[k] + (z[k] - a[k]) * t - v[k]).abs() * 255 > 0.5) utile = true;
+      }
+      if (utile) garde.add(i);
+    }
+    garde.add(cs.length - 1);
+    return garde;
   }
 
   void _ecrire(String element, Rect local) {

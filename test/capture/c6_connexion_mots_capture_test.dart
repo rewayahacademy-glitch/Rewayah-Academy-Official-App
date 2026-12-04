@@ -84,7 +84,17 @@ void main() {
               ThemeMode.dark,
             ])
               (taille, mode, AppLocale.fr),
-          (const Size(412, 915), ThemeMode.light, AppLocale.ar),
+          // Revue finale du 04/12/2026 : les mots autour de la toque en
+          // arabe, en clair et en sombre, au telephone et a l'ordinateur.
+          for (final Size taille in const <Size>[
+            Size(412, 915),
+            Size(1440, 900),
+          ])
+            for (final ThemeMode mode in <ThemeMode>[
+              ThemeMode.light,
+              ThemeMode.dark,
+            ])
+              (taille, mode, AppLocale.ar),
         ];
     for (final (Size taille, ThemeMode mode, AppLocale langue) in cas) {
       final String n =
