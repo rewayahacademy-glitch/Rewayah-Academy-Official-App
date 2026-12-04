@@ -804,7 +804,11 @@ Décision appliquée (consigne 34 du pilote, 03/12) ; **remplace l'arbitrage A3 
    Entretiens et réunions : inchangés.
 3. **Avant de couper**, le serveur inscrit la sortie de chacun (`annoncer_fermeture_salle`, source
    `server`) : personne n'est marqué « déconnecté » ; la présence payée ne perd aucune minute
-   (scénario `scenarios_fermeture_15.sql`, F6).
+   (scénario `scenarios_fermeture_15.sql`, F6). **Limite de preuve (revue adverse finale du
+   04/12, point 8)** : `scenarios_fermeture_15.sql` n'est pas nommé dans `.github/workflows/ci.yml`
+   (que l'agent ne touche pas) ; F6 et les autres cas de ce scénario ne sont donc **rejoués que
+   localement** (Postgres nu, ou la pile de `tool/e2e/`), jamais par la CI, tant que `ci.yml` ne
+   le nomme pas.
 4. **À l'écran** (`lib/features/salle/fin_seance_salle.dart`) : à la fin prévue, la cloche sonne
    une fois chez tous (jamais rejouée à la reconnexion ; son refusé par l'appareil : la phrase
    reste à l'écran) avec « La séance est finie. La salle ferme à HH:MM. » ; cinq minutes avant la
