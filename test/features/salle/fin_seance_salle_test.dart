@@ -38,6 +38,15 @@ class _ClocheFactice implements JoueurCloche {
   }
 }
 
+/// Une cloche dont la lecture leve une exception (navigateur).
+class _ClocheEnPanne extends _ClocheFactice {
+  @override
+  Future<bool> sonner() async {
+    sonneries++;
+    throw StateError('NotAllowedError');
+  }
+}
+
 /// Une memoire des cloches vide, propre a un test.
 MemoireClochesAppareil memoireClochesVierge([Map<String, String>? stock]) {
   final Map<String, String> valeurs = stock ?? <String, String>{};
@@ -409,6 +418,38 @@ void main() {
       expect(find.text(t.salle.finSeance.entendreCloche), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
+
+    for (final Size taille in <Size>[
+      const Size(412, 900),
+      const Size(1280, 800),
+    ]) {
+      testWidgets('pilote du 04/12 (2) : la lecture leve une exception : la '
+          'cloche est muette, « Entendre la cloche » est offert, et un toucher '
+          'en exception ne casse rien (${taille.width.toInt()})', (
+        WidgetTester tester,
+      ) async {
+        final _Horloge horloge = _Horloge(_fin);
+        final _ClocheEnPanne cloche = _ClocheEnPanne();
+        await _monter(
+          tester,
+          horloge: horloge,
+          cloche: cloche,
+          bornes: _bornes(15),
+          taille: taille,
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(cloche.sonneries, 1);
+        expect(find.byKey(CoucheFinSeance.cleEntendreCloche), findsOneWidget);
+        await tester.tap(find.byKey(CoucheFinSeance.cleEntendreCloche));
+        await tester.pump();
+        await tester.pump();
+        expect(cloche.sonneries, 2);
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(CoucheFinSeance.cleEntendreCloche), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
 
     testWidgets('revue finale (5) : au telephone, une seule ligne, le titre '
         'seul ; le son refuse offre « Entendre la cloche », et la ligne ne '

@@ -357,7 +357,9 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     memoire.noter(_seanceId, _maintenant());
     final DateTime jusqua = _finieJusqua ?? _maintenant();
     unawaited(
-      _cloche().sonner().then((bool jouee) {
+      // Un refus du navigateur peut aussi arriver en exception : la cloche
+      // est alors muette, jamais oubliee.
+      _jouer().then((bool jouee) {
         if (jouee || _libere) return;
         // Son refuse : la phrase dit « Entendre la cloche » ; elle reste
         // jusqu'au compte a rebours, sauf au telephone (sa duree normale).
@@ -373,7 +375,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// Revue finale du 04/12 (point 5) : « Entendre la cloche », touche par la
   /// personne (ce toucher est le geste que le navigateur attend).
   Future<void> entendreCloche() async {
-    final bool jouee = await _cloche().sonner();
+    final bool jouee = await _jouer();
     if (!jouee || _libere) return;
     _clocheMuette = false;
     // La cloche entendue, la phrase ne reste plus que sa duree normale.
@@ -383,6 +385,16 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     final DateTime? avant = _finieJusqua;
     _finieJusqua = avant != null && avant.isBefore(normale) ? avant : normale;
     evaluer();
+  }
+
+  /// Joue la cloche ; une exception vaut un son refuse.
+  Future<bool> _jouer() async {
+    try {
+      return await _cloche().sonner();
+    } on Object catch (e) {
+      journalDev('cloche de fin de seance refusee : $e');
+      return false;
+    }
   }
 
   /// L'appel est fini : plus rien ne sonne ni ne se relit.
