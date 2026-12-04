@@ -308,3 +308,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - main inchangé (6ca6ddeb). Aucune nouvelle PR.
 - #813 b8392267 : lot 1 encore en cours, le reste vert.
 - #821 nouvelle tête 82a04da9 (vue basse au clavier, en-tête réduit au champ, boîte du bureau à la taille du contenu) : 0 DELETE/DROP/TRUNCATE ; CI à attendre.
+
+- 08:26Z : #813 b8392267 : 13 contrôles terminés et verts, clean, sur main 6ca6ddeb ; U+00A0 vérifiées. Signalé au pilote.
