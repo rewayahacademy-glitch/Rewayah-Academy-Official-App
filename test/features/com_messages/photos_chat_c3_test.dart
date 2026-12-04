@@ -804,15 +804,21 @@ void main() {
     testWidgets('point 9 : une miniature deja peinte reste a l\'ecran quand '
         'son adresse est renouvelee', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));
-      Widget monter(String url) =>
-          bulle(adresse: _octets(url, png), secours: () async => null);
-      await tester.pumpWidget(monter('miniature-1'));
+      // Un renouvellement : le meme objet, seule la requete signee change.
+      const String objet = 'https://r2.test/fil/img-c3/miniature.webp';
+      Widget monter(String signature) => bulle(
+        adresse: _octets('$objet?X-Amz-Signature=$signature', png),
+        secours: () async => null,
+      );
+      await tester.pumpWidget(monter('1'));
       await _laisserCharger(tester);
       expect(_peint(tester, png), isTrue);
-      await tester.pumpWidget(monter('miniature-2'));
+      await tester.pumpWidget(monter('2'));
       await tester.pump();
       expect(
-        find.byKey(const ValueKey<String>('miniature:miniature-1')),
+        find.byKey(
+          const ValueKey<String>('miniature:$objet?X-Amz-Signature=1'),
+        ),
         findsOne,
       );
       expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
@@ -849,6 +855,49 @@ void main() {
       await _laisserCharger(tester);
       expect(completes, 1);
       expect(_peint(tester, png), isTrue);
+    });
+
+    testWidgets('point 1 : miniature peinte, l\'adresse complete arrive : '
+        'l\'apercu peint l\'image complete (la miniature reste dessous '
+        'jusque-la)', (WidgetTester tester) async {
+      fixerVue(tester, const Size(1440, 900));
+      final Uint8List grande = (await tester.runAsync(
+        () => fabriquerPng(640, 480, g: 120),
+      ))!;
+      final Completer<AdresseImage?> complete = Completer<AdresseImage?>();
+      await tester.pumpWidget(
+        hoteTheme(
+          ApercuImage(
+            image: _image,
+            adresseComplete: () => complete.future,
+            miniature: _octets(
+              'https://r2.test/fil/img-c3/miniature.webp?X-Amz-Signature=1',
+              png,
+            ),
+          ),
+          defilant: false,
+        ),
+      );
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+      complete.complete(
+        _octets(
+          'https://r2.test/fil/img-c3/image.webp?X-Amz-Signature=2',
+          grande,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(
+        _peint(tester, png),
+        isTrue,
+        reason:
+            'la miniature reste dessous tant que la complete n\'est pas '
+            'peinte',
+      );
+      await _laisserCharger(tester);
+      expect(_peint(tester, grande), isTrue);
+      expect(_peint(tester, png), isFalse);
     });
 
     testWidgets('point 4 : sans adresse ni secours, l\'apercu dit que la '

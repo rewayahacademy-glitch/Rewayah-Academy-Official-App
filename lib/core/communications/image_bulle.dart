@@ -198,6 +198,11 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
   /// renouvelee (ni reflet ni fondu).
   AdresseImage? _miniatureGardee;
 
+  /// C3 (revue du 04/12, point 1) : l'image deja peinte quand arrive un AUTRE
+  /// objet (l'apercu passe de la miniature a l'image complete) ; elle reste
+  /// dessous jusqu'a ce que le nouvel objet soit peint.
+  AdresseImage? _dessous;
+
   /// La minuterie de la source affichee : sans image a l'echeance, elle
   /// compte comme en echec ([AppDelais.imageSansCadre]). Suspendue quand
   /// l'application n'est pas au premier plan, et annulee des que les octets
@@ -224,13 +229,21 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
   void didUpdateWidget(ImageDeBulle avant) {
     super.didUpdateWidget(avant);
     if (widget.adresse?.url == avant.adresse?.url) return;
-    // Une miniature deja peinte reste a l'ecran : sa nouvelle adresse (le
-    // renouvellement d'une adresse signee) n'apporte rien de plus.
-    if (_peinte == _Source.miniature && avant.adresse != null) {
-      _miniatureGardee ??= avant.adresse;
-      return;
+    final AdresseImage? ancienne = avant.adresse;
+    final AdresseImage? nouvelle = widget.adresse;
+    if (_peinte == _Source.miniature && ancienne != null) {
+      // Un renouvellement (meme objet, seule la signature change) n'apporte
+      // rien de plus : la miniature peinte reste a l'ecran.
+      if (nouvelle == null || memeObjetImage(ancienne, nouvelle)) {
+        _miniatureGardee ??= ancienne;
+        return;
+      }
+      // Un autre objet (l'image complete de l'apercu) remplace la miniature
+      // des qu'il est peint ; elle reste dessous jusque-la.
+      _dessous = _miniatureGardee ?? ancienne;
+      _miniatureGardee = null;
     }
-    // Sinon, une nouvelle adresse de miniature est une autre source.
+    // Une nouvelle adresse de miniature est une autre source.
     _echouees.remove(_Source.miniature);
     if (_peinte == _Source.miniature) _peinte = null;
   }
@@ -378,6 +391,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
       _echouees.clear();
       _peinte = null;
       _miniatureGardee = null;
+      _dessous = null;
       _recoit.clear();
       _delaiPour = null;
     });
@@ -443,7 +457,10 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
       ) {
         if (cadre != null && _peinte != source) {
           _delai?.cancel();
-          _signaler(() => _peinte = source);
+          _signaler(() {
+            _peinte = source;
+            _dessous = null;
+          });
         }
         if (synchrone || _peinte == source) return enfant;
         return AnimatedOpacity(
@@ -501,7 +518,8 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
     final bool peinte = affichee != null && _peinte == affichee.$1;
     // Le reflet tourne tant que les pixels n'arrivent pas, et s'arrete des la
     // premiere image, a la premiere erreur, ou quand tout a echoue.
-    final bool reflet = w.attend && !peinte && !abandonne && !enErreur;
+    final bool reflet =
+        w.attend && !peinte && !abandonne && !enErreur && _dessous == null;
     final bool sombre = Theme.of(context).brightness == Brightness.dark;
     final Widget surface = ColoredBox(color: fond);
     final Object? erreur = _erreur;
@@ -531,6 +549,8 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
               )
             else
               surface,
+            if (_dessous case final AdresseImage d when !peinte)
+              _imageSimple(d, cache),
             ?pixelsImage,
             if (phrase != null)
               _EchecAffichage(phrase: phrase, reessayer: _reessayer),
@@ -542,6 +562,34 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
     );
   }
 }
+
+/// C3 (revue du 04/12, point 1) : vrai quand [a] et [b] designent le MEME
+/// objet (meme chemin, seule la requete signee change) : un renouvellement
+/// d'adresse, pas une autre image.
+bool memeObjetImage(AdresseImage a, AdresseImage b) {
+  final Uri? ua = Uri.tryParse(a.url);
+  final Uri? ub = Uri.tryParse(b.url);
+  if (ua == null || ub == null) return a.url == b.url;
+  return ua.scheme == ub.scheme && ua.host == ub.host && ua.path == ub.path;
+}
+
+/// L'image deja peinte, gardee dessous sans fondu ni minuterie.
+Widget _imageSimple(AdresseImage a, int cache) => a.octets != null
+    ? Image.memory(
+        a.octets!,
+        key: const ValueKey<String>('image-bulle-dessous'),
+        fit: BoxFit.cover,
+        cacheWidth: cache,
+        gaplessPlayback: true,
+      )
+    : Image.network(
+        a.url,
+        key: const ValueKey<String>('image-bulle-dessous'),
+        fit: BoxFit.cover,
+        cacheWidth: cache,
+        gaplessPlayback: true,
+        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+      );
 
 /// C3 (revue du 04/12) : une photo qui ne s'affiche pas le dit, et propose
 /// « Reessayer » (jamais un aplat muet). Dans une petite bulle, seule l'action
