@@ -831,7 +831,12 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byKey(ImageDeBulle.cleReflet), findsOne);
+      // Revue finale du 04/12, point 2 : une image complete a la borne du
+      // depot (90 s), plus 20 s.
       await tester.pump(AppDelais.requeteMax);
+      await tester.pump();
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+      await tester.pump(AppDelais.depotImageMax - AppDelais.requeteMax);
       await tester.pump();
       expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
       expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
@@ -1697,6 +1702,63 @@ void main() {
       await tester.pumpAndSettle();
       expect(annulees, <String>[enAttente.id]);
       expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+    });
+
+    test('point 2 : la borne du secours depend de la sorte', () {
+      expect(MessagesMetierSupabase.borneOctets('c'), AppDelais.depotImageMax);
+      expect(MessagesMetierSupabase.borneOctets('m'), AppDelais.requeteMax);
+    });
+
+    testWidgets('point 2 : une image complete lente (30 s) arrive ; au-dela de '
+        '90 s, echec, puis la reponse tardive est gardee en memoire', (
+      WidgetTester tester,
+    ) async {
+      const String fil = '7c400000-0000-4000-8000-0000000000c3';
+      const String img1 = '7c400000-0000-4000-8000-0000000000f1';
+      const String img2 = '7c400000-0000-4000-8000-0000000000f2';
+      final Map<String, Duration> delais = <String, Duration>{
+        img1: const Duration(seconds: 30),
+        img2: const Duration(seconds: 100),
+      };
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) async {
+          final String id = corps['image_id'] as String;
+          await Future<void>.delayed(delais[id]!);
+          return <String, dynamic>{
+            'images': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'id': id,
+                'mime': 'image/png',
+                'octets_base64': base64Encode(png),
+              },
+            ],
+          };
+        },
+      );
+      AdresseImage? lue;
+      Object? erreur;
+      unawaited(p.octetsImage(fil, img1).then((AdresseImage? a) => lue = a));
+      await tester.pump(const Duration(seconds: 31));
+      expect(lue?.octets, png, reason: 'plus de coupure a 20 s');
+
+      int arrivees = 0;
+      p.octetsArrives.addListener(() => arrivees++);
+      unawaited(
+        p
+            .octetsImage(fil, img2)
+            .then<void>(
+              (AdresseImage? _) {},
+              onError: (Object e) => erreur = e,
+            ),
+      );
+      await tester.pump(AppDelais.depotImageMax + const Duration(seconds: 1));
+      expect(erreur, isNotNull, reason: 'borne de 90 s');
+      expect(p.octetsImageGardes(fil, img2), isNull);
+      await tester.pump(const Duration(seconds: 10));
+      expect(p.octetsImageGardes(fil, img2)?.octets, png);
+      expect(arrivees, greaterThan(0), reason: 'la bulle qui ecoute repeint');
     });
 
     testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '

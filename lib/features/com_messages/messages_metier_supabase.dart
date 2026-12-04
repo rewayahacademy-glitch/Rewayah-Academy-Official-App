@@ -15,7 +15,8 @@ import 'dart:collection';
 import 'dart:convert' show base64Decode;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show Listenable, ValueNotifier;
+import 'package:flutter/foundation.dart'
+    show Listenable, ValueNotifier, visibleForTesting;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthRetryableFetchException, PostgrestException;
@@ -1210,21 +1211,66 @@ class MessagesMetierSupabase
     }
   }
 
+  /// La borne d'un appel de secours. C3 (revue finale du 04/12, point 2) :
+  /// une image complete pese jusqu'a 2,7 Mo en base64, elle a la borne du
+  /// depot ([AppDelais.depotImageMax], 90 s) ; les miniatures gardent
+  /// [AppDelais.requeteMax].
+  @visibleForTesting
+  static Duration borneOctets(String sorte) =>
+      sorte == 'c' ? AppDelais.depotImageMax : AppDelais.requeteMax;
+
   /// Un appel de secours : `{ images: [{ id, mime, octets_base64 }] }`, borne
-  /// a [AppDelais.requeteMax] (au-dela : [TimeoutException], une panne
+  /// par [borneOctets] (au-dela : [TimeoutException], une panne
   /// passagere). C3 (revue du 04/12, point 3) : `{ id, erreur:
   /// 'lecture_passagere' }` dit une lecture de R2 en echec pour cette image ;
-  /// elle va dans `passageres`, jamais dans les vides.
+  /// elle va dans `passageres`, jamais dans les vides. C3 (revue finale du
+  /// 04/12, point 2) : une reponse arrivee apres la borne n'est pas jetee ;
+  /// ses octets vont dans la memoire (meme compte), et une bulle qui ecoute
+  /// [octetsArrives] les peint.
   Future<_LuesOctets> _lireOctets(
     AppelFonction fonctions,
     Map<String, dynamic> corps,
     String sorte,
   ) async {
     final Stopwatch chrono = Stopwatch()..start();
-    final Map<String, dynamic> reponse = await fonctions(
+    final int generation = _generationCompte;
+    final Future<Map<String, dynamic>> appel = fonctions(
       'message-images-lecture',
       corps,
-    ).timeout(AppDelais.requeteMax);
+    );
+    final Map<String, dynamic> reponse;
+    try {
+      reponse = await appel.timeout(borneOctets(sorte));
+    } on TimeoutException {
+      unawaited(
+        appel.then<void>((Map<String, dynamic> tard) {
+          if (generation != _generationCompte) return;
+          _analyserOctets(tard, sorte).lues.forEach((
+            String id,
+            AdresseImage a,
+          ) {
+            final String cle = _cle(sorte, id);
+            if (_octetsLus.containsKey(cle)) return;
+            _octets[cle] = Future<AdresseImage?>.value(a);
+            _retenir(cle, a);
+          });
+        }, onError: (Object _) {}),
+      );
+      rethrow;
+    }
+    final _LuesOctets lu = _analyserOctets(reponse, sorte);
+    journalDev(
+      '[images-secours] ${lu.lues.length} image(s) lues par le serveur '
+      '(${sorte == 'c' ? 'complete' : 'miniatures'}, '
+      'diag ${corps['diag'] ?? '-'}, ${lu.passageres.length} passagere(s)) : '
+      '${chrono.elapsedMilliseconds} ms',
+    );
+    return lu;
+  }
+
+  /// Lit la reponse d'un appel de secours : les octets rendus, et les images
+  /// dont la lecture de R2 a echoue un instant.
+  _LuesOctets _analyserOctets(Map<String, dynamic> reponse, String sorte) {
     final DateTime garde = _horloge().add(const Duration(hours: 12));
     final Map<String, AdresseImage> rendues = <String, AdresseImage>{};
     final Set<String> passageres = <String>{};
@@ -1248,12 +1294,6 @@ class MessagesMetierSupabase
         octets: octets,
       );
     }
-    journalDev(
-      '[images-secours] ${rendues.length} image(s) lues par le serveur '
-      '(${sorte == 'c' ? 'complete' : 'miniatures'}, '
-      'diag ${corps['diag'] ?? '-'}, ${passageres.length} passagere(s)) : '
-      '${chrono.elapsedMilliseconds} ms',
-    );
     return (lues: rendues, passageres: passageres);
   }
 
