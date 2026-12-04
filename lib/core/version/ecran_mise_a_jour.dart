@@ -71,6 +71,7 @@ class CoucheMiseAJour extends ConsumerWidget {
     required this.child,
     this.recharger = rechargerAdresse,
     this.ecouterDepart = ecouterPageQuittee,
+    this.poserMarque = poserMarqueMiseAJour,
     super.key,
   });
 
@@ -82,6 +83,9 @@ class CoucheMiseAJour extends ConsumerWidget {
 
   /// L'ecoute du depart de la page (`pagehide`) ; rend de quoi l'oublier.
   final void Function() Function(void Function()) ecouterDepart;
+
+  /// La pose de la marque de mise a jour ; se fixe dans les tests.
+  final VoidCallback poserMarque;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,6 +105,7 @@ class CoucheMiseAJour extends ConsumerWidget {
             child: EcranMiseAJourPraxis(
               recharger: recharger,
               ecouterDepart: ecouterDepart,
+              poserMarque: poserMarque,
             ),
           ),
       ],
@@ -114,6 +119,7 @@ class EcranMiseAJourPraxis extends StatefulWidget {
   const EcranMiseAJourPraxis({
     required this.recharger,
     this.ecouterDepart = ecouterPageQuittee,
+    this.poserMarque = poserMarqueMiseAJour,
     super.key,
   });
 
@@ -122,6 +128,9 @@ class EcranMiseAJourPraxis extends StatefulWidget {
 
   /// L'ecoute du depart de la page (`pagehide`) ; rend de quoi l'oublier.
   final void Function() Function(void Function()) ecouterDepart;
+
+  /// La pose de la marque de mise a jour, juste avant le rechargement.
+  final VoidCallback poserMarque;
 
   /// La cle de l'ecran.
   static const Key cle = ValueKey<String>('ecran-mise-a-jour');
@@ -186,7 +195,7 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
   void _lancerRechargement() {
     // L'ouverture HTML qui suit dira « Mise a jour de l'application » des sa
     // premiere ligne (revue finale du 04/12/2026).
-    poserMarqueMiseAJour();
+    widget.poserMarque();
     widget.recharger();
     // Toujours la sans `pagehide` : le chargement est lent (ou refuse, sans
     // signal pour le savoir). L'ecran reste et propose de recharger.

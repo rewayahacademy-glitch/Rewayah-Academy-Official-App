@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fraicheur/avis_flottant.dart';
 import '../i18n/strings.g.dart';
+import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../router/routes.dart';
 import '../video/garde_fermeture.dart';
 import '../widgets/action_principale.dart';
@@ -58,6 +59,13 @@ Listenable ecouteSeance(Listenable routeur) => Listenable.merge(<Listenable>[
 /// recharger au milieu d'un appel. [enSeance] dit vrai dans la salle et
 /// pendant tout appel en cours (`GardeFermeture.armee`, salle reduite
 /// comprise) ; [ecoute] relit l'avis quand l'appel commence ou finit.
+///
+/// Hors ligne (revue finale du 04/12/2026, arbitrage du pilote) : rien ne se
+/// lance. Recharger sans reseau servirait l'ancienne version ou la page hors
+/// ligne du navigateur, et l'ouverture dirait « Mise a jour de l'application »
+/// a tort. L'avis se cache tant que l'appareil est hors ligne ; une mise a
+/// jour demandee (au retour apres une absence, ou par un toucher juste avant
+/// la coupure) attend le retour du reseau, puis se lance.
 class BandeauNouvelleVersion extends ConsumerStatefulWidget {
   /// Cree l'avis. [recharger] et [maintenant] se fixent dans les tests ;
   /// [enSeance] dit si la personne est dans la salle (aucune mise a jour
@@ -104,11 +112,27 @@ class _EtatBandeauNouvelleVersion
   /// L'instant ou l'application a quitte l'ecran, `null` si elle y est.
   DateTime? _cacheeDepuis;
 
+  /// Vrai quand une mise a jour a ete demandee hors ligne : elle se lance au
+  /// retour du reseau.
+  bool _attendReseau = false;
+
   @override
   void initState() {
     super.initState();
     _cycle = AppLifecycleListener(onHide: _cache, onShow: _revient);
+    ref.listenManual<AsyncValue<bool>>(horsLigneProvider, (
+      AsyncValue<bool>? _,
+      AsyncValue<bool> reseau,
+    ) {
+      if (!_attendReseau || (reseau.value ?? false)) return;
+      _attendReseau = false;
+      _mettreAJour();
+    });
   }
+
+  /// Tant que la reponse n'est pas connue, l'appareil est repute en ligne
+  /// (`horsLigneProvider`).
+  bool get _horsLigne => ref.read(horsLigneProvider).value ?? false;
 
   @override
   void dispose() {
@@ -135,7 +159,13 @@ class _EtatBandeauNouvelleVersion
   void _mettreAJour() {
     // Seconde barriere : un appel commence entre l'affichage de l'avis et le
     // toucher, ou au retour au premier plan ; on ne recharge pas.
-    if (widget.enSeance()) return;
+    if (!mounted || widget.enSeance()) return;
+    // Hors ligne : rien ne se lance, ni ecran, ni marque, ni rechargement ;
+    // la mise a jour attend le retour du reseau.
+    if (_horsLigne) {
+      _attendReseau = true;
+      return;
+    }
     final VoidCallback? recharger = widget.recharger;
     if (recharger != null) {
       recharger();
@@ -159,6 +189,7 @@ class _EtatBandeauNouvelleVersion
         ref.watch(nouvelleVersionProvider) &&
         !ref.watch(miseAJourRemiseProvider) &&
         !ref.watch(miseAJourEnCoursProvider) &&
+        !(ref.watch(horsLigneProvider).value ?? false) &&
         !widget.enSeance();
     final VoidCallback remettre = ref
         .read(miseAJourRemiseProvider.notifier)

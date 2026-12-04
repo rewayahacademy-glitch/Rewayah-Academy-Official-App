@@ -31,11 +31,14 @@ class _Serveur {
   Future<String?> lire() async => empreinteVersion(corps);
 }
 
-List<Override> _surcharges(_Serveur serveur) => <Override>[
-  surveillanceVersionActiveProvider.overrideWithValue(true),
-  lecteurVersionProvider.overrideWithValue(serveur.lire),
-  horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
-];
+List<Override> _surcharges(_Serveur serveur, {Stream<bool>? reseau}) =>
+    <Override>[
+      surveillanceVersionActiveProvider.overrideWithValue(true),
+      lecteurVersionProvider.overrideWithValue(serveur.lire),
+      horsLigneProvider.overrideWith(
+        (Ref _) => reseau ?? Stream<bool>.value(false),
+      ),
+    ];
 
 Future<void> _monter(
   WidgetTester tester,
@@ -45,12 +48,15 @@ Future<void> _monter(
   Listenable? ecoute,
   DateTime Function()? maintenant,
   void Function() Function(void Function())? ecouterDepart,
+  Stream<bool>? reseau,
+  VoidCallback? poserMarque,
 }) async {
   await tester.pumpWidget(
     hoteCapture(
       CoucheMiseAJour(
         recharger: recharger,
         ecouterDepart: ecouterDepart ?? (void Function() _) => () {},
+        poserMarque: poserMarque ?? () {},
         child: Scaffold(
           body: BandeauNouvelleVersion(
             enSeance: enSeance ?? () => false,
@@ -59,7 +65,7 @@ Future<void> _monter(
           ),
         ),
       ),
-      surcharges: _surcharges(serveur),
+      surcharges: _surcharges(serveur, reseau: reseau),
     ),
   );
   await tester.pump();
@@ -405,6 +411,88 @@ void main() {
     await tester.pump(attenteMiseAJourMax);
     await tester.pump(attenteMiseAJourMax);
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
+    expect(recharges, 0);
+  });
+  testWidgets('hors ligne : ni ecran, ni marque, ni rechargement ; la mise '
+      'a jour attend le retour du reseau (revue finale du 04/12/2026)', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<bool> reseau = StreamController<bool>.broadcast();
+    addTearDown(reseau.close);
+    final _Serveur serveur = _Serveur();
+    DateTime horloge = DateTime(2026, 12, 4, 10);
+    int recharges = 0;
+    int marques = 0;
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => recharges++,
+      maintenant: () => horloge,
+      reseau: reseau.stream,
+      poserMarque: () => marques++,
+    );
+    reseau.add(false);
+    await tester.pump();
+    await _nouvelleVersion(tester, serveur);
+    expect(find.text(t.miseAJour.prete), findsOneWidget);
+    await tester.tap(find.text(t.racine.miseAJour.plusTard));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+
+    // La personne part, perd le reseau, et revient apres une vraie absence.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    reseau.add(true);
+    await tester.pump();
+    horloge = horloge.add(absenceAvantMiseAJour);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteMiseAJourMax);
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
+    expect(recharges, 0);
+    expect(marques, 0, reason: 'aucune marque sans mise a jour lancee');
+
+    // Le reseau revient : la mise a jour se lance, une seule fois.
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteMiseAJourMax);
+    expect(recharges, 1);
+    expect(marques, 1);
+  });
+
+  testWidgets('hors ligne : l avis se cache, et revient avec le reseau', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<bool> reseau = StreamController<bool>.broadcast();
+    addTearDown(reseau.close);
+    final _Serveur serveur = _Serveur();
+    int recharges = 0;
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => recharges++,
+      reseau: reseau.stream,
+    );
+    reseau.add(false);
+    await tester.pump();
+    await _nouvelleVersion(tester, serveur);
+    expect(find.text(t.miseAJour.prete), findsOneWidget);
+    reseau.add(true);
+    await tester.pump();
+    for (int i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(t.racine.miseAJour.mettre), findsNothing);
+    reseau.add(false);
+    for (int i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(t.racine.miseAJour.mettre), findsOneWidget);
     expect(recharges, 0);
   });
 }
