@@ -214,3 +214,12 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - #804 (65ed8b8c) : CI verte (11 succès, 2 sautées), PR clean, contient le code de main. Signalée au pilote.
 - Les autres PR rafraîchies (#805, #810, #812, #813, #814, #815, #816, #818, #819, #821, #829) ont leur CI en cours.
 - Prochain tour à 05:41.
+
+## 05:28 : état transmis par le pilote
+
+- Vertes et clean sur le code de main, signalées par l'adjoint : #804, #805, #810, #814, #816, #818.
+- #814 n'est pas prête : la revue finale a trouvé 4 défauts importants. Une CI verte n'est donc pas une preuve.
+- #816 : 3 points restent en cours, puis une revue finale portera sur la tête finale.
+- #818 : revue finale en cours.
+- #810 : revue finale lancée sur 833774c5.
+- Les fusions restent bloquées par les droits de la session du pilote, malgré la délégation du directeur. Le directeur est informé.
