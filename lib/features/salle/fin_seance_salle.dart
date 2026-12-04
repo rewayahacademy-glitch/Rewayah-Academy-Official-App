@@ -176,6 +176,28 @@ int secondesAvantCoupure(DateTime coupure, DateTime maintenantUtc) {
   return (ms + 999) ~/ 1000;
 }
 
+/// Le titre de l'avertissement de l'enseignant : le temps qui reste vraiment
+/// avant [coupure], en minutes arrondies au-dessus, ou « moins d'une minute ».
+/// Revue adverse du 04/12 (E) : jamais « 5 minutes » fige (apres un
+/// rechargement a coupure - 2 min, la phrase etait fausse).
+String titreFermeDans(DateTime coupure, DateTime maintenantUtc) {
+  final int secondes = secondesAvantCoupure(coupure, maintenantUtc);
+  if (secondes < 60) return t.salle.finSeance.fermeDansMoinsUneMinute;
+  return t.salle.finSeance.fermeDansTitre(n: (secondes + 59) ~/ 60);
+}
+
+/// L'instant ou [titreFermeDans] change de valeur apres [maintenantUtc], ou
+/// `null` (moins d'une minute : il ne change plus).
+DateTime? prochaineMinuteAvantCoupure(
+  DateTime coupure,
+  DateTime maintenantUtc,
+) {
+  final int secondes = secondesAvantCoupure(coupure, maintenantUtc);
+  if (secondes < 60) return null;
+  final int minutes = (secondes + 59) ~/ 60;
+  return coupure.subtract(Duration(minutes: minutes - 1));
+}
+
 /// L'heure du serveur [instantServeur], dite sur l'horloge de cet appareil :
 /// la veille qui demande la verification au serveur
 /// (`VeilleFermeture.finPorteUtc`) compte sur l'horloge de l'appareil, le
@@ -447,6 +469,12 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
       ?coupureLocale,
       ?_finieJusqua,
       ?_avertissementJusqua,
+      // E : le temps restant de l'avertissement change a la minute.
+      if (coupure != null &&
+          widget.enseignant &&
+          phase == PhaseFinSalle.avertissement &&
+          _avertissementJusqua != null)
+        ?prochaineMinuteAvantCoupure(coupure, maintenant),
     ].where((DateTime d) => d.isAfter(maintenant)).toList()..sort();
     Duration? attente = prochains.isEmpty
         ? null
@@ -542,7 +570,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
             _instant.isBefore(_avertissementJusqua!)) {
           return BandeauAttention(
             key: CoucheFinSeance.cleAvertissement,
-            titre: t0.fermeDansCinqTitre,
+            titre: titreFermeDans(coupure!, _instant),
             message: t0.fermeDansCinq(heure: heure),
             ton: TonEtat.alerte,
           );

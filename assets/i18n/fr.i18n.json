@@ -1067,7 +1067,11 @@
     "finSeance": {
       "finieTitre": "La séance est finie.",
       "fermeA": "La salle ferme à {heure}.",
-      "fermeDansCinqTitre": "La salle ferme dans 5\u00a0minutes",
+      "fermeDansTitre(plural)": {
+        "one": "La salle ferme dans {n}\u00a0minute",
+        "other": "La salle ferme dans {n}\u00a0minutes"
+      },
+      "fermeDansMoinsUneMinute": "La salle ferme dans moins d'une minute",
       "fermeDansCinq": "À {heure}, la salle se ferme pour toute la classe.",
       "compteTitre(plural)": {
         "one": "La salle ferme dans {n}\u00a0s",

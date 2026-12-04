@@ -326,7 +326,74 @@ void main() {
       expect(find.byKey(CoucheFinSeance.cleAvertissement), findsNothing);
       await _avancer(tester, horloge, const Duration(seconds: 1));
       expect(find.byKey(CoucheFinSeance.cleAvertissement), findsOneWidget);
-      expect(find.text(t.salle.finSeance.fermeDansCinqTitre), findsOneWidget);
+      expect(find.text(t.salle.finSeance.fermeDansTitre(n: 5)), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    // Revue adverse du 04/12 (E) : le temps restant reel, jamais « 5 minutes »
+    // fige.
+    test('E : minutes arrondies au-dessus, puis moins d\'une minute', () {
+      final DateTime c = _fin.add(const Duration(minutes: 10));
+      String a(int s) => titreFermeDans(c, c.subtract(Duration(seconds: s)));
+      expect(a(300), t.salle.finSeance.fermeDansTitre(n: 5));
+      expect(a(241), t.salle.finSeance.fermeDansTitre(n: 5));
+      expect(a(240), t.salle.finSeance.fermeDansTitre(n: 4));
+      expect(a(61), t.salle.finSeance.fermeDansTitre(n: 2));
+      expect(a(60), t.salle.finSeance.fermeDansTitre(n: 1));
+      expect(a(59), t.salle.finSeance.fermeDansMoinsUneMinute);
+      expect(
+        t.salle.finSeance.fermeDansTitre(n: 2),
+        'La salle ferme dans 2\u00a0minutes',
+      );
+      expect(
+        t.salle.finSeance.fermeDansTitre(n: 1),
+        'La salle ferme dans 1\u00a0minute',
+      );
+    });
+
+    test('E : en anglais et en arabe, le pluriel de chaque langue', () async {
+      await LocaleSettings.setLocale(AppLocale.en);
+      expect(
+        t.salle.finSeance.fermeDansTitre(n: 1),
+        'The room closes in 1\u00a0minute',
+      );
+      expect(
+        t.salle.finSeance.fermeDansTitre(n: 3),
+        'The room closes in 3\u00a0minutes',
+      );
+      expect(
+        t.salle.finSeance.fermeDansMoinsUneMinute,
+        'The room closes in less than a minute',
+      );
+      await LocaleSettings.setLocale(AppLocale.ar);
+      expect(
+        t.salle.finSeance.fermeDansTitre(n: 2),
+        'تُغلق القاعة بعد دقيقتين',
+      );
+      expect(t.salle.finSeance.fermeDansTitre(n: 3), contains('دقائق'));
+      expect(t.salle.finSeance.fermeDansTitre(n: 3), isNot(contains('minute')));
+      await LocaleSettings.setLocale(AppLocale.fr);
+    });
+
+    testWidgets('E : rechargee a coupure - 2 min 10 s, l\'enseignant lit « 3 '
+        'minutes », puis « 2 minutes » onze secondes plus tard', (
+      WidgetTester tester,
+    ) async {
+      final DateTime coupure = _fin.add(const Duration(minutes: 10));
+      final _Horloge horloge = _Horloge(
+        coupure.subtract(const Duration(minutes: 2, seconds: 10)),
+      );
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: _ClocheFactice(),
+        bornes: _bornes(10),
+        enseignant: true,
+      );
+      expect(find.byKey(CoucheFinSeance.cleAvertissement), findsOneWidget);
+      expect(find.text(t.salle.finSeance.fermeDansTitre(n: 3)), findsOneWidget);
+      await _avancer(tester, horloge, const Duration(seconds: 11));
+      expect(find.text(t.salle.finSeance.fermeDansTitre(n: 2)), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
