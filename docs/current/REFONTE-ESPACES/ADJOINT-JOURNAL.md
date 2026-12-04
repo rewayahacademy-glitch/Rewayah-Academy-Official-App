@@ -201,3 +201,16 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - 04:39:30 : #828 fusionnée dans main (2176cfa6), vérifiée sur main (statistics: false, plus de ligne « Strings: »). Le pilote a été prévenu, avec la liste des conflits restants.
 
 - 04:42 : le pilote rapporte une délégation du directeur (04:45, ORCHESTRATION 1bf07613). Il fusionnera lui-même une PR quand sa CI est verte sur le main du moment et que sa revue finale ne garde aucun défaut important. L adjoint continue de signaler chaque PR verte et clean, en précisant le main sur lequel la CI a tourné. Non vérifié par l adjoint : le message du directeur ne m est parvenu que par le pilote.
+
+## Tour de 05:10
+
+- main est 6ca6ddeb : #828 a été fusionnée à 04:39, et #832 (docs, fusionnée par une autre session) à 04:47.
+- Nouvelle PR #833 (tri de libelles_sources.json), abonnement fait. Vérifiée en local contre main 6ca6ddeb :
+  - 12 680 clés de part et d'autre ;
+  - 0 ajoutée, 0 retirée, 0 valeur changée ;
+  - clés triées ;
+  - lignes brutes identiques, sans réencodage.
+  CI en file.
+- #804 (65ed8b8c) : CI verte (11 succès, 2 sautées), PR clean, contient le code de main. Signalée au pilote.
+- Les autres PR rafraîchies (#805, #810, #812, #813, #814, #815, #816, #818, #819, #821, #829) ont leur CI en cours.
+- Prochain tour à 05:41.
