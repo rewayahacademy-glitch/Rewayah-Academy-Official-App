@@ -288,3 +288,14 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
   - lot 3 rouge : espace sécable avant « ; » et « : » dans 3 clés avantSalle.
 - Erreur de l'adjoint, corrigée auprès du pilote : j'avais affirmé « lot 0 vert » avant de le vérifier.
 - Prochain tour à 08:23.
+
+## 07:54 : bilan des revues finales du pilote
+
+Défauts confirmés et renvoyés aux agents. Une CI verte ne prouvait donc pas la qualité.
+- #804 : 8 défauts, dont la caméra rouverte sans geste après l'arrêt de 2 min, et « Image non envoyée » jamais affiché sur les documents nommés.
+- #810 : 11 défauts, dont un code PKCE retiré avant l'échange, et une mise à jour différée qui peut effacer une saisie.
+- #816 : 11 défauts. #814 : 8 défauts. #821 : 6 défauts.
+- #819 : revue de b2079601 renvoyée. À signaler : 98e5096a quand sa CI sera verte.
+- #813 : à signaler dès que la CI sera verte après les U+00A0.
+
+Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vérifiés par l'adjoint.
