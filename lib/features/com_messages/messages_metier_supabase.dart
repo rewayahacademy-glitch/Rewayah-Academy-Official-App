@@ -158,6 +158,10 @@ class MessagesMetierSupabase
   /// attendent leur tour, par cle, avec le nombre de bulles qui les attendent.
   final Map<String, _TourComplet> _toursEnFile = <String, _TourComplet>{};
 
+  /// Relecture adverse du 04/12, point 3 : la vraie fin d'un appel d'image
+  /// complete coupe a sa borne, par cle ; sa place reste prise jusque-la.
+  final Map<String, Future<void>> _finsTardives = <String, Future<void>>{};
+
   /// Change a chaque oubli (autre compte) : un lot d'avant ne se relance pas.
   int _generationCompte = 0;
 
@@ -1135,8 +1139,19 @@ class MessagesMetierSupabase
     try {
       return await lecture();
     } finally {
-      _completesEnVol -= 1;
-      if (_fileCompletes.isNotEmpty) _fileCompletes.removeFirst().complete();
+      void liberer() {
+        _completesEnVol -= 1;
+        if (_fileCompletes.isNotEmpty) _fileCompletes.removeFirst().complete();
+      }
+
+      // Relecture adverse du 04/12, point 3 : apres la borne, l'appel continue
+      // (sa reponse sera gardee) ; sa place n'est rendue qu'a sa vraie fin.
+      final Future<void>? fin = _finsTardives.remove(cle);
+      if (fin == null) {
+        liberer();
+      } else {
+        unawaited(fin.whenComplete(liberer));
+      }
     }
   }
 
@@ -1269,20 +1284,22 @@ class MessagesMetierSupabase
     try {
       reponse = await appel.timeout(borneOctets(sorte));
     } on TimeoutException {
-      unawaited(
-        appel.then<void>((Map<String, dynamic> tard) {
-          if (generation != _generationCompte) return;
-          _analyserOctets(tard, sorte).lues.forEach((
-            String id,
-            AdresseImage a,
-          ) {
-            final String cle = _cle(sorte, id);
-            if (_octetsLus.containsKey(cle)) return;
-            _octets[cle] = Future<AdresseImage?>.value(a);
-            _retenir(cle, a);
-          });
-        }, onError: (Object _) {}),
-      );
+      final Future<void> fin = appel.then<void>((Map<String, dynamic> tard) {
+        if (generation != _generationCompte) return;
+        _analyserOctets(tard, sorte).lues.forEach((String id, AdresseImage a) {
+          final String cle = _cle(sorte, id);
+          if (_octetsLus.containsKey(cle)) return;
+          // Relecture adverse du 04/12, point 3 : le futur d'une relance deja
+          // en vol ou en file n'est jamais ecrase ; les octets sont gardes.
+          _octets.putIfAbsent(cle, () => Future<AdresseImage?>.value(a));
+          _retenir(cle, a);
+        });
+      }, onError: (Object _) {});
+      if (corps['image_id'] case final String id when sorte == 'c') {
+        _finsTardives[_cle('c', id)] = fin;
+      } else {
+        unawaited(fin);
+      }
       rethrow;
     }
     final _LuesOctets lu = _analyserOctets(reponse, sorte);

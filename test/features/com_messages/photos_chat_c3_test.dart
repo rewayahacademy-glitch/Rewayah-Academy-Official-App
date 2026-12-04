@@ -1987,6 +1987,78 @@ void main() {
       });
     });
 
+    testWidgets('relecture point 3 : apres la borne de 90 s, la place reste '
+        'prise jusqu\'a la vraie fin de l\'appel ; une relance n\'est pas '
+        'ecrasee', (WidgetTester tester) async {
+      const String fil = '7c400000-0000-4000-8000-0000000000c3';
+      String id(int n) =>
+          '7c400000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+      final List<String> partis = <String>[];
+      final Map<String, Completer<Map<String, dynamic>>> appels =
+          <String, Completer<Map<String, dynamic>>>{};
+      Map<String, dynamic> reponse(String i) => <String, dynamic>{
+        'images': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': i,
+            'mime': 'image/png',
+            'octets_base64': base64Encode(png),
+          },
+        ],
+      };
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) {
+          final String i = corps['image_id'] as String;
+          partis.add(i);
+          final Completer<Map<String, dynamic>> c =
+              Completer<Map<String, dynamic>>();
+          appels['$i#${partis.where((String x) => x == i).length}'] = c;
+          return c.future;
+        },
+      );
+      Object? erreur1;
+      unawaited(
+        p
+            .octetsImage(fil, id(1))
+            .then<void>((_) {}, onError: (Object e) => erreur1 = e),
+      );
+      unawaited(p.octetsImage(fil, id(2)).then<void>((_) {}, onError: (_) {}));
+      unawaited(p.octetsImage(fil, id(3)).then<void>((_) {}, onError: (_) {}));
+      await tester.pump();
+      expect(partis, <String>[id(1), id(2)]);
+      await tester.pump(AppDelais.depotImageMax + const Duration(seconds: 1));
+      expect(erreur1, isA<TimeoutException>());
+      expect(partis, <String>[
+        id(1),
+        id(2),
+      ], reason: 'la troisieme attend : la premiere telecharge encore');
+      // Une relance de la premiere, en file.
+      AdresseImage? relance;
+      unawaited(
+        p.octetsImage(fil, id(1)).then((AdresseImage? a) => relance = a),
+      );
+      await tester.pump();
+      // La reponse tardive arrive : la place se libere, les octets sont gardes.
+      appels['${id(1)}#1']!.complete(reponse(id(1)));
+      await tester.pump();
+      await tester.pump();
+      expect(p.octetsImageGardes(fil, id(1))?.octets, png);
+      expect(partis.length, 3, reason: 'une place, une seule lecture de plus');
+      // La relance n'a pas ete ecrasee : elle rend ce qu'elle a lu.
+      appels['${id(2)}#1']!.complete(reponse(id(2)));
+      await tester.pump();
+      await tester.pump();
+      for (final String cle in appels.keys.toList()) {
+        if (!appels[cle]!.isCompleted) {
+          appels[cle]!.complete(reponse(cle.split('#').first));
+        }
+      }
+      await tester.pump();
+      await tester.pump();
+      expect(relance?.octets, png);
+    });
+
     testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '
         'seule, aucune action', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));
