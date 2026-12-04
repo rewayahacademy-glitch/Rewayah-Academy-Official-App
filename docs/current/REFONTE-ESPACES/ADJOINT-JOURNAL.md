@@ -199,3 +199,5 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - Prochain tour à 05:10.
 
 - 04:39:30 : #828 fusionnée dans main (2176cfa6), vérifiée sur main (statistics: false, plus de ligne « Strings: »). Le pilote a été prévenu, avec la liste des conflits restants.
+
+- 04:42 : le pilote rapporte une délégation du directeur (04:45, ORCHESTRATION 1bf07613). Il fusionnera lui-même une PR quand sa CI est verte sur le main du moment et que sa revue finale ne garde aucun défaut important. L adjoint continue de signaler chaque PR verte et clean, en précisant le main sur lequel la CI a tourné. Non vérifié par l adjoint : le message du directeur ne m est parvenu que par le pilote.
