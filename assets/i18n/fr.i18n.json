@@ -13889,7 +13889,7 @@
           "reseau": "Il est possible que l'image ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
           "imageTropGrosse": "Cette photo pèse plus de 15 Mo, ou reste trop lourde après réduction. Choisissez-en une plus légère.",
           "imageIllisible": "Cette photo ne peut pas être lue. Choisissez une autre photo.",
-          "limiteLecture": "Beaucoup de photos ont été ouvertes dans l'heure : cette photo ne s'affiche pas pour le moment. Touchez «\u00a0Réessayer\u00a0» dans quelques minutes."
+          "limiteLecture": "Beaucoup de photos ont été ouvertes dans l'heure\u00a0: cette photo ne s'affiche pas pour le moment. Touchez «\u00a0Réessayer\u00a0» dans quelques minutes."
         }
       },
       "demo": {

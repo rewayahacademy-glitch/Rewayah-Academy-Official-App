@@ -1213,6 +1213,29 @@ void main() {
     });
   });
 
+  test('revue adverse du 04/12, point 10 : les phrases fr des photos ont '
+      'l\'espace insecable avant « : ; ? ! » et dans les guillemets', () {
+    final Map<String, dynamic> fr = jsonDecode(
+      File('assets/i18n/fr.i18n.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final Map<String, dynamic> images =
+        ((fr['com'] as Map<String, dynamic>)['messages']
+                as Map<String, dynamic>)['images']
+            as Map<String, dynamic>;
+    final List<String> fautes = <String>[];
+    void parcourir(Object? v, String cle) {
+      if (v is Map<String, dynamic>) {
+        v.forEach((String k, Object? x) => parcourir(x, '$cle.$k'));
+      } else if (v is String && RegExp(r' [:;?!»]|« ').hasMatch(v)) {
+        fautes.add(cle);
+      }
+    }
+
+    parcourir(images, 'com.messages.images');
+    expect(fautes, isEmpty);
+    expect(t.com.messages.images.refus.limiteLecture, contains(' :'));
+  });
+
   group('revue du 04/12, l\'envoi', () {
     testWidgets('point 6 : une demande de depot figee s\'arrete a sa borne, '
         'en panne passagere (« Reessayer »)', (WidgetTester tester) async {
