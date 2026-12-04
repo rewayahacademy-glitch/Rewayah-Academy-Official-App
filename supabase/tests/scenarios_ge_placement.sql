@@ -11,6 +11,8 @@
 -- Un echec leve 'GE-PLACEMENT ROUGE : ...'. Aucun nom reel de personne.
 \o /dev/null
 BEGIN;
+-- MIX-ACTIVER (20261210207400, 03/12/2026) allume classes.mixite_enfants ; ce scenario part d'un reglage eteint.
+UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'classes.mixite_enfants';
 
 CREATE FUNCTION pg_temp.vrai(p_condition boolean, p_label text) RETURNS void
 LANGUAGE plpgsql AS $$

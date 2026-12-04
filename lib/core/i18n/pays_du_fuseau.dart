@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale, PlatformDispatcher;
 
+import 'fuseaux_iana_pays.dart';
 import 'indicatifs_telephoniques.dart';
 
 /// Les fuseaux IANA courants des familles de l'academie, avec leur pays (ISO).
@@ -52,4 +53,15 @@ String? paysPourIndicatif({String? fuseau, Locale? locale}) {
   return depuisFuseau != null && indicatifDuPays(depuisFuseau) != null
       ? depuisFuseau
       : null;
+}
+
+/// Le pays (ISO 3166-1 alpha-2) du [fuseau] IANA de la personne, d'apres la
+/// table standard embarquee ([paysDesFuseaux], `zone.tab`), sans aucun appel
+/// au serveur. `null` pour un fuseau absent, vide, generique (UTC, Etc/*) ou
+/// ancien nom d'un fuseau qui sert plusieurs pays : aucun pays, aucun drapeau
+/// (DRAPEAUX-ENSEIGNANTS, decision du directeur du 03/12/2026 : un seul pays,
+/// celui du fuseau horaire).
+String? paysDuFuseau(String? fuseau) {
+  final String? f = fuseau?.trim();
+  return f == null || f.isEmpty ? null : paysDesFuseaux[f];
 }

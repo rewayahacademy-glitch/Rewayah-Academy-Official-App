@@ -38,7 +38,6 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/ornement_marque.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
-import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/raccourci_tactile.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
@@ -501,12 +500,6 @@ class _CoursAVenir extends StatelessWidget {
           t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
           style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
         ),
-        // ENS-PAYS-1 : le pays de l'enseignant sous son prenom, rien s'il
-        // n'est pas declare.
-        PaysEnseignant(
-          pays: seance.enseignantPays,
-          style: paire.applyTo(textes.bodyMedium ?? const TextStyle()),
-        ),
         _Interruptions(interruptions: interruptions, paire: paire),
         if (salleOuverte && !accesFerme) ...<Widget>[
           Ecart.vLg,
@@ -588,12 +581,6 @@ class _CoursEnDirect extends StatelessWidget {
         Text(
           t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
           style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
-        ),
-        // ENS-PAYS-1 : le pays de l'enseignant sous son prenom, rien s'il
-        // n'est pas declare.
-        PaysEnseignant(
-          pays: seance.enseignantPays,
-          style: paire.applyTo(textes.bodyMedium ?? const TextStyle()),
         ),
         _Interruptions(interruptions: interruptions, paire: paire),
         if (!accesFerme) ...<Widget>[
