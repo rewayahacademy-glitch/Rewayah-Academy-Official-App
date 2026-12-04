@@ -179,7 +179,7 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   
   Le code cite cet arbitrage, pas DECISION-DEFILEMENT. Le directeur peut le renverser.
 - **Entrée dans la salle à T-5, dernière revue** (C1, PR #813, arbitrage du 04/12/2026).
-  - L'instant de l'appareil est pris au moment où l'heure du serveur est lue, pas au premier dessin. C1 garde la main sur l'ancre, et #816 s'y adapte.
+  - L'instant de l'appareil est pris au moment où l'heure du serveur est lue, pas au premier dessin. Ce changement a d'abord été écrit dans #816 (commit a655a522). C1 le reprend tel quel, sans le réécrire. Ordre de fusion : #828, puis #813, puis #816 remise à jour sur main.
   - De T-20 à T-5, chaque écran propose « Essayer la caméra et le micro », Journée et Mes classes compris. « Rejoindre la salle » n'apparaît qu'à T-5.
   - Sans heure du serveur, l'appareil ne décide jamais l'entrée : c'est le contrôle du serveur qui tranche.
   - L'Interface guidée tutoie aussi dans l'avant-salle.
