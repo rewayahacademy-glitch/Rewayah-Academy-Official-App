@@ -326,3 +326,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 08:55Z : #818 7e683033 : 13 contrôles verts sur 6ca6ddeb, mais « dirty », 14 commits de retard : rappel de mise à jour envoyé (plus la clé orpheline à retirer).
 
 - 08:53Z : pilote : proposition sur les clés supprimées adoptée et transmise aux agents (#805, #812, #815 ; #818) ; #804, #810, #813, #814, #816 mis à jour au push de leur reprise ; aucun lien au directeur avant ma vérification sur d7d54016. Le directeur attend la mise à jour de #805.
+
+- 08:57Z : #814 3683ab31 = revue adverse finale 2 (177f808d) + fusion de main d7d54016 ; clean, 0 retard. Migration : 0 DELETE/DROP/TRUNCATE ; poser_abandon limité à l auteur (FOR UPDATE, search_path vide, authenticated) ; abandonner_contenu_refuse réservé à service_role ; purge_lire et purge_marquer gardent leurs droits (CREATE OR REPLACE ; service_role seul depuis 20261129100200). CI en cours.
+- #815 et #812 sorties du brouillon, « dirty » : signalé.
