@@ -93,6 +93,18 @@ Future<Object> _erreurIntegrite() async {
   throw StateError('le chargeur aurait du refuser le fichier');
 }
 
+/// Un client qui rend une reponse en flux, telle quelle (le flux d'un
+/// `MockClient.streaming` ne transmet pas sa fin sous l'horloge du test).
+class _ClientLent extends http.BaseClient {
+  _ClientLent(this.reponse);
+
+  final http.StreamedResponse Function() reponse;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async =>
+      reponse();
+}
+
 late Object _refus;
 late Object _coupure;
 late Object _integrite;
@@ -231,6 +243,84 @@ void main() {
         expect((captif as EchecLivre).motif, MotifEchecLivre.reseau);
       },
     );
+
+    // Revue du pilote (04/12, point 1) : une requete muette ne garde pas sa
+    // place ; « Reessayer » relance vraiment.
+    testWidgets('une requete muette echoue a 20 s, sans cause, et la '
+        'suivante repart', (WidgetTester tester) async {
+      int envois = 0;
+      final ChargeurLivres c = ChargeurLivres(depot: DepotLivresMemoire());
+      Object? echec;
+      await http.runWithClient(
+        () async {
+          unawaited(
+            c
+                .obtenir(_aAdresse())
+                .then<void>((_) {}, onError: (Object e) => echec = e),
+          );
+          await tester.pump(const Duration(seconds: 19));
+          expect(echec, isNull);
+          await tester.pump(const Duration(seconds: 2));
+          expect((echec! as EchecLivre).motif, MotifEchecLivre.inconnue);
+          unawaited(c.obtenir(_aAdresse()).then<void>((_) {}, onError: (_) {}));
+          await tester.pump();
+          expect(envois, 2, reason: 'la place en vol est liberee');
+          await tester.pump(const Duration(seconds: 21));
+        },
+        () => MockClient((http.Request _) {
+          envois++;
+          return Completer<http.Response>().future;
+        }),
+      );
+    });
+
+    testWidgets('un telechargement lent qui avance n est jamais coupe', (
+      WidgetTester tester,
+    ) async {
+      final Uint8List contenu = Uint8List.fromList(utf8.encode('abcdef'));
+      final String empreinte =
+          await tester.runAsync(() => empreinteSha256(contenu)) ?? '';
+      final RessourceLivre r = RessourceLivre(
+        id: 'lent',
+        nature: NatureRessource.donnees,
+        source: SourceAdresse(
+          () async => Uri.parse('https://livres.invalid/l'),
+        ),
+        empreinte: empreinte,
+        taille: contenu.length,
+      );
+      Uint8List? recu;
+      await http.runWithClient(
+        () async {
+          unawaited(
+            ChargeurLivres(depot: DepotLivresMemoire())
+                .obtenir(r)
+                .then((Uint8List o) => recu = o),
+          );
+          // Trois morceaux, 15 s d'ecart : 45 s en tout, jamais 20 s muettes.
+          for (int i = 0; i < 4; i++) {
+            await tester.pump(const Duration(seconds: 15));
+          }
+          // La fin du flux et le controle de l empreinte suivent.
+          for (int i = 0; i < 3; i++) {
+            await tester.pump(const Duration(seconds: 1));
+          }
+          expect(recu, contenu);
+        },
+        () => _ClientLent(() {
+          final StreamController<List<int>> flux =
+              StreamController<List<int>>();
+          unawaited(() async {
+            for (int i = 0; i < 3; i++) {
+              await Future<void>.delayed(const Duration(seconds: 15));
+              flux.add(contenu.sublist(i * 2, i * 2 + 2));
+            }
+            await flux.close();
+          }());
+          return http.StreamedResponse(flux.stream, 200);
+        }),
+      );
+    });
 
     test('une SocketException brute est une coupure prouvee', () {
       expect(

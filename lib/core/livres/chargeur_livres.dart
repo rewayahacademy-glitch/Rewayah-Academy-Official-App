@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
 import '../observabilite/journal_dev.dart';
+import '../theme/app_delais.dart';
 import 'plateforme_livres_autre.dart'
     if (dart.library.js_interop) 'plateforme_livres_web.dart'
     as plateforme;
@@ -287,13 +288,44 @@ class ChargeurLivres {
     return d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
   }
 
+  /// Telecharge [adresse].
+  ///
+  /// CHARGEMENT-CODE-1 (revue du pilote, 04/12) : une requete bloquee gardait
+  /// sa place dans `_enVol`, et « Reessayer » s'y raccrochait sans rien
+  /// relancer. Le delai [AppDelais.requeteMax] vaut **sans nouvelle** : pour
+  /// la reponse, puis entre deux morceaux recus. Un telechargement lent qui
+  /// avance n'est jamais coupe ; une requete muette echoue en
+  /// `TimeoutException`, rangee « inconnue » (on ne sait pas si c'est le
+  /// reseau ou le serveur).
   static Future<Uint8List> _telechargerParDefaut(Uri adresse) async {
-    final http.Response r = await http.get(adresse);
-    if (r.statusCode != 200) {
-      // Une reponse est arrivee : le reseau a marche, le serveur a refuse.
-      throw RefusServeurLivre(r.statusCode, adresse);
+    final http.Client client = http.Client();
+    try {
+      final http.StreamedResponse r = await client
+          .send(http.Request('GET', adresse))
+          .timeout(AppDelais.requeteMax);
+      if (r.statusCode != 200) {
+        // Une reponse est arrivee : le reseau a marche, le serveur a refuse.
+        throw RefusServeurLivre(r.statusCode, adresse);
+      }
+      final BytesBuilder octets = BytesBuilder(copy: false);
+      final StreamIterator<List<int>> morceaux = StreamIterator<List<int>>(
+        r.stream,
+      );
+      try {
+        while (await morceaux.moveNext().timeout(AppDelais.requeteMax)) {
+          octets.add(morceaux.current);
+        }
+      } on Object {
+        // Delai ou erreur : on lache le flux, sans attendre sa fermeture
+        // (un flux muet ne la donnerait jamais). Fini normalement, il n'y a
+        // rien a lacher.
+        unawaited(morceaux.cancel());
+        rethrow;
+      }
+      return octets.takeBytes();
+    } finally {
+      client.close();
     }
-    return r.bodyBytes;
   }
 
   static Future<Uint8List> _lireWebParDefaut(String chemin) {
