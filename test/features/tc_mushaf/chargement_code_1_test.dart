@@ -2240,6 +2240,8 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         await capturer(tester, 'salle-ancienne-page-et-barre_$l');
         await tester.pump(const Duration(seconds: 20));
+        // Le fondu vers la phrase : la capture attend sa fin.
+        await _finirFondu(tester);
         await capturer(tester, 'salle-page-non-arrivee_$l');
       });
       testWidgets('salle hors edition $l', (WidgetTester tester) async {
@@ -2473,7 +2475,10 @@ void main() {
             themeMode: theme,
           );
           await tester.pump(const Duration(seconds: 2));
-          await capturer(tester, 'reprise-attente_$l$s');
+          // Revue adverse finale (04/12, point 6) : l'attente de la reprise est
+          // le meme squelette, octet pour octet, que `relance-attente` ; sa
+          // capture est retiree, l'attente est prouvee par les tests.
+          expect(find.byType(AttenteApresEchec), findsWidgets);
           miseEnPage.pannesSur.clear();
           await tester.pump(const Duration(seconds: 3));
           await tester.pump(const Duration(milliseconds: 600));
@@ -2529,6 +2534,18 @@ void main() {
       }
     }
 
+    // Revue adverse finale (04/12, point 6) : les memes etats a l'eleve de
+    // l'Interface guidee (tutoiement).
+    for (final Size taille in const <Size>[Size(412, 915), Size(1280, 800)]) {
+      final int l = taille.width.toInt();
+      for (final String etat in _etatsTutoiement) {
+        testWidgets('$etat, eleve tutoye $l', (WidgetTester tester) async {
+          await _monterEtat(tester, etat, taille, eleveTutoye: true);
+          await capturer(tester, '$etat-eleve-tu_$l');
+        });
+      }
+    }
+
     group('en arabe', () {
       // La langue se charge hors du `FakeAsync` de `testWidgets`.
       setUp(() => LocaleSettings.setLocale(AppLocale.ar));
@@ -2553,17 +2570,152 @@ void main() {
           );
           await capturer(tester, 'salle-hors-ligne_${l}_ar');
         });
-        testWidgets('lecteur relance arabe $l', (WidgetTester tester) async {
-          final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
-            panne: _refus,
-          );
-          await _monter(tester, miseEnPage: miseEnPage, taille: taille);
-          miseEnPage.retenue = Completer<void>();
-          await tester.tap(find.text(t.commun.reessayer).first);
-          await _apresRelance(tester);
-          await capturer(tester, 'relance-attente_${l}_ar');
-        });
+        // Revue adverse finale (04/12, point 6) : l'attente de la relance,
+        // squelette sans texte, etait identique au francais ; on capture a la
+        // place les etats qui ont une phrase.
+        for (final String etat in _etatsArabeEnseignant) {
+          testWidgets('$etat arabe $l', (WidgetTester tester) async {
+            await _monterEtat(tester, etat, taille);
+            await capturer(tester, '$etat-ens_${l}_ar');
+          });
+        }
+        for (final String etat in _etatsArabeEleveTutoye) {
+          testWidgets('$etat arabe, eleve tutoye $l', (
+            WidgetTester tester,
+          ) async {
+            await _monterEtat(tester, etat, taille, eleveTutoye: true);
+            await capturer(tester, '$etat-eleve-tu_${l}_ar');
+          });
+        }
       }
     });
   });
+}
+
+/// Les etats a phrase captures en arabe et au tutoiement (revue adverse
+/// finale, 04/12, point 6). Une capture identique, octet pour octet, a une
+/// autre n'est pas prise : le lecteur sans enrobage tutoie deja (ses
+/// captures `lecteur-sans-reponse` et `lecteur-hors-ligne` valent pour
+/// l'eleve tutoye) ; « hors edition » ne depend pas du registre ; en arabe,
+/// la salle dit la meme phrase a l'enseignant et a l'eleve tutoye pour la
+/// page pas arrivee, hors edition et hors ligne (`salle-hors-ligne_*_ar`).
+const List<String> _etatsTutoiement = <String>[
+  'salle-non-arrivee-20s',
+  'salle-composition',
+  'salle-texte-non-installe',
+  'salle-hors-ligne',
+];
+const List<String> _etatsArabeEnseignant = <String>[
+  'salle-non-arrivee-20s',
+  'salle-composition',
+  'salle-hors-edition',
+  'salle-texte-non-installe',
+];
+const List<String> _etatsArabeEleveTutoye = <String>[
+  'salle-composition',
+  'salle-texte-non-installe',
+  'lecteur-non-arrivee-20s',
+  'lecteur-hors-ligne',
+];
+
+/// Monte [etat] ; [eleveTutoye] pose le registre de l'eleve en Interface
+/// guidee (salle : `pourEleve` et `tutoie` ; lecteur : l'enrobage de
+/// `MushafPage` au tutoiement).
+Future<void> _monterEtat(
+  WidgetTester tester,
+  String etat,
+  Size taille, {
+  bool eleveTutoye = false,
+}) async {
+  final Widget lecteur = eleveTutoye
+      ? const TextesLecteurCoran(
+          pourEleve: true,
+          absentDetail: 'absent',
+          child: VuePageMushaf(),
+        )
+      : const VuePageMushaf();
+  switch (etat) {
+    case 'salle-non-arrivee-20s':
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable();
+      final ValueNotifier<int> numero = ValueNotifier<int>(_page);
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        salle: true,
+        numeroSalle: numero,
+        pourEleve: eleveTutoye,
+        tutoie: eleveTutoye,
+        taille: taille,
+      );
+      miseEnPage.retenue = Completer<void>();
+      numero.value = _page + 4;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 21));
+      await _finirFondu(tester);
+    case 'lecteur-non-arrivee-20s':
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable()..retenue = Completer<void>(),
+        vue: lecteur,
+        taille: taille,
+      );
+      await tester.pump(const Duration(seconds: 21));
+      await _finirFondu(tester);
+    case 'salle-composition':
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panneComposition: _refus),
+        salle: true,
+        pourEleve: eleveTutoye,
+        tutoie: eleveTutoye,
+        taille: taille,
+      );
+    case 'salle-hors-edition':
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(),
+        salle: true,
+        numeroSalle: ValueNotifier<int>(605),
+        pourEleve: eleveTutoye,
+        tutoie: eleveTutoye,
+        taille: taille,
+      );
+    case 'salle-texte-non-installe':
+      await _monter(
+        tester,
+        miseEnPage: const LayoutLignesIndisponible(),
+        salle: true,
+        corpus: _CorpusSansTexte(),
+        pourEleve: eleveTutoye,
+        tutoie: eleveTutoye,
+        taille: taille,
+      );
+    case 'salle-hors-ligne':
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panne: _coupure),
+        salle: true,
+        reseau: _Reseau()..horsLigne = true,
+        pourEleve: eleveTutoye,
+        tutoie: eleveTutoye,
+        taille: taille,
+      );
+    case 'lecteur-hors-ligne':
+      await _monter(
+        tester,
+        miseEnPage: _MiseEnPagePilotable(panne: _coupure),
+        reseau: _Reseau()..horsLigne = true,
+        vue: lecteur,
+        taille: taille,
+      );
+    default:
+      throw ArgumentError(etat);
+  }
+}
+
+/// Laisse finir le fondu de la salle vers son nouvel etat (captures).
+Future<void> _finirFondu(WidgetTester tester) async {
+  for (int i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
 }
