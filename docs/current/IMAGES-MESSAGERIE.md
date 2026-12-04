@@ -450,6 +450,26 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     `SELECT ... FOR UPDATE` 3 pages, `UPDATE` 6 pages ;
   - *trace* : le test intercepte l'avertissement réellement émis par la supervision
     (`Supervision.temoin`, réservé aux tests).
+- **Revue finale du 04/12 (PR #814), ce qui change** :
+  - *photo restée « en attente » chez son auteur* (application fermée ou tuée pendant l'envoi) : le
+    serveur rend l'image en attente à son auteur seul, et rien ne la traitait ; la bulle avait un reflet
+    sans fin, sans phrase ni action. **Peut-être le constat du directeur ; non prouvé.** Désormais : « L'envoi
+    de cette photo n'a pas abouti. », aucun cadre ni reflet, et « Supprimer » (icône d'alerte) par le chemin
+    qui existait déjà, `message_image_annuler` (dépôt abandonné, le message n'est plus rendu par
+    `com_fil_json`) ; aucune RPC ni migration ajoutée. Un autre participant ne voit toujours pas l'image en
+    attente (scénario `scenarios_images_messagerie.sql`, inchangé) ;
+  - *image complète du secours* : bornée à `AppDelais.depotImageMax` (90 s, comme le dépôt), les
+    miniatures à `AppDelais.requeteMax` ; une réponse arrivée après la borne va dans la mémoire du même
+    compte et la bulle qui écoute la peint ;
+  - *file des images complètes* : une lecture qui attend son tour est abandonnée quand sa bulle
+    disparaît, si personne d'autre ne l'attend (`AbandonImagesFil`) ;
+  - *aperçu* : adresse complète en échec et miniature connue, le secours complet est essayé ; s'il
+    échoue aussi, la miniature reste. Une erreur de l'image complète ne couvre plus une image déjà
+    peinte : la phrase et « Réessayer » se posent dans un cadre arrondi au bas de l'image, et le repli est
+    essayé ;
+  - *« Enregistrer »* : une phrase par cause (`enregistrementLimite`, `enregistrementServeur` pour le
+    stockage, le délai ou le réseau, `enregistrementAbsente`) ; seul un refus de l'appareil ou du
+    navigateur dit encore « votre appareil » (`enregistrementEchec`).
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
