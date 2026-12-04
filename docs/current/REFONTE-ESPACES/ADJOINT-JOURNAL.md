@@ -334,3 +334,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 
 ## 04/12 08:58Z (tour)
 - main d7d54016. #818 nouvelle tête 106682ed : à jour avec main (0 retard), clé orpheline retirée, libelles trié ; CI en cours. #814 3683ab31 : CI en cours.
+
+- 09:23Z : #814 3683ab31 et #818 106682ed : 13 contrôles terminés et verts, clean, à jour avec d7d54016 (CI sur ce main). Signalées prêtes au pilote ; #814 a une migration à installer après fusion.
+- #810 246aeb34 : CI finie, seul le lot 3 est rouge (déjà signalé) ; correction du test et mise à jour avec main dans le même push.
