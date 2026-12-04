@@ -341,6 +341,7 @@ class _ContenuVersement extends ConsumerWidget {
           Ecart.vSm,
           ChoixAvecRecherche(
             cle: 'pays-versement-portail',
+            alignerEnHaut: true,
             courants: <ElementChoix>[
               for (final String c in paysCourants)
                 if (parCode[c] case final ElementChoix e) e,

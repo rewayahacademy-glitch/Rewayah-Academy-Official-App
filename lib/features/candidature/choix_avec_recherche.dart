@@ -92,6 +92,7 @@ class ChoixAvecRecherche extends StatefulWidget {
     this.multiple = false,
     this.rechercheEnTete = true,
     this.toutes,
+    this.alignerEnHaut = false,
   });
 
   /// Le prefixe des cles des widgets (tests).
@@ -125,6 +126,12 @@ class ChoixAvecRecherche extends StatefulWidget {
   /// touchee ensuite la remplace.
   final ElementChoix? toutes;
 
+  /// FLUIDITE-2 : vrai, le champ de recherche qui prend le focus, ou dont la
+  /// recherche change, est amene en haut de la zone visible ; les premiers
+  /// resultats restent ainsi au-dessus du clavier et du bord (pays de
+  /// versement, arbitrage du pilote du 04/12/2026).
+  final bool alignerEnHaut;
+
   /// La valeur interne de la ligne [toutes].
   static const String valeurToutes = r'$toutes';
 
@@ -137,9 +144,35 @@ class ChoixAvecRecherche extends StatefulWidget {
 
 class _ChoixAvecRechercheState extends State<ChoixAvecRecherche> {
   final TextEditingController _requete = TextEditingController();
+  final FocusNode _focus = FocusNode();
+  final GlobalKey _cleChamp = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_surFocus);
+  }
+
+  void _surFocus() {
+    if (_focus.hasFocus) _alignerChamp();
+  }
+
+  /// Amene le champ en haut de la zone visible, apres la frame (le clavier
+  /// et la liste filtree sont alors poses).
+  void _alignerChamp() {
+    if (!widget.alignerEnHaut) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? champ = _cleChamp.currentContext;
+      if (!mounted || champ == null) return;
+      Scrollable.ensureVisible(champ);
+    });
+  }
 
   @override
   void dispose() {
+    _focus
+      ..removeListener(_surFocus)
+      ..dispose();
     _requete.dispose();
     super.dispose();
   }
@@ -265,12 +298,19 @@ class _ChoixAvecRechercheState extends State<ChoixAvecRecherche> {
   Widget _aucun(BuildContext context) =>
       Text(widget.textes.aucun, style: Theme.of(context).textTheme.bodyMedium);
 
-  Widget _champ() => ChampRecherche(
-    cleChamp: ChoixAvecRecherche.champKey,
-    controleur: _requete,
-    libelle: widget.textes.recherche,
-    aide: widget.textes.aide,
-    onChange: (String _) => setState(() {}),
+  Widget _champ() => KeyedSubtree(
+    key: _cleChamp,
+    child: ChampRecherche(
+      cleChamp: ChoixAvecRecherche.champKey,
+      controleur: _requete,
+      focusNode: _focus,
+      libelle: widget.textes.recherche,
+      aide: widget.textes.aide,
+      onChange: (String _) {
+        setState(() {});
+        _alignerChamp();
+      },
+    ),
   );
 
   Widget _retour() => LienFleche(

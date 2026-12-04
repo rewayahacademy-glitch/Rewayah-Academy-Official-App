@@ -304,6 +304,74 @@ void main() {
   });
 
   // Captures R3 (sautees sans CAPTURE_DIR).
+  // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 1) : la question garde sa
+  // place ; le champ du pays qui prend le focus, ou dont la recherche change,
+  // monte en haut de la zone visible. Les premiers pays trouves restent
+  // au-dessus du clavier et du bord.
+  group('le champ du pays monte en haut de la zone visible', () {
+    for (final (Size taille, double clavier) in <(Size, double)>[
+      (const Size(412, 915), 300),
+      (const Size(1280, 800), 0),
+    ]) {
+      testWidgets('${taille.width.toInt()} : « gh » laisse voir le Ghana', (
+        WidgetTester tester,
+      ) async {
+        await _monter(tester, _envoyee(), FauxMaCandidature(), taille: taille);
+        await tester.ensureVisible(_cle('pays-versement-lien'));
+        await tester.tap(_cle('pays-versement-lien'));
+        await tester.pumpAndSettle();
+        final Finder champ = find.byKey(ChoixAvecRecherche.champKey);
+        // Le champ est seulement rendu visible, en bas de la zone visible,
+        // comme quand le candidat descend jusqu'a lui.
+        await tester.runAsync(
+          () => Scrollable.ensureVisible(tester.element(champ), alignment: 1),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getRect(champ).top, greaterThan(taille.height / 2));
+        await tester.showKeyboard(champ);
+        if (clavier > 0) {
+          tester.view.viewInsets = FakeViewPadding(
+            bottom: clavier * tester.view.devicePixelRatio,
+          );
+          addTearDown(tester.view.resetViewInsets);
+        }
+        await tester.pumpAndSettle();
+        await tester.enterText(champ, 'gh');
+        await tester.pumpAndSettle();
+        final double bas = taille.height - clavier;
+        final Rect boite = tester.getRect(champ);
+        expect(boite.top, greaterThanOrEqualTo(0));
+        final Rect ghana = tester.getRect(_cle('pays-versement-GH'));
+        expect(
+          ghana.bottom,
+          lessThanOrEqualTo(bas),
+          reason: 'le premier pays trouve est sous le clavier ou le bord',
+        );
+        // Le champ est en haut de la zone visible (la moitie haute), sauf si
+        // la page n'a plus rien a montrer dessous : tout ce qui suit est
+        // alors deja visible.
+        final Finder defilement = find
+            .ancestor(of: champ, matching: find.byType(Scrollable))
+            .first;
+        final ScrollPosition page = tester
+            .state<ScrollableState>(defilement)
+            .position;
+        // Et dans la zone qui defile, pas sous une barre d'actions.
+        expect(
+          ghana.bottom,
+          lessThanOrEqualTo(tester.getRect(defilement).bottom),
+        );
+        expect(
+          boite.top < bas / 2 || page.pixels >= page.maxScrollExtent,
+          isTrue,
+          reason: 'champ a ${boite.top}, page a ${page.pixels}',
+        );
+        await tester.tap(_cle('pays-versement-GH'));
+        await tester.pump();
+      });
+    }
+  });
+
   group('captures', () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);

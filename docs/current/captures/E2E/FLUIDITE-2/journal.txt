@@ -58,3 +58,14 @@ Lu sur les images, avant le commit :
 
 Ce que ces images ne prouvent pas : le mouvement, le clavier (aucun clavier dans ces rendus), le
 rendu sur un telephone ou dans la PWA.
+
+04/12/2026, arbitrage 1 du pilote (pays_versement_2_recherche, refaites a 412 et 1280) :
+- La question garde sa place. Le champ du pays qui prend le focus, ou dont la recherche change,
+  est amene en haut de la zone visible (ChoixAvecRecherche.alignerEnHaut, active pour le seul
+  versement). Lu sur les images : le Ghana, l'Afghanistan et le Kirghizistan sont visibles sous le
+  champ, aux deux largeurs. Le champ n'est pas tout en haut : apres le filtre, il ne reste que trois
+  pays sous lui, la page est au bout de son defilement et ne peut pas monter davantage ; tout ce qui
+  suit le champ est visible.
+- Toujours sans clavier dessine dans l'image ; le test « le champ du pays monte en haut de la zone
+  visible » simule un clavier de 300 px a 412 et echoue sur c11e3d6900 (Ghana a 672 pour un bas a
+  615 ; a 1280, Ghana a 873 pour 800).
