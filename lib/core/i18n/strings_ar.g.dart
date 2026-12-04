@@ -4668,7 +4668,7 @@ class _Traductions$salle$finSeance$ar extends Traductions$salle$finSeance$fr {
 		many: 'تُغلق القاعة بعد ⁨${n}⁩ ثانيةً',
 		other: 'تُغلق القاعة بعد ⁨${n}⁩ ثانية',
 	);
-	@override String get compteEnseignant => 'بعدها تُفتح شاشة نهاية الحصة.';
+	@override String get compteEnseignant => 'بعدها تُفتح شاشتك لنهاية الحصة.';
 	@override String get compteClasse => 'الحصة تنتهي.';
 	@override String get compteSemantique => 'تُغلق القاعة بعد أقل من دقيقة.';
 	@override String get coupureTitre => 'القاعة تُغلق الآن.';
@@ -37282,7 +37282,7 @@ extension on TraductionsAr {
 			'salle.finSeance.fermeDansMoinsUneMinute' => 'تُغلق القاعة بعد أقل من دقيقة',
 			'salle.finSeance.fermeDansCinq' => ({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للجميع.',
 			'salle.finSeance.compteTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'تُغلق القاعة الآن', one: 'تُغلق القاعة بعد ثانية واحدة', two: 'تُغلق القاعة بعد ثانيتين', few: 'تُغلق القاعة بعد ⁨${n}⁩ ثوانٍ', many: 'تُغلق القاعة بعد ⁨${n}⁩ ثانيةً', other: 'تُغلق القاعة بعد ⁨${n}⁩ ثانية', ), 
-			'salle.finSeance.compteEnseignant' => 'بعدها تُفتح شاشة نهاية الحصة.',
+			'salle.finSeance.compteEnseignant' => 'بعدها تُفتح شاشتك لنهاية الحصة.',
 			'salle.finSeance.compteClasse' => 'الحصة تنتهي.',
 			'salle.finSeance.compteSemantique' => 'تُغلق القاعة بعد أقل من دقيقة.',
 			'salle.finSeance.coupureTitre' => 'القاعة تُغلق الآن.',
