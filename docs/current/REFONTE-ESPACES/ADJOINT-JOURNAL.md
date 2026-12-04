@@ -368,3 +368,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 10:15Z : décision du pilote : PR groupée claude/jolly-turing-urmofs-livraison-04-12 depuis main après #821, reprenant #816 a42f79ea, #818 106682ed, #815 6e0b94c6, #814 2625247e, #805 728fd917, #813 bc978834, #804 800140d0, slang régénéré une fois, une seule CI ; #810 suivra seule. À vérifier : présence exacte de chaque tête, CI job par job.
 
 - 10:28Z : #813 bc978834 et #804 800140d0 : 13 contrôles verts, clean avec e1695957 (livrables seules). PR groupée pas encore ouverte.
+
+## 04/12 10:32Z (tour)
+- main e1695957. #814 nouvelle tête ad1c3433 (fusion de 77f59f6e), toujours en conflit .g.dart et RETOURS-TERRAIN avec e1695957. Nouvelle PR #834 (docs : CLAUDE.md et LOTS-MAQUETTES-SUITE), sans conflit. PR groupée pas encore ouverte. Signalé au pilote.
