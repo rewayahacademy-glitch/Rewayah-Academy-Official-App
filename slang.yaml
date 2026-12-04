@@ -23,6 +23,10 @@ class_name: Traductions
 
 flat_map: true
 timestamp: false
+# Pas de nombre de chaines dans l'en-tete genere : cette ligne changeait a chaque
+# cle ajoutee et mettait en conflit toutes les PR qui touchent aux textes
+# (pilote, 04/12/2026).
+statistics: false
 
 # Interpolation en accolades, `{prenom}`, et non en style Dart `$prenom`.
 #

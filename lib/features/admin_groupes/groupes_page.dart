@@ -53,6 +53,7 @@ import '../creneaux/plages.dart' show jourCapitalise, nommerHeure;
 import '../fiche_groupe/sourates_retirables_classe.dart';
 import '../priere_serveur/bloc_priere_classe.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart' show deFuseau;
+import 'affecter_enseignant_classe.dart';
 import 'bas_de_feuille.dart';
 import 'cahiers_classe.dart';
 import 'duree_creneau.dart';
@@ -93,6 +94,9 @@ class FicheClasseAdminPage extends ConsumerWidget {
   /// « Clôturer la classe », en dernier dans la fiche.
   static const Key cleCloturer = ValueKey<String>('classe-fiche-cloturer');
 
+  /// « Affecter un enseignant », sous la ligne de l'enseignant (CL-SANS-PROF).
+  static const Key cleAffecter = ValueKey<String>('classe-fiche-affecter');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ClasseListee? connue = classe;
@@ -117,6 +121,15 @@ class FicheClasseAdminPage extends ConsumerWidget {
       etapeClasseProvider(groupeId),
     );
     final bool aUneEtape = etape.value?.niveauId != null;
+    // La classe close, ou qui a recu son enseignant, change de ligne : retour
+    // a la liste, relue.
+    void retourListe() => WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (routeur.canPop()) {
+        routeur.pop();
+      } else {
+        routeur.go(Routes.adminOperationsGroupes);
+      }
+    });
 
     return PageShell(
       titre: fiche?.nom ?? t.admin.groupes.titre,
@@ -156,6 +169,15 @@ class FicheClasseAdminPage extends ConsumerWidget {
             groupeId: c.groupe.id,
             nomClasse: c.nom,
           ),
+          // CL-SANS-PROF : la classe qui attend son enseignant le recoit.
+          onAffecter: c.peutAffecterEnseignant
+              ? () => ouvrirAffecterEnseignant(
+                  context,
+                  ref,
+                  c,
+                  apres: retourListe,
+                )
+              : null,
           // La classe close quitte la vue Ouvertes : retour a la liste,
           // relue.
           onCloturer: () => _ouvrirCloture(
@@ -163,13 +185,7 @@ class FicheClasseAdminPage extends ConsumerWidget {
             ref,
             c.groupe,
             nom: c.nom,
-            apres: () => WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (routeur.canPop()) {
-                routeur.pop();
-              } else {
-                routeur.go(Routes.adminOperationsGroupes);
-              }
-            }),
+            apres: retourListe,
           ),
         ),
         null when groupes.hasError => EmptyState(
@@ -201,10 +217,15 @@ class _CorpsFiche extends ConsumerWidget {
     required this.onObservation,
     required this.onDonnerEtape,
     required this.onCloturer,
+    this.onAffecter,
     super.key,
   });
 
   final ClasseListee classe;
+
+  /// CL-SANS-PROF : « Affecter un enseignant », rendu seulement quand la
+  /// classe attend le sien et que le geste est ouvert a la personne.
+  final VoidCallback? onAffecter;
 
   /// Vrai quand le serveur dit que la classe porte deja une etape.
   final bool aUneEtape;
@@ -241,6 +262,20 @@ class _CorpsFiche extends ConsumerWidget {
           cle: t.admin.groupes.colonneEnseignant,
           valeur: classe.enseignant ?? t.admin.groupes.liste.sansEnseignant,
         ),
+        if (onAffecter case final VoidCallback affecter) ...<Widget>[
+          // DESIGN-GOV §4 bis : de l'objet au geste qui agit dessus, 16.
+          Ecart.vLg,
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ActionPrincipale(
+              key: FicheClasseAdminPage.cleAffecter,
+              libelle: t.admin.groupes.affecter.action,
+              niveau: NiveauAction.secondaire,
+              pleineLargeur: false,
+              onPress: affecter,
+            ),
+          ),
+        ],
         Ecart.vMd,
         LigneCleValeur(
           cle: t.admin.groupes.colonneType,
@@ -418,6 +453,12 @@ List<EntreeAction> entreesGestesClasse(
   WidgetRef ref,
   ClasseListee c,
 ) => <EntreeAction>[
+  // CL-SANS-PROF : la classe qui attend son enseignant le recoit ici.
+  if (c.peutAffecterEnseignant)
+    EntreeAction(
+      libelle: t.admin.groupes.affecter.action,
+      onChoix: () => ouvrirAffecterEnseignant(context, ref, c),
+    ),
   EntreeAction(
     libelle: t.admin.groupes.actionAjouter,
     onChoix: () => _ouvrirAjout(context, ref, c.groupe, nom: c.nom),
@@ -671,6 +712,11 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   TypePublicGroupe _type = TypePublicGroupe.enfant;
   GenreClasse? _genre;
   String? _enseignantId;
+
+  /// CL-SANS-PROF (directeur, 01/12/2026) : « Sans enseignant pour
+  /// l'instant », choisi par la direction. Ne compte que si l'adaptateur
+  /// l'accepte ([_sans]).
+  bool _sansEnseignant = false;
   int? _jour;
   int? _heure;
 
@@ -759,8 +805,11 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   String? _manque(EnseignantClasse? choisi) {
     final f = t.admin.groupes.formulaire;
     final GenreClasse? genre = _genre;
+    final bool sans = _sans;
     if (genre == null) return f.manqueGenre;
-    if (_enseignantId == null) return t.admin.groupes.manqueEnseignant;
+    if (!sans && _enseignantId == null) {
+      return t.admin.groupes.manqueEnseignant;
+    }
     if (_jour == null || _heure == null) return f.manqueCreneau;
     for (int i = 0; i < _autres.length; i++) {
       if (_autres[i].jour == null || _autres[i].heure == null) {
@@ -771,6 +820,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     for (final ({int? jour, int? heure, int? duree}) c in _autres) {
       if (!vus.add((c.jour, c.heure))) return f.creneauEnDouble;
     }
+    // CL-SANS-PROF : sans enseignant, rien a verifier de son cote.
+    if (sans) return _seuil == null ? f.manqueSeuil : null;
     if (choisi == null) return f.manqueListeEnseignants;
     if (!choisi.choisissable) {
       final String? classe = _classePrise(choisi);
@@ -831,16 +882,23 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     return lu != null && lu.jour == _jour && lu.heure == _heure;
   }
 
+  /// Vrai quand la classe part sans enseignant : choisi par la direction, et
+  /// accepte par l'adaptateur (CL-SANS-PROF).
+  bool get _sans =>
+      _sansEnseignant &&
+      ref.read(portCreationClasseProvider).accepteSansEnseignant;
+
   Future<void> _creer(EnseignantClasse? choisi, String fuseau) async {
     final String? manque = _manque(choisi);
     final GenreClasse? genre = _genre;
-    final String? enseignantId = _enseignantId;
+    final bool sans = _sans;
+    final String? enseignantId = sans ? null : _enseignantId;
     final int? jour = _jour;
     final int? heure = _heure;
     final int? seuil = _seuil;
     if (manque != null ||
         genre == null ||
-        enseignantId == null ||
+        (!sans && enseignantId == null) ||
         jour == null ||
         heure == null ||
         seuil == null) {
@@ -938,9 +996,14 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
             ),
           )
         : const AsyncLoading<List<EnseignantClasse>>();
-    final EnseignantClasse? choisi = classes.value
-        ?.where((EnseignantClasse l) => l.enseignant.id == _enseignantId)
-        .firstOrNull;
+    // CL-SANS-PROF : sans enseignant, aucun n'est choisi (ni creneaux libres,
+    // ni fuseau de l'enseignant : celui de l'academie).
+    final bool sans = _sansEnseignant && creation.accepteSansEnseignant;
+    final EnseignantClasse? choisi = sans
+        ? null
+        : classes.value
+              ?.where((EnseignantClasse l) => l.enseignant.id == _enseignantId)
+              .firstOrNull;
     final ({String fuseau, String phrase}) fuseau = _fuseau(
       creation,
       choisi?.enseignant,
@@ -1059,21 +1122,61 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         ] else
           Ecart.vXs,
 
-        // 3. Enseignant : choisi dans une liste classee (D2, D4, D5).
-        SelecteurPersonne(
-          sorte: SortePersonne.enseignant,
-          personnes: personnes,
-          choisie: _enseignantId,
-          obligatoire: true,
-          aide: genreConnu && disposConnues
-              ? f.aideEnseignant
-              : f.aideEnseignantSansSource,
-          onChoix: (PersonneProposee p) => _maj(() => _enseignantId = p.id),
-          onReessayer: () {
-            ref.invalidate(enseignantsDuPortProvider(_type));
-            ref.invalidate(comptesProvider);
-          },
-        ),
+        // 3. Enseignant : avec lui, ou sans enseignant pour l'instant
+        // (CL-SANS-PROF, directeur, 01/12/2026), puis choisi dans une liste
+        // classee (D2, D4, D5).
+        if (creation.accepteSansEnseignant) ...<Widget>[
+          TitreChamp(
+            f.titreEnseignantChoix,
+            style: textes.titleMedium,
+            obligatoire: true,
+          ),
+          Ecart.vMd,
+          ChoiceCardGroup(
+            autoriserSaisieLibre: false,
+            valeurInitiale: ReponseChoix(
+              valeurs: <String>{_sansEnseignant ? 'sans' : 'avec'},
+            ),
+            options: <OptionChoix>[
+              OptionChoix(
+                cle: const ValueKey<String>('classe-enseignant-avec'),
+                valeur: 'avec',
+                libelle: f.avecEnseignant,
+                description: f.avecEnseignantDetail,
+              ),
+              OptionChoix(
+                cle: const ValueKey<String>('classe-enseignant-sans'),
+                valeur: 'sans',
+                libelle: f.sansEnseignant,
+                description: f.sansEnseignantDetail,
+              ),
+            ],
+            onChange: (ReponseChoix r) =>
+                _maj(() => _sansEnseignant = r.valeurs.contains('sans')),
+          ),
+          Ecart.vLg,
+        ],
+        if (sans)
+          TexteSansCoupure(
+            f.sansEnseignantPhrase,
+            key: const ValueKey<String>('classe-sans-enseignant-phrase'),
+            style: textes.bodyMedium,
+          )
+        else
+          SelecteurPersonne(
+            sorte: SortePersonne.enseignant,
+            personnes: personnes,
+            choisie: _enseignantId,
+            obligatoire: true,
+            aide: genreConnu && disposConnues
+                ? f.aideEnseignant
+                : f.aideEnseignantSansSource,
+            onChoix: (PersonneProposee p) => _maj(() => _enseignantId = p.id),
+            onReessayer: () {
+              ref.invalidate(enseignantsDuPortProvider(_type));
+              ref.invalidate(comptesProvider);
+            },
+          ),
         Ecart.vXl,
 
         // 4. Creneau : choisi, jamais tape (D6).
@@ -1286,6 +1389,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       _type != TypePublicGroupe.enfant ||
       _genre != null ||
       _enseignantId != null ||
+      _sansEnseignant ||
       _jour != null ||
       _heure != null ||
       _duree != null ||

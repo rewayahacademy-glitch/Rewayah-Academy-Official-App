@@ -9,9 +9,16 @@ d'ici le jour même (numéro de PR). Registre détaillé : `docs/current/GESTION
 
 Ce qui est faux, bloqué ou non prouvé, d'abord :
 - Le directeur n'a encore rien essayé lui-même en production de ce qui suit : rien n'est « fait » à son sens.
-- Les écrans des points 1, 2 et 5 du §1 ne sont toujours pas en production : CY-E2 (PR #822) et CL-SANS-PROF écrans
-  (PR #823) sont en brouillon, leur CI tourne. Une famille ne voit donc pas encore « enseignant à venir » ni la prise
-  en charge.
+- Points 1, 2 et 5 du §1 : écrans en production depuis le 04/12 (#822, #823, voir plus bas), **pas encore essayés par
+  le directeur**. Limites connues : toucher une notification poussée ouvre encore la liste et non la demande (seule la
+  cloche ouvre la demande ; il faut une adresse par demande côté serveur) ; une demande à la minute (19:30) n'entre
+  dans aucun regroupement tant qu'une classe ne porte pas de minute ; la page d'une demande ne dit pas « attente
+  dépassée » ; la famille ne voit pas la raison d'une fermeture ; une classe sans enseignant ouverte par un lien
+  direct est introuvable (`groupes_admin()` joint l'enseignant, dette CL-E3) ; « Affecter un enseignant » exige une
+  disponibilité déclarée à l'horaire de la classe (règle écrite, non touchée).
+- Décision attendue du directeur, facturation d'une classe créée sans enseignant : installé, aucune facture tant
+  qu'elle n'a pas d'enseignant, puis facture avant le premier cours ; ses décisions A5 et A8 du 28/11 se contredisent
+  (voir plus bas). À confirmer, ou « facture après la première séance » (nouveau lot).
 - La page « Nos enseignants » (PR #830) est prête techniquement mais **attend la réponse du directeur** : elle rendrait
   574 personnes visibles de toutes les familles et de tous les élèves (5 enseignants et 569 candidats « En
   recrutement »), avec leur mot de présentation, et écarterait les 125 candidats sans photo. Rien n'est fusionné ni
@@ -31,6 +38,16 @@ En production le 04/12 (fusionné, installé et vérifié par le pilote : emprei
   créneau ouvre plus vite », jamais un nombre ; point 7 du §1, et levier doux du point 4 (éteindre
   `vitrine.source_cellules` reste une décision du directeur, non prise). Migration installée (version distante
   `20261204020017`) ; réglage `vitrine.poids_demandes` = 1 (à monter si le directeur le veut ; aucun écran ne le règle).
+- **#822 (CY-E2)** : la demande en entier depuis la cloche (l'enfant, la famille, le créneau, « Ce qui a déjà été
+  fait », les liens vers les dossiers), le bon geste selon l'origine (jamais « Créer la classe » pour une famille
+  seule), « Proposer un autre créneau » à la minute ; l'ancienne feuille « Voir la demande » supprimée. Point 5 du §1,
+  écrans des points 2 et 6. Sans migration.
+- **#823 (CL-SANS-PROF écrans)** : « Sans enseignant pour l'instant » dans « Créer une classe », « Affecter un
+  enseignant » sur la fiche et dans le menu de la ligne, « Réglages des classes » (mixité des enfants, photo
+  obligatoire, chacune avec un motif), l'accueil de la famille « Classe confirmée, enseignant à venir ». Point 1 du §1.
+  Sans migration. Le déploiement des fonctions Edge du passage de #822 a échoué sur une limite de GitHub au
+  téléchargement de l'outil Supabase, sans effet (aucune fonction touchée) ; celui de #823 a réussi (application et
+  fonctions Edge).
 - **#824 (DRAPEAUX-ENSEIGNANTS 1/3)** : un seul pays, celui du fuseau, et seulement dans la fiche détaillée ; plus aucun
   pays ni drapeau sous un nom (règle du 03/12 à 21 h 40). Sans migration. Restent : la résidence déclarée encore
   montrée par deux écrans, l'entrée pour un mineur en Interface guidée, la page « Nos enseignants » (#830) et les
@@ -65,11 +82,8 @@ En production le 03/12 (fusionné, installé et vérifié par le pilote : emprei
   l'affectation (`private.cl_affectations_enseignant`, `cl_adhesion_facturable`, `cl_debut_prorata`). Point 1 du §1
   (serveur).
 
-En cours (un agent chacun, PR en brouillon à venir) :
-- **CL-SANS-PROF écrans** (branche `claude/student-management-redesign-c8uhaq-cl-sans-prof-e`) : « Créer sans
-  enseignant » dans Classes, placement manuel, accueil de la famille « enseignant à venir ».
-- **CY-E2** (branche `claude/student-management-redesign-c8uhaq-cy-e2`) : la page entière d'une demande depuis la
-  notification (point 5 du §1), la minute, la famille qui voit la prise en charge et la proposition.
+En cours au 03/12 au soir :
+- **CL-SANS-PROF écrans** et **CY-E2** : livrés le 04/12 (#823, #822), voir la mise à jour du 04/12.
 - **HORAIRES-MINUTES** puis **VT-DEMANDE-RANG** : livrés le 04/12 (#820, #827), voir la mise à jour du 04/12.
 - **DRAPEAUX-ENSEIGNANTS** (branches `…-drapeaux`, `…-nos-enseignants`) : règle du directeur du 03/12 à 21 h 40,
   qui remplace celle de 21 h 05 : « il faut peut-être les laisser dans les détails des profils, et aussi se limiter à
