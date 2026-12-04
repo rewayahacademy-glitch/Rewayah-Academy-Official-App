@@ -138,6 +138,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
 	@override late final _Traductions$nosEnseignants$en nosEnseignants = _Traductions$nosEnseignants$en._(_root);
+	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 }
 
 // Path: commun
@@ -2903,6 +2904,20 @@ class _Traductions$nosEnseignants$en extends Traductions$nosEnseignants$fr {
 	@override String get erreur => 'The list of teachers could not be read. Try again in a moment.';
 	@override String get indisponible => 'This page is for families, students and the management.';
 	@override late final _Traductions$nosEnseignants$fiche$en fiche = _Traductions$nosEnseignants$fiche$en._(_root);
+}
+
+// Path: horairesMinutes
+class _Traductions$horairesMinutes$en extends Traductions$horairesMinutes$fr {
+	_Traductions$horairesMinutes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get indice => 'For example 21:30';
+	@override String get invalide => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.';
+	@override String get minuteRefusee => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.';
+	@override String get serveurSansMinute => 'The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.';
+	@override String get doublonMinute => 'A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days.';
 }
 
 // Path: commun.langue
@@ -51418,6 +51433,11 @@ extension on TraductionsEn {
 			'nosEnseignants.fiche.introuvableDetail' => 'They may have left the academy, or their application has stopped.',
 			'nosEnseignants.fiche.retour' => 'Back to Our teachers',
 			'nosEnseignants.fiche.erreur' => 'The introduction could not be read. Try again in a moment.',
+			'horairesMinutes.indice' => 'For example 21:30',
+			'horairesMinutes.invalide' => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.',
+			'horairesMinutes.minuteRefusee' => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.',
+			'horairesMinutes.serveurSansMinute' => 'The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.',
+			'horairesMinutes.doublonMinute' => 'A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days.',
 			_ => null,
 		};
 	}

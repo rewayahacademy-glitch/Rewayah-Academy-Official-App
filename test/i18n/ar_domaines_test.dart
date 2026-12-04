@@ -181,6 +181,8 @@ const Map<String, int> _domaines = <String, int>{
   // NOS-ENSEIGNANTS (DRAPEAUX-ENSEIGNANTS, 03/12/2026) : la page des
   // enseignants et sa fiche.
   'nosEnseignants': 45,
+  // HORAIRES-MINUTES (03/12/2026) : l'heure a la minute (21:30), ses refus.
+  'horairesMinutes': 4,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;
