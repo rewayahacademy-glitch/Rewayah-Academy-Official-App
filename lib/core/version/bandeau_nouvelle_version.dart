@@ -7,18 +7,22 @@ import '../router/routes.dart';
 import '../video/garde_fermeture.dart';
 import '../widgets/action_principale.dart';
 import 'ecran_mise_a_jour.dart';
+import 'garde_saisie.dart';
 import 'nouvelle_version.dart';
 
 /// Vrai quand recharger couperait une seance ou perdrait sa saisie : la
 /// personne est dans la salle ([chemin] sous `/salle`), un appel est en cours
 /// ailleurs (salle reduite : la garde de fermeture est armee,
 /// [GardeFermeture.armee]), ou elle remplit le cahier de transmission d'une
-/// seance (`Routes.cahierPour`) : un cahier non envoye, base de la paie de
-/// l'enseignant, serait perdu (revue du 04/12/2026). Le depot n'a aucune
-/// garde commune « saisie non enregistree » a reutiliser : le cahier est
-/// couvert par son adresse.
+/// seance : un cahier non envoye, base de la paie de l'enseignant, serait
+/// perdu (revue du 04/12/2026). Le cahier arme [GardeSaisie] tant qu'il est
+/// monte : ouvert par `GoRouter.push` depuis la Journee, son adresse n'est
+/// pas celle de la configuration du routeur (revue finale du 04/12/2026).
+/// Son adresse (`Routes.cahierPour`) compte aussi, quand on y arrive par
+/// `go`, avant que la page soit montee.
 bool seanceEnCours(String chemin) =>
     GardeFermeture.armee ||
+    GardeSaisie.armee ||
     chemin.startsWith('/salle') ||
     _cahier.hasMatch(chemin);
 
@@ -28,9 +32,13 @@ final RegExp _cahier = RegExp(
 );
 
 /// Ce qui change quand une seance commence ou finit : l'adresse ([routeur],
-/// le delegue du routeur) et l'appel ([GardeFermeture.suivi]).
-Listenable ecouteSeance(Listenable routeur) =>
-    Listenable.merge(<Listenable>[routeur, GardeFermeture.suivi]);
+/// le delegue du routeur), l'appel ([GardeFermeture.suivi]) et le cahier
+/// ([GardeSaisie.suivi]).
+Listenable ecouteSeance(Listenable routeur) => Listenable.merge(<Listenable>[
+  routeur,
+  GardeFermeture.suivi,
+  GardeSaisie.suivi,
+]);
 
 /// L'avis « nouvelle version » (lot demarrage, 25/10/2026 ; PE-D9, directeur,
 /// 19/11/2026 : la mise a jour se propose, elle ne s'impose plus).
