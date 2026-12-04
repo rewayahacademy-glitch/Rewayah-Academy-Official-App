@@ -105,6 +105,7 @@ export type CodeRefus =
   | 'objet_introuvable'
   | 'stockage_indisponible'
   | 'depot_impossible'
+  | 'limite_lecture'
 
 export interface Refus {
   readonly code: CodeRefus
@@ -128,6 +129,7 @@ const TEXTES: Record<CodeRefus, [string, number]> = {
   objet_introuvable: ['objet depose introuvable', 422],
   stockage_indisponible: ['stockage indisponible', 503],
   depot_impossible: ['depot impossible', 500],
+  limite_lecture: ['300 images lues par le serveur par heure au plus', 429],
 }
 
 export function refusDe(code: CodeRefus): Refus {
@@ -342,3 +344,21 @@ export function enBase64(octets: Uint8Array): string {
   }
   return btoa(binaire)
 }
+
+/// C3 : le plafond horaire des lectures d'octets (`message_images_octets_debit`,
+/// 300 images par compte et par heure). `true` : permis. Une reponse autre que
+/// `true` ou `false` (base muette) est une panne, jamais un permis.
+export function verdictDebit(data: unknown): 'permis' | 'plafond' | 'panne' {
+  if (data === true) return 'permis'
+  if (data === false) return 'plafond'
+  return 'panne'
+}
+
+/// C3 : ce que le NAVIGATEUR a vu en lisant l'adresse signee, envoye par
+/// l'application dans `diag` (`http:403`, `erreur:ClientException`,
+/// `erreur:Timeout`...). Lettres, chiffres, `:`, `_`, `.` ou `-`, 40 au plus ;
+/// sinon `null` : jamais un texte libre dans les journaux.
+export function diagNavigateur(v: unknown): string | null {
+  return typeof v === 'string' && /^[A-Za-z0-9:_.-]{1,40}$/.test(v) ? v : null
+}
+

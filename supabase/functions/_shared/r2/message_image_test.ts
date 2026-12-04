@@ -9,10 +9,12 @@ import { signatureConfirmationUpload } from './confirmation_hmac.ts'
 import {
   cleImageValide,
   codeErreurR2,
+  diagNavigateur,
   enBase64,
   lireDemandeOctets,
   origineSure,
   SECOURS_MINIATURES_MAX,
+  verdictDebit,
   DOMAINE_CONFIRMATION_IMAGE,
   enteteConforme,
   estRefus,
@@ -22,6 +24,7 @@ import {
   lireLotPurge,
   purger,
   refusBase,
+  refusDe,
   TAILLE_IMAGE_MAX_OCTETS,
   TAILLE_MINIATURE_MAX_OCTETS,
   TYPES_IMAGE_MESSAGE,
@@ -358,3 +361,23 @@ Deno.test('C3 secours : base64 par tranches, identique a btoa', () => {
   const attendu = btoa(Array.from(gros, (o) => String.fromCharCode(o)).join(''))
   assertEquals(enBase64(gros), attendu)
 })
+
+Deno.test('C3 debit : 300 images par heure, 429 limite_lecture au-dela', () => {
+  assertEquals(verdictDebit(true), 'permis')
+  assertEquals(verdictDebit(false), 'plafond')
+  // Une base muette n'est jamais un permis.
+  assertEquals(verdictDebit(null), 'panne')
+  assertEquals(verdictDebit('true'), 'panne')
+  const r = refusDe('limite_lecture')
+  assertEquals(r.statut, 429)
+  assertEquals(r.code, 'limite_lecture')
+})
+
+Deno.test('C3 diag : seul un code court du navigateur entre dans le journal', () => {
+  assertEquals(diagNavigateur('http:403'), 'http:403')
+  assertEquals(diagNavigateur('erreur:ClientException'), 'erreur:ClientException')
+  assertEquals(diagNavigateur('https://r2.example/cle?X-Amz-Signature=abc'), null)
+  assertEquals(diagNavigateur('x'.repeat(41)), null)
+  assertEquals(diagNavigateur(403), null)
+})
+

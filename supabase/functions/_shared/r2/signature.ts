@@ -495,7 +495,8 @@ export async function lireObjetBorne(
   const url = urlObjet(config, cle)
   let reponse: Response
   try {
-    reponse = await aws.fetch(url.toString(), { method: 'GET' })
+    // C3 (revue) : jamais une lecture pendante, 10 s au plus.
+    reponse = await aws.fetch(url.toString(), { method: 'GET', signal: AbortSignal.timeout(10_000) })
   } catch (e) {
     console.error('lecture d objet impossible', { domaine, classe: (e as Error)?.name ?? 'inconnue' })
     throw new ErreurStockageR2('signature', domaine, 'lecture impossible')
@@ -555,7 +556,7 @@ export async function sonderLectureSignee(
 ): Promise<SondeLectureSignee> {
   const enTetes: Record<string, string> = { Range: 'bytes=0-15' }
   if (origine) enTetes.Origin = origine
-  const reponse = await fetch(url, { method: 'GET', headers: enTetes })
+  const reponse = await fetch(url, { method: 'GET', headers: enTetes, signal: AbortSignal.timeout(5_000) })
   let codeR2: string | null = null
   if (reponse.status >= 300) {
     codeR2 = extraireCode((await reponse.text()).slice(0, 2048))
