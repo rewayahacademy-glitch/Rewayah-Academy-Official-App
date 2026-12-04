@@ -23,7 +23,6 @@ import '../../core/offres/affectation_refusee.dart';
 import '../../core/planning/heures_classe.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/router/routes.dart';
-import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/apercu_creneau.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
@@ -34,6 +33,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/champ_etiquete.dart';
+import '../../core/widgets/champ_heure.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/empty_state.dart';
@@ -41,7 +41,6 @@ import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/menu_actions.dart';
-import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/selecteur_motif.dart';
@@ -433,7 +432,7 @@ String _creneau(GroupeAdmin groupe, Map<String, FuseauVu?> fuseaux) =>
       jour: groupe.creneau.jour.clamp(1, 7),
       heure: groupe.creneau.heure,
       fuseau: groupe.creneau.fuseau,
-    ));
+    ), minute: groupe.creneau.minute);
 
 /// La phrase d'un echec venu du serveur (C1, UX-019) : jamais le texte brut
 /// de l'exception, ni un code (`P0001`), ni le mot interne « groupe ».
@@ -718,7 +717,11 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   /// l'accepte ([_sans]).
   bool _sansEnseignant = false;
   int? _jour;
-  int? _heure;
+
+  /// L'heure du premier creneau, en minutes depuis minuit, au quart d'heure
+  /// (HORAIRES-MINUTES, directeur, 01/12/2026 : « choisir 21h 30 ») : 1110
+  /// pour 18:30.
+  int? _minutes;
 
   /// La duree du premier creneau, en minutes ; nulle pour celle de la classe
   /// (30/10/2026).
@@ -727,8 +730,8 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   /// D2 (29/10/2026) : les creneaux suivants de la semaine. C1 (UX-003,
   /// 02/11/2026) : la feuille s'ouvre sur un seul creneau ; « Ajouter un
   /// creneau » en pose d'autres, aucune ligne vide n'est imposee.
-  final List<({int? jour, int? heure, int? duree})> _autres =
-      <({int? jour, int? heure, int? duree})>[];
+  final List<({int? jour, int? minutes, int? duree})> _autres =
+      <({int? jour, int? minutes, int? duree})>[];
   late int? _seuil = _seuilParDefaut(_type);
   bool _seuilChoisi = false;
   bool _envoi = false;
@@ -810,15 +813,15 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     if (!sans && _enseignantId == null) {
       return t.admin.groupes.manqueEnseignant;
     }
-    if (_jour == null || _heure == null) return f.manqueCreneau;
+    if (_jour == null || _minutes == null) return f.manqueCreneau;
     for (int i = 0; i < _autres.length; i++) {
-      if (_autres[i].jour == null || _autres[i].heure == null) {
+      if (_autres[i].jour == null || _autres[i].minutes == null) {
         return f.manqueAutreCreneau(n: i + 2);
       }
     }
-    final Set<(int?, int?)> vus = <(int?, int?)>{(_jour, _heure)};
-    for (final ({int? jour, int? heure, int? duree}) c in _autres) {
-      if (!vus.add((c.jour, c.heure))) return f.creneauEnDouble;
+    final Set<(int?, int?)> vus = <(int?, int?)>{(_jour, _minutes)};
+    for (final ({int? jour, int? minutes, int? duree}) c in _autres) {
+      if (!vus.add((c.jour, c.minutes))) return f.creneauEnDouble;
     }
     // CL-SANS-PROF : sans enseignant, rien a verifier de son cote.
     if (sans) return _seuil == null ? f.manqueSeuil : null;
@@ -831,7 +834,11 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
           nom: choisi.enseignant.libelle,
           classe: classe,
           quand: quandConflit(
-            ConflitHoraire(jour: _jour!, heure: _heure!, fuseau: _fuseauSaisie),
+            ConflitHoraire(
+              jour: _jour!,
+              heure: _minutes! ~/ 60,
+              fuseau: _fuseauSaisie,
+            ),
           ),
         );
       }
@@ -866,9 +873,14 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
   /// enregistre a l'heure de La Mecque, l'heure saisie l'est dans le fuseau de
   /// la feuille : on les compare dans le meme fuseau, jamais heure contre heure.
   bool _memeCreneau(GroupeAdmin g) {
+    final int? minutes = _minutes;
+    if (minutes == null) return false;
     if (g.creneau.fuseau == _fuseauSaisie) {
-      return g.creneau.jour == _jour && g.creneau.heure == _heure;
+      return g.creneau.jour == _jour &&
+          g.creneau.heure * 60 + g.creneau.minute == minutes;
     }
+    // D'un fuseau a l'autre, la lecture ne se fait qu'a l'heure pleine.
+    if (g.creneau.minute != 0 || minutes % 60 != 0) return false;
     final FuseauVu? origine = _fuseauxLus[g.creneau.fuseau];
     final FuseauVu? vers = _fuseauxLus[_fuseauSaisie];
     if (origine == null || vers == null) return false;
@@ -879,7 +891,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       vers: vers,
       maintenant: maintenantDesCreneaux(),
     );
-    return lu != null && lu.jour == _jour && lu.heure == _heure;
+    return lu != null && lu.jour == _jour && lu.heure * 60 == minutes;
   }
 
   /// Vrai quand la classe part sans enseignant : choisi par la direction, et
@@ -894,13 +906,13 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
     final bool sans = _sans;
     final String? enseignantId = sans ? null : _enseignantId;
     final int? jour = _jour;
-    final int? heure = _heure;
+    final int? minutes = _minutes;
     final int? seuil = _seuil;
     if (manque != null ||
         genre == null ||
         (!sans && enseignantId == null) ||
         jour == null ||
-        heure == null ||
+        minutes == null ||
         seuil == null) {
       setState(() => _erreur = manque);
       return;
@@ -920,15 +932,25 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
             // NOMS-CLASSES : vide, le serveur nomme la classe (banque des
             // noms, migration 20261121100000).
             libelle: '',
-            creneau: Creneau(jour: jour, heure: heure, fuseau: fuseau),
+            creneau: Creneau(
+              jour: jour,
+              heure: minutes ~/ 60,
+              minute: minutes % 60,
+              fuseau: fuseau,
+            ),
             seuilMax: seuil,
             autresCreneaux: <Creneau>[
-              for (final ({int? jour, int? heure, int? duree}) c in _autres)
-                Creneau(jour: c.jour!, heure: c.heure!, fuseau: fuseau),
+              for (final ({int? jour, int? minutes, int? duree}) c in _autres)
+                Creneau(
+                  jour: c.jour!,
+                  heure: c.minutes! ~/ 60,
+                  minute: c.minutes! % 60,
+                  fuseau: fuseau,
+                ),
             ],
             durees: <int?>[
               _duree,
-              for (final ({int? jour, int? heure, int? duree}) c in _autres)
+              for (final ({int? jour, int? minutes, int? duree}) c in _autres)
                 c.duree,
             ],
           );
@@ -976,10 +998,16 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       enseignantsPourClasseProvider(_type),
     );
     final int? jour = _jour;
-    final int? heure = _heure;
-    final Creneau? creneau = jour == null || heure == null
+    final int? minutes = _minutes;
+    final int? heure = minutes == null ? null : minutes ~/ 60;
+    final Creneau? creneau = jour == null || minutes == null
         ? null
-        : Creneau(jour: jour, heure: heure, fuseau: fuseauServeurParDefaut);
+        : Creneau(
+            jour: jour,
+            heure: minutes ~/ 60,
+            minute: minutes % 60,
+            fuseau: fuseauServeurParDefaut,
+          );
 
     // L'echec d'abord, comme la source : un echec de lecture se voit.
     final AsyncValue<List<EnseignantClasse>> classes = source.hasError
@@ -1211,24 +1239,22 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         Ecart.vLg,
         TexteSansCoupure(f.heure, style: textes.labelLarge),
         Ecart.vSm,
+        // HORAIRES-MINUTES (04/12/2026) : le meme champ que les offres et les
+        // demandes, au quart d'heure (18:30), a la place du menu des heures
+        // pleines ; meme place, meme cle.
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: MenuFiltre<int>(
-            key: const ValueKey<String>('classe-heure'),
-            libelle: f.heure,
-            valeur: _heure,
-            entrees: <EntreeFiltre<int>>[
-              for (final int h in heuresClasse)
-                EntreeFiltre<int>(
-                  valeur: h,
-                  libelle: LibellesGroupe.insecable(
-                    f.heureValeur(heure: heureClasseDeuxChiffres(h)),
-                  ),
-                ),
-            ],
-            onChoix: (int? h) {
-              if (h != null) _maj(() => _heure = h);
-            },
+          child: ConstrainedBox(
+            constraints: contrainteChampHeureClasse(context),
+            child: ChampHeure.minutes(
+              key: const ValueKey<String>('classe-heure'),
+              libelle: f.heure,
+              minutes: _minutes,
+              indice: t.horairesMinutes.indice,
+              erreurIllisible: t.horairesMinutes.invalide,
+              libelleMinutes: libelleHeureClasse,
+              onChangeMinutes: (int? m) => _maj(() => _minutes = m),
+            ),
           ),
         ),
         Ecart.vLg,
@@ -1248,7 +1274,12 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
         TexteSansCoupure(fuseau.phrase, style: textes.bodySmall),
         // H3 : a quelle heure de La Mecque le creneau sera enregistre, et ce que
         // devient l'heure de l'enseignant au prochain changement d'heure.
-        if (jour != null && heure != null && choisi != null)
+        // HORAIRES-MINUTES : `apercu_creneau_academie` ne lit que l'heure
+        // pleine ; a 18:30, aucune phrase plutot qu'une heure fausse.
+        if (jour != null &&
+            heure != null &&
+            minutes! % 60 == 0 &&
+            choisi != null)
           if (choisi.enseignant.fuseauIana case final String fuseauEnseignant)
             LigneApercuClasse(
               fuseauEnseignant: fuseauEnseignant,
@@ -1271,26 +1302,26 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
             key: ValueKey<String>('classe-autre-creneau-$i'),
             numero: i + 2,
             jour: _autres[i].jour,
-            heure: _autres[i].heure,
+            minutes: _autres[i].minutes,
             duree: _autres[i].duree,
             onJour: (int j) => _maj(
               () => _autres[i] = (
                 jour: j,
-                heure: _autres[i].heure,
+                minutes: _autres[i].minutes,
                 duree: _autres[i].duree,
               ),
             ),
-            onHeure: (int h) => _maj(
+            onMinutes: (int? m) => _maj(
               () => _autres[i] = (
                 jour: _autres[i].jour,
-                heure: h,
+                minutes: m,
                 duree: _autres[i].duree,
               ),
             ),
             onDuree: (int? d) => _maj(
               () => _autres[i] = (
                 jour: _autres[i].jour,
-                heure: _autres[i].heure,
+                minutes: _autres[i].minutes,
                 duree: d,
               ),
             ),
@@ -1307,7 +1338,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
               niveau: NiveauAction.tertiaire,
               pleineLargeur: false,
               onPress: () => _maj(
-                () => _autres.add((jour: null, heure: null, duree: null)),
+                () => _autres.add((jour: null, minutes: null, duree: null)),
               ),
             ),
           ),
@@ -1391,7 +1422,7 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
       _enseignantId != null ||
       _sansEnseignant ||
       _jour != null ||
-      _heure != null ||
+      _minutes != null ||
       _duree != null ||
       _autres.isNotEmpty ||
       _seuilChoisi;
@@ -1467,10 +1498,10 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
             FilterPill(
               key: ValueKey<String>('classe-libre-${c.jour}-${c.heure}'),
               libelle: nommerHeure((jour: c.jour, heure: c.heure)),
-              retenue: _jour == c.jour && _heure == c.heure,
+              retenue: _jour == c.jour && _minutes == c.heure * 60,
               onPress: () => _maj(() {
                 _jour = c.jour;
-                _heure = c.heure;
+                _minutes = c.heure * 60;
               }),
             ),
         ],
@@ -2030,10 +2061,10 @@ class _LigneAutreCreneau extends StatelessWidget {
   const _LigneAutreCreneau({
     required this.numero,
     required this.jour,
-    required this.heure,
+    required this.minutes,
     required this.duree,
     required this.onJour,
-    required this.onHeure,
+    required this.onMinutes,
     required this.onDuree,
     required this.onRetirer,
     super.key,
@@ -2041,10 +2072,12 @@ class _LigneAutreCreneau extends StatelessWidget {
 
   final int numero;
   final int? jour;
-  final int? heure;
+
+  /// L'heure en minutes depuis minuit, au quart d'heure (HORAIRES-MINUTES).
+  final int? minutes;
   final int? duree;
   final ValueChanged<int> onJour;
-  final ValueChanged<int> onHeure;
+  final ValueChanged<int?> onMinutes;
   final ValueChanged<int?> onDuree;
   final VoidCallback onRetirer;
 
@@ -2078,22 +2111,20 @@ class _LigneAutreCreneau extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            MenuFiltre<int>(
-              key: ValueKey<String>('classe-autre-$numero-heure'),
-              libelle: f.heure,
-              valeur: heure,
-              entrees: <EntreeFiltre<int>>[
-                for (final int h in heuresClasse)
-                  EntreeFiltre<int>(
-                    valeur: h,
-                    libelle: LibellesGroupe.insecable(
-                      f.heureValeur(heure: heureClasseDeuxChiffres(h)),
-                    ),
-                  ),
-              ],
-              onChoix: (int? h) {
-                if (h != null) onHeure(h);
-              },
+            ConstrainedBox(
+              constraints: contrainteChampHeureClasse(
+                context,
+                largeur: largeurChampHeureCreneauSuivant,
+              ),
+              child: ChampHeure.minutes(
+                key: ValueKey<String>('classe-autre-$numero-heure'),
+                libelle: f.heure,
+                minutes: minutes,
+                indice: t.horairesMinutes.indice,
+                erreurIllisible: t.horairesMinutes.invalide,
+                libelleMinutes: libelleHeureClasse,
+                onChangeMinutes: onMinutes,
+              ),
             ),
             MenuDureeCreneau(
               key: ValueKey<String>('classe-autre-$numero-duree'),

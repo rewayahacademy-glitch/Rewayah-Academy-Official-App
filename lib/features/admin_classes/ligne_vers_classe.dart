@@ -33,6 +33,7 @@ ClasseListee classeListeDeLigne(LigneClasse c, CapacitesDirection capacites) {
       creneau: Creneau(
         jour: premier?.jour ?? 0,
         heure: premier?.heure ?? 0,
+        minute: premier?.minute ?? 0,
         fuseau: c.fuseau,
       ),
       nombreMembres: c.effectif,

@@ -283,6 +283,8 @@ class GroupeEnseignant {
       creneau: Creneau(
         jour: entier('weekday'),
         heure: entier('hour_local'),
+        // HORAIRES-MINUTES : `mes_groupes_v` la rend depuis 20261210216000.
+        minute: entier('minute_local'),
         fuseau: json['timezone_iana'] as String? ?? 'Europe/Paris',
       ),
       nbMembres: entier('nb_membres'),

@@ -295,6 +295,10 @@ class _ChampHeureState extends State<ChampHeure> {
       // Cinq lignes visibles : la liste reste dans son menu, jamais sur la
       // page.
       menuHeight: AppTouchTarget.standard * 5,
+      // L'exemple et la phrase d'erreur passent a la ligne plutot que d'etre
+      // tronques (texte agrandi, champ etroit : HORAIRES-MINUTES, 04/12/2026).
+      inputDecorationTheme: Theme.of(context).inputDecorationTheme
+          .copyWith(helperMaxLines: 3, errorMaxLines: 8),
       label: Text(widget.libelle),
       helperText: widget.indice,
       errorText: _illisible ? widget.erreurIllisible : null,

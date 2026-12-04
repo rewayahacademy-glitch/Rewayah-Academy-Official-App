@@ -284,7 +284,8 @@ void main() {
         await _toucher(tester, _cle('cy-proposer-jour-$j'));
       }
       // HORAIRES-MINUTES (#820) : l'heure et ses minutes dans un seul
-      // champ ; la phrase du regroupement ne parait qu'a la minute.
+      // champ. Depuis 20261210216000, une demande a la minute se regroupe :
+      // plus aucune phrase « ne se regroupe pas encore ».
       final Finder champ = find.descendant(
         of: find.byKey(ChampHeure.champKey),
         matching: find.byType(TextField),
@@ -293,12 +294,9 @@ void main() {
       await tester.enterText(champ, '19:20');
       await tester.pumpAndSettle();
       expect(find.text(t.horairesMinutes.invalide), findsWidgets);
-      await tester.enterText(champ, '19:00');
-      await tester.pumpAndSettle();
-      expect(find.text(t.cy.proposer.minuteContexte), findsNothing);
       await tester.enterText(champ, '19:30');
       await tester.pumpAndSettle();
-      expect(find.text(t.cy.proposer.minuteContexte), findsOneWidget);
+      expect(find.text(t.horairesMinutes.invalide), findsNothing);
       await _toucher(tester, find.text(t.cy.proposer.motifs.first));
       await _toucher(tester, _cle('cy-envoyer-proposer-d1'));
       expect(port.appels, contains('proposer:d1:2,4,6:19:30'));

@@ -41,6 +41,7 @@ import 'package:rewayah_academy/features/admin_groupes/refus_creation_classe_lib
 import 'package:rewayah_academy/features/suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau;
 
+import '../capture/outil_capture.dart';
 import '../support/aucun_mot_coupe.dart';
 import '../support/demo/classe_form_demo.dart';
 import '../support/garde_interface.dart';
@@ -706,6 +707,51 @@ void main() {
       await _presser(tester, find.text(libelleDureeCreneau(120)).last);
       await _presser(tester, _envoyer);
       expect(creation.dureesRecues.single, <int?>[45, null, 120]);
+    });
+
+    // HORAIRES-MINUTES (directeur, 01/12/2026 : « choisir 21h 30 ») : l'heure
+    // d'un creneau s'ecrit ou se choisit au quart d'heure ; 18:30 part avec sa
+    // minute, une minute hors du quart d'heure est dite et rien ne part.
+    testWidgets('une classe a 18:30 : la minute part avec chaque creneau', (
+      WidgetTester tester,
+    ) async {
+      final FauxCreationClasse creation = FauxCreationClasse();
+      await _ouvrir(tester, _surcharges(creation: creation));
+      await _presser(tester, _cle('classe-genre-hommes'));
+      await _presser(tester, _cle('personne-h1'));
+      await _presser(tester, _cle('classe-jour-4'));
+      Finder champ(String cle) =>
+          find.descendant(of: _cle(cle), matching: find.byType(TextField));
+      await tester.ensureVisible(champ('classe-heure'));
+      await tester.enterText(champ('classe-heure'), '18:20');
+      await tester.pumpAndSettle();
+      expect(find.text(t.horairesMinutes.invalide), findsOneWidget);
+      await tester.enterText(champ('classe-heure'), '18:30');
+      await tester.pumpAndSettle();
+      expect(find.text(t.horairesMinutes.invalide), findsNothing);
+      await _presser(tester, _cle('classe-ajouter-creneau'));
+      await _presser(tester, _cle('classe-autre-2-jour-1'));
+      await tester.ensureVisible(champ('classe-autre-2-heure'));
+      await tester.enterText(champ('classe-autre-2-heure'), '19:45');
+      await tester.pumpAndSettle();
+      await _presser(tester, _envoyer);
+      final Creneau premier = creation.creations.single.creneau;
+      expect((premier.jour, premier.heure, premier.minute), (4, 18, 30));
+      final Creneau second = creation.autresCreneauxRecus.single.single;
+      expect((second.jour, second.heure, second.minute), (1, 19, 45));
+    });
+
+    testWidgets('a l\'heure pleine, la minute est 0 (comme avant)', (
+      WidgetTester tester,
+    ) async {
+      final FauxCreationClasse creation = FauxCreationClasse();
+      await _ouvrir(tester, _surcharges(creation: creation));
+      await _presser(tester, _cle('classe-genre-hommes'));
+      await _presser(tester, _cle('personne-h1'));
+      await _presser(tester, _cle('classe-libre-4-18'));
+      await _presser(tester, _envoyer);
+      final Creneau premier = creation.creations.single.creneau;
+      expect((premier.jour, premier.heure, premier.minute), (4, 18, 0));
     });
 
     testWidgets('adaptateur reel : le fuseau affiche est celui que le serveur '
@@ -1499,5 +1545,63 @@ void main() {
       expect(_cle('classe-enseignant-sans'), findsNothing);
       expect(find.byType(SelecteurPersonne), findsOneWidget);
     });
+  });
+
+  // HORAIRES-MINUTES (R3) : la feuille « Nouvelle classe » avec l'heure au
+  // quart d'heure, a 412, 1280 et 1440. Sautees sans CAPTURE_DIR.
+  //   CAPTURE_DIR=docs/current/captures/E2E/HORAIRES-MINUTES-CLASSES \
+  //     flutter test test/features/classe_form_1_test.dart --plain-name capture
+  group('capture HORAIRES-MINUTES classes', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    for (final (int largeur, ThemeMode theme) in const <(int, ThemeMode)>[
+      (412, ThemeMode.light),
+      (1280, ThemeMode.light),
+      (1440, ThemeMode.light),
+      (1440, ThemeMode.dark),
+    ]) {
+      final String suffixe =
+          '${largeur}_${theme == ThemeMode.dark ? 'sombre' : 'clair'}';
+      testWidgets('capture feuille 18:30 $suffixe', (
+        WidgetTester tester,
+      ) async {
+        await _ouvrir(
+          tester,
+          _surcharges(),
+          vue: Size(largeur.toDouble(), 900),
+          theme: theme,
+        );
+        await _presser(tester, _cle('classe-genre-hommes'));
+        await _presser(tester, _cle('personne-h1'));
+        await _presser(tester, _cle('classe-jour-4'));
+        Finder champ(String cle) =>
+            find.descendant(of: _cle(cle), matching: find.byType(TextField));
+        await tester.ensureVisible(champ('classe-heure'));
+        await tester.pumpAndSettle();
+        await tester.enterText(champ('classe-heure'), '18:');
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'horaires_minutes_classe_1_menu_$suffixe');
+        await tester.enterText(champ('classe-heure'), '18:20');
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'horaires_minutes_classe_2_refus_$suffixe');
+        await tester.enterText(champ('classe-heure'), '18:30');
+        await tester.pumpAndSettle();
+        await _presser(tester, _cle('classe-ajouter-creneau'));
+        await _presser(tester, _cle('classe-autre-2-jour-1'));
+        await tester.ensureVisible(champ('classe-autre-2-heure'));
+        await tester.enterText(champ('classe-autre-2-heure'), '19:45');
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(champ('classe-heure'));
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'horaires_minutes_classe_3_1830_$suffixe');
+        await tester.ensureVisible(champ('classe-autre-2-heure'));
+        await tester.enterText(champ('classe-autre-2-heure'), '19:50');
+        await tester.pumpAndSettle();
+        await capturerVue(
+          tester,
+          'horaires_minutes_classe_4_refus_creneau2_$suffixe',
+        );
+      });
+    }
   });
 }

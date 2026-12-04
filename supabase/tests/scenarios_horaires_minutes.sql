@@ -292,8 +292,9 @@ DO $cas$ DECLARE adm uuid; o uuid; e uuid; e2 uuid; r jsonb; k text; k2 text; d 
   -- Un voeu personnalise a la minute : refuse, jamais ramene a l'heure.
   r := pg_temp.choisir(e, 'personnalise', gen_random_uuid(), '{"creneaux":[{"jour":2,"heure":17,"minute":30}]}', 'Europe/Paris');
   PERFORM pg_temp.verifier(r ->> 'code' = 'minute_non_prise' AND NOT (r ->> 'ok')::boolean, 'voeu personnalise a la minute refuse : ' || r::text);
-  -- Une famille de Paris prend la meme carte : 21:30 chez elle, la minute dans la demande (CY-S2), aucune cle de
-  -- regroupement (jamais une classe a 21:00), le jeton de la carte (la vitrine la compte sur le creneau de 21:30).
+  -- Une famille de Paris prend la meme carte : 21:30 chez elle, la minute dans la demande (CY-S2), le jeton de la carte (la
+  -- vitrine la compte sur le creneau de 21:30). HORAIRES-MINUTES classes (20261210216000) : la demande a desormais une cle
+  -- de regroupement, faite des instants de 21:30 (jamais celle de 21:00).
   e2 := pg_temp.famille();
   r := pg_temp.vitrine(e2, NULL, 'Europe/Paris', 12);
   k2 := (SELECT c ->> 'carte' FROM pg_catalog.jsonb_array_elements(r -> 'cartes') c
@@ -304,10 +305,14 @@ DO $cas$ DECLARE adm uuid; o uuid; e uuid; e2 uuid; r jsonb; k text; k2 text; d 
   SELECT x.* INTO d2 FROM public.demandes_horaires_famille x WHERE x.eleve_id = e2 AND x.etat = 'envoyee';
   PERFORM pg_temp.verifier(d2.heures_locales = ARRAY[21, 21, 21]::smallint[] AND d2.minutes_locales = ARRAY[30, 30, 30]::smallint[],
     'demande a 21:30 : ' || d2.heures_locales::text || ' / ' || coalesce(d2.minutes_locales::text, 'NULL'));
-  PERFORM pg_temp.verifier(private.cy_cle_demande(d2.id) IS NULL, 'aucune cle de regroupement a la minute');
+  PERFORM pg_temp.verifier(private.cy_cle_demande(d2.id) IS NOT NULL
+    AND private.cy_cle_demande(d2.id) IS DISTINCT FROM private.cy_cle('enfant', 'female', 'francais', 'enfant_6_9',
+          private.moteur_plat(private.moteur_lundis(), ARRAY[1, 3, 5], ARRAY[21, 21, 21],
+                              ARRAY['Europe/Paris', 'Europe/Paris', 'Europe/Paris'])),
+    'une cle de regroupement a 21:30, jamais celle de 21:00');
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM private.cy_vivantes('enfant', 'francais', 'female', 'enfant_6_9') v
-                                    WHERE v.id = d2.id AND v.jeton = k2 AND v.cle IS NULL),
-    'cy_vivantes : le jeton de la carte de 21:30, sans cle');
+                                    WHERE v.id = d2.id AND v.jeton = k2 AND v.cle = private.cy_cle_demande(d2.id)),
+    'cy_vivantes : le jeton de la carte de 21:30, et la meme cle que cy_cle_demande');
   -- Le meme choix une seconde fois : deja fait, aucune seconde demande.
   r := pg_temp.choisir(e2, k2, gen_random_uuid(), NULL, 'Europe/Paris');
   PERFORM pg_temp.verifier(r ->> 'code' = 'deja_fait'

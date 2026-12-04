@@ -780,9 +780,16 @@ class _EnteteGroupe extends ConsumerWidget {
       heure: groupe.creneau.heure,
       fuseau: groupe.creneau.fuseau,
     );
+    // HORAIRES-MINUTES (04/12/2026) : une classe a 18:30 se lit a 18:30.
+    final int minute = groupe.creneau.minute;
     final ({String jour, String heure}) parties = partiesDuCreneau(
-      ref.watch(creneauChezMoiProvider(cle)).value,
+      creneauLu(
+        fuseauxDesCreneaux(ref, <String>[groupe.creneau.fuseau]),
+        cle,
+        minute: minute,
+      ),
       cle,
+      minute: minute,
     );
     final String horaire = t.enseignant.ficheGroupe.creneauHebdo(
       jour: parties.jour,

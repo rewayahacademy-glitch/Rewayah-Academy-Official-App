@@ -460,7 +460,9 @@ void main() {
                 groupeId: 'g-attente',
                 libelle: 'Classe fictive en attente',
                 fuseau: 'Europe/Paris',
-                creneaux: <({int jour, int heure})>[(jour: 3, heure: 18)],
+                creneaux: <({int jour, int heure, int minute})>[
+                  (jour: 3, heure: 18, minute: 0),
+                ],
               ),
             ]),
           ),
@@ -2399,9 +2401,9 @@ void main() {
                   groupeId: 'g-attente',
                   libelle: 'Al-Huda',
                   fuseau: 'Europe/Paris',
-                  creneaux: <({int jour, int heure})>[
-                    (jour: 1, heure: 18),
-                    (jour: 3, heure: 18),
+                  creneaux: <({int jour, int heure, int minute})>[
+                    (jour: 1, heure: 18, minute: 0),
+                    (jour: 3, heure: 18, minute: 30),
                   ],
                 ),
               ]),
@@ -2416,6 +2418,8 @@ void main() {
           ),
         );
         expect(find.byKey(BlocClasseAttente.cleCarte), findsOneWidget);
+        // HORAIRES-MINUTES : le creneau de 18:30 se lit a 18:30.
+        expect(find.textContaining('18:30'), findsOneWidget);
         await capturerVue(tester, 'accueil_famille_classe_attente_fr_$nom');
         await tester.pumpWidget(const SizedBox());
       });

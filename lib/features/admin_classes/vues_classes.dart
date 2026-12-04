@@ -158,7 +158,7 @@ String horaireDeClasse(LigneClasse c, Map<String, FuseauVu?> fuseaux) => c
           jour: k.jour.clamp(1, 7),
           heure: k.heure,
           fuseau: c.fuseau,
-        )),
+        ), minute: k.minute),
       ),
     )
     .join('\n');
@@ -176,6 +176,7 @@ Creneau? premierCreneau(LigneClasse c) => c.creneaux.isEmpty
     : Creneau(
         jour: c.creneaux.first.jour,
         heure: c.creneaux.first.heure,
+        minute: c.creneaux.first.minute,
         fuseau: c.fuseau,
       );
 

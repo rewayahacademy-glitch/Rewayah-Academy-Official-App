@@ -117,7 +117,7 @@ class _CarteClasseAttente extends ConsumerWidget {
             style: textes.bodyMedium,
           ),
           if (classe.fuseau.isNotEmpty)
-            for (final ({int jour, int heure}) c
+            for (final ({int jour, int heure, int minute}) c
                 in classe.creneaux) ...<Widget>[
               Ecart.vMd,
               LigneCleValeur(
@@ -126,7 +126,7 @@ class _CarteClasseAttente extends ConsumerWidget {
                   jour: c.jour,
                   heure: c.heure,
                   fuseau: classe.fuseau,
-                )),
+                ), minute: c.minute),
               ),
             ],
         ],
