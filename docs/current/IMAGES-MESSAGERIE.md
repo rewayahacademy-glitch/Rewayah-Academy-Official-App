@@ -470,6 +470,32 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
   - *« Enregistrer »* : une phrase par cause (`enregistrementLimite`, `enregistrementServeur` pour le
     stockage, le délai ou le réseau, `enregistrementAbsente`) ; seul un refus de l'appareil ou du
     navigateur dit encore « votre appareil » (`enregistrementEchec`).
+- **Relecture adverse du 04/12 (PR #814, 5 points), ce qui change** :
+  - *photo en attente* : la phrase de l'envoi non abouti et « Supprimer » ne s'affichaient pas seulement
+    après un abandon, mais pour toute image en attente sans brouillon local, donc aussi pendant un envoi
+    qui avance depuis un autre appareil. L'abandon n'est plus dit qu'avec une preuve : l'âge de l'image
+    côté serveur (`com_message_images.cree_le`, déjà lisible par les participants : droit de colonne et
+    RLS `com_fil_lisible` vérifiés en lecture seule ; **aucune migration**) dépasse
+    `AppDelais.depotImageAbandonne`, 10 min (borne totale d'un dépôt 90 s, marge large). Avant : une
+    ligne d'attente, « Cette photo n'est pas encore arrivée. », sans reflet ni action. Date illisible :
+    l'attente seule, jamais l'abandon. **Limite** : `message_image_demander` ne remet pas `cree_le` à jour
+    quand le même message redemande un dépôt ; une relance faite plus de 10 min après la première
+    tentative, depuis l'appareil qui a le brouillon, s'affiche « non aboutie » sur un autre appareil de
+    l'auteur, et « Supprimer » y reçoit alors `false` (image confirmée) et montre la photo ;
+  - *« Supprimer »* attend la réponse de l'annulation : `true`, le message disparaît ; `false` (image
+    confirmée entre-temps), l'image s'affiche ; échec, une phrase par cause (réseau, refus du serveur,
+    délai). **Limite** : `false` vaut aussi pour une image déjà supprimée ; elle s'affiche alors comme
+    confirmée jusqu'à la prochaine lecture du fil ;
+  - *réponse tardive (après 90 s)* : la place de la file n'est libérée qu'à la vraie fin de l'appel, et
+    la réponse ne remplace jamais le futur d'une relance déjà en vol ou en file ;
+  - *« Enregistrer »* : hors ligne ou réseau, la cause de l'appareil (`enregistrementReseau`) ; délai
+    dépassé, `enregistrementDelai` ; seul un refus du stockage dit « ce n'est pas votre appareil »
+    (`enregistrementServeur`), jamais quand le réseau manque (K-59) ;
+  - *captures R3* (`docs/current/captures/E2E/C3-PHOTOS/`, 390 et 1440, fr et ar) : `envoi-non-abouti-*`,
+    `envoi-non-abouti-supprimer-echec-*`, `cadre-erreur-miniature-*` (composant isolé, repli sans réponse :
+    dans l'aperçu réel ce cadre ne dure que le temps du repli), `enregistrer-<cause>-*`. Elles ont montré un
+    défaut, corrigé : les lignes « non arrivée », « non aboutie » et « retirée » s'écrivaient à l'encre
+    atténuée de la page sur la bulle violette de soi.
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
