@@ -2,9 +2,6 @@
 ///
 /// Source: assets/i18n
 /// To regenerate, run: `dart run slang`
-///
-/// Locales: 3
-/// Strings: 52447 (17482 per locale)
 
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
