@@ -117,4 +117,44 @@ class FauxPlacement implements PortPlacement {
     mixite = active;
     return _fait('reglerMixite', <String, Object?>{'active': active});
   }
+
+  /// Le reglage de la photo obligatoire.
+  bool photo = true;
+
+  /// Une erreur a lever a la lecture des reglages.
+  Exception? erreurLecture;
+
+  @override
+  Future<ReglagesPlacement> reglagesPlacement() async {
+    if (erreurLecture != null) throw erreurLecture!;
+    return (mixiteEnfants: mixite, photoEnfantObligatoire: photo);
+  }
+
+  @override
+  Future<ReponseGeste> reglerPhotoEnfantObligatoire(
+    bool valeur, {
+    required String motif,
+    required String cle,
+  }) async {
+    final ReponseGeste r = _fait('reglerPhoto', <String, Object?>{
+      'valeur': valeur,
+      'motif': motif,
+      'cle': cle,
+    });
+    photo = valeur;
+    return r;
+  }
+
+  @override
+  Future<ReponseGeste> changerEnseignantClasse(
+    String classe,
+    String enseignant, {
+    required String motif,
+    required String cle,
+  }) async => _fait('changerEnseignant', <String, Object?>{
+    'classe': classe,
+    'enseignant': enseignant,
+    'motif': motif,
+    'cle': cle,
+  });
 }
