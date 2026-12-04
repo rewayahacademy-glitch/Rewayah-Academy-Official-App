@@ -31,6 +31,7 @@ import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_entree.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/brand_logo.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
@@ -452,7 +453,18 @@ void main() {
       final Rect titre = tester.getRect(
         find.byKey(const ValueKey<String>('scene-pleine-titre')),
       );
-      expect(360 - titre.bottom, closeTo(zone == 0 ? 24 : 42, 0.5));
+      // Seconde reprise du pilote (04/12/2026) : a l'attente longue, la
+      // phrase, 16 points, puis « Recharger » dessous, comme l'ouverture
+      // HTML ; c'est le bas du bouton, l'element le plus bas du pied, qui est
+      // a 24 ou 42 du bord.
+      final Rect bouton = tester.getRect(
+        find.descendant(
+          of: find.byType(PiedScenePraxis),
+          matching: find.byType(ActionPrincipale),
+        ),
+      );
+      expect(bouton.top - titre.bottom, closeTo(16, 0.5));
+      expect(360 - bouton.bottom, closeTo(zone == 0 ? 24 : 42, 0.5));
       final Rect zonePied = tester.getRect(find.byType(PiedScenePraxis));
       final Theatre th = tester
           .state<ScenePleinePraxisState>(find.byType(ScenePleinePraxis))
