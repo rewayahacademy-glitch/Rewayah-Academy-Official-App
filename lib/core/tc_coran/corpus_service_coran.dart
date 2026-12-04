@@ -65,6 +65,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
       throw EchecCorpusCoran(
         'page $numeroPage illisible : ${erreur.raison}',
         cause: erreur.motif,
+        statut: erreur.statut,
       );
     }
     if (lue == null) {

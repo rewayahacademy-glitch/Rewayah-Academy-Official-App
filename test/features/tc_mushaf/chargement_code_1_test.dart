@@ -41,6 +41,7 @@ import 'package:rewayah_academy/core/coran/vue_lecteur.dart'
 import 'package:rewayah_academy/core/domain/enums.dart'
     show AccountStatus, AppRole, InterfaceMode;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/catalogue_madina15.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/moteur_livres.dart'
     show chargeurLivresProvider, policesLivresProvider;
@@ -884,6 +885,26 @@ void main() {
       });
     }
 
+    // Revue adverse finale (04/12, point 1) : une page deja en echec ne se
+    // cache pas derriere l'attente de la police (jusqu'a 90 s).
+    for (final bool eleve in <bool>[false, true]) {
+      testWidgets('salle ${eleve ? 'eleve' : 'enseignant'} : page refusee '
+          'pendant que la police se prepare, la cause se dit tout de suite', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _refus),
+          salle: true,
+          policeEnAttente: true,
+          pourEleve: eleve,
+        );
+        expect(_contient("L'académie a reçu"), findsOneWidget);
+        expect(find.text(_reessayer), findsOneWidget);
+        expect(find.byKey(PageCoranSalle.cleSquelette), findsNothing);
+      });
+    }
+
     // Revue du pilote (04/12, point 6) : le rendu focus ne dit plus « page
     // vide » pendant que la page arrive.
     testWidgets('focus : la page qui arrive attend, puis 20 s, puis '
@@ -1499,11 +1520,23 @@ void main() {
   group('Le delai de l ecran suit la progression du telechargement', () {
     final Uint8List contenu = Uint8List.fromList(utf8.encode('abcdef'));
 
-    Future<RessourceLivre> lente(WidgetTester tester) async {
-      final String empreinte =
-          await tester.runAsync(() => empreinteSha256(contenu)) ?? '';
+    /// Revue adverse finale (04/12, point 2) : le delai suit les fichiers de
+    /// la page attendue. La ressource lente porte la cle de la tranche de mise
+    /// en page de la page [page] (meme identite, meme empreinte que le
+    /// catalogue) ; le contenu ne la verifie pas, mais le flux ne finit
+    /// jamais. Avec [autre], une ressource sans lien avec la page.
+    Future<RessourceLivre> lente(
+      WidgetTester tester, {
+      int page = _page,
+      bool autre = false,
+    }) async {
+      final RessourceLivre tranche =
+          livreMadina15.tranches[livreMadina15.indiceDe(page)!];
+      final String empreinte = autre
+          ? await tester.runAsync(() => empreinteSha256(contenu)) ?? ''
+          : tranche.empreinte;
       return RessourceLivre(
-        id: 'lent-ecran',
+        id: autre ? 'lent-ecran' : tranche.id,
         nature: NatureRessource.donnees,
         source: SourceAdresse(
           () async => Uri.parse('https://livres.invalid/lent-ecran'),
@@ -1571,7 +1604,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final ChargeurLivres c = ChargeurLivres(depot: DepotLivresMemoire());
-      final RessourceLivre r = await lente(tester);
+      final RessourceLivre r = await lente(tester, page: _page + 4);
       final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable();
       final ValueNotifier<int> numero = ValueNotifier<int>(_page);
       await _monter(
@@ -1603,6 +1636,42 @@ void main() {
         await tester.pump(const Duration(seconds: 30));
       }, clientLent);
     });
+
+    // Revue adverse finale (04/12, point 2) : un autre telechargement qui
+    // avance (le livre en tache de fond, une police, une voisine) ne repousse
+    // pas la phrase de la page bloquee.
+    for (final bool salle in <bool>[false, true]) {
+      testWidgets('${salle ? 'salle' : 'lecteur'} : page bloquee pendant '
+          'qu un autre telechargement avance, la phrase sort a 20 s', (
+        WidgetTester tester,
+      ) async {
+        final ChargeurLivres c = ChargeurLivres(depot: DepotLivresMemoire());
+        final RessourceLivre autre = await lente(tester, autre: true);
+        final RessourceLivre voisine = await lente(tester, page: _page + 40);
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+          ..retenue = Completer<void>();
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          salle: salle,
+          chargeur: c,
+        );
+        await http.runWithClient(() async {
+          unawaited(c.obtenir(autre).then<void>((_) {}, onError: (_) {}));
+          unawaited(c.obtenir(voisine).then<void>((_) {}, onError: (_) {}));
+          // Des morceaux a 15 s pour les autres fichiers ; rien pour la page.
+          await tester.pump(const Duration(seconds: 15));
+          expect(_contient("n'est pas arrivée"), findsNothing);
+          await tester.pump(const Duration(seconds: 6));
+          expect(
+            find.text("La page $_page n'est pas arrivée"),
+            findsWidgets,
+            reason: '20 s sans un octet pour CETTE page',
+          );
+          await tester.pump(const Duration(seconds: 60));
+        }, clientLent);
+      });
+    }
 
     testWidgets('« Reessayer » abandonne la requete bloquee : une nouvelle '
         'requete part, sans attendre la premiere', (WidgetTester tester) async {
@@ -1766,6 +1835,51 @@ void main() {
       });
     }
 
+    // Revue adverse finale (04/12, point 4) : le statut du refus suit
+    // l'echec ; un 4xx (hors 408 et 429) n'est pas repris, il se dit tout de
+    // suite avec la phrase du refus ; 5xx, 408 et 429 sont repris.
+    test('EchecLivre garde le statut HTTP du refus', () {
+      expect((_refus as EchecLivre).statut, 403);
+      expect((_coupure as EchecLivre).statut, isNull);
+    });
+
+    for (final (int statut, bool repris) in <(int, bool)>[
+      (403, false),
+      (404, false),
+      (408, true),
+      (429, true),
+      (503, true),
+    ]) {
+      testWidgets('lecteur : un refus $statut '
+          '${repris ? 'est repris trois fois' : 'se dit tout de suite'}', (
+        WidgetTester tester,
+      ) async {
+        final Object refus = (await tester.runAsync(
+          () => _erreurDuChargeur(
+            (http.Request _) async => http.Response('refus', statut),
+          ),
+        ))!;
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+          panne: refus,
+        );
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          delaisReprise: AppDelais.reprisePage,
+        );
+        if (!repris) {
+          expect(_contient("L'académie a reçu"), findsOneWidget);
+          expect(find.text(_reessayer), findsOneWidget);
+          expect(_contient('réseau est peut-être'), findsNothing);
+        }
+        await tester.pump(const Duration(seconds: 13));
+        await tester.pump(const Duration(seconds: 1));
+        expect(miseEnPage.lecturesPar[_page], repris ? 4 : 1);
+        expect(_contient("L'académie a reçu"), findsOneWidget);
+        await tester.pump(const Duration(seconds: 30));
+      });
+    }
+
     testWidgets('salle : une voisine en echec est relue au tour de page, '
         'sans appui', (WidgetTester tester) async {
       final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
@@ -1801,6 +1915,123 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(miseEnPage.lecturesPar[_page + 1], 2);
       expect(miseEnPage.lecturesPar[_page - 1], 2);
+    });
+
+    // Revue adverse finale (04/12, point 3) : une page en echec en cache ne
+    // revient pas avec son ancienne erreur ; « elle s'ouvrira d'elle-meme ».
+    for (final String ecran in <String>['salle', 'focus', 'lecteur']) {
+      testWidgets('$ecran : hors ligne, page en echec, on tourne, le reseau '
+          'revient, on y retourne et elle s ouvre', (
+        WidgetTester tester,
+      ) async {
+        final _Reseau reseau = _Reseau()..horsLigne = true;
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+          ..pannesSur.add(_page);
+        final ValueNotifier<int> numero = ValueNotifier<int>(_page);
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          reseau: reseau,
+          salle: ecran == 'salle',
+          numeroSalle: numero,
+          vue: switch (ecran) {
+            'focus' => ValueListenableBuilder<int>(
+              valueListenable: numero,
+              builder: (BuildContext _, int n, Widget? _) =>
+                  VueFocusClasse(pageFeuilletee: n),
+            ),
+            'lecteur' => ValueListenableBuilder<int>(
+              valueListenable: numero,
+              builder: (BuildContext _, int n, Widget? _) => OuvertureMushaf(
+                key: ValueKey<int>(n),
+                pageDeDroite: n,
+                doublePage: false,
+                gouttiere: 0,
+              ),
+            ),
+            _ => null,
+          },
+        );
+        expect(_contient('quand le réseau reviendra'), findsWidgets);
+        // On tourne : la page d'avant (une autre tranche du test, lisible).
+        numero.value = _page - 2;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        // Le reseau revient pendant qu'on est ailleurs.
+        miseEnPage.pannesSur.clear();
+        reseau.poser(horsLigne: false);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        // On y retourne : la page s'ouvre, sans l'ancienne erreur.
+        numero.value = _page;
+        for (int i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(_contient('quand le réseau reviendra'), findsNothing);
+        expect(_contient("n'est pas arrivée"), findsNothing);
+        expect(find.text(_reessayer), findsNothing);
+        expect(miseEnPage.lecturesPar[_page], greaterThanOrEqualTo(2));
+        // Le mode focus montre un extrait, pas la page composee.
+        if (ecran != 'focus') {
+          expect(find.byType(PageMadina15), findsWidgets);
+        }
+      });
+    }
+
+    for (final String ecran in <String>['focus', 'lecteur']) {
+      testWidgets('$ecran : en ligne, page en echec en cache, on y revient : '
+          'elle est relue a l arrivee', (WidgetTester tester) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+          ..pannesSur.add(_page);
+        final ValueNotifier<int> numero = ValueNotifier<int>(_page);
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          vue: ValueListenableBuilder<int>(
+            valueListenable: numero,
+            builder: (BuildContext _, int n, Widget? _) => ecran == 'focus'
+                ? VueFocusClasse(pageFeuilletee: n)
+                : OuvertureMushaf(
+                    key: ValueKey<int>(n),
+                    pageDeDroite: n,
+                    doublePage: false,
+                    gouttiere: 0,
+                  ),
+          ),
+        );
+        expect(find.text(_reessayer), findsOneWidget);
+        numero.value = _page - 2;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        miseEnPage.pannesSur.clear();
+        numero.value = _page;
+        for (int i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(miseEnPage.lecturesPar[_page], 2);
+        expect(find.text(_reessayer), findsNothing);
+      });
+    }
+
+    testWidgets('moteur : au retour du reseau, une voisine en echec est relue '
+        'sans tour de page ni ecran qui la montre', (
+      WidgetTester tester,
+    ) async {
+      final _Reseau reseau = _Reseau()..horsLigne = true;
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+        ..pannesSur.add(_page + 1);
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        reseau: reseau,
+        salle: true,
+      );
+      expect(miseEnPage.lecturesPar[_page + 1], 1, reason: 'preparee, refusee');
+      miseEnPage.pannesSur.clear();
+      reseau.poser(horsLigne: false);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(miseEnPage.lecturesPar[_page + 1], 2);
     });
 
     testWidgets('lecteur a 1280 : Reessayer relance les deux pages de la '

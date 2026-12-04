@@ -191,6 +191,15 @@ class OuvertureMushaf extends ConsumerWidget {
     final int? numeroGauche = doublePage
         ? GeometrieMushaf.pageDeGaucheDe(pageDeDroite)
         : null;
+    // Revue adverse finale (04/12, point 3) : une page en echec en cache se
+    // relit a l'arrivee.
+    return RelectureALArrivee(
+      pages: <int>[pageDeDroite, ?numeroGauche],
+      child: _corps(context, ref, numeroGauche),
+    );
+  }
+
+  Widget _corps(BuildContext context, WidgetRef ref, int? numeroGauche) {
     // Le texte KFGQPC va avec UthmanicHafs, et seulement avec elle : sans la
     // police, la page de Medine ne se dessine pas, la page du mushaf rend le
     // texte Tanzil simple en police arabe de l'application.
