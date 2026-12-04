@@ -341,3 +341,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 09:25Z : #816 a42f79ea (revue finale 1 à 11 + fusion de d7d54016) : 13 contrôles verts, clean, 0 retard. Migration : 0 DELETE/DROP/TRUNCATE, motif_refus_salle à now()+1s (point 9) avec garde. Signalée prête ; migration à installer après fusion.
 
 - 09:27Z : #805 9f01c3dc : 13 contrôles verts, clean, à jour avec d7d54016. libelles vérifié (5 suppressions retirées, ajouts présents, rien de main perdu, trié). Signalée prête.
+
+## 04/12 09:28Z (tour)
+- main d7d54016. Prêtes signalées : #805, #814, #816, #818. Mises à jour avec main, CI en cours : #804 679b2d0e, #812 6e04ec86, #813 4f5860e4, #819 f76c1ced. Restent : #810 (dirty, et lot 3), #815 (dirty), #821 (14 de retard).
