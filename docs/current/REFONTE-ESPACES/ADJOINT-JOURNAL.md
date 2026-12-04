@@ -234,3 +234,9 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - #818 : nouvelle tête 969183f6, CI en cours.
 - Fusions toujours bloquées par les droits de la session du pilote.
 - Prochain tour à 06:13.
+
+## Tour de 06:14 : vide (1/3)
+
+- main est toujours 6ca6ddeb. Aucune nouvelle tête depuis 05:42, aucune nouvelle PR.
+- #818 (969183f6) est verte et clean, signalée au pilote à 05:50.
+- Aucune fusion : les droits de la session du pilote les bloquent toujours.
