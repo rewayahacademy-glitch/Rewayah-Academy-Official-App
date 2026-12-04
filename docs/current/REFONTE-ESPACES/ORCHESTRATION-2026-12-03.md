@@ -160,6 +160,10 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   - La salle vit sur un intervalle semi-ouvert [ouverture, coupure[ : elle est fermée à l'instant même de la coupure.
   - Un jeton est accordé jusqu'à coupure − 1 s ; il est refusé (« salle fermee ») à la coupure et après.
   - Aucun jeton de moins d'une seconde entière, ni en base ni dans la fonction qui le signe. La bibliothèque LiveKit (livekit-server-sdk 2.13.1, `AccessToken.js`, ligne 29 : `options?.ttl || '6h'`) transforme une durée de 0 en jeton de 6 heures, ce qui rouvrirait la salle après la coupure. Constaté dans le paquet par le pilote le 04/12.
+- **Rebond en fin de page** (FLUIDITE-1, PR #819, arbitrage du 04/12/2026).
+  - Le rebond se limite au défilement principal d'une page sur Android, la seule chose dont le directeur s'est plaint. Le mushaf (pages et défilements intérieurs), les champs de saisie et les PageView restent exactement comme avant.
+  - Seule la butée change : la vitesse des lancers enchaînés, le seuil d'un lancer et le début du glissé gardent les valeurs d'avant.
+  - Ce lot ne corrige pas l'arrivée en fin de page en une ou deux images. Le directeur juge le résultat sur son téléphone.
 - **Feuille modale avec recherche, défilement** (FLUIDITE-2, PR #821, arbitrage du 04/12/2026). DECISION-DEFILEMENT ne parle pas des feuilles. Le pilote tranche dans ce sens :
   - une feuille modale du bas est sa propre page, avec un seul défilement, le sien, et aucun cadre de hauteur fixe à l'intérieur ;
   - ce qui reste fixe au-dessus de ce défilement se limite au titre de la feuille et à une ligne de recherche ou de filtres (la « barre fine » de la règle 3) ;
