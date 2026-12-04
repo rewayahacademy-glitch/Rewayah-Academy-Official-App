@@ -144,7 +144,7 @@ Object memeObjetPhoto(ImageProvider image) {
   return image;
 }
 
-/// FLUIDITE-4 : la photo, posee AU-DESSUS des initiales.
+/// FLUIDITE-4 : la photo, posee AU-DESSUS des initiales, le temps du fondu.
 ///
 /// Directeur, 03/12/2026 (video de son telephone, carte « A regarder ») :
 /// l'avatar passait par trois etats, la lettre, puis un cercle vide, puis la
@@ -152,8 +152,12 @@ Object memeObjetPhoto(ImageProvider image) {
 /// que le telechargement finissait, AVANT son premier decodage, donc une image
 /// encore vide. Desormais les initiales restent dessous tant qu'aucune image
 /// n'est peinte (`frame == null`), et la photo arrive par un fondu
-/// ([AppMouvement.apparition]) ; deja en memoire (`wasSynchronouslyLoaded`),
-/// elle s'affiche sans fondu ; en mouvement reduit, sans fondu non plus.
+/// ([AppMouvement.apparition]) ; le fondu fini, la photo reste SEULE (une
+/// photo transparente ne laisse pas voir les lettres, et le lecteur d'ecran
+/// ne lit pas les initiales). Deja en memoire (`wasSynchronouslyLoaded`),
+/// elle s'affiche seule, sans fondu ; en mouvement reduit, sans fondu non
+/// plus.
+///
 /// `gaplessPlayback` : l'etat est cle sur l'objet photographie
 /// ([memeObjetPhoto]) ; il ne sert donc qu'a une nouvelle signature de la
 /// MEME photo, qui reste a l'ecran jusqu'a la suivante. Une autre personne a
@@ -175,9 +179,19 @@ class _Photo extends StatefulWidget {
 }
 
 class _PhotoEtat extends State<_Photo> {
-  /// Vrai des qu'une image a ete peinte : une nouvelle URL ne fait plus
-  /// revenir les initiales (la precedente reste, `gaplessPlayback`).
+  /// Vrai des qu'une image a ete peinte.
   bool _vue = false;
+
+  /// Vrai quand les initiales ont ete montrees en attendant l'image : son
+  /// arrivee passe alors par un fondu.
+  bool _attente = false;
+
+  /// Vrai quand le fondu est fini : la photo reste seule.
+  bool _posee = false;
+
+  void _surFinDuFondu() {
+    if (mounted && _vue && !_posee) setState(() => _posee = true);
+  }
 
   @override
   Widget build(BuildContext context) => Image(
@@ -190,19 +204,27 @@ class _PhotoEtat extends State<_Photo> {
     errorBuilder: (BuildContext _, Object _, StackTrace? _) => widget.repli,
     frameBuilder:
         (BuildContext contexte, Widget enfant, int? image, bool synchrone) {
-          if (synchrone) {
-            _vue = true;
+          if (image != null) _vue = true;
+          // En memoire, deja peinte sans attente, ou fondu fini : la photo
+          // seule.
+          // Mouvement reduit : aucun fondu, la photo remplace les initiales.
+          if (synchrone ||
+              _posee ||
+              (_vue && (!_attente || AppMouvement.mouvementReduit(contexte)))) {
             return enfant;
           }
-          if (image != null) _vue = true;
+          if (!_vue) _attente = true;
           return Stack(
             fit: StackFit.expand,
             children: <Widget>[
-              widget.repli,
+              // Pendant le fondu, les initiales ne sont qu'un fond : le
+              // lecteur d'ecran ne les lit pas.
+              ExcludeSemantics(excluding: _vue, child: widget.repli),
               AnimatedOpacity(
                 opacity: _vue ? 1 : 0,
                 duration: AppMouvement.duree(contexte, AppMouvement.apparition),
                 curve: AppMouvement.entree,
+                onEnd: _surFinDuFondu,
                 child: enfant,
               ),
             ],

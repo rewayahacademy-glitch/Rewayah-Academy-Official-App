@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderView, SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 
@@ -58,6 +59,22 @@ Future<ui.Image> _image(WidgetTester tester) async =>
   return (initiales: initiales, photo: opacite);
 }
 
+/// Vrai si l'arbre lu par le lecteur d'ecran contient [libelle].
+bool _luParLeLecteur(WidgetTester tester, String libelle) {
+  bool trouve = false;
+  bool visiter(SemanticsNode noeud) {
+    if (noeud.label.contains(libelle)) trouve = true;
+    noeud.visitChildren(visiter);
+    return !trouve;
+  }
+
+  for (final RenderView vue in tester.binding.renderViews) {
+    final SemanticsNode? racine = vue.owner?.semanticsOwner?.rootSemanticsNode;
+    if (racine != null) visiter(racine);
+  }
+  return trouve;
+}
+
 /// Les fondus poses DANS l'avatar (pas ceux de la route).
 final Finder _fondusDeLAvatar = find.descendant(
   of: find.byType(AvatarTile),
@@ -75,6 +92,7 @@ void main() {
     'decodage differe : a chaque image, les initiales ou la photo pleine ; '
     'jamais un cercle vide',
     (WidgetTester tester) async {
+      final SemanticsHandle semantique = tester.ensureSemantics();
       final _ImageDifferee image = _ImageDifferee();
       await tester.pumpWidget(_avatar(image));
       final List<String> journal = <String>[];
@@ -108,10 +126,20 @@ void main() {
       for (int i = 0; i < 15; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         verifier('fondu $i');
+        // Revue adverse de #829 (point 2) : pendant le fondu, les initiales
+        // ne sont qu'un fond, le lecteur d'ecran ne lit pas « AM ».
+        if (_etat(tester).photo > 0) {
+          expect(_luParLeLecteur(tester, 'AM'), isFalse, reason: 'fondu $i');
+        }
       }
       await tester.pumpAndSettle();
       verifier('fin');
       expect(_etat(tester).photo, 1);
+      // Le fondu fini, la photo reste seule : plus de lettres dessous (une
+      // photo transparente les laissait voir).
+      expect(find.text('AM'), findsNothing);
+      expect(_luParLeLecteur(tester, 'AM'), isFalse);
+      semantique.dispose();
       debugPrint('FLUIDITE-4 apres :\n  ${journal.join('\n  ')}');
     },
   );
