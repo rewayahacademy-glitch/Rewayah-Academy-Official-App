@@ -1,0 +1,7 @@
+{
+  "parcours": "CL-SANS-PROF : créer une classe sans enseignant, l'affecter plus tard, réglages des classes, accueil de la famille",
+  "verdict": "vert en test de widgets, non prouvé en production",
+  "cause": "21 captures des vraies pages (390, 1280, 1440, clair, français) ; ports en double ; serveur #807 fusionné et migrations installées le 03/12, écrans non fusionnés (branche claude/student-management-redesign-c8uhaq-cl-sans-prof-e) ; liste et réglages au bureau refaits le 04/12 (phase non redite à côté du nom d'une classe sans enseignant) ; preuve du directeur en production à faire après fusion",
+  "debut": "2026-12-03T22:30:00Z",
+  "fin": "2026-12-04T00:32:00Z"
+}

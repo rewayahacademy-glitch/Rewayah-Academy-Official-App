@@ -48,7 +48,9 @@ ClasseListee classeListeDeLigne(LigneClasse c, CapacitesDirection capacites) {
       _ => GenreClasse.indetermine,
     },
     sansEnseignant: e == null,
-    peutAffecterEnseignant: ouverte && e == null,
+    // CL-SANS-PROF : `changer_enseignant_classe` exige `classes.gerer`.
+    peutAffecterEnseignant:
+        ouverte && e == null && capacites.a(CapaciteDirection.classesGerer),
     // Une action n'existe que si une capacite l'ouvre (le serveur la garde
     // aussi) : `fusionner_classes` exige `classes.gerer`, `transferer_eleve`
     // exige `classes.transferer`.
