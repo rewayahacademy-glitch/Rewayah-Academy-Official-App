@@ -260,15 +260,20 @@ Future<void> _prendre(
 }
 
 /// Point 5 : la phrase de la fin ne cache aucun visage (cadre video de
-/// l'enseignant ou d'un eleve) au-dela de sa marge haute : le centre de
-/// chaque cadre reste visible.
+/// l'enseignant ou d'un eleve) : le centre de chaque cadre reste visible ;
+/// au telephone (arbitrage de 04:35, point 2), aucune tuile n'est recouverte,
+/// compte a rebours de l'enseignant compris.
 void _verifierVisages(WidgetTester tester) {
   final Finder bandeau = find.byWidgetPredicate(
     (Widget w) =>
         w.key == CoucheFinSeance.cleFinie ||
         w.key == CoucheFinSeance.cleCompte ||
+        w.key == CoucheFinSeance.cleCompteFort ||
+        w.key == CoucheFinSeance.cleCoupure ||
         w.key == CoucheFinSeance.cleAvertissement,
   );
+  final bool telephone =
+      tester.view.physicalSize.width / tester.view.devicePixelRatio < 600;
   if (bandeau.evaluate().isEmpty) return;
   final Rect b = tester.getRect(bandeau.first);
   for (final Element e in find.byType(CadreVisage).evaluate()) {
@@ -278,7 +283,7 @@ void _verifierVisages(WidgetTester tester) {
       find.byElementPredicate((Element x) => x == e),
     );
     expect(
-      b.contains(visage.center),
+      telephone ? b.overlaps(visage) : b.contains(visage.center),
       isFalse,
       reason: 'la phrase de fin $b cache le visage $visage',
     );

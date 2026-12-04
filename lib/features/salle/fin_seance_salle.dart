@@ -52,6 +52,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/video_session_provider.dart' show AccesSalle;
 import '../../core/widgets/bandeau_attention.dart';
+import '../../core/widgets/cadre_visage.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
 import '../inscription/questionnaire/memoire_appareil.dart';
@@ -436,9 +437,44 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
       if (!mounted) return;
       final RenderObject? repere = context.findRenderObject();
       if (repere is! RenderBox) return;
-      final double? bas = _zones.basDesZones(repere);
+      double? bas = _zones.basDesZones(repere);
+      // Arbitrage du 04/12, 04:35 (point 2) : au telephone, la phrase de la
+      // fin se pose sous les visages du haut de la salle, jamais dessus.
+      if (_telephone) {
+        final double? tuiles = _basDesVisages(repere);
+        if (tuiles != null && (bas == null || tuiles > bas)) bas = tuiles;
+      }
       if (bas != _basZones) setState(() => _basZones = bas);
     });
+  }
+
+  /// Le bas le plus bas des cadres de visage ([CadreVisage]) poses dans la
+  /// moitie haute de la salle, dans le repere de [repere] ; null sans cadre.
+  double? _basDesVisages(RenderBox repere) {
+    double? bas;
+    void visiter(Element e) {
+      if (e.widget is CadreVisage) {
+        final RenderObject? objet = e.renderObject;
+        if (objet is RenderBox &&
+            objet.attached &&
+            objet.hasSize &&
+            !objet.size.isEmpty) {
+          final Offset haut = objet.localToGlobal(
+            Offset.zero,
+            ancestor: repere,
+          );
+          if (haut.dy <= repere.size.height / 2) {
+            final double fin = haut.dy + objet.size.height;
+            if (bas == null || fin > bas!) bas = fin;
+          }
+        }
+        return;
+      }
+      e.visitChildElements(visiter);
+    }
+
+    context.visitChildElements(visiter);
+    return bas;
   }
 
   PiloteFinSeance _creerPropre() => _propre = PiloteFinSeance(
@@ -556,6 +592,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
         final int secondes = p.secondes;
         if (p.enseignant) {
           return _CompteFort(
+            compact: compact,
             key: CoucheFinSeance.cleCompteFort,
             secondes: secondes,
           );
@@ -675,9 +712,14 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
 /// valeur d'abord (« 0:42 »), puis ce qui va se passer.
 
 class _CompteFort extends StatelessWidget {
-  const _CompteFort({required this.secondes, super.key});
+  const _CompteFort({required this.secondes, this.compact = false, super.key});
 
   final int secondes;
+
+  /// Arbitrage du 04/12, 04:35 (point 2) : sous 600 points, une seule ligne,
+  /// a la place et a la taille du bandeau compact : la valeur, puis le texte
+  /// court ; la video de l'enseignant reste visible.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -686,6 +728,48 @@ class _CompteFort extends StatelessWidget {
     final AppColorPair paire = palette.paireDe(TonEtat.alerte);
     final String valeur =
         '${secondes ~/ 60}:${(secondes % 60).toString().padLeft(2, '0')}';
+    // La valeur chiffree : toujours de gauche a droite.
+    if (compact) {
+      return Semantics(
+        container: true,
+        liveRegion: true,
+        label: LibellesFinSeance.compteFort(),
+        child: ExcludeSemantics(
+          child: DecoratedBox(
+            decoration: paire.decoration(borderRadius: AppRadius.arrondiMd),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      valeur,
+                      style: paire.applyTo(
+                        textes.titleLarge ?? const TextStyle(),
+                      ),
+                    ),
+                  ),
+                  Ecart.hMd,
+                  Expanded(
+                    child: TexteSansCoupure(
+                      t.salle.finSeance.compteClasse,
+                      maxLignes: 1,
+                      style: paire.applyTo(
+                        textes.titleSmall ?? const TextStyle(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       container: true,
       liveRegion: true,
