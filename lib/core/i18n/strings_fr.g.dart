@@ -140,6 +140,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
 	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
+	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 }
 
 // Path: commun
@@ -5523,6 +5524,18 @@ class Traductions$horairesMinutes$fr {
 
 	/// fr: 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l'autre d'abord, ou changez les jours.'
 	String get doublonMinute => 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l\'autre d\'abord, ou changez les jours.';
+}
+
+// Path: vtDemandeRang
+class Traductions$vtDemandeRang$fr {
+	Traductions$vtDemandeRang$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce créneau ouvre plus vite'
+	String get ouvrePlusVite => 'Ce créneau ouvre plus vite';
 }
 
 // Path: commun.langue
@@ -84761,6 +84774,7 @@ extension on Traductions {
 			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',
 			'horairesMinutes.serveurSansMinute' => 'Le serveur n\'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.',
 			'horairesMinutes.doublonMinute' => 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l\'autre d\'abord, ou changez les jours.',
+			'vtDemandeRang.ouvrePlusVite' => 'Ce créneau ouvre plus vite',
 			_ => null,
 		};
 	}

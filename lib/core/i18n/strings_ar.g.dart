@@ -138,6 +138,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
 	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
 	@override late final _Traductions$horairesMinutes$ar horairesMinutes = _Traductions$horairesMinutes$ar._(_root);
+	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 }
 
 // Path: notifications
@@ -2973,6 +2974,16 @@ class _Traductions$horairesMinutes$ar extends Traductions$horairesMinutes$fr {
 	@override String get minuteRefusee => 'لا يقبل الخادم إلا الدقائق 00 أو 15 أو 30 أو 45. اختر واحدة منها.';
 	@override String get serveurSansMinute => 'لا يقبل الخادم الدقائق بعد. اختر ساعة كاملة، مثلًا 21:00، أو أعد المحاولة لاحقًا.';
 	@override String get doublonMinute => 'يوجد موعد في هذه الأيام في الساعة نفسها. لا تميّز الدقائق بعدُ بين موعدين في الساعة نفسها: احذف الآخر أولًا، أو غيّر الأيام.';
+}
+
+// Path: vtDemandeRang
+class _Traductions$vtDemandeRang$ar extends Traductions$vtDemandeRang$fr {
+	_Traductions$vtDemandeRang$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouvrePlusVite => 'هذا الموعد يُفتح أسرع';
 }
 
 // Path: notifications.cloche
@@ -52407,6 +52418,7 @@ extension on TraductionsAr {
 			'horairesMinutes.minuteRefusee' => 'لا يقبل الخادم إلا الدقائق 00 أو 15 أو 30 أو 45. اختر واحدة منها.',
 			'horairesMinutes.serveurSansMinute' => 'لا يقبل الخادم الدقائق بعد. اختر ساعة كاملة، مثلًا 21:00، أو أعد المحاولة لاحقًا.',
 			'horairesMinutes.doublonMinute' => 'يوجد موعد في هذه الأيام في الساعة نفسها. لا تميّز الدقائق بعدُ بين موعدين في الساعة نفسها: احذف الآخر أولًا، أو غيّر الأيام.',
+			'vtDemandeRang.ouvrePlusVite' => 'هذا الموعد يُفتح أسرع',
 			_ => null,
 		};
 	}
