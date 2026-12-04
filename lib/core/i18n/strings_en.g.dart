@@ -138,6 +138,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
 	@override late final _Traductions$chargementPraxis$en chargementPraxis = _Traductions$chargementPraxis$en._(_root);
+	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 }
 
 // Path: commun
@@ -2890,6 +2891,20 @@ class _Traductions$chargementPraxis$en extends Traductions$chargementPraxis$fr {
 	@override String get scene => 'Praxis in front of the Rewayah door';
 	@override String get ditLent => 'One more moment, almost there.';
 	@override String get ditMiseAJour => 'Here we go. I\'ll take care of it.';
+}
+
+// Path: horairesMinutes
+class _Traductions$horairesMinutes$en extends Traductions$horairesMinutes$fr {
+	_Traductions$horairesMinutes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get indice => 'For example 21:30';
+	@override String get invalide => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.';
+	@override String get minuteRefusee => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.';
+	@override String get serveurSansMinute => 'The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.';
+	@override String get doublonMinute => 'A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days.';
 }
 
 // Path: commun.langue
@@ -51270,6 +51285,11 @@ extension on TraductionsEn {
 			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
 			'chargementPraxis.ditLent' => 'One more moment, almost there.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
+			'horairesMinutes.indice' => 'For example 21:30',
+			'horairesMinutes.invalide' => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.',
+			'horairesMinutes.minuteRefusee' => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.',
+			'horairesMinutes.serveurSansMinute' => 'The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.',
+			'horairesMinutes.doublonMinute' => 'A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days.',
 			_ => null,
 		};
 	}

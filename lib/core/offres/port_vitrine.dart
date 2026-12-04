@@ -74,7 +74,7 @@ class CleVitrine {
 
   String get _voeuTexte => voeu == null
       ? ''
-      : '${voeu!.fuseau}|${voeu!.creneaux.map((CreneauVoeu c) => '${c.jour}:${c.heure}').join(',')}';
+      : '${voeu!.fuseau}|${voeu!.creneaux.map((CreneauVoeu c) => '${c.jour}:${c.heure}:${c.minute}').join(',')}';
 
   @override
   bool operator ==(Object other) =>

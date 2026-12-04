@@ -35,3 +35,17 @@ nombre de classes que chacun souhaite. Ce sont des déclarations, aucun entretie
   enseignante** ?
 - Les textes de la direction (`genreContexte`, `genreMixteDetailEnfants`) décrivent le réglage actuel et restent tels quels
   jusqu'au lot qui ajoute la limite de 13 ans.
+
+## Décision du 03/12/2026 : allumée par défaut
+
+Directeur, 03/12/2026 : « Aujourd'hui, j'ai tenté d'inclure deux sexes, deux enfants filles et garçons dans une classe. Ça m'a
+dit que c'est désactivé, mais je ne trouve nulle part où on peut l'activer. Donc, pour les enfants, […] de moins de 13 ans, ça
+doit être activé par défaut. »
+
+- Elle remplace V11 (28/11/2026, « un réglage désactivé par défaut ») et répond à la question ouverte ci-dessus : une classe de
+  6 à 13 ans peut être mixte par défaut, pas seulement faute d'enseignante.
+- Migration `20261210207400_mix_activer_enfants.sql` : `classes.mixite_enfants` passe à vrai. La limite des 13 ans (MIX-S1)
+  reste aux portes et dans les moteurs : à partir de 14 ans, jamais de classe mixte. La règle actuelle compte **13 ans inclus**
+  (tranches `enfant_6_9` et `enfant_10_13`). Confirmé par le directeur le 03/12/2026 : « Oui, garde mixité » (13 ans inclus).
+- Constat du 03/12 : la phrase « écran Réglages » plus haut était fausse. Le geste `regler_mixite_enfants` et son adaptateur
+  existent, mais aucun écran ne l'appelait ; l'interrupteur est confié au lot CL-SANS-PROF (Classes).
