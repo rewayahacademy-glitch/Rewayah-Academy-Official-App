@@ -314,3 +314,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 08:38Z : #821 82a04da9 : 13 contrôles terminés et verts, clean, sur main 6ca6ddeb ; aucune migration. Signalé au pilote.
 
 - 08:50Z : #810 nouvelle tête 246aeb34 (seconde reprise) : lot 3 ROUGE, 2 échecs dans logo_coquilles_test.dart:455 (phrase à 92/110 au lieu de 24/42 ; test resté sur l ancienne mise en page après suiteDessous dans scene_pleine.dart). Signalé au pilote avec un correctif. Lots 0, 1, 2 et 4 en cours.
+
+- 08:52Z : #804 bacc6b0c (revue finale caméra) : 13 contrôles terminés et verts, clean, sur main 6ca6ddeb, aucune migration. Relecture des points 1, 5 et 6 sans défaut trouvé. Signalé au pilote.
