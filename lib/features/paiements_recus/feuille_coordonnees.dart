@@ -154,6 +154,7 @@ class _FeuilleCoordonneesEtat extends ConsumerState<FeuilleCoordonnees> {
       context,
       titre: t.avis.form.pays.choisir,
       hauteurPleine: true,
+      rechercheFixe: recherche,
       enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
         objets: <ChangeNotifier>[recherche],
         child: ChampRecherche(

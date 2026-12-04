@@ -89,6 +89,7 @@ class AppBottomSheet extends StatefulWidget {
     this.enteteFixe,
     this.hauteurPleine = false,
     this.hauteurPleineSi,
+    this.rechercheFixe,
   });
 
   /// FLUIDITE-2 (directeur, 03/12/2026, video du telephone : la feuille
@@ -120,6 +121,12 @@ class AppBottomSheet extends StatefulWidget {
   /// [hauteurPleine] quand il est donne. L'appelant le cree avant
   /// [ouvrir] et le libere avec la feuille ([LibererAvecLaFeuille]).
   final ValueListenable<bool>? hauteurPleineSi;
+
+  /// FLUIDITE-2 (revue du pilote, 04/12/2026) : la saisie de la recherche
+  /// posee dans [enteteFixe]. Quand son texte change, la liste revient en
+  /// haut : une nouvelle recherche montre ses premiers resultats, jamais le
+  /// milieu d'une liste deja defilee. Nulle : rien ne change.
+  final ValueListenable<TextEditingValue>? rechercheFixe;
 
   /// CLOCHE-C (pilote, 21/11/2026) : une action courte posee sur la rangee
   /// du titre, au bord de fin, avant la croix (« Tout marquer comme lu »).
@@ -167,6 +174,7 @@ class AppBottomSheet extends StatefulWidget {
     Widget Function(BuildContext context)? actions,
     String? libelleFermer,
     Widget Function(BuildContext context)? enteteFixe,
+    ValueListenable<TextEditingValue>? rechercheFixe,
   }) => showDialog<T>(
     context: context,
     barrierLabel: libelleFermer ?? t.commun.fermer,
@@ -200,6 +208,7 @@ class AppBottomSheet extends StatefulWidget {
                 actions: actions?.call(contexte),
                 libelleFermer: libelleFermer ?? t.commun.fermer,
                 enteteFixe: enteteFixe?.call(contexte),
+                rechercheFixe: rechercheFixe,
                 child: constructeur(contexte),
               ),
             ),
@@ -278,6 +287,7 @@ class AppBottomSheet extends StatefulWidget {
     Widget Function(BuildContext context)? enteteFixe,
     bool hauteurPleine = false,
     ValueListenable<bool>? hauteurPleineSi,
+    ValueListenable<TextEditingValue>? rechercheFixe,
   }) {
     final AppPalette palette = AppPalette.of(context);
     // WEB-BUREAU (B9, P2 ; M3 bottom sheets : « Use bottom sheets in compact
@@ -301,6 +311,7 @@ class AppBottomSheet extends StatefulWidget {
         actions: actions,
         libelleFermer: libelleFermer,
         enteteFixe: enteteFixe,
+        rechercheFixe: rechercheFixe,
       );
     }
 
@@ -326,6 +337,7 @@ class AppBottomSheet extends StatefulWidget {
               enteteFixe: enteteFixe?.call(contexte),
               hauteurPleine: hauteurPleine,
               hauteurPleineSi: hauteurPleineSi,
+              rechercheFixe: rechercheFixe,
               child: constructeur(contexte),
             ),
           ),
@@ -411,6 +423,7 @@ class AppBottomSheet extends StatefulWidget {
               enteteFixe: enteteFixe?.call(contexte),
               hauteurPleine: hauteurPleine,
               hauteurPleineSi: hauteurPleineSi,
+              rechercheFixe: rechercheFixe,
               child: constructeur(contexte),
             ),
           ),
@@ -559,6 +572,8 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   void initState() {
     super.initState();
     widget.hauteurPleineSi?.addListener(_surHauteurPleine);
+    _texteRecherche = widget.rechercheFixe?.value.text;
+    widget.rechercheFixe?.addListener(_surRecherche);
   }
 
   @override
@@ -568,6 +583,22 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
       ancien.hauteurPleineSi?.removeListener(_surHauteurPleine);
       widget.hauteurPleineSi?.addListener(_surHauteurPleine);
     }
+    if (ancien.rechercheFixe != widget.rechercheFixe) {
+      ancien.rechercheFixe?.removeListener(_surRecherche);
+      _texteRecherche = widget.rechercheFixe?.value.text;
+      widget.rechercheFixe?.addListener(_surRecherche);
+    }
+  }
+
+  /// Le dernier texte lu de [AppBottomSheet.rechercheFixe] : un simple
+  /// deplacement du curseur ne ramene pas la liste en haut.
+  String? _texteRecherche;
+
+  void _surRecherche() {
+    final String? texte = widget.rechercheFixe?.value.text;
+    if (texte == _texteRecherche) return;
+    _texteRecherche = texte;
+    if (mounted && _defilement.hasClients) _defilement.jumpTo(0);
   }
 
   void _surHauteurPleine() {
@@ -578,6 +609,7 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   void dispose() {
     // Permis meme si l'interrupteur est deja libere (ChangeNotifier).
     widget.hauteurPleineSi?.removeListener(_surHauteurPleine);
+    widget.rechercheFixe?.removeListener(_surRecherche);
     _defilement.dispose();
     super.dispose();
   }

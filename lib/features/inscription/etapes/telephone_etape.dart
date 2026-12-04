@@ -227,6 +227,7 @@ Future<String?> choisirPays(BuildContext context, String? choisi) {
     context,
     titre: t.inscription.telephone.choisirPays,
     hauteurPleine: true,
+    rechercheFixe: saisie,
     enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
       objets: <ChangeNotifier>[saisie],
       child: TextField(

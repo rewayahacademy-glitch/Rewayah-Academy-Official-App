@@ -70,6 +70,7 @@ Future<void> _ouvrir(
   String? libelleFermer,
   bool web = true,
   double texte = 1,
+  bool rechercheFixe = true,
 }) async {
   // Le retrait anime vaut pour le web seul (la fenetre saute d'un coup) ;
   // `web: false` rejoue Android et iOS natifs.
@@ -106,6 +107,7 @@ Future<void> _ouvrir(
                 titre: 'Choisir un pays',
                 libelleFermer: libelleFermer,
                 hauteurPleine: hauteurPleine,
+                rechercheFixe: enteteFixe && rechercheFixe ? recherche : null,
                 enteteFixe: enteteFixe
                     ? (BuildContext _) => LibererAvecLaFeuille(
                         objets: <ChangeNotifier>[recherche],
@@ -675,5 +677,47 @@ void main() {
         },
       );
     }
+  }
+
+  // Revue finale de #821 (pilote, 04/12/2026, point 3) : la liste defilee,
+  // une nouvelle recherche montrait le milieu de ses resultats.
+  for (final bool branche in <bool>[true, false]) {
+    testWidgets(
+      'une nouvelle recherche ramene la liste en haut '
+      '(${branche ? 'rechercheFixe donnee' : 'contre-preuve, sans rechercheFixe'})',
+      (WidgetTester tester) async {
+        await _ouvrir(tester, rechercheFixe: branche);
+        final ScrollPosition position = tester
+            .state<ScrollableState>(
+              find
+                  .ancestor(
+                    of: find.byKey(const ValueKey<String>('ligne-0')),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+        position.jumpTo(600);
+        await tester.pump();
+        expect(position.pixels, 600);
+        // Un deplacement du curseur seul ne bouge rien.
+        await tester.tap(find.byKey(_cleRecherche));
+        await tester.pump();
+        expect(position.pixels, 600);
+        // « Pays 1 » garde 11 lignes (1, 10 a 19) : la liste peut encore
+        // defiler, et la recherche montre son debut.
+        await tester.enterText(find.byKey(_cleRecherche), 'Pays 1');
+        await tester.pumpAndSettle();
+        if (branche) {
+          expect(position.pixels, 0);
+          expect(
+            find.byKey(const ValueKey<String>('ligne-1')).hitTestable(),
+            findsOneWidget,
+          );
+        } else {
+          expect(position.pixels, greaterThan(0));
+        }
+      },
+    );
   }
 }

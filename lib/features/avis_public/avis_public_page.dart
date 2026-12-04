@@ -287,6 +287,7 @@ class _AvisPublicPageState extends ConsumerState<AvisPublicPage> {
       context,
       titre: t.avis.form.pays.libelle,
       hauteurPleine: true,
+      rechercheFixe: recherche,
       enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
         objets: <ChangeNotifier>[recherche],
         child: ChampRecherche(

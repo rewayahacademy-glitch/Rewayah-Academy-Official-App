@@ -68,6 +68,7 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
       // FLUIDITE-2 (directeur, 03/12/2026) : la feuille garde sa hauteur
       // quand les resultats changent, et la recherche reste en haut.
       hauteurPleine: true,
+      rechercheFixe: saisie,
       enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
         objets: <ChangeNotifier>[saisie],
         child: TextField(

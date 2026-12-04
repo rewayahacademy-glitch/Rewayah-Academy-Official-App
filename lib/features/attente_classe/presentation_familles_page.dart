@@ -111,6 +111,7 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
       context,
       titre: t.suiviAttente.presentation.choisirPays,
       hauteurPleine: true,
+      rechercheFixe: recherche,
       enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
         objets: <ChangeNotifier>[recherche],
         child: ChampRecherche(
