@@ -303,3 +303,8 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 ## 04/12 08:13Z
 - #819 98e5096a : 13 contrôles terminés, tous verts (Vercel/Supabase Preview skipped), clean, sur main 6ca6ddeb (0 retard). Signalé au pilote.
 - #813 b8392267 (U+00A0) : 6 lots de tests en cours ; le reste vert. À signaler une fois terminé.
+
+## 04/12 08:25Z (tour)
+- main inchangé (6ca6ddeb). Aucune nouvelle PR.
+- #813 b8392267 : lot 1 encore en cours, le reste vert.
+- #821 nouvelle tête 82a04da9 (vue basse au clavier, en-tête réduit au champ, boîte du bureau à la taille du contenu) : 0 DELETE/DROP/TRUNCATE ; CI à attendre.
