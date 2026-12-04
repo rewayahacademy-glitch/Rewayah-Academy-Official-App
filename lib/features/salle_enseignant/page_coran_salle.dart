@@ -19,6 +19,7 @@ import '../../core/coran/vue_lecteur.dart' show CauseEchecPage, EtatLecteur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart' show progresLivresProvider;
+import '../../core/mouvement/attente_apres_echec.dart';
 import '../../core/mouvement/passage_salle.dart' show FonduAuChangement;
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/moteur_mushaf.dart';
@@ -151,7 +152,8 @@ class PageCoranSalle extends ConsumerStatefulWidget {
   ConsumerState<PageCoranSalle> createState() => _EtatPageCoranSalle();
 }
 
-class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
+class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
+    with WidgetsBindingObserver {
   /// La derniere page composee : elle reste a l'ecran pendant que la
   /// suivante se lit.
   PageMushafVM? _montree;
@@ -170,6 +172,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
     super.initState();
     // Revue finale (04/12, point 3) : « pas arrivee » apres 20 s sans aucun
     // octet recu, jamais pendant qu'un telechargement lent avance.
+    WidgetsBinding.instance.addObserver(this);
     _delai = DelaiSansNouvelle(
       progres: ref.read(progresLivresProvider),
       surPerdu: () {
@@ -180,8 +183,29 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _delai.arreter();
     super.dispose();
+  }
+
+  /// Revue finale (04/12, point A) : une page, ou sa voisine preparee, qui a
+  /// echoue pendant une coupure se relit sans appui, au tour de page et au
+  /// retour de l'application au premier plan.
+  void _relireLesEchecs() {
+    for (final int n in <int>[widget.numero, ...pagesVoisines(widget.numero)]) {
+      relireSiEnEchec(ref, n);
+    }
+  }
+
+  @override
+  void didUpdateWidget(PageCoranSalle ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.numero != widget.numero) _relireLesEchecs();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState etat) {
+    if (etat == AppLifecycleState.resumed) _relireLesEchecs();
   }
 
   /// Arme le delai de [numero], une fois par page demandee.
@@ -203,7 +227,17 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
   Widget build(BuildContext context) =>
       widget.surCarte ? SurCarteSalle(child: _page()) : _page();
 
-  Widget _page() => Builder(builder: _rendu);
+  // Revue finale (04/12, point F) : echec, attente, echec ne clignote pas.
+  Widget _page() => Builder(
+    builder: (BuildContext context) => AttenteApresEchec(
+      identite: widget.numero,
+      estEchec: (Widget w) =>
+          w is PageNonArrivee || w.key == PageCoranSalle.cleIndisponible,
+      estAttente: (Widget w) =>
+          w is AttentePageCoran || w.key == PageCoranSalle.cleSquelette,
+      child: _rendu(context),
+    ),
+  );
 
   /// Lit en avance les pages voisines de [numero]. Les familles de pages ne
   /// se jettent pas : une lecture faite reste en cache pour le tour suivant.

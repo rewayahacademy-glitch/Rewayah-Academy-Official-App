@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Comme partout ailleurs : le type d'une famille de providers n'est pas
 // exporte par l'entree principale de Riverpod 3, il vit dans `misc.dart`.
@@ -9,6 +11,7 @@ import '../livres/chargeur_livres.dart' show MotifEchecLivre, motifEchecDe;
 import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import '../livres/polices_livres.dart' show PolicesLivres;
 import '../reseau/service_reseau.dart' show horsLigneProvider;
+import '../theme/app_delais.dart';
 import 'corpus_service_coran.dart';
 import 'layout_lignes_indisponible.dart';
 import 'page_mushaf_vm.dart';
@@ -21,20 +24,54 @@ final FutureProvider<List<SourateVM>> souratesCoranProvider =
       (Ref ref) => ref.watch(portCorpusCoranProvider).sourates(),
     );
 
-/// Ce que la source de layout peut promettre, resolu une fois.
-/// Revue finale (04/12, point 2) : ces trois lectures n'ont pas de reprise
-/// automatique de Riverpod. Une reprise automatique repasse par
-/// `AsyncLoading` en gardant l'erreur, exactement comme « Reessayer » : on ne
-/// pourrait plus dire si l'ecran attend une relance voulue ou masque un
-/// echec. L'echec reste affiche, et « Reessayer » (ou le retour du reseau)
-/// relit.
-Duration? _sansReprise(int _, Object _) => null;
+/// Revue finale (04/12, point A) : les attentes avant chaque essai automatique
+/// de lecture d'une page ([AppDelais.reprisePage]). Un provider pour que les
+/// tests la reglent ; en production, la constante.
+final Provider<List<Duration>> delaisReprisePageProvider =
+    Provider<List<Duration>>((Ref ref) => AppDelais.reprisePage);
 
+/// La reprise automatique de Riverpod est coupee sur ces trois lectures : elle
+/// laisse l'echec affiche entre deux essais, un echec qui va disparaitre. La
+/// reprise est faite ici, par [_avecReprise] : tant qu'elle dure, la lecture
+/// reste en attente (le squelette), et l'echec n'est dit qu'une fois les essais
+/// finis.
+Duration? _sansRepriseRiverpod(int _, Object _) => null;
+
+/// Une erreur qui vaut un nouvel essai : tout, sauf un fichier qui n'est pas
+/// celui du catalogue (relire rend le meme fichier).
+bool _reprisable(Object erreur) =>
+    (erreur is EchecCorpusCoran
+        ? erreur.cause ?? MotifEchecLivre.inconnue
+        : motifEchecDe(erreur)) !=
+    MotifEchecLivre.integrite;
+
+/// Lit avec [lire], et le relit apres chaque delai de
+/// [delaisReprisePageProvider] tant qu'il echoue. « Reessayer » invalide le
+/// provider : un nouveau passage, compteur a zero ; l'attente en cours est
+/// annulee avec lui.
+Future<T> _avecReprise<T>(Ref ref, Future<T> Function() lire) async {
+  final List<Duration> delais = ref.read(delaisReprisePageProvider);
+  int essai = 0;
+  while (true) {
+    try {
+      return await lire();
+    } on Object catch (erreur) {
+      if (essai >= delais.length || !_reprisable(erreur)) rethrow;
+      final Completer<void> attente = Completer<void>();
+      final Timer minuteur = Timer(delais[essai++], attente.complete);
+      ref.onDispose(minuteur.cancel);
+      await attente.future;
+      if (!ref.mounted) rethrow;
+    }
+  }
+}
+
+/// Ce que la source de layout peut promettre, resolu une fois.
 final FutureProvider<DisponibiliteLayout> disponibiliteLayoutProvider =
-    FutureProvider<DisponibiliteLayout>(
-      (Ref ref) => ref.watch(portLayoutMushafProvider).disponibilite(),
-      retry: _sansReprise,
-    );
+    FutureProvider<DisponibiliteLayout>((Ref ref) {
+      final PortLayoutMushaf port = ref.watch(portLayoutMushafProvider);
+      return _avecReprise(ref, port.disponibilite);
+    }, retry: _sansRepriseRiverpod);
 
 /// Une page du corpus.
 ///
@@ -44,10 +81,10 @@ final FutureProvider<DisponibiliteLayout> disponibiliteLayoutProvider =
 /// pages du moteur des livres (aucune requete en base) ; le livre entier se
 /// telecharge en tache de fond, au bon moment, jamais pour afficher une page.
 final FutureProviderFamily<PageCorpus?, int> pageCorpusProvider =
-    FutureProvider.family<PageCorpus?, int>(
-      (Ref ref, int numero) => ref.watch(portCorpusCoranProvider).page(numero),
-      retry: _sansReprise,
-    );
+    FutureProvider.family<PageCorpus?, int>((Ref ref, int numero) {
+      final PortCorpusCoran port = ref.watch(portCorpusCoranProvider);
+      return _avecReprise(ref, () => port.page(numero));
+    }, retry: _sansRepriseRiverpod);
 
 /// PAGES-FLUIDES (directeur, 12/11/2026) : les pages a lire en avance quand
 /// la page [numero] s'affiche, pour que le tour suivant soit immediat : la
@@ -62,11 +99,10 @@ List<int> pagesVoisines(int numero, {int nombrePages = pagesMushafMedine}) =>
 
 /// La mise en page d'une page, quand une source la fournit.
 final FutureProviderFamily<LayoutPage?, int> layoutPageProvider =
-    FutureProvider.family<LayoutPage?, int>(
-      (Ref ref, int numero) =>
-          ref.watch(portLayoutMushafProvider).layoutDe(numero),
-      retry: _sansReprise,
-    );
+    FutureProvider.family<LayoutPage?, int>((Ref ref, int numero) {
+      final PortLayoutMushaf port = ref.watch(portLayoutMushafProvider);
+      return _avecReprise(ref, () => port.layoutDe(numero));
+    }, retry: _sansRepriseRiverpod);
 
 /// Une page du mushaf, prete a rendre.
 ///
@@ -100,8 +136,9 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
   // Revue finale (04/12, point 2) : une relecture (« Reessayer ») garde
   // l'ancienne erreur avec `isLoading` a vrai. Sans valeur, c'est une attente :
   // l'ancienne cause ne reste pas a l'ecran sans signe de relance. Les trois
-  // sources n'ont plus de reprise automatique (voir `_sansReprise`) : un
-  // chargement qui garde une erreur est donc toujours une relance voulue.
+  // sources n'ont plus la reprise de Riverpod (voir `_sansRepriseRiverpod`),
+  // qui repasserait par `AsyncLoading` en gardant l'erreur : un chargement qui
+  // garde une erreur est donc toujours un « Reessayer ».
   bool attend(AsyncValue<Object?> v) =>
       (!v.hasValue && !v.hasError) || (v.isLoading && !v.hasValue);
   final bool lignesPromises =
@@ -191,4 +228,40 @@ void relireSourcesDeLaPage(WidgetRef ref, int numero) {
     ..invalidate(souratesCoranProvider)
     ..invalidate(disponibiliteLayoutProvider)
     ..invalidate(pageMushafProvider(numero));
+  // Revue finale (04/12, point D) : en double page, « Reessayer » relit aussi
+  // la page d'en face si elle a echoue : aucune page ne garde une cause
+  // perimee pendant que l'autre se relit.
+  final int droite = GeometrieMushaf.pageDeDroiteDe(numero);
+  final int? gauche = GeometrieMushaf.pageDeGaucheDe(droite);
+  for (final int jumelle in <int>[droite, ?gauche]) {
+    if (jumelle != numero) relireSiEnEchec(ref, jumelle);
+  }
+}
+
+/// Relit sans appui les sources en echec de la page [numero] : une voisine
+/// preparee qui a echoue pendant une coupure ne reste pas en echec pour toute
+/// la session. Ne touche qu'aux sources deja lues et en echec ; rend vrai si
+/// elle en a relu une.
+bool relireSiEnEchec(WidgetRef ref, int numero) {
+  bool echec(AsyncValue<Object?> v) =>
+      v.hasError && !v.hasValue && !v.isLoading;
+
+  final bool corpus =
+      ref.exists(pageCorpusProvider(numero)) &&
+      echec(ref.read(pageCorpusProvider(numero)));
+  final bool layout =
+      ref.exists(layoutPageProvider(numero)) &&
+      echec(ref.read(layoutPageProvider(numero)));
+  final bool disponibilite =
+      ref.exists(disponibiliteLayoutProvider) &&
+      echec(ref.read(disponibiliteLayoutProvider));
+  if (!corpus && !layout && !disponibilite) return false;
+  if (corpus) ref.invalidate(pageCorpusProvider(numero));
+  if (layout) ref.invalidate(layoutPageProvider(numero));
+  if (disponibilite) ref.invalidate(disponibiliteLayoutProvider);
+  ref.invalidate(pageMushafProvider(numero));
+  // Une voisine preparee n'est ecoutee par personne : sans cette lecture,
+  // l'invalidation attendrait le tour de page pour relire.
+  ref.read(pageMushafProvider(numero));
+  return true;
 }

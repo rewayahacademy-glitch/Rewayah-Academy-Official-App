@@ -33,6 +33,22 @@ abstract final class AppDelais {
   /// une police qui arrive encore n'est pas un echec (revue du 04/12).
   static const Duration preparationPoliceMax = Duration(seconds: 90);
 
+  /// Revue finale (04/12) : les attentes avant chacun des essais automatiques
+  /// de lecture d'une page du Coran (corpus, mise en page, disponibilite de la
+  /// composition). Trois reprises, a delais croissants : une coupure de
+  /// quelques secondes se repare sans appui, et l'echec n'est dit qu'apres
+  /// douze secondes d'attente au plus, sous les [requeteMax] de la page.
+  static const List<Duration> reprisePage = <Duration>[
+    Duration(seconds: 1),
+    Duration(seconds: 3),
+    Duration(seconds: 8),
+  ];
+
+  /// Revue finale (04/12, point F) : apres « Reessayer », l'echec reste
+  /// affiche tant que l'attente n'a pas depasse ce seuil. Un refus rendu tout
+  /// de suite ne fait pas clignoter l'ecran (echec, vide, echec).
+  static const Duration seuilAttenteApresEchec = Duration(milliseconds: 400);
+
   /// ENTREE-PRAXIS : au-dela, un lien qui part encore fait dire a Praxis que
   /// le reseau est lent (la situation « Reseau lent » de la maquette). Le meme
   /// seuil que [chargementProlonge].

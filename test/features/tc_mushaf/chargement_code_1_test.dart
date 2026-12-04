@@ -46,17 +46,19 @@ import 'package:rewayah_academy/core/livres/moteur_livres.dart'
     show chargeurLivresProvider, policesLivresProvider;
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/mouvement/attente_apres_echec.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
-    show causeEchecDe, relireSourcesDeLaPage;
+    show causeEchecDe, delaisReprisePageProvider, relireSourcesDeLaPage;
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart'
     show portNavigationCoranProvider;
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
@@ -162,11 +164,17 @@ class _MiseEnPagePilotable extends LayoutMadina15 {
   int lectures = 0;
   Completer<void>? retenue;
 
+  /// Les lectures de chaque page, et les pages dont la lecture echoue (coupure).
+  final Map<int, int> lecturesPar = <int, int>{};
+  final Set<int> pannesSur = <int>{};
+
   @override
   Future<LayoutPage?> layoutDe(int numeroPage) async {
     lectures++;
+    lecturesPar[numeroPage] = (lecturesPar[numeroPage] ?? 0) + 1;
     final Completer<void>? r = retenue;
     if (r != null) await r.future;
+    if (pannesSur.contains(numeroPage)) throw _coupure;
     final Object? p = panne;
     // Les vraies erreurs du chargeur, telles quelles.
     // ignore: only_throw_errors
@@ -198,6 +206,30 @@ class _CorpusSansTexte extends CorpusDepuisLayout {
   @override
   Future<PageCorpus?> page(int numeroPage) async =>
       PageCorpus(numero: numeroPage, versets: const <VersetCorpus>[]);
+}
+
+/// Un corpus en panne a la demande, ou retenu : le texte de la page se refuse
+/// (`EchecCorpusCoran`) alors que la mise en page est lue.
+class _CorpusCapricieux extends CorpusDepuisLayout {
+  _CorpusCapricieux() : super(layoutMadina15DesTests());
+
+  bool echoue = true;
+  Completer<void>? retenue;
+  int lectures = 0;
+
+  @override
+  Future<PageCorpus?> page(int numeroPage) async {
+    lectures++;
+    final Completer<void>? r = retenue;
+    if (r != null) await r.future;
+    if (echoue) {
+      throw const EchecCorpusCoran(
+        'page refusee',
+        cause: MotifEchecLivre.serveur,
+      );
+    }
+    return super.page(numeroPage);
+  }
 }
 
 /// Un eleve mineur connu : la route le tutoie.
@@ -299,6 +331,7 @@ Future<void> _monter(
   bool tutoie = false,
   ChargeurLivres? chargeur,
   List<Override> autres = const <Override>[],
+  List<Duration> delaisReprise = const <Duration>[],
 }) async {
   fixerVueCapture(tester, taille, 1);
   addTearDown(tester.view.reset);
@@ -329,6 +362,7 @@ Future<void> _monter(
           policeEnAttente: policeEnAttente,
           policeParLeMoteur: policeParLeMoteur,
           corpus: corpus,
+          delaisReprise: delaisReprise,
         ),
         (reseau ?? _Reseau()).surcharge,
         ...autres,
@@ -344,6 +378,26 @@ Future<void> _monter(
 
 /// Le texte de [finder] qui contient [extrait], pour un message d'echec.
 Finder _contient(String extrait) => find.textContaining(extrait);
+
+/// [f] cherche dans la page [_page] seulement (sa garde d'attente).
+Finder _dansPage(Finder f) => find.descendant(
+  of: find.byWidgetPredicate(
+    (Widget w) => w is AttenteApresEchec && w.identite == _page,
+  ),
+  matching: f,
+);
+
+/// Apres « Reessayer » : le seuil de l'attente (400 ms, l'echec reste), puis le
+/// fondu court qui la montre. Reste sous les 20 s de la page.
+Future<void> _apresRelance(WidgetTester tester) async {
+  await tester.pump(); // l'attente se construit, le seuil part
+  await tester.pump(const Duration(milliseconds: 500)); // le seuil passe
+  await tester.pump(); // le fondu demarre
+  await tester.pump(const Duration(milliseconds: 400)); // le fondu s'acheve
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pump();
+}
 
 const String _phraseReseauDAvant = 'Dès que le réseau revient';
 const String _reessayer = 'Réessayer';
@@ -741,8 +795,12 @@ void main() {
           );
           capricieuses.echoue = false;
           await tester.tap(find.text(_reessayer));
-          await tester.pump(const Duration(milliseconds: 200));
+          await _apresRelance(tester);
           expect(_contient("n'a pas pu se charger"), findsNothing);
+          // Point B : le pied de page ne dit pas « composition approchee » (la
+          // mise en page est lue, seule la police se recharge).
+          expect(_contient('Composition approchée'), findsNothing);
+          expect(_contient('pas encore importé'), findsNothing);
           expect(find.text(_reessayer), findsNothing);
           expect(find.byType(Skeleton), findsWidgets);
           // La preparation reste dans sa borne : toujours l'attente, jamais
@@ -773,8 +831,10 @@ void main() {
         expect(_contient("L'académie a reçu"), findsOneWidget);
         miseEnPage.retenue = Completer<void>();
         await tester.tap(find.text(_reessayer));
-        await tester.pump(const Duration(milliseconds: 200));
-        expect(_contient("L'académie a reçu"), findsNothing);
+        await _apresRelance(tester);
+        // La page relancee, et elle seule : dans le lecteur, une page voisine
+        // peut entrer dans la fenetre quand la sienne raccourcit.
+        expect(_dansPage(_contient("L'académie a reçu")), findsNothing);
         expect(find.byType(Skeleton), findsWidgets);
         if (salle) {
           // Le squelette de la salle (et non seulement un Skeleton quelconque)
@@ -783,9 +843,9 @@ void main() {
           expect(find.byKey(PageCoranSalle.cleIndisponible), findsNothing);
         }
         // Le delai de 20 s est rearme : la page sans cause, apres 20 s.
-        await tester.pump(const Duration(seconds: 19));
+        await tester.pump(const Duration(seconds: 17));
         expect(find.text("La page $_page n'est pas arrivée"), findsNothing);
-        await tester.pump(const Duration(seconds: 2));
+        await tester.pump(const Duration(seconds: 4));
         expect(find.text("La page $_page n'est pas arrivée"), findsOneWidget);
       });
     }
@@ -1034,6 +1094,8 @@ void main() {
       expect(_contient("n'est pas arrivée"), findsNothing);
 
       await tester.pump(const Duration(seconds: 20));
+      // Le fondu court de l'echec (BasculeEtat) acheve de remplacer la page.
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(PageMadina15), findsNothing);
       expect(
         find.text("La page ${_page + 4} n'est pas arrivée"),
@@ -1613,6 +1675,210 @@ void main() {
     });
   });
 
+  // Revue adverse finale (04/12) : reprise automatique bornee, voisines,
+  // pied de page, double page, seuil de l'attente.
+  group('Revue finale 04/12 : reprise et relance', () {
+    for (final bool salle in <bool>[false, true]) {
+      final String ecran = salle ? 'salle' : 'lecteur';
+      testWidgets('$ecran : une coupure de 2 s se repare sans appui', (
+        WidgetTester tester,
+      ) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+          ..pannesSur.add(_page);
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          salle: salle,
+          delaisReprise: AppDelais.reprisePage,
+        );
+        // Pendant la reprise : l'attente, jamais un echec qui va disparaitre.
+        expect(find.byType(Skeleton), findsWidgets);
+        expect(_contient("L'académie a reçu"), findsNothing);
+        expect(find.text(_reessayer), findsNothing);
+        await tester.pump(const Duration(seconds: 2));
+        expect(_contient("L'académie a reçu"), findsNothing);
+        expect(find.text(_reessayer), findsNothing);
+        // La coupure finit a 2 s : le deuxieme essai (a 4 s) reussit.
+        miseEnPage.pannesSur.clear();
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(find.byType(PageMadina15), findsWidgets);
+        expect(find.text(_reessayer), findsNothing);
+        expect(miseEnPage.lecturesPar[_page], greaterThanOrEqualTo(3));
+      });
+
+      testWidgets('$ecran : temoin, sans reprise la meme coupure reste', (
+        WidgetTester tester,
+      ) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+          ..pannesSur.add(_page);
+        await _monter(tester, miseEnPage: miseEnPage, salle: salle);
+        miseEnPage.pannesSur.clear();
+        await tester.pump(const Duration(seconds: 6));
+        expect(find.byType(PageMadina15), findsNothing);
+        expect(find.text(_reessayer), findsWidgets);
+      });
+
+      testWidgets('$ecran : la reprise s arrete apres trois essais', (
+        WidgetTester tester,
+      ) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+          ..pannesSur.add(_page);
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          salle: salle,
+          delaisReprise: AppDelais.reprisePage,
+        );
+        await tester.pump(const Duration(seconds: 13));
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          miseEnPage.lecturesPar[_page],
+          4,
+          reason: '1 lecture + 3 essais',
+        );
+        expect(find.text(_reessayer), findsWidgets);
+        await tester.pump(const Duration(seconds: 30));
+        expect(miseEnPage.lecturesPar[_page], 4, reason: 'jamais en boucle');
+      });
+
+      testWidgets('$ecran : Reessayer apres un refus du TEXTE montre '
+          'l attente, pas l ancienne cause', (WidgetTester tester) async {
+        final _CorpusCapricieux corpus = _CorpusCapricieux();
+        // Sans lignes promises (composition non fidele), le texte vient du
+        // corpus seul : son refus est celui de la page.
+        await _monter(
+          tester,
+          miseEnPage: const LayoutLignesIndisponible(),
+          salle: salle,
+          corpus: corpus,
+        );
+        expect(_dansPage(_contient("L'académie a reçu")), findsOneWidget);
+        corpus.retenue = Completer<void>();
+        await tester.tap(find.text(_reessayer).first);
+        await _apresRelance(tester);
+        expect(_dansPage(_contient("L'académie a reçu")), findsNothing);
+        expect(_dansPage(find.byType(Skeleton)), findsWidgets);
+      });
+    }
+
+    testWidgets('salle : une voisine en echec est relue au tour de page, '
+        'sans appui', (WidgetTester tester) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+        ..pannesSur.add(_page + 1);
+      final ValueNotifier<int> numero = ValueNotifier<int>(_page);
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        salle: true,
+        numeroSalle: numero,
+      );
+      expect(miseEnPage.lecturesPar[_page + 1], 1, reason: 'preparee, refusee');
+      miseEnPage.pannesSur.clear();
+      numero.value = _page + 1;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(miseEnPage.lecturesPar[_page + 1], 2);
+      expect(_contient("L'académie a reçu"), findsNothing);
+      expect(find.byType(PageMadina15), findsOneWidget);
+    });
+
+    testWidgets('salle : au retour au premier plan, une voisine en echec '
+        'est relue', (WidgetTester tester) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+        ..pannesSur.addAll(<int>{_page - 1, _page + 1});
+      await _monter(tester, miseEnPage: miseEnPage, salle: true);
+      expect(miseEnPage.lecturesPar[_page + 1], 1);
+      miseEnPage.pannesSur.clear();
+      // L'application part en arriere-plan (la coupure), puis revient.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(miseEnPage.lecturesPar[_page + 1], 2);
+      expect(miseEnPage.lecturesPar[_page - 1], 2);
+    });
+
+    testWidgets('lecteur a 1280 : Reessayer relance les deux pages de la '
+        'double page', (WidgetTester tester) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+        panne: _refus,
+      );
+      await _monter(
+        tester,
+        miseEnPage: miseEnPage,
+        taille: const Size(1280, 800),
+      );
+      expect(find.text(_reessayer), findsNWidgets(2));
+      final int avantGauche = miseEnPage.lecturesPar[_page - 1] ?? 0;
+      final int avantDroite = miseEnPage.lecturesPar[_page] ?? 0;
+      miseEnPage.retenue = Completer<void>();
+      await tester.tap(find.text(_reessayer).first);
+      await _apresRelance(tester);
+      expect(miseEnPage.lecturesPar[_page - 1], greaterThan(avantGauche));
+      expect(miseEnPage.lecturesPar[_page], greaterThan(avantDroite));
+      expect(find.text(_reessayer), findsNothing);
+      expect(_contient("L'académie a reçu"), findsNothing);
+      expect(find.byType(Skeleton), findsWidgets);
+    });
+
+    testWidgets('lecteur : un refus rendu apres un instant ne fait pas '
+        'clignoter, l echec reste sous le seuil', (WidgetTester tester) async {
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+        panne: _refus,
+      );
+      await _monter(tester, miseEnPage: miseEnPage);
+      miseEnPage.retenue = Completer<void>();
+      await tester.tap(find.text(_reessayer));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_dansPage(_contient("L'académie a reçu")), findsOneWidget);
+      expect(_dansPage(find.byType(Skeleton)), findsNothing);
+      // Le refus arrive : la meme phrase, sans avoir montre de vide.
+      miseEnPage.retenue!.complete();
+      miseEnPage.retenue = null;
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_dansPage(_contient("L'académie a reçu")), findsOneWidget);
+      expect(_dansPage(find.byType(Skeleton)), findsNothing);
+    });
+
+    test('ageEleveProvider : un ecran quitte pendant l echec, l eleve rouvre : '
+        'une nouvelle lecture, pas l echec garde', () async {
+      int lectures = 0;
+      final ProviderContainer c = ProviderContainer(
+        overrides: <Override>[
+          portLectureAgeEleveProvider.overrideWithValue(
+            LectureAgeEleveSupabase.avecLecture((String _) async {
+              lectures++;
+              // Une `Error` n'est pas reprise par Riverpod : l'echec reste.
+              if (lectures == 1) throw StateError('lecture refusee');
+              return 'minor';
+            }),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      final ProviderSubscription<AsyncValue<AgeEleve>> premiere = c.listen(
+        ageEleveProvider('e1'),
+        (_, _) {},
+      );
+      await expectLater(
+        c.read(ageEleveProvider('e1').future),
+        throwsStateError,
+      );
+      premiere.close();
+      await Future<void>.delayed(Duration.zero);
+      // L'eleve rouvre l'ecran : une nouvelle lecture.
+      final ProviderSubscription<AsyncValue<AgeEleve>> seconde = c.listen(
+        ageEleveProvider('e1'),
+        (_, _) {},
+      );
+      expect(await c.read(ageEleveProvider('e1').future), AgeEleve.mineur);
+      seconde.close();
+      expect(lectures, 2);
+    });
+  });
+
   group('Captures CHARGEMENT-CODE-1', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -1856,7 +2122,7 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
           capricieuses.echoue = false;
           await tester.tap(find.text(_reessayer).first);
-          await tester.pump(const Duration(milliseconds: 1200));
+          await _apresRelance(tester);
           // Le squelette de la salle est pale sur son fond : la capture serait
           // une surface vide, sans valeur de preuve (l'attente y est prouvee
           // par les tests `cleSquelette`). Seul le lecteur est capture.
@@ -1871,7 +2137,7 @@ void main() {
         await _monter(tester, miseEnPage: miseEnPage, taille: taille);
         miseEnPage.retenue = Completer<void>();
         await tester.tap(find.text(_reessayer).first);
-        await tester.pump(const Duration(milliseconds: 1200));
+        await _apresRelance(tester);
         await capturer(tester, 'lecteur-page-relancee_$l');
       });
       testWidgets('lecteur eleve police $l', (WidgetTester tester) async {

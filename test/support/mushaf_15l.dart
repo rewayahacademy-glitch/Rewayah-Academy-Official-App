@@ -19,6 +19,8 @@ import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/etat_lecture_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
+import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
+    show delaisReprisePageProvider;
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
@@ -173,9 +175,13 @@ List<Override> surchargesMadina15({
   ContentRange? plageFocus,
   PortLayoutMushaf? layout,
   PortCorpusCoran? corpus,
+  List<Duration> delaisReprise = const <Duration>[],
 }) {
   final LayoutMadina15 source = layoutMadina15DesTests();
   return <Override>[
+    // Revue finale (04/12, point A) : par defaut, aucune reprise automatique
+    // (un echec se dit tout de suite) ; un test de reprise donne ses delais.
+    delaisReprisePageProvider.overrideWithValue(delaisReprise),
     portLayoutMushafProvider.overrideWithValue(
       layout ?? (miseEnPage ? source : const LayoutLignesIndisponible()),
     ),
