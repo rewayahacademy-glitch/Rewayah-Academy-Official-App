@@ -1,9 +1,25 @@
 # La page des enseignants, et les drapeaux : décisions du directeur du 03/12/2026
 
-**Les drapeaux ont leur propre document : `docs/current/DECISION-DRAPEAUX-2026-12-03.md`** (écrit par la session de la salle,
-PR #795). Décision du directeur vers 21 h 40 UTC, qui remplace celle de 21 h 05 : aucun drapeau sur les avatars ; un drapeau
-seulement dans le détail d'un profil ; un seul pays, celui du fuseau horaire de la personne. Ce document-ci ne garde que la page
-des enseignants et les cartes de la vitrine.
+## Les drapeaux : règle du directeur du 03/12/2026, vers 21 h 40 UTC
+
+> « OK on va limiter un peu l'affichage des drapeaux je pense que c'est les avatars ça marche pas, il faut peut-être les
+> laisser dans les détails des profils, et aussi se limiter à un seul pays (celui du fuseau horaire du user) car l'interface
+> commence à être polluer. »
+
+Elle remplace celle de 21 h 05. Donc :
+
+- **aucun drapeau sur un avatar ni dans une liste**, aucun pays sous un nom ;
+- **un seul pays, celui du fuseau horaire IANA** de la personne : un fuseau absent, générique (`UTC`, `Etc/*`) ou partagé
+  par plusieurs pays ne donne aucun pays ;
+- **le drapeau seulement dans le détail d'un profil**, à côté du nom du pays écrit en entier.
+
+Un seul composant montre un pays et son drapeau : `PaysEnseignant.duFuseau(fuseau:)`
+(`lib/core/widgets/pays_enseignant.dart`). Le test `test/features/drapeaux_enseignants/pays_du_fuseau_profil_test.dart`
+refuse tout pays dans `AvatarNom` et n'admet `PaysEnseignant` que dans les écrans de détail qu'il nomme. L'ancienne ligne
+ENS-PAYS-1 (pays déclaré sous le nom, pour tous les rôles) est retirée de l'affichage ; les données restent en base.
+
+La session de la salle a aussi écrit `docs/current/DECISION-DRAPEAUX-2026-12-03.md` (PR #795, pas encore dans `main` au
+04/12/2026). Ce document-ci garde la règle des drapeaux ci-dessus, la page des enseignants et les cartes de la vitrine.
 
 ## Ce que le directeur a dit (03/12/2026)
 
@@ -39,4 +55,4 @@ connaître les enseignants.
 ## Historique (remplacé)
 
 À 21 h 05, le directeur avait décidé le pays d'origine exigé et deux drapeaux (origine et résidence) sur chaque avatar. Cette
-règle est **remplacée** par celle de 21 h 40 (`DECISION-DRAPEAUX-2026-12-03.md`). Rien n'en a été installé en production.
+règle est **remplacée** par celle de 21 h 40 (ci-dessus). Rien n'en a été installé en production.

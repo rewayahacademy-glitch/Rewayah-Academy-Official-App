@@ -13855,15 +13855,15 @@ class _Traductions$suiviAttente$presentation$ar extends Traductions$suiviAttente
 
 	// Translations
 	@override String get titre => 'ما تراه الأسر عنك';
-	@override String get phrase => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك وبلدك إن كان مذكورًا. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها بلديك وكلمة التعريف أيضًا، إن كنت قد كتبتها.';
-	@override String get montrer => 'أُظهر بلديّ وكلمتي في بطاقة المتابعة';
+	@override String get phrase => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.';
+	@override String get montrer => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة';
 	@override String get paysOrigine => 'بلد الأصل';
 	@override String get paysResidence => 'بلد الإقامة';
 	@override String get choisirPays => 'اختيار بلد';
 	@override String get nonRenseigne => 'غير محدد';
 	@override String get mot => 'كلمتي للتعريف';
 	@override String get motAide => 'حتى 500 حرف. تقرؤها الأسر كما كتبتها.';
-	@override String get nonConfirme => 'لم تؤكد هذا الاختيار بعد. إلى أن تؤكده تُعرض بلداك وكلمتك، إن كتبتهما، في بطاقة المتابعة.';
+	@override String get nonConfirme => 'لم تؤكد هذا الاختيار بعد. إلى أن تؤكده يُعرض بلد إقامتك وكلمتك، إن كتبتهما، في بطاقة المتابعة.';
 	@override String get enregistrer => 'حفظ';
 	@override String get enregistre => 'سُجِّل اختيارك.';
 	@override String get erreur => 'تعذّر حفظ الاختيار. حاول مرة أخرى بعد قليل.';
@@ -50143,15 +50143,15 @@ extension on TraductionsAr {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '⁨${prenom}⁩: كل شيء جاهز. أول حصة: ⁨${quand}⁩',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '⁨${prenom}⁩: كل شيء جاهز.',
 			'suiviAttente.presentation.titre' => 'ما تراه الأسر عنك',
-			'suiviAttente.presentation.phrase' => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك وبلدك إن كان مذكورًا. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها بلديك وكلمة التعريف أيضًا، إن كنت قد كتبتها.',
-			'suiviAttente.presentation.montrer' => 'أُظهر بلديّ وكلمتي في بطاقة المتابعة',
+			'suiviAttente.presentation.phrase' => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.',
+			'suiviAttente.presentation.montrer' => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة',
 			'suiviAttente.presentation.paysOrigine' => 'بلد الأصل',
 			'suiviAttente.presentation.paysResidence' => 'بلد الإقامة',
 			'suiviAttente.presentation.choisirPays' => 'اختيار بلد',
 			'suiviAttente.presentation.nonRenseigne' => 'غير محدد',
 			'suiviAttente.presentation.mot' => 'كلمتي للتعريف',
 			'suiviAttente.presentation.motAide' => 'حتى 500 حرف. تقرؤها الأسر كما كتبتها.',
-			'suiviAttente.presentation.nonConfirme' => 'لم تؤكد هذا الاختيار بعد. إلى أن تؤكده تُعرض بلداك وكلمتك، إن كتبتهما، في بطاقة المتابعة.',
+			'suiviAttente.presentation.nonConfirme' => 'لم تؤكد هذا الاختيار بعد. إلى أن تؤكده يُعرض بلد إقامتك وكلمتك، إن كتبتهما، في بطاقة المتابعة.',
 			'suiviAttente.presentation.enregistrer' => 'حفظ',
 			'suiviAttente.presentation.enregistre' => 'سُجِّل اختيارك.',
 			'suiviAttente.presentation.erreur' => 'تعذّر حفظ الاختيار. حاول مرة أخرى بعد قليل.',
