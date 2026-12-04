@@ -439,13 +439,38 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
       if (repere is! RenderBox) return;
       double? bas = _zones.basDesZones(repere);
       // Arbitrage du 04/12, 04:35 (point 2) : au telephone, la phrase de la
-      // fin se pose sous les visages du haut de la salle, jamais dessus.
-      if (_telephone) {
+      // fin ne recouvre aucun visage. Arbitrage de 05:20 (b) : elle se loge
+      // dans la place reservee sous l'en-tete ([ReserveFinSeance]), au-dessus
+      // des visages et du contenu ; sans cette place (salle sans en-tete),
+      // elle se pose sous les visages du haut de la salle, comme avant.
+      if (_telephone && !_zones.aUneReserve) {
         final double? tuiles = _basDesVisages(repere);
         if (tuiles != null && (bas == null || tuiles > bas)) bas = tuiles;
       }
       if (bas != _basZones) setState(() => _basZones = bas);
+      _majReserve();
     });
+  }
+
+  /// Le bandeau de fin, mesure pour la place qu'il reserve au telephone.
+  final GlobalKey _cleBandeau = GlobalKey();
+
+  /// Vrai quand un bandeau est a montrer.
+  bool _bandeauVisible = false;
+
+  /// Arbitrage du pilote du 04/12, 05:20 (b) : au telephone, la place sous
+  /// l'en-tete vaut la hauteur du bandeau et ses deux marges tant qu'il est
+  /// visible, 0 sinon ; tablette et ordinateur : 0, rien ne bouge.
+  void _majReserve() {
+    double voulu = 0;
+    if (_telephone && _bandeauVisible && _zones.aUneReserve) {
+      final RenderObject? boite = _cleBandeau.currentContext
+          ?.findRenderObject();
+      voulu = boite is RenderBox && boite.hasSize && boite.size.height > 0
+          ? boite.size.height + 2 * AppSpacing.sm
+          : _zones.reserve.value;
+    }
+    if (_zones.reserve.value != voulu) _zones.reserve.value = voulu;
   }
 
   /// Le bas le plus bas des cadres de visage ([CadreVisage]) poses dans la
@@ -559,6 +584,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
     _decrocher();
     // Le pilote de l'appel reste : la salle reduite garde sa fin.
     _propre?.dispose();
+    _zones.reserve.dispose();
     super.dispose();
   }
 
@@ -650,6 +676,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
     _telephone = MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette;
     _pilote.dureeCourte = _telephone;
     final Widget? bandeau = _bandeau();
+    _bandeauVisible = bandeau != null;
     _demanderMesure();
     final double? basZones = _basZones;
     return PorteeZonesProtegees(
@@ -684,17 +711,21 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
                       // mouvement disparait (AppMouvement.duree). Le compte a
                       // rebours garde sa cle : les secondes changent sans
                       // rejouer l'entree.
-                      child: AnimatedSwitcher(
-                        duration: AppMouvement.duree(
-                          context,
-                          AppMouvement.deplacementEntree,
+                      child: SignaleTaille(
+                        key: _cleBandeau,
+                        surTaille: _demanderMesure,
+                        child: AnimatedSwitcher(
+                          duration: AppMouvement.duree(
+                            context,
+                            AppMouvement.deplacementEntree,
+                          ),
+                          reverseDuration: AppMouvement.duree(
+                            context,
+                            AppMouvement.deplacementSortie,
+                          ),
+                          transitionBuilder: entreeParLeHaut,
+                          child: bandeau ?? const SizedBox.shrink(),
                         ),
-                        reverseDuration: AppMouvement.duree(
-                          context,
-                          AppMouvement.deplacementSortie,
-                        ),
-                        transitionBuilder: entreeParLeHaut,
-                        child: bandeau ?? const SizedBox.shrink(),
                       ),
                     ),
                   ),

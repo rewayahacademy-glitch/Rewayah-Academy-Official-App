@@ -10,6 +10,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../core/theme/app_mouvement.dart';
+
 /// Le registre des zones que la couche de fin de seance ne recouvre jamais.
 class RegistreZonesProtegees {
   final Set<BuildContext> _zones = <BuildContext>{};
@@ -17,6 +19,17 @@ class RegistreZonesProtegees {
   void _ajouter(BuildContext zone) => _zones.add(zone);
 
   void _retirer(BuildContext zone) => _zones.remove(zone);
+
+  /// Arbitrage du pilote du 04/12, 05:20 (b) : au telephone, la hauteur que
+  /// le bandeau de fin reserve sous l'en-tete pendant qu'il est visible ; 0
+  /// sinon. Posee par la couche, lue par [ReserveFinSeance].
+  final ValueNotifier<double> reserve = ValueNotifier<double>(0);
+
+  int _reserves = 0;
+
+  /// Vrai quand une [ReserveFinSeance] est posee sous l'en-tete : le bandeau
+  /// peut s'y loger, sans rien recouvrir.
+  bool get aUneReserve => _reserves > 0;
 
   /// Appele quand une zone change de taille (revue finale du 04/12, point
   /// 7 : a 1440 en arabe, l'en-tete grandit apres la mesure de la couche ;
@@ -89,7 +102,7 @@ class _ZoneProtegeeEtat extends State<ZoneProtegee> {
   }
 
   @override
-  Widget build(BuildContext context) => _SignaleTaille(
+  Widget build(BuildContext context) => SignaleTaille(
     surTaille: () => _registre?.surChangement?.call(),
     child: widget.child,
   );
@@ -97,26 +110,27 @@ class _ZoneProtegeeEtat extends State<ZoneProtegee> {
 
 /// Signale chaque changement de taille de son enfant, sans rien changer a
 /// sa place ni a sa taille.
-class _SignaleTaille extends SingleChildRenderObjectWidget {
-  const _SignaleTaille({required this.surTaille, super.child});
+class SignaleTaille extends SingleChildRenderObjectWidget {
+  const SignaleTaille({required this.surTaille, super.child, super.key});
 
   final VoidCallback surTaille;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenduSignaleTaille(surTaille);
+      RenduSignaleTaille(surTaille);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    _RenduSignaleTaille renderObject,
+    RenduSignaleTaille renderObject,
   ) {
     renderObject.surTaille = surTaille;
   }
 }
 
-class _RenduSignaleTaille extends RenderProxyBox {
-  _RenduSignaleTaille(this.surTaille);
+/// Le rendu de [SignaleTaille].
+class RenduSignaleTaille extends RenderProxyBox {
+  RenduSignaleTaille(this.surTaille);
 
   VoidCallback surTaille;
   Size? _avant;
@@ -128,5 +142,58 @@ class _RenduSignaleTaille extends RenderProxyBox {
       _avant = size;
       surTaille();
     }
+  }
+}
+
+/// Arbitrage du pilote du 04/12, 05:20 (b) : sous l'en-tete de la salle, la
+/// place que le bandeau de fin reserve au telephone pendant qu'il est
+/// visible ; elle s'ouvre et se ferme en douceur ([AppMouvement], zero si les
+/// animations sont reduites). Hors de la couche de fin, ou a 0, elle ne prend
+/// aucune place.
+class ReserveFinSeance extends StatefulWidget {
+  const ReserveFinSeance({super.key});
+
+  @override
+  State<ReserveFinSeance> createState() => _ReserveFinSeanceEtat();
+}
+
+class _ReserveFinSeanceEtat extends State<ReserveFinSeance> {
+  RegistreZonesProtegees? _registre;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final RegistreZonesProtegees? registre = PorteeZonesProtegees.de(context);
+    if (registre == _registre) return;
+    if (_registre != null) _registre!._reserves--;
+    _registre = registre;
+    if (registre != null) registre._reserves++;
+  }
+
+  @override
+  void dispose() {
+    if (_registre != null) _registre!._reserves--;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final RegistreZonesProtegees? registre = _registre;
+    if (registre == null) return const SizedBox.shrink();
+    return ValueListenableBuilder<double>(
+      valueListenable: registre.reserve,
+      builder: (BuildContext context, double hauteur, Widget? _) =>
+          AnimatedContainer(
+            key: const ValueKey<String>('reserve-fin-seance'),
+            height: hauteur,
+            duration: AppMouvement.duree(
+              context,
+              hauteur > 0
+                  ? AppMouvement.deplacementEntree
+                  : AppMouvement.deplacementSortie,
+            ),
+            curve: hauteur > 0 ? AppMouvement.entree : AppMouvement.sortie,
+          ),
+    );
   }
 }

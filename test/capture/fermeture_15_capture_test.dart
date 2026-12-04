@@ -339,6 +339,49 @@ void _verifierVisages(WidgetTester tester) {
       reason: 'la phrase de fin $b cache le visage $cercle',
     );
   }
+  // Arbitrage du 04/12, 05:20 (b) : au telephone, la phrase de fin ne
+  // recouvre aucun texte de la salle, premiere ligne du contenu comprise.
+  if (telephone) verifierBandeauSansTexteDessous(tester, bandeau.first);
+}
+
+/// Echoue si un texte de la salle, hors du bandeau [bandeau], passe sous lui.
+void verifierBandeauSansTexteDessous(WidgetTester tester, Finder bandeau) {
+  final Rect b = tester.getRect(bandeau);
+  // La carte du contenu de la lecon (premiere ligne comprise) : entierement
+  // sous le bandeau.
+  for (final Element e
+      in find.byKey(const ValueKey<String>('zone-support')).evaluate()) {
+    final Rect carte = tester.getRect(
+      find.byElementPredicate((Element x) => x == e),
+    );
+    expect(
+      b.overlaps(carte),
+      isFalse,
+      reason: 'la phrase de fin $b recouvre le contenu de la lecon $carte',
+    );
+  }
+  final Finder dedans = find.descendant(
+    of: bandeau,
+    matching: find.byType(RichText),
+  );
+  final Set<Element> siens = dedans.evaluate().toSet();
+  for (final Element e in find.byType(RichText).evaluate()) {
+    if (siens.contains(e)) continue;
+    final RenderObject? r = e.renderObject;
+    if (r is! RenderBox || !r.attached || !r.hasSize || r.size.isEmpty) {
+      continue;
+    }
+    final Rect texte = tester.getRect(
+      find.byElementPredicate((Element x) => x == e),
+    );
+    expect(
+      b.overlaps(texte),
+      isFalse,
+      reason:
+          'la phrase de fin $b recouvre le texte '
+          '« ${(e.widget as RichText).text.toPlainText()} » $texte',
+    );
+  }
 }
 
 void main() {

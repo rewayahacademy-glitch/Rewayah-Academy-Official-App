@@ -75,31 +75,44 @@ class ChromeSeance extends StatelessWidget {
       // La cible du lien « En savoir plus » de la mention deborde de sa
       // ligne sans prendre de hauteur : l'en-tete entier recoit ses touches.
       // FERMETURE-15 (D) : la couche de fin de seance ne recouvre jamais
-      // l'en-tete ; elle pose son bandeau dessous.
-      child: ZoneProtegee(
-        child: ZoneCiblesDebordantes(
-          child: _avecEntete(
-            context,
-            _uneLigne(context)
-                ? _UneLigne(
-                    vue: vue,
-                    actions: actions,
-                    gabarit: gabarit,
-                    pastille: _pastillesDes(
-                      PorteeMediaSalle.de(context)?.marques,
-                    ),
-                  )
-                : gabarit == Gabarit.desktop
-                ? _Large(vue: vue, actions: actions, focusCapsule: focusCapsule)
-                : _Etroit(
-                    vue: vue,
-                    actions: actions,
-                    gabarit: gabarit,
-                    compacte: compacte,
-                    focusCapsule: focusCapsule,
-                  ),
+      // l'en-tete ; elle pose son bandeau dessous. Arbitrage du 04/12, 05:20
+      // (b) : au telephone, la place du bandeau se reserve juste sous
+      // l'en-tete, hors de la zone protegee.
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          ZoneProtegee(
+            child: ZoneCiblesDebordantes(
+              child: _avecEntete(
+                context,
+                _uneLigne(context)
+                    ? _UneLigne(
+                        vue: vue,
+                        actions: actions,
+                        gabarit: gabarit,
+                        pastille: _pastillesDes(
+                          PorteeMediaSalle.de(context)?.marques,
+                        ),
+                      )
+                    : gabarit == Gabarit.desktop
+                    ? _Large(
+                        vue: vue,
+                        actions: actions,
+                        focusCapsule: focusCapsule,
+                      )
+                    : _Etroit(
+                        vue: vue,
+                        actions: actions,
+                        gabarit: gabarit,
+                        compacte: compacte,
+                        focusCapsule: focusCapsule,
+                      ),
+              ),
+            ),
           ),
-        ),
+          const ReserveFinSeance(),
+        ],
       ),
     );
   }

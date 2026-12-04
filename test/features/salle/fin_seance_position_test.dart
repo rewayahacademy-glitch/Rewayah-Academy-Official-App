@@ -23,6 +23,7 @@ import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
+import 'package:rewayah_academy/features/salle_seance/zone_protegee.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/demo/seance_demo.dart';
@@ -88,10 +89,15 @@ Future<void> _monter(
   await tester.pump();
 }
 
-/// L'en-tete et tous les chronos poses a l'ecran.
+/// L'en-tete et tous les chronos poses a l'ecran. L'en-tete est sa zone
+/// protegee : au telephone, la place reservee au bandeau (arbitrage du
+/// 04/12, 05:20, b) est sous elle, dans [ChromeSeance].
 List<Rect> _protegees(WidgetTester tester) => <Rect>[
   for (final Finder f in <Finder>[
-    find.byType(ChromeSeance),
+    find.descendant(
+      of: find.byType(ChromeSeance),
+      matching: find.byType(ZoneProtegee),
+    ),
     find.byType(ZoneChrono),
     find.byType(ChronoSalle),
   ])
