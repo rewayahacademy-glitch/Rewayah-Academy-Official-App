@@ -314,6 +314,19 @@ abstract interface class SecoursImagesFil {
   AdresseImage? miniatureGardee(String imageId);
 }
 
+/// C3 PHOTOS DU CHAT (revue du 04/12, point 2) : une source qui fait savoir
+/// quand de nouveaux octets d'images sont gardes. Une bulle en echec les
+/// reprend d'elle-meme (une lecture du serveur reussie apres son echec, ou
+/// faite pour une autre bulle). Facultatif, on le teste par `is`.
+abstract interface class EcouteImagesFil {
+  /// Notifie a chaque image gardee.
+  Listenable get octetsArrives;
+
+  /// Les octets gardes de [imageId] : la miniature, sinon l'image complete ;
+  /// `null` si rien n'est garde.
+  AdresseImage? octetsGardes(String imageId);
+}
+
 /// Le coeur d'un message apres un geste : son compte et si j'ai le mien.
 @immutable
 class EtatCoeur {

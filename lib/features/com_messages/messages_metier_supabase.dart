@@ -15,6 +15,7 @@ import 'dart:collection';
 import 'dart:convert' show base64Decode;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show Listenable, ValueNotifier;
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthRetryableFetchException, PostgrestException;
@@ -118,6 +119,12 @@ class MessagesMetierSupabase
 
   /// Les memes, une fois lus (l'apercu les reprend sans attendre).
   final Map<String, AdresseImage> _octetsLus = <String, AdresseImage>{};
+
+  /// Change a chaque image gardee : une bulle en echec la reprend.
+  final ValueNotifier<int> _arrivees = ValueNotifier<int>(0);
+
+  @override
+  Listenable get octetsArrives => _arrivees;
 
   /// Les lectures que le serveur a rendues VIDES (image qu'il n'a pas), et
   /// quand. Un echec (reseau, delai) n'y entre jamais.
@@ -882,6 +889,13 @@ class MessagesMetierSupabase
     return a != null && a.expireLe.isAfter(_horloge()) ? a : null;
   }
 
+  @override
+  AdresseImage? octetsImageGardes(String filId, String imageId) {
+    _verifierCompte();
+    final AdresseImage? a = _octetsLus[_cle('c', imageId)];
+    return a != null && a.expireLe.isAfter(_horloge()) ? a : null;
+  }
+
   /// C3 (revue) : les images d'un compte ne servent jamais a un autre. Au
   /// changement de compte (ou a la deconnexion), tout ce qui est garde est
   /// oublie, et les lots en attente sont rendus vides.
@@ -970,6 +984,7 @@ class MessagesMetierSupabase
     _octetsLus
       ..remove(cle)
       ..[cle] = a;
+    _arrivees.value += 1;
     final bool complete = cle.contains('|c:');
     final List<String> memes = <String>[
       for (final String k in _octetsLus.keys)
@@ -1021,6 +1036,7 @@ class MessagesMetierSupabase
     final Map<String, Completer<AdresseImage?>> attentes = lot.attentes;
     final List<String> ids = attentes.keys.toList();
     final int generation = _generationCompte;
+
     /// Rend ce que [r] dit de chaque attente encore ouverte : ses octets, un
     /// vide prouve, ou (lecture R2 passagere) une erreur que la bulle relira.
     /// [garder] : les passageres restent ouvertes pour la seconde tentative.
@@ -1165,7 +1181,7 @@ class MessagesMetierSupabase
     final Map<String, dynamic> reponse = await fonctions(
       'message-images-lecture',
       corps,
-    );
+    ).timeout(AppDelais.requeteMax);
     journalDev(
       '[images-temps] lecture des adresses signees '
       '(${corps.containsKey('image_id') ? 'image' : 'miniatures'}) : '

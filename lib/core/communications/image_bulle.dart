@@ -127,6 +127,8 @@ class ImageDeBulle extends StatefulWidget {
     this.secoursComplet,
     this.adresseIntrouvable = false,
     this.attend = true,
+    this.ecouteOctets,
+    this.octetsGardes,
   });
 
   /// L'image rendue par le serveur (dimensions, couleur moyenne).
@@ -162,6 +164,13 @@ class ImageDeBulle extends StatefulWidget {
 
   /// Faux quand rien n'arrivera (envoi en echec) : le reflet ne tourne pas.
   final bool attend;
+
+  /// C3 (revue du 04/12, point 2) : notifie quand de nouveaux octets sont
+  /// gardes ; la bulle qui n'a rien de peint relit alors [octetsGardes].
+  final Listenable? ecouteOctets;
+
+  /// Les octets gardes de cette image (miniature, sinon complete), ou `null`.
+  final AdresseImage? Function()? octetsGardes;
 
   @override
   State<ImageDeBulle> createState() => _EtatImageDeBulle();
@@ -223,11 +232,16 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
     final AppLifecycleState? etat = WidgetsBinding.instance.lifecycleState;
     _premierPlan = etat == null || etat == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
+    widget.ecouteOctets?.addListener(_surOctets);
   }
 
   @override
   void didUpdateWidget(ImageDeBulle avant) {
     super.didUpdateWidget(avant);
+    if (!identical(avant.ecouteOctets, widget.ecouteOctets)) {
+      avant.ecouteOctets?.removeListener(_surOctets);
+      widget.ecouteOctets?.addListener(_surOctets);
+    }
     if (widget.adresse?.url == avant.adresse?.url) return;
     final AdresseImage? ancienne = avant.adresse;
     final AdresseImage? nouvelle = widget.adresse;
@@ -265,6 +279,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.ecouteOctets?.removeListener(_surOctets);
     _delai?.cancel();
     _reseau?.close();
     super.dispose();
@@ -324,31 +339,53 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
     // Les octets du serveur doivent etre la ; une adresse seule ne vaut que
     // pour le repli.
     final bool octetsExiges = s != _Source.repli;
-    // C3 (revue du 04/12) : aucune demande sans borne.
-    f()
-        .timeout(AppDelais.requeteMax)
-        .then<void>(
-          (AdresseImage? a) {
-            if (!mounted) return;
-            setState(() {
-              _enCours.remove(s);
-              if (a == null || octetsExiges && a.octets == null) {
-                _echouer(s);
-              } else {
-                _lues[s] = a;
-              }
-            });
-          },
-          onError: (Object e) {
-            if (!mounted) return;
-            setState(() {
-              _enCours.remove(s);
-              _erreur = e;
-              _sourceEnErreur = s;
-            });
-            if (erreurPassagereImage(e)) _ecouterReseau();
-          },
-        );
+    // C3 (revue du 04/12, point 2) : aucune borne ici ; celles du port font
+    // foi, une par etape (sa file d'attente, sa sonde et sa nouvelle
+    // tentative n'y comptent pas). Une reussite tardive est peinte.
+    f().then<void>(
+      (AdresseImage? a) {
+        if (!mounted) return;
+        setState(() {
+          _enCours.remove(s);
+          if (a == null || octetsExiges && a.octets == null) {
+            _echouer(s);
+          } else {
+            _lues[s] = a;
+          }
+        });
+      },
+      onError: (Object e) {
+        if (!mounted) return;
+        setState(() {
+          _enCours.remove(s);
+          _erreur = e;
+          _sourceEnErreur = s;
+        });
+        if (erreurPassagereImage(e)) _ecouterReseau();
+        // Les octets sont peut-etre deja la (lus pour une autre bulle).
+        _surOctets();
+      },
+    );
+  }
+
+  /// C3 (revue du 04/12, point 2) : de nouveaux octets sont gardes ; si cette
+  /// bulle n'a rien de peint et rien qui se lise (echec, abandon, attente),
+  /// elle les peint d'elle-meme.
+  void _surOctets() {
+    if (!mounted || _peinte != null) return;
+    if (_erreur == null && _affichee != null) return;
+    final AdresseImage? a = widget.octetsGardes?.call();
+    if (a == null || a.octets == null) return;
+    setState(() {
+      _demandees
+        ..remove(_Source.secours)
+        ..add(_Source.secours);
+      _enCours.remove(_Source.secours);
+      _echouees.remove(_Source.secours);
+      _lues[_Source.secours] = a;
+      _erreur = null;
+      _sourceEnErreur = null;
+    });
   }
 
   /// Pendant une erreur passagere, le retour du reseau relit la source en

@@ -489,6 +489,12 @@ abstract interface class OctetsImagesMessages {
   /// Les octets de la miniature [imageId] deja lus et encore valables, sans
   /// attendre (l'apercu en grand les montre en attendant l'image complete).
   AdresseImage? octetsMiniatureGardes(String filId, String imageId);
+
+  /// Les octets de l'image complete [imageId] deja lus et encore valables.
+  AdresseImage? octetsImageGardes(String filId, String imageId);
+
+  /// Notifie a chaque image gardee (revue du 04/12, point 2).
+  Listenable get octetsArrives;
 }
 
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les

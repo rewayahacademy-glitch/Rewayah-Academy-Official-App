@@ -710,13 +710,120 @@ void main() {
       expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
     });
 
-    testWidgets('point 3 : un secours qui ne repond jamais s\'arrete a la '
-        'borne des requetes', (WidgetTester tester) async {
+    testWidgets('point 2 : la bulle ne borne plus le futur du port : une '
+        'reussite a 22 s est peinte', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));
       await tester.pumpWidget(
         bulle(
           introuvable: true,
-          secours: () => Completer<AdresseImage?>().future,
+          secours: () => Future<AdresseImage?>.delayed(
+            const Duration(seconds: 22),
+            () => _octets('octets:m:img-c3', png),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 21));
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+      expect(find.byKey(ImageDeBulle.cleReflet), findsOne);
+      await tester.pump(const Duration(seconds: 1));
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+    });
+
+    testWidgets('point 2 : la troisieme image complete attend son tour dans '
+        'la file du port (24 s) sans etre declaree en echec', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(390, 844));
+      const String fil = '7c400000-0000-4000-8000-0000000000c3';
+      String id(int n) =>
+          '7c400000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) async {
+          // Chaque image complete met 12 s a venir du serveur.
+          await Future<void>.delayed(const Duration(seconds: 12));
+          return <String, dynamic>{
+            'images': <Map<String, dynamic>>[
+              <String, dynamic>{
+                'id': corps['image_id'],
+                'mime': 'image/png',
+                'octets_base64': base64Encode(png),
+              },
+            ],
+          };
+        },
+      );
+      // Deux images completes occupent les deux places.
+      unawaited(p.octetsImage(fil, id(1)));
+      unawaited(p.octetsImage(fil, id(2)));
+      await tester.pumpWidget(
+        bulle(
+          introuvable: true,
+          secoursComplet: () => p.octetsImage(fil, id(3)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      for (int s = 0; s < 23; s++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+      await tester.pump(const Duration(seconds: 2));
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+    });
+
+    testWidgets('point 2 : une bulle en echec reecoute le cache et peint les '
+        'octets arrives apres son echec', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      final ValueNotifier<int> arrivees = ValueNotifier<int>(0);
+      addTearDown(arrivees.dispose);
+      AdresseImage? gardee;
+      await tester.pumpWidget(
+        hoteTheme(
+          Center(
+            child: ImageDeBulle(
+              image: _image,
+              taille: const TailleImageBulle(300, 225),
+              adresseIntrouvable: true,
+              secours: () async => throw const EchecImage(RefusImage.reseau),
+              ecouteOctets: arrivees,
+              octetsGardes: () => gardee,
+            ),
+          ),
+        ),
+      );
+      await _laisserCharger(tester);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      gardee = _octets('octets:m:img-c3', png);
+      arrivees.value += 1;
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsNothing);
+    });
+
+    testWidgets('point 3 (revue precedente) : un secours qui ne repond jamais '
+        's\'arrete a la borne du port', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) =>
+            Completer<Map<String, dynamic>>().future,
+      );
+      await tester.pumpWidget(
+        bulle(
+          introuvable: true,
+          secoursComplet: () => p.octetsImage(
+            '7c400000-0000-4000-8000-0000000000c3',
+            '7c400000-0000-4000-8000-000000000003',
+          ),
         ),
       );
       await tester.pump();
@@ -1094,11 +1201,7 @@ void main() {
         await expectLater(
           p.octetsImage(fil, id(4)),
           throwsA(
-            isA<EchecImage>().having(
-              (EchecImage e) => erreurPassagereImage(e),
-              'passagere',
-              isTrue,
-            ),
+            isA<EchecImage>().having(erreurPassagereImage, 'passagere', isTrue),
           ),
         );
         await expectLater(
