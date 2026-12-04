@@ -359,6 +359,8 @@ class DockSeance extends StatelessWidget {
     required this.actions,
     this.microOuvert = true,
     this.cameraAllumee = true,
+    this.imageRetenue = false,
+    this.imageDansLeNom = true,
     this.agrandi = false,
     this.plus,
     this.nommee = false,
@@ -428,6 +430,15 @@ class DockSeance extends StatelessWidget {
   final bool microOuvert;
   final bool cameraAllumee;
 
+  /// VIDEO-SOBRE : la camera est coupee d'elle-meme ([EtatLocalSeance
+  /// .imageRetenue]) : la commande dit que l'image n'est pas envoyee.
+  final bool imageRetenue;
+
+  /// Faux dans la barre du telephone de l'enseignant (arbitrage du pilote du
+  /// 04/12, barre sous 840) : la case garde « Camera », jamais une barre
+  /// passee en icones ; c'est l'annonce qui dit l'image non envoyee.
+  final bool imageDansLeNom;
+
   /// Le support occupe l'ecran (focus local) : « Reduire » est rendu avant
   /// Quitter, pour en sortir (TB-2).
   final bool agrandi;
@@ -456,14 +467,31 @@ class DockSeance extends StatelessWidget {
           bascule: cameraAllumee,
           // Le mot d'etat sous l'icone (ETATS-BTN-1) ; la reconnexion garde
           // le nom de la commande, qu'elle dit indisponible.
-          libelle: cameraAllumee ? t.salle.cameraAllumee : t.salle.cameraCoupee,
+          libelle: cameraAllumee
+              ? t.salle.cameraAllumee
+              : imageRetenue
+              ? t.videoSobre.imageNonEnvoyee
+              : t.salle.cameraCoupee,
           libelleSemantique:
               vue.libelleIndisponible(t.salle.camera) ??
-              (cameraAllumee ? t.salle.fermerCamera : t.salle.ouvrirCamera),
+              (cameraAllumee
+                  ? t.salle.fermerCamera
+                  : imageRetenue
+                  ? ((vue.tutoiement ?? false)
+                        ? t.videoSobre.envoyerImageTutoie
+                        : t.videoSobre.envoyerImage)
+                  : t.salle.ouvrirCamera),
           actif: vue.commandesPublicationActives,
           fond: colore ? FondBoutonAppel.primaire : FondBoutonAppel.surface,
+          // Revue finale du 04/12 (point 2) : l'image retenue se dit dans
+          // le nom de la colonne de l'ordinateur ; sous 840 points, la case
+          // garde « Camera » (arbitrage du pilote du 04/12).
           nom: _nommee
-              ? (rond && !cameraAllumee ? t.salle.cameraCoupee : t.salle.camera)
+              ? (!cameraAllumee && imageRetenue && imageDansLeNom
+                    ? t.videoSobre.imageNonEnvoyee
+                    : rond && !cameraAllumee
+                    ? t.salle.cameraCoupee
+                    : t.salle.camera)
               : null,
           // V coupe la camera, ne l'allume jamais : la touche ne se montre
           // que camera allumee.

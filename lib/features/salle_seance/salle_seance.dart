@@ -61,12 +61,19 @@ class EtatLocalSeance {
   const EtatLocalSeance({
     this.microOuvert = true,
     this.cameraAllumee = true,
+    this.imageRetenue = false,
     this.zoom = 1,
     this.agrandi = false,
   });
 
   final bool microOuvert;
   final bool cameraAllumee;
+
+  /// VIDEO-SOBRE (arbitrage du pilote du 04/12/2026) : la camera est coupee
+  /// d'elle-meme (partage, ecran quitte) ; l'image n'est pas envoyee. La
+  /// commande le dit (« Image non envoyee »), jamais « Camera eteinte » : la
+  /// capture peut encore tourner (voyant allume, 2 minutes au plus).
+  final bool imageRetenue;
 
   /// Le zoom local du support (1 = 100 %).
   final double zoom;
@@ -289,6 +296,7 @@ class SalleSeance extends StatelessWidget {
                                   actions: actions,
                                   microOuvert: local.microOuvert,
                                   cameraAllumee: local.cameraAllumee,
+                                  imageRetenue: local.imageRetenue,
                                   agrandi: agrandi,
                                 ),
                               ),
@@ -433,6 +441,7 @@ class SalleSeance extends StatelessWidget {
                         actions: actions,
                         microOuvert: local.microOuvert,
                         cameraAllumee: local.cameraAllumee,
+                        imageRetenue: local.imageRetenue,
                         // Bureau : « Reduire » vit deja dans le zoom local.
                         agrandi:
                             agrandi && !(large && vue.voitZoomLocal(gabarit)),
@@ -1294,6 +1303,7 @@ class _FocusPanneauxState extends State<_FocusPanneaux> {
           : null,
       microOuvert: widget.local.microOuvert,
       cameraAllumee: widget.local.cameraAllumee,
+      imageRetenue: widget.local.imageRetenue,
       // TB-4 : en focus, « Reduire » reste dans la barre (TB18), en plus de
       // « Quitter le focus » des Commandes.
       agrandi: _agrandi,

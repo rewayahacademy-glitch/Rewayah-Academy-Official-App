@@ -60,15 +60,41 @@ void main() {
           final EmplacementEntree e = a(m, role: role);
           expect(e.etat, EtatEntree.fenetreOuverte);
           expect(e.forme, FormeEntree.bouton);
-          expect(e.libelle, 'Rejoindre');
-          expect(e.libelleLecteur, 'Rejoindre la séance de Classe An-Nour');
+          // C1-FENETRE (arbitrage du pilote, 03/12/2026) : de T-20 a T-5, le
+          // bouton dit ce qu'il fait ; a T-5, il redevient « Rejoindre ».
+          expect(e.libelle, 'Essayer la caméra et le micro');
+          expect(
+            e.libelleLecteur,
+            'Classe An-Nour\u00A0: essayer la caméra et le micro avant '
+            "l'ouverture",
+          );
+          final EmplacementEntree t4 = a(
+            t0.subtract(const Duration(minutes: 4)),
+            role: role,
+          );
+          expect(t4.libelle, 'Rejoindre');
+          expect(t4.libelleLecteur, 'Rejoindre la séance de Classe An-Nour');
+          // C1-FENETRE : a T-8, l'essai de la camera et du micro ; la salle
+          // ouvre a T-5.
           expect(
             e.detail,
-            'La salle est ouverte. La séance commence dans 8\u00A0min.',
+            'Vous pouvez essayer votre caméra et votre micro. La salle ouvre '
+            '5\u00A0minutes avant\u00A0; la séance commence dans 8\u00A0min.',
+          );
+          expect(
+            a(t0.subtract(const Duration(minutes: 4)), role: role).detail,
+            'La salle est ouverte. La séance commence dans 4\u00A0min.',
           );
         }
         final EmplacementEntree ens = a(m, role: RoleEntree.enseignant);
-        expect(ens.libelle, 'Rejoindre la salle');
+        expect(ens.libelle, 'Essayer la caméra et le micro');
+        expect(
+          a(
+            t0.subtract(const Duration(minutes: 5)),
+            role: RoleEntree.enseignant,
+          ).libelle,
+          'Rejoindre la salle',
+        );
         expect(ens.forme, FormeEntree.bouton);
       },
     );
@@ -261,6 +287,27 @@ void main() {
       final EmplacementEntree e3 = a(t0.subtract(const Duration(minutes: 5)));
       expect(e3.annonceDepuis(e2), 'La salle est ouverte');
       expect(e3.annonce, isNot(contains('min')));
+    });
+
+    test('C1-FENETRE : l ouverture a T-5 s annonce une fois, a la place de '
+        'l annonce de l avant-salle (revue adverse, point 5)', () {
+      final EmplacementEntree t8 = a(t0.subtract(const Duration(minutes: 8)));
+      final EmplacementEntree t6 = a(t0.subtract(const Duration(minutes: 6)));
+      final EmplacementEntree t5 = a(t0.subtract(const Duration(minutes: 5)));
+      final EmplacementEntree t4 = a(t0.subtract(const Duration(minutes: 4)));
+      // Meme etat de l'emplacement de T-20 a l'entree en classe : seul
+      // `essaiSeulement` change a T-5.
+      expect(t8.etat, t5.etat);
+      expect(t8.essaiSeulement, isTrue);
+      expect(t5.essaiSeulement, isFalse);
+      expect(t8.annonce, t.avantSalle.haloTitre);
+      // Le decompte de l'avant-salle ne s'annonce pas.
+      expect(t6.annonceDepuis(t8), isNull);
+      // T-5 : annonce une fois, la nouvelle remplace l'ancienne.
+      expect(t5.annonceDepuis(t6), 'La salle est ouverte');
+      expect(t5.annonceDepuis(t6), isNot(t6.annonce));
+      // Puis plus rien jusqu'au prochain changement.
+      expect(t4.annonceDepuis(t5), isNull);
     });
 
     test('avis DST quand l heure bouge, rien sinon', () {

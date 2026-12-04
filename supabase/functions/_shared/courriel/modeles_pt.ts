@@ -3,11 +3,18 @@
 // memes boutons. Competence `mots-rewayah`.
 
 import { APP } from './gabarit.ts'
+import { GUIDE, type MotsGuide } from './outils.ts'
 import { causeConversionRefusee, nomClasse, type MotsConversionRefusee } from './outils.ts'
 import { avec, avisDans, bonjour, dateLongue, type Fabrique, type LangueEcrite, libre, type Parole, montantLisible,
   precisions, type Precisions, phraseChangementHeure, type MotsChangementHeure} from './outils.ts'
 import { quandSeance, codeCandidat } from './modeles_fr.ts'
 import { nomFormulaireDans } from './outils.ts'
+
+/// C4 CANDIDATS (03/12/2026) : la ligne du guide de l'enseignant, dans cette langue.
+export const GUIDE_PT: MotsGuide = {
+  texte: 'Antes de continuar, leia o guia do professor: a remuneração, as horas, a espera por uma turma e as nossas regras. Abre-se na aplicação, depois de iniciar sessão.',
+  libelle: 'Ler o guia do professor',
+}
 
 const PAROLE: Parole = {
   salut: 'Olá',
@@ -335,6 +342,23 @@ const MODELES: Record<string, Fabrique> = {
       ],
     }
   },
+  // C4 CANDIDATS (03/12/2026) : l'accuse de reception d'une candidature d'enseignant ; meme sens que le francais.
+  candidature_recue: (d) => ({
+    sujet: 'Recebemos a sua candidatura',
+    apercu: 'Obrigado. A direção vai ler o seu processo.',
+    titre: 'Recebemos a sua candidatura',
+    blocs: [
+      { type: 'texte', texte: bonjour(d, PAROLE) },
+      { type: 'texte', texte: 'Recebemos a sua candidatura para ensinar o Alcorão na Rewayah Academy. Obrigado pela sua confiança.' },
+      { type: 'texte', texte: 'A direção lê cada processo, um a um. A sua candidatura ainda não está aceite: não lhe podemos dar um prazo, porque depende do número de candidaturas e das turmas que abrimos.' },
+      { type: 'texte', texte: 'O que se segue:\n1. A direção analisa o seu processo.\n2. Se o seu perfil corresponder às turmas que abrimos, propõe-lhe uma entrevista por vídeo, «Vamos conhecer-nos». Receberá então um e-mail e escolherá o seu momento na aplicação.\n3. Pode acompanhar a sua candidatura a qualquer momento na aplicação, separador «Dossier».' },
+      { type: 'texte', texte: 'Entretanto, leia o guia do professor: a remuneração, as horas, a espera por uma turma e as nossas regras. Responde à maioria das perguntas.' },
+      { type: 'bouton', libelle: GUIDE_PT.libelle, href: GUIDE },
+      { type: 'texte', texte: 'Uma pergunta ou uma dificuldade? Escreva à direção a partir do separador «Messages» da aplicação.' },
+      { type: 'texte', texte: 'Não há nada a pagar, em nenhuma etapa.' },
+      { type: 'note', texte: 'O guia abre-se na aplicação, depois de iniciar sessão com este endereço.' },
+    ],
+  }),
   message_libre: (d) => libre(d, PAROLE.sujetLibre),
   nouvelles: (d) => libre(d, PAROLE.sujetLibre),
 }
@@ -343,4 +367,5 @@ export const PORTUGAIS: LangueEcrite = {
   modeles: MODELES,
   raisons: RAISON,
   desinscription: 'Deixar de receber estes e-mails',
+  guide: GUIDE_PT,
 }

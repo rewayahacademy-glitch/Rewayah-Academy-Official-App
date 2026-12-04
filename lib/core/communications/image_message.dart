@@ -6,6 +6,8 @@
 // demandees UNE fois par fil ouvert (miniatures) et une fois par image ouverte
 // en grand (image complete).
 
+import 'dart:async' show TimeoutException;
+
 import 'package:flutter/foundation.dart';
 
 /// L'etat d'une image de message rendu par le serveur (§4.1).
@@ -122,6 +124,10 @@ enum RefusImage {
   /// Depot inconnu, confirme, annule ou trop vieux.
   depotIndisponible,
 
+  /// C3 (verification du 04/12, point 2) : abandon refuse, le depot a moins
+  /// de 10 minutes a l'horloge de la base (`depot_en_cours`, 409).
+  depotEnCours,
+
   /// Les premiers octets ne sont pas ceux du type annonce.
   contenuDifferent,
 
@@ -147,7 +153,11 @@ enum RefusImage {
   imageTropGrosse,
 
   /// Fichier illisible comme image.
-  imageIllisible;
+  imageIllisible,
+
+  /// C3 PHOTOS DU CHAT : trop d'images lues par le serveur en secours dans
+  /// l'heure pour ce compte (`limite_lecture`, 429).
+  limiteLecture;
 
   /// Le refus que dit le serveur par [code] ; inconnu : [depotImpossible]
   /// (jamais « connexion » pour un refus du serveur).
@@ -161,9 +171,11 @@ enum RefusImage {
     'limite_horaire' => RefusImage.limiteHoraire,
     'deja_une_image' => RefusImage.dejaUneImage,
     'depot_indisponible' => RefusImage.depotIndisponible,
+    'depot_en_cours' => RefusImage.depotEnCours,
     'contenu_different' => RefusImage.contenuDifferent,
     'objet_introuvable' => RefusImage.objetIntrouvable,
     'stockage_indisponible' => RefusImage.stockageIndisponible,
+    'limite_lecture' => RefusImage.limiteLecture,
     'confirmation_indisponible' ||
     'confirmation_mal_reglee' => RefusImage.confirmationIndisponible,
     _ => RefusImage.depotImpossible,
@@ -179,6 +191,15 @@ enum RefusImage {
     _ => false,
   };
 }
+
+/// C3 PHOTOS DU CHAT (revue du 04/12) : vrai pour une panne passagere (reseau,
+/// delai depasse, serveur un instant indisponible) : une nouvelle tentative
+/// peut changer l'issue, et elle n'est jamais retenue comme un « vide ».
+bool erreurPassagereImage(Object erreur) => switch (erreur) {
+  TimeoutException() => true,
+  EchecImage(:final RefusImage refus) => refus.reessayable,
+  _ => false,
+};
 
 /// Un depot d'image qui a echoue : [refus] dit pourquoi.
 class EchecImage implements Exception {
@@ -278,6 +299,76 @@ abstract interface class SourceImagesFil {
 
   /// L'adresse de l'image complete [imageId] ; `null` si elle est retiree.
   Future<AdresseImage?> image(String imageId);
+}
+
+/// C3 PHOTOS DU CHAT (03/12/2026) : une source qui sait AUSSI rendre les
+/// octets d'une image, lus par le serveur, quand le navigateur ne lit pas
+/// l'adresse signee (constat du directeur : plus aucune photo ne se peignait).
+/// Facultatif, on le teste par `is` : les sources qui ne l'ont pas gardent le
+/// comportement d'avant. L'[AdresseImage] rendue porte ses `octets`.
+abstract interface class SecoursImagesFil {
+  /// Les octets de la miniature [imageId] (regroupes avec ceux des autres
+  /// bulles en echec du meme fil) ; `null` si le serveur ne les a pas.
+  Future<AdresseImage?> octetsMiniature(String imageId);
+
+  /// Les octets de l'image complete [imageId] ; `null` s'il ne les a pas.
+  Future<AdresseImage?> octetsImage(String imageId);
+
+  /// Les octets de la miniature [imageId] deja lus, sans attendre ; `null`
+  /// sinon.
+  AdresseImage? miniatureGardee(String imageId);
+}
+
+/// C3 PHOTOS DU CHAT (revue du 04/12, point 2) : une source qui fait savoir
+/// quand de nouveaux octets d'images sont gardes. Une bulle en echec les
+/// reprend d'elle-meme (une lecture du serveur reussie apres son echec, ou
+/// faite pour une autre bulle). Facultatif, on le teste par `is`.
+abstract interface class EcouteImagesFil {
+  /// Notifie a chaque image gardee.
+  Listenable get octetsArrives;
+
+  /// Les octets gardes de [imageId] : la miniature, sinon l'image complete ;
+  /// `null` si rien n'est garde.
+  AdresseImage? octetsGardes(String imageId);
+}
+
+/// C3 PHOTOS DU CHAT (relecture adverse du 04/12, points 1 et 2) : une
+/// source qui sait dire l'age du depot d'une image restee « en attente » et
+/// l'abandonner. Facultatif, on le teste par `is`.
+abstract interface class DepotsEnAttenteFil {
+  /// Revue adverse finale du 04/12, point 2 : l'age du depot de [imageId],
+  /// CALCULE PAR LA BASE (`age_s` de `message_image_lire_depot`), ou `null`
+  /// s'il ne se lit pas. Jamais l'horloge de l'appareil, jamais une ancre :
+  /// l'abandon n'est declare que sur un age rendu par la base.
+  Future<Duration?> ageDepot(String imageId);
+
+  /// Abandonne le depot de [imageId] et dit ce qu'il est devenu
+  /// ([IssueAbandon]). Echoue par [EchecImage] ou un delai depasse.
+  Future<IssueAbandon> abandonnerDepot(String imageId);
+}
+
+/// C3 (verification du 04/12, point 1) : ce qu'est devenu un depot apres
+/// « Supprimer ».
+enum IssueAbandon {
+  /// Abandonne : le message n'est plus rendu.
+  abandonne,
+
+  /// L'image a ete confirmee entre-temps : elle s'affiche.
+  confirmee,
+
+  /// L'image est deja retiree, ou son depot a plus d'un jour (la purge de
+  /// nuit le retirera) : le message n'est plus montre.
+  retiree,
+}
+
+/// C3 PHOTOS DU CHAT (revue finale du 04/12, point 4) : une source qui sait
+/// abandonner la lecture d'une image complete encore en file d'attente quand
+/// la bulle qui l'attendait disparait. Facultatif, on le teste par `is`.
+abstract interface class AbandonImagesFil {
+  /// La bulle de [imageId] n'attend plus son image complete : si sa lecture
+  /// n'est pas encore partie et que personne d'autre ne l'attend, elle est
+  /// abandonnee.
+  void abandonnerImage(String imageId);
 }
 
 /// Le coeur d'un message apres un geste : son compte et si j'ai le mien.

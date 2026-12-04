@@ -139,6 +139,10 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$nomsDoubles$fr nomsDoubles = Traductions$nomsDoubles$fr.internal(_root);
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
+	late final Traductions$guideCandidat$fr guideCandidat = Traductions$guideCandidat$fr.internal(_root);
+	late final Traductions$avantSalle$fr avantSalle = Traductions$avantSalle$fr.internal(_root);
+	late final Traductions$videoSobre$fr videoSobre = Traductions$videoSobre$fr.internal(_root);
+	late final Traductions$nosEnseignants$fr nosEnseignants = Traductions$nosEnseignants$fr.internal(_root);
 	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 }
@@ -715,8 +719,8 @@ class Traductions$attente$fr {
 	/// fr: 'Déposé le {date}'
 	String deposeLe({required Object date}) => 'Déposé le ${date}';
 
-	/// fr: 'La vérification prend en général moins de 48 heures.'
-	String get delai => 'La vérification prend en général moins de 48 heures.';
+	/// fr: 'La direction vous écrit dès que la vérification est faite.'
+	String get delai => 'La direction vous écrit dès que la vérification est faite.';
 
 	/// fr: 'À fournir'
 	String get aFournir => 'À fournir';
@@ -2713,6 +2717,8 @@ class Traductions$compte$fr {
 
 	/// fr: 'Limite les mouvements à l'écran'
 	String get animationsDetail => 'Limite les mouvements à l\'écran';
+
+	late final Traductions$compte$mouvementEtat$fr mouvementEtat = Traductions$compte$mouvementEtat$fr.internal(_root);
 
 	/// fr: 'Réduire les effets'
 	String get effets => 'Réduire les effets';
@@ -5505,6 +5511,267 @@ class Traductions$cy$fr {
 	late final Traductions$cy$regles$fr regles = Traductions$cy$regles$fr.internal(_root);
 }
 
+// Path: guideCandidat
+class Traductions$guideCandidat$fr {
+	Traductions$guideCandidat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le guide de l'enseignant'
+	String get titre => 'Le guide de l\'enseignant';
+
+	/// fr: 'À lire en premier : la paie, les heures, l'attente d'une classe et nos règles. Environ 15 minutes.'
+	String get phrase => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.';
+
+	/// fr: 'Lu'
+	String get lu => 'Lu';
+
+	/// fr: 'Pas encore lu'
+	String get pasLu => 'Pas encore lu';
+
+	/// fr: 'Lire le guide'
+	String get lire => 'Lire le guide';
+
+	/// fr: 'Relire le guide'
+	String get relire => 'Relire le guide';
+}
+
+// Path: avantSalle
+class Traductions$avantSalle$fr {
+	Traductions$avantSalle$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avant la classe'
+	String get titre => 'Avant la classe';
+
+	/// fr: 'L'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.'
+	String get heureInconnue => 'L\'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.';
+
+	/// fr: 'Demander à entrer'
+	String get demanderEntree => 'Demander à entrer';
+
+	late final Traductions$avantSalle$tu$fr tu = Traductions$avantSalle$tu$fr.internal(_root);
+
+	/// fr: 'Essayer la caméra et le micro'
+	String get essayerBouton => 'Essayer la caméra et le micro';
+
+	/// fr: 'Essayer la caméra et le micro avec {prenom}'
+	String essayerAvec({required Object prenom}) => 'Essayer la caméra et le micro avec ${prenom}';
+
+	/// fr: '{classe} : essayer la caméra et le micro avant l'ouverture'
+	String essayerLecteur({required Object classe}) => '${classe} : essayer la caméra et le micro avant l\'ouverture';
+
+	/// fr: 'Essai possible'
+	String get phaseCourt => 'Essai possible';
+
+	/// fr: 'Essai possible · {reste}'
+	String phaseLigne({required Object reste}) => 'Essai possible · ${reste}';
+
+	/// fr: 'Essai de la caméra et du micro possible'
+	String get haloTitre => 'Essai de la caméra et du micro possible';
+
+	/// fr: 'Essai de la caméra et du micro dès {heure}. La salle ouvre à {classe}.'
+	String carteOuvre({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La salle ouvre à ${classe}.';
+
+	/// fr: 'Vous pouvez essayer votre caméra et votre micro. La salle ouvre 5 minutes avant ; la séance commence dans {duree}.'
+	String entreeEssai({required Object duree}) => 'Vous pouvez essayer votre caméra et votre micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.';
+
+	/// fr: 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé : personne ne vous voit ni ne vous entend.'
+	String get intro => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé : personne ne vous voit ni ne vous entend.';
+
+	/// fr: 'La salle n'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.'
+	String get introSansEssai => 'La salle n\'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.';
+
+	/// fr: 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé avec la classe : personne ne vous voit ni ne vous entend.'
+	String get introEncadrement => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé avec la classe : personne ne vous voit ni ne vous entend.';
+
+	late final Traductions$avantSalle$conseilsEncadrement$fr conseilsEncadrement = Traductions$avantSalle$conseilsEncadrement$fr.internal(_root);
+
+	/// fr: 'Retour'
+	String get retour => 'Retour';
+
+	/// fr: 'La salle ouvre à {heure}'
+	String ouvreA({required Object heure}) => 'La salle ouvre à ${heure}';
+
+	/// fr: 'Dans moins d'une minute'
+	String get dansUneMinute => 'Dans moins d\'une minute';
+
+	/// fr: 'Dans {n} min'
+	String dansMinutes({required Object n}) => 'Dans ${n} min';
+
+	/// fr: 'La salle est ouverte.'
+	String get ouverte => 'La salle est ouverte.';
+
+	/// fr: 'Rejoindre la salle'
+	String get rejoindre => 'Rejoindre la salle';
+
+	/// fr: 'Vous êtes hors ligne. La salle ne pourra pas s'ouvrir sur cet appareil tant que la connexion n'est pas revenue.'
+	String get horsLigne => 'Vous êtes hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.';
+
+	/// fr: 'Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.'
+	String get revenirAvant => 'Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.';
+
+	/// fr: 'Votre caméra et votre micro'
+	String get essaiTitre => 'Votre caméra et votre micro';
+
+	/// fr: 'L'essai reste sur cet appareil. Le navigateur peut vous demander l'accès à la caméra et au micro : acceptez.'
+	String get essaiRien => 'L\'essai reste sur cet appareil. Le navigateur peut vous demander l\'accès à la caméra et au micro : acceptez.';
+
+	/// fr: 'Essayer ma caméra et mon micro'
+	String get essayer => 'Essayer ma caméra et mon micro';
+
+	/// fr: 'Ouverture de la caméra et du micro…'
+	String get essaiOuverture => 'Ouverture de la caméra et du micro…';
+
+	/// fr: 'Le navigateur refuse l'accès à la caméra ou au micro. Autorisez-le dans les réglages du site (l'icône à gauche de l'adresse), puis réessayez.'
+	String get essaiRefus => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorisez-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez.';
+
+	/// fr: 'Aucun micro ne s'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.'
+	String get essaiAucunMicro => 'Aucun micro ne s\'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.';
+
+	/// fr: 'Réessayer'
+	String get reessayer => 'Réessayer';
+
+	/// fr: 'Aucune caméra ne s'ouvre. Vous pourrez suivre le cours à la voix.'
+	String get cameraAucune => 'Aucune caméra ne s\'ouvre. Vous pourrez suivre le cours à la voix.';
+
+	/// fr: 'Le navigateur refuse l'accès à la caméra. Autorisez-la dans les réglages du site (l'icône à gauche de l'adresse), puis réessayez. Le micro fonctionne.'
+	String get cameraRefusee => 'Le navigateur refuse l\'accès à la caméra. Autorisez-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez. Le micro fonctionne.';
+
+	/// fr: 'Niveau de votre micro'
+	String get microTitre => 'Niveau de votre micro';
+
+	/// fr: 'Parlez : la barre bouge si votre micro vous entend.'
+	String get microParlez => 'Parlez : la barre bouge si votre micro vous entend.';
+
+	/// fr: 'Changer de caméra'
+	String get changerCamera => 'Changer de caméra';
+
+	/// fr: 'Changer de micro'
+	String get changerMicro => 'Changer de micro';
+
+	/// fr: 'Caméra {n}'
+	String cameraNumero({required Object n}) => 'Caméra ${n}';
+
+	/// fr: 'Micro {n}'
+	String microNumero({required Object n}) => 'Micro ${n}';
+
+	/// fr: 'Arrêter l'essai'
+	String get arreter => 'Arrêter l\'essai';
+
+	/// fr: 'Le conseil de Praxis'
+	String get conseilTitre => 'Le conseil de Praxis';
+
+	/// fr: 'Conseil suivant'
+	String get conseilSuivant => 'Conseil suivant';
+
+	late final Traductions$avantSalle$conseils$fr conseils = Traductions$avantSalle$conseils$fr.internal(_root);
+}
+
+// Path: videoSobre
+class Traductions$videoSobre$fr {
+	Traductions$videoSobre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre image n'est pas envoyée pendant le partage'
+	String get imageNonEnvoyeeTitre => 'Votre image n\'est pas envoyée pendant le partage';
+
+	/// fr: 'Pour garder une connexion légère, votre image n'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l'envoyer de nouveau.'
+	String get imageNonEnvoyeePartage => 'Pour garder une connexion légère, votre image n\'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l\'envoyer de nouveau.';
+
+	/// fr: 'Ton image n'est pas envoyée pendant le partage'
+	String get imageNonEnvoyeeTitreTutoie => 'Ton image n\'est pas envoyée pendant le partage';
+
+	/// fr: 'Pour garder une connexion légère, ton image n'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l'envoyer de nouveau.'
+	String get imageNonEnvoyeePartageTutoie => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.';
+
+	/// fr: 'Image non envoyée'
+	String get imageNonEnvoyee => 'Image non envoyée';
+
+	/// fr: 'Envoyer de nouveau votre image'
+	String get envoyerImage => 'Envoyer de nouveau votre image';
+
+	/// fr: 'Envoyer de nouveau ton image'
+	String get envoyerImageTutoie => 'Envoyer de nouveau ton image';
+
+	/// fr: 'Votre image n'est pas envoyée'
+	String get imageARenvoyerTitre => 'Votre image n\'est pas envoyée';
+
+	/// fr: 'Touchez Caméra pour envoyer de nouveau votre image.'
+	String get imageARenvoyer => 'Touchez Caméra pour envoyer de nouveau votre image.';
+
+	/// fr: 'Ton image n'est pas envoyée'
+	String get imageARenvoyerTitreTutoie => 'Ton image n\'est pas envoyée';
+
+	/// fr: 'Touche Caméra pour envoyer de nouveau ton image.'
+	String get imageARenvoyerTutoie => 'Touche Caméra pour envoyer de nouveau ton image.';
+}
+
+// Path: nosEnseignants
+class Traductions$nosEnseignants$fr {
+	Traductions$nosEnseignants$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Nos enseignants'
+	String get titre => 'Nos enseignants';
+
+	/// fr: 'Les enseignants de l'académie. Touchez une personne pour lire sa présentation.'
+	String get intro => 'Les enseignants de l\'académie. Touchez une personne pour lire sa présentation.';
+
+	/// fr: 'Nos enseignants'
+	String get ligne => 'Nos enseignants';
+
+	/// fr: 'Les enseignants de l'académie, leurs langues et leur parcours'
+	String get ligneDetail => 'Les enseignants de l\'académie, leurs langues et leur parcours';
+
+	/// fr: 'Chercher un prénom'
+	String get recherche => 'Chercher un prénom';
+
+	late final Traductions$nosEnseignants$filtres$fr filtres = Traductions$nosEnseignants$filtres$fr.internal(_root);
+	late final Traductions$nosEnseignants$statut$fr statut = Traductions$nosEnseignants$statut$fr.internal(_root);
+	late final Traductions$nosEnseignants$col$fr col = Traductions$nosEnseignants$col$fr.internal(_root);
+
+	/// fr: 'Voir les enseignants suivants'
+	String get suite => 'Voir les enseignants suivants';
+
+	/// fr: 'Les enseignants suivants n'ont pas pu être lus. Réessayez dans un instant.'
+	String get suiteErreur => 'Les enseignants suivants n\'ont pas pu être lus. Réessayez dans un instant.';
+
+	/// fr: 'Aucun enseignant à présenter pour l'instant'
+	String get vide => 'Aucun enseignant à présenter pour l\'instant';
+
+	/// fr: 'La page se remplit quand un enseignant rejoint l'académie.'
+	String get videDetail => 'La page se remplit quand un enseignant rejoint l\'académie.';
+
+	/// fr: 'Personne ne correspond à ces critères'
+	String get videRecherche => 'Personne ne correspond à ces critères';
+
+	/// fr: 'Changez la recherche ou retirez un filtre.'
+	String get videRechercheDetail => 'Changez la recherche ou retirez un filtre.';
+
+	/// fr: 'Tout effacer'
+	String get effacer => 'Tout effacer';
+
+	/// fr: 'La liste des enseignants n'a pas pu être lue. Réessayez dans un instant.'
+	String get erreur => 'La liste des enseignants n\'a pas pu être lue. Réessayez dans un instant.';
+
+	/// fr: 'Cette page est réservée aux familles, aux élèves et à la direction.'
+	String get indisponible => 'Cette page est réservée aux familles, aux élèves et à la direction.';
+
+	late final Traductions$nosEnseignants$fiche$fr fiche = Traductions$nosEnseignants$fiche$fr.internal(_root);
+}
+
 // Path: horairesMinutes
 class Traductions$horairesMinutes$fr {
 	Traductions$horairesMinutes$fr.internal(this._root);
@@ -6723,6 +6990,12 @@ class Traductions$salle$coran$fr {
 	/// fr: 'L'écriture de l'édition de Médine n'a pas pu se charger. Réessayez ; si rien ne change, prévenez la direction.'
 	String get indisponibleDetail => 'L\'écriture de l\'édition de Médine n\'a pas pu se charger. Réessayez ; si rien ne change, prévenez la direction.';
 
+	/// fr: 'L'écriture de l'édition de Médine n'a pas pu se charger. Réessayez ; si rien ne change, dites-le à votre enseignant.'
+	String get indisponibleDetailEleve => 'L\'écriture de l\'édition de Médine n\'a pas pu se charger. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'L'écriture de l'édition de Médine n'a pas pu se charger. Réessaie ; si rien ne change, dis-le à ton enseignant.'
+	String get indisponibleDetailEleveTu => 'L\'écriture de l\'édition de Médine n\'a pas pu se charger. Réessaie ; si rien ne change, dis-le à ton enseignant.';
+
 	/// fr: 'Le Coran, édition de Médine'
 	String get titrePage => 'Le Coran, édition de Médine';
 }
@@ -7671,6 +7944,9 @@ class Traductions$connexion$code$fr {
 
 	/// fr: 'La vérification n'a pas abouti, sans doute faute de connexion. Réessayez dans un instant.'
 	String get erreurReseau => 'La vérification n\'a pas abouti, sans doute faute de connexion. Réessayez dans un instant.';
+
+	/// fr: 'Votre code a bien été accepté, mais la page ne s'est pas ouverte. Rechargez la page pour entrer, sans saisir de nouveau code.'
+	String get sansSuite => 'Votre code a bien été accepté, mais la page ne s\'est pas ouverte. Rechargez la page pour entrer, sans saisir de nouveau code.';
 }
 
 // Path: connexion.invitationFoyer
@@ -8572,9 +8848,6 @@ class Traductions$accessibilite$coran$fr {
 
 	/// fr: 'Ce n'est pas une panne : la démonstration ne contient pas le texte. Vous n'avez rien à faire. Dans l'application, le Coran s'ouvre ici, à votre page, et vos réglages de lecture restent enregistrés.'
 	String get demoSansTexteDetailVous => 'Ce n\'est pas une panne : la démonstration ne contient pas le texte. Vous n\'avez rien à faire. Dans l\'application, le Coran s\'ouvre ici, à votre page, et vos réglages de lecture restent enregistrés.';
-
-	/// fr: 'Dès que le réseau revient, votre page se rouvre ici.'
-	String get indisponibleDetailVous => 'Dès que le réseau revient, votre page se rouvre ici.';
 
 	/// fr: 'Le texte n'a pas été installé sur cette page. Signalez-le : ce n'est pas vous.'
 	String get absentDetailVous => 'Le texte n\'a pas été installé sur cette page. Signalez-le : ce n\'est pas vous.';
@@ -17636,6 +17909,30 @@ class Traductions$compte$doubleVerification$fr {
 	late final Traductions$compte$doubleVerification$feuille$fr feuille = Traductions$compte$doubleVerification$feuille$fr.internal(_root);
 }
 
+// Path: compte.mouvementEtat
+class Traductions$compte$mouvementEtat$fr {
+	Traductions$compte$mouvementEtat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre appareil demande de réduire les animations : l'application les réduit.'
+	String get systeme => 'Votre appareil demande de réduire les animations : l\'application les réduit.';
+
+	/// fr: 'Votre appareil demande de réduire les mouvements : l'application réduit les animations.'
+	String get reduceMotion => 'Votre appareil demande de réduire les mouvements : l\'application réduit les animations.';
+
+	/// fr: 'Vous avez choisi « Réduire les animations » : l'application les réduit.'
+	String get preference => 'Vous avez choisi « Réduire les animations » : l\'application les réduit.';
+
+	/// fr: 'Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l'application les réduit. Tant que l'appareil le demande, couper ce choix n'y change rien.'
+	String get deuxSources => 'Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l\'application les réduit. Tant que l\'appareil le demande, couper ce choix n\'y change rien.';
+
+	/// fr: 'Aucune demande de réduire les animations n'est détectée sur cet appareil : l'application les joue.'
+	String get aucune => 'Aucune demande de réduire les animations n\'est détectée sur cet appareil : l\'application les joue.';
+}
+
 // Path: compte.roles
 class Traductions$compte$roles$fr {
 	Traductions$compte$roles$fr.internal(this._root);
@@ -18793,9 +19090,6 @@ class Traductions$eleve$coran$fr {
 	/// fr: 'Le texte n'a pas pu être chargé'
 	String get indisponible => 'Le texte n\'a pas pu être chargé';
 
-	/// fr: 'Dès que le réseau revient, ta page se rouvre ici.'
-	String get indisponibleDetail => 'Dès que le réseau revient, ta page se rouvre ici.';
-
 	/// fr: 'Réessayer'
 	String get reessayer => 'Réessayer';
 
@@ -19866,8 +20160,8 @@ class Traductions$enseignant$photo$fr {
 	/// fr: 'Photo professionnelle'
 	String get titre => 'Photo professionnelle';
 
-	/// fr: 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.'
-	String get aide => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.';
+	/// fr: 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l'application, elle est visible des familles et des élèves, sur la page « Nos enseignants » et dans vos classes.'
+	String get aide => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l\'application, elle est visible des familles et des élèves, sur la page « Nos enseignants » et dans vos classes.';
 
 	/// fr: 'Photo obligatoire'
 	String get obligatoireLecteur => 'Photo obligatoire';
@@ -22345,6 +22639,7 @@ class Traductions$tc$coran$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$tc$coran$echecPage$fr echecPage = Traductions$tc$coran$echecPage$fr.internal(_root);
 	late final Traductions$tc$coran$modes$fr modes = Traductions$tc$coran$modes$fr.internal(_root);
 	late final Traductions$tc$coran$mushaf$fr mushaf = Traductions$tc$coran$mushaf$fr.internal(_root);
 	late final Traductions$tc$coran$fidelite$fr fidelite = Traductions$tc$coran$fidelite$fr.internal(_root);
@@ -28514,8 +28809,8 @@ class Traductions$suiviAttente$presentation$fr {
 	/// fr: 'Ce que les familles voient de vous'
 	String get titre => 'Ce que les familles voient de vous';
 
-	/// fr: 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.'
-	String get phrase => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.';
+	/// fr: 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l'académie voient aussi, sur la page « Nos enseignants », votre prénom et l'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.'
+	String get phrase => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l\'académie voient aussi, sur la page « Nos enseignants », votre prénom et l\'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.';
 
 	/// fr: 'Montrer mon pays de résidence et mon mot sur la carte du suivi'
 	String get montrer => 'Montrer mon pays de résidence et mon mot sur la carte du suivi';
@@ -31909,6 +32204,238 @@ class Traductions$cy$regles$fr {
 	String get fermer => 'Fermer';
 }
 
+// Path: avantSalle.tu
+class Traductions$avantSalle$tu$fr {
+	Traductions$avantSalle$tu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce cours ne t'est pas encore ouvert. Reviens à partir de 20 minutes avant l'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.'
+	String get revenirAvant => 'Ce cours ne t\'est pas encore ouvert. Reviens à partir de 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.';
+
+	/// fr: 'Tu peux déjà essayer ta caméra et ton micro. Rien n'est partagé : personne ne te voit ni ne t'entend.'
+	String get intro => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.';
+
+	/// fr: 'Ta caméra et ton micro'
+	String get essaiTitre => 'Ta caméra et ton micro';
+
+	/// fr: 'Niveau de ton micro'
+	String get microTitre => 'Niveau de ton micro';
+
+	/// fr: 'L'essai reste sur cet appareil. Le navigateur peut te demander l'accès à la caméra et au micro : accepte.'
+	String get essaiRien => 'L\'essai reste sur cet appareil. Le navigateur peut te demander l\'accès à la caméra et au micro : accepte.';
+
+	/// fr: 'Le navigateur refuse l'accès à la caméra ou au micro. Autorise-le dans les réglages du site (l'icône à gauche de l'adresse), puis réessaie.'
+	String get essaiRefus => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorise-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie.';
+
+	/// fr: 'Aucun micro ne s'ouvre sur cet appareil. Branche des écouteurs avec micro, ou essaie un autre appareil, puis réessaie.'
+	String get essaiAucunMicro => 'Aucun micro ne s\'ouvre sur cet appareil. Branche des écouteurs avec micro, ou essaie un autre appareil, puis réessaie.';
+
+	/// fr: 'Aucune caméra ne s'ouvre. Tu pourras suivre le cours à la voix.'
+	String get cameraAucune => 'Aucune caméra ne s\'ouvre. Tu pourras suivre le cours à la voix.';
+
+	/// fr: 'Le navigateur refuse l'accès à la caméra. Autorise-la dans les réglages du site (l'icône à gauche de l'adresse), puis réessaie. Le micro fonctionne.'
+	String get cameraRefusee => 'Le navigateur refuse l\'accès à la caméra. Autorise-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie. Le micro fonctionne.';
+
+	/// fr: 'Parle : la barre bouge si ton micro t'entend.'
+	String get microParlez => 'Parle : la barre bouge si ton micro t\'entend.';
+
+	/// fr: 'Tu es hors ligne. La salle ne pourra pas s'ouvrir sur cet appareil tant que la connexion n'est pas revenue.'
+	String get horsLigne => 'Tu es hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.';
+
+	/// fr: 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans {duree}.'
+	String entreeEssai({required Object duree}) => 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.';
+
+	/// fr: 'L'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.'
+	String get heureInconnue => 'L\'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.';
+
+	late final Traductions$avantSalle$tu$conseils$fr conseils = Traductions$avantSalle$tu$conseils$fr.internal(_root);
+}
+
+// Path: avantSalle.conseilsEncadrement
+class Traductions$avantSalle$conseilsEncadrement$fr {
+	Traductions$avantSalle$conseilsEncadrement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avec des écouteurs, la classe n'entend pas d'écho.'
+	String get ecouteurs => 'Avec des écouteurs, la classe n\'entend pas d\'écho.';
+
+	/// fr: 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.'
+	String get lumiere => 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.';
+}
+
+// Path: avantSalle.conseils
+class Traductions$avantSalle$conseils$fr {
+	Traductions$avantSalle$conseils$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Installez-vous dans un endroit calme, loin de la télévision et des bruits de la maison.'
+	String get calme => 'Installez-vous dans un endroit calme, loin de la télévision et des bruits de la maison.';
+
+	/// fr: 'Avec des écouteurs, vous entendez mieux l'enseignant, et la classe n'entend pas d'écho.'
+	String get ecouteurs => 'Avec des écouteurs, vous entendez mieux l\'enseignant, et la classe n\'entend pas d\'écho.';
+
+	/// fr: 'Gardez un verre d'eau près de vous : réciter longtemps fatigue la voix.'
+	String get eau => 'Gardez un verre d\'eau près de vous : réciter longtemps fatigue la voix.';
+
+	/// fr: 'Asseyez-vous le dos droit, l'écran à hauteur des yeux : votre voix porte mieux.'
+	String get posture => 'Asseyez-vous le dos droit, l\'écran à hauteur des yeux : votre voix porte mieux.';
+
+	/// fr: 'Placez la lumière devant vous, pas derrière : l'enseignant voit votre visage.'
+	String get lumiere => 'Placez la lumière devant vous, pas derrière : l\'enseignant voit votre visage.';
+
+	/// fr: 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.'
+	String get batterie => 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.';
+
+	/// fr: 'Ouvrez votre page avant l'heure : le cours commence plus vite.'
+	String get page => 'Ouvrez votre page avant l\'heure : le cours commence plus vite.';
+
+	/// fr: 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.'
+	String get chaqueJour => 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.';
+
+	/// fr: 'Réciter à voix haute ce que l'on révise aide à le retenir.'
+	String get voixHaute => 'Réciter à voix haute ce que l\'on révise aide à le retenir.';
+
+	/// fr: 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.'
+	String get deMemoire => 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.';
+
+	/// fr: 'Le sommeil aide à fixer ce que l'on a appris dans la journée.'
+	String get sommeil => 'Le sommeil aide à fixer ce que l\'on a appris dans la journée.';
+}
+
+// Path: nosEnseignants.filtres
+class Traductions$nosEnseignants$filtres$fr {
+	Traductions$nosEnseignants$filtres$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Genre'
+	String get genre => 'Genre';
+
+	/// fr: 'Tous'
+	String get tousGenres => 'Tous';
+
+	/// fr: 'Femmes'
+	String get femmes => 'Femmes';
+
+	/// fr: 'Hommes'
+	String get hommes => 'Hommes';
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'Toutes les langues'
+	String get toutesLangues => 'Toutes les langues';
+
+	/// fr: 'Pays'
+	String get pays => 'Pays';
+
+	/// fr: 'Tous les pays'
+	String get tousPays => 'Tous les pays';
+}
+
+// Path: nosEnseignants.statut
+class Traductions$nosEnseignants$statut$fr {
+	Traductions$nosEnseignants$statut$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enseignant de l'académie'
+	String get academie => 'Enseignant de l\'académie';
+
+	/// fr: 'Enseignante de l'académie'
+	String get academieF => 'Enseignante de l\'académie';
+}
+
+// Path: nosEnseignants.col
+class Traductions$nosEnseignants$col$fr {
+	Traductions$nosEnseignants$col$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Prénom'
+	String get personne => 'Prénom';
+
+	/// fr: 'Langues'
+	String get langues => 'Langues';
+}
+
+// Path: nosEnseignants.fiche
+class Traductions$nosEnseignants$fiche$fr {
+	Traductions$nosEnseignants$fiche$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Présentation'
+	String get titre => 'Présentation';
+
+	/// fr: 'Langues'
+	String get langues => 'Langues';
+
+	/// fr: 'Pays'
+	String get pays => 'Pays';
+
+	/// fr: 'Genre'
+	String get genre => 'Genre';
+
+	/// fr: 'Femme'
+	String get femme => 'Femme';
+
+	/// fr: 'Homme'
+	String get homme => 'Homme';
+
+	/// fr: 'Mot de présentation'
+	String get mot => 'Mot de présentation';
+
+	/// fr: 'Parcours coranique déclaré'
+	String get parcours => 'Parcours coranique déclaré';
+
+	/// fr: 'Ce que l'enseignant a déclaré en rejoignant l'académie.'
+	String get parcoursDetail => 'Ce que l\'enseignant a déclaré en rejoignant l\'académie.';
+
+	/// fr: 'Mémorisation'
+	String get memorisation => 'Mémorisation';
+
+	/// fr: 'Lecture et tajwid'
+	String get lecture => 'Lecture et tajwid';
+
+	/// fr: 'Riwayat'
+	String get riwayat => 'Riwayat';
+
+	/// fr: 'Ijaza'
+	String get ijaza => 'Ijaza';
+
+	late final Traductions$nosEnseignants$fiche$lectureValeurs$fr lectureValeurs = Traductions$nosEnseignants$fiche$lectureValeurs$fr.internal(_root);
+
+	/// fr: 'Cette personne n'est plus présentée sur la page.'
+	String get introuvable => 'Cette personne n\'est plus présentée sur la page.';
+
+	/// fr: 'Elle a peut-être quitté l'académie.'
+	String get introuvableDetail => 'Elle a peut-être quitté l\'académie.';
+
+	/// fr: 'Revenir à Nos enseignants'
+	String get retour => 'Revenir à Nos enseignants';
+
+	/// fr: 'La présentation n'a pas pu être lue. Réessayez dans un instant.'
+	String get erreur => 'La présentation n\'a pas pu être lue. Réessayez dans un instant.';
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -34420,8 +34947,8 @@ class Traductions$recrutement$accueil$lignes$fr {
 	/// fr: 'Une photo nette de votre passeport ou de votre carte d'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.'
 	String get pieceDetail => 'Une photo nette de votre passeport ou de votre carte d\'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.';
 
-	/// fr: 'Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.'
-	String get photoDetail => 'Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.';
+	/// fr: 'Une photo de vous, de face. Dans l'application, elle vous présente aux familles et aux élèves, sur la page « Nos enseignants ». Hors de l'application, seulement avec votre accord.'
+	String get photoDetail => 'Une photo de vous, de face. Dans l\'application, elle vous présente aux familles et aux élèves, sur la page « Nos enseignants ». Hors de l\'application, seulement avec votre accord.';
 
 	/// fr: 'Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard.'
 	String get reponsesDetail => 'Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard.';
@@ -34501,7 +35028,6 @@ class Traductions$recrutement$accueil$messages$fr {
 	);
 
 	late final Traductions$recrutement$accueil$messages$annonces$fr annonces = Traductions$recrutement$accueil$messages$annonces$fr.internal(_root);
-	late final Traductions$recrutement$accueil$messages$savoir$fr savoir = Traductions$recrutement$accueil$messages$savoir$fr.internal(_root);
 }
 
 // Path: recrutement.accueil.academie
@@ -34520,15 +35046,6 @@ class Traductions$recrutement$accueil$academie$fr {
 
 	/// fr: 'Ce qu'il faut savoir'
 	String get savoirTitre => 'Ce qu\'il faut savoir';
-
-	/// fr: 'Le déroulement des cours'
-	String get cours => 'Le déroulement des cours';
-
-	/// fr: 'L'organisation des entretiens'
-	String get entretiens => 'L\'organisation des entretiens';
-
-	/// fr: 'S'affichera ici quand la direction le rendra public.'
-	String get bientot => 'S\'affichera ici quand la direction le rendra public.';
 
 	/// fr: 'Réglages'
 	String get reglages => 'Réglages';
@@ -44828,6 +45345,168 @@ class Traductions$tc$bibliotheque$actif$fr {
 	String get retireDetail => 'Votre enseignant a retiré ce document de la séance. Il n\'est plus accessible.';
 }
 
+// Path: tc.coran.echecPage
+class Traductions$tc$coran$echecPage$fr {
+	Traductions$tc$coran$echecPage$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La page {page} n'est pas arrivée'
+	String titreArrivee({required Object page}) => 'La page ${page} n\'est pas arrivée';
+
+	/// fr: 'La page {page} ne s'ouvre pas pour l'instant'
+	String titreServeur({required Object page}) => 'La page ${page} ne s\'ouvre pas pour l\'instant';
+
+	/// fr: 'La page {page} n'a pas pu être vérifiée'
+	String titreIntegrite({required Object page}) => 'La page ${page} n\'a pas pu être vérifiée';
+
+	/// fr: 'La page {page} n'est pas encore gardée sur cet appareil'
+	String titreHorsLigne({required Object page}) => 'La page ${page} n\'est pas encore gardée sur cet appareil';
+
+	/// fr: 'Ton appareil n'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessaie.'
+	String get reseau => 'Ton appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessaie.';
+
+	/// fr: 'Votre appareil n'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessayez.'
+	String get reseauVous => 'Votre appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessayez.';
+
+	/// fr: 'L'académie a reçu ta demande mais n'a pas pu donner la page. Ce n'est pas ton réseau. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.'
+	String get serveur => 'L\'académie a reçu ta demande mais n\'a pas pu donner la page. Ce n\'est pas ton réseau. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.'
+	String get serveurVous => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessaie ; si rien ne change, dis-le à ton enseignant.'
+	String get integrite => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessaie ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.'
+	String get integriteVous => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.'
+	String get serveurEleveVous => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.'
+	String get integriteEleveVous => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'Réessaie.'
+	String get inconnue => 'Réessaie.';
+
+	/// fr: 'Réessayez.'
+	String get inconnueVous => 'Réessayez.';
+
+	/// fr: 'Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
+	String get horsLigne => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
+
+	/// fr: 'Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
+	String get horsLigneVous => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
+
+	/// fr: 'Votre appareil n'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.'
+	String get salleReseau => 'Votre appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.';
+
+	/// fr: 'L'académie a reçu la demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, prévenez la direction.'
+	String get salleServeur => 'L\'académie a reçu la demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.'
+	String get salleIntegrite => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le cours continue. Réessayez.'
+	String get salleInconnue => 'Le cours continue. Réessayez.';
+
+	/// fr: 'Vous êtes hors ligne'
+	String get salleTitreHorsLigne => 'Vous êtes hors ligne';
+
+	/// fr: 'La page {page} s'affichera d'elle-même quand le réseau reviendra.'
+	String salleHorsLigne({required Object page}) => 'La page ${page} s\'affichera d\'elle-même quand le réseau reviendra.';
+
+	/// fr: 'La page {page} est arrivée sans sa composition de Médine'
+	String compositionTitre({required Object page}) => 'La page ${page} est arrivée sans sa composition de Médine';
+
+	/// fr: 'Le texte est là, mais la composition n'a pas pu être téléchargée : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.'
+	String get compositionReseau => 'Le texte est là, mais la composition n\'a pas pu être téléchargée : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.';
+
+	/// fr: 'Le texte est là, mais l'académie n'a pas pu donner la composition. Ce n'est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.'
+	String get compositionServeur => 'Le texte est là, mais l\'académie n\'a pas pu donner la composition. Ce n\'est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le texte est là, mais la composition reçue n'est pas celle attendue ; elle n'a pas été utilisée. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.'
+	String get compositionIntegrite => 'Le texte est là, mais la composition reçue n\'est pas celle attendue ; elle n\'a pas été utilisée. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le texte est là, mais la composition de Médine ne s'affiche pas. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.'
+	String get compositionInconnue => 'Le texte est là, mais la composition de Médine ne s\'affiche pas. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le texte de la page {page} n'est pas installé'
+	String salleAbsenteTitre({required Object page}) => 'Le texte de la page ${page} n\'est pas installé';
+
+	/// fr: 'Réessayer n'y changera rien : la direction doit l'installer. Prévenez-la.'
+	String get salleAbsente => 'Réessayer n\'y changera rien : la direction doit l\'installer. Prévenez-la.';
+
+	/// fr: 'La page {page} n'existe pas dans cette édition'
+	String salleHorsEditionTitre({required Object page}) => 'La page ${page} n\'existe pas dans cette édition';
+
+	/// fr: 'L'édition de Médine compte 604 pages.'
+	String get salleHorsEdition => 'L\'édition de Médine compte 604 pages.';
+
+	/// fr: 'Réessayez quand le réseau sera revenu.'
+	String get salleAttendreReseau => 'Réessayez quand le réseau sera revenu.';
+
+	/// fr: 'L'académie a reçu la demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.'
+	String get eleveServeur => 'L\'académie a reçu la demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.'
+	String get eleveIntegrite => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'Réessayer n'y changera rien : le texte doit être installé. Dites-le à votre enseignant.'
+	String get eleveAbsente => 'Réessayer n\'y changera rien : le texte doit être installé. Dites-le à votre enseignant.';
+
+	/// fr: 'Le texte est là, mais l'académie n'a pas pu donner la composition. Ce n'est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.'
+	String get eleveCompositionServeur => 'Le texte est là, mais l\'académie n\'a pas pu donner la composition. Ce n\'est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'Le texte est là, mais la composition reçue n'est pas celle attendue ; elle n'a pas été utilisée. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.'
+	String get eleveCompositionIntegrite => 'Le texte est là, mais la composition reçue n\'est pas celle attendue ; elle n\'a pas été utilisée. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'Le texte est là, mais la composition de Médine ne s'affiche pas. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.'
+	String get eleveCompositionInconnue => 'Le texte est là, mais la composition de Médine ne s\'affiche pas. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'Ton appareil n'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.'
+	String get eleveTuReseau => 'Ton appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.';
+
+	/// fr: 'L'académie a reçu ta demande mais n'a pas pu donner la page. Ce n'est pas ton réseau. Le cours continue. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.'
+	String get eleveTuServeur => 'L\'académie a reçu ta demande mais n\'a pas pu donner la page. Ce n\'est pas ton réseau. Le cours continue. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.'
+	String get eleveTuIntegrite => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'Le cours continue. Réessaie.'
+	String get eleveTuInconnue => 'Le cours continue. Réessaie.';
+
+	/// fr: 'Tu es hors ligne'
+	String get eleveTuTitreHorsLigne => 'Tu es hors ligne';
+
+	/// fr: 'Réessaie quand le réseau sera revenu.'
+	String get eleveTuAttendreReseau => 'Réessaie quand le réseau sera revenu.';
+
+	/// fr: 'Réessayer n'y changera rien : le texte doit être installé. Dis-le à ton enseignant.'
+	String get eleveTuAbsente => 'Réessayer n\'y changera rien : le texte doit être installé. Dis-le à ton enseignant.';
+
+	/// fr: 'Le texte est là, mais la composition n'a pas pu être téléchargée : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.'
+	String get eleveTuCompositionReseau => 'Le texte est là, mais la composition n\'a pas pu être téléchargée : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.';
+
+	/// fr: 'Le texte est là, mais l'académie n'a pas pu donner la composition. Ce n'est pas ton réseau. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.'
+	String get eleveTuCompositionServeur => 'Le texte est là, mais l\'académie n\'a pas pu donner la composition. Ce n\'est pas ton réseau. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'Le texte est là, mais la composition reçue n'est pas celle attendue ; elle n'a pas été utilisée. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.'
+	String get eleveTuCompositionIntegrite => 'Le texte est là, mais la composition reçue n\'est pas celle attendue ; elle n\'a pas été utilisée. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'Le texte est là, mais la composition de Médine ne s'affiche pas. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.'
+	String get eleveTuCompositionInconnue => 'Le texte est là, mais la composition de Médine ne s\'affiche pas. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.';
+
+	/// fr: 'La page {page} n'a pas pu être lue. Rien n'a été envoyé à votre classe.'
+	String presentation({required Object page}) => 'La page ${page} n\'a pas pu être lue. Rien n\'a été envoyé à votre classe.';
+
+	/// fr: 'La page {page} n'a pas de texte installé. Rien n'a été envoyé à votre classe.'
+	String presentationVide({required Object page}) => 'La page ${page} n\'a pas de texte installé. Rien n\'a été envoyé à votre classe.';
+}
+
 // Path: tc.coran.modes
 class Traductions$tc$coran$modes$fr {
 	Traductions$tc$coran$modes$fr.internal(this._root);
@@ -47631,6 +48310,21 @@ class Traductions$com$messages$images$fr {
 	/// fr: 'L'enregistrement de l'image n'est pas confirmé. Votre appareil ou votre navigateur a refusé le fichier : réessayez dans un instant.'
 	String get enregistrementEchec => 'L\'enregistrement de l\'image n\'est pas confirmé. Votre appareil ou votre navigateur a refusé le fichier : réessayez dans un instant.';
 
+	/// fr: 'Le stockage des images n'a pas rendu cette photo pour le moment : ce n'est pas votre appareil. Réessayez dans quelques minutes.'
+	String get enregistrementServeur => 'Le stockage des images n\'a pas rendu cette photo pour le moment : ce n\'est pas votre appareil. Réessayez dans quelques minutes.';
+
+	/// fr: 'L'image n'a pas pu être récupérée pour être enregistrée. Réessayez dans un instant.'
+	String get enregistrementReseau => 'L\'image n\'a pas pu être récupérée pour être enregistrée. Réessayez dans un instant.';
+
+	/// fr: 'L'image a mis trop de temps à arriver. Réessayez dans un instant.'
+	String get enregistrementDelai => 'L\'image a mis trop de temps à arriver. Réessayez dans un instant.';
+
+	/// fr: 'Beaucoup de photos ont été ouvertes dans l'heure : l'image ne peut pas être enregistrée pour le moment. Réessayez dans quelques minutes.'
+	String get enregistrementLimite => 'Beaucoup de photos ont été ouvertes dans l\'heure : l\'image ne peut pas être enregistrée pour le moment. Réessayez dans quelques minutes.';
+
+	/// fr: 'Cette image n'est plus disponible : elle ne peut pas être enregistrée.'
+	String get enregistrementAbsente => 'Cette image n\'est plus disponible : elle ne peut pas être enregistrée.';
+
 	/// fr: 'Image jointe au message'
 	String get imageJointe => 'Image jointe au message';
 
@@ -47673,11 +48367,47 @@ class Traductions$com$messages$images$fr {
 	/// fr: 'Non confirmé · Toucher pour réessayer'
 	String get nonConfirmeToucher => 'Non confirmé · Toucher pour réessayer';
 
+	/// fr: 'Cette photo n'est pas encore arrivée.'
+	String get envoiAttente => 'Cette photo n\'est pas encore arrivée.';
+
+	/// fr: 'La photo n'a pas été supprimée. Réessayez dans un instant.'
+	String get abandonReseau => 'La photo n\'a pas été supprimée. Réessayez dans un instant.';
+
+	/// fr: 'La photo n'a pas été supprimée : le serveur ne l'a pas permis pour le moment. Réessayez dans quelques minutes.'
+	String get abandonServeur => 'La photo n\'a pas été supprimée : le serveur ne l\'a pas permis pour le moment. Réessayez dans quelques minutes.';
+
+	/// fr: 'La suppression n'a pas été confirmée à temps. Réessayez dans un instant.'
+	String get abandonDelai => 'La suppression n\'a pas été confirmée à temps. Réessayez dans un instant.';
+
+	/// fr: 'La photo n'a pas été supprimée : son envoi est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.'
+	String get abandonEnCours => 'La photo n\'a pas été supprimée : son envoi est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.';
+
+	/// fr: 'La photo n'a pas été supprimée : elle n'est plus en attente d'envoi. Rouvrez la conversation pour la voir telle qu'elle est.'
+	String get abandonIndisponible => 'La photo n\'a pas été supprimée : elle n\'est plus en attente d\'envoi. Rouvrez la conversation pour la voir telle qu\'elle est.';
+
+	/// fr: 'La photo n'a pas été supprimée : l'application n'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.'
+	String get abandonApplication => 'La photo n\'a pas été supprimée : l\'application n\'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.';
+
+	/// fr: 'L'envoi de cette photo n'a pas abouti.'
+	String get envoiInabouti => 'L\'envoi de cette photo n\'a pas abouti.';
+
 	/// fr: 'Supprimer'
 	String get supprimerEchec => 'Supprimer';
 
 	/// fr: 'Actions du message non confirmé'
 	String get actionsEchec => 'Actions du message non confirmé';
+
+	/// fr: 'La photo ne s'affiche pas pour le moment.'
+	String get affichageEchec => 'La photo ne s\'affiche pas pour le moment.';
+
+	/// fr: 'L'accès à vos photos est refusé. Autorisez-le dans les réglages de votre appareil, puis réessayez.'
+	String get choixRefuse => 'L\'accès à vos photos est refusé. Autorisez-le dans les réglages de votre appareil, puis réessayez.';
+
+	/// fr: 'Le choix de la photo n'a pas abouti. Fermez la fenêtre de choix si elle est encore ouverte, puis réessayez.'
+	String get choixEchec => 'Le choix de la photo n\'a pas abouti. Fermez la fenêtre de choix si elle est encore ouverte, puis réessayez.';
+
+	/// fr: 'La photo n'a pas pu être préparée sur votre appareil. Réessayez, ou choisissez une autre photo.'
+	String get preparationBloquee => 'La photo n\'a pas pu être préparée sur votre appareil. Réessayez, ou choisissez une autre photo.';
 
 	late final Traductions$com$messages$images$refus$fr refus = Traductions$com$messages$images$refus$fr.internal(_root);
 }
@@ -57256,6 +57986,54 @@ class Traductions$cy$detail$hist$fr {
 	String get autre => 'Geste enregistré';
 }
 
+// Path: avantSalle.tu.conseils
+class Traductions$avantSalle$tu$conseils$fr {
+	Traductions$avantSalle$tu$conseils$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.'
+	String get calme => 'Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.';
+
+	/// fr: 'Avec des écouteurs, tu entends mieux l'enseignant, et la classe n'entend pas d'écho.'
+	String get ecouteurs => 'Avec des écouteurs, tu entends mieux l\'enseignant, et la classe n\'entend pas d\'écho.';
+
+	/// fr: 'Garde un verre d'eau près de toi : réciter longtemps fatigue la voix.'
+	String get eau => 'Garde un verre d\'eau près de toi : réciter longtemps fatigue la voix.';
+
+	/// fr: 'Assieds-toi le dos droit, l'écran à hauteur des yeux : ta voix porte mieux.'
+	String get posture => 'Assieds-toi le dos droit, l\'écran à hauteur des yeux : ta voix porte mieux.';
+
+	/// fr: 'Place la lumière devant toi, pas derrière : l'enseignant voit ton visage.'
+	String get lumiere => 'Place la lumière devant toi, pas derrière : l\'enseignant voit ton visage.';
+
+	/// fr: 'Branche ton appareil, ou vérifie sa batterie, avant le début du cours.'
+	String get batterie => 'Branche ton appareil, ou vérifie sa batterie, avant le début du cours.';
+
+	/// fr: 'Ouvre ta page avant l'heure : le cours commence plus vite.'
+	String get page => 'Ouvre ta page avant l\'heure : le cours commence plus vite.';
+}
+
+// Path: nosEnseignants.fiche.lectureValeurs
+class Traductions$nosEnseignants$fiche$lectureValeurs$fr {
+	Traductions$nosEnseignants$fiche$lectureValeurs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lit sans appliquer les règles du tajwid'
+	String get lecture_sans_regles_tajwid => 'Lit sans appliquer les règles du tajwid';
+
+	/// fr: 'Applique les règles du tajwid'
+	String get tajwid_applique => 'Applique les règles du tajwid';
+
+	/// fr: 'Applique le tajwid et sait l'enseigner'
+	String get tajwid_enseigne => 'Applique le tajwid et sait l\'enseigner';
+}
+
 // Path: salle.preparation.eleve.guidee
 class Traductions$salle$preparation$eleve$guidee$fr {
 	Traductions$salle$preparation$eleve$guidee$fr.internal(this._root);
@@ -57755,9 +58533,6 @@ class Traductions$recrutement$accueil$messages$sections$fr {
 
 	/// fr: 'Annonces'
 	String get annonces => 'Annonces';
-
-	/// fr: 'À savoir'
-	String get savoir => 'À savoir';
 }
 
 // Path: recrutement.accueil.messages.annonces
@@ -57773,18 +58548,6 @@ class Traductions$recrutement$accueil$messages$annonces$fr {
 
 	/// fr: 'Aucune annonce pour l'instant. Les annonces de la direction s'afficheront ici.'
 	String get vide => 'Aucune annonce pour l\'instant. Les annonces de la direction s\'afficheront ici.';
-}
-
-// Path: recrutement.accueil.messages.savoir
-class Traductions$recrutement$accueil$messages$savoir$fr {
-	Traductions$recrutement$accueil$messages$savoir$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Les réponses aux questions des candidats, quand la direction les publiera.'
-	String get intro => 'Les réponses aux questions des candidats, quand la direction les publiera.';
 }
 
 // Path: recrutement.parcours.presentation.p1
@@ -62466,6 +63229,9 @@ class Traductions$com$messages$images$refus$fr {
 	/// fr: 'Le dépôt de cette image n'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l'image.'
 	String get depotIndisponible => 'Le dépôt de cette image n\'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l\'image.';
 
+	/// fr: 'Le dépôt de cette image est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.'
+	String get depotEnCours => 'Le dépôt de cette image est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.';
+
 	/// fr: 'Ce fichier n'est pas une image du type annoncé. Choisissez une vraie photo.'
 	String get contenuDifferent => 'Ce fichier n\'est pas une image du type annoncé. Choisissez une vraie photo.';
 
@@ -62492,6 +63258,9 @@ class Traductions$com$messages$images$refus$fr {
 
 	/// fr: 'Cette photo ne peut pas être lue. Choisissez une autre photo.'
 	String get imageIllisible => 'Cette photo ne peut pas être lue. Choisissez une autre photo.';
+
+	/// fr: 'Beaucoup de photos ont été ouvertes dans l'heure : cette photo ne s'affiche pas pour le moment. Touchez « Réessayer » dans quelques minutes.'
+	String get limiteLecture => 'Beaucoup de photos ont été ouvertes dans l\'heure : cette photo ne s\'affiche pas pour le moment. Touchez « Réessayer » dans quelques minutes.';
 }
 
 // Path: com.messages.demo.roles
@@ -68811,6 +69580,8 @@ extension on Traductions {
 			'salle.supports.coranDetail' => 'La page s\'ouvre pour toute la classe.',
 			'salle.coran.indisponible' => 'La page du Coran ne s\'affiche pas sur cet appareil',
 			'salle.coran.indisponibleDetail' => 'L\'écriture de l\'édition de Médine n\'a pas pu se charger. Réessayez ; si rien ne change, prévenez la direction.',
+			'salle.coran.indisponibleDetailEleve' => 'L\'écriture de l\'édition de Médine n\'a pas pu se charger. Réessayez ; si rien ne change, dites-le à votre enseignant.',
+			'salle.coran.indisponibleDetailEleveTu' => 'L\'écriture de l\'édition de Médine n\'a pas pu se charger. Réessaie ; si rien ne change, dis-le à ton enseignant.',
 			'salle.coran.titrePage' => 'Le Coran, édition de Médine',
 			'salle.preparation.titre' => 'Préparer l\'entrée dans la classe',
 			'salle.preparation.retour' => 'Retour à la classe',
@@ -68960,10 +69731,10 @@ extension on Traductions {
 			'salle.seance.pause.demarrer' => 'Démarrer la pause',
 			'salle.seance.pause.terminer' => 'Terminer la pause',
 			'salle.seance.pause.annonceDans' => ({required Object minutes}) => 'Pause dans ${minutes} min.',
-			'salle.seance.pause.annonceEnCours' => ({required Object heure}) => 'Pause en cours, reprise à ${heure}.',
-			'salle.seance.pause.recapTitre' => 'Pause',
 			_ => null,
 		} ?? switch (path) {
+			'salle.seance.pause.annonceEnCours' => ({required Object heure}) => 'Pause en cours, reprise à ${heure}.',
+			'salle.seance.pause.recapTitre' => 'Pause',
 			'salle.seance.pause.recapPrise' => ({required Object minutes}) => 'Pause prise, ${minutes} min',
 			'salle.seance.pause.recapNonPrise' => 'Pause prévue, non prise',
 			'salle.seance.pause.echec' => 'La pause n\'est pas confirmée : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez.',
@@ -69427,7 +70198,7 @@ extension on Traductions {
 			'attente.suspendu' => 'Votre compte est suspendu.',
 			'attente.contacterAcademie' => 'Contacter l\'académie',
 			'attente.deposeLe' => ({required Object date}) => 'Déposé le ${date}',
-			'attente.delai' => 'La vérification prend en général moins de 48 heures.',
+			'attente.delai' => 'La direction vous écrit dès que la vérification est faite.',
 			'attente.aFournir' => 'À fournir',
 			'attente.pieceIdentite' => 'Une pièce d\'identité',
 			'attente.signatureContrat' => 'La signature du contrat',
@@ -69474,10 +70245,10 @@ extension on Traductions {
 			'accords.intro' => 'Lisez chaque texte, puis cochez la case qui le suit. Le bouton « Suivant » s\'active quand tout est coché.',
 			'accords.caseManquante' => 'Cochez cette case pour continuer.',
 			'accords.introCases' => 'Lisez chaque texte, puis cochez la case qui le suit.',
-			'accords.lireJusquEnBas' => 'Lisez jusqu\'en bas pour confirmer.',
-			'accords.caseSavoir' => 'J\'ai lu et compris ce que je dois savoir.',
 			_ => null,
 		} ?? switch (path) {
+			'accords.lireJusquEnBas' => 'Lisez jusqu\'en bas pour confirmer.',
+			'accords.caseSavoir' => 'J\'ai lu et compris ce que je dois savoir.',
 			'accords.sectionContrat' => 'Votre contrat',
 			'accords.caseContrat' => 'J\'ai lu et j\'accepte mon contrat, visites de contrôle comprises.',
 			'accords.reste' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il reste un accord à cocher.', other: 'Il reste ${n} accords à cocher.', ), 
@@ -69554,6 +70325,7 @@ extension on Traductions {
 			'connexion.code.erreurLongueur' => 'Il manque des chiffres : le code en compte 6. Saisissez-le en entier, tel qu\'il figure dans le message le plus récent.',
 			'connexion.code.erreurCode' => 'Ce code n\'est pas bon ou n\'est plus valable. Vérifiez le message le plus récent, ou demandez un nouveau lien.',
 			'connexion.code.erreurReseau' => 'La vérification n\'a pas abouti, sans doute faute de connexion. Réessayez dans un instant.',
+			'connexion.code.sansSuite' => 'Votre code a bien été accepté, mais la page ne s\'est pas ouverte. Rechargez la page pour entrer, sans saisir de nouveau code.',
 			'connexion.revoirReponses' => 'Revoir mes réponses',
 			'connexion.inscriptionFermee' => 'Les inscriptions se font pour l\'instant sur invitation. Vous avez proposé votre candidature pour enseigner ? Vous recevrez un courriel personnel de notre part : vous n\'avez rien à faire. Vous êtes une famille ? Les inscriptions rouvrent bientôt.',
 			'connexion.invitationFoyer.titre' => 'Invitation à rejoindre un foyer',
@@ -69915,7 +70687,6 @@ extension on Traductions {
 			'accessibilite.coran.demoSansTexte' => 'Le texte du Coran n\'est pas chargé dans la démonstration',
 			'accessibilite.coran.demoSansTexteDetail' => 'Ce n\'est pas une panne : la démonstration ne contient pas le texte. Tu n\'as rien à faire. Dans l\'application, le Coran s\'ouvre ici, à ta page, et tes réglages de lecture restent enregistrés.',
 			'accessibilite.coran.demoSansTexteDetailVous' => 'Ce n\'est pas une panne : la démonstration ne contient pas le texte. Vous n\'avez rien à faire. Dans l\'application, le Coran s\'ouvre ici, à votre page, et vos réglages de lecture restent enregistrés.',
-			'accessibilite.coran.indisponibleDetailVous' => 'Dès que le réseau revient, votre page se rouvre ici.',
 			'accessibilite.coran.absentDetailVous' => 'Le texte n\'a pas été installé sur cette page. Signalez-le : ce n\'est pas vous.',
 			'accessibilite.maClasse.titre' => 'Ma classe',
 			'accessibilite.maClasse.suivi' => 'Mon suivi',
@@ -69988,10 +70759,10 @@ extension on Traductions {
 			'fichiers.pieceFormat' => 'Ce fichier n\'est pas accepté : la pièce d\'identité se dépose en photo JPEG ou PNG, pour que la direction puisse la lire. Prenez votre pièce en photo, puis choisissez cette photo.',
 			'fichiers.photoFormat' => 'Ce fichier n\'est pas accepté : une photo se dépose en JPEG, PNG ou WebP. Choisissez une autre photo.',
 			'fichiers.heicNonConverti' => 'Cette photo d\'iPhone (HEIC) ne peut pas être convertie sur cet appareil. Ouvrez cette page sur votre iPhone et choisissez la photo de nouveau, ou enregistrez-la d\'abord en JPEG.',
-			'fichiers.tropLourd' => ({required Object taille}) => 'Ce fichier dépasse ${taille} Mo. Reprenez la photo en qualité plus basse, puis choisissez-la de nouveau.',
-			'fichiers.formatsPiece' => ({required Object taille}) => 'Une photo JPEG ou PNG, ${taille} Mo au plus. Une photo d\'iPhone est convertie avant l\'envoi.',
 			_ => null,
 		} ?? switch (path) {
+			'fichiers.tropLourd' => ({required Object taille}) => 'Ce fichier dépasse ${taille} Mo. Reprenez la photo en qualité plus basse, puis choisissez-la de nouveau.',
+			'fichiers.formatsPiece' => ({required Object taille}) => 'Une photo JPEG ou PNG, ${taille} Mo au plus. Une photo d\'iPhone est convertie avant l\'envoi.',
 			'fichiers.echecIndisponible' => 'Rewayah n\'a pas pu enregistrer votre photo pour le moment, même après deux nouveaux essais. Votre photo reste choisie : réessayez dans quelques minutes.',
 			'fichiers.echecReseau' => 'Votre photo n\'est pas parvenue jusqu\'à Rewayah, même après deux nouveaux essais : la connexion internet de cet appareil est coupée ou trop lente. Votre photo reste choisie : réessayez quand la connexion revient, ou passez sur un autre réseau (Wi-Fi par exemple).',
 			'fichiers.echecSession' => 'Votre session a expiré : Rewayah ne peut pas enregistrer votre photo sans elle. Déconnectez-vous, reconnectez-vous avec votre adresse, puis choisissez de nouveau la photo.',
@@ -70502,10 +71273,10 @@ extension on Traductions {
 			'priere.methodes.dubai' => 'Golfe',
 			'priere.methodes.moon_sighting_committee' => 'Moon Sighting Committee',
 			'priere.methodes.north_america' => 'ISNA (Amérique du Nord)',
-			'priere.methodes.kuwait' => 'Koweït',
-			'priere.methodes.qatar' => 'Qatar',
 			_ => null,
 		} ?? switch (path) {
+			'priere.methodes.kuwait' => 'Koweït',
+			'priere.methodes.qatar' => 'Qatar',
 			'priere.methodes.singapore' => 'Singapour',
 			'priere.methodes.tehran' => 'Téhéran',
 			'priere.methodes.turkey' => 'Diyanet (Turquie)',
@@ -71016,10 +71787,10 @@ extension on Traductions {
 			'recrutement.sallesCandidat.candidature' => 'Votre candidature',
 			'recrutement.sallesCandidat.connaissance' => 'Faisons connaissance',
 			'recrutement.sallesCandidat.equipe' => 'Bienvenue dans l\'équipe',
-			'recrutement.sallesCandidat.retenue' => 'Bonne nouvelle : l\'académie a retenu votre candidature. Prochaine étape : faisons connaissance.',
-			'recrutement.sallesCandidat.arrivee' => 'Bienvenue : vous entrez dans l\'équipe de l\'académie.',
 			_ => null,
 		} ?? switch (path) {
+			'recrutement.sallesCandidat.retenue' => 'Bonne nouvelle : l\'académie a retenu votre candidature. Prochaine étape : faisons connaissance.',
+			'recrutement.sallesCandidat.arrivee' => 'Bienvenue : vous entrez dans l\'équipe de l\'académie.',
 			'recrutement.paiement.inconnu' => 'Aucun moyen de versement déclaré',
 			'recrutement.paiement.aVerifier' => 'Moyen de versement à vérifier par l\'académie',
 			'recrutement.paiement.compatible' => 'Moyen de versement confirmé',
@@ -71173,7 +71944,7 @@ extension on Traductions {
 			'recrutement.accueil.lignes.cadreDetail' => 'Le cadre dit ce que l\'académie enseigne et comment. Vous le lisez en entier, puis vous l\'acceptez.',
 			'recrutement.accueil.lignes.accordsDetail' => 'Le contrat d\'enseignant, l\'avis sur les visites de contrôle et le code de conduite. Vous les lisez et vous les acceptez sur une seule page.',
 			'recrutement.accueil.lignes.pieceDetail' => 'Une photo nette de votre passeport ou de votre carte d\'identité, en cours de validité. Exemple : la page qui porte votre photo, entière et sans reflet.',
-			'recrutement.accueil.lignes.photoDetail' => 'Une photo de vous, de face. Elle sert à vous présenter aux familles, seulement avec votre accord.',
+			'recrutement.accueil.lignes.photoDetail' => 'Une photo de vous, de face. Dans l\'application, elle vous présente aux familles et aux élèves, sur la page « Nos enseignants ». Hors de l\'application, seulement avec votre accord.',
 			'recrutement.accueil.lignes.reponsesDetail' => 'Vos langues, votre récitation, vos disponibilités et votre versement. Vous pouvez enregistrer et revenir plus tard.',
 			'recrutement.accueil.praxis.pieceRefusee' => 'Votre pièce d\'identité n\'a pas été acceptée. Déposez-en une nouvelle.',
 			'recrutement.accueil.praxis.reste' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il reste ${n} élément à terminer dans votre dossier.', other: 'Il reste ${n} éléments à terminer dans votre dossier.', ), 
@@ -71187,17 +71958,12 @@ extension on Traductions {
 			'recrutement.accueil.messages.sections.libelle' => 'Rubriques des messages',
 			'recrutement.accueil.messages.sections.messages' => 'Messages',
 			'recrutement.accueil.messages.sections.annonces' => 'Annonces',
-			'recrutement.accueil.messages.sections.savoir' => 'À savoir',
 			'recrutement.accueil.messages.nonLus' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} message non lu', other: '${n} messages non lus', ), 
 			'recrutement.accueil.messages.annonces.lire' => ({required Object titre}) => 'Lire l\'annonce : ${titre}',
 			'recrutement.accueil.messages.annonces.vide' => 'Aucune annonce pour l\'instant. Les annonces de la direction s\'afficheront ici.',
-			'recrutement.accueil.messages.savoir.intro' => 'Les réponses aux questions des candidats, quand la direction les publiera.',
 			'recrutement.accueil.academie.titre' => 'L\'académie',
 			'recrutement.accueil.academie.annoncesVide' => 'Aucune annonce pour l\'instant. Les annonces de l\'académie s\'afficheront ici.',
 			'recrutement.accueil.academie.savoirTitre' => 'Ce qu\'il faut savoir',
-			'recrutement.accueil.academie.cours' => 'Le déroulement des cours',
-			'recrutement.accueil.academie.entretiens' => 'L\'organisation des entretiens',
-			'recrutement.accueil.academie.bientot' => 'S\'affichera ici quand la direction le rendra public.',
 			'recrutement.accueil.academie.reglages' => 'Réglages',
 			'recrutement.accueil.academie.reglagesLegende' => 'Langue, versement, retrait de la candidature',
 			'recrutement.accueil.retrait.arret' => 'L\'académie arrêtera d\'étudier votre dossier.',
@@ -71532,11 +72298,11 @@ extension on Traductions {
 			'recrutement.parcours.q.riwayat.options.ishaq.description' => 'Transmise d\'après Khalaf, le dixième lecteur',
 			'recrutement.parcours.q.riwayat.options.idris.libelle' => 'Idris',
 			'recrutement.parcours.q.riwayat.options.idris.description' => 'Transmise d\'après Khalaf, le dixième lecteur',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.parcours.q.ijazaPresentable.titre' => 'Avez-vous une ijaza ?',
 			'recrutement.parcours.q.ijazaPresentable.explication' => 'Une ijaza est une autorisation écrite, donnée par un maître, de transmettre le Coran. Qui a une ijaza a mémorisé, mais qui a mémorisé n\'a pas forcément une ijaza : c\'est une question à part.',
 			'recrutement.parcours.q.ijazaPresentable.court' => 'Ijaza',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.parcours.q.ijazaPresentable.options.oui.libelle' => 'Oui, j\'ai une ijaza à présenter',
 			'recrutement.parcours.q.ijazaPresentable.options.oui.description' => 'Vous pouvez la montrer en visio.',
 			'recrutement.parcours.q.ijazaPresentable.options.oui.explication' => 'Elle se montre pendant l\'entretien : vous n\'avez rien à envoyer maintenant.',
@@ -72046,11 +72812,11 @@ extension on Traductions {
 			'admin.candidatures.entretiensPremier.colonnes.debloque' => 'Débloque',
 			'admin.candidatures.entretiensPremier.colonnes.personnes' => 'Personnes',
 			'admin.candidatures.entretiensPremier.colonnes.heures' => 'Heures',
-			_ => null,
-		} ?? switch (path) {
 			'admin.candidatures.entretiensPremier.depuis' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Dossier en attente depuis ${n} jour', other: 'Dossier en attente depuis ${n} jours', ), 
 			'admin.candidatures.entretiensPremier.aujourdhui' => 'Dossier reçu aujourd\'hui',
 			'admin.candidatures.entretiensPremier.segment' => ({required Object cote, required Object tranche, required Object langue}) => '${cote} ${tranche}, en ${langue}',
+			_ => null,
+		} ?? switch (path) {
 			'admin.candidatures.entretiensPremier.cotes.garcons' => 'Garçons',
 			'admin.candidatures.entretiensPremier.cotes.filles' => 'Filles',
 			'admin.candidatures.entretiensPremier.cotes.hommes' => 'Hommes',
@@ -72560,11 +73326,11 @@ extension on Traductions {
 			'admin.candidatures.erreurs.titre' => 'Geste refusé',
 			'admin.candidatures.erreurs.nonConfirmeTitre' => 'Geste non confirmé',
 			'admin.candidatures.ecrireApres' => 'Écrire à la personne',
-			_ => null,
-		} ?? switch (path) {
 			'admin.candidatures.retours.accueillir' => 'La personne est accueillie dans l\'équipe.',
 			'admin.candidatures.retours.admettre' => 'La candidature est en Salle de vérification et d\'entretien.',
 			'admin.candidatures.retours.confirmerMoyen' => 'Le moyen de versement est confirmé.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.candidatures.retours.ecarterMoyen' => 'Le moyen de versement est écarté.',
 			'admin.candidatures.retours.debloquerVersement' => 'Le versement est débloqué.',
 			'admin.candidatures.retours.demanderComplement' => 'Le complément est demandé.',
@@ -73074,11 +73840,11 @@ extension on Traductions {
 			'admin.demandes.aucune' => 'Aucune demande en attente',
 			'admin.demandes.aucuneDetail' => 'Les demandes des familles, des élèves autonomes et des enseignants arrivent ici, la plus ancienne en premier.',
 			'admin.demandes.faitePar' => ({required Object date, required Object role}) => 'Demandée le ${date}, par ${role}',
-			_ => null,
-		} ?? switch (path) {
 			'admin.demandes.roleGuardian' => 'un tuteur',
 			'admin.demandes.roleTeacher' => 'un enseignant',
 			'admin.demandes.roleStudent' => 'un élève autonome',
+			_ => null,
+		} ?? switch (path) {
 			'admin.demandes.roleAdmin' => 'l\'administration',
 			'admin.demandes.roleController' => 'un contrôleur',
 			'admin.demandes.roleInconnu' => 'une partie au dossier',
@@ -73588,11 +74354,11 @@ extension on Traductions {
 			'admin.offres.formulaire.manqueLangue' => 'Choisissez la langue du cours',
 			'admin.offres.formulaire.horsLigne' => 'L\'offre pourra être créée quand la connexion sera revenue. Vos choix restent affichés.',
 			'admin.offres.formulaire.regles' => 'Les règles de l\'académie n\'ont pas pu être lues : le nombre de jours sera vérifié à l\'envoi.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.regroupements.titre' => 'Classes à ouvrir',
 			'admin.regroupements.sousTitre' => 'Les demandes des familles qui se ressemblent sont réunies : mêmes jours, même heure, même fuseau, même public, même langue.',
 			'admin.regroupements.tri' => 'Les demandes prêtes à ouvrir une classe d\'abord, puis les plus nombreuses.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.regroupements.indisponibleTitre' => 'Disponible au branchement serveur',
 			'admin.regroupements.indisponiblePhrase' => 'Les demandes réunies s\'afficheront ici dès le branchement serveur. D\'ici là, rien n\'est affiché : aucune demande n\'est inventée.',
 			'admin.regroupements.erreur' => 'Les demandes réunies n\'ont pas pu être affichées : il est possible que la lecture ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
@@ -74102,11 +74868,11 @@ extension on Traductions {
 			'admin.programmes.contenu.dureeTranche' => ({required Object tranche}) => 'Durée prévue pour les ${tranche}, en semaines',
 			'admin.programmes.contenu.dureeMoins' => ({required Object tranche}) => 'Une semaine de moins pour les ${tranche}',
 			'admin.programmes.contenu.dureePlus' => ({required Object tranche}) => 'Une semaine de plus pour les ${tranche}',
-			_ => null,
-		} ?? switch (path) {
 			'admin.programmes.contenu.dureeLecture' => ({required Object tranche, required Object prevue}) => '${tranche} : ${prevue} semaines prévues',
 			'admin.programmes.contenu.dateLimite' => ({required Object semaines}) => 'À finir en ${semaines} semaines au plus',
 			'admin.programmes.contenu.limiteTranche' => ({required Object tranche}) => 'Date limite de l\'étape pour les ${tranche}, en semaines',
+			_ => null,
+		} ?? switch (path) {
 			'admin.programmes.contenu.limiteMoins' => ({required Object tranche}) => 'Une semaine de moins à la date limite pour les ${tranche}',
 			'admin.programmes.contenu.limitePlus' => ({required Object tranche}) => 'Une semaine de plus à la date limite pour les ${tranche}',
 			'admin.programmes.contenu.publierIncoherent' => ({required Object niveau}) => 'La publication n\'a pas abouti : pour ${niveau}, la somme des durées prévues ou des dates limites des étapes ne fait pas celle du niveau. Corrigez les durées des étapes, puis publiez de nouveau.',
@@ -74616,11 +75382,11 @@ extension on Traductions {
 			'admin.praxis.questions.actionRepondre' => 'Répondre à Praxis',
 			'admin.praxis.questions.actionConversation' => 'Ouvrir la conversation',
 			'admin.praxis.questions.feuilleTitre' => 'Répondre à Praxis',
-			_ => null,
-		} ?? switch (path) {
 			'admin.praxis.questions.laQuestion' => 'La question de Praxis',
 			'admin.praxis.questions.champReponse' => 'Votre réponse (1 500 signes au plus)',
 			'admin.praxis.questions.aideReponse' => 'N\'écrivez que le fait à transmettre : Praxis le dira à la personne avec ses mots, dans la conversation.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.praxis.questions.reponseVide' => 'Écrivez la réponse avant de l\'envoyer.',
 			'admin.praxis.questions.envoyer' => 'Envoyer à Praxis',
 			'admin.praxis.questions.repondue' => 'Réponse enregistrée. Praxis reviendra vers la personne à son prochain passage.',
@@ -75130,11 +75896,11 @@ extension on Traductions {
 			'admin.finance.pol.apercuCapaciteAttente' => 'Cette classe n\'a aucune place : saisissez une capacité d\'au moins 1 élève pour voir l\'exemple.',
 			'admin.finance.pol.apercuIndisponible' => 'L\'aperçu n\'est pas encore disponible',
 			'admin.finance.pol.apercuIndisponibleDetail' => 'Le calcul de l\'aperçu n\'est pas encore branché : aucun montant n\'est estimé ici. Le brouillon reste modifiable.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.pol.apercuErreur' => 'Aperçu non calculé',
 			'admin.finance.pol.apercuErreurDetail' => 'Le calcul n\'est pas confirmé : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos saisies sont gardées : relancez le calcul.',
 			'admin.finance.pol.apercuHorsLigne' => 'Aperçu en attente',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.pol.apercuHorsLigneDetail' => 'L\'aperçu ne peut pas être calculé maintenant. Vos saisies sont gardées ; relancez le calcul dès que l\'envoi est de nouveau possible.',
 			'admin.finance.pol.apercuRecalculer' => 'Relancer le calcul',
 			'admin.finance.pol.apercuRecalcul' => 'Recalcul en cours',
@@ -75644,11 +76410,11 @@ extension on Traductions {
 			'admin.tirage.niveauAucun' => 'Aucun poids',
 			'admin.tirage.niveauNormal' => 'Poids normal',
 			'admin.tirage.niveauFort' => 'Poids fort',
-			_ => null,
-		} ?? switch (path) {
 			'admin.tirage.ciblesTitre' => 'Classes ou enseignants à cibler',
 			'admin.tirage.ciblesDetail' => 'Une cible est tirée en priorité quand sa séance est en direct. Elle n\'est jamais annoncée au contrôleur ni à l\'enseignant.',
 			'admin.tirage.aucuneCible' => 'Aucune cible : toutes les séances en direct ont les mêmes chances, au poids près.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.tirage.cibleClasse' => 'Classe',
 			'admin.tirage.cibleEnseignant' => 'Enseignant',
 			'admin.tirage.retirerCible' => ({required Object libelle}) => 'Retirer ${libelle}',
@@ -76158,11 +76924,11 @@ extension on Traductions {
 			'lieu.verifiee' => 'Ville vérifiée',
 			'lieu.nonVerifiee' => 'Ville à vérifier',
 			'lieu.verifier' => ({required Object deNom}) => 'Vérifier la ville ${deNom}',
-			_ => null,
-		} ?? switch (path) {
 			'lieu.villeVerifiee' => ({required Object deNom}) => 'La ville ${deNom} est vérifiée.',
 			'lieu.verifierEchec' => 'La vérification n\'est pas confirmée. Réessayez dans un instant.',
 			'lieu.incoherencesTitre' => 'Villes à vérifier',
+			_ => null,
+		} ?? switch (path) {
 			'lieu.incSansVille' => 'n\'a pas encore choisi sa ville',
 			'lieu.incFuseauDifferent' => 'son fuseau enregistré ne correspond pas à sa ville',
 			'lieu.incPaysDifferent' => 'son pays enregistré ne correspond pas au pays de sa ville',
@@ -76439,6 +77205,11 @@ extension on Traductions {
 			'compte.accessibilite' => 'Accessibilité',
 			'compte.animations' => 'Réduire les animations',
 			'compte.animationsDetail' => 'Limite les mouvements à l\'écran',
+			'compte.mouvementEtat.systeme' => 'Votre appareil demande de réduire les animations : l\'application les réduit.',
+			'compte.mouvementEtat.reduceMotion' => 'Votre appareil demande de réduire les mouvements : l\'application réduit les animations.',
+			'compte.mouvementEtat.preference' => 'Vous avez choisi « Réduire les animations » : l\'application les réduit.',
+			'compte.mouvementEtat.deuxSources' => 'Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l\'application les réduit. Tant que l\'appareil le demande, couper ce choix n\'y change rien.',
+			'compte.mouvementEtat.aucune' => 'Aucune demande de réduire les animations n\'est détectée sur cet appareil : l\'application les joue.',
 			'compte.effets' => 'Réduire les effets',
 			'compte.effetsDetail' => 'Limite les transparences et les ombres',
 			'compte.lisibiliteDetail' => 'La taille du texte suit le réglage de votre appareil.',
@@ -76670,10 +77441,10 @@ extension on Traductions {
 			'historique.seance.introuvablePhrase' => 'Cette séance ne figure pas dans l\'historique de votre foyer.',
 			'historique.observation.titreSansClasse' => ({required Object date}) => 'Observations du ${date}',
 			'historique.observation.blocResume' => 'Résumé',
-			'historique.observation.blocVisites' => 'Visites',
-			'historique.observation.observateur' => 'Observateur',
 			_ => null,
 		} ?? switch (path) {
+			'historique.observation.blocVisites' => 'Visites',
+			'historique.observation.observateur' => 'Observateur',
 			'historique.observation.vous' => 'Vous',
 			'historique.observation.eleve' => 'Élève',
 			'historique.observation.enseignant' => 'Enseignant',
@@ -76929,7 +77700,6 @@ extension on Traductions {
 			'eleve.coran.reprendreDetail' => ({required Object page}) => 'Tu en étais page ${page}',
 			'eleve.coran.chargement' => 'Le texte arrive',
 			'eleve.coran.indisponible' => 'Le texte n\'a pas pu être chargé',
-			'eleve.coran.indisponibleDetail' => 'Dès que le réseau revient, ta page se rouvre ici.',
 			'eleve.coran.reessayer' => 'Réessayer',
 			'eleve.coran.absent' => 'Cette page est vide',
 			'eleve.coran.absentDetail' => 'Le texte n\'a pas été installé sur cette page. Signale-le : ce n\'est pas toi.',
@@ -77185,9 +77955,9 @@ extension on Traductions {
 			'classe.pageTravail.aucunDetail' => 'Le travail donné par l\'enseignant apparaîtra ici.',
 			'classe.pageTravail.indisponible' => 'Le travail à préparer n\'est pas encore relié à cet espace.',
 			'classe.pageTravail.echeance' => ({required Object date}) => 'Échéance : ${date}',
-			'classe.pageTravail.nonCochable' => 'Marquer un travail comme fait n\'est pas encore possible ici.',
 			_ => null,
 		} ?? switch (path) {
+			'classe.pageTravail.nonCochable' => 'Marquer un travail comme fait n\'est pas encore possible ici.',
 			'classe.pageTravail.statut.aFaire' => 'À faire',
 			'classe.pageTravail.statut.enCours' => 'Commencé',
 			'classe.pageTravail.statut.fait' => 'Fait',
@@ -77355,7 +78125,7 @@ extension on Traductions {
 			'enseignant.bienvenue.versAttente' => 'Voir mon dossier',
 			'enseignant.bienvenue.erreur' => 'Votre profil n\'a pas pu être lu. Réessayez dans un instant.',
 			'enseignant.photo.titre' => 'Photo professionnelle',
-			'enseignant.photo.aide' => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Elle est visible des familles de vos élèves.',
+			'enseignant.photo.aide' => 'Votre photo est obligatoire : les familles ne confient pas leurs enfants à un inconnu sur internet. Dans l\'application, elle est visible des familles et des élèves, sur la page « Nos enseignants » et dans vos classes.',
 			'enseignant.photo.obligatoireLecteur' => 'Photo obligatoire',
 			'enseignant.photo.voile' => 'Une photo avec le niqab est acceptée.',
 			'enseignant.photo.notice' => 'N\'utilisez pas votre pièce d\'identité.',
@@ -77699,9 +78469,9 @@ extension on Traductions {
 			'enseignant.profil.enregistrer' => 'Enregistrer',
 			'enseignant.profil.enregistre' => 'Modification enregistrée',
 			'enseignant.profil.editionErreur' => 'La modification n\'a pas abouti. Réessayez dans un instant.',
-			'enseignant.profil.remuneration' => 'Rémunération',
 			_ => null,
 		} ?? switch (path) {
+			'enseignant.profil.remuneration' => 'Rémunération',
 			'enseignant.profil.revenus' => 'Mes revenus',
 			'enseignant.profil.revenusDetail' => 'Ce que vous rapportent vos séances, élève par élève',
 			'enseignant.profil.disponibilitesDetail' => 'Les jours et heures où vous pouvez enseigner',
@@ -78213,9 +78983,9 @@ extension on Traductions {
 			'tc.groupe.espace.roster' => 'Élèves de la classe',
 			'tc.groupe.espace.reprendreLeCours' => 'Reprendre le cours',
 			'tc.groupe.espace.introuvable' => 'Cette classe ne vous est pas ouverte',
-			'tc.groupe.espace.introuvableDetail' => 'Elle a peut-être été clôturée, ou elle concerne un autre profil.',
 			_ => null,
 		} ?? switch (path) {
+			'tc.groupe.espace.introuvableDetail' => 'Elle a peut-être été clôturée, ou elle concerne un autre profil.',
 			'tc.groupe.emplacement.nonBranche' => 'Bientôt disponible',
 			'tc.groupe.emplacement.nonBrancheDetail' => 'Ce contenu sera rattaché à cet espace prochainement.',
 			'tc.bibliotheque.titre' => 'Bibliothèque',
@@ -78305,6 +79075,57 @@ extension on Traductions {
 			'tc.bibliotheque.actif.ouvrirCoran' => 'Ouvrir dans le lecteur du Coran',
 			'tc.bibliotheque.actif.retire' => ({required Object titre}) => '« ${titre} » a été retiré',
 			'tc.bibliotheque.actif.retireDetail' => 'Votre enseignant a retiré ce document de la séance. Il n\'est plus accessible.',
+			'tc.coran.echecPage.titreArrivee' => ({required Object page}) => 'La page ${page} n\'est pas arrivée',
+			'tc.coran.echecPage.titreServeur' => ({required Object page}) => 'La page ${page} ne s\'ouvre pas pour l\'instant',
+			'tc.coran.echecPage.titreIntegrite' => ({required Object page}) => 'La page ${page} n\'a pas pu être vérifiée',
+			'tc.coran.echecPage.titreHorsLigne' => ({required Object page}) => 'La page ${page} n\'est pas encore gardée sur cet appareil',
+			'tc.coran.echecPage.reseau' => 'Ton appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessaie.',
+			'tc.coran.echecPage.reseauVous' => 'Votre appareil n\'a pas pu la recevoir : le réseau est peut-être lent ou coupé. Réessayez.',
+			'tc.coran.echecPage.serveur' => 'L\'académie a reçu ta demande mais n\'a pas pu donner la page. Ce n\'est pas ton réseau. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.serveurVous' => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.integrite' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.integriteVous' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.serveurEleveVous' => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.',
+			'tc.coran.echecPage.integriteEleveVous' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.',
+			'tc.coran.echecPage.inconnue' => 'Réessaie.',
+			'tc.coran.echecPage.inconnueVous' => 'Réessayez.',
+			'tc.coran.echecPage.horsLigne' => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.horsLigneVous' => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.salleReseau' => 'Votre appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.',
+			'tc.coran.echecPage.salleServeur' => 'L\'académie a reçu la demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.salleIntegrite' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.salleInconnue' => 'Le cours continue. Réessayez.',
+			'tc.coran.echecPage.salleTitreHorsLigne' => 'Vous êtes hors ligne',
+			'tc.coran.echecPage.salleHorsLigne' => ({required Object page}) => 'La page ${page} s\'affichera d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.compositionTitre' => ({required Object page}) => 'La page ${page} est arrivée sans sa composition de Médine',
+			'tc.coran.echecPage.compositionReseau' => 'Le texte est là, mais la composition n\'a pas pu être téléchargée : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.',
+			'tc.coran.echecPage.compositionServeur' => 'Le texte est là, mais l\'académie n\'a pas pu donner la composition. Ce n\'est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.compositionIntegrite' => 'Le texte est là, mais la composition reçue n\'est pas celle attendue ; elle n\'a pas été utilisée. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.compositionInconnue' => 'Le texte est là, mais la composition de Médine ne s\'affiche pas. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.',
+			'tc.coran.echecPage.salleAbsenteTitre' => ({required Object page}) => 'Le texte de la page ${page} n\'est pas installé',
+			'tc.coran.echecPage.salleAbsente' => 'Réessayer n\'y changera rien : la direction doit l\'installer. Prévenez-la.',
+			'tc.coran.echecPage.salleHorsEditionTitre' => ({required Object page}) => 'La page ${page} n\'existe pas dans cette édition',
+			'tc.coran.echecPage.salleHorsEdition' => 'L\'édition de Médine compte 604 pages.',
+			'tc.coran.echecPage.salleAttendreReseau' => 'Réessayez quand le réseau sera revenu.',
+			'tc.coran.echecPage.eleveServeur' => 'L\'académie a reçu la demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.',
+			'tc.coran.echecPage.eleveIntegrite' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.',
+			'tc.coran.echecPage.eleveAbsente' => 'Réessayer n\'y changera rien : le texte doit être installé. Dites-le à votre enseignant.',
+			'tc.coran.echecPage.eleveCompositionServeur' => 'Le texte est là, mais l\'académie n\'a pas pu donner la composition. Ce n\'est pas votre réseau. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.',
+			'tc.coran.echecPage.eleveCompositionIntegrite' => 'Le texte est là, mais la composition reçue n\'est pas celle attendue ; elle n\'a pas été utilisée. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.',
+			'tc.coran.echecPage.eleveCompositionInconnue' => 'Le texte est là, mais la composition de Médine ne s\'affiche pas. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.',
+			'tc.coran.echecPage.eleveTuReseau' => 'Ton appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.',
+			'tc.coran.echecPage.eleveTuServeur' => 'L\'académie a reçu ta demande mais n\'a pas pu donner la page. Ce n\'est pas ton réseau. Le cours continue. Réessaie dans un instant ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.eleveTuIntegrite' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.eleveTuInconnue' => 'Le cours continue. Réessaie.',
+			'tc.coran.echecPage.eleveTuTitreHorsLigne' => 'Tu es hors ligne',
+			'tc.coran.echecPage.eleveTuAttendreReseau' => 'Réessaie quand le réseau sera revenu.',
+			'tc.coran.echecPage.eleveTuAbsente' => 'Réessayer n\'y changera rien : le texte doit être installé. Dis-le à ton enseignant.',
+			'tc.coran.echecPage.eleveTuCompositionReseau' => 'Le texte est là, mais la composition n\'a pas pu être téléchargée : le réseau est peut-être lent ou coupé. Le cours continue. Réessaie.',
+			'tc.coran.echecPage.eleveTuCompositionServeur' => 'Le texte est là, mais l\'académie n\'a pas pu donner la composition. Ce n\'est pas ton réseau. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.eleveTuCompositionIntegrite' => 'Le texte est là, mais la composition reçue n\'est pas celle attendue ; elle n\'a pas été utilisée. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.eleveTuCompositionInconnue' => 'Le texte est là, mais la composition de Médine ne s\'affiche pas. Le cours continue. Réessaie ; si rien ne change, dis-le à ton enseignant.',
+			'tc.coran.echecPage.presentation' => ({required Object page}) => 'La page ${page} n\'a pas pu être lue. Rien n\'a été envoyé à votre classe.',
+			'tc.coran.echecPage.presentationVide' => ({required Object page}) => 'La page ${page} n\'a pas de texte installé. Rien n\'a été envoyé à votre classe.',
 			'tc.coran.modes.mushaf' => 'Page du mushaf',
 			'tc.coran.modes.verset' => 'Lecture agrandie',
 			'tc.coran.modes.focus' => 'Focus',
@@ -78676,6 +79497,8 @@ extension on Traductions {
 			'tc.parcours.postCours.toutEstNominal' => 'Rien ne demande votre attention.',
 			'tc.parcours.postCours.reprise' => 'Reprise proposée',
 			'tc.parcours.postCours.repriseInconnue' => 'Aucune position de reprise connue pour cette séance.',
+			_ => null,
+		} ?? switch (path) {
 			'tc.parcours.postCours.travail' => 'Travail proposé',
 			'tc.parcours.postCours.travailAucun' => 'Aucun travail proposé pour l\'instant.',
 			'tc.parcours.postCours.valider' => 'Valider',
@@ -78728,8 +79551,6 @@ extension on Traductions {
 			'adulte.recharge.total' => 'Total à payer',
 			'adulte.recharge.payer' => ({required Object montant}) => 'Payer ${montant}',
 			'adulte.recharge.horsLignePayer' => 'Vous pourrez payer quand la connexion sera revenue.',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.recharge.paiementEchecTitre' => 'Le paiement n\'a pas été confirmé.',
 			'adulte.recharge.paiementEchecPhrase' => 'Vérifiez avant de réessayer.',
 			'adulte.recharge.paiementIndisponibleTitre' => 'Paiement pas encore disponible',
@@ -79190,6 +80011,8 @@ extension on Traductions {
 			'motifs.derogation.aucuneClasse' => 'Aucune classe appropriée',
 			'motifs.derogation.avance' => 'Progression plus rapide que la classe',
 			'motifs.derogation.enseignant' => 'Décision de l\'enseignant',
+			_ => null,
+		} ?? switch (path) {
 			'motifs.derogation.direction' => 'Accord de la direction pédagogique',
 			'motifs.cloreException.stables' => 'Prérequis désormais stables',
 			'motifs.cloreException.classe' => 'Élève placé dans une classe adaptée',
@@ -79242,8 +80065,6 @@ extension on Traductions {
 			'suiviFamille.toutFait' => 'Toutes les étapes sont franchies.',
 			'suiviFamille.voirSuivi' => 'Voir le suivi',
 			'suiviFamille.vide' => 'Aucune demande pour le moment.',
-			_ => null,
-		} ?? switch (path) {
 			'suiviFamille.faireDemande' => 'Faire une demande',
 			'suiviFamille.erreur' => 'Le suivi n\'a pas pu être chargé. Réessayez.',
 			'suiviFamille.sansDonnees' => 'vos demandes',
@@ -79704,6 +80525,8 @@ extension on Traductions {
 			'com.messages.ligne.sansMessage' => 'Aucun message',
 			'com.messages.ligne.dateCourte' => ({required Object numero, required Object mois}) => '${numero} ${mois}',
 			'com.messages.noms.avecFonction' => ({required Object nom, required Object fonction}) => '${nom}, ${fonction}',
+			_ => null,
+		} ?? switch (path) {
 			'com.messages.noms.deux' => ({required Object premier, required Object second}) => '${premier} et ${second}',
 			'com.messages.noms.plusieurs' => ({required Object premier, required Object nombre}) => '${premier} et ${nombre} autres personnes',
 			'com.messages.noms.surObjet' => ({required Object objet}) => 'Conversation sur ${objet}',
@@ -79746,6 +80569,11 @@ extension on Traductions {
 			'com.messages.images.enregistrer' => 'Enregistrer l\'image',
 			'com.messages.images.enregistree' => 'Image enregistrée',
 			'com.messages.images.enregistrementEchec' => 'L\'enregistrement de l\'image n\'est pas confirmé. Votre appareil ou votre navigateur a refusé le fichier : réessayez dans un instant.',
+			'com.messages.images.enregistrementServeur' => 'Le stockage des images n\'a pas rendu cette photo pour le moment : ce n\'est pas votre appareil. Réessayez dans quelques minutes.',
+			'com.messages.images.enregistrementReseau' => 'L\'image n\'a pas pu être récupérée pour être enregistrée. Réessayez dans un instant.',
+			'com.messages.images.enregistrementDelai' => 'L\'image a mis trop de temps à arriver. Réessayez dans un instant.',
+			'com.messages.images.enregistrementLimite' => 'Beaucoup de photos ont été ouvertes dans l\'heure : l\'image ne peut pas être enregistrée pour le moment. Réessayez dans quelques minutes.',
+			'com.messages.images.enregistrementAbsente' => 'Cette image n\'est plus disponible : elle ne peut pas être enregistrée.',
 			'com.messages.images.imageJointe' => 'Image jointe au message',
 			'com.messages.images.chargement' => 'Chargement de l\'image',
 			'com.messages.images.envoiEnCours' => ({required Object pourcent}) => 'Envoi de l\'image : ${pourcent} %',
@@ -79756,14 +80584,24 @@ extension on Traductions {
 			'com.messages.images.texteCopie' => 'Texte copié',
 			'com.messages.images.actionsMessage' => 'Actions du message',
 			'com.messages.images.aimeParVous' => 'Aimé par vous',
-			_ => null,
-		} ?? switch (path) {
 			'com.messages.images.aimes' => ({required Object n}) => 'J\'aime : ${n}',
 			'com.messages.images.coeurEchec' => 'Votre « J\'aime » n\'est pas confirmé. Réessayez dans un instant.',
 			'com.messages.images.photoApercu' => 'Photo',
 			'com.messages.images.nonConfirmeToucher' => 'Non confirmé · Toucher pour réessayer',
+			'com.messages.images.envoiAttente' => 'Cette photo n\'est pas encore arrivée.',
+			'com.messages.images.abandonReseau' => 'La photo n\'a pas été supprimée. Réessayez dans un instant.',
+			'com.messages.images.abandonServeur' => 'La photo n\'a pas été supprimée : le serveur ne l\'a pas permis pour le moment. Réessayez dans quelques minutes.',
+			'com.messages.images.abandonDelai' => 'La suppression n\'a pas été confirmée à temps. Réessayez dans un instant.',
+			'com.messages.images.abandonEnCours' => 'La photo n\'a pas été supprimée : son envoi est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.',
+			'com.messages.images.abandonIndisponible' => 'La photo n\'a pas été supprimée : elle n\'est plus en attente d\'envoi. Rouvrez la conversation pour la voir telle qu\'elle est.',
+			'com.messages.images.abandonApplication' => 'La photo n\'a pas été supprimée : l\'application n\'a pas pu faire la demande. Fermez puis rouvrez la conversation, puis réessayez.',
+			'com.messages.images.envoiInabouti' => 'L\'envoi de cette photo n\'a pas abouti.',
 			'com.messages.images.supprimerEchec' => 'Supprimer',
 			'com.messages.images.actionsEchec' => 'Actions du message non confirmé',
+			'com.messages.images.affichageEchec' => 'La photo ne s\'affiche pas pour le moment.',
+			'com.messages.images.choixRefuse' => 'L\'accès à vos photos est refusé. Autorisez-le dans les réglages de votre appareil, puis réessayez.',
+			'com.messages.images.choixEchec' => 'Le choix de la photo n\'a pas abouti. Fermez la fenêtre de choix si elle est encore ouverte, puis réessayez.',
+			'com.messages.images.preparationBloquee' => 'La photo n\'a pas pu être préparée sur votre appareil. Réessayez, ou choisissez une autre photo.',
 			'com.messages.images.refus.demandeInvalide' => 'Cette image n\'est pas confirmée : ses dimensions ou son format ne sont pas ceux attendus. Choisissez une autre photo.',
 			'com.messages.images.refus.typeRefuse' => 'Ce type de fichier n\'est pas accepté. Choisissez une photo JPEG, PNG ou WebP.',
 			'com.messages.images.refus.imageTropLourde' => 'Cette image est trop lourde, même après réduction. Choisissez une photo plus légère.',
@@ -79772,6 +80610,7 @@ extension on Traductions {
 			'com.messages.images.refus.limiteHoraire' => 'Vous avez envoyé 20 images dans l\'heure : c\'est la limite. Réessayez dans une heure.',
 			'com.messages.images.refus.dejaUneImage' => 'Ce message a déjà reçu son image, ou son dépôt a été abandonné. Écrivez un nouveau message pour joindre une image.',
 			'com.messages.images.refus.depotIndisponible' => 'Le dépôt de cette image n\'est plus valable (trop ancien, ou déjà terminé). Écrivez un nouveau message pour joindre l\'image.',
+			'com.messages.images.refus.depotEnCours' => 'Le dépôt de cette image est peut-être encore en cours depuis un autre appareil. Réessayez dans quelques minutes.',
 			'com.messages.images.refus.contenuDifferent' => 'Ce fichier n\'est pas une image du type annoncé. Choisissez une vraie photo.',
 			'com.messages.images.refus.objetIntrouvable' => 'L\'image n\'est pas arrivée entière sur le serveur. Réessayez.',
 			'com.messages.images.refus.stockageIndisponible' => 'Le stockage des images n\'a pas pris l\'envoi pour le moment : ce n\'est pas votre appareil. Réessayez dans quelques minutes.',
@@ -79781,6 +80620,7 @@ extension on Traductions {
 			'com.messages.images.refus.reseau' => 'Il est possible que l\'image ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'com.messages.images.refus.imageTropGrosse' => 'Cette photo pèse plus de 15 Mo, ou reste trop lourde après réduction. Choisissez-en une plus légère.',
 			'com.messages.images.refus.imageIllisible' => 'Cette photo ne peut pas être lue. Choisissez une autre photo.',
+			'com.messages.images.refus.limiteLecture' => 'Beaucoup de photos ont été ouvertes dans l\'heure : cette photo ne s\'affiche pas pour le moment. Touchez « Réessayer » dans quelques minutes.',
 			'com.messages.demo.choisirRole' => 'Choisissez le point de vue de cette démonstration.',
 			'com.messages.demo.roles.tuteur' => 'Famille',
 			'com.messages.demo.roles.enseignant' => 'Enseignant',
@@ -80199,6 +81039,8 @@ extension on Traductions {
 			'com.studio.demo.f.fonctionDirection' => 'Direction',
 			'com.studio.demo.f.mariam' => 'Mariam',
 			'com.studio.demo.f.fonctionCoordination' => 'Coordination générale',
+			_ => null,
+		} ?? switch (path) {
 			'com.studio.demo.f.youssef' => 'Youssef',
 			'com.studio.demo.f.fonctionProduit' => 'Produit et technique',
 			'com.studio.demo.f.amina' => 'Amina',
@@ -80270,8 +81112,6 @@ extension on Traductions {
 			'com.annonces.simple.publics.tous' => 'Tout le monde',
 			'com.annonces.simple.publics.enseignants' => 'Tous les enseignants',
 			'com.annonces.simple.publics.candidats' => 'Candidats en cours',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.simple.publics.candidatsAdmis' => 'Candidats admis',
 			'com.annonces.simple.publics.familles' => 'Familles (parents et tuteurs)',
 			'com.annonces.simple.publics.eleves' => 'Élèves',
@@ -80713,6 +81553,8 @@ extension on Traductions {
 			'comptable.aujourdhui.accesAlimenter' => 'Alimenter la Réserve stratégique',
 			'comptable.aujourdhui.accesRapports' => 'Voir les rapports',
 			'comptable.aujourdhui.titre' => 'Aujourd\'hui',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.aujourdhui.sousTitre' => 'Que dois-je faire maintenant ?',
 			'comptable.aujourdhui.attention' => 'À traiter et alertes',
 			'comptable.aujourdhui.aTraiter' => 'À traiter aujourd\'hui',
@@ -80784,8 +81626,6 @@ extension on Traductions {
 			'comptable.paiements.confirmation.validationDemandeePhrase' => 'Une autre personne habilitée validera ce paiement. Il ne part pas avant sa décision.',
 			'comptable.paiements.confirmation.validationEchouee' => 'La demande de validation n\'a pas abouti. Réessayez : elle ne sera enregistrée qu\'une fois.',
 			'comptable.paiements.filtres.tous' => 'Tous',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.paiements.filtres.enseignants' => 'Enseignants',
 			'comptable.paiements.filtres.contractuels' => 'Contractuels',
 			'comptable.paiements.filtres.statut' => 'Statut',
@@ -81227,6 +82067,8 @@ extension on Traductions {
 			'comptable.contractuels.ongletHistorique' => 'Historique',
 			'comptable.contractuels.ongletsLecteur' => 'Vue des obligations',
 			'comptable.contractuels.colonneBeneficiaire' => 'Bénéficiaire',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.contractuels.colonneObjet' => 'Objet',
 			'comptable.contractuels.colonneMontant' => 'Montant',
 			'comptable.contractuels.colonneEcheance' => 'Échéance',
@@ -81298,8 +82140,6 @@ extension on Traductions {
 			'comptable.contractuels.sousTitre' => 'Les montants sont définis à la création de l\'obligation, figés après approbation.',
 			'comptable.contractuels.nouvelle' => 'Nouvelle obligation',
 			'comptable.contractuels.detailTitre' => 'Obligation',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.validation.sousTitre' => 'Les demandes du Comptable qui attendent la décision d\'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.',
 			'comptable.validation.aDecider' => 'À décider',
 			'comptable.validation.decidees' => 'Décidées récemment',
@@ -81741,6 +82581,8 @@ extension on Traductions {
 			'juridique.conditions.s4.blocs.3' => 'Il n\'y a pas d\'essai gratuit. Pendant le délai de rétractation, qui court à partir du paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).',
 			'juridique.conditions.s4.blocs.4' => 'Sans paiement, l\'élève n\'a plus accès aux séances ni aux ressources. Son espace reste ouvert pour voir son profil, son historique et payer.',
 			'juridique.conditions.s4.blocs.5' => 'Pour arrêter, être remboursé ou payer en retard, voir le texte Annulation et remboursement.',
+			_ => null,
+		} ?? switch (path) {
 			'juridique.conditions.s5.titre' => '5. Respect en séance',
 			'juridique.conditions.s5.blocs.0' => 'Chacun se comporte avec respect envers l\'enseignant et les autres élèves, par ses mots comme par ses gestes.',
 			'juridique.conditions.s6.titre' => '6. Vos informations',
@@ -81812,8 +82654,6 @@ extension on Traductions {
 			'juridique.confidentialite.s5.blocs.2' => 'Une mention rappelle dans la salle qu\'une visite de contrôle est possible.',
 			'juridique.confidentialite.s6.titre' => '6. Où sont vos informations',
 			'juridique.confidentialite.s6.blocs.0' => 'Nous utilisons un hébergeur de pages web, une base de données avec la connexion des comptes, un service de visio, un stockage privé pour les fichiers, un prestataire de paiement et un service de rapports d\'erreurs. Ils traitent vos informations pour nous, pour ces seules raisons.',
-			_ => null,
-		} ?? switch (path) {
 			'juridique.confidentialite.s6.blocs.1' => 'Pour protéger la connexion contre les robots, nous utilisons Cloudflare Turnstile (Cloudflare, Inc.). Au moment de la vérification, Cloudflare traite votre adresse IP et des informations techniques sur votre navigateur, uniquement pour ce contrôle et sans cookie publicitaire. Base légale : notre intérêt légitime à sécuriser le service.',
 			'juridique.confidentialite.s6.blocs.2' => 'Pour lire et répondre, l\'assistant s\'appuie sur un fournisseur d\'intelligence artificielle. Aujourd\'hui, il s\'agit d\'Anthropic PBC (Claude), entreprise établie aux États-Unis. L\'académie peut aussi recourir, aux mêmes conditions, à Google LLC (Gemini) ou à OpenAI (ChatGPT), établies aux États-Unis ; le fournisseur utilisé est toujours indiqué ici. Les messages que l\'assistant lit sont transmis au fournisseur pour cette seule raison. Ils ne servent pas à entraîner ses modèles et sont effacés chez lui au plus tard après 30 jours. Ce transfert hors de l\'Union européenne est encadré par les clauses contractuelles types de la Commission européenne. Nous gardons pendant 12 mois une trace de ce que l\'assistant a envoyé, jamais du texte des messages que vous écrivez. La base légale est notre intérêt légitime à vous répondre rapidement.',
 			'juridique.confidentialite.s7.titre' => '7. Combien de temps',
@@ -82255,6 +83095,8 @@ extension on Traductions {
 			'n1.regles.portee.touteAudience' => 'Toute l\'académie, un public ou une classe',
 			'n1.regles.portee.saClasse' => 'Sa classe seulement',
 			'n1.alertes.signalement' => ({required Object categorie, required Object matricule, required Object note}) => '${categorie} : signalement pour l\'élève ${matricule}. Note interne : « ${note} »',
+			_ => null,
+		} ?? switch (path) {
 			'i1.invitations.aideEmail' => 'Le code est créé pour cette adresse et part aussitôt par e-mail, avec le lien d\'inscription. Vous pouvez aussi le transmettre de votre côté.',
 			'i1.invitations.creee' => ({required Object code, required Object email}) => 'Invitation créée. L\'e-mail avec le code ${code} part vers ${email}.',
 			'i1.invitations.dejaInvite' => 'Une invitation est déjà active pour cette adresse. Elle est dans la liste ci-dessous ; son e-mail ne repart pas une seconde fois.',
@@ -82326,8 +83168,6 @@ extension on Traductions {
 			'snt.planning.feuilleTitre' => 'Fixer la nouvelle date',
 			'snt.planning.feuilleSeance' => ({required Object classe, required Object quand}) => 'Classe ${classe}, séance prévue le ${quand}',
 			'snt.planning.feuilleContexte' => ({required Object enseignant, required Object minutes}) => 'La nouvelle séance se tient avec ${enseignant}, l\'enseignant de la classe, et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.',
-			_ => null,
-		} ?? switch (path) {
 			'snt.planning.feuilleContexteSansNom' => ({required Object minutes}) => 'La nouvelle séance se tient avec l\'enseignant de la classe et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.',
 			'snt.planning.jour' => 'Jour de la nouvelle séance',
 			'snt.planning.heure' => 'Heure',
@@ -82769,6 +83609,8 @@ extension on Traductions {
 			'push1.evenements.creneauPersonnalise' => 'Un horaire personnalisé est demandé.',
 			'push1.evenements.pieceIdentite' => 'Une pièce d\'identité est à vérifier.',
 			'push1.evenements.messageCandidat' => 'Un candidat vous a écrit : répondez-lui dans Messages.',
+			_ => null,
+		} ?? switch (path) {
 			'push1.evenements.signalementEleve' => 'Un signalement attend votre décision.',
 			'push1.evenements.suppressionCompte' => 'Une suppression de compte est demandée.',
 			'push1.evenements.personneEnSalle' => 'Personne n\'est dans la salle d\'une classe : trouvez un remplaçant.',
@@ -82840,8 +83682,6 @@ extension on Traductions {
 			'suiviPedagogique.etapeEnCours' => 'En cours',
 			'suiviPedagogique.etapeAVenir' => 'À venir',
 			'suiviPedagogique.sourates' => 'Sourates des bases validées',
-			_ => null,
-		} ?? switch (path) {
 			'suiviPedagogique.souratesDe' => ({required Object validees, required Object total}) => '${validees} sur ${total}',
 			'suiviPedagogique.revision' => 'Révision par semaine',
 			'suiviPedagogique.revisionHeures' => ({required Object heures}) => '${heures} h',
@@ -83018,7 +83858,7 @@ extension on Traductions {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '${prenom} : tout est prêt. Premier cours : ${quand}',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '${prenom} : tout est prêt.',
 			'suiviAttente.presentation.titre' => 'Ce que les familles voient de vous',
-			'suiviAttente.presentation.phrase' => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.',
+			'suiviAttente.presentation.phrase' => 'Les familles de vos classes voient déjà votre civilité, votre prénom, la langue du cours et votre photo. Les familles et les élèves de l\'académie voient aussi, sur la page « Nos enseignants », votre prénom et l\'initiale de votre nom, votre photo, vos langues, le pays de votre fuseau horaire, votre mot de présentation et le parcours coranique déclaré à votre candidature. Ce réglage ne concerne que la carte du suivi de leur demande : vous choisissez d\'y montrer aussi votre pays de résidence et un mot de présentation, quand vous les avez saisis.',
 			'suiviAttente.presentation.montrer' => 'Montrer mon pays de résidence et mon mot sur la carte du suivi',
 			'suiviAttente.presentation.paysOrigine' => 'Pays d\'origine',
 			'suiviAttente.presentation.paysResidence' => 'Pays de résidence',
@@ -83283,6 +84123,8 @@ extension on Traductions {
 			'pause.refus.inconnu' => 'La demande n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.',
 			'onboarding.chapitres.quiApprend' => 'Qui apprend',
 			'onboarding.chapitres.niveau' => 'Où en est le niveau',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.chapitres.cours' => 'Vos cours',
 			'onboarding.chapitres.demande' => 'Votre demande',
 			'onboarding.chapitres.lu' => ({required Object n, required Object nom}) => '${n}/4 · ${nom}',
@@ -83354,8 +84196,6 @@ extension on Traductions {
 			'onboarding.famille.ajouter' => 'Ajouter un autre élève',
 			'onboarding.famille.aussi' => 'Je m’inscris aussi comme élève',
 			'onboarding.niveau.dit' => 'Répondez au plus juste : un enseignant vérifiera lors de la première séance.',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.niveau.titreMoi' => 'Où en êtes-vous aujourd\'hui ?',
 			'onboarding.niveau.titre' => ({required Object prenom}) => 'Où en est ${prenom} aujourd\'hui ?',
 			'onboarding.niveau.moi.debut' => 'Je débute avec les lettres',
@@ -83797,6 +84637,8 @@ extension on Traductions {
 			'ge.equipe.collaborateur.capacites.defautNon' => 'Par défaut : non',
 			'ge.equipe.collaborateur.capacites.sourceDefaut' => 'Valeur par défaut',
 			'ge.equipe.collaborateur.capacites.sourceDonnee' => ({required Object par, required Object date}) => 'Donnée par ${par}, le ${date}',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.capacites.sourceRetiree' => ({required Object par, required Object date}) => 'Retirée par ${par}, le ${date}',
 			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'Donnée par la direction',
 			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'Retirée par la direction',
@@ -83868,8 +84710,6 @@ extension on Traductions {
 			'ge.equipe.refus.autre' => 'Le serveur a refusé le geste. Rien n\'a été changé.',
 			'ge.equipe.refus.compte_famille' => 'Cette adresse est celle d\'un compte de famille (tuteur ou élève) : il ne peut pas rejoindre l\'équipe. Invitez une autre adresse e-mail.',
 			'ge.equipe.refus.candidat_pas_admis' => 'Cette personne est encore candidate : son compte n\'est pas ouvert. Invitez-la quand elle sera acceptée.',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.refus.compte_pas_actif' => 'Le compte de cette personne n\'est pas ouvert. Invitez-la quand il le sera.',
 			'ge.equipe.refus.capacite_non_detenue' => 'Vous ne pouvez donner que les capacités que vous avez vous-même. Décochez celle-ci, ou demandez-la d\'abord à la direction.',
 			'ge.equipe.refus.invitation_close' => 'Cette invitation n\'est plus en attente. Rechargez la page pour voir ce qui s\'est passé.',
@@ -84311,6 +85151,8 @@ extension on Traductions {
 			'ge.inscriptions.rechercher' => 'Rechercher une demande',
 			'ge.inscriptions.rechercheAide' => 'Nom, e‑mail, matricule ou référence',
 			'ge.inscriptions.filtres.type' => 'Type',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.filtres.typeTous' => 'Toutes les demandes',
 			'ge.inscriptions.filtres.typeFamille' => 'Familles',
 			'ge.inscriptions.filtres.typeAdulte' => 'Élèves adultes',
@@ -84382,8 +85224,6 @@ extension on Traductions {
 			'ge.inscriptions.whatsapp' => 'WhatsApp de la famille',
 			'ge.placement.titre' => ({required Object prenom}) => 'Placer ${prenom}',
 			'ge.placement.titreAcceptation' => 'Accepter et placer',
-			_ => null,
-		} ?? switch (path) {
 			'ge.placement.titreGroupe' => ({required Object n}) => 'Placer ${n} élèves',
 			'ge.placement.contexte' => 'Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l\'apprenant est accepté et attend une classe.',
 			'ge.placement.contexteGroupe' => 'Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.',
@@ -84825,6 +85665,8 @@ extension on Traductions {
 			'ge.familles.col.etat' => 'État',
 			'ge.familles.col.responsable' => 'Responsable',
 			'ge.familles.etat.demandeEnvoyee' => 'Demande envoyée',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.etat.aCompleter' => 'À compléter',
 			'ge.familles.etat.active' => 'Active',
 			'ge.familles.etat.activeSignal' => 'Active avec un signal',
@@ -84896,8 +85738,6 @@ extension on Traductions {
 			'nomsDoubles.nomDansPrenomEnfant' => ({required Object nom, required Object prenom}) => 'Le nom ${nom} est déjà dans le prénom. Garder seulement « ${prenom} » comme prénom ?',
 			'nomsDoubles.prenomRepeteSoi' => ({required Object prenom}) => 'Votre prénom est écrit « ${prenom} », avec le même mot deux fois. Est-ce voulu ?',
 			'nomsDoubles.prenomRepeteEnfant' => ({required Object prenom}) => 'Le prénom est écrit « ${prenom} », avec le même mot deux fois. Est-ce voulu ?',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.ouiNomSoi' => 'Oui, c\'est mon nom',
 			'nomsDoubles.ouiNomEnfant' => 'Oui, c\'est son nom',
 			'nomsDoubles.ouiPrenomSoi' => 'Oui, c\'est mon prénom',
@@ -85324,6 +86164,144 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
+			'guideCandidat.titre' => 'Le guide de l\'enseignant',
+			'guideCandidat.phrase' => 'À lire en premier : la paie, les heures, l\'attente d\'une classe et nos règles. Environ 15 minutes.',
+			'guideCandidat.lu' => 'Lu',
+			'guideCandidat.pasLu' => 'Pas encore lu',
+			'guideCandidat.lire' => 'Lire le guide',
+			'guideCandidat.relire' => 'Relire le guide',
+			'avantSalle.titre' => 'Avant la classe',
+			'avantSalle.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.',
+			'avantSalle.demanderEntree' => 'Demander à entrer',
+			'avantSalle.tu.revenirAvant' => 'Ce cours ne t\'est pas encore ouvert. Reviens à partir de 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.',
+			'avantSalle.tu.intro' => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.',
+			'avantSalle.tu.essaiTitre' => 'Ta caméra et ton micro',
+			'avantSalle.tu.microTitre' => 'Niveau de ton micro',
+			'avantSalle.tu.essaiRien' => 'L\'essai reste sur cet appareil. Le navigateur peut te demander l\'accès à la caméra et au micro : accepte.',
+			'avantSalle.tu.essaiRefus' => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorise-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie.',
+			_ => null,
+		} ?? switch (path) {
+			'avantSalle.tu.essaiAucunMicro' => 'Aucun micro ne s\'ouvre sur cet appareil. Branche des écouteurs avec micro, ou essaie un autre appareil, puis réessaie.',
+			'avantSalle.tu.cameraAucune' => 'Aucune caméra ne s\'ouvre. Tu pourras suivre le cours à la voix.',
+			'avantSalle.tu.cameraRefusee' => 'Le navigateur refuse l\'accès à la caméra. Autorise-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessaie. Le micro fonctionne.',
+			'avantSalle.tu.microParlez' => 'Parle : la barre bouge si ton micro t\'entend.',
+			'avantSalle.tu.horsLigne' => 'Tu es hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
+			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'Tu peux essayer ta caméra et ton micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
+			'avantSalle.tu.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.',
+			'avantSalle.tu.conseils.calme' => 'Installe-toi dans un endroit calme, loin de la télévision et des bruits de la maison.',
+			'avantSalle.tu.conseils.ecouteurs' => 'Avec des écouteurs, tu entends mieux l\'enseignant, et la classe n\'entend pas d\'écho.',
+			'avantSalle.tu.conseils.eau' => 'Garde un verre d\'eau près de toi : réciter longtemps fatigue la voix.',
+			'avantSalle.tu.conseils.posture' => 'Assieds-toi le dos droit, l\'écran à hauteur des yeux : ta voix porte mieux.',
+			'avantSalle.tu.conseils.lumiere' => 'Place la lumière devant toi, pas derrière : l\'enseignant voit ton visage.',
+			'avantSalle.tu.conseils.batterie' => 'Branche ton appareil, ou vérifie sa batterie, avant le début du cours.',
+			'avantSalle.tu.conseils.page' => 'Ouvre ta page avant l\'heure : le cours commence plus vite.',
+			'avantSalle.essayerBouton' => 'Essayer la caméra et le micro',
+			'avantSalle.essayerAvec' => ({required Object prenom}) => 'Essayer la caméra et le micro avec ${prenom}',
+			'avantSalle.essayerLecteur' => ({required Object classe}) => '${classe} : essayer la caméra et le micro avant l\'ouverture',
+			'avantSalle.phaseCourt' => 'Essai possible',
+			'avantSalle.phaseLigne' => ({required Object reste}) => 'Essai possible · ${reste}',
+			'avantSalle.haloTitre' => 'Essai de la caméra et du micro possible',
+			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La salle ouvre à ${classe}.',
+			'avantSalle.entreeEssai' => ({required Object duree}) => 'Vous pouvez essayer votre caméra et votre micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
+			'avantSalle.intro' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé : personne ne vous voit ni ne vous entend.',
+			'avantSalle.introSansEssai' => 'La salle n\'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.',
+			'avantSalle.introEncadrement' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé avec la classe : personne ne vous voit ni ne vous entend.',
+			'avantSalle.conseilsEncadrement.ecouteurs' => 'Avec des écouteurs, la classe n\'entend pas d\'écho.',
+			'avantSalle.conseilsEncadrement.lumiere' => 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.',
+			'avantSalle.retour' => 'Retour',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'La salle ouvre à ${heure}',
+			'avantSalle.dansUneMinute' => 'Dans moins d\'une minute',
+			'avantSalle.dansMinutes' => ({required Object n}) => 'Dans ${n} min',
+			'avantSalle.ouverte' => 'La salle est ouverte.',
+			'avantSalle.rejoindre' => 'Rejoindre la salle',
+			'avantSalle.horsLigne' => 'Vous êtes hors ligne. La salle ne pourra pas s\'ouvrir sur cet appareil tant que la connexion n\'est pas revenue.',
+			'avantSalle.revenirAvant' => 'Ce cours ne vous est pas encore ouvert. Revenez à partir de 20 minutes avant l\'heure du cours pour essayer votre caméra et votre micro ; la salle ouvre 5 minutes avant.',
+			'avantSalle.essaiTitre' => 'Votre caméra et votre micro',
+			'avantSalle.essaiRien' => 'L\'essai reste sur cet appareil. Le navigateur peut vous demander l\'accès à la caméra et au micro : acceptez.',
+			'avantSalle.essayer' => 'Essayer ma caméra et mon micro',
+			'avantSalle.essaiOuverture' => 'Ouverture de la caméra et du micro…',
+			'avantSalle.essaiRefus' => 'Le navigateur refuse l\'accès à la caméra ou au micro. Autorisez-le dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez.',
+			'avantSalle.essaiAucunMicro' => 'Aucun micro ne s\'ouvre sur cet appareil. Branchez des écouteurs avec micro, ou essayez un autre appareil, puis réessayez.',
+			'avantSalle.reessayer' => 'Réessayer',
+			'avantSalle.cameraAucune' => 'Aucune caméra ne s\'ouvre. Vous pourrez suivre le cours à la voix.',
+			'avantSalle.cameraRefusee' => 'Le navigateur refuse l\'accès à la caméra. Autorisez-la dans les réglages du site (l\'icône à gauche de l\'adresse), puis réessayez. Le micro fonctionne.',
+			'avantSalle.microTitre' => 'Niveau de votre micro',
+			'avantSalle.microParlez' => 'Parlez : la barre bouge si votre micro vous entend.',
+			'avantSalle.changerCamera' => 'Changer de caméra',
+			'avantSalle.changerMicro' => 'Changer de micro',
+			'avantSalle.cameraNumero' => ({required Object n}) => 'Caméra ${n}',
+			'avantSalle.microNumero' => ({required Object n}) => 'Micro ${n}',
+			'avantSalle.arreter' => 'Arrêter l\'essai',
+			'avantSalle.conseilTitre' => 'Le conseil de Praxis',
+			'avantSalle.conseilSuivant' => 'Conseil suivant',
+			'avantSalle.conseils.calme' => 'Installez-vous dans un endroit calme, loin de la télévision et des bruits de la maison.',
+			'avantSalle.conseils.ecouteurs' => 'Avec des écouteurs, vous entendez mieux l\'enseignant, et la classe n\'entend pas d\'écho.',
+			'avantSalle.conseils.eau' => 'Gardez un verre d\'eau près de vous : réciter longtemps fatigue la voix.',
+			'avantSalle.conseils.posture' => 'Asseyez-vous le dos droit, l\'écran à hauteur des yeux : votre voix porte mieux.',
+			'avantSalle.conseils.lumiere' => 'Placez la lumière devant vous, pas derrière : l\'enseignant voit votre visage.',
+			'avantSalle.conseils.batterie' => 'Branchez votre appareil, ou vérifiez sa batterie, avant le début du cours.',
+			'avantSalle.conseils.page' => 'Ouvrez votre page avant l\'heure : le cours commence plus vite.',
+			'avantSalle.conseils.chaqueJour' => 'Réviser un peu chaque jour aide davantage que réviser longtemps en une seule fois.',
+			'avantSalle.conseils.voixHaute' => 'Réciter à voix haute ce que l\'on révise aide à le retenir.',
+			'avantSalle.conseils.deMemoire' => 'Se réciter de mémoire, sans regarder, fait mieux retenir que relire.',
+			'avantSalle.conseils.sommeil' => 'Le sommeil aide à fixer ce que l\'on a appris dans la journée.',
+			'videoSobre.imageNonEnvoyeeTitre' => 'Votre image n\'est pas envoyée pendant le partage',
+			'videoSobre.imageNonEnvoyeePartage' => 'Pour garder une connexion légère, votre image n\'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l\'envoyer de nouveau.',
+			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Ton image n\'est pas envoyée pendant le partage',
+			'videoSobre.imageNonEnvoyeePartageTutoie' => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.',
+			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
+			'videoSobre.envoyerImage' => 'Envoyer de nouveau votre image',
+			'videoSobre.envoyerImageTutoie' => 'Envoyer de nouveau ton image',
+			'videoSobre.imageARenvoyerTitre' => 'Votre image n\'est pas envoyée',
+			'videoSobre.imageARenvoyer' => 'Touchez Caméra pour envoyer de nouveau votre image.',
+			'videoSobre.imageARenvoyerTitreTutoie' => 'Ton image n\'est pas envoyée',
+			'videoSobre.imageARenvoyerTutoie' => 'Touche Caméra pour envoyer de nouveau ton image.',
+			'nosEnseignants.titre' => 'Nos enseignants',
+			'nosEnseignants.intro' => 'Les enseignants de l\'académie. Touchez une personne pour lire sa présentation.',
+			'nosEnseignants.ligne' => 'Nos enseignants',
+			'nosEnseignants.ligneDetail' => 'Les enseignants de l\'académie, leurs langues et leur parcours',
+			'nosEnseignants.recherche' => 'Chercher un prénom',
+			'nosEnseignants.filtres.genre' => 'Genre',
+			'nosEnseignants.filtres.tousGenres' => 'Tous',
+			'nosEnseignants.filtres.femmes' => 'Femmes',
+			'nosEnseignants.filtres.hommes' => 'Hommes',
+			'nosEnseignants.filtres.langue' => 'Langue',
+			'nosEnseignants.filtres.toutesLangues' => 'Toutes les langues',
+			'nosEnseignants.filtres.pays' => 'Pays',
+			'nosEnseignants.filtres.tousPays' => 'Tous les pays',
+			'nosEnseignants.statut.academie' => 'Enseignant de l\'académie',
+			'nosEnseignants.statut.academieF' => 'Enseignante de l\'académie',
+			'nosEnseignants.col.personne' => 'Prénom',
+			'nosEnseignants.col.langues' => 'Langues',
+			'nosEnseignants.suite' => 'Voir les enseignants suivants',
+			'nosEnseignants.suiteErreur' => 'Les enseignants suivants n\'ont pas pu être lus. Réessayez dans un instant.',
+			'nosEnseignants.vide' => 'Aucun enseignant à présenter pour l\'instant',
+			'nosEnseignants.videDetail' => 'La page se remplit quand un enseignant rejoint l\'académie.',
+			'nosEnseignants.videRecherche' => 'Personne ne correspond à ces critères',
+			'nosEnseignants.videRechercheDetail' => 'Changez la recherche ou retirez un filtre.',
+			'nosEnseignants.effacer' => 'Tout effacer',
+			'nosEnseignants.erreur' => 'La liste des enseignants n\'a pas pu être lue. Réessayez dans un instant.',
+			'nosEnseignants.indisponible' => 'Cette page est réservée aux familles, aux élèves et à la direction.',
+			'nosEnseignants.fiche.titre' => 'Présentation',
+			'nosEnseignants.fiche.langues' => 'Langues',
+			'nosEnseignants.fiche.pays' => 'Pays',
+			'nosEnseignants.fiche.genre' => 'Genre',
+			'nosEnseignants.fiche.femme' => 'Femme',
+			'nosEnseignants.fiche.homme' => 'Homme',
+			'nosEnseignants.fiche.mot' => 'Mot de présentation',
+			'nosEnseignants.fiche.parcours' => 'Parcours coranique déclaré',
+			'nosEnseignants.fiche.parcoursDetail' => 'Ce que l\'enseignant a déclaré en rejoignant l\'académie.',
+			'nosEnseignants.fiche.memorisation' => 'Mémorisation',
+			'nosEnseignants.fiche.lecture' => 'Lecture et tajwid',
+			'nosEnseignants.fiche.riwayat' => 'Riwayat',
+			'nosEnseignants.fiche.ijaza' => 'Ijaza',
+			'nosEnseignants.fiche.lectureValeurs.lecture_sans_regles_tajwid' => 'Lit sans appliquer les règles du tajwid',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'Applique les règles du tajwid',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'Applique le tajwid et sait l\'enseigner',
+			'nosEnseignants.fiche.introuvable' => 'Cette personne n\'est plus présentée sur la page.',
+			'nosEnseignants.fiche.introuvableDetail' => 'Elle a peut-être quitté l\'académie.',
+			'nosEnseignants.fiche.retour' => 'Revenir à Nos enseignants',
+			'nosEnseignants.fiche.erreur' => 'La présentation n\'a pas pu être lue. Réessayez dans un instant.',
 			'horairesMinutes.indice' => 'Par exemple 21:30',
 			'horairesMinutes.invalide' => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.',
 			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',

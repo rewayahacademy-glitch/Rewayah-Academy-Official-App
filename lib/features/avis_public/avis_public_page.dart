@@ -280,11 +280,27 @@ class _AvisPublicPageState extends ConsumerState<AvisPublicPage> {
   }
 
   Future<void> _choisirPays() async {
+    final f = t.avis.form.pays;
+    // FLUIDITE-2 : la recherche reste en haut, la feuille garde sa hauteur.
+    final TextEditingController recherche = TextEditingController();
     final String? code = await AppBottomSheet.ouvrir<String>(
       context,
       titre: t.avis.form.pays.libelle,
-      constructeur: (BuildContext contexte) =>
-          _ListePays(onChoix: (String c) => Navigator.of(contexte).pop(c)),
+      hauteurPleine: true,
+      rechercheFixe: recherche,
+      enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
+        objets: <ChangeNotifier>[recherche],
+        child: ChampRecherche(
+          cleChamp: AvisPublicPage.rechercheKey,
+          controleur: recherche,
+          libelle: f.rechercheLibelle,
+          aide: f.rechercheAide,
+        ),
+      ),
+      constructeur: (BuildContext contexte) => _ListePays(
+        recherche: recherche,
+        onChoix: (String c) => Navigator.of(contexte).pop(c),
+      ),
     );
     if (code == null || !mounted) return;
     _modifie(() => _pays = code, ChampAvis.pays);
@@ -728,59 +744,36 @@ class _Regles extends StatelessWidget {
   }
 }
 
-/// La liste des pays, avec sa recherche.
-class _ListePays extends StatefulWidget {
-  const _ListePays({required this.onChoix});
+/// La liste des pays, filtree par la recherche de l'en-tete fixe.
+class _ListePays extends StatelessWidget {
+  const _ListePays({required this.recherche, required this.onChoix});
 
+  final TextEditingController recherche;
   final ValueChanged<String> onChoix;
 
   @override
-  State<_ListePays> createState() => _ListePaysState();
-}
-
-class _ListePaysState extends State<_ListePays> {
-  final TextEditingController _recherche = TextEditingController();
-
-  @override
-  void dispose() {
-    _recherche.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final f = t.avis.form.pays;
-    final List<PaysIso> pays = chercherPays(_recherche.text);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        ChampRecherche(
-          cleChamp: AvisPublicPage.rechercheKey,
-          controleur: _recherche,
-          libelle: f.rechercheLibelle,
-          aide: f.rechercheAide,
-          onChange: (String _) => setState(() {}),
-        ),
-        Ecart.vLg,
-        if (pays.isEmpty)
-          Text(
-            f.aucun,
-            key: const ValueKey<String>('avis-pays-aucun'),
-            style: Theme.of(context).textTheme.bodyMedium,
-          )
-        else
-          CarteLignes(
-            lignes: <Widget>[
-              for (final PaysIso p in pays)
-                SettingRow(
-                  key: AvisPublicPage.paysListeKey(p.code),
-                  title: p.nom,
-                  onPress: () => widget.onChoix(p.code),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: recherche,
+    builder: (BuildContext context, Widget? _) {
+      final f = t.avis.form.pays;
+      final List<PaysIso> pays = chercherPays(recherche.text);
+      if (pays.isEmpty) {
+        return Text(
+          f.aucun,
+          key: const ValueKey<String>('avis-pays-aucun'),
+          style: Theme.of(context).textTheme.bodyMedium,
+        );
+      }
+      return CarteLignes(
+        lignes: <Widget>[
+          for (final PaysIso p in pays)
+            SettingRow(
+              key: AvisPublicPage.paysListeKey(p.code),
+              title: p.nom,
+              onPress: () => onChoix(p.code),
+            ),
+        ],
+      );
+    },
+  );
 }

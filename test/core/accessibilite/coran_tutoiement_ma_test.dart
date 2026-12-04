@@ -151,14 +151,16 @@ void main() {
           );
           final String titre = etat == EtatSansTexte.absent
               ? t.eleve.coran.absent
-              : t.eleve.coran.indisponible;
+              : t.tc.coran.echecPage.titreArrivee(
+                  page: pageHorsReference(reference),
+                );
           expect(find.text(titre), findsOneWidget);
           final String tutoie = etat == EtatSansTexte.absent
               ? t.eleve.coran.absentDetail
-              : t.eleve.coran.indisponibleDetail;
+              : t.tc.coran.echecPage.inconnue;
           final String vouvoie = etat == EtatSansTexte.absent
               ? t.accessibilite.coran.absentDetailVous
-              : t.accessibilite.coran.indisponibleDetailVous;
+              : t.tc.coran.echecPage.inconnueVous;
           expect(find.text(tutoie), tu ? findsOneWidget : findsNothing);
           expect(find.text(vouvoie), tu ? findsNothing : findsOneWidget);
           expect(tester.takeException(), isNull);

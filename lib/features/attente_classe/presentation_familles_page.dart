@@ -104,11 +104,26 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
   }
 
   Future<void> _choisirPays() async {
+    final f = t.avis.form.pays;
+    // FLUIDITE-2 : la recherche reste en haut, la feuille garde sa hauteur.
+    final TextEditingController recherche = TextEditingController();
     final String? code = await AppBottomSheet.ouvrir<String>(
       context,
       titre: t.suiviAttente.presentation.choisirPays,
-      constructeur: (BuildContext contexte) =>
-          _ListePays(onChoix: (String c) => Navigator.of(contexte).pop(c)),
+      hauteurPleine: true,
+      rechercheFixe: recherche,
+      enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
+        objets: <ChangeNotifier>[recherche],
+        child: ChampRecherche(
+          controleur: recherche,
+          libelle: f.rechercheLibelle,
+          aide: f.rechercheAide,
+        ),
+      ),
+      constructeur: (BuildContext contexte) => _ListePays(
+        recherche: recherche,
+        onChoix: (String c) => Navigator.of(contexte).pop(c),
+      ),
     );
     if (code == null || !mounted) return;
     setState(() {
@@ -225,62 +240,47 @@ class _FormulaireEtat extends ConsumerState<_Formulaire> {
   }
 }
 
-/// La liste des pays et sa recherche : meme forme que les coordonnees de
-/// versement et le formulaire d'avis. Le premier choix efface le pays.
-class _ListePays extends StatefulWidget {
-  const _ListePays({required this.onChoix});
+/// La liste des pays, filtree par la recherche de l'en-tete fixe : meme forme
+/// que les coordonnees de versement et le formulaire d'avis. Le premier choix
+/// efface le pays.
+class _ListePays extends StatelessWidget {
+  const _ListePays({required this.recherche, required this.onChoix});
 
+  final TextEditingController recherche;
   final ValueChanged<String> onChoix;
 
   @override
-  State<_ListePays> createState() => _ListePaysEtat();
-}
-
-class _ListePaysEtat extends State<_ListePays> {
-  final TextEditingController _recherche = TextEditingController();
-
-  @override
-  void dispose() {
-    _recherche.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final f = t.avis.form.pays;
-    final List<PaysIso> pays = chercherPays(_recherche.text);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        ChampRecherche(
-          controleur: _recherche,
-          libelle: f.rechercheLibelle,
-          aide: f.rechercheAide,
-          onChange: (String _) => setState(() {}),
-        ),
-        Ecart.vLg,
-        CarteLignes(
-          lignes: <Widget>[
-            if (_recherche.text.trim().isEmpty)
-              SettingRow(
-                key: const ValueKey<String>('presentation-pays-aucun'),
-                title: t.suiviAttente.presentation.effacerPays,
-                onPress: () => widget.onChoix(''),
-              ),
-            for (final PaysIso p in pays)
-              SettingRow(
-                key: ValueKey<String>('presentation-pays-${p.code}'),
-                title: p.nom,
-                onPress: () => widget.onChoix(p.code),
-              ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: recherche,
+    builder: (BuildContext context, Widget? _) {
+      final f = t.avis.form.pays;
+      final List<PaysIso> pays = chercherPays(recherche.text);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          CarteLignes(
+            lignes: <Widget>[
+              if (recherche.text.trim().isEmpty)
+                SettingRow(
+                  key: const ValueKey<String>('presentation-pays-aucun'),
+                  title: t.suiviAttente.presentation.effacerPays,
+                  onPress: () => onChoix(''),
+                ),
+              for (final PaysIso p in pays)
+                SettingRow(
+                  key: ValueKey<String>('presentation-pays-${p.code}'),
+                  title: p.nom,
+                  onPress: () => onChoix(p.code),
+                ),
+            ],
+          ),
+          if (pays.isEmpty) ...<Widget>[
+            Ecart.vMd,
+            Text(f.aucun, style: Theme.of(context).textTheme.bodyMedium),
           ],
-        ),
-        if (pays.isEmpty) ...<Widget>[
-          Ecart.vMd,
-          Text(f.aucun, style: Theme.of(context).textTheme.bodyMedium),
         ],
-      ],
-    );
-  }
+      );
+    },
+  );
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
 import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/fraicheur/relectures_accueil.dart';
@@ -521,9 +522,22 @@ class _CoursAVenir extends StatelessWidget {
 /// bouton (K-59).
 void _entrerEnSalle(BuildContext context, Seance seance) {
   final GoRouter routeur = GoRouter.of(context);
+  // C1-FENETRE (revue du pilote, 04/12/2026, point 5) : la regle du
+  // tutoiement de l'Accueil de l'eleve (mineur ou Interface guidee) passe
+  // dans le billet ; l'avant-salle tutoie comme cet ecran.
+  final bool tutoiement =
+      AppMetriques.of(context).estEnfant ||
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(portAgeEleveProvider).ageDeLEleve().tutoiement;
   void entrer(String id) => routeur.go(
     Routes.salle,
-    extra: BilletSalle(sessionId: id, emisA: DateTime.now()),
+    extra: BilletSalle(
+      sessionId: id,
+      emisA: DateTime.now(),
+      tutoiement: tutoiement,
+    ),
   );
   final String? groupe = seance.groupeId;
   if (!seance.aCreer || groupe == null) {
@@ -531,7 +545,13 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
     return;
   }
   unawaited(
-    rejoindreClasse(context, groupeId: groupe, sessionId: null, entrer: entrer),
+    rejoindreClasse(
+      context,
+      groupeId: groupe,
+      sessionId: null,
+      entrer: entrer,
+      tutoiement: tutoiement,
+    ),
   );
 }
 
