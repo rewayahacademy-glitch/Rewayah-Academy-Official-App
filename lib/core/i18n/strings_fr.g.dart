@@ -47314,6 +47314,15 @@ class Traductions$com$messages$images$fr {
 	/// fr: 'L'enregistrement de l'image n'est pas confirmé. Votre appareil ou votre navigateur a refusé le fichier : réessayez dans un instant.'
 	String get enregistrementEchec => 'L\'enregistrement de l\'image n\'est pas confirmé. Votre appareil ou votre navigateur a refusé le fichier : réessayez dans un instant.';
 
+	/// fr: 'L'image ne nous est pas parvenue pour le moment : rien n'a été enregistré, et ce n'est pas votre appareil. Réessayez dans quelques minutes.'
+	String get enregistrementServeur => 'L\'image ne nous est pas parvenue pour le moment : rien n\'a été enregistré, et ce n\'est pas votre appareil. Réessayez dans quelques minutes.';
+
+	/// fr: 'Beaucoup de photos ont été ouvertes dans l'heure : l'image ne peut pas être enregistrée pour le moment. Réessayez dans quelques minutes.'
+	String get enregistrementLimite => 'Beaucoup de photos ont été ouvertes dans l\'heure : l\'image ne peut pas être enregistrée pour le moment. Réessayez dans quelques minutes.';
+
+	/// fr: 'Cette image n'est plus disponible : elle ne peut pas être enregistrée.'
+	String get enregistrementAbsente => 'Cette image n\'est plus disponible : elle ne peut pas être enregistrée.';
+
 	/// fr: 'Image jointe au message'
 	String get imageJointe => 'Image jointe au message';
 
@@ -79292,6 +79301,9 @@ extension on Traductions {
 			'com.messages.images.enregistrer' => 'Enregistrer l\'image',
 			'com.messages.images.enregistree' => 'Image enregistrée',
 			'com.messages.images.enregistrementEchec' => 'L\'enregistrement de l\'image n\'est pas confirmé. Votre appareil ou votre navigateur a refusé le fichier : réessayez dans un instant.',
+			'com.messages.images.enregistrementServeur' => 'L\'image ne nous est pas parvenue pour le moment : rien n\'a été enregistré, et ce n\'est pas votre appareil. Réessayez dans quelques minutes.',
+			'com.messages.images.enregistrementLimite' => 'Beaucoup de photos ont été ouvertes dans l\'heure : l\'image ne peut pas être enregistrée pour le moment. Réessayez dans quelques minutes.',
+			'com.messages.images.enregistrementAbsente' => 'Cette image n\'est plus disponible : elle ne peut pas être enregistrée.',
 			'com.messages.images.imageJointe' => 'Image jointe au message',
 			'com.messages.images.chargement' => 'Chargement de l\'image',
 			'com.messages.images.envoiEnCours' => ({required Object pourcent}) => 'Envoi de l\'image : ${pourcent} %',
@@ -79334,11 +79346,11 @@ extension on Traductions {
 			'com.messages.demo.choisirRole' => 'Choisissez le point de vue de cette démonstration.',
 			'com.messages.demo.roles.tuteur' => 'Famille',
 			'com.messages.demo.roles.enseignant' => 'Enseignant',
+			_ => null,
+		} ?? switch (path) {
 			'com.messages.demo.roles.adulte' => 'Élève adulte',
 			'com.messages.demo.roles.admin' => 'Direction',
 			'com.messages.demo.roles.controleur' => 'Contrôleur',
-			_ => null,
-		} ?? switch (path) {
 			'com.messages.demo.situations' => 'Situations à essayer',
 			'com.messages.demo.echec' => 'Envoi non confirmé, vu par l\'enseignant',
 			'com.messages.demo.horsLigne' => 'Hors ligne, vu par la famille',
@@ -79848,11 +79860,11 @@ extension on Traductions {
 			'com.annonces.simple.envoyer' => 'Envoyer l\'annonce',
 			'com.annonces.simple.manquePublic' => 'Choisissez au moins un public pour envoyer.',
 			'com.annonces.simple.manqueTexte' => 'Écrivez le message pour envoyer.',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.simple.calcul' => 'Calcul du nombre de personnes.',
 			'com.annonces.simple.videPersonne' => 'Personne ne correspond à ce choix : rien ne peut partir. Choisissez un autre public.',
 			'com.annonces.simple.videCote' => 'Votre profil ne dit pas si vous êtes une femme ou un homme : la séparation des côtés empêche l\'envoi. Demandez au directeur de compléter votre profil.',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.simple.audienceEchec' => 'Le nombre de personnes n\'a pas pu être calculé. Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez.',
 			'com.annonces.simple.apercuTitre' => 'Ce que verront les destinataires',
 			'com.annonces.simple.apercuVide' => 'Votre message apparaîtra ici.',
@@ -80362,11 +80374,11 @@ extension on Traductions {
 			'comptable.paiements.types.contractuel' => 'Contractuel',
 			'comptable.paiements.compteur' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Un paiement', other: '${n} paiements', ), 
 			'comptable.paiements.actions.voir' => 'Voir',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.paiements.actions.payer' => 'Payer',
 			'comptable.paiements.actions.demanderValidation' => 'Demander validation',
 			'comptable.paiements.actions.relancer' => 'Relancer',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.paiements.actions.signalerEcart' => 'Signaler un écart',
 			'comptable.paiements.actions.selectionner' => ({required Object nom}) => 'Sélectionner le paiement de ${nom}',
 			'comptable.paiements.actions.selectionnerPrets' => 'Sélectionner tous les paiements prêts',
@@ -80876,11 +80888,11 @@ extension on Traductions {
 			'comptable.validation.detail.raison' => 'Raison',
 			'comptable.validation.detail.montant' => 'Montant exact',
 			'comptable.validation.detail.etat' => 'État',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.validation.detail.historique' => 'Historique',
 			'comptable.validation.detail.historiqueVide' => 'Aucune entrée pour l\'instant.',
 			'comptable.validation.detail.historiqueErreur' => 'L\'historique n\'a pas pu être lu : ce n\'est pas qu\'il est vide. Réessayez dans un instant.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.validation.detail.historiqueReessayer' => 'Relire l\'historique',
 			'comptable.validation.valider' => 'Valider',
 			'comptable.validation.refuser' => 'Refuser',
@@ -81390,11 +81402,11 @@ extension on Traductions {
 			'juridique.cookies.s2.blocs.3' => '- Sur l\'appareil d\'un élève, son code personnel, qui ne quitte jamais l\'appareil.',
 			'juridique.cookies.s2.blocs.4' => 'Ces éléments sont nécessaires au fonctionnement de l\'application.',
 			'juridique.cookies.s3.titre' => '3. Ce que nous n\'utilisons pas',
+			_ => null,
+		} ?? switch (path) {
 			'juridique.cookies.s3.blocs.0' => 'À la date de ce texte, ni l\'application ni le site n\'utilisent de cookies publicitaires ni de mesure d\'audience.',
 			'juridique.cookies.s4.titre' => '4. Rapports d\'erreurs',
 			'juridique.cookies.s4.blocs.0' => 'Quand l\'application plante, un rapport technique peut être envoyé à un service de suivi des erreurs. Il ne contient ni capture d\'écran, ni nom, ni identité.',
-			_ => null,
-		} ?? switch (path) {
 			'juridique.cookies.s5.titre' => '5. Les contrôler',
 			'juridique.cookies.s5.blocs.0' => 'Vous pouvez effacer les données du site dans les réglages de votre navigateur, ou vous déconnecter depuis le Compte. Vous devrez alors vous reconnecter et refaire vos réglages d\'affichage.',
 			'juridique.cookies.s6.titre' => '6. Services tiers',
@@ -81904,11 +81916,11 @@ extension on Traductions {
 			'a3bis.regles.alerteDirection' => 'Alerte de la direction',
 			'a3bis.regles.alerteDirectionDetail' => 'Si ni l\'enseignant ni un remplaçant n\'a rejoint la salle, la direction reçoit un e-mail, une seule fois par séance.',
 			'a3bis.regles.avertissementDetail' => 'L\'enseignant est prévenu qu\'il risque de perdre la séance. Les enseignants libres peuvent se proposer pour le remplacer.',
+			_ => null,
+		} ?? switch (path) {
 			'a3bis.regles.seanceTardive' => 'Séance créée tard',
 			'a3bis.regles.seanceTardiveDetail' => 'Une séance créée moins de ce délai avant son début n\'est jamais retirée à l\'enseignant automatiquement. L\'alerte de la direction part quand même.',
 			'a3bis.regles.bornesAlerte' => ({required Object min, required Object max}) => 'Entre ${min} et ${max} après le début.',
-			_ => null,
-		} ?? switch (path) {
 			'a3bis.regles.bornesTardive' => ({required Object min, required Object max}) => 'Entre ${min} et ${max} avant le début.',
 			'payUx.repriseTitre' => 'Vous avez quitté le formulaire sans payer ?',
 			'payUx.reprisePhrase' => 'Reprenez le paiement : un formulaire neuf s\'ouvre. Si le paiement était déjà passé, rien n\'est payé deux fois ; actualisez pour voir son état.',
@@ -82418,11 +82430,11 @@ extension on Traductions {
 			'apprendre.sections.livret' => 'Mon livret',
 			'apprendre.bibliotheque.rayonCours' => 'Documents des cours',
 			'apprendre.bibliotheque.rayonClasse' => 'Pour cette classe',
+			_ => null,
+		} ?? switch (path) {
 			'apprendre.bibliotheque.classeErreur.message' => 'Les documents de cette classe ne s\'affichent pas pour l\'instant',
 			'apprendre.bibliotheque.classeErreur.invitation' => 'Touchez Réessayer dans un instant.',
 			'apprendre.bibliotheque.rayonPlusLoin' => 'Pour aller plus loin',
-			_ => null,
-		} ?? switch (path) {
 			'apprendre.bibliotheque.rayonCoursVide.message' => 'Les documents des cours arriveront ici',
 			'apprendre.bibliotheque.rayonCoursVide.invitation' => 'Ils apparaissent dès que l\'académie les publie.',
 			'apprendre.bibliotheque.rayonPlusLoinVide' => 'D\'autres documents arriveront ici',
@@ -82932,11 +82944,11 @@ extension on Traductions {
 			'onboarding.niveau.reponseMemo' => 'Très bien. Je vais demander ce qui est déjà mémorisé.',
 			'onboarding.niveau.reponseLecture' => 'Très bien. Une précision sur la lecture, et nous continuons.',
 			'onboarding.niveau.reponse' => 'Noté.',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.lecture.dit' => 'Une précision : dans quelle lecture du Coran ?',
 			'onboarding.lecture.titreMoi' => 'Quelle lecture lisez-vous ?',
 			'onboarding.lecture.titreIl' => ({required Object prenom}) => 'Quelle lecture ${prenom} lit-il ?',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.lecture.titreElle' => ({required Object prenom}) => 'Quelle lecture ${prenom} lit-elle ?',
 			'onboarding.lecture.sous' => 'Hafs est présélectionnée.',
 			'onboarding.lecture.hafs' => 'Lecture de Hafs',
@@ -83446,11 +83458,11 @@ extension on Traductions {
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'Noter le départ daté d\'un élève décidé par sa famille, ou l\'annuler.',
 			'ge.equipe.capacites.rubriques.eleves.signalements.titre' => 'Voir les signalements d\'un élève',
 			'ge.equipe.capacites.rubriques.eleves.signalements.aide' => 'Lire ceux de l\'enseignant, de la famille et de l\'élève adulte.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.titre' => 'Traiter un signalement',
 			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.aide' => 'Le clore ou le transmettre.',
 			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'Écrire une note interne',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.eleves.noter.aide' => 'Visible de la direction seulement, jamais d\'information médicale.',
 			'ge.equipe.capacites.rubriques.eleves.pause.titre' => 'Accorder une pause',
 			'ge.equipe.capacites.rubriques.eleves.pause.aide' => 'Accorder ou terminer la pause d\'un élève.',
@@ -83960,11 +83972,11 @@ extension on Traductions {
 			'ge.moteurs.raisons.enseignant_attitre' => 'Classe avec un enseignant attitré',
 			'ge.moteurs.raisons.classe_sans_enseignant' => 'Classe en attente d\'enseignant',
 			'ge.moteurs.raisons.fratrie_enseignant' => 'Un autre enseignant que celui de la fratrie',
+			_ => null,
+		} ?? switch (path) {
 			'ge.moteurs.raisons.classe_pleine' => 'La classe est pleine',
 			'ge.moteurs.raisons.photo_enfant_manquante' => 'La photo de l\'enfant manque',
 			'ge.moteurs.raisons.pas_encore_accepte' => 'Il faut d\'abord accepter la demande',
-			_ => null,
-		} ?? switch (path) {
 			'ge.moteurs.raisons.genre_inconnu' => 'Le genre n\'est pas connu',
 			'ge.moteurs.raisons.compte_non_valide' => 'Le compte n\'est plus valide',
 			'ge.moteurs.raisons.famille_en_dette' => 'La famille a une dette ouverte',
@@ -84474,11 +84486,11 @@ extension on Traductions {
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identité masquée',
 			'nomsDoubles.verif.dossier.titre' => 'Nom à vérifier',
 			'nomsDoubles.verif.dossier.corriger' => 'Corriger le nom',
+			_ => null,
+		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirmer le nom',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Corriger le nom',
 			'nomsDoubles.verif.dossier.phrase' => 'Vérifiez l\'orthographe avec la famille. Gardez le nom tel quel pour le confirmer, ou changez-le. Rien n\'est corrigé sans votre motif.',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.verif.dossier.prenom' => 'Prénom',
 			'nomsDoubles.verif.dossier.nom' => 'Nom de famille',
 			'nomsDoubles.verif.dossier.confirme' => ({required Object nom}) => 'Nom confirmé : ${nom}.',

@@ -134,12 +134,9 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
   void _secoursSurMiniature() {
     final Future<AdresseImage?> Function()? secours = widget.secoursComplet;
     if (widget.miniature == null || secours == null) return;
-    secours().then<void>(
-      (AdresseImage? a) {
-        if (mounted && a != null) setState(() => _adresse = a);
-      },
-      onError: (Object _) {},
-    );
+    secours().then<void>((AdresseImage? a) {
+      if (mounted && a != null) setState(() => _adresse = a);
+    }, onError: (Object _) {});
   }
 
   @override
@@ -164,28 +161,32 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     }
   }
 
+  /// C3 (revue finale du 04/12, point 7) : une phrase vraie par cause. Les
+  /// octets d'abord (adresse, puis serveur) : une lecture en echec dit le
+  /// serveur (plafond, stockage, delai), jamais l'appareil ; une image que le
+  /// serveur n'a plus le dit ; seul un refus de l'appareil ou du navigateur
+  /// garde « votre appareil ».
   Future<void> _enregistrer() async {
     setState(() => _etat = null);
+    final images = t.com.messages.images;
+    final Uint8List? octets;
     try {
-      final AdresseImage? a =
-          _adresse ?? await _complete.catchError((Object _) => null);
-      Uint8List? octets = a?.octets;
-      if (octets == null && a != null) {
-        try {
-          octets = await http
-              .readBytes(Uri.parse(a.url))
-              .timeout(AppDelais.requeteMax);
-        } on Object {
-          octets = null;
-        }
+      octets = await _octetsAEnregistrer();
+    } on Object catch (e) {
+      if (mounted) {
+        setState(
+          () => _etat = e is EchecImage && e.refus == RefusImage.limiteLecture
+              ? images.enregistrementLimite
+              : images.enregistrementServeur,
+        );
       }
-      // C3 : l'adresse ne se lit pas ici (ou n'est pas venue), les octets
-      // viennent du serveur.
-      if (octets == null) {
-        final Future<AdresseImage?> Function()? secours = widget.secoursComplet;
-        octets = secours == null ? null : (await secours())?.octets;
-      }
-      if (octets == null) throw StateError('image indisponible');
+      return;
+    }
+    if (octets == null) {
+      if (mounted) setState(() => _etat = images.enregistrementAbsente);
+      return;
+    }
+    try {
       final String? destination = await ref
           .read(portEnregistrementFichierProvider)
           .enregistrerCopie(
@@ -195,13 +196,43 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
           );
       // Une annulation n'est pas une erreur : aucun message.
       if (mounted && destination != null) {
-        setState(() => _etat = t.com.messages.images.enregistree);
+        setState(() => _etat = images.enregistree);
       }
     } on Object {
-      if (mounted) {
-        setState(() => _etat = t.com.messages.images.enregistrementEchec);
+      if (mounted) setState(() => _etat = images.enregistrementEchec);
+    }
+  }
+
+  /// Les octets de l'image complete : par son adresse, sinon par le serveur
+  /// (C3 : l'adresse ne se lit pas ici, ou n'est pas venue). `null` : le
+  /// serveur n'a plus l'image ; une erreur : la lecture a echoue.
+  Future<Uint8List?> _octetsAEnregistrer() async {
+    Object? erreur;
+    AdresseImage? a = _adresse;
+    if (a == null) {
+      try {
+        a = await _complete;
+      } on Object catch (e) {
+        erreur = e;
       }
     }
+    if (a?.octets case final Uint8List o) return o;
+    if (a != null) {
+      try {
+        return await http
+            .readBytes(Uri.parse(a.url))
+            .timeout(AppDelais.requeteMax);
+      } on Object catch (e) {
+        erreur = e;
+      }
+    }
+    final Future<AdresseImage?> Function()? secours = widget.secoursComplet;
+    if (secours == null) {
+      if (erreur is EchecImage) throw erreur;
+      if (erreur != null) throw const EchecImage(RefusImage.reseau);
+      return null;
+    }
+    return (await secours())?.octets;
   }
 
   @override

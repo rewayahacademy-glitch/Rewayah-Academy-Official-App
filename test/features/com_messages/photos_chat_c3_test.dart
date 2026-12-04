@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/fichiers/selecteur_image.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
@@ -1917,6 +1918,75 @@ void main() {
       expect(_peint(tester, png), isTrue);
     });
 
+    final Map<
+      String,
+      (Future<AdresseImage?> Function(), bool, String Function())
+    >
+    causes =
+        <String, (Future<AdresseImage?> Function(), bool, String Function())>{
+          'plafond du serveur': (
+            () async => throw const EchecImage(RefusImage.limiteLecture),
+            false,
+            () => t.com.messages.images.enregistrementLimite,
+          ),
+          'stockage indisponible': (
+            () async => throw const EchecImage(RefusImage.stockageIndisponible),
+            false,
+            () => t.com.messages.images.enregistrementServeur,
+          ),
+          'delai depasse': (
+            () async => throw TimeoutException('lecture'),
+            false,
+            () => t.com.messages.images.enregistrementServeur,
+          ),
+          'image absente': (
+            () async => null,
+            false,
+            () => t.com.messages.images.enregistrementAbsente,
+          ),
+          'refus de l\'appareil': (
+            () async => _octets('octets:c:img-c3', png),
+            true,
+            () => t.com.messages.images.enregistrementEchec,
+          ),
+        };
+    causes.forEach((
+      String nom,
+      (Future<AdresseImage?> Function(), bool, String Function()) c,
+    ) {
+      testWidgets('point 7 : « Enregistrer », $nom : sa phrase', (
+        WidgetTester tester,
+      ) async {
+        fixerVue(tester, const Size(1440, 900));
+        await tester.pumpWidget(
+          hoteTheme(
+            ApercuImage(
+              image: _image,
+              adresseComplete: () async => null,
+              secoursComplet: c.$1,
+            ),
+            defilant: false,
+            surcharges: <Override>[
+              portEnregistrementFichierProvider.overrideWithValue(
+                _EnregistrementRefuse(refuse: c.$2),
+              ),
+            ],
+          ),
+        );
+        await _laisserCharger(tester);
+        await tester.tap(find.byKey(ApercuImage.cleEnregistrer));
+        await _laisserCharger(tester);
+        expect(find.text(c.$3()), findsOne);
+        if (!c.$2) {
+          expect(
+            find.text(t.com.messages.images.enregistrementEchec),
+            findsNothing,
+            reason: 'jamais « votre appareil » pour le serveur',
+          );
+        }
+      });
+    });
+
     testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '
         'seule, aucune action', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));
@@ -2009,5 +2079,23 @@ class _ReseauReglable implements ServiceReseau {
   Stream<bool> horsLigne() async* {
     yield _hors;
     yield* _flux.stream;
+  }
+}
+
+/// Revue finale du 04/12, point 7 : l'enregistrement de l'appareil, refuse ou
+/// non.
+class _EnregistrementRefuse implements PortEnregistrementFichier {
+  _EnregistrementRefuse({required this.refuse});
+
+  final bool refuse;
+
+  @override
+  Future<String?> enregistrerCopie({
+    required List<int> octets,
+    required String nomFichierPropose,
+    required String typeMime,
+  }) async {
+    if (refuse) throw StateError('refus du navigateur');
+    return 'image.jpg';
   }
 }
