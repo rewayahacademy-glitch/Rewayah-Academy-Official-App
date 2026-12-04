@@ -57,6 +57,9 @@ abstract final class ClesVitrine {
     'langues',
     // CY-S1 (01/12/2026) : moins d'une classe de places restantes.
     'dernieres_places',
+    // VT-DEMANDE-RANG (03/12/2026) : des demandes vivantes sur ce creneau ;
+    // un booleen, jamais leur nombre (R11).
+    'ouvre_plus_vite',
   };
 
   /// Un creneau, chez la famille.
@@ -270,6 +273,7 @@ class CarteVitrine {
     this.nbLangues,
     this.langues,
     this.dernieresPlaces = false,
+    this.ouvrePlusVite = false,
   });
 
   /// Le pointeur opaque de la carte (cle `carte`).
@@ -316,6 +320,12 @@ class CarteVitrine {
   /// creneau (le serveur le dit) ; la carte affiche « Dernieres places ».
   final bool dernieresPlaces;
 
+  /// VT-DEMANDE-RANG : vrai quand d'autres familles ont deja demande ce
+  /// creneau (le serveur le dit, sans jamais en donner le nombre) ; la carte
+  /// affiche « Ce creneau ouvre plus vite ». Le serveur la range aussi devant,
+  /// a pertinence egale ; le client ne range rien.
+  final bool ouvrePlusVite;
+
   /// Lit une carte, cles de la liste blanche seulement.
   factory CarteVitrine.depuisJson(Map<String, dynamic> json) {
     final Object? enseignant = json['enseignant'];
@@ -331,6 +341,7 @@ class CarteVitrine {
       langue: json['langue'] as String?,
       cote: CoteVitrine.depuisSql(json['cote']),
       dernieresPlaces: json['dernieres_places'] == true,
+      ouvrePlusVite: json['ouvre_plus_vite'] == true,
       titrePublic: enseignant is Map
           ? _carte(enseignant)['titre_public'] as String?
           : null,
