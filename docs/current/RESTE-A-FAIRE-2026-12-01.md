@@ -28,8 +28,11 @@ Ce qui est faux, bloqué ou non prouvé, d'abord :
     en standard. Ne réécrire aucune donnée existante sans décision du directeur.
   - PR #789, #786 et #739 en conflit avec `main` depuis le 04/12 au soir ; #789 est remplacée, à fermer ; #786 et #739
     ne sont reprises que sur ordre du directeur.
-  - Facturation d'une classe sans enseignant : la question a été posée au directeur en clair le 04/12 (voir plus bas) ;
-    sa réponse se consigne ici, datée.
+  - **Facturation d'une classe sans enseignant : TRANCHÉ par le directeur le 04/12/2026** : « on garde le paiement du
+    premier cours », c'est-à-dire la règle A5 déjà en production depuis #807 (aucune facture tant que la classe n'a pas
+    d'enseignant, puis facture avant le premier cours). A8 est caduque sur ce point. Souhait du directeur, pour plus
+    tard (lot non commencé, à ne lancer que sur son ordre) : un réglage de la direction qui choisit « paiement avant »
+    ou « paiement après » le premier cours.
 - La page « Nos enseignants » (PR #830) : **réponse du directeur, 04/12/2026** : on installe sans les personnes qui
   n'ont pas de photo (125 écartées), et **plus aucun « En recrutement »** : « ces personnes ne sont pas à recruter, elles
   sont déjà recrutées » ; le recrutement est un terme interne à la direction. Le directeur les garde volontairement à
