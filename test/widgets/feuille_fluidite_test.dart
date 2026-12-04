@@ -15,9 +15,12 @@
 //    n'est jamais rogne, tout ce qui est peint se touche) ;
 // 5. en mouvement reduit, rien ne s'anime (comme tout `lib/core`).
 //
-// Les mesures « avant » sont celles du meme scenario en mouvement reduit et
-// sans `hauteurPleine` : c'est exactement le rendu de `main` (retrait brut,
-// aucune animation de hauteur).
+// Les tests « temoin » rejouent le meme scenario avec le code de CETTE
+// branche, en mouvement reduit et sans `hauteurPleine` ni en-tete fixe : ils
+// montrent ce que ces reglages evitent. Ils ne rendent PAS le code de `main`
+// (revue finale de #821 : l'ancien libelle « rendu de main » etait faux). Les
+// contre-preuves contre le code d'avant sont faites a part, en remettant le
+// fichier d'avant (messages des commits de la revue finale).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -202,8 +205,8 @@ void main() {
   );
 
   testWidgets(
-    'avant (rendu de main) : sans hauteur pleine, la feuille se retracte '
-    "d'un coup quand la recherche ne trouve rien",
+    'temoin (cette branche, mouvement reduit, sans hauteur pleine) : la '
+    "feuille se retracte d'un coup quand la recherche ne trouve rien",
     (WidgetTester tester) async {
       await _ouvrir(
         tester,
@@ -216,7 +219,7 @@ void main() {
       await tester.pump();
       final Rect vide = _feuille(tester);
       debugPrint(
-        'FLUIDITE-2 avant : bord haut ${ouverte.top} -> ${vide.top} '
+        'FLUIDITE-2 temoin : bord haut ${ouverte.top} -> ${vide.top} '
         'en une image (${vide.top - ouverte.top} px)',
       );
       expect(vide.top - ouverte.top, greaterThan(200));
@@ -303,8 +306,8 @@ void main() {
   );
 
   testWidgets(
-    'avant (rendu de main, dans la PWA) : le clavier fait sauter la feuille '
-    'de 300 px en une image',
+    'temoin (cette branche, mouvement reduit, retrait natif, sans hauteur '
+    'pleine) : le clavier fait sauter la feuille de 300 px en une image',
     (WidgetTester tester) async {
       await _ouvrir(
         tester,
@@ -318,7 +321,7 @@ void main() {
         300,
       );
       debugPrint(
-        'FLUIDITE-2 avant : clavier 300 px, plus grand saut par '
+        'FLUIDITE-2 temoin : clavier 300 px, plus grand saut par '
         'image ${saut.bas} px (bas), ${saut.haut} px (haut)',
       );
       expect(saut.bas, greaterThan(120));
@@ -352,7 +355,7 @@ void main() {
       // La feuille finit bien plus petite (elle suit son contenu) ...
       expect(_feuille(tester).top - ouverte.top, greaterThan(200));
       // ... mais en glissant sur au moins 8 images (180 ms), aucune ne
-      // faisant plus du quart du chemin (avant : tout en une image).
+      // faisant plus du quart du chemin (temoin : tout en une image).
       final double total = _feuille(tester).top - ouverte.top;
       debugPrint(
         'FLUIDITE-2 apres : $images images, pas maximal '
