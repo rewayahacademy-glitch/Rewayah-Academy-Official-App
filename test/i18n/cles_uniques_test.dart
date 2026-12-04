@@ -11,6 +11,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 
+import '../../tool/trier_libelles_sources.dart';
+
 /// Les chemins des cles en double dans [texte], un JSON valide.
 List<String> clesEnDouble(String texte) {
   final List<String> doublons = <String>[];
@@ -117,6 +119,36 @@ void main() {
       expect(clesEnDouble(f.readAsStringSync()), isEmpty);
     });
   }
+
+  test('tool/libelles_sources.json est trie par cle (dart run '
+      'tool/trier_libelles_sources.dart)', () {
+    expect(
+      estTrie(File('tool/libelles_sources.json').readAsStringSync()),
+      isTrue,
+      reason: 'lancer : dart run tool/trier_libelles_sources.dart',
+    );
+  });
+
+  test('le tri et l\'union : virgules, doublons, valeurs en conflit', () {
+    const String a = '{\n  "b": "1",\n  "a": "\\u00ab"\n}\n';
+    expect(trierLibelles(a), '{\n  "a": "\\u00ab",\n  "b": "1"\n}\n');
+    const String autre = '{\n  "c": "3",\n  "b": "1"\n}\n';
+    expect(trierLibelles(a, union: autre).split('\n').length, 6);
+    expect(
+      () => trierLibelles(a, union: '{\n  "b": "2"\n}\n'),
+      throwsA(predicate((Object e) => e.toString().contains(': b'))),
+    );
+    expect(
+      () => trierLibelles('{\n  "a": "1",\n  "a": "2"\n}\n'),
+      throwsA(isA<ErreurLibelles>()),
+    ); // Contre-epreuve de estTrie, et une ligne a deux entrees refusee.
+    expect(estTrie(a), isFalse);
+    expect(estTrie(trierLibelles(a)), isTrue);
+    expect(
+      () => trierLibelles('{\n  "b": 1, "a": 2\n}\n'),
+      throwsA(isA<ErreurLibelles>()),
+    );
+  });
 
   test('la navigation est entierement traduite en arabe', () {
     Map<String, dynamic> nav(String langue) =>
