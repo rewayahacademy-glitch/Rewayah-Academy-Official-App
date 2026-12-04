@@ -66,7 +66,13 @@ Future<void> _ouvrir(
   bool reduit = false,
   Size vue = _telephone,
   String? libelleFermer,
+  bool web = true,
 }) async {
+  // Le retrait anime vaut pour le web seul (la fenetre saute d'un coup) ;
+  // `web: false` rejoue Android et iOS natifs.
+  final bool avant = AppBottomSheet.clavierAnime;
+  AppBottomSheet.clavierAnime = web;
+  addTearDown(() => AppBottomSheet.clavierAnime = avant);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = vue;
   addTearDown(tester.view.reset);
@@ -231,7 +237,7 @@ void main() {
   );
 
   testWidgets(
-    'clavier : aucune image ne fait sauter la feuille de plus de 120 px, '
+    'web : clavier, aucune image ne fait sauter la feuille de plus de 120 px, '
     "meme quand le clavier arrive d'un coup",
     (WidgetTester tester) async {
       await _ouvrir(tester);
@@ -258,7 +264,7 @@ void main() {
   );
 
   testWidgets(
-    'clavier : en 5 pas de 40 ms (0 a 300), la hauteur visible change '
+    'web : clavier en 5 pas de 40 ms (0 a 300), la hauteur visible change '
     'progressivement',
     (WidgetTester tester) async {
       await _ouvrir(tester);
@@ -285,14 +291,15 @@ void main() {
   );
 
   testWidgets(
-    'avant (rendu de main) : le clavier fait sauter la feuille de 300 px en '
-    'une image',
+    'avant (rendu de main, dans la PWA) : le clavier fait sauter la feuille '
+    'de 300 px en une image',
     (WidgetTester tester) async {
       await _ouvrir(
         tester,
         hauteurPleine: false,
         enteteFixe: false,
         reduit: true,
+        web: false,
       );
       final ({double bas, double haut}) saut = await _sautMaxClavier(
         tester,
@@ -344,7 +351,7 @@ void main() {
     },
   );
 
-  testWidgets('mouvement reduit : le retrait du clavier est immediat', (
+  testWidgets('web, mouvement reduit : le retrait du clavier est immediat', (
     WidgetTester tester,
   ) async {
     await _ouvrir(tester, reduit: true);
@@ -390,4 +397,44 @@ void main() {
       expect(find.byKey(AppBottomSheet.cleFermer), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'natif (Android, iOS) : le retrait suit le clavier tel que le systeme '
+    "l'anime, sans second amorti",
+    (WidgetTester tester) async {
+      await _ouvrir(tester, web: false);
+      final Rect ouverte = _feuille(tester);
+      // Le systeme envoie le clavier image par image : la feuille suit
+      // chaque valeur a l'image meme, sans retard.
+      for (final double clavier in <double>[60, 150, 240, 300]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: clavier);
+        await tester.pump();
+        expect(
+          _feuille(tester).bottom,
+          moreOrLessEquals(_telephone.height - clavier),
+        );
+        expect(_feuille(tester).top, ouverte.top);
+      }
+      expect(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(AnimatedPadding),
+        ),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets('web : le retrait du clavier passe par un AnimatedPadding', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester);
+    expect(
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(AnimatedPadding),
+      ),
+      findsOneWidget,
+    );
+  });
 }

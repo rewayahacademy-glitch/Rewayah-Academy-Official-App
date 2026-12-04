@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, kIsWeb, visibleForTesting;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -196,6 +197,12 @@ class AppBottomSheet extends StatefulWidget {
     ),
   );
 
+  /// FLUIDITE-2 : vrai quand le retrait du clavier s'anime, c'est-a-dire
+  /// sur le web seulement (voir [ouvrir]). Modifiable par un test, qui le
+  /// remet en place a la fin.
+  @visibleForTesting
+  static bool clavierAnime = kIsWeb;
+
   /// PE-D3 : la part de la hauteur de l'ecran qu'une feuille ne depasse
   /// jamais (Material 3 et Apple HIG : la page reste visible au-dessus).
   static const double partHauteurMax = 0.9;
@@ -369,16 +376,14 @@ class AppBottomSheet extends StatefulWidget {
       // Sans ce retrait, a 390 le clavier recouvrait le champ et les actions
       // d'une feuille de saisie (HL-A-4) ; le corps defile, titre et actions
       // restent au-dessus du clavier.
-      // FLUIDITE-2 (directeur, 03/12/2026) : le retrait s'anime (une bande
-      // vide apparaissait d'un coup quand le clavier montait, surtout dans la
-      // PWA, ou la fenetre change de taille d'une image a l'autre). Nul en
-      // mouvement reduit, comme toute duree du produit.
-      builder: (BuildContext contexte) => AnimatedPadding(
-        duration: AppMouvement.duree(contexte, AppMouvement.apparition),
-        curve: AppMouvement.entree,
-        padding: EdgeInsetsDirectional.only(
-          bottom: MediaQuery.viewInsetsOf(contexte).bottom,
-        ),
+      // FLUIDITE-2 (directeur, 03/12/2026 ; reprise du pilote, 04/12) : sur
+      // le web seulement ([clavierAnime]), le retrait s'anime : la fenetre du
+      // navigateur saute d'un coup a l'arrivee du clavier, et une bande vide
+      // apparaissait. Sur Android et iOS natifs, `viewInsets` suit deja le
+      // clavier image par image : un second amorti ferait passer le champ un
+      // instant sous le clavier, d'ou un retrait simple. Nul en mouvement
+      // reduit, comme toute duree du produit.
+      builder: (BuildContext contexte) => _RetraitClavier(
         child: _BarreEffaceeTantQueVisible(
           barre: barre,
           premierBail: rendreBarre,
@@ -1060,6 +1065,31 @@ class _BarreEffaceeTantQueVisibleEtat
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Le retrait du clavier sous une feuille du bas (FLUIDITE-2) : anime sur le
+/// web ([AppBottomSheet.clavierAnime]), simple ailleurs, ou le systeme anime
+/// deja `viewInsets`.
+class _RetraitClavier extends StatelessWidget {
+  const _RetraitClavier({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final EdgeInsetsDirectional retrait = EdgeInsetsDirectional.only(
+      bottom: MediaQuery.viewInsetsOf(context).bottom,
+    );
+    if (!AppBottomSheet.clavierAnime) {
+      return Padding(padding: retrait, child: child);
+    }
+    return AnimatedPadding(
+      duration: AppMouvement.duree(context, AppMouvement.apparition),
+      curve: AppMouvement.entree,
+      padding: retrait,
+      child: child,
+    );
+  }
 }
 
 /// Retient le glissement d'une feuille qu'une `PopScope` interdit de fermer.
