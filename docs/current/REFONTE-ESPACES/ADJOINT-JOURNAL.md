@@ -275,3 +275,16 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
   - Cause probable : avant_salle compare ancre.a(DateTime.now réel), et tester.pump n'avance pas l'horloge réelle.
   - Correctif proposé au pilote : surcharger horlogeAppareilProvider dans le test.
 - Prochain tour à 07:51.
+
+## Tour de 07:52 (non vide)
+
+- main est toujours 6ca6ddeb. Aucune nouvelle PR.
+- Vertes et clean, signalées au pilote :
+  - #810 (e4f644e5) ;
+  - #804 (2a62d087), règles du voyant de la caméra et revue ;
+  - #819 (b2079601), plafond de lancer 4000 px/s, à valider sur une longue liste. Depuis, nouvelle tête 98e5096a (ScrollConfiguration autour de PageShell), CI en cours.
+- #813 (0dec9021) :
+  - lots 0 et 1 verts : le correctif de l'horloge pilotée est prouvé ;
+  - lot 3 rouge : espace sécable avant « ; » et « : » dans 3 clés avantSalle.
+- Erreur de l'adjoint, corrigée auprès du pilote : j'avais affirmé « lot 0 vert » avant de le vérifier.
+- Prochain tour à 08:23.
