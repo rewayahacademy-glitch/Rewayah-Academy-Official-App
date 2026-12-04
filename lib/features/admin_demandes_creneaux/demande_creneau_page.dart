@@ -52,6 +52,7 @@ import '../../core/offres/service_offres.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -445,7 +446,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
           if (d.age case final int age)
             LigneCleValeur(
               cle: k.ageCle,
-              valeur: k.age(n: age),
+              valeur: LibellesGroupe.insecable(k.age(n: age)),
             ),
           if (genre != null) LigneCleValeur(cle: k.genre, valeur: genre),
           if (tranche.isNotEmpty)
