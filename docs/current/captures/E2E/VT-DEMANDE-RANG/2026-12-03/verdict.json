@@ -1,0 +1,7 @@
+{
+  "parcours": "VT-DEMANDE-RANG : a pertinence egale, une place qui porte des demandes vivantes d'autres familles passe devant et sa carte dit « Ce creneau ouvre plus vite », jamais un nombre de familles",
+  "verdict": "vert en local, non prouve en production",
+  "cause": "Captures de tests widget avec des donnees de demonstration (aucun serveur) : etape des places de « Choisir un creneau » (chargement, contenu avec le badge, vide, erreur, hors ligne) et « Creneaux de la vitrine » de la direction, a 390, 1280 et 1440, francais clair et arabe sombre ; la carte seule a 320 px, texte x1 et x2 (debordement de 119 px d'avant ce lot corrige). Migration 20261210209100 rejouee sur Postgres nu apres HORAIRES-MINUTES : scenario 10 cas sur 10 ; 210 scenarios rejoues : un rouge connu, rouge aussi sur main (cy_s1 I, heure), et le cas H de ce lot (egalite tranchee au hasard), corrige puis rejoue vert. vitrine_pour_eleve sans voeu : mediane 363 ms contre 356 ms sans le lot (+88 tampons). Reglage seme a 1 : une demande suffit, plusieurs ne remontent pas plus haut sans monter le reglage. Un creneau a la minute ne porte jamais le badge (une classe ne porte pas encore de minute). Maquette classes.html absente du depot.",
+  "debut": "2026-12-03T19:40:00Z",
+  "fin": "2026-12-04T01:10:00Z"
+}
