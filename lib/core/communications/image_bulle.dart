@@ -22,6 +22,7 @@ import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../tc_groupe/libelles_tc_groupe.dart';
 import '../theme/app_delais.dart';
 import '../theme/app_palette.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/action_principale.dart';
 import '../widgets/skeleton.dart' show ReflecAttente;
@@ -375,6 +376,14 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
           _erreur = e;
           _sourceEnErreur = s;
         });
+        // C3 (revue finale du 04/12, point 6) : une image deja peinte reste
+        // dessous (la miniature de l'apercu) ; l'image complete du serveur en
+        // erreur ne l'efface pas, et le repli est essaye quand meme.
+        if (s == _Source.secoursComplet &&
+            _dessous != null &&
+            !_demandees.contains(_Source.repli)) {
+          _lancer(_Source.repli);
+        }
         if (erreurPassagereImage(e)) _ecouterReseau();
         // Les octets sont peut-etre deja la (lus pour une autre bulle).
         _surOctets();
@@ -622,7 +631,13 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
               _imageSimple(d, cache),
             ?pixelsImage,
             if (phrase != null)
-              _EchecAffichage(phrase: phrase, reessayer: _reessayer),
+              _EchecAffichage(
+                phrase: phrase,
+                reessayer: _reessayer,
+                // Revue finale du 04/12, point 6 : sur une image deja peinte,
+                // la phrase et « Reessayer » se posent dessous, sans la couvrir.
+                surImage: _dessous != null && !peinte,
+              ),
             if (w.progression != null || w.enPreparation)
               Center(child: _CercleEnvoi(progression: w.progression)),
           ],
@@ -664,10 +679,18 @@ Widget _imageSimple(AdresseImage a, int cache) => a.octets != null
 /// « Reessayer » (jamais un aplat muet). Dans une petite bulle, seule l'action
 /// reste, sa phrase passe dans la voix du lecteur d'ecran.
 class _EchecAffichage extends StatelessWidget {
-  const _EchecAffichage({required this.phrase, required this.reessayer});
+  const _EchecAffichage({
+    required this.phrase,
+    required this.reessayer,
+    this.surImage = false,
+  });
 
   final String phrase;
   final VoidCallback reessayer;
+
+  /// Vrai : une image deja peinte est dessous ; la phrase et « Reessayer »
+  /// tiennent dans un cadre arrondi au bas de l'image, qui reste visible.
+  final bool surImage;
 
   @override
   Widget build(BuildContext context) {
@@ -675,6 +698,62 @@ class _EchecAffichage extends StatelessWidget {
     final TextStyle corps = palette.surfaceSunken.applyTo(
       Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
     );
+    if (surImage) {
+      return LayoutBuilder(
+        builder: (BuildContext _, BoxConstraints c) => Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            // Comme la phrase pleine : la hauteur suit le contenu, jamais
+            // celle de l'image.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: math.max(1, c.maxWidth - 2 * AppSpacing.sm),
+                child: _cadreSurImage(palette, corps),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return _plein(palette, corps);
+  }
+
+  Widget _cadreSurImage(AppPalette palette, TextStyle corps) => DecoratedBox(
+    key: ImageDeBulle.cleEchec,
+    decoration: BoxDecoration(
+      color: palette.surfaceSunken.background,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              phrase,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: corps,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          ActionPrincipale(
+            libelle: t.commun.reessayer,
+            libelleSemantique: '$phrase ${t.commun.reessayer}',
+            onPress: reessayer,
+            niveau: NiveauAction.secondaire,
+            compacte: true,
+            pleineLargeur: false,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _plein(AppPalette palette, TextStyle corps) {
     return ColoredBox(
       key: ImageDeBulle.cleEchec,
       color: palette.surfaceSunken.background,

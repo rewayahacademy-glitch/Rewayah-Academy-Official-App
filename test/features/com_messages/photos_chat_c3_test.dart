@@ -1867,6 +1867,56 @@ void main() {
       });
     }
 
+    testWidgets('point 6 : l\'image complete du serveur en erreur ne couvre '
+        'pas la miniature deja peinte ; phrase et « Reessayer » dessous, puis '
+        'le repli', (WidgetTester tester) async {
+      fixerVue(tester, const Size(1440, 900));
+      final Completer<AdresseImage?> repli = Completer<AdresseImage?>();
+      int replis = 0;
+      Widget monter(AdresseImage adresse) => hoteTheme(
+        Center(
+          child: ImageDeBulle(
+            image: _image,
+            taille: const TailleImageBulle(400, 300),
+            adresse: adresse,
+            secoursComplet: () async =>
+                throw const EchecImage(RefusImage.reseau),
+            repli: () {
+              replis++;
+              return repli.future;
+            },
+          ),
+        ),
+      );
+      final AdresseImage miniature = _octets(
+        'https://r2.test/fil/img-c3/miniature.webp?X-Amz-Signature=1',
+        png,
+      );
+      await tester.pumpWidget(monter(miniature));
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+      // L'adresse de l'image complete (un autre objet) ne se lit pas.
+      await tester.pumpWidget(
+        monter(
+          _illisible('https://r2.test/fil/img-c3/image.webp?X-Amz-Signature=2'),
+        ),
+      );
+      await _laisserCharger(tester);
+      await _laisserCharger(tester);
+      expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      expect(_peint(tester, png), isTrue, reason: 'la miniature reste visible');
+      final Size cadre = tester.getSize(find.byKey(ImageDeBulle.cleEchec));
+      expect(
+        cadre.height,
+        lessThan(300 / 2),
+        reason: 'la phrase ne couvre pas l\'image',
+      );
+      expect(replis, 1, reason: 'le repli est essaye quand meme');
+      repli.complete(miniature);
+      await _laisserCharger(tester);
+      expect(_peint(tester, png), isTrue);
+    });
+
     testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '
         'seule, aucune action', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));
