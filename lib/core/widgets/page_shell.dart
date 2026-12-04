@@ -12,6 +12,7 @@ import '../accessibilite/texte_sans_coupure.dart';
 import '../fraicheur/relecture_page.dart';
 import '../router/fil_ariane.dart';
 import '../theme/app_color_pair.dart';
+import '../theme/app_defilement.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_gabarit.dart';
 import '../theme/app_metriques.dart';
@@ -1230,9 +1231,9 @@ class _BasculeState extends State<_Bascule> {
               // position.
               controller: defileur,
               primary: widget.defilante ? null : false,
-              physics: widget.tirable
-                  ? const AlwaysScrollableScrollPhysics()
-                  : null,
+              // FLUIDITE-1 : la butee du defilement principal de la page,
+              // posee ici seulement (`AppDefilement.page`).
+              physics: AppDefilement.page(context, tirable: widget.tirable),
               child: widget.defilante
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1280,9 +1281,7 @@ class _BasculeState extends State<_Bascule> {
               if (widget.defilante)
                 SingleChildScrollView(
                   controller: defileur,
-                  physics: widget.tirable
-                      ? const AlwaysScrollableScrollPhysics()
-                      : null,
+                  physics: AppDefilement.page(context, tirable: widget.tirable),
                   child: avecGouttiere(corps),
                 )
               else
