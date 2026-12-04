@@ -318,6 +318,9 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
     context,
     titre: textesCorrection(geste, cible).titre,
     libelleFermer: t.ge.comptes.etapes.fermer,
+    // FLUIDITE-2 : seul le rattachement cherche une famille (resultats qui
+    // changent a la frappe) ; sa feuille garde sa hauteur.
+    hauteurPleine: geste == GesteCorrection.rattacherEnfant,
     constructeur: (BuildContext _) => FeuilleCorrection(
       geste: geste,
       cible: cible,

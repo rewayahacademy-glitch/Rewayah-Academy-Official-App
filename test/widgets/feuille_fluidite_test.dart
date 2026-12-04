@@ -1,0 +1,393 @@
+// FLUIDITE-2 (directeur, 03/12/2026, video de son telephone Android) : la
+// feuille du bas sautait de hauteur sans animation quand un resultat de
+// recherche changeait, et quand le clavier s'ouvrait ou se fermait ; la
+// recherche partait avec la liste quand on la faisait defiler.
+//
+// Ce que ces tests prouvent, sur le composant central `AppBottomSheet` :
+// 1. une feuille `hauteurPleine` garde la meme hauteur apres une recherche
+//    sans resultat (et apres « Effacer ») ;
+// 2. son en-tete fixe (la recherche) reste visible quand la liste defile ;
+// 3. quand le clavier s'ouvre d'un coup (300 px en une image, cas de la
+//    PWA), aucune image ne fait bouger le bord de la feuille de plus de
+//    120 px ;
+// 4. une feuille a la hauteur de son contenu change de hauteur en douceur ;
+// 5. en mouvement reduit, rien ne s'anime (comme tout `lib/core`).
+//
+// Les mesures « avant » sont celles du meme scenario en mouvement reduit et
+// sans `hauteurPleine` : c'est exactement le rendu de `main` (retrait brut,
+// aucune animation de hauteur).
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
+import 'package:rewayah_academy/core/widgets/champ_recherche.dart';
+
+import '../support/harnais.dart';
+
+const Key _cleRecherche = ValueKey<String>('fluidite-recherche');
+const Size _telephone = Size(390, 844);
+
+/// 40 lignes, filtrees par la saisie.
+class _Liste extends StatelessWidget {
+  const _Liste({required this.recherche});
+
+  final TextEditingController recherche;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: recherche,
+    builder: (BuildContext _, Widget? _) {
+      final List<int> lignes = <int>[
+        for (int i = 0; i < 40; i++)
+          if ('Pays $i'.contains(recherche.text)) i,
+      ];
+      if (lignes.isEmpty) return const Text('Aucun pays');
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final int i in lignes)
+            SizedBox(
+              key: ValueKey<String>('ligne-$i'),
+              height: 56,
+              child: Text('Pays $i'),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+Future<void> _ouvrir(
+  WidgetTester tester, {
+  bool hauteurPleine = true,
+  bool enteteFixe = true,
+  bool reduit = false,
+  Size vue = _telephone,
+  String? libelleFermer,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = vue;
+  addTearDown(tester.view.reset);
+  if (reduit) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
+  await tester.pumpWidget(
+    hote(
+      Builder(
+        builder: (BuildContext context) => Center(
+          child: TextButton(
+            onPressed: () {
+              final TextEditingController recherche = TextEditingController();
+              final Widget champ = ChampRecherche(
+                cleChamp: _cleRecherche,
+                controleur: recherche,
+                libelle: 'Chercher un pays',
+                aide: 'Nom du pays',
+              );
+              AppBottomSheet.ouvrir<void>(
+                context,
+                titre: 'Choisir un pays',
+                libelleFermer: libelleFermer,
+                hauteurPleine: hauteurPleine,
+                enteteFixe: enteteFixe
+                    ? (BuildContext _) => LibererAvecLaFeuille(
+                        objets: <ChangeNotifier>[recherche],
+                        child: champ,
+                      )
+                    : null,
+                constructeur: (BuildContext _) => enteteFixe
+                    ? _Liste(recherche: recherche)
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          champ,
+                          _Liste(recherche: recherche),
+                        ],
+                      ),
+              );
+            },
+            child: const Text('Ouvrir'),
+          ),
+        ),
+      ),
+      surcharges: <Override>[
+        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+      ],
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Ouvrir'));
+  await tester.pumpAndSettle();
+}
+
+Rect _feuille(WidgetTester tester) =>
+    tester.getRect(find.byType(AppBottomSheet));
+
+/// Fait monter le clavier de [hauteur] en une seule image, puis releve le
+/// bord de la feuille a chaque image (16 ms) jusqu'a l'arret. Rend le plus
+/// grand deplacement d'une image a l'autre, du bas et du haut.
+Future<({double bas, double haut})> _sautMaxClavier(
+  WidgetTester tester,
+  double hauteur,
+) async {
+  Rect avant = _feuille(tester);
+  tester.view.viewInsets = FakeViewPadding(bottom: hauteur);
+  double bas = 0;
+  double haut = 0;
+  for (int i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    final Rect apres = _feuille(tester);
+    bas = (apres.bottom - avant.bottom).abs() > bas
+        ? (apres.bottom - avant.bottom).abs()
+        : bas;
+    haut = (apres.top - avant.top).abs() > haut
+        ? (apres.top - avant.top).abs()
+        : haut;
+    avant = apres;
+  }
+  return (bas: bas, haut: haut);
+}
+
+void main() {
+  testWidgets(
+    'hauteur pleine : la feuille garde sa hauteur apres une recherche sans '
+    'resultat, puis apres Effacer',
+    (WidgetTester tester) async {
+      await _ouvrir(tester);
+      final Rect ouverte = _feuille(tester);
+      // 90 % de l'ecran : la hauteur permise, d'emblee.
+      expect(
+        ouverte.height,
+        moreOrLessEquals(AppBottomSheet.hauteurMaxFeuille(_telephone.height)),
+      );
+
+      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
+      await tester.pump();
+      expect(find.text('Aucun pays'), findsOneWidget);
+      expect(_feuille(tester), ouverte);
+      await tester.pumpAndSettle();
+      expect(_feuille(tester), ouverte);
+
+      await tester.enterText(find.byKey(_cleRecherche), '');
+      await tester.pumpAndSettle();
+      expect(find.text('Pays 0'), findsOneWidget);
+      expect(_feuille(tester), ouverte);
+      debugPrint(
+        'FLUIDITE-2 apres : bord haut ${ouverte.top} -> '
+        '${_feuille(tester).top} (aucun resultat), ecart 0',
+      );
+    },
+  );
+
+  testWidgets(
+    'avant (rendu de main) : sans hauteur pleine, la feuille se retracte '
+    "d'un coup quand la recherche ne trouve rien",
+    (WidgetTester tester) async {
+      await _ouvrir(
+        tester,
+        hauteurPleine: false,
+        enteteFixe: false,
+        reduit: true,
+      );
+      final Rect ouverte = _feuille(tester);
+      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
+      await tester.pump();
+      final Rect vide = _feuille(tester);
+      debugPrint(
+        'FLUIDITE-2 avant : bord haut ${ouverte.top} -> ${vide.top} '
+        'en une image (${vide.top - ouverte.top} px)',
+      );
+      expect(vide.top - ouverte.top, greaterThan(200));
+    },
+  );
+
+  testWidgets(
+    "l'en-tete fixe (la recherche) reste visible quand la liste defile",
+    (WidgetTester tester) async {
+      await _ouvrir(tester);
+      final Rect feuille = _feuille(tester);
+      final Rect champAvant = tester.getRect(find.byKey(_cleRecherche));
+      await tester.drag(
+        find.byKey(const ValueKey<String>('ligne-3')),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+      // La liste a bien defile ...
+      expect(
+        find.byKey(const ValueKey<String>('ligne-0')).hitTestable(),
+        findsNothing,
+      );
+      // ... et la recherche n'a pas bouge, dans la feuille, touchable.
+      final Rect champApres = tester.getRect(find.byKey(_cleRecherche));
+      expect(champApres, champAvant);
+      expect(champApres.top, greaterThanOrEqualTo(feuille.top));
+      expect(find.byKey(_cleRecherche).hitTestable(), findsOneWidget);
+      expect(find.text('Choisir un pays').hitTestable(), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'clavier : aucune image ne fait sauter la feuille de plus de 120 px, '
+    "meme quand le clavier arrive d'un coup",
+    (WidgetTester tester) async {
+      await _ouvrir(tester);
+      final Rect ouverte = _feuille(tester);
+      final ({double bas, double haut}) saut = await _sautMaxClavier(
+        tester,
+        300,
+      );
+      debugPrint(
+        'FLUIDITE-2 apres : clavier 300 px en une image, plus grand '
+        'saut par image ${saut.bas.toStringAsFixed(1)} px (bas), '
+        '${saut.haut.toStringAsFixed(1)} px (haut)',
+      );
+      expect(saut.bas, lessThanOrEqualTo(120));
+      // Le haut de la feuille ne bouge pas : seule la place du corps change.
+      expect(saut.haut, 0);
+      expect(_feuille(tester).top, ouverte.top);
+      // Le clavier est bien evite, au terme de l'animation.
+      expect(
+        _feuille(tester).bottom,
+        moreOrLessEquals(_telephone.height - 300),
+      );
+    },
+  );
+
+  testWidgets(
+    'clavier : en 5 pas de 40 ms (0 a 300), la hauteur visible change '
+    'progressivement',
+    (WidgetTester tester) async {
+      await _ouvrir(tester);
+      double precedent = _feuille(tester).bottom;
+      double sautMax = 0;
+      for (int pas = 1; pas <= 5; pas++) {
+        tester.view.viewInsets = FakeViewPadding(bottom: 60.0 * pas);
+        for (int i = 0; i < 3; i++) {
+          await tester.pump(const Duration(milliseconds: 13));
+          final double bas = _feuille(tester).bottom;
+          if ((bas - precedent).abs() > sautMax) {
+            sautMax = (bas - precedent).abs();
+          }
+          precedent = bas;
+        }
+      }
+      await tester.pumpAndSettle();
+      expect(sautMax, lessThanOrEqualTo(120));
+      expect(
+        _feuille(tester).bottom,
+        moreOrLessEquals(_telephone.height - 300),
+      );
+    },
+  );
+
+  testWidgets(
+    'avant (rendu de main) : le clavier fait sauter la feuille de 300 px en '
+    'une image',
+    (WidgetTester tester) async {
+      await _ouvrir(
+        tester,
+        hauteurPleine: false,
+        enteteFixe: false,
+        reduit: true,
+      );
+      final ({double bas, double haut}) saut = await _sautMaxClavier(
+        tester,
+        300,
+      );
+      debugPrint(
+        'FLUIDITE-2 avant : clavier 300 px, plus grand saut par '
+        'image ${saut.bas} px (bas), ${saut.haut} px (haut)',
+      );
+      expect(saut.bas, greaterThan(120));
+    },
+  );
+
+  testWidgets(
+    'hauteur du contenu : un changement de hauteur s\'anime sur plusieurs '
+    'images, jamais d\'un coup',
+    (WidgetTester tester) async {
+      await _ouvrir(tester, hauteurPleine: false, enteteFixe: false);
+      Rect avant = _feuille(tester);
+      final Rect ouverte = avant;
+      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
+      double sautMax = 0;
+      int images = 0;
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final Rect apres = _feuille(tester);
+        final double pas = (apres.top - avant.top).abs();
+        if (pas > 0.5) images++;
+        if (pas > sautMax) sautMax = pas;
+        avant = apres;
+      }
+      await tester.pumpAndSettle();
+      debugPrint(
+        'FLUIDITE-2 apres (feuille a la hauteur du contenu) : bord '
+        'haut ${ouverte.top} -> ${_feuille(tester).top}, plus grand saut '
+        'par image ${sautMax.toStringAsFixed(1)} px',
+      );
+      // La feuille finit bien plus petite (elle suit son contenu) ...
+      expect(_feuille(tester).top - ouverte.top, greaterThan(200));
+      // ... mais en glissant sur au moins 8 images (180 ms), aucune ne
+      // faisant plus du quart du chemin (avant : tout en une image).
+      final double total = _feuille(tester).top - ouverte.top;
+      debugPrint(
+        'FLUIDITE-2 apres : $images images, pas maximal '
+        '${(100 * sautMax / total).toStringAsFixed(0)} % du chemin',
+      );
+      expect(images, greaterThanOrEqualTo(8));
+      expect(sautMax, lessThan(total / 4));
+    },
+  );
+
+  testWidgets('mouvement reduit : le retrait du clavier est immediat', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, reduit: true);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pump();
+    await tester.pump();
+    expect(_feuille(tester).bottom, moreOrLessEquals(_telephone.height - 300));
+  });
+
+  testWidgets(
+    'la saisie survit a la fermeture : le controleur est libere une fois, '
+    'sans erreur',
+    (WidgetTester tester) async {
+      await _ouvrir(tester);
+      await tester.enterText(find.byKey(_cleRecherche), 'Pays 1');
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(195, 20));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBottomSheet), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'bureau : la boite devenue la fenetre garde une seule croix, et la '
+    'recherche reste en haut quand la liste defile',
+    (WidgetTester tester) async {
+      await _ouvrir(
+        tester,
+        vue: const Size(1280, 800),
+        libelleFermer: 'Fermer',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(AppBottomSheet.cleFermer), findsOneWidget);
+      final Rect champAvant = tester.getRect(find.byKey(_cleRecherche));
+      await tester.dragFrom(const Offset(640, 600), const Offset(0, -500));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('ligne-0')).hitTestable(),
+        findsNothing,
+      );
+      expect(tester.getRect(find.byKey(_cleRecherche)), champAvant);
+      expect(find.byKey(AppBottomSheet.cleFermer), findsOneWidget);
+    },
+  );
+}

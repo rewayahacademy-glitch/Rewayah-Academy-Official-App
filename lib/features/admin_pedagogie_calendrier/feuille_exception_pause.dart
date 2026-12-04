@@ -25,6 +25,9 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
   AppBottomSheet.ouvrir<void>(
     context,
     titre: t.calendrier.pauses.exceptionTitre,
+    // FLUIDITE-2 : la recherche d'eleve puis le formulaire changent la
+    // hauteur du contenu ; la feuille garde la sienne.
+    hauteurPleine: true,
     constructeur: (BuildContext contexte) => const _FeuilleException(),
   );
 }

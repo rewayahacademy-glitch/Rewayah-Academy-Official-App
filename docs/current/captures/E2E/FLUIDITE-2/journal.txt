@@ -1,0 +1,23 @@
+FLUIDITE-2, captures R3 (04/12/2026)
+
+Demande du directeur (video de son telephone Android, 03/12/2026) : les feuilles du bas sautaient de
+hauteur sans animation quand un resultat de recherche changeait, ou quand le clavier s'ouvrait ou se
+fermait ; la recherche partait avec la liste.
+
+Rendu : tests de widgets, polices du depot, densite 1, aucune donnee personnelle (liste des pays).
+Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/FLUIDITE-2 \
+    flutter test test/capture/fluidite_2_capture_test.dart
+
+Ecran : la liste des pays de l'inscription (choisirPays, telephone_etape.dart), la meme que celle du
+numero WhatsApp de la famille. 412 = telephone (feuille du bas), 1280 = ordinateur (boite devenue la
+fenetre entiere, regle DEFIL-FEUILLE-bis existante). Clair et sombre.
+
+  fluidite2_1_ouverte_*  la feuille ouverte : titre, recherche fixe, liste.
+  fluidite2_2_aucun_*    recherche « zzz », aucun pays : la feuille garde sa hauteur (mesure dans le
+                         test : bord haut 91,5 -> 91,5 a 412 ; 0 -> 0 a 1280).
+  fluidite2_3_defile_*   la liste a defile de 500 px : le titre et la recherche restent en haut.
+
+Ce que ces images ne prouvent pas : le mouvement (une image fixe ne montre pas l'animation du clavier
+ni de la hauteur ; c'est test/widgets/feuille_fluidite_test.dart qui le mesure image par image), ni le
+rendu sur le telephone du directeur ou dans la PWA (non teste ici).

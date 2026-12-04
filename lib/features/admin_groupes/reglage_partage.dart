@@ -247,6 +247,9 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
     AppBottomSheet.ouvrir<void>(
       context,
       titre: t.admin.groupes.partage.exceptionsTitre,
+      // FLUIDITE-2 : la liste change a chaque recherche (serveur) ; la
+      // feuille garde sa hauteur au lieu de sauter.
+      hauteurPleine: true,
       constructeur: (BuildContext contexte) => FeuilleExceptionsPartage(
         classeId: widget.classeId,
         nomClasse: widget.nomClasse,

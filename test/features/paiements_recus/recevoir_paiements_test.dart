@@ -87,6 +87,10 @@ Future<void> _monter(
 }
 
 Future<void> _toucher(WidgetTester tester, Finder f) async {
+  // FLUIDITE-2 : la feuille change de hauteur en 180 ms (AnimatedSize) quand
+  // un message d'erreur apparait ou part ; on touche une fois qu'elle est
+  // posee, comme le ferait une personne.
+  await stabiliser(tester);
   await tester.ensureVisible(f);
   await tester.pump();
   await tester.tap(f);

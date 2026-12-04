@@ -114,6 +114,9 @@ class _LienPaysVersementState extends ConsumerState<LienPaysVersement> {
       context,
       titre: t.recrutement.portail.paysVersementTitre,
       panneauLateral: true,
+      // FLUIDITE-2 : la liste des pays se filtre a la frappe ; au telephone,
+      // la feuille garde sa hauteur.
+      hauteurPleine: true,
       constructeur: (BuildContext contexte) =>
           _ContenuVersement(saisie: saisie),
       // Le bouton reste dans le pied du panneau : jamais sous la liste.

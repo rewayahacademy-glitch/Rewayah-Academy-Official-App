@@ -83,7 +83,25 @@ class AppBottomSheet extends StatefulWidget {
     this.forme = FormeModale.feuille,
     this.libelleFermer,
     this.actionTitre,
+    this.enteteFixe,
+    this.hauteurPleine = false,
   });
+
+  /// FLUIDITE-2 (directeur, 03/12/2026, video du telephone : la feuille
+  /// sautait de hauteur a chaque frappe, et la recherche partait avec la
+  /// liste) : un en-tete pose sous le titre, HORS du defilement (une
+  /// recherche, un filtre court). Le titre reste alors fixe lui aussi, au-dessus.
+  /// Admis par DECISION-DEFILEMENT comme l'en-tete d'une surface modale : il
+  /// reste petit (un champ), jamais un bloc de texte. Nul : rien ne change.
+  final Widget? enteteFixe;
+
+  /// FLUIDITE-2 : vrai pour une feuille de choix dont le contenu change sous
+  /// le doigt (une recherche, une liste qui se filtre ou se charge) : la
+  /// feuille prend d'emblee toute sa hauteur permise
+  /// ([hauteurMaxFeuille]) et la garde, quel que soit le nombre de lignes,
+  /// clavier ouvert ou non. Faux (par defaut) : la feuille a la hauteur de son
+  /// contenu, et un changement de hauteur s'anime ([AnimatedSize]).
+  final bool hauteurPleine;
 
   /// CLOCHE-C (pilote, 21/11/2026) : une action courte posee sur la rangee
   /// du titre, au bord de fin, avant la croix (« Tout marquer comme lu »).
@@ -130,6 +148,7 @@ class AppBottomSheet extends StatefulWidget {
     required Widget Function(BuildContext context) constructeur,
     Widget Function(BuildContext context)? actions,
     String? libelleFermer,
+    Widget Function(BuildContext context)? enteteFixe,
   }) => showDialog<T>(
     context: context,
     barrierLabel: libelleFermer ?? t.commun.fermer,
@@ -162,6 +181,7 @@ class AppBottomSheet extends StatefulWidget {
                 forme: FormeModale.panneau,
                 actions: actions?.call(contexte),
                 libelleFermer: libelleFermer ?? t.commun.fermer,
+                enteteFixe: enteteFixe?.call(contexte),
                 child: constructeur(contexte),
               ),
             ),
@@ -231,6 +251,8 @@ class AppBottomSheet extends StatefulWidget {
     String? libelleFermer,
     bool panneauLateral = false,
     Widget Function(BuildContext context)? actionTitre,
+    Widget Function(BuildContext context)? enteteFixe,
+    bool hauteurPleine = false,
   }) {
     final AppPalette palette = AppPalette.of(context);
     // WEB-BUREAU (B9, P2 ; M3 bottom sheets : « Use bottom sheets in compact
@@ -253,6 +275,7 @@ class AppBottomSheet extends StatefulWidget {
         constructeur: constructeur,
         actions: actions,
         libelleFermer: libelleFermer,
+        enteteFixe: enteteFixe,
       );
     }
 
@@ -275,6 +298,8 @@ class AppBottomSheet extends StatefulWidget {
               forme: FormeModale.dialogue,
               actions: actions?.call(contexte),
               libelleFermer: libelleFermer,
+              enteteFixe: enteteFixe?.call(contexte),
+              hauteurPleine: hauteurPleine,
               child: constructeur(contexte),
             ),
           ),
@@ -339,7 +364,13 @@ class AppBottomSheet extends StatefulWidget {
       // Sans ce retrait, a 390 le clavier recouvrait le champ et les actions
       // d'une feuille de saisie (HL-A-4) ; le corps defile, titre et actions
       // restent au-dessus du clavier.
-      builder: (BuildContext contexte) => Padding(
+      // FLUIDITE-2 (directeur, 03/12/2026) : le retrait s'anime (une bande
+      // vide apparaissait d'un coup quand le clavier montait, surtout dans la
+      // PWA, ou la fenetre change de taille d'une image a l'autre). Nul en
+      // mouvement reduit, comme toute duree du produit.
+      builder: (BuildContext contexte) => AnimatedPadding(
+        duration: AppMouvement.duree(contexte, AppMouvement.apparition),
+        curve: AppMouvement.entree,
         padding: EdgeInsetsDirectional.only(
           bottom: MediaQuery.viewInsetsOf(contexte).bottom,
         ),
@@ -353,6 +384,8 @@ class AppBottomSheet extends StatefulWidget {
               actions: actions?.call(contexte),
               libelleFermer: libelleFermer,
               actionTitre: actionTitre?.call(contexte),
+              enteteFixe: enteteFixe?.call(contexte),
+              hauteurPleine: hauteurPleine,
               child: constructeur(contexte),
             ),
           ),
@@ -485,6 +518,11 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   /// parent et son etat partait.
   final GlobalKey _cleCorps = GlobalKey();
 
+  /// FLUIDITE-2 : l'en-tete fixe garde lui aussi son etat (la saisie, le
+  /// focus, le clavier) quand la surface change de forme (boite devenue la
+  /// fenetre, vue tres basse).
+  final GlobalKey _cleEntete = GlobalKey();
+
   /// Le defilement unique de la surface (titre et corps).
   final ScrollController _defilement = ScrollController();
 
@@ -558,7 +596,24 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
       );
     }
     final Widget? croix = _croix(context, palette, parDefaut: pleineFenetre);
-    final bool croixEnBarre = croix != null && _deborde && !basse;
+    final Widget? enteteFixe = widget.enteteFixe == null
+        ? null
+        : KeyedSubtree(key: _cleEntete, child: widget.enteteFixe!);
+    // FLUIDITE-2 : avec un en-tete fixe, le titre est fixe lui aussi ; la
+    // croix reste alors a cote de lui, toujours visible, jamais dans la barre
+    // fine.
+    final bool titreFixe = widget.actionTitre != null || enteteFixe != null;
+    // La boite devenue la fenetre garde sa croix en haut, seule : jamais une
+    // seconde croix a cote du titre.
+    final bool croixEnBarre =
+        croix != null &&
+        _deborde &&
+        !basse &&
+        (enteteFixe == null || pleineFenetre);
+    // FLUIDITE-2 : la hauteur pleine vaut pour la feuille du telephone et de
+    // la tablette ; la boite du bureau garde sa regle (DEFIL-FEUILLE-bis :
+    // une fois debordee, elle reste la fenetre entiere, donc deja stable).
+    final bool pleine = widget.hauteurPleine && !dialogue && !basse;
     final Widget titre = _titre(surface, textes);
     final Widget? action = widget.actionTitre;
     final Widget tete = (croix == null || croixEnBarre) && action == null
@@ -595,7 +650,25 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
       return _pleineFenetre(surface, croix, tete, corps);
     }
 
-    return DecoratedBox(
+    final Widget defilant = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (ScrollMetricsNotification _) {
+        _mesurerApres();
+        return false;
+      },
+      child: SingleChildScrollView(
+        controller: _defilement,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (!titreFixe) ...<Widget>[tete, Ecart.vLg],
+            corps,
+          ],
+        ),
+      ),
+    );
+
+    final Widget feuille = DecoratedBox(
       // Un filet ET une ombre, composes en une fois : une feuille est une
       // surface elevee, et une surface elevee ne porte jamais l'un sans
       // l'autre (`01-systeme-visuel.md` section 2). Niveau 3 pour les deux
@@ -643,8 +716,8 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 ),
                 action == null ? Ecart.vLg : Ecart.vSm,
               ],
-              if (action != null && !basse) ...<Widget>[
-                if (croixEnBarre)
+              if (titreFixe && !basse) ...<Widget>[
+                if (croixEnBarre && action != null)
                   Row(
                     children: <Widget>[
                       Expanded(child: titre),
@@ -664,26 +737,33 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 else
                   tete,
                 Ecart.vLg,
+                if (enteteFixe != null) ...<Widget>[enteteFixe, Ecart.vLg],
               ],
-              if (basse) ...<Widget>[tete, Ecart.vLg, corps] else
+              if (basse) ...<Widget>[
+                tete,
+                Ecart.vLg,
+                if (enteteFixe != null) ...<Widget>[enteteFixe, Ecart.vLg],
+                corps,
+              ] else if (pleine)
+                // FLUIDITE-2 : la hauteur est fixe, le corps prend le reste
+                // et defile seul ; rien ne bouge quand il change.
+                Expanded(child: defilant)
+              else
+                // FLUIDITE-2 : une feuille a la hauteur de son contenu change
+                // de hauteur en douceur (une liste qui se charge, une
+                // reponse qui s'insere), jamais d'une image a l'autre.
+                // Mouvement reduit : aucune animation, et surtout pas une
+                // `AnimatedSize` de duree nulle, qui se re-salit pendant sa
+                // propre mise en page (assertion du framework).
                 Flexible(
-                  child: NotificationListener<ScrollMetricsNotification>(
-                    onNotification: (ScrollMetricsNotification _) {
-                      _mesurerApres();
-                      return false;
-                    },
-                    child: SingleChildScrollView(
-                      controller: _defilement,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          if (action == null) ...<Widget>[tete, Ecart.vLg],
-                          corps,
-                        ],
-                      ),
-                    ),
-                  ),
+                  child: AppMouvement.mouvementReduit(context)
+                      ? defilant
+                      : AnimatedSize(
+                          duration: AppMouvement.apparition,
+                          curve: AppMouvement.entree,
+                          alignment: AlignmentDirectional.topStart,
+                          child: defilant,
+                        ),
                 ),
               if (widget.actions != null) ...<Widget>[
                 Ecart.vXxl,
@@ -694,6 +774,10 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
         ),
       ),
     );
+    // FLUIDITE-2 : toute la hauteur que la route permet (90 % de l'ecran,
+    // moins le clavier quand il est ouvert). Le haut de la feuille ne bouge
+    // donc ni a la frappe ni a l'ouverture du clavier.
+    return pleine ? SizedBox(height: double.infinity, child: feuille) : feuille;
   }
 
   /// La boite devenue la fenetre (DEFIL-FEUILLE-bis).
@@ -743,18 +827,45 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 child: croix,
               ),
             ),
-          Expanded(
-            child: SingleChildScrollView(
-              controller: _defilement,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xxl,
-                vertical: AppSpacing.xxl,
+          // FLUIDITE-2 : le titre et l'en-tete fixe restent en haut, hors du
+          // defilement.
+          if (widget.enteteFixe case final Widget fixe)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.xxl,
+                AppSpacing.xxl,
+                AppSpacing.xxl,
+                AppSpacing.lg,
               ),
               child: colonne(
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[tete, Ecart.vLg, corps],
+                  children: <Widget>[
+                    tete,
+                    Ecart.vLg,
+                    KeyedSubtree(key: _cleEntete, child: fixe),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              controller: _defilement,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.xxl,
+                widget.enteteFixe == null ? AppSpacing.xxl : 0,
+                AppSpacing.xxl,
+                AppSpacing.xxl,
+              ),
+              child: colonne(
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    if (widget.enteteFixe == null) ...<Widget>[tete, Ecart.vLg],
+                    corps,
+                  ],
                 ),
               ),
             ),
@@ -1309,4 +1420,45 @@ class _PanneauAncre extends StatelessWidget {
       ],
     );
   }
+}
+
+/// FLUIDITE-2 : libere, quand la feuille quitte l'ecran, les objets que son
+/// en-tete fixe et son corps se partagent (le controleur d'une recherche).
+///
+/// L'en-tete et le corps sont deux enfants distincts de la feuille : aucun des
+/// deux ne peut posseder seul la saisie que l'autre lit. On enveloppe l'en-tete
+/// de ce widget ; il vit exactement autant que la feuille (meme apres
+/// l'animation de sortie, quand le resultat est deja rendu), et l'en-tete
+/// garde son etat quand la surface change de forme ([AppBottomSheet] le tient
+/// par une cle globale). Retirer un ecouteur d'un objet deja libere est
+/// permis : le corps peut partir apres lui.
+class LibererAvecLaFeuille extends StatefulWidget {
+  /// Enveloppe [child] et liberera [objets] a son retrait.
+  const LibererAvecLaFeuille({
+    required this.objets,
+    required this.child,
+    super.key,
+  });
+
+  /// Les objets a liberer.
+  final List<ChangeNotifier> objets;
+
+  /// L'en-tete.
+  final Widget child;
+
+  @override
+  State<LibererAvecLaFeuille> createState() => _LibererAvecLaFeuilleEtat();
+}
+
+class _LibererAvecLaFeuilleEtat extends State<LibererAvecLaFeuille> {
+  @override
+  void dispose() {
+    for (final ChangeNotifier objet in widget.objets) {
+      objet.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
