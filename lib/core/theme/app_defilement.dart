@@ -10,9 +10,12 @@
 // arret net avant, depassement amorti et retour elastique apres.
 //
 // Regles du pilote (consigne 34, arbitrages des 03 et 04/12/2026) :
-// - le defilement principal d'une page (`PageShell`), sur Android seul (web
-//   mobile compris : la plateforme est celle du systeme du telephone), hors
-//   mouvement reduit : [PhysiqueButeeElastique] ;
+// - le defilement principal d'une page (`PageShell`) qui ne se tire pas
+//   pour actualiser, sur Android seul (web mobile compris : la plateforme
+//   est celle du systeme du telephone), hors mouvement reduit :
+//   [PhysiqueButeeElastique] ;
+// - une page qui se tire pour actualiser garde la physique de main
+//   (pilote, 04/12/2026) ;
 // - tout le reste garde exactement sa physique d'avant, celle de
 //   `MaterialScrollBehavior` : iOS, ordinateurs, mouvement reduit, et sur
 //   Android tout autre defilement (`PageView` du mushaf et des visages,
@@ -48,8 +51,16 @@ abstract final class AppDefilement {
   /// [context]. [tirable] : la page se tire pour actualiser
   /// (`AlwaysScrollableScrollPhysics` par-dessus). Rend `null` quand rien ne
   /// change : le `ScrollBehavior` en vigueur decide, comme avant.
+  ///
+  /// Une page [tirable] garde TOUJOURS la physique de main, butee comprise
+  /// (pilote, 04/12/2026, revue adverse de #819) : sous `RefreshIndicator`,
+  /// la butee elastique allongeait le tirage d'environ 1,5 fois, faisait
+  /// glisser la page sous le disque, et une pichenette en haut de page
+  /// lancait une relecture.
   static ScrollPhysics? page(BuildContext context, {required bool tirable}) {
-    final ScrollPhysics? choisie = rebondit(context) ? physique : null;
+    final ScrollPhysics? choisie = !tirable && rebondit(context)
+        ? physique
+        : null;
     final ScrollPhysics? tracee = TraceLancer.active
         ? TraceLancer(parent: choisie)
         : choisie;

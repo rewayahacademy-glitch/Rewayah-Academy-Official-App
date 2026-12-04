@@ -12,7 +12,9 @@
 //    son propre defilement n'a pas la butee elastique, et ne depasse pas.
 //
 // Les contre-epreuves sont dans le meme fichier : la physique elastique,
-// posee a la main sur ces defilements, depasse (le test saurait la voir).
+// posee a la main sur le champ de texte, ou donnee au `PageView` du mushaf
+// par un `ScrollConfiguration` (le chemin par lequel elle y arriverait),
+// depasse, et la chaine de physique la montre (le test saurait la voir).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -167,6 +169,39 @@ void main() {
       await _deuxSensMushaf(tester);
     }, variant: _android);
 
+    testWidgets('contre-epreuve, page 604 : la butee elastique donnee au '
+        'PageView depasse, et la chaine la montre', (
+      WidgetTester tester,
+    ) async {
+      await monterPageMadina15(
+        tester,
+        page: 604,
+        taille: const Size(412, 915),
+        enrober: (Widget vue) =>
+            ScrollConfiguration(behavior: const _Elastique(), child: vue),
+      );
+      final ScrollableState defileur = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(VuePageMushaf),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(_elastique(defileur.position.physics), isTrue);
+      final Offset centre = tester.getCenter(find.byType(VuePageMushaf));
+      double pire = 0;
+      for (final Offset sens in const <Offset>[
+        Offset(300, 0),
+        Offset(-300, 0),
+      ]) {
+        final m = await _lancer(tester, defileur.position, centre, sens);
+        if (m.depassement > pire) pire = m.depassement;
+      }
+      expect(pire, greaterThan(0.5), reason: 'le test voit un depassement');
+      await tester.pumpAndSettle();
+    }, variant: _android);
+
     testWidgets('defilement interieur (page sans police) : physique d\'avant, '
         'aucun depassement', (WidgetTester tester) async {
       await monterPageMadina15(
@@ -229,4 +264,14 @@ void main() {
       expect(m.depassement, greaterThan(0.5));
     }, variant: _android);
   });
+}
+
+/// La butee elastique donnee par un `ScrollBehavior` a tout defilement en
+/// dessous : la contre-epreuve du `PageView` du mushaf.
+class _Elastique extends MaterialScrollBehavior {
+  const _Elastique();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      AppDefilement.physique;
 }

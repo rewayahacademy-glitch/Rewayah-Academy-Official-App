@@ -8,9 +8,11 @@
 //    (meme image d'arrivee) ; en butee, avant s'arrete net, apres depasse
 //    puis revient. Ce test compare a l'ancienne physique : il echoue si la
 //    deceleration ou l'arrivee changent.
-// 3. `PageShell` sur Android pose la butee elastique, et tirer pour
-//    actualiser marche toujours par-dessus. iOS, ordinateurs et mouvement
-//    reduit : rien ne change.
+// 3. `PageShell` sur Android pose la butee elastique sur une page qui ne
+//    se tire pas. Une page qui se tire pour actualiser garde la physique de
+//    main (pilote, 04/12/2026) : meme distance de tirage, page immobile
+//    sous le disque, aucune relecture sur une pichenette. iOS, ordinateurs
+//    et mouvement reduit : rien ne change.
 // 4. La trace des lancers : eteinte par defaut, une ligne par lancer
 //    derriere son drapeau, avec un mot fixe pour la butee.
 // 5. Le repli plafonne : pret, non branche.
@@ -345,7 +347,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(p, isA<AlwaysScrollableScrollPhysics>());
-      expect(_chaine(p), contains(PhysiqueButeeElastique));
+      // Pilote, 04/12/2026 : une page qui se tire garde la physique de main.
+      expect(_chaine(p), isNot(contains(PhysiqueButeeElastique)));
+      expect(_chaine(p), contains(ClampingScrollPhysics));
       await tester.flingFrom(
         const Offset(206, 500),
         const Offset(0, 400),
@@ -359,6 +363,86 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await tester.pumpAndSettle();
+    }, variant: _android);
+  });
+
+  // Revue adverse de #819 (04/12/2026), points 1 et 2 : la butee elastique
+  // sous `TirerPourActualiser` allongeait le geste d'environ 1,5 fois,
+  // faisait glisser la page sous le disque, et une pichenette en haut de
+  // page pouvait lancer une relecture. Arbitrage du pilote : une page qui se
+  // tire garde la physique de main. Ces deux tests echouent si la butee
+  // elastique revient sur une page tirable.
+  group('tirer pour actualiser : le geste de main', () {
+    /// Une `PageShell` tirable ; rend sa position et le compteur de
+    /// relectures.
+    Future<({ScrollPosition position, int Function() relectures})> monter(
+      WidgetTester tester,
+    ) async {
+      _vue(tester);
+      int relectures = 0;
+      await _physiquePage(
+        tester,
+        relire: () {
+          relectures++;
+          return Future<void>.value();
+        },
+      );
+      await tester.pumpAndSettle();
+      return (
+        position: Scrollable.of(tester.element(find.text('contenu'))).position,
+        relectures: () => relectures,
+      );
+    }
+
+    Future<void> laisserFinir(WidgetTester tester) async {
+      for (int i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets('meme distance qu\'avant : un tirage lent du quart de '
+        'l\'ecran actualise, et la page reste immobile sous le disque', (
+      WidgetTester tester,
+    ) async {
+      final page = await monter(tester);
+      final double distance = page.position.viewportDimension * 0.25 + 40;
+      final TestGesture doigt = await tester.startGesture(
+        const Offset(206, 300),
+      );
+      double plusHaut = 0;
+      for (double fait = 0; fait < distance; fait += 10) {
+        await doigt.moveBy(const Offset(0, 10));
+        await tester.pump(const Duration(milliseconds: 16));
+        if (page.position.pixels < plusHaut) plusHaut = page.position.pixels;
+      }
+      // Le doigt s'arrete avant de se lever : aucun lancer.
+      await tester.pump(const Duration(milliseconds: 300));
+      await doigt.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(page.relectures(), 1, reason: 'le tirage de main suffit');
+      expect(plusHaut, 0, reason: 'la page ne glisse pas sous le disque');
+      await laisserFinir(tester);
+    }, variant: _android);
+
+    testWidgets('une pichenette rapide en haut de page ne lance aucune '
+        'relecture', (WidgetTester tester) async {
+      final page = await monter(tester);
+      await tester.flingFrom(
+        const Offset(206, 300),
+        const Offset(0, 100),
+        8000,
+      );
+      // Image par image (8 ms) : le ressort de retour est suivi comme sur
+      // le telephone.
+      double plusHaut = 0;
+      for (int i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 8));
+        if (page.position.pixels < plusHaut) plusHaut = page.position.pixels;
+      }
+      await laisserFinir(tester);
+      expect(page.relectures(), 0, reason: 'une pichenette, aucune relecture');
+      expect(plusHaut, 0, reason: 'arret net en haut, comme sur main');
     }, variant: _android);
   });
 
