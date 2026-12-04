@@ -28,6 +28,8 @@ const Set<String> _permises = <String>{
   'commun.etats.horsLigne.titre',
   'commun.etats.horsLigne.phrase',
   'salle.secours.horsLigne',
+  // CHARGEMENT-CODE-1 : page du Coran dans la salle, sans bandeau.
+  'tc.coran.echecPage.salleTitreHorsLigne',
   'salle.preparation.eleve.demo.horsLigne',
   'salle.seance.demo.etats.horsLigne',
   'classe.entree.demo.etats.horsLigne',

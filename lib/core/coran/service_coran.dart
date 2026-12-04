@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../livres/chargeur_livres.dart' show EchecLivre;
+import '../livres/chargeur_livres.dart' show EchecLivre, MotifEchecLivre;
 import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import '../observabilite/journal_dev.dart';
 import 'corpus_tanzil.dart';
@@ -332,9 +332,13 @@ class ServiceCoranLivres implements ServiceCoran {
     try {
       return await _corpus.page(numero);
     } on EchecLivre catch (erreur) {
+      journalDev('page $numero indisponible : $erreur');
       // CHARGEMENT-CODE-1 : la cause connue (reseau, refus du serveur,
       // integrite) remonte jusqu'a l'ecran, qui dit une phrase vraie (K-59).
-      journalDev('page $numero indisponible : $erreur');
+      // Sans cause connue, `null`, comme le dit le contrat ci-dessus.
+      if (erreur.motif == MotifEchecLivre.inconnue) {
+        return null;
+      }
       rethrow;
     } catch (erreur) {
       journalDev('page $numero indisponible : $erreur');

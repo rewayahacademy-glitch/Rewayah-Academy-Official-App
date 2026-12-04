@@ -18,6 +18,7 @@ import '../../core/coran/vue_lecteur.dart' show CauseEchecPage, EtatLecteur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_salle.dart' show FonduAuChangement;
+import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -225,7 +226,10 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
       page: numero,
       cause: vue != null && vue.numero == numero
           ? vue.causeEchec ?? CauseEchecPage.inconnue
-          : causeEchecDe(page.error),
+          : causeEchecDe(
+              page.error,
+              horsLigne: ref.read(horsLigneProvider).value ?? false,
+            ),
       onReessayer: () => _relire(numero),
       registre: RegistrePageNonArrivee.salle,
       encre: salle,

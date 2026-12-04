@@ -51,14 +51,31 @@ class RefusServeurLivre implements Exception {
 /// La cause d'un echec de lecture, d'apres l'erreur levee.
 ///
 /// - [EchecLivre] : sa cause ;
-/// - [RefusServeurLivre] : le serveur a refuse ;
-/// - `http.ClientException` : le transport a echoue (le paquet `http` y range
-///   l'erreur de socket sur l'appareil et l'erreur de requete du navigateur) ;
-/// - tout le reste : [MotifEchecLivre.inconnue], jamais une cause devinee.
-MotifEchecLivre motifEchecDe(Object? erreur) => switch (erreur) {
+/// - [RefusServeurLivre] : le serveur a refuse ; sauf le 511 (RFC 6585, un
+///   portail captif demande une connexion au reseau), qui est le reseau. Un
+///   403 venu d'un portail ne se distingue pas : on ne devine rien de plus ;
+/// - une coupure prouvee du transport ([plateforme.estCoupure] : la
+///   `SocketException` sur l'appareil) : le reseau ;
+/// - `http.ClientException` : sur l'appareil, le paquet `http` y range
+///   l'erreur de socket, donc le reseau ; **dans le navigateur, elle ne
+///   prouve rien** (un 403 de R2 ou du CDN sans en-tete CORS arrive ainsi,
+///   l'eleve etant en ligne) : [MotifEchecLivre.inconnue]. L'ecran la dit
+///   « reseau » seulement si l'appareil se sait hors ligne (`causeEchecDe`) ;
+/// - tout le reste : [MotifEchecLivre.inconnue], jamais une cause devinee
+///   (une attente trop longue comprise).
+///
+/// [navigateur] : la plateforme courante ; un test le force pour simuler le
+/// navigateur.
+MotifEchecLivre motifEchecDe(
+  Object? erreur, {
+  bool navigateur = plateforme.estNavigateur,
+}) => switch (erreur) {
   EchecLivre(:final MotifEchecLivre motif) => motif,
+  RefusServeurLivre(statut: 511) => MotifEchecLivre.reseau,
   RefusServeurLivre() => MotifEchecLivre.serveur,
-  http.ClientException() => MotifEchecLivre.reseau,
+  _ when plateforme.estCoupure(erreur) => MotifEchecLivre.reseau,
+  http.ClientException() =>
+    navigateur ? MotifEchecLivre.inconnue : MotifEchecLivre.reseau,
   _ => MotifEchecLivre.inconnue,
 };
 

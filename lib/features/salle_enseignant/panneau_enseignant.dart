@@ -9,6 +9,7 @@ import '../../core/coran/vue_lecteur.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_corpus_coran.dart' show PageCorpus;
@@ -162,7 +163,7 @@ class _CorpsEtat extends ConsumerState<_Corps> {
       return t.tc.coran.echecPage.presentationVide(page: page);
     }
     return '${t.tc.coran.echecPage.presentation(page: page)} '
-        '${phraseCausePage(causeEchecDe(lue.error), RegistrePageNonArrivee.salle)}';
+        '${phraseCausePage(causeEchecDe(lue.error, horsLigne: ref.read(horsLigneProvider).value ?? false), RegistrePageNonArrivee.salle)}';
   }
 
   /// Ouvre la bibliotheque, puis presente ce qui y a ete choisi.

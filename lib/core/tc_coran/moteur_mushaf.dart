@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import '../coran/service_coran.dart' show pagesMushafMedine;
 import '../coran/vue_lecteur.dart' show CauseEchecPage;
 import '../livres/chargeur_livres.dart' show MotifEchecLivre, motifEchecDe;
+import '../reseau/service_reseau.dart' show horsLigneProvider;
 import 'corpus_service_coran.dart';
 import 'layout_lignes_indisponible.dart';
 import 'page_mushaf_vm.dart';
@@ -99,7 +100,12 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
       : (page.hasError && !page.hasValue ? page.error : null);
 
   return PageMushafVM.depuis(
-    causeEchec: erreur == null ? null : causeEchecDe(erreur),
+    causeEchec: erreur == null
+        ? null
+        : causeEchecDe(
+            erreur,
+            horsLigne: ref.read(horsLigneProvider).value ?? false,
+          ),
     pageDemandee: numero,
     page: page.hasValue && !layoutEnLecture && !layoutEnEchec
         ? page.value
@@ -119,8 +125,10 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
 /// corpus ou la mise en page (CHARGEMENT-CODE-1, 03/12/2026, K-59).
 ///
 /// Une erreur dont on ne connait pas la cause rend
-/// [CauseEchecPage.inconnue] : la phrase ne devine jamais le reseau.
-CauseEchecPage causeEchecDe(Object? erreur) {
+/// [CauseEchecPage.inconnue] : la phrase ne devine jamais le reseau. Seul un
+/// fait le dit : l'appareil se sait hors ligne ([horsLigne], lu dans
+/// `horsLigneProvider`), ou le transport a prouve la coupure (`motifEchecDe`).
+CauseEchecPage causeEchecDe(Object? erreur, {bool horsLigne = false}) {
   final MotifEchecLivre motif = switch (erreur) {
     EchecCorpusCoran(:final MotifEchecLivre? cause) =>
       cause ?? MotifEchecLivre.inconnue,
@@ -130,7 +138,8 @@ CauseEchecPage causeEchecDe(Object? erreur) {
     MotifEchecLivre.reseau => CauseEchecPage.reseau,
     MotifEchecLivre.serveur => CauseEchecPage.serveur,
     MotifEchecLivre.integrite => CauseEchecPage.integrite,
-    MotifEchecLivre.inconnue => CauseEchecPage.inconnue,
+    MotifEchecLivre.inconnue =>
+      horsLigne ? CauseEchecPage.reseau : CauseEchecPage.inconnue,
   };
 }
 

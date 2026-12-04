@@ -133,7 +133,8 @@ class PageNonArrivee extends ConsumerStatefulWidget {
 }
 
 class _PageNonArriveeEtat extends ConsumerState<PageNonArrivee> {
-  /// Vrai une fois la relecture du retour du reseau faite.
+  /// Vrai une fois la relecture de CE retour du reseau faite ; remis a faux
+  /// a chaque passage hors ligne : une relecture par retour, jamais de boucle.
   bool _relue = false;
 
   @override
@@ -144,7 +145,11 @@ class _PageNonArriveeEtat extends ConsumerState<PageNonArrivee> {
     ) {
       final bool etaitHorsLigne = avant?.value ?? false;
       final bool estHorsLigne = apres.value ?? false;
-      if (etaitHorsLigne && !estHorsLigne && !_relue) {
+      if (estHorsLigne) {
+        _relue = false;
+        return;
+      }
+      if (etaitHorsLigne && !_relue) {
         _relue = true;
         widget.onReessayer();
       }

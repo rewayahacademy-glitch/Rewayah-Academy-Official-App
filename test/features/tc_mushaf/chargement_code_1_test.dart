@@ -16,6 +16,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -24,11 +25,15 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:rewayah_academy/core/coran/vue_lecteur.dart'
+    show CauseEchecPage;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
+import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
+    show causeEchecDe;
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
@@ -98,10 +103,12 @@ class _MiseEnPagePilotable extends LayoutMadina15 {
     : super(chargeur: ChargeurLivres(depot: DepotLivresMemoire()));
 
   Object? panne;
+  int lectures = 0;
   Completer<void>? retenue;
 
   @override
   Future<LayoutPage?> layoutDe(int numeroPage) async {
+    lectures++;
     final Completer<void>? r = retenue;
     if (r != null) await r.future;
     final Object? p = panne;
@@ -197,6 +204,41 @@ void main() {
     test('un fichier qui ne correspond pas a son empreinte est refuse', () {
       expect((_integrite as EchecLivre).motif.name, 'integrite');
     });
+
+    // Revue du pilote (04/12) : dans le navigateur, un 403 de R2 ou du CDN
+    // sans en-tete CORS arrive en ClientException ; l'eleve est en ligne.
+    test('navigateur : une ClientException ne prouve pas une coupure', () {
+      final http.ClientException e = http.ClientException('Failed to fetch');
+      expect(motifEchecDe(e, navigateur: true), MotifEchecLivre.inconnue);
+      expect(motifEchecDe(e, navigateur: false), MotifEchecLivre.reseau);
+    });
+
+    test('sans cause connue, le reseau seulement si l appareil se sait hors '
+        'ligne', () {
+      const EchecLivre e = EchecLivre(MotifEchecLivre.inconnue, 'p544');
+      expect(causeEchecDe(e), CauseEchecPage.inconnue);
+      expect(causeEchecDe(e, horsLigne: true), CauseEchecPage.reseau);
+      // Un refus reste un refus, meme hors ligne.
+      expect(causeEchecDe(_refus, horsLigne: true), CauseEchecPage.serveur);
+    });
+
+    test(
+      '511 (portail captif, RFC 6585) est le reseau ; 403 reste un refus',
+      () async {
+        final Object captif = await _erreurDuChargeur(
+          (http.Request _) async => http.Response('', 511),
+        );
+        expect((captif as EchecLivre).motif, MotifEchecLivre.reseau);
+      },
+    );
+
+    test('une SocketException brute est une coupure prouvee', () {
+      expect(
+        motifEchecDe(const SocketException('hors ligne')),
+        MotifEchecLivre.reseau,
+      );
+      expect(motifEchecDe(StateError('autre')), MotifEchecLivre.inconnue);
+    });
   });
 
   group('Le lecteur dit une phrase vraie par cause', () {
@@ -285,6 +327,38 @@ void main() {
       await stabiliser(tester);
       expect(find.byType(PageMadina15), findsOneWidget);
       await tester.pump(const Duration(seconds: 30));
+      expect(tester.takeException(), isNull);
+    });
+
+    // Revue du pilote (04/12) : une relecture par retour du reseau, a chaque
+    // retour, et jamais de boucle.
+    testWidgets('deux coupures, deux retours : deux relectures, pas plus', (
+      WidgetTester tester,
+    ) async {
+      final _Reseau reseau = _Reseau()..horsLigne = true;
+      final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+        // Une Error : Riverpod ne la relance pas seul, on ne compte que les
+        // relectures de l'ecran.
+        panne: StateError('coupure'),
+      );
+      await _monter(tester, miseEnPage: miseEnPage, reseau: reseau);
+      // Une relecture relit toutes les sources de la page (RECHARGE-1) : on
+      // compare les retours entre eux, pas a un nombre fixe d'appels.
+      final List<int> parRetour = <int>[];
+      for (int cycle = 1; cycle <= 2; cycle++) {
+        final int avant = miseEnPage.lectures;
+        reseau.poser(horsLigne: false);
+        await stabiliser(tester);
+        await tester.pump(const Duration(seconds: 30));
+        parRetour.add(miseEnPage.lectures - avant);
+        reseau.poser(horsLigne: true);
+        await stabiliser(tester);
+      }
+      expect(parRetour.first, greaterThan(0), reason: 'premier retour');
+      expect(parRetour.last, parRetour.first, reason: 'second retour');
+      final int fin = miseEnPage.lectures;
+      await tester.pump(const Duration(seconds: 30));
+      expect(miseEnPage.lectures, fin, reason: 'aucune boucle');
       expect(tester.takeException(), isNull);
     });
   });

@@ -17451,10 +17451,10 @@ class _Traductions$tc$coran$echecPage$ar extends Traductions$tc$coran$echecPage$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String titreArrivee({required Object page}) => 'لم تصل الصفحة ${page}';
-	@override String titreServeur({required Object page}) => 'تعذّر فتح الصفحة ${page} الآن';
-	@override String titreIntegrite({required Object page}) => 'تعذّر التحقق من الصفحة ${page}';
-	@override String titreHorsLigne({required Object page}) => 'الصفحة ${page} غير محفوظة على هذا الجهاز بعد';
+	@override String titreArrivee({required Object page}) => 'لم تصل الصفحة ⁨${page}⁩';
+	@override String titreServeur({required Object page}) => 'تعذّر فتح الصفحة ⁨${page}⁩ الآن';
+	@override String titreIntegrite({required Object page}) => 'تعذّر التحقق من الصفحة ⁨${page}⁩';
+	@override String titreHorsLigne({required Object page}) => 'الصفحة ⁨${page}⁩ غير محفوظة على هذا الجهاز بعد';
 	@override String get reseau => 'لم يتمكّن جهازك من استلامها: قد تكون الشبكة بطيئة أو مقطوعة. أعد المحاولة.';
 	@override String get reseauVous => 'لم يتمكّن جهازك من استلامها: قد تكون الشبكة بطيئة أو مقطوعة. أعد المحاولة.';
 	@override String get serveur => 'تلقّت الأكاديمية طلبك لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر معلّمك.';
@@ -17463,16 +17463,16 @@ class _Traductions$tc$coran$echecPage$ar extends Traductions$tc$coran$echecPage$
 	@override String get integriteVous => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر الإدارة.';
 	@override String get inconnue => 'أعد المحاولة.';
 	@override String get inconnueVous => 'أعد المحاولة.';
-	@override String get horsLigne => 'أنت غير متصل بالشبكة. تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.';
-	@override String get horsLigneVous => 'أنت غير متصل بالشبكة. تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.';
+	@override String get horsLigne => 'تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.';
+	@override String get horsLigneVous => 'تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.';
 	@override String get salleReseau => 'لم يتمكّن جهازك من استلام الصفحة: قد تكون الشبكة بطيئة أو مقطوعة. يستمر الدرس. أعد المحاولة.';
 	@override String get salleServeur => 'تلقّت الأكاديمية الطلب لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. يستمر الدرس. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر الإدارة.';
 	@override String get salleIntegrite => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. يستمر الدرس. أعد المحاولة، وإن لم يتغيّر شيء فأخبر الإدارة.';
 	@override String get salleInconnue => 'يستمر الدرس. أعد المحاولة.';
 	@override String get salleTitreHorsLigne => 'أنت غير متصل بالشبكة';
-	@override String salleHorsLigne({required Object page}) => 'ستظهر الصفحة ${page} وحدها عند عودة الشبكة.';
-	@override String presentation({required Object page}) => 'تعذّرت قراءة الصفحة ${page}. لم يُرسل شيء إلى فصلك.';
-	@override String presentationVide({required Object page}) => 'لا يوجد نص مثبّت في الصفحة ${page}. لم يُرسل شيء إلى فصلك.';
+	@override String salleHorsLigne({required Object page}) => 'ستظهر الصفحة ⁨${page}⁩ وحدها عند عودة الشبكة.';
+	@override String presentation({required Object page}) => 'تعذّرت قراءة الصفحة ⁨${page}⁩. لم يُرسل شيء إلى فصلك.';
+	@override String presentationVide({required Object page}) => 'لا يوجد نص مثبّت في الصفحة ⁨${page}⁩. لم يُرسل شيء إلى فصلك.';
 }
 
 // Path: tc.coran.modes
@@ -38485,10 +38485,10 @@ extension on TraductionsAr {
 			'tc.bibliotheque.actif.ouvrirCoran' => 'فتح في قارئ القرآن',
 			'tc.bibliotheque.actif.retire' => ({required Object titre}) => 'سُحبت «⁨${titre}⁩»',
 			'tc.bibliotheque.actif.retireDetail' => 'سحب معلمك هذه الوثيقة من الحصة. لم تعد متاحة.',
-			'tc.coran.echecPage.titreArrivee' => ({required Object page}) => 'لم تصل الصفحة ${page}',
-			'tc.coran.echecPage.titreServeur' => ({required Object page}) => 'تعذّر فتح الصفحة ${page} الآن',
-			'tc.coran.echecPage.titreIntegrite' => ({required Object page}) => 'تعذّر التحقق من الصفحة ${page}',
-			'tc.coran.echecPage.titreHorsLigne' => ({required Object page}) => 'الصفحة ${page} غير محفوظة على هذا الجهاز بعد',
+			'tc.coran.echecPage.titreArrivee' => ({required Object page}) => 'لم تصل الصفحة ⁨${page}⁩',
+			'tc.coran.echecPage.titreServeur' => ({required Object page}) => 'تعذّر فتح الصفحة ⁨${page}⁩ الآن',
+			'tc.coran.echecPage.titreIntegrite' => ({required Object page}) => 'تعذّر التحقق من الصفحة ⁨${page}⁩',
+			'tc.coran.echecPage.titreHorsLigne' => ({required Object page}) => 'الصفحة ⁨${page}⁩ غير محفوظة على هذا الجهاز بعد',
 			'tc.coran.echecPage.reseau' => 'لم يتمكّن جهازك من استلامها: قد تكون الشبكة بطيئة أو مقطوعة. أعد المحاولة.',
 			'tc.coran.echecPage.reseauVous' => 'لم يتمكّن جهازك من استلامها: قد تكون الشبكة بطيئة أو مقطوعة. أعد المحاولة.',
 			'tc.coran.echecPage.serveur' => 'تلقّت الأكاديمية طلبك لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر معلّمك.',
@@ -38497,16 +38497,16 @@ extension on TraductionsAr {
 			'tc.coran.echecPage.integriteVous' => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. أعد المحاولة، وإن لم يتغيّر شيء فأخبر الإدارة.',
 			'tc.coran.echecPage.inconnue' => 'أعد المحاولة.',
 			'tc.coran.echecPage.inconnueVous' => 'أعد المحاولة.',
-			'tc.coran.echecPage.horsLigne' => 'أنت غير متصل بالشبكة. تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.',
-			'tc.coran.echecPage.horsLigneVous' => 'أنت غير متصل بالشبكة. تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.',
+			'tc.coran.echecPage.horsLigne' => 'تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.',
+			'tc.coran.echecPage.horsLigneVous' => 'تبقى الصفحات التي فُتحت من قبل مقروءة، وستُفتح هذه الصفحة وحدها عند عودة الشبكة.',
 			'tc.coran.echecPage.salleReseau' => 'لم يتمكّن جهازك من استلام الصفحة: قد تكون الشبكة بطيئة أو مقطوعة. يستمر الدرس. أعد المحاولة.',
 			'tc.coran.echecPage.salleServeur' => 'تلقّت الأكاديمية الطلب لكنها لم تتمكّن من تقديم الصفحة. المشكلة ليست في شبكتك. يستمر الدرس. أعد المحاولة بعد لحظة، وإن لم يتغيّر شيء فأخبر الإدارة.',
 			'tc.coran.echecPage.salleIntegrite' => 'الملف الذي وصل ليس الملف المنتظر، ولم يُستخدم. يستمر الدرس. أعد المحاولة، وإن لم يتغيّر شيء فأخبر الإدارة.',
 			'tc.coran.echecPage.salleInconnue' => 'يستمر الدرس. أعد المحاولة.',
 			'tc.coran.echecPage.salleTitreHorsLigne' => 'أنت غير متصل بالشبكة',
-			'tc.coran.echecPage.salleHorsLigne' => ({required Object page}) => 'ستظهر الصفحة ${page} وحدها عند عودة الشبكة.',
-			'tc.coran.echecPage.presentation' => ({required Object page}) => 'تعذّرت قراءة الصفحة ${page}. لم يُرسل شيء إلى فصلك.',
-			'tc.coran.echecPage.presentationVide' => ({required Object page}) => 'لا يوجد نص مثبّت في الصفحة ${page}. لم يُرسل شيء إلى فصلك.',
+			'tc.coran.echecPage.salleHorsLigne' => ({required Object page}) => 'ستظهر الصفحة ⁨${page}⁩ وحدها عند عودة الشبكة.',
+			'tc.coran.echecPage.presentation' => ({required Object page}) => 'تعذّرت قراءة الصفحة ⁨${page}⁩. لم يُرسل شيء إلى فصلك.',
+			'tc.coran.echecPage.presentationVide' => ({required Object page}) => 'لا يوجد نص مثبّت في الصفحة ⁨${page}⁩. لم يُرسل شيء إلى فصلك.',
 			'tc.coran.modes.mushaf' => 'صفحة المصحف',
 			'tc.coran.modes.verset' => 'قراءة مكبَّرة',
 			'tc.coran.modes.focus' => 'التركيز',

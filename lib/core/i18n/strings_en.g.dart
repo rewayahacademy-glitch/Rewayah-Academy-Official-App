@@ -21572,8 +21572,8 @@ class _Traductions$tc$coran$echecPage$en extends Traductions$tc$coran$echecPage$
 	@override String get integriteVous => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.';
 	@override String get inconnue => 'Try again.';
 	@override String get inconnueVous => 'Try again.';
-	@override String get horsLigne => 'You are offline. Pages already opened stay readable. This one will open by itself when the network comes back.';
-	@override String get horsLigneVous => 'You are offline. Pages already opened stay readable. This one will open by itself when the network comes back.';
+	@override String get horsLigne => 'Pages already opened stay readable. This one will open by itself when the network comes back.';
+	@override String get horsLigneVous => 'Pages already opened stay readable. This one will open by itself when the network comes back.';
 	@override String get salleReseau => 'Your device could not receive the page: the network may be slow or down. The lesson continues. Try again.';
 	@override String get salleServeur => 'The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell the management.';
 	@override String get salleIntegrite => 'The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell the management.';
@@ -44371,8 +44371,8 @@ extension on TraductionsEn {
 			'tc.coran.echecPage.integriteVous' => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.',
 			'tc.coran.echecPage.inconnue' => 'Try again.',
 			'tc.coran.echecPage.inconnueVous' => 'Try again.',
-			'tc.coran.echecPage.horsLigne' => 'You are offline. Pages already opened stay readable. This one will open by itself when the network comes back.',
-			'tc.coran.echecPage.horsLigneVous' => 'You are offline. Pages already opened stay readable. This one will open by itself when the network comes back.',
+			'tc.coran.echecPage.horsLigne' => 'Pages already opened stay readable. This one will open by itself when the network comes back.',
+			'tc.coran.echecPage.horsLigneVous' => 'Pages already opened stay readable. This one will open by itself when the network comes back.',
 			'tc.coran.echecPage.salleReseau' => 'Your device could not receive the page: the network may be slow or down. The lesson continues. Try again.',
 			'tc.coran.echecPage.salleServeur' => 'The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell the management.',
 			'tc.coran.echecPage.salleIntegrite' => 'The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell the management.',

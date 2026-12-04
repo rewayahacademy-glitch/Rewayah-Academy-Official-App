@@ -44515,11 +44515,11 @@ class Traductions$tc$coran$echecPage$fr {
 	/// fr: 'Réessayez.'
 	String get inconnueVous => 'Réessayez.';
 
-	/// fr: 'Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
-	String get horsLigne => 'Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
+	/// fr: 'Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
+	String get horsLigne => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
 
-	/// fr: 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
-	String get horsLigneVous => 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
+	/// fr: 'Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.'
+	String get horsLigneVous => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.';
 
 	/// fr: 'Votre appareil n'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.'
 	String get salleReseau => 'Votre appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.';
@@ -77886,8 +77886,8 @@ extension on Traductions {
 			'tc.coran.echecPage.integriteVous' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.',
 			'tc.coran.echecPage.inconnue' => 'Réessaie.',
 			'tc.coran.echecPage.inconnueVous' => 'Réessayez.',
-			'tc.coran.echecPage.horsLigne' => 'Tu es hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
-			'tc.coran.echecPage.horsLigneVous' => 'Vous êtes hors ligne. Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.horsLigne' => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
+			'tc.coran.echecPage.horsLigneVous' => 'Les pages déjà ouvertes restent lisibles. Celle-ci s\'ouvrira d\'elle-même quand le réseau reviendra.',
 			'tc.coran.echecPage.salleReseau' => 'Votre appareil n\'a pas pu recevoir la page : le réseau est peut-être lent ou coupé. Le cours continue. Réessayez.',
 			'tc.coran.echecPage.salleServeur' => 'L\'académie a reçu la demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, prévenez la direction.',
 			'tc.coran.echecPage.salleIntegrite' => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, prévenez la direction.',
