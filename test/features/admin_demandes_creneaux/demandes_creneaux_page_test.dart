@@ -5,9 +5,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
+    show FiltreEtatDemandes;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart'
+    show DisqueRetour;
+import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demandes_creneaux_page.dart';
+import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 
 import '../../support/faux_demandes_creneaux.dart';
 import '../../support/harnais.dart';
@@ -17,6 +23,7 @@ Future<void> _monter(
   FauxDemandesCreneaux port, {
   double largeur = 1440,
   double hauteur = 900,
+  String depart = Routes.adminOperationsDemandesCreneaux,
 }) async {
   tester.view.physicalSize = Size(largeur, hauteur);
   tester.view.devicePixelRatio = 1;
@@ -24,12 +31,19 @@ Future<void> _monter(
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     hoteRoutant(
-      depart: Routes.adminOperationsDemandesCreneaux,
+      depart: depart,
       routes: <RouteBase>[
         GoRoute(
           path: Routes.adminOperationsDemandesCreneaux,
           builder: (BuildContext _, GoRouterState _) =>
               const DemandesCreneauxPage(),
+        ),
+        // CY-E2 : la demande en entier est une page (elle remplace la
+        // feuille de CY-E1).
+        GoRoute(
+          path: RoutesDemandesCreneaux.demande,
+          builder: (BuildContext _, GoRouterState etat) =>
+              DemandeCreneauPage(demandeId: etat.pathParameters['demandeId']!),
         ),
         GoRoute(
           path: '/admin/eleves/:id',
@@ -85,6 +99,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(port.appels, contains('creer:d1,d4:null'));
       expect(find.text(t.cy.creer.fait), findsOneWidget);
+    });
+
+    testWidgets('CY-E2 : « Creer la classe » seulement quand le serveur le '
+        'permet (jamais une famille seule)', (WidgetTester tester) async {
+      final Map<String, Object?> g = groupesCreneaux();
+      final Map<String, Object?> groupe = Map<String, Object?>.of(
+        (g['groupes']! as List<Object?>).first! as Map<String, Object?>,
+      )..addAll(<String, Object?>{'familles': 1, 'creer_possible': false});
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(
+          groupes: groupesCreneaux(groupes: <Object?>[groupe]),
+        ),
+      );
+      expect(find.byKey(const ValueKey<String>('cy-creer-c1')), findsNothing);
     });
 
     testWidgets('vide : une phrase, jamais un ecran mort', (
@@ -150,6 +179,49 @@ void main() {
       await tester.pumpAndSettle();
       expect(port.appels.where((String a) => a == 'prendre:d1'), hasLength(1));
       expect(find.text(t.cy.detail.prise), findsOneWidget);
+      // CY-E2 : la demande s'ouvre sur sa page ; au retour, la liste relit
+      // une fois.
+      expect(
+        find.byKey(const ValueKey<String>('cy-detail-page-d1')),
+        findsOneWidget,
+      );
+      final int lectures = port.appels
+          .where((String a) => a.startsWith('lire:'))
+          .length;
+      await tester.tap(find.byType(DisqueRetour));
+      await tester.pumpAndSettle();
+      expect(
+        port.appels.where((String a) => a.startsWith('lire:')).length,
+        lectures + 1,
+      );
+    });
+
+    testWidgets('CY-E2 : une notification regroupee ouvre la page filtree '
+        '(vue et etat dans l\'adresse)', (WidgetTester tester) async {
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(
+        tester,
+        port,
+        depart:
+            '${Routes.adminOperationsDemandesCreneaux}?vue=une_par_une&etat=fermee',
+      );
+      expect(
+        find.byKey(const ValueKey<String>('cy-table-file')),
+        findsOneWidget,
+      );
+      expect(port.appels, contains('lire:fermee'));
+      expect(port.appels, isNot(contains('lire:a_traiter')));
+    });
+
+    test('CY-E2 : le filtre lu dans l\'adresse', () {
+      expect(filtreDepuisAdresse('a_traiter'), FiltreEtatDemandes.aTraiter);
+      expect(
+        filtreDepuisAdresse('avant_vitrine'),
+        FiltreEtatDemandes.avantVitrine,
+      );
+      expect(filtreDepuisAdresse('vivantes'), FiltreEtatDemandes.vivantes);
+      expect(filtreDepuisAdresse('n_importe'), isNull);
+      expect(filtreDepuisAdresse(null), isNull);
     });
 
     testWidgets('fermer : un motif choisi, la famille prevenue', (
