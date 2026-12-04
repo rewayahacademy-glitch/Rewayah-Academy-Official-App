@@ -496,9 +496,46 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     dans l'aperçu réel ce cadre ne dure que le temps du repli), `enregistrer-<cause>-*`. Elles ont montré un
     défaut, corrigé : les lignes « non arrivée », « non aboutie » et « retirée » s'écrivaient à l'encre
     atténuée de la page sur la bulle violette de soi.
+- **Vérification du pilote du 04/12 (PR #814, 5 points), ce qui change** :
+  - *point 1, « Supprimer »* : l'annulation passe d'abord par `message_image_lire_depot`, qui lève
+    `depot_indisponible` (410) pour une image confirmée, retirée ou de plus d'un jour ; « Supprimer » ne
+    recevait donc jamais `annule: false`. Sur ce 410 (et sur `annule: false`), l'adaptateur relit l'état de
+    l'image (`com_message_images.etat`, `cree_le`) et rend une issue (`IssueAbandon`) : *confirmée*,
+    l'image s'affiche ; *retirée* (supprimée, ou encore en attente après plus d'un jour), le message
+    n'est plus montré, sans phrase d'échec. État illisible : le refus remonte avec sa phrase
+    (`abandonIndisponible`). Une phrase par cause, sans jamais nommer la connexion (règle EA-HL-DOUBLE-1d :
+    le bandeau hors ligne le dit déjà) : `abandonEnCours`, `abandonIndisponible`, `abandonApplication`,
+    `abandonServeur`, `abandonDelai`, `abandonReseau`. **Limite** : le message masqué ainsi l'est sur cet
+    appareil ; il revient à la lecture suivante du fil jusqu'à la purge de la nuit ;
+  - *point 2, l'âge jugé par le serveur* : `message_image_annuler` refuse (`ImageDepotEnCours`, 55000)
+    un dépôt en attente de moins de 10 min à l'horloge de la base (`clock_timestamp() - cree_le`), et
+    `message_image_lire_depot` rend `age_s`. La fonction Edge `annuler` refuse `depot_en_cours` (409)
+    **avant** de retirer les objets de R2 (elle les retire avant d'appeler la RPC, et la purge ne prend
+    que les lignes non supprimées : le refus de la RPC seul ne protégerait pas un dépôt en cours).
+    Migration `20261210212000` (non installée au 04/12 : réécrite, `CREATE OR REPLACE` à signature
+    identique, porte candidat de `20261129500000` conservée, aucun DROP, DELETE ni TRUNCATE). Côté client,
+    l'âge se mesure à l'instant du serveur (`instantServeurImagesProvider`, construit sur l'ancre
+    existante `ancreServeurProvider` de `ancre_horloge_serveur.dart` ; `ancreServeurMesureeProvider` n'existe
+    pas dans le dépôt). Sans ancre, l'abandon n'est jamais dit. Coût : une lecture de `maintenant_serveur`
+    si aucun écran ne l'a déjà faite. **Limite** : après un échec local d'envoi, « Supprimer » (retrait
+    local, annulation envoyée sans attendre) est refusé par le serveur pendant 10 min ; la bulle disparaît
+    chez l'auteur, mais à la lecture suivante il voit « pas encore arrivée », puis « n'a pas abouti »
+    avec « Supprimer ». Les autres participants ne voient jamais un message en attente ;
+  - *point 3* : la place d'une image complète est libérée au plus tard 90 s + 30 s
+    (`AppDelais.finTardiveMax`) après son départ, même si l'appel ne finit jamais ;
+  - *point 4* : quand la réponse tardive arrive, une relance encore en file relit `_octetsLus` au moment
+    de partir et ne part pas ; une relance déjà en vol n'est jamais relancée ;
+  - *point 5* : « Cette photo n'est pas encore arrivée. » porte l'icône d'horloge (`AppIcons.horloge`),
+    plus celle de l'image retirée. Captures `envoi-non-abouti-*` refaites ;
+  - *« Enregistrer »* : `enregistrementReseau` et `abandonReseau` ne parlent plus de la connexion
+    (EA-HL-DOUBLE-1d, lot 5 de la CI rouge) ;
+  - contre-épreuves : chaque nouveau test Flutter, le test Deno et les scénarios SQL échouent sans leur
+    correctif.
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
 - **À installer par le pilote** : la migration `20261210212000_c3_photos_octets_debit.sql` **avant** de
-  redéployer `message-images-lecture` (sans elle, le secours répond 503). Le scénario
+  redéployer `message-images-lecture` (sans elle, le secours répond 503) **et** `message-image-depot`
+  (vérification du 04/12, point 2 : sans la migration, `age_s` manque et seule la RPC refuse, après le
+  retrait des objets). Le scénario
   `supabase/tests/scenarios_c3_photos_octets_debit.sql` est à nommer dans `ci.yml`.
