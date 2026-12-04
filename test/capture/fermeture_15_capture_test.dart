@@ -6,6 +6,7 @@
 // Scenes, a 412 (telephone) et 1280 (ordinateur), en francais et en arabe :
 //   cloche       a la fin prevue, chez tous (l'eleve ici) ;
 //   cinq         « La salle ferme dans 5 minutes », chez l'enseignant ;
+//   (le bandeau et le compte a rebours sous l'en-tete et le chrono : D)
 //   compte_ens   la derniere minute, en grand, chez l'enseignant ;
 //   compte_eleve la derniere minute, en bandeau, chez l'eleve ;
 //   coupe_ens    la salle coupee par le serveur : l'ecran de fin de
@@ -53,8 +54,14 @@ const List<(Size, double, String)> _cadres = <(Size, double, String)>[
   (Size(1280, 800), 1, '1280'),
 ];
 
+// Revue adverse du 04/12 (F) : le chrono de la salle lit les memes bornes
+// et la meme horloge que la couche de fin (jamais « 32 min restantes » a
+// cote de « 0:42 »).
 Widget _salle(RoleSeance role) => SalleSeance(
-  vue: DonneesSeanceDemo.vue(role, EtatDemoSalle.repos),
+  vue: DonneesSeanceDemo.vue(
+    role,
+    EtatDemoSalle.repos,
+  ).copyWith(chrono: _bornes),
   local: const EtatLocalSeance(microOuvert: true, cameraAllumee: true),
   actions: const ActionsSeance(onRetour: _rien, onQuitter: _rien),
 );
