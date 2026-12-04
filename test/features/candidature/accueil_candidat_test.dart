@@ -29,10 +29,11 @@ import 'package:rewayah_academy/core/widgets/controle_segmente.dart';
 import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_section.dart';
-import 'package:rewayah_academy/features/candidature/a_savoir_candidat.dart';
 import 'package:rewayah_academy/features/candidature/accueil_candidat.dart';
 import 'package:rewayah_academy/features/candidature/annonces_candidat.dart';
+import 'package:rewayah_academy/features/candidature/carte_guide_candidat.dart';
 import 'package:rewayah_academy/features/candidature/carte_reprise.dart';
+import 'package:rewayah_academy/features/candidature/lettre/port_lecture_guide.dart';
 import 'package:rewayah_academy/features/candidature/ligne_etapes.dart';
 import 'package:rewayah_academy/features/candidature/messages_candidat.dart';
 import 'package:rewayah_academy/features/candidature/onglet_academie.dart';
@@ -222,6 +223,19 @@ const RepriseCandidature _enCours = RepriseCandidature(
 );
 
 /// Monte l'accueil d'un candidat sur `/attente` (ou [depart]).
+class _LectureGuide implements PortLectureGuide {
+  _LectureGuide(this.lu);
+
+  final bool lu;
+
+  @override
+  Future<EtatLectureGuide> etat() async => EtatLectureGuide(lu: lu);
+
+  @override
+  Future<EtatLectureGuide> marquerLu() async =>
+      const EtatLectureGuide(lu: true);
+}
+
 Future<FauxServiceDossier> _accueil(
   WidgetTester tester,
   CandidatureDossier candidature, {
@@ -243,6 +257,7 @@ Future<FauxServiceDossier> _accueil(
   bool filOuvert = true,
   int nonLus = 2,
   bool lectureRemetAZero = false,
+  bool? guideLu,
 }) async {
   final FauxServiceDossier dossier = FauxServiceDossier()
     ..etatRendu = etatCandidat(
@@ -305,6 +320,9 @@ Future<FauxServiceDossier> _accueil(
         lireMaCandidatureIdProvider.overrideWithValue(
           () async => idCandidature,
         ),
+        // C4 CANDIDATS : l'etat « Lu » / « Pas encore lu » du guide.
+        if (guideLu != null)
+          portLectureGuideProvider.overrideWithValue(_LectureGuide(guideLu)),
         // La messagerie servie : la conversation du candidat avec la
         // direction, deux messages a lire.
         if (avecMessagerie && idCandidature != null) ...<Override>[
@@ -568,7 +586,38 @@ void main() {
       );
     });
 
-    testWidgets('Messages : trois rubriques ; la rubrique est dans l adresse', (
+    for (final Size taille in <Size>[
+      const Size(412, 915),
+      const Size(1280, 800),
+      const Size(1440, 900),
+    ]) {
+      testWidgets('C4 : le guide en premier, au-dessus de la ligne de '
+          'flottaison, ${taille.width.toInt()}', (WidgetTester tester) async {
+        await _accueil(
+          tester,
+          candidatureAFaire(),
+          taille: taille,
+          guideLu: false,
+        );
+        final Finder carte = find.byKey(CarteGuideCandidat.cle);
+        expect(carte, findsOneWidget);
+        expect(find.text(t.guideCandidat.pasLu), findsOneWidget);
+        final Rect r = tester.getRect(carte);
+        // Entiere dans le premier ecran, avant « a faire maintenant ».
+        expect(r.bottom, lessThanOrEqualTo(taille.height));
+        expect(
+          r.top,
+          lessThan(tester.getRect(find.byKey(OngletDossier.cleAFaire)).top),
+        );
+        // Jamais une carte de telephone etiree sur un ordinateur.
+        if (taille.width >= 1280) {
+          expect(r.width, lessThan(taille.width * 0.75));
+        }
+        verifierUnSeulBoutonPlein(tester);
+      });
+    }
+
+    testWidgets('Messages : deux rubriques ; la rubrique est dans l adresse', (
       WidgetTester tester,
     ) async {
       await _accueil(tester, candidatureAFaire());
@@ -579,32 +628,20 @@ void main() {
           .widget<SelecteurSection<SectionMessages>>(
             find.byType(SelecteurSection<SectionMessages>),
           );
-      // Trois rubriques, dans l'ordre (le rendu segmente ou en menu depend
-      // de la place : la police des tests est plus large).
+      // C4 CANDIDATS (03/12/2026) : « A savoir » est retiree, le guide ouvre
+      // l'onglet Dossier.
       expect(
         selecteur.sections.map((Segment<SectionMessages> g) => g.libelle),
-        <String>[s.messages, s.annonces, s.savoir],
+        <String>[s.messages, s.annonces],
       );
-      selecteur.onChange(SectionMessages.savoir);
+      selecteur.onChange(SectionMessages.annonces);
       await tester.pumpAndSettle();
       expect(
         _adresse(tester),
-        '${Routes.attente}?onglet=messages&section=savoir',
+        '${Routes.attente}?onglet=messages&section=annonces',
       );
-      expect(find.byKey(ASavoirCandidat.cle), findsOneWidget);
-      // Rien n'est invente : chaque emplacement attend la direction.
-      final a = t.recrutement.accueil.academie;
-      for (final EmplacementSavoir e in EmplacementSavoir.values) {
-        expect(find.byKey(ASavoirCandidat.cleEmplacement(e)), findsOneWidget);
-      }
-      // LETTRE-SERVEUR : la ligne de la paie est retiree, la lettre la dit.
-      expect(
-        EmplacementSavoir.values.map((EmplacementSavoir e) => e.name),
-        <String>['cours', 'entretiens'],
-      );
-      expect(_texte(a.cours), findsOneWidget);
-      expect(_texte(a.entretiens), findsOneWidget);
-      expect(_texte(a.bientot), findsNWidgets(2));
+      // Une ancienne adresse « section=savoir » ouvre Messages.
+      expect(SectionMessages.depuis('savoir'), SectionMessages.messages);
       verifierUnSeulBoutonPlein(tester);
     });
   });
@@ -796,9 +833,9 @@ void main() {
     ) async {
       await _accueil(tester, candidatureAFaire());
       await versOnglet(tester, t.recrutement.accueil.onglets.academie);
-      // Les annonces et « A savoir » sont dans Messages.
+      // Les annonces sont dans Messages, le guide dans Dossier.
       expect(find.byKey(AnnoncesCandidat.cleGrille), findsNothing);
-      expect(find.byKey(ASavoirCandidat.cle), findsNothing);
+      expect(find.byKey(CarteGuideCandidat.cle), findsNothing);
       // La langue et le retrait sont dans un reglage, replie.
       expect(_cle('retrait-lien'), findsNothing);
       expect(find.byKey(OngletAcademie.cleReglagesOuverts), findsNothing);
@@ -1597,6 +1634,32 @@ void main() {
       });
     }
 
+    // C4 CANDIDATS (03/12/2026) : l'accueil, le guide en premier, aux trois
+    // tailles du lot (docs/current/captures/E2E/C4-CANDIDATS).
+    for (final (Size taille, String s) in <(Size, String)>[
+      (const Size(412, 915), '412x915'),
+      (const Size(1280, 800), '1280x800'),
+      (const Size(1440, 900), '1440x900'),
+    ]) {
+      for (final (AppLocale langue, String l) in <(AppLocale, String)>[
+        (AppLocale.fr, 'fr'),
+        (AppLocale.ar, 'ar'),
+      ]) {
+        testWidgets('C4 accueil $s $l', (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _accueil(
+            tester,
+            candidatureAFaire(),
+            taille: taille,
+            direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+            accordsFaits: false,
+            guideLu: false,
+          );
+          await capturerVue(tester, 'C4-CANDIDATS/accueil-$s-$l');
+        });
+      }
+    }
+
     // Les trois rubriques de Messages (directeur, 20/11/2026) : le premier
     // etat de chacune, francais et arabe, au telephone.
     for (final (AppLocale langue, String l) in <(AppLocale, String)>[
@@ -1668,7 +1731,6 @@ void main() {
             in <(SectionMessages, String)>[
               (SectionMessages.messages, 'messages'),
               (SectionMessages.annonces, 'annonces'),
-              (SectionMessages.savoir, 'savoir'),
             ]) {
           await monter(
             tester,

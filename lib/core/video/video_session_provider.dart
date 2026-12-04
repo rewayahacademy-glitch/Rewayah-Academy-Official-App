@@ -115,6 +115,8 @@ class AccesSalle {
     this.publicationDifferee = false,
     this.seanceId,
     this.eleveId,
+    this.finPrevueUtc,
+    this.coupureUtc,
   });
 
   /// Lit la reponse de `create-room-token`.
@@ -147,8 +149,24 @@ class AccesSalle {
       expireLe:
           DateTime.tryParse(json['expire_le'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
+      finPrevueUtc: DateTime.tryParse(json['fin_prevue_a'] as String? ?? '')
+          ?.toUtc(),
+      coupureUtc: DateTime.tryParse(json['coupure_a'] as String? ?? '')
+          ?.toUtc(),
     );
   }
+
+  /// FERMETURE-15 (revue du pilote du 04/12/2026) : la fin prevue de CETTE
+  /// seance, servie par la base avec le jeton (`fin_prevue_a`), ou `null`
+  /// (serveur pas encore a jour).
+  final DateTime? finPrevueUtc;
+
+  /// FERMETURE-15 : l'heure ou le serveur ferme la salle de cette seance
+  /// (fin prevue + depassement regle par la direction, `coupure_a`), ou
+  /// `null` pour une seance qui n'est pas un cours ou un serveur pas encore a
+  /// jour. Le chrono, la cloche, l'avertissement et le compte a rebours la
+  /// lisent ; l'ecran n'en invente aucune.
+  final DateTime? coupureUtc;
 
   /// Le role dont le droit de publier attend l'enseignant.
   static const String roleEleve = 'student';
@@ -226,6 +244,8 @@ class AccesSalle {
     publicationDifferee: publicationDifferee ?? this.publicationDifferee,
     seanceId: seanceId ?? this.seanceId,
     eleveId: eleveId ?? this.eleveId,
+    finPrevueUtc: finPrevueUtc,
+    coupureUtc: coupureUtc,
   );
 
   /// L'adresse du serveur, donnee par le backend a chaque session.
@@ -797,6 +817,13 @@ abstract interface class FermetureParLeServeur {
   /// n'est pas connue. Le moteur s'en sert seulement pour demander au serveur,
   /// a ce moment-la, de relire la regle : il ne ferme rien lui-meme.
   set finPorteUtc(DateTime? fin);
+
+  /// FERMETURE-15 (revue du pilote du 04/12/2026, points 4 et 10) : quitte la
+  /// salle sur cet appareil comme si le serveur l'avait fermee (heure de la
+  /// coupure passee sans nouvelle du serveur, reseau coupe ; ou porte de la
+  /// seance fermee pour de bon). [salleFermee] devient vrai et l'etat passe a
+  /// `echec` : l'ecran de fin de chaque role prend la main. Sans reseau aussi.
+  Future<void> fermerLocalement();
 }
 
 /// ENTREE-ROBUSTE (directeur, 12/11/2026, point 11) : le navigateur bloque la

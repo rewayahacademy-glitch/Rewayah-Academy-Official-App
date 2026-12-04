@@ -405,7 +405,11 @@ class _Seance extends StatelessWidget {
         bloc,
         Ecart.vSm,
         Text(
-          t.classe.seance.salleOuvreA(heure: ouvre),
+          // C1-FENETRE : l'avant-salle d'abord, la classe 5 minutes avant.
+          t.avantSalle.carteOuvre(
+            heure: ouvre,
+            classe: heureOuvertureClasse(laSeance) ?? ouvre,
+          ),
           key: CarteClasseSeance.salleOuvreKey,
           style: discret,
         ),

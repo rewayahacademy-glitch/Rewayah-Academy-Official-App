@@ -66,6 +66,7 @@ import 'core/candidature/import_candidatures_supabase.dart';
 import 'core/candidature/inscription_candidat_supabase.dart';
 import 'core/candidature/interactions_guide_supabase.dart';
 import 'core/candidature/invitations_personnelles_supabase.dart';
+import 'core/candidature/lecture_guide_supabase.dart';
 import 'core/candidature/lettre_supabase.dart';
 import 'core/candidature/ma_candidature_supabase.dart';
 import 'core/candidature/nom_latin_supabase.dart';
@@ -283,6 +284,7 @@ import 'features/admin_invitations/familles_importees.dart';
 import 'features/admin_invitations/familles_importees_supabase.dart';
 import 'features/bienvenue_enseignant/prerequis_enseignant_supabase.dart';
 import 'features/candidature/lettre/port_interactions_guide.dart';
+import 'features/candidature/lettre/port_lecture_guide.dart';
 import 'features/candidature/lettre/port_lettre.dart';
 import 'features/com_annonces/annonces_direction_supabase.dart';
 import 'features/com_annonces/annonces_supabase.dart';
@@ -638,6 +640,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // serveur a qui a le droit de la lire (`lire_lettre_candidats`).
   portLettreProvider.overrideWithValue(
     LettreSupabase(Supabase.instance.client),
+  ),
+  // C4 CANDIDATS (03/12/2026) : « Lu » / « Pas encore lu » du guide, pose
+  // par le serveur (`guide_lecture_etat`, `marquer_guide_lu`).
+  portLectureGuideProvider.overrideWithValue(
+    LectureGuideSupabase(Supabase.instance.client),
   ),
   // GUIDE-AVIS (21/11/2026) : les « J'aime » et « Pas clair » du guide, servis
   // par le serveur (`lire_interactions_guide`, `donner_avis_guide`).
@@ -1156,9 +1163,14 @@ List<Override> _surchargesAppReelle() => <Override>[
       appelRpcSupabase(Supabase.instance.client),
       libelles: const LibellesCommunicationSlang(),
       fonctions: appelFonctionSupabase(Supabase.instance.client),
+      // C3 (revue du 04/12, point 4) : une image deja confirmee est envoyee.
+      etatImageDuMessage: etatImageDuMessageSupabase(Supabase.instance.client),
+      lireDepot: depotImageSupabase(Supabase.instance.client),
       // PE-D1 : un envoi refuse faute de session demande de se reconnecter.
       sessionOuverte: () =>
           Supabase.instance.client.auth.currentSession != null,
+      // C3 PHOTOS DU CHAT : les images gardees sont celles de ce compte.
+      utilisateur: () => Supabase.instance.client.auth.currentUser?.id,
     ),
   ),
   // MESSAGES-CANDIDAT (CAND-Q06) : l'identifiant de ma candidature, pour

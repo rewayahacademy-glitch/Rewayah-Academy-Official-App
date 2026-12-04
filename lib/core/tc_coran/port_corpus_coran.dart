@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../livres/chargeur_livres.dart' show MotifEchecLivre;
+
 /// L'echec d'une lecture du corpus.
 ///
 /// **Distinct de l'absence.** Un port rend `null` quand la donnee n'existe
@@ -8,10 +10,14 @@ import 'package:flutter/foundation.dart';
 @immutable
 class EchecCorpusCoran implements Exception {
   /// Cree un echec.
-  const EchecCorpusCoran(this.motif);
+  const EchecCorpusCoran(this.motif, {this.cause});
 
   /// Ce qui a echoue, en clair, pour le journal de developpement.
   final String motif;
+
+  /// La cause, quand le moteur des livres l'a dite (CHARGEMENT-CODE-1) ;
+  /// `null` quand on ne la connait pas.
+  final MotifEchecLivre? cause;
 
   @override
   String toString() => 'EchecCorpusCoran: $motif';

@@ -22,6 +22,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/livekit_session_provider.dart';
 import '../../core/video/video_session_provider.dart';
+import '../../core/video/video_sobre.dart';
 import '../../core/widgets/cadre_visage.dart';
 import '../../core/widgets/grille_visages.dart';
 import '../../core/widgets/porte_lumiere.dart';
@@ -46,7 +47,12 @@ class SceneClasse extends StatelessWidget {
     this.moiDejaEnCadre = false,
     this.tutoie = false,
     this.fond = false,
+    this.sceneVideo = SceneVideo.ordinaire,
   });
+
+  /// VIDEO-SOBRE (directeur, 03/12/2026) : ce que la salle montre, pour LA
+  /// politique video ([videoMontree]) : parole donnee, support a l'ecran.
+  final SceneVideo sceneVideo;
 
   /// VISAGES (directeur, 12/11/2026, point 8) : vrai quand cette scene est
   /// LA scene en mode Classe (`ModeScene.classe`) : le visuel de l'ouverture
@@ -140,6 +146,7 @@ class SceneClasse extends StatelessWidget {
     String? libelleNom,
     Widget? coin,
     bool detache = false,
+    SceneVideo sceneVideo = SceneVideo.ordinaire,
   }) {
     for (final ParticipantSalle p in <ParticipantSalle>[
       ?vue.moi,
@@ -152,9 +159,14 @@ class SceneClasse extends StatelessWidget {
           participant: p,
           moi: p.estLocal,
           recite: recitant != null && p.identite == recitant,
-          // CAMARADES (12/11/2026) : la regle de la video, a un seul
-          // endroit ([videoMontree]).
-          videoPermise: videoMontree(vue, p.identite, recitant: recitant),
+          // CAMARADES (12/11/2026), VIDEO-SOBRE (03/12/2026) : la regle de
+          // la video, a un seul endroit ([videoMontree]).
+          videoPermise: videoMontree(
+            vue,
+            p.identite,
+            recitant: recitant,
+            scene: sceneVideo,
+          ),
           libelleNom: libelleNom,
           coin: coin,
           detache: detache,
@@ -234,6 +246,7 @@ class SceneClasse extends StatelessWidget {
                                     vue,
                                     p.identite,
                                     recitant: recitant,
+                                    scene: sceneVideo,
                                   ),
                                   menu: menuPour?.call(
                                     p,

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../observabilite/journal_dev.dart';
+import '../theme/app_delais.dart';
 import 'diagnostic_transport.dart';
 import 'fermeture_salle.dart';
 import 'publication_differee.dart';
@@ -13,25 +14,44 @@ import 'repli_audio.dart';
 import 'service_video.dart';
 import 'video_camarades.dart';
 import 'video_session_provider.dart';
+import 'video_sobre.dart';
 
-/// Le debit maximal de la video publiee, en bits par seconde : 1,2 Mbit/s
-/// pour une capture 720p. Mesure LiveKit du test K4 du directeur du
-/// 26/10/2026 (relais TURN des deux cotes, UDP bloque) : la capture 360p du
-/// 25/10 n'avait rien gagne sur le retard et degradait l'image ; le 720p de
-/// D15 (24/10/2026) est retabli, les couches basses servent les liens
-/// faibles.
-const int debitMaxVideo = 1200000;
+/// Le debit maximal de la video publiee, en bits par seconde : 600 kbit/s
+/// pour une capture 540p.
+///
+/// VIDEO-SOBRE (directeur, 03/12/2026 : « il faut que la resolution
+/// descende autour de 500 » ; arbitrage du pilote : environ 500p, debit
+/// maximal d'environ 600 kbit/s, 20 a 24 images par seconde). Avant :
+/// 1,2 Mbit/s en 720p (test K4 du 26/10/2026). La voix ne change pas.
+const int debitMaxVideo = 600000;
 
-/// Le nombre d'images par seconde maximal de la video publiee (D15, retabli
-/// le 26/10/2026).
-const int imagesParSecondeMax = 30;
+/// Le nombre d'images par seconde maximal de la video publiee (VIDEO-SOBRE,
+/// 03/12/2026 ; 30 avant).
+const int imagesParSecondeMax = 24;
+
+/// La capture de la camera : 960 x 540 (VIDEO-SOBRE, 03/12/2026).
+///
+/// Pourquoi 540 et non 500 tout rond : 888 x 500 n'est pas un format que
+/// les cameras savent produire. Sur Android et iOS, la capture se rabat sur
+/// le format natif le plus proche (souvent 960 x 540, parfois 800 x 480,
+/// qui n'est pas en 16:9), et le navigateur recadre a sa guise. 960 x 540
+/// est le preset standard le plus proche de 500 (`h540_169` du SDK),
+/// produit tel quel par les cameras ; ce qui coute, c'est le debit, plafonne
+/// a [debitMaxVideo] quelle que soit la taille.
+const lk.VideoParameters captureCamera = lk.VideoParameters(
+  dimensions: lk.VideoDimensionsPresets.h540_169,
+  encoding: lk.VideoEncoding(
+    maxBitrate: debitMaxVideo,
+    maxFramerate: imagesParSecondeMax,
+  ),
+);
 
 /// Les reglages de la salle pour les reseaux faibles (decision du directeur
 /// du 25/10/2026, audit reseau, `docs/current/maquettes/salle/LOT-3-2026-10-25.md`
-/// section 7) : capture 720p (retablie le 26/10/2026) en simulcast avec deux
-/// couches basses (180p et 360p) pour les liens faibles, 1,2 Mbit/s et 30
-/// images par seconde au plus, resolution maintenue quand le reseau
-/// faiblit ; `adaptiveStream`
+/// section 7) : capture 540p (VIDEO-SOBRE, 03/12/2026 ; 720p avant) en
+/// simulcast avec deux couches basses (180p et 360p) pour les liens faibles,
+/// 600 kbit/s et 24 images par seconde au plus, resolution maintenue quand
+/// le reseau faiblit ; `adaptiveStream`
 /// pour TOUS les roles (D15 du 24/10/2026, qui le reservait a l'enseignant,
 /// est revu le 25/10/2026) et `dynacast`. Micro et camera restent fermes a
 /// l'entree : ces reglages ne publient rien.
@@ -71,9 +91,7 @@ lk.RoomOptions optionsSalle() => const lk.RoomOptions(
     dtx: false,
     red: redPourLeSdk,
   ),
-  defaultCameraCaptureOptions: lk.CameraCaptureOptions(
-    params: lk.VideoParametersPresets.h720_169,
-  ),
+  defaultCameraCaptureOptions: lk.CameraCaptureOptions(params: captureCamera),
   defaultVideoPublishOptions: lk.VideoPublishOptions(
     simulcast: true,
     videoEncoding: lk.VideoEncoding(
@@ -349,7 +367,8 @@ class LiveKitSessionProvider
         DroitsPublicationVivants,
         FermetureParLeServeur,
         SonRecuBloque,
-        RecitantDeLaSalle {
+        RecitantDeLaSalle,
+        VideoSobreDeLaSalle {
   /// Cree le fournisseur. [retablirPublication] est l'appel au serveur du
   /// filet de MICRO-AVANT-ENSEIGNANT ([FiletPublication]) ; sans lui, seul le
   /// webhook du serveur rend ses droits a l'eleve. [verifierSalle] est
@@ -363,7 +382,28 @@ class LiveKitSessionProvider
        ),
        _veilleFermeture = VeilleFermeture(
          verifierSalle ?? (AccesSalle _) async => null,
-       );
+       ) {
+    _veilleFermeture.surFinDefinitive = () => unawaited(fermerLocalement());
+  }
+
+  /// FERMETURE-15 (revue du pilote du 04/12/2026, point 10) : le serveur a
+  /// dit que la porte de la seance est fermee pour de bon. Le moteur quitte
+  /// la salle lui-meme, comme si le serveur l'avait supprimee : l'ecran de fin
+  /// de chaque role s'affiche (le cahier de transmission pour l'enseignant),
+  /// sans reprise et sans nouvelle demande pour cette seance.
+  @override
+  Future<void> fermerLocalement() async {
+    if (_acces == null) return;
+    // Une reprise en route se tait.
+    _generation++;
+    _entreeEnCours = false;
+    _filetPublication.arreter();
+    _veilleFermeture.arreter();
+    await _fermerSalleSeule();
+    _salleFermee = true;
+    _poser(EtatSalle.echec);
+    _publierParticipants();
+  }
 
   /// MICRO-AVANT-ENSEIGNANT (11/11/2026) : voir [_permissionsChangees].
   final FiletPublication _filetPublication;
@@ -671,9 +711,13 @@ class LiveKitSessionProvider
       return;
     }
     _etat = etat;
+    _sobre.changement();
     if (!_etats.isClosed) {
       _etats.add(etat);
     }
+    // VIDEO-SOBRE : une application retenue pendant la reconnexion passe
+    // des que le lien est rouvert.
+    if (_lienOuvert) unawaited(_sobre.lienRouvert());
   }
 
   @override
@@ -816,21 +860,27 @@ class LiveKitSessionProvider
         // `retabli` et non `connecte` : le protocole exige que le retour d'une
         // coupure se distingue d'une premiere connexion, faute de quoi l'ecran
         // ne peut ni le dire ni rien en deduire.
-        _poser(EtatSalle.retabli);
-        _publierParticipants();
-        // CAMARADES : les abonnements video suivent la regle apres la
-        // reprise (le serveur a pu rabonner les pistes).
-        unawaited(_accorderVideos());
+        // VIDEO-SOBRE : la voix d'abord ([CoordinationSobre.voixDAbord]) ;
+        // la politique (camera, abonnements video, que le serveur a pu
+        // rabonner) n'est relue qu'apres elle.
+        unawaited(
+          _sobre.voixDAbord(() async {
+            _poser(EtatSalle.retabli);
+            _publierParticipants();
+            // HORS-SALLE-1 : le son recu est relance apres la reprise, meme
+            // page cachee ; un refus du navigateur se dit (« Activer le
+            // son »).
+            await _relancerSon();
+            // ECRAN-EVEILLE : une piste perdue pendant la coupure est
+            // rendue.
+            await _restaurerMedias();
+          }),
+        );
         // **La reconnexion sans perte de l'etat pedagogique.** Le serveur n'a
         // garde aucun paquet de donnees : si l'on presentait, il faut le
         // republier, sinon les eleves qui se reconnectent restent sur une salle
         // sans page. Un recepteur, lui, garde simplement ce qu'il avait.
         unawaited(_republierContenu());
-        // ECRAN-EVEILLE : une piste perdue pendant la coupure est rendue.
-        unawaited(_restaurerMedias());
-        // HORS-SALLE-1 : le son recu est relance apres la reprise, meme page
-        // cachee ; un refus du navigateur se dit (« Activer le son »).
-        unawaited(_relancerSon());
       })
       ..on<lk.RoomDisconnectedEvent>((lk.RoomDisconnectedEvent e) {
         // Lot salle 3 (audit reseau du 25/10/2026) : `quitter` cesse
@@ -859,12 +909,24 @@ class LiveKitSessionProvider
         _traiterDeconnexion(raison);
       })
       ..on<lk.ParticipantConnectedEvent>((_) => _publierParticipants())
-      ..on<lk.ParticipantDisconnectedEvent>((_) => _publierParticipants())
+      ..on<lk.ParticipantDisconnectedEvent>((
+        lk.ParticipantDisconnectedEvent e,
+      ) {
+        // Revue de la PR 806 : le rendu garde d'un participant parti est
+        // oublie.
+        _rendus.oublier(e.participant.identity);
+        _publierParticipants();
+      })
       ..on<lk.TrackPublishedEvent>((_) {
         _publierParticipants();
         unawaited(_accorderVideos());
       })
-      ..on<lk.TrackUnpublishedEvent>((_) => _publierParticipants())
+      ..on<lk.TrackUnpublishedEvent>((lk.TrackUnpublishedEvent e) {
+        if (e.publication.kind == lk.TrackType.VIDEO) {
+          _rendus.oublier(e.participant.identity);
+        }
+        _publierParticipants();
+      })
       ..on<lk.TrackSubscribedEvent>((lk.TrackSubscribedEvent e) {
         _diagnostic?.suivrePiste(e.track);
         _publierParticipants();
@@ -884,11 +946,22 @@ class LiveKitSessionProvider
         _publierParticipants();
         unawaited(_accorderVideos());
       })
-      ..on<lk.TrackUnsubscribedEvent>((_) => _publierParticipants())
+      ..on<lk.TrackUnsubscribedEvent>((lk.TrackUnsubscribedEvent e) {
+        if (e.publication.kind == lk.TrackType.VIDEO) {
+          _rendus.oublier(e.participant.identity);
+        }
+        _publierParticipants();
+      })
       ..on<lk.LocalTrackPublishedEvent>((lk.LocalTrackPublishedEvent e) {
         final lk.Track? piste = e.publication.track;
         if (piste != null) _diagnostic?.suivrePiste(piste);
         _publierParticipants();
+        // VIDEO-SOBRE : une camera publiee (reprise, retour du droit) relit
+        // LA politique : hors de l'ecran ou pendant un partage, elle se
+        // recoupe.
+        if (e.publication.source == lk.TrackSource.camera) {
+          unawaited(_appliquerCameraSobre());
+        }
       })
       ..on<lk.TrackMutedEvent>((lk.TrackMutedEvent e) {
         _retenirCoupure(e);
@@ -1132,51 +1205,38 @@ class LiveKitSessionProvider
     if (avant == apres || _audioSeul) {
       return;
     }
-    final lk.Room? salle = _salle;
-    if (salle == null) {
+    if (_salle == null && _pistesDeTest == null) {
       return;
     }
-    final lk.LocalParticipant? local = salle.localParticipant;
+    // Revue du pilote du 04/12 (point 1) : la voix d'abord, sans file. Les
+    // videos recues baissent (couche basse) ou partent (desabonnement) TOUT
+    // DE SUITE, avant meme la camera locale : jamais derriere une reprise de
+    // camera qui attend une invite.
+    unawaited(_sobre.toutDeSuite(_accorderVideosMaintenant));
+    final CameraLocale? camera = _cameraLocale();
     final bool peutMontrer = _acces?.capacites.peutPublierVideo ?? false;
 
-    // La camera locale : coupee des le premier palier, rouverte au retour
-    // seulement si elle etait ouverte (une camera fermee par l'usager le
-    // reste).
-    if (local != null && peutMontrer) {
+    // La camera locale : eteinte des le premier palier (capture arretee,
+    // voyant eteint), rouverte au retour seulement si elle etait ouverte
+    // (une camera fermee par l'usager le reste).
+    if (camera != null && peutMontrer && !_piloteCamera.gesteEnCours) {
       if (avant == NiveauRepli.aucun) {
-        _cameraAvantDegradation = local.isCameraEnabled();
+        _cameraAvantDegradation = camera.allumee;
         if (_cameraAvantDegradation) {
-          await local.setCameraEnabled(false);
+          await camera.eteindre();
         }
       } else if (apres == NiveauRepli.aucun && _cameraAvantDegradation) {
-        await local.setCameraEnabled(true);
+        // Revue adverse du 04/12 (point 2) : par la reprise sobre, dans la
+        // file de la camera : une capture qui tourne encore n'est que
+        // sortie de sourdine, sans getUserMedia, sans retenir le micro.
+        _demanderRendu();
       }
     }
 
-    // Les videos recues : couche basse, puis plus rien, puis le retour.
-    // CAMARADES : le retour ne rabonne jamais la camera d'un camarade qu'un
-    // eleve ne doit pas recevoir ([videoRecue]).
-    for (final lk.RemoteParticipant distant
-        in salle.remoteParticipants.values) {
-      final bool voulue = _videoVoulue(distant);
-      for (final lk.RemoteTrackPublication<lk.RemoteVideoTrack> piste
-          in distant.videoTrackPublications) {
-        if (!voulue) {
-          await piste.unsubscribe();
-          continue;
-        }
-        switch (apres) {
-          case NiveauRepli.audioSeul:
-            await piste.unsubscribe();
-          case NiveauRepli.videoBasse:
-            await piste.subscribe();
-            await piste.setVideoQuality(lk.VideoQuality.LOW);
-          case NiveauRepli.aucun:
-            await piste.subscribe();
-            await piste.setVideoQuality(lk.VideoQuality.HIGH);
-        }
-      }
-    }
+    // Les videos recues (plus haut) : couche basse, puis plus rien, puis le
+    // retour, par LA politique ([qualiteVideoRecue], plafonnee par le
+    // repli) : le retour ne rabonne jamais une camera que personne ne doit
+    // recevoir.
     journalDev('salle : repli ${avant.name} -> ${apres.name}');
     _publierParticipants();
   }
@@ -1296,17 +1356,34 @@ class LiveKitSessionProvider
 
   @override
   Future<void> reglerCamera({required bool actif}) async {
-    final lk.LocalParticipant? local = _salle?.localParticipant;
+    final CameraLocale? camera = _cameraLocale();
     // Le jeton fait foi. Tenter quand meme ne servirait qu'a produire une
     // erreur serveur : le refus est deja inscrit dans les capacites signees.
-    if (local == null || !(_acces?.capacites.peutPublierVideo ?? false)) {
+    if (camera == null || !(_acces?.capacites.peutPublierVideo ?? false)) {
       return;
     }
     if (actif && _audioSeul) {
       return;
     }
+    // VIDEO-SOBRE : le geste fait foi, et il est retenu AVANT d'allumer :
+    // la publication de la piste relit la politique, qui ne doit pas
+    // recouper une camera que l'enseignant vient de rallumer pendant un
+    // partage.
+    //
+    // Revue adverse du 04/12 (point 1) : le geste est EN COURS tant que le
+    // SDK ne l'a pas fait (sa file peut attendre le micro) ; aucune coupure
+    // ni reprise automatique ne le croise, et la politique est relue a sa
+    // fin, sur l'etat voulu par la personne.
+    final bool coupureLevee = _piloteCamera.raison != null;
+    _piloteCamera.commencerGeste(allumee: actif, partage: _scene.partage);
+    _annulerMinuteurCoupure();
+    if (coupureLevee) _direCoupureCamera();
     try {
-      await local.setCameraEnabled(actif);
+      // Revue du pilote du 04/12 (point 4) : eteinte par la personne, la
+      // capture s'arrete (voyant eteint), meme si une coupure automatique
+      // l'avait gardee en sourdine, et sur Firefox ; rallumee, une capture
+      // qui tourne encore n'est que sortie de sourdine.
+      await (actif ? camera.reprendre() : camera.eteindre());
     } catch (e) {
       // ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : la phrase du
       // navigateur part a la supervision, plus a l'ecran (un eleve ne lit
@@ -1319,6 +1396,9 @@ class LiveKitSessionProvider
         );
       }
       rethrow;
+    } finally {
+      _piloteCamera.finirGeste();
+      unawaited(_appliquerCameraSobre());
     }
     _erreurCameraEntree = null;
     // Un geste explicite de l'usager redefinit ce que la degradation devra
@@ -1332,32 +1412,86 @@ class LiveKitSessionProvider
   Future<void> reglerAudioSeul({required bool actif}) async {
     _audioSeul = actif;
     final lk.Room? salle = _salle;
-    if (salle == null) {
+    if (salle == null && _pistesDeTest == null) {
+      return;
+    }
+    // Revue du pilote du 04/12 (point 1) : cesser de RECEVOIR la video, et
+    // pas seulement d'en emettre : c'est la moitie du gain. Une salle de six
+    // coute autant en reception qu'en emission, et c'est la reception qui
+    // vide un forfait mobile. Tout de suite, hors de toute file : jamais
+    // derriere une camera. La fin de l'« audio seul » ne rabonne que ce que
+    // LA politique permet.
+    unawaited(_sobre.toutDeSuite(_accorderVideosMaintenant));
+    final CameraLocale? camera = _cameraLocale();
+    if (camera == null) {
       return;
     }
 
     if (actif) {
-      await salle.localParticipant?.setCameraEnabled(false);
-    } else if (_acces?.capacites.peutPublierVideo ?? false) {
-      await salle.localParticipant?.setCameraEnabled(_cameraAvantDegradation);
+      // Le choix de la personne : la capture s'arrete pour de bon, meme
+      // si une coupure automatique l'avait gardee en sourdine, et sur
+      // Firefox.
+      await camera.eteindre();
+    } else if (_cameraAvantDegradation) {
+      // VIDEO-SOBRE : une coupure (partage, hors de l'ecran) garde la camera
+      // fermee ; elle sera rendue a la fin de cette coupure. Revue adverse
+      // du 04/12 (point 2) : par la reprise sobre, dans la file de la
+      // camera.
+      _demanderRendu();
     }
+  }
 
-    // Cesser de RECEVOIR la video, et pas seulement d'en emettre : c'est la
-    // moitie du gain. Une salle de six coute autant en reception qu'en
-    // emission, et c'est la reception qui vide un forfait mobile.
-    for (final lk.RemoteParticipant distant
-        in salle.remoteParticipants.values) {
-      final bool voulue = _videoVoulue(distant);
-      for (final lk.RemoteTrackPublication<lk.RemoteVideoTrack> piste
-          in distant.videoTrackPublications) {
-        // CAMARADES : la fin de l'« audio seul » ne rabonne pas la camera
-        // d'un camarade qu'un eleve ne doit pas recevoir.
-        if (actif || !voulue) {
-          await piste.unsubscribe();
-        } else {
-          await piste.subscribe();
-        }
-      }
+  /// Revue finale du 04/12 (point 5) : une camera a rendre (fin du repli,
+  /// fin de l'« audio seul ») est retenue ici, et la tache relit TOUT quand
+  /// son tour vient ; une tache abandonnee (lien ferme, voix en reprise)
+  /// est rejouee par la politique ([_appliquerCameraMaintenant]).
+  bool _renduAttendu = false;
+
+  void _demanderRendu() {
+    _renduAttendu = true;
+    unawaited(_sobre.faire(_rendreCameraMaintenant));
+  }
+
+  /// Rend la camera a la fin du repli ou de l'« audio seul », si TOUT le
+  /// permet encore au moment ou la tache passe : la camera de la salle
+  /// courante, voulue par la personne, ni repli ni « audio seul », aucune
+  /// coupure qui tient, aucun geste en cours. Sourdine levee sans
+  /// getUserMedia si la capture tourne et n'est pas figee ; une capture
+  /// arretee au bout de 2 minutes ne repart que d'un geste ; un echec n'est
+  /// pas retente ([_repriseManquee]).
+  Future<void> _rendreCameraMaintenant() async {
+    if (!_renduAttendu) return;
+    _renduAttendu = false;
+    final CameraLocale? camera = _cameraLocale();
+    if (camera == null ||
+        camera.allumee ||
+        !(_acces?.capacites.peutPublierVideo ?? false) ||
+        _audioSeul ||
+        _repli.niveau != NiveauRepli.aucun ||
+        !_cameraAvantDegradation ||
+        _piloteCamera.gesteEnCours ||
+        _piloteCamera.voulue == false) {
+      return;
+    }
+    if (!_rouvertureCameraVoulue()) {
+      // Une coupure tient encore : le pilote la rendra a sa fin.
+      _direCoupureCamera();
+      return;
+    }
+    if (_piloteCamera.captureArretee) {
+      _piloteCamera.attendreGeste();
+      _cameraAvantDegradation = false;
+      _annulerMinuteurCoupure();
+      _direCoupureCamera();
+      _publierParticipants();
+      return;
+    }
+    try {
+      await camera.reprendre();
+      _annulerMinuteurCoupure();
+      _erreurCameraEntree = null;
+    } catch (e) {
+      _repriseManquee(e);
     }
     _publierParticipants();
   }
@@ -1391,17 +1525,233 @@ class LiveKitSessionProvider
     if (!_recitantFlux.isClosed) _recitantFlux.add(recitant);
   }
 
-  /// La regle ([videoRecue]) pour la camera de [distant].
-  bool _videoVoulue(lk.RemoteParticipant distant) => videoRecue(
-    regardEleve: roleEleve(_acces?.role),
-    local: false,
-    roleDistant: _roleDe(distant),
-    identite: distant.identity,
-    recitant: _recitant,
+  // ---------------------------------------------------------------------
+  // VIDEO-SOBRE (directeur, 30/11 et 03/12/2026) : LA politique video
+  // (`video_sobre.dart`), appliquee pour de vrai.
+  // ---------------------------------------------------------------------
+
+  /// L'etat de la salle dit par l'ecran ([reglerSceneVideo]).
+  SceneVideo _scene = SceneVideo.ordinaire;
+
+  /// La camera locale coupee d'elle-meme, et rendue.
+  final PiloteCameraSobre _piloteCamera = PiloteCameraSobre();
+
+  RaisonCoupureCamera? _coupureDite;
+  final StreamController<RaisonCoupureCamera?> _coupureFlux =
+      StreamController<RaisonCoupureCamera?>.broadcast();
+
+  @override
+  RaisonCoupureCamera? get raisonCoupureCamera => _piloteCamera.raison;
+
+  @override
+  Stream<RaisonCoupureCamera?> get coupureCameraChange => _coupureFlux.stream;
+
+  @override
+  SceneVideo get sceneVideo => _scene;
+
+  /// La file des applications, retenues pendant une reconnexion.
+  late final CoordinationSobre _sobre = CoordinationSobre(
+    lienOuvert: () => _lienOuvert,
+    appliquerTout: _appliquerCameraMaintenant,
+    appliquerVideos: _accorderVideosMaintenant,
+    journal: journalDev,
   );
 
-  /// Aligne les abonnements video sur la regle ([accorderAbonnementsVideo]).
-  /// Le son n'est jamais touche.
+  /// Vrai quand la salle est connectee ou retablie (« instable » compris :
+  /// la salle est connectee, seul le lien est mauvais, et c'est la que le
+  /// repli du reseau baisse les videos) : pendant une reconnexion, une
+  /// reprise ou un echec, ni la camera ni les abonnements ne sont touches.
+  bool get _lienOuvert =>
+      _etat == EtatSalle.connecte ||
+      _etat == EtatSalle.retabli ||
+      _etat == EtatSalle.instable;
+
+  @override
+  void reglerSceneVideo(SceneVideo scene) {
+    if (scene == _scene) return;
+    _scene = scene;
+    _sobre.changement();
+    unawaited(_appliquerSobre());
+  }
+
+  /// Hors de l'ecran : application en arriere-plan, ou page de la salle
+  /// fermee pendant que l'appel continue.
+  bool get _horsEcran => !_auPremierPlan || !_scene.salleAffichee;
+
+  /// Le plafond du repli et de l'« audio seul » sur les videos recues.
+  QualiteVideoRecue get _plafond {
+    if (_audioSeul || _repli.niveau == NiveauRepli.audioSeul) {
+      return QualiteVideoRecue.aucune;
+    }
+    if (_repli.niveau == NiveauRepli.videoBasse) {
+      return QualiteVideoRecue.basse;
+    }
+    return QualiteVideoRecue.haute;
+  }
+
+  /// LA politique ([qualiteVideoRecue]) pour la camera de [identite].
+  QualiteVideoRecue _qualiteVoulue(String identite, String role) =>
+      qualiteVideoRecue(
+        roleLocal: _acces?.role ?? '',
+        roleDistant: role,
+        identite: identite,
+        parole: aLaParole(
+          recitant: _recitant,
+          paroleDonnee: _scene.paroleDonnee,
+        ),
+        vignettesSeulement: _scene.vignettesSeulement,
+        horsEcran: _horsEcran,
+        plafond: _plafond,
+      );
+
+  /// Vrai quand rien ne garde la camera fermee ; sinon le pilote retient
+  /// qu'il devra la rendre ([PiloteCameraSobre.rouvertureVoulue]).
+  bool _rouvertureCameraVoulue() => _piloteCamera.rouvertureVoulue(
+    roleLocal: _acces?.role ?? '',
+    partage: _scene.partage,
+    horsEcran: _horsEcran,
+  );
+
+  /// Applique LA politique : la camera locale dans sa file, les videos
+  /// recues dans la leur ([CoordinationSobre]) ; les videos n'attendent
+  /// jamais la camera (revue du pilote du 04/12, point 2).
+  Future<void> _appliquerSobre() => Future.wait(<Future<void>>[
+    _sobre.faire(_appliquerCameraMaintenant),
+    _sobre.faireVideos(_accorderVideosMaintenant),
+  ]);
+
+  /// Coupe ou rend la camera locale ([PiloteCameraSobre]), dans la file.
+  Future<void> _appliquerCameraSobre() =>
+      _sobre.faire(_appliquerCameraMaintenant);
+
+  /// LA camera locale ([CameraSobreSdk]), ou celle du banc d'essai.
+  CameraLocale? _cameraLocale() {
+    final CameraLocale? deTest = _cameraDeTest;
+    if (deTest != null) return deTest;
+    final lk.LocalParticipant? local = _salle?.localParticipant;
+    return local == null ? null : CameraSobreSdk(_PorteLiveKit(local));
+  }
+
+  /// Une reprise de camera manquee (fin d'une coupure, du repli, de
+  /// l'« audio seul ») : jamais retentee seule ; l'ecran dit la cause et
+  /// la personne rallume d'un geste (revue du pilote du 04/12, point 4).
+  void _repriseManquee(Object erreur) {
+    _cameraAvantDegradation = false;
+    _erreurCameraEntree = '$erreur';
+    signalerMediaImpossible(
+      salleOpaque: _acces?.nomSalle,
+      source: 'camera',
+      phrase: '$erreur',
+    );
+  }
+
+  Future<void> _appliquerCameraMaintenant() async {
+    final AccesSalle? acces = _acces;
+    if (acces == null) return;
+    final bool peutMontrer = acces.capacites.peutPublierVideo;
+    try {
+      final IssueCameraSobre issue = await _piloteCamera.appliquer(
+        roleLocal: acces.role,
+        partage: _scene.partage,
+        horsEcran: _horsEcran,
+        // Sans salle (reprise en cours) : une coupure finie est levee, et la
+        // reprise rendra la camera.
+        camera: _cameraLocale(),
+        reouverturePermise:
+            peutMontrer && !_audioSeul && _repli.niveau == NiveauRepli.aucun,
+      );
+      // Le minuteur des 2 minutes tient tant qu'aucune image ne part :
+      // une coupure levee sans reprise (repli, « audio seul ») le garde.
+      if (issue == IssueCameraSobre.coupee) {
+        _armerMinuteurCoupure();
+      } else if (issue == IssueCameraSobre.rendue ||
+          issue == IssueCameraSobre.echouee ||
+          issue == IssueCameraSobre.aRallumerParGeste) {
+        _annulerMinuteurCoupure();
+      }
+      if (issue == IssueCameraSobre.aRallumerParGeste) {
+        // Revue finale du 04/12 (point 1) : la capture arretee au bout de
+        // 2 minutes ne repart que d'un geste ; ni le repli ni une reprise
+        // de la salle ne la rouvrent.
+        _cameraAvantDegradation = false;
+      }
+      if (issue == IssueCameraSobre.renduePlusTard) {
+        // Le repli ou la fin de l'« audio seul » la rendra a son heure.
+        _cameraAvantDegradation = true;
+      }
+      if (issue == IssueCameraSobre.echouee) {
+        // Revue du pilote du 04/12 (point 4) : une reprise manquee n'est
+        // jamais retentee seule (ni au changement de scene, ni par le
+        // repli, ni par une reprise de la salle). La personne voit sa
+        // camera eteinte, avec la phrase de l'echec (la pilule de la
+        // salle, `causeEchecCamera`), et la rallume d'un geste.
+        _repriseManquee(_piloteCamera.erreurReprise ?? issue);
+      }
+      if (issue != IssueCameraSobre.rien) {
+        journalDev('salle : camera sobre ${issue.name}');
+      }
+    } catch (e) {
+      // Une camera que le navigateur refuse de rouvrir sans geste : le
+      // bouton de la salle le dit (camera eteinte), un appui la rallume.
+      journalDev('salle : camera sobre non appliquee : $e');
+    }
+    // Revue finale du 04/12 (points 5 et 6) : ce qu'une tache abandonnee
+    // (lien ferme, voix en reprise) devait faire est rejoue ici.
+    if (_arretDu) await _arreterCaptureMaintenant();
+    if (_renduAttendu) await _rendreCameraMaintenant();
+    _direCoupureCamera();
+    _publierParticipants();
+  }
+
+  /// Arbitrage du pilote du 04/12/2026 (« le voyant doit dire la
+  /// verite ») : une coupure automatique garde la capture au plus
+  /// [AppDelais.coupureSansArretMax] ; au-dela, la capture s'arrete et le
+  /// voyant s'eteint. Le micro n'est jamais touche.
+  Timer? _minuteurCoupure;
+
+  /// Revue finale du 04/12 (point 6) : l'arret est du (le minuteur a
+  /// sonne) ; une tache d'arret abandonnee pendant une reconnexion ou une
+  /// reprise de la voix est rejouee par la politique au retour du lien.
+  bool _arretDu = false;
+
+  void _armerMinuteurCoupure() {
+    _annulerMinuteurCoupure();
+    _minuteurCoupure = Timer(AppDelais.coupureSansArretMax, () {
+      _arretDu = true;
+      unawaited(_sobre.faire(_arreterCaptureMaintenant));
+    });
+  }
+
+  void _annulerMinuteurCoupure() {
+    _minuteurCoupure?.cancel();
+    _minuteurCoupure = null;
+    _arretDu = false;
+  }
+
+  Future<void> _arreterCaptureMaintenant() async {
+    if (!_arretDu) return;
+    _arretDu = false;
+    try {
+      final bool arretee = await _piloteCamera.arreterCaptureLongue(
+        _cameraLocale(),
+      );
+      if (arretee) journalDev('salle : camera sobre capture arretee');
+    } catch (e) {
+      journalDev('salle : capture non arretee : $e');
+    }
+  }
+
+  /// Dit a l'ecran un changement de raison de coupure.
+  void _direCoupureCamera() {
+    final RaisonCoupureCamera? raison = _piloteCamera.raison;
+    if (raison == _coupureDite) return;
+    _coupureDite = raison;
+    if (!_coupureFlux.isClosed) _coupureFlux.add(raison);
+  }
+
+  /// Aligne les abonnements video sur LA politique
+  /// ([accorderAbonnementsVideo], [qualiteVideoRecue]), pour tous les
+  /// roles. Le son n'est jamais touche.
   ///
   /// **Pourquoi pas les permissions d'abonnement de la piste publiee**
   /// (`LocalParticipant.setTrackSubscriptionPermissions`, presente dans
@@ -1413,28 +1763,36 @@ class LiveKitSessionProvider
   /// ET l'image de l'eleve ; et un participant qui arrive n'entendrait plus
   /// l'eleve tant que la liste n'est pas renvoyee. La regle tient donc par
   /// l'abonnement de qui regarde, pas par la publication.
-  Future<void> _accorderVideos() async {
+  Future<void> _accorderVideos() =>
+      _sobre.faireVideos(_accorderVideosMaintenant);
+
+  Future<void> _accorderVideosMaintenant() async {
     final lk.Room? salle = _salle;
     final AccesSalle? acces = _acces;
-    if (salle == null || acces == null || !roleEleve(acces.role)) {
+    final List<PisteDistante> Function()? deTest = _pistesDeTest;
+    if ((salle == null && deTest == null) || acces == null) {
       return;
     }
     try {
       await accorderAbonnementsVideo(
-        roleLocal: acces.role,
-        recitant: _recitant,
-        videoSuspendue: _audioSeul || _repli.niveau == NiveauRepli.audioSeul,
-        pistes: <PisteDistante>[
-          for (final lk.RemoteParticipant distant
-              in salle.remoteParticipants.values)
-            for (final lk.RemoteTrackPublication<lk.RemoteVideoTrack> piste
-                in distant.videoTrackPublications)
-              _PisteLiveKit(
-                identite: distant.identity,
-                role: _roleDe(distant),
-                publication: piste,
-              ),
-        ],
+        qualite: (PisteDistante p) {
+          final QualiteVideoRecue q = _qualiteVoulue(p.identite, p.role);
+          if (q == QualiteVideoRecue.aucune) _rendus.oublier(p.identite);
+          return q;
+        },
+        pistes:
+            deTest?.call() ??
+            <PisteDistante>[
+              for (final lk.RemoteParticipant distant
+                  in salle!.remoteParticipants.values)
+                for (final lk.RemoteTrackPublication<lk.RemoteVideoTrack> piste
+                    in distant.videoTrackPublications)
+                  _PisteLiveKit(
+                    identite: distant.identity,
+                    role: _roleDe(distant),
+                    publication: piste,
+                  ),
+            ],
       );
     } catch (e) {
       journalDev('salle : abonnements video non alignes : $e');
@@ -1453,10 +1811,14 @@ class LiveKitSessionProvider
     if (qui == null) {
       return null;
     }
-    // CAMARADES (directeur, 12/11/2026) : chez un eleve, la camera d'un
-    // camarade qui ne recite pas n'est jamais rendue, meme si une piste
-    // est encore la le temps du desabonnement.
-    if (qui is lk.RemoteParticipant && !_videoVoulue(qui)) {
+    // CAMARADES (12/11/2026), VIDEO-SOBRE (03/12/2026) : une camera que LA
+    // politique ne fait pas recevoir n'est jamais rendue, meme si une piste
+    // est encore la le temps du desabonnement : le cadre montre l'avatar et
+    // le halo de la parole.
+    if (qui is lk.RemoteParticipant &&
+        _qualiteVoulue(qui.identity, _roleDe(qui)) ==
+            QualiteVideoRecue.aucune) {
+      _rendus.oublier(identite);
       return null;
     }
 
@@ -1470,11 +1832,67 @@ class LiveKitSessionProvider
         // `cover` et non `contain` : une vignette de visage doit remplir son
         // cadre. Le miroir reste sur `auto`, qui retourne la seule image
         // locale -- se voir a l'envers de son miroir est desorientant.
-        return lk.VideoTrackRenderer(piste, fit: lk.VideoViewFit.cover);
+        //
+        // Revue de la PR 806 (03/12/2026) : le meme rendu tant que la piste
+        // (le meme objet) ne change pas ; un rendu neuf a chaque dessin
+        // relancerait l'initialisation du lecteur natif (source et ecouteur
+        // reposes), une douzaine de fois pendant un changement de theme. La
+        // cle `sid` ne distingue PAS un reabonnement (meme sid, piste
+        // neuve) : c'est le `didUpdateWidget` du lecteur du SDK qui y
+        // rattache la nouvelle piste.
+        return _rendus.rendu(
+          identite,
+          piste,
+          () => lk.VideoTrackRenderer(
+            piste,
+            key: ValueKey<String?>(piste.sid),
+            fit: lk.VideoViewFit.cover,
+          ),
+        );
       }
     }
+    _rendus.oublier(identite);
     return null;
   }
+
+  /// Le rendu video garde par identite ([CacheRendus]).
+  final CacheRendus<Object> _rendus = CacheRendus<Object>();
+
+  /// Banc d'essai sans SDK (revue du pilote du 04/12, points 1 et 2) : la
+  /// camera locale et les videos recues remplacees par des faux.
+  CameraLocale? _cameraDeTest;
+  List<PisteDistante> Function()? _pistesDeTest;
+
+  /// Pose un acces, une salle connectee, une fausse camera et de fausses
+  /// pistes recues (tests).
+  @visibleForTesting
+  void brancherPourTest({
+    required AccesSalle acces,
+    required CameraLocale camera,
+    required List<PisteDistante> Function() pistes,
+  }) {
+    _acces = acces;
+    _cameraDeTest = camera;
+    _pistesDeTest = pistes;
+    _etat = EtatSalle.connecte;
+  }
+
+  /// Pose l'etat du lien, comme le SDK le publie (tests).
+  @visibleForTesting
+  void poserEtatPourTest(EtatSalle etat) => _poser(etat);
+
+  /// Passe une tache dans la file de la camera (tests).
+  @visibleForTesting
+  Future<void> fileCameraPourTest(Future<void> Function() tache) =>
+      _sobre.faire(tache);
+
+  /// Une mesure du lien, comme le SDK la publie (tests).
+  @visibleForTesting
+  Future<void> mesurerLienPourTest(QualiteLien lien) => _degrader(lien);
+
+  /// Le nombre de rendus gardes (tests).
+  @visibleForTesting
+  CacheRendus<Object> get rendusGardes => _rendus;
 
   /// Retrouve un participant par son identite, soi-meme comprise.
   lk.Participant? _participant(lk.Room salle, String identite) {
@@ -1501,16 +1919,24 @@ class LiveKitSessionProvider
   @override
   void premierPlan({required bool visible}) {
     _auPremierPlan = visible;
+    _sobre.changement();
     if (!visible) {
-      // Le moteur ne coupe rien en arriere-plan : ni micro, ni son recu, ni
-      // connexion. Le navigateur peut suspendre la camera ; la voix, non.
+      // Le moteur ne coupe rien de la voix en arriere-plan : ni micro, ni son
+      // recu, ni connexion. VIDEO-SOBRE (directeur, 30/11/2026, regle 6) :
+      // la camera s'arrete et plus aucune video n'est recue
+      // ([_appliquerSobre]) ; tout revient au retour.
       // La regle de l'eleve hors de l'application (HORS-SALLE-1 : 30 s, puis
       // sortie de la salle) est tenue au-dessus, par le controleur de session
       // (`GardeHorsApplication`), jamais ici.
+      unawaited(_appliquerSobre());
       return;
     }
     _reveiller();
-    unawaited(_reprendreAuRetour());
+    // La voix d'abord, tout de suite ; la video ensuite, et seulement salle
+    // connectee ou retablie ([CoordinationSobre.auRetour]). La camera coupee
+    // hors de l'ecran est rendue par son pilote : la reprise ne la rouvre
+    // pas ([_restaurerMedias]).
+    unawaited(_sobre.auRetour(_reprendreAuRetour));
   }
 
   void _reveiller() {
@@ -1552,7 +1978,11 @@ class LiveKitSessionProvider
       case lk.TrackSource.microphone:
         _microVoulu = false;
       case lk.TrackSource.camera:
-        if (_repli.niveau == NiveauRepli.aucun && !_audioSeul) {
+        // VIDEO-SOBRE : la coupure du pilote (partage, hors de l'ecran) est
+        // la notre ; la camera reste « voulue » et sera rendue.
+        if (_repli.niveau == NiveauRepli.aucun &&
+            !_audioSeul &&
+            !_piloteCamera.coupeeAuto) {
           _cameraAvantDegradation = false;
         }
       default:
@@ -1575,7 +2005,15 @@ class LiveKitSessionProvider
     );
     final ({bool micro, bool camera}) aRouvrir = mediasARestaurer(
       microVoulu: _microVoulu,
-      cameraVoulue: _cameraAvantDegradation,
+      // VIDEO-SOBRE : une camera coupee par le pilote n'est rendue que par
+      // lui, a la fin de la coupure.
+      // Une coupure qui tient encore (hors de l'ecran, partage) : le pilote
+      // retient qu'il devra la rendre ([_rouvertureCameraVoulue]).
+      cameraVoulue:
+          _cameraAvantDegradation &&
+          !_piloteCamera.coupeeAuto &&
+          !_piloteCamera.captureArretee &&
+          _rouvertureCameraVoulue(),
       peutPublier: acces.capacites.peutPublier && serveurPermet.micro,
       peutPublierVideo:
           acces.capacites.peutPublierVideo && serveurPermet.camera,
@@ -1795,6 +2233,10 @@ class LiveKitSessionProvider
 
   /// Ferme la salle tombee sans rien oublier de la seance (contenu, acces,
   /// memoire du micro) : ce n'est pas une sortie.
+  /// [_fermerSalleSeule] pour les tests.
+  @visibleForTesting
+  Future<void> fermerSalleSeule() => _fermerSalleSeule();
+
   Future<void> _fermerSalleSeule() async {
     _battementRepli?.cancel();
     _battementRepli = null;
@@ -1807,6 +2249,8 @@ class LiveKitSessionProvider
     await diagnostic?.arreter();
     final lk.Room? salle = _salle;
     _salle = null;
+    // Revue de la PR 804 : les rendus de l'ancienne salle sont oublies.
+    _rendus.vider();
     if (salle != null) {
       try {
         await salle.disconnect();
@@ -1860,14 +2304,23 @@ class LiveKitSessionProvider
       RepliAudio.intervalleBattement,
       (Timer _) => unawaited(_battreRepli()),
     );
-    // `retabli`, comme apres une reprise du SDK : la salle et la barre
-    // « Seance toujours en direct » le lisent deja.
-    _poser(EtatSalle.retabli);
-    _publierParticipants();
-    // HORS-SALLE-1 : la salle neuve relance le son recu tout de suite, sans
-    // attendre le retour a l'ecran.
-    await _relancerSon();
-    await _restaurerMedias();
+    // VIDEO-SOBRE : la voix d'abord ([CoordinationSobre.voixDAbord]) : tant
+    // que le son et le micro ne sont pas rendus, aucune application ne
+    // touche la camera (le SDK publie une piste a la fois). Ensuite la
+    // salle neuve relit LA politique ; une coupure finie pendant la reprise
+    // rend la camera ([PiloteCameraSobre.appliquer]).
+    unawaited(
+      _sobre.voixDAbord(() async {
+        // `retabli`, comme apres une reprise du SDK : la salle et la barre
+        // « Seance toujours en direct » le lisent deja.
+        _poser(EtatSalle.retabli);
+        _publierParticipants();
+        // HORS-SALLE-1 : la salle neuve relance le son recu tout de suite,
+        // sans attendre le retour a l'ecran.
+        await _relancerSon();
+        await _restaurerMedias();
+      }),
+    );
     unawaited(_republierContenu());
     return true;
   }
@@ -1913,6 +2366,15 @@ class LiveKitSessionProvider
     _suivreRecitant();
     _repli.remettre();
     _cameraAvantDegradation = false;
+    // VIDEO-SOBRE : ni la coupure automatique ni la scene ne survivent a la
+    // seance ; l'ecran repose la sienne a la prochaine entree.
+    _piloteCamera.remettre();
+    _annulerMinuteurCoupure();
+    _renduAttendu = false;
+    _rendus.vider();
+    _scene = SceneVideo.ordinaire;
+    _sobre.remettre();
+    _direCoupureCamera();
     // Le refus de camera ne vaut que pour la seance ou il a eu lieu (revue de
     // la PR 54) : le moteur vit toute l'application, et `rejoindre` passe par
     // ici avant chaque entree.
@@ -1937,6 +2399,7 @@ class LiveKitSessionProvider
     await _accesMisAJour.close();
     await _sonBloqueFlux.close();
     await _recitantFlux.close();
+    await _coupureFlux.close();
   }
 }
 
@@ -2007,4 +2470,75 @@ class _PisteLiveKit implements PisteDistante {
 
   @override
   Future<void> desabonner() => publication.unsubscribe();
+
+  @override
+  QualiteVideoRecue get qualite => qualiteDuSdk(publication.videoQuality);
+
+  @override
+  Future<void> reglerQualite(QualiteVideoRecue qualite) =>
+      publication.setVideoQuality(qualiteSdk(qualite));
+}
+
+/// VIDEO-SOBRE : la couche demandee au SDK pour une qualite recue ; basse,
+/// la couche du bas de la diffusion (`LOW`, 320 x 180).
+lk.VideoQuality qualiteSdk(QualiteVideoRecue qualite) =>
+    qualite == QualiteVideoRecue.basse
+    ? lk.VideoQuality.LOW
+    : lk.VideoQuality.HIGH;
+
+/// La qualite recue lue sur la couche du SDK (`HIGH` par defaut).
+QualiteVideoRecue qualiteDuSdk(lk.VideoQuality couche) =>
+    couche == lk.VideoQuality.LOW
+    ? QualiteVideoRecue.basse
+    : QualiteVideoRecue.haute;
+
+/// VIDEO-SOBRE : la camera locale de LiveKit au plus pres
+/// ([PorteCameraSdk]) ; les regles vivent dans [CameraSobreSdk].
+///
+/// - `garderCapture` : `stopCameraCaptureOnMute` faux, la piste est muette,
+///   la capture continue (livekit_client 2.12.0,
+///   `LocalTrack.mute(stopOnMute: false)`) ; levee de la sourdine sans
+///   `restartTrack`, donc sans `getUserMedia` ;
+/// - [retirer] : `removePublishedTrack`, qui arrete la capture
+///   (`stopLocalTrackOnUnpublish`).
+class _PorteLiveKit implements PorteCameraSdk {
+  _PorteLiveKit(this._local);
+
+  final lk.LocalParticipant _local;
+
+  /// Lu par le SDK seulement quand la piste existe deja (sourdine posee ou
+  /// levee) : seul `stopCameraCaptureOnMute` y sert, la piste garde ses
+  /// propres reglages de capture.
+  static const lk.CameraCaptureOptions _sansArret = lk.CameraCaptureOptions(
+    stopCameraCaptureOnMute: false,
+  );
+
+  lk.LocalTrackPublication<lk.LocalTrack>? get _publication =>
+      _local.getTrackPublicationBySource(lk.TrackSource.camera);
+
+  @override
+  bool get publiee => _publication != null;
+
+  @override
+  bool get muette => _publication?.muted ?? true;
+
+  @override
+  bool get captureActive => _publication?.track?.isActive ?? false;
+
+  @override
+  bool get captureFigee => _publication?.track?.mediaStreamTrack.muted ?? false;
+
+  @override
+  Future<void> regler({required bool allumee, required bool garderCapture}) =>
+      garderCapture
+      ? _local.setCameraEnabled(allumee, cameraCaptureOptions: _sansArret)
+      : _local.setCameraEnabled(allumee);
+
+  @override
+  Future<void> retirer() async {
+    final lk.LocalTrackPublication<lk.LocalTrack>? publication = _publication;
+    if (publication != null) {
+      await _local.removePublishedTrack(publication.sid);
+    }
+  }
 }

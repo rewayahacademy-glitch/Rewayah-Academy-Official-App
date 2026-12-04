@@ -80,7 +80,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.text(t.eleve.coran.indisponible), findsOneWidget);
+    expect(
+      find.text(t.tc.coran.echecPage.titreArrivee(page: 544)),
+      findsOneWidget,
+    );
     expect(find.text(t.eleve.coran.reessayer), findsOneWidget);
     expect(find.byType(PageMadina15), findsNothing);
     expect(find.byType(ParagrapheVersets), findsNothing);
@@ -92,7 +95,10 @@ void main() {
     await stabiliser(tester);
     expect(layout.lectures, greaterThan(avant));
     expect(find.byType(PageMadina15), findsOneWidget);
-    expect(find.text(t.eleve.coran.indisponible), findsNothing);
+    expect(
+      find.text(t.tc.coran.echecPage.titreArrivee(page: 544)),
+      findsNothing,
+    );
     // Les nouveaux essais de Riverpod, s'il en reste, aboutissent.
     await tester.pump(const Duration(seconds: 30));
     expect(tester.takeException(), isNull);

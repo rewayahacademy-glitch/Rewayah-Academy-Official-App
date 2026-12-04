@@ -4,6 +4,7 @@
 // ecrans : ces providers. Etat des lieux et regles :
 // `docs/current/LIVRES-MOTEUR.md`.
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env.dart';
@@ -21,6 +22,14 @@ import 'prechargement_livres.dart';
 /// Le chargeur des ressources lourdes : Cache Storage dans le navigateur.
 final Provider<ChargeurLivres> chargeurLivresProvider =
     Provider<ChargeurLivres>((Ref ref) => ChargeurLivres.dePlateforme());
+
+/// CHARGEMENT-CODE-1 (revue finale, 04/12) : le signal de progres des
+/// telechargements ([ChargeurLivres.progres]), pour qu'un ecran qui attend une
+/// page ne la dise « pas arrivee » qu'apres un delai **sans aucun octet**.
+final Provider<ValueListenable<int>> progresLivresProvider =
+    Provider<ValueListenable<int>>(
+      (Ref ref) => ref.watch(chargeurLivresProvider).progres,
+    );
 
 /// Les polices des livres.
 final Provider<PolicesLivres> policesLivresProvider = Provider<PolicesLivres>(

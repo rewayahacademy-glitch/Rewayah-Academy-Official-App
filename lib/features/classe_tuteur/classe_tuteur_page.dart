@@ -16,6 +16,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../accueil_eleve/accueil_eleve_page.dart' show seuilImminence;
 import '../accueil_famille/ancre_horloge_serveur.dart';
+import '../accueil_famille/bascule_serveur.dart';
 import '../com_annonces/annonces_de_classe.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
@@ -75,8 +76,15 @@ class _ClasseTuteurPageEtat extends ConsumerState<ClasseTuteurPage>
         enseignant: LibellesGroupe.enseignantNomme(c.classe.classe.enseignant),
       ),
       onRetour: () => GoRouter.of(context).go(Routes.tuteurAccueil),
-      construire: (ContexteClasse c) =>
-          _Contenu(contexte: c, maintenantServeurUtc: maintenant),
+      // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : « Essayer » devient
+      // « Rejoindre la salle » a T-5 pile, au meme instant que l'Accueil et
+      // le cercle Compte (un seul minuteur, sur l'ancre serveur).
+      construire: (ContexteClasse c) => BasculeEntreeEleves(
+        eleveIds: <String>[c.eleveId],
+        maintenantServeurUtc: maintenant,
+        constructeur: (DateTime? instant) =>
+            _Contenu(contexte: c, maintenantServeurUtc: instant),
+      ),
     );
   }
 }

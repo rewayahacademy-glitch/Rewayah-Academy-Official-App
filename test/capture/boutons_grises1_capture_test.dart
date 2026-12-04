@@ -161,7 +161,7 @@ void main() {
           ),
         ],
       );
-      final Finder rejoindre = find.text(LibellesGroupe.rejoindre);
+      final Finder rejoindre = find.text(t.avantSalle.essayerBouton);
       await tester.ensureVisible(rejoindre);
       await tester.tap(rejoindre);
       await tester.pump();

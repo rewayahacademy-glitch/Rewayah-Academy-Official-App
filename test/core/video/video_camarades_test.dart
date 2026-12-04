@@ -2,11 +2,15 @@
 // seulement celui qui recite ; sinon on ne voit que sa photo. »
 //
 // La regle du moteur, sans SDK : un eleve ne s'abonne qu'a la camera de
-// l'enseignant et a celle du camarade qui recite ; l'enseignant garde tout ;
-// le son n'est jamais desabonne.
+// l'enseignant et a celle du camarade qui recite ; le son n'est jamais
+// desabonne. VIDEO-SOBRE (03/12/2026) : l'enseignant et l'observateur
+// recoivent les eleves en couche basse, et seulement celui qui a la parole
+// quand quelqu'un l'a (`test/core/video/video_sobre_test.dart` pour tous les
+// cas de LA politique).
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/video/video_camarades.dart';
+import 'package:rewayah_academy/core/video/video_sobre.dart';
 
 /// Une fausse piste distante : elle retient ce que la regle lui demande.
 class _Piste implements PisteDistante {
@@ -27,6 +31,13 @@ class _Piste implements PisteDistante {
   int abonnements = 0;
   int desabonnements = 0;
 
+  /// La couche recue : haute par defaut, comme dans le SDK.
+  @override
+  QualiteVideoRecue qualite = QualiteVideoRecue.haute;
+
+  /// Le nombre de couches demandees au serveur.
+  int reglages = 0;
+
   @override
   Future<void> abonner() async {
     abonnements++;
@@ -37,6 +48,12 @@ class _Piste implements PisteDistante {
   Future<void> desabonner() async {
     desabonnements++;
     abonnee = false;
+  }
+
+  @override
+  Future<void> reglerQualite(QualiteVideoRecue q) async {
+    reglages++;
+    qualite = q;
   }
 
   @override
@@ -63,8 +80,28 @@ void _sonIntact(List<_Piste> pistes) {
   for (final _Piste p in pistes.where((_Piste p) => !p.estVideo)) {
     expect(p.desabonnements, 0, reason: 'le son de $p a ete desabonne');
     expect(p.abonnee, isTrue, reason: 'le son de $p n\'est plus recu');
+    expect(p.reglages, 0, reason: 'le son de $p a ete touche');
   }
 }
+
+/// Aligne [pistes] comme le moteur : LA politique, vue de [roleLocal].
+Future<void> _aligner(
+  List<_Piste> pistes, {
+  required String roleLocal,
+  String? recitant,
+  bool videoSuspendue = false,
+}) => accorderAbonnementsVideo(
+  qualite: (PisteDistante p) => qualiteVideoRecue(
+    roleLocal: roleLocal,
+    roleDistant: p.role,
+    identite: p.identite,
+    parole: recitant,
+    plafond: videoSuspendue
+        ? QualiteVideoRecue.aucune
+        : QualiteVideoRecue.haute,
+  ),
+  pistes: pistes,
+);
 
 void main() {
   group('la regle', () {
@@ -87,19 +124,18 @@ void main() {
       expect(voit('student', 'e2', r: ''), isFalse);
     });
 
-    test('ailleurs : rien ne change', () {
-      for (final bool local in <bool>[false, true]) {
-        expect(
-          videoRecue(
-            regardEleve: false,
-            local: local,
-            roleDistant: 'student',
-            identite: 'e2',
-            recitant: null,
-          ),
-          isTrue,
-        );
-      }
+    test('ailleurs : tous les eleves, sauf quand l\'un d\'eux a la parole', () {
+      bool voit(String id, {bool local = false, String? r}) => videoRecue(
+        regardEleve: false,
+        local: local,
+        roleDistant: 'student',
+        identite: id,
+        recitant: r,
+      );
+      expect(voit('e2'), isTrue);
+      expect(voit('e2', local: true), isTrue);
+      expect(voit('e2', r: 'e2'), isTrue);
+      expect(voit('e3', r: 'e2'), isFalse);
     });
 
     test('le recitant est lu dans les metadonnees du serveur', () {
@@ -122,54 +158,27 @@ void main() {
   group('les abonnements d\'un eleve', () {
     test('aucune recitation : l\'enseignant seul, aucun camarade', () async {
       final List<_Piste> pistes = _salle();
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: null,
-        pistes: pistes,
-      );
+      await _aligner(pistes, roleLocal: 'student');
       expect(_videosRecues(pistes), <String>{'t1'});
       _sonIntact(pistes);
     });
 
     test('un camarade recite : lui et l\'enseignant', () async {
       final List<_Piste> pistes = _salle();
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: 'e3',
-        pistes: pistes,
-      );
+      await _aligner(pistes, roleLocal: 'student', recitant: 'e3');
       expect(_videosRecues(pistes), <String>{'t1', 'e3'});
       _sonIntact(pistes);
     });
 
     test('changement de recitant, puis fin de la recitation', () async {
       final List<_Piste> pistes = _salle();
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: null,
-        pistes: pistes,
-      );
+      await _aligner(pistes, roleLocal: 'student');
       expect(_videosRecues(pistes), <String>{'t1'});
-
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: 'e2',
-        pistes: pistes,
-      );
+      await _aligner(pistes, roleLocal: 'student', recitant: 'e2');
       expect(_videosRecues(pistes), <String>{'t1', 'e2'});
-
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: 'e4',
-        pistes: pistes,
-      );
+      await _aligner(pistes, roleLocal: 'student', recitant: 'e4');
       expect(_videosRecues(pistes), <String>{'t1', 'e4'});
-
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: null,
-        pistes: pistes,
-      );
+      await _aligner(pistes, roleLocal: 'student');
       expect(_videosRecues(pistes), <String>{'t1'});
       _sonIntact(pistes);
     });
@@ -182,11 +191,11 @@ void main() {
           _Piste('e2', 'student', abonnee: false),
           _Piste('e2', 'student', estVideo: false),
         ];
-        await accorderAbonnementsVideo(
+        await _aligner(
+          pistes,
           roleLocal: 'student',
           recitant: 'e2',
           videoSuspendue: true,
-          pistes: pistes,
         );
         expect(_videosRecues(pistes), isEmpty);
         _sonIntact(pistes);
@@ -195,41 +204,64 @@ void main() {
 
     test('une piste deja dans le bon etat n\'est pas touchee', () async {
       final List<_Piste> pistes = _salle();
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: null,
-        pistes: pistes,
-      );
-      await accorderAbonnementsVideo(
-        roleLocal: 'student',
-        recitant: null,
-        pistes: pistes,
-      );
+      await _aligner(pistes, roleLocal: 'student');
+      final Map<String, int> apresPremier = <String, int>{
+        for (final _Piste p in pistes) '$p': p.reglages,
+      };
+      await _aligner(pistes, roleLocal: 'student');
       for (final _Piste p in pistes) {
         expect(p.desabonnements, lessThanOrEqualTo(1));
         expect(p.abonnements, 0);
+        // La camera de l'enseignant est deja en couche haute : aucune
+        // demande au serveur, ni au premier passage ni au second.
+        expect(p.reglages, apresPremier['$p'], reason: '$p');
+        expect(p.reglages, 0, reason: '$p');
       }
+    });
+
+    test('une couche deja bonne n\'est jamais redemandee', () async {
+      final List<_Piste> pistes = _salle();
+      await _aligner(pistes, roleLocal: 'teacher');
+      final int premier = pistes.fold(0, (int n, _Piste p) => n + p.reglages);
+      // Trois eleves passes en basse : trois demandes, pas une de plus.
+      expect(premier, 3);
+      await _aligner(pistes, roleLocal: 'teacher');
+      expect(pistes.fold(0, (int n, _Piste p) => n + p.reglages), premier);
     });
   });
 
-  group('l\'enseignant et l\'observateur gardent tout', () {
+  group('l\'enseignant et l\'observateur (VIDEO-SOBRE, 03/12/2026)', () {
     for (final String role in <String>[
       'teacher',
       'guardian_observer',
       'masked_controller',
       'admin_masked',
     ]) {
-      test(role, () async {
+      test('$role : les eleves en couche basse', () async {
         final List<_Piste> pistes = _salle();
-        await accorderAbonnementsVideo(
-          roleLocal: role,
-          recitant: 'e2',
-          pistes: pistes,
-        );
+        await _aligner(pistes, roleLocal: role);
         expect(_videosRecues(pistes), <String>{'t1', 'e2', 'e3', 'e4'});
-        for (final _Piste p in pistes) {
-          expect(p.abonnements + p.desabonnements, 0, reason: '$p touchee');
+        for (final _Piste p in pistes.where((_Piste p) => p.estVideo)) {
+          expect(
+            p.qualite,
+            p.role == 'teacher'
+                ? QualiteVideoRecue.haute
+                : QualiteVideoRecue.basse,
+            reason: '$p',
+          );
         }
+        _sonIntact(pistes);
+      });
+
+      test('$role : un eleve recite, lui seul (et l\'enseignant)', () async {
+        final List<_Piste> pistes = _salle();
+        await _aligner(pistes, roleLocal: role, recitant: 'e2');
+        expect(_videosRecues(pistes), <String>{'t1', 'e2'});
+        expect(
+          pistes.firstWhere((_Piste p) => p.identite == 'e2').qualite,
+          QualiteVideoRecue.haute,
+        );
+        _sonIntact(pistes);
       });
     }
   });
