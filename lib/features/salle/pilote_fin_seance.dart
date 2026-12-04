@@ -85,6 +85,11 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? _avertissementJusqua;
   bool _clocheMuette = false;
   bool _finieAnnoncee = false;
+
+  /// Vrai quand la salle a ete tenue avant la fin prevue : la cloche sonne
+  /// alors meme en retard (application en arriere-plan, minuteur endormi),
+  /// tant que la salle n'est pas coupee.
+  bool _entreAvantFin = false;
   bool _coupureDemandee = false;
   bool _libere = false;
 
@@ -171,6 +176,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     if (autreSeance) {
       _seanceId = seanceId;
       _finieAnnoncee = false;
+      _entreAvantFin = false;
       _coupureDemandee = false;
       _phaseVue = null;
       _clocheMuette = false;
@@ -240,6 +246,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     final PhaseFinSalle phase = phaseFinSalle(fin, maintenant);
     final DateTime? coupure = fin.coupureUtc;
     final bool finPassee = !maintenant.isBefore(fin.finPrevueUtc);
+    if (!finPassee) _entreAvantFin = true;
 
     // Revue du pilote du 04/12/2026 (point 1) : la cloche sonne une fois a
     // la fin prevue QUELLE QUE SOIT la phase ; l'annonce ecrite aussi, au
@@ -251,7 +258,16 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
         maintenant.add(AppMouvement.annonceGesteMaintien * 2),
         coupure,
       );
-      if (maintenant.difference(fin.finPrevueUtc) <= retardClocheTolere) {
+      // Arbitrage du 04/12, 04:35 (point 3) : la tolerance de 10 s n'ecarte
+      // que les ENTREES tardives. Qui etait la avant la fin l'entend, meme
+      // au retour au premier plan ou a un minuteur reveille en retard, tant
+      // que la salle n'est pas coupee ; qui entre apres, non.
+      final bool aLHeure =
+          maintenant.difference(fin.finPrevueUtc) <= retardClocheTolere;
+      final bool pasCoupee = coupure == null || maintenant.isBefore(coupure);
+      // A l'heure, elle sonne meme si la coupure tombe a la fin (depassement
+      // de 0 min).
+      if (aLHeure || (_entreAvantFin && pasCoupee)) {
         _sonner(coupure);
       }
     }

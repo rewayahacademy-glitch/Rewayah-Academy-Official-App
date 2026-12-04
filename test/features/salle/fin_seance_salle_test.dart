@@ -522,6 +522,85 @@ void main() {
       });
     }
 
+    testWidgets('arbitrage de 04:35 (3) : entree avant la fin, application '
+        'en arriere-plan a la fin ; retour a fin + 30 s : la cloche sonne une '
+        'fois, et un second retour ne la rejoue pas', (
+      WidgetTester tester,
+    ) async {
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 5)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        bornes: _bornes(15),
+      );
+      expect(cloche.sonneries, 0);
+      // L'application passe en arriere-plan ; le minuteur ne se reveille pas
+      // a l'heure (le temps du test n'avance pas).
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      horloge.maintenant = _fin.add(const Duration(seconds: 30));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(cloche.sonneries, 1);
+      // Second retour, une minute plus tard : une seule cloche.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      horloge.maintenant = _fin.add(const Duration(seconds: 90));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(cloche.sonneries, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('arbitrage de 04:35 (3) : entree a fin + 30 s, pas de '
+        'cloche', (WidgetTester tester) async {
+      final _Horloge horloge = _Horloge(_fin.add(const Duration(seconds: 30)));
+      final _ClocheFactice cloche = _ClocheFactice();
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        bornes: _bornes(15),
+      );
+      await _avancer(tester, horloge, const Duration(seconds: 30));
+      expect(cloche.sonneries, 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('arbitrage de 04:35 (3) : de retour apres la coupure, pas '
+        'de cloche', (WidgetTester tester) async {
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 5)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        fin: FinDeSalle(
+          finPrevueUtc: _fin,
+          coupureUtc: _fin.add(const Duration(minutes: 15)),
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      horloge.maintenant = _fin.add(const Duration(minutes: 16));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(cloche.sonneries, 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('revue finale (4) : l\'avertissement expire onglet cache '
         'revient pour toute sa duree au retour', (WidgetTester tester) async {
       final DateTime coupure = _fin.add(const Duration(minutes: 10));
