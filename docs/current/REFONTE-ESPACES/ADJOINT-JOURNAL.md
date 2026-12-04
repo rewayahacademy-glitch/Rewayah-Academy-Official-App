@@ -182,3 +182,10 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
   - scenarios_fermeture_15 toujours absent de ci.yml.
 - #818 (e3cff431) : main fusionnée, CI en cours.
 - Prochain tour à 04:39 (trig_014sy6Akbtq7ToiMceiYxPWG).
+
+## 04:10 à 04:33
+
+- 04:09 : #823 est fusionnée dans main (a732a86b) par une autre session. Les conflits sur strings.g.dart et libelles_sources.json reviennent sur 9 PR, et #795 a un conflit sur le registre. Signalé au pilote.
+- #816, tête 50d6d626 : CI verte sur main a732a86b. Restent l'ajout du scénario à ci.yml (directeur), le rafraîchissement après #828 et la migration à installer.
+- #814, tête a076e997 : lot 5 rouge. Deux clés com.messages.images.* disent « vérifiez la connexion ». Correctif proposé au pilote : reformuler les deux textes.
+- #828, tête b25f31ec : CI verte (11 succès, 2 sautées), PR clean sur a732a86b. Le garde-fou de l'environnement du pilote a refusé la fusion ; le pilote demande au directeur de la fusionner. L'adjoint ne fusionne pas.
