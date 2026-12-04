@@ -2273,7 +2273,9 @@ void main() {
         );
         await capturer(tester, 'focus-attente_$l');
         await tester.pump(const Duration(seconds: 21));
-        await capturer(tester, 'focus-non-arrivee_$l');
+        // Meme etat, octet pour octet, que `lecture-agrandie-non-arrivee_$l` :
+        // seule la lecture agrandie est capturee (le focus est prouve par les
+        // tests, et `focus-attente_$l` montre son attente).
       });
       testWidgets('lecture agrandie attente puis perdue $l', (
         WidgetTester tester,
@@ -2400,7 +2402,8 @@ void main() {
         miseEnPage.retenue = Completer<void>();
         await tester.tap(find.text(_reessayer).first);
         await _apresRelance(tester);
-        await capturer(tester, 'lecteur-page-relancee_$l');
+        // Meme scenario, octet pour octet, que `relance-attente_1280`.
+        if (l != 1280) await capturer(tester, 'lecteur-page-relancee_$l');
       });
       testWidgets('lecteur eleve police $l', (WidgetTester tester) async {
         await _routeEleve(
@@ -2496,7 +2499,12 @@ void main() {
             taille: taille,
             themeMode: theme,
           );
-          await capturer(tester, 'relance-avant_$l$s');
+          // Meme etat, octet pour octet, que `lecteur-serveur_1280` : pas de
+          // seconde capture a 1280 en clair (les autres tailles et le sombre
+          // different).
+          if (l != 1280 || s.isNotEmpty) {
+            await capturer(tester, 'relance-avant_$l$s');
+          }
           miseEnPage.retenue = Completer<void>();
           await tester.tap(find.text(_reessayer).first);
           await _apresRelance(tester);
@@ -2513,7 +2521,10 @@ void main() {
             taille: taille,
             themeMode: theme,
           );
-          await capturer(tester, 'salle-relance-avant_$l$s');
+          // Meme etat, octet pour octet, que `salle-serveur_1280`.
+          if (l != 1280 || s.isNotEmpty) {
+            await capturer(tester, 'salle-relance-avant_$l$s');
+          }
           miseEnPage.retenue = Completer<void>();
           await tester.tap(find.text(_reessayer).first);
           await _apresRelance(tester);
