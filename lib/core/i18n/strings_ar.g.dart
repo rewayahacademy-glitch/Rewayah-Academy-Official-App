@@ -4659,7 +4659,7 @@ class _Traductions$salle$finSeance$ar extends Traductions$salle$finSeance$fr {
 		other: 'تُغلق القاعة بعد ⁨${n}⁩ دقيقة',
 	);
 	@override String get fermeDansMoinsUneMinute => 'تُغلق القاعة بعد أقل من دقيقة';
-	@override String fermeDansCinq({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للجميع.';
+	@override String fermeDansCinq({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للفصل كله.';
 	@override String compteTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'تُغلق القاعة الآن',
 		one: 'تُغلق القاعة بعد ثانية واحدة',
@@ -37280,7 +37280,7 @@ extension on TraductionsAr {
 			'salle.finSeance.fermeA' => ({required Object heure}) => 'تُغلق القاعة الساعة ⁨${heure}⁩.',
 			'salle.finSeance.fermeDansTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'تُغلق القاعة بعد أقل من دقيقة', one: 'تُغلق القاعة بعد دقيقة واحدة', two: 'تُغلق القاعة بعد دقيقتين', few: 'تُغلق القاعة بعد ⁨${n}⁩ دقائق', many: 'تُغلق القاعة بعد ⁨${n}⁩ دقيقةً', other: 'تُغلق القاعة بعد ⁨${n}⁩ دقيقة', ), 
 			'salle.finSeance.fermeDansMoinsUneMinute' => 'تُغلق القاعة بعد أقل من دقيقة',
-			'salle.finSeance.fermeDansCinq' => ({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للجميع.',
+			'salle.finSeance.fermeDansCinq' => ({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للفصل كله.',
 			'salle.finSeance.compteTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'تُغلق القاعة الآن', one: 'تُغلق القاعة بعد ثانية واحدة', two: 'تُغلق القاعة بعد ثانيتين', few: 'تُغلق القاعة بعد ⁨${n}⁩ ثوانٍ', many: 'تُغلق القاعة بعد ⁨${n}⁩ ثانيةً', other: 'تُغلق القاعة بعد ⁨${n}⁩ ثانية', ), 
 			'salle.finSeance.compteEnseignant' => 'بعدها تُفتح شاشتك لنهاية الحصة.',
 			'salle.finSeance.compteClasse' => 'الحصة تنتهي.',
