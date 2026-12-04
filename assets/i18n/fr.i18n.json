@@ -9842,6 +9842,13 @@
     "accessibilite": "Accessibilité",
     "animations": "Réduire les animations",
     "animationsDetail": "Limite les mouvements à l'écran",
+    "mouvementEtat": {
+      "systeme": "Votre appareil demande de réduire les animations : l'application les réduit.",
+      "reduceMotion": "Votre appareil demande de réduire les mouvements : l'application réduit les animations.",
+      "preference": "Vous avez choisi « Réduire les animations » : l'application les réduit.",
+      "deuxSources": "Votre appareil et votre choix « Réduire les animations » demandent tous deux de réduire les animations : l'application les réduit. Tant que l'appareil le demande, couper ce choix n'y change rien.",
+      "aucune": "Aucune demande de réduire les animations n'est détectée sur cet appareil : l'application les joue."
+    },
     "effets": "Réduire les effets",
     "effetsDetail": "Limite les transparences et les ombres",
     "lisibiliteDetail": "La taille du texte suit le réglage de votre appareil.",

@@ -30,6 +30,7 @@ class SettingRow extends StatelessWidget {
     this.nue = false,
     this.lien = false,
     this.libelleSemantique,
+    this.titreLecture = false,
   });
 
   final String title;
@@ -70,6 +71,10 @@ class SettingRow extends StatelessWidget {
   /// Le nom lu de la ligne quand il differe du titre (NOUVEAUTES, 07/11/2026 :
   /// « Preparer le fichier Wise du mois, nouveau »). Nul : le titre.
   final String? libelleSemantique;
+
+  /// Vrai : le titre garde lui aussi la largeur de lecture (une phrase
+  /// d'etat, FLUIDITE-0). Faux par defaut : aucune autre ligne ne change.
+  final bool titreLecture;
 
   @override
   Widget build(BuildContext context) {
@@ -146,9 +151,10 @@ class SettingRow extends StatelessWidget {
             );
             // Le titre nomme deja la ligne (libelle du lien) : il n'est pas
             // lu deux fois.
-            final Widget titre = lien && !fusion
+            final Widget titreNu = lien && !fusion
                 ? ExcludeSemantics(child: texte(title, styleTitre))
                 : texte(title, styleTitre);
+            final Widget titre = titreLecture ? lecture(titreNu) : titreNu;
             final Widget ecartLegende = nue ? Ecart.vSm : Ecart.vXs;
             final Widget? icone = icon == null
                 ? null
