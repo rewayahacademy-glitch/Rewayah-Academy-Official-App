@@ -429,3 +429,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 
 ## 04/12 23:41Z (tour)
 - main 4815f555 (#842 fusionnée, docs). #843 f538ec40 (brouillon) : nouvelle tête, CI en cours. Rien d autre. Tour vide n° 1.
+
+- 23:59Z : #843 f538ec40 (brouillon) LIVRABLE (clean, 13 contrôles verts, ni supabase ni web/index). Signalée.
