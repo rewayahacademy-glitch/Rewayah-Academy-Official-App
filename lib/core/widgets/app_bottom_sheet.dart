@@ -87,6 +87,7 @@ class AppBottomSheet extends StatefulWidget {
     this.actionTitre,
     this.enteteFixe,
     this.hauteurPleine = false,
+    this.hauteurPleineSi,
   });
 
   /// FLUIDITE-2 (directeur, 03/12/2026, video du telephone : la feuille
@@ -107,8 +108,17 @@ class AppBottomSheet extends StatefulWidget {
   /// feuille prend d'emblee toute sa hauteur permise
   /// ([hauteurMaxFeuille]) et la garde, quel que soit le nombre de lignes,
   /// clavier ouvert ou non. Faux (par defaut) : la feuille a la hauteur de son
-  /// contenu, et un changement de hauteur s'anime ([AnimatedSize]).
+  /// contenu ; quand il raccourcit, elle descend en douceur.
   final bool hauteurPleine;
+
+  /// FLUIDITE-2 (revue du pilote, 04/12/2026) : la hauteur pleine ne vaut
+  /// que pendant que la liste de choix existe. Une feuille qui passe d'une
+  /// recherche a un court formulaire (l'eleve ou la famille choisis) donne
+  /// ici un interrupteur : vrai, hauteur pleine ; faux, la feuille reprend
+  /// la hauteur de son contenu et descend en douceur. Prevaut sur
+  /// [hauteurPleine] quand il est donne. L'appelant le cree avant
+  /// [ouvrir] et le libere avec la feuille ([LibererAvecLaFeuille]).
+  final ValueListenable<bool>? hauteurPleineSi;
 
   /// CLOCHE-C (pilote, 21/11/2026) : une action courte posee sur la rangee
   /// du titre, au bord de fin, avant la croix (« Tout marquer comme lu »).
@@ -266,6 +276,7 @@ class AppBottomSheet extends StatefulWidget {
     Widget Function(BuildContext context)? actionTitre,
     Widget Function(BuildContext context)? enteteFixe,
     bool hauteurPleine = false,
+    ValueListenable<bool>? hauteurPleineSi,
   }) {
     final AppPalette palette = AppPalette.of(context);
     // WEB-BUREAU (B9, P2 ; M3 bottom sheets : « Use bottom sheets in compact
@@ -313,6 +324,7 @@ class AppBottomSheet extends StatefulWidget {
               libelleFermer: libelleFermer,
               enteteFixe: enteteFixe?.call(contexte),
               hauteurPleine: hauteurPleine,
+              hauteurPleineSi: hauteurPleineSi,
               child: constructeur(contexte),
             ),
           ),
@@ -397,6 +409,7 @@ class AppBottomSheet extends StatefulWidget {
               actionTitre: actionTitre?.call(contexte),
               enteteFixe: enteteFixe?.call(contexte),
               hauteurPleine: hauteurPleine,
+              hauteurPleineSi: hauteurPleineSi,
               child: constructeur(contexte),
             ),
           ),
@@ -542,7 +555,28 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   bool _deborde = false;
 
   @override
+  void initState() {
+    super.initState();
+    widget.hauteurPleineSi?.addListener(_surHauteurPleine);
+  }
+
+  @override
+  void didUpdateWidget(AppBottomSheet ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.hauteurPleineSi != widget.hauteurPleineSi) {
+      ancien.hauteurPleineSi?.removeListener(_surHauteurPleine);
+      widget.hauteurPleineSi?.addListener(_surHauteurPleine);
+    }
+  }
+
+  void _surHauteurPleine() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    // Permis meme si l'interrupteur est deja libere (ChangeNotifier).
+    widget.hauteurPleineSi?.removeListener(_surHauteurPleine);
     _defilement.dispose();
     super.dispose();
   }
@@ -624,7 +658,10 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     // FLUIDITE-2 : la hauteur pleine vaut pour la feuille du telephone et de
     // la tablette ; la boite du bureau garde sa regle (DEFIL-FEUILLE-bis :
     // une fois debordee, elle reste la fenetre entiere, donc deja stable).
-    final bool pleine = widget.hauteurPleine && !dialogue && !basse;
+    final bool pleine =
+        (widget.hauteurPleineSi?.value ?? widget.hauteurPleine) &&
+        !dialogue &&
+        !basse;
     final Widget titre = _titre(surface, textes);
     final Widget? action = widget.actionTitre;
     final Widget tete = (croix == null || croixEnBarre) && action == null
@@ -755,12 +792,13 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 Ecart.vLg,
                 if (enteteFixe != null) ...<Widget>[enteteFixe, Ecart.vLg],
                 corps,
-              ] else if (pleine)
-                // FLUIDITE-2 : la hauteur est fixe, le corps prend le reste
-                // et defile seul ; rien ne bouge quand il change.
-                Expanded(child: defilant)
-              else
-                // FLUIDITE-2 : une feuille a la hauteur de son contenu qui
+              ] else
+                // FLUIDITE-2 : en hauteur pleine, la hauteur est fixe, le
+                // corps prend le reste (`FlexFit.tight`) et defile seul ;
+                // rien ne bouge quand il change. Le meme arbre sert aux deux
+                // cas : quand la hauteur pleine s'eteint ([hauteurPleineSi]),
+                // la feuille descend en douceur, sans reconstruire le corps.
+                // Sinon, une feuille a la hauteur de son contenu qui
                 // raccourcit (une recherche sans resultat, une ligne qui
                 // part) descend en douceur, jamais d'une image a l'autre.
                 // Quand elle grandit, elle prend sa hauteur tout de suite :
@@ -768,7 +806,10 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                 // 180 ms, et un toucher sur le bouton qui venait d'entrer
                 // tombait sur le fond et fermait la boite (CI de #821,
                 // calendrier_page_test, « Modifier »).
-                Flexible(child: _HauteurQuiDescend(child: defilant)),
+                Flexible(
+                  fit: pleine ? FlexFit.tight : FlexFit.loose,
+                  child: _HauteurQuiDescend(child: defilant),
+                ),
               if (widget.actions != null) ...<Widget>[
                 Ecart.vXxl,
                 widget.actions!,
@@ -781,7 +822,7 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     // FLUIDITE-2 : toute la hauteur que la route permet (90 % de l'ecran,
     // moins le clavier quand il est ouvert). Le haut de la feuille ne bouge
     // donc ni a la frappe ni a l'ouverture du clavier.
-    return pleine ? SizedBox(height: double.infinity, child: feuille) : feuille;
+    return SizedBox(height: pleine ? double.infinity : null, child: feuille);
   }
 
   /// La boite devenue la fenetre (DEFIL-FEUILLE-bis).

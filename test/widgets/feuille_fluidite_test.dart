@@ -531,4 +531,103 @@ void main() {
       },
     );
   }
+
+  // Revue adverse de #821 (pilote, 04/12/2026) : la hauteur pleine ne vaut
+  // que pendant que la liste de choix existe (feuille_exception_pause,
+  // menu_corrections_dossier).
+  testWidgets(
+    'hauteurPleineSi : apres le choix, la feuille reprend la hauteur de son '
+    'contenu, en douceur',
+    (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = _telephone;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        hote(
+          Builder(
+            builder: (BuildContext context) => Center(
+              child: TextButton(
+                onPressed: () {
+                  final ValueNotifier<bool> choix = ValueNotifier<bool>(true);
+                  AppBottomSheet.ouvrir<void>(
+                    context,
+                    titre: 'Choisir un eleve',
+                    hauteurPleineSi: choix,
+                    constructeur: (BuildContext _) => LibererAvecLaFeuille(
+                      objets: <ChangeNotifier>[choix],
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: choix,
+                        builder: (BuildContext _, bool liste, Widget? _) =>
+                            liste
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  for (int i = 0; i < 3; i++)
+                                    TextButton(
+                                      key: ValueKey<String>('eleve-$i'),
+                                      onPressed: () => choix.value = false,
+                                      child: Text('Eleve $i'),
+                                    ),
+                                ],
+                              )
+                            : const SizedBox(
+                                key: ValueKey<String>('formulaire'),
+                                height: 120,
+                              ),
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Ouvrir'),
+              ),
+            ),
+          ),
+          surcharges: <Override>[
+            serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ouvrir'));
+      await tester.pumpAndSettle();
+      // Pendant le choix : toute la hauteur permise, malgre trois lignes.
+      final Rect pleine = _feuille(tester);
+      expect(
+        pleine.height,
+        moreOrLessEquals(
+          AppBottomSheet.hauteurMaxFeuille(_telephone.height),
+          epsilon: 1,
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('eleve-1')));
+      double pasMax = 0;
+      int images = 0;
+      Rect avant = _feuille(tester);
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final Rect apres = _feuille(tester);
+        final double pas = (apres.top - avant.top).abs();
+        if (pas > 0.5) images++;
+        if (pas > pasMax) pasMax = pas;
+        avant = apres;
+      }
+      await tester.pumpAndSettle();
+      final Rect finale = _feuille(tester);
+      final Rect formulaire = tester.getRect(
+        find.byKey(const ValueKey<String>('formulaire')),
+      );
+      debugPrint(
+        'FLUIDITE-2 hauteurPleineSi : ${pleine.height} -> ${finale.height} '
+        'px, $images images, pas maximal ${pasMax.toStringAsFixed(1)} px',
+      );
+      // La feuille finit a la hauteur de son contenu : le formulaire, le
+      // titre et les marges, aucun grand vide sous le formulaire.
+      expect(finale.height, lessThan(pleine.height / 2));
+      expect(finale.bottom - formulaire.bottom, lessThan(80));
+      // En douceur : plusieurs images, aucune ne faisant plus du quart du
+      // chemin.
+      expect(images, greaterThanOrEqualTo(8));
+      expect(pasMax, lessThan((pleine.height - finale.height) / 4));
+    },
+  );
 }

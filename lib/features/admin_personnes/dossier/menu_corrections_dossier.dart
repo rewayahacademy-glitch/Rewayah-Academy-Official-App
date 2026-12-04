@@ -266,8 +266,14 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
     required this.cible,
     this.origine = OrigineCorrection.famille,
     this.surFait,
+    this.choixFamille,
     super.key,
   });
+
+  /// FLUIDITE-2 : vrai tant que la feuille cherche une famille (la feuille
+  /// garde alors toute sa hauteur) ; passe a faux quand la famille est
+  /// choisie. Nul : la feuille n'en dit rien.
+  final ValueNotifier<bool>? choixFamille;
 
   /// Le geste.
   final GesteCorrection geste;
@@ -314,20 +320,33 @@ class FeuilleCorrection extends ConsumerStatefulWidget {
     required CibleCorrection cible,
     OrigineCorrection origine = OrigineCorrection.famille,
     VoidCallback? surFait,
-  }) => AppBottomSheet.ouvrir<void>(
-    context,
-    titre: textesCorrection(geste, cible).titre,
-    libelleFermer: t.ge.comptes.etapes.fermer,
-    // FLUIDITE-2 : seul le rattachement cherche une famille (resultats qui
-    // changent a la frappe) ; sa feuille garde sa hauteur.
-    hauteurPleine: geste == GesteCorrection.rattacherEnfant,
-    constructeur: (BuildContext _) => FeuilleCorrection(
-      geste: geste,
-      cible: cible,
-      origine: origine,
-      surFait: surFait,
-    ),
-  );
+  }) {
+    // FLUIDITE-2 (revue du pilote, 04/12/2026) : seul le rattachement cherche
+    // une famille. La recherche part sur « Rechercher » ou a la validation du
+    // champ, jamais pendant la frappe ; ses resultats changent alors la
+    // hauteur du contenu, et la feuille garde toute la sienne tant que la
+    // liste des familles existe. La famille choisie, le reste (apercu,
+    // confirmation) reprend la hauteur de son contenu, en douceur.
+    final ValueNotifier<bool> choixFamille = ValueNotifier<bool>(
+      geste == GesteCorrection.rattacherEnfant,
+    );
+    return AppBottomSheet.ouvrir<void>(
+      context,
+      titre: textesCorrection(geste, cible).titre,
+      libelleFermer: t.ge.comptes.etapes.fermer,
+      hauteurPleineSi: choixFamille,
+      constructeur: (BuildContext _) => LibererAvecLaFeuille(
+        objets: <ChangeNotifier>[choixFamille],
+        child: FeuilleCorrection(
+          geste: geste,
+          cible: cible,
+          origine: origine,
+          surFait: surFait,
+          choixFamille: choixFamille,
+        ),
+      ),
+    );
+  }
 
   @override
   ConsumerState<FeuilleCorrection> createState() => _EtatCorrection();
@@ -905,6 +924,7 @@ class _EtatCorrection extends ConsumerState<FeuilleCorrection> {
                         pleineLargeur: false,
                         onPress: () => setState(() {
                           _famille = f;
+                          widget.choixFamille?.value = false;
                           _erreur = null;
                         }),
                       ),

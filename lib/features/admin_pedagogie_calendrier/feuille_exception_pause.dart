@@ -22,18 +22,27 @@ import '../../core/widgets/lien_fleche.dart';
 
 /// Ouvre la pause d'exception.
 void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
+  // FLUIDITE-2 (revue du pilote, 04/12/2026) : la feuille garde toute sa
+  // hauteur pendant la recherche de l'eleve (des resultats qui changent a la
+  // frappe) ; l'eleve choisi, le court formulaire reprend la hauteur de son
+  // contenu, et la feuille descend en douceur.
+  final ValueNotifier<bool> recherche = ValueNotifier<bool>(true);
   AppBottomSheet.ouvrir<void>(
     context,
     titre: t.calendrier.pauses.exceptionTitre,
-    // FLUIDITE-2 : la recherche d'eleve puis le formulaire changent la
-    // hauteur du contenu ; la feuille garde la sienne.
-    hauteurPleine: true,
-    constructeur: (BuildContext contexte) => const _FeuilleException(),
+    hauteurPleineSi: recherche,
+    constructeur: (BuildContext contexte) => LibererAvecLaFeuille(
+      objets: <ChangeNotifier>[recherche],
+      child: _FeuilleException(recherche: recherche),
+    ),
   );
 }
 
 class _FeuilleException extends ConsumerStatefulWidget {
-  const _FeuilleException();
+  const _FeuilleException({required this.recherche});
+
+  /// Vrai tant que l'eleve n'est pas choisi : la feuille garde sa hauteur.
+  final ValueNotifier<bool> recherche;
 
   @override
   ConsumerState<_FeuilleException> createState() => _FeuilleExceptionEtat();
@@ -182,6 +191,7 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
                   _eleve = _trouves.firstWhere((EleveTrouve e) => e.id == id);
                   _erreur = null;
                 });
+                widget.recherche.value = false;
               },
             )
           else if (!_cherche && _recherche.text.trim().length >= 2)
@@ -198,7 +208,10 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
           Ecart.vSm,
           LienFleche(
             libelle: p.exceptionChanger,
-            onPress: () => setState(() => _eleve = null),
+            onPress: () {
+              setState(() => _eleve = null);
+              widget.recherche.value = true;
+            },
             alignerEnDebut: true,
           ),
           Ecart.vLg,
