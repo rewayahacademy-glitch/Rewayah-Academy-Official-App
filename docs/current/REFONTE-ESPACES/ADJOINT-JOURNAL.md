@@ -393,3 +393,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 
 ## 04/12 21:32Z (tour)
 - main 4217ea8f (#837 docs). Nouvelles PR : #836 (suite FERMETURE-15, touche des fonctions Edge : fermeture_salle.ts, livekit.ts, livekit-webhook ; 0 DELETE/DROP/TRUNCATE) et #838 (suite CHARGEMENT-CODE-1, sans supabase). #810 nouvelle tête 4da5b025. Les trois : CI en cours, sans conflit.
+
+- 21:43Z : #838 eb63d78e : lot 2 ROUGE, 1 échec (service_coran_livres_test.dart:144, MissingPluginException connectivity) : pageMushafProvider lit maintenant le relais réseau (moteur_mushaf.dart:158 et 335), et le test n a pas d override de serviceReseauProvider. Correctif proposé au pilote.
