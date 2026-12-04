@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille, EtatCompteRendu;
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/classes_attente_foyer.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
@@ -56,6 +57,7 @@ import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.d
 import 'package:rewayah_academy/features/accueil_famille/bandeau_blocage.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_classe_attente.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_derniere_seance.dart';
@@ -316,6 +318,20 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
   await stabiliser(tester);
 }
 
+/// CL-SANS-PROF : les classes sans enseignant du foyer, en memoire.
+class _FauxAttente implements PortClassesAttenteFoyer {
+  _FauxAttente(this.lignes, {this.erreur = false});
+
+  final List<ClasseAttenteFoyer> lignes;
+  final bool erreur;
+
+  @override
+  Future<List<ClasseAttenteFoyer>> lire() async {
+    if (erreur) throw Exception('lecture');
+    return lignes;
+  }
+}
+
 String _lieu(GoRouter routeur) =>
     routeur.routerDelegate.currentConfiguration.uri.toString();
 
@@ -429,6 +445,73 @@ void main() {
       // l'etat sans classe est le dernier.
       await _toucher(tester, find.text(t.parcours.voirHoraires).last);
       expect(_lieu(routeur), Routes.parcoursPour(_a2));
+    });
+
+    testWidgets('CL-SANS-PROF : place dans une classe qui attend son '
+        'enseignant, l\'eleve voit « Classe confirmee, enseignant a venir », '
+        'jamais « Aucune classe »', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        autres: <Override>[
+          portClassesAttenteFoyerProvider.overrideWithValue(
+            _FauxAttente(<ClasseAttenteFoyer>[
+              const ClasseAttenteFoyer(
+                eleveId: _a2,
+                groupeId: 'g-attente',
+                libelle: 'Classe fictive en attente',
+                fuseau: 'Europe/Paris',
+                creneaux: <({int jour, int heure})>[(jour: 3, heure: 18)],
+              ),
+            ]),
+          ),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      await _toucher(
+        tester,
+        find.descendant(
+          of: find.byType(SelecteurProfils),
+          matching: find.text('Élève A2'),
+        ),
+      );
+      final k = t.tuteur.accueil.classeAttente;
+      expect(find.byKey(BlocClasseAttente.cleCarte), findsOneWidget);
+      expect(find.text(k.titre), findsOneWidget);
+      expect(
+        find.text(
+          k.phrase(prenom: 'Élève A2', classe: 'Classe fictive en attente'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(t.tuteur.accueil.sansClasseTitre(prenom: 'Élève A2')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('CL-SANS-PROF : lecture des classes en attente en echec : '
+        '« Reessayer », jamais « Aucune classe »', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        autres: <Override>[
+          portClassesAttenteFoyerProvider.overrideWithValue(
+            _FauxAttente(const <ClasseAttenteFoyer>[], erreur: true),
+          ),
+        ],
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      await _toucher(
+        tester,
+        find.descendant(
+          of: find.byType(SelecteurProfils),
+          matching: find.text('Élève A2'),
+        ),
+      );
+      expect(find.text(t.tuteur.accueil.classeAttente.erreur), findsOneWidget);
+      expect(
+        find.text(t.tuteur.accueil.sansClasseTitre(prenom: 'Élève A2')),
+        findsNothing,
+      );
     });
 
     testWidgets('« Ajouter » du selecteur ouvre le meme flux que le Foyer', (
@@ -2246,6 +2329,56 @@ void main() {
           });
         }
       }
+    }
+  });
+
+  // CL-SANS-PROF, captures R3 (CAPTURE_DIR=docs/current/captures/E2E/
+  // CL-SANS-PROF) : l'eleve A2 est place dans une classe qui attend son
+  // enseignant. Sautees sans CAPTURE_DIR.
+  group('captures CL-SANS-PROF', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+
+    for (final (String nom, Size taille) in const <(String, Size)>[
+      ('390', Size(390, 844)),
+      ('1280', Size(1280, 800)),
+      ('1440', Size(1440, 900)),
+    ]) {
+      testWidgets('accueil famille classe en attente $nom', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          taille: taille,
+          autres: <Override>[
+            portClassesAttenteFoyerProvider.overrideWithValue(
+              _FauxAttente(<ClasseAttenteFoyer>[
+                const ClasseAttenteFoyer(
+                  eleveId: _a2,
+                  groupeId: 'g-attente',
+                  libelle: 'Al-Huda',
+                  fuseau: 'Europe/Paris',
+                  creneaux: <({int jour, int heure})>[
+                    (jour: 1, heure: 18),
+                    (jour: 3, heure: 18),
+                  ],
+                ),
+              ]),
+            ),
+          ],
+        );
+        await _toucher(
+          tester,
+          find.descendant(
+            of: find.byType(SelecteurProfils),
+            matching: find.text('Élève A2'),
+          ),
+        );
+        expect(find.byKey(BlocClasseAttente.cleCarte), findsOneWidget);
+        await capturerVue(tester, 'accueil_famille_classe_attente_fr_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
     }
   });
 }
