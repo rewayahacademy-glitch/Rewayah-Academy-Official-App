@@ -140,6 +140,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$vitrine$fr vitrine = Traductions$vitrine$fr.internal(_root);
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
 	late final Traductions$videoSobre$fr videoSobre = Traductions$videoSobre$fr.internal(_root);
+	late final Traductions$horairesMinutes$fr horairesMinutes = Traductions$horairesMinutes$fr.internal(_root);
 }
 
 // Path: commun
@@ -5514,6 +5515,30 @@ class Traductions$videoSobre$fr {
 
 	/// fr: 'Pour garder une connexion légère, votre caméra s'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.'
 	String get cameraCoupeePartage => 'Pour garder une connexion légère, votre caméra s\'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.';
+}
+
+// Path: horairesMinutes
+class Traductions$horairesMinutes$fr {
+	Traductions$horairesMinutes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Par exemple 21:30'
+	String get indice => 'Par exemple 21:30';
+
+	/// fr: 'Écrivez l'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.'
+	String get invalide => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.';
+
+	/// fr: 'Le serveur n'accepte que les minutes 00, 15, 30 ou 45. Choisissez l'une d'elles.'
+	String get minuteRefusee => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.';
+
+	/// fr: 'Le serveur n'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.'
+	String get serveurSansMinute => 'Le serveur n\'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.';
+
+	/// fr: 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l'autre d'abord, ou changez les jours.'
+	String get doublonMinute => 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l\'autre d\'abord, ou changez les jours.';
 }
 
 // Path: commun.langue
@@ -84749,6 +84774,11 @@ extension on Traductions {
 			'cy.regles.fermer' => 'Fermer',
 			'videoSobre.cameraCoupeeTitre' => 'Caméra éteinte pendant le partage',
 			'videoSobre.cameraCoupeePartage' => 'Pour garder une connexion légère, votre caméra s\'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.',
+			'horairesMinutes.indice' => 'Par exemple 21:30',
+			'horairesMinutes.invalide' => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.',
+			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',
+			'horairesMinutes.serveurSansMinute' => 'Le serveur n\'accepte pas encore les minutes. Choisissez une heure pleine, par exemple 21:00, ou réessayez plus tard.',
+			'horairesMinutes.doublonMinute' => 'Un créneau existe déjà ces jours-là dans la même heure. Les minutes ne distinguent pas encore deux créneaux de la même heure : retirez l\'autre d\'abord, ou changez les jours.',
 			_ => null,
 		};
 	}

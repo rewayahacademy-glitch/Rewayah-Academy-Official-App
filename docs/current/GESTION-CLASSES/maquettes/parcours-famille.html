@@ -1,0 +1,496 @@
+<title>Parcours de la famille</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Mise en page : une colonne de lecture (constat, parcours, après, décisions) ; au milieu, le parcours cliquable :
+   le téléphone à gauche, la carte des boutons à droite. Jetons repris de la maquette des classes (lib/core/theme). */
+:root{
+  --bg:#F1EFF4; --raised:#FFFFFF; --sunken:#E9E5EF; --ink:#110E20; --muted:#655E70; --faint:#8A8296;
+  --line:#E3DEE9; --accent:#6538E4; --accent-ink:#FFFFFF; --wash:#EEE6FA; --wash-ink:#4E2983;
+  --ok:#175D3A; --ok-bg:#E4F4EB; --warn:#755200; --warn-bg:#FEF5E4; --alert:#921734; --alert-bg:#FCE8ED;
+  --sel:#F7F5FE; --night:#1D1830; --night-ink:#F5F2FA; --night-line:#3A3350;
+  --shadow:0 1px 2px rgba(17,14,32,.06),0 4px 16px rgba(17,14,32,.06);
+  --f-titre:"DM Sans",system-ui,sans-serif; --f-texte:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15131B; --raised:#211E28; --sunken:#1B1922; --ink:#F5F2FA; --muted:#B3ABC0; --faint:#8C849A;
+  --line:#34303D; --accent:#8652E6; --accent-ink:#FFFFFF; --wash:#2C2442; --wash-ink:#DCCAFD;
+  --ok:#70EE9C; --ok-bg:#16301F; --warn:#FFB703; --warn-bg:#332710; --alert:#FF8FA6; --alert-bg:#3A1621;
+  --sel:#2A2534; --night:#0F0C18; --night-ink:#F5F2FA; --night-line:#2E2842;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15131B; --raised:#211E28; --sunken:#1B1922; --ink:#F5F2FA; --muted:#B3ABC0; --faint:#8C849A;
+  --line:#34303D; --accent:#8652E6; --accent-ink:#FFFFFF; --wash:#2C2442; --wash-ink:#DCCAFD;
+  --ok:#70EE9C; --ok-bg:#16301F; --warn:#FFB703; --warn-bg:#332710; --alert:#FF8FA6; --alert-bg:#3A1621;
+  --sel:#2A2534; --night:#0F0C18; --night-ink:#F5F2FA; --night-line:#2E2842;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-texte);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--f-titre);margin:0;text-wrap:balance}
+h1{font-size:32px;letter-spacing:-.015em;line-height:1.15}
+h2{font-size:23px;letter-spacing:-.01em}
+h3{font-size:16px}
+p{margin:0}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.lead{font-size:16.5px;max-width:68ch}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+section{display:flex;flex-direction:column;gap:16px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.chip.alert{background:var(--alert-bg);color:var(--alert)} .chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.wash{background:var(--wash);color:var(--wash-ink)}
+
+/* Constat */
+.faux{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--raised);overflow:hidden}
+.faux article{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 14px;padding:16px 18px;border-top:1px solid var(--line)}
+.faux article:first-child{border-top:0}
+.faux .n{grid-row:span 3;font-family:var(--f-titre);font-weight:700;color:var(--alert);font-size:15px;padding-top:1px}
+.faux .vu{font-weight:600}
+.faux .cause{color:var(--ink)}
+.faux .preuve{font-size:13px;color:var(--muted)}
+
+/* Prototype */
+.proto{display:grid;grid-template-columns:380px minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.proto{grid-template-columns:minmax(0,1fr)}}
+.tel{width:100%;max-width:380px;margin:0 auto;border:1px solid var(--line);border-radius:28px;background:var(--bg);
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:640px;position:sticky;top:16px}
+.tel-barre{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--raised)}
+.tel-barre button{border:0;background:var(--sunken);color:var(--ink);border-radius:999px;height:34px;min-width:34px;padding:0 12px;font:inherit;font-weight:600;cursor:pointer}
+.tel-barre button:disabled{opacity:.35;cursor:default}
+.tel-barre .t{flex:1;font-family:var(--f-titre);font-weight:700;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tel-corps{padding:18px 16px 20px;display:flex;flex-direction:column;gap:14px;flex:1}
+.tel-pied{padding:12px 16px 16px;border-top:1px solid var(--line);background:var(--raised)}
+.etape-num{font-size:12px;color:var(--muted);font-weight:600}
+.q{font-family:var(--f-titre);font-size:21px;font-weight:700;line-height:1.2}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit;font-weight:600;cursor:pointer;min-width:44px}
+.puce[aria-pressed="true"]{border-color:var(--accent);background:var(--wash);color:var(--wash-ink)}
+.groupe-h{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.btn{width:100%;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:var(--sunken);color:var(--ink)}
+.lien{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;text-align:start}
+.carte{border:1px solid var(--line);border-radius:14px;background:var(--raised);padding:14px;display:flex;flex-direction:column;gap:8px;text-align:start;font:inherit;color:inherit;cursor:pointer;width:100%}
+.carte[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.carte .h{font-family:var(--f-titre);font-size:19px;font-weight:700}
+.carte .l{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+.encart{border-radius:12px;padding:12px 14px;background:var(--wash);color:var(--wash-ink);font-size:13.5px}
+.recap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
+.recap dt{color:var(--muted)} .recap dd{margin:0;font-weight:600}
+.frise{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.frise li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
+.pt{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--raised);display:grid;place-items:center;font-size:12px;font-weight:700}
+.pt.fait{background:var(--ok);border-color:var(--ok);color:var(--raised)}
+.pt.en{border-color:var(--accent)}
+/* Recherche : un vrai mouvement, lisible en sombre */
+.nuit{background:var(--night);color:var(--night-ink);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;position:relative;overflow:hidden;border-radius:8px}
+.semaine span{height:46px;border-radius:6px;background:rgba(255,255,255,.07);transition:background .3s}
+.semaine span.on{background:#7C5CF0}
+.balai{position:absolute;inset:0 auto 0 0;width:28%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:balai 1.1s linear infinite}
+@keyframes balai{from{transform:translateX(-100%)}to{transform:translateX(380%)}}
+.lignes{display:flex;flex-direction:column;gap:10px}
+.lignes div{display:flex;gap:10px;align-items:center;font-size:14px;opacity:.45;transition:opacity .3s}
+.lignes div.vu{opacity:1}
+.coche{width:24px;height:24px;border-radius:50%;border:2px solid var(--night-line);display:grid;place-items:center;font-size:13px;flex:none}
+.vu .coche{background:#2BB673;border-color:#2BB673;color:#0B2016}
+.tourne{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;animation:tour .8s linear infinite}
+@keyframes tour{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.balai,.tourne{animation:none}}
+
+/* Carte des boutons, à droite du téléphone */
+.carte-boutons{display:flex;flex-direction:column;gap:14px}
+.ecran-actif{border:1px solid var(--line);border-radius:14px;background:var(--raised);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.ecran-actif table{border-collapse:collapse;width:100%;font-size:14px}
+.ecran-actif td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+.ecran-actif td:first-child{color:var(--muted);width:38%;padding-inline-end:12px}
+.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.plan button{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:baseline;text-align:start;border:0;background:none;color:inherit;font:inherit;padding:8px 10px;border-radius:10px;cursor:pointer}
+.plan button:hover{background:var(--sunken)}
+.plan button[aria-current="step"]{background:var(--wash);color:var(--wash-ink)}
+.plan .k{font-family:var(--f-titre);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.plan [aria-current="step"] .k{color:var(--wash-ink)}
+.plan small{display:block;color:var(--muted);font-size:12.5px}
+.plan [aria-current="step"] small{color:inherit;opacity:.8}
+
+/* Règles, après, décisions */
+.regles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.regle{border:1px solid var(--line);border-radius:12px;background:var(--raised);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.regle b{font-family:var(--f-titre)}
+.apres{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--raised)}
+.apres table{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+.apres th,.apres td{padding:11px 14px;text-align:start;vertical-align:top;border-top:1px solid var(--line)}
+.apres th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:0;background:var(--sunken)}
+.apres td:first-child{font-family:var(--f-titre);font-weight:700;white-space:nowrap}
+.dec{display:flex;flex-direction:column;gap:10px}
+.dec article{border:1px solid var(--line);border-radius:12px;background:var(--raised);padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px}
+.dec .id{grid-row:span 2;font-family:var(--f-titre);font-weight:700;color:var(--accent)}
+.dec .reco{font-size:14px;color:var(--muted)}
+.dec .reco b{color:var(--ink)}
+.methode{display:flex;flex-direction:column;gap:8px;padding-inline-start:20px;margin:0;max-width:72ch}
+</style>
+
+<div class="page">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <span class="eyebrow">Famille · de l'acceptation au premier cours · 1er décembre 2026</span>
+    <h1>Parcours de la famille</h1>
+    <p class="lead">Vous aviez raison : j'ai livré la vitrine écran par écran sans jamais faire le chemin complet d'une famille. Cette page montre ce qui est cassé et pourquoi, puis le parcours que je propose, dans l'ordre que vous avez demandé. Chaque écran dit où mène son bouton et où ramène « Retour ». Rien n'est corrigé tant que vous n'avez pas validé.</p>
+  </header>
+
+  <section aria-labelledby="t-faux">
+    <h2 id="t-faux">Ce qui est faux aujourd'hui</h2>
+    <div class="faux">
+      <article>
+        <span class="n">1</span>
+        <p class="vu">« La fiche est à compléter » envoie vers une page déjà complète.</p>
+        <p class="cause">Ce qui manque à l'enfant de votre essai, c'est son <b>genre</b> (fille ou garçon), que le serveur exige pour former les classes. Le bouton ouvre la page « Informations », qui n'a que le nom et la photo : rien à corriger, impasse.</p>
+        <p class="preuve">Le serveur rend le code « genre inconnu » ; l'application le traduit en « fiche à compléter » et l'envoie vers une page sans champ genre.</p>
+      </article>
+      <article>
+        <span class="n">2</span>
+        <p class="vu">En revenant, tout recommence aux jours et aux heures. La boucle ne finit jamais.</p>
+        <p class="cause">Le bouton remplace la page au lieu de l'empiler : « Retour » ne peut pas revenir à la vitrine. Et les jours et l'heure choisis ne sont gardés que dans l'écran, jamais enregistrés : chaque retour repart de zéro. Résultat : jours et heure, puis accueil, recherche, cartes, bandeau, fiche, retour, et de nouveau les jours et l'heure.</p>
+        <p class="preuve">Aucune demande n'a jamais été envoyée en production (zéro en trois jours) : personne ne peut sortir de la boucle.</p>
+      </article>
+      <article>
+        <span class="n">3</span>
+        <p class="vu">Le « cercle qui tourne à l'infini ».</p>
+        <p class="cause">C'est cette boucle : on tourne d'écran en écran sans jamais pouvoir envoyer.</p>
+        <p class="preuve">Aucune demande n'a pu être envoyée.</p>
+      </article>
+      <article>
+        <span class="n">4</span>
+        <p class="vu">Les jours et les heures sont sur un seul écran, et la même question revient deux fois.</p>
+        <p class="cause">Avant la vitrine, le profil pose six questions, dont « à quel moment de la journée ». Puis la vitrine redemande jours et heure ensemble, dans une longue liste. La famille répond deux fois à peu près la même chose.</p>
+        <p class="preuve">Code : la question « moments » du profil, puis l'éditeur « jours et heure » de la vitrine.</p>
+      </article>
+      <article>
+        <span class="n">5</span>
+        <p class="vu">L'« animation de recherche » ne bouge pas, et les coches vertes disparaissent en mode sombre.</p>
+        <p class="cause">Les cartes sont déjà chargées avant l'animation : elle ne cherche rien, c'est un décor de quelques secondes où les lignes passent de pâle à net. Au téléphone, la semaine qui s'allume n'est même pas affichée. En sombre, le rond vert est presque de la couleur du panneau de nuit, et la coche est claire sur clair.</p>
+        <p class="preuve">Code de la recherche : opacité seule, aucune animation au téléphone, rond « succès » sur fond de nuit.</p>
+      </article>
+      <article>
+        <span class="n">6</span>
+        <p class="vu">En arabe, « à 9 ans 6 ».</p>
+        <p class="cause">Le nom de la tranche d'âge (« 6 à 9 ans ») arrive du serveur en français, sans traduction. Glissé dans une phrase arabe, l'ordre de lecture mélange les chiffres.</p>
+        <p class="preuve">Le libellé vient de la table des tranches, en français seulement.</p>
+      </article>
+      <article>
+        <span class="n">7</span>
+        <p class="vu">Après « Envoyer mes choix », personne ne sait ce qui se passe.</p>
+        <p class="cause">Le code s'arrête à « Demande envoyée » et à un suivi en cinq étapes. Le paiement n'apparaît nulle part, ni le délai de réponse, ni ce que fait la direction. Les règles écrites le 28/11 (premier paiement avant le premier cours ; aucune facture avant la première séance) ne sont branchées sur aucun écran.</p>
+        <p class="preuve">Réglage en production : « placement direct par la famille » éteint, donc un choix est une demande que la direction place à la main.</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-proto">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <h2 id="t-proto">Le parcours proposé, dans l'ordre</h2>
+      <p class="muted" style="max-width:72ch">Cliquez dans le téléphone comme une famille. Le dessin final reste celui de la maquette validée des classes : ici, seuls l'ordre, les boutons et les retours sont montrés. À droite, l'écran affiché, ce que fait chaque bouton, et le plan complet (un clic y ouvre un écran).</p>
+    </div>
+    <div class="proto">
+      <div class="tel" id="tel" aria-live="polite">
+        <div class="tel-barre">
+          <button id="b-retour" type="button" aria-label="Retour">←</button>
+          <span class="t" id="tel-titre">Accueil</span>
+          <button id="b-quitter" type="button" aria-label="Quitter le parcours">✕</button>
+        </div>
+        <div class="tel-corps" id="tel-corps"></div>
+        <div class="tel-pied" id="tel-pied"></div>
+      </div>
+      <div class="carte-boutons">
+        <div class="ecran-actif">
+          <span class="eyebrow" id="ea-num">Écran</span>
+          <h3 id="ea-titre">Accueil</h3>
+          <p class="muted" id="ea-but" style="font-size:14px"></p>
+          <table><tbody id="ea-table"></tbody></table>
+        </div>
+        <div>
+          <span class="eyebrow" style="display:block;margin-bottom:6px">Plan complet</span>
+          <ol class="plan" id="plan"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-regles">
+    <h2 id="t-regles">Cinq règles pour chaque écran</h2>
+    <div class="regles">
+      <div class="regle"><b>Retour revient d'un pas</b><p class="muted">Toujours l'écran précédent du parcours, avec ce qui y était choisi. Jamais l'accueil d'un coup, sauf au premier écran.</p></div>
+      <div class="regle"><b>Rien ne se perd</b><p class="muted">Jours, heures et créneau sont enregistrés à chaque pas. Fermer l'application puis revenir rouvre le même écran.</p></div>
+      <div class="regle"><b>Ce qui manque se complète sur place</b><p class="muted">Le genre ou la photo sont demandés comme une question du parcours, au bon moment. Jamais un détour par une page qui ne peut pas les corriger.</p></div>
+      <div class="regle"><b>Quitter n'efface rien</b><p class="muted">La croix ramène à l'accueil ; la carte de l'enfant dit alors « Reprendre » et l'étape où il en était.</p></div>
+      <div class="regle"><b>Un seul bouton principal</b><p class="muted">Chaque écran a une seule action qui fait avancer. Elle est grisée tant que la réponse manque, avec la phrase qui dit pourquoi.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-apres">
+    <h2 id="t-apres">Après l'envoi : qui fait quoi, et ce que voit la famille</h2>
+    <p class="muted" style="max-width:72ch">Aujourd'hui, seules les étapes 1 et 2 existent à l'écran. Les étapes 4 et 5 (le paiement) sont à construire selon votre décision D1.</p>
+    <div class="apres">
+      <table>
+        <thead><tr><th>Étape</th><th>Qui agit</th><th>Ce que la famille voit à l'accueil</th><th>Notification</th></tr></thead>
+        <tbody>
+          <tr><td>1. Demande reçue</td><td>La famille envoie.</td><td>« Demande envoyée pour Mariam : mardi, jeudi, samedi à 17 h. La direction vous répond. » Bouton « Voir ma demande ».</td><td>Aucune (c'est elle qui vient d'agir).</td></tr>
+          <tr><td>2. Classe confirmée</td><td>La direction place l'élève dans la classe (ou la crée quand le seuil est atteint).</td><td>« Mariam a sa place. La classe commence quand l'enseignant est affecté. »</td><td>Oui, dans l'application et par courriel.</td></tr>
+          <tr><td>3. Enseignant affecté</td><td>La direction affecte l'enseignant et fixe la date du premier cours.</td><td>Le nom et la photo de l'enseignant, la date du premier cours.</td><td>Oui.</td></tr>
+          <tr><td>4. Premier mois à payer</td><td>La famille paie (si D1 est validé : seulement maintenant).</td><td>« Payez le premier mois avant le 12 décembre pour garder la place. » Bouton « Payer ».</td><td>Oui, puis un rappel 48 h avant le premier cours.</td></tr>
+          <tr><td>5. Tout est prêt</td><td>Paiement reçu.</td><td>« Premier cours samedi 12 décembre à 17 h. » Le jour même : « Rejoindre la classe ».</td><td>Oui, la veille et une heure avant.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-dec">
+    <h2 id="t-dec">Ce que vous devez décider</h2>
+    <div class="dec">
+      <article><span class="id">D1</span><b>Quand la famille paie-t-elle ?</b><p class="reco">Ma recommandation : <b>après la confirmation de la classe et de l'enseignant, avant le premier cours.</b> Envoyer une demande ne coûte rien. C'est la règle A5 du 28/11 (payer avant le premier cours) accordée avec A8 (aucune facture avant que la classe ait un enseignant).</p></article>
+      <article><span class="id">D2</span><b>Combien de jours au minimum ?</b><p class="reco">Ma recommandation : <b>au moins 3</b>, puisqu'une classe a trois séances par semaine. L'écran dit : « Plus vous donnez de jours, plus il y a de classes. »</p></article>
+      <article><span class="id">D3</span><b>L'heure : comment la choisir ?</b><p class="reco">Décidé par vous le 01/12 : <b>un seul champ déroulant</b>, on choisit d'un toucher ou on écrit l'heure, à l'heure de la ville de la famille. Aucune liste d'heures étalée. La question « à quel moment de la journée » du profil disparaît.</p></article>
+      <article><span class="id">D4</span><b>Un seul créneau choisi, ou plusieurs par ordre de préférence ?</b><p class="reco">Ma recommandation : <b>un seul</b>, modifiable tant que la direction n'a pas confirmé. Le serveur ne garde déjà qu'une demande par élève.</p></article>
+      <article><span class="id">D5</span><b>Quel délai de réponse promettre ?</b><p class="reco">Ma recommandation : <b>« La direction vous répond sous 48 heures »</b>, seulement si vous pouvez le tenir. Sinon l'écran ne promet aucun délai.</p></article>
+      <article><span class="id">D6</span><b>Genre et photo : quand les demander ?</b><p class="reco">Ma recommandation : <b>le genre au début du parcours</b> s'il manque (il sert à trouver les classes) ; <b>la photo juste avant l'envoi</b> s'il manque (elle est obligatoire pour placer un enfant, décision F1 du 28/11). Les deux dans le parcours, jamais ailleurs.</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-meth">
+    <h2 id="t-meth">Comment je prouve que c'est fini</h2>
+    <ol class="methode">
+      <li>J'écris ce parcours dans le dépôt : il devient le critère d'acceptation, comme une maquette.</li>
+      <li>Un seul lot refait la vitrine et les questions du profil sur place ; les écrans remplacés sont supprimés dans la même PR.</li>
+      <li>Avant toute fusion, je fais moi-même le parcours entier sur une copie complète de l'application (base, serveur, écrans) avec des comptes fictifs : enfant sans genre, enfant sans photo, adulte, famille sans aucun créneau qui convienne, puis retour et quitter à chaque écran.</li>
+      <li>En clair et en sombre, en français et en arabe, au téléphone et à l'ordinateur (1280 et 1440). Je vous envoie la vidéo et une capture par écran.</li>
+      <li>Ensuite seulement, vous faites l'essai en production.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+(function(){
+  var S = { genreConnu:false, photoConnue:false, genre:null, jours:[], heures:[], carte:null, ouvert:null, envoyee:false, reprise:null };
+  var JOURS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  var CRENEAUX = [
+    { id:'a', jours:[1,3,5], h:'17 h', l:'Mardi, jeudi, samedi', etat:'Place disponible', ton:'ok', lang:'Français · filles de 6 à 9 ans' },
+    { id:'b', jours:[0,2,4], h:'18 h', l:'Lundi, mercredi, vendredi', etat:'Place disponible', ton:'ok', lang:'Français · filles de 6 à 9 ans' },
+    { id:'c', jours:[2,5,6], h:'19 h', l:'Mercredi, samedi, dimanche', etat:'Place disponible', ton:'ok', lang:'Français · filles de 6 à 9 ans' }
+  ];
+  var ECRANS = {
+    accueil:   { n:'0', t:'Accueil', but:'La famille voit une carte par enfant sans classe.' },
+    genre:     { n:'1', t:'Fille ou garçon', but:'Seulement si le serveur ne connaît pas le genre. Sert à trouver les classes.' },
+    jours:     { n:'2', t:'Les jours', but:'Les jours où l\'enfant est libre, chaque semaine.' },
+    heures:    { n:'3', t:'Les heures', but:'Un seul champ : on choisit d\'un toucher ou on écrit l\'heure.' },
+    recherche: { n:'4', t:'La recherche', but:'Le serveur range les places réelles pendant l\'animation ; elle s\'arrête quand la réponse arrive.' },
+    resultats: { n:'5', t:'Les créneaux', but:'Les meilleurs créneaux d\'abord. Toucher une carte la sélectionne et l\'ouvre sur place.' },
+    aucun:     { n:'5b', t:'D\'autres places', but:'Les places réelles suivantes, rangées par proximité avec les jours et l\'heure choisis. Jamais un formulaire.' },
+    photo:     { n:'6', t:'La photo', but:'Seulement si elle manque : elle est obligatoire pour placer un enfant.' },
+    confirmer: { n:'7', t:'Vérifier et envoyer', but:'Tout ce qui sera envoyé, le prix, et ce qui se passe ensuite.' },
+    envoyee:   { n:'8', t:'Demande envoyée', but:'La suite, étape par étape. Rien d\'autre à faire maintenant.' }
+  };
+  var ORDRE = ['accueil','genre','jours','heures','recherche','resultats','aucun','photo','confirmer','envoyee'];
+  var pile = ['accueil'];
+  var minuterie = null;
+  var corps = document.getElementById('tel-corps'), pied = document.getElementById('tel-pied');
+
+  function ici(){ return pile[pile.length-1]; }
+  function suivantApresHeures(){ return 'recherche'; }
+  function avant(ecran){ return pile.length > 1 ? ECRANS[pile[pile.length-2]].t : null; }
+  function aller(e){ pile.push(e); rendre(); }
+  function retour(){ if (pile.length > 1){ pile.pop(); if (ici()==='recherche') pile.pop(); rendre(); } }
+  function quitter(){ if (ici()!=='accueil'){ S.reprise = S.envoyee ? null : (ici()==='recherche' ? 'heures' : ici()); pile = ['accueil']; rendre(); } }
+  function premierPas(){ return S.genreConnu ? 'jours' : 'genre'; }
+
+  function el(tag, attrs, html){ var x=document.createElement(tag); if(attrs){for(var k in attrs){ if(k==='on'){x.addEventListener('click',attrs[k]);} else x.setAttribute(k,attrs[k]); }} if(html!=null) x.innerHTML=html; return x; }
+  function bouton(lib, fn, desactive, sec){ var b=el('button',{type:'button',class:'btn'+(sec?' sec':''),on:fn},lib); if(desactive) b.disabled=true; return b; }
+
+  // Ce que fait chaque bouton de l'écran affiché.
+  function lignes(e){
+    var R = avant(e);
+    var retourTxt = e==='accueil' ? 'Désactivé (on est au début).' : (R ? 'Revient à « '+R+' », avec ce qui y était choisi.' : '—');
+    var q = e==='accueil' ? 'Désactivé.' : (e==='envoyee' ? 'Accueil ; la carte montre le suivi.' : 'Accueil ; la carte dit « Reprendre » à cet écran. Rien n\'est effacé.');
+    var m = {
+      accueil:[['Commencer / Reprendre', S.envoyee ? 'Ouvre le suivi de la demande.' : (S.reprise ? 'Rouvre l\'écran « '+ECRANS[S.reprise].t+' », réponses gardées.' : 'Ouvre la première question qui manque.')]],
+      genre:[['Fille / Garçon','Choisit ; rien ne part tant que « Continuer » n\'est pas touché.'],['Continuer','Enregistre le genre, ouvre « Les jours ».']],
+      jours:[['Jours','Plusieurs possibles ; au moins 3 (D2).'],['Continuer','Enregistre les jours, ouvre « Les heures ».']],
+      heures:[['Champ « Heure de début »','Un toucher ouvre la liste déroulante ; on peut aussi écrire « 17 ».'],['Chercher les créneaux','Enregistre les heures et lance la recherche.']],
+      recherche:[['Aucun bouton','L\'animation tourne tant que le serveur cherche, puis ouvre « Les créneaux ». Retour pendant la recherche revient aux heures.']],
+      resultats:[['Toucher une carte','La sélectionne et l\'ouvre sur place (enseignante, classe, prix). Toucher une autre carte change la sélection.'],['Choisir ce créneau', S.photoConnue ? 'Ouvre « Vérifier et envoyer ».' : 'Ouvre « La photo » (elle manque), puis « Vérifier et envoyer ».'],['Voir d\'autres places','Ouvre « D\'autres places » : la suite des places réelles.'],['Changer mes jours','Revient à « Les jours », réponses gardées.']],
+      aucun:[['Toucher une carte','La sélectionne, comme sur la première page.'],['Continuer', S.photoConnue ? 'Ouvre « Vérifier et envoyer ».' : 'Ouvre « La photo », puis « Vérifier et envoyer ».']],
+      photo:[['Ajouter la photo','Ouvre l\'appareil photo ou la galerie, sur cet écran même.'],['Continuer','Ouvre « Vérifier et envoyer ».']],
+      confirmer:[['Modifier (sur chaque ligne)','Revient à l\'écran de cette réponse ; « Continuer » ramène ici.'],['Envoyer la demande','Envoie au serveur, ouvre « Demande envoyée ». En cas d\'échec : la phrase vraie, et le même bouton pour réessayer.']],
+      envoyee:[['Retour à l\'accueil','Accueil ; la carte montre l\'étape 1 du suivi.'],['Changer mon choix','Revient à « Les créneaux » tant que la direction n\'a pas confirmé (D4).']]
+    }[e];
+    return [['Retour ←', retourTxt]].concat(m).concat([['Quitter ✕', q]]);
+  }
+
+  function rendre(){
+    clearTimeout(minuterie);
+    var e = ici(), E = ECRANS[e];
+    document.getElementById('tel-titre').textContent = E.t;
+    document.getElementById('b-retour').disabled = (e==='accueil');
+    document.getElementById('b-quitter').disabled = (e==='accueil');
+    document.getElementById('ea-num').textContent = 'Écran ' + E.n;
+    document.getElementById('ea-titre').textContent = E.t;
+    document.getElementById('ea-but').textContent = E.but;
+    var tb = document.getElementById('ea-table'); tb.innerHTML='';
+    lignes(e).forEach(function(l){ var tr=el('tr'); tr.appendChild(el('td',null,l[0])); tr.appendChild(el('td',null,l[1])); tb.appendChild(tr); });
+    var plan = document.getElementById('plan');
+    plan.querySelectorAll('button').forEach(function(b){ if(b.dataset.e===e) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
+    corps.innerHTML=''; pied.innerHTML=''; pied.hidden=false;
+    VUES[e]();
+  }
+
+  var VUES = {
+    accueil:function(){
+      corps.appendChild(el('p',{class:'q'},'Bonjour'));
+      var c = el('div',{class:'carte',style:'cursor:default'});
+      c.appendChild(el('span',{class:'l'},'Mariam · 8 ans'));
+      if (S.envoyee){
+        c.appendChild(el('span',{class:'h'},'Demande envoyée'));
+        c.appendChild(el('p',{class:'note'},'Mardi, jeudi, samedi à 17 h. La direction vous répond.'));
+        var f = el('ol',{class:'frise'});
+        [['Demande reçue',1],['Classe confirmée',0],['Enseignant affecté',0],['Premier mois à payer',0],['Tout est prêt',0]].forEach(function(x,i){ var li=el('li'); li.appendChild(el('span',{class:'pt'+(x[1]?' fait':(i===1?' en':''))},x[1]?'✓':'')); li.appendChild(el('span',null,x[0])); f.appendChild(li); });
+        c.appendChild(f);
+        c.appendChild(bouton('Voir ma demande', function(){ aller('envoyee'); }));
+      } else {
+        c.appendChild(el('span',{class:'h'},'Choisir sa classe'));
+        c.appendChild(el('p',{class:'note'}, S.reprise ? 'Vous en étiez à « '+ECRANS[S.reprise].t+' ». Vos réponses sont gardées.' : 'Quelques questions, puis les créneaux qui lui conviennent.'));
+        c.appendChild(bouton(S.reprise ? 'Reprendre' : 'Commencer', function(){
+          if (S.reprise){ var cible=S.reprise; S.reprise=null; pile=['accueil']; var chemin=ORDRE.slice(1, ORDRE.indexOf(cible)+1).filter(function(x){ return !(x==='genre'&&S.genreConnu&&cible!=='genre') && x!=='recherche' && x!=='aucun' && !(x==='photo'&&cible!=='photo'); }); pile=pile.concat(chemin); rendre(); }
+          else aller(premierPas());
+        }));
+      }
+      corps.appendChild(c);
+      pied.hidden=true;
+    },
+    genre:function(){
+      corps.appendChild(el('span',{class:'etape-num'},'Avant les créneaux'));
+      corps.appendChild(el('p',{class:'q'},'Mariam est…'));
+      var p = el('div',{class:'puces'});
+      ['une fille','un garçon'].forEach(function(g){ p.appendChild(el('button',{type:'button',class:'puce','aria-pressed':String(S.genre===g),on:function(){ S.genre=g; rendre(); }},g)); });
+      corps.appendChild(p);
+      corps.appendChild(el('p',{class:'note'},'L\'académie forme des classes de filles et des classes de garçons ; de 6 à 13 ans, une classe peut les réunir.'));
+      pied.appendChild(bouton('Continuer', function(){ S.genreConnu=true; aller('jours'); }, !S.genre));
+    },
+    jours:function(){
+      corps.appendChild(el('span',{class:'etape-num'},'Étape 1 sur 3'));
+      corps.appendChild(el('p',{class:'q'},'Quels jours Mariam est-elle libre ?'));
+      var p = el('div',{class:'puces'});
+      JOURS.forEach(function(j,i){ var on=S.jours.indexOf(i)>=0; p.appendChild(el('button',{type:'button',class:'puce','aria-pressed':String(on),on:function(){ if(on) S.jours.splice(S.jours.indexOf(i),1); else S.jours.push(i); rendre(); }},j)); });
+      corps.appendChild(p);
+      corps.appendChild(el('p',{class:'note'}, S.jours.length<3 ? 'Choisissez au moins 3 jours : une classe a trois séances par semaine.' : 'Plus vous donnez de jours, plus il y a de classes.'));
+      pied.appendChild(bouton('Continuer', function(){ aller('heures'); }, S.jours.length<3));
+    },
+    heures:function(){
+      corps.appendChild(el('span',{class:'etape-num'},'Étape 2 sur 3'));
+      corps.appendChild(el('p',{class:'q'},'À quelle heure ?'));
+      corps.appendChild(el('p',{class:'note'},'À l\'heure de Paris. Touchez le champ et choisissez, ou écrivez l\'heure.'));
+      var lab = el('label',{for:'champ-heure',class:'groupe-h'},'Heure de début');
+      var champ = el('input',{id:'champ-heure',list:'heures-liste',inputmode:'numeric',placeholder:'Par exemple 17:00',style:'width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font:inherit;font-size:16px'});
+      if (S.heures.length) champ.value = (S.heures[0]<10?'0':'')+S.heures[0]+':00';
+      var dl = el('datalist',{id:'heures-liste'}); for (var h=6; h<=22; h++){ dl.appendChild(el('option',{value:(h<10?'0':'')+h+':00'})); }
+      champ.addEventListener('input', function(){ var m = /^(\d{1,2})/.exec(champ.value); S.heures = m ? [Math.min(23, parseInt(m[1],10))] : []; document.querySelector('#tel-pied .btn').disabled = !S.heures.length; });
+      corps.appendChild(lab); corps.appendChild(champ); corps.appendChild(dl);
+      pied.appendChild(bouton('Chercher les créneaux', function(){ aller('recherche'); }, S.heures.length===0));
+    },
+    recherche:function(){
+      corps.appendChild(el('span',{class:'etape-num'},'Étape 3 sur 3'));
+      var n = el('div',{class:'nuit'});
+      n.appendChild(el('p',{style:'font-family:var(--f-titre);font-weight:700;font-size:18px'},'Les places disponibles pour Mariam'));
+      var sem = el('div',{class:'semaine'}); for (var i=0;i<7;i++) sem.appendChild(el('span')); sem.appendChild(el('i',{class:'balai'})); n.appendChild(sem);
+      var L = el('div',{class:'lignes'});
+      var etapes = ['Vos '+S.jours.length+' jours, à votre heure','24 enseignantes disponibles en français','Les classes de 6 à 9 ans','Les meilleures places, rangées pour vous'];
+      etapes.forEach(function(t){ var d=el('div'); d.appendChild(el('span',{class:'coche'},'')); d.appendChild(el('span',null,t)); L.appendChild(d); });
+      n.appendChild(L); corps.appendChild(n);
+      corps.appendChild(el('p',{class:'note'},'La réponse du serveur arrête l\'animation. Si elle tarde plus de 10 secondes : « La recherche prend plus de temps que prévu », et le bouton Réessayer.'));
+      pied.hidden=true;
+      var k=0, cases=sem.querySelectorAll('span'), divs=L.querySelectorAll('div');
+      divs[0].querySelector('.coche').appendChild(el('i',{class:'tourne'}));
+      (function pas(){
+        minuterie=setTimeout(function(){
+          if (ici()!=='recherche') return;
+          S.jours.forEach(function(j){ if(k===0) cases[j].classList.add('on'); });
+          var d=divs[k]; d.classList.add('vu'); d.querySelector('.coche').innerHTML='✓';
+          k++;
+          if (k<divs.length){ divs[k].querySelector('.coche').appendChild(el('i',{class:'tourne'})); pas(); }
+          else minuterie=setTimeout(function(){ if(ici()==='recherche'){ pile.pop(); aller('resultats'); } },500);
+        },650);
+      })();
+    },
+    resultats:function(){
+      corps.appendChild(el('p',{class:'q'},'3 places disponibles pour Mariam'));
+      corps.appendChild(el('p',{class:'note'},'Filles de 6 à 9 ans, en français · heures de Paris'));
+      CRENEAUX.forEach(function(c){
+        var on = S.carte===c.id;
+        var b = el('button',{type:'button',class:'carte','aria-pressed':String(on),on:function(){ S.carte=c.id; rendre(); }});
+        b.appendChild(el('span',{class:'chip '+c.ton,style:'align-self:flex-start'},c.etat));
+        b.appendChild(el('span',{class:'h'},c.h));
+        b.appendChild(el('span',{class:'l'},c.l));
+        if (on){ b.appendChild(el('span',{class:'note'},c.lang+' · 12 enseignantes disponibles pour ce créneau · 55 $ par mois')); }
+        corps.appendChild(b);
+      });
+      corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ aller('aucun'); }},'Voir d\'autres places'));
+      corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ pile=['accueil'].concat(S.genreConnu&&pile.indexOf('genre')<0?[]:pile.indexOf('genre')>=0?['genre']:[]).concat(['jours']); rendre(); }},'Changer mes jours et mes heures'));
+      pied.appendChild(bouton('Choisir ce créneau', function(){ aller(S.photoConnue ? 'confirmer' : 'photo'); }, !S.carte));
+    },
+    aucun:function(){
+      corps.appendChild(el('p',{class:'q'},'D\'autres places pour Mariam'));
+      corps.appendChild(el('p',{class:'note'},'Rangées de la plus proche à la plus éloignée de vos jours et de votre heure.'));
+      [{id:'d',h:'16 h',l:'Mardi, jeudi, samedi',n:9},{id:'e',h:'17 h',l:'Lundi, mardi, jeudi',n:7}].forEach(function(c){ var on=S.carte===c.id; var b=el('button',{type:'button',class:'carte','aria-pressed':String(on),on:function(){ S.carte=c.id; rendre(); }}); b.appendChild(el('span',{class:'chip ok',style:'align-self:flex-start'},'Place disponible')); b.appendChild(el('span',{class:'h'},c.h)); b.appendChild(el('span',{class:'l'},c.l+' · '+c.n+' enseignantes disponibles')); corps.appendChild(b); });
+      pied.appendChild(bouton('Choisir ce créneau', function(){ aller(S.photoConnue ? 'confirmer' : 'photo'); }, ['d','e'].indexOf(S.carte)<0));
+    },
+    photo:function(){
+      corps.appendChild(el('span',{class:'etape-num'},'Avant l\'envoi'));
+      corps.appendChild(el('p',{class:'q'},'Ajoutez la photo de Mariam'));
+      corps.appendChild(el('p',{class:'note'},'L\'enseignante reconnaît ainsi chaque élève. Elle n\'est visible que par la classe et la direction.'));
+      var zone = el('div',{class:'carte',style:'align-items:center;cursor:default;padding:24px'});
+      zone.appendChild(el('span',{style:'width:84px;height:84px;border-radius:50%;background:var(--sunken);display:grid;place-items:center;font-size:28px'}, S.photoConnue ? '🙂' : '+'));
+      zone.appendChild(bouton(S.photoConnue ? 'Changer la photo' : 'Ajouter la photo', function(){ S.photoConnue=true; rendre(); }, false, true));
+      corps.appendChild(zone);
+      pied.appendChild(bouton('Continuer', function(){ aller('confirmer'); }, !S.photoConnue));
+    },
+    confirmer:function(){
+      var c = CRENEAUX.filter(function(x){ return x.id===S.carte; })[0];
+      corps.appendChild(el('p',{class:'q'},'Vérifiez avant d\'envoyer'));
+      var dl = el('dl',{class:'recap'});
+      [['Élève','Mariam, 8 ans'],['Créneau', c ? c.l+' à '+c.h : ({d:'Mardi, jeudi, samedi à 16 h',e:'Lundi, mardi, jeudi à 17 h'}[S.carte]||'')],['Langue','Français'],['Prix','55 $ par mois']].forEach(function(r){ dl.appendChild(el('dt',null,r[0])); dl.appendChild(el('dd',null,r[1])); });
+      corps.appendChild(dl);
+      corps.appendChild(el('div',{class:'encart'},'Rien n\'est payé maintenant. Vous paierez le premier mois quand la direction aura confirmé la classe et l\'enseignante, avant le premier cours (si D1 est validé).'));
+      corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ retour(); }},'Modifier le créneau'));
+      pied.appendChild(bouton('Envoyer la demande', function(){ S.envoyee=true; S.reprise=null; aller('envoyee'); }));
+    },
+    envoyee:function(){
+      corps.appendChild(el('p',{class:'q'},'Demande envoyée'));
+      corps.appendChild(el('p',{class:'note'},'La direction vous répond (délai selon D5). Vous êtes prévenu à chaque étape, dans l\'application et par courriel.'));
+      var f = el('ol',{class:'frise'});
+      [['Demande reçue','Aujourd\'hui',1],['Classe confirmée','La direction place Mariam',0],['Enseignante affectée','Son nom et la date du premier cours',0],['Premier mois à payer','Avant le premier cours',0],['Tout est prêt','Le bouton « Rejoindre » le jour du cours',0]].forEach(function(x,i){ var li=el('li'); li.appendChild(el('span',{class:'pt'+(x[2]?' fait':(i===1?' en':''))},x[2]?'✓':'')); var t=el('span'); t.appendChild(el('b',null,x[0])); t.appendChild(el('span',{class:'note',style:'display:block'},x[1])); li.appendChild(t); f.appendChild(li); });
+      corps.appendChild(f);
+      corps.appendChild(el('button',{type:'button',class:'lien',on:function(){ S.envoyee=false; pile=['accueil','jours','heures','resultats']; rendre(); }},'Changer mon choix'));
+      pied.appendChild(bouton('Retour à l\'accueil', function(){ pile=['accueil']; rendre(); }));
+    }
+  };
+
+  // Le plan complet : un clic ouvre l'écran avec des réponses d'exemple.
+  var plan = document.getElementById('plan');
+  ORDRE.forEach(function(e){
+    var li = el('li'), E = ECRANS[e];
+    var b = el('button',{type:'button','data-e':e,on:function(){
+      if (['resultats','aucun','photo','confirmer','envoyee'].indexOf(e)>=0){ if(S.jours.length<3) S.jours=[1,3,5]; if(!S.heures.length) S.heures=[17]; if(!S.carte) S.carte='a'; }
+      if (e!=='photo' && ['confirmer','envoyee'].indexOf(e)>=0) S.photoConnue=true;
+      if (e==='envoyee') S.envoyee=true; else if (e!=='accueil') S.envoyee=false;
+      var chemin = {accueil:[],genre:['genre'],jours:['jours'],heures:['jours','heures'],recherche:['jours','heures','recherche'],resultats:['jours','heures','resultats'],aucun:['jours','heures','resultats','aucun'],photo:['jours','heures','resultats','photo'],confirmer:['jours','heures','resultats','confirmer'],envoyee:['envoyee']}[e];
+      pile = ['accueil'].concat(chemin); rendre();
+      document.getElementById('tel').scrollIntoView({block:'nearest',behavior:'smooth'});
+    }});
+    b.appendChild(el('span',{class:'k'},E.n));
+    var t = el('span'); t.appendChild(document.createTextNode(E.t)); t.appendChild(el('small',null,E.but)); b.appendChild(t);
+    li.appendChild(b); plan.appendChild(li);
+  });
+  document.getElementById('b-retour').addEventListener('click', retour);
+  document.getElementById('b-quitter').addEventListener('click', quitter);
+  rendre();
+})();
+</script>
