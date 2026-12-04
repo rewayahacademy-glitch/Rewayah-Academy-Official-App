@@ -6,7 +6,8 @@
 // en 1 ou 2 images. A vitesse egale, l'arret net et le rebond decelerent au
 // meme rythme (mesure dans test/core/app_defilement_test.dart) ; seule la
 // butee change. Pour trancher la cause (vitesse du geste surestimee ?), la
-// trace [TraceLancer] releve la vitesse de chaque lancer.
+// trace [TraceLancer] releve la vitesse de chaque lancer, en build debug
+// seulement (voir sa documentation).
 //
 // Avant : aucun `ScrollBehavior` dans `lib/`. Sur Android (application et
 // PWA dans Chrome), Flutter prenait `ClampingScrollPhysics` : la page
@@ -40,6 +41,8 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../observabilite/journal_dev.dart';
 
 /// Le comportement de defilement unique de l'application.
 class AppDefilement extends MaterialScrollBehavior {
@@ -111,11 +114,13 @@ class PhysiqueLancerPlafonne extends ClampingScrollPhysics {
 /// au lacher du doigt, la position et la longueur du contenu, la physique en
 /// vigueur. Aucune donnee personnelle : des nombres et des noms de classes.
 ///
-/// Derriere un drapeau, en debug comme dans l'application publiee :
-/// l'adresse d'ouverture porte `trace_lancer` (ex. `/?trace_lancer=1`), lue
-/// une fois au demarrage. Inactive, elle n'est pas posee : la physique est
-/// exactement celle d'avant. Sur le telephone, la console se lit depuis un
-/// ordinateur (Chrome, `chrome://inspect`, debogage USB).
+/// RESERVEE AUX BUILDS DEBUG (`flutter run`, en mode debug) : elle ecrit par
+/// `journalDev`, muet hors `kDebugMode` (revue P2-11, aucun `debugPrint`
+/// direct dans `lib/`). L'application publiee ET l'apercu Vercel d'une PR sont
+/// des builds `--release` (`flutter-deploy.yml`) : la trace n'y est jamais
+/// posee et n'y ecrit rien. Dans un build debug, elle se pose quand l'adresse
+/// d'ouverture porte `trace_lancer` (ex. `/?trace_lancer=1`), lue une fois au
+/// demarrage. Inactive, la physique est exactement celle d'avant.
 ///
 /// Limite : la vitesse relevee est celle qui arrive a la physique, deja
 /// bornee par `maxFlingVelocity` (8000 par defaut). Une valeur de 8000 veut
@@ -124,11 +129,12 @@ class TraceLancer extends ScrollPhysics {
   /// Pose la trace au-dessus de [parent].
   const TraceLancer({super.parent});
 
-  /// Vrai quand la trace est posee.
-  static bool active = Uri.base.queryParameters.containsKey('trace_lancer');
+  /// Vrai quand la trace est posee : build debug et drapeau dans l'adresse.
+  static bool active =
+      kDebugMode && Uri.base.queryParameters.containsKey('trace_lancer');
 
-  /// Ou ecrire une ligne ; remplacable par les tests.
-  static void Function(String ligne) ecrire = (String l) => debugPrint(l);
+  /// Ou ecrire une ligne : [journalDev] ; remplacable par les tests.
+  static void Function(String ligne) ecrire = journalDev;
 
   @override
   TraceLancer applyTo(ScrollPhysics? ancestor) =>
