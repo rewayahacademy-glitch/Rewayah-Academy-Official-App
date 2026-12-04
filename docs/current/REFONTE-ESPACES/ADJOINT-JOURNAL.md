@@ -331,3 +331,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - #815 et #812 sorties du brouillon, « dirty » : signalé.
 
 - 08:58Z : #819 827a1781 : 13 contrôles verts, clean, mais 14 commits de retard (CI lancée 08:28) : rappel de mise à jour. #814 177f808d : Flutter (web) en échec = lot 1 annulé par la tête suivante, pas un vrai échec.
+
+## 04/12 08:58Z (tour)
+- main d7d54016. #818 nouvelle tête 106682ed : à jour avec main (0 retard), clé orpheline retirée, libelles trié ; CI en cours. #814 3683ab31 : CI en cours.
