@@ -385,3 +385,32 @@ export const SONDE_INTERVALLE_MS = 60_000
 export function sondeDue(maintenant: number, derniere: number | null): boolean {
   return derniere === null || maintenant - derniere >= SONDE_INTERVALLE_MS
 }
+
+/// C3 (revue du 04/12, point 3) : ce qu'une image du secours devient dans la
+/// reponse. Un objet ABSENT (404, vide, trop lourd) n'y figure pas : c'est un
+/// vide prouve. Une lecture de R2 en ECHEC (reseau, delai, reponse inattendue)
+/// est dite pour cette image, `erreur: 'lecture_passagere'` : le client la
+/// relira, et ne la retient jamais comme vide.
+export type EntreeSecours =
+  | { id: string; mime: string; octets_base64: string }
+  | { id: string; erreur: 'lecture_passagere' }
+  | null
+
+/// Lit une image du secours par [lire] (qui rend `null` pour un objet absent),
+/// sans jamais lever : voir [EntreeSecours].
+export async function entreeSecours(
+  id: string,
+  mime: string,
+  lire: () => Promise<{ octets: Uint8Array } | null>,
+): Promise<EntreeSecours> {
+  let objet: { octets: Uint8Array } | null
+  try {
+    objet = await lire()
+  } catch (e) {
+    // Trop lourd : la meme lecture echouera toujours, c'est un vide.
+    if ((e as { classe?: unknown })?.classe === 'validation') return null
+    return { id, erreur: 'lecture_passagere' }
+  }
+  if (!objet || objet.octets.length === 0) return null
+  return { id, mime, octets_base64: enBase64(objet.octets) }
+}

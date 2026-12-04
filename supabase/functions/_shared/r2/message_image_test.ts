@@ -9,6 +9,7 @@ import { signatureConfirmationUpload } from './confirmation_hmac.ts'
 import {
   cleImageValide,
   debitDe,
+  entreeSecours,
   SONDE_INTERVALLE_MS,
   sondeDue,
   codeErreurR2,
@@ -395,4 +396,26 @@ Deno.test('C3 sonde du serveur : une fois par minute au plus et par instance', (
   assertEquals(sondeDue(1_000, null), true)
   assertEquals(sondeDue(1_000 + SONDE_INTERVALLE_MS - 1, 1_000), false)
   assertEquals(sondeDue(1_000 + SONDE_INTERVALLE_MS, 1_000), true)
+})
+
+Deno.test('C3 revue du 04/12, point 3 : une lecture R2 en echec est dite, un objet absent est un vide', async () => {
+  // Lecture en echec (reseau, delai) : l'image est dite passagere.
+  assertEquals(
+    await entreeSecours(IMAGE, 'image/jpeg', () => Promise.reject(new Error('lecture impossible'))),
+    { id: IMAGE, erreur: 'lecture_passagere' },
+  )
+  // Objet absent (404) ou vide : rien, c'est un vide prouve.
+  assertEquals(await entreeSecours(IMAGE, 'image/jpeg', () => Promise.resolve(null)), null)
+  assertEquals(
+    await entreeSecours(IMAGE, 'image/jpeg', () => Promise.resolve({ octets: new Uint8Array(0) })),
+    null,
+  )
+  // Trop lourd (erreur de validation) : la meme lecture echouera toujours.
+  const tropLourd = Object.assign(new Error('objet trop lourd'), { classe: 'validation' })
+  assertEquals(await entreeSecours(IMAGE, 'image/jpeg', () => Promise.reject(tropLourd)), null)
+  // Lu : les octets en base64.
+  assertEquals(
+    await entreeSecours(IMAGE, 'image/png', () => Promise.resolve({ octets: new Uint8Array([1, 2, 3]) })),
+    { id: IMAGE, mime: 'image/png', octets_base64: 'AQID' },
+  )
 })

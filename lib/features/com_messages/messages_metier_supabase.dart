@@ -865,7 +865,11 @@ class MessagesMetierSupabase
                   'diag': ?diag,
                 }, 'c'),
               )
-              .then((Map<String, AdresseImage> m) => m[imageId]),
+              .then(
+                (_LuesOctets r) => r.passageres.contains(imageId)
+                    ? throw const EchecImage(RefusImage.stockageIndisponible)
+                    : r.lues[imageId],
+              ),
     );
     _garder(cle, lecture);
     return lecture;
@@ -1017,9 +1021,19 @@ class MessagesMetierSupabase
     final Map<String, Completer<AdresseImage?>> attentes = lot.attentes;
     final List<String> ids = attentes.keys.toList();
     final int generation = _generationCompte;
-    void rendre(Map<String, AdresseImage> lues) {
+    /// Rend ce que [r] dit de chaque attente encore ouverte : ses octets, un
+    /// vide prouve, ou (lecture R2 passagere) une erreur que la bulle relira.
+    /// [garder] : les passageres restent ouvertes pour la seconde tentative.
+    void rendre(_LuesOctets r, {bool garder = false}) {
       attentes.forEach((String id, Completer<AdresseImage?> c) {
-        if (!c.isCompleted) c.complete(lues[id]);
+        if (c.isCompleted) return;
+        if (r.passageres.contains(id)) {
+          if (!garder) {
+            c.completeError(const EchecImage(RefusImage.stockageIndisponible));
+          }
+          return;
+        }
+        c.complete(r.lues[id]);
       });
     }
 
@@ -1029,31 +1043,46 @@ class MessagesMetierSupabase
       });
     }
 
-    Future<Map<String, AdresseImage>> lire() =>
-        _diagnostic(_adressesDonnees['m:${ids.first}']).then(
+    Future<_LuesOctets> lire(List<String> quels) =>
+        _diagnostic(_adressesDonnees['m:${quels.first}']).then(
           (String? diag) => _lireOctets(fonctions, <String, dynamic>{
             'fil_id': filId,
             'octets': true,
-            'image_ids': ids,
+            'image_ids': quels,
             'diag': ?diag,
           }, 'm'),
         );
 
-    // C3 (revue du 04/12) : un lot en echec passager est reessaye UNE fois,
-    // groupe, apres [AppDelais.reessaiSecoursImages] ; ensuite chaque bulle
-    // recoit l'erreur et montre « Reessayer » (jamais N lectures d'images
-    // completes en parallele).
-    unawaited(
-      lire()
-          .catchError((Object erreur) async {
-            if (erreurPassagereImage(erreur)) {
-              await Future<void>.delayed(AppDelais.reessaiSecoursImages);
-              if (generation == _generationCompte) return lire();
-            }
-            return Future<Map<String, AdresseImage>>.error(erreur);
-          })
-          .then<void>(rendre, onError: echouer),
-    );
+    // C3 (revue du 04/12) : un lot en echec passager (tout le lot, ou les
+    // seules images dont la lecture R2 a echoue un instant) est reessaye UNE
+    // fois, groupe, apres [AppDelais.reessaiSecoursImages] ; ensuite chaque
+    // bulle recoit l'erreur et montre « Reessayer » (jamais N lectures en
+    // parallele).
+    Future<void> tour() async {
+      List<String> encore = ids;
+      try {
+        final _LuesOctets r = await lire(ids);
+        rendre(r, garder: true);
+        if (r.passageres.isEmpty) return;
+        encore = <String>[
+          for (final String id in ids)
+            if (r.passageres.contains(id)) id,
+        ];
+      } on Object catch (erreur) {
+        if (!erreurPassagereImage(erreur)) return echouer(erreur);
+      }
+      await Future<void>.delayed(AppDelais.reessaiSecoursImages);
+      if (generation != _generationCompte) {
+        return echouer(const EchecImage(RefusImage.reseau));
+      }
+      try {
+        rendre(await lire(encore));
+      } on Object catch (erreur) {
+        echouer(erreur);
+      }
+    }
+
+    unawaited(tour());
   }
 
   /// C3 : ce que le NAVIGATEUR voit en lisant une adresse signee qui n'a pas
@@ -1083,8 +1112,10 @@ class MessagesMetierSupabase
 
   /// Un appel de secours : `{ images: [{ id, mime, octets_base64 }] }`, borne
   /// a [AppDelais.requeteMax] (au-dela : [TimeoutException], une panne
-  /// passagere).
-  Future<Map<String, AdresseImage>> _lireOctets(
+  /// passagere). C3 (revue du 04/12, point 3) : `{ id, erreur:
+  /// 'lecture_passagere' }` dit une lecture de R2 en echec pour cette image ;
+  /// elle va dans `passageres`, jamais dans les vides.
+  Future<_LuesOctets> _lireOctets(
     AppelFonction fonctions,
     Map<String, dynamic> corps,
     String sorte,
@@ -1096,8 +1127,13 @@ class MessagesMetierSupabase
     ).timeout(AppDelais.requeteMax);
     final DateTime garde = _horloge().add(const Duration(hours: 12));
     final Map<String, AdresseImage> rendues = <String, AdresseImage>{};
+    final Set<String> passageres = <String>{};
     for (final Map<String, dynamic> l in listeJson(reponse['images'])) {
       final Object? id = l['id'];
+      if (id is String && l['erreur'] == 'lecture_passagere') {
+        passageres.add(id);
+        continue;
+      }
       final Object? b64 = l['octets_base64'];
       if (id is! String || b64 is! String || b64.isEmpty) continue;
       final Uint8List octets;
@@ -1115,9 +1151,10 @@ class MessagesMetierSupabase
     journalDev(
       '[images-secours] ${rendues.length} image(s) lues par le serveur '
       '(${sorte == 'c' ? 'complete' : 'miniatures'}, '
-      'diag ${corps['diag'] ?? '-'}) : ${chrono.elapsedMilliseconds} ms',
+      'diag ${corps['diag'] ?? '-'}, ${passageres.length} passagere(s)) : '
+      '${chrono.elapsedMilliseconds} ms',
     );
-    return rendues;
+    return (lues: rendues, passageres: passageres);
   }
 
   Future<Map<String, AdresseImage>> _lireAdresses(
@@ -1337,6 +1374,13 @@ FilMetier filMetierJson(
 }
 
 /// C3 PHOTOS DU CHAT : les miniatures d'un fil en attente d'un appel groupe.
+/// Ce qu'un appel de secours rend : les images lues, et celles dont la
+/// lecture de R2 a echoue un instant (C3, revue du 04/12, point 3).
+typedef _LuesOctets = ({
+  Map<String, AdresseImage> lues,
+  Set<String> passageres,
+});
+
 class _LotOctets {
   final Map<String, Completer<AdresseImage?>> attentes =
       <String, Completer<AdresseImage?>>{};

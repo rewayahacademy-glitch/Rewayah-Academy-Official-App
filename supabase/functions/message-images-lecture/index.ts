@@ -23,7 +23,7 @@ import {
   debitDe,
   diagNavigateur,
   DUREE_LECTURE_IMAGE_S,
-  enBase64,
+  entreeSecours,
   estUuid,
   lireDemandeOctets,
   origineSure,
@@ -122,7 +122,8 @@ Deno.serve(async (requete: Request) => {
 /// que la lecture des URL (`message_images_a_signer`), plus le plafond horaire
 /// du compte (`message_images_octets_debit` : miniature 1 point, image complete
 /// 20, seau a fuite de 6 000 points par heure ; 429 `limite_lecture` au-dela). Reponse : `{ images: [{ id, mime, octets_base64 }] }`
-/// ; une image absente, retiree ou illisible n'y figure pas.
+/// ; une image absente, retiree ou trop lourde n'y figure pas ; une lecture de R2 en echec y
+/// figure en `{ id, erreur: 'lecture_passagere' }` (le client la relira).
 ///
 /// Deux sondes, dans un seul journal `images-secours sonde` :
 /// - `diag` : la lecture de l'adresse PAR LE NAVIGATEUR (statut HTTP, ou classe
@@ -172,13 +173,17 @@ async function secours(
 
   try {
     const max = demande.complete ? TAILLE_IMAGE_MAX_OCTETS : TAILLE_MINIATURE_MAX_OCTETS
-    const images = (await Promise.all(lignes.map(async (l) => {
+    const images = (await Promise.all(lignes.map((l) => {
       const cle = cleImageValide(l.cle, filId, !demande.complete)
       if (!cle) return null
-      // Une image illisible ou trop lourde ne prive pas les autres du lot.
-      const objet = await lireObjetBorne(DOMAINE, cle, max).catch(() => null)
-      if (!objet || objet.octets.length === 0) return null
-      return { id: l.id, mime: l.mime, octets_base64: enBase64(objet.octets) }
+      // Une image illisible ou trop lourde ne prive pas les autres du lot ; une
+      // lecture de R2 en echec est DITE pour cette image (revue du 04/12,
+      // point 3), jamais confondue avec une image absente.
+      return entreeSecours(
+        l.id as string,
+        l.mime as string,
+        () => lireObjetBorne(DOMAINE, cle, max),
+      )
     }))).filter((x) => x !== null)
     journaliser({
       domaine: DOMAINE,

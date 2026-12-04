@@ -971,6 +971,94 @@ void main() {
       await expectLater(p.octetsImage(fil, id(1)), throwsStateError);
       expect(appels, 2);
     });
+
+    group('point 3 : une lecture R2 passagere n\'est jamais un vide', () {
+      Map<String, dynamic> lue(Object? i) => <String, dynamic>{
+        'id': i,
+        'mime': 'image/webp',
+        'octets_base64': base64Encode(<int>[7, 8, 9]),
+      };
+      Map<String, dynamic> passagere(Object? i) => <String, dynamic>{
+        'id': i,
+        'erreur': 'lecture_passagere',
+      };
+
+      test('dans un lot : seule l\'image passagere est relue, groupee, '
+          'une fois', () async {
+        final List<List<Object?>> lots = <List<Object?>>[];
+        final MessagesMetierSupabase p = MessagesMetierSupabase(
+          (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+          libelles: const LibellesCommunicationSlang(),
+          fonctions: (String f, Map<String, dynamic> corps) async {
+            final List<Object?> ids = corps['image_ids'] as List<Object?>;
+            lots.add(ids);
+            return <String, dynamic>{
+              'images': <Map<String, dynamic>>[
+                for (final Object? i in ids)
+                  lots.length == 1 && i == id(2) ? passagere(i) : lue(i),
+              ],
+            };
+          },
+        );
+        final List<AdresseImage?> lues = await Future.wait(
+          <Future<AdresseImage?>>[
+            p.octetsMiniature(fil, id(1)),
+            p.octetsMiniature(fil, id(2)),
+          ],
+        );
+        expect(lues.every((AdresseImage? a) => a?.octets != null), isTrue);
+        expect(lots, <List<Object?>>[
+          <Object?>[id(1), id(2)],
+          <Object?>[id(2)],
+        ]);
+      });
+
+      test('toujours passagere : une erreur, jamais retenue comme vide '
+          '(la bulle suivante redemande)', () async {
+        int appels = 0;
+        final MessagesMetierSupabase p = MessagesMetierSupabase(
+          (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+          libelles: const LibellesCommunicationSlang(),
+          fonctions: (String f, Map<String, dynamic> corps) async {
+            appels++;
+            final List<Object?> ids = corps['image_ids'] is List
+                ? corps['image_ids'] as List<Object?>
+                : <Object?>[corps['image_id']];
+            return <String, dynamic>{
+              'images': <Map<String, dynamic>>[
+                for (final Object? i in ids) passagere(i),
+              ],
+            };
+          },
+        );
+        await expectLater(
+          p.octetsMiniature(fil, id(3)),
+          throwsA(isA<EchecImage>()),
+        );
+        expect(appels, 2, reason: 'une seule nouvelle tentative groupee');
+        await expectLater(
+          p.octetsMiniature(fil, id(3)),
+          throwsA(isA<EchecImage>()),
+        );
+        expect(appels, 4, reason: 'rien n\'est retenu : on redemande');
+        // L'image complete : de meme, une erreur passagere et rien de retenu.
+        await expectLater(
+          p.octetsImage(fil, id(4)),
+          throwsA(
+            isA<EchecImage>().having(
+              (EchecImage e) => erreurPassagereImage(e),
+              'passagere',
+              isTrue,
+            ),
+          ),
+        );
+        await expectLater(
+          p.octetsImage(fil, id(4)),
+          throwsA(isA<EchecImage>()),
+        );
+        expect(appels, 6);
+      });
+    });
   });
 
   group('revue du 04/12, l\'envoi', () {
