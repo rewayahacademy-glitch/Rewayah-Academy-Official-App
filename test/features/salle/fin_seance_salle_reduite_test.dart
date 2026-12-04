@@ -22,7 +22,7 @@ import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle_seance/barre_seance_en_direct.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
-    show heureServeurConnueProvider;
+    show ChronoSalle, heureServeurConnueProvider;
 
 import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart' show FauxMoteurSalle;
@@ -186,4 +186,74 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('revue adverse finale (3) : salle reduite, le depassement servi '
+      '(3 min) differe du repli de la Classe : le chrono de l\'ile s\'arrete '
+      'a coupure_a', (WidgetTester tester) async {
+    fixerVueCapture(tester, const Size(390, 844), 2);
+    final DateTime maintenant = _fin.subtract(const Duration(minutes: 2));
+    final FauxMoteurSalle moteur = FauxMoteurSalle();
+    final GoRouter routeur = GoRouter(
+      initialLocation: Routes.salle,
+      routes: <RouteBase>[
+        GoRoute(
+          path: Routes.salle,
+          builder: (BuildContext _, GoRouterState _) =>
+              const SallePage(seanceId: 's1'),
+        ),
+        GoRoute(
+          path: Routes.eleve,
+          builder: (BuildContext _, GoRouterState _) => const SizedBox.expand(),
+        ),
+      ],
+    );
+    addTearDown(routeur.dispose);
+    // Le repli lu (bornes de la Classe) : fin a maintenant + 38 min, sans
+    // depassement ; le serveur a servi fin 18 h 00 et coupure 18 h 03.
+    final List<Override> surcharges = surchargesSalleChrono(
+      'teacher',
+      moteur,
+      moderer: true,
+      maintenant: maintenant,
+      acces: _acces('teacher'),
+      horloge: () => maintenant,
+      autres: <Override>[
+        signalRappelProvider.overrideWithValue(() {}),
+        signalChronoProvider.overrideWithValue(() {}),
+        portGestesSalleProvider.overrideWithValue(_Gestes()),
+        heureServeurConnueProvider.overrideWithValue(true),
+        joueurClocheProvider.overrideWithValue(_Cloche()),
+        memoireClochesProvider.overrideWithValue(
+          MemoireClochesAppareil(
+            lire: (String _) => null,
+            ecrire: (String _, String _) {},
+          ),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: surcharges,
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            routerConfig: routeur,
+            builder: (BuildContext _, Widget? app) =>
+                BarreSeanceEnDirect(routeur: routeur, child: app!),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    routeur.go(Routes.eleve);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SallePage), findsNothing);
+    final ChronoSalle chrono = tester.widget<ChronoSalle>(
+      find.byKey(BarreSeanceEnDirect.cleChrono),
+    );
+    expect(chrono.bornes.finPrevueUtc, _fin);
+    expect(chrono.bornes.finDepassementUtc, _coupure);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

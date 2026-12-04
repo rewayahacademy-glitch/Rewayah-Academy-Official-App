@@ -37,7 +37,7 @@ import '../../core/widgets/ile_liquide.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pressable.dart';
-import '../salle/fin_seance_salle.dart' show titreFermeDans;
+import '../salle/fin_seance_salle.dart' show bornesDuChrono, titreFermeDans;
 import '../salle/pilote_fin_seance.dart';
 import '../salle/seance_vivante.dart';
 import '../salle/synchro_salle.dart' show ParoleSalle;
@@ -645,8 +645,16 @@ class _BarreEtat extends ConsumerState<_Barre> {
   }
 
   /// Les bornes du chrono : les memes que celles de la salle (seances deja
-  /// servies), sinon l'horloge du cours. `null` : pas de temps restant.
-  BornesChrono? _bornes(SessionEnCours cours, {required bool conduit}) {
+  /// servies), sinon l'horloge du cours ; puis, comme dans la salle ouverte
+  /// (revue adverse finale du 04/12, point 3), alignees sur la fin prevue et
+  /// la coupure servies avec l'acces ([bornesDuChrono]) : l'ile s'arrete a
+  /// `coupure_a`, jamais sur un depassement de repli. `null` : pas de temps
+  /// restant.
+  BornesChrono? _bornes(
+    SessionEnCours cours, {
+    required bool conduit,
+    AccesSalle? acces,
+  }) {
     final BornesChrono? servies = ref.watch(
       bornesSalleProvider((
         seanceId: cours.sessionId,
@@ -654,7 +662,10 @@ class _BarreEtat extends ConsumerState<_Barre> {
         enseignant: conduit,
       )),
     );
-    if (servies != null) return servies;
+    return bornesDuChrono(servies ?? _repli(cours), acces);
+  }
+
+  BornesChrono? _repli(SessionEnCours cours) {
     final SessionClockVM? h = cours.horloge;
     if (h == null || h.finPrevueUtc.isBefore(h.debutUtc)) return null;
     return BornesChrono(
@@ -681,7 +692,11 @@ class _BarreEtat extends ConsumerState<_Barre> {
       textes.bodyMedium ?? const TextStyle(),
     );
     final String? nom = _nomClasse(widget.cours, conduit: conduit);
-    final BornesChrono? bornes = _bornes(widget.cours, conduit: conduit);
+    final BornesChrono? bornes = _bornes(
+      widget.cours,
+      conduit: conduit,
+      acces: etat.acces,
+    );
     // DYNAMIQUE-CHRONO-2 : la pause, lue au serveur par qui conduit, recue
     // par le relais chez les autres.
     // SYNCHRO-SESSION : la pause recue (de qui conduit seulement, ligne
