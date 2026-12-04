@@ -122,6 +122,16 @@ tardive trouve une ligne qui n'est plus en attente. Un retrait qui échoue est j
 reste `annule: true` et la purge de nuit repasse (§6). Réponse `{ "annule": true|false }`. Le message ne
 peut plus recevoir d'image : voir §1. **Sans la migration `20261210212000`** : le `message_image_annuler`
 de production abandonne à tout âge ; rien ne refuse un abandon récent, comme sur `main`.
+**Ancien client face à la nouvelle base** (revue adverse finale 3 du 04/12, point 1) : l'application
+d'avant la revue 2, encore en circulation, appelle `annuler` seule dès son premier « Supprimer », sans
+poser l'intention, puis retire la bulle de l'appareil. Quand `message_image_annuler` refuse un dépôt de
+moins de 10 minutes (`ImageDepotEnCours`), la fonction Edge appelle `message_image_poser_abandon` (§3.3
+bis) au nom du même appelant (même jeton, même contrôle d'auteur) et répond 200
+`{ "annule": false, "abandon_pose": true }` au lieu du 409 : le message n'est plus rendu à son auteur au
+rechargement, rien n'est retiré tout de suite, la purge retire les objets passé la borne (§6). Un refus
+de l'intention remonte avec son code (`depot_indisponible` pour un autre auteur). Logique pure :
+`annulerDepot` (`_shared/r2/message_image.ts`), testée par Deno ; scénario §8 ter de
+`scenarios_images_messagerie.sql`.
 
 ### 3.3 bis Intention d'abandon : RPC `message_image_poser_abandon(p_image_id)`
 
@@ -152,6 +162,7 @@ phrase (en français, technique, non destinée à l'affichage).
 | `limite_horaire` | 429 | 20 images demandées dans l'heure écoulée par cette personne |
 | `deja_une_image` | 409 | ce message a déjà son image (confirmée, annulée, ou autre type) |
 | `depot_indisponible` | 410 | dépôt inconnu, déjà confirmé, annulé ou vieux de plus d'un jour |
+| `depot_en_cours` | 409 | abandon d'un dépôt dont le dernier lien signé a moins de 10 minutes (`ImageDepotEnCours`, migration `20261210212000`) ; `annuler` ne le rend plus depuis la revue 3 : il pose l'intention et répond `abandon_pose` (§3.3) |
 | `contenu_different` | 422 | les premiers octets ne sont pas ceux du type annoncé |
 | `objet_introuvable` | 422 | `confirmer` avant que les deux fichiers soient arrivés |
 | `stockage_indisponible` | 503 | secrets `R2_MESSAGING_*` absents ou R2 en panne |
@@ -210,7 +221,8 @@ Réponse 200 :
 - **Un seul appel par ouverture de fil** (plus un par image ouverte en plein écran). Jamais un appel
   par image dans une liste.
 - Refus : `non_autorise` (403) si la personne n'est pas partie du fil ; `stockage_indisponible`
-  (503) ; `demande_invalide` (400).
+  (503) ; `demande_invalide` (400) ; `limite_lecture` (429) quand le compte a lu trop d'octets d'images
+  par le serveur (secours, seau à fuite de 6 000 points par heure, §11).
 
 ## 5. Cœurs
 
@@ -490,8 +502,11 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     sans fin, sans phrase ni action. **Peut-être le constat du directeur ; non prouvé.** Désormais : « L'envoi
     de cette photo n'a pas abouti. », aucun cadre ni reflet, et « Supprimer » (icône d'alerte) par le chemin
     qui existait déjà, `message_image_annuler` (dépôt abandonné, le message n'est plus rendu par
-    `com_fil_json`) ; aucune RPC ni migration ajoutée. Un autre participant ne voit toujours pas l'image en
-    attente (scénario `scenarios_images_messagerie.sql`, inchangé) ;
+    `com_fil_json`) ; ~~aucune RPC ni migration ajoutée~~. **Remplacé par** la revue adverse finale 2 du
+    04/12 : l'intention d'abandon posée en base par `message_image_poser_abandon` (§3.3 bis), l'âge compté
+    depuis `derniere_demande_le`, migration `20261210212000`, et pour l'ancien client l'intention posée par
+    `annuler` (§3.3, revue 3). Un autre participant ne voit toujours pas l'image en attente (scénario
+    `scenarios_images_messagerie.sql`) ;
   - *image complète du secours* : bornée à `AppDelais.depotImageMax` (90 s, comme le dépôt), les
     miniatures à `AppDelais.requeteMax` ; une réponse arrivée après la borne va dans la mémoire du même
     compte et la bulle qui écoute la peint ;
@@ -508,14 +523,18 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
   - *photo en attente* : la phrase de l'envoi non abouti et « Supprimer » ne s'affichaient pas seulement
     après un abandon, mais pour toute image en attente sans brouillon local, donc aussi pendant un envoi
     qui avance depuis un autre appareil. L'abandon n'est plus dit qu'avec une preuve : l'âge de l'image
-    côté serveur (`com_message_images.cree_le`, déjà lisible par les participants : droit de colonne et
-    RLS `com_fil_lisible` vérifiés en lecture seule ; **aucune migration**) dépasse
+    côté serveur (~~`com_message_images.cree_le`, déjà lisible par les participants : droit de colonne et
+    RLS `com_fil_lisible` vérifiés en lecture seule ; **aucune migration**~~ ; **remplacé par** l'âge
+    `age_s` de `message_image_lire_depot`, compté depuis `derniere_demande_le`, migration
+    `20261210212000`, §3.3 et revue adverse finale 2, point 2) dépasse
     `AppDelais.depotImageAbandonne`, 10 min (borne totale d'un dépôt 90 s, marge large). Avant : une
     ligne d'attente, « Cette photo n'est pas encore arrivée. », sans reflet ni action. Date illisible :
-    l'attente seule, jamais l'abandon. **Limite** : `message_image_demander` ne remet pas `cree_le` à jour
+    l'attente seule, jamais l'abandon. ~~**Limite** : `message_image_demander` ne remet pas `cree_le` à jour
     quand le même message redemande un dépôt ; une relance faite plus de 10 min après la première
     tentative, depuis l'appareil qui a le brouillon, s'affiche « non aboutie » sur un autre appareil de
-    l'auteur, et « Supprimer » y reçoit alors `false` (image confirmée) et montre la photo ;
+    l'auteur, et « Supprimer » y reçoit alors `false` (image confirmée) et montre la photo~~ ; **limite
+    levée** : une redemande remet `derniere_demande_le` (migration `20261210212000`, revue adverse finale 2,
+    point 2) ;
   - *« Supprimer »* attend la réponse de l'annulation : `true`, le message disparaît ; `false` (image
     confirmée entre-temps), l'image s'affiche ; échec, une phrase par cause (réseau, refus du serveur,
     délai). **Limite** : `false` vaut aussi pour une image déjà supprimée ; elle s'affiche alors comme
@@ -632,6 +651,19 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     nouveau lien est valable, contenu refusé puis purge après l'expiration du lien), 109 contrôles ;
     `scenarios_image_candidat.sql` vieillit aussi `derniere_demande_le` ; la liste blanche des fonctions
     volatiles nomme `message_image_poser_abandon`. Migration : 0 DELETE, 0 DROP, 0 TRUNCATE.
+- **Revue adverse finale 3 du 04/12 (tête 3683ab31, 3 points), ce qui change** :
+  - *point 1, l'ancien client face à la nouvelle base* : son « Supprimer » n'appelle que `annuler` ; sous
+    10 minutes, la RPC refusait (409) et la photo revenait à son auteur au rechargement, jusqu'à un jour.
+    `annuler` pose désormais l'intention au nom du même appelant et répond `abandon_pose` (§3.3) ; le
+    nouveau client lit `abandon_pose` comme un abandon. Preuves : six tests Deno de `annulerDepot`
+    (contre-épreuve : sans le repli, trois rougissent), scénario §8 ter (contre-épreuve : sans l'intention,
+    le fil rend encore la photo, rouge), 115 contrôles ;
+  - *point 2* : le `_peint` de `photos_chat_c3_test.dart` exige des octets égaux, une `RawImage` décodée et
+    aucune `cleEchec` (`echecAdmis` pour le seul test où la phrase d'échec est voulue sous une miniature
+    peinte) ; contre-épreuve : des octets illisibles de la bonne longueur ne passent pas pour une image
+    peinte (l'ancien `_peint`, à la seule longueur, rougit ce test) ;
+  - *point 3* : les puces dépassées du §11 sont marquées « Remplacé par » ; `depot_en_cours` entre au
+    tableau du §3.4 et `limite_lecture` aux refus du §4.2. Migration : 0 DELETE, 0 DROP, 0 TRUNCATE.
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.

@@ -872,10 +872,55 @@ SELECT pg_temp.vrai((SELECT etat = 'supprimee' AND supprimee_le < cree_le + inte
                       FROM public.com_message_images WHERE id = current_setting('test.i7')::uuid),
   'orphelin : supprimee pendant la validite du lien, objets retires apres');
 
+-- ------------------------------------------------------------
+-- 8 ter. C3, revue adverse finale 3 du 04/12, point 1 : l'ancien client face a
+-- la nouvelle base. Son « Supprimer » n'appelle que l'action Edge `annuler`.
+-- Sous 10 minutes, message_image_annuler refuse ; la fonction Edge pose alors
+-- l'intention au nom du meme appelant (message_image_poser_abandon), et le fil
+-- ne rend plus le message a son auteur.
+-- ------------------------------------------------------------
+SELECT pg_temp.qui('c0000000-0000-4000-8000-0000000000d1','guardian');
+SET LOCAL ROLE authenticated;
+DO $ancien1$
+DECLARE v jsonb;
+BEGIN
+  v := public.com_envoyer_message(current_setting('test.f1')::uuid, '[image]', 'c0000000-0000-4000-8000-000000000208');
+  PERFORM set_config('test.m8', v ->> 'id', true);
+  v := public.message_image_demander(current_setting('test.m8')::uuid, 'image/jpeg', 1000, 'image/webp', 100, 80, 60, NULL);
+  PERFORM set_config('test.i8', v ->> 'image_id', true);
+  PERFORM pg_temp.vrai(EXISTS (
+      SELECT 1 FROM jsonb_array_elements(public.com_lire_fil(current_setting('test.f1')::uuid) -> 'messages') e
+       WHERE e ->> 'id' = current_setting('test.m8')),
+    'ancien client : son depot recent en attente lui est rendu');
+  PERFORM pg_temp.refus(pg_catalog.format('SELECT public.message_image_annuler(%L::uuid)', current_setting('test.i8')),
+    '55000', 'ancien client : « Supprimer » sous 10 minutes, l''abandon est refuse');
+  PERFORM pg_temp.vrai(EXISTS (
+      SELECT 1 FROM jsonb_array_elements(public.com_lire_fil(current_setting('test.f1')::uuid) -> 'messages') e
+       WHERE e ->> 'id' = current_setting('test.m8')),
+    'ancien client : sans l''intention, le fil lui rendrait encore la photo');
+  PERFORM pg_temp.vrai((SELECT (x ->> 'abandon_demande')::boolean
+                         FROM public.message_image_poser_abandon(current_setting('test.i8')::uuid) x),
+    'ancien client : la fonction Edge pose l''intention au nom du meme appelant');
+  PERFORM pg_temp.vrai(NOT EXISTS (
+      SELECT 1 FROM jsonb_array_elements(public.com_lire_fil(current_setting('test.f1')::uuid) -> 'messages') e
+       WHERE e ->> 'id' = current_setting('test.m8')),
+    'ancien client : apres l''intention, le fil ne rend plus le message a son auteur');
+END $ancien1$;
+RESET ROLE;
+UPDATE public.com_message_images
+   SET cree_le = cree_le - interval '11 minutes',
+       derniere_demande_le = derniere_demande_le - interval '11 minutes'
+ WHERE id = current_setting('test.i8')::uuid;
+SET LOCAL ROLE service_role;
+SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM jsonb_array_elements(public.message_images_purge_lire(200)) e
+                             WHERE e ->> 'id' = current_setting('test.i8')),
+  'ancien client : passe la borne, la purge relit le depot abandonne');
+RESET ROLE;
+
 DO $fin$
 BEGIN
-  IF current_setting('test.com_n')::int <> 109 THEN
-    RAISE EXCEPTION 'ROUGE : % controles executes, 109 attendus', current_setting('test.com_n');
+  IF current_setting('test.com_n')::int <> 115 THEN
+    RAISE EXCEPTION 'ROUGE : % controles executes, 115 attendus', current_setting('test.com_n');
   END IF;
   RAISE NOTICE 'IMAGES-MESSAGERIE : % controles verts', current_setting('test.com_n');
 END $fin$;

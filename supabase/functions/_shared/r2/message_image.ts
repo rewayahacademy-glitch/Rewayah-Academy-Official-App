@@ -160,6 +160,44 @@ export function refusBase(erreur: { message?: string; code?: string } | null | u
   return refusDe('depot_impossible')
 }
 
+/// Reponse d'une base appelee par RPC : `{ data, error }`.
+export type ReponseRpc = { data: unknown; error: { message?: string; code?: string } | null }
+
+/// L'issue de l'action Edge `annuler` (revue adverse finale 3 du 04/12, point 1).
+/// `retirer` : la ligne est passee a « supprimee », les objets peuvent partir.
+export type IssueAnnulation =
+  | { retirer: true; corps: { annule: true } }
+  | { retirer: false; corps: { annule: false; abandon_pose?: true } }
+  | { retirer: false; refus: Refus }
+
+/// Abandon d'un depot par `annuler`, au nom de l'appelant. La RPC d'abandon
+/// passe d'abord. Si elle refuse un depot trop recent (ImageDepotEnCours), un
+/// client qui ne pose pas lui-meme l'intention (application d'avant la revue 2,
+/// encore en circulation, face a la nouvelle base) perdrait sa suppression :
+/// l'intention est alors posee par `message_image_poser_abandon`, avec le meme
+/// jeton et le meme controle d'auteur. Le depot est masque a son auteur et la
+/// purge le retire passe la borne ; rien n'est retire tout de suite.
+export async function annulerDepot(
+  appelerAnnuler: () => PromiseLike<ReponseRpc>,
+  appelerPoserAbandon: () => PromiseLike<ReponseRpc>,
+): Promise<IssueAnnulation> {
+  const annule = await appelerAnnuler()
+  if (annule.error) {
+    const refus = refusBase(annule.error)
+    if (refus.code !== 'depot_en_cours') return { retirer: false, refus }
+    const pose = await appelerPoserAbandon()
+    if (pose.error) return { retirer: false, refus: refusBase(pose.error) }
+    const lu = pose.data as Record<string, unknown> | null
+    if (lu?.etat === 'en_attente' && lu.abandon_demande === true) {
+      return { retirer: false, corps: { annule: false, abandon_pose: true } }
+    }
+    // Confirmee ou retiree entre-temps : rien d'abandonne ici.
+    return { retirer: false, corps: { annule: false } }
+  }
+  if (annule.data !== true) return { retirer: false, corps: { annule: false } }
+  return { retirer: true, corps: { annule: true } }
+}
+
 /// C3, verification du 04/12, point 2 : vrai quand l'age d'un depot, rendu par
 /// la base (`age_s` de message_image_lire_depot), est sous [bornes] secondes.
 /// Un age absent ou illisible ne bloque pas : la base refuse elle-meme

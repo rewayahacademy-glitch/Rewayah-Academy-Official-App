@@ -492,6 +492,17 @@ void main() {
       expect(appels, <String>['message_image_poser_abandon', 'edge:annuler']);
     });
 
+    test('revue 3, point 1 : la fonction Edge a pose l\'intention (depot '
+        'recent) : abandonne, sans relecture', () async {
+      final IssueAbandon issue = await port(
+        intention: posee,
+        annuler: <String, dynamic>{'annule': false, 'abandon_pose': true},
+        etatLu: 'confirmee',
+      ).abandonnerDepotImage(_imageId);
+      expect(issue, IssueAbandon.abandonne);
+      expect(appels, <String>['message_image_poser_abandon', 'edge:annuler']);
+    });
+
     test('intention posee, retrait differe sous 10 min : depot_en_cours, le '
         'fil relancera (acceleration)', () async {
       await expectLater(

@@ -16,6 +16,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope, Ref;
@@ -72,16 +73,39 @@ Future<void> _laisserCharger(WidgetTester tester) async {
   }
 }
 
-/// Une image peinte sous [dans] porte-t-elle les octets [png] ?
-bool _peint(WidgetTester tester, Uint8List png, {Finder? dans}) {
-  final Finder images = dans == null
-      ? find.byType(Image)
-      : find.descendant(of: dans, matching: find.byType(Image));
-  for (final Image i in tester.widgetList<Image>(images)) {
-    final ImageProvider<Object> p = i.image is ResizeImage
-        ? (i.image as ResizeImage).imageProvider
-        : i.image;
-    if (p is MemoryImage && p.bytes.length == png.length) return true;
+/// Une image est-elle vraiment peinte sous [dans] avec les octets [png] ?
+/// Revue adverse finale 3 du 04/12, point 2 : une `Image` d'une `MemoryImage`
+/// aux octets EGAUX a [png] (jamais leur seule longueur), dont la `RawImage`
+/// porte une image decodee, et aucune phrase d'echec (`ImageDeBulle.cleEchec`)
+/// sous [dans] (tout l'ecran sans [dans]). [echecAdmis] : seuls les tests ou
+/// la phrase d'echec s'affiche, voulue, sous une miniature deja peinte.
+bool _peint(
+  WidgetTester tester,
+  Uint8List png, {
+  Finder? dans,
+  bool echecAdmis = false,
+}) {
+  final Finder echec = dans == null
+      ? find.byKey(ImageDeBulle.cleEchec)
+      : find.descendant(of: dans, matching: find.byKey(ImageDeBulle.cleEchec));
+  if (!echecAdmis && echec.evaluate().isNotEmpty) return false;
+  final Finder images = find.byWidgetPredicate((Widget w) {
+    if (w is! Image) return false;
+    ImageProvider<Object> p = w.image;
+    if (p is ResizeImage) p = p.imageProvider;
+    return p is MemoryImage && listEquals(p.bytes, png);
+  });
+  final Finder portees = dans == null
+      ? images
+      : find.descendant(of: dans, matching: images);
+  for (final Element e in portees.evaluate()) {
+    final Finder brute = find.descendant(
+      of: find.byElementPredicate((Element x) => x == e),
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is RawImage && w.image != null,
+      ),
+    );
+    if (brute.evaluate().isNotEmpty) return true;
   }
   return false;
 }
@@ -1782,10 +1806,7 @@ void main() {
         'sans « Supprimer »', (WidgetTester tester) async {
       await monter(
         tester,
-        _SourceEnAttente(
-          png,
-          age: const Duration(minutes: 11),
-        ),
+        _SourceEnAttente(png, age: const Duration(minutes: 11)),
         deSoi: false,
       );
       expect(find.text(t.com.messages.images.envoiAttente), findsOne);
@@ -1857,11 +1878,11 @@ void main() {
     ) {
       testWidgets('point 2 : « Supprimer » echoue ($nom) : sa phrase, le '
           'message reste', (WidgetTester tester) async {
-          await monter(
+        await monter(
           tester,
           _SourceEnAttente(
             png,
-              age: const Duration(minutes: 11),
+            age: const Duration(minutes: 11),
             reponse: c.$1,
           ),
         );
@@ -1903,10 +1924,7 @@ void main() {
     ) async {
       await monter(
         tester,
-        _SourceEnAttente(
-          png,
-          age: const Duration(minutes: 2),
-        ),
+        _SourceEnAttente(png, age: const Duration(minutes: 2)),
       );
       expect(find.text(t.com.messages.images.envoiAttente), findsOne);
       expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
@@ -1918,10 +1936,7 @@ void main() {
     ) async {
       await monter(
         tester,
-        _SourceEnAttente(
-          png,
-          age: const Duration(minutes: 1),
-        ),
+        _SourceEnAttente(png, age: const Duration(minutes: 1)),
       );
       final Finder ligne = find.byKey(FilDiscussion.cleEnvoiEnAttente);
       expect(
@@ -2140,7 +2155,11 @@ void main() {
       await _laisserCharger(tester);
       await _laisserCharger(tester);
       expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
-      expect(_peint(tester, png), isTrue, reason: 'la miniature reste visible');
+      expect(
+        _peint(tester, png, echecAdmis: true),
+        isTrue,
+        reason: 'la miniature reste visible',
+      );
       final Size cadre = tester.getSize(find.byKey(ImageDeBulle.cleEchec));
       expect(
         cadre.height,
@@ -2151,6 +2170,50 @@ void main() {
       repli.complete(miniature);
       await _laisserCharger(tester);
       expect(_peint(tester, png), isTrue);
+    });
+
+    // Revue adverse finale 3 du 04/12, point 2, contre-epreuve de `_peint` :
+    // des octets illisibles de la meme longueur que la photo ne passent ni
+    // pour une image peinte, ni pour la photo.
+    testWidgets('contre-epreuve de _peint : octets illisibles de la bonne '
+        'longueur, rien n\'est peint', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      final Uint8List illisibles = Uint8List(png.length)
+        ..fillRange(0, png.length, 7);
+      await tester.pumpWidget(
+        hoteTheme(
+          Center(
+            child: ImageDeBulle(
+              image: _image,
+              taille: const TailleImageBulle(400, 300),
+              adresse: _octets(
+                'https://r2.test/fil/img-c3/miniature.webp?X-Amz-Signature=1',
+                illisibles,
+              ),
+            ),
+          ),
+        ),
+      );
+      // Premiere image : l'`Image` porte deja ces octets, rien n'est decode.
+      // L'ancien `_peint` (la seule longueur) la comptait comme peinte.
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) =>
+              w is Image &&
+              (w.image is ResizeImage
+                      ? (w.image as ResizeImage).imageProvider
+                      : w.image)
+                  is MemoryImage,
+        ),
+        findsOne,
+      );
+      expect(_peint(tester, illisibles, echecAdmis: true), isFalse);
+      expect(_peint(tester, png, echecAdmis: true), isFalse);
+      await _laisserCharger(tester);
+      await _laisserCharger(tester);
+      expect(_peint(tester, illisibles), isFalse);
+      expect(_peint(tester, illisibles, echecAdmis: true), isFalse);
+      expect(_peint(tester, png), isFalse);
     });
 
     // Relecture adverse du 04/12, point 4 : une phrase par cause. Chaque

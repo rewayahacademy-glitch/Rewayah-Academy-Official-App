@@ -1103,6 +1103,9 @@ class MessagesMetierSupabase
         <String, dynamic>{'action': 'annuler', 'image_id': imageId},
       ).timeout(AppDelais.requeteMax);
       if (r['annule'] == true) return IssueAbandon.abandonne;
+      // Revue adverse finale 3, point 1 : depot de moins de 10 minutes,
+      // l'intention est posee en base ; la purge le retire passe la borne.
+      if (r['abandon_pose'] == true) return IssueAbandon.abandonne;
       // Le depot n'etait plus en attente au moment de l'abandon.
       return await _issueRelue(
         imageId,

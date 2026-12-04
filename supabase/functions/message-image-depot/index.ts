@@ -27,6 +27,7 @@ import {
 import { sha256Hex } from '../_shared/r2/bibliotheque_upload.ts'
 import { signatureConfirmationUpload } from '../_shared/r2/confirmation_hmac.ts'
 import {
+  annulerDepot,
   cleImageValide,
   DOMAINE_CONFIRMATION_IMAGE,
   DUREE_DEPOT_IMAGE_S,
@@ -297,6 +298,14 @@ async function retirerObjets(id: string, cleImage: string, cleMiniature: string)
 /// passe a « supprimee ». Les objets ne sont retires que si elle rend vrai :
 /// une confirmation passee avant la fait rendre faux (rien n'est retire), une
 /// confirmation tardive trouve une ligne qui n'est plus en attente.
+/// Ancien client face a la nouvelle base (revue adverse finale 3, point 1) :
+/// l'application d'avant la revue 2 appelle `annuler` seule, des le premier
+/// « Supprimer », sans poser l'intention. Sous 10 minutes, la RPC refuse
+/// (ImageDepotEnCours) : l'intention est alors posee ici, au nom du meme
+/// appelant (`message_image_poser_abandon`, meme jeton, meme controle
+/// d'auteur), et la reponse est `{ annule: false, abandon_pose: true }` au lieu
+/// du 409. Le depot n'est plus rendu a son auteur et la purge le retire passe
+/// la borne, comme sur main ou l'annulation marchait a tout age.
 /// Sans la migration 20261210212000 : le `message_image_annuler` de production
 /// abandonne a tout age (rien ne refuse un abandon recent, comme sur main),
 /// puis les objets sont retires.
@@ -310,9 +319,11 @@ async function annuler(compte: Compte, corps: Record<string, unknown>): Promise<
   const cleImage = cleImageValide(depot.cle_r2, depot.fil_id, false)
   const cleMiniature = cleImageValide(depot.cle_miniature, depot.fil_id, true)
   if (!cleImage || !cleMiniature) return refuser(refusDe('depot_impossible'))
-  const { data, error } = await compte.sql.rpc('message_image_annuler', { p_image_id: id })
-  if (error) return refuser(refusBase(error))
-  if (data !== true) return json({ annule: false })
-  await retirerObjets(id, cleImage, cleMiniature)
-  return json({ annule: true })
+  const issue = await annulerDepot(
+    () => compte.sql.rpc('message_image_annuler', { p_image_id: id }),
+    () => compte.sql.rpc('message_image_poser_abandon', { p_image_id: id }),
+  )
+  if ('refus' in issue) return refuser(issue.refus)
+  if (issue.retirer) await retirerObjets(id, cleImage, cleMiniature)
+  return json(issue.corps)
 }

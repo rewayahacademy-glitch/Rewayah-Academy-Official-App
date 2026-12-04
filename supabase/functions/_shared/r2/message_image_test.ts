@@ -7,6 +7,7 @@ import { DOMAINES, type LecteurEnvironnement, prefixeSecrets, seauAttendu } from
 import { signerDepot, signerLecture } from './signature.ts'
 import { signatureConfirmationUpload } from './confirmation_hmac.ts'
 import {
+  annulerDepot,
   cleImageValide,
   debitDe,
   depotTropRecent,
@@ -431,4 +432,81 @@ Deno.test('C3 verification du 04/12 : un depot de moins de 10 minutes ne s\'aban
   assert(!depotTropRecent(undefined))
   assert(!depotTropRecent('12'))
   assert(!depotTropRecent(Number.NaN))
+})
+
+// Revue adverse finale 3 du 04/12, point 1 : l'ancien client face a la
+// nouvelle base. Son « Supprimer » n'appelle que `annuler` ; sous 10 minutes,
+// la RPC refuse et l'intention est posee au nom du meme appelant.
+Deno.test('annuler : depot trop recent, l\'intention est posee au lieu du 409', async () => {
+  const appels: string[] = []
+  const issue = await annulerDepot(
+    () => {
+      appels.push('annuler')
+      return Promise.resolve({ data: null, error: { message: 'ImageDepotEnCours', code: '55000' } })
+    },
+    () => {
+      appels.push('poser')
+      return Promise.resolve({
+        data: { image_id: 'x', etat: 'en_attente', abandon_demande: true },
+        error: null,
+      })
+    },
+  )
+  assertEquals(appels, ['annuler', 'poser'])
+  assertEquals(issue, { retirer: false, corps: { annule: false, abandon_pose: true } })
+})
+
+Deno.test('annuler : abandon accepte, les objets partent, sans poser l\'intention', async () => {
+  let pose = false
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: true, error: null }),
+    () => {
+      pose = true
+      return Promise.resolve({ data: null, error: null })
+    },
+  )
+  assertEquals(pose, false)
+  assertEquals(issue, { retirer: true, corps: { annule: true } })
+})
+
+Deno.test('annuler : course perdue (faux), rien n\'est retire', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: false, error: null }),
+    () => Promise.reject(new Error('jamais appele')),
+  )
+  assertEquals(issue, { retirer: false, corps: { annule: false } })
+})
+
+Deno.test('annuler : un autre refus que depot_en_cours remonte, sans poser', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: null, error: { message: 'ImageNonAutorise', code: '42501' } }),
+    () => Promise.reject(new Error('jamais appele')),
+  )
+  assert('refus' in issue)
+  if ('refus' in issue) assertEquals(issue.refus.code, 'non_autorise')
+})
+
+Deno.test('annuler : depot trop recent, un autre auteur : le refus de l\'intention remonte', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: null, error: { message: 'ImageDepotEnCours', code: '55000' } }),
+    () =>
+      Promise.resolve({
+        data: null,
+        error: { message: 'ImageIntentionIndisponible', code: '42501' },
+      }),
+  )
+  assert('refus' in issue)
+  if ('refus' in issue) assertEquals(issue.refus.code, 'depot_indisponible')
+})
+
+Deno.test('annuler : depot trop recent mais confirme entre-temps : rien d\'abandonne', async () => {
+  const issue = await annulerDepot(
+    () => Promise.resolve({ data: null, error: { message: 'ImageDepotEnCours', code: '55000' } }),
+    () =>
+      Promise.resolve({
+        data: { image_id: 'x', etat: 'confirmee', abandon_demande: false },
+        error: null,
+      }),
+  )
+  assertEquals(issue, { retirer: false, corps: { annule: false } })
 })
