@@ -102,6 +102,21 @@ abstract final class MotifsProposes {
     t.motifs.cloreException.parErreur,
   ];
 
+  /// Affecter l'enseignant d'une classe qui attend le sien (CL-SANS-PROF).
+  static List<String> affectationEnseignant() => <String>[
+    t.motifs.affectationEnseignant.recrute,
+    t.motifs.affectationEnseignant.disponible,
+    t.motifs.affectationEnseignant.direction,
+  ];
+
+  /// Changer un reglage des classes (mixite des enfants, photo obligatoire).
+  static List<String> reglagesClasses() => <String>[
+    t.motifs.reglagesClasses.direction,
+    t.motifs.reglagesClasses.manque,
+    t.motifs.reglagesClasses.essai,
+    t.motifs.reglagesClasses.retour,
+  ];
+
   /// Decider un placement apres diagnostic.
   static List<String> placement() => <String>[
     t.motifs.placement.debutant,

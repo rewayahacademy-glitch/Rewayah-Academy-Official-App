@@ -220,7 +220,33 @@ abstract interface class PortPlacement {
     required String motif,
     required String cle,
   });
+
+  /// Les deux reglages des classes, lus en une fois
+  /// (`lire_reglages_placement`, CL-SANS-PROF : « Reglages des classes »).
+  Future<ReglagesPlacement> reglagesPlacement();
+
+  /// Exige, ou non, la photo de l'enfant pour le placer
+  /// (`regler_photo_enfant_obligatoire`).
+  Future<ReponseGeste> reglerPhotoEnfantObligatoire(
+    bool valeur, {
+    required String motif,
+    required String cle,
+  });
+
+  /// Affecte l'enseignant d'une classe qui attend le sien
+  /// (`changer_enseignant_classe`, CL-SANS-PROF) : ses seances sont posees
+  /// et les familles prevenues par le serveur.
+  Future<ReponseGeste> changerEnseignantClasse(
+    String classe,
+    String enseignant, {
+    required String motif,
+    required String cle,
+  });
 }
+
+/// Les reglages des classes : classes mixtes pour les enfants de 6 a 13 ans,
+/// photo de l'enfant obligatoire pour le placer.
+typedef ReglagesPlacement = ({bool mixiteEnfants, bool photoEnfantObligatoire});
 
 /// Le port employe par l'application.
 final Provider<PortPlacement> portPlacementProvider = Provider<PortPlacement>(

@@ -117,4 +117,42 @@ class PlacementSupabase implements PortPlacement {
     'p_motif': motif,
     'p_cle': cle,
   });
+
+  /// Une reponse illisible est un echec de lecture, jamais un reglage
+  /// devine. Sans valeur enregistree, le serveur rend ses defauts.
+  @override
+  Future<ReglagesPlacement> reglagesPlacement() async {
+    final Object? r = await _client.rpc<Object?>('lire_reglages_placement');
+    if (r is! Map) {
+      throw const FormatException('lire_reglages_placement illisible');
+    }
+    return (
+      mixiteEnfants: r['mixiteEnfants'] == true,
+      photoEnfantObligatoire: r['photoEnfantObligatoire'] != false,
+    );
+  }
+
+  @override
+  Future<ReponseGeste> reglerPhotoEnfantObligatoire(
+    bool valeur, {
+    required String motif,
+    required String cle,
+  }) => appelerGeste(
+    _client,
+    'regler_photo_enfant_obligatoire',
+    <String, Object?>{'p_valeur': valeur, 'p_motif': motif, 'p_cle': cle},
+  );
+
+  @override
+  Future<ReponseGeste> changerEnseignantClasse(
+    String classe,
+    String enseignant, {
+    required String motif,
+    required String cle,
+  }) => appelerGeste(_client, 'changer_enseignant_classe', <String, Object?>{
+    'p_classe': classe,
+    'p_enseignant': enseignant,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
 }
