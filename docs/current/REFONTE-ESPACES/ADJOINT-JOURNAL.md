@@ -240,3 +240,12 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - main est toujours 6ca6ddeb. Aucune nouvelle tête depuis 05:42, aucune nouvelle PR.
 - #818 (969183f6) est verte et clean, signalée au pilote à 05:50.
 - Aucune fusion : les droits de la session du pilote les bloquent toujours.
+
+## 06:35 : #804, voyant de la caméra
+
+- Tête 6e068f1e : CI verte, PR clean, contient main 6ca6ddeb.
+- Point signalé : à la coupure automatique, la caméra continue de filmer (stopCameraCaptureOnMute: false), donc son voyant reste allumé.
+- Le pilote a retenu deux règles et les a confiées à l'agent :
+  - l'écran dit « l'image n'est pas envoyée », jamais « caméra éteinte » ;
+  - une coupure automatique de plus de 2 min arrête la capture, avec tests et contre-épreuves.
+- Le décompte des tours vides repart à 0.
