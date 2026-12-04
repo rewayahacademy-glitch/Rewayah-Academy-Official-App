@@ -2,6 +2,10 @@
 // l'instant ou la reponse du serveur est ARRIVEE, jamais de l'instant ou un
 // ecran la lit pour la premiere fois.
 
+// fake_async est la dependance de flutter_test qui porte son horloge simulee
+// (version fixee par le SDK) ; les dependances du projet ne changent pas.
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -160,4 +164,96 @@ void main() {
       expect(c.read(horlogeChronoProvider)(), appareil);
     },
   );
+
+  test('revue adverse finale (1) : une relecture en echec garde l\'ancre ; '
+      'le chrono garde l\'heure du serveur, la sortie locale reste permise, '
+      'puis l\'heure se relit avec un recul borne', () {
+    fakeAsync((FakeAsync temps) {
+      final DateTime appareil = DateTime.utc(2026, 12, 3, 15, 5);
+      final DateTime serveur = DateTime.utc(2026, 12, 3, 16, 5);
+      final DateTime serveur2 = DateTime.utc(2026, 12, 3, 16, 6);
+      final FauxSeancesFamille faux = FauxSeancesFamille(maintenant: serveur);
+      int mesures = 0;
+      final ProviderContainer c = ProviderContainer(
+        overrides: <Override>[
+          portSeancesFamilleProvider.overrideWithValue(faux),
+          horlogeAppareilProvider.overrideWithValue(() => appareil),
+          chronometreAncreProvider.overrideWithValue(() {
+            mesures++;
+            return _Chrono();
+          }),
+        ],
+      );
+      final ProviderSubscription<AsyncValue<AncreServeur?>> abonnement = c
+          .listen(
+            ancreServeurMesureeProvider,
+            (AsyncValue<AncreServeur?>? _, AsyncValue<AncreServeur?> _) {},
+          );
+      temps.flushMicrotasks();
+      expect(c.read(ancreServeurMesureeProvider).value?.serveurUtc, serveur);
+      expect(mesures, 1);
+      // Retour au premier plan, le reseau ne repond pas.
+      faux.maintenant = null;
+      c.invalidate(ancreServeurMesureeProvider);
+      temps
+        ..elapse(Duration.zero)
+        ..flushMicrotasks();
+      final AsyncValue<AncreServeur?> lue = c.read(ancreServeurMesureeProvider);
+      expect(lue.isLoading, isFalse);
+      expect(lue.hasError, isFalse);
+      expect(lue.value?.serveurUtc, serveur);
+      expect(c.read(heureServeurConnueProvider), isTrue);
+      expect(c.read(horlogeChronoProvider)(), serveur);
+      // Le reseau revient : la relecture a lieu apres le premier recul.
+      faux.maintenant = serveur2;
+      temps.elapse(attenteRelectureAncre(1) - const Duration(seconds: 1));
+      expect(mesures, 1);
+      temps.elapse(const Duration(seconds: 1));
+      temps.flushMicrotasks();
+      expect(mesures, 2);
+      expect(c.read(ancreServeurMesureeProvider).value?.serveurUtc, serveur2);
+      abonnement.close();
+      c.dispose();
+    });
+  });
+
+  test('revue adverse finale (1) : le recul double, borne a deux minutes', () {
+    expect(attenteRelectureAncre(1), const Duration(seconds: 5));
+    expect(attenteRelectureAncre(2), const Duration(seconds: 10));
+    expect(attenteRelectureAncre(3), const Duration(seconds: 20));
+    expect(attenteRelectureAncre(6), const Duration(minutes: 2));
+    expect(attenteRelectureAncre(40), const Duration(minutes: 2));
+  });
+
+  test('revue adverse finale (2) : l\'heure lue suit l\'horloge de '
+      'l\'appareil des qu\'elle depasse le chronometre de plus de la '
+      'tolerance', () {
+    final _Chrono chrono = _Chrono();
+    final DateTime appareil = DateTime.utc(2026, 12, 3, 15);
+    final AncreServeur ancre = AncreServeur(
+      serveurUtc: DateTime.utc(2026, 12, 3, 16),
+      appareil: appareil,
+      chrono: chrono,
+    );
+    chrono.ecoule = const Duration(seconds: 10);
+    expect(
+      ancre.suitLHorlogeMurale(appareil.add(const Duration(seconds: 12))),
+      isFalse,
+    );
+    expect(
+      ancre.suitLHorlogeMurale(
+        appareil.add(const Duration(minutes: 2, seconds: 10)),
+      ),
+      isTrue,
+    );
+    expect(
+      AncreServeur(
+        serveurUtc: _zero,
+        appareil: _zero,
+      ).suitLHorlogeMurale(_zero.add(const Duration(hours: 1))),
+      isFalse,
+    );
+  });
 }
+
+final DateTime _zero = DateTime.utc(2026);

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/seance_famille/port_seances_famille.dart';
+import '../../core/theme/app_delais.dart';
 
 /// L'horloge de l'appareil, **pour mesurer un ecoulement seulement** (les
 /// tests la remplacent).
@@ -72,6 +73,18 @@ class AncreServeur {
     return murale - mesure > toleranceVeille ? murale : mesure;
   }
 
+  /// Vrai quand l'heure lue a [appareilMaintenant] suit l'horloge de
+  /// l'appareil plutot que le chronometre (veille, ou horloge de l'appareil
+  /// avancee a la main). Revue adverse finale du 04/12/2026 (point 2) : il
+  /// faut alors relire l'heure du serveur, et d'ici la, aucune sortie locale
+  /// anticipee ; la coupure du serveur fait foi.
+  bool suitLHorlogeMurale(DateTime appareilMaintenant) {
+    final Stopwatch? c = chrono;
+    if (c == null) return false;
+    return appareilMaintenant.difference(appareil) - c.elapsed >
+        toleranceVeille;
+  }
+
   /// L'heure du serveur a l'instant [appareilMaintenant] de l'appareil.
   DateTime a(DateTime appareilMaintenant) =>
       serveurUtc.add(depuisReception(appareilMaintenant));
@@ -86,8 +99,38 @@ WidgetsBinding? _liaison() {
   }
 }
 
+/// La derniere ancre valable et le nombre d'echecs de relecture qui l'ont
+/// suivie, pour tout le conteneur.
+class _MemoireAncre {
+  AncreServeur? derniere;
+  int echecs = 0;
+}
+
+final Provider<_MemoireAncre> _memoireAncreProvider = Provider<_MemoireAncre>(
+  (Ref _) => _MemoireAncre(),
+);
+
+/// L'attente avant la relecture qui suit [echecs] echecs : le double a
+/// chaque fois, de [AppDelais.relectureAncreMin] a
+/// [AppDelais.relectureAncreMax].
+Duration attenteRelectureAncre(int echecs) {
+  Duration attente = AppDelais.relectureAncreMin;
+  for (int i = 1; i < echecs && attente < AppDelais.relectureAncreMax; i++) {
+    attente *= 2;
+  }
+  return attente > AppDelais.relectureAncreMax
+      ? AppDelais.relectureAncreMax
+      : attente;
+}
+
 /// L'heure du serveur lue une fois (`maintenant_serveur()`, contrat K2), avec
-/// l'instant de sa reception ; `null` quand aucune horloge serveur ne repond.
+/// l'instant de sa reception ; `null` quand aucune horloge serveur n'a jamais
+/// repondu.
+///
+/// Revue adverse finale du 04/12/2026 (point 1) : une relecture qui echoue
+/// (retour au premier plan, saut de l'horloge) garde l'ancre precedente,
+/// jamais `null` quand une ancre valable existe, puis relit l'heure du
+/// serveur avec un recul borne ([attenteRelectureAncre]).
 final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
     FutureProvider<AncreServeur?>((Ref ref) async {
       final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
@@ -103,17 +146,30 @@ final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
         );
         ref.onDispose(veille.dispose);
       }
+      final _MemoireAncre memoire = ref.read(_memoireAncreProvider);
       try {
         final DateTime serveur =
             (await ref.watch(portSeancesFamilleProvider).maintenantServeurUtc())
                 .toUtc();
-        return AncreServeur(
+        final AncreServeur ancre = AncreServeur(
           serveurUtc: serveur,
           appareil: appareil(),
           chrono: chronometre(),
         );
+        memoire
+          ..derniere = ancre
+          ..echecs = 0;
+        return ancre;
       } on Object {
-        return null;
+        final AncreServeur? precedente = memoire.derniere;
+        if (precedente == null) return null;
+        memoire.echecs++;
+        final Timer relecture = Timer(
+          attenteRelectureAncre(memoire.echecs),
+          ref.invalidateSelf,
+        );
+        ref.onDispose(relecture.cancel);
+        return precedente;
       }
     });
 
