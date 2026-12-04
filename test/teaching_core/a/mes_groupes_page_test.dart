@@ -158,7 +158,7 @@ void main() {
       expect(find.byType(CarteGroupe), findsNWidgets(7));
       final Finder rejoindre = find.widgetWithText(
         ActionPrincipale,
-        LibellesGroupe.rejoindre,
+        t.avantSalle.essayerBouton,
       );
       final Iterable<ActionPrincipale> boutons = tester
           .widgetList<ActionPrincipale>(rejoindre);
@@ -189,7 +189,7 @@ void main() {
       await _poser(tester, surcharges: surchargesDemonstration());
       expect(find.byType(CarteGroupe), findsNWidgets(7));
       expect(
-        find.widgetWithText(ActionPrincipale, LibellesGroupe.rejoindre),
+        find.widgetWithText(ActionPrincipale, t.avantSalle.essayerBouton),
         findsNothing,
       );
     });
@@ -209,9 +209,14 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      await tester.tap(
-        find.widgetWithText(ActionPrincipale, LibellesGroupe.rejoindre).first,
-      );
+      // C1-FENETRE : avant T-5, le bouton dit « Essayer la camera et le
+      // micro » ; la carte qui le porte peut etre plus bas dans la liste.
+      final Finder bouton = find
+          .widgetWithText(ActionPrincipale, t.avantSalle.essayerBouton)
+          .first;
+      await tester.ensureVisible(bouton);
+      await tester.pump();
+      await tester.tap(bouton);
       await tester.pump();
       expect(ouvert, 'appele');
     });
@@ -326,7 +331,7 @@ void main() {
       expect(carteDe('Classe Proche').dominante, isTrue);
       expect(carteDe('Classe Loin').dominante, isFalse);
 
-      final Finder rejoindre = find.text(LibellesGroupe.rejoindre);
+      final Finder rejoindre = find.text(t.avantSalle.essayerBouton);
       expect(rejoindre, findsNothing, reason: 'T-20 moins 40 s');
       await avancer(const Duration(seconds: 39));
       expect(rejoindre, findsNothing, reason: 'T-20 moins 1 s');

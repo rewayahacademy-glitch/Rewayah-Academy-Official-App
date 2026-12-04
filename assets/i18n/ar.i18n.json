@@ -22023,6 +22023,9 @@
   },
   "avantSalle": {
     "titre": "قبل الحصة",
+    "essayerBouton": "تجربة الكاميرا والميكروفون",
+    "essayerAvec": "تجربة الكاميرا والميكروفون مع ⁨{prenom}⁩",
+    "essayerLecteur": "⁨{classe}⁩: تجربة الكاميرا والميكروفون قبل الفتح",
     "phaseCourt": "التجربة متاحة",
     "phaseLigne": "التجربة متاحة · ⁨{reste}⁩",
     "haloTitre": "يمكنك تجربة الكاميرا والميكروفون",

@@ -2886,6 +2886,9 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 
 	// Translations
 	@override String get titre => 'Before class';
+	@override String get essayerBouton => 'Test the camera and microphone';
+	@override String essayerAvec({required Object prenom}) => 'Test the camera and microphone with ${prenom}';
+	@override String essayerLecteur({required Object classe}) => '${classe}: test the camera and microphone before it opens';
 	@override String get phaseCourt => 'Test available';
 	@override String phaseLigne({required Object reste}) => 'Test available · ${reste}';
 	@override String get haloTitre => 'Camera and microphone test available';
@@ -51326,6 +51329,9 @@ extension on TraductionsEn {
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
 			'avantSalle.titre' => 'Before class',
+			'avantSalle.essayerBouton' => 'Test the camera and microphone',
+			'avantSalle.essayerAvec' => ({required Object prenom}) => 'Test the camera and microphone with ${prenom}',
+			'avantSalle.essayerLecteur' => ({required Object classe}) => '${classe}: test the camera and microphone before it opens',
 			'avantSalle.phaseCourt' => 'Test available',
 			'avantSalle.phaseLigne' => ({required Object reste}) => 'Test available · ${reste}',
 			'avantSalle.haloTitre' => 'Camera and microphone test available',

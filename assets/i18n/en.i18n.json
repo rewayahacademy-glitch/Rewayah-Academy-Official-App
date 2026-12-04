@@ -20944,6 +20944,9 @@
   },
   "avantSalle": {
     "titre": "Before class",
+    "essayerBouton": "Test the camera and microphone",
+    "essayerAvec": "Test the camera and microphone with {prenom}",
+    "essayerLecteur": "{classe}: test the camera and microphone before it opens",
     "phaseCourt": "Test available",
     "phaseLigne": "Test available · {reste}",
     "haloTitre": "Camera and microphone test available",

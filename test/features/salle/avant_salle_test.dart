@@ -358,6 +358,60 @@ void main() {
     expect(find.text(conseils[2]), findsOneWidget);
   });
 
+  testWidgets('le conseil de Praxis, qui change toutes les 15 s, n est dans '
+      'aucune region live (revue adverse, 03/12/2026, point 6)', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(tester, essai: _FauxEssai());
+    final String conseil = conseilsAvantSalle()[0];
+    final Finder live = find.ancestor(
+      of: find.text(conseil),
+      matching: find.byWidgetPredicate(
+        (Widget w) => w is Semantics && (w.properties.liveRegion ?? false),
+      ),
+    );
+    expect(live, findsNothing);
+  });
+
+  group('demarrerOuLiberer (revue adverse, 03/12/2026, point 6)', () {
+    test('un demarrage reussi rend la piste sans la liberer', () async {
+      bool liberee = false;
+      final String piste = await demarrerOuLiberer(
+        'micro',
+        demarrer: () async {},
+        liberer: () async => liberee = true,
+      );
+      expect(piste, 'micro');
+      expect(liberee, isFalse);
+    });
+
+    test('un echec du demarrage arrete et libere la piste, puis relance '
+        'l erreur : le micro ne reste jamais ouvert', () async {
+      bool liberee = false;
+      await expectLater(
+        demarrerOuLiberer(
+          'micro',
+          demarrer: () async => throw StateError('start'),
+          liberer: () async => liberee = true,
+        ),
+        throwsStateError,
+      );
+      expect(liberee, isTrue);
+    });
+
+    test('un echec de la liberation n efface pas l erreur d origine', () async {
+      await expectLater(
+        demarrerOuLiberer(
+          'micro',
+          demarrer: () async => throw StateError('start'),
+          liberer: () async => throw ArgumentError('stop'),
+        ),
+        throwsStateError,
+      );
+    });
+  });
+
   for (final Size taille in const <Size>[
     Size(320, 800),
     Size(412, 915),

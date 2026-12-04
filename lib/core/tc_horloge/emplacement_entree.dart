@@ -291,8 +291,14 @@ class EmplacementEntree {
 
   /// Le texte a annoncer en passant de [precedent] a cet emplacement, ou
   /// `null` quand l'etat n'a pas change (le decompte seul ne s'annonce pas).
+  /// C1-FENETRE : le passage de l'avant-salle a la salle ouverte (T-5) est un
+  /// changement d'etat, annonce une fois, a la place de l'annonce precedente.
   String? annonceDepuis(EmplacementEntree? precedent) =>
-      precedent == null || precedent.etat != etat ? annonce : null;
+      precedent == null ||
+          precedent.etat != etat ||
+          precedent.essaiSeulement != essaiSeulement
+      ? annonce
+      : null;
 
   static EmplacementEntree _ligne(
     RoleEntree role,
@@ -322,10 +328,17 @@ class EmplacementEntree {
       role: role,
       etat: etat,
       forme: FormeEntree.bouton,
-      libelle: enseignant
+      // C1-FENETRE (arbitrage du pilote, 03/12/2026, consigne 34) : de T-20 a
+      // T-5, le bouton dit ce qu'il fait (essayer la camera et le micro) ;
+      // a T-5, il redevient « Rejoindre la salle ».
+      libelle: essaiSeulement
+          ? t.avantSalle.essayerBouton
+          : enseignant
           ? t.enseignant.journee.rejoindreSalle
           : t.classe.entree.rejoindre,
-      libelleLecteur: enseignant
+      libelleLecteur: essaiSeulement
+          ? t.avantSalle.essayerLecteur(classe: nomClasse)
+          : enseignant
           ? t.enseignant.journee.rejoindreSalleLecteur(classe: nomClasse)
           : t.classe.entree.rejoindreLecteur(
               deClasse: deDevant(

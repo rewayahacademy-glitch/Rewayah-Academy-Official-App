@@ -2969,6 +2969,9 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 
 	// Translations
 	@override String get titre => 'قبل الحصة';
+	@override String get essayerBouton => 'تجربة الكاميرا والميكروفون';
+	@override String essayerAvec({required Object prenom}) => 'تجربة الكاميرا والميكروفون مع ⁨${prenom}⁩';
+	@override String essayerLecteur({required Object classe}) => '⁨${classe}⁩: تجربة الكاميرا والميكروفون قبل الفتح';
 	@override String get phaseCourt => 'التجربة متاحة';
 	@override String phaseLigne({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩';
 	@override String get haloTitre => 'يمكنك تجربة الكاميرا والميكروفون';
@@ -52453,6 +52456,9 @@ extension on TraductionsAr {
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
 			'avantSalle.titre' => 'قبل الحصة',
+			'avantSalle.essayerBouton' => 'تجربة الكاميرا والميكروفون',
+			'avantSalle.essayerAvec' => ({required Object prenom}) => 'تجربة الكاميرا والميكروفون مع ⁨${prenom}⁩',
+			'avantSalle.essayerLecteur' => ({required Object classe}) => '⁨${classe}⁩: تجربة الكاميرا والميكروفون قبل الفتح',
 			'avantSalle.phaseCourt' => 'التجربة متاحة',
 			'avantSalle.phaseLigne' => ({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩',
 			'avantSalle.haloTitre' => 'يمكنك تجربة الكاميرا والميكروفون',

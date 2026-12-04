@@ -20932,6 +20932,9 @@
   },
   "avantSalle": {
     "titre": "Avant la classe",
+    "essayerBouton": "Essayer la caméra et le micro",
+    "essayerAvec": "Essayer la caméra et le micro avec {prenom}",
+    "essayerLecteur": "{classe} : essayer la caméra et le micro avant l'ouverture",
     "phaseCourt": "Essai possible",
     "phaseLigne": "Essai possible · {reste}",
     "haloTitre": "Essai de la caméra et du micro possible",

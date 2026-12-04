@@ -22,7 +22,7 @@ import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/pre_vol.dart'
-    show seuilEntreeSalle, seuilOuvertureSalle;
+    show seuilEntreeSalle, seuilOuvertureSalle, seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 
 /// Vrai quand la salle est ouverte ou la seance en direct : l'enfant peut la
@@ -81,6 +81,7 @@ class BoutonRejoindreAvecEleve extends StatelessWidget {
   const BoutonRejoindreAvecEleve({
     required this.seance,
     required this.eleve,
+    this.essai = false,
     super.key,
   });
 
@@ -90,6 +91,10 @@ class BoutonRejoindreAvecEleve extends StatelessWidget {
   /// L'eleve qui la rejoint.
   final ProfilEleveFoyer eleve;
 
+  /// C1-FENETRE : vrai de T-20 a T-5 (avant-salle seule) ; le bouton dit
+  /// alors « Essayer la camera et le micro avec {prenom} ».
+  final bool essai;
+
   /// La cle du bouton (tests).
   static const Key cle = ValueKey<String>('rejoindre-avec-eleve');
 
@@ -97,6 +102,7 @@ class BoutonRejoindreAvecEleve extends StatelessWidget {
   Widget build(BuildContext context) => _boutonRejoindre(
     cle: cle,
     eleve: eleve,
+    essai: essai,
     onPress: () => entrerAvecEleve(context, seance, eleve),
   );
 }
@@ -126,15 +132,29 @@ Future<void> rejoindreClasseAvecEleve(
 );
 
 /// Le seul bouton « Rejoindre la salle avec {prenom} » (un bouton plein).
+/// C1-FENETRE (arbitrage du pilote, 03/12/2026, consigne 34) : de T-20 a T-5
+/// ([essai]), il dit ce qu'il fait, « Essayer la camera et le micro avec
+/// {prenom} » ; a T-5, il redevient « Rejoindre la salle avec {prenom} ».
 Widget _boutonRejoindre({
   required Key cle,
   required ProfilEleveFoyer eleve,
   required VoidCallback onPress,
+  bool essai = false,
 }) => ActionPrincipale(
   key: cle,
-  libelle: t.classe.seance.rejoindreAvec(prenom: eleve.prenom),
+  libelle: essai
+      ? t.avantSalle.essayerAvec(prenom: eleve.prenom)
+      : t.classe.seance.rejoindreAvec(prenom: eleve.prenom),
   onPress: onPress,
 );
+
+/// C1-FENETRE : vrai quand l'horloge de la Classe dit l'avant-salle seule
+/// (salle ouverte cote serveur, plus de 5 minutes avant le debut).
+bool essaiSeulementSelonHorloge(SessionClockVM? horloge) =>
+    horloge != null &&
+    horloge.phase == PhaseSeance.salleOuverte &&
+    horloge.restant != null &&
+    seuleAvantSalleOuverte(horloge.restant!);
 
 /// Ouvre la salle [sessionId] avec le billet de l'eleve.
 void _entrer(
@@ -171,8 +191,12 @@ class BoutonRejoindreClasseAvecEleve extends ConsumerWidget {
     required this.groupeId,
     required this.sessionId,
     required this.eleve,
+    this.essai = false,
     super.key,
   });
+
+  /// C1-FENETRE : vrai de T-20 a T-5 (avant-salle seule).
+  final bool essai;
 
   /// La Classe a rejoindre.
   final String groupeId;
@@ -195,6 +219,7 @@ class BoutonRejoindreClasseAvecEleve extends ConsumerWidget {
     final Widget bouton = _boutonRejoindre(
       cle: cle,
       eleve: eleve,
+      essai: essai,
       onPress: () => rejoindreClasseAvecEleve(
         context,
         groupeId: groupeId,

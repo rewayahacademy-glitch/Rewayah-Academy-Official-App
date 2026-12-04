@@ -95,6 +95,28 @@ abstract interface class EssaiMateriel {
   Future<PistesEssai> ouvrir({String? cameraId, String? microId});
 }
 
+/// Demarre [piste] ; si [demarrer] echoue, [liberer] l'arrete et la libere
+/// avant de relancer l'erreur : une piste creee ne reste jamais ouverte
+/// (C1-FENETRE, revue adverse du 03/12/2026, point 6). Un echec de la
+/// liberation elle-meme est journalise, l'erreur d'origine est relancee.
+Future<T> demarrerOuLiberer<T>(
+  T piste, {
+  required Future<void> Function() demarrer,
+  required Future<void> Function() liberer,
+}) async {
+  try {
+    await demarrer();
+    return piste;
+  } catch (_) {
+    try {
+      await liberer();
+    } catch (e) {
+      journalDev('essai : liberation de la piste : $e');
+    }
+    rethrow;
+  }
+}
+
 /// L'essai reel, par le SDK, sans salle.
 class EssaiMaterielLiveKit implements EssaiMateriel {
   /// Cree l'essai.
@@ -119,12 +141,21 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
   Future<PistesEssai> ouvrir({String? cameraId, String? microId}) async {
     final lk.LocalAudioTrack audio;
     try {
-      audio = await lk.LocalAudioTrack.create(
+      final lk.LocalAudioTrack creee = await lk.LocalAudioTrack.create(
         lk.AudioCaptureOptions(deviceId: microId),
       );
       // Sur Android et iOS (livekit 2.12.0), une piste creee hors salle ne
-      // capte qu'apres `start()` (a prouver sur un vrai telephone).
-      await audio.start();
+      // capte qu'apres `start()` (a prouver sur un vrai telephone). Un echec
+      // de `start()` arrete et libere la piste : le micro ne reste jamais
+      // ouvert (revue adverse, 03/12/2026, point 6).
+      audio = await demarrerOuLiberer(
+        creee,
+        demarrer: creee.start,
+        liberer: () async {
+          await creee.stop();
+          await creee.dispose();
+        },
+      );
     } catch (e) {
       journalDev('essai : micro impossible : $e');
       throw EssaiImpossible(
@@ -133,10 +164,18 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
     }
     lk.LocalVideoTrack? video;
     try {
-      video = await lk.LocalVideoTrack.createCameraTrack(
-        lk.CameraCaptureOptions(deviceId: cameraId),
+      final lk.LocalVideoTrack creee =
+          await lk.LocalVideoTrack.createCameraTrack(
+            lk.CameraCaptureOptions(deviceId: cameraId),
+          );
+      video = await demarrerOuLiberer(
+        creee,
+        demarrer: creee.start,
+        liberer: () async {
+          await creee.stop();
+          await creee.dispose();
+        },
       );
-      await video.start();
     } catch (e) {
       // La camera n'est jamais exigee : l'essai continue a la voix.
       journalDev('essai : camera impossible : $e');

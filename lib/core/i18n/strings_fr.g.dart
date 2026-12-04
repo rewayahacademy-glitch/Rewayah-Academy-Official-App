@@ -5512,6 +5512,15 @@ class Traductions$avantSalle$fr {
 	/// fr: 'Avant la classe'
 	String get titre => 'Avant la classe';
 
+	/// fr: 'Essayer la caméra et le micro'
+	String get essayerBouton => 'Essayer la caméra et le micro';
+
+	/// fr: 'Essayer la caméra et le micro avec {prenom}'
+	String essayerAvec({required Object prenom}) => 'Essayer la caméra et le micro avec ${prenom}';
+
+	/// fr: '{classe} : essayer la caméra et le micro avant l'ouverture'
+	String essayerLecteur({required Object classe}) => '${classe} : essayer la caméra et le micro avant l\'ouverture';
+
 	/// fr: 'Essai possible'
 	String get phaseCourt => 'Essai possible';
 
@@ -84888,6 +84897,9 @@ extension on Traductions {
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
 			'avantSalle.titre' => 'Avant la classe',
+			'avantSalle.essayerBouton' => 'Essayer la caméra et le micro',
+			'avantSalle.essayerAvec' => ({required Object prenom}) => 'Essayer la caméra et le micro avec ${prenom}',
+			'avantSalle.essayerLecteur' => ({required Object classe}) => '${classe} : essayer la caméra et le micro avant l\'ouverture',
 			'avantSalle.phaseCourt' => 'Essai possible',
 			'avantSalle.phaseLigne' => ({required Object reste}) => 'Essai possible · ${reste}',
 			'avantSalle.haloTitre' => 'Essai de la caméra et du micro possible',

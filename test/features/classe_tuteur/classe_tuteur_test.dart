@@ -516,8 +516,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await _monter(tester, depart: Routes.classePour(_classe, eleveId: _a1));
+      // C1-FENETRE (arbitrage du pilote, 03/12/2026) : la seance des fixtures
+      // est dans l'avant-salle (plus de 5 min avant) ; le bouton dit ce qu'il
+      // fait, et ouvre la meme salle avec le meme billet.
       final Finder bouton = find.text(
-        t.classe.seance.rejoindreAvec(prenom: 'Élève A1'),
+        t.avantSalle.essayerAvec(prenom: 'Élève A1'),
       );
       expect(bouton, findsOneWidget);
 

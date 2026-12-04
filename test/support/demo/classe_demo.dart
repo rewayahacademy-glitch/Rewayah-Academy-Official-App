@@ -266,7 +266,10 @@ abstract final class DonneesClasseDemo {
     ),
     EtatDemoClasse.fenetreOuverte ||
     EtatDemoClasse.preparation ||
-    EtatDemoClasse.attente => debutUtc.subtract(const Duration(minutes: 8)),
+    // C1-FENETRE (03/12/2026) : la classe ouvre a T-5 ; la situation
+    // « fenetre ouverte » de la demonstration est a T-4 (classe ouverte,
+    // « Rejoindre »). L'avant-salle seule (T-20 a T-5) a ses tests datés.
+    EtatDemoClasse.attente => debutUtc.subtract(const Duration(minutes: 4)),
     EtatDemoClasse.enDirect => debutUtc.add(const Duration(minutes: 12)),
     EtatDemoClasse.tempsEcoule => finPrevueUtc.add(const Duration(minutes: 4)),
     EtatDemoClasse.terminee => fermetureUtc.add(const Duration(minutes: 1)),

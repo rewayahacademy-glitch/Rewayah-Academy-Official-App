@@ -672,6 +672,8 @@ class _CorpsAccueil extends ConsumerWidget {
               // `parSeance` n'est vrai qu'avec une seance.
               seance: seanceOuverte!,
               eleve: profil,
+              // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
+              essai: !salle.reellementOuverte(maintenantServeurUtc),
             ),
           )
         : salle.parClasse
@@ -683,6 +685,7 @@ class _CorpsAccueil extends ConsumerWidget {
               groupeId: groupeId!,
               sessionId: horlogeClasse!.sessionId,
               eleve: profil,
+              essai: !salle.reellementOuverte(maintenantServeurUtc),
             ),
           )
         // Lot (B), 02/11/2026 : seances fermees pour paiement, la famille lit

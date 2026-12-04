@@ -198,6 +198,8 @@ class CarteSeanceClasse extends ConsumerWidget {
             groupeId: contexte.classeId,
             sessionId: horlogeClasse!.sessionId,
             eleve: contexte.eleve,
+            // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
+            essai: essaiSeulementSelonHorloge(horlogeClasse),
           ),
         ];
       }
@@ -299,6 +301,7 @@ class CarteSeanceClasse extends ConsumerWidget {
           affichage.etat,
           discret,
           horlogeClasse,
+          essai: affichage.essaiSeulement,
         ),
       Ecart.vXl,
       BlocObservationClasse(
@@ -322,12 +325,17 @@ class CarteSeanceClasse extends ConsumerWidget {
     SeanceFamille laSeance,
     EtatSeanceFamille etat,
     TextStyle discret,
-    SessionClockVM? horlogeClasse,
-  ) {
+    SessionClockVM? horlogeClasse, {
+    bool essai = false,
+  }) {
     if (salleRejoignable(etat)) {
       return <Widget>[
         Ecart.vXl,
-        BoutonRejoindreAvecEleve(seance: laSeance, eleve: contexte.eleve),
+        BoutonRejoindreAvecEleve(
+          seance: laSeance,
+          eleve: contexte.eleve,
+          essai: essai,
+        ),
       ];
     }
     if (classeRejoignableSansSeance(horlogeClasse)) {
@@ -337,6 +345,7 @@ class CarteSeanceClasse extends ConsumerWidget {
           groupeId: contexte.classeId,
           sessionId: horlogeClasse!.sessionId,
           eleve: contexte.eleve,
+          essai: essaiSeulementSelonHorloge(horlogeClasse),
         ),
       ];
     }
