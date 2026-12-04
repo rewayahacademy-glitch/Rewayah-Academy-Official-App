@@ -69,6 +69,7 @@ Future<void> _ouvrir(
   Size vue = _telephone,
   String? libelleFermer,
   bool web = true,
+  double texte = 1,
 }) async {
   // Le retrait anime vaut pour le web seul (la fenetre saute d'un coup) ;
   // `web: false` rejoue Android et iOS natifs.
@@ -78,6 +79,10 @@ Future<void> _ouvrir(
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = vue;
   addTearDown(tester.view.reset);
+  if (texte != 1) {
+    tester.platformDispatcher.textScaleFactorTestValue = texte;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
   if (reduit) {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -630,4 +635,45 @@ void main() {
       expect(pasMax, lessThan((pleine.height - finale.height) / 4));
     },
   );
+
+  // Revue finale de #821 (pilote, 04/12/2026, point 1) : clavier ouvert sur
+  // une vue basse, ou texte a 200 %, la poignee, le titre et le champ fixe
+  // ne laissaient plus de place a la liste.
+  for (final (String nom, double texte) in <(String, double)>[
+    ('texte 100 %', 1),
+    ('texte 200 %', 2),
+  ]) {
+    for (final bool web in <bool>[true, false]) {
+      testWidgets(
+        '640 px de haut, clavier de 300 px, $nom, ${web ? 'web' : 'natif'} : '
+        'au moins une ligne de resultat est visible',
+        (WidgetTester tester) async {
+          const Size vue = Size(390, 640);
+          await _ouvrir(tester, vue: vue, texte: texte, web: web);
+          await tester.showKeyboard(find.byKey(_cleRecherche));
+          tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+          addTearDown(tester.view.resetViewInsets);
+          await tester.pumpAndSettle();
+          const double hautDuClavier = 640 - 300;
+          final List<Rect> visibles = <Rect>[
+            for (int i = 0; i < 40; i++)
+              if (find
+                  .byKey(ValueKey<String>('ligne-$i'))
+                  .hitTestable()
+                  .evaluate()
+                  .isNotEmpty)
+                tester.getRect(find.byKey(ValueKey<String>('ligne-$i'))),
+          ].where((Rect r) => r.top >= 0 && r.bottom <= hautDuClavier).toList();
+          debugPrint(
+            'FLUIDITE-2 vue basse ($nom, ${web ? 'web' : 'natif'}) : '
+            '${visibles.length} ligne(s) entiere(s) au-dessus du clavier',
+          );
+          expect(visibles, isNotEmpty);
+          // Le champ de recherche reste joignable, au-dessus du clavier.
+          final Rect champ = tester.getRect(find.byKey(_cleRecherche));
+          expect(champ.bottom, lessThanOrEqualTo(hautDuClavier));
+        },
+      );
+    }
+  }
 }

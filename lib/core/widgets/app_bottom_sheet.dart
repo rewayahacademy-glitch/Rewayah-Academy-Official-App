@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart'
     show ValueListenable, kIsWeb, visibleForTesting;
@@ -619,7 +620,25 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     final bool dialogue = widget.forme == FormeModale.dialogue;
     final Widget corps = KeyedSubtree(key: _cleCorps, child: widget.child);
     // Meme seuil que la tete defilante de PageShell.
-    final bool basse = MediaQuery.sizeOf(context).height < 360;
+    // FLUIDITE-2 (revue du pilote, 04/12/2026) : avec un en-tete fixe, la
+    // hauteur qui compte est celle qui reste AU-DESSUS du clavier, et le
+    // seuil grandit avec le texte (a 200 %, titre, champ et deux lignes
+    // prennent deux fois plus de place). En dessous, l'en-tete retourne dans
+    // l'unique defilement : titre, recherche et liste defilent ensemble,
+    // et au moins une ligne de resultat reste a l'ecran.
+    final double hauteurVue = MediaQuery.sizeOf(context).height;
+    final double hauteurUtile =
+        hauteurVue - MediaQuery.viewInsetsOf(context).bottom;
+    final double echelleTexte = MediaQuery.textScalerOf(context).scale(1);
+    final bool basse =
+        hauteurVue < _seuilVueBasse ||
+        (widget.enteteFixe != null &&
+            hauteurUtile <
+                _seuilVueBasse * (echelleTexte < 1 ? 1 : echelleTexte));
+    _alignerEnteteSiClavier(
+      basse && widget.enteteFixe != null,
+      MediaQuery.viewInsetsOf(context).bottom > 0,
+    );
     // La boite de dialogue prend la surface des superpositions (plus claire
     // que la carte en sombre) et arrondit ses quatre coins : elle n'est
     // ancree a aucun bord.
@@ -997,6 +1016,69 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
         ],
       ),
     );
+  }
+
+  /// La hauteur sous laquelle une vue est « tres basse » (AD-11).
+  static const double _seuilVueBasse = 360;
+
+  /// Un ecart et une ligne de liste (48 de cible, AppSpacing.lg dessus).
+  static const double _placeDUneLigne = 64;
+
+  /// Vrai quand l'en-tete a deja ete place en haut pour ce clavier.
+  bool _enteteAlignee = false;
+
+  /// FLUIDITE-2 (revue du pilote, 04/12/2026) : vue basse, clavier ouvert
+  /// sur le champ de l'en-tete. Le champ ramene seul au-dessus du clavier se
+  /// pose tout en bas de ce qui reste, et la liste passe sous le clavier. On
+  /// le pose donc en HAUT de la partie visible, une fois par ouverture du
+  /// clavier (jamais contre un defilement de la personne) : la liste se voit
+  /// dessous.
+  void _alignerEnteteSiClavier(bool enteteDefile, bool clavier) {
+    if (!enteteDefile || !clavier) {
+      _enteteAlignee = false;
+      return;
+    }
+    if (_enteteAlignee) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? entete = _cleEntete.currentContext;
+      final BuildContext? focus = FocusManager.instance.primaryFocus?.context;
+      if (!mounted || _enteteAlignee || entete == null || focus == null) {
+        return;
+      }
+      bool dansEntete = false;
+      BuildContext? boite;
+      focus.visitAncestorElements((Element e) {
+        if (boite == null && e.widget is InputDecorator) boite = e;
+        dansEntete = identical(e, entete);
+        return !dansEntete;
+      });
+      if (!dansEntete) return;
+      _enteteAlignee = true;
+      // L'en-tete entier en haut s'il laisse la place d'une ligne dessous ;
+      // sinon (texte a 200 %, etiquette au-dessus du champ), la boite du
+      // champ seule : l'etiquette passe au-dessus, la liste reste visible.
+      // La place est celle qui restera au-dessus du clavier : sur le web, le
+      // retrait de la feuille s'anime encore quand ceci s'execute.
+      final RenderObject? rendu = entete.findRenderObject();
+      final ScrollableState? defilement = Scrollable.maybeOf(entete);
+      final RenderObject? vue = defilement?.context.findRenderObject();
+      bool tient = false;
+      if (rendu is RenderBox && vue is RenderBox && defilement != null) {
+        final MediaQueryData media = MediaQuery.of(context);
+        final double basUtile =
+            media.size.height -
+            media.viewInsets.bottom -
+            AppMetriques.of(context).marge;
+        final double haut = vue.localToGlobal(Offset.zero).dy;
+        final double place = math.min(
+          defilement.position.viewportDimension,
+          basUtile - haut,
+        );
+        tient = rendu.size.height + _placeDUneLigne <= place;
+      }
+      final BuildContext cible = tient ? entete : (boite ?? entete);
+      if (cible.mounted) Scrollable.ensureVisible(cible);
+    });
   }
 
   /// AD-11 (1.4.10) : sur une vue tres basse (1280x1024 a 400 %, 256 de
