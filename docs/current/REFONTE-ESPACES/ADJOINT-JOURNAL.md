@@ -420,3 +420,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 22:54Z : #839 fusionnée avec sa description fausse (« aucune migration ») ; la migration 20261210218000 (relance de 11 courriels, déjà jouée) est dans main. Proposé de corriger la trace dans REGISTRE-LOTS.
 
 - 23:03Z : #840 fusionnée (13 contrôles verts). Migration 20261210216000 À INSTALLER (relue : additive, gardes md5, mes_groupes_v garde security_barrier). Signalé.
+
+- 23:04Z : 69054c6c (#841) : Vercel success (22:59Z), Edge success. 92f0b014 (#839) : Edge success. e1b248ce (#840) : Edge success, Vercel en cours.
