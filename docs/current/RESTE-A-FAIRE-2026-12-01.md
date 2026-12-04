@@ -19,10 +19,12 @@ Ce qui est faux, bloqué ou non prouvé, d'abord :
 - Décision attendue du directeur, facturation d'une classe créée sans enseignant : installé, aucune facture tant
   qu'elle n'a pas d'enseignant, puis facture avant le premier cours ; ses décisions A5 et A8 du 28/11 se contredisent
   (voir plus bas). À confirmer, ou « facture après la première séance » (nouveau lot).
-- La page « Nos enseignants » (PR #830) est prête techniquement mais **attend la réponse du directeur** : elle rendrait
-  574 personnes visibles de toutes les familles et de tous les élèves (5 enseignants et 569 candidats « En
-  recrutement »), avec leur mot de présentation, et écarterait les 125 candidats sans photo. Rien n'est fusionné ni
-  installé avant sa réponse.
+- La page « Nos enseignants » (PR #830) : **réponse du directeur, 04/12/2026** : on installe sans les personnes qui
+  n'ont pas de photo (125 écartées), et **plus aucun « En recrutement »** : « ces personnes ne sont pas à recruter, elles
+  sont déjà recrutées » ; le recrutement est un terme interne à la direction. Le directeur les garde volontairement à
+  l'état de candidat : confirmées, elles verraient l'espace de l'enseignant (en refonte) et recevraient les alertes et
+  courriels de remplacement de ses classes de test, ce qui saturerait le quota de courriels. La page présente donc
+  les 574 personnes comme « Enseignant(e) de l'académie », sans statut, et le serveur ne rend plus aucun statut.
 - Le garde-fou interdit au pilote de fermer une PR ou d'en changer la base : #789, #825 et #826 (remplacées) restent
   ouvertes, à fermer par le directeur ou sur son ordre de changer le garde-fou.
 - `ci.yml` ne rejoue toujours pas `scenarios_cy_s2`, `scenarios_cl_sans_prof`, `scenarios_horaires_minutes`,

@@ -39,7 +39,13 @@ connaître les enseignants.
    retirés), avec ce qui permet de les connaître. **Aucun accord demandé** pour l'affichage dans l'application.
 2. **Hors de l'application** (site public) : l'accord reste obligatoire. Il existe déjà : `accords_publication`
    (CAND-PHOTO, 06/11/2026, nom, photo et pays sur le site public).
-3. **Vérité** : un candidat sans entretien n'est pas présenté comme un enseignant de l'académie ; la page distingue les deux.
+3. ~~**Vérité** : un candidat sans entretien n'est pas présenté comme un enseignant de l'académie ; la page distingue les deux.~~
+   **Remplacée par le directeur, 04/12/2026** : « ces personnes ne sont pas à recruter, elles sont déjà recrutées » ;
+   « recrutement » est un terme interne à la direction. Il garde volontairement ces personnes à l'état de candidat
+   (confirmées, elles verraient l'espace de l'enseignant en refonte et recevraient les alertes et courriels de
+   remplacement de ses classes de test, au risque de saturer le quota de courriels). La page les présente toutes comme
+   « Enseignant(e) de l'académie », sans statut, et le serveur ne rend aucun statut. Les personnes sans photo restent
+   écartées.
 4. **Cartes de la vitrine** : visages (photo ou avatar) des enseignants disponibles, sans drapeau (décision de 21 h 40).
 5. Aucun moyen de contact ni nom de famille complet sur la page (risque de contact hors de l'académie).
 6. **Performance** (consigne 29 de `docs/orchestration/CONSIGNES-DIRECTEUR-EN-VIGUEUR.md`) : pagination par curseur au
