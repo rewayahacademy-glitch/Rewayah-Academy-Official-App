@@ -329,3 +329,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 
 - 08:57Z : #814 3683ab31 = revue adverse finale 2 (177f808d) + fusion de main d7d54016 ; clean, 0 retard. Migration : 0 DELETE/DROP/TRUNCATE ; poser_abandon limité à l auteur (FOR UPDATE, search_path vide, authenticated) ; abandonner_contenu_refuse réservé à service_role ; purge_lire et purge_marquer gardent leurs droits (CREATE OR REPLACE ; service_role seul depuis 20261129100200). CI en cours.
 - #815 et #812 sorties du brouillon, « dirty » : signalé.
+
+- 08:58Z : #819 827a1781 : 13 contrôles verts, clean, mais 14 commits de retard (CI lancée 08:28) : rappel de mise à jour. #814 177f808d : Flutter (web) en échec = lot 1 annulé par la tête suivante, pas un vrai échec.
