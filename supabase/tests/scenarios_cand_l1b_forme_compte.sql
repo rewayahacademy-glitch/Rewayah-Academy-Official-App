@@ -499,7 +499,8 @@ UPDATE public.candidatures SET issue = 'en_cours' WHERE id = 'cb1bcccc-0000-4000
 -- enseignante (une seule par seance, session_participants_one_teacher_uidx).
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, join_opens_at)
 VALUES ('cb1b0000-0000-4000-8000-000000000201', 'cb1b0000-0000-4000-8000-0000000000c4',
-        clock_timestamp() + interval '10 minutes', clock_timestamp() + interval '70 minutes',
+        -- C1-FENETRE : la salle d'un cours ouvre 5 minutes avant le debut.
+        clock_timestamp() + interval '4 minutes', clock_timestamp() + interval '64 minutes',
         'planned', 'standard', clock_timestamp() - interval '1 minute');
 INSERT INTO public.session_participants (session_id, profile_id, role) VALUES
  ('cb1b0000-0000-4000-8000-000000000201', 'cb1b0000-0000-4000-8000-0000000000c1', 'teacher');

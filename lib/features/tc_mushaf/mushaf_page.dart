@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/accessibilite/age_eleve.dart';
 import '../../core/coran/service_coran.dart';
+import '../../core/domain/enums.dart' show InterfaceMode;
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart' show prechargerLivresALaLecture;
+import '../../core/session/session_controleur.dart';
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/layout_lignes_indisponible.dart';
 import '../../core/tc_coran/layout_madina_15.dart';
@@ -43,6 +46,7 @@ import '../accueil_eleve/coran_accessibilite.dart'
 import 'a_propos_edition.dart';
 import 'fleches_page_mushaf.dart';
 import 'navigation_coran_feuille.dart';
+import 'textes_lecteur_coran.dart';
 import 'vue_focus_classe.dart';
 import 'vue_page_mushaf.dart';
 import 'vue_verset_agrandi.dart';
@@ -60,7 +64,13 @@ import 'vue_verset_agrandi.dart';
 /// et l'attribution Tanzil rendue dans le flux.
 class MushafPage extends ConsumerStatefulWidget {
   /// Cree l'ecran.
-  const MushafPage({super.key, this.sessionId});
+  const MushafPage({super.key, this.sessionId, this.pourEleve = false});
+
+  /// Vrai quand la route est celle de l'eleve (`/eleve/coran`) : fourni par
+  /// l'appelant, jamais lu dans un role. Les phrases des etats suivent alors
+  /// son registre (revue finale du 04/12, point 2) : vouvoiement ou
+  /// tutoiement, et « dites-le a votre enseignant » plutot que la direction.
+  final bool pourEleve;
 
   /// La seance en cours, quand l'ecran est ouvert depuis une classe.
   ///
@@ -259,8 +269,35 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     }
   }
 
+  /// Le tutoiement de l'eleve devant l'ecran : la meme regle que l'Accueil et
+  /// la salle (age legal : mineur ; ou Interface guidee), jamais un role. Age
+  /// inconnu : vouvoiement.
+  bool _tutoieEleve() {
+    final AgeEleve repli = ref.watch(portAgeEleveProvider).ageDeLEleve();
+    final String? eleve = ref.watch(sessionProvider).profileId;
+    final AgeEleve age = eleve == null || repli != AgeEleve.inconnu
+        ? repli
+        : ref.watch(ageEleveProvider(eleve)).value ?? repli;
+    return age.tutoiement ||
+        ref.watch(sessionProvider).interfaceMode == InterfaceMode.enfant;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final Widget ecran = _ecran(context);
+    if (!widget.pourEleve) return ecran;
+    final bool tu = _tutoieEleve();
+    return TextesLecteurCoran(
+      vouvoiement: !tu,
+      pourEleve: true,
+      absentDetail: tu
+          ? t.eleve.coran.absentDetail
+          : t.accessibilite.coran.absentDetailVous,
+      child: ecran,
+    );
+  }
+
+  Widget _ecran(BuildContext context) {
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     // Directeur, 11/11/2026 : un rendu retire du choix (le focus, garde ou
     // recu de la classe) se montre en page du mushaf, sans erreur.

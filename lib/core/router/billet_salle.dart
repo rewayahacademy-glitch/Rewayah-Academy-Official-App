@@ -20,8 +20,9 @@ import 'routes.dart';
 /// la nature du transport choisi.
 ///
 /// La vraie barriere reste serveur : le jeton LiveKit n'est emis que dans la
-/// fenetre que la base regle (20 minutes avant, jusqu'a la fin plus 15 minutes
-/// par defaut), apres verification de l'appartenance a la seance.
+/// fenetre que la base regle (5 minutes avant un cours, C1-FENETRE du
+/// 03/12/2026, jusqu'a la fin plus 15 minutes au plus), apres verification de
+/// l'appartenance a la seance.
 ///
 /// SITUATIONS-GRAVES (11/11/2026) : un rechargement de la page pendant la
 /// seance retrouve la salle par [RepriseSalle], qui ne garde jamais de droit.
@@ -36,6 +37,7 @@ class BilletSalle {
     this.eleveId,
     this.interfaceGuidee = false,
     this.retour,
+    this.tutoiement = false,
   });
 
   /// VISION-RECRUTEMENT (directeur, 14/11/2026) : l'adresse ou ramene la
@@ -51,6 +53,12 @@ class BilletSalle {
 
   /// Vrai quand la salle s'ouvre dans l'Interface guidee de l'eleve [eleveId].
   final bool interfaceGuidee;
+
+  /// Vrai quand l'ecran d'origine tutoie l'eleve (mineur ou Interface
+  /// guidee, la regle de l'Accueil de l'eleve) : l'avant-salle le tutoie
+  /// aussi (C1-FENETRE, revue du pilote du 04/12/2026, point 5). Un
+  /// affichage, jamais un droit.
+  final bool tutoiement;
 
   /// Ouvrir d'abord la preparation de l'enseignant (CLV-03, CL-4.5).
   final bool preparation;

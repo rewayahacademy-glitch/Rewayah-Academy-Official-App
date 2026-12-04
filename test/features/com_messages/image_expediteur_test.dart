@@ -13,6 +13,7 @@
 // capture Chromium (`docs/current/captures/E2E/IMAGE-EXPEDITEUR/`).
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -33,6 +34,25 @@ const ImageMessage _image = ImageMessage(
   hauteur: 600,
   couleurMoyenne: '#67201c',
 );
+
+/// C3 PHOTOS DU CHAT (revue du 03/12/2026) : une source reseau en echec est
+/// abandonnee (point 2). Pour lire la strategie de la miniature reseau, ses
+/// reponses restent ici en attente, sans erreur.
+class _ClientPendant implements HttpClient {
+  @override
+  bool autoUncompress = false;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) =>
+      Completer<HttpClientRequest>().future;
+
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) =>
+      Completer<HttpClientRequest>().future;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// Les images ne sont servies que par adresse reseau (comme R2), jamais par
 /// octets.
@@ -100,6 +120,7 @@ void main() {
   ) async {
     simulerPluginCompression();
     fixerVue(tester, const Size(1440, 900));
+    debugNetworkImageHttpClientProvider = _ClientPendant.new;
     final _SourceReseau source = _SourceReseau();
     final Completer<void> confirmation = Completer<void>();
     Widget monter(List<MessageFil> messages) => hoteTheme(
@@ -165,5 +186,8 @@ void main() {
       _strategie(tester.widget<Image>(find.byType(Image))),
       WebHtmlElementStrategy.fallback,
     );
+    // La bulle demontee annule sa minuterie d'attente (revue 3).
+    await tester.pumpWidget(const SizedBox());
+    debugNetworkImageHttpClientProvider = null;
   });
 }

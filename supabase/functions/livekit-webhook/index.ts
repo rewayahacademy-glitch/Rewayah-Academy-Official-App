@@ -39,7 +39,7 @@ import {
   urlDe,
   verifierWebhookSigne,
 } from '../_shared/livekit.ts'
-import { seanceDeLaSalle } from '../_shared/seance_salle.ts'
+import { annonceurDeFermeture, seanceDeLaSalle } from '../_shared/seance_salle.ts'
 import { entrerArchiveSiEgressTermine } from '../_shared/r2/ingestion_archive.ts'
 
 Deno.serve(async (requete: Request) => {
@@ -190,6 +190,9 @@ Deno.serve(async (requete: Request) => {
         // maintenant (ses metadonnees sont signees par le serveur).
         departEnseignant: type === 'participant_left' &&
           conduitLaSeance(participant?.metadata ? String(participant.metadata) : null),
+        // FERMETURE-15 : une salle fermee ici l'est apres l'inscription de
+        // la fin de la presence de chacun (source `server`).
+        annoncerFermeture: annonceurDeFermeture(service),
       })
       fermeture = {
         action: bilan.action,

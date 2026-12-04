@@ -1,0 +1,66 @@
+FLUIDITE-2, captures R3 (refaites le 04/12/2026, revue adverse finale de #821, arbitrage 4 du pilote ;
+toutes refaites une seconde fois le 04/12/2026 apres la revue de 82a04da9 : aide sous le champ,
+croix a une seule place, six images « 2b » de plus)
+
+Toutes les captures precedentes de ce dossier (412 et 1280) sont remplacees par celles-ci.
+Demande du directeur (video de son telephone Android, 03/12/2026) : les feuilles du bas sautaient de
+hauteur quand un resultat changeait ou quand le clavier s'ouvrait ; la recherche partait avec la liste.
+
+Rendu : tests de widgets, polices du depot, densite 1, faux du depot (noms fictifs), aucune donnee
+personnelle reelle. Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/FLUIDITE-2 \
+    flutter test test/capture/fluidite_2_feuilles_capture_test.dart
+puis, pour griser la zone du clavier (le moteur de test ne le peint pas) : un script hors du depot
+qui remplit les 300 px du bas des images *_390_clavier_* et y ecrit « clavier simule : 300 px
+(viewInsets) ». Sous ce gris, la feuille n'est pas visible : c'est la zone que couvrirait le clavier.
+
+Nom : fluidite2_<feuille>_<vue>_<theme>_<etape>.png
+  feuilles : partage (exceptions de partage), exception_pause, rattacher (rattacher a une autre
+             famille), avis_public, coordonnees (pays du compte, y compris « aucun resultat »),
+             presentation_familles, pays_versement (panneau du candidat), coran (« Aller a »),
+             pays_telephone (liste des pays de l'inscription)
+  vues     : 390, 1280, 1440 ; 390_clavier (clavier de 300 ouvert sur le champ de recherche) ;
+             390_texte200 (texte a 200 %)
+  themes   : clair, sombre
+  etapes   : 1_ouverte, 2_<aucun|resultats|recherche>, 3_<famille_choisie|eleve_choisi>
+             rattacher, vues 390, 390_clavier et 390_texte200 seulement : 2b_premiere_ligne, la
+             liste defilee jusqu'au bouton de la premiere famille (ensureVisible, qui la place en
+             haut du corps), entre 2_resultats et 3_famille_choisie
+En plus : fluidite2_partage_ar_{390,1440}_clair_2_aucun (application en arabe, recherche latine).
+
+Lu sur chaque image (planches de 6 a 12 images, avant le commit) :
+- 1280 et 1440 : chaque boite est bornee a la largeur d'une boite (560) ; aucune carte de telephone
+  etiree. Ouverte, une boite a la taille de son contenu (arbitrage 3b), comme sur main ; elle ne
+  devient la fenetre entiere que si son contenu deborde (listes de pays, six familles trouvees,
+  regle DEFIL-FEUILLE-bis de main, a sens unique : elle reste a cette forme apres « aucun
+  resultat »), le contenu toujours dans une colonne de 560. pays_versement est un panneau lateral.
+- Une seule barre de defilement par feuille, celle du corps sous le titre et le champ fixes.
+- En-tete fixe : le titre et le seul champ, avec son aide sous lui, comme sur main (Coran : « Aller
+  a » ; Pause d'exception : « Deux lettres au moins. » ; Rattacher : « Un nom de famille ou un
+  prenom, deux signes au moins. »). Rattacher : le champ, son aide et « Chercher une famille » ; au
+  telephone, le bouton est sous le champ (le libelle est trop long pour la ligne) ; a 1280 et 1440,
+  sur la meme ligne.
+- Les phrases d'explication (Partage, Pause d'exception, Rattacher) sont en tete du corps, SOUS le
+  champ fixe ; sur main, elles etaient au-dessus du champ.
+- Croix « Fermer » de Rattacher (la Pause d'exception n'en a pas au telephone) : au telephone (390,
+  390_clavier, 390_texte200), a cote du titre a chaque etape (ouverte, resultats, premiere ligne,
+  famille choisie). Au bureau (1280, 1440), elle passe une fois dans le coin haut quand la boite devient la
+  fenetre entiere (regle de main, a sens unique) : visible entre 1_ouverte et 2_resultats.
+- Rattacher, famille choisie : le champ et le bouton restent au-dessus de « Famille choisie ». Apres
+  une image 2b, le corps garde sa position de defilement, ramenee au bas du contenu plus court :
+  3_famille_choisie montre alors le corps defile (390_clavier : la premiere ligne de la phrase est
+  au-dessus ; 390_texte200 : seule la fin de « Famille choisie : Benali 2 » se voit, « 2 »).
+- Rattacher 2b : a 390 et 390_clavier, le bouton de la premiere famille et son nom se voient sous le
+  champ fixe ; a 390_texte200, seul le bouton « Choisir cette famille » de la premiere famille se
+  voit sous le champ, son nom « Benali 1 · Karim » est au-dessus, sous l'en-tete.
+- Pause d'exception : les phrases sont en tete du corps avant et apres le choix de l'eleve ; l'eleve
+  choisi, le champ et son aide partent comme sur main.
+- 390_clavier : le champ est au-dessus du clavier dans toutes les feuilles, et au moins le debut
+  d'une ligne de liste se voit ou s'atteint en defilant. Ces images (390x844, clavier de 300) ne sont
+  pas en vue basse ; les cas en vue basse (375x667 clavier 260, 844x390 clavier 200, 390x844 a
+  200 % clavier 300) ne sont mesures que par test/widgets/feuille_clavier_test.dart, sans image.
+- 390_texte200 : aucun texte coupe ni debordement ; le corps defile sous le titre et le champ.
+
+Ce que ces images ne prouvent pas : le mouvement (mesure image par image dans
+test/widgets/feuille_fluidite_test.dart), le vrai clavier d'un telephone ou de la PWA, le rendu sur
+le telephone du directeur.

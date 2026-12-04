@@ -1,13 +1,17 @@
 // ACCUEIL-CANDIDAT (directeur, 20/11/2026) : l'onglet Messages de l'accueil
-// du candidat, en trois rubriques horizontales (`SelecteurSection`,
+// du candidat, en deux rubriques horizontales (`SelecteurSection`,
 // ONGLETS-1) :
 // - Messages : la conversation existante avec l'academie (`FilEnPlace`, le
 //   meme fil que la page Messages, employe sans le modifier) ; tant que la
 //   conversation n'est pas ouverte, l'entree existante
 //   (`EntreeMessagesCandidature`) l'ouvre a la demande du candidat ;
-// - Annonces : la grille des annonces (`AnnoncesCandidat`) ;
-// - A savoir (nom propose, a valider) : les emplacements des informations que
-//   les candidats n'ont pas (`ASavoirCandidat`).
+// - Annonces : la grille des annonces (`AnnoncesCandidat`).
+//
+// C4 CANDIDATS (directeur, 03/12/2026) : la rubrique « A savoir » est
+// retiree. Elle ne portait que le lien du guide (a trois gestes de l'accueil)
+// et deux emplacements « bientot » vides ; le guide est desormais la premiere
+// carte de l'onglet Dossier. Une ancienne adresse `section=savoir` ouvre
+// Messages (`depuis`).
 //
 // La rubrique est dans l'adresse (`/attente?onglet=messages&section=...`) :
 // recharger rend la meme rubrique.
@@ -42,10 +46,7 @@ enum SectionMessages {
   messages(null),
 
   /// Les annonces, en grille.
-  annonces('annonces'),
-
-  /// Ce que les candidats n'ont pas encore (interface seulement).
-  savoir('savoir');
+  annonces('annonces');
 
   const SectionMessages(this.parametre);
 
@@ -69,7 +70,6 @@ enum SectionMessages {
     return switch (this) {
       SectionMessages.messages => s.messages,
       SectionMessages.annonces => s.annonces,
-      SectionMessages.savoir => s.savoir,
     };
   }
 }
@@ -118,7 +118,7 @@ final FutureProvider<String?> filCandidatProvider =
       return possibles.single.filId;
     }, retry: (int retryCount, Object error) => null);
 
-/// Le selecteur des trois rubriques.
+/// Le selecteur des deux rubriques.
 class SelecteurMessages extends StatelessWidget {
   /// Cree le selecteur.
   const SelecteurMessages({

@@ -70,6 +70,7 @@ import 'salle_seance.dart'
     show BandeauSecours, EtatLocalSeance, RaccourcisPleinEcran;
 import 'telephone_plein_ecran.dart';
 import 'vue_seance.dart';
+import 'zone_protegee.dart' show ReserveFinSeance;
 import 'zone_support.dart'
     show SceneDeLaClasse, ZoneSupport, coteFlechesSalle, modeSceneDe;
 
@@ -277,6 +278,12 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
                       BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
                       ?alerte,
                     ],
+                    // FERMETURE-15, revue adverse finale du 04/12 (point 5) :
+                    // la place du bandeau de fin, au-dessus des panneaux et
+                    // de la page, le temps qu'il est visible ; rien ne passe
+                    // sur le contenu de la lecon. Hors de la couche de fin,
+                    // ou a 0 : aucune place.
+                    const ReserveFinSeance(),
                     Expanded(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1245,6 +1252,7 @@ class _Colonne extends ConsumerWidget {
       actions: actions,
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
+      imageRetenue: local.imageRetenue,
       nommee: true,
       colonne: true,
       raccourcis: raccourcis,

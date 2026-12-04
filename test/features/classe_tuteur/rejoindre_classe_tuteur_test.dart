@@ -32,7 +32,7 @@ const String _rendue = 's-rendue';
 
 /// L'horloge de la Classe, sans seance : porte ouverte depuis cinq minutes,
 /// ou le cours dans trois heures.
-SessionClockVM _horloge({required bool ouverte}) {
+SessionClockVM _horloge({required bool ouverte, Duration? avant}) {
   final DateTime debut = DateTime.utc(2026, 10, 25, 17);
   return SessionClockVM.depuisFenetre(
     fenetre: FenetreSeance(
@@ -42,7 +42,8 @@ SessionClockVM _horloge({required bool ouverte}) {
       graceApresFin: const Duration(minutes: 15),
     ),
     maintenantServeurUtc: debut.subtract(
-      ouverte ? const Duration(minutes: 15) : const Duration(hours: 3),
+      avant ??
+          (ouverte ? const Duration(minutes: 15) : const Duration(hours: 3)),
     ),
     sessionId: null,
     horlogeUtilisateur: const HorlogeAffichee(
@@ -59,12 +60,13 @@ Future<void> _monter(
   required String depart,
   required bool ouverte,
   required ConciergeMemoire concierge,
+  Duration? avant,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   late GoRouter routeur;
-  final SessionClockVM horloge = _horloge(ouverte: ouverte);
+  final SessionClockVM horloge = _horloge(ouverte: ouverte, avant: avant);
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
@@ -111,9 +113,15 @@ void main() {
     await _monter(tester, depart: classe, ouverte: true, concierge: concierge);
     final Finder bouton = find.byKey(BoutonRejoindreClasseAvecEleve.cle);
     expect(bouton, findsOneWidget);
+    // C1-FENETRE (arbitrage du pilote, 03/12/2026) : a T-15, avant-salle
+    // seule ; le bouton dit ce qu'il fait.
+    expect(
+      find.text(t.avantSalle.essayerAvec(prenom: 'Élève A1')),
+      findsOneWidget,
+    );
     expect(
       find.text(t.classe.seance.rejoindreAvec(prenom: 'Élève A1')),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text(t.classe.seance.aucune), findsNothing);
 
@@ -125,6 +133,45 @@ void main() {
     expect(tester.widget<SallePage>(salle).eleveId, _a1);
   });
 
+  testWidgets('C1-FENETRE : carte de la Classe et Accueil du tuteur, a T-4 le '
+      'bouton redevient « Rejoindre la salle avec {prenom} »', (
+    WidgetTester tester,
+  ) async {
+    for (final String depart in <String>[classe, Routes.tuteurAccueil]) {
+      await _monter(
+        tester,
+        depart: depart,
+        ouverte: true,
+        avant: const Duration(minutes: 4),
+        concierge: ConciergeMemoire(),
+      );
+      expect(
+        find.text(t.classe.seance.rejoindreAvec(prenom: 'Élève A1')),
+        findsOneWidget,
+        reason: depart,
+      );
+      expect(
+        find.text(t.avantSalle.essayerAvec(prenom: 'Élève A1')),
+        findsNothing,
+        reason: depart,
+      );
+    }
+  });
+
+  testWidgets('Accueil du tuteur, T-15 : « Essayer la caméra et le micro avec '
+      '{prenom} » (C1-FENETRE)', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      depart: Routes.tuteurAccueil,
+      ouverte: true,
+      concierge: ConciergeMemoire(),
+    );
+    expect(
+      find.text(t.avantSalle.essayerAvec(prenom: 'Élève A1')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('carte de la Classe : sans seance rendue, K-59 sous le bouton, '
       'pas de salle', (WidgetTester tester) async {
     final ConciergeMemoire concierge = ConciergeMemoire();
@@ -133,7 +180,7 @@ void main() {
     expect(concierge.appels, <String>[_classe]);
     expect(find.byType(SallePage), findsNothing);
     expect(find.byKey(BoutonRejoindreClasseAvecEleve.cleRefus), findsOneWidget);
-    expect(find.text(t.classe.entree.revenirAvant), findsWidgets);
+    expect(find.text(t.avantSalle.revenirAvant), findsWidgets);
   });
 
   testWidgets('carte de la Classe, porte fermee : aucun bouton, « aucune '

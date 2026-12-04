@@ -244,12 +244,26 @@ class _GroupePartageClasseEtat extends ConsumerState<GroupePartageClasse> {
   }
 
   void _ouvrirExceptions(BuildContext context) {
+    final l = t.admin.groupes.partage;
+    // FLUIDITE-2 : la recherche est l'en-tete fixe de la feuille, au-dessus
+    // de la liste qui defile. Arbitrage du pilote du 04/12/2026 (point 2) :
+    // le champ seul ; les deux phrases d'explication sont en tete du corps.
+    final TextEditingController recherche = TextEditingController();
     AppBottomSheet.ouvrir<void>(
       context,
-      titre: t.admin.groupes.partage.exceptionsTitre,
+      titre: l.exceptionsTitre,
+      // FLUIDITE-2 : la liste change a chaque recherche (serveur) ; la
+      // feuille garde sa hauteur au lieu de sauter.
+      hauteurPleine: true,
+      rechercheFixe: recherche,
+      enteteFixe: (BuildContext _) => LibererAvecLaFeuille(
+        objets: <ChangeNotifier>[recherche],
+        child: FeuilleExceptionsPartage.champRecherche(recherche),
+      ),
       constructeur: (BuildContext contexte) => FeuilleExceptionsPartage(
         classeId: widget.classeId,
         nomClasse: widget.nomClasse,
+        recherche: recherche,
         onModifie: () => ref.invalidate(partageClasseProvider(widget.classeId)),
       ),
     );
@@ -269,8 +283,28 @@ class FeuilleExceptionsPartage extends ConsumerStatefulWidget {
     required this.classeId,
     required this.nomClasse,
     required this.onModifie,
+    this.recherche,
     super.key,
   });
+
+  /// La cle du champ de recherche (tests).
+  static const Key rechercheKey = ValueKey<String>('partage-recherche-eleve');
+
+  /// Le champ de recherche d'un eleve, pose dans l'en-tete fixe de la
+  /// feuille (FLUIDITE-2) ; la feuille relit le serveur a chaque saisie.
+  static Widget champRecherche(TextEditingController recherche) {
+    final l = t.admin.groupes.partage;
+    return ChampRecherche(
+      cleChamp: rechercheKey,
+      controleur: recherche,
+      libelle: l.rechercheEleve,
+      aide: l.rechercheEleve,
+    );
+  }
+
+  /// La saisie de la recherche, posee hors de la feuille (en-tete fixe,
+  /// [champRecherche]). Nulle : la feuille pose son propre champ en tete.
+  final TextEditingController? recherche;
 
   /// La classe.
   final String classeId;
@@ -288,7 +322,13 @@ class FeuilleExceptionsPartage extends ConsumerStatefulWidget {
 
 class _FeuilleExceptionsPartageEtat
     extends ConsumerState<FeuilleExceptionsPartage> {
-  final TextEditingController _recherche = TextEditingController();
+  late final TextEditingController _recherche =
+      widget.recherche ?? TextEditingController();
+  late String _texteLu = _recherche.text;
+
+  /// La recherche de la derniere lecture reussie (vide : aucune) ; une liste
+  /// vide se dit alors « Personne ne correspond », jamais « classe vide ».
+  String _rechercheLue = '';
   final Map<String, PartageEleve> _eleves = <String, PartageEleve>{};
   Timer? _attente;
   Object? _erreur;
@@ -308,14 +348,25 @@ class _FeuilleExceptionsPartageEtat
   @override
   void initState() {
     super.initState();
+    _recherche.addListener(_surSaisie);
     unawaited(_lire());
   }
 
   @override
   void dispose() {
     _attente?.cancel();
-    _recherche.dispose();
+    _recherche.removeListener(_surSaisie);
+    // Une saisie venue de l'en-tete fixe est liberee avec la feuille.
+    if (widget.recherche == null) _recherche.dispose();
     super.dispose();
+  }
+
+  /// Une nouvelle saisie (pas un simple deplacement du curseur) relance la
+  /// recherche.
+  void _surSaisie() {
+    if (_recherche.text == _texteLu) return;
+    _texteLu = _recherche.text;
+    _chercher(_texteLu);
   }
 
   void _chercher(String _) {
@@ -333,17 +384,19 @@ class _FeuilleExceptionsPartageEtat
       _chargement = true;
       _erreur = null;
     });
+    final String recherche = _recherche.text;
     try {
       final PartageClasse p = await ref
           .read(portPartagePedagogiqueProvider)
           .partageClasse(
             classeId: widget.classeId,
-            recherche: _recherche.text.trim().isEmpty ? null : _recherche.text,
+            recherche: recherche.trim().isEmpty ? null : recherche,
           );
       if (!mounted) {
         return;
       }
       setState(() {
+        _rechercheLue = recherche.trim();
         _eleves
           ..clear()
           ..addEntries(
@@ -483,6 +536,14 @@ class _FeuilleExceptionsPartageEtat
           ),
         ],
       ];
+    } else if (_eleves.isEmpty && _rechercheLue.isNotEmpty) {
+      // FLUIDITE-2 (pilote, 04/12/2026, arbitrage 3) : une recherche sans
+      // resultat dit une phrase vraie ; cle commune de FORM-L2.
+      corps = <Widget>[
+        phrase(
+          t.commun.selecteurPersonne.aucunResultat(recherche: _rechercheLue),
+        ),
+      ];
     } else if (_eleves.isEmpty) {
       corps = <Widget>[phrase(l.classeVide)];
     } else {
@@ -511,14 +572,10 @@ class _FeuilleExceptionsPartageEtat
         Ecart.vMd,
         phrase(l.priorite),
         Ecart.vLg,
-        ChampRecherche(
-          cleChamp: const ValueKey<String>('partage-recherche-eleve'),
-          controleur: _recherche,
-          libelle: l.rechercheEleve,
-          aide: l.rechercheEleve,
-          onChange: _chercher,
-        ),
-        Ecart.vLg,
+        if (widget.recherche == null) ...<Widget>[
+          FeuilleExceptionsPartage.champRecherche(_recherche),
+          Ecart.vLg,
+        ],
         ...corps,
         Ecart.vMd,
         LocalFeedback(

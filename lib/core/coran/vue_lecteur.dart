@@ -24,6 +24,23 @@ enum EtatLecteur {
   indisponible,
 }
 
+/// Pourquoi la page est [EtatLecteur.indisponible] (CHARGEMENT-CODE-1,
+/// 03/12/2026, K-59) : une phrase vraie par cause, jamais « reseau » pour un
+/// refus du serveur. La police de l'edition a son propre etat, a part.
+enum CauseEchecPage {
+  /// Aucune reponse : le transport a echoue.
+  reseau,
+
+  /// Le serveur a repondu par un refus.
+  serveur,
+
+  /// Le fichier recu n'est pas celui attendu : il n'a pas ete utilise.
+  integrite,
+
+  /// On ne sait pas : la phrase ne dit aucune cause.
+  inconnue,
+}
+
 /// Un bloc de page : une sourate, et les versets qu'elle occupe ici.
 ///
 /// **Une page du mushaf porte souvent deux sourates**, la fin de l'une et le
@@ -77,6 +94,7 @@ class VueLecteur {
     required this.repriseProposee,
     this.juzNumero,
     this.position,
+    this.causeEchec,
   });
 
   /// Calcule ce que le lecteur doit montrer.
@@ -84,6 +102,9 @@ class VueLecteur {
   /// [page] vaut `null` tant qu'elle n'est pas arrivee **et** quand la lecture
   /// a echoue : c'est [chargementEnCours] qui separe les deux, et c'est
   /// volontairement le seul role de ce parametre.
+  ///
+  /// [causeEchec] dit pourquoi la lecture a echoue, quand on le sait ; une
+  /// page indisponible sans cause connue porte [CauseEchecPage.inconnue].
   factory VueLecteur.depuis({
     required int pageDemandee,
     required PageCoran? page,
@@ -91,6 +112,7 @@ class VueLecteur {
     required List<Sourate>? sourates,
     required PositionLecture? position,
     int nombrePages = pagesMushafMedine,
+    CauseEchecPage? causeEchec,
   }) {
     final int bornee = pageDemandee.clamp(1, nombrePages);
 
@@ -118,11 +140,17 @@ class VueLecteur {
       // « Reprendre » qui ramene a la page deja ouverte est une promesse vide,
       // et il occuperait la place la plus visible de l'ecran pour rien.
       repriseProposee: position != null && position.page != bornee,
+      causeEchec: etat == EtatLecteur.indisponible
+          ? causeEchec ?? CauseEchecPage.inconnue
+          : null,
     );
   }
 
   /// L'etat courant.
   final EtatLecteur etat;
+
+  /// Pourquoi la page est indisponible ; `null` dans les autres etats.
+  final CauseEchecPage? causeEchec;
 
   /// La page reellement affichee, bornee a l'edition.
   final int pageAffichee;

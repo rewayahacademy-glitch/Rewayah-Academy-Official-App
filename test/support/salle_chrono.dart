@@ -89,6 +89,7 @@ List<Override> surchargesSalleChrono(
   DateTime Function()? horloge,
   List<Override> autres = const <Override>[],
   bool moderer = false,
+  AccesSalle? acces,
 }) {
   final DateTime t0 = (maintenant ?? DateTime.now().toUtc()).subtract(
     const Duration(minutes: 52),
@@ -107,7 +108,7 @@ List<Override> surchargesSalleChrono(
     ),
     servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
     serviceVideoProvider.overrideWithValue(
-      FauxServiceVideo(acces0: _acces(role, moderer: moderer)),
+      FauxServiceVideo(acces0: acces ?? _acces(role, moderer: moderer)),
     ),
     moteurSalleProvider.overrideWithValue(moteur),
     servicePresenceProvider.overrideWithValue(

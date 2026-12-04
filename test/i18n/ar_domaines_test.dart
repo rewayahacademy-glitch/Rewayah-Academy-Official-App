@@ -58,6 +58,8 @@ const Map<String, int> _domaines = <String, int>{
   'eleve': 55,
   'presence': 20,
   'priere': 10,
+  // C1-FENETRE (03/12/2026) : l'avant-salle, de T-20 a T-5.
+  'avantSalle': 40,
   // AR-FAMILLE-1.
   'compte': 180,
   // Menage du 17/10 (passation point 8) : les libelles orphelins des
@@ -180,6 +182,10 @@ const Map<String, int> _domaines = <String, int>{
   'cy': 150,
   // C6-CHARGEMENT (03/12/2026) : l'ouverture et la mise a jour avec Praxis.
   'chargementPraxis': 5,
+  // C4 CANDIDATS (03/12/2026) : la carte du guide de l'enseignant du candidat.
+  'guideCandidat': 5,
+  // VIDEO-SOBRE (directeur, 03/12/2026) : la camera eteinte pendant le partage.
+  'videoSobre': 1,
   // NOS-ENSEIGNANTS (DRAPEAUX-ENSEIGNANTS, 03/12/2026) : la page des
   // enseignants et sa fiche.
   'nosEnseignants': 45,

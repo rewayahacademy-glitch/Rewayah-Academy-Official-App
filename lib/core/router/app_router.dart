@@ -1010,7 +1010,8 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 builder: (BuildContext _, GoRouterState _) => PageDifferee(
                   cle: 'd_mushaf_page',
                   charger: d_mushaf_page.loadLibrary,
-                  construire: () => d_mushaf_page.MushafPage(),
+                  // Route de l'eleve : ses phrases suivent son registre.
+                  construire: () => d_mushaf_page.MushafPage(pourEleve: true),
                 ),
               ),
               // N2 (E1) : Ma classe de l'eleve adulte, sous Apprendre. Apres le
@@ -3538,6 +3539,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 eleveId: billet?.eleveId,
                 interfaceGuidee: billet?.interfaceGuidee ?? false,
                 retour: billet?.retour,
+                tutoiement: billet?.tutoiement ?? false,
               ),
             ),
           );

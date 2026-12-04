@@ -11,15 +11,21 @@ import 'concierge_seance.dart';
 /// change). Inconnu alors que la fenetre d'entree est ouverte : le concierge
 /// (`seance_a_rejoindre`) rend la seance, creee si elle manquait, puis
 /// [entrer] avec elle. Sans seance rendue, ou refus : ce qui manque et quoi
-/// faire (K-59, « … Revenez 20 minutes avant l'heure du cours. ») ; panne :
+/// faire (K-59, `avantSalle.revenirAvant` : l'avant-salle des 20 minutes,
+/// la classe 5 minutes avant, C1-FENETRE du 03/12/2026) ; panne :
 /// la phrase existante de la seance illisible. La phrase est retenue par Classe
 /// ([refusEntreeProvider]), dite sous le bouton par l'hote et annoncee ; le
 /// bouton reste actif, un nouvel appui redemande.
+///
+/// [tutoiement] : la regle de l'ecran qui appelle (eleve mineur ou en
+/// Interface guidee) ; le refus le tutoie alors (revue finale du pilote,
+/// 04/12/2026, point 4).
 Future<void> rejoindreClasse(
   BuildContext contexte, {
   required String groupeId,
   required String? sessionId,
   required void Function(String sessionId) entrer,
+  bool tutoiement = false,
 }) async {
   final ProviderContainer conteneur = ProviderScope.containerOf(
     contexte,
@@ -32,6 +38,9 @@ Future<void> rejoindreClasse(
     entrer(sessionId);
     return;
   }
+  final String revenirAvant = tutoiement
+      ? t.avantSalle.tu.revenirAvant
+      : t.avantSalle.revenirAvant;
   String phrase;
   try {
     final String? rendue = await conteneur
@@ -41,9 +50,9 @@ Future<void> rejoindreClasse(
       if (contexte.mounted) entrer(rendue);
       return;
     }
-    phrase = t.classe.entree.revenirAvant;
+    phrase = revenirAvant;
   } on RefusConcierge {
-    phrase = t.classe.entree.revenirAvant;
+    phrase = revenirAvant;
   } on Object {
     phrase = t.classe.entree.indisponible;
   }
