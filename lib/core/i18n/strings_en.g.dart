@@ -15023,6 +15023,52 @@ class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
 	@override String priseAutre({required Object nom}) => 'Taken on by ${nom}.';
 	@override String get priseNonConfirmee => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.';
 	@override String get raison => 'What the family said';
+	@override String get contexte => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.';
+	@override String get retour => 'Back to the requests';
+	@override String get sansDonnees => 'the request';
+	@override String get introuvable => 'This request no longer exists, or you are not allowed to see it.';
+	@override String get eleve => 'The student';
+	@override String get famille => 'The family';
+	@override String get creneau => 'The requested slot';
+	@override String get historique => 'What has already been done';
+	@override String get gestes => 'Actions';
+	@override String get groupe => 'Requests for the same slot';
+	@override String age({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} year old',
+		other: '${n} years old',
+	);
+	@override String get ageCle => 'Age';
+	@override String get genre => 'Gender';
+	@override late final _Traductions$cy$detail$genres$en genres = _Traductions$cy$detail$genres$en._(_root);
+	@override String get niveau => 'Level declared by the family';
+	@override String get matricule => 'Student number';
+	@override String get langueCours => 'Course language';
+	@override String get tranche => 'Age group';
+	@override String get titulaire => 'Account holder';
+	@override String get langueFamille => 'Family language';
+	@override String get fuseau => 'Family time zone';
+	@override String get courriel => 'Email';
+	@override String get whatsapp => 'WhatsApp';
+	@override String get contactReserve => 'Contact details are shown only to people who are allowed to see them.';
+	@override String get contactAucun => 'No contact details are recorded for this family.';
+	@override String get dossierFamille => 'Open the family page';
+	@override String recue({required Object date}) => 'Received on ${date}';
+	@override String get recueCle => 'Received';
+	@override String get aLaMinute => 'This slot falls on a specific minute: it is not grouped with other requests yet. To open a class with other families, propose a slot on the hour.';
+	@override String get proposition => 'Slot proposed to the family';
+	@override String get sansGroupe => 'No other request for this slot yet.';
+	@override String get uneFamille => 'Only one family has requested this slot: the class is waiting for another family before it can open.';
+	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} family',
+		other: '${n} families',
+	);
+	@override String get tronquees => 'Only the 50 oldest are shown.';
+	@override String get creerPossible => 'This slot has enough requests, from several families: the class can open.';
+	@override String cetteDemande({required Object prenom}) => '${prenom}, this request';
+	@override late final _Traductions$cy$detail$hist$en hist = _Traductions$cy$detail$hist$en._(_root);
+	@override String histPar({required Object par}) => 'by ${par}';
+	@override String get histAgent => 'by an agent';
+	@override String get aucunGeste => 'No action is possible on this request for now.';
 }
 
 // Path: cy.proposer
@@ -15049,6 +15095,7 @@ class _Traductions$cy$proposer$en extends Traductions$cy$proposer$fr {
 	@override String get envoyer => 'Propose this slot';
 	@override String get fait => 'Slot proposed. The family is told.';
 	@override String incomplet({required Object total}) => 'Choose ${total} days and a time.';
+	@override String get minuteContexte => 'A slot on a specific minute is not grouped with other requests yet.';
 }
 
 // Path: cy.fermer
@@ -15123,6 +15170,11 @@ class _Traductions$cy$notifications$en extends Traductions$cy$notifications$fr {
 	@override String contreProposeCreneau({required Object creneau}) => 'The administration proposes another slot: ${creneau}. Answer in the app.';
 	@override String get placesDisponibles => 'Places are free in the showcase. Choose a slot.';
 	@override String placesDisponiblesPour({required Object prenom}) => 'Places are free in the showcase for ${prenom}. Choose a slot.';
+	@override String demandesAttendent({required Object nb, required Object heures}) => '${nb} requests have been waiting to be taken on for more than ${heures} hours.';
+	@override String demandesAttendentSans({required Object nb}) => '${nb} requests are waiting to be taken on.';
+	@override String reponses({required Object nb, required Object acceptees, required Object refusees}) => '${nb} family answers to proposed slots (accepted: ${acceptees}, declined: ${refusees}).';
+	@override String reponsesSans({required Object nb}) => '${nb} family answers to proposed slots.';
+	@override String demandesAnnulees({required Object nb}) => '${nb} requests already taken on were withdrawn by their family.';
 }
 
 // Path: cy.gestes
@@ -28076,6 +28128,37 @@ class _Traductions$nomsDoubles$verif$lien$en extends Traductions$nomsDoubles$ver
 	@override String get grandParent => 'grandparent';
 	@override String get oncleTante => 'uncle or aunt';
 	@override String get frereSoeur => 'brother or sister';
+}
+
+// Path: cy.detail.genres
+class _Traductions$cy$detail$genres$en extends Traductions$cy$detail$genres$fr {
+	_Traductions$cy$detail$genres$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get garcon => 'Boy';
+	@override String get fille => 'Girl';
+	@override String get homme => 'Man';
+	@override String get femme => 'Woman';
+}
+
+// Path: cy.detail.hist
+class _Traductions$cy$detail$hist$en extends Traductions$cy$detail$hist$fr {
+	_Traductions$cy$detail$hist$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get envoyee => 'Request sent by the family';
+	@override String get prendreEnCharge => 'Taken on';
+	@override String get contreProposer => 'Other slot proposed';
+	@override String get reponse => 'The family\'s answer';
+	@override String get fermer => 'Request closed';
+	@override String get inviter => 'Invitation to choose in the showcase';
+	@override String get placer => 'Placed in the chosen class';
+	@override String get creerClasse => 'Class created with this request';
+	@override String get autre => 'Action recorded';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -51217,6 +51300,57 @@ extension on TraductionsEn {
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Taken on by ${nom}.',
 			'cy.detail.priseNonConfirmee' => 'Taking it on is not confirmed: the server did not answer. It will be done again next time you open it.',
 			'cy.detail.raison' => 'What the family said',
+			'cy.detail.contexte' => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.',
+			'cy.detail.retour' => 'Back to the requests',
+			'cy.detail.sansDonnees' => 'the request',
+			'cy.detail.introuvable' => 'This request no longer exists, or you are not allowed to see it.',
+			'cy.detail.eleve' => 'The student',
+			'cy.detail.famille' => 'The family',
+			'cy.detail.creneau' => 'The requested slot',
+			'cy.detail.historique' => 'What has already been done',
+			'cy.detail.gestes' => 'Actions',
+			'cy.detail.groupe' => 'Requests for the same slot',
+			'cy.detail.age' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} year old', other: '${n} years old', ), 
+			'cy.detail.ageCle' => 'Age',
+			'cy.detail.genre' => 'Gender',
+			'cy.detail.genres.garcon' => 'Boy',
+			'cy.detail.genres.fille' => 'Girl',
+			'cy.detail.genres.homme' => 'Man',
+			'cy.detail.genres.femme' => 'Woman',
+			'cy.detail.niveau' => 'Level declared by the family',
+			'cy.detail.matricule' => 'Student number',
+			'cy.detail.langueCours' => 'Course language',
+			'cy.detail.tranche' => 'Age group',
+			'cy.detail.titulaire' => 'Account holder',
+			'cy.detail.langueFamille' => 'Family language',
+			'cy.detail.fuseau' => 'Family time zone',
+			'cy.detail.courriel' => 'Email',
+			'cy.detail.whatsapp' => 'WhatsApp',
+			'cy.detail.contactReserve' => 'Contact details are shown only to people who are allowed to see them.',
+			'cy.detail.contactAucun' => 'No contact details are recorded for this family.',
+			'cy.detail.dossierFamille' => 'Open the family page',
+			'cy.detail.recue' => ({required Object date}) => 'Received on ${date}',
+			'cy.detail.recueCle' => 'Received',
+			'cy.detail.aLaMinute' => 'This slot falls on a specific minute: it is not grouped with other requests yet. To open a class with other families, propose a slot on the hour.',
+			'cy.detail.proposition' => 'Slot proposed to the family',
+			'cy.detail.sansGroupe' => 'No other request for this slot yet.',
+			'cy.detail.uneFamille' => 'Only one family has requested this slot: the class is waiting for another family before it can open.',
+			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} family', other: '${n} families', ), 
+			'cy.detail.tronquees' => 'Only the 50 oldest are shown.',
+			'cy.detail.creerPossible' => 'This slot has enough requests, from several families: the class can open.',
+			'cy.detail.cetteDemande' => ({required Object prenom}) => '${prenom}, this request',
+			'cy.detail.hist.envoyee' => 'Request sent by the family',
+			'cy.detail.hist.prendreEnCharge' => 'Taken on',
+			'cy.detail.hist.contreProposer' => 'Other slot proposed',
+			'cy.detail.hist.reponse' => 'The family\'s answer',
+			'cy.detail.hist.fermer' => 'Request closed',
+			'cy.detail.hist.inviter' => 'Invitation to choose in the showcase',
+			'cy.detail.hist.placer' => 'Placed in the chosen class',
+			'cy.detail.hist.creerClasse' => 'Class created with this request',
+			'cy.detail.hist.autre' => 'Action recorded',
+			'cy.detail.histPar' => ({required Object par}) => 'by ${par}',
+			'cy.detail.histAgent' => 'by an agent',
+			'cy.detail.aucunGeste' => 'No action is possible on this request for now.',
 			'cy.proposer.titre' => 'Propose another slot',
 			'cy.proposer.contexte' => ({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).',
 			'cy.proposer.jourRang' => ({required Object rang, required Object total}) => 'Day ${rang} of ${total}',
@@ -51232,6 +51366,7 @@ extension on TraductionsEn {
 			'cy.proposer.envoyer' => 'Propose this slot',
 			'cy.proposer.fait' => 'Slot proposed. The family is told.',
 			'cy.proposer.incomplet' => ({required Object total}) => 'Choose ${total} days and a time.',
+			'cy.proposer.minuteContexte' => 'A slot on a specific minute is not grouped with other requests yet.',
 			'cy.fermer.titre' => 'Close the request',
 			'cy.fermer.contexte' => 'The family reads this reason. The request is never deleted.',
 			'cy.fermer.motif' => 'Reason for closing',
@@ -51269,6 +51404,11 @@ extension on TraductionsEn {
 			'cy.notifications.contreProposeCreneau' => ({required Object creneau}) => 'The administration proposes another slot: ${creneau}. Answer in the app.',
 			'cy.notifications.placesDisponibles' => 'Places are free in the showcase. Choose a slot.',
 			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Places are free in the showcase for ${prenom}. Choose a slot.',
+			'cy.notifications.demandesAttendent' => ({required Object nb, required Object heures}) => '${nb} requests have been waiting to be taken on for more than ${heures} hours.',
+			'cy.notifications.demandesAttendentSans' => ({required Object nb}) => '${nb} requests are waiting to be taken on.',
+			'cy.notifications.reponses' => ({required Object nb, required Object acceptees, required Object refusees}) => '${nb} family answers to proposed slots (accepted: ${acceptees}, declined: ${refusees}).',
+			'cy.notifications.reponsesSans' => ({required Object nb}) => '${nb} family answers to proposed slots.',
+			'cy.notifications.demandesAnnulees' => ({required Object nb}) => '${nb} requests already taken on were withdrawn by their family.',
 			'cy.gestes.traiter' => 'Handle the requests',
 			'cy.gestes.voirVitrine' => 'See the showcase',
 			'cy.famille.etudiee' => 'The administration is looking at your request.',

@@ -177,9 +177,12 @@ DO $cas$ DECLARE adm uuid; ens uuid; nuit uuid; jour uuid; tot uuid; f uuid; e u
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('4-nuit', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
--- ===== 4d : la mixite des enfants (D4) : fermee par defaut, ouverte par le reglage
+-- ===== 4d : la mixite des enfants (D4) : fermee par le reglage, ouverte par le reglage
+-- Depuis #796 (directeur, 03/12/2026 : "Oui Garde mixite"), le reglage classes.mixite_enfants est ouvert par defaut :
+-- le cas la ferme lui-meme avant de verifier qu'une classe mixte d'enfants n'est pas montree.
 DO $cas$ DECLARE adm uuid; ens uuid; mixte uuid; f uuid; e uuid; g uuid; r jsonb; BEGIN
   adm := pg_temp.admin(); ens := pg_temp.mk_ens('female', ARRAY['francais']);
+  PERFORM pg_temp.regler('classes.mixite_enfants', 'false'::jsonb);
   mixte := pg_temp.mk_classe('Mixte enfants', 'enfant', 'indetermine', 'francais', 'lecture_lente', ARRAY[1], ARRAY[18], 'Europe/Paris', 5, ens, true);
   PERFORM pg_temp.remplir(mixte, 1, 'female');
   f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
