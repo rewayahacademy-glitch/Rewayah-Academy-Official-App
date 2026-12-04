@@ -2680,6 +2680,113 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    // Revue adverse du 04/12 (K) : la cloche a travers la vraie salle, pour
+    // ceux dont la fin n'est servie que par fin_prevue_a (ni liste de
+    // seances, ni coupure), et la reconnexion sans demontage.
+    AccesSalle accesFinSeule(String role, DateTime finPrevue) {
+      final AccesSalle a = _acces(role);
+      return AccesSalle(
+        urlServeur: a.urlServeur,
+        jeton: a.jeton,
+        nomSalle: a.nomSalle,
+        fournisseur: a.fournisseur,
+        role: a.role,
+        capacites: a.capacites,
+        expireLe: a.expireLe,
+        finPrevueUtc: finPrevue,
+      );
+    }
+
+    List<Override> surchargesCloche(
+      _ClocheSalle cloche,
+      DateTime Function() horloge,
+    ) => <Override>[
+      horlogeChronoProvider.overrideWithValue(horloge),
+      heureServeurConnueProvider.overrideWithValue(true),
+      joueurClocheProvider.overrideWithValue(cloche),
+      memoireClochesProvider.overrideWithValue(
+        MemoireClochesAppareil(
+          lire: (String _) => null,
+          ecrire: (String _, String _) {},
+        ),
+      ),
+    ];
+
+    for (final (AppRole compte, String jeton) in <(AppRole, String)>[
+      (AppRole.guardian, 'guardian_observer'),
+      (AppRole.admin, 'admin_masked'),
+    ]) {
+      testWidgets('K : $jeton, fin servie seulement par fin_prevue_a : la '
+          'cloche sonne une fois a la fin prevue', (WidgetTester tester) async {
+        final DateTime fin = DateTime.utc(2026, 12, 3, 18);
+        DateTime maintenant = fin.subtract(const Duration(seconds: 2));
+        final _ClocheSalle cloche = _ClocheSalle();
+        final _MoteurFermeture moteur = _MoteurFermeture();
+        await _monterSalle(
+          tester,
+          surcharges: <Override>[
+            ..._surcharges(
+              video: FauxServiceVideo(acces0: accesFinSeule(jeton, fin)),
+              moteur: moteur,
+              preVol: FauxServicePreVol(microDisponible: false),
+              role: compte,
+            ),
+            ...surchargesCloche(cloche, () => maintenant),
+          ],
+        );
+        moteur.poser(EtatSalle.connecte);
+        await tester.pumpAndSettle();
+        expect(cloche.sonneries, 0);
+        maintenant = fin;
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+        expect(cloche.sonneries, 1);
+        expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+        maintenant = fin.add(const Duration(seconds: 30));
+        await tester.pump(const Duration(seconds: 28));
+        expect(cloche.sonneries, 1);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('K : reconnexion sans demontage (PhaseSalle.reconnexion) '
+        'juste apres la fin : pas de seconde cloche', (
+      WidgetTester tester,
+    ) async {
+      final DateTime fin = DateTime.utc(2026, 12, 3, 18);
+      DateTime maintenant = fin.subtract(const Duration(seconds: 1));
+      final _ClocheSalle cloche = _ClocheSalle();
+      final _MoteurFermeture moteur = _MoteurFermeture();
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: FauxServiceVideo(acces0: accesFinSeule('student', fin)),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+          ),
+          ...surchargesCloche(cloche, () => maintenant),
+        ],
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      maintenant = fin;
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(cloche.sonneries, 1);
+      // Le reseau tombe puis revient, la salle n'est pas demontee.
+      moteur.poser(EtatSalle.reconnexion);
+      maintenant = fin.add(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byType(SallePage), findsOneWidget);
+      moteur.poser(EtatSalle.connecte);
+      maintenant = fin.add(const Duration(seconds: 4));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(cloche.sonneries, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('FERMETURE-15 : reseau coupe a coupure - 30 s, la salle de '
         'l enseignant se quitte d elle-meme et le cahier s affiche, sans '
         'Classe lue (depassement de 10 min servi par le serveur)', (
@@ -5568,6 +5675,17 @@ class _MoteurOuvertAilleurs extends FauxMoteurSalle implements MotifEchecSalle {
 
 /// FERMETURE-SALLE : un moteur qui sait dire que le serveur a ferme la salle,
 /// et qui annonce les droits que le serveur change.
+/// Revue adverse du 04/12 (K) : une cloche qui compte, sans son.
+class _ClocheSalle implements JoueurCloche {
+  int sonneries = 0;
+
+  @override
+  Future<bool> sonner() async {
+    sonneries++;
+    return true;
+  }
+}
+
 class _MoteurFermeture extends FauxMoteurSalle
     implements FermetureParLeServeur, DroitsPublicationVivants {
   @override

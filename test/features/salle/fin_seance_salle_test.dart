@@ -801,4 +801,161 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   });
+
+  // Revue adverse du 04/12 (K) : les cas de la cloche qui manquaient.
+  group('K : la cloche, cas limites', () {
+    setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+    /// Un conteneur propre au test : la couche se remonte dedans sans perdre
+    /// son etat (meme position dans l'arbre).
+    ProviderContainer conteneurDe(_Horloge horloge, _ClocheFactice cloche) {
+      final ProviderContainer c = ProviderContainer(
+        overrides: <Override>[
+          horlogeChronoProvider.overrideWithValue(horloge.lire),
+          heureServeurConnueProvider.overrideWithValue(true),
+          joueurClocheProvider.overrideWithValue(cloche),
+          memoireClochesProvider.overrideWithValue(memoireClochesVierge()),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    Future<void> poser(
+      WidgetTester tester,
+      ProviderContainer c, {
+      FinDeSalle? fin,
+      bool actif = true,
+    }) async {
+      fixerVueCapture(tester, const Size(412, 900), 1);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: hoteCapture(
+            CoucheFinSeance(
+              seanceId: 's1',
+              fin: fin,
+              enseignant: false,
+              actif: actif,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    final FinDeSalle finServie = FinDeSalle.depuisBornes(_bornes(15));
+
+    testWidgets('l\'horloge avance seconde par seconde de fin - 5 s a fin + '
+        '15 s : la cloche sonne une fois, a la seconde de la fin', (
+      WidgetTester tester,
+    ) async {
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 5)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      await poser(tester, conteneurDe(horloge, cloche), fin: finServie);
+      for (int s = -4; s <= 15; s++) {
+        await _avancer(tester, horloge, const Duration(seconds: 1));
+        expect(cloche.sonneries, s < 0 ? 0 : 1, reason: 'fin ${s}s');
+        if (s == 0) {
+          expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('actif qui passe de faux a vrai a fin + 3 s : la cloche '
+        'sonne une fois ; faux puis vrai encore : pas de seconde cloche', (
+      WidgetTester tester,
+    ) async {
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 2)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      final ProviderContainer c = conteneurDe(horloge, cloche);
+      await poser(tester, c, fin: finServie, actif: false);
+      await _avancer(tester, horloge, const Duration(seconds: 5));
+      expect(cloche.sonneries, 0, reason: 'hors de la salle a la fin');
+      await poser(tester, c, fin: finServie);
+      expect(cloche.sonneries, 1);
+      await poser(tester, c, fin: finServie, actif: false);
+      await _avancer(tester, horloge, const Duration(seconds: 2));
+      await poser(tester, c, fin: finServie);
+      expect(cloche.sonneries, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('actif qui passe de faux a vrai a fin + 11 s : pas de '
+        'cloche, la phrase de fin seulement', (WidgetTester tester) async {
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 2)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      final ProviderContainer c = conteneurDe(horloge, cloche);
+      await poser(tester, c, fin: finServie, actif: false);
+      await _avancer(tester, horloge, const Duration(seconds: 13));
+      await poser(tester, c, fin: finServie);
+      expect(cloche.sonneries, 0);
+      expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('la fin passe de null a servie a fin + 3 s : la cloche '
+        'sonne une fois', (WidgetTester tester) async {
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 2)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      final ProviderContainer c = conteneurDe(horloge, cloche);
+      await poser(tester, c);
+      await _avancer(tester, horloge, const Duration(seconds: 5));
+      expect(cloche.sonneries, 0, reason: 'aucune fin connue');
+      expect(find.byKey(CoucheFinSeance.cleFinie), findsNothing);
+      await poser(tester, c, fin: finServie);
+      expect(cloche.sonneries, 1);
+      await _avancer(tester, horloge, const Duration(seconds: 20));
+      expect(cloche.sonneries, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    for (final (int apres, int attendu) in <(int, int)>[(9, 1), (11, 0)]) {
+      testWidgets('entree dans la salle a fin + $apres s : '
+          '${attendu == 1 ? 'la cloche sonne' : 'elle ne sonne pas'}', (
+        WidgetTester tester,
+      ) async {
+        final _Horloge horloge = _Horloge(_fin.add(Duration(seconds: apres)));
+        final _ClocheFactice cloche = _ClocheFactice();
+        await poser(tester, conteneurDe(horloge, cloche), fin: finServie);
+        expect(cloche.sonneries, attendu);
+        expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+        await _avancer(tester, horloge, const Duration(seconds: 30));
+        expect(cloche.sonneries, attendu);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('mouvement reduit : la cloche sonne et la phrase de fin '
+        's\'affiche, sans animation', (WidgetTester tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 1)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      await poser(tester, conteneurDe(horloge, cloche), fin: finServie);
+      horloge.maintenant = _fin;
+      await tester.pump(const Duration(seconds: 1));
+      // Sans mouvement, la phrase est la des la premiere image.
+      await tester.pump();
+      expect(cloche.sonneries, 1);
+      expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
 }
