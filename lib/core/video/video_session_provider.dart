@@ -149,10 +149,10 @@ class AccesSalle {
       expireLe:
           DateTime.tryParse(json['expire_le'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
-      finPrevueUtc: DateTime.tryParse(
-        json['fin_prevue_a'] as String? ?? '',
-      )?.toUtc(),
-      coupureUtc: DateTime.tryParse(json['coupure_a'] as String? ?? '')?.toUtc(),
+      finPrevueUtc: DateTime.tryParse(json['fin_prevue_a'] as String? ?? '')
+          ?.toUtc(),
+      coupureUtc: DateTime.tryParse(json['coupure_a'] as String? ?? '')
+          ?.toUtc(),
     );
   }
 
@@ -817,6 +817,13 @@ abstract interface class FermetureParLeServeur {
   /// n'est pas connue. Le moteur s'en sert seulement pour demander au serveur,
   /// a ce moment-la, de relire la regle : il ne ferme rien lui-meme.
   set finPorteUtc(DateTime? fin);
+
+  /// FERMETURE-15 (revue du pilote du 04/12/2026, points 4 et 10) : quitte la
+  /// salle sur cet appareil comme si le serveur l'avait fermee (heure de la
+  /// coupure passee sans nouvelle du serveur, reseau coupe ; ou porte de la
+  /// seance fermee pour de bon). [salleFermee] devient vrai et l'etat passe a
+  /// `echec` : l'ecran de fin de chaque role prend la main. Sans reseau aussi.
+  Future<void> fermerLocalement();
 }
 
 /// ENTREE-ROBUSTE (directeur, 12/11/2026, point 11) : le navigateur bloque la

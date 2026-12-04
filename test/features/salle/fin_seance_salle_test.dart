@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
     show horlogeChronoProvider;
@@ -52,16 +53,19 @@ Future<void> _monter(
   WidgetTester tester, {
   required _Horloge horloge,
   required _ClocheFactice cloche,
-  required BornesChrono bornes,
+  BornesChrono? bornes,
+  FinDeSalle? fin,
   bool enseignant = false,
   ProviderContainer? conteneur,
   String seanceId = 's1',
+  VoidCallback? surCoupure,
 }) async {
   fixerVueCapture(tester, const Size(412, 900), 1);
   final Widget couche = CoucheFinSeance(
     seanceId: seanceId,
-    bornes: bornes,
+    fin: fin ?? FinDeSalle.depuisBornes(bornes!),
     enseignant: enseignant,
+    surCoupure: surCoupure,
     child: const SizedBox.expand(),
   );
   // Avec [conteneur], la salle se remonte dans le meme conteneur que la
@@ -99,9 +103,9 @@ void main() {
     test('grace 15 : finie a la fin, avertissement a coupure - 5 min, '
         'compte a rebours a coupure - 60 s, coupure a fin + 15', () {
       final BornesChrono b = _bornes(15);
-      expect(heureDeCoupure(b), _fin.add(const Duration(minutes: 15)));
+      expect(b.finDepassementUtc, _fin.add(const Duration(minutes: 15)));
       PhaseFinSalle a(Duration apresFin) =>
-          phaseFinSalle(b, _fin.add(apresFin));
+          phaseFinSalle(FinDeSalle.depuisBornes(b), _fin.add(apresFin));
       expect(a(const Duration(seconds: -1)), PhaseFinSalle.avant);
       expect(a(Duration.zero), PhaseFinSalle.finie);
       expect(a(const Duration(minutes: 9, seconds: 59)), PhaseFinSalle.finie);
@@ -120,8 +124,8 @@ void main() {
         final BornesChrono b = _bornes(grace);
         final DateTime coupure = _fin.add(Duration(minutes: grace));
         // La coupure, c'est l'arret du chrono.
-        expect(heureDeCoupure(b), b.finDepassementUtc);
-        expect(heureDeCoupure(b), coupure);
+        expect(b.finDepassementUtc, b.finDepassementUtc);
+        expect(b.finDepassementUtc, coupure);
         const Duration seconde = Duration(seconds: 1);
         expect(
           ChronoSeance.a(b, coupure.subtract(seconde)).phase,
@@ -129,28 +133,40 @@ void main() {
         );
         expect(ChronoSeance.a(b, coupure).phase, PhaseChrono.prevuEcoule);
         expect(
-          phaseFinSalle(b, coupure.subtract(seconde)),
+          phaseFinSalle(FinDeSalle.depuisBornes(b), coupure.subtract(seconde)),
           isNot(PhaseFinSalle.coupure),
         );
-        expect(phaseFinSalle(b, coupure), PhaseFinSalle.coupure);
+        expect(
+          phaseFinSalle(FinDeSalle.depuisBornes(b), coupure),
+          PhaseFinSalle.coupure,
+        );
         // Le bandeau des cinq minutes, sur la meme heure.
         final DateTime bandeau = coupure.subtract(const Duration(minutes: 5));
         expect(
-          phaseFinSalle(b, bandeau.subtract(seconde)),
+          phaseFinSalle(FinDeSalle.depuisBornes(b), bandeau.subtract(seconde)),
           PhaseFinSalle.finie,
         );
-        expect(phaseFinSalle(b, bandeau), PhaseFinSalle.avertissement);
+        expect(
+          phaseFinSalle(FinDeSalle.depuisBornes(b), bandeau),
+          PhaseFinSalle.avertissement,
+        );
       }
     });
 
     test('sans depassement, tout tombe a la fin prevue', () {
       final BornesChrono b = _bornes(0);
-      expect(heureDeCoupure(b), _fin);
+      expect(b.finDepassementUtc, _fin);
       expect(
-        phaseFinSalle(b, _fin.subtract(const Duration(minutes: 5))),
+        phaseFinSalle(
+          FinDeSalle.depuisBornes(b),
+          _fin.subtract(const Duration(minutes: 5)),
+        ),
         PhaseFinSalle.avertissement,
       );
-      expect(phaseFinSalle(b, _fin), PhaseFinSalle.coupure);
+      expect(
+        phaseFinSalle(FinDeSalle.depuisBornes(b), _fin),
+        PhaseFinSalle.coupure,
+      );
     });
 
     test('les secondes restantes s\'arrondissent au-dessus, jamais sous '
@@ -367,7 +383,7 @@ void main() {
         hoteCapture(
           CoucheFinSeance(
             seanceId: 's1',
-            bornes: _bornes(15),
+            fin: FinDeSalle.depuisBornes(_bornes(15)),
             enseignant: true,
             actif: false,
             child: const SizedBox.expand(),
@@ -381,6 +397,176 @@ void main() {
       await tester.pump();
       expect(cloche.sonneries, 0);
       expect(find.byKey(CoucheFinSeance.cleFinie), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  // Revue du pilote du 04/12/2026 sur la PR 816.
+  group('FERMETURE-15, revue du pilote', () {
+    setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+    // Point 1 : la cloche sonne une fois a la fin prevue, quelle que soit la
+    // phase (avec un depassement de 0, c'est l'heure de la coupure).
+    for (final int grace in <int>[0, 3, 10, 15]) {
+      testWidgets('point 1 : depassement de $grace min, la cloche sonne une '
+          'fois a la fin prevue, et la fin est dite', (
+        WidgetTester tester,
+      ) async {
+        final _Horloge horloge = _Horloge(
+          _fin.subtract(const Duration(seconds: 2)),
+        );
+        final _ClocheFactice cloche = _ClocheFactice();
+        await _monter(
+          tester,
+          horloge: horloge,
+          cloche: cloche,
+          bornes: _bornes(grace),
+        );
+        expect(cloche.sonneries, 0);
+        await _avancer(tester, horloge, const Duration(seconds: 2));
+        expect(cloche.sonneries, 1, reason: 'depassement $grace');
+        if (grace == 0) {
+          expect(find.byKey(CoucheFinSeance.cleCoupure), findsOneWidget);
+        } else {
+          // L'eleve lit la fin, meme quand l'avertissement a commence.
+          expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+        }
+        await _avancer(tester, horloge, Duration(minutes: grace + 1));
+        expect(cloche.sonneries, 1, reason: 'une seule fois');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    // Point 2 : une seule source pour la seance, la reponse du serveur qui
+    // ouvre la salle ; jamais une valeur de repli.
+    test('point 2 : la coupure ne vient que du serveur qui ouvre la salle ; '
+        'le chrono s\'y aligne (depassement de 5 min servi)', () {
+      final BornesChrono repli = _bornes(15);
+      AccesSalle acces({DateTime? finPrevue, DateTime? coupure}) => AccesSalle(
+        urlServeur: 'wss://exemple.invalid',
+        jeton: 'j',
+        nomSalle: 'r',
+        fournisseur: FournisseurVideo.cloud,
+        role: 'teacher',
+        capacites: const CapacitesSalle(
+          peutPublier: true,
+          peutPublierVideo: true,
+          peutPublierDonnees: true,
+          peutRecevoir: true,
+          invisible: false,
+        ),
+        expireLe: _fin,
+        finPrevueUtc: finPrevue,
+        coupureUtc: coupure,
+      );
+      final DateTime cinq = _fin.add(const Duration(minutes: 5));
+      final AccesSalle servi = acces(finPrevue: _fin, coupure: cinq);
+      expect(
+        finDeSalle(acces: servi, bornes: repli),
+        FinDeSalle(finPrevueUtc: _fin, coupureUtc: cinq),
+      );
+      expect(bornesDuChrono(repli, servi)!.finDepassementUtc, cinq);
+      // Rien de servi : la fin prevue des bornes, AUCUNE coupure.
+      expect(
+        finDeSalle(acces: acces(), bornes: repli),
+        FinDeSalle(finPrevueUtc: _fin),
+      );
+      expect(bornesDuChrono(repli, acces()), repli);
+      // Sans Classe ni seance lue : la fin servie suffit.
+      expect(
+        finDeSalle(acces: servi, bornes: null),
+        FinDeSalle(finPrevueUtc: _fin, coupureUtc: cinq),
+      );
+      expect(finDeSalle(acces: acces(), bornes: null), isNull);
+      final FinDeSalle f = FinDeSalle(finPrevueUtc: _fin, coupureUtc: cinq);
+      expect(phaseFinSalle(f, _fin), PhaseFinSalle.avertissement);
+      expect(
+        phaseFinSalle(f, cinq.subtract(const Duration(seconds: 30))),
+        PhaseFinSalle.compteARebours,
+      );
+      expect(phaseFinSalle(f, cinq), PhaseFinSalle.coupure);
+    });
+
+    testWidgets('point 2 : depassement de 10 min servi, entree sans Classe, '
+        'l\'avertissement a fin + 5', (WidgetTester tester) async {
+      final _Horloge horloge = _Horloge(
+        _fin.add(const Duration(minutes: 4, seconds: 59)),
+      );
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: _ClocheFactice(),
+        fin: FinDeSalle(
+          finPrevueUtc: _fin,
+          coupureUtc: _fin.add(const Duration(minutes: 10)),
+        ),
+        enseignant: true,
+      );
+      expect(find.byKey(CoucheFinSeance.cleAvertissement), findsNothing);
+      await _avancer(tester, horloge, const Duration(seconds: 1));
+      expect(find.byKey(CoucheFinSeance.cleAvertissement), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('point 2 : coupure pas encore servie, ni avertissement, ni '
+        'compte a rebours, ni heure promise', (WidgetTester tester) async {
+      final _Horloge horloge = _Horloge(
+        _fin.subtract(const Duration(seconds: 1)),
+      );
+      final _ClocheFactice cloche = _ClocheFactice();
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: cloche,
+        fin: FinDeSalle(finPrevueUtc: _fin),
+        enseignant: true,
+      );
+      await _avancer(tester, horloge, const Duration(seconds: 1));
+      expect(cloche.sonneries, 1);
+      expect(find.byKey(CoucheFinSeance.cleFinie), findsOneWidget);
+      expect(
+        find.textContaining(
+          t.salle.finSeance.fermeA(heure: '').replaceAll('.', ''),
+        ),
+        findsNothing,
+      );
+      for (final int minute in <int>[5, 10, 14, 15, 20]) {
+        horloge.maintenant = _fin.add(Duration(minutes: minute));
+        await tester.pump(const Duration(minutes: 1));
+        expect(find.byKey(CoucheFinSeance.cleAvertissement), findsNothing);
+        expect(find.byKey(CoucheFinSeance.cleCompteFort), findsNothing);
+        expect(find.byKey(CoucheFinSeance.cleCompte), findsNothing);
+        expect(find.byKey(CoucheFinSeance.cleCoupure), findsNothing);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    // Point 4 : hors ligne a la coupure, la salle se quitte d'elle-meme.
+    testWidgets('point 4 : reseau coupe a coupure - 30 s, la coupure locale '
+        'est demandee une fois, a la coupure + la marge', (
+      WidgetTester tester,
+    ) async {
+      final DateTime coupure = _fin.add(const Duration(minutes: 10));
+      final _Horloge horloge = _Horloge(
+        coupure.subtract(const Duration(seconds: 30)),
+      );
+      int coupures = 0;
+      await _monter(
+        tester,
+        horloge: horloge,
+        cloche: _ClocheFactice(),
+        bornes: _bornes(10),
+        enseignant: true,
+        surCoupure: () => coupures++,
+      );
+      // Plus de reseau : la couche ne compte que sur l'horloge.
+      await _avancer(tester, horloge, const Duration(seconds: 30));
+      expect(find.byKey(CoucheFinSeance.cleCoupure), findsOneWidget);
+      expect(coupures, 0);
+      await _avancer(tester, horloge, margeCoupureLocale);
+      expect(coupures, 1);
+      await _avancer(tester, horloge, const Duration(minutes: 5));
+      expect(coupures, 1);
       await tester.pumpWidget(const SizedBox());
     });
   });

@@ -62,12 +62,15 @@ import 'package:rewayah_academy/core/widgets/bouton_couleur.dart';
 import 'package:rewayah_academy/core/widgets/entree_arche.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
+import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/barre_outils_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/bornes_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
+    show horlogeChronoProvider;
 import 'package:rewayah_academy/features/salle_seance/commandes_pedagogiques.dart'
     show DeclencheurCommandes;
 import 'package:rewayah_academy/features/salle_seance/depuis_salle.dart';
@@ -2609,6 +2612,114 @@ void main() {
       expect(find.text(t.salle.perdue), findsNothing);
       expect(find.text(t.commun.reessayer), findsNothing);
       expect(video.demandes, hasLength(1));
+    });
+
+    // FERMETURE-15, revue du pilote du 04/12/2026 : la coupure servie a
+    // l'entree (point 2, sans Classe ni horloge de Classe), lue par la
+    // capacite d'animer (point 7), et la salle qui se quitte d'elle-meme
+    // quand le reseau tombe 30 s avant la coupure (point 4).
+    AccesSalle accesAvecCoupure({
+      required DateTime finPrevue,
+      required DateTime coupure,
+      bool peutModerer = true,
+    }) => AccesSalle(
+      urlServeur: 'wss://exemple.invalid',
+      jeton: 'jeton.signe',
+      nomSalle: 'r_0123456789abcdef0123456789abcdef',
+      fournisseur: FournisseurVideo.cloud,
+      role: 'teacher',
+      capacites: CapacitesSalle(
+        peutPublier: true,
+        peutPublierVideo: true,
+        peutPublierDonnees: true,
+        peutRecevoir: true,
+        invisible: false,
+        peutModerer: peutModerer,
+      ),
+      expireLe: coupure,
+      finPrevueUtc: finPrevue,
+      coupureUtc: coupure,
+    );
+
+    testWidgets('FERMETURE-15 : reseau coupe a coupure - 30 s, la salle de '
+        'l enseignant se quitte d elle-meme et le cahier s affiche, sans '
+        'Classe lue (depassement de 10 min servi par le serveur)', (
+      WidgetTester tester,
+    ) async {
+      DateTime maintenant = DateTime.utc(2026, 12, 3, 18, 9, 30);
+      final DateTime fin = DateTime.utc(2026, 12, 3, 18);
+      final _MoteurFermeture moteur = _MoteurFermeture();
+      final FauxServiceVideo video = FauxServiceVideo(
+        acces0: accesAvecCoupure(
+          finPrevue: fin,
+          coupure: fin.add(const Duration(minutes: 10)),
+        ),
+      );
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: video,
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+          ),
+          horlogeChronoProvider.overrideWithValue(() => maintenant),
+        ],
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      // Coupure - 30 s : le grand compte a rebours de celui qui anime.
+      expect(find.byKey(CoucheFinSeance.cleCompteFort), findsOneWidget);
+      // Le reseau tombe : le moteur se reconnecte, sans fin.
+      moteur.poser(EtatSalle.reconnexion);
+      await tester.pump();
+      maintenant = maintenant.add(
+        const Duration(seconds: 30) + margeCoupureLocale,
+      );
+      await tester.pump(const Duration(seconds: 30) + margeCoupureLocale);
+      await tester.pumpAndSettle();
+      expect(moteur.fermeturesLocales, 1);
+      expect(find.byType(FinSeanceEnseignant), findsOneWidget);
+      expect(find.byKey(CoucheFinSeance.cleCoupure), findsNothing);
+      expect(find.text(t.salle.retourner), findsNothing);
+      // Plus rien ensuite.
+      maintenant = maintenant.add(const Duration(minutes: 5));
+      await tester.pump(const Duration(minutes: 5));
+      expect(moteur.fermeturesLocales, 1);
+    });
+
+    testWidgets('FERMETURE-15 : role enseignant sans capacite d animer, ni '
+        'avertissement ni grand compte a rebours (capacite, jamais le role)', (
+      WidgetTester tester,
+    ) async {
+      final DateTime fin = DateTime.utc(2026, 12, 3, 18);
+      final DateTime maintenant = fin.add(
+        const Duration(minutes: 9, seconds: 30),
+      );
+      final _MoteurFermeture moteur = _MoteurFermeture();
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: FauxServiceVideo(
+              acces0: accesAvecCoupure(
+                finPrevue: fin,
+                coupure: fin.add(const Duration(minutes: 10)),
+                peutModerer: false,
+              ),
+            ),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+          ),
+          horlogeChronoProvider.overrideWithValue(() => maintenant),
+        ],
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      expect(find.byKey(CoucheFinSeance.cleCompteFort), findsNothing);
+      expect(find.byKey(CoucheFinSeance.cleCompte), findsOneWidget);
     });
 
     testWidgets('FERMETURE-SALLE : en Interface guidee, l eleve lit « La '
@@ -5423,6 +5534,16 @@ class _MoteurFermeture extends FauxMoteurSalle
 
   @override
   DateTime? finPorteUtc;
+
+  /// FERMETURE-15, point 4 : les coupures locales demandees.
+  int fermeturesLocales = 0;
+
+  @override
+  Future<void> fermerLocalement() async {
+    fermeturesLocales++;
+    salleFermee = true;
+    poser(EtatSalle.echec);
+  }
 
   final StreamController<AccesSalle> _accesChanges =
       StreamController<AccesSalle>.broadcast();

@@ -404,8 +404,9 @@ void main() {
   });
 
   group('FERMETURE-15, point 10 : un refus definitif arrete tout', () {
-    test('le 403 de verifier_salle : definitif sauf « pas encore ouverte » ; '
-        'reseau, 5xx, 409 et 401 sont passagers', () {
+    test('le 403 de verifier_salle : definitif seulement sur un motif de la '
+        'liste blanche ; sans motif, motif inconnu, acces suspendu, compte '
+        'invalide, reseau, 5xx, 409 et 401 sont passagers', () {
       expect(
         refusDefinitifDeVerification(403, <String, dynamic>{
           'error': 'acces a la salle refuse',
@@ -414,23 +415,82 @@ void main() {
         }),
         isTrue,
       );
-      expect(refusDefinitifDeVerification(403, null), isTrue);
-      expect(
-        refusDefinitifDeVerification(403, <String, dynamic>{
-          'motif': 'non_inscrit',
-        }),
-        isTrue,
-        reason: '« seance close » sans motif de la base',
-      );
-      expect(
-        refusDefinitifDeVerification(403, <String, dynamic>{
-          'motif': motifPasEncoreOuverte,
-        }),
-        isFalse,
-      );
-      for (final int statut in <int>[401, 409, 500, 502, 503]) {
-        expect(refusDefinitifDeVerification(statut, null), isFalse);
+      for (final String motif in motifsDefinitifs) {
+        expect(
+          refusDefinitifDeVerification(403, <String, dynamic>{'motif': motif}),
+          isTrue,
+          reason: motif,
+        );
       }
+      expect(
+        motifsDefinitifs,
+        containsAll(<String>[
+          'terminee',
+          'annulee',
+          'seance_reportee',
+          'non_inscrit',
+          'sorti',
+          'observation_terminee',
+          'acces_perdu',
+          'titulaire_entre',
+          'remplacant_entre',
+        ]),
+      );
+      expect(refusDefinitifDeVerification(403, null), isFalse);
+      expect(
+        refusDefinitifDeVerification(403, '<html>403 Forbidden</html>'),
+        isFalse,
+        reason: 'corps d\'une passerelle',
+      );
+      for (final String motif in <String>[
+        motifPasEncoreOuverte,
+        'acces_suspendu',
+        'compte_invalide',
+        'motif_inconnu',
+      ]) {
+        expect(
+          refusDefinitifDeVerification(403, <String, dynamic>{'motif': motif}),
+          isFalse,
+          reason: motif,
+        );
+      }
+      for (final int statut in <int>[401, 409, 500, 502, 503]) {
+        expect(
+          refusDefinitifDeVerification(statut, <String, dynamic>{
+            'motif': 'terminee',
+          }),
+          isFalse,
+        );
+      }
+    });
+
+    test('un 403 sans motif : personne ne sort, la demande est refaite avec '
+        'recul', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        int fins = 0;
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        // Le service rend `null` sur un 403 qui n'est pas definitif.
+        final VeilleFermeture veille = VeilleFermeture(
+          (AccesSalle _) async {
+            demandes++;
+            return null;
+          },
+          maintenant: () => debut.add(temps.elapsed),
+        )..surFinDefinitive = () => fins++;
+        veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+        veille.finPorteUtc = debut;
+        temps.elapse(VeilleFermeture.margeFin);
+        expect(demandes, 1);
+        temps.elapse(VeilleFermeture.ecartApresLaFin);
+        expect(demandes, 2);
+        temps.elapse(VeilleFermeture.ecartApresLaFin);
+        expect(demandes, 2, reason: 'recul : deux minutes cette fois');
+        temps.elapse(VeilleFermeture.ecartApresLaFin);
+        expect(demandes, 3);
+        expect(fins, 0, reason: 'personne ne sort');
+        veille.arreter();
+      });
     });
 
     test('un 403 « seance close » a la coupure : zero nouvelle demande, '
@@ -439,11 +499,13 @@ void main() {
         int demandes = 0;
         int fins = 0;
         final DateTime debut = DateTime.utc(2026, 12, 3, 16);
-        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
-          demandes++;
-          throw const FinDefinitiveSalle('terminee');
-        }, maintenant: () => debut.add(temps.elapsed))
-          ..surFinDefinitive = () => fins++;
+        final VeilleFermeture veille = VeilleFermeture(
+          (AccesSalle _) async {
+            demandes++;
+            throw const FinDefinitiveSalle('terminee');
+          },
+          maintenant: () => debut.add(temps.elapsed),
+        )..surFinDefinitive = () => fins++;
         final AccesSalle acces = _acces('teacher');
         veille.observer(acces: acces, enseignantPresent: true);
         veille.finPorteUtc = debut.add(const Duration(minutes: 1));

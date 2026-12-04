@@ -58,18 +58,35 @@ class FinDefinitiveSalle implements Exception {
   String toString() => 'FinDefinitiveSalle(${motif ?? 'sans motif'})';
 }
 
-/// Le seul refus de la verification qui n'est pas definitif : la salle n'est
-/// pas encore ouverte (horloge de l'appareil, entree tres en avance).
+/// Les motifs de refus qui ferment la porte de la seance pour de bon, pris
+/// dans `supabase/functions/_shared/motif_salle.ts` (arbitrage du pilote du
+/// 04/12/2026). Un 403 sans motif (corps d'une passerelle), de motif inconnu,
+/// `acces_suspendu` ou `compte_invalide` (l'acces peut etre retabli en cours
+/// de seance) et `pas_encore_ouverte` restent passagers : personne n'est
+/// sorti de la salle sur eux.
+const Set<String> motifsDefinitifs = <String>{
+  'terminee',
+  'annulee',
+  'seance_reportee',
+  'non_inscrit',
+  'sorti',
+  'observation_terminee',
+  'acces_perdu',
+  'titulaire_entre',
+  'remplacant_entre',
+};
+
+/// Un refus passager : la salle n'est pas encore ouverte.
 const String motifPasEncoreOuverte = 'pas_encore_ouverte';
 
 /// Vrai quand une reponse de `verifier_salle` de statut [statut] et de corps
-/// [corps] dit que la porte de la seance est fermee pour de bon : tout 403,
-/// sauf « pas encore ouverte ». Les pannes (reseau, 5xx), le 409 du second
-/// appareil et le 401 d'une session a rafraichir sont passagers.
+/// [corps] dit que la porte de la seance est fermee pour de bon : un 403 dont
+/// le motif est dans [motifsDefinitifs]. Tout le reste (reseau, 5xx, 409,
+/// 401, 403 sans motif connu) est passager.
 bool refusDefinitifDeVerification(int statut, Object? corps) {
   if (statut != 403) return false;
   final Object? motif = corps is Map ? corps['motif'] : null;
-  return motif != motifPasEncoreOuverte;
+  return motif is String && motifsDefinitifs.contains(motif);
 }
 
 /// Ce qu'a donne une demande de verification.

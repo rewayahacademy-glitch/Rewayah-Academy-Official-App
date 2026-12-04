@@ -61,7 +61,7 @@ Widget _salle(RoleSeance role) => SalleSeance(
 
 Widget _couche(RoleSeance role) => CoucheFinSeance(
   seanceId: 's1',
-  bornes: _bornes,
+  fin: FinDeSalle.depuisBornes(_bornes),
   enseignant: role == RoleSeance.enseignant,
   child: _salle(role),
 );

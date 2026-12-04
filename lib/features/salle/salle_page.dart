@@ -1035,15 +1035,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final AccesSalle? acces = _acces;
     final RoleSalle role = RoleSalle.depuis(acces?.role);
     if (role != RoleSalle.eleve && role != RoleSalle.enseignant) return;
-    final BornesChrono? bornes = ref.read(
-      bornesSalleProvider((
-        seanceId: widget.seanceId,
-        groupeId: widget.groupeId,
-        enseignant: role == RoleSalle.enseignant,
-      )),
+    // FERMETURE-15 (point 2) : la fin prevue servie a l'entree d'abord.
+    final FinDeSalle? fin = finDeSalle(
+      acces: acces,
+      bornes: _bornesLues(watch: false),
     );
-    if (bornes == null ||
-        DateTime.now().toUtc().isBefore(bornes.finPrevueUtc)) {
+    if (fin == null || DateTime.now().toUtc().isBefore(fin.finPrevueUtc)) {
       return;
     }
     _verificationFin = true;
@@ -1109,7 +1106,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// (tuteur, controle, direction) lisent « La seance est terminee. » sur
   /// l'ecran d'impasse, avec le retour.
   void _seanceFermee() {
-    if (!mounted) return;
+    // Une seule fois : la coupure locale et l'evenement du moteur peuvent
+    // arriver ensemble.
+    if (!mounted || _etape() == _EtapeSalle.fin) return;
     final RoleSalle role = RoleSalle.depuis(_acces?.role);
     if (role != RoleSalle.eleve && role != RoleSalle.enseignant) return;
     _veilleCamera?.cancel();
@@ -2799,21 +2798,51 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// FERMETURE-15 (directeur, 03/12/2026) : la cloche a la fin prevue, puis
   /// l'avertissement et le compte a rebours, sur l'heure de la coupure servie
   /// par le serveur (`fin_seance_salle.dart`). Rien hors de la salle.
+  ///
+  /// Revue du pilote du 04/12/2026 : la fin et la coupure viennent de la
+  /// reponse du serveur qui a ouvert la salle (point 2, jamais une valeur de
+  /// repli) ; l'avertissement et le grand compte a rebours vont a celui qui
+  /// a la capacite d'animer, jamais au role (point 7) ; la coupure passee
+  /// sans nouvelle du serveur, la salle se quitte d'elle-meme (point 4).
   Widget _finDeSeance(Widget salle) {
-    final RoleSalle role = RoleSalle.depuis(_acces?.role);
+    final AccesSalle? acces = _acces;
     return CoucheFinSeance(
       seanceId: widget.seanceId,
-      enseignant: role == RoleSalle.enseignant,
+      enseignant: acces?.capacites.peutModerer ?? false,
       actif: _etape() == _EtapeSalle.salle,
-      bornes: ref.watch(
-        bornesSalleProvider((
-          seanceId: widget.seanceId,
-          groupeId: widget.groupeId,
-          enseignant: role == RoleSalle.enseignant,
-        )),
-      ),
+      fin: finDeSalle(acces: acces, bornes: _bornesLues(watch: true)),
+      surCoupure: () => unawaited(_coupureLocale()),
       child: salle,
     );
+  }
+
+  /// Les bornes que les lectures de seances servent deja (FN-023), sans la
+  /// coupure servie a l'entree.
+  BornesChrono? _bornesLues({required bool watch}) {
+    final CleBornesSalle cle = (
+      seanceId: widget.seanceId,
+      groupeId: widget.groupeId,
+      enseignant: RoleSalle.depuis(_acces?.role) == RoleSalle.enseignant,
+    );
+    return watch
+        ? ref.watch(bornesSalleProvider(cle))
+        : ref.read(bornesSalleProvider(cle));
+  }
+
+  /// FERMETURE-15, point 4 : l'heure de la coupure est passee et la salle est
+  /// encore la (reseau coupe a la coupure, serveur muet). Le moteur la quitte
+  /// sur cet appareil, et l'ecran de fin de chaque role prend la main (le
+  /// cahier de transmission pour l'enseignant), meme sans reseau.
+  Future<void> _coupureLocale() async {
+    if (!mounted || _etape() != _EtapeSalle.salle) return;
+    if (_moteur case final FermetureParLeServeur fermeture) {
+      await fermeture.fermerLocalement();
+    } else {
+      await _moteur.quitter();
+    }
+    if (!mounted || _etape() == _EtapeSalle.fin) return;
+    setState(() => _impasse = CauseImpasse.seanceTerminee);
+    _seanceFermee();
   }
 
   /// TRANSITIONS-SALLE : l'etape de l'ecran, lue sur l'etat deja tenu.
@@ -3235,13 +3264,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             MediaQuery.sizeOf(context).width >= AppGabarit.seuilEtendu,
         // FN-023 : le chrono du temps restant, sur les bornes que le serveur
         // sert deja (seances de l'enseignant ou de l'eleve).
-        chrono: ref.watch(
-          bornesSalleProvider((
-            seanceId: widget.seanceId,
-            groupeId: widget.groupeId,
-            enseignant: vue.role == RoleSalle.enseignant,
-          )),
-        ),
+        // FERMETURE-15 (point 2) : le chrono s'arrete a l'heure de la coupure
+        // servie a l'entree quand le serveur l'a donnee.
+        chrono: bornesDuChrono(_bornesLues(watch: true), _acces),
       );
       // FERMETURE-SALLE : le moteur apprend la fin du depassement autorise
       // (servie par le serveur) ; a ce moment, il demande au serveur de

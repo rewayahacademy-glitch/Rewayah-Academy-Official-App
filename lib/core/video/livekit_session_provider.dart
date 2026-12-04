@@ -364,7 +364,7 @@ class LiveKitSessionProvider
        _veilleFermeture = VeilleFermeture(
          verifierSalle ?? (AccesSalle _) async => null,
        ) {
-    _veilleFermeture.surFinDefinitive = () => unawaited(_fermerSurRefus());
+    _veilleFermeture.surFinDefinitive = () => unawaited(fermerLocalement());
   }
 
   /// FERMETURE-15 (revue du pilote du 04/12/2026, point 10) : le serveur a
@@ -372,12 +372,14 @@ class LiveKitSessionProvider
   /// la salle lui-meme, comme si le serveur l'avait supprimee : l'ecran de fin
   /// de chaque role s'affiche (le cahier de transmission pour l'enseignant),
   /// sans reprise et sans nouvelle demande pour cette seance.
-  Future<void> _fermerSurRefus() async {
+  @override
+  Future<void> fermerLocalement() async {
     if (_acces == null) return;
     // Une reprise en route se tait.
     _generation++;
     _entreeEnCours = false;
     _filetPublication.arreter();
+    _veilleFermeture.arreter();
     await _fermerSalleSeule();
     _salleFermee = true;
     _poser(EtatSalle.echec);
