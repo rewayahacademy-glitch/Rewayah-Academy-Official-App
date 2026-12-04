@@ -360,3 +360,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 10:05Z : #814 2625247e (revue finale 3) livrable : 13 contrôles verts, clean. Livrables : #812, #814, #815, #816, #818, #819, #821. En conflit i18n : #804, #805, #810, #813 (CI verte pour chacune).
 
 - 10:12Z : #819 fusionnée (main e1abc23a). merge-tree : aucun conflit sur les 21 PR ouvertes. Nouvelles têtes avec la résolution i18n, CI en cours : #804 800140d0, #805 728fd917, #810 23e81f27, #813 bc978834 (GitHub affiche encore « dirty » pour #805 et #810, sans doute pendant son recalcul ; merge-tree local : sans conflit).
+
+- 10:14Z : #812 fusionnée (main 6fb00eb6). Conflits strings_*.g.dart pour #805, #810, #814 (et RETOURS-TERRAIN), #815, #816, #818 : recette main puis slang. Livrable sans conflit : #821. CI en cours sans conflit : #804, #813. Signalé.
