@@ -45,3 +45,27 @@ serveur illisible : ni « Dans N min » ni « Rejoindre la salle », la phrase �
 moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte. » et « Demander à entrer » (le
 serveur accorde ou refuse à l'appui). En arabe, pas de tutoiement distinct : le texte est celui du singulier déjà
 employé.
+
+Reprise de la verification finale du pilote (04/12/2026, points 1 a 7, et les deux causes rouges de la CI).
+Commandes (CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE) :
+  flutter test test/features/journee_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/enseignant_classes/mes_classes_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/accueil_famille_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/accueil_eleve/tutoiement_billet_test.dart --plain-name "C1-FENETRE : captures R3"
+  flutter test test/features/classe_tuteur/classe_tuteur_capture_test.dart --plain-name "t18_essai"
+  flutter test test/capture/c1_avant_salle_capture_test.dart
+Images nouvelles, fr et ar, 412x915, 1280x800, 1440x900 :
+  c1_journee_{fr,ar}_*_t15_essayer.png      : Journee de l'enseignant a T-15, « Essayer la camera et le micro ».
+  c1_mes_classes_{fr,ar}_*_t15_essayer.png  : Mes classes a T-15, le meme bouton.
+  c1_accueil_famille_{fr,ar}_*_t30_carte_ouvre.png : Accueil famille a T-30, la phrase carteOuvre (essai a 17:50,
+                                              salle a 18:05 pour un cours a 18:10).
+  c1_accueil_famille_{fr,ar}_*_t10.png      : Accueil famille a T-10, pastille « Essai possible » et bouton de l'essai,
+                                              SANS lueur verte (corrige dans cette reprise : la lueur verte ne
+                                              s'allume qu'a T-5, comme le cercle Compte et la Classe).
+  c1_accueil_eleve_{fr,ar}_*_essai_{tu,vous}.png : Accueil de l'eleve (Mode Accessibilite) a T-15, ligne entreeEssai,
+                                              tutoyee pour la mineure, vouvoyee pour l'adulte (en arabe, meme texte).
+  c1_classe_ar_*_t18_essai.png              : carte du tuteur en arabe a T-18.
+  c1_avant_salle_{fr,ar}_*_6_hors_ligne_tu.png : avant-salle hors ligne, tutoyee, une seule cause.
+Les 30 images c1_avant_salle_*_{1..5}_* sont refaites : un seul bouton plein, l'action de l'instant. Avant T-5,
+« Essayer ma camera et mon micro » est plein ; des T-5, « Rejoindre la salle » est plein et l'essai passe en
+contour ; « Demander a entrer » est en contour.
