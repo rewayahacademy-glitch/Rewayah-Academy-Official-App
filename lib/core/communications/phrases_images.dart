@@ -33,6 +33,7 @@ String phraseRefusImage(RefusImage refus) {
     RefusImage.limiteHoraire => r.limiteHoraire,
     RefusImage.dejaUneImage => r.dejaUneImage,
     RefusImage.depotIndisponible => r.depotIndisponible,
+    RefusImage.depotEnCours => r.depotEnCours,
     RefusImage.contenuDifferent => r.contenuDifferent,
     RefusImage.objetIntrouvable => r.objetIntrouvable,
     RefusImage.stockageIndisponible => r.stockageIndisponible,

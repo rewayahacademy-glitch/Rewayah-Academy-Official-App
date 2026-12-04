@@ -9,6 +9,7 @@ import { signatureConfirmationUpload } from './confirmation_hmac.ts'
 import {
   cleImageValide,
   debitDe,
+  depotTropRecent,
   entreeSecours,
   SONDE_INTERVALLE_MS,
   sondeDue,
@@ -105,6 +106,7 @@ Deno.test('image messagerie : chaque refus de la base a son code et son statut',
     ['ImageLimiteHoraire', 'limite_horaire', 429],
     ['ImageDejaPourMessage', 'deja_une_image', 409],
     ['ImageIntentionIndisponible', 'depot_indisponible', 410],
+    ['ImageDepotEnCours', 'depot_en_cours', 409],
     ['ImageConfirmationNonAutorisee', 'confirmation_mal_reglee', 503],
     ['ImageParametresInvalides', 'demande_invalide', 400],
     ['ImageNonAutorise', 'non_autorise', 403],
@@ -418,4 +420,15 @@ Deno.test('C3 revue du 04/12, point 3 : une lecture R2 en echec est dite, un obj
     await entreeSecours(IMAGE, 'image/png', () => Promise.resolve({ octets: new Uint8Array([1, 2, 3]) })),
     { id: IMAGE, mime: 'image/png', octets_base64: 'AQID' },
   )
+})
+
+Deno.test('C3 verification du 04/12 : un depot de moins de 10 minutes ne s\'abandonne pas', () => {
+  assert(depotTropRecent(0))
+  assert(depotTropRecent(599))
+  assert(!depotTropRecent(600))
+  assert(!depotTropRecent(86_000))
+  // Age absent ou illisible : la base refuse elle-meme (ImageDepotEnCours).
+  assert(!depotTropRecent(undefined))
+  assert(!depotTropRecent('12'))
+  assert(!depotTropRecent(Number.NaN))
 })

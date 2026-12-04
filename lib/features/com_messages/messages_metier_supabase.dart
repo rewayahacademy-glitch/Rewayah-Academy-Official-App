@@ -78,7 +78,7 @@ class MessagesMetierSupabase
     this.sessionOuverte,
     this.utilisateur,
     this.etatImageDuMessage,
-    this.lireCreeLe,
+    this.lireDepot,
     DateTime Function()? horloge,
   }) : _horloge = horloge ?? DateTime.now,
        // ignore: prefer_initializing_formals
@@ -101,9 +101,10 @@ class MessagesMetierSupabase
   /// aucune relecture (tests, faux).
   final EtatImageDuMessage? etatImageDuMessage;
 
-  /// Relecture adverse du 04/12, point 1 : la date de creation d'une image
-  /// (`cree_le`) ; `null` : inconnue (l'abandon n'est jamais declare).
-  final CreeLeImage? lireCreeLe;
+  /// Relecture adverse du 04/12, point 1 : l'etat et la date de creation
+  /// d'une image (`etat`, `cree_le`) ; `null` : inconnus (l'abandon n'est
+  /// jamais declare, et l'issue d'un « Supprimer » refuse ne se relit pas).
+  final LireDepotImage? lireDepot;
   String? _compte;
   bool _compteLu = false;
 
@@ -985,8 +986,11 @@ class MessagesMetierSupabase
   }
 
   @override
-  Future<DateTime?> creeLeImage(String imageId) async {
-    final CreeLeImage? lire = lireCreeLe;
+  Future<DateTime?> creeLeImage(String imageId) async =>
+      (await _lireDepot(imageId))?.creeLe;
+
+  Future<({String etat, DateTime? creeLe})?> _lireDepot(String imageId) async {
+    final LireDepotImage? lire = lireDepot;
     if (lire == null || !estUuid(imageId)) return null;
     try {
       return await lire(imageId).timeout(AppDelais.requeteMax);
@@ -996,16 +1000,41 @@ class MessagesMetierSupabase
   }
 
   @override
-  Future<bool> abandonnerDepotImage(String imageId) async {
+  Future<IssueAbandon> abandonnerDepotImage(String imageId) async {
     final AppelFonction? fonctions = _fonctions;
     if (fonctions == null || !estUuid(imageId)) {
       throw const EchecImage(RefusImage.demandeInvalide);
     }
-    final Map<String, dynamic> r = await fonctions(
-      'message-image-depot',
-      <String, dynamic>{'action': 'annuler', 'image_id': imageId},
-    ).timeout(AppDelais.requeteMax);
-    return r['annule'] == true;
+    try {
+      final Map<String, dynamic> r = await fonctions(
+        'message-image-depot',
+        <String, dynamic>{'action': 'annuler', 'image_id': imageId},
+      ).timeout(AppDelais.requeteMax);
+      if (r['annule'] == true) return IssueAbandon.abandonne;
+      // Le depot n'etait plus en attente au moment de l'abandon.
+      return await _issueRelue(
+        imageId,
+        const EchecImage(RefusImage.depotIndisponible),
+      );
+    } on EchecImage catch (e) {
+      // Verification du 04/12, point 1 : `depot_indisponible` (410) dit un
+      // depot qui n'est plus en attente (confirme, retire) ou de plus d'un
+      // jour ; l'etat de l'image est relu pour dire ce qu'il est devenu.
+      if (e.refus != RefusImage.depotIndisponible) rethrow;
+      return _issueRelue(imageId, e);
+    }
+  }
+
+  /// L'issue d'un abandon refuse, relue sur l'image ; illisible : [echec].
+  Future<IssueAbandon> _issueRelue(String imageId, EchecImage echec) async {
+    final ({String etat, DateTime? creeLe})? lu = await _lireDepot(imageId);
+    return switch (lu?.etat) {
+      'confirmee' => IssueAbandon.confirmee,
+      // Retiree, ou encore en attente mais de plus d'un jour (seul cas ou la
+      // base refuse un depot en attente) : la purge de nuit la retirera.
+      'supprimee' || 'en_attente' => IssueAbandon.retiree,
+      _ => throw echec,
+    };
   }
 
   @override

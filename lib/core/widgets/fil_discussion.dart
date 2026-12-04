@@ -1725,16 +1725,25 @@ class _FilDiscussionState extends State<FilDiscussion> {
 
   /// Relecture adverse du 04/12, point 1 : l'abandon n'est prouve que si
   /// l'image a ete creee il y a plus que la borne totale d'un depot, avec une
-  /// marge large ([AppDelais.depotImageAbandonne]).
+  /// marge large ([AppDelais.depotImageAbandonne]). Verification du 04/12,
+  /// point 2 : l'age se mesure a l'instant du SERVEUR ; sans lui, jamais.
   bool _abandonProuve(ImageMessage i) {
     final DateTime? cree = _creeLe[i.id];
+    final DateTime? maintenant = _depots?.maintenantServeur();
     return cree != null &&
-        widget.horloge().difference(cree) >= AppDelais.depotImageAbandonne;
+        maintenant != null &&
+        maintenant.difference(cree) >= AppDelais.depotImageAbandonne;
   }
 
   void _lireCreeLe(ImageMessage i) {
     final DepotsEnAttenteFil? depots = _depots;
-    if (depots == null || _creeLe.containsKey(i.id)) return;
+    if (depots == null) return;
+    if (_creeLe.containsKey(i.id)) {
+      // L'instant du serveur arrive peut-etre apres la date : la minuterie
+      // est armee des qu'il est la.
+      if (!(_minuterieAbandon?.isActive ?? false)) _armerAbandon();
+      return;
+    }
     _creeLe[i.id] = null;
     depots.creeLe(i.id).then<void>((DateTime? d) {
       if (!mounted || d == null) return;
@@ -1747,7 +1756,8 @@ class _FilDiscussionState extends State<FilDiscussion> {
   void _armerAbandon() {
     _minuterieAbandon?.cancel();
     Duration? prochaine;
-    final DateTime maintenant = widget.horloge();
+    final DateTime? maintenant = _depots?.maintenantServeur();
+    if (maintenant == null) return;
     for (final DateTime? cree in _creeLe.values) {
       if (cree == null) continue;
       final Duration reste = cree
@@ -1773,21 +1783,30 @@ class _FilDiscussionState extends State<FilDiscussion> {
     if (depots == null || !_inaboutisEnVol.add(m.id)) return;
     setState(() => _inaboutisErreurs.remove(m.id));
     try {
-      final bool abandonne = await depots.abandonnerDepot(image.id);
+      final IssueAbandon issue = await depots.abandonnerDepot(image.id);
       if (!mounted) return;
+      final bool confirmee = issue == IssueAbandon.confirmee;
       setState(() {
-        if (abandonne) {
-          _inaboutisSupprimes.add(m.id);
-        } else {
+        if (confirmee) {
           _inaboutisConfirmes.add(image.id);
+        } else {
+          // Abandonne, ou deja retiree : le message n'est plus montre.
+          _inaboutisSupprimes.add(m.id);
         }
       });
-      if (!abandonne) _lireMiniatures();
+      if (confirmee) _lireMiniatures();
     } on Object catch (e) {
       if (!mounted) return;
       final images = t.com.messages.images;
+      // Verification du 04/12, point 1 : une phrase vraie par cause ; la
+      // connexion n'est jamais nommee (le bandeau hors ligne le dit deja).
       setState(
         () => _inaboutisErreurs[m.id] = switch (e) {
+          EchecImage(refus: RefusImage.depotEnCours) => images.abandonEnCours,
+          EchecImage(refus: RefusImage.depotIndisponible) =>
+            images.abandonIndisponible,
+          EchecImage(refus: RefusImage.demandeInvalide) =>
+            images.abandonApplication,
           EchecImage(refus: RefusImage.reseau) => images.abandonReseau,
           EchecImage() => images.abandonServeur,
           TimeoutException() => images.abandonDelai,
@@ -3018,6 +3037,10 @@ class _Bulle extends StatelessWidget {
                         texte: envoiInabouti
                             ? t.com.messages.images.envoiInabouti
                             : t.com.messages.images.envoiAttente,
+                        // Verification du 04/12, point 5 : une photo pas
+                        // encore arrivee porte l'horloge, jamais l'icone de
+                        // l'image retiree.
+                        icone: envoiInabouti ? null : AppIcons.horloge,
                         encre: deSoi ? fond.onBackground : null,
                       ),
                       if (afficherNom || texte.isNotEmpty) Ecart.vSm,

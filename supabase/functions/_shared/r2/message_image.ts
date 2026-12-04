@@ -99,6 +99,7 @@ export type CodeRefus =
   | 'limite_horaire'
   | 'deja_une_image'
   | 'depot_indisponible'
+  | 'depot_en_cours'
   | 'confirmation_mal_reglee'
   | 'confirmation_indisponible'
   | 'contenu_different'
@@ -123,6 +124,9 @@ const TEXTES: Record<CodeRefus, [string, number]> = {
   limite_horaire: ['20 images par heure au plus', 429],
   deja_une_image: ['une seule image par message', 409],
   depot_indisponible: ['depot inconnu, deja confirme ou expire', 410],
+  // C3, verification du 04/12, point 2 : un depot de moins de 10 minutes (a
+  // l'horloge de la base) peut encore etre en cours sur un autre appareil.
+  depot_en_cours: ['depot peut-etre encore en cours, abandon refuse avant 10 minutes', 409],
   confirmation_mal_reglee: ['confirmation mal reglee', 503],
   confirmation_indisponible: ['confirmation indisponible', 503],
   contenu_different: ['le contenu n\'est pas du type annonce', 422],
@@ -146,6 +150,7 @@ export function refusBase(erreur: { message?: string; code?: string } | null | u
   if (message.includes('ImageLimiteHoraire')) return refusDe('limite_horaire')
   if (message.includes('ImageDejaPourMessage')) return refusDe('deja_une_image')
   if (message.includes('ImageIntentionIndisponible')) return refusDe('depot_indisponible')
+  if (message.includes('ImageDepotEnCours')) return refusDe('depot_en_cours')
   if (message.includes('ImageConfirmationNonAutorisee')) return refusDe('confirmation_mal_reglee')
   if (message.includes('ImageParametresInvalides')) return refusDe('demande_invalide')
   if (message.includes('ImageNonAutorise') || message.includes('ImageMessageIntrouvable')) {
@@ -153,6 +158,14 @@ export function refusBase(erreur: { message?: string; code?: string } | null | u
   }
   if (erreur?.code === '42501') return refusDe('non_autorise')
   return refusDe('depot_impossible')
+}
+
+/// C3, verification du 04/12, point 2 : vrai quand l'age d'un depot, rendu par
+/// la base (`age_s` de message_image_lire_depot), est sous [bornes] secondes.
+/// Un age absent ou illisible ne bloque pas : la base refuse elle-meme
+/// (message_image_annuler, ImageDepotEnCours).
+export function depotTropRecent(ageS: unknown, borne = 600): boolean {
+  return typeof ageS === 'number' && Number.isFinite(ageS) && ageS < borne
 }
 
 function entier(v: unknown): number {

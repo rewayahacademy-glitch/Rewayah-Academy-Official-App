@@ -207,8 +207,12 @@ class _SourceAttente
   @override
   Future<DateTime?> creeLe(String imageId) async => dates[imageId];
 
+  /// L'instant du serveur des captures.
   @override
-  Future<bool> abandonnerDepot(String imageId) async =>
+  DateTime? maintenantServeur() => DateTime.utc(2026, 12, 4, 12);
+
+  @override
+  Future<IssueAbandon> abandonnerDepot(String imageId) async =>
       throw const EchecImage(RefusImage.reseau);
 }
 

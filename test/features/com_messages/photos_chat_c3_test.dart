@@ -31,6 +31,7 @@ import 'package:rewayah_academy/core/communications/textes_fil_communication.dar
 import 'package:rewayah_academy/core/communications/trace_envoi_image.dart';
 import 'package:rewayah_academy/core/fichiers/selecteur_image.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
@@ -1693,7 +1694,9 @@ void main() {
             textes: textesFilCommunication(),
             onEnvoyer: (String _) async {},
             images: source,
-            horloge: () => maintenant,
+            // Verification du 04/12, point 2 : l'appareil avance d'une heure ;
+            // seul l'instant du serveur juge l'age d'un depot.
+            horloge: () => maintenant.add(const Duration(hours: 1)),
           ),
           defilant: false,
         ),
@@ -1718,6 +1721,7 @@ void main() {
       maintenant = DateTime.utc(2026, 12, 4, 12);
       final _SourceEnAttente source = _SourceEnAttente(
         png,
+        serveur: () => maintenant,
         date: maintenant.subtract(const Duration(minutes: 1)),
       );
       await monter(tester, source);
@@ -1738,7 +1742,7 @@ void main() {
     testWidgets('point 1 : date de creation illisible : l\'attente seule, '
         'jamais l\'abandon', (WidgetTester tester) async {
       maintenant = DateTime.utc(2026, 12, 4, 12);
-      await monter(tester, _SourceEnAttente(png));
+      await monter(tester, _SourceEnAttente(png, serveur: () => maintenant));
       maintenant = maintenant.add(const Duration(hours: 1));
       await tester.pump(const Duration(hours: 1));
       expect(find.text(t.com.messages.images.envoiAttente), findsOne);
@@ -1775,6 +1779,7 @@ void main() {
         tester,
         _SourceEnAttente(
           png,
+          serveur: () => maintenant,
           date: maintenant.subtract(const Duration(minutes: 11)),
         ),
         deSoi: false,
@@ -1788,8 +1793,9 @@ void main() {
       maintenant = DateTime.utc(2026, 12, 4, 12);
       final _SourceEnAttente source = _SourceEnAttente(
         png,
+        serveur: () => maintenant,
         date: maintenant.subtract(const Duration(minutes: 11)),
-        reponse: () async => true,
+        reponse: () async => IssueAbandon.abandonne,
       );
       await monter(tester, source);
       await supprimer(tester);
@@ -1808,8 +1814,9 @@ void main() {
       maintenant = DateTime.utc(2026, 12, 4, 12);
       final _SourceEnAttente source = _SourceEnAttente(
         png,
+        serveur: () => maintenant,
         date: maintenant.subtract(const Duration(minutes: 11)),
-        reponse: () async => false,
+        reponse: () async => IssueAbandon.confirmee,
       );
       await monter(tester, source);
       await supprimer(tester);
@@ -1819,24 +1826,37 @@ void main() {
       expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
     });
 
-    final Map<String, (Future<bool> Function(), String Function())> echecs =
-        <String, (Future<bool> Function(), String Function())>{
-          'reseau': (
-            () async => throw const EchecImage(RefusImage.reseau),
-            () => t.com.messages.images.abandonReseau,
-          ),
-          'refus du serveur': (
-            () async => throw const EchecImage(RefusImage.stockageIndisponible),
-            () => t.com.messages.images.abandonServeur,
-          ),
-          'delai depasse': (
-            () async => throw TimeoutException('annuler'),
-            () => t.com.messages.images.abandonDelai,
-          ),
-        };
+    final Map<String, (Future<IssueAbandon> Function(), String Function())>
+    echecs = <String, (Future<IssueAbandon> Function(), String Function())>{
+      // Verification du 04/12, point 1 : une phrase vraie par cause.
+      'depot peut-etre en cours (moins de 10 min au serveur)': (
+        () async => throw const EchecImage(RefusImage.depotEnCours),
+        () => t.com.messages.images.abandonEnCours,
+      ),
+      'depot plus en attente, etat illisible': (
+        () async => throw const EchecImage(RefusImage.depotIndisponible),
+        () => t.com.messages.images.abandonIndisponible,
+      ),
+      'demande impossible dans l\'application': (
+        () async => throw const EchecImage(RefusImage.demandeInvalide),
+        () => t.com.messages.images.abandonApplication,
+      ),
+      'reseau': (
+        () async => throw const EchecImage(RefusImage.reseau),
+        () => t.com.messages.images.abandonReseau,
+      ),
+      'refus du serveur': (
+        () async => throw const EchecImage(RefusImage.stockageIndisponible),
+        () => t.com.messages.images.abandonServeur,
+      ),
+      'delai depasse': (
+        () async => throw TimeoutException('annuler'),
+        () => t.com.messages.images.abandonDelai,
+      ),
+    };
     echecs.forEach((
       String nom,
-      (Future<bool> Function(), String Function()) c,
+      (Future<IssueAbandon> Function(), String Function()) c,
     ) {
       testWidgets('point 2 : « Supprimer » echoue ($nom) : sa phrase, le '
           'message reste', (WidgetTester tester) async {
@@ -1845,13 +1865,14 @@ void main() {
           tester,
           _SourceEnAttente(
             png,
+            serveur: () => maintenant,
             date: maintenant.subtract(const Duration(minutes: 11)),
             reponse: c.$1,
           ),
         );
         await supprimer(tester);
         expect(find.text(c.$2()), findsOne);
-        for (final (Future<bool> Function(), String Function()) autre
+        for (final (Future<IssueAbandon> Function(), String Function()) autre
             in echecs.values) {
           if (autre.$2() != c.$2()) {
             expect(find.text(autre.$2()), findsNothing);
@@ -1860,6 +1881,91 @@ void main() {
         expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
         expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
       });
+    });
+
+    testWidgets('verification point 1 : « Supprimer », l\'image est deja '
+        'retiree (ou de plus d\'un jour) : le message n\'est plus montre, sans '
+        'phrase d\'echec', (WidgetTester tester) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      await monter(
+        tester,
+        _SourceEnAttente(
+          png,
+          serveur: () => maintenant,
+          date: maintenant.subtract(const Duration(days: 2)),
+          reponse: () async => IssueAbandon.retiree,
+        ),
+      );
+      await supprimer(tester);
+      expect(
+        find.byKey(const ValueKey<String>('message-m-attente')),
+        findsNothing,
+      );
+      expect(find.text(t.com.messages.images.abandonServeur), findsNothing);
+    });
+
+    testWidgets('verification point 2 : sans instant du serveur, une image '
+        'vieille d\'un jour n\'est jamais declaree abandonnee', (
+      WidgetTester tester,
+    ) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      await monter(
+        tester,
+        _SourceEnAttente(
+          png,
+          date: maintenant.subtract(const Duration(days: 1)),
+        ),
+      );
+      expect(find.text(t.com.messages.images.envoiAttente), findsOne);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
+
+    testWidgets('verification point 2 : l\'appareil avance d\'une heure, le '
+        'serveur dit 2 min : toujours « pas encore arrivee »', (
+      WidgetTester tester,
+    ) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      await monter(
+        tester,
+        _SourceEnAttente(
+          png,
+          serveur: () => maintenant,
+          date: maintenant.subtract(const Duration(minutes: 2)),
+        ),
+      );
+      expect(find.text(t.com.messages.images.envoiAttente), findsOne);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
+
+    testWidgets('verification point 5 : « pas encore arrivee » porte '
+        'l\'horloge, jamais l\'icone de l\'image retiree', (
+      WidgetTester tester,
+    ) async {
+      maintenant = DateTime.utc(2026, 12, 4, 12);
+      await monter(
+        tester,
+        _SourceEnAttente(
+          png,
+          serveur: () => maintenant,
+          date: maintenant.subtract(const Duration(minutes: 1)),
+        ),
+      );
+      final Finder ligne = find.byKey(FilDiscussion.cleEnvoiEnAttente);
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.byIcon(AppIcons.horloge.repos),
+        ),
+        findsOne,
+      );
+      expect(
+        find.descendant(
+          of: ligne,
+          matching: find.byIcon(AppIcons.imageRetiree.repos),
+        ),
+        findsNothing,
+      );
     });
 
     test('point 2 : la borne du secours depend de la sorte', () {
@@ -2242,6 +2348,102 @@ void main() {
       expect(relance?.octets, png);
     });
 
+    // Verification du 04/12, point 1 : `depot_indisponible` (410) n'est pas
+    // une panne ; l'etat de l'image est relu.
+    group('verification point 1, l\'adaptateur', () {
+      const String img = '7c400000-0000-4000-8000-0000000000a1';
+      MessagesMetierSupabase adaptateur(
+        Future<Map<String, dynamic>> Function() annuler,
+        ({String etat, DateTime? creeLe})? lu,
+      ) => MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) => annuler(),
+        lireDepot: (String id) async => lu,
+      );
+      Future<Map<String, dynamic>> refuse() async =>
+          throw const EchecImage(RefusImage.depotIndisponible);
+
+      test('annule : abandonne', () async {
+        expect(
+          await adaptateur(
+            () async => <String, dynamic>{'annule': true},
+            null,
+          ).abandonnerDepotImage(img),
+          IssueAbandon.abandonne,
+        );
+      });
+      test('410, image confirmee : confirmee', () async {
+        expect(
+          await adaptateur(refuse, (
+            etat: 'confirmee',
+            creeLe: null,
+          )).abandonnerDepotImage(img),
+          IssueAbandon.confirmee,
+        );
+      });
+      test('410, image retiree : retiree', () async {
+        expect(
+          await adaptateur(refuse, (
+            etat: 'supprimee',
+            creeLe: null,
+          )).abandonnerDepotImage(img),
+          IssueAbandon.retiree,
+        );
+      });
+      test('410, encore en attente (plus d\'un jour) : retiree', () async {
+        expect(
+          await adaptateur(refuse, (
+            etat: 'en_attente',
+            creeLe: DateTime.utc(2026, 12, 2),
+          )).abandonnerDepotImage(img),
+          IssueAbandon.retiree,
+        );
+      });
+      test('410, etat illisible : le refus remonte', () async {
+        await expectLater(
+          adaptateur(refuse, null).abandonnerDepotImage(img),
+          throwsA(
+            isA<EchecImage>().having(
+              (EchecImage e) => e.refus,
+              'refus',
+              RefusImage.depotIndisponible,
+            ),
+          ),
+        );
+      });
+      test('annule false (course), image confirmee : confirmee', () async {
+        expect(
+          await adaptateur(() async => <String, dynamic>{'annule': false}, (
+            etat: 'confirmee',
+            creeLe: null,
+          )).abandonnerDepotImage(img),
+          IssueAbandon.confirmee,
+        );
+      });
+      test('depot_en_cours : le refus remonte, sans relecture', () async {
+        await expectLater(
+          adaptateur(
+            () async => throw const EchecImage(RefusImage.depotEnCours),
+            (etat: 'confirmee', creeLe: null),
+          ).abandonnerDepotImage(img),
+          throwsA(
+            isA<EchecImage>().having(
+              (EchecImage e) => e.refus,
+              'refus',
+              RefusImage.depotEnCours,
+            ),
+          ),
+        );
+      });
+      test('le code depot_en_cours se lit', () {
+        expect(
+          RefusImage.depuisCode('depot_en_cours'),
+          RefusImage.depotEnCours,
+        );
+      });
+    });
+
     // Verification du 04/12, points 3 et 4 : la place d'une image complete a
     // une borne dure ; une relance en file relit la memoire avant de partir.
     String idV(int n) =>
@@ -2373,19 +2575,25 @@ class _SourceRefusee implements SourceImagesFil, SecoursImagesFil {
 /// Relecture adverse du 04/12, points 1 et 2 : une source qui date le depot
 /// d'une image en attente et l'abandonne selon [reponse].
 class _SourceEnAttente extends _SourceRefusee implements DepotsEnAttenteFil {
-  _SourceEnAttente(super.png, {this.date, this.reponse});
+  _SourceEnAttente(super.png, {this.date, this.reponse, this.serveur});
 
   final DateTime? date;
-  final Future<bool> Function()? reponse;
+  final Future<IssueAbandon> Function()? reponse;
+
+  /// L'instant du serveur ; `null` : aucune ancre.
+  final DateTime Function()? serveur;
   final List<String> abandons = <String>[];
 
   @override
   Future<DateTime?> creeLe(String imageId) async => date;
 
   @override
-  Future<bool> abandonnerDepot(String imageId) {
+  DateTime? maintenantServeur() => serveur?.call();
+
+  @override
+  Future<IssueAbandon> abandonnerDepot(String imageId) {
     abandons.add(imageId);
-    return (reponse ?? () async => true)();
+    return (reponse ?? () async => IssueAbandon.abandonne)();
   }
 }
 

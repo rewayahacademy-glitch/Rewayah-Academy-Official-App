@@ -506,8 +506,8 @@ abstract interface class OctetsImagesMessages {
   Future<DateTime?> creeLeImage(String imageId);
 
   /// Relecture adverse du 04/12, point 2 : abandonne le depot en attente de
-  /// [imageId] ; `false` si l'image n'etait plus en attente.
-  Future<bool> abandonnerDepotImage(String imageId);
+  /// [imageId] et dit ce qu'il est devenu (verification du 04/12, point 1).
+  Future<IssueAbandon> abandonnerDepotImage(String imageId);
 }
 
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les

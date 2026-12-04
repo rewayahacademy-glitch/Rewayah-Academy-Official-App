@@ -384,6 +384,27 @@ BEGIN
   PERFORM pg_temp.vrai((SELECT e -> 'messages' -> -1 ->> 'id' FROM jsonb_array_elements(l) e
                          WHERE e ->> 'id' = current_setting('test.f1')) = current_setting('test.m3'),
     'liste des fils : l''auteur voit son message en attente comme dernier message');
+  -- C3, verification du 04/12, point 2 : l'age du depot se juge a l'horloge
+  -- de la base ; sous 10 minutes, il ne s'abandonne pas.
+  PERFORM pg_catalog.set_config('test.i3', v_id::text, true);
+  PERFORM pg_temp.vrai((public.message_image_lire_depot(v_id) ->> 'age_s')::bigint BETWEEN 0 AND 60,
+    'lire_depot rend l''age du depot, calcule par la base');
+  PERFORM pg_temp.refus(pg_catalog.format('SELECT public.message_image_annuler(%L::uuid)', v_id),
+    '55000', 'un depot de moins de 10 minutes ne s''abandonne pas (ImageDepotEnCours)');
+END $corr1$;
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT etat FROM public.com_message_images
+                      WHERE id = current_setting('test.i3')::uuid) = 'en_attente',
+  'refuse : le depot reste en attente');
+UPDATE public.com_message_images SET cree_le = cree_le - interval '11 minutes'
+ WHERE id = current_setting('test.i3')::uuid;
+SELECT pg_temp.qui('c0000000-0000-4000-8000-0000000000d1','guardian');
+SET LOCAL ROLE authenticated;
+DO $corr1b$
+DECLARE v jsonb; l jsonb; v_id uuid := current_setting('test.i3')::uuid;
+BEGIN
+  PERFORM pg_temp.vrai((public.message_image_lire_depot(v_id) ->> 'age_s')::bigint >= 600,
+    'passe 10 minutes, l''age rendu le dit');
   PERFORM pg_temp.vrai(public.message_image_annuler(v_id), 'depot annule');
   v := public.com_lire_fil(current_setting('test.f1')::uuid);
   PERFORM pg_temp.vrai(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v -> 'messages') e WHERE e ->> 'id' = current_setting('test.m3')),
@@ -392,7 +413,7 @@ BEGIN
   PERFORM pg_temp.vrai((SELECT e -> 'messages' -> -1 ->> 'id' FROM jsonb_array_elements(l) e
                          WHERE e ->> 'id' = current_setting('test.f1')) = current_setting('test.m2'),
     'liste des fils : le message annule n''est plus le dernier message');
-END $corr1$;
+END $corr1b$;
 RESET ROLE;
 
 -- Un message dont l'image est en attente n'est jamais le dernier message de la liste de l'autre tuteur.
@@ -506,7 +527,13 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai((public.message_image_demander((string_to_array(current_setting('test.lots'), ','))[25]::uuid,
   'image/png', 1000, 'image/png', 100, 100, 100, NULL) ->> 'image_id') IS NOT NULL,
   'une heure plus tard : le compteur est reparti');
--- Annuler un depot qu'on ne confirmera pas.
+-- Annuler un depot qu'on ne confirmera pas (cree il y a plus de 10 minutes :
+-- C3, verification du 04/12, point 2).
+RESET ROLE;
+UPDATE public.com_message_images SET cree_le = cree_le - interval '11 minutes'
+ WHERE message_id = (string_to_array(current_setting('test.lots'), ','))[1]::uuid;
+SELECT pg_temp.qui('c0000000-0000-4000-8000-0000000000d1','guardian');
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(public.message_image_annuler((SELECT i.id FROM public.com_message_images i
     WHERE i.message_id = (string_to_array(current_setting('test.lots'), ','))[1]::uuid)) IS TRUE
   AND NOT public.message_image_annuler((SELECT i.id FROM public.com_message_images i
@@ -592,8 +619,8 @@ RESET ROLE;
 
 DO $fin$
 BEGIN
-  IF current_setting('test.com_n')::int <> 70 THEN
-    RAISE EXCEPTION 'ROUGE : % controles executes, 70 attendus', current_setting('test.com_n');
+  IF current_setting('test.com_n')::int <> 74 THEN
+    RAISE EXCEPTION 'ROUGE : % controles executes, 74 attendus', current_setting('test.com_n');
   END IF;
   RAISE NOTICE 'IMAGES-MESSAGERIE : % controles verts', current_setting('test.com_n');
 END $fin$;

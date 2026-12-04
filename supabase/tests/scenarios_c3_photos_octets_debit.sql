@@ -12,7 +12,12 @@
 --   (e) refus : sans compte (42501), nombres hors bornes (22023) ;
 --   (g) updated_at ne recule jamais (heure lue apres le verrou) ;
 --   (f) droits : executable par authenticated seulement (ni anon, ni PUBLIC),
---       DEFINER, search_path vide.
+--       DEFINER, search_path vide ;
+--   (h) verification du 04/12, point 2 : message_image_lire_depot rend l'age
+--       du depot (age_s) et message_image_annuler refuse un depot de moins de
+--       10 minutes (ImageDepotEnCours) ; porte des candidats gardee, droits
+--       inchanges. Le parcours complet (refus, puis abandon passe 10 min) est
+--       joue dans scenarios_images_messagerie.sql et scenarios_image_candidat.sql.
 -- A rejouer sur une base NEUVE (stub_auth puis toutes les migrations).
 -- Tout est annule a la fin. Mots d'effacement : aucun.
 \o /dev/null
@@ -162,6 +167,31 @@ SELECT pg_temp.vrai(
      FROM pg_catalog.pg_proc p
     WHERE p.oid = 'public.message_images_octets_debit(integer, integer)'::regprocedure),
   'DEFINER, search_path vide');
+
+-- (h) l'age du depot, juge par la base
+SELECT pg_temp.vrai(
+  (SELECT bool_and(p.prosecdef AND p.proconfig = ARRAY['search_path=""']
+                   AND p.prosrc LIKE '%com_appelant_candidat%')
+     FROM pg_catalog.pg_proc p
+    WHERE p.oid IN ('public.message_image_annuler(uuid)'::regprocedure,
+                    'public.message_image_lire_depot(uuid)'::regprocedure)),
+  'annuler et lire_depot : DEFINER, search_path vide, porte des candidats gardee');
+SELECT pg_temp.vrai(
+  (SELECT p.prosrc LIKE '%ImageDepotEnCours%' AND p.prosrc LIKE '%10 minutes%'
+     FROM pg_catalog.pg_proc p
+    WHERE p.oid = 'public.message_image_annuler(uuid)'::regprocedure),
+  'annuler refuse un depot de moins de 10 minutes');
+SELECT pg_temp.vrai(
+  (SELECT p.prosrc LIKE '%age_s%'
+     FROM pg_catalog.pg_proc p
+    WHERE p.oid = 'public.message_image_lire_depot(uuid)'::regprocedure),
+  'lire_depot rend l''age du depot');
+SELECT pg_temp.vrai(
+  has_function_privilege('authenticated', 'public.message_image_annuler(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.message_image_annuler(uuid)', 'EXECUTE')
+  AND has_function_privilege('authenticated', 'public.message_image_lire_depot(uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.message_image_lire_depot(uuid)', 'EXECUTE'),
+  'droits inchanges : authenticated oui, anon non');
 
 \o
 SELECT 'C3 PHOTOS OCTETS DEBIT : VERT' AS resultat;

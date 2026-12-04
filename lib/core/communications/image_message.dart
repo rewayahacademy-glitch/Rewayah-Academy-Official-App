@@ -124,6 +124,10 @@ enum RefusImage {
   /// Depot inconnu, confirme, annule ou trop vieux.
   depotIndisponible,
 
+  /// C3 (verification du 04/12, point 2) : abandon refuse, le depot a moins
+  /// de 10 minutes a l'horloge de la base (`depot_en_cours`, 409).
+  depotEnCours,
+
   /// Les premiers octets ne sont pas ceux du type annonce.
   contenuDifferent,
 
@@ -167,6 +171,7 @@ enum RefusImage {
     'limite_horaire' => RefusImage.limiteHoraire,
     'deja_une_image' => RefusImage.dejaUneImage,
     'depot_indisponible' => RefusImage.depotIndisponible,
+    'depot_en_cours' => RefusImage.depotEnCours,
     'contenu_different' => RefusImage.contenuDifferent,
     'objet_introuvable' => RefusImage.objetIntrouvable,
     'stockage_indisponible' => RefusImage.stockageIndisponible,
@@ -335,10 +340,28 @@ abstract interface class DepotsEnAttenteFil {
   /// `null` si elle ne se lit pas.
   Future<DateTime?> creeLe(String imageId);
 
-  /// Abandonne le depot de [imageId] : `true` s'il l'a ete, `false` si
-  /// l'image n'etait plus en attente (confirmee entre-temps). Echoue par
-  /// [EchecImage] ou un delai depasse.
-  Future<bool> abandonnerDepot(String imageId);
+  /// Verification du 04/12, point 2 : l'instant du SERVEUR (l'ancre lue une
+  /// fois, avancee du temps ecoule sur l'appareil), ou `null` sans ancre :
+  /// l'abandon n'est alors jamais declare. Jamais l'horloge de l'appareil.
+  DateTime? maintenantServeur();
+
+  /// Abandonne le depot de [imageId] et dit ce qu'il est devenu
+  /// ([IssueAbandon]). Echoue par [EchecImage] ou un delai depasse.
+  Future<IssueAbandon> abandonnerDepot(String imageId);
+}
+
+/// C3 (verification du 04/12, point 1) : ce qu'est devenu un depot apres
+/// « Supprimer ».
+enum IssueAbandon {
+  /// Abandonne : le message n'est plus rendu.
+  abandonne,
+
+  /// L'image a ete confirmee entre-temps : elle s'affiche.
+  confirmee,
+
+  /// L'image est deja retiree, ou son depot a plus d'un jour (la purge de
+  /// nuit le retirera) : le message n'est plus montre.
+  retiree,
 }
 
 /// C3 PHOTOS DU CHAT (revue finale du 04/12, point 4) : une source qui sait

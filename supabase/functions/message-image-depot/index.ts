@@ -30,6 +30,7 @@ import {
   cleImageValide,
   DOMAINE_CONFIRMATION_IMAGE,
   DUREE_DEPOT_IMAGE_S,
+  depotTropRecent,
   enteteConforme,
   estRefus,
   estUuid,
@@ -232,6 +233,9 @@ async function annuler(compte: Compte, corps: Record<string, unknown>): Promise<
   if (lu.error) return refuser(refusBase(lu.error))
   const depot = lu.data as Record<string, unknown> | null
   if (!depot || !estUuid(depot.fil_id)) return refuser(refusDe('depot_impossible'))
+  // C3, verification du 04/12, point 2 : jamais d'objet retire d'un depot de
+  // moins de 10 minutes (age juge par la base) ; il est peut-etre en cours.
+  if (depotTropRecent(depot.age_s)) return refuser(refusDe('depot_en_cours'))
   const cleImage = cleImageValide(depot.cle_r2, depot.fil_id, false)
   const cleMiniature = cleImageValide(depot.cle_miniature, depot.fil_id, true)
   if (!cleImage || !cleMiniature) return refuser(refusDe('depot_impossible'))

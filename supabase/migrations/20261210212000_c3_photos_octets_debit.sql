@@ -24,8 +24,19 @@
 -- effacee ; le seau ne porte que l'empreinte md5 de l'identifiant. Une ligne
 -- par appel, lue et ecrite par sa cle primaire.
 --
--- Additive : une fonction, ses droits, son commentaire. Sans BEGIN ni COMMIT
--- de premier niveau. Mots d'effacement : aucun.
+-- Verification du 04/12 (point 2) : l'abandon d'un depot en attente se juge
+-- a l'horloge du SERVEUR. `message_image_lire_depot` rend en plus l'age du
+-- depot (`age_s`, en secondes, calcule par la base) ; la fonction Edge
+-- `message-image-depot` (action `annuler`) refuse avant de toucher aux objets
+-- R2 quand il est sous 10 minutes, et `message_image_annuler` refuse lui-meme
+-- (`ImageDepotEnCours`) : un appareil dont l'horloge avance ne peut plus
+-- interrompre un envoi en cours depuis un autre appareil. Corps repris de la
+-- production (porte des candidats de 20261129500000 comprise), memes
+-- signatures, droits inchanges.
+--
+-- Additive : une fonction nouvelle et deux fonctions reecrites a l'identique
+-- de signature, leurs droits, leurs commentaires. Sans BEGIN ni COMMIT de
+-- premier niveau. Mots d'effacement : aucun.
 
 CREATE OR REPLACE FUNCTION public.message_images_octets_debit(
   p_miniatures integer,
@@ -104,3 +115,59 @@ $agent_ro$;
 
 COMMENT ON FUNCTION public.message_images_octets_debit(integer, integer) IS
   'C3 PHOTOS DU CHAT (03/12/2026, revu le 04/12) : debite les images lues par le serveur en secours pour le compte appelant (miniature 1 point, image complete 20), seau a fuite de 6 000 points par heure ; vrai si permis, faux au-dela (le niveau ne monte pas). Seau md5 dans public.rate_limits, ligne mise a jour, jamais effacee.';
+
+-- Verification du 04/12, point 2 : l'age du depot, calcule par la base ---------
+CREATE OR REPLACE FUNCTION public.message_image_lire_depot(p_image_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $function$
+DECLARE
+  v_ligne public.com_message_images%ROWTYPE;
+BEGIN
+  IF (coalesce(public.app_account_valid(), false) IS NOT TRUE
+      AND NOT EXISTS (SELECT 1 FROM private.com_appelant_candidat()))
+     OR auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'ImageNonAutorise' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO v_ligne FROM public.com_message_images i
+   WHERE i.id = p_image_id AND i.auteur = auth.uid() AND i.etat = 'en_attente';
+  IF NOT FOUND OR v_ligne.cree_le < pg_catalog.clock_timestamp() - interval '1 day' THEN
+    RAISE EXCEPTION 'ImageIntentionIndisponible' USING ERRCODE = '42501';
+  END IF;
+  RETURN pg_catalog.jsonb_build_object(
+    'image_id', v_ligne.id, 'fil_id', v_ligne.fil_id,
+    'cle_r2', v_ligne.cle_r2, 'cle_miniature', v_ligne.cle_miniature,
+    'mime', v_ligne.mime, 'mime_miniature', v_ligne.mime_miniature,
+    'octets', v_ligne.octets, 'octets_miniature', v_ligne.octets_miniature,
+    'age_s', floor(EXTRACT(EPOCH FROM (pg_catalog.clock_timestamp() - v_ligne.cree_le)))::bigint);
+END;
+$function$;
+
+-- Verification du 04/12, point 2 : pas d'abandon d'un depot de moins de 10 min -
+CREATE OR REPLACE FUNCTION public.message_image_annuler(p_image_id uuid)
+RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $function$
+DECLARE
+  v_n integer;
+BEGIN
+  IF (coalesce(public.app_account_valid(), false) IS NOT TRUE
+      AND NOT EXISTS (SELECT 1 FROM private.com_appelant_candidat()))
+     OR auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'ImageNonAutorise' USING ERRCODE = '42501';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.com_message_images i
+     WHERE i.id = p_image_id AND i.auteur = auth.uid() AND i.etat = 'en_attente'
+       AND i.cree_le > pg_catalog.clock_timestamp() - interval '10 minutes'
+  ) THEN
+    RAISE EXCEPTION 'ImageDepotEnCours' USING ERRCODE = '55000';
+  END IF;
+  UPDATE public.com_message_images i
+     SET etat = 'supprimee', supprimee_le = pg_catalog.clock_timestamp()
+   WHERE i.id = p_image_id AND i.auteur = auth.uid() AND i.etat = 'en_attente';
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n > 0;
+END;
+$function$;
+
+COMMENT ON FUNCTION public.message_image_annuler(uuid) IS
+  'Abandonne le depot en attente de l''auteur (etat supprimee) ; refuse ImageDepotEnCours tant que le depot a moins de 10 minutes a l''horloge de la base (C3, verification du 04/12/2026, point 2).';
