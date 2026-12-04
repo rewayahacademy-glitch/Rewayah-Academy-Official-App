@@ -21611,22 +21611,22 @@ class _Traductions$tc$coran$echecPage$en extends Traductions$tc$coran$echecPage$
 	@override String get salleInconnue => 'The lesson continues. Try again.';
 	@override String get salleTitreHorsLigne => 'You are offline';
 	@override String salleHorsLigne({required Object page}) => 'Page ${page} will appear by itself when the network comes back.';
-	@override String compositionTitre({required Object page}) => 'Page ${page} arrived without its Medina layout';
+	@override String compositionTitre({required Object page}) => 'Page ${page} arrived without its Madinah layout';
 	@override String get compositionReseau => 'The text is here, but the layout could not be downloaded: the network may be slow or down. The lesson continues. Try again.';
 	@override String get compositionServeur => 'The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell the management.';
 	@override String get compositionIntegrite => 'The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell the management.';
-	@override String get compositionInconnue => 'The text is here, but the Medina layout does not display. The lesson continues. Try again; if nothing changes, tell the management.';
+	@override String get compositionInconnue => 'The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell the management.';
 	@override String salleAbsenteTitre({required Object page}) => 'The text of page ${page} is not installed';
 	@override String get salleAbsente => 'Trying again will not change anything: the management must install it. Let them know.';
 	@override String salleHorsEditionTitre({required Object page}) => 'Page ${page} does not exist in this edition';
-	@override String get salleHorsEdition => 'The Medina edition has 604 pages.';
+	@override String get salleHorsEdition => 'The Madinah edition has 604 pages.';
 	@override String get salleAttendreReseau => 'Try again when the network is back.';
 	@override String get eleveServeur => 'The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell your teacher.';
 	@override String get eleveIntegrite => 'The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.';
 	@override String get eleveAbsente => 'Trying again will not change anything: the text must be installed. Tell your teacher.';
 	@override String get eleveCompositionServeur => 'The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell your teacher.';
 	@override String get eleveCompositionIntegrite => 'The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.';
-	@override String get eleveCompositionInconnue => 'The text is here, but the Medina layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.';
+	@override String get eleveCompositionInconnue => 'The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.';
 	@override String get eleveTuReseau => 'Your device could not receive the page: the network may be slow or down. The lesson continues. Try again.';
 	@override String get eleveTuServeur => 'The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell your teacher.';
 	@override String get eleveTuIntegrite => 'The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.';
@@ -21637,7 +21637,7 @@ class _Traductions$tc$coran$echecPage$en extends Traductions$tc$coran$echecPage$
 	@override String get eleveTuCompositionReseau => 'The text is here, but the layout could not be downloaded: the network may be slow or down. The lesson continues. Try again.';
 	@override String get eleveTuCompositionServeur => 'The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell your teacher.';
 	@override String get eleveTuCompositionIntegrite => 'The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.';
-	@override String get eleveTuCompositionInconnue => 'The text is here, but the Medina layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.';
+	@override String get eleveTuCompositionInconnue => 'The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.';
 	@override String presentation({required Object page}) => 'Page ${page} could not be read. Nothing was sent to your class.';
 	@override String presentationVide({required Object page}) => 'Page ${page} has no text installed. Nothing was sent to your class.';
 }
@@ -44442,22 +44442,22 @@ extension on TraductionsEn {
 			'tc.coran.echecPage.salleInconnue' => 'The lesson continues. Try again.',
 			'tc.coran.echecPage.salleTitreHorsLigne' => 'You are offline',
 			'tc.coran.echecPage.salleHorsLigne' => ({required Object page}) => 'Page ${page} will appear by itself when the network comes back.',
-			'tc.coran.echecPage.compositionTitre' => ({required Object page}) => 'Page ${page} arrived without its Medina layout',
+			'tc.coran.echecPage.compositionTitre' => ({required Object page}) => 'Page ${page} arrived without its Madinah layout',
 			'tc.coran.echecPage.compositionReseau' => 'The text is here, but the layout could not be downloaded: the network may be slow or down. The lesson continues. Try again.',
 			'tc.coran.echecPage.compositionServeur' => 'The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell the management.',
 			'tc.coran.echecPage.compositionIntegrite' => 'The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell the management.',
-			'tc.coran.echecPage.compositionInconnue' => 'The text is here, but the Medina layout does not display. The lesson continues. Try again; if nothing changes, tell the management.',
+			'tc.coran.echecPage.compositionInconnue' => 'The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell the management.',
 			'tc.coran.echecPage.salleAbsenteTitre' => ({required Object page}) => 'The text of page ${page} is not installed',
 			'tc.coran.echecPage.salleAbsente' => 'Trying again will not change anything: the management must install it. Let them know.',
 			'tc.coran.echecPage.salleHorsEditionTitre' => ({required Object page}) => 'Page ${page} does not exist in this edition',
-			'tc.coran.echecPage.salleHorsEdition' => 'The Medina edition has 604 pages.',
+			'tc.coran.echecPage.salleHorsEdition' => 'The Madinah edition has 604 pages.',
 			'tc.coran.echecPage.salleAttendreReseau' => 'Try again when the network is back.',
 			'tc.coran.echecPage.eleveServeur' => 'The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell your teacher.',
 			'tc.coran.echecPage.eleveIntegrite' => 'The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.',
 			'tc.coran.echecPage.eleveAbsente' => 'Trying again will not change anything: the text must be installed. Tell your teacher.',
 			'tc.coran.echecPage.eleveCompositionServeur' => 'The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell your teacher.',
 			'tc.coran.echecPage.eleveCompositionIntegrite' => 'The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.',
-			'tc.coran.echecPage.eleveCompositionInconnue' => 'The text is here, but the Medina layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.',
+			'tc.coran.echecPage.eleveCompositionInconnue' => 'The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.',
 			'tc.coran.echecPage.eleveTuReseau' => 'Your device could not receive the page: the network may be slow or down. The lesson continues. Try again.',
 			'tc.coran.echecPage.eleveTuServeur' => 'The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell your teacher.',
 			'tc.coran.echecPage.eleveTuIntegrite' => 'The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.',
@@ -44468,7 +44468,7 @@ extension on TraductionsEn {
 			'tc.coran.echecPage.eleveTuCompositionReseau' => 'The text is here, but the layout could not be downloaded: the network may be slow or down. The lesson continues. Try again.',
 			'tc.coran.echecPage.eleveTuCompositionServeur' => 'The text is here, but the academy could not provide the layout. It is not your network. The lesson continues. Try again; if nothing changes, tell your teacher.',
 			'tc.coran.echecPage.eleveTuCompositionIntegrite' => 'The text is here, but the layout received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.',
-			'tc.coran.echecPage.eleveTuCompositionInconnue' => 'The text is here, but the Medina layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.',
+			'tc.coran.echecPage.eleveTuCompositionInconnue' => 'The text is here, but the Madinah layout does not display. The lesson continues. Try again; if nothing changes, tell your teacher.',
 			'tc.coran.echecPage.presentation' => ({required Object page}) => 'Page ${page} could not be read. Nothing was sent to your class.',
 			'tc.coran.echecPage.presentationVide' => ({required Object page}) => 'Page ${page} has no text installed. Nothing was sent to your class.',
 			'tc.coran.modes.mushaf' => 'Mushaf page',

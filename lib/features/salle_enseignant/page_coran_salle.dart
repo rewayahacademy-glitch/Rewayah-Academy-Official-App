@@ -261,6 +261,28 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
         (page.isLoading && !page.hasError);
     if (enLecture) {
       final PageMushafVM? ancienne = _montree;
+      // Revue finale (04/12, point 1) : la page est la, la mise en page aussi,
+      // et c'est la police qui se prepare encore. Le delai de 20 s ne vaut que
+      // quand c'est la PAGE qui manque : ici, une attente sans phrase
+      // d'echec, et sans bouton qui ne relancerait rien. La preparation de la
+      // police a sa propre borne (90 s) ; a cette borne, la phrase de la
+      // police s'affiche (plus bas).
+      final bool policeSeule =
+          vue != null &&
+          vue.numero == numero &&
+          page.hasValue &&
+          !(police.hasValue || police.hasError) &&
+          !_miseEnPageEnLecture(ref, numero);
+      if (policeSeule) {
+        _finAttente();
+        return ancienne == null
+            ? _squelette(context)
+            : _composee(
+                context,
+                ancienne,
+                enAttente: ancienne.numero != numero,
+              );
+      }
       // Revue du pilote (04/12, point 2) : l'ancienne page reste, mais la
       // barre dit que la page demandee se lit, et passe 20 s sans reponse,
       // « la page N n'est pas arrivee » et « Reessayer » (A8).

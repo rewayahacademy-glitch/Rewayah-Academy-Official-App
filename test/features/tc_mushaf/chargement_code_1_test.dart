@@ -16,7 +16,7 @@
 
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show SocketException;
+import 'dart:io' show File, SocketException;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -27,8 +27,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:rewayah_academy/core/accessibilite/age_eleve.dart';
 import 'package:rewayah_academy/core/coran/vue_lecteur.dart'
     show CauseEchecPage;
+import 'package:rewayah_academy/core/domain/enums.dart'
+    show AccountStatus, AppRole, InterfaceMode;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/moteur_livres.dart'
@@ -36,14 +39,19 @@ import 'package:rewayah_academy/core/livres/moteur_livres.dart'
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
     show causeEchecDe, relireSourcesDeLaPage;
+import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart'
+    show portNavigationCoranProvider;
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
+import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_non_arrivee.dart'
     show AttentePageCoran, RegistrePageNonArrivee, phraseCausePage;
@@ -53,7 +61,10 @@ import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 import 'package:rewayah_academy/features/tc_mushaf/vue_verset_agrandi.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/harnais.dart' show FausseSourceSession;
 import '../../support/mushaf_15l.dart';
+import '../../teaching_core/c/faux/faux_corpus_coran.dart'
+    show FauxNavigationCoran;
 
 const int _page = 544;
 
@@ -181,12 +192,60 @@ class _CorpusSansTexte extends CorpusDepuisLayout {
       PageCorpus(numero: numeroPage, versets: const <VersetCorpus>[]);
 }
 
+/// Un eleve mineur connu : la route le tutoie.
+class _AgeMineur implements PortAgeEleve {
+  @override
+  AgeEleve ageDeLEleve() => AgeEleve.mineur;
+}
+
+/// Un eleve connecte, session deja lue, en Interface guidee ou non.
+class _SessionEleve extends SessionControleur {
+  _SessionEleve({this.guidee = false});
+
+  final bool guidee;
+
+  @override
+  SessionState build() => SessionState(
+    resolue: true,
+    role: AppRole.student,
+    profileId: 'eleve-test',
+    accountStatus: AccountStatus.active,
+    lectureProfil: LectureProfil.presente,
+    interfaceMode: guidee ? InterfaceMode.enfant : InterfaceMode.standard,
+  );
+}
+
+/// Monte l'ecran que la route `/eleve/coran` construit (`MushafPage(pourEleve:
+/// true)`), avec la session d'un eleve : adulte, mineur ou en Interface guidee.
+Future<void> _routeEleve(
+  WidgetTester tester, {
+  required bool pourEleve,
+  bool mineur = false,
+  bool guidee = false,
+  bool police = true,
+  Object? panne,
+  Size taille = const Size(412, 915),
+}) => _monter(
+  tester,
+  miseEnPage: _MiseEnPagePilotable(panne: panne),
+  police: police,
+  taille: taille,
+  vue: MushafPage(pourEleve: pourEleve),
+  autres: <Override>[
+    portNavigationCoranProvider.overrideWithValue(FauxNavigationCoran()),
+    sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+    sessionProvider.overrideWith(() => _SessionEleve(guidee: guidee)),
+    if (mineur) portAgeEleveProvider.overrideWithValue(_AgeMineur()),
+  ],
+);
+
 /// Monte le lecteur (`VuePageMushaf`) ou la page de la salle.
 Future<void> _monter(
   WidgetTester tester, {
   required PortLayoutMushaf miseEnPage,
   bool salle = false,
   bool police = true,
+  bool policeEnAttente = false,
   _Reseau? reseau,
   Size taille = const Size(412, 915),
   Widget? vue,
@@ -195,6 +254,7 @@ Future<void> _monter(
   bool pourEleve = false,
   bool tutoie = false,
   ChargeurLivres? chargeur,
+  List<Override> autres = const <Override>[],
 }) async {
   fixerVueCapture(tester, taille, 1);
   addTearDown(tester.view.reset);
@@ -222,9 +282,11 @@ Future<void> _monter(
           page: _page,
           layout: miseEnPage,
           policeMushaf: police,
+          policeEnAttente: policeEnAttente,
           corpus: corpus,
         ),
         (reseau ?? _Reseau()).surcharge,
+        ...autres,
         if (chargeur != null)
           chargeurLivresProvider.overrideWithValue(chargeur),
       ],
@@ -450,6 +512,104 @@ void main() {
       await tester.pump(const Duration(seconds: 30));
       expect(tester.takeException(), isNull);
     });
+
+    // Revue finale (04/12, point 2) : l'ecran que la route /eleve/coran
+    // construit (`MushafPage(pourEleve: true)`) pose lui-meme le registre de
+    // l'eleve : adulte vouvoye, mineur tutoye, jamais la direction ; l'ecran
+    // sans `pourEleve` (route de l'enseignant) garde ses phrases.
+    group('Route du Coran de l\'eleve : MushafPage', () {
+      testWidgets('adulte : police absente, vouvoye, vers l enseignant', (
+        WidgetTester tester,
+      ) async {
+        await _routeEleve(tester, pourEleve: true, police: false);
+        expect(_contient('Réessayez'), findsOneWidget);
+        expect(_contient('dites-le à votre enseignant'), findsOneWidget);
+        expect(_contient('direction'), findsNothing);
+      });
+
+      testWidgets('adulte : page refusee, vouvoye, vers l enseignant', (
+        WidgetTester tester,
+      ) async {
+        await _routeEleve(tester, pourEleve: true, panne: _refus);
+        expect(_contient('votre enseignant'), findsOneWidget);
+        expect(_contient('ton '), findsNothing);
+        expect(_contient('Réessaie.'), findsNothing);
+      });
+
+      testWidgets('mineur : police absente, tutoye, vers l enseignant', (
+        WidgetTester tester,
+      ) async {
+        await _routeEleve(tester, pourEleve: true, mineur: true, police: false);
+        expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+        expect(_contient('direction'), findsNothing);
+        expect(_contient('Réessayez'), findsNothing);
+      });
+
+      testWidgets('mineur : page refusee, tutoye, vers l enseignant', (
+        WidgetTester tester,
+      ) async {
+        await _routeEleve(tester, pourEleve: true, mineur: true, panne: _refus);
+        expect(_contient('ton enseignant'), findsOneWidget);
+        expect(_contient('votre'), findsNothing);
+      });
+
+      testWidgets('adulte en Interface guidee : tutoye, comme l Accueil', (
+        WidgetTester tester,
+      ) async {
+        await _routeEleve(tester, pourEleve: true, guidee: true, police: false);
+        expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+        expect(_contient('Réessayez'), findsNothing);
+      });
+
+      testWidgets('enseignant : police absente, vers la direction', (
+        WidgetTester tester,
+      ) async {
+        await _routeEleve(tester, pourEleve: false, police: false);
+        expect(_contient('prévenez la direction'), findsOneWidget);
+        expect(_contient('enseignant'), findsNothing);
+      });
+
+      test('la route de l eleve construit MushafPage(pourEleve: true)', () {
+        final String source = File('lib/core/router/app_router.dart')
+            .readAsStringSync();
+        final int route = source.indexOf('path: Routes.eleveCoran');
+        expect(route, greaterThan(0));
+        expect(
+          source.substring(route, route + 900),
+          contains('MushafPage(pourEleve: true)'),
+        );
+      });
+    });
+
+    // Revue finale (04/12, point 1) : la page est arrivee, la police se prepare
+    // encore (premiere visite sur le web, 466 Ko sans signal d'avancement).
+    // Le delai de 20 s ne vaut que pour la page : jamais « La page N n'est pas
+    // arrivee » ni « Reessayer » quand c'est la police qui tarde.
+    for (final bool eleve in <bool>[false, true]) {
+      testWidgets('salle ${eleve ? 'eleve' : 'enseignant'} : police lente, '
+          'page arrivee en 2 s, aucune phrase « page non arrivee »', (
+        WidgetTester tester,
+      ) async {
+        final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+          ..retenue = Completer<void>();
+        await _monter(
+          tester,
+          miseEnPage: miseEnPage,
+          salle: true,
+          policeEnAttente: true,
+          pourEleve: eleve,
+        );
+        await tester.pump(const Duration(seconds: 2));
+        miseEnPage.retenue!.complete();
+        miseEnPage.retenue = null;
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(seconds: 30));
+        expect(_contient("n'est pas arrivée"), findsNothing);
+        expect(find.text(_reessayer), findsNothing);
+        expect(find.byType(Skeleton), findsWidgets);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     // Revue du pilote (04/12, point 6) : le rendu focus ne dit plus « page
     // vide » pendant que la page arrive.
@@ -1441,33 +1601,36 @@ void main() {
         );
         await capturer(tester, 'salle-eleve-police-tutoiement_$l');
       });
+      // Revue finale (04/12, point 2) : les captures du lecteur de l'eleve
+      // viennent de l'ecran de la vraie route (`MushafPage(pourEleve: true)`).
       testWidgets('lecteur eleve adulte serveur $l', (
         WidgetTester tester,
       ) async {
-        await _monter(
+        await _routeEleve(
           tester,
-          miseEnPage: _MiseEnPagePilotable(panne: _refus),
-          vue: const TextesLecteurCoran(
-            vouvoiement: true,
-            pourEleve: true,
-            absentDetail: 'absent',
-            child: VuePageMushaf(),
-          ),
+          pourEleve: true,
+          panne: _refus,
           taille: taille,
         );
         await capturer(tester, 'lecteur-eleve-adulte-serveur_$l');
       });
-      testWidgets('lecteur eleve police $l', (WidgetTester tester) async {
-        await _monter(
+      testWidgets('lecteur eleve mineur serveur $l', (
+        WidgetTester tester,
+      ) async {
+        await _routeEleve(
           tester,
-          miseEnPage: _MiseEnPagePilotable(),
+          pourEleve: true,
+          mineur: true,
+          panne: _refus,
+          taille: taille,
+        );
+        await capturer(tester, 'lecteur-eleve-mineur-serveur_$l');
+      });
+      testWidgets('lecteur eleve police $l', (WidgetTester tester) async {
+        await _routeEleve(
+          tester,
+          pourEleve: true,
           police: false,
-          vue: const TextesLecteurCoran(
-            vouvoiement: true,
-            pourEleve: true,
-            absentDetail: 'absent',
-            child: VuePageMushaf(),
-          ),
           taille: taille,
         );
         await capturer(tester, 'lecteur-eleve-police_$l');
@@ -1475,16 +1638,11 @@ void main() {
       testWidgets('lecteur eleve police tutoiement $l', (
         WidgetTester tester,
       ) async {
-        await _monter(
+        await _routeEleve(
           tester,
-          miseEnPage: _MiseEnPagePilotable(),
+          pourEleve: true,
+          mineur: true,
           police: false,
-          vue: const TextesLecteurCoran(
-            vouvoiement: false,
-            pourEleve: true,
-            absentDetail: 'absent',
-            child: VuePageMushaf(),
-          ),
           taille: taille,
         );
         await capturer(tester, 'lecteur-eleve-police-tutoiement_$l');
