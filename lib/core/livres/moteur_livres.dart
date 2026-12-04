@@ -4,8 +4,10 @@
 // ecrans : ces providers. Etat des lieux et regles :
 // `docs/current/LIVRES-MOTEUR.md`.
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show Listenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// Le type d'une famille de providers vit dans `misc.dart` (Riverpod 3).
+import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 
 import '../config/env.dart';
 import '../reseau/service_reseau.dart';
@@ -23,13 +25,31 @@ import 'prechargement_livres.dart';
 final Provider<ChargeurLivres> chargeurLivresProvider =
     Provider<ChargeurLivres>((Ref ref) => ChargeurLivres.dePlateforme());
 
-/// CHARGEMENT-CODE-1 (revue finale, 04/12) : le signal de progres des
-/// telechargements ([ChargeurLivres.progres]), pour qu'un ecran qui attend une
-/// page ne la dise « pas arrivee » qu'apres un delai **sans aucun octet**.
-final Provider<ValueListenable<int>> progresLivresProvider =
-    Provider<ValueListenable<int>>(
-      (Ref ref) => ref.watch(chargeurLivresProvider).progres,
-    );
+/// Les cles de version ([RessourceLivre.cle]) des fichiers qu'il faut pour
+/// ouvrir la page [numero] du Coran : le sommaire et la tranche de la mise en
+/// page de Medine, le sommaire et la tranche du texte.
+List<String> clesRessourcesDeLaPage(int numero) => <String>[
+  for (final LivreTranches livre in <LivreTranches>[livreMadina15, livreTanzil])
+    if (livre.indiceDe(numero) case final int indice) ...<String>[
+      livre.sommaire.cle,
+      livre.tranches[indice].cle,
+    ],
+];
+
+/// CHARGEMENT-CODE-1 (revue adverse finale, 04/12, point 2) : le signal de
+/// progres des seuls fichiers de la page [numero]
+/// ([ChargeurLivres.progresDe]). Un ecran qui attend cette page ne la dit
+/// « pas arrivee » qu'apres un delai **sans aucun octet recu pour elle** ; un
+/// autre telechargement (le livre en tache de fond, une police, une voisine)
+/// ne le repousse pas.
+final ProviderFamily<Listenable, int> progresPageCoranProvider =
+    Provider.family<Listenable, int>((Ref ref, int numero) {
+      final ChargeurLivres chargeur = ref.watch(chargeurLivresProvider);
+      return Listenable.merge(<Listenable>[
+        for (final String cle in clesRessourcesDeLaPage(numero))
+          chargeur.progresDe(cle),
+      ]);
+    });
 
 /// Les polices des livres.
 final Provider<PolicesLivres> policesLivresProvider = Provider<PolicesLivres>(

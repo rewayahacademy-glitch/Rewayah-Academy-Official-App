@@ -10,7 +10,7 @@ import '../livres/chargeur_livres.dart' show MotifEchecLivre;
 @immutable
 class EchecCorpusCoran implements Exception {
   /// Cree un echec.
-  const EchecCorpusCoran(this.motif, {this.cause});
+  const EchecCorpusCoran(this.motif, {this.cause, this.statut});
 
   /// Ce qui a echoue, en clair, pour le journal de developpement.
   final String motif;
@@ -18,6 +18,10 @@ class EchecCorpusCoran implements Exception {
   /// La cause, quand le moteur des livres l'a dite (CHARGEMENT-CODE-1) ;
   /// `null` quand on ne la connait pas.
   final MotifEchecLivre? cause;
+
+  /// Le statut HTTP du refus du serveur, quand le moteur des livres l'a recu
+  /// (revue adverse finale, 04/12, point 4) ; `null` sinon.
+  final int? statut;
 
   @override
   String toString() => 'EchecCorpusCoran: $motif';

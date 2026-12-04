@@ -18,7 +18,7 @@ import '../../core/coran/service_coran.dart' show pagesMushafMedine;
 import '../../core/coran/vue_lecteur.dart' show CauseEchecPage, EtatLecteur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/livres/moteur_livres.dart' show progresLivresProvider;
+import '../../core/livres/moteur_livres.dart' show progresPageCoranProvider;
 import '../../core/mouvement/attente_apres_echec.dart';
 import '../../core/mouvement/passage_salle.dart' show FonduAuChangement;
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
@@ -171,10 +171,9 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
   void initState() {
     super.initState();
     // Revue finale (04/12, point 3) : « pas arrivee » apres 20 s sans aucun
-    // octet recu, jamais pendant qu'un telechargement lent avance.
+    // octet recu pour CETTE page, jamais pendant qu'elle avance.
     WidgetsBinding.instance.addObserver(this);
     _delai = DelaiSansNouvelle(
-      progres: ref.read(progresLivresProvider),
       surPerdu: () {
         if (mounted) setState(() => _perdue = true);
       },
@@ -213,7 +212,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     if (_attendue == numero) return;
     _attendue = numero;
     _perdue = false;
-    _delai.armer();
+    _delai.armer(ref.read(progresPageCoranProvider(numero)));
   }
 
   /// La page demandee est la, ou on la relit : plus de delai.
@@ -289,20 +288,29 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     // En lecture (premiere lecture, ou relecture apres un changement de
     // source) : l'ancienne page reste ; sans ancienne page, la forme d'une
     // page.
+    // Revue adverse finale (04/12, point 1) : un echec connu de CETTE page se
+    // dit tout de suite, meme si la police se prepare encore (ou se relance
+    // apres « Reessayer ») ; il n'attend pas la borne de la police.
+    final bool echecConnu =
+        vue != null &&
+        vue.numero == numero &&
+        vue.etat == EtatLecteur.indisponible &&
+        !page.isLoading;
     final bool enLecture =
-        !resolue ||
-        _miseEnPageEnLecture(ref, numero) ||
-        (page.isLoading && !page.hasError) ||
-        // Revue finale (04/12, point 2) : une relecture apres un echec rend
-        // une page en chargement (la source se relit) : une attente, jamais
-        // l'ancienne cause.
-        (vue != null &&
-            vue.numero == numero &&
-            vue.etat == EtatLecteur.chargement);
+        !echecConnu &&
+        (!resolue ||
+            _miseEnPageEnLecture(ref, numero) ||
+            (page.isLoading && !page.hasError) ||
+            // Revue finale (04/12, point 2) : une relecture apres un echec
+            // rend une page en chargement (la source se relit) : une attente,
+            // jamais l'ancienne cause.
+            (vue != null &&
+                vue.numero == numero &&
+                vue.etat == EtatLecteur.chargement));
     if (enLecture) {
       final PageMushafVM? ancienne = _montree;
-      // Revue finale (04/12, point 1) : la page est la, la mise en page aussi,
-      // et c'est la police qui se prepare encore. Le delai de 20 s ne vaut que
+      // Revue finale (04/12, point 1) : la page est arrivee (sans echec), la
+      // mise en page aussi, et c'est la police qui se prepare encore. Le delai de 20 s ne vaut que
       // quand c'est la PAGE qui manque : ici, une attente sans phrase
       // d'echec, et sans bouton qui ne relancerait rien. La preparation de la
       // police a sa propre borne (90 s) ; a cette borne, la phrase de la
@@ -311,6 +319,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
           vue != null &&
           vue.numero == numero &&
           vue.etat != EtatLecteur.chargement &&
+          vue.etat != EtatLecteur.indisponible &&
           page.hasValue &&
           policeEnLecture(police) &&
           !_miseEnPageEnLecture(ref, numero);
@@ -416,6 +425,18 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     final bool policeEnDefaut =
         !policeEnLecture(police) && (police.hasError || police.value == false);
     if (policeEnDefaut && !pageEnDefaut) {
+      // Revue adverse finale (04/12, point 5) : hors ligne d'abord, comme
+      // partout ailleurs ; jamais « prevenez la direction » hors ligne.
+      if (ref.watch(horsLigneProvider).value ?? false) {
+        return PageNonArrivee(
+          key: PageCoranSalle.cleIndisponible,
+          page: numero,
+          cause: CauseEchecPage.reseau,
+          onReessayer: () => _relire(numero),
+          registre: _registre,
+          encre: salle,
+        );
+      }
       return EmptyState(
         key: PageCoranSalle.cleIndisponible,
         message: t.salle.coran.indisponible,

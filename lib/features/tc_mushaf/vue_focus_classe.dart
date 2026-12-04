@@ -32,6 +32,16 @@ class VueFocusClasse extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final int numero = pageFeuilletee ?? ref.watch(lectureCoranProvider).page;
+    // Revue adverse finale (04/12, point 3) : une page en echec en cache se
+    // relit a l'arrivee.
+    return RelectureALArrivee(
+      pages: <int>[numero],
+      child: _corps(context, ref),
+    );
+  }
+
+  Widget _corps(BuildContext context, WidgetRef ref) {
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     final AsyncValue<PageMushafVM> page = ref.watch(
       pageMushafProvider(pageFeuilletee ?? etat.page),

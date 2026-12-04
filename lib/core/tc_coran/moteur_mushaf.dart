@@ -4,11 +4,22 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Comme partout ailleurs : le type d'une famille de providers n'est pas
 // exporte par l'entree principale de Riverpod 3, il vit dans `misc.dart`.
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:flutter_riverpod/misc.dart'
+    show
+        FutureProviderFamily,
+        ProviderBase,
+        ProviderListenable,
+        ProviderOrFamily;
 
 import '../coran/service_coran.dart' show pagesMushafMedine;
 import '../coran/vue_lecteur.dart' show CauseEchecPage;
-import '../livres/chargeur_livres.dart' show MotifEchecLivre, motifEchecDe;
+import '../livres/chargeur_livres.dart'
+    show
+        EchecLivre,
+        MotifEchecLivre,
+        RefusServeurLivre,
+        motifEchecDe,
+        refusDefinitif;
 import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import '../livres/polices_livres.dart' show PolicesLivres;
 import '../reseau/service_reseau.dart' show horsLigneProvider;
@@ -49,12 +60,22 @@ final Provider<List<Duration>> delaisReprisePageProvider =
 Duration? _sansRepriseRiverpod(int _, Object _) => null;
 
 /// Une erreur qui vaut un nouvel essai : tout, sauf un fichier qui n'est pas
-/// celui du catalogue (relire rend le meme fichier).
-bool _reprisable(Object erreur) =>
-    (erreur is EchecCorpusCoran
-        ? erreur.cause ?? MotifEchecLivre.inconnue
-        : motifEchecDe(erreur)) !=
-    MotifEchecLivre.integrite;
+/// celui du catalogue (relire rend le meme fichier), et sauf un refus 4xx du
+/// serveur hors 408 et 429 (revue adverse finale, 04/12, point 4 : relire
+/// rendrait le meme refus ; il se dit tout de suite). Les 5xx, les delais
+/// depasses, 408 et 429 sont repris.
+bool _reprisable(Object erreur) {
+  final MotifEchecLivre motif = erreur is EchecCorpusCoran
+      ? erreur.cause ?? MotifEchecLivre.inconnue
+      : motifEchecDe(erreur);
+  final int? statut = switch (erreur) {
+    EchecCorpusCoran(:final int? statut) => statut,
+    EchecLivre(:final int? statut) => statut,
+    RefusServeurLivre(:final int statut) => statut,
+    _ => null,
+  };
+  return motif != MotifEchecLivre.integrite && !refusDefinitif(statut);
+}
 
 /// Lit avec [lire], et le relit apres chaque delai de
 /// [delaisReprisePageProvider] tant qu'il echoue. « Reessayer » invalide le
@@ -133,6 +154,8 @@ pageMushafProvider = FutureProvider.family<PageMushafVM, int>((
   Ref ref,
   int numero,
 ) async {
+  ref.read(_pagesDemandeesProvider).add(numero);
+  ref.read(_relectureAuRetourDuReseauProvider);
   final AsyncValue<PageCorpus?> page = ref.watch(pageCorpusProvider(numero));
   final AsyncValue<List<SourateVM>> sourates = ref.watch(souratesCoranProvider);
   final AsyncValue<DisponibiliteLayout> disponibilite = ref.watch(
@@ -253,26 +276,84 @@ void relireSourcesDeLaPage(WidgetRef ref, int numero) {
 /// preparee qui a echoue pendant une coupure ne reste pas en echec pour toute
 /// la session. Ne touche qu'aux sources deja lues et en echec ; rend vrai si
 /// elle en a relu une.
-bool relireSiEnEchec(WidgetRef ref, int numero) {
-  bool echec(AsyncValue<Object?> v) =>
-      v.hasError && !v.hasValue && !v.isLoading;
+bool relireSiEnEchec(WidgetRef ref, int numero) => _relireSiEnEchec(
+  numero,
+  existe: ref.exists,
+  lire: (ProviderListenable<AsyncValue<Object?>> p) => ref.read(p),
+  invalider: ref.invalidate,
+);
 
-  final bool corpus =
-      ref.exists(pageCorpusProvider(numero)) &&
-      echec(ref.read(pageCorpusProvider(numero)));
-  final bool layout =
-      ref.exists(layoutPageProvider(numero)) &&
-      echec(ref.read(layoutPageProvider(numero)));
-  final bool disponibilite =
-      ref.exists(disponibiliteLayoutProvider) &&
-      echec(ref.read(disponibiliteLayoutProvider));
+/// Les sources de la page [numero], relues si elles ont echoue (voir
+/// [relireSiEnEchec]) ; ecrit une fois pour un `WidgetRef` comme pour un `Ref`.
+bool _relireSiEnEchec(
+  int numero, {
+  required bool Function(ProviderBase<Object?>) existe,
+  required AsyncValue<Object?> Function(ProviderListenable<AsyncValue<Object?>>)
+  lire,
+  required void Function(ProviderOrFamily) invalider,
+}) {
+  bool echec(ProviderBase<AsyncValue<Object?>> source) {
+    if (!existe(source)) return false;
+    final AsyncValue<Object?> v = lire(source);
+    return v.hasError && !v.hasValue && !v.isLoading;
+  }
+
+  final bool corpus = echec(pageCorpusProvider(numero));
+  final bool layout = echec(layoutPageProvider(numero));
+  final bool disponibilite = echec(disponibiliteLayoutProvider);
   if (!corpus && !layout && !disponibilite) return false;
-  if (corpus) ref.invalidate(pageCorpusProvider(numero));
-  if (layout) ref.invalidate(layoutPageProvider(numero));
-  if (disponibilite) ref.invalidate(disponibiliteLayoutProvider);
-  ref.invalidate(pageMushafProvider(numero));
+  if (corpus) invalider(pageCorpusProvider(numero));
+  if (layout) invalider(layoutPageProvider(numero));
+  if (disponibilite) invalider(disponibiliteLayoutProvider);
+  invalider(pageMushafProvider(numero));
   // Une voisine preparee n'est ecoutee par personne : sans cette lecture,
   // l'invalidation attendrait le tour de page pour relire.
-  ref.read(pageMushafProvider(numero));
+  lire(pageMushafProvider(numero));
   return true;
 }
+
+/// Les pages deja demandees au moteur pendant la visite (604 au plus).
+final Provider<Set<int>> _pagesDemandeesProvider = Provider<Set<int>>(
+  (Ref ref) => <int>{},
+);
+
+/// Revue adverse finale (04/12, point 3) : au retour du reseau, toute page
+/// deja demandee dont une source a echoue est relue, qu'un ecran la montre ou
+/// non (la page quittee pendant la coupure, une voisine preparee). L'ecoute
+/// vit dans le moteur, et non dans un ecran monte : la phrase « elle
+/// s'ouvrira d'elle-meme » est tenue partout. Ecoute par chaque page du
+/// moteur ([pageMushafProvider]).
+final Provider<void> _relectureAuRetourDuReseauProvider = Provider<void>((
+  Ref ref,
+) {
+  // Ecoute posee sur le conteneur : une ecoute de provider se met en pause
+  // quand aucun ecran n'ecoute ce provider (Riverpod 3), et ce relais doit
+  // entendre le retour du reseau meme quand la page en echec n'est plus a
+  // l'ecran.
+  final ProviderContainer conteneur = ref.container;
+  // Une page du Coran ne doit jamais echouer parce que le relais du reseau est
+  // absent (plugin de connectivite manquant : web, tests, plateforme sans
+  // service) : sans relais, la page se lit comme avant, le bouton
+  // « Reessayer » reste.
+  try {
+    final ProviderSubscription<AsyncValue<bool>> ecoute = conteneur
+        .listen<AsyncValue<bool>>(horsLigneProvider, (
+          AsyncValue<bool>? avant,
+          AsyncValue<bool> apres,
+        ) {
+          if (avant?.value != true || apres.value != false) return;
+          for (final int numero
+              in conteneur.read(_pagesDemandeesProvider).toList()) {
+            _relireSiEnEchec(
+              numero,
+              existe: conteneur.exists,
+              lire: conteneur.read,
+              invalider: conteneur.invalidate,
+            );
+          }
+        }, onError: (Object _, StackTrace _) {});
+    ref.onDispose(ecoute.close);
+  } on Object {
+    // Relais indisponible : voir ci-dessus.
+  }
+});
