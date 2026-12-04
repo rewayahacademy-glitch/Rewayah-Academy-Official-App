@@ -223,3 +223,14 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
 - #818 : revue finale en cours.
 - #810 : revue finale lancée sur 833774c5.
 - Les fusions restent bloquées par les droits de la session du pilote, malgré la délégation du directeur. Le directeur est informé.
+
+## Tour de 05:42
+
+- main est toujours 6ca6ddeb. Aucune nouvelle PR, aucune fusion depuis 04:47.
+- Vertes et clean (CI sur le code de 2176cfa6 ou sur 6ca6ddeb) : #804, #805, #810, #812, #813, #815, #816, #819, #821, #829, #833.
+  - #814 est verte aussi, mais exclue : 4 défauts importants relevés par la revue du pilote.
+  - Une CI verte n'est pas une preuve de fusion : chaque PR attend sa revue finale.
+- #833 (tri) : verte, garde R3 réglée (consigne déplacée au CLAUDE.md racine). Conseillé : la fusionner avant les PR qui touchent libelles_sources.json.
+- #818 : nouvelle tête 969183f6, CI en cours.
+- Fusions toujours bloquées par les droits de la session du pilote.
+- Prochain tour à 06:13.
