@@ -596,9 +596,6 @@
       "clair": "المظهر الفاتح",
       "sombre": "المظهر الداكن"
     },
-    "demarrage": {
-      "ouverture": "جارٍ فتح Rewayah"
-    },
     "listes": {
       "actions": "الإجراءات",
       "actionsDe": "الإجراءات: ⁨{objet}⁩",
@@ -22255,6 +22252,16 @@
       "titre": "قواعد \u2068{dePrenom}\u2069",
       "fermer": "إغلاق"
     }
+  },
+  "chargementPraxis": {
+    "titre": "فتح التطبيق",
+    "lent": "الفتح يستغرق وقتًا أطول من المعتاد",
+    "miseAJourTitre": "تحديث التطبيق",
+    "scene": "Praxis أمام باب Rewayah",
+    "ditLent": "أنا أتابع الأمر، شكرًا على صبركم.",
+    "ditMiseAJour": "بدأنا. اترك الأمر لي",
+    "miseAJourLente": "التحميل بطيء…",
+    "recharger": "إعادة التحميل"
   },
   "guideCandidat": {
     "titre": "دليل المعلّم",

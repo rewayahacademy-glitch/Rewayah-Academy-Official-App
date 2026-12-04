@@ -168,8 +168,9 @@ class Geo {
         champ = Offset.zero & taille;
         lw0 = math.min(w * 0.52, h * 0.25);
         top = math.max(64, h * 0.115);
-        tProche = math.min(w * 0.50, h * 0.235);
-        yProche = math.min(h * 0.735, h - 232);
+        final ({double y, double t}) solTel = _solPlein(math.min(h * 0.735, h - 232), math.min(w * 0.50, h * 0.235), top, lw0, h);
+        tProche = solTel.t;
+        yProche = solTel.y;
         xProche = w / 2;
         demiLargeur = 1.0;
       case CadreScene.large:
@@ -188,8 +189,9 @@ class Geo {
         champ = Offset.zero & taille;
         lw0 = h * 0.33;
         top = h * 0.06;
-        tProche = h * 0.25;
-        yProche = h * 0.72;
+        final ({double y, double t}) solLarge = _solPlein(h * 0.72, h * 0.25, top, lw0, h);
+        tProche = solLarge.t;
+        yProche = solLarge.y;
         xProche = w / 2;
         demiLargeur = 1.0;
     }
@@ -225,6 +227,18 @@ class Geo {
     }
     lueur = ecran(vue(VuePorte.entrouverte).lueur);
   }
+  /// C6-CHARGEMENT (03/12/2026) : en cadre plein, [hautScene] est le sol le plus bas permis
+  /// (au-dessus du logo et de la phrase, `scene_pleine.dart`, `solOuverture`) ; jamais plus
+  /// haut que la porte ne le permet, sauf si [hautScene] l'exige, et Praxis tient sous le haut
+  /// de l'écran.
+  ({double y, double t}) _solPlein(double y, double t, double top, double lw0, double h) {
+    // Le plancher (sous la porte) cede devant [hautScene] : en fenetre basse
+    // avec un long pied (telephone couche, attente longue), Praxis ne descend
+    // jamais sur le texte ni sur le bouton (revue du 04/12/2026, 740 x 360).
+    final double sol = math.min(math.max(math.min(y, hautScene), top + symboleHauteur * (lw0 / symboleLargeur) + h * 0.06), hautScene);
+    return (y: sol, t: math.min(t, (sol - 8) / 1.095));
+  }
+
   final Size taille;
   final CadreScene cadre;
   final bool rtl;
@@ -341,6 +355,13 @@ class MotVol {
   final R t = R(0, k: 150, c: 15.5), s = R(0, k: 14, c: 6.2);
   Offset naissance = Offset.zero;
   bool ne = false, part = false;
+
+  /// Le cote du couloir de son vol (1 : droite, -1 : gauche), choisi a sa
+  /// premiere image et garde : un mot ne change pas de cote en plein vol.
+  double? coteVol;
+
+  /// Le cote de la toque ou commence son envol ([CoteEnvol]), garde aussi.
+  CoteEnvol? coteEnvol;
 }
 
 class Parole {
@@ -449,6 +470,81 @@ class Theatre extends ChangeNotifier {
   double get largeurPraxis => geo.largeur(px.q);
   Offset versEcran(Offset unite) => piedPraxis + (unite - const Offset(100, 206)) * (largeurPraxis / 200);
   Offset get bouchePraxis => versEcran(px.bouche);
+
+  /// La place de la toque a l'ecran, large (plateau, cordon, pompon, et ce
+  /// qu'elle se souleve) : aucun mot ne passe dessus ([trajetMot]).
+  Rect get toquePraxis {
+    final double leve = math.min(0, px.chapeau.x) * 0.9 + px.hauteurCorps;
+    return Rect.fromPoints(
+      versEcran(Offset(20, -14 + leve)),
+      versEcran(Offset(180, 70 + leve)),
+    );
+  }
+
+  /// La toque et le haut du visage, jusqu'au bas des yeux (ovales de 36 de
+  /// haut centres a 128) : ce que le vol d'un mot contourne. Le mot sort de
+  /// la bouche, plus bas. Elargie de ce que le corps penche (il tourne autour
+  /// de ses pieds, la toque a 165 unites au-dessus) et de ce que le pompon
+  /// balance (46 unites de cordon et de pompon, sous le coin du plateau).
+  Rect get zoneSansMots {
+    final Rect toque = toquePraxis;
+    final double u = largeurPraxis / 200;
+    final double penche = (px.penche.x + px.roulis.x).abs();
+    final double cote = u * (165 * math.sin(math.min(penche, 0.6)) + 46 * math.sin(px.pend.abs()) + 8);
+    return Rect.fromLTRB(
+      toque.left - cote,
+      toque.top - u * 165 * (1 - math.cos(math.min(penche, 0.6))),
+      toque.right + cote,
+      versEcran(Offset(100, 146 + px.hauteurCorps)).dy,
+    );
+  }
+
+  /// Ou se peint le mot [m] a cette image : son centre, son echelle (1 : pose)
+  /// et son opacite ; nul s'il ne se voit pas. Le calcul de `ScenePeintre`,
+  /// ici pour que les tests le rejouent tel quel.
+  ({Offset pos, double sc, double o})? motPeint(MotVol m) {
+    if (!m.ne) return null;
+    final double t = m.t.x, e = cl(m.s.x);
+    Offset pos;
+    double sc, o;
+    if (reduit) {
+      pos = m.fin;
+      sc = 1;
+      o = cl(t) * (1 - e);
+    } else {
+      final double tt = cl(t, 0, 1.2);
+      // PE-F8 (defaut vu en production le 21/11/2026 : « un mot passe sur la
+      // toque de Praxis ») : le mot sort de sa bouche, passe a cote de lui et
+      // monte a sa place sans jamais croiser la toque ; puis il s'envole vers
+      // la porte par-dessus elle.
+      final Rect zone = zoneSansMots;
+      final ({double gauche, double droite}) bornes = bornesMots;
+      final ({Offset pos, double echelle, double cote}) vol = trajetMot(m.naissance, m.fin, tt, zone, m.taille, gauche: bornes.gauche, droite: bornes.droite, cote: m.coteVol);
+      m.coteVol ??= vol.cote;
+      sc = vol.echelle * (1 - 0.62 * e);
+      o = cl(tt * 4) * (1 - e * e * e);
+      if (e > 0) m.coteEnvol ??= coteEnvol(vol.pos, zone, m.taille * sc);
+      pos = volMot(vol.pos, m.fin, geo.lueur, e, zone, m.taille, sc, cote: m.coteEnvol ?? CoteEnvol.dessus);
+    }
+    if (o < 0.01) return null;
+    return (pos: pos, sc: sc, o: o);
+  }
+
+  /// Les bornes de la ligne des mots, a gauche et a droite : celles de [dire]
+  /// (16 du bord, 24 de la carte en cadre large) ; le vol d'un mot y reste.
+  ({double gauche, double droite}) get bornesMots {
+    final Geo g = geo;
+    double gauche = 16, droite = g.taille.width - 16;
+    if (g.cadre == CadreScene.large) {
+      if (g.rtl) {
+        gauche = g.carte.right + 24;
+      } else {
+        droite = g.carte.left - 24;
+      }
+    }
+    return (gauche: gauche, droite: droite);
+  }
+
   Offset get centrePraxis => versEcran(Offset(100, 108 + px.hauteurCorps));
 
   /// Ce que Praxis montre quand il pointe : le champ de l'adresse (ou, sans champ, la carte du
@@ -507,16 +603,9 @@ class Theatre extends ChangeNotifier {
     if (texte.isEmpty) return Future<void>.value();
     final TextDirection dir = arabe ? TextDirection.rtl : TextDirection.ltr;
     final Geo g = geo;
-    final double w = g.taille.width;
     // La ligne se pose au-dessus de sa tête, dans la place libre.
-    double gauche = 16, droite = w - 16;
-    if (g.cadre == CadreScene.large) {
-      if (g.rtl) {
-        gauche = g.carte.right + 24;
-      } else {
-        droite = g.carte.left - 24;
-      }
-    }
+    final ({double gauche, double droite}) bornes = bornesMots;
+    final double gauche = bornes.gauche, droite = bornes.droite;
     final double mw = math.min(droite - gauche, g.grand ? 520 : 400);
     double corps = g.grand ? 27 : 21;
     TextPainter mise(double c, int lignes) =>
@@ -529,7 +618,9 @@ class Theatre extends ChangeNotifier {
     final TextStyle st = styleMots(corps);
     final Offset pied = piedPraxis;
     final double l = largeurPraxis;
-    final double tete = pied.dy - l * (1.06 - 0.08 * cl(px.assis.x)) - 10;
+    // PE-F8 : la ligne finit au-dessus de la toque, meme quand le ressort
+    // grossit un mot (x 1,18) et avec le halo du mot (6 de chaque cote).
+    final double tete = math.min(pied.dy - l * (1.06 - 0.08 * cl(px.assis.x)) - 10, toquePraxis.top - 0.1 * tout.height - 8);
     final double cx = cl(pied.dx, gauche + tout.width / 2, math.max(gauche + tout.width / 2, droite - tout.width / 2));
     final double haut = math.max(g.champ.top + (g.grand ? 14 : 48), tete - tout.height);
     final Offset origine = Offset(cx - tout.width / 2, haut);
@@ -578,6 +669,42 @@ class Theatre extends ChangeNotifier {
     return pa.fini.future;
   }
 
+  /// Le plus long chemin qu'un mot fait a la vitesse de son ressort : au-dela,
+  /// le ressort ralentit, pour que le mot reste lisible et ne saute pas
+  /// (revue du 04/12/2026 : pres de 150 points par image a 1440). Mesure
+  /// (`mots_toque_test`) : 390 points de chemin donnaient 4 800 points par
+  /// seconde au plus fort ; 190 en donnent environ 2 400, 40 par image a 60
+  /// images par seconde.
+  static const double longueurVive = 190;
+
+  /// A sa naissance, le mot [m] choisit le cote de son couloir (garde jusqu'a
+  /// sa place) et regle son ressort sur la longueur de son chemin.
+  void _regler(MotVol m) {
+    final Rect zone = zoneSansMots;
+    final ({double gauche, double droite}) bornes = bornesMots;
+    double longueur = 0;
+    Offset? avant;
+    for (int i = 0; i <= 32; i++) {
+      final ({Offset pos, double echelle, double cote}) v = trajetMot(
+        m.naissance,
+        m.fin,
+        i / 32,
+        zone,
+        m.taille,
+        gauche: bornes.gauche,
+        droite: bornes.droite,
+        cote: m.coteVol,
+      );
+      m.coteVol ??= v.cote;
+      if (avant != null) longueur += (v.pos - avant).distance;
+      avant = v.pos;
+    }
+    final double f = math.min(1, longueurVive / math.max(longueur, 1));
+    m.t
+      ..k = m.t.k * f * f
+      ..c = m.t.c * f;
+  }
+
   void _parler(double dt) {
     final Parole? pa = parole;
     if (pa == null) return;
@@ -592,6 +719,8 @@ class Theatre extends ChangeNotifier {
         if (reduit) {
           m.t.x = 1;
           m.t.v = 0;
+        } else {
+          _regler(m);
         }
       }
       if (!m.part && pa.age >= pa.depart + i * 0.07) {
@@ -1136,24 +1265,10 @@ class ScenePeintre extends CustomPainter {
     final Parole? pa = th.parole;
     if (pa != null) {
       for (final MotVol m in pa.mots) {
-        if (!m.ne) continue;
-        final double t = m.t.x, e = cl(m.s.x);
-        Offset pos;
-        double sc, o;
-        if (th.reduit) {
-          pos = m.fin;
-          sc = 1;
-          o = cl(t) * (1 - e);
-        } else {
-          final double tt = cl(t, 0, 1.2);
-          pos = Offset.lerp(m.naissance, m.fin, tt)! + Offset(0, -math.sin(math.pi * cl(tt)) * 14);
-          sc = 0.12 + 0.88 * tt;
-          o = cl(tt * 4);
-          pos += (g.lueur - m.fin) * (e * e * 0.78) + Offset(0, -22 * math.sin(e * math.pi));
-          sc *= 1 - 0.62 * e;
-          o *= 1 - e * e * e;
-        }
-        if (o < 0.01) continue;
+        final ({Offset pos, double sc, double o})? v = th.motPeint(m);
+        if (v == null) continue;
+        final Offset pos = v.pos;
+        final double sc = v.sc, o = v.o;
         final Size s = m.taille * sc;
         _plein
           ..shader = null
@@ -1179,4 +1294,220 @@ class ScenePeintre extends CustomPainter {
 
   @override
   bool shouldRepaint(ScenePeintre o) => true;
+}
+
+/// PE-F8 : le chemin d'un mot, de la bouche de Praxis ([naissance]) a sa place
+/// dans la phrase ([fin]), a l'avancement [tt] (0 a la bouche, 1 pose ; au-dela
+/// de 1, le mot reste pose), et sa taille ([echelle], 1 : pose). Le mot, de
+/// taille [taille] une fois pose (il grandit pendant son vol, `0,12 + 0,88 tt`,
+/// jusqu'a 1,18 fois au rebond du ressort), ne passe jamais sur [toque] (la
+/// toque et le haut du visage, jusque sous les yeux, penche et pompon compris :
+/// `Theatre.zoneSansMots`).
+///
+/// Le chemin a trois traits, chacun hors de [toque] par construction : de la
+/// bouche, il glisse de cote sous les yeux jusqu'au couloir ; il monte dans le
+/// couloir au-dessus de la toque ; puis il rejoint sa place par le haut. Le
+/// couloir est du cote de sa place, **dans l'ecran** (entre [gauche] et
+/// [droite], les bornes de la ligne, `Theatre.bornesMots`) ; s'il n'y a pas la
+/// place de ce cote, il passe de l'autre ; s'il ne tient d'aucun cote (petit
+/// ecran, mot long), il prend le plus large et le mot y reste assez petit pour
+/// tenir, puis grandit en rejoignant sa place par le haut. Le mot avance le
+/// long du chemin a proportion de [tt], qui est deja un ressort : sur chaque
+/// trait, sa position et sa taille varient ensemble, donc s'il est hors de la
+/// toque aux deux bouts d'un trait, il l'est tout du long. **Pure.**
+({Offset pos, double echelle, double cote}) trajetMot(
+  Offset naissance,
+  Offset fin,
+  double tt,
+  Rect toque,
+  Size taille, {
+  double gauche = double.negativeInfinity,
+  double droite = double.infinity,
+  double? cote,
+}) {
+  const double marge = 2, rebond = 1.2;
+  final double grandit = 0.12 + 0.88 * tt;
+  // Le ressort grossit le mot jusqu'a 1,18 fois sa taille, un instant.
+  final Size mot = taille * rebond;
+  // Une place sous les yeux : tout droit.
+  if (fin.dy - mot.height / 2 >= toque.bottom + marge) {
+    return (
+      pos: Offset.lerp(naissance, fin, cl(tt))!,
+      echelle: grandit,
+      cote: cote ?? 0,
+    );
+  }
+  // La place de chaque cote de la toque, dans l'ecran.
+  final double placeDroite = droite - (toque.right + marge);
+  final double placeGauche = (toque.left - marge) - gauche;
+  final double prefere = fin.dx >= toque.center.dx ? 1 : -1;
+  double place(double cote) => cote > 0 ? placeDroite : placeGauche;
+  final double choisi = cote != null && cote != 0
+      ? cote
+      : place(prefere) >= mot.width
+      ? prefere
+      : place(-prefere) >= mot.width
+      ? -prefere
+      : (placeDroite >= placeGauche ? 1 : -1);
+  final double libre = math.max(0, place(choisi));
+  // La plus grande taille qui tient dans le couloir ([rebond] compris).
+  final double plafond = libre >= mot.width
+      ? double.infinity
+      : libre / taille.width;
+  final double f = math.min(1, libre / mot.width);
+  final double demiL = mot.width * f / 2, demiH = mot.height * f / 2;
+  final double couloir = choisi > 0
+      ? math.min(math.max(fin.dx, toque.right + marge + demiL), droite - demiL)
+      : math.max(math.min(fin.dx, toque.left - marge - demiL), gauche + demiL);
+  final Offset a = naissance;
+  final Offset b = Offset(
+    couloir,
+    math.max(naissance.dy, toque.bottom + demiH + marge),
+  );
+  final Offset c = Offset(
+    couloir,
+    math.min(fin.dy, toque.top - mot.height / 2 - marge),
+  );
+  // Sa place, au-dessus de la toque : si la toque se souleve jusqu'a elle, le
+  // mot se pose un peu plus haut (sans saut : la borne se relache a mesure
+  // que le mot s'ecarte de la toque en largeur).
+  final double ecartLargeur = math.max(
+    0,
+    math.max(
+      toque.left - marge - (fin.dx + mot.width / 2),
+      fin.dx - mot.width / 2 - (toque.right + marge),
+    ),
+  );
+  final Offset d = Offset(
+    fin.dx,
+    math.min(fin.dy, toque.top - mot.height / 2 - marge + 4 * ecartLargeur),
+  );
+  final double l1 = (b - a).distance,
+      l2 = (c - b).distance,
+      l3 = (d - c).distance;
+  final double total = l1 + l2 + l3;
+  if (total <= 0) return (pos: fin, echelle: grandit, cote: choisi);
+  double s = cl(tt) * total;
+  if (s <= l1) {
+    return (
+      pos: l1 == 0 ? b : Offset.lerp(a, b, s / l1)!,
+      echelle: math.min(grandit, plafond),
+      cote: choisi,
+    );
+  }
+  s -= l1;
+  if (s <= l2) {
+    return (
+      pos: l2 == 0 ? c : Offset.lerp(b, c, s / l2)!,
+      echelle: math.min(grandit, plafond),
+      cote: choisi,
+    );
+  }
+  s -= l2;
+  final double p = l3 == 0 ? 1 : s / l3;
+  // Au-dessus de la toque, il retrouve sa taille en rejoignant sa place.
+  final double haut = plafond.isFinite
+      ? plafond + (rebond - plafond) * p
+      : double.infinity;
+  return (
+    pos: l3 == 0 ? d : Offset.lerp(c, d, p)!,
+    echelle: math.min(grandit, haut),
+    cote: choisi,
+  );
+}
+
+/// Le cote de la toque ou un mot commence son envol.
+enum CoteEnvol {
+  /// Au-dessus de la toque.
+  dessus,
+
+  /// Sous la toque (sous les yeux).
+  dessous,
+
+  /// A gauche de la toque.
+  gauche,
+
+  /// A droite de la toque.
+  droite,
+}
+
+/// Le cote de [toque] le plus proche d'un mot de taille [s] centre en [pos] :
+/// celui qui le deplace le moins pour qu'il n'y touche pas. Choisi une fois,
+/// au debut de l'envol, puis garde ([MotVol.coteEnvol]). **Pure.**
+CoteEnvol coteEnvol(Offset pos, Rect toque, Size s) {
+  final Rect z = toque.inflate(_margeEnvol);
+  final double dw = s.width / 2, dh = s.height / 2;
+  final Map<CoteEnvol, double> effort = <CoteEnvol, double>{
+    CoteEnvol.dessus: math.max(0, pos.dy + dh - z.top),
+    CoteEnvol.dessous: math.max(0, z.bottom - (pos.dy - dh)),
+    CoteEnvol.gauche: math.max(0, pos.dx + dw - z.left),
+    CoteEnvol.droite: math.max(0, z.right - (pos.dx - dw)),
+  };
+  CoteEnvol meilleur = CoteEnvol.dessus;
+  for (final CoteEnvol c in CoteEnvol.values) {
+    if (effort[c]! < effort[meilleur]!) meilleur = c;
+  }
+  return meilleur;
+}
+
+const double _margeEnvol = 2;
+
+/// PE-F8 : l'envol d'un mot vers la porte ([lueur]), a l'avancement [e] (0 :
+/// a sa place [depuis], 1 : arrive), depuis sa place dans la phrase [fin].
+/// Le mot, de taille [taille] a l'echelle [echelle], monte en arc et rapetisse,
+/// sans jamais passer sur [toque], et **sans saut** : a `e = 0` il est
+/// exactement a [depuis] (la ou son vol l'a laisse).
+///
+/// Le mot garde le [cote] de la toque ou il commence ([coteEnvol]) : au-dessus,
+/// il ne descend pas sous le haut de la toque tant qu'il la chevauche en
+/// largeur ; dessous, il ne remonte pas dans la toque ; a cote, il ne passe
+/// pas le bord de la toque tant qu'il la chevauche en hauteur. La borne se
+/// relache a proportion de l'ecart dans l'autre sens (quatre fois cet ecart) :
+/// elle est continue, le mot glisse le long de la toque au lieu de sauter.
+/// **Pure.**
+Offset volMot(
+  Offset depuis,
+  Offset fin,
+  Offset lueur,
+  double e,
+  Rect toque,
+  Size taille,
+  double echelle, {
+  CoteEnvol cote = CoteEnvol.dessus,
+}) {
+  const double relache = 4;
+  final Offset p =
+      depuis +
+      (lueur - fin) * (e * e * 0.78) +
+      Offset(0, -22 * math.sin(e * math.pi));
+  if (e <= 0) return p;
+  final Size s = taille * echelle;
+  final double dw = s.width / 2, dh = s.height / 2;
+  final Rect z = toque.inflate(_margeEnvol);
+  double ecartLargeur(double x) =>
+      math.max(0, math.max(z.left - (x + dw), (x - dw) - z.right));
+  double ecartHauteur(double y) =>
+      math.max(0, math.max(z.top - (y + dh), (y - dh) - z.bottom));
+  switch (cote) {
+    case CoteEnvol.dessus:
+      return Offset(
+        p.dx,
+        math.min(p.dy, z.top - dh + relache * ecartLargeur(p.dx)),
+      );
+    case CoteEnvol.dessous:
+      return Offset(
+        p.dx,
+        math.max(p.dy, z.bottom + dh - relache * ecartLargeur(p.dx)),
+      );
+    case CoteEnvol.gauche:
+      return Offset(
+        math.min(p.dx, z.left - dw + relache * ecartHauteur(p.dy)),
+        p.dy,
+      );
+    case CoteEnvol.droite:
+      return Offset(
+        math.max(p.dx, z.right + dw - relache * ecartHauteur(p.dy)),
+        p.dy,
+      );
+  }
 }
