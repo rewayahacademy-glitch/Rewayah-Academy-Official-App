@@ -10,6 +10,7 @@
 --       fenetre a l'heure pleine) ; un autre compte a son propre seau ;
 --   (d) le seau ne porte pas l'identifiant en clair ;
 --   (e) refus : sans compte (42501), nombres hors bornes (22023) ;
+--   (g) updated_at ne recule jamais (heure lue apres le verrou) ;
 --   (f) droits : executable par authenticated seulement (ni anon, ni PUBLIC),
 --       DEFINER, search_path vide.
 -- A rejouer sur une base NEUVE (stub_auth puis toutes les migrations).
@@ -129,6 +130,22 @@ SELECT pg_temp.vrai(public.message_images_octets_debit(0, 1) IS TRUE, 'trente mi
 SELECT pg_temp.vrai(
   pg_temp.niveau('c3000000-0000-4000-8000-00000000000a') BETWEEN 3000 AND 3030,
   'trente minutes plus tard : niveau d''environ 3 020 points');
+
+-- (g) updated_at ne recule jamais (revue adverse du 04/12, point 9) : une
+-- ligne ecrite par un appel plus tardif (ici, une heure d'avance) n'est pas
+-- ramenee en arriere, et le niveau ne fuit pas a reculons.
+UPDATE public.rate_limits
+   SET updated_at = pg_catalog.clock_timestamp() + interval '1 hour'
+ WHERE bucket = 'octets-images:' || pg_catalog.md5('c3000000-0000-4000-8000-00000000000a');
+CREATE TEMP TABLE c3_avant AS
+  SELECT updated_at, tokens FROM public.rate_limits
+   WHERE bucket = 'octets-images:' || pg_catalog.md5('c3000000-0000-4000-8000-00000000000a');
+SELECT pg_temp.vrai(public.message_images_octets_debit(1, 0) IS TRUE, 'appel apres une heure plus tardive');
+SELECT pg_temp.vrai(
+  (SELECT r.updated_at >= a.updated_at AND r.tokens = a.tokens + 1
+     FROM public.rate_limits r, c3_avant a
+    WHERE r.bucket = 'octets-images:' || pg_catalog.md5('c3000000-0000-4000-8000-00000000000a')),
+  'updated_at ne recule pas, le niveau ne fuit pas a reculons');
 
 -- (f) droits
 SELECT pg_temp.vrai(

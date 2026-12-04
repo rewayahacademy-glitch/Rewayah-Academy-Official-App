@@ -40,7 +40,7 @@ AS $function$
 DECLARE
   v_uid uuid := auth.uid();
   v_seau text;
-  v_maintenant timestamptz := pg_catalog.clock_timestamp();
+  v_maintenant timestamptz;
   v_plafond constant real := 6000;
   v_fuite_par_seconde constant real := 6000.0 / 3600.0;
   v_poids real;
@@ -62,13 +62,18 @@ BEGIN
   v_seau := 'octets-images:' || pg_catalog.md5(v_uid::text);
 
   INSERT INTO public.rate_limits (bucket, tokens, updated_at)
-  VALUES (v_seau, 0, v_maintenant)
+  VALUES (v_seau, 0, pg_catalog.clock_timestamp())
   ON CONFLICT (bucket) DO NOTHING;
 
   SELECT r.tokens, r.updated_at INTO v_niveau, v_quand
     FROM public.rate_limits r
    WHERE r.bucket = v_seau
      FOR UPDATE;
+
+  -- L'heure est lue APRES le verrou : un appel qui a attendu la ligne ne
+  -- reecrit jamais une heure plus ancienne que celle de l'appel qui la
+  -- tenait ; updated_at ne recule jamais (revue adverse du 04/12, point 9).
+  v_maintenant := GREATEST(pg_catalog.clock_timestamp(), v_quand);
 
   v_niveau := GREATEST(
     0,
