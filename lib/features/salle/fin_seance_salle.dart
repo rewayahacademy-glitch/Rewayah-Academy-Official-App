@@ -55,6 +55,7 @@ import '../salle_seance/annonce_geste.dart' show entreeParLeHaut;
 import '../salle_seance/chrono_salle.dart'
     show heureServeurConnueProvider, horlogeChronoProvider;
 import '../salle_seance/depuis_salle.dart';
+import '../salle_seance/zone_protegee.dart';
 
 /// Ou en est la fin de la seance, vue de la salle.
 enum PhaseFinSalle {
@@ -412,6 +413,26 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
   /// La coupure locale deja demandee, une fois.
   bool _coupureDemandee = false;
 
+  /// FERMETURE-15 (D) : l'en-tete et le chrono de la salle se declarent ici ;
+  /// le bandeau se pose sous leur bas ([_basZones]), jamais dessus.
+  final RegistreZonesProtegees _zones = RegistreZonesProtegees();
+  double? _basZones;
+  bool _mesureDemandee = false;
+
+  /// Relit le bas de l'en-tete et du chrono apres la mise en page.
+  void _demanderMesure() {
+    if (_mesureDemandee) return;
+    _mesureDemandee = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      _mesureDemandee = false;
+      if (!mounted) return;
+      final RenderObject? repere = context.findRenderObject();
+      if (repere is! RenderBox) return;
+      final double? bas = _zones.basDesZones(repere);
+      if (bas != _basZones) setState(() => _basZones = bas);
+    });
+  }
+
   bool _heureServeurConnue() {
     try {
       return ref.read(heureServeurConnueProvider);
@@ -675,47 +696,57 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
   Widget build(BuildContext context) {
     final FinDeSalle? fin = widget.fin;
     final Widget? bandeau = fin == null || !widget.actif ? null : _bandeau(fin);
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        widget.child,
-        PositionedDirectional(
-          top: 0,
-          start: 0,
-          end: 0,
-          child: IgnorePointer(
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppPage.largeurDialogue,
-                    ),
-                    // « Reduire les animations » : le bandeau reste, le
-                    // mouvement disparait (AppMouvement.duree). Le compte a
-                    // rebours garde sa cle : les secondes changent sans
-                    // rejouer l'entree.
-                    child: AnimatedSwitcher(
-                      duration: AppMouvement.duree(
-                        context,
-                        AppMouvement.deplacementEntree,
+    _demanderMesure();
+    final double? basZones = _basZones;
+    return PorteeZonesProtegees(
+      registre: _zones,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          widget.child,
+          PositionedDirectional(
+            // Sous l'en-tete et le chrono de la salle quand ils sont poses ;
+            // sinon (salle agrandie, sans en-tete) en haut, comme avant.
+            top: basZones == null
+                ? 0
+                : basZones + AppSpacing.sm - AppSpacing.lg,
+            start: 0,
+            end: 0,
+            child: IgnorePointer(
+              child: SafeArea(
+                top: basZones == null,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppPage.largeurDialogue,
                       ),
-                      reverseDuration: AppMouvement.duree(
-                        context,
-                        AppMouvement.deplacementSortie,
+                      // « Reduire les animations » : le bandeau reste, le
+                      // mouvement disparait (AppMouvement.duree). Le compte a
+                      // rebours garde sa cle : les secondes changent sans
+                      // rejouer l'entree.
+                      child: AnimatedSwitcher(
+                        duration: AppMouvement.duree(
+                          context,
+                          AppMouvement.deplacementEntree,
+                        ),
+                        reverseDuration: AppMouvement.duree(
+                          context,
+                          AppMouvement.deplacementSortie,
+                        ),
+                        transitionBuilder: entreeParLeHaut,
+                        child: bandeau ?? const SizedBox.shrink(),
                       ),
-                      transitionBuilder: entreeParLeHaut,
-                      child: bandeau ?? const SizedBox.shrink(),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

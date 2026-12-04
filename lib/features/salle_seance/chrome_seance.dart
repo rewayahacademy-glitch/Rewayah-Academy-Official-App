@@ -27,6 +27,7 @@ import 'marque_chrono.dart';
 import 'media_salle.dart';
 import 'mention_seance.dart';
 import 'vue_seance.dart';
+import 'zone_protegee.dart';
 
 /// Retour ‹, titre, ligne d'etat, pastille « En ligne », mention.
 ///
@@ -73,27 +74,31 @@ class ChromeSeance extends StatelessWidget {
       ),
       // La cible du lien « En savoir plus » de la mention deborde de sa
       // ligne sans prendre de hauteur : l'en-tete entier recoit ses touches.
-      child: ZoneCiblesDebordantes(
-        child: _avecEntete(
-          context,
-          _uneLigne(context)
-              ? _UneLigne(
-                  vue: vue,
-                  actions: actions,
-                  gabarit: gabarit,
-                  pastille: _pastillesDes(
-                    PorteeMediaSalle.de(context)?.marques,
+      // FERMETURE-15 (D) : la couche de fin de seance ne recouvre jamais
+      // l'en-tete ; elle pose son bandeau dessous.
+      child: ZoneProtegee(
+        child: ZoneCiblesDebordantes(
+          child: _avecEntete(
+            context,
+            _uneLigne(context)
+                ? _UneLigne(
+                    vue: vue,
+                    actions: actions,
+                    gabarit: gabarit,
+                    pastille: _pastillesDes(
+                      PorteeMediaSalle.de(context)?.marques,
+                    ),
+                  )
+                : gabarit == Gabarit.desktop
+                ? _Large(vue: vue, actions: actions, focusCapsule: focusCapsule)
+                : _Etroit(
+                    vue: vue,
+                    actions: actions,
+                    gabarit: gabarit,
+                    compacte: compacte,
+                    focusCapsule: focusCapsule,
                   ),
-                )
-              : gabarit == Gabarit.desktop
-              ? _Large(vue: vue, actions: actions, focusCapsule: focusCapsule)
-              : _Etroit(
-                  vue: vue,
-                  actions: actions,
-                  gabarit: gabarit,
-                  compacte: compacte,
-                  focusCapsule: focusCapsule,
-                ),
+          ),
         ),
       ),
     );
