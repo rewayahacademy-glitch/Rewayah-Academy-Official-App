@@ -80,9 +80,21 @@ final Expando<bool> _relectureDemandee = Expando<bool>('relecture');
 final Provider<bool Function()> sortieLocalePermiseProvider =
     Provider<bool Function()>((Ref ref) {
       final bool connue = ref.watch(heureServeurConnueProvider);
+      final bool Function() confirmee = ref.watch(heureConfirmeeProvider);
+      return () => connue && confirmee();
+    });
+
+/// Revue adverse finale du 04/12, second passage (point 4) : faux tant que
+/// l'heure lue suit un saut en avant de l'horloge de l'appareil qu'aucune
+/// relecture reussie de l'heure du serveur n'a encore corrige. D'ici la, la
+/// fin de la seance (cloche, « La seance est finie », avertissement, compte
+/// a rebours) ne part pas de l'heure sautee. Sans heure du serveur du tout,
+/// aucun saut ne se voit : vrai (l'horloge de l'appareil, comme avant).
+final Provider<bool Function()> heureConfirmeeProvider =
+    Provider<bool Function()>((Ref ref) {
       final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
       final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
-      return () => connue && !(ancre?.suitLHorlogeMurale(appareil()) ?? false);
+      return () => !(ancre?.suitLHorlogeMurale(appareil()) ?? false);
     });
 
 /// Vrai quand l'horloge du chrono repose sur une heure du serveur (une ancre
