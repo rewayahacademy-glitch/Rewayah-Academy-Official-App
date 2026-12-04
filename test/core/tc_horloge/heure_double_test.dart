@@ -1,10 +1,11 @@
 // FUSEAUX : l'heure courante qui avance, chez soi et chez l'enseignant, a 390
 // et a 1440 ; rien quand tout le monde vit a la meme heure ; le mouvement
-// reduit ne retire pas l'heure.
+// reduit ne retire pas l'heure ; le pays affiche est celui du fuseau.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/pays_iso.dart' show nomDuPays;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/heure_double.dart';
@@ -30,7 +31,9 @@ class _Port implements PortInterlocuteurs {
         'enseignant': <String, Object?>{
           'titre': 'sayyid',
           'prenom': 'Karim',
-          'pays': 'CI',
+          // Pays declare (Guinee) different du fuseau (Abidjan) : la ligne
+          // montre le pays du fuseau seulement.
+          'pays': 'GN',
           'remplacant': false,
           'fuseau': memeFuseau ? 'Europe/Paris' : 'Africa/Abidjan',
           'decalage_secondes': memeFuseau ? 3600 : 0,
@@ -99,6 +102,13 @@ void main() {
       },
     );
   }
+
+  testWidgets('un seul pays, celui du fuseau, sans drapeau', (tester) async {
+    await monter(tester);
+    expect(find.text(nomDuPays('CI')), findsOneWidget);
+    expect(find.text(nomDuPays('GN')), findsNothing);
+    expect(find.byType(Image), findsNothing);
+  });
 
   testWidgets('meme heure que l enseignant : aucune ligne courante', (
     tester,

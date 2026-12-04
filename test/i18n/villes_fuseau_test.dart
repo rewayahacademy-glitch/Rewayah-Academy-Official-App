@@ -21,9 +21,22 @@ final RegExp _iana = RegExp(
   "/[A-Za-z_]+(?:/[A-Za-z_]+)?)'",
 );
 
+// La table de reference IANA vers pays (DRAPEAUX-ENSEIGNANTS, generee par
+// `tool/fuseaux_pays/generer.py` depuis tzdata) porte tous les fuseaux du
+// monde (518) pour en lire le pays ; elle ne montre aucun nom de ville et
+// n'est pas une liste de fuseaux proposes. 424 n'ont pas de nom arabe : les
+// ecrire tous serait hors de proportion. Un fuseau hors table s'affiche
+// quand meme, isole (dernier test).
+const Set<String> _tablesDeReference = <String>{
+  'lib/core/i18n/fuseaux_iana_pays.dart',
+};
+
 Set<String> _fuseauxDeLib() => <String>{
   for (final FileSystemEntity f in Directory('lib').listSync(recursive: true))
-    if (f is File && f.path.endsWith('.dart') && !f.path.endsWith('.g.dart'))
+    if (f is File &&
+        f.path.endsWith('.dart') &&
+        !f.path.endsWith('.g.dart') &&
+        !_tablesDeReference.contains(f.path.replaceAll(r'\', '/')))
       for (final RegExpMatch m in _iana.allMatches(f.readAsStringSync())) m[1]!,
 };
 
