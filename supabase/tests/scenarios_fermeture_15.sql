@@ -36,7 +36,9 @@
 --       d'observation atteint » ; un budget large mais la coupure a 0,4 s :
 --       « salle fermee », pas un refus de quota ;
 --   F14 un entretien : pas de coupure servie (coupure_a NULL), la fin prevue
---       servie, un jeton entier d'au moins une seconde.
+--       servie, un jeton entier d'au moins une seconde ;
+--   F15 la tache ne passe que sur [debut - 1 h, fin + depassement + 5 min] :
+--       vrai a fin + 10, faux a fin + 21 (revue adverse du 04/12, G).
 --
 -- Se rejoue sur un Postgres nu, apres stub_auth.sql et toutes les
 -- migrations. Tout est annule a la fin. Un echec leve 'F15 ROUGE : ...'.
@@ -511,6 +513,41 @@ begin
     raise exception 'F15 ROUGE F14 : ttl % pour un entretien', v->>'ttl_seconds';
   end if;
   raise notice 'F15 OK F14 : entretien, coupure_a NULL, fin prevue servie, ttl % s entier', v->>'ttl_seconds';
+end $$;
+
+-- F15 : la fenetre de la tache, [debut - 1 h, fin + depassement + 5 min]
+-- (revue adverse du 04/12, G). Un cours dans dix heures, seul dans cette
+-- partie de la journee : on lit la fonction a des instants choisis.
+insert into public.sessions (id, teacher_id, started_at, ended_at, status, session_type)
+values ('f150a000-0000-4000-8000-000000000015', 'f1500000-0000-4000-8000-000000000003',
+        now() + interval '10 hours', now() + interval '11 hours', 'planned', 'standard');
+insert into public.session_video_route (session_id, provider, ws_url, room_name) values
+  ('f150a000-0000-4000-8000-000000000015', 'cloud', 'wss://f15.cloud.test', 'f15-salle-g');
+do $$
+declare
+  v_fin timestamptz := now() + interval '11 hours';
+  v_debut timestamptz := now() + interval '10 hours';
+  v_delai integer := public.app_config_int('grace_after_end_minutes', 15);
+begin
+  if private.fermeture_salles_a_passer(v_debut - interval '61 minutes') then
+    raise exception 'F15 ROUGE F15 : la tache passe plus d''une heure avant le cours';
+  end if;
+  if not private.fermeture_salles_a_passer(v_debut - interval '59 minutes') then
+    raise exception 'F15 ROUGE F15 : la tache ne passe pas une heure avant le cours';
+  end if;
+  if not private.fermeture_salles_a_passer(v_fin + interval '10 minutes') then
+    raise exception 'F15 ROUGE F15 : la tache ne passe pas a fin + 10 min';
+  end if;
+  if not private.fermeture_salles_a_passer(v_fin + make_interval(mins => v_delai + 5)) then
+    raise exception 'F15 ROUGE F15 : la tache ne passe pas a fin + depassement + 5 min';
+  end if;
+  if private.fermeture_salles_a_passer(v_fin + interval '21 minutes') and v_delai = 15 then
+    raise exception 'F15 ROUGE F15 : la tache passe encore a fin + 21 min';
+  end if;
+  if private.fermeture_salles_a_passer(v_fin + make_interval(mins => v_delai + 5, secs => 1)) then
+    raise exception 'F15 ROUGE F15 : la tache passe au-dela de fin + depassement + 5 min';
+  end if;
+  raise notice 'F15 OK F15 : la tache passe de debut - 1 h a fin + % min, plus apres (fin + 21 : non)', v_delai + 5;
 end $$;
 
 -- F8 : les droits.

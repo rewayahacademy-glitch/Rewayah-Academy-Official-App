@@ -9,8 +9,11 @@
 --
 -- 1. private.fermeture_salles_a_passer(maintenant) : vrai tant qu'un cours d'une classe (`standard`,
 --    `child`, jamais un entretien ni une reunion) a une salle LiveKit et peut l'avoir encore ouverte : debut
---    dans moins d'une heure, fin prevue passee depuis moins de douze heures. C'est la fenetre que la
---    fonction Edge examine (`sallesASurveiller`, `_shared/seance_salle.ts`). Lecture seule, STABLE.
+--    dans moins d'une heure, fin prevue + depassement (`grace_after_end_minutes`) + 5 minutes pas encore
+--    atteinte. Revue adverse du 04/12 (G) : la fenetre de douze heures faisait appeler la fonction Edge
+--    chaque minute jusqu'a douze heures apres le dernier cours, ce qui defaisait IO-TACHE-MINUTE ; cinq
+--    minutes apres la coupure laissent cinq passages pour fermer une salle (deleteRoom en echec compris).
+--    Lecture seule, STABLE.
 -- 2. La tache planifiee `observation-coupure` appelle la fonction Edge quand un tuteur observe (clause
 --    d'origine, 20261105500000) OU quand cette fonction est vraie. Avant ce lot, sans tuteur en observation,
 --    aucun passage n'avait lieu (lot FERMETURE-CRON, prevu le 11/11, jamais fait). La tache reste lancee par
@@ -97,7 +100,10 @@ AS $function$
       JOIN public.session_video_route r ON r.session_id = s.id
      WHERE s.deleted_at IS NULL
        AND s.session_type IN ('standard', 'child')
-       AND s.ended_at >= p_maintenant - pg_catalog.make_interval(hours => 12)
+       -- [debut - 1 h, fin + depassement + 5 min] ; le depassement est lu une fois,
+       -- hors de la ligne, pour que l'index sur ended_at serve.
+       AND s.ended_at >= p_maintenant - (
+             SELECT pg_catalog.make_interval(mins => public.app_config_int('grace_after_end_minutes', 15) + 5))
        AND s.started_at <= p_maintenant + pg_catalog.make_interval(hours => 1)
   );
 $function$;
@@ -107,7 +113,7 @@ REVOKE ALL ON FUNCTION private.fermeture_salles_a_passer(timestamptz) FROM anon;
 REVOKE ALL ON FUNCTION private.fermeture_salles_a_passer(timestamptz) FROM authenticated;
 
 COMMENT ON FUNCTION private.fermeture_salles_a_passer(timestamptz) IS
-  'FERMETURE-15 (03/12/2026) : vrai tant qu''un cours d''une classe (standard, child) a une salle LiveKit et peut l''avoir encore ouverte (debut dans moins d''une heure, fin prevue passee depuis moins de douze heures). Lu par la tache observation-coupure. Privee.';
+  'FERMETURE-15 (03/12/2026) : vrai tant qu''un cours d''une classe (standard, child) a une salle LiveKit et peut l''avoir encore ouverte (debut dans moins d''une heure, fin prevue + depassement + 5 minutes pas encore atteinte). Lu par la tache observation-coupure. Privee.';
 
 -- ------------------------------------------------------------------
 -- 3. L'index de la fin prevue des cours
@@ -377,6 +383,10 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'agent_ro')
      AND pg_catalog.has_function_privilege('agent_ro', v_a, 'EXECUTE') THEN
     RAISE EXCEPTION 'FERMETURE-15 : annoncer_fermeture_salle executable par agent_ro';
+  END IF;
+  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(v_p), 'grace_after_end_minutes') = 0
+     OR pg_catalog.strpos(pg_catalog.pg_get_functiondef(v_p), 'hours => 12') > 0 THEN
+    RAISE EXCEPTION 'FERMETURE-15 : la tache passe encore douze heures apres le dernier cours';
   END IF;
   IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(
        'public.enregistrer_webhook_livekit(text,text,text,uuid,timestamptz,jsonb)'::pg_catalog.regprocedure),
