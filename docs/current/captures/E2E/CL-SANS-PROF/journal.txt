@@ -1,0 +1,60 @@
+CL-SANS-PROF, captures R3 (03/12/2026 ; liste et réglages au bureau refaits le 04/12/2026)
+
+Besoin du directeur (01/12/2026) : « pour la création de classe manuelle et le placement manuel, je dois avoir
+un prof, c'est obligatoire, alors que je ne vais pas avoir un prof pour l'instant. »
+
+Rendu : tests de widgets sur les VRAIES pages (Classes, fiche d'une classe, Accueil de la famille sur le vrai
+routeur), polices du dépôt, densité 1, thème clair, français. Seuls les ports sont des doubles. Données de test
+seulement (« Al-Huda », « Enseignante Exemple », « Élève A2 »). Commandes :
+  CAPTURE_DIR=docs/current/captures/E2E/CL-SANS-PROF \
+    flutter test test/features/cl_sans_prof_ecrans_test.dart --plain-name "captures R3"
+  CAPTURE_DIR=docs/current/captures/E2E/CL-SANS-PROF \
+    flutter test test/features/accueil_famille_test.dart --plain-name "captures CL-SANS-PROF"
+
+Ce que chaque image montre (390, 1280 et 1440) :
+
+  creation_sans_enseignant_fr_*.png
+      « Nouvelle classe », choix « Sans enseignant pour l'instant » retenu : la liste des enseignants
+      disparaît, la phrase dit la suite (« En attente d'enseignant », « Classe confirmée, enseignant à venir »
+      pour les familles, aucune facture tant que la classe attend son premier enseignant). La vue est
+      descendue jusqu'au choix (le haut de la feuille, public, genre et nom, est au-dessus).
+  classes_liste_attente_fr_*.png
+      La liste des classes avec une classe qui attend son enseignant. Au bureau, « Sans enseignant » est
+      dit une fois, par la colonne Enseignant ; la phase n'est plus redite à côté du nom de cette classe
+      (à côté, elle débordait la colonne à 1280 et 1366 ; dessous, elle grandissait chaque ligne et
+      la liste n'en montrait plus que 9 entières à 1440 x 900 au lieu de 10, LISTES-1). Les autres
+      classes gardent leur phase à côté du nom et leurs lignes de 56. Défaut visible, d'avant ce lot
+      (CL-E2) et non traité ici : dans la colonne Enseignant, la pastille « Sans enseignant » passe sur
+      deux lignes à 1280 et 1440. « Réglages des classes » : l'icône de la ligne du titre au bureau,
+      un lien au téléphone (capacité reglages.mixite_enfants).
+  fiche_attente_enseignant_fr_*.png
+      La fiche de la classe : « En attente d'enseignant », « Enseignant : Sans enseignant », et le geste
+      « Affecter un enseignant » (secondaire, au bord de fin, 16 sous l'objet).
+  affecter_enseignant_fr_*.png
+      La feuille « Affecter un enseignant » : la phrase de la suite, la liste classée (un enseignant
+      visible mais non choisissable pour une classe de filles, avec sa raison), l'aide « Seul un enseignant
+      qui a déclaré une disponibilité à l'horaire de la classe peut la prendre », le motif.
+  reglages_classes_fr_*.png
+      « Réglages des classes » : deux bascules, chacune avec son état (Activé, Éteint) et ce qu'elle fait.
+      La mixité est montrée allumée, comme en production (migration 20261210207400).
+  reglages_classes_photo_eteinte_fr_*.png
+      Le même après avoir touché « Photo de l'enfant obligatoire » : « Éteindre ce réglage », l'effet du
+      changement, le motif, un seul bouton plein dans la feuille.
+  accueil_famille_classe_attente_fr_*.png
+      L'Accueil de la famille, profil « Élève A2 » placé dans une classe qui attend son enseignant :
+      « Classe confirmée, enseignant à venir », la classe et ses horaires, au lieu de « Aucune classe ». Au
+      bureau, la carte prend une demi-grille, jamais toute la largeur.
+
+NE MONTRE PAS :
+  - la production : le serveur (#807) est fusionné et ses migrations installées par le pilote le
+    03/12/2026, mais ces écrans ne sont ni fusionnés ni déployés ;
+  - les blocs « Étape », « Partage des comptes rendus » et « Prières et créneau » de la fiche affichent leur
+    message d'échec parce que le test ne les raccorde à rien : c'est un artefact du test, pas de ce lot ;
+  - l'heure de la personne : le test n'a pas de fuseau de profil, l'horaire se lit « (heure de Paris) » ;
+  - l'arabe, l'anglais, le texte agrandi, le thème sombre ;
+  - le placement d'un élève dans une classe en attente : écrans existants inchangés (« Placer » du dossier de
+    l'élève, lu dans classes_conseillees ; « Ajouter un élève » de la fiche de la classe) ; le serveur les
+    permettait déjà, prouvé seulement par scenarios_cl_sans_prof.sql (partie B) ;
+  - la facture : aucune image, la règle A8 est prouvée seulement par le scénario SQL.
+
+Le directeur doit le voir en production après la fusion de la PR des écrans.
