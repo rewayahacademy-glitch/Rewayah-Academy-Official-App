@@ -31,6 +31,7 @@ import 'package:rewayah_academy/core/communications/textes_fil_communication.dar
 import 'package:rewayah_academy/core/communications/trace_envoi_image.dart';
 import 'package:rewayah_academy/core/fichiers/selecteur_image.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
@@ -1465,6 +1466,17 @@ void main() {
       testWidgets('point 7 : selecteur en echec (${cas.$1}) : une phrase '
           'vraie, et le code dans la trace', (WidgetTester tester) async {
         fixerVue(tester, const Size(390, 844));
+        // Revue adverse du 04/12, point 11 : la trace REELLEMENT emise par
+        // _joindreImage vers la supervision, interceptee a sa source.
+        final List<(String, String, String, Map<String, Object?>)> traces =
+            <(String, String, String, Map<String, Object?>)>[];
+        Supervision.temoin = (
+          String genre,
+          String categorie,
+          String message,
+          Map<String, Object?> donnees,
+        ) => traces.add((genre, categorie, message, donnees));
+        addTearDown(() => Supervision.temoin = null);
         await tester.pumpWidget(
           hoteTheme(
             FilDiscussion(
@@ -1490,9 +1502,28 @@ void main() {
         expect(find.byKey(FilDiscussion.cleChoixEchec), findsOne);
         expect(find.text(cas.$2()), findsOne);
         expect(
-          classeErreurEnvoi(PlatformException(code: cas.$1, message: 'x')),
-          'PlatformException:${cas.$1}',
+          traces.where(
+            ((String, String, String, Map<String, Object?>) x) =>
+                x.$1 == 'miette' &&
+                x.$2 == 'photos-chat' &&
+                x.$3 == 'envoi:choix',
+          ),
+          hasLength(1),
         );
+        final List<(String, String, String, Map<String, Object?>)> arrets =
+            traces
+                .where(
+                  ((String, String, String, Map<String, Object?>) x) =>
+                      x.$1 == 'avertissement',
+                )
+                .toList();
+        expect(arrets, hasLength(1));
+        expect(arrets.single.$2, 'photos-chat');
+        expect(arrets.single.$3, 'envoi de photo arrete');
+        expect(arrets.single.$4, <String, Object?>{
+          'etape': 'choix',
+          'classe': 'PlatformException:${cas.$1}',
+        });
       });
     }
 
