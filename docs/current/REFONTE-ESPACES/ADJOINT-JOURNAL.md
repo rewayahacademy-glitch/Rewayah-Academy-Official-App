@@ -133,3 +133,9 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
 - Registre tenu par le pilote seul (règle adoptée à 03:12). #797 et #829 l'appliquent ; #814 7070fee3 modifie encore le registre (signalé).
 - #813 25dba3c0, lot 4 rouge : `verifier_revue`, deux boutons pleins à `avant_salle.dart:553`. #816 11c13fb1 verte, mais la revue finale du pilote a trouvé 2 défauts importants (salle réduite démontée, scénario hors ci.yml) : reprise en cours.
 - Prêtes sans conflit à 03:36 : #797, #829 (CI à confirmer), #819, #821.
+
+## #813 lot 5 (tête 25dba3c0)
+
+- Le test etat_sans_donnees_test.dart:232 refuse `avantSalle.tu.horsLigne`.
+- Cause : la variante tutoyée, ajoutée par f45471906, est absente de `_permises`.
+- Correctif proposé au pilote : ajouter cette clé à `_permises` et un test de la forme tutoyée.
