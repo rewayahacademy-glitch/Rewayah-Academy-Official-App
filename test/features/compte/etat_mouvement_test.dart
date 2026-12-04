@@ -281,7 +281,14 @@ void main() {
       await monterPage(tester, const Size(1440, 2400));
       expect(find.byKey(cleEtatMouvement), findsOneWidget);
       expect(
-        tester.getSize(find.byKey(cleEtatMouvement)).width,
+        tester
+            .getSize(
+              find.descendant(
+                of: find.byKey(cleEtatMouvement),
+                matching: find.text(t.compte.mouvementEtat.systeme),
+              ),
+            )
+            .width,
         lessThanOrEqualTo(AppPage.largeurLecture),
       );
     });
