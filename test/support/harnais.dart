@@ -1940,3 +1940,26 @@ final Uint8List pngSynthetique = Uint8List.fromList(<int>[
   0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49, //
   0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
 ]);
+
+/// FERMETURE-15, arbitrage du pilote du 04/12, 05:20 (c) : le faux moteur
+/// qui sait dire que la salle est fermee, comme le moteur LiveKit. La sortie
+/// locale a la coupure passe par [fermerLocalement], une seule fois, et la
+/// page n'appelle pas [quitter] en plus.
+class FauxMoteurFermeture extends FauxMoteurSalle
+    implements FermetureParLeServeur {
+  @override
+  bool salleFermee = false;
+
+  @override
+  DateTime? finPorteUtc;
+
+  /// Les sorties locales demandees.
+  int fermeturesLocales = 0;
+
+  @override
+  Future<void> fermerLocalement() async {
+    fermeturesLocales++;
+    salleFermee = true;
+    poser(EtatSalle.echec);
+  }
+}

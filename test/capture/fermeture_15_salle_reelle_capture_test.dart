@@ -30,7 +30,7 @@ import 'package:rewayah_academy/features/salle_seance/barre_seance_en_direct.dar
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
     show heureServeurConnueProvider;
 
-import '../support/harnais.dart' show FauxMoteurSalle;
+import '../support/harnais.dart' show FauxMoteurFermeture, FauxMoteurSalle;
 import '../support/salle_chrono.dart';
 import 'outil_capture.dart';
 
@@ -89,11 +89,12 @@ AccesSalle _acces(String role) => AccesSalle(
 Future<(FauxMoteurSalle, GoRouter, void Function(DateTime))> _monter(
   WidgetTester tester,
   String role,
-  DateTime depart,
-) async {
+  DateTime depart, {
+  FauxMoteurSalle? moteurFourni,
+}) async {
   fixerVueCapture(tester, const Size(412, 915), 3);
   DateTime maintenant = depart;
-  final FauxMoteurSalle moteur = FauxMoteurSalle();
+  final FauxMoteurSalle moteur = moteurFourni ?? FauxMoteurSalle();
   final GoRouter routeur = GoRouter(
     initialLocation: Routes.salle,
     routes: <RouteBase>[
@@ -198,14 +199,14 @@ void main() {
       testWidgets('fermeture15_hors_ligne_fin_${nom}_412_fr', (
         WidgetTester tester,
       ) async {
-        final (
-          FauxMoteurSalle moteur,
-          GoRouter _,
-          void Function(DateTime) regler,
-        ) = await _monter(
+        // Arbitrage du 04/12, 05:20 (c) : le faux moteur sait dire la salle
+        // fermee, comme le moteur LiveKit.
+        final FauxMoteurFermeture moteur = FauxMoteurFermeture();
+        final (_, GoRouter _, void Function(DateTime) regler) = await _monter(
           tester,
           role,
           _coupure.subtract(const Duration(seconds: 30)),
+          moteurFourni: moteur,
         );
         moteur.poser(EtatSalle.connecte);
         await tester.pump();
@@ -217,9 +218,10 @@ void main() {
         await tester.pump(const Duration(seconds: 30) + margeCoupureLocale);
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
-        // Le faux moteur n'a pas FermetureParLeServeur : la page le quitte
-        // aussi ; la salle est quittee, c'est ce qui compte ici.
-        expect(moteur.departs, greaterThan(departsAvant));
+        // Une seule sortie : la sortie locale ; le « quitter » qui suit est
+        // la liberation du micro par le controleur de l'appel apres `echec`.
+        expect(moteur.fermeturesLocales, 1);
+        expect(moteur.departs, departsAvant + 1);
         expect(find.byKey(CoucheFinSeance.cleCoupure), findsNothing);
         expect(tester.takeException(), isNull);
         debugPrint(
