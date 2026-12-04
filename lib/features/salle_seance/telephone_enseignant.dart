@@ -509,6 +509,7 @@ class BarreCommandesTelephone extends StatelessWidget {
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
       imageRetenue: local.imageRetenue,
+      imageDansLeNom: false,
       nommee: true,
       colonne: true,
       avecReduire: false,
@@ -525,11 +526,9 @@ class BarreCommandesTelephone extends StatelessWidget {
         (nom: t.salle.micro, tuile: appel(CommandeDock.micro), pointeur: false),
       if (actions.onCamera != null && dock(CommandeDock.camera))
         (
-          // Le nom peint par la tuile (revue finale du 04/12, point 2) :
-          // mesure avec les autres, jamais coupe (tous les noms ou aucun).
-          nom: !local.cameraAllumee && local.imageRetenue
-              ? t.videoSobre.imageNonEnvoyee
-              : t.salle.camera,
+          // Sous 840 points, la case garde « Camera » (arbitrage du pilote
+          // du 04/12, barre sous 840) : l'annonce dit l'image non envoyee.
+          nom: t.salle.camera,
           tuile: appel(CommandeDock.camera),
           pointeur: false,
         ),

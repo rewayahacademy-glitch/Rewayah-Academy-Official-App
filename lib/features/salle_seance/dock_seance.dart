@@ -360,6 +360,7 @@ class DockSeance extends StatelessWidget {
     this.microOuvert = true,
     this.cameraAllumee = true,
     this.imageRetenue = false,
+    this.imageDansLeNom = true,
     this.agrandi = false,
     this.plus,
     this.nommee = false,
@@ -433,6 +434,11 @@ class DockSeance extends StatelessWidget {
   /// .imageRetenue]) : la commande dit que l'image n'est pas envoyee.
   final bool imageRetenue;
 
+  /// Faux dans la barre du telephone de l'enseignant (arbitrage du pilote du
+  /// 04/12, barre sous 840) : la case garde « Camera », jamais une barre
+  /// passee en icones ; c'est l'annonce qui dit l'image non envoyee.
+  final bool imageDansLeNom;
+
   /// Le support occupe l'ecran (focus local) : « Reduire » est rendu avant
   /// Quitter, pour en sortir (TB-2).
   final bool agrandi;
@@ -477,11 +483,11 @@ class DockSeance extends StatelessWidget {
                   : t.salle.ouvrirCamera),
           actif: vue.commandesPublicationActives,
           fond: colore ? FondBoutonAppel.primaire : FondBoutonAppel.surface,
-          // Revue finale du 04/12 (point 2) : l'image retenue se dit
-          // partout ou le bouton porte un nom (colonne de l'ordinateur,
-          // barre du telephone de l'enseignant), a la meme place.
+          // Revue finale du 04/12 (point 2) : l'image retenue se dit dans
+          // le nom de la colonne de l'ordinateur ; sous 840 points, la case
+          // garde « Camera » (arbitrage du pilote du 04/12).
           nom: _nommee
-              ? (!cameraAllumee && imageRetenue
+              ? (!cameraAllumee && imageRetenue && imageDansLeNom
                     ? t.videoSobre.imageNonEnvoyee
                     : rond && !cameraAllumee
                     ? t.salle.cameraCoupee

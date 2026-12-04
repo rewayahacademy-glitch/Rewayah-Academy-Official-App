@@ -195,10 +195,8 @@ Priorité : la vie privée des enfants (jamais une caméra qui repart sans geste
    nouveau votre image. » (« Ton image… », « Touche Caméra… » quand la salle tutoie ; fr, en, ar). Le bouton Caméra la rouvre
    d'un geste. Une capture seulement en sourdine (moins de 2 minutes) reprend seule, comme avant. Le micro passe tout de suite.
 2. **« Image non envoyée » est le mot visible** partout où le bouton porte un nom, au même endroit, avec la même icône barrée :
-   colonne nommée de l'ordinateur (enseignant, 1280 et 1440). **Limite** : sous 840 points (téléphone, tablette), le mot ne tient
-   pas dans une case égale de la barre de l'enseignant ; la règle « tous les noms ou aucun » (D-027) fait alors passer **toute la
-   barre en icônes** pendant la coupure, jamais un nom coupé ; le lecteur d'écran dit « Envoyer de nouveau votre image ». À
-   arbitrer par le pilote (noms sur deux lignes, ou un mot plus court).
+   colonne nommée de l'ordinateur (enseignant, 1280 et 1440). ~~Sous 840 points, toute la barre passe en icônes.~~ Remplacé
+   par l'arbitrage du 04/12 « barre sous 840 » ci-dessous.
 3. **Captures** (`docs/current/captures/E2E/C2-VIDEO-SOBRE/`) : caméra du faux moteur coupée avant la capture ; 390, 412, 1280,
    1440 ; thème sombre ; arabe ; image à renvoyer ; élève mineur tutoyé.
 4. Ce document est aligné sur le code (textes barrés ci-dessus).
@@ -211,6 +209,21 @@ Priorité : la vie privée des enfants (jamais une caméra qui repart sans geste
 
 Tests : `test/core/video/video_sobre_test.dart` et `test/features/salle/video_sobre_salle_test.dart`, chaque point avec sa
 contre-épreuve. Contre un faux SDK seulement.
+
+## Arbitrage du pilote du 04/12/2026 : barre sous 840 (consigne 32, rien ne bouge sans ordre du directeur)
+
+1. **Sous 840 points, la barre de l'enseignant ne passe jamais en icônes à cause de la coupure.** Elle garde ses noms, comme sur
+   `main` ; la case de la caméra garde « Caméra » avec l'icône barrée (`DockSeance.imageDansLeNom: false` dans
+   `BarreCommandesTelephone`). C'est l'annonce qui dit « Votre image n'est pas envoyée » ; le lecteur d'écran dit « Envoyer de
+   nouveau votre image » (ou « ton image »). À 840 points et plus (colonne de l'ordinateur), le nom reste « Image non envoyée ».
+2. **L'annonce n'est jamais recouverte et ne recouvre pas la capsule.** Au téléphone, la capsule de la vidéo de l'enseignant est
+   marquée `EviteParAnnonce` (`annonce_geste.dart`) : l'annonce se pose sous elle, à sa place réservée, entière ; la capsule et les
+   autres éléments ne bougent pas. Avant, l'annonce passait par-dessus la capsule (et les captures la montraient avant son entrée).
+   Sans capsule (élève, ordinateur), l'annonce reste en tête, comme avant.
+
+Tests : `test/features/salle/video_sobre_salle_test.dart` (390, 412 et 768 : noms gardés, aucun nom coupé ; 390 et 412 : aucun
+recouvrement entre l'annonce et la capsule ; chacun avec sa contre-épreuve) et `test/features/salle_seance/annonce_evitee_test.dart`.
+Captures 390 et 412, en clair, en sombre et en arabe.
 
 ## Ce qui est codé le 03/12/2026 (lot C2, branche `claude/jolly-turing-urmofs-c2-video`)
 
@@ -270,4 +283,4 @@ alors la piste du récitant : gain en plus), un enseignant qui rallume sa camér
 - `rePublishAllTracks` du SDK (reprise complète du lien) avec la caméra coupée par le pilote : elle ne doit pas revenir seule.
 - Après 2 minutes de coupure, aucune caméra ne repart sans geste (revue finale du 04/12) : prouvé contre un faux SDK seulement ;
   à vérifier sur appareil, voyant compris, en particulier après une reprise complète du lien.
-- Au téléphone, l'annonce de l'enseignant passe sous sa capsule vidéo (captures 390 et 412) : défaut d'affichage antérieur au lot.
+- ~~Au téléphone, l'annonce de l'enseignant passe sous sa capsule vidéo.~~ Corrigé par l'arbitrage du 04/12 « barre sous 840 ».

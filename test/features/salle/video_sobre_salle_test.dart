@@ -11,6 +11,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,11 +19,14 @@ import 'package:rewayah_academy/core/accessibilite/age_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_classe/session_persistante.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/video/video_sobre.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/seance_vivante.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/annonce_geste.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart'
@@ -280,7 +284,46 @@ Future<_Salle> _monter(
 Future<void> _laisser(WidgetTester tester) async {
   await tester.pump();
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 600));
+  // Image par image : l'entree de l'annonce va au bout (un seul saut de
+  // 600 ms la laisserait a son debut).
+  for (int i = 0; i < 6; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+/// Le partage commence apres le montage : l'annonce est fraiche.
+Future<void> _partager(WidgetTester tester, FauxMoteurSalle moteur) async {
+  moteur.publierContenu(
+    ContenuPresente(
+      page: 42,
+      sourate: 2,
+      verset: 255,
+      presentePar: 't1',
+      emisLe: DateTime.now(),
+    ),
+  );
+  await _laisser(tester);
+}
+
+/// Aucun nom de commande n'est coupe (une seule ligne, rien de retenu).
+void _aucunNomCoupe(WidgetTester tester) {
+  final Finder noms = find.byKey(const ValueKey<String>('nom-commande'));
+  expect(noms, findsWidgets);
+  for (final Element e in noms.evaluate()) {
+    final Iterable<RenderParagraph> textes = <RenderParagraph>[
+      if (e.renderObject is RenderParagraph) e.renderObject! as RenderParagraph,
+      ...find
+          .descendant(
+            of: find.byWidget(e.widget),
+            matching: find.byType(RichText),
+          )
+          .evaluate()
+          .map((Element r) => r.renderObject! as RenderParagraph),
+    ];
+    for (final RenderParagraph r in textes) {
+      expect(r.didExceedMaxLines, isFalse, reason: 'nom coupe');
+    }
+  }
 }
 
 void main() {
@@ -464,17 +507,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  for (final Size taille in const <Size>[Size(412, 915), Size(768, 1024)]) {
-    testWidgets('revue finale, point 2 : sous 840 points (${taille.width}), '
-        '« Image non envoyee » ne tient pas dans sa case : la barre passe '
-        'en icones (tous les noms ou aucun, D-027), jamais un nom coupe ; le '
-        'lecteur d\'ecran le dit', (WidgetTester tester) async {
+  for (final Size taille in const <Size>[
+    Size(390, 844),
+    Size(412, 915),
+    Size(768, 1024),
+  ]) {
+    testWidgets('arbitrage du 04/12, barre sous 840 (${taille.width}) : '
+        'pendant la coupure, la barre garde ses noms, la case dit « Camera » '
+        'avec l\'icone barree, aucun nom coupe ; le lecteur d\'ecran dit '
+        '« Envoyer de nouveau votre image »', (WidgetTester tester) async {
       final SemanticsHandle semantique = tester.ensureSemantics();
       final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
       final _Salle salle = await _monter(tester, taille: taille, avec: moteur);
+      expect(moteur.camera.journal, <String>['sourdine']);
       await montrerCommandes(tester, taille);
-      expect(find.byKey(const ValueKey<String>('nom-commande')), findsNothing);
-      expect(find.text(t.salle.camera), findsNothing);
+      expect(find.text(t.salle.micro), findsOneWidget);
+      expect(find.text(t.salle.camera), findsOneWidget);
+      expect(find.text(t.videoSobre.imageNonEnvoyee), findsNothing);
+      _aucunNomCoupe(tester);
       expect(
         find.bySemanticsLabel(RegExp(RegExp.escape(t.videoSobre.envoyerImage))),
         findsOneWidget,
@@ -483,9 +533,12 @@ void main() {
       semantique.dispose();
     });
 
-    testWidgets('revue finale, point 2, contre-epreuve : eteinte par la '
-        'personne (${taille.width}), la barre garde ses noms et dit '
-        '« Camera »', (WidgetTester tester) async {
+    testWidgets('arbitrage du 04/12, barre sous 840, contre-epreuve '
+        '(${taille.width}) : eteinte par la personne, la meme barre, les '
+        'memes noms, et le lecteur d\'ecran dit « Ouvrir la camera »', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle semantique = tester.ensureSemantics();
       final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
       final _Salle salle = await _monter(
         tester,
@@ -496,9 +549,63 @@ void main() {
       await moteur.reglerCamera(actif: false);
       await tester.pumpAndSettle();
       await montrerCommandes(tester, taille);
-      expect(find.text(t.videoSobre.imageNonEnvoyee), findsNothing);
-      expect(find.text(t.salle.camera), findsOneWidget);
       expect(find.text(t.salle.micro), findsOneWidget);
+      expect(find.text(t.salle.camera), findsOneWidget);
+      _aucunNomCoupe(tester);
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(t.videoSobre.envoyerImage))),
+        findsNothing,
+      );
+      await salle.fin();
+      semantique.dispose();
+    });
+  }
+
+  for (final Size taille in const <Size>[Size(390, 844), Size(412, 915)]) {
+    testWidgets('arbitrage du 04/12, annonce et capsule (${taille.width}) : '
+        'l\'annonce « image non envoyee » est entiere, sous la capsule de '
+        'l\'enseignant, sans la recouvrir ; la capsule ne bouge pas', (
+      WidgetTester tester,
+    ) async {
+      final _MoteurSobre moteur = _MoteurSobre(role: 'teacher');
+      final _Salle salle = await _monter(
+        tester,
+        taille: taille,
+        presenter: false,
+        avec: moteur,
+      );
+      final Finder capsule = find.byKey(CapsuleVideoTelephone.cle);
+      await _partager(tester, moteur);
+      expect(capsule, findsOneWidget);
+      final Rect avant = tester.getRect(capsule);
+      final Rect annonce = tester.getRect(find.byKey(CoucheAnnonceGeste.cle));
+      final Rect lacapsule = tester.getRect(capsule);
+      expect(lacapsule, avant, reason: 'la capsule ne bouge pas');
+      expect(annonce.overlaps(lacapsule), isFalse);
+      expect(annonce.top, greaterThanOrEqualTo(lacapsule.bottom));
+      expect(annonce.bottom, lessThanOrEqualTo(taille.height));
+      expect(find.text(t.videoSobre.imageNonEnvoyeePartage), findsOneWidget);
+      await salle.fin();
+    });
+
+    testWidgets('arbitrage du 04/12, annonce et capsule, contre-epreuve '
+        '(${taille.width}) : sans capsule (l\'eleve), l\'annonce reste en '
+        'tete, a sa place ordinaire', (WidgetTester tester) async {
+      final _MoteurSobre moteur = _MoteurSobre(role: 'student');
+      final _Salle salle = await _monter(
+        tester,
+        taille: taille,
+        role: 'student',
+        presenter: false,
+        avec: moteur,
+      );
+      await salle.fermer();
+      await moteur.deuxMinutes();
+      await salle.rouvrir();
+      await _laisser(tester);
+      expect(find.byKey(CapsuleVideoTelephone.cle), findsNothing);
+      final Rect annonce = tester.getRect(find.byKey(CoucheAnnonceGeste.cle));
+      expect(annonce.top, AppSpacing.lg);
       await salle.fin();
     });
   }
@@ -588,26 +695,15 @@ void main() {
       final String nom = '${taille.width.toInt()}x${taille.height.toInt()}';
       final bool telephone = taille.width < 840;
 
-      /// Sur ordinateur, la colonne nommee dit l'image non envoyee ; au
-      /// telephone, la barre (cachee au repos) passe en icones (D-027).
+      /// Sur ordinateur, la colonne nommee dit l'image non envoyee ; sous
+      /// 840 points, la case garde « Camera » (arbitrage du 04/12).
       void commandeDitImage() {
         if (telephone) return;
         expect(find.text(t.videoSobre.imageNonEnvoyee), findsOneWidget);
       }
 
-      /// Le document presente apres le montage : l'annonce est fraiche.
-      Future<void> partager(WidgetTester tester, FauxMoteurSalle moteur) async {
-        moteur.publierContenu(
-          ContenuPresente(
-            page: 42,
-            sourate: 2,
-            verset: 255,
-            presentePar: 't1',
-            emisLe: DateTime.now(),
-          ),
-        );
-        await _laisser(tester);
-      }
+      Future<void> partager(WidgetTester tester, FauxMoteurSalle moteur) =>
+          _partager(tester, moteur);
 
       for (final ThemeMode theme in const <ThemeMode>[
         ThemeMode.light,
