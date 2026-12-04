@@ -263,3 +263,15 @@ open(sys.argv[2],'w').write('{\n'+',\n'.join(body)+'\n}\n')
   - l'échec du débit renvoie maintenant la vraie cause (refusBase), jamais « stockage indisponible » ;
   - 0 DELETE, DROP ou TRUNCATE.
 - Prochain tour à 07:19.
+
+## Tour de 07:20 (non vide)
+
+- main est toujours 6ca6ddeb. Aucune nouvelle PR. Fusions toujours bloquées.
+- #814 (1081b4ab), après correction des 7 points : CI verte, PR clean, relue côté serveur et signalée.
+- #816 (72ed8e09), arbitrage de 05:20 a, b, c : CI verte, PR clean, signalée. scenarios_fermeture_15 toujours hors de ci.yml.
+- #804 (2a62d087), règles du voyant de la caméra : CI en cours.
+- #810 (e4f644e5) : CI en cours.
+- #813 (ea9ec9d3) : lot 0 rouge, salle_test.dart:1977, bouton « Rejoindre » introuvable.
+  - Cause probable : avant_salle compare ancre.a(DateTime.now réel), et tester.pump n'avance pas l'horloge réelle.
+  - Correctif proposé au pilote : surcharger horlogeAppareilProvider dans le test.
+- Prochain tour à 07:51.
