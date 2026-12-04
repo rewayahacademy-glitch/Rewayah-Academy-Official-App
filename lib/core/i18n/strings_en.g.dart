@@ -2892,7 +2892,7 @@ class _Traductions$chargementPraxis$en extends Traductions$chargementPraxis$fr {
 	@override String get lent => 'Opening is taking longer than usual';
 	@override String get miseAJourTitre => 'Updating the app';
 	@override String get scene => 'Praxis in front of the Rewayah door';
-	@override String get ditLent => 'One more moment, almost there.';
+	@override String get ditLent => 'I\'m on it, thank you for waiting.';
 	@override String get ditMiseAJour => 'Here we go. I\'ll take care of it.';
 	@override String get miseAJourLente => 'Loading is slow…';
 	@override String get recharger => 'Reload';
@@ -51580,7 +51580,7 @@ extension on TraductionsEn {
 			'chargementPraxis.lent' => 'Opening is taking longer than usual',
 			'chargementPraxis.miseAJourTitre' => 'Updating the app',
 			'chargementPraxis.scene' => 'Praxis in front of the Rewayah door',
-			'chargementPraxis.ditLent' => 'One more moment, almost there.',
+			'chargementPraxis.ditLent' => 'I\'m on it, thank you for waiting.',
 			'chargementPraxis.ditMiseAJour' => 'Here we go. I\'ll take care of it.',
 			'chargementPraxis.miseAJourLente' => 'Loading is slow…',
 			'chargementPraxis.recharger' => 'Reload',

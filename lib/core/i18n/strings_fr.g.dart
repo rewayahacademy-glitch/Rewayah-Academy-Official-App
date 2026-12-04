@@ -5524,8 +5524,8 @@ class Traductions$chargementPraxis$fr {
 	/// fr: 'Praxis devant la porte de Rewayah'
 	String get scene => 'Praxis devant la porte de Rewayah';
 
-	/// fr: 'Encore un instant, ça arrive.'
-	String get ditLent => 'Encore un instant, ça arrive.';
+	/// fr: 'Je m'en occupe, merci de patienter.'
+	String get ditLent => 'Je m\'en occupe, merci de patienter.';
 
 	/// fr: 'C'est parti. Je m'en occupe.'
 	String get ditMiseAJour => 'C\'est parti. Je m\'en occupe.';
@@ -85288,7 +85288,7 @@ extension on Traductions {
 			'chargementPraxis.lent' => 'Ouverture plus longue que d\'habitude',
 			'chargementPraxis.miseAJourTitre' => 'Mise à jour de l\'application',
 			'chargementPraxis.scene' => 'Praxis devant la porte de Rewayah',
-			'chargementPraxis.ditLent' => 'Encore un instant, ça arrive.',
+			'chargementPraxis.ditLent' => 'Je m\'en occupe, merci de patienter.',
 			'chargementPraxis.ditMiseAJour' => 'C\'est parti. Je m\'en occupe.',
 			'chargementPraxis.miseAJourLente' => 'Le chargement est lent…',
 			'chargementPraxis.recharger' => 'Recharger',

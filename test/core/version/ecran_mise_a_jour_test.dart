@@ -1,8 +1,10 @@
 // C6-CHARGEMENT (directeur, 03/12/2026 : « et la page de mise a jour ») :
 // « Mettre a jour » pose l'ecran de mise a jour avec Praxis, qui recharge
 // ensuite la page, une seule fois ; l'avis ne se montre jamais pendant une
-// seance (/salle) ni pendant un appel hors de la salle ; un rechargement
-// refuse par le navigateur retire l'ecran (jamais fige).
+// seance (/salle) ni pendant un appel hors de la salle. Sans `pagehide`
+// apres le rechargement, l'ecran reste et dit « Le chargement est lent… »
+// avec « Recharger » ; il ne se retire jamais de lui-meme. Hors ligne, ni
+// marque ni rechargement.
 
 import 'dart:async';
 
@@ -22,6 +24,8 @@ import 'package:rewayah_academy/core/version/ecran_mise_a_jour.dart';
 import 'package:rewayah_academy/core/version/nouvelle_version.dart';
 import 'package:rewayah_academy/core/video/garde_fermeture.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/offline_banner.dart';
+import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
 import '../../capture/outil_capture.dart';
 
@@ -268,9 +272,8 @@ void main() {
     expect(touches, 0);
   });
 
-  testWidgets('rechargement accepte (pagehide) : l ecran reste', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('rechargement accepte (pagehide) : l ecran reste, sans « Le '
+      'chargement est lent… » ni « Recharger »', (WidgetTester tester) async {
     final _Serveur serveur = _Serveur();
     void Function()? partir;
     await _monter(
@@ -286,9 +289,16 @@ void main() {
     await tester.tap(find.text(t.racine.miseAJour.mettre));
     await tester.pump();
     await tester.pump(attenteMiseAJourMax);
+    expect(partir, isNotNull);
     await tester.pump(attenteDepartPage);
     await tester.pump();
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    // La page est partie : rien ne dit que c'est lent. Contre-epreuve : sans
+    // l'ecoute de `pagehide`, ces deux lignes echouent.
+    expect(find.text(t.chargementPraxis.miseAJourLente), findsNothing);
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsNothing);
+    await tester.pump(const Duration(minutes: 1));
+    expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsNothing);
   });
 
   testWidgets(
@@ -414,10 +424,9 @@ void main() {
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
     expect(recharges, 0);
   });
-  testWidgets('hors ligne : ni ecran, ni marque, ni rechargement ; la mise '
-      'a jour attend le retour du reseau (revue finale du 04/12/2026)', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('retour apres une absence, hors ligne : la mise a jour est '
+      'abandonnee, jamais lancee au retour du reseau ; elle revient au '
+      'prochain retour en ligne', (WidgetTester tester) async {
     final StreamController<bool> reseau = StreamController<bool>.broadcast();
     addTearDown(reseau.close);
     final _Serveur serveur = _Serveur();
@@ -450,20 +459,69 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     await tester.pump(attenteMiseAJourMax);
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
+    expect((recharges, marques), (0, 0));
+
+    // Le reseau revient : rien ne se lance de soi-meme, l'avis revient.
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump();
+    for (int i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteMiseAJourMax);
+    expect((recharges, marques), (0, 0));
+
+    // Le prochain retour apres une vraie absence, en ligne : elle se lance.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    horloge = horloge.add(absenceAvantMiseAJour);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteMiseAJourMax);
+    expect((recharges, marques), (1, 1));
+  });
+
+  testWidgets('« Mettre a jour » touche hors ligne : la mise a jour attend '
+      'le reseau, puis se lance une fois', (WidgetTester tester) async {
+    final StreamController<bool> reseau = StreamController<bool>.broadcast();
+    addTearDown(reseau.close);
+    final _Serveur serveur = _Serveur();
+    int recharges = 0;
+    int marques = 0;
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => recharges++,
+      reseau: reseau.stream,
+      poserMarque: () => marques++,
+    );
+    reseau.add(false);
+    await tester.pump();
+    await _nouvelleVersion(tester, serveur);
+    final ActionPrincipale mettre = tester.widget(
+      find.byKey(BandeauNouvelleVersion.cleMettre),
+    );
+    // Le reseau tombe ; le toucher arrive avec l'image d'avant.
+    reseau.add(true);
+    await tester.pump();
+    mettre.onPress!();
+    await tester.pump();
     await tester.pump(attenteMiseAJourMax);
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
-    expect(recharges, 0);
-    expect(marques, 0, reason: 'aucune marque sans mise a jour lancee');
-
-    // Le reseau revient : la mise a jour se lance, une seule fois.
+    expect((recharges, marques), (0, 0));
     reseau.add(false);
     await tester.pump();
     await tester.pump();
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
     await tester.pump(attenteMiseAJourMax);
     await tester.pump(attenteMiseAJourMax);
-    expect(recharges, 1);
-    expect(marques, 1);
+    expect((recharges, marques), (1, 1));
   });
 
   testWidgets('chargement lent puis hors ligne : « Vous etes hors ligne », '
@@ -521,6 +579,40 @@ void main() {
     await tester.tap(find.byKey(EcranMiseAJourPraxis.cleRecharger));
     await tester.pump();
     expect((recharges, marques), (2, 2));
+  });
+
+  testWidgets('ecran de mise a jour hors ligne : une seule phrase, le '
+      'bandeau hors ligne de l application ne passe pas au-dessus', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<bool> reseau = StreamController<bool>.broadcast();
+    addTearDown(reseau.close);
+    await tester.pumpWidget(
+      hoteCapture(
+        CoucheMiseAJour(
+          recharger: () {},
+          ecouterDepart: (void Function() _) => () {},
+          poserMarque: () {},
+          child: const PageShell(titre: 'Accueil', child: SizedBox()),
+        ),
+        surcharges: _surcharges(_Serveur(), reseau: reseau.stream),
+      ),
+    );
+    reseau.add(true);
+    await tester.pump();
+    await tester.pump();
+    // L'application dessous montre son bandeau hors ligne.
+    expect(find.byType(OfflineBanner).hitTestable(), findsOneWidget);
+    ProviderScope.containerOf(tester.element(find.byType(CoucheMiseAJour)))
+        .read(miseAJourEnCoursProvider.notifier)
+        .lancer();
+    await tester.pump();
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump();
+    expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
+    // L'ecran couvre tout : le bandeau de l'application n'est plus visible.
+    expect(find.byType(OfflineBanner).hitTestable(), findsNothing);
+    expect(find.text(t.reseau.horsLigne).hitTestable(), findsNothing);
   });
 
   testWidgets('« Recharger » hors ligne : le rechargement attend le reseau, '

@@ -28,8 +28,10 @@ abstract final class AppDelais {
   static const Duration requeteMax = Duration(seconds: 20);
 
   /// C6-CHARGEMENT (revue du 04/12/2026) : le temps laisse a la page pour
-  /// partir (`pagehide`) apres un rechargement demande ; au-dela, le
-  /// navigateur l'a refuse (« Rester ») et l'ecran de mise a jour se retire.
+  /// partir (`pagehide`) apres un rechargement demande ; au-dela, l'ecran
+  /// de mise a jour reste et dit « Le chargement est lent… » avec
+  /// « Recharger » (il ne se retire jamais de lui-meme : le navigateur ne
+  /// signale pas une navigation refusee).
   ///
   /// Plus long que le pire cas du service worker (`web/push_worker.js`,
   /// `surNavigation` : deux attentes de `DELAI_RESEAU`, 3 s, soit 6 s) : sur

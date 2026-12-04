@@ -521,7 +521,7 @@
     #ouverture.echec .ouverture-barre, #ouverture.echec .ouverture-phrase { display: none; }
     /* L'attente longue : une seule phrase, celle que la scene Flutter dit
        dans le meme etat (t.chargementPraxis.lent, ou hors ligne
-       t.commun.etats.horsLigne.titre), et « Reessayer » ; ni barre ni
+       t.commun.etats.horsLigne.titre), et « Recharger » ; ni barre ni
        phrase d'ouverture (reprise du pilote du 04/12/2026). */
     #ouverture.lent .ouverture-barre, #ouverture.lent .ouverture-phrase { display: none; }
     #ouverture .ouverture-lent p { font-weight: 600; }
@@ -620,7 +620,7 @@
       <span class="ouverture-annonce" id="ouverture-annonce">Ouverture de l'application</span>
       <div class="ouverture-lent">
         <p id="ouverture-lent-phrase" data-ar="الفتح يستغرق وقتًا أطول من المعتاد" data-en="Opening is taking longer than usual">Ouverture plus longue que d'habitude</p>
-        <button type="button" id="ouverture-recharger" data-ar="إعادة المحاولة" data-en="Try again">Réessayer</button>
+        <button type="button" id="ouverture-recharger" data-ar="إعادة التحميل" data-en="Reload">Recharger</button>
       </div>
       <div class="ouverture-echec">
         <p><strong id="ouverture-echec-titre">L'application n'a pas pu être chargée.</strong>
@@ -910,7 +910,12 @@
       // code_invitation=...&code=...), le `code` est celui de Supabase
       // (PKCE) : il part, `code_invitation` reste (reprise du pilote du
       // 04/12/2026).
+      // Seconde reprise du pilote (04/12/2026) : avant `runApp`
+      // (etat.lancee, window.rewayahLancement), l'echange du code n'a pas
+      // encore ete tente (main attend Supabase.initialize, qui l'echange) :
+      // l'adresse est rechargee telle quelle, le lien reste utilisable.
       function rechargerSansLien() {
+        if (!etat.lancee) { location.reload(); return; }
         try {
           var u = new URL(window.location.href);
           var p = u.searchParams;

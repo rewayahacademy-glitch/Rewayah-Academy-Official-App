@@ -2975,7 +2975,7 @@ class _Traductions$chargementPraxis$ar extends Traductions$chargementPraxis$fr {
 	@override String get lent => 'الفتح يستغرق وقتًا أطول من المعتاد';
 	@override String get miseAJourTitre => 'تحديث التطبيق';
 	@override String get scene => 'Praxis أمام باب Rewayah';
-	@override String get ditLent => 'لحظة من فضلك، اقتربنا';
+	@override String get ditLent => 'أنا أتابع الأمر، شكرًا على صبركم.';
 	@override String get ditMiseAJour => 'بدأنا. اترك الأمر لي';
 	@override String get miseAJourLente => 'التحميل بطيء…';
 	@override String get recharger => 'إعادة التحميل';
@@ -52715,7 +52715,7 @@ extension on TraductionsAr {
 			'chargementPraxis.lent' => 'الفتح يستغرق وقتًا أطول من المعتاد',
 			'chargementPraxis.miseAJourTitre' => 'تحديث التطبيق',
 			'chargementPraxis.scene' => 'Praxis أمام باب Rewayah',
-			'chargementPraxis.ditLent' => 'لحظة من فضلك، اقتربنا',
+			'chargementPraxis.ditLent' => 'أنا أتابع الأمر، شكرًا على صبركم.',
 			'chargementPraxis.ditMiseAJour' => 'بدأنا. اترك الأمر لي',
 			'chargementPraxis.miseAJourLente' => 'التحميل بطيء…',
 			'chargementPraxis.recharger' => 'إعادة التحميل',

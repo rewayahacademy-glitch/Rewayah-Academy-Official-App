@@ -421,23 +421,22 @@ void main() {
       await tester.pump(AppDelais.chargementProlonge);
       await tester.pump();
       // Revue finale du 04/12/2026 : une seule phrase, celle du pied, sans
-      // accuser la connexion ; « Reessayer » au-dessus d'elle ; la scene
-      // reste.
+      // accuser la connexion ; seconde reprise : « Recharger » dessous,
+      // comme l'ouverture HTML ; la scene reste.
       expect(etat(NatureEtat.chargementProlonge), findsNothing);
       expect(find.text(t.commun.etats.chargementProlonge.titre), findsNothing);
       expect(find.text(t.chargementPraxis.lent), findsOneWidget);
       expect(scene, findsOneWidget);
       expect(
-        tester.getRect(find.byKey(EcranDemarrage.cleRelancer)).bottom,
-        lessThanOrEqualTo(
+        tester.getRect(find.byKey(EcranDemarrage.cleRelancer)).top,
+        greaterThanOrEqualTo(
           tester
               .getRect(find.byKey(const ValueKey<String>('scene-pleine-titre')))
-              .top,
+              .bottom,
         ),
       );
-      await tester.tap(find.text(t.commun.etats.actions.reessayer));
-      await tester.pump();
-      expect(source.rafraichissements, 1);
+      expect(find.text(t.chargementPraxis.recharger), findsOneWidget);
+      expect(find.text(t.commun.etats.actions.reessayer), findsNothing);
     });
   });
 }

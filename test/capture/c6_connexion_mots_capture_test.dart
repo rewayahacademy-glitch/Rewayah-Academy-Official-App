@@ -110,14 +110,21 @@ void main() {
         final Theatre th = etat.regie.th;
         final List<String> fautes = <String>[];
         int mieux = 0, images = 0;
-        bool parle = false;
-        // Dix secondes, image par image.
-        for (int i = 0; i < 600; i++) {
+        bool parle = false, finie = false;
+        // Vingt secondes au plus, image par image, jusqu'a la fin de la phrase.
+        for (int i = 0; i < 1200 && !finie; i++) {
           await tester.pump(const Duration(milliseconds: 16));
           fautes.addAll(_surLaToque(th));
           if (th.parole != null) {
             parle = true;
             images++;
+          }
+          // Seconde reprise du pilote (04/12/2026) : « connexion-phrase »
+          // se prend une fois la premiere phrase finie (`th.parole` nulle),
+          // jamais pendant le vol des mots.
+          if (parle && !finie && th.parole == null) {
+            finie = true;
+            debugPrint('PNG ${await capturer(tester, 'connexion-phrase-$n')}');
           }
           final int vol = _enVol(th);
           if (vol > mieux) {
@@ -127,11 +134,11 @@ void main() {
             );
           }
         }
-        debugPrint('PNG ${await capturer(tester, 'connexion-phrase-$n')}');
         debugPrint(
           '$n : $images images avec une phrase, ${fautes.length} sur la toque',
         );
         expect(parle, isTrue, reason: 'Praxis doit ecrire une phrase');
+        expect(finie, isTrue, reason: 'la phrase doit finir');
         expect(fautes, isEmpty);
       });
     }

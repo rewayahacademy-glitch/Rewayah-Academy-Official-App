@@ -460,14 +460,26 @@ mesuresOuverture(
 /// encre que la phrase de l'ouverture HTML : 24 points au-dessus du bord,
 /// 16 points, demi-gras), puis au besoin un etat et son action au-dessus.
 class PiedScenePraxis extends StatelessWidget {
-  /// Dit [titre] ; [suite] vient au-dessus (un etat, une relance).
-  const PiedScenePraxis({required this.titre, this.suite, super.key});
+  /// Dit [titre] ; [suite] vient au-dessus (un etat, une relance), ou
+  /// dessous si [suiteDessous].
+  const PiedScenePraxis({
+    required this.titre,
+    this.suite,
+    this.suiteDessous = false,
+    super.key,
+  });
 
   /// Ou on en est.
   final String titre;
 
   /// Ce qui s'ajoute quand l'attente dure.
   final Widget? suite;
+
+  /// La disposition de l'attente longue de l'ouverture HTML
+  /// (`.ouverture-lent` : la phrase, 16 points, puis le bouton ; ni barre ni
+  /// sa place). Seconde reprise du pilote du 04/12/2026 : le meme etat a la
+  /// meme mise en page des deux cotes.
+  final bool suiteDessous;
 
   /// La place de la barre de la page au-dessus de la phrase : 4 de barre et
   /// 12 d'ecart (`.ouverture-barre`, `gap: 12px`). Flutter ne dessine pas la
@@ -487,6 +499,23 @@ class PiedScenePraxis extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle base = stylePhrase(context);
     final Widget? s = suite;
+    final Widget phrase = Semantics(
+      liveRegion: true,
+      child: Text(
+        titre,
+        key: const ValueKey<String>('scene-pleine-titre'),
+        textAlign: TextAlign.center,
+        style: base.copyWith(color: T.encre),
+      ),
+    );
+    final Widget? boite = s == null
+        ? null
+        : ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppPage.largeurDialogue,
+            ),
+            child: s,
+          );
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.xxl,
@@ -497,25 +526,18 @@ class PiedScenePraxis extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          if (s != null) ...<Widget>[
-            ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppPage.largeurDialogue,
-              ),
-              child: s,
-            ),
-            const SizedBox(height: AppSpacing.md),
+          if (boite != null && suiteDessous) ...<Widget>[
+            phrase,
+            const SizedBox(height: AppSpacing.lg),
+            boite,
+          ] else ...<Widget>[
+            if (boite != null) ...<Widget>[
+              boite,
+              const SizedBox(height: AppSpacing.md),
+            ],
+            const SizedBox(height: placeBarre),
+            phrase,
           ],
-          const SizedBox(height: placeBarre),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              titre,
-              key: const ValueKey<String>('scene-pleine-titre'),
-              textAlign: TextAlign.center,
-              style: base.copyWith(color: T.encre),
-            ),
-          ),
         ],
       ),
     );

@@ -49,20 +49,34 @@ const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const jamais = () => {}; // une route qui ne repond jamais : le fichier « arrive encore »
 
 // main : 'recu' (code recu, l'ouverture attend le moteur) ou 'attente' (rien n'arrive)
-// bootstrap : 'jamais' ou 'absent' (404 : le script ne se charge pas)
-async function ouvrir(navigateur, base, { w, h, theme, langue = 'fr', main = 'recu', bootstrap = 'jamais' }) {
+// bootstrap : 'jamais', 'absent' (404 : le script ne se charge pas) ou
+// 'rejete' (le script se charge, le chargeur de Flutter refuse le demarrage)
+async function ouvrir(navigateur, base, { w, h, theme, langue = 'fr', main = 'recu', bootstrap = 'jamais', miseAJour = false }) {
   const contexte = await navigateur.newContext({
     viewport: { width: w, height: h },
     colorScheme: theme === 'sombre' ? 'dark' : 'light',
     locale: langue === 'ar' ? 'ar' : langue === 'en' ? 'en-US' : 'fr-FR',
   });
+  // Le demarrage qui suit « Mettre a jour » : la marque posee avant le
+  // rechargement (lib/core/version/marque_mise_a_jour_web.dart).
+  if (miseAJour) {
+    await contexte.addInitScript(() => window.sessionStorage.setItem('rewayah.ouverture.miseAJour', '1'));
+  }
   const page = await contexte.newPage();
   await page.route('**/main.dart.js', (route) => {
     if (main === 'attente') return jamais();
     return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'void 0;\n', headers: { etag: '"capture"' } });
   });
-  await page.route('**/flutter_bootstrap.js', (route) =>
-    bootstrap === 'absent' ? route.fulfill({ status: 404, body: '' }) : jamais());
+  await page.route('**/flutter_bootstrap.js', (route) => {
+    if (bootstrap === 'absent') return route.fulfill({ status: 404, body: '' });
+    if (bootstrap !== 'rejete') return jamais();
+    // Le vrai web/flutter_bootstrap.js, avec un chargeur de Flutter dont le
+    // demarrage est refuse : son `.catch` appelle `__ouverture.echouer`.
+    const corps = fs.readFileSync(path.join(web, 'flutter_bootstrap.js'), 'utf8')
+      .replace('{{flutter_js}}', "window._flutter = { loader: { load: function () { return Promise.reject(new Error('demarrage refuse')); } } };")
+      .replace('{{flutter_build_config}}', '');
+    return route.fulfill({ status: 200, contentType: 'text/javascript', body: corps });
+  });
   await page.route('**/canvaskit/**', jamais);
   await page.route('**/flutter.js', jamais);
   await page.goto(base + '/index.html', { waitUntil: 'domcontentloaded' });
@@ -179,8 +193,22 @@ try {
         `flutter-demarrage-0ms-${w}x${h}-${theme}` + (langue === 'ar' ? '-arabe' : '') + '.png');
     }
   }
-  // 2. L'attente longue (30 s sans rien recevoir) : phrase neutre en ligne,
-  //    la connexion citee hors ligne.
+  // 1 bis. Seconde reprise du pilote (04/12/2026) : l'ouverture qui suit
+  //    « Mettre a jour » (« Mise a jour de l'application »), et sa
+  //    comparaison avec la premiere image Flutter dans le meme etat.
+  for (const [w, h] of [[390, 844], [1280, 800], [1440, 900]]) {
+    for (const [theme, langue] of [['clair', 'fr'], ['sombre', 'fr'], ['clair', 'ar'], ['sombre', 'ar']]) {
+      const { contexte, page } = await ouvrir(navigateur, base, { w, h, theme, langue, miseAJour: true });
+      await etatRecu(page);
+      const suffixe = `${w}x${h}-${theme}` + (langue === 'ar' ? '-arabe' : '');
+      await capturer(page, 'html-ouverture-mise-a-jour-' + suffixe);
+      await contexte.close();
+      await comparer(navigateur, 'comparaison-html-flutter-mise-a-jour-' + suffixe,
+        'html-ouverture-mise-a-jour-' + suffixe + '.png', 'flutter-demarrage-mise-a-jour-0ms-' + suffixe + '.png');
+    }
+  }
+  // 2. L'attente longue (30 s sans rien recevoir) : une seule phrase,
+  //    « Ouverture plus longue que d'habitude », hors ligne « Vous etes hors ligne ».
   for (const [w, h] of [[740, 360], [915, 412], [1280, 600]]) {
     for (const theme of ['clair', 'sombre']) {
       const { contexte, page } = await ouvrir(navigateur, base, { w, h, theme, main: 'attente' });
@@ -226,7 +254,7 @@ try {
     ['html-ouverture-echec-erreur-code-sans-image-fr', { w: 412, h: 915, theme: 'clair' }, 'code'],
     ['html-ouverture-echec-erreur-code-sans-image-en', { w: 412, h: 915, theme: 'clair', langue: 'en' }, 'code'],
     ['html-ouverture-echec-hors-ligne-fr', { w: 412, h: 915, theme: 'clair', main: 'attente' }, 'fichier', 'hors-ligne'],
-    ['html-ouverture-echec-loader-rejete-fr', { w: 412, h: 915, theme: 'clair' }, 'fichier'],
+    ['html-ouverture-echec-loader-rejete-fr', { w: 412, h: 915, theme: 'clair', bootstrap: 'rejete' }, null],
     ['html-ouverture-echec-script-absent-fr', { w: 412, h: 915, theme: 'clair', bootstrap: 'absent' }, null],
     ['html-ouverture-echec-script-absent-ar', { w: 412, h: 915, theme: 'clair', langue: 'ar', bootstrap: 'absent' }, null],
   ];
@@ -237,7 +265,8 @@ try {
     if (cause) {
       await echouer(page, cause);
     } else {
-      // Le vrai chemin : flutter_bootstrap.js repond 404, son onerror echoue.
+      // Le vrai chemin : flutter_bootstrap.js repond 404 (son onerror
+      // echoue), ou son chargeur refuse le demarrage (son `.catch` echoue).
       await page.waitForSelector('#ouverture.echec');
       await attendre(600);
     }

@@ -25,6 +25,23 @@ import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 import '../support/harnais.dart';
 import 'outil_capture.dart';
 
+/// Seconde reprise du pilote (04/12/2026) : aucune capture pendant le vol
+/// des mots. La scene avance image par image (16 ms) jusqu'a ce que Praxis
+/// ait fini de parler (`th.parole` nulle), puis encore un instant.
+Future<void> _apresParole(WidgetTester tester) async {
+  final ScenePleinePraxisState scene = tester.state(
+    find.byType(ScenePleinePraxis),
+  );
+  final bool parlait = scene.regie.th.parole != null;
+  for (int i = 0; i < 900 && scene.regie.th.parole != null; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(scene.regie.th.parole, isNull);
+  for (int i = 0; parlait && i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
+
 void main() {
   group('Capture : C6-CHARGEMENT', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -89,19 +106,85 @@ void main() {
           for (int i = 0; i < 75; i++) {
             await tester.pump(const Duration(milliseconds: 16));
           }
+          await _apresParole(tester);
           debugPrint(
             'PNG ${await capturer(tester, 'flutter-demarrage-1200ms-$n')}',
           );
           // L'attente longue, a toutes les tailles : une seule phrase au
-          // pied, « Reessayer » au-dessus, Praxis qui parle.
+          // pied, « Recharger » dessous ; capture une fois que Praxis a fini
+          // de parler.
           await tester.pump(AppDelais.chargementProlonge);
-          for (int i = 0; i < 90; i++) {
+          for (int i = 0; i < 30; i++) {
             await tester.pump(const Duration(milliseconds: 16));
           }
+          await _apresParole(tester);
           expect(tester.takeException(), isNull);
           expect(find.byKey(EcranDemarrage.cleRelancer), findsOneWidget);
           debugPrint(
             'PNG ${await capturer(tester, 'flutter-demarrage-lent-$n')}',
+          );
+        });
+
+        // Seconde reprise du pilote (04/12/2026) : la premiere image du
+        // demarrage qui suit « Mettre a jour » (« Mise a jour de
+        // l'application »), a comparer a l'ouverture HTML dans le meme etat.
+        testWidgets('demarrage apres une mise a jour, premiere image $n', (
+          WidgetTester tester,
+        ) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+          fixerVueCapture(tester, taille, 1);
+          await tester.pumpWidget(
+            hoteCapture(
+              const EcranDemarrage(miseAJour: true),
+              themeMode: theme,
+              surcharges: <Override>[
+                sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+              ],
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          expect(find.text(t.chargementPraxis.miseAJourTitre), findsOneWidget);
+          debugPrint(
+            'PNG ${await capturer(tester, 'flutter-demarrage-mise-a-jour-0ms-$n')}',
+          );
+        });
+
+        // L'ecran de mise a jour hors ligne : « Vous etes hors ligne », aucun
+        // bouton, le rechargement attend le reseau.
+        testWidgets('mise a jour hors ligne $n', (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+          fixerVueCapture(tester, taille, 1);
+          await tester.pumpWidget(
+            hoteCapture(
+              EcranMiseAJourPraxis(
+                recharger: () {},
+                ecouterDepart: (void Function() _) => () {},
+                poserMarque: () {},
+              ),
+              themeMode: theme,
+              surcharges: <Override>[
+                serviceReseauProvider.overrideWithValue(
+                  FauxServiceReseau(horsLigneRendu: true),
+                ),
+              ],
+            ),
+          );
+          for (int i = 0; i < 60; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          await _apresParole(tester);
+          await tester.pump(attenteMiseAJourMax);
+          for (int i = 0; i < 60; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          expect(tester.takeException(), isNull);
+          expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
+          expect(find.byKey(EcranMiseAJourPraxis.cleRecharger), findsNothing);
+          debugPrint(
+            'PNG ${await capturer(tester, 'flutter-mise-a-jour-hors-ligne-$n')}',
           );
         });
 
@@ -155,24 +238,20 @@ void main() {
               themeMode: theme,
             ),
           );
-          // Image par image : la scene avance a chaque image, comme a l'ecran.
-          for (int i = 0; i < 150; i++) {
+          // Image par image : la scene avance a chaque image, comme a l'ecran
+          // (elle n'avance que de 0,25 s par image) ; Praxis parle, puis la
+          // capture, sans mot en vol.
+          for (int i = 0; i < 60; i++) {
             await tester.pump(const Duration(milliseconds: 16));
           }
+          await _apresParole(tester);
           expect(tester.takeException(), isNull);
           debugPrint('PNG ${await capturer(tester, 'flutter-mise-a-jour-$n')}');
-          // Reprise du pilote du 04/12/2026 : la phrase de Praxis finit son
-          // envol image par image (la scene n'avance que de 0,25 s par
-          // image), puis le temps passe jusqu'a l'attente lente : la capture
-          // montre l'ecran tel qu'il est 16 s apres le depart, sans mot en
-          // vol.
+          // Puis le temps passe jusqu'a l'attente lente : l'ecran tel qu'il
+          // est 16 s apres le depart.
           final ScenePleinePraxisState scene = tester.state(
             find.byType(ScenePleinePraxis),
           );
-          for (int i = 0; i < 600 && scene.regie.th.parole != null; i++) {
-            await tester.pump(const Duration(milliseconds: 16));
-          }
-          expect(scene.regie.th.parole, isNull);
           await tester.pump(attenteMiseAJourMax);
           await tester.pump(attenteDepartPage);
           for (int i = 0; i < 120; i++) {

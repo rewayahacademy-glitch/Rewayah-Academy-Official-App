@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
+import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/porte_lumiere.dart';
 import 'package:rewayah_academy/features/connexion/coquille_entree.dart';
 
@@ -150,12 +151,16 @@ void main() {
     await tester.pump(AppMouvement.entreeIllustration);
   });
 
-  testWidgets('a 8 s, une seule phrase (le pied) et « Reessayer » au-dessus, '
-      'qui restent ; la connexion n est pas accusee', (
+  testWidgets('a 8 s, une seule phrase (le pied) et « Recharger » dessous, '
+      'comme l ouverture HTML, qui restent ; la connexion n est pas accusee', (
     WidgetTester tester,
   ) async {
+    int recharges = 0;
     await tester.pumpWidget(
-      hoteCapture(const EcranDemarrage(), surcharges: _surcharges()),
+      hoteCapture(
+        EcranDemarrage(recharger: () => recharges++),
+        surcharges: _surcharges(),
+      ),
     );
     await tester.pump(AppDelais.chargementProlonge);
     await tester.pump();
@@ -168,12 +173,17 @@ void main() {
     expect(find.text(t.chargementPraxis.lent), findsOneWidget);
     expect(find.text(t.commun.etats.chargementProlonge.titre), findsNothing);
     expect(find.text(t.commun.etats.horsLigne.titre), findsNothing);
+    expect(find.text(t.chargementPraxis.recharger), findsOneWidget);
+    // La phrase, puis 16 points, puis « Recharger » (.ouverture-lent).
     expect(
-      tester.getRect(relancer).bottom,
-      lessThanOrEqualTo(tester.getRect(titre).top),
+      tester.getRect(relancer).top - tester.getRect(titre).bottom,
+      closeTo(16, 0.5),
     );
     await tester.pump(const Duration(seconds: 6));
     expect(relancer, findsOneWidget);
+    await tester.tap(relancer);
+    await tester.pump();
+    expect(recharges, 1);
   });
 
   testWidgets('a 8 s hors ligne : le pied dit « Vous etes hors ligne », '
@@ -189,7 +199,9 @@ void main() {
     expect(find.text(t.commun.etats.horsLigne.titre), findsOneWidget);
     expect(find.text(t.chargementPraxis.lent), findsNothing);
     expect(find.byKey(EcranDemarrage.cleRelancer), findsOneWidget);
-    // Praxis se tait : aucune parole, jamais « ça arrive » hors ligne.
+    // Une seule phrase : pas de bandeau hors ligne de l'application en plus.
+    expect(find.byType(OfflineBanner), findsNothing);
+    // Praxis se tait : aucune parole, jamais sa phrase d attente hors ligne.
     final ScenePleinePraxisState scene = tester.state(
       find.byType(ScenePleinePraxis),
     );

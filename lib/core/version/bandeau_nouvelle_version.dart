@@ -112,8 +112,9 @@ class _EtatBandeauNouvelleVersion
   /// L'instant ou l'application a quitte l'ecran, `null` si elle y est.
   DateTime? _cacheeDepuis;
 
-  /// Vrai quand une mise a jour a ete demandee hors ligne : elle se lance au
-  /// retour du reseau.
+  /// Vrai quand la personne a touche « Mettre a jour » hors ligne : la mise
+  /// a jour se lance au retour du reseau. Seul ce toucher arme l'attente
+  /// (seconde reprise du pilote, 04/12/2026).
   bool _attendReseau = false;
 
   @override
@@ -126,7 +127,7 @@ class _EtatBandeauNouvelleVersion
     ) {
       if (!_attendReseau || (reseau.value ?? false)) return;
       _attendReseau = false;
-      _mettreAJour();
+      _mettreAJour(touche: true);
     });
   }
 
@@ -156,14 +157,17 @@ class _EtatBandeauNouvelleVersion
     }
   }
 
-  void _mettreAJour() {
+  void _mettreAJour({bool touche = false}) {
     // Seconde barriere : un appel commence entre l'affichage de l'avis et le
     // toucher, ou au retour au premier plan ; on ne recharge pas.
     if (!mounted || widget.enSeance()) return;
-    // Hors ligne : rien ne se lance, ni ecran, ni marque, ni rechargement ;
-    // la mise a jour attend le retour du reseau.
+    // Hors ligne : rien ne se lance, ni ecran, ni marque, ni rechargement.
+    // Apres un toucher sur « Mettre a jour », la mise a jour attend le
+    // retour du reseau. Une mise a jour au retour au premier plan est
+    // abandonnee : lancee plus tard, a un moment quelconque, elle pourrait
+    // effacer une saisie ; l'avis revient de lui-meme avec le reseau.
     if (_horsLigne) {
-      _attendReseau = true;
+      if (touche) _attendReseau = true;
       return;
     }
     final VoidCallback? recharger = widget.recharger;
@@ -205,7 +209,7 @@ class _EtatBandeauNouvelleVersion
                 ActionPrincipale(
                   key: BandeauNouvelleVersion.cleMettre,
                   libelle: t.racine.miseAJour.mettre,
-                  onPress: _mettreAJour,
+                  onPress: () => _mettreAJour(touche: true),
                   niveau: NiveauAction.secondaire,
                   pleineLargeur: false,
                   // Dans la pilule de l'avis : une petite pilule, pas un

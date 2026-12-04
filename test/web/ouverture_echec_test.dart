@@ -157,21 +157,24 @@ console.log(JSON.stringify({
     },
   );
 
-  test('« Reessayer » : le lien de connexion consomme est retire de '
-      'l adresse, l arrivee par l invitation garde son code', () async {
-    if (!await _nodePresent()) {
-      markTestSkipped('Node absent : harnais non rejoue ici.');
-      return;
-    }
-    final String fonction = _bloc(
-      page,
-      'function rechargerSansLien() {',
-      '        location.reload();\n      }',
-    );
-    final String script =
-        '''
-function essai(href) {
+  test(
+    '« Reessayer » : apres runApp, le lien de connexion consomme est retire de '
+    'l adresse, l arrivee par l invitation garde son code',
+    () async {
+      if (!await _nodePresent()) {
+        markTestSkipped('Node absent : harnais non rejoue ici.');
+        return;
+      }
+      final String fonction = _bloc(
+        page,
+        'function rechargerSansLien() {',
+        '        location.reload();\n      }',
+      );
+      final String script =
+          '''
+function essai(href, lancee = true) {
   let adresse = href; let recharge = false;
+  const etat = { lancee };
   const window = {
     get location() { return { href: adresse }; },
     history: { state: null, replaceState(_, __, u) { adresse = u; } },
@@ -190,37 +193,53 @@ console.log(JSON.stringify({
   retourInvite: essai('https://app.example/?invitation=1&code_invitation=INV&code=pkce'),
   invitationAilleurs: essai('https://app.example/?invitation=1&code=pkce'),
   simple: essai('https://app.example/accueil'),
+  // Avant runApp (attente longue, ou echec « fichier ») : l'echange du code
+  // n'a pas ete tente, l'adresse est rechargee telle quelle.
+  lentAvantLancement: essai('https://app.example/?code=abc', false),
+  fichierAvantLancement: essai('https://app.example/connexion?token_hash=x&type=magiclink', false),
+  // Contre-epreuve : la meme adresse apres runApp perd son code.
+  lentApresLancement: essai('https://app.example/?code=abc', true),
 }));
 ''';
-    final Map<String, Object?> r = await _rejouer(script);
-    Map<String, Object?> v(String k) => r[k]! as Map<String, Object?>;
-    for (final String k in r.keys) {
-      expect(v(k)['recharge'], isTrue, reason: k);
-    }
-    expect(
-      v('pkce')['adresse'],
-      'https://app.example/connexion?mode=connexion',
-    );
-    expect(v('jeton')['adresse'], 'https://app.example/connexion');
-    expect(v('implicite')['adresse'], 'https://app.example/accueil');
-    expect(v('echec')['adresse'], 'https://app.example/connexion');
-    expect(
-      v('invitation')['adresse'],
-      'https://app.example/connexion?mode=creer&invitation=1&code=INV',
-    );
-    // Retour du lien de connexion d'un enseignant invite : le `code` de
-    // Supabase part, celui de l'invitation (`code_invitation`) reste.
-    expect(
-      v('retourInvite')['adresse'],
-      'https://app.example/?invitation=1&code_invitation=INV',
-    );
-    // `invitation=1` hors de l'arrivee par le courriel : le code part.
-    expect(
-      v('invitationAilleurs')['adresse'],
-      'https://app.example/?invitation=1',
-    );
-    expect(v('simple')['adresse'], 'https://app.example/accueil');
-  });
+      final Map<String, Object?> r = await _rejouer(script);
+      Map<String, Object?> v(String k) => r[k]! as Map<String, Object?>;
+      for (final String k in r.keys) {
+        expect(v(k)['recharge'], isTrue, reason: k);
+      }
+      expect(
+        v('pkce')['adresse'],
+        'https://app.example/connexion?mode=connexion',
+      );
+      expect(v('jeton')['adresse'], 'https://app.example/connexion');
+      expect(v('implicite')['adresse'], 'https://app.example/accueil');
+      expect(v('echec')['adresse'], 'https://app.example/connexion');
+      expect(
+        v('invitation')['adresse'],
+        'https://app.example/connexion?mode=creer&invitation=1&code=INV',
+      );
+      // Retour du lien de connexion d'un enseignant invite : le `code` de
+      // Supabase part, celui de l'invitation (`code_invitation`) reste.
+      expect(
+        v('retourInvite')['adresse'],
+        'https://app.example/?invitation=1&code_invitation=INV',
+      );
+      // `invitation=1` hors de l'arrivee par le courriel : le code part.
+      expect(
+        v('invitationAilleurs')['adresse'],
+        'https://app.example/?invitation=1',
+      );
+      expect(v('simple')['adresse'], 'https://app.example/accueil');
+      expect(
+        v('lentAvantLancement')['adresse'],
+        'https://app.example/?code=abc',
+      );
+      expect(
+        v('fichierAvantLancement')['adresse'],
+        'https://app.example/connexion?token_hash=x&type=magiclink',
+      );
+      expect(v('lentApresLancement')['adresse'], 'https://app.example/');
+    },
+  );
 
   test('attente longue (30 s) : une seule phrase, celle de la scene '
       'Flutter dans le meme etat (hors ligne : « Vous etes hors ligne »), '
@@ -274,7 +293,7 @@ console.log(JSON.stringify(r));
       expect(r['$l-hors-ligne'], <String>[horsLigne, horsLigne], reason: l);
     }
     // Avant tout script, le HTML porte deja la phrase en ligne, seule dans
-    // son bloc, suivie de « Reessayer » : aucun titre en plus.
+    // son bloc, suivie de « Recharger » (mots-rewayah) : aucun titre en plus.
     final String blocLent = _bloc(
       page,
       '<div class="ouverture-lent">',
@@ -290,7 +309,10 @@ console.log(JSON.stringify(r));
     );
     expect(blocLent, isNot(contains('<strong')));
     expect(RegExp('<p').allMatches(blocLent).length, 1);
-    expect(blocLent, contains('>Réessayer</button>'));
+    expect(
+      blocLent,
+      contains('data-ar="إعادة التحميل" data-en="Reload">Recharger</button>'),
+    );
     // Ni la barre ni la phrase d'ouverture pendant l'attente longue.
     expect(
       page,
