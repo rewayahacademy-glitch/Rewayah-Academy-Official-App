@@ -180,6 +180,8 @@ const Map<String, int> _domaines = <String, int>{
   'cy': 150,
   // C4 CANDIDATS (03/12/2026) : la carte du guide de l'enseignant du candidat.
   'guideCandidat': 5,
+  // HORAIRES-MINUTES (03/12/2026) : l'heure a la minute (21:30), ses refus.
+  'horairesMinutes': 4,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;
