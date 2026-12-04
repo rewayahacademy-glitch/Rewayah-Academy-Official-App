@@ -418,6 +418,38 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
   abouti). **Limite** : aucun journal d'erreurs client n'existe côté serveur ; la trace n'est visible
   qu'avec Sentry, dont le secret `SENTRY_DSN_FLUTTER` est facultatif dans `flutter-deploy.yml` : le
   directeur doit vérifier qu'il est posé, sinon la trace ne part nulle part.
+- **Revue adverse du 04/12 (PR #814, points 1 à 11), ce qui change** :
+  - *lecture R2 passagère* : la fonction ne fait plus disparaître une image dont la lecture de R2 a
+    échoué (avant : réponse 200 sans elle, inscrite comme vide prouvé 2 min). Elle rend
+    `{ id, erreur: 'lecture_passagere' }` (`entreeSecours`, `_shared/r2/message_image.ts`) ; seul un objet
+    réellement absent, vide ou trop lourd manque à la réponse. Le client relit une fois, en groupe, les
+    seules images passagères, puis lève `EchecImage(stockageIndisponible)`, qui se réessaie et n'est
+    jamais retenu comme vide ;
+  - *bornes* : la bulle ne borne plus le futur du port (avant : 20 s comptant aussi la file d'attente et
+    la tentative groupée, puis la réussite tardive ignorée). Ce sont les bornes du port qui font foi, une
+    par étape (`AppDelais.requeteMax` sur chaque appel). Et la bulle **réécoute le cache**
+    (`EcouteImagesFil.octetsArrives`) : quand elle n'a rien de peint ou qu'elle est en échec, des octets
+    arrivés plus tard sont peints d'eux-mêmes ;
+  - *aperçu en grand* : l'adresse complète qui arrive après la miniature n'est plus prise pour un
+    renouvellement (même chemin R2, `memeObjetImage`). L'image complète remplace la miniature dès
+    qu'elle est peinte ; la miniature reste dessous jusque-là. Un vrai renouvellement (même objet, seule
+    la signature change) garde l'image peinte ;
+  - *bulle en erreur* : la phrase et « Réessayer » restent tant que la nouvelle adresse n'est pas peinte
+    (plus de clignotement au renouvellement) ;
+  - *confirmation coupée* : si un nouvel essai reçoit `deja_une_image` pour la même clé de message, le
+    client relit l'état de la ligne (`com_message_images.etat`, RLS des participants) ; `confirmee`
+    prouve que la photo est arrivée, et elle est montrée envoyée, sans second envoi ;
+  - *dépôt* : à 90 s, le PUT est vraiment interrompu (`http.AbortableRequest`), et aucun second PUT ne
+    part pour la même clé tant que le premier n'est pas fermé ;
+  - *préparation* : « Réessayer » reprend la préparation en cours au lieu de relancer une compression ;
+  - *plafond* : la phrase dit la vérité (fr, en, ar) : rien ne relit seul, elle invite à toucher
+    « Réessayer » dans quelques minutes ;
+  - *SQL* : l'heure est lue **après** le `SELECT ... FOR UPDATE`, et jamais avant la dernière heure
+    écrite (`GREATEST(clock_timestamp(), updated_at)`) : `updated_at` ne recule jamais (scénario, cas g).
+    Mesure refaite sur 50 000 seaux : premier appel 0,92 ms, appel chaud 0,025 ms en moyenne sur 200,
+    `SELECT ... FOR UPDATE` 3 pages, `UPDATE` 6 pages ;
+  - *trace* : le test intercepte l'avertissement réellement émis par la supervision
+    (`Supervision.temoin`, réservé aux tests).
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
