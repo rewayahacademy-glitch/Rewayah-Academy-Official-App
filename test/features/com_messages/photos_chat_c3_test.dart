@@ -1250,6 +1250,87 @@ void main() {
       expect(RefusImage.reseau.reessayable, isTrue);
     });
 
+    testWidgets('point 4 : confirmation coupee a sa borne, puis « Reessayer » '
+        'refuse par deja_une_image : l\'image confirmee est montree envoyee, '
+        'jamais renvoyee', (WidgetTester tester) async {
+      const String messageId = '7c400000-0000-4000-8000-0000000000d1';
+      final List<String> actions = <String>[];
+      final List<String> relus = <String>[];
+      int depots = 0;
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{
+          'id': messageId,
+        },
+        libelles: const LibellesCommunicationSlang(),
+        transport: http_test.MockClient((http.Request r) async {
+          depots++;
+          return http.Response('', 200);
+        }),
+        etatImageDuMessage: (String id) async {
+          relus.add(id);
+          return 'confirmee';
+        },
+        fonctions: (String f, Map<String, dynamic> corps) async {
+          final String action = corps['action'] as String;
+          actions.add(action);
+          if (action == 'demander') {
+            if (actions.where((String a) => a == 'demander').length > 1) {
+              throw const EchecImage(RefusImage.dejaUneImage);
+            }
+            return <String, dynamic>{
+              'image_id': '7c400000-0000-4000-8000-0000000000e1',
+              'image': <String, dynamic>{
+                'url': 'https://r2.test/image',
+                'en_tetes_exiges': <String, dynamic>{},
+              },
+              'miniature': <String, dynamic>{
+                'url': 'https://r2.test/miniature',
+                'en_tetes_exiges': <String, dynamic>{},
+              },
+            };
+          }
+          // La confirmation aboutit au serveur, sa reponse se perd.
+          return Completer<Map<String, dynamic>>().future;
+        },
+      );
+      final ImagePrete prete = ImagePrete(
+        octets: png,
+        mime: 'image/png',
+        largeur: 160,
+        hauteur: 100,
+        miniature: png,
+        mimeMiniature: 'image/png',
+      );
+      Object? erreur;
+      unawaited(
+        p
+            .envoyerImage(
+              '7c400000-0000-4000-8000-0000000000c3',
+              '[image]',
+              'cle-c3',
+              prete,
+            )
+            .then<void>((_) {}, onError: (Object e) => erreur = e),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(AppDelais.requeteMax);
+      expect((erreur! as EchecImage).refus, RefusImage.reseau);
+      expect(depots, 2);
+      // « Reessayer » : meme cle, meme message.
+      double fin = 0;
+      await p.envoyerImage(
+        '7c400000-0000-4000-8000-0000000000c3',
+        '[image]',
+        'cle-c3',
+        prete,
+        progression: ProgressionImage((double f) => fin = f),
+      );
+      expect(fin, 1, reason: 'la photo est montree envoyee');
+      expect(relus, <String>[messageId]);
+      expect(depots, 2, reason: 'aucun second envoi de la photo');
+      expect(actions, <String>['demander', 'confirmer', 'demander']);
+    });
+
     for (final (String code, String Function() phrase) cas
         in <(String, String Function())>[
           ('photo_access_denied', () => t.com.messages.images.choixRefuse),

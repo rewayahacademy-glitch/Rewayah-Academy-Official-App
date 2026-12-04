@@ -76,6 +76,7 @@ class MessagesMetierSupabase
     http.Client? transport,
     this.sessionOuverte,
     this.utilisateur,
+    this.etatImageDuMessage,
     DateTime Function()? horloge,
   }) : _horloge = horloge ?? DateTime.now,
        // ignore: prefer_initializing_formals
@@ -92,6 +93,11 @@ class MessagesMetierSupabase
   /// lecture d'image ; un autre compte (ou aucun) fait oublier toutes les
   /// images gardees. `null` : un seul compte (tests, faux).
   final String? Function()? utilisateur;
+
+  /// C3 (revue du 04/12, point 4) : l'etat de l'image d'un message, relu
+  /// quand le serveur repond `deja_une_image` a un nouvel essai ; `null` :
+  /// aucune relecture (tests, faux).
+  final EtatImageDuMessage? etatImageDuMessage;
   String? _compte;
   bool _compteLu = false;
 
@@ -679,9 +685,9 @@ class MessagesMetierSupabase
     // C3 (revue du 04/12) : chaque etape a sa borne ; au-dela, l'envoi
     // s'arrete et la trace dit ou ([TimeoutException], puis « Reessayer »).
     etape(EtapeEnvoiImage.demandeDepot);
-    final Map<String, dynamic> depot = await fonctions(
-      'message-image-depot',
-      <String, dynamic>{
+    final Map<String, dynamic> depot;
+    try {
+      depot = await fonctions('message-image-depot', <String, dynamic>{
         'action': 'demander',
         'message_id': messageId,
         'image': <String, dynamic>{
@@ -696,8 +702,22 @@ class MessagesMetierSupabase
           'mime': image.mimeMiniature,
           'octets': image.miniature.length,
         },
-      },
-    ).timeout(AppDelais.requeteMax);
+      }).timeout(AppDelais.requeteMax);
+    } on EchecImage catch (e) {
+      // C3 (revue du 04/12, point 4) : un nouvel essai du MEME message (meme
+      // cle) que le serveur refuse par `deja_une_image` : si l'image de ce
+      // message est confirmee, elle est arrivee (la confirmation avait
+      // abouti, sa reponse s'etait perdue). Elle est montree envoyee, jamais
+      // renvoyee.
+      if (e.refus != RefusImage.dejaUneImage ||
+          !await _imageConfirmee(messageId)) {
+        rethrow;
+      }
+      temps('image deja confirmee');
+      progression?.call(1);
+      unawaited(_miniatures.remove(filId));
+      return;
+    }
     temps('demande du depot');
     final String imageId = texteJson(depot, 'image_id');
     progression?.depotCree(imageId);
@@ -724,6 +744,17 @@ class MessagesMetierSupabase
     temps('confirmation');
     progression?.call(1);
     unawaited(_miniatures.remove(filId));
+  }
+
+  /// Vrai si l'image du message [messageId] est confirmee (relue, bornee).
+  Future<bool> _imageConfirmee(String messageId) async {
+    final EtatImageDuMessage? lire = etatImageDuMessage;
+    if (lire == null) return false;
+    try {
+      return await lire(messageId).timeout(AppDelais.requeteMax) == 'confirmee';
+    } on Object {
+      return false;
+    }
   }
 
   @override
