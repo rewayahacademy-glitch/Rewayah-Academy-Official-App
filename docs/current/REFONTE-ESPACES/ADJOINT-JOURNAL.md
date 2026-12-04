@@ -356,3 +356,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 09:54Z : NOUVELLE RÈGLE (directeur via pilote) : « il faut livrer » ; une PR est livrable dès qu elle est sans conflit et que sa CI est entièrement verte ; un retard sans conflit est accepté ; plus de revue adverse. Livrables : #812 6e04ec86, #816 a42f79ea, #818 106682ed, #819 f76c1ced. CI en cours : #814 2625247e, #815 6e0b94c6, #821 4fcaae11. En conflit i18n : #804, #805, #810, #813.
 
 - 09:57Z : livrables aussi : #821 4fcaae11, #815 6e0b94c6 (13 contrôles verts, clean, 1 de retard sans conflit). Reste en CI : #814 2625247e.
+
+- 10:05Z : #814 2625247e (revue finale 3) livrable : 13 contrôles verts, clean. Livrables : #812, #814, #815, #816, #818, #819, #821. En conflit i18n : #804, #805, #810, #813 (CI verte pour chacune).
