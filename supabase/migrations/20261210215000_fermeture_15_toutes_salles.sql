@@ -24,6 +24,12 @@
 --    personne encore entree a la seance recoit un evenement `left` de source `server` (valeur deja permise
 --    par session_events_source_vocabulaire, 0007), sur le modele de `quitter_salle` (source `user_action`).
 --    SECURITY DEFINER, search_path vide, EXECUTE au seul service_role.
+--    Revue finale du 04/12 (point 8) : la fonction Edge lui passe aussi les identites que LiveKit voit dans
+--    la salle (`p_identites`, l'identite LiveKit EST le profile_id) ; chacune recoit sa sortie `server`, meme
+--    sans entree inscrite en base (webhook `participant_joined` perdu), sauf si son dernier evenement est
+--    deja une sortie du serveur (passage suivant apres un deleteRoom en echec). Une identite qui n'est pas
+--    un profil est ignoree. La fonction n'a jamais ete installee en production (lue le 04/12) : sa
+--    signature change ici, rien n'est supprime.
 -- 5. Retouches par ancre (B4), un mot chacune :
 --    - enregistrer_webhook_livekit : le `left` du webhook qui suit une sortie annoncee (`user_action`) OU une
 --      fermeture annoncee (`server`) depuis moins de 30 s n'est pas ecrit (doublon) ;
@@ -125,7 +131,10 @@ CREATE INDEX IF NOT EXISTS sessions_fin_prevue_cours_idx
 -- ------------------------------------------------------------------
 -- 4. La fermeture annoncee par le serveur
 -- ------------------------------------------------------------------
-CREATE OR REPLACE FUNCTION public.annoncer_fermeture_salle(p_room_name text)
+CREATE OR REPLACE FUNCTION public.annoncer_fermeture_salle(
+  p_room_name text,
+  p_identites text[] DEFAULT NULL
+)
 RETURNS integer
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -153,31 +162,51 @@ BEGIN
   PERFORM pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended('annoncer_fermeture_salle:' || v_seance::text, 0));
 
-  -- Chaque personne dont le dernier evenement d'entree ou de sortie est une
-  -- entree : elle est dans la salle que le serveur va fermer.
+  -- Dans la salle que le serveur va fermer : chaque personne dont le dernier
+  -- evenement d'entree ou de sortie est une entree, et chaque identite que
+  -- LiveKit y voit (revue finale, point 8), meme sans entree inscrite, sauf
+  -- si sa sortie du serveur est deja ecrite.
+  WITH dernier AS (
+    SELECT DISTINCT ON (e.profile_id) e.profile_id, e.event_type, e.source
+      FROM public.session_events e
+     WHERE e.session_id = v_seance
+       AND e.event_type IN ('joined', 'left')
+       AND e.profile_id IS NOT NULL
+     ORDER BY e.profile_id, e.server_ts DESC, e.id DESC
+  ),
+  vus AS (
+    SELECT DISTINCT p.id AS profile_id
+      FROM pg_catalog.unnest(COALESCE(p_identites, ARRAY[]::text[])) AS i(identite)
+      JOIN public.profiles p
+        ON p.id = CASE
+                    WHEN i.identite ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                    THEN i.identite::uuid
+                  END
+  ),
+  a_sortir AS (
+    SELECT d.profile_id FROM dernier d WHERE d.event_type = 'joined'
+    UNION
+    SELECT v.profile_id
+      FROM vus v
+      LEFT JOIN dernier d ON d.profile_id = v.profile_id
+     WHERE d.profile_id IS NULL
+        OR NOT (d.event_type = 'left' AND d.source = 'server')
+  )
   INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
-  SELECT v_seance, d.profile_id, 'left', pg_catalog.now(), 'server'
-    FROM (
-      SELECT DISTINCT ON (e.profile_id) e.profile_id, e.event_type
-        FROM public.session_events e
-       WHERE e.session_id = v_seance
-         AND e.event_type IN ('joined', 'left')
-         AND e.profile_id IS NOT NULL
-       ORDER BY e.profile_id, e.server_ts DESC, e.id DESC
-    ) d
-   WHERE d.event_type = 'joined';
+  SELECT v_seance, a.profile_id, 'left', pg_catalog.now(), 'server'
+    FROM a_sortir a;
   GET DIAGNOSTICS v_n = ROW_COUNT;
   RETURN v_n;
 END;
 $function$;
 
-REVOKE ALL ON FUNCTION public.annoncer_fermeture_salle(text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.annoncer_fermeture_salle(text) FROM anon;
-REVOKE ALL ON FUNCTION public.annoncer_fermeture_salle(text) FROM authenticated;
-GRANT EXECUTE ON FUNCTION public.annoncer_fermeture_salle(text) TO service_role;
+REVOKE ALL ON FUNCTION public.annoncer_fermeture_salle(text, text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.annoncer_fermeture_salle(text, text[]) FROM anon;
+REVOKE ALL ON FUNCTION public.annoncer_fermeture_salle(text, text[]) FROM authenticated;
+GRANT EXECUTE ON FUNCTION public.annoncer_fermeture_salle(text, text[]) TO service_role;
 
-COMMENT ON FUNCTION public.annoncer_fermeture_salle(text) IS
-  'FERMETURE-15 (03/12/2026) : appelee par la fonction Edge juste avant deleteRoom. Inscrit un evenement left de source server pour chaque personne encore entree a la seance (cours seulement). Le webhook qui suit n''ecrit pas de doublon ; etat_presence lit sortie. Cle de service seule.';
+COMMENT ON FUNCTION public.annoncer_fermeture_salle(text, text[]) IS
+  'FERMETURE-15 (03/12/2026) : appelee par la fonction Edge juste avant deleteRoom. Inscrit un evenement left de source server pour chaque personne encore entree a la seance et pour chaque identite que LiveKit voit dans la salle (p_identites), meme sans entree inscrite (cours seulement). Le webhook qui suit n''ecrit pas de doublon ; etat_presence lit sortie. Cle de service seule.';
 
 -- ------------------------------------------------------------------
 -- 5. Retouches par ancre
@@ -365,7 +394,7 @@ $tache$;
 -- ------------------------------------------------------------------
 DO $postflight$
 DECLARE
-  v_a pg_catalog.regprocedure := 'public.annoncer_fermeture_salle(text)'::pg_catalog.regprocedure;
+  v_a pg_catalog.regprocedure := 'public.annoncer_fermeture_salle(text, text[])'::pg_catalog.regprocedure;
   v_p pg_catalog.regprocedure := 'private.fermeture_salles_a_passer(timestamptz)'::pg_catalog.regprocedure;
   v_commande text;
 BEGIN

@@ -263,7 +263,7 @@ begin
               group by profile_id having count(*) > 1) then
     raise exception 'F15 ROUGE F9 : deux sorties du serveur pour la meme personne';
   end if;
-  if strpos(pg_get_functiondef('public.annoncer_fermeture_salle(text)'::regprocedure),
+  if strpos(pg_get_functiondef('public.annoncer_fermeture_salle(text, text[])'::regprocedure),
             'pg_advisory_xact_lock') = 0 then
     raise exception 'F15 ROUGE F9 : l''annonce n''est pas verrouillee par seance';
   end if;
@@ -279,6 +279,41 @@ begin
     raise exception 'F15 ROUGE F10 : le webhook tardif a note l''eleve deconnecte';
   end if;
   raise notice 'F15 OK F10 : une fermeture recommencee ne note personne deconnecte';
+end $$;
+
+-- F10b (revue finale du 04/12, point 8) : les identites que LiveKit voit
+-- dans la salle recoivent leur sortie du serveur, meme sans entree inscrite
+-- (webhook `participant_joined` perdu) ; une identite qui n'est pas un profil
+-- est ignoree ; un second passage n'ecrit rien de plus.
+do $$
+declare
+  v_n integer;
+begin
+  if exists (select 1 from public.session_events
+              where session_id = 'f150a000-0000-4000-8000-00000000000a'
+                and profile_id = 'f1500000-0000-4000-8000-000000000003') then
+    raise exception 'F15 ROUGE F10b : le scenario suppose aucune ligne pour le second enseignant';
+  end if;
+  v_n := public.annoncer_fermeture_salle('f15-salle-a', array[
+    'f1500000-0000-4000-8000-000000000003',   -- vu par LiveKit, aucune entree en base
+    'f1500000-0000-4000-8000-000000000002',   -- deja sorti par le serveur
+    'f1500000-0000-4000-8000-0000000000ff',   -- format juste, aucun profil
+    'observateur-cache',                      -- pas un profil
+    '']);
+  if v_n <> 1 then
+    raise exception 'F15 ROUGE F10b : % lignes ecrites au lieu d''une (le second enseignant)', v_n;
+  end if;
+  if not exists (select 1 from public.session_events
+                  where session_id = 'f150a000-0000-4000-8000-00000000000a'
+                    and profile_id = 'f1500000-0000-4000-8000-000000000003'
+                    and event_type = 'left' and source = 'server') then
+    raise exception 'F15 ROUGE F10b : la personne vue par LiveKit n''a pas sa sortie du serveur';
+  end if;
+  if public.annoncer_fermeture_salle('f15-salle-a', array[
+       'f1500000-0000-4000-8000-000000000003']) <> 0 then
+    raise exception 'F15 ROUGE F10b : le passage suivant ecrit une seconde sortie';
+  end if;
+  raise notice 'F15 OK F10b : chaque identite vue par LiveKit sort, une seule fois';
 end $$;
 
 -- F11 et F12 : le jeton d'un cours.
@@ -553,13 +588,13 @@ end $$;
 -- F8 : les droits.
 do $$
 begin
-  if has_function_privilege('anon', 'public.annoncer_fermeture_salle(text)', 'EXECUTE')
-     or has_function_privilege('authenticated', 'public.annoncer_fermeture_salle(text)', 'EXECUTE')
+  if has_function_privilege('anon', 'public.annoncer_fermeture_salle(text, text[])', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.annoncer_fermeture_salle(text, text[])', 'EXECUTE')
      or has_function_privilege('anon', 'private.fermeture_salles_a_passer(timestamptz)', 'EXECUTE')
      or has_function_privilege('authenticated', 'private.fermeture_salles_a_passer(timestamptz)', 'EXECUTE') then
     raise exception 'F15 ROUGE F8 : une fonction est executable par un client';
   end if;
-  if not has_function_privilege('service_role', 'public.annoncer_fermeture_salle(text)', 'EXECUTE') then
+  if not has_function_privilege('service_role', 'public.annoncer_fermeture_salle(text, text[])', 'EXECUTE') then
     raise exception 'F15 ROUGE F8 : la cle de service ne peut pas annoncer la fermeture';
   end if;
   raise notice 'F15 OK F8 : cle de service seule';

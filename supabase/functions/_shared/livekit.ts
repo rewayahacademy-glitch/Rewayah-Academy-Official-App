@@ -760,7 +760,10 @@ export async function tenirFermeture(
     /// `server` (`annoncer_fermeture_salle`), sur le modele de « Quitter »
     /// (`quitter_salle`) : le webhook de sortie qui suit ne note alors
     /// personne « deconnecte ». Un echec n'empeche jamais la fermeture.
-    annoncerFermeture?: (salle: string) => Promise<void>
+    /// Revue finale du 04/12 (point 8) : recoit aussi les identites que
+    /// LiveKit voit dans la salle, pour qu'une personne dont l'entree n'a pas
+    /// ete inscrite (webhook perdu) recoive sa sortie du serveur.
+    annoncerFermeture?: (salle: string, identites: string[]) => Promise<void>
   } = {},
 ): Promise<BilanFermeture> {
   const service = serviceSalle(route)
@@ -805,7 +808,10 @@ export async function tenirFermeture(
       bilan.motif = decision.motif
       if (options.annoncerFermeture) {
         try {
-          await options.annoncerFermeture(route.room_name)
+          await options.annoncerFermeture(
+            route.room_name,
+            participants.map((p) => p.identity),
+          )
         } catch (e) {
           console.error('annonce de la fermeture non ecrite', {
             salle: route.room_name,
@@ -882,7 +888,7 @@ export interface BilanSurveillance {
 export async function surveillerSalles(
   salles: readonly SalleASurveiller[],
   maintenantMs = Date.now(),
-  annoncerFermeture?: (salle: string) => Promise<void>,
+  annoncerFermeture?: (salle: string, identites: string[]) => Promise<void>,
 ): Promise<BilanSurveillance> {
   const bilan: BilanSurveillance = { examinees: 0, microsFermes: 0, sallesFermees: 0, echecs: 0 }
   const parServeur = new Map<string, SalleASurveiller[]>()

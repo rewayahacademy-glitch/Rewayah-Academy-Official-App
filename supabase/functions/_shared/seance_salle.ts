@@ -120,9 +120,15 @@ export async function sallesASurveiller(
 /// l'appelant, qui la consigne et ferme quand meme.
 export function annonceurDeFermeture(
   service: SupabaseClient,
-): (salle: string) => Promise<void> {
-  return async (salle: string) => {
-    const { error } = await service.rpc('annoncer_fermeture_salle', { p_room_name: salle })
+): (salle: string, identites: string[]) => Promise<void> {
+  return async (salle: string, identites: string[]) => {
+    // Revue finale du 04/12 (point 8) : les identites que LiveKit voit dans
+    // la salle (l'identite EST le profile_id) ; la base ignore celles qui ne
+    // sont pas des profils.
+    const { error } = await service.rpc('annoncer_fermeture_salle', {
+      p_room_name: salle,
+      p_identites: identites,
+    })
     if (error) throw new Error(error.message)
   }
 }
