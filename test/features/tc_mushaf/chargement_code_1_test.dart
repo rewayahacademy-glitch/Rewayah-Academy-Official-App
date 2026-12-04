@@ -1880,6 +1880,29 @@ void main() {
       });
     }
 
+    // Revue adverse finale (04/12, point 5) : la police en echec alors que
+    // l'appareil est hors ligne : « hors ligne » d'abord, jamais « prevenez
+    // la direction ».
+    for (final bool salle in <bool>[false, true]) {
+      for (final bool eleve in <bool>[false, true]) {
+        testWidgets('${salle ? 'salle' : 'lecteur'} '
+            '${eleve ? 'eleve' : 'enseignant'} : police en echec hors ligne, '
+            'hors ligne d abord', (WidgetTester tester) async {
+          await _monter(
+            tester,
+            miseEnPage: _MiseEnPagePilotable(),
+            salle: salle,
+            police: false,
+            pourEleve: eleve,
+            reseau: _Reseau()..horsLigne = true,
+          );
+          expect(_contient('quand le réseau reviendra'), findsOneWidget);
+          expect(_contient('direction'), findsNothing);
+          expect(_contient(t.salle.coran.indisponible), findsNothing);
+        });
+      }
+    }
+
     testWidgets('salle : une voisine en echec est relue au tour de page, '
         'sans appui', (WidgetTester tester) async {
       final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()

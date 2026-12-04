@@ -425,6 +425,18 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle>
     final bool policeEnDefaut =
         !policeEnLecture(police) && (police.hasError || police.value == false);
     if (policeEnDefaut && !pageEnDefaut) {
+      // Revue adverse finale (04/12, point 5) : hors ligne d'abord, comme
+      // partout ailleurs ; jamais « prevenez la direction » hors ligne.
+      if (ref.watch(horsLigneProvider).value ?? false) {
+        return PageNonArrivee(
+          key: PageCoranSalle.cleIndisponible,
+          page: numero,
+          cause: CauseEchecPage.reseau,
+          onReessayer: () => _relire(numero),
+          registre: _registre,
+          encre: salle,
+        );
+      }
       return EmptyState(
         key: PageCoranSalle.cleIndisponible,
         message: t.salle.coran.indisponible,
