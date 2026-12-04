@@ -38,6 +38,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../communications/visibilite_onglet.dart';
 import 'occurrence_creneau.dart';
 
 export 'occurrence_creneau.dart' show OccurrenceCreneau;
@@ -221,6 +222,7 @@ class ContrePropositionFamille {
   const ContrePropositionFamille({
     required this.jours,
     required this.heures,
+    this.minutes = const <int>[],
     this.echeance,
     this.echeanceDepassee = false,
   });
@@ -241,9 +243,17 @@ class ContrePropositionFamille {
       return null;
     }
     final Object? fin = brut['echeance'] ?? echeance;
+    // CY-S2 : la minute de chaque jour (absente avant CY-S2 : l'heure pile).
+    final Object? minutes = brut['minutes_locales'];
     return ContrePropositionFamille(
       jours: <int>[for (final Object? j in jours) (j! as num).toInt()],
       heures: <int>[for (final Object? h in heures) (h! as num).toInt()],
+      minutes:
+          minutes is List &&
+              minutes.length == jours.length &&
+              minutes.every((Object? m) => m is num)
+          ? <int>[for (final Object? m in minutes) (m! as num).toInt()]
+          : const <int>[],
       echeance: fin is String ? DateTime.tryParse(fin) : null,
       echeanceDepassee: brut['echeance_depassee'] == true,
     );
@@ -254,6 +264,15 @@ class ContrePropositionFamille {
 
   /// L'heure de chaque jour, chez la famille.
   final List<int> heures;
+
+  /// La minute de chaque jour (vide : a l'heure pile).
+  final List<int> minutes;
+
+  /// La minute du jour de rang [i], 0 sans minute rendue ou hors de 0 a 59.
+  int minuteAu(int i) =>
+      i < minutes.length && minutes[i] >= 0 && minutes[i] <= 59
+      ? minutes[i]
+      : 0;
 
   /// Avant quand repondre (instant du serveur).
   final DateTime? echeance;
@@ -375,11 +394,19 @@ final Provider<PortSuiviDemandes?> portSuiviDemandesProvider =
     Provider<PortSuiviDemandes?>((Ref _) => null);
 
 /// Les demandes du foyer. Sans port, aucune demande.
+///
+/// CY-E2 (consigne 29, 03/12/2026) : la relecture periodique de l'adaptateur
+/// ne tourne que tant qu'un ecran ecoute (`autoDispose`) et que
+/// l'application est vue ([fluxQuandVue]) ; au retour, une relecture tout de
+/// suite. Avant, elle tournait toutes les 30 secondes, ecran ferme ou non.
 final StreamProvider<List<SuiviDemande>> suiviDemandesProvider =
-    StreamProvider<List<SuiviDemande>>((Ref ref) {
+    StreamProvider.autoDispose<List<SuiviDemande>>((Ref ref) {
       final PortSuiviDemandes? port = ref.watch(portSuiviDemandesProvider);
       if (port == null) {
         return Stream<List<SuiviDemande>>.value(const <SuiviDemande>[]);
       }
-      return port.suivre();
+      return fluxQuandVue<List<SuiviDemande>>(
+        ref.watch(portVisibiliteProvider),
+        port.suivre,
+      );
     });
