@@ -120,6 +120,8 @@ class AppBottomSheet extends StatefulWidget {
   /// la hauteur de son contenu et descend en douceur. Prevaut sur
   /// [hauteurPleine] quand il est donne. L'appelant le cree avant
   /// [ouvrir] et le libere avec la feuille ([LibererAvecLaFeuille]).
+  /// L'[enteteFixe] (la recherche de la liste) ne s'affiche que tant qu'il
+  /// est vrai.
   final ValueListenable<bool>? hauteurPleineSi;
 
   /// FLUIDITE-2 (revue du pilote, 04/12/2026) : la saisie de la recherche
@@ -573,6 +575,12 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   /// titre (qui defile) pour la barre fine du haut, toujours visible.
   bool _deborde = false;
 
+  /// L'en-tete fixe tel qu'il s'affiche : avec [AppBottomSheet.hauteurPleineSi],
+  /// il n'existe que pendant la liste de choix (la recherche part avec
+  /// elle).
+  Widget? get _enteteActif =>
+      (widget.hauteurPleineSi?.value ?? true) ? widget.enteteFixe : null;
+
   @override
   void initState() {
     super.initState();
@@ -675,11 +683,11 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
     final double echelleTexte = MediaQuery.textScalerOf(context).scale(1);
     final bool basse =
         hauteurVue < _seuilVueBasse ||
-        (widget.enteteFixe != null &&
+        (_enteteActif != null &&
             hauteurUtile <
                 _seuilVueBasse * (echelleTexte < 1 ? 1 : echelleTexte));
     _alignerEnteteSiClavier(
-      basse && widget.enteteFixe != null,
+      basse && _enteteActif != null,
       MediaQuery.viewInsetsOf(context).bottom > 0,
     );
     // La boite de dialogue prend la surface des superpositions (plus claire
@@ -703,9 +711,9 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
       );
     }
     final Widget? croix = _croix(context, palette, parDefaut: pleineFenetre);
-    final Widget? enteteFixe = widget.enteteFixe == null
+    final Widget? enteteFixe = _enteteActif == null
         ? null
-        : KeyedSubtree(key: _cleEntete, child: widget.enteteFixe!);
+        : KeyedSubtree(key: _cleEntete, child: _enteteActif!);
     // FLUIDITE-2 : avec un en-tete fixe, le titre est fixe lui aussi ; la
     // croix reste alors a cote de lui, toujours visible, jamais dans la barre
     // fine.
@@ -937,7 +945,7 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
             ),
           // FLUIDITE-2 : le titre et l'en-tete fixe restent en haut, hors du
           // defilement.
-          if (widget.enteteFixe case final Widget fixe)
+          if (_enteteActif case final Widget fixe)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.xxl,
@@ -962,7 +970,7 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
               controller: _defilement,
               padding: EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.xxl,
-                widget.enteteFixe == null ? AppSpacing.xxl : 0,
+                _enteteActif == null ? AppSpacing.xxl : 0,
                 AppSpacing.xxl,
                 AppSpacing.xxl,
               ),
@@ -971,7 +979,7 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    if (widget.enteteFixe == null) ...<Widget>[tete, Ecart.vLg],
+                    if (_enteteActif == null) ...<Widget>[tete, Ecart.vLg],
                     corps,
                   ],
                 ),

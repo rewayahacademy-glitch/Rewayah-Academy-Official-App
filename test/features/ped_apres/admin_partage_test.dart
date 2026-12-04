@@ -533,6 +533,15 @@ void main() {
       expect(find.text('Eleve genere 7'), findsOneWidget);
       // Toujours dans le meme contexte : une feuille, pas une route.
       expect(find.byType(FeuilleExceptionsPartage), findsOneWidget);
+      // FLUIDITE-2 (revue finale de #821, point 5) : la recherche est
+      // l'en-tete fixe de la feuille, hors du defilement de la liste.
+      expect(
+        find.ancestor(
+          of: find.byKey(const ValueKey<String>('partage-recherche-eleve')),
+          matching: find.byType(Scrollable),
+        ),
+        findsNothing,
+      );
     });
   });
 

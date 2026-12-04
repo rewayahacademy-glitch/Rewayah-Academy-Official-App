@@ -26,30 +26,51 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
   // hauteur pendant la recherche de l'eleve (des resultats qui changent a la
   // frappe) ; l'eleve choisi, le court formulaire reprend la hauteur de son
   // contenu, et la feuille descend en douceur.
+  // Revue finale (point 5) : la recherche est l'en-tete fixe de la feuille,
+  // au-dessus des resultats qui defilent ; elle part avec eux.
   final ValueNotifier<bool> recherche = ValueNotifier<bool>(true);
+  final TextEditingController saisie = TextEditingController();
+  final p = t.calendrier.pauses;
   AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.calendrier.pauses.exceptionTitre,
+    titre: p.exceptionTitre,
     hauteurPleineSi: recherche,
+    rechercheFixe: saisie,
+    enteteFixe: (BuildContext _) => ChampEtiquete(
+      key: cleRechercheExceptionPause,
+      libelle: p.exceptionRecherche,
+      controller: saisie,
+      aide: p.exceptionRechercheAide,
+    ),
     constructeur: (BuildContext contexte) => LibererAvecLaFeuille(
-      objets: <ChangeNotifier>[recherche],
-      child: _FeuilleException(recherche: recherche),
+      objets: <ChangeNotifier>[recherche, saisie],
+      child: _FeuilleException(recherche: recherche, saisie: saisie),
     ),
   );
 }
 
-class _FeuilleException extends ConsumerStatefulWidget {
-  const _FeuilleException({required this.recherche});
+/// La cle du champ de recherche de l'eleve (tests).
+const Key cleRechercheExceptionPause = ValueKey<String>(
+  'pause-exception-recherche',
+);
 
-  /// Vrai tant que l'eleve n'est pas choisi : la feuille garde sa hauteur.
+class _FeuilleException extends ConsumerStatefulWidget {
+  const _FeuilleException({required this.recherche, required this.saisie});
+
+  /// Vrai tant que l'eleve n'est pas choisi : la feuille garde sa hauteur,
+  /// et la recherche reste en haut.
   final ValueNotifier<bool> recherche;
+
+  /// La saisie de la recherche, posee dans l'en-tete fixe.
+  final TextEditingController saisie;
 
   @override
   ConsumerState<_FeuilleException> createState() => _FeuilleExceptionEtat();
 }
 
 class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
-  final TextEditingController _recherche = TextEditingController();
+  TextEditingController get _recherche => widget.saisie;
+  late String _texteLu = _recherche.text;
   final TextEditingController _motif = TextEditingController();
   List<EleveTrouve> _trouves = const <EleveTrouve>[];
   EleveTrouve? _eleve;
@@ -59,10 +80,25 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
   String? _erreur;
 
   @override
+  void initState() {
+    super.initState();
+    _recherche.addListener(_surSaisie);
+  }
+
+  @override
   void dispose() {
-    _recherche.dispose();
+    // La saisie est liberee avec la feuille ([LibererAvecLaFeuille]).
+    _recherche.removeListener(_surSaisie);
     _motif.dispose();
     super.dispose();
+  }
+
+  /// Une nouvelle saisie (pas un deplacement du curseur) relance la
+  /// recherche.
+  void _surSaisie() {
+    if (_recherche.text == _texteLu) return;
+    _texteLu = _recherche.text;
+    _chercher(_texteLu);
   }
 
   Future<void> _chercher(String q) async {
@@ -163,13 +199,6 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
         ],
         Ecart.vLg,
         if (eleve == null) ...<Widget>[
-          ChampEtiquete(
-            libelle: p.exceptionRecherche,
-            controller: _recherche,
-            aide: p.exceptionRechercheAide,
-            onChanged: _chercher,
-          ),
-          Ecart.vMd,
           if (_trouves.isNotEmpty)
             ChoiceCardGroup(
               key: ValueKey<String>('trouves-${_recherche.text.trim()}'),
