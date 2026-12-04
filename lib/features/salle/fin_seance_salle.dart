@@ -58,7 +58,10 @@ import '../../core/widgets/status_pill.dart';
 import '../inscription/questionnaire/memoire_appareil.dart';
 import '../salle_seance/annonce_geste.dart' show entreeParLeHaut;
 import '../salle_seance/chrono_salle.dart'
-    show heureServeurConnueProvider, horlogeChronoProvider;
+    show
+        heureServeurConnueProvider,
+        horlogeChronoProvider,
+        sortieLocalePermiseProvider;
 import '../salle_seance/depuis_salle.dart';
 import '../salle_seance/zone_protegee.dart';
 import 'pilote_fin_seance.dart';
@@ -505,7 +508,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance> {
   PiloteFinSeance _creerPropre() => _propre = PiloteFinSeance(
     seanceId: widget.seanceId,
     maintenant: () => ref.read(horlogeChronoProvider)(),
-    heureServeurConnue: () => ref.read(heureServeurConnueProvider),
+    heureServeurConnue: () => ref.read(sortieLocalePermiseProvider)(),
     cloche: () => ref.read(joueurClocheProvider),
     memoire: () => ref.read(memoireClochesProvider),
     sonnees: () => ref.read(clochesSonneesProvider),

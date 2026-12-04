@@ -44,7 +44,7 @@ import '../../core/video/signal_rappel.dart';
 import '../../core/video/video_session_provider.dart';
 import '../../core/widgets/marque_staff.dart';
 import '../salle_seance/chrono_salle.dart'
-    show heureServeurConnueProvider, horlogeChronoProvider;
+    show horlogeChronoProvider, sortieLocalePermiseProvider;
 import '../salle_seance/marque_chrono.dart';
 import '../salle_seance/pilote_dynamique.dart';
 import '../salle_seance/relais_salle.dart';
@@ -557,7 +557,7 @@ PiloteFinSeance creerPiloteFinSeance({
   final PiloteFinSeance pilote = PiloteFinSeance(
     seanceId: seanceId,
     maintenant: () => lire(horlogeChronoProvider)(),
-    heureServeurConnue: () => lire(heureServeurConnueProvider),
+    heureServeurConnue: () => lire(sortieLocalePermiseProvider)(),
     cloche: () => lire(joueurClocheProvider),
     memoire: () => lire(memoireClochesProvider),
     sonnees: () => lire(clochesSonneesProvider),

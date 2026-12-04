@@ -60,24 +60,93 @@ final DateTime _fin = DateTime.utc(2026, 12, 3, 18);
 final DateTime _coupure = _fin.add(const Duration(minutes: 15));
 const Duration _avance = Duration(minutes: 5);
 
-AccesSalle _acces() => AccesSalle(
+AccesSalle _acces([String role = 'teacher']) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',
   jeton: 'jeton.signe',
   nomSalle: 'r_0123456789abcdef0123456789abcdef',
   fournisseur: FournisseurVideo.cloud,
-  role: 'teacher',
-  capacites: const CapacitesSalle(
+  role: role,
+  capacites: CapacitesSalle(
     peutPublier: true,
     peutPublierVideo: true,
     peutPublierDonnees: true,
     peutRecevoir: true,
     invisible: false,
-    peutModerer: true,
+    peutModerer: role == 'teacher',
   ),
   expireLe: _coupure,
   finPrevueUtc: _fin,
   coupureUtc: _coupure,
 );
+
+/// Un chronometre monotone pilote par le test.
+class _Chrono implements Stopwatch {
+  Duration ecoule = Duration.zero;
+
+  @override
+  Duration get elapsed => ecoule;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Monte la vraie page `/salle` pour [role], l'horloge de l'appareil lue par
+/// [appareil], l'ancre servie par [ancre].
+Future<void> _monter(
+  WidgetTester tester, {
+  required String role,
+  required FauxMoteurFermeture moteur,
+  required DateTime Function() appareil,
+  required Future<AncreServeur?> Function() ancre,
+}) async {
+  final GoRouter routeur = GoRouter(
+    initialLocation: Routes.salle,
+    routes: <RouteBase>[
+      GoRoute(
+        path: Routes.salle,
+        builder: (BuildContext _, GoRouterState _) =>
+            const SallePage(seanceId: 's1'),
+      ),
+    ],
+  );
+  addTearDown(routeur.dispose);
+  final List<Override> surcharges = surchargesSalleChrono(
+    role,
+    moteur,
+    moderer: role == 'teacher',
+    acces: _acces(role),
+    autres: <Override>[
+      signalRappelProvider.overrideWithValue(() {}),
+      signalChronoProvider.overrideWithValue(() {}),
+      portGestesSalleProvider.overrideWithValue(_Gestes()),
+      joueurClocheProvider.overrideWithValue(_Cloche()),
+      memoireClochesProvider.overrideWithValue(
+        MemoireClochesAppareil(
+          lire: (String _) => null,
+          ecrire: (String _, String _) {},
+        ),
+      ),
+      horlogeAppareilProvider.overrideWithValue(appareil),
+      ancreServeurMesureeProvider.overrideWith((Ref _) => ancre()),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: surcharges,
+      child: TranslationProvider(
+        child: MaterialApp.router(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          routerConfig: routeur,
+          builder: (BuildContext _, Widget? app) =>
+              BarreSeanceEnDirect(routeur: routeur, child: app!),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  moteur.poser(EtatSalle.connecte);
+  await tester.pump();
+}
 
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
@@ -89,58 +158,16 @@ void main() {
     final DateTime appareil0 = serveur0.add(_avance);
     DateTime appareil = appareil0;
     final FauxMoteurFermeture moteur = FauxMoteurFermeture();
-    final GoRouter routeur = GoRouter(
-      initialLocation: Routes.salle,
-      routes: <RouteBase>[
-        GoRoute(
-          path: Routes.salle,
-          builder: (BuildContext _, GoRouterState _) =>
-              const SallePage(seanceId: 's1'),
-        ),
-      ],
+    // L'horloge de l'appareil, en avance de cinq minutes ; l'ancre lue sur le
+    // serveur la corrige (sans chronometre : l'horloge murale).
+    await _monter(
+      tester,
+      role: 'teacher',
+      moteur: moteur,
+      appareil: () => appareil,
+      ancre: () async =>
+          AncreServeur(serveurUtc: serveur0, appareil: appareil0),
     );
-    addTearDown(routeur.dispose);
-    final List<Override> surcharges = surchargesSalleChrono(
-      'teacher',
-      moteur,
-      moderer: true,
-      acces: _acces(),
-      autres: <Override>[
-        signalRappelProvider.overrideWithValue(() {}),
-        signalChronoProvider.overrideWithValue(() {}),
-        portGestesSalleProvider.overrideWithValue(_Gestes()),
-        joueurClocheProvider.overrideWithValue(_Cloche()),
-        memoireClochesProvider.overrideWithValue(
-          MemoireClochesAppareil(
-            lire: (String _) => null,
-            ecrire: (String _, String _) {},
-          ),
-        ),
-        // L'horloge de l'appareil, en avance de cinq minutes ; l'ancre lue
-        // sur le serveur la corrige (sans chronometre : l'horloge murale).
-        horlogeAppareilProvider.overrideWithValue(() => appareil),
-        ancreServeurMesureeProvider.overrideWith(
-          (Ref _) async =>
-              AncreServeur(serveurUtc: serveur0, appareil: appareil0),
-        ),
-      ],
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: surcharges,
-        child: TranslationProvider(
-          child: MaterialApp.router(
-            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-            routerConfig: routeur,
-            builder: (BuildContext _, Widget? app) =>
-                BarreSeanceEnDirect(routeur: routeur, child: app!),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    moteur.poser(EtatSalle.connecte);
-    await tester.pump();
     // Le reseau tombe : le moteur se reconnecte, sans fin.
     moteur.poser(EtatSalle.reconnexion);
     await tester.pump();
@@ -170,6 +197,103 @@ void main() {
     appareil = appareil.add(const Duration(minutes: 5));
     await tester.pump(const Duration(minutes: 5));
     expect(moteur.fermeturesLocales, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('revue adverse finale (2) : l\'horloge de l\'appareil saute de '
+      '+2 min au premier plan, la relecture echoue : aucune sortie locale '
+      'avant la vraie coupure ; une relecture reussie la rend a la vraie '
+      'coupure', (WidgetTester tester) async {
+    final DateTime serveur0 = _coupure.subtract(const Duration(minutes: 3));
+    DateTime appareil = serveur0;
+    DateTime reel = serveur0;
+    final _Chrono chrono = _Chrono();
+    final _Chrono chrono2 = _Chrono();
+    AncreServeur ancre = AncreServeur(
+      serveurUtc: serveur0,
+      appareil: serveur0,
+      chrono: chrono,
+    );
+    int lectures = 0;
+    final FauxMoteurFermeture moteur = FauxMoteurFermeture();
+    await _monter(
+      tester,
+      role: 'teacher',
+      moteur: moteur,
+      appareil: () => appareil,
+      // Une relecture en echec garde l'ancre precedente (point 1).
+      ancre: () async {
+        lectures++;
+        return ancre;
+      },
+    );
+    moteur.poser(EtatSalle.reconnexion);
+    await tester.pump();
+    final int lecturesAvant = lectures;
+
+    Future<void> avancer(Duration d) async {
+      reel = reel.add(d);
+      appareil = appareil.add(d);
+      chrono.ecoule += d;
+      chrono2.ecoule += d;
+      await tester.pump(d);
+      await tester.pump();
+    }
+
+    // L'horloge de l'appareil saute de deux minutes en avant.
+    appareil = appareil.add(const Duration(minutes: 2));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    // L'heure lue suit le saut : le serveur est relu, une fois.
+    expect(lectures, lecturesAvant + 1);
+    // L'heure lue depasse la coupure et sa marge ; la vraie heure est a
+    // 1 min 50 s de la coupure : aucune sortie locale.
+    await avancer(const Duration(seconds: 10));
+    await avancer(const Duration(minutes: 1));
+    expect(reel.isBefore(_coupure), isTrue);
+    expect(moteur.fermeturesLocales, 0);
+    expect(lectures, lecturesAvant + 1);
+
+    // Le reseau revient : l'heure du serveur se relit, juste.
+    chrono2.ecoule = Duration.zero;
+    ancre = AncreServeur(serveurUtc: reel, appareil: appareil, chrono: chrono2);
+    ProviderScope.containerOf(tester.element(find.byType(SallePage)))
+        .invalidate(ancreServeurMesureeProvider);
+    await tester.pump();
+    await tester.pump();
+    final Duration avantCoupure = _coupure.difference(reel);
+    await avancer(avantCoupure);
+    expect(moteur.fermeturesLocales, 0);
+    await avancer(margeCoupureLocale + const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(moteur.fermeturesLocales, 1);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('revue adverse finale (10) : eleve, reseau coupe a coupure - '
+      '30 s : la salle se quitte d\'elle-meme et dit « Seance terminee »', (
+    WidgetTester tester,
+  ) async {
+    final DateTime serveur0 = _coupure.subtract(const Duration(seconds: 30));
+    DateTime appareil = serveur0;
+    final FauxMoteurFermeture moteur = FauxMoteurFermeture();
+    await _monter(
+      tester,
+      role: 'student',
+      moteur: moteur,
+      appareil: () => appareil,
+      ancre: () async => AncreServeur(serveurUtc: serveur0, appareil: serveur0),
+    );
+    moteur.poser(EtatSalle.reconnexion);
+    await tester.pump();
+    appareil = appareil.add(const Duration(seconds: 30) + margeCoupureLocale);
+    await tester.pump(const Duration(seconds: 30) + margeCoupureLocale);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(moteur.fermeturesLocales, 1);
+    expect(find.byType(ResultatSeance), findsOneWidget);
+    expect(find.text(t.salle.fin.titre), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

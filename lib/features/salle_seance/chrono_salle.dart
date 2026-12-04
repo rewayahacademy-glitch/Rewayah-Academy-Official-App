@@ -44,6 +44,11 @@ import 'vue_seance.dart' show ConnexionSeance;
 /// (revue adverse du 04/12, A : jamais depuis la construction de ce
 /// fournisseur), ou l'horloge de l'appareil quand aucune horloge serveur ne
 /// repond. Les tests la remplacent par une horloge factice.
+///
+/// Revue adverse finale du 04/12 (point 2) : quand l'heure lue suit
+/// l'horloge de l'appareil (saut en avant, veille), l'heure du serveur se
+/// relit, une fois par ancre ; un echec garde l'ancre et relit avec un recul
+/// borne ([ancreServeurMesureeProvider]).
 final Provider<DateTime Function()> horlogeChronoProvider =
     Provider<DateTime Function()>((Ref ref) {
       final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
@@ -51,7 +56,33 @@ final Provider<DateTime Function()> horlogeChronoProvider =
       if (ancre == null) {
         return () => appareil().toUtc();
       }
-      return () => ancre.a(appareil()).toUtc();
+      return () {
+        final DateTime instant = appareil();
+        if (ancre.suitLHorlogeMurale(instant) &&
+            _relectureDemandee[ancre] != true) {
+          _relectureDemandee[ancre] = true;
+          scheduleMicrotask(() {
+            if (ref.mounted) ref.invalidate(ancreServeurMesureeProvider);
+          });
+        }
+        return ancre.a(instant).toUtc();
+      };
+    });
+
+/// Les ancres dont la relecture a deja ete demandee apres un saut.
+final Expando<bool> _relectureDemandee = Expando<bool>('relecture');
+
+/// Revue adverse finale du 04/12 (point 2) : vrai quand la salle peut se
+/// quitter d'elle-meme a la coupure : l'heure du serveur est connue
+/// ([heureServeurConnueProvider]) et l'heure lue ne suit pas l'horloge de
+/// l'appareil (saut en avant non encore corrige par une relecture). Sinon,
+/// aucune sortie locale anticipee : la coupure du serveur fait foi.
+final Provider<bool Function()> sortieLocalePermiseProvider =
+    Provider<bool Function()>((Ref ref) {
+      final bool connue = ref.watch(heureServeurConnueProvider);
+      final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
+      final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
+      return () => connue && !(ancre?.suitLHorlogeMurale(appareil()) ?? false);
     });
 
 /// Vrai quand l'horloge du chrono repose sur une heure du serveur (une ancre
