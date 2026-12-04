@@ -407,3 +407,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 22:04Z : b9074f6d (#810) : Vercel success (22:00Z). #838 nouvelle tête 02c78c6e, CI en cours.
 
 - 22:21Z : #838 02c78c6e LIVRABLE (clean, 13 contrôles verts, lot 2 réparé). Signalée.
+
+- 22:21Z : #838 fusionnée. Contrôle du déploiement programmé à 22:33Z.
