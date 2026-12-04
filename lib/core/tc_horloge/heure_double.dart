@@ -21,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../accessibilite/texte_sans_coupure.dart';
 import '../i18n/isolat_bidi.dart';
+import '../i18n/pays_du_fuseau.dart' show paysDuFuseau;
 import '../i18n/pays_iso.dart' show nomDuPays;
 import '../i18n/strings.g.dart';
 import '../i18n/villes_fuseau.dart';
@@ -61,7 +62,7 @@ class LigneHeure {
   /// La ville du fuseau, dans la langue de l'interface.
   final String ville;
 
-  /// Le pays de l'enseignant (code ISO ou nom), sinon `null`.
+  /// Le pays du fuseau de l'enseignant (code ISO), sinon `null`.
   final String? pays;
 }
 
@@ -110,7 +111,9 @@ List<LigneHeure> lignesInterlocuteurs(
             : LibellesGroupe.chezEnseignant(nomme),
         heure: fe.heureA(instantUtc),
         ville: villeDuFuseauLibelle(fe.fuseau),
-        pays: e.fuseauDeLaClasse ? null : e.pays,
+        // Un seul pays, celui du fuseau (directeur, 03/12/2026, 21 h 40),
+        // jamais le pays declare : la ville et le pays disent le meme lieu.
+        pays: e.fuseauDeLaClasse ? null : paysDuFuseau(fe.fuseau),
         fuseau: fe.fuseau,
       ),
     );
