@@ -329,31 +329,66 @@ le prouve pas.** Tant qu'elle manque, aucun envoi d'image n'aboutit.
   lit toujours les octets (`http.readBytes`) et exige donc le CORS ; le rendu par balise `<img>` ne passe pas par
   le décodage à la taille d'affichage.
 
-## 11. Secours par le serveur et sonde de R2 (lot C3, 03/12/2026)
+## 11. Secours par le serveur, sondes et trace d'envoi (lot C3, 03/12/2026, revu le 03/12 au soir)
 
 **Constat du directeur (03/12)** : plus aucune photo du chat ne se peint, ni envoyée ni reçue,
-anciennes comprises. **Cause localisée, pas encore prouvée jusqu'au bout** : le serveur rend bien les
-adresses signées et lit les objets (voir `RETOURS-TERRAIN-INSCRIPTIONS.md`, R48) ; c'est le GET du
-navigateur vers R2 qui ne rend pas d'image. La réponse exacte de R2 se lira dans la sonde ci-dessous.
+anciennes comprises. **Cause non établie.** Le serveur rend bien les adresses signées et lit les objets
+(voir `RETOURS-TERRAIN-INSCRIPTIONS.md`, R48). L'hypothèse restante est que le GET du navigateur vers R2
+ne rend pas d'image ; elle n'est pas prouvée, les deux sondes ci-dessous sont faites pour la trancher.
+**Second défaut ouvert** : depuis le 01/12, aucun envoi d'image n'atteint le serveur. La cause n'est pas
+trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
 
 - **Contrat ajouté** à `message-images-lecture` (même jeton, mêmes droits par
   `message_images_a_signer`, UNE requête à la base par appel) :
-  - `{ fil_id, octets: true, image_ids: [1 à 12 uuid] }` : les miniatures demandées ;
-  - `{ fil_id, octets: true, image_id }` : l'image complète ;
+  - `{ fil_id, octets: true, image_ids: [1 à 12 uuid], diag? }` : les miniatures demandées ;
+  - `{ fil_id, octets: true, image_id, diag? }` : l'image complète ;
   - réponse `{ images: [{ id, mime, octets_base64 }] }` ; une image absente, retirée ou d'un autre fil
-    n'y figure pas. Taille bornée à la lecture (100 Ko par miniature, 2 Mo par image).
-- **Sonde** : pour la première image de chaque appel de secours, le serveur signe l'adresse comme pour
-  le navigateur, la rejoue avec l'en-tête `Origin` du navigateur (seulement une origine `https://` ou
-  `localhost`) et journalise `images-secours sonde` : `statut`, `code_r2` (seul le `<Code>` de la
-  réponse d'erreur), `cors` (`access-control-allow-origin`), `type`, `origine`. Aucune adresse signée
-  dans les journaux. **À lire après la première photo en échec** (journaux de la fonction Edge).
-- **Client** : `ImageDeBulle(secours:)`. Miniature en échec : secours, puis repli vers l'image complète ;
-  aucune miniature : repli, puis secours. Chacun une seule fois, jamais une boucle. Les demandes de
-  miniatures d'un même fil arrivées en 32 ms partent en UN appel (`AppMouvement.regroupementSecoursImages`,
-  12 au plus) ; les octets sont gardés en mémoire pour la session (60 miniatures, 3 images complètes).
-  La visionneuse et « Enregistrer l'image » prennent les octets du serveur quand l'adresse ne se lit pas.
+    n'y figure pas. Taille bornée à la lecture (100 Ko par miniature, 2 Mo par image), et lecture de
+    l'objet coupée à 10 s (`AbortSignal.timeout`) ;
+  - `diag` : ce que le navigateur a vu (voir plus bas), au plus 40 caractères `[A-Za-z0-9:_.-]`, sinon
+    ignoré ; jamais une adresse.
+- **Plafond** : 300 images lues par le serveur par compte et par heure, comptées par image avant toute
+  lecture de R2 (`public.message_images_octets_debit`, migration `20261210212000`, table `rate_limits`,
+  seau `octets-images:<md5 du compte>`). Au-delà : **429 `limite_lecture`**. Base muette : 503
+  `stockage_indisponible`, jamais un permis. Mesure locale sur 50 000 seaux (EXPLAIN ANALYZE, BUFFERS) :
+  insertion 0,094 ms (11 pages lues en mémoire), conflit 0,030 ms (6 pages, index `rate_limits_pkey`),
+  appel de la fonction 0,11 ms une fois chaud.
+- **Deux sondes, qui ne prouvent pas la même chose** :
+  - *la sonde du navigateur* (client, une fois par session et par compte, 4 s au plus,
+    `AppDelais.sondeImageNavigateur`) fait un GET de l'adresse signée qui n'a pas peint et envoie le
+    résultat dans `diag` : `http:<statut>`, ou `erreur:ClientException` (dans un navigateur : réponse
+    illisible, CORS ou réseau, sans pouvoir les distinguer), `erreur:Timeout`, `erreur:autre`. Elle dit
+    ce que **l'appareil** reçoit de R2 ;
+  - *la sonde du serveur* signe l'adresse de la première image de l'appel comme pour le navigateur, la
+    rejoue depuis Supabase avec l'en-tête `Origin` du navigateur (seulement `https://` ou `localhost`),
+    en parallèle des lectures, 5 s au plus. Elle dit ce que **R2 répond à cette origine** (statut,
+    `code_r2`, en-tête CORS), pas ce que voit l'appareil ;
+  - les deux s'écrivent dans le même journal `images-secours sonde` : `{diag, statut, code_r2, cors,
+    type, origine}`, ou `{diag, sonde_serveur, origine}` si la sonde du serveur n'a pas abouti. Aucune
+    adresse signée dans les journaux. **À lire après la première photo en échec.**
+- **Client** : `ImageDeBulle(secours:, secoursComplet:)`. Une source est en échec si elle lève une
+  erreur, si ses octets ne forment pas une image, ou si **rien n'est peint au bout de 6 s**
+  (`AppDelais.imageSansCadre`, minuterie annulée au premier cadre ou au démontage) ; elle est alors
+  abandonnée (jamais réaffichée) et la suivante est essayée. Ordre : avec une miniature, secours des
+  miniatures, puis image complète du serveur (au-delà des 200 plus récentes, le secours des miniatures
+  est vide), puis repli vers l'adresse de l'image complète ; sans miniature, repli, secours,
+  image complète du serveur. Chacune une seule fois, jamais une boucle ; une photo arrivée fil ouvert
+  (introuvable, puis adresse, puis repli en échec) passe au secours. Les demandes de miniatures d'un
+  même fil arrivées en 32 ms partent en UN appel (`AppMouvement.regroupementSecoursImages`, 12 au plus).
+- **Mémoire de l'adaptateur** : clés préfixées par le compte ; tout est vidé (octets, lots en attente
+  avec leurs minuteries, adresses des miniatures) à la déconnexion ou au changement de compte ;
+  60 miniatures et 3 images complètes, valables 12 h ; une réponse vide ou en échec est retenue 2 min
+  (`AppDelais.secoursVideGarde`) : le défilement ne relance pas le serveur. L'aperçu en grand reprend
+  les octets de miniature déjà lus ; si l'image complète ne se lit pas et que le serveur ne la rend pas,
+  la miniature reste à l'écran. « Enregistrer l'image » prend les octets du serveur quand l'adresse ne
+  se lit pas.
+- **Trace de l'envoi** (`lib/core/communications/trace_envoi_image.dart`) : une miette de supervision
+  (catégorie `photos-chat`) au début de chaque étape (`choix`, `preparation`, `message`,
+  `demandeDepot`, `depotImage`, `depotMiniature`, `confirmation`) et à la fin ; un arrêt envoie un
+  avertissement `envoi de photo arrete` avec l'étape et la classe de l'erreur seulement.
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
-  appel groupé (la même RPC que la lecture des adresses, déjà mesurée), et les octets passent par la
+  appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
-- **À déployer** : la fonction `message-images-lecture` (aucune migration).
-
+- **À installer par le pilote** : la migration `20261210212000_c3_photos_octets_debit.sql` **avant** de
+  redéployer `message-images-lecture` (sans elle, le secours répond 503). Le scénario
+  `supabase/tests/scenarios_c3_photos_octets_debit.sql` est à nommer dans `ci.yml`.

@@ -1,0 +1,243 @@
+// C3 PHOTOS DU CHAT : captures R3 (sautees sans CAPTURE_DIR), dans
+// `docs/current/captures/E2E/C3-PHOTOS/`. Le fil avec une photo envoyee et une
+// photo recue, puis l'apercu en grand, a 390 et 1440, en francais et en arabe.
+//
+// Le chemin capture est celui du constat du directeur : les adresses signees
+// ne se lisent pas (octets illisibles, comme le GET refuse du navigateur) ;
+// les images peintes sont les octets rendus par le serveur (secours C3).
+
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/communications/image_bulle.dart';
+import 'package:rewayah_academy/core/communications/image_message.dart';
+import 'package:rewayah_academy/core/communications/textes_fil_communication.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
+import 'package:rewayah_academy/features/com_messages/barre_conversation.dart';
+
+import '../../capture/outil_capture.dart';
+
+/// Une photo de paysage (ciel, soleil, deux collines), pour que la capture
+/// montre une vraie image et non un aplat.
+Future<Uint8List> _paysage(int l, int h, {bool soir = false}) async {
+  final ui.PictureRecorder enregistreur = ui.PictureRecorder();
+  final ui.Canvas toile = ui.Canvas(enregistreur);
+  final ui.Rect tout = ui.Rect.fromLTWH(0, 0, l.toDouble(), h.toDouble());
+  toile.drawRect(
+    tout,
+    ui.Paint()
+      ..shader = ui.Gradient.linear(
+        ui.Offset.zero,
+        ui.Offset(0, h.toDouble()),
+        soir
+            ? const <ui.Color>[ui.Color(0xFF3B2A6B), ui.Color(0xFFF2A65A)]
+            : const <ui.Color>[ui.Color(0xFF6FB7E8), ui.Color(0xFFDCEFFA)],
+      ),
+  );
+  toile.drawCircle(
+    ui.Offset(l * 0.72, h * 0.34),
+    h * 0.12,
+    ui.Paint()
+      ..color = soir ? const ui.Color(0xFFFFD27A) : const ui.Color(0xFFFFF3B0),
+  );
+  for (final (double y, ui.Color c) in <(double, ui.Color)>[
+    (0.62, soir ? const ui.Color(0xFF5B3F6E) : const ui.Color(0xFF7DB36A)),
+    (0.74, soir ? const ui.Color(0xFF2E2240) : const ui.Color(0xFF4E8A43)),
+  ]) {
+    final ui.Path colline = ui.Path()
+      ..moveTo(0, h * y)
+      ..quadraticBezierTo(l * 0.35, h * (y - 0.18), l * 0.7, h * y)
+      ..quadraticBezierTo(
+        l * 0.88,
+        h * (y + 0.08),
+        l.toDouble(),
+        h * (y - 0.04),
+      )
+      ..lineTo(l.toDouble(), h.toDouble())
+      ..lineTo(0, h.toDouble())
+      ..close();
+    toile.drawPath(colline, ui.Paint()..color = c);
+  }
+  final ui.Image image = await enregistreur.endRecording().toImage(l, h);
+  final ByteData? donnees = await image.toByteData(
+    format: ui.ImageByteFormat.png,
+  );
+  image.dispose();
+  return donnees!.buffer.asUint8List();
+}
+
+const ImageMessage _envoyee = ImageMessage(
+  id: 'img-envoyee',
+  largeur: 1200,
+  hauteur: 900,
+  couleurMoyenne: '#8fc4e6',
+);
+const ImageMessage _recue = ImageMessage(
+  id: 'img-recue',
+  largeur: 900,
+  hauteur: 1200,
+  couleurMoyenne: '#7a5a8c',
+);
+
+AdresseImage _illisible(String url) => AdresseImage(
+  url: url,
+  expireLe: DateTime.utc(2099),
+  octets: Uint8List.fromList(<int>[1, 2, 3, 4]),
+);
+
+/// Adresses refusees, octets rendus par le serveur.
+class _SourceC3 implements SourceImagesFil, SecoursImagesFil {
+  _SourceC3(this.photos);
+
+  final Map<String, Uint8List> photos;
+
+  AdresseImage? _octets(String id) {
+    final Uint8List? o = photos[id];
+    return o == null
+        ? null
+        : AdresseImage(
+            url: 'octets:$id',
+            expireLe: DateTime.utc(2099),
+            octets: o,
+          );
+  }
+
+  @override
+  Future<Map<String, AdresseImage>> miniatures({bool frais = false}) async =>
+      <String, AdresseImage>{
+        for (final String id in photos.keys) id: _illisible('m-$id'),
+      };
+
+  @override
+  Future<AdresseImage?> image(String imageId) async => _illisible('c-$imageId');
+
+  @override
+  Future<AdresseImage?> octetsMiniature(String imageId) async =>
+      _octets(imageId);
+
+  @override
+  Future<AdresseImage?> octetsImage(String imageId) async => _octets(imageId);
+
+  @override
+  AdresseImage? miniatureGardee(String imageId) => _octets(imageId);
+}
+
+Future<void> _laisserCharger(WidgetTester tester) async {
+  for (int i = 0; i < 10; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 40)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+void main() {
+  group('captures', () {
+    late Uint8List jour;
+    late Uint8List soir;
+
+    setUpAll(() async {
+      await chargerPolicesDuDepot();
+      jour = await _paysage(1200, 900);
+      soir = await _paysage(900, 1200, soir: true);
+    });
+    setUp(masquerRubanDebug);
+
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final double largeur in <double>[390, 1440]) {
+        final bool ar = langue == AppLocale.ar;
+        final String suffixe = '${largeur.toInt()}-${langue.languageCode}';
+        testWidgets('fil et apercu $suffixe', (WidgetTester tester) async {
+          fixerVueCapture(tester, Size(largeur, largeur < 600 ? 844 : 900), 1);
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          final _SourceC3 source = _SourceC3(<String, Uint8List>{
+            _envoyee.id: jour,
+            _recue.id: soir,
+          });
+          await tester.pumpWidget(
+            hoteCapture(
+              Scaffold(
+                body: SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      BarreConversation.libre(
+                        titre: 'Amina',
+                        ligne: ar ? 'ولية أمر' : 'Parent',
+                      ),
+                      Expanded(
+                        child: FilDiscussion(
+                          pleinEcran: true,
+                          messages: <MessageFil>[
+                            MessageFil(
+                              id: 'm1',
+                              auteur: 'Amina',
+                              texte: ar
+                                  ? 'السلام عليكم، هذه صورة دفتر ابني.'
+                                  : 'Bonjour, voici le cahier de mon fils.',
+                              horodatage: '10:01',
+                              deSoi: false,
+                              instant: DateTime.utc(2026, 12, 3, 10, 1),
+                            ),
+                            MessageFil(
+                              id: 'm2',
+                              auteur: 'Amina',
+                              texte: '[image]',
+                              horodatage: '10:02',
+                              deSoi: false,
+                              instant: DateTime.utc(2026, 12, 3, 10, 2),
+                              image: _recue,
+                            ),
+                            MessageFil(
+                              id: 'm3',
+                              auteur: 'Vous',
+                              texte: '[image]',
+                              horodatage: '10:04',
+                              deSoi: true,
+                              instant: DateTime.utc(2026, 12, 3, 10, 4),
+                              image: _envoyee,
+                            ),
+                            MessageFil(
+                              id: 'm4',
+                              auteur: 'Vous',
+                              texte: ar
+                                  ? 'شكرًا، وصلت الصورة.'
+                                  : 'Merci, la photo est bien arrivée.',
+                              horodatage: '10:05',
+                              deSoi: true,
+                              instant: DateTime.utc(2026, 12, 3, 10, 5),
+                            ),
+                          ],
+                          textes: textesFilCommunication(),
+                          onEnvoyer: (String _) async {},
+                          images: source,
+                          deuxChoixPhoto: false,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await _laisserCharger(tester);
+          await _laisserCharger(tester);
+          expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
+          await capturerVue(tester, 'C3-PHOTOS/fil-$suffixe');
+
+          // L'apercu en grand de la photo envoyee (la premiere bulle du fil inverse).
+          await tester.tap(find.byType(ImageDeBulle).first);
+          await tester.pump();
+          await stabiliser(tester);
+          await _laisserCharger(tester);
+          await _laisserCharger(tester);
+          await capturerVue(tester, 'C3-PHOTOS/apercu-$suffixe');
+        });
+      }
+    }
+  }, skip: sautSansCapture);
+}
