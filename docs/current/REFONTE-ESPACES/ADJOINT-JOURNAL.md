@@ -85,3 +85,11 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
 
 - #816 2bf6caf3 : « Flutter (web) » rouge = agrégat du lot 5 (pluriel arabe `compteTitre`), déjà dans la reprise (point 9). Rien envoyé.
 - #814 fa6e6b64 : « Migrations applicables » rouge, réel. `message_images_octets_debit(integer)` (VOLATILE, authenticated) absente de la liste blanche AF-LB. Droit authenticated justifié (appel avec le jeton de l'utilisateur, garde uid, quota propre). Correctif proposé au pilote : une ligne commentée dans `scenarios_af_liste_blanche_volatiles.sql`. Signalé : `scenarios_c3_photos_octets_debit.sql` absent de `ci.yml` (accord du directeur nécessaire). Migration : 0 DELETE/DROP/TRUNCATE.
+
+## 04/12 00 h 25 UTC (tour programmé)
+
+- Nouvelles PR : #818 (CHARGEMENT-CODE-1) et #819 (FLUIDITE-1), abonnement fait.
+- #818 f34d44eb : sur le web, une `ClientException` (refus CORS d'un 403) est encore rangée en « réseau », c'est-à-dire K-59 que le lot veut corriger ; proposé : `inconnue` sous `kIsWeb`. `_relue` ne se remet jamais à faux. 511 (portail captif) vaut réseau.
+- #819 a7a8e19b : le rebond ne corrige pas la vitesse de lancer (la PR le dit elle-même) ; écart Material 3 (étirement) ; pavé tactile au bureau ; rebond malgré « réduire les animations ». Arbitrages proposés au pilote.
+- #810 ce051c30 : la description de la PR est le texte « @/tmp/…/pr.md », sans contenu. Code de la reprise conforme. J'avais signalé à tort une fuite de `GardeFermeture.suivi` entre tests : rectifié auprès du pilote (`remettre()` passe par `_poser`).
+- #815 b9ff19d3 : titre de `SettingRow` borné (B4), conforme.
