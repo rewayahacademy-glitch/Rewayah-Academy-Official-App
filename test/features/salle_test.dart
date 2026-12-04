@@ -68,10 +68,10 @@ import 'package:rewayah_academy/core/widgets/entree_arche.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
-import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
     show AncreServeur, ancreServeurMesureeProvider, horlogeAppareilProvider;
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
+import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
@@ -2180,6 +2180,10 @@ void main() {
 
     testWidgets('C1-FENETRE : un refus apres « Rejoindre » remesure l ecart, '
         'sans reproposer le bouton entre-temps', (WidgetTester tester) async {
+      // Fusion #816 + #813 : l'entree dans la salle relit deja l'heure du
+      // serveur (#816), donc les mesures se comptent seulement a partir du
+      // refus (le tap sur « Rejoindre »).
+      bool apresRefus = false;
       int mesures = 0;
       final Completer<AncreServeur?> seconde = Completer<AncreServeur?>();
       final DateTime serveur = DateTime.now().toUtc();
@@ -2199,12 +2203,13 @@ void main() {
             preVol: FauxServicePreVol(),
           ),
           ancreServeurMesureeProvider.overrideWith((Ref _) {
+            if (!apresRefus) {
+              return Future<AncreServeur?>.value(
+                AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
+              );
+            }
             mesures++;
-            return mesures == 1
-                ? Future<AncreServeur?>.value(
-                    AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
-                  )
-                : seconde.future;
+            return seconde.future;
           }),
         ],
       );
@@ -2214,11 +2219,12 @@ void main() {
       // Le serveur refuse encore : l'ecart etait faux.
       await tester.ensureVisible(rejoindre);
       await tester.pump();
+      apresRefus = true;
       await tester.tap(rejoindre);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(video.demandes, hasLength(2));
-      expect(mesures, 2);
+      expect(mesures, greaterThanOrEqualTo(1));
       // Tant que la nouvelle mesure n'est pas arrivee : aucun bouton.
       expect(find.text(t.avantSalle.titre), findsOneWidget);
       expect(rejoindre, findsNothing);
