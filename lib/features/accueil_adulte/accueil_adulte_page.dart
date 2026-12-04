@@ -43,6 +43,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/offres/offre_horaire.dart';
+import '../../core/offres/service_offres.dart' show parcoursFoyerProvider;
 import '../../core/planning/service_planning.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -67,6 +69,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../acces_finance/acces_finance.dart';
 import '../acces_finance/carte_acces_finance.dart';
+import '../accueil_famille/carte_choisir_classe.dart';
 import '../accueil_famille/carte_entree_espace.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
@@ -430,15 +433,10 @@ class _Corps extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? groupeId = vue.groupeId;
 
-    // Sans Classe : un etat subi, rien a faire ici (l'inscription vit
-    // ailleurs, doc section 3).
+    // Sans Classe : la carte « Choisir un horaire » quand c'est a lui de
+    // choisir, sinon un etat subi (R49, 04/12/2026).
     if (groupeId == null) {
-      return EmptyState(
-        message: t.adulte.accueil.aucuneClasse,
-        invitation: t.adulte.accueil.aucuneClasseDetail,
-        icone: AppIcons.cours,
-        registre: RegistreVide.subi,
-      );
+      return const SansClasseAdulte();
     }
 
     return LecteurGroupe(
@@ -455,6 +453,53 @@ class _Corps extends StatelessWidget {
         onVoirDernieresSeances: onVoirDernieresSeances,
         onVoirMaClasse: onVoirMaClasse,
       ),
+    );
+  }
+}
+
+/// L'accueil de l'adulte sans Classe (R49, RETOURS-TERRAIN-INSCRIPTIONS,
+/// 04/12/2026). Admis, il doit choisir un horaire dans la vitrine pour que la
+/// direction le place : avant ce correctif, cet ecran disait seulement
+/// « Aucune classe pour le moment » et aucun chemin ne menait a la vitrine
+/// depuis l'espace de l'adulte (deux adultes admis les 1er et 2/12, offres
+/// publiees dans leur langue, jamais arrives au choix). Quand son propre
+/// parcours (`parcoursFoyerProvider`) en est au choix de l'horaire (la meme
+/// regle que l'Accueil du tuteur, ACCUEIL-HORAIRE), la carte de l'Accueil du tuteur
+/// (`CarteChoisirClasse`) le mene a `Routes.parcoursPour(soi)` ; elle
+/// s'efface d'elle-meme des qu'une demande vit (le suivi prend le relais).
+/// Lecture en cours, en echec ou sans parcours : l'etat subi d'avant.
+class SansClasseAdulte extends ConsumerWidget {
+  /// Cree le bloc.
+  const SansClasseAdulte({super.key});
+
+  /// La cle de l'etat subi « Aucune classe pour le moment ».
+  static const Key aucuneClasseKey = Key('adulte.accueil.aucuneClasse');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? soi = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
+    );
+    final ParcoursApprenant? aChoisir = soi == null
+        ? null
+        : ref
+              .watch(parcoursFoyerProvider)
+              .value
+              ?.where(
+                (ParcoursApprenant p) =>
+                    p.eleveId == soi &&
+                    etapeParcours(p) == EtapeParcours.horaireAChoisir,
+              )
+              .firstOrNull;
+    if (aChoisir != null) {
+      return CarteChoisirClasse(apprenant: aChoisir);
+    }
+    return EmptyState(
+      key: aucuneClasseKey,
+      message: t.adulte.accueil.aucuneClasse,
+      invitation: t.adulte.accueil.aucuneClasseDetail,
+      icone: AppIcons.cours,
+      registre: RegistreVide.subi,
     );
   }
 }
