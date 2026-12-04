@@ -329,6 +329,11 @@ class AppBottomSheet extends StatefulWidget {
         builder: (BuildContext contexte) => AppTransitions.zoomDeFenetre(
           contexte,
           _CadreDialogue(
+            // FLUIDITE-2 (revue du pilote, 04/12/2026, point 4) : une boite
+            // de choix a hauteur pleine prend d'emblee la hauteur qu'elle
+            // prendrait en debordant (la fenetre entiere) et la garde :
+            // jamais une boite qui grandit ou retrecit a chaque resultat.
+            pleine: hauteurPleineSi?.value ?? hauteurPleine,
             child: AppBottomSheet(
               titre: titre,
               forme: FormeModale.dialogue,
@@ -572,6 +577,12 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
   void initState() {
     super.initState();
     widget.hauteurPleineSi?.addListener(_surHauteurPleine);
+    // FLUIDITE-2 (point 4) : au bureau, une boite a hauteur pleine est des
+    // la premiere image la boite devenue la fenetre (DEFIL-FEUILLE-bis), a
+    // sens unique comme elle.
+    _deborde =
+        widget.forme == FormeModale.dialogue &&
+        (widget.hauteurPleineSi?.value ?? widget.hauteurPleine);
     _texteRecherche = widget.rechercheFixe?.value.text;
     widget.rechercheFixe?.addListener(_surRecherche);
   }
@@ -706,9 +717,10 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
         _deborde &&
         !basse &&
         (enteteFixe == null || pleineFenetre);
-    // FLUIDITE-2 : la hauteur pleine vaut pour la feuille du telephone et de
-    // la tablette ; la boite du bureau garde sa regle (DEFIL-FEUILLE-bis :
-    // une fois debordee, elle reste la fenetre entiere, donc deja stable).
+    // FLUIDITE-2 : la hauteur pleine vaut ici pour la feuille du telephone
+    // et de la tablette ; la boite du bureau a hauteur pleine part, elle,
+    // dans sa forme debordee (la fenetre entiere, voir `initState`), stable
+    // par construction.
     final bool pleine =
         (widget.hauteurPleineSi?.value ?? widget.hauteurPleine) &&
         !dialogue &&
@@ -1487,9 +1499,12 @@ class _GlissementRetenu extends VerticalDragGestureRecognizer {
 /// [AppPage.largeurDialogue], tenue a distance des bords, jamais plus haute que
 /// la fenetre (le corps defile dans [AppBottomSheet]).
 class _CadreDialogue extends StatefulWidget {
-  const _CadreDialogue({required this.child});
+  const _CadreDialogue({required this.child, this.pleine = false});
 
   final Widget child;
+
+  /// Vrai : la boite part dans sa forme debordee (FLUIDITE-2, point 4).
+  final bool pleine;
 
   @override
   State<_CadreDialogue> createState() => _CadreDialogueEtat();
@@ -1499,7 +1514,7 @@ class _CadreDialogueEtat extends State<_CadreDialogue> {
   /// DEFIL-FEUILLE-bis : vrai quand le contenu de la boite ne tient pas ; la
   /// boite prend alors toute la fenetre. A sens unique, comme la mesure de
   /// la feuille.
-  final ValueNotifier<bool> _deborde = ValueNotifier<bool>(false);
+  late final ValueNotifier<bool> _deborde = ValueNotifier<bool>(widget.pleine);
 
   @override
   void dispose() {

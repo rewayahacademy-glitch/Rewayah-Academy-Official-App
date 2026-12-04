@@ -71,6 +71,7 @@ Future<void> _ouvrir(
   bool web = true,
   double texte = 1,
   bool rechercheFixe = true,
+  String texteInitial = '',
 }) async {
   // Le retrait anime vaut pour le web seul (la fenetre saute d'un coup) ;
   // `web: false` rejoue Android et iOS natifs.
@@ -95,7 +96,9 @@ Future<void> _ouvrir(
         builder: (BuildContext context) => Center(
           child: TextButton(
             onPressed: () {
-              final TextEditingController recherche = TextEditingController();
+              final TextEditingController recherche = TextEditingController(
+                text: texteInitial,
+              );
               final Widget champ = ChampRecherche(
                 cleChamp: _cleRecherche,
                 controleur: recherche,
@@ -720,4 +723,30 @@ void main() {
       },
     );
   }
+
+  // Revue finale de #821 (pilote, 04/12/2026, point 4) : au bureau, la boite
+  // ignorait `hauteurPleine` ; ouverte sur peu de resultats, elle avait leur
+  // hauteur, puis grandissait d'un coup quand la recherche s'elargissait.
+  testWidgets(
+    'bureau 1280x800, hauteurPleine : la boite a une hauteur stable des '
+    'l ouverture (un resultat, puis 40, puis aucun)',
+    (WidgetTester tester) async {
+      const Size bureau = Size(1280, 800);
+      await _ouvrir(tester, vue: bureau, texteInitial: 'Pays 39');
+      expect(find.byKey(const ValueKey<String>('ligne-39')), findsOneWidget);
+      final Rect ouverte = _feuille(tester);
+      debugPrint('FLUIDITE-2 boite 1280x800, un resultat : $ouverte');
+      // La hauteur qu'elle prendrait en debordant : la fenetre entiere.
+      expect(ouverte.height, bureau.height);
+      await tester.enterText(find.byKey(_cleRecherche), '');
+      await tester.pumpAndSettle();
+      expect(_feuille(tester), ouverte);
+      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('Aucun pays'), findsOneWidget);
+      expect(_feuille(tester), ouverte);
+      // La recherche reste en haut, a l'ecran.
+      expect(find.byKey(_cleRecherche).hitTestable(), findsOneWidget);
+    },
+  );
 }
