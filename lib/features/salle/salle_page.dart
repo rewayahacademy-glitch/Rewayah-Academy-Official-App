@@ -96,6 +96,8 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_protege.dart';
 import '../accueil_eleve/apres_seance_accessibilite.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show ancreServeurMesureeProvider;
 import '../controleur/compte_rendu_controle.dart' show adresseCompteRendu;
 import '../fiche_groupe/etape_eleve.dart' show etapesElevesClasseProvider;
 import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
@@ -919,6 +921,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     if (!mounted) {
       return;
     }
+    // FERMETURE-15, revue finale du 04/12 (point 3) : l'heure du serveur se
+    // relit a chaque entree dans la salle, pour tous les roles ; une ancre
+    // mesuree a l'Accueil il y a longtemps ne decide pas de la coupure.
+    ref.invalidate(ancreServeurMesureeProvider);
     final bool observateur =
         compte != null &&
         !_suitLesCours(ref.read(sessionProvider)) &&
