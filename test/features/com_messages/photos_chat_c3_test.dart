@@ -1331,6 +1331,68 @@ void main() {
       expect(actions, <String>['demander', 'confirmer', 'demander']);
     });
 
+    testWidgets('point 5 : le PUT fige est vraiment interrompu a 90 s, et un '
+        'nouvel essai de la meme photo attend sa fermeture', (
+      WidgetTester tester,
+    ) async {
+      final _ClientDepotFige client = _ClientDepotFige();
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{
+          'id': '7c400000-0000-4000-8000-0000000000d1',
+        },
+        libelles: const LibellesCommunicationSlang(),
+        transport: client,
+        fonctions: (String f, Map<String, dynamic> corps) async =>
+            <String, dynamic>{
+              'image_id': '7c400000-0000-4000-8000-0000000000e1',
+              'image': <String, dynamic>{
+                'url': 'https://r2.test/image',
+                'en_tetes_exiges': <String, dynamic>{},
+              },
+              'miniature': <String, dynamic>{
+                'url': 'https://r2.test/miniature',
+                'en_tetes_exiges': <String, dynamic>{},
+              },
+            },
+      );
+      final ImagePrete prete = ImagePrete(
+        octets: png,
+        mime: 'image/png',
+        largeur: 160,
+        hauteur: 100,
+        miniature: png,
+        mimeMiniature: 'image/png',
+      );
+      final List<Object?> erreurs = <Object?>[];
+      Future<void> envoyer() => p
+          .envoyerImage(
+            '7c400000-0000-4000-8000-0000000000c3',
+            '[image]',
+            'cle-c3',
+            prete,
+          )
+          .then<void>((_) {}, onError: erreurs.add);
+      unawaited(envoyer());
+      await tester.pump(const Duration(seconds: 1));
+      // Un second essai de la meme photo pendant que le premier PUT est
+      // ouvert : il attend.
+      unawaited(envoyer());
+      await tester.pump(const Duration(seconds: 1));
+      expect(client.envoyes, 1);
+      await tester.pump(AppDelais.depotImageMax);
+      expect(client.interrompus, 1, reason: 'le PUT est vraiment interrompu');
+      expect((erreurs.first! as EchecImage).refus, RefusImage.reseau);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        client.envoyes,
+        2,
+        reason: 'le second PUT ne part qu\'apres la fermeture du premier',
+      );
+      await tester.pump(AppDelais.depotImageMax);
+      expect(client.interrompus, 2);
+      expect(erreurs, hasLength(2));
+    });
+
     for (final (String code, String Function() phrase) cas
         in <(String, String Function())>[
           ('photo_access_denied', () => t.com.messages.images.choixRefuse),
@@ -1412,6 +1474,29 @@ class _SourceRefusee implements SourceImagesFil, SecoursImagesFil {
   @override
   AdresseImage? miniatureGardee(String imageId) =>
       gardee ? _octets('octets:m:$imageId', png) : null;
+}
+
+/// Un stockage dont le `PUT` ne repond jamais : seule l'interruption de la
+/// requete (`abortTrigger`) le ferme.
+class _ClientDepotFige extends http.BaseClient {
+  int envoyes = 0;
+  int interrompus = 0;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    envoyes++;
+    final Completer<http.StreamedResponse> reponse =
+        Completer<http.StreamedResponse>();
+    if (request case http.Abortable(:final Future<void> abortTrigger)) {
+      unawaited(
+        abortTrigger.then<void>((_) {
+          interrompus++;
+          reponse.completeError(http.RequestAbortedException(request.url));
+        }),
+      );
+    }
+    return reponse.future;
+  }
 }
 
 /// Un reseau qui passe hors ligne puis revient, a la demande.

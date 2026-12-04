@@ -724,16 +724,20 @@ class MessagesMetierSupabase
     progression?.call(0.1);
     etape(EtapeEnvoiImage.depotImage);
     await _deposer(
+      cleIdempotence,
       objetJson(depot['image']),
       image.octets,
-    ).timeout(AppDelais.depotImageMax);
+      AppDelais.depotImageMax,
+    );
     temps('PUT image (${image.octets.length} o)');
     progression?.call(0.85);
     etape(EtapeEnvoiImage.depotMiniature);
     await _deposer(
+      cleIdempotence,
       objetJson(depot['miniature']),
       image.miniature,
-    ).timeout(AppDelais.requeteMax);
+      AppDelais.requeteMax,
+    );
     temps('PUT miniature (${image.miniature.length} o)');
     progression?.call(0.95);
     etape(EtapeEnvoiImage.confirmation);
@@ -767,24 +771,73 @@ class MessagesMetierSupabase
     });
   }
 
-  /// Le `PUT` signe : exactement les en-tetes exiges par le serveur.
-  Future<void> _deposer(Map<String, dynamic> cible, Uint8List octets) async {
+  /// C3 (revue du 04/12, point 5) : les `PUT` encore ouverts, par cle
+  /// d'idempotence du message : un nouvel essai attend leur fermeture (jamais
+  /// deux envois de 2 Mo pour la meme photo).
+  final Map<String, Future<void>> _depotsOuverts = <String, Future<void>>{};
+
+  /// Le `PUT` signe : exactement les en-tetes exiges par le serveur. C3 (revue
+  /// du 04/12, point 5) : a [borne], la requete est VRAIMENT interrompue
+  /// (`AbortableRequest`), puis [TimeoutException] ; un `PUT` encore ouvert
+  /// pour la meme [cle] est attendu avant d'en lancer un autre.
+  Future<void> _deposer(
+    String cle,
+    Map<String, dynamic> cible,
+    Uint8List octets,
+    Duration borne,
+  ) async {
     final Uri url = Uri.parse(texteJson(cible, 'url'));
     final Object? exiges = cible['en_tetes_exiges'];
     if (url.scheme != 'https' || exiges is! Map) {
       throw const EchecImage(RefusImage.depotImpossible);
     }
+    for (
+      Future<void>? ouvert = _depotsOuverts[cle];
+      ouvert != null;
+      ouvert = _depotsOuverts[cle]
+    ) {
+      await ouvert;
+    }
+    final Completer<void> ferme = Completer<void>();
+    _depotsOuverts[cle] = ferme.future;
+    final Completer<void> interrompre = Completer<void>();
+    bool interrompu = false;
+    final Timer minuterie = Timer(borne, () {
+      interrompu = true;
+      interrompre.complete();
+    });
+    try {
+      await _envoyerPut(url, exiges, octets, interrompre.future);
+    } on EchecImage {
+      if (interrompu) throw TimeoutException('depot', borne);
+      rethrow;
+    } finally {
+      minuterie.cancel();
+      if (identical(_depotsOuverts[cle], ferme.future)) {
+        unawaited(_depotsOuverts.remove(cle));
+      }
+      ferme.complete();
+    }
+  }
+
+  Future<void> _envoyerPut(
+    Uri url,
+    Map<Object?, Object?> exiges,
+    Uint8List octets,
+    Future<void> interrompre,
+  ) async {
     final http.StreamedResponse reponse;
     try {
-      final http.Request demande = http.Request('PUT', url)
-        ..headers.addAll(<String, String>{
-          for (final MapEntry<Object?, Object?> e in exiges.entries)
-            if (e.key is String &&
-                e.value is String &&
-                e.key != 'content-length')
-              e.key! as String: e.value! as String,
-        })
-        ..bodyBytes = octets;
+      final http.Request demande =
+          http.AbortableRequest('PUT', url, abortTrigger: interrompre)
+            ..headers.addAll(<String, String>{
+              for (final MapEntry<Object?, Object?> e in exiges.entries)
+                if (e.key is String &&
+                    e.value is String &&
+                    e.key != 'content-length')
+                  e.key! as String: e.value! as String,
+            })
+            ..bodyBytes = octets;
       reponse = await _transport.send(demande);
       await reponse.stream.drain<void>();
     } on Object {
