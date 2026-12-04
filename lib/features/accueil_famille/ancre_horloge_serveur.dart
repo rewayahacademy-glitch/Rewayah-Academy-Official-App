@@ -5,23 +5,61 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/seance_famille/port_seances_famille.dart';
 
+/// L'horloge de l'appareil, **pour mesurer un ecoulement seulement** (les
+/// tests la remplacent).
+final Provider<DateTime Function()> horlogeAppareilProvider =
+    Provider<DateTime Function()>((Ref _) => DateTime.now);
+
+/// L'heure du serveur, et l'instant de l'appareil ou la reponse est arrivee.
+///
+/// FERMETURE-15, revue adverse du 04/12/2026 (A) : l'instant de l'appareil
+/// est mesure a la RECEPTION de la reponse, jamais a la premiere lecture par
+/// un ecran. Une ancre lue a l'Accueil a 15 h 52 et relue par la salle a
+/// 16 h 00 donnait sinon une horloge en retard de huit minutes pour toute la
+/// seance (cloche, compte a rebours, sortie, verification).
+@immutable
+class AncreServeur {
+  /// Cree l'ancre.
+  const AncreServeur({required this.serveurUtc, required this.appareil});
+
+  /// L'heure du serveur, UTC.
+  final DateTime serveurUtc;
+
+  /// L'instant de l'appareil a la reception de la reponse.
+  final DateTime appareil;
+
+  /// L'heure du serveur a l'instant [appareilMaintenant] de l'appareil.
+  DateTime a(DateTime appareilMaintenant) =>
+      serveurUtc.add(appareilMaintenant.difference(appareil));
+}
+
+/// L'heure du serveur lue une fois (`maintenant_serveur()`, contrat K2), avec
+/// l'instant de sa reception ; `null` quand aucune horloge serveur ne repond.
+final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
+    FutureProvider<AncreServeur?>((Ref ref) async {
+      final DateTime Function() appareil = ref.watch(horlogeAppareilProvider);
+      try {
+        final DateTime serveur =
+            (await ref.watch(portSeancesFamilleProvider).maintenantServeurUtc())
+                .toUtc();
+        return AncreServeur(serveurUtc: serveur, appareil: appareil());
+      } on Object {
+        return null;
+      }
+    });
+
 /// L'instant serveur lu a l'ouverture d'un ecran de seance (`maintenant_serveur()`,
 /// contrat K2), ou `null` quand aucune horloge serveur ne repond.
 ///
 /// `null` n'est pas une panne : chaque seance passe alors en
 /// `horaireIncertain`, sans « Salle ouverte » ni compte a rebours affirme.
 /// **Jamais `DateTime.now()` a sa place.** Lu par l'Accueil et par la Classe.
+/// Pour relire l'heure du serveur, invalider [ancreServeurMesureeProvider].
 final FutureProvider<DateTime?> ancreServeurProvider =
-    FutureProvider<DateTime?>((Ref ref) async {
-      try {
-        return (await ref
-                .watch(portSeancesFamilleProvider)
-                .maintenantServeurUtc())
-            .toUtc();
-      } on Object {
-        return null;
-      }
-    });
+    FutureProvider<DateTime?>(
+      (Ref ref) async =>
+          (await ref.watch(ancreServeurMesureeProvider.future))?.serveurUtc,
+    );
 
 /// L'instant serveur courant d'un ecran qui affiche un compte a rebours :
 /// l'ancre lue une fois ([ancreServeurProvider]), avancee du temps ecoule sur
@@ -79,7 +117,17 @@ mixin AncreHorlogeServeur<T extends ConsumerStatefulWidget>
     }
     if (_ancre != ancre || _appareilALAncre == null) {
       _ancre = ancre;
-      _appareilALAncre = horlogeAppareil();
+      // Revue adverse du 04/12 (A) : le temps ecoule depuis la RECEPTION de
+      // l'ancre est retranche, pour qu'un ecran ouvert plus tard ne lise pas
+      // une heure en retard.
+      final AncreServeur? mesure = ref.read(ancreServeurMesureeProvider).value;
+      final Duration depuisReception =
+          mesure != null && mesure.serveurUtc == ancre
+          ? ref.read(horlogeAppareilProvider)().difference(mesure.appareil)
+          : Duration.zero;
+      _appareilALAncre = horlogeAppareil().subtract(
+        depuisReception.isNegative ? Duration.zero : depuisReception,
+      );
     }
     return ancre.add(horlogeAppareil().difference(_appareilALAncre!));
   }

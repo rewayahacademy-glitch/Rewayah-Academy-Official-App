@@ -628,7 +628,7 @@ class _CorpsAccueil extends ConsumerWidget {
       // « Recharger » : l'instant serveur, la seance et l'horloge de la classe
       // se relisent (ouverture non verifiee a l'heure du cours).
       onRecharger: () {
-        ref.invalidate(ancreServeurProvider);
+        ref.invalidate(ancreServeurMesureeProvider);
         ref.invalidate(prochaineSeanceProvider(eleveId));
         if (groupeId != null) {
           ref.invalidate(horlogeClasseVivanteProvider(groupeId));
