@@ -213,7 +213,7 @@ Routes : `lib/core/router/routes.dart`, `lib/core/router/app_router.dart`.
 | F-92 | Ma classe, Apprendre (Programme, Bibliothèque, Mon livret), Mon espace | `suivi_eleve/suivi_eleve_page.dart`, `apprendre/` | P | |
 | F-93 | Accueil de l'adulte apprenant : Aujourd'hui, Suivi, Profil ; ma classe, mes finances | `accueil_adulte/accueil_adulte_page.dart`, `ma_classe_adulte/`, `mon_espace_adulte/mes_finances_page.dart` | P | |
 | F-94 | Drapeau : un seul, dans le détail d'un profil, pays écrit | `DECISION-DRAPEAUX-2026-12-03.md` | P | |
-| F-96 | **Application de l'Interface guidée** : lue dans `session.interfaceMode` (profil d'élève), puis `modeAccessibiliteActifProvider`, appliquée **à toute l'application** ; valeur par défaut en base `'child'` | `core/session/source_session.dart` (l. 152), `core/accessibilite/mode_accessibilite.dart` (l. 83), `lib/app.dart` (l. 89), `supabase/migrations/0001_fondations.sql` (l. 103) | A | Défaut vécu le 04/12 : voir le lot MODE-GUIDE-TUTEUR |
+| F-96 | **Application de l'Interface guidée** : lue dans `session.interfaceMode` (profil d'élève), puis `modeAccessibiliteActifProvider`, appliquée **à toute l'application** ; valeur par défaut en base `'child'` | `core/session/source_session.dart` (l. 152), `core/accessibilite/mode_accessibilite.dart` (l. 83), `lib/app.dart` (l. 89), `supabase/migrations/0001_fondations.sql` (l. 103) | A | Défaut vécu le 04/12 : voir le lot ADULTE-STANDARD-PAR-DEFAUT |
 | F-95 | États : chargement, vide, erreur, hors ligne ; aucun enfant, aucune classe, enseignant à venir | `core/widgets/etat_systeme.dart`, `offline_banner.dart` | P | `famille/etats.html` |
 
 **Famille et élève : 96 éléments inventoriés** (recompté en §8).
@@ -350,7 +350,7 @@ Espace : lecteur `/tc/mushaf` (hors salle) et page du Coran dans la salle. Maque
 | Mushaf | 22 | 9 | 4 | 9 |
 | **Total** | **187** | | | |
 
-Les lots : 22 (MODE-GUIDE-TUTEUR, L0 à L20). Compte produit par un script sur les colonnes des tableaux ci-dessus ; une ligne « P (ligne seule) » ou « P (sans …) » compte comme P.
+Les lots : 22 (ADULTE-STANDARD-PAR-DEFAUT, L0 à L20). Compte produit par un script sur les colonnes des tableaux ci-dessus ; une ligne « P (ligne seule) » ou « P (sans …) » compte comme P.
 
 ## 9. Ce que les maquettes apportent de neuf (à reprendre)
 
@@ -435,7 +435,7 @@ montre d'abord la maquette corrigée au directeur (règle du 21/11 : « montrer 
 
 | Rang | Lot | Pourquoi à cette place |
 | :-- | :-- | :-- |
-| 0 | **MODE-GUIDE-TUTEUR** Interface guidée limitée à l'espace élève | Défaut vécu par le directeur le 04/12, indépendant des maquettes : se livre en premier |
+| 0 | **ADULTE-STANDARD-PAR-DEFAUT** Un adulte naît en affichage standard | Défaut vécu par le directeur le 04/12, indépendant des maquettes : se livre en premier |
 | 1 | **L0** Corriger les maquettes | Rien ne se code sur des maquettes qui contredisent le directeur |
 | 2 | **L1** Code PIN au clavier | Défaut réel, petit, indépendant : se livre tout de suite |
 | 3 | **L2** Accueil famille | Le plus vu ; c'est là que « tout était éparpillé » |
@@ -453,49 +453,45 @@ montre d'abord la maquette corrigée au directeur (règle du 21/11 : « montrer 
 | 15 | **L14** à **L17** Salle | Après C1 (avant-salle) et C2 (vidéo), qui touchent la même zone |
 | 16 | **L18** à **L20** Mushaf | Zone séparée : peut se faire en parallèle de tout le reste |
 
-**22 lots** (MODE-GUIDE-TUTEUR, puis L0 à L20). Les lots de familles L2 à L9 partagent la coquille de navigation : un seul agent à la fois sur
+**22 lots** (ADULTE-STANDARD-PAR-DEFAUT, puis L0 à L20). Les lots de familles L2 à L9 partagent la coquille de navigation : un seul agent à la fois sur
 `core/widgets/nav_shell.dart`, et seulement pour un correctif, jamais pour un changement de destinations.
 
 ---
 
-### MODE-GUIDE-TUTEUR. L'Interface guidée ne s'applique qu'à l'espace élève (défaut du 04/12, en tête des lots)
+### ADULTE-STANDARD-PAR-DEFAUT. Un adulte naît en affichage standard (défaut vécu le 04/12, en tête des lots)
 
-- **Constat (04/12/2026, relevé du pilote).** Un compte à la fois tuteur et élève adulte (le compte de test « Dyna »)
-  qui active l'Interface guidée sur son profil d'élève (`lib/features/foyer/fiche/interface_page.dart`, écrit par
-  `service_appairage.dart` ligne 289, `'interface_mode'`) voit **toute l'application en Mode Accessibilité**, espace
-  tuteur compris. Chaîne en cause : `session.interfaceMode` (`core/session/source_session.dart`, ligne 152, valeur du
-  profil) puis `modeAccessibiliteActifProvider` (`core/accessibilite/mode_accessibilite.dart`, ligne 83), appliqué
-  globalement dans `lib/app.dart` (ligne 89, `InterfaceMode.enfant` pour toute l'application).
-- **Arbitrage du pilote (04/12).** L'Interface guidée s'applique seulement à l'espace élève, jamais aux espaces tuteur,
-  famille ou enseignant d'un compte qui cumule les rôles.
-- **Règle du directeur (04/12), mot pour mot** : « il ne doit [pas] être activé par défaut pour un adulte ». Fait relevé
-  en production : `student_profiles.interface_mode` a pour défaut `'child'::interface_mode` (`0001_fondations.sql`,
-  ligne 103). Tout chemin d'insertion qui ne donne pas la valeur met donc un adulte en Interface guidée. Aujourd'hui
-  aucun adulte n'est en mode child (8 en standard) : **le défaut n'a pas encore fait de victime**, la menace est
-  l'insertion à venir.
-- **Objectif.** (a) Un défaut tiré de la cohorte ou de l'âge : adulte ou autonome = standard, mineur = guidé, côté
-  base **et** côté chemin d'insertion. (c) L'Interface guidée limitée à l'espace élève.
-- **À garder tel quel.** Tout le Mode Accessibilité de l'espace élève (F-10, F-88 à F-91 : barre guidée, étiquettes
-  audio, gabarit, tutoiement, Coran guidé) ; le réglage « Interface » de la fiche de l'enfant (F-53) ; le choix par le
-  tuteur d'activer l'Interface guidée sur le profil d'un adulte (« aussi activable par un adulte », `CLAUDE.md`) ; la
-  valeur de chaque profil existant.
-- **À corriger.** L'application globale dans `lib/app.dart` : la présentation guidée n'est appliquée qu'aux routes de
-  l'espace élève (`/eleve/*`, `/connexion/eleve*`, la salle de l'élève), jamais à `/tuteur/*`, `/enseignant/*`, ni au
-  Compte du tuteur ; la salle suit le rôle avec lequel on y entre. Le défaut de colonne et les insertions qui l'omettent
-  (par exemple `supabase/migrations/20261012214714_f86_child_auth_origin_guard.sql` et les créations de profils
-  élèves) reçoivent le mode de leur cohorte.
-- **Fichiers.** `lib/app.dart`, `lib/core/accessibilite/mode_accessibilite.dart`, `lib/core/session/source_session.dart`,
-  `lib/core/router/app_router.dart` (ligne 4553 lit aussi `modeAccessibiliteActifProvider`), `lib/features/foyer/fiche/interface_page.dart`
-  (lecture), une migration nouvelle sous `supabase/migrations/`.
-- **Contraintes de base (consigne du directeur).** La migration ne compte **aucun** `DELETE`, `DROP` ni `TRUNCATE` ;
-  elle change le défaut (`ALTER ... SET DEFAULT` ou un déclencheur d'insertion tiré de `cohorte` et de `student_type`).
-  **Aucune réécriture des données existantes sans décision écrite du directeur** : pas de `UPDATE` sur les profils
-  actuels. Installation par le pilote, selon la checklist de `supabase/CLAUDE.md`, puis vérification en production.
-- **Critères propres.** Le compte Dyna avec `interface_mode = 'child'` voit l'espace famille en **affichage normal** et
-  l'espace élève en **mode guidé** ; un compte qui n'a que le rôle élève mineur reste guidé partout ; test de
-  fournisseur sur la route (tuteur, enseignant : standard ; élève : guidé) ; test SQL : l'insertion d'un profil
-  `autonomous` ou `adulte_18_plus` sans valeur reçoit `standard`, celle d'un mineur `child` ; captures à 390 et 1280,
-  clair et sombre, de l'Accueil famille et de l'Accueil élève du même compte.
+- **Correction du directeur (04/12/2026), mot pour mot, qui remplace l'arbitrage précédent du pilote** : « non, on garde
+  l'interface guidé pour toute l'interface du compte qui l'active, mais l'adulte doit avoir un affichage standard par
+  défaut et non le contraire. » Il a aussi dit : « il ne doit [pas] être activé par défaut pour un adulte ».
+- **Constat.** Un compte à la fois tuteur et élève adulte (le compte de test « Dyna ») qui active l'Interface guidée sur
+  son profil d'élève (`lib/features/foyer/fiche/interface_page.dart`, écrit par `service_appairage.dart` ligne 289) voit
+  toute l'application en Mode Accessibilité (`session.interfaceMode`, `core/session/source_session.dart` ligne 152, puis
+  `modeAccessibiliteActifProvider`, `core/accessibilite/mode_accessibilite.dart` ligne 83, appliqué dans `lib/app.dart`
+  ligne 89). **Ce comportement ne change pas** : une fois activée, l'Interface guidée s'applique à toute l'interface du
+  compte, espace tuteur compris.
+- **Le vrai défaut.** `student_profiles.interface_mode` a pour défaut `'child'::interface_mode`
+  (`supabase/migrations/0001_fondations.sql` ligne 103). Tout chemin d'insertion qui ne donne pas la valeur met un adulte
+  en Interface guidée. Fait relevé en production : aujourd'hui aucun adulte n'est en mode child (8 en standard) ; la
+  menace est l'insertion à venir.
+- **Objectif.** Un adulte (cohorte `adulte_18_plus`) ou un élève autonome (`student_type = 'autonomous'`) naît en
+  affichage **standard** ; un mineur reste en mode guidé par défaut.
+- **À garder tel quel.** Tout le Mode Accessibilité (F-10, F-88 à F-91) et son application à toute l'interface du compte
+  qui l'active ; le réglage « Interface » de la fiche de l'enfant (F-53) ; la possibilité pour un adulte d'activer
+  l'Interface guidée (`CLAUDE.md`) ; `lib/app.dart` et `modeAccessibiliteActifProvider` **sans modification de
+  comportement** ; la valeur de chaque profil existant.
+- **À corriger.** Le défaut de colonne (changer `'child'` ou le tirer de la cohorte ou de l'âge) et les chemins
+  d'insertion qui omettent la valeur, par exemple `20261012214714_f86_child_auth_origin_guard.sql` (ligne 71) et les
+  créations de profils élèves : chacun reçoit le mode de sa cohorte. `0052_profil_eleve_titulaire.sql` donne déjà
+  `'standard'` au profil du titulaire adulte : le garder comme modèle.
+- **Fichiers.** Une migration nouvelle sous `supabase/migrations/` et les fonctions d'insertion de `student_profiles`
+  qu'elle touche ; côté Flutter, `lib/core/appairage/service_appairage.dart` seulement si un chemin client omet la
+  valeur.
+- **Contraintes de base (consigne du directeur).** La migration ne compte **aucun** `DELETE`, `DROP` ni `TRUNCATE`.
+  **Aucune réécriture des données existantes** : pas de `UPDATE` sur les profils actuels sans décision écrite du
+  directeur. Installation par le pilote selon la checklist de `supabase/CLAUDE.md`, puis vérification en production.
+- **Critères propres.** Test SQL : l'insertion d'un profil `autonomous` ou `adulte_18_plus` sans valeur reçoit
+  `standard`, celle d'un mineur reçoit `child` ; les lignes existantes sont identiques avant et après (comptage et somme
+  de contrôle) ; vérification en production en lecture seule. Aucune capture d'interface : le rendu ne change pas.
 
 ### L0. Corriger les maquettes (documentation, dans les branches des quatre PR)
 
