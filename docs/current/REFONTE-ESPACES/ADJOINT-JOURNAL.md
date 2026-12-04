@@ -126,3 +126,10 @@ Nouvelles PR suivies : #809 chargement des supports, #810 C6, #811 lèvre, #812 
 ## 04/12 03 h 05 UTC (tour programmé)
 
 - Pas de nouvelle PR. #828 verte et sans conflit, mais pas encore fusionnée. #812 verte et sans conflit. #829 c83deceb : la clé par objet photo (URL sans signature) règle le risque d'un autre visage. #818 1e6b4dd8 : « 604 » écrit en dur. #821 1b2e4617 : main (#824) fusionnée correctement (pays de résidence seul, feuille en hauteur pleine). #816 11c13fb1 : D, bandeau sous l'en-tête et le chrono (`zone_protegee.dart`, test de position), donc les 4 arbitrages côté client sont présents ; sans conflit ; CI en attente.
+
+## 04/12 03 h 36 UTC (tour programmé)
+
+- Pas de nouvelle PR. Fusions d'autres sessions dans main : #831 (03:08), puis #822 (03:32), toujours avant #828. Dix PR de lots en conflit (`strings.g.dart`, `libelles_sources.json`, pour certaines les `strings_*.g.dart`), dont #828, #812 et #805. Signalé au pilote : #828 doit passer en premier, et `libelles_sources.json` devient un conflit systématique.
+- Registre tenu par le pilote seul (règle adoptée à 03:12). #797 et #829 l'appliquent ; #814 7070fee3 modifie encore le registre (signalé).
+- #813 25dba3c0, lot 4 rouge : `verifier_revue`, deux boutons pleins à `avant_salle.dart:553`. #816 11c13fb1 verte, mais la revue finale du pilote a trouvé 2 défauts importants (salle réduite démontée, scénario hors ci.yml) : reprise en cours.
+- Prêtes sans conflit à 03:36 : #797, #829 (CI à confirmer), #819, #821.
