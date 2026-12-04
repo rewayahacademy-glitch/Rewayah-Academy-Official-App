@@ -825,6 +825,7 @@ void main() {
           ('1280_fr_clair', AppLocale.fr, ThemeMode.light, 1280),
           ('1440_fr_clair', AppLocale.fr, ThemeMode.light, 1440),
           ('390_ar_sombre', AppLocale.ar, ThemeMode.dark, 390),
+          ('1280_ar_sombre', AppLocale.ar, ThemeMode.dark, 1280),
           ('1440_ar_sombre', AppLocale.ar, ThemeMode.dark, 1440),
         ]) {
       for (final bool fiche in <bool>[false, true]) {

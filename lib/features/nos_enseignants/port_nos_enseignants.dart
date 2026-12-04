@@ -11,7 +11,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
+import 'package:flutter_riverpod/misc.dart'
+    show FutureProviderFamily, ProviderOrFamily;
 
 import '../../core/domain/enums.dart';
 import '../../core/gestion_eleves/page_curseur.dart';
@@ -312,6 +313,10 @@ final Provider<PortNosEnseignants> portNosEnseignantsProvider =
 /// eleve ou la direction, hors session d'observation. C'est la regle du
 /// serveur (`private.nos_enseignants_lecteur`), relue ici pour ne pas proposer
 /// une ligne qui menerait a un refus ; la barriere reste le serveur.
+///
+/// Il declare sa dependance a la session, comme `espacesCompteProvider`, pour
+/// suivre une session surchargee dans un `ProviderScope` imbrique
+/// (demonstrations, tests) au lieu de lire la session racine.
 final Provider<bool> peutOuvrirNosEnseignantsProvider = Provider<bool>((
   Ref ref,
 ) {
@@ -320,7 +325,7 @@ final Provider<bool> peutOuvrirNosEnseignantsProvider = Provider<bool>((
       (s.role == AppRole.guardian ||
           s.role == AppRole.student ||
           s.role == AppRole.admin);
-});
+}, dependencies: <ProviderOrFamily>[sessionProvider]);
 
 /// Les valeurs des filtres, lues une fois a l'ouverture.
 final FutureProvider<ValeursFiltresVitrine> filtresVitrineProvider =
