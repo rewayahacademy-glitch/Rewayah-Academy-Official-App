@@ -173,8 +173,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Meme calcul que l'Accueil : salle ouverte et compte a rebours.
-      expect(find.text(LibellesGroupe.salleOuverteCourt), findsOneWidget);
+      // Meme calcul que l'Accueil et compte a rebours. C1-FENETRE
+      // (03/12/2026) : a T-10, seul l'essai est ouvert, jamais « Salle ouverte ».
+      expect(find.text(t.avantSalle.phaseCourt), findsOneWidget);
+      expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
       for (final String rubrique in <String>[
         t.classe.planning,
@@ -940,9 +942,19 @@ void main() {
       final ({String gauche, String? droite, TonEtat ton}) b1 = bandeauSeance(
         salle,
       );
-      expect(b1.gauche, LibellesGroupe.salleOuverteCourt);
+      // C1-FENETRE (03/12/2026) : a T-10, l'essai seulement, ton neutre.
+      expect(b1.gauche, t.avantSalle.phaseCourt);
       expect(b1.droite, LibellesGroupe.dansMinutes(10));
-      expect(b1.ton, TonEtat.succes);
+      expect(b1.ton, TonEtat.neutre);
+      // A T-4, la classe est ouverte.
+      final ({String gauche, String? droite, TonEtat ton}) b4 = bandeauSeance(
+        AffichageSeance.depuis(
+          seanceSalleOuverte(avant: const Duration(minutes: 4)),
+          maintenantServeurUtc: instantServeurFige,
+        ),
+      );
+      expect(b4.gauche, LibellesGroupe.salleOuverteCourt);
+      expect(b4.ton, TonEtat.succes);
 
       final AffichageSeance direct = AffichageSeance.depuis(
         seanceEnDirect(),

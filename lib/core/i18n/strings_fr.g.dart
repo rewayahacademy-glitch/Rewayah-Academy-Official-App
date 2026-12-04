@@ -5512,6 +5512,18 @@ class Traductions$avantSalle$fr {
 	/// fr: 'Avant la classe'
 	String get titre => 'Avant la classe';
 
+	/// fr: 'Essai possible'
+	String get phaseCourt => 'Essai possible';
+
+	/// fr: 'Essai possible · {reste}'
+	String phaseLigne({required Object reste}) => 'Essai possible · ${reste}';
+
+	/// fr: 'Essai de la caméra et du micro possible'
+	String get haloTitre => 'Essai de la caméra et du micro possible';
+
+	/// fr: '{compte}, essai de la caméra et du micro possible'
+	String haloNom({required Object compte}) => '${compte}, essai de la caméra et du micro possible';
+
 	/// fr: 'Essai de la caméra et du micro dès {heure}. La classe ouvre à {classe}.'
 	String carteOuvre({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La classe ouvre à ${classe}.';
 
@@ -84876,6 +84888,10 @@ extension on Traductions {
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
 			'avantSalle.titre' => 'Avant la classe',
+			'avantSalle.phaseCourt' => 'Essai possible',
+			'avantSalle.phaseLigne' => ({required Object reste}) => 'Essai possible · ${reste}',
+			'avantSalle.haloTitre' => 'Essai de la caméra et du micro possible',
+			'avantSalle.haloNom' => ({required Object compte}) => '${compte}, essai de la caméra et du micro possible',
 			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'Essai de la caméra et du micro dès ${heure}. La classe ouvre à ${classe}.',
 			'avantSalle.entreeEssai' => ({required Object duree}) => 'Vous pouvez essayer votre caméra et votre micro. La classe ouvre 5 minutes avant ; la séance commence dans ${duree}.',
 			'avantSalle.intro' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé : personne ne vous voit ni ne vous entend.',

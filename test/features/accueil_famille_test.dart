@@ -345,9 +345,11 @@ void main() {
         ),
         findsOneWidget,
       );
-      // Meme source pour le selecteur et la carte : « Salle ouverte » dans les
-      // deux, jamais « En seance » au-dessus d'un compte a rebours.
-      expect(find.text(LibellesGroupe.salleOuverteCourt), findsNWidgets(2));
+      // Meme source pour le selecteur et la carte, jamais « En seance »
+      // au-dessus d'un compte a rebours. C1-FENETRE (03/12/2026) : a T-10,
+      // seul l'essai de la camera et du micro est ouvert, les deux le disent.
+      expect(find.text(t.avantSalle.phaseCourt), findsNWidgets(2));
+      expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
       expect(
         find.text(LibellesGroupe.heureEtVille(heure: '18:10', ville: 'Paris')),
@@ -1258,10 +1260,17 @@ void main() {
         _prochaine(),
         maintenantServeurUtc: instantServeurFige,
       );
+      // C1-FENETRE (03/12/2026) : a T-10, seul l'essai est ouvert.
       expect(salle.etat, EtatSeanceFamille.salleOuverte);
-      expect(salle.etatCourt, t.tuteur.accueil.etatCourt.salleOuverte);
-      expect(salle.point, PointStatut.succes);
+      expect(salle.etatCourt, t.avantSalle.phaseCourt);
+      expect(salle.point, PointStatut.neutre);
       expect(salle.ligneEtat, LibellesGroupe.dansMinutes(10));
+      final AffichageSeance ouverte = AffichageSeance.depuis(
+        _prochaine(avant: const Duration(minutes: 4)),
+        maintenantServeurUtc: instantServeurFige,
+      );
+      expect(ouverte.etatCourt, t.tuteur.accueil.etatCourt.salleOuverte);
+      expect(ouverte.point, PointStatut.succes);
       expect(
         salle.fuseau,
         t.tuteur.accueil.heureDe(deVille: deDevant('Paris')),

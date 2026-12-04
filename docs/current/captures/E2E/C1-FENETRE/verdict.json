@@ -4,16 +4,26 @@
   "nature": "captures de test de widget (test/capture/c1_avant_salle_capture_test.dart), polices du depot, densite 1, donnees fictives ; PAS Playwright",
   "pourquoi_pas_playwright": "aucune route de demonstration ne mene a l'avant-salle (il faut un refus pas_encore_ouverte du serveur) et une construction web complete depassait la memoire de la machine",
   "apercu_camera": "simule (aucune camera sous flutter test) : le cadre montre sa place et sa taille, pas une image",
-  "tailles": ["412x915", "1280x800", "1440x900"],
-  "langues": ["fr", "ar (droite a gauche)"],
+  "tailles": [
+    "412x915",
+    "1280x800",
+    "1440x900"
+  ],
+  "langues": [
+    "fr",
+    "ar (droite a gauche)"
+  ],
   "etats": [
     "1_attente : heure d'ouverture, dans N min, essai non lance, Praxis",
     "2_essai : apercu simule, barre du micro, changer de camera, arreter",
-    "3_ouverte : Rejoindre la salle, seul bouton plein"
+    "3_ouverte : Rejoindre la salle, seul bouton plein",
+    "4_hors_ligne : la phrase de l'avant-salle sous l'heure ; aucun bandeau (PageImmersive)",
+    "classe du tuteur, T-18 : « Essai possible », ton neutre, aucun halo vert ; T-4 : « Salle ouverte », vert, halo allume"
   ],
   "verdict": "conforme : un seul bouton plein, deux colonnes bornees a 1280 et 1440 (aucune carte etiree sur toute la largeur), aucun debordement, aucun motif interdit (barre de cote, icone en carre teinte, degrade hors Praxis, ombre au repos, petites capitales, emoji, puce saturee)",
   "non_prouve": "essai reel de la camera et du micro dans un navigateur ; production",
   "captures": [
-    "c1_avant_salle_{fr,ar}_{412x915,1280x800,1440x900}_{1_attente,2_essai,3_ouverte}.png (18 fichiers)"
+    "c1_avant_salle_{fr,ar}_{412x915,1280x800,1440x900}_{1_attente,2_essai,3_ouverte,4_hors_ligne}.png (24 fichiers, avec 4_hors_ligne)",
+    "c1_classe_{412x915,1280x800,1440x900}_{t18_essai_neutre,t4_salle_ouverte}.png (6 fichiers, test/features/classe_tuteur/classe_tuteur_capture_test.dart)"
   ]
 }

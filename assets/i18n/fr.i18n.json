@@ -20932,6 +20932,10 @@
   },
   "avantSalle": {
     "titre": "Avant la classe",
+    "phaseCourt": "Essai possible",
+    "phaseLigne": "Essai possible · {reste}",
+    "haloTitre": "Essai de la caméra et du micro possible",
+    "haloNom": "{compte}, essai de la caméra et du micro possible",
     "carteOuvre": "Essai de la caméra et du micro dès {heure}. La classe ouvre à {classe}.",
     "entreeEssai": "Vous pouvez essayer votre caméra et votre micro. La classe ouvre 5 minutes avant ; la séance commence dans {duree}.",
     "intro": "Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé : personne ne vous voit ni ne vous entend.",

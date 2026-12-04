@@ -64,9 +64,9 @@ Widget _ecran({required bool ouverte}) => Scaffold(
   ),
 );
 
-List<Override> _surcharges() => <Override>[
+List<Override> _surcharges({bool horsLigne = false}) => <Override>[
   essaiMaterielProvider.overrideWithValue(_Essai()),
-  horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+  horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
 ];
 
 void main() {
@@ -118,6 +118,18 @@ void main() {
           );
           await stabiliser(tester);
           await capturer(tester, 'c1_avant_salle_${code}_${l}_3_ouverte');
+
+          // Hors ligne : la salle est immersive, sans bandeau ; l'avant-salle
+          // le dit elle-meme, sous l'heure.
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: false),
+              surcharges: _surcharges(horsLigne: true),
+            ),
+          );
+          await stabiliser(tester);
+          await capturer(tester, 'c1_avant_salle_${code}_${l}_4_hors_ligne');
           await tester.pumpWidget(const SizedBox());
         });
       }

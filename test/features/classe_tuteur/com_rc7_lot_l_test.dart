@@ -8,9 +8,14 @@
 //   « 14:1/0 » a 320 px en texte x2) et ne casse pas « 45 / min » ;
 // - le nom « Classe An-Nour » ne passe pas a la ligne dans « An- / Nour »
 //   (titre de la page a 320, titre de la carte a 320 en texte x2) ;
-// - le point d'etat reste sur la premiere ligne de « Salle ouverte ».
+// - le point d'etat reste sur la premiere ligne de l'etat de la seance.
+//
+// C1-FENETRE (03/12/2026) : la seance du jeu commence dans 10 minutes ; de
+// T-20 a T-5 seul l'essai de la camera et du micro est ouvert, et la carte
+// dit « Essai possible », jamais « Salle ouverte ».
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -134,7 +139,8 @@ void main() {
           .getTopLeft(find.byType(AnnoncesDeClasse))
           .dy;
       expect(carte, lessThan(annonces));
-      expect(find.text(LibellesGroupe.salleOuverteCourt), findsOneWidget);
+      expect(find.text(t.avantSalle.phaseCourt), findsOneWidget);
+      expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
     });
   });
 
@@ -218,7 +224,7 @@ void main() {
     final Finder carte = find.byType(CarteSeanceClasse);
     final Finder etat = find.descendant(
       of: carte,
-      matching: find.text(LibellesGroupe.salleOuverteCourt),
+      matching: find.text(t.avantSalle.phaseCourt),
     );
     await tester.ensureVisible(etat);
     await stabiliser(tester);
@@ -242,10 +248,22 @@ void main() {
       greaterThan(tester.getBottomLeft(etat).dy - 1),
       reason: 'Le compte a rebours doit passer sous l etat',
     );
-    // Le point est centre sur la ligne de l'etat, pas entre les deux lignes.
+    // Le point est centre sur la PREMIERE ligne de l'etat, pas entre deux
+    // lignes. C1-FENETRE (03/12/2026) : « Essai possible » peut lui-meme
+    // passer sur deux lignes a 320 px en texte x2 ; on mesure sa premiere.
+    final RenderParagraph paragraphe = tester.renderObject<RenderParagraph>(
+      find.descendant(of: etat, matching: find.byType(RichText)).first,
+    );
+    final TextBox premiere = paragraphe
+        .getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 1),
+        )
+        .first;
+    final double centrePremiereLigne =
+        tester.getTopLeft(etat).dy + (premiere.top + premiere.bottom) / 2;
     expect(
       tester.getCenter(point).dy,
-      moreOrLessEquals(tester.getCenter(etat).dy, epsilon: 2),
+      moreOrLessEquals(centrePremiereLigne, epsilon: 2),
     );
   });
 }

@@ -92,6 +92,7 @@ Future<void> _monter(
   Size taille = const Size(412, 915),
   double echelle = 1,
   bool horsLigne = false,
+  DateTime Function()? horlogeImposee,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -112,7 +113,7 @@ Future<void> _monter(
             testerMateriel: testerMateriel,
             onRejoindre: onRejoindre ?? () {},
             onRetour: () {},
-            horloge: horloge,
+            horloge: horlogeImposee ?? horloge,
           ),
         ),
       ),
@@ -194,6 +195,68 @@ void main() {
     // La camera et le micro sont liberes AVANT d'entrer dans la salle.
     expect(essai.ouvertes.single.fermee, isTrue);
     expect(entrees, 1);
+  });
+
+  // Relecture du pilote (03/12/2026, point 4) : un appareil mis en veille a
+  // T-12 et rouvert a T-3 ne voit aucun minuteur sonner ; l'heure est relue
+  // au retour au premier plan, et « Rejoindre » apparait aussitot.
+  testWidgets('saut d horloge de T-12 a T-3 : au retour, « Rejoindre »', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    // L'ouverture (debut - 5) dans 7 minutes : nous sommes a T-12.
+    final DateTime ouverture = _maintenant.add(const Duration(minutes: 7));
+    DateTime instant = _maintenant;
+    await _monter(
+      tester,
+      essai: _FauxEssai(),
+      ouverture: ouverture,
+      horlogeImposee: () => instant,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsNothing,
+    );
+    // L'appareil dort : l'horloge saute a T-3, aucun minuteur n'a sonne.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    instant = ouverture.add(const Duration(minutes: 2));
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsNothing,
+    );
+    // Retour au premier plan : l'heure est relue.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsOneWidget,
+    );
+  });
+
+  // Point 4, second volet : le recompte de la minute relit l'heure ; si
+  // l'ouverture est passee, il s'arrete et ouvre, sans attendre le minuteur
+  // d'ouverture (arme avant le saut).
+  testWidgets('saut d horloge : le recompte de la minute ouvre la salle', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    final DateTime ouverture = _maintenant.add(const Duration(minutes: 7));
+    DateTime instant = _maintenant;
+    await _monter(
+      tester,
+      essai: _FauxEssai(),
+      ouverture: ouverture,
+      horlogeImposee: () => instant,
+    );
+    instant = ouverture.add(const Duration(minutes: 2));
+    await tester.pump(const Duration(minutes: 1, seconds: 1));
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('essai ouvert : l apercu, la barre du micro, « Arreter »', (

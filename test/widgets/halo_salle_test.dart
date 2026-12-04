@@ -369,8 +369,11 @@ void main() {
       expect(lus.last, ancre);
     });
 
-    testWidgets('enseignant : le halo vert s allume a T-20 pile, avec la '
-        'cadence de la Journee', (WidgetTester tester) async {
+    // C1-FENETRE (03/12/2026) : a T-20 la Journee offre l'avant-salle (essai
+    // de la camera et du micro), pas la salle : le halo vert reste eteint, et
+    // s'allume a T-5 pile, quand la salle ouvre.
+    testWidgets('enseignant : le halo vert reste eteint a T-20 et s allume a '
+        'T-5 pile, avec la cadence de la Journee', (WidgetTester tester) async {
       final DateTime debut = DateTime(2026, 11, 11, 18);
       DateTime maintenant = debut.subtract(const Duration(minutes: 21));
       EtatHaloCompte? vu;
@@ -404,9 +407,17 @@ void main() {
       );
       await tester.pump();
       expect(vu, isNull);
-      // Une minute plus tard, a 17:40 pile : la Journee passe a
-      // « Rejoindre », le cercle aussi, dans la meme image.
+      // Une minute plus tard, a 17:40 pile : la Journee passe a l'avant-salle,
+      // le cercle reste eteint.
       maintenant = maintenant.add(const Duration(minutes: 1));
+      await tester.pump(const Duration(minutes: 1));
+      expect(vu, isNull);
+      // A 17:54, toujours l'essai seulement.
+      maintenant = debut.subtract(const Duration(minutes: 6));
+      await tester.pump(const Duration(minutes: 14));
+      expect(vu, isNull);
+      // A 17:55 pile, la salle ouvre : le cercle s'allume dans la meme image.
+      maintenant = debut.subtract(const Duration(minutes: 5));
       await tester.pump(const Duration(minutes: 1));
       expect(vu?.nature, NatureHalo.salle);
     });

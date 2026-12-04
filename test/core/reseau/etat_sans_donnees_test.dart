@@ -47,6 +47,10 @@ const Set<String> _permises = <String>{
   'tc.bibliotheque.action.telecharger',
   'tc.bibliotheque.message.telechargementImpossible',
   // La salle (`PageImmersive`, sans bandeau) dit elle-meme l'etat de son lien.
+  // C1-FENETRE : l'avant-salle vit dans la salle, PageImmersive, sans bandeau
+  // (capture docs/current/captures/E2E/C1-FENETRE/*_4_hors_ligne.png, test
+  // « hors ligne, la phrase de l avant-salle, aucun bandeau » de salle_test).
+  'avantSalle.horsLigne',
   'salle.secours.reconnexion',
   // RESEAU-ELEVES (11/11/2026, D-017) : dans la salle, la situation de reseau
   // se dit une seule fois, dans l'ile ; ce sont ses textes.

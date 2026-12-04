@@ -2886,6 +2886,10 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 
 	// Translations
 	@override String get titre => 'Before class';
+	@override String get phaseCourt => 'Test available';
+	@override String phaseLigne({required Object reste}) => 'Test available · ${reste}';
+	@override String get haloTitre => 'Camera and microphone test available';
+	@override String haloNom({required Object compte}) => '${compte}, camera and microphone test available';
 	@override String carteOuvre({required Object heure, required Object classe}) => 'Camera and microphone test from ${heure}. The class opens at ${classe}.';
 	@override String entreeEssai({required Object duree}) => 'You can try your camera and microphone. The class opens 5 minutes before; the session starts in ${duree}.';
 	@override String get intro => 'You can already try your camera and microphone. Nothing is shared: no one sees or hears you.';
@@ -51322,6 +51326,10 @@ extension on TraductionsEn {
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
 			'avantSalle.titre' => 'Before class',
+			'avantSalle.phaseCourt' => 'Test available',
+			'avantSalle.phaseLigne' => ({required Object reste}) => 'Test available · ${reste}',
+			'avantSalle.haloTitre' => 'Camera and microphone test available',
+			'avantSalle.haloNom' => ({required Object compte}) => '${compte}, camera and microphone test available',
 			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'Camera and microphone test from ${heure}. The class opens at ${classe}.',
 			'avantSalle.entreeEssai' => ({required Object duree}) => 'You can try your camera and microphone. The class opens 5 minutes before; the session starts in ${duree}.',
 			'avantSalle.intro' => 'You can already try your camera and microphone. Nothing is shared: no one sees or hears you.',

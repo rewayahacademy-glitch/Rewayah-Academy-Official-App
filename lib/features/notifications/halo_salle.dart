@@ -18,6 +18,7 @@ import '../../core/router/routes.dart';
 import '../../core/tc_groupe/group_home_vm.dart' show RoleEspaceGroupe;
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/emplacement_entree.dart';
+import '../../core/video/pre_vol.dart' show seuleAvantSalleOuverte;
 import '../../core/widgets/halo_compte.dart';
 import '../accueil_adulte/accueil_adulte_page.dart' show accueilAdulteProvider;
 import '../accueil_famille/ancre_horloge_serveur.dart';
@@ -115,6 +116,9 @@ EtatHaloCompte? _haloTuteur(WidgetRef ref, DateTime? instant) {
   );
   if (ouverte == null) return null;
   final ProfilEleveFoyer eleve = ouverte.eleve;
+  if (haloEteintPendantEssai(ouverte.salle.seance?.debutUtc, instant)) {
+    return null;
+  }
   return EtatHaloCompte.salle(
     action: t.classe.seance.rejoindreAvec(prenom: eleve.prenom),
     chemin: Routes.tuteurAccueil,
@@ -132,6 +136,7 @@ EtatHaloCompte? _haloEnseignant(WidgetRef ref, DateTime instant) {
     carteSeanceEnseignantProvider(instant),
   );
   if (carte == null || carte.cta.etat != EtatCtaSeance.rejoindre) return null;
+  if (haloEteintPendantEssai(carte.seance.debut, instant)) return null;
   return EtatHaloCompte.salle(
     action: t.enseignant.journee.rejoindreSalle,
     chemin: Routes.enseignantJournee,
@@ -139,6 +144,18 @@ EtatHaloCompte? _haloEnseignant(WidgetRef ref, DateTime instant) {
         rejoindreSeanceEnseignant(contexte, carte.seance),
   );
 }
+
+/// C1-FENETRE (reprise du pilote, 03/12/2026 : « ni vert ni halo « ouverte » ») :
+/// de T-20 a T-5, seule l'avant-salle est ouverte, et le halo vert de la salle
+/// ne s'allume pas ; il s'allume a T-5. Sans debut ou sans instant connu, rien
+/// de sur : faux (le halo garde sa regle d'avant).
+/// C1-FENETRE (relecture du pilote, 03/12/2026) : de T-20 a T-5, seul l'essai
+/// de la camera et du micro est ouvert ; aucun halo vert « salle ouverte » ne
+/// s'allume (vrai : le halo reste eteint). La regle est [seuleAvantSalleOuverte].
+bool haloEteintPendantEssai(DateTime? debutUtc, DateTime? instant) =>
+    debutUtc != null &&
+    instant != null &&
+    seuleAvantSalleOuverte(debutUtc.toUtc().difference(instant.toUtc()));
 
 /// Un seul halo a la fois, le plus prioritaire l'emporte (planche du 09/11) :
 /// Urgent, puis la salle ouverte, puis Nouveau.
@@ -164,7 +181,10 @@ EtatHaloCompte? _haloAdulte(WidgetRef ref) {
     )),
   );
   final EmplacementEntree? emplacement = entree?.emplacement;
-  if (entree == null || emplacement == null || !entree.rejoignable) {
+  if (entree == null ||
+      emplacement == null ||
+      !entree.rejoignable ||
+      emplacement.essaiSeulement) {
     return null;
   }
   return EtatHaloCompte.salle(

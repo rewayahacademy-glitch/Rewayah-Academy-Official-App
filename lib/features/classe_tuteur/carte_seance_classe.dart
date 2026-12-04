@@ -48,9 +48,10 @@ import 'rejoindre_avec_eleve.dart';
   String? presence,
 }) => switch (affichage.etat) {
   EtatSeanceFamille.salleOuverte => (
-    gauche: LibellesGroupe.salleOuverteCourt,
+    // C1-FENETRE : « Essai possible » de T-20 a T-5, la classe ouvre a T-5.
+    gauche: affichage.salleCourt,
     droite: affichage.ligneEtat,
-    ton: TonEtat.succes,
+    ton: affichage.essaiSeulement ? TonEtat.neutre : TonEtat.succes,
   ),
   EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => (
     gauche: affichage.ligneEtat,

@@ -2969,6 +2969,10 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 
 	// Translations
 	@override String get titre => 'قبل الحصة';
+	@override String get phaseCourt => 'التجربة متاحة';
+	@override String phaseLigne({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩';
+	@override String get haloTitre => 'يمكنك تجربة الكاميرا والميكروفون';
+	@override String haloNom({required Object compte}) => '⁨${compte}⁩، يمكنك تجربة الكاميرا والميكروفون';
 	@override String carteOuvre({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح الحصة في ⁨${classe}⁩.';
 	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح الحصة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.';
 	@override String get intro => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.';
@@ -52449,6 +52453,10 @@ extension on TraductionsAr {
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
 			'avantSalle.titre' => 'قبل الحصة',
+			'avantSalle.phaseCourt' => 'التجربة متاحة',
+			'avantSalle.phaseLigne' => ({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩',
+			'avantSalle.haloTitre' => 'يمكنك تجربة الكاميرا والميكروفون',
+			'avantSalle.haloNom' => ({required Object compte}) => '⁨${compte}⁩، يمكنك تجربة الكاميرا والميكروفون',
 			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح الحصة في ⁨${classe}⁩.',
 			'avantSalle.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح الحصة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.',
 			'avantSalle.intro' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.',

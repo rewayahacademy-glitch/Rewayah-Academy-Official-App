@@ -10,6 +10,10 @@
 --     20 (constante de `private.salle_ouverture`, calcul pur sans aucune lecture : consigne 29 du 03/12) ;
 --   * elle se ferme 15 minutes au plus apres la fin prevue : `grace_after_end_minutes` (15 en production,
 --     inchange) est desormais borne de 0 a 15 ; une valeur plus grande est refusee par la base ;
+--     ce lot refuse tout NOUVEAU jeton apres fin + 15 ; il ne coupe pas une salle occupee. A3 (« ne pas
+--     couper l'enseignant ») est remplace par la decision du directeur du 03/12/2026 : la salle est coupee
+--     a fin + 15, meme avec l'enseignant dedans, au meme moment que la fin du chrono ; voir le lot
+--     FERMETURE-15 (branche claude/jolly-turing-urmofs-fermeture-15), qui fait la coupure ;
 --   * `join_window_minutes` (20) et `sessions.join_opens_at` (debut - 20) NE changent PAS de valeur : ils
 --     disent desormais quand s'ouvre l'AVANT-SALLE (bouton « Rejoindre » visible, essai de la camera et du
 --     micro sur l'appareil, sans aucune connexion a LiveKit). L'application lit toujours la meme horloge ;
@@ -170,6 +174,14 @@ SELECT pg_temp.remplacer(
   'now() < coalesce(v_seance.join_opens_at, v_seance.started_at - make_interval(mins => v_fenetre))',
   'now() < private.salle_ouverture(v_seance.session_type::text, v_seance.started_at, v_seance.join_opens_at, v_fenetre)');
 
+-- La visite refusee avant l'heure dit QUAND la salle ouvre (reprise du pilote, 03/12/2026) : le
+-- client affiche « La salle ouvre a HH:MM », jamais « pas ouverte a cette heure » seul. Calcul pur
+-- sur la ligne deja lue, aucune lecture ajoutee ; nul quand la seance est finie.
+SELECT pg_temp.remplacer(
+  'public.entrer_observation(uuid,text)'::regprocedure,
+  E'return jsonb_build_object(\'autorise\', false, \'motif_refus\', \'hors_fenetre\');',
+  E'return jsonb_build_object(\'autorise\', false, \'motif_refus\', \'hors_fenetre\',\n      \'ouverture_utc\', case when now() < private.salle_ouverture(v_seance.session_type::text, v_seance.started_at, v_seance.join_opens_at, v_fenetre)\n        then private.salle_ouverture(v_seance.session_type::text, v_seance.started_at, v_seance.join_opens_at, v_fenetre) end);');
+
 SELECT pg_temp.remplacer(
   'public.autoriser_geste_salle(uuid,uuid,uuid,text)'::regprocedure,
   E'OR now() < coalesce(v_seance.join_opens_at,\n                         v_seance.started_at - make_interval(mins => v_fenetre))',
@@ -213,6 +225,9 @@ BEGIN
       RAISE EXCEPTION 'C1-FENETRE : % n''est plus SECURITY DEFINER', v_f;
     END IF;
   END LOOP;
+  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.entrer_observation(uuid,text)'::regprocedure), '''ouverture_utc''') = 0 THEN
+    RAISE EXCEPTION 'C1-FENETRE : entrer_observation ne rend pas l''heure d''ouverture';
+  END IF;
   IF public.app_config_int('grace_after_end_minutes', 15) NOT BETWEEN 0 AND 15 THEN
     RAISE EXCEPTION 'C1-FENETRE : fermeture hors bornes (%)', public.app_config_int('grace_after_end_minutes', 15);
   END IF;

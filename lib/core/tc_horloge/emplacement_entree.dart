@@ -78,6 +78,7 @@ class EmplacementEntree {
     this.detail,
     this.avisDst,
     this.reessayer = false,
+    this.essaiSeulement = false,
   });
 
   /// Resout l'emplacement depuis l'horloge de seance (source unique du temps).
@@ -241,8 +242,11 @@ class EmplacementEntree {
                 (String d) => t.classe.entree.salleOuverte(duree: d),
                 duree,
               ),
-        annonce: t.classe.entree.annonce.fenetreOuverte,
+        annonce: reste > seuilEntreeSalle && !imminent
+            ? t.avantSalle.haloTitre
+            : t.classe.entree.annonce.fenetreOuverte,
         dst: dst,
+        essaiSeulement: !imminent && reste > seuilEntreeSalle,
       ),
     };
   }
@@ -277,6 +281,11 @@ class EmplacementEntree {
   /// Vrai quand « Reessayer » occupe l'emplacement (hors ligne, lecture).
   final bool reessayer;
 
+  /// C1-FENETRE : vrai de T-20 a T-5, quand le bouton mene a l'avant-salle
+  /// (essai de la camera et du micro) et que la classe n'est pas encore
+  /// ouverte.
+  final bool essaiSeulement;
+
   /// Vrai quand l'emplacement est un bouton.
   bool get estBouton => forme == FormeEntree.bouton;
 
@@ -306,6 +315,7 @@ class EmplacementEntree {
     required String detail,
     required String annonce,
     required String? dst,
+    bool essaiSeulement = false,
   }) {
     final bool enseignant = role == RoleEntree.enseignant;
     return EmplacementEntree(
@@ -326,6 +336,7 @@ class EmplacementEntree {
       detail: detail,
       annonce: annonce,
       avisDst: dst,
+      essaiSeulement: essaiSeulement,
     );
   }
 

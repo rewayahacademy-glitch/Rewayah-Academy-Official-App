@@ -44,6 +44,16 @@ const Duration seuilOuvertureSalle = Duration(minutes: 20);
 /// lit l'heure exacte que le serveur rend en refusant le jeton.
 const Duration seuilEntreeSalle = Duration(minutes: 5);
 
+/// C1-FENETRE : vrai quand il reste plus de [seuilEntreeSalle] avant le
+/// debut, c'est-a-dire quand seule l'avant-salle est ouverte (essai de la
+/// camera et du micro) et que la classe ne l'est pas encore. [restant] est le
+/// temps jusqu'au debut ; `null` (inconnu) ne dit rien de sur : faux.
+///
+/// La seule regle des etiquettes de phase de T-20 a T-5 (« Essai possible »,
+/// jamais « Salle ouverte ») : un ecran ne refait pas ce calcul.
+bool seuleAvantSalleOuverte(Duration? restant) =>
+    restant != null && restant > seuilEntreeSalle;
+
 /// Ce que le pre-vol a trouve.
 ///
 /// Le pre-vol existe pour une raison precise : **une salle qui echoue apres

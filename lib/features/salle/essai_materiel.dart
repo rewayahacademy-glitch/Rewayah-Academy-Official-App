@@ -122,6 +122,9 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
       audio = await lk.LocalAudioTrack.create(
         lk.AudioCaptureOptions(deviceId: microId),
       );
+      // Sur Android et iOS (livekit 2.12.0), une piste creee hors salle ne
+      // capte qu'apres `start()` (a prouver sur un vrai telephone).
+      await audio.start();
     } catch (e) {
       journalDev('essai : micro impossible : $e');
       throw EssaiImpossible(
@@ -133,6 +136,7 @@ class EssaiMaterielLiveKit implements EssaiMateriel {
       video = await lk.LocalVideoTrack.createCameraTrack(
         lk.CameraCaptureOptions(deviceId: cameraId),
       );
+      await video.start();
     } catch (e) {
       // La camera n'est jamais exigee : l'essai continue a la voix.
       journalDev('essai : camera impossible : $e');

@@ -241,10 +241,9 @@ void main() {
         find.textContaining('Cours dans 3\u00A0h\u00A028'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining(LibellesGroupe.salleOuverteCourt),
-        findsWidgets,
-      );
+      // C1-FENETRE (03/12/2026) : An-Nour commence dans 13 minutes ; de T-20 a
+      // T-5 seul l'essai de la camera et du micro est ouvert, la carte le dit.
+      expect(find.textContaining(t.avantSalle.phaseCourt), findsWidgets);
       expect(
         find.textContaining(LibellesGroupe.attenteAvantDebut),
         findsOneWidget,

@@ -13,7 +13,19 @@ Pour chaque taille (412x915, 1280x800, 1440x900) et chaque langue (fr, ar) :
   *_2_essai.png    : l'essai ouvert ; l'aperçu est SIMULÉ (cadre vide), la barre du micro à 60 %, « Changer de
                      caméra » (deux caméras), « Arrêter l'essai ».
   *_3_ouverte.png  : la classe est ouverte : « Rejoindre la salle », seul bouton plein de l'écran.
+  *_4_hors_ligne.png : hors ligne : la phrase rouge sous l'heure (« Vous êtes hors ligne… »). La salle est une
+                     PageImmersive, sans bandeau hors ligne : salle_test le prouve (« aucun bandeau »).
 Sur 1280 et 1440 : deux colonnes bornées (heure et essai, Praxis), jamais une carte de téléphone étirée.
 
 Ce que les images ne prouvent pas : l'image réelle de la caméra, le mouvement réel de la barre du micro dans un
 navigateur, le passage réel à T-5 en production (avant_salle_test.dart le prouve sur l'horloge simulée).
+
+Relecture du pilote (03/12/2026, point 3) : la carte de la Classe du tuteur, T-18 contre T-4. Commande :
+  CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE \
+    flutter test test/features/classe_tuteur/classe_tuteur_capture_test.dart --plain-name C1-FENETRE
+
+Pour chaque taille (412x915, 1280x800, 1440x900), en fr :
+  c1_classe_*_t18_essai_neutre.png  : « Essai possible », point gris, fond neutre, aucun vert ; le cercle Compte
+                                      SANS halo (seul l'essai est ouvert).
+  c1_classe_*_t4_salle_ouverte.png  : « Salle ouverte », point et fond verts ; le halo vert du cercle Compte allumé.
+L'heure « 18:10 Paris » est le libellé fixe de la donnée fictive, pas un calcul : elle ne varie pas d'une image à l'autre.

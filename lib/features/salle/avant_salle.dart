@@ -124,9 +124,22 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   PistesEssai? _pistes;
   List<AppareilEssai> _appareils = const <AppareilEssai>[];
 
+  /// L'ouverture de l'essai en cours, attendue avant d'entrer : des pistes
+  /// qui arriveraient apres l'entree garderaient la camera allumee.
+  Future<void>? _ouvertureEssai;
+
+  /// Au retour au premier plan, l'heure est relue : un appareil mis en veille
+  /// peut avoir laisse passer l'ouverture sans que le minuteur ait tire.
+  late final AppLifecycleListener _cycle;
+
   @override
   void initState() {
     super.initState();
+    _cycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted) setState(_armer);
+      },
+    );
     _armer();
     _conseils = Timer.periodic(AvantSalle.rythmeConseils, (_) {
       if (mounted) setState(_conseilSuivant);
@@ -152,8 +165,20 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
       _minutes?.cancel();
       if (mounted) setState(() => _ouverte = true);
     });
-    _minutes = Timer.periodic(AvantSalle.rythmeMinutes, (_) {
-      if (mounted) setState(() {});
+    _minutes = Timer.periodic(AvantSalle.rythmeMinutes, (Timer m) {
+      if (!mounted) return;
+      // L'heure est relue a chaque recompte : un saut d'horloge (veille,
+      // reglage) ouvre la classe sans attendre le premier minuteur.
+      final Duration reste = widget.ouvertureUtc.difference(
+        widget.horloge().toUtc(),
+      );
+      if (reste <= Duration.zero) {
+        m.cancel();
+        _ouvertureMinuteur?.cancel();
+        setState(() => _ouverte = true);
+      } else {
+        setState(() {});
+      }
     });
   }
 
@@ -161,7 +186,16 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     _conseil = (_conseil + 1) % conseilsAvantSalle().length;
   }
 
-  Future<void> _ouvrirEssai({String? cameraId, String? microId}) async {
+  Future<void> _ouvrirEssai({String? cameraId, String? microId}) {
+    final Future<void> ouverture = _ouvrir(
+      cameraId: cameraId,
+      microId: microId,
+    );
+    _ouvertureEssai = ouverture;
+    return ouverture;
+  }
+
+  Future<void> _ouvrir({String? cameraId, String? microId}) async {
     final PistesEssai? avant = _pistes;
     setState(() {
       _essai = EtatEssai.ouverture;
@@ -216,14 +250,21 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Future<void> _rejoindre() async {
     // La camera et le micro de l'essai se liberent AVANT l'entree : la
     // salle les rouvre elle-meme.
+    await _ouvertureEssai;
     final PistesEssai? pistes = _pistes;
-    _pistes = null;
+    if (mounted) {
+      setState(() {
+        _pistes = null;
+        _essai = EtatEssai.repos;
+      });
+    }
     await pistes?.fermer();
     if (mounted) widget.onRejoindre();
   }
 
   @override
   void dispose() {
+    _cycle.dispose();
     _ouvertureMinuteur?.cancel();
     _minutes?.cancel();
     _conseils?.cancel();

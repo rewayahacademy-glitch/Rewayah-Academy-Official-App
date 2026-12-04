@@ -20944,6 +20944,10 @@
   },
   "avantSalle": {
     "titre": "Before class",
+    "phaseCourt": "Test available",
+    "phaseLigne": "Test available · {reste}",
+    "haloTitre": "Camera and microphone test available",
+    "haloNom": "{compte}, camera and microphone test available",
     "carteOuvre": "Camera and microphone test from {heure}. The class opens at {classe}.",
     "entreeEssai": "You can try your camera and microphone. The class opens 5 minutes before; the session starts in {duree}.",
     "intro": "You can already try your camera and microphone. Nothing is shared: no one sees or hears you.",

@@ -146,27 +146,38 @@ void main() {
       );
     });
 
-    testWidgets('eleve adulte : halo vert quand la carte offre « Rejoindre »', (
-      WidgetTester tester,
-    ) async {
-      EtatHaloCompte? vu;
-      await tester.pumpWidget(
-        hote(
-          HaloVivant(
-            source: SourceSalle.adulte,
-            notifications: null,
-            construire: (BuildContext _, EtatHaloCompte? h) {
-              vu = h;
-              return const SizedBox();
-            },
-          ),
-          surcharges: _surcharges(EtatDemoClasse.fenetreOuverte),
-        ),
+    // C1-FENETRE (03/12/2026) : de T-20 a T-5 (la demonstration
+    // `fenetreOuverte` est a T-8), seul l'essai de la camera et du micro est
+    // ouvert : aucun halo vert ; en direct, la carte offre « Rejoindre » et le
+    // halo s'allume.
+    for (final (EtatDemoClasse etat, NatureHalo? attendu) cas
+        in <(EtatDemoClasse, NatureHalo?)>[
+          (EtatDemoClasse.fenetreOuverte, null),
+          (EtatDemoClasse.enDirect, NatureHalo.salle),
+        ]) {
+      testWidgets(
+        'eleve adulte, ${cas.$1.name} : halo ${cas.$2?.name ?? 'eteint'}',
+        (WidgetTester tester) async {
+          EtatHaloCompte? vu;
+          await tester.pumpWidget(
+            hote(
+              HaloVivant(
+                source: SourceSalle.adulte,
+                notifications: null,
+                construire: (BuildContext _, EtatHaloCompte? h) {
+                  vu = h;
+                  return const SizedBox();
+                },
+              ),
+              surcharges: _surcharges(cas.$1),
+            ),
+          );
+          await tester.pump();
+          await tester.pump();
+          expect(vu?.nature, cas.$2);
+        },
       );
-      await tester.pump();
-      await tester.pump();
-      expect(vu?.nature, NatureHalo.salle);
-    });
+    }
 
     testWidgets('eleve adulte, seances fermees : aucun halo vert', (
       WidgetTester tester,

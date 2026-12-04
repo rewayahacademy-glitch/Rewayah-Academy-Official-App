@@ -11,6 +11,9 @@
 --   F7  un entretien garde son ouverture (aucune regle de cours) ;
 --   F8  la fermeture se regle de 0 a 15 minutes, refus au-dela ;
 --   F9  droits : `private.salle_ouverture` n'est ouverte a aucun client.
+--   F7b un entretien a T-10 : jeton delivre ;
+--   F10 l'observation garde T-5 : refusee a T-6, avec l'heure d'ouverture rendue (debut - 5) ;
+--       refusee apres fin + 15, sans heure.
 --
 -- Se rejoue sur un Postgres nu, apres stub_auth.sql et toutes les migrations. Tout est annule a la fin.
 -- Un echec leve 'C1 ROUGE : ...'.
@@ -164,6 +167,53 @@ SELECT pg_temp.attendre(
      FROM public.sessions s WHERE s.id = 'c1a00000-0000-4000-8000-000000000006')::text,
   'true', 'F7 cours a debut - 5');
 
+-- F7b : un entretien a T-10 (join_opens_at a T-20) : le jeton est delivre, la regle de cours ne
+-- s'y applique pas (relecture du pilote, 03/12/2026).
+INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, join_opens_at) VALUES
+  ('c1a00000-0000-4000-8000-000000000010', 'c1f00000-0000-4000-8000-000000000004',
+   now() + interval '10 minutes', now() + interval '70 minutes', 'planned', 'entretien', now() - interval '10 minutes');
+INSERT INTO public.session_participants (session_id, profile_id, role) VALUES
+  ('c1a00000-0000-4000-8000-000000000010', 'c1f00000-0000-4000-8000-000000000004', 'intervieweur');
+SELECT pg_temp.attendre(pg_temp.jeton('c1a00000-0000-4000-8000-000000000010', 'c1f00000-0000-4000-8000-000000000004'),
+  'jeton:intervieweur', 'F7b entretien a T-10 : jeton delivre a l''intervieweur');
+
+-- F10 : l'observation (la direction, en visite masquee) garde T-5 : refusee a T-6, avec l'heure
+-- d'ouverture rendue par le serveur (debut - 5) ; le client dit « La salle ouvre a HH:MM ».
+INSERT INTO auth.users (id, email) VALUES
+  ('c1f00000-0000-4000-8000-0000000000a1', 'c1-admin@example.test');
+INSERT INTO public.profiles
+  (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+VALUES
+  ('c1f00000-0000-4000-8000-0000000000a1', 'ADMIN-C1-0000A1', 'admin', NULL, 'Fixture', 'Direction', 'active', 'male');
+DO $f10$
+DECLARE
+  v_claims text := jsonb_build_object('sub', 'c1f00000-0000-4000-8000-0000000000a1',
+    'app_metadata', jsonb_build_object('role', 'admin'))::text;
+  v jsonb;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', 'c1f00000-0000-4000-8000-0000000000a1', true);
+  PERFORM set_config('request.jwt.claims', v_claims, true);
+  PERFORM set_config('test.uid', 'c1f00000-0000-4000-8000-0000000000a1', true);
+  PERFORM set_config('test.jwt', v_claims, true);
+  v := public.entrer_observation('c1a00000-0000-4000-8000-000000000006', 'admin_masked');
+  IF coalesce((v->>'autorise')::boolean, true)
+     OR v->>'motif_refus' IS DISTINCT FROM 'hors_fenetre'
+     OR (v->>'ouverture_utc')::timestamptz IS DISTINCT FROM now() + interval '1 minute' THEN
+    RAISE EXCEPTION 'C1 ROUGE F10 : observation a T-6 %', v;
+  END IF;
+  -- Une seance finie : refusee, sans heure d'ouverture (rien a annoncer).
+  v := public.entrer_observation('c1a00000-0000-4000-8000-000000000016', 'admin_masked');
+  IF coalesce((v->>'autorise')::boolean, true)
+     OR v->>'motif_refus' IS DISTINCT FROM 'hors_fenetre'
+     OR v->'ouverture_utc' IS DISTINCT FROM 'null'::jsonb THEN
+    RAISE EXCEPTION 'C1 ROUGE F10 : observation apres fin + 15 %', v;
+  END IF;
+  PERFORM set_config('request.jwt.claims', '', true);
+  PERFORM set_config('test.jwt', '', true);
+  RAISE NOTICE 'C1 OK F10 observation refusee a T-6, ouverture rendue a debut - 5';
+END;
+$f10$;
+
 -- F8 : bornes des reglages.
 DO $f8$
 BEGIN
@@ -195,4 +245,4 @@ $f9$;
 
 ROLLBACK;
 
-SELECT 'scenarios_c1_fenetre_salle : 15 controles verts' AS resultat;
+SELECT 'scenarios_c1_fenetre_salle : 16 controles verts' AS resultat;

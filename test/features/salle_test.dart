@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/planning/service_planning.dart'
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart'
     show ProfilEnseignant, profilEnseignantParIdProvider;
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -61,6 +62,7 @@ import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
 import 'package:rewayah_academy/core/widgets/bouton_couleur.dart';
 import 'package:rewayah_academy/core/widgets/entree_arche.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
+import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
@@ -1867,6 +1869,79 @@ void main() {
       // Une seule demande au serveur, aucune connexion a la salle.
       expect(video.demandes, hasLength(1));
       expect(moteur.etatCourant, isNot(EtatSalle.connecte));
+    });
+
+    // Relecture du pilote (03/12/2026, point 9), de bout en bout : refus
+    // `pas_encore_ouverte`, avant-salle, l'heure passe, « Rejoindre la
+    // salle », second jeton accorde, connecte. Le service video est un faux.
+    testWidgets('C1-FENETRE : de l avant-salle a la salle, second jeton, '
+        'connecte', (WidgetTester tester) async {
+      final FauxServiceVideo video = FauxServiceVideo(
+        motifARefuser: MotifRefusSalle.acces,
+        detailARefuser: DetailRefusSalle(
+          motif: MotifServeurSalle.pasEncoreOuverte,
+          ouvertureUtc: DateTime.now().toUtc().add(const Duration(seconds: 40)),
+        ),
+      );
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await _monterSalle(
+        tester,
+        surcharges: _surcharges(
+          video: video,
+          moteur: moteur,
+          preVol: FauxServicePreVol(),
+        ),
+      );
+      expect(find.text(t.avantSalle.titre), findsOneWidget);
+      expect(find.byKey(const Key('avant-salle-rejoindre')), findsNothing);
+      expect(video.demandes, hasLength(1));
+
+      // A l'heure, le serveur accorde le jeton.
+      video
+        ..motifARefuser = null
+        ..detailARefuser = null
+        ..acces0 = _acces('student');
+      await tester.pump(const Duration(seconds: 41));
+      final Finder rejoindre = find.byKey(const Key('avant-salle-rejoindre'));
+      expect(rejoindre, findsOneWidget);
+      await tester.ensureVisible(rejoindre);
+      await tester.pump();
+      await tester.tap(rejoindre);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(video.demandes, hasLength(2));
+      expect(find.text(t.avantSalle.titre), findsNothing);
+      expect(moteur.etatCourant, EtatSalle.connecte);
+    });
+
+    // C1-FENETRE : la salle est une page immersive, sans bandeau hors ligne ;
+    // l'avant-salle dit elle-meme qu'elle n'ouvrira pas sans reseau.
+    testWidgets('C1-FENETRE : hors ligne, la phrase de l avant-salle, '
+        'aucun bandeau', (WidgetTester tester) async {
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: FauxServiceVideo(
+              motifARefuser: MotifRefusSalle.acces,
+              detailARefuser: DetailRefusSalle(
+                motif: MotifServeurSalle.pasEncoreOuverte,
+                ouvertureUtc: DateTime.now().toUtc().add(
+                  const Duration(minutes: 10),
+                ),
+              ),
+            ),
+            moteur: FauxMoteurSalle(),
+            preVol: FauxServicePreVol(),
+          ),
+          horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(true)),
+        ],
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('avant-salle-hors-ligne')), findsOneWidget);
+      expect(find.byType(OfflineBanner), findsNothing);
     });
 
     testWidgets('FN-025 : sans motif du serveur, le refus reste generique', (
