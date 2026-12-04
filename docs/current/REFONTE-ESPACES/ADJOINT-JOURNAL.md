@@ -322,3 +322,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 08:55Z : #833 fusionnée (main d7d54016). 9 PR en conflit sur tool/libelles_sources.json seulement : #804, #805, #810, #812, #813, #814, #815, #816, #818. La recette --union de CLAUDE.md : 0 collision, mais elle laisse orphelines les clés supprimées par #818 (1) et #805 (5). Signalé au pilote (nombre corrigé de 10 à 9).
 
 - 08:54Z : règle du pilote (08:52) : avant toute fusion, la branche est mise à jour avec le main du moment, puis CI verte vérifiée job par job ; recette de conflit : strings*.g.dart = main puis slang, libelles = main puis --union, REGISTRE-LOTS = main. #805 sortie du brouillon mais « dirty », 15 commits de retard (base 2176cfa6) : rappel de mise à jour envoyé au pilote.
+
+- 08:55Z : #818 7e683033 : 13 contrôles verts sur 6ca6ddeb, mais « dirty », 14 commits de retard : rappel de mise à jour envoyé (plus la clé orpheline à retirer).
