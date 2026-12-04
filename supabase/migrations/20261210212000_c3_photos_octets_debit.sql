@@ -34,7 +34,14 @@
 -- production (porte des candidats de 20261129500000 comprise), memes
 -- signatures, droits inchanges.
 --
--- Additive : une fonction nouvelle et deux fonctions reecrites a l'identique
+-- Revue adverse finale du 04/12, point 1 : un contenu refuse par le serveur a
+-- la confirmation (en-tete different du type annonce) n'est pas un depot en
+-- cours, et le delai de 10 minutes ne doit pas l'empecher d'etre abandonne.
+-- `message_image_abandonner_contenu_refuse` l'abandonne sans delai ; elle n'est
+-- executable que par `service_role` (la fonction Edge, apres avoir lu
+-- l'en-tete des objets elle-meme), jamais par un compte.
+--
+-- Additive : deux fonctions nouvelles et deux fonctions reecrites a l'identique
 -- de signature, leurs droits, leurs commentaires. Sans BEGIN ni COMMIT de
 -- premier niveau. Mots d'effacement : aucun.
 
@@ -171,3 +178,43 @@ $function$;
 
 COMMENT ON FUNCTION public.message_image_annuler(uuid) IS
   'Abandonne le depot en attente de l''auteur (etat supprimee) ; refuse ImageDepotEnCours tant que le depot a moins de 10 minutes a l''horloge de la base (C3, verification du 04/12/2026, point 2).';
+
+-- Revue adverse finale du 04/12, point 1 : abandon d'un contenu refuse ---------
+-- Appelee par la fonction Edge `message-image-depot` (cle de service) SEULEMENT
+-- quand elle a lu elle-meme l'en-tete des objets R2 et constate qu'il ne
+-- correspond pas au type annonce. L'auteur vient du jeton verifie par la
+-- fonction Edge, jamais du corps de la requete. Pas de delai : le serveur a
+-- prouve que ce depot ne sera jamais une image valable.
+CREATE OR REPLACE FUNCTION public.message_image_abandonner_contenu_refuse(
+  p_image_id uuid,
+  p_auteur uuid
+)
+RETURNS boolean
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $function$
+DECLARE
+  v_n integer;
+BEGIN
+  IF p_image_id IS NULL OR p_auteur IS NULL THEN
+    RAISE EXCEPTION 'ImageParametresInvalides' USING ERRCODE = '22023';
+  END IF;
+  UPDATE public.com_message_images i
+     SET etat = 'supprimee', supprimee_le = pg_catalog.clock_timestamp()
+   WHERE i.id = p_image_id AND i.auteur = p_auteur AND i.etat = 'en_attente';
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n > 0;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.message_image_abandonner_contenu_refuse(uuid, uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.message_image_abandonner_contenu_refuse(uuid, uuid) TO service_role;
+DO $agent_ro_abandon$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'agent_ro') THEN
+    EXECUTE 'REVOKE ALL ON FUNCTION public.message_image_abandonner_contenu_refuse(uuid, uuid) FROM agent_ro';
+  END IF;
+END;
+$agent_ro_abandon$;
+
+COMMENT ON FUNCTION public.message_image_abandonner_contenu_refuse(uuid, uuid) IS
+  'Abandonne sans delai le depot en attente de l''auteur (etat supprimee) quand la fonction Edge a prouve que son contenu n''est pas l''image annoncee (C3, revue adverse finale du 04/12/2026, point 1). Executable par service_role seulement.';

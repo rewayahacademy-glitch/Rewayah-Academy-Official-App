@@ -15,7 +15,7 @@
 //
 // Refus : { error, code } avec un code lisible (voir docs/current/IMAGES-MESSAGERIE.md).
 
-import { enTetesCors, json } from '../_shared/clients.ts'
+import { clientService, enTetesCors, json } from '../_shared/clients.ts'
 import { appelantR2 } from '../_shared/r2/client_appelant.ts'
 import { stockageConfigure } from '../_shared/r2/domaines.ts'
 import {
@@ -181,14 +181,12 @@ async function confirmer(compte: Compte, corps: Record<string, unknown>): Promis
     const teteMiniature = await lireEnteteObjet(DOMAINE, cleMiniature)
     if (!teteImage || !teteMiniature) return refuser(refusDe('objet_introuvable'))
     if (!enteteConforme(mime, teteImage.octets) || !enteteConforme(mimeMiniature, teteMiniature.octets)) {
-      // Un contenu qui n'est pas l'image annoncee : les deux objets sont retires
-      // et le depot est abandonne. Si le retrait echoue, le depot reste « en
-      // attente » et la purge de nuit le reprend.
-      try {
-        await supprimerObjet(DOMAINE, cleImage)
-        await supprimerObjet(DOMAINE, cleMiniature)
-        await compte.sql.rpc('message_image_annuler', { p_image_id: id })
-      } catch { /* la purge reprendra */ }
+      // Un contenu qui n'est pas l'image annoncee : le serveur l'a prouve en
+      // lisant lui-meme l'en-tete. Les deux objets sont retires, puis le depot
+      // est abandonne SANS le delai de 10 minutes (ce n'est pas un envoi en
+      // cours), par la RPC reservee a la cle de service. Revue adverse finale
+      // du 04/12, point 1 : chaque echec est lu et journalise.
+      await abandonnerContenuRefuse(compte.id, id, cleImage, cleMiniature)
       journaliser({ domaine: DOMAINE, operation: 'depot', statut: 'refuse', ressource: id, dureeMs: Date.now() - debut })
       return refuser(refusDe('contenu_different'))
     }
@@ -223,6 +221,54 @@ async function confirmer(compte: Compte, corps: Record<string, unknown>): Promis
       dureeMs: Date.now() - debut,
     })
     return refuser(refusDe('stockage_indisponible'))
+  }
+}
+
+/// Abandonne un depot dont le serveur a prouve que le contenu n'est pas
+/// l'image annoncee. Les objets sont retires d'abord : si le retrait echoue, la
+/// ligne reste « en attente » et la purge de nuit (qui ne reprend que les
+/// lignes non supprimees) retire objets et ligne. Puis la ligne passe a
+/// « supprimee » par la RPC reservee a la cle de service (auteur lu dans le
+/// jeton, jamais dans le corps). Chaque echec est journalise avec sa cause.
+async function abandonnerContenuRefuse(
+  auteur: string,
+  id: string,
+  cleImage: string,
+  cleMiniature: string,
+): Promise<void> {
+  try {
+    await supprimerObjet(DOMAINE, cleImage)
+    await supprimerObjet(DOMAINE, cleMiniature)
+  } catch (erreur) {
+    journaliser({
+      domaine: DOMAINE,
+      operation: 'suppression',
+      statut: 'echec',
+      ressource: id,
+      classeErreur: (erreur as Error)?.name ?? 'inconnue',
+    })
+    return
+  }
+  try {
+    const { data, error } = await clientService().rpc('message_image_abandonner_contenu_refuse', {
+      p_image_id: id,
+      p_auteur: auteur,
+    })
+    if (error) {
+      console.error('message-image-depot : abandon du contenu refuse en echec', {
+        ressource: id,
+        code: error.code,
+        message: error.message,
+      })
+    } else if (data !== true) {
+      console.error('message-image-depot : abandon du contenu refuse sans ligne en attente', { ressource: id })
+    }
+  } catch (erreur) {
+    console.error('message-image-depot : abandon du contenu refuse impossible', {
+      ressource: id,
+      classeErreur: (erreur as Error)?.name ?? 'inconnue',
+      message: (erreur as Error)?.message ?? '',
+    })
   }
 }
 

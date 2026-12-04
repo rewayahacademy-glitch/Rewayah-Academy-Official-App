@@ -156,9 +156,23 @@ async function secours(
     'message_images_octets_debit',
     debitDe(demande.complete, lignes.length),
   )
-  const verdict = debit.error ? 'panne' : verdictDebit(debit.data)
+  // Revue adverse finale du 04/12, point 5 : un echec du debit vient de la
+  // BASE, pas de R2. Son code et son message vont aux journaux, et la reponse
+  // dit la cause vraie (refusBase), jamais « stockage indisponible ».
+  if (debit.error) {
+    console.error('images-secours debit en echec', {
+      ressource: filId,
+      code: debit.error.code,
+      message: debit.error.message,
+    })
+    return refuser(refusBase(debit.error))
+  }
+  const verdict = verdictDebit(debit.data)
   if (verdict === 'plafond') return refuser(refusDe('limite_lecture'))
-  if (verdict === 'panne') return refuser(refusDe('stockage_indisponible'))
+  if (verdict === 'panne') {
+    console.error('images-secours debit illisible', { ressource: filId, type: typeof debit.data })
+    return refuser(refusBase({ message: 'debit illisible' }))
+  }
 
   const debut = Date.now()
   const diag = diagNavigateur(corps.diag)

@@ -442,6 +442,52 @@ END $corr3$;
 RESET ROLE;
 
 -- ------------------------------------------------------------
+-- 5 ter. C3, revue adverse finale du 04/12, point 1 : un contenu refuse par
+-- le serveur a la confirmation s'abandonne SANS le delai de 10 minutes, par
+-- une RPC reservee a la cle de service (message_image_abandonner_contenu_refuse).
+-- ------------------------------------------------------------
+SELECT set_config('test.i4', (SELECT id::text FROM public.com_message_images
+                               WHERE message_id = current_setting('test.m4')::uuid), true);
+SELECT pg_temp.vrai(
+  NOT has_function_privilege('authenticated', 'public.message_image_abandonner_contenu_refuse(uuid, uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('anon', 'public.message_image_abandonner_contenu_refuse(uuid, uuid)', 'EXECUTE')
+  AND NOT has_function_privilege('public', 'public.message_image_abandonner_contenu_refuse(uuid, uuid)', 'EXECUTE')
+  AND has_function_privilege('service_role', 'public.message_image_abandonner_contenu_refuse(uuid, uuid)', 'EXECUTE')
+  AND (SELECT p.prosecdef AND p.proconfig = ARRAY['search_path=""'] FROM pg_catalog.pg_proc p
+        WHERE p.oid = 'public.message_image_abandonner_contenu_refuse(uuid, uuid)'::regprocedure),
+  'abandon du contenu refuse : service_role seulement, DEFINER, search_path vide');
+SELECT pg_temp.qui('c0000000-0000-4000-8000-0000000000d1','guardian');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.refus(pg_catalog.format(
+    'SELECT public.message_image_abandonner_contenu_refuse(%L::uuid, %L::uuid)',
+    current_setting('test.i4'), 'c0000000-0000-4000-8000-0000000000d1'),
+  '42501', 'un compte n''appelle pas l''abandon du contenu refuse, meme pour son propre depot');
+RESET ROLE;
+SET LOCAL ROLE service_role;
+SELECT pg_temp.refus($$SELECT public.message_image_abandonner_contenu_refuse(NULL, NULL)$$,
+  '22023', 'abandon du contenu refuse : parametres nuls refuses');
+SELECT pg_temp.vrai(NOT public.message_image_abandonner_contenu_refuse(
+    current_setting('test.i4')::uuid, 'c0000000-0000-4000-8000-0000000000d2'),
+  'abandon du contenu refuse : sans effet pour un autre que l''auteur');
+SELECT pg_temp.vrai(public.message_image_abandonner_contenu_refuse(
+    current_setting('test.i4')::uuid, 'c0000000-0000-4000-8000-0000000000d1')
+  AND NOT public.message_image_abandonner_contenu_refuse(
+    current_setting('test.i4')::uuid, 'c0000000-0000-4000-8000-0000000000d1'),
+  'abandon du contenu refuse : passe sous 10 minutes, une fois, sans effet ensuite');
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT etat = 'supprimee' AND supprimee_le IS NOT NULL AND confirmee_le IS NULL
+    AND cree_le > clock_timestamp() - interval '10 minutes'
+    FROM public.com_message_images WHERE id = current_setting('test.i4')::uuid),
+  'abandon du contenu refuse : depot de moins de 10 minutes passe a supprimee');
+SELECT pg_temp.qui('c0000000-0000-4000-8000-0000000000d1','guardian');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(NOT EXISTS (
+    SELECT 1 FROM jsonb_array_elements(public.com_lire_fil(current_setting('test.f1')::uuid) -> 'messages') e
+     WHERE e ->> 'id' = current_setting('test.m4')),
+  'abandon du contenu refuse : le message n''est plus rendu, pas meme a son auteur');
+RESET ROLE;
+
+-- ------------------------------------------------------------
 -- 6. Coeurs
 -- ------------------------------------------------------------
 SELECT pg_temp.qui('c0000000-0000-4000-8000-0000000000d1','guardian');
@@ -619,8 +665,8 @@ RESET ROLE;
 
 DO $fin$
 BEGIN
-  IF current_setting('test.com_n')::int <> 74 THEN
-    RAISE EXCEPTION 'ROUGE : % controles executes, 74 attendus', current_setting('test.com_n');
+  IF current_setting('test.com_n')::int <> 81 THEN
+    RAISE EXCEPTION 'ROUGE : % controles executes, 81 attendus', current_setting('test.com_n');
   END IF;
   RAISE NOTICE 'IMAGES-MESSAGERIE : % controles verts', current_setting('test.com_n');
 END $fin$;
