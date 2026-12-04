@@ -429,6 +429,11 @@ class _MessageLocal {
   /// Prete (reduite, miniature faite) : la place de l'image est connue.
   ImagePrete? prete;
 
+  /// C3 (revue adverse du 04/12, point 8) : la preparation en cours, gardee
+  /// apres sa borne : « Reessayer » l'attend de nouveau au lieu de relancer
+  /// une compression. Oubliee si elle echoue.
+  Future<ImagePrete>? preparation;
+
   /// L'envoi de l'image, de 0 a 1.
   final ValueNotifier<double> progression = ValueNotifier<double>(0);
 
@@ -514,6 +519,7 @@ class FilDiscussion extends StatefulWidget {
     this.onEnvoyerImage,
     this.onAnnulerImage,
     this.choisirImage = choisirImageSysteme,
+    this.preparer = preparerImage,
     this.deuxChoixPhoto,
     this.plusAnciens = false,
     this.onPlusAnciens,
@@ -555,6 +561,10 @@ class FilDiscussion extends StatefulWidget {
 
   /// Le choix d'une photo (le selecteur du systeme ; les tests le remplacent).
   final ChoixImage choisirImage;
+
+  /// La preparation d'une photo sur l'appareil ([preparerImage] ; les tests la
+  /// remplacent).
+  final Future<ImagePrete> Function(Uint8List source) preparer;
 
   /// Vrai : l'icone image ouvre deux choix (« Prendre une photo », « Choisir
   /// dans la galerie »). `null` : vrai sur Android et iOS hors navigateur.
@@ -1533,16 +1543,22 @@ class _FilDiscussionState extends State<FilDiscussion> {
             ImagePrete? prete = m.prete;
             if (prete == null) {
               debutEtapeEnvoiImage(EtapeEnvoiImage.preparation);
+              // C3 (revue adverse du 04/12, point 8) : « Reessayer » reprend la
+              // preparation deja en cours, jamais une seconde compression.
+              final Future<ImagePrete> preparation = m.preparation ??=
+                  widget.preparer(choisie)..ignore();
               try {
                 // C3 (revue du 04/12) : une preparation figee s'arrete a sa
-                // borne, avec sa phrase et « Reessayer ».
-                prete = m.prete = await preparerImage(choisie)
-                    .timeout(AppDelais.preparationImageMax);
+                // borne (TimeoutException), avec sa phrase et « Reessayer ».
+                prete = m.prete = await preparation.timeout(
+                  AppDelais.preparationImageMax,
+                );
               } on TimeoutException catch (e) {
                 echecEtapeEnvoiImage(EtapeEnvoiImage.preparation, e);
                 m.precision = t.com.messages.images.preparationBloquee;
                 rethrow;
               } on Object catch (e) {
+                m.preparation = null;
                 echecEtapeEnvoiImage(EtapeEnvoiImage.preparation, e);
                 rethrow;
               }

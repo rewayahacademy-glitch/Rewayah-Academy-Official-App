@@ -1506,6 +1506,60 @@ void main() {
         expect(classeErreurEnvoi(TimeoutException('x')), 'Timeout');
       },
     );
+
+    testWidgets('point 8 (revue adverse) : « Reessayer » apres une '
+        'preparation coupee reprend la preparation en cours, sans seconde '
+        'compression', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      final Completer<ImagePrete> preparation = Completer<ImagePrete>();
+      int preparations = 0;
+      int envois = 0;
+      await tester.pumpWidget(
+        hoteTheme(
+          FilDiscussion(
+            messages: const <MessageFil>[],
+            textes: textesFilCommunication(),
+            onEnvoyer: (String _) async {},
+            choisirImage: (SourceImage _) async => png,
+            preparer: (Uint8List _) {
+              preparations++;
+              return preparation.future;
+            },
+            deuxChoixPhoto: false,
+            onEnvoyerImage:
+                (String _, String _, ImagePrete _, ProgressionImage _) async {
+                  envois++;
+                },
+          ),
+          defilant: false,
+        ),
+      );
+      await tester.tap(find.byKey(FilDiscussion.cleImage));
+      await tester.pump();
+      await tester.pump(AppDelais.preparationImageMax);
+      await tester.pump();
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsOne);
+      await tester.tap(find.byKey(FilDiscussion.cleIconeEchec));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.com.socle.composants.composer.reessayer));
+      await tester.pump();
+      expect(preparations, 1, reason: 'aucune seconde compression');
+      preparation.complete(
+        ImagePrete(
+          octets: png,
+          mime: 'image/png',
+          largeur: 160,
+          hauteur: 100,
+          miniature: png,
+          mimeMiniature: 'image/png',
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(preparations, 1);
+      expect(envois, 1, reason: 'la preparation reprise part');
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+    });
   });
 }
 
