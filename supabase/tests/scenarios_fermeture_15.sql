@@ -23,8 +23,18 @@
 --   F10 deleteRoom en echec puis recommence une minute plus tard : le
 --       webhook de sortie qui arrive alors n'ecrit toujours rien (point 8) ;
 --   F11 le jeton d'un cours ne vit pas au-dela de l'heure de la coupure, et
---       la reponse porte fin_prevue_a et coupure_a (point 6) ;
---   F12 a une demi-seconde de la coupure, le jeton expire a la coupure ; a la coupure et apres, aucun jeton (point 6).
+--       la reponse porte fin_prevue_a et coupure_a (point 6) ; ttl entier,
+--       arrondi vers le bas (10 min avant la coupure : 600 s pile) ;
+--   F12 (arbitrage du 04/12 : la salle vit sur [ouverture, coupure[, et aucun
+--       jeton ne dure moins d'une seconde entiere ; livekit-server-sdk fait
+--       d'un ttl de 0 un jeton de six heures) : a coupure - 1,5 s et
+--       coupure - 1 s, jeton d'une seconde qui expire a la coupure (jamais
+--       arrondi au-dela) ; a coupure - 0,4 s, a la coupure et apres : refus
+--       « salle fermee » ;
+--   F13 l'observation d'un tuteur, budget presque epuise : une seconde
+--       restante donne un jeton d'une seconde ; zero, un refus « quota
+--       d'observation atteint » ; un budget large mais la coupure a 0,4 s :
+--       « salle fermee », pas un refus de quota.
 --
 -- Se rejoue sur un Postgres nu, apres stub_auth.sql et toutes les
 -- migrations. Tout est annule a la fin. Un echec leve 'F15 ROUGE : ...'.
@@ -284,7 +294,7 @@ values
   ('f150a000-0000-4000-8000-000000000011', 'f1500000-0000-4000-8000-000000000011',
    now() - interval '50 minutes', now() - interval '5 minutes', 'in_progress', 'standard'),
   ('f150a000-0000-4000-8000-000000000012', 'f1500000-0000-4000-8000-000000000012',
-   now() - interval '75 minutes', now() - interval '15 minutes' + interval '500 milliseconds',
+   now() - interval '75 minutes', now() - interval '15 minutes' + interval '1500 milliseconds',
    'in_progress', 'standard');
 update public.video_config set token_ttl_seconds = 3600;
 
@@ -299,8 +309,9 @@ begin
   if (v->>'expire_le')::timestamptz is distinct from v_coupure then
     raise exception 'F15 ROUGE F11 : le jeton vit jusqu''a %, la coupure est a %', v->>'expire_le', v_coupure;
   end if;
-  if (v->>'ttl_seconds')::int > 600 then
-    raise exception 'F15 ROUGE F11 : ttl % s au-dela de la coupure', v->>'ttl_seconds';
+  -- Dix minutes avant la coupure, un TTL d'une heure : 600 s pile, un entier.
+  if v->'ttl_seconds' is distinct from '600'::jsonb then
+    raise exception 'F15 ROUGE F11 : ttl % s, 600 attendues', v->>'ttl_seconds';
   end if;
   if (v->>'coupure_a')::timestamptz is distinct from v_coupure
      or (v->>'fin_prevue_a')::timestamptz is distinct from
@@ -316,41 +327,161 @@ declare
   v jsonb;
   v_coupure timestamptz := (select ended_at + make_interval(mins => public.app_config_int('grace_after_end_minutes', 15))
                               from public.sessions where id = 'f150a000-0000-4000-8000-000000000012');
+  v_ecart interval;
 begin
-  -- Une demi-seconde avant la coupure, un TTL d'une heure : le jeton expire
-  -- a la coupure, pas une heure plus tard.
+  -- Une seconde et demie avant la coupure, un TTL d'une heure : le jeton
+  -- vaut une seconde (arrondi vers le bas, jamais au-dela de la coupure) et
+  -- expire a la coupure.
   v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
          'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
   if (v->>'expire_le')::timestamptz is distinct from v_coupure
-     or (v->>'ttl_seconds')::int > 1 then
-    raise exception 'F15 ROUGE F12 : jeton jusqu''a % (ttl % s), la coupure est a %',
+     or v->'ttl_seconds' is distinct from '1'::jsonb then
+    raise exception 'F15 ROUGE F12 : a coupure - 1,5 s, jeton jusqu''a % (ttl % s), la coupure est a %',
       v->>'expire_le', v->>'ttl_seconds', v_coupure;
   end if;
-  -- A l'instant exact de la coupure, puis juste apres : refus net.
-  update public.sessions set ended_at = now() - interval '15 minutes'
+  -- Une seconde avant la coupure : accorde, une seconde entiere.
+  update public.sessions set ended_at = now() - interval '15 minutes' + interval '1 second'
    where id = 'f150a000-0000-4000-8000-000000000012';
-  begin
-    perform public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
-              'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
-    raise exception 'F15 ROUGE F12 : un jeton signe a l''instant de la coupure';
-  exception when check_violation then
-    if sqlerrm <> 'salle fermee' then
-      raise exception 'F15 ROUGE F12 : refus inattendu a la coupure : %', sqlerrm;
-    end if;
-  end;
-  update public.sessions set ended_at = now() - interval '15 minutes' - interval '1 millisecond'
-   where id = 'f150a000-0000-4000-8000-000000000012';
-  begin
-    perform public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
-              'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
-    raise exception 'F15 ROUGE F12 : un jeton signe apres la coupure';
-  exception when check_violation then
-    if sqlerrm <> 'salle fermee' then
-      raise exception 'F15 ROUGE F12 : refus inattendu : %', sqlerrm;
-    end if;
-  end;
-  raise notice 'F15 OK F12 : avant la coupure le jeton expire a la coupure ; a la coupure et apres, aucun jeton';
+  v_coupure := now() + interval '1 second';
+  v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
+         'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+  if (v->>'expire_le')::timestamptz is distinct from v_coupure
+     or v->'ttl_seconds' is distinct from '1'::jsonb then
+    raise exception 'F15 ROUGE F12 : a coupure - 1 s, jeton jusqu''a % (ttl % s), la coupure est a %',
+      v->>'expire_le', v->>'ttl_seconds', v_coupure;
+  end if;
+  -- 0,4 s avant la coupure, a l'instant exact, puis juste apres : refus net,
+  -- jamais un jeton de zero seconde.
+  foreach v_ecart in array array[interval '400 milliseconds', interval '0', interval '-1 millisecond'] loop
+    update public.sessions set ended_at = now() - interval '15 minutes' + v_ecart
+     where id = 'f150a000-0000-4000-8000-000000000012';
+    begin
+      v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
+             'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+      raise exception 'F15 ROUGE F12 : un jeton signe a coupure - % (ttl % s)', v_ecart, v->>'ttl_seconds';
+    exception when check_violation then
+      if sqlerrm <> 'salle fermee' then
+        raise exception 'F15 ROUGE F12 : refus inattendu a coupure - % : %', v_ecart, sqlerrm;
+      end if;
+    end;
+  end loop;
+  raise notice 'F15 OK F12 : a coupure - 1,5 s et - 1 s, jeton d''une seconde qui expire a la coupure ; a - 0,4 s, a la coupure et apres, salle fermee';
 end $$;
+
+-- F13 : un tuteur qui observe, budget presque epuise.
+insert into auth.users (id, email) values
+  ('f1500000-0000-4000-8000-000000000013', 'f15-t13@example.test'),
+  ('f1500000-0000-4000-8000-0000000000f1', 'f15-tuteur@example.test'),
+  ('f1500000-0000-4000-8000-0000000000c1', 'f15-enfant@example.test');
+insert into public.households (id, timezone) values
+  ('f150ffff-0000-4000-8000-000000000013', 'Europe/Paris');
+insert into public.profiles
+  (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+values
+  ('f1500000-0000-4000-8000-000000000013', 'TEACH-F15-00013', 'teacher', null, 'Samir', 'Test', 'provisional_active', 'male'),
+  ('f1500000-0000-4000-8000-0000000000f1', 'GUARD-F15-000F1', 'guardian',
+   'f150ffff-0000-4000-8000-000000000013', 'Tuteur', 'Test', 'active', 'male'),
+  ('f1500000-0000-4000-8000-0000000000c1', 'STUD-F15-0000C1', 'student',
+   'f150ffff-0000-4000-8000-000000000013', 'Enfant', 'Test', 'active', 'male');
+insert into public.teacher_profiles (profile_id, kyc_status) values
+  ('f1500000-0000-4000-8000-000000000013', 'approved');
+insert into public.app_config (key, value) values
+  ('observation.activee', 'true'::jsonb),
+  ('observation.ouverture_parents', 'true'::jsonb),
+  ('observation.max_visits_per_session', '2'::jsonb),
+  ('observation.max_seconds_per_visit', '120'::jsonb),
+  ('observation.max_total_seconds', '240'::jsonb)
+on conflict (key) do update set value = excluded.value;
+insert into public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
+values ('f150c1a5-0000-4000-8000-000000000013', 'f1500000-0000-4000-8000-000000000013',
+        'enfant', 5, 'F15 classe',
+        pg_catalog.date_part('isodow', pg_catalog.now() at time zone 'UTC' + interval '3 days')::smallint,
+        9, 'UTC');
+insert into public.groupe_membres (groupe_id, student_id) values
+  ('f150c1a5-0000-4000-8000-000000000013', 'f1500000-0000-4000-8000-0000000000c1');
+insert into public.sessions (id, teacher_id, started_at, ended_at, session_type, groupe_id, join_opens_at)
+values ('f150a000-0000-4000-8000-000000000013', 'f1500000-0000-4000-8000-000000000013',
+        now() - interval '30 minutes', now() + interval '30 minutes',
+        'child', 'f150c1a5-0000-4000-8000-000000000013', now() - interval '40 minutes');
+
+select set_config('request.jwt.claim.sub', 'f1500000-0000-4000-8000-0000000000f1', true);
+select set_config('request.jwt.claims', pg_catalog.jsonb_build_object(
+  'sub', 'f1500000-0000-4000-8000-0000000000f1',
+  'app_metadata', pg_catalog.jsonb_build_object(
+    'role', 'guardian', 'household_id', 'f150ffff-0000-4000-8000-000000000013'))::text, true);
+set local role authenticated;
+do $$
+declare
+  v jsonb;
+begin
+  v := public.entrer_observation('f150a000-0000-4000-8000-000000000013', 'guardian_observer');
+  if not coalesce((v->>'autorise')::boolean, false) then
+    raise exception 'F15 ROUGE F13 : le tuteur n''entre pas : %', v;
+  end if;
+end $$;
+reset role;
+
+do $$
+declare
+  v jsonb;
+  v_coupure timestamptz;
+begin
+  -- 119 s deja vues sur 120 permises : une seconde restante, un jeton d'une
+  -- seconde, jamais de zero.
+  update public.guardian_session_visit set entered_at = now() - interval '119 seconds'
+   where session_id = 'f150a000-0000-4000-8000-000000000013' and left_at is null;
+  if (public.budget_observation('f150a000-0000-4000-8000-000000000013')->>'restant_secondes')::int <> 1 then
+    raise exception 'F15 ROUGE F13 : budget % au lieu d''une seconde',
+      public.budget_observation('f150a000-0000-4000-8000-000000000013');
+  end if;
+  v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000013',
+         'f1500000-0000-4000-8000-0000000000f1', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+  if v->'ttl_seconds' is distinct from '1'::jsonb
+     or (v->>'expire_le')::timestamptz is distinct from now() + interval '1 second'
+     or v->>'role' is distinct from 'guardian_observer' then
+    raise exception 'F15 ROUGE F13 : une seconde restante donne % (ttl % s)', v->>'expire_le', v->>'ttl_seconds';
+  end if;
+  -- 120 s vues : plus rien, refus de quota.
+  update public.guardian_session_visit set entered_at = now() - interval '120 seconds'
+   where session_id = 'f150a000-0000-4000-8000-000000000013' and left_at is null;
+  begin
+    v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000013',
+           'f1500000-0000-4000-8000-0000000000f1', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+    raise exception 'F15 ROUGE F13 : un jeton signe sans budget (ttl % s)', v->>'ttl_seconds';
+  exception when check_violation then
+    if sqlerrm not like 'quota d''observation atteint%' then
+      raise exception 'F15 ROUGE F13 : refus inattendu sans budget : %', sqlerrm;
+    end if;
+  end;
+  -- Un budget large, mais la coupure dans 0,4 s : la salle est fermee, ce
+  -- n'est pas le quota du tuteur.
+  update public.guardian_session_visit set entered_at = now()
+   where session_id = 'f150a000-0000-4000-8000-000000000013' and left_at is null;
+  update public.sessions set ended_at = now() - interval '15 minutes' + interval '400 milliseconds'
+   where id = 'f150a000-0000-4000-8000-000000000013';
+  begin
+    v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000013',
+           'f1500000-0000-4000-8000-0000000000f1', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+    raise exception 'F15 ROUGE F13 : un jeton de tuteur signe a coupure - 0,4 s (ttl % s)', v->>'ttl_seconds';
+  exception when check_violation then
+    if sqlerrm <> 'salle fermee' then
+      raise exception 'F15 ROUGE F13 : a coupure - 0,4 s, refus % au lieu de salle fermee', sqlerrm;
+    end if;
+  end;
+  -- La coupure dans 1 s, budget large : une seconde, a la coupure.
+  update public.sessions set ended_at = now() - interval '15 minutes' + interval '1 second'
+   where id = 'f150a000-0000-4000-8000-000000000013';
+  v_coupure := now() + interval '1 second';
+  v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000013',
+         'f1500000-0000-4000-8000-0000000000f1', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+  if v->'ttl_seconds' is distinct from '1'::jsonb
+     or (v->>'expire_le')::timestamptz is distinct from v_coupure then
+    raise exception 'F15 ROUGE F13 : tuteur a coupure - 1 s : % (ttl % s)', v->>'expire_le', v->>'ttl_seconds';
+  end if;
+  raise notice 'F15 OK F13 : tuteur, une seconde restante = jeton d''une seconde ; zero = quota atteint ; coupure a 0,4 s = salle fermee ; a 1 s = une seconde';
+end $$;
+select set_config('request.jwt.claims', '', true);
+select set_config('request.jwt.claim.sub', '', true);
 
 -- F8 : les droits.
 do $$
