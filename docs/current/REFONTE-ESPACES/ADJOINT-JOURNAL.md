@@ -344,3 +344,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 
 ## 04/12 09:28Z (tour)
 - main d7d54016. Prêtes signalées : #805, #814, #816, #818. Mises à jour avec main, CI en cours : #804 679b2d0e, #812 6e04ec86, #813 4f5860e4, #819 f76c1ced. Restent : #810 (dirty, et lot 3), #815 (dirty), #821 (14 de retard).
+
+- 09:44Z : #804 679b2d0e (777cdbc4 + fusion de d7d54016) : 13 contrôles verts, clean, 0 retard, libelles trié. Signalée prête. #812, #813 et #819 : un lot encore en cours chacune.
