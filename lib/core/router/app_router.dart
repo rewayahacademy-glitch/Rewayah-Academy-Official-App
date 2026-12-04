@@ -264,6 +264,7 @@ import '../../features/journee/journee_page.dart';
 import '../../features/juridique/juridique_pages.dart';
 import '../../features/juridique/textes_juridiques.dart';
 import '../../features/mfa_controleur/mfa_controleur_page.dart';
+import '../../features/nos_enseignants/routes_nos_enseignants.dart';
 import '../../features/notifications/halo_salle.dart';
 import '../../features/notifications/non_lues.dart';
 import '../../features/notifications/notifications_page.dart';
@@ -882,6 +883,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             onRetour: () => GoRouter.of(context).go(Routes.compte),
           ),
         ),
+      ),
+      // NOS-ENSEIGNANTS (directeur, 03/12/2026) : la page des enseignants,
+      // pour l'eleve et la direction (le tuteur l'a sous `/tuteur/compte`).
+      ...routesNosEnseignants(
+        chemin: RoutesNosEnseignants.liste,
+        cheminAbsolu: RoutesNosEnseignants.liste,
+        retour: Routes.compte,
+        habiller: (Widget page) => _CoquilleSecondaire(child: page),
       ),
       GoRouteSure(
         path: Routes.compteProfils,
@@ -1619,6 +1628,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     pageBuilder: glissee(
                       (GoRouterState _) => const AccordSortiesPage(),
                     ),
+                  ),
+                  // NOS-ENSEIGNANTS (directeur, 03/12/2026).
+                  ...routesNosEnseignants(
+                    chemin: RoutesNosEnseignants.segment,
+                    cheminAbsolu: RoutesNosEnseignants.listeTuteur,
+                    retour: Routes.tuteurCompte,
                   ),
                   GoRouteSure(
                     path: 'mes-donnees',
@@ -3524,6 +3539,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                 eleveId: billet?.eleveId,
                 interfaceGuidee: billet?.interfaceGuidee ?? false,
                 retour: billet?.retour,
+                tutoiement: billet?.tutoiement ?? false,
               ),
             ),
           );

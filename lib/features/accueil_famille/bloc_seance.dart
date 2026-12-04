@@ -19,7 +19,8 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
+import '../../core/video/pre_vol.dart'
+    show seuilOuvertureSalle, seuleAvantSalleOuverte;
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/selecteur_profils.dart';
@@ -193,6 +194,17 @@ class AffichageSeance {
   /// negatif.
   final Duration? restant;
 
+  /// C1-FENETRE : de T-20 a T-5, seule l'avant-salle est ouverte (essai de la
+  /// camera et du micro) ; la classe ouvre a T-5. Les etiquettes le disent
+  /// (« Essai possible »), jamais « Salle ouverte ».
+  bool get essaiSeulement =>
+      etat == EtatSeanceFamille.salleOuverte && seuleAvantSalleOuverte(restant);
+
+  /// Le mot court de la phase « salle ouverte », juste a chaque minute.
+  String get salleCourt => essaiSeulement
+      ? t.avantSalle.phaseCourt
+      : LibellesGroupe.salleOuverteCourt;
+
   /// L'heure de debut : rendue par le serveur, sinon celle de l'appareil.
   final String heure;
 
@@ -282,8 +294,8 @@ class AffichageSeance {
   /// horaire incertain : une pastille n'y dirait rien de sur).
   ({String libelle, TonEtat ton})? get pastille => switch (etat) {
     EtatSeanceFamille.salleOuverte => (
-      libelle: LibellesGroupe.salleOuverteCourt,
-      ton: TonEtat.succes,
+      libelle: salleCourt,
+      ton: essaiSeulement ? TonEtat.neutre : TonEtat.succes,
     ),
     EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => (
       libelle: LibellesGroupe.enDirect,
@@ -309,7 +321,8 @@ class AffichageSeance {
     final e = t.tuteur.accueil.etatCourt;
     return switch (etat) {
       EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => e.enDirect,
-      EtatSeanceFamille.salleOuverte => e.salleOuverte,
+      EtatSeanceFamille.salleOuverte =>
+        essaiSeulement ? t.avantSalle.phaseCourt : e.salleOuverte,
       EtatSeanceFamille.aVenir => _dans(restant),
       EtatSeanceFamille.annulee ||
       EtatSeanceFamille.annuleeTardive => e.annulee,
@@ -321,6 +334,7 @@ class AffichageSeance {
 
   /// Le point de statut du selecteur, toujours double par [etatCourt].
   PointStatut get point => switch (etat) {
+    EtatSeanceFamille.salleOuverte when essaiSeulement => PointStatut.neutre,
     EtatSeanceFamille.enDirect ||
     EtatSeanceFamille.prolongee ||
     EtatSeanceFamille.salleOuverte => PointStatut.succes,

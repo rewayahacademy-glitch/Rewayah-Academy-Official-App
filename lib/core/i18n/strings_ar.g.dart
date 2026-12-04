@@ -137,6 +137,10 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$nomsDoubles$ar nomsDoubles = _Traductions$nomsDoubles$ar._(_root);
 	@override late final _Traductions$vitrine$ar vitrine = _Traductions$vitrine$ar._(_root);
 	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
+	@override late final _Traductions$guideCandidat$ar guideCandidat = _Traductions$guideCandidat$ar._(_root);
+	@override late final _Traductions$avantSalle$ar avantSalle = _Traductions$avantSalle$ar._(_root);
+	@override late final _Traductions$videoSobre$ar videoSobre = _Traductions$videoSobre$ar._(_root);
+	@override late final _Traductions$nosEnseignants$ar nosEnseignants = _Traductions$nosEnseignants$ar._(_root);
 	@override late final _Traductions$horairesMinutes$ar horairesMinutes = _Traductions$horairesMinutes$ar._(_root);
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 }
@@ -482,6 +486,7 @@ class _Traductions$salle$ar extends Traductions$salle$fr {
 	@override String get ouverteAilleurs => 'هذا الحساب موجود في القاعة على جهاز آخر';
 	@override String get ouverteAilleursDetail => 'اخرج من القاعة على الجهاز الآخر، أو اضغط «إعادة المحاولة» للانضمام من هنا: سيخرج الجهاز الآخر من القاعة.';
 	@override late final _Traductions$salle$fermeture$ar fermeture = _Traductions$salle$fermeture$ar._(_root);
+	@override late final _Traductions$salle$finSeance$ar finSeance = _Traductions$salle$finSeance$ar._(_root);
 	@override late final _Traductions$salle$gestes$ar gestes = _Traductions$salle$gestes$ar._(_root);
 	@override String get seulEnseignant => 'لم يصل معلمك بعد';
 	@override String get seulEnseignantDetail => 'ابقَ على هذه الشاشة: تبدأ الحصة فور دخول معلمك.';
@@ -624,6 +629,7 @@ class _Traductions$compte$ar extends Traductions$compte$fr {
 	@override String get accessibilite => 'إمكانية الوصول';
 	@override String get animations => 'تقليل الحركة';
 	@override String get animationsDetail => 'يحدّ من الحركة على الشاشة';
+	@override late final _Traductions$compte$mouvementEtat$ar mouvementEtat = _Traductions$compte$mouvementEtat$ar._(_root);
 	@override String get effets => 'تقليل المؤثرات';
 	@override String get effetsDetail => 'يحدّ من الشفافية والظلال';
 	@override String get lisibiliteDetail => 'حجم النص يتبع إعداد جهازك.';
@@ -1245,7 +1251,7 @@ class _Traductions$attente$ar extends Traductions$attente$fr {
 	@override String get suspendu => 'حسابك موقوف.';
 	@override String get contacterAcademie => 'التواصل مع الأكاديمية';
 	@override String deposeLe({required Object date}) => 'أُودع في ⁨${date}⁩';
-	@override String get delai => 'يستغرق التحقق عادة أقل من 48 ساعة.';
+	@override String get delai => 'ستكتب إليك الإدارة حين ينتهي التحقق.';
 	@override String get aFournir => 'للتقديم';
 	@override String get pieceIdentite => 'وثيقة هوية';
 	@override String get signatureContrat => 'توقيع العقد';
@@ -2964,6 +2970,120 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	@override late final _Traductions$cy$regles$ar regles = _Traductions$cy$regles$ar._(_root);
 }
 
+// Path: guideCandidat
+class _Traductions$guideCandidat$ar extends Traductions$guideCandidat$fr {
+	_Traductions$guideCandidat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'دليل المعلّم';
+	@override String get phrase => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.';
+	@override String get lu => 'مقروء';
+	@override String get pasLu => 'لم يُقرأ بعد';
+	@override String get lire => 'اقرأ الدليل';
+	@override String get relire => 'أعد قراءة الدليل';
+}
+
+// Path: avantSalle
+class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
+	_Traductions$avantSalle$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'قبل الحصة';
+	@override String get heureInconnue => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
+	@override String get demanderEntree => 'طلب الدخول';
+	@override late final _Traductions$avantSalle$tu$ar tu = _Traductions$avantSalle$tu$ar._(_root);
+	@override String get essayerBouton => 'تجربة الكاميرا والميكروفون';
+	@override String essayerAvec({required Object prenom}) => 'تجربة الكاميرا والميكروفون مع ⁨${prenom}⁩';
+	@override String essayerLecteur({required Object classe}) => '⁨${classe}⁩: تجربة الكاميرا والميكروفون قبل الفتح';
+	@override String get phaseCourt => 'التجربة متاحة';
+	@override String phaseLigne({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩';
+	@override String get haloTitre => 'يمكنك تجربة الكاميرا والميكروفون';
+	@override String carteOuvre({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح القاعة في ⁨${classe}⁩.';
+	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.';
+	@override String get intro => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.';
+	@override String get introSansEssai => 'القاعة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.';
+	@override String get introEncadrement => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الصف: لا أحد يراك ولا يسمعك.';
+	@override late final _Traductions$avantSalle$conseilsEncadrement$ar conseilsEncadrement = _Traductions$avantSalle$conseilsEncadrement$ar._(_root);
+	@override String get retour => 'رجوع';
+	@override String ouvreA({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩';
+	@override String get dansUneMinute => 'بعد أقل من دقيقة';
+	@override String dansMinutes({required Object n}) => 'بعد ⁨${n}⁩ د';
+	@override String get ouverte => 'القاعة مفتوحة.';
+	@override String get rejoindre => 'الانضمام إلى القاعة';
+	@override String get horsLigne => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.';
+	@override String get revenirAvant => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.';
+	@override String get essaiTitre => 'الكاميرا والميكروفون';
+	@override String get essaiRien => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.';
+	@override String get essayer => 'تجربة الكاميرا والميكروفون';
+	@override String get essaiOuverture => 'جارٍ فتح الكاميرا والميكروفون…';
+	@override String get essaiRefus => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.';
+	@override String get essaiAucunMicro => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.';
+	@override String get reessayer => 'إعادة المحاولة';
+	@override String get cameraAucune => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.';
+	@override String get cameraRefusee => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.';
+	@override String get microTitre => 'مستوى الميكروفون';
+	@override String get microParlez => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.';
+	@override String get changerCamera => 'تغيير الكاميرا';
+	@override String get changerMicro => 'تغيير الميكروفون';
+	@override String cameraNumero({required Object n}) => 'الكاميرا ⁨${n}⁩';
+	@override String microNumero({required Object n}) => 'الميكروفون ⁨${n}⁩';
+	@override String get arreter => 'إيقاف التجربة';
+	@override String get conseilTitre => 'نصيحة براكسيس';
+	@override String get conseilSuivant => 'النصيحة التالية';
+	@override late final _Traductions$avantSalle$conseils$ar conseils = _Traductions$avantSalle$conseils$ar._(_root);
+}
+
+// Path: videoSobre
+class _Traductions$videoSobre$ar extends Traductions$videoSobre$fr {
+	_Traductions$videoSobre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get imageNonEnvoyeeTitre => 'صورتك لا تُرسَل أثناء المشاركة';
+	@override String get imageNonEnvoyeePartage => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.';
+	@override String get imageNonEnvoyeeTitreTutoie => 'صورتك لا تُرسَل أثناء المشاركة';
+	@override String get imageNonEnvoyeePartageTutoie => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.';
+	@override String get imageNonEnvoyee => 'الصورة لا تُرسَل';
+	@override String get envoyerImage => 'أرسل صورتك من جديد';
+	@override String get envoyerImageTutoie => 'أرسل صورتك من جديد';
+	@override String get imageARenvoyerTitre => 'صورتك لا تُرسَل';
+	@override String get imageARenvoyer => 'المس الكاميرا لإرسال صورتك من جديد.';
+	@override String get imageARenvoyerTitreTutoie => 'صورتك لا تُرسَل';
+	@override String get imageARenvoyerTutoie => 'المس الكاميرا لإرسال صورتك من جديد.';
+}
+
+// Path: nosEnseignants
+class _Traductions$nosEnseignants$ar extends Traductions$nosEnseignants$fr {
+	_Traductions$nosEnseignants$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'معلّمونا';
+	@override String get intro => 'معلّمو الأكاديمية. اضغط على شخص لقراءة تعريفه.';
+	@override String get ligne => 'معلّمونا';
+	@override String get ligneDetail => 'معلّمو الأكاديمية ولغاتهم ومسيرتهم';
+	@override String get recherche => 'البحث عن اسم أول';
+	@override late final _Traductions$nosEnseignants$filtres$ar filtres = _Traductions$nosEnseignants$filtres$ar._(_root);
+	@override late final _Traductions$nosEnseignants$statut$ar statut = _Traductions$nosEnseignants$statut$ar._(_root);
+	@override late final _Traductions$nosEnseignants$col$ar col = _Traductions$nosEnseignants$col$ar._(_root);
+	@override String get suite => 'عرض المعلّمين التالين';
+	@override String get suiteErreur => 'تعذّرت قراءة المعلّمين التالين. أعد المحاولة بعد لحظات.';
+	@override String get vide => 'لا يوجد معلّم للتعريف به حاليًا';
+	@override String get videDetail => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية.';
+	@override String get videRecherche => 'لا أحد يطابق هذه المعايير';
+	@override String get videRechercheDetail => 'غيّر البحث أو أزل عامل تصفية.';
+	@override String get effacer => 'مسح الكل';
+	@override String get erreur => 'تعذّرت قراءة قائمة المعلّمين. أعد المحاولة بعد لحظات.';
+	@override String get indisponible => 'هذه الصفحة مخصّصة للأسر والطلاب والإدارة.';
+	@override late final _Traductions$nosEnseignants$fiche$ar fiche = _Traductions$nosEnseignants$fiche$ar._(_root);
+}
+
 // Path: horairesMinutes
 class _Traductions$horairesMinutes$ar extends Traductions$horairesMinutes$fr {
 	_Traductions$horairesMinutes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -4640,6 +4760,40 @@ class _Traductions$salle$fermeture$ar extends Traductions$salle$fermeture$fr {
 	@override String get seanceTermineeDetail => 'أُغلقت القاعة. يمكنك العودة إلى الصفحة الرئيسية.';
 }
 
+// Path: salle.finSeance
+class _Traductions$salle$finSeance$ar extends Traductions$salle$finSeance$fr {
+	_Traductions$salle$finSeance$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get entendreCloche => 'استمع إلى الجرس';
+	@override String get finieTitre => 'انتهت الحصة.';
+	@override String fermeA({required Object heure}) => 'تُغلق القاعة الساعة ⁨${heure}⁩.';
+	@override String fermeDansTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'تُغلق القاعة بعد أقل من دقيقة',
+		one: 'تُغلق القاعة بعد دقيقة واحدة',
+		two: 'تُغلق القاعة بعد دقيقتين',
+		few: 'تُغلق القاعة بعد ⁨${n}⁩ دقائق',
+		many: 'تُغلق القاعة بعد ⁨${n}⁩ دقيقةً',
+		other: 'تُغلق القاعة بعد ⁨${n}⁩ دقيقة',
+	);
+	@override String get fermeDansMoinsUneMinute => 'تُغلق القاعة بعد أقل من دقيقة';
+	@override String fermeDansCinq({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للفصل كله.';
+	@override String compteTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'تُغلق القاعة الآن',
+		one: 'تُغلق القاعة بعد ثانية واحدة',
+		two: 'تُغلق القاعة بعد ثانيتين',
+		few: 'تُغلق القاعة بعد ⁨${n}⁩ ثوانٍ',
+		many: 'تُغلق القاعة بعد ⁨${n}⁩ ثانيةً',
+		other: 'تُغلق القاعة بعد ⁨${n}⁩ ثانية',
+	);
+	@override String get compteEnseignant => 'بعدها تُفتح شاشتك لنهاية الحصة.';
+	@override String get compteClasse => 'الحصة تنتهي.';
+	@override String get compteSemantique => 'تُغلق القاعة بعد أقل من دقيقة.';
+	@override String get coupureTitre => 'القاعة تُغلق الآن.';
+}
+
 // Path: salle.gestes
 class _Traductions$salle$gestes$ar extends Traductions$salle$gestes$fr {
 	_Traductions$salle$gestes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -5257,7 +5411,7 @@ class _Traductions$enseignant$photo$ar extends Traductions$enseignant$photo$fr {
 
 	// Translations
 	@override String get titre => 'الصورة المهنية';
-	@override String get aide => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. تراها أسر طلابك.';
+	@override String get aide => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. داخل التطبيق، تراها الأسر والطلاب في صفحة «معلّمونا» وفي فصولك.';
 	@override String get obligatoireLecteur => 'الصورة إلزامية';
 	@override String get voile => 'تُقبل الصورة بالنقاب.';
 	@override String get notice => 'لا تستخدم بطاقة هويتك.';
@@ -5697,6 +5851,20 @@ class _Traductions$compte$doubleVerification$ar extends Traductions$compte$doubl
 	@override String get activeeTitre => 'التحقق المزدوج مفعّل';
 	@override String get activeePhrase => 'سيُطلب منك رمز تطبيق المصادقة عند إجراء حساس، مرة واحدة في كل دخول.';
 	@override late final _Traductions$compte$doubleVerification$feuille$ar feuille = _Traductions$compte$doubleVerification$feuille$ar._(_root);
+}
+
+// Path: compte.mouvementEtat
+class _Traductions$compte$mouvementEtat$ar extends Traductions$compte$mouvementEtat$fr {
+	_Traductions$compte$mouvementEtat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get systeme => 'جهازك يطلب الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.';
+	@override String get reduceMotion => 'جهازك يطلب الحدّ من الحركة: التطبيق يحدّ من الرسوم المتحركة.';
+	@override String get preference => 'اخترتَ في هذا التطبيق الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.';
+	@override String get deuxSources => 'جهازك واختيارك في هذا التطبيق يطلبان معًا الحدّ من الرسوم المتحركة: التطبيق يحدّ منها. ما دام الجهاز يطلب ذلك، فإيقاف اختيارك لا يغيّر شيئًا.';
+	@override String get aucune => 'لم يُكتشف في هذا الجهاز أيّ طلب للحدّ من الرسوم المتحركة: التطبيق يعرضها.';
 }
 
 // Path: compte.roles
@@ -9944,6 +10112,7 @@ class _Traductions$connexion$code$ar extends Traductions$connexion$code$fr {
 	@override String get erreurLongueur => 'ينقصك بعض الأرقام: الرمز من 6 أرقام. انسخه من أحدث رسالة.';
 	@override String get erreurCode => 'هذا الرمز غير صحيح أو لم يعد صالحًا. تحقق من أحدث رسالة، أو اطلب رابطًا جديدًا.';
 	@override String get erreurReseau => 'لم تتم عملية التحقق، ربما بسبب انقطاع الاتصال. حاول مرة أخرى بعد قليل.';
+	@override String get sansSuite => 'تم قبول الرمز، لكن الصفحة لم تُفتح. أعد تحميل الصفحة للدخول، دون إدخال رمز جديد.';
 }
 
 // Path: connexion.invitationFoyer
@@ -13856,7 +14025,7 @@ class _Traductions$suiviAttente$presentation$ar extends Traductions$suiviAttente
 
 	// Translations
 	@override String get titre => 'ما تراه الأسر عنك';
-	@override String get phrase => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.';
+	@override String get phrase => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.';
 	@override String get montrer => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة';
 	@override String get paysOrigine => 'بلد الأصل';
 	@override String get paysResidence => 'بلد الإقامة';
@@ -15844,6 +16013,126 @@ class _Traductions$cy$regles$ar extends Traductions$cy$regles$fr {
 	@override String get lien => 'قواعد الطالب';
 	@override String titre({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩';
 	@override String get fermer => 'إغلاق';
+}
+
+// Path: avantSalle.tu
+class _Traductions$avantSalle$tu$ar extends Traductions$avantSalle$tu$fr {
+	_Traductions$avantSalle$tu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get revenirAvant => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.';
+	@override String get intro => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.';
+	@override String get essaiTitre => 'الكاميرا والميكروفون';
+	@override String get microTitre => 'مستوى الميكروفون';
+	@override String get essaiRien => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.';
+	@override String get essaiRefus => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.';
+	@override String get essaiAucunMicro => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.';
+	@override String get cameraAucune => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.';
+	@override String get cameraRefusee => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.';
+	@override String get microParlez => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.';
+	@override String get horsLigne => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.';
+	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.';
+	@override String get heureInconnue => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
+	@override late final _Traductions$avantSalle$tu$conseils$ar conseils = _Traductions$avantSalle$tu$conseils$ar._(_root);
+}
+
+// Path: avantSalle.conseilsEncadrement
+class _Traductions$avantSalle$conseilsEncadrement$ar extends Traductions$avantSalle$conseilsEncadrement$fr {
+	_Traductions$avantSalle$conseilsEncadrement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ecouteurs => 'بالسماعات لا يسمع الصف أي صدى.';
+	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى الصف وجهك.';
+}
+
+// Path: avantSalle.conseils
+class _Traductions$avantSalle$conseils$ar extends Traductions$avantSalle$conseils$fr {
+	_Traductions$avantSalle$conseils$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get calme => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.';
+	@override String get ecouteurs => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.';
+	@override String get eau => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.';
+	@override String get posture => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.';
+	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.';
+	@override String get batterie => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.';
+	@override String get page => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.';
+	@override String get chaqueJour => 'المراجعة القليلة كل يوم أنفع من المراجعة الطويلة مرة واحدة.';
+	@override String get voixHaute => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.';
+	@override String get deMemoire => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.';
+	@override String get sommeil => 'النوم يساعد على تثبيت ما تعلّمته خلال اليوم.';
+}
+
+// Path: nosEnseignants.filtres
+class _Traductions$nosEnseignants$filtres$ar extends Traductions$nosEnseignants$filtres$fr {
+	_Traductions$nosEnseignants$filtres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get genre => 'الجنس';
+	@override String get tousGenres => 'الكل';
+	@override String get femmes => 'نساء';
+	@override String get hommes => 'رجال';
+	@override String get langue => 'اللغة';
+	@override String get toutesLangues => 'كل اللغات';
+	@override String get pays => 'البلد';
+	@override String get tousPays => 'كل البلدان';
+}
+
+// Path: nosEnseignants.statut
+class _Traductions$nosEnseignants$statut$ar extends Traductions$nosEnseignants$statut$fr {
+	_Traductions$nosEnseignants$statut$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get academie => 'معلّم في الأكاديمية';
+	@override String get academieF => 'معلّمة في الأكاديمية';
+}
+
+// Path: nosEnseignants.col
+class _Traductions$nosEnseignants$col$ar extends Traductions$nosEnseignants$col$fr {
+	_Traductions$nosEnseignants$col$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get personne => 'الاسم الأول';
+	@override String get langues => 'اللغات';
+}
+
+// Path: nosEnseignants.fiche
+class _Traductions$nosEnseignants$fiche$ar extends Traductions$nosEnseignants$fiche$fr {
+	_Traductions$nosEnseignants$fiche$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'التعريف';
+	@override String get langues => 'اللغات';
+	@override String get pays => 'البلد';
+	@override String get genre => 'الجنس';
+	@override String get femme => 'امرأة';
+	@override String get homme => 'رجل';
+	@override String get mot => 'كلمة التعريف';
+	@override String get parcours => 'المسار القرآني المصرَّح به';
+	@override String get parcoursDetail => 'ما صرّح به المعلّم عند انضمامه إلى الأكاديمية.';
+	@override String get memorisation => 'الحفظ';
+	@override String get lecture => 'القراءة والتجويد';
+	@override String get riwayat => 'الروايات';
+	@override String get ijaza => 'الإجازة';
+	@override late final _Traductions$nosEnseignants$fiche$lectureValeurs$ar lectureValeurs = _Traductions$nosEnseignants$fiche$lectureValeurs$ar._(_root);
+	@override String get introuvable => 'لم يعد هذا الشخص معروضًا في الصفحة.';
+	@override String get introuvableDetail => 'ربما غادر الأكاديمية.';
+	@override String get retour => 'العودة إلى معلّمينا';
+	@override String get erreur => 'تعذّرت قراءة التعريف. أعد المحاولة بعد لحظات.';
 }
 
 // Path: commun.etats.recharge1
@@ -18761,6 +19050,11 @@ class _Traductions$com$messages$images$ar extends Traductions$com$messages$image
 	@override String get enregistrer => 'حفظ الصورة';
 	@override String get enregistree => 'اكتمل تنزيل الصورة';
 	@override String get enregistrementEchec => 'حفظ الصورة غير مؤكد. رفض جهازك أو متصفحك الملف: حاول مرة أخرى بعد لحظة.';
+	@override String get enregistrementServeur => 'لم يُعِد مخزن الصور هذه الصورة في الوقت الحالي: السبب ليس جهازك. أعد المحاولة بعد بضع دقائق.';
+	@override String get enregistrementReseau => 'تعذّر جلب الصورة لحفظها. أعد المحاولة بعد قليل.';
+	@override String get enregistrementDelai => 'استغرق وصول الصورة وقتًا طويلًا. أعد المحاولة بعد قليل.';
+	@override String get enregistrementLimite => 'فُتحت صور كثيرة خلال هذه الساعة: لا يمكن حفظ الصورة الآن. أعد المحاولة بعد بضع دقائق.';
+	@override String get enregistrementAbsente => 'لم تعد هذه الصورة متاحة: لا يمكن حفظها.';
 	@override String get imageJointe => 'صورة مرفقة بالرسالة';
 	@override String get chargement => 'جارٍ تحميل الصورة';
 	@override String envoiEnCours({required Object pourcent}) => 'جارٍ إرسال الصورة: ${pourcent}٪';
@@ -18775,8 +19069,20 @@ class _Traductions$com$messages$images$ar extends Traductions$com$messages$image
 	@override String get coeurEchec => 'إعجابك غير مؤكد. حاول مرة أخرى بعد لحظة.';
 	@override String get photoApercu => 'صورة';
 	@override String get nonConfirmeToucher => 'غير مؤكدة · المس لإعادة المحاولة';
+	@override String get envoiAttente => 'لم تصل هذه الصورة بعد.';
+	@override String get abandonReseau => 'لم تُحذف الصورة. أعد المحاولة بعد قليل.';
+	@override String get abandonServeur => 'لم تُحذف الصورة: لم يسمح الخادم بذلك الآن. أعد المحاولة بعد بضع دقائق.';
+	@override String get abandonDelai => 'لم يُؤكَّد الحذف في الوقت المناسب. أعد المحاولة بعد قليل.';
+	@override String get abandonEnCours => 'لم تُحذف الصورة: ربما لا يزال إرسالها جاريًا من جهاز آخر. أعد المحاولة بعد بضع دقائق.';
+	@override String get abandonIndisponible => 'لم تُحذف الصورة: لم تعد في انتظار الإرسال. أعد فتح المحادثة لتراها على حالها.';
+	@override String get abandonApplication => 'لم تُحذف الصورة: لم يتمكن التطبيق من إرسال الطلب. أغلق المحادثة ثم أعد فتحها، ثم أعد المحاولة.';
+	@override String get envoiInabouti => 'لم يكتمل إرسال هذه الصورة.';
 	@override String get supprimerEchec => 'حذف';
 	@override String get actionsEchec => 'إجراءات الرسالة غير المؤكدة';
+	@override String get affichageEchec => 'لا تظهر الصورة في الوقت الحالي.';
+	@override String get choixRefuse => 'الوصول إلى صورك مرفوض. اسمح به من إعدادات جهازك، ثم حاول مجددًا.';
+	@override String get choixEchec => 'لم يكتمل اختيار الصورة. أغلق نافذة الاختيار إن كانت لا تزال مفتوحة، ثم حاول مجددًا.';
+	@override String get preparationBloquee => 'تعذّر تجهيز الصورة على جهازك. حاول مجددًا، أو اختر صورة أخرى.';
 	@override late final _Traductions$com$messages$images$refus$ar refus = _Traductions$com$messages$images$refus$ar._(_root);
 }
 
@@ -25186,7 +25492,7 @@ class _Traductions$recrutement$accueil$lignes$ar extends Traductions$recrutement
 	@override String get cadreDetail => 'الإطار يبيّن ما تعلّمه الأكاديمية وكيف تعلّمه. تقرؤه كاملًا ثم تقبله.';
 	@override String get accordsDetail => 'عقد المعلّم، وإشعار زيارات المراقبة، ومدوّنة السلوك. تقرؤها وتقبلها في صفحة واحدة.';
 	@override String get pieceDetail => 'صورة واضحة لجواز سفرك أو بطاقة هويتك، سارية الصلاحية. مثال: الصفحة التي فيها صورتك، كاملة ومن غير انعكاس.';
-	@override String get photoDetail => 'صورة لك من الأمام. تُعرَّف بها للأسر، بموافقتك فقط.';
+	@override String get photoDetail => 'صورة لك من الأمام. داخل التطبيق، تُعرِّفك بالأسر والطلاب في صفحة «معلّمونا». خارج التطبيق، بموافقتك فقط.';
 	@override String get reponsesDetail => 'لغاتك وتلاوتك وأوقاتك المتاحة وطريقة صرف مستحقاتك. يمكنك الحفظ والعودة لاحقًا.';
 }
 
@@ -25250,7 +25556,6 @@ class _Traductions$recrutement$accueil$messages$ar extends Traductions$recruteme
 		other: '⁨${n}⁩ رسالة غير مقروءة',
 	);
 	@override late final _Traductions$recrutement$accueil$messages$annonces$ar annonces = _Traductions$recrutement$accueil$messages$annonces$ar._(_root);
-	@override late final _Traductions$recrutement$accueil$messages$savoir$ar savoir = _Traductions$recrutement$accueil$messages$savoir$ar._(_root);
 }
 
 // Path: recrutement.accueil.academie
@@ -25263,9 +25568,6 @@ class _Traductions$recrutement$accueil$academie$ar extends Traductions$recruteme
 	@override String get titre => 'الأكاديمية';
 	@override String get annoncesVide => 'لا إعلان الآن. ستظهر إعلانات الأكاديمية هنا.';
 	@override String get savoirTitre => 'ما ينبغي معرفته';
-	@override String get cours => 'سير الدروس';
-	@override String get entretiens => 'تنظيم المقابلات';
-	@override String get bientot => 'سيظهر هنا حين تنشره الإدارة.';
 	@override String get reglages => 'الإعدادات';
 	@override String get reglagesLegende => 'اللغة، صرف المستحقات، سحب طلب الترشح';
 }
@@ -29390,6 +29692,34 @@ class _Traductions$cy$detail$hist$ar extends Traductions$cy$detail$hist$fr {
 	@override String get autre => 'إجراء مسجّل';
 }
 
+// Path: avantSalle.tu.conseils
+class _Traductions$avantSalle$tu$conseils$ar extends Traductions$avantSalle$tu$conseils$fr {
+	_Traductions$avantSalle$tu$conseils$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get calme => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.';
+	@override String get ecouteurs => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.';
+	@override String get eau => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.';
+	@override String get posture => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.';
+	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.';
+	@override String get batterie => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.';
+	@override String get page => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.';
+}
+
+// Path: nosEnseignants.fiche.lectureValeurs
+class _Traductions$nosEnseignants$fiche$lectureValeurs$ar extends Traductions$nosEnseignants$fiche$lectureValeurs$fr {
+	_Traductions$nosEnseignants$fiche$lectureValeurs$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get lecture_sans_regles_tajwid => 'يقرأ دون تطبيق أحكام التجويد';
+	@override String get tajwid_applique => 'يطبّق أحكام التجويد';
+	@override String get tajwid_enseigne => 'يطبّق التجويد ويُحسن تعليمه';
+}
+
 // Path: classe.entree.demo.roles
 class _Traductions$classe$entree$demo$roles$ar extends Traductions$classe$entree$demo$roles$fr {
 	_Traductions$classe$entree$demo$roles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -29920,6 +30250,7 @@ class _Traductions$com$messages$images$refus$ar extends Traductions$com$messages
 	@override String get limiteHoraire => 'أرسلت 20 صورة خلال ساعة: هذا هو الحد. حاول بعد ساعة.';
 	@override String get dejaUneImage => 'تلقّت هذه الرسالة صورتها بالفعل، أو أُلغي رفعها. اكتب رسالة جديدة لإرفاق صورة.';
 	@override String get depotIndisponible => 'لم يعد رفع هذه الصورة صالحًا (قديم جدًا أو انتهى). اكتب رسالة جديدة لإرفاق الصورة.';
+	@override String get depotEnCours => 'ربما لا يزال رفع هذه الصورة جاريًا من جهاز آخر. أعد المحاولة بعد بضع دقائق.';
 	@override String get contenuDifferent => 'هذا الملف ليس صورة من النوع المعلن. اختر صورة حقيقية.';
 	@override String get objetIntrouvable => 'لم تصل الصورة كاملة إلى الخادم. حاول مرة أخرى.';
 	@override String get stockageIndisponible => 'تخزين الصور لا يستجيب الآن: ليس الخلل في جهازك. حاول بعد بضع دقائق.';
@@ -29929,6 +30260,7 @@ class _Traductions$com$messages$images$refus$ar extends Traductions$com$messages
 	@override String get reseau => 'ربما لم تصل الصورة إلى Rewayah. حاول مرة أخرى بعد لحظة.';
 	@override String get imageTropGrosse => 'حجم هذه الصورة يتجاوز 15 ميغابايت، أو تبقى ثقيلة بعد التصغير. اختر صورة أخف.';
 	@override String get imageIllisible => 'تعذّرت قراءة هذه الصورة. اختر صورة أخرى.';
+	@override String get limiteLecture => 'فُتحت صور كثيرة خلال هذه الساعة: لا يمكن عرض هذه الصورة الآن. اضغط «إعادة المحاولة» بعد بضع دقائق.';
 }
 
 // Path: com.messages.demo.roles
@@ -32199,7 +32531,6 @@ class _Traductions$recrutement$accueil$messages$sections$ar extends Traductions$
 	@override String get libelle => 'أقسام الرسائل';
 	@override String get messages => 'الرسائل';
 	@override String get annonces => 'الإعلانات';
-	@override String get savoir => 'معلومات';
 }
 
 // Path: recrutement.accueil.messages.annonces
@@ -32211,16 +32542,6 @@ class _Traductions$recrutement$accueil$messages$annonces$ar extends Traductions$
 	// Translations
 	@override String lire({required Object titre}) => 'قراءة الإعلان: ⁨${titre}⁩';
 	@override String get vide => 'لا إعلان الآن. ستظهر إعلانات الإدارة هنا.';
-}
-
-// Path: recrutement.accueil.messages.savoir
-class _Traductions$recrutement$accueil$messages$savoir$ar extends Traductions$recrutement$accueil$messages$savoir$fr {
-	_Traductions$recrutement$accueil$messages$savoir$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get intro => 'أجوبة عن أسئلة المترشحين، حين تنشرها الإدارة.';
 }
 
 // Path: recrutement.parcours.presentation.p1
@@ -37298,6 +37619,17 @@ extension on TraductionsAr {
 			'salle.fermeture.microFermeTutoie' => 'ميكروفونك مغلق حتى يعود.',
 			'salle.fermeture.seanceTerminee' => 'انتهت الحصة.',
 			'salle.fermeture.seanceTermineeDetail' => 'أُغلقت القاعة. يمكنك العودة إلى الصفحة الرئيسية.',
+			'salle.finSeance.entendreCloche' => 'استمع إلى الجرس',
+			'salle.finSeance.finieTitre' => 'انتهت الحصة.',
+			'salle.finSeance.fermeA' => ({required Object heure}) => 'تُغلق القاعة الساعة ⁨${heure}⁩.',
+			'salle.finSeance.fermeDansTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'تُغلق القاعة بعد أقل من دقيقة', one: 'تُغلق القاعة بعد دقيقة واحدة', two: 'تُغلق القاعة بعد دقيقتين', few: 'تُغلق القاعة بعد ⁨${n}⁩ دقائق', many: 'تُغلق القاعة بعد ⁨${n}⁩ دقيقةً', other: 'تُغلق القاعة بعد ⁨${n}⁩ دقيقة', ), 
+			'salle.finSeance.fermeDansMoinsUneMinute' => 'تُغلق القاعة بعد أقل من دقيقة',
+			'salle.finSeance.fermeDansCinq' => ({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للفصل كله.',
+			'salle.finSeance.compteTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'تُغلق القاعة الآن', one: 'تُغلق القاعة بعد ثانية واحدة', two: 'تُغلق القاعة بعد ثانيتين', few: 'تُغلق القاعة بعد ⁨${n}⁩ ثوانٍ', many: 'تُغلق القاعة بعد ⁨${n}⁩ ثانيةً', other: 'تُغلق القاعة بعد ⁨${n}⁩ ثانية', ), 
+			'salle.finSeance.compteEnseignant' => 'بعدها تُفتح شاشتك لنهاية الحصة.',
+			'salle.finSeance.compteClasse' => 'الحصة تنتهي.',
+			'salle.finSeance.compteSemantique' => 'تُغلق القاعة بعد أقل من دقيقة.',
+			'salle.finSeance.coupureTitre' => 'القاعة تُغلق الآن.',
 			'salle.gestes.menu' => ({required Object prenom}) => 'إجراءات خاصة بـ⁨${prenom}⁩',
 			'salle.gestes.couperMicro' => ({required Object dePrenom}) => 'إغلاق ميكروفون ⁨${dePrenom}⁩',
 			'salle.gestes.couperCamera' => ({required Object dePrenom}) => 'إغلاق كاميرا ⁨${dePrenom}⁩',
@@ -37428,6 +37760,8 @@ extension on TraductionsAr {
 			'eleve.suivi.date' => ({required Object date, required Object heure}) => '⁨${date}⁩، ⁨${heure}⁩',
 			'eleve.suivi.annule' => 'درس ملغى',
 			'eleve.suivi.nonTenu' => 'درس لم يُعقد',
+			_ => null,
+		} ?? switch (path) {
 			'eleve.suivi.vide' => 'لا توجد دروس حتى الآن',
 			'eleve.suivi.videDetail' => 'ستظهر دروسك هنا من الأحدث إلى الأقدم مع حالة حضورك.',
 			'eleve.suivi.erreur' => 'تعذرت قراءة المتابعة. حاول مرة أخرى بعد قليل.',
@@ -37439,8 +37773,6 @@ extension on TraductionsAr {
 			'eleve.accueil.coranDetail' => 'اقرأه متى شئت',
 			'eleve.accueil.coranEcouter' => 'استمع: القرآن',
 			'eleve.accueil.prochainCours' => 'الدرس القادم',
-			_ => null,
-		} ?? switch (path) {
 			'eleve.accueil.coursEnDirect' => 'بدأ درسك',
 			'eleve.accueil.avec' => ({required Object prenom}) => 'مع ⁨${prenom}⁩',
 			'eleve.accueil.dansMinutes' => ({required Object minutes}) => 'بعد ⁨${minutes}⁩ د',
@@ -37813,7 +38145,7 @@ extension on TraductionsAr {
 			'enseignant.bienvenue.versAttente' => 'عرض ملفي',
 			'enseignant.bienvenue.erreur' => 'تعذّرت قراءة ملفك الشخصي. أعد المحاولة بعد لحظة.',
 			'enseignant.photo.titre' => 'الصورة المهنية',
-			'enseignant.photo.aide' => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. تراها أسر طلابك.',
+			'enseignant.photo.aide' => 'صورتك إلزامية: الأسر لا تأتمن أطفالها لشخص مجهول على الإنترنت. داخل التطبيق، تراها الأسر والطلاب في صفحة «معلّمونا» وفي فصولك.',
 			'enseignant.photo.obligatoireLecteur' => 'الصورة إلزامية',
 			'enseignant.photo.voile' => 'تُقبل الصورة بالنقاب.',
 			'enseignant.photo.notice' => 'لا تستخدم بطاقة هويتك.',
@@ -37942,6 +38274,8 @@ extension on TraductionsAr {
 			'enseignant.cahier.reprise' => 'أين توقف الفصل',
 			'enseignant.cahier.repriseDetail' => 'هذا موضع الاستئناف للمعلم البديل.',
 			'enseignant.cahier.repriseProposee' => ({required Object sourate, required Object verset}) => 'سورة ⁨${sourate}⁩، الآية ⁨${verset}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'enseignant.cahier.repriseRequise' => 'حدّد أين توقف الفصل: سيستأنف البديل من هنا.',
 			'enseignant.cahier.integrite' => 'ما تكتبه هنا أمانة. قد لا يتحقق منه الناس، لكن الله يرى كل شيء.',
 			'enseignant.cahier.corriger' => 'تصحيح دفتر المتابعة',
@@ -37953,8 +38287,6 @@ extension on TraductionsAr {
 			'enseignant.cahier.repriseVersets' => ({required Object n}) => '⁨${n}⁩ آية',
 			'enseignant.cahier.repriseRestantes' => ({required Object n}) => 'السور المتبقية: ⁨${n}⁩. حدّد البحث.',
 			'enseignant.cahier.repriseVerset' => 'الآية',
-			_ => null,
-		} ?? switch (path) {
 			'enseignant.cahier.repriseVersetBornes' => ({required Object n}) => 'بين 1 و⁨${n}⁩',
 			'enseignant.cahier.repriseRetenir' => 'اعتماد هذا الموضع',
 			'enseignant.cahier.repriseIncomplete' => 'اختر السورة ثم الآية.',
@@ -38235,6 +38567,11 @@ extension on TraductionsAr {
 			'compte.accessibilite' => 'إمكانية الوصول',
 			'compte.animations' => 'تقليل الحركة',
 			'compte.animationsDetail' => 'يحدّ من الحركة على الشاشة',
+			'compte.mouvementEtat.systeme' => 'جهازك يطلب الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.',
+			'compte.mouvementEtat.reduceMotion' => 'جهازك يطلب الحدّ من الحركة: التطبيق يحدّ من الرسوم المتحركة.',
+			'compte.mouvementEtat.preference' => 'اخترتَ في هذا التطبيق الحدّ من الرسوم المتحركة: التطبيق يحدّ منها.',
+			'compte.mouvementEtat.deuxSources' => 'جهازك واختيارك في هذا التطبيق يطلبان معًا الحدّ من الرسوم المتحركة: التطبيق يحدّ منها. ما دام الجهاز يطلب ذلك، فإيقاف اختيارك لا يغيّر شيئًا.',
+			'compte.mouvementEtat.aucune' => 'لم يُكتشف في هذا الجهاز أيّ طلب للحدّ من الرسوم المتحركة: التطبيق يعرضها.',
 			'compte.effets' => 'تقليل المؤثرات',
 			'compte.effetsDetail' => 'يحدّ من الشفافية والظلال',
 			'compte.lisibiliteDetail' => 'حجم النص يتبع إعداد جهازك.',
@@ -38451,6 +38788,8 @@ extension on TraductionsAr {
 			'tuteur.accueil.enRechercheDepuis' => ({required Object date}) => 'قُدِّم الطلب في ⁨${date}⁩',
 			'tuteur.accueil.enRechercheSansDate' => ({required Object prenom}) => 'سيتولى معلم ⁨${prenom}⁩ من بين الساعات المقترحة.',
 			'tuteur.accueil.sansCreneau' => ({required Object prenom}) => 'لا ساعة مقترحة لـ⁨${prenom}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'tuteur.accueil.sansCreneauDetail' => ({required Object prenom}) => 'دون موعد، لا يستطيع أي معلم تولي ⁨${prenom}⁩.',
 			'tuteur.accueil.poserDesHeures' => 'اقتراح ساعات',
 			'tuteur.accueil.annulee' => ({required Object heure}) => 'لن يُعقد درس الساعة ⁨${heure}⁩',
@@ -38467,8 +38806,6 @@ extension on TraductionsAr {
 			'tuteur.accueil.aucunEnfant' => 'لا طفل في الأسرة',
 			'tuteur.accueil.aucunEnfantDetail' => 'أضف طفلك الأول للبدء.',
 			'tuteur.accueil.erreur' => 'تعذّرت قراءة الأسرة كاملة. أعد المحاولة بعد لحظة.',
-			_ => null,
-		} ?? switch (path) {
 			'tuteur.accueil.classeAttente.titre' => 'الفصل مؤكد، والمعلم قريبًا',
 			'tuteur.accueil.classeAttente.phrase' => ({required Object prenom, required Object classe}) => 'لـ⁨${prenom}⁩ مكان في الفصل ⁨${classe}⁩. لم يُختر معلمه بعد: سنُعلمكم بأول حصة فور اختياره.',
 			'tuteur.accueil.classeAttente.horaire' => 'الموعد',
@@ -38965,6 +39302,8 @@ extension on TraductionsAr {
 			'tc.observation.disponibilite.seanceTerminee' => 'يمكنك متابعة الحصة القادمة.',
 			'tc.observation.disponibilite.seanceNonTenueTitre' => 'هذه الحصة لا تُعقد',
 			'tc.observation.disponibilite.seanceNonTenue' => 'أُلغيت أو أُجّلت أو لم تُعقد.',
+			_ => null,
+		} ?? switch (path) {
 			'tc.observation.disponibilite.horsFenetreTitre' => 'الحصة غير مفتوحة الآن',
 			'tc.observation.disponibilite.horsFenetre' => 'المتابعة ممكنة أثناء الحصة فقط.',
 			'tc.observation.disponibilite.desactiveeTitre' => 'المتابعة مغلقة لهذا الفصل',
@@ -38981,8 +39320,6 @@ extension on TraductionsAr {
 			'tc.observation.disponibilite.fermee' => 'متابعة أولياء الأمور للحصص غير مفتوحة بعد. ستُقترح هنا بمجرد فتحها.',
 			'tc.observation.disponibilite.reseauTitre' => 'تعذّر التحقق',
 			'tc.observation.disponibilite.reseau' => 'تعذّر التحقق من توفر المتابعة. لم تبدأ أي زيارة.',
-			_ => null,
-		} ?? switch (path) {
 			'tc.observation.disponibilite.capaciteTitre' => 'المتابعة غير متاحة',
 			'tc.observation.disponibilite.capacite' => 'المتابعة غير متاحة الآن.',
 			'tc.observation.connexion.titre' => 'الاتصال والتحقق',
@@ -39386,6 +39723,11 @@ extension on TraductionsAr {
 			'com.messages.images.enregistrer' => 'حفظ الصورة',
 			'com.messages.images.enregistree' => 'اكتمل تنزيل الصورة',
 			'com.messages.images.enregistrementEchec' => 'حفظ الصورة غير مؤكد. رفض جهازك أو متصفحك الملف: حاول مرة أخرى بعد لحظة.',
+			'com.messages.images.enregistrementServeur' => 'لم يُعِد مخزن الصور هذه الصورة في الوقت الحالي: السبب ليس جهازك. أعد المحاولة بعد بضع دقائق.',
+			'com.messages.images.enregistrementReseau' => 'تعذّر جلب الصورة لحفظها. أعد المحاولة بعد قليل.',
+			'com.messages.images.enregistrementDelai' => 'استغرق وصول الصورة وقتًا طويلًا. أعد المحاولة بعد قليل.',
+			'com.messages.images.enregistrementLimite' => 'فُتحت صور كثيرة خلال هذه الساعة: لا يمكن حفظ الصورة الآن. أعد المحاولة بعد بضع دقائق.',
+			'com.messages.images.enregistrementAbsente' => 'لم تعد هذه الصورة متاحة: لا يمكن حفظها.',
 			'com.messages.images.imageJointe' => 'صورة مرفقة بالرسالة',
 			'com.messages.images.chargement' => 'جارٍ تحميل الصورة',
 			'com.messages.images.envoiEnCours' => ({required Object pourcent}) => 'جارٍ إرسال الصورة: ${pourcent}٪',
@@ -39400,8 +39742,20 @@ extension on TraductionsAr {
 			'com.messages.images.coeurEchec' => 'إعجابك غير مؤكد. حاول مرة أخرى بعد لحظة.',
 			'com.messages.images.photoApercu' => 'صورة',
 			'com.messages.images.nonConfirmeToucher' => 'غير مؤكدة · المس لإعادة المحاولة',
+			'com.messages.images.envoiAttente' => 'لم تصل هذه الصورة بعد.',
+			'com.messages.images.abandonReseau' => 'لم تُحذف الصورة. أعد المحاولة بعد قليل.',
+			'com.messages.images.abandonServeur' => 'لم تُحذف الصورة: لم يسمح الخادم بذلك الآن. أعد المحاولة بعد بضع دقائق.',
+			'com.messages.images.abandonDelai' => 'لم يُؤكَّد الحذف في الوقت المناسب. أعد المحاولة بعد قليل.',
+			'com.messages.images.abandonEnCours' => 'لم تُحذف الصورة: ربما لا يزال إرسالها جاريًا من جهاز آخر. أعد المحاولة بعد بضع دقائق.',
+			'com.messages.images.abandonIndisponible' => 'لم تُحذف الصورة: لم تعد في انتظار الإرسال. أعد فتح المحادثة لتراها على حالها.',
+			'com.messages.images.abandonApplication' => 'لم تُحذف الصورة: لم يتمكن التطبيق من إرسال الطلب. أغلق المحادثة ثم أعد فتحها، ثم أعد المحاولة.',
+			'com.messages.images.envoiInabouti' => 'لم يكتمل إرسال هذه الصورة.',
 			'com.messages.images.supprimerEchec' => 'حذف',
 			'com.messages.images.actionsEchec' => 'إجراءات الرسالة غير المؤكدة',
+			'com.messages.images.affichageEchec' => 'لا تظهر الصورة في الوقت الحالي.',
+			'com.messages.images.choixRefuse' => 'الوصول إلى صورك مرفوض. اسمح به من إعدادات جهازك، ثم حاول مجددًا.',
+			'com.messages.images.choixEchec' => 'لم يكتمل اختيار الصورة. أغلق نافذة الاختيار إن كانت لا تزال مفتوحة، ثم حاول مجددًا.',
+			'com.messages.images.preparationBloquee' => 'تعذّر تجهيز الصورة على جهازك. حاول مجددًا، أو اختر صورة أخرى.',
 			'com.messages.images.refus.demandeInvalide' => 'هذه الصورة غير مؤكدة: أبعادها أو صيغتها ليست المطلوبة. اختر صورة أخرى.',
 			'com.messages.images.refus.typeRefuse' => 'نوع هذا الملف غير مقبول. اختر صورة بصيغة JPEG أو PNG أو WebP.',
 			'com.messages.images.refus.imageTropLourde' => 'هذه الصورة ثقيلة جدًا حتى بعد تصغيرها. اختر صورة أخف.',
@@ -39410,6 +39764,7 @@ extension on TraductionsAr {
 			'com.messages.images.refus.limiteHoraire' => 'أرسلت 20 صورة خلال ساعة: هذا هو الحد. حاول بعد ساعة.',
 			'com.messages.images.refus.dejaUneImage' => 'تلقّت هذه الرسالة صورتها بالفعل، أو أُلغي رفعها. اكتب رسالة جديدة لإرفاق صورة.',
 			'com.messages.images.refus.depotIndisponible' => 'لم يعد رفع هذه الصورة صالحًا (قديم جدًا أو انتهى). اكتب رسالة جديدة لإرفاق الصورة.',
+			'com.messages.images.refus.depotEnCours' => 'ربما لا يزال رفع هذه الصورة جاريًا من جهاز آخر. أعد المحاولة بعد بضع دقائق.',
 			'com.messages.images.refus.contenuDifferent' => 'هذا الملف ليس صورة من النوع المعلن. اختر صورة حقيقية.',
 			'com.messages.images.refus.objetIntrouvable' => 'لم تصل الصورة كاملة إلى الخادم. حاول مرة أخرى.',
 			'com.messages.images.refus.stockageIndisponible' => 'تخزين الصور لا يستجيب الآن: ليس الخلل في جهازك. حاول بعد بضع دقائق.',
@@ -39419,6 +39774,7 @@ extension on TraductionsAr {
 			'com.messages.images.refus.reseau' => 'ربما لم تصل الصورة إلى Rewayah. حاول مرة أخرى بعد لحظة.',
 			'com.messages.images.refus.imageTropGrosse' => 'حجم هذه الصورة يتجاوز 15 ميغابايت، أو تبقى ثقيلة بعد التصغير. اختر صورة أخف.',
 			'com.messages.images.refus.imageIllisible' => 'تعذّرت قراءة هذه الصورة. اختر صورة أخرى.',
+			'com.messages.images.refus.limiteLecture' => 'فُتحت صور كثيرة خلال هذه الساعة: لا يمكن عرض هذه الصورة الآن. اضغط «إعادة المحاولة» بعد بضع دقائق.',
 			'com.messages.demo.choisirRole' => 'اختر وجهة النظر في هذا العرض التوضيحي.',
 			'com.messages.demo.roles.tuteur' => 'الأسرة',
 			'com.messages.demo.roles.enseignant' => 'المعلم',
@@ -39460,6 +39816,8 @@ extension on TraductionsAr {
 			'com.messages.demo.f.dossierManque' => 'تنقص شهادة مستوى آدم لإتمام تسجيله. هل يمكنكم إيداعها في ملفه؟',
 			'com.messages.demo.f.missionRetard' => 'بدأت الحصة متأخرة ثماني دقائق. أُودع التقرير.',
 			'com.messages.demo.f.missionSuite' => 'شكرًا، سنتحدث في الأمر مع المعلمة هذا الأسبوع.',
+			_ => null,
+		} ?? switch (path) {
 			'com.messages.demo.f.yasmineMerci' => 'شكرًا جزيلًا على هذه التوضيحات.',
 			'com.messages.demo.f.affectation' => 'ينتقل فصل النور إلى يوم الثلاثاء الساعة 18 ابتداءً من الشهر القادم. يرجى التأكيد.',
 			'com.messages.demo.f.khadijaRevision' => 'تذكّري مراجعة سورة الملك قبل يوم الخميس.',
@@ -39495,8 +39853,6 @@ extension on TraductionsAr {
 			'com.vocal.composer.actionEnvoyer' => 'إرسال',
 			'com.vocal.composer.confirmerTitre' => 'حذف هذه الرسالة الصوتية؟',
 			'com.vocal.composer.confirmerPhrase' => 'ستُمحى من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.',
-			_ => null,
-		} ?? switch (path) {
 			'com.vocal.composer.garder' => 'الاحتفاظ بها',
 			'com.vocal.composer.envoi' => 'جارٍ إرسال الرسالة الصوتية',
 			'com.vocal.composer.nonConfirme' => 'لم يتم تأكيد هذه الرسالة الصوتية بعد.',
@@ -39974,6 +40330,8 @@ extension on TraductionsAr {
 			'com.annonces.publieur.quand.maintenant' => 'فور التأكيد',
 			'com.annonces.publieur.quand.maintenantDetail' => 'يُرسل الإعلان فور تأكيد النشر.',
 			'com.annonces.publieur.quand.creneau' => ({required Object date, required Object heure}) => 'يوم ${date} الساعة ${heure}',
+			_ => null,
+		} ?? switch (path) {
 			'com.annonces.publieur.quand.creneauDetail' => 'ينتظر الإعلان هذا التاريخ. ستجده في الإعلانات المجدولة.',
 			'com.annonces.publieur.apercu.a' => ({required Object cible}) => 'إلى: ${cible}',
 			'com.annonces.publieur.apercu.diffusionMaintenant' => 'النشر: فور التأكيد',
@@ -40009,8 +40367,6 @@ extension on TraductionsAr {
 			'com.annonces.administration.indicateurs.reserve' => ({required Object libelle}) => '${libelle}: خاص بالمكلفين بالإشراف',
 			'com.annonces.administration.publiees.mesure' => ({required Object vues, required Object n}) => 'شاهده ${vues} من ${n}',
 			'com.annonces.administration.publiees.mesureSansTotal' => ({required Object vues}) => 'شاهده ${vues}',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.administration.publiees.titre' => 'الإعلانات المنشورة',
 			'com.annonces.administration.publiees.vide' => 'لا توجد إعلانات منشورة في هذه الفترة.',
 			'com.annonces.administration.publiees.pastille' => 'منشور',
@@ -40488,6 +40844,8 @@ extension on TraductionsAr {
 			'admin.candidatures.etats.restreintePiece' => 'مقيَّد: الوثيقة',
 			'admin.candidatures.etats.restreinteVersement' => 'مقيَّد: صرف الراتب',
 			'admin.candidatures.etats.restreinteDirection' => 'مقيَّد: قرار الإدارة',
+			_ => null,
+		} ?? switch (path) {
 			'admin.candidatures.etats.indisponible' => 'غير متاح',
 			'admin.candidatures.etats.provenance.lienPublic' => 'رابط الموقع',
 			'admin.candidatures.etats.provenance.invitation' => 'دعوة',
@@ -40523,8 +40881,6 @@ extension on TraductionsAr {
 			'admin.candidatures.detail.aucuneReponse' => 'لم تُرسَل أي إجابة حتى الآن.',
 			'admin.candidatures.detail.moyensIndiques' => ({required Object n}) => 'الوسائل المذكورة: ⁨${n}⁩',
 			'admin.candidatures.detail.cartes.langues' => 'اللغات',
-			_ => null,
-		} ?? switch (path) {
 			'admin.candidatures.detail.cartes.recitation' => 'التلاوة',
 			'admin.candidatures.detail.cartes.disponibilites' => 'الأوقات المتاحة',
 			'admin.candidatures.detail.cartes.publics' => 'الفئات',
@@ -41002,6 +41358,8 @@ extension on TraductionsAr {
 			'admin.equipe.feuille.mission.gestes' => 'ما يستطيع الشخص فعله',
 			'admin.equipe.feuille.mission.gestesAide' => 'حدّدوا إجراءً واحدًا على الأقل. لا يفعل شيئًا آخر.',
 			'admin.equipe.feuille.mission.gestesManquants' => 'حدّدوا إجراءً واحدًا على الأقل.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.equipe.feuille.mission.gestesIndisponibles' => 'الخادم لا يعرض قائمة الإجراءات. أعيدوا تحميل الصفحة.',
 			'admin.equipe.feuille.mission.creer' => 'إنشاء المهمة',
 			'admin.equipe.feuille.mission.creee' => 'أُنشئت المهمة.',
@@ -41037,8 +41395,6 @@ extension on TraductionsAr {
 			'admin.equipe.feuille.archiver.archivee' => 'أُرشفت المهمة.',
 			'admin.equipe.feuille.inviter.titre' => 'دعوة شخص',
 			'admin.equipe.feuille.inviter.consequence' => 'يتلقى الشخص بريدًا إلكترونيًا يحمل رمزًا لإنشاء حساب الشريك. لا يرى شيئًا حتى تُمنح له مهمة.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.equipe.feuille.inviter.courriel' => 'البريد الإلكتروني',
 			'admin.equipe.feuille.inviter.courrielManquant' => 'اكتبوا البريد الإلكتروني.',
 			'admin.equipe.feuille.inviter.nom' => 'الاسم (اختياري)',
@@ -41516,6 +41872,8 @@ extension on TraductionsAr {
 			'admin.finance.pai.ilManque' => ({required Object dePrenom}) => 'لم تتم تسوية شهر ⁨${dePrenom}⁩ بعد. ستتم تسويته فور تسجيل المبلغ المتبقي.',
 			'admin.finance.pai.enregistreSansEtat' => ({required Object prenom}) => 'أُضيفت الدفعة إلى رصيد ⁨${prenom}⁩.',
 			'admin.finance.pai.dejaEnregistre' => 'كانت هذه الدفعة مسجلة من قبل: لم يُضف شيء.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.finance.pai.refusTitre' => 'رُفضت الدفعة',
 			'admin.finance.pai.refusDroits' => 'الإدارة والمحاسبة وحدهما تسجلان الدفعات. لم يُسجَّل شيء.',
 			'admin.finance.pai.refusInvalide' => 'لم يُقبل المبلغ أو العملة أو الطالب. لم يُسجَّل شيء: تحقق من المبلغ وأعد المحاولة من القائمة.',
@@ -41551,8 +41909,6 @@ extension on TraductionsAr {
 			'admin.finance.tarifs.enregistrer' => 'منح',
 			'admin.finance.tarifs.valeurOffert' => ({required Object mois}) => 'وصول مجاني حتى نهاية ⁨${mois}⁩',
 			'admin.finance.tarifs.valeurPrix' => ({required Object pourcent, required Object mois}) => 'تخفيض ⁨${pourcent}⁩ % حتى نهاية ⁨${mois}⁩',
-			_ => null,
-		} ?? switch (path) {
 			'admin.finance.tarifs.valeurMontant' => ({required Object montant, required Object mois}) => '⁨${montant}⁩ شهريًا حتى نهاية ⁨${mois}⁩',
 			'admin.finance.tarifs.faitTitre' => 'تم المنح',
 			'admin.finance.tarifs.faitPhrase' => ({required Object dePrenom}) => 'تأخذ فاتورة ⁨${dePrenom}⁩ ذلك في الحسبان ابتداءً من هذا الشهر.',
@@ -42030,6 +42386,8 @@ extension on TraductionsAr {
 			'admin.groupes.champMotif' => 'السبب',
 			'admin.groupes.motifRequis' => 'السبب مطلوب، ويُدوَّن في سجل التدقيق.',
 			'admin.groupes.ajouterEnvoyer' => 'إضافة',
+			_ => null,
+		} ?? switch (path) {
 			'admin.groupes.ajouterErreur' => ({required Object message}) => 'لم تكتمل الإضافة: ⁨${message}⁩',
 			'admin.groupes.retirerTitre' => ({required Object prenom, required Object deLibelle}) => 'إزالة ⁨${prenom}⁩ من ⁨${deLibelle}⁩',
 			'admin.groupes.retirerEnvoyer' => 'إزالة',
@@ -42065,8 +42423,6 @@ extension on TraductionsAr {
 			'admin.groupes.cahiers.titreCahier' => ({required Object dePrenom}) => 'دفتر ⁨${dePrenom}⁩',
 			'admin.groupes.cahiers.lectureSeule' => 'للقراءة فقط',
 			'admin.groupes.cahiers.evaluation' => 'تقييم المعلم لهذا الطالب',
-			_ => null,
-		} ?? switch (path) {
 			'admin.groupes.cahiers.aucuneEvaluation' => 'لم يُسجَّل أي تقييم لهذا الطالب.',
 			'admin.groupes.cahiers.detailsInternes' => 'تفاصيل داخلية',
 			'admin.groupes.cahiers.interne' => 'داخلي، لا يُعرض للأسرة أبدًا',
@@ -42544,6 +42900,8 @@ extension on TraductionsAr {
 			'admin.progression.champMotif' => 'السبب',
 			'admin.progression.motifRequis' => 'السبب مطلوب، ويُدوَّن في سجل التدقيق.',
 			'admin.progression.journalisation' => 'يُدوَّن كل استثناء موضوع ومغلق، وكل تغيير مستوى، في سجل التدقيق.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.progression.manqueNiveau' => 'المستوى الجديد ناقص: اختره من قائمة المستويات.',
 			'admin.programmes.titre' => 'المناهج',
 			'admin.programmes.intro' => 'منهج Rewayah، بإصدارات: الإصدار المنشور لا يُعدَّل، وكل تطور أكاديمي ينشئ إصدارًا جديدًا.',
@@ -42579,8 +42937,6 @@ extension on TraductionsAr {
 			'admin.programmes.publierVersion' => 'نشر الإصدار',
 			'admin.programmes.publierVersionTitre' => ({required Object version}) => 'نشر ⁨${version}⁩',
 			'admin.programmes.publierVersionDetail' => 'بعد نشره، لا يمكن تعديل هذا الإصدار. كل تطور أكاديمي سينشئ إصدارًا جديدًا.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.programmes.publierVersionEnvoyer' => 'نشر',
 			'admin.programmes.publierVersionErreur' => ({required Object message}) => 'لم يكتمل النشر: ⁨${message}⁩',
 			'admin.programmes.champCodeTechnique' => 'الرمز التقني (استخدام داخلي، لا يُعرض للطالب أبدًا)',
@@ -43058,6 +43414,8 @@ extension on TraductionsAr {
 			'admin.agents.pourraDetail' => 'فتح التطبيق والتنقل فيه وقراءة كل ما يقرؤه هذا الشخص.',
 			'admin.agents.nePourraPas' => 'لن يستطيع',
 			'admin.agents.nePourraPasDetail' => 'كتابة أي شيء، ولا رؤية وثيقة هوية، ولا جهاز، ولا سجل التدقيق، ولا الخروج من نطاق هذا الشخص.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.agents.emissionEnCours' => 'جارٍ الإصدار',
 			'admin.agents.emis' => 'صدر الرمز',
 			'admin.agents.emisDetail' => 'سلّم هذا الرابط للوكيل. لن يظهر بعد ذلك: لا هذه الشاشة ولا قاعدة البيانات تستطيعان استعادته.',
@@ -43093,8 +43451,6 @@ extension on TraductionsAr {
 			'admin.agents.revoque' => 'أُلغي الرمز',
 			'admin.agents.erreurRevocation' => 'لم يكتمل الإلغاء. أعد المحاولة.',
 			'admin.agents.vide' => 'لا رمز متابعة',
-			_ => null,
-		} ?? switch (path) {
 			'admin.agents.videDetail' => 'لا وكيل آلي لديه وصول إلى التطبيق الآن.',
 			'admin.agents.erreur' => 'تعذّرت قراءة قائمة الرموز.',
 			'admin.agents.libelleAuto' => ({required Object dePrenom, required Object date, required Object duree}) => 'مراقبة ⁨${dePrenom}⁩، في ⁨${date}⁩، ⁨${duree}⁩ س',
@@ -43572,6 +43928,8 @@ extension on TraductionsAr {
 			'admin.traitement.videFiltreDetail' => 'اختر «الكل» لعرض القائمة كاملة.',
 			'admin.traitement.erreurDossiers' => 'تعذّرت قراءة ملفات الهوية: ربما لم يصل الطلب إلى رواية. أعد المحاولة بعد لحظة. تبقى الطلبات معروضة.',
 			'admin.traitement.erreurDemandes' => 'تعذّرت قراءة الطلبات: ربما لم يصل الطلب إلى رواية. أعد المحاولة بعد لحظة. تبقى الملفات معروضة.',
+			_ => null,
+		} ?? switch (path) {
 			'admin.traitement.erreur' => 'تعذّرت قراءة القائمة: ربما لم يصل الطلب إلى رواية. أعد المحاولة بعد لحظة.',
 			'admin.planning.o1.regarder' => ({required Object deClasse}) => 'مشاهدة قاعة ⁨${deClasse}⁩',
 			'admin.planning.titre' => 'الجدول',
@@ -43607,8 +43965,6 @@ extension on TraductionsAr {
 			'admin.planning.remplacement.avertissementHorsGenre' => 'أنتم تختارون معلمًا ليس من جنس الفصل. يُسجَّل هذا الاختيار باسم الإدارة.',
 			'admin.planning.remplacement.confirmer' => 'تعيين هذا البديل',
 			'admin.planning.remplacement.confirmerHorsGenre' => 'تعيين هذا البديل رغم الجنس',
-			_ => null,
-		} ?? switch (path) {
 			'admin.planning.remplacement.horsLigne' => 'لا يوجد اتصال: سيتم التعيين حين يعود الاتصال بالجهاز.',
 			'admin.planning.remplacement.choixManquant' => 'اختاروا المعلم الذي سيتولى الحصة.',
 			'admin.planning.remplacement.aucun' => 'لا يوجد معلم متفرغ في الساعة نفسها لهذه الحصة.',
@@ -44086,6 +44442,8 @@ extension on TraductionsAr {
 			'admin.bibliotheque.import.classement.videoLien' => 'للفيديو، الصق رابطه.',
 			'admin.bibliotheque.import.vignette' => 'الصورة المصغرة',
 			'admin.bibliotheque.import.choisirVignette' => 'اختيار صورة مصغرة',
+			_ => null,
+		} ?? switch (path) {
 			'admin.bibliotheque.import.choisirAutreVignette' => 'اختيار صورة مصغرة أخرى',
 			'admin.bibliotheque.import.vignetteAide' => 'صورة (PNG أو JPEG أو WebP، حتى 2 ميغابايت)، اختيارية. وبدونها تعرض الشاشة غلافًا بحسب النوع.',
 			'admin.bibliotheque.import.completerLien' => 'أدخل عنوان الرابط (https): يطلبه الرابط الخارجي والفيديو، ويطلب الرابط الخارجي وصفه أيضًا.',
@@ -44121,8 +44479,6 @@ extension on TraductionsAr {
 			'admin.bibliotheque.import.etats.verification' => 'جارٍ فحص الملف…',
 			'admin.bibliotheque.import.etats.pret' => 'أُضيف الملف',
 			'admin.bibliotheque.import.etats.annule' => 'أُلغي الإيداع.',
-			_ => null,
-		} ?? switch (path) {
 			'admin.bibliotheque.import.erreurs.taille' => 'هذا الملف كبير جدًا. اختر ملفًا أخف.',
 			'admin.bibliotheque.import.erreurs.type' => 'نوع هذا الملف غير مدعوم لهذه الوثيقة. اختر ملفًا آخر.',
 			'admin.bibliotheque.import.erreurs.reseau' => 'لم يصل أي رد: ربما لم يصل الطلب إلى رواية. لم يُحفظ شيء. أعد المحاولة بعد قليل.',
@@ -44600,6 +44956,8 @@ extension on TraductionsAr {
 			'comptable.paiements.filtres.toutesClasses' => 'كل الفصول',
 			'comptable.paiements.filtres.periode' => 'الفترة',
 			'comptable.paiements.filtres.toutesPeriodes' => 'كل الفترات',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.paiements.filtres.effacer' => 'مسح عوامل التصفية',
 			'comptable.paiements.colonnes.beneficiaire' => 'المستفيد',
 			'comptable.paiements.colonnes.type' => 'النوع',
@@ -44635,8 +44993,6 @@ extension on TraductionsAr {
 			'comptable.paiements.detail.ligneTotal' => 'الإجمالي',
 			'comptable.paiements.detail.source' => ({required Object source}) => 'المصدر: ${source}',
 			'comptable.paiements.detail.auteur' => ({required Object auteur}) => 'أضافه ${auteur}',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.paiements.detail.voirSource' => 'عرض المصدر',
 			'comptable.paiements.detail.methode' => 'وسيلة الدفع',
 			'comptable.paiements.detail.informations' => 'المعلومات',
@@ -45114,6 +45470,8 @@ extension on TraductionsAr {
 			'comptable.validation.natures.paiementRecu' => 'دفعة وصلت من أسرة',
 			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'طلبه ${demandeur} في ${date}',
 			'comptable.validation.valideePar' => ({required Object decideur, required Object date}) => 'صادق عليه ${decideur} في ${date}',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.validation.refuseePar' => ({required Object decideur, required Object date}) => 'رفضه ${decideur} في ${date}',
 			'comptable.validation.motif' => ({required Object motif}) => 'السبب: ${motif}',
 			'comptable.validation.ouvrir' => ({required Object objet}) => 'عرض الطلب: ${objet}',
@@ -45149,8 +45507,6 @@ extension on TraductionsAr {
 			'comptable.validation.erreurMotifAutre' => 'حدّد السبب للرفض.',
 			'comptable.validation.decisionValidee' => 'سُجّل قرارك: تمت المصادقة على الطلب.',
 			'comptable.validation.decisionRefusee' => 'سُجّل قرارك: رُفض الطلب، مع سببه.',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.validation.refusTitre' => 'لم يُسجَّل القرار',
 			'comptable.validation.refusDemandeur' => 'أنت من قدّم هذا الطلب: يجب أن يبتّ فيه شخص مخوَّل آخر. لم يتغير شيء.',
 			'comptable.validation.refusMotif' => 'الرفض يتطلب سببًا. اختر واحدًا، ثم أكّد.',
@@ -45628,6 +45984,8 @@ extension on TraductionsAr {
 			'lieu.verifier' => ({required Object deNom}) => 'مراجعة مدينة ⁨${deNom}⁩',
 			'lieu.villeVerifiee' => ({required Object deNom}) => 'تمت مراجعة مدينة ⁨${deNom}⁩.',
 			'lieu.verifierEchec' => 'لم يتم تأكيد المراجعة. أعيدوا المحاولة بعد قليل.',
+			_ => null,
+		} ?? switch (path) {
 			'lieu.incoherencesTitre' => 'مدن تحتاج إلى مراجعة',
 			'lieu.incSansVille' => 'لم يختر مدينته بعد',
 			'lieu.incFuseauDifferent' => 'التوقيت المسجَّل لا يطابق مدينته',
@@ -45663,8 +46021,6 @@ extension on TraductionsAr {
 			'parcours.introuvableDetail' => 'ربما أُزيل من الأسرة. عد إلى «الأسرة» لاختيار ملف طالب.',
 			'parcours.finTitre' => ({required Object prenom}) => 'حُفظ التفضيل لـ⁨${prenom}⁩',
 			'parcours.finDetail' => 'سُجِّل هذا الموعد كتفضيل لك. لا يحجز مقعدًا بعد.',
-			_ => null,
-		} ?? switch (path) {
 			'parcours.finAjouterDetail' => 'هل يرغب شخص آخر من الأسرة في التعلم؟',
 			'parcours.finAjouterProfil' => 'إضافة ملف طالب',
 			'parcours.ageQuestion' => ({required Object prenom}) => 'كم عمر ⁨${prenom}⁩؟',
@@ -46089,6 +46445,7 @@ extension on TraductionsAr {
 			'connexion.code.erreurLongueur' => 'ينقصك بعض الأرقام: الرمز من 6 أرقام. انسخه من أحدث رسالة.',
 			'connexion.code.erreurCode' => 'هذا الرمز غير صحيح أو لم يعد صالحًا. تحقق من أحدث رسالة، أو اطلب رابطًا جديدًا.',
 			'connexion.code.erreurReseau' => 'لم تتم عملية التحقق، ربما بسبب انقطاع الاتصال. حاول مرة أخرى بعد قليل.',
+			'connexion.code.sansSuite' => 'تم قبول الرمز، لكن الصفحة لم تُفتح. أعد تحميل الصفحة للدخول، دون إدخال رمز جديد.',
 			'connexion.revoirReponses' => 'مراجعة إجاباتي',
 			'connexion.inscriptionFermee' => 'التسجيل يتم حاليًا بدعوة فقط. هل قدّمتم ترشحكم للتدريس؟ ستصلكم منا رسالة شخصية عبر البريد الإلكتروني: لا شيء مطلوب منكم. هل أنتم أسرة؟ يُعاد فتح التسجيل قريبًا.',
 			'connexion.invitationFoyer.titre' => 'دعوة للانضمام إلى أسرة',
@@ -46141,6 +46498,8 @@ extension on TraductionsAr {
 			'connexion.avoirCodeInvitation' => 'لدي رمز دعوة',
 			'connexion.codeInvitation' => 'رمز الدعوة',
 			'connexion.codeInvitationIndice' => 'الرمز كما ورد في الرسالة',
+			_ => null,
+		} ?? switch (path) {
 			'connexion.codeInvitationReconnu' => ({required Object code}) => 'تم التعرّف على رمز الدعوة ⁨${code}⁩',
 			'connexion.erreurServeur' => 'تعذّر إرسال الرابط. أعد المحاولة بعد قليل؛ وإن تكرر ذلك فاكتب إلى الأكاديمية.',
 			'connexion.invitationCreationImpossible' => 'تعذّر إنشاء حسابك بهذه الدعوة. قد يكون الرمز منتهي الصلاحية أو سبق استعماله، أو لا يطابق هذا العنوان. تحقق من العنوان الذي أدخلته؛ وإلا فاطلب من الأكاديمية دعوة جديدة.',
@@ -46157,7 +46516,7 @@ extension on TraductionsAr {
 			'attente.suspendu' => 'حسابك موقوف.',
 			'attente.contacterAcademie' => 'التواصل مع الأكاديمية',
 			'attente.deposeLe' => ({required Object date}) => 'أُودع في ⁨${date}⁩',
-			'attente.delai' => 'يستغرق التحقق عادة أقل من 48 ساعة.',
+			'attente.delai' => 'ستكتب إليك الإدارة حين ينتهي التحقق.',
 			'attente.aFournir' => 'للتقديم',
 			'attente.pieceIdentite' => 'وثيقة هوية',
 			'attente.signatureContrat' => 'توقيع العقد',
@@ -46177,8 +46536,6 @@ extension on TraductionsAr {
 			'attente.accordsARelire' => 'بقي عليك قراءة شروطنا وقبولها.',
 			'attente.demandeTitre' => 'طلبك قيد الدراسة',
 			'attente.demandeMessage' => 'تقرأ الإدارة كل طلب قبل فتح أي حساب.',
-			_ => null,
-		} ?? switch (path) {
 			'attente.demandeDetail' => 'ليس عليك إرسال أي شيء. سنكتب إليك على بريدك الإلكتروني فور رد الإدارة.',
 			'attente.demandePour' => ({required Object liste}) => 'يخص طلبك: ⁨${liste}⁩.',
 			'attente.demandeRefuseeTitre' => 'لا يمكننا متابعة طلبك',
@@ -46655,6 +47012,8 @@ extension on TraductionsAr {
 			'adulte.recharge.explication.dette.factureProrata' => 'بحسب حصص الشهر',
 			'adulte.recharge.explication.dette.facturePrepaiement' => 'حصة من الدفع المقدّم',
 			'adulte.recharge.explication.avance.titre' => ({required num n, required Object moisCouverts}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'ثم ⁨${n}⁩ شهر مقدمًا (⁨${moisCouverts}⁩)', one: 'ثم شهر واحد مقدمًا (⁨${moisCouverts}⁩)', two: 'ثم شهران مقدمًا (⁨${moisCouverts}⁩)', few: 'ثم ⁨${n}⁩ أشهر مقدمًا (⁨${moisCouverts}⁩)', many: 'ثم ⁨${n}⁩ شهرًا مقدمًا (⁨${moisCouverts}⁩)', other: 'ثم ⁨${n}⁩ شهر مقدمًا (⁨${moisCouverts}⁩)', ), 
+			_ => null,
+		} ?? switch (path) {
 			'adulte.recharge.explication.avance.tauxDuPrix' => ({required Object taux, required Object prix}) => '⁨${taux}⁩ من السعر الكامل ⁨${prix}⁩',
 			'adulte.recharge.explication.avance.arrondi' => 'ابتداءً من 3 أشهر، يُقرَّب المجموع إلى أقرب دولار.',
 			'adulte.recharge.explication.moisCouverts' => 'الأشهر المغطّاة',
@@ -46691,8 +47050,6 @@ extension on TraductionsAr {
 			'adulte.recharge.resultat.changerMoyen' => 'تغيير وسيلة الدفع',
 			'adulte.recharge.resultat.annuleTitre' => 'أُلغيت الدفعة',
 			'adulte.recharge.resultat.annulePhrase' => 'أُلغيت الدفعة قبل تأكيدها. لم يُضف أي رصيد. يمكنك البدء من جديد بالاختيار نفسه.',
-			_ => null,
-		} ?? switch (path) {
 			'adulte.recharge.resultat.perimeTitre' => 'انتهت صلاحية الطلب',
 			'adulte.recharge.resultat.perimePhrase' => 'انقضت مهلة دفع هذا الطلب. لم يُضف أي رصيد. أعد الشحن للحصول على طلب جديد.',
 			'adulte.recharge.resultat.recommencer' => 'إعادة الشحن',
@@ -47169,6 +47526,8 @@ extension on TraductionsAr {
 			'protectionEnfants.recuPar' => ({required Object nom}) => '⁨${nom}⁩ والإدارة يتلقيان بلاغك.',
 			'protectionEnfants.contact' => ({required Object courriel}) => 'البريد الإلكتروني للتواصل: ⁨${courriel}⁩',
 			'protectionEnfants.erreurLecture' => 'لا يظهر اسم المسؤول في الوقت الحالي. أعد المحاولة بعد قليل.',
+			_ => null,
+		} ?? switch (path) {
 			'codeConduite.titre' => 'مدونة سلوك المعلم',
 			'codeConduite.lien' => 'قراءة مدونة السلوك',
 			'codeConduite.intro' => 'تحمي هذه القواعد التلاميذ، وتحميك أنت أيضًا. اقرأها ثم وافق عليها.',
@@ -47205,8 +47564,6 @@ extension on TraductionsAr {
 			'contrat.a3.pourquoi' => 'لحماية الأطفال والمعلمين. إذا أبلغ أحد عن مشكلة، يمكننا التحقق مما حدث.',
 			'contrat.a3.quiTitre' => 'من يمكنه الاستماع إلى التسجيل.',
 			'contrat.a3.qui' => 'فقط الأشخاص في الأكاديمية المكلَّفون بالجودة والحماية، ولسبب محدد فقط، مثل بلاغ. يُسجَّل كل استماع في سجل. يمكنك أن تسأل هل استُمع إلى تسجيل، ولماذا.',
-			_ => null,
-		} ?? switch (path) {
 			'contrat.a3.dureeTitre' => 'إلى متى.',
 			'contrat.a3.duree' => ({required Object duree}) => 'مدة الحفظ بالأيام: ⁨${duree}⁩، ثم يُحذف. إذا وُجد بلاغ، يُحتفظ بالتسجيل حتى نهاية الفحص.',
 			'contrat.a3.desaccordTitre' => 'إذا لم تكن موافقًا.',
@@ -47683,6 +48040,8 @@ extension on TraductionsAr {
 			'formulaire.legendeObligatoire' => 'الحقول المعلَّمة بنقطة إلزامية.',
 			'recherche.titre' => 'بحث',
 			'recherche.retour' => 'رجوع',
+			_ => null,
+		} ?? switch (path) {
 			'recherche.champ.libelle' => 'بحث',
 			'recherche.champ.aide' => 'كلمة',
 			'recherche.espace.famille' => 'في مساحة ولي الأمر',
@@ -47719,8 +48078,6 @@ extension on TraductionsAr {
 			'recherche.etats.domaineIndisponible.phrase' => 'تبقى الفئات الأخرى قابلة للاطلاع.',
 			'recherche.etats.domaineIndisponible.action' => 'إعادة المحاولة لهذا المجال',
 			'recherche.etats.erreur.titre' => 'تعذّر إجراء البحث.',
-			_ => null,
-		} ?? switch (path) {
 			'recherche.etats.erreur.phrase' => 'أُعيد التحقق من صلاحياتك. أعد المحاولة بعد قليل.',
 			'recherche.etats.delai.titre' => 'البحث يستغرق وقتًا طويلًا.',
 			'recherche.etats.delai.phrase' => 'حدّد المجال أو أعد المحاولة.',
@@ -48197,6 +48554,8 @@ extension on TraductionsAr {
 			'recrutement.accueil.etapes.ensuiteEquipe' => 'بعد ذلك: يُفتح لك فضاء المعلّم.',
 			'recrutement.accueil.aFaire.titre' => 'المطلوب الآن',
 			'recrutement.accueil.aFaire.rienTitre' => 'لا شيء مطلوب منك الآن',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.accueil.aFaire.rien' => 'ليس عليك شيء الآن. سنكتب لك هنا فور وجود جديد.',
 			'recrutement.accueil.aFaire.majorite' => 'أخبرنا أولًا هل بلغت 18 سنة أو أكثر، في البطاقة أعلاه.',
 			'recrutement.accueil.aFaire.cadre' => 'اقرأ الإطار الديني والتربوي واقبله.',
@@ -48211,7 +48570,7 @@ extension on TraductionsAr {
 			'recrutement.accueil.lignes.cadreDetail' => 'الإطار يبيّن ما تعلّمه الأكاديمية وكيف تعلّمه. تقرؤه كاملًا ثم تقبله.',
 			'recrutement.accueil.lignes.accordsDetail' => 'عقد المعلّم، وإشعار زيارات المراقبة، ومدوّنة السلوك. تقرؤها وتقبلها في صفحة واحدة.',
 			'recrutement.accueil.lignes.pieceDetail' => 'صورة واضحة لجواز سفرك أو بطاقة هويتك، سارية الصلاحية. مثال: الصفحة التي فيها صورتك، كاملة ومن غير انعكاس.',
-			'recrutement.accueil.lignes.photoDetail' => 'صورة لك من الأمام. تُعرَّف بها للأسر، بموافقتك فقط.',
+			'recrutement.accueil.lignes.photoDetail' => 'صورة لك من الأمام. داخل التطبيق، تُعرِّفك بالأسر والطلاب في صفحة «معلّمونا». خارج التطبيق، بموافقتك فقط.',
 			'recrutement.accueil.lignes.reponsesDetail' => 'لغاتك وتلاوتك وأوقاتك المتاحة وطريقة صرف مستحقاتك. يمكنك الحفظ والعودة لاحقًا.',
 			'recrutement.accueil.praxis.pieceRefusee' => 'لم تُقبل وثيقة هويتك. أرسل وثيقة جديدة.',
 			'recrutement.accueil.praxis.reste' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لم يبقَ شيء في ملفك.', one: 'بقي عنصر واحد لإتمام ملفك.', two: 'بقي عنصران لإتمام ملفك.', few: 'بقيت ⁨${n}⁩ عناصر لإتمام ملفك.', many: 'بقي ⁨${n}⁩ عنصرًا لإتمام ملفك.', other: 'بقي ⁨${n}⁩ عنصر لإتمام ملفك.', ), 
@@ -48225,19 +48584,12 @@ extension on TraductionsAr {
 			'recrutement.accueil.messages.sections.libelle' => 'أقسام الرسائل',
 			'recrutement.accueil.messages.sections.messages' => 'الرسائل',
 			'recrutement.accueil.messages.sections.annonces' => 'الإعلانات',
-			'recrutement.accueil.messages.sections.savoir' => 'معلومات',
 			'recrutement.accueil.messages.nonLus' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'لا رسائل غير مقروءة', one: 'رسالة واحدة غير مقروءة', two: 'رسالتان غير مقروءتين', few: '⁨${n}⁩ رسائل غير مقروءة', many: '⁨${n}⁩ رسالة غير مقروءة', other: '⁨${n}⁩ رسالة غير مقروءة', ), 
 			'recrutement.accueil.messages.annonces.lire' => ({required Object titre}) => 'قراءة الإعلان: ⁨${titre}⁩',
 			'recrutement.accueil.messages.annonces.vide' => 'لا إعلان الآن. ستظهر إعلانات الإدارة هنا.',
-			'recrutement.accueil.messages.savoir.intro' => 'أجوبة عن أسئلة المترشحين، حين تنشرها الإدارة.',
 			'recrutement.accueil.academie.titre' => 'الأكاديمية',
 			'recrutement.accueil.academie.annoncesVide' => 'لا إعلان الآن. ستظهر إعلانات الأكاديمية هنا.',
 			'recrutement.accueil.academie.savoirTitre' => 'ما ينبغي معرفته',
-			_ => null,
-		} ?? switch (path) {
-			'recrutement.accueil.academie.cours' => 'سير الدروس',
-			'recrutement.accueil.academie.entretiens' => 'تنظيم المقابلات',
-			'recrutement.accueil.academie.bientot' => 'سيظهر هنا حين تنشره الإدارة.',
 			'recrutement.accueil.academie.reglages' => 'الإعدادات',
 			'recrutement.accueil.academie.reglagesLegende' => 'اللغة، صرف المستحقات، سحب طلب الترشح',
 			'recrutement.accueil.retrait.arret' => 'ستتوقف الأكاديمية عن دراسة ملفك.',
@@ -48716,6 +49068,8 @@ extension on TraductionsAr {
 			'recrutement.talents.intro.liberte.titre' => 'القرار بيدك',
 			'recrutement.talents.intro.liberte.texte' => 'يمكنك تعديل إجاباتك أو سحبها متى شئت، وسحب الموافقة التي تتيح التواصل معك.',
 			'recrutement.talents.intro.missions.titre' => 'لكل مهمة شروطها',
+			_ => null,
+		} ?? switch (path) {
 			'recrutement.talents.intro.missions.texte' => 'تعرضها عليك الأكاديمية عندما تتواصل معك. هذه الصفحة لا تَعِد بأي مهمة.',
 			'recrutement.talents.competences.titre' => 'ما الذي تُتقنه أيضًا؟',
 			'recrutement.talents.competences.explication' => 'المس كل مهارة لديك. تعرض كل بطاقة مثالًا. وإن لم تجد مهارتك فاختر «مجال آخر» في آخر القائمة.',
@@ -48747,8 +49101,6 @@ extension on TraductionsAr {
 			'recrutement.talents.c.photographie.libelle' => 'التصوير',
 			'recrutement.talents.c.photographie.description' => 'التقاط صور وفيديوهات وتسجيلات صوتية بجودة جيدة.',
 			'recrutement.talents.c.photographie.exemple' => 'تصوير فعالية، تسجيل عرض قصير',
-			_ => null,
-		} ?? switch (path) {
 			'recrutement.talents.c.redaction_contenus.libelle' => 'كتابة المحتوى وصناعته',
 			'recrutement.talents.c.redaction_contenus.description' => 'كتابة نصوص سليمة وممتعة للقراءة.',
 			'recrutement.talents.c.redaction_contenus.exemple' => 'مقال، نص لوسائل التواصل، رسالة إخبارية',
@@ -49230,6 +49582,8 @@ extension on TraductionsAr {
 			'avis.admin.filtre.retire' => 'المسحوبة',
 			'avis.admin.attente' => ({required Object n}) => 'آراء قيد الانتظار: ⁨${n}⁩',
 			'avis.admin.vide' => 'لا توجد آراء في هذه القائمة.',
+			_ => null,
+		} ?? switch (path) {
 			'avis.admin.erreur' => 'تعذّر تحميل الآراء. أعد المحاولة.',
 			'avis.admin.sansDonnees' => 'تعذّر تحميل الآراء',
 			'avis.admin.refuse' => 'الإدارة المتصلة وحدها تقرأ الآراء وتقرر بشأنها. أعد الاتصال بالحساب المناسب ثم أعد المحاولة.',
@@ -49261,8 +49615,6 @@ extension on TraductionsAr {
 			'avis.admin.retirer.consequence' => 'سيختفي الرأي من الموقع عند التحديث التالي للموقع. يُحفظ السبب.',
 			'avis.admin.retirer.action' => 'سحب الرأي',
 			'avis.admin.retirer.rester' => 'عدم تغيير شيء',
-			_ => null,
-		} ?? switch (path) {
 			'avis.admin.motifs.insulte' => 'إهانة',
 			'avis.admin.motifs.tiers' => 'بيانات شخصية لطرف ثالث',
 			'avis.admin.motifs.publicite' => 'إعلان',
@@ -49744,6 +50096,8 @@ extension on TraductionsAr {
 			'souratesRetirables.aide' => 'السور المعتمدة في هذا الفصل التي يمكنك سحبها.',
 			'souratesRetirables.vide' => 'لا توجد سورة معتمدة للسحب في هذا الفصل.',
 			'souratesRetirables.erreur' => 'تعذّرت قراءة سور هذا الفصل. أعد المحاولة.',
+			_ => null,
+		} ?? switch (path) {
 			'souratesRetirables.ligne' => ({required Object eleve, required Object sourate}) => '⁨${eleve}⁩ · ⁨${sourate}⁩',
 			'souratesRetirables.jusqua' => ({required Object heure}) => 'ممكن حتى ⁨${heure}⁩',
 			'souratesRetirables.jusquaDemain' => ({required Object heure}) => 'ممكن حتى الغد، ⁨${heure}⁩',
@@ -49775,8 +50129,6 @@ extension on TraductionsAr {
 			'candidatsFlux.importFormulaires.pas.surTotalNomme' => ({required Object n, required Object total, required Object nom}) => 'الخطوة ⁨${n}⁩ من ⁨${total}⁩: ⁨${nom}⁩',
 			'candidatsFlux.importFormulaires.pas.fait' => 'مكتمل',
 			'candidatsFlux.importFormulaires.pas.enCours' => 'الحالية',
-			_ => null,
-		} ?? switch (path) {
 			'candidatsFlux.importFormulaires.pas.aVenir' => 'لاحقًا',
 			'candidatsFlux.importFormulaires.depot.question' => 'أي ملف تريدون استيراده؟',
 			'candidatsFlux.importFormulaires.depot.explication' => 'اختاروا ملف CSV المُصدَّر من جدول النماذج (في جداول بيانات Google: ملف ثم تنزيل ثم قيم مفصولة بفواصل). لا يُرسَل شيء قبل الضغط على «تحليل الملف».',
@@ -50258,6 +50610,8 @@ extension on TraductionsAr {
 			'friseInscription.etapes.formation' => 'الفصل قيد التكوين',
 			'friseInscription.etapes.confirmee' => 'تأكيد الفصل',
 			'friseInscription.etapes.paiement' => 'الدفع',
+			_ => null,
+		} ?? switch (path) {
 			'friseInscription.etapes.enseignant' => 'تعيين المعلم',
 			'friseInscription.etapes.pret' => 'كل شيء جاهز',
 			'friseInscription.dit.paiementAVenir' => 'قبل الحصة الأولى، تسدّدون الدفعة لحجز المكان. وبعد الدفع يمكنكم الإلغاء: نرد ما لم تتابعوه.',
@@ -50289,8 +50643,6 @@ extension on TraductionsAr {
 			'suiviAttente.tu.retraitFamille' => 'سحب ولي أمرك هذا الطلب.',
 			'suiviAttente.tu.erreur' => 'تعذّرت قراءة طلبك. يحدث هذا غالبًا بسبب الاتصال. حاول مرة أخرى بعد قليل.',
 			'suiviAttente.tu.sansDonnees' => 'تعذّر تحميل طلبك',
-			_ => null,
-		} ?? switch (path) {
 			'suiviAttente.tu.introuvable' => 'لم يعد هذا الطلب موجودًا.',
 			'suiviAttente.contexte' => 'تؤكد الأكاديمية كل مرحلة، وتصلك رسالة عند كل انتقال.',
 			'suiviAttente.contexteSimple' => 'هنا ترى أين وصل طلبك. تُخبرك الأكاديمية عند كل مرحلة.',
@@ -50369,7 +50721,7 @@ extension on TraductionsAr {
 			'suiviAttente.carte.pret' => ({required Object prenom, required Object quand}) => '⁨${prenom}⁩: كل شيء جاهز. أول حصة: ⁨${quand}⁩',
 			'suiviAttente.carte.pretSansDate' => ({required Object prenom}) => '⁨${prenom}⁩: كل شيء جاهز.',
 			'suiviAttente.presentation.titre' => 'ما تراه الأسر عنك',
-			'suiviAttente.presentation.phrase' => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.',
+			'suiviAttente.presentation.phrase' => 'ترى أسر فصولك بالفعل لقبك واسمك الأول ولغة الدرس وصورتك. وترى أسر الأكاديمية وطلابها أيضًا، في صفحة «معلّمونا»، اسمك الأول والحرف الأول من اسم عائلتك وصورتك ولغاتك وبلد منطقتك الزمنية وكلمة التعريف والمسار القرآني الذي صرّحت به في طلبك. هذا الإعداد يخص بطاقة متابعة طلبهم فقط: تختار أنت أن تُظهر فيها أيضًا بلد إقامتك وكلمة التعريف، إن كنت قد كتبتهما.',
 			'suiviAttente.presentation.montrer' => 'أُظهر بلد إقامتي وكلمتي في بطاقة المتابعة',
 			'suiviAttente.presentation.paysOrigine' => 'بلد الأصل',
 			'suiviAttente.presentation.paysResidence' => 'بلد الإقامة',
@@ -50772,6 +51124,8 @@ extension on TraductionsAr {
 			'onboarding.chapitres.demande' => 'طلبك',
 			'onboarding.chapitres.lu' => ({required Object n, required Object nom}) => 'الفصل ⁦⁨${n}⁩/4⁩ · ⁨${nom}⁩',
 			'onboarding.chapitres.luLong' => ({required Object n, required Object nom}) => 'الفصل ⁨${n}⁩ من 4: ⁨${nom}⁩',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.retour' => 'رجوع',
 			'onboarding.praxisIa' => 'براكسيس ذكاء اصطناعي. تقرأ الإدارة كل طلب.',
 			'onboarding.accueil.dit' => 'السلام عليكم، أنا براكسيس، مساعد الإدارة. بضعة أسئلة، في دقيقتين تقريبًا، لنحضّر قدومك.',
@@ -50803,8 +51157,6 @@ extension on TraductionsAr {
 			'onboarding.pourQui.reponseUn' => 'حسنًا. لنتحدّث عن طفلك.',
 			'onboarding.pourQui.reponsePlusieurs' => 'حسنًا. سنمضي طفلًا بعد طفل، الأمر سريع.',
 			'onboarding.pourQui.mineur' => 'عمري أقل من 18 سنة وأسجّل بنفسي',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.pourQui.mineurReponse' => 'ينشئ أحد الوالدين أو الوليّ الحساب ويضيفك إليه. اختر «لطفلي».',
 			'onboarding.prenom.ditMoi' => 'بماذا أناديك؟',
 			'onboarding.prenom.ditEnfant' => 'ما اسم طفلك؟',
@@ -51286,6 +51638,8 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.capacites.sourceDonneeSansDate' => 'منحتها الإدارة',
 			'ge.equipe.collaborateur.capacites.sourceRetireeSansDate' => 'سحبتها الإدارة',
 			'ge.equipe.collaborateur.capacites.bientot' => 'قريبًا',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.collaborateur.capacites.bientotAide' => 'مقرَّرة ولم تُفتح بعد: لا تفتح شيئًا اليوم.',
 			'ge.equipe.collaborateur.capacites.reservee' => 'محجوزة للمشرف الأعلى',
 			'ge.equipe.collaborateur.capacites.modifiee' => 'معدَّلة',
@@ -51317,8 +51671,6 @@ extension on TraductionsAr {
 			'ge.equipe.collaborateur.feuille.titre' => 'حفظ التغييرات',
 			'ge.equipe.collaborateur.feuille.donner' => 'الصلاحيات الممنوحة',
 			'ge.equipe.collaborateur.feuille.retirer' => 'الصلاحيات المسحوبة',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.collaborateur.feuille.motif' => 'سبب هذه التغييرات',
 			'ge.equipe.collaborateur.feuille.motifAide' => 'جملة قصيرة تُحفظ في السجل.',
 			'ge.equipe.collaborateur.feuille.envoyer' => 'حفظ',
@@ -51800,6 +52152,8 @@ extension on TraductionsAr {
 			'ge.inscriptions.filtres.typeFamille' => 'العائلات',
 			'ge.inscriptions.filtres.typeAdulte' => 'الطلاب البالغون',
 			'ge.inscriptions.filtres.mesDossiers' => 'ملفاتي',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.colonnes.nom' => 'الاسم',
 			'ge.inscriptions.colonnes.reference' => 'المرجع',
 			'ge.inscriptions.colonnes.type' => 'النوع',
@@ -51831,8 +52185,6 @@ extension on TraductionsAr {
 			'ge.inscriptions.selection.relacher' => 'إلغاء كل الاختيار',
 			'ge.inscriptions.selection.placer' => ({required Object n}) => 'وضع في صفوف: ⁨${n}⁩',
 			'ge.inscriptions.selection.ecrire' => 'كتابة بريد إلكتروني',
-			_ => null,
-		} ?? switch (path) {
 			'ge.inscriptions.selection.retiree' => 'أُلغي الاختيار: تغيّر البحث أو المرشّح.',
 			'ge.inscriptions.selection.cocher' => ({required Object nom}) => 'اختيار طلب ⁨${nom}⁩',
 			'ge.inscriptions.selection.rien' => 'لا طالب في هذا الاختيار ينتظر صفًا.',
@@ -52314,6 +52666,8 @@ extension on TraductionsAr {
 			'ge.familles.etat.active' => 'نشطة',
 			'ge.familles.etat.activeSignal' => 'نشطة مع إشارة',
 			'ge.familles.etat.partie' => 'غادرت',
+			_ => null,
+		} ?? switch (path) {
 			'ge.familles.etat.refusee' => 'مرفوضة',
 			'ge.familles.etat.inscriptionInterrompue' => 'تسجيل متوقف',
 			'ge.familles.elevesNombre' => ({required Object n, required Object actifs}) => 'الطلاب: ⁨${n}⁩، في فصل: ⁨${actifs}⁩',
@@ -52345,8 +52699,6 @@ extension on TraductionsAr {
 			'ge.familles.page.roleEnfant' => 'طفل',
 			'ge.familles.page.roleAutreAdulte' => 'بالغ يتعلّم',
 			'ge.familles.page.apprend' => 'يتعلّم أيضا',
-			_ => null,
-		} ?? switch (path) {
 			'ge.familles.page.invitation' => ({required Object statut}) => 'الدعوة: ⁨${statut}⁩',
 			'ge.familles.page.contact' => 'التواصل',
 			'ge.familles.page.courriel' => 'البريد الإلكتروني',
@@ -52809,6 +53161,144 @@ extension on TraductionsAr {
 			'cy.regles.lien' => 'قواعد الطالب',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
+			'guideCandidat.titre' => 'دليل المعلّم',
+			'guideCandidat.phrase' => 'اقرأه أولًا: المكافأة، وساعات العمل، وانتظار الفصل، وقواعدنا. نحو 15 دقيقة.',
+			'guideCandidat.lu' => 'مقروء',
+			'guideCandidat.pasLu' => 'لم يُقرأ بعد',
+			'guideCandidat.lire' => 'اقرأ الدليل',
+			'guideCandidat.relire' => 'أعد قراءة الدليل',
+			'avantSalle.titre' => 'قبل الحصة',
+			'avantSalle.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
+			'avantSalle.demanderEntree' => 'طلب الدخول',
+			'avantSalle.tu.revenirAvant' => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.',
+			'avantSalle.tu.intro' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.',
+			'avantSalle.tu.essaiTitre' => 'الكاميرا والميكروفون',
+			'avantSalle.tu.microTitre' => 'مستوى الميكروفون',
+			'avantSalle.tu.essaiRien' => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.',
+			'avantSalle.tu.essaiRefus' => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.',
+			'avantSalle.tu.essaiAucunMicro' => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.',
+			'avantSalle.tu.cameraAucune' => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.',
+			'avantSalle.tu.cameraRefusee' => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.',
+			'avantSalle.tu.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
+			_ => null,
+		} ?? switch (path) {
+			'avantSalle.tu.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
+			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.',
+			'avantSalle.tu.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
+			'avantSalle.tu.conseils.calme' => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.',
+			'avantSalle.tu.conseils.ecouteurs' => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.',
+			'avantSalle.tu.conseils.eau' => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.',
+			'avantSalle.tu.conseils.posture' => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.',
+			'avantSalle.tu.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
+			'avantSalle.tu.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
+			'avantSalle.tu.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
+			'avantSalle.essayerBouton' => 'تجربة الكاميرا والميكروفون',
+			'avantSalle.essayerAvec' => ({required Object prenom}) => 'تجربة الكاميرا والميكروفون مع ⁨${prenom}⁩',
+			'avantSalle.essayerLecteur' => ({required Object classe}) => '⁨${classe}⁩: تجربة الكاميرا والميكروفون قبل الفتح',
+			'avantSalle.phaseCourt' => 'التجربة متاحة',
+			'avantSalle.phaseLigne' => ({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩',
+			'avantSalle.haloTitre' => 'يمكنك تجربة الكاميرا والميكروفون',
+			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح القاعة في ⁨${classe}⁩.',
+			'avantSalle.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ الحصة بعد ⁨${duree}⁩.',
+			'avantSalle.intro' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.',
+			'avantSalle.introSansEssai' => 'القاعة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.',
+			'avantSalle.introEncadrement' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك مع الصف: لا أحد يراك ولا يسمعك.',
+			'avantSalle.conseilsEncadrement.ecouteurs' => 'بالسماعات لا يسمع الصف أي صدى.',
+			'avantSalle.conseilsEncadrement.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى الصف وجهك.',
+			'avantSalle.retour' => 'رجوع',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩',
+			'avantSalle.dansUneMinute' => 'بعد أقل من دقيقة',
+			'avantSalle.dansMinutes' => ({required Object n}) => 'بعد ⁨${n}⁩ د',
+			'avantSalle.ouverte' => 'القاعة مفتوحة.',
+			'avantSalle.rejoindre' => 'الانضمام إلى القاعة',
+			'avantSalle.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
+			'avantSalle.revenirAvant' => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.',
+			'avantSalle.essaiTitre' => 'الكاميرا والميكروفون',
+			'avantSalle.essaiRien' => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.',
+			'avantSalle.essayer' => 'تجربة الكاميرا والميكروفون',
+			'avantSalle.essaiOuverture' => 'جارٍ فتح الكاميرا والميكروفون…',
+			'avantSalle.essaiRefus' => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.',
+			'avantSalle.essaiAucunMicro' => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.',
+			'avantSalle.reessayer' => 'إعادة المحاولة',
+			'avantSalle.cameraAucune' => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.',
+			'avantSalle.cameraRefusee' => 'يرفض المتصفح الوصول إلى الكاميرا. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة. الميكروفون يعمل.',
+			'avantSalle.microTitre' => 'مستوى الميكروفون',
+			'avantSalle.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
+			'avantSalle.changerCamera' => 'تغيير الكاميرا',
+			'avantSalle.changerMicro' => 'تغيير الميكروفون',
+			'avantSalle.cameraNumero' => ({required Object n}) => 'الكاميرا ⁨${n}⁩',
+			'avantSalle.microNumero' => ({required Object n}) => 'الميكروفون ⁨${n}⁩',
+			'avantSalle.arreter' => 'إيقاف التجربة',
+			'avantSalle.conseilTitre' => 'نصيحة براكسيس',
+			'avantSalle.conseilSuivant' => 'النصيحة التالية',
+			'avantSalle.conseils.calme' => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.',
+			'avantSalle.conseils.ecouteurs' => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.',
+			'avantSalle.conseils.eau' => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.',
+			'avantSalle.conseils.posture' => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.',
+			'avantSalle.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
+			'avantSalle.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
+			'avantSalle.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
+			'avantSalle.conseils.chaqueJour' => 'المراجعة القليلة كل يوم أنفع من المراجعة الطويلة مرة واحدة.',
+			'avantSalle.conseils.voixHaute' => 'تلاوة ما تراجعه بصوت مسموع تساعد على حفظه.',
+			'avantSalle.conseils.deMemoire' => 'التسميع من الحفظ دون النظر يثبّت المحفوظ أكثر من إعادة القراءة.',
+			'avantSalle.conseils.sommeil' => 'النوم يساعد على تثبيت ما تعلّمته خلال اليوم.',
+			'videoSobre.imageNonEnvoyeeTitre' => 'صورتك لا تُرسَل أثناء المشاركة',
+			'videoSobre.imageNonEnvoyeePartage' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
+			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'صورتك لا تُرسَل أثناء المشاركة',
+			'videoSobre.imageNonEnvoyeePartageTutoie' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
+			'videoSobre.imageNonEnvoyee' => 'الصورة لا تُرسَل',
+			'videoSobre.envoyerImage' => 'أرسل صورتك من جديد',
+			'videoSobre.envoyerImageTutoie' => 'أرسل صورتك من جديد',
+			'videoSobre.imageARenvoyerTitre' => 'صورتك لا تُرسَل',
+			'videoSobre.imageARenvoyer' => 'المس الكاميرا لإرسال صورتك من جديد.',
+			'videoSobre.imageARenvoyerTitreTutoie' => 'صورتك لا تُرسَل',
+			'videoSobre.imageARenvoyerTutoie' => 'المس الكاميرا لإرسال صورتك من جديد.',
+			'nosEnseignants.titre' => 'معلّمونا',
+			'nosEnseignants.intro' => 'معلّمو الأكاديمية. اضغط على شخص لقراءة تعريفه.',
+			'nosEnseignants.ligne' => 'معلّمونا',
+			'nosEnseignants.ligneDetail' => 'معلّمو الأكاديمية ولغاتهم ومسيرتهم',
+			'nosEnseignants.recherche' => 'البحث عن اسم أول',
+			'nosEnseignants.filtres.genre' => 'الجنس',
+			'nosEnseignants.filtres.tousGenres' => 'الكل',
+			'nosEnseignants.filtres.femmes' => 'نساء',
+			'nosEnseignants.filtres.hommes' => 'رجال',
+			'nosEnseignants.filtres.langue' => 'اللغة',
+			'nosEnseignants.filtres.toutesLangues' => 'كل اللغات',
+			'nosEnseignants.filtres.pays' => 'البلد',
+			'nosEnseignants.filtres.tousPays' => 'كل البلدان',
+			'nosEnseignants.statut.academie' => 'معلّم في الأكاديمية',
+			'nosEnseignants.statut.academieF' => 'معلّمة في الأكاديمية',
+			'nosEnseignants.col.personne' => 'الاسم الأول',
+			'nosEnseignants.col.langues' => 'اللغات',
+			'nosEnseignants.suite' => 'عرض المعلّمين التالين',
+			'nosEnseignants.suiteErreur' => 'تعذّرت قراءة المعلّمين التالين. أعد المحاولة بعد لحظات.',
+			'nosEnseignants.vide' => 'لا يوجد معلّم للتعريف به حاليًا',
+			'nosEnseignants.videDetail' => 'تمتلئ الصفحة عندما ينضم معلّم إلى الأكاديمية.',
+			'nosEnseignants.videRecherche' => 'لا أحد يطابق هذه المعايير',
+			'nosEnseignants.videRechercheDetail' => 'غيّر البحث أو أزل عامل تصفية.',
+			'nosEnseignants.effacer' => 'مسح الكل',
+			'nosEnseignants.erreur' => 'تعذّرت قراءة قائمة المعلّمين. أعد المحاولة بعد لحظات.',
+			'nosEnseignants.indisponible' => 'هذه الصفحة مخصّصة للأسر والطلاب والإدارة.',
+			'nosEnseignants.fiche.titre' => 'التعريف',
+			'nosEnseignants.fiche.langues' => 'اللغات',
+			'nosEnseignants.fiche.pays' => 'البلد',
+			'nosEnseignants.fiche.genre' => 'الجنس',
+			'nosEnseignants.fiche.femme' => 'امرأة',
+			'nosEnseignants.fiche.homme' => 'رجل',
+			'nosEnseignants.fiche.mot' => 'كلمة التعريف',
+			'nosEnseignants.fiche.parcours' => 'المسار القرآني المصرَّح به',
+			'nosEnseignants.fiche.parcoursDetail' => 'ما صرّح به المعلّم عند انضمامه إلى الأكاديمية.',
+			'nosEnseignants.fiche.memorisation' => 'الحفظ',
+			'nosEnseignants.fiche.lecture' => 'القراءة والتجويد',
+			'nosEnseignants.fiche.riwayat' => 'الروايات',
+			'nosEnseignants.fiche.ijaza' => 'الإجازة',
+			'nosEnseignants.fiche.lectureValeurs.lecture_sans_regles_tajwid' => 'يقرأ دون تطبيق أحكام التجويد',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_applique' => 'يطبّق أحكام التجويد',
+			'nosEnseignants.fiche.lectureValeurs.tajwid_enseigne' => 'يطبّق التجويد ويُحسن تعليمه',
+			'nosEnseignants.fiche.introuvable' => 'لم يعد هذا الشخص معروضًا في الصفحة.',
+			'nosEnseignants.fiche.introuvableDetail' => 'ربما غادر الأكاديمية.',
+			'nosEnseignants.fiche.retour' => 'العودة إلى معلّمينا',
+			'nosEnseignants.fiche.erreur' => 'تعذّرت قراءة التعريف. أعد المحاولة بعد لحظات.',
 			'horairesMinutes.indice' => 'مثلًا 21:30',
 			'horairesMinutes.invalide' => 'اكتب الساعة ودقائقها (00 أو 15 أو 30 أو 45)، مثلًا 21:30.',
 			'horairesMinutes.minuteRefusee' => 'لا يقبل الخادم إلا الدقائق 00 أو 15 أو 30 أو 45. اختر واحدة منها.',

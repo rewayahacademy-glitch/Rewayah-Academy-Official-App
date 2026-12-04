@@ -36,7 +36,6 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
-import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -788,7 +787,7 @@ void main() {
     );
 
     Finder rejoindreGroupe() =>
-        find.widgetWithText(ActionPrincipale, LibellesGroupe.rejoindre);
+        find.widgetWithText(ActionPrincipale, t.avantSalle.essayerBouton);
 
     Future<void> poser(
       WidgetTester tester,
@@ -1396,7 +1395,7 @@ void main() {
     );
 
     Finder rejoindre() =>
-        find.widgetWithText(ActionPrincipale, LibellesGroupe.rejoindre);
+        find.widgetWithText(ActionPrincipale, t.avantSalle.essayerBouton);
 
     Future<void> espaceGroupe(WidgetTester tester, PortMonAcces acces) async {
       await tester.pumpWidget(

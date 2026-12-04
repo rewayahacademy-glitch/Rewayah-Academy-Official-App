@@ -246,6 +246,58 @@ void main() {
     // l'observation (P3) et l'horloge serveur sont dans leur etat de
     // production. Ce que voit un tuteur en production aujourd'hui (port K6
     // absent, C-1) est la capture `classe_390x844@3_indisponible`.
+    // C1-FENETRE (relecture du pilote, 03/12/2026) : la carte de la Classe a
+    // T-18 (essai seulement : « Essai possible », ton neutre, aucun vert) et a
+    // T-4 (« Salle ouverte »), au telephone et sur ordinateur.
+    for (final Size taille in const <Size>[
+      Size(412, 915),
+      Size(1280, 800),
+      Size(1440, 900),
+    ]) {
+      final String l = '${taille.width.toInt()}x${taille.height.toInt()}';
+      for (final (String nom, Duration avant) cas in <(String, Duration)>[
+        ('t18_essai_neutre', const Duration(minutes: 18)),
+        ('t4_salle_ouverte', const Duration(minutes: 4)),
+      ]) {
+        testWidgets('C1-FENETRE : classe $l, ${cas.$1}', (
+          WidgetTester tester,
+        ) async {
+          fixerVueCapture(tester, taille, 1);
+          await _monter(
+            tester,
+            _classe(),
+            surcharges: surchargesClasse(
+              seances: <SeanceFamille>[seanceSalleOuverte(avant: cas.$2)],
+            ),
+          );
+          debugPrint(
+            'PNG ${await capturer(tester, 'c1_classe_${l}_${cas.$1}')}',
+          );
+        });
+      }
+      // Revue du pilote (04/12/2026, point 7) : la carte du tuteur en arabe,
+      // de T-20 a T-5 (« Essayer » et l'heure d'ouverture).
+      testWidgets('C1-FENETRE : classe $l, ar, t18_essai', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        fixerVueCapture(tester, taille, 1);
+        await _monter(
+          tester,
+          _classe(),
+          surcharges: surchargesClasse(
+            seances: <SeanceFamille>[
+              seanceSalleOuverte(avant: const Duration(minutes: 18)),
+            ],
+          ),
+        );
+        debugPrint(
+          'PNG ${await capturer(tester, 'c1_classe_ar_${l}_t18_essai')}',
+        );
+      });
+    }
+
     testWidgets('classe 390x844 @3, simulation : observation fermee (P3), '
         'horloge serveur absente', (WidgetTester tester) async {
       fixerVueCapture(tester, const Size(390, 844), 3, zoneSure: _zoneSure);

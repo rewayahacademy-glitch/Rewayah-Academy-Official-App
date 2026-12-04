@@ -4,6 +4,7 @@ import '../i18n/elision.dart';
 import '../i18n/isolat_bidi.dart';
 import '../i18n/strings.g.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
+import '../video/pre_vol.dart' show seuilEntreeSalle;
 import 'mon_horloge.dart';
 import 'session_clock_vm.dart';
 
@@ -77,6 +78,7 @@ class EmplacementEntree {
     this.detail,
     this.avisDst,
     this.reessayer = false,
+    this.essaiSeulement = false,
   });
 
   /// Resout l'emplacement depuis l'horloge de seance (source unique du temps).
@@ -229,12 +231,26 @@ class EmplacementEntree {
         nomClasse,
         detail: imminent
             ? t.classe.entree.salleOuverteImminent
+            // C1-FENETRE (03/12/2026) : avant T-5, c'est l'avant-salle (essai
+            // de la camera et du micro) ; la salle ouvre 5 minutes avant.
+            : reste > seuilEntreeSalle
+            ? phraseAvecValeur(
+                // L'eleve en Interface guidee est tutoye (revue du pilote,
+                // 04/12/2026, point 3).
+                (String d) => tutoiement
+                    ? t.avantSalle.tu.entreeEssai(duree: d)
+                    : t.avantSalle.entreeEssai(duree: d),
+                duree,
+              )
             : phraseAvecValeur(
                 (String d) => t.classe.entree.salleOuverte(duree: d),
                 duree,
               ),
-        annonce: t.classe.entree.annonce.fenetreOuverte,
+        annonce: reste > seuilEntreeSalle && !imminent
+            ? t.avantSalle.haloTitre
+            : t.classe.entree.annonce.fenetreOuverte,
         dst: dst,
+        essaiSeulement: !imminent && reste > seuilEntreeSalle,
       ),
     };
   }
@@ -269,13 +285,24 @@ class EmplacementEntree {
   /// Vrai quand « Reessayer » occupe l'emplacement (hors ligne, lecture).
   final bool reessayer;
 
+  /// C1-FENETRE : vrai de T-20 a T-5, quand le bouton mene a l'avant-salle
+  /// (essai de la camera et du micro) et que la classe n'est pas encore
+  /// ouverte.
+  final bool essaiSeulement;
+
   /// Vrai quand l'emplacement est un bouton.
   bool get estBouton => forme == FormeEntree.bouton;
 
   /// Le texte a annoncer en passant de [precedent] a cet emplacement, ou
   /// `null` quand l'etat n'a pas change (le decompte seul ne s'annonce pas).
+  /// C1-FENETRE : le passage de l'avant-salle a la salle ouverte (T-5) est un
+  /// changement d'etat, annonce une fois, a la place de l'annonce precedente.
   String? annonceDepuis(EmplacementEntree? precedent) =>
-      precedent == null || precedent.etat != etat ? annonce : null;
+      precedent == null ||
+          precedent.etat != etat ||
+          precedent.essaiSeulement != essaiSeulement
+      ? annonce
+      : null;
 
   static EmplacementEntree _ligne(
     RoleEntree role,
@@ -298,16 +325,24 @@ class EmplacementEntree {
     required String detail,
     required String annonce,
     required String? dst,
+    bool essaiSeulement = false,
   }) {
     final bool enseignant = role == RoleEntree.enseignant;
     return EmplacementEntree(
       role: role,
       etat: etat,
       forme: FormeEntree.bouton,
-      libelle: enseignant
+      // C1-FENETRE (arbitrage du pilote, 03/12/2026, consigne 34) : de T-20 a
+      // T-5, le bouton dit ce qu'il fait (essayer la camera et le micro) ;
+      // a T-5, il redevient « Rejoindre la salle ».
+      libelle: essaiSeulement
+          ? t.avantSalle.essayerBouton
+          : enseignant
           ? t.enseignant.journee.rejoindreSalle
           : t.classe.entree.rejoindre,
-      libelleLecteur: enseignant
+      libelleLecteur: essaiSeulement
+          ? t.avantSalle.essayerLecteur(classe: nomClasse)
+          : enseignant
           ? t.enseignant.journee.rejoindreSalleLecteur(classe: nomClasse)
           : t.classe.entree.rejoindreLecteur(
               deClasse: deDevant(
@@ -318,6 +353,7 @@ class EmplacementEntree {
       detail: detail,
       annonce: annonce,
       avisDst: dst,
+      essaiSeulement: essaiSeulement,
     );
   }
 

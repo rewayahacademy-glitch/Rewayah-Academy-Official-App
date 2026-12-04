@@ -71,9 +71,17 @@ INSERT INTO public.groupe_membres (groupe_id, student_id)
 VALUES ('a2010000-0000-0000-0000-000000000102','a2010000-0000-0000-0000-000000000012');
 
 -- Partie 1 : seance du groupe 101, attitre = holder (001), salle ouverte.
+-- C1-FENETRE (relecture du pilote, 03/12/2026) : les seances `planned` que la creation de la classe
+-- materialise peuvent recouvrir la seance de test selon l'heure du jour (23P01). On retire
+-- celles qui la recouvrent, hors seances du test, comme scenarios_fac_f_relances_suspension.
+DELETE FROM public.sessions
+ WHERE groupe_id = 'a2010000-0000-0000-0000-000000000101'
+   AND status = 'planned'
+   AND id NOT IN ('a2010000-0000-0000-0000-000000000202')
+   AND tstzrange(started_at, ended_at) && tstzrange(clock_timestamp(), clock_timestamp() + interval '70 minutes');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id, join_opens_at)
 VALUES ('a2010000-0000-0000-0000-000000000202',
- 'a2010000-0000-0000-0000-000000000001', ((date_trunc('day', clock_timestamp() at time zone 'Europe/Paris') + interval '3 days 3 hours') at time zone 'Europe/Paris'), ((date_trunc('day', clock_timestamp() at time zone 'Europe/Paris') + interval '3 days 4 hours') at time zone 'Europe/Paris'),
+ 'a2010000-0000-0000-0000-000000000001', clock_timestamp() + interval '4 minutes', clock_timestamp() + interval '64 minutes', -- C1-FENETRE : ouvre a debut - 5
  'planned','standard','a2010000-0000-0000-0000-000000000101', clock_timestamp()-interval '1 hour');
 -- L'attitre garde meme une ligne participant 'teacher' : elle ne doit plus ouvrir la salle une fois remplace.
 INSERT INTO public.session_participants (session_id, profile_id, role)
@@ -144,9 +152,17 @@ $apres$;
 RESET ROLE;
 
 -- Partie 2 : retrait d'un eleve. Une seance a venir et une passee, avec participant.
+-- C1-FENETRE (relecture du pilote, 03/12/2026) : les seances `planned` que la creation de la classe
+-- materialise peuvent recouvrir la seance de test selon l'heure du jour (23P01). On retire
+-- celles qui la recouvrent, hors seances du test, comme scenarios_fac_f_relances_suspension.
+DELETE FROM public.sessions
+ WHERE groupe_id = 'a2010000-0000-0000-0000-000000000102'
+   AND status = 'planned'
+   AND id NOT IN ('a2010000-0000-0000-0000-000000000203', 'a2010000-0000-0000-0000-000000000204')
+   AND tstzrange(started_at, ended_at) && tstzrange(clock_timestamp(), clock_timestamp() + interval '70 minutes');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id, join_opens_at)
 VALUES ('a2010000-0000-0000-0000-000000000203',
- 'a2010000-0000-0000-0000-000000000011', ((date_trunc('day', clock_timestamp() at time zone 'Europe/Paris') + interval '5 days 3 hours') at time zone 'Europe/Paris'), ((date_trunc('day', clock_timestamp() at time zone 'Europe/Paris') + interval '5 days 4 hours') at time zone 'Europe/Paris'),
+ 'a2010000-0000-0000-0000-000000000011', clock_timestamp() + interval '4 minutes', clock_timestamp() + interval '64 minutes', -- C1-FENETRE : ouvre a debut - 5
  'planned','standard','a2010000-0000-0000-0000-000000000102', clock_timestamp()-interval '1 hour');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 VALUES ('a2010000-0000-0000-0000-000000000204',

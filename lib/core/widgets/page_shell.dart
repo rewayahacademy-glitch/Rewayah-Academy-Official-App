@@ -12,6 +12,7 @@ import '../accessibilite/texte_sans_coupure.dart';
 import '../fraicheur/relecture_page.dart';
 import '../router/fil_ariane.dart';
 import '../theme/app_color_pair.dart';
+import '../theme/app_defilement.dart';
 import '../theme/app_elevation.dart';
 import '../theme/app_gabarit.dart';
 import '../theme/app_metriques.dart';
@@ -507,7 +508,7 @@ class PageShell extends StatelessWidget {
       context,
       fond?.background ?? Theme.of(context).scaffoldBackgroundColor,
     );
-    return Scaffold(
+    final Widget page = Scaffold(
       backgroundColor: fond?.background,
       body: SafeArea(
         // BANDE-BARRE : une page qui defile garde l'encart bas DANS son
@@ -598,6 +599,9 @@ class PageShell extends StatelessWidget {
         ),
       ),
     );
+    // FLUIDITE-1 : le plafond du lancer, pour tout defilement de la page
+    // qui ne pose pas sa propre limite (`AppDefilement.plafonner`).
+    return AppDefilement.plafonner(context, child: page);
   }
 }
 

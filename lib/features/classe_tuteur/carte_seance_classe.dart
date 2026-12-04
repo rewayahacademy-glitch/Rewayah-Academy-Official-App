@@ -48,9 +48,10 @@ import 'rejoindre_avec_eleve.dart';
   String? presence,
 }) => switch (affichage.etat) {
   EtatSeanceFamille.salleOuverte => (
-    gauche: LibellesGroupe.salleOuverteCourt,
+    // C1-FENETRE : « Essai possible » de T-20 a T-5, la classe ouvre a T-5.
+    gauche: affichage.salleCourt,
     droite: affichage.ligneEtat,
-    ton: TonEtat.succes,
+    ton: affichage.essaiSeulement ? TonEtat.neutre : TonEtat.succes,
   ),
   EtatSeanceFamille.enDirect || EtatSeanceFamille.prolongee => (
     gauche: affichage.ligneEtat,
@@ -197,6 +198,8 @@ class CarteSeanceClasse extends ConsumerWidget {
             groupeId: contexte.classeId,
             sessionId: horlogeClasse!.sessionId,
             eleve: contexte.eleve,
+            // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
+            essai: essaiSeulementSelonHorloge(horlogeClasse),
           ),
         ];
       }
@@ -262,7 +265,7 @@ class CarteSeanceClasse extends ConsumerWidget {
             key: BlocSeance.rechargerKey,
             libelle: t.miseAJour.recharger,
             onPress: () {
-              ref.invalidate(ancreServeurProvider);
+              ref.invalidate(ancreServeurMesureeProvider);
               ref.invalidate(horlogeClasseVivanteProvider(contexte.classeId));
               onReessayerSeance();
             },
@@ -298,6 +301,7 @@ class CarteSeanceClasse extends ConsumerWidget {
           affichage.etat,
           discret,
           horlogeClasse,
+          essai: affichage.essaiSeulement,
         ),
       Ecart.vXl,
       BlocObservationClasse(
@@ -321,12 +325,17 @@ class CarteSeanceClasse extends ConsumerWidget {
     SeanceFamille laSeance,
     EtatSeanceFamille etat,
     TextStyle discret,
-    SessionClockVM? horlogeClasse,
-  ) {
+    SessionClockVM? horlogeClasse, {
+    bool essai = false,
+  }) {
     if (salleRejoignable(etat)) {
       return <Widget>[
         Ecart.vXl,
-        BoutonRejoindreAvecEleve(seance: laSeance, eleve: contexte.eleve),
+        BoutonRejoindreAvecEleve(
+          seance: laSeance,
+          eleve: contexte.eleve,
+          essai: essai,
+        ),
       ];
     }
     if (classeRejoignableSansSeance(horlogeClasse)) {
@@ -336,6 +345,7 @@ class CarteSeanceClasse extends ConsumerWidget {
           groupeId: contexte.classeId,
           sessionId: horlogeClasse!.sessionId,
           eleve: contexte.eleve,
+          essai: essaiSeulementSelonHorloge(horlogeClasse),
         ),
       ];
     }
@@ -343,7 +353,14 @@ class CarteSeanceClasse extends ConsumerWidget {
     if (etat == EtatSeanceFamille.aVenir && ouvre != null) {
       return <Widget>[
         Ecart.vSm,
-        Text(t.classe.seance.salleOuvreA(heure: ouvre), style: discret),
+        // C1-FENETRE : l'avant-salle d'abord, la classe 5 minutes avant.
+        Text(
+          t.avantSalle.carteOuvre(
+            heure: ouvre,
+            classe: heureOuvertureClasse(laSeance) ?? ouvre,
+          ),
+          style: discret,
+        ),
       ];
     }
     return const <Widget>[];

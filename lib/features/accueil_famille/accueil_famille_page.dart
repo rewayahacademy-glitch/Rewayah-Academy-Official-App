@@ -46,6 +46,7 @@ import '../../core/tc_parcours/port_travail_a_venir.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/video/pre_vol.dart' show seuilEntreeSalle;
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
@@ -72,6 +73,7 @@ import '../suivi_demandes/carte_suivi_demandes.dart';
 import '../suivi_foyer/bloc_compte_rendu.dart' show compteRenduFamilleProvider;
 import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
+import 'bascule_serveur.dart';
 import 'bloc_seance.dart';
 import 'carte_choisir_classe.dart';
 import 'carte_classe_attente.dart';
@@ -385,10 +387,47 @@ class _ContenuEtat extends ConsumerState<_Contenu> {
   }
 }
 
-/// Le corps de l'Accueil pour le profil [eleveId] : tout ce qu'il lit est deja
-/// arrive (`_Contenu` ouvre la porte), il ne rend donc aucun etat intermediaire.
+/// C1-FENETRE (revue du pilote, 04/12/2026, point 5) : l'Accueil change a
+/// T-5 pile, pas jusqu'a 30 s plus tard (battement de l'ancre). La bascule de
+/// la seance du profil (debut moins [seuilEntreeSalle], comme
+/// `CadenceSeance`) arme un seul minuteur ; a son heure, le corps se refait
+/// avec l'instant serveur de la bascule. Aucune lecture ajoutee.
 class _CorpsAccueil extends ConsumerWidget {
   const _CorpsAccueil({
+    required this.profils,
+    required this.eleveId,
+    required this.selectionId,
+    required this.maintenantServeurUtc,
+    required this.onOuvrirEspaceEleve,
+    required this.titulaireId,
+  });
+
+  final List<ProfilEleveFoyer> profils;
+  final String eleveId;
+  final String selectionId;
+  final DateTime? maintenantServeurUtc;
+  final VoidCallback? onOuvrirEspaceEleve;
+  final String? titulaireId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => BasculeEntreeEleves(
+    eleveIds: <String>[eleveId],
+    maintenantServeurUtc: maintenantServeurUtc,
+    constructeur: (DateTime? maintenant) => _CorpsAccueilA(
+      profils: profils,
+      eleveId: eleveId,
+      selectionId: selectionId,
+      maintenantServeurUtc: maintenant,
+      onOuvrirEspaceEleve: onOuvrirEspaceEleve,
+      titulaireId: titulaireId,
+    ),
+  );
+}
+
+/// Le corps de l'Accueil pour le profil [eleveId] : tout ce qu'il lit est deja
+/// arrive (`_Contenu` ouvre la porte), il ne rend donc aucun etat intermediaire.
+class _CorpsAccueilA extends ConsumerWidget {
+  const _CorpsAccueilA({
     required this.profils,
     required this.eleveId,
     required this.selectionId,
@@ -664,7 +703,7 @@ class _CorpsAccueil extends ConsumerWidget {
       // « Recharger » : l'instant serveur, la seance et l'horloge de la classe
       // se relisent (ouverture non verifiee a l'heure du cours).
       onRecharger: () {
-        ref.invalidate(ancreServeurProvider);
+        ref.invalidate(ancreServeurMesureeProvider);
         ref.invalidate(prochaineSeanceProvider(eleveId));
         if (groupeId != null) {
           ref.invalidate(horlogeClasseVivanteProvider(groupeId));
@@ -689,7 +728,10 @@ class _CorpsAccueil extends ConsumerWidget {
     final List<SignalAccueil<MotifFamille>> signaux = signauxFamille(
       // Le blocage n'est la tuile du haut que si la salle n'est pas
       // rejoignable : sinon la tuile est le bouton « Rejoindre ».
-      salleRejoignable: salle.rejoignable,
+      // C1-FENETRE (04/12/2026) : de T-20 a T-5, seul l'essai est ouvert ;
+      // la lueur verte attend T-5, comme le cercle Compte et la Classe.
+      salleRejoignable:
+          salle.rejoignable && salle.reellementOuverte(maintenantServeurUtc),
       accesBloque:
           !salle.rejoignable &&
           (fermees ? bandeauPlace != null : (bandeauPlace == null && blocage)),
@@ -708,6 +750,8 @@ class _CorpsAccueil extends ConsumerWidget {
               // `parSeance` n'est vrai qu'avec une seance.
               seance: seanceOuverte!,
               eleve: profil,
+              // C1-FENETRE : de T-20 a T-5, « Essayer la camera et le micro ».
+              essai: !salle.reellementOuverte(maintenantServeurUtc),
             ),
           )
         : salle.parClasse
@@ -719,6 +763,7 @@ class _CorpsAccueil extends ConsumerWidget {
               groupeId: groupeId!,
               sessionId: horlogeClasse!.sessionId,
               eleve: profil,
+              essai: !salle.reellementOuverte(maintenantServeurUtc),
             ),
           )
         // Lot (B), 02/11/2026 : seances fermees pour paiement, la famille lit

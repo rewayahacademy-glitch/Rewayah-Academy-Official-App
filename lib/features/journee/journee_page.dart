@@ -99,6 +99,10 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/timeline_row.dart';
+import '../accueil_famille/ancre_horloge_serveur.dart'
+    show AncreServeur, ancreServeurMesureeProvider;
+import '../accueil_famille/bascule_serveur.dart'
+    show heureServeurParAncre, serveurAuMoment;
 import '../admin_candidature/entretiens_du_jour.dart';
 import '../admin_equipe_direction/bandeau_invitation_equipe.dart';
 import '../bienvenue_enseignant/carte_bienvenue_equipe.dart';
@@ -202,12 +206,19 @@ class _JourneePageEtat extends ConsumerState<JourneePage> {
     // LIVRES-1 : une seance prevue, les polices du Coran se prechargent avant
     // l'appel (tache de fond, appareil libre, jamais pendant l'appel).
     if (seances.isNotEmpty) prechargerLivresAvantSeance(ref);
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
+    // serveur, lue par `ancre.a()` (une seule lecture par session).
+    final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
     return CadenceSeance(
       lire: lire,
       instants: <DateTime>[
         for (final SeanceEnseignant s in seances)
           ...basculesSeance(s.debut, s.fin),
       ],
+      entreesServeur: <DateTime>[
+        for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
+      ],
+      heureServeur: heureServeurParAncre(ancre),
       constructeur: (DateTime maintenant) => PageShell(
         titre: t.enseignant.journee.titre,
         // Sans fuseau de profil lu, les heures sont celles de l'appareil :
@@ -692,6 +703,7 @@ EmplacementEntree emplacementJournee(
   required EtatCtaSeance cta,
   EtatAbsence? absence,
   bool parSeance = false,
+  bool essaiSeulement = false,
 }) {
   // ENS-13 : une absence declaree (hors « Demande annulee », ou l'enseignant
   // assure de nouveau la seance) ne laisse que « Voir la Classe » (E11, doc 04
@@ -704,10 +716,18 @@ EmplacementEntree emplacementJournee(
   // etait une ligne ou deja un bouton.
   final String? contexte = base.estBouton ? base.detail : base.libelle;
   final EtatCtaSeance voulu = absent ? EtatCtaSeance.voirClasse : cta;
+  final bool essai = essaiSeulement && voulu == EtatCtaSeance.rejoindre;
   final (String libelle, String lecteur, String? detail) = switch (voulu) {
     EtatCtaSeance.preparer => (
       t.enseignant.journee.preparerSeance,
       t.enseignant.journee.preparerSeanceLecteur(classe: deDevant(nomClasse)),
+      contexte,
+    ),
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 2) : de T-20 a T-5, le
+    // bouton dit ce qu'il fait ; « Rejoindre la salle » a T-5.
+    EtatCtaSeance.rejoindre when essai => (
+      t.avantSalle.essayerBouton,
+      t.avantSalle.essayerLecteur(classe: nomClasse),
       contexte,
     ),
     EtatCtaSeance.rejoindre => (
@@ -770,6 +790,7 @@ EmplacementEntree emplacementJournee(
     detail: detail,
     annonce: base.annonce,
     avisDst: base.avisDst,
+    essaiSeulement: essai,
   );
 }
 
@@ -806,7 +827,17 @@ class _CarteProchaineSeance extends ConsumerWidget {
       );
     }
 
-    final CtaSeance cta = carte!.cta;
+    // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : « Essayer » ou
+    // « Rejoindre la salle » a l'heure du serveur ; sans elle, « Essayer ».
+    final CtaSeance cta = ctaSelonServeur(
+      carte!.cta,
+      debut: cours.debut,
+      maintenantAppareil: maintenant,
+      maintenantServeur: serveurAuMoment(
+        ref.watch(ancreServeurMesureeProvider).value,
+        maintenant,
+      ),
+    );
     final bool enCours = cta.enDirect;
     final bool terminee =
         cta.etat == EtatCtaSeance.remplirCahier ||
@@ -853,6 +884,7 @@ class _CarteProchaineSeance extends ConsumerWidget {
       ),
       nomClasse: nom,
       cta: cta.etat,
+      essaiSeulement: cta.essaiSeulement,
       absence: absence,
       // CAHIER-C3-LISTE : la regle de CETTE seance, rendue par le serveur.
       parSeance:

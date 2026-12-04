@@ -8,7 +8,8 @@
 --   5. l'enfant en Interface guidee ne pose rien ;
 --   6. un mineur d'une autre famille, hors de la Classe, ne voit rien ;
 -- et : la photo d'un tuteur (colonne nouvelle), celle de la direction, celle
--- d'un enseignant, une cle hors de son dossier refusee, une ecriture directe
+-- d'un enseignant (vue de toute famille tant qu'il est sur la page « Nos
+-- enseignants », 20261210207500, et de la seule famille de son eleve ensuite), une cle hors de son dossier refusee, une ecriture directe
 -- refusee, l'effacement a l'anonymisation.
 -- Tout est dans une transaction annulee : aucune donnee ne reste.
 begin;
@@ -348,10 +349,30 @@ begin
   if pg_temp.vues(array['f0700000-0000-0000-0000-000000000008'::uuid]) <> 1 then
     raise exception 'PH8: le foyer d''un eleve ne voit pas l''enseignant';
   end if;
+  -- NOS-ENSEIGNANTS (directeur, 03/12/2026, 20261210207500) : un enseignant de
+  -- l'academie est sur la page « Nos enseignants » ; toute famille voit sa photo.
+  perform pg_temp.etre('f0700000-0000-0000-0000-000000000005', 'guardian');
+  if pg_temp.vues(array['f0700000-0000-0000-0000-000000000008'::uuid]) <> 1 then
+    raise exception 'PH8: une autre famille ne voit pas l''enseignant de la page « Nos enseignants »';
+  end if;
+  -- Sorti de la page (acces expire), il n'est plus vu d'une autre famille ; le
+  -- foyer de son eleve le voit toujours.
+  reset role;
+  update public.profiles set access_until = pg_catalog.now() - interval '1 day'
+   where id = 'f0700000-0000-0000-0000-000000000008';
+  set local role authenticated;
   perform pg_temp.etre('f0700000-0000-0000-0000-000000000005', 'guardian');
   if pg_temp.vues(array['f0700000-0000-0000-0000-000000000008'::uuid]) <> 0 then
-    raise exception 'PH8: une autre famille voit l''enseignant';
+    raise exception 'PH8: une autre famille voit un enseignant qui n''est plus sur la page';
   end if;
+  perform pg_temp.etre('f0700000-0000-0000-0000-000000000001', 'guardian');
+  if pg_temp.vues(array['f0700000-0000-0000-0000-000000000008'::uuid]) <> 1 then
+    raise exception 'PH8: le foyer d''un eleve ne voit plus l''enseignant sorti de la page';
+  end if;
+  reset role;
+  update public.profiles set access_until = null
+   where id = 'f0700000-0000-0000-0000-000000000008';
+  set local role authenticated;
 end
 $direction_enseignant$;
 

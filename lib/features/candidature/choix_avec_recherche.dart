@@ -13,9 +13,12 @@
 // Aucune saisie libre : le serveur ne recoit que des codes de la liste.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/pays_iso.dart' show formeDeRecherche;
+import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/champ_etiquete.dart' show TitreChamp;
 import '../../core/widgets/champ_recherche.dart';
@@ -92,6 +95,7 @@ class ChoixAvecRecherche extends StatefulWidget {
     this.multiple = false,
     this.rechercheEnTete = true,
     this.toutes,
+    this.alignerEnHaut = false,
   });
 
   /// Le prefixe des cles des widgets (tests).
@@ -125,6 +129,12 @@ class ChoixAvecRecherche extends StatefulWidget {
   /// touchee ensuite la remplace.
   final ElementChoix? toutes;
 
+  /// FLUIDITE-2 : vrai, le champ de recherche qui prend le focus, ou dont la
+  /// recherche change, est amene en haut de la zone visible ; les premiers
+  /// resultats restent ainsi au-dessus du clavier et du bord (pays de
+  /// versement, arbitrage du pilote du 04/12/2026).
+  final bool alignerEnHaut;
+
   /// La valeur interne de la ligne [toutes].
   static const String valeurToutes = r'$toutes';
 
@@ -137,9 +147,61 @@ class ChoixAvecRecherche extends StatefulWidget {
 
 class _ChoixAvecRechercheState extends State<ChoixAvecRecherche> {
   final TextEditingController _requete = TextEditingController();
+  final FocusNode _focus = FocusNode();
+  final GlobalKey _cleChamp = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_surFocus);
+  }
+
+  /// Vrai quand le champ a deja ete aligne pour ce focus, au toucher puis a
+  /// la premiere frappe (le clavier est alors pose et les pays trouves
+  /// arrivent) : ni une autre frappe ni le retour de l'application au
+  /// premier plan ne le refont.
+  bool _aligneAuToucher = false;
+  bool _aligneALaFrappe = false;
+
+  void _surFocus() {
+    if (_focus.hasFocus) {
+      if (_aligneAuToucher) return;
+      _aligneAuToucher = true;
+      _alignerChamp();
+    } else if (WidgetsBinding.instance.lifecycleState
+        case null || AppLifecycleState.resumed) {
+      // Le champ a vraiment perdu le focus (pas l'application mise de
+      // cote, qui le rend seule au retour) : le prochain toucher realigne.
+      _aligneAuToucher = false;
+      _aligneALaFrappe = false;
+    }
+  }
+
+  /// Revue adverse de 6d6bbd36 (pilote, 04/12/2026, point 4) : amene le
+  /// champ en haut de la zone visible au toucher et a la premiere frappe,
+  /// une fois chacun tant que le champ garde le focus, en douceur (rien en
+  /// mouvement reduit). Apres la frame : le clavier et la liste filtree
+  /// sont alors poses.
+  void _alignerChamp() {
+    if (!widget.alignerEnHaut) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? champ = _cleChamp.currentContext;
+      if (!mounted || champ == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          champ,
+          duration: AppMouvement.duree(context, AppMouvement.apparition),
+          curve: AppMouvement.entree,
+        ),
+      );
+    });
+  }
 
   @override
   void dispose() {
+    _focus
+      ..removeListener(_surFocus)
+      ..dispose();
     _requete.dispose();
     super.dispose();
   }
@@ -265,12 +327,22 @@ class _ChoixAvecRechercheState extends State<ChoixAvecRecherche> {
   Widget _aucun(BuildContext context) =>
       Text(widget.textes.aucun, style: Theme.of(context).textTheme.bodyMedium);
 
-  Widget _champ() => ChampRecherche(
-    cleChamp: ChoixAvecRecherche.champKey,
-    controleur: _requete,
-    libelle: widget.textes.recherche,
-    aide: widget.textes.aide,
-    onChange: (String _) => setState(() {}),
+  Widget _champ() => KeyedSubtree(
+    key: _cleChamp,
+    child: ChampRecherche(
+      cleChamp: ChoixAvecRecherche.champKey,
+      controleur: _requete,
+      focusNode: _focus,
+      libelle: widget.textes.recherche,
+      aide: widget.textes.aide,
+      onChange: (String _) {
+        setState(() {});
+        if (!_aligneALaFrappe) {
+          _aligneALaFrappe = true;
+          _alignerChamp();
+        }
+      },
+    ),
   );
 
   Widget _retour() => LienFleche(

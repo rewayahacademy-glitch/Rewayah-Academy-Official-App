@@ -56,6 +56,7 @@ import 'media_salle.dart';
 import 'mention_seance.dart';
 import 'pilote_dynamique.dart' show PiloteDynamique;
 import 'vue_seance.dart';
+import 'zone_protegee.dart';
 
 /// La Dynamique chrono : la barre du temps et des marques de la salle.
 class DynamiqueChrono extends StatefulWidget {
@@ -755,22 +756,26 @@ class ZoneChrono extends StatelessWidget {
   static const Key cle = ValueKey<String>('zone-chrono');
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    key: cle,
-    width: largeur,
-    // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
-    // elle, pour la faire descendre sous elle quand elle se deplie
-    // par-dessus (la mention reste lisible).
-    child: DynamiqueChrono(
-      vue: vue,
-      largeurMax: largeur,
-      cle: cleBarre,
-      avecChrono: avecChrono,
-      onPause: onPause,
-      onEtatChrono: onEtatChrono,
-      microOuvert: microOuvert,
-      enPlace: enPlace,
-      ligne: avecLigneEtat ? LigneEtatSalle(vue: vue) : null,
+  Widget build(BuildContext context) => ZoneProtegee(
+    // FERMETURE-15 (D) : le chrono n'est jamais recouvert par la couche de
+    // fin de seance.
+    child: SizedBox(
+      key: cle,
+      width: largeur,
+      // DYNAMIQUE-CHRONO-2 : la barre pose elle-meme la ligne d'etat apres
+      // elle, pour la faire descendre sous elle quand elle se deplie
+      // par-dessus (la mention reste lisible).
+      child: DynamiqueChrono(
+        vue: vue,
+        largeurMax: largeur,
+        cle: cleBarre,
+        avecChrono: avecChrono,
+        onPause: onPause,
+        onEtatChrono: onEtatChrono,
+        microOuvert: microOuvert,
+        enPlace: enPlace,
+        ligne: avecLigneEtat ? LigneEtatSalle(vue: vue) : null,
+      ),
     ),
   );
 }

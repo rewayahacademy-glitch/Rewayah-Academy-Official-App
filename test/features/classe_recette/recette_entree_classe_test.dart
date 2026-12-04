@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart'
     show TitreEnseignant;
 import 'package:rewayah_academy/core/tc_horloge/emplacement_entree.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/carte_session.dart';
 
@@ -323,6 +324,63 @@ void main() {
       await tester.pump();
       expect(annonces().single, enDirect);
       expect(apresPreparation, isNotEmpty);
+      poignee.dispose();
+    });
+
+    testWidgets('C1-FENETRE : l ouverture de la classe a T-5 est annoncee une '
+        'fois et remplace l annonce de l avant-salle (revue adverse, '
+        'point 5)', (WidgetTester tester) async {
+      final SemanticsHandle poignee = tester.ensureSemantics();
+      EmplacementEntree a(int minutesAvant) => EmplacementEntree.pour(
+        role: RoleEntree.eleve,
+        horloge: SessionClockVM.depuisFenetre(
+          fenetre: DonneesClasseDemo.fenetre,
+          maintenantServeurUtc: DonneesClasseDemo.debutUtc.subtract(
+            Duration(minutes: minutesAvant),
+          ),
+          horlogeUtilisateur: DonneesClasseDemo.horlogeUtilisateur,
+          connecte: false,
+        ),
+        nomClasse: DonneesClasseDemo.classe,
+      );
+      final ValueNotifier<EmplacementEntree> courant =
+          ValueNotifier<EmplacementEntree>(a(8));
+      addTearDown(courant.dispose);
+      await tester.pumpWidget(
+        hoteTcA(
+          Scaffold(
+            body: ValueListenableBuilder<EmplacementEntree>(
+              valueListenable: courant,
+              builder: (BuildContext _, EmplacementEntree e, Widget? _) =>
+                  EmplacementEntreeVue(emplacement: e, onEntrer: () {}),
+            ),
+          ),
+        ),
+      );
+      List<String> annonces() => <String>[
+        for (final Element el
+            in find
+                .byWidgetPredicate(
+                  (Widget w) =>
+                      w is Semantics && (w.properties.liveRegion ?? false),
+                )
+                .evaluate())
+          (el.widget as Semantics).properties.label ?? '',
+      ];
+      expect(annonces(), <String>[t.avantSalle.haloTitre]);
+      expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
+      courant.value = a(6);
+      await tester.pump();
+      expect(annonces(), <String>[t.avantSalle.haloTitre]);
+      courant.value = a(5);
+      await tester.pump();
+      // Une seule region live : l'ancienne annonce est remplacee.
+      expect(annonces(), <String>[t.classe.entree.annonce.fenetreOuverte]);
+      expect(find.text(t.avantSalle.essayerBouton), findsNothing);
+      expect(find.text(t.classe.entree.rejoindre), findsOneWidget);
+      courant.value = a(4);
+      await tester.pump();
+      expect(annonces(), <String>[t.classe.entree.annonce.fenetreOuverte]);
       poignee.dispose();
     });
   });

@@ -2,7 +2,8 @@
 // enseignant, a trois onglets : Dossier, Messages, Academie. Decisions du
 // directeur du 20/11/2026 : la barre est celle de l'application ; l'onglet
 // Messages y montre seulement le nombre de messages recus non lus ; dans
-// Messages, trois rubriques (Messages, Annonces, A savoir).
+// Messages, deux rubriques (Messages, Annonces : « A savoir » est retiree le
+// 03/12/2026, le guide de l'enseignant ouvre l'onglet Dossier, C4).
 //
 // La page d'attente (`/attente`, `AttentePage`) lui delegue tout candidat
 // enseignant ; les familles, l'eleve adulte et le compte suspendu gardent la
@@ -38,7 +39,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/nav_shell.dart';
 import '../../core/widgets/page_shell.dart';
 import '../notifications/non_lues.dart';
-import 'a_savoir_candidat.dart';
 import 'annonces_candidat.dart';
 import 'messages_candidat.dart';
 import 'onglet_academie.dart';
@@ -49,7 +49,7 @@ enum OngletCandidat {
   /// Ou en est la candidature.
   dossier(null),
 
-  /// La conversation, les annonces, ce qu'il faut savoir.
+  /// La conversation et les annonces.
   messages('messages'),
 
   /// Partager, autres talents, reglages (question ouverte au directeur).
@@ -267,10 +267,7 @@ class _EtatAccueilCandidat extends ConsumerState<AccueilCandidat> {
             children: <Widget>[
               selecteur,
               Ecart.vLg,
-              if (section == SectionMessages.annonces)
-                const AnnoncesCandidat()
-              else
-                const ASavoirCandidat(),
+              const AnnoncesCandidat(),
             ],
           ),
         ),

@@ -243,7 +243,7 @@ void main() {
           groupeId: GroupesDemonstration.anNour,
           onRejoindre: (_) {},
         );
-        expect(find.text(LibellesGroupe.rejoindre), findsOneWidget);
+        expect(find.text(t.avantSalle.essayerBouton), findsOneWidget);
       });
     });
 
