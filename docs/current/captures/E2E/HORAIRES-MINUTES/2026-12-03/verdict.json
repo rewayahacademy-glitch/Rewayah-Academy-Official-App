@@ -1,0 +1,7 @@
+{
+  "parcours": "HORAIRES-MINUTES : choisir ou ecrire 21:30, au quart d'heure, dans un seul champ (voeu de la famille, creation d'un creneau par la direction)",
+  "verdict": "vert en local, non prouve en production",
+  "cause": "Captures de tests widget avec des donnees de demonstration (aucun serveur) : 390, 1280 et 1440, clair et sombre, francais et arabe ; famille : vide, menu filtre sur 21:00 a 21:45, 21:20 refuse, 21:30 retenu, recherche, places (phrase des places proches a 21:30), hors ligne ; direction : chargement, contenu (menu, refus, 21:30), erreur, hors ligne. Migration 20261210209000 rejouee sur Postgres nu (scenario 9 sur 9, 202 scenarios de la CI verts). Pas encore installee en production : tant qu'elle ne l'est pas, une creation a la minute est refusee avec la phrase vraie (le serveur n'accepte pas encore les minutes). Une classe ne peut pas encore naitre d'un creneau a la minute (refus OffreALaMinute) : creer_classe et groupe_creneaux sont hors zone.",
+  "debut": "2026-12-03T19:40:00Z",
+  "fin": "2026-12-03T22:30:00Z"
+}
