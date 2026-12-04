@@ -141,6 +141,12 @@ void main() {
     expect(
       () => trierLibelles('{\n  "a": "1",\n  "a": "2"\n}\n'),
       throwsA(isA<ErreurLibelles>()),
+    ); // Contre-epreuve de estTrie, et une ligne a deux entrees refusee.
+    expect(estTrie(a), isFalse);
+    expect(estTrie(trierLibelles(a)), isTrue);
+    expect(
+      () => trierLibelles('{\n  "b": 1, "a": 2\n}\n'),
+      throwsA(isA<ErreurLibelles>()),
     );
   });
 

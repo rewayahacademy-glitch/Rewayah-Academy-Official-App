@@ -56,6 +56,19 @@ Map<String, String> lireEntrees(String texte, String nom) {
     }
     String brute = l.trimRight();
     if (brute.endsWith(',')) brute = brute.substring(0, brute.length - 1);
+    // Une ligne = exactement une entree : refuse `"b": 1, "a": 2` sur une
+    // meme ligne (sinon ni triee ni controlee contre les doublons).
+    Object? decodee;
+    try {
+      decodee = jsonDecode('{$brute}');
+    } on FormatException {
+      decodee = null;
+    }
+    if (decodee is! Map<String, dynamic> || decodee.length != 1) {
+      throw ErreurLibelles(
+        '$nom : une ligne doit porter exactement une entree : ${l.length > 80 ? l.substring(0, 80) : l}',
+      );
+    }
     entrees[cle] = brute;
   }
   return entrees;
@@ -114,8 +127,17 @@ void main(List<String> args) {
   for (int i = 0; i < args.length; i++) {
     if (args[i] == '--verifier') {
       verifier = true;
-    } else if (args[i] == '--union' && i + 1 < args.length) {
+    } else if (args[i] == '--union') {
+      if (i + 1 >= args.length || args[i + 1].startsWith('--')) {
+        stderr.writeln('ERREUR --union attend le chemin d\'un fichier.');
+        exit(2);
+      }
       union = args[++i];
+    } else if (args[i].startsWith('--')) {
+      stderr.writeln(
+        'ERREUR option inconnue : ${args[i]} (connues : --verifier, --union FICHIER)',
+      );
+      exit(2);
     } else {
       chemin = args[i];
     }
@@ -140,6 +162,9 @@ void main(List<String> args) {
     stdout.writeln('$chemin : trie.');
   } on ErreurLibelles catch (e) {
     stderr.writeln('ERREUR $e');
+    exit(2);
+  } on FileSystemException catch (e) {
+    stderr.writeln('ERREUR fichier illisible : ${e.path ?? ''} (${e.message})');
     exit(2);
   }
 }
