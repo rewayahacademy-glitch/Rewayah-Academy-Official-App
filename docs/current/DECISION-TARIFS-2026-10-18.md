@@ -162,7 +162,7 @@ Toute valeur ci-dessous est **caduque** ; ne pas la reprendre, même si elle fig
 
 ## Points ouverts du document, valeurs par défaut appliquées
 
-Le document laisse cinq points au directeur, chacun avec une valeur par défaut. Elles sont appliquées telles quelles tant qu'il ne dit pas autre chose : pause adulte 10 min et séance due à 70 min sur 90 ; observation du parent : deux visites de deux minutes au plus par séance (règle du 31/10, `08` §5 bis) ; élève absent jamais payé ; taux de 1,99 et 1,57 $ (47 %, décision du 19/10) ; groupes adultes séparés hommes et femmes (déjà la règle de l'application).
+Le document laisse cinq points au directeur, chacun avec une valeur par défaut. Elles sont appliquées telles quelles tant qu'il ne dit pas autre chose : pause adulte 10 min et séance due à 70 min sur 90 ; observation du parent : deux visites de deux minutes au plus par séance (règle du 31/10, `08` §5 bis) ; élève absent jamais payé (remplacé le 03/12/2026 : payé à moitié) ; taux de 1,99 et 1,57 $ (47 %, décision du 19/10 ; remplacé le 03/12/2026 : 45 % enfant, 47 % adulte) ; groupes adultes séparés hommes et femmes (déjà la règle de l'application).
 
 ## Où chaque valeur vit
 
@@ -177,3 +177,32 @@ Le document laisse cinq points au directeur, chacun avec une valeur par défaut.
 3. Pages `/fr/cours` et `/fr/familles` : `encart_enfant` et `encart_adulte` tels quels. Page `/fr/recrutement` : `encart_enseignant` tel quel.
 4. Simulateur (`site-public/styles/site.js`, « Le calcul est momentanément indisponible ») : calculer le total d'un mois complet à partir du fichier. Rang dans le foyer : le 1er inscrit paie le plein tarif, le 2e -8 %, le 3e et suivants -15 % (`remises.foyer`, depuis le 23/11/2026 ; -17 % avant). Le rang suit l'ordre d'inscription : pour un foyer qui mêle enfants et adultes, afficher la fourchette entre l'ordre le plus favorable et le moins favorable. Vérifications : 2 enfants = 105,60 $ ; 3 enfants = 152,35 $ (151,25 $ avant le 23/11/2026) ; 2 adultes = 124,80 $. Toujours « hors taxes ».
 5. Le statut des pages (`status: "blocked"`) ne change que sur décision du directeur : les conditions de vente restent à faire confirmer par un conseil (document, section « Règles de paiement »).
+
+## Décision du directeur du 03/12/2026 : 45 % pour les enfants, 47 % pour les adultes, absence payée à moitié
+
+Elle remplace, pour la paie, la décision du 19/10 (« 47 % pour tous ») et la valeur par défaut « élève absent jamais payé ». Le guide de l'enseignant en ligne depuis le 21/11 devient la référence. Les lignes P1 et P2 de `CANDIDATURES/LETTRE-CANDIDATS/REGLES-NOUVELLES.md` sont fermées par cette décision. Il reste à les coder.
+
+> « Pour la paie, il faut garder ce qui est sur le guide, 45% pour un élève enfant et 47% pour un adulte. Et quand l'élève s'absente, c'est à moitié prix. C'est quand il s'absente, juste, comment dirais-je, une séance, pas quand il abandonne le mois entier sans payer. » (directeur, 03/12/2026)
+
+| | Enfant | Adulte |
+| :--- | ---: | ---: |
+| Part de l'enseignant | 45 % du prix | 47 % du prix |
+| Par élève présent et par heure | 55 × 0,45 / 13 ≈ 1,90 $ (1,99 $ avant) | 65 × 0,47 / 19,5 ≈ 1,57 $ (inchangé) |
+| Élève absent à une séance | moitié du montant de cette séance | moitié du montant de cette séance |
+
+- **L'absence payée à moitié** ne vaut que pour une séance manquée par un élève inscrit et à jour de son mois. Un élève qui abandonne le mois sans payer ne compte pas : rien n'est dû à l'enseignant pour ses séances.
+- **L'arrondi des montants** suit la règle déjà appliquée par le serveur. Le calcul de référence reste côté serveur, jamais dans Flutter.
+- **Ce qui reste à changer, dans un seul lot PAIE** : `tarifs-2026-10-18.json` (part enfant, `absence_eleve_payee`), la politique commerciale et la règle de rémunération en base (nouvelle version, migration installée par le pilote), les écrans qui montrent la paie, les tests qui lisent le fichier (`test/features/finance/`, `test/features/foyer/`, `site-public/tests/`) et `savoir-rewayah` §4. Ce lot n'est lancé que sur ordre, sans toucher au mois déjà versé.
+- **Classe entière absente : arbitrage du pilote, 03/12/2026**, sur délégation du directeur (« Tu dois arbitrer et choisir à chaque fois le meilleur pour tout le monde, quant au paiement tu choisis la solution la moins litigieuse et tu informes toujours les parties » ; « Si les parents ont déjà payé au début du mois alors l'académie peut les payer car l'argent est dispo, mais s'ils n'ont pas payé ce sera compliqué »).
+  1. Un élève absent compte pour la moitié **seulement si son mois est payé**. Un élève dont le mois n'est pas payé compte pour zéro, qu'il soit seul absent ou que toute la classe le soit. On ne verse jamais de l'argent qui n'a pas été reçu.
+  2. La séance d'une classe où personne ne vient est due seulement si le serveur prouve que l'enseignant était dans la salle à l'heure et y est resté au moins 15 minutes. La preuve vient du journal de présence de la salle, jamais d'une déclaration. Sans cette preuve, rien n'est dû.
+  3. Les parties sont informées. L'enseignant voit la règle dans le tableau de sa paie, et chaque séance y porte son motif : « présent », « absent, mois payé : moitié » ou « absent, mois non payé : rien ». La famille reçoit, le jour même, une notification « Séance manquée » qui indique que la séance compte dans le mois.
+  4. Ces règles sont écrites dans le guide de l'enseignant et dans les règles de paiement des familles avant d'être appliquées. Elles ne touchent pas un mois déjà versé.
+  5. **Présence partielle** (arbitrage du pilote, 03/12/2026, revu après la revue du point de fin de séance). Un élève connecté **au moins 10 minutes** compte présent, et la séance est payée en entier, même s'il n'a pas suivi la moitié de la séance. En dessous de 10 minutes, il compte absent : moitié si son mois est payé, rien sinon. Ainsi, une connexion d'une minute ne vaut jamais une présence. Le tableau de paie montre les minutes de chaque élève et la mention « présence partielle ». Le seuil est un réglage serveur, jamais un calcul fait dans Flutter.
+  6. **Point de fin de séance manquant** (la règle du 18/10, maintenue le 19/10, est conservée et précisée le 03/12/2026). Seules les séances sans point sont mises en attente, et non le mois entier. Elles sont versées dès que le point est fait, et ne sont jamais perdues. Deux rappels partent à l'enseignant ; la direction est alertée au troisième jour.
+  7. **Contestation** : 30 jours à compter du relevé mensuel envoyé à l'enseignant, et non de la date de la séance.
+  8. **Remplacement en cours de séance** : chaque enseignant est payé au prorata de ses minutes mesurées dans la salle. Le point de fin de séance revient à l'enseignant présent à la fin. La preuve des 15 minutes, pour une classe entière absente, revient à l'enseignant attendu à l'heure du début.
+  9. **Classe entière absente, ce que l'on dit aux parties** :
+     - à l'enseignant : un message selon le motif, par exemple « séance comptée : vous étiez dans la salle 15 minutes », ou « rien n'est dû : aucun élève à jour » ;
+     - à la famille : « séance manquée ; elle compte dans votre mois ».
+     Jamais une promesse de paie qui serait fausse.
