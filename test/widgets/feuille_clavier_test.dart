@@ -12,8 +12,18 @@
 //    feuille ;
 // 3. au moins une ligne de liste visible, ou atteignable en defilant.
 //
-// Contre-epreuve : sur la tete f34351197e (avant ce correctif), les cas
-// 375x667 et 844x390 echouent (debordement) ; voir le message du commit.
+// Contre-epreuve : sur la tete f34351197e (avant ce correctif), 10 des 12
+// cas echouent ; seuls les deux cas « Liste des pays, 375x667 » (natif et
+// web) passaient deja. Les quatre cas « 390x844, texte 200 % » echouent
+// eux aussi (corrige dans la revue de 82a04da9, point 7).
+//
+// Revue de 82a04da9 (point 1) : « Rechercher » remettait a zero le premier
+// defilement trouve au-dessus du champ ; en vue basse, c'est la feuille
+// entiere, et le champ partait sous le haut de l'ecran. Les cas « le champ
+// ne bouge pas » mesurent sa place avant et apres « Rechercher », clavier
+// ouvert, puis verifient que la premiere famille se voit sous le champ ou
+// s'atteint sans que le champ quitte l'ecran. Contre-epreuve sur 82a04da9 :
+// voir le message du commit.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -236,6 +246,102 @@ void main() {
         tester.view.viewInsets = FakeViewPadding.zero;
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  // Revue de 82a04da9 (point 1).
+  for (final bool web in <bool>[false, true]) {
+    final String plateforme = web ? 'web' : 'natif';
+    for (final _Cas cas in _cas) {
+      testWidgets('Rattacher, $plateforme, ${cas.nom} : « Rechercher » clavier '
+          'ouvert ne deplace pas le champ', (WidgetTester tester) async {
+        _preparer(tester, cas, web: web);
+        await _ouvrirAvec(
+          tester,
+          (BuildContext context) => FeuilleCorrection.ouvrir(
+            context,
+            geste: GesteCorrection.rattacherEnfant,
+            cible: _cible,
+          ),
+          surcharges: <Override>[
+            portFamillesProvider.overrideWithValue(
+              FauxFamilles(
+                familles: <LigneFamille>[
+                  for (int i = 1; i <= 10; i++) _famille(i),
+                ],
+              ),
+            ),
+          ],
+        );
+        final Finder champ = find.descendant(
+          of: find.byKey(
+            const ValueKey<String>('correction-recherche-famille'),
+          ),
+          matching: find.byType(TextField),
+        );
+        final Finder f1 = find.byKey(
+          const ValueKey<String>('correction-famille-f1'),
+        );
+        final double bordClavier = cas.vue.height - cas.clavier;
+        await tester.showKeyboard(champ);
+        tester.view.viewInsets = FakeViewPadding(bottom: cas.clavier);
+        await tester.pumpAndSettle();
+        // Deux recherches : la premiere, puis une seconde apres avoir fait
+        // defiler la liste jusqu'a une famille.
+        for (int tour = 1; tour <= 2; tour++) {
+          await tester.enterText(champ, tour == 1 ? 'Benali' : 'Benali ');
+          await tester.pumpAndSettle();
+          final double avant = tester.getRect(champ).top;
+          await tester.testTextInput.receiveAction(TextInputAction.done);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          final Rect apres = tester.getRect(champ);
+          expect(
+            apres.top - avant,
+            closeTo(0, 1),
+            reason:
+                'tour $tour : le champ a bouge de ${apres.top - avant} px '
+                'a « Rechercher »',
+          );
+          // Le champ entier reste visible, au-dessus du clavier.
+          expect(apres.top, greaterThanOrEqualTo(-0.5), reason: 'tour $tour');
+          expect(
+            _partieVisible(tester, champ, bordClavier).height,
+            closeTo(apres.height, 0.5),
+            reason: 'tour $tour : le champ est coupe ($apres)',
+          );
+          // La premiere famille s'atteint en defilant (le plus petit
+          // defilement : elle arrive par le bas, au-dessus du clavier).
+          // NON TENU, mesure le 04/12/2026 : dans ces trois cas, la feuille
+          // est en vue basse et il n'y a pas la place de montrer a la fois
+          // le champ entier et la premiere famille. Du haut du champ au bas
+          // de la premiere famille : 444 px pour 340 px visibles (375x667),
+          // 252 pour 190 (844x390), 1 132 pour 460 (390x844, 200 %). La
+          // famille vue, le champ est donc hors de l'ecran ; il revient d'un
+          // geste vers le bas.
+          expect(f1, findsOneWidget);
+          if (_partieVisible(tester, f1, bordClavier).height <
+              tester.getRect(f1).height - 0.5) {
+            await Scrollable.ensureVisible(
+              tester.element(f1),
+              alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+            );
+            await tester.pumpAndSettle();
+          }
+          expect(
+            _partieVisible(tester, f1, bordClavier).height,
+            closeTo(tester.getRect(f1).height, 0.5),
+            reason: 'tour $tour : la premiere famille ne s atteint pas',
+          );
+          if (tour == 1) {
+            final Finder f6 = find.byKey(
+              const ValueKey<String>('correction-famille-f6'),
+            );
+            await tester.ensureVisible(f6);
+            await tester.pumpAndSettle();
+          }
+        }
       });
     }
   }

@@ -562,6 +562,15 @@ class AppBottomSheet extends StatefulWidget {
     );
   }
 
+  /// Ramene en haut le seul corps defilant de la feuille qui contient
+  /// [context] (une nouvelle liste de resultats, par exemple), sans toucher
+  /// au reste : en vue basse, ou la feuille entiere defile avec le champ, on
+  /// ne fait rien, pour que le champ ne quitte pas l'ecran (revue de
+  /// 82a04da9, point 1).
+  static void remonterLeCorps(BuildContext context) {
+    context.findAncestorStateOfType<_AppBottomSheetEtat>()?._remonterLeCorps();
+  }
+
   @override
   State<AppBottomSheet> createState() => _AppBottomSheetEtat();
 }
@@ -633,6 +642,12 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
 
   void _surHauteurPleine() {
     if (mounted) setState(() {});
+  }
+
+  /// Voir [AppBottomSheet.remonterLeCorps].
+  void _remonterLeCorps() {
+    if (!mounted || _basse || !_defilement.hasClients) return;
+    _defilement.jumpTo(0);
   }
 
   @override
@@ -798,11 +813,14 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
         widget.actionTitre != null || widget.enteteFixe != null;
     // La boite devenue la fenetre garde sa croix en haut, seule : jamais une
     // seconde croix a cote du titre.
+    // Revue de 82a04da9 (point 2) : la place de la croix ne depend plus de
+    // l'en-tete du moment (qui part et revient d'une etape a l'autre), mais
+    // de la feuille : avec un titre fixe, elle reste a cote de lui pendant
+    // tout le parcours ; sans titre fixe, la regle de `main` (barre fine des
+    // que le contenu deborde, a sens unique). Seule la boite du bureau
+    // devenue la fenetre la porte en haut, seule, comme sur `main`.
     final bool croixEnBarre =
-        croix != null &&
-        _deborde &&
-        !basse &&
-        (enteteFixe == null || pleineFenetre);
+        croix != null && _deborde && !basse && (!titreFixe || pleineFenetre);
     // FLUIDITE-2 : la hauteur pleine vaut ici pour la feuille du telephone
     // et de la tablette ; la boite du bureau garde la taille de son contenu,
     // comme sur `main` (arbitrage du pilote du 04/12/2026, point 3b).

@@ -155,6 +155,7 @@ class _Feuille {
     this.valider = false,
     this.suite,
     this.etatSuite,
+    this.premiereLigne,
   });
 
   final String nom;
@@ -168,6 +169,10 @@ class _Feuille {
   final bool valider;
   final Future<void> Function(WidgetTester tester)? suite;
   final String? etatSuite;
+
+  /// La premiere ligne de resultats : aux vues de 390, une photo de plus,
+  /// defilee jusqu'a elle (revue de 82a04da9, point 8).
+  final Finder Function()? premiereLigne;
 }
 
 Future<void> _monterHote(
@@ -300,6 +305,8 @@ final List<_Feuille> _feuilles = <_Feuille>[
       find.byKey(const ValueKey<String>('correction-famille-f2')),
     ),
     etatSuite: 'famille_choisie',
+    premiereLigne: () =>
+        find.byKey(const ValueKey<String>('correction-famille-f1')),
   ),
   _Feuille(
     nom: 'presentation_familles',
@@ -489,6 +496,12 @@ void main() {
             await tester.pump(const Duration(milliseconds: 400));
             await stabiliser(tester);
             await _photo(tester, '${f.nom}_${suffixe}_2_${f.etat}');
+            if (f.premiereLigne case final Finder Function() ligne
+                when vue.nom.startsWith('390')) {
+              await tester.ensureVisible(ligne());
+              await stabiliser(tester);
+              await _photo(tester, '${f.nom}_${suffixe}_2b_premiere_ligne');
+            }
             if (f.suite case final Future<void> Function(WidgetTester) suite) {
               await suite(tester);
               await _photo(tester, '${f.nom}_${suffixe}_3_${f.etatSuite}');

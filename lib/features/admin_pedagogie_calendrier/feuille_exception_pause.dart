@@ -10,7 +10,6 @@ import '../../core/calendrier/libelles_calendrier.dart';
 import '../../core/calendrier/port_calendrier.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/tranche_age.dart';
-import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -44,6 +43,9 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
       key: cleRechercheExceptionPause,
       libelle: p.exceptionRecherche,
       controller: saisie,
+      // L'aide reste sous le champ, comme sur `main` : elle monte avec lui
+      // dans l'en-tete fixe (revue de 82a04da9, point 3).
+      aide: p.exceptionRechercheAide,
     ),
     constructeur: (BuildContext contexte) => LibererAvecLaFeuille(
       objets: <ChangeNotifier>[recherche, saisie],
@@ -55,11 +57,6 @@ void ouvrirExceptionPause(BuildContext context, WidgetRef ref) {
 /// La cle du champ de recherche de l'eleve (tests).
 const Key cleRechercheExceptionPause = ValueKey<String>(
   'pause-exception-recherche',
-);
-
-/// La cle de l'aide de la recherche, dans le corps (tests).
-const Key cleAideRechercheExceptionPause = ValueKey<String>(
-  'pause-exception-recherche-aide',
 );
 
 class _FeuilleException extends ConsumerStatefulWidget {
@@ -209,14 +206,6 @@ class _FeuilleExceptionEtat extends ConsumerState<_FeuilleException> {
         ],
         Ecart.vLg,
         if (eleve == null) ...<Widget>[
-          // L'aide du champ de recherche, sortie de l'en-tete fixe (point 2).
-          Text(
-            p.exceptionRechercheAide,
-            key: cleAideRechercheExceptionPause,
-            style: AppPalette.of(context).inkMuted
-                .applyTo(textes.bodySmall ?? const TextStyle()),
-          ),
-          Ecart.vMd,
           if (_trouves.isNotEmpty)
             ChoiceCardGroup(
               key: ValueKey<String>('trouves-${_recherche.text.trim()}'),

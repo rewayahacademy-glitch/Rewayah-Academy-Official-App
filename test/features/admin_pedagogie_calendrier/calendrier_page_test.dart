@@ -22,7 +22,7 @@ import 'package:rewayah_academy/core/widgets/champ_date.dart'
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_calendrier/feuille_exception_pause.dart'
-    show cleAideRechercheExceptionPause, cleRechercheExceptionPause;
+    show cleRechercheExceptionPause;
 
 import '../../support/calendrier_pauses_faux.dart';
 import '../../support/garde_interface.dart';
@@ -894,18 +894,31 @@ void main() {
           find.ancestor(of: champ, matching: find.byType(Scrollable)),
           findsNothing,
         );
-        // Revue adverse finale (arbitrage du pilote du 04/12/2026, points 2
-        // et 3d) : le champ seul est fixe ; la phrase d'explication et l'aide
-        // de la recherche sont dans le corps qui defile, sous le champ.
+        // Revue de 82a04da9 (point 3) : l'aide de la recherche reste sous le
+        // champ, comme sur `main`, et monte avec lui dans l'en-tete fixe ;
+        // la phrase d'explication est dans le corps qui defile, sous le
+        // champ.
+        final Finder aide = find.text(
+          t.calendrier.pauses.exceptionRechercheAide,
+        );
+        expect(aide, findsOneWidget);
+        expect(
+          find.ancestor(of: aide, matching: find.byType(Scrollable)),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: champ,
+            matching: find.text(t.calendrier.pauses.exceptionRechercheAide),
+          ),
+          findsOneWidget,
+        );
         final Finder phrase = find.text(t.calendrier.pauses.exceptionPhrase);
-        final Finder aide = find.byKey(cleAideRechercheExceptionPause);
-        for (final Finder texte in <Finder>[phrase, aide]) {
-          expect(texte, findsOneWidget);
-          expect(
-            find.ancestor(of: texte, matching: find.byType(Scrollable)),
-            findsOneWidget,
-          );
-        }
+        expect(phrase, findsOneWidget);
+        expect(
+          find.ancestor(of: phrase, matching: find.byType(Scrollable)),
+          findsOneWidget,
+        );
         expect(
           tester.getRect(champ).bottom,
           lessThanOrEqualTo(tester.getRect(phrase).top),

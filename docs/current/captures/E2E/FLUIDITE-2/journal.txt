@@ -1,4 +1,6 @@
-FLUIDITE-2, captures R3 (refaites le 04/12/2026, revue adverse finale de #821, arbitrage 4 du pilote)
+FLUIDITE-2, captures R3 (refaites le 04/12/2026, revue adverse finale de #821, arbitrage 4 du pilote ;
+toutes refaites une seconde fois le 04/12/2026 apres la revue de 82a04da9 : aide sous le champ,
+croix a une seule place, six images « 2b » de plus)
 
 Toutes les captures precedentes de ce dossier (412 et 1280) sont remplacees par celles-ci.
 Demande du directeur (video de son telephone Android, 03/12/2026) : les feuilles du bas sautaient de
@@ -21,6 +23,9 @@ Nom : fluidite2_<feuille>_<vue>_<theme>_<etape>.png
              390_texte200 (texte a 200 %)
   themes   : clair, sombre
   etapes   : 1_ouverte, 2_<aucun|resultats|recherche>, 3_<famille_choisie|eleve_choisi>
+             rattacher, vues 390, 390_clavier et 390_texte200 seulement : 2b_premiere_ligne, la
+             liste defilee jusqu'au bouton de la premiere famille (ensureVisible, qui la place en
+             haut du corps), entre 2_resultats et 3_famille_choisie
 En plus : fluidite2_partage_ar_{390,1440}_clair_2_aucun (application en arabe, recherche latine).
 
 Lu sur chaque image (planches de 6 a 12 images, avant le commit) :
@@ -30,14 +35,30 @@ Lu sur chaque image (planches de 6 a 12 images, avant le commit) :
   regle DEFIL-FEUILLE-bis de main, a sens unique : elle reste a cette forme apres « aucun
   resultat »), le contenu toujours dans une colonne de 560. pays_versement est un panneau lateral.
 - Une seule barre de defilement par feuille, celle du corps sous le titre et le champ fixes.
-- En-tete fixe : le titre et le seul champ (Coran : le champ et son aide dans le champ, comme sur
-  main). Rattacher : le champ et « Chercher une famille » ; au telephone, le bouton reste sous le
-  champ comme sur main (le libelle est trop long pour la ligne) ; a 1280 et 1440, sur la meme ligne.
-- Rattacher, famille choisie : le champ et le bouton restent au-dessus de « Famille choisie ».
+- En-tete fixe : le titre et le seul champ, avec son aide sous lui, comme sur main (Coran : « Aller
+  a » ; Pause d'exception : « Deux lettres au moins. » ; Rattacher : « Un nom de famille ou un
+  prenom, deux signes au moins. »). Rattacher : le champ, son aide et « Chercher une famille » ; au
+  telephone, le bouton est sous le champ (le libelle est trop long pour la ligne) ; a 1280 et 1440,
+  sur la meme ligne.
+- Les phrases d'explication (Partage, Pause d'exception, Rattacher) sont en tete du corps, SOUS le
+  champ fixe ; sur main, elles etaient au-dessus du champ.
+- Croix « Fermer » de Rattacher (la Pause d'exception n'en a pas au telephone) : au telephone (390,
+  390_clavier, 390_texte200), a cote du titre a chaque etape (ouverte, resultats, premiere ligne,
+  famille choisie). Au bureau (1280, 1440), elle passe une fois dans le coin haut quand la boite devient la
+  fenetre entiere (regle de main, a sens unique) : visible entre 1_ouverte et 2_resultats.
+- Rattacher, famille choisie : le champ et le bouton restent au-dessus de « Famille choisie ». Apres
+  une image 2b, le corps garde sa position de defilement, ramenee au bas du contenu plus court :
+  3_famille_choisie montre alors le corps defile (390_clavier : la premiere ligne de la phrase est
+  au-dessus ; 390_texte200 : seule la fin de « Famille choisie : Benali 2 » se voit, « 2 »).
+- Rattacher 2b : a 390 et 390_clavier, le bouton de la premiere famille et son nom se voient sous le
+  champ fixe ; a 390_texte200, seul le bouton « Choisir cette famille » de la premiere famille se
+  voit sous le champ, son nom « Benali 1 · Karim » est au-dessus, sous l'en-tete.
 - Pause d'exception : les phrases sont en tete du corps avant et apres le choix de l'eleve ; l'eleve
-  choisi, le champ part comme sur main.
+  choisi, le champ et son aide partent comme sur main.
 - 390_clavier : le champ est au-dessus du clavier dans toutes les feuilles, et au moins le debut
-  d'une ligne de liste se voit ou s'atteint en defilant.
+  d'une ligne de liste se voit ou s'atteint en defilant. Ces images (390x844, clavier de 300) ne sont
+  pas en vue basse ; les cas en vue basse (375x667 clavier 260, 844x390 clavier 200, 390x844 a
+  200 % clavier 300) ne sont mesures que par test/widgets/feuille_clavier_test.dart, sans image.
 - 390_texte200 : aucun texte coupe ni debordement ; le corps defile sous le titre et le champ.
 
 Ce que ces images ne prouvent pas : le mouvement (mesure image par image dans

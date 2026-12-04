@@ -915,7 +915,8 @@ void main() {
   // ne tient pas (DEFIL-FEUILLE-bis). Plus de fenetre entiere d'emblee.
   testWidgets(
     'bureau 1280x800, hauteurPleine : la boite a la taille de son contenu, '
-    'comme sur main, et devient la fenetre entiere quand il deborde',
+    'comme sur main, devient la fenetre entiere quand il deborde, et le '
+    'reste, stable, sur « aucun resultat »',
     (WidgetTester tester) async {
       const Size bureau = Size(1280, 800);
       await _ouvrir(tester, vue: bureau, texteInitial: 'Pays 39');
@@ -927,8 +928,22 @@ void main() {
       await tester.enterText(find.byKey(_cleRecherche), '');
       await tester.pumpAndSettle();
       // 40 lignes ne tiennent pas : la fenetre entiere, un seul defilement.
-      expect(_feuille(tester).height, bureau.height);
+      final Rect pleine = _feuille(tester);
+      expect(pleine.height, bureau.height);
       // La recherche reste en haut, a l'ecran.
+      expect(find.byKey(_cleRecherche).hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // Revue de 82a04da9 (point 9) : « aucun resultat ». La boite devenue la
+      // fenetre le reste (passage a sens unique, comme sur `main`) : elle ne
+      // change pas, et n'oscille pas d'une image a l'autre.
+      await tester.enterText(find.byKey(_cleRecherche), 'zzz');
+      for (int i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(_feuille(tester), pleine, reason: 'image $i');
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Aucun pays'), findsOneWidget);
+      expect(_feuille(tester), pleine);
       expect(find.byKey(_cleRecherche).hitTestable(), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
