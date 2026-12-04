@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 
 import '../observabilite/journal_dev.dart';
+import '../theme/app_delais.dart';
 import 'catalogue_livres.dart';
 import 'chargeur_livres.dart';
 import 'ressource_livre.dart';
@@ -63,18 +64,25 @@ class PolicesLivres {
     return pretes.every((bool b) => b);
   }
 
+  /// « Reessayer » : oublie les preparations en cours (celles qui ne sont pas
+  /// finies), pour que la prochaine demande reparte d'une nouvelle tentative
+  /// au lieu de s'accrocher a une lecture bloquee. Les polices pretes restent
+  /// pretes.
+  static void relancer() => _pretes.clear();
+
   static String _famille(RessourceLivre police) => police.famille ?? police.id;
 
   Future<bool> _preparer(RessourceLivre police) {
     final String famille = _famille(police);
     final Future<bool>? deja = _pretes[famille];
     if (deja != null) return deja;
-    final Future<bool> preparation = _preparerUne(famille, police).then((
-      bool prete,
-    ) {
+    late final Future<bool> preparation;
+    preparation = _preparerUne(famille, police).then((bool prete) {
       if (prete) {
         _famillesPretes.add(famille);
-      } else {
+      } else if (identical(_pretes[famille], preparation)) {
+        // Ne retire que sa propre entree : apres `relancer`, la famille porte
+        // la nouvelle preparation.
         _pretes.remove(famille);
       }
       return prete;
@@ -86,7 +94,12 @@ class PolicesLivres {
   Future<bool> _preparerUne(String famille, RessourceLivre police) async {
     if ((await _famillesDuManifeste()).contains(famille)) return true;
     try {
-      await _enregistrer(famille, await _chargeur.obtenir(police));
+      // Revue de rework (04/12, point 3) : la preparation a une borne, comme
+      // le transport. Une police muette echoue, et une nouvelle demande
+      // repart de zero.
+      await Future<void>(() async {
+        await _enregistrer(famille, await _chargeur.obtenir(police));
+      }).timeout(AppDelais.requeteMax);
       return true;
     } on Object catch (erreur) {
       journalDev('Police $famille non chargee : $erreur');

@@ -7,6 +7,7 @@ import '../coran/service_coran.dart' show pagesMushafMedine;
 import '../coran/vue_lecteur.dart' show CauseEchecPage;
 import '../livres/chargeur_livres.dart' show MotifEchecLivre, motifEchecDe;
 import '../livres/moteur_livres.dart' show chargeurLivresProvider;
+import '../livres/polices_livres.dart' show PolicesLivres;
 import '../reseau/service_reseau.dart' show horsLigneProvider;
 import 'corpus_service_coran.dart';
 import 'layout_lignes_indisponible.dart';
@@ -160,7 +161,11 @@ void relireSourcesDeLaPage(WidgetRef ref, int numero) {
   // CHARGEMENT-CODE-1 (revue finale, 04/12) : la lecture bloquee qui tenait la
   // place est abandonnee, pour que « Reessayer » envoie une nouvelle requete
   // au lieu de se raccrocher a elle.
+  // Globale : les cles de ressources de la page ne sont pas joignables d'ici
+  // (corpus et mise en page les gardent), donc toutes les lectures en vol sont
+  // abandonnees, police comprise.
   ref.read(chargeurLivresProvider).relancer();
+  PolicesLivres.relancer();
   ref
     ..invalidate(pageCorpusProvider(numero))
     ..invalidate(layoutPageProvider(numero))

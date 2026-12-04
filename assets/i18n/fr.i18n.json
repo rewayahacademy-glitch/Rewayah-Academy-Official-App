@@ -494,6 +494,8 @@
     "coran": {
       "indisponible": "La page du Coran ne s'affiche pas sur cet appareil",
       "indisponibleDetail": "L'écriture de l'édition de Médine n'a pas pu se charger. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+      "indisponibleDetailEleve": "L'écriture de l'édition de Médine n'a pas pu se charger. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+      "indisponibleDetailEleveTu": "L'écriture de l'édition de Médine n'a pas pu se charger. Réessaie ; si rien ne change, dis-le à ton enseignant.",
       "titrePage": "Le Coran, édition de Médine"
     },
     "preparation": {
@@ -12002,6 +12004,8 @@
         "serveurVous": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant\u00a0; si rien ne change, prévenez la direction.",
         "integrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessaie\u00a0; si rien ne change, dis-le à ton enseignant.",
         "integriteVous": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessayez\u00a0; si rien ne change, prévenez la direction.",
+        "serveurEleveVous": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.",
+        "integriteEleveVous": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.",
         "inconnue": "Réessaie.",
         "inconnueVous": "Réessayez.",
         "horsLigne": "Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
@@ -12020,7 +12024,7 @@
         "salleAbsenteTitre": "Le texte de la page {page} n'est pas installé",
         "salleAbsente": "Réessayer n'y changera rien\u00a0: la direction doit l'installer. Prévenez-la.",
         "salleHorsEditionTitre": "La page {page} n'existe pas dans cette édition",
-        "salleHorsEdition": "L'édition de Médine compte {pages} pages.",
+        "salleHorsEdition": "L'édition de Médine compte 604 pages.",
         "salleAttendreReseau": "Réessayez quand le réseau sera revenu.",
         "eleveServeur": "L'académie a reçu la demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Le cours continue. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.",
         "eleveIntegrite": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Le cours continue. Réessayez ; si rien ne change, dites-le à votre enseignant.",

@@ -32,6 +32,10 @@ enum RegistrePageNonArrivee {
   /// L'adulte (cle `...Vous`).
   vouvoiement,
 
+  /// L'adulte qui lit en eleve : vouvoiement, renvoye vers son enseignant et
+  /// non vers la direction (revue de rework du 04/12).
+  vouvoiementEleve,
+
   /// La salle, vue de qui presente la page : vouvoiement, « le cours continue »
   /// et « prevenez la direction ».
   salle,
@@ -63,7 +67,9 @@ RegistrePageNonArrivee registreSalle({
 /// le tutoiement de la cle de base.
 RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
     enrobage?.vouvoiement ?? false
-    ? RegistrePageNonArrivee.vouvoiement
+    ? (enrobage?.pourEleve ?? false
+          ? RegistrePageNonArrivee.vouvoiementEleve
+          : RegistrePageNonArrivee.vouvoiement)
     : RegistrePageNonArrivee.tutoiement;
 
 /// Le titre et la phrase d'une page qui n'est pas arrivee.
@@ -77,7 +83,9 @@ RegistrePageNonArrivee registrePageNonArrivee(TextesLecteurCoran? enrobage) =>
   required RegistrePageNonArrivee registre,
 }) {
   final Traductions$tc$coran$echecPage$fr e = t.tc.coran.echecPage;
-  final bool vous = registre == RegistrePageNonArrivee.vouvoiement;
+  final bool vous =
+      registre == RegistrePageNonArrivee.vouvoiement ||
+      registre == RegistrePageNonArrivee.vouvoiementEleve;
   if (horsLigne) {
     return registre.enSalle
         ? (
@@ -117,7 +125,8 @@ String phraseCausePage(
       RegistrePageNonArrivee.salle ||
       RegistrePageNonArrivee.salleEleve => e.salleAttendreReseau,
       RegistrePageNonArrivee.salleEleveTutoiement => e.eleveTuAttendreReseau,
-      RegistrePageNonArrivee.vouvoiement => e.horsLigneVous,
+      RegistrePageNonArrivee.vouvoiement ||
+      RegistrePageNonArrivee.vouvoiementEleve => e.horsLigneVous,
       RegistrePageNonArrivee.tutoiement => e.horsLigne,
     };
   }
@@ -139,6 +148,12 @@ String phraseCausePage(
       CauseEchecPage.serveur => e.eleveTuServeur,
       CauseEchecPage.integrite => e.eleveTuIntegrite,
       CauseEchecPage.inconnue => e.eleveTuInconnue,
+    },
+    RegistrePageNonArrivee.vouvoiementEleve => switch (cause) {
+      CauseEchecPage.reseau => e.reseauVous,
+      CauseEchecPage.serveur => e.serveurEleveVous,
+      CauseEchecPage.integrite => e.integriteEleveVous,
+      CauseEchecPage.inconnue => e.inconnueVous,
     },
     RegistrePageNonArrivee.vouvoiement => switch (cause) {
       CauseEchecPage.reseau => e.reseauVous,

@@ -3,6 +3,7 @@
 // manifeste (deplacees dans `assets`) : chargees par le moteur, une fois, et
 // le texte se dessine bien dans la police chargee.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -122,6 +123,63 @@ void main() {
     expect(await polices.preparer(policesCoran), isFalse);
     coupe = false;
     expect(await polices.preparer(policesCoran), isTrue);
+  });
+
+  // Revue de rework (04/12, point 3) : une police muette (FontLoader qui ne
+  // rend jamais) ne bloque pas « Reessayer ».
+  group('une police qui ne vient pas', () {
+    PolicesLivres muette(List<int> tentatives, Completer<void> jamais) =>
+        PolicesLivres(
+          chargeur: ChargeurLivres(
+            depot: DepotLivresMemoire(),
+            lireAsset: (String _) async => Uint8List(4),
+            fichiersAppLocaux: false,
+          ),
+          paquet: _Paquet(<String>[]),
+          enregistrer: (String _, Uint8List _) {
+            tentatives.add(1);
+            return jamais.future;
+          },
+        );
+
+    testWidgets('relancer : la demande suivante est une nouvelle tentative', (
+      WidgetTester tester,
+    ) async {
+      final List<int> tentatives = <int>[];
+      final Completer<void> jamais = Completer<void>();
+      final PolicesLivres polices = muette(tentatives, jamais);
+      unawaited(polices.preparer(policesCoran));
+      await tester.pump(const Duration(seconds: 1));
+      final int premieres = tentatives.length;
+      expect(premieres, greaterThan(0));
+      // Sans relancer, la demande se raccroche a la preparation bloquee.
+      unawaited(polices.preparer(policesCoran));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tentatives.length, premieres);
+      // « Reessayer » : une nouvelle tentative part.
+      PolicesLivres.relancer();
+      unawaited(polices.preparer(policesCoran));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tentatives.length, 2 * premieres);
+      await tester.pump(const Duration(seconds: 30));
+    });
+
+    testWidgets('a 20 s sans nouvelle, la preparation echoue et la suivante '
+        'retente', (WidgetTester tester) async {
+      final List<int> tentatives = <int>[];
+      final PolicesLivres polices = muette(tentatives, Completer<void>());
+      bool? resultat;
+      unawaited(polices.preparer(policesCoran).then((bool b) => resultat = b));
+      await tester.pump(const Duration(seconds: 19));
+      expect(resultat, isNull);
+      await tester.pump(const Duration(seconds: 2));
+      expect(resultat, isFalse);
+      final int avant = tentatives.length;
+      unawaited(polices.preparer(policesCoran));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tentatives.length, greaterThan(avant));
+      await tester.pump(const Duration(seconds: 30));
+    });
   });
 
   test('les styles du Coran les demandent une fois, en arriere-plan', () async {

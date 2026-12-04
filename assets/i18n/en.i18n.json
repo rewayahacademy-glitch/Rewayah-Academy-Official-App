@@ -494,6 +494,8 @@
     "coran": {
       "indisponible": "The Quran page is not showing on this device",
       "indisponibleDetail": "The Madinah edition's script could not load. Try again; if nothing changes, tell the management.",
+      "indisponibleDetailEleve": "The Madinah edition's script could not load. Try again; if nothing changes, tell your teacher.",
+      "indisponibleDetailEleveTu": "The Madinah edition's script could not load. Try again; if nothing changes, tell your teacher.",
       "titrePage": "The Quran, Madinah edition"
     },
     "preparation": {
@@ -12014,6 +12016,8 @@
         "serveurVous": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell the management.",
         "integrite": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
         "integriteVous": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.",
+        "serveurEleveVous": "The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.",
+        "integriteEleveVous": "The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.",
         "inconnue": "Try again.",
         "inconnueVous": "Try again.",
         "horsLigne": "Pages already opened stay readable. This one will open by itself when the network comes back.",
@@ -12032,7 +12036,7 @@
         "salleAbsenteTitre": "The text of page {page} is not installed",
         "salleAbsente": "Trying again will not change anything: the management must install it. Let them know.",
         "salleHorsEditionTitre": "Page {page} does not exist in this edition",
-        "salleHorsEdition": "The Medina edition has {pages} pages.",
+        "salleHorsEdition": "The Medina edition has 604 pages.",
         "salleAttendreReseau": "Try again when the network is back.",
         "eleveServeur": "The academy received the request but could not provide the page. It is not your network. The lesson continues. Try again in a moment; if nothing changes, tell your teacher.",
         "eleveIntegrite": "The file received is not the expected one; it was not used. The lesson continues. Try again; if nothing changes, tell your teacher.",

@@ -510,6 +510,8 @@ class _LecteurCoranAccessibiliteEtat
             // phrases de leurs etats sans texte au registre de l'eleve.
             contenu: TextesLecteurCoran(
               vouvoiement: !widget.tutoiement,
+              // Le lecteur de l'eleve : « dites-le a votre enseignant ».
+              pourEleve: true,
               absentDetail: widget.tutoiement
                   ? t.eleve.coran.absentDetail
                   : t.accessibilite.coran.absentDetailVous,

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/accessibilite/age_eleve.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
 import 'package:rewayah_academy/core/coran/service_coran.dart';
@@ -18,6 +19,8 @@ import 'package:rewayah_academy/core/enseignant/service_enseignant.dart'
 import 'package:rewayah_academy/core/i18n/dates_appareil.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres/chargeur_livres.dart'
+    show EchecLivre, MotifEchecLivre;
 import 'package:rewayah_academy/core/mouvement/passage_salle.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
@@ -120,6 +123,12 @@ AccesSalle _acces(String role, {bool camera = false, bool? voix}) => AccesSalle(
   ),
   expireLe: DateTime.now().add(const Duration(minutes: 10)),
 );
+
+/// Un eleve mineur connu : la salle le tutoie.
+class _AgeMineur implements PortAgeEleve {
+  @override
+  AgeEleve ageDeLEleve() => AgeEleve.mineur;
+}
 
 /// Salle en groupe (30/10/2026) : les gestes de l'enseignant, sans reseau.
 class FauxGestesSalle implements PortGestesSalle {
@@ -1432,6 +1441,70 @@ void main() {
       expect(page, findsOneWidget);
       expect(tester.widget<PageCoranSalle>(page).numero, 42);
     });
+
+    // Revue de rework (04/12, point 6) : le point de decision. Si `SallePage`
+    // cesse de passer `pourEleve: true` / `tutoie` a `PageCoranSalle` sur le
+    // chemin de l'eleve, l'eleve relirait « prevenez la direction ». Deux
+    // tailles : la page du telephone et celle de l'ordinateur.
+    for (final (String nom, Size taille, bool mineur, String attendu)
+        in <(String, Size, bool, String)>[
+          (
+            'telephone, vouvoiement',
+            const Size(390, 844),
+            false,
+            'dites-le à votre enseignant',
+          ),
+          (
+            'telephone, Interface guidee',
+            const Size(390, 844),
+            true,
+            'dis-le à ton enseignant',
+          ),
+          (
+            'ordinateur, vouvoiement',
+            const Size(1280, 800),
+            false,
+            'dites-le à votre enseignant',
+          ),
+          (
+            'ordinateur, Interface guidee',
+            const Size(1280, 800),
+            true,
+            'dis-le à ton enseignant',
+          ),
+        ]) {
+      testWidgets('CHARGEMENT-CODE-1 : l eleve (jamais la direction) lit une '
+          'page refusee par le serveur, $nom', (WidgetTester tester) async {
+        tester.view.physicalSize = taille;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        await _monterSalle(
+          tester,
+          surcharges: <Override>[
+            ..._surcharges(
+              video: FauxServiceVideo(acces0: _acces('student')),
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+            ),
+            // Un mineur connu : la salle tutoie (Interface guidee).
+            if (mineur) portAgeEleveProvider.overrideWithValue(_AgeMineur()),
+            policeMushafDisponibleProvider.overrideWith((Ref _) async => false),
+            pageMushafProvider.overrideWith(
+              (Ref _, int _) async =>
+                  throw const EchecLivre(MotifEchecLivre.serveur, 'p42 : 403'),
+            ),
+          ],
+        );
+        moteur.publierContenu(_contenu());
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(SallePage.pageEleveKey), findsOneWidget);
+        expect(find.textContaining(attendu), findsOneWidget);
+        expect(find.textContaining('direction'), findsNothing);
+      });
+    }
 
     testWidgets('S0 : sans page, la scene en grand ; la page la remplace, '
         'la vignette la rappelle', (WidgetTester tester) async {

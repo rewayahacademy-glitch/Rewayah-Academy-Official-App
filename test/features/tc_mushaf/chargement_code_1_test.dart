@@ -46,6 +46,7 @@ import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart'
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_non_arrivee.dart'
     show AttentePageCoran, RegistrePageNonArrivee, phraseCausePage;
+import 'package:rewayah_academy/features/tc_mushaf/textes_lecteur_coran.dart';
 import 'package:rewayah_academy/features/tc_mushaf/vue_focus_classe.dart';
 import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 import 'package:rewayah_academy/features/tc_mushaf/vue_verset_agrandi.dart';
@@ -884,6 +885,73 @@ void main() {
           expect(pourEleveTu, isNot(contains(interdit)));
           expect(pourEnseignant, contains(enseignant));
         }
+      });
+    }
+  });
+
+  // Revue de rework (04/12, points 1 et 2) : la police en echec et le lecteur
+  // de l'adulte suivent le meme registre que le reste.
+  group('Police en echec et lecteur, par registre', () {
+    Future<void> police(
+      WidgetTester tester, {
+      required bool pourEleve,
+      bool tutoie = false,
+    }) => _monter(
+      tester,
+      miseEnPage: _MiseEnPagePilotable(),
+      salle: true,
+      police: false,
+      pourEleve: pourEleve,
+      tutoie: tutoie,
+    );
+
+    testWidgets('police, enseignant : prevenez la direction', (
+      WidgetTester tester,
+    ) async {
+      await police(tester, pourEleve: false);
+      expect(_contient('prévenez la direction'), findsOneWidget);
+      expect(_contient('enseignant'), findsNothing);
+    });
+
+    testWidgets('police, eleve : dites-le a votre enseignant', (
+      WidgetTester tester,
+    ) async {
+      await police(tester, pourEleve: true);
+      expect(_contient('dites-le à votre enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+    });
+
+    testWidgets('police, eleve en Interface guidee : dis-le a ton enseignant', (
+      WidgetTester tester,
+    ) async {
+      await police(tester, pourEleve: true, tutoie: true);
+      expect(_contient('Réessaie'), findsOneWidget);
+      expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+      expect(_contient('Réessayez'), findsNothing);
+    });
+
+    for (final (String nom, bool pourEleve, String attendu, String interdit)
+        in <(String, bool, String, String)>[
+          ('eleve adulte', true, 'dites-le à votre enseignant', 'direction'),
+          ('adulte hors eleve', false, 'prévenez la direction', 'enseignant'),
+        ]) {
+      testWidgets('lecteur, $nom : refus du serveur', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(panne: _refus),
+          vue: TextesLecteurCoran(
+            vouvoiement: true,
+            pourEleve: pourEleve,
+            absentDetail: 'absent',
+            child: const VuePageMushaf(),
+          ),
+        );
+        expect(_contient("Ce n'est pas votre réseau"), findsOneWidget);
+        expect(_contient(attendu), findsOneWidget);
+        expect(_contient(interdit), findsNothing);
       });
     }
   });

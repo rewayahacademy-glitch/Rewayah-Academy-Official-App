@@ -229,9 +229,7 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
       return EmptyState(
         key: PageCoranSalle.cleIndisponible,
         message: t.tc.coran.echecPage.salleHorsEditionTitre(page: numero),
-        invitation: t.tc.coran.echecPage.salleHorsEdition(
-          pages: pagesMushafMedine,
-        ),
+        invitation: t.tc.coran.echecPage.salleHorsEdition,
         icone: AppIcons.rienAAfficher,
         encre: salle,
       );
@@ -357,7 +355,13 @@ class _EtatPageCoranSalle extends ConsumerState<PageCoranSalle> {
       return EmptyState(
         key: PageCoranSalle.cleIndisponible,
         message: t.salle.coran.indisponible,
-        invitation: t.salle.coran.indisponibleDetail,
+        invitation: switch (_registre) {
+          RegistrePageNonArrivee.salleEleve =>
+            t.salle.coran.indisponibleDetailEleve,
+          RegistrePageNonArrivee.salleEleveTutoiement =>
+            t.salle.coran.indisponibleDetailEleveTu,
+          _ => t.salle.coran.indisponibleDetail,
+        },
         icone: AppIcons.rienAAfficher,
         libelleAction: t.commun.reessayer,
         onAction: () => _relire(numero),

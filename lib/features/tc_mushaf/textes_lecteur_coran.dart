@@ -16,6 +16,7 @@ class TextesLecteurCoran extends InheritedWidget {
     required this.absentDetail,
     required super.child,
     this.vouvoiement = false,
+    this.pourEleve = false,
     super.key,
   });
 
@@ -23,6 +24,11 @@ class TextesLecteurCoran extends InheritedWidget {
   /// qui n'est pas arrivee dit sa cause (`page_non_arrivee.dart`) a ce
   /// registre ; la phrase unique « des que le reseau revient » est retiree.
   final bool vouvoiement;
+
+  /// Vrai quand l'enrobage est celui d'un eleve (fourni par l'appelant, jamais
+  /// lu dans un role) : une page qui n'arrive pas le renvoie vers son
+  /// enseignant, non vers la direction.
+  final bool pourEleve;
 
   /// Sous « Cette page est vide ».
   final String absentDetail;
@@ -33,7 +39,9 @@ class TextesLecteurCoran extends InheritedWidget {
 
   @override
   bool updateShouldNotify(TextesLecteurCoran ancien) =>
-      absentDetail != ancien.absentDetail || vouvoiement != ancien.vouvoiement;
+      absentDetail != ancien.absentDetail ||
+      vouvoiement != ancien.vouvoiement ||
+      pourEleve != ancien.pourEleve;
 }
 
 /// Le sens d'ecriture de la LANGUE DE L'INTERFACE, quel que soit le sens
