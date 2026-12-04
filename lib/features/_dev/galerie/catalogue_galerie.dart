@@ -4158,27 +4158,18 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
 
-  // ENS-PAYS-1 : le pays de l'enseignant, sous son nom, pour tous les roles.
-  // Le drapeau ne se dessine que si l'appareil le peut (mesure) ; le nom est
-  // toujours ecrit ; rien quand le pays n'est pas declare.
+  // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : le pays du
+  // fuseau et son drapeau, seulement dans le detail d'un profil, nom toujours
+  // ecrit ; rien quand le fuseau est absent, generique ou partage. Plus
+  // jamais sous un avatar ni dans une liste.
   EntreeGalerie(
     nom: 'PaysEnseignant',
     famille: FamilleComposant.composantEtat,
     etats: <EtatGalerie>[
       EtatGalerie(
-        'pays de la liste (avec son drapeau)',
-        (BuildContext _) =>
-            _surfaceMaterielle(const PaysEnseignant(pays: 'Guinée')),
-      ),
-      EtatGalerie(
-        'sous un avatar en ligne',
+        'pays du fuseau (avec son drapeau)',
         (BuildContext _) => _surfaceMaterielle(
-          const AvatarNom.enLigne(
-            prenom: 'Ibrahim',
-            nom: 'Sayyid Ibrahim',
-            pays: "Côte d'Ivoire",
-            role: 'Coran, niveau 2',
-          ),
+          const PaysEnseignant.duFuseau(fuseau: 'Africa/Conakry'),
         ),
       ),
       EtatGalerie(
@@ -4187,14 +4178,9 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
             _surfaceMaterielle(const PaysEnseignant(pays: 'Comores')),
       ),
       EtatGalerie(
-        'non declare : rien',
-        (BuildContext _) => _surfaceMaterielle(
-          const AvatarNom.enLigne(
-            prenom: 'Khadija',
-            nom: 'Sayyida Khadija',
-            role: 'Coran, niveau 3',
-          ),
-        ),
+        'fuseau generique : rien',
+        (BuildContext _) =>
+            _surfaceMaterielle(const PaysEnseignant.duFuseau(fuseau: 'UTC')),
       ),
     ],
   ),

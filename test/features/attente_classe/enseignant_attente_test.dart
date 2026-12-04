@@ -202,22 +202,29 @@ void main() {
       },
     );
 
+    // DRAPEAUX (decision du directeur du 03/12/2026, 21 h 40) : un seul pays,
+    // la residence ; le pays d'origine n'est plus demande, et celui deja
+    // saisi repart tel quel (aucune donnee effacee).
     testWidgets(
-      'je montre : deux pays choisis dans la liste, un mot, enregistre',
+      'je montre : le pays de residence choisi dans la liste, un mot, '
+      'enregistre ; le pays d origine n est plus demande',
       (WidgetTester tester) async {
         final _PortPresentation port = _PortPresentation(
-          const PresentationAuxFamilles(montre: false, confirme: false),
+          const PresentationAuxFamilles(
+            montre: false,
+            confirme: false,
+            paysOrigine: 'GN',
+          ),
         );
         await _page(tester, port);
         await tester.tap(_cle('presentation-montrer'));
         await laisser(tester);
-        expect(_cle('presentation-origine'), findsOneWidget);
-        // Le pays d'origine : on le choisit, on ne le saisit pas.
-        await tester.tap(_cle('presentation-origine'));
-        await laisser(tester);
-        await _taperPays(tester, 'GN');
-        await laisser(tester);
-        expect(find.text('Guinée'), findsOneWidget);
+        expect(_cle('presentation-origine'), findsNothing);
+        expect(
+          find.text(t.suiviAttente.presentation.paysOrigine),
+          findsNothing,
+        );
+        // Le pays de residence : on le choisit, on ne le saisit pas.
         await tester.tap(_cle('presentation-residence'));
         await laisser(tester);
         await _taperPays(tester, 'FR');
