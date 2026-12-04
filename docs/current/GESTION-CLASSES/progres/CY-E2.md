@@ -79,3 +79,7 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
 - Cinq phrases françaises du lot avaient une espace sécable avant « : » (gardes `ponctuation_fr_test` et
   `typographie_fr_test`) : espace insécable (U+00A0).
 - Captures rejouées : octet pour octet identiques à celles du 03/12 (l'espace insécable ne change pas le rendu).
+- CI de la PR 822 (tête `a7f542a850`), trois gardes rouges, corrigées ensemble : la liste lit son adresse par
+  `adresseRouteurSur` (jamais `GoRouterState.of`, boucle possible) ; « رد الأسرة » sans chadda ; l'échec de lecture
+  d'une demande est l'échec commun du serveur (`EtatSysteme`, « Réessayer ») : le texte propre `cy.detail.erreur`
+  (« Vérifiez la connexion », faux pour une panne du serveur) est retiré des trois langues.
