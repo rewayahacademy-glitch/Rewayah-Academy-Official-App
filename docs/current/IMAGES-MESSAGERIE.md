@@ -408,8 +408,12 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
   `demandeDepot`, `depotImage`, `depotMiniature`, `confirmation`) et à la fin ; un arrêt envoie un
   avertissement `envoi de photo arrete` avec l'étape et la classe de l'erreur seulement (pour une
   `PlatformException` du sélecteur, son code, s'il est sûr). **Revue du 04/12** : chaque étape est
-  bornée (préparation 45 s, dépôt de l'image 90 s, les autres `AppDelais.requeteMax`) ; un délai dépassé
-  est tracé comme un arrêt à son étape et devient `EchecImage(reseau)`, donc « Réessayer » sur la bulle.
+  bornée (préparation 45 s, dépôt de l'image 90 s, les autres `AppDelais.requeteMax`), et un délai
+  dépassé est tracé comme un arrêt à son étape (classe `Timeout`). **Deux issues différentes**
+  (revue adverse du 04/12, point 12) : une **préparation** coupée lève `TimeoutException` dans le fil, qui
+  pose la phrase `preparationBloquee` (dite avec la ligne « Non confirmé · Toucher pour réessayer »,
+  lecteur d'écran compris) et propose « Réessayer » ; une étape de l'**adaptateur** coupée (demande de
+  dépôt, dépôt, miniature, confirmation) devient `EchecImage(reseau)`, donc aussi « Réessayer ».
   Un choix de photo en échec affiche une phrase sous le champ (accès refusé, ou choix qui n'a pas
   abouti). **Limite** : aucun journal d'erreurs client n'existe côté serveur ; la trace n'est visible
   qu'avec Sentry, dont le secret `SENTRY_DSN_FLUTTER` est facultatif dans `flutter-deploy.yml` : le

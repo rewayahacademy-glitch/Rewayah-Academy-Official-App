@@ -35,6 +35,7 @@ import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
+import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/features/com_messages/images_du_fil.dart';
 import 'package:rewayah_academy/features/com_messages/messages_metier_supabase.dart';
 import 'package:rewayah_academy/features/com_messages/port_messages_metier.dart';
@@ -1537,6 +1538,63 @@ void main() {
         expect(classeErreurEnvoi(TimeoutException('x')), 'Timeout');
       },
     );
+
+    testWidgets('point 12 (revue adverse) : une preparation qui ne finit '
+        'jamais s\'arrete a 45 s (TimeoutException) : sa phrase et '
+        '« Reessayer » sur la bulle, l\'arret trace a son etape', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(390, 844));
+      final List<Map<String, Object?>> arrets = <Map<String, Object?>>[];
+      Supervision.temoin =
+          (String genre, String _, String _, Map<String, Object?> donnees) {
+            if (genre == 'avertissement') arrets.add(donnees);
+          };
+      addTearDown(() => Supervision.temoin = null);
+      await tester.pumpWidget(
+        hoteTheme(
+          FilDiscussion(
+            messages: const <MessageFil>[],
+            textes: textesFilCommunication(),
+            onEnvoyer: (String _) async {},
+            choisirImage: (SourceImage _) async => png,
+            preparer: (Uint8List _) => Completer<ImagePrete>().future,
+            deuxChoixPhoto: false,
+            onEnvoyerImage: (
+              String _,
+              String _,
+              ImagePrete _,
+              ProgressionImage _,
+            ) async {},
+          ),
+          defilant: false,
+        ),
+      );
+      await tester.tap(find.byKey(FilDiscussion.cleImage));
+      await tester.pump();
+      await tester.pump(
+        AppDelais.preparationImageMax - const Duration(seconds: 1),
+      );
+      expect(find.byKey(FilDiscussion.cleLigneEchec), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      // Sous la bulle : la ligne courte qui invite a toucher ; la phrase de la
+      // cause est dite avec elle (lecteur d'ecran, decision du 16/11 : elle
+      // n'est plus ecrite sous la bulle).
+      expect(find.text(t.com.messages.images.nonConfirmeToucher), findsOne);
+      expect(
+        tester
+            .widget<MenuActions>(find.byKey(FilDiscussion.cleLigneEchec))
+            .libelle,
+        contains(t.com.messages.images.preparationBloquee),
+      );
+      expect(arrets, <Map<String, Object?>>[
+        <String, Object?>{'etape': 'preparation', 'classe': 'Timeout'},
+      ]);
+      await tester.tap(find.byKey(FilDiscussion.cleIconeEchec));
+      await tester.pumpAndSettle();
+      expect(find.text(t.com.socle.composants.composer.reessayer), findsOne);
+    });
 
     testWidgets('point 8 (revue adverse) : « Reessayer » apres une '
         'preparation coupee reprend la preparation en cours, sans seconde '
