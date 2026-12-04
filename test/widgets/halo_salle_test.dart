@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_color_pair.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
@@ -68,7 +69,7 @@ EtatHaloCompte _salle({void Function(BuildContext)? agir}) =>
 
 /// Un conteneur ou Yasmine a sa seance a [_debut] et Adam aucune ; aucune
 /// Classe (pas d'horloge de Classe), acces ouvert sauf [ferme].
-ProviderContainer _foyer({bool ferme = false}) {
+ProviderContainer _foyer({bool ferme = false, DateTime? debutAdam}) {
   final ProviderContainer conteneur = ProviderContainer(
     overrides: <Override>[
       profilsElevesFoyerProvider.overrideWith(
@@ -78,7 +79,16 @@ ProviderContainer _foyer({bool ferme = false}) {
         (Ref _) async =>
             seanceFictive(eleveId: 'e1', debutUtc: _debut, statut: null),
       ),
-      prochaineSeanceProvider('e2').overrideWith((Ref _) async => null),
+      prochaineSeanceProvider('e2').overrideWith(
+        (Ref _) async => debutAdam == null
+            ? null
+            : seanceFictive(
+                seanceId: 's2',
+                eleveId: 'e2',
+                debutUtc: debutAdam,
+                statut: null,
+              ),
+      ),
       classeDeLEleveProvider('e1').overrideWith((Ref _) async => null),
       classeDeLEleveProvider('e2').overrideWith((Ref _) async => null),
       accesEleveProvider('e1').overrideWith(
@@ -194,6 +204,63 @@ void main() {
         salleOuverteDuFoyerProvider(_debut),
       );
       expect(ouverte?.eleve.eleveId, 'e1');
+    });
+
+    // Revue adverse (03/12/2026, point 3) : deux enfants. Adam, premier dans
+    // l'ordre, est a T-18 (avant-salle seulement) ; Yasmine a T-3 (salle
+    // ouverte). Le halo prend Yasmine : l'essai d'Adam ne cache pas sa salle.
+    test('le foyer : deux enfants a T-18 et T-3, la salle reellement '
+        'ouverte l emporte', () async {
+      final DateTime instant = _debut.subtract(const Duration(minutes: 3));
+      final ProviderContainer c = _foyer(
+        debutAdam: instant.add(const Duration(minutes: 18)),
+      );
+      await _lire(c);
+      final SalleDeLEleve adam = c.read(
+        salleDeLEleveProvider((eleveId: 'e2', maintenantServeurUtc: instant)),
+      );
+      expect(adam.rejoignable, isTrue);
+      expect(adam.reellementOuverte(instant), isFalse);
+      expect(c.read(salleOuverteDuFoyerProvider(instant))?.eleve.eleveId, 'e1');
+      // A T-18 pour Yasmine aussi (instant plus tot) : aucun halo.
+      final DateTime tot = _debut.subtract(const Duration(minutes: 18));
+      expect(c.read(salleOuverteDuFoyerProvider(tot)), isNull);
+    });
+
+    // Revue adverse (03/12/2026, point 2) : seance du jour pas encore creee,
+    // la Classe ouvre la porte par son horloge des T-20 ; le halo vert ne
+    // s'allume qu'a T-5, et jamais sans heure connue.
+    test('par la Classe : essai a T-15, ouverte a T-4, rien sans horloge', () {
+      SessionClockVM horloge(Duration avant) => SessionClockVM.depuisFenetre(
+        fenetre: FenetreSeance(
+          debutUtc: _debut,
+          finPrevueUtc: _debut.add(const Duration(minutes: 45)),
+          fenetreAcces: const Duration(minutes: 20),
+          graceApresFin: const Duration(minutes: 15),
+        ),
+        maintenantServeurUtc: _debut.subtract(avant),
+        horlogeUtilisateur: const HorlogeAffichee(
+          fuseauIana: 'UTC',
+          libelleVille: 'UTC',
+          heureLocaleRendue: '18:00',
+          dateLocaleRendue: 'Mercredi 11 novembre',
+        ),
+      );
+      SalleDeLEleve parClasse(SessionClockVM? h) => SalleDeLEleve(
+        parSeance: false,
+        parClasse: true,
+        groupeId: 'g1',
+        horlogeClasse: h,
+      );
+      expect(
+        parClasse(horloge(const Duration(minutes: 15))).reellementOuverte(null),
+        isFalse,
+      );
+      expect(
+        parClasse(horloge(const Duration(minutes: 4))).reellementOuverte(null),
+        isTrue,
+      );
+      expect(parClasse(null).reellementOuverte(_debut), isFalse);
     });
   });
 

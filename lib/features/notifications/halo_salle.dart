@@ -116,9 +116,8 @@ EtatHaloCompte? _haloTuteur(WidgetRef ref, DateTime? instant) {
   );
   if (ouverte == null) return null;
   final ProfilEleveFoyer eleve = ouverte.eleve;
-  if (haloEteintPendantEssai(ouverte.salle.seance?.debutUtc, instant)) {
-    return null;
-  }
+  // C1-FENETRE : le filtre de l'avant-salle (T-20 a T-5) est dans
+  // `salleOuverteDuFoyerProvider`, par enfant (revue adverse, points 2 et 3).
   return EtatHaloCompte.salle(
     action: t.classe.seance.rejoindreAvec(prenom: eleve.prenom),
     chemin: Routes.tuteurAccueil,
