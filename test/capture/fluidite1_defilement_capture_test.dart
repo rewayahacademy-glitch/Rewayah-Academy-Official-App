@@ -1,11 +1,16 @@
-// FLUIDITE-1 (03/12/2026) : captures de preuve de la physique de
-// defilement, a 412 (Android) et 1280 (ordinateur). Une page `PageShell` de
-// 1,5 ecran est lancee vers le bas a 5000 px/s ; la capture est prise quatre
-// images apres l'arrivee a la fin : avant (`MaterialScrollBehavior`, l'ancienne
-// physique d'Android), la page est collee a sa fin ; apres (`AppDefilement`),
-// elle depasse un peu sa fin avant d'y revenir. A 1280, la barre de
-// defilement reste posee. Une image fixe ne montre pas le mouvement : seule
-// la video du directeur le prouve. Saute sans CAPTURE_DIR.
+// FLUIDITE-1 (03-04/12/2026) : captures de preuve de la butee du defilement
+// principal d'une page (`PageShell`), refaites depuis la tete finale. Une page
+// de 1,5 ecran est lancee vers le bas a 5000 px/s ; la capture est prise
+// quatre images apres l'arrivee a la fin.
+// - 412, Android, `avant` : la physique d'avant, celle que `PageShell` garde
+//   sous mouvement reduit (`AppDefilement.page` rend `null`) : la page est
+//   collee a sa fin.
+// - 412, Android, `apres` : la butee elastique, la page depasse un peu sa
+//   fin avant d'y revenir.
+// - 1280, ordinateur : rien ne change (une seule capture, `inchange`) ; la
+//   barre de defilement reste posee.
+// Une image fixe ne montre pas le mouvement : seule la video du directeur le
+// prouve. Saute sans CAPTURE_DIR.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +19,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/theme/app_defilement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
@@ -22,14 +26,18 @@ import 'package:rewayah_academy/core/widgets/pile_cartes.dart';
 
 import 'outil_capture.dart';
 
-Widget _hote(ScrollBehavior comportement, double hauteur) => ProviderScope(
+Widget _hote(bool mouvementReduit, double hauteur) => ProviderScope(
   child: TranslationProvider(
     child: RepaintBoundary(
       key: cadreCapture,
       child: Builder(
         builder: (BuildContext context) => MaterialApp(
           debugShowCheckedModeBanner: false,
-          scrollBehavior: comportement,
+          builder: (BuildContext context, Widget? enfant) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: mouvementReduit),
+            child: enfant!,
+          ),
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
           locale: TranslationProvider.of(context).flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
@@ -64,23 +72,19 @@ void main() {
   });
 
   group('FLUIDITE-1 : la page en butee', () {
-    for (final (Size taille, TargetPlatform plateforme) cas
-        in const <(Size, TargetPlatform)>[
-          (Size(412, 915), TargetPlatform.android),
-          (Size(1280, 800), TargetPlatform.linux),
+    for (final (Size, TargetPlatform, String, bool) cas
+        in const <(Size, TargetPlatform, String, bool)>[
+          (Size(412, 915), TargetPlatform.android, 'avant', true),
+          (Size(412, 915), TargetPlatform.android, 'apres', false),
+          (Size(1280, 800), TargetPlatform.linux, 'inchange', false),
         ]) {
-      for (final (String moment, ScrollBehavior comportement) physique
-          in const <(String, ScrollBehavior)>[
-            ('avant', MaterialScrollBehavior()),
-            ('apres', AppDefilement()),
-          ]) {
-        final String nom =
-            'FLUIDITE-1_butee_${cas.$1.width.toInt()}_${physique.$1}';
+      {
+        final String nom = 'FLUIDITE-1_butee_${cas.$1.width.toInt()}_${cas.$3}';
         testWidgets(nom, (WidgetTester tester) async {
           debugDefaultTargetPlatformOverride = cas.$2;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
           fixerVueCapture(tester, cas.$1, 1);
-          await tester.pumpWidget(_hote(physique.$2, cas.$1.height));
+          await tester.pumpWidget(_hote(cas.$4, cas.$1.height));
           await stabiliser(tester);
           await tester.fling(
             find.byKey(const ValueKey<String>('carte-2')),
