@@ -23061,7 +23061,9 @@ class _Traductions$com$messages$images$en extends Traductions$com$messages$image
 	@override String get enregistrer => 'Save image';
 	@override String get enregistree => 'Image saved';
 	@override String get enregistrementEchec => 'Saving the image is not confirmed. Your device or browser refused the file: try again in a moment.';
-	@override String get enregistrementServeur => 'The image has not reached us for now: nothing was saved, and it is not your device. Try again in a few minutes.';
+	@override String get enregistrementServeur => 'The image storage did not return this photo for now: it is not your device. Try again in a few minutes.';
+	@override String get enregistrementReseau => 'The image could not be downloaded: check your device\'s connection, then try again.';
+	@override String get enregistrementDelai => 'The image took too long to arrive. Try again in a moment.';
 	@override String get enregistrementLimite => 'Many photos have been opened this hour: the image cannot be saved for now. Try again in a few minutes.';
 	@override String get enregistrementAbsente => 'This image is no longer available: it cannot be saved.';
 	@override String get imageJointe => 'Image attached to the message';
@@ -45798,7 +45800,9 @@ extension on TraductionsEn {
 			'com.messages.images.enregistrer' => 'Save image',
 			'com.messages.images.enregistree' => 'Image saved',
 			'com.messages.images.enregistrementEchec' => 'Saving the image is not confirmed. Your device or browser refused the file: try again in a moment.',
-			'com.messages.images.enregistrementServeur' => 'The image has not reached us for now: nothing was saved, and it is not your device. Try again in a few minutes.',
+			'com.messages.images.enregistrementServeur' => 'The image storage did not return this photo for now: it is not your device. Try again in a few minutes.',
+			'com.messages.images.enregistrementReseau' => 'The image could not be downloaded: check your device\'s connection, then try again.',
+			'com.messages.images.enregistrementDelai' => 'The image took too long to arrive. Try again in a moment.',
 			'com.messages.images.enregistrementLimite' => 'Many photos have been opened this hour: the image cannot be saved for now. Try again in a few minutes.',
 			'com.messages.images.enregistrementAbsente' => 'This image is no longer available: it cannot be saved.',
 			'com.messages.images.imageJointe' => 'Image attached to the message',
@@ -45841,10 +45845,10 @@ extension on TraductionsEn {
 			'com.messages.images.refus.imageIllisible' => 'This photo cannot be read. Choose another photo.',
 			'com.messages.images.refus.limiteLecture' => 'Many photos have been opened this hour: this photo cannot be shown for now. Tap "Try again" in a few minutes.',
 			'com.messages.demo.choisirRole' => 'Choose the point of view for this demo.',
-			'com.messages.demo.roles.tuteur' => 'Family',
-			'com.messages.demo.roles.enseignant' => 'Teacher',
 			_ => null,
 		} ?? switch (path) {
+			'com.messages.demo.roles.tuteur' => 'Family',
+			'com.messages.demo.roles.enseignant' => 'Teacher',
 			'com.messages.demo.roles.adulte' => 'Adult student',
 			'com.messages.demo.roles.admin' => 'Management',
 			'com.messages.demo.roles.controleur' => 'Reviewer',
@@ -46355,10 +46359,10 @@ extension on TraductionsEn {
 			'com.annonces.simple.programmerPour' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Schedule for ${n} person', other: 'Schedule for ${n} people', ), 
 			'com.annonces.simple.publierDans' => ({required Object cible}) => 'Publish in ${cible}',
 			'com.annonces.simple.envoyer' => 'Send the announcement',
-			'com.annonces.simple.manquePublic' => 'Choose at least one audience to send.',
-			'com.annonces.simple.manqueTexte' => 'Write the message to send.',
 			_ => null,
 		} ?? switch (path) {
+			'com.annonces.simple.manquePublic' => 'Choose at least one audience to send.',
+			'com.annonces.simple.manqueTexte' => 'Write the message to send.',
 			'com.annonces.simple.calcul' => 'Counting the people.',
 			'com.annonces.simple.videPersonne' => 'Nobody matches this choice: nothing can be sent. Choose another audience.',
 			'com.annonces.simple.videCote' => 'Your profile does not say whether you are a woman or a man: the separation of sides prevents sending. Ask the director to complete your profile.',
@@ -46869,10 +46873,10 @@ extension on TraductionsEn {
 			'comptable.paiements.colonnes.action' => 'Action',
 			'comptable.paiements.types.enseignant' => 'Teacher',
 			'comptable.paiements.types.contractuel' => 'Contractor',
-			'comptable.paiements.compteur' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'One payment', other: '${n} payments', ), 
-			'comptable.paiements.actions.voir' => 'See',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.paiements.compteur' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'One payment', other: '${n} payments', ), 
+			'comptable.paiements.actions.voir' => 'See',
 			'comptable.paiements.actions.payer' => 'Pay',
 			'comptable.paiements.actions.demanderValidation' => 'Request validation',
 			'comptable.paiements.actions.relancer' => 'Remind',
@@ -47383,10 +47387,10 @@ extension on TraductionsEn {
 			'comptable.validation.detail.demandeur' => 'Requested by',
 			'comptable.validation.detail.date' => 'Request date',
 			'comptable.validation.detail.raison' => 'Reason',
-			'comptable.validation.detail.montant' => 'Exact amount',
-			'comptable.validation.detail.etat' => 'Status',
 			_ => null,
 		} ?? switch (path) {
+			'comptable.validation.detail.montant' => 'Exact amount',
+			'comptable.validation.detail.etat' => 'Status',
 			'comptable.validation.detail.historique' => 'History',
 			'comptable.validation.detail.historiqueVide' => 'No entry yet.',
 			'comptable.validation.detail.historiqueErreur' => 'The history could not be read: it is not that it is empty. Try again in a moment.',
@@ -47897,10 +47901,10 @@ extension on TraductionsEn {
 			'juridique.cookies.s2.blocs.1' => '- Your display preferences, such as language and theme.',
 			'juridique.cookies.s2.blocs.2' => '- A limited cache, which you can clear.',
 			'juridique.cookies.s2.blocs.3' => '- On a student\'s device, their personal code, which never leaves the device.',
-			'juridique.cookies.s2.blocs.4' => 'These items are necessary for the app to work.',
-			'juridique.cookies.s3.titre' => '3. What we do not use',
 			_ => null,
 		} ?? switch (path) {
+			'juridique.cookies.s2.blocs.4' => 'These items are necessary for the app to work.',
+			'juridique.cookies.s3.titre' => '3. What we do not use',
 			'juridique.cookies.s3.blocs.0' => 'At the date of this text, neither the app nor the website uses advertising cookies or audience measurement.',
 			'juridique.cookies.s4.titre' => '4. Error reports',
 			'juridique.cookies.s4.blocs.0' => 'When the app crashes, a technical report may be sent to an error tracking service. It contains no screenshot, no name and no identity.',
@@ -48411,10 +48415,10 @@ extension on TraductionsEn {
 			'a3bis.notifications.avertissementMinutes' => ({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(minutes, one: 'You are not in the room yet. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today\'s session.', other: 'You are not in the room yet. Come in within ${minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today\'s session.', ), 
 			'a3bis.regles.perteDetail' => 'If a teacher has offered, they replace the teacher, who can no longer join today\'s session, and families are notified. If nobody has offered, the teacher can still come in: the session stays open to replacement until it ends.',
 			'a3bis.regles.alerteDirection' => 'Management alert',
-			'a3bis.regles.alerteDirectionDetail' => 'If neither the teacher nor a replacement has joined the room, the management receives an email, once per session.',
-			'a3bis.regles.avertissementDetail' => 'The teacher is warned that they risk losing the session. Free teachers can offer to replace them.',
 			_ => null,
 		} ?? switch (path) {
+			'a3bis.regles.alerteDirectionDetail' => 'If neither the teacher nor a replacement has joined the room, the management receives an email, once per session.',
+			'a3bis.regles.avertissementDetail' => 'The teacher is warned that they risk losing the session. Free teachers can offer to replace them.',
 			'a3bis.regles.seanceTardive' => 'Session created late',
 			'a3bis.regles.seanceTardiveDetail' => 'A session created less than this delay before its start is never taken from the teacher automatically. The management alert is still sent.',
 			'a3bis.regles.bornesAlerte' => ({required Object min, required Object max}) => 'Between ${min} and ${max} after the start.',
@@ -48925,10 +48929,10 @@ extension on TraductionsEn {
 			'apprendre.sections.bibliotheque' => 'Library',
 			'apprendre.sections.programme' => 'Programme',
 			'apprendre.sections.livret' => 'My booklet',
-			'apprendre.bibliotheque.rayonCours' => 'Course documents',
-			'apprendre.bibliotheque.rayonClasse' => 'For this class',
 			_ => null,
 		} ?? switch (path) {
+			'apprendre.bibliotheque.rayonCours' => 'Course documents',
+			'apprendre.bibliotheque.rayonClasse' => 'For this class',
 			'apprendre.bibliotheque.classeErreur.message' => 'This class\'s documents are not showing right now',
 			'apprendre.bibliotheque.classeErreur.invitation' => 'Tap Try again in a moment.',
 			'apprendre.bibliotheque.rayonPlusLoin' => 'To go further',
@@ -49439,10 +49443,10 @@ extension on TraductionsEn {
 			'onboarding.niveau.desc.memo' => 'Surahs or juz',
 			'onboarding.niveau.reponseDebut' => 'A very good starting point: everything is planned.',
 			'onboarding.niveau.reponseMemo' => 'Very good. I will ask what is already memorised.',
-			'onboarding.niveau.reponseLecture' => 'Very good. One detail about the reading, and we continue.',
-			'onboarding.niveau.reponse' => 'Noted.',
 			_ => null,
 		} ?? switch (path) {
+			'onboarding.niveau.reponseLecture' => 'Very good. One detail about the reading, and we continue.',
+			'onboarding.niveau.reponse' => 'Noted.',
 			'onboarding.lecture.dit' => 'One detail: in which reading of the Quran?',
 			'onboarding.lecture.titreMoi' => 'Which reading do you read?',
 			'onboarding.lecture.titreIl' => ({required Object prenom}) => 'Which reading does ${prenom} read?',
@@ -49953,10 +49957,10 @@ extension on TraductionsEn {
 			'ge.equipe.capacites.rubriques.eleves.voir_contact.aide' => 'E-mail, phone and WhatsApp. Every reading is logged.',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.titre' => 'Record a departure',
 			'ge.equipe.capacites.rubriques.eleves.enregistrer_depart.aide' => 'Record a student\'s dated departure decided by the family, or cancel it.',
-			'ge.equipe.capacites.rubriques.eleves.signalements.titre' => 'See a student\'s reports',
-			'ge.equipe.capacites.rubriques.eleves.signalements.aide' => 'Read those from the teacher, the family and the adult student.',
 			_ => null,
 		} ?? switch (path) {
+			'ge.equipe.capacites.rubriques.eleves.signalements.titre' => 'See a student\'s reports',
+			'ge.equipe.capacites.rubriques.eleves.signalements.aide' => 'Read those from the teacher, the family and the adult student.',
 			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.titre' => 'Handle a report',
 			'ge.equipe.capacites.rubriques.eleves.traiter_signalements.aide' => 'Close it or pass it on.',
 			'ge.equipe.capacites.rubriques.eleves.noter.titre' => 'Write an internal note',
@@ -50467,10 +50471,10 @@ extension on TraductionsEn {
 			'ge.moteurs.raisons.langue_differente' => 'Different course language',
 			'ge.moteurs.raisons.remplissage' => 'The class fills up well',
 			'ge.moteurs.raisons.enseignant_attitre' => 'Class with a regular teacher',
-			'ge.moteurs.raisons.classe_sans_enseignant' => 'Class waiting for a teacher',
-			'ge.moteurs.raisons.fratrie_enseignant' => 'A different teacher from the sibling\'s',
 			_ => null,
 		} ?? switch (path) {
+			'ge.moteurs.raisons.classe_sans_enseignant' => 'Class waiting for a teacher',
+			'ge.moteurs.raisons.fratrie_enseignant' => 'A different teacher from the sibling\'s',
 			'ge.moteurs.raisons.classe_pleine' => 'The class is full',
 			'ge.moteurs.raisons.photo_enfant_manquante' => 'The child\'s photo is missing',
 			'ge.moteurs.raisons.pas_encore_accepte' => 'The request must be accepted first',
@@ -50981,10 +50985,10 @@ extension on TraductionsEn {
 			'nomsDoubles.verif.vue.colRole' => 'Role',
 			'nomsDoubles.verif.vue.colMotif' => 'Why',
 			'nomsDoubles.verif.vue.identiteMasquee' => 'Identity hidden',
-			'nomsDoubles.verif.dossier.titre' => 'Name to check',
-			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
 			_ => null,
 		} ?? switch (path) {
+			'nomsDoubles.verif.dossier.titre' => 'Name to check',
+			'nomsDoubles.verif.dossier.corriger' => 'Correct the name',
 			'nomsDoubles.verif.dossier.confirmer' => 'Confirm the name',
 			'nomsDoubles.verif.dossier.titreFeuille' => 'Correct the name',
 			'nomsDoubles.verif.dossier.phrase' => 'Check the spelling with the family. Keep the name as it is to confirm it, or change it. Nothing is corrected without your reason.',

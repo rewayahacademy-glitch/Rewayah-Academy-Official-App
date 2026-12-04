@@ -6,6 +6,7 @@
 // L'adresse de l'image COMPLETE n'est demandee qu'a l'ouverture (jamais
 // prechargee) ; la miniature, deja a l'ecran, remplit la place en attendant.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:http/http.dart' as http;
 
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
+import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../tc_telechargement/port_enregistrement_fichier.dart';
 import '../theme/app_delais.dart';
 import '../theme/app_palette.dart';
@@ -173,13 +175,7 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     try {
       octets = await _octetsAEnregistrer();
     } on Object catch (e) {
-      if (mounted) {
-        setState(
-          () => _etat = e is EchecImage && e.refus == RefusImage.limiteLecture
-              ? images.enregistrementLimite
-              : images.enregistrementServeur,
-        );
-      }
+      if (mounted) setState(() => _etat = _phraseLecture(e));
       return;
     }
     if (octets == null) {
@@ -201,6 +197,26 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     } on Object {
       if (mounted) setState(() => _etat = images.enregistrementEchec);
     }
+  }
+
+  /// Relecture adverse du 04/12, point 4 : la phrase d'une lecture en echec,
+  /// une par cause (K-59). Hors ligne ou reseau : l'appareil ; delai depasse :
+  /// le delai ; plafond ou refus du stockage : le serveur. Jamais « ce n'est
+  /// pas votre appareil » quand le reseau manque.
+  String _phraseLecture(Object e) {
+    final images = t.com.messages.images;
+    final AsyncValue<bool> reseau = ref.read(horsLigneProvider);
+    if (reseau.hasValue && reseau.value == true) {
+      return images.enregistrementReseau;
+    }
+    return switch (e) {
+      EchecImage(refus: RefusImage.limiteLecture) =>
+        images.enregistrementLimite,
+      EchecImage(refus: RefusImage.reseau) => images.enregistrementReseau,
+      EchecImage() => images.enregistrementServeur,
+      TimeoutException() => images.enregistrementDelai,
+      _ => images.enregistrementReseau,
+    };
   }
 
   /// Les octets de l'image complete : par son adresse, sinon par le serveur
@@ -228,7 +244,7 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
     }
     final Future<AdresseImage?> Function()? secours = widget.secoursComplet;
     if (secours == null) {
-      if (erreur is EchecImage) throw erreur;
+      if (erreur is Exception) throw erreur;
       if (erreur != null) throw const EchecImage(RefusImage.reseau);
       return null;
     }
@@ -237,6 +253,9 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
 
   @override
   Widget build(BuildContext context) {
+    // Relecture adverse du 04/12, point 4 : l'etat du reseau est suivi, pour
+    // dire « hors ligne » a « Enregistrer » plutot qu'une panne du serveur.
+    ref.watch(horsLigneProvider);
     final AppPalette palette = AppPalette.of(context);
     final AdresseImage? source = _adresse ?? widget.miniature;
     final TextStyle corps = palette.surfaceInverse.applyTo(

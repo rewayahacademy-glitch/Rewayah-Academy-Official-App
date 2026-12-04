@@ -1918,41 +1918,63 @@ void main() {
       expect(_peint(tester, png), isTrue);
     });
 
+    // Relecture adverse du 04/12, point 4 : une phrase par cause. Chaque
+    // entree : le secours, le refus de l'appareil, la phrase, hors ligne.
     final Map<
       String,
-      (Future<AdresseImage?> Function(), bool, String Function())
+      (Future<AdresseImage?> Function(), bool, String Function(), bool)
     >
     causes =
-        <String, (Future<AdresseImage?> Function(), bool, String Function())>{
+        <
+          String,
+          (Future<AdresseImage?> Function(), bool, String Function(), bool)
+        >{
           'plafond du serveur': (
             () async => throw const EchecImage(RefusImage.limiteLecture),
             false,
             () => t.com.messages.images.enregistrementLimite,
+            false,
           ),
-          'stockage indisponible': (
+          'refus du stockage': (
             () async => throw const EchecImage(RefusImage.stockageIndisponible),
             false,
             () => t.com.messages.images.enregistrementServeur,
+            false,
           ),
           'delai depasse': (
             () async => throw TimeoutException('lecture'),
             false,
-            () => t.com.messages.images.enregistrementServeur,
+            () => t.com.messages.images.enregistrementDelai,
+            false,
+          ),
+          'reseau': (
+            () async => throw const EchecImage(RefusImage.reseau),
+            false,
+            () => t.com.messages.images.enregistrementReseau,
+            false,
+          ),
+          'hors ligne': (
+            () async => throw const EchecImage(RefusImage.stockageIndisponible),
+            false,
+            () => t.com.messages.images.enregistrementReseau,
+            true,
           ),
           'image absente': (
             () async => null,
             false,
             () => t.com.messages.images.enregistrementAbsente,
+            false,
           ),
           'refus de l\'appareil': (
             () async => _octets('octets:c:img-c3', png),
             true,
             () => t.com.messages.images.enregistrementEchec,
+            false,
           ),
         };
     causes.forEach((
       String nom,
-      (Future<AdresseImage?> Function(), bool, String Function()) c,
+      (Future<AdresseImage?> Function(), bool, String Function(), bool) c,
     ) {
       testWidgets('point 7 : « Enregistrer », $nom : sa phrase', (
         WidgetTester tester,
@@ -1970,6 +1992,9 @@ void main() {
               portEnregistrementFichierProvider.overrideWithValue(
                 _EnregistrementRefuse(refuse: c.$2),
               ),
+              horsLigneProvider.overrideWith(
+                (Ref _) => Stream<bool>.value(c.$4),
+              ),
             ],
           ),
         );
@@ -1977,11 +2002,12 @@ void main() {
         await tester.tap(find.byKey(ApercuImage.cleEnregistrer));
         await _laisserCharger(tester);
         expect(find.text(c.$3()), findsOne);
-        if (!c.$2) {
+        final String serveur = t.com.messages.images.enregistrementServeur;
+        if (c.$3() != serveur) {
           expect(
-            find.text(t.com.messages.images.enregistrementEchec),
+            find.text(serveur),
             findsNothing,
-            reason: 'jamais « votre appareil » pour le serveur',
+            reason: 'jamais « ce n\'est pas votre appareil » hors de sa cause',
           );
         }
       });
