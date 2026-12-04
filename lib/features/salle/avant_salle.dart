@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/tc_horloge/cadence_seance.dart' show prochaineMinutePleine;
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -141,18 +142,13 @@ class AvantSalleAncree extends ConsumerWidget {
     );
     final bool mesure = !lue.isLoading;
     final AncreServeur? ancre = mesure ? lue.value : null;
-    final Duration ecart = ancre == null
-        ? Duration.zero
-        : ancre.serveurUtc.difference(ancre.appareil.toUtc());
     return AvantSalle(
       ouvertureUtc: ouvertureUtc,
       testerMateriel: testerMateriel,
       onRejoindre: onRejoindre,
       onRetour: onRetour,
       horloge: ref.watch(horlogeAppareilProvider),
-      // L'ecart a la seconde pres : un recalcul a chaque battement ne doit
-      // pas rearmer les minuteurs pour quelques microsecondes.
-      ecartServeur: Duration(seconds: ecart.inSeconds),
+      ancre: ancre,
       heureSure: ancre != null,
       heureInconnue: mesure && ancre == null,
       tutoiement: tutoiement,
@@ -170,7 +166,7 @@ class AvantSalle extends ConsumerStatefulWidget {
     required this.onRetour,
     super.key,
     this.horloge = DateTime.now,
-    this.ecartServeur = Duration.zero,
+    this.ancre,
     this.heureSure = true,
     this.heureInconnue = false,
     this.tutoiement = false,
@@ -189,17 +185,18 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// Revenir a l'ecran d'ou l'on vient.
   final VoidCallback onRetour;
 
-  /// L'heure de l'appareil (les tests la fixent). Elle ne sert qu'a mesurer
-  /// un ecoulement : l'instant compare a [ouvertureUtc] est celui du serveur,
-  /// `horloge() + ecartServeur`.
+  /// L'heure de l'appareil (les tests la fixent). Elle n'est jamais comparee
+  /// a [ouvertureUtc] : l'instant compare est celui du serveur,
+  /// `ancre.a(horloge())`.
   final DateTime Function() horloge;
 
-  /// Revue adverse (03/12/2026, point 1) : l'ecart entre l'heure du serveur et
-  /// celle de l'appareil, mesure par l'ancre serveur
-  /// (`AncreHorlogeServeur`, comme les cartes). [ouvertureUtc] est une heure
-  /// du serveur : un appareil en avance de 3 minutes dirait « ouverte » trop
-  /// tot, un appareil en retard ferait rater le debut.
-  final Duration ecartServeur;
+  /// L'ancre du serveur (revue du pilote, 04/12/2026, point 1 : une seule
+  /// voie, `ancre.a()`, comme la Journee, Mes classes et le halo ; jamais un
+  /// ecart ajoute a l'horloge). [ouvertureUtc] est une heure du serveur : un
+  /// appareil en avance de 3 minutes dirait « ouverte » trop tot, un
+  /// appareil en retard ferait rater le debut. `null` : l'heure de
+  /// l'appareil, et [heureSure] est faux (aucun bouton n'en depend).
+  final AncreServeur? ancre;
 
   /// Faux tant que l'ecart n'est pas (re)mesure : « Rejoindre la salle » ne
   /// s'affiche pas, meme si l'heure semble passee. Apres un refus
@@ -221,9 +218,6 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// Toutes les combien les conseils tournent.
   static const Duration rythmeConseils = Duration(seconds: 15);
 
-  /// Toutes les combien « dans N min » se recompte.
-  static const Duration rythmeMinutes = Duration(seconds: 20);
-
   @override
   ConsumerState<AvantSalle> createState() => EtatAvantSalle();
 }
@@ -231,7 +225,6 @@ class AvantSalle extends ConsumerStatefulWidget {
 /// L'etat de l'avant-salle (public pour les tests).
 class EtatAvantSalle extends ConsumerState<AvantSalle> {
   Timer? _ouvertureMinuteur;
-  Timer? _minutes;
   Timer? _conseils;
   bool _ouverte = false;
   int _conseil = 0;
@@ -271,13 +264,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   void didUpdateWidget(AvantSalle oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.ouvertureUtc != widget.ouvertureUtc ||
-        oldWidget.ecartServeur != widget.ecartServeur) {
+        !identical(oldWidget.ancre, widget.ancre)) {
       _armer();
     }
   }
 
-  /// L'instant du serveur : l'heure de l'appareil, corrigee de l'ecart mesure.
-  DateTime _maintenant() => widget.horloge().toUtc().add(widget.ecartServeur);
+  /// L'instant du serveur, lu par `ancre.a()` a chaque lecture.
+  DateTime _maintenant() =>
+      (widget.ancre?.a(widget.horloge()) ?? widget.horloge()).toUtc();
 
   /// La salle est ouverte ET l'heure est sure : le bouton peut s'afficher.
   bool get _ouverteSure => _ouverte && widget.heureSure;
@@ -293,29 +287,21 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   String get _microTitre =>
       widget.tutoiement ? t.avantSalle.tu.microTitre : t.avantSalle.microTitre;
 
-  /// Un seul minuteur jusqu'a l'ouverture ; un second recompte les minutes.
+  /// Un seul minuteur : a chaque minute pleine de l'heure du serveur (la
+  /// grille commune a tous les ecrans, `prochaineMinutePleine`), et a
+  /// l'ouverture. L'heure est relue a chaque reveil : « dans N min » se
+  /// recompte, et un saut d'horloge (veille, reglage) ouvre la classe au meme
+  /// reveil que la Journee, le halo et l'Accueil (arbitrage du pilote,
+  /// 04/12/2026, point 1).
   void _armer() {
     _ouvertureMinuteur?.cancel();
-    _minutes?.cancel();
-    final Duration reste = widget.ouvertureUtc.difference(_maintenant());
+    final DateTime m = _maintenant();
+    final Duration reste = widget.ouvertureUtc.difference(m);
     _ouverte = reste <= Duration.zero;
     if (_ouverte) return;
-    _ouvertureMinuteur = Timer(reste, () {
-      _minutes?.cancel();
-      if (mounted) setState(() => _ouverte = true);
-    });
-    _minutes = Timer.periodic(AvantSalle.rythmeMinutes, (Timer m) {
-      if (!mounted) return;
-      // L'heure est relue a chaque recompte : un saut d'horloge (veille,
-      // reglage) ouvre la classe sans attendre le premier minuteur.
-      final Duration reste = widget.ouvertureUtc.difference(_maintenant());
-      if (reste <= Duration.zero) {
-        m.cancel();
-        _ouvertureMinuteur?.cancel();
-        setState(() => _ouverte = true);
-      } else {
-        setState(() {});
-      }
+    final Duration minute = prochaineMinutePleine(m).difference(m);
+    _ouvertureMinuteur = Timer(reste < minute ? reste : minute, () {
+      if (mounted) setState(_armer);
     });
   }
 
@@ -405,7 +391,6 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   void dispose() {
     _cycle.dispose();
     _ouvertureMinuteur?.cancel();
-    _minutes?.cancel();
     _conseils?.cancel();
     unawaited(_pistes?.fermer());
     super.dispose();

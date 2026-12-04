@@ -38,8 +38,9 @@ import '../../core/widgets/point_rappel.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
-    show ancreServeurMesureeProvider;
-import '../accueil_famille/bascule_serveur.dart' show ecartDeLAncre;
+    show AncreServeur, ancreServeurMesureeProvider;
+import '../accueil_famille/bascule_serveur.dart'
+    show heureServeurParAncre, serveurAuMoment;
 import '../attente_classe/entree_presentation_classes.dart';
 import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
@@ -236,15 +237,17 @@ class MesClassesPage extends ConsumerWidget {
       // recharger.
       // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
       // serveur, lue dans l'ancre (une seule lecture par session).
-      final Duration? ecart = ecartDeLAncre(
-        ref.watch(ancreServeurMesureeProvider).value,
-      );
+      final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
       corps = CadenceSeance(
         lire: ref.watch(maintenantJourneeProvider),
         instants: <DateTime>[
           for (final SeanceEnseignant s in seances)
-            ...basculesEntreeSeance(s.debut, s.fin, ecartServeur: ecart),
+            ...basculesSeance(s.debut, s.fin),
         ],
+        entreesServeur: <DateTime>[
+          for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
+        ],
+        heureServeur: heureServeurParAncre(ancre),
         constructeur: (DateTime maintenant) {
           final List<ClasseListee> lignes = classesTriees(
             groupes: groupes.requireValue,
@@ -271,7 +274,7 @@ class MesClassesPage extends ConsumerWidget {
                   key: const ValueKey<String>('classes-a-la-une'),
                   classe: une,
                   maintenant: maintenant,
-                  ecartServeur: ecart,
+                  ancre: ancre,
                   onOuvrir: appui(une),
                 ),
               if (une != null && autres.isNotEmpty) Ecart.vSection,
@@ -424,7 +427,7 @@ class ClasseALaUne extends StatelessWidget {
     required this.maintenant,
     super.key,
     this.onOuvrir,
-    this.ecartServeur,
+    this.ancre,
   });
 
   /// La Classe.
@@ -435,7 +438,7 @@ class ClasseALaUne extends StatelessWidget {
 
   /// L'ecart « serveur moins appareil » mesure par l'ancre, ou `null` : sans
   /// lui, le bouton dit « Essayer » jusqu'au debut (C1-FENETRE, point 1).
-  final Duration? ecartServeur;
+  final AncreServeur? ancre;
 
   /// Ouvre la Classe ; `null` pour une Classe sans destination.
   final VoidCallback? onOuvrir;
@@ -445,7 +448,6 @@ class ClasseALaUne extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final CtaSeance? brut = _cta(classe, maintenant);
-    final Duration? ecart = ecartServeur;
     final SeanceEnseignant? s0 = classe.seance;
     final CtaSeance? cta = brut == null || s0 == null
         ? brut
@@ -453,7 +455,7 @@ class ClasseALaUne extends StatelessWidget {
             brut,
             debut: s0.debut,
             maintenantAppareil: maintenant,
-            maintenantServeur: ecart == null ? null : maintenant.add(ecart),
+            maintenantServeur: serveurAuMoment(ancre, maintenant),
           );
     final bool enDirect = cta?.enDirect ?? false;
     final SeanceEnseignant? seance = classe.seance;

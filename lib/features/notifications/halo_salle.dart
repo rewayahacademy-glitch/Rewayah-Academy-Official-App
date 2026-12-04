@@ -108,23 +108,30 @@ class _EtatHaloVivant extends ConsumerState<HaloVivant>
     // C1-FENETRE (revue du pilote, 04/12/2026, point 1) : T-5 a l'heure du
     // serveur ; sans ancre, le halo reste eteint jusqu'au debut.
     SourceSalle.journee => _journee(
-      ecartDeLAncre(ref.watch(ancreServeurMesureeProvider).value),
+      ref.watch(ancreServeurMesureeProvider).value,
     ),
     SourceSalle.adulte => _avec(_haloAdulte(ref)),
     null => _avec(null),
   };
 
-  Widget _journee(Duration? ecart) => CadenceSeance(
-    lire: ref.watch(maintenantJourneeProvider),
-    instants: <DateTime>[
-      for (final SeanceEnseignant s
-          in ref.watch(seancesEnseignantProvider).value ??
-              const <SeanceEnseignant>[])
-        ...basculesEntreeSeance(s.debut, s.fin, ecartServeur: ecart),
-    ],
-    constructeur: (DateTime maintenant) =>
-        _avec(_haloEnseignant(ref, maintenant, ecart)),
-  );
+  Widget _journee(AncreServeur? ancre) {
+    final List<SeanceEnseignant> seances =
+        ref.watch(seancesEnseignantProvider).value ??
+        const <SeanceEnseignant>[];
+    return CadenceSeance(
+      lire: ref.watch(maintenantJourneeProvider),
+      instants: <DateTime>[
+        for (final SeanceEnseignant s in seances)
+          ...basculesSeance(s.debut, s.fin),
+      ],
+      entreesServeur: <DateTime>[
+        for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
+      ],
+      heureServeur: heureServeurParAncre(ancre),
+      constructeur: (DateTime maintenant) =>
+          _avec(_haloEnseignant(ref, maintenant, ancre)),
+    );
+  }
 
   Widget _avec(EtatHaloCompte? salle) => widget.construire(
     context,
@@ -155,7 +162,7 @@ EtatHaloCompte? _haloTuteur(WidgetRef ref, DateTime? instant) {
 EtatHaloCompte? _haloEnseignant(
   WidgetRef ref,
   DateTime instant,
-  Duration? ecartServeur,
+  AncreServeur? ancre,
 ) {
   final CarteSeanceEnseignant? carte = ref.watch(
     carteSeanceEnseignantProvider(instant),
@@ -165,7 +172,7 @@ EtatHaloCompte? _haloEnseignant(
     carte.cta,
     debut: carte.seance.debut,
     maintenantAppareil: instant,
-    maintenantServeur: ecartServeur == null ? null : instant.add(ecartServeur),
+    maintenantServeur: serveurAuMoment(ancre, instant),
   ).essaiSeulement) {
     return null;
   }

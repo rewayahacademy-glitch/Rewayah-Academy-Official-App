@@ -13,6 +13,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/seance_famille/port_seances_famille.dart';
+import '../../core/tc_horloge/cadence_seance.dart'
+    show HeureServeur, prochaineMinutePleine;
 import '../../core/video/pre_vol.dart' show seuilEntreeSalle;
 import 'ancre_horloge_serveur.dart';
 import 'salle_rejoignable.dart';
@@ -24,20 +26,20 @@ DateTime? heureServeurDepuisAncre(WidgetRef ref) => ref
     .value
     ?.a(ref.read(horlogeAppareilProvider)());
 
-/// L'ecart « serveur moins appareil » de [ancre], a la seconde, ou `null`.
-Duration? ecartDeLAncre(AncreServeur? ancre) => ancre == null
-    ? null
-    : Duration(
-        seconds: ancre.serveurUtc.difference(ancre.appareil.toUtc()).inSeconds,
-      );
+/// L'heure du serveur a l'instant [appareil] de l'appareil : `ancre.a()`,
+/// la seule voie (arbitrage du pilote, 04/12/2026, point 1 : jamais un
+/// ecart « serveur moins appareil » ajoute a l'horloge). `null` sans ancre.
+DateTime? serveurAuMoment(AncreServeur? ancre, DateTime appareil) =>
+    ancre?.a(appareil).toUtc();
 
-/// L'instant de l'APPAREIL ou le serveur atteint T-5 pour un cours qui
-/// commence a [debut] : la bascule a armer dans une cadence qui lit l'heure
-/// de l'appareil. `null` sans ancre : rien ne bascule, « Essayer » reste.
-DateTime? entreeSurAppareil(DateTime debut, Duration? ecartServeur) =>
-    ecartServeur == null
+/// La lecture a donner a `CadenceSeance.heureServeur` : `ancre.a()`. La meme
+/// ancre donne la meme fonction tant qu'elle n'est pas remesuree (le minuteur
+/// ne se rearme pas a chaque construction). `null` sans ancre.
+HeureServeur? heureServeurParAncre(AncreServeur? ancre) => ancre == null
     ? null
-    : debut.subtract(seuilEntreeSalle).subtract(ecartServeur);
+    : _lectures[ancre] ??= (DateTime a) => serveurAuMoment(ancre, a);
+
+final Expando<HeureServeur> _lectures = Expando<HeureServeur>();
 
 /// Les eleves [eleveIds] : leur ecran se refait a T-5 pile de leur prochaine
 /// seance (Accueil famille, Classe du tuteur, halo du foyer). Le debut est
@@ -158,11 +160,23 @@ class _MaintenantABasculeEtat extends State<MaintenantABascule> {
     }
     if (prochaine == null) return;
     final DateTime cible = prochaine;
-    final DateTime depuis = widget.lireMaintenant?.call() ?? m;
-    final Duration attente = cible.difference(depuis);
+    final DateTime? lu = widget.lireMaintenant?.call();
+    final DateTime depuis = lu ?? m;
+    // Avec l'heure du serveur lue, un reveil a chaque minute pleine du
+    // serveur (la grille commune a tous les ecrans, `prochaineMinutePleine`) :
+    // une horloge de l'appareil remise a l'heure se voit au meme reveil que
+    // la Journee, le halo et l'avant-salle.
+    final DateTime reveil =
+        lu != null && prochaineMinutePleine(lu).isBefore(cible)
+        ? prochaineMinutePleine(lu)
+        : cible;
+    final Duration attente = reveil.difference(depuis);
     _minuteur = Timer(attente.isNegative ? Duration.zero : attente, () {
       if (!mounted) return;
-      setState(() => _vue = cible);
+      final DateTime? relu = widget.lireMaintenant?.call();
+      if (relu == null || !relu.isBefore(cible)) {
+        setState(() => _vue = cible);
+      }
       _armer();
     });
   }
