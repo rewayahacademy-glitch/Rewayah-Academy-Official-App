@@ -327,6 +327,16 @@ abstract interface class EcouteImagesFil {
   AdresseImage? octetsGardes(String imageId);
 }
 
+/// C3 PHOTOS DU CHAT (revue finale du 04/12, point 4) : une source qui sait
+/// abandonner la lecture d'une image complete encore en file d'attente quand
+/// la bulle qui l'attendait disparait. Facultatif, on le teste par `is`.
+abstract interface class AbandonImagesFil {
+  /// La bulle de [imageId] n'attend plus son image complete : si sa lecture
+  /// n'est pas encore partie et que personne d'autre ne l'attend, elle est
+  /// abandonnee.
+  void abandonnerImage(String imageId);
+}
+
 /// Le coeur d'un message apres un geste : son compte et si j'ai le mien.
 @immutable
 class EtatCoeur {

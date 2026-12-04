@@ -1761,6 +1761,68 @@ void main() {
       expect(arrivees, greaterThan(0), reason: 'la bulle qui ecoute repeint');
     });
 
+    testWidgets('point 4 : une lecture d\'image complete en file est '
+        'abandonnee quand sa bulle disparait ; partagee, elle part encore', (
+      WidgetTester tester,
+    ) async {
+      fixerVue(tester, const Size(390, 844));
+      const String fil = '7c400000-0000-4000-8000-0000000000c3';
+      String id(int n) =>
+          '7c400000-0000-4000-8000-${n.toString().padLeft(12, '0')}';
+      final Map<String, Completer<Map<String, dynamic>>> appels =
+          <String, Completer<Map<String, dynamic>>>{};
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) =>
+            (appels[corps['image_id'] as String] =
+                    Completer<Map<String, dynamic>>())
+                .future,
+      );
+      Map<String, dynamic> reponse(String i) => <String, dynamic>{
+        'images': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': i,
+            'mime': 'image/png',
+            'octets_base64': base64Encode(png),
+          },
+        ],
+      };
+      // Deux images completes occupent les deux places.
+      unawaited(p.octetsImage(fil, id(1)));
+      unawaited(p.octetsImage(fil, id(2)));
+      // La troisieme : une bulle qui l'attend en file, puis disparait.
+      await tester.pumpWidget(
+        hoteTheme(
+          Center(
+            child: ImageDeBulle(
+              image: _image,
+              taille: const TailleImageBulle(300, 225),
+              adresseIntrouvable: true,
+              secoursComplet: () => p.octetsImage(fil, id(3)),
+              abandonComplet: () => p.abandonnerOctetsImage(fil, id(3)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      // La quatrieme : attendue par deux bulles ; une seule s'en va.
+      unawaited(p.octetsImage(fil, id(4)).then<void>((_) {}, onError: (_) {}));
+      unawaited(p.octetsImage(fil, id(4)).then<void>((_) {}, onError: (_) {}));
+      p.abandonnerOctetsImage(fil, id(4));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      appels[id(1)]!.complete(reponse(id(1)));
+      appels[id(2)]!.complete(reponse(id(2)));
+      await tester.pump();
+      await tester.pump();
+      expect(appels.containsKey(id(3)), isFalse, reason: 'abandonnee');
+      expect(appels.containsKey(id(4)), isTrue, reason: 'encore attendue');
+      appels[id(4)]!.complete(reponse(id(4)));
+      await tester.pump();
+    });
+
     testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '
         'seule, aucune action', (WidgetTester tester) async {
       fixerVue(tester, const Size(390, 844));

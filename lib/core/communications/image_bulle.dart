@@ -129,7 +129,13 @@ class ImageDeBulle extends StatefulWidget {
     this.attend = true,
     this.ecouteOctets,
     this.octetsGardes,
+    this.abandonComplet,
   });
+
+  /// Revue finale du 04/12, point 4 : appele au demontage si la demande de
+  /// [secoursComplet] n'est pas revenue (une lecture encore en file
+  /// d'attente est abandonnee) ; `null` : rien.
+  final VoidCallback? abandonComplet;
 
   /// L'image rendue par le serveur (dimensions, couleur moyenne).
   final ImageMessage image;
@@ -283,6 +289,9 @@ class _EtatImageDeBulle extends State<ImageDeBulle>
 
   @override
   void dispose() {
+    if (_enCours.contains(_Source.secoursComplet)) {
+      widget.abandonComplet?.call();
+    }
     WidgetsBinding.instance.removeObserver(this);
     widget.ecouteOctets?.removeListener(_surOctets);
     _delai?.cancel();

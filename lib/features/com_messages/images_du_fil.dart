@@ -14,7 +14,11 @@ import 'port_messages_metier.dart';
 /// C3 PHOTOS DU CHAT (03/12/2026) : elle rend aussi les octets par le serveur
 /// quand le port le sait ([OctetsImagesMessages]) ; sinon `null`.
 class SourceImagesPort
-    implements SourceImagesFil, SecoursImagesFil, EcouteImagesFil {
+    implements
+        SourceImagesFil,
+        SecoursImagesFil,
+        EcouteImagesFil,
+        AbandonImagesFil {
   /// Cree la source du fil [filId].
   const SourceImagesPort(this._port, this.filId);
 
@@ -61,6 +65,14 @@ class SourceImagesPort
     final OctetsImagesMessages o = port as OctetsImagesMessages;
     return o.octetsMiniatureGardes(filId, imageId) ??
         o.octetsImageGardes(filId, imageId);
+  }
+
+  @override
+  void abandonnerImage(String imageId) {
+    final PortMessagesMetier port = _port;
+    if (port is OctetsImagesMessages) {
+      (port as OctetsImagesMessages).abandonnerOctetsImage(filId, imageId);
+    }
   }
 
   @override

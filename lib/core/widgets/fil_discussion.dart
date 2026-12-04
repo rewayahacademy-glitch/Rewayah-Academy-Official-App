@@ -2003,6 +2003,11 @@ class _FilDiscussionState extends State<FilDiscussion> {
           ),
           _ => null,
         },
+        abandonComplet: switch (widget.images) {
+          final AbandonImagesFil a when m.image != null =>
+            () => a.abandonnerImage(m.image!.id),
+          _ => null,
+        },
         adresseIntrouvable:
             _miniaturesLues &&
             m.image != null &&
@@ -2743,6 +2748,7 @@ class _Bulle extends StatelessWidget {
     this.secoursComplet,
     this.ecouteOctets,
     this.octetsGardes,
+    this.abandonComplet,
     this.adresseIntrouvable = false,
     this.attendImage = true,
     this.envoiInabouti = false,
@@ -2766,6 +2772,7 @@ class _Bulle extends StatelessWidget {
   final Future<AdresseImage?> Function()? secoursComplet;
   final Listenable? ecouteOctets;
   final AdresseImage? Function()? octetsGardes;
+  final VoidCallback? abandonComplet;
   final bool adresseIntrouvable;
   final bool attendImage;
 
@@ -2979,6 +2986,7 @@ class _Bulle extends StatelessWidget {
                         secoursComplet: secoursComplet,
                         ecouteOctets: ecouteOctets,
                         octetsGardes: octetsGardes,
+                        abandonComplet: abandonComplet,
                         adresseIntrouvable: adresseIntrouvable,
                         attend: attendImage,
                       ),

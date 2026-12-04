@@ -154,6 +154,10 @@ class MessagesMetierSupabase
   int _completesEnVol = 0;
   final Queue<Completer<void>> _fileCompletes = Queue<Completer<void>>();
 
+  /// Revue finale du 04/12, point 4 : les lectures d'images completes qui
+  /// attendent leur tour, par cle, avec le nombre de bulles qui les attendent.
+  final Map<String, _TourComplet> _toursEnFile = <String, _TourComplet>{};
+
   /// Change a chaque oubli (autre compte) : un lot d'avant ne se relance pas.
   int _generationCompte = 0;
 
@@ -940,10 +944,14 @@ class MessagesMetierSupabase
     _verifierCompte();
     final String cle = _cle('c', imageId);
     final Future<AdresseImage?>? garde = _dejaLu(cle);
-    if (garde != null) return garde;
+    if (garde != null) {
+      _toursEnFile[cle]?.attentes += 1;
+      return garde;
+    }
     // C3 (revue du 04/12) : au plus [_completesParalleles] images completes
     // en vol ; les autres attendent leur tour (jamais une rafale de 2 Mo).
     final Future<AdresseImage?> lecture = _aSonTour(
+      cle,
       () =>
           _diagnostic(
                 _adressesDonnees['c:$imageId'] ??
@@ -965,6 +973,19 @@ class MessagesMetierSupabase
     );
     _garder(cle, lecture);
     return lecture;
+  }
+
+  @override
+  void abandonnerOctetsImage(String filId, String imageId) {
+    final String cle = _cle('c', imageId);
+    final _TourComplet? tour = _toursEnFile[cle];
+    if (tour == null) return;
+    tour.attentes -= 1;
+    if (tour.attentes > 0) return;
+    tour.abandonne = true;
+    _toursEnFile.remove(cle);
+    _fileCompletes.remove(tour.reveil);
+    tour.reveil.complete();
   }
 
   @override
@@ -1095,14 +1116,20 @@ class MessagesMetierSupabase
   }
 
   /// Lance [lecture] des qu'une place est libre parmi les
-  /// [_completesParalleles] lectures d'images completes.
+  /// [_completesParalleles] lectures d'images completes. Revue finale du
+  /// 04/12, point 4 : tant qu'elle attend, la lecture de [cle] peut etre
+  /// abandonnee ([abandonnerOctetsImage]) ; elle ne part alors jamais.
   Future<AdresseImage?> _aSonTour(
+    String cle,
     Future<AdresseImage?> Function() lecture,
   ) async {
     while (_completesEnVol >= _completesParalleles) {
-      final Completer<void> tour = Completer<void>();
-      _fileCompletes.add(tour);
-      await tour.future;
+      final _TourComplet tour = _TourComplet();
+      _toursEnFile[cle] = tour;
+      _fileCompletes.add(tour.reveil);
+      await tour.reveil.future;
+      if (identical(_toursEnFile[cle], tour)) _toursEnFile.remove(cle);
+      if (tour.abandonne) throw const EchecImage(RefusImage.reseau);
     }
     _completesEnVol += 1;
     try {
@@ -1526,4 +1553,17 @@ class _LotOctets {
       <String, Completer<AdresseImage?>>{};
   Timer? minuterie;
   bool envoye = false;
+}
+
+/// Revue finale du 04/12, point 4 : une lecture d'image complete qui attend
+/// son tour.
+class _TourComplet {
+  /// Reveillee quand une place se libere, ou a l'abandon.
+  final Completer<void> reveil = Completer<void>();
+
+  /// Les bulles qui attendent cette image.
+  int attentes = 1;
+
+  /// Vrai : plus personne ne l'attend, elle ne part pas.
+  bool abandonne = false;
 }

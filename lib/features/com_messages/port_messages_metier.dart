@@ -495,6 +495,11 @@ abstract interface class OctetsImagesMessages {
 
   /// Notifie a chaque image gardee (revue du 04/12, point 2).
   Listenable get octetsArrives;
+
+  /// Revue finale du 04/12, point 4 : abandonne la lecture de l'image
+  /// complete [imageId] si elle attend encore son tour et que plus personne
+  /// ne l'attend.
+  void abandonnerOctetsImage(String filId, String imageId);
 }
 
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les
