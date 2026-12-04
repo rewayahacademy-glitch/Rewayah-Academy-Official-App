@@ -329,7 +329,7 @@ le prouve pas.** Tant qu'elle manque, aucun envoi d'image n'aboutit.
   lit toujours les octets (`http.readBytes`) et exige donc le CORS ; le rendu par balise `<img>` ne passe pas par
   le décodage à la taille d'affichage.
 
-## 11. Secours par le serveur, sondes et trace d'envoi (lot C3, 03/12/2026, revu le 03/12 au soir)
+## 11. Secours par le serveur, sondes et trace d'envoi (lot C3, 03/12/2026, revu le 03/12 au soir et le 04/12)
 
 **Constat du directeur (03/12)** : plus aucune photo du chat ne se peint, ni envoyée ni reçue,
 anciennes comprises. **Cause non établie.** Le serveur rend bien les adresses signées et lit les objets
@@ -347,12 +347,19 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     l'objet coupée à 10 s (`AbortSignal.timeout`) ;
   - `diag` : ce que le navigateur a vu (voir plus bas), au plus 40 caractères `[A-Za-z0-9:_.-]`, sinon
     ignoré ; jamais une adresse.
-- **Plafond** : 300 images lues par le serveur par compte et par heure, comptées par image avant toute
-  lecture de R2 (`public.message_images_octets_debit`, migration `20261210212000`, table `rate_limits`,
-  seau `octets-images:<md5 du compte>`). Au-delà : **429 `limite_lecture`**. Base muette : 503
-  `stockage_indisponible`, jamais un permis. Mesure locale sur 50 000 seaux (EXPLAIN ANALYZE, BUFFERS) :
-  insertion 0,094 ms (11 pages lues en mémoire), conflit 0,030 ms (6 pages, index `rate_limits_pkey`),
-  appel de la fonction 0,11 ms une fois chaud.
+- **Plafond (revu le 04/12 : il ne gêne qu'un abus)** : `public.message_images_octets_debit(p_miniatures,
+  p_completes)`, migration `20261210212000`, table `rate_limits`, seau `octets-images:<md5 du compte>`,
+  débité avant toute lecture de R2. Pondéré : une miniature vaut 1 point, une image complète 20 (environ
+  20 fois plus d'octets). **Seau à fuite** de 6 000 points, qui se vide de 6 000 points par heure
+  (1 point toutes les 0,6 s) : aucune frontière d'heure, donc aucun double débit à l'heure pleine. Un
+  refus ne fait pas monter le niveau. Au-delà : **429 `limite_lecture`**, que la bulle dit en clair
+  (`com.messages.images.refus.limiteLecture`). Base muette : 503 `stockage_indisponible`, jamais un permis.
+  *Calcul* : usage intense = 3 fils de 200 photos parcourus deux fois sans aucune mémoire du client
+  (1 200 points) plus 60 aperçus en grand (1 200 points), soit 2 400 points, 2,5 fois sous le plafond ;
+  avec la mémoire du client (24 Mo), le second parcours ne coûte rien (1 800 points). Mesure locale sur
+  50 000 seaux (EXPLAIN ANALYZE, BUFFERS) : `SELECT ... FOR UPDATE` 0,051 ms (3 pages en mémoire, index
+  `rate_limits_pkey`), `UPDATE` 0,091 ms (6 pages), premier appel 1,185 ms, appel chaud 0,028 ms en moyenne
+  sur 200.
 - **Deux sondes, qui ne prouvent pas la même chose** :
   - *la sonde du navigateur* (client, une fois par session et par compte, 4 s au plus,
     `AppDelais.sondeImageNavigateur`) fait un GET de l'adresse signée qui n'a pas peint et envoie le
@@ -361,7 +368,8 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
     ce que **l'appareil** reçoit de R2 ;
   - *la sonde du serveur* signe l'adresse de la première image de l'appel comme pour le navigateur, la
     rejoue depuis Supabase avec l'en-tête `Origin` du navigateur (seulement `https://` ou `localhost`),
-    en parallèle des lectures, 5 s au plus. Elle dit ce que **R2 répond à cette origine** (statut,
+    5 s au plus, **une fois par minute et par instance, jamais attendue** (`EdgeRuntime.waitUntil`,
+    revue du 04/12) : la réponse aux lectures n'en dépend plus. Elle dit ce que **R2 répond à cette origine** (statut,
     `code_r2`, en-tête CORS), pas ce que voit l'appareil ;
   - les deux s'écrivent dans le même journal `images-secours sonde` : `{diag, statut, code_r2, cors,
     type, origine}`, ou `{diag, sonde_serveur, origine}` si la sonde du serveur n'a pas abouti. Aucune
@@ -373,19 +381,39 @@ trouvée dans le code ; la trace d'envoi ci-dessous désignera l'étape.
   miniatures, puis image complète du serveur (au-delà des 200 plus récentes, le secours des miniatures
   est vide), puis repli vers l'adresse de l'image complète ; sans miniature, repli, secours,
   image complète du serveur. Chacune une seule fois, jamais une boucle ; une photo arrivée fil ouvert
-  (introuvable, puis adresse, puis repli en échec) passe au secours. Les demandes de miniatures d'un
+  (introuvable, puis adresse, puis repli en échec) passe au secours. **Revue du 04/12** : chaque demande
+  de secours est bornée par `AppDelais.requeteMax` ; une demande en **erreur** (réseau, délai dépassé,
+  plafond) arrête la chaîne, et la bulle affiche « La photo ne s'affiche pas pour le moment. » (ou la
+  phrase du plafond) avec « Réessayer », qui relit la seule source en erreur ; la même relecture part
+  d'elle-même au retour du réseau. La minuterie de 6 s est suspendue quand l'onglet est caché et
+  annulée dès les premiers octets reçus (une miniature lente n'est pas un échec). Au renouvellement de
+  l'adresse d'une miniature déjà peinte, l'image reste à l'écran, sans reflet ni fondu. L'aperçu en grand
+  essaie le secours quand l'adresse complète échoue sans miniature, puis affiche l'erreur avec
+  « Réessayer » (plus de reflet sans fin). Les demandes de miniatures d'un
   même fil arrivées en 32 ms partent en UN appel (`AppMouvement.regroupementSecoursImages`, 12 au plus).
 - **Mémoire de l'adaptateur** : clés préfixées par le compte ; tout est vidé (octets, lots en attente
   avec leurs minuteries, adresses des miniatures) à la déconnexion ou au changement de compte ;
-  60 miniatures et 3 images complètes, valables 12 h ; une réponse vide ou en échec est retenue 2 min
-  (`AppDelais.secoursVideGarde`) : le défilement ne relance pas le serveur. L'aperçu en grand reprend
+  miniatures gardées dans un budget de **24 Mo** (du plus ancien lu au plus récent : de 240 à plus de 800
+  miniatures) et 3 images complètes, valables 12 h : un fil de 200 photos relu après le démontage de ses
+  bulles ne redemande rien. **Seule une réponse vide prouvée par le serveur** est retenue 2 min
+  (`AppDelais.secoursVideGarde`) ; une erreur réseau ou un délai dépassé n'est jamais retenu. Un lot en
+  échec passager a **une seule** nouvelle tentative groupée après 2 s (`AppDelais.reessaiSecoursImages`),
+  puis chaque bulle passe en échec avec « Réessayer » ; au plus **deux** images complètes lues en même
+  temps par le serveur, jamais N en parallèle. L'aperçu en grand reprend
   les octets de miniature déjà lus ; si l'image complète ne se lit pas et que le serveur ne la rend pas,
   la miniature reste à l'écran. « Enregistrer l'image » prend les octets du serveur quand l'adresse ne
   se lit pas.
 - **Trace de l'envoi** (`lib/core/communications/trace_envoi_image.dart`) : une miette de supervision
   (catégorie `photos-chat`) au début de chaque étape (`choix`, `preparation`, `message`,
   `demandeDepot`, `depotImage`, `depotMiniature`, `confirmation`) et à la fin ; un arrêt envoie un
-  avertissement `envoi de photo arrete` avec l'étape et la classe de l'erreur seulement.
+  avertissement `envoi de photo arrete` avec l'étape et la classe de l'erreur seulement (pour une
+  `PlatformException` du sélecteur, son code, s'il est sûr). **Revue du 04/12** : chaque étape est
+  bornée (préparation 45 s, dépôt de l'image 90 s, les autres `AppDelais.requeteMax`) ; un délai dépassé
+  est tracé comme un arrêt à son étape et devient `EchecImage(reseau)`, donc « Réessayer » sur la bulle.
+  Un choix de photo en échec affiche une phrase sous le champ (accès refusé, ou choix qui n'a pas
+  abouti). **Limite** : aucun journal d'erreurs client n'existe côté serveur ; la trace n'est visible
+  qu'avec Sentry, dont le secret `SENTRY_DSN_FLUTTER` est facultatif dans `flutter-deploy.yml` : le
+  directeur doit vérifier qu'il est posé, sinon la trace ne part nulle part.
 - **Coût** : rien de plus tant que les adresses se lisent ; en cas d'échec, une requête à la base par
   appel groupé (la RPC de lecture, déjà mesurée) plus le débit du plafond, et les octets passent par la
   fonction Edge au lieu de R2 directement.
