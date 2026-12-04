@@ -1351,6 +1351,22 @@
     "ou": "ou",
     "lienEnvoye": "Lien envoyé",
     "lienEnvoyeDetail": "Ouvrez le message envoyé à {courriel}, puis suivez le lien. Vous pouvez laisser cette page ouverte.",
+    "integre": {
+      "avantTitre": "Restez sur cette page",
+      "avantPhrase": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
+      "avantPhraseConnexion": "Vous êtes dans une application (Facebook, Instagram…). Le message contiendra un code à 6 chiffres\u00a0: revenez ici pour le saisir. Son lien s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",
+      "apresTitre": "Saisissez le code ici, pas le lien",
+      "apresPhrase": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, où vos réponses ne sont pas.",
+      "apresPhraseConnexion": "Ouvrez le message, copiez le code à 6 chiffres, puis revenez sur cette page. Le lien du message s'ouvrirait dans un autre navigateur, qui ne vous connecterait pas ici.",
+      "accesDit": "Dernière étape\u00a0: à quelle adresse puis-je envoyer votre code\u00a0?",
+      "envoyeDit": "Le code est parti. Revenez sur cette page pour le saisir.",
+      "recevoirCode": "Recevoir le code",
+      "renvoyerCode": "Renvoyer le code",
+      "envoiCode": "Envoi du code…",
+      "codeEnvoye": "Code envoyé",
+      "envoyeDetail": "Le message envoyé à {courriel} contient un code à 6 chiffres.",
+      "renvoyeCode": "Un nouveau code est parti à {courriel}. Utilisez celui du message le plus récent."
+    },
     "changerAdresse": "Utiliser une autre adresse",
     "erreurCourriel": "Cette adresse ne semble pas valide.",
     "erreurEnvoi": "L'envoi n'a pas abouti. Réessayez dans un instant.",
@@ -1368,7 +1384,10 @@
       "erreurLongueur": "Il manque des chiffres : le code en compte 6. Saisissez-le en entier, tel qu'il figure dans le message le plus récent.",
       "erreurCode": "Ce code n'est pas bon ou n'est plus valable. Vérifiez le message le plus récent, ou demandez un nouveau lien.",
       "erreurReseau": "La vérification n'a pas abouti, sans doute faute de connexion. Réessayez dans un instant.",
-      "sansSuite": "Votre code a bien été accepté, mais la page ne s'est pas ouverte. Rechargez la page pour entrer, sans saisir de nouveau code."
+      "sansSuite": "Votre code a bien été accepté, mais la page ne s'est pas ouverte. Rechargez la page pour entrer, sans saisir de nouveau code.",
+      "titreSeul": "Saisissez le code reçu",
+      "aideSeul": "Le code à 6 chiffres est dans le message le plus récent.",
+      "erreurCodeSeul": "Ce code n'est pas bon ou n'est plus valable. Vérifiez le message le plus récent, ou demandez un nouveau code."
     },
     "revoirReponses": "Revoir mes réponses",
     "inscriptionFermee": "Les inscriptions se font pour l'instant sur invitation. Vous avez proposé votre candidature pour enseigner ? Vous recevrez un courriel personnel de notre part : vous n'avez rien à faire. Vous êtes une famille ? Les inscriptions rouvrent bientôt.",
@@ -1564,7 +1583,10 @@
       "enseignerDescription": "Déposer votre candidature d'enseignant. L'académie l'étudie avant toute classe.",
       "enseignerExemple": "vous avez reçu une invitation de l'académie par courriel.",
       "espaceEnseignant": "Candidature d'enseignant",
-      "espaceEleve": "Inscription d'un élève"
+      "espaceEleve": "Inscription d'un élève",
+      "ailleursTitre": "Vous avez déjà répondu aux questions\u00a0?",
+      "ailleursPhrase": "Si vous avez répondu dans une application (Facebook, Instagram…) ou dans un autre navigateur, vos réponses y sont restées et ne sont pas arrivées ici. Votre compte est prêt\u00a0: reprenez les questions ici, environ deux minutes.",
+      "ailleursReprendre": "Reprendre les questions"
     },
     "recap": {
       "usage": "Type de compte",

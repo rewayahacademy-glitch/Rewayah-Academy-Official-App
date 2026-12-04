@@ -48,8 +48,15 @@ class SaisieCodeCourriel extends ConsumerStatefulWidget {
   const SaisieCodeCourriel({
     required this.courriel,
     this.surCarte = false,
+    this.codeSeul = false,
     super.key,
   });
+
+  /// INSCRIPTION-FACEBOOK (revue du pilote, 04/12/2026) : vrai dans le
+  /// navigateur d'une application (Facebook, Instagram), ou le code est le
+  /// seul chemin : le titre ne dit plus « Ou », l'aide ne parle plus du lien,
+  /// et l'echec demande un nouveau code.
+  final bool codeSeul;
 
   /// L'adresse a laquelle le courriel est parti.
   final String courriel;
@@ -134,7 +141,11 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       await _sortirApresCodeAccepte();
     } on AuthException {
       if (mounted) {
-        setState(() => _erreur = t.connexion.code.erreurCode);
+        setState(
+          () => _erreur = widget.codeSeul
+              ? t.connexion.code.erreurCodeSeul
+              : t.connexion.code.erreurCode,
+        );
       }
     } on Object {
       if (mounted) {
@@ -181,11 +192,16 @@ class _SaisieCodeState extends ConsumerState<SaisieCodeCourriel> {
       children: <Widget>[
         Semantics(
           header: true,
-          child: Text(t.connexion.code.titre, style: textes.titleMedium),
+          child: Text(
+            widget.codeSeul
+                ? t.connexion.code.titreSeul
+                : t.connexion.code.titre,
+            style: textes.titleMedium,
+          ),
         ),
         Ecart.vSm,
         Text(
-          t.connexion.code.aide,
+          widget.codeSeul ? t.connexion.code.aideSeul : t.connexion.code.aide,
           style: palette.inkMuted.applyTo(
             textes.bodyMedium ?? const TextStyle(),
           ),

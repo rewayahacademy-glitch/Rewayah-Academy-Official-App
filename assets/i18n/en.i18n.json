@@ -1351,6 +1351,22 @@
     "ou": "or",
     "lienEnvoye": "Link sent",
     "lienEnvoyeDetail": "Open the message sent to {courriel}, then follow the link. You can leave this page open.",
+    "integre": {
+      "avantTitre": "Stay on this page",
+      "avantPhrase": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, where your answers are not.",
+      "avantPhraseConnexion": "You are inside an app (Facebook, Instagram…). The message will contain a 6-digit code: come back here to enter it. Its link would open in another browser, which would not sign you in here.",
+      "apresTitre": "Enter the code here, not the link",
+      "apresPhrase": "Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, where your answers are not.",
+      "apresPhraseConnexion": "Open the message, copy the 6-digit code, then come back to this page. The link in the message would open in another browser, which would not sign you in here.",
+      "accesDit": "Last step: where can I send your code?",
+      "envoyeDit": "The code has been sent. Come back to this page to enter it.",
+      "recevoirCode": "Get the code",
+      "renvoyerCode": "Resend the code",
+      "envoiCode": "Sending the code…",
+      "codeEnvoye": "Code sent",
+      "envoyeDetail": "The message sent to {courriel} contains a 6-digit code.",
+      "renvoyeCode": "A new code was sent to {courriel}. Use the one in the most recent message."
+    },
     "changerAdresse": "Use another address",
     "erreurCourriel": "This address does not look valid.",
     "erreurEnvoi": "The message was not sent. Try again in a moment.",
@@ -1368,7 +1384,10 @@
       "erreurLongueur": "Some digits are missing: the code has 6. Copy it from the most recent message.",
       "erreurCode": "This code is wrong or no longer valid. Check the most recent message, or ask for a new link.",
       "erreurReseau": "The check did not go through, probably because the connection dropped. Try again in a moment.",
-      "sansSuite": "Your code was accepted, but the page did not open. Reload the page to come in, without entering a new code."
+      "sansSuite": "Your code was accepted, but the page did not open. Reload the page to come in, without entering a new code.",
+      "titreSeul": "Enter the code you received",
+      "aideSeul": "The 6-digit code is in the most recent message.",
+      "erreurCodeSeul": "This code is wrong or no longer valid. Check the most recent message, or ask for a new code."
     },
     "revoirReponses": "Review my answers",
     "inscriptionFermee": "Sign-ups are currently by invitation only. Did you apply to teach? You will receive a personal email from us: there is nothing for you to do. Are you a family? Sign-ups reopen soon.",
@@ -1564,7 +1583,10 @@
       "enseignerDescription": "Submit your teacher application. The academy reviews it before any class.",
       "enseignerExemple": "you received an invitation from the academy by email.",
       "espaceEnseignant": "Teacher application",
-      "espaceEleve": "Student enrolment"
+      "espaceEleve": "Student enrolment",
+      "ailleursTitre": "Already answered the questions?",
+      "ailleursPhrase": "If you answered in an app (Facebook, Instagram…) or in another browser, your answers stayed there and did not reach this page. Your account is ready: answer the questions again here, about two minutes.",
+      "ailleursReprendre": "Answer the questions again"
     },
     "recap": {
       "usage": "Account type",
