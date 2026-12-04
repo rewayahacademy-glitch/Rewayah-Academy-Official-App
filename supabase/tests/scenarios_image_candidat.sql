@@ -169,6 +169,15 @@ BEGIN
   PERFORM pg_temp.vrai(pg_temp.textes(v_fil) = ARRAY[]::text[],
     '4. la direction ne lit pas un message dont l''image n''est pas confirmee');
   -- Le depot est annule : plus d'image vivante, plus de message pour personne.
+  -- (C3, verification du 04/12, point 2 : un depot de moins de 10 minutes ne
+  -- s'abandonne pas ; celui-ci est vieilli. Revue adverse finale 2 du 04/12,
+  -- point 2 : il a ete redemande au point 1, l'age part de ce dernier lien.)
+  RESET ROLE;
+  UPDATE public.com_message_images
+     SET cree_le = cree_le - interval '11 minutes',
+         derniere_demande_le = derniere_demande_le - interval '11 minutes'
+   WHERE id = current_setting('test.image')::uuid;
+  SET LOCAL ROLE authenticated;
   PERFORM pg_temp.en_tant_que('7c500000-0000-4000-8000-0000000000c1', 'teacher');
   PERFORM pg_temp.vrai(public.message_image_annuler(current_setting('test.image')::uuid),
     '4. le candidat annule son depot');

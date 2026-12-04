@@ -15,7 +15,7 @@
 //
 // Refus : { error, code } avec un code lisible (voir docs/current/IMAGES-MESSAGERIE.md).
 
-import { enTetesCors, json } from '../_shared/clients.ts'
+import { clientService, enTetesCors, json } from '../_shared/clients.ts'
 import { appelantR2 } from '../_shared/r2/client_appelant.ts'
 import { stockageConfigure } from '../_shared/r2/domaines.ts'
 import {
@@ -27,6 +27,7 @@ import {
 import { sha256Hex } from '../_shared/r2/bibliotheque_upload.ts'
 import { signatureConfirmationUpload } from '../_shared/r2/confirmation_hmac.ts'
 import {
+  annulerDepot,
   cleImageValide,
   DOMAINE_CONFIRMATION_IMAGE,
   DUREE_DEPOT_IMAGE_S,
@@ -165,6 +166,11 @@ async function confirmer(compte: Compte, corps: Record<string, unknown>): Promis
   if (lu.error) return refuser(refusBase(lu.error))
   const depot = lu.data as Record<string, unknown> | null
   if (!depot || !estUuid(depot.fil_id)) return refuser(refusDe('depot_impossible'))
+  // Revue adverse finale 2 du 04/12, point 1 : l'auteur a demande l'abandon
+  // de ce depot ; il ne sera jamais confirme (message_image_confirmer le
+  // refuse aussi, sous le verrou de la ligne). Sans la migration
+  // 20261210212000, le champ est absent et rien ne change.
+  if (depot.abandon_demande === true) return refuser(refusDe('depot_indisponible'))
   const cleImage = cleImageValide(depot.cle_r2, depot.fil_id, false)
   const cleMiniature = cleImageValide(depot.cle_miniature, depot.fil_id, true)
   if (!cleImage || !cleMiniature) return refuser(refusDe('depot_impossible'))
@@ -180,14 +186,12 @@ async function confirmer(compte: Compte, corps: Record<string, unknown>): Promis
     const teteMiniature = await lireEnteteObjet(DOMAINE, cleMiniature)
     if (!teteImage || !teteMiniature) return refuser(refusDe('objet_introuvable'))
     if (!enteteConforme(mime, teteImage.octets) || !enteteConforme(mimeMiniature, teteMiniature.octets)) {
-      // Un contenu qui n'est pas l'image annoncee : les deux objets sont retires
-      // et le depot est abandonne. Si le retrait echoue, le depot reste « en
-      // attente » et la purge de nuit le reprend.
-      try {
-        await supprimerObjet(DOMAINE, cleImage)
-        await supprimerObjet(DOMAINE, cleMiniature)
-        await compte.sql.rpc('message_image_annuler', { p_image_id: id })
-      } catch { /* la purge reprendra */ }
+      // Un contenu qui n'est pas l'image annoncee : le serveur l'a prouve en
+      // lisant lui-meme l'en-tete. Le depot est abandonne SANS le delai de 10
+      // minutes (ce n'est pas un envoi en cours), par la RPC reservee a la cle
+      // de service, puis les deux objets sont retires. Revue adverse finale du
+      // 04/12, point 1 : chaque echec est lu et journalise.
+      await abandonnerContenuRefuse(compte.id, id, cleImage, cleMiniature)
       journaliser({ domaine: DOMAINE, operation: 'depot', statut: 'refuse', ressource: id, dureeMs: Date.now() - debut })
       return refuser(refusDe('contenu_different'))
     }
@@ -225,6 +229,86 @@ async function confirmer(compte: Compte, corps: Record<string, unknown>): Promis
   }
 }
 
+/// Abandonne un depot dont le serveur a prouve que le contenu n'est pas
+/// l'image annoncee. Revue adverse finale 2 du 04/12, point 3 : la ligne passe
+/// d'abord a « supprimee » par la RPC reservee a la cle de service (auteur lu
+/// dans le jeton, jamais dans le corps), sous son verrou ; les objets ne sont
+/// retires que si elle rend vrai. Point 4 : le lien PUT signe reste valable
+/// 600 s apres ce retrait, et un envoi arrive entre-temps laisserait un objet ;
+/// la purge de nuit repasse donc sur la ligne une fois le lien expire
+/// (`message_images_purge_lire`, migration 20261210212000), comme quand le
+/// retrait ci-dessous echoue. Chaque echec est journalise avec sa cause.
+async function abandonnerContenuRefuse(
+  auteur: string,
+  id: string,
+  cleImage: string,
+  cleMiniature: string,
+): Promise<void> {
+  let abandonne = false
+  try {
+    const { data, error } = await clientService().rpc('message_image_abandonner_contenu_refuse', {
+      p_image_id: id,
+      p_auteur: auteur,
+    })
+    if (error) {
+      console.error('message-image-depot : abandon du contenu refuse en echec', {
+        ressource: id,
+        code: error.code,
+        message: error.message,
+      })
+    } else if (data !== true) {
+      console.error('message-image-depot : abandon du contenu refuse sans ligne en attente', { ressource: id })
+    }
+    abandonne = !error && data === true
+  } catch (erreur) {
+    console.error('message-image-depot : abandon du contenu refuse impossible', {
+      ressource: id,
+      classeErreur: (erreur as Error)?.name ?? 'inconnue',
+      message: (erreur as Error)?.message ?? '',
+    })
+  }
+  if (abandonne) await retirerObjets(id, cleImage, cleMiniature)
+}
+
+/// Retire les deux objets d'un depot deja passe a « supprimee ». Un objet
+/// absent n'est pas une erreur (supprimerObjet lit 404 comme un succes). Un
+/// echec est journalise et n'est pas rendu a l'appelant : la ligne est deja
+/// « supprimee », la purge de nuit repasse sur elle une fois son dernier lien
+/// signe expire (revue adverse finale 2 du 04/12, points 3 et 4).
+async function retirerObjets(id: string, cleImage: string, cleMiniature: string): Promise<void> {
+  if (!stockageConfigure(DOMAINE)) return
+  try {
+    await supprimerObjet(DOMAINE, cleImage)
+    await supprimerObjet(DOMAINE, cleMiniature)
+  } catch (erreur) {
+    journaliser({
+      domaine: DOMAINE,
+      operation: 'suppression',
+      statut: 'echec',
+      ressource: id,
+      classeErreur: (erreur as Error)?.name ?? 'inconnue',
+    })
+  }
+}
+
+/// « Supprimer » apres 10 minutes : la relance du client, qui accelere la
+/// purge (l'intention est deja posee en base par `message_image_poser_abandon`).
+/// Revue adverse finale 2 du 04/12, point 3 : la RPC d'abandon passe d'abord ;
+/// elle verrouille la ligne, juge l'age depuis le dernier lien signe et la
+/// passe a « supprimee ». Les objets ne sont retires que si elle rend vrai :
+/// une confirmation passee avant la fait rendre faux (rien n'est retire), une
+/// confirmation tardive trouve une ligne qui n'est plus en attente.
+/// Ancien client face a la nouvelle base (revue adverse finale 3, point 1) :
+/// l'application d'avant la revue 2 appelle `annuler` seule, des le premier
+/// « Supprimer », sans poser l'intention. Sous 10 minutes, la RPC refuse
+/// (ImageDepotEnCours) : l'intention est alors posee ici, au nom du meme
+/// appelant (`message_image_poser_abandon`, meme jeton, meme controle
+/// d'auteur), et la reponse est `{ annule: false, abandon_pose: true }` au lieu
+/// du 409. Le depot n'est plus rendu a son auteur et la purge le retire passe
+/// la borne, comme sur main ou l'annulation marchait a tout age.
+/// Sans la migration 20261210212000 : le `message_image_annuler` de production
+/// abandonne a tout age (rien ne refuse un abandon recent, comme sur main),
+/// puis les objets sont retires.
 async function annuler(compte: Compte, corps: Record<string, unknown>): Promise<Response> {
   const id = typeof corps.image_id === 'string' ? corps.image_id.trim().toLowerCase() : ''
   if (!estUuid(id)) return refuser(refusDe('demande_invalide'))
@@ -235,16 +319,11 @@ async function annuler(compte: Compte, corps: Record<string, unknown>): Promise<
   const cleImage = cleImageValide(depot.cle_r2, depot.fil_id, false)
   const cleMiniature = cleImageValide(depot.cle_miniature, depot.fil_id, true)
   if (!cleImage || !cleMiniature) return refuser(refusDe('depot_impossible'))
-  try {
-    if (stockageConfigure(DOMAINE)) {
-      await supprimerObjet(DOMAINE, cleImage)
-      await supprimerObjet(DOMAINE, cleMiniature)
-    }
-  } catch {
-    // Le depot reste en attente : la purge de nuit retirera les objets.
-    return refuser(refusDe('stockage_indisponible'))
-  }
-  const { data, error } = await compte.sql.rpc('message_image_annuler', { p_image_id: id })
-  if (error) return refuser(refusBase(error))
-  return json({ annule: data === true })
+  const issue = await annulerDepot(
+    () => compte.sql.rpc('message_image_annuler', { p_image_id: id }),
+    () => compte.sql.rpc('message_image_poser_abandon', { p_image_id: id }),
+  )
+  if ('refus' in issue) return refuser(issue.refus)
+  if (issue.retirer) await retirerObjets(id, cleImage, cleMiniature)
+  return json(issue.corps)
 }

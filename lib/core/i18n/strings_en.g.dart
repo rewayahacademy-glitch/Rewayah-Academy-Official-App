@@ -23277,6 +23277,11 @@ class _Traductions$com$messages$images$en extends Traductions$com$messages$image
 	@override String get enregistrer => 'Save image';
 	@override String get enregistree => 'Image saved';
 	@override String get enregistrementEchec => 'Saving the image is not confirmed. Your device or browser refused the file: try again in a moment.';
+	@override String get enregistrementServeur => 'The image storage did not return this photo for now: it is not your device. Try again in a few minutes.';
+	@override String get enregistrementReseau => 'The image could not be retrieved to be saved. Try again in a moment.';
+	@override String get enregistrementDelai => 'The image took too long to arrive. Try again in a moment.';
+	@override String get enregistrementLimite => 'Many photos have been opened this hour: the image cannot be saved for now. Try again in a few minutes.';
+	@override String get enregistrementAbsente => 'This image is no longer available: it cannot be saved.';
 	@override String get imageJointe => 'Image attached to the message';
 	@override String get chargement => 'Loading image';
 	@override String envoiEnCours({required Object pourcent}) => 'Sending image: ${pourcent}%';
@@ -23291,8 +23296,20 @@ class _Traductions$com$messages$images$en extends Traductions$com$messages$image
 	@override String get coeurEchec => 'Your like is not confirmed. Try again in a moment.';
 	@override String get photoApercu => 'Photo';
 	@override String get nonConfirmeToucher => 'Not confirmed · Tap to try again';
+	@override String get envoiAttente => 'This photo has not arrived yet.';
+	@override String get abandonReseau => 'The photo was not deleted. Try again in a moment.';
+	@override String get abandonServeur => 'The photo was not deleted: the server did not allow it for now. Try again in a few minutes.';
+	@override String get abandonDelai => 'The deletion was not confirmed in time. Try again in a moment.';
+	@override String get abandonEnCours => 'The photo was not deleted: it may still be uploading from another device. Try again in a few minutes.';
+	@override String get abandonIndisponible => 'The photo was not deleted: it is no longer waiting to be sent. Reopen the conversation to see it as it is.';
+	@override String get abandonApplication => 'The photo was not deleted: the app could not make the request. Close and reopen the conversation, then try again.';
+	@override String get envoiInabouti => 'This photo was not sent.';
 	@override String get supprimerEchec => 'Delete';
 	@override String get actionsEchec => 'Actions for the unconfirmed message';
+	@override String get affichageEchec => 'The photo cannot be shown right now.';
+	@override String get choixRefuse => 'Access to your photos is denied. Allow it in your device settings, then try again.';
+	@override String get choixEchec => 'Choosing the photo did not complete. Close the photo picker if it is still open, then try again.';
+	@override String get preparationBloquee => 'The photo could not be prepared on your device. Try again, or choose another photo.';
 	@override late final _Traductions$com$messages$images$refus$en refus = _Traductions$com$messages$images$refus$en._(_root);
 }
 
@@ -31270,6 +31287,7 @@ class _Traductions$com$messages$images$refus$en extends Traductions$com$messages
 	@override String get limiteHoraire => 'You have sent 20 images in the last hour: that is the limit. Try again in an hour.';
 	@override String get dejaUneImage => 'This message already received its image, or its upload was abandoned. Write a new message to attach an image.';
 	@override String get depotIndisponible => 'This image upload is no longer valid (too old, or already finished). Write a new message to attach the image.';
+	@override String get depotEnCours => 'This image may still be uploading from another device. Try again in a few minutes.';
 	@override String get contenuDifferent => 'This file is not an image of the announced type. Choose a real photo.';
 	@override String get objetIntrouvable => 'The image did not arrive whole on the server. Try again.';
 	@override String get stockageIndisponible => 'Image storage is not answering right now: it is not your device. Try again in a few minutes.';
@@ -31279,6 +31297,7 @@ class _Traductions$com$messages$images$refus$en extends Traductions$com$messages
 	@override String get reseau => 'The image may not have reached Rewayah. Try again in a moment.';
 	@override String get imageTropGrosse => 'This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.';
 	@override String get imageIllisible => 'This photo cannot be read. Choose another photo.';
+	@override String get limiteLecture => 'Many photos have been opened this hour: this photo cannot be shown for now. Tap "Try again" in a few minutes.';
 }
 
 // Path: com.messages.demo.roles
@@ -46100,6 +46119,11 @@ extension on TraductionsEn {
 			'com.messages.images.enregistrer' => 'Save image',
 			'com.messages.images.enregistree' => 'Image saved',
 			'com.messages.images.enregistrementEchec' => 'Saving the image is not confirmed. Your device or browser refused the file: try again in a moment.',
+			'com.messages.images.enregistrementServeur' => 'The image storage did not return this photo for now: it is not your device. Try again in a few minutes.',
+			'com.messages.images.enregistrementReseau' => 'The image could not be retrieved to be saved. Try again in a moment.',
+			'com.messages.images.enregistrementDelai' => 'The image took too long to arrive. Try again in a moment.',
+			'com.messages.images.enregistrementLimite' => 'Many photos have been opened this hour: the image cannot be saved for now. Try again in a few minutes.',
+			'com.messages.images.enregistrementAbsente' => 'This image is no longer available: it cannot be saved.',
 			'com.messages.images.imageJointe' => 'Image attached to the message',
 			'com.messages.images.chargement' => 'Loading image',
 			'com.messages.images.envoiEnCours' => ({required Object pourcent}) => 'Sending image: ${pourcent}%',
@@ -46114,18 +46138,31 @@ extension on TraductionsEn {
 			'com.messages.images.coeurEchec' => 'Your like is not confirmed. Try again in a moment.',
 			'com.messages.images.photoApercu' => 'Photo',
 			'com.messages.images.nonConfirmeToucher' => 'Not confirmed · Tap to try again',
+			'com.messages.images.envoiAttente' => 'This photo has not arrived yet.',
+			_ => null,
+		} ?? switch (path) {
+			'com.messages.images.abandonReseau' => 'The photo was not deleted. Try again in a moment.',
+			'com.messages.images.abandonServeur' => 'The photo was not deleted: the server did not allow it for now. Try again in a few minutes.',
+			'com.messages.images.abandonDelai' => 'The deletion was not confirmed in time. Try again in a moment.',
+			'com.messages.images.abandonEnCours' => 'The photo was not deleted: it may still be uploading from another device. Try again in a few minutes.',
+			'com.messages.images.abandonIndisponible' => 'The photo was not deleted: it is no longer waiting to be sent. Reopen the conversation to see it as it is.',
+			'com.messages.images.abandonApplication' => 'The photo was not deleted: the app could not make the request. Close and reopen the conversation, then try again.',
+			'com.messages.images.envoiInabouti' => 'This photo was not sent.',
 			'com.messages.images.supprimerEchec' => 'Delete',
 			'com.messages.images.actionsEchec' => 'Actions for the unconfirmed message',
+			'com.messages.images.affichageEchec' => 'The photo cannot be shown right now.',
+			'com.messages.images.choixRefuse' => 'Access to your photos is denied. Allow it in your device settings, then try again.',
+			'com.messages.images.choixEchec' => 'Choosing the photo did not complete. Close the photo picker if it is still open, then try again.',
+			'com.messages.images.preparationBloquee' => 'The photo could not be prepared on your device. Try again, or choose another photo.',
 			'com.messages.images.refus.demandeInvalide' => 'This image is not confirmed: its size or format is not what was expected. Choose another photo.',
 			'com.messages.images.refus.typeRefuse' => 'This file type is not accepted. Choose a JPEG, PNG or WebP photo.',
 			'com.messages.images.refus.imageTropLourde' => 'This image is too heavy, even after shrinking. Choose a lighter photo.',
 			'com.messages.images.refus.nonAutorise' => 'You cannot attach an image to this message. Your text was sent: write without an image.',
-			_ => null,
-		} ?? switch (path) {
 			'com.messages.images.refus.mineurRefuse' => 'Images are not open to student accounts under 18. Write your message without an image.',
 			'com.messages.images.refus.limiteHoraire' => 'You have sent 20 images in the last hour: that is the limit. Try again in an hour.',
 			'com.messages.images.refus.dejaUneImage' => 'This message already received its image, or its upload was abandoned. Write a new message to attach an image.',
 			'com.messages.images.refus.depotIndisponible' => 'This image upload is no longer valid (too old, or already finished). Write a new message to attach the image.',
+			'com.messages.images.refus.depotEnCours' => 'This image may still be uploading from another device. Try again in a few minutes.',
 			'com.messages.images.refus.contenuDifferent' => 'This file is not an image of the announced type. Choose a real photo.',
 			'com.messages.images.refus.objetIntrouvable' => 'The image did not arrive whole on the server. Try again.',
 			'com.messages.images.refus.stockageIndisponible' => 'Image storage is not answering right now: it is not your device. Try again in a few minutes.',
@@ -46135,6 +46172,7 @@ extension on TraductionsEn {
 			'com.messages.images.refus.reseau' => 'The image may not have reached Rewayah. Try again in a moment.',
 			'com.messages.images.refus.imageTropGrosse' => 'This photo is over 15 MB, or stays too heavy after shrinking. Choose a lighter one.',
 			'com.messages.images.refus.imageIllisible' => 'This photo cannot be read. Choose another photo.',
+			'com.messages.images.refus.limiteLecture' => 'Many photos have been opened this hour: this photo cannot be shown for now. Tap "Try again" in a few minutes.',
 			'com.messages.demo.choisirRole' => 'Choose the point of view for this demo.',
 			'com.messages.demo.roles.tuteur' => 'Family',
 			'com.messages.demo.roles.enseignant' => 'Teacher',
@@ -46615,6 +46653,8 @@ extension on TraductionsEn {
 			'com.studio.demo.f.activiteFichier' => ({required Object nom, required Object fichier}) => '${nom} shared ${fichier}',
 			'com.studio.demo.f.activiteInscription' => 'New registration request received',
 			'com.studio.demo.f.objetDossierBenali' => 'Benali family file',
+			_ => null,
+		} ?? switch (path) {
 			'com.studio.titre' => _root.com.socle.lexique.studio,
 			'com.studio.vide' => 'No activity to handle here.',
 			'com.annonces.simple.titre' => 'New announcement',
@@ -46634,8 +46674,6 @@ extension on TraductionsEn {
 			'com.annonces.simple.elevesDetail' => 'A child never receives an announcement: their parent receives it for them.',
 			'com.annonces.simple.classeContexte' => ({required Object cible}) => 'This announcement goes to ${cible}, and only to it.',
 			'com.annonces.simple.message' => 'The message',
-			_ => null,
-		} ?? switch (path) {
 			'com.annonces.simple.champTitre' => 'Title (optional)',
 			'com.annonces.simple.champTexte' => 'Message',
 			'com.annonces.simple.options' => 'Options',
@@ -47129,6 +47167,8 @@ extension on TraductionsEn {
 			'comptable.paiements.confirmation.refusTitre' => 'Payment refused by the source',
 			'comptable.paiements.confirmation.refusDejaSoumis' => 'This payment has already been submitted: nothing is sent again. Follow it from the in-progress payments tab.',
 			'comptable.paiements.confirmation.refusHorsDelegation' => 'The total exceeds your delegation, per beneficiary or per period. Nothing was sent. Run the check again: the payments concerned will be excluded.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.paiements.confirmation.refusPerime' => 'The check has expired. Nothing was sent. Run the check again before confirming.',
 			'comptable.paiements.confirmation.refusFournisseur' => 'The provider became unavailable. Nothing was sent. Run the check again in a moment.',
 			'comptable.paiements.confirmation.inconnuTitre' => 'Unknown outcome',
@@ -47148,8 +47188,6 @@ extension on TraductionsEn {
 			'comptable.paiements.filtres.validation' => 'Validation',
 			'comptable.paiements.filtres.retard' => 'Overdue',
 			'comptable.paiements.filtres.classe' => 'Class',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.paiements.filtres.toutesClasses' => 'All classes',
 			'comptable.paiements.filtres.periode' => 'Period',
 			'comptable.paiements.filtres.toutesPeriodes' => 'All periods',
@@ -47643,6 +47681,8 @@ extension on TraductionsEn {
 			'comptable.contractuels.creer' => 'Create the obligation',
 			'comptable.contractuels.horsLigneCreation' => 'The obligation cannot be created now. Create it as soon as sending is possible again.',
 			'comptable.contractuels.erreurObjet' => 'Enter the obligation\'s purpose.',
+			_ => null,
+		} ?? switch (path) {
 			'comptable.contractuels.erreurMontant' => 'Enter an amount greater than zero, for example 350 or 350.50.',
 			'comptable.contractuels.erreurNomExterne' => 'Enter the external beneficiary\'s name.',
 			'comptable.contractuels.erreurCreation' => 'We do not know whether the obligation was created. Refresh the list before trying again.',
@@ -47662,8 +47702,6 @@ extension on TraductionsEn {
 			'comptable.validation.natures.obligationAApprouver' => 'One-off obligation',
 			'comptable.validation.natures.payoutDuComptable' => 'Accountant\'s pay',
 			'comptable.validation.natures.sortieCoffreProtege' => 'Outflow from a protected vault',
-			_ => null,
-		} ?? switch (path) {
 			'comptable.validation.natures.paiementRecu' => 'Payment received from a family',
 			'comptable.validation.demandePar' => ({required Object demandeur, required Object date}) => 'Requested by ${demandeur} on ${date}',
 			'comptable.validation.valideePar' => ({required Object decideur, required Object date}) => 'Validated by ${decideur} on ${date}',
@@ -48157,6 +48195,8 @@ extension on TraductionsEn {
 			'juridique.confidentialite.s3.blocs.5' => '- To answer your messages faster, with the help of a digital assistant (see point 4).',
 			'juridique.confidentialite.s4.titre' => '4. Who sees what',
 			'juridique.confidentialite.s4.blocs.0' => 'A family sees only its own information. A child\'s information is never public and is never shown to other families.',
+			_ => null,
+		} ?? switch (path) {
 			'juridique.confidentialite.s4.blocs.1' => 'The Teacher sees their students and their Classes. The management sees what is needed to manage registrations, Classes and payments. These accesses are enforced on the server side.',
 			'juridique.confidentialite.s4.blocs.2' => 'A quality reviewer may attend sessions. Sensitive accesses are recorded in a log.',
 			'juridique.confidentialite.s4.blocs.3' => 'A digital assistant, called Praxis, helps the academy answer families and candidates in the app\'s messaging. Its profile states that it is an artificial intelligence. The academy is helped by an AI assistant. It reads your application and your messages, except your contact details, your identity document, your photo and your payment details. It may write to you, ask you questions about your background and your way of teaching, and prepare an opinion for the management. Every decision on your application is made by the management. It reads no conversation in which a child takes part, nor identity documents, nor payments. It never writes to a child and sends no email. It works under the responsibility of the management, which can stop it at any time.',
@@ -48176,8 +48216,6 @@ extension on TraductionsEn {
 			'juridique.confidentialite.s8.blocs.2' => '- To ask for its deletion or to limit its use.',
 			'juridique.confidentialite.s8.blocs.3' => 'You may at any time ask to speak to the team: a person takes over the conversation and the assistant no longer answers you in it.',
 			'juridique.confidentialite.s8.blocs.4' => 'Write to us. We first check that it is you, or the student\'s Guardian. You may also contact the data protection authority of your country.',
-			_ => null,
-		} ?? switch (path) {
 			'juridique.confidentialite.s9.titre' => '9. Security',
 			'juridique.confidentialite.s9.blocs.0' => 'Access rules are enforced by the server. ID documents are in a private space, separate from photos. No protection is absolute: if you see a problem, write to us.',
 			'juridique.confidentialite.s10.titre' => '10. Children',
@@ -48671,6 +48709,8 @@ extension on TraductionsEn {
 			'snt.notifications.seanceReporteeQuand' => ({required Object quand}) => 'The session of ${quand} did not take place: it is postponed. New date to come.',
 			'snt.salle.reporteeTitre' => 'Session postponed',
 			'snt.salle.reportee' => 'No teacher joined the room in time: the session is postponed. New date to come, the class will be notified.',
+			_ => null,
+		} ?? switch (path) {
 			'snt.planning.section' => 'Postponed sessions',
 			'snt.planning.intro' => 'No teacher joined the room in time. Set the new date of each session: it will be held with the class teacher.',
 			'snt.planning.ligne' => ({required Object classe}) => 'Postponed session of class ${classe}',
@@ -48690,8 +48730,6 @@ extension on TraductionsEn {
 			'snt.planning.fixee' => ({required Object quand}) => 'New date set: ${quand}. The class is notified.',
 			'snt.planning.refusChevauchement' => 'The date is not set: the teacher already has a session at that time. Choose another time or day.',
 			'snt.planning.refusChevauchementNomme' => ({required Object classe, required Object quand}) => 'The date is not set: the teacher already has a session of class ${classe} on ${quand}. Choose another time or day.',
-			_ => null,
-		} ?? switch (path) {
 			'snt.planning.refusChevauchementDate' => ({required Object quand}) => 'The date is not set: the teacher already has a session on ${quand}. Choose another time or day.',
 			'snt.planning.refusDatePassee' => 'The date is not set: that time has already passed. Choose an upcoming day and time.',
 			'snt.planning.refusDejaFixee' => 'The new date for this session is already set, perhaps from another device. Close this window: the session is in the schedule.',
@@ -49185,6 +49223,8 @@ extension on TraductionsEn {
 			'suiviPedagogique.reprisePage' => ({required Object page}) => 'Page ${page} of the Mushaf',
 			'suiviPedagogique.aFinirAvant' => 'To finish before',
 			'suiviPedagogique.aFinirAvantDate' => ({required Object mois, required Object numero, required Object annee, required Object prevue}) => '${mois} ${numero}, ${annee}, for ${prevue} planned weeks',
+			_ => null,
+		} ?? switch (path) {
 			'suiviPedagogique.rythme' => 'Pace',
 			'suiviPedagogique.dansLesTemps' => ({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(ecoulees, one: 'Within the planned time: ${ecoulees} week out of ${prevue}', other: 'Within the planned time: ${ecoulees} weeks out of ${prevue}', ), 
 			'suiviPedagogique.auDelaDuPrevu' => ({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(ecoulees, one: 'Beyond the planned time: ${ecoulees} week out of ${prevue}, before the deadline', other: 'Beyond the planned time: ${ecoulees} weeks out of ${prevue}, before the deadline', ), 
@@ -49204,8 +49244,6 @@ extension on TraductionsEn {
 			'suiviPedagogique.dateLimiteDepassee' => 'Deadline passed',
 			'suiviPedagogique.erreur' => 'The program stage could not be loaded. Try again in a moment.',
 			'suiviPedagogique.matierePrincipale' => 'Main subject',
-			_ => null,
-		} ?? switch (path) {
 			'suiviPedagogique.matiereSecondaire' => 'Secondary subject',
 			'suiviPedagogique.depuis' => 'In this stage since',
 			'suiviPedagogique.dateJour' => ({required Object mois, required Object numero, required Object annee}) => '${mois} ${numero}, ${annee}',
@@ -49699,6 +49737,8 @@ extension on TraductionsEn {
 			'onboarding.genre.garcon' => 'A boy',
 			'onboarding.genre.fille' => 'A girl',
 			'onboarding.genre.reponse' => 'Thank you. Classes are formed by gender.',
+			_ => null,
+		} ?? switch (path) {
 			'onboarding.famille.ditEncore' => ({required Object prenom}) => 'Here is ${prenom}. Let\'s move on to the next child.',
 			'onboarding.famille.ditSeul' => ({required Object prenom}) => 'Nice to meet you, ${prenom}. Now let\'s talk about your level.',
 			'onboarding.famille.dit' => 'Here is your family. Now let\'s talk about each one\'s level.',
@@ -49718,8 +49758,6 @@ extension on TraductionsEn {
 			'onboarding.niveau.il.debut' => 'He is starting with the letters',
 			'onboarding.niveau.il.aide' => 'He recognises the letters',
 			'onboarding.niveau.il.lente' => 'He reads slowly',
-			_ => null,
-		} ?? switch (path) {
 			'onboarding.niveau.il.courante' => 'He already reads the Quran',
 			'onboarding.niveau.il.memo' => 'He has already memorised a part',
 			'onboarding.niveau.elle.debut' => 'She is starting with the letters',
@@ -50213,6 +50251,8 @@ extension on TraductionsEn {
 			'ge.equipe.refus.responsable_invalide' => 'This collaborator cannot see students: they cannot be given a file.',
 			'ge.equipe.refus.deja_decide' => 'Someone else has just decided. Reload the page to see who.',
 			'ge.equipe.refus.deja_decide_par' => ({required Object par}) => '${par} has just decided. Reload the page to see the result.',
+			_ => null,
+		} ?? switch (path) {
 			'ge.equipe.refus.motif_requis' => 'Write a reason of at least 3 characters.',
 			'ge.equipe.refus.cle_deja_utilisee' => 'This request was already used for something else. Try again.',
 			'ge.equipe.refus.introuvable' => 'This person or file no longer exists.',
@@ -50232,8 +50272,6 @@ extension on TraductionsEn {
 			'ge.equipe.refus.genre_inconnu' => 'This person\'s gender is unknown: a mission is held on their side. Complete their account first.',
 			'ge.equipe.capacites.rubriques.inscriptions.titre' => 'Registrations',
 			'ge.equipe.capacites.rubriques.inscriptions.voir.titre' => 'See the requests',
-			_ => null,
-		} ?? switch (path) {
 			'ge.equipe.capacites.rubriques.inscriptions.voir.aide' => 'Read registration requests, interrupted registrations and refusals.',
 			'ge.equipe.capacites.rubriques.inscriptions.decider.titre' => 'Decide a registration',
 			'ge.equipe.capacites.rubriques.inscriptions.decider.aide' => 'Accept, refuse, undo a decision, or accept and place in a class.',
@@ -50727,6 +50765,8 @@ extension on TraductionsEn {
 			'ge.inscriptions.ecrire.titre' => ({required Object nom}) => 'Write an e‑mail to ${nom}',
 			'ge.inscriptions.ecrire.contexte' => 'A free e‑mail sent to the family\'s address. The request does not change.',
 			'ge.inscriptions.ecrire.sujet' => 'E‑mail subject',
+			_ => null,
+		} ?? switch (path) {
 			'ge.inscriptions.ecrire.message' => 'E‑mail text',
 			'ge.inscriptions.ecrire.envoyer' => 'Send the e‑mail',
 			'ge.inscriptions.ecrire.groupe' => ({required Object n}) => 'One e‑mail for ${n} requests',
@@ -50746,8 +50786,6 @@ extension on TraductionsEn {
 			'ge.placement.placeUne' => '1 free place',
 			'ge.placement.avec' => ({required Object nom}) => 'With ${nom}',
 			'ge.placement.sansEnseignant' => 'Waiting for a teacher',
-			_ => null,
-		} ?? switch (path) {
 			'ge.placement.creneau' => ({required Object jour, required Object heure}) => '${jour} at ${heure}:00',
 			'ge.placement.bloque' => 'Placement not possible',
 			'ge.placement.conforme' => 'Placement allowed',
@@ -51241,6 +51279,8 @@ extension on TraductionsEn {
 			'ge.personnes.precedent' => 'Previous',
 			'ge.personnes.suivant' => 'Next',
 			'ge.personnes.retourListe' => 'Back to the list',
+			_ => null,
+		} ?? switch (path) {
 			'ge.personnes.reessayer' => 'Try again',
 			'ge.personnes.ouvrirPersonne' => ({required Object nom}) => 'Open ${nom}',
 			'ge.personnes.ageAnnee' => ({required Object annee}) => 'born in ${annee}',
@@ -51260,8 +51300,6 @@ extension on TraductionsEn {
 			'nomsDoubles.corrigerPrenom' => ({required Object propose}) => 'Correct to "${propose}"',
 			'nomsDoubles.corrigerPrenomDetail' => ({required Object propose}) => 'The first name becomes "${propose}".',
 			'nomsDoubles.ouiPrenomSeul' => 'Yes, first name only',
-			_ => null,
-		} ?? switch (path) {
 			'nomsDoubles.ouiPrenomSeulDetail' => ({required Object propose, required Object nom}) => 'The first name becomes "${propose}" and the family name stays "${nom}".',
 			'nomsDoubles.nonPrenomCompletSoi' => 'No, that is my full first name',
 			'nomsDoubles.nonPrenomCompletEnfant' => 'No, that is their full first name',

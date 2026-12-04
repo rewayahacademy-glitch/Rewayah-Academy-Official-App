@@ -210,6 +210,7 @@ abstract final class Supervision {
     required String message,
     Map<String, Object?> donnees = const <String, Object?>{},
   }) {
+    temoin?.call('miette', categorie, message, donnees);
     if (!_demarree) {
       return;
     }
@@ -234,6 +235,7 @@ abstract final class Supervision {
     required String message,
     Map<String, Object?> donnees = const <String, Object?>{},
   }) {
+    temoin?.call('avertissement', categorie, message, donnees);
     if (!_demarree) {
       return;
     }
@@ -250,6 +252,18 @@ abstract final class Supervision {
       ),
     );
   }
+
+  /// Tests seulement (C3 PHOTOS DU CHAT, revue adverse du 04/12, point 11) :
+  /// recoit chaque miette (`miette`) et chaque avertissement
+  /// (`avertissement`) au moment de leur emission, demarree ou non.
+  @visibleForTesting
+  static void Function(
+    String genre,
+    String categorie,
+    String message,
+    Map<String, Object?> donnees,
+  )?
+  temoin;
 
   static Future<SentryId?> declencherErreurDeTest() async {
     if (!_demarree) {
