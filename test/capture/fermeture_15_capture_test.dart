@@ -29,6 +29,16 @@
 //   coupure_ens,
 //   coupure_eleve     « La salle se ferme. » a la coupure, avant la sortie ;
 //   en anglais        cloche, cinq, compte_ens, compte_eleve, coupure_eleve.
+//
+// Revue adverse finale du 04/12 :
+//   (5) a 1280 et 1440 aussi, le bandeau et la carte du compte a rebours ne
+//       couvrent ni la carte du contenu de la lecon, ni un texte, ni un
+//       visage (place reservee au-dessus du contenu) ;
+//   (6) coupe_eleve monte comme la vraie page a la coupure, sans heure ;
+//       toute heure de fin dite est 18:00, jamais 18:15 ;
+//   (7) theme sombre (`_sombre`), en francais et en arabe : cloche, cinq,
+//       compte_eleve, compte_ens, coupure_ens, coupure_eleve, coupe_ens,
+//       coupe_eleve.
 // L'ile de la salle reduite et l'ecran de fin hors ligne :
 // `fermeture_15_salle_reelle_capture_test.dart`.
 //
@@ -207,10 +217,9 @@ final List<_Scene> _scenes = <_Scene>[
     () => FinSeanceEnseignant(
       vue: DonneesSeanceDemo.vue(RoleSeance.enseignant, EtatDemoSalle.fin)
           .copyWith(
-            fin: FinSeance(
-              finA: _fin.add(const Duration(minutes: 15)),
-              cahierACompleter: true,
-            ),
+            // Revue adverse finale (6) : l'heure de la fin de la seance
+            // (18:00, la cloche), jamais celle de la coupure.
+            fin: FinSeance(finA: _fin, cahierACompleter: true),
           ),
       actions: ActionsSeance(onRetour: _rien, onNaviguer: (String _) {}),
       onOuvrirCahier: _rien,
@@ -224,17 +233,27 @@ final List<_Scene> _scenes = <_Scene>[
   ),
   (
     'coupe_eleve',
-    () => ResultatSeance(
-      issue: IssueSeance.terminee,
-      finA: _fin.add(const Duration(minutes: 15)),
-      onRetour: _rien,
-    ),
+    // Revue adverse finale (6) : comme la vraie page a la coupure
+    // (`_montrerFin(role, null)`) : aucune heure dite.
+    () => const ResultatSeance(issue: IssueSeance.terminee, onRetour: _rien),
     const Duration(minutes: 15),
     muette: false,
     guidee: false,
     reduit: false,
   ),
 ];
+
+/// Revue adverse finale (7) : le theme sombre, en francais et en arabe.
+const Set<String> _scenesSombres = <String>{
+  'cloche',
+  'cinq',
+  'compte_eleve',
+  'compte_ens',
+  'coupure_ens',
+  'coupure_eleve',
+  'coupe_ens',
+  'coupe_eleve',
+};
 
 /// Point 4 de 04:35 : au moins un etat en anglais.
 const Set<String> _scenesAnglaises = <String>{
@@ -255,6 +274,7 @@ Future<void> _prendre(
   bool muette = false,
   bool guidee = false,
   bool reduit = false,
+  ThemeMode theme = ThemeMode.light,
 }) async {
   fixerVueCapture(tester, cadre, densite);
   if (reduit) {
@@ -266,6 +286,7 @@ Future<void> _prendre(
   await tester.pumpWidget(
     hoteCapture(
       ecran,
+      themeMode: theme,
       interfaceMode: guidee ? InterfaceMode.enfant : InterfaceMode.standard,
       surcharges: <Override>[
         horlogeChronoProvider.overrideWithValue(() => instant),
@@ -287,14 +308,16 @@ Future<void> _prendre(
     expect(find.byKey(CoucheFinSeance.cleEntendreCloche), findsOneWidget);
   }
   _verifierVisages(tester);
+  _verifierHeures(tester);
   debugPrint('PNG ${await capturer(tester, nom)}');
   await tester.pumpWidget(const SizedBox());
 }
 
 /// Point 5 : la phrase de la fin ne cache aucun visage (cadre video de
-/// l'enseignant ou d'un eleve) : le centre de chaque cadre reste visible ;
-/// au telephone (arbitrage de 04:35, point 2), aucune tuile n'est recouverte,
-/// compte a rebours de l'enseignant compris.
+/// l'enseignant ou d'un eleve) ; au telephone (arbitrage de 04:35, point 2)
+/// puis a 1280 et 1440 (revue adverse finale du 04/12, point 5), aucun cadre
+/// n'est recouvert, ni la carte du contenu de la lecon, ni un texte de la
+/// salle, compte a rebours de l'enseignant compris.
 void _verifierVisages(WidgetTester tester) {
   final Finder bandeau = find.byWidgetPredicate(
     (Widget w) =>
@@ -304,10 +327,15 @@ void _verifierVisages(WidgetTester tester) {
         w.key == CoucheFinSeance.cleCoupure ||
         w.key == CoucheFinSeance.cleAvertissement,
   );
-  final bool telephone =
-      tester.view.physicalSize.width / tester.view.devicePixelRatio < 600;
   if (bandeau.evaluate().isEmpty) return;
-  final Rect b = tester.getRect(bandeau.first);
+  verifierRienSurLaLecon(tester, bandeau.first);
+}
+
+/// Echoue si le bandeau [bandeau] de la fin recouvre un visage (cadre video
+/// ou cercle du nom), la carte du contenu de la lecon ou un texte de la
+/// salle, a toutes les largeurs.
+void verifierRienSurLaLecon(WidgetTester tester, Finder bandeau) {
+  final Rect b = tester.getRect(bandeau);
   for (final Element e in find.byType(CadreVisage).evaluate()) {
     final RenderObject? r = e.renderObject;
     if (r is! RenderBox || !r.hasSize || r.size.isEmpty) continue;
@@ -315,7 +343,7 @@ void _verifierVisages(WidgetTester tester) {
       find.byElementPredicate((Element x) => x == e),
     );
     expect(
-      telephone ? b.overlaps(visage) : b.contains(visage.center),
+      b.overlaps(visage),
       isFalse,
       reason: 'la phrase de fin $b cache le visage $visage',
     );
@@ -339,9 +367,28 @@ void _verifierVisages(WidgetTester tester) {
       reason: 'la phrase de fin $b cache le visage $cercle',
     );
   }
-  // Arbitrage du 04/12, 05:20 (b) : au telephone, la phrase de fin ne
-  // recouvre aucun texte de la salle, premiere ligne du contenu comprise.
-  if (telephone) verifierBandeauSansTexteDessous(tester, bandeau.first);
+  // Arbitrage du 04/12, 05:20 (b), etendu a l'ordinateur (revue adverse
+  // finale, point 5) : la phrase de fin ne recouvre aucun texte de la salle,
+  // premiere ligne du contenu comprise.
+  verifierBandeauSansTexteDessous(tester, bandeau);
+}
+
+/// Revue adverse finale (6) : la seule heure de fin dite est celle de la fin
+/// de la seance (18:00), jamais celle de la coupure (18:15), sur les ecrans
+/// de fin (l'heure de la coupure reste dite avant, « La salle ferme a »).
+void _verifierHeures(WidgetTester tester) {
+  if (find.byType(ResultatSeance).evaluate().isEmpty &&
+      find.byType(FinSeanceEnseignant).evaluate().isEmpty) {
+    return;
+  }
+  for (final Element e in find.byType(RichText).evaluate()) {
+    final String texte = (e.widget as RichText).text.toPlainText();
+    expect(
+      texte.contains('18:15') && !texte.contains('18:00'),
+      isFalse,
+      reason: 'heure de la coupure dite comme heure de fin : « $texte »',
+    );
+  }
 }
 
 /// Echoue si un texte de la salle, hors du bandeau [bandeau], passe sous lui.
@@ -407,21 +454,30 @@ void main() {
           continue;
         }
         for (final (Size cadre, double densite, String largeur) in _cadres) {
-          final String nom = 'fermeture15_${scene}_${largeur}_${langue.name}';
-          testWidgets(nom, (WidgetTester tester) async {
-            await tester.runAsync(() => LocaleSettings.setLocale(langue));
-            await _prendre(
-              tester,
-              nom,
-              ecran(),
-              apres,
-              cadre: cadre,
-              densite: densite,
-              muette: muette,
-              guidee: guidee,
-              reduit: reduit,
-            );
-          });
+          for (final ThemeMode theme in <ThemeMode>[
+            ThemeMode.light,
+            if (langue != AppLocale.en && _scenesSombres.contains(scene))
+              ThemeMode.dark,
+          ]) {
+            final String sombre = theme == ThemeMode.dark ? '_sombre' : '';
+            final String nom =
+                'fermeture15_${scene}_$largeur${sombre}_${langue.name}';
+            testWidgets(nom, (WidgetTester tester) async {
+              await tester.runAsync(() => LocaleSettings.setLocale(langue));
+              await _prendre(
+                tester,
+                nom,
+                ecran(),
+                apres,
+                cadre: cadre,
+                densite: densite,
+                muette: muette,
+                guidee: guidee,
+                reduit: reduit,
+                theme: theme,
+              );
+            });
+          }
         }
       }
     }
