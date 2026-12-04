@@ -424,3 +424,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 23:04Z : 69054c6c (#841) : Vercel success (22:59Z), Edge success. 92f0b014 (#839) : Edge success. e1b248ce (#840) : Edge success, Vercel en cours.
 
 - 23:08Z (pilote) : migration 20261210216000 (#840) installée en production vers 23:00Z et vérifiée (16 fonctions au md5 « après », mes_groupes_v c020cec3, 2 colonnes minute_local).
+
+- 23:13Z : e1b248ce (#840) : Vercel success (23:11Z). #842 c9708bea (docs seulement) LIVRABLE. Signalé.
