@@ -111,11 +111,13 @@ Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent d�
   deux reprises qui se chevauchent n'appliquent qu'à la fin de la dernière (compteur). Une application de plus de 8 s n'est pas
   annulée : la file attend sa fin réelle (30 s au plus, le temps d'une demande de permission), puis relit l'état voulu seulement s'il a changé depuis son lancement (scène, lien, premier plan) et qu'aucune application
   n'attend déjà : une caméra prise par une autre application n'est pas retentée en boucle ; deux
-  applications ne se croisent jamais. Une coupure n'est levée qu'après une caméra effectivement rouverte.
+  applications ne se croisent jamais. ~~Une coupure n'est levée qu'après une caméra effectivement rouverte.~~ Remplacé le 04/12
+  (ci-dessous) : une reprise qui échoue lève la coupure et n'est jamais retentée seule.
 - **La caméra rendue après une reconnexion complète** : une coupure qui finit sans salle est levée par le pilote
   (`IssueCameraSobre.renduePlusTard`), et la politique est relue à la fin de la reprise et après `RoomReconnectedEvent`.
 - **La sortie remet tout** : la scène revient à l'ordinaire avec la coupure ; l'écran compare sa scène à celle du moteur.
-- **Une application à la fois** : toutes passent par une file (`CoordinationSobre.faire`).
+- ~~**Une application à la fois** : toutes passent par une file (`CoordinationSobre.faire`).~~ Remplacé le 04/12 : deux files
+  et un passage immédiat (ci-dessous).
 - **Le rendu vidéo gardé** (revue de la PR #806) : `renduVideo` rend le même widget tant que la piste d'une identité est le même
   objet (`CacheRendus`) ; il est oublié au départ du participant, quand sa piste vidéo est dépubliée ou désabonnée, quand la
   politique ne la fait plus recevoir, à la fermeture de la salle (reprise) et à la sortie. La clé `piste.sid` ne distingue pas un
@@ -124,6 +126,28 @@ Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent d�
 - **« Instable » compte comme ouvert** : la salle y est connectée, seul le lien est mauvais (le SDK ne se reconnecte pas), et c'est
   précisément là que le repli du réseau baisse les vidéos ; le retenir aurait bloqué ce repli. Seuls `reconnexion`, la reprise
   complète et l'échec retiennent l'application.
+
+## Revue adverse finale du pilote (04/12/2026, 05:25), règles tranchées et codées
+
+1. **La voix d'abord, sans file.** Le repli du réseau (couche basse, puis désabonnement) et l'« audio seul » choisi par la personne
+   s'appliquent **tout de suite**, hors de toute file (`CoordinationSobre.toutDeSuite`), comme sur `main` : jamais derrière une
+   reprise de caméra qui attend une invite.
+2. **Deux files distinctes.** Une pour la caméra locale (`CoordinationSobre.faire`), une pour les abonnements et la qualité des
+   vidéos reçues (`faireVideos`). Une invite caméra ouverte ne retient plus aucun désabonnement.
+3. **Entretiens.** Chez le candidat et l'intervieweur (`AccesSalle.rolesEntretien`), la vidéo reçue est `haute` des deux côtés ;
+   seul le repli du réseau (ou l'« audio seul ») la baisse. Le rôle de qui regarde suffit (il vient du jeton signé).
+4. **Une coupure automatique n'arrête plus la capture.** Partage, tableau, onglet caché, page quittée : la piste passe en
+   sourdine (`stopCameraCaptureOnMute: false`, livekit_client 2.12.0), plus aucune image ne part, mais la capture continue ; la
+   reprise lève la sourdine sans `getUserMedia`, donc sans invite, et le micro n'attend plus derrière elle dans la file de
+   publication du SDK. Une coupure demandée par la personne (bouton Caméra, « audio seul ») arrête la capture comme avant (voyant
+   éteint), même si la piste était déjà en sourdine (la piste est alors retirée). Une reprise automatique qui échoue quand même
+   (capture arrêtée par le système, caméra prise) lève la coupure tout de suite et **n'est plus jamais retentée seule** (ni au
+   changement de scène, ni par le repli, ni par une reprise de la salle) : la personne voit sa caméra éteinte, la pilule
+   d'échec de caméra déjà existante dit la cause, et le bouton Caméra la rallume d'un geste.
+   **Conséquence visible, à dire au directeur** : pendant une coupure automatique, le voyant de la caméra (ou le point vert
+   d'iOS) reste allumé, puisque la capture continue ; aucune image ne part pour autant.
+5. **Contre-épreuves au niveau de la page** (`test/features/salle/video_sobre_salle_test.dart`) : la parole donnée et le tableau,
+   avec la vraie `SallePage`.
 
 ## Ce qui est codé le 03/12/2026 (lot C2, branche `claude/jolly-turing-urmofs-c2-video`)
 
@@ -167,8 +191,14 @@ Sur le forfait Ship (250 Go descendants par mois) : ≈ 65 séances avant, ≈ 1
 écrans (gain en plus), les élèves au téléphone dont la vignette montre l'enseignant et non le récitant (`adaptiveStream` suspend
 alors la piste du récitant : gain en plus), un enseignant qui rallume sa caméra pendant le support (gain en moins).
 
-## Non prouvé, à vérifier sur appareil (03/12/2026)
+## Non prouvé, à vérifier sur appareil (03/12/2026, mis à jour le 04/12/2026)
 
-- Safari (WebKit, iPhone et Mac) : couper puis rouvrir la caméra pendant un partage et au retour d'arrière-plan.
-- Safari et Firefox : la permission de la caméra redemandée à la réouverture (`setCameraEnabled(true)` après une coupure).
+- **La reprise sur Safari et Firefox n'est toujours pas prouvée sur un appareil réel.** Depuis le 04/12 (point 4 ci-dessus), la
+  reprise après une coupure automatique ne redemande plus la caméra : elle lève la sourdine d'une capture qui tourne encore. Ceci
+  est prouvé contre un faux SDK seulement ; le point reste à prouver par le directeur en séance : Safari (iPhone, Mac, PWA iOS) et
+  Firefox, un partage puis sa fin, et un onglet caché puis rouvert, sans aucune invite et sans attente du micro.
+- Safari iOS (PWA) en arrière-plan : le système peut arrêter la capture lui-même ; la reprise refait alors un `getUserMedia`, et un
+  échec n'est plus retenté (la personne rallume d'un geste). Non prouvé sur appareil.
+- Le voyant de la caméra reste allumé pendant une coupure automatique (capture gardée) : à confirmer comme acceptable par le
+  directeur.
 - `rePublishAllTracks` du SDK (reprise complète du lien) avec la caméra coupée par le pilote : elle ne doit pas revenir seule.

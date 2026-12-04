@@ -5,8 +5,9 @@
 // Chaque cas est prouve a la frontiere du SDK : une piste que personne ne
 // doit recevoir est DESABONNEE (`desabonner`, qui envoie au serveur
 // `UpdateSubscription(subscribe: false)` dans le moteur), une camera coupee
-// l'est par `regler(allumee: false)` (la capture s'arrete). Le son n'est
-// jamais touche.
+// l'est par `mettreEnSourdine` (plus aucune image ne part, la capture
+// continue : la reprise ne redemande jamais la camera). Le son n'est jamais
+// touche.
 
 import 'dart:async';
 
@@ -15,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/video_camarades.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/video/video_sobre.dart';
 
 class _Piste implements PisteDistante {
@@ -114,7 +116,6 @@ Future<List<_Piste>> _vue(
 const QualiteVideoRecue _h = QualiteVideoRecue.haute;
 const QualiteVideoRecue _b = QualiteVideoRecue.basse;
 
-/// Une fausse camera locale.
 /// Une camera que le navigateur refuse de rouvrir, a la demande.
 class _CameraQuiRefuse implements CameraLocale {
   @override
@@ -122,10 +123,16 @@ class _CameraQuiRefuse implements CameraLocale {
 
   bool refuse = false;
 
+  int reprises = 0;
+
   @override
-  Future<void> regler({required bool allumee}) async {
-    if (allumee && refuse) throw StateError('permission redemandee');
-    this.allumee = allumee;
+  Future<void> mettreEnSourdine() async => allumee = false;
+
+  @override
+  Future<void> reprendre() async {
+    reprises++;
+    if (refuse) throw StateError('NotAllowedError');
+    allumee = true;
   }
 }
 
@@ -153,23 +160,193 @@ class _LecteurEtat extends State<_Lecteur> {
   }
 }
 
+/// Une fausse camera locale, comme le SDK : la sourdine garde la capture ;
+/// la reprise ne refait un `getUserMedia` que si la capture est arretee.
 class _Camera implements CameraLocale {
-  _Camera({this.allumee = true});
+  _Camera({this.allumee = true}) : capture = allumee;
 
   @override
   bool allumee;
 
+  /// La capture tourne (le voyant de la camera est allume).
+  bool capture;
+
+  /// Les `getUserMedia` (chacun peut rouvrir une invite).
+  int getUserMedia = 0;
+
   final List<bool> appels = <bool>[];
 
   @override
-  Future<void> regler({required bool allumee}) async {
-    appels.add(allumee);
-    this.allumee = allumee;
+  Future<void> mettreEnSourdine() async {
+    appels.add(false);
+    allumee = false;
+  }
+
+  @override
+  Future<void> reprendre() async {
+    appels.add(true);
+    if (!capture) {
+      getUserMedia++;
+      capture = true;
+    }
+    allumee = true;
+  }
+}
+
+/// L'acces d'un [role] qui publie son image.
+AccesSalle _acces(String role) => AccesSalle(
+  urlServeur: 'wss://exemple.invalid',
+  jeton: 'jeton.signe',
+  nomSalle: 'r_0123456789abcdef0123456789abcdef',
+  fournisseur: FournisseurVideo.cloud,
+  role: role,
+  capacites: const CapacitesSalle(
+    peutPublier: true,
+    peutPublierVideo: true,
+    peutPublierDonnees: true,
+    peutRecevoir: true,
+    invisible: false,
+  ),
+  expireLe: DateTime.now().add(const Duration(minutes: 10)),
+);
+
+/// Une camera dont la reprise attend une invite qui ne vient jamais
+/// (getUserMedia sans geste, autorisation « une seule fois »).
+class _CameraBloquee implements CameraLocale {
+  @override
+  bool allumee = true;
+
+  final Completer<void> invite = Completer<void>();
+
+  bool repriseLancee = false;
+
+  @override
+  Future<void> mettreEnSourdine() async => allumee = false;
+
+  @override
+  Future<void> reprendre() {
+    repriseLancee = true;
+    return invite.future;
+  }
+}
+
+/// Le SDK vu de la camera ET du micro : une seule file de publication
+/// (`_publishRunner` de livekit_client 2.12.0) ; un getUserMedia y attend
+/// une invite qui ne vient jamais.
+class _SdkAUneFile implements CameraLocale {
+  Future<void> _file = Future<void>.value();
+
+  @override
+  bool allumee = true;
+
+  bool capture = true;
+
+  int getUserMedia = 0;
+
+  /// Simule un SDK qui arreterait la capture a chaque sourdine (le defaut
+  /// `stopCameraCaptureOnMute: true`, contre-epreuve).
+  bool arreteALaSourdine = false;
+
+  Future<void> _passer(Future<void> Function() t) {
+    final Future<void> suite = _file.then((_) => t());
+    _file = suite.catchError((Object _) {});
+    return suite;
+  }
+
+  @override
+  Future<void> mettreEnSourdine() => _passer(() async {
+    allumee = false;
+    if (arreteALaSourdine) capture = false;
+  });
+
+  @override
+  Future<void> reprendre() => _passer(() async {
+    if (!capture) {
+      getUserMedia++;
+      await Completer<void>().future;
+    }
+    allumee = true;
+  });
+
+  /// Le geste du micro, dans la meme file.
+  Future<void> micro() => _passer(() async {});
+}
+
+/// Laisse passer les microtaches et les futures immediats.
+Future<void> _laisser() async {
+  for (int i = 0; i < 20; i++) {
+    await Future<void>.delayed(Duration.zero);
   }
 }
 
 void main() {
   group('qui recoit quelle video', () {
+    test('point 3 : en entretien, la video recue est haute des deux cotes, '
+        'sauf repli du reseau', () {
+      for (final (String moi, String autre) in <(String, String)>[
+        ('candidat', 'intervieweur'),
+        ('intervieweur', 'candidat'),
+        // Metadonnees absentes : le role de l'autre est inconnu.
+        ('candidat', ''),
+        ('intervieweur', ''),
+      ]) {
+        expect(
+          qualiteVideoRecue(
+            roleLocal: moi,
+            roleDistant: autre,
+            identite: 'x',
+            parole: null,
+          ),
+          QualiteVideoRecue.haute,
+          reason: '$moi regarde $autre',
+        );
+        expect(
+          qualiteVideoRecue(
+            roleLocal: moi,
+            roleDistant: autre,
+            identite: 'x',
+            parole: null,
+            plafond: QualiteVideoRecue.basse,
+          ),
+          QualiteVideoRecue.basse,
+          reason: 'lien mediocre',
+        );
+        expect(
+          qualiteVideoRecue(
+            roleLocal: moi,
+            roleDistant: autre,
+            identite: 'x',
+            parole: null,
+            plafond: QualiteVideoRecue.aucune,
+          ),
+          QualiteVideoRecue.aucune,
+          reason: 'lien perdu ou audio seul',
+        );
+        expect(
+          qualiteVideoRecue(
+            roleLocal: moi,
+            roleDistant: autre,
+            identite: 'x',
+            parole: null,
+            horsEcran: true,
+          ),
+          QualiteVideoRecue.aucune,
+          reason: 'hors de l\'ecran',
+        );
+      }
+      // Hors entretien, rien ne change : le controleur voit un eleve en
+      // couche basse.
+      expect(
+        qualiteVideoRecue(
+          roleLocal: 'masked_controller',
+          roleDistant: 'student',
+          identite: 'e1',
+          parole: null,
+        ),
+        QualiteVideoRecue.basse,
+      );
+    });
+
     test('rien de special : l\'eleve voit l\'enseignant ; l\'enseignant voit '
         'les eleves en couche basse', () async {
       final List<_Piste> eleve = await _vue('student', moi: 'e1');
@@ -1016,8 +1193,8 @@ void main() {
       expect(journal, <String>['voix', 'video']);
     });
 
-    test('un refus de rouvrir garde la coupure : la prochaine application '
-        'reessaie', () async {
+    test('point 4 : une reprise qui echoue leve la coupure tout de suite, '
+        'et rien n\'est retente aux changements de scene suivants', () async {
       final PiloteCameraSobre pilote = PiloteCameraSobre();
       final _CameraQuiRefuse camera = _CameraQuiRefuse();
       await pilote.appliquer(
@@ -1027,17 +1204,6 @@ void main() {
         camera: camera,
       );
       camera.refuse = true;
-      await expectLater(
-        pilote.appliquer(
-          roleLocal: 'teacher',
-          partage: false,
-          horsEcran: false,
-          camera: camera,
-        ),
-        throwsStateError,
-      );
-      expect(pilote.coupeeAuto, isTrue);
-      camera.refuse = false;
       expect(
         await pilote.appliquer(
           roleLocal: 'teacher',
@@ -1045,10 +1211,83 @@ void main() {
           horsEcran: false,
           camera: camera,
         ),
-        IssueCameraSobre.rendue,
+        IssueCameraSobre.echouee,
       );
       expect(pilote.coupeeAuto, isFalse);
-      expect(camera.allumee, isTrue);
+      expect(pilote.raison, isNull);
+      expect(pilote.erreurReprise, isA<StateError>());
+      expect(camera.reprises, 1);
+      // Les scenes suivantes (meme une ou le navigateur accepterait) : la
+      // camera reste eteinte, la personne la rallume d'un geste.
+      camera.refuse = false;
+      for (final bool partage in <bool>[false, true, false, false]) {
+        expect(
+          await pilote.appliquer(
+            roleLocal: 'teacher',
+            partage: partage,
+            horsEcran: false,
+            camera: camera,
+          ),
+          IssueCameraSobre.rien,
+        );
+      }
+      expect(camera.reprises, 1);
+      expect(camera.allumee, isFalse);
+    });
+
+    test('point 4 : une coupure de partage suivie d\'une reprise ne fait '
+        'aucun getUserMedia ; hors de l\'ecran non plus', () async {
+      final PiloteCameraSobre pilote = PiloteCameraSobre();
+      final _Camera camera = _Camera();
+      for (final ({bool partage, bool horsEcran}) coupure
+          in <({bool partage, bool horsEcran})>[
+            (partage: true, horsEcran: false),
+            (partage: false, horsEcran: true),
+            (partage: true, horsEcran: true),
+          ]) {
+        expect(
+          await pilote.appliquer(
+            roleLocal: 'teacher',
+            partage: coupure.partage,
+            horsEcran: coupure.horsEcran,
+            camera: camera,
+          ),
+          IssueCameraSobre.coupee,
+        );
+        expect(camera.allumee, isFalse, reason: 'aucune image ne part');
+        expect(camera.capture, isTrue, reason: 'la capture continue');
+        expect(
+          await pilote.appliquer(
+            roleLocal: 'teacher',
+            partage: false,
+            horsEcran: false,
+            camera: camera,
+          ),
+          IssueCameraSobre.rendue,
+        );
+        expect(camera.allumee, isTrue);
+      }
+      expect(camera.getUserMedia, 0);
+    });
+
+    test('point 4 : la reprise du SDK leve la sourdine sans getUserMedia '
+        'tant que la capture tourne', () {
+      expect(
+        repriseCamera(publiee: true, muette: true, captureActive: true),
+        RepriseCameraSdk.leverSourdine,
+      );
+      expect(
+        repriseCamera(publiee: true, muette: true, captureActive: false),
+        RepriseCameraSdk.ouvrirCapture,
+      );
+      expect(
+        repriseCamera(publiee: false, muette: true, captureActive: false),
+        RepriseCameraSdk.ouvrirCapture,
+      );
+      expect(
+        repriseCamera(publiee: true, muette: false, captureActive: true),
+        RepriseCameraSdk.rien,
+      );
     });
 
     test('la sortie oublie ce qui attendait', () async {
@@ -1059,6 +1298,158 @@ void main() {
       await c.faire(() async {});
       c.remettre();
       expect(c.enAttente, isFalse);
+    });
+  });
+
+  group('la voix d\'abord, deux files (revue du pilote du 04/12)', () {
+    late LiveKitSessionProvider moteur;
+    late List<_Piste> pistes;
+
+    setUp(() {
+      moteur = LiveKitSessionProvider();
+      pistes = _salle();
+    });
+
+    tearDown(() => moteur.quitter());
+
+    /// La camera de l'enseignant coupee par un partage, puis sa reprise
+    /// bloquee dans la file de la camera.
+    Future<_CameraBloquee> repriseBloquee() async {
+      final _CameraBloquee camera = _CameraBloquee();
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: camera,
+        pistes: () => pistes,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await _laisser();
+      expect(camera.allumee, isFalse);
+      moteur.reglerSceneVideo(SceneVideo.ordinaire);
+      await _laisser();
+      expect(camera.repriseLancee, isTrue);
+      expect(camera.invite.isCompleted, isFalse);
+      return camera;
+    }
+
+    test('point 1 : une reprise de camera bloquee, puis un lien perdu : le '
+        'desabonnement part sans attendre', () async {
+      await repriseBloquee();
+      expect(_recues(pistes), isNotEmpty);
+      await moteur.mesurerLienPourTest(QualiteLien.perdue);
+      await _laisser();
+      expect(_recues(pistes), isEmpty);
+      _sonIntact(pistes);
+    });
+
+    test('point 1 : une reprise de camera bloquee, puis un lien mediocre : '
+        'la couche basse part sans attendre', () async {
+      // Chez l'eleve : l'enseignant est recu en haute.
+      final _CameraBloquee camera = _CameraBloquee();
+      moteur.brancherPourTest(
+        acces: _acces('student'),
+        camera: camera,
+        pistes: () => pistes,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(salleAffichee: false));
+      await _laisser();
+      moteur.reglerSceneVideo(SceneVideo.ordinaire);
+      await _laisser();
+      expect(camera.repriseLancee, isTrue);
+      expect(_recues(pistes)['t1'], QualiteVideoRecue.haute);
+      await moteur.mesurerLienPourTest(QualiteLien.mediocre);
+      await _laisser();
+      expect(_recues(pistes)['t1'], QualiteVideoRecue.basse);
+      _sonIntact(pistes);
+    });
+
+    test('point 1 : une reprise de camera bloquee, puis « audio seul » : '
+        'plus aucune video recue, sans attendre', () async {
+      await repriseBloquee();
+      await moteur.reglerAudioSeul(actif: true);
+      await _laisser();
+      expect(_recues(pistes), isEmpty);
+      _sonIntact(pistes);
+    });
+
+    test('point 2 : une invite camera ouverte ne retient jamais les '
+        'abonnements ; un document a l\'ecran desabonne les eleves tout de '
+        'suite', () async {
+      await repriseBloquee();
+      expect(_recues(pistes).keys, containsAll(<String>['e1', 'e2']));
+      moteur.reglerSceneVideo(
+        const SceneVideo(partage: true, vignettesSeulement: true),
+      );
+      await _laisser();
+      expect(_recues(pistes), <String, QualiteVideoRecue>{'t1': _h});
+      _sonIntact(pistes);
+    });
+
+    test('point 4 : apres une coupure de partage, la reprise ne refait aucun '
+        'getUserMedia, et le micro n\'attend jamais la camera', () async {
+      final _SdkAUneFile sdk = _SdkAUneFile();
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: sdk,
+        pistes: () => pistes,
+      );
+      for (int i = 0; i < 3; i++) {
+        moteur.reglerSceneVideo(const SceneVideo(partage: true));
+        await _laisser();
+        expect(sdk.allumee, isFalse);
+        moteur.reglerSceneVideo(SceneVideo.ordinaire);
+        await _laisser();
+        expect(sdk.allumee, isTrue);
+      }
+      expect(sdk.getUserMedia, 0);
+      bool microPasse = false;
+      unawaited(sdk.micro().then((_) => microPasse = true));
+      await _laisser();
+      expect(microPasse, isTrue);
+    });
+
+    test('point 4, contre-epreuve du faux SDK : une sourdine qui arreterait '
+        'la capture ferait attendre le micro derriere la camera', () async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..arreteALaSourdine = true;
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: sdk,
+        pistes: () => pistes,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await _laisser();
+      moteur.reglerSceneVideo(SceneVideo.ordinaire);
+      await _laisser();
+      expect(sdk.getUserMedia, 1);
+      bool microPasse = false;
+      unawaited(sdk.micro().then((_) => microPasse = true));
+      await _laisser();
+      expect(microPasse, isFalse);
+    });
+
+    test('point 4 : une reprise qui echoue dans le moteur n\'est plus '
+        'retentee, et l\'ecran recoit la phrase de l\'echec', () async {
+      final _CameraQuiRefuse camera = _CameraQuiRefuse()..refuse = true;
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: camera,
+        pistes: () => pistes,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await _laisser();
+      expect(moteur.raisonCoupureCamera, RaisonCoupureCamera.partage);
+      moteur.reglerSceneVideo(SceneVideo.ordinaire);
+      await _laisser();
+      expect(camera.reprises, 1);
+      expect(moteur.raisonCoupureCamera, isNull);
+      expect(moteur.erreurCameraEntree, contains('NotAllowedError'));
+      // Les scenes suivantes ne relancent rien.
+      camera.refuse = false;
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await _laisser();
+      moteur.reglerSceneVideo(SceneVideo.ordinaire);
+      await _laisser();
+      expect(camera.reprises, 1);
+      expect(camera.allumee, isFalse);
     });
   });
 

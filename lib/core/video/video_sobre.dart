@@ -11,7 +11,8 @@
 //
 // Le moteur (`LiveKitSessionProvider`) l'applique pour de vrai : il se
 // DESABONNE des pistes que personne ne doit recevoir et COUPE la camera
-// (la capture s'arrete, plus rien ne part). L'ecran (`videoMontree`) la lit
+// (piste en sourdine : plus rien ne part ; la capture continue, pour que la
+// reprise ne redemande jamais la camera, revue du pilote du 04/12). L'ecran (`videoMontree`) la lit
 // pour montrer l'avatar et le halo de la parole a la place de l'image.
 // Cacher une video ne suffit pas : une piste recue est payee, vue ou non.
 //
@@ -112,6 +113,12 @@ String? aLaParole({String? recitant, String? paroleDonnee}) {
 ///
 /// Dans l'ordre :
 /// 1. [horsEcran] (application en arriere-plan, autre ecran) : aucune ;
+/// 1 bis. un entretien (qui regarde est candidat ou intervieweur,
+///    [AccesSalle.rolesEntretien]) : haute, des deux cotes (revue du pilote
+///    du 04/12 : un entretien juge un visage, jamais en 320x180) ; seul le
+///    [plafond] (repli du reseau, « audio seul ») la baisse. Le role de qui
+///    regarde suffit : il vient du jeton signe, quand celui de l'autre est
+///    lu dans des metadonnees qui peuvent manquer ;
 /// 2. l'enseignant qui conduit : haute (sa camera, coupee pendant un
 ///    partage, ne publie que s'il l'a rallumee lui-meme) ;
 /// 3. l'eleve qui a la parole ([parole] : recite ou main levee acceptee) :
@@ -138,6 +145,8 @@ QualiteVideoRecue qualiteVideoRecue({
   final QualiteVideoRecue decision;
   if (horsEcran) {
     decision = QualiteVideoRecue.aucune;
+  } else if (AccesSalle.rolesEntretien.contains(roleLocal)) {
+    decision = QualiteVideoRecue.haute;
   } else if (roleDistant == roleQuiConduit) {
     decision = QualiteVideoRecue.haute;
   } else if (parole != null && parole.isNotEmpty && identite == parole) {
@@ -209,12 +218,27 @@ abstract interface class VideoSobreDeLaSalle {
 }
 
 /// La camera locale vue par le pilote, sans SDK.
+///
+/// Revue du pilote du 04/12 (point 4) : une coupure AUTOMATIQUE ne coupe
+/// pas la capture. Arreter la capture obligeait la reprise a refaire un
+/// `getUserMedia` sans geste : sur Firefox (autorisation « une seule fois »)
+/// et sur la PWA iOS, une invite pouvait se rouvrir, et le micro attendait
+/// derriere elle dans la file de publication du SDK. Une piste en sourdine
+/// n'envoie aucune image : l'economie est la meme.
 abstract interface class CameraLocale {
   /// Vrai quand la camera publie.
   bool get allumee;
 
-  /// Allume ou coupe la camera (coupee : la capture s'arrete).
-  Future<void> regler({required bool allumee});
+  /// La coupure automatique : la piste passe en sourdine, plus aucune image
+  /// ne part, mais la capture continue (aucune invite a la reprise).
+  Future<void> mettreEnSourdine();
+
+  /// La reprise apres [mettreEnSourdine] : la sourdine est levee, sans
+  /// `getUserMedia` tant que la capture tourne encore. Une capture arretee
+  /// entre-temps (le systeme l'a reprise) est rouverte : c'est le seul cas
+  /// ou une invite peut revenir, et un echec n'est jamais retente
+  /// ([PiloteCameraSobre.appliquer]).
+  Future<void> reprendre();
 }
 
 /// Ce que [PiloteCameraSobre.appliquer] a fait.
@@ -228,6 +252,12 @@ enum IssueCameraSobre {
   /// La camera coupee d'elle-meme vient d'etre rendue.
   rendue,
 
+  /// La reprise a echoue (camera refusee, prise par une autre application) :
+  /// la coupure est levee et rien ne sera retente de soi-meme. La personne
+  /// voit sa camera eteinte, avec la phrase de l'echec, et la rallume d'un
+  /// geste avec le bouton Camera.
+  echouee,
+
   /// La coupure est finie, mais la camera ne peut pas etre rendue tout de
   /// suite (« audio seul », repli du reseau, droit retire) : le moteur la
   /// rendra a son heure. Aussi quand la coupure finit sans camera (salle
@@ -238,19 +268,39 @@ enum IssueCameraSobre {
 /// Les applications de LA politique, une a une, et jamais pendant une
 /// reconnexion (reprise du pilote, PR 804, 03/12/2026).
 ///
-/// - [faire] met une tache dans la file : deux applications ne se croisent
-///   jamais (camera coupee par l'une, rendue par l'autre) ;
+/// Revue du pilote du 04/12 (points 1 et 2) : DEUX files distinctes.
+///
+/// - [faire] : la file de la camera locale. Une reprise de camera peut
+///   attendre une invite (30 s au plus) : rien d'autre ne l'attend ;
+/// - [faireVideos] : la file des abonnements et de la qualite des videos
+///   recues. Elle ne depend jamais de la camera : un desabonnement part
+///   pendant qu'une invite camera est ouverte ;
+/// - [toutDeSuite] : hors de toute file, pour ce qui protege la voix (le
+///   repli du reseau, l'« audio seul » choisi par la personne) : le
+///   desabonnement et la couche basse partent sans attendre, comme avant le
+///   lot ;
+/// - dans chaque file, deux applications ne se croisent jamais ;
 /// - lien ferme ([lienOuvert] faux : reconnexion, salle en train de se
-///   rouvrir), la tache ne touche ni la camera ni les abonnements : elle est
-///   retenue, et [lienRouvert] applique tout ([appliquerTout]) au retour ;
+///   rouvrir), une tache ne touche ni la camera ni les abonnements : elle est
+///   retenue, et [lienRouvert] applique tout au retour ;
 /// - [auRetour] : au retour au premier plan, la voix d'abord, ensuite
-///   seulement la video.
+///   seulement la camera.
 class CoordinationSobre {
   CoordinationSobre({
     required this.lienOuvert,
     required this.appliquerTout,
+    Future<void> Function()? appliquerVideos,
     this.journal,
-  });
+  }) : appliquerVideos = appliquerVideos ?? _rien {
+    _camera = _FileSobre(this, attendVoix: true, reprise: () => appliquerTout);
+    _videos = _FileSobre(
+      this,
+      attendVoix: false,
+      reprise: () => this.appliquerVideos,
+    );
+  }
+
+  static Future<void> _rien() async {}
 
   /// Le journal de developpement (le type de l'erreur seul, jamais son
   /// texte).
@@ -259,8 +309,11 @@ class CoordinationSobre {
   /// Vrai quand la salle est connectee ou retablie.
   final bool Function() lienOuvert;
 
-  /// Toute la politique : la camera locale, puis les videos recues.
+  /// La politique de la camera locale (file [faire]).
   final Future<void> Function() appliquerTout;
+
+  /// La politique des videos recues (file [faireVideos]).
+  final Future<void> Function() appliquerVideos;
 
   /// Le temps maximal d'une application : une camera qui ne repond pas
   /// (permission redemandee, materiel bloque) ne fige jamais la file.
@@ -271,15 +324,14 @@ class CoordinationSobre {
   /// reprend, et l'etat voulu est relu a la fin reelle de la tache.
   static const Duration delaiPermission = Duration(seconds: 30);
 
-  Future<void> _fin = Future<void>.value();
+  late final _FileSobre _camera;
+  late final _FileSobre _videos;
+
   bool _enAttente = false;
 
   /// Le numero de l'etat voulu : il change a chaque changement de scene ou
   /// d'etat du lien ([changement]).
   int _generation = 0;
-
-  /// Les taches posees dans la file et pas encore commencees.
-  int _enFile = 0;
 
   /// La scene ou l'etat du lien a change : l'etat voulu n'est plus le meme.
   void changement() => _generation++;
@@ -291,60 +343,46 @@ class CoordinationSobre {
   /// Vrai quand une application attend la reouverture du lien.
   bool get enAttente => _enAttente;
 
-  /// Passe [tache] dans la file, ou la retient si le lien est ferme (ou la
-  /// voix en train de reprendre) quand vient son tour. Une tache en echec
-  /// ou trop longue ([delaiMaxTache]) est abandonnee ; la file continue.
-  Future<void> faire(Future<void> Function() tache) {
-    _enFile++;
-    final Future<void> suite = _fin.then((_) async {
-      _enFile--;
-      final int generation = _generation;
-      if (!lienOuvert() || _voixEnCours > 0) {
-        _enAttente = true;
-        return;
-      }
-      final Future<void> f = Future<void>.sync(tache);
-      try {
-        await f.timeout(delaiMaxTache);
-      } on TimeoutException {
-        // Le delai n'annule pas la tache (un getUserMedia continue) : la
-        // file attend sa fin reelle, [delaiPermission] au plus, pour que
-        // deux applications ne se croisent jamais. A sa fin reelle, l'etat
-        // voulu n'est relu que s'il a change depuis son lancement et
-        // qu'aucune tache n'attend deja de le faire : une camera qui echoue
-        // toujours lentement (prise par une autre application) n'est pas
-        // retentee en boucle.
-        journal?.call('video sobre : tache longue');
-        final Future<void> finReelle = f.catchError((Object _) {});
-        unawaited(
-          finReelle.whenComplete(() {
-            if (_generation != generation && _enFile == 0) {
-              unawaited(faire(appliquerTout));
-            }
-          }),
-        );
-        try {
-          await finReelle.timeout(delaiPermission - delaiMaxTache);
-        } on TimeoutException {
-          journal?.call('video sobre : tache abandonnee');
-        }
-      } catch (e) {
-        // Camera refusee, abonnement manque : la prochaine application
-        // reessaie ; la voix n'en depend jamais.
-        journal?.call('video sobre : echec ${e.runtimeType}');
-      }
-    });
-    _fin = suite;
-    return suite;
+  /// Passe [tache] dans la file de la camera, ou la retient si le lien est
+  /// ferme (ou la voix en train de reprendre) quand vient son tour. Une
+  /// tache en echec ou trop longue ([delaiMaxTache]) est abandonnee ; la
+  /// file continue.
+  Future<void> faire(Future<void> Function() tache) => _camera.faire(tache);
+
+  /// Passe [tache] dans la file des videos recues, qui n'attend jamais la
+  /// camera ; retenue seulement si le lien est ferme.
+  Future<void> faireVideos(Future<void> Function() tache) =>
+      _videos.faire(tache);
+
+  /// Applique [tache] tout de suite, hors de toute file (repli du reseau,
+  /// « audio seul ») ; rien si le lien est ferme (la reprise appliquera
+  /// tout). Une erreur est captee : la voix n'en depend jamais.
+  Future<void> toutDeSuite(Future<void> Function() tache) async {
+    if (!lienOuvert()) {
+      _enAttente = true;
+      return;
+    }
+    try {
+      await Future<void>.sync(tache);
+    } catch (e) {
+      journal?.call('video sobre : echec ${e.runtimeType}');
+    }
   }
+
+  Future<void> _toutAppliquer() => Future.wait(<Future<void>>[
+    faire(appliquerTout),
+    faireVideos(appliquerVideos),
+  ]);
 
   /// Le lien vient de s'ouvrir (connecte, retabli) : ce qui attendait est
   /// applique, en entier ; pendant la reprise de la voix, c'est elle qui
-  /// l'appliquera a sa fin ([voixDAbord]).
+  /// l'appliquera a sa fin ([voixDAbord]), et seules les videos recues
+  /// passent tout de suite.
   Future<void> lienRouvert() {
-    if (!_enAttente || _voixEnCours > 0) return Future<void>.value();
+    if (!_enAttente) return Future<void>.value();
+    if (_voixEnCours > 0) return faireVideos(appliquerVideos);
     _enAttente = false;
-    return faire(appliquerTout);
+    return _toutAppliquer();
   }
 
   /// La voix d'abord : [reprendreVoix] part tout de suite ; tant qu'elle
@@ -367,7 +405,7 @@ class CoordinationSobre {
     }
     if (_voixEnCours > 0) return;
     _enAttente = false;
-    await faire(appliquerTout);
+    await _toutAppliquer();
   }
 
   /// Retour au premier plan : la voix d'abord ([voixDAbord]).
@@ -376,6 +414,71 @@ class CoordinationSobre {
 
   /// Sortie de la salle : rien n'attend plus.
   void remettre() => _enAttente = false;
+}
+
+/// Une file de [CoordinationSobre] : ses taches passent une a une.
+class _FileSobre {
+  _FileSobre(this._c, {required this.attendVoix, required this.reprise});
+
+  final CoordinationSobre _c;
+
+  /// Vrai pour la camera : elle attend la fin de la reprise de la voix (le
+  /// SDK publie une piste a la fois).
+  final bool attendVoix;
+
+  /// L'application entiere de cette file, relue apres une tache longue.
+  final Future<void> Function() Function() reprise;
+
+  Future<void> _fin = Future<void>.value();
+
+  /// Les taches posees dans la file et pas encore commencees.
+  int _enFile = 0;
+
+  Future<void> faire(Future<void> Function() tache) {
+    _enFile++;
+    final Future<void> suite = _fin.then((_) async {
+      _enFile--;
+      final int generation = _c._generation;
+      if (!_c.lienOuvert() || (attendVoix && _c._voixEnCours > 0)) {
+        _c._enAttente = true;
+        return;
+      }
+      final Future<void> f = Future<void>.sync(tache);
+      try {
+        await f.timeout(CoordinationSobre.delaiMaxTache);
+      } on TimeoutException {
+        // Le delai n'annule pas la tache (un getUserMedia continue) : la
+        // file attend sa fin reelle, [CoordinationSobre.delaiPermission] au
+        // plus, pour que deux applications ne se croisent jamais. A sa fin
+        // reelle, l'etat voulu n'est relu que s'il a change depuis son
+        // lancement et qu'aucune tache n'attend deja de le faire : une
+        // camera qui echoue toujours lentement (prise par une autre
+        // application) n'est pas retentee en boucle.
+        _c.journal?.call('video sobre : tache longue');
+        final Future<void> finReelle = f.catchError((Object _) {});
+        unawaited(
+          finReelle.whenComplete(() {
+            if (_c._generation != generation && _enFile == 0) {
+              unawaited(faire(reprise()));
+            }
+          }),
+        );
+        try {
+          await finReelle.timeout(
+            CoordinationSobre.delaiPermission - CoordinationSobre.delaiMaxTache,
+          );
+        } on TimeoutException {
+          _c.journal?.call('video sobre : tache abandonnee');
+        }
+      } catch (e) {
+        // Camera refusee, abonnement manque : la prochaine application
+        // reessaie ; la voix n'en depend jamais.
+        _c.journal?.call('video sobre : echec ${e.runtimeType}');
+      }
+    });
+    _fin = suite;
+    return suite;
+  }
 }
 
 /// Le pilote de la camera locale : il la coupe d'elle-meme quand
@@ -387,6 +490,11 @@ class PiloteCameraSobre {
   bool _coupeeAuto = false;
   bool _rallumeePendantPartage = false;
   RaisonCoupureCamera? _raison;
+  Object? _erreurReprise;
+
+  /// L'erreur de la derniere reprise manquee ([IssueCameraSobre.echouee]),
+  /// pour la phrase de l'ecran ; `null` apres une reprise reussie.
+  Object? get erreurReprise => _erreurReprise;
 
   /// Vrai quand la camera est fermee par ce pilote (et non par la
   /// personne) : c'est lui qui la rendra.
@@ -424,7 +532,7 @@ class PiloteCameraSobre {
         // coupure quand le SDK la lui annonce.
         _coupeeAuto = true;
         _raison = raison;
-        await camera.regler(allumee: false);
+        await camera.mettreEnSourdine();
         return IssueCameraSobre.coupee;
       }
       if (_coupeeAuto) _raison = raison;
@@ -438,11 +546,18 @@ class PiloteCameraSobre {
       _raison = null;
       return IssueCameraSobre.renduePlusTard;
     }
-    // La coupure n'est levee qu'une fois la camera rouverte : un refus la
-    // garde, et la prochaine application reessaie.
-    await camera.regler(allumee: true);
+    // La coupure est levee AVANT la reprise, et pour de bon : une reprise
+    // qui echoue (revue du pilote du 04/12, point 4) n'est jamais retentee
+    // au changement de scene suivant ; la personne rallume d'un geste.
     _coupeeAuto = false;
     _raison = null;
+    _erreurReprise = null;
+    try {
+      await camera.reprendre();
+    } catch (e) {
+      _erreurReprise = e;
+      return IssueCameraSobre.echouee;
+    }
     return IssueCameraSobre.rendue;
   }
 

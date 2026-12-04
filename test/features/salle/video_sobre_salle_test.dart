@@ -17,9 +17,12 @@ import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/core/video/video_sobre.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle/seance_vivante.dart';
+import 'package:rewayah_academy/features/salle/synchro_salle.dart';
 
 import '../../capture/outil_capture.dart';
-import '../../support/harnais.dart' show FauxMoteurSalle;
+import '../../support/harnais.dart'
+    show FauxMoteurAvecRecitant, FauxMoteurSalle;
 import '../../support/salle_chrono.dart';
 
 const Key _cleHote = ValueKey<String>('hote-salle-sobre');
@@ -76,10 +79,13 @@ Future<_Salle> _monter(
   WidgetTester tester, {
   Size taille = const Size(412, 915),
   bool presenter = true,
+  String role = 'teacher',
+  FauxMoteurSalle? avec,
 }) async {
   fixerVueCapture(tester, taille, 1);
-  final FauxMoteurSalle moteur = FauxMoteurSalle()
+  final FauxMoteurSalle moteur = (avec ?? FauxMoteurSalle())
     ..avecImage.addAll(<String>{'t1', 'e1', 'e2'});
+  final bool enseignant = role == 'teacher';
   final ValueNotifier<bool> ouverte = ValueNotifier<bool>(true);
   addTearDown(ouverte.dispose);
   await tester.pumpWidget(
@@ -90,14 +96,14 @@ Future<_Salle> _monter(
         builder: (BuildContext _, bool salle, Widget? _) =>
             salle ? const SallePage(seanceId: 's1') : const SizedBox.expand(),
       ),
-      surcharges: surchargesSalleChrono('teacher', moteur, moderer: true),
+      surcharges: surchargesSalleChrono(role, moteur, moderer: enseignant),
     ),
   );
   await tester.pumpAndSettle();
   moteur
     ..publier(<ParticipantSalle>[
-      _qui('t1', 'teacher', local: true),
-      _qui('e1', 'student'),
+      _qui('t1', 'teacher', local: enseignant),
+      _qui('e1', 'student', local: !enseignant),
       _qui('e2', 'student'),
     ])
     ..publierQualite(QualiteLien.bonne);
@@ -192,6 +198,62 @@ void main() {
     expect(salle.moteur.sceneVideo, SceneVideo.ordinaire);
   });
 
+  testWidgets('point 5 : la parole donnee (main levee acceptee) passe de la '
+      'synchro de la salle a la scene du moteur', (WidgetTester tester) async {
+    final _Salle salle = await _monter(tester, presenter: false);
+    expect(salle.moteur.sceneVideo.paroleDonnee, isNull);
+    final SynchroSalle? synchro = seanceTenue(salle.controleur, 's1')?.synchro;
+    expect(synchro, isNotNull);
+    synchro!.diffuserParole(const ParoleSalle(profilId: 'e1', prenom: 'Yusuf'));
+    await tester.pumpAndSettle();
+    expect(salle.moteur.sceneVideo.paroleDonnee, 'e1');
+    // LA politique, sur la scene posee par la page : chez l'enseignant,
+    // seul e1 est recu (en haute), e2 ne l'est pas.
+    final SceneVideo scene = salle.moteur.sceneVideo;
+    QualiteVideoRecue recue(String identite) => qualiteVideoRecue(
+      roleLocal: 'teacher',
+      roleDistant: 'student',
+      identite: identite,
+      parole: aLaParole(paroleDonnee: scene.paroleDonnee),
+      vignettesSeulement: scene.vignettesSeulement,
+    );
+    expect(recue('e1'), QualiteVideoRecue.haute);
+    expect(recue('e2'), QualiteVideoRecue.aucune);
+
+    synchro.diffuserParole(null);
+    await tester.pumpAndSettle();
+    expect(salle.moteur.sceneVideo.paroleDonnee, isNull);
+    await salle.fin();
+  });
+
+  testWidgets('point 5 : le tableau ouvert par l\'enseignant est un partage, '
+      'et sa camera se coupe d\'elle-meme', (WidgetTester tester) async {
+    final _Salle salle = await _monter(
+      tester,
+      taille: const Size(1280, 800),
+      presenter: false,
+    );
+    expect(salle.moteur.sceneVideo.partage, isFalse);
+    await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
+    await tester.pumpAndSettle();
+    final SceneVideo scene = salle.moteur.sceneVideo;
+    expect(scene.partage, isTrue);
+    expect(scene.salleAffichee, isTrue);
+    expect(
+      coupureCamera(
+        roleLocal: 'teacher',
+        partage: scene.partage,
+        horsEcran: !scene.salleAffichee,
+      ),
+      RaisonCoupureCamera.partage,
+    );
+    // Le tableau referme : plus de partage, la camera est rendue.
+    await tester.tap(find.byKey(const ValueKey<String>('bouton-tableau')));
+    await tester.pumpAndSettle();
+    expect(salle.moteur.sceneVideo.partage, isFalse);
+    await salle.fin();
+  });
+
   group('captures (C2-VIDEO-SOBRE)', skip: sautSansCapture, () {
     for (final Size taille in const <Size>[
       Size(412, 915),
@@ -208,6 +270,57 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
         await capturerVue(tester, 'C2-VIDEO-SOBRE/enseignant_document_$nom');
+        await salle.fin();
+      });
+
+      testWidgets('vue de l\'eleve, document a l\'ecran : $nom', (
+        WidgetTester tester,
+      ) async {
+        final _Salle salle = await _monter(
+          tester,
+          taille: taille,
+          role: 'student',
+        );
+        expect(salle.moteur.sceneVideo.partage, isTrue);
+        await tester.pump(const Duration(milliseconds: 600));
+        await capturerVue(tester, 'C2-VIDEO-SOBRE/eleve_document_$nom');
+        await salle.fin();
+      });
+
+      testWidgets('recitation : seul le recitant en video : $nom', (
+        WidgetTester tester,
+      ) async {
+        final FauxMoteurAvecRecitant moteur = FauxMoteurAvecRecitant();
+        final _Salle salle = await _monter(
+          tester,
+          taille: taille,
+          presenter: false,
+          avec: moteur,
+        );
+        moteur.poserRecitant('e1');
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 600));
+        await capturerVue(tester, 'C2-VIDEO-SOBRE/recitation_$nom');
+        moteur.poserRecitant(null);
+        await salle.fin();
+      });
+
+      testWidgets('arabe, camera coupee pendant le partage : $nom', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+        final _Salle salle = await _monter(tester, taille: taille);
+        salle.moteur.direCoupureCamera(RaisonCoupureCamera.partage);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(find.text(t.videoSobre.cameraCoupeePartage), findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.byKey(_cleAnnonce))),
+          TextDirection.rtl,
+        );
+        await capturerVue(tester, 'C2-VIDEO-SOBRE/annonce_ar_$nom');
         await salle.fin();
       });
     }
