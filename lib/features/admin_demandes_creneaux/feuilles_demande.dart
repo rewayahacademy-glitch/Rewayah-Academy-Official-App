@@ -1,6 +1,7 @@
-/// CY-E1 : les feuilles des gestes sur une demande de creneau (voir la demande,
-/// proposer un autre creneau, fermer, inviter a choisir dans la vitrine, creer
-/// la classe). Le patron des gestes de la direction (GE) : capacite lue par le
+/// CY-E1 : les feuilles des gestes sur une demande de creneau (proposer un
+/// autre creneau, fermer, inviter a choisir dans la vitrine, creer la classe).
+/// CY-E2 (03/12/2026) : « Voir la demande » est une page
+/// (`demande_creneau_page.dart`) ; sa feuille est supprimee. Le patron des gestes de la direction (GE) : capacite lue par le
 /// serveur, motif ecrit, cle d'idempotence gardee pour toutes les pressions
 /// d'une feuille, refus dit en une phrase par son code ([phraseDuCode]), et
 /// « non confirme » quand le serveur ne repond pas (K-59, D5).
@@ -10,24 +11,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
-import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/offres/offre_horaire.dart' show LangueCours;
-import '../../core/offres/service_offres.dart';
-import '../../core/router/routes.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
-import '../../core/widgets/lien_fleche.dart';
-import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/selecteur_motif.dart';
-import 'libelles_demandes_creneaux.dart';
 
 /// Le message d'un geste qui n'aboutit pas : la phrase du code, le droit
 /// manquant, ou « non confirme ».
@@ -58,146 +51,6 @@ Widget echecFeuille(BuildContext context, String texte, String cle) => Padding(
     ),
   ),
 );
-
-// ---------------------------------------------------------------------------
-// Voir la demande : la prise en charge, une fois
-// ---------------------------------------------------------------------------
-
-/// Ouvre la demande. Une demande « a traiter » que le serveur permet de
-/// prendre est prise en charge une seule fois, a l'ouverture (§1 : « ouvrir la
-/// demande suffit »).
-Future<void> ouvrirDemande(
-  BuildContext context, {
-  required LigneDemandeCreneau ligne,
-  required VoidCallback onChange,
-}) => AppBottomSheet.ouvrir<void>(
-  context,
-  titre: t.cy.detail.titre(
-    dePrenom: deDevant(prenomEleve(ligne), cle: 'cy.detail.titre'),
-  ),
-  constructeur: (BuildContext _) =>
-      FeuilleDetailDemande(ligne: ligne, onChange: onChange),
-);
-
-/// Le detail d'une demande.
-class FeuilleDetailDemande extends ConsumerStatefulWidget {
-  /// Cree le detail.
-  const FeuilleDetailDemande({
-    required this.ligne,
-    required this.onChange,
-    super.key,
-  });
-
-  /// La demande.
-  final LigneDemandeCreneau ligne;
-
-  /// La liste a relire apres la prise en charge.
-  final VoidCallback onChange;
-
-  @override
-  ConsumerState<FeuilleDetailDemande> createState() => _EtatDetail();
-}
-
-class _EtatDetail extends ConsumerState<FeuilleDetailDemande> {
-  final String _cle = const Uuid().v4();
-  String? _retour;
-  bool _echoue = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final LigneDemandeCreneau l = widget.ligne;
-    if (l.etat == EtatCycle.aTraiter && l.peut('prendre_en_charge')) {
-      unawaited(_prendre());
-    }
-  }
-
-  Future<void> _prendre() async {
-    try {
-      await ref
-          .read(portDemandesCreneauxProvider)
-          .prendreEnCharge(widget.ligne.id, cle: _cle);
-      if (!mounted) return;
-      setState(() => _retour = t.cy.detail.prise);
-      widget.onChange();
-    } on Object catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _echoue = true;
-        _retour = e is GesteRefuse || e is CapaciteManquante
-            ? messageEchec(e)
-            : t.cy.detail.priseNonConfirmee;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final LigneDemandeCreneau l = widget.ligne;
-    final List<LangueCours> lues =
-        ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
-    final k = t.cy.ligne;
-    final List<(String, String)> lignes = <(String, String)>[
-      (k.eleve, nomEleve(l)),
-      if (l.titulaire case final String f) (k.famille, f),
-      (k.public, publicEnMots(l.public)),
-      (k.langue, langueEnMots(l.langue, lues)),
-      (
-        k.creneau,
-        l.creneauParis.isEmpty && l.creneauFamille.isEmpty
-            ? k.aucunCreneau
-            : creneauDeuxHeures(l.creneauParis, l.creneauFamille),
-      ),
-      (k.origine, sourceEnMots(l)),
-      (k.attente, attenteEnMots(l.attenteMinutes)),
-      if (l.priseEnCharge case final PriseEnCharge p when p.nom.isNotEmpty)
-        (
-          k.prisePar,
-          p.le == null
-              ? p.nom
-              : k.priseParLe(nom: p.nom, date: dateCourte(p.le!)),
-        ),
-      if (l.raison case final String r when r.trim().isNotEmpty)
-        (t.cy.detail.raison, r),
-    ];
-    return Column(
-      key: ValueKey<String>('cy-detail-${l.id}'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (final (String cle, String valeur) in lignes)
-          if (valeur.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: LigneCleValeur(cle: cle, valeur: valeur),
-            ),
-        if (_retour case final String r)
-          _echoue
-              ? echecFeuille(context, r, 'cy-detail-prise-${l.id}')
-              : Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.md),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      r,
-                      key: ValueKey<String>('cy-detail-prise-${l.id}'),
-                    ),
-                  ),
-                ),
-        Ecart.vLg,
-        LienFleche(
-          key: ValueKey<String>('cy-detail-dossier-${l.id}'),
-          libelle: t.cy.actions.dossier,
-          onPress: () {
-            final GoRouter? routeur = GoRouter.maybeOf(context);
-            Navigator.of(context).pop();
-            routeur?.push(Routes.adminPersonnesElevePour(l.eleveId));
-          },
-        ),
-      ],
-    );
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Fermer, inviter : un motif ecrit
