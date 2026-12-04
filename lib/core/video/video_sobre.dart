@@ -23,6 +23,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart' show Widget;
 
+import '../theme/app_delais.dart';
+
 import 'publication_differee.dart' show roleQuiConduit;
 import 'video_session_provider.dart' show AccesSalle;
 
@@ -233,12 +235,136 @@ abstract interface class CameraLocale {
   /// ne part, mais la capture continue (aucune invite a la reprise).
   Future<void> mettreEnSourdine();
 
+  /// Une coupure automatique qui dure ([AppDelais.coupureSansArretMax]) :
+  /// la capture s'arrete, le voyant s'eteint ; l'image reste non envoyee.
+  /// La reprise suivante rouvre la camera (`getUserMedia`).
+  Future<void> arreterCapture();
+
   /// La reprise apres [mettreEnSourdine] : la sourdine est levee, sans
   /// `getUserMedia` tant que la capture tourne encore. Une capture arretee
   /// entre-temps (le systeme l'a reprise) est rouverte : c'est le seul cas
   /// ou une invite peut revenir, et un echec n'est jamais retente
   /// ([PiloteCameraSobre.appliquer]).
   Future<void> reprendre();
+
+  /// Le geste de la personne (bouton Camera, « audio seul »), ou le repli
+  /// du reseau : la capture s'arrete pour de bon, voyant eteint, sur tous
+  /// les navigateurs (Firefox compris).
+  Future<void> eteindre();
+}
+
+/// Ce que la reprise de la camera locale demande au SDK.
+enum RepriseCameraSdk {
+  /// Rien : la camera publie deja.
+  rien,
+
+  /// Lever la sourdine, la capture tourne encore : aucun `getUserMedia`,
+  /// aucune invite.
+  leverSourdine,
+
+  /// Ouvrir la capture (`getUserMedia`) : pas de piste, une capture
+  /// arretee (geste de la personne, systeme), ou figee par le systeme
+  /// pendant la veille (iOS).
+  ouvrirCapture,
+}
+
+/// VIDEO-SOBRE (revue du pilote du 04/12, point 4) : comment reprendre la
+/// camera locale, d'apres sa piste publiee ([publiee]), sa sourdine
+/// ([muette]), sa capture ([captureActive], `Track.isActive` du SDK) et une
+/// capture figee par le systeme ([captureFigee], `MediaStreamTrack.muted` :
+/// iOS au retour de veille ; `isActive` ne la voit pas).
+RepriseCameraSdk repriseCamera({
+  required bool publiee,
+  required bool muette,
+  required bool captureActive,
+  bool captureFigee = false,
+}) {
+  if (!publiee) return RepriseCameraSdk.ouvrirCapture;
+  if (!muette) return RepriseCameraSdk.rien;
+  return captureActive && !captureFigee
+      ? RepriseCameraSdk.leverSourdine
+      : RepriseCameraSdk.ouvrirCapture;
+}
+
+/// La camera du SDK, au plus pres : ce que [CameraSobreSdk] lit et demande.
+abstract interface class PorteCameraSdk {
+  /// Une piste camera est publiee.
+  bool get publiee;
+
+  /// Cette piste est en sourdine (aucune image ne part).
+  bool get muette;
+
+  /// Sa capture tourne (`Track.isActive`).
+  bool get captureActive;
+
+  /// Sa capture est figee par le systeme (`MediaStreamTrack.muted`).
+  bool get captureFigee;
+
+  /// `setCameraEnabled(allumee)`, avec `stopCameraCaptureOnMute` egal a
+  /// `!garderCapture`.
+  Future<void> regler({required bool allumee, required bool garderCapture});
+
+  /// Retire la piste publiee : sa capture s'arrete
+  /// (`stopLocalTrackOnUnpublish`), et la prochaine ouverture la recree.
+  Future<void> retirer();
+}
+
+/// LA camera locale de la salle ([CameraLocale]), sur le SDK
+/// ([PorteCameraSdk]).
+///
+/// - [mettreEnSourdine] (coupure automatique) : la capture continue ;
+/// - [arreterCapture] (coupure automatique de plus de
+///   [AppDelais.coupureSansArretMax]) : la piste est retiree, voyant eteint ;
+/// - [reprendre] : sourdine levee sans `getUserMedia` si la capture tourne
+///   et n'est pas figee ([repriseCamera]) ;
+/// - [eteindre] : la capture s'arrete, voyant eteint ; sur Firefox, le SDK
+///   n'arrete jamais une capture mise en sourdine (`skipStopForTrackMute`) :
+///   une capture encore active apres la sourdine est retiree.
+///   Pas un simple `stop()` : sur Firefox, le SDK ne relance jamais une
+///   piste arretee a la levee de la sourdine.
+class CameraSobreSdk implements CameraLocale {
+  /// Cree la camera sur [porte].
+  CameraSobreSdk(this.porte);
+
+  /// Le SDK.
+  final PorteCameraSdk porte;
+
+  @override
+  bool get allumee => porte.publiee && !porte.muette;
+
+  @override
+  Future<void> mettreEnSourdine() =>
+      porte.regler(allumee: false, garderCapture: true);
+
+  @override
+  Future<void> arreterCapture() async {
+    if (porte.publiee && porte.muette && porte.captureActive) {
+      await porte.retirer();
+    }
+  }
+
+  @override
+  Future<void> reprendre() async {
+    switch (repriseCamera(
+      publiee: porte.publiee,
+      muette: porte.muette,
+      captureActive: porte.captureActive,
+      captureFigee: porte.captureFigee,
+    )) {
+      case RepriseCameraSdk.rien:
+        return;
+      case RepriseCameraSdk.leverSourdine:
+        await porte.regler(allumee: true, garderCapture: true);
+      case RepriseCameraSdk.ouvrirCapture:
+        await porte.regler(allumee: true, garderCapture: false);
+    }
+  }
+
+  @override
+  Future<void> eteindre() async {
+    await porte.regler(allumee: false, garderCapture: false);
+    if (porte.publiee && porte.captureActive) await porte.retirer();
+  }
 }
 
 /// Ce que [PiloteCameraSobre.appliquer] a fait.
@@ -492,6 +618,21 @@ class PiloteCameraSobre {
   RaisonCoupureCamera? _raison;
   Object? _erreurReprise;
 
+  /// Revue adverse du 04/12 (point 1, le plus grave) : l'etat VOULU par la
+  /// personne, pas `isCameraEnabled` (le SDK ne pose la sourdine qu'a la fin
+  /// de sa file) ; `null` tant qu'aucun geste n'a eu lieu.
+  bool? _voulue;
+
+  /// Le numero du dernier geste, relu apres chaque attente.
+  int _gestes = 0;
+
+  /// Les gestes en cours (leur appel au SDK n'est pas fini).
+  int _gestesEnCours = 0;
+
+  /// Vrai quand un geste de la personne est en cours : aucune coupure ni
+  /// reprise automatique ne passe ; le moteur relit la politique a sa fin.
+  bool get gesteEnCours => _gestesEnCours > 0;
+
   /// L'erreur de la derniere reprise manquee ([IssueCameraSobre.echouee]),
   /// pour la phrase de l'ecran ; `null` apres une reprise reussie.
   Object? get erreurReprise => _erreurReprise;
@@ -520,6 +661,10 @@ class PiloteCameraSobre {
     bool reouverturePermise = true,
   }) async {
     if (!partage) _rallumeePendantPartage = false;
+    // Un geste en cours fait foi : rien ne le croise (le moteur relit la
+    // politique a sa fin).
+    if (gesteEnCours) return IssueCameraSobre.rien;
+    final int geste = _gestes;
     final RaisonCoupureCamera? raison = coupureCamera(
       roleLocal: roleLocal,
       partage: partage,
@@ -527,18 +672,33 @@ class PiloteCameraSobre {
       rallumeeParGeste: _rallumeePendantPartage,
     );
     if (raison != null) {
-      if (camera != null && camera.allumee) {
+      // Une camera que la personne a eteinte n'est jamais prise en charge
+      // par une coupure automatique : c'est elle qui la rallumera.
+      if (camera != null && camera.allumee && _voulue != false) {
         // Poser l'etat AVANT de couper : le moteur reconnait sa propre
         // coupure quand le SDK la lui annonce.
         _coupeeAuto = true;
         _raison = raison;
         await camera.mettreEnSourdine();
+        if (geste != _gestes) {
+          // La personne a agi pendant la coupure : son geste fait foi, la
+          // coupure n'est pas a nous.
+          _coupeeAuto = false;
+          _raison = null;
+          return IssueCameraSobre.rien;
+        }
         return IssueCameraSobre.coupee;
       }
       if (_coupeeAuto) _raison = raison;
       return IssueCameraSobre.rien;
     }
     if (!_coupeeAuto) return IssueCameraSobre.rien;
+    if (_voulue == false) {
+      // Jamais rallumee sans geste : la personne l'a eteinte.
+      _coupeeAuto = false;
+      _raison = null;
+      return IssueCameraSobre.rien;
+    }
     // Sans camera (salle en train de se rouvrir) : la coupure est levee ici,
     // et la reprise rend la camera ([IssueCameraSobre.renduePlusTard]).
     if (camera == null || !reouverturePermise) {
@@ -582,12 +742,40 @@ class PiloteCameraSobre {
     return false;
   }
 
+  /// La coupure automatique dure depuis [AppDelais.coupureSansArretMax] :
+  /// la capture s'arrete (voyant eteint), l'image reste non envoyee. Rend
+  /// vrai si la capture a ete arretee ; rien sans coupure automatique en
+  /// cours (la personne a rallume, ou la coupure a pris fin).
+  ///
+  /// Aussi apres une coupure levee sans reprise
+  /// ([IssueCameraSobre.renduePlusTard], repli du reseau) : une image non
+  /// envoyee depuis 2 minutes n'a plus de capture ouverte.
+  Future<bool> arreterCaptureLongue(CameraLocale? camera) async {
+    if (camera == null || camera.allumee || gesteEnCours) return false;
+    await camera.arreterCapture();
+    return true;
+  }
+
   /// Le geste de la personne sur sa camera : il fait foi. Allumer pendant
   /// un partage la garde allumee jusqu'a la fin de ce partage.
   void geste({required bool allumee, required bool partage}) {
+    _gestes++;
+    _voulue = allumee;
     _coupeeAuto = false;
     _raison = null;
     _rallumeePendantPartage = allumee && partage;
+  }
+
+  /// Le debut d'un geste dont l'appel au SDK peut attendre ([geste], puis
+  /// [finirGeste] dans un `finally`).
+  void commencerGeste({required bool allumee, required bool partage}) {
+    geste(allumee: allumee, partage: partage);
+    _gestesEnCours++;
+  }
+
+  /// La fin d'un geste commence par [commencerGeste].
+  void finirGeste() {
+    if (_gestesEnCours > 0) _gestesEnCours--;
   }
 
   /// Oublie tout (sortie de la salle).
@@ -595,6 +783,8 @@ class PiloteCameraSobre {
     _coupeeAuto = false;
     _rallumeePendantPartage = false;
     _raison = null;
+    _voulue = null;
+    _gestesEnCours = 0;
   }
 }
 

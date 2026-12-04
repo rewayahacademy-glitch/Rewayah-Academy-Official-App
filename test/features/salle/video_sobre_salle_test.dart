@@ -166,8 +166,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.byKey(_cleAnnonce), findsOneWidget);
-    expect(find.text(t.videoSobre.cameraCoupeeTitre), findsOneWidget);
-    expect(find.text(t.videoSobre.cameraCoupeePartage), findsOneWidget);
+    expect(find.text(t.videoSobre.imageNonEnvoyeeTitre), findsOneWidget);
+    expect(find.text(t.videoSobre.imageNonEnvoyeePartage), findsOneWidget);
     await salle.fin();
   });
 
@@ -261,7 +261,7 @@ void main() {
       Size(1440, 900),
     ]) {
       final String nom = '${taille.width.toInt()}x${taille.height.toInt()}';
-      testWidgets('document a l\'ecran, camera coupee : $nom', (
+      testWidgets('document a l\'ecran, image non envoyee : $nom', (
         WidgetTester tester,
       ) async {
         final _Salle salle = await _monter(tester, taille: taille);
@@ -269,6 +269,7 @@ void main() {
         await tester.pump();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
+        expect(find.text(t.videoSobre.imageNonEnvoyeePartage), findsOneWidget);
         await capturerVue(tester, 'C2-VIDEO-SOBRE/enseignant_document_$nom');
         await salle.fin();
       });
@@ -305,7 +306,7 @@ void main() {
         await salle.fin();
       });
 
-      testWidgets('arabe, camera coupee pendant le partage : $nom', (
+      testWidgets('arabe, image non envoyee pendant le partage : $nom', (
         WidgetTester tester,
       ) async {
         await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
@@ -315,7 +316,7 @@ void main() {
         await tester.pump();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
-        expect(find.text(t.videoSobre.cameraCoupeePartage), findsOneWidget);
+        expect(find.text(t.videoSobre.imageNonEnvoyeePartage), findsOneWidget);
         expect(
           Directionality.of(tester.element(find.byKey(_cleAnnonce))),
           TextDirection.rtl,

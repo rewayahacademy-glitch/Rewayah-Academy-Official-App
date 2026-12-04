@@ -2889,8 +2889,12 @@ class _Traductions$videoSobre$en extends Traductions$videoSobre$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get cameraCoupeeTitre => 'Camera off while sharing';
-	@override String get cameraCoupeePartage => 'To keep the connection light, your camera turns off when you show a document or the whiteboard. Tap Camera to turn it back on.';
+	@override String get imageNonEnvoyeeTitre => 'Your picture is not sent while sharing';
+	@override String get imageNonEnvoyeePartage => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.';
+	@override String get imageNonEnvoyeeTitreTutoie => 'Your picture is not sent while sharing';
+	@override String get imageNonEnvoyeePartageTutoie => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.';
+	@override String get imageNonEnvoyee => 'Picture not sent';
+	@override String get envoyerImage => 'Send your picture again';
 }
 
 // Path: horairesMinutes
@@ -51582,8 +51586,12 @@ extension on TraductionsEn {
 			'cy.regles.lien' => 'Student\'s rules',
 			'cy.regles.titre' => ({required Object dePrenom}) => '${dePrenom}\'s rules',
 			'cy.regles.fermer' => 'Close',
-			'videoSobre.cameraCoupeeTitre' => 'Camera off while sharing',
-			'videoSobre.cameraCoupeePartage' => 'To keep the connection light, your camera turns off when you show a document or the whiteboard. Tap Camera to turn it back on.',
+			'videoSobre.imageNonEnvoyeeTitre' => 'Your picture is not sent while sharing',
+			'videoSobre.imageNonEnvoyeePartage' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
+			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Your picture is not sent while sharing',
+			'videoSobre.imageNonEnvoyeePartageTutoie' => 'To keep the connection light, your picture is not sent while you show a document or the whiteboard. Tap Camera to send it again.',
+			'videoSobre.imageNonEnvoyee' => 'Picture not sent',
+			'videoSobre.envoyerImage' => 'Send your picture again',
 			'horairesMinutes.indice' => 'For example 21:30',
 			'horairesMinutes.invalide' => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.',
 			'horairesMinutes.minuteRefusee' => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.',

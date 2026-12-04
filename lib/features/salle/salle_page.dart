@@ -295,6 +295,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// discrete.
   StreamSubscription<RaisonCoupureCamera?>? _sCoupureCamera;
 
+  /// La coupure automatique en cours, ou `null` : l'image n'est pas envoyee
+  /// (arbitrage du pilote du 04/12/2026 : la commande le dit, jamais
+  /// « Camera eteinte »).
+  RaisonCoupureCamera? _coupureCamera;
+
   /// Pose au moteur ce que la salle montre ([SceneVideo]) : LA politique
   /// video (`video_sobre.dart`) coupe la camera et les abonnements. Pose
   /// hors du dessin (le moteur publie ensuite ses participants). La scene
@@ -311,16 +316,25 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
   }
 
-  /// VIDEO-SOBRE : la camera de l'enseignant s'est eteinte d'elle-meme
-  /// pendant un partage ; une annonce discrete dit pourquoi et comment la
-  /// rallumer.
+  /// VIDEO-SOBRE : l'image de l'enseignant n'est plus envoyee pendant un
+  /// partage ; une annonce discrete dit pourquoi et comment l'envoyer de
+  /// nouveau. Arbitrage du pilote du 04/12/2026 (« le voyant doit dire la
+  /// verite ») : jamais « camera eteinte » ni « camera coupee », la capture
+  /// pouvant encore tourner (2 minutes au plus).
   void _direCoupureCamera(RaisonCoupureCamera? raison) {
+    if (mounted && raison != _coupureCamera) {
+      setState(() => _coupureCamera = raison);
+    }
     if (raison != RaisonCoupureCamera.partage) return;
     _annoncer(
       AnnonceGeste(
         cle: const ValueKey<String>('video-sobre-camera-coupee'),
-        titre: t.videoSobre.cameraCoupeeTitre,
-        message: t.videoSobre.cameraCoupeePartage,
+        titre: _tutoieSalle
+            ? t.videoSobre.imageNonEnvoyeeTitreTutoie
+            : t.videoSobre.imageNonEnvoyeeTitre,
+        message: _tutoieSalle
+            ? t.videoSobre.imageNonEnvoyeePartageTutoie
+            : t.videoSobre.imageNonEnvoyeePartage,
       ),
     );
   }
@@ -729,6 +743,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     // VIDEO-SOBRE : la camera coupee d'elle-meme se dit, une fois.
     if (_moteur case final VideoSobreDeLaSalle sobre) {
+      // Une coupure deja en cours (page rouverte pendant l'appel) se lit
+      // tout de suite : la commande dit l'image non envoyee.
+      _coupureCamera = sobre.raisonCoupureCamera;
       _sCoupureCamera = sobre.coupureCameraChange.listen(_direCoupureCamera);
     }
     _sQualite = _moteur.qualite.listen((QualiteLien lien) {
@@ -2433,6 +2450,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               local: EtatLocalSeance(
                 microOuvert: moi?.micro ?? false,
                 cameraAllumee: moi?.camera ?? false,
+                imageRetenue: _coupureCamera != null,
                 zoom: _zoom,
                 agrandi: _agrandi,
               ),

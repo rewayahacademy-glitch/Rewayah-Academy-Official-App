@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/video_camarades.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
@@ -129,6 +130,12 @@ class _CameraQuiRefuse implements CameraLocale {
   Future<void> mettreEnSourdine() async => allumee = false;
 
   @override
+  Future<void> arreterCapture() async {}
+
+  @override
+  Future<void> eteindre() async => allumee = false;
+
+  @override
   Future<void> reprendre() async {
     reprises++;
     if (refuse) throw StateError('NotAllowedError');
@@ -183,6 +190,16 @@ class _Camera implements CameraLocale {
   }
 
   @override
+  Future<void> arreterCapture() async => capture = false;
+
+  @override
+  Future<void> eteindre() async {
+    appels.add(false);
+    allumee = false;
+    capture = false;
+  }
+
+  @override
   Future<void> reprendre() async {
     appels.add(true);
     if (!capture) {
@@ -224,6 +241,12 @@ class _CameraBloquee implements CameraLocale {
   Future<void> mettreEnSourdine() async => allumee = false;
 
   @override
+  Future<void> arreterCapture() async {}
+
+  @override
+  Future<void> eteindre() async => allumee = false;
+
+  @override
   Future<void> reprendre() {
     repriseLancee = true;
     return invite.future;
@@ -247,6 +270,16 @@ class _SdkAUneFile implements CameraLocale {
   /// `stopCameraCaptureOnMute: true`, contre-epreuve).
   bool arreteALaSourdine = false;
 
+  /// Vrai : un getUserMedia attend une invite qui ne vient jamais ; faux :
+  /// la personne a deja accorde la camera, il aboutit.
+  bool inviteBloquee = true;
+
+  /// Contre-epreuve : un arret de capture qui resterait bloque dans la file.
+  bool arretBloque = false;
+
+  /// Tout ce que le SDK a recu, dans l'ordre.
+  final List<String> journal = <String>[];
+
   Future<void> _passer(Future<void> Function() t) {
     final Future<void> suite = _file.then((_) => t());
     _file = suite.catchError((Object _) {});
@@ -255,21 +288,97 @@ class _SdkAUneFile implements CameraLocale {
 
   @override
   Future<void> mettreEnSourdine() => _passer(() async {
+    journal.add('sourdine');
     allumee = false;
     if (arreteALaSourdine) capture = false;
   });
 
   @override
+  Future<void> arreterCapture() => _passer(() async {
+    journal.add('arret de la capture');
+    if (arretBloque) await Completer<void>().future;
+    capture = false;
+  });
+
+  @override
   Future<void> reprendre() => _passer(() async {
     if (!capture) {
+      journal.add('getUserMedia');
       getUserMedia++;
-      await Completer<void>().future;
+      if (inviteBloquee) await Completer<void>().future;
+      capture = true;
+    } else {
+      journal.add('sourdine levee');
     }
     allumee = true;
   });
 
-  /// Le geste du micro, dans la meme file.
-  Future<void> micro() => _passer(() async {});
+  @override
+  Future<void> eteindre() => _passer(() async {
+    journal.add('eteindre');
+    allumee = false;
+    capture = false;
+  });
+
+  /// Le geste du micro, dans la meme file ; il tient la file jusqu'a
+  /// [jusqua] (la publication d'un micro qui prend son temps).
+  Future<void> micro({Future<void>? jusqua}) => _passer(() async {
+    journal.add('micro');
+    if (jusqua != null) await jusqua;
+  });
+}
+
+/// Le SDK au plus pres ([PorteCameraSdk]) : Chrome ou Firefox.
+class _Porte implements PorteCameraSdk {
+  _Porte({this.firefox = false});
+
+  /// Firefox (`skipStopForTrackMute`) : une sourdine n'arrete jamais la
+  /// capture, meme demandee.
+  final bool firefox;
+
+  @override
+  bool publiee = true;
+
+  @override
+  bool muette = false;
+
+  @override
+  bool captureActive = true;
+
+  @override
+  bool captureFigee = false;
+
+  final List<String> journal = <String>[];
+
+  @override
+  Future<void> regler({
+    required bool allumee,
+    required bool garderCapture,
+  }) async {
+    if (allumee) {
+      journal.add(garderCapture ? 'sourdine levee' : 'getUserMedia');
+      if (!garderCapture) {
+        captureActive = true;
+        captureFigee = false;
+      }
+      publiee = true;
+      muette = false;
+      return;
+    }
+    final bool dejaMuette = muette;
+    journal.add(garderCapture ? 'sourdine' : 'sourdine avec arret');
+    muette = true;
+    // livekit_client 2.12.0 : une piste deja muette n'est pas touchee ;
+    // Firefox n'arrete jamais la capture a la sourdine.
+    if (!garderCapture && !dejaMuette && !firefox) captureActive = false;
+  }
+
+  @override
+  Future<void> retirer() async {
+    journal.add('retiree');
+    publiee = false;
+    captureActive = false;
+  }
 }
 
 /// Laisse passer les microtaches et les futures immediats.
@@ -1450,6 +1559,408 @@ void main() {
       await _laisser();
       expect(camera.reprises, 1);
       expect(camera.allumee, isFalse);
+    });
+  });
+
+  group('le voyant dit la verite : 2 minutes au plus (pilote, 04/12)', () {
+    late LiveKitSessionProvider moteur;
+
+    setUp(() => moteur = LiveKitSessionProvider());
+
+    tearDown(() => moteur.quitter());
+
+    /// Une coupure de partage tenue [duree], puis la fin du partage.
+    Future<_SdkAUneFile> coupure(WidgetTester tester, Duration duree) async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..inviteBloquee = false;
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: sdk,
+        pistes: _salle,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await tester.pump();
+      expect(sdk.allumee, isFalse, reason: 'aucune image ne part');
+      await tester.pump(duree);
+      await tester.pump();
+      return sdk;
+    }
+
+    Future<void> finDuPartage(WidgetTester tester) async {
+      moteur.reglerSceneVideo(SceneVideo.ordinaire);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('avant 2 minutes : la capture tourne, la reprise ne fait '
+        'aucun getUserMedia', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = await coupure(
+        tester,
+        AppDelais.coupureSansArretMax - const Duration(seconds: 1),
+      );
+      expect(sdk.capture, isTrue, reason: 'voyant encore allume');
+      await finDuPartage(tester);
+      expect(sdk.allumee, isTrue);
+      expect(sdk.getUserMedia, 0);
+      expect(sdk.journal, <String>['sourdine', 'sourdine levee']);
+      // Le minuteur est tombe avec la coupure : rien ne s'arrete apres.
+      await tester.pump(AppDelais.coupureSansArretMax);
+      expect(sdk.capture, isTrue);
+    });
+
+    testWidgets('apres 2 minutes : la capture s\'arrete (voyant eteint), '
+        'puis la reprise la relance', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = await coupure(
+        tester,
+        AppDelais.coupureSansArretMax + const Duration(seconds: 1),
+      );
+      expect(sdk.capture, isFalse, reason: 'voyant eteint');
+      expect(sdk.allumee, isFalse, reason: 'image toujours non envoyee');
+      expect(
+        moteur.raisonCoupureCamera,
+        RaisonCoupureCamera.partage,
+        reason: 'la coupure tient toujours',
+      );
+      await finDuPartage(tester);
+      expect(sdk.getUserMedia, 1);
+      expect(sdk.capture, isTrue);
+      expect(sdk.allumee, isTrue);
+    });
+
+    testWidgets('le micro n\'est jamais touche : ni par la coupure, ni par '
+        'l\'arret de la capture, ni par la reprise ; il passe tout de suite', (
+      WidgetTester tester,
+    ) async {
+      final _SdkAUneFile sdk = await coupure(
+        tester,
+        AppDelais.coupureSansArretMax + const Duration(seconds: 1),
+      );
+      bool microPasse = false;
+      unawaited(sdk.micro().then((_) => microPasse = true));
+      await tester.pump();
+      expect(microPasse, isTrue);
+      await finDuPartage(tester);
+      expect(sdk.journal, <String>[
+        'sourdine',
+        'arret de la capture',
+        'micro',
+        'getUserMedia',
+      ]);
+    });
+
+    testWidgets('avant 2 minutes, contre-epreuve : la meme coupure tenue '
+        'deux secondes de plus arrete la capture', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = await coupure(
+        tester,
+        AppDelais.coupureSansArretMax - const Duration(seconds: 1),
+      );
+      expect(sdk.capture, isTrue);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump();
+      expect(sdk.capture, isFalse);
+    });
+
+    testWidgets('apres 2 minutes, contre-epreuve : rallumee d\'un geste '
+        'pendant le partage, la camera garde sa capture', (
+      WidgetTester tester,
+    ) async {
+      final _SdkAUneFile sdk = await coupure(
+        tester,
+        const Duration(seconds: 30),
+      );
+      await moteur.reglerCamera(actif: true);
+      await tester.pump(AppDelais.coupureSansArretMax);
+      await tester.pump();
+      expect(sdk.allumee, isTrue);
+      expect(sdk.capture, isTrue);
+      expect(sdk.getUserMedia, 0);
+      expect(sdk.journal, <String>['sourdine', 'sourdine levee']);
+    });
+
+    testWidgets('le micro, contre-epreuve : un arret de capture qui resterait '
+        'bloque dans la file du SDK retiendrait le micro (le test le '
+        'verrait)', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = _SdkAUneFile()
+        ..inviteBloquee = false
+        ..arretBloque = true;
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: sdk,
+        pistes: _salle,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await tester.pump();
+      await tester.pump(
+        AppDelais.coupureSansArretMax + const Duration(seconds: 1),
+      );
+      bool microPasse = false;
+      unawaited(sdk.micro().then((_) => microPasse = true));
+      await tester.pump();
+      expect(microPasse, isFalse);
+      await moteur.quitter();
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    testWidgets('une relance qui echoue apres 2 minutes ne se retente pas, '
+        'et l\'ecran recoit la cause', (WidgetTester tester) async {
+      final _CameraQuiRefuse camera = _CameraQuiRefuse();
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: camera,
+        pistes: _salle,
+      );
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await tester.pump(
+        AppDelais.coupureSansArretMax + const Duration(seconds: 1),
+      );
+      camera.refuse = true;
+      await finDuPartage(tester);
+      expect(camera.reprises, 1);
+      expect(moteur.erreurCameraEntree, contains('NotAllowedError'));
+      moteur.reglerSceneVideo(const SceneVideo(partage: true));
+      await tester.pump();
+      await finDuPartage(tester);
+      expect(camera.reprises, 1);
+    });
+  });
+
+  group('revue adverse du 04/12 (points 1 a 4)', () {
+    late LiveKitSessionProvider moteur;
+
+    setUp(() => moteur = LiveKitSessionProvider());
+
+    tearDown(() => moteur.quitter());
+
+    Future<void> scene(WidgetTester tester, SceneVideo s) async {
+      moteur.reglerSceneVideo(s);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    const SceneVideo horsEcran = SceneVideo(salleAffichee: false);
+
+    testWidgets('point 1 : l\'eleve eteint pendant que le micro tient la '
+        'file ; la salle passe hors de l\'ecran puis revient : la camera '
+        'reste eteinte', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..inviteBloquee = false;
+      moteur.brancherPourTest(
+        acces: _acces('student'),
+        camera: sdk,
+        pistes: _salle,
+      );
+      final Completer<void> microPublie = Completer<void>();
+      unawaited(sdk.micro(jusqua: microPublie.future));
+      unawaited(moteur.reglerCamera(actif: false));
+      await tester.pump();
+      expect(sdk.allumee, isTrue, reason: 'le SDK n\'a pas encore eteint');
+      await scene(tester, horsEcran);
+      await scene(tester, SceneVideo.ordinaire);
+      microPublie.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(sdk.allumee, isFalse);
+      expect(sdk.capture, isFalse, reason: 'voyant eteint');
+      expect(sdk.getUserMedia, 0);
+      expect(sdk.journal, <String>['micro', 'eteindre']);
+      // Et plus tard, d'autres allers-retours : jamais rallumee sans geste.
+      await scene(tester, horsEcran);
+      await scene(tester, SceneVideo.ordinaire);
+      expect(sdk.allumee, isFalse);
+      expect(sdk.journal, <String>['micro', 'eteindre']);
+    });
+
+    testWidgets('point 1, contre-epreuve : sans l\'etat voulu (le SDK '
+        'eteint sans que le pilote le sache), la coupure automatique '
+        'rallume la camera', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..inviteBloquee = false;
+      moteur.brancherPourTest(
+        acces: _acces('student'),
+        camera: sdk,
+        pistes: _salle,
+      );
+      final Completer<void> microPublie = Completer<void>();
+      unawaited(sdk.micro(jusqua: microPublie.future));
+      unawaited(sdk.eteindre());
+      await tester.pump();
+      await scene(tester, horsEcran);
+      await scene(tester, SceneVideo.ordinaire);
+      microPublie.complete();
+      for (int i = 0; i < 6; i++) {
+        await tester.pump();
+      }
+      expect(sdk.allumee, isTrue, reason: 'le defaut de la revue');
+      expect(sdk.getUserMedia, 1);
+    });
+
+    test('point 1 : un geste pendant que la coupure attend le SDK fait '
+        'foi (numero du geste relu apres l\'attente)', () async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..inviteBloquee = false;
+      final PiloteCameraSobre pilote = PiloteCameraSobre();
+      final Completer<void> microPublie = Completer<void>();
+      unawaited(sdk.micro(jusqua: microPublie.future));
+      final Future<IssueCameraSobre> coupure = pilote.appliquer(
+        roleLocal: 'student',
+        partage: false,
+        horsEcran: true,
+        camera: sdk,
+      );
+      pilote.geste(allumee: false, partage: false);
+      unawaited(sdk.eteindre());
+      microPublie.complete();
+      expect(await coupure, IssueCameraSobre.rien);
+      expect(pilote.coupeeAuto, isFalse);
+      expect(
+        await pilote.appliquer(
+          roleLocal: 'student',
+          partage: false,
+          horsEcran: false,
+          camera: sdk,
+        ),
+        IssueCameraSobre.rien,
+      );
+      expect(sdk.allumee, isFalse);
+      expect(sdk.getUserMedia, 0);
+    });
+
+    test('point 1, contre-epreuve : sans geste, la meme coupure est la '
+        'notre et la camera revient', () async {
+      final _SdkAUneFile sdk = _SdkAUneFile()..inviteBloquee = false;
+      final PiloteCameraSobre pilote = PiloteCameraSobre();
+      expect(
+        await pilote.appliquer(
+          roleLocal: 'student',
+          partage: false,
+          horsEcran: true,
+          camera: sdk,
+        ),
+        IssueCameraSobre.coupee,
+      );
+      expect(
+        await pilote.appliquer(
+          roleLocal: 'student',
+          partage: false,
+          horsEcran: false,
+          camera: sdk,
+        ),
+        IssueCameraSobre.rendue,
+      );
+      expect(sdk.allumee, isTrue);
+    });
+
+    /// Une coupure de partage, puis le repli du reseau, puis la fin du
+    /// partage (coupure levee sans reprise), puis le lien qui revient.
+    Future<_SdkAUneFile> repliPendantCoupure(
+      WidgetTester tester, {
+      Duration avantLeRetour = Duration.zero,
+    }) async {
+      final _SdkAUneFile sdk = _SdkAUneFile();
+      moteur.brancherPourTest(
+        acces: _acces('teacher'),
+        camera: sdk,
+        pistes: _salle,
+      );
+      await scene(tester, const SceneVideo(partage: true));
+      expect(sdk.journal, <String>['sourdine']);
+      unawaited(moteur.mesurerLienPourTest(QualiteLien.mediocre));
+      await tester.pump();
+      await scene(tester, SceneVideo.ordinaire);
+      expect(sdk.allumee, isFalse, reason: 'le repli tient encore');
+      if (avantLeRetour > Duration.zero) await tester.pump(avantLeRetour);
+      for (int i = 0; i < 4; i++) {
+        unawaited(moteur.mesurerLienPourTest(QualiteLien.excellente));
+        await tester.pump();
+        await tester.pump();
+      }
+      return sdk;
+    }
+
+    testWidgets('point 2 : a la fin du repli, une capture qui tourne encore '
+        'n\'est que sortie de sourdine : aucun getUserMedia, le micro '
+        'passe', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = await repliPendantCoupure(tester);
+      expect(sdk.allumee, isTrue);
+      expect(sdk.getUserMedia, 0);
+      expect(sdk.journal, <String>['sourdine', 'sourdine levee']);
+      bool microPasse = false;
+      unawaited(sdk.micro().then((_) => microPasse = true));
+      await tester.pump();
+      expect(microPasse, isTrue);
+    });
+
+    testWidgets('point 2, contre-epreuve : capture arretee apres 2 minutes, '
+        'le retour du lien la rouvre par un getUserMedia (qui retient la '
+        'file du micro)', (WidgetTester tester) async {
+      final _SdkAUneFile sdk = await repliPendantCoupure(
+        tester,
+        avantLeRetour:
+            AppDelais.coupureSansArretMax + const Duration(seconds: 1),
+      );
+      expect(sdk.journal, <String>[
+        'sourdine',
+        'arret de la capture',
+        'getUserMedia',
+      ]);
+      expect(sdk.getUserMedia, 1);
+      bool microPasse = false;
+      unawaited(sdk.micro().then((_) => microPasse = true));
+      await tester.pump();
+      expect(microPasse, isFalse);
+      await moteur.quitter();
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    test(
+      'point 3 : une capture figee par le systeme (veille iOS) est '
+      'rouverte ; une capture vivante n\'est que sortie de sourdine',
+      () async {
+        final _Porte figee = _Porte()
+          ..muette = true
+          ..captureFigee = true;
+        await CameraSobreSdk(figee).reprendre();
+        expect(figee.journal, <String>['getUserMedia']);
+        expect(figee.captureFigee, isFalse);
+        // Contre-epreuve : la meme piste, capture vivante.
+        final _Porte vivante = _Porte()..muette = true;
+        await CameraSobreSdk(vivante).reprendre();
+        expect(vivante.journal, <String>['sourdine levee']);
+        expect(
+          repriseCamera(
+            publiee: true,
+            muette: true,
+            captureActive: true,
+            captureFigee: true,
+          ),
+          RepriseCameraSdk.ouvrirCapture,
+        );
+      },
+    );
+
+    test('point 4 : sur Firefox, eteindre arrete la capture (voyant '
+        'eteint), et la reprise la recree', () async {
+      final _Porte firefox = _Porte(firefox: true);
+      final CameraSobreSdk camera = CameraSobreSdk(firefox);
+      await camera.eteindre();
+      expect(firefox.captureActive, isFalse, reason: 'voyant eteint');
+      expect(firefox.journal, <String>['sourdine avec arret', 'retiree']);
+      await camera.reprendre();
+      expect(camera.allumee, isTrue);
+      // Contre-epreuve : le faux simule bien Firefox, la sourdine seule
+      // laisse le voyant allume.
+      final _Porte seule = _Porte(firefox: true);
+      await seule.regler(allumee: false, garderCapture: false);
+      expect(seule.captureActive, isTrue);
+    });
+
+    test('point 4 : eteindre une camera deja en sourdine (coupure '
+        'automatique) arrete aussi sa capture ; sur Chrome, une camera '
+        'allumee s\'arrete sans retrait', () async {
+      final _Porte enSourdine = _Porte()..muette = true;
+      await CameraSobreSdk(enSourdine).eteindre();
+      expect(enSourdine.captureActive, isFalse);
+      expect(enSourdine.journal.last, 'retiree');
+      final _Porte chrome = _Porte();
+      await CameraSobreSdk(chrome).eteindre();
+      expect(chrome.captureActive, isFalse);
+      expect(chrome.journal, <String>['sourdine avec arret']);
     });
   });
 

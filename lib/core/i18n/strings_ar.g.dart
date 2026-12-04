@@ -2972,8 +2972,12 @@ class _Traductions$videoSobre$ar extends Traductions$videoSobre$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get cameraCoupeeTitre => 'الكاميرا مطفأة أثناء المشاركة';
-	@override String get cameraCoupeePartage => 'للحفاظ على اتصال خفيف، تنطفئ كاميرتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لتشغيلها من جديد.';
+	@override String get imageNonEnvoyeeTitre => 'صورتك لا تُرسَل أثناء المشاركة';
+	@override String get imageNonEnvoyeePartage => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.';
+	@override String get imageNonEnvoyeeTitreTutoie => 'صورتك لا تُرسَل أثناء المشاركة';
+	@override String get imageNonEnvoyeePartageTutoie => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.';
+	@override String get imageNonEnvoyee => 'الصورة لا تُرسَل';
+	@override String get envoyerImage => 'أرسل صورتك من جديد';
 }
 
 // Path: horairesMinutes
@@ -52717,8 +52721,12 @@ extension on TraductionsAr {
 			'cy.regles.lien' => 'قواعد الطالب',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
-			'videoSobre.cameraCoupeeTitre' => 'الكاميرا مطفأة أثناء المشاركة',
-			'videoSobre.cameraCoupeePartage' => 'للحفاظ على اتصال خفيف، تنطفئ كاميرتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لتشغيلها من جديد.',
+			'videoSobre.imageNonEnvoyeeTitre' => 'صورتك لا تُرسَل أثناء المشاركة',
+			'videoSobre.imageNonEnvoyeePartage' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
+			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'صورتك لا تُرسَل أثناء المشاركة',
+			'videoSobre.imageNonEnvoyeePartageTutoie' => 'للحفاظ على اتصال خفيف، لا تُرسَل صورتك عندما تعرض مستندًا أو السبورة. المس الكاميرا لإرسالها من جديد.',
+			'videoSobre.imageNonEnvoyee' => 'الصورة لا تُرسَل',
+			'videoSobre.envoyerImage' => 'أرسل صورتك من جديد',
 			'horairesMinutes.indice' => 'مثلًا 21:30',
 			'horairesMinutes.invalide' => 'اكتب الساعة ودقائقها (00 أو 15 أو 30 أو 45)، مثلًا 21:30.',
 			'horairesMinutes.minuteRefusee' => 'لا يقبل الخادم إلا الدقائق 00 أو 15 أو 30 أو 45. اختر واحدة منها.',

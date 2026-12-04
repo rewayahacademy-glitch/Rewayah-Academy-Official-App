@@ -144,10 +144,44 @@ Retenues le 03/12/2026 par le pilote, à la revue de la PR #804. Elles valent d�
    (capture arrêtée par le système, caméra prise) lève la coupure tout de suite et **n'est plus jamais retentée seule** (ni au
    changement de scène, ni par le repli, ni par une reprise de la salle) : la personne voit sa caméra éteinte, la pilule
    d'échec de caméra déjà existante dit la cause, et le bouton Caméra la rallume d'un geste.
-   **Conséquence visible, à dire au directeur** : pendant une coupure automatique, le voyant de la caméra (ou le point vert
-   d'iOS) reste allumé, puisque la capture continue ; aucune image ne part pour autant.
+   **Conséquence visible** : pendant une coupure automatique, le voyant de la caméra (ou le point vert d'iOS) reste allumé,
+   puisque la capture continue ; aucune image ne part pour autant. **Limité à 2 minutes par l'arbitrage du pilote du 04/12
+   (section suivante).**
 5. **Contre-épreuves au niveau de la page** (`test/features/salle/video_sobre_salle_test.dart`) : la parole donnée et le tableau,
    avec la vraie `SallePage`.
+
+## Arbitrage du pilote du 04/12/2026 : le voyant dit la vérité (enfants et parents)
+
+1. **Pendant une coupure automatique, l'écran ne dit jamais « caméra éteinte » ni « caméra coupée ».** Il dit que l'image
+   n'est pas envoyée : « Image non envoyée » sous le bouton Caméra (`videoSobre.imageNonEnvoyee`, dock de la salle, les trois
+   tailles), « Envoyer de nouveau votre image » pour le lecteur d'écran, et l'annonce « Votre image n'est pas envoyée pendant
+   le partage » (« Ton image… » quand la salle tutoie), en fr, en et ar. Les anciennes clés `cameraCoupeeTitre` et
+   `cameraCoupeePartage` sont supprimées. Le bouton dit « Caméra éteinte » seulement quand la personne l'a éteinte (ou qu'une
+   reprise a échoué).
+2. **Le voyant reste allumé 2 minutes au plus.** Une coupure automatique qui dure plus de `AppDelais.coupureSansArretMax`
+   (2 minutes) arrête la capture : la piste est retirée, le voyant s'éteint, l'image n'est toujours pas envoyée. La reprise
+   suivante refait alors un `getUserMedia`, avec la même règle : un échec n'est pas retenté, l'écran dit la cause, le bouton
+   Caméra la rallume. Le micro n'est jamais touché (ni par la coupure, ni par l'arrêt, ni par la reprise). Le minuteur tient
+   tant qu'aucune image ne part, y compris quand la coupure est levée pendant un repli du réseau ; il tombe à la reprise, à
+   son échec et au geste de la personne.
+
+## Revue adverse du 04/12/2026 (après la tête 6e068f1e), quatre défauts corrigés
+
+1. **Course entre « j'éteins ma caméra » et la coupure automatique.** Le pilote lit l'état **voulu** par la personne, plus
+   `isCameraEnabled` (que le SDK ne change qu'au bout de sa file, parfois derrière le micro). Un geste porte un numéro, relu
+   après chaque attente ; tant qu'il est en cours, aucune coupure ni reprise automatique ne passe, et la politique est relue à
+   sa fin. Une coupure automatique ne rallume jamais une caméra que la personne a éteinte.
+2. **Fin du repli du réseau et fin de l'« audio seul ».** La caméra est rendue par la reprise sobre (`CameraSobreSdk.reprendre`),
+   dans la file de la caméra : une capture qui tourne encore n'est que sortie de sourdine, sans `getUserMedia`, sans retenir le
+   micro. Un échec n'est pas retenté. Le repli éteint la caméra (capture arrêtée, voyant éteint). Il ne reste aucun appel direct
+   à `setCameraEnabled(true)` hors de `CameraSobreSdk`.
+3. **Retour de veille sur iOS.** Une capture figée par le système (`MediaStreamTrack.muted`) n'est pas « sortie de sourdine » :
+   elle est rouverte (`getUserMedia`), même règle d'échec.
+4. **Firefox.** « Éteindre » (geste ou « audio seul ») arrête la capture même quand le SDK ne le fait pas à la sourdine
+   (`skipStopForTrackMute`) : une capture encore active est retirée, le voyant s'éteint.
+
+Tests : `test/core/video/video_sobre_test.dart`, groupes « le voyant dit la verite : 2 minutes au plus » et « revue adverse du
+04/12 (points 1 a 4) », chacun avec sa contre-épreuve. Ils prouvent contre un faux SDK seulement.
 
 ## Ce qui est codé le 03/12/2026 (lot C2, branche `claude/jolly-turing-urmofs-c2-video`)
 
@@ -199,6 +233,8 @@ alors la piste du récitant : gain en plus), un enseignant qui rallume sa camér
   Firefox, un partage puis sa fin, et un onglet caché puis rouvert, sans aucune invite et sans attente du micro.
 - Safari iOS (PWA) en arrière-plan : le système peut arrêter la capture lui-même ; la reprise refait alors un `getUserMedia`, et un
   échec n'est plus retenté (la personne rallume d'un geste). Non prouvé sur appareil.
-- Le voyant de la caméra reste allumé pendant une coupure automatique (capture gardée) : à confirmer comme acceptable par le
-  directeur.
+- Le voyant de la caméra reste allumé 2 minutes au plus pendant une coupure automatique (arbitrage du pilote du 04/12), puis
+  s'éteint : prouvé contre un faux SDK seulement ; à vérifier sur appareil (Chrome, Safari iPhone, Firefox), voyant compris.
+- Firefox : le retrait de la piste à l'extinction (voyant éteint) et sa recréation au geste suivant ne sont prouvés que contre
+  un faux SDK qui imite `skipStopForTrackMute`.
 - `rePublishAllTracks` du SDK (reprise complète du lien) avec la caméra coupée par le pilote : elle ne doit pas revenir seule.

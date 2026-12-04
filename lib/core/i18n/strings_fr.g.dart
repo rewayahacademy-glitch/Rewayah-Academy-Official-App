@@ -5513,11 +5513,23 @@ class Traductions$videoSobre$fr {
 
 	// Translations
 
-	/// fr: 'Caméra éteinte pendant le partage'
-	String get cameraCoupeeTitre => 'Caméra éteinte pendant le partage';
+	/// fr: 'Votre image n'est pas envoyée pendant le partage'
+	String get imageNonEnvoyeeTitre => 'Votre image n\'est pas envoyée pendant le partage';
 
-	/// fr: 'Pour garder une connexion légère, votre caméra s'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.'
-	String get cameraCoupeePartage => 'Pour garder une connexion légère, votre caméra s\'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.';
+	/// fr: 'Pour garder une connexion légère, votre image n'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l'envoyer de nouveau.'
+	String get imageNonEnvoyeePartage => 'Pour garder une connexion légère, votre image n\'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l\'envoyer de nouveau.';
+
+	/// fr: 'Ton image n'est pas envoyée pendant le partage'
+	String get imageNonEnvoyeeTitreTutoie => 'Ton image n\'est pas envoyée pendant le partage';
+
+	/// fr: 'Pour garder une connexion légère, ton image n'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l'envoyer de nouveau.'
+	String get imageNonEnvoyeePartageTutoie => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.';
+
+	/// fr: 'Image non envoyée'
+	String get imageNonEnvoyee => 'Image non envoyée';
+
+	/// fr: 'Envoyer de nouveau votre image'
+	String get envoyerImage => 'Envoyer de nouveau votre image';
 }
 
 // Path: horairesMinutes
@@ -85280,8 +85292,12 @@ extension on Traductions {
 			'cy.regles.lien' => 'Règles de l\'élève',
 			'cy.regles.titre' => ({required Object dePrenom}) => 'Règles ${dePrenom}',
 			'cy.regles.fermer' => 'Fermer',
-			'videoSobre.cameraCoupeeTitre' => 'Caméra éteinte pendant le partage',
-			'videoSobre.cameraCoupeePartage' => 'Pour garder une connexion légère, votre caméra s\'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer.',
+			'videoSobre.imageNonEnvoyeeTitre' => 'Votre image n\'est pas envoyée pendant le partage',
+			'videoSobre.imageNonEnvoyeePartage' => 'Pour garder une connexion légère, votre image n\'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l\'envoyer de nouveau.',
+			'videoSobre.imageNonEnvoyeeTitreTutoie' => 'Ton image n\'est pas envoyée pendant le partage',
+			'videoSobre.imageNonEnvoyeePartageTutoie' => 'Pour garder une connexion légère, ton image n\'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l\'envoyer de nouveau.',
+			'videoSobre.imageNonEnvoyee' => 'Image non envoyée',
+			'videoSobre.envoyerImage' => 'Envoyer de nouveau votre image',
 			'horairesMinutes.indice' => 'Par exemple 21:30',
 			'horairesMinutes.invalide' => 'Écrivez l\'heure et ses minutes (00, 15, 30 ou 45), par exemple 21:30.',
 			'horairesMinutes.minuteRefusee' => 'Le serveur n\'accepte que les minutes 00, 15, 30 ou 45. Choisissez l\'une d\'elles.',

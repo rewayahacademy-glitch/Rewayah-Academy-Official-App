@@ -21055,8 +21055,12 @@
     }
   },
   "videoSobre": {
-    "cameraCoupeeTitre": "Caméra éteinte pendant le partage",
-    "cameraCoupeePartage": "Pour garder une connexion légère, votre caméra s'éteint quand vous montrez un document ou le tableau. Touchez Caméra pour la rallumer."
+    "imageNonEnvoyeeTitre": "Votre image n'est pas envoyée pendant le partage",
+    "imageNonEnvoyeePartage": "Pour garder une connexion légère, votre image n'est pas envoyée quand vous montrez un document ou le tableau. Touchez Caméra pour l'envoyer de nouveau.",
+    "imageNonEnvoyeeTitreTutoie": "Ton image n'est pas envoyée pendant le partage",
+    "imageNonEnvoyeePartageTutoie": "Pour garder une connexion légère, ton image n'est pas envoyée quand tu montres un document ou le tableau. Touche Caméra pour l'envoyer de nouveau.",
+    "imageNonEnvoyee": "Image non envoyée",
+    "envoyerImage": "Envoyer de nouveau votre image"
   },
   "horairesMinutes": {
     "indice": "Par exemple 21:30",

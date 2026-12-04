@@ -2816,6 +2816,7 @@ class _Bas extends StatelessWidget {
       actions: actions,
       microOuvert: local.microOuvert,
       cameraAllumee: local.cameraAllumee,
+      imageRetenue: local.imageRetenue,
       agrandi: local.agrandi,
       statutEnTete: statutEnTete,
       plus:

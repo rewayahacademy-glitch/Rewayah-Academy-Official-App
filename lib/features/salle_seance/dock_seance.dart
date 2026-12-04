@@ -359,6 +359,7 @@ class DockSeance extends StatelessWidget {
     required this.actions,
     this.microOuvert = true,
     this.cameraAllumee = true,
+    this.imageRetenue = false,
     this.agrandi = false,
     this.plus,
     this.nommee = false,
@@ -428,6 +429,10 @@ class DockSeance extends StatelessWidget {
   final bool microOuvert;
   final bool cameraAllumee;
 
+  /// VIDEO-SOBRE : la camera est coupee d'elle-meme ([EtatLocalSeance
+  /// .imageRetenue]) : la commande dit que l'image n'est pas envoyee.
+  final bool imageRetenue;
+
   /// Le support occupe l'ecran (focus local) : « Reduire » est rendu avant
   /// Quitter, pour en sortir (TB-2).
   final bool agrandi;
@@ -456,14 +461,26 @@ class DockSeance extends StatelessWidget {
           bascule: cameraAllumee,
           // Le mot d'etat sous l'icone (ETATS-BTN-1) ; la reconnexion garde
           // le nom de la commande, qu'elle dit indisponible.
-          libelle: cameraAllumee ? t.salle.cameraAllumee : t.salle.cameraCoupee,
+          libelle: cameraAllumee
+              ? t.salle.cameraAllumee
+              : imageRetenue
+              ? t.videoSobre.imageNonEnvoyee
+              : t.salle.cameraCoupee,
           libelleSemantique:
               vue.libelleIndisponible(t.salle.camera) ??
-              (cameraAllumee ? t.salle.fermerCamera : t.salle.ouvrirCamera),
+              (cameraAllumee
+                  ? t.salle.fermerCamera
+                  : imageRetenue
+                  ? t.videoSobre.envoyerImage
+                  : t.salle.ouvrirCamera),
           actif: vue.commandesPublicationActives,
           fond: colore ? FondBoutonAppel.primaire : FondBoutonAppel.surface,
           nom: _nommee
-              ? (rond && !cameraAllumee ? t.salle.cameraCoupee : t.salle.camera)
+              ? (rond && !cameraAllumee
+                    ? (imageRetenue
+                          ? t.videoSobre.imageNonEnvoyee
+                          : t.salle.cameraCoupee)
+                    : t.salle.camera)
               : null,
           // V coupe la camera, ne l'allume jamais : la touche ne se montre
           // que camera allumee.

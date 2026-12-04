@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 
 import '../observabilite/journal_dev.dart';
+import '../theme/app_delais.dart';
 import 'diagnostic_transport.dart';
 import 'fermeture_salle.dart';
 import 'publication_differee.dart';
@@ -1191,24 +1192,27 @@ class LiveKitSessionProvider
     // DE SUITE, avant meme la camera locale : jamais derriere une reprise de
     // camera qui attend une invite.
     unawaited(_sobre.toutDeSuite(_accorderVideosMaintenant));
-    final lk.LocalParticipant? local = _salle?.localParticipant;
+    final CameraLocale? camera = _cameraLocale();
     final bool peutMontrer = _acces?.capacites.peutPublierVideo ?? false;
 
-    // La camera locale : coupee des le premier palier, rouverte au retour
-    // seulement si elle etait ouverte (une camera fermee par l'usager le
-    // reste).
-    if (local != null && peutMontrer) {
+    // La camera locale : eteinte des le premier palier (capture arretee,
+    // voyant eteint), rouverte au retour seulement si elle etait ouverte
+    // (une camera fermee par l'usager le reste).
+    if (camera != null && peutMontrer && !_piloteCamera.gesteEnCours) {
       if (avant == NiveauRepli.aucun) {
-        _cameraAvantDegradation = local.isCameraEnabled();
+        _cameraAvantDegradation = camera.allumee;
         if (_cameraAvantDegradation) {
-          await local.setCameraEnabled(false);
+          await camera.eteindre();
         }
       } else if (apres == NiveauRepli.aucun &&
           _cameraAvantDegradation &&
           _rouvertureCameraVoulue()) {
         // VIDEO-SOBRE : une coupure (partage, hors de l'ecran) tient encore ;
         // la camera reste fermee et sera rendue a la fin de cette coupure.
-        await local.setCameraEnabled(true);
+        // Revue adverse du 04/12 (point 2) : par la reprise sobre, dans la
+        // file de la camera : une capture qui tourne encore n'est que
+        // sortie de sourdine, sans getUserMedia, sans retenir le micro.
+        await _sobre.faire(() => _rendreCamera(camera));
       }
     }
 
@@ -1335,10 +1339,10 @@ class LiveKitSessionProvider
 
   @override
   Future<void> reglerCamera({required bool actif}) async {
-    final lk.LocalParticipant? local = _salle?.localParticipant;
+    final CameraLocale? camera = _cameraLocale();
     // Le jeton fait foi. Tenter quand meme ne servirait qu'a produire une
     // erreur serveur : le refus est deja inscrit dans les capacites signees.
-    if (local == null || !(_acces?.capacites.peutPublierVideo ?? false)) {
+    if (camera == null || !(_acces?.capacites.peutPublierVideo ?? false)) {
       return;
     }
     if (actif && _audioSeul) {
@@ -1348,15 +1352,20 @@ class LiveKitSessionProvider
     // la publication de la piste relit la politique, qui ne doit pas
     // recouper une camera que l'enseignant vient de rallumer pendant un
     // partage.
+    //
+    // Revue adverse du 04/12 (point 1) : le geste est EN COURS tant que le
+    // SDK ne l'a pas fait (sa file peut attendre le micro) ; aucune coupure
+    // ni reprise automatique ne le croise, et la politique est relue a sa
+    // fin, sur l'etat voulu par la personne.
     final bool coupureLevee = _piloteCamera.coupeeAuto;
-    _piloteCamera.geste(allumee: actif, partage: _scene.partage);
+    _piloteCamera.commencerGeste(allumee: actif, partage: _scene.partage);
+    _minuteurCoupure?.cancel();
     if (coupureLevee) _direCoupureCamera();
     try {
       // Revue du pilote du 04/12 (point 4) : eteinte par la personne, la
       // capture s'arrete (voyant eteint), meme si une coupure automatique
-      // l'avait gardee en sourdine ; rallumee, une capture qui tourne encore
-      // n'est que sortie de sourdine.
-      final _CameraLiveKit camera = _CameraLiveKit(local);
+      // l'avait gardee en sourdine, et sur Firefox ; rallumee, une capture
+      // qui tourne encore n'est que sortie de sourdine.
       await (actif ? camera.reprendre() : camera.eteindre());
     } catch (e) {
       // ENTREE-ROBUSTE (directeur, 12/11/2026 au soir) : la phrase du
@@ -1370,6 +1379,9 @@ class LiveKitSessionProvider
         );
       }
       rethrow;
+    } finally {
+      _piloteCamera.finirGeste();
+      unawaited(_appliquerCameraSobre());
     }
     _erreurCameraEntree = null;
     // Un geste explicite de l'usager redefinit ce que la degradation devra
@@ -1393,22 +1405,41 @@ class LiveKitSessionProvider
     // derriere une camera. La fin de l'« audio seul » ne rabonne que ce que
     // LA politique permet.
     unawaited(_sobre.toutDeSuite(_accorderVideosMaintenant));
-    if (salle == null) {
+    final CameraLocale? camera = _cameraLocale();
+    if (camera == null) {
       return;
     }
 
     if (actif) {
       // Le choix de la personne : la capture s'arrete pour de bon, meme
-      // si une coupure automatique l'avait gardee en sourdine.
-      final lk.LocalParticipant? local = salle.localParticipant;
-      if (local != null) await _CameraLiveKit(local).eteindre();
-    } else if (_acces?.capacites.peutPublierVideo ?? false) {
+      // si une coupure automatique l'avait gardee en sourdine, et sur
+      // Firefox.
+      await camera.eteindre();
+    } else if ((_acces?.capacites.peutPublierVideo ?? false) &&
+        _cameraAvantDegradation &&
+        _repli.niveau == NiveauRepli.aucun &&
+        _rouvertureCameraVoulue()) {
       // VIDEO-SOBRE : une coupure (partage, hors de l'ecran) garde la camera
-      // fermee ; elle sera rendue a la fin de cette coupure.
-      await salle.localParticipant?.setCameraEnabled(
-        _cameraAvantDegradation && _rouvertureCameraVoulue(),
-      );
+      // fermee ; elle sera rendue a la fin de cette coupure. Revue adverse
+      // du 04/12 (point 2) : par la reprise sobre, dans la file de la
+      // camera.
+      await _sobre.faire(() => _rendreCamera(camera));
     }
+  }
+
+  /// Rend la camera a la fin du repli ou de l'« audio seul » : sourdine
+  /// levee sans getUserMedia si la capture tourne et n'est pas figee ; un
+  /// echec n'est pas retente ([_repriseManquee]).
+  Future<void> _rendreCamera(CameraLocale camera) async {
+    if (_piloteCamera.gesteEnCours || _audioSeul) return;
+    try {
+      await camera.reprendre();
+      _minuteurCoupure?.cancel();
+      _erreurCameraEntree = null;
+    } catch (e) {
+      _repriseManquee(e);
+    }
+    _publierParticipants();
   }
 
   // ---------------------------------------------------------------------
@@ -1539,8 +1570,28 @@ class LiveKitSessionProvider
   Future<void> _appliquerCameraSobre() =>
       _sobre.faire(_appliquerCameraMaintenant);
 
-  Future<void> _appliquerCameraMaintenant() async {
+  /// LA camera locale ([CameraSobreSdk]), ou celle du banc d'essai.
+  CameraLocale? _cameraLocale() {
+    final CameraLocale? deTest = _cameraDeTest;
+    if (deTest != null) return deTest;
     final lk.LocalParticipant? local = _salle?.localParticipant;
+    return local == null ? null : CameraSobreSdk(_PorteLiveKit(local));
+  }
+
+  /// Une reprise de camera manquee (fin d'une coupure, du repli, de
+  /// l'« audio seul ») : jamais retentee seule ; l'ecran dit la cause et
+  /// la personne rallume d'un geste (revue du pilote du 04/12, point 4).
+  void _repriseManquee(Object erreur) {
+    _cameraAvantDegradation = false;
+    _erreurCameraEntree = '$erreur';
+    signalerMediaImpossible(
+      salleOpaque: _acces?.nomSalle,
+      source: 'camera',
+      phrase: '$erreur',
+    );
+  }
+
+  Future<void> _appliquerCameraMaintenant() async {
     final AccesSalle? acces = _acces;
     if (acces == null) return;
     final bool peutMontrer = acces.capacites.peutPublierVideo;
@@ -1551,10 +1602,18 @@ class LiveKitSessionProvider
         horsEcran: _horsEcran,
         // Sans salle (reprise en cours) : une coupure finie est levee, et la
         // reprise rendra la camera.
-        camera: _cameraDeTest ?? (local == null ? null : _CameraLiveKit(local)),
+        camera: _cameraLocale(),
         reouverturePermise:
             peutMontrer && !_audioSeul && _repli.niveau == NiveauRepli.aucun,
       );
+      // Le minuteur des 2 minutes tient tant qu'aucune image ne part :
+      // une coupure levee sans reprise (repli, « audio seul ») le garde.
+      if (issue == IssueCameraSobre.coupee) {
+        _armerMinuteurCoupure();
+      } else if (issue == IssueCameraSobre.rendue ||
+          issue == IssueCameraSobre.echouee) {
+        _minuteurCoupure?.cancel();
+      }
       if (issue == IssueCameraSobre.renduePlusTard) {
         // Le repli ou la fin de l'« audio seul » la rendra a son heure.
         _cameraAvantDegradation = true;
@@ -1565,13 +1624,7 @@ class LiveKitSessionProvider
         // repli, ni par une reprise de la salle). La personne voit sa
         // camera eteinte, avec la phrase de l'echec (la pilule de la
         // salle, `causeEchecCamera`), et la rallume d'un geste.
-        _cameraAvantDegradation = false;
-        _erreurCameraEntree = '${_piloteCamera.erreurReprise}';
-        signalerMediaImpossible(
-          salleOpaque: acces.nomSalle,
-          source: 'camera',
-          phrase: '${_piloteCamera.erreurReprise}',
-        );
+        _repriseManquee(_piloteCamera.erreurReprise ?? issue);
       }
       if (issue != IssueCameraSobre.rien) {
         journalDev('salle : camera sobre ${issue.name}');
@@ -1583,6 +1636,31 @@ class LiveKitSessionProvider
     }
     _direCoupureCamera();
     _publierParticipants();
+  }
+
+  /// Arbitrage du pilote du 04/12/2026 (« le voyant doit dire la
+  /// verite ») : une coupure automatique garde la capture au plus
+  /// [AppDelais.coupureSansArretMax] ; au-dela, la capture s'arrete et le
+  /// voyant s'eteint. Le micro n'est jamais touche.
+  Timer? _minuteurCoupure;
+
+  void _armerMinuteurCoupure() {
+    _minuteurCoupure?.cancel();
+    _minuteurCoupure = Timer(
+      AppDelais.coupureSansArretMax,
+      () => unawaited(_sobre.faire(_arreterCaptureMaintenant)),
+    );
+  }
+
+  Future<void> _arreterCaptureMaintenant() async {
+    try {
+      final bool arretee = await _piloteCamera.arreterCaptureLongue(
+        _cameraLocale(),
+      );
+      if (arretee) journalDev('salle : camera sobre capture arretee');
+    } catch (e) {
+      journalDev('salle : capture non arretee : $e');
+    }
   }
 
   /// Dit a l'ecran un changement de raison de coupure.
@@ -2203,6 +2281,7 @@ class LiveKitSessionProvider
     // VIDEO-SOBRE : ni la coupure automatique ni la scene ne survivent a la
     // seance ; l'ecran repose la sienne a la prochaine entree.
     _piloteCamera.remettre();
+    _minuteurCoupure?.cancel();
     _rendus.vider();
     _scene = SceneVideo.ordinaire;
     _sobre.remettre();
@@ -2324,47 +2403,17 @@ QualiteVideoRecue qualiteDuSdk(lk.VideoQuality couche) =>
     ? QualiteVideoRecue.basse
     : QualiteVideoRecue.haute;
 
-/// Ce que la reprise de la camera locale demande au SDK.
-enum RepriseCameraSdk {
-  /// Rien : la camera publie deja.
-  rien,
-
-  /// Lever la sourdine, la capture tourne encore : aucun `getUserMedia`,
-  /// aucune invite.
-  leverSourdine,
-
-  /// Ouvrir la capture (`getUserMedia`) : pas de piste, ou une capture
-  /// arretee (geste de la personne, systeme).
-  ouvrirCapture,
-}
-
-/// VIDEO-SOBRE (revue du pilote du 04/12, point 4) : comment reprendre la
-/// camera locale, d'apres sa piste publiee ([publiee]), sa sourdine
-/// ([muette]) et sa capture ([captureActive], `Track.isActive` du SDK).
-RepriseCameraSdk repriseCamera({
-  required bool publiee,
-  required bool muette,
-  required bool captureActive,
-}) {
-  if (!publiee) return RepriseCameraSdk.ouvrirCapture;
-  if (!muette) return RepriseCameraSdk.rien;
-  return captureActive
-      ? RepriseCameraSdk.leverSourdine
-      : RepriseCameraSdk.ouvrirCapture;
-}
-
-/// VIDEO-SOBRE : la camera locale de LiveKit, vue par le pilote
-/// ([CameraLocale]).
+/// VIDEO-SOBRE : la camera locale de LiveKit au plus pres
+/// ([PorteCameraSdk]) ; les regles vivent dans [CameraSobreSdk].
 ///
-/// - [mettreEnSourdine] (coupure automatique) : `stopCameraCaptureOnMute`
-///   faux, la piste est muette, la capture continue (livekit_client 2.12.0,
-///   `LocalTrack.mute(stopOnMute: false)`) ;
-/// - [reprendre] : sourdine levee sans `getUserMedia` si la capture tourne
-///   ([repriseCamera]) ;
-/// - [eteindre] (geste de la personne, « audio seul ») : la capture
-///   s'arrete, voyant eteint, meme si la piste etait deja muette.
-class _CameraLiveKit implements CameraLocale {
-  _CameraLiveKit(this._local);
+/// - `garderCapture` : `stopCameraCaptureOnMute` faux, la piste est muette,
+///   la capture continue (livekit_client 2.12.0,
+///   `LocalTrack.mute(stopOnMute: false)`) ; levee de la sourdine sans
+///   `restartTrack`, donc sans `getUserMedia` ;
+/// - [retirer] : `removePublishedTrack`, qui arrete la capture
+///   (`stopLocalTrackOnUnpublish`).
+class _PorteLiveKit implements PorteCameraSdk {
+  _PorteLiveKit(this._local);
 
   final lk.LocalParticipant _local;
 
@@ -2379,43 +2428,28 @@ class _CameraLiveKit implements CameraLocale {
       _local.getTrackPublicationBySource(lk.TrackSource.camera);
 
   @override
-  bool get allumee => _local.isCameraEnabled();
+  bool get publiee => _publication != null;
 
   @override
-  Future<void> mettreEnSourdine() =>
-      _local.setCameraEnabled(false, cameraCaptureOptions: _sansArret);
+  bool get muette => _publication?.muted ?? true;
 
   @override
-  Future<void> reprendre() async {
+  bool get captureActive => _publication?.track?.isActive ?? false;
+
+  @override
+  bool get captureFigee => _publication?.track?.mediaStreamTrack.muted ?? false;
+
+  @override
+  Future<void> regler({required bool allumee, required bool garderCapture}) =>
+      garderCapture
+      ? _local.setCameraEnabled(allumee, cameraCaptureOptions: _sansArret)
+      : _local.setCameraEnabled(allumee);
+
+  @override
+  Future<void> retirer() async {
     final lk.LocalTrackPublication<lk.LocalTrack>? publication = _publication;
-    switch (repriseCamera(
-      publiee: publication != null,
-      muette: publication?.muted ?? true,
-      captureActive: publication?.track?.isActive ?? false,
-    )) {
-      case RepriseCameraSdk.rien:
-        return;
-      case RepriseCameraSdk.leverSourdine:
-        await _local.setCameraEnabled(true, cameraCaptureOptions: _sansArret);
-      case RepriseCameraSdk.ouvrirCapture:
-        await _local.setCameraEnabled(true);
-    }
-  }
-
-  /// Le geste de la personne : la capture s'arrete pour de bon.
-  Future<void> eteindre() async {
-    final lk.LocalTrackPublication<lk.LocalTrack>? avant = _publication;
-    final bool dejaMuette = avant?.muted ?? false;
-    await _local.setCameraEnabled(false);
-    // Deja muette par une coupure automatique, la piste n'est pas arretee
-    // par `setCameraEnabled` (la sourdine etait deja posee) : elle est
-    // retiree, ce qui arrete sa capture (`stopLocalTrackOnUnpublish`). La
-    // prochaine ouverture recree la piste ([repriseCamera] : non publiee).
-    // Pas un simple `stop()` : sur Firefox, le SDK ne relance jamais une
-    // piste arretee a la levee de la sourdine.
-    final lk.LocalTrack? piste = avant?.track;
-    if (avant != null && dejaMuette && piste != null && piste.isActive) {
-      await _local.removePublishedTrack(avant.sid);
+    if (publication != null) {
+      await _local.removePublishedTrack(publication.sid);
     }
   }
 }
