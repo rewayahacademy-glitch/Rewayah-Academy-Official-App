@@ -405,7 +405,6 @@ class _Enseignant extends StatelessWidget {
           AvatarNom.enLigne(
             prenom: classe.enseignant.nomAffichage,
             nom: LibellesGroupe.enseignantNomme(classe.enseignant),
-            pays: classe.enseignant.pays,
             role: parcours.isEmpty ? null : parcours,
             diametre: SelecteurProfils.diametreLarge,
             // PHOTOS-2b : la photo par le fournisseur unique, les initiales

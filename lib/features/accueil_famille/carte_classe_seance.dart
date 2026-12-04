@@ -279,7 +279,6 @@ class _Identite extends StatelessWidget {
         child: AvatarNom.enLigne(
           prenom: c.enseignant.nomAffichage,
           nom: LibellesGroupe.enseignantNomme(c.enseignant),
-          pays: c.enseignant.pays,
           diametre: AppAvatar.petit,
           // PHOTOS-2b : la photo par le fournisseur unique, les initiales
           // en repli (jamais d'avertissement cote famille).
