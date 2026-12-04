@@ -371,3 +371,7 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 
 ## 04/12 10:32Z (tour)
 - main e1695957. #814 nouvelle tête ad1c3433 (fusion de 77f59f6e), toujours en conflit .g.dart et RETOURS-TERRAIN avec e1695957. Nouvelle PR #834 (docs : CLAUDE.md et LOTS-MAQUETTES-SUITE), sans conflit. PR groupée pas encore ouverte. Signalé au pilote.
+
+## 04/12 11:05Z (tour)
+- PR groupée #835 64976ae8 : les 7 têtes prévues et main e1695957 y sont (merge-base) ; clean ; 13 contrôles verts. LIVRABLE, signalée. Les têtes de #814 postérieures à 2625247e ne sont que des fusions de main. Migrations à installer après fusion : 20261210211000, 20261210212000, 20261210215000.
+- #834 402c453e (docs) : clean, 11 success, 1 skipped : livrable. #810 23e81f27 : verte mais dirty.
