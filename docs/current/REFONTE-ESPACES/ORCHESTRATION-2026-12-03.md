@@ -156,6 +156,12 @@ Rien ne change de place. Retour possible vers Tabler : une PR séparée, qui tou
   - Le logo vertical reste à sa place à l'ouverture (même décision, ligne 49).
   - Limite connue : une application installée en thème sombre montre un instant un fond lilas au lancement à froid (couleur fixe du manifeste).
 - **Icônes : une icône, un sens dans toute l'application** (C5, PR #797). Le Coran garde le livre ouvert, « Apprendre » prend le crayon (pencil-line) et « Pédagogie » la copie notée (exam). La tentative précédente a été écartée : student se confondait avec la toque de « Ma classe », chalkboard-teacher était déjà l'icône de « cours », chalkboard-simple se lisait comme un ordinateur, et books était déjà la bibliothèque. Un test interdit qu'un même glyphe porte deux sens. « Équipe » prend le badge d'identité (identification-badge) : sa silhouette se confondait avec celle de « Mon compte ». Reste à montrer au directeur sur la planche : à 24 px, « Inscriptions » et « Équipe » se ressemblent encore.
+- **Feuille modale avec recherche, défilement** (FLUIDITE-2, PR #821, arbitrage du 04/12/2026). DECISION-DEFILEMENT ne parle pas des feuilles. Le pilote tranche dans ce sens :
+  - une feuille modale du bas est sa propre page, avec un seul défilement, le sien, et aucun cadre de hauteur fixe à l'intérieur ;
+  - ce qui reste fixe au-dessus de ce défilement se limite au titre de la feuille et à une ligne de recherche ou de filtres (la « barre fine » de la règle 3) ;
+  - la règle ne vaut ni sur ordinateur, où la feuille devient une boîte, ni pour un contenu de page.
+  
+  Le code cite cet arbitrage, pas DECISION-DEFILEMENT. Le directeur peut le renverser.
 - **Alerte urgente et compte au téléphone** (C7, PR #806). Quand une alerte urgente est allumée, l'avatar ouvre une feuille de deux lignes : l'alerte, puis « Mon compte ». Pour une simple nouveauté, un toucher y mène directement.
 
 ## Blocages à annoncer au directeur (règle « Vérité d'abord »)
