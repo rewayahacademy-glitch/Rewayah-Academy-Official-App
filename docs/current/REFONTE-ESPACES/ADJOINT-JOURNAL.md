@@ -310,3 +310,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - #821 nouvelle tête 82a04da9 (vue basse au clavier, en-tête réduit au champ, boîte du bureau à la taille du contenu) : 0 DELETE/DROP/TRUNCATE ; CI à attendre.
 
 - 08:26Z : #813 b8392267 : 13 contrôles terminés et verts, clean, sur main 6ca6ddeb ; U+00A0 vérifiées. Signalé au pilote.
+
+- 08:38Z : #821 82a04da9 : 13 contrôles terminés et verts, clean, sur main 6ca6ddeb ; aucune migration. Signalé au pilote.
