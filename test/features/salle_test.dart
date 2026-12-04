@@ -2641,6 +2641,45 @@ void main() {
       coupureUtc: coupure,
     );
 
+    testWidgets('revue adverse (H) : sans liste de seances lue, la veille de '
+        'coupure est armee sur coupure_a servie a l entree', (
+      WidgetTester tester,
+    ) async {
+      final DateTime maintenant = DateTime.utc(2026, 12, 3, 17, 30);
+      final DateTime fin = DateTime.utc(2026, 12, 3, 18);
+      final DateTime coupure = fin.add(const Duration(minutes: 10));
+      final _MoteurFermeture moteur = _MoteurFermeture();
+      await _monterSalle(
+        tester,
+        surcharges: <Override>[
+          ..._surcharges(
+            video: FauxServiceVideo(
+              acces0: accesAvecCoupure(finPrevue: fin, coupure: coupure),
+            ),
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+            role: AppRole.teacher,
+          ),
+          horlogeChronoProvider.overrideWithValue(() => maintenant),
+          heureServeurConnueProvider.overrideWithValue(true),
+        ],
+      );
+      moteur.poser(EtatSalle.connecte);
+      await tester.pumpAndSettle();
+      final DateTime? porte = moteur.finPorteUtc;
+      expect(porte, isNotNull, reason: 'veille armee sans bornes de liste');
+      // L'heure de la coupure dite sur l'horloge de l'appareil : 40 minutes
+      // apres l'instant de l'appareil (a la seconde pres).
+      final Duration reste = porte!.difference(DateTime.now().toUtc());
+      expect(
+        (reste - const Duration(minutes: 40)).abs() <
+            const Duration(seconds: 5),
+        isTrue,
+        reason: 'reste $reste',
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('FERMETURE-15 : reseau coupe a coupure - 30 s, la salle de '
         'l enseignant se quitte d elle-meme et le cahier s affiche, sans '
         'Classe lue (depassement de 10 min servi par le serveur)', (

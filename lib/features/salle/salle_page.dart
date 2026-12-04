@@ -3274,8 +3274,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       if (_moteur case final FermetureParLeServeur fermeture) {
         // FERMETURE-15 : l'heure du serveur, dite sur l'horloge de l'appareil
         // (la veille compte sur celle-ci, le chrono sur celle du serveur).
+        // Revue adverse du 04/12 (H) : l'heure de la coupure servie a
+        // l'entree (`coupure_a`) d'abord ; les bornes des listes de seances
+        // seulement a defaut. Sans liste lue (tuteur, direction, seance hors
+        // Classe), la veille est quand meme armee.
         fermeture.finPorteUtc = heureServeurSurAppareil(
-          seance?.chrono?.finDepassementUtc,
+          _acces?.coupureUtc ?? seance?.chrono?.finDepassementUtc,
           ref.read(horlogeChronoProvider),
         );
       }
