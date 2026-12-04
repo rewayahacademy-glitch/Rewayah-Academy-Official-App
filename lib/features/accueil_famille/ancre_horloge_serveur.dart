@@ -51,14 +51,39 @@ class AncreServeur {
   /// Le chronometre demarre a la reception de la reponse.
   final Stopwatch? chrono;
 
+  /// L'avance de l'horloge de l'appareil sur le chronometre au-dela de
+  /// laquelle l'horloge de l'appareil est suivie.
+  static const Duration toleranceVeille = Duration(seconds: 2);
+
   /// Le temps ecoule depuis la reception : le chronometre, sinon l'horloge
   /// de l'appareil a l'instant [appareilMaintenant].
-  Duration depuisReception(DateTime appareilMaintenant) =>
-      chrono?.elapsed ?? appareilMaintenant.difference(appareil);
+  ///
+  /// Revue finale du 04/12 (arbitrage de 04:35, point 1) : le chronometre
+  /// ne compte pas la veille (iOS Safari, ecran verrouille de 16 h 05 a
+  /// 16 h 09 : quatre minutes de retard). Quand l'horloge de l'appareil a
+  /// avance de plus de [toleranceVeille] de plus que lui, elle est suivie,
+  /// en attendant la nouvelle mesure (relue au retour au premier plan) ;
+  /// une horloge qui recule ne fait jamais reculer l'heure lue.
+  Duration depuisReception(DateTime appareilMaintenant) {
+    final Duration murale = appareilMaintenant.difference(appareil);
+    final Stopwatch? c = chrono;
+    if (c == null) return murale;
+    final Duration mesure = c.elapsed;
+    return murale - mesure > toleranceVeille ? murale : mesure;
+  }
 
   /// L'heure du serveur a l'instant [appareilMaintenant] de l'appareil.
   DateTime a(DateTime appareilMaintenant) =>
       serveurUtc.add(depuisReception(appareilMaintenant));
+}
+
+/// La liaison de l'application, ou `null` (test sans liaison).
+WidgetsBinding? _liaison() {
+  try {
+    return WidgetsBinding.instance;
+  } on Object {
+    return null;
+  }
 }
 
 /// L'heure du serveur lue une fois (`maintenant_serveur()`, contrat K2), avec
@@ -69,6 +94,15 @@ final FutureProvider<AncreServeur?> ancreServeurMesureeProvider =
       final Stopwatch Function() chronometre = ref.watch(
         chronometreAncreProvider,
       );
+      // Revue finale du 04/12 (point 1) : au retour au premier plan, l'heure
+      // du serveur se relit (la veille a pu arreter le chronometre). Pour
+      // tous les ecrans qui la lisent : salle, salle reduite, Accueil.
+      if (_liaison() != null) {
+        final AppLifecycleListener veille = AppLifecycleListener(
+          onResume: ref.invalidateSelf,
+        );
+        ref.onDispose(veille.dispose);
+      }
       try {
         final DateTime serveur =
             (await ref.watch(portSeancesFamilleProvider).maintenantServeurUtc())
