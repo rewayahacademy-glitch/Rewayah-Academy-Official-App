@@ -542,6 +542,31 @@ void main() {
       });
     });
 
+    test('revue adverse (C) : apres un echec, un evenement de LiveKit ne '
+        'relance pas la demande avant le recul', () {
+      fakeAsync((FakeAsync temps) {
+        final List<Duration> instants = <Duration>[];
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          instants.add(temps.elapsed);
+          throw StateError('503');
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+        veille.finPorteUtc = debut;
+        temps.elapse(const Duration(seconds: 2));
+        expect(instants, hasLength(1));
+        // Une rafale d'evenements pendant les 59 secondes du recul.
+        for (int i = 0; i < 50; i++) {
+          veille.observer(acces: _acces('teacher'), enseignantPresent: true);
+          temps.elapse(const Duration(seconds: 1));
+        }
+        expect(instants, hasLength(1));
+        temps.elapse(const Duration(seconds: 10));
+        expect(instants, hasLength(2));
+        veille.arreter();
+      });
+    });
+
     test('une panne passagere : recul progressif, plafond, puis silence', () {
       fakeAsync((FakeAsync temps) {
         final List<Duration> instants = <Duration>[];
@@ -557,6 +582,17 @@ void main() {
           for (int i = 1; i < instants.length; i++)
             instants[i] - instants[i - 1],
         ];
+        expect(instants, hasLength(VeilleFermeture.demandesSansReponseMax));
+        // Revue adverse du 04/12 (C) : 8 echecs, puis 100 evenements de
+        // participants (chacun repasse par observer) : 0 nouvelle demande.
+        for (int i = 0; i < 100; i++) {
+          veille.observer(
+            acces: _acces('teacher'),
+            enseignantPresent: i.isEven,
+          );
+          temps.elapse(const Duration(seconds: 1));
+        }
+        temps.elapse(const Duration(hours: 1));
         expect(instants, hasLength(VeilleFermeture.demandesSansReponseMax));
         expect(ecarts.first, VeilleFermeture.ecartApresLaFin);
         expect(ecarts[1], VeilleFermeture.ecartApresLaFin * 2);

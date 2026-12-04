@@ -207,11 +207,22 @@ class VeilleFermeture {
     }
   }
 
+  /// Revue adverse du 04/12 (C) : [observer] rearme a chaque evenement de
+  /// LiveKit. Apres la fin et une demande sans reponse utile, l'ecart vient
+  /// du recul ([_recul]), jamais zero, et apres [demandesSansReponseMax]
+  /// demandes, rien n'est rearme : le silence tient.
   void _armerFin({Duration? dans}) {
     final DateTime? fin = _finPorteUtc;
     if (fin == null || _acces == null || _minuterieFin != null) return;
-    final Duration attente =
-        dans ?? fin.difference(_maintenant().toUtc()) + margeFin;
+    if (_acces?.seanceId != null && _acces?.seanceId == _seanceFinie) return;
+    Duration? attente = dans;
+    if (attente == null) {
+      final Duration avant = fin.difference(_maintenant().toUtc()) + margeFin;
+      attente = !avant.isNegative || _sansReponse == 0
+          ? avant
+          : _recul(ecartApresLaFin);
+    }
+    if (attente == null) return;
     _minuterieFin = Timer(
       attente.isNegative ? Duration.zero : attente,
       () => unawaited(_demanderFin()),
