@@ -120,8 +120,11 @@ class VeilleFermeture {
   static const int demandesSansReponseMax = 8;
 
   /// La seance dont la porte est fermee pour de bon : plus aucune demande
-  /// pour elle, meme apres une sortie et une nouvelle entree.
+  /// pour elle, meme apres une sortie et une nouvelle entree avec le meme
+  /// jeton. Revue adverse du 04/12 (I) : un NOUVEAU jeton accorde pour cette
+  /// seance (readmission apres « sorti ») l'efface, et la veille reprend.
   String? _seanceFinie;
+  String? _jetonFini;
   int _sansReponse = 0;
 
   /// Le temps laisse au serveur avant la premiere demande : LiveKit a deja
@@ -182,6 +185,14 @@ class VeilleFermeture {
   /// [enseignantPresent] : celui qui conduit la seance figure parmi les
   /// participants.
   void observer({required AccesSalle? acces, required bool enseignantPresent}) {
+    if (acces != null &&
+        _seanceFinie != null &&
+        acces.seanceId == _seanceFinie &&
+        acces.jeton != _jetonFini) {
+      _seanceFinie = null;
+      _jetonFini = null;
+      _sansReponse = 0;
+    }
     _acces = acces;
     final bool sansEnseignant =
         acces != null &&
@@ -292,6 +303,7 @@ class VeilleFermeture {
       // aucune demande pour cette seance ; le moteur quitte la salle.
       journalDev('seance close pour de bon : $fin');
       _seanceFinie = acces.seanceId;
+      _jetonFini = acces.jeton;
       _arreterMinuteries();
       surFinDefinitive?.call();
       return (issue: _Issue.definitive, reste: null);

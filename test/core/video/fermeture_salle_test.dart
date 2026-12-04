@@ -17,10 +17,10 @@ import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/salle/vue_salle.dart';
 
-AccesSalle _acces(String role, {bool publier = true}) =>
+AccesSalle _acces(String role, {bool publier = true, String jeton = 'jeton'}) =>
     AccesSalle.depuisJson(<String, dynamic>{
       'ws_url': 'wss://exemple',
-      'token': 'jeton',
+      'token': jeton,
       'room_name': 'salle',
       'provider': 'cloud',
       'role': role,
@@ -523,6 +523,38 @@ void main() {
         temps.elapse(const Duration(hours: 1));
         expect(demandes, 1);
         expect(fins, 1);
+        veille.arreter();
+      });
+    });
+
+    test('revue adverse (I) : sorti, puis readmis avec un nouveau jeton : '
+        'la veille reprend pour cette seance', () {
+      fakeAsync((FakeAsync temps) {
+        int demandes = 0;
+        bool refuser = true;
+        final DateTime debut = DateTime.utc(2026, 12, 3, 16);
+        final VeilleFermeture veille = VeilleFermeture((AccesSalle _) async {
+          demandes++;
+          if (refuser) throw const FinDefinitiveSalle('sorti');
+          return null;
+        }, maintenant: () => debut.add(temps.elapsed));
+        veille.observer(acces: _acces('student'), enseignantPresent: false);
+        temps.elapse(const Duration(seconds: 6));
+        expect(demandes, 1);
+        // Le meme jeton : toujours rien.
+        veille.observer(acces: _acces('student'), enseignantPresent: true);
+        veille.observer(acces: _acces('student'), enseignantPresent: false);
+        temps.elapse(const Duration(minutes: 2));
+        expect(demandes, 1);
+        // Readmis : un nouveau jeton pour la meme seance.
+        refuser = false;
+        veille.observer(acces: null, enseignantPresent: false);
+        veille.observer(
+          acces: _acces('student', jeton: 'jeton-readmis'),
+          enseignantPresent: false,
+        );
+        temps.elapse(const Duration(seconds: 6));
+        expect(demandes, 2, reason: 'la veille reprend apres la readmission');
         veille.arreter();
       });
     });
