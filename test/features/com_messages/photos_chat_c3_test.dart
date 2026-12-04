@@ -841,6 +841,8 @@ void main() {
       await tester.pump();
       expect(find.byKey(ImageDeBulle.cleReflet), findsNothing);
       expect(find.byKey(ImageDeBulle.cleEchec), findsOne);
+      // Verification du 04/12, point 3 : la place est rendue a sa borne dure.
+      await tester.pump(AppDelais.finTardiveMax);
     });
 
     testWidgets('point 5 : au retour du reseau, la seule source en erreur '
@@ -2238,6 +2240,101 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(relance?.octets, png);
+    });
+
+    // Verification du 04/12, points 3 et 4 : la place d'une image complete a
+    // une borne dure ; une relance en file relit la memoire avant de partir.
+    String idV(int n) =>
+        '7c400000-0000-4000-8000-${(100 + n).toString().padLeft(12, '0')}';
+    Map<String, dynamic> reponseV(String i) => <String, dynamic>{
+      'images': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': i,
+          'mime': 'image/png',
+          'octets_base64': base64Encode(png),
+        },
+      ],
+    };
+
+    testWidgets('verification point 3 : deux appels qui ne finissent jamais '
+        'rendent leur place 90 s + 30 s apres leur depart', (
+      WidgetTester tester,
+    ) async {
+      const String fil = '7c400000-0000-4000-8000-0000000000c3';
+      final List<String> partis = <String>[];
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) {
+          partis.add(corps['image_id'] as String);
+          // Une connexion a moitie ouverte : jamais de reponse.
+          return Completer<Map<String, dynamic>>().future;
+        },
+      );
+      for (int n = 1; n <= 3; n++) {
+        unawaited(
+          p.octetsImage(fil, idV(n)).then<void>((_) {}, onError: (_) {}),
+        );
+      }
+      await tester.pump();
+      expect(partis, <String>[idV(1), idV(2)]);
+      await tester.pump(AppDelais.depotImageMax + const Duration(seconds: 1));
+      expect(partis.length, 2, reason: 'apres 90 s, la place reste prise');
+      await tester.pump(AppDelais.finTardiveMax);
+      await tester.pump();
+      expect(
+        partis,
+        contains(idV(3)),
+        reason: 'au plus tard 90 s + 30 s, la place est rendue',
+      );
+      // La troisieme, figee elle aussi, va a sa borne.
+      await tester.pump(AppDelais.depotImageMax + AppDelais.finTardiveMax);
+    });
+
+    testWidgets('verification point 4 : la reponse tardive arrive, la relance '
+        'en file ne repart pas ; elle rend les octets gardes', (
+      WidgetTester tester,
+    ) async {
+      const String fil = '7c400000-0000-4000-8000-0000000000c3';
+      final List<String> partis = <String>[];
+      final Map<String, Completer<Map<String, dynamic>>> appels =
+          <String, Completer<Map<String, dynamic>>>{};
+      final MessagesMetierSupabase p = MessagesMetierSupabase(
+        (String f, Map<String, dynamic> x) async => <String, dynamic>{},
+        libelles: const LibellesCommunicationSlang(),
+        fonctions: (String f, Map<String, dynamic> corps) {
+          final String i = corps['image_id'] as String;
+          partis.add(i);
+          final Completer<Map<String, dynamic>> c =
+              Completer<Map<String, dynamic>>();
+          appels['$i#${partis.where((String x) => x == i).length}'] = c;
+          return c.future;
+        },
+      );
+      unawaited(p.octetsImage(fil, idV(1)).then<void>((_) {}, onError: (_) {}));
+      unawaited(p.octetsImage(fil, idV(2)).then<void>((_) {}, onError: (_) {}));
+      await tester.pump();
+      await tester.pump(AppDelais.depotImageMax + const Duration(seconds: 1));
+      // « Reessayer » : la relance attend sa place.
+      AdresseImage? relance;
+      unawaited(
+        p.octetsImage(fil, idV(1)).then((AdresseImage? a) => relance = a),
+      );
+      await tester.pump();
+      expect(partis, <String>[idV(1), idV(2)]);
+      // La reponse tardive de la premiere lecture arrive.
+      appels['${idV(1)}#1']!.complete(reponseV(idV(1)));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(relance?.octets, png);
+      expect(
+        partis.where((String x) => x == idV(1)).length,
+        1,
+        reason: 'la relance n\'a pas relu l\'image complete',
+      );
+      appels['${idV(2)}#1']!.complete(reponseV(idV(2)));
+      await tester.pump();
     });
   });
 }

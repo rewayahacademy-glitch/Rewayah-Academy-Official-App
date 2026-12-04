@@ -83,6 +83,11 @@ abstract final class AppDelais {
   /// la marge est large.
   static const Duration depotImageAbandonne = Duration(minutes: 10);
 
+  /// C3 PHOTOS DU CHAT (verification du 04/12, point 3) : apres la borne
+  /// d'une image complete ([depotImageMax]), sa place dans la file est rendue
+  /// au plus tard apres ce delai, meme si l'appel ne finit jamais.
+  static const Duration finTardiveMax = Duration(seconds: 30);
+
   /// C3 : la lecture d'essai de l'adresse par le navigateur, avant le premier
   /// secours de la session, s'abandonne apres ce delai.
   static const Duration sondeImageNavigateur = Duration(seconds: 4);

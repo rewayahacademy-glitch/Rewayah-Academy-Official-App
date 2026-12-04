@@ -1164,6 +1164,16 @@ class MessagesMetierSupabase
       if (identical(_toursEnFile[cle], tour)) _toursEnFile.remove(cle);
       if (tour.abandonne) throw const EchecImage(RefusImage.reseau);
     }
+    // Verification du 04/12, point 4 : la reponse tardive d'une lecture
+    // precedente est peut-etre arrivee pendant l'attente ; la relance ne part
+    // pas, et la place passe a la suivante.
+    final AdresseImage? deja = _octetsLus[cle];
+    if (deja != null) {
+      if (_completesEnVol < _completesParalleles && _fileCompletes.isNotEmpty) {
+        _fileCompletes.removeFirst().complete();
+      }
+      return deja;
+    }
     _completesEnVol += 1;
     try {
       return await lecture();
@@ -1175,11 +1185,18 @@ class MessagesMetierSupabase
 
       // Relecture adverse du 04/12, point 3 : apres la borne, l'appel continue
       // (sa reponse sera gardee) ; sa place n'est rendue qu'a sa vraie fin.
+      // Verification du 04/12, point 3 : au plus tard
+      // [AppDelais.finTardiveMax] apres la borne, meme si l'appel ne finit
+      // jamais.
       final Future<void>? fin = _finsTardives.remove(cle);
       if (fin == null) {
         liberer();
       } else {
-        unawaited(fin.whenComplete(liberer));
+        unawaited(
+          fin
+              .timeout(AppDelais.finTardiveMax, onTimeout: () {})
+              .whenComplete(liberer),
+        );
       }
     }
   }
