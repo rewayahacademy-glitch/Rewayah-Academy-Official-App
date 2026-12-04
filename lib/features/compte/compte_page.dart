@@ -31,6 +31,8 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_theme.dart';
 import '../../core/widgets/setting_row.dart';
 import '../foyer/photo_eleve.dart';
+import '../nos_enseignants/ligne_nos_enseignants.dart';
+import '../nos_enseignants/routes_nos_enseignants.dart';
 import '../paiements_recus/rubrique_recevoir_paiements.dart';
 import '../salle_seance/libelles_salle_b.dart';
 import 'espaces_compte.dart';
@@ -176,6 +178,13 @@ class _ComptePageState extends ConsumerState<ComptePage> {
                 legende: t.compte.profilsDetail,
                 onPress: () => context.go(Routes.tuteurFoyer),
               ),
+            // NOS-ENSEIGNANTS (directeur, 03/12/2026) : l'eleve et la
+            // direction ; la regle de la ligne vit avec la page.
+            ?ligneNosEnseignants(
+              context,
+              ref,
+              chemin: RoutesNosEnseignants.liste,
+            ),
             if (projection.afficheAppareils && projection.afficheFoyer)
               LigneRubrique(
                 icone: AppIcons.appareil,
