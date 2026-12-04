@@ -20982,5 +20982,8 @@
     "minuteRefusee": "The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.",
     "serveurSansMinute": "The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.",
     "doublonMinute": "A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days."
+  },
+  "vtDemandeRang": {
+    "ouvrePlusVite": "This time slot opens sooner"
   }
 }
