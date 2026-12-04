@@ -22,11 +22,30 @@ typedef _Cas = (String, Size, CadreScene, double, Rect);
 const String _court = 'Votre adresse, et je vous ouvre';
 const String _long =
     'Encore un instant, ça arrive, je prépare votre espace de travail';
+
+/// Le plus grand pas permis d'une image a l'autre, a 240 images par seconde
+/// (`Theatre.longueurVive` : 2 400 points par seconde au plus, 10 par image,
+/// plus ce que la toque bouge), et le plus grand ecart a la bouche a la
+/// premiere image ou le mot se voit.
+const double _pasMax = 16, _naissanceMax = 12;
+
 const String _arabe = 'لحظة من فضلك، اقتربنا';
 
 List<_Cas> _cas(bool rtl) => <_Cas>[
-  ('telephone 320', const Size(320, 568), CadreScene.tel, 568 * 0.42, Rect.zero),
-  ('telephone 390', const Size(390, 844), CadreScene.tel, 844 * 0.42, Rect.zero),
+  (
+    'telephone 320',
+    const Size(320, 568),
+    CadreScene.tel,
+    568 * 0.42,
+    Rect.zero,
+  ),
+  (
+    'telephone 390',
+    const Size(390, 844),
+    CadreScene.tel,
+    844 * 0.42,
+    Rect.zero,
+  ),
   (
     'plein 412',
     const Size(412, 915),
@@ -60,15 +79,12 @@ List<_Cas> _cas(bool rtl) => <_Cas>[
 ];
 
 void main() {
-  for (final (String langue, String phrase, bool arabe) in <(
-    String,
-    String,
-    bool,
-  )>[
-    ('francais court', _court, false),
-    ('francais deux lignes', _long, false),
-    ('arabe', _arabe, true),
-  ]) {
+  for (final (String langue, String phrase, bool arabe)
+      in <(String, String, bool)>[
+        ('francais court', _court, false),
+        ('francais deux lignes', _long, false),
+        ('arabe', _arabe, true),
+      ]) {
     for (final (
           String nom,
           Size taille,
@@ -107,11 +123,22 @@ void main() {
         final ({double gauche, double droite}) bornes = th.bornesMots;
         final List<String> fautes = <String>[];
         int vols = 0, envols = 0;
+        // La continuite : ou chaque mot etait a l'image d'avant, le plus
+        // grand pas d'une image a l'autre, et l'ecart a la bouche a sa
+        // premiere image.
+        final Map<MotVol, Offset> avant = <MotVol, Offset>{};
+        double pasMax = 0, naissanceMax = 0;
+        String detailPas = '';
+        // Le ressort ralenti des longs chemins : chaque mot arrive a sa place
+        // avant de s'envoler.
+        final Set<MotVol> arrives = <MotVol>{}, partisTot = <MotVol>{};
         double temps = 0;
-        // Douze secondes au plus, a 60 images par seconde.
-        for (int i = 0; i < 720 && th.parole != null; i++) {
-          th.avancer(1 / 60);
-          temps += 1 / 60;
+        // Douze secondes au plus, a 240 images par seconde : un vrai
+        // mouvement fait des pas quatre fois plus courts qu'a 60, un saut
+        // garde sa taille.
+        for (int i = 0; i < 2880 && th.parole != null; i++) {
+          th.avancer(1 / 240);
+          temps += 1 / 240;
           // Ce que le corps fait pendant la phrase : la toque se souleve et
           // retombe, le corps monte et descend, penche, le pompon balance.
           th.px.chapeau.x = -18 * (0.5 + 0.5 * math.sin(temps * 5.1));
@@ -122,13 +149,34 @@ void main() {
           final Rect zone = th.zoneSansMots;
           for (final MotVol m in mots) {
             final ({Offset pos, double sc, double o})? v = th.motPeint(m);
-            if (v == null) continue;
+            if (v == null) {
+              avant.remove(m);
+              continue;
+            }
+            final Offset? precedent = avant[m];
+            if (precedent == null) {
+              naissanceMax = math.max(
+                naissanceMax,
+                (v.pos - m.naissance).distance,
+              );
+            } else {
+              final double pas = (v.pos - precedent).distance;
+              if (pas > pasMax) {
+                pasMax = pas;
+                detailPas =
+                    'i=$i t=${m.t.x.toStringAsFixed(3)} e=${m.s.x.toStringAsFixed(3)} '
+                    '$precedent -> ${v.pos} zone $zone fin ${m.fin} nais ${m.naissance}';
+              }
+            }
+            avant[m] = v.pos;
             final Rect r = Rect.fromCenter(
               center: v.pos,
               width: m.taille.width * v.sc,
               height: m.taille.height * v.sc,
             );
             final bool envol = m.s.x > 0.001;
+            if (m.t.x >= 0.9) arrives.add(m);
+            if (envol && !arrives.contains(m)) partisTot.add(m);
             if (envol) {
               envols++;
             } else {
@@ -158,6 +206,19 @@ void main() {
         expect(vols, greaterThan(0), reason: 'des mots en vol');
         expect(envols, greaterThan(0), reason: 'des mots en envol');
         expect(pa.fini.isCompleted, isTrue, reason: 'la phrase finit');
+        // Le mot nait a la bouche et avance sans saut (revue du 04/12 : il
+        // sautait de 100 a 280 points en une image).
+        expect(
+          naissanceMax,
+          lessThan(_naissanceMax),
+          reason: 'le mot nait a la bouche',
+        );
+        expect(partisTot, isEmpty, reason: 'un mot part avant d arriver');
+        expect(
+          pasMax,
+          lessThan(_pasMax),
+          reason: 'aucun saut d une image : $detailPas',
+        );
         await dit;
         expect(fautes.take(5).toList(), isEmpty, reason: '${fautes.length}');
       });
@@ -172,7 +233,7 @@ void main() {
     const Size mot = Size(90, 30);
     for (int i = 0; i <= 60; i++) {
       final double tt = i / 50;
-      final ({Offset pos, double echelle}) v = trajetMot(
+      final ({Offset pos, double echelle, double cote}) v = trajetMot(
         const Offset(310, 230),
         const Offset(330, 60),
         tt,
@@ -196,7 +257,7 @@ void main() {
     const Rect large = Rect.fromLTRB(60, 100, 260, 180);
     for (int i = 0; i <= 60; i++) {
       final double tt = i / 50;
-      final ({Offset pos, double echelle}) v = trajetMot(
+      final ({Offset pos, double echelle, double cote}) v = trajetMot(
         const Offset(160, 230),
         const Offset(200, 60),
         tt,

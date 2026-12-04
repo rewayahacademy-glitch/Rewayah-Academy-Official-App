@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/version/bandeau_nouvelle_version.dart';
 import 'package:rewayah_academy/core/version/ecran_mise_a_jour.dart';
@@ -177,6 +178,75 @@ void main() {
     expect(recharges, 1);
   });
 
+  testWidgets('reseau lent : le rechargement en vol ne rend jamais la main '
+      'avant le pire cas du service worker, et rien ne se touche dessous', (
+    WidgetTester tester,
+  ) async {
+    // Revue du 04/12/2026 : `surNavigation` (web/push_worker.js) attend deux
+    // fois `DELAI_RESEAU` (3 s) ; l'ecran retire avant, une classe rejointe
+    // entre-temps serait coupee par le rechargement qui arrive.
+    expect(attenteDepartPage, greaterThanOrEqualTo(const Duration(seconds: 8)));
+    final _Serveur serveur = _Serveur();
+    int recharges = 0, touches = 0;
+    await tester.pumpWidget(
+      hoteCapture(
+        CoucheMiseAJour(
+          recharger: () => recharges++,
+          ecouterDepart: (void Function() _) => () {},
+          child: Scaffold(
+            body: Column(
+              children: <Widget>[
+                BandeauNouvelleVersion(
+                  enSeance: () => false,
+                  maintenant: DateTime.now,
+                ),
+                Expanded(
+                  child: Center(
+                    child: TextButton(
+                      key: const ValueKey<String>('rejoindre'),
+                      onPressed: () => touches++,
+                      child: const Text('Rejoindre'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        surcharges: _surcharges(serveur),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await _nouvelleVersion(tester, serveur);
+    await tester.tap(find.text(t.racine.miseAJour.mettre));
+    await tester.pump();
+    await tester.pump(attenteMiseAJourMax);
+    expect(recharges, 1);
+    // Six secondes de reseau lent, puis presque tout le delai : l'ecran de
+    // Praxis reste, et le bouton dessous ne recoit rien.
+    for (final Duration d in <Duration>[
+      const Duration(seconds: 6),
+      attenteDepartPage - const Duration(seconds: 6, milliseconds: 100),
+    ]) {
+      await tester.pump(d);
+      expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('rejoindre')),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(touches, 0, reason: 'rien ne se touche sous l ecran');
+    }
+    // Le delai passe sans `pagehide` : refuse, l'ecran se retire.
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
+    await tester.tap(find.byKey(const ValueKey<String>('rejoindre')));
+    await tester.pump();
+    expect(touches, 1);
+  });
+
   testWidgets('rechargement accepte (pagehide) : l ecran reste', (
     WidgetTester tester,
   ) async {
@@ -200,60 +270,61 @@ void main() {
     expect(find.byKey(EcranMiseAJourPraxis.cle), findsOneWidget);
   });
 
-  testWidgets('vrai routeur : l avis affiche disparait en entrant dans /salle', (
-    WidgetTester tester,
-  ) async {
-    final _Serveur serveur = _Serveur();
-    final GoRouter routeur = GoRouter(
-      routes: <RouteBase>[
-        GoRoute(
-          path: '/',
-          builder: (BuildContext _, GoRouterState _) => const Scaffold(),
-        ),
-        GoRoute(
-          path: '/salle',
-          builder: (BuildContext _, GoRouterState _) => const Scaffold(),
-        ),
-      ],
-    );
-    addTearDown(routeur.dispose);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: _surcharges(serveur),
-        child: TranslationProvider(
-          child: MaterialApp.router(
-            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            supportedLocales: AppLocaleUtils.supportedLocales,
-            routerConfig: routeur,
-            builder: (BuildContext _, Widget? page) => CoucheMiseAJour(
-              recharger: () {},
-              ecouterDepart: (void Function() _) => () {},
-              child: Stack(
-                children: <Widget>[
-                  page!,
-                  BandeauNouvelleVersion(
-                    enSeance: () => seanceEnCours(
-                      routeur.routerDelegate.currentConfiguration.uri.path,
+  testWidgets(
+    'vrai routeur : l avis affiche disparait en entrant dans /salle',
+    (WidgetTester tester) async {
+      final _Serveur serveur = _Serveur();
+      final GoRouter routeur = GoRouter(
+        routes: <RouteBase>[
+          GoRoute(
+            path: '/',
+            builder: (BuildContext _, GoRouterState _) => const Scaffold(),
+          ),
+          GoRoute(
+            path: '/salle',
+            builder: (BuildContext _, GoRouterState _) => const Scaffold(),
+          ),
+        ],
+      );
+      addTearDown(routeur.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: _surcharges(serveur),
+          child: TranslationProvider(
+            child: MaterialApp.router(
+              theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              routerConfig: routeur,
+              builder: (BuildContext _, Widget? page) => CoucheMiseAJour(
+                recharger: () {},
+                ecouterDepart: (void Function() _) => () {},
+                child: Stack(
+                  children: <Widget>[
+                    page!,
+                    BandeauNouvelleVersion(
+                      enSeance: () => seanceEnCours(
+                        routeur.routerDelegate.currentConfiguration.uri.path,
+                      ),
+                      ecoute: ecouteSeance(routeur.routerDelegate),
                     ),
-                    ecoute: ecouteSeance(routeur.routerDelegate),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump();
-    await _nouvelleVersion(tester, serveur);
-    expect(find.text(t.miseAJour.prete), findsOneWidget);
-    routeur.go('/salle');
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text(t.miseAJour.prete), findsNothing);
-  });
+      );
+      await tester.pump();
+      await tester.pump();
+      await _nouvelleVersion(tester, serveur);
+      expect(find.text(t.miseAJour.prete), findsOneWidget);
+      routeur.go('/salle');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text(t.miseAJour.prete), findsNothing);
+    },
+  );
 
   testWidgets('retour au premier plan apres une vraie absence : '
       'un seul rechargement', (WidgetTester tester) async {
@@ -285,5 +356,41 @@ void main() {
     await tester.pump(attenteMiseAJourMax);
     await tester.pump(attenteMiseAJourMax);
     expect(recharges, 1);
+  });
+
+  test('le cahier de transmission compte comme une seance, '
+      'ses voisins non', () {
+    expect(seanceEnCours(Routes.cahierPour('s-1')), isTrue);
+    expect(seanceEnCours('${Routes.cahierPour('s-1')}/'), isTrue);
+    expect(seanceEnCours('${Routes.enseignantSeance}/s-1'), isFalse);
+    expect(seanceEnCours('/accueil'), isFalse);
+  });
+
+  testWidgets('cahier ouvert : ni avis, ni rechargement au retour apres une '
+      'vraie absence (le cahier non envoye serait perdu)', (
+    WidgetTester tester,
+  ) async {
+    final _Serveur serveur = _Serveur();
+    DateTime horloge = DateTime(2026, 12, 4, 10);
+    int recharges = 0;
+    await _monter(
+      tester,
+      serveur,
+      recharger: () => recharges++,
+      enSeance: () => seanceEnCours(Routes.cahierPour('s-1')),
+      maintenant: () => horloge,
+    );
+    await _nouvelleVersion(tester, serveur);
+    expect(find.text(t.miseAJour.prete), findsNothing);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    horloge = horloge.add(absenceAvantMiseAJour * 3);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump(attenteMiseAJourMax);
+    await tester.pump(attenteMiseAJourMax);
+    expect(find.byKey(EcranMiseAJourPraxis.cle), findsNothing);
+    expect(recharges, 0);
   });
 }

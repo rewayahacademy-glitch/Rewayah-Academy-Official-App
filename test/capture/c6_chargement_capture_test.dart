@@ -32,6 +32,7 @@ void main() {
             Size(1280, 800),
             Size(1440, 900),
             // Fenetre basse, paysage : le pied et l'attente longue.
+            Size(740, 360),
             Size(915, 412),
             Size(1280, 600),
           ])

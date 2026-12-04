@@ -25,8 +25,10 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/etats_routeur.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/vivant/entree/scene_entree.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/brand_logo.dart';
@@ -231,70 +233,75 @@ void main() {
     Size(915, 412),
   ]) {
     for (final Brightness eclat in Brightness.values) {
-      testWidgets('demarrage : le logo vertical a la place de l ouverture, '
-          '$taille ${eclat.name}', (WidgetTester tester) async {
-        fixerVue(tester, taille);
-        await tester.pumpWidget(
-          hoteTheme(
-            const EcranDemarrage(),
-            defilant: false,
-            luminosite: eclat,
-            surcharges: <Override>[
-              sourceSessionProvider.overrideWithValue(FausseSourceSession()),
-            ],
-          ),
-        );
-        await tester.pump();
-        final Finder logo = find.descendant(
-          of: find.byType(EcranDemarrage),
-          matching: find.byType(BrandLogo),
-        );
-        expect(logo, findsOneWidget);
-        final BrandLogo l = tester.widget(logo);
-        expect(l.variante, VarianteLogo.vertical);
-        // README du logo : violet sur fond clair, blanc sur fond sombre.
-        expect(
-          l.fond,
-          eclat == Brightness.dark ? FondLogo.violet : FondLogo.page,
-        );
-        final Rect page = tester.getRect(find.byType(EcranDemarrage));
-        final ({
-          Offset pied,
-          Rect logo,
-          double largeur,
-          double cielHaut,
-          double cielBas,
-        })
-        m = mesuresOuverture(page.size);
-        // Le dessin, zone de protection retiree, est la ou l'ouverture HTML
-        // pose le fichier du logo.
-        final Rect boite = tester.getRect(logo);
-        final Rect dessin = boite.deflate(
-          l.hauteur * BrandLogo.zoneProtection,
-        );
-        expect(dessin.left, closeTo(m.logo.left, 1));
-        expect(dessin.top, closeTo(m.logo.top, 1));
-        expect(dessin.width, closeTo(m.logo.width, 1));
-        expect(dessin.height, closeTo(m.logo.height, 1));
-        // Praxis, au repos de sa pose, a les pieds et la largeur de
-        // l'ouverture HTML, au-dessus du logo, sans le toucher.
-        final ScenePleinePraxisState scene = tester.state(
-          find.byType(ScenePleinePraxis),
-        );
-        final Offset pied = scene.regie.th.piedPraxis;
-        expect(pied.dx, closeTo(m.pied.dx, 1));
-        expect(pied.dy, closeTo(m.pied.dy, 1));
-        expect(scene.regie.th.largeurPraxis, closeTo(m.largeur, 1));
-        expect(pied.dy, lessThan(m.logo.top));
-      });
+      // Compare Flutter a `mesuresOuverture` ; que la page HTML fasse le
+      // meme calcul, c'est `ouverture_geometrie_test` qui le prouve (sa
+      // transcription de `placer()`, ligne a ligne).
+      testWidgets(
+        'demarrage : le logo vertical a la place de mesuresOuverture, '
+        '$taille ${eclat.name}',
+        (WidgetTester tester) async {
+          fixerVue(tester, taille);
+          await tester.pumpWidget(
+            hoteTheme(
+              const EcranDemarrage(),
+              defilant: false,
+              luminosite: eclat,
+              surcharges: <Override>[
+                sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+              ],
+            ),
+          );
+          await tester.pump();
+          final Finder logo = find.descendant(
+            of: find.byType(EcranDemarrage),
+            matching: find.byType(BrandLogo),
+          );
+          expect(logo, findsOneWidget);
+          final BrandLogo l = tester.widget(logo);
+          expect(l.variante, VarianteLogo.vertical);
+          // README du logo : violet sur fond clair, blanc sur fond sombre.
+          expect(
+            l.fond,
+            eclat == Brightness.dark ? FondLogo.violet : FondLogo.page,
+          );
+          final Rect page = tester.getRect(find.byType(EcranDemarrage));
+          final ({
+            Offset pied,
+            Rect logo,
+            double largeur,
+            double cielHaut,
+            double cielBas,
+          })
+          m = mesuresOuverture(page.size);
+          // Le dessin, zone de protection retiree, est la ou l'ouverture HTML
+          // pose le fichier du logo.
+          final Rect boite = tester.getRect(logo);
+          final Rect dessin = boite.deflate(
+            l.hauteur * BrandLogo.zoneProtection,
+          );
+          expect(dessin.left, closeTo(m.logo.left, 1));
+          expect(dessin.top, closeTo(m.logo.top, 1));
+          expect(dessin.width, closeTo(m.logo.width, 1));
+          expect(dessin.height, closeTo(m.logo.height, 1));
+          // Praxis, au repos de sa pose, a les pieds et la largeur de
+          // l'ouverture HTML, au-dessus du logo, sans le toucher.
+          final ScenePleinePraxisState scene = tester.state(
+            find.byType(ScenePleinePraxis),
+          );
+          final Offset pied = scene.regie.th.piedPraxis;
+          expect(pied.dx, closeTo(m.pied.dx, 1));
+          expect(pied.dy, closeTo(m.pied.dy, 1));
+          expect(scene.regie.th.largeurPraxis, closeTo(m.largeur, 1));
+          expect(pied.dy, lessThan(m.logo.top));
+        },
+      );
     }
   }
 
   test('ouverture HTML : le vrai fichier du logo vertical, et Rewayah', () {
     final String page = File('web/index.html').readAsStringSync();
-    final String fichier = File(
-      'assets/brand/logo/violet/logo-vertical.svg',
-    ).readAsStringSync();
+    final String fichier = File('assets/brand/logo/violet/logo-vertical.svg')
+        .readAsStringSync();
     // Chaque trace du fichier, octet pour octet.
     final List<String> traces = RegExp(r'<path d="[^"]+" fill="#8652E6"/>')
         .allMatches(fichier)
@@ -308,9 +315,130 @@ void main() {
     expect(page.contains('aria-label="Ouverture de Rewayah"'), isTrue);
     expect(
       page.contains(
-        "ouverture.setAttribute('aria-label', 'جارٍ فتح Rewayah');",
+        "ouverture.setAttribute('aria-label', arabe ? 'جارٍ فتح Rewayah' : 'Opening Rewayah');",
       ),
       isTrue,
     );
   });
+
+  // Revue du 04/12/2026, trois defauts du passage de la page a Flutter.
+  Future<void> monterDemarrage(
+    WidgetTester tester, {
+    double echelleTexte = 1,
+    bool sansSafeArea = false,
+  }) async {
+    final List<Override> surcharges = <Override>[
+      sourceSessionProvider.overrideWithValue(FausseSourceSession()),
+    ];
+    if (!sansSafeArea) {
+      await tester.pumpWidget(
+        hoteTheme(
+          const EcranDemarrage(),
+          defilant: false,
+          echelleTexte: echelleTexte,
+          surcharges: surcharges,
+        ),
+      );
+      return;
+    }
+    // Comme l'application : aucune SafeArea au-dessus de l'ecran.
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: surcharges,
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            home: const EcranDemarrage(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Rect dessinLogo(WidgetTester tester) {
+    final Finder f = find.byKey(cleLogoScene);
+    final BrandLogo l = tester.widget(f);
+    return tester.getRect(f).deflate(l.hauteur * BrandLogo.zoneProtection);
+  }
+
+  testWidgets('zone sure de 34 en bas (iPhone installe) : le logo et Praxis '
+      'restent a la place de la page, qui ne la lit pas non plus', (
+    WidgetTester tester,
+  ) async {
+    fixerVue(tester, const Size(390, 844));
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    await monterDemarrage(tester, sansSafeArea: true);
+    await tester.pump();
+    final ({
+      Offset pied,
+      Rect logo,
+      double largeur,
+      double cielHaut,
+      double cielBas,
+    })
+    m = mesuresOuverture(const Size(390, 844));
+    final Rect logo = dessinLogo(tester);
+    expect(logo.top, closeTo(m.logo.top, 1));
+    final ScenePleinePraxisState scene = tester.state(
+      find.byType(ScenePleinePraxis),
+    );
+    expect(scene.regie.th.piedPraxis.dy, closeTo(m.pied.dy, 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(dessinLogo(tester).top, closeTo(logo.top, 0.5));
+  });
+
+  testWidgets('texte x2 : la premiere image mesure deja le pied, rien ne '
+      'glisse ensuite', (WidgetTester tester) async {
+    fixerVue(tester, const Size(412, 915));
+    await monterDemarrage(tester, echelleTexte: 2);
+    final Rect premiere = dessinLogo(tester);
+    final ScenePleinePraxisState scene = tester.state(
+      find.byType(ScenePleinePraxis),
+    );
+    final double pied = scene.regie.th.piedPraxis.dy;
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(dessinLogo(tester).top, closeTo(premiere.top, 0.5));
+    expect(scene.regie.th.piedPraxis.dy, closeTo(pied, 0.5));
+    // Et le logo est bien au-dessus de la phrase, agrandie.
+    final Rect titre = tester.getRect(
+      find.byKey(const ValueKey<String>('scene-pleine-titre')),
+    );
+    expect(premiere.bottom, lessThanOrEqualTo(titre.top));
+  });
+
+  for (final Size taille in const <Size>[
+    Size(740, 360),
+    Size(915, 412),
+    Size(1280, 600),
+  ]) {
+    testWidgets('paysage bas $taille, attente longue : Praxis ne touche ni '
+        'le message ni le bouton de relance', (WidgetTester tester) async {
+      fixerVue(tester, taille);
+      await monterDemarrage(tester);
+      await tester.pump();
+      await tester.pump(AppDelais.chargementProlonge);
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      final Finder pied = find.byType(PiedScenePraxis);
+      final Rect zonePied = tester.getRect(pied);
+      final ScenePleinePraxisState scene = tester.state(
+        find.byType(ScenePleinePraxis),
+      );
+      final Theatre th = scene.regie.th;
+      // La boite du dessin de Praxis (mains et pieds compris).
+      final Rect praxis = Rect.fromPoints(
+        th.versEcran(const Offset(-14, -13)),
+        th.versEcran(const Offset(214, 210)),
+      );
+      expect(
+        praxis.bottom,
+        lessThanOrEqualTo(zonePied.top),
+        reason: 'Praxis $praxis, pied $zonePied',
+      );
+      expect(praxis.top, greaterThanOrEqualTo(0));
+      expect(praxis.overlaps(dessinLogo(tester)), isFalse);
+    });
+  }
 }

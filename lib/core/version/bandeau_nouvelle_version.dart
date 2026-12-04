@@ -3,16 +3,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../fraicheur/avis_flottant.dart';
 import '../i18n/strings.g.dart';
+import '../router/routes.dart';
 import '../video/garde_fermeture.dart';
 import '../widgets/action_principale.dart';
 import 'ecran_mise_a_jour.dart';
 import 'nouvelle_version.dart';
 
-/// Vrai quand recharger couperait une seance : la personne est dans la salle
-/// ([chemin] sous `/salle`), ou un appel est en cours ailleurs (salle reduite :
-/// la garde de fermeture est armee, [GardeFermeture.armee]).
+/// Vrai quand recharger couperait une seance ou perdrait sa saisie : la
+/// personne est dans la salle ([chemin] sous `/salle`), un appel est en cours
+/// ailleurs (salle reduite : la garde de fermeture est armee,
+/// [GardeFermeture.armee]), ou elle remplit le cahier de transmission d'une
+/// seance (`Routes.cahierPour`) : un cahier non envoye, base de la paie de
+/// l'enseignant, serait perdu (revue du 04/12/2026). Le depot n'a aucune
+/// garde commune « saisie non enregistree » a reutiliser : le cahier est
+/// couvert par son adresse.
 bool seanceEnCours(String chemin) =>
-    GardeFermeture.armee || chemin.startsWith('/salle');
+    GardeFermeture.armee ||
+    chemin.startsWith('/salle') ||
+    _cahier.hasMatch(chemin);
+
+/// L'adresse du cahier de transmission : `Routes.cahierPour`.
+final RegExp _cahier = RegExp(
+  '^${RegExp.escape(Routes.enseignantSeance)}/[^/]+/cahier/?\$',
+);
 
 /// Ce qui change quand une seance commence ou finit : l'adresse ([routeur],
 /// le delegue du routeur) et l'appel ([GardeFermeture.suivi]).

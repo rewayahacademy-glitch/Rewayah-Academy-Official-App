@@ -208,15 +208,17 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
   bool _rtl = false;
   bool _pose = false;
 
-  /// La hauteur mesuree du pied (hors zone sure) ; il grandit quand une
-  /// attente longue s'y ajoute, et le logo et Praxis montent au-dessus.
-  double _piedMesure = 0;
+  /// La hauteur mesuree du pied ; il grandit quand une attente longue s'y
+  /// ajoute, et le logo et Praxis montent au-dessus. Nulle tant qu'il n'est
+  /// pas mesure : la premiere image prend son estimation ([_piedEstime]).
+  double? _piedMesure;
 
-  /// La hauteur gardee en bas, zone sure comprise, a l'image courante.
+  /// La hauteur gardee en bas, a l'image courante.
   double _reserve = reservePiedOuverture;
 
   void _piedMesureChange(Size taille) {
-    if ((taille.height - _piedMesure).abs() < 0.5) return;
+    final double? avant = _piedMesure;
+    if (avant != null && (taille.height - avant).abs() < 0.5) return;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       if (mounted) setState(() => _piedMesure = taille.height);
     });
@@ -280,9 +282,14 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
       ..reduit = AppMouvement.mouvementReduit(context)
       ..th.arabe = _rtl
       ..th.styleBase = theme.textTheme.headlineSmall ?? const TextStyle();
-    final double zoneSure = MediaQuery.paddingOf(context).bottom;
-    final double cible =
-        math.max(reservePiedOuverture, _piedMesure) + zoneSure;
+    // Revue du 04/12/2026 : aucune zone sure, ni ici ni dans la page HTML.
+    // Flutter web ne la voit pas (0) quand la page HTML la lisait (34 sur un
+    // iPhone installe) : le logo, Praxis et la phrase sautaient au passage.
+    // Les deux cotes gardent la meme reserve, fixe, plus le pied mesure.
+    final double cible = math.max(
+      reservePiedOuverture,
+      _piedMesure ?? _piedEstime(context),
+    );
     // Le pied qui grandit fait glisser le logo et Praxis, sans saut.
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: cible, end: cible),
@@ -291,6 +298,29 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
       builder: (BuildContext context, double reserve, Widget? _) =>
           _scene(context, reserve),
     );
+  }
+
+  /// La hauteur du pied a la premiere image, avant sa mesure : sa phrase, a
+  /// la taille de texte de la personne (texte agrandi compris), et ses 24
+  /// points du bord. Sans cela, la premiere image prendrait 64 et le pied
+  /// mesure ensuite ferait glisser le logo et Praxis (revue du 04/12/2026).
+  double _piedEstime(BuildContext context) {
+    final Widget pied = widget.pied;
+    if (pied is! PiedScenePraxis || pied.suite != null) return 0;
+    final double largeur =
+        MediaQuery.sizeOf(context).width - 2 * AppSpacing.xxl;
+    final TextPainter texte = TextPainter(
+      text: TextSpan(
+        text: pied.titre,
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
+      textAlign: TextAlign.center,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: math.max(0, largeur));
+    final double hauteur = texte.height + AppSpacing.xxl;
+    texte.dispose();
+    return hauteur;
   }
 
   Widget _scene(BuildContext context, double reserve) {
@@ -359,12 +389,9 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
               start: 0,
               end: 0,
               bottom: 0,
-              child: SafeArea(
-                top: false,
-                child: _MesureTaille(
-                  surTaille: _piedMesureChange,
-                  child: widget.pied,
-                ),
+              child: _MesureTaille(
+                surTaille: _piedMesureChange,
+                child: widget.pied,
               ),
             ),
           ],
@@ -378,18 +405,22 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
 /// de Praxis, la place du logo, la largeur de Praxis, et le haut et le bas du
 /// degrade du ciel ; [reserve] est la hauteur gardee pour le pied.
 ({Offset pied, Rect logo, double largeur, double cielHaut, double cielBas})
-mesuresOuverture(Size taille, {double reserve = reservePiedOuverture}) {
+mesuresOuverture(
+  Size taille, {
+  double reserve = reservePiedOuverture,
+  bool rtl = false,
+}) {
   final Geo g = Geo(
     taille,
     cadrePlein(taille),
-    false,
-    solOuverture(taille, reserve),
+    rtl,
+    solOuverture(taille, reserve, rtl: rtl),
     Rect.zero,
     cam: 1,
   );
   return (
     pied: Offset(g.xProche, g.yProche),
-    logo: logoOuverture(taille, reserve),
+    logo: logoOuverture(taille, reserve, rtl: rtl),
     largeur: g.largeur(1),
     cielHaut: g.horizon - 0.9 * g.H,
     cielBas: g.horizon + 1.5 * g.H,

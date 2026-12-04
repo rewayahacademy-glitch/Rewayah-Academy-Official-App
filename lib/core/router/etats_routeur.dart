@@ -257,8 +257,21 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
     }
   }
 
+  // Aucune zone sure : l'ouverture HTML n'en lit pas (Flutter web la voit
+  // nulle, la page la lisait a 34 sur un iPhone installe : tout sautait au
+  // passage). Les deux font le meme calcul, sur tout l'ecran (revue du
+  // 04/12/2026).
   @override
-  Widget build(BuildContext context) => PageShell(
+  Widget build(BuildContext context) => MediaQuery.removePadding(
+    context: context,
+    removeLeft: true,
+    removeTop: true,
+    removeRight: true,
+    removeBottom: true,
+    child: _ecran(context),
+  );
+
+  Widget _ecran(BuildContext context) => PageShell(
     fond: AppPalette.of(context).surfaceCanvas,
     bordABord: true,
     defilante: false,

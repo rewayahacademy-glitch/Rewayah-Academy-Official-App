@@ -13,9 +13,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/vivant/entree/scene_pleine.dart';
 
 /// Le calcul de `geo()` et `placer()` dans `web/index.html`, transcrit
-/// (etat normal : le pied garde 64 points).
+/// ([reserve] : la hauteur gardee pour le pied, 64 d'ordinaire ; [rtl] : en
+/// arabe, le logo range a cote se met a droite).
 ({Offset pied, Rect logo, double largeur, double cielHaut, double cielBas})
-_page(double w, double h, {double reserve = 64}) {
+_page(double w, double h, {double reserve = 64, bool rtl = false}) {
   const double sl = 716, sh = 707, ecart = 16;
   double lw0, top, tP, yP;
   if (w >= 840) {
@@ -33,19 +34,26 @@ _page(double w, double h, {double reserve = 64}) {
     56,
     math.min(math.min(w * 0.55, 256) * 489 / 680, h * 0.18),
   );
+  final double ll = lh * 680 / 489;
+  double lx = w / 2 - ll / 2;
   final double lb = h - reserve - ecart;
-  yP = math.max(
-    math.min(yP, lb - lh - ecart),
-    top + sh * (lw0 / sl) + h * 0.06,
-  );
+  final double plancher = top + sh * (lw0 / sl) + h * 0.06;
+  double sol = lb - lh - ecart;
+  if (sol < plancher) {
+    final double cx = w / 2 + (rtl ? 1 : -1) * (tP * 0.57 + ecart + ll / 2);
+    if (cx - ll / 2 >= ecart && cx + ll / 2 <= w - ecart) {
+      lx = cx - ll / 2;
+      sol = lb;
+    }
+  }
+  yP = math.min(math.max(math.min(yP, sol), plancher), sol);
   tP = math.min(tP, (yP - 8) / 1.095);
   final double bas = top + sh * (lw0 / sl) - h * 0.032;
   final double z = math.min(14, math.max(6, tP / (lw0 * 0.122)));
   final double hz = (bas - yP / z) / (1 - 1 / z), grand = yP - hz;
-  final double ll = lh * 680 / 489;
   return (
     pied: Offset(w / 2, yP),
-    logo: Rect.fromLTWH(w / 2 - ll / 2, lb - lh, ll, lh),
+    logo: Rect.fromLTWH(lx, lb - lh, ll, lh),
     largeur: tP,
     cielHaut: hz - 0.9 * grand,
     cielBas: hz + 1.5 * grand,
@@ -65,12 +73,20 @@ void main() {
       'if (w >= 840) {',
       'var SL = 716, SH = 707, RESERVE = 64, ECART = 16;',
       'var lh = Math.max(56, Math.min(Math.min(w * 0.55, 256) * 489 / 680, h * 0.18));',
+      'var ll = lh * 680 / 489, lx = w / 2 - ll / 2;',
       'var lb = h - reserve - ECART;',
-      'yP = Math.max(Math.min(yP, lb - lh - ECART), top + SH * (lw0 / SL) + h * 0.06);',
+      'var plancher = top + SH * (lw0 / SL) + h * 0.06;',
+      'var sol = lb - lh - ECART;',
+      'var cx = w / 2 + (rtl ? 1 : -1) * (tP * 0.57 + ECART + ll / 2);',
+      'if (cx - ll / 2 >= ECART && cx + ll / 2 <= w - ECART) { lx = cx - ll / 2; sol = lb; }',
+      'yP = Math.min(Math.max(Math.min(yP, sol), plancher), sol);',
       'tP = Math.min(tP, (yP - 8) / 1.095);',
+      'var reserve = Math.max(RESERVE, pied.offsetHeight + bord);',
+      "var g = geo(w, h, reserve, etat.langue === 'ar');",
       'var y0 = g.hz - 0.9 * g.H, y1 = g.hz + 1.5 * g.H, d = y1 - y0;',
-      "logo.style.top = (lb - g.lh).toFixed(2) + 'px';",
-      'var ll = g.lh * 680 / 489;',
+      "logo.style.left = g.lx.toFixed(2) + 'px';",
+      "logo.style.top = g.ly.toFixed(2) + 'px';",
+      'return { tP: tP, yP: yP, lh: lh, ll: ll, lx: lx, ly: lb - lh, hz: hz, H: H };',
     ]) {
       expect(page.contains(ligne), isTrue, reason: ligne);
     }
@@ -119,4 +135,75 @@ void main() {
       expect(f.logo.bottom, closeTo(taille.height - 64 - 16, 0.01));
     });
   }
+
+  // Revue du 04/12/2026 : la page et Flutter font le meme calcul aussi
+  // quand le pied grandit (attente longue, echec, texte agrandi) et en
+  // arabe : le logo se range du meme cote, a la meme place.
+  for (final (Size taille, double reserve, bool rtl) cas
+      in const <(Size, double, bool)>[
+        (Size(915, 412), 200, false),
+        (Size(915, 412), 200, true),
+        (Size(740, 360), 220, false),
+        (Size(740, 360), 280, true),
+        (Size(1280, 600), 240, false),
+        (Size(412, 915), 260, true),
+        (Size(320, 568), 300, false),
+      ]) {
+    test('pied de ${cas.$2} : meme place, ${cas.$1} rtl ${cas.$3}', () {
+      final ({
+        Offset pied,
+        Rect logo,
+        double largeur,
+        double cielHaut,
+        double cielBas,
+      })
+      f = mesuresOuverture(cas.$1, reserve: cas.$2, rtl: cas.$3);
+      final ({
+        Offset pied,
+        Rect logo,
+        double largeur,
+        double cielHaut,
+        double cielBas,
+      })
+      p = _page(cas.$1.width, cas.$1.height, reserve: cas.$2, rtl: cas.$3);
+      expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
+      expect(p.largeur, closeTo(f.largeur, 0.5));
+      expect(p.cielHaut, closeTo(f.cielHaut, 0.5));
+      expect(p.logo.left, closeTo(f.logo.left, 0.5));
+      expect(p.logo.top, closeTo(f.logo.top, 0.5));
+      // Les pieds de Praxis ne descendent jamais dans le pied (texte,
+      // relance) : 16 points au-dessus au moins.
+      expect(f.pied.dy, lessThanOrEqualTo(cas.$1.height - cas.$2 - 16 + 0.01));
+    });
+  }
+
+  test('zone sure de 34 (iPhone installe) : la page ne la lit pas, '
+      'Flutter non plus : la meme place des deux cotes', () {
+    final String page = File('web/index.html').readAsStringSync();
+    expect(page.contains('env(safe-area-inset-bottom'), isFalse);
+    expect(
+      File('lib/core/vivant/entree/scene_pleine.dart')
+          .readAsStringSync()
+          .contains('MediaQuery.paddingOf'),
+      isFalse,
+    );
+    final ({
+      Offset pied,
+      Rect logo,
+      double largeur,
+      double cielHaut,
+      double cielBas,
+    })
+    f = mesuresOuverture(const Size(390, 844));
+    final ({
+      Offset pied,
+      Rect logo,
+      double largeur,
+      double cielHaut,
+      double cielBas,
+    })
+    p = _page(390, 844);
+    expect(p.logo.top, closeTo(f.logo.top, 0.5));
+    expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
+  });
 }

@@ -42,7 +42,10 @@ const double _force = 0.9;
 
 void main() {
   test('le Praxis et le ciel de web/index.html sont ceux de la scene', () {
-    final String svg = praxisSvg();
+    // Deux Praxis : celui du theme clair et celui du theme sombre, dont le
+    // contre-jour change avec la lumiere (revue du 04/12/2026).
+    final String clair = praxisSvg(), sombreSvg = praxisSvg(sombre: true);
+    final String svg = '$clair\n$sombreSvg';
     final String ciel = cielCss();
     final File index = File('web/index.html');
     String html = index.readAsStringSync();
@@ -87,8 +90,9 @@ void main() {
       ciel.trim(),
       reason: 'relancer avec --dart-define=REECRIRE_PRAXIS_SVG=true',
     );
-    // Leger : quelques kilo-octets, pas une image.
-    expect(svg.length, lessThan(14 * 1024));
+    // Leger : quelques kilo-octets chacun, pas une image.
+    expect(clair.length, lessThan(14 * 1024));
+    expect(sombreSvg.length, lessThan(14 * 1024));
   });
 }
 
@@ -118,13 +122,13 @@ String cielCss() {
 /// Praxis au repos, de face, souriant, porte allumee au-dessus de lui : la
 /// pose de l'ouverture, celle que l'ecran Flutter qui suit reprend
 /// (`RegiePraxis.poser`).
-String praxisSvg() {
-  T.s = false;
+String praxisSvg({bool sombre = false}) {
+  T.s = sombre;
   final Corps px = Corps()
     ..placer(1)
     ..poser(Expr.sourire);
   reposerPraxis(px);
-  final _ToileSvg toile = _ToileSvg();
+  final _ToileSvg toile = _ToileSvg(sombre: sombre);
   peindrePraxis(
     toile,
     px,
@@ -132,7 +136,9 @@ String praxisSvg() {
     200,
     Eclairage(couleur: Teinte.coeur, dir: const Offset(0, -1), contre: _force),
   );
-  return toile.svg();
+  final String svg = toile.svg();
+  T.s = false;
+  return svg;
 }
 
 String _n(double v) {
@@ -179,6 +185,12 @@ class _Etat {
 /// Une toile qui ecrit du SVG. Seuls les appels du dessin de Praxis sont
 /// pris en charge ; tout autre appel echoue (on le saurait).
 class _ToileSvg implements Canvas {
+  _ToileSvg({this.sombre = false});
+
+  /// Le Praxis du theme sombre : ses identifiants commencent par `s`, pour
+  /// ne croiser aucun de ceux du clair dans la meme page.
+  final bool sombre;
+  String get _p => sombre ? 's' : '';
   final List<_Etat> _pile = <_Etat>[_Etat(_Affine.id, <String>[])];
   final StringBuffer _defs = StringBuffer();
   final StringBuffer _corps = StringBuffer();
@@ -234,7 +246,7 @@ class _ToileSvg implements Canvas {
   }
 
   String _clip(String forme) {
-    final String id = 'c${_ids++}';
+    final String id = '${_p}c${_ids++}';
     _defs.write('<clipPath id="$id">$forme</clipPath>');
     return id;
   }
@@ -285,7 +297,7 @@ class _ToileSvg implements Canvas {
   /// `_contreJour` et l'ombre de `peindrePraxis`.
   String _nouveauDegrade() {
     final int rang = _degrades.length;
-    final String id = 'g$rang';
+    final String id = '${_p}g$rang';
     final Color lilas = T.lilas,
         nuit = T.nuit,
         blanc = T.blanc,
@@ -478,7 +490,8 @@ class _ToileSvg implements Canvas {
     final double x0 = (_x0 - 2).floorToDouble(), y0 = (_y0 - 2).floorToDouble();
     final double w = (_x1 + 2).ceilToDouble() - x0,
         h = (_y1 + 2).ceilToDouble() - y0;
-    return '<svg id="ouverture-praxis" class="ouverture-praxis" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" '
+    final String nom = sombre ? 'sombre' : 'clair';
+    return '<svg id="ouverture-praxis${sombre ? '-sombre' : ''}" class="ouverture-praxis ouverture-praxis-$nom" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" '
         'viewBox="${_n(x0)} ${_n(y0)} ${_n(w)} ${_n(h)}" data-x0="${_n(x0)}" data-y0="${_n(y0)}" data-l="${_n(w)}" data-h="${_n(h)}">'
         '<defs>$_defs</defs>$_corps</svg>';
   }

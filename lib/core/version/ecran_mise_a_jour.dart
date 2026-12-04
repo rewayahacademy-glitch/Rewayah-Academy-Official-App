@@ -16,9 +16,12 @@
 // pendant un appel ([BandeauNouvelleVersion]), et la mise a jour au retour
 // l'exclut ([miseAJourAuRetour]). Et si le navigateur refuse tout de meme de
 // recharger (sa question « Quitter le site ? », reponse « Rester »), aucune
-// page ne part : sans `pagehide` [attenteDepartPage] apres le rechargement,
-// l'ecran se retire ([MiseAJourEnCours.annuler]) ; l'application reste
-// utilisable, jamais figee derriere Praxis.
+// page ne part : sans `pagehide` [attenteDepartPage] apres le rechargement
+// (12 s, plus que le pire cas du service worker), l'ecran se retire
+// ([MiseAJourEnCours.annuler]) ; l'application reste utilisable, jamais
+// figee derriere Praxis. Tant que l'ecran est pose, l'application dessous ne
+// recoit ni toucher ni clavier : rien ne s'ouvre (une classe rejointe serait
+// coupee par le rechargement encore en vol).
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -26,6 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../agent/recharger_adresse.dart';
 import '../i18n/strings.g.dart';
+import '../theme/app_delais.dart';
 import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../vivant/entree/gestes_praxis.dart';
@@ -38,8 +42,8 @@ import 'page_quittee.dart';
 const Duration attenteMiseAJourMax = Duration(seconds: 4);
 
 /// Le temps laisse a la page pour partir apres le rechargement ; passe ce
-/// delai sans `pagehide`, le rechargement a ete refuse.
-const Duration attenteDepartPage = AppMouvement.departPage;
+/// delai sans `pagehide`, le rechargement a ete refuse ([AppDelais.departPage]).
+const Duration attenteDepartPage = AppDelais.departPage;
 
 /// Vrai une fois la mise a jour lancee : l'ecran de mise a jour est pose et
 /// la page va se recharger.
@@ -84,13 +88,17 @@ class CoucheMiseAJour extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        child,
+        // Ecran pose : l'application dessous ne recoit plus le clavier (le
+        // toucher, l'ecran le prend : [AbsorbPointer]).
+        ExcludeFocus(excluding: enCours, child: child),
         if (enCours)
           Positioned.fill(
-            child: EcranMiseAJourPraxis(
-              recharger: recharger,
-              ecouterDepart: ecouterDepart,
-              surRefus: ref.read(miseAJourEnCoursProvider.notifier).annuler,
+            child: AbsorbPointer(
+              child: EcranMiseAJourPraxis(
+                recharger: recharger,
+                ecouterDepart: ecouterDepart,
+                surRefus: ref.read(miseAJourEnCoursProvider.notifier).annuler,
+              ),
             ),
           ),
       ],
