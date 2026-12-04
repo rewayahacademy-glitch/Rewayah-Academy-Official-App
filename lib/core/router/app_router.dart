@@ -49,6 +49,7 @@ import '../../features/admin_courriels/courriels_page.dart'
     deferred as d_courriels_page;
 import '../../features/admin_demandes_creneaux/demandes_creneaux_page.dart'
     deferred as d_demandes_creneaux_page;
+import '../../features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
 import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
@@ -2135,6 +2136,10 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.adminOperationsDemandes,
         redirect: (BuildContext _, GoRouterState _) =>
             Routes.adminOperationsDemandesCreneaux,
+      ),
+      // CY-E2 (03/12/2026) : une demande en entier (G8, une ligne).
+      ...routesDemandesCreneaux(
+        (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.classes, child: p),
       ),
       // COM-F : l'Administration des communications, sous Operations
       // (QUESTIONS Q4), jamais un neuvieme domaine. Trois onglets pairs
