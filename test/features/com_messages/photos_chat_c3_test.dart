@@ -1650,6 +1650,75 @@ void main() {
       expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
     });
   });
+
+  group('C3 revue finale du 04/12', () {
+    const ImageMessage enAttente = ImageMessage(
+      id: '00000000-0000-4000-8000-0000000000e1',
+      largeur: 800,
+      hauteur: 600,
+      etat: EtatImageMessage.enAttente,
+    );
+    MessageFil message({bool deSoi = true}) => MessageFil(
+      id: 'm-attente',
+      auteur: deSoi ? 'Vous' : 'Amina',
+      texte: '[image]',
+      horodatage: '10:04',
+      deSoi: deSoi,
+      instant: DateTime.utc(2026, 12, 3, 10, 4),
+      image: enAttente,
+    );
+
+    testWidgets('point 1 : une photo restee en attente chez son auteur, '
+        'sans brouillon local, dit sa phrase, sans reflet ; « Supprimer » '
+        'abandonne le depot et retire le message', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      final List<String> annulees = <String>[];
+      await tester.pumpWidget(
+        hoteTheme(
+          FilDiscussion(
+            messages: <MessageFil>[message()],
+            textes: textesFilCommunication(),
+            onEnvoyer: (String _) async {},
+            images: _SourceRefusee(png),
+            onAnnulerImage: (String id) async => annulees.add(id),
+          ),
+          defilant: false,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(AppDelais.requeteMax);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
+      expect(find.byKey(FilDiscussion.cleEnvoiInabouti), findsOne);
+      // Ni cadre ni reflet sans fin.
+      expect(find.byType(ImageDeBulle), findsNothing);
+      await tester.tap(find.byKey(FilDiscussion.cleIconeEchec));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.com.messages.images.supprimerEchec));
+      await tester.pumpAndSettle();
+      expect(annulees, <String>[enAttente.id]);
+      expect(find.text(t.com.messages.images.envoiInabouti), findsNothing);
+    });
+
+    testWidgets('point 1 : sans chemin pour abandonner le depot, la phrase '
+        'seule, aucune action', (WidgetTester tester) async {
+      fixerVue(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        hoteTheme(
+          FilDiscussion(
+            messages: <MessageFil>[message()],
+            textes: textesFilCommunication(),
+            onEnvoyer: (String _) async {},
+            images: _SourceRefusee(png),
+          ),
+          defilant: false,
+        ),
+      );
+      await tester.pump();
+      expect(find.text(t.com.messages.images.envoiInabouti), findsOne);
+      expect(find.byKey(FilDiscussion.cleIconeEchec), findsNothing);
+      expect(find.byType(ImageDeBulle), findsNothing);
+    });
+  });
 }
 
 /// Une source dont les adresses ne se lisent pas (comme le GET refuse du

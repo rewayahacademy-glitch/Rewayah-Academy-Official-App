@@ -762,8 +762,12 @@ class _CercleEnvoi extends StatelessWidget {
 /// Une image retiree ou expiree : une fine ligne discrete, a la place du cadre
 /// vide, de la largeur de son contenu.
 class LigneImageRetiree extends StatelessWidget {
-  /// Cree la ligne.
-  const LigneImageRetiree({super.key});
+  /// Cree la ligne. C3 (revue finale du 04/12, point 1) : [texte] remplace la
+  /// phrase de l'image retiree (photo dont l'envoi n'a pas abouti).
+  const LigneImageRetiree({super.key, this.texte});
+
+  /// La phrase ; `null` : « Image retiree apres 90 jours ».
+  final String? texte;
 
   @override
   Widget build(BuildContext context) {
@@ -780,7 +784,9 @@ class LigneImageRetiree extends StatelessWidget {
           color: palette.inkMuted.asIconTheme().color,
         ),
         const SizedBox(width: AppSpacing.sm),
-        Flexible(child: Text(t.com.messages.images.retiree, style: corps)),
+        Flexible(
+          child: Text(texte ?? t.com.messages.images.retiree, style: corps),
+        ),
       ],
     );
   }

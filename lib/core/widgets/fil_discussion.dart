@@ -816,6 +816,13 @@ class FilDiscussion extends StatefulWidget {
   /// La cle de l'icone « Joindre une image », pour les tests.
   static const Key cleImage = ValueKey<String>('fil-discussion-image');
 
+  /// C3 (revue finale du 04/12, point 1) : la phrase d'une photo dont l'envoi
+  /// n'a pas abouti (image « en attente » rendue a son auteur, sans brouillon
+  /// local : application fermee pendant l'envoi).
+  static const Key cleEnvoiInabouti = ValueKey<String>(
+    'fil-discussion-envoi-inabouti',
+  );
+
   /// C3 (revue du 04/12) : la phrase d'un choix de photo en echec.
   static const Key cleChoixEchec = ValueKey<String>(
     'fil-discussion-choix-echec',
@@ -1672,6 +1679,21 @@ class _FilDiscussionState extends State<FilDiscussion> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(true));
   }
 
+  /// C3 (revue finale du 04/12, point 1) : les messages dont l'auteur a
+  /// supprime la photo en attente ; le serveur ne les rend plus (depot
+  /// abandonne, `com_fil_json`), ils disparaissent ici tout de suite.
+  final Set<String> _inaboutisSupprimes = <String>{};
+
+  /// C3 (revue finale du 04/12, point 1) : « Supprimer » sur une photo dont
+  /// l'envoi n'a pas abouti : le depot est abandonne cote serveur
+  /// (`message_image_annuler`, chemin existant), le message disparait.
+  void _supprimerInabouti(MessageFil m, ImageMessage image) {
+    final Future<void> Function(String)? annuler = widget.onAnnulerImage;
+    if (annuler == null) return;
+    unawaited(annuler(image.id).catchError((Object _) {}));
+    setState(() => _inaboutisSupprimes.add(m.id));
+  }
+
   /// IMAGES-CORRECTIF : « Supprimer » sur une bulle en echec. Le depot de
   /// l'image est abandonne cote serveur (sans attendre), puis la bulle
   /// disparait ; le texte n'est pas remis dans le champ.
@@ -1922,8 +1944,27 @@ class _FilDiscussionState extends State<FilDiscussion> {
         RemiseMessage.lu => x.lu ?? t.com.socle.composants.composer.lu,
         RemiseMessage.envoye || RemiseMessage.enCours => x.envoye,
       };
+      // C3 (revue finale du 04/12, point 1) : une photo « en attente » rendue
+      // par le serveur, sans brouillon local (ceux-la masquent la copie du
+      // serveur) : l'envoi n'a pas abouti. Ni cadre ni reflet : la phrase, et
+      // « Supprimer » pour son auteur si le fil sait abandonner un depot.
+      final ImageMessage? inaboutie =
+          m.image?.etat == EtatImageMessage.enAttente ? m.image : null;
+      final bool supprimable =
+          inaboutie != null && m.deSoi && widget.onAnnulerImage != null;
       return _Bulle(
         key: ValueKey<String>('message-${m.id}'),
+        envoiInabouti: inaboutie != null,
+        echec: supprimable,
+        actionsEchec: !supprimable
+            ? null
+            : <EntreeAction>[
+                EntreeAction(
+                  libelle: t.com.messages.images.supprimerEchec,
+                  destructif: true,
+                  onChoix: () => _supprimerInabouti(m, inaboutie),
+                ),
+              ],
         auteur: m.auteur,
         afficherNom: l.avecNom || m.avatarAuteur != null,
         avatar: m.avatarAuteur,
@@ -2254,6 +2295,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
     final Set<String> masques = <String>{
       for (final _MessageLocal m in locauxMontres)
         if (m.idMessage != null) m.idMessage!,
+      ..._inaboutisSupprimes,
     };
     final List<_Ligne> lignes = _lignesDuFil(locauxMontres, masques);
     final Widget? enteteDonne = widget.entete;
@@ -2703,6 +2745,7 @@ class _Bulle extends StatelessWidget {
     this.octetsGardes,
     this.adresseIntrouvable = false,
     this.attendImage = true,
+    this.envoiInabouti = false,
     this.coeurs = 0,
     this.aime = false,
     this.groupe = false,
@@ -2725,6 +2768,10 @@ class _Bulle extends StatelessWidget {
   final AdresseImage? Function()? octetsGardes;
   final bool adresseIntrouvable;
   final bool attendImage;
+
+  /// C3 (revue finale du 04/12, point 1) : l'envoi de la photo n'a pas abouti ;
+  /// une phrase a la place du cadre, jamais un reflet sans fin.
+  final bool envoiInabouti;
 
   /// Le coeur : son compte, le mien, et si le fil a plus de deux personnes.
   final int coeurs;
@@ -2796,7 +2843,8 @@ class _Bulle extends StatelessWidget {
       final ImageMessage? image = this.image;
       final bool imageRetiree =
           image != null && image.etat == EtatImageMessage.supprimee;
-      final bool imageVisible = image != null && !imageRetiree;
+      final bool inaboutie = image != null && envoiInabouti;
+      final bool imageVisible = image != null && !imageRetiree && !inaboutie;
       final TailleImageBulle? tailleImage = !imageVisible
           ? null
           : tailleImageBulle(
@@ -2807,7 +2855,11 @@ class _Bulle extends StatelessWidget {
               ),
             );
       final bool aDuContenu =
-          afficherNom || texte.isNotEmpty || complement != null || imageRetiree;
+          afficherNom ||
+          texte.isNotEmpty ||
+          complement != null ||
+          imageRetiree ||
+          inaboutie;
       final Widget? contenu = !aDuContenu
           ? null
           : Padding(
@@ -2832,6 +2884,13 @@ class _Bulle extends StatelessWidget {
                     // lisible dessous.
                     if (imageRetiree) ...<Widget>[
                       const LigneImageRetiree(),
+                      if (afficherNom || texte.isNotEmpty) Ecart.vSm,
+                    ],
+                    if (inaboutie) ...<Widget>[
+                      LigneImageRetiree(
+                        key: FilDiscussion.cleEnvoiInabouti,
+                        texte: t.com.messages.images.envoiInabouti,
+                      ),
                       if (afficherNom || texte.isNotEmpty) Ecart.vSm,
                     ],
                     // Seuls le nom et le texte suivent le sens du message : la
@@ -2873,7 +2932,10 @@ class _Bulle extends StatelessWidget {
                         ),
                       ),
                     if (complement case final Widget complement) ...<Widget>[
-                      if (afficherNom || texte.isNotEmpty || imageRetiree)
+                      if (afficherNom ||
+                          texte.isNotEmpty ||
+                          imageRetiree ||
+                          inaboutie)
                         Ecart.vSm,
                       // IMAGE-CANDIDAT : dans MA bulle (fond violet), les liens
                       // prennent l'encre de la bulle, la meme que le texte.
