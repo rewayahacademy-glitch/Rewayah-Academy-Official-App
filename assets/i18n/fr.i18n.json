@@ -20833,7 +20833,7 @@
       "priseAutre": "Prise en charge par {nom}.",
       "priseNonConfirmee": "La prise en charge n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Elle sera refaite à la prochaine ouverture.",
       "raison": "Ce que la famille a dit",
-      "contexte": "La demande en entier : l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.",
+      "contexte": "La demande en entier\u00a0: l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.",
       "retour": "Revenir aux demandes",
       "erreur": "La demande n'a pas pu être lue. Vérifiez la connexion, puis réessayez.",
       "sansDonnees": "la demande",
@@ -20870,16 +20870,16 @@
       "dossierFamille": "Ouvrir la page de la famille",
       "recue": "Reçue le {date}",
       "recueCle": "Reçue",
-      "aLaMinute": "Ce créneau tombe à la minute : il n'entre encore dans aucun regroupement. Pour ouvrir une classe avec d'autres familles, proposez un créneau à l'heure pile.",
+      "aLaMinute": "Ce créneau tombe à la minute\u00a0: il n'entre encore dans aucun regroupement. Pour ouvrir une classe avec d'autres familles, proposez un créneau à l'heure pile.",
       "proposition": "Créneau proposé à la famille",
       "sansGroupe": "Aucune autre demande sur ce créneau pour l'instant.",
-      "uneFamille": "Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.",
+      "uneFamille": "Une seule famille a demandé ce créneau\u00a0: la classe attend une autre famille avant de pouvoir ouvrir.",
       "familles": {
         "one": "{n} famille",
         "other": "{n} familles"
       },
       "tronquees": "Seules les 50 plus anciennes sont affichées.",
-      "creerPossible": "Ce créneau a assez de demandes, de plusieurs familles : la classe peut ouvrir.",
+      "creerPossible": "Ce créneau a assez de demandes, de plusieurs familles\u00a0: la classe peut ouvrir.",
       "cetteDemande": "{prenom}, cette demande",
       "hist": {
         "envoyee": "Demande envoyée par la famille",
@@ -20967,7 +20967,7 @@
       "placesDisponiblesPour": "Des places sont libres dans la vitrine pour {prenom}. Choisissez un créneau.",
       "demandesAttendent": "{nb} demandes attendent leur prise en charge depuis plus de {heures} heures.",
       "demandesAttendentSans": "{nb} demandes attendent leur prise en charge.",
-      "reponses": "{nb} réponses de familles aux créneaux proposés (acceptées : {acceptees}, refusées : {refusees}).",
+      "reponses": "{nb} réponses de familles aux créneaux proposés (acceptées\u00a0: {acceptees}, refusées\u00a0: {refusees}).",
       "reponsesSans": "{nb} réponses de familles aux créneaux proposés.",
       "demandesAnnulees": "{nb} demandes déjà prises en charge ont été retirées par leur famille."
     },

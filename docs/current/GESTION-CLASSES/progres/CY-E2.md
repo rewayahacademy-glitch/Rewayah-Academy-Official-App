@@ -14,6 +14,9 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
    page filtrée. Corriger demande une destination par demande côté serveur (hors de ce lot).
 3. **La minute de l'autre créneau est un choix à part**, après l'heure : `ChampHeure` (`lib/core/widgets/champ_heure.dart`)
    est hors de la zone du lot et ne prend que l'heure.
+   **Une demande à la minute (19:30) n'entre dans aucun regroupement** : `groupe_creneaux` n'a toujours pas de minutes
+   (vérifié le 04/12 sur `main` après CL-SANS-PROF, #807) ; la page le dit (`cy.detail.aLaMinute`) et la feuille aussi
+   (« Un créneau à la minute ne se regroupe pas encore »). Corriger demande un lot serveur hors de cette zone.
 4. **La page n'affiche pas « attente dépassée »** : le seuil en heures n'est pas dans la réponse de
    `demande_creneau_direction`.
 5. **La raison d'une fermeture (`fermeture_raison`) n'est pas montrée à la famille** dans ce lot.
@@ -31,7 +34,7 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
 | `lib/features/admin_demandes_creneaux/demande_creneau_page.dart` (nouveau) | La demande en entier, à son adresse `/admin/operations/demandes-creneaux/<id>` : le créneau (état, à la minute, origine, public, langue, reçue, attente, prise en charge, autre créneau proposé et sa réponse), l'élève (âge, genre, tranche, niveau déclaré, langue du cours, lien vers son dossier), la famille (titulaire, langue, fuseau, courriel et WhatsApp si le serveur les rend, lien vers sa page), les demandes du même créneau (nombre sur le seuil, familles, enseignants, places, chaque demande en lien), ce qui a déjà été fait, les gestes. Deux colonnes dès 900 points. |
 | `lib/features/admin_demandes_creneaux/demande_entiere.dart` (nouveau) | Lecture en un appel de `demande_creneau_direction(p_demande)` ; `demandeEntiereProvider` relu seulement après un geste. |
 | `lib/features/admin_demandes_creneaux/routes_demandes_creneaux.dart` (nouveau) | Les routes du lot (G8) ; une ligne d'inclusion dans `app_router.dart`, page différée. |
-| `lib/features/admin_demandes_creneaux/feuilles_demande.dart` | **Supprimés** : `ouvrirDemande`, `FeuilleDetailDemande` et son état (l'ancienne feuille « Voir la demande »). |
+| `lib/features/admin_demandes_creneaux/feuilles_demande.dart` | **Supprimés** : `ouvrirDemande`, `FeuilleDetailDemande` et son état (l'ancienne feuille « Voir la demande », environ 150 lignes). Aucun fichier entier supprimé : le reste du fichier (feuilles « Fermer » et « Inviter », messages d'échec) sert encore. La feuille n'avait pas d'adresse : rien à rediriger ; la liste garde la sienne. |
 | `lib/features/admin_demandes_creneaux/demandes_creneaux_page.dart` | « Voir », « Prendre en charge » et le toucher d'une ligne ouvrent la page ; la page lit `?vue=` et `?etat=` (lien d'une notification regroupée) ; « Créer » seulement si `creer_possible`. |
 | `lib/features/admin_demandes_creneaux/feuille_contre_proposer.dart` | La minute (0, 15, 30, 45), après l'heure. |
 | `lib/core/capacites/notifications_supabase.dart` | `destinationDemandeCreneau` : une seule demande (`nb = 1`, `demande_id` ou `derniere_id`) ouvre la demande ; plusieurs ouvrent la page filtrée (à traiter, vivantes, fermées, par créneau) ; un identifiant illisible ne devient jamais un chemin. Le filtre des paramètres laisse passer `nb`, `heures`, `a_traiter`, `nouvelles_24h`, `acceptees`, `refusees`, `groupe`, `reponse` (deux mots fermés) et le créneau proposé (des entiers bornés). |
@@ -68,3 +71,11 @@ migration, aucune fonction serveur retouchée. Revue UX : `docs/current/UX_REVIE
 - `test/features/notifications/destination_creneaux_test.dart` (destination, filtre des paramètres, pluriels).
 - `test/features/suivi_demandes/contre_proposition_test.dart` (minute chez la famille).
 - Captures : `test/capture/cy_e2_capture_test.dart`, rangées dans `docs/current/captures/E2E/CY-E2/2026-12-03/`.
+
+## Reprise du 04/12/2026 (après le redémarrage du conteneur)
+
+- `main` fusionnée dans la branche (CL-SANS-PROF serveur, #807 : migrations seulement, aucun fichier Dart commun).
+- « 8 ans » insécable dans la carte de l'élève (`LibellesGroupe.insecable`, garde `duree_insecable_3_test`).
+- Cinq phrases françaises du lot avaient une espace sécable avant « : » (gardes `ponctuation_fr_test` et
+  `typographie_fr_test`) : espace insécable (U+00A0).
+- Captures rejouées : octet pour octet identiques à celles du 03/12 (l'espace insécable ne change pas le rendu).

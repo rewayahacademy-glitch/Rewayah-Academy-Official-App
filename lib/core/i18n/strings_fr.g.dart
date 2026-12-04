@@ -31345,7 +31345,7 @@ class Traductions$cy$detail$fr {
 	String get raison => 'Ce que la famille a dit';
 
 	/// fr: 'La demande en entier : l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.'
-	String get contexte => 'La demande en entier : l\'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.';
+	String get contexte => 'La demande en entier : l\'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.';
 
 	/// fr: 'Revenir aux demandes'
 	String get retour => 'Revenir aux demandes';
@@ -31434,7 +31434,7 @@ class Traductions$cy$detail$fr {
 	String get recueCle => 'Reçue';
 
 	/// fr: 'Ce créneau tombe à la minute : il n'entre encore dans aucun regroupement. Pour ouvrir une classe avec d'autres familles, proposez un créneau à l'heure pile.'
-	String get aLaMinute => 'Ce créneau tombe à la minute : il n\'entre encore dans aucun regroupement. Pour ouvrir une classe avec d\'autres familles, proposez un créneau à l\'heure pile.';
+	String get aLaMinute => 'Ce créneau tombe à la minute : il n\'entre encore dans aucun regroupement. Pour ouvrir une classe avec d\'autres familles, proposez un créneau à l\'heure pile.';
 
 	/// fr: 'Créneau proposé à la famille'
 	String get proposition => 'Créneau proposé à la famille';
@@ -31443,7 +31443,7 @@ class Traductions$cy$detail$fr {
 	String get sansGroupe => 'Aucune autre demande sur ce créneau pour l\'instant.';
 
 	/// fr: 'Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.'
-	String get uneFamille => 'Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.';
+	String get uneFamille => 'Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.';
 
 	/// fr: '(one) {{n} famille} (other) {{n} familles}'
 	String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -31455,7 +31455,7 @@ class Traductions$cy$detail$fr {
 	String get tronquees => 'Seules les 50 plus anciennes sont affichées.';
 
 	/// fr: 'Ce créneau a assez de demandes, de plusieurs familles : la classe peut ouvrir.'
-	String get creerPossible => 'Ce créneau a assez de demandes, de plusieurs familles : la classe peut ouvrir.';
+	String get creerPossible => 'Ce créneau a assez de demandes, de plusieurs familles : la classe peut ouvrir.';
 
 	/// fr: '{prenom}, cette demande'
 	String cetteDemande({required Object prenom}) => '${prenom}, cette demande';
@@ -31669,7 +31669,7 @@ class Traductions$cy$notifications$fr {
 	String demandesAttendentSans({required Object nb}) => '${nb} demandes attendent leur prise en charge.';
 
 	/// fr: '{nb} réponses de familles aux créneaux proposés (acceptées : {acceptees}, refusées : {refusees}).'
-	String reponses({required Object nb, required Object acceptees, required Object refusees}) => '${nb} réponses de familles aux créneaux proposés (acceptées : ${acceptees}, refusées : ${refusees}).';
+	String reponses({required Object nb, required Object acceptees, required Object refusees}) => '${nb} réponses de familles aux créneaux proposés (acceptées : ${acceptees}, refusées : ${refusees}).';
 
 	/// fr: '{nb} réponses de familles aux créneaux proposés.'
 	String reponsesSans({required Object nb}) => '${nb} réponses de familles aux créneaux proposés.';
@@ -84865,7 +84865,7 @@ extension on Traductions {
 			'cy.detail.priseAutre' => ({required Object nom}) => 'Prise en charge par ${nom}.',
 			'cy.detail.priseNonConfirmee' => 'La prise en charge n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Elle sera refaite à la prochaine ouverture.',
 			'cy.detail.raison' => 'Ce que la famille a dit',
-			'cy.detail.contexte' => 'La demande en entier : l\'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.',
+			'cy.detail.contexte' => 'La demande en entier : l\'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.',
 			'cy.detail.retour' => 'Revenir aux demandes',
 			'cy.detail.erreur' => 'La demande n\'a pas pu être lue. Vérifiez la connexion, puis réessayez.',
 			'cy.detail.sansDonnees' => 'la demande',
@@ -84897,13 +84897,13 @@ extension on Traductions {
 			'cy.detail.dossierFamille' => 'Ouvrir la page de la famille',
 			'cy.detail.recue' => ({required Object date}) => 'Reçue le ${date}',
 			'cy.detail.recueCle' => 'Reçue',
-			'cy.detail.aLaMinute' => 'Ce créneau tombe à la minute : il n\'entre encore dans aucun regroupement. Pour ouvrir une classe avec d\'autres familles, proposez un créneau à l\'heure pile.',
+			'cy.detail.aLaMinute' => 'Ce créneau tombe à la minute : il n\'entre encore dans aucun regroupement. Pour ouvrir une classe avec d\'autres familles, proposez un créneau à l\'heure pile.',
 			'cy.detail.proposition' => 'Créneau proposé à la famille',
 			'cy.detail.sansGroupe' => 'Aucune autre demande sur ce créneau pour l\'instant.',
-			'cy.detail.uneFamille' => 'Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.',
+			'cy.detail.uneFamille' => 'Une seule famille a demandé ce créneau : la classe attend une autre famille avant de pouvoir ouvrir.',
 			'cy.detail.familles' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} famille', other: '${n} familles', ), 
 			'cy.detail.tronquees' => 'Seules les 50 plus anciennes sont affichées.',
-			'cy.detail.creerPossible' => 'Ce créneau a assez de demandes, de plusieurs familles : la classe peut ouvrir.',
+			'cy.detail.creerPossible' => 'Ce créneau a assez de demandes, de plusieurs familles : la classe peut ouvrir.',
 			'cy.detail.cetteDemande' => ({required Object prenom}) => '${prenom}, cette demande',
 			'cy.detail.hist.envoyee' => 'Demande envoyée par la famille',
 			'cy.detail.hist.prendreEnCharge' => 'Prise en charge',
@@ -84973,7 +84973,7 @@ extension on Traductions {
 			'cy.notifications.placesDisponiblesPour' => ({required Object prenom}) => 'Des places sont libres dans la vitrine pour ${prenom}. Choisissez un créneau.',
 			'cy.notifications.demandesAttendent' => ({required Object nb, required Object heures}) => '${nb} demandes attendent leur prise en charge depuis plus de ${heures} heures.',
 			'cy.notifications.demandesAttendentSans' => ({required Object nb}) => '${nb} demandes attendent leur prise en charge.',
-			'cy.notifications.reponses' => ({required Object nb, required Object acceptees, required Object refusees}) => '${nb} réponses de familles aux créneaux proposés (acceptées : ${acceptees}, refusées : ${refusees}).',
+			'cy.notifications.reponses' => ({required Object nb, required Object acceptees, required Object refusees}) => '${nb} réponses de familles aux créneaux proposés (acceptées : ${acceptees}, refusées : ${refusees}).',
 			'cy.notifications.reponsesSans' => ({required Object nb}) => '${nb} réponses de familles aux créneaux proposés.',
 			'cy.notifications.demandesAnnulees' => ({required Object nb}) => '${nb} demandes déjà prises en charge ont été retirées par leur famille.',
 			'cy.gestes.traiter' => 'Traiter les demandes',

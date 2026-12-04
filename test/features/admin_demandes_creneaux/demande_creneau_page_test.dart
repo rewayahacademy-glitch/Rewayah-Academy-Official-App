@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart'
+    show LibellesGroupe;
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_creneau_page.dart';
 import 'package:rewayah_academy/features/admin_demandes_creneaux/libelles_demandes_creneaux.dart'
@@ -99,7 +101,10 @@ void main() {
       ]) {
         expect(_cle(c), findsOneWidget, reason: c);
       }
-      expect(find.text(t.cy.detail.age(n: 8)), findsOneWidget);
+      expect(
+        find.text(LibellesGroupe.insecable(t.cy.detail.age(n: 8))),
+        findsOneWidget,
+      );
       expect(find.text(t.cy.detail.genres.garcon), findsOneWidget);
       expect(find.textContaining('famille@example.org'), findsOneWidget);
       for (final String geste in <String>[
