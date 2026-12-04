@@ -2955,6 +2955,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           // aucun eleve n'est exige. Le bouton « Essayer » dit donc vrai
           // partout.
           testerMateriel: true,
+          // Revue finale du pilote (04/12/2026, point 3) : les conseils
+          // d'eleve et l'introduction selon la capacite de suivre le cours
+          // (eleve, ou adulte autonome), celle qui ouvre deja la preparation
+          // de l'eleve ; qui enseigne ou observe lit sa variante.
+          suitLeCours: _suitLesCours(session),
           onRejoindre: () {
             setState(() {
               _avantSalle = null;

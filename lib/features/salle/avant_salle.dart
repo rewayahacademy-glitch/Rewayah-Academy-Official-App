@@ -47,7 +47,23 @@ import 'preparation_enseignant.dart' show seuilDeuxVolets;
 ///
 /// [tutoiement] : l'eleve en Interface guidee est tutoye (mots-rewayah ;
 /// revue du pilote, 04/12/2026, point 3).
-List<String> conseilsAvantSalle({bool tutoiement = false}) => <String>[
+///
+/// [suitLeCours] faux (qui enseigne ou observe) : aucun conseil d'eleve
+/// (revue finale du pilote, 04/12/2026, point 3 : les conseils dependent de
+/// la capacite, jamais du role) ; seuls ceux qui valent pour lui.
+List<String> conseilsAvantSalle({
+  bool tutoiement = false,
+  bool suitLeCours = true,
+}) => suitLeCours
+    ? _conseilsEleve(tutoiement: tutoiement)
+    : <String>[
+        t.avantSalle.conseils.calme,
+        t.avantSalle.conseilsEncadrement.ecouteurs,
+        t.avantSalle.conseilsEncadrement.lumiere,
+        t.avantSalle.conseils.batterie,
+      ];
+
+List<String> _conseilsEleve({required bool tutoiement}) => <String>[
   if (tutoiement) ...<String>[
     t.avantSalle.tu.conseils.calme,
     t.avantSalle.tu.conseils.ecouteurs,
@@ -108,6 +124,7 @@ class AvantSalleAncree extends ConsumerWidget {
     required this.onRetour,
     super.key,
     this.tutoiement = false,
+    this.suitLeCours = true,
   });
 
   /// L'heure d'ouverture, donnee par le serveur.
@@ -124,6 +141,9 @@ class AvantSalleAncree extends ConsumerWidget {
 
   /// Voir [AvantSalle.tutoiement].
   final bool tutoiement;
+
+  /// Voir [AvantSalle.suitLeCours].
+  final bool suitLeCours;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -152,6 +172,7 @@ class AvantSalleAncree extends ConsumerWidget {
       heureSure: ancre != null,
       heureInconnue: mesure && ancre == null,
       tutoiement: tutoiement,
+      suitLeCours: suitLeCours,
     );
   }
 }
@@ -170,6 +191,7 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.heureSure = true,
     this.heureInconnue = false,
     this.tutoiement = false,
+    this.suitLeCours = true,
   });
 
   /// L'heure d'ouverture de la salle, donnee par le serveur.
@@ -214,6 +236,12 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// Vrai pour l'eleve en Interface guidee : les phrases qui s'adressent a
   /// lui le tutoient (mots-rewayah ; revue du pilote, 04/12/2026, point 3).
   final bool tutoiement;
+
+  /// Vrai pour qui suit le cours (la capacite de la salle, jamais un role) :
+  /// les conseils d'eleve de Praxis. Faux pour qui enseigne ou observe :
+  /// l'introduction et les conseils qui valent pour lui (revue finale du
+  /// pilote, 04/12/2026, point 3). Il n'est jamais tutoye.
+  final bool suitLeCours;
 
   /// Toutes les combien les conseils tournent.
   static const Duration rythmeConseils = Duration(seconds: 15);
@@ -300,15 +328,17 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     _ouverte = reste <= Duration.zero;
     if (_ouverte) return;
     final Duration minute = prochaineMinutePleine(m).difference(m);
-    _ouvertureMinuteur = Timer(reste < minute ? reste : minute, () {
-      if (mounted) setState(_armer);
+    // L'ouverture d'abord : son minuteur ouvre la classe (comme avant) ; un
+    // reveil de minute relit l'heure.
+    final bool ouverture = reste <= minute;
+    _ouvertureMinuteur = Timer(ouverture ? reste : minute, () {
+      if (!mounted) return;
+      setState(ouverture ? () => _ouverte = true : _armer);
     });
   }
 
   void _conseilSuivant() {
-    _conseil =
-        (_conseil + 1) %
-        conseilsAvantSalle(tutoiement: widget.tutoiement).length;
+    _conseil = (_conseil + 1) % _listeConseils().length;
   }
 
   Future<void> _ouvrirEssai({String? cameraId, String? microId}) {
@@ -476,11 +506,13 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   ),
                   Ecart.vSm,
                   Text(
-                    widget.testerMateriel
-                        ? (widget.tutoiement
+                    !widget.testerMateriel
+                        ? t.avantSalle.introSansEssai
+                        : !widget.suitLeCours
+                        ? t.avantSalle.introEncadrement
+                        : (widget.tutoiement
                               ? t.avantSalle.tu.intro
-                              : t.avantSalle.intro)
-                        : t.avantSalle.introSansEssai,
+                              : t.avantSalle.intro),
                     style: palette.inkMuted.applyTo(
                       textes.bodyMedium ?? const TextStyle(),
                     ),
@@ -779,11 +811,14 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     );
   }
 
+  List<String> _listeConseils() => conseilsAvantSalle(
+    tutoiement: widget.tutoiement && widget.suitLeCours,
+    suitLeCours: widget.suitLeCours,
+  );
+
   /// Praxis et ses conseils, qui tournent.
   Widget _praxis(TextTheme textes, AppPalette palette) {
-    final List<String> conseils = conseilsAvantSalle(
-      tutoiement: widget.tutoiement,
-    );
+    final List<String> conseils = _listeConseils();
     final String conseil = conseils[_conseil % conseils.length];
     return AppCard(
       child: Row(

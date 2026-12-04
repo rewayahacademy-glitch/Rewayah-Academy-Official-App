@@ -16,11 +16,16 @@ import 'concierge_seance.dart';
 /// la phrase existante de la seance illisible. La phrase est retenue par Classe
 /// ([refusEntreeProvider]), dite sous le bouton par l'hote et annoncee ; le
 /// bouton reste actif, un nouvel appui redemande.
+///
+/// [tutoiement] : la regle de l'ecran qui appelle (eleve mineur ou en
+/// Interface guidee) ; le refus le tutoie alors (revue finale du pilote,
+/// 04/12/2026, point 4).
 Future<void> rejoindreClasse(
   BuildContext contexte, {
   required String groupeId,
   required String? sessionId,
   required void Function(String sessionId) entrer,
+  bool tutoiement = false,
 }) async {
   final ProviderContainer conteneur = ProviderScope.containerOf(
     contexte,
@@ -33,6 +38,9 @@ Future<void> rejoindreClasse(
     entrer(sessionId);
     return;
   }
+  final String revenirAvant = tutoiement
+      ? t.avantSalle.tu.revenirAvant
+      : t.avantSalle.revenirAvant;
   String phrase;
   try {
     final String? rendue = await conteneur
@@ -42,9 +50,9 @@ Future<void> rejoindreClasse(
       if (contexte.mounted) entrer(rendue);
       return;
     }
-    phrase = t.avantSalle.revenirAvant;
+    phrase = revenirAvant;
   } on RefusConcierge {
-    phrase = t.avantSalle.revenirAvant;
+    phrase = revenirAvant;
   } on Object {
     phrase = t.classe.entree.indisponible;
   }

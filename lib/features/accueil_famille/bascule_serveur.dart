@@ -173,8 +173,12 @@ class _MaintenantABasculeEtat extends State<MaintenantABascule> {
     final Duration attente = reveil.difference(depuis);
     _minuteur = Timer(attente.isNegative ? Duration.zero : attente, () {
       if (!mounted) return;
-      final DateTime? relu = widget.lireMaintenant?.call();
-      if (relu == null || !relu.isBefore(cible)) {
+      // Le minuteur de la bascule fait foi ; un reveil de minute relit
+      // l'heure du serveur.
+      final DateTime? relu = reveil == cible
+          ? null
+          : widget.lireMaintenant?.call();
+      if (reveil == cible || (relu != null && !relu.isBefore(cible))) {
         setState(() => _vue = cible);
       }
       _armer();

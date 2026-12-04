@@ -545,7 +545,13 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
     return;
   }
   unawaited(
-    rejoindreClasse(context, groupeId: groupe, sessionId: null, entrer: entrer),
+    rejoindreClasse(
+      context,
+      groupeId: groupe,
+      sessionId: null,
+      entrer: entrer,
+      tutoiement: tutoiement,
+    ),
   );
 }
 

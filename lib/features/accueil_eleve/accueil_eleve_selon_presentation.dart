@@ -51,6 +51,16 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
           ? null
           : (GroupHomeVM espace) {
               final GoRouter routeur = GoRouter.of(context);
+              // C1-FENETRE (revue du pilote, 04/12/2026, points 4 et 5) :
+              // l'avant-salle et le refus tutoient comme cet Accueil (mineur,
+              // lu sur le serveur, ou Interface guidee).
+              final bool tutoiement =
+                  AppMetriques.of(context).estEnfant ||
+                  (ref
+                          .read(donneesAccueilAccessibiliteProvider)
+                          .value
+                          ?.tutoiement ??
+                      false);
               // Sans seance en base (Classe nee pendant son creneau, defaut
               // du 30/10/2026), le concierge la cree ; un refus se dit sous
               // le bouton (K-59).
@@ -59,6 +69,7 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
                   context,
                   groupeId: espace.identite.groupeId,
                   sessionId: espace.identite.horloge?.sessionId,
+                  tutoiement: tutoiement,
                   entrer: (String seance) => routeur.go(
                     Routes.salle,
                     // Le billet passe par `extra`, jamais par l'URL (ADR-005).
@@ -69,13 +80,7 @@ class AccueilEleveSelonPresentation extends ConsumerWidget {
                       // C1-FENETRE (revue du pilote, 04/12/2026, point 5) :
                       // l'avant-salle tutoie comme cet Accueil (mineur, lu
                       // sur le serveur, ou Interface guidee).
-                      tutoiement:
-                          AppMetriques.of(context).estEnfant ||
-                          (ref
-                                  .read(donneesAccueilAccessibiliteProvider)
-                                  .value
-                                  ?.tutoiement ??
-                              false),
+                      tutoiement: tutoiement,
                     ),
                   ),
                 ),

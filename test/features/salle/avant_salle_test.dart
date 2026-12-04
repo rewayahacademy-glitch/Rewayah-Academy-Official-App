@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
 import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
@@ -95,6 +96,7 @@ Future<void> _monter(
   bool horsLigne = false,
   DateTime Function()? horlogeImposee,
   bool tutoiement = false,
+  bool suitLeCours = true,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -117,6 +119,7 @@ Future<void> _monter(
             onRetour: () {},
             horloge: horlogeImposee ?? horloge,
             tutoiement: tutoiement,
+            suitLeCours: suitLeCours,
           ),
         ),
       ),
@@ -389,6 +392,112 @@ void main() {
     expect(find.text(t.avantSalle.tu.horsLigne), findsOneWidget);
     expect(find.text(t.avantSalle.horsLigne), findsNothing);
     verifierUnSeulBoutonPlein(tester);
+  });
+
+  // Revue finale du pilote (04/12/2026, point 3) : les conseils et
+  // l'introduction dependent de la capacite de suivre le cours, jamais du
+  // role. Qui enseigne ou observe lit sa variante, sans conseil d'eleve, et
+  // n'est jamais tutoye.
+  testWidgets('qui enseigne ou observe : son introduction, ses conseils, '
+      'aucun conseil d eleve', (WidgetTester tester) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(
+      tester,
+      essai: _FauxEssai(),
+      suitLeCours: false,
+      tutoiement: true,
+    );
+    expect(find.text(t.avantSalle.introEncadrement), findsOneWidget);
+    expect(find.text(t.avantSalle.intro), findsNothing);
+    expect(find.text(t.avantSalle.tu.intro), findsNothing);
+    final List<String> siens = conseilsAvantSalle(suitLeCours: false);
+    final Set<String> eleve = <String>{
+      ...conseilsAvantSalle(),
+      ...conseilsAvantSalle(tutoiement: true),
+    }..removeAll(siens);
+    expect(eleve, isNotEmpty);
+    final Set<String> vus = <String>{};
+    for (int i = 0; i < siens.length * 2; i++) {
+      final String conseil = tester
+          .widget<Text>(
+            find.byKey(const ValueKey<String>('avant-salle-conseil')),
+          )
+          .data!;
+      vus.add(conseil);
+      await _toucher(tester, 'avant-salle-conseil-suivant');
+      await tester.pump();
+    }
+    expect(vus, siens.toSet());
+    expect(vus.intersection(eleve), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('qui suit le cours : l introduction et les conseils d eleve', (
+    WidgetTester tester,
+  ) async {
+    _horlogeZero = tester.binding.clock.now();
+    await _monter(tester, essai: _FauxEssai());
+    expect(find.text(t.avantSalle.intro), findsOneWidget);
+    expect(find.text(t.avantSalle.introEncadrement), findsNothing);
+    expect(
+      conseilsAvantSalle(),
+      containsAll(<String>[
+        t.avantSalle.conseils.chaqueJour,
+        t.avantSalle.conseils.sommeil,
+      ]),
+    );
+    expect(
+      conseilsAvantSalle(suitLeCours: false),
+      isNot(contains(t.avantSalle.conseils.chaqueJour)),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // Revue finale du pilote (04/12/2026, point 5) : salle ouverte, appareil
+  // hors ligne, un seul bouton plein, l'essai ; au retour du reseau,
+  // « Rejoindre la salle » plein et l'essai en contour.
+  testWidgets('salle ouverte hors ligne : l essai seul bouton plein ; au '
+      'retour du reseau, Rejoindre plein et l essai en contour', (
+    WidgetTester tester,
+  ) async {
+    final StreamController<bool> reseau = StreamController<bool>();
+    addTearDown(reseau.close);
+    await _monterAncree(
+      tester,
+      ouverture: _maintenant.subtract(const Duration(minutes: 1)),
+      horloge: () => _maintenant,
+      reseau: reseau.stream,
+      lire: (DateTime appareil) =>
+          AncreServeur(serveurUtc: appareil, appareil: appareil),
+    );
+    reseau.add(true);
+    await tester.pump();
+    await tester.pump();
+    NiveauAction niveau(String cle) => tester
+        .widget<ActionPrincipale>(find.byKey(ValueKey<String>(cle)))
+        .niveau;
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-hors-ligne')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsNothing,
+    );
+    expect(niveau('avant-salle-essayer'), NiveauAction.principale);
+    verifierUnSeulBoutonPlein(tester);
+
+    reseau.add(false);
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-hors-ligne')),
+      findsNothing,
+    );
+    expect(niveau('avant-salle-rejoindre'), NiveauAction.principale);
+    expect(niveau('avant-salle-essayer'), NiveauAction.secondaire);
+    verifierUnSeulBoutonPlein(tester);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('hors ligne : la phrase le dit', (WidgetTester tester) async {

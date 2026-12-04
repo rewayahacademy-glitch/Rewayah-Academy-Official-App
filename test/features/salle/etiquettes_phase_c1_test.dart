@@ -15,8 +15,6 @@ import 'package:rewayah_academy/core/widgets/selecteur_profils.dart'
 import 'package:rewayah_academy/core/widgets/status_pill.dart' show TonEtat;
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
 import 'package:rewayah_academy/features/classe_tuteur/carte_seance_classe.dart';
-import 'package:rewayah_academy/features/notifications/halo_salle.dart'
-    show haloEteintPendantEssai;
 
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 
@@ -74,12 +72,8 @@ SessionClockVM _horloge(DateTime maintenant) => SessionClockVM.depuisFenetre(
   horlogeUtilisateur: _paris,
 );
 
-EtatHaloCompte _halo({required bool essai}) => EtatHaloCompte.salle(
-  action: 'Rejoindre',
-  chemin: '/',
-  agir: (_) {},
-  essaiSeulement: essai,
-);
+EtatHaloCompte _halo() =>
+    EtatHaloCompte.salle(action: 'Rejoindre', chemin: '/', agir: (_) {});
 
 void main() {
   setUpAll(() async {
@@ -133,15 +127,11 @@ void main() {
         expect(apres, contains(LibellesGroupe.salleOuverteCourt));
       });
 
+      // Revue finale du pilote (04/12/2026, point 6) : de T-20 a T-5 le halo
+      // de la salle ne s'allume pas (test/widgets/halo_salle_test.dart) ;
+      // allume, il dit toujours la salle ouverte.
       test('4. nav.halo.salleNom : le halo et son nom lu', () {
-        final EtatHaloCompte essai = _halo(essai: true);
-        expect(
-          essai.nomAccessible('Compte'),
-          t.avantSalle.haloNom(compte: 'Compte'),
-        );
-        expect(essai.motCourt, t.avantSalle.phaseCourt);
-        expect(essai.titre, t.avantSalle.haloTitre);
-        final EtatHaloCompte ouverte = _halo(essai: false);
+        final EtatHaloCompte ouverte = _halo();
         expect(
           ouverte.nomAccessible('Compte'),
           t.nav.halo.salleNom(compte: 'Compte'),
@@ -160,7 +150,6 @@ void main() {
         expect(e18.etat, EtatEntree.fenetreOuverte);
         expect(e18.essaiSeulement, isTrue);
         expect(e18.annonce, t.avantSalle.haloTitre);
-        expect(haloEteintPendantEssai(_debut, _t18), isTrue);
         for (final String? texte in <String?>[
           a18.pastille!.libelle,
           a18.etatCourt,
@@ -187,7 +176,6 @@ void main() {
         );
         expect(e4.essaiSeulement, isFalse);
         expect(e4.annonce, t.classe.entree.annonce.fenetreOuverte);
-        expect(haloEteintPendantEssai(_debut, _t4), isFalse);
       });
     });
   }

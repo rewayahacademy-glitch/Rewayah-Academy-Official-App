@@ -48,27 +48,23 @@ class EtatHaloCompte {
        nombre = null,
        idsNonLus = const <String>{},
        action = t.nav.halo.ouvrirAlerte,
-       agir = null,
-       essaiSeulement = false;
+       agir = null;
 
   /// La salle est ouverte : [action] est le mot du bouton (« Rejoindre la
   /// salle avec Yasmine », « Rejoindre la salle ») et [agir] le geste de
   /// l'ecran qui sait entrer (le meme que son bouton) ; [chemin] est l'ecran
   /// de ce bouton, lu si le geste manque.
   ///
-  /// C1-FENETRE : [essaiSeulement] vrai de T-20 a T-5, quand seule
-  /// l'avant-salle est ouverte (essai de la camera et du micro) : le halo dit
-  /// « Essai possible », jamais « la salle est ouverte ».
+  /// C1-FENETRE : de T-20 a T-5, seule l'avant-salle est ouverte ; aucun
+  /// halo de la salle ne s'allume (`halo_salle.dart` rend `null`). Ce halo
+  /// dit toujours « la salle est ouverte ».
   EtatHaloCompte.salle({
     required this.action,
     required this.chemin,
     required void Function(BuildContext contexte) this.agir,
     this.detail,
-    this.essaiSeulement = false,
   }) : _sorte = _SorteCercle.salle,
-       titre = essaiSeulement
-           ? t.avantSalle.haloTitre
-           : t.classe.entree.annonce.fenetreOuverte,
+       titre = t.classe.entree.annonce.fenetreOuverte,
        nombre = null,
        idsNonLus = const <String>{};
 
@@ -81,11 +77,7 @@ class EtatHaloCompte {
        titre = t.nav.halo.nouveauTitre(n: nombre, nombre: nombre),
        detail = null,
        action = t.nav.halo.lire,
-       agir = null,
-       essaiSeulement = false;
-
-  /// Vrai de T-20 a T-5 pour la salle : seul l'essai est ouvert.
-  final bool essaiSeulement;
+       agir = null;
 
   // Le cercle Compte ne porte que trois sortes de lumiere : « a preparer »
   // est une lumiere d'ecran, impossible a construire ici (garde-cap, 2a-bis).
@@ -132,20 +124,14 @@ class EtatHaloCompte {
   /// Le mot court ecrit sous « Compte » dans la tuile du Mode Accessibilite.
   String get motCourt => switch (_sorte) {
     _SorteCercle.urgent => t.nav.halo.urgentMot,
-    _SorteCercle.salle =>
-      essaiSeulement
-          ? t.avantSalle.phaseCourt
-          : t.tc.groupe.temps.salleOuverteCourt,
+    _SorteCercle.salle => t.tc.groupe.temps.salleOuverteCourt,
     _SorteCercle.nouveau => t.nav.halo.nouveauMot,
   };
 
   /// Le nom lu du cercle : [compte] (« Compte », « Profil »...) et l'etat.
   String nomAccessible(String compte) => switch (_sorte) {
     _SorteCercle.urgent => t.nav.halo.urgentNom(compte: compte),
-    _SorteCercle.salle =>
-      essaiSeulement
-          ? t.avantSalle.haloNom(compte: compte)
-          : t.nav.halo.salleNom(compte: compte),
+    _SorteCercle.salle => t.nav.halo.salleNom(compte: compte),
     _SorteCercle.nouveau => t.nav.halo.nouveauNom(
       n: nombre ?? 0,
       compte: compte,

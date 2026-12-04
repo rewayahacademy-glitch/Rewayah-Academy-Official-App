@@ -21059,6 +21059,7 @@
     "heureInconnue": "L'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.",
     "demanderEntree": "Demander à entrer",
     "tu": {
+      "revenirAvant": "Ce cours ne t'est pas encore ouvert. Reviens jusqu'à 20 minutes avant l'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.",
       "intro": "Tu peux déjà essayer ta caméra et ton micro. Rien n'est partagé : personne ne te voit ni ne t'entend.",
       "essaiTitre": "Ta caméra et ton micro",
       "microTitre": "Niveau de ton micro",
@@ -21091,6 +21092,11 @@
     "entreeEssai": "Vous pouvez essayer votre caméra et votre micro. La salle ouvre 5 minutes avant ; la séance commence dans {duree}.",
     "intro": "Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé : personne ne vous voit ni ne vous entend.",
     "introSansEssai": "La salle n'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.",
+    "introEncadrement": "Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé avec la classe : personne ne vous voit ni ne vous entend.",
+    "conseilsEncadrement": {
+      "ecouteurs": "Avec des écouteurs, la classe n'entend pas d'écho.",
+      "lumiere": "Placez la lumière devant vous, pas derrière : la classe voit votre visage."
+    },
     "retour": "Retour",
     "ouvreA": "La salle ouvre à {heure}",
     "dansUneMinute": "Dans moins d'une minute",

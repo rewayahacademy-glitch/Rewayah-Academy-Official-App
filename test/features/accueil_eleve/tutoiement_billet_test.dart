@@ -53,8 +53,13 @@ class _Age implements PortAgeEleve {
 }
 
 class _Concierge implements PortConcierge {
+  const _Concierge({this.rendue = 'seance-creee'});
+
+  /// La seance rendue ; `null` : aucune (salle pas encore ouverte).
+  final String? rendue;
+
   @override
-  Future<String?> seanceARejoindre(String groupeId) async => 'seance-creee';
+  Future<String?> seanceARejoindre(String groupeId) async => rendue;
 }
 
 Map<String, dynamic> _ligne() => <String, dynamic>{
@@ -111,6 +116,7 @@ Future<void> _monter(
   List<Override> surcharges, {
   Size taille = const Size(390, 1400),
   TextDirection? direction,
+  PortConcierge concierge = const _Concierge(),
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -134,7 +140,7 @@ Future<void> _monter(
         servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
         servicePriereProvider.overrideWithValue(FauxServicePriere()),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-        portConciergeProvider.overrideWithValue(_Concierge()),
+        portConciergeProvider.overrideWithValue(concierge),
         ...surcharges,
       ],
     ),
@@ -175,6 +181,42 @@ void main() {
         );
         await _entrer(tester, find.text(t.eleve.accueil.rejoindre));
         expect(find.text('tu:$attendu'), findsOneWidget);
+      });
+    }
+  });
+
+  // Revue finale du pilote (04/12/2026, point 4) : la salle n'est pas encore
+  // ouverte (le concierge ne rend aucune seance) ; le refus tutoie l'enfant
+  // que l'Accueil tutoie, et vouvoie l'adulte.
+  group('Refus avant l ouverture', () {
+    for (final (AgeEleve age, bool tu) in <(AgeEleve, bool)>[
+      (AgeEleve.mineur, true),
+      (AgeEleve.adulte, false),
+    ]) {
+      testWidgets('eleve ${age.name} : le refus ${tu ? 'tutoie' : 'vouvoie'}', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          AccueilElevePage(horloge: () => _maintenant),
+          <Override>[
+            coursDuMomentProvider.overrideWith(
+              (Ref _) async => <Map<String, dynamic>>[_ligne()],
+            ),
+            portAgeEleveProvider.overrideWithValue(_Age(age)),
+          ],
+          concierge: const _Concierge(rendue: null),
+        );
+        await _entrer(tester, find.text(t.eleve.accueil.rejoindre));
+        expect(find.textContaining('tu:'), findsNothing);
+        // La phrase retenue pour la Classe, dite sous le bouton et annoncee.
+        final String? phrase = ProviderScope.containerOf(
+          tester.element(find.byType(AccueilElevePage)),
+        ).read(refusEntreeProvider)['g-garcons'];
+        expect(
+          phrase,
+          tu ? t.avantSalle.tu.revenirAvant : t.avantSalle.revenirAvant,
+        );
       });
     }
   });

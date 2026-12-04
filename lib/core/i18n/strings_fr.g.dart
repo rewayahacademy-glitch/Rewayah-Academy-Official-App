@@ -5557,6 +5557,11 @@ class Traductions$avantSalle$fr {
 	/// fr: 'La salle n'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.'
 	String get introSansEssai => 'La salle n\'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.';
 
+	/// fr: 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n'est partagé avec la classe : personne ne vous voit ni ne vous entend.'
+	String get introEncadrement => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé avec la classe : personne ne vous voit ni ne vous entend.';
+
+	late final Traductions$avantSalle$conseilsEncadrement$fr conseilsEncadrement = Traductions$avantSalle$conseilsEncadrement$fr.internal(_root);
+
 	/// fr: 'Retour'
 	String get retour => 'Retour';
 
@@ -31999,6 +32004,9 @@ class Traductions$avantSalle$tu$fr {
 
 	// Translations
 
+	/// fr: 'Ce cours ne t'est pas encore ouvert. Reviens jusqu'à 20 minutes avant l'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.'
+	String get revenirAvant => 'Ce cours ne t\'est pas encore ouvert. Reviens jusqu\'à 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.';
+
 	/// fr: 'Tu peux déjà essayer ta caméra et ton micro. Rien n'est partagé : personne ne te voit ni ne t'entend.'
 	String get intro => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.';
 
@@ -32033,6 +32041,21 @@ class Traductions$avantSalle$tu$fr {
 	String get heureInconnue => 'L\'heure du serveur ne se lit pas pour le moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte.';
 
 	late final Traductions$avantSalle$tu$conseils$fr conseils = Traductions$avantSalle$tu$conseils$fr.internal(_root);
+}
+
+// Path: avantSalle.conseilsEncadrement
+class Traductions$avantSalle$conseilsEncadrement$fr {
+	Traductions$avantSalle$conseilsEncadrement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avec des écouteurs, la classe n'entend pas d'écho.'
+	String get ecouteurs => 'Avec des écouteurs, la classe n\'entend pas d\'écho.';
+
+	/// fr: 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.'
+	String get lumiere => 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.';
 }
 
 // Path: avantSalle.conseils
@@ -85514,6 +85537,7 @@ extension on Traductions {
 			'avantSalle.titre' => 'Avant la classe',
 			'avantSalle.heureInconnue' => 'L\'heure du serveur ne se lit pas pour le moment. Vous pouvez demander à entrer : la salle vous laisse passer si elle est ouverte.',
 			'avantSalle.demanderEntree' => 'Demander à entrer',
+			'avantSalle.tu.revenirAvant' => 'Ce cours ne t\'est pas encore ouvert. Reviens jusqu\'à 20 minutes avant l\'heure du cours pour essayer ta caméra et ton micro ; la salle ouvre 5 minutes avant.',
 			'avantSalle.tu.intro' => 'Tu peux déjà essayer ta caméra et ton micro. Rien n\'est partagé : personne ne te voit ni ne t\'entend.',
 			'avantSalle.tu.essaiTitre' => 'Ta caméra et ton micro',
 			'avantSalle.tu.microTitre' => 'Niveau de ton micro',
@@ -85543,6 +85567,9 @@ extension on Traductions {
 			'avantSalle.entreeEssai' => ({required Object duree}) => 'Vous pouvez essayer votre caméra et votre micro. La salle ouvre 5 minutes avant ; la séance commence dans ${duree}.',
 			'avantSalle.intro' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé : personne ne vous voit ni ne vous entend.',
 			'avantSalle.introSansEssai' => 'La salle n\'est pas encore ouverte. Vous pourrez la rejoindre dès son ouverture.',
+			'avantSalle.introEncadrement' => 'Vous pouvez déjà essayer votre caméra et votre micro. Rien n\'est partagé avec la classe : personne ne vous voit ni ne vous entend.',
+			'avantSalle.conseilsEncadrement.ecouteurs' => 'Avec des écouteurs, la classe n\'entend pas d\'écho.',
+			'avantSalle.conseilsEncadrement.lumiere' => 'Placez la lumière devant vous, pas derrière : la classe voit votre visage.',
 			'avantSalle.retour' => 'Retour',
 			'avantSalle.ouvreA' => ({required Object heure}) => 'La salle ouvre à ${heure}',
 			'avantSalle.dansUneMinute' => 'Dans moins d\'une minute',
