@@ -308,6 +308,7 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
       reservePiedOuverture,
       _piedMesure ?? _piedEstime(context),
     );
+    _reserveCible = cible;
     // Le pied qui grandit fait glisser le logo et Praxis, sans saut.
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: cible, end: cible),
@@ -318,9 +319,16 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
     );
   }
 
-  /// La hauteur du pied a la premiere image, avant sa mesure : sa phrase, a
-  /// la taille de texte de la personne (texte agrandi compris), et son bord
-  /// ([bordPiedOuverture]). Sans cela, la premiere image prendrait 64 et le pied
+  /// La reserve gardee pour le pied, celle vers laquelle la scene va (les
+  /// tests la comparent a celle de `placer()` dans `web/index.html`).
+  @visibleForTesting
+  double get reserveCible => _reserveCible;
+  double _reserveCible = reservePiedOuverture;
+
+  /// La hauteur du pied a la premiere image, avant sa mesure : la place de la
+  /// barre de la page (16), sa phrase a la taille de texte de la personne
+  /// (texte agrandi compris, interligne 1,5 comme la page), et son bord
+  /// ([bordPiedOuverture]). La meme formule que la page. Sans cela, la premiere image prendrait 64 et le pied
   /// mesure ensuite ferait glisser le logo et Praxis (revue du 04/12/2026).
   double _piedEstime(BuildContext context) {
     final Widget pied = widget.pied;
@@ -330,14 +338,16 @@ class ScenePleinePraxisState extends State<ScenePleinePraxis>
     final TextPainter texte = TextPainter(
       text: TextSpan(
         text: pied.titre,
-        style: Theme.of(context).textTheme.labelLarge,
+        style: PiedScenePraxis.stylePhrase(context),
       ),
       textAlign: TextAlign.center,
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: math.max(0, largeur));
     final double hauteur =
-        texte.height + bordPiedOuverture(zoneSureBas(context));
+        PiedScenePraxis.placeBarre +
+        texte.height +
+        bordPiedOuverture(zoneSureBas(context));
     texte.dispose();
     return hauteur;
   }
@@ -459,11 +469,23 @@ class PiedScenePraxis extends StatelessWidget {
   /// Ce qui s'ajoute quand l'attente dure.
   final Widget? suite;
 
+  /// La place de la barre de la page au-dessus de la phrase : 4 de barre et
+  /// 12 d'ecart (`.ouverture-barre`, `gap: 12px`). Flutter ne dessine pas la
+  /// barre mais garde sa place : le pied a la meme hauteur des deux cotes,
+  /// donc la meme reserve, et rien ne saute au passage (revue finale du
+  /// 04/12/2026).
+  static const double placeBarre = AppSpacing.lg;
+
+  /// La phrase : 16 points, demi-gras (`labelLarge`), interligne 1,5 comme
+  /// `.ouverture-phrase` (`line-height: 1.5`).
+  static TextStyle stylePhrase(BuildContext context) =>
+      (Theme.of(context).textTheme.labelLarge ?? const TextStyle()).copyWith(
+        height: 1.5,
+      );
+
   @override
   Widget build(BuildContext context) {
-    // 16 points, demi-gras : le libelle de l'echelle (`labelLarge`).
-    final TextStyle base =
-        Theme.of(context).textTheme.labelLarge ?? const TextStyle();
+    final TextStyle base = stylePhrase(context);
     final Widget? s = suite;
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -484,6 +506,7 @@ class PiedScenePraxis extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
           ],
+          const SizedBox(height: placeBarre),
           Semantics(
             liveRegion: true,
             child: Text(

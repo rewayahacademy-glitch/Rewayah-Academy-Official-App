@@ -208,37 +208,31 @@ void main() {
     expect(web, contains("@JS('window.rewayahZoneSureBas')"));
   });
 
-  for (final double zone in const <double>[0, 34]) {
-    test('zone sure de $zone : meme place des deux cotes, aucun saut', () {
-      // La barre et la phrase (40 points) plus le bord : 64 sans zone, 82
-      // avec 34.
-      final double reserve = math.max(64, 40 + bordPiedOuverture(zone));
-      expect(reserve, zone == 0 ? 64 : 82);
-      for (final Size taille in const <Size>[Size(390, 844), Size(740, 360)]) {
-        final ({
-          Offset pied,
-          Rect logo,
-          double largeur,
-          double cielHaut,
-          double cielBas,
-        })
-        f = mesuresOuverture(taille, reserve: reserve);
-        final ({
-          Offset pied,
-          Rect logo,
-          double largeur,
-          double cielHaut,
-          double cielBas,
-        })
-        p = _page(taille.width, taille.height, reserve: reserve);
-        expect(p.logo.top, closeTo(f.logo.top, 0.5));
-        expect(p.logo.left, closeTo(f.logo.left, 0.5));
-        expect(p.pied.dy, closeTo(f.pied.dy, 0.5));
-        expect(
-          f.pied.dy,
-          lessThanOrEqualTo(taille.height - reserve - 16 + 0.01),
-        );
-      }
-    });
-  }
+  // Revue finale du 04/12/2026 : la reserve de la page part de la hauteur
+  // reelle du pied (barre 4, ecart 12, phrase en rem a interligne 1,5) ; la
+  // scene Flutter garde la meme hauteur (PiedScenePraxis.placeBarre). Le
+  // test qui compare la reserve REELLE du widget a celle-ci est dans
+  // test/widgets/logo_coquilles_test.dart.
+  test('le pied de la page : barre 4, ecart 12, phrase en rem', () {
+    final String page = File('web/index.html').readAsStringSync();
+    expect(page, contains('width: 160px; height: 4px;'));
+    expect(
+      page,
+      contains(
+        'display: flex; flex-direction: column; align-items: center; gap: 12px;',
+      ),
+    );
+    expect(
+      page,
+      contains(
+        'margin: 0; min-height: 1.5rem; font-size: 1rem; line-height: 1.5; '
+        'font-weight: 600;',
+      ),
+    );
+    expect(
+      page,
+      contains('var reserve = Math.max(RESERVE, pied.offsetHeight + bord);'),
+    );
+    expect(PiedScenePraxis.placeBarre, 4 + 12);
+  });
 }

@@ -457,8 +457,12 @@
       border-radius: 2px; background-color: var(--ciel-accent);
       transition: width 300ms ease-out;
     }
+    /* En rem (revue finale du 04/12/2026) : la phrase suit la taille de texte
+       choisie dans le navigateur, comme la scene Flutter (textScaler). Le pied
+       mesure 4 (barre) + 12 (ecart) + 1,5 x la taille de la phrase + son
+       bord, des deux cotes (PiedScenePraxis, meme formule). */
     #ouverture .ouverture-phrase {
-      margin: 0; min-height: 24px; font-size: 16px; line-height: 1.5; font-weight: 600;
+      margin: 0; min-height: 1.5rem; font-size: 1rem; line-height: 1.5; font-weight: 600;
     }
     /* Lu par le lecteur d'ecran a chaque changement d'etat, jamais a chaque
        phrase qui tourne : une annonce toutes les 2,5 s serait du bruit. */
@@ -472,12 +476,12 @@
        suite, sans attendre 30 s ; ni barre ni phrase d'ouverture. */
     #ouverture.echec .ouverture-echec { display: block; }
     #ouverture.echec .ouverture-barre, #ouverture.echec .ouverture-phrase { display: none; }
-    #ouverture .ouverture-lent p, #ouverture .ouverture-echec p { margin: 0 0 16px; font-size: 16px; line-height: 1.5; }
-    #ouverture .ouverture-lent strong, #ouverture .ouverture-echec strong { display: block; margin-bottom: 8px; font-size: 18px; }
+    #ouverture .ouverture-lent p, #ouverture .ouverture-echec p { margin: 0 0 16px; font-size: 1rem; line-height: 1.5; }
+    #ouverture .ouverture-lent strong, #ouverture .ouverture-echec strong { display: block; margin-bottom: 8px; font-size: 1.125rem; }
     #ouverture button {
       min-height: 48px; padding: 12px 24px; border: 0; border-radius: 24px;
       background-color: var(--ciel-accent); color: var(--ciel-sur-accent, #FFFFFF); font: inherit;
-      font-size: 16px; font-weight: 600; cursor: pointer;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
     }
     #ouverture button:focus-visible { outline: 2px solid var(--ciel-accent); outline-offset: 4px; }
     @media (prefers-reduced-motion: reduce) {

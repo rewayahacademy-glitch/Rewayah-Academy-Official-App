@@ -273,7 +273,15 @@ void main() {
             double cielHaut,
             double cielBas,
           })
-          m = mesuresOuverture(page.size);
+          m = mesuresOuverture(
+            page.size,
+            // La reserve reelle du pied (la phrase peut tenir sur deux lignes
+            // dans la police des tests) ; qu'elle soit celle de la page, c'est
+            // le test « reserve reelle = reserve de placer() ».
+            reserve: tester
+                .state<ScenePleinePraxisState>(find.byType(ScenePleinePraxis))
+                .reserveCible,
+          );
           // Le dessin, zone de protection retiree, est la ou l'ouverture HTML
           // pose le fichier du logo.
           final Rect boite = tester.getRect(logo);
@@ -349,6 +357,11 @@ void main() {
         child: TranslationProvider(
           child: MaterialApp(
             theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            builder: (BuildContext contexte, Widget? enfant) => MediaQuery(
+              data: MediaQuery.of(contexte)
+                  .copyWith(textScaler: TextScaler.linear(echelleTexte)),
+              child: enfant!,
+            ),
             home: const EcranDemarrage(),
           ),
         ),
@@ -362,43 +375,64 @@ void main() {
     return tester.getRect(f).deflate(l.hauteur * BrandLogo.zoneProtection);
   }
 
-  // Reprise du pilote (04/12/2026) : le pied a max(24, zone sure + 8) du bord
-  // (iPhone installe : 42, hors de la zone du geste de retour), la meme
-  // reserve que la page, et rien ne glisse ensuite.
+  // La reserve de `placer()` (web/index.html), transcrite : le pied de la
+  // page mesure la barre (4), l'ecart (12), la phrase (1,5 x 16 points par
+  // ligne, en rem : elle suit la taille du texte) et son bord, 64 au moins.
+  double reservePlacer(double zone, double echelle, int lignes) => math.max(
+    64,
+    4 + 12 + 1.5 * 16 * echelle * lignes + math.max(24, zone + 8),
+  );
+
+  // Revue finale du 04/12/2026 : la reserve REELLE de la scene (celle vers
+  // laquelle elle va) est celle de la page, avec ou sans zone sure, texte a
+  // 100 % et a 200 % ; la phrase est a 24 ou 42 du bord ; le logo et Praxis
+  // a la place de mesuresOuverture pour cette reserve ; rien ne glisse.
   for (final double zone in const <double>[0, 34]) {
-    testWidgets('zone sure de $zone en bas : la phrase a '
-        '${zone == 0 ? 24 : 42} du bord, le logo et Praxis a la place de la '
-        'page', (WidgetTester tester) async {
-      fixerVue(tester, const Size(390, 844));
-      tester.view.padding = FakeViewPadding(bottom: zone);
-      tester.view.viewPadding = FakeViewPadding(bottom: zone);
-      await monterDemarrage(tester, sansSafeArea: true);
-      await tester.pump();
-      final Rect titre = tester.getRect(
-        find.byKey(const ValueKey<String>('scene-pleine-titre')),
-      );
-      expect(844 - titre.bottom, closeTo(zone == 0 ? 24 : 42, 0.5));
-      final double reserve = math.max(
-        reservePiedOuverture,
-        tester.getSize(find.byType(PiedScenePraxis)).height,
-      );
-      final ({
-        Offset pied,
-        Rect logo,
-        double largeur,
-        double cielHaut,
-        double cielBas,
-      })
-      m = mesuresOuverture(const Size(390, 844), reserve: reserve);
-      final Rect logo = dessinLogo(tester);
-      expect(logo.top, closeTo(m.logo.top, 1));
-      final ScenePleinePraxisState scene = tester.state(
-        find.byType(ScenePleinePraxis),
-      );
-      expect(scene.regie.th.piedPraxis.dy, closeTo(m.pied.dy, 1));
-      await tester.pump(const Duration(seconds: 1));
-      expect(dessinLogo(tester).top, closeTo(logo.top, 0.5));
-    });
+    for (final double echelle in const <double>[1, 2]) {
+      for (final Size taille in const <Size>[Size(390, 844), Size(1280, 800)]) {
+        testWidgets('reserve reelle = reserve de placer(), zone $zone, texte '
+            'x$echelle, $taille', (WidgetTester tester) async {
+          fixerVue(tester, taille);
+          tester.view.padding = FakeViewPadding(bottom: zone);
+          tester.view.viewPadding = FakeViewPadding(bottom: zone);
+          await monterDemarrage(
+            tester,
+            sansSafeArea: true,
+            echelleTexte: echelle,
+          );
+          final ScenePleinePraxisState scene = tester.state(
+            find.byType(ScenePleinePraxis),
+          );
+          // La premiere image : l'estimation, deja la bonne reserve.
+          final double premiere = scene.reserveCible;
+          await tester.pump();
+          final Rect titre = tester.getRect(
+            find.byKey(const ValueKey<String>('scene-pleine-titre')),
+          );
+          final int lignes = (titre.height / (1.5 * 16 * echelle)).round();
+          final double attendue = reservePlacer(zone, echelle, lignes);
+          expect(scene.reserveCible, closeTo(attendue, 0.5));
+          expect(premiere, closeTo(attendue, 0.5));
+          expect(
+            taille.height - titre.bottom,
+            closeTo(zone == 0 ? 24 : 42, 0.5),
+          );
+          final ({
+            Offset pied,
+            Rect logo,
+            double largeur,
+            double cielHaut,
+            double cielBas,
+          })
+          m = mesuresOuverture(taille, reserve: attendue);
+          final Rect logo = dessinLogo(tester);
+          expect(logo.top, closeTo(m.logo.top, 1));
+          expect(scene.regie.th.piedPraxis.dy, closeTo(m.pied.dy, 1));
+          await tester.pump(const Duration(seconds: 1));
+          expect(dessinLogo(tester).top, closeTo(logo.top, 0.5));
+        });
+      }
+    }
   }
 
   for (final double zone in const <double>[0, 34]) {
