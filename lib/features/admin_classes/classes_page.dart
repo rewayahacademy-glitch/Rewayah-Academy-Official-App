@@ -1072,12 +1072,12 @@ class _Tableau extends ConsumerWidget {
           texte: (LigneClasse c) => c.fermee
               ? ''
               : (nomEnseignantClasse(c) ?? t.ge.classes.sansEnseignant),
-          // Au telephone, le texte et le pays : une pastille a cote du nom ne
+          // Au telephone, le texte seul : une pastille a cote du nom ne
           // tient pas a 320.
           rendu: (BuildContext _, LigneClasse c) {
             if (c.fermee) return const SizedBox.shrink();
             final String? ens = nomEnseignantClasse(c);
-            if (ens != null) return EnseignantEtPays(classe: c);
+            if (ens != null) return EnseignantDeLaClasse(classe: c);
             if (!bureau) return Text(t.ge.classes.sansEnseignant);
             return Align(
               alignment: AlignmentDirectional.centerStart,
