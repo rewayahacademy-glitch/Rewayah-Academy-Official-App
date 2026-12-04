@@ -198,7 +198,15 @@ class _ApercuImageState extends ConsumerState<ApercuImage> {
                                       c.maxHeight,
                                     ),
                                     adresse: source,
-                                    secours: widget.secoursComplet,
+                                    secoursComplet: widget.secoursComplet,
+                                    // C3 (revue 9) : si l'image complete ne se
+                                    // lit pas et que le serveur ne la rend pas,
+                                    // la miniature deja lue reste a l'ecran.
+                                    repli:
+                                        _adresse != null &&
+                                            widget.miniature != null
+                                        ? () async => widget.miniature
+                                        : null,
                                   ),
                             ),
                           ),

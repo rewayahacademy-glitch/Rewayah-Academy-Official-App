@@ -37,6 +37,14 @@ class SourceImagesPort implements SourceImagesFil, SecoursImagesFil {
   }
 
   @override
+  AdresseImage? miniatureGardee(String imageId) {
+    final PortMessagesMetier port = _port;
+    return port is OctetsImagesMessages
+        ? (port as OctetsImagesMessages).octetsMiniatureGardes(filId, imageId)
+        : null;
+  }
+
+  @override
   Future<AdresseImage?> octetsImage(String imageId) {
     final PortMessagesMetier port = _port;
     return port is OctetsImagesMessages

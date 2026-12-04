@@ -1152,6 +1152,8 @@ List<Override> _surchargesAppReelle() => <Override>[
       // PE-D1 : un envoi refuse faute de session demande de se reconnecter.
       sessionOuverte: () =>
           Supabase.instance.client.auth.currentSession != null,
+      // C3 PHOTOS DU CHAT : les images gardees sont celles de ce compte.
+      utilisateur: () => Supabase.instance.client.auth.currentUser?.id,
     ),
   ),
   // MESSAGES-CANDIDAT (CAND-Q06) : l'identifiant de ma candidature, pour

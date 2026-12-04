@@ -485,6 +485,10 @@ abstract interface class OctetsImagesMessages {
 
   /// Les octets de l'image complete [imageId] ; `null` : rien a rendre.
   Future<AdresseImage?> octetsImage(String filId, String imageId);
+
+  /// Les octets de la miniature [imageId] deja lus et encore valables, sans
+  /// attendre (l'apercu en grand les montre en attendant l'image complete).
+  AdresseImage? octetsMiniatureGardes(String filId, String imageId);
 }
 
 /// Les cinq gestes d'images et de coeurs, tous refuses : pour les faux et les

@@ -292,6 +292,10 @@ abstract interface class SecoursImagesFil {
 
   /// Les octets de l'image complete [imageId] ; `null` s'il ne les a pas.
   Future<AdresseImage?> octetsImage(String imageId);
+
+  /// Les octets de la miniature [imageId] deja lus, sans attendre ; `null`
+  /// sinon.
+  AdresseImage? miniatureGardee(String imageId);
 }
 
 /// Le coeur d'un message apres un geste : son compte et si j'ai le mien.

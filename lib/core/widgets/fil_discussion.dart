@@ -90,6 +90,7 @@ import '../communications/persistance_brouillon.dart';
 import '../communications/phrases_images.dart';
 import '../communications/port_brouillons.dart';
 import '../communications/texte_contact_masque.dart';
+import '../communications/trace_envoi_image.dart';
 import '../fichiers/compression_image.dart';
 import '../fichiers/selecteur_image.dart';
 import '../fluidite/action_anticipee.dart';
@@ -1465,7 +1466,14 @@ class _FilDiscussionState extends State<FilDiscussion> {
         secoursComplet: source is SecoursImagesFil
             ? () => (source as SecoursImagesFil).octetsImage(image.id)
             : null,
-        miniature: _miniatures[image.id],
+        // C3 (revue) : les octets de miniature deja lus par le serveur
+        // remplissent l'apercu en attendant (l'adresse, elle, ne se lisait pas).
+        miniature:
+            switch (source) {
+              final SecoursImagesFil s => s.miniatureGardee(image.id),
+              _ => null,
+            } ??
+            _miniatures[image.id],
         texte: _texteAffiche(m),
       ),
     );
@@ -1476,8 +1484,18 @@ class _FilDiscussionState extends State<FilDiscussion> {
   /// avant l'envoi. Le texte du champ part dans le meme message.
   Future<void> _joindreImage([SourceImage source = SourceImage.galerie]) async {
     if (_vocalOuvert || widget.onEnvoyerImage == null) return;
-    final Uint8List? octets = await widget.choisirImage(source);
+    // C3 (revue) : chaque etape laisse une trace, sans donnee personnelle.
+    debutEtapeEnvoiImage(EtapeEnvoiImage.choix);
+    final Uint8List? octets;
+    try {
+      octets = await widget.choisirImage(source);
+    } on Object catch (e) {
+      // Un selecteur qui echoue ne laissait aucune trace ni aucune bulle.
+      echecEtapeEnvoiImage(EtapeEnvoiImage.choix, e);
+      return;
+    }
     if (octets == null || !mounted) return;
+    final Uint8List choisie = octets;
     final String id = 'local-${_compteurSession++}';
     final String saisi = _champ.text.trim();
     final String texte = saisi.isEmpty ? texteImageSeule : saisi;
@@ -1493,7 +1511,16 @@ class _FilDiscussionState extends State<FilDiscussion> {
           m.refus = null;
           m.precision = null;
           try {
-            final ImagePrete prete = m.prete ??= await preparerImage(octets);
+            ImagePrete? prete = m.prete;
+            if (prete == null) {
+              debutEtapeEnvoiImage(EtapeEnvoiImage.preparation);
+              try {
+                prete = m.prete = await preparerImage(choisie);
+              } on Object catch (e) {
+                echecEtapeEnvoiImage(EtapeEnvoiImage.preparation, e);
+                rethrow;
+              }
+            }
             if (mounted) setState(() {});
             await widget.onEnvoyerImage!(
               cle,
@@ -1526,7 +1553,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
         },
       ),
       cree: widget.horloge(),
-      source: octets,
+      source: choisie,
     );
     m.action.addListener(() {
       if (mounted) setState(() {});
@@ -1875,6 +1902,12 @@ class _FilDiscussionState extends State<FilDiscussion> {
                 final SecoursImagesFil s => () => s.octetsMiniature(
                   m.image!.id,
                 ),
+                _ => null,
+              },
+        secoursComplet: m.image == null
+            ? null
+            : switch (widget.images) {
+                final SecoursImagesFil s => () => s.octetsImage(m.image!.id),
                 _ => null,
               },
         adresseIntrouvable:
@@ -2600,6 +2633,7 @@ class _Bulle extends StatelessWidget {
     this.enPreparation = false,
     this.repli,
     this.secours,
+    this.secoursComplet,
     this.adresseIntrouvable = false,
     this.attendImage = true,
     this.coeurs = 0,
@@ -2619,6 +2653,7 @@ class _Bulle extends StatelessWidget {
   final bool enPreparation;
   final Future<AdresseImage?> Function()? repli;
   final Future<AdresseImage?> Function()? secours;
+  final Future<AdresseImage?> Function()? secoursComplet;
   final bool adresseIntrouvable;
   final bool attendImage;
 
@@ -2810,6 +2845,7 @@ class _Bulle extends StatelessWidget {
                         enPreparation: enPreparation,
                         repli: repli,
                         secours: secours,
+                        secoursComplet: secoursComplet,
                         adresseIntrouvable: adresseIntrouvable,
                         attend: attendImage,
                       ),

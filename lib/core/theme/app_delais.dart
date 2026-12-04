@@ -54,6 +54,19 @@ abstract final class AppDelais {
   /// rythme jusqu'a son retour (repli demande par le directeur).
   static const Duration repliMessages = Duration(seconds: 30);
 
+  /// C3 PHOTOS DU CHAT (revue du 03/12/2026) : une photo affichee qui n'a
+  /// peint aucune image apres ce delai (lecture pendante, sans erreur) compte
+  /// comme en echec, et la bulle passe a la source suivante.
+  static const Duration imageSansCadre = Duration(seconds: 6);
+
+  /// C3 : une lecture d'octets revenue vide ou en echec n'est pas redemandee
+  /// au serveur avant ce delai (le defilement remonte les memes bulles).
+  static const Duration secoursVideGarde = Duration(minutes: 2);
+
+  /// C3 : la lecture d'essai de l'adresse par le navigateur, avant le premier
+  /// secours de la session, s'abandonne apres ce delai.
+  static const Duration sondeImageNavigateur = Duration(seconds: 4);
+
   /// 15/11/2026 : en production, `com_lister_fils` faisait 85 % du temps de
   /// base. Les signaux des messages qui arrivent a moins de ce delai d'un
   /// premier signal ne montent le rang (donc ne font relire la liste) qu'une

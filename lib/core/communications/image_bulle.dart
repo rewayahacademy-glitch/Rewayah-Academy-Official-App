@@ -8,6 +8,7 @@
 // - une image retiree (90 jours) n'est JAMAIS un cadre vide : une fine ligne
 //   discrete la dit (`LigneImageRetiree`).
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -17,6 +18,7 @@ import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../mouvement/mouvement.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
+import '../theme/app_delais.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/skeleton.dart' show ReflecAttente;
@@ -87,6 +89,15 @@ Color? couleurDepuisHex(String? hex) {
 /// [secours] demande les OCTETS au serveur, une seule fois : une miniature en
 /// echec essaie le secours avant le repli ; une image sans miniature essaie le
 /// repli, puis le secours.
+///
+/// C3, revue du 03/12 : chaque source est essayee UNE fois, dans cet ordre,
+/// des que celle qui est affichee a echoue (erreur de chargement, octets
+/// illisibles, ou aucune image au bout de [AppDelais.imageSansCadre]) :
+/// - miniature connue : [secours], puis [secoursComplet] (une image au-dela des
+///   200 plus recentes du fil n'a pas de miniature en secours), puis [repli] ;
+/// - aucune miniature : [repli], [secours], puis [secoursComplet].
+/// Une source en echec ne revient jamais ; quand plus rien ne reste, la couleur
+/// moyenne reste, sans reflet.
 class ImageDeBulle extends StatefulWidget {
   /// La cle du reflet d'attente, pour les tests.
   static const Key cleReflet = ValueKey<String>('image-bulle-reflet');
@@ -101,6 +112,7 @@ class ImageDeBulle extends StatefulWidget {
     this.enPreparation = false,
     this.repli,
     this.secours,
+    this.secoursComplet,
     this.adresseIntrouvable = false,
     this.attend = true,
   });
@@ -128,6 +140,10 @@ class ImageDeBulle extends StatefulWidget {
   /// porte ses `octets`), quand l'adresse ne se lit pas ; `null` : aucun.
   final Future<AdresseImage?> Function()? secours;
 
+  /// C3 : les octets de l'image COMPLETE lus par le serveur, quand le secours
+  /// de la miniature revient vide ; `null` : aucun.
+  final Future<AdresseImage?> Function()? secoursComplet;
+
   /// Vrai quand la lecture des miniatures est finie et n'a rien rendu pour
   /// cette image : le repli part sans attendre une erreur.
   final bool adresseIntrouvable;
@@ -139,20 +155,121 @@ class ImageDeBulle extends StatefulWidget {
   State<ImageDeBulle> createState() => _EtatImageDeBulle();
 }
 
+/// Les sources d'une bulle, chacune essayee une seule fois.
+enum _Source { miniature, secours, secoursComplet, repli }
+
 class _EtatImageDeBulle extends State<ImageDeBulle> {
-  /// La premiere image est arrivee : le reflet s'arrete.
-  bool _cadre = false;
+  /// Les sources demandees, dans l'ordre de leur demande.
+  final List<_Source> _demandees = <_Source>[];
 
-  /// La miniature a echoue au chargement.
-  bool _echecMiniature = false;
+  /// Les demandes parties et pas encore revenues.
+  final Set<_Source> _enCours = <_Source>{};
 
-  AdresseImage? _repli;
-  bool _repliDemande = false;
-  bool _repliEchoue = false;
+  /// Ce que chaque source a rendu (retire des qu'elle echoue).
+  final Map<_Source, AdresseImage> _lues = <_Source, AdresseImage>{};
 
-  AdresseImage? _secours;
-  bool _secoursDemande = false;
-  bool _secoursEchoue = false;
+  /// Les sources qui ont echoue : elles ne reviennent jamais.
+  final Set<_Source> _echouees = <_Source>{};
+
+  /// La source qui a peint sa premiere image (le reflet s'arrete).
+  _Source? _peinte;
+
+  /// La minuterie de la source affichee : sans image a l'echeance, elle
+  /// compte comme en echec ([AppDelais.imageSansCadre]).
+  Timer? _delai;
+  String? _delaiPour;
+
+  bool _lancementPrevu = false;
+
+  @override
+  void didUpdateWidget(ImageDeBulle avant) {
+    super.didUpdateWidget(avant);
+    // Une nouvelle adresse de miniature (renouvelee) est une autre source.
+    if (widget.adresse?.url != avant.adresse?.url) {
+      _echouees.remove(_Source.miniature);
+      if (_peinte == _Source.miniature) _peinte = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _delai?.cancel();
+    super.dispose();
+  }
+
+  Future<AdresseImage?> Function()? _fonction(_Source s) => switch (s) {
+    _Source.miniature => null,
+    _Source.secours => widget.secours,
+    _Source.secoursComplet => widget.secoursComplet,
+    _Source.repli => widget.repli,
+  };
+
+  bool get _sansMiniature =>
+      widget.adresse == null && widget.adresseIntrouvable;
+
+  List<_Source> get _ordre => _sansMiniature
+      ? const <_Source>[_Source.repli, _Source.secours, _Source.secoursComplet]
+      : const <_Source>[_Source.secours, _Source.secoursComplet, _Source.repli];
+
+  /// La source affichee : la derniere lue qui n'a pas echoue, sinon la
+  /// miniature si elle n'a pas echoue.
+  (_Source, AdresseImage)? get _affichee {
+    for (final _Source s in _demandees.reversed) {
+      final AdresseImage? a = _lues[s];
+      if (a != null) return (s, a);
+    }
+    final AdresseImage? m = widget.adresse;
+    if (m != null && !_echouees.contains(_Source.miniature)) {
+      return (_Source.miniature, m);
+    }
+    return null;
+  }
+
+  _Source? get _prochaine {
+    for (final _Source s in _ordre) {
+      if (!_demandees.contains(s) && _fonction(s) != null) return s;
+    }
+    return null;
+  }
+
+  /// La source [s] a echoue : elle est remise a `null` et ne revient pas.
+  void _echouer(_Source s) {
+    _echouees.add(s);
+    _lues.remove(s);
+    if (_peinte == s) _peinte = null;
+  }
+
+  void _lancer(_Source s) {
+    final Future<AdresseImage?> Function()? f = _fonction(s);
+    if (f == null || _demandees.contains(s)) return;
+    setState(() {
+      _demandees.add(s);
+      _enCours.add(s);
+    });
+    // Les octets du serveur doivent etre la ; une adresse seule ne vaut que
+    // pour le repli.
+    final bool octetsExiges = s != _Source.repli;
+    f().then<void>(
+      (AdresseImage? a) {
+        if (!mounted) return;
+        setState(() {
+          _enCours.remove(s);
+          if (a == null || octetsExiges && a.octets == null) {
+            _echouer(s);
+          } else {
+            _lues[s] = a;
+          }
+        });
+      },
+      onError: (Object _) {
+        if (!mounted) return;
+        setState(() {
+          _enCours.remove(s);
+          _echouer(s);
+        });
+      },
+    );
+  }
 
   void _signaler(VoidCallback fait) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -160,40 +277,18 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
     });
   }
 
-  void _chercherRepli() {
-    final Future<AdresseImage?> Function()? repli = widget.repli;
-    if (repli == null || _repliDemande) return;
-    _repliDemande = true;
-    repli().then<void>(
-      (AdresseImage? a) {
-        if (!mounted) return;
-        setState(() {
-          _repli = a;
-          _repliEchoue = a == null;
-        });
-      },
-      onError: (Object _) {
-        if (mounted) setState(() => _repliEchoue = true);
-      },
-    );
-  }
-
-  void _chercherSecours() {
-    final Future<AdresseImage?> Function()? secours = widget.secours;
-    if (secours == null || _secoursDemande) return;
-    _secoursDemande = true;
-    secours().then<void>(
-      (AdresseImage? a) {
-        if (!mounted) return;
-        setState(() {
-          _secours = a?.octets == null ? null : a;
-          _secoursEchoue = _secours == null;
-        });
-      },
-      onError: (Object _) {
-        if (mounted) setState(() => _secoursEchoue = true);
-      },
-    );
+  /// Arme la minuterie de la source affichee, une fois par source et adresse.
+  void _armer(_Source s, AdresseImage a) {
+    final String cle = '${s.name}:${a.url}';
+    if (_delaiPour == cle || _peinte == s) return;
+    _delai?.cancel();
+    _delaiPour = cle;
+    _delai = Timer(AppDelais.imageSansCadre, () {
+      if (!mounted || _peinte == s) return;
+      final (_Source, AdresseImage)? encore = _affichee;
+      if (encore == null || encore.$1 != s) return;
+      setState(() => _echouer(s));
+    });
   }
 
   @override
@@ -205,39 +300,34 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
         palette.surfaceSunken.background;
     final double pixels = MediaQuery.devicePixelRatioOf(context);
     final int cache = (w.taille.largeur * pixels).round();
-    final bool introuvable = w.adresse == null && w.adresseIntrouvable;
-    final bool sansMiniature = introuvable || _echecMiniature;
-    final bool avecSecours = w.secours != null;
-    // L'ordre des essais : miniature en echec -> secours -> repli ; aucune
-    // miniature -> repli -> secours. Chacun une seule fois.
-    final bool veutRepli =
-        introuvable || _echecMiniature && (!avecSecours || _secoursEchoue);
-    final bool veutSecours =
-        avecSecours &&
-        (_echecMiniature || introuvable && (_repliEchoue || w.repli == null));
-    if (veutRepli && !_repliDemande) {
+    final (_Source, AdresseImage)? affichee = _affichee;
+    // La liste des miniatures est encore en lecture : on attend.
+    final bool attendListe =
+        w.adresse == null && !w.adresseIntrouvable && _demandees.isEmpty;
+    final _Source? prochaine = _prochaine;
+    final bool aChercher = affichee == null && !attendListe && _enCours.isEmpty;
+    if (aChercher && prochaine != null && !_lancementPrevu) {
+      _lancementPrevu = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _chercherRepli();
+        _lancementPrevu = false;
+        if (mounted) _lancer(prochaine);
       });
     }
-    if (veutSecours && !_secoursDemande) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _chercherSecours();
-      });
-    }
-    // Les pixels affiches : le secours, sinon le repli, sinon la miniature.
-    final AdresseImage? a =
-        _secours ?? _repli ?? (_echecMiniature ? null : w.adresse);
     final Duration fondu = Mouvement.duree(context, Mouvement.moyen);
     Widget? pixelsImage;
-    if (a != null) {
+    if (affichee != null) {
+      final (_Source source, AdresseImage a) = affichee;
+      _armer(source, a);
       Widget apparition(
         BuildContext _,
         Widget enfant,
         int? cadre,
         bool synchrone,
       ) {
-        if (cadre != null && !_cadre) _signaler(() => _cadre = true);
+        if (cadre != null && _peinte != source) {
+          _delai?.cancel();
+          _signaler(() => _peinte = source);
+        }
         if (synchrone) return enfant;
         return AnimatedOpacity(
           opacity: cadre == null ? 0 : 1,
@@ -248,23 +338,19 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
       }
 
       Widget absente(BuildContext _, Object _, StackTrace? _) {
-        // La miniature echoue : le repli prend le relais. Le repli lui-meme
-        // en echec laisse la couleur moyenne, sans reflet.
-        // C3 : chaque echec est dit une fois, pour l'etape qui l'a produit.
-        if (_secours != null && identical(a, _secours)) {
-          if (!_secoursEchoue) _signaler(() => _secoursEchoue = true);
-        } else if (_repli != null && identical(a, _repli)) {
-          if (!_repliEchoue) _signaler(() => _repliEchoue = true);
-        } else if (!_echecMiniature) {
-          _signaler(() => _echecMiniature = true);
+        // La source affichee echoue (adresse refusee, octets illisibles) : la
+        // suivante prend le relais.
+        if (!_echouees.contains(source)) {
+          _signaler(() => _echouer(source));
         }
         return const SizedBox.shrink();
       }
 
+      final Key cle = ValueKey<String>('${source.name}:${a.url}');
       pixelsImage = a.octets != null
           ? Image.memory(
               a.octets!,
-              key: ValueKey<String>(a.url),
+              key: cle,
               fit: BoxFit.cover,
               cacheWidth: cache,
               frameBuilder: apparition,
@@ -273,7 +359,7 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
             )
           : Image.network(
               a.url,
-              key: ValueKey<String>(a.url),
+              key: cle,
               fit: BoxFit.cover,
               cacheWidth: cache,
               frameBuilder: apparition,
@@ -287,13 +373,11 @@ class _EtatImageDeBulle extends State<ImageDeBulle> {
               webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
             );
     }
+    final bool abandonne = aChercher && prochaine == null;
+    final bool peinte = affichee != null && _peinte == affichee.$1;
     // Le reflet tourne tant que les pixels n'arrivent pas, et s'arrete des la
     // premiere image, ou quand tout a echoue.
-    final bool abandonne =
-        sansMiniature &&
-        (w.repli == null || _repliEchoue) &&
-        (!avecSecours || _secoursEchoue);
-    final bool reflet = w.attend && !_cadre && !abandonne;
+    final bool reflet = w.attend && !peinte && !abandonne;
     final bool sombre = Theme.of(context).brightness == Brightness.dark;
     final Widget surface = ColoredBox(color: fond);
     return Semantics(
