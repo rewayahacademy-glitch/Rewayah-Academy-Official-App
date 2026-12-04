@@ -147,6 +147,13 @@ abstract final class AppIcons {
     IconData(0xe4c2, fontFamily: _actif),
   );
 
+  /// Le bouton « Ecrire » (C5-ICONES, 03/12/2026) : Phosphor `chat-circle`
+  /// (0xe168, releve dans la table des ligatures des deux polices embarquees).
+  static const AppIcon ecrire = AppIcon._(
+    IconData(0xe168, fontFamily: _repos),
+    IconData(0xe168, fontFamily: _actif),
+  );
+
   /// Les langues possibles d'un creneau : Phosphor `chat-centered` (0xe160).
   static const AppIcon bulle = AppIcon._(
     IconData(0xe160, fontFamily: _repos),
@@ -205,10 +212,23 @@ abstract final class AppIcons {
 
   // --- Navigation, domaines admin (lot IA-01) -----------------------------
 
-  /// Domaine Pedagogie : feuille de regles par eleve.
+  /// Domaine Equipe : le personnel de l'academie. Phosphor `identification-badge`
+  /// (0xe6f6, present dans Regular et Fill, inutilise ; `briefcase` est deja
+  /// `studio` et `contractuel`). Distinct de [profil] (« Mon compte ») et de
+  /// [dossiers] (une carte avec une personne, « Inscriptions ») : un sens, un
+  /// glyphe (C5-ICONES, 03/12/2026).
+  static const AppIcon equipe = AppIcon._(
+    IconData(0xe6f6, fontFamily: _repos),
+    IconData(0xe6f6, fontFamily: _actif),
+  );
+
+  /// Domaine Pedagogie : feuille de regles par eleve. Phosphor `exam` (0xe742,
+  /// present dans Regular et Fill, inutilise). Ni la toque (0xe62c, « Classes »),
+  /// ni un tableau (`chalkboard-simple` se lisait comme un ordinateur portable),
+  /// ni `books` (deja la bibliotheque) : un sens, un glyphe (C5-ICONES, 03/12/2026).
   static const AppIcon pedagogie = AppIcon._(
-    IconData(0xe62c, fontFamily: _repos),
-    IconData(0xe62c, fontFamily: _actif),
+    IconData(0xe742, fontFamily: _repos),
+    IconData(0xe742, fontFamily: _actif),
   );
 
   /// Domaine Finance. Reserve, aucun ecran construit (ADR-003).
@@ -974,8 +994,8 @@ abstract final class AppIcons {
   /// Envoyer un message : Phosphor `paper-plane-right` (0xe396, releve dans
   /// les ligatures de la police embarquee). Bouton d'envoi du fil (CT-6).
   static const AppIcon envoyerMessage = AppIcon._(
-    IconData(0xe396, fontFamily: _repos),
-    IconData(0xe396, fontFamily: _actif),
+    IconData(0xe396, fontFamily: _repos, matchTextDirection: true),
+    IconData(0xe396, fontFamily: _actif, matchTextDirection: true),
   );
 
   /// Information, aide : Phosphor `info` (0xe2ce, releve dans
@@ -1211,11 +1231,13 @@ abstract final class AppIcons {
 
   // --- ESPACE-APPRENDRE (lot 5, 12/11/2026) : la planche de documents -----
 
-  /// La destination « Apprendre » de la barre de l'eleve : Phosphor
-  /// `graduation-cap` (0xe62c).
+  /// La destination « Apprendre » de la barre de l'eleve : Phosphor `pencil-line`
+  /// (0xe3b2, present dans Regular et Fill, inutilise ; `notebook` est deja le cahier
+  /// de transmission). La toque (0xe62c) reste a « Ma classe » et le livre ouvert au
+  /// Coran : une icone, un sens.
   static const AppIcon apprendre = AppIcon._(
-    IconData(0xe62c, fontFamily: _repos),
-    IconData(0xe62c, fontFamily: _actif),
+    IconData(0xe3b2, fontFamily: _repos),
+    IconData(0xe3b2, fontFamily: _actif),
   );
 
   /// Affichage en grille : Phosphor `squares-four` (0xe464).
