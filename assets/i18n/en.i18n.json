@@ -6368,7 +6368,21 @@
         "manqueEnseignantGenreInconnu": "{nom} has no gender filled in on their profile: no class can be entrusted to them. Choose another person from the list.",
         "manqueListeEnseignants": "The teachers list is not up to date yet, so the teacher chosen could not be checked: wait for it to display, then press again.",
         "horsLigne": "The class can be created when the connection has returned. Your choices stay displayed.",
-        "seuilHorsLigne": "The ceiling can be saved when the connection has returned. Your choice stays displayed."
+        "seuilHorsLigne": "The ceiling can be saved when the connection has returned. Your choice stays displayed.",
+        "titreEnseignantChoix": "Teacher of the class",
+        "avecEnseignant": "With its teacher",
+        "avecEnseignantDetail": "You choose them from the list below: the class sessions are set as soon as it is created.",
+        "sansEnseignant": "No teacher for now",
+        "sansEnseignantDetail": "The class waits for its teacher: you can already place students in it, and no session takes place before you assign one from the class page.",
+        "sansEnseignantPhrase": "The class will be created as “Waiting for a teacher”. Families of the students placed in it see “Class confirmed, teacher to come”, and no invoice is issued for this class while it waits for its first teacher."
+      },
+      "affecter": {
+        "action": "Assign a teacher",
+        "titre": "Assign a teacher",
+        "intro": "The class {nom} is waiting for its teacher. As soon as one is assigned, its sessions are set and families receive the date of the first session.",
+        "aide": "Only a teacher who has declared availability at the class time can take it.",
+        "envoyer": "Assign the teacher",
+        "nonConfirme": "The assignment is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice."
       }
     },
     "offres": {
@@ -10533,7 +10547,14 @@
       "acces": "Access",
       "aucunEnfant": "No child in the household",
       "aucunEnfantDetail": "Add your first child to get started.",
-      "erreur": "The household could not be loaded completely. Try again in a moment."
+      "erreur": "The household could not be loaded completely. Try again in a moment.",
+      "classeAttente": {
+        "titre": "Class confirmed, teacher to come",
+        "phrase": "{prenom} has a place in the class {classe}. Their teacher is not chosen yet: the first session will be announced to you as soon as they are.",
+        "horaire": "Schedule",
+        "erreur": "The class could not be read. Try again in a moment.",
+        "sansDonnees": "The class could not be read"
+      }
     },
     "reglages": {
       "titre": "Settings per child",
@@ -13206,6 +13227,17 @@
         "niveau": "The class level no longer seems suitable.",
         "suite": "The academy will get back to you to discuss it."
       }
+    },
+    "affectationEnseignant": {
+      "recrute": "Teacher recruited for this class",
+      "disponible": "Teacher now available at this time",
+      "direction": "Management's choice"
+    },
+    "reglagesClasses": {
+      "direction": "Management's decision",
+      "manque": "Not enough teachers of one gender",
+      "essai": "Trial for a period",
+      "retour": "Back to the previous setting"
     }
   },
   "suiviFamille": {
@@ -19626,7 +19658,11 @@
       "garde_pas_eleve": "The profile to keep is not a student: choose another profile of the family.",
       "historique_a_fusionner": "This profile carries money or learning records: it is not removed, it is merged. Leave both profiles as they are: account merging does not exist yet.",
       "facture_sans_equivalent": "A past or current-month invoice exists only on this profile: it is a real debt, it does not disappear. It must be paid first; then try again.",
-      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again."
+      "bourse_a_reporter": "This profile has a grant or special price that the kept profile does not have in the same form. First carry the grant over to the kept profile (same kind, at least the same months, an equal or larger discount), then try again.",
+      "enseignant_indisponible": "This teacher has not declared availability at the class time: ask them to add this slot in “My availability”, or choose another person.",
+      "enseignant_incompatible": "This teacher cannot take this class (class gender, audience, or an account that is not active): choose another person from the list.",
+      "chevauchement": "This person already has a class or a session at this time: choose another person, or change the class time.",
+      "classe_indisponible": "This class is no longer waiting for a teacher, or it is no longer open: reload the page to see its state."
     },
     "barre": {
       "aDecider": "To decide",
@@ -19759,6 +19795,26 @@
         "libres": "Free teachers",
         "manquants": "Missing teachers",
         "resume": "Overview"
+      },
+      "reglages": {
+        "action": "Class settings",
+        "titre": "Class settings",
+        "contexte": "These two settings apply to every class of the academy. Each change asks for a reason and stays in the management history.",
+        "mixiteTitre": "Mixed classes for children aged 6 to 13",
+        "mixiteActive": "On: a class of children aged 6 to 13 can bring boys and girls together. From 14, a children's class is never mixed.",
+        "mixiteEteinte": "Off: each child is placed in a class of boys or of girls, and no mixed children's class is created.",
+        "photoTitre": "Child's photo required to place them",
+        "photoActive": "On: a child without a photo in their file cannot be placed in a class.",
+        "photoEteinte": "Off: a child can be placed even without a photo in their file.",
+        "etatActif": "On",
+        "etatEteint": "Off",
+        "activerTitre": "Turn this setting on",
+        "eteindreTitre": "Turn this setting off",
+        "envoyerActiver": "Turn the setting on",
+        "envoyerEteindre": "Turn the setting off",
+        "erreur": "The class settings could not be read. Try again in a moment.",
+        "sansDonnees": "The class settings could not be read",
+        "nonConfirme": "The setting is not confirmed: the server's answer did not arrive. Press again: nothing will be done twice."
       }
     },
     "inscriptions": {
