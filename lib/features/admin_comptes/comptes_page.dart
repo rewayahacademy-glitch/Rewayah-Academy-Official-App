@@ -31,7 +31,6 @@ import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
-import '../../core/widgets/pays_enseignant.dart';
 import '../../core/widgets/pied_de_liste.dart';
 import '../../core/widgets/puce_filtre_actif.dart';
 import '../../core/widgets/rangee_filtres.dart';
@@ -1168,19 +1167,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       VueComptes.enseignants => <ColonneDonnees<CompteAdmin>>[
         personne,
         ?identifiant,
-        // ENS-PAYS-1 : seulement quand une ligne au moins le porte.
-        if (visibles.any(
-          (CompteAdmin c) =>
-              PaysEnseignant.nomAffichable(c.paysEnseignant) != null,
-        ))
-          ColonneDonnees<CompteAdmin>(
-            titre: t.enseignant.profil.pays,
-            role: RoleColonne.aPart,
-            texte: (CompteAdmin c) =>
-                PaysEnseignant.nomAffichable(c.paysEnseignant) ?? '',
-            rendu: (BuildContext _, CompteAdmin c) =>
-                PaysEnseignant(pays: c.paysEnseignant),
-          ),
         ColonneDonnees<CompteAdmin>(
           titre: t.lieu.colonneVille,
           texte: _villeTexte,
