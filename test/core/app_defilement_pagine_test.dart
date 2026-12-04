@@ -8,7 +8,10 @@
 //    Android : un lancer fort vers la page suivante, depuis la derniere page
 //    (604), ne depasse jamais la fin ; depuis la page 1, un lancer vers la
 //    page precedente ne depasse jamais le debut.
-// 3. Le repli « lancer plafonne » est pret, et n'est pas branche.
+// 3. Arbitrages du pilote (consigne 34) : hors Android (iOS, ordinateurs),
+//    et sous mouvement reduit, la physique est exactement celle d'avant ; la
+//    trace des lancers ne s'ecrit que derriere son drapeau.
+// 4. Le repli « lancer plafonne » est pret, et n'est pas branche.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -92,6 +95,42 @@ Future<void> _deuxSens(WidgetTester tester) async {
     reason: 'le geste a bien fait tourner une page',
   );
   expect(tester.takeException(), isNull);
+}
+
+/// Les types de la chaine de physique, de la plus haute a la plus basse.
+List<Type> _chaine(ScrollPhysics? p) => <Type>[
+  for (; p != null; p = p.parent) p.runtimeType,
+];
+
+/// La physique effective d'une liste longue sous [comportement].
+Future<ScrollPhysics> _physiqueListe(
+  WidgetTester tester,
+  ScrollBehavior comportement, {
+  bool mouvementReduit = false,
+}) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pumpWidget(
+    MaterialApp(
+      scrollBehavior: comportement,
+      builder: (BuildContext context, Widget? enfant) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(disableAnimations: mouvementReduit),
+        child: enfant!,
+      ),
+      home: ListView(
+        children: <Widget>[
+          for (int i = 0; i < 60; i++) const SizedBox(height: 40),
+        ],
+      ),
+    ),
+  );
+  return _physique(
+    tester,
+    find.descendant(
+      of: find.byType(ListView),
+      matching: find.byType(Scrollable),
+    ),
+  );
 }
 
 Widget _sousAppDefilement(Widget vue) =>
@@ -194,6 +233,103 @@ void main() {
         enrober: _sousAppDefilement,
       );
       await _deuxSens(tester);
+      debugDefaultTargetPlatformOverride = null;
+    });
+  });
+
+  group('arbitrages du pilote (consigne 34, 04/12/2026)', () {
+    for (final TargetPlatform plateforme in <TargetPlatform>[
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+      TargetPlatform.fuchsia,
+    ]) {
+      testWidgets('${plateforme.name} : la physique d\'avant, inchangee', (
+        WidgetTester tester,
+      ) async {
+        debugDefaultTargetPlatformOverride = plateforme;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final List<Type> apres = _chaine(
+          await _physiqueListe(tester, const AppDefilement()),
+        );
+        final List<Type> avant = _chaine(
+          await _physiqueListe(tester, const MaterialScrollBehavior()),
+        );
+        expect(apres, avant);
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+
+    testWidgets('Android, mouvement reduit : arret net, sans rebond', (
+      WidgetTester tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final ScrollPhysics reduit = await _physiqueListe(
+        tester,
+        const AppDefilement(),
+        mouvementReduit: true,
+      );
+      expect(_contientRebond(reduit), isFalse);
+      expect(
+        _chaine(reduit),
+        _chaine(
+          await _physiqueListe(
+            tester,
+            const MaterialScrollBehavior(),
+            mouvementReduit: true,
+          ),
+        ),
+      );
+      // Sans mouvement reduit, le rebond revient.
+      expect(
+        _contientRebond(await _physiqueListe(tester, const AppDefilement())),
+        isTrue,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('trace du lancer : une ligne par lancer, derriere un drapeau', (
+      WidgetTester tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      // Eteinte par defaut : la physique est exactement celle d'avant.
+      expect(TraceLancer.active, isFalse);
+      expect(
+        _chaine(await _physiqueListe(tester, const AppDefilement())),
+        isNot(contains(TraceLancer)),
+      );
+
+      final List<String> lignes = <String>[];
+      final void Function(String) ecrireAvant = TraceLancer.ecrire;
+      TraceLancer.active = true;
+      TraceLancer.ecrire = lignes.add;
+      addTearDown(() {
+        TraceLancer.active = false;
+        TraceLancer.ecrire = ecrireAvant;
+      });
+      final ScrollPhysics tracee = await _physiqueListe(
+        tester,
+        const AppDefilement(),
+      );
+      expect(_chaine(tracee), contains(TraceLancer));
+      expect(_contientRebond(tracee), isTrue);
+      await tester.fling(find.byType(ListView), const Offset(0, -200), 2500);
+      await tester.pumpAndSettle();
+      expect(lignes, hasLength(1));
+      expect(
+        lignes.single,
+        matches(
+          RegExp(
+            r'^trace_lancer vitesse=-?\d+ position=-?\d+ fin=\d+ '
+            r'ecran=\d+ physique=\w+$',
+          ),
+        ),
+      );
+      TraceLancer.active = false;
+      TraceLancer.ecrire = ecrireAvant;
       debugDefaultTargetPlatformOverride = null;
     });
   });
