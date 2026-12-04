@@ -130,7 +130,10 @@ flutter test
 dart run tool/verifier_jetons.dart
 dart run tool/verifier_branchement.dart
 dart run tool/verifier_conversations.dart
+dart run tool/trier_libelles_sources.dart --verifier
 ```
+
+`tool/libelles_sources.json` est trié par clé (#833) : après un ajout, `dart run tool/trier_libelles_sources.dart` ; en cas de conflit de fusion sur ce fichier, prendre la version de `main` puis `dart run tool/trier_libelles_sources.dart --union <version de la PR>`.
 
 `verifier_branchement` (décision du 01/11/2026, `docs/current/DECISION-BRANCHEMENT-2026-11-01.md`) :
 aucun fichier de `lib/` sans chemin depuis `lib/main.dart`, hors `tool/branchement_tolere.txt`, qui
