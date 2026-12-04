@@ -375,3 +375,6 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 ## 04/12 11:05Z (tour)
 - PR groupée #835 64976ae8 : les 7 têtes prévues et main e1695957 y sont (merge-base) ; clean ; 13 contrôles verts. LIVRABLE, signalée. Les têtes de #814 postérieures à 2625247e ne sont que des fusions de main. Migrations à installer après fusion : 20261210211000, 20261210212000, 20261210215000.
 - #834 402c453e (docs) : clean, 11 success, 1 skipped : livrable. #810 23e81f27 : verte mais dirty.
+
+## 04/12 20:59Z (tour de 11:36 livré avec 9 h de retard)
+- main inchangé (e1695957). #835 et #834 toujours clean et vertes, non fusionnées. Avis de conflit reçus pour #805, #810, #815, #816, #818 : déjà connus (ces lots passent par #835, sauf #810). Tour vide n° 1.
