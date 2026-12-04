@@ -120,22 +120,36 @@ class PhysiqueButeeElastique extends ClampingScrollPhysics {
   @override
   double applyBoundaryConditions(ScrollMetrics position, double value) => 0;
 
+  /// Le ressort qui ramene au bord : critique (aucune oscillation) et ferme,
+  /// pour que la page soit posee au bord en moins d'une demi-seconde.
+  ///
+  /// Pourquoi pas celui de `BouncingScrollPhysics` (masse 0,5, raideur 100,
+  /// amortissement 1,1) : il s'etire, et 800 ms apres un glisse au-dela de la
+  /// fin, la liste des candidatures etait encore a 181,54 pour une fin a 180
+  /// (`BallisticScrollActivity` en cours). Un dossier ouvert a cet instant
+  /// memorisait une position transitoire, et le retour ne la retrouvait pas
+  /// (CI #819, be_liste_test, 04/12/2026).
+  static final SpringDescription ressort = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 400,
+  );
+
+  @override
+  SpringDescription get spring => ressort;
+
   @override
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
   ) {
     final Tolerance tolerance = toleranceFor(position);
-    // Hors des bords (glisse au-dela) : le ressort de `BouncingScrollPhysics`.
+    // Hors des bords (glisse au-dela) : le ressort ramene au bord le plus
+    // proche, et s'y pose exactement.
     if (position.outOfRange) {
-      return BouncingScrollSimulation(
-        spring: spring,
-        position: position.pixels,
-        velocity: velocity,
-        leadingExtent: position.minScrollExtent,
-        trailingExtent: position.maxScrollExtent,
-        tolerance: tolerance,
-      );
+      final double bord = position.pixels > position.maxScrollExtent
+          ? position.maxScrollExtent
+          : position.minScrollExtent;
+      return _RessortAuBord(spring, position.pixels, bord, velocity, tolerance);
     }
     if (velocity.abs() < tolerance.velocity) return null;
     final double bord = velocity > 0
@@ -144,13 +158,7 @@ class PhysiqueButeeElastique extends ClampingScrollPhysics {
     // Deja au bord, lance vers l'exterieur : le ressort, tout de suite.
     if ((velocity > 0 && position.pixels >= bord) ||
         (velocity < 0 && position.pixels <= bord)) {
-      return ScrollSpringSimulation(
-        spring,
-        bord,
-        bord,
-        velocity,
-        tolerance: tolerance,
-      );
+      return _RessortAuBord(spring, bord, bord, velocity, tolerance);
     }
     final ClampingScrollSimulation lancer = ClampingScrollSimulation(
       position: position.pixels,
@@ -201,20 +209,14 @@ class _LancerPuisRessort extends Simulation {
     return _LancerPuisRessort._(
       lancer,
       b,
-      ScrollSpringSimulation(
-        spring,
-        bord,
-        bord,
-        lancer.dx(b),
-        tolerance: tolerance,
-      ),
+      _RessortAuBord(spring, bord, bord, lancer.dx(b), tolerance),
       tolerance: tolerance,
     );
   }
 
   final ClampingScrollSimulation _lancer;
   final double _t0;
-  final ScrollSpringSimulation _ressort;
+  final _RessortAuBord _ressort;
 
   @override
   double x(double time) =>
@@ -227,6 +229,38 @@ class _LancerPuisRessort extends Simulation {
   @override
   bool isDone(double time) =>
       time >= _t0 && _ressort.isDone(math.max(0, time - _t0));
+}
+
+/// Le ressort de [depart] vers [bord], qui rend EXACTEMENT [bord] des qu'il
+/// est termine : la position de repos d'une page est son bord, au pixel pres
+/// et sans fraction, comme avec l'arret net d'avant.
+class _RessortAuBord extends Simulation {
+  _RessortAuBord(
+    SpringDescription spring,
+    double depart,
+    this._bord,
+    double vitesse,
+    Tolerance tolerance,
+  ) : _ressort = ScrollSpringSimulation(
+        spring,
+        depart,
+        _bord,
+        vitesse,
+        tolerance: tolerance,
+      ),
+      super(tolerance: tolerance);
+
+  final double _bord;
+  final ScrollSpringSimulation _ressort;
+
+  @override
+  double x(double time) => _ressort.isDone(time) ? _bord : _ressort.x(time);
+
+  @override
+  double dx(double time) => _ressort.isDone(time) ? 0 : _ressort.dx(time);
+
+  @override
+  bool isDone(double time) => _ressort.isDone(time);
 }
 
 /// L'arret net en butee (`ClampingScrollPhysics`), avec une vitesse de
@@ -256,6 +290,8 @@ class PhysiqueLancerPlafonne extends ClampingScrollPhysics {
 /// l'ecran et la butee en vigueur, par un mot fixe (`net`, `elastique`,
 /// `rebond`), jamais un `runtimeType`, minifie hors debug. Aucune donnee
 /// personnelle.
+///
+/// MESURE POSSIBLE SEULEMENT EN BUILD DEBUG LOCALE (pilote, 04/12/2026).
 ///
 /// OU ELLE MARCHE : seulement dans un build DEBUG (`flutter run`), ouvert
 /// avec `trace_lancer` dans l'adresse (ex. `/?trace_lancer=1`), lue une fois

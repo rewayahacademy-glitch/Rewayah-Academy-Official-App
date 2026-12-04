@@ -157,7 +157,8 @@ void main() {
       }
       expect(apres.carriedMomentum(5000), 0);
       expect(apres.dragStartDistanceMotionThreshold, isNull);
-      expect(apres.spring, avant.spring);
+      // Seul le ressort de la butee differe : critique, il n'oscille pas.
+      expect(apres.spring, same(PhysiqueButeeElastique.ressort));
       expect(apres, isA<ClampingScrollPhysics>());
       expect(apres, isNot(isA<BouncingScrollPhysics>()));
     });
@@ -358,6 +359,90 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await tester.pumpAndSettle();
+    }, variant: _android);
+  });
+
+  group('la place est retrouvee au retour (CI #819, be_liste_test)', () {
+    /// Une `PageShell` de 60 lignes ; on ouvre un « dossier »
+    /// (`Navigator.push`), dont on revient.
+    Future<ScrollPosition> monter(WidgetTester tester) async {
+      _vue(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              home: PageShell(
+                titre: 'Candidatures',
+                child: Column(
+                  children: <Widget>[
+                    for (int i = 0; i < 60; i++)
+                      SizedBox(height: 48, child: Text('ligne $i')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return Scrollable.of(tester.element(find.text('ligne 0'))).position;
+    }
+
+    Future<void> ouvrirPuisRevenir(WidgetTester tester) async {
+      final NavigatorState nav = tester.state<NavigatorState>(
+        find.byType(Navigator),
+      );
+      unawaited(
+        nav.push<void>(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) => const Scaffold(body: Text('dossier')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('dossier'), findsOneWidget);
+      nav.pop();
+      await tester.pumpAndSettle();
+    }
+
+    double relire(WidgetTester tester) =>
+        Scrollable.of(tester.element(find.text('ligne 0', skipOffstage: false)))
+            .position
+            .pixels;
+
+    testWidgets('lancee au milieu, arretee, dossier ouvert puis ferme : la '
+        'meme position, exactement', (WidgetTester tester) async {
+      final ScrollPosition position = await monter(tester);
+      await tester.flingFrom(
+        const Offset(206, 600),
+        const Offset(0, -150),
+        900,
+      );
+      await tester.pumpAndSettle();
+      final double avant = position.pixels;
+      expect(avant, greaterThan(100));
+      expect(avant, lessThan(position.maxScrollExtent));
+      await ouvrirPuisRevenir(tester);
+      expect(relire(tester), avant);
+    }, variant: _android);
+
+    testWidgets('glissee au-dela de la fin : posee exactement sur la fin en '
+        'moins de 800 ms, et retrouvee au retour', (WidgetTester tester) async {
+      final ScrollPosition position = await monter(tester);
+      // Comme be_liste_test : la fin a 180 points, un glisse de 700 vers le
+      // haut, puis huit images de 100 ms avant de lire la position.
+      position.jumpTo(position.maxScrollExtent - 180);
+      await tester.pump();
+      await tester.dragFrom(const Offset(206, 600), const Offset(0, -700));
+      for (int i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final double avant = position.pixels;
+      expect(avant, position.maxScrollExtent, reason: 'posee sur la fin');
+      expect(position.activity, isA<IdleScrollActivity>());
+      await ouvrirPuisRevenir(tester);
+      expect(relire(tester), avant);
     }, variant: _android);
   });
 
