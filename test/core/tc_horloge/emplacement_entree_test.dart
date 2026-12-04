@@ -74,11 +74,11 @@ void main() {
           );
           expect(t4.libelle, 'Rejoindre');
           expect(t4.libelleLecteur, 'Rejoindre la séance de Classe An-Nour');
-          // C1-FENETRE : a T-8, l'essai de la camera et du micro ; la classe
+          // C1-FENETRE : a T-8, l'essai de la camera et du micro ; la salle
           // ouvre a T-5.
           expect(
             e.detail,
-            'Vous pouvez essayer votre caméra et votre micro. La classe ouvre '
+            'Vous pouvez essayer votre caméra et votre micro. La salle ouvre '
             '5\u00A0minutes avant\u00A0; la séance commence dans 8\u00A0min.',
           );
           expect(

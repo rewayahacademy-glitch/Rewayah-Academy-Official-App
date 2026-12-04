@@ -43,14 +43,27 @@ import 'preparation_enseignant.dart' show seuilDeuxVolets;
 ///
 /// Des faits certains seulement (preparation du cours, et faits etablis sur
 /// la memorisation et la revision), a valider par le directeur (PR C1).
-List<String> conseilsAvantSalle() => <String>[
-  t.avantSalle.conseils.calme,
-  t.avantSalle.conseils.ecouteurs,
-  t.avantSalle.conseils.eau,
-  t.avantSalle.conseils.posture,
-  t.avantSalle.conseils.lumiere,
-  t.avantSalle.conseils.batterie,
-  t.avantSalle.conseils.page,
+///
+/// [tutoiement] : l'eleve en Interface guidee est tutoye (mots-rewayah ;
+/// revue du pilote, 04/12/2026, point 3).
+List<String> conseilsAvantSalle({bool tutoiement = false}) => <String>[
+  if (tutoiement) ...<String>[
+    t.avantSalle.tu.conseils.calme,
+    t.avantSalle.tu.conseils.ecouteurs,
+    t.avantSalle.tu.conseils.eau,
+    t.avantSalle.tu.conseils.posture,
+    t.avantSalle.tu.conseils.lumiere,
+    t.avantSalle.tu.conseils.batterie,
+    t.avantSalle.tu.conseils.page,
+  ] else ...<String>[
+    t.avantSalle.conseils.calme,
+    t.avantSalle.conseils.ecouteurs,
+    t.avantSalle.conseils.eau,
+    t.avantSalle.conseils.posture,
+    t.avantSalle.conseils.lumiere,
+    t.avantSalle.conseils.batterie,
+    t.avantSalle.conseils.page,
+  ],
   t.avantSalle.conseils.chaqueJour,
   t.avantSalle.conseils.voixHaute,
   t.avantSalle.conseils.deMemoire,
@@ -78,11 +91,14 @@ enum EtatEssai {
 /// L'avant-salle, a l'heure du SERVEUR (revue adverse, 03/12/2026, point 1).
 ///
 /// [ouvertureUtc] est une heure du serveur ; l'appareil peut avancer ou
-/// retarder. L'ecart se lit par l'ancre serveur ([AncreHorlogeServeur],
-/// comme les cartes de seance) ; tant qu'il n'est pas mesure, « Rejoindre la
-/// salle » ne s'affiche pas. Sans horloge serveur lisible (lecture en echec),
-/// l'heure de l'appareil sert, et c'est le serveur qui refuse ou accorde.
-class AvantSalleAncree extends ConsumerStatefulWidget {
+/// retarder. L'ecart est celui de l'ancre mesuree
+/// ([ancreServeurMesureeProvider] : l'heure du serveur ET l'instant de
+/// l'appareil a sa reception, FERMETURE-15 A) ; la salle relit l'ancre en
+/// ouvrant l'avant-salle. Tant qu'elle n'est pas mesuree, « Rejoindre la
+/// salle » ne s'affiche pas. Sans horloge serveur lisible, l'appareil ne
+/// decide jamais : « Demander a entrer », et le serveur accorde ou refuse
+/// (revue du pilote, 04/12/2026, point 4).
+class AvantSalleAncree extends ConsumerWidget {
   /// Cree l'avant-salle ancree.
   const AvantSalleAncree({
     required this.ouvertureUtc,
@@ -90,7 +106,7 @@ class AvantSalleAncree extends ConsumerStatefulWidget {
     required this.onRejoindre,
     required this.onRetour,
     super.key,
-    this.horlogeAppareil = DateTime.now,
+    this.tutoiement = false,
   });
 
   /// L'heure d'ouverture, donnee par le serveur.
@@ -105,35 +121,31 @@ class AvantSalleAncree extends ConsumerStatefulWidget {
   /// Voir [AvantSalle.onRetour].
   final VoidCallback onRetour;
 
-  /// L'horloge de l'appareil, pour mesurer un ecoulement seulement.
-  final DateTime Function() horlogeAppareil;
+  /// Voir [AvantSalle.tutoiement].
+  final bool tutoiement;
 
   @override
-  ConsumerState<AvantSalleAncree> createState() => _EtatAvantSalleAncree();
-}
-
-class _EtatAvantSalleAncree extends ConsumerState<AvantSalleAncree>
-    with AncreHorlogeServeur<AvantSalleAncree> {
-  @override
-  DateTime Function() get horlogeAppareil => widget.horlogeAppareil;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool mesure = !ref.watch(ancreServeurProvider).isLoading;
-    final DateTime? serveur = maintenantServeur();
-    final Duration ecart = serveur == null
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<AncreServeur?> lue = ref.watch(
+      ancreServeurMesureeProvider,
+    );
+    final bool mesure = !lue.isLoading;
+    final AncreServeur? ancre = mesure ? lue.value : null;
+    final Duration ecart = ancre == null
         ? Duration.zero
-        : serveur.difference(widget.horlogeAppareil().toUtc());
+        : ancre.serveurUtc.difference(ancre.appareil.toUtc());
     return AvantSalle(
-      ouvertureUtc: widget.ouvertureUtc,
-      testerMateriel: widget.testerMateriel,
-      onRejoindre: widget.onRejoindre,
-      onRetour: widget.onRetour,
-      horloge: widget.horlogeAppareil,
+      ouvertureUtc: ouvertureUtc,
+      testerMateriel: testerMateriel,
+      onRejoindre: onRejoindre,
+      onRetour: onRetour,
+      horloge: ref.watch(horlogeAppareilProvider),
       // L'ecart a la seconde pres : un recalcul a chaque battement ne doit
       // pas rearmer les minuteurs pour quelques microsecondes.
       ecartServeur: Duration(seconds: ecart.inSeconds),
-      heureSure: mesure,
+      heureSure: ancre != null,
+      heureInconnue: mesure && ancre == null,
+      tutoiement: tutoiement,
     );
   }
 }
@@ -150,6 +162,8 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.horloge = DateTime.now,
     this.ecartServeur = Duration.zero,
     this.heureSure = true,
+    this.heureInconnue = false,
+    this.tutoiement = false,
   });
 
   /// L'heure d'ouverture de la salle, donnee par le serveur.
@@ -183,6 +197,16 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// remesure l'ecart avant de reproposer le bouton : aucune boucle de
   /// demandes de jeton.
   final bool heureSure;
+
+  /// Vrai quand l'heure du serveur ne se lit pas (revue du pilote, 04/12/2026,
+  /// point 4) : l'horloge de l'appareil ne decide jamais de l'ouverture. Ni
+  /// « dans N min », ni « Rejoindre la salle » ; une phrase vraie et
+  /// « Demander a entrer », et le serveur accorde ou refuse.
+  final bool heureInconnue;
+
+  /// Vrai pour l'eleve en Interface guidee : les phrases qui s'adressent a
+  /// lui le tutoient (mots-rewayah ; revue du pilote, 04/12/2026, point 3).
+  final bool tutoiement;
 
   /// Toutes les combien les conseils tournent.
   static const Duration rythmeConseils = Duration(seconds: 15);
@@ -243,6 +267,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   /// La salle est ouverte ET l'heure est sure : le bouton peut s'afficher.
   bool get _ouverteSure => _ouverte && widget.heureSure;
 
+  String get _microTitre =>
+      widget.tutoiement ? t.avantSalle.tu.microTitre : t.avantSalle.microTitre;
+
   /// Un seul minuteur jusqu'a l'ouverture ; un second recompte les minutes.
   void _armer() {
     _ouvertureMinuteur?.cancel();
@@ -270,7 +297,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
   }
 
   void _conseilSuivant() {
-    _conseil = (_conseil + 1) % conseilsAvantSalle().length;
+    _conseil =
+        (_conseil + 1) %
+        conseilsAvantSalle(tutoiement: widget.tutoiement).length;
   }
 
   Future<void> _ouvrirEssai({String? cameraId, String? microId}) {
@@ -440,7 +469,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                   Ecart.vSm,
                   Text(
                     widget.testerMateriel
-                        ? t.avantSalle.intro
+                        ? (widget.tutoiement
+                              ? t.avantSalle.tu.intro
+                              : t.avantSalle.intro)
                         : t.avantSalle.introSansEssai,
                     style: palette.inkMuted.applyTo(
                       textes.bodyMedium ?? const TextStyle(),
@@ -478,7 +509,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
               ),
             ),
           ),
-          if (!_ouverteSure) ...<Widget>[
+          // L'ecart n'est pas mesure : aucun compte des minutes, il serait
+          // celui de l'appareil.
+          if (!_ouverteSure && widget.heureSure) ...<Widget>[
             Ecart.vXs,
             Text(
               minutes <= 1
@@ -493,10 +526,36 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           if (horsLigne) ...<Widget>[
             Ecart.vSm,
             Text(
-              t.avantSalle.horsLigne,
+              widget.tutoiement
+                  ? t.avantSalle.tu.horsLigne
+                  : t.avantSalle.horsLigne,
               key: const ValueKey<String>('avant-salle-hors-ligne'),
               style: palette.inkAlert.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
+          if (widget.heureInconnue) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              widget.tutoiement
+                  ? t.avantSalle.tu.heureInconnue
+                  : t.avantSalle.heureInconnue,
+              key: const ValueKey<String>('avant-salle-heure-inconnue'),
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            Ecart.vLg,
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IntrinsicWidth(
+                child: ActionPrincipale(
+                  key: const ValueKey<String>('avant-salle-demander'),
+                  libelle: t.avantSalle.demanderEntree,
+                  onPress: () => unawaited(_rejoindre()),
+                  pleineLargeur: false,
+                ),
               ),
             ),
           ],
@@ -540,7 +599,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
     final List<Widget> lignes = <Widget>[
       Text(
-        t.avantSalle.essaiTitre,
+        widget.tutoiement
+            ? t.avantSalle.tu.essaiTitre
+            : t.avantSalle.essaiTitre,
         style: palette.inkStrong.applyTo(
           textes.titleSmall ?? const TextStyle(),
         ),
@@ -550,7 +611,12 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     switch (_essai) {
       case EtatEssai.repos:
         lignes.addAll(<Widget>[
-          Text(t.avantSalle.essaiRien, style: corps),
+          Text(
+            widget.tutoiement
+                ? t.avantSalle.tu.essaiRien
+                : t.avantSalle.essaiRien,
+            style: corps,
+          ),
           Ecart.vLg,
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -579,9 +645,12 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
           Semantics(
             liveRegion: true,
             child: Text(
-              _essai == EtatEssai.refus
-                  ? t.avantSalle.essaiRefus
-                  : t.avantSalle.essaiAucunMicro,
+              switch ((_essai == EtatEssai.refus, widget.tutoiement)) {
+                (true, true) => t.avantSalle.tu.essaiRefus,
+                (true, false) => t.avantSalle.essaiRefus,
+                (false, true) => t.avantSalle.tu.essaiAucunMicro,
+                (false, false) => t.avantSalle.essaiAucunMicro,
+              },
               key: const ValueKey<String>('avant-salle-essai-echec'),
               style: palette.inkAlert.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
@@ -617,7 +686,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.lg),
                         child: Text(
-                          t.avantSalle.cameraAucune,
+                          widget.tutoiement
+                              ? t.avantSalle.tu.cameraAucune
+                              : t.avantSalle.cameraAucune,
                           key: const ValueKey<String>(
                             'avant-salle-sans-camera',
                           ),
@@ -630,11 +701,16 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
             ),
           ),
           Ecart.vLg,
-          Text(t.avantSalle.microTitre, style: corps),
+          Text(_microTitre, style: corps),
           Ecart.vSm,
-          _NiveauMicro(niveau: pistes!.niveau),
+          _NiveauMicro(niveau: pistes!.niveau, titre: _microTitre),
           Ecart.vXs,
-          Text(t.avantSalle.microParlez, style: discret),
+          Text(
+            widget.tutoiement
+                ? t.avantSalle.tu.microParlez
+                : t.avantSalle.microParlez,
+            style: discret,
+          ),
           Ecart.vLg,
           Wrap(
             alignment: WrapAlignment.end,
@@ -691,7 +767,9 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
   /// Praxis et ses conseils, qui tournent.
   Widget _praxis(TextTheme textes, AppPalette palette) {
-    final List<String> conseils = conseilsAvantSalle();
+    final List<String> conseils = conseilsAvantSalle(
+      tutoiement: widget.tutoiement,
+    );
     final String conseil = conseils[_conseil % conseils.length];
     return AppCard(
       child: Row(
@@ -740,15 +818,18 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
 
 /// La barre du niveau du micro : elle bouge quand le micro entend.
 class _NiveauMicro extends StatelessWidget {
-  const _NiveauMicro({required this.niveau});
+  const _NiveauMicro({required this.niveau, required this.titre});
 
   final ValueListenable<double> niveau;
+
+  /// « Niveau de votre micro », ou tutoye.
+  final String titre;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     return Semantics(
-      label: t.avantSalle.microTitre,
+      label: titre,
       child: ClipRRect(
         borderRadius: AppRadius.arrondiXs,
         child: SizedBox(

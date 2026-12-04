@@ -76,7 +76,7 @@ void main() {
 
     // C1-FENETRE (relecture du pilote, 03/12/2026, point 8) : l'observation
     // garde T-5 ; un refus `hors_fenetre` d'une seance a venir porte l'heure
-    // d'ouverture du serveur, et l'ecran dit « La classe ouvre a HH:MM ».
+    // d'ouverture du serveur, et l'ecran dit « La salle ouvre a HH:MM ».
     test('hors fenetre, seance a venir : l heure d ouverture du serveur, '
         'jamais « pas ouverte a cette heure » seul', () async {
       final DateTime ouverture = DateTime.utc(2026, 12, 3, 16, 55);

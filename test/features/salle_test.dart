@@ -65,7 +65,7 @@ import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/core/widgets/offline_banner.dart';
 import 'package:rewayah_academy/core/widgets/permanent_notice.dart';
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart'
-    show ancreServeurProvider;
+    show AncreServeur, ancreServeurMesureeProvider;
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
@@ -1886,13 +1886,23 @@ void main() {
         ),
       );
       final FauxMoteurSalle moteur = FauxMoteurSalle();
+      final DateTime maintenant = DateTime.now();
       await _monterSalle(
         tester,
-        surcharges: _surcharges(
-          video: video,
-          moteur: moteur,
-          preVol: FauxServicePreVol(),
-        ),
+        surcharges: <Override>[
+          ..._surcharges(
+            video: video,
+            moteur: moteur,
+            preVol: FauxServicePreVol(),
+          ),
+          // L'heure du serveur se lit (sans elle : « Demander a entrer »).
+          ancreServeurMesureeProvider.overrideWith(
+            (Ref _) async => AncreServeur(
+              serveurUtc: maintenant.toUtc(),
+              appareil: maintenant,
+            ),
+          ),
+        ],
       );
       expect(find.text(t.avantSalle.titre), findsOneWidget);
       expect(find.byKey(const Key('avant-salle-rejoindre')), findsNothing);
@@ -1942,7 +1952,10 @@ void main() {
             moteur: FauxMoteurSalle(),
             preVol: FauxServicePreVol(),
           ),
-          ancreServeurProvider.overrideWith((Ref _) async => serveur),
+          ancreServeurMesureeProvider.overrideWith(
+            (Ref _) async =>
+                AncreServeur(serveurUtc: serveur, appareil: appareil),
+          ),
         ],
       );
       await tester.pump();
@@ -1980,7 +1993,7 @@ void main() {
     testWidgets('C1-FENETRE : un refus apres « Rejoindre » remesure l ecart, '
         'sans reproposer le bouton entre-temps', (WidgetTester tester) async {
       int mesures = 0;
-      final Completer<DateTime?> seconde = Completer<DateTime?>();
+      final Completer<AncreServeur?> seconde = Completer<AncreServeur?>();
       final DateTime serveur = DateTime.now().toUtc();
       final FauxServiceVideo video = FauxServiceVideo(
         motifARefuser: MotifRefusSalle.acces,
@@ -1997,10 +2010,12 @@ void main() {
             moteur: FauxMoteurSalle(),
             preVol: FauxServicePreVol(),
           ),
-          ancreServeurProvider.overrideWith((Ref _) {
+          ancreServeurMesureeProvider.overrideWith((Ref _) {
             mesures++;
             return mesures == 1
-                ? Future<DateTime?>.value(serveur)
+                ? Future<AncreServeur?>.value(
+                    AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
+                  )
                 : seconde.future;
           }),
         ],
@@ -2019,7 +2034,9 @@ void main() {
       // Tant que la nouvelle mesure n'est pas arrivee : aucun bouton.
       expect(find.text(t.avantSalle.titre), findsOneWidget);
       expect(rejoindre, findsNothing);
-      seconde.complete(serveur);
+      seconde.complete(
+        AncreServeur(serveurUtc: serveur, appareil: DateTime.now()),
+      );
       await tester.pump();
       await tester.pump();
       expect(rejoindre, findsOneWidget);

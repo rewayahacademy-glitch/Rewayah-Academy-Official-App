@@ -34,3 +34,14 @@ Reprise après la revue adverse (04/12/2026, point 4, arbitrage du pilote, consi
 c1_classe_*_t18_essai_neutre.png sont refaites. À T-18, le bouton dit ce qu'il fait : « Essayer la caméra et le
 micro avec Élève A1 » (il disait « Rejoindre la salle avec Élève A1 »). À T-4, inchangé : « Rejoindre la salle avec
 Élève A1 ». Même commande que ci-dessus.
+
+Revue finale du pilote (04/12/2026, points 3, 4 et 7). Commande :
+  CAPTURE_DIR=$PWD/docs/current/captures/E2E/C1-FENETRE \
+    flutter test test/capture/c1_avant_salle_capture_test.dart
+Les 24 images c1_avant_salle_* sont refaites : « La salle ouvre à 16:55 » et « La salle est ouverte. » (le mot
+« classe » ne désigne plus la salle, point 7). Six images nouvelles, c1_avant_salle_{fr,ar}_*_5_heure_inconnue_tu.png :
+l'élève en Interface guidée, tutoyé en français (intro, « Ta caméra et ton micro », conseil de Praxis), et l'heure du
+serveur illisible : ni « Dans N min » ni « Rejoindre la salle », la phrase « L'heure du serveur ne se lit pas pour le
+moment. Tu peux demander à entrer : la salle te laisse passer si elle est ouverte. » et « Demander à entrer » (le
+serveur accorde ou refuse à l'appui). En arabe, pas de tutoiement distinct : le texte est celui du singulier déjà
+employé.

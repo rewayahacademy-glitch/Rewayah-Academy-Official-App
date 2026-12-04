@@ -52,7 +52,11 @@ class _Essai implements EssaiMateriel {
 
 final DateTime _maintenant = DateTime.utc(2026, 12, 3, 16, 48);
 
-Widget _ecran({required bool ouverte}) => Scaffold(
+Widget _ecran({
+  required bool ouverte,
+  bool heureInconnue = false,
+  bool tutoiement = false,
+}) => Scaffold(
   body: AvantSalle(
     ouvertureUtc: ouverte
         ? _maintenant.subtract(const Duration(seconds: 1))
@@ -61,6 +65,9 @@ Widget _ecran({required bool ouverte}) => Scaffold(
     onRejoindre: () {},
     onRetour: () {},
     horloge: () => _maintenant,
+    heureSure: !heureInconnue,
+    heureInconnue: heureInconnue,
+    tutoiement: tutoiement,
   ),
 );
 
@@ -130,6 +137,22 @@ void main() {
           );
           await stabiliser(tester);
           await capturer(tester, 'c1_avant_salle_${code}_${l}_4_hors_ligne');
+
+          // Revue du pilote (04/12/2026, points 3 et 4) : l'eleve en Interface
+          // guidee, tutoye ; l'heure du serveur illisible, « Demander a
+          // entrer ».
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: false, heureInconnue: true, tutoiement: true),
+              surcharges: _surcharges(),
+            ),
+          );
+          await stabiliser(tester);
+          await capturer(
+            tester,
+            'c1_avant_salle_${code}_${l}_5_heure_inconnue_tu',
+          );
           await tester.pumpWidget(const SizedBox());
         });
       }

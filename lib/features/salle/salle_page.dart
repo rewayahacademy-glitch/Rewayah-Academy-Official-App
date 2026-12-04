@@ -97,7 +97,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/texte_protege.dart';
 import '../accueil_eleve/apres_seance_accessibilite.dart';
 import '../accueil_famille/ancre_horloge_serveur.dart'
-    show ancreServeurProvider;
+    show ancreServeurMesureeProvider;
 import '../controleur/compte_rendu_controle.dart' show adresseCompteRendu;
 import '../fiche_groupe/etape_eleve.dart' show etapesElevesClasseProvider;
 import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
@@ -452,12 +452,6 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'avant-salle est a l'ecran, rien n'est connecte a LiveKit, et plus rien
   /// n'est demande au serveur avant « Rejoindre la salle ».
   DateTime? _avantSalle;
-
-  /// Revue adverse (03/12/2026, point 1) : vrai quand l'entree vient du
-  /// bouton de l'avant-salle. Un refus `pas_encore_ouverte` a ce moment dit
-  /// que l'ecart d'horloge etait faux : il est remesure avant que le bouton
-  /// revienne (aucune boucle de demandes de jeton).
-  bool _depuisAvantSalle = false;
 
   /// Qui essaie sa camera et son micro dans l'avant-salle : qui parlera
   /// (pas l'observateur, D-14, CTRL-PREVOL-1).
@@ -975,8 +969,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       if (mounted &&
           echec.detail?.motif == MotifServeurSalle.pasEncoreOuverte &&
           ouverture != null) {
-        if (_depuisAvantSalle) ref.invalidate(ancreServeurProvider);
-        _depuisAvantSalle = false;
+        // Revue du pilote (04/12/2026, point 1) : a chaque entree dans
+        // l'avant-salle, l'heure du serveur est relue. Une ancre lue plus tot
+        // (a l'Accueil) peut avoir derive ; apres un refus recu alors que
+        // l'ecran se croyait ouvert, l'ecart etait faux. Tant que la nouvelle
+        // mesure n'est pas arrivee, « Rejoindre la salle » ne s'affiche pas :
+        // aucune boucle de demandes de jeton.
+        ref.invalidate(ancreServeurMesureeProvider);
         setState(() {
           _materielPret = false;
           _avantSalle = ouverture;
@@ -2953,11 +2952,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           onRejoindre: () {
             setState(() {
               _avantSalle = null;
-              _depuisAvantSalle = true;
             });
             unawaited(_entrer());
           },
           onRetour: _rentrer,
+          // L'eleve en Interface guidee est tutoye (revue du pilote,
+          // 04/12/2026, point 3).
+          tutoiement: widget.interfaceGuidee,
         ),
       );
     }

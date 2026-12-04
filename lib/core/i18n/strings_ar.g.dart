@@ -2971,6 +2971,9 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 
 	// Translations
 	@override String get titre => 'قبل الحصة';
+	@override String get heureInconnue => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
+	@override String get demanderEntree => 'طلب الدخول';
+	@override late final _Traductions$avantSalle$tu$ar tu = _Traductions$avantSalle$tu$ar._(_root);
 	@override String get essayerBouton => 'تجربة الكاميرا والميكروفون';
 	@override String essayerAvec({required Object prenom}) => 'تجربة الكاميرا والميكروفون مع ⁨${prenom}⁩';
 	@override String essayerLecteur({required Object classe}) => '⁨${classe}⁩: تجربة الكاميرا والميكروفون قبل الفتح';
@@ -2978,18 +2981,18 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	@override String phaseLigne({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩';
 	@override String get haloTitre => 'يمكنك تجربة الكاميرا والميكروفون';
 	@override String haloNom({required Object compte}) => '⁨${compte}⁩، يمكنك تجربة الكاميرا والميكروفون';
-	@override String carteOuvre({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح الحصة في ⁨${classe}⁩.';
-	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح الحصة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.';
+	@override String carteOuvre({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح القاعة في ⁨${classe}⁩.';
+	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.';
 	@override String get intro => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.';
-	@override String get introSansEssai => 'الحصة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.';
+	@override String get introSansEssai => 'القاعة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.';
 	@override String get retour => 'رجوع';
-	@override String ouvreA({required Object heure}) => 'تُفتح الحصة في ⁨${heure}⁩';
+	@override String ouvreA({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩';
 	@override String get dansUneMinute => 'بعد أقل من دقيقة';
 	@override String dansMinutes({required Object n}) => 'بعد ⁨${n}⁩ د';
-	@override String get ouverte => 'الحصة مفتوحة.';
+	@override String get ouverte => 'القاعة مفتوحة.';
 	@override String get rejoindre => 'الانضمام إلى القاعة';
-	@override String get horsLigne => 'أنت غير متصل بالإنترنت. لن تُفتح الحصة على هذا الجهاز حتى يعود الاتصال.';
-	@override String get revenirAvant => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح الحصة قبل موعدها بخمس دقائق.';
+	@override String get horsLigne => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.';
+	@override String get revenirAvant => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.';
 	@override String get essaiTitre => 'الكاميرا والميكروفون';
 	@override String get essaiRien => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.';
 	@override String get essayer => 'تجربة الكاميرا والميكروفون';
@@ -15799,6 +15802,27 @@ class _Traductions$cy$regles$ar extends Traductions$cy$regles$fr {
 	@override String get lien => 'قواعد الطالب';
 	@override String titre({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩';
 	@override String get fermer => 'إغلاق';
+}
+
+// Path: avantSalle.tu
+class _Traductions$avantSalle$tu$ar extends Traductions$avantSalle$tu$fr {
+	_Traductions$avantSalle$tu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get intro => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.';
+	@override String get essaiTitre => 'الكاميرا والميكروفون';
+	@override String get microTitre => 'مستوى الميكروفون';
+	@override String get essaiRien => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.';
+	@override String get essaiRefus => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.';
+	@override String get essaiAucunMicro => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.';
+	@override String get cameraAucune => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.';
+	@override String get microParlez => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.';
+	@override String get horsLigne => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.';
+	@override String entreeEssai({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.';
+	@override String get heureInconnue => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
+	@override late final _Traductions$avantSalle$tu$conseils$ar conseils = _Traductions$avantSalle$tu$conseils$ar._(_root);
 }
 
 // Path: avantSalle.conseils
@@ -29211,6 +29235,22 @@ class _Traductions$nomsDoubles$verif$lien$ar extends Traductions$nomsDoubles$ver
 	@override String get grandParent => 'جد أو جدة';
 	@override String get oncleTante => 'عم أو عمة أو خال أو خالة';
 	@override String get frereSoeur => 'أخ أو أخت';
+}
+
+// Path: avantSalle.tu.conseils
+class _Traductions$avantSalle$tu$conseils$ar extends Traductions$avantSalle$tu$conseils$fr {
+	_Traductions$avantSalle$tu$conseils$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get calme => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.';
+	@override String get ecouteurs => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.';
+	@override String get eau => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.';
+	@override String get posture => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.';
+	@override String get lumiere => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.';
+	@override String get batterie => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.';
+	@override String get page => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.';
 }
 
 // Path: classe.entree.demo.roles
@@ -52482,6 +52522,26 @@ extension on TraductionsAr {
 			'cy.regles.titre' => ({required Object dePrenom}) => 'قواعد ⁨${dePrenom}⁩',
 			'cy.regles.fermer' => 'إغلاق',
 			'avantSalle.titre' => 'قبل الحصة',
+			'avantSalle.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
+			'avantSalle.demanderEntree' => 'طلب الدخول',
+			'avantSalle.tu.intro' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.',
+			'avantSalle.tu.essaiTitre' => 'الكاميرا والميكروفون',
+			'avantSalle.tu.microTitre' => 'مستوى الميكروفون',
+			'avantSalle.tu.essaiRien' => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.',
+			'avantSalle.tu.essaiRefus' => 'يرفض المتصفح الوصول إلى الكاميرا أو الميكروفون. اسمح به من إعدادات الموقع (الرمز بجانب العنوان)، ثم أعد المحاولة.',
+			'avantSalle.tu.essaiAucunMicro' => 'لا يُفتح أي ميكروفون على هذا الجهاز. صِل سماعات بميكروفون، أو جرّب جهازًا آخر، ثم أعد المحاولة.',
+			'avantSalle.tu.cameraAucune' => 'لا تُفتح أي كاميرا. يمكنك متابعة الدرس بالصوت.',
+			'avantSalle.tu.microParlez' => 'تكلّم: يتحرك الشريط إذا كان الميكروفون يسمعك.',
+			'avantSalle.tu.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
+			'avantSalle.tu.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.',
+			'avantSalle.tu.heureInconnue' => 'تعذّرت قراءة وقت الخادم الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.',
+			'avantSalle.tu.conseils.calme' => 'اجلس في مكان هادئ، بعيدًا عن التلفاز وضجيج البيت.',
+			'avantSalle.tu.conseils.ecouteurs' => 'بالسماعات تسمع المعلم أفضل، ولا يسمع الصف أي صدى.',
+			'avantSalle.tu.conseils.eau' => 'احتفظ بكوب ماء بقربك: التلاوة الطويلة تُتعب الصوت.',
+			'avantSalle.tu.conseils.posture' => 'اجلس مستقيم الظهر والشاشة بمستوى عينيك: يصل صوتك أوضح.',
+			'avantSalle.tu.conseils.lumiere' => 'اجعل الضوء أمامك لا خلفك: فيرى المعلم وجهك.',
+			'avantSalle.tu.conseils.batterie' => 'صِل جهازك بالشاحن، أو تحقق من بطاريته، قبل بدء الدرس.',
+			'avantSalle.tu.conseils.page' => 'افتح صفحتك قبل الموعد: فيبدأ الدرس أسرع.',
 			'avantSalle.essayerBouton' => 'تجربة الكاميرا والميكروفون',
 			'avantSalle.essayerAvec' => ({required Object prenom}) => 'تجربة الكاميرا والميكروفون مع ⁨${prenom}⁩',
 			'avantSalle.essayerLecteur' => ({required Object classe}) => '⁨${classe}⁩: تجربة الكاميرا والميكروفون قبل الفتح',
@@ -52489,18 +52549,18 @@ extension on TraductionsAr {
 			'avantSalle.phaseLigne' => ({required Object reste}) => 'التجربة متاحة · ⁨${reste}⁩',
 			'avantSalle.haloTitre' => 'يمكنك تجربة الكاميرا والميكروفون',
 			'avantSalle.haloNom' => ({required Object compte}) => '⁨${compte}⁩، يمكنك تجربة الكاميرا والميكروفون',
-			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح الحصة في ⁨${classe}⁩.',
-			'avantSalle.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح الحصة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.',
+			'avantSalle.carteOuvre' => ({required Object heure, required Object classe}) => 'تجربة الكاميرا والميكروفون من ⁨${heure}⁩. وتُفتح القاعة في ⁨${classe}⁩.',
+			'avantSalle.entreeEssai' => ({required Object duree}) => 'يمكنك تجربة الكاميرا والميكروفون. تُفتح القاعة قبل موعدها بخمس دقائق؛ وتبدأ بعد ⁨${duree}⁩.',
 			'avantSalle.intro' => 'يمكنك الآن تجربة الكاميرا والميكروفون. لا شيء يُشارَك: لا أحد يراك ولا يسمعك.',
-			'avantSalle.introSansEssai' => 'الحصة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.',
+			'avantSalle.introSansEssai' => 'القاعة لم تُفتح بعد. ستتمكن من الانضمام إليها فور فتحها.',
 			'avantSalle.retour' => 'رجوع',
-			'avantSalle.ouvreA' => ({required Object heure}) => 'تُفتح الحصة في ⁨${heure}⁩',
+			'avantSalle.ouvreA' => ({required Object heure}) => 'تُفتح القاعة في ⁨${heure}⁩',
 			'avantSalle.dansUneMinute' => 'بعد أقل من دقيقة',
 			'avantSalle.dansMinutes' => ({required Object n}) => 'بعد ⁨${n}⁩ د',
-			'avantSalle.ouverte' => 'الحصة مفتوحة.',
+			'avantSalle.ouverte' => 'القاعة مفتوحة.',
 			'avantSalle.rejoindre' => 'الانضمام إلى القاعة',
-			'avantSalle.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح الحصة على هذا الجهاز حتى يعود الاتصال.',
-			'avantSalle.revenirAvant' => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح الحصة قبل موعدها بخمس دقائق.',
+			'avantSalle.horsLigne' => 'أنت غير متصل بالإنترنت. لن تُفتح القاعة على هذا الجهاز حتى يعود الاتصال.',
+			'avantSalle.revenirAvant' => 'هذا الدرس غير مفتوح لك بعد. عُد قبل موعد الدرس بعشرين دقيقة على الأكثر لتجربة الكاميرا والميكروفون؛ وتُفتح القاعة قبل موعدها بخمس دقائق.',
 			'avantSalle.essaiTitre' => 'الكاميرا والميكروفون',
 			'avantSalle.essaiRien' => 'تبقى التجربة على هذا الجهاز. قد يطلب منك المتصفح إذن الوصول إلى الكاميرا والميكروفون: وافق عليه.',
 			'avantSalle.essayer' => 'تجربة الكاميرا والميكروفون',

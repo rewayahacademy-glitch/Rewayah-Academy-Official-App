@@ -232,10 +232,14 @@ class EmplacementEntree {
         detail: imminent
             ? t.classe.entree.salleOuverteImminent
             // C1-FENETRE (03/12/2026) : avant T-5, c'est l'avant-salle (essai
-            // de la camera et du micro) ; la classe ouvre 5 minutes avant.
+            // de la camera et du micro) ; la salle ouvre 5 minutes avant.
             : reste > seuilEntreeSalle
             ? phraseAvecValeur(
-                (String d) => t.avantSalle.entreeEssai(duree: d),
+                // L'eleve en Interface guidee est tutoye (revue du pilote,
+                // 04/12/2026, point 3).
+                (String d) => tutoiement
+                    ? t.avantSalle.tu.entreeEssai(duree: d)
+                    : t.avantSalle.entreeEssai(duree: d),
                 duree,
               )
             : phraseAvecValeur(

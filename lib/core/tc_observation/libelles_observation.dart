@@ -9,7 +9,7 @@ import 'port_politique_observation.dart';
 ///
 /// C1-FENETRE (relecture du pilote, 03/12/2026) : un refus `hors_fenetre`
 /// d'une seance encore a venir porte l'heure d'ouverture rendue par le
-/// serveur ([ouvertureUtc]) ; le message dit alors « La classe ouvre a
+/// serveur ([ouvertureUtc]) ; le message dit alors « La salle ouvre a
 /// HH:MM », jamais « pas ouverte a cette heure » seul. La fenetre ne
 /// s'elargit pas : c'est le serveur qui decide, l'ecran ne fait que le dire.
 String libelleRefusObservation(

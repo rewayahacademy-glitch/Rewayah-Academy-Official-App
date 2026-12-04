@@ -96,7 +96,7 @@ class EtatVisiteObservation {
   final bool sortieConfirmee;
 
   /// C1-FENETRE : l'heure d'ouverture que le serveur rend avec un refus
-  /// `hors_fenetre` d'une seance a venir ; l'ecran dit « La classe ouvre a
+  /// `hors_fenetre` d'une seance a venir ; l'ecran dit « La salle ouvre a
   /// HH:MM » au lieu de « pas ouverte a cette heure ».
   final DateTime? ouvertureUtc;
 
