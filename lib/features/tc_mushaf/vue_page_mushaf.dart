@@ -7,6 +7,8 @@ import '../../core/coran/service_coran.dart';
 import '../../core/coran/vue_lecteur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres/moteur_livres.dart';
+import '../../core/livres/polices_livres.dart';
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/metrique_texte_coran.dart';
 import '../../core/tc_coran/moteur_mushaf.dart';
@@ -496,13 +498,29 @@ class TexteDePage extends ConsumerWidget {
       if (!lecturePolice.hasValue && !lecturePolice.hasError) {
         return const Skeleton.texte(lignes: 6);
       }
+      // Revue du 04/12, point 2 : la phrase suit le registre de l'enrobage
+      // (eleve au vouvoiement, eleve au tutoiement, enseignant), et
+      // « Reessayer » relance aussi la preparation, comme dans la salle.
+      final TextesLecteurCoran? enrobage = TextesLecteurCoran.de(context);
+      final bool eleve = enrobage?.pourEleve ?? false;
+      final bool vous = enrobage?.vouvoiement ?? false;
       return EmptyState(
         key: cleCoranIndisponible,
         message: t.salle.coran.indisponible,
-        invitation: t.salle.coran.indisponibleDetail,
+        invitation: !eleve
+            ? t.salle.coran.indisponibleDetail
+            : vous
+            ? t.salle.coran.indisponibleDetailEleve
+            : t.salle.coran.indisponibleDetailEleveTu,
         icone: AppIcons.rienAAfficher,
         libelleAction: t.commun.reessayer,
-        onAction: () => ref.invalidate(policeMushafDisponibleProvider),
+        onAction: () {
+          // Comme dans la salle : la lecture bloquee est abandonnee, puis la
+          // preparation des polices repart.
+          ref.read(chargeurLivresProvider).relancer();
+          PolicesLivres.relancer();
+          ref.invalidate(policeMushafDisponibleProvider);
+        },
       );
     }
     if (vue.estMadina15 && police) {

@@ -27,6 +27,12 @@ abstract final class AppDelais {
   /// long, et seulement ensuite que c'est perdu.
   static const Duration requeteMax = Duration(seconds: 20);
 
+  /// Au-dela, la preparation d'une police des livres (lecture du fichier de
+  /// 466 Ko, qui ne donne aucun signal d'avancement, puis enregistrement) est
+  /// tenue pour perdue. Bien plus long que [requeteMax] : sur un reseau lent,
+  /// une police qui arrive encore n'est pas un echec (revue du 04/12).
+  static const Duration preparationPoliceMax = Duration(seconds: 90);
+
   /// ENTREE-PRAXIS : au-dela, un lien qui part encore fait dire a Praxis que
   /// le reseau est lent (la situation « Reseau lent » de la maquette). Le meme
   /// seuil que [chargementProlonge].

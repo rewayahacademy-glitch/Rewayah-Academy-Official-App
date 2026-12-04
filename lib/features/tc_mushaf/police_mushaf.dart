@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/coran/service_coran.dart';
 import '../../core/livres/catalogue_livres.dart';
 import '../../core/livres/moteur_livres.dart';
+import '../../core/livres/polices_livres.dart';
 import '../../core/tc_coran/layout_madina_15.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
@@ -26,9 +27,14 @@ import '../../core/tc_coran/port_layout_mushaf.dart';
 /// police arabe de l'application, jamais le texte KFGQPC
 /// ([FamilleMushaf15L]).
 final FutureProvider<bool> policeMushafDisponibleProvider =
-    FutureProvider<bool>(
-      (Ref ref) => ref.watch(policesLivresProvider).preparer(policesCoran),
-    );
+    FutureProvider<bool>((Ref ref) {
+      // Une tentative expiree qui finit enfin : l'ecran en echec se relit seul
+      // (revue du 04/12, point 1b).
+      void relire() => ref.invalidateSelf();
+      PolicesLivres.recuperations.addListener(relire);
+      ref.onDispose(() => PolicesLivres.recuperations.removeListener(relire));
+      return ref.watch(policesLivresProvider).preparer(policesCoran);
+    });
 
 /// Un verset a rendre en texte continu : sa reference et son texte.
 class VersetTexte {

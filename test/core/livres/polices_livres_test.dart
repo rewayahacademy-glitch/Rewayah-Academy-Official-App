@@ -9,11 +9,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
+import 'package:rewayah_academy/core/livres/moteur_livres.dart';
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
 /// Un paquet d'assets : le manifeste donne, les fichiers lus sur le disque.
 class _Paquet extends CachingAssetBundle {
@@ -125,60 +129,154 @@ void main() {
     expect(await polices.preparer(policesCoran), isTrue);
   });
 
-  // Revue de rework (04/12, point 3) : une police muette (FontLoader qui ne
-  // rend jamais) ne bloque pas « Reessayer ».
-  group('une police qui ne vient pas', () {
-    PolicesLivres muette(List<int> tentatives, Completer<void> jamais) =>
-        PolicesLivres(
-          chargeur: ChargeurLivres(
+  // Revue du 04/12 (3e verification, point 1) : une police qui arrive
+  // lentement n'est pas un echec ; une tentative expiree qui finit rend l'ecran
+  // a lui-meme ; jamais deux FontLoader pour une famille.
+  group('une police lente ou muette', () {
+    PolicesLivres lente(
+      List<String> tentatives,
+      Completer<void> arrivee, {
+      Future<Uint8List> Function(String chemin)? lire,
+      ChargeurLivres? chargeur,
+    }) => PolicesLivres(
+      chargeur:
+          chargeur ??
+          ChargeurLivres(
             depot: DepotLivresMemoire(),
-            lireAsset: (String _) async => Uint8List(4),
+            lireAsset: lire ?? (String _) async => Uint8List(4),
             fichiersAppLocaux: false,
           ),
-          paquet: _Paquet(<String>[]),
-          enregistrer: (String _, Uint8List _) {
-            tentatives.add(1);
-            return jamais.future;
-          },
-        );
+      paquet: _Paquet(<String>[]),
+      enregistrer: (String famille, Uint8List _) {
+        tentatives.add(famille);
+        return arrivee.future;
+      },
+    );
 
-    testWidgets('relancer : la demande suivante est une nouvelle tentative', (
+    testWidgets('une police qui met 25 s a arriver n est pas un echec', (
       WidgetTester tester,
     ) async {
-      final List<int> tentatives = <int>[];
-      final Completer<void> jamais = Completer<void>();
-      final PolicesLivres polices = muette(tentatives, jamais);
-      unawaited(polices.preparer(policesCoran));
-      await tester.pump(const Duration(seconds: 1));
-      final int premieres = tentatives.length;
-      expect(premieres, greaterThan(0));
-      // Sans relancer, la demande se raccroche a la preparation bloquee.
-      unawaited(polices.preparer(policesCoran));
-      await tester.pump(const Duration(seconds: 1));
-      expect(tentatives.length, premieres);
-      // « Reessayer » : une nouvelle tentative part.
-      PolicesLivres.relancer();
-      unawaited(polices.preparer(policesCoran));
-      await tester.pump(const Duration(seconds: 1));
-      expect(tentatives.length, 2 * premieres);
-      await tester.pump(const Duration(seconds: 30));
-    });
-
-    testWidgets('a 20 s sans nouvelle, la preparation echoue et la suivante '
-        'retente', (WidgetTester tester) async {
-      final List<int> tentatives = <int>[];
-      final PolicesLivres polices = muette(tentatives, Completer<void>());
+      final List<String> tentatives = <String>[];
+      final Completer<void> arrivee = Completer<void>();
+      final PolicesLivres polices = lente(tentatives, arrivee);
       bool? resultat;
       unawaited(polices.preparer(policesCoran).then((bool b) => resultat = b));
-      await tester.pump(const Duration(seconds: 19));
+      await tester.pump(const Duration(seconds: 25));
+      expect(resultat, isNull, reason: 'a 25 s, rien n est declare perdu');
+      arrivee.complete();
+      await tester.pump(const Duration(seconds: 1));
+      expect(resultat, isTrue);
+      expect(policesCoranPretes(), isTrue);
+    });
+
+    testWidgets('a 90 s sans arriver, la preparation echoue', (
+      WidgetTester tester,
+    ) async {
+      final PolicesLivres polices = lente(<String>[], Completer<void>());
+      bool? resultat;
+      unawaited(polices.preparer(policesCoran).then((bool b) => resultat = b));
+      await tester.pump(const Duration(seconds: 89));
       expect(resultat, isNull);
       await tester.pump(const Duration(seconds: 2));
       expect(resultat, isFalse);
-      final int avant = tentatives.length;
+    });
+
+    testWidgets('une tentative expiree qui finit rend l ecran a lui-meme', (
+      WidgetTester tester,
+    ) async {
+      final List<String> tentatives = <String>[];
+      final Completer<void> arrivee = Completer<void>();
+      final ProviderContainer conteneur = ProviderContainer(
+        overrides: <Override>[
+          policesLivresProvider.overrideWithValue(lente(tentatives, arrivee)),
+        ],
+      );
+      addTearDown(conteneur.dispose);
+      conteneur.listen(policeMushafDisponibleProvider, (_, _) {});
+      await tester.pump(const Duration(seconds: 95));
+      expect(conteneur.read(policeMushafDisponibleProvider).value, isFalse);
+      final int recuperations = PolicesLivres.recuperations.value;
+      // La police arrive enfin, apres la borne.
+      arrivee.complete();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(PolicesLivres.recuperations.value, greaterThan(recuperations));
+      expect(conteneur.read(policeMushafDisponibleProvider).value, isTrue);
+      expect(policesCoranPretes(), isTrue);
+    });
+
+    testWidgets('Reessayer pendant une preparation en cours n enregistre pas '
+        'deux fois', (WidgetTester tester) async {
+      final List<String> tentatives = <String>[];
+      final Completer<void> arrivee = Completer<void>();
+      final PolicesLivres polices = lente(tentatives, arrivee);
       unawaited(polices.preparer(policesCoran));
       await tester.pump(const Duration(seconds: 1));
-      expect(tentatives.length, greaterThan(avant));
-      await tester.pump(const Duration(seconds: 30));
+      final int premieres = tentatives.length;
+      expect(premieres, 2, reason: 'une fois par famille');
+      // « Reessayer » : la preparation encore dans sa borne n'est pas touchee.
+      PolicesLivres.relancer();
+      unawaited(polices.preparer(policesCoran));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tentatives.length, premieres);
+      arrivee.complete();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tentatives.toSet(), hasLength(2));
+      expect(tentatives.length, premieres);
+    });
+
+    testWidgets('Reessayer apres l expiration, l enregistrement encore en '
+        'cours : aucun second FontLoader', (WidgetTester tester) async {
+      final List<String> tentatives = <String>[];
+      final Completer<void> arrivee = Completer<void>();
+      final PolicesLivres polices = lente(tentatives, arrivee);
+      unawaited(polices.preparer(policesCoran));
+      await tester.pump(const Duration(seconds: 95));
+      final int premieres = tentatives.length;
+      PolicesLivres.relancer();
+      bool? resultat;
+      unawaited(polices.preparer(policesCoran).then((bool b) => resultat = b));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tentatives.length, premieres, reason: 'attend le meme chargement');
+      // Le chargement en cours finit : la nouvelle demande en profite.
+      arrivee.complete();
+      await tester.pump(const Duration(seconds: 1));
+      expect(resultat, isTrue);
+      expect(tentatives.length, premieres);
+    });
+
+    testWidgets('une lecture muette expiree : Reessayer repart de zero', (
+      WidgetTester tester,
+    ) async {
+      final List<String> lectures = <String>[];
+      final Completer<Uint8List> muette = Completer<Uint8List>();
+      bool premiere = true;
+      final ChargeurLivres chargeur = ChargeurLivres(
+        depot: DepotLivresMemoire(),
+        lireAsset: (String chemin) {
+          lectures.add(chemin);
+          if (premiere) return muette.future;
+          return Future<Uint8List>.value(Uint8List(4));
+        },
+        fichiersAppLocaux: false,
+      );
+      final PolicesLivres polices = lente(
+        <String>[],
+        Completer<void>()..complete(),
+        chargeur: chargeur,
+      );
+      bool? resultat;
+      unawaited(polices.preparer(policesCoran).then((bool b) => resultat = b));
+      await tester.pump(const Duration(seconds: 95));
+      expect(resultat, isFalse);
+      premiere = false;
+      // Les deux « relancer » de « Reessayer » (salle comme lecteur).
+      chargeur.relancer();
+      PolicesLivres.relancer();
+      resultat = null;
+      unawaited(polices.preparer(policesCoran).then((bool b) => resultat = b));
+      await tester.pump(const Duration(seconds: 1));
+      expect(resultat, isTrue);
     });
   });
 

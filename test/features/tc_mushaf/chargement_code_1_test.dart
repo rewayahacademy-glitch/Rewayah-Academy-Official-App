@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/moteur_livres.dart'
     show chargeurLivresProvider;
+import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
@@ -905,6 +906,60 @@ void main() {
       tutoie: tutoie,
     );
 
+    // Revue du 04/12 (3e verification, point 2) : le lecteur de l'eleve lit son
+    // registre dans l'enrobage, et « Reessayer » relance les polices.
+    Future<void> lecteurPolice(
+      WidgetTester tester, {
+      required bool pourEleve,
+      required bool vouvoiement,
+    }) => _monter(
+      tester,
+      miseEnPage: _MiseEnPagePilotable(),
+      police: false,
+      vue: TextesLecteurCoran(
+        vouvoiement: vouvoiement,
+        pourEleve: pourEleve,
+        absentDetail: 'absent',
+        child: const VuePageMushaf(),
+      ),
+    );
+
+    testWidgets('lecteur, police : enseignant, prevenez la direction', (
+      WidgetTester tester,
+    ) async {
+      await lecteurPolice(tester, pourEleve: false, vouvoiement: true);
+      expect(_contient('prévenez la direction'), findsOneWidget);
+      expect(_contient('enseignant'), findsNothing);
+    });
+
+    testWidgets('lecteur, police : eleve au vouvoiement', (
+      WidgetTester tester,
+    ) async {
+      await lecteurPolice(tester, pourEleve: true, vouvoiement: true);
+      expect(_contient('dites-le à votre enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+    });
+
+    testWidgets('lecteur, police : eleve au tutoiement', (
+      WidgetTester tester,
+    ) async {
+      await lecteurPolice(tester, pourEleve: true, vouvoiement: false);
+      expect(_contient('Réessaie'), findsOneWidget);
+      expect(_contient('dis-le à ton enseignant'), findsOneWidget);
+      expect(_contient('direction'), findsNothing);
+      expect(_contient('Réessayez'), findsNothing);
+    });
+
+    testWidgets('lecteur, police : Reessayer relance les polices', (
+      WidgetTester tester,
+    ) async {
+      await lecteurPolice(tester, pourEleve: true, vouvoiement: true);
+      final int avant = PolicesLivres.nombreDeRelances;
+      await tester.tap(find.text(_reessayer));
+      await tester.pump();
+      expect(PolicesLivres.nombreDeRelances, avant + 1);
+    });
+
     testWidgets('police, enseignant : prevenez la direction', (
       WidgetTester tester,
     ) async {
@@ -1401,6 +1456,38 @@ void main() {
           taille: taille,
         );
         await capturer(tester, 'lecteur-eleve-adulte-serveur_$l');
+      });
+      testWidgets('lecteur eleve police $l', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(),
+          police: false,
+          vue: const TextesLecteurCoran(
+            vouvoiement: true,
+            pourEleve: true,
+            absentDetail: 'absent',
+            child: VuePageMushaf(),
+          ),
+          taille: taille,
+        );
+        await capturer(tester, 'lecteur-eleve-police_$l');
+      });
+      testWidgets('lecteur eleve police tutoiement $l', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          miseEnPage: _MiseEnPagePilotable(),
+          police: false,
+          vue: const TextesLecteurCoran(
+            vouvoiement: false,
+            pourEleve: true,
+            absentDetail: 'absent',
+            child: VuePageMushaf(),
+          ),
+          taille: taille,
+        );
+        await capturer(tester, 'lecteur-eleve-police-tutoiement_$l');
       });
       testWidgets('salle eleve composition $l', (WidgetTester tester) async {
         await _monter(
