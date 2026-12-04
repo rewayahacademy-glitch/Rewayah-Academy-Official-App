@@ -53,7 +53,7 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_lignes_indisponible.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/moteur_mushaf.dart'
-    show causeEchecDe, delaisReprisePageProvider, relireSourcesDeLaPage;
+    show causeEchecDe, relireSourcesDeLaPage;
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart'
     show portNavigationCoranProvider;
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
@@ -174,6 +174,8 @@ class _MiseEnPagePilotable extends LayoutMadina15 {
     lecturesPar[numeroPage] = (lecturesPar[numeroPage] ?? 0) + 1;
     final Completer<void>? r = retenue;
     if (r != null) await r.future;
+    // La vraie erreur du chargeur, telle quelle.
+    // ignore: only_throw_errors
     if (pannesSur.contains(numeroPage)) throw _coupure;
     final Object? p = panne;
     // Les vraies erreurs du chargeur, telles quelles.
@@ -332,6 +334,7 @@ Future<void> _monter(
   ChargeurLivres? chargeur,
   List<Override> autres = const <Override>[],
   List<Duration> delaisReprise = const <Duration>[],
+  ThemeMode themeMode = ThemeMode.light,
 }) async {
   fixerVueCapture(tester, taille, 1);
   addTearDown(tester.view.reset);
@@ -369,6 +372,7 @@ Future<void> _monter(
         if (chargeur != null)
           chargeurLivresProvider.overrideWithValue(chargeur),
       ],
+      themeMode: themeMode,
     ),
   );
   for (int i = 0; i < 5; i++) {
@@ -2186,6 +2190,89 @@ void main() {
       });
     }
 
+    // Revue finale (04/12, points A, D et F) : l'attente pendant la reprise
+    // automatique et apres « Reessayer », a 390, 1280 et 1440 ; la double page
+    // relancee a 1280 ; la relance dans la salle ; le sombre.
+    for (final Size taille in const <Size>[
+      Size(390, 844),
+      Size(1280, 800),
+      Size(1440, 900),
+    ]) {
+      final int l = taille.width.toInt();
+      for (final ThemeMode theme in <ThemeMode>[
+        ThemeMode.light,
+        ThemeMode.dark,
+      ]) {
+        final String s = theme == ThemeMode.dark ? '_sombre' : '';
+        testWidgets('reprise automatique, attente $l$s', (
+          WidgetTester tester,
+        ) async {
+          final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable()
+            ..pannesSur.addAll(<int>{_page - 1, _page});
+          await _monter(
+            tester,
+            miseEnPage: miseEnPage,
+            taille: taille,
+            delaisReprise: AppDelais.reprisePage,
+            themeMode: theme,
+          );
+          await tester.pump(const Duration(seconds: 2));
+          await capturer(tester, 'reprise-attente_$l$s');
+          miseEnPage.pannesSur.clear();
+          await tester.pump(const Duration(seconds: 3));
+          await tester.pump(const Duration(milliseconds: 600));
+          await capturer(tester, 'reprise-reparee_$l$s');
+        });
+        testWidgets('lecteur relance, attente $l$s', (
+          WidgetTester tester,
+        ) async {
+          final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+            panne: _refus,
+          );
+          await _monter(
+            tester,
+            miseEnPage: miseEnPage,
+            taille: taille,
+            themeMode: theme,
+          );
+          await capturer(tester, 'relance-avant_$l$s');
+          miseEnPage.retenue = Completer<void>();
+          await tester.tap(find.text(_reessayer).first);
+          await _apresRelance(tester);
+          await capturer(tester, 'relance-attente_$l$s');
+        });
+        testWidgets('salle relance, attente $l$s', (WidgetTester tester) async {
+          final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+            panne: _refus,
+          );
+          await _monter(
+            tester,
+            miseEnPage: miseEnPage,
+            salle: true,
+            taille: taille,
+            themeMode: theme,
+          );
+          await capturer(tester, 'salle-relance-avant_$l$s');
+          miseEnPage.retenue = Completer<void>();
+          await tester.tap(find.text(_reessayer).first);
+          await _apresRelance(tester);
+          // L'attente de la salle est le squelette d'une page entiere, pale
+          // sur sa surface (PAGES-FLUIDES, deja sur `main`) : sa capture est un
+          // aplat sans valeur de preuve. Elle est prouvee par les tests
+          // `cleSquelette` ; on capture l'avant et l'arrivee.
+          expect(find.byKey(PageCoranSalle.cleSquelette), findsOneWidget);
+          miseEnPage
+            ..panne = null
+            ..retenue!.complete();
+          miseEnPage.retenue = null;
+          for (int i = 0; i < 5; i++) {
+            await tester.pump(const Duration(milliseconds: 200));
+          }
+          await capturer(tester, 'salle-relance-arrivee_$l$s');
+        });
+      }
+    }
+
     group('en arabe', () {
       // La langue se charge hors du `FakeAsync` de `testWidgets`.
       setUp(() => LocaleSettings.setLocale(AppLocale.ar));
@@ -2209,6 +2296,16 @@ void main() {
             taille: taille,
           );
           await capturer(tester, 'salle-hors-ligne_${l}_ar');
+        });
+        testWidgets('lecteur relance arabe $l', (WidgetTester tester) async {
+          final _MiseEnPagePilotable miseEnPage = _MiseEnPagePilotable(
+            panne: _refus,
+          );
+          await _monter(tester, miseEnPage: miseEnPage, taille: taille);
+          miseEnPage.retenue = Completer<void>();
+          await tester.tap(find.text(t.commun.reessayer).first);
+          await _apresRelance(tester);
+          await capturer(tester, 'relance-attente_${l}_ar');
         });
       }
     });

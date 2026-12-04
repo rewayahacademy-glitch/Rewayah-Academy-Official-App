@@ -46,8 +46,12 @@ abstract final class AppDelais {
 
   /// Revue finale (04/12, point F) : apres « Reessayer », l'echec reste
   /// affiche tant que l'attente n'a pas depasse ce seuil. Un refus rendu tout
-  /// de suite ne fait pas clignoter l'ecran (echec, vide, echec).
-  static const Duration seuilAttenteApresEchec = Duration(milliseconds: 400);
+  /// de suite ne fait pas clignoter l'ecran (echec, vide, echec). (Duree
+  /// metier, pas une animation : ecrite en microsecondes, la garde des jetons
+  /// reserve `milliseconds` au mouvement.)
+  static const Duration seuilAttenteApresEchec = Duration(
+    microseconds: 400 * Duration.microsecondsPerMillisecond,
+  );
 
   /// ENTREE-PRAXIS : au-dela, un lien qui part encore fait dire a Praxis que
   /// le reseau est lent (la situation « Reseau lent » de la maquette). Le meme

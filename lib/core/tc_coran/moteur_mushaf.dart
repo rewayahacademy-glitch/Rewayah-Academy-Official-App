@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Comme partout ailleurs : le type d'une famille de providers n'est pas
 // exporte par l'entree principale de Riverpod 3, il vit dans `misc.dart`.
@@ -24,11 +25,21 @@ final FutureProvider<List<SourateVM>> souratesCoranProvider =
       (Ref ref) => ref.watch(portCorpusCoranProvider).sourates(),
     );
 
+/// Les attentes de la reprise quand rien ne les regle : en production,
+/// [AppDelais.reprisePage].
+///
+/// **Reserve aux tests** : `test/flutter_test_config.dart` les vide pour toute
+/// la suite (un echec s'y dit tout de suite, aucun minuteur ne reste en
+/// attente) ; un test de la reprise donne ses delais par
+/// [delaisReprisePageProvider]. Jamais touche par l'application.
+@visibleForTesting
+List<Duration> delaisReprisePageParDefaut = AppDelais.reprisePage;
+
 /// Revue finale (04/12, point A) : les attentes avant chaque essai automatique
 /// de lecture d'une page ([AppDelais.reprisePage]). Un provider pour que les
 /// tests la reglent ; en production, la constante.
 final Provider<List<Duration>> delaisReprisePageProvider =
-    Provider<List<Duration>>((Ref ref) => AppDelais.reprisePage);
+    Provider<List<Duration>>((Ref ref) => delaisReprisePageParDefaut);
 
 /// La reprise automatique de Riverpod est coupee sur ces trois lectures : elle
 /// laisse l'echec affiche entre deux essais, un echec qui va disparaitre. La
