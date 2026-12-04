@@ -56,6 +56,7 @@ Widget _ecran({
   required bool ouverte,
   bool heureInconnue = false,
   bool tutoiement = false,
+  bool suitLeCours = true,
 }) => Scaffold(
   body: AvantSalle(
     ouvertureUtc: ouverte
@@ -68,6 +69,7 @@ Widget _ecran({
     heureSure: !heureInconnue,
     heureInconnue: heureInconnue,
     tutoiement: tutoiement,
+    suitLeCours: suitLeCours,
   ),
 );
 
@@ -164,6 +166,34 @@ void main() {
           );
           await stabiliser(tester);
           await capturer(tester, 'c1_avant_salle_${code}_${l}_6_hors_ligne_tu');
+          // Revue finale du pilote (04/12/2026, point 5) : salle ouverte,
+          // appareil hors ligne : l'essai, seul bouton plein.
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: true),
+              surcharges: _surcharges(horsLigne: true),
+            ),
+          );
+          await stabiliser(tester);
+          await capturer(
+            tester,
+            'c1_avant_salle_${code}_${l}_7_ouverte_hors_ligne',
+          );
+          // Revue finale du pilote (04/12/2026, point 3) : qui enseigne ou
+          // observe, son introduction et ses conseils.
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            hoteCapture(
+              _ecran(ouverte: false, suitLeCours: false),
+              surcharges: _surcharges(),
+            ),
+          );
+          await stabiliser(tester);
+          await capturer(
+            tester,
+            'c1_avant_salle_${code}_${l}_8_enseigne_observe',
+          );
           await tester.pumpWidget(const SizedBox());
         });
       }

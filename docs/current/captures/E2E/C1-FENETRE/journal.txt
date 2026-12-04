@@ -69,3 +69,10 @@ Images nouvelles, fr et ar, 412x915, 1280x800, 1440x900 :
 Les 30 images c1_avant_salle_*_{1..5}_* sont refaites : un seul bouton plein, l'action de l'instant. Avant T-5,
 « Essayer ma camera et mon micro » est plein ; des T-5, « Rejoindre la salle » est plein et l'essai passe en
 contour ; « Demander a entrer » est en contour.
+
+Revue adverse finale de 322c1a4d (pilote, 04/12/2026), 12 images ajoutees :
+  c1_avant_salle_{fr,ar}_*_7_ouverte_hors_ligne.png : salle ouverte, appareil hors ligne : l'essai seul bouton plein,
+                                              aucun « Rejoindre » (point 5). Au retour du reseau : etat 3 (Rejoindre plein,
+                                              essai en contour), prouve par test (avant_salle_test).
+  c1_avant_salle_{fr,ar}_*_8_enseigne_observe.png : qui enseigne ou observe : introduction et conseils de sa variante,
+                                              aucun conseil d'eleve (point 3).
