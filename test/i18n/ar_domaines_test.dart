@@ -182,6 +182,8 @@ const Map<String, int> _domaines = <String, int>{
   'guideCandidat': 5,
   // HORAIRES-MINUTES (03/12/2026) : l'heure a la minute (21:30), ses refus.
   'horairesMinutes': 4,
+  // VT-DEMANDE-RANG (03/12/2026) : « Ce creneau ouvre plus vite ».
+  'vtDemandeRang': 0,
 };
 
 /// Les domaines francais venus de ccr sans tranche arabe (reunion du 10/10) ;

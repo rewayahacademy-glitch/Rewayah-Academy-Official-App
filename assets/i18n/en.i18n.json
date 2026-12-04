@@ -9915,6 +9915,7 @@
         "fuseau": "Time zone of sessions",
         "fuseauIndisponible": "Not loaded",
         "fuseauAppareil": "This device's time",
+        "pays": "Country",
         "note": "This information is held by the academy. It cannot yet be changed from the app.",
         "modifier": "Edit my information",
         "enregistrer": "Save",
@@ -18102,15 +18103,15 @@
     },
     "presentation": {
       "titre": "What families see of you",
-      "phrase": "The families of your classes already see, as everywhere in the app, your title, first name, class language, photo and country if it is filled in. This setting only concerns the card tracking their request: you choose to also show your two countries and an introduction there, when you have entered them.",
-      "montrer": "Show my countries and my introduction on the tracking card",
+      "phrase": "The families of your classes already see your title, first name, class language and photo. This setting only concerns the card tracking their request: you choose to also show your country of residence and an introduction there, when you have entered them.",
+      "montrer": "Show my country of residence and my introduction on the tracking card",
       "paysOrigine": "Country of origin",
       "paysResidence": "Country of residence",
       "choisirPays": "Choose a country",
       "nonRenseigne": "Not provided",
       "mot": "My introduction",
       "motAide": "500 characters at most. Families read it exactly as you write it.",
-      "nonConfirme": "You have not confirmed this choice yet. Until you do, your countries and your introduction, if entered, are shown on the tracking card.",
+      "nonConfirme": "You have not confirmed this choice yet. Until you do, your country of residence and your introduction, if entered, are shown on the tracking card.",
       "enregistrer": "Save",
       "enregistre": "Saved.",
       "erreur": "Your choice is not confirmed: it may not have reached Rewayah. Try again in a moment.",
@@ -20952,5 +20953,8 @@
     "minuteRefusee": "The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.",
     "serveurSansMinute": "The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.",
     "doublonMinute": "A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days."
+  },
+  "vtDemandeRang": {
+    "ouvrePlusVite": "This time slot opens sooner"
   }
 }

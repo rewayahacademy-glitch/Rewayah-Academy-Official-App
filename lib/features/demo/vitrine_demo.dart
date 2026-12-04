@@ -71,13 +71,20 @@ class VitrineDemo implements PortVitrine {
     // La regle de nuit du moteur : aucune place avant 6 h ni apres 22 h.
     final int heure = voulue.clamp(6, 22);
     final CoteVitrine cote = fille ? CoteVitrine.filles : CoteVitrine.garcons;
-    CarteVitrine cellule(String id, List<int> j, int h, int n) => CarteVitrine(
+    CarteVitrine cellule(
+      String id,
+      List<int> j,
+      int h,
+      int n, {
+      bool ouvre = false,
+    }) => CarteVitrine(
       jeton: 'demo-$id',
       sorte: SorteCarteVitrine.cellule,
       etat: EtatCarteVitrine.place,
       langue: 'francais',
       cote: cote,
       nbEnseignants: n,
+      ouvrePlusVite: ouvre,
       creneaux: <CreneauVitrine>[
         for (final int x in j)
           CreneauVitrine(jour: x, heure: h, duree: 60, varieSelonSaison: fille),
@@ -104,7 +111,9 @@ class VitrineDemo implements PortVitrine {
       curseurSuivant: curseurSuite,
       cartes: <CarteVitrine>[
         cellule('a', triplet, heure, 12),
-        cellule('b', triplet, heure == 22 ? 21 : heure + 1, 9),
+        // VT-DEMANDE-RANG : d'autres familles ont deja demande ce creneau ;
+        // le voeu (a) reste devant.
+        cellule('b', triplet, heure == 22 ? 21 : heure + 1, 9, ouvre: true),
         cellule('c', triplet, heure == 6 ? 7 : heure - 1, 8),
       ],
     );
