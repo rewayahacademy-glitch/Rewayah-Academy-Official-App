@@ -138,6 +138,14 @@
         for (var i = 0; i < etat.ecouteurs.length; i++) etat.ecouteurs[i]();
       }
       etat.signaler = signaler;
+      // Revue finale du 04/12/2026 : ce chargement suit « Mettre a jour »
+      // (marque posee par lib/core/version/marque_mise_a_jour_web.dart juste
+      // avant le rechargement). La page dit « Mise a jour de l'application »
+      // des la premiere ligne et jusqu'a la premiere image, puis efface la
+      // marque.
+      var CLE_MISE_A_JOUR = 'rewayah.ouverture.miseAJour';
+      etat.miseAJourDemandee = false;
+      try { etat.miseAJourDemandee = window.sessionStorage.getItem(CLE_MISE_A_JOUR) === '1'; } catch (e) { /* sans marque */ }
       // Revue du 04/12/2026 : la langue de l'ouverture suit la regle de
       // Flutter (lib/core/preferences/preferences_locales.dart,
       // langueMemoriseeAuDemarrage, puis lib/core/i18n/langue_demarrage.dart) :
@@ -181,6 +189,7 @@
       };
       window.addEventListener('flutter-first-frame', function () {
         etat.premiereImage = true;
+        try { window.sessionStorage.removeItem(CLE_MISE_A_JOUR); } catch (e) { /* rien a effacer */ }
       }, { once: true });
       // Un script de Flutter qui ne se charge pas : echec tout de suite. Un
       // prechargement (<link>) qui echoue ne compte pas : le script est
@@ -756,6 +765,9 @@
       // l'application », t.chargementPraxis.titre) : le passage ne change pas
       // un mot.
       function liste() {
+        if (etat.miseAJourDemandee) {
+          return { cle: etat.codeFini ? 'recue' : 'maj', phrases: [T.miseAJour] };
+        }
         if (etat.codeFini) return { cle: 'recue', phrases: [T.ouverture] };
         if (etat.premiere) return { cle: 'premiere', phrases: [T.chargement, T.espace] };
         if (etat.nouvelle) {

@@ -37,6 +37,7 @@ import '../vivant/entree/gestes_praxis.dart';
 import '../vivant/entree/scene_entree.dart';
 import '../vivant/entree/scene_pleine.dart';
 import '../widgets/action_principale.dart';
+import 'marque_mise_a_jour.dart';
 import 'page_quittee.dart';
 
 /// Le temps le plus long que l'ecran de mise a jour attend Praxis avant de
@@ -183,6 +184,9 @@ class _EtatEcranMiseAJour extends State<EcranMiseAJourPraxis>
   }
 
   void _lancerRechargement() {
+    // L'ouverture HTML qui suit dira « Mise a jour de l'application » des sa
+    // premiere ligne (revue finale du 04/12/2026).
+    poserMarqueMiseAJour();
     widget.recharger();
     // Toujours la sans `pagehide` : le chargement est lent (ou refuse, sans
     // signal pour le savoir). L'ecran reste et propose de recharger.

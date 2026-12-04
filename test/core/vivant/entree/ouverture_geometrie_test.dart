@@ -264,4 +264,34 @@ void main() {
     // L'ancienne phrase, qui citait la connexion pour toute cause, est partie.
     expect(page, isNot(contains('vérifiez votre connexion.')));
   });
+
+  // Revue finale du 04/12/2026, point 6 : la marque « mise a jour demandee »,
+  // posee par Flutter avant le rechargement, lue par la page des sa premiere
+  // ligne, effacee a la premiere image.
+  test('mise a jour demandee : la meme cle des deux cotes, lue tot, effacee '
+      'a la premiere image', () {
+    final String page = File('web/index.html').readAsStringSync();
+    final String web = File('lib/core/version/marque_mise_a_jour_web.dart')
+        .readAsStringSync();
+    expect(web, contains("const String _cle = 'rewayah.ouverture.miseAJour';"));
+    expect(
+      page,
+      contains("var CLE_MISE_A_JOUR = 'rewayah.ouverture.miseAJour';"),
+    );
+    expect(
+      page,
+      contains(
+        "return { cle: etat.codeFini ? 'recue' : 'maj', phrases: [T.miseAJour] };",
+      ),
+    );
+    expect(
+      page,
+      contains('window.sessionStorage.removeItem(CLE_MISE_A_JOUR);'),
+    );
+    // Lue avant toute phrase : dans le premier script qui decrit l'etat.
+    expect(
+      page.indexOf('etat.miseAJourDemandee = window.sessionStorage'),
+      lessThan(page.indexOf('function liste()')),
+    );
+  });
 }

@@ -20,6 +20,7 @@ import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../theme/app_delais.dart';
 import '../theme/app_palette.dart';
+import '../version/marque_mise_a_jour.dart';
 import '../vivant/entree/gestes_praxis.dart';
 import '../vivant/entree/scene_entree.dart';
 import '../vivant/entree/scene_pleine.dart';
@@ -222,6 +223,11 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
   Timer? _minuterie;
   bool _prolonge = false;
 
+  /// Ce demarrage suit « Mettre a jour » (marque posee avant le
+  /// rechargement) : la meme phrase que l'ouverture HTML, « Mise a jour de
+  /// l'application », jusqu'a la fin (revue finale du 04/12/2026).
+  final bool _miseAJour = marqueMiseAJour();
+
   @override
   void initState() {
     super.initState();
@@ -281,7 +287,11 @@ class _EcranDemarrageState extends ConsumerState<EcranDemarrage> {
         key: _scene,
         libelle: t.chargementPraxis.scene,
         pied: PiedScenePraxis(
-          titre: _prolonge ? t.chargementPraxis.lent : t.chargementPraxis.titre,
+          titre: _prolonge
+              ? t.chargementPraxis.lent
+              : _miseAJour
+              ? t.chargementPraxis.miseAJourTitre
+              : t.chargementPraxis.titre,
           suite: _prolonge
               ? EtatSysteme(
                   nature: NatureEtat.chargementProlonge,
