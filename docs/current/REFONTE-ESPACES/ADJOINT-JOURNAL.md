@@ -350,3 +350,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 09:47Z : #813 4f5860e4 (26696606, f19a8e66 + fusion de d7d54016) : 13 contrôles verts, clean, 0 retard ; migration : commentaire seul ; typographie avantSalle juste. Signalée prête.
 
 - 09:48Z : #819 f76c1ced (827a1781 + fusion de d7d54016) : 13 contrôles verts, clean, 0 retard. Signalée prête.
+
+- 09:52Z : #830 fusionnée (main 77f59f6e). Les 7 prêtes ont 1 commit de retard. Conflits i18n (*.i18n.json, strings_*.g.dart, ar_domaines_test) pour #804, #805, #810, #813 : deux ajouts au même endroit, garder les deux, slang. Sans conflit : #814, #816, #818, #819 (merge simple). Proposé au pilote : fusions en série, ou dérogation à arbitrer.
