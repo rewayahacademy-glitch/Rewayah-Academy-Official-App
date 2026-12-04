@@ -384,3 +384,5 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 21:09Z : #806 (C7, brouillon, rien depuis le 03/12 23:28) en conflit avec 06fc3335 sur test/features/salle_test.dart. À signaler avec le résultat du déploiement.
 
 - 21:09Z : #834 (docs) fusionnée.
+
+- 21:10Z : #795 (plan d orchestration, brouillon) en conflit avec main sur CLAUDE.md (modifié par #834). À signaler avec le déploiement.
