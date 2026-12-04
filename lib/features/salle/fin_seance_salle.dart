@@ -386,7 +386,7 @@ class _CoucheFinSeanceEtat extends ConsumerState<CoucheFinSeance>
           child: ExcludeSemantics(
             child: BandeauAttention(
               titre: LibellesGroupe.insecable(
-                t0.compteTitre(secondes: secondes),
+                t0.compteTitre(n: secondes),
               ),
               message: t0.compteClasse,
               ton: TonEtat.avertissement,

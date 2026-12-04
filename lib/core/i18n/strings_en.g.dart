@@ -3809,9 +3809,12 @@ class _Traductions$salle$finSeance$en extends Traductions$salle$finSeance$fr {
 	// Translations
 	@override String get finieTitre => 'The session is over.';
 	@override String fermeA({required Object heure}) => 'The room closes at ${heure}.';
-	@override String get fermeDansCinqTitre => 'The room closes in 5 minutes';
+	@override String get fermeDansCinqTitre => 'The room closes in 5 minutes';
 	@override String fermeDansCinq({required Object heure}) => 'At ${heure}, the room closes for the whole class.';
-	@override String compteTitre({required Object secondes}) => 'The room closes in ${secondes} s';
+	@override String compteTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'The room closes in ${n} s',
+		other: 'The room closes in ${n} s',
+	);
 	@override String get compteEnseignant => 'Then your end-of-session screen opens.';
 	@override String get compteClasse => 'The session is ending.';
 	@override String get compteSemantique => 'The room closes in less than a minute.';
@@ -35352,9 +35355,9 @@ extension on TraductionsEn {
 			'salle.fermeture.seanceTermineeDetail' => 'The room is closed. You can go back to home.',
 			'salle.finSeance.finieTitre' => 'The session is over.',
 			'salle.finSeance.fermeA' => ({required Object heure}) => 'The room closes at ${heure}.',
-			'salle.finSeance.fermeDansCinqTitre' => 'The room closes in 5 minutes',
+			'salle.finSeance.fermeDansCinqTitre' => 'The room closes in 5 minutes',
 			'salle.finSeance.fermeDansCinq' => ({required Object heure}) => 'At ${heure}, the room closes for the whole class.',
-			'salle.finSeance.compteTitre' => ({required Object secondes}) => 'The room closes in ${secondes} s',
+			'salle.finSeance.compteTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'The room closes in ${n} s', other: 'The room closes in ${n} s', ), 
 			'salle.finSeance.compteEnseignant' => 'Then your end-of-session screen opens.',
 			'salle.finSeance.compteClasse' => 'The session is ending.',
 			'salle.finSeance.compteSemantique' => 'The room closes in less than a minute.',

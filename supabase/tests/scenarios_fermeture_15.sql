@@ -17,6 +17,14 @@
 --       (bornees a la fin prevue) ;
 --   F7  un entretien : rien n'est ecrit ;
 --   F8  ni anon ni authenticated n'executent les deux fonctions.
+--   F9  deux annonces de suite : une seule sortie du serveur par personne
+--       (revue du pilote du 04/12, point 5 ; le verrou de la seance
+--       ordonne deux appels simultanes de la meme facon) ;
+--   F10 deleteRoom en echec puis recommence une minute plus tard : le
+--       webhook de sortie qui arrive alors n'ecrit toujours rien (point 8) ;
+--   F11 le jeton d'un cours ne vit pas au-dela de l'heure de la coupure, et
+--       la reponse porte fin_prevue_a et coupure_a (point 6) ;
+--   F12 aucun jeton dans la derniere seconde avant la coupure (point 6).
 --
 -- Se rejoue sur un Postgres nu, apres stub_auth.sql et toutes les
 -- migrations. Tout est annule a la fin. Un echec leve 'F15 ROUGE : ...'.
@@ -228,6 +236,93 @@ begin
     raise exception 'F15 ROUGE F7 : une salle d''entretien ou inconnue a recu une ecriture';
   end if;
   raise notice 'F15 OK F7 : entretien et salle inconnue intouches';
+end $$;
+
+-- F9 : deux annonces de suite, une seule sortie par personne.
+do $$
+begin
+  perform public.annoncer_fermeture_salle('f15-salle-a');
+  perform public.annoncer_fermeture_salle('f15-salle-a');
+  if exists (select 1 from public.session_events
+              where session_id = 'f150a000-0000-4000-8000-00000000000a'
+                and source = 'server'
+              group by profile_id having count(*) > 1) then
+    raise exception 'F15 ROUGE F9 : deux sorties du serveur pour la meme personne';
+  end if;
+  if strpos(pg_get_functiondef('public.annoncer_fermeture_salle(text)'::regprocedure),
+            'pg_advisory_xact_lock') = 0 then
+    raise exception 'F15 ROUGE F9 : l''annonce n''est pas verrouillee par seance';
+  end if;
+  raise notice 'F15 OK F9 : une sortie du serveur par personne, appels verrouilles';
+end $$;
+
+-- F10 : la salle n'a pas pu etre fermee ; le passage suivant (une minute
+-- plus tard) la ferme, et le webhook arrive alors.
+do $$
+begin
+  if public.enregistrer_webhook_livekit('evt_f15_10', 'participant_left', 'f15-salle-a',
+       'f1500000-0000-4000-8000-000000000002', now() + interval '75 seconds', '{}'::jsonb) then
+    raise exception 'F15 ROUGE F10 : le webhook tardif a note l''eleve deconnecte';
+  end if;
+  raise notice 'F15 OK F10 : une fermeture recommencee ne note personne deconnecte';
+end $$;
+
+-- F11 et F12 : le jeton d'un cours.
+insert into auth.users (id, email) values
+  ('f1500000-0000-4000-8000-000000000011', 'f15-t11@example.test'),
+  ('f1500000-0000-4000-8000-000000000012', 'f15-t12@example.test');
+insert into public.profiles
+  (id, immutable_id, role, household_id, first_name, last_name, account_status, gender)
+values
+  ('f1500000-0000-4000-8000-000000000011', 'TEACH-F15-00011', 'teacher', null, 'Karim', 'Test', 'provisional_active', 'male'),
+  ('f1500000-0000-4000-8000-000000000012', 'TEACH-F15-00012', 'teacher', null, 'Nabil', 'Test', 'provisional_active', 'male');
+insert into public.teacher_profiles (profile_id, kyc_status) values
+  ('f1500000-0000-4000-8000-000000000011', 'approved'),
+  ('f1500000-0000-4000-8000-000000000012', 'approved');
+insert into public.sessions (id, teacher_id, started_at, ended_at, status, session_type)
+values
+  ('f150a000-0000-4000-8000-000000000011', 'f1500000-0000-4000-8000-000000000011',
+   now() - interval '50 minutes', now() - interval '5 minutes', 'in_progress', 'standard'),
+  ('f150a000-0000-4000-8000-000000000012', 'f1500000-0000-4000-8000-000000000012',
+   now() - interval '75 minutes', now() - interval '15 minutes' + interval '500 milliseconds',
+   'in_progress', 'standard');
+update public.video_config set token_ttl_seconds = 3600;
+
+do $$
+declare
+  v jsonb;
+  v_coupure timestamptz := (select ended_at + make_interval(mins => public.app_config_int('grace_after_end_minutes', 15))
+                              from public.sessions where id = 'f150a000-0000-4000-8000-000000000011');
+begin
+  v := public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000011',
+         'f1500000-0000-4000-8000-000000000011', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+  if (v->>'expire_le')::timestamptz is distinct from v_coupure then
+    raise exception 'F15 ROUGE F11 : le jeton vit jusqu''a %, la coupure est a %', v->>'expire_le', v_coupure;
+  end if;
+  if (v->>'ttl_seconds')::int > 600 then
+    raise exception 'F15 ROUGE F11 : ttl % s au-dela de la coupure', v->>'ttl_seconds';
+  end if;
+  if (v->>'coupure_a')::timestamptz is distinct from v_coupure
+     or (v->>'fin_prevue_a')::timestamptz is distinct from
+        (select ended_at from public.sessions where id = 'f150a000-0000-4000-8000-000000000011') then
+    raise exception 'F15 ROUGE F11 : fin_prevue_a % et coupure_a % absentes ou fausses',
+      v->>'fin_prevue_a', v->>'coupure_a';
+  end if;
+  raise notice 'F15 OK F11 : jeton borne a l''heure de la coupure, heures servies pour la seance';
+end $$;
+
+do $$
+begin
+  begin
+    perform public.autoriser_jeton_video('f150a000-0000-4000-8000-000000000012',
+              'f1500000-0000-4000-8000-000000000012', 'wss://f15.cloud.test', 'wss://f15.auto.test');
+    raise exception 'F15 ROUGE F12 : un jeton signe dans la derniere seconde';
+  exception when check_violation then
+    if sqlerrm <> 'salle fermee' then
+      raise exception 'F15 ROUGE F12 : refus inattendu : %', sqlerrm;
+    end if;
+  end;
+  raise notice 'F15 OK F12 : aucun jeton dans la derniere seconde';
 end $$;
 
 -- F8 : les droits.

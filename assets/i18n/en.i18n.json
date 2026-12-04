@@ -1067,9 +1067,12 @@
     "finSeance": {
       "finieTitre": "The session is over.",
       "fermeA": "The room closes at {heure}.",
-      "fermeDansCinqTitre": "The room closes in 5 minutes",
+      "fermeDansCinqTitre": "The room closes in 5\u00a0minutes",
       "fermeDansCinq": "At {heure}, the room closes for the whole class.",
-      "compteTitre": "The room closes in {secondes} s",
+      "compteTitre(plural)": {
+        "one": "The room closes in {n}\u00a0s",
+        "other": "The room closes in {n}\u00a0s"
+      },
       "compteEnseignant": "Then your end-of-session screen opens.",
       "compteClasse": "The session is ending.",
       "compteSemantique": "The room closes in less than a minute.",

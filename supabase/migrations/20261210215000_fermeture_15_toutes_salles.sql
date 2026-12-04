@@ -26,6 +26,16 @@
 --      fermeture annoncee (`server`) depuis moins de 30 s n'est pas ecrit (doublon) ;
 --    - etat_presence : un dernier `left` de source `server` se lit `sortie`, comme `user_action`, jamais
 --      `en_reconnexion` ni `deconnectee`.
+--    Revue du pilote du 04/12 : le `left` du webhook qui suit une fermeture annoncee (`server`) n'est jamais
+--    ecrit tant que la personne n'est pas rentree, meme longtemps apres (un `deleteRoom` en echec est
+--    recommence au passage suivant, une minute plus tard) ; la regle des 30 s reste pour `user_action`.
+-- 6. autoriser_jeton_video (revue du pilote du 04/12, point 6) : pour un cours, le jeton ne vit pas au-dela
+--    de l'heure de la coupure (fin prevue + depassement), et aucun jeton n'est signe dans sa derniere
+--    seconde ; la reponse porte `fin_prevue_a` et `coupure_a`, l'heure que l'application affiche (une seule
+--    source, servie pour la seance, sans dependre de la Classe). La porte « salle fermee » existait deja.
+--
+-- REJOUABLE (revue du pilote du 04/12) : CREATE OR REPLACE, retouches qui se reconnaissent deja faites,
+-- tache deja elargie laissee telle quelle. Rejouee deux fois de suite sur un Postgres nu.
 --
 -- Minutes de presence : inchangees. private.presence_temps_reel borne chaque presence a la fin prevue
 -- (least(maintenant, fin prevue), ou la fin financiere bornee a fin + grace : PAIE-FENETRE, 20261124900000).
@@ -43,7 +53,7 @@
 -- Ne depend pas de C1 (#813) : le depassement est lu dans app_config (`grace_after_end_minutes`, 15 en
 -- production, relu le 03/12/2026) ; C1 le borne de 0 a 15.
 
-CREATE FUNCTION pg_temp.remplacer(p_f pg_catalog.regprocedure, p_avant text, p_apres text, p_n integer)
+CREATE OR REPLACE FUNCTION pg_temp.remplacer(p_f pg_catalog.regprocedure, p_avant text, p_apres text, p_n integer)
 RETURNS void
 LANGUAGE plpgsql
 AS $function$
@@ -68,7 +78,7 @@ $function$;
 -- ------------------------------------------------------------------
 -- 1. Quand la tache doit passer
 -- ------------------------------------------------------------------
-CREATE FUNCTION private.fermeture_salles_a_passer(p_maintenant timestamptz)
+CREATE OR REPLACE FUNCTION private.fermeture_salles_a_passer(p_maintenant timestamptz)
 RETURNS boolean
 LANGUAGE sql
 STABLE
@@ -102,7 +112,7 @@ CREATE INDEX IF NOT EXISTS sessions_fin_prevue_cours_idx
 -- ------------------------------------------------------------------
 -- 4. La fermeture annoncee par le serveur
 -- ------------------------------------------------------------------
-CREATE FUNCTION public.annoncer_fermeture_salle(p_room_name text)
+CREATE OR REPLACE FUNCTION public.annoncer_fermeture_salle(p_room_name text)
 RETURNS integer
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -123,6 +133,12 @@ BEGIN
   IF v_seance IS NULL THEN
     RETURN 0;  -- salle inconnue, entretien ou reunion : rien n'est ecrit
   END IF;
+
+  -- Deux verifications au meme instant (tache, application, webhook) passent
+  -- l'une apres l'autre : la seconde lit la sortie de la premiere et n'ecrit
+  -- rien (revue du pilote du 04/12, point 5).
+  PERFORM pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('annoncer_fermeture_salle:' || v_seance::text, 0));
 
   -- Chaque personne dont le dernier evenement d'entree ou de sortie est une
   -- entree : elle est dans la salle que le serveur va fermer.
@@ -155,8 +171,51 @@ COMMENT ON FUNCTION public.annoncer_fermeture_salle(text) IS
 -- ------------------------------------------------------------------
 SELECT pg_temp.remplacer(
   'public.enregistrer_webhook_livekit(text,text,text,uuid,timestamptz,jsonb)'::pg_catalog.regprocedure,
-  $a$and e.source = 'user_action'$a$,
-  $a$and e.source in ('user_action', 'server')$a$,
+  $a$       and e.source = 'user_action'
+       and e.server_ts > p_server_ts - interval '30 seconds'$a$,
+  $a$       and ((e.source = 'user_action'
+             and e.server_ts > p_server_ts - interval '30 seconds')
+            -- FERMETURE-15 : une fermeture annoncee par le serveur vaut
+            -- jusqu'a ce que la personne rentre.
+            or (e.source = 'server'
+                and not exists (select 1 from public.session_events j
+                                 where j.session_id = v_session_id
+                                   and j.profile_id = p_profile_id
+                                   and j.event_type = 'joined'
+                                   and j.server_ts > e.server_ts)))$a$,
+  1);
+
+SELECT pg_temp.remplacer(
+  'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure,
+  $a$    v_expire := now() + make_interval(secs => v_ttl);
+  end if;
+$a$,
+  $a$    v_expire := now() + make_interval(secs => v_ttl);
+  end if;
+  -- FERMETURE-15 (04/12/2026) : le jeton d'un cours ne vit pas au-dela de
+  -- l'heure de la coupure ; LiveKit recreerait sinon la salle fermee a la
+  -- connexion suivante. Aucun jeton dans la derniere seconde.
+  if v_seance.session_type in ('standard', 'child') then
+    v_expire := least(v_expire, v_seance.ended_at + make_interval(mins => v_grace));
+    if v_expire < now() + interval '1 second' then
+      raise exception 'salle fermee' using errcode = 'check_violation';
+    end if;
+  end if;
+$a$,
+  1);
+
+SELECT pg_temp.remplacer(
+  'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure,
+  $a$    'expire_le', v_expire,
+$a$,
+  $a$    'expire_le', v_expire,
+    -- FERMETURE-15 : l'heure de la fin prevue et celle de la coupure, pour la
+    -- seance ; l'application n'en invente aucune. Pas de coupure pour un
+    -- entretien ni une reunion : le serveur ne les ferme pas.
+    'fin_prevue_a', v_seance.ended_at,
+    'coupure_a', case when v_seance.session_type in ('standard', 'child')
+                      then v_seance.ended_at + make_interval(mins => v_grace) end,
+$a$,
   1);
 
 SELECT pg_temp.remplacer(
@@ -265,12 +324,19 @@ BEGIN
   END IF;
   IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(
        'public.enregistrer_webhook_livekit(text,text,text,uuid,timestamptz,jsonb)'::pg_catalog.regprocedure),
-       $a$and e.source in ('user_action', 'server')$a$) = 0 THEN
+       $a$or (e.source = 'server'$a$) = 0 THEN
     RAISE EXCEPTION 'FERMETURE-15 : enregistrer_webhook_livekit non retouchee';
   END IF;
   IF pg_catalog.strpos(pg_catalog.pg_get_functiondef('public.etat_presence(uuid,uuid)'::pg_catalog.regprocedure),
        $a$v_dernier_source in ('user_action', 'server')$a$) = 0 THEN
     RAISE EXCEPTION 'FERMETURE-15 : etat_presence non retouchee';
+  END IF;
+  IF pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure), $a$'coupure_a'$a$) = 0
+     OR pg_catalog.strpos(pg_catalog.pg_get_functiondef(
+       'public.autoriser_jeton_video(uuid,uuid,text,text)'::pg_catalog.regprocedure),
+       $a$v_expire := least(v_expire, v_seance.ended_at$a$) = 0 THEN
+    RAISE EXCEPTION 'FERMETURE-15 : autoriser_jeton_video non retouchee';
   END IF;
   IF pg_catalog.to_regclass('public.sessions_fin_prevue_cours_idx') IS NULL THEN
     RAISE EXCEPTION 'FERMETURE-15 : index sessions_fin_prevue_cours_idx absent';

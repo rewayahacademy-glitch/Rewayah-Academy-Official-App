@@ -1,6 +1,7 @@
 // Le point de bascule de l'ADR-001.
 //
 //   { session_id, eleve_id? }  ->  { ws_url, token, room_name, provider, capabilities, expire_le,
+//                                    fin_prevue_a, coupure_a,
 //                                    publication_differee }
 //   { session_id, eleve_id?, action: 'retablir_publication' }
 //                               ->  { retabli, publication_differee, enseignant_present }
@@ -348,6 +349,14 @@ Deno.serve(async (requete: Request) => {
     provider: autorisation.provider,
     role: autorisation.role,
     expire_le: (data as Record<string, unknown>).expire_le,
+    // FERMETURE-15 (revue du pilote du 04/12) : la fin prevue et l'heure de
+    // la coupure de CETTE seance, servies par la base (`autoriser_jeton_video`,
+    // fin prevue + `grace_after_end_minutes`). L'application y lit le chrono,
+    // la cloche, l'avertissement et le compte a rebours, sans dependre de la
+    // Classe ni d'une valeur par defaut. Absentes tant que la migration
+    // 20261210215000 n'est pas installee.
+    fin_prevue_a: (data as Record<string, unknown>).fin_prevue_a ?? null,
+    coupure_a: (data as Record<string, unknown>).coupure_a ?? null,
     // Les droits decides par la base : ceux que l'eleve a, ou qu'il aura.
     // Ils ne changent pas de sens, pour qu'une application pas encore mise a
     // jour garde son bouton (le serveur LiveKit, lui, refuse la publication

@@ -4621,9 +4621,16 @@ class _Traductions$salle$finSeance$ar extends Traductions$salle$finSeance$fr {
 	// Translations
 	@override String get finieTitre => 'انتهت الحصة.';
 	@override String fermeA({required Object heure}) => 'تُغلق القاعة الساعة ⁨${heure}⁩.';
-	@override String get fermeDansCinqTitre => 'تُغلق القاعة بعد 5 دقائق';
+	@override String get fermeDansCinqTitre => 'تُغلق القاعة بعد 5 دقائق';
 	@override String fermeDansCinq({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للجميع.';
-	@override String compteTitre({required Object secondes}) => 'تُغلق القاعة بعد ⁨${secondes}⁩ ثانية';
+	@override String compteTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'تُغلق القاعة الآن',
+		one: 'تُغلق القاعة بعد ثانية واحدة',
+		two: 'تُغلق القاعة بعد ثانيتين',
+		few: 'تُغلق القاعة بعد ⁨${n}⁩ ثوانٍ',
+		many: 'تُغلق القاعة بعد ⁨${n}⁩ ثانيةً',
+		other: 'تُغلق القاعة بعد ⁨${n}⁩ ثانية',
+	);
 	@override String get compteEnseignant => 'بعدها تُفتح شاشة نهاية الحصة.';
 	@override String get compteClasse => 'الحصة تنتهي.';
 	@override String get compteSemantique => 'تُغلق القاعة بعد أقل من دقيقة.';
@@ -37047,9 +37054,9 @@ extension on TraductionsAr {
 			'salle.fermeture.seanceTermineeDetail' => 'أُغلقت القاعة. يمكنك العودة إلى الصفحة الرئيسية.',
 			'salle.finSeance.finieTitre' => 'انتهت الحصة.',
 			'salle.finSeance.fermeA' => ({required Object heure}) => 'تُغلق القاعة الساعة ⁨${heure}⁩.',
-			'salle.finSeance.fermeDansCinqTitre' => 'تُغلق القاعة بعد 5 دقائق',
+			'salle.finSeance.fermeDansCinqTitre' => 'تُغلق القاعة بعد 5 دقائق',
 			'salle.finSeance.fermeDansCinq' => ({required Object heure}) => 'في الساعة ⁨${heure}⁩ تُغلق القاعة للجميع.',
-			'salle.finSeance.compteTitre' => ({required Object secondes}) => 'تُغلق القاعة بعد ⁨${secondes}⁩ ثانية',
+			'salle.finSeance.compteTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n, zero: 'تُغلق القاعة الآن', one: 'تُغلق القاعة بعد ثانية واحدة', two: 'تُغلق القاعة بعد ثانيتين', few: 'تُغلق القاعة بعد ⁨${n}⁩ ثوانٍ', many: 'تُغلق القاعة بعد ⁨${n}⁩ ثانيةً', other: 'تُغلق القاعة بعد ⁨${n}⁩ ثانية', ), 
 			'salle.finSeance.compteEnseignant' => 'بعدها تُفتح شاشة نهاية الحصة.',
 			'salle.finSeance.compteClasse' => 'الحصة تنتهي.',
 			'salle.finSeance.compteSemantique' => 'تُغلق القاعة بعد أقل من دقيقة.',

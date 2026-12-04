@@ -346,7 +346,7 @@ void main() {
       expect(find.byKey(CoucheFinSeance.cleCompteFort), findsNothing);
       expect(
         find.text(
-          LibellesGroupe.insecable(t.salle.finSeance.compteTitre(secondes: 30)),
+          LibellesGroupe.insecable(t.salle.finSeance.compteTitre(n: 30)),
         ),
         findsOneWidget,
       );

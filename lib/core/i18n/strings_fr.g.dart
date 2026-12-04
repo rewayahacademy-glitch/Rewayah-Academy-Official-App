@@ -7285,13 +7285,16 @@ class Traductions$salle$finSeance$fr {
 	String fermeA({required Object heure}) => 'La salle ferme à ${heure}.';
 
 	/// fr: 'La salle ferme dans 5 minutes'
-	String get fermeDansCinqTitre => 'La salle ferme dans 5 minutes';
+	String get fermeDansCinqTitre => 'La salle ferme dans 5 minutes';
 
 	/// fr: 'À {heure}, la salle se ferme pour toute la classe.'
 	String fermeDansCinq({required Object heure}) => 'À ${heure}, la salle se ferme pour toute la classe.';
 
-	/// fr: 'La salle ferme dans {secondes} s'
-	String compteTitre({required Object secondes}) => 'La salle ferme dans ${secondes} s';
+	/// fr: '(one) {La salle ferme dans {n} s} (other) {La salle ferme dans {n} s}'
+	String compteTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'La salle ferme dans ${n} s',
+		other: 'La salle ferme dans ${n} s',
+	);
 
 	/// fr: 'Ensuite, votre écran de fin de séance s'ouvre.'
 	String get compteEnseignant => 'Ensuite, votre écran de fin de séance s\'ouvre.';
@@ -68841,9 +68844,9 @@ extension on Traductions {
 			'salle.fermeture.seanceTermineeDetail' => 'La salle est fermée. Vous pouvez revenir à l\'accueil.',
 			'salle.finSeance.finieTitre' => 'La séance est finie.',
 			'salle.finSeance.fermeA' => ({required Object heure}) => 'La salle ferme à ${heure}.',
-			'salle.finSeance.fermeDansCinqTitre' => 'La salle ferme dans 5 minutes',
+			'salle.finSeance.fermeDansCinqTitre' => 'La salle ferme dans 5 minutes',
 			'salle.finSeance.fermeDansCinq' => ({required Object heure}) => 'À ${heure}, la salle se ferme pour toute la classe.',
-			'salle.finSeance.compteTitre' => ({required Object secondes}) => 'La salle ferme dans ${secondes} s',
+			'salle.finSeance.compteTitre' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'La salle ferme dans ${n} s', other: 'La salle ferme dans ${n} s', ), 
 			'salle.finSeance.compteEnseignant' => 'Ensuite, votre écran de fin de séance s\'ouvre.',
 			'salle.finSeance.compteClasse' => 'La séance se termine.',
 			'salle.finSeance.compteSemantique' => 'La salle ferme dans moins d\'une minute.',
