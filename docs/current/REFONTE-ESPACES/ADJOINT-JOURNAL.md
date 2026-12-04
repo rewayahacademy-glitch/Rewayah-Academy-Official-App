@@ -409,3 +409,8 @@ Règle du pilote : un lot n'est vert qu'une fois tous ses jobs terminés et vér
 - 22:21Z : #838 02c78c6e LIVRABLE (clean, 13 contrôles verts, lot 2 réparé). Signalée.
 
 - 22:21Z : #838 fusionnée. Contrôle du déploiement programmé à 22:33Z.
+
+## 04/12 22:36Z
+- f32bb1d9 (#838) : Vercel success (22:28Z), Edge Functions success.
+- #839 : description FAUSSE (« aucune migration ») ; contient 20261210218000_relance_inscriptions_04_12.sql, déjà installée en production (22:18Z), 11 courriels réels envoyés à 22:19Z. Rejouer est sans danger (cle_idempotence UNIQUE, ON CONFLICT DO NOTHING). Signalé au pilote.
+- #840 : conflit .g.dart ; migration 20261210216000 sans DELETE/DROP/TRUNCATE. #841 : brouillon, sans supabase. Abonné aux trois.
