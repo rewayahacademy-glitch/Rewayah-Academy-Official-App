@@ -138,6 +138,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vitrine$en vitrine = _Traductions$vitrine$en._(_root);
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
 	@override late final _Traductions$avantSalle$en avantSalle = _Traductions$avantSalle$en._(_root);
+	@override late final _Traductions$horairesMinutes$en horairesMinutes = _Traductions$horairesMinutes$en._(_root);
 }
 
 // Path: commun
@@ -2923,6 +2924,20 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	@override String get conseilTitre => 'Praxis\'s tip';
 	@override String get conseilSuivant => 'Next tip';
 	@override late final _Traductions$avantSalle$conseils$en conseils = _Traductions$avantSalle$conseils$en._(_root);
+}
+
+// Path: horairesMinutes
+class _Traductions$horairesMinutes$en extends Traductions$horairesMinutes$fr {
+	_Traductions$horairesMinutes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get indice => 'For example 21:30';
+	@override String get invalide => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.';
+	@override String get minuteRefusee => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.';
+	@override String get serveurSansMinute => 'The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.';
+	@override String get doublonMinute => 'A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days.';
 }
 
 // Path: commun.langue
@@ -51376,6 +51391,11 @@ extension on TraductionsEn {
 			'avantSalle.conseils.voixHaute' => 'Reciting aloud what you revise helps you remember it.',
 			'avantSalle.conseils.deMemoire' => 'Reciting from memory, without looking, helps you remember better than rereading.',
 			'avantSalle.conseils.sommeil' => 'Sleep helps fix what you learned during the day.',
+			'horairesMinutes.indice' => 'For example 21:30',
+			'horairesMinutes.invalide' => 'Type the hour and its minutes (00, 15, 30 or 45), for example 21:30.',
+			'horairesMinutes.minuteRefusee' => 'The server only accepts the minutes 00, 15, 30 or 45. Choose one of them.',
+			'horairesMinutes.serveurSansMinute' => 'The server does not accept minutes yet. Choose a whole hour, for example 21:00, or try again later.',
+			'horairesMinutes.doublonMinute' => 'A time slot already exists on these days within the same hour. Minutes do not yet tell two slots of the same hour apart: remove the other one first, or change the days.',
 			_ => null,
 		};
 	}
