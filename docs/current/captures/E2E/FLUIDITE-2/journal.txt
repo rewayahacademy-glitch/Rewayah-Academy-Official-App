@@ -21,3 +21,40 @@ fenetre entiere, regle DEFIL-FEUILLE-bis existante). Clair et sombre.
 Ce que ces images ne prouvent pas : le mouvement (une image fixe ne montre pas l'animation du clavier
 ni de la hauteur ; c'est test/widgets/feuille_fluidite_test.dart qui le mesure image par image), ni le
 rendu sur le telephone du directeur ou dans la PWA (non teste ici).
+
+----------------------------------------------------------------------------------------------------
+Revue finale de #821 (pilote, 04/12/2026, point 2) : chaque feuille touchee, a 412 et a 1280, montee
+par son vrai chemin (page ou geste qui l'ouvre), theme clair. Commande :
+  CAPTURE_DIR=docs/current/captures/E2E/FLUIDITE-2 \
+    flutter test test/capture/fluidite_2_feuilles_capture_test.dart
+  (navigation du Coran a 1280 : test/features/sommaire_sourates_lecteurs_test.dart, clair et sombre)
+Donnees : faux du depot (noms fictifs), aucune donnee personnelle reelle.
+
+  fluidite2_partage_{1_ouverte,2_aucun}_*            exceptions de partage (reglage_partage) : la
+                                                      recherche est l'en-tete fixe ; « zzz » : la
+                                                      feuille garde sa hauteur.
+  fluidite2_exception_pause_{1,2,3}_*                 pause d'exception : recherche fixe, resultats,
+                                                      puis l'eleve choisi (recherche partie ; au
+                                                      telephone, la feuille redescend).
+  fluidite2_rattacher_{1,2,3}_*                       rattacher a une autre famille : champ et
+                                                      « Chercher une famille » fixes, familles, puis
+                                                      famille choisie (au telephone, la feuille
+                                                      redescend).
+  fluidite2_presentation_familles_{1,2}_*             pays de residence de l'enseignant.
+  fluidite2_avis_public_{1,2}_*                       pays de l'avis public.
+  fluidite2_coordonnees_1_ouverte_*                   pays du compte (Recevoir mes paiements).
+  fluidite2_pays_versement_{1_ouvert,2_recherche}_*   panneau du versement du candidat.
+  fluidite2_navigation_coran_*_1280_*                 « Aller a » du Coran a 1280.
+
+Lu sur les images, avant le commit :
+- A 1280, toutes les boites a hauteur pleine sont la fenetre entiere des l'ouverture (point 4) ; la
+  boite reste a cette forme apres le choix (regle DEFIL-FEUILLE-bis, a sens unique).
+- DEFAUT VU, NON CORRIGE : pays_versement_2_recherche (412 et 1280). La recherche du pays est la
+  deuxieme question d'un formulaire (composant ChoixAvecRecherche, dans le corps) : apres la
+  frappe, le champ est en bas de l'ecran et les pays trouves (Ghana) sont sous le bord, il faut
+  defiler pour les voir. Le fixer en en-tete changerait l'ordre des questions : a trancher.
+- partage_2_aucun : une recherche sans resultat dit « Cette classe n'a encore aucun eleve » (texte
+  d'avant ce lot, faux pour une recherche) : signale, non corrige ici.
+
+Ce que ces images ne prouvent pas : le mouvement, le clavier (aucun clavier dans ces rendus), le
+rendu sur un telephone ou dans la PWA.

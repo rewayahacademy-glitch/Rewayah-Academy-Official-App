@@ -106,90 +106,103 @@ void main() {
     // Arbitrage du pilote (04/12/2026, #821) : une feuille du bas est sa
     // propre page ; au-dessus de son defilement, seuls le titre et UNE ligne
     // (le champ). L'aide du champ ouvre la partie qui defile.
-    for (final ThemeMode theme in <ThemeMode>[
-      ThemeMode.light,
-      ThemeMode.dark,
+    // Revue finale de #821 (point 2) : aussi a 1280, ou la feuille est la
+    // boite du bureau devenue la fenetre entiere.
+    for (final (String l, Size taille) in <(String, Size)>[
+      ('412', const Size(412, 915)),
+      ('1280', const Size(1280, 800)),
     ]) {
-      final String nom = theme == ThemeMode.light ? 'clair' : 'sombre';
-      testWidgets('412 $nom : au-dessus du defilement, le titre et le champ '
-          'seulement ; l aide est la premiere ligne qui defile', (
-        WidgetTester tester,
-      ) async {
-        fixerVueCapture(tester, const Size(412, 915), 1);
-        await tester.pumpWidget(
-          hoteCapture(
-            _hote(
-              (BuildContext c) =>
-                  FeuilleNavigationCoran.ouvrir(c, onAller: (int _) {}),
+      for (final ThemeMode theme in <ThemeMode>[
+        ThemeMode.light,
+        ThemeMode.dark,
+      ]) {
+        final String nom = theme == ThemeMode.light ? 'clair' : 'sombre';
+        testWidgets('$l $nom : au-dessus du defilement, le titre et le champ '
+            'seulement ; l aide est la premiere ligne qui defile', (
+          WidgetTester tester,
+        ) async {
+          fixerVueCapture(tester, taille, 1);
+          await tester.pumpWidget(
+            hoteCapture(
+              _hote(
+                (BuildContext c) =>
+                    FeuilleNavigationCoran.ouvrir(c, onAller: (int _) {}),
+              ),
+              surcharges: _surcharges,
+              themeMode: theme,
             ),
-            surcharges: _surcharges,
-            themeMode: theme,
-          ),
-        );
-        await tester.tap(find.byKey(_ouvrir));
-        await stabiliser(tester);
+          );
+          await tester.tap(find.byKey(_ouvrir));
+          await stabiliser(tester);
 
-        final Finder feuille = find.byType(AppBottomSheet);
-        final Finder defilement = find.descendant(
-          of: feuille,
-          matching: find.byType(SingleChildScrollView),
-        );
-        expect(defilement, findsOneWidget);
-        // Tous les textes de la feuille hors du defilement.
-        final Set<String> fixes = <String>{
-          for (final Element e
-              in find
-                  .descendant(of: feuille, matching: find.byType(Text))
-                  .evaluate())
-            if (find
-                .descendant(of: defilement, matching: find.byWidget(e.widget))
-                .evaluate()
-                .isEmpty)
-              (e.widget as Text).data ?? '',
-        };
-        expect(fixes, <String>{
-          t.tc.coran.navigation.titre,
-          t.tc.coran.navigation.champ,
+          final Finder feuille = find.byType(AppBottomSheet);
+          final Finder defilement = find.descendant(
+            of: feuille,
+            matching: find.byType(SingleChildScrollView),
+          );
+          expect(defilement, findsOneWidget);
+          // Tous les textes de la feuille hors du defilement.
+          final Set<String> fixes = <String>{
+            for (final Element e
+                in find
+                    .descendant(of: feuille, matching: find.byType(Text))
+                    .evaluate())
+              if (find
+                  .descendant(of: defilement, matching: find.byWidget(e.widget))
+                  .evaluate()
+                  .isEmpty)
+                (e.widget as Text).data ?? '',
+          };
+          expect(fixes, <String>{
+            t.tc.coran.navigation.titre,
+            t.tc.coran.navigation.champ,
+          });
+          final Finder champ = find.byType(TextField);
+          expect(
+            find.descendant(of: defilement, matching: champ),
+            findsNothing,
+          );
+          // L'aide : meme texte, dans le defilement, juste sous le champ.
+          final Finder aide = find.byKey(FeuilleNavigationCoran.indiceKey);
+          expect(
+            find.descendant(of: defilement, matching: aide),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: aide,
+              matching: find.text(t.tc.coran.navigation.indice),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            tester.getTopLeft(aide).dy,
+            greaterThan(tester.getBottomLeft(champ).dy),
+          );
+          if (dossierCapture != null) {
+            await capturer(
+              tester,
+              'fluidite2_navigation_coran_1_ouverte_${l}_$nom',
+            );
+          }
+          // On fait defiler : l'aide part avec la liste, le champ reste.
+          final double hautChamp = tester.getTopLeft(champ).dy;
+          await tester.drag(defilement, const Offset(0, -300));
+          await stabiliser(tester);
+          expect(tester.getTopLeft(champ).dy, hautChamp);
+          expect(
+            tester.getTopLeft(aide).dy,
+            lessThan(tester.getBottomLeft(champ).dy),
+          );
+          if (dossierCapture != null) {
+            await capturer(
+              tester,
+              'fluidite2_navigation_coran_2_defile_${l}_$nom',
+            );
+          }
+          expect(tester.takeException(), isNull);
         });
-        final Finder champ = find.byType(TextField);
-        expect(find.descendant(of: defilement, matching: champ), findsNothing);
-        // L'aide : meme texte, dans le defilement, juste sous le champ.
-        final Finder aide = find.byKey(FeuilleNavigationCoran.indiceKey);
-        expect(find.descendant(of: defilement, matching: aide), findsOneWidget);
-        expect(
-          find.descendant(
-            of: aide,
-            matching: find.text(t.tc.coran.navigation.indice),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          tester.getTopLeft(aide).dy,
-          greaterThan(tester.getBottomLeft(champ).dy),
-        );
-        if (dossierCapture != null) {
-          await capturer(
-            tester,
-            'fluidite2_navigation_coran_1_ouverte_412_$nom',
-          );
-        }
-        // On fait defiler : l'aide part avec la liste, le champ reste.
-        final double hautChamp = tester.getTopLeft(champ).dy;
-        await tester.drag(defilement, const Offset(0, -300));
-        await stabiliser(tester);
-        expect(tester.getTopLeft(champ).dy, hautChamp);
-        expect(
-          tester.getTopLeft(aide).dy,
-          lessThan(tester.getBottomLeft(champ).dy),
-        );
-        if (dossierCapture != null) {
-          await capturer(
-            tester,
-            'fluidite2_navigation_coran_2_defile_412_$nom',
-          );
-        }
-        expect(tester.takeException(), isNull);
-      });
+      }
     }
 
     testWidgets('la derniere sourate s atteint en defilant la feuille, et '
