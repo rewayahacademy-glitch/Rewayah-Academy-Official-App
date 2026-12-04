@@ -1099,8 +1099,13 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       mode: AppMetriques.of(context).mode,
       presence: ref.read(presenceSeanceProvider(widget.seanceId)).value,
       monProfil: ref.read(sessionProvider).profileId,
-      // UX-043 : le serveur a dit la seance terminee.
-      fin: FinSeance(finA: fin ?? DateTime.now(), cahierACompleter: true),
+      // UX-043 : le serveur a dit la seance terminee. Arbitrage du pilote du
+      // 04/12, 05:20 (a) : sans instant du serveur, l'heure de fin se lit sur
+      // la meme horloge ancree au serveur que le chrono et la coupure.
+      fin: FinSeance(
+        finA: fin ?? ref.read(horlogeChronoProvider)(),
+        cahierACompleter: true,
+      ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
   }
@@ -1265,7 +1270,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             monProfil: ref.read(sessionProvider).profileId,
             // UX-040 : apres « Quitter », la seance continue (FN-006).
             fin: FinSeance(
-              finA: DateTime.now(),
+              finA: ref.read(horlogeChronoProvider)(),
               cahierACompleter: true,
               close: false,
             ),
