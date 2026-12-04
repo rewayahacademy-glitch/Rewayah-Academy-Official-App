@@ -509,9 +509,9 @@ class _LecteurCoranAccessibiliteEtat
             // MA-TUTOIEMENT-1 : les vues de rendu, inchangees, recoivent les
             // phrases de leurs etats sans texte au registre de l'eleve.
             contenu: TextesLecteurCoran(
-              indisponibleDetail: widget.tutoiement
-                  ? t.eleve.coran.indisponibleDetail
-                  : t.accessibilite.coran.indisponibleDetailVous,
+              vouvoiement: !widget.tutoiement,
+              // Le lecteur de l'eleve : « dites-le a votre enseignant ».
+              pourEleve: true,
               absentDetail: widget.tutoiement
                   ? t.eleve.coran.absentDetail
                   : t.accessibilite.coran.absentDetailVous,

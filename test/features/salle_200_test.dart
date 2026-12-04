@@ -449,10 +449,10 @@ void main() {
           );
           expect(tester.takeException(), isNull);
           final Map<String, Finder> textes = <String, Finder>{
-            'titre d erreur': find.text(t.enseignant.salle.pageIndisponible),
-            'detail d erreur': find.text(
-              t.enseignant.salle.pageIndisponibleDetail,
+            'titre d erreur': find.text(
+              t.tc.coran.echecPage.titreArrivee(page: 42),
             ),
+            'detail d erreur': find.text(t.tc.coran.echecPage.salleInconnue),
           };
           for (final MapEntry<String, Finder> e in textes.entries) {
             _lisible(tester, e.value, e.key);
@@ -647,12 +647,12 @@ void main() {
         expect(tester.takeException(), isNull);
         await atteignable(
           tester,
-          find.text(t.enseignant.salle.pageIndisponible),
+          find.text(t.tc.coran.echecPage.titreArrivee(page: 42)),
           'titre',
         );
         await atteignable(
           tester,
-          find.text(t.enseignant.salle.pageIndisponibleDetail),
+          find.text(t.tc.coran.echecPage.salleInconnue),
           'detail',
         );
         // Apres le defilement du texte, l'action n'a pas bouge de l'ecran.

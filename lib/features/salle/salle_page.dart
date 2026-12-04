@@ -2362,6 +2362,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               key: SallePage.pageEleveKey,
               numero: support.page,
               surCarte: true,
+              // Revue finale (04/12) : qui ne presente pas la page est
+              // renvoye vers son enseignant, jamais vers la direction.
+              pourEleve: !_panneauEnseignant(vue),
+              tutoie: _tutoieSalle,
             ),
       onZoom: (double z) => setState(() => _zoom = z),
       // Reference 4 : les grandes fleches de part et d'autre de la page.
@@ -3438,6 +3442,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                     ? PageCoranSalle(
                         key: SallePage.pageEleveKey,
                         numero: pageEleve.page,
+                        // L'eleve : « dites-le a votre enseignant ».
+                        pourEleve: true,
+                        tutoie: _tutoieSalle,
                       )
                     : KeyedSubtree(
                         key: SallePage.pageEleveKey,

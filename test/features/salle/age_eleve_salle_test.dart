@@ -144,7 +144,7 @@ void main() {
       expect(LectureAgeEleveSupabase.depuisType('autre'), AgeEleve.inconnu);
     });
 
-    test('le vrai adaptateur : il traduit, et un echec rend inconnu', () async {
+    test('le vrai adaptateur : il traduit, et un echec remonte', () async {
       Future<String?> mineur(String _) async => 'minor';
       Future<String?> echec(String _) async => throw StateError('reseau');
       expect(
@@ -152,8 +152,8 @@ void main() {
         AgeEleve.mineur,
       );
       expect(
-        await LectureAgeEleveSupabase.avecLecture(echec).lire('e1'),
-        AgeEleve.inconnu,
+        LectureAgeEleveSupabase.avecLecture(echec).lire('e1'),
+        throwsStateError,
       );
     });
   });

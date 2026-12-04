@@ -1,3 +1,4 @@
+import 'dart:io' show SocketException;
 import 'dart:typed_data';
 
 import '../config/env.dart';
@@ -31,3 +32,10 @@ bool economieDeDonnees() => false;
 
 /// Aucun calcul natif hors navigateur : `package:crypto` s'en charge.
 Future<String>? empreinteNative(Uint8List octets) => null;
+
+/// CHARGEMENT-CODE-1 : hors navigateur.
+const bool estNavigateur = false;
+
+/// CHARGEMENT-CODE-1 : une `SocketException` brute est une coupure prouvee
+/// du transport (polices, chargeurs injectes) : le reseau.
+bool estCoupure(Object? erreur) => erreur is SocketException;

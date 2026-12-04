@@ -117,6 +117,7 @@ class PageMushafVM {
     this.nomsSourates = const <int, String>{},
     this.basmala,
     this.lignesPromises = false,
+    this.causeComposition,
   });
 
   /// Calcule ce qu'une page doit montrer.
@@ -132,6 +133,8 @@ class PageMushafVM {
     required DisponibiliteLayout fidelite,
     LayoutPage? layout,
     int nombrePages = pagesMushafMedine,
+    CauseEchecPage? causeEchec,
+    CauseEchecPage? causeComposition,
   }) {
     final int bornee = pageDemandee.clamp(1, nombrePages);
     final VueLecteur lecteur = VueLecteur.depuis(
@@ -141,6 +144,7 @@ class PageMushafVM {
       sourates: sourates == null ? null : _versSourates(sourates),
       position: null,
       nombrePages: nombrePages,
+      causeEchec: causeEchec,
     );
 
     // Une source qui se dit fidele mais ne rend aucune ligne pour cette page
@@ -167,6 +171,7 @@ class PageMushafVM {
       nomsSourates: lignesReelles ? layout.nomsSourates : const <int, String>{},
       basmala: lignesReelles ? layout.basmala : null,
       lignesPromises: fidelite == DisponibiliteLayout.fidele,
+      causeComposition: causeComposition,
     );
   }
 
@@ -219,6 +224,16 @@ class PageMushafVM {
 
   /// L'etat du lecteur : chargement, lecture, corpus absent, indisponible.
   EtatLecteur get etat => lecteur.etat;
+
+  /// Pourquoi la page est indisponible (CHARGEMENT-CODE-1) ; `null` dans les
+  /// autres etats.
+  CauseEchecPage? get causeEchec => lecteur.causeEchec;
+
+  /// Pourquoi la composition de Medine manque alors que le texte est arrive
+  /// (revue du pilote du 04/12, point 5) : la cause de la lecture de la
+  /// disponibilite ou de la mise en page qui a echoue ; `null` quand rien
+  /// n'a echoue (la composition n'existe pas pour cette page).
+  final CauseEchecPage? causeComposition;
 
   /// Le contenu de la page, decoupe par sourate.
   List<SectionSourate> get sections => lecteur.sections;
