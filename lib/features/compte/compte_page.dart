@@ -305,10 +305,13 @@ class ReglagesComptePage extends ConsumerWidget {
                 ),
               ),
               // FLUIDITE-0 : d'ou vient le mouvement reduit, s'il y en a un.
+              // La phrase est longue : cette seule ligne garde la largeur de
+              // lecture pour son titre (les autres lignes ne changent pas).
               SettingRow(
                 key: cleEtatMouvement,
                 title: texteEtatMouvement(context),
                 icon: AppIcons.appareil,
+                titreLecture: true,
               ),
               // « Reduire les effets » coupe les lumieres (EffetsReduits,
               // garde-cap, 11/11/2026) : il agit, il est donc montre partout.

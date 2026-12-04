@@ -13,8 +13,12 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/compte/compte_page.dart';
 import 'package:rewayah_academy/features/compte/lignes_compte.dart';
+
+import '../../support/harnais.dart';
 
 class _Session extends SessionControleur {
   @override
@@ -223,6 +227,63 @@ void main() {
       await tester.pump();
       expect(c.read(preferencesLocalesProvider).animationsReduites, isTrue);
       expect(_ligne(tester), t.compte.mouvementEtat.preference);
+    });
+  });
+
+  group('ligne d etat dans la page des Reglages (ReglagesComptePage)', () {
+    Future<void> monterPage(WidgetTester tester, Size taille) async {
+      tester.view
+        ..physicalSize = taille
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(
+        hote(
+          const ReglagesComptePage(),
+          surcharges: <Override>[
+            sourceSessionProvider.overrideWithValue(
+              FausseSourceSession(
+                const SessionState(
+                  resolue: true,
+                  role: AppRole.student,
+                  profileId: 'p1',
+                  accountStatus: AccountStatus.active,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('la cle est la, avec la phrase du systeme', (
+      WidgetTester tester,
+    ) async {
+      await monterPage(tester, const Size(390, 2400));
+      expect(find.byKey(cleEtatMouvement), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(cleEtatMouvement),
+          matching: find.text(t.compte.mouvementEtat.systeme),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('sur ordinateur, la ligne garde la largeur de lecture', (
+      WidgetTester tester,
+    ) async {
+      await monterPage(tester, const Size(1440, 2400));
+      expect(find.byKey(cleEtatMouvement), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(cleEtatMouvement)).width,
+        lessThanOrEqualTo(AppPage.largeurLecture),
+      );
     });
   });
 
