@@ -22,6 +22,9 @@
 //     vitesse de 8000 qui arrive a la simulation (elan d'un lancer au
 //     suivant) est ramenee a 4000. Contre-epreuve : sans lui, 8000 va plus
 //     loin.
+// (g) Une reconstruction de la page pendant un lancer (clavier, setState)
+//     garde la meme position et la meme distance : le comportement plafonne
+//     est stable. Sans cela (tete 98e5096a), ce test est rouge.
 // Et : `PageShell` pose le plafond sur Android et iOS, mouvement reduit
 // compris, en gardant le bord de la plateforme ; la place est retrouvee au
 // retour.
@@ -402,6 +405,84 @@ void main() {
         closeTo(distance(plafonnee, 4000), 0.5),
       );
     });
+  });
+
+  group('(g) une reconstruction de la page ne casse pas un lancer', () {
+    testWidgets('Android : clavier qui bouge et setState pendant un lancer, '
+        'la meme position et la meme distance', (WidgetTester tester) async {
+      _vue(tester);
+      double clavier = 0;
+      int reconstructions = 0;
+      late StateSetter reconstruire;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              home: StatefulBuilder(
+                builder: (BuildContext context, StateSetter setState) {
+                  reconstruire = setState;
+                  return MediaQuery(
+                    data: MediaQuery.of(context)
+                        .copyWith(viewInsets: EdgeInsets.only(bottom: clavier)),
+                    child: PageShell(
+                      titre: 'Accueil $reconstructions',
+                      child: SizedBox(
+                        height: _telephone.height * 20,
+                        child: const Align(
+                          alignment: Alignment.topCenter,
+                          child: Text('contenu'),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final ScrollPosition position = Scrollable.of(
+        tester.element(find.text('contenu')),
+      ).position;
+
+      Future<double> lancer({required bool reconstruireEnVol}) async {
+        position.jumpTo(0);
+        await tester.pump();
+        await tester.flingFrom(
+          const Offset(206, 600),
+          const Offset(0, -60),
+          8000,
+        );
+        for (int i = 0; i < 30; i++) {
+          if (reconstruireEnVol) {
+            reconstruire(() {
+              reconstructions++;
+              clavier = (i % 2) * 8.0;
+            });
+          }
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await tester.pumpAndSettle();
+        return position.pixels;
+      }
+
+      final double sansReconstruction = await lancer(reconstruireEnVol: false);
+      final double avecReconstruction = await lancer(reconstruireEnVol: true);
+      debugPrint(
+        'FLUIDITE-1 lancer : sans reconstruction $sansReconstruction, '
+        'avec $avecReconstruction ($reconstructions reconstructions)',
+      );
+      expect(reconstructions, 30);
+      expect(
+        Scrollable.of(tester.element(find.text('contenu'))).position,
+        same(position),
+        reason: 'la position du defilement n est pas recreee',
+      );
+      expect(avecReconstruction, closeTo(sansReconstruction, 1));
+      expect(sansReconstruction, closeTo(_avecPlafond, _avecPlafond * 0.02));
+    }, variant: _android);
   });
 
   group('(d) ordinateur : ni plafond, ni changement de la molette', () {

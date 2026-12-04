@@ -51,6 +51,11 @@ preuve que le directeur doit faire.
     page se tire, comme sur `main`) et `DataCollection` en bloc
     (`NeverScrollableScrollPhysics`, qui ne défile pas). Aucun ne fixe sa propre vitesse
     maximale : tous les défilements d'une page reçoivent le plafond.
+- **Comportement stable.** Le comportement plafonné est le même objet d'une reconstruction de
+  la page à l'autre (mis en cache par comportement parent, et `PhysiqueLancerPlafonne` a un
+  `==`). Un clavier qui s'ouvre, ou un provider qui reconstruit la page pendant un lancer, ne
+  recrée plus les positions de défilement et ne coupe plus le lancer (test (g) ; sur la tête
+  `98e5096a`, ce lancer s'arrêtait à 60 points au lieu de 2 217).
 - **Mouvement réduit** : le plafond reste, parce que c'est plus sûr (moins de mouvement).
 - **Ce qui ne change pas** :
   - le bord (`ClampingScrollPhysics` sur Android, `BouncingScrollPhysics` sur iOS) ;
@@ -107,7 +112,7 @@ plafond à 8 000.
 
 | Piste | Verdict |
 | :--- | :--- |
-| Physique (`ClampingScrollPhysics` d'Android, `scroll_physics.dart:895` du SDK) | **Cause probable.** La distance croît d'environ 3,3 fois quand la vitesse double |
+| Physique (`ClampingScrollPhysics` d'Android, `ClampingScrollPhysics.createBallisticSimulation` du SDK) | **Cause probable.** La distance croît d'environ 3,3 fois quand la vitesse double |
 | Vitesse de lancer | **Inconnue.** Elle n'a jamais été mesurée sur le téléphone du directeur |
 | Hauteur de page | **Aggrave.** En dessous de 3,4 écrans de contenu, même un lancer plafonné atteint la fin. La hauteur des pages filmées n'a pas été mesurée |
-| Contenu qui arrive en retard | **Écartée faute d'indice.** `_defileurPour` (`page_shell.dart:1099`) garde la position quand la page change de mode |
+| Contenu qui arrive en retard | **Écartée faute d'indice.** `_defileurPour` (`page_shell.dart`) garde la position quand la page change de mode |

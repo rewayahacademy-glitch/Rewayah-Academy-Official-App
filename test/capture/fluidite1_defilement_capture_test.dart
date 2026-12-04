@@ -1,8 +1,9 @@
 // FLUIDITE-1 (04/12/2026) : captures de preuve du plafond du lancer d'une
-// page (`PageShell`, `PhysiqueLancerPlafonne`). Une page de 4 ecrans,
-// tirable comme dans l'application (`RelecturePage`), recoit un petit geste
-// (60 points) lache a 8000 px/s ; la capture est prise quand la page s'est
-// arretee. La carte visible en haut dit ou elle s'arrete.
+// page (`PageShell`, `PhysiqueLancerPlafonne`). Une page d'environ 6
+// ecrans (une carte et son ecart font environ 130 points, pour un nombre de
+// cartes calcule sur 88), tirable comme dans l'application
+// (`RelecturePage`), recoit un petit geste (60 points) lache a 8000 px/s ;
+// la capture est prise quand la page s'est arretee. La carte visible en haut dit ou elle s'arrete.
 // - 412, Android, `apres` : le plafond, la page s'arrete avant le bout.
 // - 1280, ordinateur, `inchange` : rien n'est pose.
 // - `_main` (412 et 1280) : les memes captures rendues avec la physique de

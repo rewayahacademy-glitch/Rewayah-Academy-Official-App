@@ -34,18 +34,40 @@ abstract final class AppDefilement {
   /// `ScrollConfiguration` qui garde tout le comportement en vigueur sous
   /// [context] (barres, debordement, appareils) et n'ajoute que le plafond
   /// au-dessus de sa physique. Sur ordinateur, rend [child] tel quel.
+  ///
+  /// Le comportement rendu est STABLE d'une reconstruction a l'autre (revue
+  /// adverse de #819, 04/12/2026) : le meme objet tant que le comportement
+  /// et la physique du parent ne changent pas. Sinon, chaque reconstruction
+  /// de la page (clavier qui s'ouvre, provider) notifiait tous ses
+  /// defilements, qui recreaient leur position et perdaient un lancer en
+  /// cours.
   static Widget plafonner(BuildContext context, {required Widget child}) {
     if (!tactile) return child;
-    final ScrollBehavior comportement = ScrollConfiguration.of(context);
-    return ScrollConfiguration(
-      behavior: comportement.copyWith(
-        physics: PhysiqueLancerPlafonne(
-          parent: comportement.getScrollPhysics(context),
-        ),
-      ),
-      child: child,
-    );
+    final ScrollBehavior parent = ScrollConfiguration.of(context);
+    final ScrollPhysics physiqueParent = parent.getScrollPhysics(context);
+    final ({ScrollPhysics physique, ScrollBehavior comportement})? connu =
+        _plafonnes[parent];
+    final ScrollBehavior comportement;
+    if (connu != null && connu.physique == physiqueParent) {
+      comportement = connu.comportement;
+    } else {
+      comportement = parent.copyWith(
+        physics: PhysiqueLancerPlafonne(parent: physiqueParent),
+      );
+      _plafonnes[parent] = (
+        physique: physiqueParent,
+        comportement: comportement,
+      );
+    }
+    return ScrollConfiguration(behavior: comportement, child: child);
   }
+
+  /// Le comportement plafonne deja cree pour un comportement parent, avec la
+  /// physique du parent a sa creation.
+  static final Expando<({ScrollPhysics physique, ScrollBehavior comportement})>
+  _plafonnes = Expando<({ScrollPhysics physique, ScrollBehavior comportement})>(
+    'plafond du lancer',
+  );
 
   /// Vrai sur une plateforme tactile (Android, iOS, web mobile compris) :
   /// le plafond s'y applique. Faux sur ordinateur.
@@ -75,6 +97,17 @@ class PhysiqueLancerPlafonne extends ScrollPhysics {
 
   @override
   double get maxFlingVelocity => math.min(plafond, super.maxFlingVelocity);
+
+  /// Deux plafonds sur le meme parent sont egaux : un comportement recree
+  /// avec la meme physique ne notifie pas ses defilements.
+  @override
+  bool operator ==(Object other) =>
+      other is PhysiqueLancerPlafonne &&
+      other.runtimeType == runtimeType &&
+      other.parent == parent;
+
+  @override
+  int get hashCode => Object.hash(runtimeType, parent, plafond);
 
   @override
   Simulation? createBallisticSimulation(
